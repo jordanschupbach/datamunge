@@ -20,6 +20,7 @@ classdef Plot < datamunge.NativeObject
   %
   %   Methods:
   %     size_  Base-class form of RPlot::size(): sets the canvas size in pixels (default 960x640).
+  %     dpi  Sets the resolution PNG and PDF output is rasterized at, like R's `png(res = )` and ggsave()'s `dpi =` (default 96).
   %     title  Base-class form of RPlot::title(): sets the main heading; empty removes it.
   %     subtitle  Sets an optional subtitle displayed beneath the title; owns the supplied text.
   %     x_label  Base-class form of RPlot::x_label(): sets the horizontal-axis label.
@@ -30,6 +31,8 @@ classdef Plot < datamunge.NativeObject
   %     show_grid  Base-class form of RPlot::show_grid(): turns the background grid on or off.
   %     x_limits  Base-class form of RPlot::x_limits(): fixes the visible x range.
   %     y_limits  Base-class form of RPlot::y_limits(): fixes the visible y range.
+  %     aspect  Base-class form of RPlot::aspect(): fixes the ratio of the length of one y unit to one x unit.
+  %     aspect_ratio  Returns the ratio set by aspect(), or zero when the axes are scaled independently.
   %     hide_axes  Base-class form of RPlot::hide_axes(): hides or restores axes, ticks, grid, and axis labels.
   %     x_tick_labels  Base-class form of RPlot::x_tick_labels(): labels the x axis at 0, 1, 2, ...
   %     x_ticks  Replaces the numeric x ticks with `labels` drawn at data positions `positions`.
@@ -93,7 +96,7 @@ classdef Plot < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1018, false, varargin{:});
+      __datamunge__(-2, obj, 560, false, varargin{:});
     end
     function r = size_ (obj, width, height)
       % size_  Base-class form of RPlot::size(): sets the canvas size in pixels (default 960x640).
@@ -110,7 +113,37 @@ classdef Plot < datamunge.NativeObject
       %   C++: Plot & datamunge::graphics::Plot::size(std::size_t width, std::size_t height)
       %
       %   See also: datamunge.size()
-      r = __datamunge__(959, obj, width, height);
+      r = __datamunge__(498, obj, width, height);
+    end
+    function r = dpi (obj, varargin)
+      % dpi  Sets the resolution PNG and PDF output is rasterized at, like R's `png(res = )` and ggsave()'s `dpi =` (default 96).
+      %
+      %   r = obj.dpi (value_)
+      %   r = obj.dpi ()
+      %
+      %   The layout, text and line widths keep their size relative to the plot; only the pixel
+      %   count changes: a plot of width(units::inch{8}) saves as a 768-pixel-wide PNG at 96 dpi
+      %   and a 2400-pixel-wide one at 300 dpi. A PNG records the resolution (its pHYs chunk) so
+      %   other programs show it at its physical size; a PDF keeps its page size and gains detail.
+      %   SVG output is vector and is unaffected.
+      %
+      %   Example:
+      %     auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).width(dm::units::inch{2}).dpi(300);
+      %     std::print("{} {}\n", plt.width(), plt.dpi());   // 192 300
+      %
+      %   References:
+      %   - R png() `res` argument: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/png.html
+      %   - ggplot2 ggsave() `dpi` argument: https://ggplot2.tidyverse.org/reference/ggsave.html
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  If `value` is not finite and positive. (C++ std::invalid_argument)
+      %
+      %   Overloads are chosen at run time from the argument types (C++):
+      %   C++: Plot & datamunge::graphics::Plot::dpi(double value)
+      %   C++: double datamunge::graphics::Plot::dpi() const
+      %
+      %   See also: datamunge.Length), datamunge.Length), datamunge.save()
+      r = __datamunge__(499, obj, varargin{:});
     end
     function r = title (obj, value_)
       % title  Base-class form of RPlot::title(): sets the main heading; empty removes it.
@@ -126,7 +159,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: Plot & datamunge::graphics::Plot::title(std::string value)
       %
       %   See also: datamunge.set_title()
-      r = __datamunge__(960, obj, value_);
+      r = __datamunge__(500, obj, value_);
     end
     function r = subtitle (obj, value_)
       % subtitle  Sets an optional subtitle displayed beneath the title; owns the supplied text.
@@ -142,7 +175,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: Plot & datamunge::graphics::Plot::subtitle(std::string value)
       %
       %   See also: datamunge.set_subtitle()
-      r = __datamunge__(961, obj, value_);
+      r = __datamunge__(501, obj, value_);
     end
     function r = x_label (obj, value_)
       % x_label  Base-class form of RPlot::x_label(): sets the horizontal-axis label.
@@ -158,7 +191,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: Plot & datamunge::graphics::Plot::x_label(std::string value)
       %
       %   See also: datamunge.set_xlab()
-      r = __datamunge__(962, obj, value_);
+      r = __datamunge__(502, obj, value_);
     end
     function r = y_label (obj, value_)
       % y_label  Base-class form of RPlot::y_label(): sets the vertical-axis label.
@@ -174,7 +207,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: Plot & datamunge::graphics::Plot::y_label(std::string value)
       %
       %   See also: datamunge.set_ylab()
-      r = __datamunge__(963, obj, value_);
+      r = __datamunge__(503, obj, value_);
     end
     function r = background (obj, color)
       % background  Base-class form of RPlot::background(): sets the canvas fill color.
@@ -190,7 +223,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: Plot & datamunge::graphics::Plot::background(RGBA color)
       %
       %   See also: datamunge.background()
-      r = __datamunge__(964, obj, color);
+      r = __datamunge__(504, obj, color);
     end
     function r = axis_color (obj, color)
       % axis_color  Base-class form of RPlot::axis_color(): sets the axis-line and text color.
@@ -206,7 +239,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: Plot & datamunge::graphics::Plot::axis_color(RGBA color)
       %
       %   See also: datamunge.axis_color()
-      r = __datamunge__(965, obj, color);
+      r = __datamunge__(505, obj, color);
     end
     function r = grid_color (obj, color)
       % grid_color  Base-class form of RPlot::grid_color(): sets the grid-line color.
@@ -222,7 +255,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: Plot & datamunge::graphics::Plot::grid_color(RGBA color)
       %
       %   See also: datamunge.grid_color()
-      r = __datamunge__(966, obj, color);
+      r = __datamunge__(506, obj, color);
     end
     function r = show_grid (obj, varargin)
       % show_grid  Base-class form of RPlot::show_grid(): turns the background grid on or off.
@@ -239,7 +272,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: Plot & datamunge::graphics::Plot::show_grid(bool enabled = true)
       %
       %   See also: datamunge.show_grid()
-      r = __datamunge__(967, obj, varargin{:});
+      r = __datamunge__(507, obj, varargin{:});
     end
     function r = x_limits (obj, min_x, max_x)
       % x_limits  Base-class form of RPlot::x_limits(): fixes the visible x range.
@@ -259,7 +292,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: Plot & datamunge::graphics::Plot::x_limits(double min_x, double max_x)
       %
       %   See also: datamunge.x_limits()
-      r = __datamunge__(968, obj, min_x, max_x);
+      r = __datamunge__(508, obj, min_x, max_x);
     end
     function r = y_limits (obj, min_y, max_y)
       % y_limits  Base-class form of RPlot::y_limits(): fixes the visible y range.
@@ -279,7 +312,37 @@ classdef Plot < datamunge.NativeObject
       %   C++: Plot & datamunge::graphics::Plot::y_limits(double min_y, double max_y)
       %
       %   See also: datamunge.y_limits()
-      r = __datamunge__(969, obj, min_y, max_y);
+      r = __datamunge__(509, obj, min_y, max_y);
+    end
+    function r = aspect (obj, ratio)
+      % aspect  Base-class form of RPlot::aspect(): fixes the ratio of the length of one y unit to one x unit.
+      %
+      %   r = obj.aspect (ratio)
+      %
+      %   Inputs:
+      %     ratio  double: Positive ratio, or zero to fill the plotting area (the default).
+      %
+      %   Output:
+      %     r  datamunge.Plot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  If `ratio` is negative or not finite; the plot is unchanged. (C++ std::invalid_argument)
+      %
+      %   C++: Plot & datamunge::graphics::Plot::aspect(double ratio)
+      %
+      %   See also: datamunge.aspect()
+      r = __datamunge__(510, obj, ratio);
+    end
+    function r = aspect_ratio (obj)
+      % aspect_ratio  Returns the ratio set by aspect(), or zero when the axes are scaled independently.
+      %
+      %   r = obj.aspect_ratio ()
+      %
+      %   Output:
+      %     r  double: The stored ratio.
+      %
+      %   C++: double datamunge::graphics::Plot::aspect_ratio() const
+      r = __datamunge__(511, obj);
     end
     function r = hide_axes (obj, varargin)
       % hide_axes  Base-class form of RPlot::hide_axes(): hides or restores axes, ticks, grid, and axis labels.
@@ -296,7 +359,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: Plot & datamunge::graphics::Plot::hide_axes(bool enabled = true)
       %
       %   See also: datamunge.hide_axes()
-      r = __datamunge__(970, obj, varargin{:});
+      r = __datamunge__(512, obj, varargin{:});
     end
     function r = x_tick_labels (obj, labels)
       % x_tick_labels  Base-class form of RPlot::x_tick_labels(): labels the x axis at 0, 1, 2, ...
@@ -312,7 +375,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: Plot & datamunge::graphics::Plot::x_tick_labels(std::vector<std::string> labels)
       %
       %   See also: datamunge.x_tick_labels()
-      r = __datamunge__(971, obj, labels);
+      r = __datamunge__(513, obj, labels);
     end
     function r = x_ticks (obj, positions, labels)
       % x_ticks  Replaces the numeric x ticks with `labels` drawn at data positions `positions`.
@@ -332,7 +395,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: Plot & datamunge::graphics::Plot::x_ticks(std::vector<double> positions, std::vector<std::string> labels)
       %
       %   See also: datamunge.x_ticks()
-      r = __datamunge__(972, obj, positions, labels);
+      r = __datamunge__(514, obj, positions, labels);
     end
     function r = y_tick_labels (obj, labels)
       % y_tick_labels  Replaces the numeric y ticks with `labels` drawn at y = 0, 1, 2, ...
@@ -348,7 +411,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: Plot & datamunge::graphics::Plot::y_tick_labels(std::vector<std::string> labels)
       %
       %   See also: datamunge.y_tick_labels()
-      r = __datamunge__(973, obj, labels);
+      r = __datamunge__(515, obj, labels);
     end
     function r = y_ticks (obj, positions, labels)
       % y_ticks  Replaces the numeric y ticks with `labels` drawn at data positions `positions`.
@@ -368,7 +431,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: Plot & datamunge::graphics::Plot::y_ticks(std::vector<double> positions, std::vector<std::string> labels)
       %
       %   See also: datamunge.y_ticks()
-      r = __datamunge__(974, obj, positions, labels);
+      r = __datamunge__(516, obj, positions, labels);
     end
     function r = margins (obj, left, right, top, bottom)
       % margins  Overrides the automatic outer margins (in pixels) around the plotting area, e.g. for small multi-panel tiles. The defaults leave room for a title, axis labels, and ticks; tight margins suit panels whose title and axis labels are empty.
@@ -390,7 +453,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: Plot & datamunge::graphics::Plot::margins(double left, double right, double top, double bottom)
       %
       %   See also: datamunge.margins()
-      r = __datamunge__(975, obj, left, right, top, bottom);
+      r = __datamunge__(517, obj, left, right, top, bottom);
     end
     function r = tick_font_size (obj, pixels)
       % tick_font_size  Sets the tick-label font size in pixels (default 12); the raster viewer draws ticks at half-size glyphs when this is below 12.
@@ -409,7 +472,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: Plot & datamunge::graphics::Plot::tick_font_size(double pixels)
       %
       %   See also: datamunge.tick_font_size()
-      r = __datamunge__(976, obj, pixels);
+      r = __datamunge__(518, obj, pixels);
     end
     function r = pretty_ticks (obj, varargin)
       % pretty_ticks  Places numeric ticks at round values (steps of 1, 2 or 5 times a power of ten, like R's `pretty()`) instead of six evenly spaced ticks across the range (default on).
@@ -426,7 +489,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: Plot & datamunge::graphics::Plot::pretty_ticks(bool enabled = true)
       %
       %   See also: datamunge.pretty_ticks()
-      r = __datamunge__(977, obj, varargin{:});
+      r = __datamunge__(519, obj, varargin{:});
     end
     function r = width (obj)
       % width  Returns the canvas width in pixels (default 960).
@@ -437,7 +500,7 @@ classdef Plot < datamunge.NativeObject
       %     r  integer: Width set by size().
       %
       %   C++: std::size_t datamunge::graphics::Plot::width() const
-      r = __datamunge__(978, obj);
+      r = __datamunge__(520, obj);
     end
     function r = height (obj)
       % height  Returns the canvas height in pixels (default 640).
@@ -448,7 +511,7 @@ classdef Plot < datamunge.NativeObject
       %     r  integer: Height set by size().
       %
       %   C++: std::size_t datamunge::graphics::Plot::height() const
-      r = __datamunge__(979, obj);
+      r = __datamunge__(521, obj);
     end
     function r = title_text (obj)
       % title_text  Borrows the main heading ("datamunge plot" until set) for the lifetime of this plot.
@@ -459,7 +522,7 @@ classdef Plot < datamunge.NativeObject
       %     r  char row: The current title; empty when the heading was cleared.
       %
       %   C++: const std::string & datamunge::graphics::Plot::title_text() const
-      r = __datamunge__(980, obj);
+      r = __datamunge__(522, obj);
     end
     function r = subtitle_text (obj)
       % subtitle_text  Borrows the subtitle for the lifetime of this plot.
@@ -470,7 +533,7 @@ classdef Plot < datamunge.NativeObject
       %     r  char row: The current subtitle; empty (the default) when none is drawn.
       %
       %   C++: const std::string & datamunge::graphics::Plot::subtitle_text() const
-      r = __datamunge__(981, obj);
+      r = __datamunge__(523, obj);
     end
     function r = x_label_text (obj)
       % x_label_text  Borrows the horizontal-axis label ("x" until set) for the lifetime of this plot.
@@ -481,7 +544,7 @@ classdef Plot < datamunge.NativeObject
       %     r  char row: The current x-axis label.
       %
       %   C++: const std::string & datamunge::graphics::Plot::x_label_text() const
-      r = __datamunge__(982, obj);
+      r = __datamunge__(524, obj);
     end
     function r = y_label_text (obj)
       % y_label_text  Borrows the vertical-axis label ("y" until set) for the lifetime of this plot.
@@ -492,7 +555,7 @@ classdef Plot < datamunge.NativeObject
       %     r  char row: The current y-axis label.
       %
       %   C++: const std::string & datamunge::graphics::Plot::y_label_text() const
-      r = __datamunge__(983, obj);
+      r = __datamunge__(525, obj);
     end
     function r = series (obj)
       % series  Borrows the drawn layers (points, lines, bars, ...) in the order they were added.
@@ -503,7 +566,7 @@ classdef Plot < datamunge.NativeObject
       %     r  cell array of datamunge.DataSeries: The series list; references are invalidated by adding another layer.
       %
       %   C++: const std::vector<DataSeries> & datamunge::graphics::Plot::series() const
-      r = __datamunge__(984, obj);
+      r = __datamunge__(526, obj);
     end
     function r = background_color (obj)
       % background_color  Returns the canvas fill color set by background().
@@ -514,7 +577,7 @@ classdef Plot < datamunge.NativeObject
       %     r  datamunge.RGB: The background color (default white `{255, 255, 255}`).
       %
       %   C++: RGBA datamunge::graphics::Plot::background_color() const
-      r = __datamunge__(985, obj);
+      r = __datamunge__(527, obj);
     end
     function r = axes_color (obj)
       % axes_color  Returns the axis and text color set by axis_color().
@@ -525,7 +588,7 @@ classdef Plot < datamunge.NativeObject
       %     r  datamunge.RGB: The axis color (default gray `{55, 65, 81}`).
       %
       %   C++: RGBA datamunge::graphics::Plot::axes_color() const
-      r = __datamunge__(986, obj);
+      r = __datamunge__(528, obj);
     end
     function r = major_grid_color (obj)
       % major_grid_color  Returns the grid-line color set by grid_color().
@@ -536,7 +599,7 @@ classdef Plot < datamunge.NativeObject
       %     r  datamunge.RGB: The grid color (default light gray `{229, 231, 235}`).
       %
       %   C++: RGBA datamunge::graphics::Plot::major_grid_color() const
-      r = __datamunge__(987, obj);
+      r = __datamunge__(529, obj);
     end
     function r = grid_visible (obj)
       % grid_visible  Reports whether the background grid is drawn (see show_grid()).
@@ -547,7 +610,7 @@ classdef Plot < datamunge.NativeObject
       %     r  logical: True (the default) when the grid is drawn.
       %
       %   C++: bool datamunge::graphics::Plot::grid_visible() const
-      r = __datamunge__(988, obj);
+      r = __datamunge__(530, obj);
     end
     function r = has_x_limits (obj)
       % has_x_limits  Reports whether x_limits() fixed the x range.
@@ -558,7 +621,7 @@ classdef Plot < datamunge.NativeObject
       %     r  logical: False (the default) while the x range is fitted to the data.
       %
       %   C++: bool datamunge::graphics::Plot::has_x_limits() const
-      r = __datamunge__(989, obj);
+      r = __datamunge__(531, obj);
     end
     function r = has_y_limits (obj)
       % has_y_limits  Reports whether y_limits() fixed the y range.
@@ -569,7 +632,7 @@ classdef Plot < datamunge.NativeObject
       %     r  logical: False (the default) while the y range is fitted to the data.
       %
       %   C++: bool datamunge::graphics::Plot::has_y_limits() const
-      r = __datamunge__(990, obj);
+      r = __datamunge__(532, obj);
     end
     function r = x_min (obj)
       % x_min  Returns the fixed left x limit; meaningful only when has_x_limits() is true.
@@ -580,7 +643,7 @@ classdef Plot < datamunge.NativeObject
       %     r  double: The stored lower x limit (0 until x_limits() is called).
       %
       %   C++: double datamunge::graphics::Plot::x_min() const
-      r = __datamunge__(991, obj);
+      r = __datamunge__(533, obj);
     end
     function r = x_max (obj)
       % x_max  Returns the fixed right x limit; meaningful only when has_x_limits() is true.
@@ -591,7 +654,7 @@ classdef Plot < datamunge.NativeObject
       %     r  double: The stored upper x limit (1 until x_limits() is called).
       %
       %   C++: double datamunge::graphics::Plot::x_max() const
-      r = __datamunge__(992, obj);
+      r = __datamunge__(534, obj);
     end
     function r = y_min (obj)
       % y_min  Returns the fixed bottom y limit; meaningful only when has_y_limits() is true.
@@ -602,7 +665,7 @@ classdef Plot < datamunge.NativeObject
       %     r  double: The stored lower y limit (0 until y_limits() is called).
       %
       %   C++: double datamunge::graphics::Plot::y_min() const
-      r = __datamunge__(993, obj);
+      r = __datamunge__(535, obj);
     end
     function r = y_max (obj)
       % y_max  Returns the fixed top y limit; meaningful only when has_y_limits() is true.
@@ -613,7 +676,7 @@ classdef Plot < datamunge.NativeObject
       %     r  double: The stored upper y limit (1 until y_limits() is called).
       %
       %   C++: double datamunge::graphics::Plot::y_max() const
-      r = __datamunge__(994, obj);
+      r = __datamunge__(536, obj);
     end
     function r = axes_hidden (obj)
       % axes_hidden  Reports whether hide_axes() suppressed axes, ticks, grid, and axis labels.
@@ -624,7 +687,7 @@ classdef Plot < datamunge.NativeObject
       %     r  logical: False (the default) when axes are drawn.
       %
       %   C++: bool datamunge::graphics::Plot::axes_hidden() const
-      r = __datamunge__(995, obj);
+      r = __datamunge__(537, obj);
     end
     function r = x_tick_label_list (obj)
       % x_tick_label_list  Borrows the custom x tick texts; empty means numeric ticks.
@@ -635,7 +698,7 @@ classdef Plot < datamunge.NativeObject
       %     r  cell array of char: Labels set by x_tick_labels() or x_ticks().
       %
       %   C++: const std::vector<std::string> & datamunge::graphics::Plot::x_tick_label_list() const
-      r = __datamunge__(996, obj);
+      r = __datamunge__(538, obj);
     end
     function r = x_tick_position_list (obj)
       % x_tick_position_list  Data positions of x_tick_label_list(); empty means 0, 1, 2, ...
@@ -646,7 +709,7 @@ classdef Plot < datamunge.NativeObject
       %     r  double vector: Positions set by x_ticks(); cleared by x_tick_labels().
       %
       %   C++: const std::vector<double> & datamunge::graphics::Plot::x_tick_position_list() const
-      r = __datamunge__(997, obj);
+      r = __datamunge__(539, obj);
     end
     function r = y_tick_label_list (obj)
       % y_tick_label_list  Borrows the custom y tick texts; empty means numeric ticks.
@@ -657,7 +720,7 @@ classdef Plot < datamunge.NativeObject
       %     r  cell array of char: Labels set by y_tick_labels() or y_ticks().
       %
       %   C++: const std::vector<std::string> & datamunge::graphics::Plot::y_tick_label_list() const
-      r = __datamunge__(998, obj);
+      r = __datamunge__(540, obj);
     end
     function r = y_tick_position_list (obj)
       % y_tick_position_list  Data positions of y_tick_label_list(); empty means 0, 1, 2, ...
@@ -668,7 +731,7 @@ classdef Plot < datamunge.NativeObject
       %     r  double vector: Positions set by y_ticks(); cleared by y_tick_labels().
       %
       %   C++: const std::vector<double> & datamunge::graphics::Plot::y_tick_position_list() const
-      r = __datamunge__(999, obj);
+      r = __datamunge__(541, obj);
     end
     function r = reference_lines (obj)
       % reference_lines  Borrows the reference lines added by abline(), abline_h(), abline_v(), and qqline().
@@ -679,7 +742,7 @@ classdef Plot < datamunge.NativeObject
       %     r  cell array of datamunge.ABLine: Lines in insertion order; references are invalidated by adding another line.
       %
       %   C++: const std::vector<ABLine> & datamunge::graphics::Plot::reference_lines() const
-      r = __datamunge__(1000, obj);
+      r = __datamunge__(542, obj);
     end
     function r = legend_entries (obj)
       % legend_entries  Borrows the manual legend rows added by legend(); empty means an automatic legend.
@@ -690,7 +753,7 @@ classdef Plot < datamunge.NativeObject
       %     r  cell array of datamunge.LegendEntry: Manual entries in insertion order.
       %
       %   C++: const std::vector<LegendEntry> & datamunge::graphics::Plot::legend_entries() const
-      r = __datamunge__(1001, obj);
+      r = __datamunge__(543, obj);
     end
     function r = has_custom_margins (obj)
       % has_custom_margins  True once margins() has been called; the renderer then uses the explicit margins.
@@ -701,7 +764,7 @@ classdef Plot < datamunge.NativeObject
       %     r  logical: False (the default) while the automatic margins apply.
       %
       %   C++: bool datamunge::graphics::Plot::has_custom_margins() const
-      r = __datamunge__(1002, obj);
+      r = __datamunge__(544, obj);
     end
     function r = margin_left (obj)
       % margin_left  Returns the left margin in pixels; used only when has_custom_margins() is true.
@@ -712,7 +775,7 @@ classdef Plot < datamunge.NativeObject
       %     r  double: The stored left margin (default 90).
       %
       %   C++: double datamunge::graphics::Plot::margin_left() const
-      r = __datamunge__(1003, obj);
+      r = __datamunge__(545, obj);
     end
     function r = margin_right (obj)
       % margin_right  Returns the right margin in pixels; used only when has_custom_margins() is true.
@@ -723,7 +786,7 @@ classdef Plot < datamunge.NativeObject
       %     r  double: The stored right margin (default 24).
       %
       %   C++: double datamunge::graphics::Plot::margin_right() const
-      r = __datamunge__(1004, obj);
+      r = __datamunge__(546, obj);
     end
     function r = margin_top (obj)
       % margin_top  Returns the top margin in pixels; used only when has_custom_margins() is true.
@@ -734,7 +797,7 @@ classdef Plot < datamunge.NativeObject
       %     r  double: The stored top margin (default 72).
       %
       %   C++: double datamunge::graphics::Plot::margin_top() const
-      r = __datamunge__(1005, obj);
+      r = __datamunge__(547, obj);
     end
     function r = margin_bottom (obj)
       % margin_bottom  Returns the bottom margin in pixels; used only when has_custom_margins() is true.
@@ -745,7 +808,7 @@ classdef Plot < datamunge.NativeObject
       %     r  double: The stored bottom margin (default 84).
       %
       %   C++: double datamunge::graphics::Plot::margin_bottom() const
-      r = __datamunge__(1006, obj);
+      r = __datamunge__(548, obj);
     end
     function r = tick_font_px (obj)
       % tick_font_px  Returns the tick-label font size set by tick_font_size().
@@ -756,7 +819,7 @@ classdef Plot < datamunge.NativeObject
       %     r  double: Font size in pixels (default 12).
       %
       %   C++: double datamunge::graphics::Plot::tick_font_px() const
-      r = __datamunge__(1007, obj);
+      r = __datamunge__(549, obj);
     end
     function r = pretty_ticks_enabled (obj)
       % pretty_ticks_enabled  Reports whether pretty_ticks() is on.
@@ -767,7 +830,7 @@ classdef Plot < datamunge.NativeObject
       %     r  logical: False (the default) for six evenly spaced numeric ticks.
       %
       %   C++: bool datamunge::graphics::Plot::pretty_ticks_enabled() const
-      r = __datamunge__(1008, obj);
+      r = __datamunge__(550, obj);
     end
     function r = to_svg (obj)
       % to_svg  Renders the plot as a standalone SVG document and returns it as a string.
@@ -791,7 +854,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: std::string datamunge::graphics::Plot::to_svg() const
       %
       %   See also: datamunge.save(), datamunge.show()
-      r = __datamunge__(1009, obj);
+      r = __datamunge__(551, obj);
     end
     function save (obj, path)
       % save  Writes the plot to `path`, choosing the format from the file extension (R's `svg()`/`png()`/`pdf()` devices followed by `dev.off()`, in one call).
@@ -818,7 +881,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: void datamunge::graphics::Plot::save(const std::string & path) const
       %
       %   See also: datamunge.save_svg(), datamunge.to_svg(), datamunge.show()
-      __datamunge__(1010, obj, path);
+      __datamunge__(552, obj, path);
     end
     function save_svg (obj, path)
       % save_svg  Writes to_svg() to `path` regardless of its extension.
@@ -837,7 +900,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: void datamunge::graphics::Plot::save_svg(const std::string & path) const
       %
       %   See also: datamunge.save()
-      __datamunge__(1011, obj, path);
+      __datamunge__(553, obj, path);
     end
     function r = to_png (obj)
       % to_png  Renders the plot as PNG image bytes (the same raster save() writes for `.png`).
@@ -857,7 +920,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: std::vector<std::uint8_t> datamunge::graphics::Plot::to_png() const
       %
       %   See also: datamunge.save_png(), datamunge.to_pdf(), datamunge.to_svg()
-      r = __datamunge__(1012, obj);
+      r = __datamunge__(554, obj);
     end
     function r = to_pdf (obj)
       % to_pdf  Renders the plot as a one-page PDF holding the raster image.
@@ -873,7 +936,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: std::vector<std::uint8_t> datamunge::graphics::Plot::to_pdf() const
       %
       %   See also: datamunge.save_pdf(), datamunge.to_png()
-      r = __datamunge__(1013, obj);
+      r = __datamunge__(555, obj);
     end
     function save_png (obj, path)
       % save_png  Writes to_png() to `path` regardless of its extension.
@@ -889,7 +952,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: void datamunge::graphics::Plot::save_png(const std::string & path) const
       %
       %   See also: datamunge.save(), datamunge.to_png()
-      __datamunge__(1014, obj, path);
+      __datamunge__(556, obj, path);
     end
     function save_pdf (obj, path)
       % save_pdf  Writes to_pdf() to `path` regardless of its extension.
@@ -905,7 +968,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: void datamunge::graphics::Plot::save_pdf(const std::string & path) const
       %
       %   See also: datamunge.save(), datamunge.to_pdf()
-      __datamunge__(1015, obj, path);
+      __datamunge__(557, obj, path);
     end
     function view (obj, varargin)
       % view  Same as show(); kept as an alias for older code.
@@ -922,7 +985,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: void datamunge::graphics::Plot::view(const std::string & title_hint = "") const
       %
       %   See also: datamunge.show()
-      __datamunge__(1016, obj, varargin{:});
+      __datamunge__(558, obj, varargin{:});
     end
     function show (obj, varargin)
       % show  Opens the plot in an interactive X11 window and blocks until it is closed (like printing a plot in an interactive R session).
@@ -949,7 +1012,7 @@ classdef Plot < datamunge.NativeObject
       %   C++: void datamunge::graphics::Plot::show(const std::string & title_hint = "") const
       %
       %   See also: datamunge.save(), datamunge.to_svg()
-      __datamunge__(1017, obj, varargin{:});
+      __datamunge__(559, obj, varargin{:});
     end
   end
 end

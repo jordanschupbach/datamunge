@@ -1,139 +1,50 @@
 /// @file number_theory_extra.cpp
-/// @brief Elementary factorization and a shared exact bounded Fermat kernel.
-#include <cstdint>
-#include <datamunge/algorithms/integer_arithmetic.hpp>
+/// @brief C++ wrappers over the C bounded Fermat kernel (number_theory_extra.h).
+#include <datamunge/algorithms/number_theory_extra.h>
 #include <datamunge/algorithms/number_theory_extra.hpp>
-#include <numeric>
-#include <stdexcept>
-#include <vector>
+#include <datamunge/base/bridge.hpp>
 
 namespace datamunge::algorithms {
-
-/// @brief Internal modular arithmetic and same-pass Fermat implementation.
 namespace {
-
-/// @brief Euclidean greatest common divisor of unsigned inputs.
-/// @param a First value.
-/// @param b Second value.
-/// @return Nonnegative greatest common divisor; zero for both zero.
-std::uint64_t gcd_u(std::uint64_t a, std::uint64_t b) {
-  while (b) {
-    const std::uint64_t t = a % b;
-    a                     = b;
-    b                     = t;
-  }
-  return a;
+/// @brief Converts a C outcome.
+FermatOutcome convert(const datamunge_algorithms_FermatOutcome& c) {
+  FermatOutcome o;
+  o.n               = c.n;
+  o.returned_factor = c.returned_factor;
+  o.cofactor        = c.cofactor;
+  o.start_a         = c.start_a;
+  o.last_a          = c.last_a;
+  o.last_b          = c.last_b;
+  o.proper_split    = c.proper_split;
+  o.stop            = static_cast<FermatStop>(c.stop);
+  o.trials          = c.trials;
+  o.increments      = c.increments;
+  return o;
 }
-
-/// @brief Multiply modulo a positive modulus using exact wider arithmetic.
-/// @param a First factor.
-/// @param b Second factor.
-/// @param m Positive modulus.
-/// @return Product reduced modulo m.
-std::uint64_t mulmod(std::uint64_t a, std::uint64_t b, std::uint64_t m) {
-  return static_cast<std::uint64_t>((static_cast<__uint128_t>(a) * b) % m);
-}
-
-/// @brief Binary modular powering for the Pollard algorithm.
-/// @param a Base.
-/// @param e Unsigned exponent.
-/// @param m Positive modulus.
-/// @return a to e modulo m.
-std::uint64_t powmod(std::uint64_t a, std::uint64_t e, std::uint64_t m) {
-  std::uint64_t r = 1 % m;
-  a %= m;
-  while (e) {
-    if (e & 1)
-      r = mulmod(r, a, m);
-    a = mulmod(a, a, m);
-    e >>= 1;
-  }
-  return r;
-}
-
-/// @brief Run exact square tests, optionally admitting/storing actual rows.
-/// @param n Input at least two, checked here before all fast paths.
-/// @param max_trials Positive actual-test budget, checked here.
-/// @param trace Optional caller-owned history under construction; null stores none.
-/// @param max_entries Optional whole-row quota; zero disables quota.
-/// @return Actual bounded outcome; throws on invalid controls or capture failure.
-FermatOutcome fermat_kernel(
-    std::uint64_t n,
-    std::size_t   max_trials,
-    FermatTrace*  trace,
-    std::size_t   max_entries) {
-  if (n < 2 || !max_trials)
-    throw std::invalid_argument("Fermat requires n>=2 and a positive trial budget");
-  FermatOutcome out;
-  out.n               = n;
-  out.returned_factor = n;
-  if (n % 2 == 0) {
-    out.returned_factor = 2;
-    out.cofactor        = n / 2;
-    out.proper_split    = n > 2;
-    out.stop            = FermatStop::Even;
-    return out;
-  }
-  auto a = integer_sqrt_u64(n);
-  if (static_cast<unsigned __int128>(a) * a < n)
-    ++a;
-  out.start_a = a;
-  for (;;) {
-    if (trace && ((max_entries && trace->rows.size() >= max_entries) ||
-                  trace->rows.size() == trace->rows.max_size()))
-      throw std::length_error("Fermat capture record limit exceeded");
-    const auto difference = static_cast<unsigned __int128>(a) * a - n;
-    const auto b          = integer_sqrt_u128(difference);
-    const bool square     = static_cast<unsigned __int128>(b) * b == difference;
-    if (trace) {
-      trace->rows.push_back({a, difference, b, square});
-      ++trace->captured_entries;
-    }
-    ++out.trials;
-    out.last_a = a;
-    out.last_b = b;
-    if (square) {
-      const auto f        = a - b;
-      out.proper_split    = f > 1 && f < n;
-      out.returned_factor = out.proper_split ? f : n;
-      out.cofactor        = out.proper_split ? a + b : 1;
-      out.stop            = out.proper_split ? FermatStop::Factor : FermatStop::TrivialPair;
-      return out;
-    }
-    if (out.trials == max_trials)
-      return out;
-    // Every odd input has its trivial pair at a=(n+1)/2<=2^63.
-    // It is reached before either the uint64 a or size_t trial count can wrap.
-    ++a;
-    ++out.increments;
-  }
-}
-
 } // namespace
 
 std::uint64_t fermat_factor(std::uint64_t n) {
   return fermat_factor_work(n).returned_factor;
 }
 FermatOutcome fermat_factor_work(std::uint64_t n, std::size_t max_trials) {
-  return fermat_kernel(n, max_trials, nullptr, 0);
+  datamunge_algorithms_FermatOutcome c{};
+  base::check(datamunge_algorithms_fermat_factor_work(n, max_trials, &c));
+  return convert(c);
 }
 FermatTrace fermat_factor_trace(std::uint64_t n, std::size_t max_trials, std::size_t max_entries) {
-  FermatTrace trace;
-  trace.outcome = fermat_kernel(n, max_trials, &trace, max_entries);
-  return trace;
+  datamunge_algorithms_FermatTrace c{};
+  base::check(datamunge_algorithms_fermat_factor_trace(n, max_trials, max_entries, &c));
+  base::Handle<datamunge_algorithms_FermatTrace, datamunge_algorithms_FermatTrace_free> owned(&c);
+  FermatTrace t;
+  t.outcome = convert(c.outcome);
+  t.rows.reserve(c.row_count);
+  for (std::size_t i = 0; i < c.row_count; ++i)
+    t.rows.push_back({c.rows[i].a, c.rows[i].difference, c.rows[i].b, c.rows[i].square});
+  t.captured_entries = c.captured_entries;
+  return t;
 }
 std::string_view fermat_stop_name(FermatStop stop) noexcept {
-  switch (stop) {
-    case FermatStop::Even:
-      return "even";
-    case FermatStop::Factor:
-      return "factor";
-    case FermatStop::TrivialPair:
-      return "trivial pair";
-    case FermatStop::TrialLimit:
-      return "trial limit";
-  }
-  return "unknown";
+  return datamunge_algorithms_fermat_stop_name(static_cast<datamunge_algorithms_FermatStop>(stop));
 }
 
 } // namespace datamunge::algorithms

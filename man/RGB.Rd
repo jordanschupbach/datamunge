@@ -13,7 +13,7 @@ keep alpha in [0, 1] (both renderers clamp it). Every plotting API takes RGBA (t
 and \code{dm::c(...)} of several RGBs builds a palette usable with \code{select()} and set_col().
 Color strings convert implicitly: names are case-insensitive black, white, red, green,
 blue, yellow, cyan, magenta, gray/grey and transparent; hex accepts #RRGGBB and
-\#RRGGBBAA, with alpha last and scaled to [0, 1]. Malformed text throws before a
+#RRGGBBAA, with alpha last and scaled to [0, 1]. Malformed text throws before a
 plot is changed. RGB and RGBA remain the same type, preserving existing palettes
 and the binary layout of numeric colors. Parsing owns no reference to the string.
 }

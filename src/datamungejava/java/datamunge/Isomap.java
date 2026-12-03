@@ -32,7 +32,7 @@ public class Isomap extends NativeObject {
     @SuppressWarnings("this-escape")
     public Isomap(DataFrame data, List<String> featureColumns) {
         super(RAW);
-        Rosetta.construct(this, Isomap.class, false, 2526, data, featureColumns);
+        Rosetta.construct(this, Isomap.class, false, 2952, data, featureColumns);
     }
 
     /**
@@ -49,7 +49,7 @@ public class Isomap extends NativeObject {
     @SuppressWarnings("this-escape")
     public Isomap(DataFrame data, List<String> featureColumns, long nComponents) {
         super(RAW);
-        Rosetta.construct(this, Isomap.class, false, 2526, data, featureColumns, nComponents);
+        Rosetta.construct(this, Isomap.class, false, 2952, data, featureColumns, nComponents);
     }
 
     /**
@@ -67,7 +67,7 @@ public class Isomap extends NativeObject {
     @SuppressWarnings("this-escape")
     public Isomap(DataFrame data, List<String> featureColumns, long nComponents, long nNeighbors) {
         super(RAW);
-        Rosetta.construct(this, Isomap.class, false, 2526, data, featureColumns, nComponents, nNeighbors);
+        Rosetta.construct(this, Isomap.class, false, 2952, data, featureColumns, nComponents, nNeighbors);
     }
 
     /**
@@ -84,7 +84,7 @@ public class Isomap extends NativeObject {
     @SuppressWarnings("this-escape")
     public Isomap(DataFrame data, List<String> featureColumns, long nComponents, long nNeighbors, String metric) {
         super(RAW);
-        Rosetta.construct(this, Isomap.class, false, 2526, data, featureColumns, nComponents, nNeighbors, metric);
+        Rosetta.construct(this, Isomap.class, false, 2952, data, featureColumns, nComponents, nNeighbors, metric);
     }
 
     /**
@@ -101,7 +101,7 @@ public class Isomap extends NativeObject {
     @SuppressWarnings("this-escape")
     public Isomap(DataFrame data, String encodedFeatureColumns) {
         super(RAW);
-        Rosetta.construct(this, Isomap.class, false, 2526, data, encodedFeatureColumns);
+        Rosetta.construct(this, Isomap.class, false, 2952, data, encodedFeatureColumns);
     }
 
     /**
@@ -119,7 +119,7 @@ public class Isomap extends NativeObject {
     @SuppressWarnings("this-escape")
     public Isomap(DataFrame data, String encodedFeatureColumns, long nComponents) {
         super(RAW);
-        Rosetta.construct(this, Isomap.class, false, 2526, data, encodedFeatureColumns, nComponents);
+        Rosetta.construct(this, Isomap.class, false, 2952, data, encodedFeatureColumns, nComponents);
     }
 
     /**
@@ -138,7 +138,7 @@ public class Isomap extends NativeObject {
     @SuppressWarnings("this-escape")
     public Isomap(DataFrame data, String encodedFeatureColumns, long nComponents, long nNeighbors) {
         super(RAW);
-        Rosetta.construct(this, Isomap.class, false, 2526, data, encodedFeatureColumns, nComponents, nNeighbors);
+        Rosetta.construct(this, Isomap.class, false, 2952, data, encodedFeatureColumns, nComponents, nNeighbors);
     }
 
     /**
@@ -156,7 +156,7 @@ public class Isomap extends NativeObject {
     @SuppressWarnings("this-escape")
     public Isomap(DataFrame data, String encodedFeatureColumns, long nComponents, long nNeighbors, String metric) {
         super(RAW);
-        Rosetta.construct(this, Isomap.class, false, 2526, data, encodedFeatureColumns, nComponents, nNeighbors, metric);
+        Rosetta.construct(this, Isomap.class, false, 2952, data, encodedFeatureColumns, nComponents, nNeighbors, metric);
     }
 
     /**
@@ -167,7 +167,7 @@ public class Isomap extends NativeObject {
      * @return the result
      */
     public List<String> featureNames() {
-        return Rosetta.asList(Rosetta.call(2514, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2940, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -178,7 +178,7 @@ public class Isomap extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2515, this));
+        return Rosetta.asLong(Rosetta.call(2941, this));
     }
 
     /**
@@ -189,7 +189,7 @@ public class Isomap extends NativeObject {
      * @return the result
      */
     public long nComponents() {
-        return Rosetta.asLong(Rosetta.call(2516, this));
+        return Rosetta.asLong(Rosetta.call(2942, this));
     }
 
     /**
@@ -200,7 +200,7 @@ public class Isomap extends NativeObject {
      * @return the result
      */
     public long[] keptRowIndices() {
-        return Rosetta.asLongs(Rosetta.call(2517, this));
+        return Rosetta.asLongs(Rosetta.call(2943, this));
     }
 
     /**
@@ -211,7 +211,7 @@ public class Isomap extends NativeObject {
      * @return the result
      */
     public double[] eigenvalues() {
-        return Rosetta.asDoubles(Rosetta.call(2518, this));
+        return Rosetta.asDoubles(Rosetta.call(2944, this));
     }
 
     /**
@@ -222,7 +222,7 @@ public class Isomap extends NativeObject {
      * @return the result
      */
     public double goodnessOfFit() {
-        return Rosetta.asDouble(Rosetta.call(2519, this));
+        return Rosetta.asDouble(Rosetta.call(2945, this));
     }
 
     /**
@@ -234,7 +234,7 @@ public class Isomap extends NativeObject {
      * @return the result
      */
     public double[] dimension(long index) {
-        return Rosetta.asDoubles(Rosetta.call(2520, this, index));
+        return Rosetta.asDoubles(Rosetta.call(2946, this, index));
     }
 
     /**
@@ -246,7 +246,7 @@ public class Isomap extends NativeObject {
      * @return the result
      */
     public DataFrame embeddingFrame() {
-        return Rosetta.asObject(Rosetta.call(2521, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2947, this), DataFrame.class);
     }
 
     /**
@@ -257,7 +257,7 @@ public class Isomap extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2522, this));
+        return Rosetta.asString(Rosetta.call(2948, this));
     }
 
     /**
@@ -266,7 +266,7 @@ public class Isomap extends NativeObject {
      * <p>C++: {@code void datamunge::Isomap::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2523, this);
+        Rosetta.call(2949, this);
     }
 
     /**
@@ -279,7 +279,7 @@ public class Isomap extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding() {
-        return Rosetta.asObject(Rosetta.call(2524, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2950, this), RPlot.class);
     }
 
     /**
@@ -293,7 +293,7 @@ public class Isomap extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding(long dimensionX) {
-        return Rosetta.asObject(Rosetta.call(2524, this, dimensionX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2950, this, dimensionX), RPlot.class);
     }
 
     /**
@@ -306,7 +306,7 @@ public class Isomap extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding(long dimensionX, long dimensionY) {
-        return Rosetta.asObject(Rosetta.call(2524, this, dimensionX, dimensionY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2950, this, dimensionX, dimensionY), RPlot.class);
     }
 
     /**
@@ -320,7 +320,7 @@ public class Isomap extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels) {
-        return Rosetta.asObject(Rosetta.call(2525, this, groupLabels), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2951, this, groupLabels), RPlot.class);
     }
 
     /**
@@ -335,7 +335,7 @@ public class Isomap extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels, long dimensionX) {
-        return Rosetta.asObject(Rosetta.call(2525, this, groupLabels, dimensionX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2951, this, groupLabels, dimensionX), RPlot.class);
     }
 
     /**
@@ -349,6 +349,6 @@ public class Isomap extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels, long dimensionX, long dimensionY) {
-        return Rosetta.asObject(Rosetta.call(2525, this, groupLabels, dimensionX, dimensionY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2951, this, groupLabels, dimensionX, dimensionY), RPlot.class);
     }
 }

@@ -2,7 +2,8 @@
 /// @file simplex_detail.hpp
 /// @brief Parameter checks for simplex probabilities and sampling.
 
-#include <cmath>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/random/variates.h>
 #include <stdexcept>
 #include <vector>
 
@@ -13,11 +14,7 @@ namespace datamunge::random::simplex_detail {
 /// @param concentration Proposed shape for every category.
 /// @throws std::invalid_argument Empty vector or invalid concentration.
 inline void check_concentration(const std::vector<double>& concentration) {
-  if (concentration.empty())
-    throw std::invalid_argument("Dirichlet: need at least one concentration");
-  for (const auto shape : concentration)
-    if (!(shape > 0 && std::isfinite(shape)))
-      throw std::invalid_argument("Dirichlet: concentrations must be finite and positive");
+  base::check(datamunge_random_check_concentration(concentration.data(), concentration.size()));
 }
 
 } // namespace datamunge::random::simplex_detail

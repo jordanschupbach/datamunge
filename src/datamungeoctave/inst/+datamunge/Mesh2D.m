@@ -21,7 +21,7 @@ classdef Mesh2D < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 750, false, varargin{:});
+      __datamunge__(-2, obj, 1020, false, varargin{:});
     end
     function r = num_nodes (obj)
       % num_nodes  C++ datamunge::fem::Mesh2D::num_nodes.
@@ -32,7 +32,7 @@ classdef Mesh2D < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::fem::Mesh2D::num_nodes() const
-      r = __datamunge__(746, obj);
+      r = __datamunge__(1016, obj);
     end
     function r = num_triangles (obj)
       % num_triangles  C++ datamunge::fem::Mesh2D::num_triangles.
@@ -43,7 +43,7 @@ classdef Mesh2D < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::fem::Mesh2D::num_triangles() const
-      r = __datamunge__(747, obj);
+      r = __datamunge__(1017, obj);
     end
     function r = node_at (obj, index)
       % node_at  C++ datamunge::fem::Mesh2D::node_at.
@@ -57,7 +57,7 @@ classdef Mesh2D < datamunge.NativeObject
       %     r  datamunge.Point2D
       %
       %   C++: datamunge::geometry::Point2D datamunge::fem::Mesh2D::node_at(std::size_t index) const
-      r = __datamunge__(748, obj, index);
+      r = __datamunge__(1018, obj, index);
     end
     function r = triangle_at (obj, index)
       % triangle_at  C++ datamunge::fem::Mesh2D::triangle_at.
@@ -71,7 +71,7 @@ classdef Mesh2D < datamunge.NativeObject
       %     r  datamunge.Triangle
       %
       %   C++: datamunge::geometry::Triangle datamunge::fem::Mesh2D::triangle_at(std::size_t index) const
-      r = __datamunge__(749, obj, index);
+      r = __datamunge__(1019, obj, index);
     end
   end
 end

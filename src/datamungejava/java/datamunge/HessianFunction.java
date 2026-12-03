@@ -27,7 +27,7 @@ public class HessianFunction extends DifferentiableFunction {
     @SuppressWarnings("this-escape")
     protected HessianFunction() {
         super(RAW);
-        Rosetta.construct(this, HessianFunction.class, true, 370);
+        Rosetta.construct(this, HessianFunction.class, true, 391);
     }
 
     /**
@@ -39,6 +39,6 @@ public class HessianFunction extends DifferentiableFunction {
      * @return the result
      */
     public List<double[]> hessian(double[] coordinates) {
-        return Rosetta.asList(Rosetta.call(369, this, coordinates), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+        return Rosetta.asList(Rosetta.call(390, this, coordinates), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
     }
 }

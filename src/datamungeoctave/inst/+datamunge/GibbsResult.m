@@ -25,25 +25,25 @@ classdef GibbsResult < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 397, false, varargin{:});
+      __datamunge__(-2, obj, 695, false, varargin{:});
     end
     function v = get.samples (obj)
-      v = __datamunge__(391, obj);
+      v = __datamunge__(689, obj);
     end
     function set.samples (obj, v)
-      __datamunge__(392, obj, v);
+      __datamunge__(690, obj, v);
     end
     function v = get.accept_rates (obj)
-      v = __datamunge__(393, obj);
+      v = __datamunge__(691, obj);
     end
     function set.accept_rates (obj, v)
-      __datamunge__(394, obj, v);
+      __datamunge__(692, obj, v);
     end
     function v = get.final_step_sizes (obj)
-      v = __datamunge__(395, obj);
+      v = __datamunge__(693, obj);
     end
     function set.final_step_sizes (obj, v)
-      __datamunge__(396, obj, v);
+      __datamunge__(694, obj, v);
     end
   end
 end

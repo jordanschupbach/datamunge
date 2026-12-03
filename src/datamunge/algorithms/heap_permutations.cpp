@@ -1,115 +1,60 @@
 /// @file heap_permutations.cpp
-/// @brief Shared legacy-order Heap recursion with complete count/capture preflight.
+/// @brief C++ API over the C implementation (datamunge/algorithms/heap_permutations.h).
+#include <datamunge/algorithms/heap_permutations.h>
 #include <datamunge/algorithms/heap_permutations.hpp>
-#include <limits>
-#include <stdexcept>
-#include <utility>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Private checked arithmetic, admission and producing recursion.
-namespace heap_detail {
-/// @brief Multiply logical counts without wraparound.
-/// @param a First count.
-/// @param b Second count.
-/// @return Exact product.
-/// @throws std::length_error On size_t overflow.
-std::size_t multiply(std::size_t a, std::size_t b) {
-  if (a && b > std::numeric_limits<std::size_t>::max() / a)
-    throw std::length_error("Heap count overflow");
-  return a * b;
+namespace {
+datamunge_algorithms_HeapPermutationOptions c_options(const HeapPermutationOptions& o) {
+  return {o.max_permutations, o.max_values, o.max_trace_entries};
 }
-/// @brief Increment logical counts without wraparound.
-/// @param a Current count.
-/// @return Exact successor.
-/// @throws std::length_error On size_t overflow.
-std::size_t successor(std::size_t a) {
-  if (a == std::numeric_limits<std::size_t>::max())
-    throw std::length_error("Heap count increment overflow");
-  return a + 1;
-}
-/// @brief Generate one recursive prefix in the original order, capturing actual swaps optionally.
-/// @param a Borrowed mutable working values.
-/// @param k Prefix length, validated and count-admitted by execute().
-/// @param out Borrowed producing result, with reserved outer row capacity.
-/// @param swaps Optional borrowed reserved event sink.
-/// @throws std::bad_alloc On row allocation failure.
-void generate(
-    std::vector<int>&                 a,
-    std::size_t                       k,
-    HeapPermutationRun&               out,
-    std::vector<HeapPermutationSwap>* swaps) {
-  ++out.work.recursive_calls;
-  if (k <= 1) {
-    out.permutations.push_back(a);
-    ++out.work.emissions;
-    out.work.copied_values += a.size();
-    return;
-  }
-  for (std::size_t i = 0; i + 1 < k; ++i) {
-    generate(a, k - 1, out, swaps);
-    const std::size_t left = k % 2 == 0 ? i : 0, right = k - 1;
-    const int         lv = a[left], rv = a[right];
-    std::swap(a[left], a[right]);
-    ++out.work.swaps;
-    if (k % 2 == 0)
-      ++out.work.even_swaps;
-    else
-      ++out.work.odd_swaps;
-    if (swaps)
-      swaps->push_back({out.permutations.size(), k, i, left, right, lv, rv});
-  }
-  generate(a, k - 1, out, swaps);
-}
-/// @brief Preflight all known requirements before allocating or copying, then execute once.
-/// @param items Borrowed arbitrary integer values.
-/// @param o Complete output/history policies.
-/// @param swaps Optional borrowed initially empty trace sink.
-/// @return Owned actual rows and selected producing work.
-/// @throws std::length_error On policy/count/container requirements.
-/// @throws std::bad_alloc On allocation failure.
-HeapPermutationRun execute(
-    const std::vector<int>&           items,
-    HeapPermutationOptions            o,
-    std::vector<HeapPermutationSwap>* swaps) {
-  const auto         s = heap_permutation_size(items.size());
+HeapPermutationRun take(datamunge_algorithms_HeapPermutationRun& c) {
   HeapPermutationRun r;
-  if ((o.max_permutations && s.permutations > o.max_permutations) ||
-      (o.max_values && s.copied_values > o.max_values) ||
-      s.permutations > r.permutations.max_size())
-    throw std::length_error("Heap complete output limit");
-  const auto entries = s.permutations - 1;
-  if (swaps &&
-      ((o.max_trace_entries && entries > o.max_trace_entries) || entries > swaps->max_size()))
-    throw std::length_error("Heap complete history limit");
-  if (swaps)
-    swaps->reserve(entries);
-  r.permutations.reserve(s.permutations);
-  auto a = items;
-  generate(a, a.size(), r, swaps);
+  r.permutations.reserve(c.rows);
+  for (std::size_t i = 0; i < c.rows; ++i)
+    r.permutations.emplace_back(c.values + i * c.width, c.values + (i + 1) * c.width);
+  r.work.recursive_calls = c.work.recursive_calls;
+  r.work.emissions       = c.work.emissions;
+  r.work.swaps           = c.work.swaps;
+  r.work.even_swaps      = c.work.even_swaps;
+  r.work.odd_swaps       = c.work.odd_swaps;
+  r.work.copied_values   = c.work.copied_values;
+  datamunge_algorithms_HeapPermutationRun_free(&c);
   return r;
 }
-} // namespace heap_detail
+} // namespace
 HeapPermutationSize heap_permutation_size(std::size_t n) {
+  datamunge_algorithms_HeapPermutationSize c{};
+  base::check(datamunge_algorithms_heap_permutation_size(n, &c));
   HeapPermutationSize s;
-  for (std::size_t k = 2; k <= n; ++k) {
-    s.permutations    = heap_detail::multiply(s.permutations, k);
-    s.recursive_calls = heap_detail::successor(heap_detail::multiply(s.recursive_calls, k));
-  }
-  s.copied_values = heap_detail::multiply(n, s.permutations);
+  s.permutations    = c.permutations;
+  s.copied_values   = c.copied_values;
+  s.recursive_calls = c.recursive_calls;
   return s;
 }
 std::vector<std::vector<int>> heap_permutations(const std::vector<int>& items) {
-  return heap_detail::execute(items, {0, 0, 0}, nullptr).permutations;
+  return heap_permutations_run(items, {0, 0, 0}).permutations;
 }
 HeapPermutationRun heap_permutations_run(
     const std::vector<int>& items,
     HeapPermutationOptions  options) {
-  return heap_detail::execute(items, options, nullptr);
+  datamunge_algorithms_HeapPermutationRun c{};
+  base::check(datamunge_algorithms_heap_permutations_run(items.data(), items.size(), c_options(options), &c));
+  return take(c);
 }
 HeapPermutationTrace heap_permutations_trace(
     const std::vector<int>& items,
     HeapPermutationOptions  options) {
+  datamunge_algorithms_HeapPermutationTrace c{};
+  base::check(datamunge_algorithms_heap_permutations_trace(items.data(), items.size(), c_options(options), &c));
   HeapPermutationTrace t;
-  t.run = heap_detail::execute(items, options, &t.swaps);
+  t.swaps.reserve(c.swap_count);
+  for (std::size_t i = 0; i < c.swap_count; ++i) {
+    const auto& s = c.swaps[i];
+    t.swaps.push_back({s.output_index, s.prefix_size, s.block, s.left, s.right, s.left_value, s.right_value});
+  }
+  t.run = take(c.run);
+  datamunge_algorithms_HeapPermutationTrace_free(&c);
   return t;
 }
 } // namespace datamunge::algorithms

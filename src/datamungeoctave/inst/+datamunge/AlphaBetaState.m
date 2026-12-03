@@ -23,19 +23,19 @@ classdef AlphaBetaState < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 762, false, varargin{:});
+      __datamunge__(-2, obj, 1032, false, varargin{:});
     end
     function v = get.position (obj)
-      v = __datamunge__(758, obj);
+      v = __datamunge__(1028, obj);
     end
     function set.position (obj, v)
-      __datamunge__(759, obj, v);
+      __datamunge__(1029, obj, v);
     end
     function v = get.velocity (obj)
-      v = __datamunge__(760, obj);
+      v = __datamunge__(1030, obj);
     end
     function set.velocity (obj, v)
-      __datamunge__(761, obj, v);
+      __datamunge__(1031, obj, v);
     end
   end
 end

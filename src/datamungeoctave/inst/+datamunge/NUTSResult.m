@@ -12,6 +12,11 @@ classdef NUTSResult < datamunge.NativeObject
   %     tree_depth  integer vector: Per post-warmup draw: number of trajectory doublings performed (tree depth).
   %     n_leapfrog  integer vector: Per post-warmup draw: number of leapfrog steps (gradient evaluations) used.
   %     energy  double vector: Per post-warmup draw: the Hamiltonian
+  %     accept_stat  double vector: Per post-warmup draw: the acceptance statistic (mean Metropolis acceptance probability over the trajectory's leaves), the quantity step-size adaptation targets.
+  %     warmup_samples  double matrix (rows): Warmup draws, one per warmup iteration (for trace plots with warmup shown).
+  %     warmup_step_size  double vector: Step size used in each warmup iteration (the dual-averaging path).
+  %     warmup_accept_stat  double vector: Acceptance statistic of each warmup iteration.
+  %     warmup_tree_depth  integer vector: Tree depth of each warmup iteration.
   %
   %   C++: class datamunge::bayes::NUTSResult
   properties (Dependent)
@@ -23,6 +28,11 @@ classdef NUTSResult < datamunge.NativeObject
     tree_depth  % Per post-warmup draw: number of trajectory doublings performed (tree depth).
     n_leapfrog  % Per post-warmup draw: number of leapfrog steps (gradient evaluations) used.
     energy  % Per post-warmup draw: the Hamiltonian
+    accept_stat  % Per post-warmup draw: the acceptance statistic (mean Metropolis acceptance probability over the trajectory's leaves), the quantity step-size adaptation targets.
+    warmup_samples  % Warmup draws, one per warmup iteration (for trace plots with warmup shown).
+    warmup_step_size  % Step size used in each warmup iteration (the dual-averaging path).
+    warmup_accept_stat  % Acceptance statistic of each warmup iteration.
+    warmup_tree_depth  % Tree depth of each warmup iteration.
   end
   methods
     function obj = NUTSResult (varargin)
@@ -35,55 +45,85 @@ classdef NUTSResult < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 482, false, varargin{:});
+      __datamunge__(-2, obj, 442, false, varargin{:});
     end
     function v = get.samples (obj)
-      v = __datamunge__(466, obj);
+      v = __datamunge__(416, obj);
     end
     function set.samples (obj, v)
-      __datamunge__(467, obj, v);
+      __datamunge__(417, obj, v);
     end
     function v = get.accept_rate (obj)
-      v = __datamunge__(468, obj);
+      v = __datamunge__(418, obj);
     end
     function set.accept_rate (obj, v)
-      __datamunge__(469, obj, v);
+      __datamunge__(419, obj, v);
     end
     function v = get.final_step_size (obj)
-      v = __datamunge__(470, obj);
+      v = __datamunge__(420, obj);
     end
     function set.final_step_size (obj, v)
-      __datamunge__(471, obj, v);
+      __datamunge__(421, obj, v);
     end
     function v = get.num_divergences (obj)
-      v = __datamunge__(472, obj);
+      v = __datamunge__(422, obj);
     end
     function set.num_divergences (obj, v)
-      __datamunge__(473, obj, v);
+      __datamunge__(423, obj, v);
     end
     function v = get.divergent (obj)
-      v = __datamunge__(474, obj);
+      v = __datamunge__(424, obj);
     end
     function set.divergent (obj, v)
-      __datamunge__(475, obj, v);
+      __datamunge__(425, obj, v);
     end
     function v = get.tree_depth (obj)
-      v = __datamunge__(476, obj);
+      v = __datamunge__(426, obj);
     end
     function set.tree_depth (obj, v)
-      __datamunge__(477, obj, v);
+      __datamunge__(427, obj, v);
     end
     function v = get.n_leapfrog (obj)
-      v = __datamunge__(478, obj);
+      v = __datamunge__(428, obj);
     end
     function set.n_leapfrog (obj, v)
-      __datamunge__(479, obj, v);
+      __datamunge__(429, obj, v);
     end
     function v = get.energy (obj)
-      v = __datamunge__(480, obj);
+      v = __datamunge__(430, obj);
     end
     function set.energy (obj, v)
-      __datamunge__(481, obj, v);
+      __datamunge__(431, obj, v);
+    end
+    function v = get.accept_stat (obj)
+      v = __datamunge__(432, obj);
+    end
+    function set.accept_stat (obj, v)
+      __datamunge__(433, obj, v);
+    end
+    function v = get.warmup_samples (obj)
+      v = __datamunge__(434, obj);
+    end
+    function set.warmup_samples (obj, v)
+      __datamunge__(435, obj, v);
+    end
+    function v = get.warmup_step_size (obj)
+      v = __datamunge__(436, obj);
+    end
+    function set.warmup_step_size (obj, v)
+      __datamunge__(437, obj, v);
+    end
+    function v = get.warmup_accept_stat (obj)
+      v = __datamunge__(438, obj);
+    end
+    function set.warmup_accept_stat (obj, v)
+      __datamunge__(439, obj, v);
+    end
+    function v = get.warmup_tree_depth (obj)
+      v = __datamunge__(440, obj);
+    end
+    function set.warmup_tree_depth (obj, v)
+      __datamunge__(441, obj, v);
     end
   end
 end

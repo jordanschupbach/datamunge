@@ -38,7 +38,7 @@ public class ClosestPairResult extends NativeObject {
     @SuppressWarnings("this-escape")
     public ClosestPairResult() {
         super(RAW);
-        Rosetta.construct(this, ClosestPairResult.class, false, 848);
+        Rosetta.construct(this, ClosestPairResult.class, false, 1123);
     }
 
     /**
@@ -47,7 +47,7 @@ public class ClosestPairResult extends NativeObject {
      * @return the value of the C++ field {@code a}
      */
     public Point2D getA() {
-        return Rosetta.asObject(Rosetta.call(842, this), Point2D.class);
+        return Rosetta.asObject(Rosetta.call(1117, this), Point2D.class);
     }
 
     /**
@@ -56,7 +56,7 @@ public class ClosestPairResult extends NativeObject {
      * @param value the new value
      */
     public void setA(Point2D value) {
-        Rosetta.call(843, this, value);
+        Rosetta.call(1118, this, value);
     }
 
     /**
@@ -65,7 +65,7 @@ public class ClosestPairResult extends NativeObject {
      * @return the value of the C++ field {@code b}
      */
     public Point2D getB() {
-        return Rosetta.asObject(Rosetta.call(844, this), Point2D.class);
+        return Rosetta.asObject(Rosetta.call(1119, this), Point2D.class);
     }
 
     /**
@@ -74,7 +74,7 @@ public class ClosestPairResult extends NativeObject {
      * @param value the new value
      */
     public void setB(Point2D value) {
-        Rosetta.call(845, this, value);
+        Rosetta.call(1120, this, value);
     }
 
     /**
@@ -83,7 +83,7 @@ public class ClosestPairResult extends NativeObject {
      * @return the value of the C++ field {@code distance}
      */
     public double getDistance() {
-        return Rosetta.asDouble(Rosetta.call(846, this));
+        return Rosetta.asDouble(Rosetta.call(1121, this));
     }
 
     /**
@@ -92,6 +92,6 @@ public class ClosestPairResult extends NativeObject {
      * @param value the new value
      */
     public void setDistance(double value) {
-        Rosetta.call(847, this, value);
+        Rosetta.call(1122, this, value);
     }
 }

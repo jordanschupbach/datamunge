@@ -31,25 +31,25 @@ classdef FISTAOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1494, false, varargin{:});
+      __datamunge__(-2, obj, 1802, false, varargin{:});
     end
     function v = get.step_size (obj)
-      v = __datamunge__(1488, obj);
+      v = __datamunge__(1796, obj);
     end
     function set.step_size (obj, v)
-      __datamunge__(1489, obj, v);
+      __datamunge__(1797, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1490, obj);
+      v = __datamunge__(1798, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1491, obj, v);
+      __datamunge__(1799, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1492, obj);
+      v = __datamunge__(1800, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1493, obj, v);
+      __datamunge__(1801, obj, v);
     end
   end
 end

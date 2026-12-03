@@ -26,7 +26,7 @@ public class SquareFreeFactor extends NativeObject {
     @SuppressWarnings("this-escape")
     public SquareFreeFactor() {
         super(RAW);
-        Rosetta.construct(this, SquareFreeFactor.class, false, 311);
+        Rosetta.construct(this, SquareFreeFactor.class, false, 332);
     }
 
     /**
@@ -35,7 +35,7 @@ public class SquareFreeFactor extends NativeObject {
      * @return the value of the C++ field {@code factor}
      */
     public Polynomial getFactor() {
-        return Rosetta.asObject(Rosetta.call(307, this), Polynomial.class);
+        return Rosetta.asObject(Rosetta.call(328, this), Polynomial.class);
     }
 
     /**
@@ -44,7 +44,7 @@ public class SquareFreeFactor extends NativeObject {
      * @param value the new value
      */
     public void setFactor(Polynomial value) {
-        Rosetta.call(308, this, value);
+        Rosetta.call(329, this, value);
     }
 
     /**
@@ -53,7 +53,7 @@ public class SquareFreeFactor extends NativeObject {
      * @return the value of the C++ field {@code multiplicity}
      */
     public int getMultiplicity() {
-        return Rosetta.asInt(Rosetta.call(309, this));
+        return Rosetta.asInt(Rosetta.call(330, this));
     }
 
     /**
@@ -62,6 +62,6 @@ public class SquareFreeFactor extends NativeObject {
      * @param value the new value
      */
     public void setMultiplicity(int value) {
-        Rosetta.call(310, this, value);
+        Rosetta.call(331, this, value);
     }
 }

@@ -21,6 +21,9 @@ classdef DecisionTreeRegressor < datamunge.NativeObject
   %     predict  C++ datamunge::DecisionTreeRegressor::predict.
   %     plot_predicted_vs_actual  C++ datamunge::DecisionTreeRegressor::plot_predicted_vs_actual.
   %     plot_residuals_vs_fitted  C++ datamunge::DecisionTreeRegressor::plot_residuals_vs_fitted.
+  %     plot_residuals  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  %     plot_diagnostics  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+  %     plot_importance  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
   %
   %   C++: class datamunge::DecisionTreeRegressor
   methods
@@ -44,7 +47,7 @@ classdef DecisionTreeRegressor < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2346, false, varargin{:});
+      __datamunge__(-2, obj, 2758, false, varargin{:});
     end
     function r = predictor_names (obj)
       % predictor_names  C++ datamunge::DecisionTreeRegressor::predictor_names.
@@ -55,7 +58,7 @@ classdef DecisionTreeRegressor < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::DecisionTreeRegressor::predictor_names() const
-      r = __datamunge__(2332, obj);
+      r = __datamunge__(2741, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::DecisionTreeRegressor::observations.
@@ -66,7 +69,7 @@ classdef DecisionTreeRegressor < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::DecisionTreeRegressor::observations() const
-      r = __datamunge__(2333, obj);
+      r = __datamunge__(2742, obj);
     end
     function r = node_count (obj)
       % node_count  C++ datamunge::DecisionTreeRegressor::node_count.
@@ -77,7 +80,7 @@ classdef DecisionTreeRegressor < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::DecisionTreeRegressor::node_count() const
-      r = __datamunge__(2334, obj);
+      r = __datamunge__(2743, obj);
     end
     function r = leaf_count (obj)
       % leaf_count  C++ datamunge::DecisionTreeRegressor::leaf_count.
@@ -88,7 +91,7 @@ classdef DecisionTreeRegressor < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::DecisionTreeRegressor::leaf_count() const
-      r = __datamunge__(2335, obj);
+      r = __datamunge__(2744, obj);
     end
     function r = depth (obj)
       % depth  C++ datamunge::DecisionTreeRegressor::depth.
@@ -99,7 +102,7 @@ classdef DecisionTreeRegressor < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::DecisionTreeRegressor::depth() const
-      r = __datamunge__(2336, obj);
+      r = __datamunge__(2745, obj);
     end
     function r = feature_importance (obj)
       % feature_importance  C++ datamunge::DecisionTreeRegressor::feature_importance.
@@ -110,7 +113,7 @@ classdef DecisionTreeRegressor < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::DecisionTreeRegressor::feature_importance() const
-      r = __datamunge__(2337, obj);
+      r = __datamunge__(2746, obj);
     end
     function r = fitted_values (obj)
       % fitted_values  C++ datamunge::DecisionTreeRegressor::fitted_values.
@@ -121,7 +124,7 @@ classdef DecisionTreeRegressor < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::DecisionTreeRegressor::fitted_values() const
-      r = __datamunge__(2338, obj);
+      r = __datamunge__(2747, obj);
     end
     function r = r_squared (obj)
       % r_squared  C++ datamunge::DecisionTreeRegressor::r_squared.
@@ -132,7 +135,7 @@ classdef DecisionTreeRegressor < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::DecisionTreeRegressor::r_squared() const
-      r = __datamunge__(2339, obj);
+      r = __datamunge__(2748, obj);
     end
     function r = rmse (obj)
       % rmse  C++ datamunge::DecisionTreeRegressor::rmse.
@@ -143,7 +146,7 @@ classdef DecisionTreeRegressor < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::DecisionTreeRegressor::rmse() const
-      r = __datamunge__(2340, obj);
+      r = __datamunge__(2749, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::DecisionTreeRegressor::summary.
@@ -154,7 +157,7 @@ classdef DecisionTreeRegressor < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::DecisionTreeRegressor::summary() const
-      r = __datamunge__(2341, obj);
+      r = __datamunge__(2750, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::DecisionTreeRegressor::print_summary.
@@ -162,7 +165,7 @@ classdef DecisionTreeRegressor < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::DecisionTreeRegressor::print_summary() const
-      __datamunge__(2342, obj);
+      __datamunge__(2751, obj);
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::DecisionTreeRegressor::predict.
@@ -176,7 +179,7 @@ classdef DecisionTreeRegressor < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::DecisionTreeRegressor::predict(const DataFrame & newdata) const
-      r = __datamunge__(2343, obj, newdata);
+      r = __datamunge__(2752, obj, newdata);
     end
     function r = plot_predicted_vs_actual (obj)
       % plot_predicted_vs_actual  C++ datamunge::DecisionTreeRegressor::plot_predicted_vs_actual.
@@ -187,7 +190,7 @@ classdef DecisionTreeRegressor < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::DecisionTreeRegressor::plot_predicted_vs_actual() const
-      r = __datamunge__(2344, obj);
+      r = __datamunge__(2753, obj);
     end
     function r = plot_residuals_vs_fitted (obj)
       % plot_residuals_vs_fitted  C++ datamunge::DecisionTreeRegressor::plot_residuals_vs_fitted.
@@ -198,7 +201,44 @@ classdef DecisionTreeRegressor < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::DecisionTreeRegressor::plot_residuals_vs_fitted() const
-      r = __datamunge__(2345, obj);
+      r = __datamunge__(2754, obj);
+    end
+    function r = plot_residuals (obj)
+      % plot_residuals  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+      %
+      %   r = obj.plot_residuals ()
+      %
+      %   Output:
+      %     r  datamunge.RPlot: The plot.
+      %
+      %   C++: datamunge::graphics::RPlot datamunge::DecisionTreeRegressor::plot_residuals() const
+      r = __datamunge__(2755, obj);
+    end
+    function r = plot_diagnostics (obj)
+      % plot_diagnostics  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+      %
+      %   r = obj.plot_diagnostics ()
+      %
+      %   Output:
+      %     r  datamunge.RLayout: The layout of the standard figures.
+      %
+      %   C++: datamunge::graphics::RLayout datamunge::DecisionTreeRegressor::plot_diagnostics() const
+      r = __datamunge__(2756, obj);
+    end
+    function r = plot_importance (obj, varargin)
+      % plot_importance  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+      %
+      %   r = obj.plot_importance ()
+      %   r = obj.plot_importance (top)
+      %
+      %   Inputs:
+      %     top  integer, default 0: Draw only the `top` most important predictors; 0 draws all.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: The plot.
+      %
+      %   C++: datamunge::graphics::RPlot datamunge::DecisionTreeRegressor::plot_importance(std::size_t top = 0) const
+      r = __datamunge__(2757, obj, varargin{:});
     end
   end
 end

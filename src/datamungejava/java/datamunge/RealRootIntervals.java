@@ -27,7 +27,7 @@ public class RealRootIntervals extends NativeObject {
     @SuppressWarnings("this-escape")
     public RealRootIntervals() {
         super(RAW);
-        Rosetta.construct(this, RealRootIntervals.class, false, 293);
+        Rosetta.construct(this, RealRootIntervals.class, false, 314);
     }
 
     /**
@@ -36,7 +36,7 @@ public class RealRootIntervals extends NativeObject {
      * @return the value of the C++ field {@code lower}
      */
     public double[] getLower() {
-        return Rosetta.asDoubles(Rosetta.call(289, this));
+        return Rosetta.asDoubles(Rosetta.call(310, this));
     }
 
     /**
@@ -45,7 +45,7 @@ public class RealRootIntervals extends NativeObject {
      * @param value the new value
      */
     public void setLower(double[] value) {
-        Rosetta.call(290, this, value);
+        Rosetta.call(311, this, value);
     }
 
     /**
@@ -54,7 +54,7 @@ public class RealRootIntervals extends NativeObject {
      * @return the value of the C++ field {@code upper}
      */
     public double[] getUpper() {
-        return Rosetta.asDoubles(Rosetta.call(291, this));
+        return Rosetta.asDoubles(Rosetta.call(312, this));
     }
 
     /**
@@ -63,6 +63,6 @@ public class RealRootIntervals extends NativeObject {
      * @param value the new value
      */
     public void setUpper(double[] value) {
-        Rosetta.call(292, this, value);
+        Rosetta.call(313, this, value);
     }
 }

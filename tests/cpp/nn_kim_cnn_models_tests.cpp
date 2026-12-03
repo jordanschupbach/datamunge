@@ -1,6 +1,6 @@
 
 #include <dm/dm.hpp>
-#include "../../examples/nn/common/sentence_assets.hpp"
+#include "../../prebindings/nn/include/common/sentence_assets.hpp"
 #include <gtest/gtest.h>
 #include <regex>
 #include "../fixtures/nn_kim_sentence_cnn_checks.hpp"

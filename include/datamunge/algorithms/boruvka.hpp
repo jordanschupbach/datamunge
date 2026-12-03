@@ -2,6 +2,7 @@
 /// @file boruvka.hpp
 /// @brief Deterministic Boruvka minimum spanning forests and real component/merge traces.
 #include <datamunge/algorithms/mst_result.hpp>
+#include <datamunge/algorithms/boruvka.h>
 
 namespace datamunge::algorithms {
 /// @brief One component's cheapest outgoing edge at the start of a phase.

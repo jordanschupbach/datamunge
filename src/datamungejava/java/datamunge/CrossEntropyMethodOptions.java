@@ -25,7 +25,7 @@ public class CrossEntropyMethodOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public CrossEntropyMethodOptions() {
         super(RAW);
-        Rosetta.construct(this, CrossEntropyMethodOptions.class, false, 1390);
+        Rosetta.construct(this, CrossEntropyMethodOptions.class, false, 1698);
     }
 
     /**
@@ -34,7 +34,7 @@ public class CrossEntropyMethodOptions extends NativeObject {
      * @return the value of the C++ field {@code population_size}
      */
     public long getPopulationSize() {
-        return Rosetta.asLong(Rosetta.call(1376, this));
+        return Rosetta.asLong(Rosetta.call(1684, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class CrossEntropyMethodOptions extends NativeObject {
      * @param value the new value
      */
     public void setPopulationSize(long value) {
-        Rosetta.call(1377, this, value);
+        Rosetta.call(1685, this, value);
     }
 
     /**
@@ -53,7 +53,7 @@ public class CrossEntropyMethodOptions extends NativeObject {
      * @return the value of the C++ field {@code elite_ratio}
      */
     public double getEliteRatio() {
-        return Rosetta.asDouble(Rosetta.call(1378, this));
+        return Rosetta.asDouble(Rosetta.call(1686, this));
     }
 
     /**
@@ -63,7 +63,7 @@ public class CrossEntropyMethodOptions extends NativeObject {
      * @param value the new value
      */
     public void setEliteRatio(double value) {
-        Rosetta.call(1379, this, value);
+        Rosetta.call(1687, this, value);
     }
 
     /**
@@ -72,7 +72,7 @@ public class CrossEntropyMethodOptions extends NativeObject {
      * @return the value of the C++ field {@code initial_std_dev}
      */
     public double getInitialStdDev() {
-        return Rosetta.asDouble(Rosetta.call(1380, this));
+        return Rosetta.asDouble(Rosetta.call(1688, this));
     }
 
     /**
@@ -81,7 +81,7 @@ public class CrossEntropyMethodOptions extends NativeObject {
      * @param value the new value
      */
     public void setInitialStdDev(double value) {
-        Rosetta.call(1381, this, value);
+        Rosetta.call(1689, this, value);
     }
 
     /**
@@ -92,7 +92,7 @@ public class CrossEntropyMethodOptions extends NativeObject {
      * @return the value of the C++ field {@code smoothing}
      */
     public double getSmoothing() {
-        return Rosetta.asDouble(Rosetta.call(1382, this));
+        return Rosetta.asDouble(Rosetta.call(1690, this));
     }
 
     /**
@@ -103,7 +103,7 @@ public class CrossEntropyMethodOptions extends NativeObject {
      * @param value the new value
      */
     public void setSmoothing(double value) {
-        Rosetta.call(1383, this, value);
+        Rosetta.call(1691, this, value);
     }
 
     /**
@@ -112,7 +112,7 @@ public class CrossEntropyMethodOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1384, this));
+        return Rosetta.asLong(Rosetta.call(1692, this));
     }
 
     /**
@@ -121,7 +121,7 @@ public class CrossEntropyMethodOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1385, this, value);
+        Rosetta.call(1693, this, value);
     }
 
     /**
@@ -131,7 +131,7 @@ public class CrossEntropyMethodOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1386, this));
+        return Rosetta.asDouble(Rosetta.call(1694, this));
     }
 
     /**
@@ -141,7 +141,7 @@ public class CrossEntropyMethodOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1387, this, value);
+        Rosetta.call(1695, this, value);
     }
 
     /**
@@ -150,7 +150,7 @@ public class CrossEntropyMethodOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1388, this));
+        return Rosetta.asLong(Rosetta.call(1696, this));
     }
 
     /**
@@ -159,6 +159,6 @@ public class CrossEntropyMethodOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1389, this, value);
+        Rosetta.call(1697, this, value);
     }
 }

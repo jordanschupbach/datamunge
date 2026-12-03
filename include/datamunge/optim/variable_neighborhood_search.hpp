@@ -4,6 +4,7 @@
 /// @brief Budgeted variable-neighborhood descent and iterated discrete local search.
 
 #include <datamunge/optim/neighborhood_search.hpp>
+#include <datamunge/optim/variable_neighborhood_search.h>
 
 #include <limits>
 #include <numeric>
@@ -38,75 +39,13 @@ struct VariableNeighborhoodOptions {
 
 namespace detail {
 
-/// @brief Score and retain incumbents under one shared budget.
-/// @tparam State Copyable feasible state.
-/// @tparam Score Callable accepting a const state reference.
-template <class State, class Score>
-struct NeighborhoodBudget {
-  Score& score; ///< Borrowed objective.
-  std::size_t cap; ///< Maximum evaluations.
-  NeighborhoodResult<State> result; ///< Owned incumbent and observed work.
+// variable_neighborhood_search(), iterated_local_search() and the descents of grasp_search() run
+// in C (variable_neighborhood_search.c, grasp.c); only the option conversion below is C++.
 
-  /// @brief Invoke the objective, count the evaluation and update the incumbent.
-  /// @param point Feasible state and caller-checked remaining work.
-  /// @return Finite objective value.
-  /// @throws std::domain_error Objective result is nonfinite.
-  double evaluate(const State& point) {
-    const double value = std::invoke(score, point);
-    if (!std::isfinite(value)) throw std::domain_error("Neighborhood loss must be finite");
-    ++result.evaluations;
-    if (value < result.value) {
-      result.best = point;
-      result.value = value;
-    }
-    return value;
-  }
-};
-
-/// @brief Exhaust first-improvement scans, restarting at the first neighborhood after improvement.
-/// @tparam State Copyable feasible state.
-/// @tparam Score Objective callable.
-/// @tparam Enumerate Callback yielding an ordered finite range of typed neighbors.
-/// @tparam Apply Callback applying a move to a state.
-/// @param current Starting state updated to the locally improved state.
-/// @param current_value Score of current, updated in place.
-/// @param budget Shared evaluator and budget.
-/// @param enumerate Neighborhood enumerator.
-/// @param apply Feasible move applicator.
-/// @param order Neighborhood indices, optionally shuffled before descent.
-/// @param rng Local random engine forwarded to the enumerator.
-template <class State, class Score, class Enumerate, class Apply>
-void descend(State& current, double& current_value, NeighborhoodBudget<State, Score>& budget,
-             Enumerate& enumerate, Apply& apply, const std::vector<std::size_t>& order,
-             std::mt19937_64& rng) {
-  std::size_t k = 0;
-  while (k < order.size() && budget.result.evaluations < budget.cap) {
-    bool improved = false;
-    for (const auto& move : std::invoke(enumerate, std::as_const(current), order[k], rng)) {
-      if (budget.result.evaluations == budget.cap) break;
-      State candidate = current;
-      std::invoke(apply, candidate, move);
-      const auto value = budget.evaluate(candidate);
-      if (value < current_value) {
-        current = std::move(candidate);
-        current_value = value;
-        ++budget.result.accepted;
-        improved = true;
-        break;
-      }
-    }
-    k = improved ? 0 : k + 1;
-  }
-}
-
-/// @brief Construct a fresh order for one local descent.
-/// @param order Output containing one slot per neighborhood.
-/// @param options Neighborhood order controls.
-/// @param rng Borrowed local engine used only for randomized order.
-inline void descent_order(std::vector<std::size_t>& order,
-                          const VariableNeighborhoodOptions& options, std::mt19937_64& rng) {
-  std::iota(order.begin(), order.end(), std::size_t{0});
-  if (options.shuffle_order) std::shuffle(order.begin(), order.end(), rng);
+/// @brief The C controls of @p options.
+inline datamunge_optim_VariableNeighborhoodOptions variable_neighborhood_options(
+    const VariableNeighborhoodOptions& options) {
+  return {options.evaluations, options.seed, options.neighborhoods, options.shuffle_order ? 1 : 0};
 }
 
 } // namespace detail
@@ -154,50 +93,25 @@ template <class State, class Score, class Enumerate, class Shake, class Apply>
 NeighborhoodResult<State> variable_neighborhood_search(
     State initial, Score&& score, Enumerate&& enumerate, Shake&& shake, Apply&& apply,
     VariableNeighborhoodMethod method, const VariableNeighborhoodOptions& options = {}) {
-  if (options.evaluations == 0 || options.neighborhoods == 0 ||
-      (method != VariableNeighborhoodMethod::descent && method != VariableNeighborhoodMethod::basic &&
-       method != VariableNeighborhoodMethod::reduced)) {
-    throw std::invalid_argument("Invalid variable-neighborhood search controls");
-  }
-  detail::NeighborhoodBudget<State, std::remove_reference_t<Score>> budget{
-      score, options.evaluations,
-      {initial, std::numeric_limits<double>::infinity(), 0, 0, NeighborhoodStop::budget}};
-  auto current_value = budget.evaluate(initial);
+  using Scan = detail::NeighborhoodScanBridge<State, std::remove_reference_t<Enumerate>,
+                                              std::remove_reference_t<Apply>, true>; ///< Local moves.
+  using Shakes = detail::NeighborhoodProposalBridge<State, std::remove_reference_t<Shake>,
+                                                    std::remove_reference_t<Apply>, true>; ///< Shaking moves.
   std::mt19937_64 rng(options.seed);
-  std::vector<std::size_t> order;
-  if (method != VariableNeighborhoodMethod::reduced) order.resize(options.neighborhoods);
-
-  if (method == VariableNeighborhoodMethod::descent) {
-    detail::descent_order(order, options, rng);
-    detail::descend(initial, current_value, budget, enumerate, apply, order, rng);
-  } else {
-    std::size_t k = 0;
-    std::size_t consecutive_empty = 0;
-    while (budget.result.evaluations < budget.cap && consecutive_empty < options.neighborhoods) {
-      const auto move = std::invoke(shake, std::as_const(initial), k, rng);
-      k = (k + 1) % options.neighborhoods;
-      if (!move) {
-        ++consecutive_empty;
-        continue;
-      }
-      consecutive_empty = 0;
-      State candidate = initial;
-      std::invoke(apply, candidate, *move);
-      auto value = budget.evaluate(candidate);
-      if (method == VariableNeighborhoodMethod::basic && budget.result.evaluations < budget.cap) {
-        detail::descent_order(order, options, rng);
-        detail::descend(candidate, value, budget, enumerate, apply, order, rng);
-      }
-      if (value < current_value) {
-        initial = std::move(candidate);
-        current_value = value;
-        ++budget.result.accepted;
-        k = 0;
-      }
-    }
-  }
-  if (budget.result.evaluations < budget.cap) budget.result.stop = NeighborhoodStop::no_move;
-  return std::move(budget.result);
+  Scan scan{enumerate, apply, rng};
+  Shakes shakes{shake, apply, rng};
+  const auto type = detail::neighborhood_type<State>();
+  const auto objective = detail::NeighborhoodObjectiveBridge<State, std::remove_reference_t<Score>>::make(score);
+  const auto c_scan = scan.c();
+  const auto c_shake = shakes.c();
+  const auto c_options = detail::variable_neighborhood_options(options);
+  datamunge_random_Source source = datamunge_random_source(&detail::neighborhood_engine_next, &rng);
+  datamunge_optim_NeighborhoodResult c{};
+  const detail::NeighborhoodGuard<datamunge_optim_NeighborhoodResult, &datamunge_optim_NeighborhoodResult_free> guard{&c};
+  base::check(datamunge_optim_variable_neighborhood_search(
+      &type, &initial, &objective, &c_scan, &c_shake, static_cast<datamunge_optim_VariableNeighborhoodMethod>(method),
+      &c_options, &source, &c));
+  return detail::neighborhood_take<State>(c);
 }
 
 /// @brief Alternate perturbation with first-improvement local descent.
@@ -240,37 +154,24 @@ template <class State, class Score, class Enumerate, class Perturb, class Apply>
 NeighborhoodResult<State> iterated_local_search(
     State initial, Score&& score, Enumerate&& enumerate, Perturb&& perturb, Apply&& apply,
     const VariableNeighborhoodOptions& options = {}) {
-  if (options.evaluations == 0 || options.neighborhoods == 0) {
-    throw std::invalid_argument("Local search budget and neighborhood count must be positive");
-  }
-  detail::NeighborhoodBudget<State, std::remove_reference_t<Score>> budget{
-      score, options.evaluations,
-      {initial, std::numeric_limits<double>::infinity(), 0, 0, NeighborhoodStop::budget}};
-  auto current_value = budget.evaluate(initial);
+  using Scan = detail::NeighborhoodScanBridge<State, std::remove_reference_t<Enumerate>,
+                                              std::remove_reference_t<Apply>, true>; ///< Local moves.
+  using Perturbations = detail::NeighborhoodProposalBridge<State, std::remove_reference_t<Perturb>,
+                                                           std::remove_reference_t<Apply>, false>; ///< Kicks.
   std::mt19937_64 rng(options.seed);
-  std::vector<std::size_t> order(options.neighborhoods);
-  detail::descent_order(order, options, rng);
-  detail::descend(initial, current_value, budget, enumerate, apply, order, rng);
-  while (budget.result.evaluations < budget.cap) {
-    const auto move = std::invoke(perturb, std::as_const(initial), rng);
-    if (!move) {
-      budget.result.stop = NeighborhoodStop::no_move;
-      break;
-    }
-    State candidate = initial;
-    std::invoke(apply, candidate, *move);
-    auto value = budget.evaluate(candidate);
-    if (budget.result.evaluations < budget.cap) {
-      detail::descent_order(order, options, rng);
-      detail::descend(candidate, value, budget, enumerate, apply, order, rng);
-    }
-    if (value < current_value) {
-      initial = std::move(candidate);
-      current_value = value;
-      ++budget.result.accepted;
-    }
-  }
-  return std::move(budget.result);
+  Scan scan{enumerate, apply, rng};
+  Perturbations kicks{perturb, apply, rng};
+  const auto type = detail::neighborhood_type<State>();
+  const auto objective = detail::NeighborhoodObjectiveBridge<State, std::remove_reference_t<Score>>::make(score);
+  const auto c_scan = scan.c();
+  const auto c_perturb = kicks.c();
+  const auto c_options = detail::variable_neighborhood_options(options);
+  datamunge_random_Source source = datamunge_random_source(&detail::neighborhood_engine_next, &rng);
+  datamunge_optim_NeighborhoodResult c{};
+  const detail::NeighborhoodGuard<datamunge_optim_NeighborhoodResult, &datamunge_optim_NeighborhoodResult_free> guard{&c};
+  base::check(datamunge_optim_iterated_local_search(&type, &initial, &objective, &c_scan, &c_perturb, &c_options,
+                                                    &source, &c));
+  return detail::neighborhood_take<State>(c);
 }
 
 } // namespace datamunge::optim

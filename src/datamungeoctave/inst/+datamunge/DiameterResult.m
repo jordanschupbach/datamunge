@@ -1,18 +1,22 @@
 classdef DiameterResult < datamunge.NativeObject
-  % DiameterResult  C++ class datamunge::geometry::DiameterResult.
+  % DiameterResult  Owned actual farthest endpoints and finite Euclidean separation.
   %
   %   obj = datamunge.DiameterResult ()
   %
+  %   Example:
+  %     const dm::geometry::DiameterResult value{};
+  %     std::print("{}\n",value.distance); // 0
+  %
   %   Properties:
-  %     a  datamunge.Point2D
-  %     b  datamunge.Point2D
-  %     distance  double
+  %     a  datamunge.Point2D: First actual canonical hull endpoint.
+  %     b  datamunge.Point2D: Second actual canonical hull endpoint.
+  %     distance  double: Finite Euclidean separation in coordinate units.
   %
   %   C++: class datamunge::geometry::DiameterResult
   properties (Dependent)
-    a  % datamunge.Point2D (C++ a)
-    b  % datamunge.Point2D (C++ b)
-    distance  % double (C++ distance)
+    a  % First actual canonical hull endpoint.
+    b  % Second actual canonical hull endpoint.
+    distance  % Finite Euclidean separation in coordinate units.
   end
   methods
     function obj = DiameterResult (varargin)
@@ -25,25 +29,25 @@ classdef DiameterResult < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1146, false, varargin{:});
+      __datamunge__(-2, obj, 1366, false, varargin{:});
     end
     function v = get.a (obj)
-      v = __datamunge__(1140, obj);
+      v = __datamunge__(1360, obj);
     end
     function set.a (obj, v)
-      __datamunge__(1141, obj, v);
+      __datamunge__(1361, obj, v);
     end
     function v = get.b (obj)
-      v = __datamunge__(1142, obj);
+      v = __datamunge__(1362, obj);
     end
     function set.b (obj, v)
-      __datamunge__(1143, obj, v);
+      __datamunge__(1363, obj, v);
     end
     function v = get.distance (obj)
-      v = __datamunge__(1144, obj);
+      v = __datamunge__(1364, obj);
     end
     function set.distance (obj, v)
-      __datamunge__(1145, obj, v);
+      __datamunge__(1365, obj, v);
     end
   end
 end

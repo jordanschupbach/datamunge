@@ -27,7 +27,7 @@ public class RationalFunction extends NativeObject {
     @SuppressWarnings("this-escape")
     public RationalFunction() {
         super(RAW);
-        Rosetta.construct(this, RationalFunction.class, false, 352);
+        Rosetta.construct(this, RationalFunction.class, false, 373);
     }
 
     /**
@@ -41,7 +41,7 @@ public class RationalFunction extends NativeObject {
     @SuppressWarnings("this-escape")
     public RationalFunction(Polynomial numerator, Polynomial denominator) {
         super(RAW);
-        Rosetta.construct(this, RationalFunction.class, false, 352, numerator, denominator);
+        Rosetta.construct(this, RationalFunction.class, false, 373, numerator, denominator);
     }
 
     /**
@@ -52,7 +52,7 @@ public class RationalFunction extends NativeObject {
      * @return the result
      */
     public Polynomial numerator() {
-        return Rosetta.asObject(Rosetta.call(343, this), Polynomial.class);
+        return Rosetta.asObject(Rosetta.call(364, this), Polynomial.class);
     }
 
     /**
@@ -63,7 +63,7 @@ public class RationalFunction extends NativeObject {
      * @return the result
      */
     public Polynomial denominator() {
-        return Rosetta.asObject(Rosetta.call(344, this), Polynomial.class);
+        return Rosetta.asObject(Rosetta.call(365, this), Polynomial.class);
     }
 
     /**
@@ -76,7 +76,7 @@ public class RationalFunction extends NativeObject {
      * @throws NativeError.Arithmetic if x is a pole (denominator evaluates to zero at x). (C++ {@code std::domain_error})
      */
     public double evaluate(double x) {
-        return Rosetta.asDouble(Rosetta.call(345, this, x));
+        return Rosetta.asDouble(Rosetta.call(366, this, x));
     }
 
     /**
@@ -88,7 +88,7 @@ public class RationalFunction extends NativeObject {
      * @return the result
      */
     public RationalFunction add(RationalFunction other) {
-        return Rosetta.asObject(Rosetta.call(346, this, other), RationalFunction.class);
+        return Rosetta.asObject(Rosetta.call(367, this, other), RationalFunction.class);
     }
 
     /**
@@ -100,7 +100,7 @@ public class RationalFunction extends NativeObject {
      * @return the result
      */
     public RationalFunction subtract(RationalFunction other) {
-        return Rosetta.asObject(Rosetta.call(347, this, other), RationalFunction.class);
+        return Rosetta.asObject(Rosetta.call(368, this, other), RationalFunction.class);
     }
 
     /**
@@ -112,7 +112,7 @@ public class RationalFunction extends NativeObject {
      * @return the result
      */
     public RationalFunction multiply(RationalFunction other) {
-        return Rosetta.asObject(Rosetta.call(348, this, other), RationalFunction.class);
+        return Rosetta.asObject(Rosetta.call(369, this, other), RationalFunction.class);
     }
 
     /**
@@ -125,7 +125,7 @@ public class RationalFunction extends NativeObject {
      * @throws NativeError.InvalidArgument if other is the zero rational function. (C++ {@code std::invalid_argument})
      */
     public RationalFunction divide(RationalFunction other) {
-        return Rosetta.asObject(Rosetta.call(349, this, other), RationalFunction.class);
+        return Rosetta.asObject(Rosetta.call(370, this, other), RationalFunction.class);
     }
 
     /**
@@ -137,7 +137,7 @@ public class RationalFunction extends NativeObject {
      */
     @Override
     public String toString() {
-        return Rosetta.asString(Rosetta.call(350, this));
+        return Rosetta.asString(Rosetta.call(371, this));
     }
 
     /**
@@ -150,7 +150,7 @@ public class RationalFunction extends NativeObject {
      * @return the result
      */
     public String toTex() {
-        return Rosetta.asString(Rosetta.call(351, this));
+        return Rosetta.asString(Rosetta.call(372, this));
     }
 
     /**
@@ -164,7 +164,7 @@ public class RationalFunction extends NativeObject {
      * @return the result
      */
     public String toTex(String variable) {
-        return Rosetta.asString(Rosetta.call(351, this, variable));
+        return Rosetta.asString(Rosetta.call(372, this, variable));
     }
 
     /**
@@ -177,6 +177,6 @@ public class RationalFunction extends NativeObject {
      * @return the result
      */
     public String toTex(String variable, int precision) {
-        return Rosetta.asString(Rosetta.call(351, this, variable, precision));
+        return Rosetta.asString(Rosetta.call(372, this, variable, precision));
     }
 }

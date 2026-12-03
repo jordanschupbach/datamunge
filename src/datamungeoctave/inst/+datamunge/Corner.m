@@ -25,25 +25,25 @@ classdef Corner < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 552, false, varargin{:});
+      __datamunge__(-2, obj, 822, false, varargin{:});
     end
     function v = get.x (obj)
-      v = __datamunge__(546, obj);
+      v = __datamunge__(816, obj);
     end
     function set.x (obj, v)
-      __datamunge__(547, obj, v);
+      __datamunge__(817, obj, v);
     end
     function v = get.y (obj)
-      v = __datamunge__(548, obj);
+      v = __datamunge__(818, obj);
     end
     function set.y (obj, v)
-      __datamunge__(549, obj, v);
+      __datamunge__(819, obj, v);
     end
     function v = get.response (obj)
-      v = __datamunge__(550, obj);
+      v = __datamunge__(820, obj);
     end
     function set.response (obj, v)
-      __datamunge__(551, obj, v);
+      __datamunge__(821, obj, v);
     end
   end
 end

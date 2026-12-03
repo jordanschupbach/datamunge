@@ -1,39 +1,21 @@
+/// @file map.cpp
+/// @brief C++ wrapper over the C MAP estimator (map.h).
+#include <datamunge/bayes/map.h>
 #include <datamunge/bayes/map.hpp>
-
-#include <datamunge/optim/lbfgs.hpp>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/optim/detail/function_bridge.hpp>
 
 namespace datamunge::bayes {
-
-namespace {
-
-class NegatedFunction : public optim::DifferentiableFunction {
-public:
-    explicit NegatedFunction(optim::DifferentiableFunction& f) : f_(f) {}
-
-    double evaluate(const std::vector<double>& x) override { return -f_.evaluate(x); }
-    std::vector<double> gradient(const std::vector<double>& x) override {
-        auto g = f_.gradient(x);
-        for (double& v : g) v = -v;
-        return g;
-    }
-
-private:
-    optim::DifferentiableFunction& f_;
-};
-
-} // namespace
 
 MAP::MAP(MAPOptions options) : options_(options) {}
 
 double MAP::optimize(optim::DifferentiableFunction& log_posterior, std::vector<double>& coordinates) const {
-    NegatedFunction negated(log_posterior);
-    optim::LBFGSOptions lbfgs_options;
-    lbfgs_options.max_iterations = options_.max_iterations;
-    lbfgs_options.tolerance = options_.tolerance;
-    lbfgs_options.history_size = options_.history_size;
-    const optim::LBFGS lbfgs(lbfgs_options);
-    const double negated_value = lbfgs.optimize(negated, coordinates);
-    return -negated_value;
+    const datamunge_bayes_MAPOptions options{options_.max_iterations, options_.tolerance, options_.history_size};
+    optim::detail::FunctionBridge    bridge(&coordinates);
+    const auto                       table = bridge.differentiable(log_posterior);
+    double                           value = 0.0;
+    base::check(datamunge_bayes_map_optimize(&options, &table, coordinates.data(), coordinates.size(), &value));
+    return value;
 }
 
 } // namespace datamunge::bayes

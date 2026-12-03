@@ -58,7 +58,7 @@ public class RMSProp extends NativeObject {
     @SuppressWarnings("this-escape")
     public RMSProp() {
         super(RAW);
-        Rosetta.construct(this, RMSProp.class, false, 1753);
+        Rosetta.construct(this, RMSProp.class, false, 2130);
     }
 
     /**
@@ -79,7 +79,7 @@ public class RMSProp extends NativeObject {
     @SuppressWarnings("this-escape")
     public RMSProp(RMSPropOptions options) {
         super(RAW);
-        Rosetta.construct(this, RMSProp.class, false, 1753, options);
+        Rosetta.construct(this, RMSProp.class, false, 2130, options);
     }
 
     /**
@@ -107,7 +107,7 @@ public class RMSProp extends NativeObject {
      * @see RMSPropOptions
      */
     public double optimize(DifferentiableFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1751, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(2128, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -120,6 +120,6 @@ public class RMSProp extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public RMSPropOptions options() {
-        return Rosetta.asObject(Rosetta.call(1752, this), RMSPropOptions.class);
+        return Rosetta.asObject(Rosetta.call(2129, this), RMSPropOptions.class);
     }
 }

@@ -3,6 +3,7 @@
 /// @brief Deterministic uint64 primality and actual strong probable-prime rounds.
 #include <cstddef>
 #include <cstdint>
+#include <datamunge/algorithms/miller_rabin.h>
 #include <datamunge/algorithms/modular_exponentiation.hpp>
 #include <vector>
 namespace datamunge::algorithms {

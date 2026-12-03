@@ -1,6 +1,9 @@
 #pragma once
 /// @file bloom_filter.hpp
 /// @brief Packed, checked Bloom membership filter with inspection of its canonical double-hash probes.
+#include <datamunge/algorithms/bloom_filter.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -48,7 +51,32 @@ class BloomFilter {
     /// @endcode
     /// @see BloomFilter, num_bits(), num_hashes()
     BloomFilter(int num_bits,int num_hashes)
-        : bits_(checked_words(num_bits,num_hashes),0),m_(num_bits),k_(num_hashes) {}
+    {
+        datamunge_algorithms_BloomFilter* f=nullptr;
+        base::check(datamunge_algorithms_BloomFilter_create(num_bits,num_hashes,&f));
+        handle_.reset(f);
+    }
+
+    /// @brief Copy the complete packed state into an independent filter.
+    /// @param other The source filter.
+    BloomFilter(const BloomFilter& other) {
+        if (!other.handle_) return;
+        datamunge_algorithms_BloomFilter* f=nullptr;
+        base::check(datamunge_algorithms_BloomFilter_clone(other.handle_.get(),&f));
+        handle_.reset(f);
+    }
+    /// @brief Replace this filter with an independent copy of @p other.
+    /// @param other The source filter.
+    /// @return This filter.
+    BloomFilter& operator=(const BloomFilter& other) {
+        if (this!=&other) *this=BloomFilter(other);
+        return *this;
+    }
+    /// @brief Take over @p other's state; @p other supports destruction/assignment only.
+    BloomFilter(BloomFilter&&) noexcept=default;
+    /// @brief Take over @p other's state; @p other supports destruction/assignment only.
+    /// @return This filter.
+    BloomFilter& operator=(BloomFilter&&) noexcept=default;
 
     /// @brief Set every canonical probe bit for a key, leaving all other bits unchanged.
     /// Duplicate keys/probes do not change already-set bits. O(k) work, no allocation;
@@ -60,14 +88,7 @@ class BloomFilter {
     /// std::print("{}\n",filter.maybe_contains(7)); // true
     /// @endcode
     /// @see maybe_contains(), probe_positions(), num_set_bits()
-    void add(std::uint64_t key) {
-        const auto [h1,h2]=probes(key);
-        for (int i=0;i<k_;++i) {
-            const auto position=index(h1,h2,i),word=position/64;
-            const auto mask=std::uint64_t{1}<<(position%64);
-            if (!(bits_[word]&mask)) {bits_[word]|=mask;++set_;}
-        }
-    }
+    void add(std::uint64_t key) {datamunge_algorithms_BloomFilter_add(handle_.get(),key);}
 
     /// @brief Return false on the first clear probe, or true when every probe bit is set.
     /// False proves this uint64 key has not been inserted. True permits false positives;
@@ -82,9 +103,7 @@ class BloomFilter {
     /// @endcode
     /// @see add(), probe_positions()
     bool maybe_contains(std::uint64_t key) const {
-        const auto [h1,h2]=probes(key);
-        for (int i=0;i<k_;++i) if (!bit_unchecked(index(h1,h2,i))) return false;
-        return true;
+        return datamunge_algorithms_BloomFilter_maybe_contains(handle_.get(),key);
     }
 
     /// @brief Inspect all canonical probe positions, including repetitions, without mutation.
@@ -99,9 +118,8 @@ class BloomFilter {
     /// @endcode
     /// @see bit_is_set(), add()
     std::vector<int> probe_positions(std::uint64_t key) const {
-        const auto [h1,h2]=probes(key);
-        std::vector<int> result;result.reserve(k_);
-        for (int i=0;i<k_;++i) result.push_back(static_cast<int>(index(h1,h2,i)));
+        std::vector<int> result(static_cast<std::size_t>(num_hashes()));
+        datamunge_algorithms_BloomFilter_probe_positions(handle_.get(),key,result.data());
         return result;
     }
 
@@ -117,8 +135,9 @@ class BloomFilter {
     /// @endcode
     /// @see probe_positions(), num_set_bits()
     bool bit_is_set(int position) const {
-        if (position<0 || position>=m_) throw std::out_of_range("Bloom bit position out of range");
-        return bit_unchecked(static_cast<std::size_t>(position));
+        bool set=false;
+        base::check(datamunge_algorithms_BloomFilter_bit_is_set(handle_.get(),position,&set));
+        return set;
     }
 
     /// @brief Return the exact fraction of logical bits set, using an insertion-maintained count.
@@ -130,7 +149,7 @@ class BloomFilter {
     /// std::print("{}\n",filter.fill_ratio()); // 1
     /// @endcode
     /// @see num_set_bits(), expected_false_positive_rate()
-    double fill_ratio() const noexcept {return static_cast<double>(set_)/m_;}
+    double fill_ratio() const noexcept {return datamunge_algorithms_BloomFilter_fill_ratio(handle_.get());}
 
     /// @brief Evaluate the approximate independent-hash model (1-exp(-k*n/m))^k.
     /// Uses -expm1 for stability at light load. This model is not an exact finite
@@ -150,23 +169,23 @@ class BloomFilter {
     ///   errors, doi:10.1145/362686.362692; independent-placement approximation here.
     /// @see optimal_num_hashes(), fill_ratio()
     double expected_false_positive_rate(int n) const {
-        if (n<0) throw std::invalid_argument("Bloom insertion count must be nonnegative");
-        const double exponent=-static_cast<double>(k_)*n/m_;
-        return std::pow(-std::expm1(exponent),k_);
+        double rate=0;
+        base::check(datamunge_algorithms_BloomFilter_expected_false_positive_rate(handle_.get(),n,&rate));
+        return rate;
     }
 
     /// @brief Return the positive logical bit count fixed at construction, in O(1).
     /// @return Requested m, excluding padding bits.
-    [[nodiscard]] int num_bits() const noexcept {return m_;}
+    [[nodiscard]] int num_bits() const noexcept {return datamunge_algorithms_BloomFilter_num_bits(handle_.get());}
     /// @brief Return the positive probe count fixed at construction, in O(1).
     /// @return Requested k, including repeated probe positions.
-    [[nodiscard]] int num_hashes() const noexcept {return k_;}
+    [[nodiscard]] int num_hashes() const noexcept {return datamunge_algorithms_BloomFilter_num_hashes(handle_.get());}
     /// @brief Return the maintained count of distinct set logical bits, in O(1).
     /// @return Number in [0,num_bits()], excluding padding.
-    [[nodiscard]] std::size_t num_set_bits() const noexcept {return set_;}
+    [[nodiscard]] std::size_t num_set_bits() const noexcept {return datamunge_algorithms_BloomFilter_num_set_bits(handle_.get());}
     /// @brief Return the allocated bit-vector payload size, excluding object/allocator bookkeeping.
     /// @return 8*ceil(num_bits()/64) bytes; capacity is fixed after construction.
-    [[nodiscard]] std::size_t storage_bytes() const noexcept {return bits_.size()*sizeof(std::uint64_t);}
+    [[nodiscard]] std::size_t storage_bytes() const noexcept {return datamunge_algorithms_BloomFilter_storage_bytes(handle_.get());}
 
     /// @brief Round the model's continuous optimum (m/n)*ln(2), clamped to at least one.
     /// This is a sizing rule, not an exact optimiser for finite wrapped probes.
@@ -184,56 +203,18 @@ class BloomFilter {
     ///   Building a better Bloom filter, doi:10.1002/rsa.20208; standard continuous sizing model.
     /// @see expected_false_positive_rate(), BloomFilter()
     static int optimal_num_hashes(int m,int n) {
-        if (m<=0 || n<0) throw std::invalid_argument("Bloom sizing requires m>0 and n>=0");
-        if (n==0) return 1;
-        const int k=static_cast<int>(std::round(static_cast<double>(m)/n*0.6931471805599453));
-        return k<1?1:k;
+        int k=1;
+        base::check(datamunge_algorithms_BloomFilter_optimal_num_hashes(m,n,&k));
+        return k;
     }
 
+    /// @brief The underlying C filter.
+    /// @return The handle, owned by this object.
+    const datamunge_algorithms_BloomFilter* c_handle() const noexcept {return handle_.get();}
+
   private:
-    /// @brief Validate dimensions before calculating the overflow-safe packed word count.
-    /// @param m Positive bit count.
-    /// @param k Positive probe count.
-    /// @return ceil(m/64), with conversion before addition.
-    /// @throws std::invalid_argument If m<=0 or k<=0.
-    static std::size_t checked_words(int m,int k) {
-        if (m<=0 || k<=0) throw std::invalid_argument("Bloom dimensions must be positive");
-        return (static_cast<std::size_t>(m)+63)/64;
-    }
-    /// @brief Derive the two deterministic mix values used by every probe consumer.
-    /// @param key Any uint64 value.
-    /// @return Mixed base and an odd nonzero step; not a proof of independent uniform hashing.
-    static std::pair<std::uint64_t,std::uint64_t> probes(std::uint64_t key) {
-        return {splitmix(key),splitmix(key^0x9E3779B97F4A7C15ull)|1ull};
-    }
-    /// @brief Compute the historical wrapped uint64 affine probe, then reduce modulo m.
-    /// @param h1 Mixed base.
-    /// @param h2 Odd mixed step.
-    /// @param i Nonnegative probe number below k.
-    /// @return Logical bit index in [0,m).
-    std::size_t index(std::uint64_t h1,std::uint64_t h2,int i) const {
-        return static_cast<std::size_t>((h1+static_cast<std::uint64_t>(i)*h2)%static_cast<std::uint64_t>(m_));
-    }
-    /// @brief Read a valid logical bit from the packed word vector.
-    /// @param position Validated logical position.
-    /// @return Whether the corresponding mask is set.
-    bool bit_unchecked(std::size_t position) const {return (bits_[position/64]>>(position%64))&1ull;}
-    /// @brief SplitMix64 output transformation, with all operations modulo 2^64.
-    /// @param z Original integer key or salted integer key.
-    /// @return Deterministically mixed uint64 value.
-    /// @par References
-    /// - S. Vigna (2015), public-domain SplitMix64 implementation,
-    ///   https://prng.di.unimi.it/splitmix64.c; the stateless output transformation is used here.
-    static std::uint64_t splitmix(std::uint64_t z) {
-        z+=0x9E3779B97F4A7C15ull;
-        z=(z^(z>>30))*0xBF58476D1CE4E5B9ull;
-        z=(z^(z>>27))*0x94D049BB133111EBull;
-        return z^(z>>31);
-    }
-    std::vector<std::uint64_t> bits_; ///< Owned zero-initialised words; unused high padding stays zero.
-    int m_; ///< Positive logical bit count.
-    int k_; ///< Positive probe count.
-    std::size_t set_{0}; ///< Distinct set-bit count, maintained on zero-to-one transitions.
+    /// @brief The C filter, released with datamunge_algorithms_BloomFilter_free().
+    base::Handle<datamunge_algorithms_BloomFilter,datamunge_algorithms_BloomFilter_free> handle_;
 };
 
 /// @brief Hash the complete string byte sequence with standard 64-bit FNV-1a.
@@ -252,8 +233,6 @@ class BloomFilter {
 ///   RFC 9923, https://www.rfc-editor.org/rfc/rfc9923.html.
 /// @see BloomFilter, BloomFilter::add()
 inline std::uint64_t bloom_hash64(const std::string& s) {
-    std::uint64_t h=14695981039346656037ull;
-    for (unsigned char c:s) {h^=c;h*=1099511628211ull;}
-    return h;
+    return datamunge_algorithms_bloom_hash64(base::text(s));
 }
 } // namespace datamunge::algorithms

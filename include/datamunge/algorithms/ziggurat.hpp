@@ -185,12 +185,6 @@ class ZigguratNormal {
     /// @param counts Optional counters, or nullptr for no instrumentation.
     /// @return One standard normal draw.
     double sample_impl(std::mt19937_64& rng, Counters* counts) const;
-    /// @brief Exponential rejection sampling conditional on |Z|>r.
-    /// @param rng Mutable uniform source.
-    /// @param negative Whether to negate the tail sample.
-    /// @param counts Optional counters, or nullptr.
-    /// @return Signed normal-tail sample, using log1p to avoid log(0).
-    double tail(std::mt19937_64& rng, bool negative, Counters* counts) const;
 
     std::size_t n_; ///< Supported strip count.
     std::vector<double> x_; ///< Decreasing boundaries, x[0]=V/f(r), x[1]=r, x[n]=0.

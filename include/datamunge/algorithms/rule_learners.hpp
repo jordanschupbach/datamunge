@@ -21,10 +21,9 @@
 /// Both operate on categorical (integer-coded) attributes and labels.
 
 #include <datamunge/algorithms/one_r.hpp>
+#include <datamunge/algorithms/rule_learners.h>
+#include <datamunge/base/bridge.hpp>
 #include <cstddef>
-#include <limits>
-#include <map>
-#include <unordered_map>
 #include <vector>
 
 namespace datamunge::algorithms {
@@ -54,12 +53,15 @@ struct ZeroRModel {
     /// const double accuracy = model.accuracy(); // 2.0/3.0
     /// @endcode
     /// @see zero_r_train()
-    double      accuracy() const { return total ? static_cast<double>(majority_count) / total : 0.0; }
+    double      accuracy() const {
+        const datamunge_algorithms_ZeroRModel c{prediction, majority_count, total};
+        return datamunge_algorithms_ZeroRModel_accuracy(&c);
+    }
 };
 
 /// @brief Train the optimal constant decision under empirical unweighted zero-one loss.
 ///
-/// Tallies labels in a sorted map: O(n log K) time and O(K) storage. The
+/// Tallies labels by sorting a copy (C core): O(n log n) time and O(n) storage. The
 /// smallest label wins a count tie. Empty input returns an empty default model.
 /// @param labels Nominal integer-coded classes, borrowed and unchanged.
 /// @return Owned model with training size, selected class and majority count.
@@ -72,16 +74,9 @@ struct ZeroRModel {
 /// - Weka ZeroR (nominal-class variant), https://weka.sourceforge.io/doc.stable/weka/classifiers/rules/ZeroR.html
 /// @see ZeroRModel, zero_r_predict()
 inline ZeroRModel zero_r_train(const std::vector<int>& labels) {
-    ZeroRModel               m;
-    std::map<int, std::size_t> counts;
-    for (int y : labels) ++counts[y];
-    for (const auto& [cls, c] : counts)
-        if (c > m.majority_count) {
-            m.majority_count = c;
-            m.prediction     = cls;
-        }
-    m.total = labels.size();
-    return m;
+    datamunge_algorithms_ZeroRModel c{};
+    base::check(datamunge_algorithms_zero_r_train(labels.data(), labels.size(), &c));
+    return {c.prediction, c.majority_count, c.total};
 }
 
 /// @brief Return the constant class decision, irrespective of supplied features.
@@ -98,7 +93,8 @@ inline ZeroRModel zero_r_train(const std::vector<int>& labels) {
 /// @see zero_r_train()
 inline int zero_r_predict(const ZeroRModel& m, const std::vector<int>& features = {}) {
     (void)features;
-    return m.prediction;
+    const datamunge_algorithms_ZeroRModel c{m.prediction, m.majority_count, m.total};
+    return datamunge_algorithms_zero_r_predict(&c);
 }
 
 }  // namespace datamunge::algorithms

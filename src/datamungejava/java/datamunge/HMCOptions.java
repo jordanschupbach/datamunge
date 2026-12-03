@@ -25,7 +25,7 @@ public class HMCOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public HMCOptions() {
         super(RAW);
-        Rosetta.construct(this, HMCOptions.class, false, 413);
+        Rosetta.construct(this, HMCOptions.class, false, 711);
     }
 
     /**
@@ -34,7 +34,7 @@ public class HMCOptions extends NativeObject {
      * @return the value of the C++ field {@code num_samples}
      */
     public long getNumSamples() {
-        return Rosetta.asLong(Rosetta.call(401, this));
+        return Rosetta.asLong(Rosetta.call(699, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class HMCOptions extends NativeObject {
      * @param value the new value
      */
     public void setNumSamples(long value) {
-        Rosetta.call(402, this, value);
+        Rosetta.call(700, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class HMCOptions extends NativeObject {
      * @return the value of the C++ field {@code num_warmup}
      */
     public long getNumWarmup() {
-        return Rosetta.asLong(Rosetta.call(403, this));
+        return Rosetta.asLong(Rosetta.call(701, this));
     }
 
     /**
@@ -61,7 +61,7 @@ public class HMCOptions extends NativeObject {
      * @param value the new value
      */
     public void setNumWarmup(long value) {
-        Rosetta.call(404, this, value);
+        Rosetta.call(702, this, value);
     }
 
     /**
@@ -70,7 +70,7 @@ public class HMCOptions extends NativeObject {
      * @return the value of the C++ field {@code num_leapfrog_steps}
      */
     public long getNumLeapfrogSteps() {
-        return Rosetta.asLong(Rosetta.call(405, this));
+        return Rosetta.asLong(Rosetta.call(703, this));
     }
 
     /**
@@ -79,7 +79,7 @@ public class HMCOptions extends NativeObject {
      * @param value the new value
      */
     public void setNumLeapfrogSteps(long value) {
-        Rosetta.call(406, this, value);
+        Rosetta.call(704, this, value);
     }
 
     /**
@@ -88,7 +88,7 @@ public class HMCOptions extends NativeObject {
      * @return the value of the C++ field {@code initial_step_size}
      */
     public double getInitialStepSize() {
-        return Rosetta.asDouble(Rosetta.call(407, this));
+        return Rosetta.asDouble(Rosetta.call(705, this));
     }
 
     /**
@@ -97,7 +97,7 @@ public class HMCOptions extends NativeObject {
      * @param value the new value
      */
     public void setInitialStepSize(double value) {
-        Rosetta.call(408, this, value);
+        Rosetta.call(706, this, value);
     }
 
     /**
@@ -106,7 +106,7 @@ public class HMCOptions extends NativeObject {
      * @return the value of the C++ field {@code target_accept_rate}
      */
     public double getTargetAcceptRate() {
-        return Rosetta.asDouble(Rosetta.call(409, this));
+        return Rosetta.asDouble(Rosetta.call(707, this));
     }
 
     /**
@@ -115,7 +115,7 @@ public class HMCOptions extends NativeObject {
      * @param value the new value
      */
     public void setTargetAcceptRate(double value) {
-        Rosetta.call(410, this, value);
+        Rosetta.call(708, this, value);
     }
 
     /**
@@ -124,7 +124,7 @@ public class HMCOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(411, this));
+        return Rosetta.asLong(Rosetta.call(709, this));
     }
 
     /**
@@ -133,6 +133,6 @@ public class HMCOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(412, this, value);
+        Rosetta.call(710, this, value);
     }
 }

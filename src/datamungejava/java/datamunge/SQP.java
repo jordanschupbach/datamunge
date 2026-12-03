@@ -58,7 +58,7 @@ public class SQP extends NativeObject {
     @SuppressWarnings("this-escape")
     public SQP() {
         super(RAW);
-        Rosetta.construct(this, SQP.class, false, 1862);
+        Rosetta.construct(this, SQP.class, false, 2209);
     }
 
     /**
@@ -79,7 +79,7 @@ public class SQP extends NativeObject {
     @SuppressWarnings("this-escape")
     public SQP(SQPOptions options) {
         super(RAW);
-        Rosetta.construct(this, SQP.class, false, 1862, options);
+        Rosetta.construct(this, SQP.class, false, 2209, options);
     }
 
     /**
@@ -106,7 +106,7 @@ public class SQP extends NativeObject {
      * @see SQPOptions
      */
     public double optimize(EqualityConstrainedFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1860, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(2207, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -119,6 +119,6 @@ public class SQP extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public SQPOptions options() {
-        return Rosetta.asObject(Rosetta.call(1861, this), SQPOptions.class);
+        return Rosetta.asObject(Rosetta.call(2208, this), SQPOptions.class);
     }
 }

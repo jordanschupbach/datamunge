@@ -28,7 +28,7 @@ public class MultivariatePolynomial extends NativeObject {
     @SuppressWarnings("this-escape")
     public MultivariatePolynomial() {
         super(RAW);
-        Rosetta.construct(this, MultivariatePolynomial.class, false, 335);
+        Rosetta.construct(this, MultivariatePolynomial.class, false, 356);
     }
 
     /**
@@ -41,7 +41,7 @@ public class MultivariatePolynomial extends NativeObject {
     @SuppressWarnings("this-escape")
     public MultivariatePolynomial(int numVariables) {
         super(RAW);
-        Rosetta.construct(this, MultivariatePolynomial.class, false, 335, numVariables);
+        Rosetta.construct(this, MultivariatePolynomial.class, false, 356, numVariables);
     }
 
     /**
@@ -56,7 +56,7 @@ public class MultivariatePolynomial extends NativeObject {
     @SuppressWarnings("this-escape")
     public MultivariatePolynomial(int numVariables, List<int[]> exponents, double[] coefficients) {
         super(RAW);
-        Rosetta.construct(this, MultivariatePolynomial.class, false, 335, numVariables, exponents, coefficients);
+        Rosetta.construct(this, MultivariatePolynomial.class, false, 356, numVariables, exponents, coefficients);
     }
 
     /**
@@ -67,7 +67,7 @@ public class MultivariatePolynomial extends NativeObject {
      * @return the result
      */
     public int numVariables() {
-        return Rosetta.asInt(Rosetta.call(322, this));
+        return Rosetta.asInt(Rosetta.call(343, this));
     }
 
     /**
@@ -78,7 +78,7 @@ public class MultivariatePolynomial extends NativeObject {
      * @return the result
      */
     public int numTerms() {
-        return Rosetta.asInt(Rosetta.call(323, this));
+        return Rosetta.asInt(Rosetta.call(344, this));
     }
 
     /**
@@ -89,7 +89,7 @@ public class MultivariatePolynomial extends NativeObject {
      * @return the result
      */
     public boolean isZero() {
-        return Rosetta.asBoolean(Rosetta.call(324, this));
+        return Rosetta.asBoolean(Rosetta.call(345, this));
     }
 
     /**
@@ -100,7 +100,7 @@ public class MultivariatePolynomial extends NativeObject {
      * @return the result
      */
     public List<int[]> exponents() {
-        return Rosetta.asList(Rosetta.call(325, this), rosettaV0 -> Rosetta.asInts(rosettaV0));
+        return Rosetta.asList(Rosetta.call(346, this), rosettaV0 -> Rosetta.asInts(rosettaV0));
     }
 
     /**
@@ -111,7 +111,7 @@ public class MultivariatePolynomial extends NativeObject {
      * @return the result
      */
     public double[] coefficients() {
-        return Rosetta.asDoubles(Rosetta.call(326, this));
+        return Rosetta.asDoubles(Rosetta.call(347, this));
     }
 
     /**
@@ -123,7 +123,7 @@ public class MultivariatePolynomial extends NativeObject {
      * @return the result
      */
     public double evaluate(double[] point) {
-        return Rosetta.asDouble(Rosetta.call(327, this, point));
+        return Rosetta.asDouble(Rosetta.call(348, this, point));
     }
 
     /**
@@ -135,7 +135,7 @@ public class MultivariatePolynomial extends NativeObject {
      * @return the result
      */
     public MultivariatePolynomial add(MultivariatePolynomial other) {
-        return Rosetta.asObject(Rosetta.call(328, this, other), MultivariatePolynomial.class);
+        return Rosetta.asObject(Rosetta.call(349, this, other), MultivariatePolynomial.class);
     }
 
     /**
@@ -147,7 +147,7 @@ public class MultivariatePolynomial extends NativeObject {
      * @return the result
      */
     public MultivariatePolynomial subtract(MultivariatePolynomial other) {
-        return Rosetta.asObject(Rosetta.call(329, this, other), MultivariatePolynomial.class);
+        return Rosetta.asObject(Rosetta.call(350, this, other), MultivariatePolynomial.class);
     }
 
     /**
@@ -159,7 +159,7 @@ public class MultivariatePolynomial extends NativeObject {
      * @return the result
      */
     public MultivariatePolynomial multiply(MultivariatePolynomial other) {
-        return Rosetta.asObject(Rosetta.call(330, this, other), MultivariatePolynomial.class);
+        return Rosetta.asObject(Rosetta.call(351, this, other), MultivariatePolynomial.class);
     }
 
     /**
@@ -171,7 +171,7 @@ public class MultivariatePolynomial extends NativeObject {
      * @return the result
      */
     public MultivariatePolynomial scale(double factor) {
-        return Rosetta.asObject(Rosetta.call(331, this, factor), MultivariatePolynomial.class);
+        return Rosetta.asObject(Rosetta.call(352, this, factor), MultivariatePolynomial.class);
     }
 
     /**
@@ -184,7 +184,7 @@ public class MultivariatePolynomial extends NativeObject {
      * @throws NativeError.InvalidArgument if this is the zero polynomial. (C++ {@code std::invalid_argument})
      */
     public int[] leadingExponent(MonomialOrder order) {
-        return Rosetta.asInts(Rosetta.call(332, this, order));
+        return Rosetta.asInts(Rosetta.call(353, this, order));
     }
 
     /**
@@ -196,7 +196,7 @@ public class MultivariatePolynomial extends NativeObject {
      * @return the result
      */
     public double leadingCoefficient(MonomialOrder order) {
-        return Rosetta.asDouble(Rosetta.call(333, this, order));
+        return Rosetta.asDouble(Rosetta.call(354, this, order));
     }
 
     /**
@@ -208,6 +208,6 @@ public class MultivariatePolynomial extends NativeObject {
      */
     @Override
     public String toString() {
-        return Rosetta.asString(Rosetta.call(334, this));
+        return Rosetta.asString(Rosetta.call(355, this));
     }
 }

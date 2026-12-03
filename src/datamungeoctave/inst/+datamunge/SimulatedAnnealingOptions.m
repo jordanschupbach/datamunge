@@ -35,37 +35,37 @@ classdef SimulatedAnnealingOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1821, false, varargin{:});
+      __datamunge__(-2, obj, 2157, false, varargin{:});
     end
     function v = get.initial_temperature (obj)
-      v = __datamunge__(1811, obj);
+      v = __datamunge__(2147, obj);
     end
     function set.initial_temperature (obj, v)
-      __datamunge__(1812, obj, v);
+      __datamunge__(2148, obj, v);
     end
     function v = get.cooling_rate (obj)
-      v = __datamunge__(1813, obj);
+      v = __datamunge__(2149, obj);
     end
     function set.cooling_rate (obj, v)
-      __datamunge__(1814, obj, v);
+      __datamunge__(2150, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1815, obj);
+      v = __datamunge__(2151, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1816, obj, v);
+      __datamunge__(2152, obj, v);
     end
     function v = get.step_std_dev (obj)
-      v = __datamunge__(1817, obj);
+      v = __datamunge__(2153, obj);
     end
     function set.step_std_dev (obj, v)
-      __datamunge__(1818, obj, v);
+      __datamunge__(2154, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1819, obj);
+      v = __datamunge__(2155, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1820, obj, v);
+      __datamunge__(2156, obj, v);
     end
   end
 end

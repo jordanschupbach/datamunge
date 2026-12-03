@@ -32,7 +32,7 @@ public class NUTS extends NativeObject {
     @SuppressWarnings("this-escape")
     public NUTS() {
         super(RAW);
-        Rosetta.construct(this, NUTS.class, false, 485);
+        Rosetta.construct(this, NUTS.class, false, 445);
     }
 
     /**
@@ -45,7 +45,7 @@ public class NUTS extends NativeObject {
     @SuppressWarnings("this-escape")
     public NUTS(NUTSOptions options) {
         super(RAW);
-        Rosetta.construct(this, NUTS.class, false, 485, options);
+        Rosetta.construct(this, NUTS.class, false, 445, options);
     }
 
     /**
@@ -58,7 +58,7 @@ public class NUTS extends NativeObject {
      * @return Draws plus acceptance, step size and per-draw diagnostics.
      */
     public NUTSResult sample(DifferentiableFunction logPosterior, double[] initialParams) {
-        return Rosetta.asObject(Rosetta.call(483, this, logPosterior, initialParams), NUTSResult.class);
+        return Rosetta.asObject(Rosetta.call(443, this, logPosterior, initialParams), NUTSResult.class);
     }
 
     /**
@@ -69,6 +69,6 @@ public class NUTS extends NativeObject {
      * @return The stored options.
      */
     public NUTSOptions options() {
-        return Rosetta.asObject(Rosetta.call(484, this), NUTSOptions.class);
+        return Rosetta.asObject(Rosetta.call(444, this), NUTSOptions.class);
     }
 }

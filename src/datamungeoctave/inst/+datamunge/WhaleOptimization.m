@@ -24,7 +24,7 @@ classdef WhaleOptimization < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1888, false, varargin{:});
+      __datamunge__(-2, obj, 2235, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Minimizes `function` within [`lower_bound`, `upper_bound`], updating `coordinates` in place to the best point found, and returns its value. The initial `coordinates` (clamped into bounds) seed one whale of the population.
@@ -41,7 +41,7 @@ classdef WhaleOptimization < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::optim::WhaleOptimization::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1886, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(2233, obj, varargin{:});
     end
     function r = options (obj)
       % options  The options this WhaleOptimization was configured with.
@@ -52,7 +52,7 @@ classdef WhaleOptimization < datamunge.NativeObject
       %     r  datamunge.WhaleOptimizationOptions: The stored options.
       %
       %   C++: const WhaleOptimizationOptions & datamunge::optim::WhaleOptimization::options() const
-      r = __datamunge__(1887, obj);
+      r = __datamunge__(2234, obj);
     end
   end
 end

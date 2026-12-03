@@ -58,7 +58,7 @@ public class NelderMead extends NativeObject {
     @SuppressWarnings("this-escape")
     public NelderMead() {
         super(RAW);
-        Rosetta.construct(this, NelderMead.class, false, 1627);
+        Rosetta.construct(this, NelderMead.class, false, 1982);
     }
 
     /**
@@ -79,7 +79,7 @@ public class NelderMead extends NativeObject {
     @SuppressWarnings("this-escape")
     public NelderMead(NelderMeadOptions options) {
         super(RAW);
-        Rosetta.construct(this, NelderMead.class, false, 1627, options);
+        Rosetta.construct(this, NelderMead.class, false, 1982, options);
     }
 
     /**
@@ -107,7 +107,7 @@ public class NelderMead extends NativeObject {
      * @see NelderMeadOptions
      */
     public double optimize(ArbitraryFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1625, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(1980, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -120,6 +120,6 @@ public class NelderMead extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public NelderMeadOptions options() {
-        return Rosetta.asObject(Rosetta.call(1626, this), NelderMeadOptions.class);
+        return Rosetta.asObject(Rosetta.call(1981, this), NelderMeadOptions.class);
     }
 }

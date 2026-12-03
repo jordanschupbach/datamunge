@@ -1,108 +1,64 @@
 /// @file informed_search.cpp
-/// @brief Shared reopening A* implementation for one goal or a goal set.
+/// @brief C++ API over the C implementation (datamunge/algorithms/informed_search.h).
+#include <datamunge/algorithms/informed_search.h>
 #include <datamunge/algorithms/informed_search.hpp>
-#include <algorithm>
-#include <cmath>
-#include <limits>
-#include <queue>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 
 namespace datamunge::algorithms {
-/// @brief Private validation and queue traversal for directed informed search.
 namespace {
+using CEdge = datamunge_algorithms_InformedSearchEdge;
 
-/// @brief Validate and mark a nonempty goal list, retaining duplicate-goal semantics.
-/// @param n Vertex count.
-/// @param goals Requested goals.
-/// @return Length-n goal membership mask.
-/// @throws std::invalid_argument If the list is empty or a goal is outside the graph.
-std::vector<bool> goal_mask(std::size_t n, const std::vector<std::size_t>& goals) {
-  if (goals.empty()) throw std::invalid_argument("informed search: no goals");
-  std::vector<bool> mask(n);
-  for (auto v : goals) {
-    if (v >= n) throw std::invalid_argument("informed search: invalid goal");
-    mask[v] = true;
-  }
-  return mask;
+std::vector<CEdge> c_edges(const std::vector<std::tuple<std::size_t,std::size_t,double>>& edges) {
+  std::vector<CEdge> out;
+  out.reserve(edges.size());
+  for (const auto& [u,v,w] : edges) out.push_back({u,v,w});
+  return out;
 }
 
-/// @brief Traverse by g+h with reopening; optionally retain non-stale removals.
-/// @param n Number of vertices.
-/// @param edges Directed finite nonnegative edges.
-/// @param start Initial vertex.
-/// @param goal Goal mask of length n.
-/// @param h Finite heuristic of length n.
-/// @param trace Nullable borrowed output vector, appended to during this call.
-/// @return Owned result, with zero cost and an empty path for an unreachable goal set.
-/// @throws std::invalid_argument For invalid vertices, weights or heuristic.
-/// @throws std::overflow_error If a path sum or queue key overflows.
-InformedSearchResult search(std::size_t n,
-    const std::vector<std::tuple<std::size_t,std::size_t,double>>& edges,
-    std::size_t start, const std::vector<bool>& goal, const std::vector<double>& h,
-    std::vector<InformedSearchExpansion>* trace) {
-  if (start >= n || goal.size() != n || h.size() != n)
-    throw std::invalid_argument("informed search: invalid input dimensions or start");
-  for (double value : h)
-    if (!std::isfinite(value)) throw std::invalid_argument("informed search: nonfinite heuristic");
-  std::vector<std::vector<std::pair<std::size_t,double>>> adjacency(n);
-  for (auto [u,v,w] : edges) {
-    if (u >= n || v >= n || !std::isfinite(w) || w < 0)
-      throw std::invalid_argument("informed search: invalid edge");
-    adjacency[u].push_back({v,w});
-  }
-  std::vector<double> g(n, std::numeric_limits<double>::infinity());
-  std::vector<std::size_t> parent(n, n);
-  /// @brief Priority, vertex tie-break and original g label for exact stale-entry checks.
-  using Entry = std::tuple<double,std::size_t,double>;
-  std::priority_queue<Entry,std::vector<Entry>,std::greater<Entry>> queue;
-  g[start] = 0;
-  queue.emplace(h[start], start, 0);
-  InformedSearchResult result;
-  while (!queue.empty()) {
-    const auto [priority,u,label] = queue.top();
-    queue.pop();
-    if (label != g[u]) continue;
-    ++result.expanded;
-    if (trace) trace->push_back({u,g[u],priority,queue.size()});
-    if (goal[u]) {
-      result.found = true;
-      result.cost = g[u];
-      for (auto v = u; v < n; v = parent[v]) result.path.push_back(v);
-      std::reverse(result.path.begin(), result.path.end());
-      return result;
-    }
-    for (auto [v,w] : adjacency[u]) {
-      const double candidate = g[u] + w;
-      if (!std::isfinite(candidate)) throw std::overflow_error("informed search: path cost overflow");
-      if (candidate >= g[v]) continue;
-      const double key = candidate + h[v];
-      if (!std::isfinite(key)) throw std::overflow_error("informed search: priority overflow");
-      g[v] = candidate;
-      parent[v] = u;
-      queue.emplace(key,v,candidate);
-    }
-  }
-  return result;
+InformedSearchResult take(datamunge_algorithms_InformedSearchResult& c) {
+  InformedSearchResult r;
+  r.cost = c.cost;
+  r.path.assign(c.path, c.path + c.path_size);
+  r.expanded = c.expanded;
+  r.found = c.found != 0;
+  datamunge_algorithms_InformedSearchResult_free(&c);
+  return r;
 }
 } // namespace
 
 InformedSearchResult a_star_search(std::size_t n,
     const std::vector<std::tuple<std::size_t,std::size_t,double>>& edges,
     std::size_t start, std::size_t goal, const std::vector<double>& heuristic) {
-  return search(n,edges,start,goal_mask(n,{goal}),heuristic,nullptr);
+  const auto e = c_edges(edges);
+  datamunge_algorithms_InformedSearchResult c{};
+  base::check(datamunge_algorithms_a_star_search(n,e.data(),e.size(),start,goal,heuristic.data(),heuristic.size(),&c));
+  return take(c);
 }
 
 InformedSearchResult b_star_search(std::size_t n,
     const std::vector<std::tuple<std::size_t,std::size_t,double>>& edges,
     std::size_t start, const std::vector<std::size_t>& goals, const std::vector<double>& h) {
-  return search(n,edges,start,goal_mask(n,goals),h,nullptr);
+  const auto e = c_edges(edges);
+  datamunge_algorithms_InformedSearchResult c{};
+  base::check(datamunge_algorithms_b_star_search(n,e.data(),e.size(),start,goals.data(),goals.size(),h.data(),h.size(),&c));
+  return take(c);
 }
 
 InformedSearchTrace b_star_search_trace(std::size_t n,
     const std::vector<std::tuple<std::size_t,std::size_t,double>>& edges,
     std::size_t start, const std::vector<std::size_t>& goals, const std::vector<double>& h) {
+  const auto e = c_edges(edges);
+  datamunge_algorithms_InformedSearchTrace c{};
+  base::check(datamunge_algorithms_b_star_search_trace(n,e.data(),e.size(),start,goals.data(),goals.size(),h.data(),
+                                                       h.size(),&c));
   InformedSearchTrace trace;
-  trace.result = search(n,edges,start,goal_mask(n,goals),h,&trace.expansions);
+  trace.expansions.reserve(c.expansion_count);
+  for (std::size_t k = 0; k < c.expansion_count; ++k) {
+    const auto& x = c.expansions[k];
+    trace.expansions.push_back({x.vertex,x.path_cost,x.priority,x.queued});
+  }
+  trace.result = take(c.result);
+  datamunge_algorithms_InformedSearchTrace_free(&c);
   return trace;
 }
 } // namespace datamunge::algorithms

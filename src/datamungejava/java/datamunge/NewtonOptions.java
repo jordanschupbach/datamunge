@@ -36,7 +36,7 @@ public class NewtonOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public NewtonOptions() {
         super(RAW);
-        Rosetta.construct(this, NewtonOptions.class, false, 1662);
+        Rosetta.construct(this, NewtonOptions.class, false, 2017);
     }
 
     /**
@@ -45,7 +45,7 @@ public class NewtonOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1656, this));
+        return Rosetta.asLong(Rosetta.call(2011, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class NewtonOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1657, this, value);
+        Rosetta.call(2012, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class NewtonOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1658, this));
+        return Rosetta.asDouble(Rosetta.call(2013, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class NewtonOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1659, this, value);
+        Rosetta.call(2014, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class NewtonOptions extends NativeObject {
      * @return the value of the C++ field {@code damping}
      */
     public double getDamping() {
-        return Rosetta.asDouble(Rosetta.call(1660, this));
+        return Rosetta.asDouble(Rosetta.call(2015, this));
     }
 
     /**
@@ -90,6 +90,6 @@ public class NewtonOptions extends NativeObject {
      * @param value the new value
      */
     public void setDamping(double value) {
-        Rosetta.call(1661, this, value);
+        Rosetta.call(2016, this, value);
     }
 }

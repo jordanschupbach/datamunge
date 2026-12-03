@@ -8,9 +8,9 @@ SWIG-friendly facade for datamunge::stats::KMeans — k-means clustering (Lloyd'
 }
 \section{Constructor}{
 
-\code{KMeans$new(data, feature_columns, n_clusters = 8, max_iterations = 300, n_init = 10, tolerance = 1.0E-4, seed = 42)}
+\code{KMeans$new(data, feature_columns, n_clusters = 8, max_iterations = 300, n_init = 10, tolerance = 0.0001, seed = 42)}
 
-\code{KMeans$new(data, encoded_feature_columns, n_clusters = 8, max_iterations = 300, n_init = 10, tolerance = 1.0E-4, seed = 42)}
+\code{KMeans$new(data, encoded_feature_columns, n_clusters = 8, max_iterations = 300, n_init = 10, tolerance = 0.0001, seed = 42)}
 
 Same as the vector\if{html}{\out{<string>}} constructor, but feature_columns is a single "\if{html}{\out{<count>}}
 col1..."-encoded string -- a workaround for SWIG-bound languages whose

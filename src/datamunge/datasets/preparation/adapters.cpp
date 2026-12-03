@@ -1,8 +1,7 @@
 /// @file adapters.cpp
 /// @brief Original-source acquisition and deterministic metadata adapters for executable reports.
 #ifdef DATAMUNGE_ENABLE_DATA_ASSETS
-#include <archive.h>
-#include <archive_entry.h>
+#include "../archive_reader.hpp"
 
 #include <bit>
 #include <cmath>
@@ -134,27 +133,27 @@ void call(int (*fn)(int, char**), std::vector<std::string> paths) {
   if (fn(int(paths.size()), args.data()) != 0)
     throw std::runtime_error("native tensor preparation failed in " + paths[1]);
 }
+/// @brief Fail before any download when an adapter needs HDF5 and the build has none.
+/// @param adapter Adapter name, for the message.
+void require_hdf5([[maybe_unused]] const char* adapter) {
+#ifndef DATAMUNGE_ENABLE_HDF5
+  throw std::runtime_error(std::string("the ") + adapter +
+                           " dataset adapter reads HDF5 sources; configure with -DDATAMUNGE_ENABLE_HDF5=ON");
+#endif
+}
 /// @brief Find regular archive member names without expanding their contents.
 /// @param path Archive path.
 /// @return Sorted exact member names.
 std::vector<std::string> listing(const fs::path& path) {
-  std::unique_ptr<archive, decltype(&archive_read_free)> a(archive_read_new(), archive_read_free);
-  archive_read_support_filter_all(a.get());
-  archive_read_support_format_all(a.get());
-  if (archive_read_open_filename(a.get(), path.string().c_str(), 65536) != ARCHIVE_OK)
-    throw std::runtime_error("cannot inventory " + path.string());
-  archive_entry*           e;
+  ArchiveReader            reader(path.string());
+  ArchiveEntry             e;
   std::vector<std::string> names;
-  int                      rc;
-  while ((rc = archive_read_next_header(a.get(), &e)) != ARCHIVE_EOF) {
-    if (rc != ARCHIVE_OK)
-      throw std::runtime_error("invalid archive inventory");
-    if (archive_entry_filetype(e) == AE_IFREG) {
-      if (!archive_entry_pathname(e))
+  while (reader.next(e)) {
+    if (e.type == ArchiveEntryType::Regular) {
+      if (e.name.empty())
         throw std::runtime_error("unnamed member");
-      names.emplace_back(archive_entry_pathname(e));
+      names.push_back(e.name);
     }
-    archive_read_data_skip(a.get());
   }
   std::sort(names.begin(), names.end());
   return names;
@@ -845,6 +844,7 @@ void optical_flow(const fs::path& root) {
 /// @brief Prepare full frozen VGG convolution weights from original Keras HDF5 files.
 /// @param root Dataset cache.
 void style(const fs::path& root) {
+  require_hdf5("style");
   sources(root, "style");
   call(prepare_style, {root.string()});
   auto j       = manifest("style");
@@ -855,6 +855,7 @@ void style(const fs::path& root) {
 /// @brief Select original NYU canonical rooms with the historical seed137 shuffle.
 /// @param root Dataset cache.
 void depth(const fs::path& root) {
+  require_hdf5("depth");
   const auto c = protocols()["depth"]["constants"];
   source(root, "monocular_depth", "nyu_depth_v2_labeled.mat", c["SOURCE"], c["SHA256"], c["SIZE"]);
   call(prepare_depth, {root.string(), "--inventory"});

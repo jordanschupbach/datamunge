@@ -48,7 +48,7 @@ classdef CsvReader < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2106, false, varargin{:});
+      __datamunge__(-2, obj, 2511, false, varargin{:});
     end
     function r = has_next (obj)
       % has_next  true while rows remain.
@@ -59,7 +59,7 @@ classdef CsvReader < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::CsvReader::has_next()
-      r = __datamunge__(2099, obj);
+      r = __datamunge__(2504, obj);
     end
     function r = next (obj)
       % next  The next chunk (caller owns it).
@@ -73,7 +73,7 @@ classdef CsvReader < datamunge.NativeObject
       %     datamunge:out_of_range  when no rows remain. (C++ std::out_of_range)
       %
       %   C++: DataFrame * datamunge::CsvReader::next()
-      r = __datamunge__(2100, obj);
+      r = __datamunge__(2505, obj);
     end
     function reset (obj)
       % reset  Rewinds to the first data row.
@@ -81,7 +81,7 @@ classdef CsvReader < datamunge.NativeObject
       %   obj.reset ()
       %
       %   C++: void datamunge::CsvReader::reset()
-      __datamunge__(2101, obj);
+      __datamunge__(2506, obj);
     end
     function r = batch_size (obj)
       % batch_size  Rows per chunk.
@@ -92,7 +92,7 @@ classdef CsvReader < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::CsvReader::batch_size() const
-      r = __datamunge__(2102, obj);
+      r = __datamunge__(2507, obj);
     end
     function set_batch_size (obj, rows)
       % set_batch_size  Changes the rows per chunk.
@@ -106,7 +106,7 @@ classdef CsvReader < datamunge.NativeObject
       %     datamunge:invalid_argument  if `rows` is not positive. (C++ std::invalid_argument)
       %
       %   C++: void datamunge::CsvReader::set_batch_size(int rows)
-      __datamunge__(2103, obj, rows);
+      __datamunge__(2508, obj, rows);
     end
     function r = column_names (obj)
       % column_names  Column names, in file order.
@@ -117,7 +117,7 @@ classdef CsvReader < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::CsvReader::column_names() const
-      r = __datamunge__(2104, obj);
+      r = __datamunge__(2509, obj);
     end
     function r = rows_read (obj)
       % rows_read  Rows returned since opening or the last reset().
@@ -128,7 +128,7 @@ classdef CsvReader < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::CsvReader::rows_read() const
-      r = __datamunge__(2105, obj);
+      r = __datamunge__(2510, obj);
     end
   end
 end

@@ -3,9 +3,9 @@
 /// @file
 /// @brief Checked fixed-ratio maximization, actual bracket states and online histories.
 
-#include <cmath>
 #include <cstddef>
-#include <stdexcept>
+#include <datamunge/algorithms/golden_section_search.h>
+#include <datamunge/base/bridge.hpp>
 #include <vector>
 
 namespace datamunge::algorithms {
@@ -58,11 +58,7 @@ enum class GoldenStop {
 /// @endcode
 /// @see GoldenStop
 inline const char* golden_stop_name(GoldenStop stop) noexcept {
-    switch (stop) {
-    case GoldenStop::width: return "width";
-    case GoldenStop::iteration_limit: return "iteration_limit";
-    }
-    return "unknown";
+    return datamunge_algorithms_golden_stop_name(static_cast<datamunge_algorithms_GoldenStop>(stop));
 }
 
 /// @brief Actual endpoints, two cached probes and their evaluated values.
@@ -170,94 +166,36 @@ struct GoldenTrace {
     std::vector<GoldenEvent> events; ///< Complete owned records in actual execution order.
 };
 
-/// @brief Shared implementation details for the native templated search.
+/// @brief Bridge from the templated C++ API to the C implementation (golden_section_search.h).
 namespace golden_detail {
 
-/// @brief Rejects a nonfinite evaluated solver coordinate without repairing it.
-/// @param x Evaluated coordinate or width.
-/// @return The unchanged finite value.
-/// @throws std::overflow_error If x is nonfinite.
-inline double coordinate(double x) {
-    if (!std::isfinite(x)) throw std::overflow_error("golden_section_search: nonfinite coordinate arithmetic");
-    return x;
-}
-
-/// @brief Admits one complete next record before its associated callback work.
-/// @param events Null for ordinary execution, otherwise the owned output records.
-/// @param max_records Optional complete-record quota; zero disables the quota.
-/// @throws std::length_error If the next whole record exceeds the quota or capacity.
-inline void admit(const std::vector<GoldenEvent>* events, std::size_t max_records) {
-    if (events && ((max_records && events->size() >= max_records) || events->size() == events->max_size()))
-        throw std::length_error("golden_section_trace: complete record limit");
-}
-
-/// @brief Calls the actual supplied objective once and validates its converted result.
-/// @tparam F Callable type accepting one double and returning a double-convertible value.
-/// @param f Borrowed local callable; its own exceptions propagate unchanged.
-/// @param x Actual finite evaluation point.
-/// @return The unchanged finite converted objective value.
-/// @throws std::domain_error If the evaluated objective is nonfinite.
+/// @brief C objective trampoline: calls the borrowed callable and converts its result to double.
+/// @tparam F Callable accepting one double and returning a double-convertible value.
+/// @param ctx Pointer to the callable.
+/// @param x Evaluation point.
+/// @param out Receives the converted value.
+/// @return DATAMUNGE_OK, or the status recording a thrown exception (rethrown by base::check()).
 template <typename F>
-double evaluate(F& f, double x) {
-    const double value = f(x);
-    if (!std::isfinite(value)) throw std::domain_error("golden_section_search: nonfinite objective");
-    return value;
+datamunge_status objective(void* ctx, double x, double* out) {
+    return base::guard([&] { *out = static_cast<double>((*static_cast<F*>(ctx))(x)); });
 }
 
-/// @brief Executes the original ordered probes, strict branch, reuse and final call.
-/// @tparam F Value-passed public callable's actual local type.
-/// @param f Borrowed local callable; no further callable copies are made.
-/// @param a Finite left endpoint, at most b.
-/// @param b Finite right endpoint, at least a.
-/// @param tol Finite nonnegative absolute width tolerance.
-/// @param max_iter Nonnegative maximum completed bracket updates.
-/// @param events Optional owned output vector; null disables recording.
-/// @param max_records Complete-record quota; zero disables the optional quota.
-/// @return Actual final result, states, calls and loop stop condition.
-/// @throws std::invalid_argument For invalid endpoints, tolerance or update limit.
-/// @throws std::overflow_error For nonfinite evaluated solver arithmetic.
-/// @throws std::domain_error For a nonfinite evaluated objective value.
-/// @throws std::length_error For an inadmissible complete next record.
-/// @throws std::bad_alloc If record allocation fails; callback exceptions propagate.
+/// @brief Converts a C state.
+inline GoldenState convert(const datamunge_algorithms_GoldenState& s) { return {s.a, s.b, s.c, s.d, s.fc, s.fd}; }
+
+/// @brief Converts a C run.
+inline GoldenRun convert(const datamunge_algorithms_GoldenRun& r) {
+    return {{r.result.argmax, r.result.value, r.result.iterations}, convert(r.final_state), r.evaluations,
+            static_cast<GoldenStop>(r.stop)};
+}
+
+/// @brief Runs the C search on a borrowed callable.
+/// @throws As golden_section_run(); callable exceptions propagate unchanged.
 template <typename F>
-GoldenRun execute(F& f, double a, double b, double tol, int max_iter,
-                  std::vector<GoldenEvent>* events, std::size_t max_records) {
-    if (!std::isfinite(a) || !std::isfinite(b) || a > b || !std::isfinite(tol) || tol < 0 || max_iter < 0)
-        throw std::invalid_argument("golden_section_search: ordered finite endpoints, nonnegative finite tolerance and update limit required");
-    coordinate(b-a);
-    const double invphi = (std::sqrt(5.0)-1.0)/2.0;
-    double c = coordinate(b-invphi*(b-a));
-    double d = coordinate(a+invphi*(b-a));
-    admit(events,max_records);
-    double fc = evaluate(f,c), fd = evaluate(f,d);
-    int it = 0;
-    if (events) events->push_back({GoldenEventKind::initial,0,false,{a,b,c,d,fc,fd},{a,b,c,d,fc,fd},0,0,2});
-    while (b-a > tol && it < max_iter) {
-        admit(events,max_records);
-        const GoldenState before{a,b,c,d,fc,fd};
-        const bool kept_right = fc < fd;
-        double new_x, new_value;
-        if (fc < fd) {
-            a = c;
-            c = d; fc = fd;
-            d = coordinate(a+invphi*(b-a)); fd = evaluate(f,d);
-            new_x=d; new_value=fd;
-        } else {
-            b = d;
-            d = c; fd = fc;
-            c = coordinate(b-invphi*(b-a)); fc = evaluate(f,c);
-            new_x=c; new_value=fc;
-        }
-        ++it;
-        if (events) events->push_back({GoldenEventKind::step,it,kept_right,before,{a,b,c,d,fc,fd},new_x,new_value,static_cast<std::size_t>(it)+2});
-    }
-    admit(events,max_records);
-    const double x = coordinate(0.5*(a+b));
-    const double value = evaluate(f,x);
-    const GoldenState final_state{a,b,c,d,fc,fd};
-    const auto calls=static_cast<std::size_t>(it)+3;
-    if (events) events->push_back({GoldenEventKind::stop,it,false,final_state,final_state,x,value,calls});
-    return {{x,value,it},final_state,calls,b-a<=tol ? GoldenStop::width : GoldenStop::iteration_limit};
+GoldenRun execute(F& f, double a, double b, double tol, int max_iter) {
+    datamunge_algorithms_GoldenRun r{};
+    base::check(datamunge_algorithms_golden_section_run(&objective<F>, &f, a, b, tol, max_iter, &r));
+    return convert(r);
 }
 } // namespace golden_detail
 
@@ -299,7 +237,7 @@ GoldenRun execute(F& f, double a, double b, double tol, int max_iter,
 /// @see golden_section_run(), golden_section_trace(), GoldenResult
 template <typename F>
 GoldenResult golden_section_search(F f, double a, double b, double tol=1e-9, int max_iter=500) {
-    return golden_detail::execute(f,a,b,tol,max_iter,nullptr,0).result;
+    return golden_detail::execute(f,a,b,tol,max_iter).result;
 }
 
 /// @brief Runs the same native maximizer with actual final states and callback counts.
@@ -331,7 +269,7 @@ GoldenResult golden_section_search(F f, double a, double b, double tol=1e-9, int
 /// @see golden_section_search(), GoldenRun, golden_section_trace()
 template <typename F>
 GoldenRun golden_section_run(F f, double a, double b, double tol=1e-9, int max_iter=500) {
-    return golden_detail::execute(f,a,b,tol,max_iter,nullptr,0);
+    return golden_detail::execute(f,a,b,tol,max_iter);
 }
 
 /// @brief Records complete actual bracket events online, with a whole-record quota.
@@ -374,8 +312,24 @@ GoldenRun golden_section_run(F f, double a, double b, double tol=1e-9, int max_i
 template <typename F>
 GoldenTrace golden_section_trace(F f, double a, double b, double tol=1e-9, int max_iter=500,
                                  std::size_t max_records=1000000) {
+    datamunge_algorithms_GoldenTrace t{};
+    base::check(datamunge_algorithms_golden_section_trace(&golden_detail::objective<F>, &f, a, b, tol, max_iter,
+                                                          max_records, &t));
     GoldenTrace trace;
-    trace.run=golden_detail::execute(f,a,b,tol,max_iter,&trace.events,max_records);
+    try {
+        trace.run = golden_detail::convert(t.run);
+        trace.events.reserve(t.event_count);
+        for (std::size_t i = 0; i < t.event_count; ++i) {
+            const auto& e = t.events[i];
+            trace.events.push_back({static_cast<GoldenEventKind>(e.kind), e.iteration, e.kept_right,
+                                    golden_detail::convert(e.before), golden_detail::convert(e.after), e.evaluated_x,
+                                    e.evaluated_value, e.evaluations});
+        }
+    } catch (...) {
+        datamunge_algorithms_GoldenTrace_free(&t);
+        throw;
+    }
+    datamunge_algorithms_GoldenTrace_free(&t);
     return trace;
 }
 

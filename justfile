@@ -502,7 +502,7 @@ run-benchmark:
 
 # {{{ prebuild commands
 
-# Regenerate the embedded Computer Modern plot font (src/datamunge/plot/cmu_serif_font_data.hpp)
+# Regenerate the embedded Computer Modern plot font (src/datamunge/plot/cmu_serif_font_data.{h,c})
 # from CMU Serif + Latin Modern Math, using the flake's pinned nixpkgs.
 embed-plot-font:
   #!/usr/bin/env bash
@@ -523,6 +523,7 @@ prebuild-swig: prebuild-python prebuild-javascript prebuild-r prebuild-lua prebu
 
 prebuild-python:
   {{ NIX_DEVELOP }} .#python --command python scripts/prebuild_bindings.py python
+  {{ NIX_DEVELOP }} .#python --command python scripts/prebuild_nn_api.py python
 
 # JavaScript (Rosetta): src/datamunge_js_wrap*.cpp (the Node-API addon) and index.d.ts, whose JSDoc
 # carries the C++ documentation for editors (tsserver, mep's K).
@@ -707,7 +708,7 @@ build-debug:
 
 build-cpp:
     @echo "Building datamunge"
-    {{ NIX_DEVELOP }} .#cpp-tools --command bash -c "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release"
+    {{ NIX_DEVELOP }} .#cpp-tools --command bash -c "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DDATAMUNGE_ENABLE_DATA_ASSETS=ON -DDATAMUNGE_ENABLE_HDF5=ON"
     {{ NIX_DEVELOP }} .#cpp-tools --command bash -c "cmake --build build --config Release -j{{ JOBS }} --verbose"
     {{ NIX_DEVELOP }} .#cpp-tools --command bash -c "find ./build -name 'compile_commands.json' -exec cat {} + | jq -s add > compile_commands.json"
 
@@ -766,7 +767,7 @@ build-go: prebuild-go
   {{ NIX_DEVELOP }} .#go --command bash -c 'datamunge_prefix="$(pkg-config --variable=prefix datamunge)" && cmake -S src/datamungego -B build/datamungego -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON -U datamunge_DIR -DCMAKE_PREFIX_PATH="$datamunge_prefix${CMAKE_PREFIX_PATH:+;$CMAKE_PREFIX_PATH}"'
   {{ NIX_DEVELOP }} .#go --command bash -c 'cmake --build build/datamungego -j{{ JOBS }}'
   {{ NIX_DEVELOP }} .#go --command bash -c 'rm -rf build/go/prefix && cmake --install build/datamungego --prefix build/go/prefix'
-  {{ NIX_DEVELOP }} .#go --command bash -c '{{ GO_ENV }} && go build datamunge datamunge/data'
+  {{ NIX_DEVELOP }} .#go --command bash -c '{{ GO_ENV }} && go build github.com/jordanschupbach/datamunge/src/datamungego/go/datamunge github.com/jordanschupbach/datamunge/src/datamungego/go/datamunge/data'
 
 build-d: prebuild-d
   # The native wrapper the generated module dlopens at startup (found via the dev shells' library path).
@@ -1152,7 +1153,7 @@ test-cpp:
       rm -rf build/debug/tests; \
       cmake -S tests -B build/debug/tests -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_MAKE_PROGRAM="$(command -v make)" ${gtest_prefix:+-DCMAKE_PREFIX_PATH="$gtest_prefix"}; \
       cmake --build build/debug/tests -j{{ JOBS }} --verbose; \
-      find ./build/ -name "compile_commands.json" -exec cat {} + | jq -s add > compile_commands.json; \
+      if command -v jq > /dev/null; then find ./build/ -name "compile_commands.json" -exec cat {} + | jq -s add > compile_commands.json; fi; \
       ctest --test-dir build/debug/tests --output-on-failure'
 
 # Incrementally rebuild the C++ tests and run only the nn (tensor + autograd) suites.
@@ -1162,9 +1163,115 @@ test-nn:
 
 # }}} test commands
 
+# {{{ native package install checks (plans/native-packaging.md)
+
+# Install one binding through its ecosystem's own installer into a scratch directory outside the
+# repository and run a smoke program (scripts/verify_install/<lang>.sh). MODE: system (the core
+# found through pkg-config) or bundled (the core built from this checkout). REGISTRY=1 adds the
+# registry's dry-run validation (nothing is published).
+verify-install LANG SHELL=LANG MODE='system' REGISTRY='0':
+  {{ NIX_DEVELOP }} .#{{ SHELL }} --command env VERIFY_MODE={{ MODE }} VERIFY_REGISTRY={{ REGISTRY }} bash scripts/verify_install/run.sh {{ LANG }}
+
+# Both modes plus the registry dry run.
+verify-install-full LANG SHELL=LANG:
+  just verify-install {{ LANG }} {{ SHELL }} system 1
+  just verify-install {{ LANG }} {{ SHELL }} bundled 0
+
+verify-install-python MODE='system' REGISTRY='0': (verify-install "python" "python" MODE REGISTRY)
+verify-install-r MODE='system' REGISTRY='0': (verify-install "r" "r" MODE REGISTRY)
+verify-install-javascript MODE='system' REGISTRY='0': (verify-install "javascript" "javascript" MODE REGISTRY)
+verify-install-rust MODE='system' REGISTRY='0': (verify-install "rust" "rust" MODE REGISTRY)
+verify-install-csharp MODE='system' REGISTRY='0': (verify-install "csharp" "csharp" MODE REGISTRY)
+verify-install-vb MODE='system' REGISTRY='0': (verify-install "vb" "csharp" MODE REGISTRY)
+verify-install-java MODE='system' REGISTRY='0': (verify-install "java" "java" MODE REGISTRY)
+verify-install-go MODE='system' REGISTRY='0': (verify-install "go" "go" MODE REGISTRY)
+verify-install-ruby MODE='system' REGISTRY='0': (verify-install "ruby" "ruby" MODE REGISTRY)
+verify-install-perl MODE='system' REGISTRY='0': (verify-install "perl" "perl" MODE REGISTRY)
+verify-install-lua MODE='system' REGISTRY='0': (verify-install "lua" "lua" MODE REGISTRY)
+verify-install-php MODE='system' REGISTRY='0': (verify-install "php" "php" MODE REGISTRY)
+verify-install-julia MODE='system' REGISTRY='0': (verify-install "julia" "julia" MODE REGISTRY)
+verify-install-haskell MODE='system' REGISTRY='0': (verify-install "haskell" "haskell" MODE REGISTRY)
+verify-install-ocaml MODE='system' REGISTRY='0': (verify-install "ocaml" "ocaml" MODE REGISTRY)
+verify-install-swift MODE='system' REGISTRY='0': (verify-install "swift" "swift" MODE REGISTRY)
+verify-install-dart MODE='system' REGISTRY='0': (verify-install "dart" "dart" MODE REGISTRY)
+verify-install-d MODE='system' REGISTRY='0': (verify-install "d" "d" MODE REGISTRY)
+verify-install-octave MODE='system' REGISTRY='0': (verify-install "octave" "octave" MODE REGISTRY)
+verify-install-prolog MODE='system' REGISTRY='0': (verify-install "prolog" "prolog" MODE REGISTRY)
+verify-install-lisp MODE='system' REGISTRY='0': (verify-install "lisp" "lisp" MODE REGISTRY)
+verify-install-ada MODE='system' REGISTRY='0': (verify-install "ada" "ada" MODE REGISTRY)
+verify-install-fortran MODE='system' REGISTRY='0': (verify-install "fortran" "fortran" MODE REGISTRY)
+verify-install-pascal MODE='system' REGISTRY='0': (verify-install "pascal" "pascal" MODE REGISTRY)
+verify-install-guile MODE='system' REGISTRY='0': (verify-install "guile" "guile" MODE REGISTRY)
+verify-install-objc MODE='system' REGISTRY='0': (verify-install "objc" "objc" MODE REGISTRY)
+verify-install-tcl MODE='system' REGISTRY='0': (verify-install "tcl" "tcl" MODE REGISTRY)
+verify-install-cobol MODE='system' REGISTRY='0': (verify-install "cobol" "cobol" MODE REGISTRY)
+verify-install-apl MODE='system' REGISTRY='0': (verify-install "apl" "apl" MODE REGISTRY)
+verify-install-cpp MODE='system' REGISTRY='0': (verify-install "cpp" "cpp" MODE REGISTRY)
+
+verify-install-all:
+  #!/usr/bin/env bash
+  set -uo pipefail
+  failed=()
+  for spec in python:python r:r javascript:javascript rust:rust csharp:csharp vb:csharp java:java go:go ruby:ruby perl:perl lua:lua php:php julia:julia haskell:haskell ocaml:ocaml swift:swift dart:dart d:d octave:octave prolog:prolog lisp:lisp ada:ada fortran:fortran pascal:pascal guile:guile objc:objc tcl:tcl cobol:cobol apl:apl cpp:cpp; do
+    just verify-install-full "${spec%%:*}" "${spec##*:}" || failed+=("${spec%%:*}")
+  done
+  if [ ${#failed[@]} -gt 0 ]; then echo "verify-install failed: ${failed[*]}"; exit 1; fi
+
+# }}} native package install checks
+
 # {{{ nn examples (datamunge::nn ports of ~/projects/tflow_examples)
 
 # The standalone C++ tree is retired; resolve names to the verified literate reports.
+# The bindings built by their ecosystems' nixpkgs builders (nix/native): build every consumer check
+# (checks.<system>.install-<lang>), or one with `just nix-check-install lua`. The checks are built one at a
+# time with at most NIX_CHECK_CORES (default 8) compile jobs each: every one compiles a large C++ wrapper,
+# and building them all at once runs out of memory.
+nix-check-install LANG='':
+  #!/usr/bin/env bash
+  set -uo pipefail
+  system="$(nix eval --raw --impure --expr builtins.currentSystem)"
+  limits=(--max-jobs 1 --cores "${NIX_CHECK_CORES:-8}")
+  if [[ -n "{{ LANG }}" ]]; then
+    exec nix build --no-link -L "${limits[@]}" ".#checks.$system.install-{{ LANG }}"
+  fi
+  names="$(nix eval --json ".#checks.$system" --apply 'c: builtins.filter (n: builtins.substring 0 8 n == "install-") (builtins.attrNames c)' | python3 -c 'import json, sys; print(" ".join(json.load(sys.stdin)))')"
+  failed=()
+  for n in $names; do
+    if nix build --no-link "${limits[@]}" ".#checks.$system.$n" >/dev/null 2>&1; then echo "$n: OK"; else echo "$n: FAIL"; failed+=("$n"); fi
+  done
+  (( ${#failed[@]} == 0 )) || { echo "failed: ${failed[*]}" >&2; exit 1; }
+
+# Refresh the fixed-output inputs of nix/native after a dependency change (network access needed).
+# Rust: the consumer crate's Cargo.lock.
+nix-lock-rust:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
+  cp -r nix/native/rust-consumer/. "$work/" && python3 scripts/stage_package.py rust "$work/datamunge" >/dev/null
+  {{ NIX_DEVELOP }} .#rust --command bash -c "cd '$work' && cargo generate-lockfile"
+  cp "$work/Cargo.lock" nix/native/rust-consumer/Cargo.lock
+
+# Dart: the consumer app's pubspec.lock, as the JSON buildDartApplication reads.
+nix-lock-dart:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
+  cp -r nix/native/dart-consumer/. "$work/" && rm -f "$work/pubspec.lock.json"
+  python3 scripts/stage_package.py dart "$work/datamunge" >/dev/null
+  {{ NIX_DEVELOP }} .#dart --command bash -c "cd '$work' && PUB_CACHE='$(pwd)/build/pub-cache' dart pub get"
+  nix run --inputs-from . nixpkgs#yq-go -- -o=json '.' "$work/pubspec.lock" > nix/native/dart-consumer/pubspec.lock.json
+
+# Java: print the Maven dependency hash to put in nix/native/java.nix (mvnHash) after changing the pom's plugins.
+nix-lock-java:
+  #!/usr/bin/env bash
+  set -uo pipefail
+  system="$(nix eval --raw --impure --expr builtins.currentSystem)"
+  sed -i 's|mvnHash = "sha256-[^"]*";|mvnHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";|' nix/native/java.nix
+  hash="$(nix build --no-link ".#packages.$system.java-native" 2>&1 | sed -n 's/.*got: *\(sha256-[^ ]*\).*/\1/p' | head -1)"
+  [[ -n "$hash" ]] || { echo "nix-lock-java: no hash mismatch reported" >&2; exit 1; }
+  sed -i "s|mvnHash = \"sha256-[^\"]*\";|mvnHash = \"$hash\";|" nix/native/java.nix
+  echo "mvnHash = $hash"
+
 run-nn NAME *ARGS:
   python3 scripts/run_nn_examples.py --force {{ quote(NAME) }} --example-args {{ ARGS }}
 
@@ -1475,7 +1582,7 @@ test-coverage: coverage
     @bash -c 'set -euo pipefail; \
       info="build/coverage/coverage.info"; \
       test -f "$info"; \
-      awk -v want1="$(pwd)/src/datamunge/datamunge.cpp" -v want2="$(pwd)/src/datamunge/datamunge_c.cpp" '\'' \
+      awk -v want1="$(pwd)/src/datamunge/datamunge.cpp" -v want2="$(pwd)/src/datamunge/datamunge_c.c" '\'' \
         function finish() { \
           if (!in_wanted) return; \
           if (total == 0) { \
@@ -1502,7 +1609,7 @@ test-coverage: coverage
           next; \
         } \
         /^end_of_record/ { finish(); in_wanted=0; next } \
-        END { finish(); print "coverage: OK (datamunge.cpp and datamunge_c.cpp are 100%)" } \
+        END { finish(); print "coverage: OK (datamunge.cpp and datamunge_c.c are 100%)" } \
       '\'' "$info"'
 
 

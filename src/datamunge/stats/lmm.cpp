@@ -1,20 +1,21 @@
 /// @file lmm.cpp
-/// @brief Linear mixed models: the profiled (RE)ML criterion, its minimisation over the
-///        relative covariance factor \f$\theta\f$, and the estimates and BLUPs at the optimum.
+/// @brief LMM wrapper: formula parsing, DataFrame access and group labelling; the profiled
+///        (RE)ML criterion, the search over \f$\theta\f$ and every estimate come from the C API
+///        (lmm.h).
 
 #include <datamunge/stats/lmm.hpp>
 
-#include <datamunge/linalg/cholesky.hpp>
-#include <datamunge/optim/differential_evolution.hpp>
-#include <datamunge/optim/nelder_mead.hpp>
-#include <datamunge/random/distributions.hpp>
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/stats/detail/mixed_model_formula.hpp>
+#include <datamunge/stats/lmm.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <iomanip>
 #include <iostream>
 #include <limits>
+#include <memory>
 #include <optional>
 #include <sstream>
 #include <stdexcept>
@@ -25,15 +26,8 @@ namespace datamunge::stats {
 /// @brief Helpers private to this file.
 namespace {
 
-using linalg::CholeskyDecomposition;
-using linalg::cholesky;
 using linalg::DenseMatrix;
 
-/// @brief \f$2\pi\f$, for the normal log-likelihood constant.
-constexpr double kTwoPi = 6.283185307179586476925286766559;
-
-/// @brief Builds the lower-triangular \f$\Lambda\f$ from \f$\theta\f$ (shared with GLMM and INLA).
-using detail::build_lambda;
 /// @brief Locates the `( ... | group )` term in a mixed-model formula.
 using detail::find_random_effect_span;
 /// @brief Trims surrounding whitespace.
@@ -42,161 +36,29 @@ using detail::mixed_model_trim;
 using detail::parse_random_effect_rhs;
 using detail::RandomEffectSpec;
 
-/// @brief One group's factorised relative covariance.
-struct GroupBlock {
-    CholeskyDecomposition<double> chol_m;  ///< Cholesky factor of \f$M_g=I+Z_g\Lambda\Lambda^\top Z_g^\top\f$.
-    double log_det_m{0.0};                 ///< \f$\log|M_g|\f$.
-};
-
-/// @brief Everything the profiled criterion computes at one \f$\theta\f$.
-struct ProfileFit {
-    std::vector<GroupBlock> blocks;  ///< Per-group factorisations, in group order.
-    std::vector<double> beta;        ///< GLS estimate \f$\hat\beta_\theta\f$.
-    DenseMatrix<double> xtwx;        ///< \f$\sum_g X_g^\top M_g^{-1}X_g\f$ (\f$p\times p\f$).
-    double rss{0.0};                 ///< \f$r^\top M^{-1}r\f$ at \f$\hat\beta_\theta\f$.
-    double sigma2{0.0};              ///< Profiled \f$\hat\sigma^2_\theta\f$ (divisor \f$n\f$ or \f$n-p\f$).
-    double criterion{0.0};           ///< \f$-2\f$ times the profiled (restricted) log-likelihood.
-};
-
-/// @brief Evaluates the profiled ML or REML criterion at @p theta.
-/// @param theta       Entries of \f$\Lambda\f$, row by row.
-/// @param X           Fixed-effect design, \f$n\times p\f$.
-/// @param y           Response.
-/// @param Z           Random-effect design, \f$n\times q\f$.
-/// @param group_rows  Row indices of each group.
-/// @param q           Number of random effects per group.
-/// @param reml        REML (true) or ML (false).
-/// @return The criterion and the quantities it was built from.
-/// @throws std::runtime_error If a block or \f$X^\top M^{-1}X\f$ is not positive definite.
-ProfileFit compute_profile(const std::vector<double>& theta, const DenseMatrix<double>& X, const std::vector<double>& y,
-                            const DenseMatrix<double>& Z, const std::vector<std::vector<std::size_t>>& group_rows,
-                            const std::size_t q, const bool reml) {
-    const std::size_t n = y.size();
-    const std::size_t p = X.cols();
-    const DenseMatrix<double> lambda = build_lambda(theta, q);
-
-    ProfileFit result;
-    result.blocks.resize(group_rows.size());
-    result.xtwx = DenseMatrix<double>(p, p, 0.0);
-    std::vector<double> xtwy(p, 0.0);
-    double log_det_sum = 0.0;
-
-    for (std::size_t g = 0; g < group_rows.size(); ++g) {
-        const auto& rows = group_rows[g];
-        const std::size_t ng = rows.size();
-
-        DenseMatrix<double> zl(ng, q, 0.0); // Z_g * Lambda
-        for (std::size_t a = 0; a < ng; ++a)
-            for (std::size_t k = 0; k < q; ++k) {
-                double s = 0.0;
-                for (std::size_t c = k; c < q; ++c) s += Z(rows[a], c) * lambda(c, k);  // (Z Lambda)(a, k), Lambda lower triangular
-                zl(a, k) = s;
-            }
-
-        DenseMatrix<double> M(ng, ng, 0.0); // Z_g*Lambda*Lambda'*Z_g' + I
-        for (std::size_t a = 0; a < ng; ++a) {
-            for (std::size_t b = 0; b < ng; ++b) {
-                double s = (a == b) ? 1.0 : 0.0;
-                for (std::size_t k = 0; k < q; ++k) s += zl(a, k) * zl(b, k);
-                M(a, b) = s;
-            }
-        }
-
-        auto chol_m = cholesky(M);
-        if (!chol_m.ok) throw std::runtime_error("LMM: variance-component matrix is not positive definite");
-        double log_det = 0.0;
-        for (std::size_t a = 0; a < ng; ++a) log_det += 2.0 * std::log(chol_m.L(a, a));
-        result.blocks[g] = GroupBlock{chol_m, log_det};
-        log_det_sum += log_det;
-
-        DenseMatrix<double> Xg(ng, p, 0.0);
-        std::vector<double> yg(ng);
-        for (std::size_t a = 0; a < ng; ++a) {
-            for (std::size_t j = 0; j < p; ++j) Xg(a, j) = X(rows[a], j);
-            yg[a] = y[rows[a]];
-        }
-        const DenseMatrix<double> minv_xg = chol_m.solve(Xg);
-        const std::vector<double> minv_yg = chol_m.solve(yg);
-
-        for (std::size_t j1 = 0; j1 < p; ++j1) {
-            for (std::size_t j2 = 0; j2 < p; ++j2) {
-                double s = 0.0;
-                for (std::size_t a = 0; a < ng; ++a) s += Xg(a, j1) * minv_xg(a, j2);
-                result.xtwx(j1, j2) += s;
-            }
-            double sy = 0.0;
-            for (std::size_t a = 0; a < ng; ++a) sy += Xg(a, j1) * minv_yg[a];
-            xtwy[j1] += sy;
-        }
-    }
-
-    auto chol_xtwx = cholesky(result.xtwx);
-    if (!chol_xtwx.ok) throw std::runtime_error("LMM: fixed-effects design is rank-deficient");
-    result.beta = chol_xtwx.solve(xtwy);
-
-    double rss = 0.0;
-    for (std::size_t g = 0; g < group_rows.size(); ++g) {
-        const auto& rows = group_rows[g];
-        const std::size_t ng = rows.size();
-        std::vector<double> rg(ng);
-        for (std::size_t a = 0; a < ng; ++a) {
-            double fitted = 0.0;
-            for (std::size_t j = 0; j < p; ++j) fitted += X(rows[a], j) * result.beta[j];
-            rg[a] = y[rows[a]] - fitted;
-        }
-        const auto minv_rg = result.blocks[g].chol_m.solve(rg);
-        for (std::size_t a = 0; a < ng; ++a) rss += rg[a] * minv_rg[a];
-    }
-    result.rss = rss;
-
-    double log_det_xtwx = 0.0;
-    for (std::size_t j = 0; j < p; ++j) log_det_xtwx += 2.0 * std::log(chol_xtwx.L(j, j));
-
-    if (reml) {
-        const double dfree = static_cast<double>(n - p);
-        result.sigma2 = rss / dfree;
-        result.criterion = dfree * std::log(kTwoPi) + dfree * std::log(result.sigma2) + dfree + log_det_sum + log_det_xtwx;
-    } else {
-        const double nd = static_cast<double>(n);
-        result.sigma2 = rss / nd;
-        result.criterion = nd * std::log(kTwoPi) + nd * std::log(result.sigma2) + nd + log_det_sum;
-    }
-    return result;
+/// @brief Read-only C view of a row-major DenseMatrix.
+datamunge_cmat_f64 cmat(const DenseMatrix<double>& m) {
+    return datamunge_cmat_f64_of(m.data().data(), m.rows(), m.cols());
 }
 
-/// @brief The profiled criterion as an objective for the optimisers; failures map to a huge value.
-class LMMObjective : public optim::ArbitraryFunction {
-public:
-    /// @brief Binds the data; the references must outlive the objective.
-    /// @param X           Fixed-effect design.
-    /// @param y           Response.
-    /// @param Z           Random-effect design.
-    /// @param group_rows  Row indices of each group.
-    /// @param q           Number of random effects per group.
-    /// @param reml        REML (true) or ML (false).
-    LMMObjective(const DenseMatrix<double>& X, const std::vector<double>& y, const DenseMatrix<double>& Z,
-                 const std::vector<std::vector<std::size_t>>& group_rows, const std::size_t q, const bool reml)
-        : X_(X), y_(y), Z_(Z), group_rows_(group_rows), q_(q), reml_(reml) {}
+/// @brief The C model over the fitted design (borrowed; @p groups is the number of groups).
+datamunge_stats_LMMData lmm_data(const DenseMatrix<double>& X, const std::vector<double>& y, const DenseMatrix<double>& Z,
+                                 const std::vector<std::size_t>& group_index, const std::size_t groups, const bool reml) {
+    datamunge_stats_LMMData data;
+    data.x = cmat(X);
+    data.y = y.data();
+    data.z = cmat(Z);
+    data.group_index = group_index.data();
+    data.num_groups = groups;
+    data.reml = reml ? 1 : 0;
+    return data;
+}
 
-    /// @brief The criterion at @p theta.
-    /// @param theta  Entries of \f$\Lambda\f$, row by row.
-    /// @return The criterion, or a huge value where it cannot be evaluated.
-    double evaluate(const std::vector<double>& theta) override {
-        try {
-            return compute_profile(theta, X_, y_, Z_, group_rows_, q_, reml_).criterion;
-        } catch (const std::runtime_error&) {
-            return std::numeric_limits<double>::max() / 4.0;
-        }
-    }
-
-private:
-    const DenseMatrix<double>& X_;                             ///< Fixed-effect design.
-    const std::vector<double>& y_;                             ///< Response.
-    const DenseMatrix<double>& Z_;                             ///< Random-effect design.
-    const std::vector<std::vector<std::size_t>>& group_rows_;  ///< Row indices of each group.
-    std::size_t q_;                                            ///< Random effects per group.
-    bool reml_;                                                ///< REML (true) or ML (false).
-};
+/// @brief Owns a C fit.
+using FitHandle = std::unique_ptr<datamunge_stats_LMMFit, decltype([](datamunge_stats_LMMFit* f) {
+                                      datamunge_stats_LMMFit_free(f);
+                                      delete f;
+                                  })>;
 
 } // namespace
 
@@ -317,179 +179,76 @@ void LMM::fit(const dstruct::DataFrame& data) {
 
     observations_ = n;
 
-    // Optimize theta (Lambda's free lower-triangular entries) via DifferentialEvolution.
+    const datamunge_stats_LMMData c_data = lmm_data(design_matrix_, response_, random_effect_design_, group_index_,
+                                                    group_labels_.size(), options_.reml);
+    datamunge_stats_LMMOptions c_options;
+    c_options.reml = options_.reml ? 1 : 0;
+    c_options.de_population_size = options_.de_population_size;
+    c_options.de_max_generations = options_.de_max_generations;
+    c_options.theta_bound = options_.theta_bound;
+    c_options.seed = options_.seed;
+    FitHandle fit(new datamunge_stats_LMMFit{});
+    base::check(datamunge_stats_lmm_fit(&c_data, &c_options, fit.get()));
+
+    const std::size_t groups = group_labels_.size();
     const std::size_t n_theta = q * (q + 1) / 2;
-    std::vector<double> lower(n_theta), upper(n_theta), theta0(n_theta, 0.0);
-    std::size_t idx = 0;
-    for (std::size_t i = 0; i < q; ++i) {
-        for (std::size_t j = 0; j <= i; ++j) {
-            if (i == j) {
-                lower[idx] = 0.0;
-                upper[idx] = options_.theta_bound;
-                theta0[idx] = 1.0;
-            } else {
-                lower[idx] = -options_.theta_bound;
-                upper[idx] = options_.theta_bound;
-                theta0[idx] = 0.0;
-            }
-            ++idx;
-        }
-    }
-
-    LMMObjective objective(design_matrix_, response_, random_effect_design_, group_rows_, q, options_.reml);
-    optim::DEOptions de_options;
-    de_options.population_size = options_.de_population_size;
-    de_options.max_generations = options_.de_max_generations;
-    de_options.seed = options_.seed;
-    optim::DifferentialEvolution de(de_options);
-    de.optimize(objective, theta0, lower, upper);
-    // DE finds the basin; Nelder-Mead from its best point resolves the optimum to ~1e-8.
-    std::vector<double> polished = theta0;
-    optim::NelderMeadOptions nm_options;
-    nm_options.max_iterations = 4000;
-    nm_options.tolerance = 1e-12;
-    optim::NelderMead(nm_options).optimize(objective, polished);
-    if (objective.evaluate(polished) < objective.evaluate(theta0)) theta0 = polished;
-    // Lambda and Lambda * diag(+-1) give the same covariance: make Lambda's diagonal non-negative.
-    lambda_ = build_lambda(theta0, q);
-    for (std::size_t k = 0; k < q; ++k)
-        if (lambda_(k, k) < 0.0)
-            for (std::size_t i = k; i < q; ++i) lambda_(i, k) = -lambda_(i, k);
-    theta_.clear();
-    for (std::size_t i = 0; i < q; ++i)
-        for (std::size_t j = 0; j <= i; ++j) theta_.push_back(lambda_(i, j));
-
-    const ProfileFit final_fit = compute_profile(theta_, design_matrix_, response_, random_effect_design_, group_rows_, q, options_.reml);
-    coefficients_ = final_fit.beta;
-    sigma2_ = final_fit.sigma2;
-    sigma_ = std::sqrt(sigma2_);
-    deviance_ = final_fit.criterion;
-
-    fixed_effect_covariance_ = cholesky(final_fit.xtwx).solve(DenseMatrix<double>::identity(p));
-    fixed_effect_covariance_ *= sigma2_;
-    standard_errors_.resize(p);
-    z_values_.resize(p);
-    p_values_.resize(p);
-    for (std::size_t j = 0; j < p; ++j) {
-        standard_errors_[j] = std::sqrt(std::max(0.0, fixed_effect_covariance_(j, j)));
-        z_values_[j] = coefficients_[j] / standard_errors_[j];
-        p_values_[j] = 2.0 * (1.0 - random::normal_cdf(std::abs(z_values_[j])));
-    }
-
-    // Sigma = sigma^2 * Lambda * Lambda' (the random-effect covariance matrix).
+    theta_.assign(fit->theta, fit->theta + n_theta);
+    lambda_ = DenseMatrix<double>(q, q, 0.0);
+    std::copy(fit->lambda, fit->lambda + q * q, lambda_.data().begin());
+    coefficients_.assign(fit->coefficients, fit->coefficients + p);
+    sigma2_ = fit->sigma2;
+    sigma_ = fit->sigma;
+    deviance_ = fit->deviance;
+    fixed_effect_covariance_ = DenseMatrix<double>(p, p, 0.0);
+    std::copy(fit->fixed_effect_covariance, fit->fixed_effect_covariance + p * p, fixed_effect_covariance_.data().begin());
+    standard_errors_.assign(fit->standard_errors, fit->standard_errors + p);
+    z_values_.assign(fit->z_values, fit->z_values + p);
+    p_values_.assign(fit->p_values, fit->p_values + p);
     random_effect_covariance_ = DenseMatrix<double>(q, q, 0.0);
-    for (std::size_t i = 0; i < q; ++i)
-        for (std::size_t j = 0; j < q; ++j) {
-            double s = 0.0;
-            for (std::size_t k = 0; k < q; ++k) s += lambda_(i, k) * lambda_(j, k);
-            random_effect_covariance_(i, j) = sigma2_ * s;
-        }
-
-    // BLUPs: b_g = Lambda*Lambda' * Z_g' * M_g^-1 * r_g.
-    random_effects_.assign(group_labels_.size(), std::vector<double>(q, 0.0));
-    conditional_variances_.assign(group_labels_.size(), std::vector<double>(q, 0.0));
-    fitted_.resize(n);
-    residuals_.resize(n);
-    for (std::size_t g = 0; g < group_rows_.size(); ++g) {
-        const auto& rows = group_rows_[g];
-        const std::size_t ng = rows.size();
-        std::vector<double> rg(ng);
-        for (std::size_t a = 0; a < ng; ++a) {
-            double f = 0.0;
-            for (std::size_t j = 0; j < p; ++j) f += design_matrix_(rows[a], j) * coefficients_[j];
-            rg[a] = response_[rows[a]] - f;
-        }
-        const auto minv_rg = final_fit.blocks[g].chol_m.solve(rg);
-
-        std::vector<double> zt_minv_r(q, 0.0);
-        for (std::size_t k = 0; k < q; ++k) {
-            double s = 0.0;
-            for (std::size_t a = 0; a < ng; ++a) s += random_effect_design_(rows[a], k) * minv_rg[a];
-            zt_minv_r[k] = s;
-        }
-        std::vector<double> b(q, 0.0);
-        for (std::size_t i = 0; i < q; ++i) {
-            double s = 0.0;
-            for (std::size_t k = 0; k < q; ++k) {
-                double lltk = 0.0;
-                for (std::size_t c = 0; c < q; ++c) lltk += lambda_(i, c) * lambda_(k, c);
-                s += lltk * zt_minv_r[k];
-            }
-            b[i] = s;
-        }
-        random_effects_[g] = b;
-
-        // Conditional variances: sigma^2 (G - G Z_g' M_g^-1 Z_g G), G = Lambda Lambda'.
-        {
-            DenseMatrix<double> gmat(q, q, 0.0), zg_g(ng, q, 0.0);
-            for (std::size_t i = 0; i < q; ++i)
-                for (std::size_t k = 0; k < q; ++k)
-                    for (std::size_t c = 0; c < q; ++c) gmat(i, k) += lambda_(i, c) * lambda_(k, c);
-            for (std::size_t a = 0; a < ng; ++a)
-                for (std::size_t k = 0; k < q; ++k)
-                    for (std::size_t c = 0; c < q; ++c) zg_g(a, k) += random_effect_design_(rows[a], c) * gmat(c, k);
-            const DenseMatrix<double> w = final_fit.blocks[g].chol_m.solve(zg_g);
-            std::vector<double> variances(q);
-            for (std::size_t i = 0; i < q; ++i) {
-                double reduction = 0.0;
-                for (std::size_t a = 0; a < ng; ++a) reduction += zg_g(a, i) * w(a, i);
-                variances[i] = std::max(0.0, sigma2_ * (gmat(i, i) - reduction));
-            }
-            conditional_variances_[g] = std::move(variances);
-        }
-
-        for (std::size_t a = 0; a < ng; ++a) {
-            double shift = 0.0;
-            for (std::size_t k = 0; k < q; ++k) shift += random_effect_design_(rows[a], k) * b[k];
-            double f = 0.0;
-            for (std::size_t j = 0; j < p; ++j) f += design_matrix_(rows[a], j) * coefficients_[j];
-            fitted_[rows[a]] = f + shift;
-            residuals_[rows[a]] = response_[rows[a]] - fitted_[rows[a]];
-        }
+    std::copy(fit->random_effect_covariance, fit->random_effect_covariance + q * q,
+              random_effect_covariance_.data().begin());
+    random_effects_.assign(groups, std::vector<double>(q, 0.0));
+    conditional_variances_.assign(groups, std::vector<double>(q, 0.0));
+    for (std::size_t g = 0; g < groups; ++g) {
+        std::copy(fit->random_effects + g * q, fit->random_effects + (g + 1) * q, random_effects_[g].begin());
+        std::copy(fit->conditional_variances + g * q, fit->conditional_variances + (g + 1) * q,
+                  conditional_variances_[g].begin());
     }
+    fitted_.assign(fit->fitted, fit->fitted + n);
+    residuals_.assign(fit->residuals, fit->residuals + n);
 }
 
 double LMM::residual_variance_at(const std::vector<double>& theta) const {
-    const std::size_t q = random_effect_names_.size();
-    if (theta.size() != q * (q + 1) / 2) throw std::invalid_argument("LMM::residual_variance_at: theta must have q(q+1)/2 entries");
-    return compute_profile(theta, design_matrix_, response_, random_effect_design_, group_rows_, q, options_.reml).sigma2;
+    const auto data = lmm_data(design_matrix_, response_, random_effect_design_, group_index_, group_labels_.size(),
+                               options_.reml);
+    double out = 0.0;
+    base::check(datamunge_stats_lmm_residual_variance_at(&data, theta.data(), theta.size(), &out));
+    return out;
 }
 
 std::vector<double> LMM::marginal_fitted_values() const {
     std::vector<double> out(response_.size(), 0.0);
-    for (std::size_t i = 0; i < out.size(); ++i)
-        for (std::size_t j = 0; j < coefficients_.size(); ++j) out[i] += design_matrix_(i, j) * coefficients_[j];
+    datamunge_stats_lmm_marginal_fitted_values(cmat(design_matrix_), coefficients_.data(), out.data());
     return out;
 }
 
 std::vector<std::vector<double>> LMM::group_least_squares_effects() const {
     const std::size_t q = random_effect_names_.size();
-    const auto marginal = marginal_fitted_values();
-    std::vector<std::vector<double>> out(group_rows_.size(),
-                                         std::vector<double>(q, std::numeric_limits<double>::quiet_NaN()));
-    for (std::size_t g = 0; g < group_rows_.size(); ++g) {
-        const auto& rows = group_rows_[g];
-        DenseMatrix<double> ztz(q, q, 0.0);
-        std::vector<double> ztr(q, 0.0);
-        for (const auto r : rows)
-            for (std::size_t i = 0; i < q; ++i) {
-                ztr[i] += random_effect_design_(r, i) * (response_[r] - marginal[r]);
-                for (std::size_t k = 0; k < q; ++k) ztz(i, k) += random_effect_design_(r, i) * random_effect_design_(r, k);
-            }
-        if (rows.size() < q) continue;
-        const auto factor = linalg::cholesky(ztz);
-        if (!factor.ok) continue;
-        bool well_conditioned = true;
-        for (std::size_t i = 0; i < q; ++i) well_conditioned = well_conditioned && factor.L(i, i) > 1e-8 * std::sqrt(std::max(ztz(i, i), 1.0));
-        if (well_conditioned) out[g] = factor.solve(ztr);
-    }
+    const auto data = lmm_data(design_matrix_, response_, random_effect_design_, group_index_, group_labels_.size(),
+                               options_.reml);
+    std::vector<double> flat(group_rows_.size() * q);
+    base::check(datamunge_stats_lmm_group_least_squares_effects(&data, coefficients_.data(), flat.data()));
+    std::vector<std::vector<double>> out(group_rows_.size());
+    for (std::size_t g = 0; g < out.size(); ++g) out[g].assign(flat.begin() + g * q, flat.begin() + (g + 1) * q);
     return out;
 }
 
 double LMM::deviance_at(const std::vector<double>& theta) const {
-    const std::size_t q = random_effect_names_.size();
-    if (theta.size() != q * (q + 1) / 2) throw std::invalid_argument("LMM::deviance_at: theta must have q(q+1)/2 entries");
-    return compute_profile(theta, design_matrix_, response_, random_effect_design_, group_rows_, q, options_.reml).criterion;
+    const auto data = lmm_data(design_matrix_, response_, random_effect_design_, group_index_, group_labels_.size(),
+                               options_.reml);
+    double out = 0.0;
+    base::check(datamunge_stats_lmm_deviance_at(&data, theta.data(), theta.size(), &out));
+    return out;
 }
 
 dstruct::DataFrame LMM::coefficient_frame() const {
@@ -518,27 +277,22 @@ dstruct::DataFrame LMM::random_effects_frame() const {
 
 std::vector<double> LMM::random_effect_std_devs() const {
     std::vector<double> sd(random_effect_covariance_.rows());
-    for (std::size_t i = 0; i < sd.size(); ++i) sd[i] = std::sqrt(std::max(0.0, random_effect_covariance_(i, i)));
+    datamunge_stats_lmm_random_effect_std_devs(cmat(random_effect_covariance_), sd.data());
     return sd;
 }
 
 double LMM::random_effect_correlation(const std::size_t i, const std::size_t j) const {
-    const double sii = random_effect_covariance_(i, i);
-    const double sjj = random_effect_covariance_(j, j);
-    if (sii <= 0.0 || sjj <= 0.0) return 0.0;
-    return random_effect_covariance_(i, j) / std::sqrt(sii * sjj);
+    double out = 0.0;
+    base::check(datamunge_stats_lmm_random_effect_correlation(cmat(random_effect_covariance_), i, j, &out));
+    return out;
 }
 
 double LMM::aic() const {
-    const std::size_t q = random_effect_names_.size();
-    const std::size_t k = coefficients_.size() + q * (q + 1) / 2 + 1;
-    return deviance_ + 2.0 * static_cast<double>(k);
+    return datamunge_stats_lmm_aic(deviance_, coefficients_.size(), random_effect_names_.size());
 }
 
 double LMM::bic() const {
-    const std::size_t q = random_effect_names_.size();
-    const std::size_t k = coefficients_.size() + q * (q + 1) / 2 + 1;
-    return deviance_ + std::log(static_cast<double>(observations_)) * static_cast<double>(k);
+    return datamunge_stats_lmm_bic(deviance_, coefficients_.size(), random_effect_names_.size(), observations_);
 }
 
 std::string LMM::summary() const {

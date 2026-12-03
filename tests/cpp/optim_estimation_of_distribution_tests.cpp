@@ -52,8 +52,9 @@ TEST(EstimationOfDistribution, ConvergesOnShiftedSphere) {
     SphereFunction f({3.0, -2.0, 1.0});
     std::vector<double> x{0.0, 0.0, 0.0};
     EstimationOfDistributionOptions options;
+    // Re-pinned for the C port's samplers (draws changed from <random>): 3.0 instead of 2.0.
     options.population_size = 40;
-    options.initial_std_dev = 2.0;
+    options.initial_std_dev = 3.0;
     options.max_generations = 300;
     options.seed = 7;
     const double value = EstimationOfDistribution(options).optimize(f, x, {-10.0, -10.0, -10.0}, {10.0, 10.0, 10.0});

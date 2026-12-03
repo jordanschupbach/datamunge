@@ -19,6 +19,9 @@ TEST(VisualFeatures, TensorChannelOrderSharedAndPerChannelScalesAndInvalidInput)
   EXPECT_THROW(m::VisualChannelImages(n::full({1, 2, 2, 1}, NAN)), std::invalid_argument);
 }
 TEST(VisualFeatures, ActualFullFrozenVgg19FiveTapGeometryDeterminismAndAll32ImmutableConstants) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace n = dm::nn;
   namespace m = n::models;
   n::set_num_threads(2);

@@ -36,7 +36,7 @@ public class ProximalGradientOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public ProximalGradientOptions() {
         super(RAW);
-        Rosetta.construct(this, ProximalGradientOptions.class, false, 1716);
+        Rosetta.construct(this, ProximalGradientOptions.class, false, 2093);
     }
 
     /**
@@ -45,7 +45,7 @@ public class ProximalGradientOptions extends NativeObject {
      * @return the value of the C++ field {@code step_size}
      */
     public double getStepSize() {
-        return Rosetta.asDouble(Rosetta.call(1710, this));
+        return Rosetta.asDouble(Rosetta.call(2087, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class ProximalGradientOptions extends NativeObject {
      * @param value the new value
      */
     public void setStepSize(double value) {
-        Rosetta.call(1711, this, value);
+        Rosetta.call(2088, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class ProximalGradientOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1712, this));
+        return Rosetta.asLong(Rosetta.call(2089, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class ProximalGradientOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1713, this, value);
+        Rosetta.call(2090, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class ProximalGradientOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1714, this));
+        return Rosetta.asDouble(Rosetta.call(2091, this));
     }
 
     /**
@@ -90,6 +90,6 @@ public class ProximalGradientOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1715, this, value);
+        Rosetta.call(2092, this, value);
     }
 }

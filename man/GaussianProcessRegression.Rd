@@ -41,15 +41,27 @@ automatically the same way (0 is a legal fixed value: a noiseless/interpolating 
 \item \verb{$summary()} -> \code{character}
 \item \verb{$print_summary()}
 \item \verb{$predict(newdata)} -> \verb{numeric vector}
-\item \verb{$predict_frame(newdata, interval_kind = "none", level = 0.94999999999999996)} -> \verb{DataFrame or NULL}
+\item \verb{$predict_frame(newdata, interval_kind = "none", level = 0.95)} -> \verb{DataFrame or NULL}
 \itemize{
 \item \code{interval_kind}: One of "none" or "confidence". Returned DataFrame has a "fit" column, plus
 "se_fit"/"lwr"/"upr" when an interval is requested.
 }
-\item \verb{$plot_fit(data, grid_resolution = 200, level = 0.94999999999999996)} -> \code{RPlot}
+\item \verb{$plot_fit(data, grid_resolution = 200, level = 0.95)} -> \code{RPlot}
 \item \verb{$plot_predicted_vs_actual()} -> \code{RPlot}
 \item \verb{$plot_residuals_vs_fitted()} -> \code{RPlot}
 \item \verb{$plot_length_scale_profile()} -> \code{RPlot}
+\item \verb{$plot_residuals()} -> \code{RPlot}
+
+The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+\itemize{
+\item Returns: The plot.
+}
+\item \verb{$plot_diagnostics()} -> \code{RLayout}
+
+The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+\itemize{
+\item Returns: The layout of the standard figures.
+}
 }
 }
 

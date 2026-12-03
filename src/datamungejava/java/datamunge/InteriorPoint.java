@@ -58,7 +58,7 @@ public class InteriorPoint extends NativeObject {
     @SuppressWarnings("this-escape")
     public InteriorPoint() {
         super(RAW);
-        Rosetta.construct(this, InteriorPoint.class, false, 1583);
+        Rosetta.construct(this, InteriorPoint.class, false, 1891);
     }
 
     /**
@@ -79,7 +79,7 @@ public class InteriorPoint extends NativeObject {
     @SuppressWarnings("this-escape")
     public InteriorPoint(InteriorPointOptions options) {
         super(RAW);
-        Rosetta.construct(this, InteriorPoint.class, false, 1583, options);
+        Rosetta.construct(this, InteriorPoint.class, false, 1891, options);
     }
 
     /**
@@ -108,7 +108,7 @@ public class InteriorPoint extends NativeObject {
      * @see InteriorPointOptions
      */
     public double optimize(InequalityConstrainedFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1581, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(1889, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -121,6 +121,6 @@ public class InteriorPoint extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public InteriorPointOptions options() {
-        return Rosetta.asObject(Rosetta.call(1582, this), InteriorPointOptions.class);
+        return Rosetta.asObject(Rosetta.call(1890, this), InteriorPointOptions.class);
     }
 }

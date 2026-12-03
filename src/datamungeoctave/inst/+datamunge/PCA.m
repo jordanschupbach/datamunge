@@ -44,7 +44,7 @@ classdef PCA < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2500, false, varargin{:});
+      __datamunge__(-2, obj, 2926, false, varargin{:});
     end
     function r = feature_names (obj)
       % feature_names  C++ datamunge::PCA::feature_names.
@@ -55,7 +55,7 @@ classdef PCA < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::PCA::feature_names() const
-      r = __datamunge__(2484, obj);
+      r = __datamunge__(2910, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::PCA::observations.
@@ -66,7 +66,7 @@ classdef PCA < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::PCA::observations() const
-      r = __datamunge__(2485, obj);
+      r = __datamunge__(2911, obj);
     end
     function r = num_components (obj)
       % num_components  C++ datamunge::PCA::num_components.
@@ -77,7 +77,7 @@ classdef PCA < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::PCA::num_components() const
-      r = __datamunge__(2486, obj);
+      r = __datamunge__(2912, obj);
     end
     function r = kept_row_indices (obj)
       % kept_row_indices  Row indices (into the DataFrame passed to the constructor) that survived null-dropping, in fitted order -- use to align an external label vector for plot_scores_grouped().
@@ -88,7 +88,7 @@ classdef PCA < datamunge.NativeObject
       %     r  integer vector
       %
       %   C++: std::vector<std::size_t> datamunge::PCA::kept_row_indices() const
-      r = __datamunge__(2487, obj);
+      r = __datamunge__(2913, obj);
     end
     function r = explained_variance (obj)
       % explained_variance  C++ datamunge::PCA::explained_variance.
@@ -99,7 +99,7 @@ classdef PCA < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::PCA::explained_variance() const
-      r = __datamunge__(2488, obj);
+      r = __datamunge__(2914, obj);
     end
     function r = explained_variance_ratio (obj)
       % explained_variance_ratio  C++ datamunge::PCA::explained_variance_ratio.
@@ -110,7 +110,7 @@ classdef PCA < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::PCA::explained_variance_ratio() const
-      r = __datamunge__(2489, obj);
+      r = __datamunge__(2915, obj);
     end
     function r = cumulative_explained_variance_ratio (obj)
       % cumulative_explained_variance_ratio  C++ datamunge::PCA::cumulative_explained_variance_ratio.
@@ -121,7 +121,7 @@ classdef PCA < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::PCA::cumulative_explained_variance_ratio() const
-      r = __datamunge__(2490, obj);
+      r = __datamunge__(2916, obj);
     end
     function r = component_loadings (obj, component_index)
       % component_loadings  C++ datamunge::PCA::component_loadings.
@@ -135,7 +135,7 @@ classdef PCA < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::PCA::component_loadings(std::size_t component_index) const
-      r = __datamunge__(2491, obj, component_index);
+      r = __datamunge__(2917, obj, component_index);
     end
     function r = component_scores (obj, component_index)
       % component_scores  C++ datamunge::PCA::component_scores.
@@ -149,7 +149,7 @@ classdef PCA < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::PCA::component_scores(std::size_t component_index) const
-      r = __datamunge__(2492, obj, component_index);
+      r = __datamunge__(2918, obj, component_index);
     end
     function r = scores_frame (obj)
       % scores_frame  The fitted training scores as a DataFrame ("PC1", "PC2", ... columns), one row per kept observation -- ready to bind_cols()/plot with the rest of the DataFrame API.
@@ -160,7 +160,7 @@ classdef PCA < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::PCA::scores_frame() const
-      r = __datamunge__(2493, obj);
+      r = __datamunge__(2919, obj);
     end
     function r = transform (obj, newdata)
       % transform  Projects new data onto the already-fitted components, as a DataFrame with the same "PC1", "PC2", ... columns as scores_frame().
@@ -174,7 +174,7 @@ classdef PCA < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::PCA::transform(const DataFrame & newdata) const
-      r = __datamunge__(2494, obj, newdata);
+      r = __datamunge__(2920, obj, newdata);
     end
     function r = summary (obj)
       % summary  C++ datamunge::PCA::summary.
@@ -185,7 +185,7 @@ classdef PCA < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::PCA::summary() const
-      r = __datamunge__(2495, obj);
+      r = __datamunge__(2921, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::PCA::print_summary.
@@ -193,7 +193,7 @@ classdef PCA < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::PCA::print_summary() const
-      __datamunge__(2496, obj);
+      __datamunge__(2922, obj);
     end
     function r = plot_scores (obj, varargin)
       % plot_scores  Scatter of scores in the (component_x, component_y) plane, single series.
@@ -210,7 +210,7 @@ classdef PCA < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::PCA::plot_scores(std::size_t component_x = 0, std::size_t component_y = 1) const
-      r = __datamunge__(2497, obj, varargin{:});
+      r = __datamunge__(2923, obj, varargin{:});
     end
     function r = plot_scores_grouped (obj, varargin)
       % plot_scores_grouped  Same, colored by an external grouping vector (e.g. a withheld response column); `group_labels` must have one entry per kept_row_indices() entry.
@@ -228,7 +228,7 @@ classdef PCA < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::PCA::plot_scores_grouped(const std::vector<std::string> & group_labels, std::size_t component_x = 0, std::size_t component_y = 1) const
-      r = __datamunge__(2498, obj, varargin{:});
+      r = __datamunge__(2924, obj, varargin{:});
     end
     function r = plot_scree (obj)
       % plot_scree  Scree plot: percent of variance explained by each component, as a bar chart.
@@ -239,7 +239,7 @@ classdef PCA < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::PCA::plot_scree() const
-      r = __datamunge__(2499, obj);
+      r = __datamunge__(2925, obj);
     end
   end
 end

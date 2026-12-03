@@ -1,20 +1,24 @@
 /// @file self_organizing_map.cpp
-/// @brief Checked deterministic plan and single actual scalar competitive reference producer.
-#include <algorithm>
+/// @brief C++ wrappers over the C checked SOM plan and scalar reference trainer (self_organizing_map.h).
 #include <cmath>
+#include <datamunge/algorithms/self_organizing_map.h>
 #include <datamunge/algorithms/self_organizing_map.hpp>
+#include <datamunge/base/bridge.hpp>
 #include <limits>
-#include <random>
 #include <stdexcept>
 /// @brief Canonical checked native producers and owned algorithm values.
 namespace datamunge::algorithms {
 /// @brief Private invocation-local checked helpers.
 namespace {
-/// @brief Admit complete size geometry without arithmetic overflow.
-/// @param a First dimension.
-/// @param b Second dimension.
-/// @param cap Zero or enabled limit.
-/// @return Checked product.
+/// @brief Convert options to the C struct.
+datamunge_algorithms_SOMOptions c_options(const SOMOptions& o) {
+  return {o.max_samples, o.max_units, o.max_iterations, o.max_elements, o.max_scalar_updates, o.max_trace_entries};
+}
+/// @brief Convert parameters to the C struct.
+datamunge_algorithms_SOMParameters c_params(const SOMParameters& p) {
+  return {p.rows, p.cols, p.iterations, p.learning_rate, p.radius, p.seed};
+}
+/// @brief Admit complete size geometry without arithmetic overflow (ragged-input fallback only).
 std::size_t geometry(std::size_t a, std::size_t b, std::size_t cap) {
   if (b && a > std::numeric_limits<std::size_t>::max() / b)
     throw std::length_error("SOM: geometry capacity");
@@ -23,12 +27,15 @@ std::size_t geometry(std::size_t a, std::size_t b, std::size_t cap) {
     throw std::length_error("SOM: complete geometry policy");
   return n;
 }
-/// @brief Validate complete finite rectangular input geometry.
-/// @param x Borrowed rows.
-/// @param dim Required positive dimension.
-/// @param o Complete input bounds.
-/// @param empty Whether no observations is allowed.
-void data_shape(
+/// @brief Whether every row has length @p dim (the flat C API's precondition).
+bool regular(const std::vector<std::vector<double>>& x, std::size_t dim) {
+  for (const auto& row : x)
+    if (row.size() != dim)
+      return false;
+  return true;
+}
+/// @brief The original data validation, reached only for ragged rows (always throws there).
+void data_fallback(
     const std::vector<std::vector<double>>& x,
     std::size_t                             dim,
     const SOMOptions&                       o,
@@ -45,10 +52,8 @@ void data_shape(
         throw std::invalid_argument("SOM: finite data required");
   }
 }
-/// @brief Validate the complete owned public codebook before indexed use.
-/// @param m Borrowed map.
-/// @param o Complete geometry bounds.
-void model_shape(const SelfOrganizingMap& m, const SOMOptions& o) {
+/// @brief The original codebook validation, reached only for irregular codebooks (always throws there).
+void model_fallback(const SelfOrganizingMap& m, const SOMOptions& o) {
   if (!m.rows || !m.cols || !m.dim)
     throw std::invalid_argument("SOM: positive model geometry");
   const auto units = geometry(m.rows, m.cols, o.max_units);
@@ -62,189 +67,128 @@ void model_shape(const SelfOrganizingMap& m, const SOMOptions& o) {
       if (!std::isfinite(v))
         throw std::invalid_argument("SOM: finite codebook required");
   }
+  throw std::logic_error("SOM: irregular codebook");
 }
-/// @brief Compute actual direct squared distance, using widened fallback only on range failure.
-/// @param a Validated first vector.
-/// @param b Validated equal-length second vector.
-/// @return Actual finite double squared distance.
-double distance(const std::vector<double>& a, const std::vector<double>& b) {
-  double sum = 0;
-  for (std::size_t i = 0; i < a.size(); ++i) {
-    const auto d = a[i] - b[i];
-    sum += d * d;
-  }
-  if (std::isfinite(sum))
-    return sum;
-  long double wide = 0;
-  for (std::size_t i = 0; i < a.size(); ++i) {
-    const auto d = static_cast<long double>(a[i]) - b[i];
-    wide += d * d;
-  }
-  if (!std::isfinite(wide) || wide > std::numeric_limits<double>::max())
-    throw std::overflow_error("SOM: squared-distance range");
-  return static_cast<double>(wide);
+/// @brief Concatenate rows.
+std::vector<double> flatten(const std::vector<std::vector<double>>& x) {
+  std::vector<double> flat;
+  for (const auto& row : x)
+    flat.insert(flat.end(), row.begin(), row.end());
+  return flat;
 }
-/// @brief Execute one actual lowest-index winner scan on validated finite geometry.
-/// @param m Borrowed current finite codebook.
-/// @param x Borrowed current input.
-/// @return Actual winning flat unit id.
-std::size_t winner(const SelfOrganizingMap& m, const std::vector<double>& x) {
-  std::size_t best    = 0;
-  double      minimum = std::numeric_limits<double>::infinity();
-  for (std::size_t k = 0; k < m.weights.size(); ++k) {
-    const auto d = distance(m.weights[k], x);
-    if (d < minimum) {
-      minimum = d;
-      best    = k;
-    }
-  }
-  return best;
+/// @brief Flatten a codebook, reproducing the original validation errors for irregular shapes.
+std::vector<double> flat_model(const SelfOrganizingMap& m, const SOMOptions& o) {
+  const bool overflow = m.cols && m.rows > std::numeric_limits<std::size_t>::max() / m.cols;
+  if (overflow || m.weights.size() != m.rows * m.cols || !regular(m.weights, m.dim))
+    if (m.rows && m.cols && m.dim)
+      model_fallback(m, o);
+  return flatten(m.weights);
 }
-/// @brief Execute the checked scalar reference with optional same-execution full-state capture.
-/// @param data Borrowed complete training data.
-/// @param p Complete original controls.
-/// @param o Geometry/work/history policies.
-/// @param capture Retain actual updates.
-/// @return Owned actual fitted scalar reference output.
+/// @brief Rebuild a row-major codebook.
+std::vector<std::vector<double>> grid(const double* p, std::size_t units, std::size_t dim) {
+  std::vector<std::vector<double>> out;
+  out.reserve(units);
+  for (std::size_t k = 0; k < units; ++k)
+    out.emplace_back(p + k * dim, p + (k + 1) * dim);
+  return out;
+}
+/// @brief Convert a C codebook.
+SelfOrganizingMap model_of(const datamunge_algorithms_SelfOrganizingMap& c) {
+  return {c.rows, c.cols, c.dim, grid(c.weights, c.rows * c.cols, c.dim)};
+}
+/// @brief Validate data shape for the plan/trainer, reproducing the original order for ragged rows.
+void plan_shape(const std::vector<std::vector<double>>& data, const SOMParameters& p, const SOMOptions& o) {
+  if (data.empty() || regular(data, data.front().size()))
+    return;
+  if (data.front().empty() || !p.rows || !p.cols || !std::isfinite(p.learning_rate) ||
+      p.learning_rate <= 0 || p.learning_rate > 1 || !std::isfinite(p.radius))
+    throw std::invalid_argument("SOM: data/controls");
+  data_fallback(data, data.front().size(), o, false);
+}
+/// @brief Run the C trainer and convert the owned result.
 SOMRun train(
     const std::vector<std::vector<double>>& data,
     const SOMParameters&                    p,
     const SOMOptions&                       o,
     bool                                    capture) {
-  auto       plan  = som_training_plan(data, p, o);
-  const auto units = plan.initial.weights.size(), dim = plan.initial.dim,
-             entries = geometry(units, dim, 0);
-  if (capture) {
-    if (entries > (std::numeric_limits<std::size_t>::max() - 1 - units) / 2)
-      throw std::length_error("SOM: history geometry");
-    geometry(p.iterations, 1 + units + 2 * entries, o.max_trace_entries);
-  }
+  plan_shape(data, p, o);
+  const auto                  flat = flatten(data);
+  datamunge_algorithms_SOMRun c{};
+  base::check(datamunge_algorithms_som_train_run(
+      flat.data(), data.size(), data.empty() ? 0 : data.front().size(), c_params(p), c_options(o), capture ? 1 : 0,
+      &c));
+  struct Free {
+    datamunge_algorithms_SOMRun* r;
+    ~Free() { datamunge_algorithms_SOMRun_free(r); }
+  } guard{&c};
   SOMRun out;
-  out.model = std::move(plan.initial);
-  for (std::size_t t = 0; t < p.iterations; ++t) {
-    const auto& x    = data[plan.sample_indices[t]];
-    const auto  best = winner(out.model, x);
-    out.distance_terms += entries;
-    const auto br = best / p.cols, bc = best % p.cols;
-    const auto alpha = plan.learning_rates[t], sigma = plan.radii[t];
-    SOMStep    step;
-    if (capture) {
-      step.iteration     = t;
-      step.sample        = plan.sample_indices[t];
-      step.winner        = best;
-      step.learning_rate = alpha;
-      step.radius        = sigma;
-      step.before        = out.model.weights;
-      step.influence.resize(units);
-    }
-    for (std::size_t r = 0; r < p.rows; ++r)
-      for (std::size_t c = 0; c < p.cols; ++c) {
-        const auto   k  = r * p.cols + c;
-        const double dr = static_cast<double>(r) - br, dc = static_cast<double>(c) - bc;
-        const double square = 2 * sigma * sigma;
-        double       influence =
-            square > 0 && std::isfinite(square)
-                      ? std::exp(-(dr * dr + dc * dc) / square)
-                      : std::exp(-.5 * ((dr / sigma) * (dr / sigma) + (dc / sigma) * (dc / sigma)));
-        if (influence < 1e-6)
-          influence = 0;
-        if (capture)
-          step.influence[k] = influence;
-        if (!influence)
-          continue;
-        const auto rate = alpha * influence;
-        auto&      w    = out.model.weights[k];
-        for (std::size_t i = 0; i < dim; ++i) {
-          auto value = w[i] + rate * (x[i] - w[i]);
-          if (!std::isfinite(value)) {
-            const auto wide = std::lerp(
-                static_cast<long double>(w[i]),
-                static_cast<long double>(x[i]),
-                static_cast<long double>(rate));
-            if (!std::isfinite(wide) || std::abs(wide) > std::numeric_limits<double>::max())
-              throw std::overflow_error("SOM: update range");
-            value = static_cast<double>(wide);
-          }
-          w[i] = value;
-          ++out.coordinate_updates;
-        }
-      }
-    ++out.updates;
-    if (capture) {
-      step.after = out.model.weights;
-      out.steps.push_back(std::move(step));
-    }
+  out.model              = model_of(c.model);
+  out.updates            = c.updates;
+  out.distance_terms     = c.distance_terms;
+  out.coordinate_updates = c.coordinate_updates;
+  const auto units = c.model.rows * c.model.cols, entries = units * c.model.dim;
+  out.steps.reserve(c.steps_size);
+  for (std::size_t t = 0; t < c.steps_size; ++t) {
+    const auto& s = c.steps[t];
+    SOMStep     step;
+    step.iteration     = s.iteration;
+    step.sample        = s.sample;
+    step.winner        = s.winner;
+    step.learning_rate = s.learning_rate;
+    step.radius        = s.radius;
+    step.before        = grid(c.before + t * entries, units, c.model.dim);
+    step.after         = grid(c.after + t * entries, units, c.model.dim);
+    step.influence.assign(c.influence + t * units, c.influence + (t + 1) * units);
+    out.steps.push_back(std::move(step));
   }
   return out;
 }
 } // namespace
 std::size_t SelfOrganizingMap::index(std::size_t r, std::size_t c) const {
-  if (r >= rows || c >= cols)
-    throw std::out_of_range("SOM: grid address");
-  geometry(rows, cols, 0);
-  return r * cols + c;
+  std::size_t out = 0;
+  base::check(datamunge_algorithms_som_index(rows, cols, r, c, &out));
+  return out;
 }
 double som_sq_dist(const std::vector<double>& a, const std::vector<double>& b) {
   if (a.size() != b.size())
     throw std::invalid_argument("SOM: distance dimensions");
-  for (double v : a)
-    if (!std::isfinite(v))
-      throw std::invalid_argument("SOM: finite distance input");
-  for (double v : b)
-    if (!std::isfinite(v))
-      throw std::invalid_argument("SOM: finite distance input");
-  return distance(a, b);
+  double out = 0;
+  base::check(datamunge_algorithms_som_sq_dist(a.data(), b.data(), a.size(), &out));
+  return out;
 }
 std::pair<std::size_t, std::size_t> som_bmu(
     const SelfOrganizingMap&   m,
     const std::vector<double>& x) {
-  model_shape(m, {});
-  data_shape({x}, m.dim, {}, false);
-  const auto k = winner(m, x);
-  return {k / m.cols, k % m.cols};
+  auto                                         weights = flat_model(m, {});
+  const datamunge_algorithms_SelfOrganizingMap c{m.rows, m.cols, m.dim, weights.data()};
+  if (x.size() != m.dim) {
+    base::check(datamunge_algorithms_som_check_model(&c, c_options({})));
+    throw std::invalid_argument("SOM: ragged input");
+  }
+  std::size_t r = 0, col = 0;
+  base::check(datamunge_algorithms_som_bmu(&c, x.data(), &r, &col));
+  return {r, col};
 }
 SOMPlan som_training_plan(
     const std::vector<std::vector<double>>& data,
     const SOMParameters&                    p,
     const SOMOptions&                       o) {
-  if (data.empty() || data.front().empty() || !p.rows || !p.cols ||
-      !std::isfinite(p.learning_rate) || p.learning_rate <= 0 || p.learning_rate > 1 ||
-      !std::isfinite(p.radius))
-    throw std::invalid_argument("SOM: data/controls");
-  data_shape(data, data.front().size(), o, false);
-  const auto units   = geometry(p.rows, p.cols, o.max_units),
-             entries = geometry(units, data.front().size(), o.max_elements);
-  geometry(p.iterations, 1, o.max_iterations);
-  geometry(p.iterations, entries, o.max_scalar_updates);
-  if (units > static_cast<std::size_t>(std::numeric_limits<std::int64_t>::max()) ||
-      data.front().size() > static_cast<std::size_t>(std::numeric_limits<std::int64_t>::max()) ||
-      data.size() > static_cast<std::size_t>(std::numeric_limits<std::int64_t>::max()))
-    throw std::length_error("SOM: tensor-compatible geometry");
+  plan_shape(data, p, o);
+  const auto                   flat = flatten(data);
+  datamunge_algorithms_SOMPlan c{};
+  base::check(datamunge_algorithms_som_training_plan(
+      flat.data(), data.size(), data.empty() ? 0 : data.front().size(), c_params(p), c_options(o), &c));
+  struct Free {
+    datamunge_algorithms_SOMPlan* p;
+    ~Free() { datamunge_algorithms_SOMPlan_free(p); }
+  } guard{&c};
   SOMPlan out;
-  out.initial = {p.rows, p.cols, data.front().size(), {}};
-  out.initial.weights.reserve(units);
-  out.initialization_indices.reserve(units);
-  std::mt19937_64                            rng(p.seed);
-  std::uniform_int_distribution<std::size_t> pick(0, data.size() - 1);
-  for (std::size_t k = 0; k < units; ++k) {
-    const auto id = pick(rng);
-    out.initialization_indices.push_back(id);
-    out.initial.weights.push_back(data[id]);
-  }
-  const double sigma = p.radius > 0 ? p.radius : .5 * static_cast<double>(std::max(p.rows, p.cols));
-  out.sample_indices.reserve(p.iterations);
-  out.learning_rates.reserve(p.iterations);
-  out.radii.reserve(p.iterations);
-  for (std::size_t t = 0; t < p.iterations; ++t) {
-    const auto fraction = static_cast<double>(t) / p.iterations,
-               alpha    = p.learning_rate * std::exp(-fraction),
-               radius   = sigma * std::exp(-fraction * std::log1p(sigma));
-    if (!std::isfinite(alpha) || alpha <= 0 || !std::isfinite(radius) || radius <= 0)
-      throw std::overflow_error("SOM: positive schedule range");
-    out.sample_indices.push_back(pick(rng));
-    out.learning_rates.push_back(alpha);
-    out.radii.push_back(radius);
-  }
+  out.initial = model_of(c.initial);
+  out.initialization_indices.assign(
+      c.initialization_indices, c.initialization_indices + c.initial.rows * c.initial.cols);
+  out.sample_indices.assign(c.sample_indices, c.sample_indices + c.iterations);
+  out.learning_rates.assign(c.learning_rates, c.learning_rates + c.iterations);
+  out.radii.assign(c.radii, c.radii + c.iterations);
   return out;
 }
 SOMRun som_train_run(
@@ -265,28 +209,26 @@ SelfOrganizingMap som_train(const std::vector<std::vector<double>>& d, const SOM
 double som_quantization_error(
     const SelfOrganizingMap&                m,
     const std::vector<std::vector<double>>& data) {
-  const SOMOptions o;
-  model_shape(m, o);
-  data_shape(data, m.dim, o, true);
-  geometry(data.size(), geometry(m.weights.size(), m.dim, 0), o.max_scalar_updates);
-  long double total = 0;
-  for (const auto& x : data)
-    total += std::sqrt(distance(m.weights[winner(m, x)], x));
-  const auto value = data.empty() ? 0 : total / data.size();
-  if (!std::isfinite(value) || value > std::numeric_limits<double>::max())
-    throw std::overflow_error("SOM: quantization summary range");
-  return static_cast<double>(value);
+  const SOMOptions                             o;
+  auto                                         weights = flat_model(m, o);
+  const datamunge_algorithms_SelfOrganizingMap c{m.rows, m.cols, m.dim, weights.data()};
+  if (!regular(data, m.dim)) {
+    base::check(datamunge_algorithms_som_check_model(&c, c_options(o)));
+    data_fallback(data, m.dim, o, true);
+  }
+  const auto flat = flatten(data);
+  double     out  = 0;
+  base::check(datamunge_algorithms_som_quantization_error(&c, flat.data(), data.size(), &out));
+  return out;
 }
 SOMExample som_three_blob_example() {
+  double inputs[480], centers[6];
+  int    labels[240];
+  base::check(datamunge_algorithms_som_three_blob_example(inputs, labels, centers));
   SOMExample out;
-  out.centers = {{0, 0}, {10, 1}, {4, 9}};
-  std::mt19937_64                  rng(7);
-  std::normal_distribution<double> jitter(0, .4);
-  for (std::size_t b = 0; b < out.centers.size(); ++b)
-    for (int i = 0; i < 80; ++i) {
-      out.inputs.push_back({out.centers[b][0] + jitter(rng), out.centers[b][1] + jitter(rng)});
-      out.labels.push_back(static_cast<int>(b));
-    }
+  out.centers = grid(centers, 3, 2);
+  out.inputs  = grid(inputs, 240, 2);
+  out.labels.assign(labels, labels + 240);
   return out;
 }
 } // namespace datamunge::algorithms

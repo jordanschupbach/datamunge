@@ -9,11 +9,11 @@ lucas_kanade_optical_flow(prev, `next`, points, window_radius = 7)
 \arguments{
 \item{prev}{\code{Image}}
 
-\item{next}{\code{Image}}
-
 \item{points}{\verb{list of list(integer, integer)}}
 
 \item{window_radius}{\code{integer}}
+
+\item{`next`}{\code{Image}}
 }
 \value{
 \verb{list of FlowVector}

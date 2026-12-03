@@ -35,37 +35,37 @@ classdef ConjugateGradientOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1342, false, varargin{:});
+      __datamunge__(-2, obj, 1650, false, varargin{:});
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1332, obj);
+      v = __datamunge__(1640, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1333, obj, v);
+      __datamunge__(1641, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1334, obj);
+      v = __datamunge__(1642, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1335, obj, v);
+      __datamunge__(1643, obj, v);
     end
     function v = get.armijo_c1 (obj)
-      v = __datamunge__(1336, obj);
+      v = __datamunge__(1644, obj);
     end
     function set.armijo_c1 (obj, v)
-      __datamunge__(1337, obj, v);
+      __datamunge__(1645, obj, v);
     end
     function v = get.backtracking_factor (obj)
-      v = __datamunge__(1338, obj);
+      v = __datamunge__(1646, obj);
     end
     function set.backtracking_factor (obj, v)
-      __datamunge__(1339, obj, v);
+      __datamunge__(1647, obj, v);
     end
     function v = get.max_line_search_trials (obj)
-      v = __datamunge__(1340, obj);
+      v = __datamunge__(1648, obj);
     end
     function set.max_line_search_trials (obj, v)
-      __datamunge__(1341, obj, v);
+      __datamunge__(1649, obj, v);
     end
   end
 end

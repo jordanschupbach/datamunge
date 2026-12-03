@@ -1,162 +1,88 @@
 /// @file gram_schmidt.cpp
-/// @brief Shared validated modified projection loop with optional actual floating-state capture.
-#include <cmath>
+/// @brief C++ API over the C implementation (datamunge/algorithms/gram_schmidt.h).
+#include <datamunge/algorithms/gram_schmidt.h>
 #include <datamunge/algorithms/gram_schmidt.hpp>
-#include <limits>
-#include <stdexcept>
-#include <utility>
+#include <datamunge/base/bridge.hpp>
 
 namespace datamunge::algorithms {
-/// @brief Checked work, validation and the shared producing Gram–Schmidt loop.
-namespace gram_schmidt_detail {
-/// @brief Nonwrapping logical count addition.
-/// @param a Current count.
-/// @param b Increment.
-/// @return Exact size_t sum.
-/// @throws std::length_error On overflow.
-std::size_t add(std::size_t a, std::size_t b) {
-  if (b > std::numeric_limits<std::size_t>::max() - a)
-    throw std::length_error("Gram-Schmidt count overflow");
-  return a + b;
-}
-/// @brief Nonwrapping logical count multiplication.
-/// @param a First count.
-/// @param b Second count.
-/// @return Exact size_t product.
-/// @throws std::length_error On overflow.
-std::size_t multiply(std::size_t a, std::size_t b) {
-  if (a && b > std::numeric_limits<std::size_t>::max() / a)
-    throw std::length_error("Gram-Schmidt count product overflow");
-  return a * b;
-}
-/// @brief Validate all rows/values and options before cap checks or internal copies.
-/// @param v Borrowed rectangular finite rows.
-/// @param o Arithmetic options and complete input quota.
-/// @return Common width, zero for empty input.
-/// @throws std::invalid_argument For malformed shape/values/options.
-/// @throws std::length_error On complete input size overflow or quota violation.
-std::size_t validate(const std::vector<std::vector<double>>& v, const GramSchmidtOptions& o) {
-  const auto d = v.empty() ? 0 : v[0].size();
-  for (const auto& row : v) {
-    if (row.size() != d)
-      throw std::invalid_argument("Gram-Schmidt needs equal row widths");
-    for (double x : row)
-      if (!std::isfinite(x))
-        throw std::invalid_argument("Gram-Schmidt needs finite inputs");
-  }
-  if (!std::isfinite(o.tolerance) || o.tolerance < 0 || (o.passes != 1 && o.passes != 2))
-    throw std::invalid_argument("Gram-Schmidt tolerance/passes invalid");
-  const auto n = add(v.size(), multiply(v.size(), d));
-  if (o.max_input_entries && n > o.max_input_entries)
-    throw std::length_error("Gram-Schmidt complete input quota");
-  return d;
-}
-/// @brief Admit actual retained floating-value units before a producing dot or copies.
-/// @param t Optional borrowed capture under construction; null disables capture.
-/// @param count Complete next projection/row floating-value count.
-/// @param cap Optional policy limit, zero unlimited.
-/// @throws std::length_error If checked cumulative units exceed cap or overflow.
-void admit(GramSchmidtTrace* t, std::size_t count, std::size_t cap) {
-  if (!t)
-    return;
-  auto n = add(t->captured_entries, count);
-  if (cap && n > cap)
-    throw std::length_error("Gram-Schmidt floating-state quota");
-  t->captured_entries = n;
-}
-/// @brief Compute the original sequential double dot and count its actual terms.
-/// @param a Borrowed first row.
-/// @param b Borrowed equally sized second row.
-/// @param w Producing selected work, incremented before arithmetic.
-/// @return Actual rounded sequential dot.
-/// @throws std::overflow_error If the completed dot is nonfinite.
-/// @throws std::length_error On checked counter overflow.
-double dot(const std::vector<double>& a, const std::vector<double>& b, GramSchmidtWork& w) {
-  w.dot_products = add(w.dot_products, 1);
-  w.dot_terms    = add(w.dot_terms, a.size());
-  double s       = 0;
-  for (std::size_t i = 0; i < a.size(); ++i)
-    s += a[i] * b[i];
-  if (!std::isfinite(s))
-    throw std::overflow_error("Gram-Schmidt dot became nonfinite");
-  return s;
-}
-/// @brief Execute the original ordered projections with optional second pass and actual capture.
-/// @param v Borrowed original rows, never mutated or retained.
-/// @param o Validated arithmetic/capture policies, checked by this kernel.
-/// @param trace Optional borrowed capture sink, initially empty.
-/// @return Actual accepted basis, source rows and selected work.
-/// @throws std::invalid_argument On invalid rows/options before caps/copies.
-/// @throws std::length_error On input/capture/counter/container limits.
-/// @throws std::overflow_error On nonfinite intermediate arithmetic.
-/// @throws std::bad_alloc On allocation failure.
-GramSchmidtRun
-execute(const std::vector<std::vector<double>>& v, GramSchmidtOptions o, GramSchmidtTrace* trace) {
-  const auto     d = validate(v, o);
-  GramSchmidtRun run;
-  auto&          w = run.work;
-  w.rows           = v.size();
-  w.dimension      = d;
-  for (std::size_t j = 0; j < v.size(); ++j) {
-    auto u = v[j];
-    for (unsigned pass = 0; pass < o.passes; ++pass)
-      for (std::size_t k = 0; k < run.basis.size(); ++k) {
-        if (trace)
-          admit(trace, add(1, multiply(2, d)), o.max_trace_entries);
-        GramSchmidtProjection p;
-        if (trace) {
-          p.input_row = j;
-          p.basis_row = k;
-          p.pass      = pass;
-          p.before    = u;
-        }
-        const double coefficient = dot(u, run.basis[k], w);
-        w.projections            = add(w.projections, 1);
-        w.update_terms           = add(w.update_terms, d);
-        for (std::size_t i = 0; i < d; ++i) {
-          u[i] -= coefficient * run.basis[k][i];
-          if (!std::isfinite(u[i]))
-            throw std::overflow_error("Gram-Schmidt update became nonfinite");
-        }
-        if (trace) {
-          p.coefficient = coefficient;
-          p.after       = u;
-          trace->projections.push_back(std::move(p));
-        }
-      }
-    if (trace)
-      admit(trace, add(1, d), o.max_trace_entries);
-    const double norm     = std::sqrt(dot(u, u, w));
-    const bool   accepted = norm > o.tolerance;
-    if (trace)
-      trace->rows.push_back({j, u, norm, accepted, add(run.basis.size(), accepted ? 1 : 0)});
-    if (accepted) {
-      w.divisions = add(w.divisions, d);
-      for (double& x : u)
-        x /= norm;
-      run.basis.push_back(u);
-      run.input_rows.push_back(j);
+namespace {
+struct Rows {
+  std::vector<const double*> pointers;
+  std::vector<std::size_t>   sizes;
+  explicit Rows(const std::vector<std::vector<double>>& v) {
+    pointers.reserve(v.size());
+    sizes.reserve(v.size());
+    for (const auto& row : v) {
+      pointers.push_back(row.data());
+      sizes.push_back(row.size());
     }
   }
-  return run;
+};
+datamunge_algorithms_GramSchmidtOptions c_options(const GramSchmidtOptions& o) {
+  return {o.tolerance, o.passes, o.max_input_entries, o.max_trace_entries};
 }
-} // namespace gram_schmidt_detail
+std::vector<double> slice(const double* p, std::size_t d) { return d ? std::vector<double>(p, p + d) : std::vector<double>(); }
+GramSchmidtRun take(const datamunge_algorithms_GramSchmidtRun& c) {
+  GramSchmidtRun r;
+  const std::size_t d = c.work.dimension;
+  r.basis.reserve(c.basis_rows);
+  for (std::size_t k = 0; k < c.basis_rows; ++k) r.basis.push_back(slice(c.basis + k * d, d));
+  r.input_rows.assign(c.input_rows, c.input_rows + c.basis_rows);
+  r.work.rows         = c.work.rows;
+  r.work.dimension    = c.work.dimension;
+  r.work.projections  = c.work.projections;
+  r.work.dot_products = c.work.dot_products;
+  r.work.dot_terms    = c.work.dot_terms;
+  r.work.update_terms = c.work.update_terms;
+  r.work.divisions    = c.work.divisions;
+  return r;
+}
+} // namespace
 std::vector<std::vector<double>> gram_schmidt(const std::vector<std::vector<double>>& vectors) {
   GramSchmidtOptions o;
   o.max_input_entries = 0;
   o.max_trace_entries = 0;
-  return gram_schmidt_detail::execute(vectors, o, nullptr).basis;
+  return gram_schmidt_run(vectors, o).basis;
 }
 GramSchmidtRun gram_schmidt_run(
     const std::vector<std::vector<double>>& vectors,
     GramSchmidtOptions                      options) {
-  return gram_schmidt_detail::execute(vectors, options, nullptr);
+  const Rows rows(vectors);
+  datamunge_algorithms_GramSchmidtRun c{};
+  base::check(datamunge_algorithms_gram_schmidt_run(rows.pointers.data(), rows.sizes.data(), vectors.size(),
+                                                    c_options(options), &c));
+  base::Handle<datamunge_algorithms_GramSchmidtRun, datamunge_algorithms_GramSchmidtRun_free> owned(&c);
+  return take(c);
 }
 GramSchmidtTrace gram_schmidt_trace(
     const std::vector<std::vector<double>>& vectors,
     GramSchmidtOptions                      options) {
+  const Rows rows(vectors);
+  datamunge_algorithms_GramSchmidtTrace c{};
+  base::check(datamunge_algorithms_gram_schmidt_trace(rows.pointers.data(), rows.sizes.data(), vectors.size(),
+                                                      c_options(options), &c));
+  base::Handle<datamunge_algorithms_GramSchmidtTrace, datamunge_algorithms_GramSchmidtTrace_free> owned(&c);
   GramSchmidtTrace t;
-  t.run = gram_schmidt_detail::execute(vectors, options, &t);
+  t.run = take(c.run);
+  const std::size_t d = c.run.work.dimension;
+  t.projections.reserve(c.projection_count);
+  for (std::size_t k = 0; k < c.projection_count; ++k) {
+    const auto& p = c.projections[k];
+    GramSchmidtProjection q;
+    q.input_row   = p.input_row;
+    q.basis_row   = p.basis_row;
+    q.pass        = p.pass;
+    q.coefficient = p.coefficient;
+    q.before      = slice(c.projection_values + 2 * d * k, d);
+    q.after       = slice(c.projection_values + 2 * d * k + d, d);
+    t.projections.push_back(std::move(q));
+  }
+  t.rows.reserve(c.row_count);
+  for (std::size_t k = 0; k < c.row_count; ++k) {
+    const auto& r = c.rows[k];
+    t.rows.push_back({r.input_row, slice(c.row_residuals + d * k, d), r.norm, r.accepted != 0, r.accepted_rows});
+  }
+  t.captured_entries = c.captured_entries;
   return t;
 }
 } // namespace datamunge::algorithms

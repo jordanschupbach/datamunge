@@ -31,25 +31,25 @@ classdef DTWResult < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1101, false, varargin{:});
+      __datamunge__(-2, obj, 1192, false, varargin{:});
     end
     function v = get.distance (obj)
-      v = __datamunge__(1095, obj);
+      v = __datamunge__(1186, obj);
     end
     function set.distance (obj, v)
-      __datamunge__(1096, obj, v);
+      __datamunge__(1187, obj, v);
     end
     function v = get.path_a (obj)
-      v = __datamunge__(1097, obj);
+      v = __datamunge__(1188, obj);
     end
     function set.path_a (obj, v)
-      __datamunge__(1098, obj, v);
+      __datamunge__(1189, obj, v);
     end
     function v = get.path_b (obj)
-      v = __datamunge__(1099, obj);
+      v = __datamunge__(1190, obj);
     end
     function set.path_b (obj, v)
-      __datamunge__(1100, obj, v);
+      __datamunge__(1191, obj, v);
     end
   end
 end

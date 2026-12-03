@@ -31,7 +31,7 @@ public class ArbitraryFunction extends NativeObject {
     @SuppressWarnings("this-escape")
     protected ArbitraryFunction() {
         super(RAW);
-        Rosetta.construct(this, ArbitraryFunction.class, true, 354);
+        Rosetta.construct(this, ArbitraryFunction.class, true, 375);
     }
 
     /**
@@ -43,6 +43,6 @@ public class ArbitraryFunction extends NativeObject {
      * @return the result
      */
     public double evaluate(double[] coordinates) {
-        return Rosetta.asDouble(Rosetta.call(353, this, coordinates));
+        return Rosetta.asDouble(Rosetta.call(374, this, coordinates));
     }
 }

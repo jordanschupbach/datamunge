@@ -37,7 +37,7 @@ public class DTWComputation extends NativeObject {
     @SuppressWarnings("this-escape")
     public DTWComputation() {
         super(RAW);
-        Rosetta.construct(this, DTWComputation.class, false, 1113);
+        Rosetta.construct(this, DTWComputation.class, false, 1204);
     }
 
     /**
@@ -46,7 +46,7 @@ public class DTWComputation extends NativeObject {
      * @return the value of the C++ field {@code result}
      */
     public DTWResult getResult() {
-        return Rosetta.asObject(Rosetta.call(1109, this), DTWResult.class);
+        return Rosetta.asObject(Rosetta.call(1200, this), DTWResult.class);
     }
 
     /**
@@ -55,7 +55,7 @@ public class DTWComputation extends NativeObject {
      * @param value the new value
      */
     public void setResult(DTWResult value) {
-        Rosetta.call(1110, this, value);
+        Rosetta.call(1201, this, value);
     }
 
     /**
@@ -64,7 +64,7 @@ public class DTWComputation extends NativeObject {
      * @return the value of the C++ field {@code work}
      */
     public DTWWork getWork() {
-        return Rosetta.asObject(Rosetta.call(1111, this), DTWWork.class);
+        return Rosetta.asObject(Rosetta.call(1202, this), DTWWork.class);
     }
 
     /**
@@ -73,6 +73,6 @@ public class DTWComputation extends NativeObject {
      * @param value the new value
      */
     public void setWork(DTWWork value) {
-        Rosetta.call(1112, this, value);
+        Rosetta.call(1203, this, value);
     }
 }

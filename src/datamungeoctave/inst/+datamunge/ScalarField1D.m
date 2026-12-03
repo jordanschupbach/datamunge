@@ -23,7 +23,7 @@ classdef ScalarField1D < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 645, ~strcmp (class (obj), 'datamunge.ScalarField1D'), varargin{:});
+      __datamunge__(-2, obj, 915, ~strcmp (class (obj), 'datamunge.ScalarField1D'), varargin{:});
     end
     function r = evaluate (obj, x)
       % evaluate  C++ datamunge::fem::ScalarField1D::evaluate.
@@ -37,7 +37,7 @@ classdef ScalarField1D < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::fem::ScalarField1D::evaluate(double x)
-      r = __datamunge__(644, obj, x);
+      r = __datamunge__(914, obj, x);
     end
   end
 end

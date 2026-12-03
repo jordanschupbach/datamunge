@@ -1,16 +1,21 @@
 classdef KalmanState < datamunge.NativeObject
-  % KalmanState  One state estimate + its covariance -- the common return shape for every "give me the state at every timestep" result in this module (filtered sequences, smoothed sequences, ensemble-filter output, ...).
+  % KalmanState  Owned state mean and covariance, shared by the native filter-family outputs. Units follow the model; covariance is state-unit products. No input references. Public edits are unchecked and do not mutate the producing filter.
   %
   %   obj = datamunge.KalmanState ()
   %
+  %   Example:
+  %     const dm::filter::KalmanState s{{1},{{2}}};std::print("{} {}\n",s.x[0],s.P[0][0]); // 1 2
+  %
   %   Properties:
-  %     x  double vector
-  %     P  double matrix (rows)
+  %     x  double vector: Owned state mean, length n.
+  %     P  double matrix (rows): Owned n-by-n covariance, no exact PSD certificate under rounding.
   %
   %   C++: class datamunge::filter::KalmanState
+  %
+  %   See also: datamunge.KalmanFilter
   properties (Dependent)
-    x  % double vector (C++ x)
-    P  % double matrix (rows) (C++ P)
+    x  % Owned state mean, length n.
+    P  % Owned n-by-n covariance, no exact PSD certificate under rounding.
   end
   methods
     function obj = KalmanState (varargin)
@@ -23,19 +28,19 @@ classdef KalmanState < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 792, false, varargin{:});
+      __datamunge__(-2, obj, 1062, false, varargin{:});
     end
     function v = get.x (obj)
-      v = __datamunge__(788, obj);
+      v = __datamunge__(1058, obj);
     end
     function set.x (obj, v)
-      __datamunge__(789, obj, v);
+      __datamunge__(1059, obj, v);
     end
     function v = get.P (obj)
-      v = __datamunge__(790, obj);
+      v = __datamunge__(1060, obj);
     end
     function set.P (obj, v)
-      __datamunge__(791, obj, v);
+      __datamunge__(1061, obj, v);
     end
   end
 end

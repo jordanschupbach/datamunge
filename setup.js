@@ -1,96 +1,87 @@
+#!/usr/bin/env node
+// Build configuration of the Node-API addon, queried by binding.gyp at configure time
+// (`<!@(node setup.js <key>)`), so binding.gyp is static and portable: `npm install` from the
+// registry, a tarball or a git checkout configures it for the machine it runs on.
+//
+// DATAMUNGE_USE_SYSTEM_LIB=1 links an installed libdatamunge found through pkg-config (the nix
+// build and `just build-javascript` use it, so the core compiles once). Otherwise the addon is
+// self-contained: the core sources shipped in the package compile into it.
+//
+//   node setup.js sources | c_sources | c_target_type | include_dirs | libraries | library_dirs | ldflags | cflags
+//   node setup.js            (prints the whole configuration)
+"use strict";
 const fs = require("fs");
-const { execSync } = require("child_process");
+const path = require("path");
+const { execFileSync } = require("child_process");
 
-// Path to the binding.gyp file
-const gypFilePath = "binding.gyp";
-
-function getSourcesFromFile(filePath) {
-  const fileContent = fs.readFileSync(filePath, "utf8");
-  const lines = fileContent.split("\n");
-  const sources = [];
-  lines.forEach((line) => {
-    const trimmedLine = line.trim();
-    if (trimmedLine && !trimmedLine.startsWith("#")) {
-      sources.push(`'src/${trimmedLine}.cpp'`);
-    }
-  });
-  return sources.join(", ");
-}
-
-const sourcesFilenames = getSourcesFromFile("lib_sources.txt");
-// The addon itself: Rosetta's Node-API sources (scripts/prebuild_bindings.py javascript), split
-// into parts that compile in parallel.
-const addonSources = fs
-  .readdirSync("src")
-  .filter((name) => /^datamunge_js_wrap(_\d+)?\.cpp$/.test(name))
-  .sort()
-  .map((name) => `'src/${name}'`)
-  .join(", ");
-console.log("Sources Filenames:", sourcesFilenames);
-
-// DATAMUNGE_USE_SYSTEM_LIB=1 links an already-installed libdatamunge (found via pkg-config) instead
-// of compiling the core sources into the addon. The nix build uses this so a core change compiles
-// the core once rather than once per binding; the default stays self-contained for npm users.
+const root = __dirname;
+const rel = (p) => path.relative(root, p).split(path.sep).join("/");
 const useSystemLib = process.env.DATAMUNGE_USE_SYSTEM_LIB === "1";
-const pkgConfigDatamunge = (args) =>
-  execSync(`pkg-config ${args} datamunge`).toString().trim();
-const coreSources = useSystemLib ? "" : `${sourcesFilenames}, `;
-const coreIncludeDir = useSystemLib
-  ? pkgConfigDatamunge("--variable=includedir")
-  : "include";
-const coreLibDir = useSystemLib ? pkgConfigDatamunge("--variable=libdir") : "";
-const coreLibraries = useSystemLib ? "'-ldatamunge', " : "";
-const coreLibraryDirs = useSystemLib ? `'${coreLibDir}', ` : "";
-const coreRpath = useSystemLib ? `'-Wl,-rpath,${coreLibDir}'` : "";
 
-// Remove binding.gyp if it exists
-if (fs.existsSync(gypFilePath)) {
-  fs.unlinkSync(gypFilePath);
-  console.log("Removed existing binding.gyp file.");
+function pkgConfig(...args) {
+  try {
+    return execFileSync("pkg-config", [...args, "datamunge"], { encoding: "utf8" }).trim();
+  } catch (error) {
+    throw new Error(
+      "DATAMUNGE_USE_SYSTEM_LIB=1 needs the datamunge core on PKG_CONFIG_PATH (pkg-config datamunge failed)",
+    );
+  }
 }
 
-// Get the include directory for libxml2 (NOTE: assumes pkg-config is installed (for nixos).. maybe should have list of assumed locs for all os's or detect?)
-const includeDir = execSync(
-  'pkg-config --cflags-only-I libxml-2.0 | sed "s/-I//g"',
-)
-  .toString()
-  .trim();
-// const libDir = execSync('pkg-config --libs-only-L libxml-2.0 | sed "s/-L//g"').toString().trim();
+function walk(dir, out = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(full, out);
+    else out.push(full);
+  }
+  return out;
+}
 
-// Prepare the content for node.gyp
-const gypContent = `
-{
-  'targets': [
-    {
-      'target_name': 'datamungejs',
-      'sources': [ ${coreSources}${addonSources} ],
-      'include_dirs': [
-        "${coreIncludeDir}",
-        '${includeDir}'
-      ],
-      'cflags': ['-std=c++23'],
-      'cflags!': [ '-fno-exceptions', '-fno-rtti'], # ,
-      'cflags_cc': ['-std=c++23'],
-      'cflags_cc!': [ '-fno-exceptions', '-fno-rtti'], # '-fno-rtti'
-      # 'GCC_ENABLE_CPP_RTTI': 'NO',              # -fno-rtti   ???
-      'xcode_settings': {
-        'GCC_ENABLE_CPP_EXCEPTIONS': 'YES',
-        'CLANG_CXX_LIBRARY': 'libc++',
-        # std::filesystem (used in plot.cpp) is only available on macOS 10.15+.
-        'MACOSX_DEPLOYMENT_TARGET': '10.15',
-        'GCC_ENABLE_CPP_RTTI': 'YES',
-        'OTHER_LDFLAGS': [ ${coreRpath} ]
-      },
-      'ldflags': [ ${coreRpath} ],
-      'libraries' : [ ${coreLibraries}'-lxml2' ], #   '-lblas', '-llapack', '-llapacke', '-lcblas'
-      'library_dirs' : [ ${coreLibraryDirs}'/usr/lib' ],
-      'msvs_settings': {
-        'VCCLCompilerTool': { 'ExceptionHandling': 1 },
-      }
-    }
-  ]
-}`;
+// Rosetta's generated addon, split into parts (scripts/prebuild_bindings.py javascript).
+function addonSources() {
+  return fs
+    .readdirSync(path.join(root, "src"))
+    .filter((name) => /^datamunge_js_wrap(_\d+)?\.cpp$/.test(name))
+    .sort()
+    .map((name) => `src/${name}`);
+}
 
-// Write to node.gyp
-fs.writeFileSync("binding.gyp", gypContent);
-console.log("binding.gyp file generated successfully.");
+// The same core sources as CMake with the optional native data assets off (the dataset
+// preparation adapters need nlohmann_json, and HDF5 for depth/style).
+function coreSources(extension) {
+  return walk(path.join(root, "src", "datamunge"))
+    .filter((p) => p.endsWith(extension) && !/[\\/]datasets[\\/]preparation[\\/]/.test(p))
+    .map(rel)
+    .sort();
+}
+
+const config = {
+  sources: () => (useSystemLib ? [] : coreSources(".cpp")).concat(addonSources()),
+  // The C core (plans/c-port.md) builds as its own static library: a unit's x.c and x.cpp
+  // would otherwise both compile to x.o in the addon target.
+  c_sources: () => (useSystemLib ? [] : coreSources(".c")),
+  c_target_type: () => [useSystemLib ? "none" : "static_library"],
+  // src/ resolves the wrappers' "datamungejs/rosetta/bindings.hpp".
+  include_dirs: () => [useSystemLib ? pkgConfig("--variable=includedir") : "include", "src"],
+  // advapi32: the C core's OS entropy (RtlGenRandom) on Windows.
+  libraries: () => (useSystemLib ? ["-ldatamunge"] : process.platform === "win32" ? ["advapi32.lib"] : []),
+  library_dirs: () => (useSystemLib ? [pkgConfig("--variable=libdir")] : []),
+  ldflags: () => (useSystemLib && process.platform !== "win32" ? [`-Wl,-rpath,${pkgConfig("--variable=libdir")}`] : []),
+  // The CAD kernel needs individually rounded floating-point operations (as in CMake).
+  cflags: () => (useSystemLib ? [] : ["-ffp-contract=off"]),
+};
+
+const key = process.argv[2];
+if (key) {
+  if (!config[key]) {
+    console.error(`setup.js: unknown key ${key}; expected one of ${Object.keys(config).join(", ")}`);
+    process.exit(2);
+  }
+  // gyp splits `<!@(...)` output on whitespace.
+  process.stdout.write(config[key]().join(" "));
+} else {
+  for (const [name, value] of Object.entries(config)) {
+    const items = value();
+    console.log(`${name}: ${items.length > 6 ? `${items.length} entries` : items.join(" ")}`);
+  }
+}

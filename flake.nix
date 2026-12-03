@@ -347,7 +347,7 @@
           inherit (pkgs)
             lib
             buildNpmPackage
-            libxml2
+            fetchNpmDeps
             pkg-config
             ;
         };
@@ -373,6 +373,17 @@
             (pkgs.rWrapper.override { packages = [ pkgs.rPackages.R6 pkgs.rPackages.roxygen2 ]; })
           ];
           preConfigure = "python3 scripts/prebuild_bindings.py r";
+        };
+
+        # The bindings built by their ecosystems' nixpkgs builders from the native manifests, with consumer
+        # checks (checks.install-<lang>) and packages.<lang>-native (nix/native; plans/native-packaging.md).
+        native = import ./nix/native {
+          inherit pkgs datamunge dotnetSdk;
+          swiftPackages = nixpkgs-swift.legacyPackages.${system}.swiftPackages;
+          extra = {
+            inherit pydatamunge datamungejs datamunger;
+            python = pythonPkgs.python;
+          };
         };
 
         datamungetcl = import ./nix/datamungetcl.nix { pkgs = bindingPkgs; };
@@ -502,7 +513,7 @@
 
       in
       {
-        checks = {
+        checks = native.checks // {
           format = pkgs.stdenvNoCC.mkDerivation {
             name = "datamunge-format-check";
             src = pkgs.lib.cleanSource ./.;
@@ -1085,7 +1096,7 @@
           ada = pkgs.stdenv.mkDerivation {
             name = "datamunge-ada-check";
             src = pkgs.lib.cleanSource ./.;
-            nativeBuildInputs = [ pkgs.gnat ];
+            nativeBuildInputs = [ (pkgs.gnat15 or pkgs.gnat) ];
             phases = [
               "unpackPhase"
               "checkPhase"
@@ -1201,7 +1212,7 @@
           };
         };
 
-        packages = {
+        packages = lib.mapAttrs' (lang: package: lib.nameValuePair "${lang}-native" package) native.packages // {
           # Optional reference engine; standard CPU/CUDA packages use native vsim alone.
           datamunge-mujoco = import ./nix/datamunge.nix { inherit pkgs; enableMujoco = true; };
           inherit
@@ -1416,8 +1427,6 @@
             # mep-mepml runs and exports the docs' mepml reports (just docs).
             mepPkg
             pkgs.curl
-            pkgs.libarchive
-            pkgs.openssl
             pkgs.nlohmann_json
             pkgs.hdf5-cpp
             pkgs.ffmpeg
@@ -1466,6 +1475,8 @@
           # it stays in this shell only so -DDATAMUNGE_USE_BLAS=ON comparison
           # builds work. `just bench-blas` uses the blas-bench shell below.
           ++ pkgs.lib.optionals pkgs.stdenv.isLinux [ pkgs.openblas ];
+          # Plot::show dlopens libX11 at run time; NixOS has no global library path.
+          DATAMUNGE_X11_LIBRARY = "${pkgs.xorg.libX11}/lib/libX11.so.6";
           shellHook = nnThreadHook;
         };
 
@@ -1517,6 +1528,8 @@
             datamunge
             # javac, jar, java and jshell, plus the JNI headers (build-java builds libdatamunge_java).
             pkgs.jdk
+            # just verify-install-java: the Maven package (src/datamungejava/pom.xml).
+            pkgs.maven
             # just prebuild-java: scripts/prebuild_bindings.py java runs rosetta.
             rosettaPkg
             pkgs.python3
@@ -1546,6 +1559,9 @@
                 pip
                 setuptools
                 wheel
+                # just verify-install-python: sdist/wheel builds and the PyPI metadata check.
+                build
+                twine
                 pytest
                 numpy
                 matplotlib
@@ -1639,6 +1655,8 @@
           packages = [
             datamunge
             phpPackage
+            # just verify-install-php: the Composer package (composer.json at the repository root).
+            phpPackage.packages.composer
             # just prebuild-php: scripts/prebuild_bindings.py php runs rosetta.
             rosettaPkg
             pkgs.python3
@@ -1743,6 +1761,9 @@
 
         devShells.swift = pkgs.mkShell {
           packages = [
+            # just verify-install-swift: SwiftPM builds the staged package (src/datamungeswift/spm).
+            nixpkgs-swift.legacyPackages.${system}.swiftPackages.swiftpm
+            pkgs.zip # swift package archive-source
             datamunge
             # just prebuild-swift: scripts/prebuild_bindings.py swift runs rosetta.
             rosettaPkg
@@ -1762,6 +1783,8 @@
 
         devShells.pascal = pkgs.mkShell {
           packages = [
+            # just verify-install-pascal unpacks the fpmake source archive.
+            pkgs.unzip
             datamunge
             # just prebuild-pascal: scripts/prebuild_bindings.py pascal runs rosetta.
             rosettaPkg
@@ -1796,6 +1819,9 @@
 
         devShells.ada = pkgs.mkShell {
           packages = [
+            # just verify-install-ada: the Alire crate (src/datamungeada/alire.toml).
+            pkgs.alire
+            pkgs.gprbuild
             datamunge
             # just prebuild-ada: scripts/prebuild_bindings.py ada runs rosetta.
             rosettaPkg
@@ -1807,12 +1833,17 @@
             pkgs.pkg-config
             pkgs.arrow-cpp
             pkgs.just
-          ] ++ [ pkgs.gnat ];
+          ]
+          # GNAT of the stdenv's GCC release: its libstdc++ is the one the core (and Arrow) were built
+          # against, so gprbuild/gnatmake can link programs against the C++ part.
+          ++ [ (pkgs.gnat15 or pkgs.gnat) ];
           shellHook = localBindingsHook;
         };
 
         devShells.objc = pkgs.mkShell {
           packages = [
+            # just verify-install-objc: the GNUstep-make package (src/datamungeobjc/GNUmakefile).
+            pkgs.gnustep-make
             datamunge
             # just prebuild-objc: scripts/prebuild_bindings.py objc runs rosetta.
             rosettaPkg
@@ -1857,6 +1888,8 @@
             pkgs.ninja
             pkgs.pkg-config
             pkgs.arrow-cpp
+            # just verify-install-haskell: cabal sdist / cabal check / cabal build (Hackage package).
+            pkgs.cabal-install
             pkgs.just
           ] ++ [ pkgs.ghc ];
           shellHook = localBindingsHook;
@@ -1942,6 +1975,8 @@
           packages = [
             datamunge
             lua
+            # just verify-install-lua: the rock (src/datamungelua/datamunge-*.rockspec).
+            lua.pkgs.luarocks
             pkgs.arrow-cpp
             # just prebuild-lua: scripts/prebuild_bindings.py lua runs rosetta.
             rosettaPkg
@@ -1992,6 +2027,9 @@
 
         devShells.fortran = pkgs.mkShell {
           packages = [
+            # just verify-install-fortran: the fpm package (src/datamungefortran/fpm). (pkgs.fpm is
+            # the unrelated Ruby packaging tool.)
+            pkgs.fortran-fpm
             datamunge
             pkgs.gfortran
             # just prebuild-fortran: scripts/prebuild_bindings.py fortran runs rosetta.
@@ -2035,6 +2073,9 @@
             pkgs.ocamlPackages.findlib
             pkgs.ocamlPackages.odoc
             pkgs.ocamlPackages.dune_3
+            # just verify-install-ocaml: the opam/dune package (src/datamungeocaml/opam).
+            pkgs.ocamlPackages.dune-configurator
+            pkgs.opam
             pkgs.ocamlPackages.utop
             # just prebuild-ocaml: scripts/prebuild_bindings.py ocaml runs rosetta.
             rosettaPkg
@@ -2075,6 +2116,8 @@
 
         devShells.guile = pkgs.mkShell {
           packages = [
+            # just verify-install-guile 1 evaluates guix.scm (guix repl; building it needs a Guix daemon).
+            pkgs.guix
             datamunge
             pkgs.guile
             # just prebuild-guile: scripts/prebuild_bindings.py guile runs rosetta.
@@ -2212,5 +2255,9 @@
           '';
         };
       }
-    );
+    )
+    // {
+      # The core and the native-builder binding packages in their ecosystems' package sets (nix/native).
+      overlays.default = import ./nix/native/overlay.nix;
+    };
 }

@@ -4,6 +4,8 @@
 /// @brief Typed MAP-Elites and novelty search with optional local competition.
 
 #include <datamunge/optim/nsga2.hpp>
+#include <datamunge/optim/quality_diversity_search.h>
+#include <datamunge/base/bridge.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -11,6 +13,7 @@
 #include <deque>
 #include <functional>
 #include <limits>
+#include <new>
 #include <numeric>
 #include <optional>
 #include <random>
@@ -63,6 +66,119 @@ struct MapElitesResult {
   std::size_t best_cell{}; ///< Index of the cell holding the overall incumbent.
 };
 
+namespace detail {
+
+/// @brief Raw words of the search's std::mt19937_64 for the C samplers (same engine, same stream).
+inline datamunge_status qd_engine_next(void* engine, std::uint64_t* out) {
+  *out = (*static_cast<std::mt19937_64*>(engine))();
+  return DATAMUNGE_OK;
+}
+
+/// @brief Copy-constructs a T into raw C storage (exceptions cross via base::guard).
+template <class T>
+datamunge_status qd_copy(void*, void* dst, const void* src) {
+  return base::guard([&] { ::new (dst) T(*static_cast<const T*>(src)); });
+}
+
+/// @brief Destroys a T in C storage.
+template <class T>
+void qd_destroy(void*, void* object) {
+  static_cast<T*>(object)->~T();
+}
+
+/// @brief The C type description of T.
+template <class T>
+datamunge_optim_QDType qd_type() {
+  return {sizeof(T), alignof(T), &qd_copy<T>, &qd_destroy<T>, nullptr};
+}
+
+/// @brief Releases a C result on scope exit.
+template <class R, void (*Free)(R*)>
+struct QDGuard {
+  R* result; ///< The owned result.
+  ~QDGuard() { Free(result); }
+};
+
+/// @brief C callbacks over the typed MAP-Elites callables (borrowing them and the engine).
+template <class State, class Generate, class Mutate, class Score, class Cell>
+struct MapElitesBridge {
+  Generate& generate; ///< Initial-state generator.
+  Mutate& mutate; ///< In-place mutation.
+  Score& score; ///< Loss.
+  Cell& cell; ///< Behavior cell.
+  std::mt19937_64& rng; ///< The search engine.
+
+  /// @brief Constructs a generated state in C storage.
+  static datamunge_status generate_state(void* user, datamunge_random_Source*, void* state) {
+    auto& b = *static_cast<MapElitesBridge*>(user);
+    return base::guard([&] { ::new (state) State(std::invoke(b.generate, b.rng)); });
+  }
+  /// @brief Mutates a state in place.
+  static datamunge_status mutate_state(void* user, void* state, datamunge_random_Source*) {
+    auto& b = *static_cast<MapElitesBridge*>(user);
+    return base::guard([&] { std::invoke(b.mutate, *static_cast<State*>(state), b.rng); });
+  }
+  /// @brief Scores a state.
+  static datamunge_status score_state(void* user, const void* state, double* loss) {
+    auto& b = *static_cast<MapElitesBridge*>(user);
+    return base::guard([&] {
+      const double value = std::invoke(b.score, *static_cast<const State*>(state));
+      *loss = value;
+    });
+  }
+  /// @brief The behavior cell of a state.
+  static datamunge_status cell_of(void* user, const void* state, std::size_t* index) {
+    auto& b = *static_cast<MapElitesBridge*>(user);
+    return base::guard([&] { *index = static_cast<std::size_t>(std::invoke(b.cell, *static_cast<const State*>(state))); });
+  }
+};
+
+/// @brief C callbacks over the typed novelty-search callables (borrowing them and the engine).
+template <class State, class Behavior, class Generate, class Mutate, class Score, class Describe, class Distance>
+struct NoveltyBridge {
+  Generate& generate; ///< Initial-state generator.
+  Mutate& mutate; ///< In-place mutation.
+  Score& score; ///< Loss.
+  Describe& describe; ///< Behavior descriptor.
+  Distance& distance; ///< Behavioral distance.
+  std::mt19937_64& rng; ///< The search engine.
+
+  /// @brief Constructs a generated state in C storage.
+  static datamunge_status generate_state(void* user, datamunge_random_Source*, void* state) {
+    auto& b = *static_cast<NoveltyBridge*>(user);
+    return base::guard([&] { ::new (state) State(std::invoke(b.generate, b.rng)); });
+  }
+  /// @brief Mutates a state in place.
+  static datamunge_status mutate_state(void* user, void* state, datamunge_random_Source*) {
+    auto& b = *static_cast<NoveltyBridge*>(user);
+    return base::guard([&] { std::invoke(b.mutate, *static_cast<State*>(state), b.rng); });
+  }
+  /// @brief Scores a state.
+  static datamunge_status score_state(void* user, const void* state, double* loss) {
+    auto& b = *static_cast<NoveltyBridge*>(user);
+    return base::guard([&] {
+      const double value = std::invoke(b.score, *static_cast<const State*>(state));
+      *loss = value;
+    });
+  }
+  /// @brief Constructs the descriptor of a state in C storage.
+  static datamunge_status describe_state(void* user, const void* state, void* behavior) {
+    auto& b = *static_cast<NoveltyBridge*>(user);
+    return base::guard([&] { ::new (behavior) Behavior(std::invoke(b.describe, *static_cast<const State*>(state))); });
+  }
+  /// @brief Distance between two descriptors.
+  static datamunge_status distance_between(void* user, const void* x, const void* y, double* out) {
+    auto& b = *static_cast<NoveltyBridge*>(user);
+    return base::guard([&] {
+      const double value =
+          std::invoke(b.distance, *static_cast<const Behavior*>(x), *static_cast<const Behavior*>(y));
+      *out = value;
+    });
+  }
+};
+
+} // namespace detail
+
 /// @brief Fill behavior cells by mutation of uniformly chosen occupied elites.
 ///
 /// The generator supplies the initial population. Thereafter choose one
@@ -103,30 +219,25 @@ auto map_elites_search(Generate&& generate, Mutate&& mutate, Score&& score, Cell
     throw std::invalid_argument("Invalid MAP-Elites options");
   }
 
+  std::mt19937_64 rng(options.seed);
+  detail::MapElitesBridge<State, Generate, Mutate, Score, Cell> bridge{generate, mutate, score, cell, rng};
+  const auto type = detail::qd_type<State>();
+  const datamunge_optim_MapElitesCallbacks callbacks{&decltype(bridge)::generate_state, &decltype(bridge)::mutate_state,
+                                                     &decltype(bridge)::score_state, &decltype(bridge)::cell_of,
+                                                     &bridge};
+  const datamunge_optim_MapElitesOptions c_options{options.evaluations, options.seed, options.cells,
+                                                   options.initial_samples};
+  datamunge_random_Source source = datamunge_random_source(&detail::qd_engine_next, &rng);
   MapElitesResult<State> result;
   result.cells.resize(options.cells);
-  std::vector<std::size_t> occupied;
-  double best = std::numeric_limits<double>::infinity();
-  std::mt19937_64 rng(options.seed);
-  while (result.evaluations < options.evaluations) {
-    const bool initial = result.evaluations < options.initial_samples;
-    State candidate = initial ? std::invoke(generate, rng)
-        : result.cells[occupied[std::uniform_int_distribution<std::size_t>(0, occupied.size() - 1)(rng)]]
-            ->state;
-    if (!initial) std::invoke(mutate, candidate, rng);
-    const auto index = static_cast<std::size_t>(std::invoke(cell, std::as_const(candidate)));
-    if (index >= options.cells) throw std::invalid_argument("MAP-Elites behavior cell is out of range");
-    const double loss = std::invoke(score, std::as_const(candidate));
-    if (!std::isfinite(loss)) throw std::domain_error("MAP-Elites loss must be finite");
-    auto& slot = result.cells[index];
-    if (!slot) occupied.push_back(index);
-    if (!slot || loss < slot->loss) slot.emplace(MapElite<State>{std::move(candidate), loss, result.evaluations});
-    if (loss < best) {
-      best = loss;
-      result.best_cell = index;
-    }
-    ++result.evaluations;
-  }
+  datamunge_optim_MapElitesResult c{};
+  const detail::QDGuard<datamunge_optim_MapElitesResult, &datamunge_optim_MapElitesResult_free> guard{&c};
+  base::check(datamunge_optim_map_elites_search(&type, &callbacks, &c_options, &source, &c));
+  for (std::size_t i = 0; i < c.cells; ++i)
+    if (c.states[i])
+      result.cells[i].emplace(MapElite<State>{std::move(*static_cast<State*>(c.states[i])), c.losses[i], c.evaluation[i]});
+  result.evaluations = c.evaluations;
+  result.best_cell = c.best_cell;
   return result;
 }
 
@@ -162,81 +273,7 @@ struct NoveltyResult {
   std::size_t archive_size; ///< Number of retained behavioral records.
 };
 
-namespace detail {
 
-/// @brief Behavioral reference with the associated quality and unique evaluation index.
-/// @tparam Behavior Copyable descriptor returned by the caller.
-template <class Behavior>
-struct BehavioralRecord {
-  Behavior behavior; ///< Behavioral descriptor.
-  double loss; ///< Scored quality.
-  std::size_t id; ///< Unique objective evaluation index.
-};
-
-/// @brief One feasible candidate and metrics for selecting its descendants.
-/// @tparam State Copyable candidate.
-/// @tparam Behavior Copyable descriptor.
-template <class State, class Behavior>
-struct NovelCandidate {
-  State state; ///< Complete feasible state.
-  BehavioralRecord<Behavior> record; ///< Behavioral coordinates and score.
-  double novelty{}; ///< Mean distance to nearest references.
-  double competition{}; ///< Fraction of nearest neighbors beaten on quality.
-  std::size_t rank{}; ///< Environmental rank using both criteria when enabled.
-  double crowding{}; ///< Environmental diversity tie-break.
-};
-
-/// @brief Compute nearest-neighbor metrics and optional Pareto ranking.
-/// @tparam State Copyable feasible state.
-/// @tparam Behavior Copyable descriptor.
-/// @tparam Distance Behavioral distance callable.
-/// @param population Cohort to update.
-/// @param archive Stored behavioral references, including possibly current candidates.
-/// @param options Neighbor count and selection criteria.
-/// @param distance Borrowed nonnegative finite distance callback.
-template <class State, class Behavior, class Distance>
-void novelty_metrics(std::vector<NovelCandidate<State, Behavior>>& population,
-    const std::deque<BehavioralRecord<Behavior>>& archive, const NoveltyOptions& options, Distance& distance) {
-  for (auto& point : population) {
-    std::vector<std::pair<double, double>> nearest;
-    /// Add a valid reference unless it is its own query.
-    const auto add = [&](const BehavioralRecord<Behavior>& other) {
-      if (point.record.id == other.id) return;
-      const double delta = std::invoke(distance, std::as_const(point.record.behavior), other.behavior);
-      if (!(delta >= 0 && std::isfinite(delta))) throw std::domain_error("Invalid behavioral distance");
-      nearest.emplace_back(delta, other.loss);
-    };
-    for (const auto& other : population) add(other.record);
-    for (const auto& other : archive) {
-      if (!std::ranges::any_of(population, [&](const auto& active) { return active.record.id == other.id; })) {
-        add(other);
-      }
-    }
-    const auto n = std::min(options.neighbors, nearest.size());
-    std::stable_sort(nearest.begin(), nearest.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
-    long double total = 0;
-    std::size_t wins = 0;
-    for (std::size_t i = 0; i < n; ++i) {
-      total += static_cast<long double>(nearest[i].first) / n;
-      wins += point.record.loss < nearest[i].second;
-    }
-    point.novelty = static_cast<double>(total);
-    point.competition = n == 0 ? 0 : static_cast<double>(wins) / n;
-  }
-  if (options.local_competition) {
-    std::vector<ParetoPoint> metrics;
-    double maximum = 1;
-    for (const auto& point : population) maximum = std::max(maximum, point.novelty);
-    for (const auto& point : population) metrics.push_back({{}, {-point.novelty / maximum, -point.competition}});
-    const auto ranking = nsga2_rank(metrics);
-    for (std::size_t i = 0; i < population.size(); ++i) {
-      population[i].rank = ranking.ranks[i];
-      population[i].crowding = ranking.crowding[i];
-    }
-  }
-}
-
-} // namespace detail
 
 /// @brief Evolve toward behavioral novelty, optionally competing on local quality.
 ///
@@ -279,60 +316,28 @@ auto novelty_search(Generate&& generate, Mutate&& mutate, Score&& score,
                     Describe&& describe, Distance&& distance, const NoveltyOptions& options = {}) {
   using State = std::remove_cvref_t<std::invoke_result_t<Generate&, std::mt19937_64&>>; ///< Candidate type.
   using Behavior = std::remove_cvref_t<std::invoke_result_t<Describe&, const State&>>; ///< Descriptor type.
-  using Candidate = detail::NovelCandidate<State, Behavior>; ///< Scored cohort member.
   if (options.evaluations == 0 || options.population < 2 || options.neighbors == 0 ||
       !(options.archive_probability >= 0 && options.archive_probability <= 1)) {
     throw std::invalid_argument("Invalid novelty search controls");
   }
 
   std::mt19937_64 rng(options.seed);
-  std::bernoulli_distribution admit(options.archive_probability);
-  std::deque<detail::BehavioralRecord<Behavior>> archive;
-  std::optional<State> best;
-  double best_loss = std::numeric_limits<double>::infinity();
-  std::size_t evaluations = 0;
-  /// Score, describe and optionally admit one trial into the historical archive.
-  auto evaluate = [&](State state) {
-    const double value = std::invoke(score, std::as_const(state));
-    if (!std::isfinite(value)) throw std::domain_error("Novelty search loss must be finite");
-    auto descriptor = std::invoke(describe, std::as_const(state));
-    if (value < best_loss) {
-      best = state;
-      best_loss = value;
-    }
-    detail::BehavioralRecord<Behavior> record{std::move(descriptor), value, evaluations++};
-    if (options.archive_capacity != 0 && admit(rng)) {
-      if (archive.size() == options.archive_capacity) archive.pop_front();
-      archive.push_back(record);
-    }
-    return Candidate{std::move(state), std::move(record)};
-  };
-  /// Compare environment metrics by novelty or by Pareto rank then crowding.
-  const auto preferred = [&](const Candidate& a, const Candidate& b) {
-    if (!options.local_competition) return a.novelty > b.novelty;
-    return a.rank != b.rank ? a.rank < b.rank : a.crowding > b.crowding;
-  };
-
-  const auto size = std::min(options.population, options.evaluations);
-  std::vector<Candidate> population;
-  for (std::size_t i = 0; i < size; ++i) population.push_back(evaluate(std::invoke(generate, rng)));
-  while (evaluations < options.evaluations) {
-    detail::novelty_metrics(population, archive, options, distance);
-    std::uniform_int_distribution<std::size_t> parent(0, population.size() - 1);
-    const auto count = std::min(size, options.evaluations - evaluations);
-    for (std::size_t i = 0; i < count; ++i) {
-      const auto a = parent(rng), b = parent(rng);
-      State child = preferred(population[a], population[b]) ? population[a].state : population[b].state;
-      std::invoke(mutate, child, rng);
-      population.push_back(evaluate(std::move(child)));
-    }
-    if (evaluations == options.evaluations) break;
-    detail::novelty_metrics(population, archive, options, distance);
-    std::stable_sort(population.begin(), population.end(), preferred);
-    population.erase(population.begin() + size, population.end());
-  }
-
-  return NoveltyResult<State>{std::move(*best), best_loss, evaluations, archive.size()};
+  detail::NoveltyBridge<State, Behavior, Generate, Mutate, Score, Describe, Distance> bridge{
+      generate, mutate, score, describe, distance, rng};
+  using Bridge = decltype(bridge);
+  const auto state_type = detail::qd_type<State>();
+  const auto behavior_type = detail::qd_type<Behavior>();
+  const datamunge_optim_NoveltyCallbacks callbacks{&Bridge::generate_state, &Bridge::mutate_state,
+                                                   &Bridge::score_state, &Bridge::describe_state,
+                                                   &Bridge::distance_between, &bridge};
+  const datamunge_optim_NoveltyOptions c_options{options.evaluations, options.seed, options.population,
+                                                 options.neighbors, options.archive_capacity,
+                                                 options.archive_probability, options.local_competition ? 1 : 0};
+  datamunge_random_Source source = datamunge_random_source(&detail::qd_engine_next, &rng);
+  datamunge_optim_NoveltyResult c{};
+  const detail::QDGuard<datamunge_optim_NoveltyResult, &datamunge_optim_NoveltyResult_free> guard{&c};
+  base::check(datamunge_optim_novelty_search(&state_type, &behavior_type, &callbacks, &c_options, &source, &c));
+  return NoveltyResult<State>{std::move(*static_cast<State*>(c.best)), c.loss, c.evaluations, c.archive_size};
 }
 
 } // namespace datamunge::optim

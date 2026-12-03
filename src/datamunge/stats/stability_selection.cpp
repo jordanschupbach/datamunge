@@ -1,78 +1,68 @@
 /// @file stability_selection.cpp
-/// @brief Paired subsampling across a grid of regularization levels.
+/// @brief Stability selection (wrapper over the C API in stability_selection.h).
 
 #include <datamunge/stats/stability_selection.hpp>
 
-#include "subsample_detail.hpp"
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/stats/stability_selection.h>
 
-#include <algorithm>
-#include <cmath>
-#include <limits>
-#include <random>
-#include <stdexcept>
+#include <cstring>
+#include <new>
 
 namespace datamunge::stats {
+
+/// @brief Selector trampoline.
+namespace {
+
+/// @brief Calls the C++ selector on a copy of the subsample and hands its indices to C.
+datamunge_status select_trampoline(datamunge_cmat_f64 predictors, const double* response, double level,
+                                   std::size_t** selected, std::size_t* count, void* userdata) {
+    return base::guard([&]() -> datamunge_status {
+        const auto& select = *static_cast<const StabilitySelector*>(userdata);
+        const linalg::DenseMatrix<double> x(predictors.rows, predictors.cols,
+            std::vector<double>(predictors.data, predictors.data + predictors.rows * predictors.cols));
+        const std::vector<double> y(response, response + predictors.rows);
+        const auto chosen = select(x, y, level);
+        std::size_t* copy = nullptr;
+        if (!chosen.empty()) {
+            copy = static_cast<std::size_t*>(datamunge_alloc(chosen.size() * sizeof(std::size_t)));
+            if (!copy)
+                throw std::bad_alloc();
+            std::memcpy(copy, chosen.data(), chosen.size() * sizeof(std::size_t));
+        }
+        *selected = copy;
+        *count = chosen.size();
+        return DATAMUNGE_OK;
+    });
+}
+
+} // namespace
 
 StabilitySelectionResult stability_selection(
     const linalg::DenseMatrix<double>& predictors, const std::vector<double>& response,
     const std::vector<double>& levels, const StabilitySelector& select,
     const StabilitySelectionOptions& options) {
-    const auto n = predictors.rows(), p = predictors.cols();
-    if (n == 0 || p == 0 || n != response.size() || levels.empty() || !select ||
-        options.subsamples == 0 || !(options.sample_fraction > 0 && options.sample_fraction <= 1) ||
-        !(options.selection_threshold > .5 && options.selection_threshold <= 1) ||
-        !std::ranges::all_of(predictors.data(),[](double x) { return std::isfinite(x); }) ||
-        !std::ranges::all_of(response,[](double x) { return std::isfinite(x); }) ||
-        !std::ranges::all_of(levels,[](double x) { return x >= 0 && std::isfinite(x); }))
-        throw std::invalid_argument("stability selection: invalid data, grid or sampling controls");
-    auto distinct = levels;
-    std::ranges::sort(distinct);
-    if (std::ranges::adjacent_find(distinct) != distinct.end())
-        throw std::invalid_argument("stability selection: regularization levels must be distinct");
-
-    const auto size = options.sample_fraction == 1 ? n
-        : static_cast<std::size_t>(static_cast<double>(n)*options.sample_fraction);
-    if (size == 0)
-        throw std::invalid_argument("stability selection: sample fraction retains no rows");
-    if (levels.size() > std::vector<std::uint64_t>{}.max_size()/p ||
-        levels.size() > std::vector<double>{}.max_size()/p)
-        throw std::length_error("stability selection: grid matrices exceed storage capacity");
-
-    StabilitySelectionResult result{levels,linalg::DenseMatrix<std::uint64_t>(levels.size(),p),
-        linalg::DenseMatrix<double>(levels.size(),p),std::vector<double>(p),{},size};
-    std::vector<std::size_t> indices(n);
-    linalg::DenseMatrix<double> x(size,p);
-    std::vector<double> y(size);
-    std::mt19937_64 random(options.seed);
-    for (std::size_t b = 0; b < options.subsamples; ++b) {
-        subsample_detail::draw_rows(indices,size,random);
-        for (std::size_t i = 0; i < size; ++i) {
-            const auto row = indices[i];
-            y[i] = response[row];
-            for (std::size_t j = 0; j < p; ++j)
-                x(i,j) = predictors(row,j);
-        }
-        for (std::size_t k = 0; k < levels.size(); ++k) {
-            auto selected = select(x,y,levels[k]);
-            std::ranges::sort(selected);
-            if ((!selected.empty() && selected.back() >= p) ||
-                std::ranges::adjacent_find(selected) != selected.end())
-                throw std::invalid_argument("stability selection: invalid or repeated selected feature");
-            for (const auto j : selected)
-                ++result.counts(k,j);
-        }
-    }
-    for (std::size_t j = 0; j < p; ++j) {
-        double maximum = 0;
-        for (std::size_t k = 0; k < levels.size(); ++k) {
-            const auto frequency = static_cast<double>(static_cast<long double>(result.counts(k,j))/options.subsamples);
-            result.frequencies(k,j) = frequency;
-            maximum = std::max(maximum,frequency);
-        }
-        result.maximum_frequency[j] = maximum;
-        if (maximum >= options.selection_threshold)
-            result.stable_features.push_back(j);
-    }
+    const datamunge_stats_StabilitySelectionOptions o{options.subsamples, options.sample_fraction,
+                                                      options.selection_threshold, options.seed};
+    datamunge_stats_StabilitySelectionResult r{};
+    base::check(datamunge_stats_stability_selection(
+        datamunge_cmat_f64_of(predictors.data().data(), predictors.rows(), predictors.cols()), response.data(),
+        response.size(), levels.data(), levels.size(), select ? select_trampoline : nullptr,
+        const_cast<StabilitySelector*>(&select), &o, &r));
+    struct Release {
+        datamunge_stats_StabilitySelectionResult* p;
+        ~Release() { datamunge_stats_StabilitySelectionResult_free(p); }
+    } release{&r};
+    const std::size_t cells = r.level_count * r.features;
+    StabilitySelectionResult result;
+    result.levels.assign(r.levels, r.levels + r.level_count);
+    result.counts = linalg::DenseMatrix<std::uint64_t>(r.level_count, r.features,
+                                                       std::vector<std::uint64_t>(r.counts, r.counts + cells));
+    result.frequencies = linalg::DenseMatrix<double>(r.level_count, r.features,
+                                                     std::vector<double>(r.frequencies, r.frequencies + cells));
+    result.maximum_frequency.assign(r.maximum_frequency, r.maximum_frequency + r.features);
+    result.stable_features.assign(r.stable_features, r.stable_features + r.stable_count);
+    result.sample_size = r.sample_size;
     return result;
 }
 

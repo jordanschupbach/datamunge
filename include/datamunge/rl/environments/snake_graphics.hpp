@@ -181,8 +181,9 @@ class SnakeFilmstrip {
   /// @brief Encode the captured boards as an H.264 MP4 with one frame per board.
   ///
   /// Each cell is enlarged by nearest-neighbor replication. An even scale
-  /// supplies the even dimensions required by the encoder. Requires ffmpeg
-  /// with libx264 on PATH.
+  /// supplies the even dimensions required by the encoder. MP4 output needs ffmpeg
+  /// with libx264 on PATH; a .png/.apng destination uses the built-in animated PNG
+  /// encoder instead (see cad::VideoWriter).
   /// @param path Destination MP4 path with an existing parent directory.
   /// @param fps Frames per second, 1 to 240, default 12.
   /// @param scale Positive even pixels per cell, default 24.

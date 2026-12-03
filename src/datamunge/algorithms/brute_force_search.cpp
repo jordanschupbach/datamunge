@@ -1,138 +1,74 @@
 /// @file brute_force_search.cpp
-/// @brief Shared explicit-stack simple-prefix search preserving historical incumbent-bound order.
+/// @brief C++ API over the C implementation (datamunge/algorithms/brute_force_search.h).
+#include <datamunge/algorithms/brute_force_search.h>
 #include <datamunge/algorithms/brute_force_search.hpp>
-#include <algorithm>
-#include <limits>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Private graph validation and actual explicit DFS state transitions.
+/// @brief Helpers for brute_force_search.cpp.
 namespace {
-/// @brief Owned per-source directed adjacency in input order.
-using Adjacency=std::vector<std::vector<std::size_t>>;
-/// @brief One active explicit DFS frame, with its next adjacency entry.
-struct PathFrame {
-    std::size_t vertex{0}; ///< Last live-path vertex represented by this frame.
-    std::size_t next_successor{0}; ///< Next adjacency entry to inspect.
-    std::size_t id{0}; ///< Actual preorder entry id, whether recorded or not.
-    bool terminal{false}; ///< Goal or bound-pruned frame; pop without scanning edges.
-};
-/// @brief Increment a logical search counter without wrap.
-/// @param value Mutable size counter.
-/// @throws std::overflow_error Before an unrepresentable increment.
-void increment(std::size_t& value) {
-    if (value==std::numeric_limits<std::size_t>::max()) throw std::overflow_error("brute-force search counter exceeds size_t");
-    ++value;
+/// @brief Interleaved (u, v) copy of an edge list.
+/// @param edges Borrowed endpoint pairs.
+/// @return Owned flat copy.
+std::vector<std::size_t> flat(const std::vector<std::pair<std::size_t,std::size_t>>& edges) {
+    std::vector<std::size_t> out;out.reserve(2*edges.size());
+    for (const auto& [u,v]:edges) out.push_back(u),out.push_back(v);
+    return out;
 }
-/// @brief Validate all indices before allocating directed adjacency.
-/// @param n Number of vertices.
-/// @param edges Directed arcs in input order.
-/// @param start Initial terminal.
-/// @param goal Final terminal.
-/// @return Owned per-source adjacency preserving duplicates and loops.
-/// @throws std::invalid_argument If any endpoint or terminal is outside [0,n).
-Adjacency adjacency(std::size_t n,const std::vector<std::pair<std::size_t,std::size_t>>& edges,
-                    std::size_t start,std::size_t goal) {
-    if (start>=n || goal>=n) throw std::invalid_argument("search: terminal");
-    for (const auto& [u,v]:edges) if (u>=n || v>=n) throw std::invalid_argument("search: endpoint");
-    Adjacency result(n);
-    for (const auto& [u,v]:edges) result[u].push_back(v);
-    return result;
+/// @brief Copy of a C array (empty for a null pointer).
+/// @param p Borrowed C array.
+/// @param n Element count.
+/// @return Owned vector.
+std::vector<std::size_t> copy(const std::size_t* p,std::size_t n) {
+    return n?std::vector<std::size_t>(p,p+n):std::vector<std::size_t>{};
 }
-/// @brief Enter one actual simple prefix and apply its goal/incumbent decision.
-/// @tparam Record Whether to retain the entered-prefix record.
-/// @param vertex Vertex being appended to the live path.
-/// @param parent Actual parent visit id; zero for the root.
-/// @param goal Requested goal.
-/// @param path Mutable live simple path.
-/// @param on_path Mutable membership flags for that path only.
-/// @param trace Mutable owned result and actual counters.
-/// @param options Complete-search budget and retained-prefix choice.
-/// @return Active frame, already classified as goal, pruned or expandable.
-/// @throws std::runtime_error Before exceeding a positive visit budget.
-/// @throws std::overflow_error Before counter wrap; allocation errors propagate.
-template<bool Record>
-PathFrame enter(std::size_t vertex,std::size_t parent,std::size_t goal,std::vector<std::size_t>& path,
-                std::vector<unsigned char>& on_path,BruteForceTrace& trace,BruteForceTraceOptions options) {
-    if (options.max_visits && trace.result.expanded>=options.max_visits)
-        throw std::runtime_error("brute-force search visit budget exhausted");
-    const auto id=trace.result.expanded;
-    increment(trace.result.expanded);
-    path.push_back(vertex);on_path[vertex]=1;
-    trace.max_depth=std::max(trace.max_depth,path.size()-1);
-    const auto before=trace.result.found?trace.result.path.size():0;
-    const bool is_goal=vertex==goal;
-    bool improved=false;
-    if (is_goal) {
-        increment(trace.goal_visits);
-        if (!trace.result.found || path.size()<trace.result.path.size()) {
-            trace.result.path=path;trace.result.found=true;improved=true;
-            increment(trace.improvements);
-        }
-    }
-    const bool pruned=!is_goal && trace.result.found && path.size()>=trace.result.path.size();
-    if (pruned) increment(trace.bound_prunes);
-    const auto after=trace.result.found?trace.result.path.size():0;
-    if constexpr (Record)
-        trace.steps.push_back({id,parent,vertex,path.size()-1,options.record_paths?path:std::vector<std::size_t>{},
-                               before,after,0,0,is_goal,improved,pruned});
-    return {vertex,0,id,is_goal || pruned};
-}
-/// @brief Canonical explicit-stack DFS; ordinary calls compile out record allocation.
-/// @tparam Record Whether to retain actual visit records.
-/// @param n Vertex count.
-/// @param edges Directed input arcs.
-/// @param start Start vertex.
-/// @param goal Goal vertex.
-/// @param options Optional complete-search limit and path-copy choice.
-/// @return Owned result and actual counters, with records only when requested.
-/// @throws std::invalid_argument For invalid terminals/endpoints.
-/// @throws std::runtime_error If a positive visit budget is exhausted.
-/// @throws std::overflow_error Before counter wrap; allocation errors propagate.
-template<bool Record>
-BruteForceTrace search(std::size_t n,const std::vector<std::pair<std::size_t,std::size_t>>& edges,
-                        std::size_t start,std::size_t goal,BruteForceTraceOptions options) {
-    const auto next=adjacency(n,edges,start,goal);
-    BruteForceTrace trace;trace.paths_recorded=options.record_paths;
-    std::vector<unsigned char> on_path(n,0);
-    std::vector<std::size_t> path;
-    std::vector<PathFrame> active;
-    active.push_back(enter<Record>(start,0,goal,path,on_path,trace,options));
-    while (!active.empty()) {
-        auto& frame=active.back();
-        if (frame.terminal || frame.next_successor==next[frame.vertex].size()) {
-            on_path[frame.vertex]=0;path.pop_back();active.pop_back();continue;
-        }
-        const auto vertex=next[frame.vertex][frame.next_successor++];
-        increment(trace.edges_examined);
-        if constexpr (Record) increment(trace.steps[frame.id].edges_examined);
-        if (on_path[vertex]) {
-            increment(trace.cycle_rejections);
-            if constexpr (Record) increment(trace.steps[frame.id].cycle_rejections);
-            continue;
-        }
-        const auto parent=frame.id;
-        active.push_back(enter<Record>(vertex,parent,goal,path,on_path,trace,options));
-    }
-    return trace;
+/// @brief Converts a C path result.
+/// @param c Borrowed C result.
+/// @return Owned C++ result.
+BasicPathResult convert(const datamunge_algorithms_BasicPathResult& c) {
+    BasicPathResult r;r.path=copy(c.path,c.path_size);r.expanded=c.expanded;r.found=c.found;
+    return r;
 }
 } // namespace
 BasicPathResult brute_force_search(std::size_t n,const std::vector<std::pair<std::size_t,std::size_t>>& edges,
                                    std::size_t start,std::size_t goal) {
-    return search<false>(n,edges,start,goal,{0,false}).result;
+    const auto e=flat(edges);
+    struct Owner {
+        datamunge_algorithms_BasicPathResult c{};
+        ~Owner() {datamunge_algorithms_BasicPathResult_free(&c);}
+    } owner;
+    base::check(datamunge_algorithms_brute_force_search(n,e.data(),edges.size(),start,goal,&owner.c));
+    return convert(owner.c);
 }
 BruteForceTrace brute_force_search_trace(std::size_t n,const std::vector<std::pair<std::size_t,std::size_t>>& edges,
                                          std::size_t start,std::size_t goal,BruteForceTraceOptions options) {
-    return search<true>(n,edges,start,goal,options);
+    const auto e=flat(edges);
+    struct Owner {
+        datamunge_algorithms_BruteForceTrace c{};
+        ~Owner() {datamunge_algorithms_BruteForceTrace_free(&c);}
+    } owner;
+    base::check(datamunge_algorithms_brute_force_search_trace(n,e.data(),edges.size(),start,goal,
+                                                              {options.max_visits,options.record_paths},&owner.c));
+    const auto& c=owner.c;
+    BruteForceTrace out;
+    out.result=convert(c.result);
+    out.steps.reserve(c.step_count);
+    for (std::size_t i=0;i<c.step_count;++i) {
+        const auto& s=c.steps[i];
+        out.steps.push_back({s.id,s.parent,s.vertex,s.depth,copy(c.path_values+s.path_offset,s.path_size),
+                             s.incumbent_vertices_before,s.incumbent_vertices_after,s.edges_examined,
+                             s.cycle_rejections,s.goal,s.improved,s.pruned});
+    }
+    out.edges_examined=c.edges_examined;out.cycle_rejections=c.cycle_rejections;out.bound_prunes=c.bound_prunes;
+    out.goal_visits=c.goal_visits;out.improvements=c.improvements;out.max_depth=c.max_depth;
+    out.paths_recorded=c.paths_recorded;
+    return out;
 }
 std::vector<std::pair<std::size_t,std::size_t>> complete_directed_graph_edges(std::size_t n) {
-    std::vector<std::pair<std::size_t,std::size_t>> edges;
-    if (n<2) return edges;
-    if (n>std::numeric_limits<std::size_t>::max()/(n-1))
-        throw std::overflow_error("complete directed graph arc count exceeds size_t");
-    const auto count=n*(n-1);
-    if (count>edges.max_size()) throw std::length_error("complete directed graph exceeds vector capacity");
-    edges.reserve(count);
-    for (std::size_t u=0;u<n;++u) for (std::size_t v=0;v<n;++v) if (u!=v) edges.emplace_back(u,v);
+    std::size_t* raw=nullptr;std::size_t count=0;
+    base::check(datamunge_algorithms_complete_directed_graph_edges(n,&raw,&count));
+    base::CBuffer<std::size_t> owned(raw);
+    std::vector<std::pair<std::size_t,std::size_t>> edges;edges.reserve(count);
+    for (std::size_t k=0;k<count;++k) edges.emplace_back(raw[2*k],raw[2*k+1]);
     return edges;
 }
 } // namespace datamunge::algorithms

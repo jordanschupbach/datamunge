@@ -35,7 +35,7 @@ public class INLAMixedModel extends NativeObject {
     @SuppressWarnings("this-escape")
     public INLAMixedModel(DataFrame data, String formula) {
         super(RAW);
-        Rosetta.construct(this, INLAMixedModel.class, false, 2285, data, formula);
+        Rosetta.construct(this, INLAMixedModel.class, false, 2692, data, formula);
     }
 
     /**
@@ -52,7 +52,7 @@ public class INLAMixedModel extends NativeObject {
     @SuppressWarnings("this-escape")
     public INLAMixedModel(DataFrame data, String formula, String family) {
         super(RAW);
-        Rosetta.construct(this, INLAMixedModel.class, false, 2285, data, formula, family);
+        Rosetta.construct(this, INLAMixedModel.class, false, 2692, data, formula, family);
     }
 
     /**
@@ -70,7 +70,7 @@ public class INLAMixedModel extends NativeObject {
     @SuppressWarnings("this-escape")
     public INLAMixedModel(DataFrame data, String formula, String family, String strategy) {
         super(RAW);
-        Rosetta.construct(this, INLAMixedModel.class, false, 2285, data, formula, family, strategy);
+        Rosetta.construct(this, INLAMixedModel.class, false, 2692, data, formula, family, strategy);
     }
 
     /**
@@ -89,7 +89,7 @@ public class INLAMixedModel extends NativeObject {
     @SuppressWarnings("this-escape")
     public INLAMixedModel(DataFrame data, String formula, String family, String strategy, double fixedEffectPriorSd) {
         super(RAW);
-        Rosetta.construct(this, INLAMixedModel.class, false, 2285, data, formula, family, strategy, fixedEffectPriorSd);
+        Rosetta.construct(this, INLAMixedModel.class, false, 2692, data, formula, family, strategy, fixedEffectPriorSd);
     }
 
     /**
@@ -109,7 +109,7 @@ public class INLAMixedModel extends NativeObject {
     @SuppressWarnings("this-escape")
     public INLAMixedModel(DataFrame data, String formula, String family, String strategy, double fixedEffectPriorSd, long gridPointsPerDim) {
         super(RAW);
-        Rosetta.construct(this, INLAMixedModel.class, false, 2285, data, formula, family, strategy, fixedEffectPriorSd, gridPointsPerDim);
+        Rosetta.construct(this, INLAMixedModel.class, false, 2692, data, formula, family, strategy, fixedEffectPriorSd, gridPointsPerDim);
     }
 
     /**
@@ -130,7 +130,7 @@ public class INLAMixedModel extends NativeObject {
     @SuppressWarnings("this-escape")
     public INLAMixedModel(DataFrame data, String formula, String family, String strategy, double fixedEffectPriorSd, long gridPointsPerDim, double gridSpan) {
         super(RAW);
-        Rosetta.construct(this, INLAMixedModel.class, false, 2285, data, formula, family, strategy, fixedEffectPriorSd, gridPointsPerDim, gridSpan);
+        Rosetta.construct(this, INLAMixedModel.class, false, 2692, data, formula, family, strategy, fixedEffectPriorSd, gridPointsPerDim, gridSpan);
     }
 
     /**
@@ -152,7 +152,7 @@ public class INLAMixedModel extends NativeObject {
     @SuppressWarnings("this-escape")
     public INLAMixedModel(DataFrame data, String formula, String family, String strategy, double fixedEffectPriorSd, long gridPointsPerDim, double gridSpan, long modePopulationSize) {
         super(RAW);
-        Rosetta.construct(this, INLAMixedModel.class, false, 2285, data, formula, family, strategy, fixedEffectPriorSd, gridPointsPerDim, gridSpan, modePopulationSize);
+        Rosetta.construct(this, INLAMixedModel.class, false, 2692, data, formula, family, strategy, fixedEffectPriorSd, gridPointsPerDim, gridSpan, modePopulationSize);
     }
 
     /**
@@ -175,7 +175,7 @@ public class INLAMixedModel extends NativeObject {
     @SuppressWarnings("this-escape")
     public INLAMixedModel(DataFrame data, String formula, String family, String strategy, double fixedEffectPriorSd, long gridPointsPerDim, double gridSpan, long modePopulationSize, long modeMaxGenerations) {
         super(RAW);
-        Rosetta.construct(this, INLAMixedModel.class, false, 2285, data, formula, family, strategy, fixedEffectPriorSd, gridPointsPerDim, gridSpan, modePopulationSize, modeMaxGenerations);
+        Rosetta.construct(this, INLAMixedModel.class, false, 2692, data, formula, family, strategy, fixedEffectPriorSd, gridPointsPerDim, gridSpan, modePopulationSize, modeMaxGenerations);
     }
 
     /**
@@ -197,7 +197,7 @@ public class INLAMixedModel extends NativeObject {
     @SuppressWarnings("this-escape")
     public INLAMixedModel(DataFrame data, String formula, String family, String strategy, double fixedEffectPriorSd, long gridPointsPerDim, double gridSpan, long modePopulationSize, long modeMaxGenerations, long seed) {
         super(RAW);
-        Rosetta.construct(this, INLAMixedModel.class, false, 2285, data, formula, family, strategy, fixedEffectPriorSd, gridPointsPerDim, gridSpan, modePopulationSize, modeMaxGenerations, seed);
+        Rosetta.construct(this, INLAMixedModel.class, false, 2692, data, formula, family, strategy, fixedEffectPriorSd, gridPointsPerDim, gridSpan, modePopulationSize, modeMaxGenerations, seed);
     }
 
     /**
@@ -208,7 +208,7 @@ public class INLAMixedModel extends NativeObject {
      * @return the result
      */
     public String formulaText() {
-        return Rosetta.asString(Rosetta.call(2267, this));
+        return Rosetta.asString(Rosetta.call(2674, this));
     }
 
     /**
@@ -219,7 +219,7 @@ public class INLAMixedModel extends NativeObject {
      * @return the result
      */
     public String family() {
-        return Rosetta.asString(Rosetta.call(2268, this));
+        return Rosetta.asString(Rosetta.call(2675, this));
     }
 
     /**
@@ -230,7 +230,7 @@ public class INLAMixedModel extends NativeObject {
      * @return the result
      */
     public String groupVariable() {
-        return Rosetta.asString(Rosetta.call(2269, this));
+        return Rosetta.asString(Rosetta.call(2676, this));
     }
 
     /**
@@ -241,7 +241,7 @@ public class INLAMixedModel extends NativeObject {
      * @return the result
      */
     public List<String> randomEffectNames() {
-        return Rosetta.asList(Rosetta.call(2270, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2677, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -252,7 +252,7 @@ public class INLAMixedModel extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2271, this));
+        return Rosetta.asLong(Rosetta.call(2678, this));
     }
 
     /**
@@ -263,7 +263,7 @@ public class INLAMixedModel extends NativeObject {
      * @return the result
      */
     public long numGroups() {
-        return Rosetta.asLong(Rosetta.call(2272, this));
+        return Rosetta.asLong(Rosetta.call(2679, this));
     }
 
     /**
@@ -274,7 +274,7 @@ public class INLAMixedModel extends NativeObject {
      * @return the result
      */
     public double[] fixedEffectsMean() {
-        return Rosetta.asDoubles(Rosetta.call(2273, this));
+        return Rosetta.asDoubles(Rosetta.call(2680, this));
     }
 
     /**
@@ -285,7 +285,7 @@ public class INLAMixedModel extends NativeObject {
      * @return the result
      */
     public double[] fixedEffectsSd() {
-        return Rosetta.asDoubles(Rosetta.call(2274, this));
+        return Rosetta.asDoubles(Rosetta.call(2681, this));
     }
 
     /**
@@ -296,7 +296,7 @@ public class INLAMixedModel extends NativeObject {
      * @return the result
      */
     public List<String> coefficientNames() {
-        return Rosetta.asList(Rosetta.call(2275, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2682, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -307,7 +307,7 @@ public class INLAMixedModel extends NativeObject {
      * @return the result
      */
     public double[] randomEffectStdDevs() {
-        return Rosetta.asDoubles(Rosetta.call(2276, this));
+        return Rosetta.asDoubles(Rosetta.call(2683, this));
     }
 
     /**
@@ -318,7 +318,7 @@ public class INLAMixedModel extends NativeObject {
      * @return the result
      */
     public double residualStdDev() {
-        return Rosetta.asDouble(Rosetta.call(2277, this));
+        return Rosetta.asDouble(Rosetta.call(2684, this));
     }
 
     /**
@@ -329,7 +329,7 @@ public class INLAMixedModel extends NativeObject {
      * @return the result
      */
     public List<String> groupLabels() {
-        return Rosetta.asList(Rosetta.call(2278, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2685, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -342,7 +342,7 @@ public class INLAMixedModel extends NativeObject {
      * @return the result
      */
     public double[] randomEffectsMeanForGroup(long groupIndex) {
-        return Rosetta.asDoubles(Rosetta.call(2279, this, groupIndex));
+        return Rosetta.asDoubles(Rosetta.call(2686, this, groupIndex));
     }
 
     /**
@@ -354,7 +354,7 @@ public class INLAMixedModel extends NativeObject {
      * @return the result
      */
     public double[] randomEffectsSdForGroup(long groupIndex) {
-        return Rosetta.asDoubles(Rosetta.call(2280, this, groupIndex));
+        return Rosetta.asDoubles(Rosetta.call(2687, this, groupIndex));
     }
 
     /**
@@ -365,7 +365,7 @@ public class INLAMixedModel extends NativeObject {
      * @return the result
      */
     public double logMarginalLikelihood() {
-        return Rosetta.asDouble(Rosetta.call(2281, this));
+        return Rosetta.asDouble(Rosetta.call(2688, this));
     }
 
     /**
@@ -376,7 +376,7 @@ public class INLAMixedModel extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2282, this));
+        return Rosetta.asString(Rosetta.call(2689, this));
     }
 
     /**
@@ -385,7 +385,7 @@ public class INLAMixedModel extends NativeObject {
      * <p>C++: {@code void datamunge::INLAMixedModel::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2283, this);
+        Rosetta.call(2690, this);
     }
 
     /**
@@ -397,6 +397,6 @@ public class INLAMixedModel extends NativeObject {
      * @return the result
      */
     public double[] predict(DataFrame newdata) {
-        return Rosetta.asDoubles(Rosetta.call(2284, this, newdata));
+        return Rosetta.asDoubles(Rosetta.call(2691, this, newdata));
     }
 }

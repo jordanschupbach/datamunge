@@ -32,7 +32,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, List<String> featureColumns) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, featureColumns);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, featureColumns);
     }
 
     /**
@@ -49,7 +49,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, List<String> featureColumns, long nComponents) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, featureColumns, nComponents);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, featureColumns, nComponents);
     }
 
     /**
@@ -67,7 +67,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, List<String> featureColumns, long nComponents, double perplexity) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, featureColumns, nComponents, perplexity);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, featureColumns, nComponents, perplexity);
     }
 
     /**
@@ -86,7 +86,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, List<String> featureColumns, long nComponents, double perplexity, long maxIterations) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, featureColumns, nComponents, perplexity, maxIterations);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, featureColumns, nComponents, perplexity, maxIterations);
     }
 
     /**
@@ -106,7 +106,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, List<String> featureColumns, long nComponents, double perplexity, long maxIterations, double learningRate) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, featureColumns, nComponents, perplexity, maxIterations, learningRate);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, featureColumns, nComponents, perplexity, maxIterations, learningRate);
     }
 
     /**
@@ -127,7 +127,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, List<String> featureColumns, long nComponents, double perplexity, long maxIterations, double learningRate, double earlyExaggeration) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, featureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, featureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration);
     }
 
     /**
@@ -149,7 +149,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, List<String> featureColumns, long nComponents, double perplexity, long maxIterations, double learningRate, double earlyExaggeration, long earlyExaggerationIterations) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, featureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, featureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations);
     }
 
     /**
@@ -172,7 +172,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, List<String> featureColumns, long nComponents, double perplexity, long maxIterations, double learningRate, double earlyExaggeration, long earlyExaggerationIterations, double initialMomentum) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, featureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations, initialMomentum);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, featureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations, initialMomentum);
     }
 
     /**
@@ -196,7 +196,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, List<String> featureColumns, long nComponents, double perplexity, long maxIterations, double learningRate, double earlyExaggeration, long earlyExaggerationIterations, double initialMomentum, double finalMomentum) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, featureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations, initialMomentum, finalMomentum);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, featureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations, initialMomentum, finalMomentum);
     }
 
     /**
@@ -221,7 +221,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, List<String> featureColumns, long nComponents, double perplexity, long maxIterations, double learningRate, double earlyExaggeration, long earlyExaggerationIterations, double initialMomentum, double finalMomentum, long momentumSwitchIteration) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, featureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations, initialMomentum, finalMomentum, momentumSwitchIteration);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, featureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations, initialMomentum, finalMomentum, momentumSwitchIteration);
     }
 
     /**
@@ -247,7 +247,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, List<String> featureColumns, long nComponents, double perplexity, long maxIterations, double learningRate, double earlyExaggeration, long earlyExaggerationIterations, double initialMomentum, double finalMomentum, long momentumSwitchIteration, String metric) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, featureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations, initialMomentum, finalMomentum, momentumSwitchIteration, metric);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, featureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations, initialMomentum, finalMomentum, momentumSwitchIteration, metric);
     }
 
     /**
@@ -272,7 +272,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, List<String> featureColumns, long nComponents, double perplexity, long maxIterations, double learningRate, double earlyExaggeration, long earlyExaggerationIterations, double initialMomentum, double finalMomentum, long momentumSwitchIteration, String metric, long seed) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, featureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations, initialMomentum, finalMomentum, momentumSwitchIteration, metric, seed);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, featureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations, initialMomentum, finalMomentum, momentumSwitchIteration, metric, seed);
     }
 
     /**
@@ -289,7 +289,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, String encodedFeatureColumns) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, encodedFeatureColumns);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, encodedFeatureColumns);
     }
 
     /**
@@ -307,7 +307,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, String encodedFeatureColumns, long nComponents) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, encodedFeatureColumns, nComponents);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, encodedFeatureColumns, nComponents);
     }
 
     /**
@@ -326,7 +326,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, String encodedFeatureColumns, long nComponents, double perplexity) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, encodedFeatureColumns, nComponents, perplexity);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, encodedFeatureColumns, nComponents, perplexity);
     }
 
     /**
@@ -346,7 +346,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, String encodedFeatureColumns, long nComponents, double perplexity, long maxIterations) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, encodedFeatureColumns, nComponents, perplexity, maxIterations);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, encodedFeatureColumns, nComponents, perplexity, maxIterations);
     }
 
     /**
@@ -367,7 +367,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, String encodedFeatureColumns, long nComponents, double perplexity, long maxIterations, double learningRate) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, encodedFeatureColumns, nComponents, perplexity, maxIterations, learningRate);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, encodedFeatureColumns, nComponents, perplexity, maxIterations, learningRate);
     }
 
     /**
@@ -389,7 +389,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, String encodedFeatureColumns, long nComponents, double perplexity, long maxIterations, double learningRate, double earlyExaggeration) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, encodedFeatureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, encodedFeatureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration);
     }
 
     /**
@@ -412,7 +412,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, String encodedFeatureColumns, long nComponents, double perplexity, long maxIterations, double learningRate, double earlyExaggeration, long earlyExaggerationIterations) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, encodedFeatureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, encodedFeatureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations);
     }
 
     /**
@@ -436,7 +436,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, String encodedFeatureColumns, long nComponents, double perplexity, long maxIterations, double learningRate, double earlyExaggeration, long earlyExaggerationIterations, double initialMomentum) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, encodedFeatureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations, initialMomentum);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, encodedFeatureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations, initialMomentum);
     }
 
     /**
@@ -461,7 +461,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, String encodedFeatureColumns, long nComponents, double perplexity, long maxIterations, double learningRate, double earlyExaggeration, long earlyExaggerationIterations, double initialMomentum, double finalMomentum) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, encodedFeatureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations, initialMomentum, finalMomentum);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, encodedFeatureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations, initialMomentum, finalMomentum);
     }
 
     /**
@@ -487,7 +487,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, String encodedFeatureColumns, long nComponents, double perplexity, long maxIterations, double learningRate, double earlyExaggeration, long earlyExaggerationIterations, double initialMomentum, double finalMomentum, long momentumSwitchIteration) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, encodedFeatureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations, initialMomentum, finalMomentum, momentumSwitchIteration);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, encodedFeatureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations, initialMomentum, finalMomentum, momentumSwitchIteration);
     }
 
     /**
@@ -514,7 +514,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, String encodedFeatureColumns, long nComponents, double perplexity, long maxIterations, double learningRate, double earlyExaggeration, long earlyExaggerationIterations, double initialMomentum, double finalMomentum, long momentumSwitchIteration, String metric) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, encodedFeatureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations, initialMomentum, finalMomentum, momentumSwitchIteration, metric);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, encodedFeatureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations, initialMomentum, finalMomentum, momentumSwitchIteration, metric);
     }
 
     /**
@@ -540,7 +540,7 @@ public class TSNE extends NativeObject {
     @SuppressWarnings("this-escape")
     public TSNE(DataFrame data, String encodedFeatureColumns, long nComponents, double perplexity, long maxIterations, double learningRate, double earlyExaggeration, long earlyExaggerationIterations, double initialMomentum, double finalMomentum, long momentumSwitchIteration, String metric, long seed) {
         super(RAW);
-        Rosetta.construct(this, TSNE.class, false, 2550, data, encodedFeatureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations, initialMomentum, finalMomentum, momentumSwitchIteration, metric, seed);
+        Rosetta.construct(this, TSNE.class, false, 2976, data, encodedFeatureColumns, nComponents, perplexity, maxIterations, learningRate, earlyExaggeration, earlyExaggerationIterations, initialMomentum, finalMomentum, momentumSwitchIteration, metric, seed);
     }
 
     /**
@@ -551,7 +551,7 @@ public class TSNE extends NativeObject {
      * @return the result
      */
     public List<String> featureNames() {
-        return Rosetta.asList(Rosetta.call(2539, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2965, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -562,7 +562,7 @@ public class TSNE extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2540, this));
+        return Rosetta.asLong(Rosetta.call(2966, this));
     }
 
     /**
@@ -573,7 +573,7 @@ public class TSNE extends NativeObject {
      * @return the result
      */
     public long nComponents() {
-        return Rosetta.asLong(Rosetta.call(2541, this));
+        return Rosetta.asLong(Rosetta.call(2967, this));
     }
 
     /**
@@ -584,7 +584,7 @@ public class TSNE extends NativeObject {
      * @return the result
      */
     public long[] keptRowIndices() {
-        return Rosetta.asLongs(Rosetta.call(2542, this));
+        return Rosetta.asLongs(Rosetta.call(2968, this));
     }
 
     /**
@@ -596,7 +596,7 @@ public class TSNE extends NativeObject {
      * @return the result
      */
     public double[] achievedPerplexity() {
-        return Rosetta.asDoubles(Rosetta.call(2543, this));
+        return Rosetta.asDoubles(Rosetta.call(2969, this));
     }
 
     /**
@@ -608,7 +608,7 @@ public class TSNE extends NativeObject {
      * @return the result
      */
     public double[] dimension(long index) {
-        return Rosetta.asDoubles(Rosetta.call(2544, this, index));
+        return Rosetta.asDoubles(Rosetta.call(2970, this, index));
     }
 
     /**
@@ -619,7 +619,7 @@ public class TSNE extends NativeObject {
      * @return the result
      */
     public DataFrame embeddingFrame() {
-        return Rosetta.asObject(Rosetta.call(2545, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2971, this), DataFrame.class);
     }
 
     /**
@@ -630,7 +630,7 @@ public class TSNE extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2546, this));
+        return Rosetta.asString(Rosetta.call(2972, this));
     }
 
     /**
@@ -639,7 +639,7 @@ public class TSNE extends NativeObject {
      * <p>C++: {@code void datamunge::TSNE::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2547, this);
+        Rosetta.call(2973, this);
     }
 
     /**
@@ -652,7 +652,7 @@ public class TSNE extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding() {
-        return Rosetta.asObject(Rosetta.call(2548, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2974, this), RPlot.class);
     }
 
     /**
@@ -666,7 +666,7 @@ public class TSNE extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding(long dimensionX) {
-        return Rosetta.asObject(Rosetta.call(2548, this, dimensionX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2974, this, dimensionX), RPlot.class);
     }
 
     /**
@@ -679,7 +679,7 @@ public class TSNE extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding(long dimensionX, long dimensionY) {
-        return Rosetta.asObject(Rosetta.call(2548, this, dimensionX, dimensionY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2974, this, dimensionX, dimensionY), RPlot.class);
     }
 
     /**
@@ -693,7 +693,7 @@ public class TSNE extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels) {
-        return Rosetta.asObject(Rosetta.call(2549, this, groupLabels), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2975, this, groupLabels), RPlot.class);
     }
 
     /**
@@ -708,7 +708,7 @@ public class TSNE extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels, long dimensionX) {
-        return Rosetta.asObject(Rosetta.call(2549, this, groupLabels, dimensionX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2975, this, groupLabels, dimensionX), RPlot.class);
     }
 
     /**
@@ -722,6 +722,6 @@ public class TSNE extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels, long dimensionX, long dimensionY) {
-        return Rosetta.asObject(Rosetta.call(2549, this, groupLabels, dimensionX, dimensionY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2975, this, groupLabels, dimensionX, dimensionY), RPlot.class);
     }
 }

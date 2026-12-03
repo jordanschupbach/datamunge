@@ -31,24 +31,24 @@ classdef Point2D < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 676, false, varargin{:});
+      __datamunge__(-2, obj, 946, false, varargin{:});
     end
     function v = get.x (obj)
-      v = __datamunge__(672, obj);
+      v = __datamunge__(942, obj);
     end
     function set.x (obj, v)
-      __datamunge__(673, obj, v);
+      __datamunge__(943, obj, v);
     end
     function v = get.y (obj)
-      v = __datamunge__(674, obj);
+      v = __datamunge__(944, obj);
     end
     function set.y (obj, v)
-      __datamunge__(675, obj, v);
+      __datamunge__(945, obj, v);
     end
     function r = eq (a, b)
       % eq  C++ operator == on datamunge.Point2D.
       if isa (a, 'datamunge.Point2D')
-        r = __datamunge__(670, a, b);
+        r = __datamunge__(940, a, b);
       else
         error ('datamunge:binding', 'operator == is not defined for %s and %s', class (a), class (b));
       end
@@ -56,7 +56,7 @@ classdef Point2D < datamunge.NativeObject
     function r = ne (a, b)
       % ne  C++ operator ~= on datamunge.Point2D.
       if isa (a, 'datamunge.Point2D')
-        r = __datamunge__(671, a, b);
+        r = __datamunge__(941, a, b);
       else
         error ('datamunge:binding', 'operator ~= is not defined for %s and %s', class (a), class (b));
       end

@@ -36,7 +36,7 @@ public class GAOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public GAOptions() {
         super(RAW);
-        Rosetta.construct(this, GAOptions.class, false, 1524);
+        Rosetta.construct(this, GAOptions.class, false, 1832);
     }
 
     /**
@@ -45,7 +45,7 @@ public class GAOptions extends NativeObject {
      * @return the value of the C++ field {@code population_size}
      */
     public long getPopulationSize() {
-        return Rosetta.asLong(Rosetta.call(1498, this));
+        return Rosetta.asLong(Rosetta.call(1806, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class GAOptions extends NativeObject {
      * @param value the new value
      */
     public void setPopulationSize(long value) {
-        Rosetta.call(1499, this, value);
+        Rosetta.call(1807, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class GAOptions extends NativeObject {
      * @return the value of the C++ field {@code max_generations}
      */
     public long getMaxGenerations() {
-        return Rosetta.asLong(Rosetta.call(1500, this));
+        return Rosetta.asLong(Rosetta.call(1808, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class GAOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxGenerations(long value) {
-        Rosetta.call(1501, this, value);
+        Rosetta.call(1809, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class GAOptions extends NativeObject {
      * @return the value of the C++ field {@code crossover_rate}
      */
     public double getCrossoverRate() {
-        return Rosetta.asDouble(Rosetta.call(1502, this));
+        return Rosetta.asDouble(Rosetta.call(1810, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class GAOptions extends NativeObject {
      * @param value the new value
      */
     public void setCrossoverRate(double value) {
-        Rosetta.call(1503, this, value);
+        Rosetta.call(1811, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class GAOptions extends NativeObject {
      * @return the value of the C++ field {@code mutation_rate}
      */
     public double getMutationRate() {
-        return Rosetta.asDouble(Rosetta.call(1504, this));
+        return Rosetta.asDouble(Rosetta.call(1812, this));
     }
 
     /**
@@ -108,7 +108,7 @@ public class GAOptions extends NativeObject {
      * @param value the new value
      */
     public void setMutationRate(double value) {
-        Rosetta.call(1505, this, value);
+        Rosetta.call(1813, this, value);
     }
 
     /**
@@ -117,7 +117,7 @@ public class GAOptions extends NativeObject {
      * @return the value of the C++ field {@code mutation_std_dev}
      */
     public double getMutationStdDev() {
-        return Rosetta.asDouble(Rosetta.call(1506, this));
+        return Rosetta.asDouble(Rosetta.call(1814, this));
     }
 
     /**
@@ -126,7 +126,7 @@ public class GAOptions extends NativeObject {
      * @param value the new value
      */
     public void setMutationStdDev(double value) {
-        Rosetta.call(1507, this, value);
+        Rosetta.call(1815, this, value);
     }
 
     /**
@@ -135,7 +135,7 @@ public class GAOptions extends NativeObject {
      * @return the value of the C++ field {@code selection_strategy}
      */
     public String getSelectionStrategy() {
-        return Rosetta.asString(Rosetta.call(1508, this));
+        return Rosetta.asString(Rosetta.call(1816, this));
     }
 
     /**
@@ -144,7 +144,7 @@ public class GAOptions extends NativeObject {
      * @param value the new value
      */
     public void setSelectionStrategy(String value) {
-        Rosetta.call(1509, this, value);
+        Rosetta.call(1817, this, value);
     }
 
     /**
@@ -153,7 +153,7 @@ public class GAOptions extends NativeObject {
      * @return the value of the C++ field {@code tournament_size}
      */
     public long getTournamentSize() {
-        return Rosetta.asLong(Rosetta.call(1510, this));
+        return Rosetta.asLong(Rosetta.call(1818, this));
     }
 
     /**
@@ -162,7 +162,7 @@ public class GAOptions extends NativeObject {
      * @param value the new value
      */
     public void setTournamentSize(long value) {
-        Rosetta.call(1511, this, value);
+        Rosetta.call(1819, this, value);
     }
 
     /**
@@ -171,7 +171,7 @@ public class GAOptions extends NativeObject {
      * @return the value of the C++ field {@code crossover_strategy}
      */
     public String getCrossoverStrategy() {
-        return Rosetta.asString(Rosetta.call(1512, this));
+        return Rosetta.asString(Rosetta.call(1820, this));
     }
 
     /**
@@ -180,7 +180,7 @@ public class GAOptions extends NativeObject {
      * @param value the new value
      */
     public void setCrossoverStrategy(String value) {
-        Rosetta.call(1513, this, value);
+        Rosetta.call(1821, this, value);
     }
 
     /**
@@ -189,7 +189,7 @@ public class GAOptions extends NativeObject {
      * @return the value of the C++ field {@code blend_alpha}
      */
     public double getBlendAlpha() {
-        return Rosetta.asDouble(Rosetta.call(1514, this));
+        return Rosetta.asDouble(Rosetta.call(1822, this));
     }
 
     /**
@@ -198,7 +198,7 @@ public class GAOptions extends NativeObject {
      * @param value the new value
      */
     public void setBlendAlpha(double value) {
-        Rosetta.call(1515, this, value);
+        Rosetta.call(1823, this, value);
     }
 
     /**
@@ -207,7 +207,7 @@ public class GAOptions extends NativeObject {
      * @return the value of the C++ field {@code elitism}
      */
     public boolean getElitism() {
-        return Rosetta.asBoolean(Rosetta.call(1516, this));
+        return Rosetta.asBoolean(Rosetta.call(1824, this));
     }
 
     /**
@@ -216,7 +216,7 @@ public class GAOptions extends NativeObject {
      * @param value the new value
      */
     public void setElitism(boolean value) {
-        Rosetta.call(1517, this, value);
+        Rosetta.call(1825, this, value);
     }
 
     /**
@@ -225,7 +225,7 @@ public class GAOptions extends NativeObject {
      * @return the value of the C++ field {@code elite_count}
      */
     public long getEliteCount() {
-        return Rosetta.asLong(Rosetta.call(1518, this));
+        return Rosetta.asLong(Rosetta.call(1826, this));
     }
 
     /**
@@ -234,7 +234,7 @@ public class GAOptions extends NativeObject {
      * @param value the new value
      */
     public void setEliteCount(long value) {
-        Rosetta.call(1519, this, value);
+        Rosetta.call(1827, this, value);
     }
 
     /**
@@ -243,7 +243,7 @@ public class GAOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1520, this));
+        return Rosetta.asDouble(Rosetta.call(1828, this));
     }
 
     /**
@@ -252,7 +252,7 @@ public class GAOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1521, this, value);
+        Rosetta.call(1829, this, value);
     }
 
     /**
@@ -261,7 +261,7 @@ public class GAOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1522, this));
+        return Rosetta.asLong(Rosetta.call(1830, this));
     }
 
     /**
@@ -270,6 +270,6 @@ public class GAOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1523, this, value);
+        Rosetta.call(1831, this, value);
     }
 }

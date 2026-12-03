@@ -26,10 +26,10 @@ Fully connected layer; activation "none", "relu", "tanh", "sigmoid", "gelu", ...
 \item \verb{$add_max_pool2d(window, stride, padding = "valid")}
 \item \verb{$add_avg_pool2d(window, stride, padding = "valid")}
 \item \verb{$add_global_avg_pool2d()}
-\item \verb{$add_batch_norm(momentum = 0.98999999999999999, eps = 0.001)}
+\item \verb{$add_batch_norm(momentum = 0.99, eps = 0.001)}
 
 Batch normalization over the last axis (momentum 0.99, eps 1e-3, TF defaults).
-\item \verb{$add_layer_norm(eps = 1.0000000000000001E-5)}
+\item \verb{$add_layer_norm(eps = 1e-05)}
 \item \verb{$add_dropout(rate)}
 
 Inverted dropout, active only when training.

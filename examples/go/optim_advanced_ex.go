@@ -6,7 +6,7 @@
 package main
 
 import (
-	"datamunge"
+	"github.com/jordanschupbach/datamunge/src/datamungego/go/datamunge"
 	"fmt"
 	"math"
 	"strings"

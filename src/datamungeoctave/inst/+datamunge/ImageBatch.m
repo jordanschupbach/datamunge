@@ -37,31 +37,31 @@ classdef ImageBatch < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 603, false, varargin{:});
+      __datamunge__(-2, obj, 873, false, varargin{:});
     end
     function v = get.pixels (obj)
-      v = __datamunge__(595, obj);
+      v = __datamunge__(865, obj);
     end
     function set.pixels (obj, v)
-      __datamunge__(596, obj, v);
+      __datamunge__(866, obj, v);
     end
     function v = get.labels (obj)
-      v = __datamunge__(597, obj);
+      v = __datamunge__(867, obj);
     end
     function set.labels (obj, v)
-      __datamunge__(598, obj, v);
+      __datamunge__(868, obj, v);
     end
     function v = get.indices (obj)
-      v = __datamunge__(599, obj);
+      v = __datamunge__(869, obj);
     end
     function set.indices (obj, v)
-      __datamunge__(600, obj, v);
+      __datamunge__(870, obj, v);
     end
     function v = get.shape (obj)
-      v = __datamunge__(601, obj);
+      v = __datamunge__(871, obj);
     end
     function set.shape (obj, v)
-      __datamunge__(602, obj, v);
+      __datamunge__(872, obj, v);
     end
     function r = size_ (obj)
       % size_  Number of images in the batch.
@@ -72,7 +72,7 @@ classdef ImageBatch < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::datasets::ImageBatch::size() const
-      r = __datamunge__(592, obj);
+      r = __datamunge__(862, obj);
     end
     function r = features (obj)
       % features  Values per image (height * width * channels).
@@ -83,7 +83,7 @@ classdef ImageBatch < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::datasets::ImageBatch::features() const
-      r = __datamunge__(593, obj);
+      r = __datamunge__(863, obj);
     end
     function r = image (obj, i)
       % image  A copy of image `i's` features() values.
@@ -100,7 +100,7 @@ classdef ImageBatch < datamunge.NativeObject
       %     datamunge:out_of_range  if `i` is not in [0, size()). (C++ std::out_of_range)
       %
       %   C++: std::vector<double> datamunge::datasets::ImageBatch::image(int i) const
-      r = __datamunge__(594, obj, i);
+      r = __datamunge__(864, obj, i);
     end
   end
 end

@@ -1,7 +1,9 @@
 #pragma once
 
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/geometry/delaunay.hpp>
 #include <datamunge/geometry/point2d.hpp>
+#include <datamunge/geometry/voronoi.h>
 
 #include <algorithm>
 #include <cmath>
@@ -12,12 +14,8 @@ namespace datamunge::geometry {
 
 namespace detail {
 inline Point2D circumcenter(const Point2D& a, const Point2D& b, const Point2D& c) {
-    const double d = 2.0 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y));
-    const double a2 = a.x * a.x + a.y * a.y;
-    const double b2 = b.x * b.x + b.y * b.y;
-    const double c2 = c.x * c.x + c.y * c.y;
-    return Point2D{(a2 * (b.y - c.y) + b2 * (c.y - a.y) + c2 * (a.y - b.y)) / d,
-                   (a2 * (c.x - b.x) + b2 * (a.x - c.x) + c2 * (b.x - a.x)) / d};
+    const datamunge_geometry_Point2D r = datamunge_geometry_circumcenter({a.x, a.y}, {b.x, b.y}, {c.x, c.y});
+    return Point2D{r.x, r.y};
 }
 } // namespace detail
 
@@ -43,32 +41,21 @@ struct VoronoiDiagram {
 ///        the important caveat about unbounded cells at the convex hull boundary. Fewer than
 ///        3 points produce an empty diagram (matching delaunay_triangulation()).
 [[nodiscard]] inline VoronoiDiagram voronoi_diagram(const std::vector<Point2D>& points) {
-    const auto triangles = delaunay_triangulation(points);
-
+    static_assert(sizeof(Point2D) == sizeof(datamunge_geometry_Point2D));
+    datamunge_geometry_VoronoiDiagram d{};
+    base::check(datamunge_geometry_voronoi_diagram(reinterpret_cast<const datamunge_geometry_Point2D*>(points.data()),
+                                                   points.size(), &d));
+    const base::Handle<datamunge_geometry_VoronoiDiagram, datamunge_geometry_VoronoiDiagram_free> owned(&d);
     VoronoiDiagram result;
-    result.vertices.reserve(triangles.size());
-    for (const auto& t : triangles) {
-        result.vertices.push_back(detail::circumcenter(points[t.a], points[t.b], points[t.c]));
+    result.vertices.reserve(d.vertex_count);
+    for (std::size_t i = 0; i < d.vertex_count; ++i) result.vertices.push_back(Point2D{d.vertices[i].x, d.vertices[i].y});
+    result.cells.resize(d.cell_count);
+    for (std::size_t pi = 0; pi < d.cell_count; ++pi) {
+        auto& cell = result.cells[pi];
+        cell.reserve(d.cell_offsets[pi + 1] - d.cell_offsets[pi]);
+        for (std::size_t k = d.cell_offsets[pi]; k < d.cell_offsets[pi + 1]; ++k)
+            cell.push_back(Point2D{d.cell_points[k].x, d.cell_points[k].y});
     }
-
-    std::vector<std::vector<std::size_t>> cell_vertex_indices(points.size());
-    for (std::size_t ti = 0; ti < triangles.size(); ++ti) {
-        const auto& t = triangles[ti];
-        for (const std::size_t v : {t.a, t.b, t.c}) cell_vertex_indices[v].push_back(ti);
-    }
-
-    result.cells.assign(points.size(), {});
-    for (std::size_t pi = 0; pi < points.size(); ++pi) {
-        auto& indices = cell_vertex_indices[pi];
-        const Point2D& center = points[pi];
-        std::sort(indices.begin(), indices.end(), [&](std::size_t i, std::size_t j) {
-            const double angle_i = std::atan2(result.vertices[i].y - center.y, result.vertices[i].x - center.x);
-            const double angle_j = std::atan2(result.vertices[j].y - center.y, result.vertices[j].x - center.x);
-            return angle_i < angle_j;
-        });
-        for (const std::size_t idx : indices) result.cells[pi].push_back(result.vertices[idx]);
-    }
-
     return result;
 }
 

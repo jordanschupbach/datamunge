@@ -24,7 +24,7 @@ classdef MAP < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 450, false, varargin{:});
+      __datamunge__(-2, obj, 755, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Maximizes `log_posterior` starting from `coordinates`, updating it in place to the mode found, and returns the log-posterior density there.
@@ -39,7 +39,7 @@ classdef MAP < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::bayes::MAP::optimize(optim::DifferentiableFunction & log_posterior, std::vector<double> & coordinates) const
-      [varargout{1:max(nargout, 1)}] = __datamunge__(448, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(753, obj, varargin{:});
     end
     function r = options (obj)
       % options  The options this MAP was configured with.
@@ -50,7 +50,7 @@ classdef MAP < datamunge.NativeObject
       %     r  datamunge.MAPOptions: The stored options.
       %
       %   C++: const MAPOptions & datamunge::bayes::MAP::options() const
-      r = __datamunge__(449, obj);
+      r = __datamunge__(754, obj);
     end
   end
 end

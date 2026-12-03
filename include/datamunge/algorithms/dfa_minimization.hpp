@@ -24,6 +24,8 @@
 #include <algorithm>
 #include <cstddef>
 #include <datamunge/algorithms/automaton.hpp>
+#include <datamunge/algorithms/dfa_minimization.h>
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/algorithms/automaton_operations.hpp>
 #include <datamunge/algorithms/brzozowski.hpp>
 #include <datamunge/algorithms/powerset_construction.hpp>
@@ -35,65 +37,29 @@
 
 namespace datamunge::algorithms {
 
-/// @brief Internal stable-partition quotient construction.
+/// @brief Internal conversions between the C++ and C machine representations.
 namespace detail {
-/// @brief Build the reachable quotient of a complete DFA and stable nonempty blocks.
-/// Internal precondition: every state has a block ID in 0..numblocks-1, every
-/// block is nonempty, acceptance and transitions agree within blocks, start valid.
-/// Uses first-state representatives and ascending-symbol BFS; no input mutation.
-/// @param d Borrowed complete validated DFA with at least one state.
-/// @param block Complete state-to-block labels satisfying the stable partition invariant.
-/// @param numblocks Complete positive internal block count.
-/// @return Owned reachable complete quotient, starting at 0.
+/// @brief Owned C++ copy of a C complete DFA.
+/// @param c Borrowed C machine.
+/// @return Owned C++ machine with complete rows.
 /// @throws std::bad_alloc On allocation failure.
-/// @throws std::length_error On container representation limits.
-inline DFA build_from_blocks(const DFA& d, const std::vector<int>& block, int numblocks) {
-  std::vector<int> rep(numblocks, -1);
-  for (int s = 0; s < d.num_states; ++s)
-    if (rep[block[s]] < 0)
-      rep[block[s]] = s;
-
-  std::vector<std::vector<int>> bdelta(numblocks, std::vector<int>(d.num_symbols));
-  std::vector<char>             bacc(numblocks, 0);
-  for (int b = 0; b < numblocks; ++b) {
-    bacc[b] = d.accept[rep[b]];
-    for (int c = 0; c < d.num_symbols; ++c)
-      bdelta[b][c] = block[d.delta[rep[b]][c]];
-  }
-
-  int              bstart = block[d.start];
-  std::vector<int> newid(numblocks, -1), order;
-  std::queue<int>  q;
-  q.push(bstart);
-  newid[bstart] = 0;
-  order.push_back(bstart);
-  int cnt = 1;
-  while (!q.empty()) {
-    int b = q.front();
-    q.pop();
-    for (int c = 0; c < d.num_symbols; ++c) {
-      int nb = bdelta[b][c];
-      if (newid[nb] < 0) {
-        newid[nb] = cnt++;
-        order.push_back(nb);
-        q.push(nb);
-      }
-    }
-  }
-
-  DFA m;
-  m.num_symbols = d.num_symbols;
-  m.num_states  = cnt;
-  m.start       = 0;
-  m.delta.assign(cnt, std::vector<int>(d.num_symbols));
-  m.accept.assign(cnt, 0);
-  for (int i = 0; i < cnt; ++i) {
-    int b       = order[i];
-    m.accept[i] = bacc[b];
-    for (int c = 0; c < d.num_symbols; ++c)
-      m.delta[i][c] = newid[bdelta[b][c]];
-  }
+inline DFA dfa_of(const datamunge_algorithms_CompleteDfa& c) {
+  DFA        m;
+  const auto n = static_cast<std::size_t>(c.num_states), k = static_cast<std::size_t>(c.num_symbols);
+  m.num_states  = c.num_states;
+  m.num_symbols = c.num_symbols;
+  m.start       = c.start;
+  m.delta.resize(n);
+  for (std::size_t s = 0; s < n; ++s)
+    m.delta[s].assign(c.targets + s * k, c.targets + (s + 1) * k);
+  m.accept.assign(c.accept, c.accept + n);
   return m;
+}
+/// @brief Owned C++ copy of a C state set.
+/// @param s Borrowed C set.
+/// @return Ascending states.
+inline std::vector<int> states_of(const datamunge_algorithms_StateSet& s) {
+  return s.count ? std::vector<int>(s.states, s.states + s.count) : std::vector<int>{};
 }
 } // namespace detail
 
@@ -182,68 +148,8 @@ struct MooreTrace {
   std::vector<MooreRound> rounds; ///< Actual synchronous passes, including terminal stable pass.
   std::size_t             captured_entries{0}; ///< Actual logical retained history units.
 };
-/// @brief Checked counts, comparison instrumentation and canonical Moore producer.
+/// @brief Canonical Moore producer over the C kernel.
 namespace moore_detail {
-/// @brief Add represented work or capture counts without wrapping.
-/// @param a Existing count.
-/// @param b Actual additional units.
-/// @return Checked sum.
-/// @throws std::length_error If addition exceeds size_t.
-inline std::size_t add(std::size_t a, std::size_t b) {
-  if (b > std::numeric_limits<std::size_t>::max() - a)
-    throw std::length_error("Moore: count overflow");
-  return a + b;
-}
-/// @brief Multiply complete represented geometry counts without wrapping.
-/// @param a First nonnegative count.
-/// @param b Second nonnegative count.
-/// @return Checked product.
-/// @throws std::length_error If product exceeds size_t.
-inline std::size_t product(std::size_t a, std::size_t b) {
-  if (b && a > std::numeric_limits<std::size_t>::max() / b)
-    throw std::length_error("Moore: geometry overflow");
-  return a * b;
-}
-/// @brief Enforce one optional complete count cap.
-/// @param amount Complete required units.
-/// @param cap Inclusive optional limit, zero disables.
-/// @throws std::length_error If a nonzero cap is exceeded.
-inline void limit(std::size_t amount, std::size_t cap) {
-  if (cap && amount > cap)
-    throw std::length_error("Moore: policy limit exceeded");
-}
-/// @brief Admit actual complete history units before copying a round.
-/// @param out Optional actual-history sink.
-/// @param amount Actual retained units.
-/// @param options History quota policy.
-/// @throws std::length_error If count/quota is exceeded.
-inline void capture(MooreTrace* out, std::size_t amount, MooreOptions options) {
-  if (out) {
-    auto next = add(out->captured_entries, amount);
-    limit(next, options.max_trace_entries);
-    out->captured_entries = next;
-  }
-}
-/// @brief Lexicographic signature comparison with actual selected work observations.
-struct Compare {
-  MooreWork* work; ///< Call-local actual work sink, never null.
-
-  /// @brief Compare complete signature keys in the same order as vector lexicographic less.
-  /// @param a Actual first map key.
-  /// @param b Actual second map key.
-  /// @return True exactly when a is lexicographically smaller.
-  /// @throws std::length_error If work counters overflow.
-  bool operator()(const std::vector<int>& a, const std::vector<int>& b) const {
-    work->map_comparisons = add(work->map_comparisons, 1);
-    const auto count      = std::min(a.size(), b.size());
-    for (std::size_t i = 0; i < count; ++i) {
-      work->signature_components = add(work->signature_components, 1);
-      if (a[i] != b[i])
-        return a[i] < b[i];
-    }
-    return a.size() < b.size();
-  }
-};
 /// @brief Execute the preserved synchronous signature loop and optional actual capture.
 /// @param input Borrowed possibly partial validated-in-body DFA.
 /// @param options Complete projected graph and actual history policies.
@@ -253,78 +159,47 @@ struct Compare {
 /// @throws std::overflow_error If a needed sink exceeds int state counts.
 /// @throws std::length_error If geometry/count/policies exceed limits.
 inline MooreRun execute(const DFA& input, MooreOptions options, MooreTrace* trace) {
-  validate_dfa(input);
-  bool sink = input.start < 0;
-  for (auto& row : input.delta)
-    for (auto target : row)
-      sink = sink || target < 0;
-  if (sink && input.num_states == std::numeric_limits<int>::max())
-    throw std::overflow_error("Moore: sink state count overflow");
-  const auto projected = add(std::size_t(input.num_states), sink ? 1 : 0),
-             alphabet  = std::size_t(input.num_symbols);
-  limit(projected, options.max_states);
-  limit(product(projected, alphabet), options.max_transitions);
-  DFA              d = complete_dfa(input);
-  const int        n = d.num_states;
-  MooreRun         run;
-  std::vector<int> block(n);
-  for (int i = 0; i < n; ++i)
-    block[i] = d.accept[i] ? 1 : 0;
-  int current =
-      (std::count(block.begin(), block.end(), 1) && std::count(block.begin(), block.end(), 0)) ? 2
-                                                                                               : 1;
+  const detail::DfaView                   view(input);
+  const datamunge_algorithms_MooreOptions o{options.max_states, options.max_transitions, options.max_trace_entries};
+  datamunge_algorithms_MooreTrace         c{};
+  if (trace)
+    base::check(datamunge_algorithms_moore_minimize_trace(&view.c, &o, &c));
+  else
+    base::check(datamunge_algorithms_moore_minimize_run(&view.c, &o, &c.run));
+  struct Guard {
+    datamunge_algorithms_MooreTrace* t;
+    ~Guard() { datamunge_algorithms_MooreTrace_free(t); }
+  } guard{&c};
+  const auto& r = c.run;
+  const auto  n = static_cast<std::size_t>(r.completed.num_states);
+  const auto  w = static_cast<std::size_t>(r.completed.num_symbols) + 1;
+  MooreRun    run;
+  run.completed = detail::dfa_of(r.completed);
+  run.result    = detail::dfa_of(r.result);
+  run.partition.assign(r.partition, r.partition + n);
+  run.blocks.resize(static_cast<std::size_t>(r.block_count));
+  for (int b = 0; b < r.block_count; ++b)
+    run.blocks[b].assign(r.block_states + r.block_offsets[b], r.block_states + r.block_offsets[b + 1]);
+  run.work = {r.work.rounds, r.work.state_visits, r.work.transition_reads, r.work.map_comparisons,
+              r.work.signature_components};
   if (trace) {
-    capture(trace, projected, options);
-    trace->initial_partition = block;
+    trace->captured_entries = c.captured_entries;
+    trace->initial_partition.assign(c.initial_partition, c.initial_partition + n);
+    trace->rounds.reserve(c.round_count);
+    for (std::size_t i = 0; i < c.round_count; ++i) {
+      const auto& k = c.rounds[i];
+      MooreRound  round;
+      round.before.assign(k.before, k.before + n);
+      round.signatures.reserve(n);
+      for (std::size_t s = 0; s < n; ++s)
+        round.signatures.emplace_back(k.signatures + s * w, k.signatures + (s + 1) * w);
+      round.after.assign(k.after, k.after + n);
+      round.blocks_before = k.blocks_before;
+      round.blocks_after  = k.blocks_after;
+      round.stable        = k.stable;
+      trace->rounds.push_back(std::move(round));
+    }
   }
-  while (true) {
-    MooreRound record;
-    if (trace) {
-      auto units = add(1, add(product(3, projected), product(projected, add(alphabet, 1))));
-      capture(trace, units, options);
-      record.before        = block;
-      record.blocks_before = current;
-      record.signatures.reserve(projected);
-    }
-    std::map<std::vector<int>, int, Compare> signatures(Compare{&run.work});
-    std::vector<int>                         next(n);
-    for (int state = 0; state < n; ++state) {
-      run.work.state_visits = add(run.work.state_visits, 1);
-      std::vector<int> key{block[state]};
-      for (int symbol = 0; symbol < d.num_symbols; ++symbol) {
-        run.work.transition_reads = add(run.work.transition_reads, 1);
-        key.push_back(block[d.delta[state][symbol]]);
-      }
-      if (trace)
-        record.signatures.push_back(key);
-      auto found = signatures.find(key);
-      if (found == signatures.end()) {
-        int id          = int(signatures.size());
-        signatures[key] = id;
-        next[state]     = id;
-      } else
-        next[state] = found->second;
-    }
-    const int  count  = int(signatures.size());
-    const bool stable = count == current;
-    run.work.rounds   = add(run.work.rounds, 1);
-    if (trace) {
-      record.after        = next;
-      record.blocks_after = count;
-      record.stable       = stable;
-      trace->rounds.push_back(std::move(record));
-    }
-    block = std::move(next);
-    if (stable)
-      break;
-    current = count;
-  }
-  run.result = detail::build_from_blocks(d, block, current);
-  run.blocks.resize(current);
-  for (int state = 0; state < n; ++state)
-    run.blocks[block[state]].push_back(state);
-  run.partition = std::move(block);
-  run.completed = std::move(d);
   return run;
 }
 } // namespace moore_detail
@@ -402,7 +277,13 @@ inline MooreTrace moore_minimize_trace(const DFA& din, MooreOptions options = {}
 /// @endcode
 /// @see moore_minimize_trace()
 inline DFA moore_demo_dfa() {
-  return {6, 2, {{1, 2}, {0, 3}, {4, 5}, {4, 5}, {4, 5}, {5, 5}}, 0, {0, 0, 1, 1, 1, 0}};
+  datamunge_algorithms_CompleteDfa c{};
+  base::check(datamunge_algorithms_moore_demo_dfa(&c));
+  struct Guard {
+    datamunge_algorithms_CompleteDfa* d;
+    ~Guard() { datamunge_algorithms_CompleteDfa_free(d); }
+  } guard{&c};
+  return detail::dfa_of(c);
 }
 /// @brief Construct a unary acceptance-distance chain for refinement scaling.
 /// State i moves to min(i+1,n−1); only the final state accepts. All states are
@@ -417,20 +298,13 @@ inline DFA moore_demo_dfa() {
 /// @endcode
 /// @see moore_minimize_run()
 inline DFA moore_chain_dfa(int states) {
-  if (states < 1)
-    throw std::invalid_argument("Moore chain: positive state count required");
-  if (states > 100000)
-    throw std::length_error("Moore chain: state cap exceeded");
-  DFA d;
-  d.num_states  = states;
-  d.num_symbols = 1;
-  d.start       = 0;
-  d.delta.resize(states);
-  d.accept.assign(states, 0);
-  d.accept.back() = 1;
-  for (int i = 0; i < states; ++i)
-    d.delta[i] = {std::min(i + 1, states - 1)};
-  return d;
+  datamunge_algorithms_CompleteDfa c{};
+  base::check(datamunge_algorithms_moore_chain_dfa(states, &c));
+  struct Guard {
+    datamunge_algorithms_CompleteDfa* d;
+    ~Guard() { datamunge_algorithms_CompleteDfa_free(d); }
+  } guard{&c};
+  return detail::dfa_of(c);
 }
 
 /// @brief Complete projected graph and online logical history policies, each zero disabling its cap.
@@ -565,18 +439,6 @@ inline void admit(std::size_t value, std::size_t cap) {
   if (cap && value > cap)
     throw std::length_error("Hopcroft policy limit");
 }
-/// @brief Admit additional actual history units before their copies.
-/// @param trace Owned history, or null for no capture.
-/// @param amount Complete additional record/state-ID units.
-/// @param options History cap.
-/// @throws std::length_error On count/capture-cap excess.
-inline void capture(HopcroftTrace* trace, std::size_t amount, HopcroftOptions options) {
-  if (trace) {
-    const auto next = add(trace->captured_entries, amount);
-    admit(next, options.max_trace_entries);
-    trace->captured_entries = next;
-  }
-}
 /// @brief Execute preserved set-based refinement and optional actual capture without replay.
 /// @param input Borrowed possibly partial DFA, never modified or retained.
 /// @param options Complete projected graph and online history policies.
@@ -587,118 +449,47 @@ inline void capture(HopcroftTrace* trace, std::size_t amount, HopcroftOptions op
 /// @throws std::length_error On graph/history/container/count limits.
 /// @throws std::bad_alloc On allocation failure.
 inline HopcroftRun execute(const DFA& input, HopcroftOptions options, HopcroftTrace* trace) {
-  validate_dfa(input);
-  bool sink = input.start < 0;
-  for (const auto& row : input.delta)
-    for (int target : row)
-      sink = sink || target < 0;
-  if (sink && input.num_states == std::numeric_limits<int>::max())
-    throw std::overflow_error("Hopcroft sink count");
-  const auto projected = add(static_cast<std::size_t>(input.num_states), sink ? 1 : 0);
-  const auto alphabet  = static_cast<std::size_t>(input.num_symbols);
-  if (alphabet && projected > std::numeric_limits<std::size_t>::max() / alphabet)
-    throw std::length_error("Hopcroft transition count");
-  admit(projected, options.max_states);
-  admit(projected * alphabet, options.max_transitions);
-  DFA         d = complete_dfa(input);
-  const int   n = d.num_states, K = d.num_symbols;
+  const detail::DfaView                      view(input);
+  const datamunge_algorithms_HopcroftOptions o{options.max_states, options.max_transitions,
+                                               options.max_trace_entries};
+  datamunge_algorithms_HopcroftTrace         c{};
+  if (trace)
+    base::check(datamunge_algorithms_hopcroft_minimize_trace(&view.c, &o, &c));
+  else
+    base::check(datamunge_algorithms_hopcroft_minimize_run(&view.c, &o, &c.run));
+  struct Guard {
+    datamunge_algorithms_HopcroftTrace* t;
+    ~Guard() { datamunge_algorithms_HopcroftTrace_free(t); }
+  } guard{&c};
+  const auto& r = c.run;
   HopcroftRun run;
-  run.completed_states = projected;
-  std::vector<std::vector<std::vector<int>>> pred(K, std::vector<std::vector<int>>(n));
-  for (int s = 0; s < n; ++s)
-    for (int c = 0; c < K; ++c) {
-      pred[c][d.delta[s][c]].push_back(s);
-      run.work.prepared_transitions = add(run.work.prepared_transitions, 1);
-    }
-  std::set<int> F, NF;
-  for (int s = 0; s < n; ++s)
-    (d.accept[s] ? F : NF).insert(s);
-  std::vector<std::set<int>> P, W;
-  if (!F.empty()) {
-    P.push_back(F);
-    W.push_back(F);
-  }
-  if (!NF.empty()) {
-    P.push_back(NF);
-    W.push_back(NF);
-  }
+  run.result           = detail::dfa_of(r.result);
+  run.completed_states = r.completed_states;
+  run.blocks.assign(r.blocks, r.blocks + r.completed_states);
+  const auto& w = r.work;
+  run.work      = {w.prepared_transitions, w.splitter_pops,    w.symbol_passes,
+                   w.predecessor_targets,  w.predecessor_edges, w.partition_blocks,
+                   w.partition_states,     w.worklist_candidates, w.splits};
   if (trace) {
-    capture(trace, add(projected, P.size()), options);
-    for (const auto& block : P)
-      trace->initial_blocks.emplace_back(block.begin(), block.end());
-  }
-  while (!W.empty()) {
-    const std::set<int> A = W.back();
-    W.pop_back();
-    run.work.splitter_pops = add(run.work.splitter_pops, 1);
-    for (int c = 0; c < K; ++c) {
-      run.work.symbol_passes = add(run.work.symbol_passes, 1);
-      std::set<int> X;
-      for (int t : A) {
-        run.work.predecessor_targets = add(run.work.predecessor_targets, 1);
-        for (int s : pred[c][t]) {
-          X.insert(s);
-          run.work.predecessor_edges = add(run.work.predecessor_edges, 1);
-        }
-      }
+    trace->captured_entries = c.captured_entries;
+    for (std::size_t i = 0; i < c.initial_block_count; ++i)
+      trace->initial_blocks.push_back(detail::states_of(c.initial_blocks[i]));
+    trace->passes.reserve(c.pass_count);
+    for (std::size_t i = 0; i < c.pass_count; ++i) {
+      const auto&  p = c.passes[i];
       HopcroftPass pass;
-      if (trace) {
-        capture(trace, add(1, add(A.size(), X.size())), options);
-        pass.pop_index = run.work.splitter_pops;
-        pass.symbol    = c;
-        pass.splitter.assign(A.begin(), A.end());
-        pass.predecessors.assign(X.begin(), X.end());
+      pass.pop_index    = p.pop_index;
+      pass.symbol       = p.symbol;
+      pass.splitter     = detail::states_of(p.splitter);
+      pass.predecessors = detail::states_of(p.predecessors);
+      for (std::size_t j = 0; j < p.split_count; ++j) {
+        const auto& s = p.splits[j];
+        pass.splits.push_back({detail::states_of(s.parent), detail::states_of(s.inside),
+                               detail::states_of(s.outside), static_cast<HopcroftSchedule>(s.schedule)});
       }
-      if (!X.empty()) {
-        std::vector<std::set<int>> newP;
-        for (const auto& Y : P) {
-          run.work.partition_blocks = add(run.work.partition_blocks, 1);
-          std::set<int> inter, diff;
-          for (int y : Y) {
-            (X.count(y) ? inter : diff).insert(y);
-            run.work.partition_states = add(run.work.partition_states, 1);
-          }
-          if (!inter.empty() && !diff.empty()) {
-            run.work.splits = add(run.work.splits, 1);
-            newP.push_back(inter);
-            newP.push_back(diff);
-            auto wit = W.begin();
-            for (; wit != W.end(); ++wit) {
-              run.work.worklist_candidates = add(run.work.worklist_candidates, 1);
-              if (*wit == Y)
-                break;
-            }
-            const auto schedule = wit != W.end()
-                                      ? HopcroftSchedule::Both
-                                      : (inter.size() <= diff.size() ? HopcroftSchedule::Inside
-                                                                     : HopcroftSchedule::Outside);
-            if (trace) {
-              capture(trace, add(1, add(Y.size(), add(inter.size(), diff.size()))), options);
-              pass.splits.push_back(
-                  {{Y.begin(), Y.end()},
-                   {inter.begin(), inter.end()},
-                   {diff.begin(), diff.end()},
-                   schedule});
-            }
-            if (wit != W.end()) {
-              *wit = inter;
-              W.push_back(diff);
-            } else
-              W.push_back(inter.size() <= diff.size() ? inter : diff);
-          } else
-            newP.push_back(Y);
-        }
-        P = std::move(newP);
-      }
-      if (trace)
-        trace->passes.push_back(std::move(pass));
+      trace->passes.push_back(std::move(pass));
     }
   }
-  run.blocks.resize(n);
-  for (int b = 0; b < static_cast<int>(P.size()); ++b)
-    for (int s : P[b])
-      run.blocks[s] = b;
-  run.result = detail::build_from_blocks(d, run.blocks, static_cast<int>(P.size()));
   return run;
 }
 } // namespace hopcroft_detail

@@ -41,55 +41,55 @@ classdef ConvexHullWork < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 875, false, varargin{:});
+      __datamunge__(-2, obj, 1150, false, varargin{:});
     end
     function v = get.input_points (obj)
-      v = __datamunge__(859, obj);
+      v = __datamunge__(1134, obj);
     end
     function set.input_points (obj, v)
-      __datamunge__(860, obj, v);
+      __datamunge__(1135, obj, v);
     end
     function v = get.distinct_points (obj)
-      v = __datamunge__(861, obj);
+      v = __datamunge__(1136, obj);
     end
     function set.distinct_points (obj, v)
-      __datamunge__(862, obj, v);
+      __datamunge__(1137, obj, v);
     end
     function v = get.sort_comparisons (obj)
-      v = __datamunge__(863, obj);
+      v = __datamunge__(1138, obj);
     end
     function set.sort_comparisons (obj, v)
-      __datamunge__(864, obj, v);
+      __datamunge__(1139, obj, v);
     end
     function v = get.duplicate_comparisons (obj)
-      v = __datamunge__(865, obj);
+      v = __datamunge__(1140, obj);
     end
     function set.duplicate_comparisons (obj, v)
-      __datamunge__(866, obj, v);
+      __datamunge__(1141, obj, v);
     end
     function v = get.orientation_tests (obj)
-      v = __datamunge__(867, obj);
+      v = __datamunge__(1142, obj);
     end
     function set.orientation_tests (obj, v)
-      __datamunge__(868, obj, v);
+      __datamunge__(1143, obj, v);
     end
     function v = get.pushes (obj)
-      v = __datamunge__(869, obj);
+      v = __datamunge__(1144, obj);
     end
     function set.pushes (obj, v)
-      __datamunge__(870, obj, v);
+      __datamunge__(1145, obj, v);
     end
     function v = get.pops (obj)
-      v = __datamunge__(871, obj);
+      v = __datamunge__(1146, obj);
     end
     function set.pops (obj, v)
-      __datamunge__(872, obj, v);
+      __datamunge__(1147, obj, v);
     end
     function v = get.max_stack (obj)
-      v = __datamunge__(873, obj);
+      v = __datamunge__(1148, obj);
     end
     function set.max_stack (obj, v)
-      __datamunge__(874, obj, v);
+      __datamunge__(1149, obj, v);
     end
   end
 end

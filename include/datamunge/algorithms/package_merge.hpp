@@ -2,6 +2,7 @@
 /// @file package_merge.hpp
 /// @brief Checked positive-weight length-limited coding with actual packages, lists and exact128-bit costs.
 #include <cstddef>
+#include <datamunge/algorithms/package_merge.h>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -85,7 +86,7 @@ struct PackageMergeCoin {
 struct PackageMergeLevel {
   std::size_t level{0}; ///< Actual zero-based list level, finest initial singleton list0.
   std::vector<std::size_t>
-              coins; ///< Actual retained cost-order coin IDs, ties preserve native sort rules.
+              coins; ///< Actual retained cost-order coin IDs, ties keep stable order.
   std::size_t discarded_unpaired{
       0};                ///< Actual old-list final unpaired coin omitted from packaging,0or1.
   std::size_t pruned{0}; ///< Actual sorted tail coin count beyond2N-2 removed this level.
@@ -134,8 +135,8 @@ double package_merge_cost_approximation(PackageMergeCost value);
 /// needs no more thanN-1depth. Larger requested caps therefore add no optimum.
 /// Pair cost-sorted neighboring coins, merge with original singleton list, stable
 /// sort and retain only cheapest2N-2coins per level; later selections cannot need
-/// a discarded tail. Initial singleton ties retain the native std::sort behavior,
-/// not a promised cross-toolchain ID order. Subsequent stable ties are preserved.
+/// a discarded tail. Initial singleton ties keep original symbol order (stable
+/// sort); subsequent stable ties are preserved.
 /// Final2N-2cheapest memberships produce actual original-symbol lengths.
 /// Package/cost arithmetic is checked unsigned128bit; no uint64 wraparound.
 /// Current explicit member lists and stable sorting cost O(NL logN+member copies),
@@ -165,8 +166,8 @@ std::vector<int> package_merge(const std::vector<std::uint64_t>& weights, int ma
 /// needs no more thanN-1depth. Larger requested caps therefore add no optimum.
 /// Pair cost-sorted neighboring coins, merge with original singleton list, stable
 /// sort and retain only cheapest2N-2coins per level; later selections cannot need
-/// a discarded tail. Initial singleton ties retain the native std::sort behavior,
-/// not a promised cross-toolchain ID order. Subsequent stable ties are preserved.
+/// a discarded tail. Initial singleton ties keep original symbol order (stable
+/// sort); subsequent stable ties are preserved.
 /// Final2N-2cheapest memberships produce actual original-symbol lengths.
 /// Package/cost arithmetic is checked unsigned128bit; no uint64 wraparound.
 /// Current explicit member lists and stable sorting cost O(NL logN+member copies),
@@ -200,8 +201,8 @@ PackageMergeRun package_merge_run(
 /// needs no more thanN-1depth. Larger requested caps therefore add no optimum.
 /// Pair cost-sorted neighboring coins, merge with original singleton list, stable
 /// sort and retain only cheapest2N-2coins per level; later selections cannot need
-/// a discarded tail. Initial singleton ties retain the native std::sort behavior,
-/// not a promised cross-toolchain ID order. Subsequent stable ties are preserved.
+/// a discarded tail. Initial singleton ties keep original symbol order (stable
+/// sort); subsequent stable ties are preserved.
 /// Final2N-2cheapest memberships produce actual original-symbol lengths.
 /// Package/cost arithmetic is checked unsigned128bit; no uint64 wraparound.
 /// Current explicit member lists and stable sorting cost O(NL logN+member copies),

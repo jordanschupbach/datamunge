@@ -1614,20 +1614,29 @@ template<> struct Bound<datamunge::optim::InequalityConstrainedFunction> : std::
 template<> struct Copyable<datamunge::optim::InequalityConstrainedFunction> : std::false_type {};
 template<> struct Bound<datamunge::optim::ResidualFunction> : std::true_type {};
 template<> struct Copyable<datamunge::optim::ResidualFunction> : std::false_type {};
+template<> struct Bound<datamunge::bayes::NUTSOptions> : std::true_type {};
+template<> struct Bound<datamunge::bayes::NUTSResult> : std::true_type {};
+template<> struct Bound<datamunge::bayes::NUTS> : std::true_type {};
+template<> struct Bound<datamunge::Callback> : std::true_type {};
+template<> struct Bound<datamunge::graphics::RGB> : std::true_type {};
+template<> struct Bound<datamunge::graphics::DataSeries> : std::true_type {};
+template<> struct Bound<datamunge::graphics::ABLine> : std::true_type {};
+template<> struct Bound<datamunge::graphics::LegendEntry> : std::true_type {};
+template<> struct Bound<datamunge::graphics::Plot> : std::true_type {};
+template<> struct Bound<datamunge::graphics::RPlot> : std::true_type {};
+template<> struct Bound<datamunge::graphics::RLayout> : std::true_type {};
 template<> struct Bound<datamunge::bayes::GibbsOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::GibbsResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::GibbsSampler> : std::true_type {};
 template<> struct Bound<datamunge::bayes::HMCOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::HMCResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::HMC> : std::true_type {};
+template<> struct Bound<datamunge::bayes::HMCProposal> : std::true_type {};
 template<> struct Bound<datamunge::bayes::ImportanceSamplingOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::ImportanceSamplingResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::ImportanceSampling> : std::true_type {};
 template<> struct Bound<datamunge::bayes::MAPOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::MAP> : std::true_type {};
-template<> struct Bound<datamunge::bayes::NUTSOptions> : std::true_type {};
-template<> struct Bound<datamunge::bayes::NUTSResult> : std::true_type {};
-template<> struct Bound<datamunge::bayes::NUTS> : std::true_type {};
 template<> struct Bound<datamunge::bayes::RWMOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::RWMResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::RandomWalkMetropolis> : std::true_type {};
@@ -1683,29 +1692,39 @@ template<> struct Bound<datamunge::geometry::ConvexHullWork> : std::true_type {}
 template<> struct Bound<datamunge::geometry::HullEvent> : std::true_type {};
 template<> struct Bound<datamunge::geometry::ConvexHullAnalysis> : std::true_type {};
 template<> struct Bound<datamunge::geometry::ConvexHullTrace> : std::true_type {};
-template<> struct Bound<datamunge::Callback> : std::true_type {};
-template<> struct Bound<datamunge::graphics::RGB> : std::true_type {};
-template<> struct Bound<datamunge::graphics::DataSeries> : std::true_type {};
-template<> struct Bound<datamunge::graphics::ABLine> : std::true_type {};
-template<> struct Bound<datamunge::graphics::LegendEntry> : std::true_type {};
-template<> struct Bound<datamunge::graphics::Plot> : std::true_type {};
-template<> struct Bound<datamunge::graphics::RPlot> : std::true_type {};
-template<> struct Bound<datamunge::graphics::RLayout> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWResult> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWWork> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWComputation> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWTrace> : std::true_type {};
+template<> struct Bound<datamunge::geometry::KDNearestProbe> : std::true_type {};
+template<> struct Bound<datamunge::geometry::KDSearchWork> : std::true_type {};
+template<> struct Bound<datamunge::geometry::KDNearestTrace> : std::true_type {};
 template<> struct Bound<datamunge::geometry::KDTree2D> : std::true_type {};
 template<> struct Copyable<datamunge::geometry::KDTree2D> : std::false_type {};
 template<> struct Bound<datamunge::geometry::Circle> : std::true_type {};
+template<> struct Bound<datamunge::geometry::EnclosingCircleEvent> : std::true_type {};
+template<> struct Bound<datamunge::geometry::EnclosingCircleTrace> : std::true_type {};
+template<> struct Bound<datamunge::geometry::EnclosingCircleCheck> : std::true_type {};
+template<> struct Bound<datamunge::geometry::SegmentIntersectionRun> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonEarCandidate> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonEarClip> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonTriangulationOptions> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonTriangulationRun> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonTriangulationTrace> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DiameterResult> : std::true_type {};
-template<> struct Bound<datamunge::geometry::MinimumBoundingRectangle> : std::true_type {};
+template<> struct Bound<datamunge::geometry::DiameterOptions> : std::true_type {};
+template<> struct Bound<datamunge::geometry::CaliperEvent> : std::true_type {};
+template<> struct Bound<datamunge::geometry::DiameterRun> : std::true_type {};
 template<> struct Bound<datamunge::geometry::VoronoiDiagram> : std::true_type {};
 template<> struct Bound<datamunge::LinalgMatrix> : std::true_type {};
 template<> struct Bound<datamunge::ode::RHS> : std::true_type {};
 template<> struct Copyable<datamunge::ode::RHS> : std::false_type {};
 template<> struct Bound<datamunge::ode::ODEOptions> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODEExecutionLimits> : std::true_type {};
 template<> struct Bound<datamunge::ode::ODESolution> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODEEvaluation> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODEAttempt> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODETrace> : std::true_type {};
 template<> struct Bound<datamunge::ode::ODESolver> : std::true_type {};
 template<> struct Bound<datamunge::optim::ACOROptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::ACOR> : std::true_type {};
@@ -1756,6 +1775,10 @@ template<> struct Bound<datamunge::optim::HarmonySearchOptions> : std::true_type
 template<> struct Bound<datamunge::optim::HarmonySearch> : std::true_type {};
 template<> struct Bound<datamunge::optim::InteriorPointOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::InteriorPoint> : std::true_type {};
+template<> struct Bound<datamunge::optim::SurrogatePrediction> : std::true_type {};
+template<> struct Bound<datamunge::optim::GaussianJointPosterior> : std::true_type {};
+template<> struct Bound<datamunge::optim::GaussianProcessSurrogateOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::RBFGaussianProcessSurrogate> : std::true_type {};
 template<> struct Bound<datamunge::optim::LBFGSOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::LBFGS> : std::true_type {};
 template<> struct Bound<datamunge::optim::LevenbergMarquardtOptions> : std::true_type {};
@@ -1769,6 +1792,8 @@ template<> struct Bound<datamunge::optim::Nadam> : std::true_type {};
 template<> struct Bound<datamunge::optim::NewtonOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::Newton> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTemperingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::SwapAttempt> : std::true_type {};
+template<> struct Bound<datamunge::optim::TemperingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTempering> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSOOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSO> : std::true_type {};
@@ -1778,12 +1803,10 @@ template<> struct Bound<datamunge::optim::RandomizedBlockCoordinateDescentOption
 template<> struct Bound<datamunge::optim::RandomizedBlockCoordinateDescent> : std::true_type {};
 template<> struct Bound<datamunge::optim::RMSPropOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::RMSProp> : std::true_type {};
-template<> struct Bound<datamunge::optim::SurrogatePrediction> : std::true_type {};
-template<> struct Bound<datamunge::optim::GaussianProcessSurrogateOptions> : std::true_type {};
-template<> struct Bound<datamunge::optim::RBFGaussianProcessSurrogate> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGDOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGD> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::AnnealingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealing> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGAOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGA> : std::true_type {};
@@ -1795,13 +1818,19 @@ template<> struct Bound<datamunge::optim::TrustRegionNewtonOptions> : std::true_
 template<> struct Bound<datamunge::optim::TrustRegionNewton> : std::true_type {};
 template<> struct Bound<datamunge::optim::WhaleOptimizationOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::WhaleOptimization> : std::true_type {};
-template<> struct Bound<datamunge::fda::BSplineBasis> : std::true_type {};
 template<> struct Bound<datamunge::stats::HypothesisTestResult> : std::true_type {};
+template<> struct Bound<datamunge::fda::BSplineBasis> : std::true_type {};
+template<> struct Bound<datamunge::stats::GamesHowellComparison> : std::true_type {};
+template<> struct Bound<datamunge::stats::DunnComparison> : std::true_type {};
 template<> struct Bound<datamunge::stats::ARIMAOptions> : std::true_type {};
 template<> struct Bound<datamunge::stats::ARIMA> : std::true_type {};
 template<> struct Bound<datamunge::stats::KendallTau> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothingOptions> : std::true_type {};
+template<> struct Bound<datamunge::stats::ExponentialSmoothingComponents> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothing> : std::true_type {};
+template<> struct Bound<datamunge::stats::ProportionDifferenceInterval> : std::true_type {};
+template<> struct Bound<datamunge::stats::RiskRatioInterval> : std::true_type {};
+template<> struct Bound<datamunge::stats::PoissonRateInterval> : std::true_type {};
 template<> struct Bound<datamunge::Bspline> : std::true_type {};
 template<> struct Bound<datamunge::BSplineRegression> : std::true_type {};
 template<> struct Bound<datamunge::PSplineRegression> : std::true_type {};
@@ -2039,48 +2068,48 @@ struct rosetta_class_20_director final : datamunge::optim::ResidualFunction, ros
         rosetta_tcl::pure_virtual("datamunge::optim::ResidualFunction::jacobian");
     }
 };
-struct rosetta_class_51_director final : datamunge::fem::ScalarField1D, rosetta_tcl::Director {
-    template<class... A> explicit rosetta_class_51_director(int, A&&... arguments) : datamunge::fem::ScalarField1D(std::forward<A>(arguments)...) {}
-    double evaluate(double a0) override {
-        if (rosetta_tcl::dispatchable(this, "evaluate"))
-            return rosetta_tcl::invoke_method<double, double>(this, "evaluate", std::move(a0));
-        rosetta_tcl::pure_virtual("datamunge::fem::ScalarField1D::evaluate");
-    }
-};
-struct rosetta_class_52_director final : datamunge::fem::ScalarField2D, rosetta_tcl::Director {
-    template<class... A> explicit rosetta_class_52_director(int, A&&... arguments) : datamunge::fem::ScalarField2D(std::forward<A>(arguments)...) {}
-    double evaluate(double a0, double a1) override {
-        if (rosetta_tcl::dispatchable(this, "evaluate"))
-            return rosetta_tcl::invoke_method<double, double, double>(this, "evaluate", std::move(a0), std::move(a1));
-        rosetta_tcl::pure_virtual("datamunge::fem::ScalarField2D::evaluate");
-    }
-};
-struct rosetta_class_73_director final : datamunge::filter::VectorFunction, rosetta_tcl::Director {
-    template<class... A> explicit rosetta_class_73_director(int, A&&... arguments) : datamunge::filter::VectorFunction(std::forward<A>(arguments)...) {}
-    std::vector<double> evaluate(const std::vector<double> & a0) override {
-        if (rosetta_tcl::dispatchable(this, "evaluate"))
-            return rosetta_tcl::invoke_method<std::vector<double>, const std::vector<double> &>(this, "evaluate", a0);
-        rosetta_tcl::pure_virtual("datamunge::filter::VectorFunction::evaluate");
-    }
-};
-struct rosetta_class_87_director final : datamunge::Callback, rosetta_tcl::Director {
-    template<class... A> explicit rosetta_class_87_director(int, A&&... arguments) : datamunge::Callback(std::forward<A>(arguments)...) {}
+struct rosetta_class_24_director final : datamunge::Callback, rosetta_tcl::Director {
+    template<class... A> explicit rosetta_class_24_director(int, A&&... arguments) : datamunge::Callback(std::forward<A>(arguments)...) {}
     double call(double a0) override {
         if (rosetta_tcl::dispatchable(this, "call"))
             return rosetta_tcl::invoke_method<double, double>(this, "call", std::move(a0));
         return datamunge::Callback::call(std::move(a0));
     }
 };
-struct rosetta_class_105_director final : datamunge::ode::RHS, rosetta_tcl::Director {
-    template<class... A> explicit rosetta_class_105_director(int, A&&... arguments) : datamunge::ode::RHS(std::forward<A>(arguments)...) {}
+struct rosetta_class_60_director final : datamunge::fem::ScalarField1D, rosetta_tcl::Director {
+    template<class... A> explicit rosetta_class_60_director(int, A&&... arguments) : datamunge::fem::ScalarField1D(std::forward<A>(arguments)...) {}
+    double evaluate(double a0) override {
+        if (rosetta_tcl::dispatchable(this, "evaluate"))
+            return rosetta_tcl::invoke_method<double, double>(this, "evaluate", std::move(a0));
+        rosetta_tcl::pure_virtual("datamunge::fem::ScalarField1D::evaluate");
+    }
+};
+struct rosetta_class_61_director final : datamunge::fem::ScalarField2D, rosetta_tcl::Director {
+    template<class... A> explicit rosetta_class_61_director(int, A&&... arguments) : datamunge::fem::ScalarField2D(std::forward<A>(arguments)...) {}
+    double evaluate(double a0, double a1) override {
+        if (rosetta_tcl::dispatchable(this, "evaluate"))
+            return rosetta_tcl::invoke_method<double, double, double>(this, "evaluate", std::move(a0), std::move(a1));
+        rosetta_tcl::pure_virtual("datamunge::fem::ScalarField2D::evaluate");
+    }
+};
+struct rosetta_class_82_director final : datamunge::filter::VectorFunction, rosetta_tcl::Director {
+    template<class... A> explicit rosetta_class_82_director(int, A&&... arguments) : datamunge::filter::VectorFunction(std::forward<A>(arguments)...) {}
+    std::vector<double> evaluate(const std::vector<double> & a0) override {
+        if (rosetta_tcl::dispatchable(this, "evaluate"))
+            return rosetta_tcl::invoke_method<std::vector<double>, const std::vector<double> &>(this, "evaluate", a0);
+        rosetta_tcl::pure_virtual("datamunge::filter::VectorFunction::evaluate");
+    }
+};
+struct rosetta_class_120_director final : datamunge::ode::RHS, rosetta_tcl::Director {
+    template<class... A> explicit rosetta_class_120_director(int, A&&... arguments) : datamunge::ode::RHS(std::forward<A>(arguments)...) {}
     std::vector<double> evaluate(double a0, const std::vector<double> & a1) override {
         if (rosetta_tcl::dispatchable(this, "evaluate"))
             return rosetta_tcl::invoke_method<std::vector<double>, double, const std::vector<double> &>(this, "evaluate", std::move(a0), a1);
         rosetta_tcl::pure_virtual("datamunge::ode::RHS::evaluate");
     }
 };
-struct rosetta_class_123_director final : datamunge::optim::BayesianSurrogate, rosetta_tcl::Director {
-    template<class... A> explicit rosetta_class_123_director(int, A&&... arguments) : datamunge::optim::BayesianSurrogate(std::forward<A>(arguments)...) {}
+struct rosetta_class_142_director final : datamunge::optim::BayesianSurrogate, rosetta_tcl::Director {
+    template<class... A> explicit rosetta_class_142_director(int, A&&... arguments) : datamunge::optim::BayesianSurrogate(std::forward<A>(arguments)...) {}
     void fit(const std::vector<std::vector<double>> & a0, const std::vector<double> & a1) override {
         if (rosetta_tcl::dispatchable(this, "fit"))
             return rosetta_tcl::invoke_method<void, const std::vector<std::vector<double>> &, const std::vector<double> &>(this, "fit", a0, a1);
@@ -2092,8 +2121,8 @@ struct rosetta_class_123_director final : datamunge::optim::BayesianSurrogate, r
         rosetta_tcl::pure_virtual("datamunge::optim::BayesianSurrogate::acquisition");
     }
 };
-struct rosetta_class_181_director final : datamunge::optim::RBFGaussianProcessSurrogate, rosetta_tcl::Director {
-    template<class... A> explicit rosetta_class_181_director(int, A&&... arguments) : datamunge::optim::RBFGaussianProcessSurrogate(std::forward<A>(arguments)...) {}
+struct rosetta_class_179_director final : datamunge::optim::RBFGaussianProcessSurrogate, rosetta_tcl::Director {
+    template<class... A> explicit rosetta_class_179_director(int, A&&... arguments) : datamunge::optim::RBFGaussianProcessSurrogate(std::forward<A>(arguments)...) {}
     void fit(const std::vector<std::vector<double>> & a0, const std::vector<double> & a1) override {
         if (rosetta_tcl::dispatchable(this, "fit"))
             return rosetta_tcl::invoke_method<void, const std::vector<std::vector<double>> &, const std::vector<double> &>(this, "fit", a0, a1);
@@ -2107,20 +2136,7 @@ struct rosetta_class_181_director final : datamunge::optim::RBFGaussianProcessSu
 };
 }
 namespace ROSETTA_TCL_MODULE {
-Tcl_Obj* rosetta_function_818(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 1 && n <= 1 && call.match()) {
-            if (n == 1) {
-                rosetta_tcl::Param<const datamunge::algebra::Polynomial &> p0(a[0]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::algebra::descartes_sign_changes(p0.get()); }, nullptr, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    descartes_sign_changes p:Polynomial -> int\n");
-}
-Tcl_Obj* rosetta_function_821(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_999(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 2 && n <= 3 && call.match()) {
@@ -2141,533 +2157,576 @@ Tcl_Obj* rosetta_function_821(rosetta_tcl::Call& call) {
     }
     rosetta_tcl::no_overload(call, "    is_negligible_remainder r:Polynomial scale_reference:Polynomial \?relative_tolerance:double\? -> bool\n");
 }
-Tcl_Obj* rosetta_function_834(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1003(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
-        if (n >= 2 && n <= 2 && call.match()) {
-            if (n == 2) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<const datamunge::algebra::Polynomial &> p0(a[0]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::algebra::sturm_sequence(p0.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    sturm_sequence p:Polynomial -> list of Polynomial\n");
+}
+Tcl_Obj* rosetta_function_1014(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
                 rosetta_tcl::Param<datamunge::algebra::detail::Cplx> p0(a[0]);
-                rosetta_tcl::Param<datamunge::algebra::detail::Cplx> p1(a[1]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::algebra::detail::c_mul(p0.get(), p1.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::algebra::detail::c_abs(p0.get()); }, nullptr, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    c_mul a:Cplx b:Cplx -> Cplx\n");
+    rosetta_tcl::no_overload(call, "    c_abs a:Cplx -> double\n");
 }
-Tcl_Obj* rosetta_function_849(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1034(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 3 && n <= 3 && call.match()) {
+            if (n == 3) {
+                rosetta_tcl::Param<const std::vector<long long> &> p0(a[0]);
+                rosetta_tcl::Param<const std::vector<long long> &> p1(a[1]);
+                rosetta_tcl::Param<long long> p2(a[2]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::algebra::detail::gf_mul(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    gf_mul a:list of int b:list of int p:int -> list of int\n");
+}
+Tcl_Obj* rosetta_function_1035(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 2 && n <= 2 && call.match()) {
             if (n == 2) {
-                rosetta_tcl::Param<std::vector<datamunge::algebra::MultivariatePolynomial>> p0(a[0]);
-                rosetta_tcl::Param<datamunge::algebra::MonomialOrder> p1(a[1]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::algebra::groebner_basis(p0.get(), p1.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                rosetta_tcl::Param<const std::vector<long long> &> p0(a[0]);
+                rosetta_tcl::Param<long long> p1(a[1]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::algebra::detail::gf_derivative(p0.get(), p1.get()); }, nullptr, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    groebner_basis generators:list of MultivariatePolynomial order:MonomialOrder -> list of MultivariatePolynomial\n");
+    rosetta_tcl::no_overload(call, "    gf_derivative a:list of int p:int -> list of int\n");
 }
-Tcl_Obj* rosetta_function_850(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1041(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 2 && n <= 2 && call.match()) {
+            if (n == 2) {
+                rosetta_tcl::Param<long long> p0(a[0]);
+                rosetta_tcl::Param<int> p1(a[1]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::algebra::count_monic_irreducibles(p0.get(), p1.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    count_monic_irreducibles p:int d:int -> double\n");
+}
+Tcl_Obj* rosetta_function_1118(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<const std::vector<datamunge::geometry::Point2D> &> p0(a[0]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::geometry::closest_pair(p0.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    closest_pair points:list of Point2D -> ClosestPairResult\n");
+}
+Tcl_Obj* rosetta_function_1125(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 2 && n <= 2 && call.match()) {
             if (n == 2) {
                 rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
                 rosetta_tcl::Param<const std::vector<double> &> p1(a[1]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::algebra::lagrange_interpolate(p0.get(), p1.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::geometry::dynamic_time_warping(p0.get(), p1.get()); }, nullptr, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    lagrange_interpolate xs:list of double ys:list of double -> Polynomial\n");
+    rosetta_tcl::no_overload(call, "    dynamic_time_warping a:list of double b:list of double -> DTWResult\n");
 }
-Tcl_Obj* rosetta_function_854(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1132(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 2 && n <= 2 && call.match()) {
             if (n == 2) {
-                rosetta_tcl::Param<double> p0(a[0]);
-                rosetta_tcl::Param<double> p1(a[1]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::algebra::mod_inverse(p0.get(), p1.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                rosetta_tcl::Param<datamunge::geometry::Circle> p0(a[0]);
+                rosetta_tcl::Param<const std::vector<datamunge::geometry::Point2D> &> p1(a[1]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::geometry::enclosing_circle_check(p0.get(), p1.get()); }, nullptr, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    mod_inverse a:double m:double -> double\n");
+    rosetta_tcl::no_overload(call, "    enclosing_circle_check circle:Circle points:list of Point2D -> EnclosingCircleCheck\n");
 }
-Tcl_Obj* rosetta_function_892(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1143(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
-        if (n >= 1 && n <= 3 && call.match()) {
-            if (n == 1) {
-                rosetta_tcl::Param<const datamunge::image::Image &> p0(a[0]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::cv::morphological_open(p0.get()); }, nullptr, rosetta_tcl::Return::automatic);
-                return result;
-            }
-            if (n == 2) {
-                rosetta_tcl::Param<const datamunge::image::Image &> p0(a[0]);
-                rosetta_tcl::Param<datamunge::cv::StructuringElement> p1(a[1]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::cv::morphological_open(p0.get(), p1.get()); }, nullptr, rosetta_tcl::Return::automatic);
-                return result;
-            }
-            if (n == 3) {
-                rosetta_tcl::Param<const datamunge::image::Image &> p0(a[0]);
-                rosetta_tcl::Param<datamunge::cv::StructuringElement> p1(a[1]);
-                rosetta_tcl::Param<int> p2(a[2]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::cv::morphological_open(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    morphological_open img:Image \?se:StructuringElement\? \?radius:int\? -> Image\n");
-}
-Tcl_Obj* rosetta_function_901(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 1 && n <= 1 && call.match()) {
-            if (n == 1) {
-                rosetta_tcl::Param<const datamunge::image::Image &> p0(a[0]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::image::sobel_edges(p0.get()); }, nullptr, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    sobel_edges src:Image -> Image\n");
-}
-Tcl_Obj* rosetta_function_912(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 2 && n <= 3 && call.match()) {
-            if (n == 2) {
-                rosetta_tcl::Param<const datamunge::image::Image &> p0(a[0]);
-                rosetta_tcl::Param<double> p1(a[1]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::image::rotate(p0.get(), p1.get()); }, nullptr, rosetta_tcl::Return::automatic);
-                return result;
-            }
-            if (n == 3) {
-                rosetta_tcl::Param<const datamunge::image::Image &> p0(a[0]);
-                rosetta_tcl::Param<double> p1(a[1]);
-                rosetta_tcl::Param<const datamunge::image::Pixel &> p2(a[2]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::image::rotate(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    rotate src:Image degrees:double \?fill_color:Pixel\? -> Image\n");
-}
-Tcl_Obj* rosetta_function_924(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 2 && n <= 2 && call.match()) {
-            if (n == 2) {
+        if (n >= 4 && n <= 4 && call.match()) {
+            if (n == 4) {
                 rosetta_tcl::Param<const datamunge::geometry::Point2D &> p0(a[0]);
                 rosetta_tcl::Param<const datamunge::geometry::Point2D &> p1(a[1]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::geometry::squared_distance(p0.get(), p1.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                rosetta_tcl::Param<const datamunge::geometry::Point2D &> p2(a[2]);
+                rosetta_tcl::Param<const datamunge::geometry::Point2D &> p3(a[3]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::geometry::segment_intersection_trace(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    squared_distance a:Point2D b:Point2D -> double\n");
+    rosetta_tcl::no_overload(call, "    segment_intersection_trace p:Point2D q:Point2D r:Point2D s:Point2D -> SegmentIntersectionRun\n");
 }
-Tcl_Obj* rosetta_function_928(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 1 && n <= 4 && call.match()) {
-            if (n == 1) {
-                rosetta_tcl::Param<const std::vector<datamunge::geometry::Point2D> &> p0(a[0]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::geometry::delaunay_trace(p0.get()); }, nullptr, rosetta_tcl::Return::automatic);
-                return result;
-            }
-            if (n == 2) {
-                rosetta_tcl::Param<const std::vector<datamunge::geometry::Point2D> &> p0(a[0]);
-                rosetta_tcl::Param<unsigned long> p1(a[1]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::geometry::delaunay_trace(p0.get(), p1.get()); }, nullptr, rosetta_tcl::Return::automatic);
-                return result;
-            }
-            if (n == 3) {
-                rosetta_tcl::Param<const std::vector<datamunge::geometry::Point2D> &> p0(a[0]);
-                rosetta_tcl::Param<unsigned long> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::geometry::delaunay_trace(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_tcl::Return::automatic);
-                return result;
-            }
-            if (n == 4) {
-                rosetta_tcl::Param<const std::vector<datamunge::geometry::Point2D> &> p0(a[0]);
-                rosetta_tcl::Param<unsigned long> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::geometry::delaunay_trace(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    delaunay_trace points:list of Point2D \?max_points:unsigned int\? \?max_tests:unsigned int\? \?max_entries:unsigned int\? -> DelaunayTrace\n");
-}
-Tcl_Obj* rosetta_function_932(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 1 && n <= 1 && call.match()) {
-            if (n == 1) {
-                rosetta_tcl::Param<const std::vector<datamunge::geometry::Point2D> &> p0(a[0]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::fem::make_mesh2d_from_points(p0.get()); }, nullptr, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    make_mesh2d_from_points points:list of Point2D -> Mesh2D\n");
-}
-Tcl_Obj* rosetta_function_979(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1146(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 5 && n <= 5 && call.match()) {
             if (n == 5) {
-                rosetta_tcl::Param<datamunge::image::Image &> p0(a[0]);
-                rosetta_tcl::Param<int> p1(a[1]);
-                rosetta_tcl::Param<int> p2(a[2]);
-                rosetta_tcl::Param<const datamunge::image::Pixel &> p3(a[3]);
-                rosetta_tcl::Param<int> p4(a[4]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::image::detail::stamp(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                rosetta_tcl::Param<const datamunge::geometry::Point2D &> p0(a[0]);
+                rosetta_tcl::Param<const datamunge::geometry::Point2D &> p1(a[1]);
+                rosetta_tcl::Param<const datamunge::geometry::Point2D &> p2(a[2]);
+                rosetta_tcl::Param<const datamunge::geometry::Point2D &> p3(a[3]);
+                rosetta_tcl::Param<datamunge::geometry::Point2D &> p4(a[4]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::geometry::segment_intersection_point(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    stamp img:Image cx:int cy:int color:Pixel thickness:int\n");
+    rosetta_tcl::no_overload(call, "    segment_intersection_point p1:Point2D q1:Point2D p2:Point2D q2:Point2D out:Point2D -> bool\n");
 }
-Tcl_Obj* rosetta_function_995(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1177(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 3 && n <= 4 && call.match()) {
+            if (n == 3) {
+                rosetta_tcl::Param<double> p0(a[0]);
+                rosetta_tcl::Param<double> p1(a[1]);
+                rosetta_tcl::Param<double> p2(a[2]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::optim::expected_improvement(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                return result;
+            }
+            if (n == 4) {
+                rosetta_tcl::Param<double> p0(a[0]);
+                rosetta_tcl::Param<double> p1(a[1]);
+                rosetta_tcl::Param<double> p2(a[2]);
+                rosetta_tcl::Param<double> p3(a[3]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::optim::expected_improvement(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    expected_improvement mean:double sd:double incumbent:double \?exploration:double\? -> double\n");
+}
+Tcl_Obj* rosetta_function_1184(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 2 && n <= 2 && call.match()) {
             if (n == 2) {
                 rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
                 rosetta_tcl::Param<const std::vector<unsigned long> &> p1(a[1]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::stats::kruskal_wallis_test(p0.get(), p1.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::stats::welch_anova(p0.get(), p1.get()); }, nullptr, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    kruskal_wallis_test values:list of double group_sizes:list of unsigned int -> HypothesisTestResult\n");
+    rosetta_tcl::no_overload(call, "    welch_anova values:list of double group_sizes:list of unsigned int -> HypothesisTestResult\n");
 }
-Tcl_Obj* rosetta_function_1044(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1197(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 4 && n <= 5 && call.match()) {
+            if (n == 4) {
+                rosetta_tcl::Param<unsigned long> p0(a[0]);
+                rosetta_tcl::Param<unsigned long> p1(a[1]);
+                rosetta_tcl::Param<unsigned long> p2(a[2]);
+                rosetta_tcl::Param<unsigned long> p3(a[3]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::stats::fisher_exact_test_2x2(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                return result;
+            }
+            if (n == 5) {
+                rosetta_tcl::Param<unsigned long> p0(a[0]);
+                rosetta_tcl::Param<unsigned long> p1(a[1]);
+                rosetta_tcl::Param<unsigned long> p2(a[2]);
+                rosetta_tcl::Param<unsigned long> p3(a[3]);
+                rosetta_tcl::Param<datamunge::stats::Alternative> p4(a[4]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::stats::fisher_exact_test_2x2(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    fisher_exact_test_2x2 a:unsigned int b:unsigned int c:unsigned int d:unsigned int \?alternative:Alternative\? -> HypothesisTestResult\n");
+}
+Tcl_Obj* rosetta_function_1212(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 2 && n <= 5 && call.match()) {
+            if (n == 2) {
+                rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
+                rosetta_tcl::Param<const std::vector<double> &> p1(a[1]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::stats::t_test_two_sample(p0.get(), p1.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                return result;
+            }
+            if (n == 3) {
+                rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
+                rosetta_tcl::Param<const std::vector<double> &> p1(a[1]);
+                rosetta_tcl::Param<bool> p2(a[2]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::stats::t_test_two_sample(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                return result;
+            }
+            if (n == 4) {
+                rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
+                rosetta_tcl::Param<const std::vector<double> &> p1(a[1]);
+                rosetta_tcl::Param<bool> p2(a[2]);
+                rosetta_tcl::Param<datamunge::stats::Alternative> p3(a[3]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::stats::t_test_two_sample(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                return result;
+            }
+            if (n == 5) {
+                rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
+                rosetta_tcl::Param<const std::vector<double> &> p1(a[1]);
+                rosetta_tcl::Param<bool> p2(a[2]);
+                rosetta_tcl::Param<datamunge::stats::Alternative> p3(a[3]);
+                rosetta_tcl::Param<double> p4(a[4]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::stats::t_test_two_sample(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    t_test_two_sample x:list of double y:list of double \?equal_variance:bool\? \?alternative:Alternative\? \?conf_level:double\? -> HypothesisTestResult\n");
+}
+Tcl_Obj* rosetta_function_1213(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 2 && n <= 4 && call.match()) {
+            if (n == 2) {
+                rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
+                rosetta_tcl::Param<const std::vector<double> &> p1(a[1]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::stats::t_test_paired(p0.get(), p1.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                return result;
+            }
+            if (n == 3) {
+                rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
+                rosetta_tcl::Param<const std::vector<double> &> p1(a[1]);
+                rosetta_tcl::Param<datamunge::stats::Alternative> p2(a[2]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::stats::t_test_paired(p0.get(), p1.get(), p2.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                return result;
+            }
+            if (n == 4) {
+                rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
+                rosetta_tcl::Param<const std::vector<double> &> p1(a[1]);
+                rosetta_tcl::Param<datamunge::stats::Alternative> p2(a[2]);
+                rosetta_tcl::Param<double> p3(a[3]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::stats::t_test_paired(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    t_test_paired x:list of double y:list of double \?alternative:Alternative\? \?conf_level:double\? -> HypothesisTestResult\n");
+}
+Tcl_Obj* rosetta_function_1232(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::data::catalog(); }, nullptr, rosetta_tcl::Return::automatic);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::data::air_passengers(); }, nullptr, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    catalog -> DataFrame or {}\n");
+    rosetta_tcl::no_overload(call, "    air_passengers -> DataFrame or {}\n");
 }
-Tcl_Obj* rosetta_function_1049(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1236(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::nn::nn_gemm_backend(); }, nullptr, rosetta_tcl::Return::automatic);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::data::airquality(); }, nullptr, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    nn_gemm_backend -> string\n");
+    rosetta_tcl::no_overload(call, "    airquality -> DataFrame or {}\n");
 }
-Tcl_Obj* rosetta_field_337_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::image::Pixel>(self);
-    return rosetta_tcl::result<decltype((native->r))>(native->r, self, rosetta_tcl::Return::automatic);
+Tcl_Obj* rosetta_field_358_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::bayes::GibbsOptions>(self);
+    return rosetta_tcl::result<decltype((native->num_samples))>(native->num_samples, self, rosetta_tcl::Return::automatic);
 }
-void rosetta_field_337_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::image::Pixel&>().r)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::image::Pixel>(self);
-    rosetta_tcl::assign_field(native->r, converted.get());
+void rosetta_field_358_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::bayes::GibbsOptions&>().num_samples)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::bayes::GibbsOptions>(self);
+    rosetta_tcl::assign_field(native->num_samples, converted.get());
 }
-Tcl_Obj* rosetta_field_337_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "r", rosetta_field_337_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::image::Pixel&>().r)>>> ? &rosetta_field_337_set : nullptr));
+Tcl_Obj* rosetta_field_358_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "num_samples", rosetta_field_358_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::bayes::GibbsOptions&>().num_samples)>>> ? &rosetta_field_358_set : nullptr));
 }
-Tcl_Obj* rosetta_field_338_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::image::Pixel>(self);
-    return rosetta_tcl::result<decltype((native->g))>(native->g, self, rosetta_tcl::Return::automatic);
+Tcl_Obj* rosetta_field_359_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::bayes::GibbsOptions>(self);
+    return rosetta_tcl::result<decltype((native->num_warmup))>(native->num_warmup, self, rosetta_tcl::Return::automatic);
 }
-void rosetta_field_338_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::image::Pixel&>().g)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::image::Pixel>(self);
-    rosetta_tcl::assign_field(native->g, converted.get());
+void rosetta_field_359_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::bayes::GibbsOptions&>().num_warmup)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::bayes::GibbsOptions>(self);
+    rosetta_tcl::assign_field(native->num_warmup, converted.get());
 }
-Tcl_Obj* rosetta_field_338_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "g", rosetta_field_338_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::image::Pixel&>().g)>>> ? &rosetta_field_338_set : nullptr));
+Tcl_Obj* rosetta_field_359_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "num_warmup", rosetta_field_359_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::bayes::GibbsOptions&>().num_warmup)>>> ? &rosetta_field_359_set : nullptr));
 }
-Tcl_Obj* rosetta_field_339_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::image::Pixel>(self);
-    return rosetta_tcl::result<decltype((native->b))>(native->b, self, rosetta_tcl::Return::automatic);
+Tcl_Obj* rosetta_field_360_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::bayes::GibbsOptions>(self);
+    return rosetta_tcl::result<decltype((native->initial_step_sizes))>(native->initial_step_sizes, self, rosetta_tcl::Return::automatic);
 }
-void rosetta_field_339_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::image::Pixel&>().b)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::image::Pixel>(self);
-    rosetta_tcl::assign_field(native->b, converted.get());
+void rosetta_field_360_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::bayes::GibbsOptions&>().initial_step_sizes)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::bayes::GibbsOptions>(self);
+    rosetta_tcl::assign_field(native->initial_step_sizes, converted.get());
 }
-Tcl_Obj* rosetta_field_339_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "b", rosetta_field_339_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::image::Pixel&>().b)>>> ? &rosetta_field_339_set : nullptr));
+Tcl_Obj* rosetta_field_360_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "initial_step_sizes", rosetta_field_360_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::bayes::GibbsOptions&>().initial_step_sizes)>>> ? &rosetta_field_360_set : nullptr));
 }
-Tcl_Obj* rosetta_field_340_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::image::Pixel>(self);
-    return rosetta_tcl::result<decltype((native->a))>(native->a, self, rosetta_tcl::Return::automatic);
+Tcl_Obj* rosetta_field_361_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::bayes::GibbsOptions>(self);
+    return rosetta_tcl::result<decltype((native->target_accept_rate))>(native->target_accept_rate, self, rosetta_tcl::Return::automatic);
 }
-void rosetta_field_340_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::image::Pixel&>().a)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::image::Pixel>(self);
-    rosetta_tcl::assign_field(native->a, converted.get());
+void rosetta_field_361_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::bayes::GibbsOptions&>().target_accept_rate)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::bayes::GibbsOptions>(self);
+    rosetta_tcl::assign_field(native->target_accept_rate, converted.get());
 }
-Tcl_Obj* rosetta_field_340_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "a", rosetta_field_340_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::image::Pixel&>().a)>>> ? &rosetta_field_340_set : nullptr));
+Tcl_Obj* rosetta_field_361_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "target_accept_rate", rosetta_field_361_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::bayes::GibbsOptions&>().target_accept_rate)>>> ? &rosetta_field_361_set : nullptr));
 }
-Tcl_Obj* rosetta_class_38_construct(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_field_362_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::bayes::GibbsOptions>(self);
+    return rosetta_tcl::result<decltype((native->seed))>(native->seed, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_362_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::bayes::GibbsOptions&>().seed)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::bayes::GibbsOptions>(self);
+    rosetta_tcl::assign_field(native->seed, converted.get());
+}
+Tcl_Obj* rosetta_field_362_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "seed", rosetta_field_362_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::bayes::GibbsOptions&>().seed)>>> ? &rosetta_field_362_set : nullptr));
+}
+Tcl_Obj* rosetta_class_32_construct(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     rosetta_tcl::check_unconstructed(call);
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                std::unique_ptr<datamunge::image::Pixel> created;
+                std::unique_ptr<datamunge::bayes::GibbsOptions> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::image::Pixel());
-                rosetta_tcl::adopt<datamunge::image::Pixel>(call, created.get(), director_part);
+                created.reset(new datamunge::bayes::GibbsOptions());
+                rosetta_tcl::adopt<datamunge::bayes::GibbsOptions>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    ::datamunge::Pixel new\n");
+    rosetta_tcl::no_overload(call, "    ::datamunge::GibbsOptions new\n");
 }
-Tcl_Obj* rosetta_field_348_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::cv::Corner>(self);
-    return rosetta_tcl::result<decltype((native->x))>(native->x, self, rosetta_tcl::Return::automatic);
+Tcl_Obj* rosetta_field_432_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::fem::BoundaryCondition1D>(self);
+    return rosetta_tcl::result<decltype((native->type))>(native->type, self, rosetta_tcl::Return::automatic);
 }
-void rosetta_field_348_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::cv::Corner&>().x)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::cv::Corner>(self);
-    rosetta_tcl::assign_field(native->x, converted.get());
+void rosetta_field_432_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::fem::BoundaryCondition1D&>().type)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::fem::BoundaryCondition1D>(self);
+    rosetta_tcl::assign_field(native->type, converted.get());
 }
-Tcl_Obj* rosetta_field_348_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "x", rosetta_field_348_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::cv::Corner&>().x)>>> ? &rosetta_field_348_set : nullptr));
+Tcl_Obj* rosetta_field_432_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "type", rosetta_field_432_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::fem::BoundaryCondition1D&>().type)>>> ? &rosetta_field_432_set : nullptr));
 }
-Tcl_Obj* rosetta_field_349_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::cv::Corner>(self);
-    return rosetta_tcl::result<decltype((native->y))>(native->y, self, rosetta_tcl::Return::automatic);
+Tcl_Obj* rosetta_field_433_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::fem::BoundaryCondition1D>(self);
+    return rosetta_tcl::result<decltype((native->value))>(native->value, self, rosetta_tcl::Return::automatic);
 }
-void rosetta_field_349_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::cv::Corner&>().y)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::cv::Corner>(self);
-    rosetta_tcl::assign_field(native->y, converted.get());
+void rosetta_field_433_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::fem::BoundaryCondition1D&>().value)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::fem::BoundaryCondition1D>(self);
+    rosetta_tcl::assign_field(native->value, converted.get());
 }
-Tcl_Obj* rosetta_field_349_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "y", rosetta_field_349_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::cv::Corner&>().y)>>> ? &rosetta_field_349_set : nullptr));
+Tcl_Obj* rosetta_field_433_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "value", rosetta_field_433_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::fem::BoundaryCondition1D&>().value)>>> ? &rosetta_field_433_set : nullptr));
 }
-Tcl_Obj* rosetta_field_350_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::cv::Corner>(self);
-    return rosetta_tcl::result<decltype((native->response))>(native->response, self, rosetta_tcl::Return::automatic);
+Tcl_Obj* rosetta_field_434_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::fem::BoundaryCondition1D>(self);
+    return rosetta_tcl::result<decltype((native->robin_coefficient))>(native->robin_coefficient, self, rosetta_tcl::Return::automatic);
 }
-void rosetta_field_350_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::cv::Corner&>().response)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::cv::Corner>(self);
-    rosetta_tcl::assign_field(native->response, converted.get());
+void rosetta_field_434_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::fem::BoundaryCondition1D&>().robin_coefficient)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::fem::BoundaryCondition1D>(self);
+    rosetta_tcl::assign_field(native->robin_coefficient, converted.get());
 }
-Tcl_Obj* rosetta_field_350_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "response", rosetta_field_350_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::cv::Corner&>().response)>>> ? &rosetta_field_350_set : nullptr));
+Tcl_Obj* rosetta_field_434_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "robin_coefficient", rosetta_field_434_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::fem::BoundaryCondition1D&>().robin_coefficient)>>> ? &rosetta_field_434_set : nullptr));
 }
-Tcl_Obj* rosetta_class_42_construct(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_class_62_construct(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     rosetta_tcl::check_unconstructed(call);
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                std::unique_ptr<datamunge::cv::Corner> created;
+                std::unique_ptr<datamunge::fem::BoundaryCondition1D> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::cv::Corner());
-                rosetta_tcl::adopt<datamunge::cv::Corner>(call, created.get(), director_part);
+                created.reset(new datamunge::fem::BoundaryCondition1D());
+                rosetta_tcl::adopt<datamunge::fem::BoundaryCondition1D>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    ::datamunge::Corner new\n");
+    rosetta_tcl::no_overload(call, "    ::datamunge::BoundaryCondition1D new\n");
 }
-Tcl_Obj* rosetta_function_1208(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1578(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 6 && n <= 6 && call.match()) {
-            if (n == 6) {
-                rosetta_tcl::Param<const datamunge::fem::Mesh1D &> p0(a[0]);
-                rosetta_tcl::Param<const std::vector<double> &> p1(a[1]);
-                rosetta_tcl::Param<const std::vector<double> &> p2(a[2]);
-                rosetta_tcl::Param<datamunge::fem::ScalarField1D &> p3(a[3]);
-                rosetta_tcl::Param<const datamunge::fem::BoundaryCondition1D &> p4(a[4]);
-                rosetta_tcl::Param<const datamunge::fem::BoundaryCondition1D &> p5(a[5]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::fem::FEM1D::solve(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, nullptr, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    solve mesh:Mesh1D p:list of double q:list of double f:ScalarField1D left:BoundaryCondition1D right:BoundaryCondition1D -> FEM1DResult\n");
-}
-Tcl_Obj* rosetta_function_1209(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 7 && n <= 7 && call.match()) {
-            if (n == 7) {
-                rosetta_tcl::Param<const datamunge::fem::Mesh1D &> p0(a[0]);
-                rosetta_tcl::Param<const std::vector<double> &> p1(a[1]);
-                rosetta_tcl::Param<const std::vector<double> &> p2(a[2]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p3(a[3]);
-                rosetta_tcl::Param<const std::vector<double> &> p4(a[4]);
-                rosetta_tcl::Param<const datamunge::fem::BoundaryCondition1D &> p5(a[5]);
-                rosetta_tcl::Param<const datamunge::fem::BoundaryCondition1D &> p6(a[6]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::fem::FEM1D::solve_builtin(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get()); }, nullptr, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    solve_builtin mesh:Mesh1D p:list of double q:list of double source:string source_params:list of double left:BoundaryCondition1D right:BoundaryCondition1D -> FEM1DResult\n");
-}
-Tcl_Obj* rosetta_function_1210(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 9 && n <= 9 && call.match()) {
-            if (n == 9) {
-                rosetta_tcl::Param<const datamunge::fem::Mesh1D &> p0(a[0]);
-                rosetta_tcl::Param<const std::vector<double> &> p1(a[1]);
-                rosetta_tcl::Param<const std::vector<double> &> p2(a[2]);
-                rosetta_tcl::Param<datamunge::fem::ScalarField1D &> p3(a[3]);
-                rosetta_tcl::Param<const datamunge::fem::BoundaryCondition1D &> p4(a[4]);
-                rosetta_tcl::Param<const datamunge::fem::BoundaryCondition1D &> p5(a[5]);
-                rosetta_tcl::Param<const std::vector<double> &> p6(a[6]);
-                rosetta_tcl::Param<double> p7(a[7]);
-                rosetta_tcl::Param<double> p8(a[8]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::fem::FEM1D::solve_transient(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get(), p8.get()); }, nullptr, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    solve_transient mesh:Mesh1D p:list of double q:list of double f:ScalarField1D left:BoundaryCondition1D right:BoundaryCondition1D u0:list of double t_end:double dt:double -> FEM1DTimeSeries\n");
-}
-Tcl_Obj* rosetta_function_1211(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 10 && n <= 10 && call.match()) {
-            if (n == 10) {
-                rosetta_tcl::Param<const datamunge::fem::Mesh1D &> p0(a[0]);
-                rosetta_tcl::Param<const std::vector<double> &> p1(a[1]);
-                rosetta_tcl::Param<const std::vector<double> &> p2(a[2]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p3(a[3]);
-                rosetta_tcl::Param<const std::vector<double> &> p4(a[4]);
-                rosetta_tcl::Param<const datamunge::fem::BoundaryCondition1D &> p5(a[5]);
-                rosetta_tcl::Param<const datamunge::fem::BoundaryCondition1D &> p6(a[6]);
-                rosetta_tcl::Param<const std::vector<double> &> p7(a[7]);
-                rosetta_tcl::Param<double> p8(a[8]);
-                rosetta_tcl::Param<double> p9(a[9]);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::fem::FEM1D::solve_transient_builtin(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get(), p8.get(), p9.get()); }, nullptr, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    solve_transient_builtin mesh:Mesh1D p:list of double q:list of double source:string source_params:list of double left:BoundaryCondition1D right:BoundaryCondition1D u0:list of double t_end:double dt:double -> FEM1DTimeSeries\n");
-}
-Tcl_Obj* rosetta_class_56_construct(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    rosetta_tcl::check_unconstructed(call);
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                std::unique_ptr<datamunge::fem::FEM1D> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::fem::FEM1D());
-                rosetta_tcl::adopt<datamunge::fem::FEM1D>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
+                auto* native = rosetta_tcl::native<datamunge::fem::FEM1DTimeSeries>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->num_steps(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    ::datamunge::FEM1D new\n");
+    rosetta_tcl::no_overload(call, "    num_steps -> unsigned int\n");
 }
-Tcl_Obj* rosetta_field_416_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::filter::SmoothResult>(self);
-    return rosetta_tcl::result<decltype((native->filtered))>(native->filtered, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_416_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::filter::SmoothResult&>().filtered)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::filter::SmoothResult>(self);
-    rosetta_tcl::assign_field(native->filtered, converted.get());
-}
-Tcl_Obj* rosetta_field_416_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "filtered", rosetta_field_416_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::filter::SmoothResult&>().filtered)>>> ? &rosetta_field_416_set : nullptr));
-}
-Tcl_Obj* rosetta_field_417_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::filter::SmoothResult>(self);
-    return rosetta_tcl::result<decltype((native->smoothed))>(native->smoothed, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_417_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::filter::SmoothResult&>().smoothed)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::filter::SmoothResult>(self);
-    rosetta_tcl::assign_field(native->smoothed, converted.get());
-}
-Tcl_Obj* rosetta_field_417_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "smoothed", rosetta_field_417_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::filter::SmoothResult&>().smoothed)>>> ? &rosetta_field_417_set : nullptr));
-}
-Tcl_Obj* rosetta_class_71_construct(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1579(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    rosetta_tcl::check_unconstructed(call);
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                std::unique_ptr<datamunge::filter::SmoothResult> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::filter::SmoothResult());
-                rosetta_tcl::adopt<datamunge::filter::SmoothResult>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
+                auto* native = rosetta_tcl::native<datamunge::fem::FEM1DTimeSeries>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->num_nodes(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    ::datamunge::SmoothResult new\n");
+    rosetta_tcl::no_overload(call, "    num_nodes -> unsigned int\n");
 }
-Tcl_Obj* rosetta_function_1245(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1580(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 1 && n <= 1 && call.match()) {
             if (n == 1) {
-                rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::filter::VectorFunction>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { if (rosetta_tcl::is_director(call.self)) rosetta_tcl::pure_virtual("datamunge::filter::VectorFunction::evaluate"); return native->evaluate(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                rosetta_tcl::Param<unsigned long> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fem::FEM1DTimeSeries>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->node_at(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    evaluate x:list of double -> list of double\n");
+    rosetta_tcl::no_overload(call, "    node_at index:unsigned int -> double\n");
 }
-Tcl_Obj* rosetta_class_73_construct(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1581(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<unsigned long> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fem::FEM1DTimeSeries>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->time_at(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    time_at step:unsigned int -> double\n");
+}
+Tcl_Obj* rosetta_function_1582(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 2 && n <= 2 && call.match()) {
+            if (n == 2) {
+                rosetta_tcl::Param<unsigned long> p0(a[0]);
+                rosetta_tcl::Param<unsigned long> p1(a[1]);
+                auto* native = rosetta_tcl::native<datamunge::fem::FEM1DTimeSeries>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->value_at(p0.get(), p1.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    value_at step:unsigned int node_index:unsigned int -> double\n");
+}
+Tcl_Obj* rosetta_class_64_construct(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     rosetta_tcl::check_unconstructed(call);
-    const bool director = rosetta_tcl::constructing_subclass<datamunge::filter::VectorFunction>(call);
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                std::unique_ptr<datamunge::filter::VectorFunction> created;
+                std::unique_ptr<datamunge::fem::FEM1DTimeSeries> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                if (director) { auto* made = new rosetta_class_73_director(0); director_part = made; created.reset(made); }
-                else rosetta_tcl::fail("::datamunge::VectorFunction is abstract: subclass it in Tcl and implement its pure virtual methods");
-                rosetta_tcl::adopt<datamunge::filter::VectorFunction>(call, created.get(), director_part);
+                created.reset(new datamunge::fem::FEM1DTimeSeries());
+                rosetta_tcl::adopt<datamunge::fem::FEM1DTimeSeries>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    ::datamunge::VectorFunction new\n");
+    rosetta_tcl::no_overload(call, "    ::datamunge::FEM1DTimeSeries new\n");
 }
-Tcl_Obj* rosetta_function_1256(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1596(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 5 && n <= 5 && call.match()) {
+            if (n == 5) {
+                rosetta_tcl::Param<const datamunge::fem::Mesh2D &> p0(a[0]);
+                rosetta_tcl::Param<double> p1(a[1]);
+                rosetta_tcl::Param<datamunge::fem::ScalarField2D &> p2(a[2]);
+                rosetta_tcl::Param<const std::vector<int> &> p3(a[3]);
+                rosetta_tcl::Param<const std::vector<double> &> p4(a[4]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::fem::FEM2D::solve(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    solve mesh:Mesh2D k:double f:ScalarField2D dirichlet_nodes:list of int dirichlet_values:list of double -> FEM2DResult\n");
+}
+Tcl_Obj* rosetta_function_1597(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 6 && n <= 6 && call.match()) {
+            if (n == 6) {
+                rosetta_tcl::Param<const datamunge::fem::Mesh2D &> p0(a[0]);
+                rosetta_tcl::Param<double> p1(a[1]);
+                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p2(a[2]);
+                rosetta_tcl::Param<const std::vector<double> &> p3(a[3]);
+                rosetta_tcl::Param<const std::vector<int> &> p4(a[4]);
+                rosetta_tcl::Param<const std::vector<double> &> p5(a[5]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::fem::FEM2D::solve_builtin(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, nullptr, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    solve_builtin mesh:Mesh2D k:double source:string source_params:list of double dirichlet_nodes:list of int dirichlet_values:list of double -> FEM2DResult\n");
+}
+Tcl_Obj* rosetta_class_74_construct(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    rosetta_tcl::check_unconstructed(call);
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                std::unique_ptr<datamunge::fem::FEM2D> created;
+                rosetta_tcl::Director* director_part = nullptr;
+                created.reset(new datamunge::fem::FEM2D());
+                rosetta_tcl::adopt<datamunge::fem::FEM2D>(call, created.get(), director_part);
+                created.release();
+                return nullptr;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    ::datamunge::FEM2D new\n");
+}
+Tcl_Obj* rosetta_function_1614(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::filter::InformationFilter>(call.self);
+                auto* native = rosetta_tcl::native<datamunge::filter::KalmanFilter>(call.self);
                 Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->predict(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
@@ -2675,13 +2734,13 @@ Tcl_Obj* rosetta_function_1256(rosetta_tcl::Call& call) {
     }
     rosetta_tcl::no_overload(call, "    predict\n");
 }
-Tcl_Obj* rosetta_function_1257(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1615(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 1 && n <= 1 && call.match()) {
             if (n == 1) {
                 rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::filter::InformationFilter>(call.self);
+                auto* native = rosetta_tcl::native<datamunge::filter::KalmanFilter>(call.self);
                 Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->update(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
@@ -2689,12 +2748,12 @@ Tcl_Obj* rosetta_function_1257(rosetta_tcl::Call& call) {
     }
     rosetta_tcl::no_overload(call, "    update z:list of double\n");
 }
-Tcl_Obj* rosetta_function_1258(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1616(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::filter::InformationFilter>(call.self);
+                auto* native = rosetta_tcl::native<datamunge::filter::KalmanFilter>(call.self);
                 Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->state(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
@@ -2702,12 +2761,12 @@ Tcl_Obj* rosetta_function_1258(rosetta_tcl::Call& call) {
     }
     rosetta_tcl::no_overload(call, "    state -> list of double\n");
 }
-Tcl_Obj* rosetta_function_1259(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1617(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::filter::InformationFilter>(call.self);
+                auto* native = rosetta_tcl::native<datamunge::filter::KalmanFilter>(call.self);
                 Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->covariance(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
@@ -2715,13 +2774,13 @@ Tcl_Obj* rosetta_function_1259(rosetta_tcl::Call& call) {
     }
     rosetta_tcl::no_overload(call, "    covariance -> list of list of double\n");
 }
-Tcl_Obj* rosetta_function_1260(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1618(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 1 && n <= 1 && call.match()) {
             if (n == 1) {
                 rosetta_tcl::Param<const std::vector<std::vector<double>> &> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::filter::InformationFilter>(call.self);
+                auto* native = rosetta_tcl::native<datamunge::filter::KalmanFilter>(call.self);
                 Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->filter(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
@@ -2729,7 +2788,21 @@ Tcl_Obj* rosetta_function_1260(rosetta_tcl::Call& call) {
     }
     rosetta_tcl::no_overload(call, "    filter measurements:list of list of double -> list of KalmanState\n");
 }
-Tcl_Obj* rosetta_class_76_construct(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1619(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<const std::vector<std::vector<double>> &> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::filter::KalmanFilter>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->smooth(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    smooth measurements:list of list of double -> SmoothResult\n");
+}
+Tcl_Obj* rosetta_class_81_construct(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     rosetta_tcl::check_unconstructed(call);
     for (int level = 2; level < 3; ++level) {
@@ -2741,358 +2814,463 @@ Tcl_Obj* rosetta_class_76_construct(rosetta_tcl::Call& call) {
                 rosetta_tcl::Param<std::vector<std::vector<double>>> p3(a[3]);
                 rosetta_tcl::Param<std::vector<double>> p4(a[4]);
                 rosetta_tcl::Param<std::vector<std::vector<double>>> p5(a[5]);
-                std::unique_ptr<datamunge::filter::InformationFilter> created;
+                std::unique_ptr<datamunge::filter::KalmanFilter> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::filter::InformationFilter(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()));
-                rosetta_tcl::adopt<datamunge::filter::InformationFilter>(call, created.get(), director_part);
+                created.reset(new datamunge::filter::KalmanFilter(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()));
+                rosetta_tcl::adopt<datamunge::filter::KalmanFilter>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    ::datamunge::InformationFilter new F:list of list of double H:list of list of double Q:list of list of double R:list of list of double x0:list of double P0:list of list of double\n");
+    rosetta_tcl::no_overload(call, "    ::datamunge::KalmanFilter new F:list of list of double H:list of list of double Q:list of list of double R:list of list of double x0:list of double P0:list of list of double\n");
 }
-Tcl_Obj* rosetta_function_1266(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::filter::UnscentedKalmanFilter>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->predict(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    predict\n");
+Tcl_Obj* rosetta_field_511_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::geometry::DTWResult>(self);
+    return rosetta_tcl::result<decltype((native->distance))>(native->distance, self, rosetta_tcl::Return::automatic);
 }
-Tcl_Obj* rosetta_function_1267(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 1 && n <= 1 && call.match()) {
-            if (n == 1) {
-                rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::filter::UnscentedKalmanFilter>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->update(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    update z:list of double\n");
+void rosetta_field_511_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DTWResult&>().distance)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::geometry::DTWResult>(self);
+    rosetta_tcl::assign_field(native->distance, converted.get());
 }
-Tcl_Obj* rosetta_function_1268(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::filter::UnscentedKalmanFilter>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->state(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    state -> list of double\n");
+Tcl_Obj* rosetta_field_511_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "distance", rosetta_field_511_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DTWResult&>().distance)>>> ? &rosetta_field_511_set : nullptr));
 }
-Tcl_Obj* rosetta_function_1269(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::filter::UnscentedKalmanFilter>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->covariance(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    covariance -> list of list of double\n");
+Tcl_Obj* rosetta_field_512_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::geometry::DTWResult>(self);
+    return rosetta_tcl::result<decltype((native->path_a))>(native->path_a, self, rosetta_tcl::Return::automatic);
 }
-Tcl_Obj* rosetta_function_1270(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 1 && n <= 1 && call.match()) {
-            if (n == 1) {
-                rosetta_tcl::Param<const std::vector<std::vector<double>> &> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::filter::UnscentedKalmanFilter>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->filter(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    filter measurements:list of list of double -> list of KalmanState\n");
+void rosetta_field_512_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DTWResult&>().path_a)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::geometry::DTWResult>(self);
+    rosetta_tcl::assign_field(native->path_a, converted.get());
 }
-Tcl_Obj* rosetta_class_78_construct(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    rosetta_tcl::check_unconstructed(call);
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 6 && n <= 9 && call.match()) {
-            if (n == 6) {
-                rosetta_tcl::Param<datamunge::filter::VectorFunction &> p0(a[0]);
-                rosetta_tcl::Param<datamunge::filter::VectorFunction &> p1(a[1]);
-                rosetta_tcl::Param<std::vector<std::vector<double>>> p2(a[2]);
-                rosetta_tcl::Param<std::vector<std::vector<double>>> p3(a[3]);
-                rosetta_tcl::Param<std::vector<double>> p4(a[4]);
-                rosetta_tcl::Param<std::vector<std::vector<double>>> p5(a[5]);
-                std::unique_ptr<datamunge::filter::UnscentedKalmanFilter> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::filter::UnscentedKalmanFilter(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()));
-                rosetta_tcl::adopt<datamunge::filter::UnscentedKalmanFilter>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 7) {
-                rosetta_tcl::Param<datamunge::filter::VectorFunction &> p0(a[0]);
-                rosetta_tcl::Param<datamunge::filter::VectorFunction &> p1(a[1]);
-                rosetta_tcl::Param<std::vector<std::vector<double>>> p2(a[2]);
-                rosetta_tcl::Param<std::vector<std::vector<double>>> p3(a[3]);
-                rosetta_tcl::Param<std::vector<double>> p4(a[4]);
-                rosetta_tcl::Param<std::vector<std::vector<double>>> p5(a[5]);
-                rosetta_tcl::Param<double> p6(a[6]);
-                std::unique_ptr<datamunge::filter::UnscentedKalmanFilter> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::filter::UnscentedKalmanFilter(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get()));
-                rosetta_tcl::adopt<datamunge::filter::UnscentedKalmanFilter>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 8) {
-                rosetta_tcl::Param<datamunge::filter::VectorFunction &> p0(a[0]);
-                rosetta_tcl::Param<datamunge::filter::VectorFunction &> p1(a[1]);
-                rosetta_tcl::Param<std::vector<std::vector<double>>> p2(a[2]);
-                rosetta_tcl::Param<std::vector<std::vector<double>>> p3(a[3]);
-                rosetta_tcl::Param<std::vector<double>> p4(a[4]);
-                rosetta_tcl::Param<std::vector<std::vector<double>>> p5(a[5]);
-                rosetta_tcl::Param<double> p6(a[6]);
-                rosetta_tcl::Param<double> p7(a[7]);
-                std::unique_ptr<datamunge::filter::UnscentedKalmanFilter> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::filter::UnscentedKalmanFilter(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get()));
-                rosetta_tcl::adopt<datamunge::filter::UnscentedKalmanFilter>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 9) {
-                rosetta_tcl::Param<datamunge::filter::VectorFunction &> p0(a[0]);
-                rosetta_tcl::Param<datamunge::filter::VectorFunction &> p1(a[1]);
-                rosetta_tcl::Param<std::vector<std::vector<double>>> p2(a[2]);
-                rosetta_tcl::Param<std::vector<std::vector<double>>> p3(a[3]);
-                rosetta_tcl::Param<std::vector<double>> p4(a[4]);
-                rosetta_tcl::Param<std::vector<std::vector<double>>> p5(a[5]);
-                rosetta_tcl::Param<double> p6(a[6]);
-                rosetta_tcl::Param<double> p7(a[7]);
-                rosetta_tcl::Param<double> p8(a[8]);
-                std::unique_ptr<datamunge::filter::UnscentedKalmanFilter> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::filter::UnscentedKalmanFilter(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get(), p8.get()));
-                rosetta_tcl::adopt<datamunge::filter::UnscentedKalmanFilter>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    ::datamunge::UnscentedKalmanFilter new f:VectorFunction h:VectorFunction Q:list of list of double R:list of list of double x0:list of double P0:list of list of double \?alpha:double\? \?beta:double\? \?kappa:double\?\n");
+Tcl_Obj* rosetta_field_512_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "path_a", rosetta_field_512_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DTWResult&>().path_a)>>> ? &rosetta_field_512_set : nullptr));
 }
-Tcl_Obj* rosetta_field_455_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::graphics::DataSeries>(self);
-    return rosetta_tcl::result<decltype((native->kind))>(native->kind, self, rosetta_tcl::Return::automatic);
+Tcl_Obj* rosetta_field_513_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::geometry::DTWResult>(self);
+    return rosetta_tcl::result<decltype((native->path_b))>(native->path_b, self, rosetta_tcl::Return::automatic);
 }
-void rosetta_field_455_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::graphics::DataSeries&>().kind)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::graphics::DataSeries>(self);
-    rosetta_tcl::assign_field(native->kind, converted.get());
+void rosetta_field_513_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DTWResult&>().path_b)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::geometry::DTWResult>(self);
+    rosetta_tcl::assign_field(native->path_b, converted.get());
 }
-Tcl_Obj* rosetta_field_455_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "kind", rosetta_field_455_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::graphics::DataSeries&>().kind)>>> ? &rosetta_field_455_set : nullptr));
+Tcl_Obj* rosetta_field_513_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "path_b", rosetta_field_513_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DTWResult&>().path_b)>>> ? &rosetta_field_513_set : nullptr));
 }
-Tcl_Obj* rosetta_field_456_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::graphics::DataSeries>(self);
-    return rosetta_tcl::result<decltype((native->x))>(native->x, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_456_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::graphics::DataSeries&>().x)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::graphics::DataSeries>(self);
-    rosetta_tcl::assign_field(native->x, converted.get());
-}
-Tcl_Obj* rosetta_field_456_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "x", rosetta_field_456_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::graphics::DataSeries&>().x)>>> ? &rosetta_field_456_set : nullptr));
-}
-Tcl_Obj* rosetta_field_457_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::graphics::DataSeries>(self);
-    return rosetta_tcl::result<decltype((native->y))>(native->y, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_457_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::graphics::DataSeries&>().y)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::graphics::DataSeries>(self);
-    rosetta_tcl::assign_field(native->y, converted.get());
-}
-Tcl_Obj* rosetta_field_457_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "y", rosetta_field_457_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::graphics::DataSeries&>().y)>>> ? &rosetta_field_457_set : nullptr));
-}
-Tcl_Obj* rosetta_field_458_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::graphics::DataSeries>(self);
-    return rosetta_tcl::result<decltype((native->label))>(native->label, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_458_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::graphics::DataSeries&>().label)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::graphics::DataSeries>(self);
-    rosetta_tcl::assign_field(native->label, converted.get());
-}
-Tcl_Obj* rosetta_field_458_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "label", rosetta_field_458_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::graphics::DataSeries&>().label)>>> ? &rosetta_field_458_set : nullptr));
-}
-Tcl_Obj* rosetta_field_459_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::graphics::DataSeries>(self);
-    return rosetta_tcl::result<decltype((native->color))>(native->color, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_459_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::graphics::DataSeries&>().color)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::graphics::DataSeries>(self);
-    rosetta_tcl::assign_field(native->color, converted.get());
-}
-Tcl_Obj* rosetta_field_459_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "color", rosetta_field_459_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::graphics::DataSeries&>().color)>>> ? &rosetta_field_459_set : nullptr));
-}
-Tcl_Obj* rosetta_field_460_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::graphics::DataSeries>(self);
-    return rosetta_tcl::result<decltype((native->stroke_width))>(native->stroke_width, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_460_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::graphics::DataSeries&>().stroke_width)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::graphics::DataSeries>(self);
-    rosetta_tcl::assign_field(native->stroke_width, converted.get());
-}
-Tcl_Obj* rosetta_field_460_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "stroke_width", rosetta_field_460_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::graphics::DataSeries&>().stroke_width)>>> ? &rosetta_field_460_set : nullptr));
-}
-Tcl_Obj* rosetta_field_461_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::graphics::DataSeries>(self);
-    return rosetta_tcl::result<decltype((native->marker_size))>(native->marker_size, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_461_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::graphics::DataSeries&>().marker_size)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::graphics::DataSeries>(self);
-    rosetta_tcl::assign_field(native->marker_size, converted.get());
-}
-Tcl_Obj* rosetta_field_461_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "marker_size", rosetta_field_461_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::graphics::DataSeries&>().marker_size)>>> ? &rosetta_field_461_set : nullptr));
-}
-Tcl_Obj* rosetta_field_462_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::graphics::DataSeries>(self);
-    return rosetta_tcl::result<decltype((native->bar_width))>(native->bar_width, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_462_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::graphics::DataSeries&>().bar_width)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::graphics::DataSeries>(self);
-    rosetta_tcl::assign_field(native->bar_width, converted.get());
-}
-Tcl_Obj* rosetta_field_462_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "bar_width", rosetta_field_462_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::graphics::DataSeries&>().bar_width)>>> ? &rosetta_field_462_set : nullptr));
-}
-Tcl_Obj* rosetta_field_463_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::graphics::DataSeries>(self);
-    return rosetta_tcl::result<decltype((native->filled))>(native->filled, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_463_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::graphics::DataSeries&>().filled)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::graphics::DataSeries>(self);
-    rosetta_tcl::assign_field(native->filled, converted.get());
-}
-Tcl_Obj* rosetta_field_463_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "filled", rosetta_field_463_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::graphics::DataSeries&>().filled)>>> ? &rosetta_field_463_set : nullptr));
-}
-Tcl_Obj* rosetta_field_464_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::graphics::DataSeries>(self);
-    return rosetta_tcl::result<decltype((native->point_colors))>(native->point_colors, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_464_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::graphics::DataSeries&>().point_colors)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::graphics::DataSeries>(self);
-    rosetta_tcl::assign_field(native->point_colors, converted.get());
-}
-Tcl_Obj* rosetta_field_464_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "point_colors", rosetta_field_464_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::graphics::DataSeries&>().point_colors)>>> ? &rosetta_field_464_set : nullptr));
-}
-Tcl_Obj* rosetta_class_89_construct(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_class_96_construct(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     rosetta_tcl::check_unconstructed(call);
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                std::unique_ptr<datamunge::graphics::DataSeries> created;
+                std::unique_ptr<datamunge::geometry::DTWResult> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::graphics::DataSeries());
-                rosetta_tcl::adopt<datamunge::graphics::DataSeries>(call, created.get(), director_part);
+                created.reset(new datamunge::geometry::DTWResult());
+                rosetta_tcl::adopt<datamunge::geometry::DTWResult>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    ::datamunge::DataSeries new\n");
+    rosetta_tcl::no_overload(call, "    ::datamunge::DTWResult new\n");
 }
-Tcl_Obj* rosetta_field_492_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::geometry::MinimumBoundingRectangle>(self);
-    return rosetta_tcl::result<decltype((native->corners))>(native->corners, self, rosetta_tcl::Return::automatic);
+Tcl_Obj* rosetta_field_559_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::geometry::SegmentIntersectionRun>(self);
+    return rosetta_tcl::result<decltype((native->contact))>(native->contact, self, rosetta_tcl::Return::automatic);
 }
-void rosetta_field_492_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::MinimumBoundingRectangle&>().corners)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::geometry::MinimumBoundingRectangle>(self);
-    rosetta_tcl::assign_field(native->corners, converted.get());
+void rosetta_field_559_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::SegmentIntersectionRun&>().contact)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::geometry::SegmentIntersectionRun>(self);
+    rosetta_tcl::assign_field(native->contact, converted.get());
 }
-Tcl_Obj* rosetta_field_492_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "corners", rosetta_field_492_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::MinimumBoundingRectangle&>().corners)>>> ? &rosetta_field_492_set : nullptr));
+Tcl_Obj* rosetta_field_559_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "contact", rosetta_field_559_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::SegmentIntersectionRun&>().contact)>>> ? &rosetta_field_559_set : nullptr));
 }
-Tcl_Obj* rosetta_field_493_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::geometry::MinimumBoundingRectangle>(self);
-    return rosetta_tcl::result<decltype((native->width))>(native->width, self, rosetta_tcl::Return::automatic);
+Tcl_Obj* rosetta_field_560_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::geometry::SegmentIntersectionRun>(self);
+    return rosetta_tcl::result<decltype((native->orientations))>(native->orientations, self, rosetta_tcl::Return::automatic);
 }
-void rosetta_field_493_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::MinimumBoundingRectangle&>().width)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::geometry::MinimumBoundingRectangle>(self);
-    rosetta_tcl::assign_field(native->width, converted.get());
+void rosetta_field_560_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::SegmentIntersectionRun&>().orientations)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::geometry::SegmentIntersectionRun>(self);
+    rosetta_tcl::assign_field(native->orientations, converted.get());
 }
-Tcl_Obj* rosetta_field_493_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "width", rosetta_field_493_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::MinimumBoundingRectangle&>().width)>>> ? &rosetta_field_493_set : nullptr));
+Tcl_Obj* rosetta_field_560_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "orientations", rosetta_field_560_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::SegmentIntersectionRun&>().orientations)>>> ? &rosetta_field_560_set : nullptr));
 }
-Tcl_Obj* rosetta_field_494_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::geometry::MinimumBoundingRectangle>(self);
-    return rosetta_tcl::result<decltype((native->height))>(native->height, self, rosetta_tcl::Return::automatic);
+Tcl_Obj* rosetta_field_561_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::geometry::SegmentIntersectionRun>(self);
+    return rosetta_tcl::result<decltype((native->orientation_tests))>(native->orientation_tests, self, rosetta_tcl::Return::automatic);
 }
-void rosetta_field_494_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::MinimumBoundingRectangle&>().height)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::geometry::MinimumBoundingRectangle>(self);
-    rosetta_tcl::assign_field(native->height, converted.get());
+void rosetta_field_561_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::SegmentIntersectionRun&>().orientation_tests)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::geometry::SegmentIntersectionRun>(self);
+    rosetta_tcl::assign_field(native->orientation_tests, converted.get());
 }
-Tcl_Obj* rosetta_field_494_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "height", rosetta_field_494_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::MinimumBoundingRectangle&>().height)>>> ? &rosetta_field_494_set : nullptr));
+Tcl_Obj* rosetta_field_561_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "orientation_tests", rosetta_field_561_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::SegmentIntersectionRun&>().orientation_tests)>>> ? &rosetta_field_561_set : nullptr));
 }
-Tcl_Obj* rosetta_field_495_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::geometry::MinimumBoundingRectangle>(self);
-    return rosetta_tcl::result<decltype((native->area))>(native->area, self, rosetta_tcl::Return::automatic);
+Tcl_Obj* rosetta_field_562_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::geometry::SegmentIntersectionRun>(self);
+    return rosetta_tcl::result<decltype((native->bounding_tests))>(native->bounding_tests, self, rosetta_tcl::Return::automatic);
 }
-void rosetta_field_495_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::MinimumBoundingRectangle&>().area)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::geometry::MinimumBoundingRectangle>(self);
-    rosetta_tcl::assign_field(native->area, converted.get());
+void rosetta_field_562_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::SegmentIntersectionRun&>().bounding_tests)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::geometry::SegmentIntersectionRun>(self);
+    rosetta_tcl::assign_field(native->bounding_tests, converted.get());
 }
-Tcl_Obj* rosetta_field_495_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "area", rosetta_field_495_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::MinimumBoundingRectangle&>().area)>>> ? &rosetta_field_495_set : nullptr));
+Tcl_Obj* rosetta_field_562_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "bounding_tests", rosetta_field_562_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::SegmentIntersectionRun&>().bounding_tests)>>> ? &rosetta_field_562_set : nullptr));
 }
-Tcl_Obj* rosetta_class_102_construct(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_field_563_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::geometry::SegmentIntersectionRun>(self);
+    return rosetta_tcl::result<decltype((native->first))>(native->first, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_563_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::SegmentIntersectionRun&>().first)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::geometry::SegmentIntersectionRun>(self);
+    rosetta_tcl::assign_field(native->first, converted.get());
+}
+Tcl_Obj* rosetta_field_563_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "first", rosetta_field_563_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::SegmentIntersectionRun&>().first)>>> ? &rosetta_field_563_set : nullptr));
+}
+Tcl_Obj* rosetta_field_564_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::geometry::SegmentIntersectionRun>(self);
+    return rosetta_tcl::result<decltype((native->second))>(native->second, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_564_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::SegmentIntersectionRun&>().second)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::geometry::SegmentIntersectionRun>(self);
+    rosetta_tcl::assign_field(native->second, converted.get());
+}
+Tcl_Obj* rosetta_field_564_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "second", rosetta_field_564_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::SegmentIntersectionRun&>().second)>>> ? &rosetta_field_564_set : nullptr));
+}
+Tcl_Obj* rosetta_field_565_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::geometry::SegmentIntersectionRun>(self);
+    return rosetta_tcl::result<decltype((native->point_constructed))>(native->point_constructed, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_565_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::SegmentIntersectionRun&>().point_constructed)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::geometry::SegmentIntersectionRun>(self);
+    rosetta_tcl::assign_field(native->point_constructed, converted.get());
+}
+Tcl_Obj* rosetta_field_565_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "point_constructed", rosetta_field_565_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::SegmentIntersectionRun&>().point_constructed)>>> ? &rosetta_field_565_set : nullptr));
+}
+Tcl_Obj* rosetta_class_108_construct(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     rosetta_tcl::check_unconstructed(call);
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                std::unique_ptr<datamunge::geometry::MinimumBoundingRectangle> created;
+                std::unique_ptr<datamunge::geometry::SegmentIntersectionRun> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::geometry::MinimumBoundingRectangle());
-                rosetta_tcl::adopt<datamunge::geometry::MinimumBoundingRectangle>(call, created.get(), director_part);
+                created.reset(new datamunge::geometry::SegmentIntersectionRun());
+                rosetta_tcl::adopt<datamunge::geometry::SegmentIntersectionRun>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    ::datamunge::MinimumBoundingRectangle new\n");
+    rosetta_tcl::no_overload(call, "    ::datamunge::SegmentIntersectionRun new\n");
 }
-Tcl_Obj* rosetta_function_1425(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_field_649_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::AdamOptions>(self);
+    return rosetta_tcl::result<decltype((native->step_size))>(native->step_size, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_649_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AdamOptions&>().step_size)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::AdamOptions>(self);
+    rosetta_tcl::assign_field(native->step_size, converted.get());
+}
+Tcl_Obj* rosetta_field_649_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "step_size", rosetta_field_649_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AdamOptions&>().step_size)>>> ? &rosetta_field_649_set : nullptr));
+}
+Tcl_Obj* rosetta_field_650_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::AdamOptions>(self);
+    return rosetta_tcl::result<decltype((native->beta1))>(native->beta1, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_650_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AdamOptions&>().beta1)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::AdamOptions>(self);
+    rosetta_tcl::assign_field(native->beta1, converted.get());
+}
+Tcl_Obj* rosetta_field_650_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "beta1", rosetta_field_650_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AdamOptions&>().beta1)>>> ? &rosetta_field_650_set : nullptr));
+}
+Tcl_Obj* rosetta_field_651_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::AdamOptions>(self);
+    return rosetta_tcl::result<decltype((native->beta2))>(native->beta2, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_651_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AdamOptions&>().beta2)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::AdamOptions>(self);
+    rosetta_tcl::assign_field(native->beta2, converted.get());
+}
+Tcl_Obj* rosetta_field_651_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "beta2", rosetta_field_651_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AdamOptions&>().beta2)>>> ? &rosetta_field_651_set : nullptr));
+}
+Tcl_Obj* rosetta_field_652_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::AdamOptions>(self);
+    return rosetta_tcl::result<decltype((native->epsilon))>(native->epsilon, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_652_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AdamOptions&>().epsilon)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::AdamOptions>(self);
+    rosetta_tcl::assign_field(native->epsilon, converted.get());
+}
+Tcl_Obj* rosetta_field_652_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "epsilon", rosetta_field_652_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AdamOptions&>().epsilon)>>> ? &rosetta_field_652_set : nullptr));
+}
+Tcl_Obj* rosetta_field_653_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::AdamOptions>(self);
+    return rosetta_tcl::result<decltype((native->max_iterations))>(native->max_iterations, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_653_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AdamOptions&>().max_iterations)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::AdamOptions>(self);
+    rosetta_tcl::assign_field(native->max_iterations, converted.get());
+}
+Tcl_Obj* rosetta_field_653_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "max_iterations", rosetta_field_653_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AdamOptions&>().max_iterations)>>> ? &rosetta_field_653_set : nullptr));
+}
+Tcl_Obj* rosetta_field_654_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::AdamOptions>(self);
+    return rosetta_tcl::result<decltype((native->tolerance))>(native->tolerance, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_654_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AdamOptions&>().tolerance)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::AdamOptions>(self);
+    rosetta_tcl::assign_field(native->tolerance, converted.get());
+}
+Tcl_Obj* rosetta_field_654_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "tolerance", rosetta_field_654_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AdamOptions&>().tolerance)>>> ? &rosetta_field_654_set : nullptr));
+}
+Tcl_Obj* rosetta_class_130_construct(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    rosetta_tcl::check_unconstructed(call);
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                std::unique_ptr<datamunge::optim::AdamOptions> created;
+                rosetta_tcl::Director* director_part = nullptr;
+                created.reset(new datamunge::optim::AdamOptions());
+                rosetta_tcl::adopt<datamunge::optim::AdamOptions>(call, created.get(), director_part);
+                created.release();
+                return nullptr;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    ::datamunge::AdamOptions new\n");
+}
+Tcl_Obj* rosetta_field_700_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::CoordinateDescentOptions>(self);
+    return rosetta_tcl::result<decltype((native->step_size))>(native->step_size, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_700_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::CoordinateDescentOptions&>().step_size)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::CoordinateDescentOptions>(self);
+    rosetta_tcl::assign_field(native->step_size, converted.get());
+}
+Tcl_Obj* rosetta_field_700_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "step_size", rosetta_field_700_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::CoordinateDescentOptions&>().step_size)>>> ? &rosetta_field_700_set : nullptr));
+}
+Tcl_Obj* rosetta_field_701_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::CoordinateDescentOptions>(self);
+    return rosetta_tcl::result<decltype((native->max_iterations))>(native->max_iterations, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_701_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::CoordinateDescentOptions&>().max_iterations)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::CoordinateDescentOptions>(self);
+    rosetta_tcl::assign_field(native->max_iterations, converted.get());
+}
+Tcl_Obj* rosetta_field_701_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "max_iterations", rosetta_field_701_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::CoordinateDescentOptions&>().max_iterations)>>> ? &rosetta_field_701_set : nullptr));
+}
+Tcl_Obj* rosetta_field_702_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::CoordinateDescentOptions>(self);
+    return rosetta_tcl::result<decltype((native->tolerance))>(native->tolerance, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_702_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::CoordinateDescentOptions&>().tolerance)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::CoordinateDescentOptions>(self);
+    rosetta_tcl::assign_field(native->tolerance, converted.get());
+}
+Tcl_Obj* rosetta_field_702_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "tolerance", rosetta_field_702_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::CoordinateDescentOptions&>().tolerance)>>> ? &rosetta_field_702_set : nullptr));
+}
+Tcl_Obj* rosetta_field_703_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::CoordinateDescentOptions>(self);
+    return rosetta_tcl::result<decltype((native->armijo_c1))>(native->armijo_c1, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_703_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::CoordinateDescentOptions&>().armijo_c1)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::CoordinateDescentOptions>(self);
+    rosetta_tcl::assign_field(native->armijo_c1, converted.get());
+}
+Tcl_Obj* rosetta_field_703_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "armijo_c1", rosetta_field_703_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::CoordinateDescentOptions&>().armijo_c1)>>> ? &rosetta_field_703_set : nullptr));
+}
+Tcl_Obj* rosetta_field_704_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::CoordinateDescentOptions>(self);
+    return rosetta_tcl::result<decltype((native->backtracking_factor))>(native->backtracking_factor, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_704_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::CoordinateDescentOptions&>().backtracking_factor)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::CoordinateDescentOptions>(self);
+    rosetta_tcl::assign_field(native->backtracking_factor, converted.get());
+}
+Tcl_Obj* rosetta_field_704_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "backtracking_factor", rosetta_field_704_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::CoordinateDescentOptions&>().backtracking_factor)>>> ? &rosetta_field_704_set : nullptr));
+}
+Tcl_Obj* rosetta_field_705_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::CoordinateDescentOptions>(self);
+    return rosetta_tcl::result<decltype((native->max_line_search_trials))>(native->max_line_search_trials, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_705_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::CoordinateDescentOptions&>().max_line_search_trials)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::CoordinateDescentOptions>(self);
+    rosetta_tcl::assign_field(native->max_line_search_trials, converted.get());
+}
+Tcl_Obj* rosetta_field_705_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "max_line_search_trials", rosetta_field_705_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::CoordinateDescentOptions&>().max_line_search_trials)>>> ? &rosetta_field_705_set : nullptr));
+}
+Tcl_Obj* rosetta_class_150_construct(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    rosetta_tcl::check_unconstructed(call);
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                std::unique_ptr<datamunge::optim::CoordinateDescentOptions> created;
+                rosetta_tcl::Director* director_part = nullptr;
+                created.reset(new datamunge::optim::CoordinateDescentOptions());
+                rosetta_tcl::adopt<datamunge::optim::CoordinateDescentOptions>(call, created.get(), director_part);
+                created.release();
+                return nullptr;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    ::datamunge::CoordinateDescentOptions new\n");
+}
+Tcl_Obj* rosetta_field_720_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::DEOptions>(self);
+    return rosetta_tcl::result<decltype((native->population_size))>(native->population_size, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_720_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().population_size)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::DEOptions>(self);
+    rosetta_tcl::assign_field(native->population_size, converted.get());
+}
+Tcl_Obj* rosetta_field_720_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "population_size", rosetta_field_720_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().population_size)>>> ? &rosetta_field_720_set : nullptr));
+}
+Tcl_Obj* rosetta_field_721_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::DEOptions>(self);
+    return rosetta_tcl::result<decltype((native->max_generations))>(native->max_generations, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_721_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().max_generations)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::DEOptions>(self);
+    rosetta_tcl::assign_field(native->max_generations, converted.get());
+}
+Tcl_Obj* rosetta_field_721_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "max_generations", rosetta_field_721_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().max_generations)>>> ? &rosetta_field_721_set : nullptr));
+}
+Tcl_Obj* rosetta_field_722_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::DEOptions>(self);
+    return rosetta_tcl::result<decltype((native->differential_weight))>(native->differential_weight, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_722_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().differential_weight)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::DEOptions>(self);
+    rosetta_tcl::assign_field(native->differential_weight, converted.get());
+}
+Tcl_Obj* rosetta_field_722_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "differential_weight", rosetta_field_722_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().differential_weight)>>> ? &rosetta_field_722_set : nullptr));
+}
+Tcl_Obj* rosetta_field_723_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::DEOptions>(self);
+    return rosetta_tcl::result<decltype((native->crossover_rate))>(native->crossover_rate, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_723_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().crossover_rate)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::DEOptions>(self);
+    rosetta_tcl::assign_field(native->crossover_rate, converted.get());
+}
+Tcl_Obj* rosetta_field_723_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "crossover_rate", rosetta_field_723_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().crossover_rate)>>> ? &rosetta_field_723_set : nullptr));
+}
+Tcl_Obj* rosetta_field_724_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::DEOptions>(self);
+    return rosetta_tcl::result<decltype((native->mutation_strategy))>(native->mutation_strategy, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_724_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().mutation_strategy)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::DEOptions>(self);
+    rosetta_tcl::assign_field(native->mutation_strategy, converted.get());
+}
+Tcl_Obj* rosetta_field_724_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "mutation_strategy", rosetta_field_724_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().mutation_strategy)>>> ? &rosetta_field_724_set : nullptr));
+}
+Tcl_Obj* rosetta_field_725_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::DEOptions>(self);
+    return rosetta_tcl::result<decltype((native->crossover_strategy))>(native->crossover_strategy, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_725_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().crossover_strategy)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::DEOptions>(self);
+    rosetta_tcl::assign_field(native->crossover_strategy, converted.get());
+}
+Tcl_Obj* rosetta_field_725_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "crossover_strategy", rosetta_field_725_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().crossover_strategy)>>> ? &rosetta_field_725_set : nullptr));
+}
+Tcl_Obj* rosetta_field_726_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::DEOptions>(self);
+    return rosetta_tcl::result<decltype((native->tolerance))>(native->tolerance, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_726_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().tolerance)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::DEOptions>(self);
+    rosetta_tcl::assign_field(native->tolerance, converted.get());
+}
+Tcl_Obj* rosetta_field_726_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "tolerance", rosetta_field_726_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().tolerance)>>> ? &rosetta_field_726_set : nullptr));
+}
+Tcl_Obj* rosetta_field_727_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::DEOptions>(self);
+    return rosetta_tcl::result<decltype((native->seed))>(native->seed, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_727_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().seed)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::DEOptions>(self);
+    rosetta_tcl::assign_field(native->seed, converted.get());
+}
+Tcl_Obj* rosetta_field_727_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "seed", rosetta_field_727_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().seed)>>> ? &rosetta_field_727_set : nullptr));
+}
+Tcl_Obj* rosetta_class_156_construct(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    rosetta_tcl::check_unconstructed(call);
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                std::unique_ptr<datamunge::optim::DEOptions> created;
+                rosetta_tcl::Director* director_part = nullptr;
+                created.reset(new datamunge::optim::DEOptions());
+                rosetta_tcl::adopt<datamunge::optim::DEOptions>(call, created.get(), director_part);
+                created.release();
+                return nullptr;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    ::datamunge::DEOptions new\n");
+}
+Tcl_Obj* rosetta_function_1723(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 4 && n <= 4 && call.match()) {
@@ -3101,7 +3279,7 @@ Tcl_Obj* rosetta_function_1425(rosetta_tcl::Call& call) {
                 rosetta_tcl::Param<std::vector<double> &> p1(a[1]);
                 rosetta_tcl::Param<const std::vector<double> &> p2(a[2]);
                 rosetta_tcl::Param<const std::vector<double> &> p3(a[3]);
-                auto* native = rosetta_tcl::native<datamunge::optim::ACOR>(call.self);
+                auto* native = rosetta_tcl::native<datamunge::optim::HarmonySearch>(call.self);
                 Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->optimize(p0.get(), p1.get(), p2.get(), p3.get()); }, call.self, rosetta_tcl::Return::automatic);
                 p1.writeback(a[1]);
                 return result;
@@ -3110,158 +3288,195 @@ Tcl_Obj* rosetta_function_1425(rosetta_tcl::Call& call) {
     }
     rosetta_tcl::no_overload(call, "    optimize function:ArbitraryFunction coordinates:varName of list of double lower_bound:list of double upper_bound:list of double -> double\n");
 }
-Tcl_Obj* rosetta_function_1426(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1724(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::optim::ACOR>(call.self);
+                auto* native = rosetta_tcl::native<datamunge::optim::HarmonySearch>(call.self);
                 Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->options(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    options -> ACOROptions\n");
+    rosetta_tcl::no_overload(call, "    options -> HarmonySearchOptions\n");
 }
-Tcl_Obj* rosetta_class_110_construct(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_class_173_construct(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     rosetta_tcl::check_unconstructed(call);
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 1 && call.match()) {
             if (n == 0) {
-                std::unique_ptr<datamunge::optim::ACOR> created;
+                std::unique_ptr<datamunge::optim::HarmonySearch> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::optim::ACOR());
-                rosetta_tcl::adopt<datamunge::optim::ACOR>(call, created.get(), director_part);
+                created.reset(new datamunge::optim::HarmonySearch());
+                rosetta_tcl::adopt<datamunge::optim::HarmonySearch>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
             if (n == 1) {
-                rosetta_tcl::Param<datamunge::optim::ACOROptions> p0(a[0]);
-                std::unique_ptr<datamunge::optim::ACOR> created;
+                rosetta_tcl::Param<datamunge::optim::HarmonySearchOptions> p0(a[0]);
+                std::unique_ptr<datamunge::optim::HarmonySearch> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::optim::ACOR(p0.get()));
-                rosetta_tcl::adopt<datamunge::optim::ACOR>(call, created.get(), director_part);
+                created.reset(new datamunge::optim::HarmonySearch(p0.get()));
+                rosetta_tcl::adopt<datamunge::optim::HarmonySearch>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    ::datamunge::ACOR new \?options:ACOROptions\?\n");
+    rosetta_tcl::no_overload(call, "    ::datamunge::HarmonySearch new \?options:HarmonySearchOptions\?\n");
 }
-Tcl_Obj* rosetta_function_1433(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 2 && n <= 2 && call.match()) {
-            if (n == 2) {
-                rosetta_tcl::Param<datamunge::optim::DifferentiableFunction &> p0(a[0]);
-                rosetta_tcl::Param<std::vector<double> &> p1(a[1]);
-                auto* native = rosetta_tcl::native<datamunge::optim::AMSGrad>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->optimize(p0.get(), p1.get()); }, call.self, rosetta_tcl::Return::automatic);
-                p1.writeback(a[1]);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    optimize function:DifferentiableFunction coordinates:varName of list of double -> double\n");
+Tcl_Obj* rosetta_field_790_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    return rosetta_tcl::result<decltype((native->length_scale))>(native->length_scale, self, rosetta_tcl::Return::automatic);
 }
-Tcl_Obj* rosetta_function_1434(rosetta_tcl::Call& call) {
+void rosetta_field_790_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().length_scale)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    rosetta_tcl::assign_field(native->length_scale, converted.get());
+}
+Tcl_Obj* rosetta_field_790_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "length_scale", rosetta_field_790_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().length_scale)>>> ? &rosetta_field_790_set : nullptr));
+}
+Tcl_Obj* rosetta_field_791_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    return rosetta_tcl::result<decltype((native->signal_variance))>(native->signal_variance, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_791_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().signal_variance)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    rosetta_tcl::assign_field(native->signal_variance, converted.get());
+}
+Tcl_Obj* rosetta_field_791_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "signal_variance", rosetta_field_791_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().signal_variance)>>> ? &rosetta_field_791_set : nullptr));
+}
+Tcl_Obj* rosetta_field_792_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    return rosetta_tcl::result<decltype((native->noise))>(native->noise, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_792_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().noise)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    rosetta_tcl::assign_field(native->noise, converted.get());
+}
+Tcl_Obj* rosetta_field_792_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "noise", rosetta_field_792_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().noise)>>> ? &rosetta_field_792_set : nullptr));
+}
+Tcl_Obj* rosetta_field_793_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    return rosetta_tcl::result<decltype((native->normalize_values))>(native->normalize_values, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_793_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().normalize_values)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    rosetta_tcl::assign_field(native->normalize_values, converted.get());
+}
+Tcl_Obj* rosetta_field_793_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "normalize_values", rosetta_field_793_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().normalize_values)>>> ? &rosetta_field_793_set : nullptr));
+}
+Tcl_Obj* rosetta_field_794_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    return rosetta_tcl::result<decltype((native->fit_hyperparameters))>(native->fit_hyperparameters, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_794_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().fit_hyperparameters)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    rosetta_tcl::assign_field(native->fit_hyperparameters, converted.get());
+}
+Tcl_Obj* rosetta_field_794_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "fit_hyperparameters", rosetta_field_794_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().fit_hyperparameters)>>> ? &rosetta_field_794_set : nullptr));
+}
+Tcl_Obj* rosetta_field_795_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    return rosetta_tcl::result<decltype((native->fit_noise))>(native->fit_noise, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_795_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().fit_noise)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    rosetta_tcl::assign_field(native->fit_noise, converted.get());
+}
+Tcl_Obj* rosetta_field_795_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "fit_noise", rosetta_field_795_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().fit_noise)>>> ? &rosetta_field_795_set : nullptr));
+}
+Tcl_Obj* rosetta_field_796_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    return rosetta_tcl::result<decltype((native->min_length_scale))>(native->min_length_scale, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_796_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().min_length_scale)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    rosetta_tcl::assign_field(native->min_length_scale, converted.get());
+}
+Tcl_Obj* rosetta_field_796_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "min_length_scale", rosetta_field_796_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().min_length_scale)>>> ? &rosetta_field_796_set : nullptr));
+}
+Tcl_Obj* rosetta_field_797_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    return rosetta_tcl::result<decltype((native->max_length_scale))>(native->max_length_scale, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_797_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().max_length_scale)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    rosetta_tcl::assign_field(native->max_length_scale, converted.get());
+}
+Tcl_Obj* rosetta_field_797_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "max_length_scale", rosetta_field_797_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().max_length_scale)>>> ? &rosetta_field_797_set : nullptr));
+}
+Tcl_Obj* rosetta_field_798_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    return rosetta_tcl::result<decltype((native->acquisition))>(native->acquisition, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_798_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().acquisition)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    rosetta_tcl::assign_field(native->acquisition, converted.get());
+}
+Tcl_Obj* rosetta_field_798_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "acquisition", rosetta_field_798_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().acquisition)>>> ? &rosetta_field_798_set : nullptr));
+}
+Tcl_Obj* rosetta_field_799_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    return rosetta_tcl::result<decltype((native->exploration))>(native->exploration, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_799_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().exploration)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    rosetta_tcl::assign_field(native->exploration, converted.get());
+}
+Tcl_Obj* rosetta_field_799_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "exploration", rosetta_field_799_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().exploration)>>> ? &rosetta_field_799_set : nullptr));
+}
+Tcl_Obj* rosetta_field_800_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    return rosetta_tcl::result<decltype((native->kappa))>(native->kappa, self, rosetta_tcl::Return::automatic);
+}
+void rosetta_field_800_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().kappa)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::optim::GaussianProcessSurrogateOptions>(self);
+    rosetta_tcl::assign_field(native->kappa, converted.get());
+}
+Tcl_Obj* rosetta_field_800_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "kappa", rosetta_field_800_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GaussianProcessSurrogateOptions&>().kappa)>>> ? &rosetta_field_800_set : nullptr));
+}
+Tcl_Obj* rosetta_class_178_construct(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    rosetta_tcl::check_unconstructed(call);
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::optim::AMSGrad>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->options(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    options -> AMSGradOptions\n");
-}
-Tcl_Obj* rosetta_class_118_construct(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    rosetta_tcl::check_unconstructed(call);
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 1 && call.match()) {
-            if (n == 0) {
-                std::unique_ptr<datamunge::optim::AMSGrad> created;
+                std::unique_ptr<datamunge::optim::GaussianProcessSurrogateOptions> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::optim::AMSGrad());
-                rosetta_tcl::adopt<datamunge::optim::AMSGrad>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 1) {
-                rosetta_tcl::Param<datamunge::optim::AMSGradOptions> p0(a[0]);
-                std::unique_ptr<datamunge::optim::AMSGrad> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::optim::AMSGrad(p0.get()));
-                rosetta_tcl::adopt<datamunge::optim::AMSGrad>(call, created.get(), director_part);
+                created.reset(new datamunge::optim::GaussianProcessSurrogateOptions());
+                rosetta_tcl::adopt<datamunge::optim::GaussianProcessSurrogateOptions>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    ::datamunge::AMSGrad new \?options:AMSGradOptions\?\n");
+    rosetta_tcl::no_overload(call, "    ::datamunge::GaussianProcessSurrogateOptions new\n");
 }
-Tcl_Obj* rosetta_function_1454(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 4 && n <= 4 && call.match()) {
-            if (n == 4) {
-                rosetta_tcl::Param<datamunge::optim::ArbitraryFunction &> p0(a[0]);
-                rosetta_tcl::Param<std::vector<double> &> p1(a[1]);
-                rosetta_tcl::Param<const std::vector<double> &> p2(a[2]);
-                rosetta_tcl::Param<const std::vector<double> &> p3(a[3]);
-                auto* native = rosetta_tcl::native<datamunge::optim::DifferentialEvolution>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->optimize(p0.get(), p1.get(), p2.get(), p3.get()); }, call.self, rosetta_tcl::Return::automatic);
-                p1.writeback(a[1]);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    optimize function:ArbitraryFunction coordinates:varName of list of double lower_bound:list of double upper_bound:list of double -> double\n");
-}
-Tcl_Obj* rosetta_function_1455(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::optim::DifferentialEvolution>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->options(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    options -> DEOptions\n");
-}
-Tcl_Obj* rosetta_class_138_construct(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    rosetta_tcl::check_unconstructed(call);
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 1 && call.match()) {
-            if (n == 0) {
-                std::unique_ptr<datamunge::optim::DifferentialEvolution> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::optim::DifferentialEvolution());
-                rosetta_tcl::adopt<datamunge::optim::DifferentialEvolution>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 1) {
-                rosetta_tcl::Param<datamunge::optim::DEOptions> p0(a[0]);
-                std::unique_ptr<datamunge::optim::DifferentialEvolution> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::optim::DifferentialEvolution(p0.get()));
-                rosetta_tcl::adopt<datamunge::optim::DifferentialEvolution>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    ::datamunge::DifferentialEvolution new \?options:DEOptions\?\n");
-}
-Tcl_Obj* rosetta_function_1474(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1740(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 2 && n <= 2 && call.match()) {
@@ -3277,7 +3492,7 @@ Tcl_Obj* rosetta_function_1474(rosetta_tcl::Call& call) {
     }
     rosetta_tcl::no_overload(call, "    optimize function:DifferentiableFunction coordinates:varName of list of double -> double\n");
 }
-Tcl_Obj* rosetta_function_1475(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1741(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
@@ -3290,7 +3505,7 @@ Tcl_Obj* rosetta_function_1475(rosetta_tcl::Call& call) {
     }
     rosetta_tcl::no_overload(call, "    options -> LBFGSOptions\n");
 }
-Tcl_Obj* rosetta_class_158_construct(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_class_181_construct(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     rosetta_tcl::check_unconstructed(call);
     for (int level = 2; level < 3; ++level) {
@@ -3316,300 +3531,132 @@ Tcl_Obj* rosetta_class_158_construct(rosetta_tcl::Call& call) {
     }
     rosetta_tcl::no_overload(call, "    ::datamunge::LBFGS new \?options:LBFGSOptions\?\n");
 }
-Tcl_Obj* rosetta_field_770_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    return rosetta_tcl::result<decltype((native->p))>(native->p, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_770_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().p)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    rosetta_tcl::assign_field(native->p, converted.get());
-}
-Tcl_Obj* rosetta_field_770_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "p", rosetta_field_770_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().p)>>> ? &rosetta_field_770_set : nullptr));
-}
-Tcl_Obj* rosetta_field_771_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    return rosetta_tcl::result<decltype((native->d))>(native->d, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_771_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().d)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    rosetta_tcl::assign_field(native->d, converted.get());
-}
-Tcl_Obj* rosetta_field_771_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "d", rosetta_field_771_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().d)>>> ? &rosetta_field_771_set : nullptr));
-}
-Tcl_Obj* rosetta_field_772_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    return rosetta_tcl::result<decltype((native->q))>(native->q, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_772_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().q)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    rosetta_tcl::assign_field(native->q, converted.get());
-}
-Tcl_Obj* rosetta_field_772_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "q", rosetta_field_772_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().q)>>> ? &rosetta_field_772_set : nullptr));
-}
-Tcl_Obj* rosetta_field_773_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    return rosetta_tcl::result<decltype((native->seasonal_p))>(native->seasonal_p, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_773_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().seasonal_p)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    rosetta_tcl::assign_field(native->seasonal_p, converted.get());
-}
-Tcl_Obj* rosetta_field_773_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "seasonal_p", rosetta_field_773_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().seasonal_p)>>> ? &rosetta_field_773_set : nullptr));
-}
-Tcl_Obj* rosetta_field_774_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    return rosetta_tcl::result<decltype((native->seasonal_d))>(native->seasonal_d, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_774_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().seasonal_d)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    rosetta_tcl::assign_field(native->seasonal_d, converted.get());
-}
-Tcl_Obj* rosetta_field_774_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "seasonal_d", rosetta_field_774_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().seasonal_d)>>> ? &rosetta_field_774_set : nullptr));
-}
-Tcl_Obj* rosetta_field_775_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    return rosetta_tcl::result<decltype((native->seasonal_q))>(native->seasonal_q, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_775_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().seasonal_q)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    rosetta_tcl::assign_field(native->seasonal_q, converted.get());
-}
-Tcl_Obj* rosetta_field_775_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "seasonal_q", rosetta_field_775_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().seasonal_q)>>> ? &rosetta_field_775_set : nullptr));
-}
-Tcl_Obj* rosetta_field_776_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    return rosetta_tcl::result<decltype((native->seasonal_period))>(native->seasonal_period, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_776_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().seasonal_period)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    rosetta_tcl::assign_field(native->seasonal_period, converted.get());
-}
-Tcl_Obj* rosetta_field_776_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "seasonal_period", rosetta_field_776_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().seasonal_period)>>> ? &rosetta_field_776_set : nullptr));
-}
-Tcl_Obj* rosetta_field_777_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    return rosetta_tcl::result<decltype((native->include_mean))>(native->include_mean, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_777_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().include_mean)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    rosetta_tcl::assign_field(native->include_mean, converted.get());
-}
-Tcl_Obj* rosetta_field_777_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "include_mean", rosetta_field_777_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().include_mean)>>> ? &rosetta_field_777_set : nullptr));
-}
-Tcl_Obj* rosetta_field_778_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    return rosetta_tcl::result<decltype((native->de_population_size))>(native->de_population_size, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_778_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().de_population_size)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    rosetta_tcl::assign_field(native->de_population_size, converted.get());
-}
-Tcl_Obj* rosetta_field_778_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "de_population_size", rosetta_field_778_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().de_population_size)>>> ? &rosetta_field_778_set : nullptr));
-}
-Tcl_Obj* rosetta_field_779_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    return rosetta_tcl::result<decltype((native->de_max_generations))>(native->de_max_generations, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_779_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().de_max_generations)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    rosetta_tcl::assign_field(native->de_max_generations, converted.get());
-}
-Tcl_Obj* rosetta_field_779_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "de_max_generations", rosetta_field_779_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().de_max_generations)>>> ? &rosetta_field_779_set : nullptr));
-}
-Tcl_Obj* rosetta_field_780_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    return rosetta_tcl::result<decltype((native->coefficient_bound))>(native->coefficient_bound, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_780_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().coefficient_bound)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    rosetta_tcl::assign_field(native->coefficient_bound, converted.get());
-}
-Tcl_Obj* rosetta_field_780_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "coefficient_bound", rosetta_field_780_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().coefficient_bound)>>> ? &rosetta_field_780_set : nullptr));
-}
-Tcl_Obj* rosetta_field_781_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    return rosetta_tcl::result<decltype((native->seed))>(native->seed, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_781_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().seed)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::stats::ARIMAOptions>(self);
-    rosetta_tcl::assign_field(native->seed, converted.get());
-}
-Tcl_Obj* rosetta_field_781_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "seed", rosetta_field_781_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::ARIMAOptions&>().seed)>>> ? &rosetta_field_781_set : nullptr));
-}
-Tcl_Obj* rosetta_class_198_construct(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1762(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    rosetta_tcl::check_unconstructed(call);
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 2 && n <= 2 && call.match()) {
+            if (n == 2) {
+                rosetta_tcl::Param<datamunge::optim::DifferentiableSeparableFunction &> p0(a[0]);
+                rosetta_tcl::Param<std::vector<double> &> p1(a[1]);
+                auto* native = rosetta_tcl::native<datamunge::optim::SGD>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->optimize(p0.get(), p1.get()); }, call.self, rosetta_tcl::Return::automatic);
+                p1.writeback(a[1]);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    optimize function:DifferentiableSeparableFunction coordinates:varName of list of double -> double\n");
+}
+Tcl_Obj* rosetta_function_1763(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                std::unique_ptr<datamunge::stats::ARIMAOptions> created;
+                auto* native = rosetta_tcl::native<datamunge::optim::SGD>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->options(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    options -> SGDOptions\n");
+}
+Tcl_Obj* rosetta_class_205_construct(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    rosetta_tcl::check_unconstructed(call);
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 1 && call.match()) {
+            if (n == 0) {
+                std::unique_ptr<datamunge::optim::SGD> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::stats::ARIMAOptions());
-                rosetta_tcl::adopt<datamunge::stats::ARIMAOptions>(call, created.get(), director_part);
+                created.reset(new datamunge::optim::SGD());
+                rosetta_tcl::adopt<datamunge::optim::SGD>(call, created.get(), director_part);
+                created.release();
+                return nullptr;
+            }
+            if (n == 1) {
+                rosetta_tcl::Param<datamunge::optim::SGDOptions> p0(a[0]);
+                std::unique_ptr<datamunge::optim::SGD> created;
+                rosetta_tcl::Director* director_part = nullptr;
+                created.reset(new datamunge::optim::SGD(p0.get()));
+                rosetta_tcl::adopt<datamunge::optim::SGD>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    ::datamunge::ARIMAOptions new\n");
+    rosetta_tcl::no_overload(call, "    ::datamunge::SGD new \?options:SGDOptions\?\n");
 }
-Tcl_Obj* rosetta_field_782_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::stats::KendallTau>(self);
-    return rosetta_tcl::result<decltype((native->concordant))>(native->concordant, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_782_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::KendallTau&>().concordant)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::stats::KendallTau>(self);
-    rosetta_tcl::assign_field(native->concordant, converted.get());
-}
-Tcl_Obj* rosetta_field_782_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "concordant", rosetta_field_782_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::KendallTau&>().concordant)>>> ? &rosetta_field_782_set : nullptr));
-}
-Tcl_Obj* rosetta_field_783_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::stats::KendallTau>(self);
-    return rosetta_tcl::result<decltype((native->discordant))>(native->discordant, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_783_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::KendallTau&>().discordant)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::stats::KendallTau>(self);
-    rosetta_tcl::assign_field(native->discordant, converted.get());
-}
-Tcl_Obj* rosetta_field_783_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "discordant", rosetta_field_783_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::KendallTau&>().discordant)>>> ? &rosetta_field_783_set : nullptr));
-}
-Tcl_Obj* rosetta_field_784_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::stats::KendallTau>(self);
-    return rosetta_tcl::result<decltype((native->ties_x))>(native->ties_x, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_784_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::KendallTau&>().ties_x)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::stats::KendallTau>(self);
-    rosetta_tcl::assign_field(native->ties_x, converted.get());
-}
-Tcl_Obj* rosetta_field_784_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "ties_x", rosetta_field_784_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::KendallTau&>().ties_x)>>> ? &rosetta_field_784_set : nullptr));
-}
-Tcl_Obj* rosetta_field_785_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::stats::KendallTau>(self);
-    return rosetta_tcl::result<decltype((native->ties_y))>(native->ties_y, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_785_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::KendallTau&>().ties_y)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::stats::KendallTau>(self);
-    rosetta_tcl::assign_field(native->ties_y, converted.get());
-}
-Tcl_Obj* rosetta_field_785_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "ties_y", rosetta_field_785_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::KendallTau&>().ties_y)>>> ? &rosetta_field_785_set : nullptr));
-}
-Tcl_Obj* rosetta_field_786_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::stats::KendallTau>(self);
-    return rosetta_tcl::result<decltype((native->ties_xy))>(native->ties_xy, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_786_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::KendallTau&>().ties_xy)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::stats::KendallTau>(self);
-    rosetta_tcl::assign_field(native->ties_xy, converted.get());
-}
-Tcl_Obj* rosetta_field_786_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "ties_xy", rosetta_field_786_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::KendallTau&>().ties_xy)>>> ? &rosetta_field_786_set : nullptr));
-}
-Tcl_Obj* rosetta_field_787_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::stats::KendallTau>(self);
-    return rosetta_tcl::result<decltype((native->tau_a))>(native->tau_a, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_787_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::KendallTau&>().tau_a)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::stats::KendallTau>(self);
-    rosetta_tcl::assign_field(native->tau_a, converted.get());
-}
-Tcl_Obj* rosetta_field_787_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "tau_a", rosetta_field_787_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::KendallTau&>().tau_a)>>> ? &rosetta_field_787_set : nullptr));
-}
-Tcl_Obj* rosetta_field_788_get(rosetta_tcl::Instance* self) {
-    auto* native = rosetta_tcl::native<datamunge::stats::KendallTau>(self);
-    return rosetta_tcl::result<decltype((native->tau_b))>(native->tau_b, self, rosetta_tcl::Return::automatic);
-}
-void rosetta_field_788_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
-    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::KendallTau&>().tau_b)>>&> converted(value);
-    auto* native = rosetta_tcl::native<datamunge::stats::KendallTau>(self);
-    rosetta_tcl::assign_field(native->tau_b, converted.get());
-}
-Tcl_Obj* rosetta_field_788_method(rosetta_tcl::Call& call) {
-    return rosetta_tcl::field_access(call, "tau_b", rosetta_field_788_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::KendallTau&>().tau_b)>>> ? &rosetta_field_788_set : nullptr));
-}
-Tcl_Obj* rosetta_class_200_construct(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    rosetta_tcl::check_unconstructed(call);
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                std::unique_ptr<datamunge::stats::KendallTau> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::stats::KendallTau());
-                rosetta_tcl::adopt<datamunge::stats::KendallTau>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    ::datamunge::KendallTau new\n");
-}
-Tcl_Obj* rosetta_function_1878(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1800(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::RandomForestClassifier>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->classes(); }, call.self, rosetta_tcl::Return::automatic);
+                auto* native = rosetta_tcl::native<datamunge::stats::ExponentialSmoothing>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->options(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    classes -> list of string\n");
+    rosetta_tcl::no_overload(call, "    options -> ExponentialSmoothingOptions\n");
 }
-Tcl_Obj* rosetta_function_1879(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1801(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::RandomForestClassifier>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->predictor_names(); }, call.self, rosetta_tcl::Return::automatic);
+                auto* native = rosetta_tcl::native<datamunge::stats::ExponentialSmoothing>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->alpha(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    predictor_names -> list of string\n");
+    rosetta_tcl::no_overload(call, "    alpha -> double\n");
 }
-Tcl_Obj* rosetta_function_1880(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1802(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::RandomForestClassifier>(call.self);
+                auto* native = rosetta_tcl::native<datamunge::stats::ExponentialSmoothing>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->beta(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    beta -> double\n");
+}
+Tcl_Obj* rosetta_function_1803(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::stats::ExponentialSmoothing>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->gamma(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    gamma -> double\n");
+}
+Tcl_Obj* rosetta_function_1804(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::stats::ExponentialSmoothing>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->phi(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    phi -> double\n");
+}
+Tcl_Obj* rosetta_function_1805(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::stats::ExponentialSmoothing>(call.self);
                 Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->observations(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
@@ -3617,350 +3664,527 @@ Tcl_Obj* rosetta_function_1880(rosetta_tcl::Call& call) {
     }
     rosetta_tcl::no_overload(call, "    observations -> unsigned int\n");
 }
-Tcl_Obj* rosetta_function_1881(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1806(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::RandomForestClassifier>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->n_trees(); }, call.self, rosetta_tcl::Return::automatic);
+                auto* native = rosetta_tcl::native<datamunge::stats::ExponentialSmoothing>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->sse(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    n_trees -> unsigned int\n");
+    rosetta_tcl::no_overload(call, "    sse -> double\n");
 }
-Tcl_Obj* rosetta_function_1882(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1807(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::RandomForestClassifier>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->max_features_used(); }, call.self, rosetta_tcl::Return::automatic);
+                auto* native = rosetta_tcl::native<datamunge::stats::ExponentialSmoothing>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->sigma2(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    max_features_used -> unsigned int\n");
+    rosetta_tcl::no_overload(call, "    sigma2 -> double\n");
 }
-Tcl_Obj* rosetta_function_1883(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1808(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::RandomForestClassifier>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->feature_importance(); }, call.self, rosetta_tcl::Return::automatic);
+                auto* native = rosetta_tcl::native<datamunge::stats::ExponentialSmoothing>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->log_likelihood(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    feature_importance -> list of double\n");
+    rosetta_tcl::no_overload(call, "    log_likelihood -> double\n");
 }
-Tcl_Obj* rosetta_function_1884(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1809(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::RandomForestClassifier>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->training_accuracy(); }, call.self, rosetta_tcl::Return::automatic);
+                auto* native = rosetta_tcl::native<datamunge::stats::ExponentialSmoothing>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->aic(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    training_accuracy -> double\n");
+    rosetta_tcl::no_overload(call, "    aic -> double\n");
 }
-Tcl_Obj* rosetta_function_1885(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1810(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::RandomForestClassifier>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->oob_accuracy(); }, call.self, rosetta_tcl::Return::automatic);
+                auto* native = rosetta_tcl::native<datamunge::stats::ExponentialSmoothing>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->bic(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    oob_accuracy -> double\n");
+    rosetta_tcl::no_overload(call, "    bic -> double\n");
 }
-Tcl_Obj* rosetta_function_1886(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1811(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::RandomForestClassifier>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->confusion_matrix(); }, call.self, rosetta_tcl::Return::automatic);
+                auto* native = rosetta_tcl::native<datamunge::stats::ExponentialSmoothing>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->fitted_values(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    confusion_matrix -> DataFrame or {}\n");
+    rosetta_tcl::no_overload(call, "    fitted_values -> list of double\n");
 }
-Tcl_Obj* rosetta_function_1887(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1812(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::RandomForestClassifier>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->summary(); }, call.self, rosetta_tcl::Return::automatic);
+                auto* native = rosetta_tcl::native<datamunge::stats::ExponentialSmoothing>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->residuals(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    summary -> string\n");
+    rosetta_tcl::no_overload(call, "    residuals -> list of double\n");
 }
-Tcl_Obj* rosetta_function_1888(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::RandomForestClassifier>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->print_summary(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    print_summary\n");
-}
-Tcl_Obj* rosetta_function_1889(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1813(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 1 && n <= 1 && call.match()) {
             if (n == 1) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::RandomForestClassifier>(call.self);
+                rosetta_tcl::Param<unsigned long> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::stats::ExponentialSmoothing>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->forecast(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    forecast horizon:unsigned int -> list of double\n");
+}
+Tcl_Obj* rosetta_function_1814(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::stats::ExponentialSmoothing>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->components(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    components -> ExponentialSmoothingComponents\n");
+}
+Tcl_Obj* rosetta_function_1815(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<unsigned long> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::stats::ExponentialSmoothing>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->forecast_standard_errors(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    forecast_standard_errors horizon:unsigned int -> list of double\n");
+}
+Tcl_Obj* rosetta_class_228_construct(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    rosetta_tcl::check_unconstructed(call);
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 2 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
+                std::unique_ptr<datamunge::stats::ExponentialSmoothing> created;
+                rosetta_tcl::Director* director_part = nullptr;
+                created.reset(new datamunge::stats::ExponentialSmoothing(p0.get()));
+                rosetta_tcl::adopt<datamunge::stats::ExponentialSmoothing>(call, created.get(), director_part);
+                created.release();
+                return nullptr;
+            }
+            if (n == 2) {
+                rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
+                rosetta_tcl::Param<datamunge::stats::ExponentialSmoothingOptions> p1(a[1]);
+                std::unique_ptr<datamunge::stats::ExponentialSmoothing> created;
+                rosetta_tcl::Director* director_part = nullptr;
+                created.reset(new datamunge::stats::ExponentialSmoothing(p0.get(), p1.get()));
+                rosetta_tcl::adopt<datamunge::stats::ExponentialSmoothing>(call, created.get(), director_part);
+                created.release();
+                return nullptr;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    ::datamunge::ExponentialSmoothing new y:list of double \?options:ExponentialSmoothingOptions\?\n");
+}
+Tcl_Obj* rosetta_function_1825(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<const datamunge::Vector<> &> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::PSplineRegression>(call.self);
                 Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->predict(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    predict newdata:DataFrame -> list of string\n");
+    rosetta_tcl::no_overload(call, "    predict x:list of double -> list of double\n");
 }
-Tcl_Obj* rosetta_function_1890(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1826(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
-        if (n >= 1 && n <= 1 && call.match()) {
-            if (n == 1) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::RandomForestClassifier>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->predict_frame(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::PSplineRegression>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->coefficients(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    predict_frame newdata:DataFrame -> DataFrame or {}\n");
+    rosetta_tcl::no_overload(call, "    coefficients -> list of double\n");
 }
-Tcl_Obj* rosetta_function_1891(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1827(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
-        if (n >= 3 && n <= 3 && call.match()) {
-            if (n == 3) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p2(a[2]);
-                auto* native = rosetta_tcl::native<datamunge::RandomForestClassifier>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->plot_classification(p0.get(), p1.get(), p2.get()); }, call.self, rosetta_tcl::Return::automatic);
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::PSplineRegression>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->fitted(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    plot_classification data:DataFrame x_feature:string y_feature:string -> RPlot\n");
+    rosetta_tcl::no_overload(call, "    fitted -> list of double\n");
 }
-Tcl_Obj* rosetta_function_1892(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1828(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
-        if (n >= 2 && n <= 3 && call.match()) {
-            if (n == 2) {
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                auto* native = rosetta_tcl::native<datamunge::RandomForestClassifier>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->plot_decision_regions(p0.get(), p1.get()); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-            if (n == 3) {
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                auto* native = rosetta_tcl::native<datamunge::RandomForestClassifier>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->plot_decision_regions(p0.get(), p1.get(), p2.get()); }, call.self, rosetta_tcl::Return::automatic);
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::PSplineRegression>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->residuals(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    plot_decision_regions x_feature:string y_feature:string \?grid_resolution:unsigned int\? -> RPlot\n");
+    rosetta_tcl::no_overload(call, "    residuals -> list of double\n");
 }
-Tcl_Obj* rosetta_class_219_construct(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_1829(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::PSplineRegression>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->r_squared(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    r_squared -> double\n");
+}
+Tcl_Obj* rosetta_function_1830(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::PSplineRegression>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->lambda(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    lambda -> double\n");
+}
+Tcl_Obj* rosetta_function_1831(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::PSplineRegression>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->penalty_order(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    penalty_order -> unsigned int\n");
+}
+Tcl_Obj* rosetta_function_1832(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::PSplineRegression>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->effective_df(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    effective_df -> double\n");
+}
+Tcl_Obj* rosetta_function_1833(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::PSplineRegression>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->gcv(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    gcv -> double\n");
+}
+Tcl_Obj* rosetta_function_1834(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::PSplineRegression>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->basis_size(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    basis_size -> unsigned int\n");
+}
+Tcl_Obj* rosetta_function_1835(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::PSplineRegression>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->degree(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    degree -> unsigned int\n");
+}
+Tcl_Obj* rosetta_function_1836(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::PSplineRegression>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->knots(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    knots -> list of double\n");
+}
+Tcl_Obj* rosetta_function_1837(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::PSplineRegression>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->domain(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    domain -> list {double double}\n");
+}
+Tcl_Obj* rosetta_function_1838(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::PSplineRegression>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->coefficient_differences(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    coefficient_differences -> list of double\n");
+}
+Tcl_Obj* rosetta_class_234_construct(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     rosetta_tcl::check_unconstructed(call);
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 2 && n <= 11 && call.match()) {
-            if (n == 2) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                std::unique_ptr<datamunge::RandomForestClassifier> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::RandomForestClassifier(p0.get(), p1.get()));
-                rosetta_tcl::adopt<datamunge::RandomForestClassifier>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
+    for (int level = 0; level < 3; ++level) {
+        if (n >= 3 && n <= 3 && call.match()
+            && (n <= 0 || rosetta_tcl::Param<const datamunge::Vector<> &>::check(a[0], level))
+            && (n <= 1 || rosetta_tcl::Param<const datamunge::Vector<> &>::check(a[1], level))
+            && (n <= 2 || rosetta_tcl::Param<unsigned long>::check(a[2], level))) {
             if (n == 3) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                rosetta_tcl::Param<const datamunge::Vector<> &> p0(a[0]);
+                rosetta_tcl::Param<const datamunge::Vector<> &> p1(a[1]);
                 rosetta_tcl::Param<unsigned long> p2(a[2]);
-                std::unique_ptr<datamunge::RandomForestClassifier> created;
+                std::unique_ptr<datamunge::PSplineRegression> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::RandomForestClassifier(p0.get(), p1.get(), p2.get()));
-                rosetta_tcl::adopt<datamunge::RandomForestClassifier>(call, created.get(), director_part);
+                created.reset(new datamunge::PSplineRegression(p0.get(), p1.get(), p2.get()));
+                rosetta_tcl::adopt<datamunge::PSplineRegression>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
+        }
+        if (n >= 4 && n <= 6 && call.match()
+            && (n <= 0 || rosetta_tcl::Param<const datamunge::Vector<> &>::check(a[0], level))
+            && (n <= 1 || rosetta_tcl::Param<const datamunge::Vector<> &>::check(a[1], level))
+            && (n <= 2 || rosetta_tcl::Param<unsigned long>::check(a[2], level))
+            && (n <= 3 || rosetta_tcl::Param<double>::check(a[3], level))
+            && (n <= 4 || rosetta_tcl::Param<unsigned long>::check(a[4], level))
+            && (n <= 5 || rosetta_tcl::Param<unsigned long>::check(a[5], level))) {
             if (n == 4) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                rosetta_tcl::Param<const datamunge::Vector<> &> p0(a[0]);
+                rosetta_tcl::Param<const datamunge::Vector<> &> p1(a[1]);
                 rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
-                std::unique_ptr<datamunge::RandomForestClassifier> created;
+                rosetta_tcl::Param<double> p3(a[3]);
+                std::unique_ptr<datamunge::PSplineRegression> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::RandomForestClassifier(p0.get(), p1.get(), p2.get(), p3.get()));
-                rosetta_tcl::adopt<datamunge::RandomForestClassifier>(call, created.get(), director_part);
+                created.reset(new datamunge::PSplineRegression(p0.get(), p1.get(), p2.get(), p3.get()));
+                rosetta_tcl::adopt<datamunge::PSplineRegression>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
             if (n == 5) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                rosetta_tcl::Param<const datamunge::Vector<> &> p0(a[0]);
+                rosetta_tcl::Param<const datamunge::Vector<> &> p1(a[1]);
                 rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
+                rosetta_tcl::Param<double> p3(a[3]);
                 rosetta_tcl::Param<unsigned long> p4(a[4]);
-                std::unique_ptr<datamunge::RandomForestClassifier> created;
+                std::unique_ptr<datamunge::PSplineRegression> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::RandomForestClassifier(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()));
-                rosetta_tcl::adopt<datamunge::RandomForestClassifier>(call, created.get(), director_part);
+                created.reset(new datamunge::PSplineRegression(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()));
+                rosetta_tcl::adopt<datamunge::PSplineRegression>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
             if (n == 6) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                rosetta_tcl::Param<const datamunge::Vector<> &> p0(a[0]);
+                rosetta_tcl::Param<const datamunge::Vector<> &> p1(a[1]);
                 rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
+                rosetta_tcl::Param<double> p3(a[3]);
                 rosetta_tcl::Param<unsigned long> p4(a[4]);
                 rosetta_tcl::Param<unsigned long> p5(a[5]);
-                std::unique_ptr<datamunge::RandomForestClassifier> created;
+                std::unique_ptr<datamunge::PSplineRegression> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::RandomForestClassifier(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()));
-                rosetta_tcl::adopt<datamunge::RandomForestClassifier>(call, created.get(), director_part);
+                created.reset(new datamunge::PSplineRegression(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()));
+                rosetta_tcl::adopt<datamunge::PSplineRegression>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
-            if (n == 7) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
-                rosetta_tcl::Param<unsigned long> p4(a[4]);
-                rosetta_tcl::Param<unsigned long> p5(a[5]);
-                rosetta_tcl::Param<unsigned long> p6(a[6]);
-                std::unique_ptr<datamunge::RandomForestClassifier> created;
+        }
+        if (n >= 3 && n <= 3 && call.match()
+            && (n <= 0 || rosetta_tcl::Param<const datamunge::Vector<> &>::check(a[0], level))
+            && (n <= 1 || rosetta_tcl::Param<const datamunge::Vector<> &>::check(a[1], level))
+            && (n <= 2 || rosetta_tcl::Param<const datamunge::Vector<> &>::check(a[2], level))) {
+            if (n == 3) {
+                rosetta_tcl::Param<const datamunge::Vector<> &> p0(a[0]);
+                rosetta_tcl::Param<const datamunge::Vector<> &> p1(a[1]);
+                rosetta_tcl::Param<const datamunge::Vector<> &> p2(a[2]);
+                std::unique_ptr<datamunge::PSplineRegression> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::RandomForestClassifier(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get()));
-                rosetta_tcl::adopt<datamunge::RandomForestClassifier>(call, created.get(), director_part);
+                created.reset(new datamunge::PSplineRegression(p0.get(), p1.get(), p2.get()));
+                rosetta_tcl::adopt<datamunge::PSplineRegression>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
-            if (n == 8) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
-                rosetta_tcl::Param<unsigned long> p4(a[4]);
-                rosetta_tcl::Param<unsigned long> p5(a[5]);
-                rosetta_tcl::Param<unsigned long> p6(a[6]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p7(a[7]);
-                std::unique_ptr<datamunge::RandomForestClassifier> created;
+        }
+        if (n >= 4 && n <= 6 && call.match()
+            && (n <= 0 || rosetta_tcl::Param<const datamunge::Vector<> &>::check(a[0], level))
+            && (n <= 1 || rosetta_tcl::Param<const datamunge::Vector<> &>::check(a[1], level))
+            && (n <= 2 || rosetta_tcl::Param<const datamunge::Vector<> &>::check(a[2], level))
+            && (n <= 3 || rosetta_tcl::Param<double>::check(a[3], level))
+            && (n <= 4 || rosetta_tcl::Param<unsigned long>::check(a[4], level))
+            && (n <= 5 || rosetta_tcl::Param<unsigned long>::check(a[5], level))) {
+            if (n == 4) {
+                rosetta_tcl::Param<const datamunge::Vector<> &> p0(a[0]);
+                rosetta_tcl::Param<const datamunge::Vector<> &> p1(a[1]);
+                rosetta_tcl::Param<const datamunge::Vector<> &> p2(a[2]);
+                rosetta_tcl::Param<double> p3(a[3]);
+                std::unique_ptr<datamunge::PSplineRegression> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::RandomForestClassifier(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get()));
-                rosetta_tcl::adopt<datamunge::RandomForestClassifier>(call, created.get(), director_part);
+                created.reset(new datamunge::PSplineRegression(p0.get(), p1.get(), p2.get(), p3.get()));
+                rosetta_tcl::adopt<datamunge::PSplineRegression>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
-            if (n == 9) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
+            if (n == 5) {
+                rosetta_tcl::Param<const datamunge::Vector<> &> p0(a[0]);
+                rosetta_tcl::Param<const datamunge::Vector<> &> p1(a[1]);
+                rosetta_tcl::Param<const datamunge::Vector<> &> p2(a[2]);
+                rosetta_tcl::Param<double> p3(a[3]);
                 rosetta_tcl::Param<unsigned long> p4(a[4]);
-                rosetta_tcl::Param<unsigned long> p5(a[5]);
-                rosetta_tcl::Param<unsigned long> p6(a[6]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p7(a[7]);
-                rosetta_tcl::Param<bool> p8(a[8]);
-                std::unique_ptr<datamunge::RandomForestClassifier> created;
+                std::unique_ptr<datamunge::PSplineRegression> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::RandomForestClassifier(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get(), p8.get()));
-                rosetta_tcl::adopt<datamunge::RandomForestClassifier>(call, created.get(), director_part);
+                created.reset(new datamunge::PSplineRegression(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()));
+                rosetta_tcl::adopt<datamunge::PSplineRegression>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
-            if (n == 10) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
+            if (n == 6) {
+                rosetta_tcl::Param<const datamunge::Vector<> &> p0(a[0]);
+                rosetta_tcl::Param<const datamunge::Vector<> &> p1(a[1]);
+                rosetta_tcl::Param<const datamunge::Vector<> &> p2(a[2]);
+                rosetta_tcl::Param<double> p3(a[3]);
                 rosetta_tcl::Param<unsigned long> p4(a[4]);
                 rosetta_tcl::Param<unsigned long> p5(a[5]);
-                rosetta_tcl::Param<unsigned long> p6(a[6]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p7(a[7]);
-                rosetta_tcl::Param<bool> p8(a[8]);
-                rosetta_tcl::Param<double> p9(a[9]);
-                std::unique_ptr<datamunge::RandomForestClassifier> created;
+                std::unique_ptr<datamunge::PSplineRegression> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::RandomForestClassifier(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get(), p8.get(), p9.get()));
-                rosetta_tcl::adopt<datamunge::RandomForestClassifier>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 11) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
-                rosetta_tcl::Param<unsigned long> p4(a[4]);
-                rosetta_tcl::Param<unsigned long> p5(a[5]);
-                rosetta_tcl::Param<unsigned long> p6(a[6]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p7(a[7]);
-                rosetta_tcl::Param<bool> p8(a[8]);
-                rosetta_tcl::Param<double> p9(a[9]);
-                rosetta_tcl::Param<unsigned long> p10(a[10]);
-                std::unique_ptr<datamunge::RandomForestClassifier> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::RandomForestClassifier(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get(), p8.get(), p9.get(), p10.get()));
-                rosetta_tcl::adopt<datamunge::RandomForestClassifier>(call, created.get(), director_part);
+                created.reset(new datamunge::PSplineRegression(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()));
+                rosetta_tcl::adopt<datamunge::PSplineRegression>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    ::datamunge::RandomForestClassifier new data:DataFrame formula:string \?n_trees:unsigned int\? \?max_depth:unsigned int\? \?min_samples_split:unsigned int\? \?min_samples_leaf:unsigned int\? \?max_features:unsigned int\? \?criterion:string\? \?bootstrap:bool\? \?sample_fraction:double\? \?seed:unsigned int\?\n");
+    rosetta_tcl::no_overload(call, "    ::datamunge::PSplineRegression new x:list of double y:list of double n_basis:unsigned int\n    ::datamunge::PSplineRegression new x:list of double y:list of double n_basis:unsigned int lambda:double \?degree:unsigned int\? \?penalty_order:unsigned int\?\n    ::datamunge::PSplineRegression new x:list of double y:list of double knots:list of double\n    ::datamunge::PSplineRegression new x:list of double y:list of double knots:list of double lambda:double \?degree:unsigned int\? \?penalty_order:unsigned int\?\n");
 }
-Tcl_Obj* rosetta_function_2114(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_2543(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::UMAP>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->feature_names(); }, call.self, rosetta_tcl::Return::automatic);
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->formula_text(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    feature_names -> list of string\n");
+    rosetta_tcl::no_overload(call, "    formula_text -> string\n");
 }
-Tcl_Obj* rosetta_function_2115(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_2544(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::UMAP>(call.self);
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->family(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    family -> string\n");
+}
+Tcl_Obj* rosetta_function_2545(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->has_intercept(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    has_intercept -> bool\n");
+}
+Tcl_Obj* rosetta_function_2546(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
                 Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->observations(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
@@ -3968,91 +4192,271 @@ Tcl_Obj* rosetta_function_2115(rosetta_tcl::Call& call) {
     }
     rosetta_tcl::no_overload(call, "    observations -> unsigned int\n");
 }
-Tcl_Obj* rosetta_function_2116(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_2547(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::UMAP>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->n_components(); }, call.self, rosetta_tcl::Return::automatic);
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->rank(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    n_components -> unsigned int\n");
+    rosetta_tcl::no_overload(call, "    rank -> unsigned int\n");
 }
-Tcl_Obj* rosetta_function_2117(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_2548(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::UMAP>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->kept_row_indices(); }, call.self, rosetta_tcl::Return::automatic);
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->degrees_of_freedom(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    kept_row_indices -> list of unsigned int\n");
+    rosetta_tcl::no_overload(call, "    degrees_of_freedom -> unsigned int\n");
 }
-Tcl_Obj* rosetta_function_2118(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_2549(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
-        if (n >= 1 && n <= 1 && call.match()) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->coefficients(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    coefficients -> list of double\n");
+}
+Tcl_Obj* rosetta_function_2550(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->coefficient_names(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    coefficient_names -> list of string\n");
+}
+Tcl_Obj* rosetta_function_2551(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->fitted_values(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    fitted_values -> list of double\n");
+}
+Tcl_Obj* rosetta_function_2552(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->linear_predictors(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    linear_predictors -> list of double\n");
+}
+Tcl_Obj* rosetta_function_2553(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->residuals(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    residuals -> list of double\n");
+}
+Tcl_Obj* rosetta_function_2554(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->pearson_residuals(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    pearson_residuals -> list of double\n");
+}
+Tcl_Obj* rosetta_function_2555(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->standardized_residuals(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    standardized_residuals -> list of double\n");
+}
+Tcl_Obj* rosetta_function_2556(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->leverage(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    leverage -> list of double\n");
+}
+Tcl_Obj* rosetta_function_2557(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->standard_errors(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    standard_errors -> list of double\n");
+}
+Tcl_Obj* rosetta_function_2558(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->test_statistics(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    test_statistics -> list of double\n");
+}
+Tcl_Obj* rosetta_function_2559(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->p_values(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    p_values -> list of double\n");
+}
+Tcl_Obj* rosetta_function_2560(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->deviance(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    deviance -> double\n");
+}
+Tcl_Obj* rosetta_function_2561(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->null_deviance(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    null_deviance -> double\n");
+}
+Tcl_Obj* rosetta_function_2562(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->dispersion(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    dispersion -> double\n");
+}
+Tcl_Obj* rosetta_function_2563(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->aic(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    aic -> double\n");
+}
+Tcl_Obj* rosetta_function_2564(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 1 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->confidence_interval_lower(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
             if (n == 1) {
-                rosetta_tcl::Param<unsigned long> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::UMAP>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->dimension(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                rosetta_tcl::Param<double> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->confidence_interval_lower(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    dimension index:unsigned int -> list of double\n");
+    rosetta_tcl::no_overload(call, "    confidence_interval_lower \?level:double\? -> list of double\n");
 }
-Tcl_Obj* rosetta_function_2119(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_2565(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
+        if (n >= 0 && n <= 1 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::UMAP>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->embedding_frame(); }, call.self, rosetta_tcl::Return::automatic);
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->confidence_interval_upper(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+            if (n == 1) {
+                rosetta_tcl::Param<double> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->confidence_interval_upper(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    embedding_frame -> DataFrame or {}\n");
+    rosetta_tcl::no_overload(call, "    confidence_interval_upper \?level:double\? -> list of double\n");
 }
-Tcl_Obj* rosetta_function_2120(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_2566(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::UMAP>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->sigmas(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    sigmas -> list of double\n");
-}
-Tcl_Obj* rosetta_function_2121(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::UMAP>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->rhos(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    rhos -> list of double\n");
-}
-Tcl_Obj* rosetta_function_2122(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::UMAP>(call.self);
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
                 Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->summary(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
@@ -4060,12 +4464,12 @@ Tcl_Obj* rosetta_function_2122(rosetta_tcl::Call& call) {
     }
     rosetta_tcl::no_overload(call, "    summary -> string\n");
 }
-Tcl_Obj* rosetta_function_2123(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_2567(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 0 && n <= 0 && call.match()) {
             if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::UMAP>(call.self);
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
                 Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->print_summary(); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
@@ -4073,925 +4477,1002 @@ Tcl_Obj* rosetta_function_2123(rosetta_tcl::Call& call) {
     }
     rosetta_tcl::no_overload(call, "    print_summary\n");
 }
-Tcl_Obj* rosetta_function_2124(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_2568(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 2 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::UMAP>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->plot_embedding(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
+        if (n >= 1 && n <= 1 && call.match()) {
             if (n == 1) {
-                rosetta_tcl::Param<unsigned long> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::UMAP>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->plot_embedding(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-            if (n == 2) {
-                rosetta_tcl::Param<unsigned long> p0(a[0]);
-                rosetta_tcl::Param<unsigned long> p1(a[1]);
-                auto* native = rosetta_tcl::native<datamunge::UMAP>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->plot_embedding(p0.get(), p1.get()); }, call.self, rosetta_tcl::Return::automatic);
+                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->predict(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    plot_embedding \?dimension_x:unsigned int\? \?dimension_y:unsigned int\? -> RPlot\n");
+    rosetta_tcl::no_overload(call, "    predict newdata:DataFrame -> list of double\n");
 }
-Tcl_Obj* rosetta_function_2125(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_2569(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 1 && n <= 3 && call.match()) {
             if (n == 1) {
-                rosetta_tcl::Param<const std::vector<std::__cxx11::basic_string<char>> &> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::UMAP>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->plot_embedding_grouped(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->predict_frame(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
             if (n == 2) {
-                rosetta_tcl::Param<const std::vector<std::__cxx11::basic_string<char>> &> p0(a[0]);
-                rosetta_tcl::Param<unsigned long> p1(a[1]);
-                auto* native = rosetta_tcl::native<datamunge::UMAP>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->plot_embedding_grouped(p0.get(), p1.get()); }, call.self, rosetta_tcl::Return::automatic);
+                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
+                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->predict_frame(p0.get(), p1.get()); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
             if (n == 3) {
-                rosetta_tcl::Param<const std::vector<std::__cxx11::basic_string<char>> &> p0(a[0]);
-                rosetta_tcl::Param<unsigned long> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                auto* native = rosetta_tcl::native<datamunge::UMAP>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->plot_embedding_grouped(p0.get(), p1.get(), p2.get()); }, call.self, rosetta_tcl::Return::automatic);
+                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
+                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                rosetta_tcl::Param<double> p2(a[2]);
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->predict_frame(p0.get(), p1.get(), p2.get()); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    plot_embedding_grouped group_labels:list of string \?dimension_x:unsigned int\? \?dimension_y:unsigned int\? -> RPlot\n");
+    rosetta_tcl::no_overload(call, "    predict_frame newdata:DataFrame \?interval_kind:string\? \?level:double\? -> DataFrame or {}\n");
 }
-Tcl_Obj* rosetta_class_236_construct(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_2570(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    rosetta_tcl::check_unconstructed(call);
-    for (int level = 0; level < 3; ++level) {
-        if (n >= 2 && n <= 10 && call.match()
-            && (n <= 0 || rosetta_tcl::Param<const datamunge::DataFrame &>::check(a[0], level))
-            && (n <= 1 || rosetta_tcl::Param<const std::vector<std::__cxx11::basic_string<char>> &>::check(a[1], level))
-            && (n <= 2 || rosetta_tcl::Param<unsigned long>::check(a[2], level))
-            && (n <= 3 || rosetta_tcl::Param<unsigned long>::check(a[3], level))
-            && (n <= 4 || rosetta_tcl::Param<double>::check(a[4], level))
-            && (n <= 5 || rosetta_tcl::Param<unsigned long>::check(a[5], level))
-            && (n <= 6 || rosetta_tcl::Param<double>::check(a[6], level))
-            && (n <= 7 || rosetta_tcl::Param<double>::check(a[7], level))
-            && (n <= 8 || rosetta_tcl::Param<const std::__cxx11::basic_string<char> &>::check(a[8], level))
-            && (n <= 9 || rosetta_tcl::Param<unsigned long>::check(a[9], level))) {
-            if (n == 2) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
-                std::unique_ptr<datamunge::UMAP> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::UMAP(p0.get(), p1.get()));
-                rosetta_tcl::adopt<datamunge::UMAP>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 3) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                std::unique_ptr<datamunge::UMAP> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::UMAP(p0.get(), p1.get(), p2.get()));
-                rosetta_tcl::adopt<datamunge::UMAP>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 4) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
-                std::unique_ptr<datamunge::UMAP> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::UMAP(p0.get(), p1.get(), p2.get(), p3.get()));
-                rosetta_tcl::adopt<datamunge::UMAP>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 5) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
-                rosetta_tcl::Param<double> p4(a[4]);
-                std::unique_ptr<datamunge::UMAP> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::UMAP(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()));
-                rosetta_tcl::adopt<datamunge::UMAP>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 6) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
-                rosetta_tcl::Param<double> p4(a[4]);
-                rosetta_tcl::Param<unsigned long> p5(a[5]);
-                std::unique_ptr<datamunge::UMAP> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::UMAP(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()));
-                rosetta_tcl::adopt<datamunge::UMAP>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 7) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
-                rosetta_tcl::Param<double> p4(a[4]);
-                rosetta_tcl::Param<unsigned long> p5(a[5]);
-                rosetta_tcl::Param<double> p6(a[6]);
-                std::unique_ptr<datamunge::UMAP> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::UMAP(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get()));
-                rosetta_tcl::adopt<datamunge::UMAP>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 8) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
-                rosetta_tcl::Param<double> p4(a[4]);
-                rosetta_tcl::Param<unsigned long> p5(a[5]);
-                rosetta_tcl::Param<double> p6(a[6]);
-                rosetta_tcl::Param<double> p7(a[7]);
-                std::unique_ptr<datamunge::UMAP> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::UMAP(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get()));
-                rosetta_tcl::adopt<datamunge::UMAP>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 9) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
-                rosetta_tcl::Param<double> p4(a[4]);
-                rosetta_tcl::Param<unsigned long> p5(a[5]);
-                rosetta_tcl::Param<double> p6(a[6]);
-                rosetta_tcl::Param<double> p7(a[7]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p8(a[8]);
-                std::unique_ptr<datamunge::UMAP> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::UMAP(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get(), p8.get()));
-                rosetta_tcl::adopt<datamunge::UMAP>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 10) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
-                rosetta_tcl::Param<double> p4(a[4]);
-                rosetta_tcl::Param<unsigned long> p5(a[5]);
-                rosetta_tcl::Param<double> p6(a[6]);
-                rosetta_tcl::Param<double> p7(a[7]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p8(a[8]);
-                rosetta_tcl::Param<unsigned long> p9(a[9]);
-                std::unique_ptr<datamunge::UMAP> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::UMAP(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get(), p8.get(), p9.get()));
-                rosetta_tcl::adopt<datamunge::UMAP>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->plot_residuals_vs_fitted(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
             }
         }
-        if (n >= 2 && n <= 10 && call.match()
-            && (n <= 0 || rosetta_tcl::Param<const datamunge::DataFrame &>::check(a[0], level))
-            && (n <= 1 || rosetta_tcl::Param<const std::__cxx11::basic_string<char> &>::check(a[1], level))
-            && (n <= 2 || rosetta_tcl::Param<unsigned long>::check(a[2], level))
-            && (n <= 3 || rosetta_tcl::Param<unsigned long>::check(a[3], level))
-            && (n <= 4 || rosetta_tcl::Param<double>::check(a[4], level))
-            && (n <= 5 || rosetta_tcl::Param<unsigned long>::check(a[5], level))
-            && (n <= 6 || rosetta_tcl::Param<double>::check(a[6], level))
-            && (n <= 7 || rosetta_tcl::Param<double>::check(a[7], level))
-            && (n <= 8 || rosetta_tcl::Param<const std::__cxx11::basic_string<char> &>::check(a[8], level))
-            && (n <= 9 || rosetta_tcl::Param<unsigned long>::check(a[9], level))) {
+    }
+    rosetta_tcl::no_overload(call, "    plot_residuals_vs_fitted -> RPlot\n");
+}
+Tcl_Obj* rosetta_function_2571(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->plot_normal_qq(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    plot_normal_qq -> RPlot\n");
+}
+Tcl_Obj* rosetta_function_2572(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->plot_scale_location(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    plot_scale_location -> RPlot\n");
+}
+Tcl_Obj* rosetta_function_2573(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->plot_residuals_vs_leverage(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    plot_residuals_vs_leverage -> RPlot\n");
+}
+Tcl_Obj* rosetta_function_2574(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->plot_residuals(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    plot_residuals -> RPlot\n");
+}
+Tcl_Obj* rosetta_function_2575(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->plot_diagnostics(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    plot_diagnostics -> RLayout\n");
+}
+Tcl_Obj* rosetta_function_2576(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::GLM>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->save_diagnostic_plots(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    save_diagnostic_plots path_prefix:string\n");
+}
+Tcl_Obj* rosetta_class_275_construct(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    rosetta_tcl::check_unconstructed(call);
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 2 && n <= 6 && call.match()) {
             if (n == 2) {
                 rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
                 rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                std::unique_ptr<datamunge::UMAP> created;
+                std::unique_ptr<datamunge::GLM> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::UMAP(p0.get(), p1.get()));
-                rosetta_tcl::adopt<datamunge::UMAP>(call, created.get(), director_part);
+                created.reset(new datamunge::GLM(p0.get(), p1.get()));
+                rosetta_tcl::adopt<datamunge::GLM>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
             if (n == 3) {
                 rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
                 rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                std::unique_ptr<datamunge::UMAP> created;
+                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p2(a[2]);
+                std::unique_ptr<datamunge::GLM> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::UMAP(p0.get(), p1.get(), p2.get()));
-                rosetta_tcl::adopt<datamunge::UMAP>(call, created.get(), director_part);
+                created.reset(new datamunge::GLM(p0.get(), p1.get(), p2.get()));
+                rosetta_tcl::adopt<datamunge::GLM>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
             if (n == 4) {
                 rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
                 rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
-                std::unique_ptr<datamunge::UMAP> created;
+                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p2(a[2]);
+                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p3(a[3]);
+                std::unique_ptr<datamunge::GLM> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::UMAP(p0.get(), p1.get(), p2.get(), p3.get()));
-                rosetta_tcl::adopt<datamunge::UMAP>(call, created.get(), director_part);
+                created.reset(new datamunge::GLM(p0.get(), p1.get(), p2.get(), p3.get()));
+                rosetta_tcl::adopt<datamunge::GLM>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
             if (n == 5) {
                 rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
                 rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
-                rosetta_tcl::Param<double> p4(a[4]);
-                std::unique_ptr<datamunge::UMAP> created;
+                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p2(a[2]);
+                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p3(a[3]);
+                rosetta_tcl::Param<unsigned long> p4(a[4]);
+                std::unique_ptr<datamunge::GLM> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::UMAP(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()));
-                rosetta_tcl::adopt<datamunge::UMAP>(call, created.get(), director_part);
+                created.reset(new datamunge::GLM(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()));
+                rosetta_tcl::adopt<datamunge::GLM>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
             if (n == 6) {
                 rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
                 rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
-                rosetta_tcl::Param<double> p4(a[4]);
-                rosetta_tcl::Param<unsigned long> p5(a[5]);
-                std::unique_ptr<datamunge::UMAP> created;
+                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p2(a[2]);
+                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p3(a[3]);
+                rosetta_tcl::Param<unsigned long> p4(a[4]);
+                rosetta_tcl::Param<double> p5(a[5]);
+                std::unique_ptr<datamunge::GLM> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::UMAP(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()));
-                rosetta_tcl::adopt<datamunge::UMAP>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 7) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
-                rosetta_tcl::Param<double> p4(a[4]);
-                rosetta_tcl::Param<unsigned long> p5(a[5]);
-                rosetta_tcl::Param<double> p6(a[6]);
-                std::unique_ptr<datamunge::UMAP> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::UMAP(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get()));
-                rosetta_tcl::adopt<datamunge::UMAP>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 8) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
-                rosetta_tcl::Param<double> p4(a[4]);
-                rosetta_tcl::Param<unsigned long> p5(a[5]);
-                rosetta_tcl::Param<double> p6(a[6]);
-                rosetta_tcl::Param<double> p7(a[7]);
-                std::unique_ptr<datamunge::UMAP> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::UMAP(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get()));
-                rosetta_tcl::adopt<datamunge::UMAP>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 9) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
-                rosetta_tcl::Param<double> p4(a[4]);
-                rosetta_tcl::Param<unsigned long> p5(a[5]);
-                rosetta_tcl::Param<double> p6(a[6]);
-                rosetta_tcl::Param<double> p7(a[7]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p8(a[8]);
-                std::unique_ptr<datamunge::UMAP> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::UMAP(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get(), p8.get()));
-                rosetta_tcl::adopt<datamunge::UMAP>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 10) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<unsigned long> p3(a[3]);
-                rosetta_tcl::Param<double> p4(a[4]);
-                rosetta_tcl::Param<unsigned long> p5(a[5]);
-                rosetta_tcl::Param<double> p6(a[6]);
-                rosetta_tcl::Param<double> p7(a[7]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p8(a[8]);
-                rosetta_tcl::Param<unsigned long> p9(a[9]);
-                std::unique_ptr<datamunge::UMAP> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::UMAP(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get(), p8.get(), p9.get()));
-                rosetta_tcl::adopt<datamunge::UMAP>(call, created.get(), director_part);
+                created.reset(new datamunge::GLM(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()));
+                rosetta_tcl::adopt<datamunge::GLM>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    ::datamunge::UMAP new data:DataFrame feature_columns:list of string \?n_components:unsigned int\? \?n_neighbors:unsigned int\? \?min_dist:double\? \?max_iterations:unsigned int\? \?learning_rate:double\? \?negative_sample_rate:double\? \?metric:string\? \?seed:unsigned int\?\n    ::datamunge::UMAP new data:DataFrame encoded_feature_columns:string \?n_components:unsigned int\? \?n_neighbors:unsigned int\? \?min_dist:double\? \?max_iterations:unsigned int\? \?learning_rate:double\? \?negative_sample_rate:double\? \?metric:string\? \?seed:unsigned int\?\n");
+    rosetta_tcl::no_overload(call, "    ::datamunge::GLM new data:DataFrame formula:string \?family:string\? \?weights_column:string\? \?max_iter:unsigned int\? \?tol:double\?\n");
 }
-Tcl_Obj* rosetta_function_2126(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::AgglomerativeClustering>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->feature_names(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    feature_names -> list of string\n");
-}
-Tcl_Obj* rosetta_function_2127(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::AgglomerativeClustering>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->observations(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    observations -> unsigned int\n");
-}
-Tcl_Obj* rosetta_function_2128(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::AgglomerativeClustering>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->labels(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    labels -> list of unsigned int\n");
-}
-Tcl_Obj* rosetta_function_2129(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_2765(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 1 && n <= 1 && call.match()) {
             if (n == 1) {
-                rosetta_tcl::Param<unsigned long> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::AgglomerativeClustering>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->cut(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::BSplineRefinement>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->apply(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    cut n_clusters:unsigned int -> list of unsigned int\n");
+    rosetta_tcl::no_overload(call, "    apply coefficients:list of double -> list of double\n");
 }
-Tcl_Obj* rosetta_function_2130(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::AgglomerativeClustering>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->num_merges(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    num_merges -> unsigned int\n");
+Tcl_Obj* rosetta_field_981_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::fda::BSplineRefinement>(self);
+    return rosetta_tcl::result<decltype((native->basis))>(native->basis, self, rosetta_tcl::Return::automatic);
 }
-Tcl_Obj* rosetta_function_2131(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 1 && n <= 1 && call.match()) {
-            if (n == 1) {
-                rosetta_tcl::Param<unsigned long> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::AgglomerativeClustering>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->merge_cluster_a(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    merge_cluster_a merge_index:unsigned int -> unsigned int\n");
+void rosetta_field_981_set(rosetta_tcl::Instance* self, Tcl_Obj* value) {
+    rosetta_tcl::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::fda::BSplineRefinement&>().basis)>>&> converted(value);
+    auto* native = rosetta_tcl::native<datamunge::fda::BSplineRefinement>(self);
+    rosetta_tcl::assign_field(native->basis, converted.get());
 }
-Tcl_Obj* rosetta_function_2132(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 1 && n <= 1 && call.match()) {
-            if (n == 1) {
-                rosetta_tcl::Param<unsigned long> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::AgglomerativeClustering>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->merge_cluster_b(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    merge_cluster_b merge_index:unsigned int -> unsigned int\n");
+Tcl_Obj* rosetta_field_981_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "basis", rosetta_field_981_get, (std::is_copy_assignable_v<std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::fda::BSplineRefinement&>().basis)>>> ? &rosetta_field_981_set : nullptr));
 }
-Tcl_Obj* rosetta_function_2133(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 1 && n <= 1 && call.match()) {
-            if (n == 1) {
-                rosetta_tcl::Param<unsigned long> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::AgglomerativeClustering>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->merge_distance(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    merge_distance merge_index:unsigned int -> double\n");
-}
-Tcl_Obj* rosetta_function_2134(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 1 && n <= 1 && call.match()) {
-            if (n == 1) {
-                rosetta_tcl::Param<unsigned long> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::AgglomerativeClustering>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->merge_size(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    merge_size merge_index:unsigned int -> unsigned int\n");
-}
-Tcl_Obj* rosetta_function_2135(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::AgglomerativeClustering>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->summary(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    summary -> string\n");
-}
-Tcl_Obj* rosetta_function_2136(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::AgglomerativeClustering>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->print_summary(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    print_summary\n");
-}
-Tcl_Obj* rosetta_class_237_construct(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_class_285_construct(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     rosetta_tcl::check_unconstructed(call);
-    for (int level = 0; level < 3; ++level) {
-        if (n >= 2 && n <= 5 && call.match()
-            && (n <= 0 || rosetta_tcl::Param<const datamunge::DataFrame &>::check(a[0], level))
-            && (n <= 1 || rosetta_tcl::Param<const std::vector<std::__cxx11::basic_string<char>> &>::check(a[1], level))
-            && (n <= 2 || rosetta_tcl::Param<unsigned long>::check(a[2], level))
-            && (n <= 3 || rosetta_tcl::Param<const std::__cxx11::basic_string<char> &>::check(a[3], level))
-            && (n <= 4 || rosetta_tcl::Param<const std::__cxx11::basic_string<char> &>::check(a[4], level))) {
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                std::unique_ptr<datamunge::fda::BSplineRefinement> created;
+                rosetta_tcl::Director* director_part = nullptr;
+                created.reset(new datamunge::fda::BSplineRefinement());
+                rosetta_tcl::adopt<datamunge::fda::BSplineRefinement>(call, created.get(), director_part);
+                created.release();
+                return nullptr;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    ::datamunge::BSplineRefinement new\n");
+}
+Tcl_Obj* rosetta_function_2779(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::fda::detail::OrthantCellTree>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->dimensions(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    dimensions -> unsigned int\n");
+}
+Tcl_Obj* rosetta_function_2780(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::fda::detail::OrthantCellTree>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->arity(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    arity -> int\n");
+}
+Tcl_Obj* rosetta_function_2781(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::fda::detail::OrthantCellTree>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->size(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    size -> int\n");
+}
+Tcl_Obj* rosetta_function_2782(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::fda::detail::OrthantCellTree>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->max_depth(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    max_depth -> int\n");
+}
+Tcl_Obj* rosetta_function_2783(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::detail::OrthantCellTree>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->check(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    check cell:int\n");
+}
+Tcl_Obj* rosetta_function_2784(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::detail::OrthantCellTree>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->check_slot(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    check_slot slot:int\n");
+}
+Tcl_Obj* rosetta_function_2785(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::detail::OrthantCellTree>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->lo(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    lo cell:int -> list of double\n");
+}
+Tcl_Obj* rosetta_function_2786(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::detail::OrthantCellTree>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->hi(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    hi cell:int -> list of double\n");
+}
+Tcl_Obj* rosetta_function_2787(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::detail::OrthantCellTree>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->depth(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    depth cell:int -> int\n");
+}
+Tcl_Obj* rosetta_function_2788(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::detail::OrthantCellTree>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->parent(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    parent cell:int -> int\n");
+}
+Tcl_Obj* rosetta_function_2789(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 2 && n <= 2 && call.match()) {
             if (n == 2) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
-                std::unique_ptr<datamunge::AgglomerativeClustering> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::AgglomerativeClustering(p0.get(), p1.get()));
-                rosetta_tcl::adopt<datamunge::AgglomerativeClustering>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 3) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                std::unique_ptr<datamunge::AgglomerativeClustering> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::AgglomerativeClustering(p0.get(), p1.get(), p2.get()));
-                rosetta_tcl::adopt<datamunge::AgglomerativeClustering>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 4) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p3(a[3]);
-                std::unique_ptr<datamunge::AgglomerativeClustering> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::AgglomerativeClustering(p0.get(), p1.get(), p2.get(), p3.get()));
-                rosetta_tcl::adopt<datamunge::AgglomerativeClustering>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 5) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p3(a[3]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p4(a[4]);
-                std::unique_ptr<datamunge::AgglomerativeClustering> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::AgglomerativeClustering(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()));
-                rosetta_tcl::adopt<datamunge::AgglomerativeClustering>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
+                rosetta_tcl::Param<int> p0(a[0]);
+                rosetta_tcl::Param<int> p1(a[1]);
+                auto* native = rosetta_tcl::native<datamunge::fda::detail::OrthantCellTree>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->child(p0.get(), p1.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
             }
         }
-        if (n >= 2 && n <= 5 && call.match()
-            && (n <= 0 || rosetta_tcl::Param<const datamunge::DataFrame &>::check(a[0], level))
-            && (n <= 1 || rosetta_tcl::Param<const std::__cxx11::basic_string<char> &>::check(a[1], level))
-            && (n <= 2 || rosetta_tcl::Param<unsigned long>::check(a[2], level))
-            && (n <= 3 || rosetta_tcl::Param<const std::__cxx11::basic_string<char> &>::check(a[3], level))
-            && (n <= 4 || rosetta_tcl::Param<const std::__cxx11::basic_string<char> &>::check(a[4], level))) {
+    }
+    rosetta_tcl::no_overload(call, "    child cell:int slot:int -> int\n");
+}
+Tcl_Obj* rosetta_function_2790(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::detail::OrthantCellTree>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->is_leaf(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    is_leaf cell:int -> bool\n");
+}
+Tcl_Obj* rosetta_function_2791(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 2 && n <= 2 && call.match()) {
             if (n == 2) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                std::unique_ptr<datamunge::AgglomerativeClustering> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::AgglomerativeClustering(p0.get(), p1.get()));
-                rosetta_tcl::adopt<datamunge::AgglomerativeClustering>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
+                rosetta_tcl::Param<int> p0(a[0]);
+                rosetta_tcl::Param<int> p1(a[1]);
+                auto* native = rosetta_tcl::native<datamunge::fda::detail::OrthantCellTree>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->ensure_child(p0.get(), p1.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
             }
-            if (n == 3) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                std::unique_ptr<datamunge::AgglomerativeClustering> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::AgglomerativeClustering(p0.get(), p1.get(), p2.get()));
-                rosetta_tcl::adopt<datamunge::AgglomerativeClustering>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
+        }
+    }
+    rosetta_tcl::no_overload(call, "    ensure_child cell:int slot:int -> int\n");
+}
+Tcl_Obj* rosetta_function_2792(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 2 && n <= 2 && call.match()) {
+            if (n == 2) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                rosetta_tcl::Param<int> p1(a[1]);
+                auto* native = rosetta_tcl::native<datamunge::fda::detail::OrthantCellTree>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->child_box(p0.get(), p1.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
             }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    child_box cell:int slot:int -> list {list of double list of double}\n");
+}
+Tcl_Obj* rosetta_function_2793(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 2 && n <= 2 && call.match()) {
+            if (n == 2) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                rosetta_tcl::Param<const std::vector<double> &> p1(a[1]);
+                auto* native = rosetta_tcl::native<datamunge::fda::detail::OrthantCellTree>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->slot_for(p0.get(), p1.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    slot_for cell:int point:list of double -> int\n");
+}
+Tcl_Obj* rosetta_function_2794(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 2 && n <= 2 && call.match()) {
+            if (n == 2) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                rosetta_tcl::Param<const std::vector<double> &> p1(a[1]);
+                auto* native = rosetta_tcl::native<datamunge::fda::detail::OrthantCellTree>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->contains(p0.get(), p1.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    contains cell:int point:list of double -> bool\n");
+}
+Tcl_Obj* rosetta_function_2795(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::detail::OrthantCellTree>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->locate(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    locate point:list of double -> int\n");
+}
+Tcl_Obj* rosetta_function_2796(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::detail::OrthantCellTree>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->cells_at_depth(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    cells_at_depth depth:int -> list of int\n");
+}
+Tcl_Obj* rosetta_function_2797(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 4 && n <= 4 && call.match()) {
             if (n == 4) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p3(a[3]);
-                std::unique_ptr<datamunge::AgglomerativeClustering> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::AgglomerativeClustering(p0.get(), p1.get(), p2.get(), p3.get()));
-                rosetta_tcl::adopt<datamunge::AgglomerativeClustering>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-            if (n == 5) {
-                rosetta_tcl::Param<const datamunge::DataFrame &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                rosetta_tcl::Param<unsigned long> p2(a[2]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p3(a[3]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p4(a[4]);
-                std::unique_ptr<datamunge::AgglomerativeClustering> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::AgglomerativeClustering(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()));
-                rosetta_tcl::adopt<datamunge::AgglomerativeClustering>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    ::datamunge::AgglomerativeClustering new data:DataFrame feature_columns:list of string \?n_clusters:unsigned int\? \?linkage:string\? \?metric:string\?\n    ::datamunge::AgglomerativeClustering new data:DataFrame encoded_feature_columns:string \?n_clusters:unsigned int\? \?linkage:string\? \?metric:string\?\n");
-}
-Tcl_Obj* rosetta_function_2681(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->directed(); }, call.self, rosetta_tcl::Return::automatic);
+                rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
+                rosetta_tcl::Param<const std::vector<double> &> p1(a[1]);
+                rosetta_tcl::Param<const std::vector<double> &> p2(a[2]);
+                rosetta_tcl::Param<const std::vector<double> &> p3(a[3]);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return ::datamunge::fda::detail::OrthantCellTree::overlaps(p0.get(), p1.get(), p2.get(), p3.get()); }, nullptr, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    directed -> bool\n");
+    rosetta_tcl::no_overload(call, "    overlaps lo:list of double hi:list of double blo:list of double bhi:list of double -> bool\n");
 }
-Tcl_Obj* rosetta_function_2682(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->empty(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    empty -> bool\n");
-}
-Tcl_Obj* rosetta_function_2683(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->vertex_count(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    vertex_count -> unsigned int\n");
-}
-Tcl_Obj* rosetta_function_2684(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->edge_count(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    edge_count -> unsigned int\n");
-}
-Tcl_Obj* rosetta_function_2685(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->clear(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    clear\n");
-}
-Tcl_Obj* rosetta_function_2686(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 1 && n <= 1 && call.match()) {
-            if (n == 1) {
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->add_vertex(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    add_vertex vertex:string -> bool\n");
-}
-Tcl_Obj* rosetta_function_2687(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 1 && n <= 1 && call.match()) {
-            if (n == 1) {
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->remove_vertex(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    remove_vertex vertex:string -> bool\n");
-}
-Tcl_Obj* rosetta_function_2688(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 1 && n <= 1 && call.match()) {
-            if (n == 1) {
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->has_vertex(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    has_vertex vertex:string -> bool\n");
-}
-Tcl_Obj* rosetta_function_2689(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_function_2798(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     for (int level = 2; level < 3; ++level) {
         if (n >= 3 && n <= 3 && call.match()) {
             if (n == 3) {
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                rosetta_tcl::Param<const double &> p2(a[2]);
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->add_edge(p0.get(), p1.get(), p2.get()); }, call.self, rosetta_tcl::Return::automatic);
+                rosetta_tcl::Param<int> p0(a[0]);
+                rosetta_tcl::Param<const std::vector<double> &> p1(a[1]);
+                rosetta_tcl::Param<const std::vector<double> &> p2(a[2]);
+                auto* native = rosetta_tcl::native<datamunge::fda::detail::OrthantCellTree>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->covered_to_depth(p0.get(), p1.get(), p2.get()); }, call.self, rosetta_tcl::Return::automatic);
                 return result;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    add_edge src:string dst:string weight:double -> bool\n");
+    rosetta_tcl::no_overload(call, "    covered_to_depth target_depth:int blo:list of double bhi:list of double -> bool\n");
 }
-Tcl_Obj* rosetta_function_2690(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 2 && n <= 2 && call.match()) {
-            if (n == 2) {
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->remove_edge(p0.get(), p1.get()); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    remove_edge src:string dst:string -> bool\n");
-}
-Tcl_Obj* rosetta_function_2691(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 2 && n <= 2 && call.match()) {
-            if (n == 2) {
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->has_edge(p0.get(), p1.get()); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    has_edge src:string dst:string -> bool\n");
-}
-Tcl_Obj* rosetta_function_2692(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 2 && n <= 2 && call.match()) {
-            if (n == 2) {
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->edge_weight(p0.get(), p1.get()); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    edge_weight src:string dst:string -> double\n");
-}
-Tcl_Obj* rosetta_function_2693(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->vertices(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    vertices -> list of string\n");
-}
-Tcl_Obj* rosetta_function_2694(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 1 && n <= 1 && call.match()) {
-            if (n == 1) {
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->neighbors(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    neighbors vertex:string -> list of string\n");
-}
-Tcl_Obj* rosetta_function_2695(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 1 && n <= 1 && call.match()) {
-            if (n == 1) {
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->dijkstra_distances(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    dijkstra_distances source:string -> list of list {string double}\n");
-}
-Tcl_Obj* rosetta_function_2696(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 1 && n <= 1 && call.match()) {
-            if (n == 1) {
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->bellman_ford_distances(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    bellman_ford_distances source:string -> list of list {string double}\n");
-}
-Tcl_Obj* rosetta_function_2697(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 1 && n <= 1 && call.match()) {
-            if (n == 1) {
-                rosetta_tcl::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->bellman_ford_has_negative_cycle(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    bellman_ford_has_negative_cycle source:string -> bool\n");
-}
-Tcl_Obj* rosetta_function_2698(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->minimum_spanning_tree(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    minimum_spanning_tree -> WeightedGraph\n");
-}
-Tcl_Obj* rosetta_function_2699(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->connected_components(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    connected_components -> list of list of string\n");
-}
-Tcl_Obj* rosetta_function_2700(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->strongly_connected_components(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    strongly_connected_components -> list of list of string\n");
-}
-Tcl_Obj* rosetta_function_2701(rosetta_tcl::Call& call) {
-    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
-    for (int level = 2; level < 3; ++level) {
-        if (n >= 0 && n <= 0 && call.match()) {
-            if (n == 0) {
-                auto* native = rosetta_tcl::native<datamunge::dstruct::WeightedGraph<std::string, double>>(call.self);
-                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->has_cycle(); }, call.self, rosetta_tcl::Return::automatic);
-                return result;
-            }
-        }
-    }
-    rosetta_tcl::no_overload(call, "    has_cycle -> bool\n");
-}
-Tcl_Obj* rosetta_class_268_construct(rosetta_tcl::Call& call) {
+Tcl_Obj* rosetta_class_287_construct(rosetta_tcl::Call& call) {
     const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
     rosetta_tcl::check_unconstructed(call);
-    for (int level = 0; level < 3; ++level) {
-        if (n >= 1 && n <= 1 && call.match()
-            && (n <= 0 || rosetta_tcl::Param<bool>::check(a[0], level))) {
-            if (n == 1) {
-                rosetta_tcl::Param<bool> p0(a[0]);
-                std::unique_ptr<datamunge::dstruct::WeightedGraph<std::string, double>> created;
-                rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::dstruct::WeightedGraph<std::string, double>(p0.get()));
-                rosetta_tcl::adopt<datamunge::dstruct::WeightedGraph<std::string, double>>(call, created.get(), director_part);
-                created.release();
-                return nullptr;
-            }
-        }
-        if (n >= 2 && n <= 2 && call.match()
-            && (n <= 0 || rosetta_tcl::Param<const std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>> &>::check(a[0], level))
-            && (n <= 1 || rosetta_tcl::Param<bool>::check(a[1], level))) {
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 2 && n <= 2 && call.match()) {
             if (n == 2) {
-                rosetta_tcl::Param<const std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>> &> p0(a[0]);
-                rosetta_tcl::Param<bool> p1(a[1]);
-                std::unique_ptr<datamunge::dstruct::WeightedGraph<std::string, double>> created;
+                rosetta_tcl::Param<std::vector<double>> p0(a[0]);
+                rosetta_tcl::Param<std::vector<double>> p1(a[1]);
+                std::unique_ptr<datamunge::fda::detail::OrthantCellTree> created;
                 rosetta_tcl::Director* director_part = nullptr;
-                created.reset(new datamunge::dstruct::WeightedGraph<std::string, double>(p0.get(), p1.get()));
-                rosetta_tcl::adopt<datamunge::dstruct::WeightedGraph<std::string, double>>(call, created.get(), director_part);
+                created.reset(new datamunge::fda::detail::OrthantCellTree(p0.get(), p1.get()));
+                rosetta_tcl::adopt<datamunge::fda::detail::OrthantCellTree>(call, created.get(), director_part);
                 created.release();
                 return nullptr;
             }
         }
     }
-    rosetta_tcl::no_overload(call, "    ::datamunge::WeightedGraph new directed:bool\n    ::datamunge::WeightedGraph new vertices:list of string directed:bool\n");
+    rosetta_tcl::no_overload(call, "    ::datamunge::OrthantCellTree new lo:list of double hi:list of double\n");
+}
+Tcl_Obj* rosetta_function_2799(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->dimensions(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    dimensions -> unsigned int\n");
+}
+Tcl_Obj* rosetta_function_2800(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->cell_count(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    cell_count -> int\n");
+}
+Tcl_Obj* rosetta_function_2801(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->root(); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    root -> int\n");
+}
+Tcl_Obj* rosetta_function_2802(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->parent(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    parent cell:int -> int\n");
+}
+Tcl_Obj* rosetta_function_2803(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 2 && n <= 2 && call.match()) {
+            if (n == 2) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                rosetta_tcl::Param<int> p1(a[1]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->child(p0.get(), p1.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    child cell:int slot:int -> int\n");
+}
+Tcl_Obj* rosetta_function_2804(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->depth(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    depth cell:int -> int\n");
+}
+Tcl_Obj* rosetta_function_2805(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->cell_min(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    cell_min cell:int -> list of double\n");
+}
+Tcl_Obj* rosetta_function_2806(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->cell_max(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    cell_max cell:int -> list of double\n");
+}
+Tcl_Obj* rosetta_function_2807(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->locate(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    locate point:list of double -> int\n");
+}
+Tcl_Obj* rosetta_function_2808(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->has_spline(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    has_spline cell:int -> bool\n");
+}
+Tcl_Obj* rosetta_function_2809(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->spline(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    spline cell:int -> TensorBSpline\n");
+}
+Tcl_Obj* rosetta_function_2810(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 2 && n <= 2 && call.match()) {
+            if (n == 2) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                rosetta_tcl::Param<datamunge::fda::TensorBSpline> p1(a[1]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->set_spline(p0.get(), p1.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    set_spline cell:int spline:TensorBSpline\n");
+}
+Tcl_Obj* rosetta_function_2811(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->clear_spline(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    clear_spline cell:int\n");
+}
+Tcl_Obj* rosetta_function_2812(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->subdivide(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    subdivide cell:int -> list of int\n");
+}
+Tcl_Obj* rosetta_function_2813(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 0; level < 3; ++level) {
+        if (n >= 2 && n <= 2 && call.match()
+            && (n <= 0 || rosetta_tcl::Param<int>::check(a[0], level))
+            && (n <= 1 || rosetta_tcl::Param<int>::check(a[1], level))) {
+            if (n == 2) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                rosetta_tcl::Param<int> p1(a[1]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->refine(p0.get(), p1.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+        if (n >= 3 && n <= 3 && call.match()
+            && (n <= 0 || rosetta_tcl::Param<int>::check(a[0], level))
+            && (n <= 1 || rosetta_tcl::Param<int>::check(a[1], level))
+            && (n <= 2 || rosetta_tcl::Param<datamunge::fda::TensorBSpline>::check(a[2], level))) {
+            if (n == 3) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                rosetta_tcl::Param<int> p1(a[1]);
+                rosetta_tcl::Param<datamunge::fda::TensorBSpline> p2(a[2]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->refine(p0.get(), p1.get(), p2.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    refine cell:int slot:int -> int\n    refine cell:int slot:int spline:TensorBSpline -> int\n");
+}
+Tcl_Obj* rosetta_function_2814(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 0; level < 3; ++level) {
+        if (n >= 3 && n <= 3 && call.match()
+            && (n <= 0 || rosetta_tcl::Param<const std::vector<double> &>::check(a[0], level))
+            && (n <= 1 || rosetta_tcl::Param<const std::vector<double> &>::check(a[1], level))
+            && (n <= 2 || rosetta_tcl::Param<int>::check(a[2], level))) {
+            if (n == 3) {
+                rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
+                rosetta_tcl::Param<const std::vector<double> &> p1(a[1]);
+                rosetta_tcl::Param<int> p2(a[2]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->refine_region(p0.get(), p1.get(), p2.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+        if (n >= 4 && n <= 4 && call.match()
+            && (n <= 0 || rosetta_tcl::Param<const std::vector<double> &>::check(a[0], level))
+            && (n <= 1 || rosetta_tcl::Param<const std::vector<double> &>::check(a[1], level))
+            && (n <= 2 || rosetta_tcl::Param<int>::check(a[2], level))
+            && (n <= 3 || rosetta_tcl::Param<const std::function<std::optional<datamunge::fda::TensorBSpline> (const std::vector<double> &, const std::vector<double> &)> &>::check(a[3], level))) {
+            if (n == 4) {
+                rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
+                rosetta_tcl::Param<const std::vector<double> &> p1(a[1]);
+                rosetta_tcl::Param<int> p2(a[2]);
+                rosetta_tcl::Param<const std::function<std::optional<datamunge::fda::TensorBSpline> (const std::vector<double> &, const std::vector<double> &)> &> p3(a[3]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->refine_region(p0.get(), p1.get(), p2.get(), p3.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    refine_region region_min:list of double region_max:list of double depth:int\n    refine_region region_min:list of double region_max:list of double depth:int factory:command prefix (called with list of double list of double, returns TensorBSpline or {})\n");
+}
+Tcl_Obj* rosetta_function_2815(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 4 && n <= 5 && call.match()) {
+            if (n == 4) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                rosetta_tcl::Param<std::vector<datamunge::fda::BSplineBasis>> p1(a[1]);
+                rosetta_tcl::Param<const std::vector<std::vector<double>> &> p2(a[2]);
+                rosetta_tcl::Param<const std::vector<double> &> p3(a[3]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->fit_cell(p0.get(), p1.get(), p2.get(), p3.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+            if (n == 5) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                rosetta_tcl::Param<std::vector<datamunge::fda::BSplineBasis>> p1(a[1]);
+                rosetta_tcl::Param<const std::vector<std::vector<double>> &> p2(a[2]);
+                rosetta_tcl::Param<const std::vector<double> &> p3(a[3]);
+                rosetta_tcl::Param<const datamunge::fda::SplineSolveOptions &> p4(a[4]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->fit_cell(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    fit_cell cell:int bases:list of BSplineBasis points:list of list of double values:list of double \?options:SplineSolveOptions\?\n");
+}
+Tcl_Obj* rosetta_function_2816(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 5 && n <= 7 && call.match()) {
+            if (n == 5) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                rosetta_tcl::Param<std::vector<datamunge::fda::BSplineBasis>> p1(a[1]);
+                rosetta_tcl::Param<const std::vector<std::vector<double>> &> p2(a[2]);
+                rosetta_tcl::Param<const std::vector<double> &> p3(a[3]);
+                rosetta_tcl::Param<const std::vector<double> &> p4(a[4]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->fit_cell_penalized(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+            if (n == 6) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                rosetta_tcl::Param<std::vector<datamunge::fda::BSplineBasis>> p1(a[1]);
+                rosetta_tcl::Param<const std::vector<std::vector<double>> &> p2(a[2]);
+                rosetta_tcl::Param<const std::vector<double> &> p3(a[3]);
+                rosetta_tcl::Param<const std::vector<double> &> p4(a[4]);
+                rosetta_tcl::Param<int> p5(a[5]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->fit_cell_penalized(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+            if (n == 7) {
+                rosetta_tcl::Param<int> p0(a[0]);
+                rosetta_tcl::Param<std::vector<datamunge::fda::BSplineBasis>> p1(a[1]);
+                rosetta_tcl::Param<const std::vector<std::vector<double>> &> p2(a[2]);
+                rosetta_tcl::Param<const std::vector<double> &> p3(a[3]);
+                rosetta_tcl::Param<const std::vector<double> &> p4(a[4]);
+                rosetta_tcl::Param<int> p5(a[5]);
+                rosetta_tcl::Param<const datamunge::fda::SplineSolveOptions &> p6(a[6]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->fit_cell_penalized(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    fit_cell_penalized cell:int bases:list of BSplineBasis points:list of list of double values:list of double lambdas:list of double \?order:int\? \?options:SplineSolveOptions\?\n");
+}
+Tcl_Obj* rosetta_function_2817(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<const std::vector<double> &> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->evaluate(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    evaluate point:list of double -> double\n");
+}
+Tcl_Obj* rosetta_function_2818(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<const std::vector<std::vector<double>> &> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->evaluate_points(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    evaluate_points points:list of list of double -> list of double\n");
+}
+Tcl_Obj* rosetta_function_2819(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 1 && n <= 1 && call.match()) {
+            if (n == 1) {
+                rosetta_tcl::Param<const std::vector<std::vector<double>> &> p0(a[0]);
+                auto* native = rosetta_tcl::native<datamunge::fda::HierarchicalBSpline>(call.self);
+                Tcl_Obj* result = rosetta_tcl::call([&]() -> decltype(auto) { return native->evaluate_grid(p0.get()); }, call.self, rosetta_tcl::Return::automatic);
+                return result;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    evaluate_grid axes:list of list of double -> list of double\n");
+}
+Tcl_Obj* rosetta_class_289_construct(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    rosetta_tcl::check_unconstructed(call);
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 2 && n <= 2 && call.match()) {
+            if (n == 2) {
+                rosetta_tcl::Param<std::vector<double>> p0(a[0]);
+                rosetta_tcl::Param<std::vector<double>> p1(a[1]);
+                std::unique_ptr<datamunge::fda::HierarchicalBSpline> created;
+                rosetta_tcl::Director* director_part = nullptr;
+                created.reset(new datamunge::fda::HierarchicalBSpline(p0.get(), p1.get()));
+                rosetta_tcl::adopt<datamunge::fda::HierarchicalBSpline>(call, created.get(), director_part);
+                created.release();
+                return nullptr;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    ::datamunge::HierarchicalBSpline new domain_min:list of double domain_max:list of double\n");
+}
+Tcl_Obj* rosetta_field_984_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::sim::TaskOutput>(self);
+    return rosetta_tcl::result<decltype((native->observations))>(native->observations, self, rosetta_tcl::Return::automatic);
+}
+Tcl_Obj* rosetta_field_984_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "observations", rosetta_field_984_get, nullptr);
+}
+Tcl_Obj* rosetta_field_985_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::sim::TaskOutput>(self);
+    return rosetta_tcl::result<decltype((native->rewards))>(native->rewards, self, rosetta_tcl::Return::automatic);
+}
+Tcl_Obj* rosetta_field_985_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "rewards", rosetta_field_985_get, nullptr);
+}
+Tcl_Obj* rosetta_field_986_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::sim::TaskOutput>(self);
+    return rosetta_tcl::result<decltype((native->terminated))>(native->terminated, self, rosetta_tcl::Return::automatic);
+}
+Tcl_Obj* rosetta_field_986_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "terminated", rosetta_field_986_get, nullptr);
+}
+Tcl_Obj* rosetta_field_987_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::sim::TaskOutput>(self);
+    return rosetta_tcl::result<decltype((native->truncated))>(native->truncated, self, rosetta_tcl::Return::automatic);
+}
+Tcl_Obj* rosetta_field_987_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "truncated", rosetta_field_987_get, nullptr);
+}
+Tcl_Obj* rosetta_field_988_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::sim::TaskOutput>(self);
+    return rosetta_tcl::result<decltype((native->final_observations))>(native->final_observations, self, rosetta_tcl::Return::automatic);
+}
+Tcl_Obj* rosetta_field_988_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "final_observations", rosetta_field_988_get, nullptr);
+}
+Tcl_Obj* rosetta_field_989_get(rosetta_tcl::Instance* self) {
+    auto* native = rosetta_tcl::native<datamunge::sim::TaskOutput>(self);
+    return rosetta_tcl::result<decltype((native->final_valid))>(native->final_valid, self, rosetta_tcl::Return::automatic);
+}
+Tcl_Obj* rosetta_field_989_method(rosetta_tcl::Call& call) {
+    return rosetta_tcl::field_access(call, "final_valid", rosetta_field_989_get, nullptr);
+}
+Tcl_Obj* rosetta_class_293_construct(rosetta_tcl::Call& call) {
+    const rosetta_tcl::Size n = call.n; Tcl_Obj* const* a = call.a; (void)n; (void)a;
+    rosetta_tcl::check_unconstructed(call);
+    for (int level = 2; level < 3; ++level) {
+        if (n >= 0 && n <= 0 && call.match()) {
+            if (n == 0) {
+                std::unique_ptr<datamunge::sim::TaskOutput> created;
+                rosetta_tcl::Director* director_part = nullptr;
+                created.reset(new datamunge::sim::TaskOutput());
+                rosetta_tcl::adopt<datamunge::sim::TaskOutput>(call, created.get(), director_part);
+                created.release();
+                return nullptr;
+            }
+        }
+    }
+    rosetta_tcl::no_overload(call, "    ::datamunge::TaskOutput new\n");
 }
 } // namespace ROSETTA_TCL_MODULE

@@ -2,6 +2,7 @@
 /// @file bisection.hpp
 /// @brief Finite-value bisection with separate position/residual tolerances and bracket traces.
 #include <datamunge/algorithms/root_result.hpp>
+#include <datamunge/algorithms/bisection.h>
 #include <cstddef>
 #include <functional>
 #include <limits>

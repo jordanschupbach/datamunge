@@ -47,7 +47,7 @@ classdef LLE < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2538, false, varargin{:});
+      __datamunge__(-2, obj, 2964, false, varargin{:});
     end
     function r = feature_names (obj)
       % feature_names  C++ datamunge::LLE::feature_names.
@@ -58,7 +58,7 @@ classdef LLE < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::LLE::feature_names() const
-      r = __datamunge__(2527, obj);
+      r = __datamunge__(2953, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::LLE::observations.
@@ -69,7 +69,7 @@ classdef LLE < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::LLE::observations() const
-      r = __datamunge__(2528, obj);
+      r = __datamunge__(2954, obj);
     end
     function r = n_components (obj)
       % n_components  C++ datamunge::LLE::n_components.
@@ -80,7 +80,7 @@ classdef LLE < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::LLE::n_components() const
-      r = __datamunge__(2529, obj);
+      r = __datamunge__(2955, obj);
     end
     function r = kept_row_indices (obj)
       % kept_row_indices  C++ datamunge::LLE::kept_row_indices.
@@ -91,7 +91,7 @@ classdef LLE < datamunge.NativeObject
       %     r  integer vector
       %
       %   C++: std::vector<std::size_t> datamunge::LLE::kept_row_indices() const
-      r = __datamunge__(2530, obj);
+      r = __datamunge__(2956, obj);
     end
     function r = eigenvalues (obj)
       % eigenvalues  C++ datamunge::LLE::eigenvalues.
@@ -102,7 +102,7 @@ classdef LLE < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LLE::eigenvalues() const
-      r = __datamunge__(2531, obj);
+      r = __datamunge__(2957, obj);
     end
     function r = dimension (obj, index)
       % dimension  C++ datamunge::LLE::dimension.
@@ -116,7 +116,7 @@ classdef LLE < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LLE::dimension(std::size_t index) const
-      r = __datamunge__(2532, obj, index);
+      r = __datamunge__(2958, obj, index);
     end
     function r = embedding_frame (obj)
       % embedding_frame  C++ datamunge::LLE::embedding_frame.
@@ -127,7 +127,7 @@ classdef LLE < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::LLE::embedding_frame() const
-      r = __datamunge__(2533, obj);
+      r = __datamunge__(2959, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::LLE::summary.
@@ -138,7 +138,7 @@ classdef LLE < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::LLE::summary() const
-      r = __datamunge__(2534, obj);
+      r = __datamunge__(2960, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::LLE::print_summary.
@@ -146,7 +146,7 @@ classdef LLE < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::LLE::print_summary() const
-      __datamunge__(2535, obj);
+      __datamunge__(2961, obj);
     end
     function r = plot_embedding (obj, varargin)
       % plot_embedding  C++ datamunge::LLE::plot_embedding.
@@ -163,7 +163,7 @@ classdef LLE < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::LLE::plot_embedding(std::size_t dimension_x = 0, std::size_t dimension_y = 1) const
-      r = __datamunge__(2536, obj, varargin{:});
+      r = __datamunge__(2962, obj, varargin{:});
     end
     function r = plot_embedding_grouped (obj, varargin)
       % plot_embedding_grouped  C++ datamunge::LLE::plot_embedding_grouped.
@@ -181,7 +181,7 @@ classdef LLE < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::LLE::plot_embedding_grouped(const std::vector<std::string> & group_labels, std::size_t dimension_x = 0, std::size_t dimension_y = 1) const
-      r = __datamunge__(2537, obj, varargin{:});
+      r = __datamunge__(2963, obj, varargin{:});
     end
   end
 end

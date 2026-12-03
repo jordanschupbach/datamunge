@@ -28,7 +28,7 @@ public class MAP extends NativeObject {
     @SuppressWarnings("this-escape")
     public MAP() {
         super(RAW);
-        Rosetta.construct(this, MAP.class, false, 450);
+        Rosetta.construct(this, MAP.class, false, 755);
     }
 
     /**
@@ -41,7 +41,7 @@ public class MAP extends NativeObject {
     @SuppressWarnings("this-escape")
     public MAP(MAPOptions options) {
         super(RAW);
-        Rosetta.construct(this, MAP.class, false, 450, options);
+        Rosetta.construct(this, MAP.class, false, 755, options);
     }
 
     /**
@@ -55,7 +55,7 @@ public class MAP extends NativeObject {
      * @return the result
      */
     public double optimize(DifferentiableFunction logPosterior, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(448, this, logPosterior, coordinates);
+        final Object rosettaResult = Rosetta.call(753, this, logPosterior, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -68,6 +68,6 @@ public class MAP extends NativeObject {
      * @return The stored options.
      */
     public MAPOptions options() {
-        return Rosetta.asObject(Rosetta.call(449, this), MAPOptions.class);
+        return Rosetta.asObject(Rosetta.call(754, this), MAPOptions.class);
     }
 }

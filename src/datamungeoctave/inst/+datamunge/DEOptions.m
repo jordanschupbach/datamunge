@@ -41,55 +41,55 @@ classdef DEOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1428, false, varargin{:});
+      __datamunge__(-2, obj, 1736, false, varargin{:});
     end
     function v = get.population_size (obj)
-      v = __datamunge__(1412, obj);
+      v = __datamunge__(1720, obj);
     end
     function set.population_size (obj, v)
-      __datamunge__(1413, obj, v);
+      __datamunge__(1721, obj, v);
     end
     function v = get.max_generations (obj)
-      v = __datamunge__(1414, obj);
+      v = __datamunge__(1722, obj);
     end
     function set.max_generations (obj, v)
-      __datamunge__(1415, obj, v);
+      __datamunge__(1723, obj, v);
     end
     function v = get.differential_weight (obj)
-      v = __datamunge__(1416, obj);
+      v = __datamunge__(1724, obj);
     end
     function set.differential_weight (obj, v)
-      __datamunge__(1417, obj, v);
+      __datamunge__(1725, obj, v);
     end
     function v = get.crossover_rate (obj)
-      v = __datamunge__(1418, obj);
+      v = __datamunge__(1726, obj);
     end
     function set.crossover_rate (obj, v)
-      __datamunge__(1419, obj, v);
+      __datamunge__(1727, obj, v);
     end
     function v = get.mutation_strategy (obj)
-      v = __datamunge__(1420, obj);
+      v = __datamunge__(1728, obj);
     end
     function set.mutation_strategy (obj, v)
-      __datamunge__(1421, obj, v);
+      __datamunge__(1729, obj, v);
     end
     function v = get.crossover_strategy (obj)
-      v = __datamunge__(1422, obj);
+      v = __datamunge__(1730, obj);
     end
     function set.crossover_strategy (obj, v)
-      __datamunge__(1423, obj, v);
+      __datamunge__(1731, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1424, obj);
+      v = __datamunge__(1732, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1425, obj, v);
+      __datamunge__(1733, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1426, obj);
+      v = __datamunge__(1734, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1427, obj, v);
+      __datamunge__(1735, obj, v);
     end
   end
 end

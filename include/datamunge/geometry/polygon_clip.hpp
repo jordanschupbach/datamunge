@@ -1,6 +1,8 @@
 #pragma once
 
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/geometry/point2d.hpp>
+#include <datamunge/geometry/polygon_clip.h>
 #include <datamunge/geometry/segment_intersection.hpp>
 
 #include <cstddef>
@@ -10,7 +12,7 @@ namespace datamunge::geometry {
 
 namespace detail {
 inline bool inside_clip_edge(const Point2D& p, const Point2D& edge_a, const Point2D& edge_b) {
-    return cross(edge_a, edge_b, p) >= 0.0;
+    return datamunge_geometry_inside_clip_edge({p.x, p.y}, {edge_a.x, edge_a.y}, {edge_b.x, edge_b.y}) != 0;
 }
 } // namespace detail
 
@@ -22,35 +24,17 @@ inline bool inside_clip_edge(const Point2D& p, const Point2D& edge_a, const Poin
 ///        produces a wrong (or empty) result rather than an error. Returns an empty polygon
 ///        if the two don't overlap at all.
 [[nodiscard]] inline std::vector<Point2D> clip_polygon(const std::vector<Point2D>& subject, const std::vector<Point2D>& clip) {
-    std::vector<Point2D> output = subject;
-    const std::size_t clip_n = clip.size();
-
-    for (std::size_t i = 0; i < clip_n && !output.empty(); ++i) {
-        const Point2D& edge_a = clip[i];
-        const Point2D& edge_b = clip[(i + 1) % clip_n];
-
-        const std::vector<Point2D> input = output;
-        output.clear();
-        const std::size_t n = input.size();
-        for (std::size_t j = 0; j < n; ++j) {
-            const Point2D& current = input[j];
-            const Point2D& prev = input[(j + n - 1) % n];
-            const bool current_inside = detail::inside_clip_edge(current, edge_a, edge_b);
-            const bool prev_inside = detail::inside_clip_edge(prev, edge_a, edge_b);
-
-            if (current_inside) {
-                if (!prev_inside) {
-                    Point2D intersection;
-                    if (line_intersection_point(prev, current, edge_a, edge_b, intersection)) output.push_back(intersection);
-                }
-                output.push_back(current);
-            } else if (prev_inside) {
-                Point2D intersection;
-                if (line_intersection_point(prev, current, edge_a, edge_b, intersection)) output.push_back(intersection);
-            }
-        }
-    }
-
+    static_assert(sizeof(Point2D) == sizeof(datamunge_geometry_Point2D));
+    datamunge_geometry_Point2D* out = nullptr;
+    std::size_t n = 0;
+    base::check(datamunge_geometry_clip_polygon(reinterpret_cast<const datamunge_geometry_Point2D*>(subject.data()),
+                                                subject.size(),
+                                                reinterpret_cast<const datamunge_geometry_Point2D*>(clip.data()),
+                                                clip.size(), &out, &n));
+    base::CBuffer<datamunge_geometry_Point2D> owned(out);
+    std::vector<Point2D> output;
+    output.reserve(n);
+    for (std::size_t i = 0; i < n; ++i) output.push_back(Point2D{out[i].x, out[i].y});
     return output;
 }
 

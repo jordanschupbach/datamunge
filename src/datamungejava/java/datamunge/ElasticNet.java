@@ -32,7 +32,7 @@ public class ElasticNet extends NativeObject {
     @SuppressWarnings("this-escape")
     public ElasticNet(DataFrame data, String formula) {
         super(RAW);
-        Rosetta.construct(this, ElasticNet.class, false, 2402, data, formula);
+        Rosetta.construct(this, ElasticNet.class, false, 2821, data, formula);
     }
 
     /**
@@ -49,7 +49,7 @@ public class ElasticNet extends NativeObject {
     @SuppressWarnings("this-escape")
     public ElasticNet(DataFrame data, String formula, double alpha) {
         super(RAW);
-        Rosetta.construct(this, ElasticNet.class, false, 2402, data, formula, alpha);
+        Rosetta.construct(this, ElasticNet.class, false, 2821, data, formula, alpha);
     }
 
     /**
@@ -67,7 +67,7 @@ public class ElasticNet extends NativeObject {
     @SuppressWarnings("this-escape")
     public ElasticNet(DataFrame data, String formula, double alpha, double lambda) {
         super(RAW);
-        Rosetta.construct(this, ElasticNet.class, false, 2402, data, formula, alpha, lambda);
+        Rosetta.construct(this, ElasticNet.class, false, 2821, data, formula, alpha, lambda);
     }
 
     /**
@@ -86,7 +86,7 @@ public class ElasticNet extends NativeObject {
     @SuppressWarnings("this-escape")
     public ElasticNet(DataFrame data, String formula, double alpha, double lambda, long nLambda) {
         super(RAW);
-        Rosetta.construct(this, ElasticNet.class, false, 2402, data, formula, alpha, lambda, nLambda);
+        Rosetta.construct(this, ElasticNet.class, false, 2821, data, formula, alpha, lambda, nLambda);
     }
 
     /**
@@ -106,7 +106,7 @@ public class ElasticNet extends NativeObject {
     @SuppressWarnings("this-escape")
     public ElasticNet(DataFrame data, String formula, double alpha, double lambda, long nLambda, long cvFolds) {
         super(RAW);
-        Rosetta.construct(this, ElasticNet.class, false, 2402, data, formula, alpha, lambda, nLambda, cvFolds);
+        Rosetta.construct(this, ElasticNet.class, false, 2821, data, formula, alpha, lambda, nLambda, cvFolds);
     }
 
     /**
@@ -127,7 +127,7 @@ public class ElasticNet extends NativeObject {
     @SuppressWarnings("this-escape")
     public ElasticNet(DataFrame data, String formula, double alpha, double lambda, long nLambda, long cvFolds, boolean standardize) {
         super(RAW);
-        Rosetta.construct(this, ElasticNet.class, false, 2402, data, formula, alpha, lambda, nLambda, cvFolds, standardize);
+        Rosetta.construct(this, ElasticNet.class, false, 2821, data, formula, alpha, lambda, nLambda, cvFolds, standardize);
     }
 
     /**
@@ -147,7 +147,7 @@ public class ElasticNet extends NativeObject {
     @SuppressWarnings("this-escape")
     public ElasticNet(DataFrame data, String formula, double alpha, double lambda, long nLambda, long cvFolds, boolean standardize, long seed) {
         super(RAW);
-        Rosetta.construct(this, ElasticNet.class, false, 2402, data, formula, alpha, lambda, nLambda, cvFolds, standardize, seed);
+        Rosetta.construct(this, ElasticNet.class, false, 2821, data, formula, alpha, lambda, nLambda, cvFolds, standardize, seed);
     }
 
     /**
@@ -158,7 +158,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public String formulaText() {
-        return Rosetta.asString(Rosetta.call(2379, this));
+        return Rosetta.asString(Rosetta.call(2796, this));
     }
 
     /**
@@ -169,7 +169,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public boolean hasIntercept() {
-        return Rosetta.asBoolean(Rosetta.call(2380, this));
+        return Rosetta.asBoolean(Rosetta.call(2797, this));
     }
 
     /**
@@ -180,7 +180,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public List<String> predictorNames() {
-        return Rosetta.asList(Rosetta.call(2381, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2798, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -191,7 +191,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2382, this));
+        return Rosetta.asLong(Rosetta.call(2799, this));
     }
 
     /**
@@ -202,7 +202,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public double alpha() {
-        return Rosetta.asDouble(Rosetta.call(2383, this));
+        return Rosetta.asDouble(Rosetta.call(2800, this));
     }
 
     /**
@@ -214,7 +214,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public double lambda() {
-        return Rosetta.asDouble(Rosetta.call(2384, this));
+        return Rosetta.asDouble(Rosetta.call(2801, this));
     }
 
     /**
@@ -225,7 +225,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public boolean lambdaWasSelected() {
-        return Rosetta.asBoolean(Rosetta.call(2385, this));
+        return Rosetta.asBoolean(Rosetta.call(2802, this));
     }
 
     /**
@@ -236,7 +236,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public double[] lambdaPath() {
-        return Rosetta.asDoubles(Rosetta.call(2386, this));
+        return Rosetta.asDoubles(Rosetta.call(2803, this));
     }
 
     /**
@@ -247,7 +247,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public double[] cvMeanSquaredError() {
-        return Rosetta.asDoubles(Rosetta.call(2387, this));
+        return Rosetta.asDoubles(Rosetta.call(2804, this));
     }
 
     /**
@@ -258,7 +258,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public double[] coefficients() {
-        return Rosetta.asDoubles(Rosetta.call(2388, this));
+        return Rosetta.asDoubles(Rosetta.call(2805, this));
     }
 
     /**
@@ -269,7 +269,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public double intercept() {
-        return Rosetta.asDouble(Rosetta.call(2389, this));
+        return Rosetta.asDouble(Rosetta.call(2806, this));
     }
 
     /**
@@ -280,7 +280,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public long nonZeroCoefficients() {
-        return Rosetta.asLong(Rosetta.call(2390, this));
+        return Rosetta.asLong(Rosetta.call(2807, this));
     }
 
     /**
@@ -291,7 +291,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public double[] fittedValues() {
-        return Rosetta.asDoubles(Rosetta.call(2391, this));
+        return Rosetta.asDoubles(Rosetta.call(2808, this));
     }
 
     /**
@@ -302,7 +302,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public double[] residuals() {
-        return Rosetta.asDoubles(Rosetta.call(2392, this));
+        return Rosetta.asDoubles(Rosetta.call(2809, this));
     }
 
     /**
@@ -313,7 +313,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public double rSquared() {
-        return Rosetta.asDouble(Rosetta.call(2393, this));
+        return Rosetta.asDouble(Rosetta.call(2810, this));
     }
 
     /**
@@ -324,7 +324,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public double rmse() {
-        return Rosetta.asDouble(Rosetta.call(2394, this));
+        return Rosetta.asDouble(Rosetta.call(2811, this));
     }
 
     /**
@@ -335,7 +335,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2395, this));
+        return Rosetta.asString(Rosetta.call(2812, this));
     }
 
     /**
@@ -344,7 +344,7 @@ public class ElasticNet extends NativeObject {
      * <p>C++: {@code void datamunge::ElasticNet::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2396, this);
+        Rosetta.call(2813, this);
     }
 
     /**
@@ -356,7 +356,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public double[] predict(DataFrame newdata) {
-        return Rosetta.asDoubles(Rosetta.call(2397, this, newdata));
+        return Rosetta.asDoubles(Rosetta.call(2814, this, newdata));
     }
 
     /**
@@ -368,7 +368,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public RPlot plotCoefficientPath() {
-        return Rosetta.asObject(Rosetta.call(2398, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2815, this), RPlot.class);
     }
 
     /**
@@ -380,7 +380,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public RPlot plotCvCurve() {
-        return Rosetta.asObject(Rosetta.call(2399, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2816, this), RPlot.class);
     }
 
     /**
@@ -391,7 +391,7 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public RPlot plotPredictedVsActual() {
-        return Rosetta.asObject(Rosetta.call(2400, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2817, this), RPlot.class);
     }
 
     /**
@@ -402,6 +402,28 @@ public class ElasticNet extends NativeObject {
      * @return the result
      */
     public RPlot plotResidualsVsFitted() {
-        return Rosetta.asObject(Rosetta.call(2401, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2818, this), RPlot.class);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::ElasticNet::plot_residuals() const}
+     *
+     * @return The plot.
+     */
+    public RPlot plotResiduals() {
+        return Rosetta.asObject(Rosetta.call(2819, this), RPlot.class);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * <p>C++: {@code datamunge::graphics::RLayout datamunge::ElasticNet::plot_diagnostics() const}
+     *
+     * @return The layout of the standard figures.
+     */
+    public RLayout plotDiagnostics() {
+        return Rosetta.asObject(Rosetta.call(2820, this), RLayout.class);
     }
 }

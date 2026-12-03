@@ -39,67 +39,67 @@ classdef ExponentialSmoothingOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1998, false, varargin{:});
+      __datamunge__(-2, obj, 2373, false, varargin{:});
     end
     function v = get.trend (obj)
-      v = __datamunge__(1978, obj);
+      v = __datamunge__(2353, obj);
     end
     function set.trend (obj, v)
-      __datamunge__(1979, obj, v);
+      __datamunge__(2354, obj, v);
     end
     function v = get.seasonal (obj)
-      v = __datamunge__(1980, obj);
+      v = __datamunge__(2355, obj);
     end
     function set.seasonal (obj, v)
-      __datamunge__(1981, obj, v);
+      __datamunge__(2356, obj, v);
     end
     function v = get.seasonal_period (obj)
-      v = __datamunge__(1982, obj);
+      v = __datamunge__(2357, obj);
     end
     function set.seasonal_period (obj, v)
-      __datamunge__(1983, obj, v);
+      __datamunge__(2358, obj, v);
     end
     function v = get.alpha (obj)
-      v = __datamunge__(1984, obj);
+      v = __datamunge__(2359, obj);
     end
     function set.alpha (obj, v)
-      __datamunge__(1985, obj, v);
+      __datamunge__(2360, obj, v);
     end
     function v = get.beta (obj)
-      v = __datamunge__(1986, obj);
+      v = __datamunge__(2361, obj);
     end
     function set.beta (obj, v)
-      __datamunge__(1987, obj, v);
+      __datamunge__(2362, obj, v);
     end
     function v = get.gamma (obj)
-      v = __datamunge__(1988, obj);
+      v = __datamunge__(2363, obj);
     end
     function set.gamma (obj, v)
-      __datamunge__(1989, obj, v);
+      __datamunge__(2364, obj, v);
     end
     function v = get.phi (obj)
-      v = __datamunge__(1990, obj);
+      v = __datamunge__(2365, obj);
     end
     function set.phi (obj, v)
-      __datamunge__(1991, obj, v);
+      __datamunge__(2366, obj, v);
     end
     function v = get.de_population_size (obj)
-      v = __datamunge__(1992, obj);
+      v = __datamunge__(2367, obj);
     end
     function set.de_population_size (obj, v)
-      __datamunge__(1993, obj, v);
+      __datamunge__(2368, obj, v);
     end
     function v = get.de_max_generations (obj)
-      v = __datamunge__(1994, obj);
+      v = __datamunge__(2369, obj);
     end
     function set.de_max_generations (obj, v)
-      __datamunge__(1995, obj, v);
+      __datamunge__(2370, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1996, obj);
+      v = __datamunge__(2371, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1997, obj, v);
+      __datamunge__(2372, obj, v);
     end
   end
 end

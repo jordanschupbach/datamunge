@@ -1,3 +1,10 @@
+#' Join types for DataFrame joins
+#'
+#' Names of the join kinds a DataFrame join accepts: `JoinType$Inner`, `JoinType$Left`,
+#' `JoinType$Right`, `JoinType$Full`, `JoinType$Semi` and `JoinType$Anti`.
+#'
+#' @format A named list of character strings.
+#' @md
 JoinType <- list(
   Inner = "inner",
   Left = "left",

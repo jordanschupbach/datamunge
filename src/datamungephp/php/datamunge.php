@@ -1183,6 +1183,58 @@ enum DataSeriesKind: int
 }
 
 /**
+ * One drawn layer of a plot (points, a line, bars, a box, a polygon, a label, or
+ * segments), as stored by RPlot's layer verbs and read back through Plot::series().
+ * Marker drawn at each point of a scatter layer. Shapes give a second, colour-free cue for
+ * groups (redundant encoding), so figures stay readable in greyscale and for colour-blind
+ * readers.
+ *
+ * The C++ enumeration `datamunge::graphics::MarkerShape`.
+ *
+ * A plain aggregate holding data coordinates and styling. Which fields matter depends on
+ * kind; each Kind value documents how it reads x, y, and the other fields. Layers are drawn
+ * in insertion order, after the reference lines, and every layer's coordinates widen the
+ * automatic axis ranges (bars also pull the y range down or up to 0). A nonempty label puts
+ * the layer in the automatic legend unless it is a Text layer. User code normally creates
+ * layers through RPlot verbs (points(), lines(), bars(), ...) and only reads this struct.
+ *
+ * **Example**
+ *
+ * ```
+ * auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0), "pts");
+ * const dm::graphics::DataSeries& s = plt.series()[0];
+ * std::print("{} {} {} {}\n", s.kind == dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
+ *            s.label, s.marker_size);  // true 2 pts 4
+ * ```
+ *
+ * **Example**
+ *
+ * ```
+ * auto p = dm::graphics::RPlot::create();
+ * p.points({1, 2}, {1, 2}, "a").marker(dm::graphics::MarkerShape::Triangle);
+ * std::println("{}", p.to_svg().find("<polygon") != std::string::npos); // true
+ * ```
+ *
+ * C++ results that are not one of its enumerators are integers.
+ *
+ * @see RPlot::marker()
+ * @see class_marker()
+ */
+enum MarkerShape: int
+{
+    /** C++ `datamunge::graphics::MarkerShape::Circle` (0). */
+    case Circle = 0;
+    /** C++ `datamunge::graphics::MarkerShape::Square` (1). */
+    case Square = 1;
+    /** C++ `datamunge::graphics::MarkerShape::Triangle` (2). */
+    case Triangle = 2;
+    /** C++ `datamunge::graphics::MarkerShape::Diamond` (3). */
+    case Diamond = 3;
+    /** C++ `datamunge::graphics::MarkerShape::Cross` (4). */
+    case Cross = 4;
+}
+
+/**
  * The number of stored bytes per pixel doubles as the mode's own value (1/2/3/4), so
  * `channels()` never needs a separate lookup table.
  *
@@ -3161,6 +3213,11 @@ class NutsOptions extends NativeObject
  * @property list<int> $treeDepth Per post-warmup draw: number of trajectory doublings performed (tree depth).
  * @property list<int> $nLeapfrog Per post-warmup draw: number of leapfrog steps (gradient evaluations) used.
  * @property list<float> $energy Per post-warmup draw: the Hamiltonian
+ * @property list<float> $acceptStat Per post-warmup draw: the acceptance statistic (mean Metropolis acceptance probability over the trajectory's leaves), the quantity step-size adaptation targets.
+ * @property list<list<float>> $warmupSamples Warmup draws, one per warmup iteration (for trace plots with warmup shown).
+ * @property list<float> $warmupStepSize Step size used in each warmup iteration (the dual-averaging path).
+ * @property list<float> $warmupAcceptStat Acceptance statistic of each warmup iteration.
+ * @property list<int> $warmupTreeDepth Tree depth of each warmup iteration.
  */
 class NutsResult extends NativeObject
 {
@@ -3169,7 +3226,7 @@ class NutsResult extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 432, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 442, false, []);
     }
 
     public function __get(string $name): mixed
@@ -3183,6 +3240,11 @@ class NutsResult extends NativeObject
             'treeDepth' => \Datamunge\Rosetta\Runtime::call(426, [$this]),
             'nLeapfrog' => \Datamunge\Rosetta\Runtime::call(428, [$this]),
             'energy' => \Datamunge\Rosetta\Runtime::call(430, [$this]),
+            'acceptStat' => \Datamunge\Rosetta\Runtime::call(432, [$this]),
+            'warmupSamples' => \Datamunge\Rosetta\Runtime::call(434, [$this]),
+            'warmupStepSize' => \Datamunge\Rosetta\Runtime::call(436, [$this]),
+            'warmupAcceptStat' => \Datamunge\Rosetta\Runtime::call(438, [$this]),
+            'warmupTreeDepth' => \Datamunge\Rosetta\Runtime::call(440, [$this]),
             default => parent::__get($name),
         };
     }
@@ -3214,6 +3276,21 @@ class NutsResult extends NativeObject
             case 'energy':
                 \Datamunge\Rosetta\Runtime::call(431, [$this, $value]);
                 return;
+            case 'acceptStat':
+                \Datamunge\Rosetta\Runtime::call(433, [$this, $value]);
+                return;
+            case 'warmupSamples':
+                \Datamunge\Rosetta\Runtime::call(435, [$this, $value]);
+                return;
+            case 'warmupStepSize':
+                \Datamunge\Rosetta\Runtime::call(437, [$this, $value]);
+                return;
+            case 'warmupAcceptStat':
+                \Datamunge\Rosetta\Runtime::call(439, [$this, $value]);
+                return;
+            case 'warmupTreeDepth':
+                \Datamunge\Rosetta\Runtime::call(441, [$this, $value]);
+                return;
         }
         parent::__set($name, $value);
     }
@@ -3229,6 +3306,11 @@ class NutsResult extends NativeObject
             'treeDepth',
             'nLeapfrog',
             'energy',
+            'acceptStat',
+            'warmupSamples',
+            'warmupStepSize',
+            'warmupAcceptStat',
+            'warmupTreeDepth',
         ], true) || parent::__isset($name);
     }
 }
@@ -3256,7 +3338,7 @@ class Nuts extends NativeObject
      */
     public function __construct(?NutsOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 435, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 445, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -3270,7 +3352,7 @@ class Nuts extends NativeObject
      */
     public function sample(DifferentiableFunction $logPosterior, array $initialParams): NutsResult
     {
-        return \Datamunge\Rosetta\Runtime::call(433, [$this, $logPosterior, $initialParams]);
+        return \Datamunge\Rosetta\Runtime::call(443, [$this, $logPosterior, $initialParams]);
     }
 
     /**
@@ -3282,7 +3364,7 @@ class Nuts extends NativeObject
      */
     public function options(): NutsOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(434, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(444, [$this]);
     }
 }
 
@@ -3305,7 +3387,7 @@ class Callback extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 437, static::class !== self::class, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 447, static::class !== self::class, []);
     }
 
     /**
@@ -3318,7 +3400,7 @@ class Callback extends NativeObject
      */
     public function call(float $x): float
     {
-        return \Datamunge\Rosetta\Runtime::call(436, [$this, $x]);
+        return \Datamunge\Rosetta\Runtime::call(446, [$this, $x]);
     }
 }
 
@@ -3386,16 +3468,16 @@ class Rgb extends NativeObject
      */
     public function __construct(int|string|null $red = null, ?int $green = null, ?int $blue = null, ?float $opacity = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 446, false, [...\array_slice([$red, $green, $blue, $opacity], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 456, false, [...\array_slice([$red, $green, $blue, $opacity], 0, \func_num_args())]);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'r' => \Datamunge\Rosetta\Runtime::call(438, [$this]),
-            'g' => \Datamunge\Rosetta\Runtime::call(440, [$this]),
-            'b' => \Datamunge\Rosetta\Runtime::call(442, [$this]),
-            'alpha' => \Datamunge\Rosetta\Runtime::call(444, [$this]),
+            'r' => \Datamunge\Rosetta\Runtime::call(448, [$this]),
+            'g' => \Datamunge\Rosetta\Runtime::call(450, [$this]),
+            'b' => \Datamunge\Rosetta\Runtime::call(452, [$this]),
+            'alpha' => \Datamunge\Rosetta\Runtime::call(454, [$this]),
             default => parent::__get($name),
         };
     }
@@ -3404,16 +3486,16 @@ class Rgb extends NativeObject
     {
         switch ($name) {
             case 'r':
-                \Datamunge\Rosetta\Runtime::call(439, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(449, [$this, $value]);
                 return;
             case 'g':
-                \Datamunge\Rosetta\Runtime::call(441, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(451, [$this, $value]);
                 return;
             case 'b':
-                \Datamunge\Rosetta\Runtime::call(443, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(453, [$this, $value]);
                 return;
             case 'alpha':
-                \Datamunge\Rosetta\Runtime::call(445, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(455, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -3431,26 +3513,7 @@ class Rgb extends NativeObject
 }
 
 /**
- * One drawn layer of a plot (points, a line, bars, a box, a polygon, a label, or
- * segments), as stored by RPlot's layer verbs and read back through Plot::series().
- *
  * Wraps the C++ class `datamunge::graphics::DataSeries`.
- *
- * A plain aggregate holding data coordinates and styling. Which fields matter depends on
- * kind; each Kind value documents how it reads x, y, and the other fields. Layers are drawn
- * in insertion order, after the reference lines, and every layer's coordinates widen the
- * automatic axis ranges (bars also pull the y range down or up to 0). A nonempty label puts
- * the layer in the automatic legend unless it is a Text layer. User code normally creates
- * layers through RPlot verbs (points(), lines(), bars(), ...) and only reads this struct.
- *
- * **Example**
- *
- * ```
- * auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0), "pts");
- * const dm::graphics::DataSeries& s = plt.series()[0];
- * std::print("{} {} {} {}\n", s.kind == dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
- *            s.label, s.marker_size);  // true 2 pts 4
- * ```
  *
  * @property DataSeriesKind|int $kind How the layer is drawn (default Line).
  * @property list<float> $x Horizontal data coordinates; meaning depends on kind.
@@ -3461,7 +3524,9 @@ class Rgb extends NativeObject
  * @property float $markerSize Scatter marker radius, or Text font size, in pixels (default 4).
  * @property float $barWidth Bar or Box width in data units (default 0.8).
  * @property bool $filled Polygon only: true fills it, false draws its outline (default false).
+ * @property float $textHjust Text only: 0 starts the text at x, 0.5 centres it, 1 ends it at x (R's `adj`).
  * @property list<Rgb> $pointColors Optional scatter palette, recycled in input order; empty uses color for every point.
+ * @property MarkerShape|int $markerShape Scatter only: the marker drawn at each point.
  * @see Plot::series()
  * @see RPlot::points()
  * @see RPlot::lines()
@@ -3473,22 +3538,24 @@ class DataSeries extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 467, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 481, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'kind' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(447, [$this]), DataSeriesKind::class),
-            'x' => \Datamunge\Rosetta\Runtime::call(449, [$this]),
-            'y' => \Datamunge\Rosetta\Runtime::call(451, [$this]),
-            'label' => \Datamunge\Rosetta\Runtime::call(453, [$this]),
-            'color' => \Datamunge\Rosetta\Runtime::call(455, [$this]),
-            'strokeWidth' => \Datamunge\Rosetta\Runtime::call(457, [$this]),
-            'markerSize' => \Datamunge\Rosetta\Runtime::call(459, [$this]),
-            'barWidth' => \Datamunge\Rosetta\Runtime::call(461, [$this]),
-            'filled' => \Datamunge\Rosetta\Runtime::call(463, [$this]),
-            'pointColors' => \Datamunge\Rosetta\Runtime::call(465, [$this]),
+            'kind' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(457, [$this]), DataSeriesKind::class),
+            'x' => \Datamunge\Rosetta\Runtime::call(459, [$this]),
+            'y' => \Datamunge\Rosetta\Runtime::call(461, [$this]),
+            'label' => \Datamunge\Rosetta\Runtime::call(463, [$this]),
+            'color' => \Datamunge\Rosetta\Runtime::call(465, [$this]),
+            'strokeWidth' => \Datamunge\Rosetta\Runtime::call(467, [$this]),
+            'markerSize' => \Datamunge\Rosetta\Runtime::call(469, [$this]),
+            'barWidth' => \Datamunge\Rosetta\Runtime::call(471, [$this]),
+            'filled' => \Datamunge\Rosetta\Runtime::call(473, [$this]),
+            'textHjust' => \Datamunge\Rosetta\Runtime::call(475, [$this]),
+            'pointColors' => \Datamunge\Rosetta\Runtime::call(477, [$this]),
+            'markerShape' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(479, [$this]), MarkerShape::class),
             default => parent::__get($name),
         };
     }
@@ -3497,34 +3564,40 @@ class DataSeries extends NativeObject
     {
         switch ($name) {
             case 'kind':
-                \Datamunge\Rosetta\Runtime::call(448, [$this, $value]);
-                return;
-            case 'x':
-                \Datamunge\Rosetta\Runtime::call(450, [$this, $value]);
-                return;
-            case 'y':
-                \Datamunge\Rosetta\Runtime::call(452, [$this, $value]);
-                return;
-            case 'label':
-                \Datamunge\Rosetta\Runtime::call(454, [$this, $value]);
-                return;
-            case 'color':
-                \Datamunge\Rosetta\Runtime::call(456, [$this, $value]);
-                return;
-            case 'strokeWidth':
                 \Datamunge\Rosetta\Runtime::call(458, [$this, $value]);
                 return;
-            case 'markerSize':
+            case 'x':
                 \Datamunge\Rosetta\Runtime::call(460, [$this, $value]);
                 return;
-            case 'barWidth':
+            case 'y':
                 \Datamunge\Rosetta\Runtime::call(462, [$this, $value]);
                 return;
-            case 'filled':
+            case 'label':
                 \Datamunge\Rosetta\Runtime::call(464, [$this, $value]);
                 return;
-            case 'pointColors':
+            case 'color':
                 \Datamunge\Rosetta\Runtime::call(466, [$this, $value]);
+                return;
+            case 'strokeWidth':
+                \Datamunge\Rosetta\Runtime::call(468, [$this, $value]);
+                return;
+            case 'markerSize':
+                \Datamunge\Rosetta\Runtime::call(470, [$this, $value]);
+                return;
+            case 'barWidth':
+                \Datamunge\Rosetta\Runtime::call(472, [$this, $value]);
+                return;
+            case 'filled':
+                \Datamunge\Rosetta\Runtime::call(474, [$this, $value]);
+                return;
+            case 'textHjust':
+                \Datamunge\Rosetta\Runtime::call(476, [$this, $value]);
+                return;
+            case 'pointColors':
+                \Datamunge\Rosetta\Runtime::call(478, [$this, $value]);
+                return;
+            case 'markerShape':
+                \Datamunge\Rosetta\Runtime::call(480, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -3542,7 +3615,9 @@ class DataSeries extends NativeObject
             'markerSize',
             'barWidth',
             'filled',
+            'textHjust',
             'pointColors',
+            'markerShape',
         ], true) || parent::__isset($name);
     }
 }
@@ -3586,17 +3661,17 @@ class AbLine extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 478, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 492, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'vertical' => \Datamunge\Rosetta\Runtime::call(468, [$this]),
-            'value' => \Datamunge\Rosetta\Runtime::call(470, [$this]),
-            'slope' => \Datamunge\Rosetta\Runtime::call(472, [$this]),
-            'color' => \Datamunge\Rosetta\Runtime::call(474, [$this]),
-            'strokeWidth' => \Datamunge\Rosetta\Runtime::call(476, [$this]),
+            'vertical' => \Datamunge\Rosetta\Runtime::call(482, [$this]),
+            'value' => \Datamunge\Rosetta\Runtime::call(484, [$this]),
+            'slope' => \Datamunge\Rosetta\Runtime::call(486, [$this]),
+            'color' => \Datamunge\Rosetta\Runtime::call(488, [$this]),
+            'strokeWidth' => \Datamunge\Rosetta\Runtime::call(490, [$this]),
             default => parent::__get($name),
         };
     }
@@ -3605,19 +3680,19 @@ class AbLine extends NativeObject
     {
         switch ($name) {
             case 'vertical':
-                \Datamunge\Rosetta\Runtime::call(469, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(483, [$this, $value]);
                 return;
             case 'value':
-                \Datamunge\Rosetta\Runtime::call(471, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(485, [$this, $value]);
                 return;
             case 'slope':
-                \Datamunge\Rosetta\Runtime::call(473, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(487, [$this, $value]);
                 return;
             case 'color':
-                \Datamunge\Rosetta\Runtime::call(475, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(489, [$this, $value]);
                 return;
             case 'strokeWidth':
-                \Datamunge\Rosetta\Runtime::call(477, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(491, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -3668,14 +3743,14 @@ class LegendEntry extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 483, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 497, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'label' => \Datamunge\Rosetta\Runtime::call(479, [$this]),
-            'color' => \Datamunge\Rosetta\Runtime::call(481, [$this]),
+            'label' => \Datamunge\Rosetta\Runtime::call(493, [$this]),
+            'color' => \Datamunge\Rosetta\Runtime::call(495, [$this]),
             default => parent::__get($name),
         };
     }
@@ -3684,10 +3759,10 @@ class LegendEntry extends NativeObject
     {
         switch ($name) {
             case 'label':
-                \Datamunge\Rosetta\Runtime::call(480, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(494, [$this, $value]);
                 return;
             case 'color':
-                \Datamunge\Rosetta\Runtime::call(482, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(496, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -3735,7 +3810,7 @@ class Plot extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 544, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 560, false, []);
     }
 
     /**
@@ -3750,7 +3825,7 @@ class Plot extends NativeObject
      */
     public function size(int $width, int $height): Plot
     {
-        return \Datamunge\Rosetta\Runtime::call(484, [$this, $width, $height]);
+        return \Datamunge\Rosetta\Runtime::call(498, [$this, $width, $height]);
     }
 
     /**
@@ -3790,7 +3865,7 @@ class Plot extends NativeObject
      */
     public function dpi(?float $value = null): Plot|float
     {
-        return \Datamunge\Rosetta\Runtime::call(485, [$this, ...\array_slice([$value], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(499, [$this, ...\array_slice([$value], 0, \func_num_args())]);
     }
 
     /**
@@ -3804,7 +3879,7 @@ class Plot extends NativeObject
      */
     public function title(string $value): Plot
     {
-        return \Datamunge\Rosetta\Runtime::call(486, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(500, [$this, $value]);
     }
 
     /**
@@ -3818,7 +3893,7 @@ class Plot extends NativeObject
      */
     public function subtitle(string $value): Plot
     {
-        return \Datamunge\Rosetta\Runtime::call(487, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(501, [$this, $value]);
     }
 
     /**
@@ -3832,7 +3907,7 @@ class Plot extends NativeObject
      */
     public function xLabel(string $value): Plot
     {
-        return \Datamunge\Rosetta\Runtime::call(488, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(502, [$this, $value]);
     }
 
     /**
@@ -3846,7 +3921,7 @@ class Plot extends NativeObject
      */
     public function yLabel(string $value): Plot
     {
-        return \Datamunge\Rosetta\Runtime::call(489, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(503, [$this, $value]);
     }
 
     /**
@@ -3860,7 +3935,7 @@ class Plot extends NativeObject
      */
     public function background(Rgb $color): Plot
     {
-        return \Datamunge\Rosetta\Runtime::call(490, [$this, $color]);
+        return \Datamunge\Rosetta\Runtime::call(504, [$this, $color]);
     }
 
     /**
@@ -3874,7 +3949,7 @@ class Plot extends NativeObject
      */
     public function axisColor(Rgb $color): Plot
     {
-        return \Datamunge\Rosetta\Runtime::call(491, [$this, $color]);
+        return \Datamunge\Rosetta\Runtime::call(505, [$this, $color]);
     }
 
     /**
@@ -3888,7 +3963,7 @@ class Plot extends NativeObject
      */
     public function gridColor(Rgb $color): Plot
     {
-        return \Datamunge\Rosetta\Runtime::call(492, [$this, $color]);
+        return \Datamunge\Rosetta\Runtime::call(506, [$this, $color]);
     }
 
     /**
@@ -3904,7 +3979,7 @@ class Plot extends NativeObject
      */
     public function showGrid(bool $enabled = true): Plot
     {
-        return \Datamunge\Rosetta\Runtime::call(493, [$this, ...\array_slice([$enabled], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(507, [$this, ...\array_slice([$enabled], 0, \func_num_args())]);
     }
 
     /**
@@ -3920,7 +3995,7 @@ class Plot extends NativeObject
      */
     public function xLimits(float $minX, float $maxX): Plot
     {
-        return \Datamunge\Rosetta\Runtime::call(494, [$this, $minX, $maxX]);
+        return \Datamunge\Rosetta\Runtime::call(508, [$this, $minX, $maxX]);
     }
 
     /**
@@ -3936,7 +4011,35 @@ class Plot extends NativeObject
      */
     public function yLimits(float $minY, float $maxY): Plot
     {
-        return \Datamunge\Rosetta\Runtime::call(495, [$this, $minY, $maxY]);
+        return \Datamunge\Rosetta\Runtime::call(509, [$this, $minY, $maxY]);
+    }
+
+    /**
+     * Base-class form of RPlot::aspect(): fixes the ratio of the length of one y unit to
+     * one x unit.
+     *
+     * Calls the C++ method `datamunge::graphics::Plot::aspect`.
+     *
+     * @param float $ratio Positive ratio, or zero to fill the plotting area (the default).
+     * @return Plot This plot, for chaining.
+     * @throws InvalidArgumentException C++ `std::invalid_argument`: If `ratio` is negative or not finite; the plot is unchanged.
+     * @see RPlot::aspect()
+     */
+    public function aspect(float $ratio): Plot
+    {
+        return \Datamunge\Rosetta\Runtime::call(510, [$this, $ratio]);
+    }
+
+    /**
+     * Returns the ratio set by aspect(), or zero when the axes are scaled independently.
+     *
+     * Calls the C++ method `datamunge::graphics::Plot::aspect_ratio`.
+     *
+     * @return float The stored ratio.
+     */
+    public function aspectRatio(): float
+    {
+        return \Datamunge\Rosetta\Runtime::call(511, [$this]);
     }
 
     /**
@@ -3952,7 +4055,7 @@ class Plot extends NativeObject
      */
     public function hideAxes(bool $enabled = true): Plot
     {
-        return \Datamunge\Rosetta\Runtime::call(496, [$this, ...\array_slice([$enabled], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(512, [$this, ...\array_slice([$enabled], 0, \func_num_args())]);
     }
 
     /**
@@ -3966,7 +4069,7 @@ class Plot extends NativeObject
      */
     public function xTickLabels(array $labels): Plot
     {
-        return \Datamunge\Rosetta\Runtime::call(497, [$this, $labels]);
+        return \Datamunge\Rosetta\Runtime::call(513, [$this, $labels]);
     }
 
     /**
@@ -3982,7 +4085,7 @@ class Plot extends NativeObject
      */
     public function xTicks(array $positions, array $labels): Plot
     {
-        return \Datamunge\Rosetta\Runtime::call(498, [$this, $positions, $labels]);
+        return \Datamunge\Rosetta\Runtime::call(514, [$this, $positions, $labels]);
     }
 
     /**
@@ -3996,7 +4099,7 @@ class Plot extends NativeObject
      */
     public function yTickLabels(array $labels): Plot
     {
-        return \Datamunge\Rosetta\Runtime::call(499, [$this, $labels]);
+        return \Datamunge\Rosetta\Runtime::call(515, [$this, $labels]);
     }
 
     /**
@@ -4012,7 +4115,7 @@ class Plot extends NativeObject
      */
     public function yTicks(array $positions, array $labels): Plot
     {
-        return \Datamunge\Rosetta\Runtime::call(500, [$this, $positions, $labels]);
+        return \Datamunge\Rosetta\Runtime::call(516, [$this, $positions, $labels]);
     }
 
     /**
@@ -4032,7 +4135,7 @@ class Plot extends NativeObject
      */
     public function margins(float $left, float $right, float $top, float $bottom): Plot
     {
-        return \Datamunge\Rosetta\Runtime::call(501, [$this, $left, $right, $top, $bottom]);
+        return \Datamunge\Rosetta\Runtime::call(517, [$this, $left, $right, $top, $bottom]);
     }
 
     /**
@@ -4048,7 +4151,7 @@ class Plot extends NativeObject
      */
     public function tickFontSize(float $pixels): Plot
     {
-        return \Datamunge\Rosetta\Runtime::call(502, [$this, $pixels]);
+        return \Datamunge\Rosetta\Runtime::call(518, [$this, $pixels]);
     }
 
     /**
@@ -4065,7 +4168,7 @@ class Plot extends NativeObject
      */
     public function prettyTicks(bool $enabled = true): Plot
     {
-        return \Datamunge\Rosetta\Runtime::call(503, [$this, ...\array_slice([$enabled], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(519, [$this, ...\array_slice([$enabled], 0, \func_num_args())]);
     }
 
     /**
@@ -4077,7 +4180,7 @@ class Plot extends NativeObject
      */
     public function width(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(504, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(520, [$this]);
     }
 
     /**
@@ -4089,7 +4192,7 @@ class Plot extends NativeObject
      */
     public function height(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(505, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(521, [$this]);
     }
 
     /**
@@ -4101,7 +4204,7 @@ class Plot extends NativeObject
      */
     public function titleText(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(506, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(522, [$this]);
     }
 
     /**
@@ -4113,7 +4216,7 @@ class Plot extends NativeObject
      */
     public function subtitleText(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(507, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(523, [$this]);
     }
 
     /**
@@ -4125,7 +4228,7 @@ class Plot extends NativeObject
      */
     public function xLabelText(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(508, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(524, [$this]);
     }
 
     /**
@@ -4137,7 +4240,7 @@ class Plot extends NativeObject
      */
     public function yLabelText(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(509, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(525, [$this]);
     }
 
     /**
@@ -4149,7 +4252,7 @@ class Plot extends NativeObject
      */
     public function series(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(510, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(526, [$this]);
     }
 
     /**
@@ -4161,7 +4264,7 @@ class Plot extends NativeObject
      */
     public function backgroundColor(): Rgb
     {
-        return \Datamunge\Rosetta\Runtime::call(511, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(527, [$this]);
     }
 
     /**
@@ -4173,7 +4276,7 @@ class Plot extends NativeObject
      */
     public function axesColor(): Rgb
     {
-        return \Datamunge\Rosetta\Runtime::call(512, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(528, [$this]);
     }
 
     /**
@@ -4185,7 +4288,7 @@ class Plot extends NativeObject
      */
     public function majorGridColor(): Rgb
     {
-        return \Datamunge\Rosetta\Runtime::call(513, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(529, [$this]);
     }
 
     /**
@@ -4197,7 +4300,7 @@ class Plot extends NativeObject
      */
     public function gridVisible(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(514, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(530, [$this]);
     }
 
     /**
@@ -4209,7 +4312,7 @@ class Plot extends NativeObject
      */
     public function hasXLimits(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(515, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(531, [$this]);
     }
 
     /**
@@ -4221,7 +4324,7 @@ class Plot extends NativeObject
      */
     public function hasYLimits(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(516, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(532, [$this]);
     }
 
     /**
@@ -4233,7 +4336,7 @@ class Plot extends NativeObject
      */
     public function xMin(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(517, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(533, [$this]);
     }
 
     /**
@@ -4245,7 +4348,7 @@ class Plot extends NativeObject
      */
     public function xMax(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(518, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(534, [$this]);
     }
 
     /**
@@ -4257,7 +4360,7 @@ class Plot extends NativeObject
      */
     public function yMin(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(519, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(535, [$this]);
     }
 
     /**
@@ -4269,7 +4372,7 @@ class Plot extends NativeObject
      */
     public function yMax(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(520, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(536, [$this]);
     }
 
     /**
@@ -4281,7 +4384,7 @@ class Plot extends NativeObject
      */
     public function axesHidden(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(521, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(537, [$this]);
     }
 
     /**
@@ -4293,7 +4396,7 @@ class Plot extends NativeObject
      */
     public function xTickLabelList(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(522, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(538, [$this]);
     }
 
     /**
@@ -4305,7 +4408,7 @@ class Plot extends NativeObject
      */
     public function xTickPositionList(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(523, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(539, [$this]);
     }
 
     /**
@@ -4317,7 +4420,7 @@ class Plot extends NativeObject
      */
     public function yTickLabelList(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(524, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(540, [$this]);
     }
 
     /**
@@ -4329,7 +4432,7 @@ class Plot extends NativeObject
      */
     public function yTickPositionList(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(525, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(541, [$this]);
     }
 
     /**
@@ -4341,7 +4444,7 @@ class Plot extends NativeObject
      */
     public function referenceLines(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(526, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(542, [$this]);
     }
 
     /**
@@ -4353,7 +4456,7 @@ class Plot extends NativeObject
      */
     public function legendEntries(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(527, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(543, [$this]);
     }
 
     /**
@@ -4365,7 +4468,7 @@ class Plot extends NativeObject
      */
     public function hasCustomMargins(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(528, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(544, [$this]);
     }
 
     /**
@@ -4377,7 +4480,7 @@ class Plot extends NativeObject
      */
     public function marginLeft(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(529, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(545, [$this]);
     }
 
     /**
@@ -4389,7 +4492,7 @@ class Plot extends NativeObject
      */
     public function marginRight(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(530, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(546, [$this]);
     }
 
     /**
@@ -4401,7 +4504,7 @@ class Plot extends NativeObject
      */
     public function marginTop(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(531, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(547, [$this]);
     }
 
     /**
@@ -4413,7 +4516,7 @@ class Plot extends NativeObject
      */
     public function marginBottom(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(532, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(548, [$this]);
     }
 
     /**
@@ -4425,7 +4528,7 @@ class Plot extends NativeObject
      */
     public function tickFontPx(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(533, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(549, [$this]);
     }
 
     /**
@@ -4437,7 +4540,7 @@ class Plot extends NativeObject
      */
     public function prettyTicksEnabled(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(534, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(550, [$this]);
     }
 
     /**
@@ -4463,7 +4566,7 @@ class Plot extends NativeObject
      */
     public function toSvg(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(535, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(551, [$this]);
     }
 
     /**
@@ -4494,7 +4597,7 @@ class Plot extends NativeObject
      */
     public function save(string $path): void
     {
-        \Datamunge\Rosetta\Runtime::call(536, [$this, $path]);
+        \Datamunge\Rosetta\Runtime::call(552, [$this, $path]);
     }
 
     /**
@@ -4514,7 +4617,7 @@ class Plot extends NativeObject
      */
     public function saveSvg(string $path): void
     {
-        \Datamunge\Rosetta\Runtime::call(537, [$this, $path]);
+        \Datamunge\Rosetta\Runtime::call(553, [$this, $path]);
     }
 
     /**
@@ -4537,7 +4640,7 @@ class Plot extends NativeObject
      */
     public function toPng(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(538, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(554, [$this]);
     }
 
     /**
@@ -4552,7 +4655,7 @@ class Plot extends NativeObject
      */
     public function toPdf(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(539, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(555, [$this]);
     }
 
     /**
@@ -4567,7 +4670,7 @@ class Plot extends NativeObject
      */
     public function savePng(string $path): void
     {
-        \Datamunge\Rosetta\Runtime::call(540, [$this, $path]);
+        \Datamunge\Rosetta\Runtime::call(556, [$this, $path]);
     }
 
     /**
@@ -4582,7 +4685,7 @@ class Plot extends NativeObject
      */
     public function savePdf(string $path): void
     {
-        \Datamunge\Rosetta\Runtime::call(541, [$this, $path]);
+        \Datamunge\Rosetta\Runtime::call(557, [$this, $path]);
     }
 
     /**
@@ -4598,7 +4701,7 @@ class Plot extends NativeObject
      */
     public function view(string $titleHint = ''): void
     {
-        \Datamunge\Rosetta\Runtime::call(542, [$this, ...\array_slice([$titleHint], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(558, [$this, ...\array_slice([$titleHint], 0, \func_num_args())]);
     }
 
     /**
@@ -4629,7 +4732,7 @@ class Plot extends NativeObject
      */
     public function show(string $titleHint = ''): void
     {
-        \Datamunge\Rosetta\Runtime::call(543, [$this, ...\array_slice([$titleHint], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(559, [$this, ...\array_slice([$titleHint], 0, \func_num_args())]);
     }
 }
 
@@ -4693,7 +4796,7 @@ class RPlot extends Plot
      */
     public function __construct(?array $x = null, ?array $y = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 634, false, [...\array_slice([$x, $y], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 652, false, [...\array_slice([$x, $y], 0, \func_num_args())]);
     }
 
     /**
@@ -4715,7 +4818,7 @@ class RPlot extends Plot
      */
     public static function create(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(545, []);
+        return \Datamunge\Rosetta\Runtime::call(561, []);
     }
 
     /**
@@ -4741,7 +4844,7 @@ class RPlot extends Plot
      */
     public function size(int $width, int $height): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(546, [$this, $width, $height]);
+        return \Datamunge\Rosetta\Runtime::call(562, [$this, $width, $height]);
     }
 
     /**
@@ -4777,7 +4880,7 @@ class RPlot extends Plot
      */
     public function dpi(?float $value = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(547, [$this, ...\array_slice([$value], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(563, [$this, ...\array_slice([$value], 0, \func_num_args())]);
     }
 
     /**
@@ -4791,7 +4894,7 @@ class RPlot extends Plot
      */
     public function title(string $value): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(548, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(564, [$this, $value]);
     }
 
     /**
@@ -4805,7 +4908,7 @@ class RPlot extends Plot
      */
     public function subtitle(string $value): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(549, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(565, [$this, $value]);
     }
 
     /**
@@ -4819,7 +4922,7 @@ class RPlot extends Plot
      */
     public function xLabel(string $value): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(550, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(566, [$this, $value]);
     }
 
     /**
@@ -4833,7 +4936,7 @@ class RPlot extends Plot
      */
     public function yLabel(string $value): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(551, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(567, [$this, $value]);
     }
 
     /**
@@ -4847,7 +4950,7 @@ class RPlot extends Plot
      */
     public function xlab(string $value): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(552, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(568, [$this, $value]);
     }
 
     /**
@@ -4861,7 +4964,7 @@ class RPlot extends Plot
      */
     public function ylab(string $value): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(553, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(569, [$this, $value]);
     }
 
     /**
@@ -4893,7 +4996,7 @@ class RPlot extends Plot
      */
     public function setTitle(string $value): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(554, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(570, [$this, $value]);
     }
 
     /**
@@ -4919,7 +5022,7 @@ class RPlot extends Plot
      */
     public function setSubtitle(string $value): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(555, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(571, [$this, $value]);
     }
 
     /**
@@ -4944,7 +5047,7 @@ class RPlot extends Plot
      */
     public function setXlab(string $value): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(556, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(572, [$this, $value]);
     }
 
     /**
@@ -4969,7 +5072,7 @@ class RPlot extends Plot
      */
     public function setYlab(string $value): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(557, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(573, [$this, $value]);
     }
 
     /**
@@ -5004,7 +5107,7 @@ class RPlot extends Plot
      */
     public function setCol(Rgb|string|null $color): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(558, [$this, $color]);
+        return \Datamunge\Rosetta\Runtime::call(574, [$this, $color]);
     }
 
     /**
@@ -5036,7 +5139,7 @@ class RPlot extends Plot
      */
     public function background(Rgb $color): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(559, [$this, $color]);
+        return \Datamunge\Rosetta\Runtime::call(575, [$this, $color]);
     }
 
     /**
@@ -5063,7 +5166,7 @@ class RPlot extends Plot
      */
     public function axisColor(Rgb $color): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(560, [$this, $color]);
+        return \Datamunge\Rosetta\Runtime::call(576, [$this, $color]);
     }
 
     /**
@@ -5084,7 +5187,7 @@ class RPlot extends Plot
      */
     public function gridColor(Rgb $color): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(561, [$this, $color]);
+        return \Datamunge\Rosetta\Runtime::call(577, [$this, $color]);
     }
 
     /**
@@ -5117,7 +5220,7 @@ class RPlot extends Plot
      */
     public function showGrid(bool $enabled = true): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(562, [$this, ...\array_slice([$enabled], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(578, [$this, ...\array_slice([$enabled], 0, \func_num_args())]);
     }
 
     /**
@@ -5151,7 +5254,38 @@ class RPlot extends Plot
      */
     public function xLimits(float $minX, float $maxX): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(563, [$this, $minX, $maxX]);
+        return \Datamunge\Rosetta\Runtime::call(579, [$this, $minX, $maxX]);
+    }
+
+    /**
+     * Fixes the ratio of the length of one y unit to one x unit, like R's `asp`.
+     *
+     * Calls the C++ method `datamunge::graphics::RPlot::aspect`.
+     *
+     * When the plot is drawn, the axis whose units would be too long is widened symmetrically
+     * about the centre of its range (including any limits set with x_limits() or y_limits()), so
+     * the requested ratio holds for the final plotting area. `aspect(1)` makes circles round.
+     *
+     * **Example**
+     *
+     * ```
+     * auto plt = dm::Plot(dm::c(-1.0, 1.0), dm::c(-1.0, 1.0)).aspect(1.0);
+     * std::print("{}\n", plt.aspect_ratio());  // 1
+     * ```
+     *
+     * **References**
+     *
+     * - R `plot.window()` (`asp`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.window.html
+     *
+     * @param float $ratio Positive ratio, or zero to scale the axes independently (the default).
+     * @return RPlot This plot, for chaining.
+     * @throws InvalidArgumentException C++ `std::invalid_argument`: If `ratio` is negative or not finite; the plot is unchanged.
+     * @see x_limits()
+     * @see y_limits()
+     */
+    public function aspect(float $ratio): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(580, [$this, $ratio]);
     }
 
     /**
@@ -5179,7 +5313,7 @@ class RPlot extends Plot
      */
     public function yLimits(float $minY, float $maxY): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(564, [$this, $minY, $maxY]);
+        return \Datamunge\Rosetta\Runtime::call(581, [$this, $minY, $maxY]);
     }
 
     /**
@@ -5205,7 +5339,7 @@ class RPlot extends Plot
      */
     public function xlim(float $minX, float $maxX): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(565, [$this, $minX, $maxX]);
+        return \Datamunge\Rosetta\Runtime::call(582, [$this, $minX, $maxX]);
     }
 
     /**
@@ -5227,7 +5361,7 @@ class RPlot extends Plot
      */
     public function ylim(float $minY, float $maxY): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(566, [$this, $minY, $maxY]);
+        return \Datamunge\Rosetta\Runtime::call(583, [$this, $minY, $maxY]);
     }
 
     /**
@@ -5259,7 +5393,7 @@ class RPlot extends Plot
      */
     public function hideAxes(bool $enabled = true): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(567, [$this, ...\array_slice([$enabled], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(584, [$this, ...\array_slice([$enabled], 0, \func_num_args())]);
     }
 
     /**
@@ -5290,7 +5424,7 @@ class RPlot extends Plot
      */
     public function xTickLabels(array $labels): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(568, [$this, $labels]);
+        return \Datamunge\Rosetta\Runtime::call(585, [$this, $labels]);
     }
 
     /**
@@ -5325,7 +5459,7 @@ class RPlot extends Plot
      */
     public function xTicks(array $positions, array $labels): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(569, [$this, $positions, $labels]);
+        return \Datamunge\Rosetta\Runtime::call(586, [$this, $positions, $labels]);
     }
 
     /**
@@ -5354,7 +5488,7 @@ class RPlot extends Plot
      */
     public function yTickLabels(array $labels): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(570, [$this, $labels]);
+        return \Datamunge\Rosetta\Runtime::call(587, [$this, $labels]);
     }
 
     /**
@@ -5382,7 +5516,7 @@ class RPlot extends Plot
      */
     public function yTicks(array $positions, array $labels): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(571, [$this, $positions, $labels]);
+        return \Datamunge\Rosetta\Runtime::call(588, [$this, $positions, $labels]);
     }
 
     /**
@@ -5423,7 +5557,7 @@ class RPlot extends Plot
      */
     public function margins(float $left, float $right, float $top, float $bottom): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(572, [$this, $left, $right, $top, $bottom]);
+        return \Datamunge\Rosetta\Runtime::call(589, [$this, $left, $right, $top, $bottom]);
     }
 
     /**
@@ -5449,7 +5583,7 @@ class RPlot extends Plot
      */
     public function tickFontSize(float $pixels): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(573, [$this, $pixels]);
+        return \Datamunge\Rosetta\Runtime::call(590, [$this, $pixels]);
     }
 
     /**
@@ -5486,7 +5620,7 @@ class RPlot extends Plot
      */
     public function prettyTicks(bool $enabled = true): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(574, [$this, ...\array_slice([$enabled], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(591, [$this, ...\array_slice([$enabled], 0, \func_num_args())]);
     }
 
     /**
@@ -5528,7 +5662,7 @@ class RPlot extends Plot
      */
     public static function plot(array $x, array $y, string $type = 'p', string $label = '', ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(575, [...\array_slice([$x, $y, $type, $label, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(592, [...\array_slice([$x, $y, $type, $label, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -5570,7 +5704,7 @@ class RPlot extends Plot
      */
     public static function hist(array $data, int $bins = 10, string $label = '', ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(576, [...\array_slice([$data, $bins, $label, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(593, [...\array_slice([$data, $bins, $label, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -5608,7 +5742,7 @@ class RPlot extends Plot
      */
     public static function barplot(array $heights, ?array $names = null, string $label = '', ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(577, [...\array_slice([$heights, $names, $label, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(594, [...\array_slice([$heights, $names, $label, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -5660,7 +5794,7 @@ class RPlot extends Plot
      */
     public static function boxplot(array $groups, ?array $names = null, Rgb|array|null $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(578, [...\array_slice([$groups, $names, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(595, [...\array_slice([$groups, $names, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -5703,7 +5837,7 @@ class RPlot extends Plot
      */
     public static function pie(array $values, ?array $names = null, ?array $colors = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(579, [...\array_slice([$values, $names, $colors], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(596, [...\array_slice([$values, $names, $colors], 0, \func_num_args())]);
     }
 
     /**
@@ -5744,7 +5878,7 @@ class RPlot extends Plot
      */
     public static function curve(Callback $f, float $from, float $to, int $n = 101, string $label = '', ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(580, [...\array_slice([$f, $from, $to, $n, $label, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(597, [...\array_slice([$f, $from, $to, $n, $label, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -5786,7 +5920,7 @@ class RPlot extends Plot
      */
     public static function qqnorm(array $data, string $label = 'sample', ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(581, [...\array_slice([$data, $label, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(598, [...\array_slice([$data, $label, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -5831,7 +5965,7 @@ class RPlot extends Plot
      */
     public function points(array $x, array $y, string|Rgb|null $label = null, Rgb|float|null $color = null, ?float $markerSize = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(582, [$this, ...\array_slice([$x, $y, $label, $color, $markerSize], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(599, [$this, ...\array_slice([$x, $y, $label, $color, $markerSize], 0, \func_num_args())]);
     }
 
     /**
@@ -5867,7 +6001,7 @@ class RPlot extends Plot
      */
     public function pointsColored(array $x, array $y, array $colors, float $markerSize = 4.0): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(583, [$this, ...\array_slice([$x, $y, $colors, $markerSize], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(600, [$this, ...\array_slice([$x, $y, $colors, $markerSize], 0, \func_num_args())]);
     }
 
     /**
@@ -5902,7 +6036,7 @@ class RPlot extends Plot
      */
     public function line(array $x, array $y, string $label = '', ?Rgb $color = null, float $strokeWidth = 2.0): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(584, [$this, ...\array_slice([$x, $y, $label, $color, $strokeWidth], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(601, [$this, ...\array_slice([$x, $y, $label, $color, $strokeWidth], 0, \func_num_args())]);
     }
 
     /**
@@ -5950,7 +6084,27 @@ class RPlot extends Plot
      */
     public function lines(array $x, array $y, string|Rgb|null $label = null, Rgb|float|null $color = null, ?float $strokeWidth = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(585, [$this, ...\array_slice([$x, $y, $label, $color, $strokeWidth], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(602, [$this, ...\array_slice([$x, $y, $label, $color, $strokeWidth], 0, \func_num_args())]);
+    }
+
+    /**
+     * Sets the marker shape of the most recently added scatter layer.
+     *
+     * Calls the C++ method `datamunge::graphics::RPlot::marker`.
+     *
+     * **Example**
+     *
+     * See MarkerShape.
+     *
+     * @param MarkerShape|int $shape The shape to draw.
+     * @return RPlot This plot, for chaining.
+     * @throws NativeException C++ `std::logic_error`: If the last layer is not a scatter layer.
+     * @see MarkerShape
+     * @see graphics::class_marker()
+     */
+    public function marker(MarkerShape|int $shape): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(603, [$this, $shape]);
     }
 
     /**
@@ -5989,7 +6143,7 @@ class RPlot extends Plot
      */
     public function bars(array $x, array $y, string $label = '', ?Rgb $color = null, float $barWidth = 0.8): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(586, [$this, ...\array_slice([$x, $y, $label, $color, $barWidth], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(604, [$this, ...\array_slice([$x, $y, $label, $color, $barWidth], 0, \func_num_args())]);
     }
 
     /**
@@ -6030,7 +6184,7 @@ class RPlot extends Plot
      */
     public function box(float $position, float $whiskerLo, float $q1, float $median, float $q3, float $whiskerHi, ?array $outliers = null, ?Rgb $color = null, float $width = 0.6): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(587, [$this, ...\array_slice([$position, $whiskerLo, $q1, $median, $q3, $whiskerHi, $outliers, $color, $width], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(605, [$this, ...\array_slice([$position, $whiskerLo, $q1, $median, $q3, $whiskerHi, $outliers, $color, $width], 0, \func_num_args())]);
     }
 
     /**
@@ -6075,7 +6229,7 @@ class RPlot extends Plot
      */
     public function abline(float $intercept, float $slope, ?Rgb $color = null, float $strokeWidth = 1.0): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(588, [$this, ...\array_slice([$intercept, $slope, $color, $strokeWidth], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(606, [$this, ...\array_slice([$intercept, $slope, $color, $strokeWidth], 0, \func_num_args())]);
     }
 
     /**
@@ -6107,7 +6261,7 @@ class RPlot extends Plot
      */
     public function ablineH(float $yValue, ?Rgb $color = null, float $strokeWidth = 1.0): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(589, [$this, ...\array_slice([$yValue, $color, $strokeWidth], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(607, [$this, ...\array_slice([$yValue, $color, $strokeWidth], 0, \func_num_args())]);
     }
 
     /**
@@ -6139,7 +6293,7 @@ class RPlot extends Plot
      */
     public function ablineV(float $xValue, ?Rgb $color = null, float $strokeWidth = 1.0): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(590, [$this, ...\array_slice([$xValue, $color, $strokeWidth], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(608, [$this, ...\array_slice([$xValue, $color, $strokeWidth], 0, \func_num_args())]);
     }
 
     /**
@@ -6183,7 +6337,7 @@ class RPlot extends Plot
      */
     public function qqline(array $data, ?Rgb $color = null, float $strokeWidth = 1.5): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(591, [$this, ...\array_slice([$data, $color, $strokeWidth], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(609, [$this, ...\array_slice([$data, $color, $strokeWidth], 0, \func_num_args())]);
     }
 
     /**
@@ -6221,7 +6375,7 @@ class RPlot extends Plot
      */
     public function legend(array $labels, array $colors): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(592, [$this, $labels, $colors]);
+        return \Datamunge\Rosetta\Runtime::call(610, [$this, $labels, $colors]);
     }
 
     /**
@@ -6230,8 +6384,10 @@ class RPlot extends Plot
      *
      * Calls the C++ method `datamunge::graphics::RPlot::text`.
      *
-     * The text is centered both horizontally and vertically on the point, like R's default
-     * `adj`. The point counts toward the automatic axis ranges, but the text's extent does not,
+     * The text is centered vertically on the point and, by default, horizontally too, like R's
+     * default `adj`; `hjust` 0 starts the text at the point and 1 ends it there (values in
+     * between round to the nearest of the three). The point counts toward the automatic axis
+     * ranges, but the text's extent does not,
      * so long labels near the edge can overflow. Text layers never appear in the legend, and
      * set_col() recolors them along with the data.
      *
@@ -6247,20 +6403,22 @@ class RPlot extends Plot
      *
      * - R `text()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/text.html
      *
-     * Arguments left out take the C++ defaults: `$color = C++ default`, `$fontSize = 14.0`.
+     * Arguments left out take the C++ defaults: `$color = C++ default`, `$fontSize = 14.0`, `$hjust = 0.5`.
      *
      * @param float $x Horizontal position, in data units.
      * @param float $y Vertical position, in data units.
      * @param string $label The text to draw (XML-escaped in SVG output).
      * @param Rgb|null $color Text color (default near-black `{17, 24, 39}`).
      * @param float $fontSize Font size in pixels (default 14).
+     * @param float $hjust Horizontal justification: 0 left, 0.5 centred (default), 1 right.
      * @return RPlot This plot, for chaining.
+     * @throws InvalidArgumentException C++ `std::invalid_argument`: If `hjust` is outside [0, 1].
      * @see pie()
      * @see legend()
      */
-    public function text(float $x, float $y, string $label, ?Rgb $color = null, float $fontSize = 14.0): RPlot
+    public function text(float $x, float $y, string $label, ?Rgb $color = null, float $fontSize = 14.0, float $hjust = 0.5): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(593, [$this, ...\array_slice([$x, $y, $label, $color, $fontSize], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(611, [$this, ...\array_slice([$x, $y, $label, $color, $fontSize, $hjust], 0, \func_num_args())]);
     }
 
     /**
@@ -6300,7 +6458,7 @@ class RPlot extends Plot
      */
     public function polygon(array $x, array $y, ?Rgb $color = null, bool $filled = true): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(594, [$this, ...\array_slice([$x, $y, $color, $filled], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(612, [$this, ...\array_slice([$x, $y, $color, $filled], 0, \func_num_args())]);
     }
 
     /**
@@ -6310,8 +6468,9 @@ class RPlot extends Plot
      *
      * Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
      * beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
-     * scale from `z_min` to `z_max`; NaN cells are left empty. Each cell is added as a filled
-     * polygon, so the grid should have at most tens of thousands of cells.
+     * scale from `z_min` to `z_max`; NaN cells are left empty. Each run of vertically adjacent
+     * cells with the same palette colour in one column is added as a single filled polygon, so a
+     * short palette keeps large grids (e.g. spectrograms) small.
      *
      * **Example**
      *
@@ -6339,7 +6498,7 @@ class RPlot extends Plot
      */
     public function image(array $x, array $y, array $z, ?array $palette = null, ?float $zMin = null, ?float $zMax = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(595, [$this, ...\array_slice([$x, $y, $z, $palette, $zMin, $zMax], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(613, [$this, ...\array_slice([$x, $y, $z, $palette, $zMin, $zMax], 0, \func_num_args())]);
     }
 
     /**
@@ -6380,7 +6539,7 @@ class RPlot extends Plot
      */
     public function segments(array $x0, array $y0, array $x1, array $y1, ?Rgb $color = null, float $strokeWidth = 1.0): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(596, [$this, ...\array_slice([$x0, $y0, $x1, $y1, $color, $strokeWidth], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(614, [$this, ...\array_slice([$x0, $y0, $x1, $y1, $color, $strokeWidth], 0, \func_num_args())]);
     }
 
     /**
@@ -6413,7 +6572,7 @@ class RPlot extends Plot
      */
     public function steps(array $x, array $y, string $label = '', ?Rgb $color = null, float $strokeWidth = 2.0): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(597, [$this, ...\array_slice([$x, $y, $label, $color, $strokeWidth], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(615, [$this, ...\array_slice([$x, $y, $label, $color, $strokeWidth], 0, \func_num_args())]);
     }
 
     /**
@@ -6442,7 +6601,7 @@ class RPlot extends Plot
      */
     public function stems(array $x, array $y, float $baseline = 0.0, ?Rgb $color = null, float $strokeWidth = 2.0): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(598, [$this, ...\array_slice([$x, $y, $baseline, $color, $strokeWidth], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(616, [$this, ...\array_slice([$x, $y, $baseline, $color, $strokeWidth], 0, \func_num_args())]);
     }
 
     /**
@@ -6471,7 +6630,7 @@ class RPlot extends Plot
      */
     public function lollipop(array $x, array $y, float $baseline = 0.0, ?Rgb $color = null, float $markerSize = 4.0): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(599, [$this, ...\array_slice([$x, $y, $baseline, $color, $markerSize], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(617, [$this, ...\array_slice([$x, $y, $baseline, $color, $markerSize], 0, \func_num_args())]);
     }
 
     /**
@@ -6503,7 +6662,7 @@ class RPlot extends Plot
      */
     public function area(array $x, array $y, float $baseline = 0.0, ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(600, [$this, ...\array_slice([$x, $y, $baseline, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(618, [$this, ...\array_slice([$x, $y, $baseline, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -6535,7 +6694,7 @@ class RPlot extends Plot
      */
     public function ribbon(array $x, array $lower, array $upper, ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(601, [$this, ...\array_slice([$x, $lower, $upper, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(619, [$this, ...\array_slice([$x, $lower, $upper, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -6569,7 +6728,7 @@ class RPlot extends Plot
      */
     public function errorBars(array $x, array $lower, array $upper, float $capWidth = 0.12, ?Rgb $color = null, float $strokeWidth = 2.0): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(602, [$this, ...\array_slice([$x, $lower, $upper, $capWidth, $color, $strokeWidth], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(620, [$this, ...\array_slice([$x, $lower, $upper, $capWidth, $color, $strokeWidth], 0, \func_num_args())]);
     }
 
     /**
@@ -6603,7 +6762,7 @@ class RPlot extends Plot
      */
     public function rectangles(array $left, array $bottom, array $right, array $top, string $label = '', ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(603, [$this, ...\array_slice([$left, $bottom, $right, $top, $label, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(621, [$this, ...\array_slice([$left, $bottom, $right, $top, $label, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -6632,7 +6791,7 @@ class RPlot extends Plot
      */
     public function horizontalBars(array $positions, array $values, string $label = '', ?Rgb $color = null, float $barHeight = 0.8): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(604, [$this, ...\array_slice([$positions, $values, $label, $color, $barHeight], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(622, [$this, ...\array_slice([$positions, $values, $label, $color, $barHeight], 0, \func_num_args())]);
     }
 
     /**
@@ -6666,7 +6825,7 @@ class RPlot extends Plot
      */
     public function groupedBars(array $x, array $values, ?array $labels = null, ?array $colors = null, float $groupWidth = 0.8): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(605, [$this, ...\array_slice([$x, $values, $labels, $colors, $groupWidth], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(623, [$this, ...\array_slice([$x, $values, $labels, $colors, $groupWidth], 0, \func_num_args())]);
     }
 
     /**
@@ -6700,7 +6859,7 @@ class RPlot extends Plot
      */
     public function stackedBars(array $x, array $values, ?array $labels = null, ?array $colors = null, float $barWidth = 0.8): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(606, [$this, ...\array_slice([$x, $values, $labels, $colors, $barWidth], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(624, [$this, ...\array_slice([$x, $values, $labels, $colors, $barWidth], 0, \func_num_args())]);
     }
 
     /**
@@ -6730,7 +6889,7 @@ class RPlot extends Plot
      */
     public function waterfall(array $x, array $changes, float $barWidth = 0.8, ?Rgb $increase = null, ?Rgb $decrease = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(607, [$this, ...\array_slice([$x, $changes, $barWidth, $increase, $decrease], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(625, [$this, ...\array_slice([$x, $changes, $barWidth, $increase, $decrease], 0, \func_num_args())]);
     }
 
     /**
@@ -6763,7 +6922,7 @@ class RPlot extends Plot
      */
     public function ecdf(array $sample, string $label = '', ?Rgb $color = null, float $strokeWidth = 2.0): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(608, [$this, ...\array_slice([$sample, $label, $color, $strokeWidth], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(626, [$this, ...\array_slice([$sample, $label, $color, $strokeWidth], 0, \func_num_args())]);
     }
 
     /**
@@ -6795,7 +6954,7 @@ class RPlot extends Plot
      */
     public function rug(array $x, float $bottom = 0.0, float $top = 0.05, ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(609, [$this, ...\array_slice([$x, $bottom, $top, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(627, [$this, ...\array_slice([$x, $bottom, $top, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -6827,7 +6986,7 @@ class RPlot extends Plot
      */
     public function density(array $sample, string $label = '', ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(610, [$this, ...\array_slice([$sample, $label, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(628, [$this, ...\array_slice([$sample, $label, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -6860,7 +7019,7 @@ class RPlot extends Plot
      */
     public function violin(float $position, array $sample, float $width = 0.8, ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(611, [$this, ...\array_slice([$position, $sample, $width, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(629, [$this, ...\array_slice([$position, $sample, $width, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -6889,7 +7048,7 @@ class RPlot extends Plot
      */
     public function bubbles(array $x, array $y, array $radii, string $label = '', ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(612, [$this, ...\array_slice([$x, $y, $radii, $label, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(630, [$this, ...\array_slice([$x, $y, $radii, $label, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -6925,7 +7084,7 @@ class RPlot extends Plot
      */
     public function arrows(array $x, array $y, array $dx, array $dy, float $headFraction = 0.22, ?Rgb $color = null, float $strokeWidth = 2.0): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(613, [$this, ...\array_slice([$x, $y, $dx, $dy, $headFraction, $color, $strokeWidth], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(631, [$this, ...\array_slice([$x, $y, $dx, $dy, $headFraction, $color, $strokeWidth], 0, \func_num_args())]);
     }
 
     /**
@@ -6961,7 +7120,7 @@ class RPlot extends Plot
      */
     public function contour(array $x, array $y, array $z, float $level, ?Rgb $color = null, float $strokeWidth = 2.0): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(614, [$this, ...\array_slice([$x, $y, $z, $level, $color, $strokeWidth], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(632, [$this, ...\array_slice([$x, $y, $z, $level, $color, $strokeWidth], 0, \func_num_args())]);
     }
 
     /**
@@ -6997,7 +7156,7 @@ class RPlot extends Plot
      */
     public function candlesticks(array $x, array $open, array $high, array $low, array $close, float $width = 0.6, ?Rgb $rising = null, ?Rgb $falling = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(615, [$this, ...\array_slice([$x, $open, $high, $low, $close, $width, $rising, $falling], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(633, [$this, ...\array_slice([$x, $open, $high, $low, $close, $width, $rising, $falling], 0, \func_num_args())]);
     }
 
     /**
@@ -7033,7 +7192,7 @@ class RPlot extends Plot
      */
     public function ohlc(array $x, array $open, array $high, array $low, array $close, float $width = 0.6, ?Rgb $rising = null, ?Rgb $falling = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(616, [$this, ...\array_slice([$x, $open, $high, $low, $close, $width, $rising, $falling], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(634, [$this, ...\array_slice([$x, $open, $high, $low, $close, $width, $rising, $falling], 0, \func_num_args())]);
     }
 
     /**
@@ -7062,7 +7221,7 @@ class RPlot extends Plot
      */
     public function dumbbell(array $positions, array $start, array $end, ?Rgb $first = null, ?Rgb $second = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(617, [$this, ...\array_slice([$positions, $start, $end, $first, $second], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(635, [$this, ...\array_slice([$positions, $start, $end, $first, $second], 0, \func_num_args())]);
     }
 
     /**
@@ -7089,7 +7248,7 @@ class RPlot extends Plot
      */
     public function dotStack(array $sample, ?Rgb $color = null, float $markerSize = 4.0): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(618, [$this, ...\array_slice([$sample, $color, $markerSize], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(636, [$this, ...\array_slice([$sample, $color, $markerSize], 0, \func_num_args())]);
     }
 
     /**
@@ -7119,7 +7278,7 @@ class RPlot extends Plot
      */
     public function populationPyramid(array $positions, array $left, array $right, string $leftLabel = '', string $rightLabel = '', float $barHeight = 0.8): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(619, [$this, ...\array_slice([$positions, $left, $right, $leftLabel, $rightLabel, $barHeight], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(637, [$this, ...\array_slice([$positions, $left, $right, $leftLabel, $rightLabel, $barHeight], 0, \func_num_args())]);
     }
 
     /**
@@ -7150,7 +7309,7 @@ class RPlot extends Plot
      */
     public function frequencyPolygon(array $sample, int $bins = 10, ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(620, [$this, ...\array_slice([$sample, $bins, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(638, [$this, ...\array_slice([$sample, $bins, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -7181,7 +7340,7 @@ class RPlot extends Plot
      */
     public function qqplot(array $x, array $y, ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(621, [$this, ...\array_slice([$x, $y, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(639, [$this, ...\array_slice([$x, $y, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -7212,7 +7371,7 @@ class RPlot extends Plot
      */
     public function blandAltman(array $first, array $second, ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(622, [$this, ...\array_slice([$first, $second, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(640, [$this, ...\array_slice([$first, $second, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -7244,7 +7403,7 @@ class RPlot extends Plot
      */
     public function autocorrelation(array $sample, int $maxLag, bool $partial = false, ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(623, [$this, ...\array_slice([$sample, $maxLag, $partial, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(641, [$this, ...\array_slice([$sample, $maxLag, $partial, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -7273,7 +7432,7 @@ class RPlot extends Plot
      */
     public function forest(array $positions, array $estimate, array $lower, array $upper, ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(624, [$this, ...\array_slice([$positions, $estimate, $lower, $upper, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(642, [$this, ...\array_slice([$positions, $estimate, $lower, $upper, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -7300,7 +7459,7 @@ class RPlot extends Plot
      */
     public function pareto(array $counts, ?array $labels = null, ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(625, [$this, ...\array_slice([$counts, $labels, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(643, [$this, ...\array_slice([$counts, $labels, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -7331,7 +7490,7 @@ class RPlot extends Plot
      */
     public function stackedArea(array $x, array $values, ?array $colors = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(626, [$this, ...\array_slice([$x, $values, $colors], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(644, [$this, ...\array_slice([$x, $values, $colors], 0, \func_num_args())]);
     }
 
     /**
@@ -7358,7 +7517,7 @@ class RPlot extends Plot
      */
     public function parallelCoordinates(array $rows, ?array $labels = null, ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(627, [$this, ...\array_slice([$rows, $labels, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(645, [$this, ...\array_slice([$rows, $labels, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -7385,7 +7544,7 @@ class RPlot extends Plot
      */
     public function ternary(array $values, ?array $labels = null, ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(628, [$this, ...\array_slice([$values, $labels, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(646, [$this, ...\array_slice([$values, $labels, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -7413,7 +7572,7 @@ class RPlot extends Plot
      */
     public function wireframe(array $x, array $y, array $z, ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(629, [$this, ...\array_slice([$x, $y, $z, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(647, [$this, ...\array_slice([$x, $y, $z, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -7440,7 +7599,7 @@ class RPlot extends Plot
      */
     public function treemap(array $weights, ?array $labels = null, ?array $colors = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(630, [$this, ...\array_slice([$weights, $labels, $colors], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(648, [$this, ...\array_slice([$weights, $labels, $colors], 0, \func_num_args())]);
     }
 
     /**
@@ -7468,7 +7627,7 @@ class RPlot extends Plot
      */
     public function arcDiagram(array $positions, array $from, array $to, ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(631, [$this, ...\array_slice([$positions, $from, $to, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(649, [$this, ...\array_slice([$positions, $from, $to, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -7496,7 +7655,7 @@ class RPlot extends Plot
      */
     public function choropleth(array $x, array $y, array $values, ?array $palette = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(632, [$this, ...\array_slice([$x, $y, $values, $palette], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(650, [$this, ...\array_slice([$x, $y, $values, $palette], 0, \func_num_args())]);
     }
 
     /**
@@ -7523,7 +7682,7 @@ class RPlot extends Plot
      */
     public function radar(array $values, ?array $labels = null, ?Rgb $color = null): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(633, [$this, ...\array_slice([$values, $labels, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(651, [$this, ...\array_slice([$values, $labels, $color], 0, \func_num_args())]);
     }
 }
 
@@ -7569,7 +7728,7 @@ final class RLayout extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 659, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 677, false, []);
     }
 
     /**
@@ -7596,7 +7755,7 @@ final class RLayout extends NativeObject
      */
     public static function create(int $rows, int $cols): RLayout
     {
-        return \Datamunge\Rosetta\Runtime::call(635, [$rows, $cols]);
+        return \Datamunge\Rosetta\Runtime::call(653, [$rows, $cols]);
     }
 
     /**
@@ -7627,7 +7786,7 @@ final class RLayout extends NativeObject
      */
     public function add(Plot $panel): RLayout
     {
-        return \Datamunge\Rosetta\Runtime::call(636, [$this, $panel]);
+        return \Datamunge\Rosetta\Runtime::call(654, [$this, $panel]);
     }
 
     /**
@@ -7649,7 +7808,7 @@ final class RLayout extends NativeObject
      */
     public function size(int $width, int $height): RLayout
     {
-        return \Datamunge\Rosetta\Runtime::call(637, [$this, $width, $height]);
+        return \Datamunge\Rosetta\Runtime::call(655, [$this, $width, $height]);
     }
 
     /**
@@ -7689,7 +7848,7 @@ final class RLayout extends NativeObject
      */
     public function dpi(?float $value = null): RLayout|float
     {
-        return \Datamunge\Rosetta\Runtime::call(638, [$this, ...\array_slice([$value], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(656, [$this, ...\array_slice([$value], 0, \func_num_args())]);
     }
 
     /**
@@ -7712,7 +7871,7 @@ final class RLayout extends NativeObject
      */
     public function title(string $value): RLayout
     {
-        return \Datamunge\Rosetta\Runtime::call(639, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(657, [$this, $value]);
     }
 
     /**
@@ -7724,7 +7883,7 @@ final class RLayout extends NativeObject
      */
     public function rows(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(640, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(658, [$this]);
     }
 
     /**
@@ -7736,7 +7895,7 @@ final class RLayout extends NativeObject
      */
     public function cols(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(641, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(659, [$this]);
     }
 
     /**
@@ -7748,7 +7907,7 @@ final class RLayout extends NativeObject
      */
     public function width(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(642, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(660, [$this]);
     }
 
     /**
@@ -7760,7 +7919,7 @@ final class RLayout extends NativeObject
      */
     public function height(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(643, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(661, [$this]);
     }
 
     /**
@@ -7772,7 +7931,7 @@ final class RLayout extends NativeObject
      */
     public function panelCount(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(644, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(662, [$this]);
     }
 
     /**
@@ -7784,7 +7943,7 @@ final class RLayout extends NativeObject
      */
     public function titleText(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(645, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(663, [$this]);
     }
 
     /**
@@ -7805,7 +7964,7 @@ final class RLayout extends NativeObject
      */
     public function panel(int $index): Plot
     {
-        return \Datamunge\Rosetta\Runtime::call(646, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(664, [$this, $index]);
     }
 
     /**
@@ -7828,7 +7987,7 @@ final class RLayout extends NativeObject
      */
     public function toSvg(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(647, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(665, [$this]);
     }
 
     /**
@@ -7853,7 +8012,7 @@ final class RLayout extends NativeObject
      */
     public function save(string $path): void
     {
-        \Datamunge\Rosetta\Runtime::call(648, [$this, $path]);
+        \Datamunge\Rosetta\Runtime::call(666, [$this, $path]);
     }
 
     /**
@@ -7867,7 +8026,7 @@ final class RLayout extends NativeObject
      */
     public function saveSvg(string $path): void
     {
-        \Datamunge\Rosetta\Runtime::call(649, [$this, $path]);
+        \Datamunge\Rosetta\Runtime::call(667, [$this, $path]);
     }
 
     /**
@@ -7882,7 +8041,7 @@ final class RLayout extends NativeObject
      */
     public function toPng(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(650, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(668, [$this]);
     }
 
     /**
@@ -7897,7 +8056,7 @@ final class RLayout extends NativeObject
      */
     public function toPdf(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(651, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(669, [$this]);
     }
 
     /**
@@ -7910,7 +8069,7 @@ final class RLayout extends NativeObject
      */
     public function savePng(string $path): void
     {
-        \Datamunge\Rosetta\Runtime::call(652, [$this, $path]);
+        \Datamunge\Rosetta\Runtime::call(670, [$this, $path]);
     }
 
     /**
@@ -7923,7 +8082,7 @@ final class RLayout extends NativeObject
      */
     public function savePdf(string $path): void
     {
-        \Datamunge\Rosetta\Runtime::call(653, [$this, $path]);
+        \Datamunge\Rosetta\Runtime::call(671, [$this, $path]);
     }
 
     /**
@@ -7953,7 +8112,7 @@ final class RLayout extends NativeObject
      */
     public function fitPanels(): RLayout
     {
-        return \Datamunge\Rosetta\Runtime::call(654, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(672, [$this]);
     }
 
     /**
@@ -7984,7 +8143,7 @@ final class RLayout extends NativeObject
      */
     public function show(string $titleHint = ''): void
     {
-        \Datamunge\Rosetta\Runtime::call(655, [$this, ...\array_slice([$titleHint], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(673, [$this, ...\array_slice([$titleHint], 0, \func_num_args())]);
     }
 
     /**
@@ -8001,7 +8160,7 @@ final class RLayout extends NativeObject
      */
     public function view(string $titleHint = ''): void
     {
-        \Datamunge\Rosetta\Runtime::call(656, [$this, ...\array_slice([$titleHint], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(674, [$this, ...\array_slice([$titleHint], 0, \func_num_args())]);
     }
 
     /**
@@ -8013,7 +8172,7 @@ final class RLayout extends NativeObject
      */
     public static function titleBandPx(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(657, []);
+        return \Datamunge\Rosetta\Runtime::call(675, []);
     }
 
     /**
@@ -8026,7 +8185,7 @@ final class RLayout extends NativeObject
      */
     public static function minPanelPx(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(658, []);
+        return \Datamunge\Rosetta\Runtime::call(676, []);
     }
 }
 
@@ -8048,17 +8207,17 @@ class GibbsOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 670, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 688, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'numSamples' => \Datamunge\Rosetta\Runtime::call(660, [$this]),
-            'numWarmup' => \Datamunge\Rosetta\Runtime::call(662, [$this]),
-            'initialStepSizes' => \Datamunge\Rosetta\Runtime::call(664, [$this]),
-            'targetAcceptRate' => \Datamunge\Rosetta\Runtime::call(666, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(668, [$this]),
+            'numSamples' => \Datamunge\Rosetta\Runtime::call(678, [$this]),
+            'numWarmup' => \Datamunge\Rosetta\Runtime::call(680, [$this]),
+            'initialStepSizes' => \Datamunge\Rosetta\Runtime::call(682, [$this]),
+            'targetAcceptRate' => \Datamunge\Rosetta\Runtime::call(684, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(686, [$this]),
             default => parent::__get($name),
         };
     }
@@ -8067,19 +8226,19 @@ class GibbsOptions extends NativeObject
     {
         switch ($name) {
             case 'numSamples':
-                \Datamunge\Rosetta\Runtime::call(661, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(679, [$this, $value]);
                 return;
             case 'numWarmup':
-                \Datamunge\Rosetta\Runtime::call(663, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(681, [$this, $value]);
                 return;
             case 'initialStepSizes':
-                \Datamunge\Rosetta\Runtime::call(665, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(683, [$this, $value]);
                 return;
             case 'targetAcceptRate':
-                \Datamunge\Rosetta\Runtime::call(667, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(685, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(669, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(687, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -8113,15 +8272,15 @@ class GibbsResult extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 677, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 695, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'samples' => \Datamunge\Rosetta\Runtime::call(671, [$this]),
-            'acceptRates' => \Datamunge\Rosetta\Runtime::call(673, [$this]),
-            'finalStepSizes' => \Datamunge\Rosetta\Runtime::call(675, [$this]),
+            'samples' => \Datamunge\Rosetta\Runtime::call(689, [$this]),
+            'acceptRates' => \Datamunge\Rosetta\Runtime::call(691, [$this]),
+            'finalStepSizes' => \Datamunge\Rosetta\Runtime::call(693, [$this]),
             default => parent::__get($name),
         };
     }
@@ -8130,13 +8289,13 @@ class GibbsResult extends NativeObject
     {
         switch ($name) {
             case 'samples':
-                \Datamunge\Rosetta\Runtime::call(672, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(690, [$this, $value]);
                 return;
             case 'acceptRates':
-                \Datamunge\Rosetta\Runtime::call(674, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(692, [$this, $value]);
                 return;
             case 'finalStepSizes':
-                \Datamunge\Rosetta\Runtime::call(676, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(694, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -8182,7 +8341,7 @@ class GibbsSampler extends NativeObject
      */
     public function __construct(?GibbsOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 680, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 698, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -8196,7 +8355,7 @@ class GibbsSampler extends NativeObject
      */
     public function sample(ArbitraryFunction $logPosterior, array $initialParams): GibbsResult
     {
-        return \Datamunge\Rosetta\Runtime::call(678, [$this, $logPosterior, $initialParams]);
+        return \Datamunge\Rosetta\Runtime::call(696, [$this, $logPosterior, $initialParams]);
     }
 
     /**
@@ -8208,7 +8367,7 @@ class GibbsSampler extends NativeObject
      */
     public function options(): GibbsOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(679, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(697, [$this]);
     }
 }
 
@@ -8231,18 +8390,18 @@ class HmcOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 693, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 711, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'numSamples' => \Datamunge\Rosetta\Runtime::call(681, [$this]),
-            'numWarmup' => \Datamunge\Rosetta\Runtime::call(683, [$this]),
-            'numLeapfrogSteps' => \Datamunge\Rosetta\Runtime::call(685, [$this]),
-            'initialStepSize' => \Datamunge\Rosetta\Runtime::call(687, [$this]),
-            'targetAcceptRate' => \Datamunge\Rosetta\Runtime::call(689, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(691, [$this]),
+            'numSamples' => \Datamunge\Rosetta\Runtime::call(699, [$this]),
+            'numWarmup' => \Datamunge\Rosetta\Runtime::call(701, [$this]),
+            'numLeapfrogSteps' => \Datamunge\Rosetta\Runtime::call(703, [$this]),
+            'initialStepSize' => \Datamunge\Rosetta\Runtime::call(705, [$this]),
+            'targetAcceptRate' => \Datamunge\Rosetta\Runtime::call(707, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(709, [$this]),
             default => parent::__get($name),
         };
     }
@@ -8251,22 +8410,22 @@ class HmcOptions extends NativeObject
     {
         switch ($name) {
             case 'numSamples':
-                \Datamunge\Rosetta\Runtime::call(682, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(700, [$this, $value]);
                 return;
             case 'numWarmup':
-                \Datamunge\Rosetta\Runtime::call(684, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(702, [$this, $value]);
                 return;
             case 'numLeapfrogSteps':
-                \Datamunge\Rosetta\Runtime::call(686, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(704, [$this, $value]);
                 return;
             case 'initialStepSize':
-                \Datamunge\Rosetta\Runtime::call(688, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(706, [$this, $value]);
                 return;
             case 'targetAcceptRate':
-                \Datamunge\Rosetta\Runtime::call(690, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(708, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(692, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(710, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -8301,15 +8460,15 @@ class HmcResult extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 700, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 718, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'samples' => \Datamunge\Rosetta\Runtime::call(694, [$this]),
-            'acceptRate' => \Datamunge\Rosetta\Runtime::call(696, [$this]),
-            'finalStepSize' => \Datamunge\Rosetta\Runtime::call(698, [$this]),
+            'samples' => \Datamunge\Rosetta\Runtime::call(712, [$this]),
+            'acceptRate' => \Datamunge\Rosetta\Runtime::call(714, [$this]),
+            'finalStepSize' => \Datamunge\Rosetta\Runtime::call(716, [$this]),
             default => parent::__get($name),
         };
     }
@@ -8318,13 +8477,13 @@ class HmcResult extends NativeObject
     {
         switch ($name) {
             case 'samples':
-                \Datamunge\Rosetta\Runtime::call(695, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(713, [$this, $value]);
                 return;
             case 'acceptRate':
-                \Datamunge\Rosetta\Runtime::call(697, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(715, [$this, $value]);
                 return;
             case 'finalStepSize':
-                \Datamunge\Rosetta\Runtime::call(699, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(717, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -8361,7 +8520,7 @@ class Hmc extends NativeObject
      */
     public function __construct(?HmcOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 703, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 721, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -8375,7 +8534,7 @@ class Hmc extends NativeObject
      */
     public function sample(DifferentiableFunction $logPosterior, array $initialParams): HmcResult
     {
-        return \Datamunge\Rosetta\Runtime::call(701, [$this, $logPosterior, $initialParams]);
+        return \Datamunge\Rosetta\Runtime::call(719, [$this, $logPosterior, $initialParams]);
     }
 
     /**
@@ -8387,7 +8546,7 @@ class Hmc extends NativeObject
      */
     public function options(): HmcOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(702, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(720, [$this]);
     }
 }
 
@@ -8407,15 +8566,15 @@ class HmcProposal extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 710, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 728, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'position' => \Datamunge\Rosetta\Runtime::call(704, [$this]),
-            'momentum' => \Datamunge\Rosetta\Runtime::call(706, [$this]),
-            'energyChange' => \Datamunge\Rosetta\Runtime::call(708, [$this]),
+            'position' => \Datamunge\Rosetta\Runtime::call(722, [$this]),
+            'momentum' => \Datamunge\Rosetta\Runtime::call(724, [$this]),
+            'energyChange' => \Datamunge\Rosetta\Runtime::call(726, [$this]),
             default => parent::__get($name),
         };
     }
@@ -8424,13 +8583,13 @@ class HmcProposal extends NativeObject
     {
         switch ($name) {
             case 'position':
-                \Datamunge\Rosetta\Runtime::call(705, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(723, [$this, $value]);
                 return;
             case 'momentum':
-                \Datamunge\Rosetta\Runtime::call(707, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(725, [$this, $value]);
                 return;
             case 'energyChange':
-                \Datamunge\Rosetta\Runtime::call(709, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(727, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -8461,14 +8620,14 @@ class ImportanceSamplingOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 715, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 733, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'numSamples' => \Datamunge\Rosetta\Runtime::call(711, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(713, [$this]),
+            'numSamples' => \Datamunge\Rosetta\Runtime::call(729, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(731, [$this]),
             default => parent::__get($name),
         };
     }
@@ -8477,10 +8636,10 @@ class ImportanceSamplingOptions extends NativeObject
     {
         switch ($name) {
             case 'numSamples':
-                \Datamunge\Rosetta\Runtime::call(712, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(730, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(714, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(732, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -8512,16 +8671,16 @@ class ImportanceSamplingResult extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 724, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 742, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'samples' => \Datamunge\Rosetta\Runtime::call(716, [$this]),
-            'normalizedWeights' => \Datamunge\Rosetta\Runtime::call(718, [$this]),
-            'effectiveSampleSize' => \Datamunge\Rosetta\Runtime::call(720, [$this]),
-            'logEvidence' => \Datamunge\Rosetta\Runtime::call(722, [$this]),
+            'samples' => \Datamunge\Rosetta\Runtime::call(734, [$this]),
+            'normalizedWeights' => \Datamunge\Rosetta\Runtime::call(736, [$this]),
+            'effectiveSampleSize' => \Datamunge\Rosetta\Runtime::call(738, [$this]),
+            'logEvidence' => \Datamunge\Rosetta\Runtime::call(740, [$this]),
             default => parent::__get($name),
         };
     }
@@ -8530,16 +8689,16 @@ class ImportanceSamplingResult extends NativeObject
     {
         switch ($name) {
             case 'samples':
-                \Datamunge\Rosetta\Runtime::call(717, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(735, [$this, $value]);
                 return;
             case 'normalizedWeights':
-                \Datamunge\Rosetta\Runtime::call(719, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(737, [$this, $value]);
                 return;
             case 'effectiveSampleSize':
-                \Datamunge\Rosetta\Runtime::call(721, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(739, [$this, $value]);
                 return;
             case 'logEvidence':
-                \Datamunge\Rosetta\Runtime::call(723, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(741, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -8580,7 +8739,7 @@ class ImportanceSampling extends NativeObject
      */
     public function __construct(?ImportanceSamplingOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 727, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 745, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -8599,7 +8758,7 @@ class ImportanceSampling extends NativeObject
      */
     public function sample(ArbitraryFunction $logTarget, array $proposalMean, array $proposalCovariance): ImportanceSamplingResult
     {
-        return \Datamunge\Rosetta\Runtime::call(725, [$this, $logTarget, $proposalMean, $proposalCovariance]);
+        return \Datamunge\Rosetta\Runtime::call(743, [$this, $logTarget, $proposalMean, $proposalCovariance]);
     }
 
     /**
@@ -8611,7 +8770,7 @@ class ImportanceSampling extends NativeObject
      */
     public function options(): ImportanceSamplingOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(726, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(744, [$this]);
     }
 }
 
@@ -8629,15 +8788,15 @@ class MapOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 734, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 752, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(728, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(730, [$this]),
-            'historySize' => \Datamunge\Rosetta\Runtime::call(732, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(746, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(748, [$this]),
+            'historySize' => \Datamunge\Rosetta\Runtime::call(750, [$this]),
             default => parent::__get($name),
         };
     }
@@ -8646,13 +8805,13 @@ class MapOptions extends NativeObject
     {
         switch ($name) {
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(729, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(747, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(731, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(749, [$this, $value]);
                 return;
             case 'historySize':
-                \Datamunge\Rosetta\Runtime::call(733, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(751, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -8685,7 +8844,7 @@ class Map extends NativeObject
      */
     public function __construct(?MapOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 737, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 755, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -8701,7 +8860,7 @@ class Map extends NativeObject
     public function optimize(DifferentiableFunction $logPosterior, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(735, [$this, $logPosterior, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(753, [$this, $logPosterior, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -8717,7 +8876,7 @@ class Map extends NativeObject
      */
     public function options(): MapOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(736, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(754, [$this]);
     }
 }
 
@@ -8740,18 +8899,18 @@ class RwmOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 750, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 768, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'numSamples' => \Datamunge\Rosetta\Runtime::call(738, [$this]),
-            'numWarmup' => \Datamunge\Rosetta\Runtime::call(740, [$this]),
-            'initialStepSize' => \Datamunge\Rosetta\Runtime::call(742, [$this]),
-            'targetAcceptRate' => \Datamunge\Rosetta\Runtime::call(744, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(746, [$this]),
-            'adaptCovariance' => \Datamunge\Rosetta\Runtime::call(748, [$this]),
+            'numSamples' => \Datamunge\Rosetta\Runtime::call(756, [$this]),
+            'numWarmup' => \Datamunge\Rosetta\Runtime::call(758, [$this]),
+            'initialStepSize' => \Datamunge\Rosetta\Runtime::call(760, [$this]),
+            'targetAcceptRate' => \Datamunge\Rosetta\Runtime::call(762, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(764, [$this]),
+            'adaptCovariance' => \Datamunge\Rosetta\Runtime::call(766, [$this]),
             default => parent::__get($name),
         };
     }
@@ -8760,22 +8919,22 @@ class RwmOptions extends NativeObject
     {
         switch ($name) {
             case 'numSamples':
-                \Datamunge\Rosetta\Runtime::call(739, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(757, [$this, $value]);
                 return;
             case 'numWarmup':
-                \Datamunge\Rosetta\Runtime::call(741, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(759, [$this, $value]);
                 return;
             case 'initialStepSize':
-                \Datamunge\Rosetta\Runtime::call(743, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(761, [$this, $value]);
                 return;
             case 'targetAcceptRate':
-                \Datamunge\Rosetta\Runtime::call(745, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(763, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(747, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(765, [$this, $value]);
                 return;
             case 'adaptCovariance':
-                \Datamunge\Rosetta\Runtime::call(749, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(767, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -8811,16 +8970,16 @@ class RwmResult extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 759, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 777, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'samples' => \Datamunge\Rosetta\Runtime::call(751, [$this]),
-            'acceptRate' => \Datamunge\Rosetta\Runtime::call(753, [$this]),
-            'finalStepSize' => \Datamunge\Rosetta\Runtime::call(755, [$this]),
-            'proposalCovariance' => \Datamunge\Rosetta\Runtime::call(757, [$this]),
+            'samples' => \Datamunge\Rosetta\Runtime::call(769, [$this]),
+            'acceptRate' => \Datamunge\Rosetta\Runtime::call(771, [$this]),
+            'finalStepSize' => \Datamunge\Rosetta\Runtime::call(773, [$this]),
+            'proposalCovariance' => \Datamunge\Rosetta\Runtime::call(775, [$this]),
             default => parent::__get($name),
         };
     }
@@ -8829,16 +8988,16 @@ class RwmResult extends NativeObject
     {
         switch ($name) {
             case 'samples':
-                \Datamunge\Rosetta\Runtime::call(752, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(770, [$this, $value]);
                 return;
             case 'acceptRate':
-                \Datamunge\Rosetta\Runtime::call(754, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(772, [$this, $value]);
                 return;
             case 'finalStepSize':
-                \Datamunge\Rosetta\Runtime::call(756, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(774, [$this, $value]);
                 return;
             case 'proposalCovariance':
-                \Datamunge\Rosetta\Runtime::call(758, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(776, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -8879,7 +9038,7 @@ class RandomWalkMetropolis extends NativeObject
      */
     public function __construct(?RwmOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 762, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 780, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -8894,7 +9053,7 @@ class RandomWalkMetropolis extends NativeObject
      */
     public function sample(ArbitraryFunction $logPosterior, array $initialParams): RwmResult
     {
-        return \Datamunge\Rosetta\Runtime::call(760, [$this, $logPosterior, $initialParams]);
+        return \Datamunge\Rosetta\Runtime::call(778, [$this, $logPosterior, $initialParams]);
     }
 
     /**
@@ -8906,7 +9065,7 @@ class RandomWalkMetropolis extends NativeObject
      */
     public function options(): RwmOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(761, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(779, [$this]);
     }
 }
 
@@ -8931,16 +9090,16 @@ class Pixel extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 771, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 789, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'r' => \Datamunge\Rosetta\Runtime::call(763, [$this]),
-            'g' => \Datamunge\Rosetta\Runtime::call(765, [$this]),
-            'b' => \Datamunge\Rosetta\Runtime::call(767, [$this]),
-            'a' => \Datamunge\Rosetta\Runtime::call(769, [$this]),
+            'r' => \Datamunge\Rosetta\Runtime::call(781, [$this]),
+            'g' => \Datamunge\Rosetta\Runtime::call(783, [$this]),
+            'b' => \Datamunge\Rosetta\Runtime::call(785, [$this]),
+            'a' => \Datamunge\Rosetta\Runtime::call(787, [$this]),
             default => parent::__get($name),
         };
     }
@@ -8949,16 +9108,16 @@ class Pixel extends NativeObject
     {
         switch ($name) {
             case 'r':
-                \Datamunge\Rosetta\Runtime::call(764, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(782, [$this, $value]);
                 return;
             case 'g':
-                \Datamunge\Rosetta\Runtime::call(766, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(784, [$this, $value]);
                 return;
             case 'b':
-                \Datamunge\Rosetta\Runtime::call(768, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(786, [$this, $value]);
                 return;
             case 'a':
-                \Datamunge\Rosetta\Runtime::call(770, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(788, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -9000,7 +9159,7 @@ class Image extends NativeObject
      */
     public function __construct(?int $width = null, ?int $height = null, ImageMode|int|null $mode = null, ?Pixel $fillColor = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 781, false, [...\array_slice([$width, $height, $mode, $fillColor], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 799, false, [...\array_slice([$width, $height, $mode, $fillColor], 0, \func_num_args())]);
     }
 
     /**
@@ -9010,7 +9169,7 @@ class Image extends NativeObject
      */
     public function width(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(772, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(790, [$this]);
     }
 
     /**
@@ -9020,7 +9179,7 @@ class Image extends NativeObject
      */
     public function height(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(773, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(791, [$this]);
     }
 
     /**
@@ -9030,7 +9189,7 @@ class Image extends NativeObject
      */
     public function mode(): ImageMode|int
     {
-        return \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(774, [$this]), ImageMode::class);
+        return \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(792, [$this]), ImageMode::class);
     }
 
     /**
@@ -9040,7 +9199,7 @@ class Image extends NativeObject
      */
     public function channels(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(775, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(793, [$this]);
     }
 
     /**
@@ -9054,7 +9213,7 @@ class Image extends NativeObject
      */
     public function data(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(776, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(794, [$this]);
     }
 
     /**
@@ -9066,7 +9225,7 @@ class Image extends NativeObject
      */
     public function getPixel(int $x, int $y): Pixel
     {
-        return \Datamunge\Rosetta\Runtime::call(777, [$this, $x, $y]);
+        return \Datamunge\Rosetta\Runtime::call(795, [$this, $x, $y]);
     }
 
     /**
@@ -9078,7 +9237,7 @@ class Image extends NativeObject
      */
     public function setPixel(int $x, int $y, Pixel $p): void
     {
-        \Datamunge\Rosetta\Runtime::call(778, [$this, $x, $y, $p]);
+        \Datamunge\Rosetta\Runtime::call(796, [$this, $x, $y, $p]);
     }
 
     /**
@@ -9088,7 +9247,7 @@ class Image extends NativeObject
      */
     public function fill(Pixel $p): void
     {
-        \Datamunge\Rosetta\Runtime::call(779, [$this, $p]);
+        \Datamunge\Rosetta\Runtime::call(797, [$this, $p]);
     }
 
     /**
@@ -9099,7 +9258,7 @@ class Image extends NativeObject
      */
     public static function channelCount(ImageMode|int $mode): int
     {
-        return \Datamunge\Rosetta\Runtime::call(780, [$mode]);
+        return \Datamunge\Rosetta\Runtime::call(798, [$mode]);
     }
 }
 
@@ -9119,15 +9278,15 @@ class Hsv extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 788, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 806, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'h' => \Datamunge\Rosetta\Runtime::call(782, [$this]),
-            's' => \Datamunge\Rosetta\Runtime::call(784, [$this]),
-            'v' => \Datamunge\Rosetta\Runtime::call(786, [$this]),
+            'h' => \Datamunge\Rosetta\Runtime::call(800, [$this]),
+            's' => \Datamunge\Rosetta\Runtime::call(802, [$this]),
+            'v' => \Datamunge\Rosetta\Runtime::call(804, [$this]),
             default => parent::__get($name),
         };
     }
@@ -9136,13 +9295,13 @@ class Hsv extends NativeObject
     {
         switch ($name) {
             case 'h':
-                \Datamunge\Rosetta\Runtime::call(783, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(801, [$this, $value]);
                 return;
             case 's':
-                \Datamunge\Rosetta\Runtime::call(785, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(803, [$this, $value]);
                 return;
             case 'v':
-                \Datamunge\Rosetta\Runtime::call(787, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(805, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -9177,16 +9336,16 @@ class KeyPoint extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 797, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 815, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'x' => \Datamunge\Rosetta\Runtime::call(789, [$this]),
-            'y' => \Datamunge\Rosetta\Runtime::call(791, [$this]),
-            'scale' => \Datamunge\Rosetta\Runtime::call(793, [$this]),
-            'response' => \Datamunge\Rosetta\Runtime::call(795, [$this]),
+            'x' => \Datamunge\Rosetta\Runtime::call(807, [$this]),
+            'y' => \Datamunge\Rosetta\Runtime::call(809, [$this]),
+            'scale' => \Datamunge\Rosetta\Runtime::call(811, [$this]),
+            'response' => \Datamunge\Rosetta\Runtime::call(813, [$this]),
             default => parent::__get($name),
         };
     }
@@ -9195,16 +9354,16 @@ class KeyPoint extends NativeObject
     {
         switch ($name) {
             case 'x':
-                \Datamunge\Rosetta\Runtime::call(790, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(808, [$this, $value]);
                 return;
             case 'y':
-                \Datamunge\Rosetta\Runtime::call(792, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(810, [$this, $value]);
                 return;
             case 'scale':
-                \Datamunge\Rosetta\Runtime::call(794, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(812, [$this, $value]);
                 return;
             case 'response':
-                \Datamunge\Rosetta\Runtime::call(796, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(814, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -9238,15 +9397,15 @@ class Corner extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 804, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 822, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'x' => \Datamunge\Rosetta\Runtime::call(798, [$this]),
-            'y' => \Datamunge\Rosetta\Runtime::call(800, [$this]),
-            'response' => \Datamunge\Rosetta\Runtime::call(802, [$this]),
+            'x' => \Datamunge\Rosetta\Runtime::call(816, [$this]),
+            'y' => \Datamunge\Rosetta\Runtime::call(818, [$this]),
+            'response' => \Datamunge\Rosetta\Runtime::call(820, [$this]),
             default => parent::__get($name),
         };
     }
@@ -9255,13 +9414,13 @@ class Corner extends NativeObject
     {
         switch ($name) {
             case 'x':
-                \Datamunge\Rosetta\Runtime::call(799, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(817, [$this, $value]);
                 return;
             case 'y':
-                \Datamunge\Rosetta\Runtime::call(801, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(819, [$this, $value]);
                 return;
             case 'response':
-                \Datamunge\Rosetta\Runtime::call(803, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(821, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -9291,15 +9450,15 @@ class StructureTensorField extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 811, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 829, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'sxx' => \Datamunge\Rosetta\Runtime::call(805, [$this]),
-            'syy' => \Datamunge\Rosetta\Runtime::call(807, [$this]),
-            'sxy' => \Datamunge\Rosetta\Runtime::call(809, [$this]),
+            'sxx' => \Datamunge\Rosetta\Runtime::call(823, [$this]),
+            'syy' => \Datamunge\Rosetta\Runtime::call(825, [$this]),
+            'sxy' => \Datamunge\Rosetta\Runtime::call(827, [$this]),
             default => parent::__get($name),
         };
     }
@@ -9308,13 +9467,13 @@ class StructureTensorField extends NativeObject
     {
         switch ($name) {
             case 'sxx':
-                \Datamunge\Rosetta\Runtime::call(806, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(824, [$this, $value]);
                 return;
             case 'syy':
-                \Datamunge\Rosetta\Runtime::call(808, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(826, [$this, $value]);
                 return;
             case 'sxy':
-                \Datamunge\Rosetta\Runtime::call(810, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(828, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -9348,15 +9507,15 @@ class HoughLine extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 818, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 836, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'rho' => \Datamunge\Rosetta\Runtime::call(812, [$this]),
-            'theta' => \Datamunge\Rosetta\Runtime::call(814, [$this]),
-            'votes' => \Datamunge\Rosetta\Runtime::call(816, [$this]),
+            'rho' => \Datamunge\Rosetta\Runtime::call(830, [$this]),
+            'theta' => \Datamunge\Rosetta\Runtime::call(832, [$this]),
+            'votes' => \Datamunge\Rosetta\Runtime::call(834, [$this]),
             default => parent::__get($name),
         };
     }
@@ -9365,13 +9524,13 @@ class HoughLine extends NativeObject
     {
         switch ($name) {
             case 'rho':
-                \Datamunge\Rosetta\Runtime::call(813, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(831, [$this, $value]);
                 return;
             case 'theta':
-                \Datamunge\Rosetta\Runtime::call(815, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(833, [$this, $value]);
                 return;
             case 'votes':
-                \Datamunge\Rosetta\Runtime::call(817, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(835, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -9404,16 +9563,16 @@ class HoughCircle extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 827, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 845, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'cx' => \Datamunge\Rosetta\Runtime::call(819, [$this]),
-            'cy' => \Datamunge\Rosetta\Runtime::call(821, [$this]),
-            'radius' => \Datamunge\Rosetta\Runtime::call(823, [$this]),
-            'votes' => \Datamunge\Rosetta\Runtime::call(825, [$this]),
+            'cx' => \Datamunge\Rosetta\Runtime::call(837, [$this]),
+            'cy' => \Datamunge\Rosetta\Runtime::call(839, [$this]),
+            'radius' => \Datamunge\Rosetta\Runtime::call(841, [$this]),
+            'votes' => \Datamunge\Rosetta\Runtime::call(843, [$this]),
             default => parent::__get($name),
         };
     }
@@ -9422,16 +9581,16 @@ class HoughCircle extends NativeObject
     {
         switch ($name) {
             case 'cx':
-                \Datamunge\Rosetta\Runtime::call(820, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(838, [$this, $value]);
                 return;
             case 'cy':
-                \Datamunge\Rosetta\Runtime::call(822, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(840, [$this, $value]);
                 return;
             case 'radius':
-                \Datamunge\Rosetta\Runtime::call(824, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(842, [$this, $value]);
                 return;
             case 'votes':
-                \Datamunge\Rosetta\Runtime::call(826, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(844, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -9468,15 +9627,15 @@ class FlowVector extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 834, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 852, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'dx' => \Datamunge\Rosetta\Runtime::call(828, [$this]),
-            'dy' => \Datamunge\Rosetta\Runtime::call(830, [$this]),
-            'valid' => \Datamunge\Rosetta\Runtime::call(832, [$this]),
+            'dx' => \Datamunge\Rosetta\Runtime::call(846, [$this]),
+            'dy' => \Datamunge\Rosetta\Runtime::call(848, [$this]),
+            'valid' => \Datamunge\Rosetta\Runtime::call(850, [$this]),
             default => parent::__get($name),
         };
     }
@@ -9485,13 +9644,13 @@ class FlowVector extends NativeObject
     {
         switch ($name) {
             case 'dx':
-                \Datamunge\Rosetta\Runtime::call(829, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(847, [$this, $value]);
                 return;
             case 'dy':
-                \Datamunge\Rosetta\Runtime::call(831, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(849, [$this, $value]);
                 return;
             case 'valid':
-                \Datamunge\Rosetta\Runtime::call(833, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(851, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -9526,16 +9685,16 @@ class LabelMap extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 843, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 861, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'labels' => \Datamunge\Rosetta\Runtime::call(835, [$this]),
-            'width' => \Datamunge\Rosetta\Runtime::call(837, [$this]),
-            'height' => \Datamunge\Rosetta\Runtime::call(839, [$this]),
-            'count' => \Datamunge\Rosetta\Runtime::call(841, [$this]),
+            'labels' => \Datamunge\Rosetta\Runtime::call(853, [$this]),
+            'width' => \Datamunge\Rosetta\Runtime::call(855, [$this]),
+            'height' => \Datamunge\Rosetta\Runtime::call(857, [$this]),
+            'count' => \Datamunge\Rosetta\Runtime::call(859, [$this]),
             default => parent::__get($name),
         };
     }
@@ -9544,16 +9703,16 @@ class LabelMap extends NativeObject
     {
         switch ($name) {
             case 'labels':
-                \Datamunge\Rosetta\Runtime::call(836, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(854, [$this, $value]);
                 return;
             case 'width':
-                \Datamunge\Rosetta\Runtime::call(838, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(856, [$this, $value]);
                 return;
             case 'height':
-                \Datamunge\Rosetta\Runtime::call(840, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(858, [$this, $value]);
                 return;
             case 'count':
-                \Datamunge\Rosetta\Runtime::call(842, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(860, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -9592,7 +9751,7 @@ class ImageBatch extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 855, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 873, false, []);
     }
 
     /**
@@ -9604,7 +9763,7 @@ class ImageBatch extends NativeObject
      */
     public function size(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(844, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(862, [$this]);
     }
 
     /**
@@ -9616,7 +9775,7 @@ class ImageBatch extends NativeObject
      */
     public function features(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(845, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(863, [$this]);
     }
 
     /**
@@ -9630,16 +9789,16 @@ class ImageBatch extends NativeObject
      */
     public function image(int $i): array
     {
-        return \Datamunge\Rosetta\Runtime::call(846, [$this, $i]);
+        return \Datamunge\Rosetta\Runtime::call(864, [$this, $i]);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'pixels' => \Datamunge\Rosetta\Runtime::call(847, [$this]),
-            'labels' => \Datamunge\Rosetta\Runtime::call(849, [$this]),
-            'indices' => \Datamunge\Rosetta\Runtime::call(851, [$this]),
-            'shape' => \Datamunge\Rosetta\Runtime::call(853, [$this]),
+            'pixels' => \Datamunge\Rosetta\Runtime::call(865, [$this]),
+            'labels' => \Datamunge\Rosetta\Runtime::call(867, [$this]),
+            'indices' => \Datamunge\Rosetta\Runtime::call(869, [$this]),
+            'shape' => \Datamunge\Rosetta\Runtime::call(871, [$this]),
             default => parent::__get($name),
         };
     }
@@ -9648,16 +9807,16 @@ class ImageBatch extends NativeObject
     {
         switch ($name) {
             case 'pixels':
-                \Datamunge\Rosetta\Runtime::call(848, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(866, [$this, $value]);
                 return;
             case 'labels':
-                \Datamunge\Rosetta\Runtime::call(850, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(868, [$this, $value]);
                 return;
             case 'indices':
-                \Datamunge\Rosetta\Runtime::call(852, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(870, [$this, $value]);
                 return;
             case 'shape':
-                \Datamunge\Rosetta\Runtime::call(854, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(872, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -9716,7 +9875,7 @@ class ImageLoader extends NativeObject
      */
     public function __construct(string $dataset, string $split = 'train', string $directory = '')
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 890, false, [...\array_slice([$dataset, $split, $directory], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 908, false, [...\array_slice([$dataset, $split, $directory], 0, \func_num_args())]);
     }
 
     /**
@@ -9730,7 +9889,7 @@ class ImageLoader extends NativeObject
      */
     public function setBatchSize(int $size): ImageLoader
     {
-        return \Datamunge\Rosetta\Runtime::call(856, [$this, $size]);
+        return \Datamunge\Rosetta\Runtime::call(874, [$this, $size]);
     }
 
     /**
@@ -9744,7 +9903,7 @@ class ImageLoader extends NativeObject
      */
     public function setShuffle(bool $shuffle): ImageLoader
     {
-        return \Datamunge\Rosetta\Runtime::call(857, [$this, $shuffle]);
+        return \Datamunge\Rosetta\Runtime::call(875, [$this, $shuffle]);
     }
 
     /**
@@ -9757,7 +9916,7 @@ class ImageLoader extends NativeObject
      */
     public function setSeed(int $seed): ImageLoader
     {
-        return \Datamunge\Rosetta\Runtime::call(858, [$this, $seed]);
+        return \Datamunge\Rosetta\Runtime::call(876, [$this, $seed]);
     }
 
     /**
@@ -9770,7 +9929,7 @@ class ImageLoader extends NativeObject
      */
     public function setDropLast(bool $dropLast): ImageLoader
     {
-        return \Datamunge\Rosetta\Runtime::call(859, [$this, $dropLast]);
+        return \Datamunge\Rosetta\Runtime::call(877, [$this, $dropLast]);
     }
 
     /**
@@ -9783,7 +9942,7 @@ class ImageLoader extends NativeObject
      */
     public function setNormalize(bool $normalize): ImageLoader
     {
-        return \Datamunge\Rosetta\Runtime::call(860, [$this, $normalize]);
+        return \Datamunge\Rosetta\Runtime::call(878, [$this, $normalize]);
     }
 
     /**
@@ -9797,7 +9956,7 @@ class ImageLoader extends NativeObject
      */
     public function setLayout(string $layout): ImageLoader
     {
-        return \Datamunge\Rosetta\Runtime::call(861, [$this, $layout]);
+        return \Datamunge\Rosetta\Runtime::call(879, [$this, $layout]);
     }
 
     /**
@@ -9812,7 +9971,7 @@ class ImageLoader extends NativeObject
      */
     public function setLimit(int $count): ImageLoader
     {
-        return \Datamunge\Rosetta\Runtime::call(862, [$this, $count]);
+        return \Datamunge\Rosetta\Runtime::call(880, [$this, $count]);
     }
 
     /**
@@ -9826,7 +9985,7 @@ class ImageLoader extends NativeObject
      */
     public function setCoarseLabels(bool $coarse): ImageLoader
     {
-        return \Datamunge\Rosetta\Runtime::call(863, [$this, $coarse]);
+        return \Datamunge\Rosetta\Runtime::call(881, [$this, $coarse]);
     }
 
     /**
@@ -9838,7 +9997,7 @@ class ImageLoader extends NativeObject
      */
     public function dataset(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(864, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(882, [$this]);
     }
 
     /**
@@ -9850,7 +10009,7 @@ class ImageLoader extends NativeObject
      */
     public function split(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(865, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(883, [$this]);
     }
 
     /**
@@ -9862,7 +10021,7 @@ class ImageLoader extends NativeObject
      */
     public function directory(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(866, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(884, [$this]);
     }
 
     /**
@@ -9874,7 +10033,7 @@ class ImageLoader extends NativeObject
      */
     public function batchSize(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(867, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(885, [$this]);
     }
 
     /**
@@ -9886,7 +10045,7 @@ class ImageLoader extends NativeObject
      */
     public function shuffle(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(868, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(886, [$this]);
     }
 
     /**
@@ -9898,7 +10057,7 @@ class ImageLoader extends NativeObject
      */
     public function seed(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(869, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(887, [$this]);
     }
 
     /**
@@ -9910,7 +10069,7 @@ class ImageLoader extends NativeObject
      */
     public function dropLast(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(870, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(888, [$this]);
     }
 
     /**
@@ -9922,7 +10081,7 @@ class ImageLoader extends NativeObject
      */
     public function normalize(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(871, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(889, [$this]);
     }
 
     /**
@@ -9934,7 +10093,7 @@ class ImageLoader extends NativeObject
      */
     public function layout(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(872, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(890, [$this]);
     }
 
     /**
@@ -9946,7 +10105,7 @@ class ImageLoader extends NativeObject
      */
     public function coarseLabels(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(873, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(891, [$this]);
     }
 
     /**
@@ -9958,7 +10117,7 @@ class ImageLoader extends NativeObject
      */
     public function size(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(874, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(892, [$this]);
     }
 
     /**
@@ -9970,7 +10129,7 @@ class ImageLoader extends NativeObject
      */
     public function splitSize(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(875, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(893, [$this]);
     }
 
     /**
@@ -9982,7 +10141,7 @@ class ImageLoader extends NativeObject
      */
     public function numBatches(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(876, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(894, [$this]);
     }
 
     /**
@@ -9994,7 +10153,7 @@ class ImageLoader extends NativeObject
      */
     public function height(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(877, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(895, [$this]);
     }
 
     /**
@@ -10006,7 +10165,7 @@ class ImageLoader extends NativeObject
      */
     public function width(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(878, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(896, [$this]);
     }
 
     /**
@@ -10018,7 +10177,7 @@ class ImageLoader extends NativeObject
      */
     public function channels(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(879, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(897, [$this]);
     }
 
     /**
@@ -10030,7 +10189,7 @@ class ImageLoader extends NativeObject
      */
     public function numClasses(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(880, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(898, [$this]);
     }
 
     /**
@@ -10042,7 +10201,7 @@ class ImageLoader extends NativeObject
      */
     public function classNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(881, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(899, [$this]);
     }
 
     /**
@@ -10054,7 +10213,7 @@ class ImageLoader extends NativeObject
      */
     public function epoch(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(882, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(900, [$this]);
     }
 
     /**
@@ -10066,7 +10225,7 @@ class ImageLoader extends NativeObject
      */
     public function position(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(883, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(901, [$this]);
     }
 
     /**
@@ -10078,7 +10237,7 @@ class ImageLoader extends NativeObject
      */
     public function hasNext(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(884, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(902, [$this]);
     }
 
     /**
@@ -10091,7 +10250,7 @@ class ImageLoader extends NativeObject
      */
     public function next(): ImageBatch
     {
-        return \Datamunge\Rosetta\Runtime::call(885, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(903, [$this]);
     }
 
     /**
@@ -10102,7 +10261,7 @@ class ImageLoader extends NativeObject
      */
     public function reset(): void
     {
-        \Datamunge\Rosetta\Runtime::call(886, [$this]);
+        \Datamunge\Rosetta\Runtime::call(904, [$this]);
     }
 
     /**
@@ -10116,7 +10275,7 @@ class ImageLoader extends NativeObject
      */
     public function batch(int $index): ImageBatch
     {
-        return \Datamunge\Rosetta\Runtime::call(887, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(905, [$this, $index]);
     }
 
     /**
@@ -10130,7 +10289,7 @@ class ImageLoader extends NativeObject
      */
     public function take(array $indices): ImageBatch
     {
-        return \Datamunge\Rosetta\Runtime::call(888, [$this, $indices]);
+        return \Datamunge\Rosetta\Runtime::call(906, [$this, $indices]);
     }
 
     /**
@@ -10143,7 +10302,7 @@ class ImageLoader extends NativeObject
      */
     public function loadAll(): ImageBatch
     {
-        return \Datamunge\Rosetta\Runtime::call(889, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(907, [$this]);
     }
 }
 
@@ -10165,7 +10324,7 @@ class Mesh1D extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 895, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 913, false, []);
     }
 
     /**
@@ -10175,7 +10334,7 @@ class Mesh1D extends NativeObject
      */
     public function numNodes(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(891, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(909, [$this]);
     }
 
     /**
@@ -10185,7 +10344,7 @@ class Mesh1D extends NativeObject
      */
     public function numElements(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(892, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(910, [$this]);
     }
 
     /**
@@ -10196,7 +10355,7 @@ class Mesh1D extends NativeObject
      */
     public function nodeAt(int $index): float
     {
-        return \Datamunge\Rosetta\Runtime::call(893, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(911, [$this, $index]);
     }
 
     /**
@@ -10207,7 +10366,7 @@ class Mesh1D extends NativeObject
      */
     public function elementLength(int $elementIndex): float
     {
-        return \Datamunge\Rosetta\Runtime::call(894, [$this, $elementIndex]);
+        return \Datamunge\Rosetta\Runtime::call(912, [$this, $elementIndex]);
     }
 }
 
@@ -10232,7 +10391,7 @@ class ScalarField1D extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 897, static::class !== self::class, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 915, static::class !== self::class, []);
     }
 
     /**
@@ -10243,7 +10402,7 @@ class ScalarField1D extends NativeObject
      */
     public function evaluate(float $x): float
     {
-        return \Datamunge\Rosetta\Runtime::call(896, [$this, $x]);
+        return \Datamunge\Rosetta\Runtime::call(914, [$this, $x]);
     }
 }
 
@@ -10265,7 +10424,7 @@ class ScalarField2D extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 899, static::class !== self::class, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 917, static::class !== self::class, []);
     }
 
     /**
@@ -10277,7 +10436,7 @@ class ScalarField2D extends NativeObject
      */
     public function evaluate(float $x, float $y): float
     {
-        return \Datamunge\Rosetta\Runtime::call(898, [$this, $x, $y]);
+        return \Datamunge\Rosetta\Runtime::call(916, [$this, $x, $y]);
     }
 }
 
@@ -10311,15 +10470,15 @@ class BoundaryCondition1D extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 906, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 924, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'type' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(900, [$this]), BcType::class),
-            'value' => \Datamunge\Rosetta\Runtime::call(902, [$this]),
-            'robinCoefficient' => \Datamunge\Rosetta\Runtime::call(904, [$this]),
+            'type' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(918, [$this]), BcType::class),
+            'value' => \Datamunge\Rosetta\Runtime::call(920, [$this]),
+            'robinCoefficient' => \Datamunge\Rosetta\Runtime::call(922, [$this]),
             default => parent::__get($name),
         };
     }
@@ -10328,13 +10487,13 @@ class BoundaryCondition1D extends NativeObject
     {
         switch ($name) {
             case 'type':
-                \Datamunge\Rosetta\Runtime::call(901, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(919, [$this, $value]);
                 return;
             case 'value':
-                \Datamunge\Rosetta\Runtime::call(903, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(921, [$this, $value]);
                 return;
             case 'robinCoefficient':
-                \Datamunge\Rosetta\Runtime::call(905, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(923, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -10376,7 +10535,7 @@ class Fem1DResult extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 910, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 928, false, []);
     }
 
     /**
@@ -10388,7 +10547,7 @@ class Fem1DResult extends NativeObject
      */
     public function size(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(907, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(925, [$this]);
     }
 
     /**
@@ -10402,7 +10561,7 @@ class Fem1DResult extends NativeObject
      */
     public function nodeAt(int $index): float
     {
-        return \Datamunge\Rosetta\Runtime::call(908, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(926, [$this, $index]);
     }
 
     /**
@@ -10416,7 +10575,7 @@ class Fem1DResult extends NativeObject
      */
     public function valueAt(int $index): float
     {
-        return \Datamunge\Rosetta\Runtime::call(909, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(927, [$this, $index]);
     }
 }
 
@@ -10447,7 +10606,7 @@ class Fem1DTimeSeries extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 916, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 934, false, []);
     }
 
     /**
@@ -10459,7 +10618,7 @@ class Fem1DTimeSeries extends NativeObject
      */
     public function numSteps(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(911, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(929, [$this]);
     }
 
     /**
@@ -10471,7 +10630,7 @@ class Fem1DTimeSeries extends NativeObject
      */
     public function numNodes(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(912, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(930, [$this]);
     }
 
     /**
@@ -10485,7 +10644,7 @@ class Fem1DTimeSeries extends NativeObject
      */
     public function nodeAt(int $index): float
     {
-        return \Datamunge\Rosetta\Runtime::call(913, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(931, [$this, $index]);
     }
 
     /**
@@ -10499,7 +10658,7 @@ class Fem1DTimeSeries extends NativeObject
      */
     public function timeAt(int $step): float
     {
-        return \Datamunge\Rosetta\Runtime::call(914, [$this, $step]);
+        return \Datamunge\Rosetta\Runtime::call(932, [$this, $step]);
     }
 
     /**
@@ -10514,7 +10673,7 @@ class Fem1DTimeSeries extends NativeObject
      */
     public function valueAt(int $step, int $nodeIndex): float
     {
-        return \Datamunge\Rosetta\Runtime::call(915, [$this, $step, $nodeIndex]);
+        return \Datamunge\Rosetta\Runtime::call(933, [$this, $step, $nodeIndex]);
     }
 }
 
@@ -10554,7 +10713,7 @@ class Fem1D extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 921, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 939, false, []);
     }
 
     /**
@@ -10593,7 +10752,7 @@ class Fem1D extends NativeObject
      */
     public static function solve(Mesh1D $mesh, array $p, array $q, ScalarField1D $f, BoundaryCondition1D $left, BoundaryCondition1D $right): Fem1DResult
     {
-        return \Datamunge\Rosetta\Runtime::call(917, [$mesh, $p, $q, $f, $left, $right]);
+        return \Datamunge\Rosetta\Runtime::call(935, [$mesh, $p, $q, $f, $left, $right]);
     }
 
     /**
@@ -10632,7 +10791,7 @@ class Fem1D extends NativeObject
      */
     public static function solveBuiltin(Mesh1D $mesh, array $p, array $q, string $source, array $sourceParams, BoundaryCondition1D $left, BoundaryCondition1D $right): Fem1DResult
     {
-        return \Datamunge\Rosetta\Runtime::call(918, [$mesh, $p, $q, $source, $sourceParams, $left, $right]);
+        return \Datamunge\Rosetta\Runtime::call(936, [$mesh, $p, $q, $source, $sourceParams, $left, $right]);
     }
 
     /**
@@ -10685,7 +10844,7 @@ class Fem1D extends NativeObject
      */
     public static function solveTransient(Mesh1D $mesh, array $p, array $q, ScalarField1D $f, BoundaryCondition1D $left, BoundaryCondition1D $right, array $u0, float $tEnd, float $dt): Fem1DTimeSeries
     {
-        return \Datamunge\Rosetta\Runtime::call(919, [$mesh, $p, $q, $f, $left, $right, $u0, $tEnd, $dt]);
+        return \Datamunge\Rosetta\Runtime::call(937, [$mesh, $p, $q, $f, $left, $right, $u0, $tEnd, $dt]);
     }
 
     /**
@@ -10732,7 +10891,7 @@ class Fem1D extends NativeObject
      */
     public static function solveTransientBuiltin(Mesh1D $mesh, array $p, array $q, string $source, array $sourceParams, BoundaryCondition1D $left, BoundaryCondition1D $right, array $u0, float $tEnd, float $dt): Fem1DTimeSeries
     {
-        return \Datamunge\Rosetta\Runtime::call(920, [$mesh, $p, $q, $source, $sourceParams, $left, $right, $u0, $tEnd, $dt]);
+        return \Datamunge\Rosetta\Runtime::call(938, [$mesh, $p, $q, $source, $sourceParams, $left, $right, $u0, $tEnd, $dt]);
     }
 }
 
@@ -10765,7 +10924,7 @@ class Point2D extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 928, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 946, false, []);
     }
 
     /**
@@ -10785,7 +10944,7 @@ class Point2D extends NativeObject
      */
     public function equals(Point2D $other): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(922, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(940, [$this, $other]);
     }
 
     /**
@@ -10805,14 +10964,14 @@ class Point2D extends NativeObject
      */
     public function notEquals(Point2D $other): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(923, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(941, [$this, $other]);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'x' => \Datamunge\Rosetta\Runtime::call(924, [$this]),
-            'y' => \Datamunge\Rosetta\Runtime::call(926, [$this]),
+            'x' => \Datamunge\Rosetta\Runtime::call(942, [$this]),
+            'y' => \Datamunge\Rosetta\Runtime::call(944, [$this]),
             default => parent::__get($name),
         };
     }
@@ -10821,10 +10980,10 @@ class Point2D extends NativeObject
     {
         switch ($name) {
             case 'x':
-                \Datamunge\Rosetta\Runtime::call(925, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(943, [$this, $value]);
                 return;
             case 'y':
-                \Datamunge\Rosetta\Runtime::call(927, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(945, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -10866,15 +11025,15 @@ class Triangle extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 935, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 953, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'a' => \Datamunge\Rosetta\Runtime::call(929, [$this]),
-            'b' => \Datamunge\Rosetta\Runtime::call(931, [$this]),
-            'c' => \Datamunge\Rosetta\Runtime::call(933, [$this]),
+            'a' => \Datamunge\Rosetta\Runtime::call(947, [$this]),
+            'b' => \Datamunge\Rosetta\Runtime::call(949, [$this]),
+            'c' => \Datamunge\Rosetta\Runtime::call(951, [$this]),
             default => parent::__get($name),
         };
     }
@@ -10883,13 +11042,13 @@ class Triangle extends NativeObject
     {
         switch ($name) {
             case 'a':
-                \Datamunge\Rosetta\Runtime::call(930, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(948, [$this, $value]);
                 return;
             case 'b':
-                \Datamunge\Rosetta\Runtime::call(932, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(950, [$this, $value]);
                 return;
             case 'c':
-                \Datamunge\Rosetta\Runtime::call(934, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(952, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -10938,19 +11097,19 @@ class DelaunayWork extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 950, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 968, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'seedOrientationTests' => \Datamunge\Rosetta\Runtime::call(936, [$this]),
-            'insertions' => \Datamunge\Rosetta\Runtime::call(938, [$this]),
-            'incircleTests' => \Datamunge\Rosetta\Runtime::call(940, [$this]),
-            'hullSideTests' => \Datamunge\Rosetta\Runtime::call(942, [$this]),
-            'removedFaces' => \Datamunge\Rosetta\Runtime::call(944, [$this]),
-            'boundaryEdges' => \Datamunge\Rosetta\Runtime::call(946, [$this]),
-            'createdFaces' => \Datamunge\Rosetta\Runtime::call(948, [$this]),
+            'seedOrientationTests' => \Datamunge\Rosetta\Runtime::call(954, [$this]),
+            'insertions' => \Datamunge\Rosetta\Runtime::call(956, [$this]),
+            'incircleTests' => \Datamunge\Rosetta\Runtime::call(958, [$this]),
+            'hullSideTests' => \Datamunge\Rosetta\Runtime::call(960, [$this]),
+            'removedFaces' => \Datamunge\Rosetta\Runtime::call(962, [$this]),
+            'boundaryEdges' => \Datamunge\Rosetta\Runtime::call(964, [$this]),
+            'createdFaces' => \Datamunge\Rosetta\Runtime::call(966, [$this]),
             default => parent::__get($name),
         };
     }
@@ -10959,25 +11118,25 @@ class DelaunayWork extends NativeObject
     {
         switch ($name) {
             case 'seedOrientationTests':
-                \Datamunge\Rosetta\Runtime::call(937, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(955, [$this, $value]);
                 return;
             case 'insertions':
-                \Datamunge\Rosetta\Runtime::call(939, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(957, [$this, $value]);
                 return;
             case 'incircleTests':
-                \Datamunge\Rosetta\Runtime::call(941, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(959, [$this, $value]);
                 return;
             case 'hullSideTests':
-                \Datamunge\Rosetta\Runtime::call(943, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(961, [$this, $value]);
                 return;
             case 'removedFaces':
-                \Datamunge\Rosetta\Runtime::call(945, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(963, [$this, $value]);
                 return;
             case 'boundaryEdges':
-                \Datamunge\Rosetta\Runtime::call(947, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(965, [$this, $value]);
                 return;
             case 'createdFaces':
-                \Datamunge\Rosetta\Runtime::call(949, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(967, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -11029,18 +11188,18 @@ class DelaunayInsertion extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 963, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 981, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'inputIndex' => \Datamunge\Rosetta\Runtime::call(951, [$this]),
-            'facesBefore' => \Datamunge\Rosetta\Runtime::call(953, [$this]),
-            'facesAfter' => \Datamunge\Rosetta\Runtime::call(955, [$this]),
-            'removed' => \Datamunge\Rosetta\Runtime::call(957, [$this]),
-            'boundary' => \Datamunge\Rosetta\Runtime::call(959, [$this]),
-            'added' => \Datamunge\Rosetta\Runtime::call(961, [$this]),
+            'inputIndex' => \Datamunge\Rosetta\Runtime::call(969, [$this]),
+            'facesBefore' => \Datamunge\Rosetta\Runtime::call(971, [$this]),
+            'facesAfter' => \Datamunge\Rosetta\Runtime::call(973, [$this]),
+            'removed' => \Datamunge\Rosetta\Runtime::call(975, [$this]),
+            'boundary' => \Datamunge\Rosetta\Runtime::call(977, [$this]),
+            'added' => \Datamunge\Rosetta\Runtime::call(979, [$this]),
             default => parent::__get($name),
         };
     }
@@ -11049,22 +11208,22 @@ class DelaunayInsertion extends NativeObject
     {
         switch ($name) {
             case 'inputIndex':
-                \Datamunge\Rosetta\Runtime::call(952, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(970, [$this, $value]);
                 return;
             case 'facesBefore':
-                \Datamunge\Rosetta\Runtime::call(954, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(972, [$this, $value]);
                 return;
             case 'facesAfter':
-                \Datamunge\Rosetta\Runtime::call(956, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(974, [$this, $value]);
                 return;
             case 'removed':
-                \Datamunge\Rosetta\Runtime::call(958, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(976, [$this, $value]);
                 return;
             case 'boundary':
-                \Datamunge\Rosetta\Runtime::call(960, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(978, [$this, $value]);
                 return;
             case 'added':
-                \Datamunge\Rosetta\Runtime::call(962, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(980, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -11122,20 +11281,20 @@ class DelaunayTrace extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 980, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 998, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'points' => \Datamunge\Rosetta\Runtime::call(964, [$this]),
-            'representatives' => \Datamunge\Rosetta\Runtime::call(966, [$this]),
-            'representativeForInput' => \Datamunge\Rosetta\Runtime::call(968, [$this]),
-            'hasSeed' => \Datamunge\Rosetta\Runtime::call(970, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(972, [$this]),
-            'triangles' => \Datamunge\Rosetta\Runtime::call(974, [$this]),
-            'steps' => \Datamunge\Rosetta\Runtime::call(976, [$this]),
-            'work' => \Datamunge\Rosetta\Runtime::call(978, [$this]),
+            'points' => \Datamunge\Rosetta\Runtime::call(982, [$this]),
+            'representatives' => \Datamunge\Rosetta\Runtime::call(984, [$this]),
+            'representativeForInput' => \Datamunge\Rosetta\Runtime::call(986, [$this]),
+            'hasSeed' => \Datamunge\Rosetta\Runtime::call(988, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(990, [$this]),
+            'triangles' => \Datamunge\Rosetta\Runtime::call(992, [$this]),
+            'steps' => \Datamunge\Rosetta\Runtime::call(994, [$this]),
+            'work' => \Datamunge\Rosetta\Runtime::call(996, [$this]),
             default => parent::__get($name),
         };
     }
@@ -11144,28 +11303,28 @@ class DelaunayTrace extends NativeObject
     {
         switch ($name) {
             case 'points':
-                \Datamunge\Rosetta\Runtime::call(965, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(983, [$this, $value]);
                 return;
             case 'representatives':
-                \Datamunge\Rosetta\Runtime::call(967, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(985, [$this, $value]);
                 return;
             case 'representativeForInput':
-                \Datamunge\Rosetta\Runtime::call(969, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(987, [$this, $value]);
                 return;
             case 'hasSeed':
-                \Datamunge\Rosetta\Runtime::call(971, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(989, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(973, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(991, [$this, $value]);
                 return;
             case 'triangles':
-                \Datamunge\Rosetta\Runtime::call(975, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(993, [$this, $value]);
                 return;
             case 'steps':
-                \Datamunge\Rosetta\Runtime::call(977, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(995, [$this, $value]);
                 return;
             case 'work':
-                \Datamunge\Rosetta\Runtime::call(979, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(997, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -11223,20 +11382,20 @@ class DelaunayAnalysis extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 997, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1015, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'distinctPoints' => \Datamunge\Rosetta\Runtime::call(981, [$this]),
-            'usedPoints' => \Datamunge\Rosetta\Runtime::call(983, [$this]),
-            'triangles' => \Datamunge\Rosetta\Runtime::call(985, [$this]),
-            'edges' => \Datamunge\Rosetta\Runtime::call(987, [$this]),
-            'boundaryEdges' => \Datamunge\Rosetta\Runtime::call(989, [$this]),
-            'circleTests' => \Datamunge\Rosetta\Runtime::call(991, [$this]),
-            'interiorViolations' => \Datamunge\Rosetta\Runtime::call(993, [$this]),
-            'minimumAngleDegrees' => \Datamunge\Rosetta\Runtime::call(995, [$this]),
+            'distinctPoints' => \Datamunge\Rosetta\Runtime::call(999, [$this]),
+            'usedPoints' => \Datamunge\Rosetta\Runtime::call(1001, [$this]),
+            'triangles' => \Datamunge\Rosetta\Runtime::call(1003, [$this]),
+            'edges' => \Datamunge\Rosetta\Runtime::call(1005, [$this]),
+            'boundaryEdges' => \Datamunge\Rosetta\Runtime::call(1007, [$this]),
+            'circleTests' => \Datamunge\Rosetta\Runtime::call(1009, [$this]),
+            'interiorViolations' => \Datamunge\Rosetta\Runtime::call(1011, [$this]),
+            'minimumAngleDegrees' => \Datamunge\Rosetta\Runtime::call(1013, [$this]),
             default => parent::__get($name),
         };
     }
@@ -11245,28 +11404,28 @@ class DelaunayAnalysis extends NativeObject
     {
         switch ($name) {
             case 'distinctPoints':
-                \Datamunge\Rosetta\Runtime::call(982, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1000, [$this, $value]);
                 return;
             case 'usedPoints':
-                \Datamunge\Rosetta\Runtime::call(984, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1002, [$this, $value]);
                 return;
             case 'triangles':
-                \Datamunge\Rosetta\Runtime::call(986, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1004, [$this, $value]);
                 return;
             case 'edges':
-                \Datamunge\Rosetta\Runtime::call(988, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1006, [$this, $value]);
                 return;
             case 'boundaryEdges':
-                \Datamunge\Rosetta\Runtime::call(990, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1008, [$this, $value]);
                 return;
             case 'circleTests':
-                \Datamunge\Rosetta\Runtime::call(992, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1010, [$this, $value]);
                 return;
             case 'interiorViolations':
-                \Datamunge\Rosetta\Runtime::call(994, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1012, [$this, $value]);
                 return;
             case 'minimumAngleDegrees':
-                \Datamunge\Rosetta\Runtime::call(996, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1014, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -11304,7 +11463,7 @@ class Mesh2D extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1002, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1020, false, []);
     }
 
     /**
@@ -11314,7 +11473,7 @@ class Mesh2D extends NativeObject
      */
     public function numNodes(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(998, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1016, [$this]);
     }
 
     /**
@@ -11324,7 +11483,7 @@ class Mesh2D extends NativeObject
      */
     public function numTriangles(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(999, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1017, [$this]);
     }
 
     /**
@@ -11335,7 +11494,7 @@ class Mesh2D extends NativeObject
      */
     public function nodeAt(int $index): Point2D
     {
-        return \Datamunge\Rosetta\Runtime::call(1000, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(1018, [$this, $index]);
     }
 
     /**
@@ -11346,7 +11505,7 @@ class Mesh2D extends NativeObject
      */
     public function triangleAt(int $index): Triangle
     {
-        return \Datamunge\Rosetta\Runtime::call(1001, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(1019, [$this, $index]);
     }
 }
 
@@ -11362,7 +11521,7 @@ class Fem2DResult extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1006, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1024, false, []);
     }
 
     /**
@@ -11372,7 +11531,7 @@ class Fem2DResult extends NativeObject
      */
     public function size(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(1003, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1021, [$this]);
     }
 
     /**
@@ -11383,7 +11542,7 @@ class Fem2DResult extends NativeObject
      */
     public function nodeAt(int $index): Point2D
     {
-        return \Datamunge\Rosetta\Runtime::call(1004, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(1022, [$this, $index]);
     }
 
     /**
@@ -11394,7 +11553,7 @@ class Fem2DResult extends NativeObject
      */
     public function valueAt(int $index): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1005, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(1023, [$this, $index]);
     }
 }
 
@@ -11417,7 +11576,7 @@ class Fem2D extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1009, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1027, false, []);
     }
 
     /**
@@ -11439,7 +11598,7 @@ class Fem2D extends NativeObject
      */
     public static function solve(Mesh2D $mesh, float $k, ScalarField2D $f, array $dirichletNodes, array $dirichletValues): Fem2DResult
     {
-        return \Datamunge\Rosetta\Runtime::call(1007, [$mesh, $k, $f, $dirichletNodes, $dirichletValues]);
+        return \Datamunge\Rosetta\Runtime::call(1025, [$mesh, $k, $f, $dirichletNodes, $dirichletValues]);
     }
 
     /**
@@ -11463,7 +11622,7 @@ class Fem2D extends NativeObject
      */
     public static function solveBuiltin(Mesh2D $mesh, float $k, string $source, array $sourceParams, array $dirichletNodes, array $dirichletValues): Fem2DResult
     {
-        return \Datamunge\Rosetta\Runtime::call(1008, [$mesh, $k, $source, $sourceParams, $dirichletNodes, $dirichletValues]);
+        return \Datamunge\Rosetta\Runtime::call(1026, [$mesh, $k, $source, $sourceParams, $dirichletNodes, $dirichletValues]);
     }
 }
 
@@ -11482,14 +11641,14 @@ class AlphaBetaState extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1014, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1032, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'position' => \Datamunge\Rosetta\Runtime::call(1010, [$this]),
-            'velocity' => \Datamunge\Rosetta\Runtime::call(1012, [$this]),
+            'position' => \Datamunge\Rosetta\Runtime::call(1028, [$this]),
+            'velocity' => \Datamunge\Rosetta\Runtime::call(1030, [$this]),
             default => parent::__get($name),
         };
     }
@@ -11498,10 +11657,10 @@ class AlphaBetaState extends NativeObject
     {
         switch ($name) {
             case 'position':
-                \Datamunge\Rosetta\Runtime::call(1011, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1029, [$this, $value]);
                 return;
             case 'velocity':
-                \Datamunge\Rosetta\Runtime::call(1013, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1031, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -11543,7 +11702,7 @@ class AlphaBetaFilter extends NativeObject
      */
     public function __construct(float $alpha, float $beta, float $dt, float $x0 = 0.0, float $v0 = 0.0)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1022, false, [...\array_slice([$alpha, $beta, $dt, $x0, $v0], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1040, false, [...\array_slice([$alpha, $beta, $dt, $x0, $v0], 0, \func_num_args())]);
     }
 
     /**
@@ -11556,7 +11715,7 @@ class AlphaBetaFilter extends NativeObject
      */
     public function update(float $z): void
     {
-        \Datamunge\Rosetta\Runtime::call(1015, [$this, $z]);
+        \Datamunge\Rosetta\Runtime::call(1033, [$this, $z]);
     }
 
     /**
@@ -11566,7 +11725,7 @@ class AlphaBetaFilter extends NativeObject
      */
     public function position(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1016, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1034, [$this]);
     }
 
     /**
@@ -11576,7 +11735,7 @@ class AlphaBetaFilter extends NativeObject
      */
     public function velocity(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1017, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1035, [$this]);
     }
 
     /**
@@ -11588,7 +11747,7 @@ class AlphaBetaFilter extends NativeObject
      */
     public function alpha(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1018, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1036, [$this]);
     }
 
     /**
@@ -11600,7 +11759,7 @@ class AlphaBetaFilter extends NativeObject
      */
     public function beta(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1019, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1037, [$this]);
     }
 
     /**
@@ -11612,7 +11771,7 @@ class AlphaBetaFilter extends NativeObject
      */
     public function dt(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1020, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1038, [$this]);
     }
 
     /**
@@ -11623,7 +11782,7 @@ class AlphaBetaFilter extends NativeObject
      */
     public function filter(array $measurements): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1021, [$this, $measurements]);
+        return \Datamunge\Rosetta\Runtime::call(1039, [$this, $measurements]);
     }
 }
 
@@ -11643,15 +11802,15 @@ class AlphaBetaGammaState extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1029, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1047, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'position' => \Datamunge\Rosetta\Runtime::call(1023, [$this]),
-            'velocity' => \Datamunge\Rosetta\Runtime::call(1025, [$this]),
-            'acceleration' => \Datamunge\Rosetta\Runtime::call(1027, [$this]),
+            'position' => \Datamunge\Rosetta\Runtime::call(1041, [$this]),
+            'velocity' => \Datamunge\Rosetta\Runtime::call(1043, [$this]),
+            'acceleration' => \Datamunge\Rosetta\Runtime::call(1045, [$this]),
             default => parent::__get($name),
         };
     }
@@ -11660,13 +11819,13 @@ class AlphaBetaGammaState extends NativeObject
     {
         switch ($name) {
             case 'position':
-                \Datamunge\Rosetta\Runtime::call(1024, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1042, [$this, $value]);
                 return;
             case 'velocity':
-                \Datamunge\Rosetta\Runtime::call(1026, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1044, [$this, $value]);
                 return;
             case 'acceleration':
-                \Datamunge\Rosetta\Runtime::call(1028, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1046, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -11707,7 +11866,7 @@ class AlphaBetaGammaFilter extends NativeObject
      */
     public function __construct(float $alpha, float $beta, float $gamma, float $dt, float $x0 = 0.0, float $v0 = 0.0, float $a0 = 0.0)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1039, false, [...\array_slice([$alpha, $beta, $gamma, $dt, $x0, $v0, $a0], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1057, false, [...\array_slice([$alpha, $beta, $gamma, $dt, $x0, $v0, $a0], 0, \func_num_args())]);
     }
 
     /**
@@ -11717,7 +11876,7 @@ class AlphaBetaGammaFilter extends NativeObject
      */
     public function update(float $z): void
     {
-        \Datamunge\Rosetta\Runtime::call(1030, [$this, $z]);
+        \Datamunge\Rosetta\Runtime::call(1048, [$this, $z]);
     }
 
     /**
@@ -11727,7 +11886,7 @@ class AlphaBetaGammaFilter extends NativeObject
      */
     public function position(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1031, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1049, [$this]);
     }
 
     /**
@@ -11737,7 +11896,7 @@ class AlphaBetaGammaFilter extends NativeObject
      */
     public function velocity(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1032, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1050, [$this]);
     }
 
     /**
@@ -11747,7 +11906,7 @@ class AlphaBetaGammaFilter extends NativeObject
      */
     public function acceleration(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1033, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1051, [$this]);
     }
 
     /**
@@ -11759,7 +11918,7 @@ class AlphaBetaGammaFilter extends NativeObject
      */
     public function alpha(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1034, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1052, [$this]);
     }
 
     /**
@@ -11771,7 +11930,7 @@ class AlphaBetaGammaFilter extends NativeObject
      */
     public function beta(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1035, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1053, [$this]);
     }
 
     /**
@@ -11783,7 +11942,7 @@ class AlphaBetaGammaFilter extends NativeObject
      */
     public function gamma(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1036, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1054, [$this]);
     }
 
     /**
@@ -11795,7 +11954,7 @@ class AlphaBetaGammaFilter extends NativeObject
      */
     public function dt(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1037, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1055, [$this]);
     }
 
     /**
@@ -11806,7 +11965,7 @@ class AlphaBetaGammaFilter extends NativeObject
      */
     public function filter(array $measurements): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1038, [$this, $measurements]);
+        return \Datamunge\Rosetta\Runtime::call(1056, [$this, $measurements]);
     }
 }
 
@@ -11834,14 +11993,14 @@ class KalmanState extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1044, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1062, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'x' => \Datamunge\Rosetta\Runtime::call(1040, [$this]),
-            'p' => \Datamunge\Rosetta\Runtime::call(1042, [$this]),
+            'x' => \Datamunge\Rosetta\Runtime::call(1058, [$this]),
+            'p' => \Datamunge\Rosetta\Runtime::call(1060, [$this]),
             default => parent::__get($name),
         };
     }
@@ -11850,10 +12009,10 @@ class KalmanState extends NativeObject
     {
         switch ($name) {
             case 'x':
-                \Datamunge\Rosetta\Runtime::call(1041, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1059, [$this, $value]);
                 return;
             case 'p':
-                \Datamunge\Rosetta\Runtime::call(1043, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1061, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -11896,14 +12055,14 @@ class SmoothResult extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1049, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1067, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'filtered' => \Datamunge\Rosetta\Runtime::call(1045, [$this]),
-            'smoothed' => \Datamunge\Rosetta\Runtime::call(1047, [$this]),
+            'filtered' => \Datamunge\Rosetta\Runtime::call(1063, [$this]),
+            'smoothed' => \Datamunge\Rosetta\Runtime::call(1065, [$this]),
             default => parent::__get($name),
         };
     }
@@ -11912,10 +12071,10 @@ class SmoothResult extends NativeObject
     {
         switch ($name) {
             case 'filtered':
-                \Datamunge\Rosetta\Runtime::call(1046, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1064, [$this, $value]);
                 return;
             case 'smoothed':
-                \Datamunge\Rosetta\Runtime::call(1048, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1066, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -11989,7 +12148,7 @@ class KalmanFilter extends NativeObject
      */
     public function __construct(array $f, array $h, array $q, array $r, array $x0, array $p0)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1056, false, [$f, $h, $q, $r, $x0, $p0]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1074, false, [$f, $h, $q, $r, $x0, $p0]);
     }
 
     /**
@@ -12011,7 +12170,7 @@ class KalmanFilter extends NativeObject
      */
     public function predict(): void
     {
-        \Datamunge\Rosetta\Runtime::call(1050, [$this]);
+        \Datamunge\Rosetta\Runtime::call(1068, [$this]);
     }
 
     /**
@@ -12038,7 +12197,7 @@ class KalmanFilter extends NativeObject
      */
     public function update(array $z): void
     {
-        \Datamunge\Rosetta\Runtime::call(1051, [$this, $z]);
+        \Datamunge\Rosetta\Runtime::call(1069, [$this, $z]);
     }
 
     /**
@@ -12051,7 +12210,7 @@ class KalmanFilter extends NativeObject
      */
     public function state(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1052, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1070, [$this]);
     }
 
     /**
@@ -12064,7 +12223,7 @@ class KalmanFilter extends NativeObject
      */
     public function covariance(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1053, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1071, [$this]);
     }
 
     /**
@@ -12093,7 +12252,7 @@ class KalmanFilter extends NativeObject
      */
     public function filter(array $measurements): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1054, [$this, $measurements]);
+        return \Datamunge\Rosetta\Runtime::call(1072, [$this, $measurements]);
     }
 
     /**
@@ -12128,7 +12287,7 @@ class KalmanFilter extends NativeObject
      */
     public function smooth(array $measurements): SmoothResult
     {
-        return \Datamunge\Rosetta\Runtime::call(1055, [$this, $measurements]);
+        return \Datamunge\Rosetta\Runtime::call(1073, [$this, $measurements]);
     }
 }
 
@@ -12152,7 +12311,7 @@ class VectorFunction extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1058, static::class !== self::class, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1076, static::class !== self::class, []);
     }
 
     /**
@@ -12165,7 +12324,7 @@ class VectorFunction extends NativeObject
      */
     public function evaluate(array $x): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1057, [$this, $x]);
+        return \Datamunge\Rosetta\Runtime::call(1075, [$this, $x]);
     }
 }
 
@@ -12202,7 +12361,7 @@ class EnsembleKalmanFilter extends NativeObject
      */
     public function __construct(VectorFunction $f, VectorFunction $h, array $q, array $r, array $x0, array $p0, int $ensembleSize = 100, int $seed = 42)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1064, false, [...\array_slice([$f, $h, $q, $r, $x0, $p0, $ensembleSize, $seed], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1082, false, [...\array_slice([$f, $h, $q, $r, $x0, $p0, $ensembleSize, $seed], 0, \func_num_args())]);
     }
 
     /**
@@ -12213,7 +12372,7 @@ class EnsembleKalmanFilter extends NativeObject
      */
     public function predict(): void
     {
-        \Datamunge\Rosetta\Runtime::call(1059, [$this]);
+        \Datamunge\Rosetta\Runtime::call(1077, [$this]);
     }
 
     /**
@@ -12231,7 +12390,7 @@ class EnsembleKalmanFilter extends NativeObject
      */
     public function update(array $z): void
     {
-        \Datamunge\Rosetta\Runtime::call(1060, [$this, $z]);
+        \Datamunge\Rosetta\Runtime::call(1078, [$this, $z]);
     }
 
     /**
@@ -12241,7 +12400,7 @@ class EnsembleKalmanFilter extends NativeObject
      */
     public function state(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1061, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1079, [$this]);
     }
 
     /**
@@ -12251,7 +12410,7 @@ class EnsembleKalmanFilter extends NativeObject
      */
     public function covariance(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1062, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1080, [$this]);
     }
 
     /**
@@ -12262,7 +12421,7 @@ class EnsembleKalmanFilter extends NativeObject
      */
     public function filter(array $measurements): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1063, [$this, $measurements]);
+        return \Datamunge\Rosetta\Runtime::call(1081, [$this, $measurements]);
     }
 }
 
@@ -12293,7 +12452,7 @@ class ExtendedKalmanFilter extends NativeObject
      */
     public function __construct(VectorFunction $f, VectorFunction $h, array $q, array $r, array $x0, array $p0, float $jacobianStep = 1e-05)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1070, false, [...\array_slice([$f, $h, $q, $r, $x0, $p0, $jacobianStep], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1088, false, [...\array_slice([$f, $h, $q, $r, $x0, $p0, $jacobianStep], 0, \func_num_args())]);
     }
 
     /**
@@ -12301,7 +12460,7 @@ class ExtendedKalmanFilter extends NativeObject
      */
     public function predict(): void
     {
-        \Datamunge\Rosetta\Runtime::call(1065, [$this]);
+        \Datamunge\Rosetta\Runtime::call(1083, [$this]);
     }
 
     /**
@@ -12311,7 +12470,7 @@ class ExtendedKalmanFilter extends NativeObject
      */
     public function update(array $z): void
     {
-        \Datamunge\Rosetta\Runtime::call(1066, [$this, $z]);
+        \Datamunge\Rosetta\Runtime::call(1084, [$this, $z]);
     }
 
     /**
@@ -12321,7 +12480,7 @@ class ExtendedKalmanFilter extends NativeObject
      */
     public function state(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1067, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1085, [$this]);
     }
 
     /**
@@ -12331,7 +12490,7 @@ class ExtendedKalmanFilter extends NativeObject
      */
     public function covariance(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1068, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1086, [$this]);
     }
 
     /**
@@ -12342,7 +12501,7 @@ class ExtendedKalmanFilter extends NativeObject
      */
     public function filter(array $measurements): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1069, [$this, $measurements]);
+        return \Datamunge\Rosetta\Runtime::call(1087, [$this, $measurements]);
     }
 }
 
@@ -12375,7 +12534,7 @@ class InformationFilter extends NativeObject
      */
     public function __construct(array $f, array $h, array $q, array $r, array $x0, array $p0)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1076, false, [$f, $h, $q, $r, $x0, $p0]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1094, false, [$f, $h, $q, $r, $x0, $p0]);
     }
 
     /**
@@ -12383,7 +12542,7 @@ class InformationFilter extends NativeObject
      */
     public function predict(): void
     {
-        \Datamunge\Rosetta\Runtime::call(1071, [$this]);
+        \Datamunge\Rosetta\Runtime::call(1089, [$this]);
     }
 
     /**
@@ -12395,7 +12554,7 @@ class InformationFilter extends NativeObject
      */
     public function update(array $z): void
     {
-        \Datamunge\Rosetta\Runtime::call(1072, [$this, $z]);
+        \Datamunge\Rosetta\Runtime::call(1090, [$this, $z]);
     }
 
     /**
@@ -12405,7 +12564,7 @@ class InformationFilter extends NativeObject
      */
     public function state(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1073, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1091, [$this]);
     }
 
     /**
@@ -12415,7 +12574,7 @@ class InformationFilter extends NativeObject
      */
     public function covariance(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1074, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1092, [$this]);
     }
 
     /**
@@ -12426,7 +12585,7 @@ class InformationFilter extends NativeObject
      */
     public function filter(array $measurements): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1075, [$this, $measurements]);
+        return \Datamunge\Rosetta\Runtime::call(1093, [$this, $measurements]);
     }
 }
 
@@ -12461,7 +12620,7 @@ class ParticleFilter extends NativeObject
      */
     public function __construct(VectorFunction $f, VectorFunction $h, array $q, array $r, array $x0, array $p0, int $numParticles = 200, int $seed = 42)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1082, false, [...\array_slice([$f, $h, $q, $r, $x0, $p0, $numParticles, $seed], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1105, false, [...\array_slice([$f, $h, $q, $r, $x0, $p0, $numParticles, $seed], 0, \func_num_args())]);
     }
 
     /**
@@ -12474,7 +12633,7 @@ class ParticleFilter extends NativeObject
      */
     public function predict(): void
     {
-        \Datamunge\Rosetta\Runtime::call(1077, [$this]);
+        \Datamunge\Rosetta\Runtime::call(1095, [$this]);
     }
 
     /**
@@ -12491,7 +12650,91 @@ class ParticleFilter extends NativeObject
      */
     public function update(array $z): void
     {
-        \Datamunge\Rosetta\Runtime::call(1078, [$this, $z]);
+        \Datamunge\Rosetta\Runtime::call(1096, [$this, $z]);
+    }
+
+    /**
+     * The current particles (after the last resampling, or the initial draw).
+     *
+     * Calls the C++ method `datamunge::filter::ParticleFilter::particles`.
+     *
+     * **Example**
+     *
+     * ```
+     * struct Id : dm::filter::VectorFunction { std::vector<double> evaluate(const std::vector<double>& x) override { return x; } } f, h;
+     * dm::filter::ParticleFilter pf(f, h, {{1}}, {{1}}, {0}, {{1}}, 50);
+     * pf.predict(); pf.update({0.5});
+     * std::println("{} {}", pf.particles().size(), pf.effective_sample_size() <= 50); // 50 true
+     * ```
+     *
+     * @return list<list<float>> One state vector per particle.
+     * @see weights()
+     * @see weighted_particles()
+     */
+    public function particles(): array
+    {
+        return \Datamunge\Rosetta\Runtime::call(1097, [$this]);
+    }
+
+    /**
+     * The current normalized weights (uniform after resampling).
+     *
+     * Calls the C++ method `datamunge::filter::ParticleFilter::weights`.
+     *
+     * @return list<float> One weight per particle.
+     * @see particles()
+     */
+    public function weights(): array
+    {
+        return \Datamunge\Rosetta\Runtime::call(1098, [$this]);
+    }
+
+    /**
+     * The particles of the last update() as they were weighted, before resampling. Empty
+     * before the first update().
+     *
+     * Calls the C++ method `datamunge::filter::ParticleFilter::weighted_particles`.
+     *
+     * @return list<list<float>> One state vector per particle.
+     * @see weighted_weights()
+     * @see effective_sample_size()
+     */
+    public function weightedParticles(): array
+    {
+        return \Datamunge\Rosetta\Runtime::call(1099, [$this]);
+    }
+
+    /**
+     * The normalized weights of the last update() before resampling. Empty before the
+     * first update().
+     *
+     * Calls the C++ method `datamunge::filter::ParticleFilter::weighted_weights`.
+     *
+     * @return list<float> One weight per particle, summing to 1.
+     * @see weighted_particles()
+     * @see effective_sample_size()
+     */
+    public function weightedWeights(): array
+    {
+        return \Datamunge\Rosetta\Runtime::call(1100, [$this]);
+    }
+
+    /**
+     * Effective sample size 1 / Σ wᵢ² of the last update's weights (the particle count
+     * before the first update).
+     *
+     * Calls the C++ method `datamunge::filter::ParticleFilter::effective_sample_size`.
+     *
+     * **References**
+     *
+     * - A. Kong, J. S. Liu and W. H. Wong (1994). Sequential imputations and Bayesian missing data problems. JASA 89, 278–288.
+     *
+     * @return float A value between 1 and the particle count.
+     * @see weighted_weights()
+     */
+    public function effectiveSampleSize(): float
+    {
+        return \Datamunge\Rosetta\Runtime::call(1101, [$this]);
     }
 
     /**
@@ -12501,7 +12744,7 @@ class ParticleFilter extends NativeObject
      */
     public function state(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1079, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1102, [$this]);
     }
 
     /**
@@ -12511,7 +12754,7 @@ class ParticleFilter extends NativeObject
      */
     public function covariance(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1080, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1103, [$this]);
     }
 
     /**
@@ -12522,7 +12765,7 @@ class ParticleFilter extends NativeObject
      */
     public function filter(array $measurements): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1081, [$this, $measurements]);
+        return \Datamunge\Rosetta\Runtime::call(1104, [$this, $measurements]);
     }
 }
 
@@ -12556,7 +12799,7 @@ class UnscentedKalmanFilter extends NativeObject
      */
     public function __construct(VectorFunction $f, VectorFunction $h, array $q, array $r, array $x0, array $p0, float $alpha = 0.001, float $beta = 2.0, float $kappa = 0.0)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1088, false, [...\array_slice([$f, $h, $q, $r, $x0, $p0, $alpha, $beta, $kappa], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1111, false, [...\array_slice([$f, $h, $q, $r, $x0, $p0, $alpha, $beta, $kappa], 0, \func_num_args())]);
     }
 
     /**
@@ -12564,7 +12807,7 @@ class UnscentedKalmanFilter extends NativeObject
      */
     public function predict(): void
     {
-        \Datamunge\Rosetta\Runtime::call(1083, [$this]);
+        \Datamunge\Rosetta\Runtime::call(1106, [$this]);
     }
 
     /**
@@ -12574,7 +12817,7 @@ class UnscentedKalmanFilter extends NativeObject
      */
     public function update(array $z): void
     {
-        \Datamunge\Rosetta\Runtime::call(1084, [$this, $z]);
+        \Datamunge\Rosetta\Runtime::call(1107, [$this, $z]);
     }
 
     /**
@@ -12584,7 +12827,7 @@ class UnscentedKalmanFilter extends NativeObject
      */
     public function state(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1085, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1108, [$this]);
     }
 
     /**
@@ -12594,7 +12837,7 @@ class UnscentedKalmanFilter extends NativeObject
      */
     public function covariance(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1086, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1109, [$this]);
     }
 
     /**
@@ -12605,7 +12848,7 @@ class UnscentedKalmanFilter extends NativeObject
      */
     public function filter(array $measurements): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1087, [$this, $measurements]);
+        return \Datamunge\Rosetta\Runtime::call(1110, [$this, $measurements]);
     }
 }
 
@@ -12622,14 +12865,14 @@ class BoundingBox extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1093, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1116, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'min' => \Datamunge\Rosetta\Runtime::call(1089, [$this]),
-            'max' => \Datamunge\Rosetta\Runtime::call(1091, [$this]),
+            'min' => \Datamunge\Rosetta\Runtime::call(1112, [$this]),
+            'max' => \Datamunge\Rosetta\Runtime::call(1114, [$this]),
             default => parent::__get($name),
         };
     }
@@ -12638,10 +12881,10 @@ class BoundingBox extends NativeObject
     {
         switch ($name) {
             case 'min':
-                \Datamunge\Rosetta\Runtime::call(1090, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1113, [$this, $value]);
                 return;
             case 'max':
-                \Datamunge\Rosetta\Runtime::call(1092, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1115, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -12684,15 +12927,15 @@ class ClosestPairResult extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1100, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1123, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'a' => \Datamunge\Rosetta\Runtime::call(1094, [$this]),
-            'b' => \Datamunge\Rosetta\Runtime::call(1096, [$this]),
-            'distance' => \Datamunge\Rosetta\Runtime::call(1098, [$this]),
+            'a' => \Datamunge\Rosetta\Runtime::call(1117, [$this]),
+            'b' => \Datamunge\Rosetta\Runtime::call(1119, [$this]),
+            'distance' => \Datamunge\Rosetta\Runtime::call(1121, [$this]),
             default => parent::__get($name),
         };
     }
@@ -12701,13 +12944,13 @@ class ClosestPairResult extends NativeObject
     {
         switch ($name) {
             case 'a':
-                \Datamunge\Rosetta\Runtime::call(1095, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1118, [$this, $value]);
                 return;
             case 'b':
-                \Datamunge\Rosetta\Runtime::call(1097, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1120, [$this, $value]);
                 return;
             case 'distance':
-                \Datamunge\Rosetta\Runtime::call(1099, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1122, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -12749,14 +12992,14 @@ class ConvexHullOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1105, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1128, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'maxPoints' => \Datamunge\Rosetta\Runtime::call(1101, [$this]),
-            'maxEvents' => \Datamunge\Rosetta\Runtime::call(1103, [$this]),
+            'maxPoints' => \Datamunge\Rosetta\Runtime::call(1124, [$this]),
+            'maxEvents' => \Datamunge\Rosetta\Runtime::call(1126, [$this]),
             default => parent::__get($name),
         };
     }
@@ -12765,10 +13008,10 @@ class ConvexHullOptions extends NativeObject
     {
         switch ($name) {
             case 'maxPoints':
-                \Datamunge\Rosetta\Runtime::call(1102, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1125, [$this, $value]);
                 return;
             case 'maxEvents':
-                \Datamunge\Rosetta\Runtime::call(1104, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1127, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -12808,14 +13051,14 @@ class HullIndexedPoint extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1110, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1133, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'point' => \Datamunge\Rosetta\Runtime::call(1106, [$this]),
-            'inputIndex' => \Datamunge\Rosetta\Runtime::call(1108, [$this]),
+            'point' => \Datamunge\Rosetta\Runtime::call(1129, [$this]),
+            'inputIndex' => \Datamunge\Rosetta\Runtime::call(1131, [$this]),
             default => parent::__get($name),
         };
     }
@@ -12824,10 +13067,10 @@ class HullIndexedPoint extends NativeObject
     {
         switch ($name) {
             case 'point':
-                \Datamunge\Rosetta\Runtime::call(1107, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1130, [$this, $value]);
                 return;
             case 'inputIndex':
-                \Datamunge\Rosetta\Runtime::call(1109, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1132, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -12875,20 +13118,20 @@ class ConvexHullWork extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1127, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1150, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'inputPoints' => \Datamunge\Rosetta\Runtime::call(1111, [$this]),
-            'distinctPoints' => \Datamunge\Rosetta\Runtime::call(1113, [$this]),
-            'sortComparisons' => \Datamunge\Rosetta\Runtime::call(1115, [$this]),
-            'duplicateComparisons' => \Datamunge\Rosetta\Runtime::call(1117, [$this]),
-            'orientationTests' => \Datamunge\Rosetta\Runtime::call(1119, [$this]),
-            'pushes' => \Datamunge\Rosetta\Runtime::call(1121, [$this]),
-            'pops' => \Datamunge\Rosetta\Runtime::call(1123, [$this]),
-            'maxStack' => \Datamunge\Rosetta\Runtime::call(1125, [$this]),
+            'inputPoints' => \Datamunge\Rosetta\Runtime::call(1134, [$this]),
+            'distinctPoints' => \Datamunge\Rosetta\Runtime::call(1136, [$this]),
+            'sortComparisons' => \Datamunge\Rosetta\Runtime::call(1138, [$this]),
+            'duplicateComparisons' => \Datamunge\Rosetta\Runtime::call(1140, [$this]),
+            'orientationTests' => \Datamunge\Rosetta\Runtime::call(1142, [$this]),
+            'pushes' => \Datamunge\Rosetta\Runtime::call(1144, [$this]),
+            'pops' => \Datamunge\Rosetta\Runtime::call(1146, [$this]),
+            'maxStack' => \Datamunge\Rosetta\Runtime::call(1148, [$this]),
             default => parent::__get($name),
         };
     }
@@ -12897,28 +13140,28 @@ class ConvexHullWork extends NativeObject
     {
         switch ($name) {
             case 'inputPoints':
-                \Datamunge\Rosetta\Runtime::call(1112, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1135, [$this, $value]);
                 return;
             case 'distinctPoints':
-                \Datamunge\Rosetta\Runtime::call(1114, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1137, [$this, $value]);
                 return;
             case 'sortComparisons':
-                \Datamunge\Rosetta\Runtime::call(1116, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1139, [$this, $value]);
                 return;
             case 'duplicateComparisons':
-                \Datamunge\Rosetta\Runtime::call(1118, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1141, [$this, $value]);
                 return;
             case 'orientationTests':
-                \Datamunge\Rosetta\Runtime::call(1120, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1143, [$this, $value]);
                 return;
             case 'pushes':
-                \Datamunge\Rosetta\Runtime::call(1122, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1145, [$this, $value]);
                 return;
             case 'pops':
-                \Datamunge\Rosetta\Runtime::call(1124, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1147, [$this, $value]);
                 return;
             case 'maxStack':
-                \Datamunge\Rosetta\Runtime::call(1126, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1149, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -12974,20 +13217,20 @@ class HullEvent extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1144, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1167, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'pass' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(1128, [$this]), HullPass::class),
-            'action' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(1130, [$this]), HullAction::class),
-            'candidate' => \Datamunge\Rosetta\Runtime::call(1132, [$this]),
-            'point' => \Datamunge\Rosetta\Runtime::call(1134, [$this]),
-            'a' => \Datamunge\Rosetta\Runtime::call(1136, [$this]),
-            'b' => \Datamunge\Rosetta\Runtime::call(1138, [$this]),
-            'turn' => \Datamunge\Rosetta\Runtime::call(1140, [$this]),
-            'stackSize' => \Datamunge\Rosetta\Runtime::call(1142, [$this]),
+            'pass' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(1151, [$this]), HullPass::class),
+            'action' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(1153, [$this]), HullAction::class),
+            'candidate' => \Datamunge\Rosetta\Runtime::call(1155, [$this]),
+            'point' => \Datamunge\Rosetta\Runtime::call(1157, [$this]),
+            'a' => \Datamunge\Rosetta\Runtime::call(1159, [$this]),
+            'b' => \Datamunge\Rosetta\Runtime::call(1161, [$this]),
+            'turn' => \Datamunge\Rosetta\Runtime::call(1163, [$this]),
+            'stackSize' => \Datamunge\Rosetta\Runtime::call(1165, [$this]),
             default => parent::__get($name),
         };
     }
@@ -12996,28 +13239,28 @@ class HullEvent extends NativeObject
     {
         switch ($name) {
             case 'pass':
-                \Datamunge\Rosetta\Runtime::call(1129, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1152, [$this, $value]);
                 return;
             case 'action':
-                \Datamunge\Rosetta\Runtime::call(1131, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1154, [$this, $value]);
                 return;
             case 'candidate':
-                \Datamunge\Rosetta\Runtime::call(1133, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1156, [$this, $value]);
                 return;
             case 'point':
-                \Datamunge\Rosetta\Runtime::call(1135, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1158, [$this, $value]);
                 return;
             case 'a':
-                \Datamunge\Rosetta\Runtime::call(1137, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1160, [$this, $value]);
                 return;
             case 'b':
-                \Datamunge\Rosetta\Runtime::call(1139, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1162, [$this, $value]);
                 return;
             case 'turn':
-                \Datamunge\Rosetta\Runtime::call(1141, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1164, [$this, $value]);
                 return;
             case 'stackSize':
-                \Datamunge\Rosetta\Runtime::call(1143, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1166, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -13066,15 +13309,15 @@ class ConvexHullAnalysis extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1151, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1174, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'hull' => \Datamunge\Rosetta\Runtime::call(1145, [$this]),
-            'inputIndices' => \Datamunge\Rosetta\Runtime::call(1147, [$this]),
-            'work' => \Datamunge\Rosetta\Runtime::call(1149, [$this]),
+            'hull' => \Datamunge\Rosetta\Runtime::call(1168, [$this]),
+            'inputIndices' => \Datamunge\Rosetta\Runtime::call(1170, [$this]),
+            'work' => \Datamunge\Rosetta\Runtime::call(1172, [$this]),
             default => parent::__get($name),
         };
     }
@@ -13083,13 +13326,13 @@ class ConvexHullAnalysis extends NativeObject
     {
         switch ($name) {
             case 'hull':
-                \Datamunge\Rosetta\Runtime::call(1146, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1169, [$this, $value]);
                 return;
             case 'inputIndices':
-                \Datamunge\Rosetta\Runtime::call(1148, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1171, [$this, $value]);
                 return;
             case 'work':
-                \Datamunge\Rosetta\Runtime::call(1150, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1173, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -13135,17 +13378,17 @@ class ConvexHullTrace extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1162, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1185, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'analysis' => \Datamunge\Rosetta\Runtime::call(1152, [$this]),
-            'sorted' => \Datamunge\Rosetta\Runtime::call(1154, [$this]),
-            'events' => \Datamunge\Rosetta\Runtime::call(1156, [$this]),
-            'lower' => \Datamunge\Rosetta\Runtime::call(1158, [$this]),
-            'upper' => \Datamunge\Rosetta\Runtime::call(1160, [$this]),
+            'analysis' => \Datamunge\Rosetta\Runtime::call(1175, [$this]),
+            'sorted' => \Datamunge\Rosetta\Runtime::call(1177, [$this]),
+            'events' => \Datamunge\Rosetta\Runtime::call(1179, [$this]),
+            'lower' => \Datamunge\Rosetta\Runtime::call(1181, [$this]),
+            'upper' => \Datamunge\Rosetta\Runtime::call(1183, [$this]),
             default => parent::__get($name),
         };
     }
@@ -13154,19 +13397,19 @@ class ConvexHullTrace extends NativeObject
     {
         switch ($name) {
             case 'analysis':
-                \Datamunge\Rosetta\Runtime::call(1153, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1176, [$this, $value]);
                 return;
             case 'sorted':
-                \Datamunge\Rosetta\Runtime::call(1155, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1178, [$this, $value]);
                 return;
             case 'events':
-                \Datamunge\Rosetta\Runtime::call(1157, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1180, [$this, $value]);
                 return;
             case 'lower':
-                \Datamunge\Rosetta\Runtime::call(1159, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1182, [$this, $value]);
                 return;
             case 'upper':
-                \Datamunge\Rosetta\Runtime::call(1161, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1184, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -13212,15 +13455,15 @@ class DtwResult extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1169, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1192, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'distance' => \Datamunge\Rosetta\Runtime::call(1163, [$this]),
-            'pathA' => \Datamunge\Rosetta\Runtime::call(1165, [$this]),
-            'pathB' => \Datamunge\Rosetta\Runtime::call(1167, [$this]),
+            'distance' => \Datamunge\Rosetta\Runtime::call(1186, [$this]),
+            'pathA' => \Datamunge\Rosetta\Runtime::call(1188, [$this]),
+            'pathB' => \Datamunge\Rosetta\Runtime::call(1190, [$this]),
             default => parent::__get($name),
         };
     }
@@ -13229,13 +13472,13 @@ class DtwResult extends NativeObject
     {
         switch ($name) {
             case 'distance':
-                \Datamunge\Rosetta\Runtime::call(1164, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1187, [$this, $value]);
                 return;
             case 'pathA':
-                \Datamunge\Rosetta\Runtime::call(1166, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1189, [$this, $value]);
                 return;
             case 'pathB':
-                \Datamunge\Rosetta\Runtime::call(1168, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1191, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -13278,15 +13521,15 @@ class DtwWork extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1176, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1199, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'cells' => \Datamunge\Rosetta\Runtime::call(1170, [$this]),
-            'predecessorReads' => \Datamunge\Rosetta\Runtime::call(1172, [$this]),
-            'tracebackSteps' => \Datamunge\Rosetta\Runtime::call(1174, [$this]),
+            'cells' => \Datamunge\Rosetta\Runtime::call(1193, [$this]),
+            'predecessorReads' => \Datamunge\Rosetta\Runtime::call(1195, [$this]),
+            'tracebackSteps' => \Datamunge\Rosetta\Runtime::call(1197, [$this]),
             default => parent::__get($name),
         };
     }
@@ -13295,13 +13538,13 @@ class DtwWork extends NativeObject
     {
         switch ($name) {
             case 'cells':
-                \Datamunge\Rosetta\Runtime::call(1171, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1194, [$this, $value]);
                 return;
             case 'predecessorReads':
-                \Datamunge\Rosetta\Runtime::call(1173, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1196, [$this, $value]);
                 return;
             case 'tracebackSteps':
-                \Datamunge\Rosetta\Runtime::call(1175, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1198, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -13343,14 +13586,14 @@ class DtwComputation extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1181, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1204, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'result' => \Datamunge\Rosetta\Runtime::call(1177, [$this]),
-            'work' => \Datamunge\Rosetta\Runtime::call(1179, [$this]),
+            'result' => \Datamunge\Rosetta\Runtime::call(1200, [$this]),
+            'work' => \Datamunge\Rosetta\Runtime::call(1202, [$this]),
             default => parent::__get($name),
         };
     }
@@ -13359,10 +13602,10 @@ class DtwComputation extends NativeObject
     {
         switch ($name) {
             case 'result':
-                \Datamunge\Rosetta\Runtime::call(1178, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1201, [$this, $value]);
                 return;
             case 'work':
-                \Datamunge\Rosetta\Runtime::call(1180, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1203, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -13412,19 +13655,19 @@ class DtwTrace extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1196, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1219, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'a' => \Datamunge\Rosetta\Runtime::call(1182, [$this]),
-            'b' => \Datamunge\Rosetta\Runtime::call(1184, [$this]),
-            'cumulative' => \Datamunge\Rosetta\Runtime::call(1186, [$this]),
-            'predecessors' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(1188, [$this]), ['list', DtwPredecessor::class]),
-            'result' => \Datamunge\Rosetta\Runtime::call(1190, [$this]),
-            'work' => \Datamunge\Rosetta\Runtime::call(1192, [$this]),
-            'capturedEntries' => \Datamunge\Rosetta\Runtime::call(1194, [$this]),
+            'a' => \Datamunge\Rosetta\Runtime::call(1205, [$this]),
+            'b' => \Datamunge\Rosetta\Runtime::call(1207, [$this]),
+            'cumulative' => \Datamunge\Rosetta\Runtime::call(1209, [$this]),
+            'predecessors' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(1211, [$this]), ['list', DtwPredecessor::class]),
+            'result' => \Datamunge\Rosetta\Runtime::call(1213, [$this]),
+            'work' => \Datamunge\Rosetta\Runtime::call(1215, [$this]),
+            'capturedEntries' => \Datamunge\Rosetta\Runtime::call(1217, [$this]),
             default => parent::__get($name),
         };
     }
@@ -13433,25 +13676,25 @@ class DtwTrace extends NativeObject
     {
         switch ($name) {
             case 'a':
-                \Datamunge\Rosetta\Runtime::call(1183, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1206, [$this, $value]);
                 return;
             case 'b':
-                \Datamunge\Rosetta\Runtime::call(1185, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1208, [$this, $value]);
                 return;
             case 'cumulative':
-                \Datamunge\Rosetta\Runtime::call(1187, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1210, [$this, $value]);
                 return;
             case 'predecessors':
-                \Datamunge\Rosetta\Runtime::call(1189, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1212, [$this, $value]);
                 return;
             case 'result':
-                \Datamunge\Rosetta\Runtime::call(1191, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1214, [$this, $value]);
                 return;
             case 'work':
-                \Datamunge\Rosetta\Runtime::call(1193, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1216, [$this, $value]);
                 return;
             case 'capturedEntries':
-                \Datamunge\Rosetta\Runtime::call(1195, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1218, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -13502,19 +13745,19 @@ class KdNearestProbe extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1211, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1234, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'action' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(1197, [$this]), KdProbeAction::class),
-            'originalIndex' => \Datamunge\Rosetta\Runtime::call(1199, [$this]),
-            'childIndex' => \Datamunge\Rosetta\Runtime::call(1201, [$this]),
-            'axis' => \Datamunge\Rosetta\Runtime::call(1203, [$this]),
-            'bestIndexBefore' => \Datamunge\Rosetta\Runtime::call(1205, [$this]),
-            'bestIndexAfter' => \Datamunge\Rosetta\Runtime::call(1207, [$this]),
-            'exploreFar' => \Datamunge\Rosetta\Runtime::call(1209, [$this]),
+            'action' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(1220, [$this]), KdProbeAction::class),
+            'originalIndex' => \Datamunge\Rosetta\Runtime::call(1222, [$this]),
+            'childIndex' => \Datamunge\Rosetta\Runtime::call(1224, [$this]),
+            'axis' => \Datamunge\Rosetta\Runtime::call(1226, [$this]),
+            'bestIndexBefore' => \Datamunge\Rosetta\Runtime::call(1228, [$this]),
+            'bestIndexAfter' => \Datamunge\Rosetta\Runtime::call(1230, [$this]),
+            'exploreFar' => \Datamunge\Rosetta\Runtime::call(1232, [$this]),
             default => parent::__get($name),
         };
     }
@@ -13523,25 +13766,25 @@ class KdNearestProbe extends NativeObject
     {
         switch ($name) {
             case 'action':
-                \Datamunge\Rosetta\Runtime::call(1198, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1221, [$this, $value]);
                 return;
             case 'originalIndex':
-                \Datamunge\Rosetta\Runtime::call(1200, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1223, [$this, $value]);
                 return;
             case 'childIndex':
-                \Datamunge\Rosetta\Runtime::call(1202, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1225, [$this, $value]);
                 return;
             case 'axis':
-                \Datamunge\Rosetta\Runtime::call(1204, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1227, [$this, $value]);
                 return;
             case 'bestIndexBefore':
-                \Datamunge\Rosetta\Runtime::call(1206, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1229, [$this, $value]);
                 return;
             case 'bestIndexAfter':
-                \Datamunge\Rosetta\Runtime::call(1208, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1231, [$this, $value]);
                 return;
             case 'exploreFar':
-                \Datamunge\Rosetta\Runtime::call(1210, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1233, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -13586,15 +13829,15 @@ class KdSearchWork extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1218, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1241, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'visitedNodes' => \Datamunge\Rosetta\Runtime::call(1212, [$this]),
-            'planeTests' => \Datamunge\Rosetta\Runtime::call(1214, [$this]),
-            'prunedSubtrees' => \Datamunge\Rosetta\Runtime::call(1216, [$this]),
+            'visitedNodes' => \Datamunge\Rosetta\Runtime::call(1235, [$this]),
+            'planeTests' => \Datamunge\Rosetta\Runtime::call(1237, [$this]),
+            'prunedSubtrees' => \Datamunge\Rosetta\Runtime::call(1239, [$this]),
             default => parent::__get($name),
         };
     }
@@ -13603,13 +13846,13 @@ class KdSearchWork extends NativeObject
     {
         switch ($name) {
             case 'visitedNodes':
-                \Datamunge\Rosetta\Runtime::call(1213, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1236, [$this, $value]);
                 return;
             case 'planeTests':
-                \Datamunge\Rosetta\Runtime::call(1215, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1238, [$this, $value]);
                 return;
             case 'prunedSubtrees':
-                \Datamunge\Rosetta\Runtime::call(1217, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1240, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -13656,18 +13899,18 @@ class KdNearestTrace extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1231, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1254, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'query' => \Datamunge\Rosetta\Runtime::call(1219, [$this]),
-            'point' => \Datamunge\Rosetta\Runtime::call(1221, [$this]),
-            'originalIndex' => \Datamunge\Rosetta\Runtime::call(1223, [$this]),
-            'points' => \Datamunge\Rosetta\Runtime::call(1225, [$this]),
-            'work' => \Datamunge\Rosetta\Runtime::call(1227, [$this]),
-            'probes' => \Datamunge\Rosetta\Runtime::call(1229, [$this]),
+            'query' => \Datamunge\Rosetta\Runtime::call(1242, [$this]),
+            'point' => \Datamunge\Rosetta\Runtime::call(1244, [$this]),
+            'originalIndex' => \Datamunge\Rosetta\Runtime::call(1246, [$this]),
+            'points' => \Datamunge\Rosetta\Runtime::call(1248, [$this]),
+            'work' => \Datamunge\Rosetta\Runtime::call(1250, [$this]),
+            'probes' => \Datamunge\Rosetta\Runtime::call(1252, [$this]),
             default => parent::__get($name),
         };
     }
@@ -13676,22 +13919,22 @@ class KdNearestTrace extends NativeObject
     {
         switch ($name) {
             case 'query':
-                \Datamunge\Rosetta\Runtime::call(1220, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1243, [$this, $value]);
                 return;
             case 'point':
-                \Datamunge\Rosetta\Runtime::call(1222, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1245, [$this, $value]);
                 return;
             case 'originalIndex':
-                \Datamunge\Rosetta\Runtime::call(1224, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1247, [$this, $value]);
                 return;
             case 'points':
-                \Datamunge\Rosetta\Runtime::call(1226, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1249, [$this, $value]);
                 return;
             case 'work':
-                \Datamunge\Rosetta\Runtime::call(1228, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1251, [$this, $value]);
                 return;
             case 'probes':
-                \Datamunge\Rosetta\Runtime::call(1230, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1253, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -13765,7 +14008,7 @@ class KdTree2D extends NativeObject
      */
     public function __construct(array $points, int $maxPoints = 1000000)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1238, false, [...\array_slice([$points, $maxPoints], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1261, false, [...\array_slice([$points, $maxPoints], 0, \func_num_args())]);
     }
 
     /**
@@ -13777,7 +14020,7 @@ class KdTree2D extends NativeObject
      */
     public function empty(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(1232, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1255, [$this]);
     }
 
     /**
@@ -13789,7 +14032,7 @@ class KdTree2D extends NativeObject
      */
     public function size(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(1233, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1256, [$this]);
     }
 
     /**
@@ -13814,7 +14057,7 @@ class KdTree2D extends NativeObject
      */
     public function nearest(Point2D $query): Point2D
     {
-        return \Datamunge\Rosetta\Runtime::call(1234, [$this, $query]);
+        return \Datamunge\Rosetta\Runtime::call(1257, [$this, $query]);
     }
 
     /**
@@ -13841,7 +14084,7 @@ class KdTree2D extends NativeObject
      */
     public function kNearest(Point2D $query, int $k): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1235, [$this, $query, $k]);
+        return \Datamunge\Rosetta\Runtime::call(1258, [$this, $query, $k]);
     }
 
     /**
@@ -13868,7 +14111,7 @@ class KdTree2D extends NativeObject
      */
     public function pointsInRadius(Point2D $query, float $radius): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1236, [$this, $query, $radius]);
+        return \Datamunge\Rosetta\Runtime::call(1259, [$this, $query, $radius]);
     }
 
     /**
@@ -13900,7 +14143,7 @@ class KdTree2D extends NativeObject
      */
     public function nearestTrace(Point2D $query, int $maxEntries = 1000000): KdNearestTrace
     {
-        return \Datamunge\Rosetta\Runtime::call(1237, [$this, ...\array_slice([$query, $maxEntries], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(1260, [$this, ...\array_slice([$query, $maxEntries], 0, \func_num_args())]);
     }
 }
 
@@ -13928,14 +14171,14 @@ class Circle extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1243, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1266, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'center' => \Datamunge\Rosetta\Runtime::call(1239, [$this]),
-            'radius' => \Datamunge\Rosetta\Runtime::call(1241, [$this]),
+            'center' => \Datamunge\Rosetta\Runtime::call(1262, [$this]),
+            'radius' => \Datamunge\Rosetta\Runtime::call(1264, [$this]),
             default => parent::__get($name),
         };
     }
@@ -13944,10 +14187,10 @@ class Circle extends NativeObject
     {
         switch ($name) {
             case 'center':
-                \Datamunge\Rosetta\Runtime::call(1240, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1263, [$this, $value]);
                 return;
             case 'radius':
-                \Datamunge\Rosetta\Runtime::call(1242, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1265, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -13991,17 +14234,17 @@ class EnclosingCircleEvent extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1254, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1277, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'depth' => \Datamunge\Rosetta\Runtime::call(1244, [$this]),
-            'inputIndex' => \Datamunge\Rosetta\Runtime::call(1246, [$this]),
-            'contained' => \Datamunge\Rosetta\Runtime::call(1248, [$this]),
-            'before' => \Datamunge\Rosetta\Runtime::call(1250, [$this]),
-            'after' => \Datamunge\Rosetta\Runtime::call(1252, [$this]),
+            'depth' => \Datamunge\Rosetta\Runtime::call(1267, [$this]),
+            'inputIndex' => \Datamunge\Rosetta\Runtime::call(1269, [$this]),
+            'contained' => \Datamunge\Rosetta\Runtime::call(1271, [$this]),
+            'before' => \Datamunge\Rosetta\Runtime::call(1273, [$this]),
+            'after' => \Datamunge\Rosetta\Runtime::call(1275, [$this]),
             default => parent::__get($name),
         };
     }
@@ -14010,19 +14253,19 @@ class EnclosingCircleEvent extends NativeObject
     {
         switch ($name) {
             case 'depth':
-                \Datamunge\Rosetta\Runtime::call(1245, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1268, [$this, $value]);
                 return;
             case 'inputIndex':
-                \Datamunge\Rosetta\Runtime::call(1247, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1270, [$this, $value]);
                 return;
             case 'contained':
-                \Datamunge\Rosetta\Runtime::call(1249, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1272, [$this, $value]);
                 return;
             case 'before':
-                \Datamunge\Rosetta\Runtime::call(1251, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1274, [$this, $value]);
                 return;
             case 'after':
-                \Datamunge\Rosetta\Runtime::call(1253, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1276, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -14070,19 +14313,19 @@ class EnclosingCircleTrace extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1269, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1292, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'input' => \Datamunge\Rosetta\Runtime::call(1255, [$this]),
-            'shuffled' => \Datamunge\Rosetta\Runtime::call(1257, [$this]),
-            'permutation' => \Datamunge\Rosetta\Runtime::call(1259, [$this]),
-            'initial' => \Datamunge\Rosetta\Runtime::call(1261, [$this]),
-            'result' => \Datamunge\Rosetta\Runtime::call(1263, [$this]),
-            'events' => \Datamunge\Rosetta\Runtime::call(1265, [$this]),
-            'capturedEntries' => \Datamunge\Rosetta\Runtime::call(1267, [$this]),
+            'input' => \Datamunge\Rosetta\Runtime::call(1278, [$this]),
+            'shuffled' => \Datamunge\Rosetta\Runtime::call(1280, [$this]),
+            'permutation' => \Datamunge\Rosetta\Runtime::call(1282, [$this]),
+            'initial' => \Datamunge\Rosetta\Runtime::call(1284, [$this]),
+            'result' => \Datamunge\Rosetta\Runtime::call(1286, [$this]),
+            'events' => \Datamunge\Rosetta\Runtime::call(1288, [$this]),
+            'capturedEntries' => \Datamunge\Rosetta\Runtime::call(1290, [$this]),
             default => parent::__get($name),
         };
     }
@@ -14091,25 +14334,25 @@ class EnclosingCircleTrace extends NativeObject
     {
         switch ($name) {
             case 'input':
-                \Datamunge\Rosetta\Runtime::call(1256, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1279, [$this, $value]);
                 return;
             case 'shuffled':
-                \Datamunge\Rosetta\Runtime::call(1258, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1281, [$this, $value]);
                 return;
             case 'permutation':
-                \Datamunge\Rosetta\Runtime::call(1260, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1283, [$this, $value]);
                 return;
             case 'initial':
-                \Datamunge\Rosetta\Runtime::call(1262, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1285, [$this, $value]);
                 return;
             case 'result':
-                \Datamunge\Rosetta\Runtime::call(1264, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1287, [$this, $value]);
                 return;
             case 'events':
-                \Datamunge\Rosetta\Runtime::call(1266, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1289, [$this, $value]);
                 return;
             case 'capturedEntries':
-                \Datamunge\Rosetta\Runtime::call(1268, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1291, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -14155,15 +14398,15 @@ class EnclosingCircleCheck extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1276, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1299, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'residuals' => \Datamunge\Rosetta\Runtime::call(1270, [$this]),
-            'outside' => \Datamunge\Rosetta\Runtime::call(1272, [$this]),
-            'nearBoundary' => \Datamunge\Rosetta\Runtime::call(1274, [$this]),
+            'residuals' => \Datamunge\Rosetta\Runtime::call(1293, [$this]),
+            'outside' => \Datamunge\Rosetta\Runtime::call(1295, [$this]),
+            'nearBoundary' => \Datamunge\Rosetta\Runtime::call(1297, [$this]),
             default => parent::__get($name),
         };
     }
@@ -14172,13 +14415,13 @@ class EnclosingCircleCheck extends NativeObject
     {
         switch ($name) {
             case 'residuals':
-                \Datamunge\Rosetta\Runtime::call(1271, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1294, [$this, $value]);
                 return;
             case 'outside':
-                \Datamunge\Rosetta\Runtime::call(1273, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1296, [$this, $value]);
                 return;
             case 'nearBoundary':
-                \Datamunge\Rosetta\Runtime::call(1275, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1298, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -14221,19 +14464,19 @@ class SegmentIntersectionRun extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1291, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1314, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'contact' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(1277, [$this]), SegmentContact::class),
-            'orientations' => \Datamunge\Rosetta\Runtime::call(1279, [$this]),
-            'orientationTests' => \Datamunge\Rosetta\Runtime::call(1281, [$this]),
-            'boundingTests' => \Datamunge\Rosetta\Runtime::call(1283, [$this]),
-            'first' => \Datamunge\Rosetta\Runtime::call(1285, [$this]),
-            'second' => \Datamunge\Rosetta\Runtime::call(1287, [$this]),
-            'pointConstructed' => \Datamunge\Rosetta\Runtime::call(1289, [$this]),
+            'contact' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(1300, [$this]), SegmentContact::class),
+            'orientations' => \Datamunge\Rosetta\Runtime::call(1302, [$this]),
+            'orientationTests' => \Datamunge\Rosetta\Runtime::call(1304, [$this]),
+            'boundingTests' => \Datamunge\Rosetta\Runtime::call(1306, [$this]),
+            'first' => \Datamunge\Rosetta\Runtime::call(1308, [$this]),
+            'second' => \Datamunge\Rosetta\Runtime::call(1310, [$this]),
+            'pointConstructed' => \Datamunge\Rosetta\Runtime::call(1312, [$this]),
             default => parent::__get($name),
         };
     }
@@ -14242,25 +14485,25 @@ class SegmentIntersectionRun extends NativeObject
     {
         switch ($name) {
             case 'contact':
-                \Datamunge\Rosetta\Runtime::call(1278, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1301, [$this, $value]);
                 return;
             case 'orientations':
-                \Datamunge\Rosetta\Runtime::call(1280, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1303, [$this, $value]);
                 return;
             case 'orientationTests':
-                \Datamunge\Rosetta\Runtime::call(1282, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1305, [$this, $value]);
                 return;
             case 'boundingTests':
-                \Datamunge\Rosetta\Runtime::call(1284, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1307, [$this, $value]);
                 return;
             case 'first':
-                \Datamunge\Rosetta\Runtime::call(1286, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1309, [$this, $value]);
                 return;
             case 'second':
-                \Datamunge\Rosetta\Runtime::call(1288, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1311, [$this, $value]);
                 return;
             case 'pointConstructed':
-                \Datamunge\Rosetta\Runtime::call(1290, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1313, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -14306,19 +14549,19 @@ class PolygonEarCandidate extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1306, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1329, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'ringSize' => \Datamunge\Rosetta\Runtime::call(1292, [$this]),
-            'triangle' => \Datamunge\Rosetta\Runtime::call(1294, [$this]),
-            'orientation' => \Datamunge\Rosetta\Runtime::call(1296, [$this]),
-            'containmentTests' => \Datamunge\Rosetta\Runtime::call(1298, [$this]),
-            'hasBlocker' => \Datamunge\Rosetta\Runtime::call(1300, [$this]),
-            'blocker' => \Datamunge\Rosetta\Runtime::call(1302, [$this]),
-            'clipped' => \Datamunge\Rosetta\Runtime::call(1304, [$this]),
+            'ringSize' => \Datamunge\Rosetta\Runtime::call(1315, [$this]),
+            'triangle' => \Datamunge\Rosetta\Runtime::call(1317, [$this]),
+            'orientation' => \Datamunge\Rosetta\Runtime::call(1319, [$this]),
+            'containmentTests' => \Datamunge\Rosetta\Runtime::call(1321, [$this]),
+            'hasBlocker' => \Datamunge\Rosetta\Runtime::call(1323, [$this]),
+            'blocker' => \Datamunge\Rosetta\Runtime::call(1325, [$this]),
+            'clipped' => \Datamunge\Rosetta\Runtime::call(1327, [$this]),
             default => parent::__get($name),
         };
     }
@@ -14327,25 +14570,25 @@ class PolygonEarCandidate extends NativeObject
     {
         switch ($name) {
             case 'ringSize':
-                \Datamunge\Rosetta\Runtime::call(1293, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1316, [$this, $value]);
                 return;
             case 'triangle':
-                \Datamunge\Rosetta\Runtime::call(1295, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1318, [$this, $value]);
                 return;
             case 'orientation':
-                \Datamunge\Rosetta\Runtime::call(1297, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1320, [$this, $value]);
                 return;
             case 'containmentTests':
-                \Datamunge\Rosetta\Runtime::call(1299, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1322, [$this, $value]);
                 return;
             case 'hasBlocker':
-                \Datamunge\Rosetta\Runtime::call(1301, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1324, [$this, $value]);
                 return;
             case 'blocker':
-                \Datamunge\Rosetta\Runtime::call(1303, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1326, [$this, $value]);
                 return;
             case 'clipped':
-                \Datamunge\Rosetta\Runtime::call(1305, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1328, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -14386,14 +14629,14 @@ class PolygonEarClip extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1311, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1334, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'triangle' => \Datamunge\Rosetta\Runtime::call(1307, [$this]),
-            'remaining' => \Datamunge\Rosetta\Runtime::call(1309, [$this]),
+            'triangle' => \Datamunge\Rosetta\Runtime::call(1330, [$this]),
+            'remaining' => \Datamunge\Rosetta\Runtime::call(1332, [$this]),
             default => parent::__get($name),
         };
     }
@@ -14402,10 +14645,10 @@ class PolygonEarClip extends NativeObject
     {
         switch ($name) {
             case 'triangle':
-                \Datamunge\Rosetta\Runtime::call(1308, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1331, [$this, $value]);
                 return;
             case 'remaining':
-                \Datamunge\Rosetta\Runtime::call(1310, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1333, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -14441,14 +14684,14 @@ class PolygonTriangulationOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1316, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1339, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'maxPredicates' => \Datamunge\Rosetta\Runtime::call(1312, [$this]),
-            'maxTraceEntries' => \Datamunge\Rosetta\Runtime::call(1314, [$this]),
+            'maxPredicates' => \Datamunge\Rosetta\Runtime::call(1335, [$this]),
+            'maxTraceEntries' => \Datamunge\Rosetta\Runtime::call(1337, [$this]),
             default => parent::__get($name),
         };
     }
@@ -14457,10 +14700,10 @@ class PolygonTriangulationOptions extends NativeObject
     {
         switch ($name) {
             case 'maxPredicates':
-                \Datamunge\Rosetta\Runtime::call(1313, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1336, [$this, $value]);
                 return;
             case 'maxTraceEntries':
-                \Datamunge\Rosetta\Runtime::call(1315, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1338, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -14499,17 +14742,17 @@ class PolygonTriangulationRun extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1327, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1350, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'triangles' => \Datamunge\Rosetta\Runtime::call(1317, [$this]),
-            'reversed' => \Datamunge\Rosetta\Runtime::call(1319, [$this]),
-            'orientations' => \Datamunge\Rosetta\Runtime::call(1321, [$this]),
-            'candidates' => \Datamunge\Rosetta\Runtime::call(1323, [$this]),
-            'containmentTests' => \Datamunge\Rosetta\Runtime::call(1325, [$this]),
+            'triangles' => \Datamunge\Rosetta\Runtime::call(1340, [$this]),
+            'reversed' => \Datamunge\Rosetta\Runtime::call(1342, [$this]),
+            'orientations' => \Datamunge\Rosetta\Runtime::call(1344, [$this]),
+            'candidates' => \Datamunge\Rosetta\Runtime::call(1346, [$this]),
+            'containmentTests' => \Datamunge\Rosetta\Runtime::call(1348, [$this]),
             default => parent::__get($name),
         };
     }
@@ -14518,19 +14761,19 @@ class PolygonTriangulationRun extends NativeObject
     {
         switch ($name) {
             case 'triangles':
-                \Datamunge\Rosetta\Runtime::call(1318, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1341, [$this, $value]);
                 return;
             case 'reversed':
-                \Datamunge\Rosetta\Runtime::call(1320, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1343, [$this, $value]);
                 return;
             case 'orientations':
-                \Datamunge\Rosetta\Runtime::call(1322, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1345, [$this, $value]);
                 return;
             case 'candidates':
-                \Datamunge\Rosetta\Runtime::call(1324, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1347, [$this, $value]);
                 return;
             case 'containmentTests':
-                \Datamunge\Rosetta\Runtime::call(1326, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1349, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -14571,16 +14814,16 @@ class PolygonTriangulationTrace extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1336, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1359, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'run' => \Datamunge\Rosetta\Runtime::call(1328, [$this]),
-            'initialRing' => \Datamunge\Rosetta\Runtime::call(1330, [$this]),
-            'candidates' => \Datamunge\Rosetta\Runtime::call(1332, [$this]),
-            'clips' => \Datamunge\Rosetta\Runtime::call(1334, [$this]),
+            'run' => \Datamunge\Rosetta\Runtime::call(1351, [$this]),
+            'initialRing' => \Datamunge\Rosetta\Runtime::call(1353, [$this]),
+            'candidates' => \Datamunge\Rosetta\Runtime::call(1355, [$this]),
+            'clips' => \Datamunge\Rosetta\Runtime::call(1357, [$this]),
             default => parent::__get($name),
         };
     }
@@ -14589,16 +14832,16 @@ class PolygonTriangulationTrace extends NativeObject
     {
         switch ($name) {
             case 'run':
-                \Datamunge\Rosetta\Runtime::call(1329, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1352, [$this, $value]);
                 return;
             case 'initialRing':
-                \Datamunge\Rosetta\Runtime::call(1331, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1354, [$this, $value]);
                 return;
             case 'candidates':
-                \Datamunge\Rosetta\Runtime::call(1333, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1356, [$this, $value]);
                 return;
             case 'clips':
-                \Datamunge\Rosetta\Runtime::call(1335, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1358, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -14638,15 +14881,15 @@ class DiameterResult extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1343, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1366, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'a' => \Datamunge\Rosetta\Runtime::call(1337, [$this]),
-            'b' => \Datamunge\Rosetta\Runtime::call(1339, [$this]),
-            'distance' => \Datamunge\Rosetta\Runtime::call(1341, [$this]),
+            'a' => \Datamunge\Rosetta\Runtime::call(1360, [$this]),
+            'b' => \Datamunge\Rosetta\Runtime::call(1362, [$this]),
+            'distance' => \Datamunge\Rosetta\Runtime::call(1364, [$this]),
             default => parent::__get($name),
         };
     }
@@ -14655,13 +14898,13 @@ class DiameterResult extends NativeObject
     {
         switch ($name) {
             case 'a':
-                \Datamunge\Rosetta\Runtime::call(1338, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1361, [$this, $value]);
                 return;
             case 'b':
-                \Datamunge\Rosetta\Runtime::call(1340, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1363, [$this, $value]);
                 return;
             case 'distance':
-                \Datamunge\Rosetta\Runtime::call(1342, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1365, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -14700,15 +14943,15 @@ class DiameterOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1350, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1373, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'maxPoints' => \Datamunge\Rosetta\Runtime::call(1344, [$this]),
-            'maxEvents' => \Datamunge\Rosetta\Runtime::call(1346, [$this]),
-            'maxTraceEntries' => \Datamunge\Rosetta\Runtime::call(1348, [$this]),
+            'maxPoints' => \Datamunge\Rosetta\Runtime::call(1367, [$this]),
+            'maxEvents' => \Datamunge\Rosetta\Runtime::call(1369, [$this]),
+            'maxTraceEntries' => \Datamunge\Rosetta\Runtime::call(1371, [$this]),
             default => parent::__get($name),
         };
     }
@@ -14717,13 +14960,13 @@ class DiameterOptions extends NativeObject
     {
         switch ($name) {
             case 'maxPoints':
-                \Datamunge\Rosetta\Runtime::call(1345, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1368, [$this, $value]);
                 return;
             case 'maxEvents':
-                \Datamunge\Rosetta\Runtime::call(1347, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1370, [$this, $value]);
                 return;
             case 'maxTraceEntries':
-                \Datamunge\Rosetta\Runtime::call(1349, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1372, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -14766,19 +15009,19 @@ class CaliperEvent extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1365, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1388, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'kind' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(1351, [$this]), CaliperEventKind::class),
-            'first' => \Datamunge\Rosetta\Runtime::call(1353, [$this]),
-            'second' => \Datamunge\Rosetta\Runtime::call(1355, [$this]),
-            'next' => \Datamunge\Rosetta\Runtime::call(1357, [$this]),
-            'areaSign' => \Datamunge\Rosetta\Runtime::call(1359, [$this]),
-            'distance' => \Datamunge\Rosetta\Runtime::call(1361, [$this]),
-            'improved' => \Datamunge\Rosetta\Runtime::call(1363, [$this]),
+            'kind' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(1374, [$this]), CaliperEventKind::class),
+            'first' => \Datamunge\Rosetta\Runtime::call(1376, [$this]),
+            'second' => \Datamunge\Rosetta\Runtime::call(1378, [$this]),
+            'next' => \Datamunge\Rosetta\Runtime::call(1380, [$this]),
+            'areaSign' => \Datamunge\Rosetta\Runtime::call(1382, [$this]),
+            'distance' => \Datamunge\Rosetta\Runtime::call(1384, [$this]),
+            'improved' => \Datamunge\Rosetta\Runtime::call(1386, [$this]),
             default => parent::__get($name),
         };
     }
@@ -14787,25 +15030,25 @@ class CaliperEvent extends NativeObject
     {
         switch ($name) {
             case 'kind':
-                \Datamunge\Rosetta\Runtime::call(1352, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1375, [$this, $value]);
                 return;
             case 'first':
-                \Datamunge\Rosetta\Runtime::call(1354, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1377, [$this, $value]);
                 return;
             case 'second':
-                \Datamunge\Rosetta\Runtime::call(1356, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1379, [$this, $value]);
                 return;
             case 'next':
-                \Datamunge\Rosetta\Runtime::call(1358, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1381, [$this, $value]);
                 return;
             case 'areaSign':
-                \Datamunge\Rosetta\Runtime::call(1360, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1383, [$this, $value]);
                 return;
             case 'distance':
-                \Datamunge\Rosetta\Runtime::call(1362, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1385, [$this, $value]);
                 return;
             case 'improved':
-                \Datamunge\Rosetta\Runtime::call(1364, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1387, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -14851,18 +15094,18 @@ class DiameterRun extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1378, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1401, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'result' => \Datamunge\Rosetta\Runtime::call(1366, [$this]),
-            'hull' => \Datamunge\Rosetta\Runtime::call(1368, [$this]),
-            'areaTests' => \Datamunge\Rosetta\Runtime::call(1370, [$this]),
-            'pairTests' => \Datamunge\Rosetta\Runtime::call(1372, [$this]),
-            'pointerAdvances' => \Datamunge\Rosetta\Runtime::call(1374, [$this]),
-            'events' => \Datamunge\Rosetta\Runtime::call(1376, [$this]),
+            'result' => \Datamunge\Rosetta\Runtime::call(1389, [$this]),
+            'hull' => \Datamunge\Rosetta\Runtime::call(1391, [$this]),
+            'areaTests' => \Datamunge\Rosetta\Runtime::call(1393, [$this]),
+            'pairTests' => \Datamunge\Rosetta\Runtime::call(1395, [$this]),
+            'pointerAdvances' => \Datamunge\Rosetta\Runtime::call(1397, [$this]),
+            'events' => \Datamunge\Rosetta\Runtime::call(1399, [$this]),
             default => parent::__get($name),
         };
     }
@@ -14871,22 +15114,22 @@ class DiameterRun extends NativeObject
     {
         switch ($name) {
             case 'result':
-                \Datamunge\Rosetta\Runtime::call(1367, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1390, [$this, $value]);
                 return;
             case 'hull':
-                \Datamunge\Rosetta\Runtime::call(1369, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1392, [$this, $value]);
                 return;
             case 'areaTests':
-                \Datamunge\Rosetta\Runtime::call(1371, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1394, [$this, $value]);
                 return;
             case 'pairTests':
-                \Datamunge\Rosetta\Runtime::call(1373, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1396, [$this, $value]);
                 return;
             case 'pointerAdvances':
-                \Datamunge\Rosetta\Runtime::call(1375, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1398, [$this, $value]);
                 return;
             case 'events':
-                \Datamunge\Rosetta\Runtime::call(1377, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1400, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -14918,14 +15161,14 @@ class VoronoiDiagram extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1383, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1406, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'vertices' => \Datamunge\Rosetta\Runtime::call(1379, [$this]),
-            'cells' => \Datamunge\Rosetta\Runtime::call(1381, [$this]),
+            'vertices' => \Datamunge\Rosetta\Runtime::call(1402, [$this]),
+            'cells' => \Datamunge\Rosetta\Runtime::call(1404, [$this]),
             default => parent::__get($name),
         };
     }
@@ -14934,10 +15177,10 @@ class VoronoiDiagram extends NativeObject
     {
         switch ($name) {
             case 'vertices':
-                \Datamunge\Rosetta\Runtime::call(1380, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1403, [$this, $value]);
                 return;
             case 'cells':
-                \Datamunge\Rosetta\Runtime::call(1382, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1405, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -14997,7 +15240,7 @@ class LinalgMatrix extends NativeObject
      */
     public function __construct(array $values, int $rows, int $cols, bool $sparse = false)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1394, false, [...\array_slice([$values, $rows, $cols, $sparse], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1417, false, [...\array_slice([$values, $rows, $cols, $sparse], 0, \func_num_args())]);
     }
 
     /**
@@ -15009,7 +15252,7 @@ class LinalgMatrix extends NativeObject
      */
     public function rows(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(1384, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1407, [$this]);
     }
 
     /**
@@ -15021,7 +15264,7 @@ class LinalgMatrix extends NativeObject
      */
     public function cols(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(1385, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1408, [$this]);
     }
 
     /**
@@ -15033,7 +15276,7 @@ class LinalgMatrix extends NativeObject
      */
     public function isSparse(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(1386, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1409, [$this]);
     }
 
     /**
@@ -15052,7 +15295,7 @@ class LinalgMatrix extends NativeObject
      */
     public function transpose(): LinalgMatrix
     {
-        return \Datamunge\Rosetta\Runtime::call(1387, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1410, [$this]);
     }
 
     /**
@@ -15074,7 +15317,7 @@ class LinalgMatrix extends NativeObject
      */
     public function multiply(LinalgMatrix $other): LinalgMatrix
     {
-        return \Datamunge\Rosetta\Runtime::call(1388, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(1411, [$this, $other]);
     }
 
     /**
@@ -15095,7 +15338,7 @@ class LinalgMatrix extends NativeObject
      */
     public function inverseAction(): LinalgMatrix
     {
-        return \Datamunge\Rosetta\Runtime::call(1389, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1412, [$this]);
     }
 
     /**
@@ -15117,7 +15360,7 @@ class LinalgMatrix extends NativeObject
      */
     public function solve(LinalgMatrix $rhs): LinalgMatrix
     {
-        return \Datamunge\Rosetta\Runtime::call(1390, [$this, $rhs]);
+        return \Datamunge\Rosetta\Runtime::call(1413, [$this, $rhs]);
     }
 
     /**
@@ -15139,7 +15382,7 @@ class LinalgMatrix extends NativeObject
      */
     public function eval(): LinalgMatrix
     {
-        return \Datamunge\Rosetta\Runtime::call(1391, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1414, [$this]);
     }
 
     /**
@@ -15160,7 +15403,7 @@ class LinalgMatrix extends NativeObject
      */
     public function values(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1392, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1415, [$this]);
     }
 
     /**
@@ -15184,7 +15427,7 @@ class LinalgMatrix extends NativeObject
      */
     public function text(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(1393, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1416, [$this]);
     }
 }
 
@@ -15217,7 +15460,7 @@ class Rhs extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1396, static::class !== self::class, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1419, static::class !== self::class, []);
     }
 
     /**
@@ -15238,7 +15481,7 @@ class Rhs extends NativeObject
      */
     public function evaluate(float $t, array $y): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1395, [$this, $t, $y]);
+        return \Datamunge\Rosetta\Runtime::call(1418, [$this, $t, $y]);
     }
 }
 
@@ -15268,18 +15511,18 @@ class OdeOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1409, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1432, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'method' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(1397, [$this]), StepMethod::class),
-            'multistepOrder' => \Datamunge\Rosetta\Runtime::call(1399, [$this]),
-            'stepSize' => \Datamunge\Rosetta\Runtime::call(1401, [$this]),
-            'absTol' => \Datamunge\Rosetta\Runtime::call(1403, [$this]),
-            'relTol' => \Datamunge\Rosetta\Runtime::call(1405, [$this]),
-            'maxStep' => \Datamunge\Rosetta\Runtime::call(1407, [$this]),
+            'method' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(1420, [$this]), StepMethod::class),
+            'multistepOrder' => \Datamunge\Rosetta\Runtime::call(1422, [$this]),
+            'stepSize' => \Datamunge\Rosetta\Runtime::call(1424, [$this]),
+            'absTol' => \Datamunge\Rosetta\Runtime::call(1426, [$this]),
+            'relTol' => \Datamunge\Rosetta\Runtime::call(1428, [$this]),
+            'maxStep' => \Datamunge\Rosetta\Runtime::call(1430, [$this]),
             default => parent::__get($name),
         };
     }
@@ -15288,22 +15531,22 @@ class OdeOptions extends NativeObject
     {
         switch ($name) {
             case 'method':
-                \Datamunge\Rosetta\Runtime::call(1398, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1421, [$this, $value]);
                 return;
             case 'multistepOrder':
-                \Datamunge\Rosetta\Runtime::call(1400, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1423, [$this, $value]);
                 return;
             case 'stepSize':
-                \Datamunge\Rosetta\Runtime::call(1402, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1425, [$this, $value]);
                 return;
             case 'absTol':
-                \Datamunge\Rosetta\Runtime::call(1404, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1427, [$this, $value]);
                 return;
             case 'relTol':
-                \Datamunge\Rosetta\Runtime::call(1406, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1429, [$this, $value]);
                 return;
             case 'maxStep':
-                \Datamunge\Rosetta\Runtime::call(1408, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1431, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -15346,16 +15589,16 @@ class OdeExecutionLimits extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1418, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1441, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'maxAttempts' => \Datamunge\Rosetta\Runtime::call(1410, [$this]),
-            'maxEvaluations' => \Datamunge\Rosetta\Runtime::call(1412, [$this]),
-            'maxSolutionEntries' => \Datamunge\Rosetta\Runtime::call(1414, [$this]),
-            'maxTraceEntries' => \Datamunge\Rosetta\Runtime::call(1416, [$this]),
+            'maxAttempts' => \Datamunge\Rosetta\Runtime::call(1433, [$this]),
+            'maxEvaluations' => \Datamunge\Rosetta\Runtime::call(1435, [$this]),
+            'maxSolutionEntries' => \Datamunge\Rosetta\Runtime::call(1437, [$this]),
+            'maxTraceEntries' => \Datamunge\Rosetta\Runtime::call(1439, [$this]),
             default => parent::__get($name),
         };
     }
@@ -15364,16 +15607,16 @@ class OdeExecutionLimits extends NativeObject
     {
         switch ($name) {
             case 'maxAttempts':
-                \Datamunge\Rosetta\Runtime::call(1411, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1434, [$this, $value]);
                 return;
             case 'maxEvaluations':
-                \Datamunge\Rosetta\Runtime::call(1413, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1436, [$this, $value]);
                 return;
             case 'maxSolutionEntries':
-                \Datamunge\Rosetta\Runtime::call(1415, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1438, [$this, $value]);
                 return;
             case 'maxTraceEntries':
-                \Datamunge\Rosetta\Runtime::call(1417, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1440, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -15414,7 +15657,7 @@ class OdeSolution extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1426, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1449, false, []);
     }
 
     /**
@@ -15434,7 +15677,7 @@ class OdeSolution extends NativeObject
      */
     public function size(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(1419, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1442, [$this]);
     }
 
     /**
@@ -15455,7 +15698,7 @@ class OdeSolution extends NativeObject
      */
     public function timeAt(int $index): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1420, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(1443, [$this, $index]);
     }
 
     /**
@@ -15476,14 +15719,14 @@ class OdeSolution extends NativeObject
      */
     public function stateAt(int $index): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1421, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(1444, [$this, $index]);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'stepsTaken' => \Datamunge\Rosetta\Runtime::call(1422, [$this]),
-            'functionEvaluations' => \Datamunge\Rosetta\Runtime::call(1424, [$this]),
+            'stepsTaken' => \Datamunge\Rosetta\Runtime::call(1445, [$this]),
+            'functionEvaluations' => \Datamunge\Rosetta\Runtime::call(1447, [$this]),
             default => parent::__get($name),
         };
     }
@@ -15492,10 +15735,10 @@ class OdeSolution extends NativeObject
     {
         switch ($name) {
             case 'stepsTaken':
-                \Datamunge\Rosetta\Runtime::call(1423, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1446, [$this, $value]);
                 return;
             case 'functionEvaluations':
-                \Datamunge\Rosetta\Runtime::call(1425, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1448, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -15533,15 +15776,15 @@ class OdeEvaluation extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1433, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1456, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'time' => \Datamunge\Rosetta\Runtime::call(1427, [$this]),
-            'state' => \Datamunge\Rosetta\Runtime::call(1429, [$this]),
-            'derivative' => \Datamunge\Rosetta\Runtime::call(1431, [$this]),
+            'time' => \Datamunge\Rosetta\Runtime::call(1450, [$this]),
+            'state' => \Datamunge\Rosetta\Runtime::call(1452, [$this]),
+            'derivative' => \Datamunge\Rosetta\Runtime::call(1454, [$this]),
             default => parent::__get($name),
         };
     }
@@ -15550,13 +15793,13 @@ class OdeEvaluation extends NativeObject
     {
         switch ($name) {
             case 'time':
-                \Datamunge\Rosetta\Runtime::call(1428, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1451, [$this, $value]);
                 return;
             case 'state':
-                \Datamunge\Rosetta\Runtime::call(1430, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1453, [$this, $value]);
                 return;
             case 'derivative':
-                \Datamunge\Rosetta\Runtime::call(1432, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1455, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -15603,23 +15846,23 @@ class OdeAttempt extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1456, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1479, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'kind' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(1434, [$this]), OdeAttemptKind::class),
-            'timeBefore' => \Datamunge\Rosetta\Runtime::call(1436, [$this]),
-            'step' => \Datamunge\Rosetta\Runtime::call(1438, [$this]),
-            'before' => \Datamunge\Rosetta\Runtime::call(1440, [$this]),
-            'proposed' => \Datamunge\Rosetta\Runtime::call(1442, [$this]),
-            'timeAfter' => \Datamunge\Rosetta\Runtime::call(1444, [$this]),
-            'errorNorm' => \Datamunge\Rosetta\Runtime::call(1446, [$this]),
-            'errorWidened' => \Datamunge\Rosetta\Runtime::call(1448, [$this]),
-            'accepted' => \Datamunge\Rosetta\Runtime::call(1450, [$this]),
-            'evaluationBegin' => \Datamunge\Rosetta\Runtime::call(1452, [$this]),
-            'evaluationEnd' => \Datamunge\Rosetta\Runtime::call(1454, [$this]),
+            'kind' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(1457, [$this]), OdeAttemptKind::class),
+            'timeBefore' => \Datamunge\Rosetta\Runtime::call(1459, [$this]),
+            'step' => \Datamunge\Rosetta\Runtime::call(1461, [$this]),
+            'before' => \Datamunge\Rosetta\Runtime::call(1463, [$this]),
+            'proposed' => \Datamunge\Rosetta\Runtime::call(1465, [$this]),
+            'timeAfter' => \Datamunge\Rosetta\Runtime::call(1467, [$this]),
+            'errorNorm' => \Datamunge\Rosetta\Runtime::call(1469, [$this]),
+            'errorWidened' => \Datamunge\Rosetta\Runtime::call(1471, [$this]),
+            'accepted' => \Datamunge\Rosetta\Runtime::call(1473, [$this]),
+            'evaluationBegin' => \Datamunge\Rosetta\Runtime::call(1475, [$this]),
+            'evaluationEnd' => \Datamunge\Rosetta\Runtime::call(1477, [$this]),
             default => parent::__get($name),
         };
     }
@@ -15628,37 +15871,37 @@ class OdeAttempt extends NativeObject
     {
         switch ($name) {
             case 'kind':
-                \Datamunge\Rosetta\Runtime::call(1435, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1458, [$this, $value]);
                 return;
             case 'timeBefore':
-                \Datamunge\Rosetta\Runtime::call(1437, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1460, [$this, $value]);
                 return;
             case 'step':
-                \Datamunge\Rosetta\Runtime::call(1439, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1462, [$this, $value]);
                 return;
             case 'before':
-                \Datamunge\Rosetta\Runtime::call(1441, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1464, [$this, $value]);
                 return;
             case 'proposed':
-                \Datamunge\Rosetta\Runtime::call(1443, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1466, [$this, $value]);
                 return;
             case 'timeAfter':
-                \Datamunge\Rosetta\Runtime::call(1445, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1468, [$this, $value]);
                 return;
             case 'errorNorm':
-                \Datamunge\Rosetta\Runtime::call(1447, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1470, [$this, $value]);
                 return;
             case 'errorWidened':
-                \Datamunge\Rosetta\Runtime::call(1449, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1472, [$this, $value]);
                 return;
             case 'accepted':
-                \Datamunge\Rosetta\Runtime::call(1451, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1474, [$this, $value]);
                 return;
             case 'evaluationBegin':
-                \Datamunge\Rosetta\Runtime::call(1453, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1476, [$this, $value]);
                 return;
             case 'evaluationEnd':
-                \Datamunge\Rosetta\Runtime::call(1455, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1478, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -15711,21 +15954,21 @@ class OdeTrace extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1475, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1498, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'options' => \Datamunge\Rosetta\Runtime::call(1457, [$this]),
-            'limits' => \Datamunge\Rosetta\Runtime::call(1459, [$this]),
-            'initialState' => \Datamunge\Rosetta\Runtime::call(1461, [$this]),
-            'start' => \Datamunge\Rosetta\Runtime::call(1463, [$this]),
-            'end' => \Datamunge\Rosetta\Runtime::call(1465, [$this]),
-            'solution' => \Datamunge\Rosetta\Runtime::call(1467, [$this]),
-            'evaluations' => \Datamunge\Rosetta\Runtime::call(1469, [$this]),
-            'attempts' => \Datamunge\Rosetta\Runtime::call(1471, [$this]),
-            'capturedEntries' => \Datamunge\Rosetta\Runtime::call(1473, [$this]),
+            'options' => \Datamunge\Rosetta\Runtime::call(1480, [$this]),
+            'limits' => \Datamunge\Rosetta\Runtime::call(1482, [$this]),
+            'initialState' => \Datamunge\Rosetta\Runtime::call(1484, [$this]),
+            'start' => \Datamunge\Rosetta\Runtime::call(1486, [$this]),
+            'end' => \Datamunge\Rosetta\Runtime::call(1488, [$this]),
+            'solution' => \Datamunge\Rosetta\Runtime::call(1490, [$this]),
+            'evaluations' => \Datamunge\Rosetta\Runtime::call(1492, [$this]),
+            'attempts' => \Datamunge\Rosetta\Runtime::call(1494, [$this]),
+            'capturedEntries' => \Datamunge\Rosetta\Runtime::call(1496, [$this]),
             default => parent::__get($name),
         };
     }
@@ -15734,31 +15977,31 @@ class OdeTrace extends NativeObject
     {
         switch ($name) {
             case 'options':
-                \Datamunge\Rosetta\Runtime::call(1458, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1481, [$this, $value]);
                 return;
             case 'limits':
-                \Datamunge\Rosetta\Runtime::call(1460, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1483, [$this, $value]);
                 return;
             case 'initialState':
-                \Datamunge\Rosetta\Runtime::call(1462, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1485, [$this, $value]);
                 return;
             case 'start':
-                \Datamunge\Rosetta\Runtime::call(1464, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1487, [$this, $value]);
                 return;
             case 'end':
-                \Datamunge\Rosetta\Runtime::call(1466, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1489, [$this, $value]);
                 return;
             case 'solution':
-                \Datamunge\Rosetta\Runtime::call(1468, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1491, [$this, $value]);
                 return;
             case 'evaluations':
-                \Datamunge\Rosetta\Runtime::call(1470, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1493, [$this, $value]);
                 return;
             case 'attempts':
-                \Datamunge\Rosetta\Runtime::call(1472, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1495, [$this, $value]);
                 return;
             case 'capturedEntries':
-                \Datamunge\Rosetta\Runtime::call(1474, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1497, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -15827,7 +16070,7 @@ class OdeSolver extends NativeObject
      */
     public function __construct(?OdeOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1483, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1506, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -15875,7 +16118,7 @@ class OdeSolver extends NativeObject
      */
     public function solve(Rhs $rhs, array $y0, float $tStart, float $tEnd): OdeSolution
     {
-        return \Datamunge\Rosetta\Runtime::call(1476, [$this, $rhs, $y0, $tStart, $tEnd]);
+        return \Datamunge\Rosetta\Runtime::call(1499, [$this, $rhs, $y0, $tStart, $tEnd]);
     }
 
     /**
@@ -15926,7 +16169,7 @@ class OdeSolver extends NativeObject
      */
     public function solveWithLimits(Rhs $rhs, array $y0, float $tStart, float $tEnd, ?OdeExecutionLimits $limits = null): OdeSolution
     {
-        return \Datamunge\Rosetta\Runtime::call(1477, [$this, ...\array_slice([$rhs, $y0, $tStart, $tEnd, $limits], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(1500, [$this, ...\array_slice([$rhs, $y0, $tStart, $tEnd, $limits], 0, \func_num_args())]);
     }
 
     /**
@@ -15980,7 +16223,7 @@ class OdeSolver extends NativeObject
      */
     public function trace(Rhs $rhs, array $y0, float $tStart, float $tEnd, ?OdeExecutionLimits $limits = null): OdeTrace
     {
-        return \Datamunge\Rosetta\Runtime::call(1478, [$this, ...\array_slice([$rhs, $y0, $tStart, $tEnd, $limits], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(1501, [$this, ...\array_slice([$rhs, $y0, $tStart, $tEnd, $limits], 0, \func_num_args())]);
     }
 
     /**
@@ -16034,7 +16277,7 @@ class OdeSolver extends NativeObject
      */
     public function solveBuiltin(string $system, array $params, array $y0, float $tStart, float $tEnd): OdeSolution
     {
-        return \Datamunge\Rosetta\Runtime::call(1479, [$this, $system, $params, $y0, $tStart, $tEnd]);
+        return \Datamunge\Rosetta\Runtime::call(1502, [$this, $system, $params, $y0, $tStart, $tEnd]);
     }
 
     /**
@@ -16091,7 +16334,7 @@ class OdeSolver extends NativeObject
      */
     public function solveBuiltinWithLimits(string $system, array $params, array $y0, float $tStart, float $tEnd, ?OdeExecutionLimits $limits = null): OdeSolution
     {
-        return \Datamunge\Rosetta\Runtime::call(1480, [$this, ...\array_slice([$system, $params, $y0, $tStart, $tEnd, $limits], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(1503, [$this, ...\array_slice([$system, $params, $y0, $tStart, $tEnd, $limits], 0, \func_num_args())]);
     }
 
     /**
@@ -16151,7 +16394,7 @@ class OdeSolver extends NativeObject
      */
     public function traceBuiltin(string $system, array $params, array $y0, float $tStart, float $tEnd, ?OdeExecutionLimits $limits = null): OdeTrace
     {
-        return \Datamunge\Rosetta\Runtime::call(1481, [$this, ...\array_slice([$system, $params, $y0, $tStart, $tEnd, $limits], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(1504, [$this, ...\array_slice([$system, $params, $y0, $tStart, $tEnd, $limits], 0, \func_num_args())]);
     }
 
     /**
@@ -16170,7 +16413,7 @@ class OdeSolver extends NativeObject
      */
     public function options(): OdeOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1482, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1505, [$this]);
     }
 }
 
@@ -16192,19 +16435,19 @@ class AcorOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1498, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1521, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'archiveSize' => \Datamunge\Rosetta\Runtime::call(1484, [$this]),
-            'samplesPerIteration' => \Datamunge\Rosetta\Runtime::call(1486, [$this]),
-            'locality' => \Datamunge\Rosetta\Runtime::call(1488, [$this]),
-            'convergenceSpeed' => \Datamunge\Rosetta\Runtime::call(1490, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1492, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1494, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(1496, [$this]),
+            'archiveSize' => \Datamunge\Rosetta\Runtime::call(1507, [$this]),
+            'samplesPerIteration' => \Datamunge\Rosetta\Runtime::call(1509, [$this]),
+            'locality' => \Datamunge\Rosetta\Runtime::call(1511, [$this]),
+            'convergenceSpeed' => \Datamunge\Rosetta\Runtime::call(1513, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1515, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1517, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(1519, [$this]),
             default => parent::__get($name),
         };
     }
@@ -16213,25 +16456,25 @@ class AcorOptions extends NativeObject
     {
         switch ($name) {
             case 'archiveSize':
-                \Datamunge\Rosetta\Runtime::call(1485, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1508, [$this, $value]);
                 return;
             case 'samplesPerIteration':
-                \Datamunge\Rosetta\Runtime::call(1487, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1510, [$this, $value]);
                 return;
             case 'locality':
-                \Datamunge\Rosetta\Runtime::call(1489, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1512, [$this, $value]);
                 return;
             case 'convergenceSpeed':
-                \Datamunge\Rosetta\Runtime::call(1491, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1514, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1493, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1516, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1495, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1518, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(1497, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1520, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -16271,7 +16514,7 @@ class Acor extends NativeObject
      */
     public function __construct(?AcorOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1501, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1524, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -16290,7 +16533,7 @@ class Acor extends NativeObject
     public function optimize(ArbitraryFunction $function, array &$coordinates, array $lowerBound, array $upperBound): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1499, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1522, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -16306,7 +16549,7 @@ class Acor extends NativeObject
      */
     public function options(): AcorOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1500, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1523, [$this]);
     }
 }
 
@@ -16339,18 +16582,18 @@ class AdamOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1514, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1537, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'stepSize' => \Datamunge\Rosetta\Runtime::call(1502, [$this]),
-            'beta1' => \Datamunge\Rosetta\Runtime::call(1504, [$this]),
-            'beta2' => \Datamunge\Rosetta\Runtime::call(1506, [$this]),
-            'epsilon' => \Datamunge\Rosetta\Runtime::call(1508, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1510, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1512, [$this]),
+            'stepSize' => \Datamunge\Rosetta\Runtime::call(1525, [$this]),
+            'beta1' => \Datamunge\Rosetta\Runtime::call(1527, [$this]),
+            'beta2' => \Datamunge\Rosetta\Runtime::call(1529, [$this]),
+            'epsilon' => \Datamunge\Rosetta\Runtime::call(1531, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1533, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1535, [$this]),
             default => parent::__get($name),
         };
     }
@@ -16359,22 +16602,22 @@ class AdamOptions extends NativeObject
     {
         switch ($name) {
             case 'stepSize':
-                \Datamunge\Rosetta\Runtime::call(1503, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1526, [$this, $value]);
                 return;
             case 'beta1':
-                \Datamunge\Rosetta\Runtime::call(1505, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1528, [$this, $value]);
                 return;
             case 'beta2':
-                \Datamunge\Rosetta\Runtime::call(1507, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1530, [$this, $value]);
                 return;
             case 'epsilon':
-                \Datamunge\Rosetta\Runtime::call(1509, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1532, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1511, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1534, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1513, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1536, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -16439,7 +16682,7 @@ class Adam extends NativeObject
      */
     public function __construct(?AdamOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1517, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1540, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -16468,7 +16711,7 @@ class Adam extends NativeObject
     public function optimize(DifferentiableFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1515, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1538, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -16484,7 +16727,7 @@ class Adam extends NativeObject
      */
     public function options(): AdamOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1516, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1539, [$this]);
     }
 }
 
@@ -16515,16 +16758,16 @@ class AdaGradOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1526, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1549, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'stepSize' => \Datamunge\Rosetta\Runtime::call(1518, [$this]),
-            'epsilon' => \Datamunge\Rosetta\Runtime::call(1520, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1522, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1524, [$this]),
+            'stepSize' => \Datamunge\Rosetta\Runtime::call(1541, [$this]),
+            'epsilon' => \Datamunge\Rosetta\Runtime::call(1543, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1545, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1547, [$this]),
             default => parent::__get($name),
         };
     }
@@ -16533,16 +16776,16 @@ class AdaGradOptions extends NativeObject
     {
         switch ($name) {
             case 'stepSize':
-                \Datamunge\Rosetta\Runtime::call(1519, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1542, [$this, $value]);
                 return;
             case 'epsilon':
-                \Datamunge\Rosetta\Runtime::call(1521, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1544, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1523, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1546, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1525, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1548, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -16605,7 +16848,7 @@ class AdaGrad extends NativeObject
      */
     public function __construct(?AdaGradOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1529, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1552, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -16635,7 +16878,7 @@ class AdaGrad extends NativeObject
     public function optimize(DifferentiableFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1527, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1550, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -16651,7 +16894,7 @@ class AdaGrad extends NativeObject
      */
     public function options(): AdaGradOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1528, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1551, [$this]);
     }
 }
 
@@ -16682,16 +16925,16 @@ class AdaDeltaOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1538, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1561, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'decayRate' => \Datamunge\Rosetta\Runtime::call(1530, [$this]),
-            'epsilon' => \Datamunge\Rosetta\Runtime::call(1532, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1534, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1536, [$this]),
+            'decayRate' => \Datamunge\Rosetta\Runtime::call(1553, [$this]),
+            'epsilon' => \Datamunge\Rosetta\Runtime::call(1555, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1557, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1559, [$this]),
             default => parent::__get($name),
         };
     }
@@ -16700,16 +16943,16 @@ class AdaDeltaOptions extends NativeObject
     {
         switch ($name) {
             case 'decayRate':
-                \Datamunge\Rosetta\Runtime::call(1531, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1554, [$this, $value]);
                 return;
             case 'epsilon':
-                \Datamunge\Rosetta\Runtime::call(1533, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1556, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1535, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1558, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1537, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1560, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -16772,7 +17015,7 @@ class AdaDelta extends NativeObject
      */
     public function __construct(?AdaDeltaOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1541, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1564, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -16802,7 +17045,7 @@ class AdaDelta extends NativeObject
     public function optimize(DifferentiableFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1539, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1562, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -16818,7 +17061,7 @@ class AdaDelta extends NativeObject
      */
     public function options(): AdaDeltaOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1540, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1563, [$this]);
     }
 }
 
@@ -16851,18 +17094,18 @@ class AmsGradOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1554, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1577, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'stepSize' => \Datamunge\Rosetta\Runtime::call(1542, [$this]),
-            'beta1' => \Datamunge\Rosetta\Runtime::call(1544, [$this]),
-            'beta2' => \Datamunge\Rosetta\Runtime::call(1546, [$this]),
-            'epsilon' => \Datamunge\Rosetta\Runtime::call(1548, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1550, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1552, [$this]),
+            'stepSize' => \Datamunge\Rosetta\Runtime::call(1565, [$this]),
+            'beta1' => \Datamunge\Rosetta\Runtime::call(1567, [$this]),
+            'beta2' => \Datamunge\Rosetta\Runtime::call(1569, [$this]),
+            'epsilon' => \Datamunge\Rosetta\Runtime::call(1571, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1573, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1575, [$this]),
             default => parent::__get($name),
         };
     }
@@ -16871,22 +17114,22 @@ class AmsGradOptions extends NativeObject
     {
         switch ($name) {
             case 'stepSize':
-                \Datamunge\Rosetta\Runtime::call(1543, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1566, [$this, $value]);
                 return;
             case 'beta1':
-                \Datamunge\Rosetta\Runtime::call(1545, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1568, [$this, $value]);
                 return;
             case 'beta2':
-                \Datamunge\Rosetta\Runtime::call(1547, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1570, [$this, $value]);
                 return;
             case 'epsilon':
-                \Datamunge\Rosetta\Runtime::call(1549, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1572, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1551, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1574, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1553, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1576, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -16951,7 +17194,7 @@ class AmsGrad extends NativeObject
      */
     public function __construct(?AmsGradOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1557, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1580, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -16981,7 +17224,7 @@ class AmsGrad extends NativeObject
     public function optimize(DifferentiableFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1555, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1578, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -16997,7 +17240,7 @@ class AmsGrad extends NativeObject
      */
     public function options(): AmsGradOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1556, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1579, [$this]);
     }
 }
 
@@ -17017,17 +17260,17 @@ class ArtificialBeeColonyOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1568, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1591, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'populationSize' => \Datamunge\Rosetta\Runtime::call(1558, [$this]),
-            'abandonmentLimit' => \Datamunge\Rosetta\Runtime::call(1560, [$this]),
-            'maxGenerations' => \Datamunge\Rosetta\Runtime::call(1562, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1564, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(1566, [$this]),
+            'populationSize' => \Datamunge\Rosetta\Runtime::call(1581, [$this]),
+            'abandonmentLimit' => \Datamunge\Rosetta\Runtime::call(1583, [$this]),
+            'maxGenerations' => \Datamunge\Rosetta\Runtime::call(1585, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1587, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(1589, [$this]),
             default => parent::__get($name),
         };
     }
@@ -17036,19 +17279,19 @@ class ArtificialBeeColonyOptions extends NativeObject
     {
         switch ($name) {
             case 'populationSize':
-                \Datamunge\Rosetta\Runtime::call(1559, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1582, [$this, $value]);
                 return;
             case 'abandonmentLimit':
-                \Datamunge\Rosetta\Runtime::call(1561, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1584, [$this, $value]);
                 return;
             case 'maxGenerations':
-                \Datamunge\Rosetta\Runtime::call(1563, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1586, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1565, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1588, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(1567, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1590, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -17085,7 +17328,7 @@ class ArtificialBeeColony extends NativeObject
      */
     public function __construct(?ArtificialBeeColonyOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1571, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1594, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -17104,7 +17347,7 @@ class ArtificialBeeColony extends NativeObject
     public function optimize(ArbitraryFunction $function, array &$coordinates, array $lowerBound, array $upperBound): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1569, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1592, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -17120,7 +17363,7 @@ class ArtificialBeeColony extends NativeObject
      */
     public function options(): ArtificialBeeColonyOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1570, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1593, [$this]);
     }
 }
 
@@ -17152,17 +17395,17 @@ class AugmentedLagrangianOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1582, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1605, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'stepSize' => \Datamunge\Rosetta\Runtime::call(1572, [$this]),
-            'initialPenalty' => \Datamunge\Rosetta\Runtime::call(1574, [$this]),
-            'maxOuterIterations' => \Datamunge\Rosetta\Runtime::call(1576, [$this]),
-            'innerIterations' => \Datamunge\Rosetta\Runtime::call(1578, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1580, [$this]),
+            'stepSize' => \Datamunge\Rosetta\Runtime::call(1595, [$this]),
+            'initialPenalty' => \Datamunge\Rosetta\Runtime::call(1597, [$this]),
+            'maxOuterIterations' => \Datamunge\Rosetta\Runtime::call(1599, [$this]),
+            'innerIterations' => \Datamunge\Rosetta\Runtime::call(1601, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1603, [$this]),
             default => parent::__get($name),
         };
     }
@@ -17171,19 +17414,19 @@ class AugmentedLagrangianOptions extends NativeObject
     {
         switch ($name) {
             case 'stepSize':
-                \Datamunge\Rosetta\Runtime::call(1573, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1596, [$this, $value]);
                 return;
             case 'initialPenalty':
-                \Datamunge\Rosetta\Runtime::call(1575, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1598, [$this, $value]);
                 return;
             case 'maxOuterIterations':
-                \Datamunge\Rosetta\Runtime::call(1577, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1600, [$this, $value]);
                 return;
             case 'innerIterations':
-                \Datamunge\Rosetta\Runtime::call(1579, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1602, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1581, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1604, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -17247,7 +17490,7 @@ class AugmentedLagrangian extends NativeObject
      */
     public function __construct(?AugmentedLagrangianOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1585, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1608, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -17277,7 +17520,7 @@ class AugmentedLagrangian extends NativeObject
     public function optimize(EqualityConstrainedFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1583, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1606, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -17293,7 +17536,7 @@ class AugmentedLagrangian extends NativeObject
      */
     public function options(): AugmentedLagrangianOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1584, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1607, [$this]);
     }
 }
 
@@ -17317,7 +17560,7 @@ class BayesianSurrogate extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1588, static::class !== self::class, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1611, static::class !== self::class, []);
     }
 
     /**
@@ -17330,7 +17573,7 @@ class BayesianSurrogate extends NativeObject
      */
     public function fit(array $points, array $values): void
     {
-        \Datamunge\Rosetta\Runtime::call(1586, [$this, $points, $values]);
+        \Datamunge\Rosetta\Runtime::call(1609, [$this, $points, $values]);
     }
 
     /**
@@ -17344,7 +17587,7 @@ class BayesianSurrogate extends NativeObject
      */
     public function acquisition(array $point, float $incumbent): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1587, [$this, $point, $incumbent]);
+        return \Datamunge\Rosetta\Runtime::call(1610, [$this, $point, $incumbent]);
     }
 }
 
@@ -17366,17 +17609,17 @@ class BayesianOptimizationOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1599, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1622, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'initialSamples' => \Datamunge\Rosetta\Runtime::call(1589, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1591, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(1593, [$this]),
-            'candidates' => \Datamunge\Rosetta\Runtime::call(1595, [$this]),
-            'refineIterations' => \Datamunge\Rosetta\Runtime::call(1597, [$this]),
+            'initialSamples' => \Datamunge\Rosetta\Runtime::call(1612, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1614, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(1616, [$this]),
+            'candidates' => \Datamunge\Rosetta\Runtime::call(1618, [$this]),
+            'refineIterations' => \Datamunge\Rosetta\Runtime::call(1620, [$this]),
             default => parent::__get($name),
         };
     }
@@ -17385,19 +17628,19 @@ class BayesianOptimizationOptions extends NativeObject
     {
         switch ($name) {
             case 'initialSamples':
-                \Datamunge\Rosetta\Runtime::call(1590, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1613, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1592, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1615, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(1594, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1617, [$this, $value]);
                 return;
             case 'candidates':
-                \Datamunge\Rosetta\Runtime::call(1596, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1619, [$this, $value]);
                 return;
             case 'refineIterations':
-                \Datamunge\Rosetta\Runtime::call(1598, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1621, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -17434,18 +17677,18 @@ class BayesianOptimizationResult extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1612, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1635, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'bestPoint' => \Datamunge\Rosetta\Runtime::call(1600, [$this]),
-            'bestValue' => \Datamunge\Rosetta\Runtime::call(1602, [$this]),
-            'points' => \Datamunge\Rosetta\Runtime::call(1604, [$this]),
-            'values' => \Datamunge\Rosetta\Runtime::call(1606, [$this]),
-            'bestValues' => \Datamunge\Rosetta\Runtime::call(1608, [$this]),
-            'acquisitionValues' => \Datamunge\Rosetta\Runtime::call(1610, [$this]),
+            'bestPoint' => \Datamunge\Rosetta\Runtime::call(1623, [$this]),
+            'bestValue' => \Datamunge\Rosetta\Runtime::call(1625, [$this]),
+            'points' => \Datamunge\Rosetta\Runtime::call(1627, [$this]),
+            'values' => \Datamunge\Rosetta\Runtime::call(1629, [$this]),
+            'bestValues' => \Datamunge\Rosetta\Runtime::call(1631, [$this]),
+            'acquisitionValues' => \Datamunge\Rosetta\Runtime::call(1633, [$this]),
             default => parent::__get($name),
         };
     }
@@ -17454,22 +17697,22 @@ class BayesianOptimizationResult extends NativeObject
     {
         switch ($name) {
             case 'bestPoint':
-                \Datamunge\Rosetta\Runtime::call(1601, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1624, [$this, $value]);
                 return;
             case 'bestValue':
-                \Datamunge\Rosetta\Runtime::call(1603, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1626, [$this, $value]);
                 return;
             case 'points':
-                \Datamunge\Rosetta\Runtime::call(1605, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1628, [$this, $value]);
                 return;
             case 'values':
-                \Datamunge\Rosetta\Runtime::call(1607, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1630, [$this, $value]);
                 return;
             case 'bestValues':
-                \Datamunge\Rosetta\Runtime::call(1609, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1632, [$this, $value]);
                 return;
             case 'acquisitionValues':
-                \Datamunge\Rosetta\Runtime::call(1611, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1634, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -17540,7 +17783,7 @@ class BayesianOptimization extends NativeObject
      */
     public function __construct(?BayesianOptimizationOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1616, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1639, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -17557,7 +17800,7 @@ class BayesianOptimization extends NativeObject
      */
     public function run(ArbitraryFunction $function, array $lower, array $upper, BayesianSurrogate $surrogate): BayesianOptimizationResult
     {
-        return \Datamunge\Rosetta\Runtime::call(1613, [$this, $function, $lower, $upper, $surrogate]);
+        return \Datamunge\Rosetta\Runtime::call(1636, [$this, $function, $lower, $upper, $surrogate]);
     }
 
     /**
@@ -17576,7 +17819,7 @@ class BayesianOptimization extends NativeObject
     public function optimize(ArbitraryFunction $function, array &$coordinates, array $lower, array $upper, BayesianSurrogate $surrogate): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1614, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lower, $upper, $surrogate], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1637, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lower, $upper, $surrogate], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -17592,7 +17835,7 @@ class BayesianOptimization extends NativeObject
      */
     public function options(): BayesianOptimizationOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1615, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1638, [$this]);
     }
 }
 
@@ -17624,17 +17867,17 @@ class ConjugateGradientOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1627, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1650, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1617, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1619, [$this]),
-            'armijoC1' => \Datamunge\Rosetta\Runtime::call(1621, [$this]),
-            'backtrackingFactor' => \Datamunge\Rosetta\Runtime::call(1623, [$this]),
-            'maxLineSearchTrials' => \Datamunge\Rosetta\Runtime::call(1625, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1640, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1642, [$this]),
+            'armijoC1' => \Datamunge\Rosetta\Runtime::call(1644, [$this]),
+            'backtrackingFactor' => \Datamunge\Rosetta\Runtime::call(1646, [$this]),
+            'maxLineSearchTrials' => \Datamunge\Rosetta\Runtime::call(1648, [$this]),
             default => parent::__get($name),
         };
     }
@@ -17643,19 +17886,19 @@ class ConjugateGradientOptions extends NativeObject
     {
         switch ($name) {
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1618, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1641, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1620, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1643, [$this, $value]);
                 return;
             case 'armijoC1':
-                \Datamunge\Rosetta\Runtime::call(1622, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1645, [$this, $value]);
                 return;
             case 'backtrackingFactor':
-                \Datamunge\Rosetta\Runtime::call(1624, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1647, [$this, $value]);
                 return;
             case 'maxLineSearchTrials':
-                \Datamunge\Rosetta\Runtime::call(1626, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1649, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -17719,7 +17962,7 @@ class ConjugateGradient extends NativeObject
      */
     public function __construct(?ConjugateGradientOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1630, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1653, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -17749,7 +17992,7 @@ class ConjugateGradient extends NativeObject
     public function optimize(DifferentiableFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1628, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1651, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -17765,7 +18008,7 @@ class ConjugateGradient extends NativeObject
      */
     public function options(): ConjugateGradientOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1629, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1652, [$this]);
     }
 }
 
@@ -17797,17 +18040,17 @@ class CmaesOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1641, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1664, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'populationSize' => \Datamunge\Rosetta\Runtime::call(1631, [$this]),
-            'initialStepSize' => \Datamunge\Rosetta\Runtime::call(1633, [$this]),
-            'maxGenerations' => \Datamunge\Rosetta\Runtime::call(1635, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1637, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(1639, [$this]),
+            'populationSize' => \Datamunge\Rosetta\Runtime::call(1654, [$this]),
+            'initialStepSize' => \Datamunge\Rosetta\Runtime::call(1656, [$this]),
+            'maxGenerations' => \Datamunge\Rosetta\Runtime::call(1658, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1660, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(1662, [$this]),
             default => parent::__get($name),
         };
     }
@@ -17816,19 +18059,19 @@ class CmaesOptions extends NativeObject
     {
         switch ($name) {
             case 'populationSize':
-                \Datamunge\Rosetta\Runtime::call(1632, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1655, [$this, $value]);
                 return;
             case 'initialStepSize':
-                \Datamunge\Rosetta\Runtime::call(1634, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1657, [$this, $value]);
                 return;
             case 'maxGenerations':
-                \Datamunge\Rosetta\Runtime::call(1636, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1659, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1638, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1661, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(1640, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1663, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -17892,7 +18135,7 @@ class Cmaes extends NativeObject
      */
     public function __construct(?CmaesOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1644, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1667, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -17922,7 +18165,7 @@ class Cmaes extends NativeObject
     public function optimize(ArbitraryFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1642, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1665, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -17938,7 +18181,7 @@ class Cmaes extends NativeObject
      */
     public function options(): CmaesOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1643, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1666, [$this]);
     }
 }
 
@@ -17971,18 +18214,18 @@ class CoordinateDescentOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1657, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1680, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'stepSize' => \Datamunge\Rosetta\Runtime::call(1645, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1647, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1649, [$this]),
-            'armijoC1' => \Datamunge\Rosetta\Runtime::call(1651, [$this]),
-            'backtrackingFactor' => \Datamunge\Rosetta\Runtime::call(1653, [$this]),
-            'maxLineSearchTrials' => \Datamunge\Rosetta\Runtime::call(1655, [$this]),
+            'stepSize' => \Datamunge\Rosetta\Runtime::call(1668, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1670, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1672, [$this]),
+            'armijoC1' => \Datamunge\Rosetta\Runtime::call(1674, [$this]),
+            'backtrackingFactor' => \Datamunge\Rosetta\Runtime::call(1676, [$this]),
+            'maxLineSearchTrials' => \Datamunge\Rosetta\Runtime::call(1678, [$this]),
             default => parent::__get($name),
         };
     }
@@ -17991,22 +18234,22 @@ class CoordinateDescentOptions extends NativeObject
     {
         switch ($name) {
             case 'stepSize':
-                \Datamunge\Rosetta\Runtime::call(1646, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1669, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1648, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1671, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1650, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1673, [$this, $value]);
                 return;
             case 'armijoC1':
-                \Datamunge\Rosetta\Runtime::call(1652, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1675, [$this, $value]);
                 return;
             case 'backtrackingFactor':
-                \Datamunge\Rosetta\Runtime::call(1654, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1677, [$this, $value]);
                 return;
             case 'maxLineSearchTrials':
-                \Datamunge\Rosetta\Runtime::call(1656, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1679, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -18071,7 +18314,7 @@ class CoordinateDescent extends NativeObject
      */
     public function __construct(?CoordinateDescentOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1660, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1683, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -18101,7 +18344,7 @@ class CoordinateDescent extends NativeObject
     public function optimize(DifferentiableFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1658, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1681, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -18117,7 +18360,7 @@ class CoordinateDescent extends NativeObject
      */
     public function options(): CoordinateDescentOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1659, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1682, [$this]);
     }
 }
 
@@ -18139,19 +18382,19 @@ class CrossEntropyMethodOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1675, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1698, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'populationSize' => \Datamunge\Rosetta\Runtime::call(1661, [$this]),
-            'eliteRatio' => \Datamunge\Rosetta\Runtime::call(1663, [$this]),
-            'initialStdDev' => \Datamunge\Rosetta\Runtime::call(1665, [$this]),
-            'smoothing' => \Datamunge\Rosetta\Runtime::call(1667, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1669, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1671, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(1673, [$this]),
+            'populationSize' => \Datamunge\Rosetta\Runtime::call(1684, [$this]),
+            'eliteRatio' => \Datamunge\Rosetta\Runtime::call(1686, [$this]),
+            'initialStdDev' => \Datamunge\Rosetta\Runtime::call(1688, [$this]),
+            'smoothing' => \Datamunge\Rosetta\Runtime::call(1690, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1692, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1694, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(1696, [$this]),
             default => parent::__get($name),
         };
     }
@@ -18160,25 +18403,25 @@ class CrossEntropyMethodOptions extends NativeObject
     {
         switch ($name) {
             case 'populationSize':
-                \Datamunge\Rosetta\Runtime::call(1662, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1685, [$this, $value]);
                 return;
             case 'eliteRatio':
-                \Datamunge\Rosetta\Runtime::call(1664, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1687, [$this, $value]);
                 return;
             case 'initialStdDev':
-                \Datamunge\Rosetta\Runtime::call(1666, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1689, [$this, $value]);
                 return;
             case 'smoothing':
-                \Datamunge\Rosetta\Runtime::call(1668, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1691, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1670, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1693, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1672, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1695, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(1674, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1697, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -18218,7 +18461,7 @@ class CrossEntropyMethod extends NativeObject
      */
     public function __construct(?CrossEntropyMethodOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1678, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1701, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -18237,7 +18480,7 @@ class CrossEntropyMethod extends NativeObject
     public function optimize(ArbitraryFunction $function, array &$coordinates, array $lowerBound, array $upperBound): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1676, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1699, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -18253,7 +18496,7 @@ class CrossEntropyMethod extends NativeObject
      */
     public function options(): CrossEntropyMethodOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1677, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1700, [$this]);
     }
 }
 
@@ -18275,19 +18518,19 @@ class CuckooSearchOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1693, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1716, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'populationSize' => \Datamunge\Rosetta\Runtime::call(1679, [$this]),
-            'discoveryRate' => \Datamunge\Rosetta\Runtime::call(1681, [$this]),
-            'levyBeta' => \Datamunge\Rosetta\Runtime::call(1683, [$this]),
-            'stepScale' => \Datamunge\Rosetta\Runtime::call(1685, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1687, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1689, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(1691, [$this]),
+            'populationSize' => \Datamunge\Rosetta\Runtime::call(1702, [$this]),
+            'discoveryRate' => \Datamunge\Rosetta\Runtime::call(1704, [$this]),
+            'levyBeta' => \Datamunge\Rosetta\Runtime::call(1706, [$this]),
+            'stepScale' => \Datamunge\Rosetta\Runtime::call(1708, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1710, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1712, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(1714, [$this]),
             default => parent::__get($name),
         };
     }
@@ -18296,25 +18539,25 @@ class CuckooSearchOptions extends NativeObject
     {
         switch ($name) {
             case 'populationSize':
-                \Datamunge\Rosetta\Runtime::call(1680, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1703, [$this, $value]);
                 return;
             case 'discoveryRate':
-                \Datamunge\Rosetta\Runtime::call(1682, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1705, [$this, $value]);
                 return;
             case 'levyBeta':
-                \Datamunge\Rosetta\Runtime::call(1684, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1707, [$this, $value]);
                 return;
             case 'stepScale':
-                \Datamunge\Rosetta\Runtime::call(1686, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1709, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1688, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1711, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1690, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1713, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(1692, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1715, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -18353,7 +18596,7 @@ class CuckooSearch extends NativeObject
      */
     public function __construct(?CuckooSearchOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1696, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1719, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -18372,7 +18615,7 @@ class CuckooSearch extends NativeObject
     public function optimize(ArbitraryFunction $function, array &$coordinates, array $lowerBound, array $upperBound): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1694, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1717, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -18388,7 +18631,7 @@ class CuckooSearch extends NativeObject
      */
     public function options(): CuckooSearchOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1695, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1718, [$this]);
     }
 }
 
@@ -18423,20 +18666,20 @@ class DeOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1713, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1736, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'populationSize' => \Datamunge\Rosetta\Runtime::call(1697, [$this]),
-            'maxGenerations' => \Datamunge\Rosetta\Runtime::call(1699, [$this]),
-            'differentialWeight' => \Datamunge\Rosetta\Runtime::call(1701, [$this]),
-            'crossoverRate' => \Datamunge\Rosetta\Runtime::call(1703, [$this]),
-            'mutationStrategy' => \Datamunge\Rosetta\Runtime::call(1705, [$this]),
-            'crossoverStrategy' => \Datamunge\Rosetta\Runtime::call(1707, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1709, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(1711, [$this]),
+            'populationSize' => \Datamunge\Rosetta\Runtime::call(1720, [$this]),
+            'maxGenerations' => \Datamunge\Rosetta\Runtime::call(1722, [$this]),
+            'differentialWeight' => \Datamunge\Rosetta\Runtime::call(1724, [$this]),
+            'crossoverRate' => \Datamunge\Rosetta\Runtime::call(1726, [$this]),
+            'mutationStrategy' => \Datamunge\Rosetta\Runtime::call(1728, [$this]),
+            'crossoverStrategy' => \Datamunge\Rosetta\Runtime::call(1730, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1732, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(1734, [$this]),
             default => parent::__get($name),
         };
     }
@@ -18445,28 +18688,28 @@ class DeOptions extends NativeObject
     {
         switch ($name) {
             case 'populationSize':
-                \Datamunge\Rosetta\Runtime::call(1698, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1721, [$this, $value]);
                 return;
             case 'maxGenerations':
-                \Datamunge\Rosetta\Runtime::call(1700, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1723, [$this, $value]);
                 return;
             case 'differentialWeight':
-                \Datamunge\Rosetta\Runtime::call(1702, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1725, [$this, $value]);
                 return;
             case 'crossoverRate':
-                \Datamunge\Rosetta\Runtime::call(1704, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1727, [$this, $value]);
                 return;
             case 'mutationStrategy':
-                \Datamunge\Rosetta\Runtime::call(1706, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1729, [$this, $value]);
                 return;
             case 'crossoverStrategy':
-                \Datamunge\Rosetta\Runtime::call(1708, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1731, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1710, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1733, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(1712, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1735, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -18533,7 +18776,7 @@ class DifferentialEvolution extends NativeObject
      */
     public function __construct(?DeOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1716, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1739, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -18565,7 +18808,7 @@ class DifferentialEvolution extends NativeObject
     public function optimize(ArbitraryFunction $function, array &$coordinates, array $lowerBound, array $upperBound): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1714, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1737, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -18581,7 +18824,7 @@ class DifferentialEvolution extends NativeObject
      */
     public function options(): DeOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1715, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1738, [$this]);
     }
 }
 
@@ -18603,19 +18846,19 @@ class EstimationOfDistributionOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1731, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1754, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'populationSize' => \Datamunge\Rosetta\Runtime::call(1717, [$this]),
-            'selectionRatio' => \Datamunge\Rosetta\Runtime::call(1719, [$this]),
-            'initialStdDev' => \Datamunge\Rosetta\Runtime::call(1721, [$this]),
-            'covarianceRegularization' => \Datamunge\Rosetta\Runtime::call(1723, [$this]),
-            'maxGenerations' => \Datamunge\Rosetta\Runtime::call(1725, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1727, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(1729, [$this]),
+            'populationSize' => \Datamunge\Rosetta\Runtime::call(1740, [$this]),
+            'selectionRatio' => \Datamunge\Rosetta\Runtime::call(1742, [$this]),
+            'initialStdDev' => \Datamunge\Rosetta\Runtime::call(1744, [$this]),
+            'covarianceRegularization' => \Datamunge\Rosetta\Runtime::call(1746, [$this]),
+            'maxGenerations' => \Datamunge\Rosetta\Runtime::call(1748, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1750, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(1752, [$this]),
             default => parent::__get($name),
         };
     }
@@ -18624,25 +18867,25 @@ class EstimationOfDistributionOptions extends NativeObject
     {
         switch ($name) {
             case 'populationSize':
-                \Datamunge\Rosetta\Runtime::call(1718, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1741, [$this, $value]);
                 return;
             case 'selectionRatio':
-                \Datamunge\Rosetta\Runtime::call(1720, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1743, [$this, $value]);
                 return;
             case 'initialStdDev':
-                \Datamunge\Rosetta\Runtime::call(1722, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1745, [$this, $value]);
                 return;
             case 'covarianceRegularization':
-                \Datamunge\Rosetta\Runtime::call(1724, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1747, [$this, $value]);
                 return;
             case 'maxGenerations':
-                \Datamunge\Rosetta\Runtime::call(1726, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1749, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1728, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1751, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(1730, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1753, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -18684,7 +18927,7 @@ class EstimationOfDistribution extends NativeObject
      */
     public function __construct(?EstimationOfDistributionOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1734, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1757, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -18703,7 +18946,7 @@ class EstimationOfDistribution extends NativeObject
     public function optimize(ArbitraryFunction $function, array &$coordinates, array $lowerBound, array $upperBound): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1732, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1755, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -18719,7 +18962,7 @@ class EstimationOfDistribution extends NativeObject
      */
     public function options(): EstimationOfDistributionOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1733, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1756, [$this]);
     }
 }
 
@@ -18741,19 +18984,19 @@ class EvolutionStrategyOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1749, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1772, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'mu' => \Datamunge\Rosetta\Runtime::call(1735, [$this]),
-            'offspringSize' => \Datamunge\Rosetta\Runtime::call(1737, [$this]),
-            'strategy' => \Datamunge\Rosetta\Runtime::call(1739, [$this]),
-            'initialStepSize' => \Datamunge\Rosetta\Runtime::call(1741, [$this]),
-            'maxGenerations' => \Datamunge\Rosetta\Runtime::call(1743, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1745, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(1747, [$this]),
+            'mu' => \Datamunge\Rosetta\Runtime::call(1758, [$this]),
+            'offspringSize' => \Datamunge\Rosetta\Runtime::call(1760, [$this]),
+            'strategy' => \Datamunge\Rosetta\Runtime::call(1762, [$this]),
+            'initialStepSize' => \Datamunge\Rosetta\Runtime::call(1764, [$this]),
+            'maxGenerations' => \Datamunge\Rosetta\Runtime::call(1766, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1768, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(1770, [$this]),
             default => parent::__get($name),
         };
     }
@@ -18762,25 +19005,25 @@ class EvolutionStrategyOptions extends NativeObject
     {
         switch ($name) {
             case 'mu':
-                \Datamunge\Rosetta\Runtime::call(1736, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1759, [$this, $value]);
                 return;
             case 'offspringSize':
-                \Datamunge\Rosetta\Runtime::call(1738, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1761, [$this, $value]);
                 return;
             case 'strategy':
-                \Datamunge\Rosetta\Runtime::call(1740, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1763, [$this, $value]);
                 return;
             case 'initialStepSize':
-                \Datamunge\Rosetta\Runtime::call(1742, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1765, [$this, $value]);
                 return;
             case 'maxGenerations':
-                \Datamunge\Rosetta\Runtime::call(1744, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1767, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1746, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1769, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(1748, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1771, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -18820,7 +19063,7 @@ class EvolutionStrategy extends NativeObject
      */
     public function __construct(?EvolutionStrategyOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1752, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1775, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -18839,7 +19082,7 @@ class EvolutionStrategy extends NativeObject
     public function optimize(ArbitraryFunction $function, array &$coordinates, array $lowerBound, array $upperBound): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1750, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1773, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -18855,7 +19098,7 @@ class EvolutionStrategy extends NativeObject
      */
     public function options(): EvolutionStrategyOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1751, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1774, [$this]);
     }
 }
 
@@ -18878,20 +19121,20 @@ class FireflyAlgorithmOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1769, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1792, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'populationSize' => \Datamunge\Rosetta\Runtime::call(1753, [$this]),
-            'attractivenessAtZero' => \Datamunge\Rosetta\Runtime::call(1755, [$this]),
-            'lightAbsorption' => \Datamunge\Rosetta\Runtime::call(1757, [$this]),
-            'randomizationStep' => \Datamunge\Rosetta\Runtime::call(1759, [$this]),
-            'randomizationDecay' => \Datamunge\Rosetta\Runtime::call(1761, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1763, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1765, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(1767, [$this]),
+            'populationSize' => \Datamunge\Rosetta\Runtime::call(1776, [$this]),
+            'attractivenessAtZero' => \Datamunge\Rosetta\Runtime::call(1778, [$this]),
+            'lightAbsorption' => \Datamunge\Rosetta\Runtime::call(1780, [$this]),
+            'randomizationStep' => \Datamunge\Rosetta\Runtime::call(1782, [$this]),
+            'randomizationDecay' => \Datamunge\Rosetta\Runtime::call(1784, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1786, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1788, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(1790, [$this]),
             default => parent::__get($name),
         };
     }
@@ -18900,28 +19143,28 @@ class FireflyAlgorithmOptions extends NativeObject
     {
         switch ($name) {
             case 'populationSize':
-                \Datamunge\Rosetta\Runtime::call(1754, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1777, [$this, $value]);
                 return;
             case 'attractivenessAtZero':
-                \Datamunge\Rosetta\Runtime::call(1756, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1779, [$this, $value]);
                 return;
             case 'lightAbsorption':
-                \Datamunge\Rosetta\Runtime::call(1758, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1781, [$this, $value]);
                 return;
             case 'randomizationStep':
-                \Datamunge\Rosetta\Runtime::call(1760, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1783, [$this, $value]);
                 return;
             case 'randomizationDecay':
-                \Datamunge\Rosetta\Runtime::call(1762, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1785, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1764, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1787, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1766, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1789, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(1768, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1791, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -18961,7 +19204,7 @@ class FireflyAlgorithm extends NativeObject
      */
     public function __construct(?FireflyAlgorithmOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1772, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1795, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -18980,7 +19223,7 @@ class FireflyAlgorithm extends NativeObject
     public function optimize(ArbitraryFunction $function, array &$coordinates, array $lowerBound, array $upperBound): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1770, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1793, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -18996,7 +19239,7 @@ class FireflyAlgorithm extends NativeObject
      */
     public function options(): FireflyAlgorithmOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1771, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1794, [$this]);
     }
 }
 
@@ -19026,15 +19269,15 @@ class FistaOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1779, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1802, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'stepSize' => \Datamunge\Rosetta\Runtime::call(1773, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1775, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1777, [$this]),
+            'stepSize' => \Datamunge\Rosetta\Runtime::call(1796, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1798, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1800, [$this]),
             default => parent::__get($name),
         };
     }
@@ -19043,13 +19286,13 @@ class FistaOptions extends NativeObject
     {
         switch ($name) {
             case 'stepSize':
-                \Datamunge\Rosetta\Runtime::call(1774, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1797, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1776, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1799, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1778, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1801, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -19111,7 +19354,7 @@ class Fista extends NativeObject
      */
     public function __construct(?FistaOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1782, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1805, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -19141,7 +19384,7 @@ class Fista extends NativeObject
     public function optimize(ProximalFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1780, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1803, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -19157,7 +19400,7 @@ class Fista extends NativeObject
      */
     public function options(): FistaOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1781, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1804, [$this]);
     }
 }
 
@@ -19197,25 +19440,25 @@ class GaOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1809, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1832, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'populationSize' => \Datamunge\Rosetta\Runtime::call(1783, [$this]),
-            'maxGenerations' => \Datamunge\Rosetta\Runtime::call(1785, [$this]),
-            'crossoverRate' => \Datamunge\Rosetta\Runtime::call(1787, [$this]),
-            'mutationRate' => \Datamunge\Rosetta\Runtime::call(1789, [$this]),
-            'mutationStdDev' => \Datamunge\Rosetta\Runtime::call(1791, [$this]),
-            'selectionStrategy' => \Datamunge\Rosetta\Runtime::call(1793, [$this]),
-            'tournamentSize' => \Datamunge\Rosetta\Runtime::call(1795, [$this]),
-            'crossoverStrategy' => \Datamunge\Rosetta\Runtime::call(1797, [$this]),
-            'blendAlpha' => \Datamunge\Rosetta\Runtime::call(1799, [$this]),
-            'elitism' => \Datamunge\Rosetta\Runtime::call(1801, [$this]),
-            'eliteCount' => \Datamunge\Rosetta\Runtime::call(1803, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1805, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(1807, [$this]),
+            'populationSize' => \Datamunge\Rosetta\Runtime::call(1806, [$this]),
+            'maxGenerations' => \Datamunge\Rosetta\Runtime::call(1808, [$this]),
+            'crossoverRate' => \Datamunge\Rosetta\Runtime::call(1810, [$this]),
+            'mutationRate' => \Datamunge\Rosetta\Runtime::call(1812, [$this]),
+            'mutationStdDev' => \Datamunge\Rosetta\Runtime::call(1814, [$this]),
+            'selectionStrategy' => \Datamunge\Rosetta\Runtime::call(1816, [$this]),
+            'tournamentSize' => \Datamunge\Rosetta\Runtime::call(1818, [$this]),
+            'crossoverStrategy' => \Datamunge\Rosetta\Runtime::call(1820, [$this]),
+            'blendAlpha' => \Datamunge\Rosetta\Runtime::call(1822, [$this]),
+            'elitism' => \Datamunge\Rosetta\Runtime::call(1824, [$this]),
+            'eliteCount' => \Datamunge\Rosetta\Runtime::call(1826, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1828, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(1830, [$this]),
             default => parent::__get($name),
         };
     }
@@ -19224,43 +19467,43 @@ class GaOptions extends NativeObject
     {
         switch ($name) {
             case 'populationSize':
-                \Datamunge\Rosetta\Runtime::call(1784, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1807, [$this, $value]);
                 return;
             case 'maxGenerations':
-                \Datamunge\Rosetta\Runtime::call(1786, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1809, [$this, $value]);
                 return;
             case 'crossoverRate':
-                \Datamunge\Rosetta\Runtime::call(1788, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1811, [$this, $value]);
                 return;
             case 'mutationRate':
-                \Datamunge\Rosetta\Runtime::call(1790, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1813, [$this, $value]);
                 return;
             case 'mutationStdDev':
-                \Datamunge\Rosetta\Runtime::call(1792, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1815, [$this, $value]);
                 return;
             case 'selectionStrategy':
-                \Datamunge\Rosetta\Runtime::call(1794, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1817, [$this, $value]);
                 return;
             case 'tournamentSize':
-                \Datamunge\Rosetta\Runtime::call(1796, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1819, [$this, $value]);
                 return;
             case 'crossoverStrategy':
-                \Datamunge\Rosetta\Runtime::call(1798, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1821, [$this, $value]);
                 return;
             case 'blendAlpha':
-                \Datamunge\Rosetta\Runtime::call(1800, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1823, [$this, $value]);
                 return;
             case 'elitism':
-                \Datamunge\Rosetta\Runtime::call(1802, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1825, [$this, $value]);
                 return;
             case 'eliteCount':
-                \Datamunge\Rosetta\Runtime::call(1804, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1827, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1806, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1829, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(1808, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1831, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -19332,7 +19575,7 @@ class GeneticAlgorithm extends NativeObject
      */
     public function __construct(?GaOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1812, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1835, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -19364,7 +19607,7 @@ class GeneticAlgorithm extends NativeObject
     public function optimize(ArbitraryFunction $function, array &$coordinates, array $lowerBound, array $upperBound): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1810, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1833, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -19380,7 +19623,7 @@ class GeneticAlgorithm extends NativeObject
      */
     public function options(): GaOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1811, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1834, [$this]);
     }
 }
 
@@ -19411,16 +19654,16 @@ class GradientDescentOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1821, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1844, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'stepSize' => \Datamunge\Rosetta\Runtime::call(1813, [$this]),
-            'momentum' => \Datamunge\Rosetta\Runtime::call(1815, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1817, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1819, [$this]),
+            'stepSize' => \Datamunge\Rosetta\Runtime::call(1836, [$this]),
+            'momentum' => \Datamunge\Rosetta\Runtime::call(1838, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1840, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1842, [$this]),
             default => parent::__get($name),
         };
     }
@@ -19429,16 +19672,16 @@ class GradientDescentOptions extends NativeObject
     {
         switch ($name) {
             case 'stepSize':
-                \Datamunge\Rosetta\Runtime::call(1814, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1837, [$this, $value]);
                 return;
             case 'momentum':
-                \Datamunge\Rosetta\Runtime::call(1816, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1839, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1818, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1841, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1820, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1843, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -19501,7 +19744,7 @@ class GradientDescent extends NativeObject
      */
     public function __construct(?GradientDescentOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1824, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1847, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -19530,7 +19773,7 @@ class GradientDescent extends NativeObject
     public function optimize(DifferentiableFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1822, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1845, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -19546,7 +19789,7 @@ class GradientDescent extends NativeObject
      */
     public function options(): GradientDescentOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1823, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1846, [$this]);
     }
 }
 
@@ -19565,16 +19808,16 @@ class GreyWolfOptimizerOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1833, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1856, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'populationSize' => \Datamunge\Rosetta\Runtime::call(1825, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1827, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1829, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(1831, [$this]),
+            'populationSize' => \Datamunge\Rosetta\Runtime::call(1848, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1850, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1852, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(1854, [$this]),
             default => parent::__get($name),
         };
     }
@@ -19583,16 +19826,16 @@ class GreyWolfOptimizerOptions extends NativeObject
     {
         switch ($name) {
             case 'populationSize':
-                \Datamunge\Rosetta\Runtime::call(1826, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1849, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1828, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1851, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1830, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1853, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(1832, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1855, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -19629,7 +19872,7 @@ class GreyWolfOptimizer extends NativeObject
      */
     public function __construct(?GreyWolfOptimizerOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1836, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1859, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -19648,7 +19891,7 @@ class GreyWolfOptimizer extends NativeObject
     public function optimize(ArbitraryFunction $function, array &$coordinates, array $lowerBound, array $upperBound): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1834, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1857, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -19664,7 +19907,7 @@ class GreyWolfOptimizer extends NativeObject
      */
     public function options(): GreyWolfOptimizerOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1835, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1858, [$this]);
     }
 }
 
@@ -19686,19 +19929,19 @@ class HarmonySearchOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1851, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1874, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'populationSize' => \Datamunge\Rosetta\Runtime::call(1837, [$this]),
-            'memoryConsiderationRate' => \Datamunge\Rosetta\Runtime::call(1839, [$this]),
-            'pitchAdjustmentRate' => \Datamunge\Rosetta\Runtime::call(1841, [$this]),
-            'bandwidthFraction' => \Datamunge\Rosetta\Runtime::call(1843, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1845, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1847, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(1849, [$this]),
+            'populationSize' => \Datamunge\Rosetta\Runtime::call(1860, [$this]),
+            'memoryConsiderationRate' => \Datamunge\Rosetta\Runtime::call(1862, [$this]),
+            'pitchAdjustmentRate' => \Datamunge\Rosetta\Runtime::call(1864, [$this]),
+            'bandwidthFraction' => \Datamunge\Rosetta\Runtime::call(1866, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1868, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1870, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(1872, [$this]),
             default => parent::__get($name),
         };
     }
@@ -19707,25 +19950,25 @@ class HarmonySearchOptions extends NativeObject
     {
         switch ($name) {
             case 'populationSize':
-                \Datamunge\Rosetta\Runtime::call(1838, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1861, [$this, $value]);
                 return;
             case 'memoryConsiderationRate':
-                \Datamunge\Rosetta\Runtime::call(1840, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1863, [$this, $value]);
                 return;
             case 'pitchAdjustmentRate':
-                \Datamunge\Rosetta\Runtime::call(1842, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1865, [$this, $value]);
                 return;
             case 'bandwidthFraction':
-                \Datamunge\Rosetta\Runtime::call(1844, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1867, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1846, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1869, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1848, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1871, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(1850, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1873, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -19764,7 +20007,7 @@ class HarmonySearch extends NativeObject
      */
     public function __construct(?HarmonySearchOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1854, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1877, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -19783,7 +20026,7 @@ class HarmonySearch extends NativeObject
     public function optimize(ArbitraryFunction $function, array &$coordinates, array $lowerBound, array $upperBound): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1852, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1875, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -19799,7 +20042,7 @@ class HarmonySearch extends NativeObject
      */
     public function options(): HarmonySearchOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1853, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1876, [$this]);
     }
 }
 
@@ -19831,17 +20074,17 @@ class InteriorPointOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1865, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1888, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'stepSize' => \Datamunge\Rosetta\Runtime::call(1855, [$this]),
-            'initialBarrier' => \Datamunge\Rosetta\Runtime::call(1857, [$this]),
-            'barrierDecay' => \Datamunge\Rosetta\Runtime::call(1859, [$this]),
-            'maxOuterIterations' => \Datamunge\Rosetta\Runtime::call(1861, [$this]),
-            'innerIterations' => \Datamunge\Rosetta\Runtime::call(1863, [$this]),
+            'stepSize' => \Datamunge\Rosetta\Runtime::call(1878, [$this]),
+            'initialBarrier' => \Datamunge\Rosetta\Runtime::call(1880, [$this]),
+            'barrierDecay' => \Datamunge\Rosetta\Runtime::call(1882, [$this]),
+            'maxOuterIterations' => \Datamunge\Rosetta\Runtime::call(1884, [$this]),
+            'innerIterations' => \Datamunge\Rosetta\Runtime::call(1886, [$this]),
             default => parent::__get($name),
         };
     }
@@ -19850,19 +20093,19 @@ class InteriorPointOptions extends NativeObject
     {
         switch ($name) {
             case 'stepSize':
-                \Datamunge\Rosetta\Runtime::call(1856, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1879, [$this, $value]);
                 return;
             case 'initialBarrier':
-                \Datamunge\Rosetta\Runtime::call(1858, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1881, [$this, $value]);
                 return;
             case 'barrierDecay':
-                \Datamunge\Rosetta\Runtime::call(1860, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1883, [$this, $value]);
                 return;
             case 'maxOuterIterations':
-                \Datamunge\Rosetta\Runtime::call(1862, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1885, [$this, $value]);
                 return;
             case 'innerIterations':
-                \Datamunge\Rosetta\Runtime::call(1864, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1887, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -19926,7 +20169,7 @@ class InteriorPoint extends NativeObject
      */
     public function __construct(?InteriorPointOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1868, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1891, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -19957,7 +20200,7 @@ class InteriorPoint extends NativeObject
     public function optimize(InequalityConstrainedFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1866, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1889, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -19973,7 +20216,7 @@ class InteriorPoint extends NativeObject
      */
     public function options(): InteriorPointOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1867, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1890, [$this]);
     }
 }
 
@@ -19992,14 +20235,14 @@ class SurrogatePrediction extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1873, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1896, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'mean' => \Datamunge\Rosetta\Runtime::call(1869, [$this]),
-            'sd' => \Datamunge\Rosetta\Runtime::call(1871, [$this]),
+            'mean' => \Datamunge\Rosetta\Runtime::call(1892, [$this]),
+            'sd' => \Datamunge\Rosetta\Runtime::call(1894, [$this]),
             default => parent::__get($name),
         };
     }
@@ -20008,10 +20251,10 @@ class SurrogatePrediction extends NativeObject
     {
         switch ($name) {
             case 'mean':
-                \Datamunge\Rosetta\Runtime::call(1870, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1893, [$this, $value]);
                 return;
             case 'sd':
-                \Datamunge\Rosetta\Runtime::call(1872, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1895, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -20049,14 +20292,14 @@ class GaussianJointPosterior extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1878, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1901, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'mean' => \Datamunge\Rosetta\Runtime::call(1874, [$this]),
-            'covariance' => \Datamunge\Rosetta\Runtime::call(1876, [$this]),
+            'mean' => \Datamunge\Rosetta\Runtime::call(1897, [$this]),
+            'covariance' => \Datamunge\Rosetta\Runtime::call(1899, [$this]),
             default => parent::__get($name),
         };
     }
@@ -20065,10 +20308,10 @@ class GaussianJointPosterior extends NativeObject
     {
         switch ($name) {
             case 'mean':
-                \Datamunge\Rosetta\Runtime::call(1875, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1898, [$this, $value]);
                 return;
             case 'covariance':
-                \Datamunge\Rosetta\Runtime::call(1877, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1900, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -20112,23 +20355,23 @@ class GaussianProcessSurrogateOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1901, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1924, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'lengthScale' => \Datamunge\Rosetta\Runtime::call(1879, [$this]),
-            'signalVariance' => \Datamunge\Rosetta\Runtime::call(1881, [$this]),
-            'noise' => \Datamunge\Rosetta\Runtime::call(1883, [$this]),
-            'normalizeValues' => \Datamunge\Rosetta\Runtime::call(1885, [$this]),
-            'fitHyperparameters' => \Datamunge\Rosetta\Runtime::call(1887, [$this]),
-            'fitNoise' => \Datamunge\Rosetta\Runtime::call(1889, [$this]),
-            'minLengthScale' => \Datamunge\Rosetta\Runtime::call(1891, [$this]),
-            'maxLengthScale' => \Datamunge\Rosetta\Runtime::call(1893, [$this]),
-            'acquisition' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(1895, [$this]), Acquisition::class),
-            'exploration' => \Datamunge\Rosetta\Runtime::call(1897, [$this]),
-            'kappa' => \Datamunge\Rosetta\Runtime::call(1899, [$this]),
+            'lengthScale' => \Datamunge\Rosetta\Runtime::call(1902, [$this]),
+            'signalVariance' => \Datamunge\Rosetta\Runtime::call(1904, [$this]),
+            'noise' => \Datamunge\Rosetta\Runtime::call(1906, [$this]),
+            'normalizeValues' => \Datamunge\Rosetta\Runtime::call(1908, [$this]),
+            'fitHyperparameters' => \Datamunge\Rosetta\Runtime::call(1910, [$this]),
+            'fitNoise' => \Datamunge\Rosetta\Runtime::call(1912, [$this]),
+            'minLengthScale' => \Datamunge\Rosetta\Runtime::call(1914, [$this]),
+            'maxLengthScale' => \Datamunge\Rosetta\Runtime::call(1916, [$this]),
+            'acquisition' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(1918, [$this]), Acquisition::class),
+            'exploration' => \Datamunge\Rosetta\Runtime::call(1920, [$this]),
+            'kappa' => \Datamunge\Rosetta\Runtime::call(1922, [$this]),
             default => parent::__get($name),
         };
     }
@@ -20137,37 +20380,37 @@ class GaussianProcessSurrogateOptions extends NativeObject
     {
         switch ($name) {
             case 'lengthScale':
-                \Datamunge\Rosetta\Runtime::call(1880, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1903, [$this, $value]);
                 return;
             case 'signalVariance':
-                \Datamunge\Rosetta\Runtime::call(1882, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1905, [$this, $value]);
                 return;
             case 'noise':
-                \Datamunge\Rosetta\Runtime::call(1884, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1907, [$this, $value]);
                 return;
             case 'normalizeValues':
-                \Datamunge\Rosetta\Runtime::call(1886, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1909, [$this, $value]);
                 return;
             case 'fitHyperparameters':
-                \Datamunge\Rosetta\Runtime::call(1888, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1911, [$this, $value]);
                 return;
             case 'fitNoise':
-                \Datamunge\Rosetta\Runtime::call(1890, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1913, [$this, $value]);
                 return;
             case 'minLengthScale':
-                \Datamunge\Rosetta\Runtime::call(1892, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1915, [$this, $value]);
                 return;
             case 'maxLengthScale':
-                \Datamunge\Rosetta\Runtime::call(1894, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1917, [$this, $value]);
                 return;
             case 'acquisition':
-                \Datamunge\Rosetta\Runtime::call(1896, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1919, [$this, $value]);
                 return;
             case 'exploration':
-                \Datamunge\Rosetta\Runtime::call(1898, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1921, [$this, $value]);
                 return;
             case 'kappa':
-                \Datamunge\Rosetta\Runtime::call(1900, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1923, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -20250,7 +20493,7 @@ class RbfGaussianProcessSurrogate extends BayesianSurrogate
      */
     public function __construct(float|GaussianProcessSurrogateOptions|null $lengthScale = null, ?float $noise = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1915, static::class !== self::class, [...\array_slice([$lengthScale, $noise], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1938, static::class !== self::class, [...\array_slice([$lengthScale, $noise], 0, \func_num_args())]);
     }
 
     /**
@@ -20262,7 +20505,7 @@ class RbfGaussianProcessSurrogate extends BayesianSurrogate
      */
     public function options(): GaussianProcessSurrogateOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1902, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1925, [$this]);
     }
 
     /**
@@ -20276,7 +20519,7 @@ class RbfGaussianProcessSurrogate extends BayesianSurrogate
      */
     public function fit(array $points, array $values): void
     {
-        \Datamunge\Rosetta\Runtime::call(1903, [$this, $points, $values]);
+        \Datamunge\Rosetta\Runtime::call(1926, [$this, $points, $values]);
     }
 
     /**
@@ -20291,7 +20534,7 @@ class RbfGaussianProcessSurrogate extends BayesianSurrogate
      */
     public function acquisition(array $point, float $incumbent): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1904, [$this, $point, $incumbent]);
+        return \Datamunge\Rosetta\Runtime::call(1927, [$this, $point, $incumbent]);
     }
 
     /**
@@ -20306,7 +20549,7 @@ class RbfGaussianProcessSurrogate extends BayesianSurrogate
      */
     public function predict(array $point): SurrogatePrediction
     {
-        return \Datamunge\Rosetta\Runtime::call(1905, [$this, $point]);
+        return \Datamunge\Rosetta\Runtime::call(1928, [$this, $point]);
     }
 
     /**
@@ -20336,7 +20579,7 @@ class RbfGaussianProcessSurrogate extends BayesianSurrogate
      */
     public function jointPosterior(array $queries): GaussianJointPosterior
     {
-        return \Datamunge\Rosetta\Runtime::call(1906, [$this, $queries]);
+        return \Datamunge\Rosetta\Runtime::call(1929, [$this, $queries]);
     }
 
     /**
@@ -20353,7 +20596,7 @@ class RbfGaussianProcessSurrogate extends BayesianSurrogate
      */
     public function logMarginalLikelihood(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1907, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1930, [$this]);
     }
 
     /**
@@ -20367,7 +20610,7 @@ class RbfGaussianProcessSurrogate extends BayesianSurrogate
      */
     public function lengthScale(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1908, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1931, [$this]);
     }
 
     /**
@@ -20381,7 +20624,7 @@ class RbfGaussianProcessSurrogate extends BayesianSurrogate
      */
     public function noise(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1909, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1932, [$this]);
     }
 
     /**
@@ -20395,7 +20638,7 @@ class RbfGaussianProcessSurrogate extends BayesianSurrogate
      */
     public function signalVariance(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1910, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1933, [$this]);
     }
 
     /**
@@ -20409,7 +20652,7 @@ class RbfGaussianProcessSurrogate extends BayesianSurrogate
      */
     public function priorMean(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1911, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1934, [$this]);
     }
 
     /**
@@ -20421,7 +20664,7 @@ class RbfGaussianProcessSurrogate extends BayesianSurrogate
      */
     public function valueScale(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(1912, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1935, [$this]);
     }
 
     /**
@@ -20433,7 +20676,7 @@ class RbfGaussianProcessSurrogate extends BayesianSurrogate
      */
     public function points(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1913, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1936, [$this]);
     }
 
     /**
@@ -20445,7 +20688,7 @@ class RbfGaussianProcessSurrogate extends BayesianSurrogate
      */
     public function values(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(1914, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1937, [$this]);
     }
 }
 
@@ -20478,18 +20721,18 @@ class LbfgsOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1928, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1951, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1916, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1918, [$this]),
-            'historySize' => \Datamunge\Rosetta\Runtime::call(1920, [$this]),
-            'armijoC1' => \Datamunge\Rosetta\Runtime::call(1922, [$this]),
-            'wolfeC2' => \Datamunge\Rosetta\Runtime::call(1924, [$this]),
-            'maxLineSearchTrials' => \Datamunge\Rosetta\Runtime::call(1926, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1939, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1941, [$this]),
+            'historySize' => \Datamunge\Rosetta\Runtime::call(1943, [$this]),
+            'armijoC1' => \Datamunge\Rosetta\Runtime::call(1945, [$this]),
+            'wolfeC2' => \Datamunge\Rosetta\Runtime::call(1947, [$this]),
+            'maxLineSearchTrials' => \Datamunge\Rosetta\Runtime::call(1949, [$this]),
             default => parent::__get($name),
         };
     }
@@ -20498,22 +20741,22 @@ class LbfgsOptions extends NativeObject
     {
         switch ($name) {
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1917, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1940, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1919, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1942, [$this, $value]);
                 return;
             case 'historySize':
-                \Datamunge\Rosetta\Runtime::call(1921, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1944, [$this, $value]);
                 return;
             case 'armijoC1':
-                \Datamunge\Rosetta\Runtime::call(1923, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1946, [$this, $value]);
                 return;
             case 'wolfeC2':
-                \Datamunge\Rosetta\Runtime::call(1925, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1948, [$this, $value]);
                 return;
             case 'maxLineSearchTrials':
-                \Datamunge\Rosetta\Runtime::call(1927, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1950, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -20578,7 +20821,7 @@ class Lbfgs extends NativeObject
      */
     public function __construct(?LbfgsOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1931, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1954, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -20607,7 +20850,7 @@ class Lbfgs extends NativeObject
     public function optimize(DifferentiableFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1929, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1952, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -20623,7 +20866,7 @@ class Lbfgs extends NativeObject
      */
     public function options(): LbfgsOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1930, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1953, [$this]);
     }
 }
 
@@ -20653,15 +20896,15 @@ class LevenbergMarquardtOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1938, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1961, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'initialDamping' => \Datamunge\Rosetta\Runtime::call(1932, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1934, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1936, [$this]),
+            'initialDamping' => \Datamunge\Rosetta\Runtime::call(1955, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1957, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1959, [$this]),
             default => parent::__get($name),
         };
     }
@@ -20670,13 +20913,13 @@ class LevenbergMarquardtOptions extends NativeObject
     {
         switch ($name) {
             case 'initialDamping':
-                \Datamunge\Rosetta\Runtime::call(1933, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1956, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1935, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1958, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1937, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1960, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -20738,7 +20981,7 @@ class LevenbergMarquardt extends NativeObject
      */
     public function __construct(?LevenbergMarquardtOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1941, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1964, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -20768,7 +21011,7 @@ class LevenbergMarquardt extends NativeObject
     public function optimize(ResidualFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1939, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1962, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -20784,7 +21027,7 @@ class LevenbergMarquardt extends NativeObject
      */
     public function options(): LevenbergMarquardtOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1940, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1963, [$this]);
     }
 }
 
@@ -20818,19 +21061,19 @@ class NelderMeadOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1956, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1979, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'initialSimplexScale' => \Datamunge\Rosetta\Runtime::call(1942, [$this]),
-            'reflection' => \Datamunge\Rosetta\Runtime::call(1944, [$this]),
-            'expansion' => \Datamunge\Rosetta\Runtime::call(1946, [$this]),
-            'contraction' => \Datamunge\Rosetta\Runtime::call(1948, [$this]),
-            'shrink' => \Datamunge\Rosetta\Runtime::call(1950, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1952, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1954, [$this]),
+            'initialSimplexScale' => \Datamunge\Rosetta\Runtime::call(1965, [$this]),
+            'reflection' => \Datamunge\Rosetta\Runtime::call(1967, [$this]),
+            'expansion' => \Datamunge\Rosetta\Runtime::call(1969, [$this]),
+            'contraction' => \Datamunge\Rosetta\Runtime::call(1971, [$this]),
+            'shrink' => \Datamunge\Rosetta\Runtime::call(1973, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1975, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1977, [$this]),
             default => parent::__get($name),
         };
     }
@@ -20839,25 +21082,25 @@ class NelderMeadOptions extends NativeObject
     {
         switch ($name) {
             case 'initialSimplexScale':
-                \Datamunge\Rosetta\Runtime::call(1943, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1966, [$this, $value]);
                 return;
             case 'reflection':
-                \Datamunge\Rosetta\Runtime::call(1945, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1968, [$this, $value]);
                 return;
             case 'expansion':
-                \Datamunge\Rosetta\Runtime::call(1947, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1970, [$this, $value]);
                 return;
             case 'contraction':
-                \Datamunge\Rosetta\Runtime::call(1949, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1972, [$this, $value]);
                 return;
             case 'shrink':
-                \Datamunge\Rosetta\Runtime::call(1951, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1974, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1953, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1976, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1955, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1978, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -20923,7 +21166,7 @@ class NelderMead extends NativeObject
      */
     public function __construct(?NelderMeadOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1959, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1982, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -20953,7 +21196,7 @@ class NelderMead extends NativeObject
     public function optimize(ArbitraryFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1957, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1980, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -20969,7 +21212,7 @@ class NelderMead extends NativeObject
      */
     public function options(): NelderMeadOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1958, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1981, [$this]);
     }
 }
 
@@ -21000,16 +21243,16 @@ class NesterovAcceleratedGradientOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1968, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 1991, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'stepSize' => \Datamunge\Rosetta\Runtime::call(1960, [$this]),
-            'momentum' => \Datamunge\Rosetta\Runtime::call(1962, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1964, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1966, [$this]),
+            'stepSize' => \Datamunge\Rosetta\Runtime::call(1983, [$this]),
+            'momentum' => \Datamunge\Rosetta\Runtime::call(1985, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1987, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(1989, [$this]),
             default => parent::__get($name),
         };
     }
@@ -21018,16 +21261,16 @@ class NesterovAcceleratedGradientOptions extends NativeObject
     {
         switch ($name) {
             case 'stepSize':
-                \Datamunge\Rosetta\Runtime::call(1961, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1984, [$this, $value]);
                 return;
             case 'momentum':
-                \Datamunge\Rosetta\Runtime::call(1963, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1986, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1965, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1988, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1967, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1990, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -21090,7 +21333,7 @@ class NesterovAcceleratedGradient extends NativeObject
      */
     public function __construct(?NesterovAcceleratedGradientOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1971, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 1994, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -21120,7 +21363,7 @@ class NesterovAcceleratedGradient extends NativeObject
     public function optimize(DifferentiableFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1969, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1992, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -21136,7 +21379,7 @@ class NesterovAcceleratedGradient extends NativeObject
      */
     public function options(): NesterovAcceleratedGradientOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1970, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(1993, [$this]);
     }
 }
 
@@ -21169,18 +21412,18 @@ class NadamOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1984, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2007, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'stepSize' => \Datamunge\Rosetta\Runtime::call(1972, [$this]),
-            'beta1' => \Datamunge\Rosetta\Runtime::call(1974, [$this]),
-            'beta2' => \Datamunge\Rosetta\Runtime::call(1976, [$this]),
-            'epsilon' => \Datamunge\Rosetta\Runtime::call(1978, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1980, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1982, [$this]),
+            'stepSize' => \Datamunge\Rosetta\Runtime::call(1995, [$this]),
+            'beta1' => \Datamunge\Rosetta\Runtime::call(1997, [$this]),
+            'beta2' => \Datamunge\Rosetta\Runtime::call(1999, [$this]),
+            'epsilon' => \Datamunge\Rosetta\Runtime::call(2001, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(2003, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(2005, [$this]),
             default => parent::__get($name),
         };
     }
@@ -21189,22 +21432,22 @@ class NadamOptions extends NativeObject
     {
         switch ($name) {
             case 'stepSize':
-                \Datamunge\Rosetta\Runtime::call(1973, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1996, [$this, $value]);
                 return;
             case 'beta1':
-                \Datamunge\Rosetta\Runtime::call(1975, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(1998, [$this, $value]);
                 return;
             case 'beta2':
-                \Datamunge\Rosetta\Runtime::call(1977, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2000, [$this, $value]);
                 return;
             case 'epsilon':
-                \Datamunge\Rosetta\Runtime::call(1979, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2002, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1981, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2004, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1983, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2006, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -21269,7 +21512,7 @@ class Nadam extends NativeObject
      */
     public function __construct(?NadamOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1987, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2010, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -21299,7 +21542,7 @@ class Nadam extends NativeObject
     public function optimize(DifferentiableFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1985, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2008, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -21315,7 +21558,7 @@ class Nadam extends NativeObject
      */
     public function options(): NadamOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1986, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2009, [$this]);
     }
 }
 
@@ -21345,15 +21588,15 @@ class NewtonOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1994, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2017, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(1988, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(1990, [$this]),
-            'damping' => \Datamunge\Rosetta\Runtime::call(1992, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(2011, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(2013, [$this]),
+            'damping' => \Datamunge\Rosetta\Runtime::call(2015, [$this]),
             default => parent::__get($name),
         };
     }
@@ -21362,13 +21605,13 @@ class NewtonOptions extends NativeObject
     {
         switch ($name) {
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(1989, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2012, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(1991, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2014, [$this, $value]);
                 return;
             case 'damping':
-                \Datamunge\Rosetta\Runtime::call(1993, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2016, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -21430,7 +21673,7 @@ class Newton extends NativeObject
      */
     public function __construct(?NewtonOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 1997, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2020, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -21460,7 +21703,7 @@ class Newton extends NativeObject
     public function optimize(HessianFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(1995, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2018, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -21476,7 +21719,7 @@ class Newton extends NativeObject
      */
     public function options(): NewtonOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(1996, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2019, [$this]);
     }
 }
 
@@ -21498,19 +21741,19 @@ class ParallelTemperingOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2012, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2035, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'numReplicas' => \Datamunge\Rosetta\Runtime::call(1998, [$this]),
-            'initialTemperature' => \Datamunge\Rosetta\Runtime::call(2000, [$this]),
-            'finalTemperature' => \Datamunge\Rosetta\Runtime::call(2002, [$this]),
-            'stepStdDev' => \Datamunge\Rosetta\Runtime::call(2004, [$this]),
-            'swapInterval' => \Datamunge\Rosetta\Runtime::call(2006, [$this]),
-            'maxSweeps' => \Datamunge\Rosetta\Runtime::call(2008, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(2010, [$this]),
+            'numReplicas' => \Datamunge\Rosetta\Runtime::call(2021, [$this]),
+            'initialTemperature' => \Datamunge\Rosetta\Runtime::call(2023, [$this]),
+            'finalTemperature' => \Datamunge\Rosetta\Runtime::call(2025, [$this]),
+            'stepStdDev' => \Datamunge\Rosetta\Runtime::call(2027, [$this]),
+            'swapInterval' => \Datamunge\Rosetta\Runtime::call(2029, [$this]),
+            'maxSweeps' => \Datamunge\Rosetta\Runtime::call(2031, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(2033, [$this]),
             default => parent::__get($name),
         };
     }
@@ -21519,25 +21762,25 @@ class ParallelTemperingOptions extends NativeObject
     {
         switch ($name) {
             case 'numReplicas':
-                \Datamunge\Rosetta\Runtime::call(1999, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2022, [$this, $value]);
                 return;
             case 'initialTemperature':
-                \Datamunge\Rosetta\Runtime::call(2001, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2024, [$this, $value]);
                 return;
             case 'finalTemperature':
-                \Datamunge\Rosetta\Runtime::call(2003, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2026, [$this, $value]);
                 return;
             case 'stepStdDev':
-                \Datamunge\Rosetta\Runtime::call(2005, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2028, [$this, $value]);
                 return;
             case 'swapInterval':
-                \Datamunge\Rosetta\Runtime::call(2007, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2030, [$this, $value]);
                 return;
             case 'maxSweeps':
-                \Datamunge\Rosetta\Runtime::call(2009, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2032, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(2011, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2034, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -21553,6 +21796,154 @@ class ParallelTemperingOptions extends NativeObject
             'swapInterval',
             'maxSweeps',
             'seed',
+        ], true) || parent::__isset($name);
+    }
+}
+
+/**
+ * One attempted exchange between adjacent ladder slots in a ParallelTempering run.
+ *
+ * Wraps the C++ class `datamunge::optim::SwapAttempt`.
+ *
+ * **Example**
+ *
+ * ```
+ * dm::optim::SwapAttempt s{.sweep = 9, .slot = 0, .probability = 0.5, .accepted = true};
+ * std::print("{}\n", s.slot); // 0
+ * ```
+ *
+ * @property int $sweep Zero-based sweep after which the exchange was attempted.
+ * @property int $slot Lower slot of the pair (slots slot and slot + 1; slot 0 is the hottest).
+ * @property float $probability Metropolis acceptance probability of the exchange.
+ * @property bool $accepted Whether the states were exchanged.
+ */
+class SwapAttempt extends NativeObject
+{
+    /**
+     * Calls the C++ constructor `datamunge::optim::SwapAttempt`.
+     */
+    public function __construct()
+    {
+        \Datamunge\Rosetta\Runtime::construct($this, 2044, false, []);
+    }
+
+    public function __get(string $name): mixed
+    {
+        return match ($name) {
+            'sweep' => \Datamunge\Rosetta\Runtime::call(2036, [$this]),
+            'slot' => \Datamunge\Rosetta\Runtime::call(2038, [$this]),
+            'probability' => \Datamunge\Rosetta\Runtime::call(2040, [$this]),
+            'accepted' => \Datamunge\Rosetta\Runtime::call(2042, [$this]),
+            default => parent::__get($name),
+        };
+    }
+
+    public function __set(string $name, mixed $value): void
+    {
+        switch ($name) {
+            case 'sweep':
+                \Datamunge\Rosetta\Runtime::call(2037, [$this, $value]);
+                return;
+            case 'slot':
+                \Datamunge\Rosetta\Runtime::call(2039, [$this, $value]);
+                return;
+            case 'probability':
+                \Datamunge\Rosetta\Runtime::call(2041, [$this, $value]);
+                return;
+            case 'accepted':
+                \Datamunge\Rosetta\Runtime::call(2043, [$this, $value]);
+                return;
+        }
+        parent::__set($name, $value);
+    }
+
+    public function __isset(string $name): bool
+    {
+        return \in_array($name, [
+            'sweep',
+            'slot',
+            'probability',
+            'accepted',
+        ], true) || parent::__isset($name);
+    }
+}
+
+/**
+ * Sweep-by-sweep record of a ParallelTempering run (see the recording optimize()).
+ *
+ * Wraps the C++ class `datamunge::optim::TemperingHistory`.
+ *
+ * **Example**
+ *
+ * ```
+ * dm::optim::TemperingHistory h;
+ * std::print("{}\n", h.swaps.size()); // 0
+ * ```
+ *
+ * @property list<float> $temperatures Ladder, slot 0 hottest.
+ * @property list<list<string>> $accepted accepted[sweep][slot]: 1 when that slot's proposal was accepted.
+ * @property list<list<float>> $value value[sweep][slot]: objective of the slot's state after the sweep (and any exchange).
+ * @property list<list<int>> $replica replica[sweep][slot]: identity of the walker in the slot (walkers start in slot = identity).
+ * @property list<SwapAttempt> $swaps Every attempted exchange, in order.
+ * @property list<float> $bestValue Best objective seen after each sweep.
+ */
+class TemperingHistory extends NativeObject
+{
+    /**
+     * Calls the C++ constructor `datamunge::optim::TemperingHistory`.
+     */
+    public function __construct()
+    {
+        \Datamunge\Rosetta\Runtime::construct($this, 2057, false, []);
+    }
+
+    public function __get(string $name): mixed
+    {
+        return match ($name) {
+            'temperatures' => \Datamunge\Rosetta\Runtime::call(2045, [$this]),
+            'accepted' => \Datamunge\Rosetta\Runtime::call(2047, [$this]),
+            'value' => \Datamunge\Rosetta\Runtime::call(2049, [$this]),
+            'replica' => \Datamunge\Rosetta\Runtime::call(2051, [$this]),
+            'swaps' => \Datamunge\Rosetta\Runtime::call(2053, [$this]),
+            'bestValue' => \Datamunge\Rosetta\Runtime::call(2055, [$this]),
+            default => parent::__get($name),
+        };
+    }
+
+    public function __set(string $name, mixed $value): void
+    {
+        switch ($name) {
+            case 'temperatures':
+                \Datamunge\Rosetta\Runtime::call(2046, [$this, $value]);
+                return;
+            case 'accepted':
+                \Datamunge\Rosetta\Runtime::call(2048, [$this, $value]);
+                return;
+            case 'value':
+                \Datamunge\Rosetta\Runtime::call(2050, [$this, $value]);
+                return;
+            case 'replica':
+                \Datamunge\Rosetta\Runtime::call(2052, [$this, $value]);
+                return;
+            case 'swaps':
+                \Datamunge\Rosetta\Runtime::call(2054, [$this, $value]);
+                return;
+            case 'bestValue':
+                \Datamunge\Rosetta\Runtime::call(2056, [$this, $value]);
+                return;
+        }
+        parent::__set($name, $value);
+    }
+
+    public function __isset(string $name): bool
+    {
+        return \in_array($name, [
+            'temperatures',
+            'accepted',
+            'value',
+            'replica',
+            'swaps',
+            'bestValue',
         ], true) || parent::__isset($name);
     }
 }
@@ -21578,20 +21969,41 @@ class ParallelTempering extends NativeObject
      */
     public function __construct(?ParallelTemperingOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2015, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2060, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
+     * optimize() that also records every sweep and exchange. The run is identical to
+     * optimize() with the same options.
+     *
      * Calls the C++ method `datamunge::optim::ParallelTempering::optimize`.
      *
-     * @param ArbitraryFunction $function
-     * @param list<float> &$coordinates
-     * @return float
+     * **Example**
+     *
+     * ```
+     * dm::optim::QuadraticObjective f({1},{0});
+     * dm::optim::ParallelTemperingOptions o; o.num_replicas = 3; o.max_sweeps = 20; o.swap_interval = 5;
+     * std::vector<double> x{1}; dm::optim::TemperingHistory h;
+     * (void)dm::optim::ParallelTempering(o).optimize(f, x, h);
+     * std::print("{} {}\n", h.accepted.size(), h.swaps.size()); // 20 8
+     * ```
+     *
+     * Overloads (C++ picks one by the arguments' types):
+     * - `optimize(ArbitraryFunction $function, list<float> &$coordinates): float`
+     * - `optimize(ArbitraryFunction $function, list<float> &$coordinates, TemperingHistory $history): float`
+     *
+     * @param ArbitraryFunction $function Objective.
+     * @param list<float> &$coordinates Start for every replica; overwritten with the best visited point.
+     * @param TemperingHistory|null $history Cleared, then filled.
+     * @return float The best objective.
+     * @throws InvalidArgumentException C++ `std::invalid_argument`: As optimize().
+     * @see TemperingHistory
+     * @see plot_tempering()
      */
-    public function optimize(ArbitraryFunction $function, array &$coordinates): float
+    public function optimize(ArbitraryFunction $function, array &$coordinates, ?TemperingHistory $history = null): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2013, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2058, [$this, ...\array_slice([$function, new \Datamunge\Rosetta\Slot(0, $coordinates), $history], 0, \func_num_args())], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -21607,7 +22019,7 @@ class ParallelTempering extends NativeObject
      */
     public function options(): ParallelTemperingOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(2014, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2059, [$this]);
     }
 }
 
@@ -21645,23 +22057,23 @@ class PsoOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2038, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2083, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'populationSize' => \Datamunge\Rosetta\Runtime::call(2016, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(2018, [$this]),
-            'inertiaWeight' => \Datamunge\Rosetta\Runtime::call(2020, [$this]),
-            'cognitiveCoefficient' => \Datamunge\Rosetta\Runtime::call(2022, [$this]),
-            'socialCoefficient' => \Datamunge\Rosetta\Runtime::call(2024, [$this]),
-            'topology' => \Datamunge\Rosetta\Runtime::call(2026, [$this]),
-            'ringNeighbors' => \Datamunge\Rosetta\Runtime::call(2028, [$this]),
-            'inertiaStrategy' => \Datamunge\Rosetta\Runtime::call(2030, [$this]),
-            'finalInertiaWeight' => \Datamunge\Rosetta\Runtime::call(2032, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(2034, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(2036, [$this]),
+            'populationSize' => \Datamunge\Rosetta\Runtime::call(2061, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(2063, [$this]),
+            'inertiaWeight' => \Datamunge\Rosetta\Runtime::call(2065, [$this]),
+            'cognitiveCoefficient' => \Datamunge\Rosetta\Runtime::call(2067, [$this]),
+            'socialCoefficient' => \Datamunge\Rosetta\Runtime::call(2069, [$this]),
+            'topology' => \Datamunge\Rosetta\Runtime::call(2071, [$this]),
+            'ringNeighbors' => \Datamunge\Rosetta\Runtime::call(2073, [$this]),
+            'inertiaStrategy' => \Datamunge\Rosetta\Runtime::call(2075, [$this]),
+            'finalInertiaWeight' => \Datamunge\Rosetta\Runtime::call(2077, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(2079, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(2081, [$this]),
             default => parent::__get($name),
         };
     }
@@ -21670,37 +22082,37 @@ class PsoOptions extends NativeObject
     {
         switch ($name) {
             case 'populationSize':
-                \Datamunge\Rosetta\Runtime::call(2017, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2062, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(2019, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2064, [$this, $value]);
                 return;
             case 'inertiaWeight':
-                \Datamunge\Rosetta\Runtime::call(2021, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2066, [$this, $value]);
                 return;
             case 'cognitiveCoefficient':
-                \Datamunge\Rosetta\Runtime::call(2023, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2068, [$this, $value]);
                 return;
             case 'socialCoefficient':
-                \Datamunge\Rosetta\Runtime::call(2025, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2070, [$this, $value]);
                 return;
             case 'topology':
-                \Datamunge\Rosetta\Runtime::call(2027, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2072, [$this, $value]);
                 return;
             case 'ringNeighbors':
-                \Datamunge\Rosetta\Runtime::call(2029, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2074, [$this, $value]);
                 return;
             case 'inertiaStrategy':
-                \Datamunge\Rosetta\Runtime::call(2031, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2076, [$this, $value]);
                 return;
             case 'finalInertiaWeight':
-                \Datamunge\Rosetta\Runtime::call(2033, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2078, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(2035, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2080, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(2037, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2082, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -21770,7 +22182,7 @@ class Pso extends NativeObject
      */
     public function __construct(?PsoOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2041, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2086, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -21802,7 +22214,7 @@ class Pso extends NativeObject
     public function optimize(ArbitraryFunction $function, array &$coordinates, array $lowerBound, array $upperBound): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2039, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2084, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -21818,7 +22230,7 @@ class Pso extends NativeObject
      */
     public function options(): PsoOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(2040, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2085, [$this]);
     }
 }
 
@@ -21848,15 +22260,15 @@ class ProximalGradientOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2048, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2093, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'stepSize' => \Datamunge\Rosetta\Runtime::call(2042, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(2044, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(2046, [$this]),
+            'stepSize' => \Datamunge\Rosetta\Runtime::call(2087, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(2089, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(2091, [$this]),
             default => parent::__get($name),
         };
     }
@@ -21865,13 +22277,13 @@ class ProximalGradientOptions extends NativeObject
     {
         switch ($name) {
             case 'stepSize':
-                \Datamunge\Rosetta\Runtime::call(2043, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2088, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(2045, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2090, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(2047, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2092, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -21933,7 +22345,7 @@ class ProximalGradient extends NativeObject
      */
     public function __construct(?ProximalGradientOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2051, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2096, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -21963,7 +22375,7 @@ class ProximalGradient extends NativeObject
     public function optimize(ProximalFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2049, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2094, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -21979,7 +22391,7 @@ class ProximalGradient extends NativeObject
      */
     public function options(): ProximalGradientOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(2050, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2095, [$this]);
     }
 }
 
@@ -22014,20 +22426,20 @@ class RandomizedBlockCoordinateDescentOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2068, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2113, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'blockSize' => \Datamunge\Rosetta\Runtime::call(2052, [$this]),
-            'stepSize' => \Datamunge\Rosetta\Runtime::call(2054, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(2056, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(2058, [$this]),
-            'armijoC1' => \Datamunge\Rosetta\Runtime::call(2060, [$this]),
-            'backtrackingFactor' => \Datamunge\Rosetta\Runtime::call(2062, [$this]),
-            'maxLineSearchTrials' => \Datamunge\Rosetta\Runtime::call(2064, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(2066, [$this]),
+            'blockSize' => \Datamunge\Rosetta\Runtime::call(2097, [$this]),
+            'stepSize' => \Datamunge\Rosetta\Runtime::call(2099, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(2101, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(2103, [$this]),
+            'armijoC1' => \Datamunge\Rosetta\Runtime::call(2105, [$this]),
+            'backtrackingFactor' => \Datamunge\Rosetta\Runtime::call(2107, [$this]),
+            'maxLineSearchTrials' => \Datamunge\Rosetta\Runtime::call(2109, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(2111, [$this]),
             default => parent::__get($name),
         };
     }
@@ -22036,28 +22448,28 @@ class RandomizedBlockCoordinateDescentOptions extends NativeObject
     {
         switch ($name) {
             case 'blockSize':
-                \Datamunge\Rosetta\Runtime::call(2053, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2098, [$this, $value]);
                 return;
             case 'stepSize':
-                \Datamunge\Rosetta\Runtime::call(2055, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2100, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(2057, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2102, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(2059, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2104, [$this, $value]);
                 return;
             case 'armijoC1':
-                \Datamunge\Rosetta\Runtime::call(2061, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2106, [$this, $value]);
                 return;
             case 'backtrackingFactor':
-                \Datamunge\Rosetta\Runtime::call(2063, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2108, [$this, $value]);
                 return;
             case 'maxLineSearchTrials':
-                \Datamunge\Rosetta\Runtime::call(2065, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2110, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(2067, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2112, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -22124,7 +22536,7 @@ class RandomizedBlockCoordinateDescent extends NativeObject
      */
     public function __construct(?RandomizedBlockCoordinateDescentOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2071, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2116, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -22154,7 +22566,7 @@ class RandomizedBlockCoordinateDescent extends NativeObject
     public function optimize(DifferentiableFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2069, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2114, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -22170,7 +22582,7 @@ class RandomizedBlockCoordinateDescent extends NativeObject
      */
     public function options(): RandomizedBlockCoordinateDescentOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(2070, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2115, [$this]);
     }
 }
 
@@ -22202,17 +22614,17 @@ class RmsPropOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2082, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2127, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'stepSize' => \Datamunge\Rosetta\Runtime::call(2072, [$this]),
-            'decayRate' => \Datamunge\Rosetta\Runtime::call(2074, [$this]),
-            'epsilon' => \Datamunge\Rosetta\Runtime::call(2076, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(2078, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(2080, [$this]),
+            'stepSize' => \Datamunge\Rosetta\Runtime::call(2117, [$this]),
+            'decayRate' => \Datamunge\Rosetta\Runtime::call(2119, [$this]),
+            'epsilon' => \Datamunge\Rosetta\Runtime::call(2121, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(2123, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(2125, [$this]),
             default => parent::__get($name),
         };
     }
@@ -22221,19 +22633,19 @@ class RmsPropOptions extends NativeObject
     {
         switch ($name) {
             case 'stepSize':
-                \Datamunge\Rosetta\Runtime::call(2073, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2118, [$this, $value]);
                 return;
             case 'decayRate':
-                \Datamunge\Rosetta\Runtime::call(2075, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2120, [$this, $value]);
                 return;
             case 'epsilon':
-                \Datamunge\Rosetta\Runtime::call(2077, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2122, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(2079, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2124, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(2081, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2126, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -22297,7 +22709,7 @@ class RmsProp extends NativeObject
      */
     public function __construct(?RmsPropOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2085, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2130, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -22327,7 +22739,7 @@ class RmsProp extends NativeObject
     public function optimize(DifferentiableFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2083, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2128, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -22343,7 +22755,7 @@ class RmsProp extends NativeObject
      */
     public function options(): RmsPropOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(2084, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2129, [$this]);
     }
 }
 
@@ -22376,18 +22788,18 @@ class SgdOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2098, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2143, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'stepSize' => \Datamunge\Rosetta\Runtime::call(2086, [$this]),
-            'maxEpochs' => \Datamunge\Rosetta\Runtime::call(2088, [$this]),
-            'batchSize' => \Datamunge\Rosetta\Runtime::call(2090, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(2092, [$this]),
-            'shuffle' => \Datamunge\Rosetta\Runtime::call(2094, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(2096, [$this]),
+            'stepSize' => \Datamunge\Rosetta\Runtime::call(2131, [$this]),
+            'maxEpochs' => \Datamunge\Rosetta\Runtime::call(2133, [$this]),
+            'batchSize' => \Datamunge\Rosetta\Runtime::call(2135, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(2137, [$this]),
+            'shuffle' => \Datamunge\Rosetta\Runtime::call(2139, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(2141, [$this]),
             default => parent::__get($name),
         };
     }
@@ -22396,22 +22808,22 @@ class SgdOptions extends NativeObject
     {
         switch ($name) {
             case 'stepSize':
-                \Datamunge\Rosetta\Runtime::call(2087, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2132, [$this, $value]);
                 return;
             case 'maxEpochs':
-                \Datamunge\Rosetta\Runtime::call(2089, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2134, [$this, $value]);
                 return;
             case 'batchSize':
-                \Datamunge\Rosetta\Runtime::call(2091, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2136, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(2093, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2138, [$this, $value]);
                 return;
             case 'shuffle':
-                \Datamunge\Rosetta\Runtime::call(2095, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2140, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(2097, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2142, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -22476,7 +22888,7 @@ class Sgd extends NativeObject
      */
     public function __construct(?SgdOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2101, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2146, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -22506,7 +22918,7 @@ class Sgd extends NativeObject
     public function optimize(DifferentiableSeparableFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2099, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2144, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -22522,7 +22934,7 @@ class Sgd extends NativeObject
      */
     public function options(): SgdOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(2100, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2145, [$this]);
     }
 }
 
@@ -22554,17 +22966,17 @@ class SimulatedAnnealingOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2112, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2157, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'initialTemperature' => \Datamunge\Rosetta\Runtime::call(2102, [$this]),
-            'coolingRate' => \Datamunge\Rosetta\Runtime::call(2104, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(2106, [$this]),
-            'stepStdDev' => \Datamunge\Rosetta\Runtime::call(2108, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(2110, [$this]),
+            'initialTemperature' => \Datamunge\Rosetta\Runtime::call(2147, [$this]),
+            'coolingRate' => \Datamunge\Rosetta\Runtime::call(2149, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(2151, [$this]),
+            'stepStdDev' => \Datamunge\Rosetta\Runtime::call(2153, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(2155, [$this]),
             default => parent::__get($name),
         };
     }
@@ -22573,19 +22985,19 @@ class SimulatedAnnealingOptions extends NativeObject
     {
         switch ($name) {
             case 'initialTemperature':
-                \Datamunge\Rosetta\Runtime::call(2103, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2148, [$this, $value]);
                 return;
             case 'coolingRate':
-                \Datamunge\Rosetta\Runtime::call(2105, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2150, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(2107, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2152, [$this, $value]);
                 return;
             case 'stepStdDev':
-                \Datamunge\Rosetta\Runtime::call(2109, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2154, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(2111, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2156, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -22599,6 +23011,80 @@ class SimulatedAnnealingOptions extends NativeObject
             'maxIterations',
             'stepStdDev',
             'seed',
+        ], true) || parent::__isset($name);
+    }
+}
+
+/**
+ * Iteration-by-iteration record of a SimulatedAnnealing run (see the recording optimize()).
+ *
+ * Wraps the C++ class `datamunge::optim::AnnealingHistory`.
+ *
+ * **Example**
+ *
+ * ```
+ * dm::optim::AnnealingHistory h;
+ * std::print("{}\n",h.temperature.size()); // 0
+ * ```
+ *
+ * @property list<float> $temperature Temperature used for each proposal.
+ * @property list<float> $proposalValue Objective at each proposal.
+ * @property list<float> $currentValue Objective of the current state after each iteration.
+ * @property list<float> $bestValue Best objective seen after each iteration.
+ * @property list<string> $accepted 1 when the proposal was accepted.
+ */
+class AnnealingHistory extends NativeObject
+{
+    /**
+     * Calls the C++ constructor `datamunge::optim::AnnealingHistory`.
+     */
+    public function __construct()
+    {
+        \Datamunge\Rosetta\Runtime::construct($this, 2168, false, []);
+    }
+
+    public function __get(string $name): mixed
+    {
+        return match ($name) {
+            'temperature' => \Datamunge\Rosetta\Runtime::call(2158, [$this]),
+            'proposalValue' => \Datamunge\Rosetta\Runtime::call(2160, [$this]),
+            'currentValue' => \Datamunge\Rosetta\Runtime::call(2162, [$this]),
+            'bestValue' => \Datamunge\Rosetta\Runtime::call(2164, [$this]),
+            'accepted' => \Datamunge\Rosetta\Runtime::call(2166, [$this]),
+            default => parent::__get($name),
+        };
+    }
+
+    public function __set(string $name, mixed $value): void
+    {
+        switch ($name) {
+            case 'temperature':
+                \Datamunge\Rosetta\Runtime::call(2159, [$this, $value]);
+                return;
+            case 'proposalValue':
+                \Datamunge\Rosetta\Runtime::call(2161, [$this, $value]);
+                return;
+            case 'currentValue':
+                \Datamunge\Rosetta\Runtime::call(2163, [$this, $value]);
+                return;
+            case 'bestValue':
+                \Datamunge\Rosetta\Runtime::call(2165, [$this, $value]);
+                return;
+            case 'accepted':
+                \Datamunge\Rosetta\Runtime::call(2167, [$this, $value]);
+                return;
+        }
+        parent::__set($name, $value);
+    }
+
+    public function __isset(string $name): bool
+    {
+        return \in_array($name, [
+            'temperature',
+            'proposalValue',
+            'currentValue',
+            'bestValue',
+            'accepted',
         ], true) || parent::__isset($name);
     }
 }
@@ -22649,7 +23135,7 @@ class SimulatedAnnealing extends NativeObject
      */
     public function __construct(?SimulatedAnnealingOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2115, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2171, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -22668,17 +23154,23 @@ class SimulatedAnnealing extends NativeObject
      * std::print("{}\n",std::isfinite(value)); // true
      * ```
      *
+     * Overloads (C++ picks one by the arguments' types):
+     * - `optimize(ArbitraryFunction $function, list<float> &$coordinates): float`
+     * - `optimize(ArbitraryFunction $function, list<float> &$coordinates, AnnealingHistory $history): float`
+     *
      * @param ArbitraryFunction $function Borrowed ArbitraryFunction with matching finite output shapes.
      * @param list<float> &$coordinates Owned-by-caller finite start; overwritten with the native returned point.
+     * @param AnnealingHistory|null $history Cleared, then filled with one entry per iteration.
      * @return float Objective at the native returned coordinates; not a stop-status code.
      * @throws NativeException C++ `std::exception`: Exceptions from supplied callbacks propagate. Raw solvers do not uniformly reject nonfinite inputs.
+     * @throws NativeException C++ `std::exception`: Exceptions from supplied callbacks propagate.
      * @see trace_optimize()
      * @see SimulatedAnnealingOptions
      */
-    public function optimize(ArbitraryFunction $function, array &$coordinates): float
+    public function optimize(ArbitraryFunction $function, array &$coordinates, ?AnnealingHistory $history = null): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2113, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2169, [$this, ...\array_slice([$function, new \Datamunge\Rosetta\Slot(0, $coordinates), $history], 0, \func_num_args())], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -22694,7 +23186,7 @@ class SimulatedAnnealing extends NativeObject
      */
     public function options(): SimulatedAnnealingOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(2114, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2170, [$this]);
     }
 }
 
@@ -22725,16 +23217,16 @@ class SagaOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2124, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2180, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'stepSize' => \Datamunge\Rosetta\Runtime::call(2116, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(2118, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(2120, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(2122, [$this]),
+            'stepSize' => \Datamunge\Rosetta\Runtime::call(2172, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(2174, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(2176, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(2178, [$this]),
             default => parent::__get($name),
         };
     }
@@ -22743,16 +23235,16 @@ class SagaOptions extends NativeObject
     {
         switch ($name) {
             case 'stepSize':
-                \Datamunge\Rosetta\Runtime::call(2117, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2173, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(2119, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2175, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(2121, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2177, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(2123, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2179, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -22815,7 +23307,7 @@ class Saga extends NativeObject
      */
     public function __construct(?SagaOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2127, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2183, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -22845,7 +23337,7 @@ class Saga extends NativeObject
     public function optimize(DifferentiableSeparableFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2125, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2181, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -22861,7 +23353,7 @@ class Saga extends NativeObject
      */
     public function options(): SagaOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(2126, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2182, [$this]);
     }
 }
 
@@ -22893,17 +23385,17 @@ class SvrgOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2138, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2194, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'stepSize' => \Datamunge\Rosetta\Runtime::call(2128, [$this]),
-            'maxEpochs' => \Datamunge\Rosetta\Runtime::call(2130, [$this]),
-            'innerIterations' => \Datamunge\Rosetta\Runtime::call(2132, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(2134, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(2136, [$this]),
+            'stepSize' => \Datamunge\Rosetta\Runtime::call(2184, [$this]),
+            'maxEpochs' => \Datamunge\Rosetta\Runtime::call(2186, [$this]),
+            'innerIterations' => \Datamunge\Rosetta\Runtime::call(2188, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(2190, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(2192, [$this]),
             default => parent::__get($name),
         };
     }
@@ -22912,19 +23404,19 @@ class SvrgOptions extends NativeObject
     {
         switch ($name) {
             case 'stepSize':
-                \Datamunge\Rosetta\Runtime::call(2129, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2185, [$this, $value]);
                 return;
             case 'maxEpochs':
-                \Datamunge\Rosetta\Runtime::call(2131, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2187, [$this, $value]);
                 return;
             case 'innerIterations':
-                \Datamunge\Rosetta\Runtime::call(2133, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2189, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(2135, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2191, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(2137, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2193, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -22988,7 +23480,7 @@ class Svrg extends NativeObject
      */
     public function __construct(?SvrgOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2141, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2197, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -23018,7 +23510,7 @@ class Svrg extends NativeObject
     public function optimize(DifferentiableSeparableFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2139, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2195, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -23034,7 +23526,7 @@ class Svrg extends NativeObject
      */
     public function options(): SvrgOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(2140, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2196, [$this]);
     }
 }
 
@@ -23065,16 +23557,16 @@ class SqpOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2150, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2206, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'stepSize' => \Datamunge\Rosetta\Runtime::call(2142, [$this]),
-            'regularization' => \Datamunge\Rosetta\Runtime::call(2144, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(2146, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(2148, [$this]),
+            'stepSize' => \Datamunge\Rosetta\Runtime::call(2198, [$this]),
+            'regularization' => \Datamunge\Rosetta\Runtime::call(2200, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(2202, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(2204, [$this]),
             default => parent::__get($name),
         };
     }
@@ -23083,16 +23575,16 @@ class SqpOptions extends NativeObject
     {
         switch ($name) {
             case 'stepSize':
-                \Datamunge\Rosetta\Runtime::call(2143, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2199, [$this, $value]);
                 return;
             case 'regularization':
-                \Datamunge\Rosetta\Runtime::call(2145, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2201, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(2147, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2203, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(2149, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2205, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -23155,7 +23647,7 @@ class Sqp extends NativeObject
      */
     public function __construct(?SqpOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2153, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2209, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -23184,7 +23676,7 @@ class Sqp extends NativeObject
     public function optimize(EqualityConstrainedFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2151, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2207, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -23200,7 +23692,7 @@ class Sqp extends NativeObject
      */
     public function options(): SqpOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(2152, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2208, [$this]);
     }
 }
 
@@ -23231,16 +23723,16 @@ class TrustRegionNewtonOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2162, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2218, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'initialRadius' => \Datamunge\Rosetta\Runtime::call(2154, [$this]),
-            'maxRadius' => \Datamunge\Rosetta\Runtime::call(2156, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(2158, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(2160, [$this]),
+            'initialRadius' => \Datamunge\Rosetta\Runtime::call(2210, [$this]),
+            'maxRadius' => \Datamunge\Rosetta\Runtime::call(2212, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(2214, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(2216, [$this]),
             default => parent::__get($name),
         };
     }
@@ -23249,16 +23741,16 @@ class TrustRegionNewtonOptions extends NativeObject
     {
         switch ($name) {
             case 'initialRadius':
-                \Datamunge\Rosetta\Runtime::call(2155, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2211, [$this, $value]);
                 return;
             case 'maxRadius':
-                \Datamunge\Rosetta\Runtime::call(2157, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2213, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(2159, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2215, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(2161, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2217, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -23321,7 +23813,7 @@ class TrustRegionNewton extends NativeObject
      */
     public function __construct(?TrustRegionNewtonOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2165, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2221, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -23351,7 +23843,7 @@ class TrustRegionNewton extends NativeObject
     public function optimize(HessianFunction $function, array &$coordinates): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2163, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2219, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates)], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -23367,7 +23859,7 @@ class TrustRegionNewton extends NativeObject
      */
     public function options(): TrustRegionNewtonOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(2164, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2220, [$this]);
     }
 }
 
@@ -23387,17 +23879,17 @@ class WhaleOptimizationOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2176, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2232, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'populationSize' => \Datamunge\Rosetta\Runtime::call(2166, [$this]),
-            'spiralConstant' => \Datamunge\Rosetta\Runtime::call(2168, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(2170, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(2172, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(2174, [$this]),
+            'populationSize' => \Datamunge\Rosetta\Runtime::call(2222, [$this]),
+            'spiralConstant' => \Datamunge\Rosetta\Runtime::call(2224, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(2226, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(2228, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(2230, [$this]),
             default => parent::__get($name),
         };
     }
@@ -23406,19 +23898,19 @@ class WhaleOptimizationOptions extends NativeObject
     {
         switch ($name) {
             case 'populationSize':
-                \Datamunge\Rosetta\Runtime::call(2167, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2223, [$this, $value]);
                 return;
             case 'spiralConstant':
-                \Datamunge\Rosetta\Runtime::call(2169, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2225, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(2171, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2227, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(2173, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2229, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(2175, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2231, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -23454,7 +23946,7 @@ class WhaleOptimization extends NativeObject
      */
     public function __construct(?WhaleOptimizationOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2179, false, [...\array_slice([$options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2235, false, [...\array_slice([$options], 0, \func_num_args())]);
     }
 
     /**
@@ -23473,7 +23965,7 @@ class WhaleOptimization extends NativeObject
     public function optimize(ArbitraryFunction $function, array &$coordinates, array $lowerBound, array $upperBound): float
     {
         $rosettaWritebacks = [];
-        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2177, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
+        $rosettaResult = \Datamunge\Rosetta\Runtime::call(2233, [$this, $function, new \Datamunge\Rosetta\Slot(0, $coordinates), $lowerBound, $upperBound], $rosettaWritebacks);
         if (\array_key_exists(0, $rosettaWritebacks)) {
             $coordinates = $rosettaWritebacks[0];
         }
@@ -23489,7 +23981,7 @@ class WhaleOptimization extends NativeObject
      */
     public function options(): WhaleOptimizationOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(2178, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2234, [$this]);
     }
 }
 
@@ -23535,23 +24027,23 @@ class HypothesisTestResult extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2202, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2258, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'statistic' => \Datamunge\Rosetta\Runtime::call(2180, [$this]),
-            'parameter1' => \Datamunge\Rosetta\Runtime::call(2182, [$this]),
-            'parameter2' => \Datamunge\Rosetta\Runtime::call(2184, [$this]),
-            'pValue' => \Datamunge\Rosetta\Runtime::call(2186, [$this]),
-            'estimate1' => \Datamunge\Rosetta\Runtime::call(2188, [$this]),
-            'estimate2' => \Datamunge\Rosetta\Runtime::call(2190, [$this]),
-            'confIntLower' => \Datamunge\Rosetta\Runtime::call(2192, [$this]),
-            'confIntUpper' => \Datamunge\Rosetta\Runtime::call(2194, [$this]),
-            'hasConfInt' => \Datamunge\Rosetta\Runtime::call(2196, [$this]),
-            'alternative' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(2198, [$this]), Alternative::class),
-            'method' => \Datamunge\Rosetta\Runtime::call(2200, [$this]),
+            'statistic' => \Datamunge\Rosetta\Runtime::call(2236, [$this]),
+            'parameter1' => \Datamunge\Rosetta\Runtime::call(2238, [$this]),
+            'parameter2' => \Datamunge\Rosetta\Runtime::call(2240, [$this]),
+            'pValue' => \Datamunge\Rosetta\Runtime::call(2242, [$this]),
+            'estimate1' => \Datamunge\Rosetta\Runtime::call(2244, [$this]),
+            'estimate2' => \Datamunge\Rosetta\Runtime::call(2246, [$this]),
+            'confIntLower' => \Datamunge\Rosetta\Runtime::call(2248, [$this]),
+            'confIntUpper' => \Datamunge\Rosetta\Runtime::call(2250, [$this]),
+            'hasConfInt' => \Datamunge\Rosetta\Runtime::call(2252, [$this]),
+            'alternative' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(2254, [$this]), Alternative::class),
+            'method' => \Datamunge\Rosetta\Runtime::call(2256, [$this]),
             default => parent::__get($name),
         };
     }
@@ -23560,37 +24052,37 @@ class HypothesisTestResult extends NativeObject
     {
         switch ($name) {
             case 'statistic':
-                \Datamunge\Rosetta\Runtime::call(2181, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2237, [$this, $value]);
                 return;
             case 'parameter1':
-                \Datamunge\Rosetta\Runtime::call(2183, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2239, [$this, $value]);
                 return;
             case 'parameter2':
-                \Datamunge\Rosetta\Runtime::call(2185, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2241, [$this, $value]);
                 return;
             case 'pValue':
-                \Datamunge\Rosetta\Runtime::call(2187, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2243, [$this, $value]);
                 return;
             case 'estimate1':
-                \Datamunge\Rosetta\Runtime::call(2189, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2245, [$this, $value]);
                 return;
             case 'estimate2':
-                \Datamunge\Rosetta\Runtime::call(2191, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2247, [$this, $value]);
                 return;
             case 'confIntLower':
-                \Datamunge\Rosetta\Runtime::call(2193, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2249, [$this, $value]);
                 return;
             case 'confIntUpper':
-                \Datamunge\Rosetta\Runtime::call(2195, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2251, [$this, $value]);
                 return;
             case 'hasConfInt':
-                \Datamunge\Rosetta\Runtime::call(2197, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2253, [$this, $value]);
                 return;
             case 'alternative':
-                \Datamunge\Rosetta\Runtime::call(2199, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2255, [$this, $value]);
                 return;
             case 'method':
-                \Datamunge\Rosetta\Runtime::call(2201, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2257, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -23643,7 +24135,7 @@ class BSplineBasis extends NativeObject
      */
     public function __construct(?int $degree = null, ?array $knots = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2208, false, [...\array_slice([$degree, $knots], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2264, false, [...\array_slice([$degree, $knots], 0, \func_num_args())]);
     }
 
     /**
@@ -23659,7 +24151,7 @@ class BSplineBasis extends NativeObject
      */
     public static function openUniform(int $degree, int $basisSize, float $minX = 0.0, float $maxX = 1.0): BSplineBasis
     {
-        return \Datamunge\Rosetta\Runtime::call(2203, [...\array_slice([$degree, $basisSize, $minX, $maxX], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2259, [...\array_slice([$degree, $basisSize, $minX, $maxX], 0, \func_num_args())]);
     }
 
     /**
@@ -23669,7 +24161,7 @@ class BSplineBasis extends NativeObject
      */
     public function degree(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2204, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2260, [$this]);
     }
 
     /**
@@ -23679,7 +24171,7 @@ class BSplineBasis extends NativeObject
      */
     public function basisSize(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2205, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2261, [$this]);
     }
 
     /**
@@ -23689,7 +24181,7 @@ class BSplineBasis extends NativeObject
      */
     public function knots(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2206, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2262, [$this]);
     }
 
     /**
@@ -23699,7 +24191,7 @@ class BSplineBasis extends NativeObject
      */
     public function domain(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2207, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2263, [$this]);
     }
 }
 
@@ -23731,19 +24223,19 @@ class GamesHowellComparison extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2223, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2279, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'group1' => \Datamunge\Rosetta\Runtime::call(2209, [$this]),
-            'group2' => \Datamunge\Rosetta\Runtime::call(2211, [$this]),
-            'difference' => \Datamunge\Rosetta\Runtime::call(2213, [$this]),
-            'degreesOfFreedom' => \Datamunge\Rosetta\Runtime::call(2215, [$this]),
-            'lower' => \Datamunge\Rosetta\Runtime::call(2217, [$this]),
-            'upper' => \Datamunge\Rosetta\Runtime::call(2219, [$this]),
-            'pAdjusted' => \Datamunge\Rosetta\Runtime::call(2221, [$this]),
+            'group1' => \Datamunge\Rosetta\Runtime::call(2265, [$this]),
+            'group2' => \Datamunge\Rosetta\Runtime::call(2267, [$this]),
+            'difference' => \Datamunge\Rosetta\Runtime::call(2269, [$this]),
+            'degreesOfFreedom' => \Datamunge\Rosetta\Runtime::call(2271, [$this]),
+            'lower' => \Datamunge\Rosetta\Runtime::call(2273, [$this]),
+            'upper' => \Datamunge\Rosetta\Runtime::call(2275, [$this]),
+            'pAdjusted' => \Datamunge\Rosetta\Runtime::call(2277, [$this]),
             default => parent::__get($name),
         };
     }
@@ -23752,25 +24244,25 @@ class GamesHowellComparison extends NativeObject
     {
         switch ($name) {
             case 'group1':
-                \Datamunge\Rosetta\Runtime::call(2210, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2266, [$this, $value]);
                 return;
             case 'group2':
-                \Datamunge\Rosetta\Runtime::call(2212, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2268, [$this, $value]);
                 return;
             case 'difference':
-                \Datamunge\Rosetta\Runtime::call(2214, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2270, [$this, $value]);
                 return;
             case 'degreesOfFreedom':
-                \Datamunge\Rosetta\Runtime::call(2216, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2272, [$this, $value]);
                 return;
             case 'lower':
-                \Datamunge\Rosetta\Runtime::call(2218, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2274, [$this, $value]);
                 return;
             case 'upper':
-                \Datamunge\Rosetta\Runtime::call(2220, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2276, [$this, $value]);
                 return;
             case 'pAdjusted':
-                \Datamunge\Rosetta\Runtime::call(2222, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2278, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -23817,18 +24309,18 @@ class DunnComparison extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2236, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2292, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'group1' => \Datamunge\Rosetta\Runtime::call(2224, [$this]),
-            'group2' => \Datamunge\Rosetta\Runtime::call(2226, [$this]),
-            'rankDifference' => \Datamunge\Rosetta\Runtime::call(2228, [$this]),
-            'statistic' => \Datamunge\Rosetta\Runtime::call(2230, [$this]),
-            'pValue' => \Datamunge\Rosetta\Runtime::call(2232, [$this]),
-            'pAdjusted' => \Datamunge\Rosetta\Runtime::call(2234, [$this]),
+            'group1' => \Datamunge\Rosetta\Runtime::call(2280, [$this]),
+            'group2' => \Datamunge\Rosetta\Runtime::call(2282, [$this]),
+            'rankDifference' => \Datamunge\Rosetta\Runtime::call(2284, [$this]),
+            'statistic' => \Datamunge\Rosetta\Runtime::call(2286, [$this]),
+            'pValue' => \Datamunge\Rosetta\Runtime::call(2288, [$this]),
+            'pAdjusted' => \Datamunge\Rosetta\Runtime::call(2290, [$this]),
             default => parent::__get($name),
         };
     }
@@ -23837,22 +24329,22 @@ class DunnComparison extends NativeObject
     {
         switch ($name) {
             case 'group1':
-                \Datamunge\Rosetta\Runtime::call(2225, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2281, [$this, $value]);
                 return;
             case 'group2':
-                \Datamunge\Rosetta\Runtime::call(2227, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2283, [$this, $value]);
                 return;
             case 'rankDifference':
-                \Datamunge\Rosetta\Runtime::call(2229, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2285, [$this, $value]);
                 return;
             case 'statistic':
-                \Datamunge\Rosetta\Runtime::call(2231, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2287, [$this, $value]);
                 return;
             case 'pValue':
-                \Datamunge\Rosetta\Runtime::call(2233, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2289, [$this, $value]);
                 return;
             case 'pAdjusted':
-                \Datamunge\Rosetta\Runtime::call(2235, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2291, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -23899,24 +24391,24 @@ class ArimaOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2261, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2317, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'p' => \Datamunge\Rosetta\Runtime::call(2237, [$this]),
-            'd' => \Datamunge\Rosetta\Runtime::call(2239, [$this]),
-            'q' => \Datamunge\Rosetta\Runtime::call(2241, [$this]),
-            'seasonalP' => \Datamunge\Rosetta\Runtime::call(2243, [$this]),
-            'seasonalD' => \Datamunge\Rosetta\Runtime::call(2245, [$this]),
-            'seasonalQ' => \Datamunge\Rosetta\Runtime::call(2247, [$this]),
-            'seasonalPeriod' => \Datamunge\Rosetta\Runtime::call(2249, [$this]),
-            'includeMean' => \Datamunge\Rosetta\Runtime::call(2251, [$this]),
-            'dePopulationSize' => \Datamunge\Rosetta\Runtime::call(2253, [$this]),
-            'deMaxGenerations' => \Datamunge\Rosetta\Runtime::call(2255, [$this]),
-            'coefficientBound' => \Datamunge\Rosetta\Runtime::call(2257, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(2259, [$this]),
+            'p' => \Datamunge\Rosetta\Runtime::call(2293, [$this]),
+            'd' => \Datamunge\Rosetta\Runtime::call(2295, [$this]),
+            'q' => \Datamunge\Rosetta\Runtime::call(2297, [$this]),
+            'seasonalP' => \Datamunge\Rosetta\Runtime::call(2299, [$this]),
+            'seasonalD' => \Datamunge\Rosetta\Runtime::call(2301, [$this]),
+            'seasonalQ' => \Datamunge\Rosetta\Runtime::call(2303, [$this]),
+            'seasonalPeriod' => \Datamunge\Rosetta\Runtime::call(2305, [$this]),
+            'includeMean' => \Datamunge\Rosetta\Runtime::call(2307, [$this]),
+            'dePopulationSize' => \Datamunge\Rosetta\Runtime::call(2309, [$this]),
+            'deMaxGenerations' => \Datamunge\Rosetta\Runtime::call(2311, [$this]),
+            'coefficientBound' => \Datamunge\Rosetta\Runtime::call(2313, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(2315, [$this]),
             default => parent::__get($name),
         };
     }
@@ -23925,40 +24417,40 @@ class ArimaOptions extends NativeObject
     {
         switch ($name) {
             case 'p':
-                \Datamunge\Rosetta\Runtime::call(2238, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2294, [$this, $value]);
                 return;
             case 'd':
-                \Datamunge\Rosetta\Runtime::call(2240, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2296, [$this, $value]);
                 return;
             case 'q':
-                \Datamunge\Rosetta\Runtime::call(2242, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2298, [$this, $value]);
                 return;
             case 'seasonalP':
-                \Datamunge\Rosetta\Runtime::call(2244, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2300, [$this, $value]);
                 return;
             case 'seasonalD':
-                \Datamunge\Rosetta\Runtime::call(2246, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2302, [$this, $value]);
                 return;
             case 'seasonalQ':
-                \Datamunge\Rosetta\Runtime::call(2248, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2304, [$this, $value]);
                 return;
             case 'seasonalPeriod':
-                \Datamunge\Rosetta\Runtime::call(2250, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2306, [$this, $value]);
                 return;
             case 'includeMean':
-                \Datamunge\Rosetta\Runtime::call(2252, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2308, [$this, $value]);
                 return;
             case 'dePopulationSize':
-                \Datamunge\Rosetta\Runtime::call(2254, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2310, [$this, $value]);
                 return;
             case 'deMaxGenerations':
-                \Datamunge\Rosetta\Runtime::call(2256, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2312, [$this, $value]);
                 return;
             case 'coefficientBound':
-                \Datamunge\Rosetta\Runtime::call(2258, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2314, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(2260, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2316, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -24018,7 +24510,7 @@ class Arima extends NativeObject
      */
     public function __construct(array $y, ?ArimaOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2281, false, [...\array_slice([$y, $options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2337, false, [...\array_slice([$y, $options], 0, \func_num_args())]);
     }
 
     /**
@@ -24030,7 +24522,7 @@ class Arima extends NativeObject
      */
     public function options(): ArimaOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(2262, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2318, [$this]);
     }
 
     /**
@@ -24046,7 +24538,7 @@ class Arima extends NativeObject
      */
     public function arCoefficients(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2263, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2319, [$this]);
     }
 
     /**
@@ -24062,7 +24554,7 @@ class Arima extends NativeObject
      */
     public function maCoefficients(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2264, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2320, [$this]);
     }
 
     /**
@@ -24078,7 +24570,7 @@ class Arima extends NativeObject
      */
     public function seasonalArCoefficients(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2265, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2321, [$this]);
     }
 
     /**
@@ -24094,7 +24586,7 @@ class Arima extends NativeObject
      */
     public function seasonalMaCoefficients(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2266, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2322, [$this]);
     }
 
     /**
@@ -24106,7 +24598,7 @@ class Arima extends NativeObject
      */
     public function mean(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2267, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2323, [$this]);
     }
 
     /**
@@ -24118,7 +24610,7 @@ class Arima extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2268, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2324, [$this]);
     }
 
     /**
@@ -24132,7 +24624,7 @@ class Arima extends NativeObject
      */
     public function nUsed(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2269, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2325, [$this]);
     }
 
     /**
@@ -24144,7 +24636,7 @@ class Arima extends NativeObject
      */
     public function sigma2(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2270, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2326, [$this]);
     }
 
     /**
@@ -24158,7 +24650,7 @@ class Arima extends NativeObject
      */
     public function logLikelihood(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2271, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2327, [$this]);
     }
 
     /**
@@ -24172,7 +24664,7 @@ class Arima extends NativeObject
      */
     public function aic(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2272, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2328, [$this]);
     }
 
     /**
@@ -24186,7 +24678,7 @@ class Arima extends NativeObject
      */
     public function bic(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2273, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2329, [$this]);
     }
 
     /**
@@ -24201,7 +24693,7 @@ class Arima extends NativeObject
      */
     public function fittedValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2274, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2330, [$this]);
     }
 
     /**
@@ -24213,7 +24705,7 @@ class Arima extends NativeObject
      */
     public function residuals(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2275, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2331, [$this]);
     }
 
     /**
@@ -24226,7 +24718,7 @@ class Arima extends NativeObject
      */
     public function forecast(int $horizon): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2276, [$this, $horizon]);
+        return \Datamunge\Rosetta\Runtime::call(2332, [$this, $horizon]);
     }
 
     /**
@@ -24243,7 +24735,7 @@ class Arima extends NativeObject
      */
     public function expandedArCoefficients(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2277, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2333, [$this]);
     }
 
     /**
@@ -24260,7 +24752,7 @@ class Arima extends NativeObject
      */
     public function expandedMaCoefficients(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2278, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2334, [$this]);
     }
 
     /**
@@ -24281,7 +24773,7 @@ class Arima extends NativeObject
      */
     public function psiWeights(int $count): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2279, [$this, $count]);
+        return \Datamunge\Rosetta\Runtime::call(2335, [$this, $count]);
     }
 
     /**
@@ -24296,7 +24788,7 @@ class Arima extends NativeObject
      */
     public function forecastWithIntervals(int $horizon): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2280, [$this, $horizon]);
+        return \Datamunge\Rosetta\Runtime::call(2336, [$this, $horizon]);
     }
 }
 
@@ -24325,19 +24817,19 @@ class KendallTau extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2296, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2352, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'concordant' => \Datamunge\Rosetta\Runtime::call(2282, [$this]),
-            'discordant' => \Datamunge\Rosetta\Runtime::call(2284, [$this]),
-            'tiesX' => \Datamunge\Rosetta\Runtime::call(2286, [$this]),
-            'tiesY' => \Datamunge\Rosetta\Runtime::call(2288, [$this]),
-            'tiesXy' => \Datamunge\Rosetta\Runtime::call(2290, [$this]),
-            'tauA' => \Datamunge\Rosetta\Runtime::call(2292, [$this]),
-            'tauB' => \Datamunge\Rosetta\Runtime::call(2294, [$this]),
+            'concordant' => \Datamunge\Rosetta\Runtime::call(2338, [$this]),
+            'discordant' => \Datamunge\Rosetta\Runtime::call(2340, [$this]),
+            'tiesX' => \Datamunge\Rosetta\Runtime::call(2342, [$this]),
+            'tiesY' => \Datamunge\Rosetta\Runtime::call(2344, [$this]),
+            'tiesXy' => \Datamunge\Rosetta\Runtime::call(2346, [$this]),
+            'tauA' => \Datamunge\Rosetta\Runtime::call(2348, [$this]),
+            'tauB' => \Datamunge\Rosetta\Runtime::call(2350, [$this]),
             default => parent::__get($name),
         };
     }
@@ -24346,25 +24838,25 @@ class KendallTau extends NativeObject
     {
         switch ($name) {
             case 'concordant':
-                \Datamunge\Rosetta\Runtime::call(2283, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2339, [$this, $value]);
                 return;
             case 'discordant':
-                \Datamunge\Rosetta\Runtime::call(2285, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2341, [$this, $value]);
                 return;
             case 'tiesX':
-                \Datamunge\Rosetta\Runtime::call(2287, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2343, [$this, $value]);
                 return;
             case 'tiesY':
-                \Datamunge\Rosetta\Runtime::call(2289, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2345, [$this, $value]);
                 return;
             case 'tiesXy':
-                \Datamunge\Rosetta\Runtime::call(2291, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2347, [$this, $value]);
                 return;
             case 'tauA':
-                \Datamunge\Rosetta\Runtime::call(2293, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2349, [$this, $value]);
                 return;
             case 'tauB':
-                \Datamunge\Rosetta\Runtime::call(2295, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2351, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -24405,22 +24897,22 @@ class ExponentialSmoothingOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2317, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2373, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'trend' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(2297, [$this]), TrendType::class),
-            'seasonal' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(2299, [$this]), SeasonalType::class),
-            'seasonalPeriod' => \Datamunge\Rosetta\Runtime::call(2301, [$this]),
-            'alpha' => \Datamunge\Rosetta\Runtime::call(2303, [$this]),
-            'beta' => \Datamunge\Rosetta\Runtime::call(2305, [$this]),
-            'gamma' => \Datamunge\Rosetta\Runtime::call(2307, [$this]),
-            'phi' => \Datamunge\Rosetta\Runtime::call(2309, [$this]),
-            'dePopulationSize' => \Datamunge\Rosetta\Runtime::call(2311, [$this]),
-            'deMaxGenerations' => \Datamunge\Rosetta\Runtime::call(2313, [$this]),
-            'seed' => \Datamunge\Rosetta\Runtime::call(2315, [$this]),
+            'trend' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(2353, [$this]), TrendType::class),
+            'seasonal' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(2355, [$this]), SeasonalType::class),
+            'seasonalPeriod' => \Datamunge\Rosetta\Runtime::call(2357, [$this]),
+            'alpha' => \Datamunge\Rosetta\Runtime::call(2359, [$this]),
+            'beta' => \Datamunge\Rosetta\Runtime::call(2361, [$this]),
+            'gamma' => \Datamunge\Rosetta\Runtime::call(2363, [$this]),
+            'phi' => \Datamunge\Rosetta\Runtime::call(2365, [$this]),
+            'dePopulationSize' => \Datamunge\Rosetta\Runtime::call(2367, [$this]),
+            'deMaxGenerations' => \Datamunge\Rosetta\Runtime::call(2369, [$this]),
+            'seed' => \Datamunge\Rosetta\Runtime::call(2371, [$this]),
             default => parent::__get($name),
         };
     }
@@ -24429,34 +24921,34 @@ class ExponentialSmoothingOptions extends NativeObject
     {
         switch ($name) {
             case 'trend':
-                \Datamunge\Rosetta\Runtime::call(2298, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2354, [$this, $value]);
                 return;
             case 'seasonal':
-                \Datamunge\Rosetta\Runtime::call(2300, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2356, [$this, $value]);
                 return;
             case 'seasonalPeriod':
-                \Datamunge\Rosetta\Runtime::call(2302, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2358, [$this, $value]);
                 return;
             case 'alpha':
-                \Datamunge\Rosetta\Runtime::call(2304, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2360, [$this, $value]);
                 return;
             case 'beta':
-                \Datamunge\Rosetta\Runtime::call(2306, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2362, [$this, $value]);
                 return;
             case 'gamma':
-                \Datamunge\Rosetta\Runtime::call(2308, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2364, [$this, $value]);
                 return;
             case 'phi':
-                \Datamunge\Rosetta\Runtime::call(2310, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2366, [$this, $value]);
                 return;
             case 'dePopulationSize':
-                \Datamunge\Rosetta\Runtime::call(2312, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2368, [$this, $value]);
                 return;
             case 'deMaxGenerations':
-                \Datamunge\Rosetta\Runtime::call(2314, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2370, [$this, $value]);
                 return;
             case 'seed':
-                \Datamunge\Rosetta\Runtime::call(2316, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2372, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -24485,13 +24977,79 @@ class ExponentialSmoothingOptions extends NativeObject
  * Holt-Winters (additive or multiplicative), unified under one class the way R's
  * HoltWinters() and statsmodels' ExponentialSmoothing() are -- which components are
  * active is controlled entirely by ExponentialSmoothingOptions::trend/seasonal.
+ * Smoothed states of an exponential smoothing fit after each observation.
  *
- * Wraps the C++ class `datamunge::stats::ExponentialSmoothing`.
+ * Wraps the C++ class `datamunge::stats::ExponentialSmoothingComponents`.
  *
  * Initial level/trend/seasonal-index states are set once from a simple classical
  * decomposition of the first one or two seasonal cycles and then held fixed; only
  * the smoothing parameters (alpha, beta, gamma, phi) are fit, by minimizing
  * one-step-ahead sum of squared errors with DifferentialEvolution.
+ *
+ * Entry t holds the state after observation t has been used: the level `\ell_t`, the trend
+ * `b_t` (0 without a trend) and the seasonal term `s_t` updated at t, for the season of
+ * observation t (0 without seasonality; a ratio for multiplicative seasonality). Entries in
+ * the warm-up prefix that sets the initial states are NaN.
+ *
+ * **Example**
+ *
+ * ```
+ * const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6}, {.alpha = 0.5});
+ * std::println("{:.4f}", fit.components().level.back()); // 5.0312
+ * ```
+ *
+ * @property list<float> $level `\ell_t`
+ * @property list<float> $trend `b_t`
+ * @property list<float> $season `s_t`
+ */
+class ExponentialSmoothingComponents extends NativeObject
+{
+    /**
+     * Calls the C++ constructor `datamunge::stats::ExponentialSmoothingComponents`.
+     */
+    public function __construct()
+    {
+        \Datamunge\Rosetta\Runtime::construct($this, 2380, false, []);
+    }
+
+    public function __get(string $name): mixed
+    {
+        return match ($name) {
+            'level' => \Datamunge\Rosetta\Runtime::call(2374, [$this]),
+            'trend' => \Datamunge\Rosetta\Runtime::call(2376, [$this]),
+            'season' => \Datamunge\Rosetta\Runtime::call(2378, [$this]),
+            default => parent::__get($name),
+        };
+    }
+
+    public function __set(string $name, mixed $value): void
+    {
+        switch ($name) {
+            case 'level':
+                \Datamunge\Rosetta\Runtime::call(2375, [$this, $value]);
+                return;
+            case 'trend':
+                \Datamunge\Rosetta\Runtime::call(2377, [$this, $value]);
+                return;
+            case 'season':
+                \Datamunge\Rosetta\Runtime::call(2379, [$this, $value]);
+                return;
+        }
+        parent::__set($name, $value);
+    }
+
+    public function __isset(string $name): bool
+    {
+        return \in_array($name, [
+            'level',
+            'trend',
+            'season',
+        ], true) || parent::__isset($name);
+    }
+}
+
+/**
+ * Wraps the C++ class `datamunge::stats::ExponentialSmoothing`.
  */
 class ExponentialSmoothing extends NativeObject
 {
@@ -24505,7 +25063,7 @@ class ExponentialSmoothing extends NativeObject
      */
     public function __construct(array $y, ?ExponentialSmoothingOptions $options = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2332, false, [...\array_slice([$y, $options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2397, false, [...\array_slice([$y, $options], 0, \func_num_args())]);
     }
 
     /**
@@ -24515,7 +25073,7 @@ class ExponentialSmoothing extends NativeObject
      */
     public function options(): ExponentialSmoothingOptions
     {
-        return \Datamunge\Rosetta\Runtime::call(2318, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2381, [$this]);
     }
 
     /**
@@ -24525,7 +25083,7 @@ class ExponentialSmoothing extends NativeObject
      */
     public function alpha(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2319, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2382, [$this]);
     }
 
     /**
@@ -24535,7 +25093,7 @@ class ExponentialSmoothing extends NativeObject
      */
     public function beta(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2320, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2383, [$this]);
     }
 
     /**
@@ -24545,7 +25103,7 @@ class ExponentialSmoothing extends NativeObject
      */
     public function gamma(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2321, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2384, [$this]);
     }
 
     /**
@@ -24555,7 +25113,7 @@ class ExponentialSmoothing extends NativeObject
      */
     public function phi(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2322, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2385, [$this]);
     }
 
     /**
@@ -24565,7 +25123,7 @@ class ExponentialSmoothing extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2323, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2386, [$this]);
     }
 
     /**
@@ -24575,7 +25133,7 @@ class ExponentialSmoothing extends NativeObject
      */
     public function sse(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2324, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2387, [$this]);
     }
 
     /**
@@ -24585,7 +25143,7 @@ class ExponentialSmoothing extends NativeObject
      */
     public function sigma2(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2325, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2388, [$this]);
     }
 
     /**
@@ -24595,7 +25153,7 @@ class ExponentialSmoothing extends NativeObject
      */
     public function logLikelihood(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2326, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2389, [$this]);
     }
 
     /**
@@ -24605,7 +25163,7 @@ class ExponentialSmoothing extends NativeObject
      */
     public function aic(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2327, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2390, [$this]);
     }
 
     /**
@@ -24615,7 +25173,7 @@ class ExponentialSmoothing extends NativeObject
      */
     public function bic(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2328, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2391, [$this]);
     }
 
     /**
@@ -24629,7 +25187,7 @@ class ExponentialSmoothing extends NativeObject
      */
     public function fittedValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2329, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2392, [$this]);
     }
 
     /**
@@ -24639,7 +25197,7 @@ class ExponentialSmoothing extends NativeObject
      */
     public function residuals(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2330, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2393, [$this]);
     }
 
     /**
@@ -24652,7 +25210,61 @@ class ExponentialSmoothing extends NativeObject
      */
     public function forecast(int $horizon): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2331, [$this, $horizon]);
+        return \Datamunge\Rosetta\Runtime::call(2394, [$this, $horizon]);
+    }
+
+    /**
+     * Smoothed level, trend and seasonal states after each observation.
+     *
+     * Calls the C++ method `datamunge::stats::ExponentialSmoothing::components`.
+     *
+     * **Example**
+     *
+     * ```
+     * const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6}, {.alpha = 0.5});
+     * std::println("{}", fit.components().level.size()); // 6
+     * ```
+     *
+     * @return ExponentialSmoothingComponents The states, aligned to the input series.
+     */
+    public function components(): ExponentialSmoothingComponents
+    {
+        return \Datamunge\Rosetta\Runtime::call(2395, [$this]);
+    }
+
+    /**
+     * Standard errors of the point forecasts for an additive model.
+     *
+     * Calls the C++ method `datamunge::stats::ExponentialSmoothing::forecast_standard_errors`.
+     *
+     * Written in innovations state-space form, an additive model (no multiplicative season)
+     * has h-step forecast variance `\sigma^2\{1+\sum_{j=1}^{h-1}c_j^2\}` with
+     * `c_j=\alpha+\beta^*\phi_j+\gamma^*d_{j}`, where `\beta^*=\alpha\beta` and
+     * `\gamma^*=\gamma(1-\alpha)` convert this class's error-correction parameters,
+     * `\phi_j=\sum_{i=1}^j\phi^i` (j without damping, 0 without a trend), and `d_j` is 1
+     * when j is a multiple of the period (Hyndman et al. 2008, table 6.1, class 1).
+     *
+     * **Example**
+     *
+     * ```
+     * const dm::stats::ExponentialSmoothing fit({1, 3, 2, 4, 3, 5}, {.alpha = 0.5});
+     * const auto se = fit.forecast_standard_errors(2);
+     * std::println("{:.4f}", se[1] * se[1] / (se[0] * se[0])); // 1.2500
+     * ```
+     *
+     * **References**
+     *
+     * - R. J. Hyndman, A. B. Koehler, J. K. Ord and R. D. Snyder (2008). *Forecasting with
+     * Exponential Smoothing: The State Space Approach*, chapter 6. Springer.
+     * doi:10.1007/978-3-540-71918-2
+     *
+     * @param int $horizon Number of steps.
+     * @return list<float> One standard error per step.
+     * @throws InvalidArgumentException C++ `std::invalid_argument`: For multiplicative seasonality, which has no closed form.
+     */
+    public function forecastStandardErrors(int $horizon): array
+    {
+        return \Datamunge\Rosetta\Runtime::call(2396, [$this, $horizon]);
     }
 }
 
@@ -24680,15 +25292,15 @@ class ProportionDifferenceInterval extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2339, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2404, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'difference' => \Datamunge\Rosetta\Runtime::call(2333, [$this]),
-            'lower' => \Datamunge\Rosetta\Runtime::call(2335, [$this]),
-            'upper' => \Datamunge\Rosetta\Runtime::call(2337, [$this]),
+            'difference' => \Datamunge\Rosetta\Runtime::call(2398, [$this]),
+            'lower' => \Datamunge\Rosetta\Runtime::call(2400, [$this]),
+            'upper' => \Datamunge\Rosetta\Runtime::call(2402, [$this]),
             default => parent::__get($name),
         };
     }
@@ -24697,13 +25309,13 @@ class ProportionDifferenceInterval extends NativeObject
     {
         switch ($name) {
             case 'difference':
-                \Datamunge\Rosetta\Runtime::call(2334, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2399, [$this, $value]);
                 return;
             case 'lower':
-                \Datamunge\Rosetta\Runtime::call(2336, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2401, [$this, $value]);
                 return;
             case 'upper':
-                \Datamunge\Rosetta\Runtime::call(2338, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2403, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -24747,15 +25359,15 @@ class RiskRatioInterval extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2346, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2411, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'estimate' => \Datamunge\Rosetta\Runtime::call(2340, [$this]),
-            'lower' => \Datamunge\Rosetta\Runtime::call(2342, [$this]),
-            'upper' => \Datamunge\Rosetta\Runtime::call(2344, [$this]),
+            'estimate' => \Datamunge\Rosetta\Runtime::call(2405, [$this]),
+            'lower' => \Datamunge\Rosetta\Runtime::call(2407, [$this]),
+            'upper' => \Datamunge\Rosetta\Runtime::call(2409, [$this]),
             default => parent::__get($name),
         };
     }
@@ -24764,13 +25376,13 @@ class RiskRatioInterval extends NativeObject
     {
         switch ($name) {
             case 'estimate':
-                \Datamunge\Rosetta\Runtime::call(2341, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2406, [$this, $value]);
                 return;
             case 'lower':
-                \Datamunge\Rosetta\Runtime::call(2343, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2408, [$this, $value]);
                 return;
             case 'upper':
-                \Datamunge\Rosetta\Runtime::call(2345, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2410, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -24811,15 +25423,15 @@ class PoissonRateInterval extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2353, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 2418, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'estimate' => \Datamunge\Rosetta\Runtime::call(2347, [$this]),
-            'lower' => \Datamunge\Rosetta\Runtime::call(2349, [$this]),
-            'upper' => \Datamunge\Rosetta\Runtime::call(2351, [$this]),
+            'estimate' => \Datamunge\Rosetta\Runtime::call(2412, [$this]),
+            'lower' => \Datamunge\Rosetta\Runtime::call(2414, [$this]),
+            'upper' => \Datamunge\Rosetta\Runtime::call(2416, [$this]),
             default => parent::__get($name),
         };
     }
@@ -24828,13 +25440,13 @@ class PoissonRateInterval extends NativeObject
     {
         switch ($name) {
             case 'estimate':
-                \Datamunge\Rosetta\Runtime::call(2348, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2413, [$this, $value]);
                 return;
             case 'lower':
-                \Datamunge\Rosetta\Runtime::call(2350, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2415, [$this, $value]);
                 return;
             case 'upper':
-                \Datamunge\Rosetta\Runtime::call(2352, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(2417, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -24901,7 +25513,7 @@ class Bspline extends NativeObject
      */
     public function __construct(float $lower, float $upper, array $knots, int $degree = 3, bool $intercept = false)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2354, false, [...\array_slice([$lower, $upper, $knots, $degree, $intercept], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2419, false, [...\array_slice([$lower, $upper, $knots, $degree, $intercept], 0, \func_num_args())]);
     }
 }
 
@@ -24934,7 +25546,7 @@ class BSplineRegression extends NativeObject
      */
     public function __construct(array $x, array $y, int|array $nBasis, int $degree = 3)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2364, false, [...\array_slice([$x, $y, $nBasis, $degree], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2429, false, [...\array_slice([$x, $y, $nBasis, $degree], 0, \func_num_args())]);
     }
 
     /**
@@ -24948,7 +25560,7 @@ class BSplineRegression extends NativeObject
      */
     public function predict(array $x): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2355, [$this, $x]);
+        return \Datamunge\Rosetta\Runtime::call(2420, [$this, $x]);
     }
 
     /**
@@ -24958,7 +25570,7 @@ class BSplineRegression extends NativeObject
      */
     public function coefficients(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2356, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2421, [$this]);
     }
 
     /**
@@ -24968,7 +25580,7 @@ class BSplineRegression extends NativeObject
      */
     public function fitted(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2357, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2422, [$this]);
     }
 
     /**
@@ -24978,7 +25590,7 @@ class BSplineRegression extends NativeObject
      */
     public function residuals(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2358, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2423, [$this]);
     }
 
     /**
@@ -24988,7 +25600,7 @@ class BSplineRegression extends NativeObject
      */
     public function rSquared(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2359, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2424, [$this]);
     }
 
     /**
@@ -24998,7 +25610,7 @@ class BSplineRegression extends NativeObject
      */
     public function basisSize(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2360, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2425, [$this]);
     }
 
     /**
@@ -25008,7 +25620,7 @@ class BSplineRegression extends NativeObject
      */
     public function degree(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2361, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2426, [$this]);
     }
 
     /**
@@ -25020,7 +25632,7 @@ class BSplineRegression extends NativeObject
      */
     public function knots(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2362, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2427, [$this]);
     }
 
     /**
@@ -25032,7 +25644,7 @@ class BSplineRegression extends NativeObject
      */
     public function domain(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2363, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2428, [$this]);
     }
 }
 
@@ -25121,7 +25733,7 @@ class PSplineRegression extends NativeObject
      */
     public function __construct(array $x, array $y, int|array $nBasis, ?float $lambda = null, ?int $degree = null, ?int $penaltyOrder = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2379, false, [...\array_slice([$x, $y, $nBasis, $lambda, $degree, $penaltyOrder], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2444, false, [...\array_slice([$x, $y, $nBasis, $lambda, $degree, $penaltyOrder], 0, \func_num_args())]);
     }
 
     /**
@@ -25145,7 +25757,7 @@ class PSplineRegression extends NativeObject
      */
     public function predict(array $x): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2365, [$this, $x]);
+        return \Datamunge\Rosetta\Runtime::call(2430, [$this, $x]);
     }
 
     /**
@@ -25157,7 +25769,7 @@ class PSplineRegression extends NativeObject
      */
     public function coefficients(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2366, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2431, [$this]);
     }
 
     /**
@@ -25169,7 +25781,7 @@ class PSplineRegression extends NativeObject
      */
     public function fitted(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2367, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2432, [$this]);
     }
 
     /**
@@ -25181,7 +25793,7 @@ class PSplineRegression extends NativeObject
      */
     public function residuals(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2368, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2433, [$this]);
     }
 
     /**
@@ -25193,7 +25805,7 @@ class PSplineRegression extends NativeObject
      */
     public function rSquared(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2369, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2434, [$this]);
     }
 
     /**
@@ -25205,7 +25817,7 @@ class PSplineRegression extends NativeObject
      */
     public function lambda(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2370, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2435, [$this]);
     }
 
     /**
@@ -25217,7 +25829,7 @@ class PSplineRegression extends NativeObject
      */
     public function penaltyOrder(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2371, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2436, [$this]);
     }
 
     /**
@@ -25229,7 +25841,7 @@ class PSplineRegression extends NativeObject
      */
     public function effectiveDf(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2372, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2437, [$this]);
     }
 
     /**
@@ -25243,7 +25855,7 @@ class PSplineRegression extends NativeObject
      */
     public function gcv(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2373, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2438, [$this]);
     }
 
     /**
@@ -25255,7 +25867,7 @@ class PSplineRegression extends NativeObject
      */
     public function basisSize(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2374, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2439, [$this]);
     }
 
     /**
@@ -25267,7 +25879,7 @@ class PSplineRegression extends NativeObject
      */
     public function degree(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2375, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2440, [$this]);
     }
 
     /**
@@ -25279,7 +25891,7 @@ class PSplineRegression extends NativeObject
      */
     public function knots(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2376, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2441, [$this]);
     }
 
     /**
@@ -25291,7 +25903,7 @@ class PSplineRegression extends NativeObject
      */
     public function domain(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2377, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2442, [$this]);
     }
 
     /**
@@ -25312,7 +25924,7 @@ class PSplineRegression extends NativeObject
      */
     public function coefficientDifferences(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2378, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2443, [$this]);
     }
 }
 
@@ -25345,7 +25957,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function __construct(?array $values = null, ?array $names = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2438, false, [...\array_slice([$values, $names], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2503, false, [...\array_slice([$values, $names], 0, \func_num_args())]);
     }
 
     /**
@@ -25359,7 +25971,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public static function empty(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2380, []);
+        return \Datamunge\Rosetta\Runtime::call(2445, []);
     }
 
     /**
@@ -25369,7 +25981,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function nrows(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2381, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2446, [$this]);
     }
 
     /**
@@ -25379,7 +25991,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function ncols(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2382, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2447, [$this]);
     }
 
     /**
@@ -25389,7 +26001,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function shape(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2383, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2448, [$this]);
     }
 
     /**
@@ -25399,7 +26011,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function columns(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2384, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2449, [$this]);
     }
 
     /**
@@ -25413,7 +26025,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function addNumericColumn(string $columnName, array $values, ?array $validMask = null): void
     {
-        \Datamunge\Rosetta\Runtime::call(2385, [$this, ...\array_slice([$columnName, $values, $validMask], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(2450, [$this, ...\array_slice([$columnName, $values, $validMask], 0, \func_num_args())]);
     }
 
     /**
@@ -25427,7 +26039,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function addStringColumn(string $columnName, array $values, ?array $validMask = null): void
     {
-        \Datamunge\Rosetta\Runtime::call(2386, [$this, ...\array_slice([$columnName, $values, $validMask], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(2451, [$this, ...\array_slice([$columnName, $values, $validMask], 0, \func_num_args())]);
     }
 
     /**
@@ -25441,7 +26053,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function addStringColumnEncoded(string $columnName, string $encodedValues, ?array $validMask = null): void
     {
-        \Datamunge\Rosetta\Runtime::call(2387, [$this, ...\array_slice([$columnName, $encodedValues, $validMask], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(2452, [$this, ...\array_slice([$columnName, $encodedValues, $validMask], 0, \func_num_args())]);
     }
 
     /**
@@ -25452,7 +26064,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function fillNullNumeric(string $columnName, float $value): void
     {
-        \Datamunge\Rosetta\Runtime::call(2388, [$this, $columnName, $value]);
+        \Datamunge\Rosetta\Runtime::call(2453, [$this, $columnName, $value]);
     }
 
     /**
@@ -25463,7 +26075,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function fillNullString(string $columnName, string $value): void
     {
-        \Datamunge\Rosetta\Runtime::call(2389, [$this, $columnName, $value]);
+        \Datamunge\Rosetta\Runtime::call(2454, [$this, $columnName, $value]);
     }
 
     /**
@@ -25481,7 +26093,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function mutateNumeric(string $columnName, array $values, ?array $validMask = null): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2390, [$this, ...\array_slice([$columnName, $values, $validMask], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2455, [$this, ...\array_slice([$columnName, $values, $validMask], 0, \func_num_args())]);
     }
 
     /**
@@ -25496,7 +26108,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function mutateString(string $columnName, array $values, ?array $validMask = null): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2391, [$this, ...\array_slice([$columnName, $values, $validMask], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2456, [$this, ...\array_slice([$columnName, $values, $validMask], 0, \func_num_args())]);
     }
 
     /**
@@ -25511,7 +26123,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function mutateStringEncoded(string $columnName, string $encodedValues, ?array $validMask = null): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2392, [$this, ...\array_slice([$columnName, $encodedValues, $validMask], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2457, [$this, ...\array_slice([$columnName, $encodedValues, $validMask], 0, \func_num_args())]);
     }
 
     /**
@@ -25525,7 +26137,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function rename(string $oldName, string $newName): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2393, [$this, $oldName, $newName]);
+        return \Datamunge\Rosetta\Runtime::call(2458, [$this, $oldName, $newName]);
     }
 
     /**
@@ -25536,7 +26148,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function select(array $selectedColumns): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2394, [$this, $selectedColumns]);
+        return \Datamunge\Rosetta\Runtime::call(2459, [$this, $selectedColumns]);
     }
 
     /**
@@ -25547,7 +26159,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function selectEncoded(string $encodedColumns): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2395, [$this, $encodedColumns]);
+        return \Datamunge\Rosetta\Runtime::call(2460, [$this, $encodedColumns]);
     }
 
     /**
@@ -25564,7 +26176,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function relocate(array $columns, string $after = ''): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2396, [$this, ...\array_slice([$columns, $after], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2461, [$this, ...\array_slice([$columns, $after], 0, \func_num_args())]);
     }
 
     /**
@@ -25578,7 +26190,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function relocateEncoded(string $encodedColumns, string $after = ''): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2397, [$this, ...\array_slice([$encodedColumns, $after], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2462, [$this, ...\array_slice([$encodedColumns, $after], 0, \func_num_args())]);
     }
 
     /**
@@ -25592,7 +26204,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function sortBy(string $columnName, bool $ascending = true): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2398, [$this, ...\array_slice([$columnName, $ascending], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2463, [$this, ...\array_slice([$columnName, $ascending], 0, \func_num_args())]);
     }
 
     /**
@@ -25609,7 +26221,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function arrange(array $columns, ?array $ascending = null): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2399, [$this, ...\array_slice([$columns, $ascending], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2464, [$this, ...\array_slice([$columns, $ascending], 0, \func_num_args())]);
     }
 
     /**
@@ -25623,7 +26235,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function arrangeEncoded(string $encodedColumns, ?array $ascending = null): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2400, [$this, ...\array_slice([$encodedColumns, $ascending], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2465, [$this, ...\array_slice([$encodedColumns, $ascending], 0, \func_num_args())]);
     }
 
     /**
@@ -25636,7 +26248,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function dropDuplicates(?array $subset = null): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2401, [$this, ...\array_slice([$subset], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2466, [$this, ...\array_slice([$subset], 0, \func_num_args())]);
     }
 
     /**
@@ -25647,7 +26259,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function dropDuplicatesEncoded(string $encodedSubset): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2402, [$this, $encodedSubset]);
+        return \Datamunge\Rosetta\Runtime::call(2467, [$this, $encodedSubset]);
     }
 
     /**
@@ -25662,7 +26274,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function distinct(?array $subset = null): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2403, [$this, ...\array_slice([$subset], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2468, [$this, ...\array_slice([$subset], 0, \func_num_args())]);
     }
 
     /**
@@ -25673,7 +26285,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function distinctEncoded(string $encodedSubset): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2404, [$this, $encodedSubset]);
+        return \Datamunge\Rosetta\Runtime::call(2469, [$this, $encodedSubset]);
     }
 
     /**
@@ -25688,7 +26300,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function pullNumeric(string $columnName): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2405, [$this, $columnName]);
+        return \Datamunge\Rosetta\Runtime::call(2470, [$this, $columnName]);
     }
 
     /**
@@ -25699,7 +26311,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function pullNumericValid(string $columnName): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2406, [$this, $columnName]);
+        return \Datamunge\Rosetta\Runtime::call(2471, [$this, $columnName]);
     }
 
     /**
@@ -25710,7 +26322,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function pullString(string $columnName): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2407, [$this, $columnName]);
+        return \Datamunge\Rosetta\Runtime::call(2472, [$this, $columnName]);
     }
 
     /**
@@ -25721,7 +26333,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function pullStringValid(string $columnName): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2408, [$this, $columnName]);
+        return \Datamunge\Rosetta\Runtime::call(2473, [$this, $columnName]);
     }
 
     /**
@@ -25735,7 +26347,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function nDistinct(string $columnName): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2409, [$this, $columnName]);
+        return \Datamunge\Rosetta\Runtime::call(2474, [$this, $columnName]);
     }
 
     /**
@@ -25747,7 +26359,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function groupBySum(array $keyColumns, array $valueColumns): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2410, [$this, $keyColumns, $valueColumns]);
+        return \Datamunge\Rosetta\Runtime::call(2475, [$this, $keyColumns, $valueColumns]);
     }
 
     /**
@@ -25759,7 +26371,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function groupBySumEncoded(string $encodedKeyColumns, string $encodedValueColumns): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2411, [$this, $encodedKeyColumns, $encodedValueColumns]);
+        return \Datamunge\Rosetta\Runtime::call(2476, [$this, $encodedKeyColumns, $encodedValueColumns]);
     }
 
     /**
@@ -25775,7 +26387,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function count(array $keyColumns, string $countColumnName = 'n'): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2412, [$this, ...\array_slice([$keyColumns, $countColumnName], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2477, [$this, ...\array_slice([$keyColumns, $countColumnName], 0, \func_num_args())]);
     }
 
     /**
@@ -25789,7 +26401,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function countEncoded(string $encodedKeyColumns, string $countColumnName = 'n'): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2413, [$this, ...\array_slice([$encodedKeyColumns, $countColumnName], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2478, [$this, ...\array_slice([$encodedKeyColumns, $countColumnName], 0, \func_num_args())]);
     }
 
     /**
@@ -25810,7 +26422,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function summarise(array $keyColumns, array $aggColumns, array $aggFuncs, array $resultNames): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2414, [$this, $keyColumns, $aggColumns, $aggFuncs, $resultNames]);
+        return \Datamunge\Rosetta\Runtime::call(2479, [$this, $keyColumns, $aggColumns, $aggFuncs, $resultNames]);
     }
 
     /**
@@ -25824,7 +26436,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function summariseEncoded(string $encodedKeyColumns, string $encodedAggColumns, string $encodedAggFuncs, string $encodedResultNames): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2415, [$this, $encodedKeyColumns, $encodedAggColumns, $encodedAggFuncs, $encodedResultNames]);
+        return \Datamunge\Rosetta\Runtime::call(2480, [$this, $encodedKeyColumns, $encodedAggColumns, $encodedAggFuncs, $encodedResultNames]);
     }
 
     /**
@@ -25842,7 +26454,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function pivotLonger(array $valueColumns, string $namesTo = 'name', string $valuesTo = 'value'): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2416, [$this, ...\array_slice([$valueColumns, $namesTo, $valuesTo], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2481, [$this, ...\array_slice([$valueColumns, $namesTo, $valuesTo], 0, \func_num_args())]);
     }
 
     /**
@@ -25857,7 +26469,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function pivotLongerEncoded(string $encodedValueColumns, string $namesTo = 'name', string $valuesTo = 'value'): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2417, [$this, ...\array_slice([$encodedValueColumns, $namesTo, $valuesTo], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2482, [$this, ...\array_slice([$encodedValueColumns, $namesTo, $valuesTo], 0, \func_num_args())]);
     }
 
     /**
@@ -25876,7 +26488,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function pivotWider(string $namesFrom, string $valuesFrom, ?array $idColumns = null): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2418, [$this, ...\array_slice([$namesFrom, $valuesFrom, $idColumns], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2483, [$this, ...\array_slice([$namesFrom, $valuesFrom, $idColumns], 0, \func_num_args())]);
     }
 
     /**
@@ -25889,7 +26501,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function pivotWiderEncoded(string $namesFrom, string $valuesFrom, string $encodedIdColumns): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2419, [$this, $namesFrom, $valuesFrom, $encodedIdColumns]);
+        return \Datamunge\Rosetta\Runtime::call(2484, [$this, $namesFrom, $valuesFrom, $encodedIdColumns]);
     }
 
     /**
@@ -25903,7 +26515,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function bindRows(DataFrame $other): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2420, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(2485, [$this, $other]);
     }
 
     /**
@@ -25917,7 +26529,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function bindCols(DataFrame $other): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2421, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(2486, [$this, $other]);
     }
 
     /**
@@ -25935,7 +26547,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function join(DataFrame $right, string $leftKey, string $rightKey, string $joinType = 'inner', string $leftSuffix = '_x', string $rightSuffix = '_y'): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2422, [$this, ...\array_slice([$right, $leftKey, $rightKey, $joinType, $leftSuffix, $rightSuffix], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2487, [$this, ...\array_slice([$right, $leftKey, $rightKey, $joinType, $leftSuffix, $rightSuffix], 0, \func_num_args())]);
     }
 
     /**
@@ -25946,7 +26558,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function numericCount(string $columnName): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2423, [$this, $columnName]);
+        return \Datamunge\Rosetta\Runtime::call(2488, [$this, $columnName]);
     }
 
     /**
@@ -25957,7 +26569,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function numericNullCount(string $columnName): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2424, [$this, $columnName]);
+        return \Datamunge\Rosetta\Runtime::call(2489, [$this, $columnName]);
     }
 
     /**
@@ -25968,7 +26580,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function numericSum(string $columnName): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2425, [$this, $columnName]);
+        return \Datamunge\Rosetta\Runtime::call(2490, [$this, $columnName]);
     }
 
     /**
@@ -25979,7 +26591,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function numericMean(string $columnName): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2426, [$this, $columnName]);
+        return \Datamunge\Rosetta\Runtime::call(2491, [$this, $columnName]);
     }
 
     /**
@@ -25990,7 +26602,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function numericMin(string $columnName): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2427, [$this, $columnName]);
+        return \Datamunge\Rosetta\Runtime::call(2492, [$this, $columnName]);
     }
 
     /**
@@ -26001,7 +26613,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function numericMax(string $columnName): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2428, [$this, $columnName]);
+        return \Datamunge\Rosetta\Runtime::call(2493, [$this, $columnName]);
     }
 
     /**
@@ -26014,7 +26626,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function toString(int $maxRows = 10): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2429, [$this, ...\array_slice([$maxRows], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2494, [$this, ...\array_slice([$maxRows], 0, \func_num_args())]);
     }
 
     /**
@@ -26030,7 +26642,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function toMd(int $digits = 3): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2430, [$this, ...\array_slice([$digits], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2495, [$this, ...\array_slice([$digits], 0, \func_num_args())]);
     }
 
     /**
@@ -26043,7 +26655,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function isNumericColumn(string $columnName): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(2431, [$this, $columnName]);
+        return \Datamunge\Rosetta\Runtime::call(2496, [$this, $columnName]);
     }
 
     /**
@@ -26055,7 +26667,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function isNull(string $columnName, int $rowIndex): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(2432, [$this, $columnName, $rowIndex]);
+        return \Datamunge\Rosetta\Runtime::call(2497, [$this, $columnName, $rowIndex]);
     }
 
     /**
@@ -26069,7 +26681,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function numericAt(string $columnName, int $rowIndex): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2433, [$this, $columnName, $rowIndex]);
+        return \Datamunge\Rosetta\Runtime::call(2498, [$this, $columnName, $rowIndex]);
     }
 
     /**
@@ -26083,7 +26695,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public function stringAt(string $columnName, int $rowIndex): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2434, [$this, $columnName, $rowIndex]);
+        return \Datamunge\Rosetta\Runtime::call(2499, [$this, $columnName, $rowIndex]);
     }
 
     /**
@@ -26100,7 +26712,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public static function readCsv(string $path, string $delimiter = ','): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2435, [...\array_slice([$path, $delimiter], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2500, [...\array_slice([$path, $delimiter], 0, \func_num_args())]);
     }
 
     /**
@@ -26117,7 +26729,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public static function parseCsv(string $text, string $delimiter = ','): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2436, [...\array_slice([$text, $delimiter], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2501, [...\array_slice([$text, $delimiter], 0, \func_num_args())]);
     }
 
     /**
@@ -26131,7 +26743,7 @@ class DataFrame extends NativeObject implements \Stringable
      */
     public static function fromImageBatch(ImageBatch $batch): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2437, [$batch]);
+        return \Datamunge\Rosetta\Runtime::call(2502, [$batch]);
     }
 
     /** The C++ `to_string()` text. */
@@ -26176,7 +26788,7 @@ class CsvReader extends NativeObject
      */
     public function __construct(string $path, int $batchSize = 1000, string $delimiter = ',')
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2446, false, [...\array_slice([$path, $batchSize, $delimiter], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2511, false, [...\array_slice([$path, $batchSize, $delimiter], 0, \func_num_args())]);
     }
 
     /**
@@ -26188,7 +26800,7 @@ class CsvReader extends NativeObject
      */
     public function hasNext(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(2439, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2504, [$this]);
     }
 
     /**
@@ -26201,7 +26813,7 @@ class CsvReader extends NativeObject
      */
     public function next(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2440, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2505, [$this]);
     }
 
     /**
@@ -26211,7 +26823,7 @@ class CsvReader extends NativeObject
      */
     public function reset(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2441, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2506, [$this]);
     }
 
     /**
@@ -26223,7 +26835,7 @@ class CsvReader extends NativeObject
      */
     public function batchSize(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2442, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2507, [$this]);
     }
 
     /**
@@ -26236,7 +26848,7 @@ class CsvReader extends NativeObject
      */
     public function setBatchSize(int $rows): void
     {
-        \Datamunge\Rosetta\Runtime::call(2443, [$this, $rows]);
+        \Datamunge\Rosetta\Runtime::call(2508, [$this, $rows]);
     }
 
     /**
@@ -26248,7 +26860,7 @@ class CsvReader extends NativeObject
      */
     public function columnNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2444, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2509, [$this]);
     }
 
     /**
@@ -26260,7 +26872,7 @@ class CsvReader extends NativeObject
      */
     public function rowsRead(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2445, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2510, [$this]);
     }
 }
 
@@ -26292,7 +26904,7 @@ class ShapeLayer extends NativeObject
      */
     public static function read(string $path): ?ShapeLayer
     {
-        return \Datamunge\Rosetta\Runtime::call(2447, [$path]);
+        return \Datamunge\Rosetta\Runtime::call(2512, [$path]);
     }
 
     /**
@@ -26302,7 +26914,7 @@ class ShapeLayer extends NativeObject
      */
     public function size(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2448, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2513, [$this]);
     }
 
     /**
@@ -26314,7 +26926,7 @@ class ShapeLayer extends NativeObject
      */
     public function shapeType(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2449, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2514, [$this]);
     }
 
     /**
@@ -26326,7 +26938,7 @@ class ShapeLayer extends NativeObject
      */
     public function bounds(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2450, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2515, [$this]);
     }
 
     /**
@@ -26336,7 +26948,7 @@ class ShapeLayer extends NativeObject
      */
     public function attributes(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2451, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2516, [$this]);
     }
 
     /**
@@ -26347,7 +26959,7 @@ class ShapeLayer extends NativeObject
      */
     public function shapeKind(int $shapeIndex): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2452, [$this, $shapeIndex]);
+        return \Datamunge\Rosetta\Runtime::call(2517, [$this, $shapeIndex]);
     }
 
     /**
@@ -26361,7 +26973,7 @@ class ShapeLayer extends NativeObject
      */
     public function numParts(int $shapeIndex): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2453, [$this, $shapeIndex]);
+        return \Datamunge\Rosetta\Runtime::call(2518, [$this, $shapeIndex]);
     }
 
     /**
@@ -26373,7 +26985,7 @@ class ShapeLayer extends NativeObject
      */
     public function partX(int $shapeIndex, int $partIndex): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2454, [$this, $shapeIndex, $partIndex]);
+        return \Datamunge\Rosetta\Runtime::call(2519, [$this, $shapeIndex, $partIndex]);
     }
 
     /**
@@ -26385,7 +26997,7 @@ class ShapeLayer extends NativeObject
      */
     public function partY(int $shapeIndex, int $partIndex): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2455, [$this, $shapeIndex, $partIndex]);
+        return \Datamunge\Rosetta\Runtime::call(2520, [$this, $shapeIndex, $partIndex]);
     }
 
     /**
@@ -26398,7 +27010,7 @@ class ShapeLayer extends NativeObject
      */
     public function pointX(int $shapeIndex): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2456, [$this, $shapeIndex]);
+        return \Datamunge\Rosetta\Runtime::call(2521, [$this, $shapeIndex]);
     }
 
     /**
@@ -26409,7 +27021,7 @@ class ShapeLayer extends NativeObject
      */
     public function pointY(int $shapeIndex): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2457, [$this, $shapeIndex]);
+        return \Datamunge\Rosetta\Runtime::call(2522, [$this, $shapeIndex]);
     }
 
     /**
@@ -26425,7 +27037,7 @@ class ShapeLayer extends NativeObject
      */
     public function plot(?Rgb $fillColor = null, ?Rgb $borderColor = null, int $width = 800, int $height = 800): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2458, [$this, ...\array_slice([$fillColor, $borderColor, $width, $height], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2523, [$this, ...\array_slice([$fillColor, $borderColor, $width, $height], 0, \func_num_args())]);
     }
 }
 
@@ -26452,7 +27064,7 @@ class GgPlot extends NativeObject
      */
     public function __construct(DataFrame $data, string $xColumn, string $yColumn = '', string $colorColumn = '', string $fillColumn = '', string $groupColumn = '')
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2490, false, [...\array_slice([$data, $xColumn, $yColumn, $colorColumn, $fillColumn, $groupColumn], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2555, false, [...\array_slice([$data, $xColumn, $yColumn, $colorColumn, $fillColumn, $groupColumn], 0, \func_num_args())]);
     }
 
     /**
@@ -26466,7 +27078,7 @@ class GgPlot extends NativeObject
      */
     public function geomPoint(?Rgb $color = null, float $size = 3.0): GgPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2459, [$this, ...\array_slice([$color, $size], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2524, [$this, ...\array_slice([$color, $size], 0, \func_num_args())]);
     }
 
     /**
@@ -26480,7 +27092,7 @@ class GgPlot extends NativeObject
      */
     public function geomLine(?Rgb $color = null, float $width = 1.5): GgPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2460, [$this, ...\array_slice([$color, $width], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2525, [$this, ...\array_slice([$color, $width], 0, \func_num_args())]);
     }
 
     /**
@@ -26493,7 +27105,7 @@ class GgPlot extends NativeObject
      */
     public function geomBar(?Rgb $color = null): GgPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2461, [$this, ...\array_slice([$color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2526, [$this, ...\array_slice([$color], 0, \func_num_args())]);
     }
 
     /**
@@ -26506,7 +27118,7 @@ class GgPlot extends NativeObject
      */
     public function geomCol(?Rgb $color = null): GgPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2462, [$this, ...\array_slice([$color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2527, [$this, ...\array_slice([$color], 0, \func_num_args())]);
     }
 
     /**
@@ -26520,7 +27132,7 @@ class GgPlot extends NativeObject
      */
     public function geomHistogram(int $bins = 30, ?Rgb $color = null): GgPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2463, [$this, ...\array_slice([$bins, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2528, [$this, ...\array_slice([$bins, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -26533,7 +27145,7 @@ class GgPlot extends NativeObject
      */
     public function geomBoxplot(?Rgb $color = null): GgPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2464, [$this, ...\array_slice([$color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2529, [$this, ...\array_slice([$color], 0, \func_num_args())]);
     }
 
     /**
@@ -26546,7 +27158,7 @@ class GgPlot extends NativeObject
      */
     public function geomSmooth(?Rgb $color = null): GgPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2465, [$this, ...\array_slice([$color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2530, [$this, ...\array_slice([$color], 0, \func_num_args())]);
     }
 
     /**
@@ -26559,7 +27171,7 @@ class GgPlot extends NativeObject
      */
     public function geomArea(?Rgb $color = null): GgPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2466, [$this, ...\array_slice([$color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2531, [$this, ...\array_slice([$color], 0, \func_num_args())]);
     }
 
     /**
@@ -26574,7 +27186,7 @@ class GgPlot extends NativeObject
      */
     public function geomRibbon(string $yminColumn, string $ymaxColumn, ?Rgb $color = null): GgPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2467, [$this, ...\array_slice([$yminColumn, $ymaxColumn, $color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2532, [$this, ...\array_slice([$yminColumn, $ymaxColumn, $color], 0, \func_num_args())]);
     }
 
     /**
@@ -26587,7 +27199,7 @@ class GgPlot extends NativeObject
      */
     public function geomDensity(?Rgb $color = null): GgPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2468, [$this, ...\array_slice([$color], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2533, [$this, ...\array_slice([$color], 0, \func_num_args())]);
     }
 
     /**
@@ -26601,7 +27213,7 @@ class GgPlot extends NativeObject
      */
     public function facetWrap(string $column, int $ncol = 0): GgPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2469, [$this, ...\array_slice([$column, $ncol], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2534, [$this, ...\array_slice([$column, $ncol], 0, \func_num_args())]);
     }
 
     /**
@@ -26611,7 +27223,7 @@ class GgPlot extends NativeObject
      */
     public function themeMinimal(): GgPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2470, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2535, [$this]);
     }
 
     /**
@@ -26621,7 +27233,7 @@ class GgPlot extends NativeObject
      */
     public function themeBw(): GgPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2471, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2536, [$this]);
     }
 
     /**
@@ -26631,7 +27243,7 @@ class GgPlot extends NativeObject
      */
     public function themeClassic(): GgPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2472, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2537, [$this]);
     }
 
     /**
@@ -26642,7 +27254,7 @@ class GgPlot extends NativeObject
      */
     public function scaleColorManual(array $values): GgPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2473, [$this, $values]);
+        return \Datamunge\Rosetta\Runtime::call(2538, [$this, $values]);
     }
 
     /**
@@ -26657,7 +27269,7 @@ class GgPlot extends NativeObject
      */
     public function labs(string $title = '', string $x = '', string $y = ''): GgPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2474, [$this, ...\array_slice([$title, $x, $y], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2539, [$this, ...\array_slice([$title, $x, $y], 0, \func_num_args())]);
     }
 
     /**
@@ -26669,7 +27281,7 @@ class GgPlot extends NativeObject
      */
     public function toSvg(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2475, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2540, [$this]);
     }
 
     /**
@@ -26679,7 +27291,7 @@ class GgPlot extends NativeObject
      */
     public function save(string $path): void
     {
-        \Datamunge\Rosetta\Runtime::call(2476, [$this, $path]);
+        \Datamunge\Rosetta\Runtime::call(2541, [$this, $path]);
     }
 
     /**
@@ -26689,7 +27301,7 @@ class GgPlot extends NativeObject
      */
     public function saveSvg(string $path): void
     {
-        \Datamunge\Rosetta\Runtime::call(2477, [$this, $path]);
+        \Datamunge\Rosetta\Runtime::call(2542, [$this, $path]);
     }
 
     /**
@@ -26701,7 +27313,7 @@ class GgPlot extends NativeObject
      */
     public function show(string $titleHint = ''): void
     {
-        \Datamunge\Rosetta\Runtime::call(2478, [$this, ...\array_slice([$titleHint], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(2543, [$this, ...\array_slice([$titleHint], 0, \func_num_args())]);
     }
 
     /**
@@ -26713,7 +27325,7 @@ class GgPlot extends NativeObject
      */
     public function rows(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2479, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2544, [$this]);
     }
 
     /**
@@ -26725,7 +27337,7 @@ class GgPlot extends NativeObject
      */
     public function xColumn(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2480, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2545, [$this]);
     }
 
     /**
@@ -26737,7 +27349,7 @@ class GgPlot extends NativeObject
      */
     public function yColumn(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2481, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2546, [$this]);
     }
 
     /**
@@ -26749,7 +27361,7 @@ class GgPlot extends NativeObject
      */
     public function colorColumn(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2482, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2547, [$this]);
     }
 
     /**
@@ -26761,7 +27373,7 @@ class GgPlot extends NativeObject
      */
     public function layerCount(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2483, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2548, [$this]);
     }
 
     /**
@@ -26773,7 +27385,7 @@ class GgPlot extends NativeObject
      */
     public function layerKinds(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2484, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2549, [$this]);
     }
 
     /**
@@ -26785,7 +27397,7 @@ class GgPlot extends NativeObject
      */
     public function themeName(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2485, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2550, [$this]);
     }
 
     /**
@@ -26797,7 +27409,7 @@ class GgPlot extends NativeObject
      */
     public function facetColumn(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2486, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2551, [$this]);
     }
 
     /**
@@ -26809,7 +27421,7 @@ class GgPlot extends NativeObject
      */
     public function titleText(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2487, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2552, [$this]);
     }
 
     /**
@@ -26821,7 +27433,7 @@ class GgPlot extends NativeObject
      */
     public function xLabel(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2488, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2553, [$this]);
     }
 
     /**
@@ -26833,7 +27445,7 @@ class GgPlot extends NativeObject
      */
     public function yLabel(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2489, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2554, [$this]);
     }
 }
 
@@ -26890,7 +27502,7 @@ class Splom extends NativeObject
      */
     public function __construct(DataFrame $data, ?array $columns = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2517, false, [...\array_slice([$data, $columns], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2582, false, [...\array_slice([$data, $columns], 0, \func_num_args())]);
     }
 
     /**
@@ -26909,7 +27521,7 @@ class Splom extends NativeObject
      */
     public function setCol(Rgb $color): Splom
     {
-        return \Datamunge\Rosetta\Runtime::call(2491, [$this, $color]);
+        return \Datamunge\Rosetta\Runtime::call(2556, [$this, $color]);
     }
 
     /**
@@ -26928,7 +27540,7 @@ class Splom extends NativeObject
      */
     public function setTitle(string $value): Splom
     {
-        return \Datamunge\Rosetta\Runtime::call(2492, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(2557, [$this, $value]);
     }
 
     /**
@@ -26945,7 +27557,7 @@ class Splom extends NativeObject
      */
     public function title(string $value): Splom
     {
-        return \Datamunge\Rosetta\Runtime::call(2493, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(2558, [$this, $value]);
     }
 
     /**
@@ -26967,7 +27579,7 @@ class Splom extends NativeObject
      */
     public function size(int $width, int $height): Splom
     {
-        return \Datamunge\Rosetta\Runtime::call(2494, [$this, $width, $height]);
+        return \Datamunge\Rosetta\Runtime::call(2559, [$this, $width, $height]);
     }
 
     /**
@@ -26983,7 +27595,7 @@ class Splom extends NativeObject
      */
     public function color(Rgb $value): Splom
     {
-        return \Datamunge\Rosetta\Runtime::call(2495, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(2560, [$this, $value]);
     }
 
     /**
@@ -27017,7 +27629,7 @@ class Splom extends NativeObject
      */
     public function groupBy(string $column, ?array $palette = null): Splom
     {
-        return \Datamunge\Rosetta\Runtime::call(2496, [$this, ...\array_slice([$column, $palette], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2561, [$this, ...\array_slice([$column, $palette], 0, \func_num_args())]);
     }
 
     /**
@@ -27040,7 +27652,7 @@ class Splom extends NativeObject
      */
     public function pointColors(array $colors): Splom
     {
-        return \Datamunge\Rosetta\Runtime::call(2497, [$this, $colors]);
+        return \Datamunge\Rosetta\Runtime::call(2562, [$this, $colors]);
     }
 
     /**
@@ -27056,7 +27668,7 @@ class Splom extends NativeObject
      */
     public function levelPalette(array $colors): Splom
     {
-        return \Datamunge\Rosetta\Runtime::call(2498, [$this, $colors]);
+        return \Datamunge\Rosetta\Runtime::call(2563, [$this, $colors]);
     }
 
     /**
@@ -27070,7 +27682,7 @@ class Splom extends NativeObject
      */
     public function markerSize(float $value): Splom
     {
-        return \Datamunge\Rosetta\Runtime::call(2499, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(2564, [$this, $value]);
     }
 
     /**
@@ -27084,7 +27696,7 @@ class Splom extends NativeObject
      */
     public function diagonalNames(): Splom
     {
-        return \Datamunge\Rosetta\Runtime::call(2500, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2565, [$this]);
     }
 
     /**
@@ -27099,7 +27711,7 @@ class Splom extends NativeObject
      */
     public function diagonalDensity(): Splom
     {
-        return \Datamunge\Rosetta\Runtime::call(2501, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2566, [$this]);
     }
 
     /**
@@ -27113,7 +27725,7 @@ class Splom extends NativeObject
      */
     public function diagonalHistogram(): Splom
     {
-        return \Datamunge\Rosetta\Runtime::call(2502, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2567, [$this]);
     }
 
     /**
@@ -27134,7 +27746,7 @@ class Splom extends NativeObject
      */
     public function span(float $value): Splom
     {
-        return \Datamunge\Rosetta\Runtime::call(2503, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(2568, [$this, $value]);
     }
 
     /**
@@ -27149,7 +27761,7 @@ class Splom extends NativeObject
      */
     public function predictionLevel(float $value): Splom
     {
-        return \Datamunge\Rosetta\Runtime::call(2504, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(2569, [$this, $value]);
     }
 
     /**
@@ -27163,7 +27775,7 @@ class Splom extends NativeObject
      */
     public function bins(int $value): Splom
     {
-        return \Datamunge\Rosetta\Runtime::call(2505, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(2570, [$this, $value]);
     }
 
     /**
@@ -27187,7 +27799,7 @@ class Splom extends NativeObject
      */
     public function showGrid(bool $enabled = true): Splom
     {
-        return \Datamunge\Rosetta\Runtime::call(2506, [$this, ...\array_slice([$enabled], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2571, [$this, ...\array_slice([$enabled], 0, \func_num_args())]);
     }
 
     /**
@@ -27199,7 +27811,7 @@ class Splom extends NativeObject
      */
     public function variables(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2507, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2572, [$this]);
     }
 
     /**
@@ -27211,7 +27823,7 @@ class Splom extends NativeObject
      */
     public function groups(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2508, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2573, [$this]);
     }
 
     /**
@@ -27223,7 +27835,7 @@ class Splom extends NativeObject
      */
     public function titleText(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2509, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2574, [$this]);
     }
 
     /**
@@ -27235,7 +27847,7 @@ class Splom extends NativeObject
      */
     public function width(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2510, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2575, [$this]);
     }
 
     /**
@@ -27247,7 +27859,7 @@ class Splom extends NativeObject
      */
     public function height(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2511, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2576, [$this]);
     }
 
     /**
@@ -27273,7 +27885,7 @@ class Splom extends NativeObject
      */
     public function panel(int $row, int $col): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2512, [$this, $row, $col]);
+        return \Datamunge\Rosetta\Runtime::call(2577, [$this, $row, $col]);
     }
 
     /**
@@ -27292,7 +27904,7 @@ class Splom extends NativeObject
      */
     public function toSvg(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2513, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2578, [$this]);
     }
 
     /**
@@ -27317,7 +27929,7 @@ class Splom extends NativeObject
      */
     public function save(string $path): void
     {
-        \Datamunge\Rosetta\Runtime::call(2514, [$this, $path]);
+        \Datamunge\Rosetta\Runtime::call(2579, [$this, $path]);
     }
 
     /**
@@ -27330,7 +27942,7 @@ class Splom extends NativeObject
      */
     public function saveSvg(string $path): void
     {
-        \Datamunge\Rosetta\Runtime::call(2515, [$this, $path]);
+        \Datamunge\Rosetta\Runtime::call(2580, [$this, $path]);
     }
 
     /**
@@ -27354,7 +27966,7 @@ class Splom extends NativeObject
      */
     public function show(string $titleHint = ''): void
     {
-        \Datamunge\Rosetta\Runtime::call(2516, [$this, ...\array_slice([$titleHint], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(2581, [$this, ...\array_slice([$titleHint], 0, \func_num_args())]);
     }
 }
 
@@ -27376,7 +27988,7 @@ class Lm extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, string $weightsColumn = '')
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2551, false, [...\array_slice([$data, $formula, $weightsColumn], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2618, false, [...\array_slice([$data, $formula, $weightsColumn], 0, \func_num_args())]);
     }
 
     /**
@@ -27386,7 +27998,7 @@ class Lm extends NativeObject
      */
     public function formulaText(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2518, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2583, [$this]);
     }
 
     /**
@@ -27396,7 +28008,7 @@ class Lm extends NativeObject
      */
     public function hasIntercept(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(2519, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2584, [$this]);
     }
 
     /**
@@ -27406,7 +28018,7 @@ class Lm extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2520, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2585, [$this]);
     }
 
     /**
@@ -27416,7 +28028,7 @@ class Lm extends NativeObject
      */
     public function rank(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2521, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2586, [$this]);
     }
 
     /**
@@ -27426,7 +28038,7 @@ class Lm extends NativeObject
      */
     public function degreesOfFreedom(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2522, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2587, [$this]);
     }
 
     /**
@@ -27436,7 +28048,7 @@ class Lm extends NativeObject
      */
     public function coefficients(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2523, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2588, [$this]);
     }
 
     /**
@@ -27446,7 +28058,7 @@ class Lm extends NativeObject
      */
     public function coefficientNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2524, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2589, [$this]);
     }
 
     /**
@@ -27456,7 +28068,7 @@ class Lm extends NativeObject
      */
     public function fittedValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2525, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2590, [$this]);
     }
 
     /**
@@ -27466,7 +28078,7 @@ class Lm extends NativeObject
      */
     public function residuals(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2526, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2591, [$this]);
     }
 
     /**
@@ -27476,7 +28088,7 @@ class Lm extends NativeObject
      */
     public function standardErrors(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2527, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2592, [$this]);
     }
 
     /**
@@ -27486,7 +28098,7 @@ class Lm extends NativeObject
      */
     public function tValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2528, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2593, [$this]);
     }
 
     /**
@@ -27496,7 +28108,7 @@ class Lm extends NativeObject
      */
     public function pValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2529, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2594, [$this]);
     }
 
     /**
@@ -27506,7 +28118,7 @@ class Lm extends NativeObject
      */
     public function rSquared(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2530, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2595, [$this]);
     }
 
     /**
@@ -27516,7 +28128,7 @@ class Lm extends NativeObject
      */
     public function adjustedRSquared(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2531, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2596, [$this]);
     }
 
     /**
@@ -27526,7 +28138,7 @@ class Lm extends NativeObject
      */
     public function sigma(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2532, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2597, [$this]);
     }
 
     /**
@@ -27536,7 +28148,7 @@ class Lm extends NativeObject
      */
     public function fStatistic(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2533, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2598, [$this]);
     }
 
     /**
@@ -27546,7 +28158,7 @@ class Lm extends NativeObject
      */
     public function fPValue(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2534, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2599, [$this]);
     }
 
     /**
@@ -27559,7 +28171,7 @@ class Lm extends NativeObject
      */
     public function confidenceIntervalLower(float $level = 0.95): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2535, [$this, ...\array_slice([$level], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2600, [$this, ...\array_slice([$level], 0, \func_num_args())]);
     }
 
     /**
@@ -27572,7 +28184,7 @@ class Lm extends NativeObject
      */
     public function confidenceIntervalUpper(float $level = 0.95): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2536, [$this, ...\array_slice([$level], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2601, [$this, ...\array_slice([$level], 0, \func_num_args())]);
     }
 
     /**
@@ -27582,7 +28194,7 @@ class Lm extends NativeObject
      */
     public function leverage(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2537, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2602, [$this]);
     }
 
     /**
@@ -27592,7 +28204,7 @@ class Lm extends NativeObject
      */
     public function standardizedResiduals(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2538, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2603, [$this]);
     }
 
     /**
@@ -27602,7 +28214,7 @@ class Lm extends NativeObject
      */
     public function studentizedResiduals(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2539, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2604, [$this]);
     }
 
     /**
@@ -27612,7 +28224,7 @@ class Lm extends NativeObject
      */
     public function cooksDistance(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2540, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2605, [$this]);
     }
 
     /**
@@ -27622,7 +28234,7 @@ class Lm extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2541, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2606, [$this]);
     }
 
     /**
@@ -27630,7 +28242,7 @@ class Lm extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2542, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2607, [$this]);
     }
 
     /**
@@ -27641,7 +28253,7 @@ class Lm extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2543, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2608, [$this, $newdata]);
     }
 
     /**
@@ -27656,7 +28268,7 @@ class Lm extends NativeObject
      */
     public function predictFrame(DataFrame $newdata, string $intervalKind = 'none', float $level = 0.95): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2544, [$this, ...\array_slice([$newdata, $intervalKind, $level], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2609, [$this, ...\array_slice([$newdata, $intervalKind, $level], 0, \func_num_args())]);
     }
 
     /**
@@ -27669,7 +28281,7 @@ class Lm extends NativeObject
      */
     public function anova(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2545, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2610, [$this]);
     }
 
     /**
@@ -27679,7 +28291,7 @@ class Lm extends NativeObject
      */
     public function plotResidualsVsFitted(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2546, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2611, [$this]);
     }
 
     /**
@@ -27689,7 +28301,7 @@ class Lm extends NativeObject
      */
     public function plotNormalQq(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2547, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2612, [$this]);
     }
 
     /**
@@ -27699,7 +28311,7 @@ class Lm extends NativeObject
      */
     public function plotScaleLocation(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2548, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2613, [$this]);
     }
 
     /**
@@ -27709,7 +28321,31 @@ class Lm extends NativeObject
      */
     public function plotResidualsVsLeverage(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2549, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2614, [$this]);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * Calls the C++ method `datamunge::LM::plot_residuals`.
+     *
+     * @return RPlot The plot.
+     */
+    public function plotResiduals(): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(2615, [$this]);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * Calls the C++ method `datamunge::LM::plot_diagnostics`.
+     *
+     * @return RLayout The layout of the standard figures.
+     */
+    public function plotDiagnostics(): RLayout
+    {
+        return \Datamunge\Rosetta\Runtime::call(2616, [$this]);
     }
 
     /**
@@ -27721,7 +28357,7 @@ class Lm extends NativeObject
      */
     public function saveDiagnosticPlots(string $pathPrefix): void
     {
-        \Datamunge\Rosetta\Runtime::call(2550, [$this, $pathPrefix]);
+        \Datamunge\Rosetta\Runtime::call(2617, [$this, $pathPrefix]);
     }
 }
 
@@ -27748,7 +28384,7 @@ class Lmm extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, bool $reml = true, int $dePopulationSize = 40, int $deMaxGenerations = 300, float $thetaBound = 5.0, int $seed = 42)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2580, false, [...\array_slice([$data, $formula, $reml, $dePopulationSize, $deMaxGenerations, $thetaBound, $seed], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2647, false, [...\array_slice([$data, $formula, $reml, $dePopulationSize, $deMaxGenerations, $thetaBound, $seed], 0, \func_num_args())]);
     }
 
     /**
@@ -27758,7 +28394,7 @@ class Lmm extends NativeObject
      */
     public function formulaText(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2552, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2619, [$this]);
     }
 
     /**
@@ -27768,7 +28404,7 @@ class Lmm extends NativeObject
      */
     public function groupVariable(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2553, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2620, [$this]);
     }
 
     /**
@@ -27778,7 +28414,7 @@ class Lmm extends NativeObject
      */
     public function hasRandomIntercept(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(2554, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2621, [$this]);
     }
 
     /**
@@ -27788,7 +28424,7 @@ class Lmm extends NativeObject
      */
     public function randomEffectNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2555, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2622, [$this]);
     }
 
     /**
@@ -27798,7 +28434,7 @@ class Lmm extends NativeObject
      */
     public function isReml(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(2556, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2623, [$this]);
     }
 
     /**
@@ -27808,7 +28444,7 @@ class Lmm extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2557, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2624, [$this]);
     }
 
     /**
@@ -27818,7 +28454,7 @@ class Lmm extends NativeObject
      */
     public function numGroups(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2558, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2625, [$this]);
     }
 
     /**
@@ -27828,7 +28464,7 @@ class Lmm extends NativeObject
      */
     public function rank(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2559, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2626, [$this]);
     }
 
     /**
@@ -27838,7 +28474,7 @@ class Lmm extends NativeObject
      */
     public function coefficients(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2560, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2627, [$this]);
     }
 
     /**
@@ -27848,7 +28484,7 @@ class Lmm extends NativeObject
      */
     public function coefficientNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2561, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2628, [$this]);
     }
 
     /**
@@ -27858,7 +28494,7 @@ class Lmm extends NativeObject
      */
     public function standardErrors(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2562, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2629, [$this]);
     }
 
     /**
@@ -27868,7 +28504,7 @@ class Lmm extends NativeObject
      */
     public function zValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2563, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2630, [$this]);
     }
 
     /**
@@ -27878,7 +28514,7 @@ class Lmm extends NativeObject
      */
     public function pValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2564, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2631, [$this]);
     }
 
     /**
@@ -27888,7 +28524,7 @@ class Lmm extends NativeObject
      */
     public function fittedValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2565, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2632, [$this]);
     }
 
     /**
@@ -27898,7 +28534,7 @@ class Lmm extends NativeObject
      */
     public function residuals(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2566, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2633, [$this]);
     }
 
     /**
@@ -27908,7 +28544,7 @@ class Lmm extends NativeObject
      */
     public function residualVariance(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2567, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2634, [$this]);
     }
 
     /**
@@ -27918,7 +28554,7 @@ class Lmm extends NativeObject
      */
     public function residualStdDev(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2568, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2635, [$this]);
     }
 
     /**
@@ -27928,7 +28564,7 @@ class Lmm extends NativeObject
      */
     public function randomEffectStdDevs(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2569, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2636, [$this]);
     }
 
     /**
@@ -27940,7 +28576,7 @@ class Lmm extends NativeObject
      */
     public function randomEffectCorrelation(int $i, int $j): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2570, [$this, $i, $j]);
+        return \Datamunge\Rosetta\Runtime::call(2637, [$this, $i, $j]);
     }
 
     /**
@@ -27950,7 +28586,7 @@ class Lmm extends NativeObject
      */
     public function groupLabels(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2571, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2638, [$this]);
     }
 
     /**
@@ -27964,7 +28600,7 @@ class Lmm extends NativeObject
      */
     public function randomEffectsForGroup(int $groupIndex): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2572, [$this, $groupIndex]);
+        return \Datamunge\Rosetta\Runtime::call(2639, [$this, $groupIndex]);
     }
 
     /**
@@ -27974,7 +28610,7 @@ class Lmm extends NativeObject
      */
     public function logLikelihood(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2573, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2640, [$this]);
     }
 
     /**
@@ -27984,7 +28620,7 @@ class Lmm extends NativeObject
      */
     public function deviance(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2574, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2641, [$this]);
     }
 
     /**
@@ -27994,7 +28630,7 @@ class Lmm extends NativeObject
      */
     public function aic(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2575, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2642, [$this]);
     }
 
     /**
@@ -28004,7 +28640,7 @@ class Lmm extends NativeObject
      */
     public function bic(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2576, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2643, [$this]);
     }
 
     /**
@@ -28014,7 +28650,7 @@ class Lmm extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2577, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2644, [$this]);
     }
 
     /**
@@ -28022,7 +28658,7 @@ class Lmm extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2578, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2645, [$this]);
     }
 
     /**
@@ -28033,7 +28669,7 @@ class Lmm extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2579, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2646, [$this, $newdata]);
     }
 }
 
@@ -28063,7 +28699,7 @@ class Glmm extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, string $family = 'binomial', int $maxIterations = 20, float $tol = 1e-06, int $dePopulationSize = 30, int $deMaxGenerations = 150, float $thetaBound = 5.0, int $seed = 42)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2606, false, [...\array_slice([$data, $formula, $family, $maxIterations, $tol, $dePopulationSize, $deMaxGenerations, $thetaBound, $seed], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2673, false, [...\array_slice([$data, $formula, $family, $maxIterations, $tol, $dePopulationSize, $deMaxGenerations, $thetaBound, $seed], 0, \func_num_args())]);
     }
 
     /**
@@ -28073,7 +28709,7 @@ class Glmm extends NativeObject
      */
     public function formulaText(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2581, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2648, [$this]);
     }
 
     /**
@@ -28083,7 +28719,7 @@ class Glmm extends NativeObject
      */
     public function family(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2582, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2649, [$this]);
     }
 
     /**
@@ -28093,7 +28729,7 @@ class Glmm extends NativeObject
      */
     public function groupVariable(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2583, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2650, [$this]);
     }
 
     /**
@@ -28103,7 +28739,7 @@ class Glmm extends NativeObject
      */
     public function hasRandomIntercept(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(2584, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2651, [$this]);
     }
 
     /**
@@ -28113,7 +28749,7 @@ class Glmm extends NativeObject
      */
     public function randomEffectNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2585, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2652, [$this]);
     }
 
     /**
@@ -28123,7 +28759,7 @@ class Glmm extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2586, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2653, [$this]);
     }
 
     /**
@@ -28133,7 +28769,7 @@ class Glmm extends NativeObject
      */
     public function numGroups(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2587, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2654, [$this]);
     }
 
     /**
@@ -28143,7 +28779,7 @@ class Glmm extends NativeObject
      */
     public function rank(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2588, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2655, [$this]);
     }
 
     /**
@@ -28153,7 +28789,7 @@ class Glmm extends NativeObject
      */
     public function iterations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2589, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2656, [$this]);
     }
 
     /**
@@ -28163,7 +28799,7 @@ class Glmm extends NativeObject
      */
     public function coefficients(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2590, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2657, [$this]);
     }
 
     /**
@@ -28173,7 +28809,7 @@ class Glmm extends NativeObject
      */
     public function coefficientNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2591, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2658, [$this]);
     }
 
     /**
@@ -28183,7 +28819,7 @@ class Glmm extends NativeObject
      */
     public function standardErrors(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2592, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2659, [$this]);
     }
 
     /**
@@ -28193,7 +28829,7 @@ class Glmm extends NativeObject
      */
     public function zValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2593, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2660, [$this]);
     }
 
     /**
@@ -28203,7 +28839,7 @@ class Glmm extends NativeObject
      */
     public function pValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2594, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2661, [$this]);
     }
 
     /**
@@ -28213,7 +28849,7 @@ class Glmm extends NativeObject
      */
     public function fittedValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2595, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2662, [$this]);
     }
 
     /**
@@ -28223,7 +28859,7 @@ class Glmm extends NativeObject
      */
     public function randomEffectStdDevs(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2596, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2663, [$this]);
     }
 
     /**
@@ -28235,7 +28871,7 @@ class Glmm extends NativeObject
      */
     public function randomEffectCorrelation(int $i, int $j): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2597, [$this, $i, $j]);
+        return \Datamunge\Rosetta\Runtime::call(2664, [$this, $i, $j]);
     }
 
     /**
@@ -28245,7 +28881,7 @@ class Glmm extends NativeObject
      */
     public function groupLabels(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2598, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2665, [$this]);
     }
 
     /**
@@ -28259,7 +28895,7 @@ class Glmm extends NativeObject
      */
     public function randomEffectsForGroup(int $groupIndex): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2599, [$this, $groupIndex]);
+        return \Datamunge\Rosetta\Runtime::call(2666, [$this, $groupIndex]);
     }
 
     /**
@@ -28269,7 +28905,7 @@ class Glmm extends NativeObject
      */
     public function deviance(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2600, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2667, [$this]);
     }
 
     /**
@@ -28279,7 +28915,7 @@ class Glmm extends NativeObject
      */
     public function aic(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2601, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2668, [$this]);
     }
 
     /**
@@ -28289,7 +28925,7 @@ class Glmm extends NativeObject
      */
     public function bic(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2602, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2669, [$this]);
     }
 
     /**
@@ -28299,7 +28935,7 @@ class Glmm extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2603, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2670, [$this]);
     }
 
     /**
@@ -28307,7 +28943,7 @@ class Glmm extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2604, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2671, [$this]);
     }
 
     /**
@@ -28318,7 +28954,7 @@ class Glmm extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2605, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2672, [$this, $newdata]);
     }
 }
 
@@ -28352,7 +28988,7 @@ class InlaMixedModel extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, string $family = 'gaussian', string $strategy = 'grid', float $fixedEffectPriorSd = 1e+03, int $gridPointsPerDim = 7, float $gridSpan = 4.0, int $modePopulationSize = 40, int $modeMaxGenerations = 200, int $seed = 42)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2625, false, [...\array_slice([$data, $formula, $family, $strategy, $fixedEffectPriorSd, $gridPointsPerDim, $gridSpan, $modePopulationSize, $modeMaxGenerations, $seed], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2692, false, [...\array_slice([$data, $formula, $family, $strategy, $fixedEffectPriorSd, $gridPointsPerDim, $gridSpan, $modePopulationSize, $modeMaxGenerations, $seed], 0, \func_num_args())]);
     }
 
     /**
@@ -28362,7 +28998,7 @@ class InlaMixedModel extends NativeObject
      */
     public function formulaText(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2607, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2674, [$this]);
     }
 
     /**
@@ -28372,7 +29008,7 @@ class InlaMixedModel extends NativeObject
      */
     public function family(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2608, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2675, [$this]);
     }
 
     /**
@@ -28382,7 +29018,7 @@ class InlaMixedModel extends NativeObject
      */
     public function groupVariable(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2609, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2676, [$this]);
     }
 
     /**
@@ -28392,7 +29028,7 @@ class InlaMixedModel extends NativeObject
      */
     public function randomEffectNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2610, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2677, [$this]);
     }
 
     /**
@@ -28402,7 +29038,7 @@ class InlaMixedModel extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2611, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2678, [$this]);
     }
 
     /**
@@ -28412,7 +29048,7 @@ class InlaMixedModel extends NativeObject
      */
     public function numGroups(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2612, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2679, [$this]);
     }
 
     /**
@@ -28422,7 +29058,7 @@ class InlaMixedModel extends NativeObject
      */
     public function fixedEffectsMean(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2613, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2680, [$this]);
     }
 
     /**
@@ -28432,7 +29068,7 @@ class InlaMixedModel extends NativeObject
      */
     public function fixedEffectsSd(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2614, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2681, [$this]);
     }
 
     /**
@@ -28442,7 +29078,7 @@ class InlaMixedModel extends NativeObject
      */
     public function coefficientNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2615, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2682, [$this]);
     }
 
     /**
@@ -28452,7 +29088,7 @@ class InlaMixedModel extends NativeObject
      */
     public function randomEffectStdDevs(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2616, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2683, [$this]);
     }
 
     /**
@@ -28464,7 +29100,7 @@ class InlaMixedModel extends NativeObject
      */
     public function residualStdDev(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2617, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2684, [$this]);
     }
 
     /**
@@ -28474,7 +29110,7 @@ class InlaMixedModel extends NativeObject
      */
     public function groupLabels(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2618, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2685, [$this]);
     }
 
     /**
@@ -28488,7 +29124,7 @@ class InlaMixedModel extends NativeObject
      */
     public function randomEffectsMeanForGroup(int $groupIndex): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2619, [$this, $groupIndex]);
+        return \Datamunge\Rosetta\Runtime::call(2686, [$this, $groupIndex]);
     }
 
     /**
@@ -28499,7 +29135,7 @@ class InlaMixedModel extends NativeObject
      */
     public function randomEffectsSdForGroup(int $groupIndex): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2620, [$this, $groupIndex]);
+        return \Datamunge\Rosetta\Runtime::call(2687, [$this, $groupIndex]);
     }
 
     /**
@@ -28511,7 +29147,7 @@ class InlaMixedModel extends NativeObject
      */
     public function logMarginalLikelihood(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2621, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2688, [$this]);
     }
 
     /**
@@ -28521,7 +29157,7 @@ class InlaMixedModel extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2622, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2689, [$this]);
     }
 
     /**
@@ -28529,7 +29165,7 @@ class InlaMixedModel extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2623, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2690, [$this]);
     }
 
     /**
@@ -28540,7 +29176,7 @@ class InlaMixedModel extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2624, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2691, [$this, $newdata]);
     }
 }
 
@@ -28562,7 +29198,7 @@ class Lda extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, ?array $priors = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2644, false, [...\array_slice([$data, $formula, $priors], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2711, false, [...\array_slice([$data, $formula, $priors], 0, \func_num_args())]);
     }
 
     /**
@@ -28572,7 +29208,7 @@ class Lda extends NativeObject
      */
     public function classes(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2626, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2693, [$this]);
     }
 
     /**
@@ -28582,7 +29218,7 @@ class Lda extends NativeObject
      */
     public function predictorNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2627, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2694, [$this]);
     }
 
     /**
@@ -28592,7 +29228,7 @@ class Lda extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2628, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2695, [$this]);
     }
 
     /**
@@ -28602,7 +29238,7 @@ class Lda extends NativeObject
      */
     public function numDiscriminants(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2629, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2696, [$this]);
     }
 
     /**
@@ -28612,7 +29248,7 @@ class Lda extends NativeObject
      */
     public function priors(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2630, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2697, [$this]);
     }
 
     /**
@@ -28624,7 +29260,7 @@ class Lda extends NativeObject
      */
     public function groupMeans(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2631, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2698, [$this]);
     }
 
     /**
@@ -28636,7 +29272,7 @@ class Lda extends NativeObject
      */
     public function scaling(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2632, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2699, [$this]);
     }
 
     /**
@@ -28646,7 +29282,7 @@ class Lda extends NativeObject
      */
     public function proportionOfTrace(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2633, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2700, [$this]);
     }
 
     /**
@@ -28656,7 +29292,7 @@ class Lda extends NativeObject
      */
     public function trainingAccuracy(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2634, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2701, [$this]);
     }
 
     /**
@@ -28668,7 +29304,7 @@ class Lda extends NativeObject
      */
     public function confusionMatrix(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2635, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2702, [$this]);
     }
 
     /**
@@ -28678,7 +29314,7 @@ class Lda extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2636, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2703, [$this]);
     }
 
     /**
@@ -28686,7 +29322,7 @@ class Lda extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2637, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2704, [$this]);
     }
 
     /**
@@ -28701,7 +29337,7 @@ class Lda extends NativeObject
      */
     public function toMd(int $digits = 4): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2638, [$this, ...\array_slice([$digits], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2705, [$this, ...\array_slice([$digits], 0, \func_num_args())]);
     }
 
     /**
@@ -28712,7 +29348,7 @@ class Lda extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2639, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2706, [$this, $newdata]);
     }
 
     /**
@@ -28725,7 +29361,7 @@ class Lda extends NativeObject
      */
     public function predictFrame(DataFrame $newdata): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2640, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2707, [$this, $newdata]);
     }
 
     /**
@@ -28740,7 +29376,7 @@ class Lda extends NativeObject
      */
     public function plotDiscriminants(bool $decisionRegions = true): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2641, [$this, ...\array_slice([$decisionRegions], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2708, [$this, ...\array_slice([$decisionRegions], 0, \func_num_args())]);
     }
 
     /**
@@ -28750,7 +29386,7 @@ class Lda extends NativeObject
      */
     public function saveDiscriminantPlot(string $path): void
     {
-        \Datamunge\Rosetta\Runtime::call(2642, [$this, $path]);
+        \Datamunge\Rosetta\Runtime::call(2709, [$this, $path]);
     }
 
     /**
@@ -28762,7 +29398,7 @@ class Lda extends NativeObject
      */
     public function plotDecisionRegions(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2643, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2710, [$this]);
     }
 }
 
@@ -28789,7 +29425,7 @@ class Svm extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, string $kernel = 'radial', float $cost = 1.0, float $gamma = -1.0, float $coef0 = 0.0, int $degree = 3, bool $scale = true)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2655, false, [...\array_slice([$data, $formula, $kernel, $cost, $gamma, $coef0, $degree, $scale], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2722, false, [...\array_slice([$data, $formula, $kernel, $cost, $gamma, $coef0, $degree, $scale], 0, \func_num_args())]);
     }
 
     /**
@@ -28799,7 +29435,7 @@ class Svm extends NativeObject
      */
     public function classes(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2645, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2712, [$this]);
     }
 
     /**
@@ -28809,7 +29445,7 @@ class Svm extends NativeObject
      */
     public function predictorNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2646, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2713, [$this]);
     }
 
     /**
@@ -28819,7 +29455,7 @@ class Svm extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2647, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2714, [$this]);
     }
 
     /**
@@ -28829,7 +29465,7 @@ class Svm extends NativeObject
      */
     public function numSupportVectors(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2648, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2715, [$this]);
     }
 
     /**
@@ -28839,7 +29475,7 @@ class Svm extends NativeObject
      */
     public function trainingAccuracy(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2649, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2716, [$this]);
     }
 
     /**
@@ -28851,7 +29487,7 @@ class Svm extends NativeObject
      */
     public function confusionMatrix(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2650, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2717, [$this]);
     }
 
     /**
@@ -28861,7 +29497,7 @@ class Svm extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2651, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2718, [$this]);
     }
 
     /**
@@ -28869,7 +29505,7 @@ class Svm extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2652, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2719, [$this]);
     }
 
     /**
@@ -28880,7 +29516,7 @@ class Svm extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2653, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2720, [$this, $newdata]);
     }
 
     /**
@@ -28893,7 +29529,7 @@ class Svm extends NativeObject
      */
     public function predictFrame(DataFrame $newdata): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2654, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2721, [$this, $newdata]);
     }
 }
 
@@ -28918,7 +29554,7 @@ class DecisionTreeClassifier extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, int $maxDepth = 5, int $minSamplesSplit = 2, int $minSamplesLeaf = 1, string $criterion = 'gini')
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2671, false, [...\array_slice([$data, $formula, $maxDepth, $minSamplesSplit, $minSamplesLeaf, $criterion], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2740, false, [...\array_slice([$data, $formula, $maxDepth, $minSamplesSplit, $minSamplesLeaf, $criterion], 0, \func_num_args())]);
     }
 
     /**
@@ -28928,7 +29564,7 @@ class DecisionTreeClassifier extends NativeObject
      */
     public function classes(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2656, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2723, [$this]);
     }
 
     /**
@@ -28938,7 +29574,7 @@ class DecisionTreeClassifier extends NativeObject
      */
     public function predictorNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2657, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2724, [$this]);
     }
 
     /**
@@ -28948,7 +29584,7 @@ class DecisionTreeClassifier extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2658, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2725, [$this]);
     }
 
     /**
@@ -28958,7 +29594,7 @@ class DecisionTreeClassifier extends NativeObject
      */
     public function nodeCount(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2659, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2726, [$this]);
     }
 
     /**
@@ -28968,7 +29604,7 @@ class DecisionTreeClassifier extends NativeObject
      */
     public function leafCount(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2660, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2727, [$this]);
     }
 
     /**
@@ -28978,7 +29614,7 @@ class DecisionTreeClassifier extends NativeObject
      */
     public function depth(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2661, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2728, [$this]);
     }
 
     /**
@@ -28988,7 +29624,7 @@ class DecisionTreeClassifier extends NativeObject
      */
     public function featureImportance(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2662, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2729, [$this]);
     }
 
     /**
@@ -28998,7 +29634,7 @@ class DecisionTreeClassifier extends NativeObject
      */
     public function trainingAccuracy(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2663, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2730, [$this]);
     }
 
     /**
@@ -29010,7 +29646,7 @@ class DecisionTreeClassifier extends NativeObject
      */
     public function confusionMatrix(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2664, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2731, [$this]);
     }
 
     /**
@@ -29020,7 +29656,7 @@ class DecisionTreeClassifier extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2665, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2732, [$this]);
     }
 
     /**
@@ -29028,7 +29664,7 @@ class DecisionTreeClassifier extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2666, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2733, [$this]);
     }
 
     /**
@@ -29039,7 +29675,7 @@ class DecisionTreeClassifier extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2667, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2734, [$this, $newdata]);
     }
 
     /**
@@ -29052,7 +29688,7 @@ class DecisionTreeClassifier extends NativeObject
      */
     public function predictFrame(DataFrame $newdata): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2668, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2735, [$this, $newdata]);
     }
 
     /**
@@ -29068,7 +29704,7 @@ class DecisionTreeClassifier extends NativeObject
      */
     public function plotClassification(DataFrame $data, string $xFeature, string $yFeature): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2669, [$this, $data, $xFeature, $yFeature]);
+        return \Datamunge\Rosetta\Runtime::call(2736, [$this, $data, $xFeature, $yFeature]);
     }
 
     /**
@@ -29085,7 +29721,35 @@ class DecisionTreeClassifier extends NativeObject
      */
     public function plotDecisionRegions(string $xFeature, string $yFeature, int $gridResolution = 60): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2670, [$this, ...\array_slice([$xFeature, $yFeature, $gridResolution], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2737, [$this, ...\array_slice([$xFeature, $yFeature, $gridResolution], 0, \func_num_args())]);
+    }
+
+    /**
+     * The model's standard diagnostic panel: the training confusion matrix and the
+     * model's other standard figures (see the core model's plot_diagnostics()).
+     *
+     * Calls the C++ method `datamunge::DecisionTreeClassifier::plot_diagnostics`.
+     *
+     * @return RLayout The layout.
+     */
+    public function plotDiagnostics(): RLayout
+    {
+        return \Datamunge\Rosetta\Runtime::call(2738, [$this]);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * Calls the C++ method `datamunge::DecisionTreeClassifier::plot_importance`.
+     *
+     * Arguments left out take the C++ defaults: `$top = 0`.
+     *
+     * @param int $top Draw only the `top` most important predictors; 0 draws all.
+     * @return RPlot The plot.
+     */
+    public function plotImportance(int $top = 0): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(2739, [$this, ...\array_slice([$top], 0, \func_num_args())]);
     }
 }
 
@@ -29109,7 +29773,7 @@ class DecisionTreeRegressor extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, int $maxDepth = 5, int $minSamplesSplit = 2, int $minSamplesLeaf = 1)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2686, false, [...\array_slice([$data, $formula, $maxDepth, $minSamplesSplit, $minSamplesLeaf], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2758, false, [...\array_slice([$data, $formula, $maxDepth, $minSamplesSplit, $minSamplesLeaf], 0, \func_num_args())]);
     }
 
     /**
@@ -29119,7 +29783,7 @@ class DecisionTreeRegressor extends NativeObject
      */
     public function predictorNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2672, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2741, [$this]);
     }
 
     /**
@@ -29129,7 +29793,7 @@ class DecisionTreeRegressor extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2673, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2742, [$this]);
     }
 
     /**
@@ -29139,7 +29803,7 @@ class DecisionTreeRegressor extends NativeObject
      */
     public function nodeCount(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2674, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2743, [$this]);
     }
 
     /**
@@ -29149,7 +29813,7 @@ class DecisionTreeRegressor extends NativeObject
      */
     public function leafCount(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2675, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2744, [$this]);
     }
 
     /**
@@ -29159,7 +29823,7 @@ class DecisionTreeRegressor extends NativeObject
      */
     public function depth(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2676, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2745, [$this]);
     }
 
     /**
@@ -29169,7 +29833,7 @@ class DecisionTreeRegressor extends NativeObject
      */
     public function featureImportance(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2677, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2746, [$this]);
     }
 
     /**
@@ -29179,7 +29843,7 @@ class DecisionTreeRegressor extends NativeObject
      */
     public function fittedValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2678, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2747, [$this]);
     }
 
     /**
@@ -29189,7 +29853,7 @@ class DecisionTreeRegressor extends NativeObject
      */
     public function rSquared(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2679, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2748, [$this]);
     }
 
     /**
@@ -29199,7 +29863,7 @@ class DecisionTreeRegressor extends NativeObject
      */
     public function rmse(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2680, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2749, [$this]);
     }
 
     /**
@@ -29209,7 +29873,7 @@ class DecisionTreeRegressor extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2681, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2750, [$this]);
     }
 
     /**
@@ -29217,7 +29881,7 @@ class DecisionTreeRegressor extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2682, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2751, [$this]);
     }
 
     /**
@@ -29228,7 +29892,7 @@ class DecisionTreeRegressor extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2683, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2752, [$this, $newdata]);
     }
 
     /**
@@ -29238,7 +29902,7 @@ class DecisionTreeRegressor extends NativeObject
      */
     public function plotPredictedVsActual(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2684, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2753, [$this]);
     }
 
     /**
@@ -29248,7 +29912,46 @@ class DecisionTreeRegressor extends NativeObject
      */
     public function plotResidualsVsFitted(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2685, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2754, [$this]);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * Calls the C++ method `datamunge::DecisionTreeRegressor::plot_residuals`.
+     *
+     * @return RPlot The plot.
+     */
+    public function plotResiduals(): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(2755, [$this]);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * Calls the C++ method `datamunge::DecisionTreeRegressor::plot_diagnostics`.
+     *
+     * @return RLayout The layout of the standard figures.
+     */
+    public function plotDiagnostics(): RLayout
+    {
+        return \Datamunge\Rosetta\Runtime::call(2756, [$this]);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * Calls the C++ method `datamunge::DecisionTreeRegressor::plot_importance`.
+     *
+     * Arguments left out take the C++ defaults: `$top = 0`.
+     *
+     * @param int $top Draw only the `top` most important predictors; 0 draws all.
+     * @return RPlot The plot.
+     */
+    public function plotImportance(int $top = 0): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(2757, [$this, ...\array_slice([$top], 0, \func_num_args())]);
     }
 }
 
@@ -29279,7 +29982,7 @@ class RandomForestClassifier extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, int $nTrees = 100, int $maxDepth = 10, int $minSamplesSplit = 2, int $minSamplesLeaf = 1, int $maxFeatures = 0, string $criterion = 'gini', bool $bootstrap = true, float $sampleFraction = 1.0, int $seed = 42)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2702, false, [...\array_slice([$data, $formula, $nTrees, $maxDepth, $minSamplesSplit, $minSamplesLeaf, $maxFeatures, $criterion, $bootstrap, $sampleFraction, $seed], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2776, false, [...\array_slice([$data, $formula, $nTrees, $maxDepth, $minSamplesSplit, $minSamplesLeaf, $maxFeatures, $criterion, $bootstrap, $sampleFraction, $seed], 0, \func_num_args())]);
     }
 
     /**
@@ -29289,7 +29992,7 @@ class RandomForestClassifier extends NativeObject
      */
     public function classes(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2687, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2759, [$this]);
     }
 
     /**
@@ -29299,7 +30002,7 @@ class RandomForestClassifier extends NativeObject
      */
     public function predictorNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2688, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2760, [$this]);
     }
 
     /**
@@ -29309,7 +30012,7 @@ class RandomForestClassifier extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2689, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2761, [$this]);
     }
 
     /**
@@ -29319,7 +30022,7 @@ class RandomForestClassifier extends NativeObject
      */
     public function nTrees(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2690, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2762, [$this]);
     }
 
     /**
@@ -29329,7 +30032,7 @@ class RandomForestClassifier extends NativeObject
      */
     public function maxFeaturesUsed(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2691, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2763, [$this]);
     }
 
     /**
@@ -29339,7 +30042,7 @@ class RandomForestClassifier extends NativeObject
      */
     public function featureImportance(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2692, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2764, [$this]);
     }
 
     /**
@@ -29349,7 +30052,7 @@ class RandomForestClassifier extends NativeObject
      */
     public function trainingAccuracy(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2693, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2765, [$this]);
     }
 
     /**
@@ -29361,7 +30064,7 @@ class RandomForestClassifier extends NativeObject
      */
     public function oobAccuracy(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2694, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2766, [$this]);
     }
 
     /**
@@ -29373,7 +30076,7 @@ class RandomForestClassifier extends NativeObject
      */
     public function confusionMatrix(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2695, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2767, [$this]);
     }
 
     /**
@@ -29383,7 +30086,7 @@ class RandomForestClassifier extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2696, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2768, [$this]);
     }
 
     /**
@@ -29391,7 +30094,7 @@ class RandomForestClassifier extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2697, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2769, [$this]);
     }
 
     /**
@@ -29402,7 +30105,7 @@ class RandomForestClassifier extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2698, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2770, [$this, $newdata]);
     }
 
     /**
@@ -29415,7 +30118,7 @@ class RandomForestClassifier extends NativeObject
      */
     public function predictFrame(DataFrame $newdata): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2699, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2771, [$this, $newdata]);
     }
 
     /**
@@ -29431,7 +30134,7 @@ class RandomForestClassifier extends NativeObject
      */
     public function plotClassification(DataFrame $data, string $xFeature, string $yFeature): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2700, [$this, $data, $xFeature, $yFeature]);
+        return \Datamunge\Rosetta\Runtime::call(2772, [$this, $data, $xFeature, $yFeature]);
     }
 
     /**
@@ -29449,7 +30152,35 @@ class RandomForestClassifier extends NativeObject
      */
     public function plotDecisionRegions(string $xFeature, string $yFeature, int $gridResolution = 60): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2701, [$this, ...\array_slice([$xFeature, $yFeature, $gridResolution], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2773, [$this, ...\array_slice([$xFeature, $yFeature, $gridResolution], 0, \func_num_args())]);
+    }
+
+    /**
+     * The model's standard diagnostic panel: the training confusion matrix and the
+     * model's other standard figures (see the core model's plot_diagnostics()).
+     *
+     * Calls the C++ method `datamunge::RandomForestClassifier::plot_diagnostics`.
+     *
+     * @return RLayout The layout.
+     */
+    public function plotDiagnostics(): RLayout
+    {
+        return \Datamunge\Rosetta\Runtime::call(2774, [$this]);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * Calls the C++ method `datamunge::RandomForestClassifier::plot_importance`.
+     *
+     * Arguments left out take the C++ defaults: `$top = 0`.
+     *
+     * @param int $top Draw only the `top` most important predictors; 0 draws all.
+     * @return RPlot The plot.
+     */
+    public function plotImportance(int $top = 0): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(2775, [$this, ...\array_slice([$top], 0, \func_num_args())]);
     }
 }
 
@@ -29479,7 +30210,7 @@ class RandomForestRegressor extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, int $nTrees = 100, int $maxDepth = 10, int $minSamplesSplit = 2, int $minSamplesLeaf = 1, int $maxFeatures = 0, bool $bootstrap = true, float $sampleFraction = 1.0, int $seed = 42)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2718, false, [...\array_slice([$data, $formula, $nTrees, $maxDepth, $minSamplesSplit, $minSamplesLeaf, $maxFeatures, $bootstrap, $sampleFraction, $seed], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2795, false, [...\array_slice([$data, $formula, $nTrees, $maxDepth, $minSamplesSplit, $minSamplesLeaf, $maxFeatures, $bootstrap, $sampleFraction, $seed], 0, \func_num_args())]);
     }
 
     /**
@@ -29489,7 +30220,7 @@ class RandomForestRegressor extends NativeObject
      */
     public function predictorNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2703, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2777, [$this]);
     }
 
     /**
@@ -29499,7 +30230,7 @@ class RandomForestRegressor extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2704, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2778, [$this]);
     }
 
     /**
@@ -29509,7 +30240,7 @@ class RandomForestRegressor extends NativeObject
      */
     public function nTrees(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2705, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2779, [$this]);
     }
 
     /**
@@ -29519,7 +30250,7 @@ class RandomForestRegressor extends NativeObject
      */
     public function maxFeaturesUsed(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2706, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2780, [$this]);
     }
 
     /**
@@ -29529,7 +30260,7 @@ class RandomForestRegressor extends NativeObject
      */
     public function featureImportance(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2707, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2781, [$this]);
     }
 
     /**
@@ -29539,7 +30270,7 @@ class RandomForestRegressor extends NativeObject
      */
     public function fittedValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2708, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2782, [$this]);
     }
 
     /**
@@ -29549,7 +30280,7 @@ class RandomForestRegressor extends NativeObject
      */
     public function rSquared(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2709, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2783, [$this]);
     }
 
     /**
@@ -29559,7 +30290,7 @@ class RandomForestRegressor extends NativeObject
      */
     public function rmse(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2710, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2784, [$this]);
     }
 
     /**
@@ -29569,7 +30300,7 @@ class RandomForestRegressor extends NativeObject
      */
     public function oobRSquared(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2711, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2785, [$this]);
     }
 
     /**
@@ -29579,7 +30310,7 @@ class RandomForestRegressor extends NativeObject
      */
     public function oobRmse(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2712, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2786, [$this]);
     }
 
     /**
@@ -29589,7 +30320,7 @@ class RandomForestRegressor extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2713, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2787, [$this]);
     }
 
     /**
@@ -29597,7 +30328,7 @@ class RandomForestRegressor extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2714, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2788, [$this]);
     }
 
     /**
@@ -29608,7 +30339,7 @@ class RandomForestRegressor extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2715, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2789, [$this, $newdata]);
     }
 
     /**
@@ -29618,7 +30349,7 @@ class RandomForestRegressor extends NativeObject
      */
     public function plotPredictedVsActual(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2716, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2790, [$this]);
     }
 
     /**
@@ -29628,7 +30359,46 @@ class RandomForestRegressor extends NativeObject
      */
     public function plotResidualsVsFitted(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2717, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2791, [$this]);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * Calls the C++ method `datamunge::RandomForestRegressor::plot_residuals`.
+     *
+     * @return RPlot The plot.
+     */
+    public function plotResiduals(): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(2792, [$this]);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * Calls the C++ method `datamunge::RandomForestRegressor::plot_diagnostics`.
+     *
+     * @return RLayout The layout of the standard figures.
+     */
+    public function plotDiagnostics(): RLayout
+    {
+        return \Datamunge\Rosetta\Runtime::call(2793, [$this]);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * Calls the C++ method `datamunge::RandomForestRegressor::plot_importance`.
+     *
+     * Arguments left out take the C++ defaults: `$top = 0`.
+     *
+     * @param int $top Draw only the `top` most important predictors; 0 draws all.
+     * @return RPlot The plot.
+     */
+    public function plotImportance(int $top = 0): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(2794, [$this, ...\array_slice([$top], 0, \func_num_args())]);
     }
 }
 
@@ -29657,7 +30427,7 @@ class ElasticNet extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, float $alpha = 0.5, float $lambda = -1.0, int $nLambda = 100, int $cvFolds = 5, bool $standardize = true, int $seed = 42)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2742, false, [...\array_slice([$data, $formula, $alpha, $lambda, $nLambda, $cvFolds, $standardize, $seed], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2821, false, [...\array_slice([$data, $formula, $alpha, $lambda, $nLambda, $cvFolds, $standardize, $seed], 0, \func_num_args())]);
     }
 
     /**
@@ -29667,7 +30437,7 @@ class ElasticNet extends NativeObject
      */
     public function formulaText(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2719, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2796, [$this]);
     }
 
     /**
@@ -29677,7 +30447,7 @@ class ElasticNet extends NativeObject
      */
     public function hasIntercept(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(2720, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2797, [$this]);
     }
 
     /**
@@ -29687,7 +30457,7 @@ class ElasticNet extends NativeObject
      */
     public function predictorNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2721, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2798, [$this]);
     }
 
     /**
@@ -29697,7 +30467,7 @@ class ElasticNet extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2722, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2799, [$this]);
     }
 
     /**
@@ -29707,7 +30477,7 @@ class ElasticNet extends NativeObject
      */
     public function alpha(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2723, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2800, [$this]);
     }
 
     /**
@@ -29720,7 +30490,7 @@ class ElasticNet extends NativeObject
      */
     public function lambda(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2724, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2801, [$this]);
     }
 
     /**
@@ -29730,7 +30500,7 @@ class ElasticNet extends NativeObject
      */
     public function lambdaWasSelected(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(2725, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2802, [$this]);
     }
 
     /**
@@ -29740,7 +30510,7 @@ class ElasticNet extends NativeObject
      */
     public function lambdaPath(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2726, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2803, [$this]);
     }
 
     /**
@@ -29750,7 +30520,7 @@ class ElasticNet extends NativeObject
      */
     public function cvMeanSquaredError(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2727, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2804, [$this]);
     }
 
     /**
@@ -29760,7 +30530,7 @@ class ElasticNet extends NativeObject
      */
     public function coefficients(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2728, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2805, [$this]);
     }
 
     /**
@@ -29770,7 +30540,7 @@ class ElasticNet extends NativeObject
      */
     public function intercept(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2729, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2806, [$this]);
     }
 
     /**
@@ -29780,7 +30550,7 @@ class ElasticNet extends NativeObject
      */
     public function nonZeroCoefficients(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2730, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2807, [$this]);
     }
 
     /**
@@ -29790,7 +30560,7 @@ class ElasticNet extends NativeObject
      */
     public function fittedValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2731, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2808, [$this]);
     }
 
     /**
@@ -29800,7 +30570,7 @@ class ElasticNet extends NativeObject
      */
     public function residuals(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2732, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2809, [$this]);
     }
 
     /**
@@ -29810,7 +30580,7 @@ class ElasticNet extends NativeObject
      */
     public function rSquared(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2733, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2810, [$this]);
     }
 
     /**
@@ -29820,7 +30590,7 @@ class ElasticNet extends NativeObject
      */
     public function rmse(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2734, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2811, [$this]);
     }
 
     /**
@@ -29830,7 +30600,7 @@ class ElasticNet extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2735, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2812, [$this]);
     }
 
     /**
@@ -29838,7 +30608,7 @@ class ElasticNet extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2736, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2813, [$this]);
     }
 
     /**
@@ -29849,7 +30619,7 @@ class ElasticNet extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2737, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2814, [$this, $newdata]);
     }
 
     /**
@@ -29862,7 +30632,7 @@ class ElasticNet extends NativeObject
      */
     public function plotCoefficientPath(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2738, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2815, [$this]);
     }
 
     /**
@@ -29875,7 +30645,7 @@ class ElasticNet extends NativeObject
      */
     public function plotCvCurve(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2739, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2816, [$this]);
     }
 
     /**
@@ -29885,7 +30655,7 @@ class ElasticNet extends NativeObject
      */
     public function plotPredictedVsActual(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2740, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2817, [$this]);
     }
 
     /**
@@ -29895,7 +30665,31 @@ class ElasticNet extends NativeObject
      */
     public function plotResidualsVsFitted(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2741, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2818, [$this]);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * Calls the C++ method `datamunge::ElasticNet::plot_residuals`.
+     *
+     * @return RPlot The plot.
+     */
+    public function plotResiduals(): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(2819, [$this]);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * Calls the C++ method `datamunge::ElasticNet::plot_diagnostics`.
+     *
+     * @return RLayout The layout of the standard figures.
+     */
+    public function plotDiagnostics(): RLayout
+    {
+        return \Datamunge\Rosetta\Runtime::call(2820, [$this]);
     }
 }
 
@@ -29922,7 +30716,7 @@ class Ridge extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, float $lambda = -1.0, int $nLambda = 100, int $cvFolds = 5, bool $standardize = true, int $seed = 42)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2764, false, [...\array_slice([$data, $formula, $lambda, $nLambda, $cvFolds, $standardize, $seed], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2845, false, [...\array_slice([$data, $formula, $lambda, $nLambda, $cvFolds, $standardize, $seed], 0, \func_num_args())]);
     }
 
     /**
@@ -29932,7 +30726,7 @@ class Ridge extends NativeObject
      */
     public function formulaText(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2743, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2822, [$this]);
     }
 
     /**
@@ -29942,7 +30736,7 @@ class Ridge extends NativeObject
      */
     public function hasIntercept(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(2744, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2823, [$this]);
     }
 
     /**
@@ -29952,7 +30746,7 @@ class Ridge extends NativeObject
      */
     public function predictorNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2745, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2824, [$this]);
     }
 
     /**
@@ -29962,7 +30756,7 @@ class Ridge extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2746, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2825, [$this]);
     }
 
     /**
@@ -29972,7 +30766,7 @@ class Ridge extends NativeObject
      */
     public function lambda(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2747, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2826, [$this]);
     }
 
     /**
@@ -29982,7 +30776,7 @@ class Ridge extends NativeObject
      */
     public function lambdaWasSelected(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(2748, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2827, [$this]);
     }
 
     /**
@@ -29992,7 +30786,7 @@ class Ridge extends NativeObject
      */
     public function lambdaPath(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2749, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2828, [$this]);
     }
 
     /**
@@ -30002,7 +30796,7 @@ class Ridge extends NativeObject
      */
     public function cvMeanSquaredError(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2750, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2829, [$this]);
     }
 
     /**
@@ -30012,7 +30806,7 @@ class Ridge extends NativeObject
      */
     public function coefficients(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2751, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2830, [$this]);
     }
 
     /**
@@ -30022,7 +30816,7 @@ class Ridge extends NativeObject
      */
     public function intercept(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2752, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2831, [$this]);
     }
 
     /**
@@ -30032,7 +30826,7 @@ class Ridge extends NativeObject
      */
     public function fittedValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2753, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2832, [$this]);
     }
 
     /**
@@ -30042,7 +30836,7 @@ class Ridge extends NativeObject
      */
     public function residuals(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2754, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2833, [$this]);
     }
 
     /**
@@ -30052,7 +30846,7 @@ class Ridge extends NativeObject
      */
     public function rSquared(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2755, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2834, [$this]);
     }
 
     /**
@@ -30062,7 +30856,7 @@ class Ridge extends NativeObject
      */
     public function rmse(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2756, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2835, [$this]);
     }
 
     /**
@@ -30072,7 +30866,7 @@ class Ridge extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2757, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2836, [$this]);
     }
 
     /**
@@ -30080,7 +30874,7 @@ class Ridge extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2758, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2837, [$this]);
     }
 
     /**
@@ -30091,7 +30885,7 @@ class Ridge extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2759, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2838, [$this, $newdata]);
     }
 
     /**
@@ -30101,7 +30895,7 @@ class Ridge extends NativeObject
      */
     public function plotCoefficientPath(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2760, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2839, [$this]);
     }
 
     /**
@@ -30111,7 +30905,7 @@ class Ridge extends NativeObject
      */
     public function plotCvCurve(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2761, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2840, [$this]);
     }
 
     /**
@@ -30121,7 +30915,7 @@ class Ridge extends NativeObject
      */
     public function plotPredictedVsActual(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2762, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2841, [$this]);
     }
 
     /**
@@ -30131,7 +30925,31 @@ class Ridge extends NativeObject
      */
     public function plotResidualsVsFitted(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2763, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2842, [$this]);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * Calls the C++ method `datamunge::Ridge::plot_residuals`.
+     *
+     * @return RPlot The plot.
+     */
+    public function plotResiduals(): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(2843, [$this]);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * Calls the C++ method `datamunge::Ridge::plot_diagnostics`.
+     *
+     * @return RLayout The layout of the standard figures.
+     */
+    public function plotDiagnostics(): RLayout
+    {
+        return \Datamunge\Rosetta\Runtime::call(2844, [$this]);
     }
 }
 
@@ -30159,7 +30977,7 @@ class Lasso extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, float $lambda = -1.0, int $nLambda = 100, int $cvFolds = 5, bool $standardize = true, int $seed = 42)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2787, false, [...\array_slice([$data, $formula, $lambda, $nLambda, $cvFolds, $standardize, $seed], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2870, false, [...\array_slice([$data, $formula, $lambda, $nLambda, $cvFolds, $standardize, $seed], 0, \func_num_args())]);
     }
 
     /**
@@ -30169,7 +30987,7 @@ class Lasso extends NativeObject
      */
     public function formulaText(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2765, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2846, [$this]);
     }
 
     /**
@@ -30179,7 +30997,7 @@ class Lasso extends NativeObject
      */
     public function hasIntercept(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(2766, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2847, [$this]);
     }
 
     /**
@@ -30189,7 +31007,7 @@ class Lasso extends NativeObject
      */
     public function predictorNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2767, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2848, [$this]);
     }
 
     /**
@@ -30199,7 +31017,7 @@ class Lasso extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2768, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2849, [$this]);
     }
 
     /**
@@ -30209,7 +31027,7 @@ class Lasso extends NativeObject
      */
     public function lambda(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2769, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2850, [$this]);
     }
 
     /**
@@ -30219,7 +31037,7 @@ class Lasso extends NativeObject
      */
     public function lambdaWasSelected(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(2770, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2851, [$this]);
     }
 
     /**
@@ -30229,7 +31047,7 @@ class Lasso extends NativeObject
      */
     public function lambdaPath(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2771, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2852, [$this]);
     }
 
     /**
@@ -30239,7 +31057,7 @@ class Lasso extends NativeObject
      */
     public function cvMeanSquaredError(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2772, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2853, [$this]);
     }
 
     /**
@@ -30249,7 +31067,7 @@ class Lasso extends NativeObject
      */
     public function coefficients(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2773, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2854, [$this]);
     }
 
     /**
@@ -30259,7 +31077,7 @@ class Lasso extends NativeObject
      */
     public function intercept(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2774, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2855, [$this]);
     }
 
     /**
@@ -30269,7 +31087,7 @@ class Lasso extends NativeObject
      */
     public function nonZeroCoefficients(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2775, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2856, [$this]);
     }
 
     /**
@@ -30279,7 +31097,7 @@ class Lasso extends NativeObject
      */
     public function fittedValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2776, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2857, [$this]);
     }
 
     /**
@@ -30289,7 +31107,7 @@ class Lasso extends NativeObject
      */
     public function residuals(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2777, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2858, [$this]);
     }
 
     /**
@@ -30299,7 +31117,7 @@ class Lasso extends NativeObject
      */
     public function rSquared(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2778, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2859, [$this]);
     }
 
     /**
@@ -30309,7 +31127,7 @@ class Lasso extends NativeObject
      */
     public function rmse(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2779, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2860, [$this]);
     }
 
     /**
@@ -30319,7 +31137,7 @@ class Lasso extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2780, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2861, [$this]);
     }
 
     /**
@@ -30327,7 +31145,7 @@ class Lasso extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2781, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2862, [$this]);
     }
 
     /**
@@ -30338,7 +31156,7 @@ class Lasso extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2782, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2863, [$this, $newdata]);
     }
 
     /**
@@ -30348,7 +31166,7 @@ class Lasso extends NativeObject
      */
     public function plotCoefficientPath(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2783, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2864, [$this]);
     }
 
     /**
@@ -30358,7 +31176,7 @@ class Lasso extends NativeObject
      */
     public function plotCvCurve(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2784, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2865, [$this]);
     }
 
     /**
@@ -30368,7 +31186,7 @@ class Lasso extends NativeObject
      */
     public function plotPredictedVsActual(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2785, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2866, [$this]);
     }
 
     /**
@@ -30378,7 +31196,31 @@ class Lasso extends NativeObject
      */
     public function plotResidualsVsFitted(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2786, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2867, [$this]);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * Calls the C++ method `datamunge::Lasso::plot_residuals`.
+     *
+     * @return RPlot The plot.
+     */
+    public function plotResiduals(): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(2868, [$this]);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * Calls the C++ method `datamunge::Lasso::plot_diagnostics`.
+     *
+     * @return RLayout The layout of the standard figures.
+     */
+    public function plotDiagnostics(): RLayout
+    {
+        return \Datamunge\Rosetta\Runtime::call(2869, [$this]);
     }
 }
 
@@ -30405,7 +31247,7 @@ class KnnClassifier extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, int $k = 5, string $metric = 'euclidean', bool $weighted = false, bool $standardize = true)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2800, false, [...\array_slice([$data, $formula, $k, $metric, $weighted, $standardize], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2884, false, [...\array_slice([$data, $formula, $k, $metric, $weighted, $standardize], 0, \func_num_args())]);
     }
 
     /**
@@ -30415,7 +31257,7 @@ class KnnClassifier extends NativeObject
      */
     public function classes(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2788, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2871, [$this]);
     }
 
     /**
@@ -30425,7 +31267,7 @@ class KnnClassifier extends NativeObject
      */
     public function predictorNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2789, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2872, [$this]);
     }
 
     /**
@@ -30435,7 +31277,7 @@ class KnnClassifier extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2790, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2873, [$this]);
     }
 
     /**
@@ -30445,7 +31287,7 @@ class KnnClassifier extends NativeObject
      */
     public function k(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2791, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2874, [$this]);
     }
 
     /**
@@ -30455,7 +31297,7 @@ class KnnClassifier extends NativeObject
      */
     public function trainingAccuracy(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2792, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2875, [$this]);
     }
 
     /**
@@ -30467,7 +31309,7 @@ class KnnClassifier extends NativeObject
      */
     public function confusionMatrix(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2793, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2876, [$this]);
     }
 
     /**
@@ -30477,7 +31319,7 @@ class KnnClassifier extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2794, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2877, [$this]);
     }
 
     /**
@@ -30485,7 +31327,7 @@ class KnnClassifier extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2795, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2878, [$this]);
     }
 
     /**
@@ -30496,7 +31338,7 @@ class KnnClassifier extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2796, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2879, [$this, $newdata]);
     }
 
     /**
@@ -30509,7 +31351,7 @@ class KnnClassifier extends NativeObject
      */
     public function predictFrame(DataFrame $newdata): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2797, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2880, [$this, $newdata]);
     }
 
     /**
@@ -30525,7 +31367,7 @@ class KnnClassifier extends NativeObject
      */
     public function plotClassification(DataFrame $data, string $xFeature, string $yFeature): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2798, [$this, $data, $xFeature, $yFeature]);
+        return \Datamunge\Rosetta\Runtime::call(2881, [$this, $data, $xFeature, $yFeature]);
     }
 
     /**
@@ -30542,7 +31384,20 @@ class KnnClassifier extends NativeObject
      */
     public function plotDecisionRegions(string $xFeature, string $yFeature, int $gridResolution = 60): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2799, [$this, ...\array_slice([$xFeature, $yFeature, $gridResolution], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2882, [$this, ...\array_slice([$xFeature, $yFeature, $gridResolution], 0, \func_num_args())]);
+    }
+
+    /**
+     * The model's standard diagnostic panel: the training confusion matrix and the
+     * model's other standard figures (see the core model's plot_diagnostics()).
+     *
+     * Calls the C++ method `datamunge::KNNClassifier::plot_diagnostics`.
+     *
+     * @return RLayout The layout.
+     */
+    public function plotDiagnostics(): RLayout
+    {
+        return \Datamunge\Rosetta\Runtime::call(2883, [$this]);
     }
 }
 
@@ -30568,7 +31423,7 @@ class KnnRegressor extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, int $k = 5, string $metric = 'euclidean', bool $weighted = false, bool $standardize = true)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2812, false, [...\array_slice([$data, $formula, $k, $metric, $weighted, $standardize], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2898, false, [...\array_slice([$data, $formula, $k, $metric, $weighted, $standardize], 0, \func_num_args())]);
     }
 
     /**
@@ -30578,7 +31433,7 @@ class KnnRegressor extends NativeObject
      */
     public function predictorNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2801, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2885, [$this]);
     }
 
     /**
@@ -30588,7 +31443,7 @@ class KnnRegressor extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2802, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2886, [$this]);
     }
 
     /**
@@ -30598,7 +31453,7 @@ class KnnRegressor extends NativeObject
      */
     public function k(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2803, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2887, [$this]);
     }
 
     /**
@@ -30608,7 +31463,7 @@ class KnnRegressor extends NativeObject
      */
     public function fittedValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2804, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2888, [$this]);
     }
 
     /**
@@ -30618,7 +31473,7 @@ class KnnRegressor extends NativeObject
      */
     public function rSquared(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2805, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2889, [$this]);
     }
 
     /**
@@ -30628,7 +31483,7 @@ class KnnRegressor extends NativeObject
      */
     public function rmse(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2806, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2890, [$this]);
     }
 
     /**
@@ -30638,7 +31493,7 @@ class KnnRegressor extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2807, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2891, [$this]);
     }
 
     /**
@@ -30646,7 +31501,7 @@ class KnnRegressor extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2808, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2892, [$this]);
     }
 
     /**
@@ -30657,7 +31512,7 @@ class KnnRegressor extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2809, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2893, [$this, $newdata]);
     }
 
     /**
@@ -30667,7 +31522,7 @@ class KnnRegressor extends NativeObject
      */
     public function plotPredictedVsActual(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2810, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2894, [$this]);
     }
 
     /**
@@ -30677,7 +31532,31 @@ class KnnRegressor extends NativeObject
      */
     public function plotResidualsVsFitted(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2811, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2895, [$this]);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * Calls the C++ method `datamunge::KNNRegressor::plot_residuals`.
+     *
+     * @return RPlot The plot.
+     */
+    public function plotResiduals(): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(2896, [$this]);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * Calls the C++ method `datamunge::KNNRegressor::plot_diagnostics`.
+     *
+     * @return RLayout The layout of the standard figures.
+     */
+    public function plotDiagnostics(): RLayout
+    {
+        return \Datamunge\Rosetta\Runtime::call(2897, [$this]);
     }
 }
 
@@ -30712,7 +31591,7 @@ class KMeans extends NativeObject
      */
     public function __construct(DataFrame $data, array|string $featureColumns, int $nClusters = 8, int $maxIterations = 300, int $nInit = 10, float $tolerance = 0.0001, int $seed = 42)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2823, false, [...\array_slice([$data, $featureColumns, $nClusters, $maxIterations, $nInit, $tolerance, $seed], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2909, false, [...\array_slice([$data, $featureColumns, $nClusters, $maxIterations, $nInit, $tolerance, $seed], 0, \func_num_args())]);
     }
 
     /**
@@ -30722,7 +31601,7 @@ class KMeans extends NativeObject
      */
     public function featureNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2813, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2899, [$this]);
     }
 
     /**
@@ -30732,7 +31611,7 @@ class KMeans extends NativeObject
      */
     public function nClusters(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2814, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2900, [$this]);
     }
 
     /**
@@ -30742,7 +31621,7 @@ class KMeans extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2815, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2901, [$this]);
     }
 
     /**
@@ -30752,7 +31631,7 @@ class KMeans extends NativeObject
      */
     public function iterationsUsed(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2816, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2902, [$this]);
     }
 
     /**
@@ -30762,7 +31641,7 @@ class KMeans extends NativeObject
      */
     public function labels(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2817, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2903, [$this]);
     }
 
     /**
@@ -30772,7 +31651,7 @@ class KMeans extends NativeObject
      */
     public function inertia(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2818, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2904, [$this]);
     }
 
     /**
@@ -30785,7 +31664,7 @@ class KMeans extends NativeObject
      */
     public function clusterCenter(int $clusterIndex): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2819, [$this, $clusterIndex]);
+        return \Datamunge\Rosetta\Runtime::call(2905, [$this, $clusterIndex]);
     }
 
     /**
@@ -30796,7 +31675,7 @@ class KMeans extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2820, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2906, [$this, $newdata]);
     }
 
     /**
@@ -30806,7 +31685,7 @@ class KMeans extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2821, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2907, [$this]);
     }
 
     /**
@@ -30814,7 +31693,7 @@ class KMeans extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2822, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2908, [$this]);
     }
 }
 
@@ -30844,7 +31723,7 @@ class Pca extends NativeObject
      */
     public function __construct(DataFrame $data, array|string $featureColumns, bool $center = true, bool $scale = true)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2840, false, [...\array_slice([$data, $featureColumns, $center, $scale], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2926, false, [...\array_slice([$data, $featureColumns, $center, $scale], 0, \func_num_args())]);
     }
 
     /**
@@ -30854,7 +31733,7 @@ class Pca extends NativeObject
      */
     public function featureNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2824, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2910, [$this]);
     }
 
     /**
@@ -30864,7 +31743,7 @@ class Pca extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2825, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2911, [$this]);
     }
 
     /**
@@ -30874,7 +31753,7 @@ class Pca extends NativeObject
      */
     public function numComponents(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2826, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2912, [$this]);
     }
 
     /**
@@ -30888,7 +31767,7 @@ class Pca extends NativeObject
      */
     public function keptRowIndices(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2827, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2913, [$this]);
     }
 
     /**
@@ -30898,7 +31777,7 @@ class Pca extends NativeObject
      */
     public function explainedVariance(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2828, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2914, [$this]);
     }
 
     /**
@@ -30908,7 +31787,7 @@ class Pca extends NativeObject
      */
     public function explainedVarianceRatio(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2829, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2915, [$this]);
     }
 
     /**
@@ -30918,7 +31797,7 @@ class Pca extends NativeObject
      */
     public function cumulativeExplainedVarianceRatio(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2830, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2916, [$this]);
     }
 
     /**
@@ -30929,7 +31808,7 @@ class Pca extends NativeObject
      */
     public function componentLoadings(int $componentIndex): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2831, [$this, $componentIndex]);
+        return \Datamunge\Rosetta\Runtime::call(2917, [$this, $componentIndex]);
     }
 
     /**
@@ -30940,7 +31819,7 @@ class Pca extends NativeObject
      */
     public function componentScores(int $componentIndex): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2832, [$this, $componentIndex]);
+        return \Datamunge\Rosetta\Runtime::call(2918, [$this, $componentIndex]);
     }
 
     /**
@@ -30953,7 +31832,7 @@ class Pca extends NativeObject
      */
     public function scoresFrame(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2833, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2919, [$this]);
     }
 
     /**
@@ -30967,7 +31846,7 @@ class Pca extends NativeObject
      */
     public function transform(DataFrame $newdata): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2834, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(2920, [$this, $newdata]);
     }
 
     /**
@@ -30977,7 +31856,7 @@ class Pca extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2835, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2921, [$this]);
     }
 
     /**
@@ -30985,7 +31864,7 @@ class Pca extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2836, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2922, [$this]);
     }
 
     /**
@@ -31001,7 +31880,7 @@ class Pca extends NativeObject
      */
     public function plotScores(int $componentX = 0, int $componentY = 1): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2837, [$this, ...\array_slice([$componentX, $componentY], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2923, [$this, ...\array_slice([$componentX, $componentY], 0, \func_num_args())]);
     }
 
     /**
@@ -31019,7 +31898,7 @@ class Pca extends NativeObject
      */
     public function plotScoresGrouped(array $groupLabels, int $componentX = 0, int $componentY = 1): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2838, [$this, ...\array_slice([$groupLabels, $componentX, $componentY], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2924, [$this, ...\array_slice([$groupLabels, $componentX, $componentY], 0, \func_num_args())]);
     }
 
     /**
@@ -31031,7 +31910,7 @@ class Pca extends NativeObject
      */
     public function plotScree(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2839, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2925, [$this]);
     }
 }
 
@@ -31062,7 +31941,7 @@ class Mds extends NativeObject
      */
     public function __construct(DataFrame $data, array|string $featureColumns, int $nComponents = 2, string $metric = 'euclidean')
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2853, false, [...\array_slice([$data, $featureColumns, $nComponents, $metric], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2939, false, [...\array_slice([$data, $featureColumns, $nComponents, $metric], 0, \func_num_args())]);
     }
 
     /**
@@ -31072,7 +31951,7 @@ class Mds extends NativeObject
      */
     public function featureNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2841, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2927, [$this]);
     }
 
     /**
@@ -31082,7 +31961,7 @@ class Mds extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2842, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2928, [$this]);
     }
 
     /**
@@ -31092,7 +31971,7 @@ class Mds extends NativeObject
      */
     public function nComponents(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2843, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2929, [$this]);
     }
 
     /**
@@ -31106,7 +31985,7 @@ class Mds extends NativeObject
      */
     public function keptRowIndices(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2844, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2930, [$this]);
     }
 
     /**
@@ -31116,7 +31995,7 @@ class Mds extends NativeObject
      */
     public function eigenvalues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2845, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2931, [$this]);
     }
 
     /**
@@ -31126,7 +32005,7 @@ class Mds extends NativeObject
      */
     public function goodnessOfFit(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2846, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2932, [$this]);
     }
 
     /**
@@ -31137,7 +32016,7 @@ class Mds extends NativeObject
      */
     public function dimension(int $index): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2847, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(2933, [$this, $index]);
     }
 
     /**
@@ -31150,7 +32029,7 @@ class Mds extends NativeObject
      */
     public function embeddingFrame(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2848, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2934, [$this]);
     }
 
     /**
@@ -31160,7 +32039,7 @@ class Mds extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2849, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2935, [$this]);
     }
 
     /**
@@ -31168,7 +32047,7 @@ class Mds extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2850, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2936, [$this]);
     }
 
     /**
@@ -31184,7 +32063,7 @@ class Mds extends NativeObject
      */
     public function plotEmbedding(int $dimensionX = 0, int $dimensionY = 1): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2851, [$this, ...\array_slice([$dimensionX, $dimensionY], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2937, [$this, ...\array_slice([$dimensionX, $dimensionY], 0, \func_num_args())]);
     }
 
     /**
@@ -31202,7 +32081,7 @@ class Mds extends NativeObject
      */
     public function plotEmbeddingGrouped(array $groupLabels, int $dimensionX = 0, int $dimensionY = 1): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2852, [$this, ...\array_slice([$groupLabels, $dimensionX, $dimensionY], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2938, [$this, ...\array_slice([$groupLabels, $dimensionX, $dimensionY], 0, \func_num_args())]);
     }
 }
 
@@ -31233,7 +32112,7 @@ class Isomap extends NativeObject
      */
     public function __construct(DataFrame $data, array|string $featureColumns, int $nComponents = 2, int $nNeighbors = 10, string $metric = 'euclidean')
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2866, false, [...\array_slice([$data, $featureColumns, $nComponents, $nNeighbors, $metric], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2952, false, [...\array_slice([$data, $featureColumns, $nComponents, $nNeighbors, $metric], 0, \func_num_args())]);
     }
 
     /**
@@ -31243,7 +32122,7 @@ class Isomap extends NativeObject
      */
     public function featureNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2854, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2940, [$this]);
     }
 
     /**
@@ -31253,7 +32132,7 @@ class Isomap extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2855, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2941, [$this]);
     }
 
     /**
@@ -31263,7 +32142,7 @@ class Isomap extends NativeObject
      */
     public function nComponents(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2856, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2942, [$this]);
     }
 
     /**
@@ -31273,7 +32152,7 @@ class Isomap extends NativeObject
      */
     public function keptRowIndices(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2857, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2943, [$this]);
     }
 
     /**
@@ -31283,7 +32162,7 @@ class Isomap extends NativeObject
      */
     public function eigenvalues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2858, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2944, [$this]);
     }
 
     /**
@@ -31293,7 +32172,7 @@ class Isomap extends NativeObject
      */
     public function goodnessOfFit(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2859, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2945, [$this]);
     }
 
     /**
@@ -31304,7 +32183,7 @@ class Isomap extends NativeObject
      */
     public function dimension(int $index): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2860, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(2946, [$this, $index]);
     }
 
     /**
@@ -31317,7 +32196,7 @@ class Isomap extends NativeObject
      */
     public function embeddingFrame(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2861, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2947, [$this]);
     }
 
     /**
@@ -31327,7 +32206,7 @@ class Isomap extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2862, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2948, [$this]);
     }
 
     /**
@@ -31335,7 +32214,7 @@ class Isomap extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2863, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2949, [$this]);
     }
 
     /**
@@ -31349,7 +32228,7 @@ class Isomap extends NativeObject
      */
     public function plotEmbedding(int $dimensionX = 0, int $dimensionY = 1): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2864, [$this, ...\array_slice([$dimensionX, $dimensionY], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2950, [$this, ...\array_slice([$dimensionX, $dimensionY], 0, \func_num_args())]);
     }
 
     /**
@@ -31364,7 +32243,7 @@ class Isomap extends NativeObject
      */
     public function plotEmbeddingGrouped(array $groupLabels, int $dimensionX = 0, int $dimensionY = 1): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2865, [$this, ...\array_slice([$groupLabels, $dimensionX, $dimensionY], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2951, [$this, ...\array_slice([$groupLabels, $dimensionX, $dimensionY], 0, \func_num_args())]);
     }
 }
 
@@ -31396,7 +32275,7 @@ class Lle extends NativeObject
      */
     public function __construct(DataFrame $data, array|string $featureColumns, int $nComponents = 2, int $nNeighbors = 10, float $regularization = 0.001, string $metric = 'euclidean')
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2878, false, [...\array_slice([$data, $featureColumns, $nComponents, $nNeighbors, $regularization, $metric], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2964, false, [...\array_slice([$data, $featureColumns, $nComponents, $nNeighbors, $regularization, $metric], 0, \func_num_args())]);
     }
 
     /**
@@ -31406,7 +32285,7 @@ class Lle extends NativeObject
      */
     public function featureNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2867, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2953, [$this]);
     }
 
     /**
@@ -31416,7 +32295,7 @@ class Lle extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2868, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2954, [$this]);
     }
 
     /**
@@ -31426,7 +32305,7 @@ class Lle extends NativeObject
      */
     public function nComponents(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2869, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2955, [$this]);
     }
 
     /**
@@ -31436,7 +32315,7 @@ class Lle extends NativeObject
      */
     public function keptRowIndices(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2870, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2956, [$this]);
     }
 
     /**
@@ -31446,7 +32325,7 @@ class Lle extends NativeObject
      */
     public function eigenvalues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2871, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2957, [$this]);
     }
 
     /**
@@ -31457,7 +32336,7 @@ class Lle extends NativeObject
      */
     public function dimension(int $index): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2872, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(2958, [$this, $index]);
     }
 
     /**
@@ -31467,7 +32346,7 @@ class Lle extends NativeObject
      */
     public function embeddingFrame(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2873, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2959, [$this]);
     }
 
     /**
@@ -31477,7 +32356,7 @@ class Lle extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2874, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2960, [$this]);
     }
 
     /**
@@ -31485,7 +32364,7 @@ class Lle extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2875, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2961, [$this]);
     }
 
     /**
@@ -31499,7 +32378,7 @@ class Lle extends NativeObject
      */
     public function plotEmbedding(int $dimensionX = 0, int $dimensionY = 1): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2876, [$this, ...\array_slice([$dimensionX, $dimensionY], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2962, [$this, ...\array_slice([$dimensionX, $dimensionY], 0, \func_num_args())]);
     }
 
     /**
@@ -31514,7 +32393,7 @@ class Lle extends NativeObject
      */
     public function plotEmbeddingGrouped(array $groupLabels, int $dimensionX = 0, int $dimensionY = 1): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2877, [$this, ...\array_slice([$groupLabels, $dimensionX, $dimensionY], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2963, [$this, ...\array_slice([$groupLabels, $dimensionX, $dimensionY], 0, \func_num_args())]);
     }
 }
 
@@ -31553,7 +32432,7 @@ class Tsne extends NativeObject
      */
     public function __construct(DataFrame $data, array|string $featureColumns, int $nComponents = 2, float $perplexity = 3e+01, int $maxIterations = 1000, float $learningRate = 2e+02, float $earlyExaggeration = 12.0, int $earlyExaggerationIterations = 250, float $initialMomentum = 0.5, float $finalMomentum = 0.8, int $momentumSwitchIteration = 250, string $metric = 'euclidean', int $seed = 42)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2890, false, [...\array_slice([$data, $featureColumns, $nComponents, $perplexity, $maxIterations, $learningRate, $earlyExaggeration, $earlyExaggerationIterations, $initialMomentum, $finalMomentum, $momentumSwitchIteration, $metric, $seed], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2976, false, [...\array_slice([$data, $featureColumns, $nComponents, $perplexity, $maxIterations, $learningRate, $earlyExaggeration, $earlyExaggerationIterations, $initialMomentum, $finalMomentum, $momentumSwitchIteration, $metric, $seed], 0, \func_num_args())]);
     }
 
     /**
@@ -31563,7 +32442,7 @@ class Tsne extends NativeObject
      */
     public function featureNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2879, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2965, [$this]);
     }
 
     /**
@@ -31573,7 +32452,7 @@ class Tsne extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2880, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2966, [$this]);
     }
 
     /**
@@ -31583,7 +32462,7 @@ class Tsne extends NativeObject
      */
     public function nComponents(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2881, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2967, [$this]);
     }
 
     /**
@@ -31593,7 +32472,7 @@ class Tsne extends NativeObject
      */
     public function keptRowIndices(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2882, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2968, [$this]);
     }
 
     /**
@@ -31606,7 +32485,7 @@ class Tsne extends NativeObject
      */
     public function achievedPerplexity(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2883, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2969, [$this]);
     }
 
     /**
@@ -31617,7 +32496,7 @@ class Tsne extends NativeObject
      */
     public function dimension(int $index): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2884, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(2970, [$this, $index]);
     }
 
     /**
@@ -31627,7 +32506,7 @@ class Tsne extends NativeObject
      */
     public function embeddingFrame(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2885, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2971, [$this]);
     }
 
     /**
@@ -31637,7 +32516,7 @@ class Tsne extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2886, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2972, [$this]);
     }
 
     /**
@@ -31645,7 +32524,7 @@ class Tsne extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2887, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2973, [$this]);
     }
 
     /**
@@ -31659,7 +32538,7 @@ class Tsne extends NativeObject
      */
     public function plotEmbedding(int $dimensionX = 0, int $dimensionY = 1): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2888, [$this, ...\array_slice([$dimensionX, $dimensionY], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2974, [$this, ...\array_slice([$dimensionX, $dimensionY], 0, \func_num_args())]);
     }
 
     /**
@@ -31674,7 +32553,7 @@ class Tsne extends NativeObject
      */
     public function plotEmbeddingGrouped(array $groupLabels, int $dimensionX = 0, int $dimensionY = 1): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2889, [$this, ...\array_slice([$groupLabels, $dimensionX, $dimensionY], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2975, [$this, ...\array_slice([$groupLabels, $dimensionX, $dimensionY], 0, \func_num_args())]);
     }
 }
 
@@ -31706,7 +32585,7 @@ class LaplacianEigenmaps extends NativeObject
      */
     public function __construct(DataFrame $data, array|string $featureColumns, int $nComponents = 2, int $nNeighbors = 10, float $heatKernelT = 1.0)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2902, false, [...\array_slice([$data, $featureColumns, $nComponents, $nNeighbors, $heatKernelT], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 2988, false, [...\array_slice([$data, $featureColumns, $nComponents, $nNeighbors, $heatKernelT], 0, \func_num_args())]);
     }
 
     /**
@@ -31716,7 +32595,7 @@ class LaplacianEigenmaps extends NativeObject
      */
     public function featureNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2891, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2977, [$this]);
     }
 
     /**
@@ -31726,7 +32605,7 @@ class LaplacianEigenmaps extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2892, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2978, [$this]);
     }
 
     /**
@@ -31736,7 +32615,7 @@ class LaplacianEigenmaps extends NativeObject
      */
     public function nComponents(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2893, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2979, [$this]);
     }
 
     /**
@@ -31746,7 +32625,7 @@ class LaplacianEigenmaps extends NativeObject
      */
     public function keptRowIndices(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2894, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2980, [$this]);
     }
 
     /**
@@ -31756,7 +32635,7 @@ class LaplacianEigenmaps extends NativeObject
      */
     public function eigenvalues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2895, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2981, [$this]);
     }
 
     /**
@@ -31767,7 +32646,7 @@ class LaplacianEigenmaps extends NativeObject
      */
     public function dimension(int $index): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2896, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(2982, [$this, $index]);
     }
 
     /**
@@ -31777,7 +32656,7 @@ class LaplacianEigenmaps extends NativeObject
      */
     public function embeddingFrame(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2897, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2983, [$this]);
     }
 
     /**
@@ -31787,7 +32666,7 @@ class LaplacianEigenmaps extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2898, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2984, [$this]);
     }
 
     /**
@@ -31795,7 +32674,7 @@ class LaplacianEigenmaps extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2899, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2985, [$this]);
     }
 
     /**
@@ -31809,7 +32688,7 @@ class LaplacianEigenmaps extends NativeObject
      */
     public function plotEmbedding(int $dimensionX = 0, int $dimensionY = 1): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2900, [$this, ...\array_slice([$dimensionX, $dimensionY], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2986, [$this, ...\array_slice([$dimensionX, $dimensionY], 0, \func_num_args())]);
     }
 
     /**
@@ -31824,7 +32703,7 @@ class LaplacianEigenmaps extends NativeObject
      */
     public function plotEmbeddingGrouped(array $groupLabels, int $dimensionX = 0, int $dimensionY = 1): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2901, [$this, ...\array_slice([$groupLabels, $dimensionX, $dimensionY], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2987, [$this, ...\array_slice([$groupLabels, $dimensionX, $dimensionY], 0, \func_num_args())]);
     }
 }
 
@@ -31857,7 +32736,7 @@ class DiffusionMaps extends NativeObject
      */
     public function __construct(DataFrame $data, array|string $featureColumns, int $nComponents = 2, float $heatKernelEpsilon = 1.0, float $alpha = 0.5, float $diffusionTime = 1.0)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2914, false, [...\array_slice([$data, $featureColumns, $nComponents, $heatKernelEpsilon, $alpha, $diffusionTime], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3000, false, [...\array_slice([$data, $featureColumns, $nComponents, $heatKernelEpsilon, $alpha, $diffusionTime], 0, \func_num_args())]);
     }
 
     /**
@@ -31867,7 +32746,7 @@ class DiffusionMaps extends NativeObject
      */
     public function featureNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2903, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2989, [$this]);
     }
 
     /**
@@ -31877,7 +32756,7 @@ class DiffusionMaps extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2904, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2990, [$this]);
     }
 
     /**
@@ -31887,7 +32766,7 @@ class DiffusionMaps extends NativeObject
      */
     public function nComponents(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2905, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2991, [$this]);
     }
 
     /**
@@ -31897,7 +32776,7 @@ class DiffusionMaps extends NativeObject
      */
     public function keptRowIndices(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2906, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2992, [$this]);
     }
 
     /**
@@ -31907,7 +32786,7 @@ class DiffusionMaps extends NativeObject
      */
     public function eigenvalues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2907, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2993, [$this]);
     }
 
     /**
@@ -31918,7 +32797,7 @@ class DiffusionMaps extends NativeObject
      */
     public function dimension(int $index): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2908, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(2994, [$this, $index]);
     }
 
     /**
@@ -31928,7 +32807,7 @@ class DiffusionMaps extends NativeObject
      */
     public function embeddingFrame(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2909, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2995, [$this]);
     }
 
     /**
@@ -31938,7 +32817,7 @@ class DiffusionMaps extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2910, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(2996, [$this]);
     }
 
     /**
@@ -31946,7 +32825,7 @@ class DiffusionMaps extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2911, [$this]);
+        \Datamunge\Rosetta\Runtime::call(2997, [$this]);
     }
 
     /**
@@ -31960,7 +32839,7 @@ class DiffusionMaps extends NativeObject
      */
     public function plotEmbedding(int $dimensionX = 0, int $dimensionY = 1): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2912, [$this, ...\array_slice([$dimensionX, $dimensionY], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2998, [$this, ...\array_slice([$dimensionX, $dimensionY], 0, \func_num_args())]);
     }
 
     /**
@@ -31975,7 +32854,7 @@ class DiffusionMaps extends NativeObject
      */
     public function plotEmbeddingGrouped(array $groupLabels, int $dimensionX = 0, int $dimensionY = 1): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2913, [$this, ...\array_slice([$groupLabels, $dimensionX, $dimensionY], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(2999, [$this, ...\array_slice([$groupLabels, $dimensionX, $dimensionY], 0, \func_num_args())]);
     }
 }
 
@@ -32008,7 +32887,7 @@ class KernelPca extends NativeObject
      */
     public function __construct(DataFrame $data, array|string $featureColumns, int $nComponents = 2, string $kernel = 'rbf', float $gamma = 1.0, float $degree = 3.0, float $coef0 = 1.0)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2926, false, [...\array_slice([$data, $featureColumns, $nComponents, $kernel, $gamma, $degree, $coef0], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3012, false, [...\array_slice([$data, $featureColumns, $nComponents, $kernel, $gamma, $degree, $coef0], 0, \func_num_args())]);
     }
 
     /**
@@ -32018,7 +32897,7 @@ class KernelPca extends NativeObject
      */
     public function featureNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2915, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3001, [$this]);
     }
 
     /**
@@ -32028,7 +32907,7 @@ class KernelPca extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2916, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3002, [$this]);
     }
 
     /**
@@ -32038,7 +32917,7 @@ class KernelPca extends NativeObject
      */
     public function nComponents(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2917, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3003, [$this]);
     }
 
     /**
@@ -32048,7 +32927,7 @@ class KernelPca extends NativeObject
      */
     public function keptRowIndices(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2918, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3004, [$this]);
     }
 
     /**
@@ -32058,7 +32937,7 @@ class KernelPca extends NativeObject
      */
     public function eigenvalues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2919, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3005, [$this]);
     }
 
     /**
@@ -32069,7 +32948,7 @@ class KernelPca extends NativeObject
      */
     public function dimension(int $index): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2920, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(3006, [$this, $index]);
     }
 
     /**
@@ -32079,7 +32958,7 @@ class KernelPca extends NativeObject
      */
     public function embeddingFrame(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2921, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3007, [$this]);
     }
 
     /**
@@ -32089,7 +32968,7 @@ class KernelPca extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2922, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3008, [$this]);
     }
 
     /**
@@ -32097,7 +32976,7 @@ class KernelPca extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2923, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3009, [$this]);
     }
 
     /**
@@ -32111,7 +32990,7 @@ class KernelPca extends NativeObject
      */
     public function plotEmbedding(int $dimensionX = 0, int $dimensionY = 1): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2924, [$this, ...\array_slice([$dimensionX, $dimensionY], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3010, [$this, ...\array_slice([$dimensionX, $dimensionY], 0, \func_num_args())]);
     }
 
     /**
@@ -32126,7 +33005,7 @@ class KernelPca extends NativeObject
      */
     public function plotEmbeddingGrouped(array $groupLabels, int $dimensionX = 0, int $dimensionY = 1): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2925, [$this, ...\array_slice([$groupLabels, $dimensionX, $dimensionY], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3011, [$this, ...\array_slice([$groupLabels, $dimensionX, $dimensionY], 0, \func_num_args())]);
     }
 }
 
@@ -32160,7 +33039,7 @@ class SammonMapping extends NativeObject
      */
     public function __construct(DataFrame $data, array|string $featureColumns, int $nComponents = 2, float $learningRate = 0.3, int $maxIterations = 500, float $tolerance = 1e-09, string $metric = 'euclidean', int $seed = 42)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2939, false, [...\array_slice([$data, $featureColumns, $nComponents, $learningRate, $maxIterations, $tolerance, $metric, $seed], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3025, false, [...\array_slice([$data, $featureColumns, $nComponents, $learningRate, $maxIterations, $tolerance, $metric, $seed], 0, \func_num_args())]);
     }
 
     /**
@@ -32170,7 +33049,7 @@ class SammonMapping extends NativeObject
      */
     public function featureNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2927, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3013, [$this]);
     }
 
     /**
@@ -32180,7 +33059,7 @@ class SammonMapping extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2928, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3014, [$this]);
     }
 
     /**
@@ -32190,7 +33069,7 @@ class SammonMapping extends NativeObject
      */
     public function nComponents(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2929, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3015, [$this]);
     }
 
     /**
@@ -32200,7 +33079,7 @@ class SammonMapping extends NativeObject
      */
     public function keptRowIndices(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2930, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3016, [$this]);
     }
 
     /**
@@ -32211,7 +33090,7 @@ class SammonMapping extends NativeObject
      */
     public function dimension(int $index): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2931, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(3017, [$this, $index]);
     }
 
     /**
@@ -32221,7 +33100,7 @@ class SammonMapping extends NativeObject
      */
     public function embeddingFrame(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2932, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3018, [$this]);
     }
 
     /**
@@ -32233,7 +33112,7 @@ class SammonMapping extends NativeObject
      */
     public function stress(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2933, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3019, [$this]);
     }
 
     /**
@@ -32243,7 +33122,7 @@ class SammonMapping extends NativeObject
      */
     public function iterationsRun(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2934, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3020, [$this]);
     }
 
     /**
@@ -32253,7 +33132,7 @@ class SammonMapping extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2935, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3021, [$this]);
     }
 
     /**
@@ -32261,7 +33140,7 @@ class SammonMapping extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2936, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3022, [$this]);
     }
 
     /**
@@ -32275,7 +33154,7 @@ class SammonMapping extends NativeObject
      */
     public function plotEmbedding(int $dimensionX = 0, int $dimensionY = 1): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2937, [$this, ...\array_slice([$dimensionX, $dimensionY], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3023, [$this, ...\array_slice([$dimensionX, $dimensionY], 0, \func_num_args())]);
     }
 
     /**
@@ -32290,7 +33169,7 @@ class SammonMapping extends NativeObject
      */
     public function plotEmbeddingGrouped(array $groupLabels, int $dimensionX = 0, int $dimensionY = 1): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2938, [$this, ...\array_slice([$groupLabels, $dimensionX, $dimensionY], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3024, [$this, ...\array_slice([$groupLabels, $dimensionX, $dimensionY], 0, \func_num_args())]);
     }
 }
 
@@ -32328,7 +33207,7 @@ class Umap extends NativeObject
      */
     public function __construct(DataFrame $data, array|string $featureColumns, int $nComponents = 2, int $nNeighbors = 15, float $minDist = 0.1, int $maxIterations = 500, float $learningRate = 1.0, float $negativeSampleRate = 5.0, string $metric = 'euclidean', int $seed = 42)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2952, false, [...\array_slice([$data, $featureColumns, $nComponents, $nNeighbors, $minDist, $maxIterations, $learningRate, $negativeSampleRate, $metric, $seed], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3038, false, [...\array_slice([$data, $featureColumns, $nComponents, $nNeighbors, $minDist, $maxIterations, $learningRate, $negativeSampleRate, $metric, $seed], 0, \func_num_args())]);
     }
 
     /**
@@ -32338,7 +33217,7 @@ class Umap extends NativeObject
      */
     public function featureNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2940, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3026, [$this]);
     }
 
     /**
@@ -32348,7 +33227,7 @@ class Umap extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2941, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3027, [$this]);
     }
 
     /**
@@ -32358,7 +33237,7 @@ class Umap extends NativeObject
      */
     public function nComponents(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2942, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3028, [$this]);
     }
 
     /**
@@ -32368,7 +33247,7 @@ class Umap extends NativeObject
      */
     public function keptRowIndices(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2943, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3029, [$this]);
     }
 
     /**
@@ -32379,7 +33258,7 @@ class Umap extends NativeObject
      */
     public function dimension(int $index): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2944, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(3030, [$this, $index]);
     }
 
     /**
@@ -32389,7 +33268,7 @@ class Umap extends NativeObject
      */
     public function embeddingFrame(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2945, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3031, [$this]);
     }
 
     /**
@@ -32401,7 +33280,7 @@ class Umap extends NativeObject
      */
     public function sigmas(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2946, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3032, [$this]);
     }
 
     /**
@@ -32411,7 +33290,7 @@ class Umap extends NativeObject
      */
     public function rhos(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2947, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3033, [$this]);
     }
 
     /**
@@ -32421,7 +33300,7 @@ class Umap extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2948, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3034, [$this]);
     }
 
     /**
@@ -32429,7 +33308,7 @@ class Umap extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2949, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3035, [$this]);
     }
 
     /**
@@ -32443,7 +33322,7 @@ class Umap extends NativeObject
      */
     public function plotEmbedding(int $dimensionX = 0, int $dimensionY = 1): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2950, [$this, ...\array_slice([$dimensionX, $dimensionY], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3036, [$this, ...\array_slice([$dimensionX, $dimensionY], 0, \func_num_args())]);
     }
 
     /**
@@ -32458,7 +33337,7 @@ class Umap extends NativeObject
      */
     public function plotEmbeddingGrouped(array $groupLabels, int $dimensionX = 0, int $dimensionY = 1): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2951, [$this, ...\array_slice([$groupLabels, $dimensionX, $dimensionY], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3037, [$this, ...\array_slice([$groupLabels, $dimensionX, $dimensionY], 0, \func_num_args())]);
     }
 }
 
@@ -32488,7 +33367,7 @@ class AgglomerativeClustering extends NativeObject
      */
     public function __construct(DataFrame $data, array|string $featureColumns, int $nClusters = 2, string $linkage = 'ward', string $metric = 'euclidean')
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2964, false, [...\array_slice([$data, $featureColumns, $nClusters, $linkage, $metric], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3050, false, [...\array_slice([$data, $featureColumns, $nClusters, $linkage, $metric], 0, \func_num_args())]);
     }
 
     /**
@@ -32498,7 +33377,7 @@ class AgglomerativeClustering extends NativeObject
      */
     public function featureNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2953, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3039, [$this]);
     }
 
     /**
@@ -32508,7 +33387,7 @@ class AgglomerativeClustering extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2954, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3040, [$this]);
     }
 
     /**
@@ -32518,7 +33397,7 @@ class AgglomerativeClustering extends NativeObject
      */
     public function labels(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2955, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3041, [$this]);
     }
 
     /**
@@ -32531,7 +33410,7 @@ class AgglomerativeClustering extends NativeObject
      */
     public function cut(int $nClusters): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2956, [$this, $nClusters]);
+        return \Datamunge\Rosetta\Runtime::call(3042, [$this, $nClusters]);
     }
 
     /**
@@ -32541,7 +33420,7 @@ class AgglomerativeClustering extends NativeObject
      */
     public function numMerges(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2957, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3043, [$this]);
     }
 
     /**
@@ -32552,7 +33431,7 @@ class AgglomerativeClustering extends NativeObject
      */
     public function mergeClusterA(int $mergeIndex): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2958, [$this, $mergeIndex]);
+        return \Datamunge\Rosetta\Runtime::call(3044, [$this, $mergeIndex]);
     }
 
     /**
@@ -32563,7 +33442,7 @@ class AgglomerativeClustering extends NativeObject
      */
     public function mergeClusterB(int $mergeIndex): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2959, [$this, $mergeIndex]);
+        return \Datamunge\Rosetta\Runtime::call(3045, [$this, $mergeIndex]);
     }
 
     /**
@@ -32574,7 +33453,7 @@ class AgglomerativeClustering extends NativeObject
      */
     public function mergeDistance(int $mergeIndex): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2960, [$this, $mergeIndex]);
+        return \Datamunge\Rosetta\Runtime::call(3046, [$this, $mergeIndex]);
     }
 
     /**
@@ -32585,7 +33464,7 @@ class AgglomerativeClustering extends NativeObject
      */
     public function mergeSize(int $mergeIndex): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2961, [$this, $mergeIndex]);
+        return \Datamunge\Rosetta\Runtime::call(3047, [$this, $mergeIndex]);
     }
 
     /**
@@ -32595,7 +33474,7 @@ class AgglomerativeClustering extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2962, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3048, [$this]);
     }
 
     /**
@@ -32603,7 +33482,7 @@ class AgglomerativeClustering extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2963, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3049, [$this]);
     }
 }
 
@@ -32633,7 +33512,7 @@ class Dbscan extends NativeObject
      */
     public function __construct(DataFrame $data, array|string $featureColumns, float $eps = 0.5, int $minSamples = 5, string $metric = 'euclidean')
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2972, false, [...\array_slice([$data, $featureColumns, $eps, $minSamples, $metric], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3058, false, [...\array_slice([$data, $featureColumns, $eps, $minSamples, $metric], 0, \func_num_args())]);
     }
 
     /**
@@ -32643,7 +33522,7 @@ class Dbscan extends NativeObject
      */
     public function featureNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2965, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3051, [$this]);
     }
 
     /**
@@ -32653,7 +33532,7 @@ class Dbscan extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2966, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3052, [$this]);
     }
 
     /**
@@ -32663,7 +33542,7 @@ class Dbscan extends NativeObject
      */
     public function nClusters(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2967, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3053, [$this]);
     }
 
     /**
@@ -32673,7 +33552,7 @@ class Dbscan extends NativeObject
      */
     public function nNoise(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2968, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3054, [$this]);
     }
 
     /**
@@ -32685,7 +33564,7 @@ class Dbscan extends NativeObject
      */
     public function labels(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2969, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3055, [$this]);
     }
 
     /**
@@ -32695,7 +33574,7 @@ class Dbscan extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2970, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3056, [$this]);
     }
 
     /**
@@ -32703,7 +33582,7 @@ class Dbscan extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2971, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3057, [$this]);
     }
 }
 
@@ -32732,7 +33611,7 @@ class GbmClassifier extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, int $nTrees = 100, float $learningRate = 0.1, int $maxDepth = 3, int $minSamplesSplit = 2, int $minSamplesLeaf = 1, float $subsample = 1.0, int $seed = 42)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 2988, false, [...\array_slice([$data, $formula, $nTrees, $learningRate, $maxDepth, $minSamplesSplit, $minSamplesLeaf, $subsample, $seed], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3076, false, [...\array_slice([$data, $formula, $nTrees, $learningRate, $maxDepth, $minSamplesSplit, $minSamplesLeaf, $subsample, $seed], 0, \func_num_args())]);
     }
 
     /**
@@ -32742,7 +33621,7 @@ class GbmClassifier extends NativeObject
      */
     public function classes(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2973, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3059, [$this]);
     }
 
     /**
@@ -32752,7 +33631,7 @@ class GbmClassifier extends NativeObject
      */
     public function predictorNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2974, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3060, [$this]);
     }
 
     /**
@@ -32762,7 +33641,7 @@ class GbmClassifier extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2975, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3061, [$this]);
     }
 
     /**
@@ -32772,7 +33651,7 @@ class GbmClassifier extends NativeObject
      */
     public function nTrees(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2976, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3062, [$this]);
     }
 
     /**
@@ -32782,7 +33661,7 @@ class GbmClassifier extends NativeObject
      */
     public function featureImportance(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2977, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3063, [$this]);
     }
 
     /**
@@ -32792,7 +33671,7 @@ class GbmClassifier extends NativeObject
      */
     public function trainingAccuracy(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2978, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3064, [$this]);
     }
 
     /**
@@ -32804,7 +33683,7 @@ class GbmClassifier extends NativeObject
      */
     public function confusionMatrix(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2979, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3065, [$this]);
     }
 
     /**
@@ -32816,7 +33695,7 @@ class GbmClassifier extends NativeObject
      */
     public function trainingDeviance(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2980, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3066, [$this]);
     }
 
     /**
@@ -32826,7 +33705,7 @@ class GbmClassifier extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2981, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3067, [$this]);
     }
 
     /**
@@ -32834,7 +33713,7 @@ class GbmClassifier extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2982, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3068, [$this]);
     }
 
     /**
@@ -32845,7 +33724,7 @@ class GbmClassifier extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2983, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(3069, [$this, $newdata]);
     }
 
     /**
@@ -32858,7 +33737,7 @@ class GbmClassifier extends NativeObject
      */
     public function predictFrame(DataFrame $newdata): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(2984, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(3070, [$this, $newdata]);
     }
 
     /**
@@ -32871,7 +33750,7 @@ class GbmClassifier extends NativeObject
      */
     public function plotClassification(DataFrame $data, string $xFeature, string $yFeature): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2985, [$this, $data, $xFeature, $yFeature]);
+        return \Datamunge\Rosetta\Runtime::call(3071, [$this, $data, $xFeature, $yFeature]);
     }
 
     /**
@@ -32886,7 +33765,7 @@ class GbmClassifier extends NativeObject
      */
     public function plotDecisionRegions(string $xFeature, string $yFeature, int $gridResolution = 60): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2986, [$this, ...\array_slice([$xFeature, $yFeature, $gridResolution], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3072, [$this, ...\array_slice([$xFeature, $yFeature, $gridResolution], 0, \func_num_args())]);
     }
 
     /**
@@ -32896,7 +33775,35 @@ class GbmClassifier extends NativeObject
      */
     public function plotTrainingDeviance(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(2987, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3073, [$this]);
+    }
+
+    /**
+     * The model's standard diagnostic panel: the training confusion matrix and the
+     * model's other standard figures (see the core model's plot_diagnostics()).
+     *
+     * Calls the C++ method `datamunge::GBMClassifier::plot_diagnostics`.
+     *
+     * @return RLayout The layout.
+     */
+    public function plotDiagnostics(): RLayout
+    {
+        return \Datamunge\Rosetta\Runtime::call(3074, [$this]);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * Calls the C++ method `datamunge::GBMClassifier::plot_importance`.
+     *
+     * Arguments left out take the C++ defaults: `$top = 0`.
+     *
+     * @param int $top Draw only the `top` most important predictors; 0 draws all.
+     * @return RPlot The plot.
+     */
+    public function plotImportance(int $top = 0): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(3075, [$this, ...\array_slice([$top], 0, \func_num_args())]);
     }
 }
 
@@ -32925,7 +33832,7 @@ class GbmRegressor extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, int $nTrees = 100, float $learningRate = 0.1, int $maxDepth = 3, int $minSamplesSplit = 2, int $minSamplesLeaf = 1, float $subsample = 1.0, int $seed = 42)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3003, false, [...\array_slice([$data, $formula, $nTrees, $learningRate, $maxDepth, $minSamplesSplit, $minSamplesLeaf, $subsample, $seed], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3094, false, [...\array_slice([$data, $formula, $nTrees, $learningRate, $maxDepth, $minSamplesSplit, $minSamplesLeaf, $subsample, $seed], 0, \func_num_args())]);
     }
 
     /**
@@ -32935,7 +33842,7 @@ class GbmRegressor extends NativeObject
      */
     public function predictorNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2989, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3077, [$this]);
     }
 
     /**
@@ -32945,7 +33852,7 @@ class GbmRegressor extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2990, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3078, [$this]);
     }
 
     /**
@@ -32955,7 +33862,7 @@ class GbmRegressor extends NativeObject
      */
     public function nTrees(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(2991, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3079, [$this]);
     }
 
     /**
@@ -32965,7 +33872,7 @@ class GbmRegressor extends NativeObject
      */
     public function featureImportance(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2992, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3080, [$this]);
     }
 
     /**
@@ -32975,7 +33882,7 @@ class GbmRegressor extends NativeObject
      */
     public function fittedValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2993, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3081, [$this]);
     }
 
     /**
@@ -32985,7 +33892,7 @@ class GbmRegressor extends NativeObject
      */
     public function rSquared(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2994, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3082, [$this]);
     }
 
     /**
@@ -32995,7 +33902,7 @@ class GbmRegressor extends NativeObject
      */
     public function rmse(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(2995, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3083, [$this]);
     }
 
     /**
@@ -33007,7 +33914,7 @@ class GbmRegressor extends NativeObject
      */
     public function trainingDeviance(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2996, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3084, [$this]);
     }
 
     /**
@@ -33017,7 +33924,7 @@ class GbmRegressor extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(2997, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3085, [$this]);
     }
 
     /**
@@ -33025,7 +33932,7 @@ class GbmRegressor extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(2998, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3086, [$this]);
     }
 
     /**
@@ -33036,7 +33943,7 @@ class GbmRegressor extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(2999, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(3087, [$this, $newdata]);
     }
 
     /**
@@ -33046,7 +33953,7 @@ class GbmRegressor extends NativeObject
      */
     public function plotPredictedVsActual(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3000, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3088, [$this]);
     }
 
     /**
@@ -33056,7 +33963,7 @@ class GbmRegressor extends NativeObject
      */
     public function plotResidualsVsFitted(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3001, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3089, [$this]);
     }
 
     /**
@@ -33066,7 +33973,46 @@ class GbmRegressor extends NativeObject
      */
     public function plotTrainingDeviance(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3002, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3090, [$this]);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * Calls the C++ method `datamunge::GBMRegressor::plot_residuals`.
+     *
+     * @return RPlot The plot.
+     */
+    public function plotResiduals(): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(3091, [$this]);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * Calls the C++ method `datamunge::GBMRegressor::plot_diagnostics`.
+     *
+     * @return RLayout The layout of the standard figures.
+     */
+    public function plotDiagnostics(): RLayout
+    {
+        return \Datamunge\Rosetta\Runtime::call(3092, [$this]);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * Calls the C++ method `datamunge::GBMRegressor::plot_importance`.
+     *
+     * Arguments left out take the C++ defaults: `$top = 0`.
+     *
+     * @param int $top Draw only the `top` most important predictors; 0 draws all.
+     * @return RPlot The plot.
+     */
+    public function plotImportance(int $top = 0): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(3093, [$this, ...\array_slice([$top], 0, \func_num_args())]);
     }
 }
 
@@ -33100,7 +34046,7 @@ class XgBoostClassifier extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, int $nTrees = 100, float $learningRate = 0.3, int $maxDepth = 6, float $lambda = 1.0, float $alpha = 0.0, float $gamma = 0.0, float $minChildWeight = 1.0, int $minSamplesLeaf = 1, float $subsample = 1.0, float $colsampleBytree = 1.0, int $seed = 42)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3019, false, [...\array_slice([$data, $formula, $nTrees, $learningRate, $maxDepth, $lambda, $alpha, $gamma, $minChildWeight, $minSamplesLeaf, $subsample, $colsampleBytree, $seed], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3112, false, [...\array_slice([$data, $formula, $nTrees, $learningRate, $maxDepth, $lambda, $alpha, $gamma, $minChildWeight, $minSamplesLeaf, $subsample, $colsampleBytree, $seed], 0, \func_num_args())]);
     }
 
     /**
@@ -33110,7 +34056,7 @@ class XgBoostClassifier extends NativeObject
      */
     public function classes(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3004, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3095, [$this]);
     }
 
     /**
@@ -33120,7 +34066,7 @@ class XgBoostClassifier extends NativeObject
      */
     public function predictorNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3005, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3096, [$this]);
     }
 
     /**
@@ -33130,7 +34076,7 @@ class XgBoostClassifier extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3006, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3097, [$this]);
     }
 
     /**
@@ -33140,7 +34086,7 @@ class XgBoostClassifier extends NativeObject
      */
     public function nTrees(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3007, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3098, [$this]);
     }
 
     /**
@@ -33152,7 +34098,7 @@ class XgBoostClassifier extends NativeObject
      */
     public function featureImportance(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3008, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3099, [$this]);
     }
 
     /**
@@ -33162,7 +34108,7 @@ class XgBoostClassifier extends NativeObject
      */
     public function trainingAccuracy(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3009, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3100, [$this]);
     }
 
     /**
@@ -33174,7 +34120,7 @@ class XgBoostClassifier extends NativeObject
      */
     public function confusionMatrix(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(3010, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3101, [$this]);
     }
 
     /**
@@ -33186,7 +34132,7 @@ class XgBoostClassifier extends NativeObject
      */
     public function trainingDeviance(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3011, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3102, [$this]);
     }
 
     /**
@@ -33196,7 +34142,7 @@ class XgBoostClassifier extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(3012, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3103, [$this]);
     }
 
     /**
@@ -33204,7 +34150,7 @@ class XgBoostClassifier extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(3013, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3104, [$this]);
     }
 
     /**
@@ -33215,7 +34161,7 @@ class XgBoostClassifier extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3014, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(3105, [$this, $newdata]);
     }
 
     /**
@@ -33228,7 +34174,7 @@ class XgBoostClassifier extends NativeObject
      */
     public function predictFrame(DataFrame $newdata): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(3015, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(3106, [$this, $newdata]);
     }
 
     /**
@@ -33241,7 +34187,7 @@ class XgBoostClassifier extends NativeObject
      */
     public function plotClassification(DataFrame $data, string $xFeature, string $yFeature): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3016, [$this, $data, $xFeature, $yFeature]);
+        return \Datamunge\Rosetta\Runtime::call(3107, [$this, $data, $xFeature, $yFeature]);
     }
 
     /**
@@ -33256,7 +34202,7 @@ class XgBoostClassifier extends NativeObject
      */
     public function plotDecisionRegions(string $xFeature, string $yFeature, int $gridResolution = 60): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3017, [$this, ...\array_slice([$xFeature, $yFeature, $gridResolution], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3108, [$this, ...\array_slice([$xFeature, $yFeature, $gridResolution], 0, \func_num_args())]);
     }
 
     /**
@@ -33266,7 +34212,35 @@ class XgBoostClassifier extends NativeObject
      */
     public function plotTrainingDeviance(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3018, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3109, [$this]);
+    }
+
+    /**
+     * The model's standard diagnostic panel: the training confusion matrix and the
+     * model's other standard figures (see the core model's plot_diagnostics()).
+     *
+     * Calls the C++ method `datamunge::XGBoostClassifier::plot_diagnostics`.
+     *
+     * @return RLayout The layout.
+     */
+    public function plotDiagnostics(): RLayout
+    {
+        return \Datamunge\Rosetta\Runtime::call(3110, [$this]);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * Calls the C++ method `datamunge::XGBoostClassifier::plot_importance`.
+     *
+     * Arguments left out take the C++ defaults: `$top = 0`.
+     *
+     * @param int $top Draw only the `top` most important predictors; 0 draws all.
+     * @return RPlot The plot.
+     */
+    public function plotImportance(int $top = 0): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(3111, [$this, ...\array_slice([$top], 0, \func_num_args())]);
     }
 }
 
@@ -33299,7 +34273,7 @@ class XgBoostRegressor extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, int $nTrees = 100, float $learningRate = 0.3, int $maxDepth = 6, float $lambda = 1.0, float $alpha = 0.0, float $gamma = 0.0, float $minChildWeight = 1.0, int $minSamplesLeaf = 1, float $subsample = 1.0, float $colsampleBytree = 1.0, int $seed = 42)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3034, false, [...\array_slice([$data, $formula, $nTrees, $learningRate, $maxDepth, $lambda, $alpha, $gamma, $minChildWeight, $minSamplesLeaf, $subsample, $colsampleBytree, $seed], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3130, false, [...\array_slice([$data, $formula, $nTrees, $learningRate, $maxDepth, $lambda, $alpha, $gamma, $minChildWeight, $minSamplesLeaf, $subsample, $colsampleBytree, $seed], 0, \func_num_args())]);
     }
 
     /**
@@ -33309,7 +34283,7 @@ class XgBoostRegressor extends NativeObject
      */
     public function predictorNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3020, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3113, [$this]);
     }
 
     /**
@@ -33319,7 +34293,7 @@ class XgBoostRegressor extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3021, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3114, [$this]);
     }
 
     /**
@@ -33329,7 +34303,7 @@ class XgBoostRegressor extends NativeObject
      */
     public function nTrees(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3022, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3115, [$this]);
     }
 
     /**
@@ -33339,7 +34313,7 @@ class XgBoostRegressor extends NativeObject
      */
     public function featureImportance(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3023, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3116, [$this]);
     }
 
     /**
@@ -33349,7 +34323,7 @@ class XgBoostRegressor extends NativeObject
      */
     public function fittedValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3024, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3117, [$this]);
     }
 
     /**
@@ -33359,7 +34333,7 @@ class XgBoostRegressor extends NativeObject
      */
     public function rSquared(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3025, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3118, [$this]);
     }
 
     /**
@@ -33369,7 +34343,7 @@ class XgBoostRegressor extends NativeObject
      */
     public function rmse(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3026, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3119, [$this]);
     }
 
     /**
@@ -33379,7 +34353,7 @@ class XgBoostRegressor extends NativeObject
      */
     public function trainingDeviance(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3027, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3120, [$this]);
     }
 
     /**
@@ -33389,7 +34363,7 @@ class XgBoostRegressor extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(3028, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3121, [$this]);
     }
 
     /**
@@ -33397,7 +34371,7 @@ class XgBoostRegressor extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(3029, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3122, [$this]);
     }
 
     /**
@@ -33408,7 +34382,7 @@ class XgBoostRegressor extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3030, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(3123, [$this, $newdata]);
     }
 
     /**
@@ -33418,7 +34392,7 @@ class XgBoostRegressor extends NativeObject
      */
     public function plotPredictedVsActual(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3031, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3124, [$this]);
     }
 
     /**
@@ -33428,7 +34402,7 @@ class XgBoostRegressor extends NativeObject
      */
     public function plotResidualsVsFitted(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3032, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3125, [$this]);
     }
 
     /**
@@ -33438,7 +34412,46 @@ class XgBoostRegressor extends NativeObject
      */
     public function plotTrainingDeviance(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3033, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3126, [$this]);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * Calls the C++ method `datamunge::XGBoostRegressor::plot_residuals`.
+     *
+     * @return RPlot The plot.
+     */
+    public function plotResiduals(): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(3127, [$this]);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * Calls the C++ method `datamunge::XGBoostRegressor::plot_diagnostics`.
+     *
+     * @return RLayout The layout of the standard figures.
+     */
+    public function plotDiagnostics(): RLayout
+    {
+        return \Datamunge\Rosetta\Runtime::call(3128, [$this]);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * Calls the C++ method `datamunge::XGBoostRegressor::plot_importance`.
+     *
+     * Arguments left out take the C++ defaults: `$top = 0`.
+     *
+     * @param int $top Draw only the `top` most important predictors; 0 draws all.
+     * @return RPlot The plot.
+     */
+    public function plotImportance(int $top = 0): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(3129, [$this, ...\array_slice([$top], 0, \func_num_args())]);
     }
 }
 
@@ -33464,7 +34477,7 @@ class KernelRegression extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, string $kernel = 'gaussian', float $bandwidth = -1.0, int $nBandwidth = 50, bool $standardize = true)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3051, false, [...\array_slice([$data, $formula, $kernel, $bandwidth, $nBandwidth, $standardize], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3149, false, [...\array_slice([$data, $formula, $kernel, $bandwidth, $nBandwidth, $standardize], 0, \func_num_args())]);
     }
 
     /**
@@ -33474,7 +34487,7 @@ class KernelRegression extends NativeObject
      */
     public function predictorNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3035, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3131, [$this]);
     }
 
     /**
@@ -33484,7 +34497,7 @@ class KernelRegression extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3036, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3132, [$this]);
     }
 
     /**
@@ -33496,7 +34509,7 @@ class KernelRegression extends NativeObject
      */
     public function bandwidth(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3037, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3133, [$this]);
     }
 
     /**
@@ -33506,7 +34519,7 @@ class KernelRegression extends NativeObject
      */
     public function bandwidthWasSelected(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3038, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3134, [$this]);
     }
 
     /**
@@ -33516,7 +34529,7 @@ class KernelRegression extends NativeObject
      */
     public function bandwidthGrid(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3039, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3135, [$this]);
     }
 
     /**
@@ -33526,7 +34539,7 @@ class KernelRegression extends NativeObject
      */
     public function cvMeanSquaredError(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3040, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3136, [$this]);
     }
 
     /**
@@ -33536,7 +34549,7 @@ class KernelRegression extends NativeObject
      */
     public function fittedValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3041, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3137, [$this]);
     }
 
     /**
@@ -33546,7 +34559,7 @@ class KernelRegression extends NativeObject
      */
     public function rSquared(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3042, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3138, [$this]);
     }
 
     /**
@@ -33556,7 +34569,7 @@ class KernelRegression extends NativeObject
      */
     public function rmse(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3043, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3139, [$this]);
     }
 
     /**
@@ -33566,7 +34579,7 @@ class KernelRegression extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(3044, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3140, [$this]);
     }
 
     /**
@@ -33574,7 +34587,7 @@ class KernelRegression extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(3045, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3141, [$this]);
     }
 
     /**
@@ -33585,7 +34598,7 @@ class KernelRegression extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3046, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(3142, [$this, $newdata]);
     }
 
     /**
@@ -33601,7 +34614,7 @@ class KernelRegression extends NativeObject
      */
     public function plotFit(DataFrame $data, int $gridResolution = 200): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3047, [$this, ...\array_slice([$data, $gridResolution], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3143, [$this, ...\array_slice([$data, $gridResolution], 0, \func_num_args())]);
     }
 
     /**
@@ -33611,7 +34624,7 @@ class KernelRegression extends NativeObject
      */
     public function plotPredictedVsActual(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3048, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3144, [$this]);
     }
 
     /**
@@ -33621,7 +34634,7 @@ class KernelRegression extends NativeObject
      */
     public function plotResidualsVsFitted(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3049, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3145, [$this]);
     }
 
     /**
@@ -33631,7 +34644,31 @@ class KernelRegression extends NativeObject
      */
     public function plotCvCurve(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3050, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3146, [$this]);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * Calls the C++ method `datamunge::KernelRegression::plot_residuals`.
+     *
+     * @return RPlot The plot.
+     */
+    public function plotResiduals(): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(3147, [$this]);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * Calls the C++ method `datamunge::KernelRegression::plot_diagnostics`.
+     *
+     * @return RLayout The layout of the standard figures.
+     */
+    public function plotDiagnostics(): RLayout
+    {
+        return \Datamunge\Rosetta\Runtime::call(3148, [$this]);
     }
 }
 
@@ -33659,7 +34696,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, float $lengthScale = -1.0, float $noiseRatio = -1.0, int $nLengthScaleGrid = 20, int $nNoiseGrid = 15, bool $standardize = true)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3073, false, [...\array_slice([$data, $formula, $lengthScale, $noiseRatio, $nLengthScaleGrid, $nNoiseGrid, $standardize], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3173, false, [...\array_slice([$data, $formula, $lengthScale, $noiseRatio, $nLengthScaleGrid, $nNoiseGrid, $standardize], 0, \func_num_args())]);
     }
 
     /**
@@ -33669,7 +34706,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function predictorNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3052, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3150, [$this]);
     }
 
     /**
@@ -33679,7 +34716,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3053, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3151, [$this]);
     }
 
     /**
@@ -33689,7 +34726,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function lengthScale(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3054, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3152, [$this]);
     }
 
     /**
@@ -33699,7 +34736,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function signalVariance(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3055, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3153, [$this]);
     }
 
     /**
@@ -33709,7 +34746,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function noiseVariance(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3056, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3154, [$this]);
     }
 
     /**
@@ -33719,7 +34756,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function logMarginalLikelihood(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3057, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3155, [$this]);
     }
 
     /**
@@ -33729,7 +34766,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function lengthScaleWasSelected(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3058, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3156, [$this]);
     }
 
     /**
@@ -33739,7 +34776,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function noiseRatioWasSelected(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3059, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3157, [$this]);
     }
 
     /**
@@ -33749,7 +34786,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function lengthScaleGrid(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3060, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3158, [$this]);
     }
 
     /**
@@ -33759,7 +34796,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function lengthScaleProfileLogLikelihood(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3061, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3159, [$this]);
     }
 
     /**
@@ -33769,7 +34806,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function fittedValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3062, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3160, [$this]);
     }
 
     /**
@@ -33779,7 +34816,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function rSquared(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3063, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3161, [$this]);
     }
 
     /**
@@ -33789,7 +34826,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function rmse(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3064, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3162, [$this]);
     }
 
     /**
@@ -33799,7 +34836,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(3065, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3163, [$this]);
     }
 
     /**
@@ -33807,7 +34844,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(3066, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3164, [$this]);
     }
 
     /**
@@ -33818,7 +34855,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3067, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(3165, [$this, $newdata]);
     }
 
     /**
@@ -33833,7 +34870,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function predictFrame(DataFrame $newdata, string $intervalKind = 'none', float $level = 0.95): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(3068, [$this, ...\array_slice([$newdata, $intervalKind, $level], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3166, [$this, ...\array_slice([$newdata, $intervalKind, $level], 0, \func_num_args())]);
     }
 
     /**
@@ -33848,7 +34885,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function plotFit(DataFrame $data, int $gridResolution = 200, float $level = 0.95): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3069, [$this, ...\array_slice([$data, $gridResolution, $level], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3167, [$this, ...\array_slice([$data, $gridResolution, $level], 0, \func_num_args())]);
     }
 
     /**
@@ -33858,7 +34895,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function plotPredictedVsActual(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3070, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3168, [$this]);
     }
 
     /**
@@ -33868,7 +34905,7 @@ class GaussianProcessRegression extends NativeObject
      */
     public function plotResidualsVsFitted(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3071, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3169, [$this]);
     }
 
     /**
@@ -33878,7 +34915,31 @@ class GaussianProcessRegression extends NativeObject
      */
     public function plotLengthScaleProfile(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3072, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3170, [$this]);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * Calls the C++ method `datamunge::GaussianProcessRegression::plot_residuals`.
+     *
+     * @return RPlot The plot.
+     */
+    public function plotResiduals(): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(3171, [$this]);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * Calls the C++ method `datamunge::GaussianProcessRegression::plot_diagnostics`.
+     *
+     * @return RLayout The layout of the standard figures.
+     */
+    public function plotDiagnostics(): RLayout
+    {
+        return \Datamunge\Rosetta\Runtime::call(3172, [$this]);
     }
 }
 
@@ -33904,7 +34965,7 @@ class NaiveBayesClassifier extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, float $laplaceSmoothing = 1.0, float $varSmoothing = 1e-09)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3086, false, [...\array_slice([$data, $formula, $laplaceSmoothing, $varSmoothing], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3187, false, [...\array_slice([$data, $formula, $laplaceSmoothing, $varSmoothing], 0, \func_num_args())]);
     }
 
     /**
@@ -33914,7 +34975,7 @@ class NaiveBayesClassifier extends NativeObject
      */
     public function classes(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3074, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3174, [$this]);
     }
 
     /**
@@ -33924,7 +34985,7 @@ class NaiveBayesClassifier extends NativeObject
      */
     public function predictorNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3075, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3175, [$this]);
     }
 
     /**
@@ -33934,7 +34995,7 @@ class NaiveBayesClassifier extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3076, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3176, [$this]);
     }
 
     /**
@@ -33944,7 +35005,7 @@ class NaiveBayesClassifier extends NativeObject
      */
     public function classPriors(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3077, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3177, [$this]);
     }
 
     /**
@@ -33954,7 +35015,7 @@ class NaiveBayesClassifier extends NativeObject
      */
     public function trainingAccuracy(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3078, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3178, [$this]);
     }
 
     /**
@@ -33966,7 +35027,7 @@ class NaiveBayesClassifier extends NativeObject
      */
     public function confusionMatrix(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(3079, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3179, [$this]);
     }
 
     /**
@@ -33976,7 +35037,7 @@ class NaiveBayesClassifier extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(3080, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3180, [$this]);
     }
 
     /**
@@ -33984,7 +35045,7 @@ class NaiveBayesClassifier extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(3081, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3181, [$this]);
     }
 
     /**
@@ -33995,7 +35056,7 @@ class NaiveBayesClassifier extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3082, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(3182, [$this, $newdata]);
     }
 
     /**
@@ -34008,7 +35069,7 @@ class NaiveBayesClassifier extends NativeObject
      */
     public function predictFrame(DataFrame $newdata): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(3083, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(3183, [$this, $newdata]);
     }
 
     /**
@@ -34021,7 +35082,7 @@ class NaiveBayesClassifier extends NativeObject
      */
     public function plotClassification(DataFrame $data, string $xFeature, string $yFeature): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3084, [$this, $data, $xFeature, $yFeature]);
+        return \Datamunge\Rosetta\Runtime::call(3184, [$this, $data, $xFeature, $yFeature]);
     }
 
     /**
@@ -34038,7 +35099,20 @@ class NaiveBayesClassifier extends NativeObject
      */
     public function plotDecisionRegions(string $xFeature, string $yFeature, int $gridResolution = 60): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3085, [$this, ...\array_slice([$xFeature, $yFeature, $gridResolution], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3185, [$this, ...\array_slice([$xFeature, $yFeature, $gridResolution], 0, \func_num_args())]);
+    }
+
+    /**
+     * The model's standard diagnostic panel: the training confusion matrix and the
+     * model's other standard figures (see the core model's plot_diagnostics()).
+     *
+     * Calls the C++ method `datamunge::NaiveBayesClassifier::plot_diagnostics`.
+     *
+     * @return RLayout The layout.
+     */
+    public function plotDiagnostics(): RLayout
+    {
+        return \Datamunge\Rosetta\Runtime::call(3186, [$this]);
     }
 }
 
@@ -34065,7 +35139,7 @@ class Glm extends NativeObject
      */
     public function __construct(DataFrame $data, string $formula, string $family = 'gaussian', string $weightsColumn = '', int $maxIter = 25, float $tol = 1e-08)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3119, false, [...\array_slice([$data, $formula, $family, $weightsColumn, $maxIter, $tol], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3222, false, [...\array_slice([$data, $formula, $family, $weightsColumn, $maxIter, $tol], 0, \func_num_args())]);
     }
 
     /**
@@ -34075,7 +35149,7 @@ class Glm extends NativeObject
      */
     public function formulaText(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(3087, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3188, [$this]);
     }
 
     /**
@@ -34085,7 +35159,7 @@ class Glm extends NativeObject
      */
     public function family(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(3088, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3189, [$this]);
     }
 
     /**
@@ -34095,7 +35169,7 @@ class Glm extends NativeObject
      */
     public function hasIntercept(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3089, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3190, [$this]);
     }
 
     /**
@@ -34105,7 +35179,7 @@ class Glm extends NativeObject
      */
     public function observations(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3090, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3191, [$this]);
     }
 
     /**
@@ -34115,7 +35189,7 @@ class Glm extends NativeObject
      */
     public function rank(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3091, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3192, [$this]);
     }
 
     /**
@@ -34125,7 +35199,7 @@ class Glm extends NativeObject
      */
     public function degreesOfFreedom(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3092, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3193, [$this]);
     }
 
     /**
@@ -34135,7 +35209,7 @@ class Glm extends NativeObject
      */
     public function coefficients(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3093, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3194, [$this]);
     }
 
     /**
@@ -34145,7 +35219,7 @@ class Glm extends NativeObject
      */
     public function coefficientNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3094, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3195, [$this]);
     }
 
     /**
@@ -34155,7 +35229,7 @@ class Glm extends NativeObject
      */
     public function fittedValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3095, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3196, [$this]);
     }
 
     /**
@@ -34165,7 +35239,7 @@ class Glm extends NativeObject
      */
     public function linearPredictors(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3096, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3197, [$this]);
     }
 
     /**
@@ -34175,7 +35249,7 @@ class Glm extends NativeObject
      */
     public function residuals(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3097, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3198, [$this]);
     }
 
     /**
@@ -34185,7 +35259,7 @@ class Glm extends NativeObject
      */
     public function pearsonResiduals(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3098, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3199, [$this]);
     }
 
     /**
@@ -34195,7 +35269,7 @@ class Glm extends NativeObject
      */
     public function standardizedResiduals(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3099, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3200, [$this]);
     }
 
     /**
@@ -34205,7 +35279,7 @@ class Glm extends NativeObject
      */
     public function leverage(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3100, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3201, [$this]);
     }
 
     /**
@@ -34215,7 +35289,7 @@ class Glm extends NativeObject
      */
     public function standardErrors(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3101, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3202, [$this]);
     }
 
     /**
@@ -34225,7 +35299,7 @@ class Glm extends NativeObject
      */
     public function testStatistics(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3102, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3203, [$this]);
     }
 
     /**
@@ -34235,7 +35309,7 @@ class Glm extends NativeObject
      */
     public function pValues(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3103, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3204, [$this]);
     }
 
     /**
@@ -34245,7 +35319,7 @@ class Glm extends NativeObject
      */
     public function deviance(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3104, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3205, [$this]);
     }
 
     /**
@@ -34255,7 +35329,7 @@ class Glm extends NativeObject
      */
     public function nullDeviance(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3105, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3206, [$this]);
     }
 
     /**
@@ -34265,7 +35339,7 @@ class Glm extends NativeObject
      */
     public function dispersion(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3106, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3207, [$this]);
     }
 
     /**
@@ -34275,7 +35349,7 @@ class Glm extends NativeObject
      */
     public function aic(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3107, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3208, [$this]);
     }
 
     /**
@@ -34288,7 +35362,7 @@ class Glm extends NativeObject
      */
     public function confidenceIntervalLower(float $level = 0.95): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3108, [$this, ...\array_slice([$level], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3209, [$this, ...\array_slice([$level], 0, \func_num_args())]);
     }
 
     /**
@@ -34301,7 +35375,7 @@ class Glm extends NativeObject
      */
     public function confidenceIntervalUpper(float $level = 0.95): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3109, [$this, ...\array_slice([$level], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3210, [$this, ...\array_slice([$level], 0, \func_num_args())]);
     }
 
     /**
@@ -34311,7 +35385,7 @@ class Glm extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(3110, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3211, [$this]);
     }
 
     /**
@@ -34319,7 +35393,7 @@ class Glm extends NativeObject
      */
     public function printSummary(): void
     {
-        \Datamunge\Rosetta\Runtime::call(3111, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3212, [$this]);
     }
 
     /**
@@ -34332,7 +35406,7 @@ class Glm extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3112, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(3213, [$this, $newdata]);
     }
 
     /**
@@ -34347,7 +35421,7 @@ class Glm extends NativeObject
      */
     public function predictFrame(DataFrame $newdata, string $intervalKind = 'none', float $level = 0.95): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(3113, [$this, ...\array_slice([$newdata, $intervalKind, $level], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3214, [$this, ...\array_slice([$newdata, $intervalKind, $level], 0, \func_num_args())]);
     }
 
     /**
@@ -34357,7 +35431,7 @@ class Glm extends NativeObject
      */
     public function plotResidualsVsFitted(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3114, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3215, [$this]);
     }
 
     /**
@@ -34367,7 +35441,7 @@ class Glm extends NativeObject
      */
     public function plotNormalQq(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3115, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3216, [$this]);
     }
 
     /**
@@ -34377,7 +35451,7 @@ class Glm extends NativeObject
      */
     public function plotScaleLocation(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3116, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3217, [$this]);
     }
 
     /**
@@ -34387,7 +35461,31 @@ class Glm extends NativeObject
      */
     public function plotResidualsVsLeverage(): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3117, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3218, [$this]);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * Calls the C++ method `datamunge::GLM::plot_residuals`.
+     *
+     * @return RPlot The plot.
+     */
+    public function plotResiduals(): RPlot
+    {
+        return \Datamunge\Rosetta\Runtime::call(3219, [$this]);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * Calls the C++ method `datamunge::GLM::plot_diagnostics`.
+     *
+     * @return RLayout The layout of the standard figures.
+     */
+    public function plotDiagnostics(): RLayout
+    {
+        return \Datamunge\Rosetta\Runtime::call(3220, [$this]);
     }
 
     /**
@@ -34397,7 +35495,7 @@ class Glm extends NativeObject
      */
     public function saveDiagnosticPlots(string $pathPrefix): void
     {
-        \Datamunge\Rosetta\Runtime::call(3118, [$this, $pathPrefix]);
+        \Datamunge\Rosetta\Runtime::call(3221, [$this, $pathPrefix]);
     }
 }
 
@@ -34419,7 +35517,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function __construct(array $shape, string $dtype = 'float64')
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3199, false, [...\array_slice([$shape, $dtype], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3302, false, [...\array_slice([$shape, $dtype], 0, \func_num_args())]);
     }
 
     /**
@@ -34430,7 +35528,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public static function zeros(array $shape): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3120, [$shape]);
+        return \Datamunge\Rosetta\Runtime::call(3223, [$shape]);
     }
 
     /**
@@ -34441,7 +35539,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public static function ones(array $shape): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3121, [$shape]);
+        return \Datamunge\Rosetta\Runtime::call(3224, [$shape]);
     }
 
     /**
@@ -34453,7 +35551,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public static function full(array $shape, float $value): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3122, [$shape, $value]);
+        return \Datamunge\Rosetta\Runtime::call(3225, [$shape, $value]);
     }
 
     /**
@@ -34465,7 +35563,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public static function fromValues(array $shape, array $values): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3123, [$shape, $values]);
+        return \Datamunge\Rosetta\Runtime::call(3226, [$shape, $values]);
     }
 
     /**
@@ -34477,7 +35575,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public static function fromBoolValues(array $shape, array $values): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3124, [$shape, $values]);
+        return \Datamunge\Rosetta\Runtime::call(3227, [$shape, $values]);
     }
 
     /**
@@ -34489,7 +35587,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public static function fromStringValues(array $shape, array $values): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3125, [$shape, $values]);
+        return \Datamunge\Rosetta\Runtime::call(3228, [$shape, $values]);
     }
 
     /**
@@ -34504,7 +35602,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public static function arange(float $start, float $stop, float $step = 1.0): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3126, [...\array_slice([$start, $stop, $step], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3229, [...\array_slice([$start, $stop, $step], 0, \func_num_args())]);
     }
 
     /**
@@ -34515,7 +35613,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public static function eye(int $n): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3127, [$n]);
+        return \Datamunge\Rosetta\Runtime::call(3230, [$n]);
     }
 
     /**
@@ -34525,7 +35623,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function ndim(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3128, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3231, [$this]);
     }
 
     /**
@@ -34535,7 +35633,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function shape(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3129, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3232, [$this]);
     }
 
     /**
@@ -34545,7 +35643,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function size(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3130, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3233, [$this]);
     }
 
     /**
@@ -34555,7 +35653,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function dtypeName(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(3131, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3234, [$this]);
     }
 
     /**
@@ -34566,7 +35664,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function at(array $index): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3132, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(3235, [$this, $index]);
     }
 
     /**
@@ -34577,7 +35675,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function set(array $index, float $value): void
     {
-        \Datamunge\Rosetta\Runtime::call(3133, [$this, $index, $value]);
+        \Datamunge\Rosetta\Runtime::call(3236, [$this, $index, $value]);
     }
 
     /**
@@ -34588,7 +35686,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function stringAt(array $index): string
     {
-        return \Datamunge\Rosetta\Runtime::call(3134, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(3237, [$this, $index]);
     }
 
     /**
@@ -34599,7 +35697,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function setString(array $index, string $value): void
     {
-        \Datamunge\Rosetta\Runtime::call(3135, [$this, $index, $value]);
+        \Datamunge\Rosetta\Runtime::call(3238, [$this, $index, $value]);
     }
 
     /**
@@ -34610,7 +35708,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function atFlat(int $i): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3136, [$this, $i]);
+        return \Datamunge\Rosetta\Runtime::call(3239, [$this, $i]);
     }
 
     /**
@@ -34621,7 +35719,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function setFlat(int $i, float $value): void
     {
-        \Datamunge\Rosetta\Runtime::call(3137, [$this, $i, $value]);
+        \Datamunge\Rosetta\Runtime::call(3240, [$this, $i, $value]);
     }
 
     /**
@@ -34632,7 +35730,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function stringAtFlat(int $i): string
     {
-        return \Datamunge\Rosetta\Runtime::call(3138, [$this, $i]);
+        return \Datamunge\Rosetta\Runtime::call(3241, [$this, $i]);
     }
 
     /**
@@ -34643,7 +35741,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function setStringFlat(int $i, string $value): void
     {
-        \Datamunge\Rosetta\Runtime::call(3139, [$this, $i, $value]);
+        \Datamunge\Rosetta\Runtime::call(3242, [$this, $i, $value]);
     }
 
     /**
@@ -34654,7 +35752,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function reshape(array $newShape): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3140, [$this, $newShape]);
+        return \Datamunge\Rosetta\Runtime::call(3243, [$this, $newShape]);
     }
 
     /**
@@ -34664,7 +35762,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function flatten(): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3141, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3244, [$this]);
     }
 
     /**
@@ -34677,7 +35775,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function transpose(?array $permutation = null): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3142, [$this, ...\array_slice([$permutation], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3245, [$this, ...\array_slice([$permutation], 0, \func_num_args())]);
     }
 
     /**
@@ -34687,7 +35785,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function squeeze(): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3143, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3246, [$this]);
     }
 
     /**
@@ -34698,7 +35796,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function squeezeAxis(int $axis): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3144, [$this, $axis]);
+        return \Datamunge\Rosetta\Runtime::call(3247, [$this, $axis]);
     }
 
     /**
@@ -34709,7 +35807,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function expandDims(int $axis): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3145, [$this, $axis]);
+        return \Datamunge\Rosetta\Runtime::call(3248, [$this, $axis]);
     }
 
     /**
@@ -34725,7 +35823,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function slice(int $axis, int $start, int $stop, int $step = 1): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3146, [$this, ...\array_slice([$axis, $start, $stop, $step], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3249, [$this, ...\array_slice([$axis, $start, $stop, $step], 0, \func_num_args())]);
     }
 
     /**
@@ -34737,7 +35835,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function indexSelect(int $axis, array $indices): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3147, [$this, $axis, $indices]);
+        return \Datamunge\Rosetta\Runtime::call(3250, [$this, $axis, $indices]);
     }
 
     /**
@@ -34752,7 +35850,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public static function concatenate2(Tensor $a, Tensor $b, int $axis): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3148, [$a, $b, $axis]);
+        return \Datamunge\Rosetta\Runtime::call(3251, [$a, $b, $axis]);
     }
 
     /**
@@ -34767,7 +35865,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public static function stack2(Tensor $a, Tensor $b, int $axis): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3149, [$a, $b, $axis]);
+        return \Datamunge\Rosetta\Runtime::call(3252, [$a, $b, $axis]);
     }
 
     /**
@@ -34778,7 +35876,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function add(Tensor $other): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3150, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3253, [$this, $other]);
     }
 
     /**
@@ -34789,7 +35887,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function subtract(Tensor $other): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3151, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3254, [$this, $other]);
     }
 
     /**
@@ -34800,7 +35898,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function multiply(Tensor $other): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3152, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3255, [$this, $other]);
     }
 
     /**
@@ -34811,7 +35909,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function divide(Tensor $other): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3153, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3256, [$this, $other]);
     }
 
     /**
@@ -34822,7 +35920,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function power(Tensor $other): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3154, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3257, [$this, $other]);
     }
 
     /**
@@ -34833,7 +35931,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function addScalar(float $scalar): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3155, [$this, $scalar]);
+        return \Datamunge\Rosetta\Runtime::call(3258, [$this, $scalar]);
     }
 
     /**
@@ -34844,7 +35942,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function subtractScalar(float $scalar): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3156, [$this, $scalar]);
+        return \Datamunge\Rosetta\Runtime::call(3259, [$this, $scalar]);
     }
 
     /**
@@ -34855,7 +35953,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function multiplyScalar(float $scalar): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3157, [$this, $scalar]);
+        return \Datamunge\Rosetta\Runtime::call(3260, [$this, $scalar]);
     }
 
     /**
@@ -34866,7 +35964,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function divideScalar(float $scalar): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3158, [$this, $scalar]);
+        return \Datamunge\Rosetta\Runtime::call(3261, [$this, $scalar]);
     }
 
     /**
@@ -34877,7 +35975,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function powerScalar(float $exponent): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3159, [$this, $exponent]);
+        return \Datamunge\Rosetta\Runtime::call(3262, [$this, $exponent]);
     }
 
     /**
@@ -34887,7 +35985,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function negate(): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3160, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3263, [$this]);
     }
 
     /**
@@ -34897,7 +35995,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function abs(): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3161, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3264, [$this]);
     }
 
     /**
@@ -34907,7 +36005,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function sqrt(): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3162, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3265, [$this]);
     }
 
     /**
@@ -34917,7 +36015,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function exp(): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3163, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3266, [$this]);
     }
 
     /**
@@ -34927,7 +36025,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function log(): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3164, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3267, [$this]);
     }
 
     /**
@@ -34940,7 +36038,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function apply(?Callback $callback): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3165, [$this, $callback]);
+        return \Datamunge\Rosetta\Runtime::call(3268, [$this, $callback]);
     }
 
     /**
@@ -34951,7 +36049,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function equal(Tensor $other): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3166, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3269, [$this, $other]);
     }
 
     /**
@@ -34962,7 +36060,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function notEqual(Tensor $other): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3167, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3270, [$this, $other]);
     }
 
     /**
@@ -34973,7 +36071,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function less(Tensor $other): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3168, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3271, [$this, $other]);
     }
 
     /**
@@ -34984,7 +36082,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function lessEqual(Tensor $other): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3169, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3272, [$this, $other]);
     }
 
     /**
@@ -34995,7 +36093,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function greater(Tensor $other): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3170, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3273, [$this, $other]);
     }
 
     /**
@@ -35006,7 +36104,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function greaterEqual(Tensor $other): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3171, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3274, [$this, $other]);
     }
 
     /**
@@ -35016,7 +36114,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function sum(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3172, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3275, [$this]);
     }
 
     /**
@@ -35026,7 +36124,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function mean(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3173, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3276, [$this]);
     }
 
     /**
@@ -35036,7 +36134,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function max(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3174, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3277, [$this]);
     }
 
     /**
@@ -35046,7 +36144,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function min(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3175, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3278, [$this]);
     }
 
     /**
@@ -35056,7 +36154,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function prod(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3176, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3279, [$this]);
     }
 
     /**
@@ -35066,7 +36164,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function argmax(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3177, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3280, [$this]);
     }
 
     /**
@@ -35076,7 +36174,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function argmin(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3178, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3281, [$this]);
     }
 
     /**
@@ -35086,7 +36184,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function all(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3179, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3282, [$this]);
     }
 
     /**
@@ -35096,7 +36194,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function any(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3180, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3283, [$this]);
     }
 
     /**
@@ -35110,7 +36208,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function sumAxis(int $axis, bool $keepdims = false): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3181, [$this, ...\array_slice([$axis, $keepdims], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3284, [$this, ...\array_slice([$axis, $keepdims], 0, \func_num_args())]);
     }
 
     /**
@@ -35124,7 +36222,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function meanAxis(int $axis, bool $keepdims = false): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3182, [$this, ...\array_slice([$axis, $keepdims], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3285, [$this, ...\array_slice([$axis, $keepdims], 0, \func_num_args())]);
     }
 
     /**
@@ -35138,7 +36236,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function maxAxis(int $axis, bool $keepdims = false): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3183, [$this, ...\array_slice([$axis, $keepdims], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3286, [$this, ...\array_slice([$axis, $keepdims], 0, \func_num_args())]);
     }
 
     /**
@@ -35152,7 +36250,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function minAxis(int $axis, bool $keepdims = false): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3184, [$this, ...\array_slice([$axis, $keepdims], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3287, [$this, ...\array_slice([$axis, $keepdims], 0, \func_num_args())]);
     }
 
     /**
@@ -35166,7 +36264,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function prodAxis(int $axis, bool $keepdims = false): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3185, [$this, ...\array_slice([$axis, $keepdims], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3288, [$this, ...\array_slice([$axis, $keepdims], 0, \func_num_args())]);
     }
 
     /**
@@ -35180,7 +36278,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function argmaxAxis(int $axis, bool $keepdims = false): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3186, [$this, ...\array_slice([$axis, $keepdims], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3289, [$this, ...\array_slice([$axis, $keepdims], 0, \func_num_args())]);
     }
 
     /**
@@ -35194,7 +36292,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function argminAxis(int $axis, bool $keepdims = false): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3187, [$this, ...\array_slice([$axis, $keepdims], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3290, [$this, ...\array_slice([$axis, $keepdims], 0, \func_num_args())]);
     }
 
     /**
@@ -35205,7 +36303,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function matmul(Tensor $other): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3188, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3291, [$this, $other]);
     }
 
     /**
@@ -35216,7 +36314,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function dot(Tensor $other): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3189, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3292, [$this, $other]);
     }
 
     /**
@@ -35227,7 +36325,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function outer(Tensor $other): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3190, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3293, [$this, $other]);
     }
 
     /**
@@ -35241,7 +36339,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public static function fromImage(Image $img): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3191, [$img]);
+        return \Datamunge\Rosetta\Runtime::call(3294, [$img]);
     }
 
     /**
@@ -35262,7 +36360,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public static function conv2d(Tensor $input, Tensor $kernel, Tensor $bias, int $stride = 1, int $padding = 0): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3192, [...\array_slice([$input, $kernel, $bias, $stride, $padding], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3295, [...\array_slice([$input, $kernel, $bias, $stride, $padding], 0, \func_num_args())]);
     }
 
     /**
@@ -35276,7 +36374,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function maxPool2d(int $poolSize, int $stride = -1): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3193, [$this, ...\array_slice([$poolSize, $stride], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3296, [$this, ...\array_slice([$poolSize, $stride], 0, \func_num_args())]);
     }
 
     /**
@@ -35290,7 +36388,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function avgPool2d(int $poolSize, int $stride = -1): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3194, [$this, ...\array_slice([$poolSize, $stride], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3297, [$this, ...\array_slice([$poolSize, $stride], 0, \func_num_args())]);
     }
 
     /**
@@ -35300,7 +36398,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function relu(): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3195, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3298, [$this]);
     }
 
     /**
@@ -35310,7 +36408,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function sigmoid(): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3196, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3299, [$this]);
     }
 
     /**
@@ -35320,7 +36418,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function softmax(): ?Tensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3197, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3300, [$this]);
     }
 
     /**
@@ -35333,7 +36431,7 @@ class Tensor extends NativeObject implements \Stringable
      */
     public function toString(int $maxElements = 100): string
     {
-        return \Datamunge\Rosetta\Runtime::call(3198, [$this, ...\array_slice([$maxElements], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3301, [$this, ...\array_slice([$maxElements], 0, \func_num_args())]);
     }
 
     /** The C++ `to_string()` text. */
@@ -35374,7 +36472,7 @@ class Dual extends NativeObject
      */
     public function __construct(float $value, float $derivative = 0.0)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3220, false, [...\array_slice([$value, $derivative], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3323, false, [...\array_slice([$value, $derivative], 0, \func_num_args())]);
     }
 
     /**
@@ -35386,7 +36484,7 @@ class Dual extends NativeObject
      */
     public function value(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3200, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3303, [$this]);
     }
 
     /**
@@ -35398,7 +36496,7 @@ class Dual extends NativeObject
      */
     public function derivative(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3201, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3304, [$this]);
     }
 
     /**
@@ -35411,7 +36509,7 @@ class Dual extends NativeObject
      */
     public function add(Dual $other): Dual
     {
-        return \Datamunge\Rosetta\Runtime::call(3202, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3305, [$this, $other]);
     }
 
     /**
@@ -35424,7 +36522,7 @@ class Dual extends NativeObject
      */
     public function subtract(Dual $other): Dual
     {
-        return \Datamunge\Rosetta\Runtime::call(3203, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3306, [$this, $other]);
     }
 
     /**
@@ -35437,7 +36535,7 @@ class Dual extends NativeObject
      */
     public function multiply(Dual $other): Dual
     {
-        return \Datamunge\Rosetta\Runtime::call(3204, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3307, [$this, $other]);
     }
 
     /**
@@ -35450,7 +36548,7 @@ class Dual extends NativeObject
      */
     public function divide(Dual $other): Dual
     {
-        return \Datamunge\Rosetta\Runtime::call(3205, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3308, [$this, $other]);
     }
 
     /**
@@ -35462,7 +36560,7 @@ class Dual extends NativeObject
      */
     public function negate(): Dual
     {
-        return \Datamunge\Rosetta\Runtime::call(3206, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3309, [$this]);
     }
 
     /**
@@ -35475,7 +36573,7 @@ class Dual extends NativeObject
      */
     public function addScalar(float $scalar): Dual
     {
-        return \Datamunge\Rosetta\Runtime::call(3207, [$this, $scalar]);
+        return \Datamunge\Rosetta\Runtime::call(3310, [$this, $scalar]);
     }
 
     /**
@@ -35488,7 +36586,7 @@ class Dual extends NativeObject
      */
     public function subtractScalar(float $scalar): Dual
     {
-        return \Datamunge\Rosetta\Runtime::call(3208, [$this, $scalar]);
+        return \Datamunge\Rosetta\Runtime::call(3311, [$this, $scalar]);
     }
 
     /**
@@ -35501,7 +36599,7 @@ class Dual extends NativeObject
      */
     public function multiplyScalar(float $scalar): Dual
     {
-        return \Datamunge\Rosetta\Runtime::call(3209, [$this, $scalar]);
+        return \Datamunge\Rosetta\Runtime::call(3312, [$this, $scalar]);
     }
 
     /**
@@ -35514,7 +36612,7 @@ class Dual extends NativeObject
      */
     public function divideScalar(float $scalar): Dual
     {
-        return \Datamunge\Rosetta\Runtime::call(3210, [$this, $scalar]);
+        return \Datamunge\Rosetta\Runtime::call(3313, [$this, $scalar]);
     }
 
     /**
@@ -35527,7 +36625,7 @@ class Dual extends NativeObject
      */
     public function pow(float $exponent): Dual
     {
-        return \Datamunge\Rosetta\Runtime::call(3211, [$this, $exponent]);
+        return \Datamunge\Rosetta\Runtime::call(3314, [$this, $exponent]);
     }
 
     /**
@@ -35539,7 +36637,7 @@ class Dual extends NativeObject
      */
     public function exp(): Dual
     {
-        return \Datamunge\Rosetta\Runtime::call(3212, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3315, [$this]);
     }
 
     /**
@@ -35551,7 +36649,7 @@ class Dual extends NativeObject
      */
     public function log(): Dual
     {
-        return \Datamunge\Rosetta\Runtime::call(3213, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3316, [$this]);
     }
 
     /**
@@ -35563,7 +36661,7 @@ class Dual extends NativeObject
      */
     public function sqrt(): Dual
     {
-        return \Datamunge\Rosetta\Runtime::call(3214, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3317, [$this]);
     }
 
     /**
@@ -35575,7 +36673,7 @@ class Dual extends NativeObject
      */
     public function sin(): Dual
     {
-        return \Datamunge\Rosetta\Runtime::call(3215, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3318, [$this]);
     }
 
     /**
@@ -35587,7 +36685,7 @@ class Dual extends NativeObject
      */
     public function cos(): Dual
     {
-        return \Datamunge\Rosetta\Runtime::call(3216, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3319, [$this]);
     }
 
     /**
@@ -35599,7 +36697,7 @@ class Dual extends NativeObject
      */
     public function tan(): Dual
     {
-        return \Datamunge\Rosetta\Runtime::call(3217, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3320, [$this]);
     }
 
     /**
@@ -35611,7 +36709,7 @@ class Dual extends NativeObject
      */
     public function tanh(): Dual
     {
-        return \Datamunge\Rosetta\Runtime::call(3218, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3321, [$this]);
     }
 
     /**
@@ -35623,7 +36721,7 @@ class Dual extends NativeObject
      */
     public function abs(): Dual
     {
-        return \Datamunge\Rosetta\Runtime::call(3219, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3322, [$this]);
     }
 }
 
@@ -35660,7 +36758,7 @@ class HyperDual extends NativeObject
      */
     public function __construct(float $value, float $eps1 = 0.0, float $eps2 = 0.0, float $eps1eps2 = 0.0)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3242, false, [...\array_slice([$value, $eps1, $eps2, $eps1eps2], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3345, false, [...\array_slice([$value, $eps1, $eps2, $eps1eps2], 0, \func_num_args())]);
     }
 
     /**
@@ -35672,7 +36770,7 @@ class HyperDual extends NativeObject
      */
     public function value(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3221, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3324, [$this]);
     }
 
     /**
@@ -35684,7 +36782,7 @@ class HyperDual extends NativeObject
      */
     public function eps1(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3222, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3325, [$this]);
     }
 
     /**
@@ -35696,7 +36794,7 @@ class HyperDual extends NativeObject
      */
     public function eps2(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3223, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3326, [$this]);
     }
 
     /**
@@ -35708,7 +36806,7 @@ class HyperDual extends NativeObject
      */
     public function eps1eps2(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3224, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3327, [$this]);
     }
 
     /**
@@ -35721,7 +36819,7 @@ class HyperDual extends NativeObject
      */
     public function add(HyperDual $other): HyperDual
     {
-        return \Datamunge\Rosetta\Runtime::call(3225, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3328, [$this, $other]);
     }
 
     /**
@@ -35734,7 +36832,7 @@ class HyperDual extends NativeObject
      */
     public function subtract(HyperDual $other): HyperDual
     {
-        return \Datamunge\Rosetta\Runtime::call(3226, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3329, [$this, $other]);
     }
 
     /**
@@ -35747,7 +36845,7 @@ class HyperDual extends NativeObject
      */
     public function multiply(HyperDual $other): HyperDual
     {
-        return \Datamunge\Rosetta\Runtime::call(3227, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3330, [$this, $other]);
     }
 
     /**
@@ -35760,7 +36858,7 @@ class HyperDual extends NativeObject
      */
     public function divide(HyperDual $other): HyperDual
     {
-        return \Datamunge\Rosetta\Runtime::call(3228, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3331, [$this, $other]);
     }
 
     /**
@@ -35772,7 +36870,7 @@ class HyperDual extends NativeObject
      */
     public function negate(): HyperDual
     {
-        return \Datamunge\Rosetta\Runtime::call(3229, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3332, [$this]);
     }
 
     /**
@@ -35785,7 +36883,7 @@ class HyperDual extends NativeObject
      */
     public function addScalar(float $scalar): HyperDual
     {
-        return \Datamunge\Rosetta\Runtime::call(3230, [$this, $scalar]);
+        return \Datamunge\Rosetta\Runtime::call(3333, [$this, $scalar]);
     }
 
     /**
@@ -35798,7 +36896,7 @@ class HyperDual extends NativeObject
      */
     public function subtractScalar(float $scalar): HyperDual
     {
-        return \Datamunge\Rosetta\Runtime::call(3231, [$this, $scalar]);
+        return \Datamunge\Rosetta\Runtime::call(3334, [$this, $scalar]);
     }
 
     /**
@@ -35811,7 +36909,7 @@ class HyperDual extends NativeObject
      */
     public function multiplyScalar(float $scalar): HyperDual
     {
-        return \Datamunge\Rosetta\Runtime::call(3232, [$this, $scalar]);
+        return \Datamunge\Rosetta\Runtime::call(3335, [$this, $scalar]);
     }
 
     /**
@@ -35824,7 +36922,7 @@ class HyperDual extends NativeObject
      */
     public function divideScalar(float $scalar): HyperDual
     {
-        return \Datamunge\Rosetta\Runtime::call(3233, [$this, $scalar]);
+        return \Datamunge\Rosetta\Runtime::call(3336, [$this, $scalar]);
     }
 
     /**
@@ -35837,7 +36935,7 @@ class HyperDual extends NativeObject
      */
     public function pow(float $exponent): HyperDual
     {
-        return \Datamunge\Rosetta\Runtime::call(3234, [$this, $exponent]);
+        return \Datamunge\Rosetta\Runtime::call(3337, [$this, $exponent]);
     }
 
     /**
@@ -35849,7 +36947,7 @@ class HyperDual extends NativeObject
      */
     public function exp(): HyperDual
     {
-        return \Datamunge\Rosetta\Runtime::call(3235, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3338, [$this]);
     }
 
     /**
@@ -35861,7 +36959,7 @@ class HyperDual extends NativeObject
      */
     public function log(): HyperDual
     {
-        return \Datamunge\Rosetta\Runtime::call(3236, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3339, [$this]);
     }
 
     /**
@@ -35873,7 +36971,7 @@ class HyperDual extends NativeObject
      */
     public function sqrt(): HyperDual
     {
-        return \Datamunge\Rosetta\Runtime::call(3237, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3340, [$this]);
     }
 
     /**
@@ -35885,7 +36983,7 @@ class HyperDual extends NativeObject
      */
     public function sin(): HyperDual
     {
-        return \Datamunge\Rosetta\Runtime::call(3238, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3341, [$this]);
     }
 
     /**
@@ -35897,7 +36995,7 @@ class HyperDual extends NativeObject
      */
     public function cos(): HyperDual
     {
-        return \Datamunge\Rosetta\Runtime::call(3239, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3342, [$this]);
     }
 
     /**
@@ -35909,7 +37007,7 @@ class HyperDual extends NativeObject
      */
     public function tan(): HyperDual
     {
-        return \Datamunge\Rosetta\Runtime::call(3240, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3343, [$this]);
     }
 
     /**
@@ -35921,7 +37019,7 @@ class HyperDual extends NativeObject
      */
     public function tanh(): HyperDual
     {
-        return \Datamunge\Rosetta\Runtime::call(3241, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3344, [$this]);
     }
 }
 
@@ -35942,7 +37040,7 @@ class Var_ extends NativeObject
      */
     public function __construct(Tape $tape, float $value)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3263, false, [$tape, $value]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3366, false, [$tape, $value]);
     }
 
     /**
@@ -35954,7 +37052,7 @@ class Var_ extends NativeObject
      */
     public function value(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3243, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3346, [$this]);
     }
 
     /**
@@ -35966,7 +37064,7 @@ class Var_ extends NativeObject
      */
     public function index(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3244, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3347, [$this]);
     }
 
     /**
@@ -35979,7 +37077,7 @@ class Var_ extends NativeObject
      */
     public function add(Var_ $other): Var_
     {
-        return \Datamunge\Rosetta\Runtime::call(3245, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3348, [$this, $other]);
     }
 
     /**
@@ -35992,7 +37090,7 @@ class Var_ extends NativeObject
      */
     public function subtract(Var_ $other): Var_
     {
-        return \Datamunge\Rosetta\Runtime::call(3246, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3349, [$this, $other]);
     }
 
     /**
@@ -36005,7 +37103,7 @@ class Var_ extends NativeObject
      */
     public function multiply(Var_ $other): Var_
     {
-        return \Datamunge\Rosetta\Runtime::call(3247, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3350, [$this, $other]);
     }
 
     /**
@@ -36018,7 +37116,7 @@ class Var_ extends NativeObject
      */
     public function divide(Var_ $other): Var_
     {
-        return \Datamunge\Rosetta\Runtime::call(3248, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3351, [$this, $other]);
     }
 
     /**
@@ -36030,7 +37128,7 @@ class Var_ extends NativeObject
      */
     public function negate(): Var_
     {
-        return \Datamunge\Rosetta\Runtime::call(3249, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3352, [$this]);
     }
 
     /**
@@ -36043,7 +37141,7 @@ class Var_ extends NativeObject
      */
     public function addScalar(float $scalar): Var_
     {
-        return \Datamunge\Rosetta\Runtime::call(3250, [$this, $scalar]);
+        return \Datamunge\Rosetta\Runtime::call(3353, [$this, $scalar]);
     }
 
     /**
@@ -36056,7 +37154,7 @@ class Var_ extends NativeObject
      */
     public function subtractScalar(float $scalar): Var_
     {
-        return \Datamunge\Rosetta\Runtime::call(3251, [$this, $scalar]);
+        return \Datamunge\Rosetta\Runtime::call(3354, [$this, $scalar]);
     }
 
     /**
@@ -36069,7 +37167,7 @@ class Var_ extends NativeObject
      */
     public function multiplyScalar(float $scalar): Var_
     {
-        return \Datamunge\Rosetta\Runtime::call(3252, [$this, $scalar]);
+        return \Datamunge\Rosetta\Runtime::call(3355, [$this, $scalar]);
     }
 
     /**
@@ -36082,7 +37180,7 @@ class Var_ extends NativeObject
      */
     public function divideScalar(float $scalar): Var_
     {
-        return \Datamunge\Rosetta\Runtime::call(3253, [$this, $scalar]);
+        return \Datamunge\Rosetta\Runtime::call(3356, [$this, $scalar]);
     }
 
     /**
@@ -36095,7 +37193,7 @@ class Var_ extends NativeObject
      */
     public function pow(float $exponent): Var_
     {
-        return \Datamunge\Rosetta\Runtime::call(3254, [$this, $exponent]);
+        return \Datamunge\Rosetta\Runtime::call(3357, [$this, $exponent]);
     }
 
     /**
@@ -36107,7 +37205,7 @@ class Var_ extends NativeObject
      */
     public function exp(): Var_
     {
-        return \Datamunge\Rosetta\Runtime::call(3255, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3358, [$this]);
     }
 
     /**
@@ -36119,7 +37217,7 @@ class Var_ extends NativeObject
      */
     public function log(): Var_
     {
-        return \Datamunge\Rosetta\Runtime::call(3256, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3359, [$this]);
     }
 
     /**
@@ -36131,7 +37229,7 @@ class Var_ extends NativeObject
      */
     public function sqrt(): Var_
     {
-        return \Datamunge\Rosetta\Runtime::call(3257, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3360, [$this]);
     }
 
     /**
@@ -36143,7 +37241,7 @@ class Var_ extends NativeObject
      */
     public function sin(): Var_
     {
-        return \Datamunge\Rosetta\Runtime::call(3258, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3361, [$this]);
     }
 
     /**
@@ -36155,7 +37253,7 @@ class Var_ extends NativeObject
      */
     public function cos(): Var_
     {
-        return \Datamunge\Rosetta\Runtime::call(3259, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3362, [$this]);
     }
 
     /**
@@ -36167,7 +37265,7 @@ class Var_ extends NativeObject
      */
     public function tan(): Var_
     {
-        return \Datamunge\Rosetta\Runtime::call(3260, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3363, [$this]);
     }
 
     /**
@@ -36179,7 +37277,7 @@ class Var_ extends NativeObject
      */
     public function tanh(): Var_
     {
-        return \Datamunge\Rosetta\Runtime::call(3261, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3364, [$this]);
     }
 
     /**
@@ -36191,7 +37289,7 @@ class Var_ extends NativeObject
      */
     public function abs(): Var_
     {
-        return \Datamunge\Rosetta\Runtime::call(3262, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3365, [$this]);
     }
 }
 
@@ -36213,7 +37311,7 @@ class Tape extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3267, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 3370, false, []);
     }
 
     /**
@@ -36225,7 +37323,7 @@ class Tape extends NativeObject
      */
     public function size(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3264, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3367, [$this]);
     }
 
     /**
@@ -36239,7 +37337,7 @@ class Tape extends NativeObject
      */
     public function valueAt(int $index): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3265, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(3368, [$this, $index]);
     }
 
     /**
@@ -36264,7 +37362,7 @@ class Tape extends NativeObject
      */
     public function backward(Var_ $output): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3266, [$this, $output]);
+        return \Datamunge\Rosetta\Runtime::call(3369, [$this, $output]);
     }
 }
 
@@ -36342,7 +37440,7 @@ class MlpClassifierSearch extends NativeObject
      */
     public function __construct(DataFrame $data, string $response, string $xFeature, string $yFeature, int $minHidden = 2, int $maxHidden = 24, int $initialSamples = 4, int $iterations = 8, int $epochs = 400, int $seed = 42)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3278, false, [...\array_slice([$data, $response, $xFeature, $yFeature, $minHidden, $maxHidden, $initialSamples, $iterations, $epochs, $seed], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3381, false, [...\array_slice([$data, $response, $xFeature, $yFeature, $minHidden, $maxHidden, $initialSamples, $iterations, $epochs, $seed], 0, \func_num_args())]);
     }
 
     /**
@@ -36354,7 +37452,7 @@ class MlpClassifierSearch extends NativeObject
      */
     public function bestHiddenNodes(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3268, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3371, [$this]);
     }
 
     /**
@@ -36366,7 +37464,7 @@ class MlpClassifierSearch extends NativeObject
      */
     public function validationLogLoss(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3269, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3372, [$this]);
     }
 
     /**
@@ -36378,7 +37476,7 @@ class MlpClassifierSearch extends NativeObject
      */
     public function testAccuracy(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3270, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3373, [$this]);
     }
 
     /**
@@ -36390,7 +37488,7 @@ class MlpClassifierSearch extends NativeObject
      */
     public function trainingRows(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3271, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3374, [$this]);
     }
 
     /**
@@ -36402,7 +37500,7 @@ class MlpClassifierSearch extends NativeObject
      */
     public function validationRows(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3272, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3375, [$this]);
     }
 
     /**
@@ -36414,7 +37512,7 @@ class MlpClassifierSearch extends NativeObject
      */
     public function testRows(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3273, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3376, [$this]);
     }
 
     /**
@@ -36435,7 +37533,7 @@ class MlpClassifierSearch extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(3274, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3377, [$this]);
     }
 
     /**
@@ -36457,7 +37555,7 @@ class MlpClassifierSearch extends NativeObject
      */
     public function trials(): ?DataFrame
     {
-        return \Datamunge\Rosetta\Runtime::call(3275, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3378, [$this]);
     }
 
     /**
@@ -36481,7 +37579,7 @@ class MlpClassifierSearch extends NativeObject
      */
     public function predict(DataFrame $newdata): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3276, [$this, $newdata]);
+        return \Datamunge\Rosetta\Runtime::call(3379, [$this, $newdata]);
     }
 
     /**
@@ -36513,7 +37611,7 @@ class MlpClassifierSearch extends NativeObject
      */
     public function plotDecisionRegions(int $gridResolution = 120): RPlot
     {
-        return \Datamunge\Rosetta\Runtime::call(3277, [$this, ...\array_slice([$gridResolution], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3380, [$this, ...\array_slice([$gridResolution], 0, \func_num_args())]);
     }
 }
 
@@ -36564,7 +37662,7 @@ class CadSolid extends NativeObject
      */
     public static function box(float $width, float $depth, float $height): CadSolid
     {
-        return \Datamunge\Rosetta\Runtime::call(3279, [$width, $depth, $height]);
+        return \Datamunge\Rosetta\Runtime::call(3382, [$width, $depth, $height]);
     }
 
     /**
@@ -36583,7 +37681,7 @@ class CadSolid extends NativeObject
      */
     public static function cylinder(float $radius, float $height): CadSolid
     {
-        return \Datamunge\Rosetta\Runtime::call(3280, [$radius, $height]);
+        return \Datamunge\Rosetta\Runtime::call(3383, [$radius, $height]);
     }
 
     /**
@@ -36603,7 +37701,7 @@ class CadSolid extends NativeObject
      */
     public static function sphere(float $radius): CadSolid
     {
-        return \Datamunge\Rosetta\Runtime::call(3281, [$radius]);
+        return \Datamunge\Rosetta\Runtime::call(3384, [$radius]);
     }
 
     /**
@@ -36624,7 +37722,7 @@ class CadSolid extends NativeObject
      */
     public static function torus(float $majorRadius, float $minorRadius): CadSolid
     {
-        return \Datamunge\Rosetta\Runtime::call(3282, [$majorRadius, $minorRadius]);
+        return \Datamunge\Rosetta\Runtime::call(3385, [$majorRadius, $minorRadius]);
     }
 
     /**
@@ -36646,7 +37744,7 @@ class CadSolid extends NativeObject
      */
     public function united(CadSolid $other): CadSolid
     {
-        return \Datamunge\Rosetta\Runtime::call(3283, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3386, [$this, $other]);
     }
 
     /**
@@ -36664,7 +37762,7 @@ class CadSolid extends NativeObject
      */
     public function subtracted(CadSolid $other): CadSolid
     {
-        return \Datamunge\Rosetta\Runtime::call(3284, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3387, [$this, $other]);
     }
 
     /**
@@ -36685,7 +37783,7 @@ class CadSolid extends NativeObject
      */
     public function intersected(CadSolid $other): CadSolid
     {
-        return \Datamunge\Rosetta\Runtime::call(3285, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3388, [$this, $other]);
     }
 
     /**
@@ -36706,7 +37804,7 @@ class CadSolid extends NativeObject
      */
     public function translated(float $x, float $y, float $z): CadSolid
     {
-        return \Datamunge\Rosetta\Runtime::call(3286, [$this, $x, $y, $z]);
+        return \Datamunge\Rosetta\Runtime::call(3389, [$this, $x, $y, $z]);
     }
 
     /**
@@ -36730,7 +37828,7 @@ class CadSolid extends NativeObject
      */
     public function rotated(float $x, float $y, float $z, float $radians): CadSolid
     {
-        return \Datamunge\Rosetta\Runtime::call(3287, [$this, $x, $y, $z, $radians]);
+        return \Datamunge\Rosetta\Runtime::call(3390, [$this, $x, $y, $z, $radians]);
     }
 
     /**
@@ -36753,7 +37851,7 @@ class CadSolid extends NativeObject
      */
     public function filleted(array $edges, float $radius): CadSolid
     {
-        return \Datamunge\Rosetta\Runtime::call(3288, [$this, $edges, $radius]);
+        return \Datamunge\Rosetta\Runtime::call(3391, [$this, $edges, $radius]);
     }
 
     /**
@@ -36776,7 +37874,7 @@ class CadSolid extends NativeObject
      */
     public function chamfered(array $edges, float $setback): CadSolid
     {
-        return \Datamunge\Rosetta\Runtime::call(3289, [$this, $edges, $setback]);
+        return \Datamunge\Rosetta\Runtime::call(3392, [$this, $edges, $setback]);
     }
 
     /**
@@ -36800,7 +37898,7 @@ class CadSolid extends NativeObject
      */
     public function shelled(float $thickness, ?array $openFaces = null): CadSolid
     {
-        return \Datamunge\Rosetta\Runtime::call(3290, [$this, ...\array_slice([$thickness, $openFaces], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3393, [$this, ...\array_slice([$thickness, $openFaces], 0, \func_num_args())]);
     }
 
     /**
@@ -36823,7 +37921,7 @@ class CadSolid extends NativeObject
      */
     public function volume(float $chord = 0.01): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3291, [$this, ...\array_slice([$chord], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3394, [$this, ...\array_slice([$chord], 0, \func_num_args())]);
     }
 
     /**
@@ -36841,7 +37939,7 @@ class CadSolid extends NativeObject
      */
     public function valid(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3292, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3395, [$this]);
     }
 
     /**
@@ -36853,7 +37951,7 @@ class CadSolid extends NativeObject
      */
     public function edges(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3293, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3396, [$this]);
     }
 
     /**
@@ -36865,7 +37963,7 @@ class CadSolid extends NativeObject
      */
     public function faces(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3294, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3397, [$this]);
     }
 
     /**
@@ -36886,7 +37984,7 @@ class CadSolid extends NativeObject
      */
     public function save(string $path, float $chord = 0.01): void
     {
-        \Datamunge\Rosetta\Runtime::call(3295, [$this, ...\array_slice([$path, $chord], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(3398, [$this, ...\array_slice([$path, $chord], 0, \func_num_args())]);
     }
 }
 
@@ -36918,7 +38016,7 @@ class CadScene extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3314, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 3417, false, []);
     }
 
     /**
@@ -36940,7 +38038,7 @@ class CadScene extends NativeObject
      */
     public static function fromFile(string $path): CadScene
     {
-        return \Datamunge\Rosetta\Runtime::call(3296, [$path]);
+        return \Datamunge\Rosetta\Runtime::call(3399, [$path]);
     }
 
     /**
@@ -36962,7 +38060,7 @@ class CadScene extends NativeObject
      */
     public static function fromUrdf(string $path): CadScene
     {
-        return \Datamunge\Rosetta\Runtime::call(3297, [$path]);
+        return \Datamunge\Rosetta\Runtime::call(3400, [$path]);
     }
 
     /**
@@ -36980,7 +38078,7 @@ class CadScene extends NativeObject
      */
     public function setJoint(string $name, float $value): void
     {
-        \Datamunge\Rosetta\Runtime::call(3298, [$this, $name, $value]);
+        \Datamunge\Rosetta\Runtime::call(3401, [$this, $name, $value]);
     }
 
     /**
@@ -36992,7 +38090,7 @@ class CadScene extends NativeObject
      */
     public function jointNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3299, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3402, [$this]);
     }
 
     /**
@@ -37015,7 +38113,7 @@ class CadScene extends NativeObject
      */
     public function add(CadSolid $solid, string $color = '#4080d9', string $name = 'Solid'): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3300, [$this, ...\array_slice([$solid, $color, $name], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3403, [$this, ...\array_slice([$solid, $color, $name], 0, \func_num_args())]);
     }
 
     /**
@@ -37035,7 +38133,7 @@ class CadScene extends NativeObject
      */
     public function primitive(string $kind): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3301, [$this, $kind]);
+        return \Datamunge\Rosetta\Runtime::call(3404, [$this, $kind]);
     }
 
     /**
@@ -37053,7 +38151,7 @@ class CadScene extends NativeObject
      */
     public function size(int $width, int $height): void
     {
-        \Datamunge\Rosetta\Runtime::call(3302, [$this, $width, $height]);
+        \Datamunge\Rosetta\Runtime::call(3405, [$this, $width, $height]);
     }
 
     /**
@@ -37072,7 +38170,7 @@ class CadScene extends NativeObject
      */
     public function samples(int $count): void
     {
-        \Datamunge\Rosetta\Runtime::call(3303, [$this, $count]);
+        \Datamunge\Rosetta\Runtime::call(3406, [$this, $count]);
     }
 
     /**
@@ -37091,7 +38189,7 @@ class CadScene extends NativeObject
      */
     public function style(string $name): void
     {
-        \Datamunge\Rosetta\Runtime::call(3304, [$this, $name]);
+        \Datamunge\Rosetta\Runtime::call(3407, [$this, $name]);
     }
 
     /**
@@ -37109,7 +38207,7 @@ class CadScene extends NativeObject
      */
     public function shadows(bool $enabled): void
     {
-        \Datamunge\Rosetta\Runtime::call(3305, [$this, $enabled]);
+        \Datamunge\Rosetta\Runtime::call(3408, [$this, $enabled]);
     }
 
     /**
@@ -37133,7 +38231,7 @@ class CadScene extends NativeObject
      */
     public function camera(float $x, float $y, float $z, float $targetX, float $targetY, float $targetZ): void
     {
-        \Datamunge\Rosetta\Runtime::call(3306, [$this, $x, $y, $z, $targetX, $targetY, $targetZ]);
+        \Datamunge\Rosetta\Runtime::call(3409, [$this, $x, $y, $z, $targetX, $targetY, $targetZ]);
     }
 
     /**
@@ -37149,7 +38247,7 @@ class CadScene extends NativeObject
      */
     public function fit(): void
     {
-        \Datamunge\Rosetta\Runtime::call(3307, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3410, [$this]);
     }
 
     /**
@@ -37175,7 +38273,7 @@ class CadScene extends NativeObject
      */
     public function light(float $x, float $y, float $z, string $color = '#ffffff', float $intensity = 1.0): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3308, [$this, ...\array_slice([$x, $y, $z, $color, $intensity], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3411, [$this, ...\array_slice([$x, $y, $z, $color, $intensity], 0, \func_num_args())]);
     }
 
     /**
@@ -37193,7 +38291,7 @@ class CadScene extends NativeObject
      */
     public function render(string $path): void
     {
-        \Datamunge\Rosetta\Runtime::call(3309, [$this, $path]);
+        \Datamunge\Rosetta\Runtime::call(3412, [$this, $path]);
     }
 
     /**
@@ -37212,7 +38310,7 @@ class CadScene extends NativeObject
      */
     public function saveGltf(string $path): void
     {
-        \Datamunge\Rosetta\Runtime::call(3310, [$this, $path]);
+        \Datamunge\Rosetta\Runtime::call(3413, [$this, $path]);
     }
 
     /**
@@ -37233,7 +38331,7 @@ class CadScene extends NativeObject
      */
     public function pickObject(float $x, float $y): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3311, [$this, $x, $y]);
+        return \Datamunge\Rosetta\Runtime::call(3414, [$this, $x, $y]);
     }
 
     /**
@@ -37245,7 +38343,7 @@ class CadScene extends NativeObject
      */
     public function objectCount(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3312, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3415, [$this]);
     }
 
     /**
@@ -37257,7 +38355,7 @@ class CadScene extends NativeObject
      */
     public function triangleCount(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3313, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3416, [$this]);
     }
 }
 
@@ -37287,16 +38385,16 @@ class SplineSolveOptions extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3323, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 3426, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'method' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(3315, [$this]), SplineSolver::class),
-            'directLimit' => \Datamunge\Rosetta\Runtime::call(3317, [$this]),
-            'tolerance' => \Datamunge\Rosetta\Runtime::call(3319, [$this]),
-            'maxIterations' => \Datamunge\Rosetta\Runtime::call(3321, [$this]),
+            'method' => \Datamunge\Rosetta\Runtime::convert(\Datamunge\Rosetta\Runtime::call(3418, [$this]), SplineSolver::class),
+            'directLimit' => \Datamunge\Rosetta\Runtime::call(3420, [$this]),
+            'tolerance' => \Datamunge\Rosetta\Runtime::call(3422, [$this]),
+            'maxIterations' => \Datamunge\Rosetta\Runtime::call(3424, [$this]),
             default => parent::__get($name),
         };
     }
@@ -37305,16 +38403,16 @@ class SplineSolveOptions extends NativeObject
     {
         switch ($name) {
             case 'method':
-                \Datamunge\Rosetta\Runtime::call(3316, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(3419, [$this, $value]);
                 return;
             case 'directLimit':
-                \Datamunge\Rosetta\Runtime::call(3318, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(3421, [$this, $value]);
                 return;
             case 'tolerance':
-                \Datamunge\Rosetta\Runtime::call(3320, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(3423, [$this, $value]);
                 return;
             case 'maxIterations':
-                \Datamunge\Rosetta\Runtime::call(3322, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(3425, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -37359,7 +38457,7 @@ class BSplineRefinement extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3327, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 3430, false, []);
     }
 
     /**
@@ -37380,13 +38478,13 @@ class BSplineRefinement extends NativeObject
      */
     public function apply(array $coefficients): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3324, [$this, $coefficients]);
+        return \Datamunge\Rosetta\Runtime::call(3427, [$this, $coefficients]);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'basis' => \Datamunge\Rosetta\Runtime::call(3325, [$this]),
+            'basis' => \Datamunge\Rosetta\Runtime::call(3428, [$this]),
             default => parent::__get($name),
         };
     }
@@ -37395,7 +38493,7 @@ class BSplineRefinement extends NativeObject
     {
         switch ($name) {
             case 'basis':
-                \Datamunge\Rosetta\Runtime::call(3326, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(3429, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -37462,7 +38560,7 @@ class TensorBSpline extends NativeObject
      */
     public function __construct(BSplineBasis|array $basis, array $coefficients)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3341, false, [$basis, $coefficients]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3444, false, [$basis, $coefficients]);
     }
 
     /**
@@ -37474,7 +38572,7 @@ class TensorBSpline extends NativeObject
      */
     public function dimensions(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3328, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3431, [$this]);
     }
 
     /**
@@ -37486,7 +38584,7 @@ class TensorBSpline extends NativeObject
      */
     public function bases(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3329, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3432, [$this]);
     }
 
     /**
@@ -37498,7 +38596,7 @@ class TensorBSpline extends NativeObject
      */
     public function shape(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3330, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3433, [$this]);
     }
 
     /**
@@ -37510,7 +38608,7 @@ class TensorBSpline extends NativeObject
      */
     public function coefficientCount(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3331, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3434, [$this]);
     }
 
     /**
@@ -37522,7 +38620,7 @@ class TensorBSpline extends NativeObject
      */
     public function coefficients(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3332, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3435, [$this]);
     }
 
     /**
@@ -37534,7 +38632,7 @@ class TensorBSpline extends NativeObject
      */
     public function domainMin(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3333, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3436, [$this]);
     }
 
     /**
@@ -37546,7 +38644,7 @@ class TensorBSpline extends NativeObject
      */
     public function domainMax(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3334, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3437, [$this]);
     }
 
     /**
@@ -37569,7 +38667,7 @@ class TensorBSpline extends NativeObject
      */
     public function coefficient(array $index): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3335, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(3438, [$this, $index]);
     }
 
     /**
@@ -37592,7 +38690,7 @@ class TensorBSpline extends NativeObject
      */
     public function setCoefficient(array $index, float $value): void
     {
-        \Datamunge\Rosetta\Runtime::call(3336, [$this, $index, $value]);
+        \Datamunge\Rosetta\Runtime::call(3439, [$this, $index, $value]);
     }
 
     /**
@@ -37618,7 +38716,7 @@ class TensorBSpline extends NativeObject
      */
     public function evaluate(float|array $x): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3337, [$this, $x]);
+        return \Datamunge\Rosetta\Runtime::call(3440, [$this, $x]);
     }
 
     /**
@@ -37639,7 +38737,7 @@ class TensorBSpline extends NativeObject
      */
     public function evaluatePoints(array $points): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3338, [$this, $points]);
+        return \Datamunge\Rosetta\Runtime::call(3441, [$this, $points]);
     }
 
     /**
@@ -37661,7 +38759,7 @@ class TensorBSpline extends NativeObject
      */
     public function evaluateGrid(array $axes): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3339, [$this, $axes]);
+        return \Datamunge\Rosetta\Runtime::call(3442, [$this, $axes]);
     }
 
     /**
@@ -37684,7 +38782,7 @@ class TensorBSpline extends NativeObject
      */
     public function dyadicRefine(): TensorBSpline
     {
-        return \Datamunge\Rosetta\Runtime::call(3340, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3443, [$this]);
     }
 }
 
@@ -37709,7 +38807,7 @@ class OrthantCellTree extends NativeObject
      */
     public function __construct(array $lo, array $hi)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3362, false, [$lo, $hi]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3465, false, [$lo, $hi]);
     }
 
     /**
@@ -37721,7 +38819,7 @@ class OrthantCellTree extends NativeObject
      */
     public function dimensions(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3342, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3445, [$this]);
     }
 
     /**
@@ -37733,7 +38831,7 @@ class OrthantCellTree extends NativeObject
      */
     public function arity(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3343, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3446, [$this]);
     }
 
     /**
@@ -37745,7 +38843,7 @@ class OrthantCellTree extends NativeObject
      */
     public function size(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3344, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3447, [$this]);
     }
 
     /**
@@ -37757,7 +38855,7 @@ class OrthantCellTree extends NativeObject
      */
     public function maxDepth(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3345, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3448, [$this]);
     }
 
     /**
@@ -37769,7 +38867,7 @@ class OrthantCellTree extends NativeObject
      */
     public function check(int $cell): void
     {
-        \Datamunge\Rosetta\Runtime::call(3346, [$this, $cell]);
+        \Datamunge\Rosetta\Runtime::call(3449, [$this, $cell]);
     }
 
     /**
@@ -37781,7 +38879,7 @@ class OrthantCellTree extends NativeObject
      */
     public function checkSlot(int $slot): void
     {
-        \Datamunge\Rosetta\Runtime::call(3347, [$this, $slot]);
+        \Datamunge\Rosetta\Runtime::call(3450, [$this, $slot]);
     }
 
     /**
@@ -37794,7 +38892,7 @@ class OrthantCellTree extends NativeObject
      */
     public function lo(int $cell): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3348, [$this, $cell]);
+        return \Datamunge\Rosetta\Runtime::call(3451, [$this, $cell]);
     }
 
     /**
@@ -37807,7 +38905,7 @@ class OrthantCellTree extends NativeObject
      */
     public function hi(int $cell): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3349, [$this, $cell]);
+        return \Datamunge\Rosetta\Runtime::call(3452, [$this, $cell]);
     }
 
     /**
@@ -37820,7 +38918,7 @@ class OrthantCellTree extends NativeObject
      */
     public function depth(int $cell): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3350, [$this, $cell]);
+        return \Datamunge\Rosetta\Runtime::call(3453, [$this, $cell]);
     }
 
     /**
@@ -37833,7 +38931,7 @@ class OrthantCellTree extends NativeObject
      */
     public function parent(int $cell): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3351, [$this, $cell]);
+        return \Datamunge\Rosetta\Runtime::call(3454, [$this, $cell]);
     }
 
     /**
@@ -37847,7 +38945,7 @@ class OrthantCellTree extends NativeObject
      */
     public function child(int $cell, int $slot): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3352, [$this, $cell, $slot]);
+        return \Datamunge\Rosetta\Runtime::call(3455, [$this, $cell, $slot]);
     }
 
     /**
@@ -37860,7 +38958,7 @@ class OrthantCellTree extends NativeObject
      */
     public function isLeaf(int $cell): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3353, [$this, $cell]);
+        return \Datamunge\Rosetta\Runtime::call(3456, [$this, $cell]);
     }
 
     /**
@@ -37874,7 +38972,7 @@ class OrthantCellTree extends NativeObject
      */
     public function ensureChild(int $cell, int $slot): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3354, [$this, $cell, $slot]);
+        return \Datamunge\Rosetta\Runtime::call(3457, [$this, $cell, $slot]);
     }
 
     /**
@@ -37888,7 +38986,7 @@ class OrthantCellTree extends NativeObject
      */
     public function childBox(int $cell, int $slot): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3355, [$this, $cell, $slot]);
+        return \Datamunge\Rosetta\Runtime::call(3458, [$this, $cell, $slot]);
     }
 
     /**
@@ -37902,7 +39000,7 @@ class OrthantCellTree extends NativeObject
      */
     public function slotFor(int $cell, array $point): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3356, [$this, $cell, $point]);
+        return \Datamunge\Rosetta\Runtime::call(3459, [$this, $cell, $point]);
     }
 
     /**
@@ -37916,7 +39014,7 @@ class OrthantCellTree extends NativeObject
      */
     public function contains(int $cell, array $point): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3357, [$this, $cell, $point]);
+        return \Datamunge\Rosetta\Runtime::call(3460, [$this, $cell, $point]);
     }
 
     /**
@@ -37929,7 +39027,7 @@ class OrthantCellTree extends NativeObject
      */
     public function locate(array $point): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3358, [$this, $point]);
+        return \Datamunge\Rosetta\Runtime::call(3461, [$this, $point]);
     }
 
     /**
@@ -37942,7 +39040,7 @@ class OrthantCellTree extends NativeObject
      */
     public function cellsAtDepth(int $depth): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3359, [$this, $depth]);
+        return \Datamunge\Rosetta\Runtime::call(3462, [$this, $depth]);
     }
 
     /**
@@ -37958,7 +39056,7 @@ class OrthantCellTree extends NativeObject
      */
     public static function overlaps(array $lo, array $hi, array $blo, array $bhi): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3360, [$lo, $hi, $blo, $bhi]);
+        return \Datamunge\Rosetta\Runtime::call(3463, [$lo, $hi, $blo, $bhi]);
     }
 
     /**
@@ -37974,7 +39072,7 @@ class OrthantCellTree extends NativeObject
      */
     public function coveredToDepth(int $targetDepth, array $blo, array $bhi): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3361, [$this, $targetDepth, $blo, $bhi]);
+        return \Datamunge\Rosetta\Runtime::call(3464, [$this, $targetDepth, $blo, $bhi]);
     }
 }
 
@@ -37993,14 +39091,14 @@ class AxisRefinement extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3367, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 3470, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'rows' => \Datamunge\Rosetta\Runtime::call(3363, [$this]),
-            'cols' => \Datamunge\Rosetta\Runtime::call(3365, [$this]),
+            'rows' => \Datamunge\Rosetta\Runtime::call(3466, [$this]),
+            'cols' => \Datamunge\Rosetta\Runtime::call(3468, [$this]),
             default => parent::__get($name),
         };
     }
@@ -38009,10 +39107,10 @@ class AxisRefinement extends NativeObject
     {
         switch ($name) {
             case 'rows':
-                \Datamunge\Rosetta\Runtime::call(3364, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(3467, [$this, $value]);
                 return;
             case 'cols':
-                \Datamunge\Rosetta\Runtime::call(3366, [$this, $value]);
+                \Datamunge\Rosetta\Runtime::call(3469, [$this, $value]);
                 return;
         }
         parent::__set($name, $value);
@@ -38076,7 +39174,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function __construct(array $domainMin, array $domainMax)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3389, false, [$domainMin, $domainMax]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3492, false, [$domainMin, $domainMax]);
     }
 
     /**
@@ -38088,7 +39186,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function dimensions(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3368, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3471, [$this]);
     }
 
     /**
@@ -38100,7 +39198,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function cellCount(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3369, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3472, [$this]);
     }
 
     /**
@@ -38112,7 +39210,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function root(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3370, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3473, [$this]);
     }
 
     /**
@@ -38126,7 +39224,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function parent(int $cell): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3371, [$this, $cell]);
+        return \Datamunge\Rosetta\Runtime::call(3474, [$this, $cell]);
     }
 
     /**
@@ -38141,7 +39239,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function child(int $cell, int $slot): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3372, [$this, $cell, $slot]);
+        return \Datamunge\Rosetta\Runtime::call(3475, [$this, $cell, $slot]);
     }
 
     /**
@@ -38155,7 +39253,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function depth(int $cell): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3373, [$this, $cell]);
+        return \Datamunge\Rosetta\Runtime::call(3476, [$this, $cell]);
     }
 
     /**
@@ -38169,7 +39267,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function cellMin(int $cell): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3374, [$this, $cell]);
+        return \Datamunge\Rosetta\Runtime::call(3477, [$this, $cell]);
     }
 
     /**
@@ -38183,7 +39281,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function cellMax(int $cell): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3375, [$this, $cell]);
+        return \Datamunge\Rosetta\Runtime::call(3478, [$this, $cell]);
     }
 
     /**
@@ -38205,7 +39303,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function locate(array $point): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3376, [$this, $point]);
+        return \Datamunge\Rosetta\Runtime::call(3479, [$this, $point]);
     }
 
     /**
@@ -38219,7 +39317,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function hasSpline(int $cell): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3377, [$this, $cell]);
+        return \Datamunge\Rosetta\Runtime::call(3480, [$this, $cell]);
     }
 
     /**
@@ -38234,7 +39332,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function spline(int $cell): TensorBSpline
     {
-        return \Datamunge\Rosetta\Runtime::call(3378, [$this, $cell]);
+        return \Datamunge\Rosetta\Runtime::call(3481, [$this, $cell]);
     }
 
     /**
@@ -38249,7 +39347,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function setSpline(int $cell, TensorBSpline $spline): void
     {
-        \Datamunge\Rosetta\Runtime::call(3379, [$this, $cell, $spline]);
+        \Datamunge\Rosetta\Runtime::call(3482, [$this, $cell, $spline]);
     }
 
     /**
@@ -38262,7 +39360,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function clearSpline(int $cell): void
     {
-        \Datamunge\Rosetta\Runtime::call(3380, [$this, $cell]);
+        \Datamunge\Rosetta\Runtime::call(3483, [$this, $cell]);
     }
 
     /**
@@ -38283,7 +39381,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function subdivide(int $cell): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3381, [$this, $cell]);
+        return \Datamunge\Rosetta\Runtime::call(3484, [$this, $cell]);
     }
 
     /**
@@ -38312,7 +39410,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function refine(int $cell, int $slot, ?TensorBSpline $spline = null): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3382, [$this, ...\array_slice([$cell, $slot, $spline], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3485, [$this, ...\array_slice([$cell, $slot, $spline], 0, \func_num_args())]);
     }
 
     /**
@@ -38342,7 +39440,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function refineRegion(array $regionMin, array $regionMax, int $depth, ?callable $factory = null): void
     {
-        \Datamunge\Rosetta\Runtime::call(3383, [$this, ...\array_slice([$regionMin, $regionMax, $depth, \Datamunge\Rosetta\Runtime::callable($factory)], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(3486, [$this, ...\array_slice([$regionMin, $regionMax, $depth, \Datamunge\Rosetta\Runtime::callable($factory)], 0, \func_num_args())]);
     }
 
     /**
@@ -38377,7 +39475,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function fitCell(int $cell, array $bases, array $points, array $values, ?SplineSolveOptions $options = null): void
     {
-        \Datamunge\Rosetta\Runtime::call(3384, [$this, ...\array_slice([$cell, $bases, $points, $values, $options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(3487, [$this, ...\array_slice([$cell, $bases, $points, $values, $options], 0, \func_num_args())]);
     }
 
     /**
@@ -38410,7 +39508,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function fitCellPenalized(int $cell, array $bases, array $points, array $values, array $lambdas, int $order = 2, ?SplineSolveOptions $options = null): void
     {
-        \Datamunge\Rosetta\Runtime::call(3385, [$this, ...\array_slice([$cell, $bases, $points, $values, $lambdas, $order, $options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(3488, [$this, ...\array_slice([$cell, $bases, $points, $values, $lambdas, $order, $options], 0, \func_num_args())]);
     }
 
     /**
@@ -38428,7 +39526,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function evaluate(array $point): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3386, [$this, $point]);
+        return \Datamunge\Rosetta\Runtime::call(3489, [$this, $point]);
     }
 
     /**
@@ -38449,7 +39547,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function evaluatePoints(array $points): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3387, [$this, $points]);
+        return \Datamunge\Rosetta\Runtime::call(3490, [$this, $points]);
     }
 
     /**
@@ -38470,7 +39568,7 @@ class HierarchicalBSpline extends NativeObject
      */
     public function evaluateGrid(array $axes): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3388, [$this, $axes]);
+        return \Datamunge\Rosetta\Runtime::call(3491, [$this, $axes]);
     }
 }
 
@@ -38530,7 +39628,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function __construct(TensorBSpline $base)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3419, false, [$base]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3522, false, [$base]);
     }
 
     /**
@@ -38542,7 +39640,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function dimensions(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3390, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3493, [$this]);
     }
 
     /**
@@ -38554,7 +39652,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function levelCount(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3391, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3494, [$this]);
     }
 
     /**
@@ -38569,7 +39667,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function level(int $level): TensorBSpline
     {
-        return \Datamunge\Rosetta\Runtime::call(3392, [$this, $level]);
+        return \Datamunge\Rosetta\Runtime::call(3495, [$this, $level]);
     }
 
     /**
@@ -38581,7 +39679,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function cellCount(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3393, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3496, [$this]);
     }
 
     /**
@@ -38593,7 +39691,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function root(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3394, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3497, [$this]);
     }
 
     /**
@@ -38607,7 +39705,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function parent(int $cell): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3395, [$this, $cell]);
+        return \Datamunge\Rosetta\Runtime::call(3498, [$this, $cell]);
     }
 
     /**
@@ -38622,7 +39720,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function child(int $cell, int $slot): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3396, [$this, $cell, $slot]);
+        return \Datamunge\Rosetta\Runtime::call(3499, [$this, $cell, $slot]);
     }
 
     /**
@@ -38636,7 +39734,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function depth(int $cell): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3397, [$this, $cell]);
+        return \Datamunge\Rosetta\Runtime::call(3500, [$this, $cell]);
     }
 
     /**
@@ -38650,7 +39748,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function cellMin(int $cell): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3398, [$this, $cell]);
+        return \Datamunge\Rosetta\Runtime::call(3501, [$this, $cell]);
     }
 
     /**
@@ -38664,7 +39762,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function cellMax(int $cell): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3399, [$this, $cell]);
+        return \Datamunge\Rosetta\Runtime::call(3502, [$this, $cell]);
     }
 
     /**
@@ -38678,7 +39776,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function locate(array $point): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3400, [$this, $point]);
+        return \Datamunge\Rosetta\Runtime::call(3503, [$this, $point]);
     }
 
     /**
@@ -38703,7 +39801,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function refine(int $cell, int $slot): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3401, [$this, $cell, $slot]);
+        return \Datamunge\Rosetta\Runtime::call(3504, [$this, $cell, $slot]);
     }
 
     /**
@@ -38721,7 +39819,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function subdivide(int $cell): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3402, [$this, $cell]);
+        return \Datamunge\Rosetta\Runtime::call(3505, [$this, $cell]);
     }
 
     /**
@@ -38741,7 +39839,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function refineRegion(array $regionMin, array $regionMax, int $depth): void
     {
-        \Datamunge\Rosetta\Runtime::call(3403, [$this, $regionMin, $regionMax, $depth]);
+        \Datamunge\Rosetta\Runtime::call(3506, [$this, $regionMin, $regionMax, $depth]);
     }
 
     /**
@@ -38757,7 +39855,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function supportMin(int $level, array $index): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3404, [$this, $level, $index]);
+        return \Datamunge\Rosetta\Runtime::call(3507, [$this, $level, $index]);
     }
 
     /**
@@ -38773,7 +39871,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function supportMax(int $level, array $index): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3405, [$this, $level, $index]);
+        return \Datamunge\Rosetta\Runtime::call(3508, [$this, $level, $index]);
     }
 
     /**
@@ -38799,7 +39897,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function isActive(int $level, array $index): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3406, [$this, $level, $index]);
+        return \Datamunge\Rosetta\Runtime::call(3509, [$this, $level, $index]);
     }
 
     /**
@@ -38821,7 +39919,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function activeIndices(int $level): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3407, [$this, $level]);
+        return \Datamunge\Rosetta\Runtime::call(3510, [$this, $level]);
     }
 
     /**
@@ -38842,7 +39940,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function basisSize(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3408, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3511, [$this]);
     }
 
     /**
@@ -38859,7 +39957,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function coefficient(int $level, array $index): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3409, [$this, $level, $index]);
+        return \Datamunge\Rosetta\Runtime::call(3512, [$this, $level, $index]);
     }
 
     /**
@@ -38885,7 +39983,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function setCoefficient(int $level, array $index, float $value): void
     {
-        \Datamunge\Rosetta\Runtime::call(3410, [$this, $level, $index, $value]);
+        \Datamunge\Rosetta\Runtime::call(3513, [$this, $level, $index, $value]);
     }
 
     /**
@@ -38910,7 +40008,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function truncatedBasis(int $level, array $index, array $point): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3411, [$this, $level, $index, $point]);
+        return \Datamunge\Rosetta\Runtime::call(3514, [$this, $level, $index, $point]);
     }
 
     /**
@@ -38945,7 +40043,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function fitLevel(int $level, array $points, array $values, ?SplineSolveOptions $options = null): void
     {
-        \Datamunge\Rosetta\Runtime::call(3412, [$this, ...\array_slice([$level, $points, $values, $options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(3515, [$this, ...\array_slice([$level, $points, $values, $options], 0, \func_num_args())]);
     }
 
     /**
@@ -38977,7 +40075,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function fitLevelPenalized(int $level, array $points, array $values, array $lambdas, int $order = 2, ?SplineSolveOptions $options = null): void
     {
-        \Datamunge\Rosetta\Runtime::call(3413, [$this, ...\array_slice([$level, $points, $values, $lambdas, $order, $options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(3516, [$this, ...\array_slice([$level, $points, $values, $lambdas, $order, $options], 0, \func_num_args())]);
     }
 
     /**
@@ -39006,7 +40104,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function fit(array $points, array $values, ?SplineSolveOptions $options = null): void
     {
-        \Datamunge\Rosetta\Runtime::call(3414, [$this, ...\array_slice([$points, $values, $options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(3517, [$this, ...\array_slice([$points, $values, $options], 0, \func_num_args())]);
     }
 
     /**
@@ -39041,7 +40139,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function fitPenalized(array $points, array $values, array $lambdas, int $order = 2, ?SplineSolveOptions $options = null): void
     {
-        \Datamunge\Rosetta\Runtime::call(3415, [$this, ...\array_slice([$points, $values, $lambdas, $order, $options], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(3518, [$this, ...\array_slice([$points, $values, $lambdas, $order, $options], 0, \func_num_args())]);
     }
 
     /**
@@ -39059,7 +40157,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function evaluate(array $point): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3416, [$this, $point]);
+        return \Datamunge\Rosetta\Runtime::call(3519, [$this, $point]);
     }
 
     /**
@@ -39081,7 +40179,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function evaluatePoints(array $points): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3417, [$this, $points]);
+        return \Datamunge\Rosetta\Runtime::call(3520, [$this, $points]);
     }
 
     /**
@@ -39103,7 +40201,7 @@ class TruncatedHierarchicalBSpline extends NativeObject
      */
     public function evaluateGrid(array $axes): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3418, [$this, $axes]);
+        return \Datamunge\Rosetta\Runtime::call(3521, [$this, $axes]);
     }
 }
 
@@ -39127,7 +40225,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function __construct(?array $values = null, ?array $shape = null, ?string $dtype = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3474, false, [...\array_slice([$values, $shape, $dtype], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3577, false, [...\array_slice([$values, $shape, $dtype], 0, \func_num_args())]);
     }
 
     /**
@@ -39141,7 +40239,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public static function zeros(array $shape, string $dtype = 'float32'): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3420, [...\array_slice([$shape, $dtype], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3523, [...\array_slice([$shape, $dtype], 0, \func_num_args())]);
     }
 
     /**
@@ -39155,7 +40253,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public static function ones(array $shape, string $dtype = 'float32'): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3421, [...\array_slice([$shape, $dtype], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3524, [...\array_slice([$shape, $dtype], 0, \func_num_args())]);
     }
 
     /**
@@ -39170,7 +40268,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public static function full(array $shape, float $value, string $dtype = 'float32'): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3422, [...\array_slice([$shape, $value, $dtype], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3525, [...\array_slice([$shape, $value, $dtype], 0, \func_num_args())]);
     }
 
     /**
@@ -39188,7 +40286,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public static function arange(float $start, float $stop, float $step = 1.0, string $dtype = 'float32'): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3423, [...\array_slice([$start, $stop, $step, $dtype], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3526, [...\array_slice([$start, $stop, $step, $dtype], 0, \func_num_args())]);
     }
 
     /**
@@ -39207,7 +40305,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public static function randn(array $shape, int $seed, float $mean = 0.0, float $std = 1.0, string $dtype = 'float32'): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3424, [...\array_slice([$shape, $seed, $mean, $std, $dtype], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3527, [...\array_slice([$shape, $seed, $mean, $std, $dtype], 0, \func_num_args())]);
     }
 
     /**
@@ -39224,7 +40322,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public static function uniform(array $shape, int $seed, float $low = 0.0, float $high = 1.0, string $dtype = 'float32'): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3425, [...\array_slice([$shape, $seed, $low, $high, $dtype], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3528, [...\array_slice([$shape, $seed, $low, $high, $dtype], 0, \func_num_args())]);
     }
 
     /**
@@ -39237,7 +40335,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public static function loadNpy(string $path): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3426, [$path]);
+        return \Datamunge\Rosetta\Runtime::call(3529, [$path]);
     }
 
     /**
@@ -39247,7 +40345,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function saveNpy(string $path): void
     {
-        \Datamunge\Rosetta\Runtime::call(3427, [$this, $path]);
+        \Datamunge\Rosetta\Runtime::call(3530, [$this, $path]);
     }
 
     /**
@@ -39257,7 +40355,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function defined(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3428, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3531, [$this]);
     }
 
     /**
@@ -39267,7 +40365,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function values(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3429, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3532, [$this]);
     }
 
     /**
@@ -39277,7 +40375,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function shape(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3430, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3533, [$this]);
     }
 
     /**
@@ -39287,7 +40385,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function dtype(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(3431, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3534, [$this]);
     }
 
     /**
@@ -39297,7 +40395,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function ndim(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3432, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3535, [$this]);
     }
 
     /**
@@ -39307,7 +40405,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function numel(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3433, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3536, [$this]);
     }
 
     /**
@@ -39319,7 +40417,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function item(): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3434, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3537, [$this]);
     }
 
     /**
@@ -39332,7 +40430,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function at(array $index): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3435, [$this, $index]);
+        return \Datamunge\Rosetta\Runtime::call(3538, [$this, $index]);
     }
 
     /**
@@ -39344,7 +40442,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function str(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(3436, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3539, [$this]);
     }
 
     /**
@@ -39355,7 +40453,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function astype(string $dtype): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3437, [$this, $dtype]);
+        return \Datamunge\Rosetta\Runtime::call(3540, [$this, $dtype]);
     }
 
     /**
@@ -39366,7 +40464,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function reshape(array $shape): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3438, [$this, $shape]);
+        return \Datamunge\Rosetta\Runtime::call(3541, [$this, $shape]);
     }
 
     /**
@@ -39381,7 +40479,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function transpose(?array $perm = null): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3439, [$this, ...\array_slice([$perm], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3542, [$this, ...\array_slice([$perm], 0, \func_num_args())]);
     }
 
     /**
@@ -39396,7 +40494,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function slice(int $axis, int $start, int $stop): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3440, [$this, $axis, $start, $stop]);
+        return \Datamunge\Rosetta\Runtime::call(3543, [$this, $axis, $start, $stop]);
     }
 
     /**
@@ -39408,7 +40506,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function concat(NnTensor $other, int $axis): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3441, [$this, $other, $axis]);
+        return \Datamunge\Rosetta\Runtime::call(3544, [$this, $other, $axis]);
     }
 
     /**
@@ -39419,7 +40517,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function add(NnTensor $other): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3442, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3545, [$this, $other]);
     }
 
     /**
@@ -39430,7 +40528,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function sub(NnTensor $other): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3443, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3546, [$this, $other]);
     }
 
     /**
@@ -39441,7 +40539,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function mul(NnTensor $other): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3444, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3547, [$this, $other]);
     }
 
     /**
@@ -39452,7 +40550,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function div(NnTensor $other): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3445, [$this, $other]);
+        return \Datamunge\Rosetta\Runtime::call(3548, [$this, $other]);
     }
 
     /**
@@ -39463,7 +40561,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function addScalar(float $value): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3446, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(3549, [$this, $value]);
     }
 
     /**
@@ -39474,7 +40572,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function mulScalar(float $value): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3447, [$this, $value]);
+        return \Datamunge\Rosetta\Runtime::call(3550, [$this, $value]);
     }
 
     /**
@@ -39485,7 +40583,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function pow(float $exponent): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3448, [$this, $exponent]);
+        return \Datamunge\Rosetta\Runtime::call(3551, [$this, $exponent]);
     }
 
     /**
@@ -39495,7 +40593,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function neg(): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3449, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3552, [$this]);
     }
 
     /**
@@ -39510,7 +40608,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function matmul(NnTensor $other, bool $transposeA = false, bool $transposeB = false): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3450, [$this, ...\array_slice([$other, $transposeA, $transposeB], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3553, [$this, ...\array_slice([$other, $transposeA, $transposeB], 0, \func_num_args())]);
     }
 
     /**
@@ -39520,7 +40618,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function exp(): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3451, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3554, [$this]);
     }
 
     /**
@@ -39530,7 +40628,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function log(): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3452, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3555, [$this]);
     }
 
     /**
@@ -39540,7 +40638,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function sqrt(): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3453, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3556, [$this]);
     }
 
     /**
@@ -39550,7 +40648,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function abs(): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3454, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3557, [$this]);
     }
 
     /**
@@ -39560,7 +40658,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function square(): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3455, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3558, [$this]);
     }
 
     /**
@@ -39570,7 +40668,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function tanh(): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3456, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3559, [$this]);
     }
 
     /**
@@ -39580,7 +40678,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function sigmoid(): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3457, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3560, [$this]);
     }
 
     /**
@@ -39590,7 +40688,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function relu(): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3458, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3561, [$this]);
     }
 
     /**
@@ -39603,7 +40701,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function activate(string $activation): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3459, [$this, $activation]);
+        return \Datamunge\Rosetta\Runtime::call(3562, [$this, $activation]);
     }
 
     /**
@@ -39616,7 +40714,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function softmax(int $axis = -1): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3460, [$this, ...\array_slice([$axis], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3563, [$this, ...\array_slice([$axis], 0, \func_num_args())]);
     }
 
     /**
@@ -39629,7 +40727,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function logSoftmax(int $axis = -1): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3461, [$this, ...\array_slice([$axis], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3564, [$this, ...\array_slice([$axis], 0, \func_num_args())]);
     }
 
     /**
@@ -39643,7 +40741,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function sum(?array $axes = null, bool $keepdims = false): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3462, [$this, ...\array_slice([$axes, $keepdims], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3565, [$this, ...\array_slice([$axes, $keepdims], 0, \func_num_args())]);
     }
 
     /**
@@ -39657,7 +40755,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function mean(?array $axes = null, bool $keepdims = false): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3463, [$this, ...\array_slice([$axes, $keepdims], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3566, [$this, ...\array_slice([$axes, $keepdims], 0, \func_num_args())]);
     }
 
     /**
@@ -39671,7 +40769,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function max(?array $axes = null, bool $keepdims = false): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3464, [$this, ...\array_slice([$axes, $keepdims], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3567, [$this, ...\array_slice([$axes, $keepdims], 0, \func_num_args())]);
     }
 
     /**
@@ -39685,7 +40783,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function min(?array $axes = null, bool $keepdims = false): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3465, [$this, ...\array_slice([$axes, $keepdims], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3568, [$this, ...\array_slice([$axes, $keepdims], 0, \func_num_args())]);
     }
 
     /**
@@ -39698,7 +40796,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function argmax(int $axis = -1): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3466, [$this, ...\array_slice([$axis], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3569, [$this, ...\array_slice([$axis], 0, \func_num_args())]);
     }
 
     /**
@@ -39712,7 +40810,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function setRequiresGrad(bool $requiresGrad = true): void
     {
-        \Datamunge\Rosetta\Runtime::call(3467, [$this, ...\array_slice([$requiresGrad], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(3570, [$this, ...\array_slice([$requiresGrad], 0, \func_num_args())]);
     }
 
     /**
@@ -39722,7 +40820,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function requiresGrad(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3468, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3571, [$this]);
     }
 
     /**
@@ -39732,7 +40830,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function backward(): void
     {
-        \Datamunge\Rosetta\Runtime::call(3469, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3572, [$this]);
     }
 
     /**
@@ -39744,7 +40842,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function grad(): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3470, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3573, [$this]);
     }
 
     /**
@@ -39752,7 +40850,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function zeroGrad(): void
     {
-        \Datamunge\Rosetta\Runtime::call(3471, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3574, [$this]);
     }
 
     /**
@@ -39764,7 +40862,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function detach(): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3472, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3575, [$this]);
     }
 
     /**
@@ -39774,7 +40872,7 @@ class NnTensor extends NativeObject implements \Stringable
      */
     public function toString(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(3473, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3576, [$this]);
     }
 
     /** The C++ `to_string()` text. */
@@ -39803,7 +40901,7 @@ class NnModel extends NativeObject
      */
     public function __construct(int $seed = 0)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3501, false, [...\array_slice([$seed], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3604, false, [...\array_slice([$seed], 0, \func_num_args())]);
     }
 
     /**
@@ -39818,7 +40916,7 @@ class NnModel extends NativeObject
      */
     public function addDense(int $units, string $activation = 'none'): void
     {
-        \Datamunge\Rosetta\Runtime::call(3475, [$this, ...\array_slice([$units, $activation], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(3578, [$this, ...\array_slice([$units, $activation], 0, \func_num_args())]);
     }
 
     /**
@@ -39836,7 +40934,7 @@ class NnModel extends NativeObject
      */
     public function addConv2d(int $filters, int $kernel, int $stride = 1, string $padding = 'same', string $activation = 'none'): void
     {
-        \Datamunge\Rosetta\Runtime::call(3476, [$this, ...\array_slice([$filters, $kernel, $stride, $padding, $activation], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(3579, [$this, ...\array_slice([$filters, $kernel, $stride, $padding, $activation], 0, \func_num_args())]);
     }
 
     /**
@@ -39850,7 +40948,7 @@ class NnModel extends NativeObject
      */
     public function addMaxPool2d(int $window, int $stride, string $padding = 'valid'): void
     {
-        \Datamunge\Rosetta\Runtime::call(3477, [$this, ...\array_slice([$window, $stride, $padding], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(3580, [$this, ...\array_slice([$window, $stride, $padding], 0, \func_num_args())]);
     }
 
     /**
@@ -39864,7 +40962,7 @@ class NnModel extends NativeObject
      */
     public function addAvgPool2d(int $window, int $stride, string $padding = 'valid'): void
     {
-        \Datamunge\Rosetta\Runtime::call(3478, [$this, ...\array_slice([$window, $stride, $padding], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(3581, [$this, ...\array_slice([$window, $stride, $padding], 0, \func_num_args())]);
     }
 
     /**
@@ -39872,7 +40970,7 @@ class NnModel extends NativeObject
      */
     public function addGlobalAvgPool2d(): void
     {
-        \Datamunge\Rosetta\Runtime::call(3479, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3582, [$this]);
     }
 
     /**
@@ -39887,7 +40985,7 @@ class NnModel extends NativeObject
      */
     public function addBatchNorm(float $momentum = 0.99, float $eps = 0.001): void
     {
-        \Datamunge\Rosetta\Runtime::call(3480, [$this, ...\array_slice([$momentum, $eps], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(3583, [$this, ...\array_slice([$momentum, $eps], 0, \func_num_args())]);
     }
 
     /**
@@ -39899,7 +40997,7 @@ class NnModel extends NativeObject
      */
     public function addLayerNorm(float $eps = 1e-05): void
     {
-        \Datamunge\Rosetta\Runtime::call(3481, [$this, ...\array_slice([$eps], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(3584, [$this, ...\array_slice([$eps], 0, \func_num_args())]);
     }
 
     /**
@@ -39911,7 +41009,7 @@ class NnModel extends NativeObject
      */
     public function addDropout(float $rate): void
     {
-        \Datamunge\Rosetta\Runtime::call(3482, [$this, $rate]);
+        \Datamunge\Rosetta\Runtime::call(3585, [$this, $rate]);
     }
 
     /**
@@ -39921,7 +41019,7 @@ class NnModel extends NativeObject
      */
     public function addActivation(string $activation): void
     {
-        \Datamunge\Rosetta\Runtime::call(3483, [$this, $activation]);
+        \Datamunge\Rosetta\Runtime::call(3586, [$this, $activation]);
     }
 
     /**
@@ -39931,7 +41029,7 @@ class NnModel extends NativeObject
      */
     public function addFlatten(): void
     {
-        \Datamunge\Rosetta\Runtime::call(3484, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3587, [$this]);
     }
 
     /**
@@ -39943,7 +41041,7 @@ class NnModel extends NativeObject
      */
     public function addReshape(array $shape): void
     {
-        \Datamunge\Rosetta\Runtime::call(3485, [$this, $shape]);
+        \Datamunge\Rosetta\Runtime::call(3588, [$this, $shape]);
     }
 
     /**
@@ -39953,7 +41051,7 @@ class NnModel extends NativeObject
      */
     public function numLayers(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3486, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3589, [$this]);
     }
 
     /**
@@ -39965,7 +41063,7 @@ class NnModel extends NativeObject
      */
     public function summary(): string
     {
-        return \Datamunge\Rosetta\Runtime::call(3487, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3590, [$this]);
     }
 
     /**
@@ -39982,7 +41080,7 @@ class NnModel extends NativeObject
      */
     public function forward(NnTensor $x, bool $training = false): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3488, [$this, ...\array_slice([$x, $training], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3591, [$this, ...\array_slice([$x, $training], 0, \func_num_args())]);
     }
 
     /**
@@ -39995,7 +41093,7 @@ class NnModel extends NativeObject
      */
     public function predict(NnTensor $x): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3489, [$this, $x]);
+        return \Datamunge\Rosetta\Runtime::call(3592, [$this, $x]);
     }
 
     /**
@@ -40014,7 +41112,7 @@ class NnModel extends NativeObject
      */
     public function loss(NnTensor $x, NnTensor $y, string $loss = 'mse', bool $training = false): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3490, [$this, ...\array_slice([$x, $y, $loss, $training], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3593, [$this, ...\array_slice([$x, $y, $loss, $training], 0, \func_num_args())]);
     }
 
     /**
@@ -40032,7 +41130,7 @@ class NnModel extends NativeObject
      */
     public function computeGradients(NnTensor $x, NnTensor $y, string $loss = 'mse'): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3491, [$this, ...\array_slice([$x, $y, $loss], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3594, [$this, ...\array_slice([$x, $y, $loss], 0, \func_num_args())]);
     }
 
     /**
@@ -40043,7 +41141,7 @@ class NnModel extends NativeObject
      */
     public function gradient(string $name): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3492, [$this, $name]);
+        return \Datamunge\Rosetta\Runtime::call(3595, [$this, $name]);
     }
 
     /**
@@ -40058,7 +41156,7 @@ class NnModel extends NativeObject
      */
     public function setOptimizer(string $kind = 'adam', float $learningRate = 0.001): void
     {
-        \Datamunge\Rosetta\Runtime::call(3493, [$this, ...\array_slice([$kind, $learningRate], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::call(3596, [$this, ...\array_slice([$kind, $learningRate], 0, \func_num_args())]);
     }
 
     /**
@@ -40075,7 +41173,7 @@ class NnModel extends NativeObject
      */
     public function trainStep(NnTensor $x, NnTensor $y, string $loss = 'mse'): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3494, [$this, ...\array_slice([$x, $y, $loss], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3597, [$this, ...\array_slice([$x, $y, $loss], 0, \func_num_args())]);
     }
 
     /**
@@ -40085,7 +41183,7 @@ class NnModel extends NativeObject
      */
     public function parameterNames(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3495, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3598, [$this]);
     }
 
     /**
@@ -40096,7 +41194,7 @@ class NnModel extends NativeObject
      */
     public function parameter(string $name): NnTensor
     {
-        return \Datamunge\Rosetta\Runtime::call(3496, [$this, $name]);
+        return \Datamunge\Rosetta\Runtime::call(3599, [$this, $name]);
     }
 
     /**
@@ -40107,7 +41205,7 @@ class NnModel extends NativeObject
      */
     public function setParameter(string $name, NnTensor $value): void
     {
-        \Datamunge\Rosetta\Runtime::call(3497, [$this, $name, $value]);
+        \Datamunge\Rosetta\Runtime::call(3600, [$this, $name, $value]);
     }
 
     /**
@@ -40117,7 +41215,7 @@ class NnModel extends NativeObject
      */
     public function parameterCount(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3498, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3601, [$this]);
     }
 
     /**
@@ -40129,7 +41227,7 @@ class NnModel extends NativeObject
      */
     public function save(string $path): void
     {
-        \Datamunge\Rosetta\Runtime::call(3499, [$this, $path]);
+        \Datamunge\Rosetta\Runtime::call(3602, [$this, $path]);
     }
 
     /**
@@ -40141,7 +41239,7 @@ class NnModel extends NativeObject
      */
     public function load(string $path): void
     {
-        \Datamunge\Rosetta\Runtime::call(3500, [$this, $path]);
+        \Datamunge\Rosetta\Runtime::call(3603, [$this, $path]);
     }
 }
 
@@ -40174,18 +41272,18 @@ class TaskOutput extends NativeObject
      */
     public function __construct()
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3514, false, []);
+        \Datamunge\Rosetta\Runtime::construct($this, 3617, false, []);
     }
 
     public function __get(string $name): mixed
     {
         return match ($name) {
-            'observations' => \Datamunge\Rosetta\Runtime::call(3502, [$this]),
-            'rewards' => \Datamunge\Rosetta\Runtime::call(3504, [$this]),
-            'terminated' => \Datamunge\Rosetta\Runtime::call(3506, [$this]),
-            'truncated' => \Datamunge\Rosetta\Runtime::call(3508, [$this]),
-            'finalObservations' => \Datamunge\Rosetta\Runtime::call(3510, [$this]),
-            'finalValid' => \Datamunge\Rosetta\Runtime::call(3512, [$this]),
+            'observations' => \Datamunge\Rosetta\Runtime::call(3605, [$this]),
+            'rewards' => \Datamunge\Rosetta\Runtime::call(3607, [$this]),
+            'terminated' => \Datamunge\Rosetta\Runtime::call(3609, [$this]),
+            'truncated' => \Datamunge\Rosetta\Runtime::call(3611, [$this]),
+            'finalObservations' => \Datamunge\Rosetta\Runtime::call(3613, [$this]),
+            'finalValid' => \Datamunge\Rosetta\Runtime::call(3615, [$this]),
             default => parent::__get($name),
         };
     }
@@ -40256,7 +41354,7 @@ class TaskBatch extends NativeObject
      */
     public function size(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3515, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3618, [$this]);
     }
 
     /**
@@ -40268,7 +41366,7 @@ class TaskBatch extends NativeObject
      */
     public function observationSize(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3516, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3619, [$this]);
     }
 
     /**
@@ -40280,7 +41378,7 @@ class TaskBatch extends NativeObject
      */
     public function actionSize(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3517, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3620, [$this]);
     }
 
     /**
@@ -40292,7 +41390,7 @@ class TaskBatch extends NativeObject
      */
     public function output(): TaskOutput
     {
-        return \Datamunge\Rosetta\Runtime::call(3518, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3621, [$this]);
     }
 
     /**
@@ -40319,7 +41417,7 @@ class TaskBatch extends NativeObject
      */
     public function step(array $actions, string|array|null $mask = null): TaskOutput
     {
-        return \Datamunge\Rosetta\Runtime::call(3519, [$this, ...\array_slice([$actions, \Datamunge\Rosetta\Runtime::bytes($mask)], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3622, [$this, ...\array_slice([$actions, \Datamunge\Rosetta\Runtime::bytes($mask)], 0, \func_num_args())]);
     }
 
     /**
@@ -40342,7 +41440,7 @@ class TaskBatch extends NativeObject
      */
     public function reset(string|array|null $mask = null): TaskOutput
     {
-        return \Datamunge\Rosetta\Runtime::call(3520, [$this, ...\array_slice([\Datamunge\Rosetta\Runtime::bytes($mask)], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3623, [$this, ...\array_slice([\Datamunge\Rosetta\Runtime::bytes($mask)], 0, \func_num_args())]);
     }
 
     /**
@@ -40360,7 +41458,7 @@ class TaskBatch extends NativeObject
      */
     public function seed(int $seed): void
     {
-        \Datamunge\Rosetta\Runtime::call(3521, [$this, $seed]);
+        \Datamunge\Rosetta\Runtime::call(3624, [$this, $seed]);
     }
 
     /**
@@ -40379,7 +41477,7 @@ class TaskBatch extends NativeObject
      */
     public static function create(int $count, int $workers = 1, int $seed = 0, int $timeLimit = 1000): ?TaskBatch
     {
-        return \Datamunge\Rosetta\Runtime::call(3522, [...\array_slice([$count, $workers, $seed, $timeLimit], 0, \func_num_args())]);
+        return \Datamunge\Rosetta\Runtime::call(3625, [...\array_slice([$count, $workers, $seed, $timeLimit], 0, \func_num_args())]);
     }
 }
 
@@ -40399,7 +41497,7 @@ class DirectedGraph extends NativeObject
      */
     public function __construct(?array $vertices = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3543, false, [...\array_slice([$vertices], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3646, false, [...\array_slice([$vertices], 0, \func_num_args())]);
     }
 
     /**
@@ -40409,7 +41507,7 @@ class DirectedGraph extends NativeObject
      */
     public function empty(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3523, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3626, [$this]);
     }
 
     /**
@@ -40419,7 +41517,7 @@ class DirectedGraph extends NativeObject
      */
     public function vertexCount(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3524, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3627, [$this]);
     }
 
     /**
@@ -40429,7 +41527,7 @@ class DirectedGraph extends NativeObject
      */
     public function edgeCount(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3525, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3628, [$this]);
     }
 
     /**
@@ -40437,7 +41535,7 @@ class DirectedGraph extends NativeObject
      */
     public function clear(): void
     {
-        \Datamunge\Rosetta\Runtime::call(3526, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3629, [$this]);
     }
 
     /**
@@ -40452,7 +41550,7 @@ class DirectedGraph extends NativeObject
      */
     public function addVertex(string $vertex): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3527, [$this, $vertex]);
+        return \Datamunge\Rosetta\Runtime::call(3630, [$this, $vertex]);
     }
 
     /**
@@ -40463,7 +41561,7 @@ class DirectedGraph extends NativeObject
      */
     public function removeVertex(string $vertex): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3528, [$this, $vertex]);
+        return \Datamunge\Rosetta\Runtime::call(3631, [$this, $vertex]);
     }
 
     /**
@@ -40474,7 +41572,7 @@ class DirectedGraph extends NativeObject
      */
     public function hasVertex(string $vertex): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3529, [$this, $vertex]);
+        return \Datamunge\Rosetta\Runtime::call(3632, [$this, $vertex]);
     }
 
     /**
@@ -40486,7 +41584,7 @@ class DirectedGraph extends NativeObject
      */
     public function addEdge(string $src, string $dst): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3530, [$this, $src, $dst]);
+        return \Datamunge\Rosetta\Runtime::call(3633, [$this, $src, $dst]);
     }
 
     /**
@@ -40498,7 +41596,7 @@ class DirectedGraph extends NativeObject
      */
     public function removeEdge(string $src, string $dst): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3531, [$this, $src, $dst]);
+        return \Datamunge\Rosetta\Runtime::call(3634, [$this, $src, $dst]);
     }
 
     /**
@@ -40510,7 +41608,7 @@ class DirectedGraph extends NativeObject
      */
     public function hasEdge(string $src, string $dst): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3532, [$this, $src, $dst]);
+        return \Datamunge\Rosetta\Runtime::call(3635, [$this, $src, $dst]);
     }
 
     /**
@@ -40520,7 +41618,7 @@ class DirectedGraph extends NativeObject
      */
     public function vertices(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3533, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3636, [$this]);
     }
 
     /**
@@ -40531,7 +41629,7 @@ class DirectedGraph extends NativeObject
      */
     public function outgoingNeighbors(string $vertex): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3534, [$this, $vertex]);
+        return \Datamunge\Rosetta\Runtime::call(3637, [$this, $vertex]);
     }
 
     /**
@@ -40542,7 +41640,7 @@ class DirectedGraph extends NativeObject
      */
     public function incomingNeighbors(string $vertex): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3535, [$this, $vertex]);
+        return \Datamunge\Rosetta\Runtime::call(3638, [$this, $vertex]);
     }
 
     /**
@@ -40553,7 +41651,7 @@ class DirectedGraph extends NativeObject
      */
     public function outDegree(string $vertex): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3536, [$this, $vertex]);
+        return \Datamunge\Rosetta\Runtime::call(3639, [$this, $vertex]);
     }
 
     /**
@@ -40564,7 +41662,7 @@ class DirectedGraph extends NativeObject
      */
     public function inDegree(string $vertex): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3537, [$this, $vertex]);
+        return \Datamunge\Rosetta\Runtime::call(3640, [$this, $vertex]);
     }
 
     /**
@@ -40575,7 +41673,7 @@ class DirectedGraph extends NativeObject
      */
     public function bfs(string $start): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3538, [$this, $start]);
+        return \Datamunge\Rosetta\Runtime::call(3641, [$this, $start]);
     }
 
     /**
@@ -40586,7 +41684,7 @@ class DirectedGraph extends NativeObject
      */
     public function dfs(string $start): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3539, [$this, $start]);
+        return \Datamunge\Rosetta\Runtime::call(3642, [$this, $start]);
     }
 
     /**
@@ -40598,7 +41696,7 @@ class DirectedGraph extends NativeObject
      */
     public function containsPath(string $src, string $dst): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3540, [$this, $src, $dst]);
+        return \Datamunge\Rosetta\Runtime::call(3643, [$this, $src, $dst]);
     }
 
     /**
@@ -40608,7 +41706,7 @@ class DirectedGraph extends NativeObject
      */
     public function transpose(): DirectedGraph
     {
-        return \Datamunge\Rosetta\Runtime::call(3541, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3644, [$this]);
     }
 
     /**
@@ -40618,7 +41716,7 @@ class DirectedGraph extends NativeObject
      */
     public function topologicalSort(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3542, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3645, [$this]);
     }
 }
 
@@ -40638,7 +41736,7 @@ class UndirectedGraph extends NativeObject
      */
     public function __construct(?array $vertices = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3562, false, [...\array_slice([$vertices], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3665, false, [...\array_slice([$vertices], 0, \func_num_args())]);
     }
 
     /**
@@ -40648,7 +41746,7 @@ class UndirectedGraph extends NativeObject
      */
     public function empty(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3544, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3647, [$this]);
     }
 
     /**
@@ -40658,7 +41756,7 @@ class UndirectedGraph extends NativeObject
      */
     public function vertexCount(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3545, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3648, [$this]);
     }
 
     /**
@@ -40668,7 +41766,7 @@ class UndirectedGraph extends NativeObject
      */
     public function edgeCount(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3546, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3649, [$this]);
     }
 
     /**
@@ -40676,7 +41774,7 @@ class UndirectedGraph extends NativeObject
      */
     public function clear(): void
     {
-        \Datamunge\Rosetta\Runtime::call(3547, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3650, [$this]);
     }
 
     /**
@@ -40691,7 +41789,7 @@ class UndirectedGraph extends NativeObject
      */
     public function addVertex(string $vertex): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3548, [$this, $vertex]);
+        return \Datamunge\Rosetta\Runtime::call(3651, [$this, $vertex]);
     }
 
     /**
@@ -40702,7 +41800,7 @@ class UndirectedGraph extends NativeObject
      */
     public function removeVertex(string $vertex): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3549, [$this, $vertex]);
+        return \Datamunge\Rosetta\Runtime::call(3652, [$this, $vertex]);
     }
 
     /**
@@ -40713,7 +41811,7 @@ class UndirectedGraph extends NativeObject
      */
     public function hasVertex(string $vertex): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3550, [$this, $vertex]);
+        return \Datamunge\Rosetta\Runtime::call(3653, [$this, $vertex]);
     }
 
     /**
@@ -40725,7 +41823,7 @@ class UndirectedGraph extends NativeObject
      */
     public function addEdge(string $a, string $b): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3551, [$this, $a, $b]);
+        return \Datamunge\Rosetta\Runtime::call(3654, [$this, $a, $b]);
     }
 
     /**
@@ -40737,7 +41835,7 @@ class UndirectedGraph extends NativeObject
      */
     public function removeEdge(string $a, string $b): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3552, [$this, $a, $b]);
+        return \Datamunge\Rosetta\Runtime::call(3655, [$this, $a, $b]);
     }
 
     /**
@@ -40749,7 +41847,7 @@ class UndirectedGraph extends NativeObject
      */
     public function hasEdge(string $a, string $b): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3553, [$this, $a, $b]);
+        return \Datamunge\Rosetta\Runtime::call(3656, [$this, $a, $b]);
     }
 
     /**
@@ -40759,7 +41857,7 @@ class UndirectedGraph extends NativeObject
      */
     public function vertices(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3554, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3657, [$this]);
     }
 
     /**
@@ -40770,7 +41868,7 @@ class UndirectedGraph extends NativeObject
      */
     public function neighbors(string $vertex): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3555, [$this, $vertex]);
+        return \Datamunge\Rosetta\Runtime::call(3658, [$this, $vertex]);
     }
 
     /**
@@ -40781,7 +41879,7 @@ class UndirectedGraph extends NativeObject
      */
     public function degree(string $vertex): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3556, [$this, $vertex]);
+        return \Datamunge\Rosetta\Runtime::call(3659, [$this, $vertex]);
     }
 
     /**
@@ -40792,7 +41890,7 @@ class UndirectedGraph extends NativeObject
      */
     public function bfs(string $start): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3557, [$this, $start]);
+        return \Datamunge\Rosetta\Runtime::call(3660, [$this, $start]);
     }
 
     /**
@@ -40803,7 +41901,7 @@ class UndirectedGraph extends NativeObject
      */
     public function dfs(string $start): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3558, [$this, $start]);
+        return \Datamunge\Rosetta\Runtime::call(3661, [$this, $start]);
     }
 
     /**
@@ -40815,7 +41913,7 @@ class UndirectedGraph extends NativeObject
      */
     public function containsPath(string $src, string $dst): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3559, [$this, $src, $dst]);
+        return \Datamunge\Rosetta\Runtime::call(3662, [$this, $src, $dst]);
     }
 
     /**
@@ -40828,7 +41926,7 @@ class UndirectedGraph extends NativeObject
      */
     public function connectedComponents(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3560, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3663, [$this]);
     }
 
     /**
@@ -40841,7 +41939,7 @@ class UndirectedGraph extends NativeObject
      */
     public function hasCycle(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3561, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3664, [$this]);
     }
 }
 
@@ -40862,7 +41960,7 @@ class WeightedGraph extends NativeObject
      */
     public function __construct(bool|array $directed, ?bool $directed_ = null)
     {
-        \Datamunge\Rosetta\Runtime::construct($this, 3584, false, [...\array_slice([$directed, $directed_], 0, \func_num_args())]);
+        \Datamunge\Rosetta\Runtime::construct($this, 3687, false, [...\array_slice([$directed, $directed_], 0, \func_num_args())]);
     }
 
     /**
@@ -40872,7 +41970,7 @@ class WeightedGraph extends NativeObject
      */
     public function directed(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3563, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3666, [$this]);
     }
 
     /**
@@ -40882,7 +41980,7 @@ class WeightedGraph extends NativeObject
      */
     public function empty(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3564, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3667, [$this]);
     }
 
     /**
@@ -40892,7 +41990,7 @@ class WeightedGraph extends NativeObject
      */
     public function vertexCount(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3565, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3668, [$this]);
     }
 
     /**
@@ -40902,7 +42000,7 @@ class WeightedGraph extends NativeObject
      */
     public function edgeCount(): int
     {
-        return \Datamunge\Rosetta\Runtime::call(3566, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3669, [$this]);
     }
 
     /**
@@ -40910,7 +42008,7 @@ class WeightedGraph extends NativeObject
      */
     public function clear(): void
     {
-        \Datamunge\Rosetta\Runtime::call(3567, [$this]);
+        \Datamunge\Rosetta\Runtime::call(3670, [$this]);
     }
 
     /**
@@ -40921,7 +42019,7 @@ class WeightedGraph extends NativeObject
      */
     public function addVertex(string $vertex): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3568, [$this, $vertex]);
+        return \Datamunge\Rosetta\Runtime::call(3671, [$this, $vertex]);
     }
 
     /**
@@ -40932,7 +42030,7 @@ class WeightedGraph extends NativeObject
      */
     public function removeVertex(string $vertex): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3569, [$this, $vertex]);
+        return \Datamunge\Rosetta\Runtime::call(3672, [$this, $vertex]);
     }
 
     /**
@@ -40943,7 +42041,7 @@ class WeightedGraph extends NativeObject
      */
     public function hasVertex(string $vertex): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3570, [$this, $vertex]);
+        return \Datamunge\Rosetta\Runtime::call(3673, [$this, $vertex]);
     }
 
     /**
@@ -40960,7 +42058,7 @@ class WeightedGraph extends NativeObject
      */
     public function addEdge(string $src, string $dst, float $weight): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3571, [$this, $src, $dst, $weight]);
+        return \Datamunge\Rosetta\Runtime::call(3674, [$this, $src, $dst, $weight]);
     }
 
     /**
@@ -40972,7 +42070,7 @@ class WeightedGraph extends NativeObject
      */
     public function removeEdge(string $src, string $dst): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3572, [$this, $src, $dst]);
+        return \Datamunge\Rosetta\Runtime::call(3675, [$this, $src, $dst]);
     }
 
     /**
@@ -40984,7 +42082,7 @@ class WeightedGraph extends NativeObject
      */
     public function hasEdge(string $src, string $dst): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3573, [$this, $src, $dst]);
+        return \Datamunge\Rosetta\Runtime::call(3676, [$this, $src, $dst]);
     }
 
     /**
@@ -40996,7 +42094,7 @@ class WeightedGraph extends NativeObject
      */
     public function edgeWeight(string $src, string $dst): float
     {
-        return \Datamunge\Rosetta\Runtime::call(3574, [$this, $src, $dst]);
+        return \Datamunge\Rosetta\Runtime::call(3677, [$this, $src, $dst]);
     }
 
     /**
@@ -41006,7 +42104,7 @@ class WeightedGraph extends NativeObject
      */
     public function vertices(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3575, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3678, [$this]);
     }
 
     /**
@@ -41019,7 +42117,7 @@ class WeightedGraph extends NativeObject
      */
     public function neighbors(string $vertex): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3576, [$this, $vertex]);
+        return \Datamunge\Rosetta\Runtime::call(3679, [$this, $vertex]);
     }
 
     /**
@@ -41035,7 +42133,7 @@ class WeightedGraph extends NativeObject
      */
     public function dijkstraDistances(string $source): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3577, [$this, $source]);
+        return \Datamunge\Rosetta\Runtime::call(3680, [$this, $source]);
     }
 
     /**
@@ -41051,7 +42149,7 @@ class WeightedGraph extends NativeObject
      */
     public function bellmanFordDistances(string $source): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3578, [$this, $source]);
+        return \Datamunge\Rosetta\Runtime::call(3681, [$this, $source]);
     }
 
     /**
@@ -41062,7 +42160,7 @@ class WeightedGraph extends NativeObject
      */
     public function bellmanFordHasNegativeCycle(string $source): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3579, [$this, $source]);
+        return \Datamunge\Rosetta\Runtime::call(3682, [$this, $source]);
     }
 
     /**
@@ -41076,7 +42174,7 @@ class WeightedGraph extends NativeObject
      */
     public function minimumSpanningTree(): WeightedGraph
     {
-        return \Datamunge\Rosetta\Runtime::call(3580, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3683, [$this]);
     }
 
     /**
@@ -41089,7 +42187,7 @@ class WeightedGraph extends NativeObject
      */
     public function connectedComponents(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3581, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3684, [$this]);
     }
 
     /**
@@ -41104,7 +42202,7 @@ class WeightedGraph extends NativeObject
      */
     public function stronglyConnectedComponents(): array
     {
-        return \Datamunge\Rosetta\Runtime::call(3582, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3685, [$this]);
     }
 
     /**
@@ -41118,7 +42216,7 @@ class WeightedGraph extends NativeObject
      */
     public function hasCycle(): bool
     {
-        return \Datamunge\Rosetta\Runtime::call(3583, [$this]);
+        return \Datamunge\Rosetta\Runtime::call(3686, [$this]);
     }
 }
 
@@ -46926,6 +48024,8 @@ function seql(float $from, float $to, int $n): array
     [NewtonOptions::class, []],
     [Newton::class, []],
     [ParallelTemperingOptions::class, []],
+    [SwapAttempt::class, []],
+    [TemperingHistory::class, []],
     [ParallelTempering::class, []],
     [PsoOptions::class, []],
     [Pso::class, []],
@@ -46938,6 +48038,7 @@ function seql(float $from, float $to, int $n): array
     [SgdOptions::class, []],
     [Sgd::class, []],
     [SimulatedAnnealingOptions::class, []],
+    [AnnealingHistory::class, []],
     [SimulatedAnnealing::class, []],
     [SagaOptions::class, []],
     [Saga::class, []],
@@ -46957,6 +48058,7 @@ function seql(float $from, float $to, int $n): array
     [Arima::class, []],
     [KendallTau::class, []],
     [ExponentialSmoothingOptions::class, []],
+    [ExponentialSmoothingComponents::class, []],
     [ExponentialSmoothing::class, []],
     [ProportionDifferenceInterval::class, []],
     [RiskRatioInterval::class, []],
@@ -47035,7 +48137,7 @@ function seql(float $from, float $to, int $n): array
 /** The functions of the C++ namespace `datamunge::data` (policy module `Data`). */
 namespace Datamunge\Data {
 
-use Datamunge\{NativeObject, Complex, Expr, Polynomial, PolyExtendedGcdResult, RealRootIntervals, Complex_, Cplx, SquareFreeFactor, RealFactor, RealFactorization, MultivariatePolynomial, GfFactorization, RationalFunction, ArbitraryFunction, DifferentiableFunction, SeparableFunction, DifferentiableSeparableFunction, ProximalFunction, HessianFunction, EqualityConstrainedFunction, InequalityConstrainedFunction, ResidualFunction, NutsOptions, NutsResult, Nuts, Callback, Rgb, DataSeries, AbLine, LegendEntry, Plot, RPlot, RLayout, GibbsOptions, GibbsResult, GibbsSampler, HmcOptions, HmcResult, Hmc, HmcProposal, ImportanceSamplingOptions, ImportanceSamplingResult, ImportanceSampling, MapOptions, Map, RwmOptions, RwmResult, RandomWalkMetropolis, Pixel, Image, Hsv, KeyPoint, Corner, StructureTensorField, HoughLine, HoughCircle, FlowVector, LabelMap, ImageBatch, ImageLoader, Mesh1D, ScalarField1D, ScalarField2D, BoundaryCondition1D, Fem1DResult, Fem1DTimeSeries, Fem1D, Point2D, Triangle, DelaunayWork, DelaunayInsertion, DelaunayTrace, DelaunayAnalysis, Mesh2D, Fem2DResult, Fem2D, AlphaBetaState, AlphaBetaFilter, AlphaBetaGammaState, AlphaBetaGammaFilter, KalmanState, SmoothResult, KalmanFilter, VectorFunction, EnsembleKalmanFilter, ExtendedKalmanFilter, InformationFilter, ParticleFilter, UnscentedKalmanFilter, BoundingBox, ClosestPairResult, ConvexHullOptions, HullIndexedPoint, ConvexHullWork, HullEvent, ConvexHullAnalysis, ConvexHullTrace, DtwResult, DtwWork, DtwComputation, DtwTrace, KdNearestProbe, KdSearchWork, KdNearestTrace, KdTree2D, Circle, EnclosingCircleEvent, EnclosingCircleTrace, EnclosingCircleCheck, SegmentIntersectionRun, PolygonEarCandidate, PolygonEarClip, PolygonTriangulationOptions, PolygonTriangulationRun, PolygonTriangulationTrace, DiameterResult, DiameterOptions, CaliperEvent, DiameterRun, VoronoiDiagram, LinalgMatrix, Rhs, OdeOptions, OdeExecutionLimits, OdeSolution, OdeEvaluation, OdeAttempt, OdeTrace, OdeSolver, AcorOptions, Acor, AdamOptions, Adam, AdaGradOptions, AdaGrad, AdaDeltaOptions, AdaDelta, AmsGradOptions, AmsGrad, ArtificialBeeColonyOptions, ArtificialBeeColony, AugmentedLagrangianOptions, AugmentedLagrangian, BayesianSurrogate, BayesianOptimizationOptions, BayesianOptimizationResult, BayesianOptimization, ConjugateGradientOptions, ConjugateGradient, CmaesOptions, Cmaes, CoordinateDescentOptions, CoordinateDescent, CrossEntropyMethodOptions, CrossEntropyMethod, CuckooSearchOptions, CuckooSearch, DeOptions, DifferentialEvolution, EstimationOfDistributionOptions, EstimationOfDistribution, EvolutionStrategyOptions, EvolutionStrategy, FireflyAlgorithmOptions, FireflyAlgorithm, FistaOptions, Fista, GaOptions, GeneticAlgorithm, GradientDescentOptions, GradientDescent, GreyWolfOptimizerOptions, GreyWolfOptimizer, HarmonySearchOptions, HarmonySearch, InteriorPointOptions, InteriorPoint, SurrogatePrediction, GaussianJointPosterior, GaussianProcessSurrogateOptions, RbfGaussianProcessSurrogate, LbfgsOptions, Lbfgs, LevenbergMarquardtOptions, LevenbergMarquardt, NelderMeadOptions, NelderMead, NesterovAcceleratedGradientOptions, NesterovAcceleratedGradient, NadamOptions, Nadam, NewtonOptions, Newton, ParallelTemperingOptions, ParallelTempering, PsoOptions, Pso, ProximalGradientOptions, ProximalGradient, RandomizedBlockCoordinateDescentOptions, RandomizedBlockCoordinateDescent, RmsPropOptions, RmsProp, SgdOptions, Sgd, SimulatedAnnealingOptions, SimulatedAnnealing, SagaOptions, Saga, SvrgOptions, Svrg, SqpOptions, Sqp, TrustRegionNewtonOptions, TrustRegionNewton, WhaleOptimizationOptions, WhaleOptimization, HypothesisTestResult, BSplineBasis, GamesHowellComparison, DunnComparison, ArimaOptions, Arima, KendallTau, ExponentialSmoothingOptions, ExponentialSmoothing, ProportionDifferenceInterval, RiskRatioInterval, PoissonRateInterval, Bspline, BSplineRegression, PSplineRegression, DataFrame, CsvReader, ShapeLayer, GgPlot, Splom, Lm, Lmm, Glmm, InlaMixedModel, Lda, Svm, DecisionTreeClassifier, DecisionTreeRegressor, RandomForestClassifier, RandomForestRegressor, ElasticNet, Ridge, Lasso, KnnClassifier, KnnRegressor, KMeans, Pca, Mds, Isomap, Lle, Tsne, LaplacianEigenmaps, DiffusionMaps, KernelPca, SammonMapping, Umap, AgglomerativeClustering, Dbscan, GbmClassifier, GbmRegressor, XgBoostClassifier, XgBoostRegressor, KernelRegression, GaussianProcessRegression, NaiveBayesClassifier, Glm, Tensor, Dual, HyperDual, Var_, Tape, MlpClassifierSearch, CadSolid, CadScene, SplineSolveOptions, BSplineRefinement, TensorBSpline, OrthantCellTree, AxisRefinement, HierarchicalBSpline, TruncatedHierarchicalBSpline, NnTensor, NnModel, TaskOutput, TaskBatch, DirectedGraph, UndirectedGraph, WeightedGraph, MonomialOrder, StructuringElement, SplineSolver, BcType, CaliperEventKind, DtwPredecessor, HullAction, HullPass, KdProbeAction, Orientation, SegmentContact, DataSeriesKind, ImageMode, ResampleFilter, OdeAttemptKind, StepMethod, Acquisition, Task, Alternative, PAdjustMethod, SeasonalType, TrendType};
+use Datamunge\{NativeObject, Complex, Expr, Polynomial, PolyExtendedGcdResult, RealRootIntervals, Complex_, Cplx, SquareFreeFactor, RealFactor, RealFactorization, MultivariatePolynomial, GfFactorization, RationalFunction, ArbitraryFunction, DifferentiableFunction, SeparableFunction, DifferentiableSeparableFunction, ProximalFunction, HessianFunction, EqualityConstrainedFunction, InequalityConstrainedFunction, ResidualFunction, NutsOptions, NutsResult, Nuts, Callback, Rgb, DataSeries, AbLine, LegendEntry, Plot, RPlot, RLayout, GibbsOptions, GibbsResult, GibbsSampler, HmcOptions, HmcResult, Hmc, HmcProposal, ImportanceSamplingOptions, ImportanceSamplingResult, ImportanceSampling, MapOptions, Map, RwmOptions, RwmResult, RandomWalkMetropolis, Pixel, Image, Hsv, KeyPoint, Corner, StructureTensorField, HoughLine, HoughCircle, FlowVector, LabelMap, ImageBatch, ImageLoader, Mesh1D, ScalarField1D, ScalarField2D, BoundaryCondition1D, Fem1DResult, Fem1DTimeSeries, Fem1D, Point2D, Triangle, DelaunayWork, DelaunayInsertion, DelaunayTrace, DelaunayAnalysis, Mesh2D, Fem2DResult, Fem2D, AlphaBetaState, AlphaBetaFilter, AlphaBetaGammaState, AlphaBetaGammaFilter, KalmanState, SmoothResult, KalmanFilter, VectorFunction, EnsembleKalmanFilter, ExtendedKalmanFilter, InformationFilter, ParticleFilter, UnscentedKalmanFilter, BoundingBox, ClosestPairResult, ConvexHullOptions, HullIndexedPoint, ConvexHullWork, HullEvent, ConvexHullAnalysis, ConvexHullTrace, DtwResult, DtwWork, DtwComputation, DtwTrace, KdNearestProbe, KdSearchWork, KdNearestTrace, KdTree2D, Circle, EnclosingCircleEvent, EnclosingCircleTrace, EnclosingCircleCheck, SegmentIntersectionRun, PolygonEarCandidate, PolygonEarClip, PolygonTriangulationOptions, PolygonTriangulationRun, PolygonTriangulationTrace, DiameterResult, DiameterOptions, CaliperEvent, DiameterRun, VoronoiDiagram, LinalgMatrix, Rhs, OdeOptions, OdeExecutionLimits, OdeSolution, OdeEvaluation, OdeAttempt, OdeTrace, OdeSolver, AcorOptions, Acor, AdamOptions, Adam, AdaGradOptions, AdaGrad, AdaDeltaOptions, AdaDelta, AmsGradOptions, AmsGrad, ArtificialBeeColonyOptions, ArtificialBeeColony, AugmentedLagrangianOptions, AugmentedLagrangian, BayesianSurrogate, BayesianOptimizationOptions, BayesianOptimizationResult, BayesianOptimization, ConjugateGradientOptions, ConjugateGradient, CmaesOptions, Cmaes, CoordinateDescentOptions, CoordinateDescent, CrossEntropyMethodOptions, CrossEntropyMethod, CuckooSearchOptions, CuckooSearch, DeOptions, DifferentialEvolution, EstimationOfDistributionOptions, EstimationOfDistribution, EvolutionStrategyOptions, EvolutionStrategy, FireflyAlgorithmOptions, FireflyAlgorithm, FistaOptions, Fista, GaOptions, GeneticAlgorithm, GradientDescentOptions, GradientDescent, GreyWolfOptimizerOptions, GreyWolfOptimizer, HarmonySearchOptions, HarmonySearch, InteriorPointOptions, InteriorPoint, SurrogatePrediction, GaussianJointPosterior, GaussianProcessSurrogateOptions, RbfGaussianProcessSurrogate, LbfgsOptions, Lbfgs, LevenbergMarquardtOptions, LevenbergMarquardt, NelderMeadOptions, NelderMead, NesterovAcceleratedGradientOptions, NesterovAcceleratedGradient, NadamOptions, Nadam, NewtonOptions, Newton, ParallelTemperingOptions, SwapAttempt, TemperingHistory, ParallelTempering, PsoOptions, Pso, ProximalGradientOptions, ProximalGradient, RandomizedBlockCoordinateDescentOptions, RandomizedBlockCoordinateDescent, RmsPropOptions, RmsProp, SgdOptions, Sgd, SimulatedAnnealingOptions, AnnealingHistory, SimulatedAnnealing, SagaOptions, Saga, SvrgOptions, Svrg, SqpOptions, Sqp, TrustRegionNewtonOptions, TrustRegionNewton, WhaleOptimizationOptions, WhaleOptimization, HypothesisTestResult, BSplineBasis, GamesHowellComparison, DunnComparison, ArimaOptions, Arima, KendallTau, ExponentialSmoothingOptions, ExponentialSmoothingComponents, ExponentialSmoothing, ProportionDifferenceInterval, RiskRatioInterval, PoissonRateInterval, Bspline, BSplineRegression, PSplineRegression, DataFrame, CsvReader, ShapeLayer, GgPlot, Splom, Lm, Lmm, Glmm, InlaMixedModel, Lda, Svm, DecisionTreeClassifier, DecisionTreeRegressor, RandomForestClassifier, RandomForestRegressor, ElasticNet, Ridge, Lasso, KnnClassifier, KnnRegressor, KMeans, Pca, Mds, Isomap, Lle, Tsne, LaplacianEigenmaps, DiffusionMaps, KernelPca, SammonMapping, Umap, AgglomerativeClustering, Dbscan, GbmClassifier, GbmRegressor, XgBoostClassifier, XgBoostRegressor, KernelRegression, GaussianProcessRegression, NaiveBayesClassifier, Glm, Tensor, Dual, HyperDual, Var_, Tape, MlpClassifierSearch, CadSolid, CadScene, SplineSolveOptions, BSplineRefinement, TensorBSpline, OrthantCellTree, AxisRefinement, HierarchicalBSpline, TruncatedHierarchicalBSpline, NnTensor, NnModel, TaskOutput, TaskBatch, DirectedGraph, UndirectedGraph, WeightedGraph, MonomialOrder, StructuringElement, SplineSolver, BcType, CaliperEventKind, DtwPredecessor, HullAction, HullPass, KdProbeAction, Orientation, SegmentContact, DataSeriesKind, MarkerShape, ImageMode, ResampleFilter, OdeAttemptKind, StepMethod, Acquisition, Task, Alternative, PAdjustMethod, SeasonalType, TrendType};
 
 /**
  * Edgar Anderson's iris measurements, 150 x 5, as R's `datasets::iris`.

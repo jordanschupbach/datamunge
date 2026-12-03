@@ -1,19 +1,16 @@
 /// @file lamport_clock.cpp
-/// @brief Shared atomic checked logical-clock update and actual semantic event wrappers.
-#include <algorithm>
+/// @brief C++ API over the C Lamport clock (datamunge/algorithms/lamport_clock.h).
+#include <datamunge/algorithms/lamport_clock.h>
 #include <datamunge/algorithms/lamport_clock.hpp>
-#include <limits>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
 LamportEvent LamportClock::step(LamportEventKind kind, std::int64_t message) {
-  if (kind == LamportEventKind::Receive && message < 0)
-    throw std::invalid_argument("Lamport negative message stamp");
-  const auto base = kind == LamportEventKind::Receive ? std::max(time_, message) : time_;
-  if (base == std::numeric_limits<std::int64_t>::max())
-    throw std::overflow_error("Lamport timestamp overflow");
-  LamportEvent out{kind, time_, message, base + 1};
-  time_ = out.after;
-  return out;
+  datamunge_algorithms_LamportClock c{time_};
+  datamunge_algorithms_LamportEvent e{};
+  base::check(datamunge_algorithms_LamportClock_step(
+      &c, static_cast<datamunge_algorithms_LamportEventKind>(kind), message, &e));
+  time_ = c.time;
+  return {static_cast<LamportEventKind>(e.kind), e.before, e.message_time, e.after};
 }
 std::int64_t LamportClock::local_event() {
   return local_step().after;

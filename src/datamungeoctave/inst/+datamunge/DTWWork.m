@@ -31,25 +31,25 @@ classdef DTWWork < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1108, false, varargin{:});
+      __datamunge__(-2, obj, 1199, false, varargin{:});
     end
     function v = get.cells (obj)
-      v = __datamunge__(1102, obj);
+      v = __datamunge__(1193, obj);
     end
     function set.cells (obj, v)
-      __datamunge__(1103, obj, v);
+      __datamunge__(1194, obj, v);
     end
     function v = get.predecessor_reads (obj)
-      v = __datamunge__(1104, obj);
+      v = __datamunge__(1195, obj);
     end
     function set.predecessor_reads (obj, v)
-      __datamunge__(1105, obj, v);
+      __datamunge__(1196, obj, v);
     end
     function v = get.traceback_steps (obj)
-      v = __datamunge__(1106, obj);
+      v = __datamunge__(1197, obj);
     end
     function set.traceback_steps (obj, v)
-      __datamunge__(1107, obj, v);
+      __datamunge__(1198, obj, v);
     end
   end
 end

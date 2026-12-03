@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <bit>
 #include <datamunge/algorithms/hmac.hpp>
+#include <datamunge/algorithms/hmac_analysis.h>
+#include <datamunge/base/bridge.hpp>
 #include <vector>
 namespace datamunge::algorithms {
 /// @brief Owned public RFC4231 HMAC-SHA-256 input and expected full/prefix hex.
@@ -35,36 +37,12 @@ struct HmacReferenceCase {
 /// - M. Nystrom (2005), RFC4231, https://www.rfc-editor.org/rfc/rfc4231.html .
 /// @see hmac_sha256_hex(), HmacReferenceCase
 inline std::array<HmacReferenceCase, 7> hmac_rfc4231_cases() {
-  std::string ascending;
-  for (unsigned i = 1; i <= 25; ++i)
-    ascending.push_back(static_cast<char>(i));
-  return {
-      {{1,
-        std::string(20, '\x0b'),
-        "Hi There",
-        "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7"},
-       {2,
-        "Jefe",
-        "what do ya want for nothing?",
-        "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"},
-       {3,
-        std::string(20, '\xaa'),
-        std::string(50, '\xdd'),
-        "773ea91e36800e46854db8ebd09181a72959098b3ef8c122d9635514ced565fe"},
-       {4,
-        ascending,
-        std::string(50, '\xcd'),
-        "82558a389a443c0ea4cc819899f2083a85f0faa3e578f8077a2e3ff46729665b"},
-       {5, std::string(20, '\x0c'), "Test With Truncation", "a3b6167473100ee06e0c796c2955552b"},
-       {6,
-        std::string(131, '\xaa'),
-        "Test Using Larger Than Block-Size Key - Hash Key First",
-        "60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54"},
-       {7,
-        std::string(131, '\xaa'),
-        "This is a test using a larger than block-size key and a larger than block-size data. The "
-        "key needs to be hashed before being used by the HMAC algorithm.",
-        "9b09ffa71b942fcb27635fbcd5b0e944bfdc63644f0713938a7f51535c3a35e2"}}};
+  const auto*                       c = datamunge_algorithms_hmac_rfc4231_cases();
+  std::array<HmacReferenceCase, 7> out;
+  for (std::size_t i = 0; i < out.size(); ++i)
+    out[i] = {c[i].case_number, std::string(c[i].key, c[i].key_size), std::string(c[i].message, c[i].message_size),
+              c[i].expected_hex};
+  return out;
 }
 /// @brief Count differing bits across two complete 32-byte tags, from 0 through 256.
 /// Fixed work over all bytes; no constant-time machine-code guarantee is claimed.
@@ -77,10 +55,7 @@ inline std::array<HmacReferenceCase, 7> hmac_rfc4231_cases() {
 /// std::print("{}\n",dm::algorithms::hmac_tag_distance(a,b)); // 8
 /// @endcode
 inline std::size_t hmac_tag_distance(const HmacTag& a, const HmacTag& b) {
-  std::size_t result = 0;
-  for (std::size_t i = 0; i < a.size(); ++i)
-    result += std::popcount(static_cast<unsigned>(a[i] ^ b[i]));
-  return result;
+  return datamunge_algorithms_hmac_tag_distance(a.data(), b.data());
 }
 /// @brief Owned complete experiment, not a randomness or unforgeability certificate.
 /// All supplied key bits are flipped once, least-significant bit first within
@@ -124,34 +99,18 @@ inline HmacKeyAvalanche hmac_key_avalanche(
     const std::string& message,
     std::size_t        max_flips = 4096,
     HmacOptions        options   = {}) {
-  hmac_detail::validate(key.size(), message.size(), options);
-  if (key.size() > std::numeric_limits<std::size_t>::max() / 8)
-    throw std::length_error("HMAC flip count");
-  const auto count = key.size() * 8;
-  if ((max_flips && count > max_flips) || count > std::vector<std::size_t>{}.max_size())
-    throw std::length_error("HMAC complete flip cap");
-  // Bound the exact distance sum before any expensive work.
-  if (count > std::numeric_limits<std::size_t>::max() / 256)
-    throw std::length_error("HMAC distance sum");
+  datamunge_algorithms_HmacKeyAvalanche c{};
+  base::check(datamunge_algorithms_hmac_key_avalanche(key.data(), key.size(), message.data(), message.size(), max_flips,
+                                                      options.max_input_bytes, &c));
+  base::Handle<datamunge_algorithms_HmacKeyAvalanche, datamunge_algorithms_HmacKeyAvalanche_free> owned(&c);
   HmacKeyAvalanche r;
-  r.baseline = hmac_sha256(key, message);
-  r.distances.reserve(count);
-  std::size_t sum = 0;
-  for (std::size_t bit = 0; bit < count; ++bit) {
-    auto changed = key;
-    changed[bit / 8] =
-        static_cast<char>(static_cast<unsigned char>(changed[bit / 8]) ^ (1u << (bit % 8)));
-    const auto d = hmac_tag_distance(r.baseline, hmac_sha256(changed, message));
-    r.distances.push_back(d);
-    ++r.histogram[d];
-    sum += d;
-  }
-  if (count) {
-    r.has_flips = true;
-    r.minimum   = *std::min_element(r.distances.begin(), r.distances.end());
-    r.maximum   = *std::max_element(r.distances.begin(), r.distances.end());
-    r.mean      = double(sum) / double(count);
-  }
+  std::copy(c.baseline, c.baseline + 32, r.baseline.begin());
+  r.distances.assign(c.distances, c.distances + c.distance_count);
+  std::copy(c.histogram, c.histogram + 257, r.histogram.begin());
+  r.has_flips = c.has_flips;
+  r.minimum   = c.minimum;
+  r.maximum   = c.maximum;
+  r.mean      = c.mean;
   return r;
 }
 } // namespace datamunge::algorithms

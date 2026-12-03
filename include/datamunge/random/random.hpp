@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <datamunge/random/lagged_fibonacci_step.hpp>
 #include <datamunge/random/linear_congruential_step.hpp>
+#include <datamunge/random/random.h>
 #include <vector>
 
 namespace datamunge::random {
@@ -133,8 +134,38 @@ class RandomGenerator {
 /// @brief Clear the cached normal spare without advancing the raw source.
  void reset_normal_cache()noexcept{has_spare_=false;spare_=0;}
  private:
+ friend class RandomSource;
  bool has_spare_{false}; ///< Whether the next normal call returns the owned spare.
  double spare_{0}; ///< Owned canonical Box-Muller sine sample.
+};
+
+/// @brief Lends a RandomGenerator to the C samplers as a datamunge_random_Source.
+///
+/// The source draws through the generator's virtual next_u64() (exceptions are carried
+/// across the C code and rethrown by base::check) and starts from the generator's cached
+/// normal spare; the destructor writes the spare back, so C and C++ draws interleave exactly
+/// as if every draw had been made through the generator. Scoped, non-copyable; the generator
+/// must outlive it and must not be used directly while it is alive.
+/// @par Example
+/// @code
+/// dm::random::SplitMix64 rng(42);
+/// double x = 0;
+/// { dm::random::RandomSource source(rng); datamunge_random_normal(source.get(), &x); }
+/// @endcode
+class RandomSource {
+ public:
+  /// @brief Wraps @p generator, taking over its normal spare.
+  explicit RandomSource(RandomGenerator& generator) noexcept;
+  RandomSource(const RandomSource&) = delete;
+  RandomSource& operator=(const RandomSource&) = delete;
+  /// @brief Returns the normal spare to the generator.
+  ~RandomSource();
+  /// @brief The C source (valid while this object lives).
+  [[nodiscard]] datamunge_random_Source* get() noexcept { return &source_; }
+
+ private:
+  RandomGenerator& generator_;      ///< Borrowed generator.
+  datamunge_random_Source source_;  ///< C view of the generator.
 };
 /// @brief SplitMix64 raw engine with a64-bit Weyl counter and canonical mixing.
 /// Any seed is permitted; state advances modulo2^64. Constant raw step work/storage, no allocation, no entropy/security guarantee. Inherits distribution methods and their owned normal cache. Mutating a shared instance concurrently requires synchronization.
@@ -167,8 +198,12 @@ class SplitMix64:public RandomGenerator {
 /// @endcode
 /// @see RandomGenerator::uniform01()
  std::uint64_t next_u64()override;
+ /// @brief The underlying C engine (for the C API and bindings); valid while this object lives.
+ [[nodiscard]] datamunge_random_SplitMix64* native() noexcept { return &engine_; }
+ /// @brief The underlying C engine, read-only.
+ [[nodiscard]] const datamunge_random_SplitMix64* native() const noexcept { return &engine_; }
  private:
- std::uint64_t state_; ///< Weyl counter, advanced by0x9E3779B97F4A7C15 modulo2^64.
+ datamunge_random_SplitMix64 engine_{}; ///< C engine: Weyl counter, advanced by 0x9E3779B97F4A7C15 modulo 2^64.
 };
 
 /// ACORN: an add-with-carry-style generator modulo 2^64.
@@ -269,18 +304,17 @@ class BlumBlumShub : public RandomGenerator {
   std::uint64_t next_bit();
   /// @brief Read the caller-specified product N=p*q without advancing the engine.
   /// @return Modulus, in O(1); primality of its factors is the caller's precondition.
-  [[nodiscard]] std::uint64_t modulus() const noexcept { return modulus_; }
+  [[nodiscard]] std::uint64_t modulus() const noexcept { return engine_.modulus; }
   /// @brief Read the current modular state for numerical inspection, in O(1).
   /// @return State in [1,N), initially seed^2 mod N; does not advance or reset any cache.
-  [[nodiscard]] std::uint64_t state() const noexcept { return state_; }
+  [[nodiscard]] std::uint64_t state() const noexcept { return engine_.state; }
 
+  /// @brief The underlying C engine (for the C API and bindings); valid while this object lives.
+  [[nodiscard]] datamunge_random_BlumBlumShub* native() noexcept { return &engine_; }
+  /// @brief The underlying C engine, read-only.
+  [[nodiscard]] const datamunge_random_BlumBlumShub* native() const noexcept { return &engine_; }
  private:
-  /// @brief Apply the canonical x <- x*x mod N transition using an unsigned 128-bit product.
-  /// @return New nonzero state; mutates only this engine's modular state.
-  std::uint64_t step();
-
-  std::uint64_t modulus_; ///< Validated positive product, retained without its factors.
-  std::uint64_t state_;   ///< Current nonzero unit modulo modulus_, initially the seed's square.
+  datamunge_random_BlumBlumShub engine_{}; ///< C engine: modulus p*q and the current residue (initially seed^2).
 };
 
 /// @brief Own an additive lagged-Fibonacci ring x[n]=x[n-j]+x[n-k] modulo2^64.
@@ -357,6 +391,8 @@ class LaggedFibonacci64 : public RandomGenerator {
  private:
   std::vector<std::uint64_t>
               state_;     ///< Owned complete k-word physical ring, initialized by SplitMix64.
+  friend struct LaggedFibonacciTrace lagged_fibonacci_trace(LaggedFibonacci64& generator, std::size_t count,
+                                                            std::size_t max_entries);
   std::size_t short_lag_; ///< Validated j in[1,k), immutable configuration after construction.
   std::size_t index_{0};  ///< Actual oldest physical word/next overwrite slot.
 };
@@ -427,18 +463,20 @@ class LinearCongruential64 : public RandomGenerator {
   LCG64Step next_step() noexcept;
   /// @brief Inspect the current raw word without advancing or touching normal spare state.
   /// @return Actual owned current raw state value.
-  [[nodiscard]] std::uint64_t state() const noexcept { return state_; }
+  [[nodiscard]] std::uint64_t state() const noexcept { return engine_.state; }
   /// @brief Inspect the fixed affine multiplier without advancing.
   /// @return Actual constructor multiplier=1 modulo4.
-  [[nodiscard]] std::uint64_t multiplier() const noexcept { return multiplier_; }
+  [[nodiscard]] std::uint64_t multiplier() const noexcept { return engine_.multiplier; }
   /// @brief Inspect the fixed affine increment without advancing.
   /// @return Actual odd constructor increment.
-  [[nodiscard]] std::uint64_t increment() const noexcept { return increment_; }
+  [[nodiscard]] std::uint64_t increment() const noexcept { return engine_.increment; }
 
+  /// @brief The underlying C engine (for the C API and bindings); valid while this object lives.
+  [[nodiscard]] datamunge_random_LinearCongruential64* native() noexcept { return &engine_; }
+  /// @brief The underlying C engine, read-only.
+  [[nodiscard]] const datamunge_random_LinearCongruential64* native() const noexcept { return &engine_; }
  private:
-  std::uint64_t state_;      ///< Actual raw word, updated once per raw call.
-  std::uint64_t multiplier_; ///< Validated fixed multiplier=1 modulo4.
-  std::uint64_t increment_;  ///< Validated fixed odd increment.
+  datamunge_random_LinearCongruential64 engine_{}; ///< C engine: raw word, multiplier (= 1 mod 4), odd increment.
 };
 
 /// @brief MT19937-64: a 312-word simulation engine with period 2^19937-1.
@@ -525,9 +563,6 @@ class MersenneTwister64 : public RandomGenerator {
   static MersenneTwister64 from_output_block(const std::array<std::uint64_t, 312>& outputs);
 
  private:
-  /// @brief Refill all 312 words with the ordered in-place twist and set index to zero.
-  void twist();
-
   std::array<std::uint64_t, 312>
               state_{};    ///< Raw words, initial seed array or last refilled block.
   std::size_t index_{312}; ///< Next raw position; 312 requests a refill.
@@ -590,19 +625,20 @@ class Pcg32 : public RandomGenerator {
   /// @code
   /// dm::random::Pcg32 r(42,54);const auto before=r.state();r.next_u32_trace();std::print("{}\n",r.state()!=before); // true
   /// @endcode
-  [[nodiscard]] std::uint64_t state() const noexcept { return state_; }
+  [[nodiscard]] std::uint64_t state() const noexcept { return engine_.state; }
   /// @brief Read the odd LCG increment without advancing.
   /// @return (sequence << 1) | 1 modulo 2^64, always odd.
   /// @par Example
   /// @code
   /// dm::random::Pcg32 r(42,54);std::print("{}\n",r.increment()); // 109
   /// @endcode
-  [[nodiscard]] std::uint64_t increment() const noexcept { return increment_; }
+  [[nodiscard]] std::uint64_t increment() const noexcept { return engine_.increment; }
+  /// @brief The underlying C engine (for the C API and bindings); valid while this object lives.
+  [[nodiscard]] datamunge_random_Pcg32* native() noexcept { return &engine_; }
+  /// @brief The underlying C engine, read-only.
+  [[nodiscard]] const datamunge_random_Pcg32* native() const noexcept { return &engine_; }
  private:
-  /// @brief Advance once through the same kernel as next_u32_trace().
-  std::uint32_t next_u32();
-  std::uint64_t state_{0}; ///< Actual current LCG state, initialized by constructor warm-up.
-  std::uint64_t increment_{0}; ///< Fixed odd increment selecting the LCG stream.
+  datamunge_random_Pcg32 engine_{}; ///< C engine: LCG state (after the constructor warm-up) and odd stream increment.
 };
 
 /// @brief xoroshiro128+ 1.0: the authors' 24/16/37 two-word XOR/rotate generator.
@@ -663,7 +699,7 @@ class Xoroshiro128Plus : public RandomGenerator {
 
   /// @brief Copy both raw state words without consuming output.
   /// @return Owned raw-state snapshot; excludes normal()'s cached second variate.
-  [[nodiscard]] std::array<std::uint64_t, 2> state() const noexcept { return {state0_, state1_}; }
+  [[nodiscard]] std::array<std::uint64_t, 2> state() const noexcept { return {engine_.state[0], engine_.state[1]}; }
 
   /// @brief Advance by 2^64 raw transitions using the published jump polynomial.
   ///
@@ -698,13 +734,12 @@ class Xoroshiro128Plus : public RandomGenerator {
   /// @see jump(), state()
   void long_jump();
 
+  /// @brief The underlying C engine (for the C API and bindings); valid while this object lives.
+  [[nodiscard]] datamunge_random_Xoroshiro128Plus* native() noexcept { return &engine_; }
+  /// @brief The underlying C engine, read-only.
+  [[nodiscard]] const datamunge_random_Xoroshiro128Plus* native() const noexcept { return &engine_; }
  private:
-  /// @brief Evaluate a binary degree-at-most-127 polynomial in the state transition.
-  /// @param polynomial Low-to-high coefficients packed in two 64-bit words.
-  /// Mutates the raw state and resets the normal cache.
-  void          apply_jump(const std::array<std::uint64_t, 2>& polynomial);
-  std::uint64_t state0_{0}; ///< First raw state word.
-  std::uint64_t state1_{0}; ///< Second raw state word; the pair cannot be all zero.
+  datamunge_random_Xoroshiro128Plus engine_{}; ///< C engine: two raw state words, not both zero.
 };
 
 /// @brief xoshiro256** 1.0: a 256-bit linear state transition with a nonlinear output permutation.
@@ -766,7 +801,9 @@ class Xoshiro256StarStar : public RandomGenerator {
 
   /// @brief Copy the four raw state words without consuming output.
   /// @return Owned raw-state snapshot; excludes any cached value held by normal().
-  [[nodiscard]] std::array<std::uint64_t, 4> state() const noexcept { return state_; }
+  [[nodiscard]] std::array<std::uint64_t, 4> state() const noexcept {
+    return {engine_.state[0], engine_.state[1], engine_.state[2], engine_.state[3]};
+  }
 
   /// @brief Advance the raw state by exactly 2^128 transitions using the published jump polynomial.
   ///
@@ -802,12 +839,12 @@ class Xoshiro256StarStar : public RandomGenerator {
   /// @see jump(), state()
   void long_jump();
 
+  /// @brief The underlying C engine (for the C API and bindings); valid while this object lives.
+  [[nodiscard]] datamunge_random_Xoshiro256StarStar* native() noexcept { return &engine_; }
+  /// @brief The underlying C engine, read-only.
+  [[nodiscard]] const datamunge_random_Xoshiro256StarStar* native() const noexcept { return &engine_; }
  private:
-  /// @brief Evaluate a 256-coefficient jump polynomial in the state transition operator.
-  /// @param polynomial Low-to-high coefficients packed into four 64-bit words.
-  /// Mutates the state, consumes no externally returned outputs and resets the normal cache.
-  void                         apply_jump(const std::array<std::uint64_t, 4>& polynomial);
-  std::array<std::uint64_t, 4> state_{}; ///< Four words of nonzero raw engine state.
+  datamunge_random_Xoshiro256StarStar engine_{}; ///< C engine: four raw state words, not all zero.
 };
 
 /// @brief Small Fast Counter raw64-bit engine with inspectable actual transitions.
@@ -871,16 +908,13 @@ Sfc64Step next_trace();
 /// std::print("{}\n",rng.state()[3]); // 4
 /// @endcode
 /// @see next_trace()
-std::array<std::uint64_t,4> state()const noexcept{return {state0_,state1_,state2_,counter_};}
+std::array<std::uint64_t,4> state()const noexcept{return {engine_.state[0],engine_.state[1],engine_.state[2],engine_.state[3]};}
+   /// @brief The underlying C engine (for the C API and bindings); valid while this object lives.
+   [[nodiscard]] datamunge_random_Sfc64* native() noexcept { return &engine_; }
+   /// @brief The underlying C engine, read-only.
+   [[nodiscard]] const datamunge_random_Sfc64* native() const noexcept { return &engine_; }
  private:
-/// @brief Execute one shared actual raw transition with optional same-execution capture.
-/// @param record Nullable borrowed output; written before returning when nonnull.
-/// @return Actual raw word; owns no references.
-std::uint64_t next_impl(Sfc64Step* record);
-std::uint64_t state0_{0}; ///< Actual xor-shift word a.
-std::uint64_t state1_{0}; ///< Actual ninefold word b.
-std::uint64_t state2_{0}; ///< Actual rotate-add word c.
-std::uint64_t counter_{1}; ///< Actual incrementing counter, with defined uint64 wrap.
+datamunge_random_Sfc64 engine_{{0, 0, 0, 1}}; ///< C engine: words a, b, c and the counter (defined uint64 wrap).
 };
 
 /// @brief Buffered RFC 8439 ChaCha20 engine emitting little-endian 64-bit words.
@@ -974,19 +1008,12 @@ class ChaCha20 : public RandomGenerator {
   /// @see next_u64(), chacha20_trace()
   [[nodiscard]] std::uint64_t remaining_u64() const noexcept;
 
+  /// @brief The underlying C engine (for the C API and bindings); valid while this object lives.
+  [[nodiscard]] datamunge_random_ChaCha20* native() noexcept { return &engine_; }
+  /// @brief The underlying C engine, read-only.
+  [[nodiscard]] const datamunge_random_ChaCha20* native() const noexcept { return &engine_; }
  private:
-  /// @brief Generate one block with the shared core permutation, then advance only the counter.
-  /// Marks exhaustion after UINT32_MAX, retaining that block until consumed. No
-  /// allocation or cache mutation; callers invoke only with an empty word buffer.
-  /// @throws std::length_error If the final block has already been generated.
-  void refill();
-
-  std::array<std::uint32_t, 16>
-      state_{}; ///< Key/nonce and next block counter, held at UINT32_MAX after the final refill.
-  std::array<std::uint32_t, 16>
-              buffer_{};         ///< Owned feed-forward words of the most recently generated block.
-  std::size_t buffer_index_{16}; ///< Next unused 32-bit word; even and at most sixteen.
-  bool counter_exhausted_{false}; ///< Whether the final permitted block has already been generated.
+  datamunge_random_ChaCha20 engine_{}; ///< C engine: key/nonce/counter state, the current block and its read position.
 };
 
 } // namespace datamunge::random

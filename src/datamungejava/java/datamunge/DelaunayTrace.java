@@ -44,7 +44,7 @@ public class DelaunayTrace extends NativeObject {
     @SuppressWarnings("this-escape")
     public DelaunayTrace() {
         super(RAW);
-        Rosetta.construct(this, DelaunayTrace.class, false, 728);
+        Rosetta.construct(this, DelaunayTrace.class, false, 998);
     }
 
     /**
@@ -53,7 +53,7 @@ public class DelaunayTrace extends NativeObject {
      * @return the value of the C++ field {@code points}
      */
     public List<Point2D> getPoints() {
-        return Rosetta.asList(Rosetta.call(712, this), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
+        return Rosetta.asList(Rosetta.call(982, this), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
     }
 
     /**
@@ -62,7 +62,7 @@ public class DelaunayTrace extends NativeObject {
      * @param value the new value
      */
     public void setPoints(List<? extends Point2D> value) {
-        Rosetta.call(713, this, value);
+        Rosetta.call(983, this, value);
     }
 
     /**
@@ -71,7 +71,7 @@ public class DelaunayTrace extends NativeObject {
      * @return the value of the C++ field {@code representatives}
      */
     public long[] getRepresentatives() {
-        return Rosetta.asLongs(Rosetta.call(714, this));
+        return Rosetta.asLongs(Rosetta.call(984, this));
     }
 
     /**
@@ -80,7 +80,7 @@ public class DelaunayTrace extends NativeObject {
      * @param value the new value
      */
     public void setRepresentatives(long[] value) {
-        Rosetta.call(715, this, value);
+        Rosetta.call(985, this, value);
     }
 
     /**
@@ -89,7 +89,7 @@ public class DelaunayTrace extends NativeObject {
      * @return the value of the C++ field {@code representative_for_input}
      */
     public long[] getRepresentativeForInput() {
-        return Rosetta.asLongs(Rosetta.call(716, this));
+        return Rosetta.asLongs(Rosetta.call(986, this));
     }
 
     /**
@@ -98,7 +98,7 @@ public class DelaunayTrace extends NativeObject {
      * @param value the new value
      */
     public void setRepresentativeForInput(long[] value) {
-        Rosetta.call(717, this, value);
+        Rosetta.call(987, this, value);
     }
 
     /**
@@ -107,7 +107,7 @@ public class DelaunayTrace extends NativeObject {
      * @return the value of the C++ field {@code has_seed}
      */
     public boolean getHasSeed() {
-        return Rosetta.asBoolean(Rosetta.call(718, this));
+        return Rosetta.asBoolean(Rosetta.call(988, this));
     }
 
     /**
@@ -116,7 +116,7 @@ public class DelaunayTrace extends NativeObject {
      * @param value the new value
      */
     public void setHasSeed(boolean value) {
-        Rosetta.call(719, this, value);
+        Rosetta.call(989, this, value);
     }
 
     /**
@@ -125,7 +125,7 @@ public class DelaunayTrace extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public Triangle getSeed() {
-        return Rosetta.asObject(Rosetta.call(720, this), Triangle.class);
+        return Rosetta.asObject(Rosetta.call(990, this), Triangle.class);
     }
 
     /**
@@ -134,7 +134,7 @@ public class DelaunayTrace extends NativeObject {
      * @param value the new value
      */
     public void setSeed(Triangle value) {
-        Rosetta.call(721, this, value);
+        Rosetta.call(991, this, value);
     }
 
     /**
@@ -143,7 +143,7 @@ public class DelaunayTrace extends NativeObject {
      * @return the value of the C++ field {@code triangles}
      */
     public List<Triangle> getTriangles() {
-        return Rosetta.asList(Rosetta.call(722, this), rosettaV0 -> Rosetta.asObject(rosettaV0, Triangle.class));
+        return Rosetta.asList(Rosetta.call(992, this), rosettaV0 -> Rosetta.asObject(rosettaV0, Triangle.class));
     }
 
     /**
@@ -152,7 +152,7 @@ public class DelaunayTrace extends NativeObject {
      * @param value the new value
      */
     public void setTriangles(List<? extends Triangle> value) {
-        Rosetta.call(723, this, value);
+        Rosetta.call(993, this, value);
     }
 
     /**
@@ -161,7 +161,7 @@ public class DelaunayTrace extends NativeObject {
      * @return the value of the C++ field {@code steps}
      */
     public List<DelaunayInsertion> getSteps() {
-        return Rosetta.asList(Rosetta.call(724, this), rosettaV0 -> Rosetta.asObject(rosettaV0, DelaunayInsertion.class));
+        return Rosetta.asList(Rosetta.call(994, this), rosettaV0 -> Rosetta.asObject(rosettaV0, DelaunayInsertion.class));
     }
 
     /**
@@ -170,7 +170,7 @@ public class DelaunayTrace extends NativeObject {
      * @param value the new value
      */
     public void setSteps(List<? extends DelaunayInsertion> value) {
-        Rosetta.call(725, this, value);
+        Rosetta.call(995, this, value);
     }
 
     /**
@@ -179,7 +179,7 @@ public class DelaunayTrace extends NativeObject {
      * @return the value of the C++ field {@code work}
      */
     public DelaunayWork getWork() {
-        return Rosetta.asObject(Rosetta.call(726, this), DelaunayWork.class);
+        return Rosetta.asObject(Rosetta.call(996, this), DelaunayWork.class);
     }
 
     /**
@@ -188,6 +188,6 @@ public class DelaunayTrace extends NativeObject {
      * @param value the new value
      */
     public void setWork(DelaunayWork value) {
-        Rosetta.call(727, this, value);
+        Rosetta.call(997, this, value);
     }
 }

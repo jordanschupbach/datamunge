@@ -1,6 +1,9 @@
 #pragma once
 /// @file borwein_pi.hpp
 /// @brief Shared double-precision Borwein iteration, actual diagnostics and an exact-arithmetic bound model.
+#include <datamunge/algorithms/borwein_pi.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -72,65 +75,31 @@ struct BorweinTrace {
     std::vector<BorweinStep> steps; ///< Actual updates only; empty for zero effective iterations.
 };
 
-/// @brief Private shared iteration and owned-sequence adapter.
+/// @brief Private conversion from the C trace.
 namespace borwein_detail {
-/// @brief Execute actual double updates with optional recording/sequence capture.
-/// @tparam Record Whether to append owned actual diagnostic records.
-/// @param iterations Maximum updates, lower-clamped to zero.
-/// @param evaluation Direct or rationalised next-y expression.
-/// @param estimates Optional owned sequence to populate and pad, otherwise nullptr.
-/// @return Seed, final estimate, actual update count and optional actual records.
-/// @throws std::invalid_argument For an unknown evaluation enum value.
-/// @throws std::length_error If a requested sequence exceeds vector capacity.
-/// @throws std::overflow_error If a scale or positive finite state becomes unrepresentable.
-/// Allocation failures propagate; no shared state is changed.
-template<bool Record>
-inline BorweinTrace iterate(int iterations,BorweinEvaluation evaluation,std::vector<double>* estimates=nullptr) {
-    if (evaluation!=BorweinEvaluation::direct && evaluation!=BorweinEvaluation::rationalised)
-        throw std::invalid_argument("unknown Borwein evaluation mode");
+/// @brief Copy an owned C trace into the C++ record, releasing the C trace.
+/// @param t C trace from datamunge_algorithms_borwein_pi_trace().
+/// @return Owned C++ trace.
+inline BorweinTrace convert(datamunge_algorithms_BorweinTrace& t) {
+    struct Owner {
+        datamunge_algorithms_BorweinTrace* t;
+        ~Owner() {datamunge_algorithms_BorweinTrace_free(t);}
+    } owner{&t};
     BorweinTrace trace;
-    trace.evaluation=evaluation;
-    trace.requested_iterations=std::max(0,iterations);
-    const double square_root=std::sqrt(2.0);
-    double y=square_root-1;
-    double a=6-4*square_root;
-    trace.initial_y=y;
-    trace.initial_inverse_pi=a;
-    trace.initial_estimate=trace.estimate=1/a;
-    if (estimates) {
-        const auto count=static_cast<std::uint64_t>(trace.requested_iterations)+1;
-        if (count>estimates->max_size()) throw std::length_error("Borwein sequence exceeds vector capacity");
-        estimates->reserve(static_cast<std::size_t>(count));
-        estimates->push_back(trace.initial_estimate);
+    trace.evaluation=static_cast<BorweinEvaluation>(t.evaluation);
+    trace.requested_iterations=t.requested_iterations;
+    trace.iterations_performed=t.iterations_performed;
+    trace.initial_y=t.initial_y;
+    trace.initial_inverse_pi=t.initial_inverse_pi;
+    trace.initial_estimate=t.initial_estimate;
+    trace.estimate=t.estimate;
+    trace.stagnated=t.stagnated;
+    trace.steps.reserve(t.step_count);
+    for (std::size_t i=0;i<t.step_count;++i) {
+        const auto& s=t.steps[i];
+        trace.steps.push_back({s.iteration,s.previous_y,s.y_fourth,s.fourth_root,s.y,s.inverse_pi,s.estimate,
+                               s.scale,s.correction,s.unchanged,s.root_rounded_to_one});
     }
-    for (int k=0;k<trace.requested_iterations;++k) {
-        const auto y_fourth=y*y*y*y;
-        const auto root=std::pow(1-y_fourth,.25);
-        const auto next_y=evaluation==BorweinEvaluation::direct ? (1-root)/(1+root)
-            : y_fourth/((1+root)*(1+root+root*root+root*root*root));
-        if (k>(std::numeric_limits<int>::max()-3)/2)
-            throw std::overflow_error("Borwein scale exponent exceeds int");
-        const auto scale=std::ldexp(1.0,2*k+3);
-        if (!std::isfinite(scale)) throw std::overflow_error("Borwein scale exceeds double");
-        const auto p1=(1+next_y)*(1+next_y);
-        const auto p4=p1*p1;
-        const auto correction=scale*next_y*(1+next_y+next_y*next_y);
-        const auto next_a=a*p4-correction;
-        if (!std::isfinite(next_a) || next_a<=0 || !std::isfinite(next_y))
-            throw std::overflow_error("Borwein state is not positive finite");
-        trace.iterations_performed=k+1;
-        trace.estimate=1/next_a;
-        trace.stagnated=next_a==a;
-        if constexpr (Record)
-            trace.steps.push_back({k+1,y,y_fourth,root,next_y,next_a,trace.estimate,scale,
-                                   correction,trace.stagnated,root==1 && y_fourth>0});
-        if (estimates) estimates->push_back(trace.estimate);
-        y=next_y;
-        a=next_a;
-        if (trace.stagnated) break;
-    }
-    if (estimates)
-        estimates->resize(static_cast<std::size_t>(trace.requested_iterations)+1,trace.estimate);
     return trace;
 }
 } // namespace borwein_detail
@@ -156,7 +125,9 @@ inline BorweinTrace iterate(int iterations,BorweinEvaluation evaluation,std::vec
 ///   https://arxiv.org/abs/1802.07558 (2018, revised 2021).
 /// @see borwein_pi_trace(), borwein_pi_sequence()
 inline double borwein_pi(int iterations) {
-    return borwein_detail::iterate<false>(iterations,BorweinEvaluation::direct).estimate;
+    double estimate=0;
+    base::check(datamunge_algorithms_borwein_pi(iterations,&estimate));
+    return estimate;
 }
 
 /// @brief Historical owned seed and successive double pi estimates, using direct evaluation.
@@ -181,8 +152,8 @@ inline double borwein_pi(int iterations) {
 /// - R. P. Brent, https://arxiv.org/abs/1802.07558, Algorithm BB4.
 /// @see borwein_pi(), borwein_pi_trace()
 inline std::vector<double> borwein_pi_sequence(int iterations) {
-    std::vector<double> values;
-    borwein_detail::iterate<false>(iterations,BorweinEvaluation::direct,&values);
+    std::vector<double> values(static_cast<std::size_t>(iterations>0?iterations:0)+1);
+    base::check(datamunge_algorithms_borwein_pi_sequence(iterations,values.data()));
     return values;
 }
 
@@ -207,7 +178,10 @@ inline std::vector<double> borwein_pi_sequence(int iterations) {
 /// - R. P. Brent, https://arxiv.org/abs/1802.07558, Algorithm BB4.
 /// @see BorweinTrace, borwein_pi()
 inline BorweinTrace borwein_pi_trace(int iterations,BorweinEvaluation evaluation=BorweinEvaluation::direct) {
-    return borwein_detail::iterate<true>(iterations,evaluation);
+    datamunge_algorithms_BorweinTrace t{};
+    base::check(datamunge_algorithms_borwein_pi_trace(iterations,
+        static_cast<int>(evaluation),&t));
+    return borwein_detail::convert(t);
 }
 
 /// @brief Approximate log10 of Brent's exact-arithmetic Borwein pi-error upper bound.
@@ -228,11 +202,6 @@ inline BorweinTrace borwein_pi_trace(int iterations,BorweinEvaluation evaluation
 ///   Corollary 2, https://arxiv.org/abs/1802.07558 (2018, revised 2021).
 /// @see borwein_pi_trace()
 inline double borwein_pi_log10_error_bound(int iterations) noexcept {
-    const int n=std::max(0,iterations);
-    if (n>(std::numeric_limits<double>::max_exponent-2)/2)
-        return -std::numeric_limits<double>::infinity();
-    const double pi=std::acos(-1.0);
-    return 2*std::log10(pi)+(static_cast<double>(n)+2)*std::log10(4.)
-        -std::ldexp(2*pi/std::log(10.),2*n);
+    return datamunge_algorithms_borwein_pi_log10_error_bound(iterations);
 }
 } // namespace datamunge::algorithms

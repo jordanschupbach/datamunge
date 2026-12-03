@@ -5,6 +5,7 @@
 #include <tuple>
 #include <vector>
 #include <datamunge/algorithms/path_common.hpp>
+#include <datamunge/algorithms/dijkstra.h>
 namespace datamunge::algorithms {
 /// @brief Owned shortest distances and one strict-improvement predecessor per vertex.
 /// The original two-field layout is retained. Unreachable distances are positive infinity;

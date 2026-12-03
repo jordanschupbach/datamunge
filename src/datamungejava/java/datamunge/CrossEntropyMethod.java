@@ -31,7 +31,7 @@ public class CrossEntropyMethod extends NativeObject {
     @SuppressWarnings("this-escape")
     public CrossEntropyMethod() {
         super(RAW);
-        Rosetta.construct(this, CrossEntropyMethod.class, false, 1393);
+        Rosetta.construct(this, CrossEntropyMethod.class, false, 1701);
     }
 
     /**
@@ -44,7 +44,7 @@ public class CrossEntropyMethod extends NativeObject {
     @SuppressWarnings("this-escape")
     public CrossEntropyMethod(CrossEntropyMethodOptions options) {
         super(RAW);
-        Rosetta.construct(this, CrossEntropyMethod.class, false, 1393, options);
+        Rosetta.construct(this, CrossEntropyMethod.class, false, 1701, options);
     }
 
     /**
@@ -61,7 +61,7 @@ public class CrossEntropyMethod extends NativeObject {
      * @return the result
      */
     public double optimize(ArbitraryFunction function, Ref<double[]> coordinates, double[] lowerBound, double[] upperBound) {
-        final Object rosettaResult = Rosetta.call(1391, this, function, coordinates, lowerBound, upperBound);
+        final Object rosettaResult = Rosetta.call(1699, this, function, coordinates, lowerBound, upperBound);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -74,6 +74,6 @@ public class CrossEntropyMethod extends NativeObject {
      * @return The stored options.
      */
     public CrossEntropyMethodOptions options() {
-        return Rosetta.asObject(Rosetta.call(1392, this), CrossEntropyMethodOptions.class);
+        return Rosetta.asObject(Rosetta.call(1700, this), CrossEntropyMethodOptions.class);
     }
 }

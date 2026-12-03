@@ -13,6 +13,9 @@
 /// order the protocol induces from a set of drawn tickets and checks the mutual-exclusion
 /// invariant.
 
+#include <datamunge/algorithms/bakery.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <algorithm>
 #include <atomic>
 #include <cstddef>
@@ -36,36 +39,34 @@ struct BakeryTicket {
 /// order -- exactly the order the bakery algorithm enforces. Returns the thread ids in the
 /// order they enter the critical section.
 inline std::vector<std::size_t> bakery_service_order(const std::vector<BakeryTicket>& tickets) {
-    std::vector<BakeryTicket> req;
-    for (const auto& t : tickets)
-        if (t.number > 0) req.push_back(t);
-    std::sort(req.begin(), req.end(), [](const BakeryTicket& a, const BakeryTicket& b) {
-        if (a.number != b.number) return a.number < b.number;
-        return a.id < b.id;  // ties broken by id
-    });
-    std::vector<std::size_t> order;
-    order.reserve(req.size());
-    for (const auto& t : req) order.push_back(t.id);
+    std::vector<datamunge_algorithms_BakeryTicket> c;
+    c.reserve(tickets.size());
+    for (const auto& t : tickets) c.push_back({t.number, t.id});
+    std::vector<std::size_t> order(tickets.size());
+    std::size_t              size = 0;
+    base::check(datamunge_algorithms_bakery_service_order(c.data(), c.size(), order.data(), &size));
+    order.resize(size);
     return order;
 }
 
 /// \brief The next thread that may enter the critical section (smallest (number,id)), or
 ///        SIZE_MAX if none is requesting.
 inline std::size_t bakery_next(const std::vector<BakeryTicket>& tickets) {
-    auto order = bakery_service_order(tickets);
-    return order.empty() ? static_cast<std::size_t>(-1) : order.front();
+    std::vector<datamunge_algorithms_BakeryTicket> c;
+    c.reserve(tickets.size());
+    for (const auto& t : tickets) c.push_back({t.number, t.id});
+    return datamunge_algorithms_bakery_next(c.data(), c.size());
 }
 
 /// \brief Check the mutual-exclusion invariant: all requesting tickets have distinct
 ///        \f$(\text{number}, \text{id})\f$ keys, so exactly one thread is "first".
 inline bool bakery_mutual_exclusion_holds(const std::vector<BakeryTicket>& tickets) {
-    std::vector<std::pair<int, std::size_t>> keys;
-    for (const auto& t : tickets)
-        if (t.number > 0) keys.push_back({t.number, t.id});
-    std::sort(keys.begin(), keys.end());
-    for (std::size_t i = 1; i < keys.size(); ++i)
-        if (keys[i] == keys[i - 1]) return false;  // a duplicate key would break exclusion
-    return true;
+    std::vector<datamunge_algorithms_BakeryTicket> c;
+    c.reserve(tickets.size());
+    for (const auto& t : tickets) c.push_back({t.number, t.id});
+    bool out = true;
+    base::check(datamunge_algorithms_bakery_mutual_exclusion_holds(c.data(), c.size(), &out));
+    return out;
 }
 
 /// \brief Lamport's bakery lock for a fixed number of threads, built from sequentially
@@ -86,16 +87,14 @@ public:
     void unlock(std::size_t id);
 
     /// \brief Number of threads.
-    std::size_t size() const noexcept { return n_; }
+    std::size_t size() const noexcept { return datamunge_algorithms_BakeryLock_size(lock_.get()); }
 
     /// \brief Largest ticket number drawn so far.
-    std::uint64_t max_ticket() const noexcept { return max_ticket_.load(); }
+    std::uint64_t max_ticket() const noexcept { return datamunge_algorithms_BakeryLock_max_ticket(lock_.get()); }
 
 private:
-    std::size_t                                n_;          ///< thread count.
-    std::unique_ptr<std::atomic<bool>[]>       choosing_;   ///< doorway flags.
-    std::unique_ptr<std::atomic<std::uint64_t>[]> number_;  ///< tickets (0 = not requesting).
-    std::atomic<std::uint64_t>                 max_ticket_{0};  ///< largest ticket drawn.
+    /// The C lock (thread count, doorway flags, tickets and the largest ticket drawn).
+    base::Handle<datamunge_algorithms_BakeryLock, datamunge_algorithms_BakeryLock_free> lock_;
 };
 
 /// Where a process is in the bakery protocol.

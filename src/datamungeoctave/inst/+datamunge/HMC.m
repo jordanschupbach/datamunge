@@ -26,7 +26,7 @@ classdef HMC < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 423, false, varargin{:});
+      __datamunge__(-2, obj, 721, false, varargin{:});
     end
     function r = sample (obj, log_posterior, initial_params)
       % sample  Runs warmup (adapting the step size unless num_warmup is 0) then num_samples draws.
@@ -41,7 +41,7 @@ classdef HMC < datamunge.NativeObject
       %     r  datamunge.HMCResult: Draws, acceptance rate and final step size.
       %
       %   C++: HMCResult datamunge::bayes::HMC::sample(optim::DifferentiableFunction & log_posterior, const std::vector<double> & initial_params) const
-      r = __datamunge__(421, obj, log_posterior, initial_params);
+      r = __datamunge__(719, obj, log_posterior, initial_params);
     end
     function r = options (obj)
       % options  The options this HMC was configured with.
@@ -52,7 +52,7 @@ classdef HMC < datamunge.NativeObject
       %     r  datamunge.HMCOptions: The stored options.
       %
       %   C++: const HMCOptions & datamunge::bayes::HMC::options() const
-      r = __datamunge__(422, obj);
+      r = __datamunge__(720, obj);
     end
   end
 end

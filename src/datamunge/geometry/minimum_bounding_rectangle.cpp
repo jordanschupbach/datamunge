@@ -1,119 +1,56 @@
 /// @file minimum_bounding_rectangle.cpp
-/// @brief Canonical all-hull-edge rectangle scan with optional actual observations.
-#include <algorithm>
-#include <cmath>
-#include <datamunge/geometry/convex_hull.hpp>
+/// @brief All-hull-edge rectangle scan (wrapper over datamunge/geometry/minimum_bounding_rectangle.h).
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/geometry/minimum_bounding_rectangle.h>
 #include <datamunge/geometry/minimum_bounding_rectangle.hpp>
-#include <limits>
-#include <stdexcept>
 namespace datamunge::geometry {
-/// @brief Private canonical orientation scan.
 namespace {
-/// @brief Execute the rectangle producer and optional actual capture.
-/// @param points Original finite input.
-/// @param out Optional actual-state sink.
-/// @param cap Capture quota, zero disables.
-/// @return Actual best rectangle.
-/// @throws std::invalid_argument If the hull is degenerate or inputs nonfinite.
-/// @throws std::overflow_error If projection arithmetic is unrepresentable.
-/// @throws std::length_error If capture/work count exceeds its limit.
-MinimumBoundingRectangle
-run(const std::vector<Point2D>& points, MinimumBoundingRectangleTrace* out, std::size_t cap) {
-  /// @brief Admit owned capture units before appending/copying.
-  auto admit = [&](std::size_t amount) {
-    if (!out)
-      return;
-    if (amount > std::numeric_limits<std::size_t>::max() - out->captured_entries ||
-        (cap && (out->captured_entries > cap || amount > cap - out->captured_entries)))
-      throw std::length_error("bounding rectangle: capture quota exceeded");
-    out->captured_entries += amount;
-  };
-  for (auto& p : points)
-    if (!std::isfinite(p.x) || !std::isfinite(p.y))
-      throw std::invalid_argument("bounding rectangle: finite points required");
-  auto hull = convex_hull(points);
-  if (hull.size() < 3)
-    throw std::invalid_argument("bounding rectangle: nondegenerate hull required");
-  if (out) {
-    admit(points.size());
-    admit(hull.size());
-    out->input = points;
-    out->hull  = hull;
-  }
-  MinimumBoundingRectangle best;
-  best.area = std::numeric_limits<double>::infinity();
-  for (std::size_t i = 0; i < hull.size(); ++i) {
-    auto   a = hull[i], b = hull[(i + 1) % hull.size()];
-    double dx = b.x - a.x, dy = b.y - a.y, len = std::hypot(dx, dy);
-    if (!std::isfinite(len) || len == 0)
-      throw std::overflow_error("bounding rectangle: edge geometry overflow");
-    dx /= len;
-    dy /= len;
-    double lo_u = std::numeric_limits<double>::infinity(), hi_u = -lo_u, lo_v = lo_u, hi_v = -lo_u;
-    for (auto p : hull) {
-      double u = (p.x - a.x) * dx + (p.y - a.y) * dy, v = (p.x - a.x) * (-dy) + (p.y - a.y) * dx;
-      if (!std::isfinite(u) || !std::isfinite(v))
-        throw std::overflow_error("bounding rectangle: projection overflow");
-      lo_u = std::min(lo_u, u);
-      hi_u = std::max(hi_u, u);
-      lo_v = std::min(lo_v, v);
-      hi_v = std::max(hi_v, v);
-      if (out) {
-        if (out->projections == std::numeric_limits<std::size_t>::max())
-          throw std::length_error("bounding rectangle: work count overflow");
-        ++out->projections;
-      }
-    }
-    const double width = hi_u - lo_u, height = hi_v - lo_v, area = width * height;
-    if (!std::isfinite(width) || !std::isfinite(height) || !std::isfinite(area))
-      throw std::overflow_error("bounding rectangle: area overflow");
-    const bool selected = area < best.area;
-    if (out) {
-      admit(1);
-      out->candidates.push_back({i, {dx, dy}, lo_u, hi_u, lo_v, hi_v, area, selected});
-    }
-    if (selected) {
-      /// @brief Transform actual projected extents back into original coordinates.
-      auto world = [&](double u, double v) {
-        Point2D p{a.x + u * dx - v * dy, a.y + u * dy + v * dx};
-        if (!std::isfinite(p.x) || !std::isfinite(p.y))
-          throw std::overflow_error("bounding rectangle: corner overflow");
-        return p;
-      };
-      best = {
-          {world(lo_u, lo_v), world(hi_u, lo_v), world(hi_u, hi_v), world(lo_u, hi_v)},
-          width,
-          height,
-          area};
-    }
-  }
-  if (out)
-    admit(4);
-  return best;
+static_assert(sizeof(Point2D) == sizeof(datamunge_geometry_Point2D));
+/// @brief C view of the points.
+const datamunge_geometry_Point2D* cpoints(const std::vector<Point2D>& p) {
+  return reinterpret_cast<const datamunge_geometry_Point2D*>(p.data());
+}
+/// @brief Owned copy of C points.
+std::vector<Point2D> points_of(const datamunge_geometry_Point2D* p, std::size_t n) {
+  std::vector<Point2D> out;
+  out.reserve(n);
+  for (std::size_t i = 0; i < n; ++i) out.push_back({p[i].x, p[i].y});
+  return out;
+}
+/// @brief C++ copy of a C rectangle.
+MinimumBoundingRectangle rect_of(const datamunge_geometry_MinimumBoundingRectangle& r) {
+  return {points_of(r.corners, 4), r.width, r.height, r.area};
 }
 } // namespace
 MinimumBoundingRectangle minimum_bounding_rectangle(const std::vector<Point2D>& p) {
-  return run(p, nullptr, 0);
+  datamunge_geometry_MinimumBoundingRectangle r{};
+  base::check(datamunge_geometry_minimum_bounding_rectangle(cpoints(p), p.size(), &r));
+  return rect_of(r);
 }
 MinimumBoundingRectangleTrace minimum_bounding_rectangle_trace(
     const std::vector<Point2D>& p,
     std::size_t                 cap) {
+  datamunge_geometry_MinimumBoundingRectangleTrace c{};
+  base::check(datamunge_geometry_minimum_bounding_rectangle_trace(cpoints(p), p.size(), cap, &c));
+  base::Handle<datamunge_geometry_MinimumBoundingRectangleTrace, datamunge_geometry_MinimumBoundingRectangleTrace_free>
+                                owned(&c);
   MinimumBoundingRectangleTrace t;
-  t.result = run(p, &t, cap);
+  t.input = points_of(c.input, c.input_count);
+  t.hull  = points_of(c.hull, c.hull_count);
+  t.candidates.reserve(c.candidate_count);
+  for (std::size_t i = 0; i < c.candidate_count; ++i) {
+    const auto& k = c.candidates[i];
+    t.candidates.push_back(
+        {k.edge, {k.direction.x, k.direction.y}, k.min_u, k.max_u, k.min_v, k.max_v, k.area, k.selected});
+  }
+  t.result           = rect_of(c.result);
+  t.projections      = c.projections;
+  t.captured_entries = c.captured_entries;
   return t;
 }
 std::vector<Point2D> bounding_rectangle_demo(double w, double h, double theta) {
-  if (!std::isfinite(w) || !std::isfinite(h) || !std::isfinite(theta) || w <= 0 || h <= 0)
-    throw std::invalid_argument(
-        "bounding_rectangle_demo: positive finite dimensions and angle required");
-  std::vector<Point2D> p{{0, 0}, {w, 0}, {w, h}, {0, h}};
-  const auto           c = std::cos(theta), s = std::sin(theta);
-  for (auto& q : p) {
-    auto x = q.x * c - q.y * s, y = q.x * s + q.y * c;
-    if (!std::isfinite(x) || !std::isfinite(y))
-      throw std::overflow_error("bounding_rectangle_demo: coordinate overflow");
-    q = {x, y};
-  }
-  return p;
+  datamunge_geometry_Point2D c[4];
+  base::check(datamunge_geometry_bounding_rectangle_demo(w, h, theta, c));
+  return points_of(c, 4);
 }
 } // namespace datamunge::geometry

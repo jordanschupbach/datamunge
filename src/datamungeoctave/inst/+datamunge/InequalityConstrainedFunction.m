@@ -26,7 +26,7 @@ classdef InequalityConstrainedFunction < datamunge.DifferentiableFunction
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 376, ~strcmp (class (obj), 'datamunge.InequalityConstrainedFunction'), varargin{:});
+      __datamunge__(-2, obj, 397, ~strcmp (class (obj), 'datamunge.InequalityConstrainedFunction'), varargin{:});
     end
     function r = inequalities (obj, coordinates)
       % inequalities  C++ datamunge::optim::InequalityConstrainedFunction::inequalities.
@@ -40,7 +40,7 @@ classdef InequalityConstrainedFunction < datamunge.DifferentiableFunction
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::optim::InequalityConstrainedFunction::inequalities(const std::vector<double> & coordinates)
-      r = __datamunge__(374, obj, coordinates);
+      r = __datamunge__(395, obj, coordinates);
     end
     function r = inequality_jacobian (obj, coordinates)
       % inequality_jacobian  C++ datamunge::optim::InequalityConstrainedFunction::inequality_jacobian.
@@ -54,7 +54,7 @@ classdef InequalityConstrainedFunction < datamunge.DifferentiableFunction
       %     r  double matrix (rows)
       %
       %   C++: std::vector<std::vector<double>> datamunge::optim::InequalityConstrainedFunction::inequality_jacobian(const std::vector<double> & coordinates)
-      r = __datamunge__(375, obj, coordinates);
+      r = __datamunge__(396, obj, coordinates);
     end
   end
 end

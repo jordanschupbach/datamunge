@@ -1,10 +1,15 @@
+/// @file laplacian_eigenmaps.cpp
+/// @brief C++ wrapper over the C fit and plot (datamunge/stats/laplacian_eigenmaps.h); DataFrame
+///        schema checks and summaries stay C++.
 #include <datamunge/stats/laplacian_eigenmaps.hpp>
-#include <datamunge/plot/palette.hpp>
 
-#include <datamunge/linalg/eigen.hpp>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/stats/laplacian_eigenmaps.h>
+
+#include "../plot/detail/builder.hpp"
 
 #include <algorithm>
-#include <cmath>
+#include <cstdint>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
@@ -13,16 +18,14 @@
 namespace datamunge::stats {
 
 namespace {
-
-const std::vector<graphics::RGBA>& kSeriesColors = graphics::class_palette();
-
-std::vector<std::string> unique_sorted(const std::vector<std::string>& labels) {
-    std::vector<std::string> result(labels.begin(), labels.end());
-    std::sort(result.begin(), result.end());
-    result.erase(std::unique(result.begin(), result.end()), result.end());
-    return result;
+/// @brief C view of the options.
+datamunge_stats_LaplacianEigenmapsOptions c_options(const LaplacianEigenmapsOptions& o) {
+    return {o.n_components, o.n_neighbors, o.heat_kernel_t};
 }
-
+/// @brief Read-only C view of a row-major matrix.
+datamunge_cmat_f64 cview(const linalg::DenseMatrix<double>& m) {
+    return datamunge_cmat_f64{m.data().data(), m.rows(), m.cols(), static_cast<std::ptrdiff_t>(m.cols()), 1};
+}
 } // namespace
 
 LaplacianEigenmaps::LaplacianEigenmaps(const dstruct::DataFrame& data, const std::vector<std::string>& feature_columns,
@@ -32,123 +35,31 @@ LaplacianEigenmaps::LaplacianEigenmaps(const dstruct::DataFrame& data, const std
 }
 
 void LaplacianEigenmaps::fit(const dstruct::DataFrame& data) {
-    if (feature_columns_.empty()) throw std::invalid_argument("LaplacianEigenmaps: feature_columns must not be empty");
-    if (options_.n_components == 0) throw std::invalid_argument("LaplacianEigenmaps: n_components must be at least 1");
-    if (options_.n_neighbors < 2) throw std::invalid_argument("LaplacianEigenmaps: n_neighbors must be at least 2");
-    if (options_.heat_kernel_t <= 0.0) throw std::invalid_argument("LaplacianEigenmaps: heat_kernel_t must be positive");
+    const auto o = c_options(options_);
+    base::check(datamunge_stats_laplacian_eigenmaps_check(feature_columns_.size(), &o));
     for (const auto& col : feature_columns_) {
         if (!data.has_column(col)) throw std::invalid_argument("LaplacianEigenmaps: column '" + col + "' not found");
         if (data.column_type(col) != dstruct::DataFrame::ColumnType::Numeric)
             throw std::invalid_argument("LaplacianEigenmaps: column '" + col + "' must be numeric");
     }
-
-    kept_row_indices_.clear();
-    for (std::size_t i = 0; i < data.nrows(); ++i) {
-        bool ok = true;
-        for (const auto& col : feature_columns_) {
-            if (data.is_null(col, i)) {
-                ok = false;
-                break;
-            }
-        }
-        if (ok) kept_row_indices_.push_back(i);
+    std::vector<const double*> values;
+    std::vector<const std::uint8_t*> valid;
+    for (const auto& col : feature_columns_) {
+        const auto& c = data.get_column(col);
+        values.push_back(c.values().data());
+        valid.push_back(c.validity().data());
     }
-
-    const std::size_t n = kept_row_indices_.size();
-    const std::size_t p = feature_columns_.size();
-    if (n <= options_.n_neighbors)
-        throw std::invalid_argument(
-            "LaplacianEigenmaps: not enough complete observations for the requested n_neighbors");
-    if (options_.n_components >= n)
-        throw std::invalid_argument(
-            "LaplacianEigenmaps: n_components must be less than the number of complete observations");
-
-    linalg::DenseMatrix<double> X(n, p, 0.0);
-    for (std::size_t i = 0; i < n; ++i)
-        for (std::size_t j = 0; j < p; ++j) X(i, j) = data.double_at(feature_columns_[j], kept_row_indices_[i]);
-
-    // Full pairwise squared Euclidean distance matrix -- Laplacian Eigenmaps' heat kernel is
-    // standardly defined with Euclidean distance regardless of any general DistanceMetric option.
-    linalg::DenseMatrix<double> D2(n, n, 0.0);
-    for (std::size_t i = 0; i < n; ++i) {
-        for (std::size_t j = i + 1; j < n; ++j) {
-            double sum = 0.0;
-            for (std::size_t k = 0; k < p; ++k) {
-                const double d = X(i, k) - X(j, k);
-                sum += d * d;
-            }
-            D2(i, j) = sum;
-            D2(j, i) = sum;
-        }
-    }
-
-    // Symmetric k-NN adjacency: an edge (i, j) exists if j is among i's n_neighbors nearest
-    // neighbors OR i is among j's n_neighbors nearest neighbors.
-    std::vector<std::vector<bool>> adjacent(n, std::vector<bool>(n, false));
-    for (std::size_t i = 0; i < n; ++i) {
-        std::vector<std::size_t> others;
-        others.reserve(n - 1);
-        for (std::size_t j = 0; j < n; ++j)
-            if (j != i) others.push_back(j);
-        std::partial_sort(others.begin(), others.begin() + static_cast<std::ptrdiff_t>(options_.n_neighbors),
-                          others.end(),
-                          [&](std::size_t a, std::size_t b) { return D2(i, a) < D2(i, b); });
-        for (std::size_t k = 0; k < options_.n_neighbors; ++k) {
-            const std::size_t j = others[k];
-            adjacent[i][j] = true;
-            adjacent[j][i] = true;
-        }
-    }
-
-    // Heat-kernel-weighted graph weight matrix.
-    linalg::DenseMatrix<double> W(n, n, 0.0);
-    for (std::size_t i = 0; i < n; ++i)
-        for (std::size_t j = i + 1; j < n; ++j) {
-            if (!adjacent[i][j]) continue;
-            const double w = std::exp(-D2(i, j) / options_.heat_kernel_t);
-            W(i, j) = w;
-            W(j, i) = w;
-        }
-
-    // Degree matrix (diagonal, stored as a vector) -- an all-zero degree means an isolated point
-    // in the neighbor graph, which would divide by zero in the D^{-1/2} normalization below.
-    std::vector<double> degree(n, 0.0);
-    for (std::size_t i = 0; i < n; ++i) {
-        double sum = 0.0;
-        for (std::size_t j = 0; j < n; ++j) sum += W(i, j);
-        degree[i] = sum;
-        if (degree[i] <= 0.0)
-            throw std::invalid_argument(
-                "LaplacianEigenmaps: isolated point in neighbor graph; increase n_neighbors or heat_kernel_t");
-    }
-
-    std::vector<double> inv_sqrt_degree(n);
-    for (std::size_t i = 0; i < n; ++i) inv_sqrt_degree[i] = 1.0 / std::sqrt(degree[i]);
-
-    // Symmetric normalized Laplacian: L_sym = I - D^{-1/2} W D^{-1/2}.
-    linalg::DenseMatrix<double> Lsym(n, n, 0.0);
-    for (std::size_t i = 0; i < n; ++i) {
-        Lsym(i, i) = 1.0;
-        for (std::size_t j = i + 1; j < n; ++j) {
-            const double v = -W(i, j) * inv_sqrt_degree[i] * inv_sqrt_degree[j];
-            Lsym(i, j) = v;
-            Lsym(j, i) = v;
-        }
-    }
-
-    const auto eig = linalg::jacobi_eigen(Lsym);
-
-    // eig.eigenvalues is descending; the smallest (index n-1) is the trivial ~0 eigenvalue paired
-    // with the (non-constant, because of the D^{-1/2} normalization) eigenvector D^{1/2} * 1, and
-    // must be discarded. Take the n_components eigenvalues/eigenvectors just before it.
-    embedding_ = linalg::DenseMatrix<double>(n, options_.n_components, 0.0);
-    eigenvalues_.assign(options_.n_components, 0.0);
-    for (std::size_t c = 0; c < options_.n_components; ++c) {
-        const std::size_t idx = n - 2 - c;
-        eigenvalues_[c] = eig.eigenvalues[idx];
-        for (std::size_t i = 0; i < n; ++i) embedding_(i, c) = eig.eigenvectors(i, idx) * inv_sqrt_degree[i];
-    }
-
+    struct Guard {
+        datamunge_stats_LaplacianEigenmapsResult r{};
+        ~Guard() { datamunge_stats_LaplacianEigenmapsResult_free(&r); }
+    } g;
+    base::check(datamunge_stats_laplacian_eigenmaps_fit(values.data(), valid.data(), feature_columns_.size(),
+                                                        data.nrows(), &o, &g.r));
+    const std::size_t n = g.r.observations, k = g.r.n_components;
+    kept_row_indices_.assign(g.r.kept_rows, g.r.kept_rows + n);
+    eigenvalues_.assign(g.r.eigenvalues, g.r.eigenvalues + k);
+    embedding_ = linalg::DenseMatrix<double>(n, k);
+    std::copy(g.r.embedding, g.r.embedding + n * k, embedding_.data().begin());
     observations_ = n;
 }
 
@@ -178,39 +89,19 @@ void LaplacianEigenmaps::print_summary(std::ostream& os) const {
 }
 
 graphics::RPlot LaplacianEigenmaps::plot_embedding(const std::size_t dimension_x, const std::size_t dimension_y) const {
-    if (dimension_x >= n_components() || dimension_y >= n_components())
-        throw std::out_of_range("LaplacianEigenmaps::plot_embedding dimension index out of range");
-
-    auto plot = graphics::RPlot::create();
-    plot.points(embedding_.col(dimension_x), embedding_.col(dimension_y), "", kSeriesColors[0]);
-    plot.title("Laplacian Eigenmaps")
-        .x_label("Dim" + std::to_string(dimension_x + 1))
-        .y_label("Dim" + std::to_string(dimension_y + 1));
+    graphics::RPlot plot;
+    graphics::detail::Builder b(plot);
+    base::check(datamunge_stats_laplacian_eigenmaps_plot(b.c(), cview(embedding_), dimension_x, dimension_y, nullptr, 0));
     return plot;
 }
 
 graphics::RPlot LaplacianEigenmaps::plot_embedding(const std::vector<std::string>& group_labels,
-                                               const std::size_t dimension_x, const std::size_t dimension_y) const {
-    if (dimension_x >= n_components() || dimension_y >= n_components())
-        throw std::out_of_range("LaplacianEigenmaps::plot_embedding dimension index out of range");
-    if (group_labels.size() != observations_)
-        throw std::invalid_argument(
-            "LaplacianEigenmaps::plot_embedding: group_labels must have one entry per fitted observation");
-
-    auto plot = graphics::RPlot::create();
-    const auto groups = unique_sorted(group_labels);
-    for (std::size_t g = 0; g < groups.size(); ++g) {
-        std::vector<double> xs, ys;
-        for (std::size_t i = 0; i < observations_; ++i) {
-            if (group_labels[i] != groups[g]) continue;
-            xs.push_back(embedding_(i, dimension_x));
-            ys.push_back(embedding_(i, dimension_y));
-        }
-        plot.points(xs, ys, groups[g], graphics::class_color(g)).marker(graphics::class_marker(g));
-    }
-    plot.title("Laplacian Eigenmaps")
-        .x_label("Dim" + std::to_string(dimension_x + 1))
-        .y_label("Dim" + std::to_string(dimension_y + 1));
+                                                   const std::size_t dimension_x, const std::size_t dimension_y) const {
+    const graphics::detail::TextArray labels(group_labels);
+    graphics::RPlot plot;
+    graphics::detail::Builder b(plot);
+    base::check(datamunge_stats_laplacian_eigenmaps_plot(b.c(), cview(embedding_), dimension_x, dimension_y,
+                                                         labels.data(), labels.size()));
     return plot;
 }
 

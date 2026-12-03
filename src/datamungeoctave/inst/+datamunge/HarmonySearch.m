@@ -24,7 +24,7 @@ classdef HarmonySearch < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1569, false, varargin{:});
+      __datamunge__(-2, obj, 1877, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Minimizes `function` within [`lower_bound`, `upper_bound`], updating `coordinates` in place to the best point found, and returns its value. The initial `coordinates` (clamped into bounds) seed one member of the harmony memory.
@@ -41,7 +41,7 @@ classdef HarmonySearch < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::optim::HarmonySearch::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1567, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(1875, obj, varargin{:});
     end
     function r = options (obj)
       % options  The options this HarmonySearch was configured with.
@@ -52,7 +52,7 @@ classdef HarmonySearch < datamunge.NativeObject
       %     r  datamunge.HarmonySearchOptions: The stored options.
       %
       %   C++: const HarmonySearchOptions & datamunge::optim::HarmonySearch::options() const
-      r = __datamunge__(1568, obj);
+      r = __datamunge__(1876, obj);
     end
   end
 end

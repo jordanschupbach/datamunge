@@ -31,7 +31,7 @@ public class ShapeLayer extends NativeObject {
      * @return the result
      */
     public static ShapeLayer read(String path) {
-        return Rosetta.asObject(Rosetta.call(2107, path), ShapeLayer.class);
+        return Rosetta.asObject(Rosetta.call(2512, path), ShapeLayer.class);
     }
 
     /**
@@ -42,7 +42,7 @@ public class ShapeLayer extends NativeObject {
      * @return the result
      */
     public long size() {
-        return Rosetta.asLong(Rosetta.call(2108, this));
+        return Rosetta.asLong(Rosetta.call(2513, this));
     }
 
     /**
@@ -53,7 +53,7 @@ public class ShapeLayer extends NativeObject {
      * @return the result
      */
     public String shapeType() {
-        return Rosetta.asString(Rosetta.call(2109, this));
+        return Rosetta.asString(Rosetta.call(2514, this));
     }
 
     /**
@@ -64,7 +64,7 @@ public class ShapeLayer extends NativeObject {
      * @return the result
      */
     public double[] bounds() {
-        return Rosetta.asDoubles(Rosetta.call(2110, this));
+        return Rosetta.asDoubles(Rosetta.call(2515, this));
     }
 
     /**
@@ -75,7 +75,7 @@ public class ShapeLayer extends NativeObject {
      * @return the result
      */
     public DataFrame attributes() {
-        return Rosetta.asObject(Rosetta.call(2111, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2516, this), DataFrame.class);
     }
 
     /**
@@ -87,7 +87,7 @@ public class ShapeLayer extends NativeObject {
      * @return the result
      */
     public String shapeKind(long shapeIndex) {
-        return Rosetta.asString(Rosetta.call(2112, this, shapeIndex));
+        return Rosetta.asString(Rosetta.call(2517, this, shapeIndex));
     }
 
     /**
@@ -100,7 +100,7 @@ public class ShapeLayer extends NativeObject {
      * @return the result
      */
     public long numParts(long shapeIndex) {
-        return Rosetta.asLong(Rosetta.call(2113, this, shapeIndex));
+        return Rosetta.asLong(Rosetta.call(2518, this, shapeIndex));
     }
 
     /**
@@ -113,7 +113,7 @@ public class ShapeLayer extends NativeObject {
      * @return the result
      */
     public double[] partX(long shapeIndex, long partIndex) {
-        return Rosetta.asDoubles(Rosetta.call(2114, this, shapeIndex, partIndex));
+        return Rosetta.asDoubles(Rosetta.call(2519, this, shapeIndex, partIndex));
     }
 
     /**
@@ -126,7 +126,7 @@ public class ShapeLayer extends NativeObject {
      * @return the result
      */
     public double[] partY(long shapeIndex, long partIndex) {
-        return Rosetta.asDoubles(Rosetta.call(2115, this, shapeIndex, partIndex));
+        return Rosetta.asDoubles(Rosetta.call(2520, this, shapeIndex, partIndex));
     }
 
     /**
@@ -138,7 +138,7 @@ public class ShapeLayer extends NativeObject {
      * @return the result
      */
     public double[] pointX(long shapeIndex) {
-        return Rosetta.asDoubles(Rosetta.call(2116, this, shapeIndex));
+        return Rosetta.asDoubles(Rosetta.call(2521, this, shapeIndex));
     }
 
     /**
@@ -150,7 +150,7 @@ public class ShapeLayer extends NativeObject {
      * @return the result
      */
     public double[] pointY(long shapeIndex) {
-        return Rosetta.asDoubles(Rosetta.call(2117, this, shapeIndex));
+        return Rosetta.asDoubles(Rosetta.call(2522, this, shapeIndex));
     }
 
     /**
@@ -163,7 +163,7 @@ public class ShapeLayer extends NativeObject {
      * @return the result
      */
     public RPlot plot() {
-        return Rosetta.asObject(Rosetta.call(2118, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2523, this), RPlot.class);
     }
 
     /**
@@ -177,7 +177,7 @@ public class ShapeLayer extends NativeObject {
      * @return the result
      */
     public RPlot plot(RGB fillColor) {
-        return Rosetta.asObject(Rosetta.call(2118, this, fillColor), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2523, this, fillColor), RPlot.class);
     }
 
     /**
@@ -192,7 +192,7 @@ public class ShapeLayer extends NativeObject {
      * @return the result
      */
     public RPlot plot(RGB fillColor, RGB borderColor) {
-        return Rosetta.asObject(Rosetta.call(2118, this, fillColor, borderColor), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2523, this, fillColor, borderColor), RPlot.class);
     }
 
     /**
@@ -208,7 +208,7 @@ public class ShapeLayer extends NativeObject {
      * @return the result
      */
     public RPlot plot(RGB fillColor, RGB borderColor, long width) {
-        return Rosetta.asObject(Rosetta.call(2118, this, fillColor, borderColor, width), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2523, this, fillColor, borderColor, width), RPlot.class);
     }
 
     /**
@@ -223,6 +223,6 @@ public class ShapeLayer extends NativeObject {
      * @return the result
      */
     public RPlot plot(RGB fillColor, RGB borderColor, long width, long height) {
-        return Rosetta.asObject(Rosetta.call(2118, this, fillColor, borderColor, width, height), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2523, this, fillColor, borderColor, width, height), RPlot.class);
     }
 }

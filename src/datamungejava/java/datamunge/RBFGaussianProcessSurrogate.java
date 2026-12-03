@@ -65,7 +65,7 @@ public class RBFGaussianProcessSurrogate extends BayesianSurrogate {
     @SuppressWarnings("this-escape")
     public RBFGaussianProcessSurrogate() {
         super(RAW);
-        Rosetta.construct(this, RBFGaussianProcessSurrogate.class, true, 1794);
+        Rosetta.construct(this, RBFGaussianProcessSurrogate.class, true, 1938);
     }
 
     /**
@@ -85,7 +85,7 @@ public class RBFGaussianProcessSurrogate extends BayesianSurrogate {
     @SuppressWarnings("this-escape")
     public RBFGaussianProcessSurrogate(double lengthScale) {
         super(RAW);
-        Rosetta.construct(this, RBFGaussianProcessSurrogate.class, true, 1794, lengthScale);
+        Rosetta.construct(this, RBFGaussianProcessSurrogate.class, true, 1938, lengthScale);
     }
 
     /**
@@ -104,7 +104,7 @@ public class RBFGaussianProcessSurrogate extends BayesianSurrogate {
     @SuppressWarnings("this-escape")
     public RBFGaussianProcessSurrogate(double lengthScale, double noise) {
         super(RAW);
-        Rosetta.construct(this, RBFGaussianProcessSurrogate.class, true, 1794, lengthScale, noise);
+        Rosetta.construct(this, RBFGaussianProcessSurrogate.class, true, 1938, lengthScale, noise);
     }
 
     /**
@@ -118,7 +118,7 @@ public class RBFGaussianProcessSurrogate extends BayesianSurrogate {
     @SuppressWarnings("this-escape")
     public RBFGaussianProcessSurrogate(GaussianProcessSurrogateOptions options) {
         super(RAW);
-        Rosetta.construct(this, RBFGaussianProcessSurrogate.class, true, 1794, options);
+        Rosetta.construct(this, RBFGaussianProcessSurrogate.class, true, 1938, options);
     }
 
     /**
@@ -129,7 +129,7 @@ public class RBFGaussianProcessSurrogate extends BayesianSurrogate {
      * @return The stored options.
      */
     public GaussianProcessSurrogateOptions options() {
-        return Rosetta.asObject(Rosetta.call(1782, this), GaussianProcessSurrogateOptions.class);
+        return Rosetta.asObject(Rosetta.call(1925, this), GaussianProcessSurrogateOptions.class);
     }
 
     /**
@@ -143,7 +143,7 @@ public class RBFGaussianProcessSurrogate extends BayesianSurrogate {
      */
     @Override
     public void fit(List<double[]> points, double[] values) {
-        Rosetta.call(1783, this, points, values);
+        Rosetta.call(1926, this, points, values);
     }
 
     /**
@@ -158,7 +158,7 @@ public class RBFGaussianProcessSurrogate extends BayesianSurrogate {
      */
     @Override
     public double acquisition(double[] point, double incumbent) {
-        return Rosetta.asDouble(Rosetta.call(1784, this, point, incumbent));
+        return Rosetta.asDouble(Rosetta.call(1927, this, point, incumbent));
     }
 
     /**
@@ -172,7 +172,36 @@ public class RBFGaussianProcessSurrogate extends BayesianSurrogate {
      * @throws NativeError.InvalidArgument If {@code point} has the wrong dimension. (C++ {@code std::invalid_argument})
      */
     public SurrogatePrediction predict(double[] point) {
-        return Rosetta.asObject(Rosetta.call(1785, this, point), SurrogatePrediction.class);
+        return Rosetta.asObject(Rosetta.call(1928, this, point), SurrogatePrediction.class);
+    }
+
+    /**
+     * Return the joint noise-free posterior over ordered query points.
+     * Observation noise conditions the training fit and is excluded from
+     * query covariance. Identical queries have the same latent variable.
+     * An empty query list after fitting gives an empty posterior.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * dm::optim::RBFGaussianProcessSurrogate gp(1.0, 0.1);
+     * gp.fit({{0.0}}, {1.0});
+     * const auto joint = gp.joint_posterior({{0.2}, {0.4}});
+     * std::print("{}\n", joint.covariance.size()); // 4
+     * }</pre>
+     *
+     * <p>C++: {@code GaussianJointPosterior datamunge::optim::RBFGaussianProcessSurrogate::joint_posterior(const std::vector<std::vector<double>> & queries) const}
+     *
+     * @param queries Finite coordinates matching the training dimension.
+     * @return Owned means and square row-major covariance.
+     * @throws NativeException The model has yet to be fitted. (C++ {@code std::logic_error})
+     * @throws NativeError.InvalidArgument A query has nonfinite coordinates or the wrong shape. (C++ {@code std::invalid_argument})
+     * @throws NativeException Posterior matrix size exceeds representable range. (C++ {@code std::length_error})
+     * @see "predict"
+     * @see "joint_bayesian_search"
+     */
+    public GaussianJointPosterior jointPosterior(List<double[]> queries) {
+        return Rosetta.asObject(Rosetta.call(1929, this, queries), GaussianJointPosterior.class);
     }
 
     /**
@@ -188,7 +217,7 @@ public class RBFGaussianProcessSurrogate extends BayesianSurrogate {
      * @return the result
      */
     public double logMarginalLikelihood() {
-        return Rosetta.asDouble(Rosetta.call(1786, this));
+        return Rosetta.asDouble(Rosetta.call(1930, this));
     }
 
     /**
@@ -201,7 +230,7 @@ public class RBFGaussianProcessSurrogate extends BayesianSurrogate {
      * @return the result
      */
     public double lengthScale() {
-        return Rosetta.asDouble(Rosetta.call(1787, this));
+        return Rosetta.asDouble(Rosetta.call(1931, this));
     }
 
     /**
@@ -214,7 +243,7 @@ public class RBFGaussianProcessSurrogate extends BayesianSurrogate {
      * @return the result
      */
     public double noise() {
-        return Rosetta.asDouble(Rosetta.call(1788, this));
+        return Rosetta.asDouble(Rosetta.call(1932, this));
     }
 
     /**
@@ -227,7 +256,7 @@ public class RBFGaussianProcessSurrogate extends BayesianSurrogate {
      * @return the result
      */
     public double signalVariance() {
-        return Rosetta.asDouble(Rosetta.call(1789, this));
+        return Rosetta.asDouble(Rosetta.call(1933, this));
     }
 
     /**
@@ -240,7 +269,7 @@ public class RBFGaussianProcessSurrogate extends BayesianSurrogate {
      * @return the result
      */
     public double priorMean() {
-        return Rosetta.asDouble(Rosetta.call(1790, this));
+        return Rosetta.asDouble(Rosetta.call(1934, this));
     }
 
     /**
@@ -251,7 +280,7 @@ public class RBFGaussianProcessSurrogate extends BayesianSurrogate {
      * @return The scale.
      */
     public double valueScale() {
-        return Rosetta.asDouble(Rosetta.call(1791, this));
+        return Rosetta.asDouble(Rosetta.call(1935, this));
     }
 
     /**
@@ -262,7 +291,7 @@ public class RBFGaussianProcessSurrogate extends BayesianSurrogate {
      * @return The stored training points.
      */
     public List<double[]> points() {
-        return Rosetta.asList(Rosetta.call(1792, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+        return Rosetta.asList(Rosetta.call(1936, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
     }
 
     /**
@@ -273,6 +302,6 @@ public class RBFGaussianProcessSurrogate extends BayesianSurrogate {
      * @return The stored training values.
      */
     public double[] values() {
-        return Rosetta.asDoubles(Rosetta.call(1793, this));
+        return Rosetta.asDoubles(Rosetta.call(1937, this));
     }
 }

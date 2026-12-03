@@ -2,6 +2,8 @@
 /// @file cristian.hpp
 /// @brief Checked ideal-rate Cristian delay intervals, controlled exchanges and probe selection.
 #include <cmath>
+#include <datamunge/algorithms/cristian.h>
+#include <datamunge/base/bridge.hpp>
 #include <cstddef>
 #include <stdexcept>
 #include <vector>
@@ -107,13 +109,9 @@ struct CristianSelection {
 /// - F. Cristian (1989), Probabilistic clock synchronization. https://doi.org/10.1007/BF01784024
 /// @see cristian_analyze(), cristian_error_bound()
 inline double cristian_estimate(double server_time,double round_trip_time) {
-  if(!std::isfinite(server_time) || !std::isfinite(round_trip_time) || round_trip_time<0)
-    throw std::invalid_argument("Cristian: invalid timestamp or RTT");
-  const double half=round_trip_time/2;
-  if(round_trip_time>0 && half==0) throw std::overflow_error("Cristian: half-duration underflow");
-  const double result=server_time+half;
-  if(!std::isfinite(result)) throw std::overflow_error("Cristian: timestamp overflow");
-  return result;
+  double out=0;
+  base::check(datamunge_algorithms_cristian_estimate(server_time,round_trip_time,&out));
+  return out;
 }
 
 /// @brief Return the ideal-rate midpoint uncertainty RTT/2 minus a common delay minimum.
@@ -134,17 +132,9 @@ inline double cristian_estimate(double server_time,double round_trip_time) {
 /// - Cristian (1989), https://doi.org/10.1007/BF01784024
 /// @see cristian_analyze(), cristian_estimate()
 inline double cristian_error_bound(double round_trip_time,double min_one_way_latency=0) {
-  if(!std::isfinite(round_trip_time) || round_trip_time<0 || !std::isfinite(min_one_way_latency) || min_one_way_latency<0)
-    throw std::invalid_argument("Cristian: invalid delay parameters");
-  // Near the feasibility boundary, RTT-minimum is exact by Sterbenz's lemma.
-  // This comparison avoids 2*minimum overflow and wider-long-double assumptions.
-  const double other=round_trip_time-min_one_way_latency;
-  if(min_one_way_latency>other) throw std::invalid_argument("Cristian: infeasible minimum latency");
-  const double half=round_trip_time/2;
-  if(round_trip_time>0 && half==0) throw std::overflow_error("Cristian: half-duration underflow");
-  const double radius=half-min_one_way_latency;
-  if(min_one_way_latency<other && radius==0) throw std::overflow_error("Cristian: positive radius underflow");
-  return radius;
+  double out=0;
+  base::check(datamunge_algorithms_cristian_error_bound(round_trip_time,min_one_way_latency,&out));
+  return out;
 }
 
 /// @brief Analyze the admissible return delay after removing known server processing.

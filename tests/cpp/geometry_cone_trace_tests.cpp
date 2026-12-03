@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include <datamunge/geometry/cone_algorithm.hpp>
+#include <datamunge/random/random.h>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -217,8 +218,11 @@ TEST(ConeTrace, CompletePairAndActualDirectionCapsFollowFullValidation) {
 
 TEST(ConeTrace, OriginalCandidateStreamAndFormerMaskArePreservedOnOrdinaryDisk) {
   const auto p=sample_disk_candidates(2500,10,1);std::vector<Point2D> old;
-  std::mt19937 engine(1);std::uniform_real_distribution<double> u(-10,10);
-  for(int i=0;i<2500;++i){const double x=u(engine),y=u(engine);if(x*x+y*y<=100)old.push_back({x,y});}
+  // Draws come from the library MT19937 + datamunge_random_uniform (C port; <random> no longer used).
+  datamunge_random_MersenneTwister32 engine;datamunge_random_MersenneTwister32_seed(&engine,1);
+  auto source=datamunge_random_MersenneTwister32_source(&engine);
+  const auto u=[&]{double v=0;datamunge_random_uniform(&source,-10,10,&v);return v;};
+  for(int i=0;i<2500;++i){const double x=u(),y=u();if(x*x+y*y<=100)old.push_back({x,y});}
   ASSERT_EQ(p,old);
   const double threshold=std::numbers::pi_v<double>*.55;
   const auto a=cone_surface_analyze(p,2.5,threshold);

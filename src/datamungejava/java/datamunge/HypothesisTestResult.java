@@ -46,7 +46,7 @@ public class HypothesisTestResult extends NativeObject {
     @SuppressWarnings("this-escape")
     public HypothesisTestResult() {
         super(RAW);
-        Rosetta.construct(this, HypothesisTestResult.class, false, 1917);
+        Rosetta.construct(this, HypothesisTestResult.class, false, 2258);
     }
 
     /**
@@ -55,7 +55,7 @@ public class HypothesisTestResult extends NativeObject {
      * @return the value of the C++ field {@code statistic}
      */
     public double getStatistic() {
-        return Rosetta.asDouble(Rosetta.call(1895, this));
+        return Rosetta.asDouble(Rosetta.call(2236, this));
     }
 
     /**
@@ -64,7 +64,7 @@ public class HypothesisTestResult extends NativeObject {
      * @param value the new value
      */
     public void setStatistic(double value) {
-        Rosetta.call(1896, this, value);
+        Rosetta.call(2237, this, value);
     }
 
     /**
@@ -73,7 +73,7 @@ public class HypothesisTestResult extends NativeObject {
      * @return the value of the C++ field {@code parameter1}
      */
     public double getParameter1() {
-        return Rosetta.asDouble(Rosetta.call(1897, this));
+        return Rosetta.asDouble(Rosetta.call(2238, this));
     }
 
     /**
@@ -82,7 +82,7 @@ public class HypothesisTestResult extends NativeObject {
      * @param value the new value
      */
     public void setParameter1(double value) {
-        Rosetta.call(1898, this, value);
+        Rosetta.call(2239, this, value);
     }
 
     /**
@@ -91,7 +91,7 @@ public class HypothesisTestResult extends NativeObject {
      * @return the value of the C++ field {@code parameter2}
      */
     public double getParameter2() {
-        return Rosetta.asDouble(Rosetta.call(1899, this));
+        return Rosetta.asDouble(Rosetta.call(2240, this));
     }
 
     /**
@@ -100,7 +100,7 @@ public class HypothesisTestResult extends NativeObject {
      * @param value the new value
      */
     public void setParameter2(double value) {
-        Rosetta.call(1900, this, value);
+        Rosetta.call(2241, this, value);
     }
 
     /**
@@ -109,7 +109,7 @@ public class HypothesisTestResult extends NativeObject {
      * @return the value of the C++ field {@code p_value}
      */
     public double getPValue() {
-        return Rosetta.asDouble(Rosetta.call(1901, this));
+        return Rosetta.asDouble(Rosetta.call(2242, this));
     }
 
     /**
@@ -118,7 +118,7 @@ public class HypothesisTestResult extends NativeObject {
      * @param value the new value
      */
     public void setPValue(double value) {
-        Rosetta.call(1902, this, value);
+        Rosetta.call(2243, this, value);
     }
 
     /**
@@ -127,7 +127,7 @@ public class HypothesisTestResult extends NativeObject {
      * @return the value of the C++ field {@code estimate1}
      */
     public double getEstimate1() {
-        return Rosetta.asDouble(Rosetta.call(1903, this));
+        return Rosetta.asDouble(Rosetta.call(2244, this));
     }
 
     /**
@@ -136,7 +136,7 @@ public class HypothesisTestResult extends NativeObject {
      * @param value the new value
      */
     public void setEstimate1(double value) {
-        Rosetta.call(1904, this, value);
+        Rosetta.call(2245, this, value);
     }
 
     /**
@@ -145,7 +145,7 @@ public class HypothesisTestResult extends NativeObject {
      * @return the value of the C++ field {@code estimate2}
      */
     public double getEstimate2() {
-        return Rosetta.asDouble(Rosetta.call(1905, this));
+        return Rosetta.asDouble(Rosetta.call(2246, this));
     }
 
     /**
@@ -154,7 +154,7 @@ public class HypothesisTestResult extends NativeObject {
      * @param value the new value
      */
     public void setEstimate2(double value) {
-        Rosetta.call(1906, this, value);
+        Rosetta.call(2247, this, value);
     }
 
     /**
@@ -163,7 +163,7 @@ public class HypothesisTestResult extends NativeObject {
      * @return the value of the C++ field {@code conf_int_lower}
      */
     public double getConfIntLower() {
-        return Rosetta.asDouble(Rosetta.call(1907, this));
+        return Rosetta.asDouble(Rosetta.call(2248, this));
     }
 
     /**
@@ -172,7 +172,7 @@ public class HypothesisTestResult extends NativeObject {
      * @param value the new value
      */
     public void setConfIntLower(double value) {
-        Rosetta.call(1908, this, value);
+        Rosetta.call(2249, this, value);
     }
 
     /**
@@ -181,7 +181,7 @@ public class HypothesisTestResult extends NativeObject {
      * @return the value of the C++ field {@code conf_int_upper}
      */
     public double getConfIntUpper() {
-        return Rosetta.asDouble(Rosetta.call(1909, this));
+        return Rosetta.asDouble(Rosetta.call(2250, this));
     }
 
     /**
@@ -190,7 +190,7 @@ public class HypothesisTestResult extends NativeObject {
      * @param value the new value
      */
     public void setConfIntUpper(double value) {
-        Rosetta.call(1910, this, value);
+        Rosetta.call(2251, this, value);
     }
 
     /**
@@ -199,7 +199,7 @@ public class HypothesisTestResult extends NativeObject {
      * @return the value of the C++ field {@code has_conf_int}
      */
     public boolean getHasConfInt() {
-        return Rosetta.asBoolean(Rosetta.call(1911, this));
+        return Rosetta.asBoolean(Rosetta.call(2252, this));
     }
 
     /**
@@ -208,7 +208,7 @@ public class HypothesisTestResult extends NativeObject {
      * @param value the new value
      */
     public void setHasConfInt(boolean value) {
-        Rosetta.call(1912, this, value);
+        Rosetta.call(2253, this, value);
     }
 
     /**
@@ -217,7 +217,7 @@ public class HypothesisTestResult extends NativeObject {
      * @return the value of the C++ field {@code alternative}
      */
     public Alternative getAlternative() {
-        return Rosetta.asEnum(Rosetta.call(1913, this), Alternative.class);
+        return Rosetta.asEnum(Rosetta.call(2254, this), Alternative.class);
     }
 
     /**
@@ -226,7 +226,7 @@ public class HypothesisTestResult extends NativeObject {
      * @param value the new value
      */
     public void setAlternative(Alternative value) {
-        Rosetta.call(1914, this, value);
+        Rosetta.call(2255, this, value);
     }
 
     /**
@@ -235,7 +235,7 @@ public class HypothesisTestResult extends NativeObject {
      * @return the value of the C++ field {@code method}
      */
     public String getMethod() {
-        return Rosetta.asString(Rosetta.call(1915, this));
+        return Rosetta.asString(Rosetta.call(2256, this));
     }
 
     /**
@@ -244,6 +244,6 @@ public class HypothesisTestResult extends NativeObject {
      * @param value the new value
      */
     public void setMethod(String value) {
-        Rosetta.call(1916, this, value);
+        Rosetta.call(2257, this, value);
     }
 }

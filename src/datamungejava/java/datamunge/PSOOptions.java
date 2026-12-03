@@ -36,7 +36,7 @@ public class PSOOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public PSOOptions() {
         super(RAW);
-        Rosetta.construct(this, PSOOptions.class, false, 1706);
+        Rosetta.construct(this, PSOOptions.class, false, 2083);
     }
 
     /**
@@ -45,7 +45,7 @@ public class PSOOptions extends NativeObject {
      * @return the value of the C++ field {@code population_size}
      */
     public long getPopulationSize() {
-        return Rosetta.asLong(Rosetta.call(1684, this));
+        return Rosetta.asLong(Rosetta.call(2061, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class PSOOptions extends NativeObject {
      * @param value the new value
      */
     public void setPopulationSize(long value) {
-        Rosetta.call(1685, this, value);
+        Rosetta.call(2062, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class PSOOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1686, this));
+        return Rosetta.asLong(Rosetta.call(2063, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class PSOOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1687, this, value);
+        Rosetta.call(2064, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class PSOOptions extends NativeObject {
      * @return the value of the C++ field {@code inertia_weight}
      */
     public double getInertiaWeight() {
-        return Rosetta.asDouble(Rosetta.call(1688, this));
+        return Rosetta.asDouble(Rosetta.call(2065, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class PSOOptions extends NativeObject {
      * @param value the new value
      */
     public void setInertiaWeight(double value) {
-        Rosetta.call(1689, this, value);
+        Rosetta.call(2066, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class PSOOptions extends NativeObject {
      * @return the value of the C++ field {@code cognitive_coefficient}
      */
     public double getCognitiveCoefficient() {
-        return Rosetta.asDouble(Rosetta.call(1690, this));
+        return Rosetta.asDouble(Rosetta.call(2067, this));
     }
 
     /**
@@ -108,7 +108,7 @@ public class PSOOptions extends NativeObject {
      * @param value the new value
      */
     public void setCognitiveCoefficient(double value) {
-        Rosetta.call(1691, this, value);
+        Rosetta.call(2068, this, value);
     }
 
     /**
@@ -117,7 +117,7 @@ public class PSOOptions extends NativeObject {
      * @return the value of the C++ field {@code social_coefficient}
      */
     public double getSocialCoefficient() {
-        return Rosetta.asDouble(Rosetta.call(1692, this));
+        return Rosetta.asDouble(Rosetta.call(2069, this));
     }
 
     /**
@@ -126,7 +126,7 @@ public class PSOOptions extends NativeObject {
      * @param value the new value
      */
     public void setSocialCoefficient(double value) {
-        Rosetta.call(1693, this, value);
+        Rosetta.call(2070, this, value);
     }
 
     /**
@@ -135,7 +135,7 @@ public class PSOOptions extends NativeObject {
      * @return the value of the C++ field {@code topology}
      */
     public String getTopology() {
-        return Rosetta.asString(Rosetta.call(1694, this));
+        return Rosetta.asString(Rosetta.call(2071, this));
     }
 
     /**
@@ -144,7 +144,7 @@ public class PSOOptions extends NativeObject {
      * @param value the new value
      */
     public void setTopology(String value) {
-        Rosetta.call(1695, this, value);
+        Rosetta.call(2072, this, value);
     }
 
     /**
@@ -153,7 +153,7 @@ public class PSOOptions extends NativeObject {
      * @return the value of the C++ field {@code ring_neighbors}
      */
     public long getRingNeighbors() {
-        return Rosetta.asLong(Rosetta.call(1696, this));
+        return Rosetta.asLong(Rosetta.call(2073, this));
     }
 
     /**
@@ -162,7 +162,7 @@ public class PSOOptions extends NativeObject {
      * @param value the new value
      */
     public void setRingNeighbors(long value) {
-        Rosetta.call(1697, this, value);
+        Rosetta.call(2074, this, value);
     }
 
     /**
@@ -171,7 +171,7 @@ public class PSOOptions extends NativeObject {
      * @return the value of the C++ field {@code inertia_strategy}
      */
     public String getInertiaStrategy() {
-        return Rosetta.asString(Rosetta.call(1698, this));
+        return Rosetta.asString(Rosetta.call(2075, this));
     }
 
     /**
@@ -180,7 +180,7 @@ public class PSOOptions extends NativeObject {
      * @param value the new value
      */
     public void setInertiaStrategy(String value) {
-        Rosetta.call(1699, this, value);
+        Rosetta.call(2076, this, value);
     }
 
     /**
@@ -189,7 +189,7 @@ public class PSOOptions extends NativeObject {
      * @return the value of the C++ field {@code final_inertia_weight}
      */
     public double getFinalInertiaWeight() {
-        return Rosetta.asDouble(Rosetta.call(1700, this));
+        return Rosetta.asDouble(Rosetta.call(2077, this));
     }
 
     /**
@@ -198,7 +198,7 @@ public class PSOOptions extends NativeObject {
      * @param value the new value
      */
     public void setFinalInertiaWeight(double value) {
-        Rosetta.call(1701, this, value);
+        Rosetta.call(2078, this, value);
     }
 
     /**
@@ -207,7 +207,7 @@ public class PSOOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1702, this));
+        return Rosetta.asDouble(Rosetta.call(2079, this));
     }
 
     /**
@@ -216,7 +216,7 @@ public class PSOOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1703, this, value);
+        Rosetta.call(2080, this, value);
     }
 
     /**
@@ -225,7 +225,7 @@ public class PSOOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1704, this));
+        return Rosetta.asLong(Rosetta.call(2081, this));
     }
 
     /**
@@ -234,6 +234,6 @@ public class PSOOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1705, this, value);
+        Rosetta.call(2082, this, value);
     }
 }

@@ -45,6 +45,18 @@ SWIG-friendly facade for datamunge::stats::Lasso — pure L1-penalized ("lasso")
 \item \verb{$plot_cv_curve()} -> \code{RPlot}
 \item \verb{$plot_predicted_vs_actual()} -> \code{RPlot}
 \item \verb{$plot_residuals_vs_fitted()} -> \code{RPlot}
+\item \verb{$plot_residuals()} -> \code{RPlot}
+
+The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+\itemize{
+\item Returns: The plot.
+}
+\item \verb{$plot_diagnostics()} -> \code{RLayout}
+
+The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+\itemize{
+\item Returns: The layout of the standard figures.
+}
 }
 }
 

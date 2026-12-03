@@ -28,7 +28,7 @@ public class Image extends NativeObject {
     @SuppressWarnings("this-escape")
     public Image() {
         super(RAW);
-        Rosetta.construct(this, Image.class, false, 529);
+        Rosetta.construct(this, Image.class, false, 799);
     }
 
     /**
@@ -44,7 +44,7 @@ public class Image extends NativeObject {
     @SuppressWarnings("this-escape")
     public Image(int width, int height) {
         super(RAW);
-        Rosetta.construct(this, Image.class, false, 529, width, height);
+        Rosetta.construct(this, Image.class, false, 799, width, height);
     }
 
     /**
@@ -59,7 +59,7 @@ public class Image extends NativeObject {
     @SuppressWarnings("this-escape")
     public Image(int width, int height, ImageMode mode) {
         super(RAW);
-        Rosetta.construct(this, Image.class, false, 529, width, height, mode);
+        Rosetta.construct(this, Image.class, false, 799, width, height, mode);
     }
 
     /**
@@ -75,7 +75,7 @@ public class Image extends NativeObject {
     @SuppressWarnings("this-escape")
     public Image(int width, int height, ImageMode mode, Pixel fillColor) {
         super(RAW);
-        Rosetta.construct(this, Image.class, false, 529, width, height, mode, fillColor);
+        Rosetta.construct(this, Image.class, false, 799, width, height, mode, fillColor);
     }
 
     /**
@@ -86,7 +86,7 @@ public class Image extends NativeObject {
      * @return the result
      */
     public int width() {
-        return Rosetta.asInt(Rosetta.call(520, this));
+        return Rosetta.asInt(Rosetta.call(790, this));
     }
 
     /**
@@ -97,7 +97,7 @@ public class Image extends NativeObject {
      * @return the result
      */
     public int height() {
-        return Rosetta.asInt(Rosetta.call(521, this));
+        return Rosetta.asInt(Rosetta.call(791, this));
     }
 
     /**
@@ -108,7 +108,7 @@ public class Image extends NativeObject {
      * @return the result
      */
     public ImageMode mode() {
-        return Rosetta.asEnum(Rosetta.call(522, this), ImageMode.class);
+        return Rosetta.asEnum(Rosetta.call(792, this), ImageMode.class);
     }
 
     /**
@@ -119,7 +119,7 @@ public class Image extends NativeObject {
      * @return the result
      */
     public int channels() {
-        return Rosetta.asInt(Rosetta.call(523, this));
+        return Rosetta.asInt(Rosetta.call(793, this));
     }
 
     /**
@@ -130,7 +130,7 @@ public class Image extends NativeObject {
      * @return the result
      */
     public byte[] data() {
-        return Rosetta.asBytes(Rosetta.call(524, this));
+        return Rosetta.asBytes(Rosetta.call(794, this));
     }
 
     /**
@@ -143,7 +143,7 @@ public class Image extends NativeObject {
      * @return the result
      */
     public Pixel getPixel(int x, int y) {
-        return Rosetta.asObject(Rosetta.call(525, this, x, y), Pixel.class);
+        return Rosetta.asObject(Rosetta.call(795, this, x, y), Pixel.class);
     }
 
     /**
@@ -156,7 +156,7 @@ public class Image extends NativeObject {
      * @param p the C++ argument {@code p}
      */
     public void setPixel(int x, int y, Pixel p) {
-        Rosetta.call(526, this, x, y, p);
+        Rosetta.call(796, this, x, y, p);
     }
 
     /**
@@ -167,7 +167,7 @@ public class Image extends NativeObject {
      * @param p the C++ argument {@code p}
      */
     public void fill(Pixel p) {
-        Rosetta.call(527, this, p);
+        Rosetta.call(797, this, p);
     }
 
     /**
@@ -179,6 +179,6 @@ public class Image extends NativeObject {
      * @return the result
      */
     public static int channelCount(ImageMode mode) {
-        return Rosetta.asInt(Rosetta.call(528, mode));
+        return Rosetta.asInt(Rosetta.call(798, mode));
     }
 }

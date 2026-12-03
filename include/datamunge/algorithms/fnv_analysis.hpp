@@ -3,7 +3,9 @@
 /// @brief Owned byte traces, bucket censuses and controlled FNV bit-flip diagnostics.
 #include <algorithm>
 #include <bit>
+#include <datamunge/algorithms/fnv_analysis.h>
 #include <datamunge/algorithms/fnv_hash.hpp>
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/dstruct/dataframe.hpp>
 #include <datamunge/plot/plot.hpp>
 #include <format>
@@ -63,23 +65,23 @@ struct FNVBucketProfile {
   /// @endcode
   /// @see table(), plot()
   dstruct::DataFrame summary() const {
-    const double b = static_cast<double>(counts.size()), n = static_cast<double>(keys);
-    const auto   occupied =
-        std::count_if(counts.begin(), counts.end(), [](auto x) { return x != 0; });
-    const auto maximum = counts.empty() ? 0 : *std::max_element(counts.begin(), counts.end());
+    const datamunge_algorithms_FNVBucketProfile view{
+        bits, keys, distinct_keys, bytes, bucket_pairs, hash_pairs, const_cast<std::size_t*>(counts.data()),
+        counts.size()};
+    double out[11];
+    datamunge_algorithms_fnv_bucket_summary(&view, out);
     dstruct::DataFrame d;
-    d.add_column("bits", std::vector<double>{double(bits)});
-    d.add_column("keys", std::vector<double>{n});
-    d.add_column("distinct_keys", std::vector<double>{double(distinct_keys)});
-    d.add_column("bytes", std::vector<double>{double(bytes)});
-    d.add_column("buckets", std::vector<double>{b});
-    d.add_column("occupied", std::vector<double>{double(occupied)});
-    d.add_column("max_load", std::vector<double>{double(maximum)});
-    d.add_column("mean_load", std::vector<double>{b ? n / b : 0});
-    d.add_column("bucket_pairs", std::vector<double>{double(bucket_pairs)});
-    d.add_column("hash_pairs", std::vector<double>{double(hash_pairs)});
-    d.add_column(
-        "iid_expected_bucket_pairs", std::vector<double>{b && n > 1 ? n * (n - 1) / (2 * b) : 0});
+    d.add_column("bits", std::vector<double>{out[0]});
+    d.add_column("keys", std::vector<double>{out[1]});
+    d.add_column("distinct_keys", std::vector<double>{out[2]});
+    d.add_column("bytes", std::vector<double>{out[3]});
+    d.add_column("buckets", std::vector<double>{out[4]});
+    d.add_column("occupied", std::vector<double>{out[5]});
+    d.add_column("max_load", std::vector<double>{out[6]});
+    d.add_column("mean_load", std::vector<double>{out[7]});
+    d.add_column("bucket_pairs", std::vector<double>{out[8]});
+    d.add_column("hash_pairs", std::vector<double>{out[9]});
+    d.add_column("iid_expected_bucket_pairs", std::vector<double>{out[10]});
     return d;
   }
   /// @brief Plot observed record counts and their arithmetic mean on a numeric bucket axis.
@@ -90,23 +92,7 @@ struct FNVBucketProfile {
   /// dm::algorithms::fnv_bucket_profile({"a", "b"}, 4).plot().save_svg("build/fnv.svg");
   /// @endcode
   /// @see summary()
-  graphics::RPlot plot() const {
-    if (counts.empty())
-      throw std::invalid_argument("FNVBucketProfile::plot: no buckets");
-    const auto t = table();
-    auto       p = graphics::RPlot::create();
-    p.bars(
-        t.get_column<double>("bucket").values(),
-        t.get_column<double>("keys").values(),
-        "observed keys",
-        {37, 99, 235});
-    p.abline_h(double(keys) / counts.size(), {220, 38, 38}, 1.5);
-    p.title(std::format("FNV-1a-{}: {} keys, {} buckets", bits, keys, counts.size()))
-        .x_label("bucket (integer hash modulo B)")
-        .y_label("records")
-        .y_limits(0, double(*std::max_element(counts.begin(), counts.end())) * 1.35 + 1);
-    return p;
-  }
+  graphics::RPlot plot() const;
 };
 
 /// @brief Form an owned bucket census using canonical full-width FNV hashes modulo B.
@@ -133,33 +119,21 @@ inline FNVBucketProfile fnv_bucket_profile(
     const std::vector<std::string>& keys,
     std::size_t                     buckets = 16,
     unsigned                        bits    = 64) {
-  if (!buckets || (bits != 32 && bits != 64))
-    throw std::invalid_argument("fnv_bucket_profile: width or bucket count");
+  std::vector<datamunge_text> views;
+  views.reserve(keys.size());
+  for (const auto& key : keys)
+    views.push_back({key.data(), key.size()});
+  datamunge_algorithms_FNVBucketProfile c{};
+  base::check(datamunge_algorithms_fnv_bucket_profile(views.data(), views.size(), buckets, bits, &c));
+  const base::Handle<datamunge_algorithms_FNVBucketProfile, datamunge_algorithms_FNVBucketProfile_free> owned(&c);
   FNVBucketProfile p;
-  p.bits = bits;
-  p.keys = keys.size();
-  if (buckets > p.counts.max_size())
-    throw std::length_error("fnv_bucket_profile: bucket capacity");
-  p.counts.assign(buckets, 0);
-  std::map<std::uint64_t, std::set<std::string>> hashes;
-  for (const auto& key : keys) {
-    if (key.size() > std::numeric_limits<std::size_t>::max() - p.bytes)
-      throw std::length_error("fnv_bucket_profile: byte count");
-    p.bytes += key.size();
-    const auto h = bits == 32 ? std::uint64_t(fnv1a_32(key)) : fnv1a_64(key);
-    auto&      n = p.counts[h % buckets];
-    if (n > std::numeric_limits<std::uint64_t>::max() - p.bucket_pairs)
-      throw std::length_error("fnv_bucket_profile: bucket pairs");
-    p.bucket_pairs += n++;
-    auto&      set      = hashes[h];
-    const auto previous = set.size();
-    if (set.insert(key).second) {
-      if (previous > std::numeric_limits<std::uint64_t>::max() - p.hash_pairs)
-        throw std::length_error("fnv_bucket_profile: hash pairs");
-      p.hash_pairs += previous;
-      ++p.distinct_keys;
-    }
-  }
+  p.bits          = c.bits;
+  p.keys          = c.keys;
+  p.distinct_keys = c.distinct_keys;
+  p.bytes         = c.bytes;
+  p.bucket_pairs  = c.bucket_pairs;
+  p.hash_pairs    = c.hash_pairs;
+  p.counts.assign(c.counts, c.counts + c.buckets);
   return p;
 }
 
@@ -202,10 +176,9 @@ inline dstruct::DataFrame fnv_trace_table(const FNVTrace& trace) {
 /// @endcode
 /// @see fnv_bucket_profile()
 inline std::vector<std::string> fnv_example_words() {
-  return {"the",  "quick", "brown",     "fox",   "jumps",     "over",   "lazy",   "dog",
-          "hash", "table", "algorithm", "data",  "structure", "vector", "matrix", "graph",
-          "tree", "heap",  "queue",     "stack", "alpha",     "beta",   "gamma",  "delta",
-          "one",  "two",   "three",     "four",  "five",      "six",    "seven",  "eight"};
+  std::size_t count = 0;
+  const auto* words = datamunge_algorithms_fnv_example_words(&count);
+  return std::vector<std::string>(words, words + count);
 }
 
 /// @brief Generate all one-byte keys with a chosen low-bit residue, in byte order.
@@ -219,12 +192,13 @@ inline std::vector<std::string> fnv_example_words() {
 /// @endcode
 /// @see fnv_bucket_profile()
 inline std::vector<std::string> fnv_byte_keys(unsigned low_bits = 0, unsigned residue = 0) {
-  if (low_bits > 8 || residue >= (1u << low_bits))
-    throw std::invalid_argument("fnv_byte_keys: residue or bit count");
+  unsigned char bytes[256];
+  std::size_t   count = 0;
+  base::check(datamunge_algorithms_fnv_byte_keys(low_bits, residue, bytes, &count));
   std::vector<std::string> keys;
-  for (unsigned byte = 0; byte < 256; ++byte)
-    if ((byte & ((1u << low_bits) - 1)) == residue)
-      keys.emplace_back(1, static_cast<char>(byte));
+  keys.reserve(count);
+  for (std::size_t i = 0; i < count; ++i)
+    keys.emplace_back(1, static_cast<char>(bytes[i]));
   return keys;
 }
 
@@ -247,35 +221,19 @@ inline std::vector<std::string> fnv_byte_keys(unsigned low_bits = 0, unsigned re
 /// @see fnv1a_32(), fnv1a_64()
 inline dstruct::DataFrame
 fnv_bit_flips(const std::string& data, unsigned bits = 64, std::size_t max_rows = 1000000) {
-  if (bits != 32 && bits != 64)
-    throw std::invalid_argument("fnv_bit_flips: width");
-  if (data.size() > std::numeric_limits<std::size_t>::max() / 8)
-    throw std::length_error("fnv_bit_flips: row count");
-  const auto rows = data.size() * 8;
-  if ((max_rows && rows > max_rows) || rows > std::vector<double>().max_size())
-    throw std::length_error("fnv_bit_flips: whole row quota");
-  /// @brief Dispatch the requested fixed-width hash for this controlled bit-flip experiment.
-  /// @param s Borrowed byte string.
-  /// @return Zero-extended integer hash.
-  const auto hash = [bits](const std::string& s) {
-    return bits == 32 ? std::uint64_t(fnv1a_32(s)) : fnv1a_64(s);
+  double*     raw  = nullptr;
+  std::size_t rows = 0;
+  base::check(datamunge_algorithms_fnv_bit_flips(reinterpret_cast<const unsigned char*>(data.data()), data.size(), bits,
+                                                 max_rows, &raw, &rows));
+  const base::Handle<void, datamunge_free> owned(raw);
+  const auto column = [&](std::size_t k) {
+    return rows ? std::vector<double>(raw + k * rows, raw + (k + 1) * rows) : std::vector<double>{};
   };
-  const auto          baseline = hash(data);
-  std::vector<double> input, byte, bit, changed;
-  for (std::size_t i = 0; i < data.size(); ++i)
-    for (unsigned j = 0; j < 8; ++j) {
-      auto copy = data;
-      copy[i]   = static_cast<char>(static_cast<unsigned char>(copy[i]) ^ (1u << j));
-      input.push_back(double(i * 8 + j));
-      byte.push_back(double(i));
-      bit.push_back(j);
-      changed.push_back(std::popcount(baseline ^ hash(copy)));
-    }
   dstruct::DataFrame d;
-  d.add_column("input_bit", input);
-  d.add_column("byte", byte);
-  d.add_column("bit", bit);
-  d.add_column("changed_output_bits", changed);
+  d.add_column("input_bit", column(0));
+  d.add_column("byte", column(1));
+  d.add_column("bit", column(2));
+  d.add_column("changed_output_bits", column(3));
   return d;
 }
 } // namespace datamunge::algorithms

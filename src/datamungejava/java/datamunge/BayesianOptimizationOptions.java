@@ -25,7 +25,7 @@ public class BayesianOptimizationOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public BayesianOptimizationOptions() {
         super(RAW);
-        Rosetta.construct(this, BayesianOptimizationOptions.class, false, 1314);
+        Rosetta.construct(this, BayesianOptimizationOptions.class, false, 1622);
     }
 
     /**
@@ -34,7 +34,7 @@ public class BayesianOptimizationOptions extends NativeObject {
      * @return the value of the C++ field {@code initial_samples}
      */
     public long getInitialSamples() {
-        return Rosetta.asLong(Rosetta.call(1304, this));
+        return Rosetta.asLong(Rosetta.call(1612, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class BayesianOptimizationOptions extends NativeObject {
      * @param value the new value
      */
     public void setInitialSamples(long value) {
-        Rosetta.call(1305, this, value);
+        Rosetta.call(1613, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class BayesianOptimizationOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1306, this));
+        return Rosetta.asLong(Rosetta.call(1614, this));
     }
 
     /**
@@ -61,7 +61,7 @@ public class BayesianOptimizationOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1307, this, value);
+        Rosetta.call(1615, this, value);
     }
 
     /**
@@ -70,7 +70,7 @@ public class BayesianOptimizationOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1308, this));
+        return Rosetta.asLong(Rosetta.call(1616, this));
     }
 
     /**
@@ -79,7 +79,7 @@ public class BayesianOptimizationOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1309, this, value);
+        Rosetta.call(1617, this, value);
     }
 
     /**
@@ -88,7 +88,7 @@ public class BayesianOptimizationOptions extends NativeObject {
      * @return the value of the C++ field {@code candidates}
      */
     public long getCandidates() {
-        return Rosetta.asLong(Rosetta.call(1310, this));
+        return Rosetta.asLong(Rosetta.call(1618, this));
     }
 
     /**
@@ -97,7 +97,7 @@ public class BayesianOptimizationOptions extends NativeObject {
      * @param value the new value
      */
     public void setCandidates(long value) {
-        Rosetta.call(1311, this, value);
+        Rosetta.call(1619, this, value);
     }
 
     /**
@@ -107,7 +107,7 @@ public class BayesianOptimizationOptions extends NativeObject {
      * @return the value of the C++ field {@code refine_iterations}
      */
     public long getRefineIterations() {
-        return Rosetta.asLong(Rosetta.call(1312, this));
+        return Rosetta.asLong(Rosetta.call(1620, this));
     }
 
     /**
@@ -117,6 +117,6 @@ public class BayesianOptimizationOptions extends NativeObject {
      * @param value the new value
      */
     public void setRefineIterations(long value) {
-        Rosetta.call(1313, this, value);
+        Rosetta.call(1621, this, value);
     }
 }

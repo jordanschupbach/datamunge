@@ -3,6 +3,7 @@
 /// @file
 /// @brief Randomized destroy-and-repair search with optional operator adaptation.
 
+#include <datamunge/optim/large_neighborhood_search.h>
 #include <datamunge/optim/neighborhood_search.hpp>
 
 #include <limits>
@@ -47,26 +48,44 @@ struct LargeNeighborhoodResult {
 
 namespace detail {
 
-/// @brief Temporary per-operator rewards accumulated inside an adaptation period.
-struct OperatorRewards {
-  std::vector<double> total; ///< Reward sum per operator.
-  std::vector<std::size_t> uses; ///< Count per operator, including failed constructions.
+/// @brief C destroy and repair operators over typed callables (borrowing them and the engine).
+template <class State, class Destroy, class Repair>
+struct LargeNeighborhoodBridge {
+  using Destroyed = std::invoke_result_t<Destroy&, const State&, std::size_t, std::mt19937_64&>; ///< Optional partial.
+  using Partial = std::remove_cvref_t<decltype(*std::declval<Destroyed&>())>; ///< Partial solution.
+  Destroy& destroy; ///< Partial-solution generator.
+  Repair& repair; ///< Complete-solution constructor.
+  std::mt19937_64& rng; ///< The search engine.
 
-  /// @brief Initialize statistics for equally weighted operators.
-  /// @param count Positive operator count.
-  explicit OperatorRewards(std::size_t count) : total(count), uses(count) {}
-
-  /// @brief Smooth active operator weights toward their average reward and clear the period.
-  /// @param weights Mutable positive weights.
-  /// @param reaction Smoothing factor in [0, 1].
-  void update(std::vector<double>& weights, double reaction) {
-    for (std::size_t index = 0; index < uses.size(); ++index) {
-      if (uses[index] != 0) {
-        weights[index] = std::lerp(weights[index], total[index] / uses[index], reaction);
-        total[index] = 0;
-        uses[index] = 0;
+  /// @brief Constructs the partial solution, if any, in C storage.
+  static datamunge_status destroy_state(void* user, const void* state, std::size_t index, datamunge_random_Source*,
+                                        void* partial, int* has) {
+    auto& b = *static_cast<LargeNeighborhoodBridge*>(user);
+    return base::guard([&] {
+      auto produced = std::invoke(b.destroy, *static_cast<const State*>(state), index, b.rng);
+      *has = 0;
+      if (produced) {
+        ::new (partial) Partial(std::move(*produced));
+        *has = 1;
       }
-    }
+    });
+  }
+  /// @brief Repairs an rvalue partial solution into C storage.
+  static datamunge_status repair_state(void* user, void* partial, std::size_t index, datamunge_random_Source*,
+                                       void* state, int* has) {
+    auto& b = *static_cast<LargeNeighborhoodBridge*>(user);
+    return base::guard([&] {
+      auto produced = std::invoke(b.repair, std::move(*static_cast<Partial*>(partial)), index, b.rng);
+      *has = 0;
+      if (produced) {
+        ::new (state) State(std::move(*produced));
+        *has = 1;
+      }
+    });
+  }
+  /// @brief The C operators over this bridge.
+  datamunge_optim_LargeNeighborhoodOperators c() {
+    return {neighborhood_type<Partial>(), &destroy_state, &repair_state, this};
   }
 };
 
@@ -114,82 +133,27 @@ template <class State, class Score, class Destroy, class Repair>
 LargeNeighborhoodResult<State> large_neighborhood_search(
     State initial, Score&& score, Destroy&& destroy, Repair&& repair,
     const LargeNeighborhoodOptions& options = {}) {
-  if (options.evaluations == 0 || options.destroy_operators == 0 ||
-      options.repair_operators == 0 || options.empty_attempt_limit == 0 ||
-      options.reaction_interval == 0 ||
-      !(std::isfinite(options.temperature) && options.temperature >= 0 &&
-        options.cooling > 0 && options.cooling <= 1 &&
-        options.reaction >= 0 && options.reaction <= 1)) {
-    throw std::invalid_argument("Invalid large neighborhood search controls");
-  }
-  /// Evaluate the borrowed objective and reject nonfinite output.
-  const auto evaluate = [&](const State& x) {
-    const double value = std::invoke(score, x);
-    if (!std::isfinite(value)) throw std::domain_error("Large neighborhood loss must be finite");
-    return value;
-  };
-  double current_value = evaluate(initial);
-  LargeNeighborhoodResult<State> result{
-      {initial, current_value, 1, 0, NeighborhoodStop::budget},
-      std::vector<double>(options.destroy_operators, 1),
-      std::vector<double>(options.repair_operators, 1), 0};
-  detail::OperatorRewards destroy_stats(options.destroy_operators), repair_stats(options.repair_operators);
-  std::discrete_distribution<std::size_t> choose_destroy(result.destroy_weights.begin(),
-                                                        result.destroy_weights.end());
-  std::discrete_distribution<std::size_t> choose_repair(result.repair_weights.begin(),
-                                                       result.repair_weights.end());
+  using Bridge = detail::LargeNeighborhoodBridge<State, std::remove_reference_t<Destroy>,
+                                                 std::remove_reference_t<Repair>>; ///< Operators.
   std::mt19937_64 rng(options.seed);
-  std::uniform_real_distribution<double> uniform;
-  std::size_t empty = 0, period = 0;
-  double temperature = options.temperature;
-  while (result.search.evaluations < options.evaluations && empty < options.empty_attempt_limit) {
-    if (result.attempts == std::numeric_limits<std::size_t>::max()) {
-      throw std::overflow_error("Large neighborhood attempt count exhausted");
-    }
-    ++result.attempts;
-    const auto d = choose_destroy(rng);
-    const auto r = choose_repair(rng);
-    auto partial = std::invoke(destroy, std::as_const(initial), d, rng);
-    std::optional<State> candidate;
-    if (partial) candidate = std::invoke(repair, std::move(*partial), r, rng);
-    double reward = 1;
-    if (candidate) {
-      empty = 0;
-      const auto value = evaluate(*candidate);
-      ++result.search.evaluations;
-      const bool improved = value < current_value;
-      if (improved || (temperature > 0 &&
-                       uniform(rng) < std::exp((current_value - value) / temperature))) {
-        initial = std::move(*candidate);
-        current_value = value;
-        reward = improved ? 4 : 2;
-        ++result.search.accepted;
-        if (value < result.search.value) {
-          result.search.best = initial;
-          result.search.value = value;
-          reward = 8;
-        }
-      }
-    } else {
-      ++empty;
-    }
-    temperature *= options.cooling;
-    if (options.reaction > 0) {
-      destroy_stats.total[d] += reward;
-      repair_stats.total[r] += reward;
-      ++destroy_stats.uses[d];
-      ++repair_stats.uses[r];
-      if (++period == options.reaction_interval) {
-        destroy_stats.update(result.destroy_weights, options.reaction);
-        repair_stats.update(result.repair_weights, options.reaction);
-        choose_destroy.param({result.destroy_weights.begin(), result.destroy_weights.end()});
-        choose_repair.param({result.repair_weights.begin(), result.repair_weights.end()});
-        period = 0;
-      }
-    }
-  }
-  if (result.search.evaluations < options.evaluations) result.search.stop = NeighborhoodStop::no_move;
-  return result;
+  Bridge bridge{destroy, repair, rng};
+  const auto type = detail::neighborhood_type<State>();
+  const auto objective = detail::NeighborhoodObjectiveBridge<State, std::remove_reference_t<Score>>::make(score);
+  const auto operators = bridge.c();
+  const datamunge_optim_LargeNeighborhoodOptions c_options{
+      options.evaluations, options.seed,        options.destroy_operators, options.repair_operators,
+      options.temperature, options.cooling,     options.reaction,          options.reaction_interval,
+      options.empty_attempt_limit};
+  datamunge_random_Source source = datamunge_random_source(&detail::neighborhood_engine_next, &rng);
+  datamunge_optim_LargeNeighborhoodResult c{};
+  const detail::NeighborhoodGuard<datamunge_optim_LargeNeighborhoodResult,
+                                  &datamunge_optim_LargeNeighborhoodResult_free> guard{&c};
+  base::check(datamunge_optim_large_neighborhood_search(&type, &initial, &objective, &operators, &c_options,
+                                                        &source, &c));
+  return LargeNeighborhoodResult<State>{detail::neighborhood_take<State>(c.search),
+                                        std::vector<double>(c.destroy_weights, c.destroy_weights + c.destroy_count),
+                                        std::vector<double>(c.repair_weights, c.repair_weights + c.repair_count),
+                                        c.attempts};
 }
 
 } // namespace datamunge::optim

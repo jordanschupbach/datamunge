@@ -1,311 +1,146 @@
 /// @file division.cpp
-/// @brief Exact64-bit register division and guarded floating-estimate/exact-correction producer histories.
-#include <algorithm>
-#include <cmath>
+/// @brief C++ API over the C integer division kernels (datamunge/algorithms/division.h).
+#include <datamunge/algorithms/division.h>
 #include <datamunge/algorithms/division.hpp>
-#include <limits>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Private exact wide representations and shared producing loops.
 namespace {
-/// @brief Compiler unsigned128-bit exact arithmetic for complete64-by64 products.
-using U128 = unsigned __int128;
-/// @brief Compiler signed128-bit register containing non-restoring A, bounded within65 magnitude bits.
-using I128 = __int128;
-/// @brief Own exact unsigned128 magnitude words.
-/// @param x Actual unsigned product/magnitude.
-/// @return Lossless high/low pair, nonnegative sign.
-DivisionWideValue wide(U128 x) {
-  return {std::uint64_t(x >> 64), std::uint64_t(x), false};
+/// @brief Converts a C wide value.
+DivisionWideValue wide_of(const datamunge_algorithms_DivisionWideValue& w) { return {w.high, w.low, w.negative}; }
+/// @brief Converts a C++ wide value.
+datamunge_algorithms_DivisionWideValue to_c(const DivisionWideValue& w) { return {w.high, w.low, w.negative}; }
+/// @brief Converts a C result.
+DivResultEx result_of(const datamunge_algorithms_DivResultEx& r) { return {r.quotient, r.remainder, r.iterations}; }
+/// @brief Converts a C analysis.
+DivisionAnalysis analysis_of(const datamunge_algorithms_DivisionAnalysis& a) {
+  DivisionAnalysis o;
+  o.result                = result_of(a.result);
+  o.valid_divisor         = a.valid_divisor;
+  o.bit_steps             = a.bit_steps;
+  o.comparison_tests      = a.comparison_tests;
+  o.subtractions          = a.subtractions;
+  o.additions             = a.additions;
+  o.reciprocal_updates    = a.reciprocal_updates;
+  o.decrements            = a.decrements;
+  o.increments            = a.increments;
+  o.hypothetical_restores = a.hypothetical_restores;
+  return o;
 }
-/// @brief Own exact signed register value as magnitude/sign words.
-/// @param x Actual bounded non-restoring register.
-/// @return Lossless magnitude/sign, zero nonnegative.
-DivisionWideValue signed_wide(I128 x) {
-  auto v     = wide(x < 0 ? U128(-x) : U128(x));
-  v.negative = x < 0;
-  return v;
-}
-/// @brief Admit known complete logical history units before producer allocation/arithmetic.
-/// @param count Complete required units.
-/// @param cap Optional policy, zero disables.
-/// @throws std::length_error If complete capture policy is exceeded.
-void admit(std::size_t count, std::size_t cap) {
-  if (cap && count > cap)
-    throw std::length_error("integer division: capture quota");
-}
-/// @brief Execute the original compare-before-subtract fixed64-bit restoring producer.
-/// @param n Original dividend.
-/// @param d Original divisor,0 sentinel permitted.
-/// @param out Optional actual history sink.
-/// @param cap Complete history policy, zero disables.
-/// @return Exact result and actual comparisons/subtractions, with zero validity explicit.
-/// @throws std::length_error If complete history cap is exceeded.
-DivisionAnalysis
-restoring(std::uint64_t n, std::uint64_t d, RestoringDivisionTrace* out, std::size_t cap) {
-  if (out) {
-    auto count = 5 + (d ? 64 : 0);
-    admit(count, cap);
-    out->dividend         = n;
-    out->divisor          = d;
-    out->captured_entries = count;
-  }
-  DivisionAnalysis a;
-  if (!d)
-    return a;
-  a.valid_divisor = true;
-  std::uint64_t q = 0, r = 0;
-  for (int bit = 63; bit >= 0; --bit) {
-    RestoringDivisionStep s;
-    s.bit              = bit;
-    s.quotient_before  = q;
-    s.remainder_before = r;
-    r                  = (r << 1) | ((n >> bit) & 1);
-    s.shifted          = r;
-    ++a.comparison_tests;
-    s.subtracted = r >= d;
-    if (s.subtracted) {
-      r -= d;
-      q |= std::uint64_t(1) << bit;
-      ++a.subtractions;
-    } else
-      ++a.hypothetical_restores;
-    s.quotient_after  = q;
-    s.remainder_after = r;
-    ++a.bit_steps;
-    if (out)
-      out->steps.push_back(s);
-  }
-  a.result = {q, r, 64};
-  return a;
-}
-/// @brief Execute exact signed non-restoring register steps without shifting negative signed integers.
-/// @param n Original dividend.
-/// @param d Original divisor,0 sentinel permitted.
-/// @param out Optional actual history sink.
-/// @param cap Complete history policy, zero disables.
-/// @return Exact result, actual arithmetic/sign tests and optional final addition.
-/// @throws std::length_error If complete history policy is exceeded.
-DivisionAnalysis
-nonrestoring(std::uint64_t n, std::uint64_t d, NonRestoringDivisionTrace* out, std::size_t cap) {
-  if (out) {
-    auto count = 6 + (d ? 64 : 0);
-    admit(count, cap);
-    out->dividend         = n;
-    out->divisor          = d;
-    out->captured_entries = count;
-  }
-  DivisionAnalysis a;
-  if (!d)
-    return a;
-  a.valid_divisor         = true;
-  I128          remainder = 0;
-  const I128    divisor   = d;
-  std::uint64_t q         = n;
-  for (int i = 0; i < 64; ++i) {
-    NonRestoringDivisionStep s;
-    s.bit             = 63 - i;
-    s.quotient_before = q;
-    s.incoming        = (q >> 63) & 1;
-    s.before          = signed_wide(remainder);
-    remainder         = remainder * 2 + I128(s.incoming);
-    s.shifted         = signed_wide(remainder);
-    q <<= 1;
-    s.subtracted = remainder >= 0;
-    ++a.comparison_tests;
-    if (s.subtracted) {
-      remainder -= divisor;
-      ++a.subtractions;
-    } else {
-      remainder += divisor;
-      ++a.additions;
-    }
-    s.after      = signed_wide(remainder);
-    s.output_bit = remainder >= 0;
-    ++a.comparison_tests;
-    if (s.output_bit)
-      q |= 1;
-    s.quotient_after = q;
-    ++a.bit_steps;
-    if (out)
-      out->steps.push_back(s);
-  }
-  if (out)
-    out->final_before = signed_wide(remainder);
-  ++a.comparison_tests;
-  const bool correct = remainder < 0;
-  if (correct) {
-    remainder += divisor;
-    ++a.additions;
-  }
-  if (out) {
-    out->final_corrected = correct;
-    out->final_after     = signed_wide(remainder);
-  }
-  a.result = {q, std::uint64_t(remainder), 64};
-  return a;
-}
-/// @brief Execute original five double reciprocal updates with safe full-width conversion/corrections.
-/// @param n Original dividend.
-/// @param d Original divisor,0 sentinel permitted.
-/// @param out Optional actual-history sink.
-/// @param cap Actual online history policy, zero disables.
-/// @return Exact quotient/remainder and actual reciprocal/correction work.
-/// @throws std::length_error If actual history cap/count geometry is exceeded.
-/// @throws std::overflow_error If a floating estimate is invalid.
-DivisionAnalysis
-newton(std::uint64_t n, std::uint64_t d, IntegerNewtonDivisionTrace* out, std::size_t cap) {
-  if (out) {
-    admit(10, cap);
-    out->dividend         = n;
-    out->divisor          = d;
-    out->captured_entries = 10;
-  }
-  /// @brief Admit one actual future update/comparison history record before its append.
-  auto record = [&]() {
-    if (!out)
-      return;
-    if (out->captured_entries == std::numeric_limits<std::size_t>::max())
-      throw std::length_error("integer Newton: count overflow");
-    admit(out->captured_entries + 1, cap);
-    ++out->captured_entries;
-  };
-  DivisionAnalysis a;
-  if (!d)
-    return a;
-  a.valid_divisor = true;
-  if (n < d) {
-    a.result = {0, n, 0};
-    return a;
-  }
-  double denominator = double(d), r = 1. / denominator;
-  if (out) {
-    out->rounded_denominator = denominator;
-    out->seed                = r;
-  }
-  for (int i = 0; i < 5; ++i) {
-    record();
-    auto s = newton_reciprocal_step(denominator, r);
-    r      = s.after;
-    ++a.reciprocal_updates;
-    if (out)
-      out->steps.push_back(s);
-  }
-  double estimate = double(n) * r;
-  if (!std::isfinite(estimate) || estimate < 0)
-    throw std::overflow_error("integer Newton: invalid quotient estimate");
-  const bool    clamped = estimate >= 0x1p64;
-  std::uint64_t q = clamped ? std::numeric_limits<std::uint64_t>::max() : std::uint64_t(estimate);
-  if (out) {
-    out->reciprocal        = r;
-    out->quotient_estimate = estimate;
-    out->initial_quotient  = q;
-    out->estimate_clamped  = clamped;
-  }
-  for (;;) {
-    record();
-    IntegerNewtonCheck check;
-    check.downward        = true;
-    check.quotient_before = q;
-    U128 product          = U128(q) * d;
-    check.tested_product  = wide(product);
-    check.changed         = product > n;
-    ++a.comparison_tests;
-    if (check.changed) {
-      --q;
-      ++a.decrements;
-    }
-    check.quotient_after = q;
-    if (out)
-      out->checks.push_back(check);
-    if (!check.changed)
-      break;
-  }
-  for (;;) {
-    record();
-    IntegerNewtonCheck check;
-    check.downward        = false;
-    check.quotient_before = q;
-    U128 product          = (U128(q) + 1) * d;
-    check.tested_product  = wide(product);
-    check.changed         = product <= n;
-    ++a.comparison_tests;
-    if (check.changed) {
-      ++q;
-      ++a.increments;
-    }
-    check.quotient_after = q;
-    if (out)
-      out->checks.push_back(check);
-    if (!check.changed)
-      break;
-  }
-  a.result = {q, n - q * d, 5};
-  return a;
+/// @brief Converts static C pairs.
+std::vector<std::pair<std::uint64_t, std::uint64_t>> pairs_of(const datamunge_algorithms_DivisionPair* p, std::size_t n) {
+  std::vector<std::pair<std::uint64_t, std::uint64_t>> r;
+  r.reserve(n);
+  for (std::size_t i = 0; i < n; ++i)
+    r.emplace_back(p[i].dividend, p[i].divisor);
+  return r;
 }
 } // namespace
 double division_wide_approximation(DivisionWideValue value) {
-  U128   x      = (U128(value.high) << 64) | value.low;
-  double result = double(x);
-  return value.negative ? -result : result;
+  return datamunge_algorithms_division_wide_approximation(to_c(value));
 }
 std::string division_wide_decimal(DivisionWideValue value) {
-  U128 x = (U128(value.high) << 64) | value.low;
-  if (!x)
-    return "0";
-  std::string result;
-  while (x) {
-    result.push_back(char('0' + x % 10));
-    x /= 10;
-  }
-  if (value.negative)
-    result.push_back('-');
-  std::reverse(result.begin(), result.end());
-  return result;
+  char        buffer[DATAMUNGE_ALGORITHMS_DIVISION_DECIMAL_SIZE];
+  std::size_t n = datamunge_algorithms_division_wide_decimal(to_c(value), buffer);
+  return std::string(buffer, n);
 }
 DivResultEx restoring_divide(std::uint64_t n, std::uint64_t d) {
-  return restoring(n, d, nullptr, 0).result;
+  return result_of(datamunge_algorithms_restoring_division_analyze(n, d).result);
 }
 DivResultEx non_restoring_divide(std::uint64_t n, std::uint64_t d) {
-  return nonrestoring(n, d, nullptr, 0).result;
+  return result_of(datamunge_algorithms_non_restoring_division_analyze(n, d).result);
 }
 DivResultEx newton_raphson_divide(std::uint64_t n, std::uint64_t d) {
-  return newton(n, d, nullptr, 0).result;
+  return integer_newton_division_analyze(n, d).result;
 }
 DivisionAnalysis restoring_division_analyze(std::uint64_t n, std::uint64_t d) {
-  return restoring(n, d, nullptr, 0);
+  return analysis_of(datamunge_algorithms_restoring_division_analyze(n, d));
 }
 DivisionAnalysis non_restoring_division_analyze(std::uint64_t n, std::uint64_t d) {
-  return nonrestoring(n, d, nullptr, 0);
+  return analysis_of(datamunge_algorithms_non_restoring_division_analyze(n, d));
 }
 DivisionAnalysis integer_newton_division_analyze(std::uint64_t n, std::uint64_t d) {
-  return newton(n, d, nullptr, 0);
+  datamunge_algorithms_DivisionAnalysis a{};
+  base::check(datamunge_algorithms_integer_newton_division_analyze(n, d, &a));
+  return analysis_of(a);
 }
 RestoringDivisionTrace restoring_division_trace(std::uint64_t n, std::uint64_t d, std::size_t cap) {
+  datamunge_algorithms_RestoringDivisionTrace c;
+  base::check(datamunge_algorithms_restoring_division_trace(n, d, cap, &c));
   RestoringDivisionTrace t;
-  t.analysis = restoring(n, d, &t, cap);
+  t.dividend         = c.dividend;
+  t.divisor          = c.divisor;
+  t.analysis         = analysis_of(c.analysis);
+  t.captured_entries = c.captured_entries;
+  t.steps.reserve(c.step_count);
+  for (std::size_t i = 0; i < c.step_count; ++i) {
+    const auto& s = c.steps[i];
+    t.steps.push_back({s.bit, s.remainder_before, s.shifted, s.remainder_after, s.quotient_before, s.quotient_after,
+                       s.subtracted});
+  }
   return t;
 }
-NonRestoringDivisionTrace
-non_restoring_division_trace(std::uint64_t n, std::uint64_t d, std::size_t cap) {
+NonRestoringDivisionTrace non_restoring_division_trace(std::uint64_t n, std::uint64_t d, std::size_t cap) {
+  datamunge_algorithms_NonRestoringDivisionTrace c;
+  base::check(datamunge_algorithms_non_restoring_division_trace(n, d, cap, &c));
   NonRestoringDivisionTrace t;
-  t.analysis = nonrestoring(n, d, &t, cap);
+  t.dividend         = c.dividend;
+  t.divisor          = c.divisor;
+  t.analysis         = analysis_of(c.analysis);
+  t.final_before     = wide_of(c.final_before);
+  t.final_after      = wide_of(c.final_after);
+  t.final_corrected  = c.final_corrected;
+  t.captured_entries = c.captured_entries;
+  t.steps.reserve(c.step_count);
+  for (std::size_t i = 0; i < c.step_count; ++i) {
+    const auto& s = c.steps[i];
+    t.steps.push_back({s.bit, s.quotient_before, s.quotient_after, s.incoming, wide_of(s.before), wide_of(s.shifted),
+                       wide_of(s.after), s.subtracted, s.output_bit});
+  }
   return t;
 }
-IntegerNewtonDivisionTrace
-integer_newton_division_trace(std::uint64_t n, std::uint64_t d, std::size_t cap) {
+IntegerNewtonDivisionTrace integer_newton_division_trace(std::uint64_t n, std::uint64_t d, std::size_t cap) {
+  datamunge_algorithms_IntegerNewtonDivisionTrace c{};
+  base::check(datamunge_algorithms_integer_newton_division_trace(n, d, cap, &c));
+  struct Guard {
+    datamunge_algorithms_IntegerNewtonDivisionTrace* p;
+    ~Guard() { datamunge_algorithms_IntegerNewtonDivisionTrace_free(p); }
+  } guard{&c};
   IntegerNewtonDivisionTrace t;
-  t.analysis = newton(n, d, &t, cap);
+  t.dividend            = c.dividend;
+  t.divisor             = c.divisor;
+  t.analysis            = analysis_of(c.analysis);
+  t.rounded_denominator = c.rounded_denominator;
+  t.seed                = c.seed;
+  t.reciprocal          = c.reciprocal;
+  t.quotient_estimate   = c.quotient_estimate;
+  t.initial_quotient    = c.initial_quotient;
+  t.estimate_clamped    = c.estimate_clamped;
+  t.captured_entries    = c.captured_entries;
+  t.steps.reserve(c.step_count);
+  for (std::size_t i = 0; i < c.step_count; ++i) {
+    const auto& s = c.steps[i];
+    t.steps.push_back({s.before, s.product, s.factor, s.after, s.residual_before, s.residual_after});
+  }
+  t.checks.reserve(c.check_count);
+  for (std::size_t i = 0; i < c.check_count; ++i) {
+    const auto& k = c.checks[i];
+    t.checks.push_back({k.quotient_before, wide_of(k.tested_product), k.downward, k.changed, k.quotient_after});
+  }
   return t;
 }
 std::vector<std::pair<std::uint64_t, std::uint64_t>> integer_newton_demo_pairs() {
-  return {
-      {100, 7}, {1000000, 999}, {123456789, 12345}, {std::numeric_limits<std::uint64_t>::max(), 7}};
+  std::size_t n = 0;
+  const auto* p = datamunge_algorithms_integer_newton_demo_pairs(&n);
+  return pairs_of(p, n);
 }
 std::vector<std::pair<std::uint64_t, std::uint64_t>> nonrestoring_demo_pairs() {
-  return {{217, 13}, {100, 7}, {1000000, 999}, {std::numeric_limits<std::uint64_t>::max(), 3}};
+  std::size_t n = 0;
+  const auto* p = datamunge_algorithms_nonrestoring_demo_pairs(&n);
+  return pairs_of(p, n);
 }
 std::vector<std::uint64_t> division_work_dividends() {
-  return {217, 4096, 65535, 1000000, 16777215, 4294967295};
+  std::size_t n = 0;
+  const auto* p = datamunge_algorithms_division_work_dividends(&n);
+  return std::vector<std::uint64_t>(p, p + n);
 }
 } // namespace datamunge::algorithms

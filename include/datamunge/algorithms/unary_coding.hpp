@@ -3,6 +3,8 @@
 /// @brief Checked native unary coding and actual producing diagnostics.
 #include <cstddef>
 #include <cstdint>
+#include <datamunge/algorithms/unary_coding.h>
+#include <datamunge/base/bridge.hpp>
 #include <stdexcept>
 #include <vector>
 namespace datamunge::algorithms {
@@ -19,8 +21,8 @@ namespace datamunge::algorithms {
 /// - The accompanying report derives the implemented recurrence.
 /// @see Other operations in this header.
 inline void unary_encode_value(std::uint64_t n, std::vector<bool>& out) {
-  if (out.size() >= 1000000 || n >= 1000000 - out.size())
-    throw std::length_error("unary bit limit");
+  std::size_t width = 0;
+  base::check(datamunge_algorithms_unary_encode_value(n, out.size(), nullptr, &width));
   out.insert(out.end(), static_cast<std::size_t>(n), true);
   out.push_back(false);
 }
@@ -36,9 +38,13 @@ inline void unary_encode_value(std::uint64_t n, std::vector<bool>& out) {
 /// - The accompanying report derives the implemented recurrence.
 /// @see Other operations in this header.
 inline std::vector<bool> unary_encode(const std::vector<std::uint64_t>& values) {
-  std::vector<bool> out;
-  for (auto n : values)
-    unary_encode_value(n, out);
+  unsigned char* bits  = nullptr;
+  std::size_t    count = 0;
+  base::check(datamunge_algorithms_unary_encode(values.data(), values.size(), &bits, &count));
+  base::CBuffer<unsigned char> owned(bits);
+  std::vector<bool>            out(count);
+  for (std::size_t i = 0; i < count; ++i)
+    out[i] = bits[i] != 0;
   return out;
 }
 /// @brief Decode exactly count complete unary words.
@@ -56,25 +62,11 @@ inline std::vector<bool> unary_encode(const std::vector<std::uint64_t>& values) 
 /// - The accompanying report derives the implemented recurrence.
 /// @see Other operations in this header.
 inline std::vector<std::uint64_t> unary_decode(const std::vector<bool>& bits, int count) {
-  if (count < 0)
-    throw std::invalid_argument("negative unary count");
-  if (count > 1000000 || bits.size() > 1000000)
-    throw std::length_error("unary limit");
-  std::vector<std::uint64_t> out;
-  std::size_t                pos = 0;
-  for (int c = 0; c < count; ++c) {
-    std::uint64_t n = 0;
-    while (pos < bits.size() && bits[pos]) {
-      ++pos;
-      ++n;
-    }
-    if (pos == bits.size())
-      throw std::invalid_argument("missing unary delimiter");
-    ++pos;
-    out.push_back(n);
-  }
-  if (pos != bits.size())
-    throw std::invalid_argument("trailing unary bits");
+  if (count < 0 || count > 1000000 || bits.size() > 1000000)
+    base::check(datamunge_algorithms_unary_decode(nullptr, bits.size(), count, nullptr));
+  std::vector<unsigned char> raw(bits.begin(), bits.end());
+  std::vector<std::uint64_t> out(static_cast<std::size_t>(count));
+  base::check(datamunge_algorithms_unary_decode(raw.data(), raw.size(), count, out.data()));
   return out;
 }
 

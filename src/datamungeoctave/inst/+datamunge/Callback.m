@@ -24,7 +24,7 @@ classdef Callback < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 912, ~strcmp (class (obj), 'datamunge.Callback'), varargin{:});
+      __datamunge__(-2, obj, 447, ~strcmp (class (obj), 'datamunge.Callback'), varargin{:});
     end
     function r = call (obj, x)
       % call  Applies the callback to a single value.
@@ -38,7 +38,7 @@ classdef Callback < datamunge.NativeObject
       %     r  double: Transformed value; the default implementation returns `x` unchanged.
       %
       %   C++: double datamunge::Callback::call(double x)
-      r = __datamunge__(911, obj, x);
+      r = __datamunge__(446, obj, x);
     end
   end
 end

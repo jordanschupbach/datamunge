@@ -39,7 +39,7 @@ classdef SGD < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1810, false, varargin{:});
+      __datamunge__(-2, obj, 2146, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run SGD from the supplied point using the configured finite budget. Uses the mean gradient of each mini-batch, reshuffling component indices each epoch when enabled. Full objective remains the sum of components. Stops on absolute full-objective change per epoch. Nonempty components and positive batch_size are required; seeds reproduce the same build, not a cross-library shuffle transcript.
@@ -67,7 +67,7 @@ classdef SGD < datamunge.NativeObject
       %   C++: double datamunge::optim::SGD::optimize(DifferentiableSeparableFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.SGDOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1808, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(2144, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -78,7 +78,7 @@ classdef SGD < datamunge.NativeObject
       %     r  datamunge.SGDOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const SGDOptions & datamunge::optim::SGD::options() const
-      r = __datamunge__(1809, obj);
+      r = __datamunge__(2145, obj);
     end
   end
 end

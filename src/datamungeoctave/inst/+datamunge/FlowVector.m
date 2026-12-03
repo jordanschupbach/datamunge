@@ -25,25 +25,25 @@ classdef FlowVector < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 582, false, varargin{:});
+      __datamunge__(-2, obj, 852, false, varargin{:});
     end
     function v = get.dx (obj)
-      v = __datamunge__(576, obj);
+      v = __datamunge__(846, obj);
     end
     function set.dx (obj, v)
-      __datamunge__(577, obj, v);
+      __datamunge__(847, obj, v);
     end
     function v = get.dy (obj)
-      v = __datamunge__(578, obj);
+      v = __datamunge__(848, obj);
     end
     function set.dy (obj, v)
-      __datamunge__(579, obj, v);
+      __datamunge__(849, obj, v);
     end
     function v = get.valid (obj)
-      v = __datamunge__(580, obj);
+      v = __datamunge__(850, obj);
     end
     function set.valid (obj, v)
-      __datamunge__(581, obj, v);
+      __datamunge__(851, obj, v);
     end
   end
 end

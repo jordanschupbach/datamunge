@@ -1,8 +1,10 @@
 #pragma once
 
 #include <datamunge/algebra/poly_gcd.hpp>
+#include <datamunge/algebra/polynomial_roots.h>
 #include <datamunge/algebra/polynomial.hpp>
 #include <datamunge/algebra/sturm.hpp>
+#include <datamunge/base/bridge.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -70,38 +72,14 @@ struct Cplx {
 ///         polynomial is degenerate).
 [[nodiscard]] inline std::vector<Complex> complex_roots(const Polynomial& p, std::size_t max_iterations = 200,
                                                          double tolerance = 1e-12) {
-    if (p.degree() <= 0) throw std::invalid_argument("complex_roots: p must have degree >= 1");
-
-    const Polynomial mp = monic(p);
-    const int n = mp.degree();
-    const double bound = std::max(1.0, detail::cauchy_root_bound(mp));
-
-    std::vector<detail::Cplx> z(static_cast<std::size_t>(n));
-    constexpr double kPi = 3.14159265358979323846;
-    for (int k = 0; k < n; ++k) {
-        const double angle = 2.0 * kPi * static_cast<double>(k) / static_cast<double>(n) + 0.5;
-        z[static_cast<std::size_t>(k)] = {bound * std::cos(angle), bound * std::sin(angle)};
-    }
-
-    for (std::size_t iter = 0; iter < max_iterations; ++iter) {
-        double max_delta = 0.0;
-        for (int k = 0; k < n; ++k) {
-            const std::size_t sk = static_cast<std::size_t>(k);
-            detail::Cplx denom{1.0, 0.0};
-            for (int j = 0; j < n; ++j) {
-                if (j == k) continue;
-                denom = detail::c_mul(denom, detail::c_sub(z[sk], z[static_cast<std::size_t>(j)]));
-            }
-            const detail::Cplx delta = detail::c_div(detail::c_eval(mp, z[sk]), denom);
-            z[sk] = detail::c_sub(z[sk], delta);
-            max_delta = std::max(max_delta, detail::c_abs(delta));
-        }
-        if (max_delta < tolerance) break;
-    }
-
+    datamunge_algebra_Complex* z     = nullptr;
+    std::size_t                count = 0;
+    base::check(datamunge_algebra_complex_roots(p.coefficients().data(), p.coefficients().size(), max_iterations,
+                                                tolerance, &z, &count));
+    base::CBuffer<datamunge_algebra_Complex> owned(z);
     std::vector<Complex> roots;
-    roots.reserve(static_cast<std::size_t>(n));
-    for (const auto& zk : z) roots.push_back(Complex{zk.re, zk.im});
+    roots.reserve(count);
+    for (std::size_t k = 0; k < count; ++k) roots.push_back(Complex{z[k].re, z[k].im});
     return roots;
 }
 
@@ -114,57 +92,12 @@ struct Cplx {
 ///        (required for the theorem to apply) and to test each candidate ratio's residual.
 /// @throws std::invalid_argument if p's coefficients are not within `tolerance` of integers.
 [[nodiscard]] inline std::vector<double> rational_roots(const Polynomial& p, double tolerance = 1e-9) {
-    if (p.degree() <= 0) return {};
-
-    std::vector<std::int64_t> coeffs;
-    coeffs.reserve(p.coefficients().size());
-    for (double c : p.coefficients()) {
-        const double rounded = std::round(c);
-        if (std::fabs(c - rounded) > tolerance)
-            throw std::invalid_argument("rational_roots: p must have (near-)integer coefficients");
-        coeffs.push_back(static_cast<std::int64_t>(rounded));
-    }
-
-    std::vector<double> roots;
-
-    // Factor out x: a run of zero low-order coefficients means 0 is a root.
-    std::size_t shift = 0;
-    while (shift + 1 < coeffs.size() && coeffs[shift] == 0) ++shift;
-    if (shift > 0) roots.push_back(0.0);
-    coeffs.erase(coeffs.begin(), coeffs.begin() + static_cast<std::ptrdiff_t>(shift));
-    if (coeffs.size() <= 1) return roots; // p was a constant times a power of x
-
-    const std::int64_t constant_term = std::llabs(coeffs.front());
-    const std::int64_t leading_term = std::llabs(coeffs.back());
-
-    auto divisors_of = [](std::int64_t value) {
-        std::vector<std::int64_t> divs;
-        for (std::int64_t d = 1; d * d <= value; ++d) {
-            if (value % d == 0) {
-                divs.push_back(d);
-                if (d != value / d) divs.push_back(value / d);
-            }
-        }
-        return divs;
-    };
-
-    std::vector<double> reduced_coeffs(coeffs.begin(), coeffs.end());
-    const Polynomial reduced(std::move(reduced_coeffs));
-
-    for (std::int64_t a : divisors_of(constant_term)) {
-        for (std::int64_t b : divisors_of(leading_term)) {
-            for (double sign : {1.0, -1.0}) {
-                const double candidate = sign * static_cast<double>(a) / static_cast<double>(b);
-                if (std::fabs(reduced.evaluate(candidate)) > tolerance) continue;
-                const bool duplicate =
-                    std::any_of(roots.begin(), roots.end(), [&](double r) { return std::fabs(r - candidate) < 1e-9; });
-                if (!duplicate) roots.push_back(candidate);
-            }
-        }
-    }
-
-    std::sort(roots.begin(), roots.end());
-    return roots;
+    double*     r     = nullptr;
+    std::size_t count = 0;
+    base::check(
+        datamunge_algebra_rational_roots(p.coefficients().data(), p.coefficients().size(), tolerance, &r, &count));
+    base::CBuffer<double> owned(r);
+    return std::vector<double>(r, r + count);
 }
 
 } // namespace datamunge::algebra

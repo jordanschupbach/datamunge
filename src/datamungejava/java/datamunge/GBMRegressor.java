@@ -31,7 +31,7 @@ public class GBMRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public GBMRegressor(DataFrame data, String formula) {
         super(RAW);
-        Rosetta.construct(this, GBMRegressor.class, false, 2663, data, formula);
+        Rosetta.construct(this, GBMRegressor.class, false, 3094, data, formula);
     }
 
     /**
@@ -48,7 +48,7 @@ public class GBMRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public GBMRegressor(DataFrame data, String formula, long nTrees) {
         super(RAW);
-        Rosetta.construct(this, GBMRegressor.class, false, 2663, data, formula, nTrees);
+        Rosetta.construct(this, GBMRegressor.class, false, 3094, data, formula, nTrees);
     }
 
     /**
@@ -66,7 +66,7 @@ public class GBMRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public GBMRegressor(DataFrame data, String formula, long nTrees, double learningRate) {
         super(RAW);
-        Rosetta.construct(this, GBMRegressor.class, false, 2663, data, formula, nTrees, learningRate);
+        Rosetta.construct(this, GBMRegressor.class, false, 3094, data, formula, nTrees, learningRate);
     }
 
     /**
@@ -85,7 +85,7 @@ public class GBMRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public GBMRegressor(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth) {
         super(RAW);
-        Rosetta.construct(this, GBMRegressor.class, false, 2663, data, formula, nTrees, learningRate, maxDepth);
+        Rosetta.construct(this, GBMRegressor.class, false, 3094, data, formula, nTrees, learningRate, maxDepth);
     }
 
     /**
@@ -105,7 +105,7 @@ public class GBMRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public GBMRegressor(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, long minSamplesSplit) {
         super(RAW);
-        Rosetta.construct(this, GBMRegressor.class, false, 2663, data, formula, nTrees, learningRate, maxDepth, minSamplesSplit);
+        Rosetta.construct(this, GBMRegressor.class, false, 3094, data, formula, nTrees, learningRate, maxDepth, minSamplesSplit);
     }
 
     /**
@@ -126,7 +126,7 @@ public class GBMRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public GBMRegressor(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, long minSamplesSplit, long minSamplesLeaf) {
         super(RAW);
-        Rosetta.construct(this, GBMRegressor.class, false, 2663, data, formula, nTrees, learningRate, maxDepth, minSamplesSplit, minSamplesLeaf);
+        Rosetta.construct(this, GBMRegressor.class, false, 3094, data, formula, nTrees, learningRate, maxDepth, minSamplesSplit, minSamplesLeaf);
     }
 
     /**
@@ -148,7 +148,7 @@ public class GBMRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public GBMRegressor(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, long minSamplesSplit, long minSamplesLeaf, double subsample) {
         super(RAW);
-        Rosetta.construct(this, GBMRegressor.class, false, 2663, data, formula, nTrees, learningRate, maxDepth, minSamplesSplit, minSamplesLeaf, subsample);
+        Rosetta.construct(this, GBMRegressor.class, false, 3094, data, formula, nTrees, learningRate, maxDepth, minSamplesSplit, minSamplesLeaf, subsample);
     }
 
     /**
@@ -169,7 +169,7 @@ public class GBMRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public GBMRegressor(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, long minSamplesSplit, long minSamplesLeaf, double subsample, long seed) {
         super(RAW);
-        Rosetta.construct(this, GBMRegressor.class, false, 2663, data, formula, nTrees, learningRate, maxDepth, minSamplesSplit, minSamplesLeaf, subsample, seed);
+        Rosetta.construct(this, GBMRegressor.class, false, 3094, data, formula, nTrees, learningRate, maxDepth, minSamplesSplit, minSamplesLeaf, subsample, seed);
     }
 
     /**
@@ -180,7 +180,7 @@ public class GBMRegressor extends NativeObject {
      * @return the result
      */
     public List<String> predictorNames() {
-        return Rosetta.asList(Rosetta.call(2649, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(3077, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -191,7 +191,7 @@ public class GBMRegressor extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2650, this));
+        return Rosetta.asLong(Rosetta.call(3078, this));
     }
 
     /**
@@ -202,7 +202,7 @@ public class GBMRegressor extends NativeObject {
      * @return the result
      */
     public long nTrees() {
-        return Rosetta.asLong(Rosetta.call(2651, this));
+        return Rosetta.asLong(Rosetta.call(3079, this));
     }
 
     /**
@@ -213,7 +213,7 @@ public class GBMRegressor extends NativeObject {
      * @return the result
      */
     public double[] featureImportance() {
-        return Rosetta.asDoubles(Rosetta.call(2652, this));
+        return Rosetta.asDoubles(Rosetta.call(3080, this));
     }
 
     /**
@@ -224,7 +224,7 @@ public class GBMRegressor extends NativeObject {
      * @return the result
      */
     public double[] fittedValues() {
-        return Rosetta.asDoubles(Rosetta.call(2653, this));
+        return Rosetta.asDoubles(Rosetta.call(3081, this));
     }
 
     /**
@@ -235,7 +235,7 @@ public class GBMRegressor extends NativeObject {
      * @return the result
      */
     public double rSquared() {
-        return Rosetta.asDouble(Rosetta.call(2654, this));
+        return Rosetta.asDouble(Rosetta.call(3082, this));
     }
 
     /**
@@ -246,7 +246,7 @@ public class GBMRegressor extends NativeObject {
      * @return the result
      */
     public double rmse() {
-        return Rosetta.asDouble(Rosetta.call(2655, this));
+        return Rosetta.asDouble(Rosetta.call(3083, this));
     }
 
     /**
@@ -257,7 +257,7 @@ public class GBMRegressor extends NativeObject {
      * @return the result
      */
     public double[] trainingDeviance() {
-        return Rosetta.asDoubles(Rosetta.call(2656, this));
+        return Rosetta.asDoubles(Rosetta.call(3084, this));
     }
 
     /**
@@ -268,7 +268,7 @@ public class GBMRegressor extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2657, this));
+        return Rosetta.asString(Rosetta.call(3085, this));
     }
 
     /**
@@ -277,7 +277,7 @@ public class GBMRegressor extends NativeObject {
      * <p>C++: {@code void datamunge::GBMRegressor::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2658, this);
+        Rosetta.call(3086, this);
     }
 
     /**
@@ -289,7 +289,7 @@ public class GBMRegressor extends NativeObject {
      * @return the result
      */
     public double[] predict(DataFrame newdata) {
-        return Rosetta.asDoubles(Rosetta.call(2659, this, newdata));
+        return Rosetta.asDoubles(Rosetta.call(3087, this, newdata));
     }
 
     /**
@@ -300,7 +300,7 @@ public class GBMRegressor extends NativeObject {
      * @return the result
      */
     public RPlot plotPredictedVsActual() {
-        return Rosetta.asObject(Rosetta.call(2660, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3088, this), RPlot.class);
     }
 
     /**
@@ -311,7 +311,7 @@ public class GBMRegressor extends NativeObject {
      * @return the result
      */
     public RPlot plotResidualsVsFitted() {
-        return Rosetta.asObject(Rosetta.call(2661, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3089, this), RPlot.class);
     }
 
     /**
@@ -322,6 +322,53 @@ public class GBMRegressor extends NativeObject {
      * @return the result
      */
     public RPlot plotTrainingDeviance() {
-        return Rosetta.asObject(Rosetta.call(2662, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3090, this), RPlot.class);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::GBMRegressor::plot_residuals() const}
+     *
+     * @return The plot.
+     */
+    public RPlot plotResiduals() {
+        return Rosetta.asObject(Rosetta.call(3091, this), RPlot.class);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * <p>C++: {@code datamunge::graphics::RLayout datamunge::GBMRegressor::plot_diagnostics() const}
+     *
+     * @return The layout of the standard figures.
+     */
+    public RLayout plotDiagnostics() {
+        return Rosetta.asObject(Rosetta.call(3092, this), RLayout.class);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * <p>Uses the C++ default for {@code top = 0}.
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::GBMRegressor::plot_importance(std::size_t top = 0) const}
+     *
+     * @return The plot.
+     */
+    public RPlot plotImportance() {
+        return Rosetta.asObject(Rosetta.call(3093, this), RPlot.class);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::GBMRegressor::plot_importance(std::size_t top = 0) const}
+     *
+     * @param top Draw only the {@code top} most important predictors; 0 draws all.
+     * @return The plot.
+     */
+    public RPlot plotImportance(long top) {
+        return Rosetta.asObject(Rosetta.call(3093, this, top), RPlot.class);
     }
 }

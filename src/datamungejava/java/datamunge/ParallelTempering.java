@@ -32,7 +32,7 @@ public class ParallelTempering extends NativeObject {
     @SuppressWarnings("this-escape")
     public ParallelTempering() {
         super(RAW);
-        Rosetta.construct(this, ParallelTempering.class, false, 1683);
+        Rosetta.construct(this, ParallelTempering.class, false, 2060);
     }
 
     /**
@@ -45,7 +45,7 @@ public class ParallelTempering extends NativeObject {
     @SuppressWarnings("this-escape")
     public ParallelTempering(ParallelTemperingOptions options) {
         super(RAW);
-        Rosetta.construct(this, ParallelTempering.class, false, 1683, options);
+        Rosetta.construct(this, ParallelTempering.class, false, 2060, options);
     }
 
     /**
@@ -58,7 +58,37 @@ public class ParallelTempering extends NativeObject {
      * @return the result
      */
     public double optimize(ArbitraryFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1681, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(2058, this, function, coordinates);
+        Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+        return Rosetta.asDouble(rosettaResult);
+    }
+
+    /**
+     * optimize() that also records every sweep and exchange. The run is identical to
+     * optimize() with the same options.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * dm::optim::QuadraticObjective f({1},{0});
+     * dm::optim::ParallelTemperingOptions o; o.num_replicas = 3; o.max_sweeps = 20; o.swap_interval = 5;
+     * std::vector<double> x{1}; dm::optim::TemperingHistory h;
+     * (void)dm::optim::ParallelTempering(o).optimize(f, x, h);
+     * std::print("{} {}\n", h.accepted.size(), h.swaps.size()); // 20 8
+     * }</pre>
+     *
+     * <p>C++: {@code double datamunge::optim::ParallelTempering::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, TemperingHistory & history) const}
+     *
+     * @param function Objective.
+     * @param coordinates Start for every replica; overwritten with the best visited point.
+     * @param history Cleared, then filled.
+     * @return The best objective.
+     * @throws NativeError.InvalidArgument As optimize(). (C++ {@code std::invalid_argument})
+     * @see TemperingHistory
+     * @see "plot_tempering"
+     */
+    public double optimize(ArbitraryFunction function, Ref<double[]> coordinates, TemperingHistory history) {
+        final Object rosettaResult = Rosetta.call(2058, this, function, coordinates, history);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -71,6 +101,6 @@ public class ParallelTempering extends NativeObject {
      * @return The stored options.
      */
     public ParallelTemperingOptions options() {
-        return Rosetta.asObject(Rosetta.call(1682, this), ParallelTemperingOptions.class);
+        return Rosetta.asObject(Rosetta.call(2059, this), ParallelTemperingOptions.class);
     }
 }

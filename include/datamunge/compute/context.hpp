@@ -4,6 +4,7 @@
 /// @brief Explicit compute devices, owning byte buffers and persistent CPU workers.
 
 #include <array>
+#include <datamunge/compute/context.h>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -118,15 +119,6 @@ DeviceInfo probe(Device device = {});
 /// @see probe(), Context
 std::uint32_t device_count(Backend backend = Backend::CPU);
 
-/// @brief Private shared compute ownership and backend resources.
-namespace detail {
-/// @brief Private shared context state retained by buffers and copied contexts.
-struct ContextState;
-/// @brief Private allocation owner; views retain the same instance.
-struct Allocation;
-/// @brief Private backend-owned native program and its creating context.
-struct ProgramState;
-} // namespace detail
 
 /// @brief Shared allocation or bounded byte view retaining its creating context.
 /// Copies alias bytes. A view survives destruction of the original handle.
@@ -189,7 +181,7 @@ class Buffer {
  private:
   /// @brief Creating context validates and accesses allocation/program ownership.
   friend class Context;
-  std::shared_ptr<detail::Allocation> allocation_; ///< Shared resource owner.
+  std::shared_ptr<datamunge_compute_Allocation> allocation_; ///< Shared owner (one C reference).
   std::size_t                         offset_{0};  ///< First byte in the underlying allocation.
   std::size_t                         size_{0};    ///< Bytes accessible through this view.
 };
@@ -237,7 +229,7 @@ class Program {
  private:
   /// @brief Creating context validates and accesses allocation/program ownership.
   friend class Context;
-  std::shared_ptr<detail::ProgramState> state_; ///< Shared native program/context ownership.
+  std::shared_ptr<datamunge_compute_Program> state_; ///< Shared owner (one C reference).
 };
 /// @brief Execution context with persistent workers and shared, bounded allocations.
 /// Context copies share workers and allocations. CPU and current GPU commands are synchronous;
@@ -447,6 +439,6 @@ class Context {
   std::size_t live_bytes() const noexcept;
 
  private:
-  std::shared_ptr<detail::ContextState> state_; ///< Shared backend/workers, retained by buffers.
+  std::shared_ptr<datamunge_compute_Context> state_; ///< Shared owner (one C reference).
 };
 } // namespace datamunge::compute

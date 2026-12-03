@@ -1,19 +1,63 @@
+/// @file search_batch.cpp
+/// @brief C++ wrappers over the C search batch API (search_batch.h).
+#include <datamunge/algorithms/search_batch.h>
 #include <datamunge/algorithms/search_batch.hpp>
-#include <datamunge/algorithms/bidirectional_search.hpp>
-#include <algorithm>
-#include <functional>
-#include <queue>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
 namespace {
-using Adj=std::vector<std::vector<std::size_t>>;
-Adj graph(std::size_t n,const std::vector<std::pair<std::size_t,std::size_t>>&e,bool directed){Adj a(n);for(auto[u,v]:e){if(u>=n||v>=n)throw std::invalid_argument("search: endpoint out of range");a[u].push_back(v);if(!directed)a[v].push_back(u);}return a;}
-void terminals(std::size_t n,std::size_t s,std::size_t g){if(s>=n||g>=n)throw std::invalid_argument("search: terminal out of range");}
-std::vector<std::size_t> path(std::size_t n,std::size_t s,std::size_t g,const std::vector<std::size_t>&p){if(s==g)return{s};if(p[g]==n)return{};std::vector<std::size_t>r;for(auto v=g;;v=p[v]){r.push_back(v);if(v==s)break;}std::reverse(r.begin(),r.end());return r;}
+using Edges = std::vector<std::pair<std::size_t, std::size_t>>;
+std::vector<std::size_t> flat(const Edges& e) {
+  std::vector<std::size_t> out;
+  out.reserve(2 * e.size());
+  for (const auto& [u, v] : e) {
+    out.push_back(u);
+    out.push_back(v);
+  }
+  return out;
 }
-UnweightedSearchResult backtracking_search(std::size_t n,const std::vector<std::pair<std::size_t,std::size_t>>&e,std::size_t s,std::size_t goal,bool directed){terminals(n,s,goal);auto a=graph(n,e,directed);std::vector<bool>on(n);UnweightedSearchResult r;std::function<bool(std::size_t)>dfs=[&](auto u){r.order.push_back(u);r.path.push_back(u);if(u==goal)return true;on[u]=true;for(auto v:a[u])if(!on[v]&&dfs(v))return true;on[u]=false;r.path.pop_back();return false;};r.found=dfs(s);if(!r.found)r.path.clear();return r;}
-UnweightedSearchResult best_first_search(std::size_t n,const std::vector<std::pair<std::size_t,std::size_t>>&e,std::size_t s,std::size_t goal,const std::vector<double>&h,bool directed){terminals(n,s,goal);if(h.size()!=n)throw std::invalid_argument("best_first: heuristic size");auto a=graph(n,e,directed);using Q=std::pair<double,std::size_t>;std::priority_queue<Q,std::vector<Q>,std::greater<Q>>q;std::vector<bool>seen(n);std::vector<std::size_t>p(n,n);q.push({h[s],s});seen[s]=true;UnweightedSearchResult r;while(!q.empty()){auto[_,u]=q.top();q.pop();r.order.push_back(u);if(u==goal)break;for(auto v:a[u])if(!seen[v]){seen[v]=true;p[v]=u;q.push({h[v],v});}}r.path=path(n,s,goal,p);r.found=!r.path.empty();return r;}
-UnweightedSearchResult beam_search(std::size_t n,const std::vector<std::pair<std::size_t,std::size_t>>&e,std::size_t s,std::size_t goal,const std::vector<double>&h,std::size_t width,bool directed){terminals(n,s,goal);if(h.size()!=n||width==0)throw std::invalid_argument("beam_search: invalid parameter");auto a=graph(n,e,directed);std::vector<std::vector<std::size_t>>beam{{s}};UnweightedSearchResult r;while(!beam.empty()){std::vector<std::vector<std::size_t>>next;for(auto p:beam){auto u=p.back();r.order.push_back(u);if(u==goal){r.path=p;r.found=true;return r;}for(auto v:a[u])if(std::find(p.begin(),p.end(),v)==p.end()){auto x=p;x.push_back(v);next.push_back(std::move(x));}}std::sort(next.begin(),next.end(),[&](auto&a,auto&b){return h[a.back()]<h[b.back()];});if(next.size()>width)next.resize(width);beam.swap(next);}return r;}
-UnweightedSearchResult beam_stack_search(std::size_t n,const std::vector<std::pair<std::size_t,std::size_t>>&e,std::size_t s,std::size_t goal,const std::vector<double>&h,std::size_t width,bool directed){terminals(n,s,goal);if(h.size()!=n||width==0)throw std::invalid_argument("beam_stack: invalid parameter");auto a=graph(n,e,directed);using P=std::vector<std::size_t>;std::vector<P>frontier{{s}},deferred;UnweightedSearchResult r;while(!frontier.empty()||!deferred.empty()){if(frontier.empty()){frontier.push_back(std::move(deferred.back()));deferred.pop_back();}std::vector<P>next;for(auto p:frontier){auto u=p.back();r.order.push_back(u);if(u==goal){r.path=p;r.found=true;return r;}for(auto v:a[u])if(std::find(p.begin(),p.end(),v)==p.end()){auto x=p;x.push_back(v);next.push_back(std::move(x));}}std::sort(next.begin(),next.end(),[&](auto&a,auto&b){return h[a.back()]<h[b.back()];});while(next.size()>width){deferred.push_back(std::move(next.back()));next.pop_back();}frontier.swap(next);}return r;}
-UnweightedSearchResult bidirectional_search(std::size_t n,const std::vector<std::pair<std::size_t,std::size_t>>&e,std::size_t s,std::size_t goal){terminals(n,s,goal);auto b=bidirectional_bfs(n,e,s,goal,false);UnweightedSearchResult r;r.path=b.path;r.found=b.found;r.order=b.path;return r;}
+template <class F>
+UnweightedSearchResult convert(F&& call) {
+  datamunge_algorithms_UnweightedSearchResult c{};
+  base::check(call(&c));
+  base::Handle<datamunge_algorithms_UnweightedSearchResult, datamunge_algorithms_UnweightedSearchResult_free> owned(&c);
+  UnweightedSearchResult r;
+  if (c.path_size)
+    r.path.assign(c.path, c.path + c.path_size);
+  if (c.order_size)
+    r.order.assign(c.order, c.order + c.order_size);
+  r.found = c.found;
+  return r;
 }
+} // namespace
+UnweightedSearchResult backtracking_search(std::size_t n, const Edges& e, std::size_t s, std::size_t goal, bool directed) {
+  const auto f = flat(e);
+  return convert([&](auto* out) {
+    return datamunge_algorithms_backtracking_search(n, f.data(), e.size(), s, goal, directed, out);
+  });
+}
+UnweightedSearchResult best_first_search(std::size_t n, const Edges& e, std::size_t s, std::size_t goal, const std::vector<double>& h, bool directed) {
+  const auto f = flat(e);
+  return convert([&](auto* out) {
+    return datamunge_algorithms_best_first_search(n, f.data(), e.size(), s, goal, h.data(), h.size(), directed, out);
+  });
+}
+UnweightedSearchResult beam_search(std::size_t n, const Edges& e, std::size_t s, std::size_t goal, const std::vector<double>& h, std::size_t width, bool directed) {
+  const auto f = flat(e);
+  return convert([&](auto* out) {
+    return datamunge_algorithms_beam_search(n, f.data(), e.size(), s, goal, h.data(), h.size(), width, directed, out);
+  });
+}
+UnweightedSearchResult beam_stack_search(std::size_t n, const Edges& e, std::size_t s, std::size_t goal, const std::vector<double>& h, std::size_t width, bool directed) {
+  const auto f = flat(e);
+  return convert([&](auto* out) {
+    return datamunge_algorithms_beam_stack_search(
+        n, f.data(), e.size(), s, goal, h.data(), h.size(), width, directed, out);
+  });
+}
+UnweightedSearchResult bidirectional_search(std::size_t n, const Edges& e, std::size_t s, std::size_t goal) {
+  const auto f = flat(e);
+  return convert([&](auto* out) {
+    return datamunge_algorithms_bidirectional_search(n, f.data(), e.size(), s, goal, out);
+  });
+}
+} // namespace datamunge::algorithms

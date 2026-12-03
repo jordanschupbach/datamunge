@@ -1,72 +1,44 @@
 /// @file wang_landau.cpp
-/// @brief Bounded original Wang-Landau toy-spin kernel with actual proposal and flatness records.
-#include <algorithm>
-#include <cmath>
+/// @brief C++ wrapper over the C Wang-Landau sampler (wang_landau.h).
+#include <datamunge/algorithms/wang_landau.h>
 #include <datamunge/algorithms/wang_landau.hpp>
-#include <numeric>
+#include <datamunge/base/bridge.hpp>
 #include <stdexcept>
 namespace datamunge::algorithms {
 /// @brief Execute the original spin-flip and flatness producer once with explicit resource stopping.
 WangLandauWork wang_landau_work(int N, WangLandauOptions o) {
-  if (N < 1 || N > 1000 || !std::isfinite(o.flatness) || o.flatness <= 0 || o.flatness > 1 ||
-      !std::isfinite(o.log_f_min) || o.log_f_min <= 0 || o.log_f_min >= 1 ||
-      o.check_interval > 10000000)
-    throw std::invalid_argument("Wang-Landau inputs");
-  std::size_t bins = N + 1;
-  if (o.max_moves > 100000000 || o.max_move_records > 100000 ||
-      o.max_check_records > 1000000 / bins)
-    throw std::length_error("Wang-Landau budget");
-  std::size_t    interval = o.check_interval ? o.check_interval : bins * 1000;
+  datamunge_algorithms_WangLandauWork c{};
+  base::check(datamunge_algorithms_wang_landau_work(
+      N,
+      {o.flatness, o.log_f_min, o.seed, o.max_moves, o.check_interval, o.max_move_records,
+       o.max_check_records},
+      &c));
+  struct Free {
+    datamunge_algorithms_WangLandauWork* p;
+    ~Free() { datamunge_algorithms_WangLandauWork_free(p); }
+  } guard{&c};
   WangLandauWork r;
-  r.log_density.assign(bins, 0);
-  r.histogram.assign(bins, 0);
-  std::vector<char> spin(N);
-  int               E = 0;
-  detail::WlRng     rng(o.seed);
-  while (r.log_f_remaining > o.log_f_min && r.moves < o.max_moves) {
-    std::fill(r.histogram.begin(), r.histogram.end(), 0);
-    bool flat = false;
-    while (!flat && r.moves < o.max_moves) {
-      std::size_t todo = std::min(interval, o.max_moves - r.moves);
-      for (std::size_t step = 0; step < todo; ++step) {
-        auto   i      = rng.below(N);
-        int    before = E, proposed = E + (spin[i] ? -1 : 1);
-        double ratio    = r.log_density[E] - r.log_density[proposed];
-        bool   random   = ratio < 0;
-        double u        = random ? rng.uniform() : 0;
-        bool   accepted = !random || u < std::exp(ratio);
-        if (accepted) {
-          spin[i] ^= 1;
-          E = proposed;
-          ++r.accepted;
-        }
-        if (r.move_records.size() < o.max_move_records)
-          r.move_records.push_back(
-              {before, proposed, E, i, ratio, u, r.log_f_remaining, random, accepted});
-        r.log_density[E] += r.log_f_remaining;
-        ++r.histogram[E];
-        ++r.moves;
-      }
-      if (todo < interval)
-        break;
-      std::size_t minimum = *std::min_element(r.histogram.begin(), r.histogram.end()),
-                  total   = std::accumulate(r.histogram.begin(), r.histogram.end(), std::size_t{});
-      double mean         = double(total) / bins;
-      flat                = minimum > 0 && double(minimum) >= o.flatness * mean;
-      ++r.checks;
-      if (r.check_records.size() < o.max_check_records)
-        r.check_records.push_back({r.moves, r.log_f_remaining, r.histogram, minimum, mean, flat});
-    }
-    if (flat) {
-      r.log_f_remaining *= .5;
-      ++r.completed_stages;
-    } else
-      break;
+  r.log_density.assign(c.log_density, c.log_density + c.bins);
+  r.histogram.assign(c.histogram, c.histogram + c.bins);
+  r.move_records.reserve(c.move_record_count);
+  for (std::size_t i = 0; i < c.move_record_count; ++i) {
+    const auto& m = c.move_records[i];
+    r.move_records.push_back({m.before, m.proposed, m.after, m.spin, m.log_ratio, m.uniform, m.log_f,
+                              m.random_used != 0, m.accepted != 0});
   }
-  r.complete  = r.log_f_remaining <= o.log_f_min;
-  double base = r.log_density[0];
-  for (auto& x : r.log_density)
-    x -= base;
+  r.check_records.reserve(c.check_record_count);
+  for (std::size_t i = 0; i < c.check_record_count; ++i) {
+    const auto& k = c.check_records[i];
+    r.check_records.push_back({k.moves, k.log_f,
+                               std::vector<std::size_t>(k.histogram, k.histogram + c.bins),
+                               k.minimum, k.mean, k.flat != 0});
+  }
+  r.moves            = c.moves;
+  r.accepted         = c.accepted;
+  r.checks           = c.checks;
+  r.completed_stages = c.completed_stages;
+  r.log_f_remaining  = c.log_f_remaining;
+  r.complete         = c.complete != 0;
   return r;
 }
 /// @brief Require the same bounded producer to finish before returning the legacy vector result.

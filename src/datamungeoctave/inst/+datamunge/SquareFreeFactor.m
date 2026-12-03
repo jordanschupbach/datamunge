@@ -23,19 +23,19 @@ classdef SquareFreeFactor < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 311, false, varargin{:});
+      __datamunge__(-2, obj, 332, false, varargin{:});
     end
     function v = get.factor (obj)
-      v = __datamunge__(307, obj);
+      v = __datamunge__(328, obj);
     end
     function set.factor (obj, v)
-      __datamunge__(308, obj, v);
+      __datamunge__(329, obj, v);
     end
     function v = get.multiplicity (obj)
-      v = __datamunge__(309, obj);
+      v = __datamunge__(330, obj);
     end
     function set.multiplicity (obj, v)
-      __datamunge__(310, obj, v);
+      __datamunge__(331, obj, v);
     end
   end
 end

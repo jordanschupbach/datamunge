@@ -1093,6 +1093,228 @@ public final class Datamunge {
     }
 
     /**
+     * {@code n} colours from green through yellow and brown to near-white, as R's {@code terrain.colors(n)}.
+     *
+     * <p>C++: {@code std::vector<RGBA> datamunge::graphics::terrain_colors(std::size_t n)}
+     *
+     * @param n Number of colours (at least 1).
+     * @return The palette, low to high.
+     * @throws NativeError.InvalidArgument If {@code n} is 0. (C++ {@code std::invalid_argument})
+     */
+    public static List<RGB> terrainColors(long n) {
+        return Rosetta.asList(Rosetta.call(58, n), rosettaV0 -> Rosetta.asObject(rosettaV0, RGB.class));
+    }
+
+    /**
+     * {@code n} colours from dark blue through white to dark red, a diverging palette for signed
+     * values such as correlations (ColorBrewer's RdBu, reversed so that low is blue).
+     *
+     * <p>Interpolates linearly between the seven RdBu anchor colours; an odd {@code n} puts pure
+     * near-white (247, 247, 247) in the middle, so with {@code z_min = -z_max} in RPlot::image() zero
+     * maps to white.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto pal = dm::graphics::diverging_colors(3);
+     * std::print("{} {} {}\n", pal[0].r, pal[1].g, pal[2].r);  // 33 247 178
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>C. Brewer, ColorBrewer 2.0 (RdBu scheme): https://colorbrewer2.org</li>
+     * </ul>
+     *
+     * <p>C++: {@code std::vector<RGBA> datamunge::graphics::diverging_colors(std::size_t n)}
+     *
+     * @param n Number of colours (at least 1; 1 gives the white midpoint).
+     * @return The palette, low (blue) to high (red).
+     * @throws NativeError.InvalidArgument If {@code n} is 0. (C++ {@code std::invalid_argument})
+     * @see Datamunge#terrainColors
+     * @see "RPlot::image"
+     */
+    public static List<RGB> divergingColors(long n) {
+        return Rosetta.asList(Rosetta.call(59, n), rosettaV0 -> Rosetta.asObject(rosettaV0, RGB.class));
+    }
+
+    /**
+     * {@code n} colours of the viridis scale, from dark purple through blue and green to yellow,
+     * matching R's {@code viridisLite::viridis(n)} at n = 10.
+     *
+     * <p>Viridis is perceptually uniform, so equal steps in value look like equal steps in colour,
+     * and it stays readable in greyscale and for the common forms of colour blindness. Colours are
+     * interpolated linearly between viridis(10)'s ten anchors.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto pal = dm::graphics::viridis_colors(10);
+     * std::print("{} {} {}\n", pal[0].r, pal[5].g, pal[9].b);  // 68 158 37
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>S. van der Walt and N. Smith (2015). "mpl colourmaps" (viridis): https://bids.github.io/colormap/</li>
+     * <li>viridisLite: https://sjmgarnier.github.io/viridisLite/</li>
+     * </ul>
+     *
+     * <p>C++: {@code std::vector<RGBA> datamunge::graphics::viridis_colors(std::size_t n)}
+     *
+     * @param n Number of colours (at least 1).
+     * @return The palette, low (purple) to high (yellow).
+     * @throws NativeError.InvalidArgument If {@code n} is 0. (C++ {@code std::invalid_argument})
+     * @see Datamunge#valueColors
+     * @see Datamunge#terrainColors
+     */
+    public static List<RGB> viridisColors(long n) {
+        return Rosetta.asList(Rosetta.call(60, n), rosettaV0 -> Rosetta.asObject(rosettaV0, RGB.class));
+    }
+
+    /**
+     * One colour per value on a continuous scale, for colouring scatter points by a
+     * numeric variable (ggplot2's {@code scale_colour_viridis_c()}).
+     *
+     * <p>Each value is mapped linearly from [{@code z_min}, {@code z_max}] to the palette and rounded to the
+     * nearest entry; values outside are clamped, NaN values get grey (190, 190, 190), and a zero
+     * range maps everything to the middle colour. Pass the result to RPlot::points_colored().
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto cols = dm::graphics::value_colors({0.0, 0.5, 1.0}, dm::graphics::viridis_colors(3));
+     * std::print("{} {} {}\n", cols[0].r, cols[1].r, cols[2].r);  // 68 35 253
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code palette = default}, {@code zMin}, {@code zMax}.
+     *
+     * <p>C++: {@code std::vector<RGBA> datamunge::graphics::value_colors(const std::vector<double> & values, std::vector<RGBA> palette = {}, double z_min = ..., double z_max = ...)}
+     *
+     * @param values Values to colour.
+     * @return One colour per value.
+     * @see Datamunge#viridisColors
+     * @see "RPlot::points_colored"
+     */
+    public static List<RGB> valueColors(double[] values) {
+        return Rosetta.asList(Rosetta.call(61, values), rosettaV0 -> Rosetta.asObject(rosettaV0, RGB.class));
+    }
+
+    /**
+     * One colour per value on a continuous scale, for colouring scatter points by a
+     * numeric variable (ggplot2's {@code scale_colour_viridis_c()}).
+     *
+     * <p>Each value is mapped linearly from [{@code z_min}, {@code z_max}] to the palette and rounded to the
+     * nearest entry; values outside are clamped, NaN values get grey (190, 190, 190), and a zero
+     * range maps everything to the middle colour. Pass the result to RPlot::points_colored().
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto cols = dm::graphics::value_colors({0.0, 0.5, 1.0}, dm::graphics::viridis_colors(3));
+     * std::print("{} {} {}\n", cols[0].r, cols[1].r, cols[2].r);  // 68 35 253
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code zMin}, {@code zMax}.
+     *
+     * <p>C++: {@code std::vector<RGBA> datamunge::graphics::value_colors(const std::vector<double> & values, std::vector<RGBA> palette = {}, double z_min = ..., double z_max = ...)}
+     *
+     * @param values Values to colour.
+     * @param palette Colours from low to high (default viridis_colors(256)).
+     * @return One colour per value.
+     * @see Datamunge#viridisColors
+     * @see "RPlot::points_colored"
+     */
+    public static List<RGB> valueColors(double[] values, List<? extends RGB> palette) {
+        return Rosetta.asList(Rosetta.call(61, values, palette), rosettaV0 -> Rosetta.asObject(rosettaV0, RGB.class));
+    }
+
+    /**
+     * One colour per value on a continuous scale, for colouring scatter points by a
+     * numeric variable (ggplot2's {@code scale_colour_viridis_c()}).
+     *
+     * <p>Each value is mapped linearly from [{@code z_min}, {@code z_max}] to the palette and rounded to the
+     * nearest entry; values outside are clamped, NaN values get grey (190, 190, 190), and a zero
+     * range maps everything to the middle colour. Pass the result to RPlot::points_colored().
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto cols = dm::graphics::value_colors({0.0, 0.5, 1.0}, dm::graphics::viridis_colors(3));
+     * std::print("{} {} {}\n", cols[0].r, cols[1].r, cols[2].r);  // 68 35 253
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code zMax}.
+     *
+     * <p>C++: {@code std::vector<RGBA> datamunge::graphics::value_colors(const std::vector<double> & values, std::vector<RGBA> palette = {}, double z_min = ..., double z_max = ...)}
+     *
+     * @param values Values to colour.
+     * @param palette Colours from low to high (default viridis_colors(256)).
+     * @param zMin Value of the first colour; NaN (the default) uses the smallest value.
+     * @return One colour per value.
+     * @see Datamunge#viridisColors
+     * @see "RPlot::points_colored"
+     */
+    public static List<RGB> valueColors(double[] values, List<? extends RGB> palette, double zMin) {
+        return Rosetta.asList(Rosetta.call(61, values, palette, zMin), rosettaV0 -> Rosetta.asObject(rosettaV0, RGB.class));
+    }
+
+    /**
+     * One colour per value on a continuous scale, for colouring scatter points by a
+     * numeric variable (ggplot2's {@code scale_colour_viridis_c()}).
+     *
+     * <p>Each value is mapped linearly from [{@code z_min}, {@code z_max}] to the palette and rounded to the
+     * nearest entry; values outside are clamped, NaN values get grey (190, 190, 190), and a zero
+     * range maps everything to the middle colour. Pass the result to RPlot::points_colored().
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto cols = dm::graphics::value_colors({0.0, 0.5, 1.0}, dm::graphics::viridis_colors(3));
+     * std::print("{} {} {}\n", cols[0].r, cols[1].r, cols[2].r);  // 68 35 253
+     * }</pre>
+     *
+     * <p>C++: {@code std::vector<RGBA> datamunge::graphics::value_colors(const std::vector<double> & values, std::vector<RGBA> palette = {}, double z_min = ..., double z_max = ...)}
+     *
+     * @param values Values to colour.
+     * @param palette Colours from low to high (default viridis_colors(256)).
+     * @param zMin Value of the first colour; NaN (the default) uses the smallest value.
+     * @param zMax Value of the last colour; NaN (the default) uses the largest value.
+     * @return One colour per value.
+     * @see Datamunge#viridisColors
+     * @see "RPlot::points_colored"
+     */
+    public static List<RGB> valueColors(double[] values, List<? extends RGB> palette, double zMin, double zMax) {
+        return Rosetta.asList(Rosetta.call(61, values, palette, zMin, zMax), rosettaV0 -> Rosetta.asObject(rosettaV0, RGB.class));
+    }
+
+    /**
+     * Integrate one HMC proposal with fixed step size and caller-provided momentum.
+     * The mass matrix is the identity. The caller can apply the Metropolis
+     * correction by accepting when log(uniform) is less than -energy_change.
+     *
+     * <pre>{@code
+     * dm::bayes::AutodiffModel density([](auto&, const auto& q) { return -.5 * q[0] * q[0]; });
+     * auto proposal = dm::bayes::hmc_proposal(density, {1.0}, {0.0}, .1, 10);
+     * }</pre>
+     *
+     * <p>C++: {@code HMCProposal datamunge::bayes::hmc_proposal(optim::DifferentiableFunction & log_posterior, const std::vector<double> & position, const std::vector<double> & momentum, double step_size, std::size_t num_steps)}
+     *
+     * @param logPosterior Differentiable log density, up to an additive constant.
+     * @param position Finite initial position on the unconstrained scale.
+     * @param momentum Finite initial momentum with the same dimension.
+     * @param stepSize Positive finite leapfrog step size.
+     * @param numSteps Positive number of leapfrog steps.
+     * @return Proposed position and momentum and their signed energy change. Nonfinite proposed energy is reported as computed for divergence diagnostics.
+     * @throws NativeError.InvalidArgument Invalid dimensions, inputs or step size. (C++ {@code std::invalid_argument})
+     * @see HMC
+     * @see Datamunge#leapfrogGaussianAcceptance
+     */
+    public static HMCProposal hmcProposal(DifferentiableFunction logPosterior, double[] position, double[] momentum, double stepSize, long numSteps) {
+        return Rosetta.asObject(Rosetta.call(62, logPosterior, position, momentum, stepSize, numSteps), HMCProposal.class);
+    }
+
+    /**
      * Exact expected Metropolis acceptance of one HMC proposal (fixed step size and
      * number of leapfrog steps, unit mass) on a one-dimensional
      *
@@ -1124,7 +1346,7 @@ public final class Datamunge {
      * @throws NativeError.InvalidArgument for non-positive arguments. (C++ {@code std::invalid_argument})
      */
     public static double leapfrogGaussianAcceptance(double stepSize, long numSteps, double sd) {
-        return Rosetta.asDouble(Rosetta.call(58, stepSize, numSteps, sd));
+        return Rosetta.asDouble(Rosetta.call(63, stepSize, numSteps, sd));
     }
 
     /**
@@ -1158,7 +1380,7 @@ public final class Datamunge {
      * @throws NativeError.InvalidArgument for non-positive arguments. (C++ {@code std::invalid_argument})
      */
     public static double leapfrogGaussianAcceptance(double stepSize, long numSteps, double sd, long angles) {
-        return Rosetta.asDouble(Rosetta.call(58, stepSize, numSteps, sd, angles));
+        return Rosetta.asDouble(Rosetta.call(63, stepSize, numSteps, sd, angles));
     }
 
     /**
@@ -1185,7 +1407,7 @@ public final class Datamunge {
      * @throws NativeError.InvalidArgument for non-positive {@code scale} or {@code dimension}. (C++ {@code std::invalid_argument})
      */
     public static double gaussianImportanceEfficiency(double scale, int dimension) {
-        return Rosetta.asDouble(Rosetta.call(59, scale, dimension));
+        return Rosetta.asDouble(Rosetta.call(64, scale, dimension));
     }
 
     /**
@@ -1200,7 +1422,7 @@ public final class Datamunge {
      * @return the result
      */
     public static short rgbToGray(short r, short g, short b) {
-        return Rosetta.asShort(Rosetta.call(60, r, g, b));
+        return Rosetta.asShort(Rosetta.call(65, r, g, b));
     }
 
     /**
@@ -1214,7 +1436,7 @@ public final class Datamunge {
      * @return the result
      */
     public static HSV rgbToHsv(short r8, short g8, short b8) {
-        return Rosetta.asObject(Rosetta.call(61, r8, g8, b8), HSV.class);
+        return Rosetta.asObject(Rosetta.call(66, r8, g8, b8), HSV.class);
     }
 
     /**
@@ -1226,7 +1448,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Pixel hsvToRgb(HSV hsv) {
-        return Rosetta.asObject(Rosetta.call(62, hsv), Pixel.class);
+        return Rosetta.asObject(Rosetta.call(67, hsv), Pixel.class);
     }
 
     /**
@@ -1238,7 +1460,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image toGrayscale(Image src) {
-        return Rosetta.asObject(Rosetta.call(63, src), Image.class);
+        return Rosetta.asObject(Rosetta.call(68, src), Image.class);
     }
 
     /**
@@ -1251,7 +1473,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image toRgb(Image src) {
-        return Rosetta.asObject(Rosetta.call(64, src), Image.class);
+        return Rosetta.asObject(Rosetta.call(69, src), Image.class);
     }
 
     /**
@@ -1264,7 +1486,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image toRgba(Image src) {
-        return Rosetta.asObject(Rosetta.call(65, src), Image.class);
+        return Rosetta.asObject(Rosetta.call(70, src), Image.class);
     }
 
     /**
@@ -1277,7 +1499,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<Image> splitChannels(Image src) {
-        return Rosetta.asList(Rosetta.call(66, src), rosettaV0 -> Rosetta.asObject(rosettaV0, Image.class));
+        return Rosetta.asList(Rosetta.call(71, src), rosettaV0 -> Rosetta.asObject(rosettaV0, Image.class));
     }
 
     /**
@@ -1292,7 +1514,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image mergeChannels(List<? extends Image> planes) {
-        return Rosetta.asObject(Rosetta.call(67, planes), Image.class);
+        return Rosetta.asObject(Rosetta.call(72, planes), Image.class);
     }
 
     /**
@@ -1314,7 +1536,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<KeyPoint> dogBlobs(Image img) {
-        return Rosetta.asList(Rosetta.call(68, img), rosettaV0 -> Rosetta.asObject(rosettaV0, KeyPoint.class));
+        return Rosetta.asList(Rosetta.call(73, img), rosettaV0 -> Rosetta.asObject(rosettaV0, KeyPoint.class));
     }
 
     /**
@@ -1337,7 +1559,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<KeyPoint> dogBlobs(Image img, int numScales) {
-        return Rosetta.asList(Rosetta.call(68, img, numScales), rosettaV0 -> Rosetta.asObject(rosettaV0, KeyPoint.class));
+        return Rosetta.asList(Rosetta.call(73, img, numScales), rosettaV0 -> Rosetta.asObject(rosettaV0, KeyPoint.class));
     }
 
     /**
@@ -1361,7 +1583,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<KeyPoint> dogBlobs(Image img, int numScales, double sigma0) {
-        return Rosetta.asList(Rosetta.call(68, img, numScales, sigma0), rosettaV0 -> Rosetta.asObject(rosettaV0, KeyPoint.class));
+        return Rosetta.asList(Rosetta.call(73, img, numScales, sigma0), rosettaV0 -> Rosetta.asObject(rosettaV0, KeyPoint.class));
     }
 
     /**
@@ -1384,7 +1606,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<KeyPoint> dogBlobs(Image img, int numScales, double sigma0, double threshold) {
-        return Rosetta.asList(Rosetta.call(68, img, numScales, sigma0, threshold), rosettaV0 -> Rosetta.asObject(rosettaV0, KeyPoint.class));
+        return Rosetta.asList(Rosetta.call(73, img, numScales, sigma0, threshold), rosettaV0 -> Rosetta.asObject(rosettaV0, KeyPoint.class));
     }
 
     /**
@@ -1401,7 +1623,7 @@ public final class Datamunge {
      * @return the result
      */
     public static StructureTensorField structureTensor(Image img, double sigma) {
-        return Rosetta.asObject(Rosetta.call(69, img, sigma), StructureTensorField.class);
+        return Rosetta.asObject(Rosetta.call(74, img, sigma), StructureTensorField.class);
     }
 
     /**
@@ -1420,7 +1642,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<Corner> extractLocalMaxima(double[] response, int width, int height, double threshold, int nmsRadius) {
-        return Rosetta.asList(Rosetta.call(70, response, width, height, threshold, nmsRadius), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
+        return Rosetta.asList(Rosetta.call(75, response, width, height, threshold, nmsRadius), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
     }
 
     /**
@@ -1437,7 +1659,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<Corner> harrisCorners(Image img) {
-        return Rosetta.asList(Rosetta.call(71, img), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
+        return Rosetta.asList(Rosetta.call(76, img), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
     }
 
     /**
@@ -1455,7 +1677,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<Corner> harrisCorners(Image img, double k) {
-        return Rosetta.asList(Rosetta.call(71, img, k), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
+        return Rosetta.asList(Rosetta.call(76, img, k), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
     }
 
     /**
@@ -1474,7 +1696,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<Corner> harrisCorners(Image img, double k, double sigma) {
-        return Rosetta.asList(Rosetta.call(71, img, k, sigma), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
+        return Rosetta.asList(Rosetta.call(76, img, k, sigma), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
     }
 
     /**
@@ -1494,7 +1716,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<Corner> harrisCorners(Image img, double k, double sigma, double thresholdRatio) {
-        return Rosetta.asList(Rosetta.call(71, img, k, sigma, thresholdRatio), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
+        return Rosetta.asList(Rosetta.call(76, img, k, sigma, thresholdRatio), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
     }
 
     /**
@@ -1513,7 +1735,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<Corner> harrisCorners(Image img, double k, double sigma, double thresholdRatio, int nmsRadius) {
-        return Rosetta.asList(Rosetta.call(71, img, k, sigma, thresholdRatio, nmsRadius), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
+        return Rosetta.asList(Rosetta.call(76, img, k, sigma, thresholdRatio, nmsRadius), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
     }
 
     /**
@@ -1530,7 +1752,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<Corner> shiTomasiCorners(Image img) {
-        return Rosetta.asList(Rosetta.call(72, img), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
+        return Rosetta.asList(Rosetta.call(77, img), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
     }
 
     /**
@@ -1548,7 +1770,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<Corner> shiTomasiCorners(Image img, double sigma) {
-        return Rosetta.asList(Rosetta.call(72, img, sigma), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
+        return Rosetta.asList(Rosetta.call(77, img, sigma), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
     }
 
     /**
@@ -1567,7 +1789,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<Corner> shiTomasiCorners(Image img, double sigma, double thresholdRatio) {
-        return Rosetta.asList(Rosetta.call(72, img, sigma, thresholdRatio), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
+        return Rosetta.asList(Rosetta.call(77, img, sigma, thresholdRatio), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
     }
 
     /**
@@ -1585,7 +1807,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<Corner> shiTomasiCorners(Image img, double sigma, double thresholdRatio, int nmsRadius) {
-        return Rosetta.asList(Rosetta.call(72, img, sigma, thresholdRatio, nmsRadius), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
+        return Rosetta.asList(Rosetta.call(77, img, sigma, thresholdRatio, nmsRadius), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
     }
 
     /**
@@ -1604,7 +1826,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<Corner> fastCorners(Image img) {
-        return Rosetta.asList(Rosetta.call(73, img), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
+        return Rosetta.asList(Rosetta.call(78, img), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
     }
 
     /**
@@ -1624,7 +1846,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<Corner> fastCorners(Image img, int threshold) {
-        return Rosetta.asList(Rosetta.call(73, img, threshold), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
+        return Rosetta.asList(Rosetta.call(78, img, threshold), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
     }
 
     /**
@@ -1643,7 +1865,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<Corner> fastCorners(Image img, int threshold, int minContiguous) {
-        return Rosetta.asList(Rosetta.call(73, img, threshold, minContiguous), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
+        return Rosetta.asList(Rosetta.call(78, img, threshold, minContiguous), rosettaV0 -> Rosetta.asObject(rosettaV0, Corner.class));
     }
 
     /**
@@ -1662,7 +1884,7 @@ public final class Datamunge {
      * @return the result
      */
     public static boolean lineEndpoints(HoughLine line, int imageWidth, int imageHeight, Ref<Pair<Integer, Integer>> p1, Ref<Pair<Integer, Integer>> p2) {
-        final Object rosettaResult = Rosetta.call(74, line, imageWidth, imageHeight, p1, p2);
+        final Object rosettaResult = Rosetta.call(79, line, imageWidth, imageHeight, p1, p2);
         Rosetta.writeback(p1, rosettaV0 -> Rosetta.tuple(rosettaV0, 2, rosettaT1 -> new Pair<Integer, Integer>(Rosetta.asInt(rosettaT1.get(0)), Rosetta.asInt(rosettaT1.get(1)))));
         Rosetta.writeback(p2, rosettaV0 -> Rosetta.tuple(rosettaV0, 2, rosettaT1 -> new Pair<Integer, Integer>(Rosetta.asInt(rosettaT1.get(0)), Rosetta.asInt(rosettaT1.get(1)))));
         return Rosetta.asBoolean(rosettaResult);
@@ -1685,7 +1907,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<HoughLine> houghLines(Image img) {
-        return Rosetta.asList(Rosetta.call(75, img), rosettaV0 -> Rosetta.asObject(rosettaV0, HoughLine.class));
+        return Rosetta.asList(Rosetta.call(80, img), rosettaV0 -> Rosetta.asObject(rosettaV0, HoughLine.class));
     }
 
     /**
@@ -1706,7 +1928,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<HoughLine> houghLines(Image img, int edgeThreshold) {
-        return Rosetta.asList(Rosetta.call(75, img, edgeThreshold), rosettaV0 -> Rosetta.asObject(rosettaV0, HoughLine.class));
+        return Rosetta.asList(Rosetta.call(80, img, edgeThreshold), rosettaV0 -> Rosetta.asObject(rosettaV0, HoughLine.class));
     }
 
     /**
@@ -1728,7 +1950,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<HoughLine> houghLines(Image img, int edgeThreshold, int minVotes) {
-        return Rosetta.asList(Rosetta.call(75, img, edgeThreshold, minVotes), rosettaV0 -> Rosetta.asObject(rosettaV0, HoughLine.class));
+        return Rosetta.asList(Rosetta.call(80, img, edgeThreshold, minVotes), rosettaV0 -> Rosetta.asObject(rosettaV0, HoughLine.class));
     }
 
     /**
@@ -1749,7 +1971,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<HoughLine> houghLines(Image img, int edgeThreshold, int minVotes, int nmsRadius) {
-        return Rosetta.asList(Rosetta.call(75, img, edgeThreshold, minVotes, nmsRadius), rosettaV0 -> Rosetta.asObject(rosettaV0, HoughLine.class));
+        return Rosetta.asList(Rosetta.call(80, img, edgeThreshold, minVotes, nmsRadius), rosettaV0 -> Rosetta.asObject(rosettaV0, HoughLine.class));
     }
 
     /**
@@ -1772,7 +1994,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<HoughCircle> houghCircles(Image img, int minRadius, int maxRadius) {
-        return Rosetta.asList(Rosetta.call(76, img, minRadius, maxRadius), rosettaV0 -> Rosetta.asObject(rosettaV0, HoughCircle.class));
+        return Rosetta.asList(Rosetta.call(81, img, minRadius, maxRadius), rosettaV0 -> Rosetta.asObject(rosettaV0, HoughCircle.class));
     }
 
     /**
@@ -1796,7 +2018,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<HoughCircle> houghCircles(Image img, int minRadius, int maxRadius, double gradientThreshold) {
-        return Rosetta.asList(Rosetta.call(76, img, minRadius, maxRadius, gradientThreshold), rosettaV0 -> Rosetta.asObject(rosettaV0, HoughCircle.class));
+        return Rosetta.asList(Rosetta.call(81, img, minRadius, maxRadius, gradientThreshold), rosettaV0 -> Rosetta.asObject(rosettaV0, HoughCircle.class));
     }
 
     /**
@@ -1821,7 +2043,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<HoughCircle> houghCircles(Image img, int minRadius, int maxRadius, double gradientThreshold, int minVotes) {
-        return Rosetta.asList(Rosetta.call(76, img, minRadius, maxRadius, gradientThreshold, minVotes), rosettaV0 -> Rosetta.asObject(rosettaV0, HoughCircle.class));
+        return Rosetta.asList(Rosetta.call(81, img, minRadius, maxRadius, gradientThreshold, minVotes), rosettaV0 -> Rosetta.asObject(rosettaV0, HoughCircle.class));
     }
 
     /**
@@ -1845,7 +2067,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<HoughCircle> houghCircles(Image img, int minRadius, int maxRadius, double gradientThreshold, int minVotes, int nmsRadius) {
-        return Rosetta.asList(Rosetta.call(76, img, minRadius, maxRadius, gradientThreshold, minVotes, nmsRadius), rosettaV0 -> Rosetta.asObject(rosettaV0, HoughCircle.class));
+        return Rosetta.asList(Rosetta.call(81, img, minRadius, maxRadius, gradientThreshold, minVotes, nmsRadius), rosettaV0 -> Rosetta.asObject(rosettaV0, HoughCircle.class));
     }
 
     /**
@@ -1860,7 +2082,7 @@ public final class Datamunge {
      * @return the result
      */
     public static boolean inStructuringElement(StructuringElement se, int dx, int dy, int radius) {
-        return Rosetta.asBoolean(Rosetta.call(77, se, dx, dy, radius));
+        return Rosetta.asBoolean(Rosetta.call(82, se, dx, dy, radius));
     }
 
     /**
@@ -1874,7 +2096,7 @@ public final class Datamunge {
      * @return the result
      */
     public static boolean isForeground(Image img, int x, int y) {
-        return Rosetta.asBoolean(Rosetta.call(78, img, x, y));
+        return Rosetta.asBoolean(Rosetta.call(83, img, x, y));
     }
 
     /**
@@ -1891,7 +2113,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image erode(Image img) {
-        return Rosetta.asObject(Rosetta.call(79, img), Image.class);
+        return Rosetta.asObject(Rosetta.call(84, img), Image.class);
     }
 
     /**
@@ -1909,7 +2131,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image erode(Image img, StructuringElement se) {
-        return Rosetta.asObject(Rosetta.call(79, img, se), Image.class);
+        return Rosetta.asObject(Rosetta.call(84, img, se), Image.class);
     }
 
     /**
@@ -1926,7 +2148,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image erode(Image img, StructuringElement se, int radius) {
-        return Rosetta.asObject(Rosetta.call(79, img, se, radius), Image.class);
+        return Rosetta.asObject(Rosetta.call(84, img, se, radius), Image.class);
     }
 
     /**
@@ -1942,7 +2164,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image dilate(Image img) {
-        return Rosetta.asObject(Rosetta.call(80, img), Image.class);
+        return Rosetta.asObject(Rosetta.call(85, img), Image.class);
     }
 
     /**
@@ -1959,7 +2181,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image dilate(Image img, StructuringElement se) {
-        return Rosetta.asObject(Rosetta.call(80, img, se), Image.class);
+        return Rosetta.asObject(Rosetta.call(85, img, se), Image.class);
     }
 
     /**
@@ -1975,7 +2197,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image dilate(Image img, StructuringElement se, int radius) {
-        return Rosetta.asObject(Rosetta.call(80, img, se, radius), Image.class);
+        return Rosetta.asObject(Rosetta.call(85, img, se, radius), Image.class);
     }
 
     /**
@@ -1990,7 +2212,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image morphologicalOpen(Image img) {
-        return Rosetta.asObject(Rosetta.call(81, img), Image.class);
+        return Rosetta.asObject(Rosetta.call(86, img), Image.class);
     }
 
     /**
@@ -2006,7 +2228,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image morphologicalOpen(Image img, StructuringElement se) {
-        return Rosetta.asObject(Rosetta.call(81, img, se), Image.class);
+        return Rosetta.asObject(Rosetta.call(86, img, se), Image.class);
     }
 
     /**
@@ -2021,7 +2243,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image morphologicalOpen(Image img, StructuringElement se, int radius) {
-        return Rosetta.asObject(Rosetta.call(81, img, se, radius), Image.class);
+        return Rosetta.asObject(Rosetta.call(86, img, se, radius), Image.class);
     }
 
     /**
@@ -2036,7 +2258,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image morphologicalClose(Image img) {
-        return Rosetta.asObject(Rosetta.call(82, img), Image.class);
+        return Rosetta.asObject(Rosetta.call(87, img), Image.class);
     }
 
     /**
@@ -2052,7 +2274,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image morphologicalClose(Image img, StructuringElement se) {
-        return Rosetta.asObject(Rosetta.call(82, img, se), Image.class);
+        return Rosetta.asObject(Rosetta.call(87, img, se), Image.class);
     }
 
     /**
@@ -2067,7 +2289,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image morphologicalClose(Image img, StructuringElement se, int radius) {
-        return Rosetta.asObject(Rosetta.call(82, img, se, radius), Image.class);
+        return Rosetta.asObject(Rosetta.call(87, img, se, radius), Image.class);
     }
 
     /**
@@ -2091,7 +2313,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<FlowVector> lucasKanadeOpticalFlow(Image prev, Image next, List<Pair<Integer, Integer>> points) {
-        return Rosetta.asList(Rosetta.call(83, prev, next, points), rosettaV0 -> Rosetta.asObject(rosettaV0, FlowVector.class));
+        return Rosetta.asList(Rosetta.call(88, prev, next, points), rosettaV0 -> Rosetta.asObject(rosettaV0, FlowVector.class));
     }
 
     /**
@@ -2114,7 +2336,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<FlowVector> lucasKanadeOpticalFlow(Image prev, Image next, List<Pair<Integer, Integer>> points, int windowRadius) {
-        return Rosetta.asList(Rosetta.call(83, prev, next, points, windowRadius), rosettaV0 -> Rosetta.asObject(rosettaV0, FlowVector.class));
+        return Rosetta.asList(Rosetta.call(88, prev, next, points, windowRadius), rosettaV0 -> Rosetta.asObject(rosettaV0, FlowVector.class));
     }
 
     /**
@@ -2126,7 +2348,7 @@ public final class Datamunge {
      * @return the result
      */
     public static double[] boxKernel(int size) {
-        return Rosetta.asDoubles(Rosetta.call(84, size));
+        return Rosetta.asDoubles(Rosetta.call(89, size));
     }
 
     /**
@@ -2139,7 +2361,7 @@ public final class Datamunge {
      * @return the result
      */
     public static double[] gaussianKernel(double sigma) {
-        return Rosetta.asDoubles(Rosetta.call(85, sigma));
+        return Rosetta.asDoubles(Rosetta.call(90, sigma));
     }
 
     /**
@@ -2154,7 +2376,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image convolve(Image src, double[] kernel) {
-        return Rosetta.asObject(Rosetta.call(86, src, kernel), Image.class);
+        return Rosetta.asObject(Rosetta.call(91, src, kernel), Image.class);
     }
 
     /**
@@ -2167,7 +2389,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image boxBlur(Image src, int radius) {
-        return Rosetta.asObject(Rosetta.call(87, src, radius), Image.class);
+        return Rosetta.asObject(Rosetta.call(92, src, radius), Image.class);
     }
 
     /**
@@ -2180,7 +2402,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image gaussianBlur(Image src, double sigma) {
-        return Rosetta.asObject(Rosetta.call(88, src, sigma), Image.class);
+        return Rosetta.asObject(Rosetta.call(93, src, sigma), Image.class);
     }
 
     /**
@@ -2196,7 +2418,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image sharpen(Image src) {
-        return Rosetta.asObject(Rosetta.call(89, src), Image.class);
+        return Rosetta.asObject(Rosetta.call(94, src), Image.class);
     }
 
     /**
@@ -2211,7 +2433,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image sharpen(Image src, double amount) {
-        return Rosetta.asObject(Rosetta.call(89, src, amount), Image.class);
+        return Rosetta.asObject(Rosetta.call(94, src, amount), Image.class);
     }
 
     /**
@@ -2225,7 +2447,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image sobelEdges(Image src) {
-        return Rosetta.asObject(Rosetta.call(90, src), Image.class);
+        return Rosetta.asObject(Rosetta.call(95, src), Image.class);
     }
 
     /**
@@ -2239,7 +2461,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image adjustBrightness(Image src, int delta) {
-        return Rosetta.asObject(Rosetta.call(91, src, delta), Image.class);
+        return Rosetta.asObject(Rosetta.call(96, src, delta), Image.class);
     }
 
     /**
@@ -2254,7 +2476,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image adjustContrast(Image src, double factor) {
-        return Rosetta.asObject(Rosetta.call(92, src, factor), Image.class);
+        return Rosetta.asObject(Rosetta.call(97, src, factor), Image.class);
     }
 
     /**
@@ -2268,7 +2490,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image threshold(Image src, short level) {
-        return Rosetta.asObject(Rosetta.call(93, src, level), Image.class);
+        return Rosetta.asObject(Rosetta.call(98, src, level), Image.class);
     }
 
     /**
@@ -2282,7 +2504,7 @@ public final class Datamunge {
      * @return the result
      */
     public static short lerpByte(short a, short b, double t) {
-        return Rosetta.asShort(Rosetta.call(94, a, b, t));
+        return Rosetta.asShort(Rosetta.call(99, a, b, t));
     }
 
     /**
@@ -2296,7 +2518,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Pixel bilinearSample(Image src, double x, double y) {
-        return Rosetta.asObject(Rosetta.call(95, src, x, y), Pixel.class);
+        return Rosetta.asObject(Rosetta.call(100, src, x, y), Pixel.class);
     }
 
     /**
@@ -2315,7 +2537,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image resize(Image src, int newWidth, int newHeight) {
-        return Rosetta.asObject(Rosetta.call(96, src, newWidth, newHeight), Image.class);
+        return Rosetta.asObject(Rosetta.call(101, src, newWidth, newHeight), Image.class);
     }
 
     /**
@@ -2333,7 +2555,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image resize(Image src, int newWidth, int newHeight, ResampleFilter filter) {
-        return Rosetta.asObject(Rosetta.call(96, src, newWidth, newHeight, filter), Image.class);
+        return Rosetta.asObject(Rosetta.call(101, src, newWidth, newHeight, filter), Image.class);
     }
 
     /**
@@ -2350,7 +2572,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image crop(Image src, int x, int y, int width, int height) {
-        return Rosetta.asObject(Rosetta.call(97, src, x, y, width, height), Image.class);
+        return Rosetta.asObject(Rosetta.call(102, src, x, y, width, height), Image.class);
     }
 
     /**
@@ -2362,7 +2584,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image flipHorizontal(Image src) {
-        return Rosetta.asObject(Rosetta.call(98, src), Image.class);
+        return Rosetta.asObject(Rosetta.call(103, src), Image.class);
     }
 
     /**
@@ -2374,7 +2596,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image flipVertical(Image src) {
-        return Rosetta.asObject(Rosetta.call(99, src), Image.class);
+        return Rosetta.asObject(Rosetta.call(104, src), Image.class);
     }
 
     /**
@@ -2389,7 +2611,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image rotate90(Image src, int degrees) {
-        return Rosetta.asObject(Rosetta.call(100, src, degrees), Image.class);
+        return Rosetta.asObject(Rosetta.call(105, src, degrees), Image.class);
     }
 
     /**
@@ -2407,7 +2629,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image rotate(Image src, double degrees) {
-        return Rosetta.asObject(Rosetta.call(101, src, degrees), Image.class);
+        return Rosetta.asObject(Rosetta.call(106, src, degrees), Image.class);
     }
 
     /**
@@ -2424,7 +2646,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image rotate(Image src, double degrees, Pixel fillColor) {
-        return Rosetta.asObject(Rosetta.call(101, src, degrees, fillColor), Image.class);
+        return Rosetta.asObject(Rosetta.call(106, src, degrees, fillColor), Image.class);
     }
 
     /**
@@ -2445,7 +2667,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<Image> gaussianPyramid(Image img, int levels) {
-        return Rosetta.asList(Rosetta.call(102, img, levels), rosettaV0 -> Rosetta.asObject(rosettaV0, Image.class));
+        return Rosetta.asList(Rosetta.call(107, img, levels), rosettaV0 -> Rosetta.asObject(rosettaV0, Image.class));
     }
 
     /**
@@ -2465,7 +2687,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<Image> gaussianPyramid(Image img, int levels, double sigma) {
-        return Rosetta.asList(Rosetta.call(102, img, levels, sigma), rosettaV0 -> Rosetta.asObject(rosettaV0, Image.class));
+        return Rosetta.asList(Rosetta.call(107, img, levels, sigma), rosettaV0 -> Rosetta.asObject(rosettaV0, Image.class));
     }
 
     /**
@@ -2481,7 +2703,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image signedDifferenceImage(Image cur, Image upsampled) {
-        return Rosetta.asObject(Rosetta.call(103, cur, upsampled), Image.class);
+        return Rosetta.asObject(Rosetta.call(108, cur, upsampled), Image.class);
     }
 
     /**
@@ -2504,7 +2726,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<Image> laplacianPyramid(Image img, int levels) {
-        return Rosetta.asList(Rosetta.call(104, img, levels), rosettaV0 -> Rosetta.asObject(rosettaV0, Image.class));
+        return Rosetta.asList(Rosetta.call(109, img, levels), rosettaV0 -> Rosetta.asObject(rosettaV0, Image.class));
     }
 
     /**
@@ -2526,7 +2748,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<Image> laplacianPyramid(Image img, int levels, double sigma) {
-        return Rosetta.asList(Rosetta.call(104, img, levels, sigma), rosettaV0 -> Rosetta.asObject(rosettaV0, Image.class));
+        return Rosetta.asList(Rosetta.call(109, img, levels, sigma), rosettaV0 -> Rosetta.asObject(rosettaV0, Image.class));
     }
 
     /**
@@ -2545,7 +2767,7 @@ public final class Datamunge {
      * @return the result
      */
     public static LabelMap connectedComponents(Image img) {
-        return Rosetta.asObject(Rosetta.call(105, img), LabelMap.class);
+        return Rosetta.asObject(Rosetta.call(110, img), LabelMap.class);
     }
 
     /**
@@ -2563,7 +2785,7 @@ public final class Datamunge {
      * @return the result
      */
     public static LabelMap connectedComponents(Image img, boolean eightConnected) {
-        return Rosetta.asObject(Rosetta.call(105, img, eightConnected), LabelMap.class);
+        return Rosetta.asObject(Rosetta.call(110, img, eightConnected), LabelMap.class);
     }
 
     /**
@@ -2578,7 +2800,7 @@ public final class Datamunge {
      * @return the result
      */
     public static int otsuThreshold(Image img) {
-        return Rosetta.asInt(Rosetta.call(106, img));
+        return Rosetta.asInt(Rosetta.call(111, img));
     }
 
     /**
@@ -2597,7 +2819,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image kmeansSegment(Image img, int k) {
-        return Rosetta.asObject(Rosetta.call(107, img, k), Image.class);
+        return Rosetta.asObject(Rosetta.call(112, img, k), Image.class);
     }
 
     /**
@@ -2617,7 +2839,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image kmeansSegment(Image img, int k, int maxIterations) {
-        return Rosetta.asObject(Rosetta.call(107, img, k, maxIterations), Image.class);
+        return Rosetta.asObject(Rosetta.call(112, img, k, maxIterations), Image.class);
     }
 
     /**
@@ -2636,7 +2858,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image kmeansSegment(Image img, int k, int maxIterations, long seed) {
-        return Rosetta.asObject(Rosetta.call(107, img, k, maxIterations, seed), Image.class);
+        return Rosetta.asObject(Rosetta.call(112, img, k, maxIterations, seed), Image.class);
     }
 
     /**
@@ -2658,12 +2880,13 @@ public final class Datamunge {
      * @see Datamunge#fetch
      */
     public static String dataHome() {
-        return Rosetta.asString(Rosetta.call(108));
+        return Rosetta.asString(Rosetta.call(113));
     }
 
     /**
-     * The names fetch() accepts, sorted: "california_housing", "cifar10", "cifar100",
-     * "diamonds", "fashion_mnist", "karate_club", "mnist", "rebot_devarm", "sudoku".
+     * Sorted canonical names accepted by fetch(), including audited UCI tables.
+     *
+     * <p>UCI aliases are listed by datasets::uci_catalog().
      *
      * <p><b>Example</b>
      *
@@ -2673,16 +2896,18 @@ public final class Datamunge {
      *
      * <p>C++: {@code std::vector<std::string> datamunge::datasets::downloadable()}
      *
-     * @return the result
+     * @return An owned list of names, with no network or filesystem access.
      */
     public static List<String> downloadable() {
-        return Rosetta.asList(Rosetta.call(109), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(114), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
      * Makes sure a downloadable dataset is on disk and returns where it is.
      *
-     * <p>For the tabular datasets ("diamonds", "california_housing") this is the CSV file. For the
+     * <p>For tabular datasets this is the CSV file. UCI names such as "uci_53"
+     * and "uci_iris" point to the same cache. UCI verifies size and SHA-256 on
+     * every access and stages complete bytes before publishing them. For the
      * image datasets it is a directory: "mnist" and "fashion_mnist" hold the four uncompressed
      * IDX files ({@code train-images-idx3-ubyte}, ...); "cifar10" holds {@code data_batch_1..5.bin} and
      * {@code test_batch.bin}; "cifar100" holds {@code train.bin} and {@code test.bin} (the binary versions);
@@ -2717,7 +2942,7 @@ public final class Datamunge {
      *
      * <p>C++: {@code std::string datamunge::datasets::fetch(const std::string & name, const std::string & directory = "")}
      *
-     * @param name One of downloadable().
+     * @param name One of downloadable() or a registered UCI alias.
      * @return The local path of the CSV file or the dataset directory.
      * @throws NativeError.InvalidArgument for an unknown name. (C++ {@code std::invalid_argument})
      * @throws NativeException if files are missing and downloading is disabled or fails, or a download does not match its checksum. (C++ {@code std::runtime_error})
@@ -2727,13 +2952,15 @@ public final class Datamunge {
      * @see "karate_club"
      */
     public static String fetch(String name) {
-        return Rosetta.asString(Rosetta.call(110, name));
+        return Rosetta.asString(Rosetta.call(115, name));
     }
 
     /**
      * Makes sure a downloadable dataset is on disk and returns where it is.
      *
-     * <p>For the tabular datasets ("diamonds", "california_housing") this is the CSV file. For the
+     * <p>For tabular datasets this is the CSV file. UCI names such as "uci_53"
+     * and "uci_iris" point to the same cache. UCI verifies size and SHA-256 on
+     * every access and stages complete bytes before publishing them. For the
      * image datasets it is a directory: "mnist" and "fashion_mnist" hold the four uncompressed
      * IDX files ({@code train-images-idx3-ubyte}, ...); "cifar10" holds {@code data_batch_1..5.bin} and
      * {@code test_batch.bin}; "cifar100" holds {@code train.bin} and {@code test.bin} (the binary versions);
@@ -2766,8 +2993,8 @@ public final class Datamunge {
      *
      * <p>C++: {@code std::string datamunge::datasets::fetch(const std::string & name, const std::string & directory = "")}
      *
-     * @param name One of downloadable().
-     * @param directory Where the files live; empty means {@code data_home() + "/" + name}. Files already present there are used as they are, except DevArm and karate_club's verified files.
+     * @param name One of downloadable() or a registered UCI alias.
+     * @param directory Where the files live; empty means {@code data_home() + "/" + name}. Files already present there are used as they are, except UCI, DevArm and karate_club's verified files.
      * @return The local path of the CSV file or the dataset directory.
      * @throws NativeError.InvalidArgument for an unknown name. (C++ {@code std::invalid_argument})
      * @throws NativeException if files are missing and downloading is disabled or fails, or a download does not match its checksum. (C++ {@code std::runtime_error})
@@ -2777,7 +3004,7 @@ public final class Datamunge {
      * @see "karate_club"
      */
     public static String fetch(String name, String directory) {
-        return Rosetta.asString(Rosetta.call(110, name, directory));
+        return Rosetta.asString(Rosetta.call(115, name, directory));
     }
 
     /**
@@ -2802,7 +3029,7 @@ public final class Datamunge {
      * @throws NativeException if downloading is disabled or fails, or the checksum differs. (C++ {@code std::runtime_error})
      */
     public static void downloadFile(String url, String destination) {
-        Rosetta.call(111, url, destination);
+        Rosetta.call(116, url, destination);
     }
 
     /**
@@ -2826,7 +3053,7 @@ public final class Datamunge {
      * @throws NativeException if downloading is disabled or fails, or the checksum differs. (C++ {@code std::runtime_error})
      */
     public static void downloadFile(String url, String destination, String md5) {
-        Rosetta.call(111, url, destination, md5);
+        Rosetta.call(116, url, destination, md5);
     }
 
     /**
@@ -2841,7 +3068,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Mesh1D makeUniformMesh1d(double a, double b, long numElements) {
-        return Rosetta.asObject(Rosetta.call(112, a, b, numElements), Mesh1D.class);
+        return Rosetta.asObject(Rosetta.call(117, a, b, numElements), Mesh1D.class);
     }
 
     /**
@@ -2863,7 +3090,7 @@ public final class Datamunge {
      * @see Datamunge#distance
      */
     public static double squaredDistance(Point2D a, Point2D b) {
-        return Rosetta.asDouble(Rosetta.call(113, a, b));
+        return Rosetta.asDouble(Rosetta.call(118, a, b));
     }
 
     /**
@@ -2885,7 +3112,7 @@ public final class Datamunge {
      * @see Datamunge#squaredDistance
      */
     public static double distance(Point2D a, Point2D b) {
-        return Rosetta.asDouble(Rosetta.call(114, a, b));
+        return Rosetta.asDouble(Rosetta.call(119, a, b));
     }
 
     /**
@@ -2910,7 +3137,7 @@ public final class Datamunge {
      * @see "orientation_sign"
      */
     public static double cross(Point2D a, Point2D b, Point2D c) {
-        return Rosetta.asDouble(Rosetta.call(115, a, b, c));
+        return Rosetta.asDouble(Rosetta.call(120, a, b, c));
     }
 
     /**
@@ -2954,7 +3181,7 @@ public final class Datamunge {
      * @see "incircle_sign"
      */
     public static List<Triangle> delaunayTriangulation(List<? extends Point2D> points) {
-        return Rosetta.asList(Rosetta.call(116, points), rosettaV0 -> Rosetta.asObject(rosettaV0, Triangle.class));
+        return Rosetta.asList(Rosetta.call(121, points), rosettaV0 -> Rosetta.asObject(rosettaV0, Triangle.class));
     }
 
     /**
@@ -2995,7 +3222,7 @@ public final class Datamunge {
      * @see Datamunge#delaunayTriangulation
      */
     public static DelaunayTrace delaunayTrace(List<? extends Point2D> points) {
-        return Rosetta.asObject(Rosetta.call(117, points), DelaunayTrace.class);
+        return Rosetta.asObject(Rosetta.call(122, points), DelaunayTrace.class);
     }
 
     /**
@@ -3037,7 +3264,7 @@ public final class Datamunge {
      * @see Datamunge#delaunayTriangulation
      */
     public static DelaunayTrace delaunayTrace(List<? extends Point2D> points, long maxPoints) {
-        return Rosetta.asObject(Rosetta.call(117, points, maxPoints), DelaunayTrace.class);
+        return Rosetta.asObject(Rosetta.call(122, points, maxPoints), DelaunayTrace.class);
     }
 
     /**
@@ -3080,7 +3307,7 @@ public final class Datamunge {
      * @see Datamunge#delaunayTriangulation
      */
     public static DelaunayTrace delaunayTrace(List<? extends Point2D> points, long maxPoints, long maxTests) {
-        return Rosetta.asObject(Rosetta.call(117, points, maxPoints, maxTests), DelaunayTrace.class);
+        return Rosetta.asObject(Rosetta.call(122, points, maxPoints, maxTests), DelaunayTrace.class);
     }
 
     /**
@@ -3122,7 +3349,7 @@ public final class Datamunge {
      * @see Datamunge#delaunayTriangulation
      */
     public static DelaunayTrace delaunayTrace(List<? extends Point2D> points, long maxPoints, long maxTests, long maxEntries) {
-        return Rosetta.asObject(Rosetta.call(117, points, maxPoints, maxTests, maxEntries), DelaunayTrace.class);
+        return Rosetta.asObject(Rosetta.call(122, points, maxPoints, maxTests, maxEntries), DelaunayTrace.class);
     }
 
     /**
@@ -3155,7 +3382,7 @@ public final class Datamunge {
      * @see Datamunge#delaunayTriangulation
      */
     public static DelaunayAnalysis delaunayAnalyze(List<? extends Point2D> points, List<? extends Triangle> triangles) {
-        return Rosetta.asObject(Rosetta.call(118, points, triangles), DelaunayAnalysis.class);
+        return Rosetta.asObject(Rosetta.call(123, points, triangles), DelaunayAnalysis.class);
     }
 
     /**
@@ -3187,7 +3414,7 @@ public final class Datamunge {
      * @see Datamunge#delaunayTriangulation
      */
     public static DelaunayAnalysis delaunayAnalyze(List<? extends Point2D> points, List<? extends Triangle> triangles, long maxTests) {
-        return Rosetta.asObject(Rosetta.call(118, points, triangles, maxTests), DelaunayAnalysis.class);
+        return Rosetta.asObject(Rosetta.call(123, points, triangles, maxTests), DelaunayAnalysis.class);
     }
 
     /**
@@ -3217,7 +3444,7 @@ public final class Datamunge {
      * @see Datamunge#delaunayTrace
      */
     public static List<Point2D> delaunayUniformCloud(long count) {
-        return Rosetta.asList(Rosetta.call(119, count), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
+        return Rosetta.asList(Rosetta.call(124, count), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
     }
 
     /**
@@ -3248,7 +3475,7 @@ public final class Datamunge {
      * @see Datamunge#delaunayTrace
      */
     public static List<Point2D> delaunayUniformCloud(long count, long seed) {
-        return Rosetta.asList(Rosetta.call(119, count, seed), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
+        return Rosetta.asList(Rosetta.call(124, count, seed), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
     }
 
     /**
@@ -3280,7 +3507,7 @@ public final class Datamunge {
      * @see Datamunge#delaunayTrace
      */
     public static List<Point2D> delaunayUniformCloud(long count, long seed, double extent) {
-        return Rosetta.asList(Rosetta.call(119, count, seed, extent), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
+        return Rosetta.asList(Rosetta.call(124, count, seed, extent), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
     }
 
     /**
@@ -3311,7 +3538,7 @@ public final class Datamunge {
      * @see Datamunge#delaunayTrace
      */
     public static List<Point2D> delaunayUniformCloud(long count, long seed, double extent, long maxPoints) {
-        return Rosetta.asList(Rosetta.call(119, count, seed, extent, maxPoints), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
+        return Rosetta.asList(Rosetta.call(124, count, seed, extent, maxPoints), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
     }
 
     /**
@@ -3331,7 +3558,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Mesh2D makeRectangularMesh2d(double x0, double y0, double x1, double y1, long nx, long ny) {
-        return Rosetta.asObject(Rosetta.call(120, x0, y0, x1, y1, nx, ny), Mesh2D.class);
+        return Rosetta.asObject(Rosetta.call(125, x0, y0, x1, y1, nx, ny), Mesh2D.class);
     }
 
     /**
@@ -3345,7 +3572,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Mesh2D makeMesh2dFromPoints(List<? extends Point2D> points) {
-        return Rosetta.asObject(Rosetta.call(121, points), Mesh2D.class);
+        return Rosetta.asObject(Rosetta.call(126, points), Mesh2D.class);
     }
 
     /**
@@ -3360,7 +3587,7 @@ public final class Datamunge {
      * @return the result
      */
     public static int[] boundaryNodes(Mesh2D mesh) {
-        return Rosetta.asInts(Rosetta.call(122, mesh));
+        return Rosetta.asInts(Rosetta.call(127, mesh));
     }
 
     /**
@@ -3373,7 +3600,7 @@ public final class Datamunge {
      * @return the result
      */
     public static BoundingBox boundingBox(List<? extends Point2D> points) {
-        return Rosetta.asObject(Rosetta.call(123, points), BoundingBox.class);
+        return Rosetta.asObject(Rosetta.call(128, points), BoundingBox.class);
     }
 
     /**
@@ -3404,7 +3631,7 @@ public final class Datamunge {
      * @see "closest_pair_trace"
      */
     public static ClosestPairResult closestPair(List<? extends Point2D> points) {
-        return Rosetta.asObject(Rosetta.call(124, points), ClosestPairResult.class);
+        return Rosetta.asObject(Rosetta.call(129, points), ClosestPairResult.class);
     }
 
     /**
@@ -3444,7 +3671,7 @@ public final class Datamunge {
      * @see "orientation_sign"
      */
     public static List<Point2D> convexHull(List<? extends Point2D> points) {
-        return Rosetta.asList(Rosetta.call(125, points), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
+        return Rosetta.asList(Rosetta.call(130, points), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
     }
 
     /**
@@ -3478,7 +3705,7 @@ public final class Datamunge {
      * @see ConvexHullOptions
      */
     public static ConvexHullAnalysis convexHullAnalyze(List<? extends Point2D> points) {
-        return Rosetta.asObject(Rosetta.call(126, points), ConvexHullAnalysis.class);
+        return Rosetta.asObject(Rosetta.call(131, points), ConvexHullAnalysis.class);
     }
 
     /**
@@ -3511,7 +3738,7 @@ public final class Datamunge {
      * @see ConvexHullOptions
      */
     public static ConvexHullAnalysis convexHullAnalyze(List<? extends Point2D> points, ConvexHullOptions options) {
-        return Rosetta.asObject(Rosetta.call(126, points, options), ConvexHullAnalysis.class);
+        return Rosetta.asObject(Rosetta.call(131, points, options), ConvexHullAnalysis.class);
     }
 
     /**
@@ -3545,7 +3772,7 @@ public final class Datamunge {
      * @see HullEvent
      */
     public static ConvexHullTrace convexHullTrace(List<? extends Point2D> points) {
-        return Rosetta.asObject(Rosetta.call(127, points), ConvexHullTrace.class);
+        return Rosetta.asObject(Rosetta.call(132, points), ConvexHullTrace.class);
     }
 
     /**
@@ -3578,7 +3805,7 @@ public final class Datamunge {
      * @see HullEvent
      */
     public static ConvexHullTrace convexHullTrace(List<? extends Point2D> points, ConvexHullOptions options) {
-        return Rosetta.asObject(Rosetta.call(127, points, options), ConvexHullTrace.class);
+        return Rosetta.asObject(Rosetta.call(132, points, options), ConvexHullTrace.class);
     }
 
     /**
@@ -3612,7 +3839,7 @@ public final class Datamunge {
      * @see "random_point_cloud"
      */
     public static List<Point2D> sampleGaussianPoints() {
-        return Rosetta.asList(Rosetta.call(128), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
+        return Rosetta.asList(Rosetta.call(133), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
     }
 
     /**
@@ -3647,7 +3874,7 @@ public final class Datamunge {
      * @see "random_point_cloud"
      */
     public static List<Point2D> sampleGaussianPoints(long count) {
-        return Rosetta.asList(Rosetta.call(128, count), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
+        return Rosetta.asList(Rosetta.call(133, count), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
     }
 
     /**
@@ -3683,7 +3910,7 @@ public final class Datamunge {
      * @see "random_point_cloud"
      */
     public static List<Point2D> sampleGaussianPoints(long count, long seed) {
-        return Rosetta.asList(Rosetta.call(128, count, seed), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
+        return Rosetta.asList(Rosetta.call(133, count, seed), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
     }
 
     /**
@@ -3718,203 +3945,7 @@ public final class Datamunge {
      * @see "random_point_cloud"
      */
     public static List<Point2D> sampleGaussianPoints(long count, long seed, long maxPoints) {
-        return Rosetta.asList(Rosetta.call(128, count, seed, maxPoints), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
-    }
-
-    /**
-     * {@code n} colours from green through yellow and brown to near-white, as R's {@code terrain.colors(n)}.
-     *
-     * <p>C++: {@code std::vector<RGBA> datamunge::graphics::terrain_colors(std::size_t n)}
-     *
-     * @param n Number of colours (at least 1).
-     * @return The palette, low to high.
-     * @throws NativeError.InvalidArgument If {@code n} is 0. (C++ {@code std::invalid_argument})
-     */
-    public static List<RGB> terrainColors(long n) {
-        return Rosetta.asList(Rosetta.call(129, n), rosettaV0 -> Rosetta.asObject(rosettaV0, RGB.class));
-    }
-
-    /**
-     * {@code n} colours from dark blue through white to dark red, a diverging palette for signed
-     * values such as correlations (ColorBrewer's RdBu, reversed so that low is blue).
-     *
-     * <p>Interpolates linearly between the seven RdBu anchor colours; an odd {@code n} puts pure
-     * near-white (247, 247, 247) in the middle, so with {@code z_min = -z_max} in RPlot::image() zero
-     * maps to white.
-     *
-     * <p><b>Example</b>
-     *
-     * <pre>{@code
-     * const auto pal = dm::graphics::diverging_colors(3);
-     * std::print("{} {} {}\n", pal[0].r, pal[1].g, pal[2].r);  // 33 247 178
-     * }</pre>
-     *
-     * <p><b>References</b>
-     *
-     * <ul>
-     * <li>C. Brewer, ColorBrewer 2.0 (RdBu scheme): https://colorbrewer2.org</li>
-     * </ul>
-     *
-     * <p>C++: {@code std::vector<RGBA> datamunge::graphics::diverging_colors(std::size_t n)}
-     *
-     * @param n Number of colours (at least 1; 1 gives the white midpoint).
-     * @return The palette, low (blue) to high (red).
-     * @throws NativeError.InvalidArgument If {@code n} is 0. (C++ {@code std::invalid_argument})
-     * @see Datamunge#terrainColors
-     * @see "RPlot::image"
-     */
-    public static List<RGB> divergingColors(long n) {
-        return Rosetta.asList(Rosetta.call(130, n), rosettaV0 -> Rosetta.asObject(rosettaV0, RGB.class));
-    }
-
-    /**
-     * {@code n} colours of the viridis scale, from dark purple through blue and green to yellow,
-     * matching R's {@code viridisLite::viridis(n)} at n = 10.
-     *
-     * <p>Viridis is perceptually uniform, so equal steps in value look like equal steps in colour,
-     * and it stays readable in greyscale and for the common forms of colour blindness. Colours are
-     * interpolated linearly between viridis(10)'s ten anchors.
-     *
-     * <p><b>Example</b>
-     *
-     * <pre>{@code
-     * const auto pal = dm::graphics::viridis_colors(10);
-     * std::print("{} {} {}\n", pal[0].r, pal[5].g, pal[9].b);  // 68 158 37
-     * }</pre>
-     *
-     * <p><b>References</b>
-     *
-     * <ul>
-     * <li>S. van der Walt and N. Smith (2015). "mpl colourmaps" (viridis): https://bids.github.io/colormap/</li>
-     * <li>viridisLite: https://sjmgarnier.github.io/viridisLite/</li>
-     * </ul>
-     *
-     * <p>C++: {@code std::vector<RGBA> datamunge::graphics::viridis_colors(std::size_t n)}
-     *
-     * @param n Number of colours (at least 1).
-     * @return The palette, low (purple) to high (yellow).
-     * @throws NativeError.InvalidArgument If {@code n} is 0. (C++ {@code std::invalid_argument})
-     * @see Datamunge#valueColors
-     * @see Datamunge#terrainColors
-     */
-    public static List<RGB> viridisColors(long n) {
-        return Rosetta.asList(Rosetta.call(131, n), rosettaV0 -> Rosetta.asObject(rosettaV0, RGB.class));
-    }
-
-    /**
-     * One colour per value on a continuous scale, for colouring scatter points by a
-     * numeric variable (ggplot2's {@code scale_colour_viridis_c()}).
-     *
-     * <p>Each value is mapped linearly from [{@code z_min}, {@code z_max}] to the palette and rounded to the
-     * nearest entry; values outside are clamped, NaN values get grey (190, 190, 190), and a zero
-     * range maps everything to the middle colour. Pass the result to RPlot::points_colored().
-     *
-     * <p><b>Example</b>
-     *
-     * <pre>{@code
-     * const auto cols = dm::graphics::value_colors({0.0, 0.5, 1.0}, dm::graphics::viridis_colors(3));
-     * std::print("{} {} {}\n", cols[0].r, cols[1].r, cols[2].r);  // 68 35 253
-     * }</pre>
-     *
-     * <p>Uses the C++ default for {@code palette = default}, {@code zMin}, {@code zMax}.
-     *
-     * <p>C++: {@code std::vector<RGBA> datamunge::graphics::value_colors(const std::vector<double> & values, std::vector<RGBA> palette = {}, double z_min = ..., double z_max = ...)}
-     *
-     * @param values Values to colour.
-     * @return One colour per value.
-     * @see Datamunge#viridisColors
-     * @see "RPlot::points_colored"
-     */
-    public static List<RGB> valueColors(double[] values) {
-        return Rosetta.asList(Rosetta.call(132, values), rosettaV0 -> Rosetta.asObject(rosettaV0, RGB.class));
-    }
-
-    /**
-     * One colour per value on a continuous scale, for colouring scatter points by a
-     * numeric variable (ggplot2's {@code scale_colour_viridis_c()}).
-     *
-     * <p>Each value is mapped linearly from [{@code z_min}, {@code z_max}] to the palette and rounded to the
-     * nearest entry; values outside are clamped, NaN values get grey (190, 190, 190), and a zero
-     * range maps everything to the middle colour. Pass the result to RPlot::points_colored().
-     *
-     * <p><b>Example</b>
-     *
-     * <pre>{@code
-     * const auto cols = dm::graphics::value_colors({0.0, 0.5, 1.0}, dm::graphics::viridis_colors(3));
-     * std::print("{} {} {}\n", cols[0].r, cols[1].r, cols[2].r);  // 68 35 253
-     * }</pre>
-     *
-     * <p>Uses the C++ default for {@code zMin}, {@code zMax}.
-     *
-     * <p>C++: {@code std::vector<RGBA> datamunge::graphics::value_colors(const std::vector<double> & values, std::vector<RGBA> palette = {}, double z_min = ..., double z_max = ...)}
-     *
-     * @param values Values to colour.
-     * @param palette Colours from low to high (default viridis_colors(256)).
-     * @return One colour per value.
-     * @see Datamunge#viridisColors
-     * @see "RPlot::points_colored"
-     */
-    public static List<RGB> valueColors(double[] values, List<? extends RGB> palette) {
-        return Rosetta.asList(Rosetta.call(132, values, palette), rosettaV0 -> Rosetta.asObject(rosettaV0, RGB.class));
-    }
-
-    /**
-     * One colour per value on a continuous scale, for colouring scatter points by a
-     * numeric variable (ggplot2's {@code scale_colour_viridis_c()}).
-     *
-     * <p>Each value is mapped linearly from [{@code z_min}, {@code z_max}] to the palette and rounded to the
-     * nearest entry; values outside are clamped, NaN values get grey (190, 190, 190), and a zero
-     * range maps everything to the middle colour. Pass the result to RPlot::points_colored().
-     *
-     * <p><b>Example</b>
-     *
-     * <pre>{@code
-     * const auto cols = dm::graphics::value_colors({0.0, 0.5, 1.0}, dm::graphics::viridis_colors(3));
-     * std::print("{} {} {}\n", cols[0].r, cols[1].r, cols[2].r);  // 68 35 253
-     * }</pre>
-     *
-     * <p>Uses the C++ default for {@code zMax}.
-     *
-     * <p>C++: {@code std::vector<RGBA> datamunge::graphics::value_colors(const std::vector<double> & values, std::vector<RGBA> palette = {}, double z_min = ..., double z_max = ...)}
-     *
-     * @param values Values to colour.
-     * @param palette Colours from low to high (default viridis_colors(256)).
-     * @param zMin Value of the first colour; NaN (the default) uses the smallest value.
-     * @return One colour per value.
-     * @see Datamunge#viridisColors
-     * @see "RPlot::points_colored"
-     */
-    public static List<RGB> valueColors(double[] values, List<? extends RGB> palette, double zMin) {
-        return Rosetta.asList(Rosetta.call(132, values, palette, zMin), rosettaV0 -> Rosetta.asObject(rosettaV0, RGB.class));
-    }
-
-    /**
-     * One colour per value on a continuous scale, for colouring scatter points by a
-     * numeric variable (ggplot2's {@code scale_colour_viridis_c()}).
-     *
-     * <p>Each value is mapped linearly from [{@code z_min}, {@code z_max}] to the palette and rounded to the
-     * nearest entry; values outside are clamped, NaN values get grey (190, 190, 190), and a zero
-     * range maps everything to the middle colour. Pass the result to RPlot::points_colored().
-     *
-     * <p><b>Example</b>
-     *
-     * <pre>{@code
-     * const auto cols = dm::graphics::value_colors({0.0, 0.5, 1.0}, dm::graphics::viridis_colors(3));
-     * std::print("{} {} {}\n", cols[0].r, cols[1].r, cols[2].r);  // 68 35 253
-     * }</pre>
-     *
-     * <p>C++: {@code std::vector<RGBA> datamunge::graphics::value_colors(const std::vector<double> & values, std::vector<RGBA> palette = {}, double z_min = ..., double z_max = ...)}
-     *
-     * @param values Values to colour.
-     * @param palette Colours from low to high (default viridis_colors(256)).
-     * @param zMin Value of the first colour; NaN (the default) uses the smallest value.
-     * @param zMax Value of the last colour; NaN (the default) uses the largest value.
-     * @return One colour per value.
-     * @see Datamunge#viridisColors
-     * @see "RPlot::points_colored"
-     */
-    public static List<RGB> valueColors(double[] values, List<? extends RGB> palette, double zMin, double zMax) {
-        return Rosetta.asList(Rosetta.call(132, values, palette, zMin, zMax), rosettaV0 -> Rosetta.asObject(rosettaV0, RGB.class));
+        return Rosetta.asList(Rosetta.call(133, count, seed, maxPoints), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
     }
 
     /**
@@ -3938,7 +3969,7 @@ public final class Datamunge {
      * @see Datamunge#dynamicTimeWarpingTrace
      */
     public static long dtwTraceEntries(long n, long m) {
-        return Rosetta.asLong(Rosetta.call(133, n, m));
+        return Rosetta.asLong(Rosetta.call(134, n, m));
     }
 
     /**
@@ -3977,7 +4008,7 @@ public final class Datamunge {
      * @see Datamunge#dynamicTimeWarpingTrace
      */
     public static DTWComputation dynamicTimeWarpingWork(double[] a, double[] b) {
-        return Rosetta.asObject(Rosetta.call(134, a, b), DTWComputation.class);
+        return Rosetta.asObject(Rosetta.call(135, a, b), DTWComputation.class);
     }
 
     /**
@@ -4010,7 +4041,7 @@ public final class Datamunge {
      * @see Datamunge#dtwPathCost
      */
     public static DTWResult dynamicTimeWarping(double[] a, double[] b) {
-        return Rosetta.asObject(Rosetta.call(135, a, b), DTWResult.class);
+        return Rosetta.asObject(Rosetta.call(136, a, b), DTWResult.class);
     }
 
     /**
@@ -4044,7 +4075,7 @@ public final class Datamunge {
      * @see Datamunge#dynamicTimeWarpingWork
      */
     public static DTWTrace dynamicTimeWarpingTrace(double[] a, double[] b) {
-        return Rosetta.asObject(Rosetta.call(136, a, b), DTWTrace.class);
+        return Rosetta.asObject(Rosetta.call(137, a, b), DTWTrace.class);
     }
 
     /**
@@ -4077,7 +4108,7 @@ public final class Datamunge {
      * @see Datamunge#dynamicTimeWarpingWork
      */
     public static DTWTrace dynamicTimeWarpingTrace(double[] a, double[] b, long maxEntries) {
-        return Rosetta.asObject(Rosetta.call(136, a, b, maxEntries), DTWTrace.class);
+        return Rosetta.asObject(Rosetta.call(137, a, b, maxEntries), DTWTrace.class);
     }
 
     /**
@@ -4108,7 +4139,7 @@ public final class Datamunge {
      * @see Datamunge#plotDtwAlignment
      */
     public static double dtwPathCost(double[] a, double[] b, int[] pathA, int[] pathB) {
-        return Rosetta.asDouble(Rosetta.call(137, a, b, pathA, pathB));
+        return Rosetta.asDouble(Rosetta.call(138, a, b, pathA, pathB));
     }
 
     /**
@@ -4143,7 +4174,7 @@ public final class Datamunge {
      * @see "graphics::RPlot"
      */
     public static RPlot plotDtwAlignment(double[] a, double[] b, DTWResult result) {
-        return Rosetta.asObject(Rosetta.call(138, a, b, result), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(139, a, b, result), RPlot.class);
     }
 
     /**
@@ -4179,7 +4210,7 @@ public final class Datamunge {
      * @see "graphics::RPlot"
      */
     public static RPlot plotDtwAlignment(double[] a, double[] b, DTWResult result, double offset) {
-        return Rosetta.asObject(Rosetta.call(138, a, b, result, offset), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(139, a, b, result, offset), RPlot.class);
     }
 
     /**
@@ -4214,7 +4245,7 @@ public final class Datamunge {
      * @see "graphics::RPlot"
      */
     public static RPlot plotDtwAlignment(double[] a, double[] b, DTWResult result, double offset, long maxPairs) {
-        return Rosetta.asObject(Rosetta.call(138, a, b, result, offset, maxPairs), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(139, a, b, result, offset, maxPairs), RPlot.class);
     }
 
     /**
@@ -4235,121 +4266,277 @@ public final class Datamunge {
      * @return the result
      */
     public static double discreteFrechetDistance(List<? extends Point2D> p, List<? extends Point2D> q) {
-        return Rosetta.asDouble(Rosetta.call(139, p, q));
+        return Rosetta.asDouble(Rosetta.call(140, p, q));
     }
 
     /**
-     * C++ {@code datamunge::geometry::detail::circle_from_one_point}.
+     * Compute a seeded incremental enclosing circle using three nested loops.
+     * Fixed MT19937-64 seed42 and std::shuffle preserve ordinary processing order
+     * on the same standard library. One/two/three-point boundary rebuilds use
+     * translated long-double geometry, exact orientation for collinearity, and
+     * overflow checks. Collinear triples use the farthest-pair diameter.
+     * Containment tolerance is1e-9*max(1,radius), so the returned circle is a
+     * numerical approximation, not an exact enclosure/minimality certificate.
+     * O(n^3) worst-case tests, O(n) copied driver storage. No expected-linear
+     * guarantee for this particular loop implementation or timing claim.
      *
-     * <p>C++: {@code Circle datamunge::geometry::detail::circle_from_one_point(const Point2D & p)}
+     * <p><b>Example</b>
      *
-     * @param p the C++ argument {@code p}
-     * @return the result
-     */
-    public static Circle circleFromOnePoint(Point2D p) {
-        return Rosetta.asObject(Rosetta.call(140, p), Circle.class);
-    }
-
-    /**
-     * C++ {@code datamunge::geometry::detail::circle_from_two_points}.
+     * <pre>{@code
+     * auto c=dm::geometry::min_enclosing_circle({{0,0},{2,0},{1,0}});
+     * std::print("{} {}\n",c.center.x,c.radius); // 1 1
+     * }</pre>
      *
-     * <p>C++: {@code Circle datamunge::geometry::detail::circle_from_two_points(const Point2D & a, const Point2D & b)}
+     * <p><b>References</b>
      *
-     * @param a the C++ argument {@code a}
-     * @param b the C++ argument {@code b}
-     * @return the result
-     */
-    public static Circle circleFromTwoPoints(Point2D a, Point2D b) {
-        return Rosetta.asObject(Rosetta.call(141, a, b), Circle.class);
-    }
-
-    /**
-     * C++ {@code datamunge::geometry::detail::circle_from_three_points}.
-     *
-     * <p>C++: {@code Circle datamunge::geometry::detail::circle_from_three_points(const Point2D & a, const Point2D & b, const Point2D & c)}
-     *
-     * @param a the C++ argument {@code a}
-     * @param b the C++ argument {@code b}
-     * @param c the C++ argument {@code c}
-     * @return the result
-     */
-    public static Circle circleFromThreePoints(Point2D a, Point2D b, Point2D c) {
-        return Rosetta.asObject(Rosetta.call(142, a, b, c), Circle.class);
-    }
-
-    /**
-     * C++ {@code datamunge::geometry::detail::circle_contains}.
-     *
-     * <p>C++: {@code bool datamunge::geometry::detail::circle_contains(const Circle & circle, const Point2D & p)}
-     *
-     * @param circle the C++ argument {@code circle}
-     * @param p the C++ argument {@code p}
-     * @return the result
-     */
-    public static boolean circleContains(Circle circle, Point2D p) {
-        return Rosetta.asBoolean(Rosetta.call(143, circle, p));
-    }
-
-    /**
-     * The smallest circle enclosing every point in {@code points} (Welzl's algorithm, the
-     * classical "incremental with boundary point sets" formulation: a point violating the
-     * current circle must lie on the boundary of the true minimal circle, so it's fixed
-     * in place and the problem re-solved for the remaining points). Points are shuffled
-     * first (fixed seed, for determinism) since the algorithm's expected running time
-     * depends on processing order; this implementation skips the further "move-to-front"
-     * optimization real Welzl uses for guaranteed expected-linear time; O(n^3) worst case
-     * here is still polynomial and far simpler to get right, matching this module's usual
-     * complexity/simplicity tradeoff. Throws std::invalid_argument for an empty input.
+     * <ul>
+     * <li>E. Welzl (1991), Smallest enclosing disks (balls and ellipsoids), LNCS555,359–370, doi:10.1007/BFb0038202 (boundary-set framework; explicit nested-loop variant here).</li>
+     * </ul>
      *
      * <p>C++: {@code Circle datamunge::geometry::min_enclosing_circle(std::vector<Point2D> points)}
      *
-     * @param points the C++ argument {@code points}
-     * @return the result
+     * @param points Nonempty finite points; duplicates and collinearity allowed.
+     * @return Owned finite center/radius.
+     * @throws NativeError.InvalidArgument If input is empty or nonfinite. (C++ {@code std::invalid_argument})
+     * @throws NativeError.Arithmetic If rebuilt center/radius is unrepresentable. (C++ {@code std::overflow_error})
+     * @see Datamunge#minEnclosingCircleTrace
+     * @see Datamunge#enclosingCircleCheck
      */
     public static Circle minEnclosingCircle(List<? extends Point2D> points) {
-        return Rosetta.asObject(Rosetta.call(144, points), Circle.class);
+        return Rosetta.asObject(Rosetta.call(141, points), Circle.class);
     }
 
     /**
-     * True if {@code point} lies strictly inside the simple polygon {@code vertices} (given in
-     * either winding order), via the standard even-odd ray-casting rule (Franklin's
-     * PNPOLY). Behavior for a point exactly on an edge is unspecified (as it is for every
-     * ray-casting implementation) -- it may be reported as inside or outside depending on
-     * which edge and floating-point rounding.
+     * Capture actual containment/rebuild events of the ordinary producer.
+     * No replay. Three copies/identity units per input are pre-admitted, then one
+     * per actual test. No partial trace escapes a quota failure. History storage
+     * is proportional to admitted entries; zero disables the optional cap.
      *
-     * <p>C++: {@code bool datamunge::geometry::point_in_polygon(const Point2D & point, const std::vector<Point2D> & vertices)}
+     * <p><b>Example</b>
      *
-     * @param point the C++ argument {@code point}
-     * @param vertices the C++ argument {@code vertices}
-     * @return the result
+     * <pre>{@code
+     * auto t=dm::geometry::min_enclosing_circle_trace({{0,0},{2,0}});
+     * std::print("{}\n",t.captured_entries); // 8
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code maxEntries = 1000000}.
+     *
+     * <p>C++: {@code EnclosingCircleTrace datamunge::geometry::min_enclosing_circle_trace(std::vector<Point2D> points, std::size_t max_entries = 1000000)}
+     *
+     * @param points Nonempty finite points, retained by value in original order.
+     * @return Owned actual order, events and final circle.
+     * @throws NativeError.InvalidArgument If input is empty or nonfinite. (C++ {@code std::invalid_argument})
+     * @throws NativeError.Arithmetic If circle geometry is unrepresentable. (C++ {@code std::overflow_error})
+     * @throws NativeException If quota/count geometry exceeds its limit. (C++ {@code std::length_error})
+     * @throws NativeException If allocation fails. (C++ {@code std::bad_alloc})
+     * @see EnclosingCircleTrace
      */
-    public static boolean pointInPolygon(Point2D point, List<? extends Point2D> vertices) {
-        return Rosetta.asBoolean(Rosetta.call(145, point, vertices));
+    public static EnclosingCircleTrace minEnclosingCircleTrace(List<? extends Point2D> points) {
+        return Rosetta.asObject(Rosetta.call(142, points), EnclosingCircleTrace.class);
     }
 
     /**
-     * The polygon's signed area via the shoelace formula: positive for
-     * counterclockwise-ordered vertices, negative for clockwise.
+     * Capture actual containment/rebuild events of the ordinary producer.
+     * No replay. Three copies/identity units per input are pre-admitted, then one
+     * per actual test. No partial trace escapes a quota failure. History storage
+     * is proportional to admitted entries; zero disables the optional cap.
      *
-     * <p>C++: {@code double datamunge::geometry::signed_polygon_area(const std::vector<Point2D> & vertices)}
+     * <p><b>Example</b>
      *
-     * @param vertices the C++ argument {@code vertices}
-     * @return the result
+     * <pre>{@code
+     * auto t=dm::geometry::min_enclosing_circle_trace({{0,0},{2,0}});
+     * std::print("{}\n",t.captured_entries); // 8
+     * }</pre>
+     *
+     * <p>C++: {@code EnclosingCircleTrace datamunge::geometry::min_enclosing_circle_trace(std::vector<Point2D> points, std::size_t max_entries = 1000000)}
+     *
+     * @param points Nonempty finite points, retained by value in original order.
+     * @param maxEntries Capture cap, default1000000; zero disables.
+     * @return Owned actual order, events and final circle.
+     * @throws NativeError.InvalidArgument If input is empty or nonfinite. (C++ {@code std::invalid_argument})
+     * @throws NativeError.Arithmetic If circle geometry is unrepresentable. (C++ {@code std::overflow_error})
+     * @throws NativeException If quota/count geometry exceeds its limit. (C++ {@code std::length_error})
+     * @throws NativeException If allocation fails. (C++ {@code std::bad_alloc})
+     * @see EnclosingCircleTrace
      */
-    public static double signedPolygonArea(List<? extends Point2D> vertices) {
-        return Rosetta.asDouble(Rosetta.call(146, vertices));
+    public static EnclosingCircleTrace minEnclosingCircleTrace(List<? extends Point2D> points, long maxEntries) {
+        return Rosetta.asObject(Rosetta.call(142, points, maxEntries), EnclosingCircleTrace.class);
     }
 
     /**
-     * The polygon's (unsigned) area, regardless of vertex winding order.
+     * Check supplied points using the producer's radial containment tolerance.
+     * O(n) work/storage. No mutation, fitting or exact support/minimality assertion.
      *
-     * <p>C++: {@code double datamunge::geometry::polygon_area(const std::vector<Point2D> & vertices)}
+     * <p><b>Example</b>
      *
-     * @param vertices the C++ argument {@code vertices}
-     * @return the result
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::enclosing_circle_check({{1,0},1},{{0,0},{2,0}}).outside); // 0
+     * }</pre>
+     *
+     * <p>C++: {@code EnclosingCircleCheck datamunge::geometry::enclosing_circle_check(Circle circle, const std::vector<Point2D> & points)}
+     *
+     * @param circle Finite center and finite nonnegative radius.
+     * @param points Finite points, empty allowed.
+     * @return Owned original-order residuals and tolerance-aware counts.
+     * @throws NativeError.InvalidArgument If any geometry is invalid/nonfinite. (C++ {@code std::invalid_argument})
+     * @throws NativeError.Arithmetic If a residual cannot be represented as double. (C++ {@code std::overflow_error})
+     * @see Datamunge#minEnclosingCircle
      */
-    public static double polygonArea(List<? extends Point2D> vertices) {
-        return Rosetta.asDouble(Rosetta.call(147, vertices));
+    public static EnclosingCircleCheck enclosingCircleCheck(Circle circle, List<? extends Point2D> points) {
+        return Rosetta.asObject(Rosetta.call(143, circle, points), EnclosingCircleCheck.class);
+    }
+
+    /**
+     * Generate the original eighty-point normal cloud.
+     * Uses std::mt19937 seed2718281 and normal_distribution(0,2), drawing x then y.
+     * Distribution implementation can differ across standard libraries.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::enclosing_circle_demo().size()); // 80
+     * }</pre>
+     *
+     * <p>C++: {@code std::vector<Point2D> datamunge::geometry::enclosing_circle_demo()}
+     *
+     * @return Owned original80 finite coordinates.
+     * @see Datamunge#minEnclosingCircle
+     */
+    public static List<Point2D> enclosingCircleDemo() {
+        return Rosetta.asList(Rosetta.call(144), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
+    }
+
+    /**
+     * Sample a supplied circle's boundary for plotting, with a closing duplicate.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::circle_boundary({{0,0},1},4).size()); // 5
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code segments = 100}.
+     *
+     * <p>C++: {@code std::vector<Point2D> datamunge::geometry::circle_boundary(Circle circle, std::size_t segments = 100)}
+     *
+     * @param circle Finite center/nonnegative finite radius.
+     * @return Owned segments+1 points, last equal to first.
+     * @throws NativeError.InvalidArgument If circle is invalid or segment count is zero. (C++ {@code std::invalid_argument})
+     * @throws NativeException If segment count exceeds1000000. (C++ {@code std::length_error})
+     * @throws NativeError.Arithmetic If a boundary coordinate is unrepresentable. (C++ {@code std::overflow_error})
+     * @see Circle
+     */
+    public static List<Point2D> circleBoundary(Circle circle) {
+        return Rosetta.asList(Rosetta.call(145, circle), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
+    }
+
+    /**
+     * Sample a supplied circle's boundary for plotting, with a closing duplicate.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::circle_boundary({{0,0},1},4).size()); // 5
+     * }</pre>
+     *
+     * <p>C++: {@code std::vector<Point2D> datamunge::geometry::circle_boundary(Circle circle, std::size_t segments = 100)}
+     *
+     * @param circle Finite center/nonnegative finite radius.
+     * @param segments Positive segment count, default100, at most1000000.
+     * @return Owned segments+1 points, last equal to first.
+     * @throws NativeError.InvalidArgument If circle is invalid or segment count is zero. (C++ {@code std::invalid_argument})
+     * @throws NativeException If segment count exceeds1000000. (C++ {@code std::length_error})
+     * @throws NativeError.Arithmetic If a boundary coordinate is unrepresentable. (C++ {@code std::overflow_error})
+     * @see Circle
+     */
+    public static List<Point2D> circleBoundary(Circle circle, long segments) {
+        return Rosetta.asList(Rosetta.call(145, circle, segments), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
+    }
+
+    /**
+     * Construct a singleton zero-radius circle with finite-point validation.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::detail::circle_from_one_point({1,2}).radius); // 0
+     * }</pre>
+     *
+     * <p>C++: {@code Circle datamunge::geometry::detail::circle_from_one_point(const Point2D & p)}
+     *
+     * @param p Finite point.
+     * @return Owned singleton circle.
+     * @throws NativeError.InvalidArgument If p is nonfinite. (C++ {@code std::invalid_argument})
+     * @see Datamunge#minEnclosingCircle
+     */
+    public static Circle circleFromOnePoint(Point2D p) {
+        return Rosetta.asObject(Rosetta.call(146, p), Circle.class);
+    }
+
+    /**
+     * Construct a two-point diameter circle using checked wide midpoint arithmetic.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::detail::circle_from_two_points({0,0},{2,0}).radius); // 1
+     * }</pre>
+     *
+     * <p>C++: {@code Circle datamunge::geometry::detail::circle_from_two_points(const Point2D & a, const Point2D & b)}
+     *
+     * @param a First finite endpoint.
+     * @param b Second finite endpoint.
+     * @return Owned midpoint circle; duplicates give zero radius.
+     * @throws NativeError.InvalidArgument If a coordinate is nonfinite. (C++ {@code std::invalid_argument})
+     * @throws NativeError.Arithmetic If radius/center is unrepresentable. (C++ {@code std::overflow_error})
+     * @see Datamunge#minEnclosingCircle
+     */
+    public static Circle circleFromTwoPoints(Point2D a, Point2D b) {
+        return Rosetta.asObject(Rosetta.call(147, a, b), Circle.class);
+    }
+
+    /**
+     * Construct a translated circumcircle or a farthest-pair collinear diameter.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::detail::circle_from_three_points({0,0},{4,0},{0,3}).radius); // 2.5
+     * }</pre>
+     *
+     * <p>C++: {@code Circle datamunge::geometry::detail::circle_from_three_points(const Point2D & a, const Point2D & b, const Point2D & c)}
+     *
+     * @param a First finite boundary point.
+     * @param b Second finite boundary point.
+     * @param c Third finite boundary point.
+     * @return Owned checked circle through noncollinear boundary points, or collinear diameter.
+     * @throws NativeError.InvalidArgument If a coordinate is nonfinite. (C++ {@code std::invalid_argument})
+     * @throws NativeError.Arithmetic If circle arithmetic is unrepresentable. (C++ {@code std::overflow_error})
+     * @see Datamunge#minEnclosingCircle
+     */
+    public static Circle circleFromThreePoints(Point2D a, Point2D b, Point2D c) {
+        return Rosetta.asObject(Rosetta.call(148, a, b, c), Circle.class);
+    }
+
+    /**
+     * Test a point with the same tolerance used by the incremental producer.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::detail::circle_contains({{0,0},1},{1,0})); // true
+     * }</pre>
+     *
+     * <p>C++: {@code bool datamunge::geometry::detail::circle_contains(const Circle & circle, const Point2D & p)}
+     *
+     * @param circle Finite center and finite nonnegative radius.
+     * @param p Finite query point.
+     * @return Distance&lt;=radius+1e-9*max(1,radius).
+     * @throws NativeError.InvalidArgument If circle or point is invalid. (C++ {@code std::invalid_argument})
+     * @see Datamunge#enclosingCircleCheck
+     */
+    public static boolean circleContains(Circle circle, Point2D p) {
+        return Rosetta.asBoolean(Rosetta.call(149, circle, p));
     }
 
     /**
@@ -4365,7 +4552,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Point2D polygonCentroid(List<? extends Point2D> vertices) {
-        return Rosetta.asObject(Rosetta.call(148, vertices), Point2D.class);
+        return Rosetta.asObject(Rosetta.call(150, vertices), Point2D.class);
     }
 
     /**
@@ -4379,90 +4566,198 @@ public final class Datamunge {
      * @return the result
      */
     public static boolean isConvexPolygon(List<? extends Point2D> vertices) {
-        return Rosetta.asBoolean(Rosetta.call(149, vertices));
+        return Rosetta.asBoolean(Rosetta.call(151, vertices));
     }
 
     /**
-     * C++ {@code datamunge::geometry::orientation}.
+     * Return the exact orientation enum of three stored finite binary64 points.
+     * Delegates to the canonical bounded dyadic integer predicate, without epsilon or overflow-prone floating products. Constant bounded work/storage; inputs unchanged.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",int(dm::geometry::orientation({0,0},{1,0},{0,1}))); // 2
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.</li>
+     * </ul>
      *
      * <p>C++: {@code Orientation datamunge::geometry::orientation(const Point2D & a, const Point2D & b, const Point2D & c)}
      *
-     * @param a the C++ argument {@code a}
-     * @param b the C++ argument {@code b}
-     * @param c the C++ argument {@code c}
-     * @return the result
+     * @param a First finite point.
+     * @param b Second finite point.
+     * @param c Third finite point.
+     * @return Exact collinear, clockwise or counterclockwise enum.
+     * @throws NativeError.InvalidArgument Nonfinite coordinate. (C++ {@code std::invalid_argument})
+     * @see "orientation_sign"
      */
     public static Orientation orientation(Point2D a, Point2D b, Point2D c) {
-        return Rosetta.asEnum(Rosetta.call(150, a, b, c), Orientation.class);
+        return Rosetta.asEnum(Rosetta.call(152, a, b, c), Orientation.class);
     }
 
     /**
-     * C++ {@code datamunge::geometry::detail::on_segment}.
+     * Classify exact closed-segment contact and construct its unique point or overlap bounds.
+     * Evaluates four canonical exact orientation signs. Opposite nonzero signs on both baselines identify a proper crossing; zero signs use closed coordinate bounds. Collinear endpoint/point-segment cases return Point; nonzero interval overlaps return Overlap with lexicographically ordered endpoint bounds. Proper crossing coordinates use a widened quotient of exactly accumulated determinants, then convex interpolation and final double narrowing. The contact decision is exact for represented finite coordinates; a constructed interior point is approximate, not a correctly rounded rational certificate. Trace and run use the same fixed-size producing record, with no replay or dynamic history. Constant bounded work/storage, no shared state; borrowed inputs unchanged.
      *
-     * <p>C++: {@code bool datamunge::geometry::detail::on_segment(const Point2D & p, const Point2D & q, const Point2D & r)}
+     * <p><b>Example</b>
      *
-     * @param p the C++ argument {@code p}
-     * @param q the C++ argument {@code q}
-     * @param r the C++ argument {@code r}
-     * @return the result
+     * <pre>{@code
+     * auto t=dm::geometry::segment_intersection_run({0,0},{2,2},{0,2},{2,0});
+     * std::print("{} {} {}\n",int(t.contact),t.first.x,t.first.y); // 1 1 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.</li>
+     * </ul>
+     *
+     * <p>C++: {@code SegmentIntersectionRun datamunge::geometry::segment_intersection_run(const Point2D & p, const Point2D & q, const Point2D & r, const Point2D & s)}
+     *
+     * @param p First segment start.
+     * @param q First segment end.
+     * @param r Second segment start.
+     * @param s Second segment end.
+     * @return Owned exact contact, actual predicates, and approximate point/exact overlap endpoint coordinates.
+     * @throws NativeError.InvalidArgument Nonfinite coordinate. (C++ {@code std::invalid_argument})
+     * @throws NativeError.Arithmetic A nonzero construction quotient or final point is outside the finite represented range. (C++ {@code std::overflow_error})
+     * @see Datamunge#segmentsIntersect
+     * @see "cross_difference_ratio"
      */
-    public static boolean onSegment(Point2D p, Point2D q, Point2D r) {
-        return Rosetta.asBoolean(Rosetta.call(151, p, q, r));
+    public static SegmentIntersectionRun segmentIntersectionRun(Point2D p, Point2D q, Point2D r, Point2D s) {
+        return Rosetta.asObject(Rosetta.call(153, p, q, r, s), SegmentIntersectionRun.class);
     }
 
     /**
-     * True if segments p1-q1 and p2-q2 intersect (including touching at an endpoint, or
-     * overlapping collinear segments) -- the standard CLRS-style orientation-based test.
+     * Classify exact closed-segment contact and construct its unique point or overlap bounds.
+     * Evaluates four canonical exact orientation signs. Opposite nonzero signs on both baselines identify a proper crossing; zero signs use closed coordinate bounds. Collinear endpoint/point-segment cases return Point; nonzero interval overlaps return Overlap with lexicographically ordered endpoint bounds. Proper crossing coordinates use a widened quotient of exactly accumulated determinants, then convex interpolation and final double narrowing. The contact decision is exact for represented finite coordinates; a constructed interior point is approximate, not a correctly rounded rational certificate. Trace and run use the same fixed-size producing record, with no replay or dynamic history. Constant bounded work/storage, no shared state; borrowed inputs unchanged.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto t=dm::geometry::segment_intersection_trace({0,0},{2,2},{0,2},{2,0});
+     * std::print("{} {} {}\n",int(t.contact),t.first.x,t.first.y); // 1 1 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.</li>
+     * </ul>
+     *
+     * <p>C++: {@code SegmentIntersectionRun datamunge::geometry::segment_intersection_trace(const Point2D & p, const Point2D & q, const Point2D & r, const Point2D & s)}
+     *
+     * @param p First segment start.
+     * @param q First segment end.
+     * @param r Second segment start.
+     * @param s Second segment end.
+     * @return Owned exact contact, actual predicates, and approximate point/exact overlap endpoint coordinates.
+     * @throws NativeError.InvalidArgument Nonfinite coordinate. (C++ {@code std::invalid_argument})
+     * @throws NativeError.Arithmetic A nonzero construction quotient or final point is outside the finite represented range. (C++ {@code std::overflow_error})
+     * @see Datamunge#segmentsIntersect
+     * @see "cross_difference_ratio"
+     */
+    public static SegmentIntersectionRun segmentIntersectionTrace(Point2D p, Point2D q, Point2D r, Point2D s) {
+        return Rosetta.asObject(Rosetta.call(154, p, q, r, s), SegmentIntersectionRun.class);
+    }
+
+    /**
+     * Decide exact nonempty closed-segment contact through the preserved signature.
+     * Uses the same four-sign classifier without constructing any approximate coordinates; endpoint touching, collinear overlap and zero-length-segment contact are included. Constant bounded work/storage; no epsilon.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::segments_intersect({0,0},{2,0},{2,0},{3,0})); // true
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.</li>
+     * </ul>
      *
      * <p>C++: {@code bool datamunge::geometry::segments_intersect(const Point2D & p1, const Point2D & q1, const Point2D & p2, const Point2D & q2)}
      *
-     * @param p1 the C++ argument {@code p1}
-     * @param q1 the C++ argument {@code q1}
-     * @param p2 the C++ argument {@code p2}
-     * @param q2 the C++ argument {@code q2}
-     * @return the result
+     * @param p1 First segment start.
+     * @param q1 First segment end.
+     * @param p2 Second segment start.
+     * @param q2 Second segment end.
+     * @return True exactly when the represented closed segments have nonempty intersection.
+     * @throws NativeError.InvalidArgument Any nonfinite coordinate. (C++ {@code std::invalid_argument})
+     * @see Datamunge#segmentIntersectionRun
      */
     public static boolean segmentsIntersect(Point2D p1, Point2D q1, Point2D p2, Point2D q2) {
-        return Rosetta.asBoolean(Rosetta.call(152, p1, q1, p2, q2));
+        return Rosetta.asBoolean(Rosetta.call(155, p1, q1, p2, q2));
     }
 
     /**
-     * The intersection point of INFINITE lines through (p1, p2) and through (p3, p4), if
-     * one exists (writes it to {@code out} and returns true) -- false for parallel or
-     * (exactly) coincident lines. Unlike segments_intersect(), this treats both inputs as
-     * unbounded lines, not segments.
+     * Construct the approximate unique intersection of two infinite supporting lines.
+     * Uses exact determinant parallelism and a widened exact-determinant quotient before final coordinate construction. Returns false for parallel, coincident or degenerate supporting lines, even when finite segments overlap. Does not restrict line parameters to [0,1]. On false/error leaves out unchanged. Constructed coordinates are approximate and must be finite doubles; classification is exact for represented inputs. Constant bounded work/storage.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * dm::geometry::Point2D out;bool ok=dm::geometry::line_intersection_point({0,0},{2,2},{0,2},{2,0},out);
+     * std::print("{} {}\n",ok,out.x); // true 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.</li>
+     * </ul>
      *
      * <p>C++: {@code bool datamunge::geometry::line_intersection_point(const Point2D & p1, const Point2D & p2, const Point2D & p3, const Point2D & p4, Point2D & out)}
      *
-     * @param p1 the C++ argument {@code p1}
-     * @param p2 the C++ argument {@code p2}
-     * @param p3 the C++ argument {@code p3}
-     * @param p4 the C++ argument {@code p4}
-     * @param out the C++ argument {@code out}
-     * @return the result
+     * @param p1 First line first point.
+     * @param p2 First line second point.
+     * @param p3 Second line first point.
+     * @param p4 Second line second point.
+     * @param out Borrowed output, assigned only on successful construction.
+     * @return True when a finite approximate unique intersection was constructed.
+     * @throws NativeError.InvalidArgument Nonfinite coordinate. (C++ {@code std::invalid_argument})
+     * @throws NativeError.Arithmetic Nonzero quotient or final coordinate exceeds finite represented range. (C++ {@code std::overflow_error})
+     * @see Datamunge#segmentIntersectionPoint
      */
     public static boolean lineIntersectionPoint(Point2D p1, Point2D p2, Point2D p3, Point2D p4, Point2D out) {
-        return Rosetta.asBoolean(Rosetta.call(153, p1, p2, p3, p4, out));
+        return Rosetta.asBoolean(Rosetta.call(156, p1, p2, p3, p4, out));
     }
 
     /**
-     * The (single) intersection point of segments p1-q1 and p2-q2, if one exists (writes
-     * it to {@code out} and returns true). Returns false whenever segments_intersect() would
-     * (non-intersecting segments) AND for the collinear-overlapping case that
-     * segments_intersect() reports as true -- there, infinitely many points satisfy the
-     * intersection, so no single Point2D can represent it.
+     * Construct the unique point of closed-segment contact through the preserved signature.
+     * Returns false for disjoint or nonzero-overlap intersections and leaves out unchanged. Correctly returns true for a single collinear endpoint or zero-length contact, fixing the historical determinant-zero shortcut. Proper crossing construction is approximate after exact classification. Constant bounded work/storage.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * dm::geometry::Point2D out;bool ok=dm::geometry::segment_intersection_point({0,0},{2,0},{2,0},{3,0},out);
+     * std::print("{} {}\n",ok,out.x); // true 2
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.</li>
+     * </ul>
      *
      * <p>C++: {@code bool datamunge::geometry::segment_intersection_point(const Point2D & p1, const Point2D & q1, const Point2D & p2, const Point2D & q2, Point2D & out)}
      *
-     * @param p1 the C++ argument {@code p1}
-     * @param q1 the C++ argument {@code q1}
-     * @param p2 the C++ argument {@code p2}
-     * @param q2 the C++ argument {@code q2}
-     * @param out the C++ argument {@code out}
-     * @return the result
+     * @param p1 First segment start.
+     * @param q1 First segment end.
+     * @param p2 Second segment start.
+     * @param q2 Second segment end.
+     * @param out Borrowed output, assigned only for unique-point success.
+     * @return True exactly for a successfully constructed unique-point contact.
+     * @throws NativeError.InvalidArgument Nonfinite coordinate. (C++ {@code std::invalid_argument})
+     * @throws NativeError.Arithmetic Construction quotient or final point outside finite represented range. (C++ {@code std::overflow_error})
+     * @see Datamunge#segmentIntersectionRun
      */
     public static boolean segmentIntersectionPoint(Point2D p1, Point2D q1, Point2D p2, Point2D q2, Point2D out) {
-        return Rosetta.asBoolean(Rosetta.call(154, p1, q1, p2, q2, out));
+        return Rosetta.asBoolean(Rosetta.call(157, p1, q1, p2, q2, out));
     }
 
     /**
@@ -4476,7 +4771,7 @@ public final class Datamunge {
      * @return the result
      */
     public static boolean insideClipEdge(Point2D p, Point2D edgeA, Point2D edgeB) {
-        return Rosetta.asBoolean(Rosetta.call(155, p, edgeA, edgeB));
+        return Rosetta.asBoolean(Rosetta.call(158, p, edgeA, edgeB));
     }
 
     /**
@@ -4495,82 +4790,352 @@ public final class Datamunge {
      * @return the result
      */
     public static List<Point2D> clipPolygon(List<? extends Point2D> subject, List<? extends Point2D> clip) {
-        return Rosetta.asList(Rosetta.call(156, subject, clip), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
+        return Rosetta.asList(Rosetta.call(159, subject, clip), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
     }
 
     /**
-     * C++ {@code datamunge::geometry::detail::point_in_triangle}.
+     * Legacy unvalidated double-sign triangle containment primitive; robust triangulation uses exact signs.
      *
      * <p>C++: {@code bool datamunge::geometry::detail::point_in_triangle(const Point2D & p, const Point2D & a, const Point2D & b, const Point2D & c)}
      *
-     * @param p the C++ argument {@code p}
-     * @param a the C++ argument {@code a}
-     * @param b the C++ argument {@code b}
-     * @param c the C++ argument {@code c}
-     * @return the result
+     * @param p Query point.
+     * @param a First triangle vertex.
+     * @param b Second triangle vertex.
+     * @param c Third triangle vertex.
+     * @return Original rounded-sign closed-triangle test, without finite or degeneracy guarantees.
      */
     public static boolean pointInTriangle(Point2D p, Point2D a, Point2D b, Point2D c) {
-        return Rosetta.asBoolean(Rosetta.call(157, p, a, b, c));
+        return Rosetta.asBoolean(Rosetta.call(160, p, a, b, c));
     }
 
     /**
-     * Triangulates a SIMPLE polygon (convex or not, but not self-intersecting) by ear
-     * clipping: repeatedly finds a "ear" -- a convex vertex whose neighbor-triangle
-     * contains no other polygon vertex -- clips it off as one output triangle, and
-     * repeats on the remaining (n-1)-vertex polygon. O(n^3) worst case (each of the O(n)
-     * clipped ears requires an O(n) scan to verify, each vertex check O(1)) -- unlike
-     * delaunay_triangulation() (which only sees an unordered point SET), this respects
-     * the polygon's actual boundary, so it correctly handles concave (non-convex) shapes.
-     * Every triangle's vertices are indices into {@code polygon}. Works for any winding order
-     * (detects and internally corrects clockwise input). Returns empty for fewer than 3
-     * vertices; a triangle input returns itself unchanged.
+     * Triangulate a finite simple polygon using exact orientation-based ear decisions.
+     * Rejects duplicate vertices, zero area, overlapping adjacent edges and every
+     * nonadjacent edge intersection/touch. A repeated closing vertex is a duplicate.
+     * Collinear forward boundary vertices are allowed. Uses the exact turn at the
+     * lexicographically least vertex for simple-polygon winding, avoiding area
+     * cancellation. O(n^2) validation and O(n^3) worst-case ear search, O(n) working
+     * storage. n&lt;3 returns empty after finite validation. For n=3 the historical
+     * vertex order is retained; larger clockwise rings are reversed internally.
+     * Input is borrowed unchanged; no references or mutable global state survive.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::triangulate_polygon({{0,0},{2,0},{2,2},{0,2}}).size()); // 2
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>D. Eberly, Triangulation by Ear Clipping, https://www.geometrictools.com/Documentation/TriangulationByEarClipping.pdf .
+     * This implementation uses exact finite-binary64 orientation predicates.</li>
+     * </ul>
      *
      * <p>C++: {@code std::vector<Triangle> datamunge::geometry::triangulate_polygon(const std::vector<Point2D> & polygon)}
      *
-     * @param polygon the C++ argument {@code polygon}
-     * @return the result
+     * @param polygon Finite simple boundary in either winding, without duplicate closing vertex.
+     * @return Owned original-index triangles; valid n&gt;=3 produces exactly n-2.
+     * @throws NativeError.InvalidArgument If coordinates or polygon geometry are invalid. (C++ {@code std::invalid_argument})
+     * @throws NativeException If default predicate policy or representable storage is exceeded. (C++ {@code std::length_error})
+     * @throws NativeException If exact ear search cannot finish a validated polygon. (C++ {@code std::runtime_error})
      */
     public static List<Triangle> triangulatePolygon(List<? extends Point2D> polygon) {
-        return Rosetta.asList(Rosetta.call(158, polygon), rosettaV0 -> Rosetta.asObject(rosettaV0, Triangle.class));
+        return Rosetta.asList(Rosetta.call(161, polygon), rosettaV0 -> Rosetta.asObject(rosettaV0, Triangle.class));
     }
 
     /**
-     * The diameter of a point set: the farthest pair of points, by Euclidean distance.
-     * The farthest pair is always a pair of convex hull vertices, so this computes the
-     * hull first (convex_hull()) and then searches only among its (typically far fewer)
-     * vertices -- brute-force O(h^2) over the hull rather than the classical O(h)
-     * two-pointer rotating-calipers walk, the same "correct and simple over asymptotically
-     * optimal" tradeoff this module already makes for closest_pair(). Throws
-     * std::invalid_argument for fewer than 2 distinct points.
+     * Execute checked ear clipping and return selected actual operation counts.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::triangulate_polygon_run({{0,0},{1,0},{0,1}}).triangles.size()); // 1
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code options = default}.
+     *
+     * <p>C++: {@code PolygonTriangulationRun datamunge::geometry::triangulate_polygon_run(const std::vector<Point2D> & polygon, PolygonTriangulationOptions options = {})}
+     *
+     * @param polygon Complete finite simple boundary, unchanged.
+     * @return Owned triangles and actual predicate/candidate counts.
+     * @throws NativeError.InvalidArgument If coordinates or geometry are invalid. (C++ {@code std::invalid_argument})
+     * @throws NativeException If predicate policy or storage is exceeded. (C++ {@code std::length_error})
+     * @throws NativeException If validated ear search cannot finish. (C++ {@code std::runtime_error})
+     */
+    public static PolygonTriangulationRun triangulatePolygonRun(List<? extends Point2D> polygon) {
+        return Rosetta.asObject(Rosetta.call(162, polygon), PolygonTriangulationRun.class);
+    }
+
+    /**
+     * Execute checked ear clipping and return selected actual operation counts.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::triangulate_polygon_run({{0,0},{1,0},{0,1}}).triangles.size()); // 1
+     * }</pre>
+     *
+     * <p>C++: {@code PolygonTriangulationRun datamunge::geometry::triangulate_polygon_run(const std::vector<Point2D> & polygon, PolygonTriangulationOptions options = {})}
+     *
+     * @param polygon Complete finite simple boundary, unchanged.
+     * @param options Predicate/history policies; history cap is unused without capture.
+     * @return Owned triangles and actual predicate/candidate counts.
+     * @throws NativeError.InvalidArgument If coordinates or geometry are invalid. (C++ {@code std::invalid_argument})
+     * @throws NativeException If predicate policy or storage is exceeded. (C++ {@code std::length_error})
+     * @throws NativeException If validated ear search cannot finish. (C++ {@code std::runtime_error})
+     */
+    public static PolygonTriangulationRun triangulatePolygonRun(List<? extends Point2D> polygon, PolygonTriangulationOptions options) {
+        return Rosetta.asObject(Rosetta.call(162, polygon, options), PolygonTriangulationRun.class);
+    }
+
+    /**
+     * Observe actual ear tests and post-erasure rings from the shared producer.
+     * History can grow quadratically in candidate records plus ring copies;
+     * limits count logical records/ids, not allocator overhead or peak bytes.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::triangulate_polygon_trace({{0,0},{2,0},{2,2},{0,2}}).clips.size()); // 1
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code options = default}.
+     *
+     * <p>C++: {@code PolygonTriangulationTrace datamunge::geometry::triangulate_polygon_trace(const std::vector<Point2D> & polygon, PolygonTriangulationOptions options = {})}
+     *
+     * @param polygon Complete finite simple boundary, unchanged.
+     * @return Owned output, actual candidates and actual post-clip rings.
+     * @throws NativeError.InvalidArgument If coordinates or geometry are invalid. (C++ {@code std::invalid_argument})
+     * @throws NativeException If predicate/history policy or storage is exceeded. (C++ {@code std::length_error})
+     * @throws NativeException If validated ear search cannot finish. (C++ {@code std::runtime_error})
+     */
+    public static PolygonTriangulationTrace triangulatePolygonTrace(List<? extends Point2D> polygon) {
+        return Rosetta.asObject(Rosetta.call(163, polygon), PolygonTriangulationTrace.class);
+    }
+
+    /**
+     * Observe actual ear tests and post-erasure rings from the shared producer.
+     * History can grow quadratically in candidate records plus ring copies;
+     * limits count logical records/ids, not allocator overhead or peak bytes.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::triangulate_polygon_trace({{0,0},{2,0},{2,2},{0,2}}).clips.size()); // 1
+     * }</pre>
+     *
+     * <p>C++: {@code PolygonTriangulationTrace datamunge::geometry::triangulate_polygon_trace(const std::vector<Point2D> & polygon, PolygonTriangulationOptions options = {})}
+     *
+     * @param polygon Complete finite simple boundary, unchanged.
+     * @param options Predicate and retained-entry policies, checked at actual call/copy sites.
+     * @return Owned output, actual candidates and actual post-clip rings.
+     * @throws NativeError.InvalidArgument If coordinates or geometry are invalid. (C++ {@code std::invalid_argument})
+     * @throws NativeException If predicate/history policy or storage is exceeded. (C++ {@code std::length_error})
+     * @throws NativeException If validated ear search cannot finish. (C++ {@code std::runtime_error})
+     */
+    public static PolygonTriangulationTrace triangulatePolygonTrace(List<? extends Point2D> polygon, PolygonTriangulationOptions options) {
+        return Rosetta.asObject(Rosetta.call(163, polygon, options), PolygonTriangulationTrace.class);
+    }
+
+    /**
+     * Find the farthest hull pair using actual rotating antipodes.
+     * Computes the canonical exact-orientation convex hull first, then advances a CCW antipodal pointer while the next point has strictly greater baseline area, using cross_difference_sign() without rounded cross-product subtraction. Tests both edge endpoints against the current antipode; equal areas also test the next antipode. Two-point/collinear hulls need one pair test. Distance uses widened hypot and narrows only the final finite scalar. Ties retain the first encountered represented distance, so an equally far pair can differ from the historical exhaustive scan. Hull O(N log N), caliper walk O(H) area/pair tests plus the exact predicate constant; working/output O(N+H), optional O(H) events. Complete finite inputs required; at least two distinct points. Inputs unchanged and results owned. Counters exclude hull construction/validation and predicate internal arithmetic.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto r=dm::geometry::polygon_diameter_run({{0,0},{3,0},{3,4},{0,4}});
+     * std::print("{}\n",r.result.distance); // 5
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Toussaint (1983), Solving geometric problems with the rotating calipers, https://www-cgrl.cs.mcgill.ca/~godfried/publications/calipers.pdf.</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code options = default}.
+     *
+     * <p>C++: {@code DiameterRun datamunge::geometry::polygon_diameter_run(const std::vector<Point2D> & points, const DiameterOptions & options = {})}
+     *
+     * @param points Complete finite planar points; duplicate/interior points allowed.
+     * @return Owned canonical hull, actual farthest pair and selected pointer work.
+     * @throws NativeError.InvalidArgument Nonfinite or fewer than two distinct points. (C++ {@code std::invalid_argument})
+     * @throws NativeException Input, actual event, history or capacity policy exceeded. (C++ {@code std::length_error})
+     * @throws NativeError.Arithmetic Farthest distance cannot be represented as finite double. (C++ {@code std::overflow_error})
+     * @see Datamunge#polygonDiameter
+     * @see "cross_difference_sign"
+     */
+    public static DiameterRun polygonDiameterRun(List<? extends Point2D> points) {
+        return Rosetta.asObject(Rosetta.call(164, points), DiameterRun.class);
+    }
+
+    /**
+     * Find the farthest hull pair using actual rotating antipodes.
+     * Computes the canonical exact-orientation convex hull first, then advances a CCW antipodal pointer while the next point has strictly greater baseline area, using cross_difference_sign() without rounded cross-product subtraction. Tests both edge endpoints against the current antipode; equal areas also test the next antipode. Two-point/collinear hulls need one pair test. Distance uses widened hypot and narrows only the final finite scalar. Ties retain the first encountered represented distance, so an equally far pair can differ from the historical exhaustive scan. Hull O(N log N), caliper walk O(H) area/pair tests plus the exact predicate constant; working/output O(N+H), optional O(H) events. Complete finite inputs required; at least two distinct points. Inputs unchanged and results owned. Counters exclude hull construction/validation and predicate internal arithmetic.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto r=dm::geometry::polygon_diameter_run({{0,0},{3,0},{3,4},{0,4}});
+     * std::print("{}\n",r.result.distance); // 5
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Toussaint (1983), Solving geometric problems with the rotating calipers, https://www-cgrl.cs.mcgill.ca/~godfried/publications/calipers.pdf.</li>
+     * </ul>
+     *
+     * <p>C++: {@code DiameterRun datamunge::geometry::polygon_diameter_run(const std::vector<Point2D> & points, const DiameterOptions & options = {})}
+     *
+     * @param points Complete finite planar points; duplicate/interior points allowed.
+     * @param options Input, actual-event and retained-event bounds.
+     * @return Owned canonical hull, actual farthest pair and selected pointer work.
+     * @throws NativeError.InvalidArgument Nonfinite or fewer than two distinct points. (C++ {@code std::invalid_argument})
+     * @throws NativeException Input, actual event, history or capacity policy exceeded. (C++ {@code std::length_error})
+     * @throws NativeError.Arithmetic Farthest distance cannot be represented as finite double. (C++ {@code std::overflow_error})
+     * @see Datamunge#polygonDiameter
+     * @see "cross_difference_sign"
+     */
+    public static DiameterRun polygonDiameterRun(List<? extends Point2D> points, DiameterOptions options) {
+        return Rosetta.asObject(Rosetta.call(164, points, options), DiameterRun.class);
+    }
+
+    /**
+     * Find the farthest hull pair using actual rotating antipodes and retain their events.
+     * Computes the canonical exact-orientation convex hull first, then advances a CCW antipodal pointer while the next point has strictly greater baseline area, using cross_difference_sign() without rounded cross-product subtraction. Tests both edge endpoints against the current antipode; equal areas also test the next antipode. Two-point/collinear hulls need one pair test. Distance uses widened hypot and narrows only the final finite scalar. Ties retain the first encountered represented distance, so an equally far pair can differ from the historical exhaustive scan. Hull O(N log N), caliper walk O(H) area/pair tests plus the exact predicate constant; working/output O(N+H), optional O(H) events. Complete finite inputs required; at least two distinct points. Inputs unchanged and results owned. Counters exclude hull construction/validation and predicate internal arithmetic.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto r=dm::geometry::polygon_diameter_trace({{0,0},{3,0},{3,4},{0,4}});
+     * std::print("{}\n",r.result.distance); // 5
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Toussaint (1983), Solving geometric problems with the rotating calipers, https://www-cgrl.cs.mcgill.ca/~godfried/publications/calipers.pdf.</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code options = default}.
+     *
+     * <p>C++: {@code DiameterRun datamunge::geometry::polygon_diameter_trace(const std::vector<Point2D> & points, const DiameterOptions & options = {})}
+     *
+     * @param points Complete finite planar points; duplicate/interior points allowed.
+     * @return Owned canonical hull, actual farthest pair and selected pointer work.
+     * @throws NativeError.InvalidArgument Nonfinite or fewer than two distinct points. (C++ {@code std::invalid_argument})
+     * @throws NativeException Input, actual event, history or capacity policy exceeded. (C++ {@code std::length_error})
+     * @throws NativeError.Arithmetic Farthest distance cannot be represented as finite double. (C++ {@code std::overflow_error})
+     * @see Datamunge#polygonDiameter
+     * @see "cross_difference_sign"
+     */
+    public static DiameterRun polygonDiameterTrace(List<? extends Point2D> points) {
+        return Rosetta.asObject(Rosetta.call(165, points), DiameterRun.class);
+    }
+
+    /**
+     * Find the farthest hull pair using actual rotating antipodes and retain their events.
+     * Computes the canonical exact-orientation convex hull first, then advances a CCW antipodal pointer while the next point has strictly greater baseline area, using cross_difference_sign() without rounded cross-product subtraction. Tests both edge endpoints against the current antipode; equal areas also test the next antipode. Two-point/collinear hulls need one pair test. Distance uses widened hypot and narrows only the final finite scalar. Ties retain the first encountered represented distance, so an equally far pair can differ from the historical exhaustive scan. Hull O(N log N), caliper walk O(H) area/pair tests plus the exact predicate constant; working/output O(N+H), optional O(H) events. Complete finite inputs required; at least two distinct points. Inputs unchanged and results owned. Counters exclude hull construction/validation and predicate internal arithmetic.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto r=dm::geometry::polygon_diameter_trace({{0,0},{3,0},{3,4},{0,4}});
+     * std::print("{}\n",r.result.distance); // 5
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Toussaint (1983), Solving geometric problems with the rotating calipers, https://www-cgrl.cs.mcgill.ca/~godfried/publications/calipers.pdf.</li>
+     * </ul>
+     *
+     * <p>C++: {@code DiameterRun datamunge::geometry::polygon_diameter_trace(const std::vector<Point2D> & points, const DiameterOptions & options = {})}
+     *
+     * @param points Complete finite planar points; duplicate/interior points allowed.
+     * @param options Input, actual-event and retained-event bounds.
+     * @return Owned canonical hull, actual farthest pair and selected pointer work.
+     * @throws NativeError.InvalidArgument Nonfinite or fewer than two distinct points. (C++ {@code std::invalid_argument})
+     * @throws NativeException Input, actual event, history or capacity policy exceeded. (C++ {@code std::length_error})
+     * @throws NativeError.Arithmetic Farthest distance cannot be represented as finite double. (C++ {@code std::overflow_error})
+     * @see Datamunge#polygonDiameter
+     * @see "cross_difference_sign"
+     */
+    public static DiameterRun polygonDiameterTrace(List<? extends Point2D> points, DiameterOptions options) {
+        return Rosetta.asObject(Rosetta.call(165, points, options), DiameterRun.class);
+    }
+
+    /**
+     * Return the actual farthest pair through the preserved diameter signature.
+     * Uses the shared checked O(H) rotating antipodes instead of the former O(H^2) exhaustive pair scan. Retains any valid farthest pair; default execution policies apply.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::polygon_diameter({{0,0},{3,4}}).distance); // 5
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Toussaint (1983), Solving geometric problems with the rotating calipers, https://www-cgrl.cs.mcgill.ca/~godfried/publications/calipers.pdf.</li>
+     * </ul>
      *
      * <p>C++: {@code DiameterResult datamunge::geometry::polygon_diameter(const std::vector<Point2D> & points)}
      *
-     * @param points the C++ argument {@code points}
-     * @return the result
+     * @param points Complete finite points with at least two distinct locations.
+     * @return Owned endpoints and finite Euclidean diameter.
+     * @throws NativeError.InvalidArgument Invalid/degenerate input. (C++ {@code std::invalid_argument})
+     * @throws NativeException Default policy exceeded. (C++ {@code std::length_error})
+     * @throws NativeError.Arithmetic Unrepresentable distance. (C++ {@code std::overflow_error})
+     * @see Datamunge#polygonDiameterRun
      */
     public static DiameterResult polygonDiameter(List<? extends Point2D> points) {
-        return Rosetta.asObject(Rosetta.call(159, points), DiameterResult.class);
+        return Rosetta.asObject(Rosetta.call(166, points), DiameterResult.class);
     }
 
     /**
-     * The minimum-AREA bounding rectangle of a point set (not necessarily axis-aligned).
-     * By a classical theorem, the optimal rectangle always has one side collinear with a
-     * convex hull edge -- so this computes the hull, then for each hull edge, measures the
-     * bounding rectangle aligned with that edge's direction (projecting every hull point
-     * onto the edge direction and its perpendicular), keeping the smallest-area result.
-     * O(h^2) (h = hull size): the classical rotating-calipers formulation does this in
-     * O(h) via incrementally-advanced support points, but re-projecting from scratch for
-     * every edge is far simpler to get right and, again, this module's established
-     * complexity/simplicity tradeoff. Throws std::invalid_argument if the hull has fewer
-     * than 3 vertices (no well-defined minimum-area rectangle for a degenerate point set).
+     * Generate the original fifty-point Gaussian diameter fixture in the canonical library.
+     * Uses mt19937(seed31337), one standard-normal distribution, then x=3<i>next and y=2</i>next in original order. Distribution realization follows the C++ standard-library implementation; it is a controlled synthetic input, not a real-data sample.
      *
-     * <p>C++: {@code MinimumBoundingRectangle datamunge::geometry::minimum_bounding_rectangle(const std::vector<Point2D> & points)}
+     * <p><b>Example</b>
      *
-     * @param points the C++ argument {@code points}
-     * @return the result
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::diameter_example_cloud().size()); // 50
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code seed = 31337}.
+     *
+     * <p>C++: {@code std::vector<Point2D> datamunge::geometry::diameter_example_cloud(unsigned int seed = 31337)}
+     *
+     * @return Owned original50 planar observations.
+     * @see Datamunge#polygonDiameterTrace
      */
-    public static MinimumBoundingRectangle minimumBoundingRectangle(List<? extends Point2D> points) {
-        return Rosetta.asObject(Rosetta.call(160, points), MinimumBoundingRectangle.class);
+    public static List<Point2D> diameterExampleCloud() {
+        return Rosetta.asList(Rosetta.call(167), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
+    }
+
+    /**
+     * Generate the original fifty-point Gaussian diameter fixture in the canonical library.
+     * Uses mt19937(seed31337), one standard-normal distribution, then x=3<i>next and y=2</i>next in original order. Distribution realization follows the C++ standard-library implementation; it is a controlled synthetic input, not a real-data sample.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::diameter_example_cloud().size()); // 50
+     * }</pre>
+     *
+     * <p>C++: {@code std::vector<Point2D> datamunge::geometry::diameter_example_cloud(unsigned int seed = 31337)}
+     *
+     * @param seed MT seed, default31337.
+     * @return Owned original50 planar observations.
+     * @see Datamunge#polygonDiameterTrace
+     */
+    public static List<Point2D> diameterExampleCloud(long seed) {
+        return Rosetta.asList(Rosetta.call(167, seed), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
     }
 
     /**
@@ -4584,7 +5149,7 @@ public final class Datamunge {
      * @return the result
      */
     public static double pointToLineDistance(Point2D p, Point2D a, Point2D b) {
-        return Rosetta.asDouble(Rosetta.call(161, p, a, b));
+        return Rosetta.asDouble(Rosetta.call(168, p, a, b));
     }
 
     /**
@@ -4600,7 +5165,7 @@ public final class Datamunge {
      * @return the result
      */
     public static List<Point2D> simplifyPolyline(List<? extends Point2D> points, double epsilon) {
-        return Rosetta.asList(Rosetta.call(162, points, epsilon), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
+        return Rosetta.asList(Rosetta.call(169, points, epsilon), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
     }
 
     /**
@@ -4614,7 +5179,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Point2D circumcenter(Point2D a, Point2D b, Point2D c) {
-        return Rosetta.asObject(Rosetta.call(163, a, b, c), Point2D.class);
+        return Rosetta.asObject(Rosetta.call(170, a, b, c), Point2D.class);
     }
 
     /**
@@ -4629,7 +5194,7 @@ public final class Datamunge {
      * @return the result
      */
     public static VoronoiDiagram voronoiDiagram(List<? extends Point2D> points) {
-        return Rosetta.asObject(Rosetta.call(164, points), VoronoiDiagram.class);
+        return Rosetta.asObject(Rosetta.call(171, points), VoronoiDiagram.class);
     }
 
     /**
@@ -4645,7 +5210,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image readBmp(String path) {
-        return Rosetta.asObject(Rosetta.call(165, path), Image.class);
+        return Rosetta.asObject(Rosetta.call(172, path), Image.class);
     }
 
     /**
@@ -4659,7 +5224,7 @@ public final class Datamunge {
      * @param path the C++ argument {@code path}
      */
     public static void writeBmp(Image img, String path) {
-        Rosetta.call(166, img, path);
+        Rosetta.call(173, img, path);
     }
 
     /**
@@ -4673,7 +5238,7 @@ public final class Datamunge {
      * @param color the C++ argument {@code color}
      */
     public static void setPixelClipped(Image img, int x, int y, Pixel color) {
-        Rosetta.call(167, img, x, y, color);
+        Rosetta.call(174, img, x, y, color);
     }
 
     /**
@@ -4688,7 +5253,7 @@ public final class Datamunge {
      * @param thickness the C++ argument {@code thickness}
      */
     public static void stamp(Image img, int cx, int cy, Pixel color, int thickness) {
-        Rosetta.call(168, img, cx, cy, color, thickness);
+        Rosetta.call(175, img, cx, cy, color, thickness);
     }
 
     /**
@@ -4711,7 +5276,7 @@ public final class Datamunge {
      * @param color the C++ argument {@code color}
      */
     public static void drawLine(Image img, int x0, int y0, int x1, int y1, Pixel color) {
-        Rosetta.call(169, img, x0, y0, x1, y1, color);
+        Rosetta.call(176, img, x0, y0, x1, y1, color);
     }
 
     /**
@@ -4733,7 +5298,7 @@ public final class Datamunge {
      * @param thickness the C++ argument {@code thickness}
      */
     public static void drawLine(Image img, int x0, int y0, int x1, int y1, Pixel color, int thickness) {
-        Rosetta.call(169, img, x0, y0, x1, y1, color, thickness);
+        Rosetta.call(176, img, x0, y0, x1, y1, color, thickness);
     }
 
     /**
@@ -4752,7 +5317,7 @@ public final class Datamunge {
      * @param color the C++ argument {@code color}
      */
     public static void drawRectangle(Image img, int x0, int y0, int x1, int y1, Pixel color) {
-        Rosetta.call(170, img, x0, y0, x1, y1, color);
+        Rosetta.call(177, img, x0, y0, x1, y1, color);
     }
 
     /**
@@ -4770,7 +5335,7 @@ public final class Datamunge {
      * @param filled the C++ argument {@code filled}
      */
     public static void drawRectangle(Image img, int x0, int y0, int x1, int y1, Pixel color, boolean filled) {
-        Rosetta.call(170, img, x0, y0, x1, y1, color, filled);
+        Rosetta.call(177, img, x0, y0, x1, y1, color, filled);
     }
 
     /**
@@ -4789,7 +5354,7 @@ public final class Datamunge {
      * @param color the C++ argument {@code color}
      */
     public static void drawCircle(Image img, int cx, int cy, int radius, Pixel color) {
-        Rosetta.call(171, img, cx, cy, radius, color);
+        Rosetta.call(178, img, cx, cy, radius, color);
     }
 
     /**
@@ -4807,7 +5372,7 @@ public final class Datamunge {
      * @param filled the C++ argument {@code filled}
      */
     public static void drawCircle(Image img, int cx, int cy, int radius, Pixel color, boolean filled) {
-        Rosetta.call(171, img, cx, cy, radius, color, filled);
+        Rosetta.call(178, img, cx, cy, radius, color, filled);
     }
 
     /**
@@ -4825,7 +5390,7 @@ public final class Datamunge {
      * @param color the C++ argument {@code color}
      */
     public static void drawPolygon(Image img, List<Pair<Integer, Integer>> points, Pixel color) {
-        Rosetta.call(172, img, points, color);
+        Rosetta.call(179, img, points, color);
     }
 
     /**
@@ -4842,7 +5407,7 @@ public final class Datamunge {
      * @param filled the C++ argument {@code filled}
      */
     public static void drawPolygon(Image img, List<Pair<Integer, Integer>> points, Pixel color, boolean filled) {
-        Rosetta.call(172, img, points, color, filled);
+        Rosetta.call(179, img, points, color, filled);
     }
 
     /**
@@ -4855,7 +5420,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image readPpm(String path) {
-        return Rosetta.asObject(Rosetta.call(173, path), Image.class);
+        return Rosetta.asObject(Rosetta.call(180, path), Image.class);
     }
 
     /**
@@ -4868,7 +5433,7 @@ public final class Datamunge {
      * @param path the C++ argument {@code path}
      */
     public static void writePpm(Image img, String path) {
-        Rosetta.call(174, img, path);
+        Rosetta.call(181, img, path);
     }
 
     /**
@@ -4881,7 +5446,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image readPgm(String path) {
-        return Rosetta.asObject(Rosetta.call(175, path), Image.class);
+        return Rosetta.asObject(Rosetta.call(182, path), Image.class);
     }
 
     /**
@@ -4894,7 +5459,7 @@ public final class Datamunge {
      * @param path the C++ argument {@code path}
      */
     public static void writePgm(Image img, String path) {
-        Rosetta.call(176, img, path);
+        Rosetta.call(183, img, path);
     }
 
     /**
@@ -4908,7 +5473,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image readPbm(String path) {
-        return Rosetta.asObject(Rosetta.call(177, path), Image.class);
+        return Rosetta.asObject(Rosetta.call(184, path), Image.class);
     }
 
     /**
@@ -4923,7 +5488,7 @@ public final class Datamunge {
      * @param path the C++ argument {@code path}
      */
     public static void writePbm(Image img, String path) {
-        Rosetta.call(178, img, path);
+        Rosetta.call(185, img, path);
     }
 
     /**
@@ -4937,7 +5502,7 @@ public final class Datamunge {
      * @param threshold the C++ argument {@code threshold}
      */
     public static void writePbm(Image img, String path, short threshold) {
-        Rosetta.call(178, img, path, threshold);
+        Rosetta.call(185, img, path, threshold);
     }
 
     /**
@@ -4954,7 +5519,7 @@ public final class Datamunge {
      * @return the result
      */
     public static Image readPng(String path) {
-        return Rosetta.asObject(Rosetta.call(179, path), Image.class);
+        return Rosetta.asObject(Rosetta.call(186, path), Image.class);
     }
 
     /**
@@ -4971,7 +5536,7 @@ public final class Datamunge {
      * @param path the C++ argument {@code path}
      */
     public static void writePng(Image img, String path) {
-        Rosetta.call(180, img, path);
+        Rosetta.call(187, img, path);
     }
 
     /**
@@ -5002,7 +5567,7 @@ public final class Datamunge {
      * @return The expected improvement (never negative).
      */
     public static double expectedImprovement(double mean, double sd, double incumbent) {
-        return Rosetta.asDouble(Rosetta.call(181, mean, sd, incumbent));
+        return Rosetta.asDouble(Rosetta.call(188, mean, sd, incumbent));
     }
 
     /**
@@ -5032,7 +5597,7 @@ public final class Datamunge {
      * @return The expected improvement (never negative).
      */
     public static double expectedImprovement(double mean, double sd, double incumbent, double exploration) {
-        return Rosetta.asDouble(Rosetta.call(181, mean, sd, incumbent, exploration));
+        return Rosetta.asDouble(Rosetta.call(188, mean, sd, incumbent, exploration));
     }
 
     /**
@@ -5060,7 +5625,7 @@ public final class Datamunge {
      * @return the result
      */
     public static double probabilityOfImprovement(double mean, double sd, double incumbent) {
-        return Rosetta.asDouble(Rosetta.call(182, mean, sd, incumbent));
+        return Rosetta.asDouble(Rosetta.call(189, mean, sd, incumbent));
     }
 
     /**
@@ -5087,7 +5652,195 @@ public final class Datamunge {
      * @return the result
      */
     public static double probabilityOfImprovement(double mean, double sd, double incumbent, double exploration) {
-        return Rosetta.asDouble(Rosetta.call(182, mean, sd, incumbent, exploration));
+        return Rosetta.asDouble(Rosetta.call(189, mean, sd, incumbent, exploration));
+    }
+
+    /**
+     * Adjust a vector of p-values for multiple comparisons, matching R's p.adjust().
+     *
+     * <ul>
+     * <li>Bonferroni: p[i] * n, capped at 1 -- simplest and most conservative FWER control.</li>
+     * <li>Holm: step-down Bonferroni (Holm-Bonferroni) -- uniformly more powerful than
+     * plain Bonferroni while still controlling FWER, no extra assumptions.</li>
+     * <li>Hochberg: step-up FWER control -- more powerful than Holm, but assumes the test
+     * statistics are independent (or positively dependent).</li>
+     * <li>Hommel: step-up FWER control, uniformly more powerful than Hochberg under the
+     * same independence assumption; the most expensive to compute (O(n^2)). For n == 2
+     * this degenerates to (and is computed as) Hochberg, matching R.</li>
+     * <li>BH (Benjamini-Hochberg, aka "fdr" in R): controls the false discovery rate under
+     * independence or positive regression dependence -- the standard choice for large-
+     * scale testing (e.g. genomics, many simultaneous hypothesis tests).</li>
+     * <li>BY (Benjamini-Yekutieli): controls the FDR under arbitrary dependence; more
+     * conservative than BH.</li>
+     * <li>None: returns the input p-values unchanged.</li>
+     * </ul>
+     *
+     * <p>As in R, a single p-value (n &lt;= 1) is always returned unchanged regardless of
+     * {@code method}.
+     *
+     * <p>Uses the C++ default for {@code method = PAdjustMethod.BH}.
+     *
+     * <p>C++: {@code std::vector<double> datamunge::stats::p_adjust(const std::vector<double> & p, PAdjustMethod method = BH)}
+     *
+     * @param p the C++ argument {@code p}
+     * @return the result
+     */
+    public static double[] pAdjust(double[] p) {
+        return Rosetta.asDoubles(Rosetta.call(190, p));
+    }
+
+    /**
+     * Adjust a vector of p-values for multiple comparisons, matching R's p.adjust().
+     *
+     * <ul>
+     * <li>Bonferroni: p[i] * n, capped at 1 -- simplest and most conservative FWER control.</li>
+     * <li>Holm: step-down Bonferroni (Holm-Bonferroni) -- uniformly more powerful than
+     * plain Bonferroni while still controlling FWER, no extra assumptions.</li>
+     * <li>Hochberg: step-up FWER control -- more powerful than Holm, but assumes the test
+     * statistics are independent (or positively dependent).</li>
+     * <li>Hommel: step-up FWER control, uniformly more powerful than Hochberg under the
+     * same independence assumption; the most expensive to compute (O(n^2)). For n == 2
+     * this degenerates to (and is computed as) Hochberg, matching R.</li>
+     * <li>BH (Benjamini-Hochberg, aka "fdr" in R): controls the false discovery rate under
+     * independence or positive regression dependence -- the standard choice for large-
+     * scale testing (e.g. genomics, many simultaneous hypothesis tests).</li>
+     * <li>BY (Benjamini-Yekutieli): controls the FDR under arbitrary dependence; more
+     * conservative than BH.</li>
+     * <li>None: returns the input p-values unchanged.</li>
+     * </ul>
+     *
+     * <p>As in R, a single p-value (n &lt;= 1) is always returned unchanged regardless of
+     * {@code method}.
+     *
+     * <p>C++: {@code std::vector<double> datamunge::stats::p_adjust(const std::vector<double> & p, PAdjustMethod method = BH)}
+     *
+     * @param p the C++ argument {@code p}
+     * @param method the C++ argument {@code method}
+     * @return the result
+     */
+    public static double[] pAdjust(double[] p, PAdjustMethod method) {
+        return Rosetta.asDoubles(Rosetta.call(190, p, method));
+    }
+
+    /**
+     * p_adjust() with the method given by name, like R's {@code p.adjust(p, method = "holm")}.
+     *
+     * <p>Equivalent to {@code p_adjust(p, p_adjust_method(method))}; see p_adjust_method() for the accepted
+     * names. The input is unchanged and the result keeps its order.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto adj = dm::stats::p_adjust({0.01, 0.02, 0.04}, "bonferroni");
+     * std::print("{:.2f} {:.2f} {:.2f}\n", adj[0], adj[1], adj[2]);   // 0.03 0.06 0.12
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code std::vector<double> datamunge::stats::p_adjust(const std::vector<double> & p, std::string_view method)}
+     *
+     * @param p p-values in [0, 1].
+     * @param method Method name, e.g. "bonferroni", "holm", "BH".
+     * @return The adjusted p-values, in input order.
+     * @throws NativeError.InvalidArgument An unknown method name. (C++ {@code std::invalid_argument})
+     * @see "p_adjust(const std::vector&lt;double&gt;&amp;"
+     * @see "PAdjustMethod)"
+     * @see Datamunge#pAdjustMethod
+     */
+    public static double[] pAdjust(double[] p, String method) {
+        return Rosetta.asDoubles(Rosetta.call(190, p, method));
+    }
+
+    /**
+     * Parses an adjustment method name, like R's p.adjust.methods.
+     *
+     * <p>Case-insensitive. Accepts R's names "holm", "hochberg", "hommel", "bonferroni", "BH", "BY",
+     * "fdr" (an alias of BH, as in R) and "none". Tukey's HSD is not a p-value adjustment (it
+     * needs the group means, sizes and pooled variance), so it is not accepted here.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const bool holm = dm::stats::p_adjust_method("Holm") == dm::stats::PAdjustMethod::Holm;
+     * std::print("{}\n", holm);   // true
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code PAdjustMethod datamunge::stats::p_adjust_method(std::string_view name)}
+     *
+     * @param name Method name.
+     * @return The matching PAdjustMethod.
+     * @throws NativeError.InvalidArgument An unknown name; the message lists the accepted names. (C++ {@code std::invalid_argument})
+     * @see Datamunge#pAdjust
+     */
+    public static PAdjustMethod pAdjustMethod(String name) {
+        return Rosetta.asEnum(Rosetta.call(191, name), PAdjustMethod.class);
+    }
+
+    /**
+     * Westfall-Young single-step minP adjustment (Westfall &amp; Young, 1993) -- a resampling-
+     * based FWER correction that accounts for the actual dependence structure between
+     * tests (unlike the analytic methods above, which either assume independence or make
+     * no assumption at all).
+     *
+     * <p>{@code resampled_p} is a B x m matrix: row b holds the m p-values recomputed on the
+     * b-th permutation or bootstrap resample (generated by the caller -- this function is
+     * purely the combinatorial engine, not the resampling scheme itself). {@code sorted_p} is
+     * the m original p-values sorted ascending, and column k of every row in {@code resampled_p}
+     * must correspond to the same hypothesis as sorted_p[k] (i.e. the caller sorts once and
+     * reorders both consistently before calling).
+     *
+     * <p>Single-step: every hypothesis is compared against the same reference distribution --
+     * the per-resample minimum p-value taken over <i>all</i> m hypotheses -- so adjusted p[k] =
+     * (fraction of resamples whose overall minimum p-value &lt;= sorted_p[k]). This is
+     * automatically monotonic in sorted_p and valid under subset pivotality, but less
+     * powerful than the step-down refinement below since it never narrows the comparison
+     * set as hypotheses are resolved.
+     *
+     * <p>Returned in the same (ascending sorted_p) order as the input; the caller is
+     * responsible for mapping back to original hypothesis order if needed.
+     *
+     * <p>C++: {@code std::vector<double> datamunge::stats::westfall_young_adjust(const std::vector<std::vector<double>> & resampled_p, const std::vector<double> & sorted_p)}
+     *
+     * @param resampledP the C++ argument {@code resampled_p}
+     * @param sortedP the C++ argument {@code sorted_p}
+     * @return the result
+     */
+    public static double[] westfallYoungAdjust(List<double[]> resampledP, double[] sortedP) {
+        return Rosetta.asDoubles(Rosetta.call(192, resampledP, sortedP));
+    }
+
+    /**
+     * Romano-Wolf step-down resampling adjustment (Romano &amp; Wolf, 2005) -- like
+     * westfall_young_adjust, but more powerful: at each step k (in ascending sorted_p
+     * order), the reference distribution is the per-resample minimum p-value taken only
+     * over the <i>remaining</i> hypotheses k..m-1, narrowing by one hypothesis at each step
+     * rather than always using all m. This is the step-down generalization that controls
+     * FWER without requiring subset pivotality. Monotonicity (adjusted p[k] &gt;= adjusted
+     * p[k-1]) is enforced explicitly, since narrowing the comparison set at each step means
+     * it isn't automatic the way it is for the single-step procedure above.
+     *
+     * <p>Same input/output conventions as westfall_young_adjust: {@code resampled_p} is a B x m
+     * matrix with column k aligned to sorted_p[k], and the result is returned in the same
+     * sorted order.
+     *
+     * <p>C++: {@code std::vector<double> datamunge::stats::romano_wolf_adjust(const std::vector<std::vector<double>> & resampled_p, const std::vector<double> & sorted_p)}
+     *
+     * @param resampledP the C++ argument {@code resampled_p}
+     * @param sortedP the C++ argument {@code sorted_p}
+     * @return the result
+     */
+    public static double[] romanoWolfAdjust(List<double[]> resampledP, double[] sortedP) {
+        return Rosetta.asDoubles(Rosetta.call(193, resampledP, sortedP));
     }
 
     /**
@@ -5120,7 +5873,243 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult oneWayAnova(double[] values, long[] groupSizes) {
-        return Rosetta.asObject(Rosetta.call(183, values, groupSizes), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(194, values, groupSizes), HypothesisTestResult.class);
+    }
+
+    /**
+     * Welch's one-way test of equal means in independent normal groups with unequal variances.
+     *
+     * <p>Weights means by inverse estimated sampling variances and uses an approximate F reference.
+     * Inputs are unchanged. Work is linear in observations with O(k) storage for k groups.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto fit = dm::stats::welch_anova({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+     * std::print("{:.4f}\n", fit.statistic); // 4.1238
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Welch (1951), On the Comparison of Several Mean Values, doi:10.2307/2332579.</li>
+     * </ul>
+     *
+     * <p>C++: {@code HypothesisTestResult datamunge::stats::welch_anova(const std::vector<double> & values, const std::vector<std::size_t> & group_sizes)}
+     *
+     * @param values Finite observations concatenated by group.
+     * @param groupSizes At least two groups of size two or larger, each with positive variance.
+     * @return F statistic, numerator and denominator degrees of freedom, and upper-tail p-value.
+     * @throws NativeError.InvalidArgument Invalid sizes, nonfinite observations, zero variance or overflow. (C++ {@code std::invalid_argument})
+     * @see Datamunge#oneWayAnova
+     * @see Datamunge#gamesHowell
+     */
+    public static HypothesisTestResult welchAnova(double[] values, long[] groupSizes) {
+        return Rosetta.asObject(Rosetta.call(195, values, groupSizes), HypothesisTestResult.class);
+    }
+
+    /**
+     * Compares all independent normal group means using Games–Howell intervals and p-values.
+     *
+     * <p>Allows unequal group sizes and variances. Uses a pair-specific variance and degrees of freedom
+     * with a studentized range over all groups. Inputs are unchanged.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto rows = dm::stats::games_howell({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+     * std::print("{:.5f}\n", rows.front().p_adjusted); // 0.07077
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Games and Howell (1976), Pairwise Multiple Comparison Procedures with Unequal N's and/or
+     * Variances, doi:10.3102/10769986001002113.</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code confidenceLevel = 0.95}.
+     *
+     * <p>C++: {@code std::vector<GamesHowellComparison> datamunge::stats::games_howell(const std::vector<double> & values, const std::vector<std::size_t> & group_sizes, double confidence_level = 0.94999999999999996)}
+     *
+     * @param values Finite observations concatenated by group.
+     * @param groupSizes At least two groups of size two or larger, each with positive variance.
+     * @return Owned comparisons in order (1,0), (2,0), (2,1), and so on.
+     * @throws NativeError.InvalidArgument Invalid inputs, numerical overflow or an unresolved critical value. (C++ {@code std::invalid_argument})
+     * @see Datamunge#welchAnova
+     * @see "studentized_range_cdf"
+     */
+    public static List<GamesHowellComparison> gamesHowell(double[] values, long[] groupSizes) {
+        return Rosetta.asList(Rosetta.call(196, values, groupSizes), rosettaV0 -> Rosetta.asObject(rosettaV0, GamesHowellComparison.class));
+    }
+
+    /**
+     * Compares all independent normal group means using Games–Howell intervals and p-values.
+     *
+     * <p>Allows unequal group sizes and variances. Uses a pair-specific variance and degrees of freedom
+     * with a studentized range over all groups. Inputs are unchanged.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto rows = dm::stats::games_howell({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+     * std::print("{:.5f}\n", rows.front().p_adjusted); // 0.07077
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Games and Howell (1976), Pairwise Multiple Comparison Procedures with Unequal N's and/or
+     * Variances, doi:10.3102/10769986001002113.</li>
+     * </ul>
+     *
+     * <p>C++: {@code std::vector<GamesHowellComparison> datamunge::stats::games_howell(const std::vector<double> & values, const std::vector<std::size_t> & group_sizes, double confidence_level = 0.94999999999999996)}
+     *
+     * @param values Finite observations concatenated by group.
+     * @param groupSizes At least two groups of size two or larger, each with positive variance.
+     * @param confidenceLevel Desired simultaneous coverage in (0,1), default 0.95.
+     * @return Owned comparisons in order (1,0), (2,0), (2,1), and so on.
+     * @throws NativeError.InvalidArgument Invalid inputs, numerical overflow or an unresolved critical value. (C++ {@code std::invalid_argument})
+     * @see Datamunge#welchAnova
+     * @see "studentized_range_cdf"
+     */
+    public static List<GamesHowellComparison> gamesHowell(double[] values, long[] groupSizes, double confidenceLevel) {
+        return Rosetta.asList(Rosetta.call(196, values, groupSizes, confidenceLevel), rosettaV0 -> Rosetta.asObject(rosettaV0, GamesHowellComparison.class));
+    }
+
+    /**
+     * Tests group scale with Levene's mean or Brown–Forsythe's median centering.
+     *
+     * <p>Runs one-way ANOVA on absolute within-group deviations. Independent observations
+     * and comparable group distribution shapes support interpreting the result as a scale test.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto fit = dm::stats::levene_test({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+     * std::print("{:.3f}\n", fit.statistic); // 3.550
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Brown and Forsythe (1974), Robust Tests for the Equality of Variances,
+     * doi:10.1080/01621459.1974.10482955.</li>
+     * <li>https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.levene.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code medianCenter = true}.
+     *
+     * <p>C++: {@code HypothesisTestResult datamunge::stats::levene_test(const std::vector<double> & values, const std::vector<std::size_t> & group_sizes, bool median_center = true)}
+     *
+     * @param values Finite observations concatenated by group.
+     * @param groupSizes At least two groups of size two or larger partitioning values.
+     * @return F statistic, two degrees of freedom and an approximate upper-tail p-value.
+     * @throws NativeError.InvalidArgument Invalid inputs, zero residual deviation variance or overflow. (C++ {@code std::invalid_argument})
+     * @see Datamunge#bartlettTest
+     * @see Datamunge#flignerKilleenTest
+     */
+    public static HypothesisTestResult leveneTest(double[] values, long[] groupSizes) {
+        return Rosetta.asObject(Rosetta.call(197, values, groupSizes), HypothesisTestResult.class);
+    }
+
+    /**
+     * Tests group scale with Levene's mean or Brown–Forsythe's median centering.
+     *
+     * <p>Runs one-way ANOVA on absolute within-group deviations. Independent observations
+     * and comparable group distribution shapes support interpreting the result as a scale test.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto fit = dm::stats::levene_test({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+     * std::print("{:.3f}\n", fit.statistic); // 3.550
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Brown and Forsythe (1974), Robust Tests for the Equality of Variances,
+     * doi:10.1080/01621459.1974.10482955.</li>
+     * <li>https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.levene.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code HypothesisTestResult datamunge::stats::levene_test(const std::vector<double> & values, const std::vector<std::size_t> & group_sizes, bool median_center = true)}
+     *
+     * @param values Finite observations concatenated by group.
+     * @param groupSizes At least two groups of size two or larger partitioning values.
+     * @param medianCenter Use group medians when true (default), or group means when false.
+     * @return F statistic, two degrees of freedom and an approximate upper-tail p-value.
+     * @throws NativeError.InvalidArgument Invalid inputs, zero residual deviation variance or overflow. (C++ {@code std::invalid_argument})
+     * @see Datamunge#bartlettTest
+     * @see Datamunge#flignerKilleenTest
+     */
+    public static HypothesisTestResult leveneTest(double[] values, long[] groupSizes, boolean medianCenter) {
+        return Rosetta.asObject(Rosetta.call(197, values, groupSizes, medianCenter), HypothesisTestResult.class);
+    }
+
+    /**
+     * Bartlett's test of equal variances for independent normal groups.
+     *
+     * <p>Compares the pooled log variance with the weighted group log variances and
+     * applies Bartlett's finite-sample correction. Inputs are unchanged.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto fit = dm::stats::bartlett_test({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+     * std::print("{:.3f}\n", fit.statistic); // 6.496
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/bartlett.test.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code HypothesisTestResult datamunge::stats::bartlett_test(const std::vector<double> & values, const std::vector<std::size_t> & group_sizes)}
+     *
+     * @param values Finite observations concatenated by group.
+     * @param groupSizes At least two groups of size two or larger, each with positive variance.
+     * @return K-squared statistic, k-1 degrees of freedom and approximate chi-square upper tail.
+     * @throws NativeError.InvalidArgument Invalid inputs, zero group variance or overflow. (C++ {@code std::invalid_argument})
+     * @see Datamunge#leveneTest
+     * @see Datamunge#flignerKilleenTest
+     */
+    public static HypothesisTestResult bartlettTest(double[] values, long[] groupSizes) {
+        return Rosetta.asObject(Rosetta.call(198, values, groupSizes), HypothesisTestResult.class);
+    }
+
+    /**
+     * Fligner–Killeen scale test using normal scores of median-centered absolute deviations.
+     *
+     * <p>Ranks the pooled deviations with midranks for ties. The chi-square reference
+     * assumes independent groups and is asymptotic.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto fit = dm::stats::fligner_killeen_test({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+     * std::print("{:.3f}\n", fit.statistic); // 4.128
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/fligner.test.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code HypothesisTestResult datamunge::stats::fligner_killeen_test(const std::vector<double> & values, const std::vector<std::size_t> & group_sizes)}
+     *
+     * @param values Finite observations concatenated by group.
+     * @param groupSizes At least two groups of size two or larger partitioning values.
+     * @return Chi-square statistic, k-1 degrees of freedom and the approximate upper-tail p-value.
+     * @throws NativeError.InvalidArgument Invalid inputs, zero variation in scores or overflow. (C++ {@code std::invalid_argument})
+     * @see Datamunge#leveneTest
+     * @see Datamunge#bartlettTest
+     */
+    public static HypothesisTestResult flignerKilleenTest(double[] values, long[] groupSizes) {
+        return Rosetta.asObject(Rosetta.call(199, values, groupSizes), HypothesisTestResult.class);
     }
 
     /**
@@ -5154,7 +6143,78 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult kruskalWallisTest(double[] values, long[] groupSizes) {
-        return Rosetta.asObject(Rosetta.call(184, values, groupSizes), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(200, values, groupSizes), HypothesisTestResult.class);
+    }
+
+    /**
+     * Performs Dunn pairwise comparisons on ranks pooled across all groups.
+     *
+     * <p>Tied observations get average ranks, and their reduced pooled rank variance
+     * enters the normal approximation. The standard interpretation assumes
+     * independent groups. A location interpretation uses a common-shape shift model.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto rows = dm::stats::dunn_test({1, 2, 4, 5, 7, 8}, {2, 2, 2});
+     * std::print("{}\n", rows.size()); // 3
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Dunn (1964), Multiple Comparisons Using Rank Sums, doi:10.2307/1266041.</li>
+     * <li>https://cran.r-project.org/web/packages/dunn.test/index.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code adjustment = PAdjustMethod.Holm}.
+     *
+     * <p>C++: {@code std::vector<DunnComparison> datamunge::stats::dunn_test(const std::vector<double> & values, const std::vector<std::size_t> & group_sizes, PAdjustMethod adjustment = Holm)}
+     *
+     * @param values Finite observations, concatenated by group.
+     * @param groupSizes At least two positive counts that partition values.
+     * @return Owned comparisons in order (1,0), (2,0), (2,1), and so on.
+     * @throws NativeError.InvalidArgument Invalid groups or zero pooled rank variation. (C++ {@code std::invalid_argument})
+     * @see Datamunge#kruskalWallisTest
+     * @see Datamunge#pAdjust
+     */
+    public static List<DunnComparison> dunnTest(double[] values, long[] groupSizes) {
+        return Rosetta.asList(Rosetta.call(201, values, groupSizes), rosettaV0 -> Rosetta.asObject(rosettaV0, DunnComparison.class));
+    }
+
+    /**
+     * Performs Dunn pairwise comparisons on ranks pooled across all groups.
+     *
+     * <p>Tied observations get average ranks, and their reduced pooled rank variance
+     * enters the normal approximation. The standard interpretation assumes
+     * independent groups. A location interpretation uses a common-shape shift model.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto rows = dm::stats::dunn_test({1, 2, 4, 5, 7, 8}, {2, 2, 2});
+     * std::print("{}\n", rows.size()); // 3
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Dunn (1964), Multiple Comparisons Using Rank Sums, doi:10.2307/1266041.</li>
+     * <li>https://cran.r-project.org/web/packages/dunn.test/index.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code std::vector<DunnComparison> datamunge::stats::dunn_test(const std::vector<double> & values, const std::vector<std::size_t> & group_sizes, PAdjustMethod adjustment = Holm)}
+     *
+     * @param values Finite observations, concatenated by group.
+     * @param groupSizes At least two positive counts that partition values.
+     * @param adjustment Multiplicity method for the whole pairwise family, Holm by default.
+     * @return Owned comparisons in order (1,0), (2,0), (2,1), and so on.
+     * @throws NativeError.InvalidArgument Invalid groups or zero pooled rank variation. (C++ {@code std::invalid_argument})
+     * @see Datamunge#kruskalWallisTest
+     * @see Datamunge#pAdjust
+     */
+    public static List<DunnComparison> dunnTest(double[] values, long[] groupSizes, PAdjustMethod adjustment) {
+        return Rosetta.asList(Rosetta.call(201, values, groupSizes, adjustment), rosettaV0 -> Rosetta.asObject(rosettaV0, DunnComparison.class));
     }
 
     /**
@@ -5188,7 +6248,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult chiSquaredGoodnessOfFit(double[] observed) {
-        return Rosetta.asObject(Rosetta.call(185, observed), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(202, observed), HypothesisTestResult.class);
     }
 
     /**
@@ -5221,7 +6281,147 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult chiSquaredGoodnessOfFit(double[] observed, double[] expectedProbabilities) {
-        return Rosetta.asObject(Rosetta.call(185, observed, expectedProbabilities), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(202, observed, expectedProbabilities), HypothesisTestResult.class);
+    }
+
+    /**
+     * Cressie–Read power-divergence goodness-of-fit test for specified probabilities.
+     *
+     * <p>Power 1 gives Pearson's statistic, 0 the likelihood-ratio G statistic,
+     * and -1 its reverse. A zero observed count is treated by continuity and
+     * yields an infinite divergence when power is at most -1.
+     * Uses an asymptotic chi-square reference.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto fit = dm::stats::power_divergence_test({25, 15}, {.5, .5}, 1);
+     * std::print("{:.1f}\n", fit.statistic); // 2.5
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.power_divergence.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code expectedProbabilities = default}, {@code power = 0.0}, {@code estimatedParameters = 0}.
+     *
+     * <p>C++: {@code HypothesisTestResult datamunge::stats::power_divergence_test(const std::vector<double> & observed, const std::vector<double> & expected_probabilities = {}, double power = 0.0, std::size_t estimated_parameters = 0)}
+     *
+     * @param observed At least two finite nonnegative counts with positive finite total.
+     * @return Divergence statistic, degrees of freedom and upper-tail p-value.
+     * @throws NativeError.InvalidArgument Invalid counts, probabilities, power or degrees of freedom. (C++ {@code std::invalid_argument})
+     * @see Datamunge#chiSquaredGoodnessOfFit
+     */
+    public static HypothesisTestResult powerDivergenceTest(double[] observed) {
+        return Rosetta.asObject(Rosetta.call(203, observed), HypothesisTestResult.class);
+    }
+
+    /**
+     * Cressie–Read power-divergence goodness-of-fit test for specified probabilities.
+     *
+     * <p>Power 1 gives Pearson's statistic, 0 the likelihood-ratio G statistic,
+     * and -1 its reverse. A zero observed count is treated by continuity and
+     * yields an infinite divergence when power is at most -1.
+     * Uses an asymptotic chi-square reference.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto fit = dm::stats::power_divergence_test({25, 15}, {.5, .5}, 1);
+     * std::print("{:.1f}\n", fit.statistic); // 2.5
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.power_divergence.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code power = 0.0}, {@code estimatedParameters = 0}.
+     *
+     * <p>C++: {@code HypothesisTestResult datamunge::stats::power_divergence_test(const std::vector<double> & observed, const std::vector<double> & expected_probabilities = {}, double power = 0.0, std::size_t estimated_parameters = 0)}
+     *
+     * @param observed At least two finite nonnegative counts with positive finite total.
+     * @param expectedProbabilities Positive finite probabilities summing to one, or empty for uniform.
+     * @return Divergence statistic, degrees of freedom and upper-tail p-value.
+     * @throws NativeError.InvalidArgument Invalid counts, probabilities, power or degrees of freedom. (C++ {@code std::invalid_argument})
+     * @see Datamunge#chiSquaredGoodnessOfFit
+     */
+    public static HypothesisTestResult powerDivergenceTest(double[] observed, double[] expectedProbabilities) {
+        return Rosetta.asObject(Rosetta.call(203, observed, expectedProbabilities), HypothesisTestResult.class);
+    }
+
+    /**
+     * Cressie–Read power-divergence goodness-of-fit test for specified probabilities.
+     *
+     * <p>Power 1 gives Pearson's statistic, 0 the likelihood-ratio G statistic,
+     * and -1 its reverse. A zero observed count is treated by continuity and
+     * yields an infinite divergence when power is at most -1.
+     * Uses an asymptotic chi-square reference.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto fit = dm::stats::power_divergence_test({25, 15}, {.5, .5}, 1);
+     * std::print("{:.1f}\n", fit.statistic); // 2.5
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.power_divergence.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code estimatedParameters = 0}.
+     *
+     * <p>C++: {@code HypothesisTestResult datamunge::stats::power_divergence_test(const std::vector<double> & observed, const std::vector<double> & expected_probabilities = {}, double power = 0.0, std::size_t estimated_parameters = 0)}
+     *
+     * @param observed At least two finite nonnegative counts with positive finite total.
+     * @param expectedProbabilities Positive finite probabilities summing to one, or empty for uniform.
+     * @param power Finite divergence power, default 0.
+     * @return Divergence statistic, degrees of freedom and upper-tail p-value.
+     * @throws NativeError.InvalidArgument Invalid counts, probabilities, power or degrees of freedom. (C++ {@code std::invalid_argument})
+     * @see Datamunge#chiSquaredGoodnessOfFit
+     */
+    public static HypothesisTestResult powerDivergenceTest(double[] observed, double[] expectedProbabilities, double power) {
+        return Rosetta.asObject(Rosetta.call(203, observed, expectedProbabilities, power), HypothesisTestResult.class);
+    }
+
+    /**
+     * Cressie–Read power-divergence goodness-of-fit test for specified probabilities.
+     *
+     * <p>Power 1 gives Pearson's statistic, 0 the likelihood-ratio G statistic,
+     * and -1 its reverse. A zero observed count is treated by continuity and
+     * yields an infinite divergence when power is at most -1.
+     * Uses an asymptotic chi-square reference.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto fit = dm::stats::power_divergence_test({25, 15}, {.5, .5}, 1);
+     * std::print("{:.1f}\n", fit.statistic); // 2.5
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.power_divergence.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code HypothesisTestResult datamunge::stats::power_divergence_test(const std::vector<double> & observed, const std::vector<double> & expected_probabilities = {}, double power = 0.0, std::size_t estimated_parameters = 0)}
+     *
+     * @param observed At least two finite nonnegative counts with positive finite total.
+     * @param expectedProbabilities Positive finite probabilities summing to one, or empty for uniform.
+     * @param power Finite divergence power, default 0.
+     * @param estimatedParameters Degrees of freedom to subtract from k-1, default zero.
+     * @return Divergence statistic, degrees of freedom and upper-tail p-value.
+     * @throws NativeError.InvalidArgument Invalid counts, probabilities, power or degrees of freedom. (C++ {@code std::invalid_argument})
+     * @see Datamunge#chiSquaredGoodnessOfFit
+     */
+    public static HypothesisTestResult powerDivergenceTest(double[] observed, double[] expectedProbabilities, double power, long estimatedParameters) {
+        return Rosetta.asObject(Rosetta.call(203, observed, expectedProbabilities, power, estimatedParameters), HypothesisTestResult.class);
     }
 
     /**
@@ -5257,7 +6457,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult chiSquaredTestIndependence(double[] table, long nrows, long ncols) {
-        return Rosetta.asObject(Rosetta.call(186, table, nrows, ncols), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(204, table, nrows, ncols), HypothesisTestResult.class);
     }
 
     /**
@@ -5292,7 +6492,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult chiSquaredTestIndependence(double[] table, long nrows, long ncols, boolean correct) {
-        return Rosetta.asObject(Rosetta.call(186, table, nrows, ncols, correct), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(204, table, nrows, ncols, correct), HypothesisTestResult.class);
     }
 
     /**
@@ -5327,7 +6527,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult pearsonCorrelationTest(double[] x, double[] y) {
-        return Rosetta.asObject(Rosetta.call(187, x, y), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(205, x, y), HypothesisTestResult.class);
     }
 
     /**
@@ -5363,7 +6563,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult pearsonCorrelationTest(double[] x, double[] y, Alternative alternative) {
-        return Rosetta.asObject(Rosetta.call(187, x, y, alternative), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(205, x, y, alternative), HypothesisTestResult.class);
     }
 
     /**
@@ -5398,7 +6598,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult pearsonCorrelationTest(double[] x, double[] y, Alternative alternative, double confLevel) {
-        return Rosetta.asObject(Rosetta.call(187, x, y, alternative, confLevel), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(205, x, y, alternative, confLevel), HypothesisTestResult.class);
     }
 
     /**
@@ -5433,7 +6633,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult spearmanCorrelationTest(double[] x, double[] y) {
-        return Rosetta.asObject(Rosetta.call(188, x, y), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(206, x, y), HypothesisTestResult.class);
     }
 
     /**
@@ -5467,7 +6667,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult spearmanCorrelationTest(double[] x, double[] y, Alternative alternative) {
-        return Rosetta.asObject(Rosetta.call(188, x, y, alternative), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(206, x, y, alternative), HypothesisTestResult.class);
     }
 
     /**
@@ -5499,7 +6699,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static KendallTau kendallTau(double[] x, double[] y) {
-        return Rosetta.asObject(Rosetta.call(189, x, y), KendallTau.class);
+        return Rosetta.asObject(Rosetta.call(207, x, y), KendallTau.class);
     }
 
     /**
@@ -5537,7 +6737,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult fisherExactTest2x2(long a, long b, long c, long d) {
-        return Rosetta.asObject(Rosetta.call(190, a, b, c, d), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(208, a, b, c, d), HypothesisTestResult.class);
     }
 
     /**
@@ -5574,7 +6774,76 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult fisherExactTest2x2(long a, long b, long c, long d, Alternative alternative) {
-        return Rosetta.asObject(Rosetta.call(190, a, b, c, d, alternative), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(208, a, b, c, d, alternative), HypothesisTestResult.class);
+    }
+
+    /**
+     * One-sample Kolmogorov–Smirnov test against a supplied continuous CDF.
+     *
+     * <p>Uses the same asymptotic reference as the normal and uniform convenience tests.
+     * The CDF must be fully specified independently of the observations. Values are
+     * checked for range and monotonicity only at the sorted sample points.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto d = dm::stats::ks_test_one_sample({0.2, 0.6}, [](double x) { return x; });
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ks.test.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code alternative = Alternative.TwoSided}.
+     *
+     * <p>C++: {@code HypothesisTestResult datamunge::stats::ks_test_one_sample(const std::vector<double> & sample, const std::function<double (double)> & cdf, Alternative alternative = TwoSided)}
+     *
+     * @param sample At least two finite observations.
+     * @param cdf Nonempty continuous-null CDF callable, returning values in [0,1].
+     * @return KS discrepancy, sample size in parameter1, and approximate p-value. Exceptions from the CDF propagate.
+     * @throws NativeError.InvalidArgument If inputs violate the stated constraints. (C++ {@code std::invalid_argument})
+     * @throws NativeException If allocation fails. (C++ {@code std::bad_alloc})
+     * @see Datamunge#ksTestOneSampleNormal
+     * @see Datamunge#ksTestTwoSample
+     */
+    public static HypothesisTestResult ksTestOneSample(double[] sample, DoubleUnaryOperator cdf) {
+        return Rosetta.asObject(Rosetta.call(209, sample, (cdf == null ? null : (Rosetta.Callback) rosettaArgs -> { Rosetta.arity(rosettaArgs, 1); return cdf.applyAsDouble(Rosetta.asDouble(rosettaArgs[0])); })), HypothesisTestResult.class);
+    }
+
+    /**
+     * One-sample Kolmogorov–Smirnov test against a supplied continuous CDF.
+     *
+     * <p>Uses the same asymptotic reference as the normal and uniform convenience tests.
+     * The CDF must be fully specified independently of the observations. Values are
+     * checked for range and monotonicity only at the sorted sample points.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto d = dm::stats::ks_test_one_sample({0.2, 0.6}, [](double x) { return x; });
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ks.test.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code HypothesisTestResult datamunge::stats::ks_test_one_sample(const std::vector<double> & sample, const std::function<double (double)> & cdf, Alternative alternative = TwoSided)}
+     *
+     * @param sample At least two finite observations.
+     * @param cdf Nonempty continuous-null CDF callable, returning values in [0,1].
+     * @param alternative TwoSided (default), Less if the empirical CDF is below the reference, or Greater if above.
+     * @return KS discrepancy, sample size in parameter1, and approximate p-value. Exceptions from the CDF propagate.
+     * @throws NativeError.InvalidArgument If inputs violate the stated constraints. (C++ {@code std::invalid_argument})
+     * @throws NativeException If allocation fails. (C++ {@code std::bad_alloc})
+     * @see Datamunge#ksTestOneSampleNormal
+     * @see Datamunge#ksTestTwoSample
+     */
+    public static HypothesisTestResult ksTestOneSample(double[] sample, DoubleUnaryOperator cdf, Alternative alternative) {
+        return Rosetta.asObject(Rosetta.call(209, sample, (cdf == null ? null : (Rosetta.Callback) rosettaArgs -> { Rosetta.arity(rosettaArgs, 1); return cdf.applyAsDouble(Rosetta.asDouble(rosettaArgs[0])); }), alternative), HypothesisTestResult.class);
     }
 
     /**
@@ -5609,7 +6878,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult ksTestOneSampleNormal(double[] x) {
-        return Rosetta.asObject(Rosetta.call(191, x), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(210, x), HypothesisTestResult.class);
     }
 
     /**
@@ -5645,7 +6914,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult ksTestOneSampleNormal(double[] x, double mean) {
-        return Rosetta.asObject(Rosetta.call(191, x, mean), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(210, x, mean), HypothesisTestResult.class);
     }
 
     /**
@@ -5682,7 +6951,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult ksTestOneSampleNormal(double[] x, double mean, double sd) {
-        return Rosetta.asObject(Rosetta.call(191, x, mean, sd), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(210, x, mean, sd), HypothesisTestResult.class);
     }
 
     /**
@@ -5718,7 +6987,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult ksTestOneSampleNormal(double[] x, double mean, double sd, Alternative alternative) {
-        return Rosetta.asObject(Rosetta.call(191, x, mean, sd, alternative), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(210, x, mean, sd, alternative), HypothesisTestResult.class);
     }
 
     /**
@@ -5751,7 +7020,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult ksTestOneSampleUniform(double[] x) {
-        return Rosetta.asObject(Rosetta.call(192, x), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(211, x), HypothesisTestResult.class);
     }
 
     /**
@@ -5785,7 +7054,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult ksTestOneSampleUniform(double[] x, double lower) {
-        return Rosetta.asObject(Rosetta.call(192, x, lower), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(211, x, lower), HypothesisTestResult.class);
     }
 
     /**
@@ -5820,7 +7089,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult ksTestOneSampleUniform(double[] x, double lower, double upper) {
-        return Rosetta.asObject(Rosetta.call(192, x, lower, upper), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(211, x, lower, upper), HypothesisTestResult.class);
     }
 
     /**
@@ -5854,7 +7123,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult ksTestOneSampleUniform(double[] x, double lower, double upper, Alternative alternative) {
-        return Rosetta.asObject(Rosetta.call(192, x, lower, upper, alternative), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(211, x, lower, upper, alternative), HypothesisTestResult.class);
     }
 
     /**
@@ -5888,7 +7157,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult ksTestTwoSample(double[] x, double[] y) {
-        return Rosetta.asObject(Rosetta.call(193, x, y), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(212, x, y), HypothesisTestResult.class);
     }
 
     /**
@@ -5921,7 +7190,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult ksTestTwoSample(double[] x, double[] y, Alternative alternative) {
-        return Rosetta.asObject(Rosetta.call(193, x, y, alternative), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(212, x, y, alternative), HypothesisTestResult.class);
     }
 
     /**
@@ -5953,131 +7222,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult shapiroFranciaTest(double[] x) {
-        return Rosetta.asObject(Rosetta.call(194, x), HypothesisTestResult.class);
-    }
-
-    /**
-     * Adjust a vector of p-values for multiple comparisons, matching R's p.adjust().
-     *
-     * <ul>
-     * <li>Bonferroni: p[i] * n, capped at 1 -- simplest and most conservative FWER control.</li>
-     * <li>Holm: step-down Bonferroni (Holm-Bonferroni) -- uniformly more powerful than
-     * plain Bonferroni while still controlling FWER, no extra assumptions.</li>
-     * <li>Hochberg: step-up FWER control -- more powerful than Holm, but assumes the test
-     * statistics are independent (or positively dependent).</li>
-     * <li>Hommel: step-up FWER control, uniformly more powerful than Hochberg under the
-     * same independence assumption; the most expensive to compute (O(n^2)). For n == 2
-     * this degenerates to (and is computed as) Hochberg, matching R.</li>
-     * <li>BH (Benjamini-Hochberg, aka "fdr" in R): controls the false discovery rate under
-     * independence or positive regression dependence -- the standard choice for large-
-     * scale testing (e.g. genomics, many simultaneous hypothesis tests).</li>
-     * <li>BY (Benjamini-Yekutieli): controls the FDR under arbitrary dependence; more
-     * conservative than BH.</li>
-     * <li>None: returns the input p-values unchanged.</li>
-     * </ul>
-     *
-     * <p>As in R, a single p-value (n &lt;= 1) is always returned unchanged regardless of
-     * {@code method}.
-     *
-     * <p>Uses the C++ default for {@code method = PAdjustMethod.BH}.
-     *
-     * <p>C++: {@code std::vector<double> datamunge::stats::p_adjust(const std::vector<double> & p, PAdjustMethod method = BH)}
-     *
-     * @param p the C++ argument {@code p}
-     * @return the result
-     */
-    public static double[] pAdjust(double[] p) {
-        return Rosetta.asDoubles(Rosetta.call(195, p));
-    }
-
-    /**
-     * Adjust a vector of p-values for multiple comparisons, matching R's p.adjust().
-     *
-     * <ul>
-     * <li>Bonferroni: p[i] * n, capped at 1 -- simplest and most conservative FWER control.</li>
-     * <li>Holm: step-down Bonferroni (Holm-Bonferroni) -- uniformly more powerful than
-     * plain Bonferroni while still controlling FWER, no extra assumptions.</li>
-     * <li>Hochberg: step-up FWER control -- more powerful than Holm, but assumes the test
-     * statistics are independent (or positively dependent).</li>
-     * <li>Hommel: step-up FWER control, uniformly more powerful than Hochberg under the
-     * same independence assumption; the most expensive to compute (O(n^2)). For n == 2
-     * this degenerates to (and is computed as) Hochberg, matching R.</li>
-     * <li>BH (Benjamini-Hochberg, aka "fdr" in R): controls the false discovery rate under
-     * independence or positive regression dependence -- the standard choice for large-
-     * scale testing (e.g. genomics, many simultaneous hypothesis tests).</li>
-     * <li>BY (Benjamini-Yekutieli): controls the FDR under arbitrary dependence; more
-     * conservative than BH.</li>
-     * <li>None: returns the input p-values unchanged.</li>
-     * </ul>
-     *
-     * <p>As in R, a single p-value (n &lt;= 1) is always returned unchanged regardless of
-     * {@code method}.
-     *
-     * <p>C++: {@code std::vector<double> datamunge::stats::p_adjust(const std::vector<double> & p, PAdjustMethod method = BH)}
-     *
-     * @param p the C++ argument {@code p}
-     * @param method the C++ argument {@code method}
-     * @return the result
-     */
-    public static double[] pAdjust(double[] p, PAdjustMethod method) {
-        return Rosetta.asDoubles(Rosetta.call(195, p, method));
-    }
-
-    /**
-     * Westfall-Young single-step minP adjustment (Westfall &amp; Young, 1993) -- a resampling-
-     * based FWER correction that accounts for the actual dependence structure between
-     * tests (unlike the analytic methods above, which either assume independence or make
-     * no assumption at all).
-     *
-     * <p>{@code resampled_p} is a B x m matrix: row b holds the m p-values recomputed on the
-     * b-th permutation or bootstrap resample (generated by the caller -- this function is
-     * purely the combinatorial engine, not the resampling scheme itself). {@code sorted_p} is
-     * the m original p-values sorted ascending, and column k of every row in {@code resampled_p}
-     * must correspond to the same hypothesis as sorted_p[k] (i.e. the caller sorts once and
-     * reorders both consistently before calling).
-     *
-     * <p>Single-step: every hypothesis is compared against the same reference distribution --
-     * the per-resample minimum p-value taken over <i>all</i> m hypotheses -- so adjusted p[k] =
-     * (fraction of resamples whose overall minimum p-value &lt;= sorted_p[k]). This is
-     * automatically monotonic in sorted_p and valid under subset pivotality, but less
-     * powerful than the step-down refinement below since it never narrows the comparison
-     * set as hypotheses are resolved.
-     *
-     * <p>Returned in the same (ascending sorted_p) order as the input; the caller is
-     * responsible for mapping back to original hypothesis order if needed.
-     *
-     * <p>C++: {@code std::vector<double> datamunge::stats::westfall_young_adjust(const std::vector<std::vector<double>> & resampled_p, const std::vector<double> & sorted_p)}
-     *
-     * @param resampledP the C++ argument {@code resampled_p}
-     * @param sortedP the C++ argument {@code sorted_p}
-     * @return the result
-     */
-    public static double[] westfallYoungAdjust(List<double[]> resampledP, double[] sortedP) {
-        return Rosetta.asDoubles(Rosetta.call(196, resampledP, sortedP));
-    }
-
-    /**
-     * Romano-Wolf step-down resampling adjustment (Romano &amp; Wolf, 2005) -- like
-     * westfall_young_adjust, but more powerful: at each step k (in ascending sorted_p
-     * order), the reference distribution is the per-resample minimum p-value taken only
-     * over the <i>remaining</i> hypotheses k..m-1, narrowing by one hypothesis at each step
-     * rather than always using all m. This is the step-down generalization that controls
-     * FWER without requiring subset pivotality. Monotonicity (adjusted p[k] &gt;= adjusted
-     * p[k-1]) is enforced explicitly, since narrowing the comparison set at each step means
-     * it isn't automatic the way it is for the single-step procedure above.
-     *
-     * <p>Same input/output conventions as westfall_young_adjust: {@code resampled_p} is a B x m
-     * matrix with column k aligned to sorted_p[k], and the result is returned in the same
-     * sorted order.
-     *
-     * <p>C++: {@code std::vector<double> datamunge::stats::romano_wolf_adjust(const std::vector<std::vector<double>> & resampled_p, const std::vector<double> & sorted_p)}
-     *
-     * @param resampledP the C++ argument {@code resampled_p}
-     * @param sortedP the C++ argument {@code sorted_p}
-     * @return the result
-     */
-    public static double[] romanoWolfAdjust(List<double[]> resampledP, double[] sortedP) {
-        return Rosetta.asDoubles(Rosetta.call(197, resampledP, sortedP));
+        return Rosetta.asObject(Rosetta.call(213, x), HypothesisTestResult.class);
     }
 
     /**
@@ -6113,7 +7258,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult proportionTestOneSample(long successes, long n) {
-        return Rosetta.asObject(Rosetta.call(198, successes, n), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(214, successes, n), HypothesisTestResult.class);
     }
 
     /**
@@ -6150,7 +7295,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult proportionTestOneSample(long successes, long n, double p) {
-        return Rosetta.asObject(Rosetta.call(198, successes, n, p), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(214, successes, n, p), HypothesisTestResult.class);
     }
 
     /**
@@ -6188,7 +7333,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult proportionTestOneSample(long successes, long n, double p, Alternative alternative) {
-        return Rosetta.asObject(Rosetta.call(198, successes, n, p, alternative), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(214, successes, n, p, alternative), HypothesisTestResult.class);
     }
 
     /**
@@ -6227,7 +7372,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult proportionTestOneSample(long successes, long n, double p, Alternative alternative, boolean correct) {
-        return Rosetta.asObject(Rosetta.call(198, successes, n, p, alternative, correct), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(214, successes, n, p, alternative, correct), HypothesisTestResult.class);
     }
 
     /**
@@ -6265,7 +7410,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult proportionTestOneSample(long successes, long n, double p, Alternative alternative, boolean correct, double confLevel) {
-        return Rosetta.asObject(Rosetta.call(198, successes, n, p, alternative, correct, confLevel), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(214, successes, n, p, alternative, correct, confLevel), HypothesisTestResult.class);
     }
 
     /**
@@ -6302,7 +7447,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult proportionTestTwoSample(long successes1, long n1, long successes2, long n2) {
-        return Rosetta.asObject(Rosetta.call(199, successes1, n1, successes2, n2), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(215, successes1, n1, successes2, n2), HypothesisTestResult.class);
     }
 
     /**
@@ -6340,7 +7485,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult proportionTestTwoSample(long successes1, long n1, long successes2, long n2, Alternative alternative) {
-        return Rosetta.asObject(Rosetta.call(199, successes1, n1, successes2, n2, alternative), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(215, successes1, n1, successes2, n2, alternative), HypothesisTestResult.class);
     }
 
     /**
@@ -6379,7 +7524,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult proportionTestTwoSample(long successes1, long n1, long successes2, long n2, Alternative alternative, boolean correct) {
-        return Rosetta.asObject(Rosetta.call(199, successes1, n1, successes2, n2, alternative, correct), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(215, successes1, n1, successes2, n2, alternative, correct), HypothesisTestResult.class);
     }
 
     /**
@@ -6417,7 +7562,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult proportionTestTwoSample(long successes1, long n1, long successes2, long n2, Alternative alternative, boolean correct, double confLevel) {
-        return Rosetta.asObject(Rosetta.call(199, successes1, n1, successes2, n2, alternative, correct, confLevel), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(215, successes1, n1, successes2, n2, alternative, correct, confLevel), HypothesisTestResult.class);
     }
 
     /**
@@ -6453,7 +7598,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult binomialTest(long successes, long n) {
-        return Rosetta.asObject(Rosetta.call(200, successes, n), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(216, successes, n), HypothesisTestResult.class);
     }
 
     /**
@@ -6490,7 +7635,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult binomialTest(long successes, long n, double p) {
-        return Rosetta.asObject(Rosetta.call(200, successes, n, p), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(216, successes, n, p), HypothesisTestResult.class);
     }
 
     /**
@@ -6528,7 +7673,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult binomialTest(long successes, long n, double p, Alternative alternative) {
-        return Rosetta.asObject(Rosetta.call(200, successes, n, p, alternative), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(216, successes, n, p, alternative), HypothesisTestResult.class);
     }
 
     /**
@@ -6565,7 +7710,381 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult binomialTest(long successes, long n, double p, Alternative alternative, double confLevel) {
-        return Rosetta.asObject(Rosetta.call(200, successes, n, p, alternative, confLevel), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(216, successes, n, p, alternative, confLevel), HypothesisTestResult.class);
+    }
+
+    /**
+     * Combines separate Wilson score intervals to estimate a difference in proportions.
+     *
+     * <p>Implements Newcombe's uncorrected method 10 for two independent binomial samples.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto ci = dm::stats::newcombe_difference_interval(0, 10, 0, 10);
+     * std::print("{:.4f} {:.4f}\n", ci.lower, ci.upper); // -0.2775 0.2775
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Newcombe (1998), Interval estimation for the difference between independent proportions,
+     * https://pubmed.ncbi.nlm.nih.gov/9595617/.</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code confidenceLevel = 0.95}.
+     *
+     * <p>C++: {@code ProportionDifferenceInterval datamunge::stats::newcombe_difference_interval(std::size_t successes1, std::size_t n1, std::size_t successes2, std::size_t n2, double confidence_level = 0.94999999999999996)}
+     *
+     * @param successes1 Successes in the first sample, from zero to n1.
+     * @param n1 Positive size of the first sample.
+     * @param successes2 Successes in the second sample, from zero to n2.
+     * @param n2 Positive size of the second sample.
+     * @return Difference and bounds on the probability scale.
+     * @throws NativeError.InvalidArgument Invalid counts or confidence level. (C++ {@code std::invalid_argument})
+     * @see Datamunge#proportionTestTwoSample
+     */
+    public static ProportionDifferenceInterval newcombeDifferenceInterval(long successes1, long n1, long successes2, long n2) {
+        return Rosetta.asObject(Rosetta.call(217, successes1, n1, successes2, n2), ProportionDifferenceInterval.class);
+    }
+
+    /**
+     * Combines separate Wilson score intervals to estimate a difference in proportions.
+     *
+     * <p>Implements Newcombe's uncorrected method 10 for two independent binomial samples.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto ci = dm::stats::newcombe_difference_interval(0, 10, 0, 10);
+     * std::print("{:.4f} {:.4f}\n", ci.lower, ci.upper); // -0.2775 0.2775
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Newcombe (1998), Interval estimation for the difference between independent proportions,
+     * https://pubmed.ncbi.nlm.nih.gov/9595617/.</li>
+     * </ul>
+     *
+     * <p>C++: {@code ProportionDifferenceInterval datamunge::stats::newcombe_difference_interval(std::size_t successes1, std::size_t n1, std::size_t successes2, std::size_t n2, double confidence_level = 0.94999999999999996)}
+     *
+     * @param successes1 Successes in the first sample, from zero to n1.
+     * @param n1 Positive size of the first sample.
+     * @param successes2 Successes in the second sample, from zero to n2.
+     * @param n2 Positive size of the second sample.
+     * @param confidenceLevel Two-sided nominal confidence level in (0,1), default .95.
+     * @return Difference and bounds on the probability scale.
+     * @throws NativeError.InvalidArgument Invalid counts or confidence level. (C++ {@code std::invalid_argument})
+     * @see Datamunge#proportionTestTwoSample
+     */
+    public static ProportionDifferenceInterval newcombeDifferenceInterval(long successes1, long n1, long successes2, long n2, double confidenceLevel) {
+        return Rosetta.asObject(Rosetta.call(217, successes1, n1, successes2, n2, confidenceLevel), ProportionDifferenceInterval.class);
+    }
+
+    /**
+     * Inverts the uncorrected Koopman two-binomial score test for a risk ratio.
+     *
+     * <p>At each candidate ratio, the binomial likelihood is maximized subject
+     * to that ratio. The fitted risks determine the score variance. This is a
+     * two-sided, asymptotic interval. The estimate is positive infinity when
+     * only the denominator risk is zero. When both counts are zero, the
+     * estimate is absent and the interval is [0, +infinity].
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto ci = dm::stats::risk_ratio_score_interval(0, 20, 4, 20);
+     * std::print("{} {:.3f}\n", ci.lower, ci.upper); // 0 0.870
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>P. A. R. Koopman (1984), https://doi.org/10.2307/2531405</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code confidenceLevel = 0.95}.
+     *
+     * <p>C++: {@code RiskRatioInterval datamunge::stats::risk_ratio_score_interval(std::size_t successes1, std::size_t n1, std::size_t successes2, std::size_t n2, double confidence_level = 0.94999999999999996)}
+     *
+     * @param successes1 Successes in the first sample, from zero to n1.
+     * @param n1 Positive first sample size.
+     * @param successes2 Successes in the second sample, from zero to n2.
+     * @param n2 Positive second sample size.
+     * @return Risk ratio estimate and lower and upper score bounds.
+     * @throws NativeError.InvalidArgument Invalid counts or confidence level. (C++ {@code std::invalid_argument})
+     * @see Datamunge#newcombeDifferenceInterval
+     * @see RiskRatioInterval
+     */
+    public static RiskRatioInterval riskRatioScoreInterval(long successes1, long n1, long successes2, long n2) {
+        return Rosetta.asObject(Rosetta.call(218, successes1, n1, successes2, n2), RiskRatioInterval.class);
+    }
+
+    /**
+     * Inverts the uncorrected Koopman two-binomial score test for a risk ratio.
+     *
+     * <p>At each candidate ratio, the binomial likelihood is maximized subject
+     * to that ratio. The fitted risks determine the score variance. This is a
+     * two-sided, asymptotic interval. The estimate is positive infinity when
+     * only the denominator risk is zero. When both counts are zero, the
+     * estimate is absent and the interval is [0, +infinity].
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto ci = dm::stats::risk_ratio_score_interval(0, 20, 4, 20);
+     * std::print("{} {:.3f}\n", ci.lower, ci.upper); // 0 0.870
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>P. A. R. Koopman (1984), https://doi.org/10.2307/2531405</li>
+     * </ul>
+     *
+     * <p>C++: {@code RiskRatioInterval datamunge::stats::risk_ratio_score_interval(std::size_t successes1, std::size_t n1, std::size_t successes2, std::size_t n2, double confidence_level = 0.94999999999999996)}
+     *
+     * @param successes1 Successes in the first sample, from zero to n1.
+     * @param n1 Positive first sample size.
+     * @param successes2 Successes in the second sample, from zero to n2.
+     * @param n2 Positive second sample size.
+     * @param confidenceLevel Two-sided nominal confidence level in (0,1), default .95.
+     * @return Risk ratio estimate and lower and upper score bounds.
+     * @throws NativeError.InvalidArgument Invalid counts or confidence level. (C++ {@code std::invalid_argument})
+     * @see Datamunge#newcombeDifferenceInterval
+     * @see RiskRatioInterval
+     */
+    public static RiskRatioInterval riskRatioScoreInterval(long successes1, long n1, long successes2, long n2, double confidenceLevel) {
+        return Rosetta.asObject(Rosetta.call(218, successes1, n1, successes2, n2, confidenceLevel), RiskRatioInterval.class);
+    }
+
+    /**
+     * Inverts Poisson count tails for a Garwood interval on one event rate.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto ci = dm::stats::poisson_rate_interval(0, 5);
+     * std::print("{:.3f}\n", ci.upper); // 0.738
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/poisson.test.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code confidenceLevel = 0.95}.
+     *
+     * <p>C++: {@code PoissonRateInterval datamunge::stats::poisson_rate_interval(std::size_t events, double exposure, double confidence_level = 0.94999999999999996)}
+     *
+     * @param events Number of observed events, including zero.
+     * @param exposure Positive finite exposure in caller-selected units.
+     * @return Observed rate and interval in events per unit of exposure.
+     * @throws NativeError.InvalidArgument Invalid exposure or confidence level. (C++ {@code std::invalid_argument})
+     * @see Datamunge#poissonRateRatioInterval
+     */
+    public static PoissonRateInterval poissonRateInterval(long events, double exposure) {
+        return Rosetta.asObject(Rosetta.call(219, events, exposure), PoissonRateInterval.class);
+    }
+
+    /**
+     * Inverts Poisson count tails for a Garwood interval on one event rate.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto ci = dm::stats::poisson_rate_interval(0, 5);
+     * std::print("{:.3f}\n", ci.upper); // 0.738
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/poisson.test.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code PoissonRateInterval datamunge::stats::poisson_rate_interval(std::size_t events, double exposure, double confidence_level = 0.94999999999999996)}
+     *
+     * @param events Number of observed events, including zero.
+     * @param exposure Positive finite exposure in caller-selected units.
+     * @param confidenceLevel Two-sided nominal coverage in (0,1), default .95.
+     * @return Observed rate and interval in events per unit of exposure.
+     * @throws NativeError.InvalidArgument Invalid exposure or confidence level. (C++ {@code std::invalid_argument})
+     * @see Datamunge#poissonRateRatioInterval
+     */
+    public static PoissonRateInterval poissonRateInterval(long events, double exposure, double confidenceLevel) {
+        return Rosetta.asObject(Rosetta.call(219, events, exposure, confidenceLevel), PoissonRateInterval.class);
+    }
+
+    /**
+     * Computes an exact conditional interval for a ratio of two independent Poisson rates.
+     *
+     * <p>Conditional on the combined count, the first count is binomial. Transforms
+     * its Clopper–Pearson bounds to a rate ratio using the two exposures.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto ci = dm::stats::poisson_rate_ratio_interval(10, 20, 5, 20);
+     * std::print("{:.0f}\n", *ci.estimate); // 2
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/poisson.test.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code confidenceLevel = 0.95}.
+     *
+     * <p>C++: {@code PoissonRateInterval datamunge::stats::poisson_rate_ratio_interval(std::size_t events1, double exposure1, std::size_t events2, double exposure2, double confidence_level = 0.94999999999999996)}
+     *
+     * @param events1 Number of events from the first exposure.
+     * @param exposure1 Positive finite first exposure.
+     * @param events2 Number of events from the second exposure.
+     * @param exposure2 Positive finite second exposure, in the same units.
+     * @return First rate divided by the second and its interval. Zero events in both exposures give an absent estimate and the interval [0,+infinity].
+     * @throws NativeError.InvalidArgument Invalid exposure or confidence level. (C++ {@code std::invalid_argument})
+     * @see Datamunge#poissonRateInterval
+     */
+    public static PoissonRateInterval poissonRateRatioInterval(long events1, double exposure1, long events2, double exposure2) {
+        return Rosetta.asObject(Rosetta.call(220, events1, exposure1, events2, exposure2), PoissonRateInterval.class);
+    }
+
+    /**
+     * Computes an exact conditional interval for a ratio of two independent Poisson rates.
+     *
+     * <p>Conditional on the combined count, the first count is binomial. Transforms
+     * its Clopper–Pearson bounds to a rate ratio using the two exposures.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto ci = dm::stats::poisson_rate_ratio_interval(10, 20, 5, 20);
+     * std::print("{:.0f}\n", *ci.estimate); // 2
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/poisson.test.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code PoissonRateInterval datamunge::stats::poisson_rate_ratio_interval(std::size_t events1, double exposure1, std::size_t events2, double exposure2, double confidence_level = 0.94999999999999996)}
+     *
+     * @param events1 Number of events from the first exposure.
+     * @param exposure1 Positive finite first exposure.
+     * @param events2 Number of events from the second exposure.
+     * @param exposure2 Positive finite second exposure, in the same units.
+     * @param confidenceLevel Two-sided nominal coverage in (0,1), default .95.
+     * @return First rate divided by the second and its interval. Zero events in both exposures give an absent estimate and the interval [0,+infinity].
+     * @throws NativeError.InvalidArgument Invalid exposure or confidence level. (C++ {@code std::invalid_argument})
+     * @see Datamunge#poissonRateInterval
+     */
+    public static PoissonRateInterval poissonRateRatioInterval(long events1, double exposure1, long events2, double exposure2, double confidenceLevel) {
+        return Rosetta.asObject(Rosetta.call(220, events1, exposure1, events2, exposure2, confidenceLevel), PoissonRateInterval.class);
+    }
+
+    /**
+     * Cochran–Armitage score test for a linear trend in independent binomial proportions.
+     *
+     * <p>A positive statistic indicates that success is associated with larger
+     * category scores. The standard normal null reference is asymptotic.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto fit = dm::stats::cochran_armitage_test({2, 5, 8}, {10, 10, 10});
+     * std::print("{:.3f}\n", fit.statistic); // 2.683
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/prop.trend.test.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code scores = default}, {@code alternative = Alternative.TwoSided}.
+     *
+     * <p>C++: {@code HypothesisTestResult datamunge::stats::cochran_armitage_test(const std::vector<std::size_t> & successes, const std::vector<std::size_t> & trials, const std::vector<double> & scores = {}, Alternative alternative = TwoSided)}
+     *
+     * @param successes One success count per category, at most the corresponding trial count.
+     * @param trials Positive trial counts for at least two categories.
+     * @return Signed z statistic and approximate p-value.
+     * @throws NativeError.InvalidArgument Invalid input, constant scores, or a constant outcome. (C++ {@code std::invalid_argument})
+     * @see Datamunge#proportionTestTwoSample
+     */
+    public static HypothesisTestResult cochranArmitageTest(long[] successes, long[] trials) {
+        return Rosetta.asObject(Rosetta.call(221, successes, trials), HypothesisTestResult.class);
+    }
+
+    /**
+     * Cochran–Armitage score test for a linear trend in independent binomial proportions.
+     *
+     * <p>A positive statistic indicates that success is associated with larger
+     * category scores. The standard normal null reference is asymptotic.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto fit = dm::stats::cochran_armitage_test({2, 5, 8}, {10, 10, 10});
+     * std::print("{:.3f}\n", fit.statistic); // 2.683
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/prop.trend.test.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code alternative = Alternative.TwoSided}.
+     *
+     * <p>C++: {@code HypothesisTestResult datamunge::stats::cochran_armitage_test(const std::vector<std::size_t> & successes, const std::vector<std::size_t> & trials, const std::vector<double> & scores = {}, Alternative alternative = TwoSided)}
+     *
+     * @param successes One success count per category, at most the corresponding trial count.
+     * @param trials Positive trial counts for at least two categories.
+     * @param scores Finite numeric category scores, or empty to use 1, 2, ... in input order.
+     * @return Signed z statistic and approximate p-value.
+     * @throws NativeError.InvalidArgument Invalid input, constant scores, or a constant outcome. (C++ {@code std::invalid_argument})
+     * @see Datamunge#proportionTestTwoSample
+     */
+    public static HypothesisTestResult cochranArmitageTest(long[] successes, long[] trials, double[] scores) {
+        return Rosetta.asObject(Rosetta.call(221, successes, trials, scores), HypothesisTestResult.class);
+    }
+
+    /**
+     * Cochran–Armitage score test for a linear trend in independent binomial proportions.
+     *
+     * <p>A positive statistic indicates that success is associated with larger
+     * category scores. The standard normal null reference is asymptotic.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const auto fit = dm::stats::cochran_armitage_test({2, 5, 8}, {10, 10, 10});
+     * std::print("{:.3f}\n", fit.statistic); // 2.683
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/prop.trend.test.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code HypothesisTestResult datamunge::stats::cochran_armitage_test(const std::vector<std::size_t> & successes, const std::vector<std::size_t> & trials, const std::vector<double> & scores = {}, Alternative alternative = TwoSided)}
+     *
+     * @param successes One success count per category, at most the corresponding trial count.
+     * @param trials Positive trial counts for at least two categories.
+     * @param scores Finite numeric category scores, or empty to use 1, 2, ... in input order.
+     * @param alternative Tail of the signed statistic, two-sided by default.
+     * @return Signed z statistic and approximate p-value.
+     * @throws NativeError.InvalidArgument Invalid input, constant scores, or a constant outcome. (C++ {@code std::invalid_argument})
+     * @see Datamunge#proportionTestTwoSample
+     */
+    public static HypothesisTestResult cochranArmitageTest(long[] successes, long[] trials, double[] scores, Alternative alternative) {
+        return Rosetta.asObject(Rosetta.call(221, successes, trials, scores, alternative), HypothesisTestResult.class);
     }
 
     /**
@@ -6598,7 +8117,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult tTestOneSample(double[] x) {
-        return Rosetta.asObject(Rosetta.call(201, x), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(222, x), HypothesisTestResult.class);
     }
 
     /**
@@ -6632,7 +8151,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult tTestOneSample(double[] x, double mu) {
-        return Rosetta.asObject(Rosetta.call(201, x, mu), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(222, x, mu), HypothesisTestResult.class);
     }
 
     /**
@@ -6667,7 +8186,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult tTestOneSample(double[] x, double mu, Alternative alternative) {
-        return Rosetta.asObject(Rosetta.call(201, x, mu, alternative), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(222, x, mu, alternative), HypothesisTestResult.class);
     }
 
     /**
@@ -6701,7 +8220,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult tTestOneSample(double[] x, double mu, Alternative alternative, double confLevel) {
-        return Rosetta.asObject(Rosetta.call(201, x, mu, alternative, confLevel), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(222, x, mu, alternative, confLevel), HypothesisTestResult.class);
     }
 
     /**
@@ -6736,7 +8255,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult tTestTwoSample(double[] x, double[] y) {
-        return Rosetta.asObject(Rosetta.call(202, x, y), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(223, x, y), HypothesisTestResult.class);
     }
 
     /**
@@ -6772,7 +8291,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult tTestTwoSample(double[] x, double[] y, boolean equalVariance) {
-        return Rosetta.asObject(Rosetta.call(202, x, y, equalVariance), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(223, x, y, equalVariance), HypothesisTestResult.class);
     }
 
     /**
@@ -6809,7 +8328,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult tTestTwoSample(double[] x, double[] y, boolean equalVariance, Alternative alternative) {
-        return Rosetta.asObject(Rosetta.call(202, x, y, equalVariance, alternative), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(223, x, y, equalVariance, alternative), HypothesisTestResult.class);
     }
 
     /**
@@ -6845,7 +8364,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult tTestTwoSample(double[] x, double[] y, boolean equalVariance, Alternative alternative, double confLevel) {
-        return Rosetta.asObject(Rosetta.call(202, x, y, equalVariance, alternative, confLevel), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(223, x, y, equalVariance, alternative, confLevel), HypothesisTestResult.class);
     }
 
     /**
@@ -6879,7 +8398,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult tTestPaired(double[] x, double[] y) {
-        return Rosetta.asObject(Rosetta.call(203, x, y), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(224, x, y), HypothesisTestResult.class);
     }
 
     /**
@@ -6914,7 +8433,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult tTestPaired(double[] x, double[] y, Alternative alternative) {
-        return Rosetta.asObject(Rosetta.call(203, x, y, alternative), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(224, x, y, alternative), HypothesisTestResult.class);
     }
 
     /**
@@ -6948,7 +8467,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult tTestPaired(double[] x, double[] y, Alternative alternative, double confLevel) {
-        return Rosetta.asObject(Rosetta.call(203, x, y, alternative, confLevel), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(224, x, y, alternative, confLevel), HypothesisTestResult.class);
     }
 
     /**
@@ -6983,7 +8502,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult fTestVariance(double[] x, double[] y) {
-        return Rosetta.asObject(Rosetta.call(204, x, y), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(225, x, y), HypothesisTestResult.class);
     }
 
     /**
@@ -7019,7 +8538,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult fTestVariance(double[] x, double[] y, Alternative alternative) {
-        return Rosetta.asObject(Rosetta.call(204, x, y, alternative), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(225, x, y, alternative), HypothesisTestResult.class);
     }
 
     /**
@@ -7054,7 +8573,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult fTestVariance(double[] x, double[] y, Alternative alternative, double confLevel) {
-        return Rosetta.asObject(Rosetta.call(204, x, y, alternative, confLevel), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(225, x, y, alternative, confLevel), HypothesisTestResult.class);
     }
 
     /**
@@ -7089,7 +8608,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult wilcoxonSignedRankTest(double[] x) {
-        return Rosetta.asObject(Rosetta.call(205, x), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(226, x), HypothesisTestResult.class);
     }
 
     /**
@@ -7125,7 +8644,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult wilcoxonSignedRankTest(double[] x, double mu) {
-        return Rosetta.asObject(Rosetta.call(205, x, mu), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(226, x, mu), HypothesisTestResult.class);
     }
 
     /**
@@ -7160,7 +8679,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult wilcoxonSignedRankTest(double[] x, double mu, Alternative alternative) {
-        return Rosetta.asObject(Rosetta.call(205, x, mu, alternative), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(226, x, mu, alternative), HypothesisTestResult.class);
     }
 
     /**
@@ -7196,7 +8715,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult wilcoxonRankSumTest(double[] x, double[] y) {
-        return Rosetta.asObject(Rosetta.call(206, x, y), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(227, x, y), HypothesisTestResult.class);
     }
 
     /**
@@ -7231,7 +8750,7 @@ public final class Datamunge {
      * @see HypothesisTestResult
      */
     public static HypothesisTestResult wilcoxonRankSumTest(double[] x, double[] y, Alternative alternative) {
-        return Rosetta.asObject(Rosetta.call(206, x, y, alternative), HypothesisTestResult.class);
+        return Rosetta.asObject(Rosetta.call(227, x, y, alternative), HypothesisTestResult.class);
     }
 
     /**
@@ -7261,7 +8780,7 @@ public final class Datamunge {
      * @see "Bspline::eval"
      */
     public static Bspline bs(double lower, double upper, double[] knots) {
-        return Rosetta.asObject(Rosetta.call(207, lower, upper, knots), Bspline.class);
+        return Rosetta.asObject(Rosetta.call(228, lower, upper, knots), Bspline.class);
     }
 
     /**
@@ -7292,7 +8811,7 @@ public final class Datamunge {
      * @see "Bspline::eval"
      */
     public static Bspline bs(double lower, double upper, double[] knots, long degree) {
-        return Rosetta.asObject(Rosetta.call(207, lower, upper, knots, degree), Bspline.class);
+        return Rosetta.asObject(Rosetta.call(228, lower, upper, knots, degree), Bspline.class);
     }
 
     /**
@@ -7322,7 +8841,7 @@ public final class Datamunge {
      * @see "Bspline::eval"
      */
     public static Bspline bs(double lower, double upper, double[] knots, long degree, boolean intercept) {
-        return Rosetta.asObject(Rosetta.call(207, lower, upper, knots, degree, intercept), Bspline.class);
+        return Rosetta.asObject(Rosetta.call(228, lower, upper, knots, degree, intercept), Bspline.class);
     }
 
     /**
@@ -7349,7 +8868,7 @@ public final class Datamunge {
      * @see "std::filesystem::create_directories"
      */
     public static boolean mkdir(String path) {
-        return Rosetta.asBoolean(Rosetta.call(208, path));
+        return Rosetta.asBoolean(Rosetta.call(229, path));
     }
 
     /**
@@ -7358,7 +8877,7 @@ public final class Datamunge {
      * <p>C++: {@code void datamunge::hello()}
      */
     public static void hello() {
-        Rosetta.call(209);
+        Rosetta.call(230);
     }
 
     /**
@@ -7371,7 +8890,7 @@ public final class Datamunge {
      * @return Result of {@code cb->call(x)}.
      */
     public static double callWithCallback(double x, Callback cb) {
-        return Rosetta.asDouble(Rosetta.call(210, x, cb));
+        return Rosetta.asDouble(Rosetta.call(231, x, cb));
     }
 
     /**
@@ -7384,7 +8903,7 @@ public final class Datamunge {
      * @return New vector where each element is the result of {@code cb->call(v)} for the corresponding element {@code v} in {@code values}.
      */
     public static double[] mapDvectorWithCallback(double[] values, Callback cb) {
-        return Rosetta.asDoubles(Rosetta.call(211, values, cb));
+        return Rosetta.asDoubles(Rosetta.call(232, values, cb));
     }
 
     /**
@@ -7398,7 +8917,7 @@ public final class Datamunge {
      * @return <code>std::vector&lt;double&gt;{a</code>, b, c}.
      */
     public static double[] makeDvector(double a, double b, double c) {
-        return Rosetta.asDoubles(Rosetta.call(212, a, b, c));
+        return Rosetta.asDoubles(Rosetta.call(233, a, b, c));
     }
 
     /**
@@ -7410,7 +8929,7 @@ public final class Datamunge {
      * @return Sum of all elements, or 0.0 if the vector is empty.
      */
     public static double sumDvector(double[] values) {
-        return Rosetta.asDouble(Rosetta.call(213, values));
+        return Rosetta.asDouble(Rosetta.call(234, values));
     }
 
     /**
@@ -7423,7 +8942,7 @@ public final class Datamunge {
      * @return {@code std::pair<double}, double&gt;{a, b}.
      */
     public static Pair<Double, Double> makeDpair(double a, double b) {
-        return Rosetta.tuple(Rosetta.call(214, a, b), 2, rosettaT0 -> new Pair<Double, Double>(Rosetta.asDouble(rosettaT0.get(0)), Rosetta.asDouble(rosettaT0.get(1))));
+        return Rosetta.tuple(Rosetta.call(235, a, b), 2, rosettaT0 -> new Pair<Double, Double>(Rosetta.asDouble(rosettaT0.get(0)), Rosetta.asDouble(rosettaT0.get(1))));
     }
 
     /**
@@ -7435,7 +8954,7 @@ public final class Datamunge {
      * @return {@code values.first} + values.second.
      */
     public static double sumDpair(Pair<Double, Double> values) {
-        return Rosetta.asDouble(Rosetta.call(215, values));
+        return Rosetta.asDouble(Rosetta.call(236, values));
     }
 
     /**
@@ -7472,7 +8991,7 @@ public final class Datamunge {
      * @see Datamunge#dyadicRefine
      */
     public static BSplineRefinement refineBasis(BSplineBasis basis, double[] insertedKnots) {
-        return Rosetta.asObject(Rosetta.call(234, basis, insertedKnots), BSplineRefinement.class);
+        return Rosetta.asObject(Rosetta.call(255, basis, insertedKnots), BSplineRefinement.class);
     }
 
     /**
@@ -7505,7 +9024,7 @@ public final class Datamunge {
      * @see "TensorBSpline::dyadic_refine"
      */
     public static BSplineRefinement dyadicRefine(BSplineBasis basis) {
-        return Rosetta.asObject(Rosetta.call(235, basis), BSplineRefinement.class);
+        return Rosetta.asObject(Rosetta.call(256, basis), BSplineRefinement.class);
     }
 
     /**
@@ -7541,7 +9060,7 @@ public final class Datamunge {
      * @see Datamunge#fitTensorPspline
      */
     public static TensorBSpline fitTensorBspline(List<? extends BSplineBasis> bases, List<double[]> points, double[] values) {
-        return Rosetta.asObject(Rosetta.call(236, bases, points, values), TensorBSpline.class);
+        return Rosetta.asObject(Rosetta.call(257, bases, points, values), TensorBSpline.class);
     }
 
     /**
@@ -7576,7 +9095,7 @@ public final class Datamunge {
      * @see Datamunge#fitTensorPspline
      */
     public static TensorBSpline fitTensorBspline(List<? extends BSplineBasis> bases, List<double[]> points, double[] values, SplineSolveOptions options) {
-        return Rosetta.asObject(Rosetta.call(236, bases, points, values, options), TensorBSpline.class);
+        return Rosetta.asObject(Rosetta.call(257, bases, points, values, options), TensorBSpline.class);
     }
 
     /**
@@ -7619,7 +9138,7 @@ public final class Datamunge {
      * @see "fit_pspline"
      */
     public static TensorBSpline fitTensorPspline(List<? extends BSplineBasis> bases, List<double[]> points, double[] values, double[] lambdas) {
-        return Rosetta.asObject(Rosetta.call(237, bases, points, values, lambdas), TensorBSpline.class);
+        return Rosetta.asObject(Rosetta.call(258, bases, points, values, lambdas), TensorBSpline.class);
     }
 
     /**
@@ -7663,7 +9182,7 @@ public final class Datamunge {
      * @see "fit_pspline"
      */
     public static TensorBSpline fitTensorPspline(List<? extends BSplineBasis> bases, List<double[]> points, double[] values, double[] lambdas, int order) {
-        return Rosetta.asObject(Rosetta.call(237, bases, points, values, lambdas, order), TensorBSpline.class);
+        return Rosetta.asObject(Rosetta.call(258, bases, points, values, lambdas, order), TensorBSpline.class);
     }
 
     /**
@@ -7706,7 +9225,7 @@ public final class Datamunge {
      * @see "fit_pspline"
      */
     public static TensorBSpline fitTensorPspline(List<? extends BSplineBasis> bases, List<double[]> points, double[] values, double[] lambdas, int order, SplineSolveOptions options) {
-        return Rosetta.asObject(Rosetta.call(237, bases, points, values, lambdas, order, options), TensorBSpline.class);
+        return Rosetta.asObject(Rosetta.call(258, bases, points, values, lambdas, order, options), TensorBSpline.class);
     }
 
     /**
@@ -7717,7 +9236,7 @@ public final class Datamunge {
      * @return the result
      */
     public static String nnGemmBackend() {
-        return Rosetta.asString(Rosetta.call(238));
+        return Rosetta.asString(Rosetta.call(259));
     }
 
     /**
@@ -7728,7 +9247,7 @@ public final class Datamunge {
      * @return the result
      */
     public static int nnGetNumThreads() {
-        return Rosetta.asInt(Rosetta.call(239));
+        return Rosetta.asInt(Rosetta.call(260));
     }
 
     /**
@@ -7739,7 +9258,7 @@ public final class Datamunge {
      * @param threads the C++ argument {@code threads}
      */
     public static void nnSetNumThreads(int threads) {
-        Rosetta.call(240, threads);
+        Rosetta.call(261, threads);
     }
 
     /**
@@ -7750,7 +9269,7 @@ public final class Datamunge {
      * @param seed the C++ argument {@code seed}
      */
     public static void setSeed(long seed) {
-        Rosetta.call(241, seed);
+        Rosetta.call(262, seed);
     }
 
     /**
@@ -7764,7 +9283,7 @@ public final class Datamunge {
      * @return the result
      */
     public static double[] unif(double lower, double upper, long n) {
-        return Rosetta.asDoubles(Rosetta.call(242, lower, upper, n));
+        return Rosetta.asDoubles(Rosetta.call(263, lower, upper, n));
     }
 
     /**
@@ -7778,7 +9297,7 @@ public final class Datamunge {
      * @return the result
      */
     public static double[] runif(double lower, double upper, long n) {
-        return Rosetta.asDoubles(Rosetta.call(243, lower, upper, n));
+        return Rosetta.asDoubles(Rosetta.call(264, lower, upper, n));
     }
 
     /**
@@ -7792,7 +9311,7 @@ public final class Datamunge {
      * @return the result
      */
     public static double[] rnorm(double mean, double sd, long n) {
-        return Rosetta.asDoubles(Rosetta.call(244, mean, sd, n));
+        return Rosetta.asDoubles(Rosetta.call(265, mean, sd, n));
     }
 
     /**
@@ -7806,6 +9325,6 @@ public final class Datamunge {
      * @return the result
      */
     public static double[] seql(double from, double to, long n) {
-        return Rosetta.asDoubles(Rosetta.call(245, from, to, n));
+        return Rosetta.asDoubles(Rosetta.call(266, from, to, n));
     }
 }

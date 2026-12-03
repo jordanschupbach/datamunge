@@ -29,7 +29,7 @@ public class Pixel extends NativeObject {
     @SuppressWarnings("this-escape")
     public Pixel() {
         super(RAW);
-        Rosetta.construct(this, Pixel.class, false, 519);
+        Rosetta.construct(this, Pixel.class, false, 789);
     }
 
     /**
@@ -38,7 +38,7 @@ public class Pixel extends NativeObject {
      * @return the value of the C++ field {@code r}
      */
     public short getR() {
-        return Rosetta.asShort(Rosetta.call(511, this));
+        return Rosetta.asShort(Rosetta.call(781, this));
     }
 
     /**
@@ -47,7 +47,7 @@ public class Pixel extends NativeObject {
      * @param value the new value
      */
     public void setR(short value) {
-        Rosetta.call(512, this, value);
+        Rosetta.call(782, this, value);
     }
 
     /**
@@ -56,7 +56,7 @@ public class Pixel extends NativeObject {
      * @return the value of the C++ field {@code g}
      */
     public short getG() {
-        return Rosetta.asShort(Rosetta.call(513, this));
+        return Rosetta.asShort(Rosetta.call(783, this));
     }
 
     /**
@@ -65,7 +65,7 @@ public class Pixel extends NativeObject {
      * @param value the new value
      */
     public void setG(short value) {
-        Rosetta.call(514, this, value);
+        Rosetta.call(784, this, value);
     }
 
     /**
@@ -74,7 +74,7 @@ public class Pixel extends NativeObject {
      * @return the value of the C++ field {@code b}
      */
     public short getB() {
-        return Rosetta.asShort(Rosetta.call(515, this));
+        return Rosetta.asShort(Rosetta.call(785, this));
     }
 
     /**
@@ -83,7 +83,7 @@ public class Pixel extends NativeObject {
      * @param value the new value
      */
     public void setB(short value) {
-        Rosetta.call(516, this, value);
+        Rosetta.call(786, this, value);
     }
 
     /**
@@ -92,7 +92,7 @@ public class Pixel extends NativeObject {
      * @return the value of the C++ field {@code a}
      */
     public short getA() {
-        return Rosetta.asShort(Rosetta.call(517, this));
+        return Rosetta.asShort(Rosetta.call(787, this));
     }
 
     /**
@@ -101,6 +101,6 @@ public class Pixel extends NativeObject {
      * @param value the new value
      */
     public void setA(short value) {
-        Rosetta.call(518, this, value);
+        Rosetta.call(788, this, value);
     }
 }

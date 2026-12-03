@@ -39,7 +39,7 @@ classdef LBFGS < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1599, false, varargin{:});
+      __datamunge__(-2, obj, 1954, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run LBFGS from the supplied point using the configured finite budget. Limited-memory BFGS with weak-Wolfe bracket/bisection search, descent fallback and positive-curvature pair retention. If the search budget ends, a previous Armijo step can be used; if none was found, returns. Tests gradient norm or absolute objective change. O(history_size*p) state; history_size must be positive.
@@ -66,7 +66,7 @@ classdef LBFGS < datamunge.NativeObject
       %   C++: double datamunge::optim::LBFGS::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.LBFGSOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1597, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(1952, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -77,7 +77,7 @@ classdef LBFGS < datamunge.NativeObject
       %     r  datamunge.LBFGSOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const LBFGSOptions & datamunge::optim::LBFGS::options() const
-      r = __datamunge__(1598, obj);
+      r = __datamunge__(1953, obj);
     end
   end
 end

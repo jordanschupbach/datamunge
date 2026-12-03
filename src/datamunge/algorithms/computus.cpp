@@ -1,60 +1,38 @@
 /// @file computus.cpp
-/// @brief One validated Gregorian Easter evaluation and bounded constant-storage range accumulation.
+/// @brief C++ API over the C Gregorian computus (datamunge/algorithms/computus.h).
+#include <datamunge/algorithms/computus.h>
 #include <datamunge/algorithms/computus.hpp>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 
 namespace datamunge::algorithms {
-/// @brief Private positive-year validation and single executing arithmetic rule.
-namespace computus_detail {
-/// @brief Reject unsupported year-zero/BCE numbering before arithmetic.
-/// @param year Candidate rule year.
-/// @throws std::invalid_argument If year is not positive.
-void validate(int year) {
-  if(year<1)throw std::invalid_argument("Gregorian computus requires a positive year");
-}
-
-/// @brief Evaluate the actual standard integer expressions for an already validated year.
-/// @param year Positive int year; century values are at most INT_MAX/100.
-/// @return Owned actual symbols and encoded/decoded Easter date.
-ComputusGregorianTrace evaluate(int year) {
-  ComputusGregorianTrace t;t.year=year;
-  t.a=year%19;t.b=year/100;t.c=year%100;
-  t.d=t.b/4;t.e=t.b%4;t.f=(t.b+8)/25;t.g=(t.b-t.f+1)/3;
-  t.h=(19*t.a+t.b-t.d-t.g+15)%30;
-  t.i=t.c/4;t.k=t.c%4;
-  t.l=(32+2*t.e+2*t.i-t.h-t.k)%7;
-  t.m=(t.a+11*t.h+22*t.l)/451;
-  t.encoding=t.h+t.l-7*t.m+114;
-  t.date={t.encoding/31,t.encoding%31+1};
-  t.uncorrected_march_day=22+t.h+t.l;
-  t.march_day=t.uncorrected_march_day-7*t.m;
-  return t;
-}
-} // namespace computus_detail
+namespace {
+/// @brief Copies a C date.
+/// @param d C date.
+/// @return C++ date.
+EasterDate convert(const datamunge_algorithms_EasterDate& d) {return {d.month,d.day};}
+} // namespace
 
 EasterDate computus_gregorian(int year) {
-  computus_detail::validate(year);return computus_detail::evaluate(year).date;
+  datamunge_algorithms_EasterDate out{};base::check(datamunge_algorithms_computus_gregorian(year,&out));return convert(out);
 }
 
 ComputusGregorianTrace computus_gregorian_trace(int year) {
-  computus_detail::validate(year);return computus_detail::evaluate(year);
+  datamunge_algorithms_ComputusGregorianTrace t{};base::check(datamunge_algorithms_computus_gregorian_trace(year,&t));
+  ComputusGregorianTrace out;
+  out.year=t.year;out.a=t.a;out.b=t.b;out.c=t.c;out.d=t.d;out.e=t.e;out.f=t.f;out.g=t.g;out.h=t.h;out.i=t.i;out.k=t.k;
+  out.l=t.l;out.m=t.m;out.encoding=t.encoding;out.uncorrected_march_day=t.uncorrected_march_day;
+  out.march_day=t.march_day;out.date=convert(t.date);
+  return out;
 }
 
 EasterRangeSummary computus_gregorian_summary(int first_year,int last_year,std::size_t max_years) {
-  computus_detail::validate(first_year);computus_detail::validate(last_year);
-  if(last_year<first_year || !max_years)throw std::invalid_argument("Gregorian computus requires ordered years and a positive cap");
-  const auto count=static_cast<std::uint64_t>(last_year)-static_cast<std::uint64_t>(first_year)+1;
-  if(count>max_years)throw std::length_error("Gregorian computus complete year limit");
-  EasterRangeSummary result;result.first_year=first_year;result.last_year=last_year;result.year_count=count;
-  int earliest=57,latest=21;
-  for(int year=first_year;;++year) {
-    const auto t=computus_detail::evaluate(year);
-    ++result.date_counts[static_cast<std::size_t>(t.march_day-22)];
-    if(t.m)++result.corrected_years;
-    if(t.march_day<earliest){earliest=t.march_day;result.earliest_year=year;result.earliest=t.date;}
-    if(t.march_day>latest){latest=t.march_day;result.latest_year=year;result.latest=t.date;}
-    if(year==last_year)break;
-  }
-  result.spread_days=latest-earliest;return result;
+  datamunge_algorithms_EasterRangeSummary s{};
+  base::check(datamunge_algorithms_computus_gregorian_summary(first_year,last_year,max_years,&s));
+  EasterRangeSummary out;
+  out.first_year=s.first_year;out.last_year=s.last_year;out.year_count=s.year_count;
+  for(std::size_t i=0;i<out.date_counts.size();++i)out.date_counts[i]=s.date_counts[i];
+  out.corrected_years=s.corrected_years;out.earliest_year=s.earliest_year;out.latest_year=s.latest_year;
+  out.earliest=convert(s.earliest);out.latest=convert(s.latest);out.spread_days=s.spread_days;
+  return out;
 }
 } // namespace datamunge::algorithms

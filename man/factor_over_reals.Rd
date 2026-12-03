@@ -4,7 +4,7 @@
 \alias{factor_over_reals}
 \title{Factors p over the reals: splits it into square-free pieces via square_free_factorization() (each with its own multiplicity), then finds every root of each piece via complex_roots() -- safe here since a square-free piece has, by construction, only distinct roots, exactly the case complex_roots() converges best on -- and pairs up complex-conjugate roots into real quadratic factors, leaving real roots as linear factors.}
 \usage{
-factor_over_reals(p, conjugate_tolerance = 9.9999999999999995E-7)
+factor_over_reals(p, conjugate_tolerance = 1e-06)
 }
 \arguments{
 \item{p}{\code{Polynomial}}

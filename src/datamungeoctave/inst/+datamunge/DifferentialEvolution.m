@@ -39,7 +39,7 @@ classdef DifferentialEvolution < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1431, false, varargin{:});
+      __datamunge__(-2, obj, 1739, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run DifferentialEvolution from the supplied point using the configured finite budget. Box-constrained differential mutation/crossover with greedy trial replacement. Supports the declared rand1/best1/current_to_best1/rand2 and binomial/exponential strategies. Coordinates seed one clamped member; more than twenty small-best-improvement generations can stop the run. O(population_size*p) storage; no global certificate.
@@ -69,7 +69,7 @@ classdef DifferentialEvolution < datamunge.NativeObject
       %   C++: double datamunge::optim::DifferentialEvolution::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.DEOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1429, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(1737, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -80,7 +80,7 @@ classdef DifferentialEvolution < datamunge.NativeObject
       %     r  datamunge.DEOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const DEOptions & datamunge::optim::DifferentialEvolution::options() const
-      r = __datamunge__(1430, obj);
+      r = __datamunge__(1738, obj);
     end
   end
 end

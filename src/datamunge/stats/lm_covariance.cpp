@@ -1,184 +1,119 @@
 /// @file lm_covariance.cpp
-/// @brief Heteroscedastic, serial-correlation and cluster covariance for fitted linear models.
+/// @brief Heteroscedastic, serial-correlation and cluster covariance for fitted linear models
+///        (C++ wrappers over datamunge/stats/lm_covariance.h).
 
 #include <datamunge/stats/lm.hpp>
+#include <datamunge/stats/lm_covariance.h>
 
-#include "cluster_covariance.hpp"
+#include <datamunge/base/bridge.hpp>
 
-#include <bit>
-#include <cmath>
-#include <limits>
-#include <map>
-#include <numeric>
 #include <stdexcept>
-#include <utility>
 
 namespace datamunge::stats {
 
-/// @brief Accumulation and conversion for coefficient-space sandwich sums.
+/// @brief Views of a model for the C covariance routines.
 namespace {
 
-/// @brief Working precision for signed sums of cross-products.
-using CovarianceSum = linalg::DenseMatrix<long double>;
-
-/// @brief Adds the symmetric part of a weighted outer product to the lower triangle.
-void add_cross_product(CovarianceSum& sum, const std::vector<long double>& a,
-                       const std::vector<long double>& b, long double multiplier) {
-    for (std::size_t i = 0; i < a.size(); ++i)
-        for (std::size_t j = 0; j <= i; ++j)
-            sum(i, j) += multiplier * std::midpoint(a[i] * b[j], b[i] * a[j]);
-}
-
-/// @brief Mirrors the covariance triangle and checks its finite output range.
-linalg::DenseMatrix<double> finish_covariance(const CovarianceSum& sum, long double multiplier = 1) {
-    linalg::DenseMatrix<double> result(sum.rows(), sum.cols());
-    for (std::size_t i = 0; i < sum.rows(); ++i) {
-        for (std::size_t j = 0; j <= i; ++j) {
-            const long double value = multiplier * sum(i, j);
-            if (!std::isfinite(value) || std::abs(value) > std::numeric_limits<double>::max())
-                throw std::overflow_error("LM covariance: entry exceeds finite double range");
-            result(i, j) = result(j, i) = static_cast<double>(value);
-        }
+/// @brief C design view of the weighted fit design (n x rank, dense or CSR).
+/// @param dense Dense design (used when @p sparse is empty).
+/// @param sparse Sparse design or empty.
+/// @param n Fitted rows.
+/// @param p Coefficients.
+/// @return The borrowed view.
+datamunge_stats_LmDesign covariance_design(const linalg::DenseMatrix<double>& dense,
+                                           const std::optional<linalg::SparseCSR<double>>& sparse, std::size_t n,
+                                           std::size_t p) {
+    datamunge_stats_LmDesign d{};
+    d.rows = n;
+    d.cols = p;
+    if (sparse) {
+        d.row_ptr = sparse->row_ptr.data();
+        d.col_idx = sparse->col_idx.data();
+        d.values  = sparse->values.data();
+    } else {
+        d.dense = dense.data().data();
     }
-    return result;
+    return d;
 }
 
-/// @brief Working score totals for an observed joint cluster.
-struct ClusterScore {
-    std::vector<long double> values; ///< Sum of coefficient-space scores.
-    std::size_t observations{};      ///< Number of contributing fitted rows.
-};
+/// @brief Copies a C row-major p x p matrix.
+/// @param data Row-major values.
+/// @param p Order.
+/// @return The matrix.
+linalg::DenseMatrix<double> square_of(const std::vector<double>& data, std::size_t p) {
+    linalg::DenseMatrix<double> m(p, p);
+    for (std::size_t i = 0; i < p; ++i)
+        for (std::size_t j = 0; j < p; ++j) m(i, j) = data[i * p + j];
+    return m;
+}
 
 } // namespace
 
 std::vector<std::vector<long double>> LM::sandwich_scores(HcCovariance estimator) const {
-    const auto p = rank();
-    const bool leverage_adjusted = estimator == HcCovariance::HC2 || estimator == HcCovariance::HC3;
-    std::vector<std::vector<long double>> scores(observations(), std::vector<long double>(p));
-    for (std::size_t i = 0; i < observations(); ++i) {
-        auto& score = scores[i];
-        long double leverage = 0;
-        if (sparse_design_matrix_) {
-            const auto& design = *sparse_design_matrix_;
-            const auto first = design.row_ptr[i];
-            const auto last = design.row_ptr[i + 1];
-            for (std::size_t j = 0; j < p; ++j)
-                for (std::size_t k = first; k < last; ++k)
-                    score[j] += static_cast<long double>(xtx_inverse_(j, design.col_idx[k])) * design.values[k];
-            if (leverage_adjusted)
-                for (std::size_t k = first; k < last; ++k)
-                    leverage += score[design.col_idx[k]] * design.values[k];
-        } else {
-            for (std::size_t j = 0; j < p; ++j)
-                for (std::size_t k = 0; k < p; ++k)
-                    score[j] += static_cast<long double>(xtx_inverse_(j, k)) * design_matrix_(i, k);
-            if (leverage_adjusted)
-                for (std::size_t j = 0; j < p; ++j)
-                    leverage += score[j] * design_matrix_(i, j);
-        }
-        long double residual = residuals_[i];
-        if (!weights_.empty())
-            residual *= std::sqrt(weights_[i]);
-        if (leverage_adjusted) {
-            const long double remaining = 1 - leverage;
-            if (!(remaining > 16 * std::numeric_limits<double>::epsilon()))
-                throw std::domain_error("LM covariance: leverage equals one to working precision");
-            residual /= estimator == HcCovariance::HC2 ? std::sqrt(remaining) : remaining;
-        }
-        for (auto& value : score)
-            value *= residual;
-    }
+    const auto d = covariance_design(design_matrix_, sparse_design_matrix_, observations(), rank());
+    std::vector<long double> flat(observations() * rank());
+    base::check(datamunge_stats_lm_sandwich_scores(&d, xtx_inverse_.data().data(), residuals_.data(),
+                                                   weights_.empty() ? nullptr : weights_.data(),
+                                                   static_cast<datamunge_stats_HcCovariance>(estimator), flat.data()));
+    std::vector<std::vector<long double>> scores(observations(), std::vector<long double>(rank()));
+    for (std::size_t i = 0; i < observations(); ++i)
+        for (std::size_t j = 0; j < rank(); ++j) scores[i][j] = flat[i * rank() + j];
     return scores;
 }
 
 linalg::DenseMatrix<double> LM::heteroscedastic_covariance(HcCovariance estimator) const {
-    if (estimator != HcCovariance::HC0 && estimator != HcCovariance::HC1 &&
-        estimator != HcCovariance::HC2 && estimator != HcCovariance::HC3)
-        throw std::invalid_argument("LM covariance: unrecognized HC estimator");
-    const auto scores = sandwich_scores(estimator);
-    CovarianceSum sum(rank(), rank());
-    for (const auto& score : scores)
-        add_cross_product(sum, score, score, 1);
-    const long double multiplier = estimator == HcCovariance::HC1
-        ? static_cast<long double>(observations()) / degrees_of_freedom_ : 1;
-    return finish_covariance(sum, multiplier);
+    const auto d = covariance_design(design_matrix_, sparse_design_matrix_, observations(), rank());
+    std::vector<double> out(rank() * rank());
+    base::check(datamunge_stats_lm_heteroscedastic_covariance(
+        &d, xtx_inverse_.data().data(), residuals_.data(), weights_.empty() ? nullptr : weights_.data(),
+        degrees_of_freedom_, static_cast<datamunge_stats_HcCovariance>(estimator), out.data()));
+    return square_of(out, rank());
 }
 
 linalg::DenseMatrix<double> LM::newey_west_covariance(std::size_t max_lag, bool adjust_degrees_of_freedom) const {
-    if (max_lag >= observations())
-        throw std::invalid_argument("LM Newey-West covariance: lag must be less than fitted row count");
-    if (max_lag == 0)
-        return heteroscedastic_covariance(adjust_degrees_of_freedom ? HcCovariance::HC1 : HcCovariance::HC0);
-    const auto scores = sandwich_scores(HcCovariance::HC0);
-    CovarianceSum sum(rank(), rank());
-    for (const auto& score : scores)
-        add_cross_product(sum, score, score, 1);
-    for (std::size_t lag = 1; lag <= max_lag; ++lag) {
-        const long double weight = 1 - static_cast<long double>(lag) / (max_lag + 1);
-        for (std::size_t i = lag; i < scores.size(); ++i)
-            add_cross_product(sum, scores[i], scores[i - lag], 2 * weight);
-    }
-    const long double multiplier = adjust_degrees_of_freedom
-        ? static_cast<long double>(observations()) / degrees_of_freedom_ : 1;
-    return finish_covariance(sum, multiplier);
+    const auto d = covariance_design(design_matrix_, sparse_design_matrix_, observations(), rank());
+    std::vector<double> out(rank() * rank());
+    base::check(datamunge_stats_lm_newey_west_covariance(
+        &d, xtx_inverse_.data().data(), residuals_.data(), weights_.empty() ? nullptr : weights_.data(),
+        degrees_of_freedom_, max_lag, adjust_degrees_of_freedom ? 1 : 0, out.data()));
+    return square_of(out, rank());
 }
 
 ClusterCovarianceResult LM::cluster_robust_covariance(
     const std::vector<std::vector<std::int64_t>>& labels, bool finite_sample_adjustment) const {
-    return detail::cluster_covariance_from_scores(sandwich_scores(HcCovariance::HC0), labels, degrees_of_freedom_,
-        finite_sample_adjustment);
-}
-
-ClusterCovarianceResult detail::cluster_covariance_from_scores(
-    const std::vector<std::vector<long double>>& scores, const std::vector<std::vector<std::int64_t>>& labels,
-    std::size_t residual_df, bool finite_sample_adjustment) {
-    if (labels.empty())
-        throw std::invalid_argument("LM cluster covariance: specify at least one clustering dimension");
     for (const auto& dimension : labels)
-        if (dimension.size() != scores.size())
+        if (dimension.size() != observations())
             throw std::invalid_argument("LM cluster covariance: labels must match the fitted rows");
-    if (labels.size() >= std::numeric_limits<std::size_t>::digits)
-        throw std::length_error("LM cluster covariance: too many subsets for the index range");
+    std::vector<const std::int64_t*> label_rows;
+    label_rows.reserve(labels.size());
+    for (const auto& dimension : labels) label_rows.push_back(dimension.data());
+    const auto d = covariance_design(design_matrix_, sparse_design_matrix_, observations(), rank());
 
-    const auto rank = scores.front().size();
+    /// @brief Owns the C result.
+    struct Owner {
+        datamunge_stats_ClusterCovarianceResult r{}; ///< The result.
+        ~Owner() { datamunge_stats_ClusterCovarianceResult_free(&r); }
+    } owner;
+    base::check(datamunge_stats_lm_cluster_robust_covariance(
+        &d, xtx_inverse_.data().data(), residuals_.data(), weights_.empty() ? nullptr : weights_.data(),
+        degrees_of_freedom_, label_rows.data(), labels.size(), finite_sample_adjustment ? 1 : 0, &owner.r));
+    const auto& r = owner.r;
     ClusterCovarianceResult result;
-    CovarianceSum sum(rank, rank);
-    const std::size_t subsets = std::size_t{1} << labels.size();
-    for (std::size_t mask = 1; mask < subsets; ++mask) {
-        auto& component = result.components.emplace_back();
-        for (std::size_t axis = 0; axis < labels.size(); ++axis)
-            if ((mask >> axis) & 1)
-                component.dimensions.push_back(axis);
-
-        std::map<std::vector<std::int64_t>, ClusterScore> groups;
-        std::vector<std::int64_t> key(component.dimensions.size());
-        for (std::size_t i = 0; i < scores.size(); ++i) {
-            for (std::size_t j = 0; j < key.size(); ++j)
-                key[j] = labels[component.dimensions[j]][i];
-            auto [group, added] = groups.try_emplace(key);
-            auto& total = group->second;
-            if (added)
-                total.values.resize(rank);
-            ++total.observations;
-            for (std::size_t j = 0; j < rank; ++j)
-                total.values[j] += scores[i][j];
-        }
-
-        long double multiplier = std::popcount(mask) % 2 == 0 ? -1 : 1;
-        if (finite_sample_adjustment) {
-            if (groups.size() < 2)
-                throw std::domain_error("LM cluster covariance: adjusted components need at least two groups");
-            multiplier *= static_cast<long double>(groups.size()) / (groups.size() - 1)
-                        * static_cast<long double>(scores.size() - 1) / residual_df;
-        }
-        component.multiplier = static_cast<double>(multiplier);
-        component.groups.reserve(groups.size());
-        for (const auto& [group_labels, total] : groups) {
-            add_cross_product(sum, total.values, total.values, multiplier);
-            component.groups.push_back({group_labels, total.observations});
-        }
+    result.covariance = linalg::DenseMatrix<double>(r.rank, r.rank);
+    for (std::size_t i = 0; i < r.rank; ++i)
+        for (std::size_t j = 0; j < r.rank; ++j) result.covariance(i, j) = r.covariance[i * r.rank + j];
+    result.components.reserve(r.ncomponents);
+    for (std::size_t c = 0; c < r.ncomponents; ++c) {
+        const auto& comp      = r.components[c];
+        auto&       component = result.components.emplace_back();
+        component.dimensions.assign(comp.dimensions, comp.dimensions + comp.ndimensions);
+        component.multiplier = comp.multiplier;
+        component.groups.reserve(comp.ngroups);
+        for (std::size_t g = 0; g < comp.ngroups; ++g)
+            component.groups.push_back({std::vector<std::int64_t>(comp.groups[g].labels,
+                                                                  comp.groups[g].labels + comp.ndimensions),
+                                        comp.groups[g].observations});
     }
-    result.covariance = finish_covariance(sum);
     return result;
 }
 

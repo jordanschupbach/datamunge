@@ -31,43 +31,43 @@ classdef HMCOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 413, false, varargin{:});
+      __datamunge__(-2, obj, 711, false, varargin{:});
     end
     function v = get.num_samples (obj)
-      v = __datamunge__(401, obj);
+      v = __datamunge__(699, obj);
     end
     function set.num_samples (obj, v)
-      __datamunge__(402, obj, v);
+      __datamunge__(700, obj, v);
     end
     function v = get.num_warmup (obj)
-      v = __datamunge__(403, obj);
+      v = __datamunge__(701, obj);
     end
     function set.num_warmup (obj, v)
-      __datamunge__(404, obj, v);
+      __datamunge__(702, obj, v);
     end
     function v = get.num_leapfrog_steps (obj)
-      v = __datamunge__(405, obj);
+      v = __datamunge__(703, obj);
     end
     function set.num_leapfrog_steps (obj, v)
-      __datamunge__(406, obj, v);
+      __datamunge__(704, obj, v);
     end
     function v = get.initial_step_size (obj)
-      v = __datamunge__(407, obj);
+      v = __datamunge__(705, obj);
     end
     function set.initial_step_size (obj, v)
-      __datamunge__(408, obj, v);
+      __datamunge__(706, obj, v);
     end
     function v = get.target_accept_rate (obj)
-      v = __datamunge__(409, obj);
+      v = __datamunge__(707, obj);
     end
     function set.target_accept_rate (obj, v)
-      __datamunge__(410, obj, v);
+      __datamunge__(708, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(411, obj);
+      v = __datamunge__(709, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(412, obj, v);
+      __datamunge__(710, obj, v);
     end
   end
 end

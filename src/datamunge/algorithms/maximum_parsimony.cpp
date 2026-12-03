@@ -1,163 +1,89 @@
 /// @file maximum_parsimony.cpp
-/// @brief Canonical maximum parsimony API, producing histories and checked native contracts.
+/// @brief C++ wrapper over the C Fitch parsimony producer (datamunge/algorithms/maximum_parsimony.h).
 
-#include <algorithm>
-#include <bit>
+#include <datamunge/algorithms/maximum_parsimony.h>
 #include <datamunge/algorithms/maximum_parsimony.hpp>
-#include <limits>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 
 namespace datamunge::algorithms {
-/// @brief Implementation-only helpers for canonical maximum parsimony production and capture.
 namespace {
-/// @brief Validate every structural field and derive deterministic left-before-right postorder.
-/// @param tree Complete original tree.
-/// @return Every node once in actual scoring dependency order.
-/// @throws std::invalid_argument On malformed root/children, parent counts or disconnected nodes.
-/// @throws std::length_error If ids/counts cannot be represented.
-std::vector<int> validate(const ParsimonyTree& tree) {
-  const auto n = tree.children.size();
-  if (n > static_cast<std::size_t>(INT32_MAX) || n > SIZE_MAX / 7)
-    throw std::length_error("Fitch node geometry");
-  if (!n) {
-    if (tree.root != -1)
-      throw std::invalid_argument("Fitch empty root");
-    return {};
-  }
-  if (tree.root < 0 || static_cast<std::size_t>(tree.root) >= n)
-    throw std::invalid_argument("Fitch root");
-  std::vector<unsigned char> parents(n);
-  for (auto [left, right] : tree.children) {
-    if (left == -1 && right == -1)
-      continue;
-    if (left < 0 || right < 0 || static_cast<std::size_t>(left) >= n ||
-        static_cast<std::size_t>(right) >= n || left == right)
-      throw std::invalid_argument("Fitch full binary children");
-    for (auto child : {left, right}) {
-      if (++parents[child] > 1)
-        throw std::invalid_argument("Fitch shared child");
+/// @brief Flat C view of a C++ tree.
+struct CTree {
+  std::vector<int>                   pairs; ///< Flattened child pairs.
+  datamunge_algorithms_ParsimonyTree view{}; ///< Non-owning C tree over pairs.
+  explicit CTree(const ParsimonyTree& t) {
+    pairs.reserve(2 * t.children.size());
+    for (const auto& [l, r] : t.children) {
+      pairs.push_back(l);
+      pairs.push_back(r);
     }
+    view.root       = t.root;
+    view.children   = pairs.data();
+    view.node_count = t.children.size();
   }
-  for (std::size_t i = 0; i < n; ++i)
-    if (parents[i] != (static_cast<int>(i) == tree.root ? 0 : 1))
-      throw std::invalid_argument("Fitch parent count");
-  std::vector<int> preorder, stack{tree.root};
-  preorder.reserve(n);
-  while (!stack.empty()) {
-    int node = stack.back();
-    stack.pop_back();
-    preorder.push_back(node);
-    auto [left, right] = tree.children[node];
-    if (left != -1) {
-      stack.push_back(left);
-      stack.push_back(right);
-    }
-  }
-  if (preorder.size() != n)
-    throw std::invalid_argument("Fitch disconnected cycle");
-  std::reverse(preorder.begin(), preorder.end());
-  return preorder;
-}
-/// @brief Validate complete column length and every leaf state before any shift.
-/// @param tree Checked complete tree.
-/// @param states Original node-indexed column.
-/// @throws std::invalid_argument On malformed length or leaf state outside0..31.
-void validate_states(const ParsimonyTree& tree, const std::vector<int>& states) {
-  if (states.size() != tree.children.size())
-    throw std::invalid_argument("Fitch column length");
-  for (std::size_t i = 0; i < states.size(); ++i)
-    if (tree.children[i].first == -1 && (states[i] < 0 || states[i] > 31))
-      throw std::invalid_argument("Fitch leaf state");
-}
-/// @brief Canonical actual postorder scoring and deterministic minimum-change witness assignment.
-/// @param tree Checked original full binary tree.
-/// @param states Checked node-indexed column.
-/// @param order Validated actual postorder dependency schedule.
-/// @param trace Optional producing capture target.
-/// @return Actual masks, minimum score, chosen witness and work.
-FitchAnalysis produce(
-    const ParsimonyTree&    tree,
-    const std::vector<int>& states,
-    const std::vector<int>& order,
-    FitchTrace*             trace) {
-  FitchAnalysis out;
-  auto          n = tree.children.size();
-  out.masks.resize(n);
-  out.states.resize(n);
-  if (!n)
-    return out;
-  for (int node : order) {
-    auto [left, right]   = tree.children[node];
-    int           before = out.score;
-    std::uint32_t a = 0, b = 0, intersection = 0, mask;
-    if (left == -1) {
-      mask = std::uint32_t{1} << states[node];
-      ++out.work.leaves;
-    } else {
-      a            = out.masks[left];
-      b            = out.masks[right];
-      intersection = a & b;
-      if (intersection) {
-        mask = intersection;
-        ++out.work.intersections;
-      } else {
-        mask = a | b;
-        ++out.score;
-        ++out.work.unions;
-      }
-    }
-    out.masks[node] = mask;
-    ++out.work.nodes;
-    if (trace)
-      trace->steps.push_back({node, left, right, a, b, intersection, mask, before, out.score});
-  }
-  out.states[tree.root] = std::countr_zero(out.masks[tree.root]);
-  std::vector<int> stack{tree.root};
-  while (!stack.empty()) {
-    int node = stack.back();
-    stack.pop_back();
-    auto [left, right] = tree.children[node];
-    if (left == -1)
-      continue;
-    for (int child : {left, right}) {
-      auto parent       = out.states[node];
-      auto mask         = out.masks[child];
-      int  chosen       = (mask & (std::uint32_t{1} << parent)) ? parent : std::countr_zero(mask);
-      out.states[child] = chosen;
-      bool changed      = parent != chosen;
-      ++out.work.edges;
-      out.work.changes += changed;
-      if (trace)
-        trace->edges.push_back({node, child, parent, chosen, changed});
-    }
-    stack.push_back(right);
-    stack.push_back(left);
-  }
-  if (out.work.changes != static_cast<std::size_t>(out.score))
-    throw std::logic_error("Fitch witness invariant");
+};
+/// @brief Rebuilds a C++ tree.
+ParsimonyTree to_cpp(const datamunge_algorithms_ParsimonyTree& t) {
+  ParsimonyTree out;
+  out.root = t.root;
+  out.children.reserve(t.node_count);
+  for (std::size_t i = 0; i < t.node_count; ++i)
+    out.children.emplace_back(t.children[2 * i], t.children[2 * i + 1]);
   return out;
 }
+/// @brief Copies a C analysis.
+FitchAnalysis from_c(const datamunge_algorithms_FitchAnalysis& a) {
+  FitchAnalysis out;
+  out.score = a.score;
+  out.masks.assign(a.masks, a.masks + a.node_count);
+  out.states.assign(a.states, a.states + a.node_count);
+  out.work = {a.work.nodes, a.work.leaves, a.work.intersections, a.work.unions, a.work.edges, a.work.changes};
+  return out;
+}
+/// @brief Column pointer/length views.
+struct Columns {
+  std::vector<const int*>  data;  ///< Column pointers.
+  std::vector<std::size_t> sizes; ///< Column lengths.
+  explicit Columns(const std::vector<std::vector<int>>& cols) {
+    for (const auto& c : cols) {
+      data.push_back(c.data());
+      sizes.push_back(c.size());
+    }
+  }
+};
 } // namespace
 FitchAnalysis fitch_analyze(const ParsimonyTree& tree, const std::vector<int>& states) {
-  auto order = validate(tree);
-  validate_states(tree, states);
-  return produce(tree, states, order, nullptr);
+  const CTree t(tree);
+  struct Owner {
+    datamunge_algorithms_FitchAnalysis a{};
+    ~Owner() { datamunge_algorithms_FitchAnalysis_free(&a); }
+  } o;
+  base::check(datamunge_algorithms_fitch_analyze(&t.view, states.data(), states.size(), &o.a));
+  return from_c(o.a);
 }
 FitchTrace
 fitch_trace(const ParsimonyTree& tree, const std::vector<int>& states, std::size_t limit) {
-  auto order = validate(tree);
-  validate_states(tree, states);
-  auto n     = tree.children.size();
-  auto count = n ? 7 * n : 1;
-  if (limit && count > limit)
-    throw std::length_error("Fitch complete capture quota");
+  const CTree t(tree);
+  struct Owner {
+    datamunge_algorithms_FitchTrace t{};
+    ~Owner() { datamunge_algorithms_FitchTrace_free(&t); }
+  } o;
+  base::check(datamunge_algorithms_fitch_trace(&t.view, states.data(), states.size(), limit, &o.t));
   FitchTrace out;
-  out.captured_entries = count;
-  out.tree             = tree;
-  out.leaf_states      = states;
-  out.steps.reserve(n);
-  out.edges.reserve(n ? n - 1 : 0);
-  out.analysis = produce(tree, states, order, &out);
+  out.tree = to_cpp(o.t.tree);
+  out.leaf_states.assign(o.t.leaf_states, o.t.leaf_states + o.t.tree.node_count);
+  out.analysis = from_c(o.t.analysis);
+  out.steps.reserve(o.t.step_count);
+  for (std::size_t k = 0; k < o.t.step_count; ++k) {
+    const auto& s = o.t.steps[k];
+    out.steps.push_back({s.node, s.left, s.right, s.left_mask, s.right_mask, s.intersection, s.mask, s.before, s.after});
+  }
+  out.edges.reserve(o.t.edge_count);
+  for (std::size_t k = 0; k < o.t.edge_count; ++k) {
+    const auto& e = o.t.edges[k];
+    out.edges.push_back({e.parent, e.child, e.parent_state, e.child_state, e.changed});
+  }
+  out.captured_entries = o.t.captured_entries;
   return out;
 }
 int fitch_small_parsimony(const ParsimonyTree& tree, const std::vector<int>& states) {
@@ -166,53 +92,40 @@ int fitch_small_parsimony(const ParsimonyTree& tree, const std::vector<int>& sta
 std::vector<int> parsimony_site_scores(
     const ParsimonyTree&                 tree,
     const std::vector<std::vector<int>>& states) {
-  auto order = validate(tree);
-  for (auto& column : states)
-    validate_states(tree, column);
-  std::vector<int> out;
-  out.reserve(states.size());
-  for (auto& column : states)
-    out.push_back(produce(tree, column, order, nullptr).score);
+  const CTree      t(tree);
+  const Columns    c(states);
+  std::vector<int> out(states.size());
+  base::check(datamunge_algorithms_parsimony_site_scores(&t.view, c.data.data(), c.sizes.data(), states.size(),
+                                                         out.data()));
   return out;
 }
 int parsimony_score(const ParsimonyTree& tree, const std::vector<std::vector<int>>& states) {
-  auto scores = parsimony_site_scores(tree, states);
-  int  total  = 0;
-  for (int score : scores) {
-    if (score > std::numeric_limits<int>::max() - total)
-      throw std::overflow_error("Fitch summed score");
-    total += score;
-  }
+  const CTree   t(tree);
+  const Columns c(states);
+  int           total = 0;
+  base::check(
+      datamunge_algorithms_parsimony_score(&t.view, c.data.data(), c.sizes.data(), states.size(), &total));
   return total;
 }
 ParsimonyTree parsimony_four_taxon_tree(int a, int b, int c, int d) {
-  std::array<int, 4> ids{a, b, c, d};
-  std::sort(ids.begin(), ids.end());
-  if (ids != std::array<int, 4>{0, 1, 2, 3})
-    throw std::invalid_argument("Fitch four-taxon permutation");
-  ParsimonyTree out;
-  out.root = 6;
-  out.children.assign(7, {-1, -1});
-  out.children[4] = {a, b};
-  out.children[5] = {c, d};
-  out.children[6] = {4, 5};
-  return out;
+  struct Owner {
+    datamunge_algorithms_ParsimonyTree t{};
+    ~Owner() { datamunge_algorithms_ParsimonyTree_free(&t); }
+  } o;
+  base::check(datamunge_algorithms_parsimony_four_taxon_tree(a, b, c, d, &o.t));
+  return to_cpp(o.t);
 }
 std::vector<int> parsimony_four_taxon_column(std::array<int, 4> states) {
-  std::vector<int> out(7, -1);
-  for (std::size_t i = 0; i < 4; ++i) {
-    if (states[i] < 0 || states[i] > 31)
-      throw std::invalid_argument("Fitch four-taxon state");
-    out[i] = states[i];
-  }
+  std::vector<int> out(7);
+  base::check(datamunge_algorithms_parsimony_four_taxon_column(states.data(), out.data()));
   return out;
 }
 std::vector<std::vector<int>> parsimony_demo_columns() {
-  return {
-      parsimony_four_taxon_column({0, 0, 1, 1}),
-      parsimony_four_taxon_column({0, 0, 1, 1}),
-      parsimony_four_taxon_column({1, 1, 0, 0}),
-      parsimony_four_taxon_column({0, 1, 0, 0}),
-      parsimony_four_taxon_column({0, 0, 0, 1})};
+  std::size_t                   n = 0;
+  const int*                    p = datamunge_algorithms_parsimony_demo_columns(&n);
+  std::vector<std::vector<int>> out;
+  for (std::size_t k = 0; k < n; ++k)
+    out.emplace_back(p + 7 * k, p + 7 * (k + 1));
+  return out;
 }
 } // namespace datamunge::algorithms

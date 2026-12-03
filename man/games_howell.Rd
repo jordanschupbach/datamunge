@@ -4,7 +4,7 @@
 \alias{games_howell}
 \title{Compares all independent normal group means using Games–Howell intervals and p-values.}
 \usage{
-games_howell(values, group_sizes, confidence_level = 0.94999999999999996)
+games_howell(values, group_sizes, confidence_level = 0.95)
 }
 \arguments{
 \item{values}{\verb{numeric vector}. Finite observations concatenated by group.}

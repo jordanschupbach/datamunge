@@ -32,7 +32,7 @@ public class PCA extends NativeObject {
     @SuppressWarnings("this-escape")
     public PCA(DataFrame data, List<String> featureColumns) {
         super(RAW);
-        Rosetta.construct(this, PCA.class, false, 2500, data, featureColumns);
+        Rosetta.construct(this, PCA.class, false, 2926, data, featureColumns);
     }
 
     /**
@@ -49,7 +49,7 @@ public class PCA extends NativeObject {
     @SuppressWarnings("this-escape")
     public PCA(DataFrame data, List<String> featureColumns, boolean center) {
         super(RAW);
-        Rosetta.construct(this, PCA.class, false, 2500, data, featureColumns, center);
+        Rosetta.construct(this, PCA.class, false, 2926, data, featureColumns, center);
     }
 
     /**
@@ -65,7 +65,7 @@ public class PCA extends NativeObject {
     @SuppressWarnings("this-escape")
     public PCA(DataFrame data, List<String> featureColumns, boolean center, boolean scale) {
         super(RAW);
-        Rosetta.construct(this, PCA.class, false, 2500, data, featureColumns, center, scale);
+        Rosetta.construct(this, PCA.class, false, 2926, data, featureColumns, center, scale);
     }
 
     /**
@@ -82,7 +82,7 @@ public class PCA extends NativeObject {
     @SuppressWarnings("this-escape")
     public PCA(DataFrame data, String encodedFeatureColumns) {
         super(RAW);
-        Rosetta.construct(this, PCA.class, false, 2500, data, encodedFeatureColumns);
+        Rosetta.construct(this, PCA.class, false, 2926, data, encodedFeatureColumns);
     }
 
     /**
@@ -100,7 +100,7 @@ public class PCA extends NativeObject {
     @SuppressWarnings("this-escape")
     public PCA(DataFrame data, String encodedFeatureColumns, boolean center) {
         super(RAW);
-        Rosetta.construct(this, PCA.class, false, 2500, data, encodedFeatureColumns, center);
+        Rosetta.construct(this, PCA.class, false, 2926, data, encodedFeatureColumns, center);
     }
 
     /**
@@ -117,7 +117,7 @@ public class PCA extends NativeObject {
     @SuppressWarnings("this-escape")
     public PCA(DataFrame data, String encodedFeatureColumns, boolean center, boolean scale) {
         super(RAW);
-        Rosetta.construct(this, PCA.class, false, 2500, data, encodedFeatureColumns, center, scale);
+        Rosetta.construct(this, PCA.class, false, 2926, data, encodedFeatureColumns, center, scale);
     }
 
     /**
@@ -128,7 +128,7 @@ public class PCA extends NativeObject {
      * @return the result
      */
     public List<String> featureNames() {
-        return Rosetta.asList(Rosetta.call(2484, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2910, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -139,7 +139,7 @@ public class PCA extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2485, this));
+        return Rosetta.asLong(Rosetta.call(2911, this));
     }
 
     /**
@@ -150,7 +150,7 @@ public class PCA extends NativeObject {
      * @return the result
      */
     public long numComponents() {
-        return Rosetta.asLong(Rosetta.call(2486, this));
+        return Rosetta.asLong(Rosetta.call(2912, this));
     }
 
     /**
@@ -163,7 +163,7 @@ public class PCA extends NativeObject {
      * @return the result
      */
     public long[] keptRowIndices() {
-        return Rosetta.asLongs(Rosetta.call(2487, this));
+        return Rosetta.asLongs(Rosetta.call(2913, this));
     }
 
     /**
@@ -174,7 +174,7 @@ public class PCA extends NativeObject {
      * @return the result
      */
     public double[] explainedVariance() {
-        return Rosetta.asDoubles(Rosetta.call(2488, this));
+        return Rosetta.asDoubles(Rosetta.call(2914, this));
     }
 
     /**
@@ -185,7 +185,7 @@ public class PCA extends NativeObject {
      * @return the result
      */
     public double[] explainedVarianceRatio() {
-        return Rosetta.asDoubles(Rosetta.call(2489, this));
+        return Rosetta.asDoubles(Rosetta.call(2915, this));
     }
 
     /**
@@ -196,7 +196,7 @@ public class PCA extends NativeObject {
      * @return the result
      */
     public double[] cumulativeExplainedVarianceRatio() {
-        return Rosetta.asDoubles(Rosetta.call(2490, this));
+        return Rosetta.asDoubles(Rosetta.call(2916, this));
     }
 
     /**
@@ -208,7 +208,7 @@ public class PCA extends NativeObject {
      * @return the result
      */
     public double[] componentLoadings(long componentIndex) {
-        return Rosetta.asDoubles(Rosetta.call(2491, this, componentIndex));
+        return Rosetta.asDoubles(Rosetta.call(2917, this, componentIndex));
     }
 
     /**
@@ -220,7 +220,7 @@ public class PCA extends NativeObject {
      * @return the result
      */
     public double[] componentScores(long componentIndex) {
-        return Rosetta.asDoubles(Rosetta.call(2492, this, componentIndex));
+        return Rosetta.asDoubles(Rosetta.call(2918, this, componentIndex));
     }
 
     /**
@@ -232,7 +232,7 @@ public class PCA extends NativeObject {
      * @return the result
      */
     public DataFrame scoresFrame() {
-        return Rosetta.asObject(Rosetta.call(2493, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2919, this), DataFrame.class);
     }
 
     /**
@@ -245,7 +245,7 @@ public class PCA extends NativeObject {
      * @return the result
      */
     public DataFrame transform(DataFrame newdata) {
-        return Rosetta.asObject(Rosetta.call(2494, this, newdata), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2920, this, newdata), DataFrame.class);
     }
 
     /**
@@ -256,7 +256,7 @@ public class PCA extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2495, this));
+        return Rosetta.asString(Rosetta.call(2921, this));
     }
 
     /**
@@ -265,7 +265,7 @@ public class PCA extends NativeObject {
      * <p>C++: {@code void datamunge::PCA::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2496, this);
+        Rosetta.call(2922, this);
     }
 
     /**
@@ -278,7 +278,7 @@ public class PCA extends NativeObject {
      * @return the result
      */
     public RPlot plotScores() {
-        return Rosetta.asObject(Rosetta.call(2497, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2923, this), RPlot.class);
     }
 
     /**
@@ -292,7 +292,7 @@ public class PCA extends NativeObject {
      * @return the result
      */
     public RPlot plotScores(long componentX) {
-        return Rosetta.asObject(Rosetta.call(2497, this, componentX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2923, this, componentX), RPlot.class);
     }
 
     /**
@@ -305,7 +305,7 @@ public class PCA extends NativeObject {
      * @return the result
      */
     public RPlot plotScores(long componentX, long componentY) {
-        return Rosetta.asObject(Rosetta.call(2497, this, componentX, componentY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2923, this, componentX, componentY), RPlot.class);
     }
 
     /**
@@ -320,7 +320,7 @@ public class PCA extends NativeObject {
      * @return the result
      */
     public RPlot plotScoresGrouped(List<String> groupLabels) {
-        return Rosetta.asObject(Rosetta.call(2498, this, groupLabels), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2924, this, groupLabels), RPlot.class);
     }
 
     /**
@@ -336,7 +336,7 @@ public class PCA extends NativeObject {
      * @return the result
      */
     public RPlot plotScoresGrouped(List<String> groupLabels, long componentX) {
-        return Rosetta.asObject(Rosetta.call(2498, this, groupLabels, componentX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2924, this, groupLabels, componentX), RPlot.class);
     }
 
     /**
@@ -351,7 +351,7 @@ public class PCA extends NativeObject {
      * @return the result
      */
     public RPlot plotScoresGrouped(List<String> groupLabels, long componentX, long componentY) {
-        return Rosetta.asObject(Rosetta.call(2498, this, groupLabels, componentX, componentY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2924, this, groupLabels, componentX, componentY), RPlot.class);
     }
 
     /**
@@ -362,6 +362,6 @@ public class PCA extends NativeObject {
      * @return the result
      */
     public RPlot plotScree() {
-        return Rosetta.asObject(Rosetta.call(2499, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2925, this), RPlot.class);
     }
 }

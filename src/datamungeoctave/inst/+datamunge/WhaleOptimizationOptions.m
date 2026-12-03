@@ -29,37 +29,37 @@ classdef WhaleOptimizationOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1885, false, varargin{:});
+      __datamunge__(-2, obj, 2232, false, varargin{:});
     end
     function v = get.population_size (obj)
-      v = __datamunge__(1875, obj);
+      v = __datamunge__(2222, obj);
     end
     function set.population_size (obj, v)
-      __datamunge__(1876, obj, v);
+      __datamunge__(2223, obj, v);
     end
     function v = get.spiral_constant (obj)
-      v = __datamunge__(1877, obj);
+      v = __datamunge__(2224, obj);
     end
     function set.spiral_constant (obj, v)
-      __datamunge__(1878, obj, v);
+      __datamunge__(2225, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1879, obj);
+      v = __datamunge__(2226, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1880, obj, v);
+      __datamunge__(2227, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1881, obj);
+      v = __datamunge__(2228, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1882, obj, v);
+      __datamunge__(2229, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1883, obj);
+      v = __datamunge__(2230, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1884, obj, v);
+      __datamunge__(2231, obj, v);
     end
   end
 end

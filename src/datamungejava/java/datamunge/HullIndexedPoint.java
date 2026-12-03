@@ -36,7 +36,7 @@ public class HullIndexedPoint extends NativeObject {
     @SuppressWarnings("this-escape")
     public HullIndexedPoint() {
         super(RAW);
-        Rosetta.construct(this, HullIndexedPoint.class, false, 858);
+        Rosetta.construct(this, HullIndexedPoint.class, false, 1133);
     }
 
     /**
@@ -45,7 +45,7 @@ public class HullIndexedPoint extends NativeObject {
      * @return the value of the C++ field {@code point}
      */
     public Point2D getPoint() {
-        return Rosetta.asObject(Rosetta.call(854, this), Point2D.class);
+        return Rosetta.asObject(Rosetta.call(1129, this), Point2D.class);
     }
 
     /**
@@ -54,7 +54,7 @@ public class HullIndexedPoint extends NativeObject {
      * @param value the new value
      */
     public void setPoint(Point2D value) {
-        Rosetta.call(855, this, value);
+        Rosetta.call(1130, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class HullIndexedPoint extends NativeObject {
      * @return the value of the C++ field {@code input_index}
      */
     public long getInputIndex() {
-        return Rosetta.asLong(Rosetta.call(856, this));
+        return Rosetta.asLong(Rosetta.call(1131, this));
     }
 
     /**
@@ -72,6 +72,6 @@ public class HullIndexedPoint extends NativeObject {
      * @param value the new value
      */
     public void setInputIndex(long value) {
-        Rosetta.call(857, this, value);
+        Rosetta.call(1132, this, value);
     }
 }

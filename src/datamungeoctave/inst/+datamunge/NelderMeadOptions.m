@@ -39,49 +39,49 @@ classdef NelderMeadOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1624, false, varargin{:});
+      __datamunge__(-2, obj, 1979, false, varargin{:});
     end
     function v = get.initial_simplex_scale (obj)
-      v = __datamunge__(1610, obj);
+      v = __datamunge__(1965, obj);
     end
     function set.initial_simplex_scale (obj, v)
-      __datamunge__(1611, obj, v);
+      __datamunge__(1966, obj, v);
     end
     function v = get.reflection (obj)
-      v = __datamunge__(1612, obj);
+      v = __datamunge__(1967, obj);
     end
     function set.reflection (obj, v)
-      __datamunge__(1613, obj, v);
+      __datamunge__(1968, obj, v);
     end
     function v = get.expansion (obj)
-      v = __datamunge__(1614, obj);
+      v = __datamunge__(1969, obj);
     end
     function set.expansion (obj, v)
-      __datamunge__(1615, obj, v);
+      __datamunge__(1970, obj, v);
     end
     function v = get.contraction (obj)
-      v = __datamunge__(1616, obj);
+      v = __datamunge__(1971, obj);
     end
     function set.contraction (obj, v)
-      __datamunge__(1617, obj, v);
+      __datamunge__(1972, obj, v);
     end
     function v = get.shrink (obj)
-      v = __datamunge__(1618, obj);
+      v = __datamunge__(1973, obj);
     end
     function set.shrink (obj, v)
-      __datamunge__(1619, obj, v);
+      __datamunge__(1974, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1620, obj);
+      v = __datamunge__(1975, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1621, obj, v);
+      __datamunge__(1976, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1622, obj);
+      v = __datamunge__(1977, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1623, obj, v);
+      __datamunge__(1978, obj, v);
     end
   end
 end

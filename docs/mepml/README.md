@@ -258,9 +258,14 @@ Independent framework oracle scripts are optional development checks and are
 not part of report data preparation.
 
 CMake builds enable these adapters with `DATAMUNGE_ENABLE_DATA_ASSETS=ON`
-(default), requiring libarchive, OpenSSL Crypto, nlohmann-json and HDF5 C++.
-Minimal consumers can disable the option; data APIs then throw an explicit
-feature-unavailable error. Numeric NPY/NPZ reading and writing remain native
+(off by default; `just build-cpp` and the Nix package turn it on). It needs the
+header-only nlohmann-json, taken from the system or fetched at configure time.
+The NYU depth and Keras style adapters also read HDF5 and need
+`DATAMUNGE_ENABLE_HDF5=ON` (HDF5 C++); without it those two adapters fail before
+downloading anything. Without data assets the data preparation APIs throw an
+explicit feature-unavailable error. Checksums, downloads (curl for network URLs,
+in-process for `file://` mirrors) and ZIP/tar/tar.gz extraction are in-house and
+available in every build. Numeric NPY/NPZ reading and writing remain native
 and do not depend on this option or a Python installation.
 
 Reports sharing a checkpoint declare its producer with

@@ -1,137 +1,82 @@
 /// @file gnome_sort.cpp
-/// @brief One gnome loop for legacy sorting, checked work and online actual state records.
+/// @brief C++ API over the C implementation (datamunge/algorithms/gnome_sort.h).
+#include <datamunge/algorithms/gnome_sort.h>
 #include <datamunge/algorithms/gnome_sort.hpp>
-#include <limits>
-#include <numeric>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
+
 #include <utility>
 
 namespace datamunge::algorithms {
-/// @brief Implementation-only checked counts, conditional state capture and shared pointer loop.
 namespace {
-/// @brief Increment one selected operation count without wrapping.
-/// @param value Diagnostic count updated in place.
-/// @throws std::overflow_error The next count cannot fit size_t.
-void increment(std::size_t& value) {
-  if (value == std::numeric_limits<std::size_t>::max())
-    throw std::overflow_error("gnome sort: diagnostic count overflow");
-  ++value;
+namespace b = datamunge::base;
+
+GnomeSortRun convert(const datamunge_algorithms_GnomeSortRun& r) {
+    GnomeSortRun out;
+    out.output.assign(r.output, r.output + r.count);
+    out.original_indices.assign(r.original_indices, r.original_indices + r.count);
+    out.work.visits          = r.work.visits;
+    out.work.key_comparisons = r.work.key_comparisons;
+    out.work.swaps           = r.work.swaps;
+    out.work.forward_steps   = r.work.forward_steps;
+    out.work.backward_steps  = r.work.backward_steps;
+    out.work.boundary_visits = r.work.boundary_visits;
+    return out;
 }
-/// @brief Append a complete actual-state record, including metadata, when capture is enabled.
-/// @param events Owned target history, or null for ordinary execution.
-/// @param max_records Optional complete-record quota; zero disables it.
-/// @param event Actual state to append, without sorting or replay.
-/// @throws std::length_error The next complete record exceeds quota/container capacity.
-/// @throws std::bad_alloc History allocation fails.
-void append(
-    std::vector<GnomeSortEvent>* events,
-    std::size_t                  max_records,
-    const GnomeSortEvent&        event) {
-  if (!events)
-    return;
-  if ((max_records && events->size() >= max_records) || events->size() == events->max_size())
-    throw std::length_error("gnome sort: complete record quota/capacity exceeded");
-  events->push_back(event);
-}
-/// @brief Execute the historical short-circuit gnome loop once, optionally observing actual work.
-/// @tparam Observe Initialize/carry identities, check counters and optionally emit records.
-/// @param a Owned values mutated by actual adjacent swaps.
-/// @param events Optional owned target history, unused for unobserved scalar sorting.
-/// @param max_records Optional complete-record quota; zero disables it.
-/// @return Owned sorted output plus actual identities/work when Observe is true.
-/// @throws std::length_error Owned storage or the next complete record cannot fit its
-/// capacity/quota.
-/// @throws std::overflow_error An observed counter cannot fit size_t.
-/// @throws std::bad_alloc Owned storage allocation fails.
-template<bool Observe>
-GnomeSortRun
-sort(std::vector<int> a, std::vector<GnomeSortEvent>* events, std::size_t max_records) {
-  GnomeSortRun result;
-  if constexpr (Observe) {
-    result.original_indices.resize(a.size());
-    std::iota(result.original_indices.begin(), result.original_indices.end(), std::size_t{0});
-    append(events, max_records, {});
-  }
-  const std::size_t n = a.size();
-  std::size_t       i = 0;
-  while (i < n) {
-    GnomeSortEvent event;
-    if constexpr (Observe) {
-      increment(result.work.visits);
-      event.kind         = GnomeSortEventKind::step;
-      event.ordinal      = result.work.visits - 1;
-      event.index_before = i;
-      if (i == 0)
-        increment(result.work.boundary_visits);
-      else {
-        increment(result.work.key_comparisons);
-        event.compared             = true;
-        event.left                 = a[i - 1];
-        event.right                = a[i];
-        event.left_original_index  = result.original_indices[i - 1];
-        event.right_original_index = result.original_indices[i];
-      }
-    }
-    if (i == 0 || a[i - 1] <= a[i]) {
-      ++i;
-      if constexpr (Observe)
-        increment(result.work.forward_steps);
-    } else {
-      std::swap(a[i - 1], a[i]);
-      if constexpr (Observe) {
-        std::swap(result.original_indices[i - 1], result.original_indices[i]);
-        increment(result.work.swaps);
-        increment(result.work.backward_steps);
-        event.swapped = true;
-      }
-      --i;
-    }
-    if constexpr (Observe) {
-      event.index_after = i;
-      append(events, max_records, event);
-    }
-  }
-  if constexpr (Observe) {
-    GnomeSortEvent event;
-    event.kind         = GnomeSortEventKind::stop;
-    event.index_before = event.index_after = n;
-    append(events, max_records, event);
-  }
-  result.output = std::move(a);
-  return result;
-}
+
+struct RunOwner {
+    datamunge_algorithms_GnomeSortRun r{};
+    ~RunOwner() { datamunge_algorithms_GnomeSortRun_free(&r); }
+};
+struct TraceOwner {
+    datamunge_algorithms_GnomeSortTrace t{};
+    ~TraceOwner() { datamunge_algorithms_GnomeSortTrace_free(&t); }
+};
 } // namespace
 
 std::vector<int> gnome_sort(std::vector<int> a) {
-  return sort<false>(std::move(a), nullptr, 0).output;
+    datamunge_algorithms_gnome_sort(a.data(), a.size());
+    return a;
 }
+
 GnomeSortRun gnome_sort_run(std::vector<int> a) {
-  return sort<true>(std::move(a), nullptr, 0);
+    RunOwner o;
+    b::check(datamunge_algorithms_gnome_sort_run(a.data(), a.size(), &o.r));
+    return convert(o.r);
 }
+
 GnomeSortTrace gnome_sort_trace(std::vector<int> a, std::size_t max_records) {
-  GnomeSortTrace result;
-  result.run = sort<true>(std::move(a), &result.events, max_records);
-  return result;
+    TraceOwner o;
+    b::check(datamunge_algorithms_gnome_sort_trace(a.data(), a.size(), max_records, &o.t));
+    GnomeSortTrace out;
+    out.run = convert(o.t.run);
+    out.events.reserve(o.t.event_count);
+    for (std::size_t i = 0; i < o.t.event_count; ++i) {
+        const auto&    e = o.t.events[i];
+        GnomeSortEvent x;
+        x.kind                 = static_cast<GnomeSortEventKind>(e.kind);
+        x.ordinal              = e.ordinal;
+        x.index_before         = e.index_before;
+        x.index_after          = e.index_after;
+        x.compared             = e.compared;
+        x.swapped              = e.swapped;
+        x.left                 = e.left;
+        x.right                = e.right;
+        x.left_original_index  = e.left_original_index;
+        x.right_original_index = e.right_original_index;
+        out.events.push_back(x);
+    }
+    return out;
 }
+
 AdjacentSortInputs adjacent_sort_inputs(std::size_t n, std::size_t max_values) {
-  AdjacentSortInputs result;
-  if ((n && std::cmp_greater(n - 1, std::numeric_limits<int>::max())) ||
-      n > std::numeric_limits<std::size_t>::max() / 4 || n > result.ascending.max_size())
-    throw std::length_error("adjacent sort inputs: unrepresentable count");
-  const auto total = 4 * n;
-  if (max_values && total > max_values)
-    throw std::length_error("adjacent sort inputs: whole four-array quota exceeded");
-  result.ascending.resize(n);
-  result.descending.resize(n);
-  result.adjacent_inversion.resize(n);
-  result.last_minimum.resize(n);
-  for (std::size_t i = 0; i < n; ++i) {
-    result.ascending[i] = result.adjacent_inversion[i] = static_cast<int>(i);
-    result.descending[i]                               = static_cast<int>(n - 1 - i);
-    result.last_minimum[i]                             = i + 1 == n ? 0 : static_cast<int>(i + 1);
-  }
-  if (n >= 2)
-    std::swap(result.adjacent_inversion[n / 2 - 1], result.adjacent_inversion[n / 2]);
-  return result;
+    datamunge_algorithms_AdjacentSortInputs a{};
+    b::check(datamunge_algorithms_adjacent_sort_inputs(n, max_values, &a));
+    AdjacentSortInputs out;
+    out.ascending.assign(a.ascending, a.ascending + a.count);
+    out.descending.assign(a.descending, a.descending + a.count);
+    out.adjacent_inversion.assign(a.adjacent_inversion, a.adjacent_inversion + a.count);
+    out.last_minimum.assign(a.last_minimum, a.last_minimum + a.count);
+    datamunge_algorithms_AdjacentSortInputs_free(&a);
+    return out;
 }
 } // namespace datamunge::algorithms

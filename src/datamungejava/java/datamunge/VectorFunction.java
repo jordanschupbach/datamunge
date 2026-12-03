@@ -31,7 +31,7 @@ public class VectorFunction extends NativeObject {
     @SuppressWarnings("this-escape")
     protected VectorFunction() {
         super(RAW);
-        Rosetta.construct(this, VectorFunction.class, true, 806);
+        Rosetta.construct(this, VectorFunction.class, true, 1076);
     }
 
     /**
@@ -43,6 +43,6 @@ public class VectorFunction extends NativeObject {
      * @return the result
      */
     public double[] evaluate(double[] x) {
-        return Rosetta.asDoubles(Rosetta.call(805, this, x));
+        return Rosetta.asDoubles(Rosetta.call(1075, this, x));
     }
 }

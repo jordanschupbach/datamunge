@@ -1,55 +1,47 @@
 /// @file phase_estimation.cpp
-/// @brief Actual counting-register state preparation, kickback and inverse-QFT observation.
-#include <cmath>
+/// @brief Counting-register phase estimation (wrapper over datamunge/algorithms/phase_estimation.h).
+#include <datamunge/algorithms/phase_estimation.h>
 #include <datamunge/algorithms/phase_estimation.hpp>
-#include <datamunge/algorithms/qft.hpp>
-#include <limits>
-#include <numbers>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Shared validated simulator kernel and optional stage-boundary observation.
 namespace {
-/// @brief Execute native gates once; snapshots are taken only at actual producing sites.
-PhaseEstimationTrace run(int t, double phi, PhaseEstimationOptions options, bool capture) {
-  if (t < 0 || t >= std::numeric_limits<std::size_t>::digits || !std::isfinite(phi) || phi < 0 ||
-      phi >= 1)
-    throw std::invalid_argument("phase estimation qubits/phase");
-  const auto n = std::size_t{1} << t;
-  if (n > QuantumState().max_size() || (options.max_basis_states && n > options.max_basis_states))
-    throw std::length_error("phase estimation basis policy");
-  if (capture && (n > std::numeric_limits<std::size_t>::max() / 4 ||
-                  (options.max_trace_entries && 4 * n > options.max_trace_entries)))
-    throw std::length_error("phase estimation history policy");
-  PhaseEstimationTrace out;
-  out.qubits = t;
-  out.phase  = phi;
-  auto state = qstate_zero(t);
-  for (int q = 0; q < t; ++q) {
-    h_gate(state, q);
-    ++out.hadamards;
-  }
-  if (capture)
-    out.after_hadamards = state;
-  for (int q = 0; q < t; ++q) {
-    phase_gate(state, q, 2 * std::numbers::pi * phi * static_cast<double>(std::size_t{1} << q));
-    ++out.phase_gates;
-  }
-  if (capture)
-    out.after_kickback = state;
-  state        = qft_run(state, t, true, QFTOptions{0, 0}).state;
-  const auto m = most_probable(state);
-  out.result   = {static_cast<double>(m) / static_cast<double>(n), m, std::norm(state[m])};
-  if (capture) {
-    out.distribution      = probabilities(state);
-    out.after_inverse_qft = std::move(state);
-  }
+/// @brief Convert a C result.
+PhaseEstimationResult convert(const datamunge_algorithms_PhaseEstimationResult& r) {
+  return {r.estimate, r.measured, r.probability};
+}
+/// @brief Copy C amplitudes into an owned state.
+QuantumState state_of(const datamunge_algorithms_c128* s, std::size_t n) {
+  QuantumState out;
+  out.reserve(n);
+  for (std::size_t i = 0; i < n; ++i) out.emplace_back(s[i].re, s[i].im);
   return out;
 }
+/// @brief Releases a C trace.
+struct TraceGuard {
+  datamunge_algorithms_PhaseEstimationTrace t{};
+  ~TraceGuard() { datamunge_algorithms_PhaseEstimationTrace_free(&t); }
+};
 } // namespace
 PhaseEstimationResult phase_estimation(int t, double phi) {
-  return run(t, phi, {}, false).result;
+  datamunge_algorithms_PhaseEstimationResult r{};
+  base::check(datamunge_algorithms_phase_estimation(t, phi, &r));
+  return convert(r);
 }
 PhaseEstimationTrace phase_estimation_trace(int t, double phi, PhaseEstimationOptions options) {
-  return run(t, phi, options, true);
+  const datamunge_algorithms_PhaseEstimationOptions o{options.max_basis_states, options.max_trace_entries};
+  TraceGuard g;
+  base::check(datamunge_algorithms_phase_estimation_trace(t, phi, &o, &g.t));
+  const auto&          c = g.t;
+  PhaseEstimationTrace out;
+  out.result            = convert(c.result);
+  out.qubits            = c.qubits;
+  out.phase             = c.phase;
+  out.after_hadamards   = state_of(c.after_hadamards, c.size);
+  out.after_kickback    = state_of(c.after_kickback, c.size);
+  out.after_inverse_qft = state_of(c.after_inverse_qft, c.size);
+  out.distribution.assign(c.distribution, c.distribution + c.size);
+  out.hadamards   = c.hadamards;
+  out.phase_gates = c.phase_gates;
+  return out;
 }
 } // namespace datamunge::algorithms

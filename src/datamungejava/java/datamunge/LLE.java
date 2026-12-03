@@ -32,7 +32,7 @@ public class LLE extends NativeObject {
     @SuppressWarnings("this-escape")
     public LLE(DataFrame data, List<String> featureColumns) {
         super(RAW);
-        Rosetta.construct(this, LLE.class, false, 2538, data, featureColumns);
+        Rosetta.construct(this, LLE.class, false, 2964, data, featureColumns);
     }
 
     /**
@@ -49,7 +49,7 @@ public class LLE extends NativeObject {
     @SuppressWarnings("this-escape")
     public LLE(DataFrame data, List<String> featureColumns, long nComponents) {
         super(RAW);
-        Rosetta.construct(this, LLE.class, false, 2538, data, featureColumns, nComponents);
+        Rosetta.construct(this, LLE.class, false, 2964, data, featureColumns, nComponents);
     }
 
     /**
@@ -67,7 +67,7 @@ public class LLE extends NativeObject {
     @SuppressWarnings("this-escape")
     public LLE(DataFrame data, List<String> featureColumns, long nComponents, long nNeighbors) {
         super(RAW);
-        Rosetta.construct(this, LLE.class, false, 2538, data, featureColumns, nComponents, nNeighbors);
+        Rosetta.construct(this, LLE.class, false, 2964, data, featureColumns, nComponents, nNeighbors);
     }
 
     /**
@@ -86,7 +86,7 @@ public class LLE extends NativeObject {
     @SuppressWarnings("this-escape")
     public LLE(DataFrame data, List<String> featureColumns, long nComponents, long nNeighbors, double regularization) {
         super(RAW);
-        Rosetta.construct(this, LLE.class, false, 2538, data, featureColumns, nComponents, nNeighbors, regularization);
+        Rosetta.construct(this, LLE.class, false, 2964, data, featureColumns, nComponents, nNeighbors, regularization);
     }
 
     /**
@@ -104,7 +104,7 @@ public class LLE extends NativeObject {
     @SuppressWarnings("this-escape")
     public LLE(DataFrame data, List<String> featureColumns, long nComponents, long nNeighbors, double regularization, String metric) {
         super(RAW);
-        Rosetta.construct(this, LLE.class, false, 2538, data, featureColumns, nComponents, nNeighbors, regularization, metric);
+        Rosetta.construct(this, LLE.class, false, 2964, data, featureColumns, nComponents, nNeighbors, regularization, metric);
     }
 
     /**
@@ -121,7 +121,7 @@ public class LLE extends NativeObject {
     @SuppressWarnings("this-escape")
     public LLE(DataFrame data, String encodedFeatureColumns) {
         super(RAW);
-        Rosetta.construct(this, LLE.class, false, 2538, data, encodedFeatureColumns);
+        Rosetta.construct(this, LLE.class, false, 2964, data, encodedFeatureColumns);
     }
 
     /**
@@ -139,7 +139,7 @@ public class LLE extends NativeObject {
     @SuppressWarnings("this-escape")
     public LLE(DataFrame data, String encodedFeatureColumns, long nComponents) {
         super(RAW);
-        Rosetta.construct(this, LLE.class, false, 2538, data, encodedFeatureColumns, nComponents);
+        Rosetta.construct(this, LLE.class, false, 2964, data, encodedFeatureColumns, nComponents);
     }
 
     /**
@@ -158,7 +158,7 @@ public class LLE extends NativeObject {
     @SuppressWarnings("this-escape")
     public LLE(DataFrame data, String encodedFeatureColumns, long nComponents, long nNeighbors) {
         super(RAW);
-        Rosetta.construct(this, LLE.class, false, 2538, data, encodedFeatureColumns, nComponents, nNeighbors);
+        Rosetta.construct(this, LLE.class, false, 2964, data, encodedFeatureColumns, nComponents, nNeighbors);
     }
 
     /**
@@ -178,7 +178,7 @@ public class LLE extends NativeObject {
     @SuppressWarnings("this-escape")
     public LLE(DataFrame data, String encodedFeatureColumns, long nComponents, long nNeighbors, double regularization) {
         super(RAW);
-        Rosetta.construct(this, LLE.class, false, 2538, data, encodedFeatureColumns, nComponents, nNeighbors, regularization);
+        Rosetta.construct(this, LLE.class, false, 2964, data, encodedFeatureColumns, nComponents, nNeighbors, regularization);
     }
 
     /**
@@ -197,7 +197,7 @@ public class LLE extends NativeObject {
     @SuppressWarnings("this-escape")
     public LLE(DataFrame data, String encodedFeatureColumns, long nComponents, long nNeighbors, double regularization, String metric) {
         super(RAW);
-        Rosetta.construct(this, LLE.class, false, 2538, data, encodedFeatureColumns, nComponents, nNeighbors, regularization, metric);
+        Rosetta.construct(this, LLE.class, false, 2964, data, encodedFeatureColumns, nComponents, nNeighbors, regularization, metric);
     }
 
     /**
@@ -208,7 +208,7 @@ public class LLE extends NativeObject {
      * @return the result
      */
     public List<String> featureNames() {
-        return Rosetta.asList(Rosetta.call(2527, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2953, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -219,7 +219,7 @@ public class LLE extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2528, this));
+        return Rosetta.asLong(Rosetta.call(2954, this));
     }
 
     /**
@@ -230,7 +230,7 @@ public class LLE extends NativeObject {
      * @return the result
      */
     public long nComponents() {
-        return Rosetta.asLong(Rosetta.call(2529, this));
+        return Rosetta.asLong(Rosetta.call(2955, this));
     }
 
     /**
@@ -241,7 +241,7 @@ public class LLE extends NativeObject {
      * @return the result
      */
     public long[] keptRowIndices() {
-        return Rosetta.asLongs(Rosetta.call(2530, this));
+        return Rosetta.asLongs(Rosetta.call(2956, this));
     }
 
     /**
@@ -252,7 +252,7 @@ public class LLE extends NativeObject {
      * @return the result
      */
     public double[] eigenvalues() {
-        return Rosetta.asDoubles(Rosetta.call(2531, this));
+        return Rosetta.asDoubles(Rosetta.call(2957, this));
     }
 
     /**
@@ -264,7 +264,7 @@ public class LLE extends NativeObject {
      * @return the result
      */
     public double[] dimension(long index) {
-        return Rosetta.asDoubles(Rosetta.call(2532, this, index));
+        return Rosetta.asDoubles(Rosetta.call(2958, this, index));
     }
 
     /**
@@ -275,7 +275,7 @@ public class LLE extends NativeObject {
      * @return the result
      */
     public DataFrame embeddingFrame() {
-        return Rosetta.asObject(Rosetta.call(2533, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2959, this), DataFrame.class);
     }
 
     /**
@@ -286,7 +286,7 @@ public class LLE extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2534, this));
+        return Rosetta.asString(Rosetta.call(2960, this));
     }
 
     /**
@@ -295,7 +295,7 @@ public class LLE extends NativeObject {
      * <p>C++: {@code void datamunge::LLE::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2535, this);
+        Rosetta.call(2961, this);
     }
 
     /**
@@ -308,7 +308,7 @@ public class LLE extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding() {
-        return Rosetta.asObject(Rosetta.call(2536, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2962, this), RPlot.class);
     }
 
     /**
@@ -322,7 +322,7 @@ public class LLE extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding(long dimensionX) {
-        return Rosetta.asObject(Rosetta.call(2536, this, dimensionX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2962, this, dimensionX), RPlot.class);
     }
 
     /**
@@ -335,7 +335,7 @@ public class LLE extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding(long dimensionX, long dimensionY) {
-        return Rosetta.asObject(Rosetta.call(2536, this, dimensionX, dimensionY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2962, this, dimensionX, dimensionY), RPlot.class);
     }
 
     /**
@@ -349,7 +349,7 @@ public class LLE extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels) {
-        return Rosetta.asObject(Rosetta.call(2537, this, groupLabels), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2963, this, groupLabels), RPlot.class);
     }
 
     /**
@@ -364,7 +364,7 @@ public class LLE extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels, long dimensionX) {
-        return Rosetta.asObject(Rosetta.call(2537, this, groupLabels, dimensionX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2963, this, groupLabels, dimensionX), RPlot.class);
     }
 
     /**
@@ -378,6 +378,6 @@ public class LLE extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels, long dimensionX, long dimensionY) {
-        return Rosetta.asObject(Rosetta.call(2537, this, groupLabels, dimensionX, dimensionY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2963, this, groupLabels, dimensionX, dimensionY), RPlot.class);
     }
 }

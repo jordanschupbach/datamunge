@@ -58,7 +58,7 @@ public class TrustRegionNewton extends NativeObject {
     @SuppressWarnings("this-escape")
     public TrustRegionNewton() {
         super(RAW);
-        Rosetta.construct(this, TrustRegionNewton.class, false, 1874);
+        Rosetta.construct(this, TrustRegionNewton.class, false, 2221);
     }
 
     /**
@@ -79,7 +79,7 @@ public class TrustRegionNewton extends NativeObject {
     @SuppressWarnings("this-escape")
     public TrustRegionNewton(TrustRegionNewtonOptions options) {
         super(RAW);
-        Rosetta.construct(this, TrustRegionNewton.class, false, 1874, options);
+        Rosetta.construct(this, TrustRegionNewton.class, false, 2221, options);
     }
 
     /**
@@ -107,7 +107,7 @@ public class TrustRegionNewton extends NativeObject {
      * @see TrustRegionNewtonOptions
      */
     public double optimize(HessianFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1872, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(2219, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -120,6 +120,6 @@ public class TrustRegionNewton extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public TrustRegionNewtonOptions options() {
-        return Rosetta.asObject(Rosetta.call(1873, this), TrustRegionNewtonOptions.class);
+        return Rosetta.asObject(Rosetta.call(2220, this), TrustRegionNewtonOptions.class);
     }
 }

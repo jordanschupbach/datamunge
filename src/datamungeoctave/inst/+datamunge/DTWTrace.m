@@ -39,49 +39,49 @@ classdef DTWTrace < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1128, false, varargin{:});
+      __datamunge__(-2, obj, 1219, false, varargin{:});
     end
     function v = get.a (obj)
-      v = __datamunge__(1114, obj);
+      v = __datamunge__(1205, obj);
     end
     function set.a (obj, v)
-      __datamunge__(1115, obj, v);
+      __datamunge__(1206, obj, v);
     end
     function v = get.b (obj)
-      v = __datamunge__(1116, obj);
+      v = __datamunge__(1207, obj);
     end
     function set.b (obj, v)
-      __datamunge__(1117, obj, v);
+      __datamunge__(1208, obj, v);
     end
     function v = get.cumulative (obj)
-      v = __datamunge__(1118, obj);
+      v = __datamunge__(1209, obj);
     end
     function set.cumulative (obj, v)
-      __datamunge__(1119, obj, v);
+      __datamunge__(1210, obj, v);
     end
     function v = get.predecessors (obj)
-      v = __datamunge__(1120, obj);
+      v = __datamunge__(1211, obj);
     end
     function set.predecessors (obj, v)
-      __datamunge__(1121, obj, v);
+      __datamunge__(1212, obj, v);
     end
     function v = get.result (obj)
-      v = __datamunge__(1122, obj);
+      v = __datamunge__(1213, obj);
     end
     function set.result (obj, v)
-      __datamunge__(1123, obj, v);
+      __datamunge__(1214, obj, v);
     end
     function v = get.work (obj)
-      v = __datamunge__(1124, obj);
+      v = __datamunge__(1215, obj);
     end
     function set.work (obj, v)
-      __datamunge__(1125, obj, v);
+      __datamunge__(1216, obj, v);
     end
     function v = get.captured_entries (obj)
-      v = __datamunge__(1126, obj);
+      v = __datamunge__(1217, obj);
     end
     function set.captured_entries (obj, v)
-      __datamunge__(1127, obj, v);
+      __datamunge__(1218, obj, v);
     end
   end
 end

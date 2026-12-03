@@ -39,7 +39,7 @@ classdef SAGA < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1836, false, varargin{:});
+      __datamunge__(-2, obj, 2183, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run SAGA from the supplied point using the configured finite budget. Uses current_i-table_i+mean(table), then refreshes one stored component gradient and its running mean. The estimator targets mean component loss while evaluate() returns their sum. Stops on epoch-boundary objective change or the last estimator norm; the latter is not the full gradient norm. O(n*p) gradient table.
@@ -67,7 +67,7 @@ classdef SAGA < datamunge.NativeObject
       %   C++: double datamunge::optim::SAGA::optimize(DifferentiableSeparableFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.SAGAOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1834, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(2181, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -78,7 +78,7 @@ classdef SAGA < datamunge.NativeObject
       %     r  datamunge.SAGAOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const SAGAOptions & datamunge::optim::SAGA::options() const
-      r = __datamunge__(1835, obj);
+      r = __datamunge__(2182, obj);
     end
   end
 end

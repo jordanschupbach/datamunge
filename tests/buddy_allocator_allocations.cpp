@@ -1,6 +1,7 @@
 /// @file buddy_allocator_allocations.cpp
 /// @brief Isolated host-allocation fault injection for buddy metadata transactions.
 #include <datamunge/algorithms/buddy_allocator.hpp>
+#include <datamunge/base/alloc.h>
 #include <cstdio>
 #include <cstdlib>
 #include <new>
@@ -30,6 +31,30 @@ void operator delete(void* memory) noexcept {std::free(memory);}
 void operator delete(void* memory,std::size_t size) noexcept {(void)size;std::free(memory);}
 
 namespace {
+/// @brief Whether the next injected allocation fails (shared by operator new and the C core).
+/// @return True when this allocation must fail.
+bool inject() {
+  if (!failing) return false;
+  if (!remaining) return true;
+  --remaining;
+  return false;
+}
+/// @brief C-core allocate hook: malloc with injected failure.
+/// @param size Requested length.
+/// @param userdata Unused.
+/// @return Memory, or NULL at the injected position.
+void* c_allocate(std::size_t size,void* userdata) {(void)userdata;return inject()?nullptr:std::malloc(size?size:1);}
+/// @brief C-core reallocate hook: realloc with injected failure (the block is kept on failure).
+/// @param memory Existing block or NULL.
+/// @param size Requested length.
+/// @param userdata Unused.
+/// @return Memory, or NULL at the injected position.
+void* c_reallocate(void* memory,std::size_t size,void* userdata) {(void)userdata;return inject()?nullptr:std::realloc(memory,size?size:1);}
+/// @brief C-core release hook.
+/// @param memory Owned block.
+/// @param userdata Unused.
+void c_release(void* memory,void* userdata) {(void)userdata;std::free(memory);}
+
 /// @brief Compare complete arena partitions after an injected failure.
 /// @param a First owned snapshot.
 /// @param b Second owned snapshot.
@@ -69,14 +94,14 @@ bool scenario(int mode) {
     failing=false;
     if (threw) {
       ++failures;
-      if (!same(before,arena.snapshot())) return false;
+      if (!same(before,arena.snapshot())) {std::printf("state changed after failure %zu\n",failures);return false;}
       // The object remains usable after rollback, not merely inspectable.
       const int recovery=arena.allocate(1);
       if (recovery<0) return false;
       arena.free(recovery);
       if (!same(before,arena.snapshot())) return false;
     } else {
-      if (!failures) return false;
+      // A call that allocates nothing (the C port frees without metadata allocation) cannot fail.
       const int expected=(mode<=1)?32:(mode<=3)?0:(mode<=5)?32:64;
       if (arena.allocated_bytes()!=expected) return false;
       std::printf("Buddy metadata scenario %d: %zu injected failure positions, then success\n",mode,failures);
@@ -89,5 +114,8 @@ bool scenario(int mode) {
 /// @brief Verify strong state preservation for every host-allocation failure position.
 /// @return Zero on success, otherwise one.
 int main() {
-  for (int mode=0;mode<8;++mode) if (!scenario(mode)) return 1;
+  // The C core (buddy_allocator.c) allocates through datamunge_alloc(), not operator new.
+  const datamunge_allocator hooks{c_allocate,c_reallocate,c_release,nullptr};
+  datamunge_set_allocator(&hooks);
+  for (int mode=0;mode<8;++mode) if (!scenario(mode)) {std::printf("Buddy metadata scenario %d failed\n",mode);return 1;}
 }

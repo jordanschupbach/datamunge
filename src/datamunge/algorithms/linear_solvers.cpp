@@ -1,101 +1,63 @@
 /// @file linear_solvers.cpp
-/// @brief Implementations of the dense and matrix-free linear solvers.
+/// @brief C++ wrappers over the C biconjugate gradient solvers (linear_solvers.h).
+
+#include <datamunge/algorithms/linear_solvers.h>
+#include <datamunge/algorithms/linear_solvers.hpp>
+#include <datamunge/base/bridge.hpp>
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
-#include <datamunge/algorithms/linear_solvers.hpp>
-#include <stdexcept>
-#include <utility>
 #include <vector>
 
 namespace datamunge::algorithms {
 
-/// @brief Helpers for linear_solvers.cpp.
 namespace {
-
-using Matrix = std::vector<std::vector<double>>; ///< Dense row-major matrix.
-using Vector = std::vector<double>;              ///< Dense vector.
-
-/// Dense product A x.
-Vector matvec(const Matrix& A, const Vector& x) {
-  Vector y(A.size(), 0.0);
-  for (std::size_t i = 0; i < A.size(); ++i)
-    for (std::size_t j = 0; j < x.size(); ++j)
-      y[i] += A[i][j] * x[j];
-  return y;
+/// @brief The two borrowed operators of one matrix-free solve.
+struct Operators {
+  const LinearOperator* apply;           ///< A x.
+  const LinearOperator* apply_transpose; ///< A^T x.
+};
+/// @brief Calls @p f on x[0..n), copies up to n results and reports the produced size.
+datamunge_status
+call(const LinearOperator& f, const double* x, std::size_t n, double* y, std::size_t* y_size) {
+  return base::guard([&] {
+    const std::vector<double> r = f(std::vector<double>(x, x + n));
+    std::copy_n(r.begin(), std::min(r.size(), n), y);
+    *y_size = r.size();
+  });
 }
-/// Dense product A^T x.
-Vector matvec_transpose(const Matrix& A, const Vector& x) {
-  const std::size_t n = A.size();
-  Vector            y(n, 0.0);
-  for (std::size_t i = 0; i < n; ++i)
-    for (std::size_t j = 0; j < n; ++j)
-      y[j] += A[i][j] * x[i]; // (A^T x)_j = sum_i A[i][j] x[i]
-  return y;
+/// @brief C trampoline for A x.
+datamunge_status forward_operator(void* user, const double* x, std::size_t n, double* y, std::size_t* y_size) {
+  return call(*static_cast<Operators*>(user)->apply, x, n, y, y_size);
 }
-/// Inner product of a and b.
-double dot(const Vector& a, const Vector& b) {
-  double s = 0.0;
-  for (std::size_t i = 0; i < a.size(); ++i)
-    s += a[i] * b[i];
-  return s;
+/// @brief C trampoline for A^T x.
+datamunge_status transpose_operator(void* user, const double* x, std::size_t n, double* y, std::size_t* y_size) {
+  return call(*static_cast<Operators*>(user)->apply_transpose, x, n, y, y_size);
 }
-/// Euclidean norm of A x - b.
-double residual_norm(const Matrix& A, const Vector& x, const Vector& b) {
-  const Vector Ax = matvec(A, x);
-  double       s  = 0.0;
-  for (std::size_t i = 0; i < b.size(); ++i)
-    s += (Ax[i] - b[i]) * (Ax[i] - b[i]);
-  return std::sqrt(s);
-}
-
 } // namespace
-
-
 
 IterativeSolution biconjugate_gradient(
     const std::vector<std::vector<double>>& a,
     const std::vector<double>&              b,
     int                                     max_iter,
     double                                  tol) {
-  const std::size_t n = a.size();
-  IterativeSolution out;
-  Vector            x(n, 0.0);
-  Vector            r  = b; // residual (x0 = 0)
-  Vector            rt = r; // shadow residual
-  Vector            p = r, pt = rt;
-  double            rho_old = dot(rt, r);
-
-  for (int it = 1; it <= max_iter; ++it) {
-    const Vector Ap  = matvec(a, p);
-    const Vector Atp = matvec_transpose(a, pt);
-    const double pAp = dot(pt, Ap);
-    if (std::fabs(pAp) < 1e-30)
-      break; // breakdown
-    const double alpha = rho_old / pAp;
-    for (std::size_t i = 0; i < n; ++i) {
-      x[i] += alpha * p[i];
-      r[i] -= alpha * Ap[i];
-      rt[i] -= alpha * Atp[i];
-    }
-    out.iterations = it;
-    out.residual   = std::sqrt(dot(r, r));
-    if (out.residual < tol) {
-      out.converged = true;
-      break;
-    }
-    const double rho_new = dot(rt, r);
-    if (std::fabs(rho_new) < 1e-30)
-      break; // breakdown
-    const double beta = rho_new / rho_old;
-    for (std::size_t i = 0; i < n; ++i) {
-      p[i]  = r[i] + beta * p[i];
-      pt[i] = rt[i] + beta * pt[i];
-    }
-    rho_old = rho_new;
+  std::vector<const double*> rows;
+  std::vector<std::size_t>   widths;
+  rows.reserve(a.size());
+  widths.reserve(a.size());
+  for (const auto& row : a) {
+    rows.push_back(row.data());
+    widths.push_back(row.size());
   }
-  out.x = std::move(x);
+  datamunge_algorithms_IterativeSolution c{};
+  base::check(datamunge_algorithms_biconjugate_gradient(
+      rows.data(), widths.data(), a.size(), b.data(), b.size(), max_iter, tol, &c));
+  base::Handle<datamunge_algorithms_IterativeSolution, datamunge_algorithms_IterativeSolution_free> owned(&c);
+  IterativeSolution out;
+  out.converged  = c.converged;
+  out.x.assign(c.x, c.x + c.x_size);
+  out.iterations = c.iterations;
+  out.residual   = c.residual;
   return out;
 }
 
@@ -106,67 +68,18 @@ BiCGResult biconjugate_gradient(
     int                        max_iter,
     double                     tol,
     const std::vector<double>& shadow) {
-  const std::size_t n = b.size();
-  if (!shadow.empty() && shadow.size() != n)
-    throw std::invalid_argument(
-        "biconjugate_gradient: the shadow residual must have the size of b");
+  Operators ops{&apply, &apply_transpose};
+  datamunge_algorithms_BiCGResult c{};
+  base::check(datamunge_algorithms_biconjugate_gradient_operator(
+      forward_operator, transpose_operator, &ops, b.data(), b.size(), max_iter, tol, shadow.data(), shadow.size(), &c));
+  base::Handle<datamunge_algorithms_BiCGResult, datamunge_algorithms_BiCGResult_free> owned(&c);
   BiCGResult out;
-  out.x.assign(n, 0.0);
-  const double bnorm = std::sqrt(dot(b, b));
-  if (bnorm == 0.0) {
-    out.converged        = true;
-    out.residual_history = {0.0};
-    return out;
-  }
-  Vector       r = b, rt = shadow.empty() ? b : shadow, p = r, pt = rt;
-  const double rt0 = std::sqrt(dot(rt, rt));
-  double       rho = dot(rt, r);
-  if (std::fabs(rho) <= 1e-15 * rt0 * bnorm) {
-    out.breakdown = true;
-    out.residual_history.push_back(1.0);
-    return out;
-  }
-  out.residual_history.push_back(1.0);
-  for (int it = 1; it <= max_iter; ++it) {
-    const Vector Ap  = apply(p);
-    const Vector Atp = apply_transpose(pt);
-    out.products += 2;
-    if (Ap.size() != n || Atp.size() != n)
-      throw std::invalid_argument(
-          "biconjugate_gradient: the operators must return vectors of the size of b");
-    const double pAp = dot(pt, Ap);
-    if (std::fabs(pAp) <= 1e-300 + 1e-15 * std::sqrt(dot(pt, pt) * dot(Ap, Ap))) {
-      out.breakdown = true;
-      break;
-    }
-    const double alpha = rho / pAp;
-    for (std::size_t i = 0; i < n; ++i) {
-      out.x[i] += alpha * p[i];
-      r[i] -= alpha * Ap[i];
-      rt[i] -= alpha * Atp[i];
-    }
-    out.iterations   = it;
-    const double rel = std::sqrt(dot(r, r)) / bnorm;
-    out.residual_history.push_back(rel);
-    if (rel <= tol) {
-      out.converged = true;
-      break;
-    }
-    const double rho_new = dot(rt, r);
-    const double rt_norm = std::sqrt(dot(rt, rt));
-    // A shadow that collapses far faster than the residual is a serious breakdown in disguise.
-    if (rt_norm <= 1e-10 * rel * rt0 ||
-        std::fabs(rho_new) <= 1e-300 + 1e-15 * rt_norm * std::sqrt(dot(r, r))) {
-      out.breakdown = true;
-      break;
-    }
-    const double beta = rho_new / rho;
-    for (std::size_t i = 0; i < n; ++i) {
-      p[i]  = r[i] + beta * p[i];
-      pt[i] = rt[i] + beta * pt[i];
-    }
-    rho = rho_new;
-  }
+  out.x.assign(c.x, c.x + c.x_size);
+  out.converged  = c.converged;
+  out.breakdown  = c.breakdown;
+  out.iterations = c.iterations;
+  out.products   = c.products;
+  out.residual_history.assign(c.residual_history, c.residual_history + c.residual_count);
   return out;
 }
 

@@ -43,7 +43,7 @@ classdef AgglomerativeClustering < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2624, false, varargin{:});
+      __datamunge__(-2, obj, 3050, false, varargin{:});
     end
     function r = feature_names (obj)
       % feature_names  C++ datamunge::AgglomerativeClustering::feature_names.
@@ -54,7 +54,7 @@ classdef AgglomerativeClustering < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::AgglomerativeClustering::feature_names() const
-      r = __datamunge__(2613, obj);
+      r = __datamunge__(3039, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::AgglomerativeClustering::observations.
@@ -65,7 +65,7 @@ classdef AgglomerativeClustering < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::AgglomerativeClustering::observations() const
-      r = __datamunge__(2614, obj);
+      r = __datamunge__(3040, obj);
     end
     function r = labels (obj)
       % labels  C++ datamunge::AgglomerativeClustering::labels.
@@ -76,7 +76,7 @@ classdef AgglomerativeClustering < datamunge.NativeObject
       %     r  integer vector
       %
       %   C++: std::vector<std::size_t> datamunge::AgglomerativeClustering::labels() const
-      r = __datamunge__(2615, obj);
+      r = __datamunge__(3041, obj);
     end
     function r = cut (obj, n_clusters)
       % cut  Re-cuts the already-built dendrogram to produce `n_clusters` clusters, without refitting.
@@ -90,7 +90,7 @@ classdef AgglomerativeClustering < datamunge.NativeObject
       %     r  integer vector
       %
       %   C++: std::vector<std::size_t> datamunge::AgglomerativeClustering::cut(std::size_t n_clusters) const
-      r = __datamunge__(2616, obj, n_clusters);
+      r = __datamunge__(3042, obj, n_clusters);
     end
     function r = num_merges (obj)
       % num_merges  C++ datamunge::AgglomerativeClustering::num_merges.
@@ -101,7 +101,7 @@ classdef AgglomerativeClustering < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::AgglomerativeClustering::num_merges() const
-      r = __datamunge__(2617, obj);
+      r = __datamunge__(3043, obj);
     end
     function r = merge_cluster_a (obj, merge_index)
       % merge_cluster_a  C++ datamunge::AgglomerativeClustering::merge_cluster_a.
@@ -115,7 +115,7 @@ classdef AgglomerativeClustering < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::AgglomerativeClustering::merge_cluster_a(std::size_t merge_index) const
-      r = __datamunge__(2618, obj, merge_index);
+      r = __datamunge__(3044, obj, merge_index);
     end
     function r = merge_cluster_b (obj, merge_index)
       % merge_cluster_b  C++ datamunge::AgglomerativeClustering::merge_cluster_b.
@@ -129,7 +129,7 @@ classdef AgglomerativeClustering < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::AgglomerativeClustering::merge_cluster_b(std::size_t merge_index) const
-      r = __datamunge__(2619, obj, merge_index);
+      r = __datamunge__(3045, obj, merge_index);
     end
     function r = merge_distance (obj, merge_index)
       % merge_distance  C++ datamunge::AgglomerativeClustering::merge_distance.
@@ -143,7 +143,7 @@ classdef AgglomerativeClustering < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::AgglomerativeClustering::merge_distance(std::size_t merge_index) const
-      r = __datamunge__(2620, obj, merge_index);
+      r = __datamunge__(3046, obj, merge_index);
     end
     function r = merge_size (obj, merge_index)
       % merge_size  C++ datamunge::AgglomerativeClustering::merge_size.
@@ -157,7 +157,7 @@ classdef AgglomerativeClustering < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::AgglomerativeClustering::merge_size(std::size_t merge_index) const
-      r = __datamunge__(2621, obj, merge_index);
+      r = __datamunge__(3047, obj, merge_index);
     end
     function r = summary (obj)
       % summary  C++ datamunge::AgglomerativeClustering::summary.
@@ -168,7 +168,7 @@ classdef AgglomerativeClustering < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::AgglomerativeClustering::summary() const
-      r = __datamunge__(2622, obj);
+      r = __datamunge__(3048, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::AgglomerativeClustering::print_summary.
@@ -176,7 +176,7 @@ classdef AgglomerativeClustering < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::AgglomerativeClustering::print_summary() const
-      __datamunge__(2623, obj);
+      __datamunge__(3049, obj);
     end
   end
 end

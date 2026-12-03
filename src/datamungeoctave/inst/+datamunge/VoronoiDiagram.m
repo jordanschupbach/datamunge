@@ -23,19 +23,19 @@ classdef VoronoiDiagram < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1160, false, varargin{:});
+      __datamunge__(-2, obj, 1406, false, varargin{:});
     end
     function v = get.vertices (obj)
-      v = __datamunge__(1156, obj);
+      v = __datamunge__(1402, obj);
     end
     function set.vertices (obj, v)
-      __datamunge__(1157, obj, v);
+      __datamunge__(1403, obj, v);
     end
     function v = get.cells (obj)
-      v = __datamunge__(1158, obj);
+      v = __datamunge__(1404, obj);
     end
     function set.cells (obj, v)
-      __datamunge__(1159, obj, v);
+      __datamunge__(1405, obj, v);
     end
   end
 end

@@ -51,85 +51,85 @@ classdef GAOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1524, false, varargin{:});
+      __datamunge__(-2, obj, 1832, false, varargin{:});
     end
     function v = get.population_size (obj)
-      v = __datamunge__(1498, obj);
+      v = __datamunge__(1806, obj);
     end
     function set.population_size (obj, v)
-      __datamunge__(1499, obj, v);
+      __datamunge__(1807, obj, v);
     end
     function v = get.max_generations (obj)
-      v = __datamunge__(1500, obj);
+      v = __datamunge__(1808, obj);
     end
     function set.max_generations (obj, v)
-      __datamunge__(1501, obj, v);
+      __datamunge__(1809, obj, v);
     end
     function v = get.crossover_rate (obj)
-      v = __datamunge__(1502, obj);
+      v = __datamunge__(1810, obj);
     end
     function set.crossover_rate (obj, v)
-      __datamunge__(1503, obj, v);
+      __datamunge__(1811, obj, v);
     end
     function v = get.mutation_rate (obj)
-      v = __datamunge__(1504, obj);
+      v = __datamunge__(1812, obj);
     end
     function set.mutation_rate (obj, v)
-      __datamunge__(1505, obj, v);
+      __datamunge__(1813, obj, v);
     end
     function v = get.mutation_std_dev (obj)
-      v = __datamunge__(1506, obj);
+      v = __datamunge__(1814, obj);
     end
     function set.mutation_std_dev (obj, v)
-      __datamunge__(1507, obj, v);
+      __datamunge__(1815, obj, v);
     end
     function v = get.selection_strategy (obj)
-      v = __datamunge__(1508, obj);
+      v = __datamunge__(1816, obj);
     end
     function set.selection_strategy (obj, v)
-      __datamunge__(1509, obj, v);
+      __datamunge__(1817, obj, v);
     end
     function v = get.tournament_size (obj)
-      v = __datamunge__(1510, obj);
+      v = __datamunge__(1818, obj);
     end
     function set.tournament_size (obj, v)
-      __datamunge__(1511, obj, v);
+      __datamunge__(1819, obj, v);
     end
     function v = get.crossover_strategy (obj)
-      v = __datamunge__(1512, obj);
+      v = __datamunge__(1820, obj);
     end
     function set.crossover_strategy (obj, v)
-      __datamunge__(1513, obj, v);
+      __datamunge__(1821, obj, v);
     end
     function v = get.blend_alpha (obj)
-      v = __datamunge__(1514, obj);
+      v = __datamunge__(1822, obj);
     end
     function set.blend_alpha (obj, v)
-      __datamunge__(1515, obj, v);
+      __datamunge__(1823, obj, v);
     end
     function v = get.elitism (obj)
-      v = __datamunge__(1516, obj);
+      v = __datamunge__(1824, obj);
     end
     function set.elitism (obj, v)
-      __datamunge__(1517, obj, v);
+      __datamunge__(1825, obj, v);
     end
     function v = get.elite_count (obj)
-      v = __datamunge__(1518, obj);
+      v = __datamunge__(1826, obj);
     end
     function set.elite_count (obj, v)
-      __datamunge__(1519, obj, v);
+      __datamunge__(1827, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1520, obj);
+      v = __datamunge__(1828, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1521, obj, v);
+      __datamunge__(1829, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1522, obj);
+      v = __datamunge__(1830, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1523, obj, v);
+      __datamunge__(1831, obj, v);
     end
   end
 end

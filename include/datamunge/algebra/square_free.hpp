@@ -2,6 +2,8 @@
 
 #include <datamunge/algebra/poly_gcd.hpp>
 #include <datamunge/algebra/polynomial.hpp>
+#include <datamunge/algebra/square_free.h>
+#include <datamunge/base/bridge.hpp>
 
 #include <vector>
 
@@ -20,23 +22,21 @@ struct SquareFreeFactor {
 ///        itself square-free (no repeated roots) and the `multiplicity`-i factors are pairwise
 ///        coprime.
 [[nodiscard]] inline std::vector<SquareFreeFactor> square_free_factorization(const Polynomial& p) {
+    datamunge_algebra_SquareFreeFactor* c     = nullptr;
+    std::size_t                         count = 0;
+    base::check(datamunge_algebra_square_free_factorization(p.coefficients().data(), p.coefficients().size(), &c,
+                                                            &count));
+    struct Release {
+        datamunge_algebra_SquareFreeFactor* c;
+        std::size_t                         n;
+        ~Release() { datamunge_algebra_SquareFreeFactor_free_array(c, n); }
+    } release{c, count};
     std::vector<SquareFreeFactor> factors;
-    if (p.degree() <= 0) return factors;
-
-    Polynomial a = p;
-    Polynomial b = p.derivative();
-    Polynomial c = poly_gcd(a, b);
-    Polynomial w = a.divmod(c).first;
-    Polynomial y = b.divmod(c).first;
-
-    int i = 1;
-    while (w.degree() > 0) {
-        Polynomial z = y.subtract(w.derivative());
-        Polynomial g = poly_gcd(w, z);
-        if (g.degree() > 0) factors.push_back({monic(g), i});
-        w = w.divmod(g).first;
-        y = z.divmod(g).first;
-        ++i;
+    factors.reserve(count);
+    for (std::size_t k = 0; k < count; ++k) {
+        std::vector<double> coeffs(c[k].factor_size);
+        for (std::size_t i = 0; i < coeffs.size(); ++i) coeffs[i] = c[k].factor[i];
+        factors.push_back({Polynomial(std::move(coeffs)), c[k].multiplicity});
     }
     return factors;
 }

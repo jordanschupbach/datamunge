@@ -56,7 +56,7 @@ classdef BayesianOptimization < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1331, false, varargin{:});
+      __datamunge__(-2, obj, 1639, false, varargin{:});
     end
     function r = run (obj, function_, lower, upper, surrogate)
       % run  Runs the loop and records every evaluation.
@@ -76,7 +76,7 @@ classdef BayesianOptimization < datamunge.NativeObject
       %     datamunge:invalid_argument  If the bounds are empty, differ in length or are not increasing. (C++ std::invalid_argument)
       %
       %   C++: BayesianOptimizationResult datamunge::optim::BayesianOptimization::run(ArbitraryFunction & function, const std::vector<double> & lower, const std::vector<double> & upper, BayesianSurrogate & surrogate) const
-      r = __datamunge__(1328, obj, function_, lower, upper, surrogate);
+      r = __datamunge__(1636, obj, function_, lower, upper, surrogate);
     end
     function varargout = optimize (obj, varargin)
       % optimize  Runs the loop and returns only the best value.
@@ -97,7 +97,7 @@ classdef BayesianOptimization < datamunge.NativeObject
       %     datamunge:invalid_argument  If the bounds do not match `coordinates` or are not increasing. (C++ std::invalid_argument)
       %
       %   C++: double datamunge::optim::BayesianOptimization::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower, const std::vector<double> & upper, BayesianSurrogate & surrogate) const
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1329, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(1637, obj, varargin{:});
     end
     function r = options (obj)
       % options  The options this BayesianOptimization was configured with.
@@ -108,7 +108,7 @@ classdef BayesianOptimization < datamunge.NativeObject
       %     r  datamunge.BayesianOptimizationOptions: The stored options.
       %
       %   C++: const BayesianOptimizationOptions & datamunge::optim::BayesianOptimization::options() const
-      r = __datamunge__(1330, obj);
+      r = __datamunge__(1638, obj);
     end
   end
 end

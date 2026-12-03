@@ -39,7 +39,7 @@ classdef TrustRegionNewton < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1874, false, varargin{:});
+      __datamunge__(-2, obj, 2221, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run TrustRegionNewton from the supplied point using the configured finite budget. Cauchy-point variant: clips a steepest-descent ray using gHg and the current radius. Accepts any strict objective decrease and doubles the radius, otherwise halves it. It does not compute a model-agreement ratio, dogleg step or exact trust-region subproblem. Stops on gradient norm or tiny radius; O(p^2) Hessian work.
@@ -67,7 +67,7 @@ classdef TrustRegionNewton < datamunge.NativeObject
       %   C++: double datamunge::optim::TrustRegionNewton::optimize(HessianFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.TrustRegionNewtonOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1872, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(2219, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -78,7 +78,7 @@ classdef TrustRegionNewton < datamunge.NativeObject
       %     r  datamunge.TrustRegionNewtonOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const TrustRegionNewtonOptions & datamunge::optim::TrustRegionNewton::options() const
-      r = __datamunge__(1873, obj);
+      r = __datamunge__(2220, obj);
     end
   end
 end

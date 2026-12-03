@@ -1,140 +1,84 @@
 /// @file simplex.cpp
-/// @brief One bounded actual primal tableau producer with explicit unresolved status.
-#include <algorithm>
+/// @brief C++ wrappers over the C bounded primal tableau producer (simplex.h).
 #include <cmath>
+#include <datamunge/algorithms/simplex.h>
 #include <datamunge/algorithms/simplex.hpp>
-#include <limits>
+#include <datamunge/base/bridge.hpp>
 #include <stdexcept>
 /// @brief Canonical checked native producers and owned algorithm values.
 namespace datamunge::algorithms {
-/// @brief Private invocation-local checked helpers.
 namespace {
-/// @brief Check finite actual tableau arithmetic.
-/// @param x Actual computed value.
-/// @return Same finite value.
-double finite(double x) {
-  if (!std::isfinite(x))
-    throw std::domain_error("simplex: nonfinite arithmetic");
-  return x;
-}
-/// @brief Execute validated feasible-origin pivots once.
+/// @brief Reproduce the validation order for ragged constraint rows (which the flat C API cannot express).
 /// @param c Objective.
 /// @param A Constraints.
 /// @param b Right-hand sides.
 /// @param o Policies.
-/// @param capture Retain actual post-pivot tableaux.
-/// @return Owned actual output.
+/// @param bad First row whose length differs from c.
+[[noreturn]] void ragged(
+    const std::vector<double>&              c,
+    const std::vector<std::vector<double>>& A,
+    const std::vector<double>&              b,
+    const SimplexOptions&                   o,
+    std::size_t                             bad) {
+  if (!std::isfinite(o.tolerance) || o.tolerance <= 0)
+    throw std::invalid_argument("simplex: shape/tolerance");
+  for (double x : c)
+    if (!std::isfinite(x))
+      throw std::invalid_argument("simplex: objective");
+  for (std::size_t i = 0; i < bad; ++i) {
+    if (!std::isfinite(b[i]) || b[i] < 0)
+      throw std::invalid_argument("simplex: constraint shape/rhs");
+    for (double x : A[i])
+      if (!std::isfinite(x))
+        throw std::invalid_argument("simplex: coefficient");
+  }
+  throw std::invalid_argument("simplex: constraint shape/rhs");
+}
+/// @brief Run the C producer and convert the owned result.
 SimplexRun run(
     const std::vector<double>&              c,
     const std::vector<std::vector<double>>& A,
     const std::vector<double>&              b,
     const SimplexOptions&                   o,
     bool                                    capture) {
-  const auto m = A.size(), n = c.size(), limit = std::numeric_limits<std::size_t>::max();
-  if (b.size() != m || !std::isfinite(o.tolerance) || o.tolerance <= 0)
+  const auto m = A.size(), n = c.size();
+  if (b.size() != m)
     throw std::invalid_argument("simplex: shape/tolerance");
-  for (double x : c)
-    if (!std::isfinite(x))
-      throw std::invalid_argument("simplex: objective");
-  for (std::size_t i = 0; i < m; ++i) {
-    if (A[i].size() != n || !std::isfinite(b[i]) || b[i] < 0)
-      throw std::invalid_argument("simplex: constraint shape/rhs");
-    for (double x : A[i])
-      if (!std::isfinite(x))
-        throw std::invalid_argument("simplex: coefficient");
-  }
-  if (m == limit || n > limit - m - 1)
-    throw std::length_error("simplex: dimensions");
-  const auto total = n + m, width = total + 1, height = m + 1;
-  if (width > limit / height)
-    throw std::length_error("simplex: cells capacity");
-  const auto cells = width * height;
-  if ((o.max_cells && cells > o.max_cells) || width > std::vector<double>{}.max_size() ||
-      height > std::vector<std::vector<double>>{}.max_size())
-    throw std::length_error("simplex: tableau policy");
-  std::vector<std::vector<double>> T(height, std::vector<double>(width));
-  std::vector<std::size_t>         basis(m);
-  for (std::size_t i = 0; i < m; ++i) {
-    std::copy(A[i].begin(), A[i].end(), T[i].begin());
-    T[i][n + i] = 1;
-    T[i][total] = b[i];
-    basis[i]    = n + i;
-  }
-  for (std::size_t j = 0; j < n; ++j)
-    T[m][j] = -c[j];
-  SimplexRun  r;
-  std::size_t retained = 0;
-  for (;;) {
-    std::size_t entering = total;
-    for (std::size_t j = 0; j < total; ++j)
-      if (T[m][j] < -o.tolerance) {
-        entering = j;
-        break;
-      }
-    if (entering == total) {
-      r.result.status = SimplexStatus::Optimal;
-      break;
-    }
-    if (r.pivots == o.max_pivots) {
-      r.result.status = SimplexStatus::IterationLimit;
-      break;
-    }
-    std::size_t leaving = m;
-    double      best    = 0;
-    for (std::size_t i = 0; i < m; ++i)
-      if (T[i][entering] > o.tolerance) {
-        const double ratio = finite(T[i][total] / T[i][entering]);
-        if (leaving == m || ratio < best || (ratio == best && basis[i] < basis[leaving])) {
-          best    = ratio;
-          leaving = i;
-        }
-      }
-    if (leaving == m) {
-      r.result = {SimplexStatus::Unbounded, 0, {}};
-      return r;
-    }
-    if (cells > limit - m - 1)
-      throw std::length_error("simplex: capture capacity");
-    const auto copied = cells + m + 1;
-    if (capture) {
-      if (copied > limit - retained)
-        throw std::length_error("simplex: capture capacity");
-      retained += copied;
-      if (o.max_history_values && retained > o.max_history_values)
-        throw std::length_error("simplex: history");
-    }
-    const double pivot = T[leaving][entering];
-    const auto   old   = basis[leaving];
-    auto         count = [&]() {
-      if (r.cell_updates == limit)
-        throw std::length_error("simplex: cell counter");
-      ++r.cell_updates;
-    };
-    for (double& x : T[leaving]) {
-      x = finite(x / pivot);
-      count();
-    }
-    for (std::size_t i = 0; i < height; ++i)
-      if (i != leaving) {
-        const double factor = T[i][entering];
-        if (factor == 0)
-          continue;
-        for (std::size_t j = 0; j < width; ++j) {
-          T[i][j] = finite(T[i][j] - factor * T[leaving][j]);
-          count();
-        }
-      }
-    basis[leaving] = entering;
-    ++r.pivots;
-    if (capture)
-      r.history.push_back({entering, old, leaving, pivot, basis, T});
-  }
-  r.result.x.assign(n, 0);
+  std::vector<double> flat;
   for (std::size_t i = 0; i < m; ++i)
-    if (basis[i] < n)
-      r.result.x[basis[i]] = T[i][total];
-  r.result.value = finite(T[m][total]);
-  return r;
+    if (A[i].size() != n)
+      ragged(c, A, b, o, i);
+  flat.reserve(m * n);
+  for (const auto& row : A)
+    flat.insert(flat.end(), row.begin(), row.end());
+  datamunge_algorithms_SimplexRun r{};
+  base::check(datamunge_algorithms_simplex_run(
+      c.data(), n, flat.data(), b.data(), m, {o.tolerance, o.max_pivots, o.max_cells, o.max_history_values},
+      capture ? 1 : 0, &r));
+  struct Free {
+    datamunge_algorithms_SimplexRun* p;
+    ~Free() { datamunge_algorithms_SimplexRun_free(p); }
+  } guard{&r};
+  SimplexRun out;
+  out.result.status = static_cast<SimplexStatus>(r.status);
+  out.result.value  = r.value;
+  out.result.x.assign(r.x, r.x + r.x_size);
+  out.pivots       = r.pivots;
+  out.cell_updates = r.cell_updates;
+  const std::size_t cells = r.width * (r.rows + 1);
+  out.history.reserve(r.history_size);
+  for (std::size_t k = 0; k < r.history_size; ++k) {
+    const auto&  h = r.history[k];
+    SimplexPivot p{h.entering, h.leaving, h.row, h.pivot, {}, {}};
+    if (r.rows)
+      p.basis.assign(r.history_basis + k * r.rows, r.history_basis + (k + 1) * r.rows);
+    const double* t = r.history_tableaux + k * cells;
+    p.tableau.reserve(r.rows + 1);
+    for (std::size_t i = 0; i <= r.rows; ++i)
+      p.tableau.emplace_back(t + i * r.width, t + (i + 1) * r.width);
+    out.history.push_back(std::move(p));
+  }
+  return out;
 }
 } // namespace
 SimplexRun simplex_run(

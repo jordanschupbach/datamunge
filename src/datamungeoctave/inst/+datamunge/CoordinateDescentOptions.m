@@ -37,43 +37,43 @@ classdef CoordinateDescentOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1372, false, varargin{:});
+      __datamunge__(-2, obj, 1680, false, varargin{:});
     end
     function v = get.step_size (obj)
-      v = __datamunge__(1360, obj);
+      v = __datamunge__(1668, obj);
     end
     function set.step_size (obj, v)
-      __datamunge__(1361, obj, v);
+      __datamunge__(1669, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1362, obj);
+      v = __datamunge__(1670, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1363, obj, v);
+      __datamunge__(1671, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1364, obj);
+      v = __datamunge__(1672, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1365, obj, v);
+      __datamunge__(1673, obj, v);
     end
     function v = get.armijo_c1 (obj)
-      v = __datamunge__(1366, obj);
+      v = __datamunge__(1674, obj);
     end
     function set.armijo_c1 (obj, v)
-      __datamunge__(1367, obj, v);
+      __datamunge__(1675, obj, v);
     end
     function v = get.backtracking_factor (obj)
-      v = __datamunge__(1368, obj);
+      v = __datamunge__(1676, obj);
     end
     function set.backtracking_factor (obj, v)
-      __datamunge__(1369, obj, v);
+      __datamunge__(1677, obj, v);
     end
     function v = get.max_line_search_trials (obj)
-      v = __datamunge__(1370, obj);
+      v = __datamunge__(1678, obj);
     end
     function set.max_line_search_trials (obj, v)
-      __datamunge__(1371, obj, v);
+      __datamunge__(1679, obj, v);
     end
   end
 end

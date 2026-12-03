@@ -3,15 +3,24 @@
 /// @file fft.hpp
 /// @brief Copy-owned radix-2 Cooley-Tukey FFT and a Bluestein transform for any length, with an
 ///        unnormalized forward and 1/N inverse.
-#include <cmath>
+#include <datamunge/algorithms/fft.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <complex>
 #include <cstddef>
-#include <numbers>
-#include <stdexcept>
 #include <utility>
 #include <vector>
 
 namespace datamunge::algorithms {
+
+namespace fft_detail {
+/// @brief Views std::complex<double> storage as the layout-compatible C pair.
+/// @param z Pointer to complex values (array-of-two-doubles layout, [complex.numbers]).
+/// @return The same storage as C pairs.
+inline datamunge_algorithms_c128* c(std::complex<double>* z) noexcept {
+  return reinterpret_cast<datamunge_algorithms_c128*>(z);
+}
+} // namespace fft_detail
 
 /// @brief Tests the nonzero power-of-two domain accepted by the radix-2 transform.
 /// @param n Integer length, including zero.
@@ -22,7 +31,7 @@ namespace datamunge::algorithms {
 ///            dm::algorithms::is_power_of_two(0)); // true false
 /// @endcode
 inline bool is_power_of_two(std::size_t n) {
-  return n != 0 && (n & (n - 1)) == 0;
+  return datamunge_algorithms_is_power_of_two(n);
 }
 
 /// @brief Forward or inverse complex DFT using iterative radix-2 butterflies.
@@ -48,42 +57,7 @@ inline bool is_power_of_two(std::size_t n) {
 inline std::vector<std::complex<double>> fft(
     std::vector<std::complex<double>> a,
     bool                              inverse = false) {
-  const std::size_t n = a.size();
-  if (n == 0)
-    return a;
-  if (!is_power_of_two(n))
-    throw std::invalid_argument("fft: length must be a power of two");
-
-  // Bit-reversal permutation.
-  for (std::size_t i = 1, j = 0; i < n; ++i) {
-    std::size_t bit = n >> 1;
-    for (; j & bit; bit >>= 1)
-      j ^= bit;
-    j ^= bit;
-    if (i < j)
-      std::swap(a[i], a[j]);
-  }
-
-  const double sign = inverse ? 1.0 : -1.0;
-  for (std::size_t len = 2; len <= n; len <<= 1) {
-    const double theta = sign * 2.0 * std::numbers::pi_v<double> / static_cast<double>(len);
-    const std::complex<double> wlen(std::cos(theta), std::sin(theta));
-    for (std::size_t i = 0; i < n; i += len) {
-      std::complex<double> w(1.0, 0.0);
-      for (std::size_t k = 0; k < len / 2; ++k) {
-        const std::complex<double> u = a[i + k];
-        const std::complex<double> v = a[i + k + len / 2] * w;
-        a[i + k]                     = u + v;
-        a[i + k + len / 2]           = u - v;
-        w *= wlen;
-      }
-    }
-    if (len == n)
-      break; // Avoid overflowing the stage length after the final pass.
-  }
-  if (inverse)
-    for (auto& z : a)
-      z /= static_cast<double>(n);
+  base::check(datamunge_algorithms_fft(fft_detail::c(a.data()), a.size(), inverse));
   return a;
 }
 
@@ -104,9 +78,8 @@ inline std::vector<std::complex<double>> fft(
 /// @see fft(), fft_spectrum()
 inline std::vector<std::complex<double>> fft_real(const std::vector<double>& x) {
   std::vector<std::complex<double>> a(x.size());
-  for (std::size_t i = 0; i < x.size(); ++i)
-    a[i] = std::complex<double>(x[i], 0.0);
-  return fft(std::move(a), false);
+  base::check(datamunge_algorithms_fft_real(x.data(), x.size(), fft_detail::c(a.data())));
+  return a;
 }
 
 /// @brief Forward or inverse DFT of any length, by Bluestein's chirp-z algorithm.
@@ -131,37 +104,7 @@ inline std::vector<std::complex<double>> fft_real(const std::vector<double>& x) 
 inline std::vector<std::complex<double>> dft_any_length(
     std::vector<std::complex<double>> a,
     bool                              inverse = false) {
-  const std::size_t n = a.size();
-  if (n == 0 || is_power_of_two(n))
-    return fft(std::move(a), inverse);
-  std::size_t m = 1;
-  while (m < 2 * n - 1)
-    m <<= 1;
-  const double sign = inverse ? 1.0 : -1.0;
-  std::vector<std::complex<double>> chirp(n);
-  for (std::size_t k = 0; k < n; ++k) {
-    const std::size_t k2 = static_cast<std::size_t>(
-        (static_cast<unsigned long long>(k) * k) % (2ULL * n));
-    const double theta = sign * std::numbers::pi_v<double> * static_cast<double>(k2) /
-                         static_cast<double>(n);
-    chirp[k] = std::complex<double>(std::cos(theta), std::sin(theta));
-  }
-  std::vector<std::complex<double>> u(m), v(m);
-  for (std::size_t k = 0; k < n; ++k)
-    u[k] = a[k] * chirp[k];
-  v[0] = std::conj(chirp[0]);
-  for (std::size_t k = 1; k < n; ++k)
-    v[k] = v[m - k] = std::conj(chirp[k]);
-  u = fft(std::move(u));
-  v = fft(std::move(v));
-  for (std::size_t k = 0; k < m; ++k)
-    u[k] *= v[k];
-  u = fft(std::move(u), true);
-  for (std::size_t k = 0; k < n; ++k) {
-    a[k] = u[k] * chirp[k];
-    if (inverse)
-      a[k] /= static_cast<double>(n);
-  }
+  base::check(datamunge_algorithms_dft_any_length(fft_detail::c(a.data()), a.size(), inverse));
   return a;
 }
 

@@ -91,7 +91,7 @@ classdef MLPClassifierSearch < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2938, false, varargin{:});
+      __datamunge__(-2, obj, 3381, false, varargin{:});
     end
     function r = best_hidden_nodes (obj)
       % best_hidden_nodes  Selected integer width of the single hidden layer.
@@ -102,7 +102,7 @@ classdef MLPClassifierSearch < datamunge.NativeObject
       %     r  integer: A value in the requested inclusive search range.
       %
       %   C++: std::size_t datamunge::MLPClassifierSearch::best_hidden_nodes() const
-      r = __datamunge__(2928, obj);
+      r = __datamunge__(3371, obj);
     end
     function r = validation_log_loss (obj)
       % validation_log_loss  Minimum validation mean negative log probability of the true class.
@@ -113,7 +113,7 @@ classdef MLPClassifierSearch < datamunge.NativeObject
       %     r  double: Finite nonnegative loss of the selected candidate before refitting.
       %
       %   C++: double datamunge::MLPClassifierSearch::validation_log_loss() const
-      r = __datamunge__(2929, obj);
+      r = __datamunge__(3372, obj);
     end
     function r = test_accuracy (obj)
       % test_accuracy  Held-out test accuracy of the final development-data refit.
@@ -124,7 +124,7 @@ classdef MLPClassifierSearch < datamunge.NativeObject
       %     r  double: Fraction correctly classified in [0,1]; test rows were never used for selection.
       %
       %   C++: double datamunge::MLPClassifierSearch::test_accuracy() const
-      r = __datamunge__(2930, obj);
+      r = __datamunge__(3373, obj);
     end
     function r = training_rows (obj)
       % training_rows  Number of rows used to fit each search candidate.
@@ -135,7 +135,7 @@ classdef MLPClassifierSearch < datamunge.NativeObject
       %     r  integer: Fitting partition size, excluding validation and test.
       %
       %   C++: std::size_t datamunge::MLPClassifierSearch::training_rows() const
-      r = __datamunge__(2931, obj);
+      r = __datamunge__(3374, obj);
     end
     function r = validation_rows (obj)
       % validation_rows  Number of rows used to choose hidden width.
@@ -146,7 +146,7 @@ classdef MLPClassifierSearch < datamunge.NativeObject
       %     r  integer: Validation partition size.
       %
       %   C++: std::size_t datamunge::MLPClassifierSearch::validation_rows() const
-      r = __datamunge__(2932, obj);
+      r = __datamunge__(3375, obj);
     end
     function r = test_rows (obj)
       % test_rows  Number of untouched rows used for the final evaluation.
@@ -157,7 +157,7 @@ classdef MLPClassifierSearch < datamunge.NativeObject
       %     r  integer: Test partition size.
       %
       %   C++: std::size_t datamunge::MLPClassifierSearch::test_rows() const
-      r = __datamunge__(2933, obj);
+      r = __datamunge__(3376, obj);
     end
     function r = summary (obj)
       % summary  Summarize split sizes, selected width, validation loss and final test accuracy.
@@ -175,7 +175,7 @@ classdef MLPClassifierSearch < datamunge.NativeObject
       %   C++: std::string datamunge::MLPClassifierSearch::summary() const
       %
       %   See also: datamunge.trials()
-      r = __datamunge__(2934, obj);
+      r = __datamunge__(3377, obj);
     end
     function r = trials (obj)
       % trials  Copy the complete Bayesian proposal history into an owned dataframe.
@@ -194,7 +194,7 @@ classdef MLPClassifierSearch < datamunge.NativeObject
       %   C++: DataFrame * datamunge::MLPClassifierSearch::trials() const
       %
       %   See also: datamunge.summary()
-      r = __datamunge__(2935, obj);
+      r = __datamunge__(3378, obj);
     end
     function r = predict (obj, newdata)
       % predict  Predict labels from the final refit using only its two predictor columns.
@@ -219,7 +219,7 @@ classdef MLPClassifierSearch < datamunge.NativeObject
       %   C++: std::vector<std::string> datamunge::MLPClassifierSearch::predict(const DataFrame & newdata) const
       %
       %   See also: datamunge.predict()
-      r = __datamunge__(2936, obj, newdata);
+      r = __datamunge__(3379, obj, newdata);
     end
     function r = plot_decision_regions (obj, varargin)
       % plot_decision_regions  Plot final predicted class regions and development observations in the predictor plane.
@@ -250,7 +250,7 @@ classdef MLPClassifierSearch < datamunge.NativeObject
       %   C++: datamunge::graphics::RPlot datamunge::MLPClassifierSearch::plot_decision_regions(std::size_t grid_resolution = 120) const
       %
       %   See also: datamunge.add_class_regions(), datamunge.predict()
-      r = __datamunge__(2937, obj, varargin{:});
+      r = __datamunge__(3380, obj, varargin{:});
     end
   end
 end

@@ -36,7 +36,7 @@ public class AdamOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public AdamOptions() {
         super(RAW);
-        Rosetta.construct(this, AdamOptions.class, false, 1229);
+        Rosetta.construct(this, AdamOptions.class, false, 1537);
     }
 
     /**
@@ -45,7 +45,7 @@ public class AdamOptions extends NativeObject {
      * @return the value of the C++ field {@code step_size}
      */
     public double getStepSize() {
-        return Rosetta.asDouble(Rosetta.call(1217, this));
+        return Rosetta.asDouble(Rosetta.call(1525, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class AdamOptions extends NativeObject {
      * @param value the new value
      */
     public void setStepSize(double value) {
-        Rosetta.call(1218, this, value);
+        Rosetta.call(1526, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class AdamOptions extends NativeObject {
      * @return the value of the C++ field {@code beta1}
      */
     public double getBeta1() {
-        return Rosetta.asDouble(Rosetta.call(1219, this));
+        return Rosetta.asDouble(Rosetta.call(1527, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class AdamOptions extends NativeObject {
      * @param value the new value
      */
     public void setBeta1(double value) {
-        Rosetta.call(1220, this, value);
+        Rosetta.call(1528, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class AdamOptions extends NativeObject {
      * @return the value of the C++ field {@code beta2}
      */
     public double getBeta2() {
-        return Rosetta.asDouble(Rosetta.call(1221, this));
+        return Rosetta.asDouble(Rosetta.call(1529, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class AdamOptions extends NativeObject {
      * @param value the new value
      */
     public void setBeta2(double value) {
-        Rosetta.call(1222, this, value);
+        Rosetta.call(1530, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class AdamOptions extends NativeObject {
      * @return the value of the C++ field {@code epsilon}
      */
     public double getEpsilon() {
-        return Rosetta.asDouble(Rosetta.call(1223, this));
+        return Rosetta.asDouble(Rosetta.call(1531, this));
     }
 
     /**
@@ -108,7 +108,7 @@ public class AdamOptions extends NativeObject {
      * @param value the new value
      */
     public void setEpsilon(double value) {
-        Rosetta.call(1224, this, value);
+        Rosetta.call(1532, this, value);
     }
 
     /**
@@ -117,7 +117,7 @@ public class AdamOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1225, this));
+        return Rosetta.asLong(Rosetta.call(1533, this));
     }
 
     /**
@@ -126,7 +126,7 @@ public class AdamOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1226, this, value);
+        Rosetta.call(1534, this, value);
     }
 
     /**
@@ -135,7 +135,7 @@ public class AdamOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1227, this));
+        return Rosetta.asDouble(Rosetta.call(1535, this));
     }
 
     /**
@@ -144,6 +144,6 @@ public class AdamOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1228, this, value);
+        Rosetta.call(1536, this, value);
     }
 }

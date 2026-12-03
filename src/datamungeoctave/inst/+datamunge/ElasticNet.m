@@ -33,6 +33,8 @@ classdef ElasticNet < datamunge.NativeObject
   %     plot_cv_curve  Cross-validated MSE across the lambda path with the selected lambda marked; throws unless lambda was auto-selected.
   %     plot_predicted_vs_actual  C++ datamunge::ElasticNet::plot_predicted_vs_actual.
   %     plot_residuals_vs_fitted  C++ datamunge::ElasticNet::plot_residuals_vs_fitted.
+  %     plot_residuals  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  %     plot_diagnostics  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
   %
   %   C++: class datamunge::ElasticNet
   methods
@@ -62,7 +64,7 @@ classdef ElasticNet < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2402, false, varargin{:});
+      __datamunge__(-2, obj, 2821, false, varargin{:});
     end
     function r = formula_text (obj)
       % formula_text  C++ datamunge::ElasticNet::formula_text.
@@ -73,7 +75,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::ElasticNet::formula_text() const
-      r = __datamunge__(2379, obj);
+      r = __datamunge__(2796, obj);
     end
     function r = has_intercept (obj)
       % has_intercept  C++ datamunge::ElasticNet::has_intercept.
@@ -84,7 +86,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::ElasticNet::has_intercept() const
-      r = __datamunge__(2380, obj);
+      r = __datamunge__(2797, obj);
     end
     function r = predictor_names (obj)
       % predictor_names  C++ datamunge::ElasticNet::predictor_names.
@@ -95,7 +97,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::ElasticNet::predictor_names() const
-      r = __datamunge__(2381, obj);
+      r = __datamunge__(2798, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::ElasticNet::observations.
@@ -106,7 +108,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::ElasticNet::observations() const
-      r = __datamunge__(2382, obj);
+      r = __datamunge__(2799, obj);
     end
     function r = alpha (obj)
       % alpha  C++ datamunge::ElasticNet::alpha.
@@ -117,7 +119,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::ElasticNet::alpha() const
-      r = __datamunge__(2383, obj);
+      r = __datamunge__(2800, obj);
     end
     function r = lambda (obj)
       % lambda  The lambda actually used to produce coefficients() -- either the caller-supplied value or the cross-validation-selected one.
@@ -128,7 +130,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::ElasticNet::lambda() const
-      r = __datamunge__(2384, obj);
+      r = __datamunge__(2801, obj);
     end
     function r = lambda_was_selected (obj)
       % lambda_was_selected  C++ datamunge::ElasticNet::lambda_was_selected.
@@ -139,7 +141,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::ElasticNet::lambda_was_selected() const
-      r = __datamunge__(2385, obj);
+      r = __datamunge__(2802, obj);
     end
     function r = lambda_path (obj)
       % lambda_path  C++ datamunge::ElasticNet::lambda_path.
@@ -150,7 +152,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::ElasticNet::lambda_path() const
-      r = __datamunge__(2386, obj);
+      r = __datamunge__(2803, obj);
     end
     function r = cv_mean_squared_error (obj)
       % cv_mean_squared_error  C++ datamunge::ElasticNet::cv_mean_squared_error.
@@ -161,7 +163,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::ElasticNet::cv_mean_squared_error() const
-      r = __datamunge__(2387, obj);
+      r = __datamunge__(2804, obj);
     end
     function r = coefficients (obj)
       % coefficients  C++ datamunge::ElasticNet::coefficients.
@@ -172,7 +174,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::ElasticNet::coefficients() const
-      r = __datamunge__(2388, obj);
+      r = __datamunge__(2805, obj);
     end
     function r = intercept (obj)
       % intercept  C++ datamunge::ElasticNet::intercept.
@@ -183,7 +185,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::ElasticNet::intercept() const
-      r = __datamunge__(2389, obj);
+      r = __datamunge__(2806, obj);
     end
     function r = non_zero_coefficients (obj)
       % non_zero_coefficients  C++ datamunge::ElasticNet::non_zero_coefficients.
@@ -194,7 +196,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::ElasticNet::non_zero_coefficients() const
-      r = __datamunge__(2390, obj);
+      r = __datamunge__(2807, obj);
     end
     function r = fitted_values (obj)
       % fitted_values  C++ datamunge::ElasticNet::fitted_values.
@@ -205,7 +207,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::ElasticNet::fitted_values() const
-      r = __datamunge__(2391, obj);
+      r = __datamunge__(2808, obj);
     end
     function r = residuals (obj)
       % residuals  C++ datamunge::ElasticNet::residuals.
@@ -216,7 +218,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::ElasticNet::residuals() const
-      r = __datamunge__(2392, obj);
+      r = __datamunge__(2809, obj);
     end
     function r = r_squared (obj)
       % r_squared  C++ datamunge::ElasticNet::r_squared.
@@ -227,7 +229,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::ElasticNet::r_squared() const
-      r = __datamunge__(2393, obj);
+      r = __datamunge__(2810, obj);
     end
     function r = rmse (obj)
       % rmse  C++ datamunge::ElasticNet::rmse.
@@ -238,7 +240,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::ElasticNet::rmse() const
-      r = __datamunge__(2394, obj);
+      r = __datamunge__(2811, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::ElasticNet::summary.
@@ -249,7 +251,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::ElasticNet::summary() const
-      r = __datamunge__(2395, obj);
+      r = __datamunge__(2812, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::ElasticNet::print_summary.
@@ -257,7 +259,7 @@ classdef ElasticNet < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::ElasticNet::print_summary() const
-      __datamunge__(2396, obj);
+      __datamunge__(2813, obj);
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::ElasticNet::predict.
@@ -271,7 +273,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::ElasticNet::predict(const DataFrame & newdata) const
-      r = __datamunge__(2397, obj, newdata);
+      r = __datamunge__(2814, obj, newdata);
     end
     function r = plot_coefficient_path (obj)
       % plot_coefficient_path  Coefficient trace (one series per predictor) across the lambda path; throws unless lambda was auto-selected.
@@ -282,7 +284,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::ElasticNet::plot_coefficient_path() const
-      r = __datamunge__(2398, obj);
+      r = __datamunge__(2815, obj);
     end
     function r = plot_cv_curve (obj)
       % plot_cv_curve  Cross-validated MSE across the lambda path with the selected lambda marked; throws unless lambda was auto-selected.
@@ -293,7 +295,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::ElasticNet::plot_cv_curve() const
-      r = __datamunge__(2399, obj);
+      r = __datamunge__(2816, obj);
     end
     function r = plot_predicted_vs_actual (obj)
       % plot_predicted_vs_actual  C++ datamunge::ElasticNet::plot_predicted_vs_actual.
@@ -304,7 +306,7 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::ElasticNet::plot_predicted_vs_actual() const
-      r = __datamunge__(2400, obj);
+      r = __datamunge__(2817, obj);
     end
     function r = plot_residuals_vs_fitted (obj)
       % plot_residuals_vs_fitted  C++ datamunge::ElasticNet::plot_residuals_vs_fitted.
@@ -315,7 +317,29 @@ classdef ElasticNet < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::ElasticNet::plot_residuals_vs_fitted() const
-      r = __datamunge__(2401, obj);
+      r = __datamunge__(2818, obj);
+    end
+    function r = plot_residuals (obj)
+      % plot_residuals  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+      %
+      %   r = obj.plot_residuals ()
+      %
+      %   Output:
+      %     r  datamunge.RPlot: The plot.
+      %
+      %   C++: datamunge::graphics::RPlot datamunge::ElasticNet::plot_residuals() const
+      r = __datamunge__(2819, obj);
+    end
+    function r = plot_diagnostics (obj)
+      % plot_diagnostics  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+      %
+      %   r = obj.plot_diagnostics ()
+      %
+      %   Output:
+      %     r  datamunge.RLayout: The layout of the standard figures.
+      %
+      %   C++: datamunge::graphics::RLayout datamunge::ElasticNet::plot_diagnostics() const
+      r = __datamunge__(2820, obj);
     end
   end
 end

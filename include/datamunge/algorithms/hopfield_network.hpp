@@ -1,11 +1,16 @@
 #pragma once
 /// @file hopfield_network.hpp
 /// @brief Checked Hebbian bipolar memory, preserved asynchronous recall and actual update histories.
+#include <datamunge/algorithms/hopfield_network.h>
+#include <datamunge/base/alloc.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <memory>
 #include <numeric>
 #include <random>
 #include <stdexcept>
@@ -127,6 +132,44 @@ struct HopfieldRecallTrace {
   std::vector<HopfieldSweep> sweeps;   ///< Actual chronological complete sweeps and decisions.
   std::size_t captured_entries{0};     ///< Retained logical record/value units, not bytes.
 };
+/// @brief C-record conversion used by the Hopfield wrappers.
+namespace hopfield_detail_c {
+/// @brief Borrowed row pointers and lengths of a weight matrix.
+struct Rows {
+  std::vector<const double*> pointers; ///< Row data pointers.
+  std::vector<std::size_t>   sizes;    ///< Row lengths.
+  /// @brief Views @p net's rows.
+  /// @param net Borrowed network.
+  explicit Rows(const HopfieldNetwork& net) {
+    pointers.reserve(net.weights.size());
+    sizes.reserve(net.weights.size());
+    for (const auto& row : net.weights) {
+      pointers.push_back(row.data());
+      sizes.push_back(row.size());
+    }
+  }
+};
+/// @brief Converts options to the C struct.
+/// @param o C++ options.
+/// @return C options.
+inline datamunge_algorithms_HopfieldOptions options(HopfieldOptions o) {
+  return {o.max_neurons, o.max_weights, o.max_trace_entries};
+}
+/// @brief Copies a C recall result.
+/// @param c C result.
+/// @return Owned C++ result.
+inline HopfieldRecallRun take(const datamunge_algorithms_HopfieldRecallRun& c) {
+  HopfieldRecallRun r;
+  r.state.assign(c.state, c.state + c.n);
+  r.sweeps                       = c.sweeps;
+  r.stop                         = c.stop == DATAMUNGE_ALGORITHMS_HOPFIELD_NO_CHANGE ? HopfieldStop::NoChange : HopfieldStop::SweepLimit;
+  r.work.field_terms             = c.work.field_terms;
+  r.work.neuron_updates          = c.work.neuron_updates;
+  r.work.flips                   = c.work.flips;
+  r.work.diagnostic_energy_terms = c.work.diagnostic_energy_terms;
+  return r;
+}
+} // namespace hopfield_detail_c
 /// @brief Internal domain checking, bounded admission and shared producing kernels.
 namespace hopfield_detail {
 /// @brief Add logical visit/history counts without overflow.
@@ -144,52 +187,36 @@ inline std::size_t add(std::size_t a, std::size_t b) {
 /// @return Exact N*N entry count.
 /// @throws std::length_error On count/container representation limits.
 inline std::size_t square(std::size_t n) {
-  if (n && n > std::numeric_limits<std::size_t>::max() / n)
-    throw std::length_error("Hopfield weight count");
-  if (n > std::vector<double>{}.max_size() || n > std::vector<std::vector<double>>{}.max_size())
-    throw std::length_error("Hopfield matrix size");
-  return n * n;
+  std::size_t out = 0;
+  base::check(datamunge_algorithms_hopfield_square(n, &out));
+  return out;
 }
 /// @brief Validate every value of one bipolar state without allocation.
 /// @param state Borrowed signs, empty permitted.
 /// @throws std::invalid_argument On any value other than-1 or+1.
 inline void signs(const std::vector<int>& state) {
-  for (int value : state)
-    if (value != -1 && value != 1)
-      throw std::invalid_argument("Hopfield signs must be -1 or +1");
+  base::check(datamunge_algorithms_hopfield_signs(state.data(), state.size()));
 }
 /// @brief Validate all matrix rows before any indexed square access, then finite symmetry/diagonal.
 /// @param net Borrowed possibly malformed network.
 /// @throws std::invalid_argument On nonsquare/nonfinite/asymmetric/nonzero-diagonal input.
 inline void network(const HopfieldNetwork& net) {
-  const auto n = net.size();
-  for (const auto& row : net.weights)
-    if (row.size() != n)
-      throw std::invalid_argument("Hopfield square weights required");
-  for (std::size_t i = 0; i < n; ++i)
-    for (std::size_t j = 0; j < n; ++j)
-      if (!std::isfinite(net.weights[i][j]) || net.weights[i][j] != net.weights[j][i] ||
-          (i == j && net.weights[i][j] != 0))
-        throw std::invalid_argument("Hopfield finite symmetric zero-diagonal weights required");
+  const hopfield_detail_c::Rows rows(net);
+  base::check(datamunge_algorithms_hopfield_network(rows.pointers.data(), rows.sizes.data(), net.size()));
 }
 /// @brief Validate the complete state dimension and signs before policies/copies.
 /// @param net Borrowed already shape-validated network.
 /// @param state Borrowed candidate state.
 /// @throws std::invalid_argument On dimension or sign failure.
 inline void state(const HopfieldNetwork& net, const std::vector<int>& state) {
-  if (state.size() != net.size())
-    throw std::invalid_argument("Hopfield state length");
-  signs(state);
+  base::check(datamunge_algorithms_hopfield_state(net.size(), state.data(), state.size()));
 }
 /// @brief Admit the complete matrix against optional neuron/entry policies.
 /// @param n Complete row count.
 /// @param options Matrix policies; zero disables each cap.
 /// @throws std::length_error On count/container or complete policy excess.
 inline void admit(std::size_t n, HopfieldOptions options) {
-  const auto count = square(n);
-  if ((options.max_neurons && n > options.max_neurons) ||
-      (options.max_weights && count > options.max_weights))
-    throw std::length_error("Hopfield matrix policy");
+  base::check(datamunge_algorithms_hopfield_admit(n, hopfield_detail_c::options(options)));
 }
 /// @brief Admit a complete known capture record before shuffle/copy work.
 /// @param trace Optional owned history destination.
@@ -215,16 +242,9 @@ inline double energy(
     const HopfieldNetwork&  net,
     const std::vector<int>& state,
     std::size_t*            diagnostic_terms = nullptr) {
-  double e = 0;
-  for (std::size_t i = 0; i < net.size(); ++i)
-    for (std::size_t j = 0; j < net.size(); ++j) {
-      e -= net.weights[i][j] * state[i] * state[j];
-      if (diagnostic_terms)
-        *diagnostic_terms = add(*diagnostic_terms, 1);
-    }
-  e *= .5;
-  if (!std::isfinite(e))
-    throw std::overflow_error("Hopfield nonfinite energy");
+  const hopfield_detail_c::Rows rows(net);
+  double                        e = 0;
+  base::check(datamunge_algorithms_hopfield_energy_terms(rows.pointers.data(), net.size(), state.data(), diagnostic_terms, &e));
   return e;
 }
 /// @brief Execute the shared preserving asynchronous kernel and optional actual capture.
@@ -246,69 +266,42 @@ inline HopfieldRecallRun execute(
     std::uint64_t           seed,
     HopfieldOptions         options,
     HopfieldRecallTrace*    trace) {
-  network(net);
-  state(net, initial);
-  admit(net.size(), options);
-  const auto n = net.size();
-  if (trace)
-    capture(trace, add(1, n), options);
-  HopfieldRecallRun run;
-  run.state = initial;
-  std::vector<std::size_t> order(n);
-  std::iota(order.begin(), order.end(), std::size_t{0});
-  std::mt19937_64 rng(seed);
-  double          observed_energy = 0;
-  if (trace) {
-    trace->initial_state  = run.state;
-    observed_energy       = energy(net, run.state, &run.work.diagnostic_energy_terms);
-    trace->initial_energy = observed_energy;
+  const hopfield_detail_c::Rows rows(net);
+  const auto                    o = hopfield_detail_c::options(options);
+  if (!trace) {
+    datamunge_algorithms_HopfieldRecallRun c{};
+    base::check(datamunge_algorithms_hopfield_recall_run(rows.pointers.data(), rows.sizes.data(), net.size(),
+                                                         initial.data(), initial.size(), budget, seed, o, &c));
+    base::Handle<datamunge_algorithms_HopfieldRecallRun, datamunge_algorithms_HopfieldRecallRun_free> owned(&c);
+    return hopfield_detail_c::take(c);
   }
-  for (std::size_t k = 0; k < budget; ++k) {
-    HopfieldSweep record;
-    if (trace) {
-      capture(trace, add(1, add(n, add(n, n))), options);
-      record.updates.reserve(n);
-      record.energy_before = observed_energy;
-    }
-    std::shuffle(order.begin(), order.end(), rng);
-    if (trace)
-      record.order = order;
-    bool        changed = false;
-    std::size_t flips   = 0;
-    for (const auto idx : order) {
-      double field = 0;
-      for (std::size_t j = 0; j < n; ++j) {
-        field += net.weights[idx][j] * run.state[j];
-        run.work.field_terms = add(run.work.field_terms, 1);
+  datamunge_algorithms_HopfieldRecallTrace c{};
+  base::check(datamunge_algorithms_hopfield_recall_trace(rows.pointers.data(), rows.sizes.data(), net.size(),
+                                                         initial.data(), initial.size(), budget, seed, o, &c));
+  base::Handle<datamunge_algorithms_HopfieldRecallTrace, datamunge_algorithms_HopfieldRecallTrace_free> owned(&c);
+  const std::size_t n      = c.run.n;
+  trace->initial_state     = initial;
+  trace->initial_energy    = c.initial_energy;
+  trace->captured_entries += c.captured_entries;
+  trace->sweeps.reserve(trace->sweeps.size() + c.sweep_count);
+  for (std::size_t k = 0; k < c.sweep_count; ++k) {
+    HopfieldSweep s;
+    s.sweep         = c.sweeps[k].sweep;
+    s.flips         = c.sweeps[k].flips;
+    s.energy_before = c.sweeps[k].energy_before;
+    s.energy_after  = c.sweeps[k].energy_after;
+    if (n) {
+      s.order.assign(c.orders + k * n, c.orders + (k + 1) * n);
+      s.state_after.assign(c.states_after + k * n, c.states_after + (k + 1) * n);
+      s.updates.reserve(n);
+      for (std::size_t i = 0; i < n; ++i) {
+        const auto& u = c.updates[k * n + i];
+        s.updates.push_back({u.neuron, u.field, u.before, u.after});
       }
-      if (!std::isfinite(field))
-        throw std::overflow_error("Hopfield nonfinite field");
-      const int before = run.state[idx], after = field >= 0 ? 1 : -1;
-      run.work.neuron_updates = add(run.work.neuron_updates, 1);
-      if (after != before) {
-        run.state[idx] = after;
-        changed        = true;
-        run.work.flips = add(run.work.flips, 1);
-        ++flips;
-      }
-      if (trace)
-        record.updates.push_back({idx, field, before, after});
     }
-    run.sweeps = k + 1;
-    if (trace) {
-      record.sweep        = k + 1;
-      record.flips        = flips;
-      record.state_after  = run.state;
-      observed_energy     = energy(net, run.state, &run.work.diagnostic_energy_terms);
-      record.energy_after = observed_energy;
-      trace->sweeps.push_back(std::move(record));
-    }
-    if (!changed) {
-      run.stop = HopfieldStop::NoChange;
-      break;
-    }
+    trace->sweeps.push_back(std::move(s));
   }
-  return run;
+  return hopfield_detail_c::take(c.run);
 }
 } // namespace hopfield_detail
 /// @brief Store complete bipolar patterns with checked Hebbian outer-product weights.
@@ -336,26 +329,23 @@ inline HopfieldRecallRun execute(
 inline HopfieldNetwork hopfield_train_checked(
     const std::vector<std::vector<int>>& patterns,
     HopfieldOptions                      options = {}) {
-  const auto n = patterns.empty() ? 0 : patterns.front().size();
+  std::vector<const int*>  pointers;
+  std::vector<std::size_t> sizes;
+  pointers.reserve(patterns.size());
+  sizes.reserve(patterns.size());
   for (const auto& p : patterns) {
-    if (p.size() != n)
-      throw std::invalid_argument("Hopfield pattern row length");
-    hopfield_detail::signs(p);
+    pointers.push_back(p.data());
+    sizes.push_back(p.size());
   }
-  hopfield_detail::admit(n, options);
+  double*     w = nullptr;
+  std::size_t n = 0;
+  base::check(datamunge_algorithms_hopfield_train(pointers.data(), sizes.data(), patterns.size(),
+                                                  hopfield_detail_c::options(options), &w, &n));
+  std::unique_ptr<double, void (*)(void*)> owned(w, datamunge_free);
   HopfieldNetwork net;
-  if (n == 0)
-    return net;
-  net.weights.assign(n, std::vector<double>(n, 0.));
-  for (const auto& p : patterns)
-    for (std::size_t i = 0; i < n; ++i)
-      for (std::size_t j = 0; j < n; ++j)
-        if (i != j)
-          net.weights[i][j] += static_cast<double>(p[i] * p[j]);
-  const double inv = 1. / static_cast<double>(n);
+  net.weights.reserve(n);
   for (std::size_t i = 0; i < n; ++i)
-    for (std::size_t j = 0; j < n; ++j)
-      net.weights[i][j] *= inv;
+    net.weights.emplace_back(w + i * n, w + (i + 1) * n);
   return net;
 }
 /// @brief Store bipolar patterns with the historical interface and no optional matrix policies.
@@ -391,9 +381,11 @@ inline HopfieldNetwork hopfield_train(const std::vector<std::vector<int>>& patte
 /// @endcode
 /// @see hopfield_recall_trace()
 inline double hopfield_energy(const HopfieldNetwork& net, const std::vector<int>& state) {
-  hopfield_detail::network(net);
-  hopfield_detail::state(net, state);
-  return hopfield_detail::energy(net, state);
+  const hopfield_detail_c::Rows rows(net);
+  double                        e = 0;
+  base::check(datamunge_algorithms_hopfield_energy(rows.pointers.data(), rows.sizes.data(), net.size(), state.data(),
+                                                   state.size(), &e));
+  return e;
 }
 /// @brief Recall with the historical by-value state interface and preserved sign/shuffle arithmetic.
 /// Zero local field selects+1 (it does not keep a negative sign). Initializes one
@@ -499,13 +491,8 @@ inline HopfieldRecallTrace hopfield_recall_trace(
 /// @endcode
 /// @see hopfield_recall_run()
 inline std::size_t hopfield_hamming(const std::vector<int>& a, const std::vector<int>& b) {
-  if (a.size() != b.size())
-    throw std::invalid_argument("Hopfield Hamming lengths differ");
-  hopfield_detail::signs(a);
-  hopfield_detail::signs(b);
   std::size_t d = 0;
-  for (std::size_t i = 0; i < a.size(); ++i)
-    d += a[i] != b[i];
+  base::check(datamunge_algorithms_hopfield_hamming(a.data(), a.size(), b.data(), b.size(), &d));
   return d;
 }
 } // namespace datamunge::algorithms

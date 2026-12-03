@@ -5,9 +5,19 @@ import java.util.*;
 import java.util.function.*;
 
 /**
- * C++ class {@code datamunge::geometry::Circle}.
+ * Owned planar center and nonnegative radius in coordinate units.
+ * Storage alone does not validate geometry; checked producers require finiteness.
+ *
+ * <p><b>Example</b>
+ *
+ * <pre>{@code
+ * auto c=dm::geometry::min_enclosing_circle({{0,0},{2,0}});
+ * std::print("{} {}\n",c.center.x,c.radius); // 1 1
+ * }</pre>
  *
  * <p>C++: {@code datamunge::geometry::Circle}
+ *
+ * @see Datamunge#minEnclosingCircle
  */
 public class Circle extends NativeObject {
     /**
@@ -25,42 +35,42 @@ public class Circle extends NativeObject {
     @SuppressWarnings("this-escape")
     public Circle() {
         super(RAW);
-        Rosetta.construct(this, Circle.class, false, 1139);
+        Rosetta.construct(this, Circle.class, false, 1266);
     }
 
     /**
-     * C++ field {@code datamunge::geometry::Circle::center}.
+     * Owned circle center.
      *
      * @return the value of the C++ field {@code center}
      */
     public Point2D getCenter() {
-        return Rosetta.asObject(Rosetta.call(1135, this), Point2D.class);
+        return Rosetta.asObject(Rosetta.call(1262, this), Point2D.class);
     }
 
     /**
-     * Sets: C++ field {@code datamunge::geometry::Circle::center}.
+     * Sets: Owned circle center.
      *
      * @param value the new value
      */
     public void setCenter(Point2D value) {
-        Rosetta.call(1136, this, value);
+        Rosetta.call(1263, this, value);
     }
 
     /**
-     * C++ field {@code datamunge::geometry::Circle::radius}.
+     * Nonnegative radius for valid native results.
      *
      * @return the value of the C++ field {@code radius}
      */
     public double getRadius() {
-        return Rosetta.asDouble(Rosetta.call(1137, this));
+        return Rosetta.asDouble(Rosetta.call(1264, this));
     }
 
     /**
-     * Sets: C++ field {@code datamunge::geometry::Circle::radius}.
+     * Sets: Nonnegative radius for valid native results.
      *
      * @param value the new value
      */
     public void setRadius(double value) {
-        Rosetta.call(1138, this, value);
+        Rosetta.call(1265, this, value);
     }
 }

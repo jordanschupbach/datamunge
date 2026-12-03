@@ -43,7 +43,7 @@ classdef Var < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2923, false, varargin{:});
+      __datamunge__(-2, obj, 3366, false, varargin{:});
     end
     function r = value (obj)
       % value  The value of this node.
@@ -54,7 +54,7 @@ classdef Var < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::Var::value() const
-      r = __datamunge__(2903, obj);
+      r = __datamunge__(3346, obj);
     end
     function r = index (obj)
       % index  This node's index on its Tape: where to read its gradient in Tape::backward()'s result.
@@ -65,7 +65,7 @@ classdef Var < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::Var::index() const
-      r = __datamunge__(2904, obj);
+      r = __datamunge__(3347, obj);
     end
     function r = add (obj, other)
       % add  Sum: this + `other`, with the node recorded on the shared Tape.
@@ -79,7 +79,7 @@ classdef Var < datamunge.NativeObject
       %     r  datamunge.Var: A new Var; neither operand changes.
       %
       %   C++: Var datamunge::Var::add(const Var & other) const
-      r = __datamunge__(2905, obj, other);
+      r = __datamunge__(3348, obj, other);
     end
     function r = subtract (obj, other)
       % subtract  Difference: this - `other`, with the node recorded on the shared Tape.
@@ -93,7 +93,7 @@ classdef Var < datamunge.NativeObject
       %     r  datamunge.Var: A new Var; neither operand changes.
       %
       %   C++: Var datamunge::Var::subtract(const Var & other) const
-      r = __datamunge__(2906, obj, other);
+      r = __datamunge__(3349, obj, other);
     end
     function r = multiply (obj, other)
       % multiply  Product: this * `other`, with the node recorded on the shared Tape.
@@ -107,7 +107,7 @@ classdef Var < datamunge.NativeObject
       %     r  datamunge.Var: A new Var; neither operand changes.
       %
       %   C++: Var datamunge::Var::multiply(const Var & other) const
-      r = __datamunge__(2907, obj, other);
+      r = __datamunge__(3350, obj, other);
     end
     function r = divide (obj, other)
       % divide  Quotient: this / `other`, with the node recorded on the shared Tape (IEEE inf/NaN when other is 0).
@@ -121,7 +121,7 @@ classdef Var < datamunge.NativeObject
       %     r  datamunge.Var: A new Var; neither operand changes.
       %
       %   C++: Var datamunge::Var::divide(const Var & other) const
-      r = __datamunge__(2908, obj, other);
+      r = __datamunge__(3351, obj, other);
     end
     function r = negate (obj)
       % negate  Negation -x, with its exact chain-rule derivative.
@@ -132,7 +132,7 @@ classdef Var < datamunge.NativeObject
       %     r  datamunge.Var: A new Var.
       %
       %   C++: Var datamunge::Var::negate() const
-      r = __datamunge__(2909, obj);
+      r = __datamunge__(3352, obj);
     end
     function r = add_scalar (obj, scalar)
       % add_scalar  Adds a constant `scalar`, recorded on the Tape.
@@ -146,7 +146,7 @@ classdef Var < datamunge.NativeObject
       %     r  datamunge.Var: A new Var.
       %
       %   C++: Var datamunge::Var::add_scalar(double scalar) const
-      r = __datamunge__(2910, obj, scalar);
+      r = __datamunge__(3353, obj, scalar);
     end
     function r = subtract_scalar (obj, scalar)
       % subtract_scalar  Subtracts a constant `scalar`, recorded on the Tape.
@@ -160,7 +160,7 @@ classdef Var < datamunge.NativeObject
       %     r  datamunge.Var: A new Var.
       %
       %   C++: Var datamunge::Var::subtract_scalar(double scalar) const
-      r = __datamunge__(2911, obj, scalar);
+      r = __datamunge__(3354, obj, scalar);
     end
     function r = multiply_scalar (obj, scalar)
       % multiply_scalar  Multiplies by a constant `scalar`, recorded on the Tape.
@@ -174,7 +174,7 @@ classdef Var < datamunge.NativeObject
       %     r  datamunge.Var: A new Var.
       %
       %   C++: Var datamunge::Var::multiply_scalar(double scalar) const
-      r = __datamunge__(2912, obj, scalar);
+      r = __datamunge__(3355, obj, scalar);
     end
     function r = divide_scalar (obj, scalar)
       % divide_scalar  Divides by a constant `scalar`, recorded on the Tape.
@@ -188,7 +188,7 @@ classdef Var < datamunge.NativeObject
       %     r  datamunge.Var: A new Var.
       %
       %   C++: Var datamunge::Var::divide_scalar(double scalar) const
-      r = __datamunge__(2913, obj, scalar);
+      r = __datamunge__(3356, obj, scalar);
     end
     function r = pow (obj, exponent)
       % pow  Power x^p for a constant exponent, with derivative p·x^(p-1).
@@ -202,7 +202,7 @@ classdef Var < datamunge.NativeObject
       %     r  datamunge.Var: A new Var.
       %
       %   C++: Var datamunge::Var::pow(double exponent) const
-      r = __datamunge__(2914, obj, exponent);
+      r = __datamunge__(3357, obj, exponent);
     end
     function r = exp (obj)
       % exp  Exponential e^x, with its exact chain-rule derivative.
@@ -213,7 +213,7 @@ classdef Var < datamunge.NativeObject
       %     r  datamunge.Var: A new Var.
       %
       %   C++: Var datamunge::Var::exp() const
-      r = __datamunge__(2915, obj);
+      r = __datamunge__(3358, obj);
     end
     function r = log (obj)
       % log  Natural logarithm ln x (NaN for x < 0, -inf at 0), with its exact chain-rule derivative.
@@ -224,7 +224,7 @@ classdef Var < datamunge.NativeObject
       %     r  datamunge.Var: A new Var.
       %
       %   C++: Var datamunge::Var::log() const
-      r = __datamunge__(2916, obj);
+      r = __datamunge__(3359, obj);
     end
     function r = sqrt (obj)
       % sqrt  Square root √x (NaN for x < 0; infinite derivative at 0), with its exact chain-rule derivative.
@@ -235,7 +235,7 @@ classdef Var < datamunge.NativeObject
       %     r  datamunge.Var: A new Var.
       %
       %   C++: Var datamunge::Var::sqrt() const
-      r = __datamunge__(2917, obj);
+      r = __datamunge__(3360, obj);
     end
     function r = sin (obj)
       % sin  Sine (radians), with its exact chain-rule derivative.
@@ -246,7 +246,7 @@ classdef Var < datamunge.NativeObject
       %     r  datamunge.Var: A new Var.
       %
       %   C++: Var datamunge::Var::sin() const
-      r = __datamunge__(2918, obj);
+      r = __datamunge__(3361, obj);
     end
     function r = cos (obj)
       % cos  Cosine (radians), with its exact chain-rule derivative.
@@ -257,7 +257,7 @@ classdef Var < datamunge.NativeObject
       %     r  datamunge.Var: A new Var.
       %
       %   C++: Var datamunge::Var::cos() const
-      r = __datamunge__(2919, obj);
+      r = __datamunge__(3362, obj);
     end
     function r = tan (obj)
       % tan  Tangent (radians), with its exact chain-rule derivative.
@@ -268,7 +268,7 @@ classdef Var < datamunge.NativeObject
       %     r  datamunge.Var: A new Var.
       %
       %   C++: Var datamunge::Var::tan() const
-      r = __datamunge__(2920, obj);
+      r = __datamunge__(3363, obj);
     end
     function r = tanh (obj)
       % tanh  Hyperbolic tangent, with its exact chain-rule derivative.
@@ -279,7 +279,7 @@ classdef Var < datamunge.NativeObject
       %     r  datamunge.Var: A new Var.
       %
       %   C++: Var datamunge::Var::tanh() const
-      r = __datamunge__(2921, obj);
+      r = __datamunge__(3364, obj);
     end
     function r = abs (obj)
       % abs  Absolute value |x| (the derivative at 0 uses the x ≥ 0 branch), with its exact chain-rule derivative.
@@ -290,7 +290,7 @@ classdef Var < datamunge.NativeObject
       %     r  datamunge.Var: A new Var.
       %
       %   C++: Var datamunge::Var::abs() const
-      r = __datamunge__(2922, obj);
+      r = __datamunge__(3365, obj);
     end
   end
 end

@@ -17,7 +17,7 @@ import java.util.function.*;
  * <li>numeric vs numeric above the diagonal: the points with a local linear smooth of the mean and
  * a 95% prediction band, one per group; point colors follow set_col() or group_by();</li>
  * <li>numeric vs numeric below the diagonal: bivariate kernel density contours, one set per group;</li>
- * <li>string vs numeric: one violin per level with the median and interquartile range marked;</li>
+ * <li>string vs numeric: one raincloud per level (half violin, box plot, and jittered points);</li>
  * <li>string vs string: a mosaic shaded by chi-squared Pearson residuals, with its p-value.</li>
  * </ul>
  *
@@ -66,7 +66,7 @@ public class Splom extends NativeObject {
     @SuppressWarnings("this-escape")
     public Splom(DataFrame data) {
         super(RAW);
-        Rosetta.construct(this, Splom.class, false, 2177, data);
+        Rosetta.construct(this, Splom.class, false, 2582, data);
     }
 
     /**
@@ -83,7 +83,7 @@ public class Splom extends NativeObject {
     @SuppressWarnings("this-escape")
     public Splom(DataFrame data, List<String> columns) {
         super(RAW);
-        Rosetta.construct(this, Splom.class, false, 2177, data, columns);
+        Rosetta.construct(this, Splom.class, false, 2582, data, columns);
     }
 
     /**
@@ -101,7 +101,7 @@ public class Splom extends NativeObject {
      * @return This matrix, for chaining.
      */
     public Splom setCol(RGB color) {
-        return Rosetta.asObject(Rosetta.call(2151, this, color), Splom.class);
+        return Rosetta.asObject(Rosetta.call(2556, this, color), Splom.class);
     }
 
     /**
@@ -119,7 +119,7 @@ public class Splom extends NativeObject {
      * @return This matrix, for chaining.
      */
     public Splom setTitle(String value) {
-        return Rosetta.asObject(Rosetta.call(2152, this, value), Splom.class);
+        return Rosetta.asObject(Rosetta.call(2557, this, value), Splom.class);
     }
 
     /**
@@ -135,7 +135,7 @@ public class Splom extends NativeObject {
      * @see "set_title"
      */
     public Splom title(String value) {
-        return Rosetta.asObject(Rosetta.call(2153, this, value), Splom.class);
+        return Rosetta.asObject(Rosetta.call(2558, this, value), Splom.class);
     }
 
     /**
@@ -156,7 +156,7 @@ public class Splom extends NativeObject {
      * @throws NativeError.InvalidArgument If either dimension is zero. (C++ {@code std::invalid_argument})
      */
     public Splom size(long width, long height) {
-        return Rosetta.asObject(Rosetta.call(2154, this, width, height), Splom.class);
+        return Rosetta.asObject(Rosetta.call(2559, this, width, height), Splom.class);
     }
 
     /**
@@ -171,7 +171,7 @@ public class Splom extends NativeObject {
      * @see "set_col(datamunge::graphics::RGB)"
      */
     public Splom color(RGB value) {
-        return Rosetta.asObject(Rosetta.call(2155, this, value), Splom.class);
+        return Rosetta.asObject(Rosetta.call(2560, this, value), Splom.class);
     }
 
     /**
@@ -182,7 +182,7 @@ public class Splom extends NativeObject {
      * frame. Groups are its sorted distinct non-missing values, and group k takes
      * {@code palette[k % palette.size()]}. Each group gets its own points, diagonal density, smooth
      * and prediction band, and density contours; rows with a missing group are left out of
-     * those panels. When the column is also a panel variable its violins, bars, and mosaic axis
+     * those panels. When the column is also a panel variable its rainclouds, bars, and mosaic axis
      * share the colors. Pass "" to clear the grouping. Clears point_colors().
      *
      * <p><b>Example</b>
@@ -203,7 +203,7 @@ public class Splom extends NativeObject {
      * @see "set_col"
      */
     public Splom groupBy(String column) {
-        return Rosetta.asObject(Rosetta.call(2156, this, column), Splom.class);
+        return Rosetta.asObject(Rosetta.call(2561, this, column), Splom.class);
     }
 
     /**
@@ -214,7 +214,7 @@ public class Splom extends NativeObject {
      * frame. Groups are its sorted distinct non-missing values, and group k takes
      * {@code palette[k % palette.size()]}. Each group gets its own points, diagonal density, smooth
      * and prediction band, and density contours; rows with a missing group are left out of
-     * those panels. When the column is also a panel variable its violins, bars, and mosaic axis
+     * those panels. When the column is also a panel variable its rainclouds, bars, and mosaic axis
      * share the colors. Pass "" to clear the grouping. Clears point_colors().
      *
      * <p><b>Example</b>
@@ -234,7 +234,7 @@ public class Splom extends NativeObject {
      * @see "set_col"
      */
     public Splom groupBy(String column, List<? extends RGB> palette) {
-        return Rosetta.asObject(Rosetta.call(2156, this, column, palette), Splom.class);
+        return Rosetta.asObject(Rosetta.call(2561, this, column, palette), Splom.class);
     }
 
     /**
@@ -256,11 +256,11 @@ public class Splom extends NativeObject {
      * @return This matrix, for chaining.
      */
     public Splom pointColors(List<? extends RGB> colors) {
-        return Rosetta.asObject(Rosetta.call(2157, this, colors), Splom.class);
+        return Rosetta.asObject(Rosetta.call(2562, this, colors), Splom.class);
     }
 
     /**
-     * Sets the fills cycled over categorical levels in violins and stacked bars.
+     * Sets the fills cycled over categorical levels in rainclouds and stacked bars.
      *
      * <p>An empty vector restores the default palette. group_by() and the factor form of
      * set_col() override it for their own column. Scatter points are unaffected.
@@ -271,7 +271,7 @@ public class Splom extends NativeObject {
      * @return This matrix, for chaining.
      */
     public Splom levelPalette(List<? extends RGB> colors) {
-        return Rosetta.asObject(Rosetta.call(2158, this, colors), Splom.class);
+        return Rosetta.asObject(Rosetta.call(2563, this, colors), Splom.class);
     }
 
     /**
@@ -284,7 +284,7 @@ public class Splom extends NativeObject {
      * @throws NativeError.InvalidArgument If {@code value} is not positive. (C++ {@code std::invalid_argument})
      */
     public Splom markerSize(double value) {
-        return Rosetta.asObject(Rosetta.call(2159, this, value), Splom.class);
+        return Rosetta.asObject(Rosetta.call(2564, this, value), Splom.class);
     }
 
     /**
@@ -297,7 +297,7 @@ public class Splom extends NativeObject {
      * @see "diagonal_histogram"
      */
     public Splom diagonalNames() {
-        return Rosetta.asObject(Rosetta.call(2160, this), Splom.class);
+        return Rosetta.asObject(Rosetta.call(2565, this), Splom.class);
     }
 
     /**
@@ -311,7 +311,7 @@ public class Splom extends NativeObject {
      * @see "diagonal_names"
      */
     public Splom diagonalDensity() {
-        return Rosetta.asObject(Rosetta.call(2161, this), Splom.class);
+        return Rosetta.asObject(Rosetta.call(2566, this), Splom.class);
     }
 
     /**
@@ -324,7 +324,7 @@ public class Splom extends NativeObject {
      * @see "bins"
      */
     public Splom diagonalHistogram() {
-        return Rosetta.asObject(Rosetta.call(2162, this), Splom.class);
+        return Rosetta.asObject(Rosetta.call(2567, this), Splom.class);
     }
 
     /**
@@ -344,7 +344,7 @@ public class Splom extends NativeObject {
      * @throws NativeError.InvalidArgument If {@code value} is not in (0, 1]. (C++ {@code std::invalid_argument})
      */
     public Splom span(double value) {
-        return Rosetta.asObject(Rosetta.call(2163, this, value), Splom.class);
+        return Rosetta.asObject(Rosetta.call(2568, this, value), Splom.class);
     }
 
     /**
@@ -358,7 +358,7 @@ public class Splom extends NativeObject {
      * @see "span"
      */
     public Splom predictionLevel(double value) {
-        return Rosetta.asObject(Rosetta.call(2164, this, value), Splom.class);
+        return Rosetta.asObject(Rosetta.call(2569, this, value), Splom.class);
     }
 
     /**
@@ -371,11 +371,11 @@ public class Splom extends NativeObject {
      * @throws NativeError.InvalidArgument If {@code value} is zero. (C++ {@code std::invalid_argument})
      */
     public Splom bins(long value) {
-        return Rosetta.asObject(Rosetta.call(2165, this, value), Splom.class);
+        return Rosetta.asObject(Rosetta.call(2570, this, value), Splom.class);
     }
 
     /**
-     * Toggles the light background grid of the scatter and violin panels (default on).
+     * Toggles the light background grid of the scatter and raincloud panels (default on).
      *
      * <p><b>Example</b>
      *
@@ -393,11 +393,11 @@ public class Splom extends NativeObject {
      * @return This matrix, for chaining.
      */
     public Splom showGrid() {
-        return Rosetta.asObject(Rosetta.call(2166, this), Splom.class);
+        return Rosetta.asObject(Rosetta.call(2571, this), Splom.class);
     }
 
     /**
-     * Toggles the light background grid of the scatter and violin panels (default on).
+     * Toggles the light background grid of the scatter and raincloud panels (default on).
      *
      * <p><b>Example</b>
      *
@@ -414,7 +414,7 @@ public class Splom extends NativeObject {
      * @return This matrix, for chaining.
      */
     public Splom showGrid(boolean enabled) {
-        return Rosetta.asObject(Rosetta.call(2166, this, enabled), Splom.class);
+        return Rosetta.asObject(Rosetta.call(2571, this, enabled), Splom.class);
     }
 
     /**
@@ -425,7 +425,7 @@ public class Splom extends NativeObject {
      * @return A copy of the selected column names.
      */
     public List<String> variables() {
-        return Rosetta.asList(Rosetta.call(2167, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2572, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -436,7 +436,7 @@ public class Splom extends NativeObject {
      * @return A copy of the group labels; also empty after the factor form of set_col().
      */
     public List<String> groups() {
-        return Rosetta.asList(Rosetta.call(2168, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2573, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -447,7 +447,7 @@ public class Splom extends NativeObject {
      * @return The title; empty when unset.
      */
     public String titleText() {
-        return Rosetta.asString(Rosetta.call(2169, this));
+        return Rosetta.asString(Rosetta.call(2574, this));
     }
 
     /**
@@ -458,7 +458,7 @@ public class Splom extends NativeObject {
      * @return The width (960 by default).
      */
     public int width() {
-        return Rosetta.asInt(Rosetta.call(2170, this));
+        return Rosetta.asInt(Rosetta.call(2575, this));
     }
 
     /**
@@ -469,7 +469,7 @@ public class Splom extends NativeObject {
      * @return The height (960 by default).
      */
     public int height() {
-        return Rosetta.asInt(Rosetta.call(2171, this));
+        return Rosetta.asInt(Rosetta.call(2576, this));
     }
 
     /**
@@ -494,7 +494,7 @@ public class Splom extends NativeObject {
      * @throws NativeError.InvalidArgument If the panel has no complete rows to draw. (C++ {@code std::invalid_argument})
      */
     public RPlot panel(long row, long col) {
-        return Rosetta.asObject(Rosetta.call(2172, this, row, col), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2577, this, row, col), RPlot.class);
     }
 
     /**
@@ -512,7 +512,7 @@ public class Splom extends NativeObject {
      * @return The complete SVG text of the full grid, including the title band.
      */
     public String toSvg() {
-        return Rosetta.asString(Rosetta.call(2173, this));
+        return Rosetta.asString(Rosetta.call(2578, this));
     }
 
     /**
@@ -536,7 +536,7 @@ public class Splom extends NativeObject {
      * @throws NativeException If the file cannot be written. (C++ {@code std::runtime_error})
      */
     public void save(String path) {
-        Rosetta.call(2174, this, path);
+        Rosetta.call(2579, this, path);
     }
 
     /**
@@ -548,7 +548,7 @@ public class Splom extends NativeObject {
      * @throws NativeException If the file cannot be opened for writing. (C++ {@code std::runtime_error})
      */
     public void saveSvg(String path) {
-        Rosetta.call(2175, this, path);
+        Rosetta.call(2580, this, path);
     }
 
     /**
@@ -570,7 +570,7 @@ public class Splom extends NativeObject {
      * @throws NativeException If X11 is unavailable or the display cannot be opened. (C++ {@code std::runtime_error})
      */
     public void show() {
-        Rosetta.call(2176, this);
+        Rosetta.call(2581, this);
     }
 
     /**
@@ -591,6 +591,6 @@ public class Splom extends NativeObject {
      * @throws NativeException If X11 is unavailable or the display cannot be opened. (C++ {@code std::runtime_error})
      */
     public void show(String titleHint) {
-        Rosetta.call(2176, this, titleHint);
+        Rosetta.call(2581, this, titleHint);
     }
 }

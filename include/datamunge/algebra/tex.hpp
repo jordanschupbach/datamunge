@@ -4,10 +4,13 @@
 /// @brief Shared C++ mathematical serialization for symbolic algebra values.
 
 #include <cmath>
+#include <datamunge/algebra/tex.h>
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/tex.hpp>
 #include <iomanip>
 #include <limits>
 #include <locale>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -20,8 +23,16 @@ namespace datamunge::algebra::detail {
 /// @param precision Significant decimal digits, in [1, double's max_digits10].
 /// @throws std::invalid_argument If precision is outside that range.
 inline void validate_tex_precision(int precision) {
-  if (precision < 1 || precision > std::numeric_limits<double>::max_digits10)
-    throw std::invalid_argument("to_tex: precision must be between 1 and double's max_digits10");
+  base::check(datamunge_algebra_validate_tex_precision(precision));
+}
+
+/// @brief Adopts a library-allocated C string into a std::string.
+/// @param text String from the C API (released here).
+/// @param size Its length in bytes.
+/// @return Its contents.
+inline std::string adopt_tex(char* text, std::size_t size) {
+  const std::unique_ptr<char, void (*)(void*)> owned(text, datamunge_free);
+  return std::string(text, size);
 }
 
 /// @brief Serialize one double with locale-independent decimal/scientific TeX notation.
@@ -30,22 +41,10 @@ inline void validate_tex_precision(int precision) {
 /// @return Raw math source without delimiters; finite exponents use an integer power of ten.
 /// @throws std::invalid_argument If precision is outside the supported range.
 inline std::string tex_number(double value, int precision) {
-  validate_tex_precision(precision);
-  if (std::isnan(value))
-    return "\\mathrm{NaN}";
-  if (std::isinf(value))
-    return value < 0 ? "-\\infty" : "\\infty";
-  if (value == 0)
-    return "0";
-  std::ostringstream stream;
-  stream.imbue(std::locale::classic());
-  stream << std::setprecision(precision) << value;
-  const auto text     = stream.str();
-  const auto exponent = text.find_first_of("eE");
-  if (exponent == std::string::npos)
-    return text;
-  return text.substr(0, exponent) + " \\times 10^{" +
-         std::to_string(std::stoi(text.substr(exponent + 1))) + "}";
+  char*       text = nullptr;
+  std::size_t size = 0;
+  base::check(datamunge_algebra_tex_number(value, precision, &text, &size));
+  return adopt_tex(text, size);
 }
 
 /// @brief Render a logical variable name literally, with single ASCII letters in math italics.
@@ -147,33 +146,11 @@ inline std::string polynomial_tex(
     const std::vector<double>& coefficients,
     const std::string&         variable,
     int                        precision) {
-  validate_tex_precision(precision);
-  if (variable.empty())
-    throw std::invalid_argument("to_tex: variable must not be empty");
-  std::string result;
-  for (std::size_t degree = coefficients.size(); degree-- > 0;) {
-    const double coefficient = coefficients[degree];
-    if (coefficient == 0)
-      continue;
-    const bool negative = coefficient < 0;
-    if (!result.empty())
-      result += negative ? " - " : " + ";
-    else if (negative)
-      result += '-';
-    const double magnitude = std::fabs(coefficient);
-    if (degree == 0 || magnitude != 1) {
-      result += tex_number(magnitude, precision);
-      if (degree != 0)
-        result += "\\,";
-    }
-    if (degree != 0) {
-      if (degree == 1)
-        result += variable;
-      else
-        result += "{" + variable + "}^{" + std::to_string(degree) + "}";
-    }
-  }
-  return result.empty() ? "0" : result;
+  char*       text = nullptr;
+  std::size_t size = 0;
+  base::check(datamunge_algebra_polynomial_tex(coefficients.data(), coefficients.size(), variable.data(),
+                                               variable.size(), precision, &text, &size));
+  return adopt_tex(text, size);
 }
 
 } // namespace datamunge::algebra::detail

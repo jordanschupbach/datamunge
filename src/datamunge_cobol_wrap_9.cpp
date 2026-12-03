@@ -760,6 +760,10 @@ inline void* cast_k_newton(void* object, const rc::Class* to);
 inline const rc::Class class_k_newton{"NEWTON (datamunge::optim::Newton)", &cast_k_newton};
 inline void* cast_k_parallel_tempering_options(void* object, const rc::Class* to);
 inline const rc::Class class_k_parallel_tempering_options{"PARALLEL-TEMPERING-OPTIONS (datamunge::optim::ParallelTemperingOptions)", &cast_k_parallel_tempering_options};
+inline void* cast_k_swap_attempt(void* object, const rc::Class* to);
+inline const rc::Class class_k_swap_attempt{"SWAP-ATTEMPT (datamunge::optim::SwapAttempt)", &cast_k_swap_attempt};
+inline void* cast_k_tempering_history(void* object, const rc::Class* to);
+inline const rc::Class class_k_tempering_history{"TEMPERING-HISTORY (datamunge::optim::TemperingHistory)", &cast_k_tempering_history};
 inline void* cast_k_parallel_tempering(void* object, const rc::Class* to);
 inline const rc::Class class_k_parallel_tempering{"PARALLEL-TEMPERING (datamunge::optim::ParallelTempering)", &cast_k_parallel_tempering};
 inline void* cast_k_pso_options(void* object, const rc::Class* to);
@@ -784,6 +788,8 @@ inline void* cast_k_sgd(void* object, const rc::Class* to);
 inline const rc::Class class_k_sgd{"SGD (datamunge::optim::SGD)", &cast_k_sgd};
 inline void* cast_k_simulated_annealing_options(void* object, const rc::Class* to);
 inline const rc::Class class_k_simulated_annealing_options{"SIMULATED-ANNEALING-OPTIONS (datamunge::optim::SimulatedAnnealingOptions)", &cast_k_simulated_annealing_options};
+inline void* cast_k_annealing_history(void* object, const rc::Class* to);
+inline const rc::Class class_k_annealing_history{"ANNEALING-HISTORY (datamunge::optim::AnnealingHistory)", &cast_k_annealing_history};
 inline void* cast_k_simulated_annealing(void* object, const rc::Class* to);
 inline const rc::Class class_k_simulated_annealing{"SIMULATED-ANNEALING (datamunge::optim::SimulatedAnnealing)", &cast_k_simulated_annealing};
 inline void* cast_k_saga_options(void* object, const rc::Class* to);
@@ -822,6 +828,8 @@ inline void* cast_k_kendall_tau(void* object, const rc::Class* to);
 inline const rc::Class class_k_kendall_tau{"KENDALL-TAU (datamunge::stats::KendallTau)", &cast_k_kendall_tau};
 inline void* cast_k_exponential_smoothing_options(void* object, const rc::Class* to);
 inline const rc::Class class_k_exponential_smoothing_options{"EXPONENTIAL-SMOOTHING-OPTIONS (datamunge::stats::ExponentialSmoothingOptions)", &cast_k_exponential_smoothing_options};
+inline void* cast_k_exponential_smoothing_components(void* object, const rc::Class* to);
+inline const rc::Class class_k_exponential_smoothing_components{"EXPONENTIAL-SMOOTHING-COMPONENTS (datamunge::stats::ExponentialSmoothingComponents)", &cast_k_exponential_smoothing_components};
 inline void* cast_k_exponential_smoothing(void* object, const rc::Class* to);
 inline const rc::Class class_k_exponential_smoothing{"EXPONENTIAL-SMOOTHING (datamunge::stats::ExponentialSmoothing)", &cast_k_exponential_smoothing};
 inline void* cast_k_proportion_difference_interval(void* object, const rc::Class* to);
@@ -1026,6 +1034,14 @@ inline void* cast_v_vector_ode_evaluation(void* object, const rc::Class* to);
 inline const rc::Class class_v_vector_ode_evaluation{"VECTOR-ODE-EVALUATION (std::vector<datamunge::ode::ODEEvaluation>)", &cast_v_vector_ode_evaluation};
 inline void* cast_v_vector_ode_attempt(void* object, const rc::Class* to);
 inline const rc::Class class_v_vector_ode_attempt{"VECTOR-ODE-ATTEMPT (std::vector<datamunge::ode::ODEAttempt>)", &cast_v_vector_ode_attempt};
+inline void* cast_v_vector_char(void* object, const rc::Class* to);
+inline const rc::Class class_v_vector_char{"VECTOR-CHAR (std::vector<char>)", &cast_v_vector_char};
+inline void* cast_v_vector_vector_char(void* object, const rc::Class* to);
+inline const rc::Class class_v_vector_vector_char{"VECTOR-VECTOR-CHAR (std::vector<std::vector<char>>)", &cast_v_vector_vector_char};
+inline void* cast_v_vector_vector_ulong(void* object, const rc::Class* to);
+inline const rc::Class class_v_vector_vector_ulong{"VECTOR-VECTOR-ULONG (std::vector<std::vector<unsigned long>>)", &cast_v_vector_vector_ulong};
+inline void* cast_v_vector_swap_attempt(void* object, const rc::Class* to);
+inline const rc::Class class_v_vector_swap_attempt{"VECTOR-SWAP-ATTEMPT (std::vector<datamunge::optim::SwapAttempt>)", &cast_v_vector_swap_attempt};
 inline void* cast_v_vector_b_spline_basis(void* object, const rc::Class* to);
 inline const rc::Class class_v_vector_b_spline_basis{"VECTOR-B-SPLINE-BASIS (std::vector<datamunge::fda::BSplineBasis>)", &cast_v_vector_b_spline_basis};
 inline void* cast_v_vector_pair_int_double(void* object, const rc::Class* to);
@@ -2452,6 +2468,20 @@ inline void* cast_k_parallel_tempering_options(void* object, const rc::Class* to
 inline rc::Resolved resolve_k_parallel_tempering_options(::datamunge::optim::ParallelTemperingOptions* object) {
     return {object, &class_k_parallel_tempering_options};
 }
+inline void* cast_k_swap_attempt(void* object, const rc::Class* to) {
+    if (to == &class_k_swap_attempt) return object;
+    return nullptr;
+}
+inline rc::Resolved resolve_k_swap_attempt(::datamunge::optim::SwapAttempt* object) {
+    return {object, &class_k_swap_attempt};
+}
+inline void* cast_k_tempering_history(void* object, const rc::Class* to) {
+    if (to == &class_k_tempering_history) return object;
+    return nullptr;
+}
+inline rc::Resolved resolve_k_tempering_history(::datamunge::optim::TemperingHistory* object) {
+    return {object, &class_k_tempering_history};
+}
 inline void* cast_k_parallel_tempering(void* object, const rc::Class* to) {
     if (to == &class_k_parallel_tempering) return object;
     return nullptr;
@@ -2535,6 +2565,13 @@ inline void* cast_k_simulated_annealing_options(void* object, const rc::Class* t
 }
 inline rc::Resolved resolve_k_simulated_annealing_options(::datamunge::optim::SimulatedAnnealingOptions* object) {
     return {object, &class_k_simulated_annealing_options};
+}
+inline void* cast_k_annealing_history(void* object, const rc::Class* to) {
+    if (to == &class_k_annealing_history) return object;
+    return nullptr;
+}
+inline rc::Resolved resolve_k_annealing_history(::datamunge::optim::AnnealingHistory* object) {
+    return {object, &class_k_annealing_history};
 }
 inline void* cast_k_simulated_annealing(void* object, const rc::Class* to) {
     if (to == &class_k_simulated_annealing) return object;
@@ -2668,6 +2705,13 @@ inline void* cast_k_exponential_smoothing_options(void* object, const rc::Class*
 }
 inline rc::Resolved resolve_k_exponential_smoothing_options(::datamunge::stats::ExponentialSmoothingOptions* object) {
     return {object, &class_k_exponential_smoothing_options};
+}
+inline void* cast_k_exponential_smoothing_components(void* object, const rc::Class* to) {
+    if (to == &class_k_exponential_smoothing_components) return object;
+    return nullptr;
+}
+inline rc::Resolved resolve_k_exponential_smoothing_components(::datamunge::stats::ExponentialSmoothingComponents* object) {
+    return {object, &class_k_exponential_smoothing_components};
 }
 inline void* cast_k_exponential_smoothing(void* object, const rc::Class* to) {
     if (to == &class_k_exponential_smoothing) return object;
@@ -3383,6 +3427,34 @@ inline void* cast_v_vector_ode_attempt(void* object, const rc::Class* to) {
 inline rc::Resolved resolve_v_vector_ode_attempt(std::vector<datamunge::ode::ODEAttempt>* object) {
     return {object, &class_v_vector_ode_attempt};
 }
+inline void* cast_v_vector_char(void* object, const rc::Class* to) {
+    if (to == &class_v_vector_char) return object;
+    return nullptr;
+}
+inline rc::Resolved resolve_v_vector_char(std::vector<char>* object) {
+    return {object, &class_v_vector_char};
+}
+inline void* cast_v_vector_vector_char(void* object, const rc::Class* to) {
+    if (to == &class_v_vector_vector_char) return object;
+    return nullptr;
+}
+inline rc::Resolved resolve_v_vector_vector_char(std::vector<std::vector<char>>* object) {
+    return {object, &class_v_vector_vector_char};
+}
+inline void* cast_v_vector_vector_ulong(void* object, const rc::Class* to) {
+    if (to == &class_v_vector_vector_ulong) return object;
+    return nullptr;
+}
+inline rc::Resolved resolve_v_vector_vector_ulong(std::vector<std::vector<unsigned long>>* object) {
+    return {object, &class_v_vector_vector_ulong};
+}
+inline void* cast_v_vector_swap_attempt(void* object, const rc::Class* to) {
+    if (to == &class_v_vector_swap_attempt) return object;
+    return nullptr;
+}
+inline rc::Resolved resolve_v_vector_swap_attempt(std::vector<datamunge::optim::SwapAttempt>* object) {
+    return {object, &class_v_vector_swap_attempt};
+}
 inline void* cast_v_vector_b_spline_basis(void* object, const rc::Class* to) {
     if (to == &class_v_vector_b_spline_basis) return object;
     return nullptr;
@@ -3638,6 +3710,18 @@ inline rc::Resolved resolve_v_vector_dunn_comparison(std::vector<datamunge::stat
     default: break;
     }
     rc::fail(rc::argument, std::string(what) + ": " + std::to_string(value) + " is not a DATA-SERIES-KIND value");
+}
+[[maybe_unused]] inline ::datamunge::graphics::MarkerShape enum_marker_shape(std::int32_t value, const char* what) {
+    switch (value) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        return static_cast<::datamunge::graphics::MarkerShape>(value);
+    default: break;
+    }
+    rc::fail(rc::argument, std::string(what) + ": " + std::to_string(value) + " is not a MARKER-SHAPE value");
 }
 [[maybe_unused]] inline ::datamunge::image::ImageMode enum_image_mode(std::int32_t value, const char* what) {
     switch (value) {
@@ -4361,293 +4445,314 @@ auto& self = rc::object<::datamunge::bayes::NUTSResult>(rc::load<std::uint64_t>(
 rc::assign(self.energy, rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_double, "DM-NUTS-RESULT-ENERGY-VALUE"), "DM-NUTS-RESULT-ENERGY-VALUE");
     });
 }
-// int datamunge::graphics::RGB::g (read)
-extern "C" int dm_rgb_g_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::graphics::RGB::g", [&] {
+// datamunge::Callback::call(double x) -> double
+extern "C" int dm_callback_call(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::Callback::call", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::graphics::RGB>(self_id, class_k_rgb, "DM-RGB-G-SELF");
-rc::store<std::int32_t>((record + 8), static_cast<std::int32_t>(self.g));
-    });
-}
-// std::string datamunge::graphics::DataSeries::label (write)
-extern "C" int dm_data_series_label_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::graphics::DataSeries::label", [&] {
-auto& self = rc::object<::datamunge::graphics::DataSeries>(rc::load<std::uint64_t>(record), class_k_data_series, "DM-DATA-SERIES-LABEL-SELF");
-rc::assign(self.label, rc::text((record + 8), 256, (record + 8) + 256, "DM-DATA-SERIES-LABEL-VALUE"), "DM-DATA-SERIES-LABEL-VALUE");
-    });
-}
-// bool datamunge::graphics::ABLine::vertical (read)
-extern "C" int dm_ab_line_vertical_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::graphics::ABLine::vertical", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::graphics::ABLine>(self_id, class_k_ab_line, "DM-AB-LINE-VERTICAL-SELF");
-rc::store<std::uint8_t>((record + 8), (self.vertical) ? 1 : 0);
-    });
-}
-// RGBA datamunge::graphics::LegendEntry::color (read)
-extern "C" int dm_legend_entry_color_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::graphics::LegendEntry::color", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::graphics::LegendEntry>(self_id, class_k_legend_entry, "DM-LEGEND-ENTRY-COLOR-SELF");
-rc::store<std::uint64_t>((record + 8), rc::borrow<::datamunge::graphics::RGB>(&(self.color), &resolve_k_rgb, rc::keep_of(self_id)));
-    });
-}
-// datamunge::graphics::Plot::x_tick_labels(std::vector<std::string> labels) -> Plot &
-extern "C" int dm_plot_x_tick_labels(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::graphics::Plot::x_tick_labels", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::graphics::Plot>(self_id, class_k_plot, "DM-PLOT-X-TICK-LABELS-SELF");
-auto& a0 = rc::object<std::vector<std::__cxx11::basic_string<char>>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_string, "DM-PLOT-X-TICK-LABELS-LABELS");
-rc::store<std::uint64_t>((record + 16), rc::borrow<::datamunge::graphics::Plot>(&(self.x_tick_labels(a0)), &resolve_k_plot, rc::keep_of(self_id)));
-    });
-}
-// datamunge::graphics::Plot::major_grid_color() const -> RGBA
-extern "C" int dm_plot_major_grid_color(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::graphics::Plot::major_grid_color", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::graphics::Plot>(self_id, class_k_plot, "DM-PLOT-MAJOR-GRID-COLOR-SELF");
-rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::graphics::RGB>(std::make_unique<::datamunge::graphics::RGB>(self.major_grid_color()), &resolve_k_rgb));
-    });
-}
-// datamunge::graphics::Plot::tick_font_px() const -> double
-extern "C" int dm_plot_tick_font_px(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::graphics::Plot::tick_font_px", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::graphics::Plot>(self_id, class_k_plot, "DM-PLOT-TICK-FONT-PX-SELF");
-rc::store<double>((record + 8), static_cast<double>(self.tick_font_px()));
-    });
-}
-// datamunge::graphics::RPlot::size(std::size_t width, std::size_t height) -> RPlot &
-extern "C" int dm_r_plot_size(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::graphics::RPlot::size", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::graphics::RPlot>(self_id, class_k_r_plot, "DM-R-PLOT-SIZE-SELF");
-auto a0 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-R-PLOT-SIZE-WIDTH");
-auto a1 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 16)), "DM-R-PLOT-SIZE-HEIGHT");
-rc::store<std::uint64_t>((record + 24), rc::borrow<::datamunge::graphics::RPlot>(&(self.size(std::move(a0), std::move(a1))), &resolve_k_r_plot, rc::keep_of(self_id)));
-    });
-}
-// datamunge::graphics::RPlot::ylim(double min_y, double max_y) -> RPlot &
-extern "C" int dm_r_plot_ylim(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::graphics::RPlot::ylim", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::graphics::RPlot>(self_id, class_k_r_plot, "DM-R-PLOT-YLIM-SELF");
+auto& self = rc::object<::datamunge::Callback>(self_id, class_k_callback, "DM-CALLBACK-CALL-SELF");
 auto a0 = static_cast<double>(rc::load<double>((record + 8)));
-auto a1 = static_cast<double>(rc::load<double>((record + 16)));
-rc::store<std::uint64_t>((record + 24), rc::borrow<::datamunge::graphics::RPlot>(&(self.ylim(std::move(a0), std::move(a1))), &resolve_k_r_plot, rc::keep_of(self_id)));
+rc::store<double>((record + 16), static_cast<double>(self.call(std::move(a0))));
     });
 }
-// static datamunge::graphics::RPlot::curve(datamunge::Callback & f, double from, double to, std::size_t n = 101, std::string label = "", RGBA color = ...) -> RPlot
-extern "C" int dm_r_plot_curve(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::graphics::RPlot::curve", [&] {
-switch (rc::given(record, 3, 6)) {
-case 3: {
-auto& a0 = rc::object<::datamunge::Callback>(rc::load<std::uint64_t>((record + 4)), class_k_callback, "DM-R-PLOT-CURVE-F");
-auto a1 = static_cast<double>(rc::load<double>((record + 12)));
-auto a2 = static_cast<double>(rc::load<double>((record + 20)));
-rc::store<std::uint64_t>((record + 304), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(::datamunge::graphics::RPlot::curve(a0, std::move(a1), std::move(a2))), &resolve_k_r_plot));
-break;
-}
-case 4: {
-auto& a0 = rc::object<::datamunge::Callback>(rc::load<std::uint64_t>((record + 4)), class_k_callback, "DM-R-PLOT-CURVE-F");
-auto a1 = static_cast<double>(rc::load<double>((record + 12)));
-auto a2 = static_cast<double>(rc::load<double>((record + 20)));
-auto a3 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 28)), "DM-R-PLOT-CURVE-N");
-rc::store<std::uint64_t>((record + 304), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(::datamunge::graphics::RPlot::curve(a0, std::move(a1), std::move(a2), std::move(a3))), &resolve_k_r_plot));
-break;
-}
-case 5: {
-auto& a0 = rc::object<::datamunge::Callback>(rc::load<std::uint64_t>((record + 4)), class_k_callback, "DM-R-PLOT-CURVE-F");
-auto a1 = static_cast<double>(rc::load<double>((record + 12)));
-auto a2 = static_cast<double>(rc::load<double>((record + 20)));
-auto a3 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 28)), "DM-R-PLOT-CURVE-N");
-auto a4 = rc::text((record + 36), 256, (record + 36) + 256, "DM-R-PLOT-CURVE-LABEL");
-rc::store<std::uint64_t>((record + 304), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(::datamunge::graphics::RPlot::curve(a0, std::move(a1), std::move(a2), std::move(a3), std::move(a4))), &resolve_k_r_plot));
-break;
-}
-case 6: {
-auto& a0 = rc::object<::datamunge::Callback>(rc::load<std::uint64_t>((record + 4)), class_k_callback, "DM-R-PLOT-CURVE-F");
-auto a1 = static_cast<double>(rc::load<double>((record + 12)));
-auto a2 = static_cast<double>(rc::load<double>((record + 20)));
-auto a3 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 28)), "DM-R-PLOT-CURVE-N");
-auto a4 = rc::text((record + 36), 256, (record + 36) + 256, "DM-R-PLOT-CURVE-LABEL");
-auto& a5 = rc::object<::datamunge::graphics::RGB>(rc::load<std::uint64_t>((record + 296)), class_k_rgb, "DM-R-PLOT-CURVE-COLOR");
-rc::store<std::uint64_t>((record + 304), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(::datamunge::graphics::RPlot::curve(a0, std::move(a1), std::move(a2), std::move(a3), std::move(a4), a5)), &resolve_k_r_plot));
-break;
-}
-default: break;
-}
+// int datamunge::graphics::RGB::b (write)
+extern "C" int dm_rgb_b_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::graphics::RGB::b", [&] {
+auto& self = rc::object<::datamunge::graphics::RGB>(rc::load<std::uint64_t>(record), class_k_rgb, "DM-RGB-B-SELF");
+rc::assign(self.b, rc::integer<int>(rc::load<std::int32_t>((record + 8)), "DM-RGB-B-VALUE"), "DM-RGB-B-VALUE");
     });
 }
-// datamunge::graphics::RPlot::stems(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ..., double stroke_width = 2.0) -> RPlot &
-extern "C" int dm_r_plot_stems(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::graphics::RPlot::stems", [&] {
+// double datamunge::graphics::DataSeries::stroke_width (write)
+extern "C" int dm_data_series_stroke_width_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::graphics::DataSeries::stroke_width", [&] {
+auto& self = rc::object<::datamunge::graphics::DataSeries>(rc::load<std::uint64_t>(record), class_k_data_series, "DM-DATA-SERIES-STROKE-WIDTH-SELF");
+rc::assign(self.stroke_width, static_cast<double>(rc::load<double>((record + 8))), "DM-DATA-SERIES-STROKE-WIDTH-VALUE");
+    });
+}
+// bool datamunge::graphics::ABLine::vertical (write)
+extern "C" int dm_ab_line_vertical_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::graphics::ABLine::vertical", [&] {
+auto& self = rc::object<::datamunge::graphics::ABLine>(rc::load<std::uint64_t>(record), class_k_ab_line, "DM-AB-LINE-VERTICAL-SELF");
+rc::assign(self.vertical, rc::boolean(rc::load<std::uint8_t>((record + 8)), "DM-AB-LINE-VERTICAL-VALUE"), "DM-AB-LINE-VERTICAL-VALUE");
+    });
+}
+// datamunge::graphics::Plot::dpi(double value) -> Plot &
+extern "C" int dm_plot_dpi_double(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::graphics::Plot::dpi", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::graphics::RPlot>(self_id, class_k_r_plot, "DM-R-PLOT-STEMS-SELF");
-switch (rc::given((record + 8), 2, 5)) {
+auto& self = rc::object<::datamunge::graphics::Plot>(self_id, class_k_plot, "DM-PLOT-DPI-DOUBLE-SELF");
+auto a0 = static_cast<double>(rc::load<double>((record + 8)));
+rc::store<std::uint64_t>((record + 16), rc::borrow<::datamunge::graphics::Plot>(&(self.dpi(std::move(a0))), &resolve_k_plot, rc::keep_of(self_id)));
+    });
+}
+// datamunge::graphics::Plot::x_ticks(std::vector<double> positions, std::vector<std::string> labels) -> Plot &
+extern "C" int dm_plot_x_ticks(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::graphics::Plot::x_ticks", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::graphics::Plot>(self_id, class_k_plot, "DM-PLOT-X-TICKS-SELF");
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_double, "DM-PLOT-X-TICKS-POSITIONS");
+auto& a1 = rc::object<std::vector<std::__cxx11::basic_string<char>>>(rc::load<std::uint64_t>((record + 16)), class_v_vector_string, "DM-PLOT-X-TICKS-LABELS");
+rc::store<std::uint64_t>((record + 24), rc::borrow<::datamunge::graphics::Plot>(&(self.x_ticks(a0, a1)), &resolve_k_plot, rc::keep_of(self_id)));
+    });
+}
+// datamunge::graphics::Plot::y_min() const -> double
+extern "C" int dm_plot_y_min(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::graphics::Plot::y_min", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::graphics::Plot>(self_id, class_k_plot, "DM-PLOT-Y-MIN-SELF");
+rc::store<double>((record + 8), static_cast<double>(self.y_min()));
+    });
+}
+// datamunge::graphics::Plot::pretty_ticks_enabled() const -> bool
+extern "C" int dm_plot_pretty_ticks_enabled_2(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::graphics::Plot::pretty_ticks_enabled", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::graphics::Plot>(self_id, class_k_plot, "DM-PLOT-PRETTY-TICKS-ENABLED-2-SELF");
+rc::store<std::uint8_t>((record + 8), (self.pretty_ticks_enabled()) ? 1 : 0);
+    });
+}
+// datamunge::graphics::RPlot::subtitle(std::string value) -> RPlot &
+extern "C" int dm_r_plot_subtitle(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::graphics::RPlot::subtitle", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::graphics::RPlot>(self_id, class_k_r_plot, "DM-R-PLOT-SUBTITLE-SELF");
+auto a0 = rc::text((record + 8), 256, (record + 8) + 256, "DM-R-PLOT-SUBTITLE-VALUE");
+rc::store<std::uint64_t>((record + 268), rc::borrow<::datamunge::graphics::RPlot>(&(self.subtitle(std::move(a0))), &resolve_k_r_plot, rc::keep_of(self_id)));
+    });
+}
+// datamunge::graphics::RPlot::grid_color(RGBA color) -> RPlot &
+extern "C" int dm_r_plot_grid_color(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::graphics::RPlot::grid_color", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::graphics::RPlot>(self_id, class_k_r_plot, "DM-R-PLOT-GRID-COLOR-SELF");
+auto& a0 = rc::object<::datamunge::graphics::RGB>(rc::load<std::uint64_t>((record + 8)), class_k_rgb, "DM-R-PLOT-GRID-COLOR-COLOR");
+rc::store<std::uint64_t>((record + 16), rc::borrow<::datamunge::graphics::RPlot>(&(self.grid_color(a0)), &resolve_k_r_plot, rc::keep_of(self_id)));
+    });
+}
+// static datamunge::graphics::RPlot::barplot(std::vector<double> heights, std::vector<std::string> names = {}, std::string label = "", RGBA color = ...) -> RPlot
+extern "C" int dm_r_plot_barplot(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::graphics::RPlot::barplot", [&] {
+switch (rc::given(record, 1, 4)) {
+case 1: {
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_double, "DM-R-PLOT-BARPLOT-HEIGHTS");
+rc::store<std::uint64_t>((record + 288), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(::datamunge::graphics::RPlot::barplot(a0)), &resolve_k_r_plot));
+break;
+}
 case 2: {
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-R-PLOT-STEMS-X");
-auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-R-PLOT-STEMS-Y");
-rc::store<std::uint64_t>((record + 52), rc::borrow<::datamunge::graphics::RPlot>(&(self.stems(a0, a1)), &resolve_k_r_plot, rc::keep_of(self_id)));
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_double, "DM-R-PLOT-BARPLOT-HEIGHTS");
+auto& a1 = rc::object<std::vector<std::__cxx11::basic_string<char>>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_string, "DM-R-PLOT-BARPLOT-NAMES");
+rc::store<std::uint64_t>((record + 288), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(::datamunge::graphics::RPlot::barplot(a0, a1)), &resolve_k_r_plot));
 break;
 }
 case 3: {
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-R-PLOT-STEMS-X");
-auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-R-PLOT-STEMS-Y");
-auto a2 = static_cast<double>(rc::load<double>((record + 28)));
-rc::store<std::uint64_t>((record + 52), rc::borrow<::datamunge::graphics::RPlot>(&(self.stems(a0, a1, std::move(a2))), &resolve_k_r_plot, rc::keep_of(self_id)));
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_double, "DM-R-PLOT-BARPLOT-HEIGHTS");
+auto& a1 = rc::object<std::vector<std::__cxx11::basic_string<char>>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_string, "DM-R-PLOT-BARPLOT-NAMES");
+auto a2 = rc::text((record + 20), 256, (record + 20) + 256, "DM-R-PLOT-BARPLOT-LABEL");
+rc::store<std::uint64_t>((record + 288), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(::datamunge::graphics::RPlot::barplot(a0, a1, std::move(a2))), &resolve_k_r_plot));
 break;
 }
 case 4: {
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-R-PLOT-STEMS-X");
-auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-R-PLOT-STEMS-Y");
-auto a2 = static_cast<double>(rc::load<double>((record + 28)));
-auto& a3 = rc::object<::datamunge::graphics::RGB>(rc::load<std::uint64_t>((record + 36)), class_k_rgb, "DM-R-PLOT-STEMS-COLOR");
-rc::store<std::uint64_t>((record + 52), rc::borrow<::datamunge::graphics::RPlot>(&(self.stems(a0, a1, std::move(a2), a3)), &resolve_k_r_plot, rc::keep_of(self_id)));
-break;
-}
-case 5: {
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-R-PLOT-STEMS-X");
-auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-R-PLOT-STEMS-Y");
-auto a2 = static_cast<double>(rc::load<double>((record + 28)));
-auto& a3 = rc::object<::datamunge::graphics::RGB>(rc::load<std::uint64_t>((record + 36)), class_k_rgb, "DM-R-PLOT-STEMS-COLOR");
-auto a4 = static_cast<double>(rc::load<double>((record + 44)));
-rc::store<std::uint64_t>((record + 52), rc::borrow<::datamunge::graphics::RPlot>(&(self.stems(a0, a1, std::move(a2), a3, std::move(a4))), &resolve_k_r_plot, rc::keep_of(self_id)));
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_double, "DM-R-PLOT-BARPLOT-HEIGHTS");
+auto& a1 = rc::object<std::vector<std::__cxx11::basic_string<char>>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_string, "DM-R-PLOT-BARPLOT-NAMES");
+auto a2 = rc::text((record + 20), 256, (record + 20) + 256, "DM-R-PLOT-BARPLOT-LABEL");
+auto& a3 = rc::object<::datamunge::graphics::RGB>(rc::load<std::uint64_t>((record + 280)), class_k_rgb, "DM-R-PLOT-BARPLOT-COLOR");
+rc::store<std::uint64_t>((record + 288), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(::datamunge::graphics::RPlot::barplot(a0, a1, std::move(a2), a3)), &resolve_k_r_plot));
 break;
 }
 default: break;
 }
     });
 }
-// datamunge::graphics::RPlot::candlesticks(const std::vector<double> & x, const std::vector<double> & open, const std::vector<double> & high, const std::vector<double> & low, const std::vector<double> & close, double width = 0.59999999999999998, RGBA rising = ..., RGBA falling = ...) -> RPlot &
-extern "C" int dm_r_plot_candlesticks(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::graphics::RPlot::candlesticks", [&] {
+// datamunge::graphics::RPlot::image(const std::vector<double> & x, const std::vector<double> & y, const std::vector<std::vector<double>> & z, std::vector<RGBA> palette = {}, double z_min = ..., double z_max = ...) -> RPlot &
+extern "C" int dm_r_plot_image(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::graphics::RPlot::image", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::graphics::RPlot>(self_id, class_k_r_plot, "DM-R-PLOT-CANDLESTICKS-SELF");
-switch (rc::given((record + 8), 5, 8)) {
+auto& self = rc::object<::datamunge::graphics::RPlot>(self_id, class_k_r_plot, "DM-R-PLOT-IMAGE-SELF");
+switch (rc::given((record + 8), 3, 6)) {
+case 3: {
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-R-PLOT-IMAGE-X");
+auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-R-PLOT-IMAGE-Y");
+auto& a2 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 28)), class_v_vector_vector_double, "DM-R-PLOT-IMAGE-Z");
+rc::store<std::uint64_t>((record + 60), rc::borrow<::datamunge::graphics::RPlot>(&(self.image(a0, a1, a2)), &resolve_k_r_plot, rc::keep_of(self_id)));
+break;
+}
+case 4: {
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-R-PLOT-IMAGE-X");
+auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-R-PLOT-IMAGE-Y");
+auto& a2 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 28)), class_v_vector_vector_double, "DM-R-PLOT-IMAGE-Z");
+auto& a3 = rc::object<std::vector<datamunge::graphics::RGB>>(rc::load<std::uint64_t>((record + 36)), class_v_vector_rgb, "DM-R-PLOT-IMAGE-PALETTE");
+rc::store<std::uint64_t>((record + 60), rc::borrow<::datamunge::graphics::RPlot>(&(self.image(a0, a1, a2, a3)), &resolve_k_r_plot, rc::keep_of(self_id)));
+break;
+}
 case 5: {
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-R-PLOT-CANDLESTICKS-X");
-auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-R-PLOT-CANDLESTICKS-OPEN");
-auto& a2 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 28)), class_v_vector_double, "DM-R-PLOT-CANDLESTICKS-HIGH");
-auto& a3 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 36)), class_v_vector_double, "DM-R-PLOT-CANDLESTICKS-LOW");
-auto& a4 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 44)), class_v_vector_double, "DM-R-PLOT-CANDLESTICKS-CLOSE");
-rc::store<std::uint64_t>((record + 76), rc::borrow<::datamunge::graphics::RPlot>(&(self.candlesticks(a0, a1, a2, a3, a4)), &resolve_k_r_plot, rc::keep_of(self_id)));
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-R-PLOT-IMAGE-X");
+auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-R-PLOT-IMAGE-Y");
+auto& a2 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 28)), class_v_vector_vector_double, "DM-R-PLOT-IMAGE-Z");
+auto& a3 = rc::object<std::vector<datamunge::graphics::RGB>>(rc::load<std::uint64_t>((record + 36)), class_v_vector_rgb, "DM-R-PLOT-IMAGE-PALETTE");
+auto a4 = static_cast<double>(rc::load<double>((record + 44)));
+rc::store<std::uint64_t>((record + 60), rc::borrow<::datamunge::graphics::RPlot>(&(self.image(a0, a1, a2, a3, std::move(a4))), &resolve_k_r_plot, rc::keep_of(self_id)));
 break;
 }
 case 6: {
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-R-PLOT-CANDLESTICKS-X");
-auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-R-PLOT-CANDLESTICKS-OPEN");
-auto& a2 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 28)), class_v_vector_double, "DM-R-PLOT-CANDLESTICKS-HIGH");
-auto& a3 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 36)), class_v_vector_double, "DM-R-PLOT-CANDLESTICKS-LOW");
-auto& a4 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 44)), class_v_vector_double, "DM-R-PLOT-CANDLESTICKS-CLOSE");
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-R-PLOT-IMAGE-X");
+auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-R-PLOT-IMAGE-Y");
+auto& a2 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 28)), class_v_vector_vector_double, "DM-R-PLOT-IMAGE-Z");
+auto& a3 = rc::object<std::vector<datamunge::graphics::RGB>>(rc::load<std::uint64_t>((record + 36)), class_v_vector_rgb, "DM-R-PLOT-IMAGE-PALETTE");
+auto a4 = static_cast<double>(rc::load<double>((record + 44)));
 auto a5 = static_cast<double>(rc::load<double>((record + 52)));
-rc::store<std::uint64_t>((record + 76), rc::borrow<::datamunge::graphics::RPlot>(&(self.candlesticks(a0, a1, a2, a3, a4, std::move(a5))), &resolve_k_r_plot, rc::keep_of(self_id)));
-break;
-}
-case 7: {
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-R-PLOT-CANDLESTICKS-X");
-auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-R-PLOT-CANDLESTICKS-OPEN");
-auto& a2 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 28)), class_v_vector_double, "DM-R-PLOT-CANDLESTICKS-HIGH");
-auto& a3 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 36)), class_v_vector_double, "DM-R-PLOT-CANDLESTICKS-LOW");
-auto& a4 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 44)), class_v_vector_double, "DM-R-PLOT-CANDLESTICKS-CLOSE");
-auto a5 = static_cast<double>(rc::load<double>((record + 52)));
-auto& a6 = rc::object<::datamunge::graphics::RGB>(rc::load<std::uint64_t>((record + 60)), class_k_rgb, "DM-R-PLOT-CANDLESTICKS-RISING");
-rc::store<std::uint64_t>((record + 76), rc::borrow<::datamunge::graphics::RPlot>(&(self.candlesticks(a0, a1, a2, a3, a4, std::move(a5), a6)), &resolve_k_r_plot, rc::keep_of(self_id)));
-break;
-}
-case 8: {
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-R-PLOT-CANDLESTICKS-X");
-auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-R-PLOT-CANDLESTICKS-OPEN");
-auto& a2 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 28)), class_v_vector_double, "DM-R-PLOT-CANDLESTICKS-HIGH");
-auto& a3 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 36)), class_v_vector_double, "DM-R-PLOT-CANDLESTICKS-LOW");
-auto& a4 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 44)), class_v_vector_double, "DM-R-PLOT-CANDLESTICKS-CLOSE");
-auto a5 = static_cast<double>(rc::load<double>((record + 52)));
-auto& a6 = rc::object<::datamunge::graphics::RGB>(rc::load<std::uint64_t>((record + 60)), class_k_rgb, "DM-R-PLOT-CANDLESTICKS-RISING");
-auto& a7 = rc::object<::datamunge::graphics::RGB>(rc::load<std::uint64_t>((record + 68)), class_k_rgb, "DM-R-PLOT-CANDLESTICKS-FALLING");
-rc::store<std::uint64_t>((record + 76), rc::borrow<::datamunge::graphics::RPlot>(&(self.candlesticks(a0, a1, a2, a3, a4, std::move(a5), a6, a7)), &resolve_k_r_plot, rc::keep_of(self_id)));
+rc::store<std::uint64_t>((record + 60), rc::borrow<::datamunge::graphics::RPlot>(&(self.image(a0, a1, a2, a3, std::move(a4), std::move(a5))), &resolve_k_r_plot, rc::keep_of(self_id)));
 break;
 }
 default: break;
 }
     });
 }
-// std::vector<double> datamunge::bayes::GibbsOptions::initial_step_sizes (write)
-extern "C" int dm_gibbs_options_initial_step_sizes_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::bayes::GibbsOptions::initial_step_sizes", [&] {
-auto& self = rc::object<::datamunge::bayes::GibbsOptions>(rc::load<std::uint64_t>(record), class_k_gibbs_options, "DM-GIBBS-OPTIONS-INITIAL-STEP-SIZES-SELF");
-rc::assign(self.initial_step_sizes, rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_double, "DM-GIBBS-OPTIONS-INITIAL-STEP-SIZES-VALUE"), "DM-GIBBS-OPTIONS-INITIAL-STEP-SIZES-VALUE");
-    });
-}
-// std::size_t datamunge::bayes::HMCOptions::num_leapfrog_steps (write)
-extern "C" int dm_hmc_options_num_leapfrog_steps_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::bayes::HMCOptions::num_leapfrog_steps", [&] {
-auto& self = rc::object<::datamunge::bayes::HMCOptions>(rc::load<std::uint64_t>(record), class_k_hmc_options, "DM-HMC-OPTIONS-NUM-LEAPFROG-STEPS-SELF");
-rc::assign(self.num_leapfrog_steps, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-HMC-OPTIONS-NUM-LEAPFROG-STEPS-VALUE"), "DM-HMC-OPTIONS-NUM-LEAPFROG-STEPS-VALUE");
-    });
-}
-// datamunge::bayes::HMC::sample(optim::DifferentiableFunction & log_posterior, const std::vector<double> & initial_params) const -> HMCResult
-extern "C" int dm_hmc_sample(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::bayes::HMC::sample", [&] {
+// datamunge::graphics::RPlot::dumbbell(const std::vector<double> & positions, const std::vector<double> & start, const std::vector<double> & end, RGBA first = ..., RGBA second = ...) -> RPlot &
+extern "C" int dm_r_plot_dumbbell(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::graphics::RPlot::dumbbell", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::bayes::HMC>(self_id, class_k_hmc, "DM-HMC-SAMPLE-SELF");
-auto& a0 = rc::object<::datamunge::optim::DifferentiableFunction>(rc::load<std::uint64_t>((record + 8)), class_k_differentiable_function, "DM-HMC-SAMPLE-LOG-POSTERIOR");
-auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 16)), class_v_vector_double, "DM-HMC-SAMPLE-INITIAL-PARAMS");
-rc::store<std::uint64_t>((record + 24), rc::adopt<::datamunge::bayes::HMCResult>(std::make_unique<::datamunge::bayes::HMCResult>(self.sample(a0, a1)), &resolve_k_hmc_result));
+auto& self = rc::object<::datamunge::graphics::RPlot>(self_id, class_k_r_plot, "DM-R-PLOT-DUMBBELL-SELF");
+switch (rc::given((record + 8), 3, 5)) {
+case 3: {
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-R-PLOT-DUMBBELL-POSITIONS");
+auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-R-PLOT-DUMBBELL-START");
+auto& a2 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 28)), class_v_vector_double, "DM-R-PLOT-DUMBBELL-END");
+rc::store<std::uint64_t>((record + 52), rc::borrow<::datamunge::graphics::RPlot>(&(self.dumbbell(a0, a1, a2)), &resolve_k_r_plot, rc::keep_of(self_id)));
+break;
+}
+case 4: {
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-R-PLOT-DUMBBELL-POSITIONS");
+auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-R-PLOT-DUMBBELL-START");
+auto& a2 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 28)), class_v_vector_double, "DM-R-PLOT-DUMBBELL-END");
+auto& a3 = rc::object<::datamunge::graphics::RGB>(rc::load<std::uint64_t>((record + 36)), class_k_rgb, "DM-R-PLOT-DUMBBELL-FIRST");
+rc::store<std::uint64_t>((record + 52), rc::borrow<::datamunge::graphics::RPlot>(&(self.dumbbell(a0, a1, a2, a3)), &resolve_k_r_plot, rc::keep_of(self_id)));
+break;
+}
+case 5: {
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-R-PLOT-DUMBBELL-POSITIONS");
+auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-R-PLOT-DUMBBELL-START");
+auto& a2 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 28)), class_v_vector_double, "DM-R-PLOT-DUMBBELL-END");
+auto& a3 = rc::object<::datamunge::graphics::RGB>(rc::load<std::uint64_t>((record + 36)), class_k_rgb, "DM-R-PLOT-DUMBBELL-FIRST");
+auto& a4 = rc::object<::datamunge::graphics::RGB>(rc::load<std::uint64_t>((record + 44)), class_k_rgb, "DM-R-PLOT-DUMBBELL-SECOND");
+rc::store<std::uint64_t>((record + 52), rc::borrow<::datamunge::graphics::RPlot>(&(self.dumbbell(a0, a1, a2, a3, a4)), &resolve_k_r_plot, rc::keep_of(self_id)));
+break;
+}
+default: break;
+}
     });
 }
-// datamunge::bayes::ImportanceSampling::options() const -> const ImportanceSamplingOptions &
-extern "C" int dm_importance_sampling_options(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::bayes::ImportanceSampling::options", [&] {
+// datamunge::graphics::RPlot::radar(const std::vector<double> & values, const std::vector<std::string> & labels = {}, RGBA color = ...) -> RPlot &
+extern "C" int dm_r_plot_radar(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::graphics::RPlot::radar", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::bayes::ImportanceSampling>(self_id, class_k_importance_sampling, "DM-IMPORTANCE-SAMPLING-OPTIONS-SELF");
-rc::store<std::uint64_t>((record + 8), rc::borrow<::datamunge::bayes::ImportanceSamplingOptions>(&(self.options()), &resolve_k_importance_sampling_options, rc::keep_of(self_id)));
+auto& self = rc::object<::datamunge::graphics::RPlot>(self_id, class_k_r_plot, "DM-R-PLOT-RADAR-SELF");
+switch (rc::given((record + 8), 1, 3)) {
+case 1: {
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-R-PLOT-RADAR-VALUES");
+rc::store<std::uint64_t>((record + 36), rc::borrow<::datamunge::graphics::RPlot>(&(self.radar(a0)), &resolve_k_r_plot, rc::keep_of(self_id)));
+break;
+}
+case 2: {
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-R-PLOT-RADAR-VALUES");
+auto& a1 = rc::object<std::vector<std::__cxx11::basic_string<char>>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_string, "DM-R-PLOT-RADAR-LABELS");
+rc::store<std::uint64_t>((record + 36), rc::borrow<::datamunge::graphics::RPlot>(&(self.radar(a0, a1)), &resolve_k_r_plot, rc::keep_of(self_id)));
+break;
+}
+case 3: {
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-R-PLOT-RADAR-VALUES");
+auto& a1 = rc::object<std::vector<std::__cxx11::basic_string<char>>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_string, "DM-R-PLOT-RADAR-LABELS");
+auto& a2 = rc::object<::datamunge::graphics::RGB>(rc::load<std::uint64_t>((record + 28)), class_k_rgb, "DM-R-PLOT-RADAR-COLOR");
+rc::store<std::uint64_t>((record + 36), rc::borrow<::datamunge::graphics::RPlot>(&(self.radar(a0, a1, a2)), &resolve_k_r_plot, rc::keep_of(self_id)));
+break;
+}
+default: break;
+}
     });
 }
-// double datamunge::bayes::RWMOptions::target_accept_rate (write)
-extern "C" int dm_rwm_options_target_accept_rate_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::bayes::RWMOptions::target_accept_rate", [&] {
-auto& self = rc::object<::datamunge::bayes::RWMOptions>(rc::load<std::uint64_t>(record), class_k_rwm_options, "DM-RWM-OPTIONS-TARGET-ACCEPT-RATE-SELF");
-rc::assign(self.target_accept_rate, static_cast<double>(rc::load<double>((record + 8))), "DM-RWM-OPTIONS-TARGET-ACCEPT-RATE-VALUE");
+// std::size_t datamunge::bayes::GibbsOptions::num_samples (write)
+extern "C" int dm_gibbs_options_num_samples_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::bayes::GibbsOptions::num_samples", [&] {
+auto& self = rc::object<::datamunge::bayes::GibbsOptions>(rc::load<std::uint64_t>(record), class_k_gibbs_options, "DM-GIBBS-OPTIONS-NUM-SAMPLES-SELF");
+rc::assign(self.num_samples, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-GIBBS-OPTIONS-NUM-SAMPLES-VALUE"), "DM-GIBBS-OPTIONS-NUM-SAMPLES-VALUE");
     });
 }
-// datamunge::bayes::RandomWalkMetropolis::RandomWalkMetropolis(RWMOptions options = {}) -> RANDOM-WALK-METROPOLIS handle
-extern "C" int dm_random_walk_metropolis_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::bayes::RandomWalkMetropolis::RandomWalkMetropolis", [&] {
+// datamunge::bayes::GibbsSampler::sample(optim::ArbitraryFunction & log_posterior, const std::vector<double> & initial_params) const -> GibbsResult
+extern "C" int dm_gibbs_sampler_sample(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::bayes::GibbsSampler::sample", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::bayes::GibbsSampler>(self_id, class_k_gibbs_sampler, "DM-GIBBS-SAMPLER-SAMPLE-SELF");
+auto& a0 = rc::object<::datamunge::optim::ArbitraryFunction>(rc::load<std::uint64_t>((record + 8)), class_k_arbitrary_function, "DM-GIBBS-SAMPLER-SAMPLE-LOG-POSTERIOR");
+auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 16)), class_v_vector_double, "DM-GIBBS-SAMPLER-SAMPLE-INITIAL-PARAMS");
+rc::store<std::uint64_t>((record + 24), rc::adopt<::datamunge::bayes::GibbsResult>(std::make_unique<::datamunge::bayes::GibbsResult>(self.sample(a0, a1)), &resolve_k_gibbs_result));
+    });
+}
+// std::vector<double> datamunge::bayes::HMCProposal::momentum (write)
+extern "C" int dm_hmc_proposal_momentum_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::bayes::HMCProposal::momentum", [&] {
+auto& self = rc::object<::datamunge::bayes::HMCProposal>(rc::load<std::uint64_t>(record), class_k_hmc_proposal, "DM-HMC-PROPOSAL-MOMENTUM-SELF");
+rc::assign(self.momentum, rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_double, "DM-HMC-PROPOSAL-MOMENTUM-VALUE"), "DM-HMC-PROPOSAL-MOMENTUM-VALUE");
+    });
+}
+// datamunge::bayes::ImportanceSampling::ImportanceSampling(ImportanceSamplingOptions options = {}) -> IMPORTANCE-SAMPLING handle
+extern "C" int dm_importance_sampling_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::bayes::ImportanceSampling::ImportanceSampling", [&] {
 switch (rc::given(record, 0, 1)) {
 case 0: {
-rc::store<std::uint64_t>((record + 12), rc::adopt<::datamunge::bayes::RandomWalkMetropolis>(std::make_unique<::datamunge::bayes::RandomWalkMetropolis>(), &resolve_k_random_walk_metropolis));
+rc::store<std::uint64_t>((record + 12), rc::adopt<::datamunge::bayes::ImportanceSampling>(std::make_unique<::datamunge::bayes::ImportanceSampling>(), &resolve_k_importance_sampling));
 break;
 }
 case 1: {
-auto& a0 = rc::object<::datamunge::bayes::RWMOptions>(rc::load<std::uint64_t>((record + 4)), class_k_rwm_options, "DM-RANDOM-WALK-METROPOLIS-NEW-OPTIONS");
-rc::store<std::uint64_t>((record + 12), rc::adopt<::datamunge::bayes::RandomWalkMetropolis>(std::make_unique<::datamunge::bayes::RandomWalkMetropolis>(a0), &resolve_k_random_walk_metropolis));
+auto& a0 = rc::object<::datamunge::bayes::ImportanceSamplingOptions>(rc::load<std::uint64_t>((record + 4)), class_k_importance_sampling_options, "DM-IMPORTANCE-SAMPLING-NEW-OPTIONS");
+rc::store<std::uint64_t>((record + 12), rc::adopt<::datamunge::bayes::ImportanceSampling>(std::make_unique<::datamunge::bayes::ImportanceSampling>(a0), &resolve_k_importance_sampling));
 break;
 }
 default: break;
 }
     });
 }
-// double datamunge::image::HSV::s (read)
-extern "C" int dm_hsv_s_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::image::HSV::s", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::image::HSV>(self_id, class_k_hsv, "DM-HSV-S-SELF");
-rc::store<double>((record + 8), static_cast<double>(self.s));
+// std::uint64_t datamunge::bayes::RWMOptions::seed (write)
+extern "C" int dm_rwm_options_seed_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::bayes::RWMOptions::seed", [&] {
+auto& self = rc::object<::datamunge::bayes::RWMOptions>(rc::load<std::uint64_t>(record), class_k_rwm_options, "DM-RWM-OPTIONS-SEED-SELF");
+rc::assign(self.seed, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-RWM-OPTIONS-SEED-VALUE"), "DM-RWM-OPTIONS-SEED-VALUE");
     });
 }
-// double datamunge::cv::KeyPoint::response (write)
-extern "C" int dm_key_point_response_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::cv::KeyPoint::response", [&] {
-auto& self = rc::object<::datamunge::cv::KeyPoint>(rc::load<std::uint64_t>(record), class_k_key_point, "DM-KEY-POINT-RESPONSE-SELF");
-rc::assign(self.response, static_cast<double>(rc::load<double>((record + 8))), "DM-KEY-POINT-RESPONSE-VALUE");
+// std::uint8_t datamunge::image::Pixel::g (read)
+extern "C" int dm_pixel_g_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::image::Pixel::g", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::image::Pixel>(self_id, class_k_pixel, "DM-PIXEL-G-SELF");
+rc::store<std::uint8_t>((record + 8), static_cast<std::uint8_t>(self.g));
     });
 }
-// double datamunge::cv::HoughLine::theta (read)
-extern "C" int dm_hough_line_theta_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::cv::HoughLine::theta", [&] {
+// datamunge::image::Image::height() const -> int
+extern "C" int dm_image_height(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::image::Image::height", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::cv::HoughLine>(self_id, class_k_hough_line, "DM-HOUGH-LINE-THETA-SELF");
-rc::store<double>((record + 8), static_cast<double>(self.theta));
+auto& self = rc::object<::datamunge::image::Image>(self_id, class_k_image, "DM-IMAGE-HEIGHT-SELF");
+rc::store<std::int32_t>((record + 8), static_cast<std::int32_t>(self.height()));
+    });
+}
+// double datamunge::image::HSV::v (read)
+extern "C" int dm_hsv_v_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::image::HSV::v", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::image::HSV>(self_id, class_k_hsv, "DM-HSV-V-SELF");
+rc::store<double>((record + 8), static_cast<double>(self.v));
+    });
+}
+// int datamunge::cv::Corner::x (read)
+extern "C" int dm_corner_x_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::cv::Corner::x", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::cv::Corner>(self_id, class_k_corner, "DM-CORNER-X-SELF");
+rc::store<std::int32_t>((record + 8), static_cast<std::int32_t>(self.x));
+    });
+}
+// double datamunge::cv::HoughLine::rho (write)
+extern "C" int dm_hough_line_rho_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::cv::HoughLine::rho", [&] {
+auto& self = rc::object<::datamunge::cv::HoughLine>(rc::load<std::uint64_t>(record), class_k_hough_line, "DM-HOUGH-LINE-RHO-SELF");
+rc::assign(self.rho, static_cast<double>(rc::load<double>((record + 8))), "DM-HOUGH-LINE-RHO-VALUE");
     });
 }
 // datamunge::cv::FlowVector::FlowVector() -> FLOW-VECTOR handle
@@ -4656,982 +4761,1002 @@ extern "C" int dm_flow_vector_new(unsigned char* record, unsigned char* status) 
 rc::store<std::uint64_t>(record, rc::adopt<::datamunge::cv::FlowVector>(std::make_unique<::datamunge::cv::FlowVector>(), &resolve_k_flow_vector));
     });
 }
-// int datamunge::cv::LabelMap::height (write)
-extern "C" int dm_label_map_height_set(unsigned char* record, unsigned char* status) {
+// int datamunge::cv::LabelMap::height (read)
+extern "C" int dm_label_map_height_get(unsigned char* record, unsigned char* status) {
     return rc::guard(status, "datamunge::cv::LabelMap::height", [&] {
-auto& self = rc::object<::datamunge::cv::LabelMap>(rc::load<std::uint64_t>(record), class_k_label_map, "DM-LABEL-MAP-HEIGHT-SELF");
-rc::assign(self.height, rc::integer<int>(rc::load<std::int32_t>((record + 8)), "DM-LABEL-MAP-HEIGHT-VALUE"), "DM-LABEL-MAP-HEIGHT-VALUE");
-    });
-}
-// datamunge::datasets::ImageLoader::set_shuffle(bool shuffle) -> ImageLoader &
-extern "C" int dm_image_loader_set_shuffle(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::datasets::ImageLoader::set_shuffle", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::datasets::ImageLoader>(self_id, class_k_image_loader, "DM-IMAGE-LOADER-SET-SHUFFLE-SELF");
-auto a0 = rc::boolean(rc::load<std::uint8_t>((record + 8)), "DM-IMAGE-LOADER-SET-SHUFFLE-SHUFFLE");
-rc::store<std::uint64_t>((record + 9), rc::borrow<::datamunge::datasets::ImageLoader>(&(self.set_shuffle(std::move(a0))), &resolve_k_image_loader, rc::keep_of(self_id)));
+auto& self = rc::object<::datamunge::cv::LabelMap>(self_id, class_k_label_map, "DM-LABEL-MAP-HEIGHT-SELF");
+rc::store<std::int32_t>((record + 8), static_cast<std::int32_t>(self.height));
     });
 }
-// datamunge::datasets::ImageLoader::normalize() const -> bool
-extern "C" int dm_image_loader_normalize(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::datasets::ImageLoader::normalize", [&] {
+// std::vector<int> datamunge::datasets::ImageBatch::shape (write)
+extern "C" int dm_image_batch_shape_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::datasets::ImageBatch::shape", [&] {
+auto& self = rc::object<::datamunge::datasets::ImageBatch>(rc::load<std::uint64_t>(record), class_k_image_batch, "DM-IMAGE-BATCH-SHAPE-SELF");
+rc::assign(self.shape, rc::object<std::vector<int>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_int, "DM-IMAGE-BATCH-SHAPE-VALUE"), "DM-IMAGE-BATCH-SHAPE-VALUE");
+    });
+}
+// datamunge::datasets::ImageLoader::drop_last() const -> bool
+extern "C" int dm_image_loader_drop_last(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::datasets::ImageLoader::drop_last", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::datasets::ImageLoader>(self_id, class_k_image_loader, "DM-IMAGE-LOADER-NORMALIZE-SELF");
-rc::store<std::uint8_t>((record + 8), (self.normalize()) ? 1 : 0);
+auto& self = rc::object<::datamunge::datasets::ImageLoader>(self_id, class_k_image_loader, "DM-IMAGE-LOADER-DROP-LAST-SELF");
+rc::store<std::uint8_t>((record + 8), (self.drop_last()) ? 1 : 0);
     });
 }
-// datamunge::datasets::ImageLoader::reset() -> void
-extern "C" int dm_image_loader_reset(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::datasets::ImageLoader::reset", [&] {
+// datamunge::datasets::ImageLoader::next() -> ImageBatch
+extern "C" int dm_image_loader_next(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::datasets::ImageLoader::next", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::datasets::ImageLoader>(self_id, class_k_image_loader, "DM-IMAGE-LOADER-RESET-SELF");
-self.reset();
+auto& self = rc::object<::datamunge::datasets::ImageLoader>(self_id, class_k_image_loader, "DM-IMAGE-LOADER-NEXT-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::datasets::ImageBatch>(std::make_unique<::datamunge::datasets::ImageBatch>(self.next()), &resolve_k_image_batch));
     });
 }
-// double datamunge::fem::BoundaryCondition1D::value (read)
-extern "C" int dm_boundary_condition1d_value_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::fem::BoundaryCondition1D::value", [&] {
+// BCType datamunge::fem::BoundaryCondition1D::type (write)
+extern "C" int dm_boundary_condition1d_type_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::fem::BoundaryCondition1D::type", [&] {
+auto& self = rc::object<::datamunge::fem::BoundaryCondition1D>(rc::load<std::uint64_t>(record), class_k_boundary_condition1d, "DM-BOUNDARY-CONDITION1D-TYPE-SELF");
+rc::assign(self.type, enum_bc_type(rc::load<std::int32_t>((record + 8)), "DM-BOUNDARY-CONDITION1D-TYPE-VALUE"), "DM-BOUNDARY-CONDITION1D-TYPE-VALUE");
+    });
+}
+// datamunge::fem::FEM1D::FEM1D() -> FEM1D handle
+extern "C" int dm_fem1d_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::fem::FEM1D::FEM1D", [&] {
+rc::store<std::uint64_t>(record, rc::adopt<::datamunge::fem::FEM1D>(std::make_unique<::datamunge::fem::FEM1D>(), &resolve_k_fem1d));
+    });
+}
+// double datamunge::geometry::Point2D::x (write)
+extern "C" int dm_point2d_x_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::geometry::Point2D::x", [&] {
+auto& self = rc::object<::datamunge::geometry::Point2D>(rc::load<std::uint64_t>(record), class_k_point2d, "DM-POINT2D-X-SELF");
+rc::assign(self.x, static_cast<double>(rc::load<double>((record + 8))), "DM-POINT2D-X-VALUE");
+    });
+}
+// datamunge::geometry::DelaunayWork::DelaunayWork() -> DELAUNAY-WORK handle
+extern "C" int dm_delaunay_work_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::geometry::DelaunayWork::DelaunayWork", [&] {
+rc::store<std::uint64_t>(record, rc::adopt<::datamunge::geometry::DelaunayWork>(std::make_unique<::datamunge::geometry::DelaunayWork>(), &resolve_k_delaunay_work));
+    });
+}
+// std::size_t datamunge::geometry::DelaunayWork::boundary_edges (read)
+extern "C" int dm_delaunay_work_boundary_edges_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::geometry::DelaunayWork::boundary_edges", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::fem::BoundaryCondition1D>(self_id, class_k_boundary_condition1d, "DM-BOUNDARY-CONDITION1D-VALUE-SELF");
-rc::store<double>((record + 8), static_cast<double>(self.value));
+auto& self = rc::object<::datamunge::geometry::DelaunayWork>(self_id, class_k_delaunay_work, "DM-DELAUNAY-WORK-BOUNDARY-EDGES-SELF");
+rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.boundary_edges));
     });
 }
-// datamunge::fem::FEM1DTimeSeries::value_at(std::size_t step, std::size_t node_index) const -> double
-extern "C" int dm_fem1d_time_series_value_at(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::fem::FEM1DTimeSeries::value_at", [&] {
+// std::vector<std::pair<std::size_t, std::size_t>> datamunge::geometry::DelaunayInsertion::boundary (read)
+extern "C" int dm_delaunay_insertion_boundary_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::geometry::DelaunayInsertion::boundary", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::fem::FEM1DTimeSeries>(self_id, class_k_fem1d_time_series, "DM-FEM1D-TIME-SERIES-VALUE-AT-SELF");
-auto a0 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-FEM1D-TIME-SERIES-VALUE-AT-STEP");
-auto a1 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 16)), "DM-FEM1D-TIME-SERIES-VALUE-AT-NODE-INDEX");
-rc::store<double>((record + 24), static_cast<double>(self.value_at(std::move(a0), std::move(a1))));
+auto& self = rc::object<::datamunge::geometry::DelaunayInsertion>(self_id, class_k_delaunay_insertion, "DM-DELAUNAY-INSERTION-BOUNDARY-SELF");
+rc::store<std::uint64_t>((record + 8), rc::borrow<std::vector<std::pair<unsigned long, unsigned long>>>(&(self.boundary), &resolve_v_vector_pair_ulong_ulong, rc::keep_of(self_id)));
     });
 }
-// std::size_t datamunge::geometry::DelaunayWork::seed_orientation_tests (read)
-extern "C" int dm_delaunay_work_seed_orientation_tests_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::DelaunayWork::seed_orientation_tests", [&] {
+// std::vector<DelaunayInsertion> datamunge::geometry::DelaunayTrace::steps (read)
+extern "C" int dm_delaunay_trace_steps_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::geometry::DelaunayTrace::steps", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::geometry::DelaunayWork>(self_id, class_k_delaunay_work, "DM-DELAUNAY-WORK-SEED-ORIENTATION-TESTS-SELF");
-rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.seed_orientation_tests));
+auto& self = rc::object<::datamunge::geometry::DelaunayTrace>(self_id, class_k_delaunay_trace, "DM-DELAUNAY-TRACE-STEPS-SELF");
+rc::store<std::uint64_t>((record + 8), rc::borrow<std::vector<datamunge::geometry::DelaunayInsertion>>(&(self.steps), &resolve_v_vector_delaunay_insertion, rc::keep_of(self_id)));
     });
 }
-// std::size_t datamunge::geometry::DelaunayWork::created_faces (write)
-extern "C" int dm_delaunay_work_created_faces_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::DelaunayWork::created_faces", [&] {
-auto& self = rc::object<::datamunge::geometry::DelaunayWork>(rc::load<std::uint64_t>(record), class_k_delaunay_work, "DM-DELAUNAY-WORK-CREATED-FACES-SELF");
-rc::assign(self.created_faces, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-DELAUNAY-WORK-CREATED-FACES-VALUE"), "DM-DELAUNAY-WORK-CREATED-FACES-VALUE");
-    });
-}
-// std::vector<Point2D> datamunge::geometry::DelaunayTrace::points (write)
-extern "C" int dm_delaunay_trace_points_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::DelaunayTrace::points", [&] {
-auto& self = rc::object<::datamunge::geometry::DelaunayTrace>(rc::load<std::uint64_t>(record), class_k_delaunay_trace, "DM-DELAUNAY-TRACE-POINTS-SELF");
-rc::assign(self.points, rc::object<std::vector<datamunge::geometry::Point2D>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_point2d, "DM-DELAUNAY-TRACE-POINTS-VALUE"), "DM-DELAUNAY-TRACE-POINTS-VALUE");
-    });
-}
-// std::size_t datamunge::geometry::DelaunayAnalysis::distinct_points (read)
-extern "C" int dm_delaunay_analysis_distinct_points_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::DelaunayAnalysis::distinct_points", [&] {
+// std::size_t datamunge::geometry::DelaunayAnalysis::interior_violations (read)
+extern "C" int dm_delaunay_analysis_interior_violations_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::geometry::DelaunayAnalysis::interior_violations", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::geometry::DelaunayAnalysis>(self_id, class_k_delaunay_analysis, "DM-DELAUNAY-ANALYSIS-DISTINCT-POINTS-SELF");
-rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.distinct_points));
+auto& self = rc::object<::datamunge::geometry::DelaunayAnalysis>(self_id, class_k_delaunay_analysis, "DM-DELAUNAY-ANALYSIS-INTERIOR-VIOLATIONS-SELF");
+rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.interior_violations));
     });
 }
-// datamunge::fem::Mesh2D::Mesh2D() -> MESH2D handle
-extern "C" int dm_mesh2d_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::fem::Mesh2D::Mesh2D", [&] {
-rc::store<std::uint64_t>(record, rc::adopt<::datamunge::fem::Mesh2D>(std::make_unique<::datamunge::fem::Mesh2D>(), &resolve_k_mesh2d));
+// datamunge::filter::AlphaBetaState::AlphaBetaState() -> ALPHA-BETA-STATE handle
+extern "C" int dm_alpha_beta_state_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::filter::AlphaBetaState::AlphaBetaState", [&] {
+rc::store<std::uint64_t>(record, rc::adopt<::datamunge::filter::AlphaBetaState>(std::make_unique<::datamunge::filter::AlphaBetaState>(), &resolve_k_alpha_beta_state));
     });
 }
-// datamunge::fem::FEM2D::FEM2D() -> FEM2D handle
-extern "C" int dm_fem2d_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::fem::FEM2D::FEM2D", [&] {
-rc::store<std::uint64_t>(record, rc::adopt<::datamunge::fem::FEM2D>(std::make_unique<::datamunge::fem::FEM2D>(), &resolve_k_fem2d));
-    });
-}
-// datamunge::filter::AlphaBetaFilter::velocity() const -> double
-extern "C" int dm_alpha_beta_filter_velocity(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::filter::AlphaBetaFilter::velocity", [&] {
+// datamunge::filter::AlphaBetaFilter::filter(const std::vector<double> & measurements) -> std::vector<AlphaBetaState>
+extern "C" int dm_alpha_beta_filter_filter(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::filter::AlphaBetaFilter::filter", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::filter::AlphaBetaFilter>(self_id, class_k_alpha_beta_filter, "DM-ALPHA-BETA-FILTER-VELOCITY-SELF");
-rc::store<double>((record + 8), static_cast<double>(self.velocity()));
+auto& self = rc::object<::datamunge::filter::AlphaBetaFilter>(self_id, class_k_alpha_beta_filter, "DM-ALPHA-BETA-FILTER-FILTER-SELF");
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_double, "DM-ALPHA-BETA-FILTER-FILTER-MEASUREMENTS");
+rc::store<std::uint64_t>((record + 16), rc::adopt<std::vector<datamunge::filter::AlphaBetaState>>(std::make_unique<std::vector<datamunge::filter::AlphaBetaState>>(self.filter(a0)), &resolve_v_vector_alpha_beta_state));
     });
 }
-// datamunge::filter::AlphaBetaGammaFilter::position() const -> double
-extern "C" int dm_alpha_beta_gamma_filter_position(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::filter::AlphaBetaGammaFilter::position", [&] {
+// datamunge::filter::SmoothResult::SmoothResult() -> SMOOTH-RESULT handle
+extern "C" int dm_smooth_result_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::filter::SmoothResult::SmoothResult", [&] {
+rc::store<std::uint64_t>(record, rc::adopt<::datamunge::filter::SmoothResult>(std::make_unique<::datamunge::filter::SmoothResult>(), &resolve_k_smooth_result));
+    });
+}
+// datamunge::filter::KalmanFilter::filter(const std::vector<std::vector<double>> & measurements) -> std::vector<KalmanState>
+extern "C" int dm_kalman_filter_filter(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::filter::KalmanFilter::filter", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::filter::AlphaBetaGammaFilter>(self_id, class_k_alpha_beta_gamma_filter, "DM-ALPHA-BETA-GAMMA-FILTER-POSITION-SELF");
-rc::store<double>((record + 8), static_cast<double>(self.position()));
+auto& self = rc::object<::datamunge::filter::KalmanFilter>(self_id, class_k_kalman_filter, "DM-KALMAN-FILTER-FILTER-SELF");
+auto& a0 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_vector_double, "DM-KALMAN-FILTER-FILTER-MEASUREMENTS");
+rc::store<std::uint64_t>((record + 16), rc::adopt<std::vector<datamunge::filter::KalmanState>>(std::make_unique<std::vector<datamunge::filter::KalmanState>>(self.filter(a0)), &resolve_v_vector_kalman_state));
     });
 }
-// std::vector<std::vector<double>> datamunge::filter::KalmanState::P (read)
-extern "C" int dm_kalman_state_p_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::filter::KalmanState::P", [&] {
+// datamunge::filter::ExtendedKalmanFilter::filter(const std::vector<std::vector<double>> & measurements) -> std::vector<KalmanState>
+extern "C" int dm_extended_kalman_filter_filter(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::filter::ExtendedKalmanFilter::filter", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::filter::KalmanState>(self_id, class_k_kalman_state, "DM-KALMAN-STATE-P-SELF");
-rc::store<std::uint64_t>((record + 8), rc::borrow<std::vector<std::vector<double>>>(&(self.P), &resolve_v_vector_vector_double, rc::keep_of(self_id)));
+auto& self = rc::object<::datamunge::filter::ExtendedKalmanFilter>(self_id, class_k_extended_kalman_filter, "DM-EXTENDED-KALMAN-FILTER-FILTER-SELF");
+auto& a0 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_vector_double, "DM-EXTENDED-KALMAN-FILTER-FILTER-MEASUREMENTS");
+rc::store<std::uint64_t>((record + 16), rc::adopt<std::vector<datamunge::filter::KalmanState>>(std::make_unique<std::vector<datamunge::filter::KalmanState>>(self.filter(a0)), &resolve_v_vector_kalman_state));
     });
 }
-// datamunge::filter::VectorFunction::VectorFunction() -> VECTOR-FUNCTION handle with COBOL overrides
-extern "C" int dm_vector_function_extend(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::filter::VectorFunction::VectorFunction (COBOL subclass)", [&] {
-void* programs[1] = {rc::program_of(record)};
-if (!programs[0]) rc::fail(rc::argument, "DM-VECTOR-FUNCTION-EXTEND-EVALUATE must name the COBOL program overriding datamunge::filter::VectorFunction::evaluate (a pure virtual method)");
-std::unique_ptr<director_k_vector_function> object;
-object = std::make_unique<director_k_vector_function>();
-for (std::size_t j = 0; j < 1; ++j) object->programs[j] = programs[j];
-auto* raw = object.get();
-const auto id = rc::adopt<::datamunge::filter::VectorFunction>(std::unique_ptr<::datamunge::filter::VectorFunction>(object.release()), &resolve_k_vector_function);
-raw->self_id = id;
-rc::store<std::uint64_t>((record + 8), id);
-    });
-}
-// datamunge::filter::ParticleFilter::ParticleFilter(VectorFunction & f, VectorFunction & h, std::vector<std::vector<double>> Q, std::vector<std::vector<double>> R, std::vector<double> x0, std::vector<std::vector<double>> P0, int num_particles = 200, unsigned int seed = 42) -> PARTICLE-FILTER handle
-extern "C" int dm_particle_filter_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::filter::ParticleFilter::ParticleFilter", [&] {
-switch (rc::given(record, 6, 8)) {
+// datamunge::filter::UnscentedKalmanFilter::UnscentedKalmanFilter(VectorFunction & f, VectorFunction & h, std::vector<std::vector<double>> Q, std::vector<std::vector<double>> R, std::vector<double> x0, std::vector<std::vector<double>> P0, double alpha = 0.001, double beta = 2.0, double kappa = 0.0) -> UNSCENTED-KALMAN-FILTER handle
+extern "C" int dm_unscented_kalman_filter_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::filter::UnscentedKalmanFilter::UnscentedKalmanFilter", [&] {
+switch (rc::given(record, 6, 9)) {
 case 6: {
-auto& a0 = rc::object<::datamunge::filter::VectorFunction>(rc::load<std::uint64_t>((record + 4)), class_k_vector_function, "DM-PARTICLE-FILTER-NEW-F");
-auto& a1 = rc::object<::datamunge::filter::VectorFunction>(rc::load<std::uint64_t>((record + 12)), class_k_vector_function, "DM-PARTICLE-FILTER-NEW-H");
-auto& a2 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_vector_double, "DM-PARTICLE-FILTER-NEW-Q");
-auto& a3 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 28)), class_v_vector_vector_double, "DM-PARTICLE-FILTER-NEW-R");
-auto& a4 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 36)), class_v_vector_double, "DM-PARTICLE-FILTER-NEW-X0");
-auto& a5 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 44)), class_v_vector_vector_double, "DM-PARTICLE-FILTER-NEW-P0");
-rc::store<std::uint64_t>((record + 60), rc::adopt<::datamunge::filter::ParticleFilter>(std::make_unique<::datamunge::filter::ParticleFilter>(a0, a1, a2, a3, a4, a5), &resolve_k_particle_filter));
+auto& a0 = rc::object<::datamunge::filter::VectorFunction>(rc::load<std::uint64_t>((record + 4)), class_k_vector_function, "DM-UNSCENTED-KALMAN-FILTER-NEW-F");
+auto& a1 = rc::object<::datamunge::filter::VectorFunction>(rc::load<std::uint64_t>((record + 12)), class_k_vector_function, "DM-UNSCENTED-KALMAN-FILTER-NEW-H");
+auto& a2 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_vector_double, "DM-UNSCENTED-KALMAN-FILTER-NEW-Q");
+auto& a3 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 28)), class_v_vector_vector_double, "DM-UNSCENTED-KALMAN-FILTER-NEW-R");
+auto& a4 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 36)), class_v_vector_double, "DM-UNSCENTED-KALMAN-FILTER-NEW-X0");
+auto& a5 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 44)), class_v_vector_vector_double, "DM-UNSCENTED-KALMAN-FILTER-NEW-P0");
+rc::store<std::uint64_t>((record + 76), rc::adopt<::datamunge::filter::UnscentedKalmanFilter>(std::make_unique<::datamunge::filter::UnscentedKalmanFilter>(a0, a1, a2, a3, a4, a5), &resolve_k_unscented_kalman_filter));
 break;
 }
 case 7: {
-auto& a0 = rc::object<::datamunge::filter::VectorFunction>(rc::load<std::uint64_t>((record + 4)), class_k_vector_function, "DM-PARTICLE-FILTER-NEW-F");
-auto& a1 = rc::object<::datamunge::filter::VectorFunction>(rc::load<std::uint64_t>((record + 12)), class_k_vector_function, "DM-PARTICLE-FILTER-NEW-H");
-auto& a2 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_vector_double, "DM-PARTICLE-FILTER-NEW-Q");
-auto& a3 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 28)), class_v_vector_vector_double, "DM-PARTICLE-FILTER-NEW-R");
-auto& a4 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 36)), class_v_vector_double, "DM-PARTICLE-FILTER-NEW-X0");
-auto& a5 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 44)), class_v_vector_vector_double, "DM-PARTICLE-FILTER-NEW-P0");
-auto a6 = rc::integer<int>(rc::load<std::int32_t>((record + 52)), "DM-PARTICLE-FILTER-NEW-NUM-PARTICLES");
-rc::store<std::uint64_t>((record + 60), rc::adopt<::datamunge::filter::ParticleFilter>(std::make_unique<::datamunge::filter::ParticleFilter>(a0, a1, a2, a3, a4, a5, std::move(a6)), &resolve_k_particle_filter));
+auto& a0 = rc::object<::datamunge::filter::VectorFunction>(rc::load<std::uint64_t>((record + 4)), class_k_vector_function, "DM-UNSCENTED-KALMAN-FILTER-NEW-F");
+auto& a1 = rc::object<::datamunge::filter::VectorFunction>(rc::load<std::uint64_t>((record + 12)), class_k_vector_function, "DM-UNSCENTED-KALMAN-FILTER-NEW-H");
+auto& a2 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_vector_double, "DM-UNSCENTED-KALMAN-FILTER-NEW-Q");
+auto& a3 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 28)), class_v_vector_vector_double, "DM-UNSCENTED-KALMAN-FILTER-NEW-R");
+auto& a4 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 36)), class_v_vector_double, "DM-UNSCENTED-KALMAN-FILTER-NEW-X0");
+auto& a5 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 44)), class_v_vector_vector_double, "DM-UNSCENTED-KALMAN-FILTER-NEW-P0");
+auto a6 = static_cast<double>(rc::load<double>((record + 52)));
+rc::store<std::uint64_t>((record + 76), rc::adopt<::datamunge::filter::UnscentedKalmanFilter>(std::make_unique<::datamunge::filter::UnscentedKalmanFilter>(a0, a1, a2, a3, a4, a5, std::move(a6)), &resolve_k_unscented_kalman_filter));
 break;
 }
 case 8: {
-auto& a0 = rc::object<::datamunge::filter::VectorFunction>(rc::load<std::uint64_t>((record + 4)), class_k_vector_function, "DM-PARTICLE-FILTER-NEW-F");
-auto& a1 = rc::object<::datamunge::filter::VectorFunction>(rc::load<std::uint64_t>((record + 12)), class_k_vector_function, "DM-PARTICLE-FILTER-NEW-H");
-auto& a2 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_vector_double, "DM-PARTICLE-FILTER-NEW-Q");
-auto& a3 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 28)), class_v_vector_vector_double, "DM-PARTICLE-FILTER-NEW-R");
-auto& a4 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 36)), class_v_vector_double, "DM-PARTICLE-FILTER-NEW-X0");
-auto& a5 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 44)), class_v_vector_vector_double, "DM-PARTICLE-FILTER-NEW-P0");
-auto a6 = rc::integer<int>(rc::load<std::int32_t>((record + 52)), "DM-PARTICLE-FILTER-NEW-NUM-PARTICLES");
-auto a7 = rc::integer<unsigned int>(rc::load<std::uint32_t>((record + 56)), "DM-PARTICLE-FILTER-NEW-SEED");
-rc::store<std::uint64_t>((record + 60), rc::adopt<::datamunge::filter::ParticleFilter>(std::make_unique<::datamunge::filter::ParticleFilter>(a0, a1, a2, a3, a4, a5, std::move(a6), std::move(a7)), &resolve_k_particle_filter));
+auto& a0 = rc::object<::datamunge::filter::VectorFunction>(rc::load<std::uint64_t>((record + 4)), class_k_vector_function, "DM-UNSCENTED-KALMAN-FILTER-NEW-F");
+auto& a1 = rc::object<::datamunge::filter::VectorFunction>(rc::load<std::uint64_t>((record + 12)), class_k_vector_function, "DM-UNSCENTED-KALMAN-FILTER-NEW-H");
+auto& a2 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_vector_double, "DM-UNSCENTED-KALMAN-FILTER-NEW-Q");
+auto& a3 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 28)), class_v_vector_vector_double, "DM-UNSCENTED-KALMAN-FILTER-NEW-R");
+auto& a4 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 36)), class_v_vector_double, "DM-UNSCENTED-KALMAN-FILTER-NEW-X0");
+auto& a5 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 44)), class_v_vector_vector_double, "DM-UNSCENTED-KALMAN-FILTER-NEW-P0");
+auto a6 = static_cast<double>(rc::load<double>((record + 52)));
+auto a7 = static_cast<double>(rc::load<double>((record + 60)));
+rc::store<std::uint64_t>((record + 76), rc::adopt<::datamunge::filter::UnscentedKalmanFilter>(std::make_unique<::datamunge::filter::UnscentedKalmanFilter>(a0, a1, a2, a3, a4, a5, std::move(a6), std::move(a7)), &resolve_k_unscented_kalman_filter));
+break;
+}
+case 9: {
+auto& a0 = rc::object<::datamunge::filter::VectorFunction>(rc::load<std::uint64_t>((record + 4)), class_k_vector_function, "DM-UNSCENTED-KALMAN-FILTER-NEW-F");
+auto& a1 = rc::object<::datamunge::filter::VectorFunction>(rc::load<std::uint64_t>((record + 12)), class_k_vector_function, "DM-UNSCENTED-KALMAN-FILTER-NEW-H");
+auto& a2 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_vector_double, "DM-UNSCENTED-KALMAN-FILTER-NEW-Q");
+auto& a3 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 28)), class_v_vector_vector_double, "DM-UNSCENTED-KALMAN-FILTER-NEW-R");
+auto& a4 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 36)), class_v_vector_double, "DM-UNSCENTED-KALMAN-FILTER-NEW-X0");
+auto& a5 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 44)), class_v_vector_vector_double, "DM-UNSCENTED-KALMAN-FILTER-NEW-P0");
+auto a6 = static_cast<double>(rc::load<double>((record + 52)));
+auto a7 = static_cast<double>(rc::load<double>((record + 60)));
+auto a8 = static_cast<double>(rc::load<double>((record + 68)));
+rc::store<std::uint64_t>((record + 76), rc::adopt<::datamunge::filter::UnscentedKalmanFilter>(std::make_unique<::datamunge::filter::UnscentedKalmanFilter>(a0, a1, a2, a3, a4, a5, std::move(a6), std::move(a7), std::move(a8)), &resolve_k_unscented_kalman_filter));
 break;
 }
 default: break;
 }
     });
 }
-// datamunge::geometry::DTWWork::DTWWork() -> DTW-WORK handle
-extern "C" int dm_dtw_work_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::DTWWork::DTWWork", [&] {
-rc::store<std::uint64_t>(record, rc::adopt<::datamunge::geometry::DTWWork>(std::make_unique<::datamunge::geometry::DTWWork>(), &resolve_k_dtw_work));
+// datamunge::geometry::KDNearestTrace::KDNearestTrace() -> KD-NEAREST-TRACE handle
+extern "C" int dm_kd_nearest_trace_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::geometry::KDNearestTrace::KDNearestTrace", [&] {
+rc::store<std::uint64_t>(record, rc::adopt<::datamunge::geometry::KDNearestTrace>(std::make_unique<::datamunge::geometry::KDNearestTrace>(), &resolve_k_kd_nearest_trace));
     });
 }
-// DTWWork datamunge::geometry::DTWComputation::work (read)
-extern "C" int dm_dtw_computation_work_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::DTWComputation::work", [&] {
+// std::vector<KDNearestProbe> datamunge::geometry::KDNearestTrace::probes (read)
+extern "C" int dm_kd_nearest_trace_probes_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::geometry::KDNearestTrace::probes", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::geometry::DTWComputation>(self_id, class_k_dtw_computation, "DM-DTW-COMPUTATION-WORK-SELF");
-rc::store<std::uint64_t>((record + 8), rc::borrow<::datamunge::geometry::DTWWork>(&(self.work), &resolve_k_dtw_work, rc::keep_of(self_id)));
+auto& self = rc::object<::datamunge::geometry::KDNearestTrace>(self_id, class_k_kd_nearest_trace, "DM-KD-NEAREST-TRACE-PROBES-SELF");
+rc::store<std::uint64_t>((record + 8), rc::borrow<std::vector<datamunge::geometry::KDNearestProbe>>(&(self.probes), &resolve_v_vector_kd_nearest_probe, rc::keep_of(self_id)));
     });
 }
-// datamunge::geometry::KDNearestProbe::KDNearestProbe() -> KD-NEAREST-PROBE handle
-extern "C" int dm_kd_nearest_probe_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::KDNearestProbe::KDNearestProbe", [&] {
-rc::store<std::uint64_t>(record, rc::adopt<::datamunge::geometry::KDNearestProbe>(std::make_unique<::datamunge::geometry::KDNearestProbe>(), &resolve_k_kd_nearest_probe));
-    });
-}
-// std::size_t datamunge::geometry::KDNearestProbe::best_index_before (write)
-extern "C" int dm_kd_nearest_probe_best_index_before_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::KDNearestProbe::best_index_before", [&] {
-auto& self = rc::object<::datamunge::geometry::KDNearestProbe>(rc::load<std::uint64_t>(record), class_k_kd_nearest_probe, "DM-KD-NEAREST-PROBE-BEST-INDEX-BEFORE-SELF");
-rc::assign(self.best_index_before, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-KD-NEAREST-PROBE-BEST-INDEX-BEFORE-VALUE"), "DM-KD-NEAREST-PROBE-BEST-INDEX-BEFORE-VALUE");
-    });
-}
-// Point2D datamunge::geometry::KDNearestTrace::query (read)
-extern "C" int dm_kd_nearest_trace_query_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::KDNearestTrace::query", [&] {
+// bool datamunge::geometry::EnclosingCircleEvent::contained (read)
+extern "C" int dm_enclosing_circle_event_contained_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::geometry::EnclosingCircleEvent::contained", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::geometry::KDNearestTrace>(self_id, class_k_kd_nearest_trace, "DM-KD-NEAREST-TRACE-QUERY-SELF");
-rc::store<std::uint64_t>((record + 8), rc::borrow<::datamunge::geometry::Point2D>(&(self.query), &resolve_k_point2d, rc::keep_of(self_id)));
+auto& self = rc::object<::datamunge::geometry::EnclosingCircleEvent>(self_id, class_k_enclosing_circle_event, "DM-ENCLOSING-CIRCLE-EVENT-CONTAINED-SELF");
+rc::store<std::uint8_t>((record + 8), (self.contained) ? 1 : 0);
     });
 }
-// datamunge::geometry::KDTree2D::size() const -> std::size_t
-extern "C" int dm_kd_tree2d_size(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::KDTree2D::size", [&] {
+// std::vector<std::size_t> datamunge::geometry::EnclosingCircleTrace::permutation (read)
+extern "C" int dm_enclosing_circle_trace_permutation_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::geometry::EnclosingCircleTrace::permutation", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::geometry::KDTree2D>(self_id, class_k_kd_tree2d, "DM-KD-TREE2D-SIZE-SELF");
-rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.size()));
+auto& self = rc::object<::datamunge::geometry::EnclosingCircleTrace>(self_id, class_k_enclosing_circle_trace, "DM-ENCLOSING-CIRCLE-TRACE-PERMUTATION-SELF");
+rc::store<std::uint64_t>((record + 8), rc::borrow<std::vector<unsigned long>>(&(self.permutation), &resolve_v_vector_ulong, rc::keep_of(self_id)));
     });
 }
-// std::size_t datamunge::geometry::EnclosingCircleEvent::input_index (read)
-extern "C" int dm_enclosing_circle_event_input_index_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::EnclosingCircleEvent::input_index", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::geometry::EnclosingCircleEvent>(self_id, class_k_enclosing_circle_event, "DM-ENCLOSING-CIRCLE-EVENT-INPUT-INDEX-SELF");
-rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.input_index));
+// std::size_t datamunge::geometry::EnclosingCircleCheck::near_boundary (write)
+extern "C" int dm_enclosing_circle_check_near_boundary_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::geometry::EnclosingCircleCheck::near_boundary", [&] {
+auto& self = rc::object<::datamunge::geometry::EnclosingCircleCheck>(rc::load<std::uint64_t>(record), class_k_enclosing_circle_check, "DM-ENCLOSING-CIRCLE-CHECK-NEAR-BOUNDARY-SELF");
+rc::assign(self.near_boundary, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-ENCLOSING-CIRCLE-CHECK-NEAR-BOUNDARY-VALUE"), "DM-ENCLOSING-CIRCLE-CHECK-NEAR-BOUNDARY-VALUE");
     });
 }
-// Circle datamunge::geometry::EnclosingCircleTrace::initial (write)
-extern "C" int dm_enclosing_circle_trace_initial_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::EnclosingCircleTrace::initial", [&] {
-auto& self = rc::object<::datamunge::geometry::EnclosingCircleTrace>(rc::load<std::uint64_t>(record), class_k_enclosing_circle_trace, "DM-ENCLOSING-CIRCLE-TRACE-INITIAL-SELF");
-rc::assign(self.initial, rc::object<::datamunge::geometry::Circle>(rc::load<std::uint64_t>((record + 8)), class_k_circle, "DM-ENCLOSING-CIRCLE-TRACE-INITIAL-VALUE"), "DM-ENCLOSING-CIRCLE-TRACE-INITIAL-VALUE");
+// datamunge::geometry::PolygonEarCandidate::PolygonEarCandidate() -> POLYGON-EAR-CANDIDATE handle
+extern "C" int dm_polygon_ear_candidate_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::geometry::PolygonEarCandidate::PolygonEarCandidate", [&] {
+rc::store<std::uint64_t>(record, rc::adopt<::datamunge::geometry::PolygonEarCandidate>(std::make_unique<::datamunge::geometry::PolygonEarCandidate>(), &resolve_k_polygon_ear_candidate));
     });
 }
-// datamunge::geometry::SegmentIntersectionRun::SegmentIntersectionRun() -> SEGMENT-INTERSECTION-RUN handle
-extern "C" int dm_segment_intersection_run_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::SegmentIntersectionRun::SegmentIntersectionRun", [&] {
-rc::store<std::uint64_t>(record, rc::adopt<::datamunge::geometry::SegmentIntersectionRun>(std::make_unique<::datamunge::geometry::SegmentIntersectionRun>(), &resolve_k_segment_intersection_run));
-    });
-}
-// Point2D datamunge::geometry::SegmentIntersectionRun::second (write)
-extern "C" int dm_segment_intersection_run_second_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::SegmentIntersectionRun::second", [&] {
-auto& self = rc::object<::datamunge::geometry::SegmentIntersectionRun>(rc::load<std::uint64_t>(record), class_k_segment_intersection_run, "DM-SEGMENT-INTERSECTION-RUN-SECOND-SELF");
-rc::assign(self.second, rc::object<::datamunge::geometry::Point2D>(rc::load<std::uint64_t>((record + 8)), class_k_point2d, "DM-SEGMENT-INTERSECTION-RUN-SECOND-VALUE"), "DM-SEGMENT-INTERSECTION-RUN-SECOND-VALUE");
-    });
-}
-// bool datamunge::geometry::PolygonEarCandidate::clipped (write)
-extern "C" int dm_polygon_ear_candidate_clipped_set(unsigned char* record, unsigned char* status) {
+// bool datamunge::geometry::PolygonEarCandidate::clipped (read)
+extern "C" int dm_polygon_ear_candidate_clipped_get(unsigned char* record, unsigned char* status) {
     return rc::guard(status, "datamunge::geometry::PolygonEarCandidate::clipped", [&] {
-auto& self = rc::object<::datamunge::geometry::PolygonEarCandidate>(rc::load<std::uint64_t>(record), class_k_polygon_ear_candidate, "DM-POLYGON-EAR-CANDIDATE-CLIPPED-SELF");
-rc::assign(self.clipped, rc::boolean(rc::load<std::uint8_t>((record + 8)), "DM-POLYGON-EAR-CANDIDATE-CLIPPED-VALUE"), "DM-POLYGON-EAR-CANDIDATE-CLIPPED-VALUE");
-    });
-}
-// std::size_t datamunge::geometry::PolygonTriangulationRun::orientations (write)
-extern "C" int dm_polygon_triangulation_run_orientations_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::PolygonTriangulationRun::orientations", [&] {
-auto& self = rc::object<::datamunge::geometry::PolygonTriangulationRun>(rc::load<std::uint64_t>(record), class_k_polygon_triangulation_run, "DM-POLYGON-TRIANGULATION-RUN-ORIENTATIONS-SELF");
-rc::assign(self.orientations, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-POLYGON-TRIANGULATION-RUN-ORIENTATIONS-VALUE"), "DM-POLYGON-TRIANGULATION-RUN-ORIENTATIONS-VALUE");
-    });
-}
-// Point2D datamunge::geometry::DiameterResult::b (read)
-extern "C" int dm_diameter_result_b_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::DiameterResult::b", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::geometry::DiameterResult>(self_id, class_k_diameter_result, "DM-DIAMETER-RESULT-B-SELF");
-rc::store<std::uint64_t>((record + 8), rc::borrow<::datamunge::geometry::Point2D>(&(self.b), &resolve_k_point2d, rc::keep_of(self_id)));
+auto& self = rc::object<::datamunge::geometry::PolygonEarCandidate>(self_id, class_k_polygon_ear_candidate, "DM-POLYGON-EAR-CANDIDATE-CLIPPED-SELF");
+rc::store<std::uint8_t>((record + 8), (self.clipped) ? 1 : 0);
     });
 }
-// datamunge::geometry::CaliperEvent::CaliperEvent() -> CALIPER-EVENT handle
-extern "C" int dm_caliper_event_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::CaliperEvent::CaliperEvent", [&] {
-rc::store<std::uint64_t>(record, rc::adopt<::datamunge::geometry::CaliperEvent>(std::make_unique<::datamunge::geometry::CaliperEvent>(), &resolve_k_caliper_event));
-    });
-}
-// double datamunge::geometry::CaliperEvent::distance (write)
-extern "C" int dm_caliper_event_distance_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::CaliperEvent::distance", [&] {
-auto& self = rc::object<::datamunge::geometry::CaliperEvent>(rc::load<std::uint64_t>(record), class_k_caliper_event, "DM-CALIPER-EVENT-DISTANCE-SELF");
-rc::assign(self.distance, static_cast<double>(rc::load<double>((record + 8))), "DM-CALIPER-EVENT-DISTANCE-VALUE");
-    });
-}
-// std::vector<Point2D> datamunge::geometry::VoronoiDiagram::vertices (write)
-extern "C" int dm_voronoi_diagram_vertices_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::VoronoiDiagram::vertices", [&] {
-auto& self = rc::object<::datamunge::geometry::VoronoiDiagram>(rc::load<std::uint64_t>(record), class_k_voronoi_diagram, "DM-VORONOI-DIAGRAM-VERTICES-SELF");
-rc::assign(self.vertices, rc::object<std::vector<datamunge::geometry::Point2D>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_point2d, "DM-VORONOI-DIAGRAM-VERTICES-VALUE"), "DM-VORONOI-DIAGRAM-VERTICES-VALUE");
-    });
-}
-// datamunge::ode::ODEOptions::ODEOptions() -> ODE-OPTIONS handle
-extern "C" int dm_ode_options_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::ode::ODEOptions::ODEOptions", [&] {
-rc::store<std::uint64_t>(record, rc::adopt<::datamunge::ode::ODEOptions>(std::make_unique<::datamunge::ode::ODEOptions>(), &resolve_k_ode_options));
-    });
-}
-// double datamunge::ode::ODEOptions::max_step (write)
-extern "C" int dm_ode_options_max_step_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::ode::ODEOptions::max_step", [&] {
-auto& self = rc::object<::datamunge::ode::ODEOptions>(rc::load<std::uint64_t>(record), class_k_ode_options, "DM-ODE-OPTIONS-MAX-STEP-SELF");
-rc::assign(self.max_step, static_cast<double>(rc::load<double>((record + 8))), "DM-ODE-OPTIONS-MAX-STEP-VALUE");
-    });
-}
-// std::size_t datamunge::ode::ODESolution::steps_taken (write)
-extern "C" int dm_ode_solution_steps_taken_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::ode::ODESolution::steps_taken", [&] {
-auto& self = rc::object<::datamunge::ode::ODESolution>(rc::load<std::uint64_t>(record), class_k_ode_solution, "DM-ODE-SOLUTION-STEPS-TAKEN-SELF");
-rc::assign(self.steps_taken, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-ODE-SOLUTION-STEPS-TAKEN-VALUE"), "DM-ODE-SOLUTION-STEPS-TAKEN-VALUE");
-    });
-}
-// double datamunge::ode::ODEAttempt::step (write)
-extern "C" int dm_ode_attempt_step_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::ode::ODEAttempt::step", [&] {
-auto& self = rc::object<::datamunge::ode::ODEAttempt>(rc::load<std::uint64_t>(record), class_k_ode_attempt, "DM-ODE-ATTEMPT-STEP-SELF");
-rc::assign(self.step, static_cast<double>(rc::load<double>((record + 8))), "DM-ODE-ATTEMPT-STEP-VALUE");
-    });
-}
-// std::size_t datamunge::ode::ODEAttempt::evaluation_end (read)
-extern "C" int dm_ode_attempt_evaluation_end_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::ode::ODEAttempt::evaluation_end", [&] {
+// std::vector<Triangle> datamunge::geometry::PolygonTriangulationRun::triangles (read)
+extern "C" int dm_polygon_triangulation_run_triangles_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::geometry::PolygonTriangulationRun::triangles", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::ode::ODEAttempt>(self_id, class_k_ode_attempt, "DM-ODE-ATTEMPT-EVALUATION-END-SELF");
-rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.evaluation_end));
+auto& self = rc::object<::datamunge::geometry::PolygonTriangulationRun>(self_id, class_k_polygon_triangulation_run, "DM-POLYGON-TRIANGULATION-RUN-TRIANGLES-SELF");
+rc::store<std::uint64_t>((record + 8), rc::borrow<std::vector<datamunge::geometry::Triangle>>(&(self.triangles), &resolve_v_vector_triangle, rc::keep_of(self_id)));
     });
 }
-// std::vector<ODEEvaluation> datamunge::ode::ODETrace::evaluations (read)
-extern "C" int dm_ode_trace_evaluations_get(unsigned char* record, unsigned char* status) {
+// std::vector<PolygonEarCandidate> datamunge::geometry::PolygonTriangulationTrace::candidates (write)
+extern "C" int dm_polygon_triangulation_trace_candidates_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::geometry::PolygonTriangulationTrace::candidates", [&] {
+auto& self = rc::object<::datamunge::geometry::PolygonTriangulationTrace>(rc::load<std::uint64_t>(record), class_k_polygon_triangulation_trace, "DM-POLYGON-TRIANGULATION-TRACE-CANDIDATES-SELF");
+rc::assign(self.candidates, rc::object<std::vector<datamunge::geometry::PolygonEarCandidate>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_polygon_ear_candidate, "DM-POLYGON-TRIANGULATION-TRACE-CANDIDATES-VALUE"), "DM-POLYGON-TRIANGULATION-TRACE-CANDIDATES-VALUE");
+    });
+}
+// std::size_t datamunge::geometry::CaliperEvent::next (write)
+extern "C" int dm_caliper_event_next_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::geometry::CaliperEvent::next", [&] {
+auto& self = rc::object<::datamunge::geometry::CaliperEvent>(rc::load<std::uint64_t>(record), class_k_caliper_event, "DM-CALIPER-EVENT-NEXT-SELF");
+rc::assign(self.next, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-CALIPER-EVENT-NEXT-VALUE"), "DM-CALIPER-EVENT-NEXT-VALUE");
+    });
+}
+// std::size_t datamunge::geometry::DiameterRun::pointer_advances (write)
+extern "C" int dm_diameter_run_pointer_advances_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::geometry::DiameterRun::pointer_advances", [&] {
+auto& self = rc::object<::datamunge::geometry::DiameterRun>(rc::load<std::uint64_t>(record), class_k_diameter_run, "DM-DIAMETER-RUN-POINTER-ADVANCES-SELF");
+rc::assign(self.pointer_advances, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-DIAMETER-RUN-POINTER-ADVANCES-VALUE"), "DM-DIAMETER-RUN-POINTER-ADVANCES-VALUE");
+    });
+}
+// datamunge::LinalgMatrix::eval() const -> LinalgMatrix
+extern "C" int dm_linalg_matrix_eval(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::LinalgMatrix::eval", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::LinalgMatrix>(self_id, class_k_linalg_matrix, "DM-LINALG-MATRIX-EVAL-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::LinalgMatrix>(std::make_unique<::datamunge::LinalgMatrix>(self.eval()), &resolve_k_linalg_matrix));
+    });
+}
+// double datamunge::ode::ODEOptions::abs_tol (write)
+extern "C" int dm_ode_options_abs_tol_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::ode::ODEOptions::abs_tol", [&] {
+auto& self = rc::object<::datamunge::ode::ODEOptions>(rc::load<std::uint64_t>(record), class_k_ode_options, "DM-ODE-OPTIONS-ABS-TOL-SELF");
+rc::assign(self.abs_tol, static_cast<double>(rc::load<double>((record + 8))), "DM-ODE-OPTIONS-ABS-TOL-VALUE");
+    });
+}
+// datamunge::ode::ODESolution::ODESolution() -> ODE-SOLUTION handle
+extern "C" int dm_ode_solution_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::ode::ODESolution::ODESolution", [&] {
+rc::store<std::uint64_t>(record, rc::adopt<::datamunge::ode::ODESolution>(std::make_unique<::datamunge::ode::ODESolution>(), &resolve_k_ode_solution));
+    });
+}
+// datamunge::ode::ODEEvaluation::ODEEvaluation() -> ODE-EVALUATION handle
+extern "C" int dm_ode_evaluation_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::ode::ODEEvaluation::ODEEvaluation", [&] {
+rc::store<std::uint64_t>(record, rc::adopt<::datamunge::ode::ODEEvaluation>(std::make_unique<::datamunge::ode::ODEEvaluation>(), &resolve_k_ode_evaluation));
+    });
+}
+// std::vector<double> datamunge::ode::ODEAttempt::before (read)
+extern "C" int dm_ode_attempt_before_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::ode::ODEAttempt::before", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::ode::ODEAttempt>(self_id, class_k_ode_attempt, "DM-ODE-ATTEMPT-BEFORE-SELF");
+rc::store<std::uint64_t>((record + 8), rc::borrow<std::vector<double>>(&(self.before), &resolve_v_vector_double, rc::keep_of(self_id)));
+    });
+}
+// datamunge::ode::ODETrace::ODETrace() -> ODE-TRACE handle
+extern "C" int dm_ode_trace_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::ode::ODETrace::ODETrace", [&] {
+rc::store<std::uint64_t>(record, rc::adopt<::datamunge::ode::ODETrace>(std::make_unique<::datamunge::ode::ODETrace>(), &resolve_k_ode_trace));
+    });
+}
+// std::vector<ODEEvaluation> datamunge::ode::ODETrace::evaluations (write)
+extern "C" int dm_ode_trace_evaluations_set(unsigned char* record, unsigned char* status) {
     return rc::guard(status, "datamunge::ode::ODETrace::evaluations", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::ode::ODETrace>(self_id, class_k_ode_trace, "DM-ODE-TRACE-EVALUATIONS-SELF");
-rc::store<std::uint64_t>((record + 8), rc::borrow<std::vector<datamunge::ode::ODEEvaluation>>(&(self.evaluations), &resolve_v_vector_ode_evaluation, rc::keep_of(self_id)));
+auto& self = rc::object<::datamunge::ode::ODETrace>(rc::load<std::uint64_t>(record), class_k_ode_trace, "DM-ODE-TRACE-EVALUATIONS-SELF");
+rc::assign(self.evaluations, rc::object<std::vector<datamunge::ode::ODEEvaluation>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_ode_evaluation, "DM-ODE-TRACE-EVALUATIONS-VALUE"), "DM-ODE-TRACE-EVALUATIONS-VALUE");
     });
 }
-// std::size_t datamunge::optim::ACOROptions::archive_size (write)
-extern "C" int dm_acor_options_archive_size_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::ACOROptions::archive_size", [&] {
-auto& self = rc::object<::datamunge::optim::ACOROptions>(rc::load<std::uint64_t>(record), class_k_acor_options, "DM-ACOR-OPTIONS-ARCHIVE-SIZE-SELF");
-rc::assign(self.archive_size, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-ACOR-OPTIONS-ARCHIVE-SIZE-VALUE"), "DM-ACOR-OPTIONS-ARCHIVE-SIZE-VALUE");
+// std::size_t datamunge::optim::ACOROptions::samples_per_iteration (write)
+extern "C" int dm_acor_options_samples_per_iteration_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::ACOROptions::samples_per_iteration", [&] {
+auto& self = rc::object<::datamunge::optim::ACOROptions>(rc::load<std::uint64_t>(record), class_k_acor_options, "DM-ACOR-OPTIONS-SAMPLES-PER-ITERATION-SELF");
+rc::assign(self.samples_per_iteration, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-ACOR-OPTIONS-SAMPLES-PER-ITERATION-VALUE"), "DM-ACOR-OPTIONS-SAMPLES-PER-ITERATION-VALUE");
     });
 }
-// std::uint64_t datamunge::optim::ACOROptions::seed (read)
-extern "C" int dm_acor_options_seed_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::ACOROptions::seed", [&] {
+// datamunge::optim::ACOR::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const -> double
+extern "C" int dm_acor_optimize(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::ACOR::optimize", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::ACOROptions>(self_id, class_k_acor_options, "DM-ACOR-OPTIONS-SEED-SELF");
+auto& self = rc::object<::datamunge::optim::ACOR>(self_id, class_k_acor, "DM-ACOR-OPTIMIZE-SELF");
+auto& a0 = rc::object<::datamunge::optim::ArbitraryFunction>(rc::load<std::uint64_t>((record + 8)), class_k_arbitrary_function, "DM-ACOR-OPTIMIZE-FUNCTION");
+auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 16)), class_v_vector_double, "DM-ACOR-OPTIMIZE-COORDINATES");
+auto& a2 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 24)), class_v_vector_double, "DM-ACOR-OPTIMIZE-LOWER-BOUND");
+auto& a3 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 32)), class_v_vector_double, "DM-ACOR-OPTIMIZE-UPPER-BOUND");
+rc::store<double>((record + 40), static_cast<double>(self.optimize(a0, a1, a2, a3)));
+    });
+}
+// double datamunge::optim::AdaGradOptions::tolerance (write)
+extern "C" int dm_ada_grad_options_tolerance_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::AdaGradOptions::tolerance", [&] {
+auto& self = rc::object<::datamunge::optim::AdaGradOptions>(rc::load<std::uint64_t>(record), class_k_ada_grad_options, "DM-ADA-GRAD-OPTIONS-TOLERANCE-SELF");
+rc::assign(self.tolerance, static_cast<double>(rc::load<double>((record + 8))), "DM-ADA-GRAD-OPTIONS-TOLERANCE-VALUE");
+    });
+}
+// datamunge::optim::AdaDelta::options() const -> const AdaDeltaOptions &
+extern "C" int dm_ada_delta_options(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::AdaDelta::options", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::optim::AdaDelta>(self_id, class_k_ada_delta, "DM-ADA-DELTA-OPTIONS-SELF");
+rc::store<std::uint64_t>((record + 8), rc::borrow<::datamunge::optim::AdaDeltaOptions>(&(self.options()), &resolve_k_ada_delta_options, rc::keep_of(self_id)));
+    });
+}
+// datamunge::optim::AMSGrad::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const -> double
+extern "C" int dm_ams_grad_optimize(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::AMSGrad::optimize", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::optim::AMSGrad>(self_id, class_k_ams_grad, "DM-AMS-GRAD-OPTIMIZE-SELF");
+auto& a0 = rc::object<::datamunge::optim::DifferentiableFunction>(rc::load<std::uint64_t>((record + 8)), class_k_differentiable_function, "DM-AMS-GRAD-OPTIMIZE-FUNCTION");
+auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 16)), class_v_vector_double, "DM-AMS-GRAD-OPTIMIZE-COORDINATES");
+rc::store<double>((record + 24), static_cast<double>(self.optimize(a0, a1)));
+    });
+}
+// std::size_t datamunge::optim::AugmentedLagrangianOptions::max_outer_iterations (write)
+extern "C" int dm_augmented_lagrangian_options_max_outer_iterations_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::AugmentedLagrangianOptions::max_outer_iterations", [&] {
+auto& self = rc::object<::datamunge::optim::AugmentedLagrangianOptions>(rc::load<std::uint64_t>(record), class_k_augmented_lagrangian_options, "DM-AUGMENTED-LAGRANGIAN-OPTIONS-MAX-OUTER-ITERATIONS-SELF");
+rc::assign(self.max_outer_iterations, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-AGMNTD-LAGRANGIAN-OPTIONS-MAX-OUTER-ITERATIONS-VALUE"), "DM-AGMNTD-LAGRANGIAN-OPTIONS-MAX-OUTER-ITERATIONS-VALUE");
+    });
+}
+// std::size_t datamunge::optim::BayesianOptimizationOptions::candidates (read)
+extern "C" int dm_bayesian_optimization_options_candidates_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::BayesianOptimizationOptions::candidates", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::optim::BayesianOptimizationOptions>(self_id, class_k_bayesian_optimization_options, "DM-BAYESIAN-OPTIMIZATION-OPTIONS-CANDIDATES-SELF");
+rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.candidates));
+    });
+}
+// std::vector<double> datamunge::optim::BayesianOptimizationResult::best_values (write)
+extern "C" int dm_bayesian_optimization_result_best_values_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::BayesianOptimizationResult::best_values", [&] {
+auto& self = rc::object<::datamunge::optim::BayesianOptimizationResult>(rc::load<std::uint64_t>(record), class_k_bayesian_optimization_result, "DM-BAYESIAN-OPTIMIZATION-RESULT-BEST-VALUES-SELF");
+rc::assign(self.best_values, rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_double, "DM-BAYESIAN-OPTIMIZATION-RESULT-BEST-VALUES-VALUE"), "DM-BAYESIAN-OPTIMIZATION-RESULT-BEST-VALUES-VALUE");
+    });
+}
+// std::size_t datamunge::optim::ConjugateGradientOptions::max_line_search_trials (write)
+extern "C" int dm_conjugate_gradient_options_max_line_search_trials_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::ConjugateGradientOptions::max_line_search_trials", [&] {
+auto& self = rc::object<::datamunge::optim::ConjugateGradientOptions>(rc::load<std::uint64_t>(record), class_k_conjugate_gradient_options, "DM-CONJUGATE-GRADIENT-OPTIONS-MAX-LINE-SEARCH-TRIALS-SELF");
+rc::assign(self.max_line_search_trials, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-CNJGT-GRADIENT-OPTIONS-MAX-LINE-SEARCH-TRIALS-VALUE"), "DM-CNJGT-GRADIENT-OPTIONS-MAX-LINE-SEARCH-TRIALS-VALUE");
+    });
+}
+// datamunge::optim::CMAES::CMAES(CMAESOptions options = {}) -> CMAES handle
+extern "C" int dm_cmaes_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::CMAES::CMAES", [&] {
+switch (rc::given(record, 0, 1)) {
+case 0: {
+rc::store<std::uint64_t>((record + 12), rc::adopt<::datamunge::optim::CMAES>(std::make_unique<::datamunge::optim::CMAES>(), &resolve_k_cmaes));
+break;
+}
+case 1: {
+auto& a0 = rc::object<::datamunge::optim::CMAESOptions>(rc::load<std::uint64_t>((record + 4)), class_k_cmaes_options, "DM-CMAES-NEW-OPTIONS");
+rc::store<std::uint64_t>((record + 12), rc::adopt<::datamunge::optim::CMAES>(std::make_unique<::datamunge::optim::CMAES>(a0), &resolve_k_cmaes));
+break;
+}
+default: break;
+}
+    });
+}
+// datamunge::optim::CoordinateDescent::options() const -> const CoordinateDescentOptions &
+extern "C" int dm_coordinate_descent_options(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::CoordinateDescent::options", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::optim::CoordinateDescent>(self_id, class_k_coordinate_descent, "DM-COORDINATE-DESCENT-OPTIONS-SELF");
+rc::store<std::uint64_t>((record + 8), rc::borrow<::datamunge::optim::CoordinateDescentOptions>(&(self.options()), &resolve_k_coordinate_descent_options, rc::keep_of(self_id)));
+    });
+}
+// std::uint64_t datamunge::optim::CrossEntropyMethodOptions::seed (write)
+extern "C" int dm_cross_entropy_method_options_seed_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::CrossEntropyMethodOptions::seed", [&] {
+auto& self = rc::object<::datamunge::optim::CrossEntropyMethodOptions>(rc::load<std::uint64_t>(record), class_k_cross_entropy_method_options, "DM-CROSS-ENTROPY-METHOD-OPTIONS-SEED-SELF");
+rc::assign(self.seed, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-CROSS-ENTROPY-METHOD-OPTIONS-SEED-VALUE"), "DM-CROSS-ENTROPY-METHOD-OPTIONS-SEED-VALUE");
+    });
+}
+// std::uint64_t datamunge::optim::CuckooSearchOptions::seed (read)
+extern "C" int dm_cuckoo_search_options_seed_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::CuckooSearchOptions::seed", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::optim::CuckooSearchOptions>(self_id, class_k_cuckoo_search_options, "DM-CUCKOO-SEARCH-OPTIONS-SEED-SELF");
 rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.seed));
     });
 }
-// double datamunge::optim::AdamOptions::beta2 (write)
-extern "C" int dm_adam_options_beta2_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::AdamOptions::beta2", [&] {
-auto& self = rc::object<::datamunge::optim::AdamOptions>(rc::load<std::uint64_t>(record), class_k_adam_options, "DM-ADAM-OPTIONS-BETA2-SELF");
-rc::assign(self.beta2, static_cast<double>(rc::load<double>((record + 8))), "DM-ADAM-OPTIONS-BETA2-VALUE");
+// std::string datamunge::optim::DEOptions::crossover_strategy (read)
+extern "C" int dm_de_options_crossover_strategy_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::DEOptions::crossover_strategy", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::optim::DEOptions>(self_id, class_k_de_options, "DM-DE-OPTIONS-CROSSOVER-STRATEGY-SELF");
+rc::put_text((record + 8), 256, (record + 8) + 256, self.crossover_strategy, "DM-DE-OPTIONS-CROSSOVER-STRATEGY-VALUE");
     });
 }
-// double datamunge::optim::AdaGradOptions::step_size (read)
-extern "C" int dm_ada_grad_options_step_size_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::AdaGradOptions::step_size", [&] {
+// double datamunge::optim::EstimationOfDistributionOptions::initial_std_dev (write)
+extern "C" int dm_estimation_of_distribution_options_initial_std_dev_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::EstimationOfDistributionOptions::initial_std_dev", [&] {
+auto& self = rc::object<::datamunge::optim::EstimationOfDistributionOptions>(rc::load<std::uint64_t>(record), class_k_estimation_of_distribution_options, "DM-ESTIMATION-OF-DISTRIBUTION-OPTIONS-INITIAL-STD-DEV-SELF");
+rc::assign(self.initial_std_dev, static_cast<double>(rc::load<double>((record + 8))), "DM-ESTMTN-OF-DISTRIBUTION-OPTIONS-INITIAL-STD-DEV-VALUE");
+    });
+}
+// std::size_t datamunge::optim::EvolutionStrategyOptions::offspring_size (read)
+extern "C" int dm_evolution_strategy_options_offspring_size_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::EvolutionStrategyOptions::offspring_size", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::AdaGradOptions>(self_id, class_k_ada_grad_options, "DM-ADA-GRAD-OPTIONS-STEP-SIZE-SELF");
+auto& self = rc::object<::datamunge::optim::EvolutionStrategyOptions>(self_id, class_k_evolution_strategy_options, "DM-EVOLUTION-STRATEGY-OPTIONS-OFFSPRING-SIZE-SELF");
+rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.offspring_size));
+    });
+}
+// datamunge::optim::EvolutionStrategy::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const -> double
+extern "C" int dm_evolution_strategy_optimize(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::EvolutionStrategy::optimize", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::optim::EvolutionStrategy>(self_id, class_k_evolution_strategy, "DM-EVOLUTION-STRATEGY-OPTIMIZE-SELF");
+auto& a0 = rc::object<::datamunge::optim::ArbitraryFunction>(rc::load<std::uint64_t>((record + 8)), class_k_arbitrary_function, "DM-EVOLUTION-STRATEGY-OPTIMIZE-FUNCTION");
+auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 16)), class_v_vector_double, "DM-EVOLUTION-STRATEGY-OPTIMIZE-COORDINATES");
+auto& a2 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 24)), class_v_vector_double, "DM-EVOLUTION-STRATEGY-OPTIMIZE-LOWER-BOUND");
+auto& a3 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 32)), class_v_vector_double, "DM-EVOLUTION-STRATEGY-OPTIMIZE-UPPER-BOUND");
+rc::store<double>((record + 40), static_cast<double>(self.optimize(a0, a1, a2, a3)));
+    });
+}
+// std::size_t datamunge::optim::GAOptions::population_size (read)
+extern "C" int dm_ga_options_population_size_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::GAOptions::population_size", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::optim::GAOptions>(self_id, class_k_ga_options, "DM-GA-OPTIONS-POPULATION-SIZE-SELF");
+rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.population_size));
+    });
+}
+// std::size_t datamunge::optim::GAOptions::tournament_size (write)
+extern "C" int dm_ga_options_tournament_size_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::GAOptions::tournament_size", [&] {
+auto& self = rc::object<::datamunge::optim::GAOptions>(rc::load<std::uint64_t>(record), class_k_ga_options, "DM-GA-OPTIONS-TOURNAMENT-SIZE-SELF");
+rc::assign(self.tournament_size, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-GA-OPTIONS-TOURNAMENT-SIZE-VALUE"), "DM-GA-OPTIONS-TOURNAMENT-SIZE-VALUE");
+    });
+}
+// double datamunge::optim::GradientDescentOptions::step_size (read)
+extern "C" int dm_gradient_descent_options_step_size_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::GradientDescentOptions::step_size", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::optim::GradientDescentOptions>(self_id, class_k_gradient_descent_options, "DM-GRADIENT-DESCENT-OPTIONS-STEP-SIZE-SELF");
 rc::store<double>((record + 8), static_cast<double>(self.step_size));
     });
 }
-// double datamunge::optim::AdaDeltaOptions::decay_rate (read)
-extern "C" int dm_ada_delta_options_decay_rate_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::AdaDeltaOptions::decay_rate", [&] {
+// std::size_t datamunge::optim::GreyWolfOptimizerOptions::max_iterations (read)
+extern "C" int dm_grey_wolf_optimizer_options_max_iterations_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::GreyWolfOptimizerOptions::max_iterations", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::AdaDeltaOptions>(self_id, class_k_ada_delta_options, "DM-ADA-DELTA-OPTIONS-DECAY-RATE-SELF");
-rc::store<double>((record + 8), static_cast<double>(self.decay_rate));
-    });
-}
-// double datamunge::optim::AMSGradOptions::beta1 (read)
-extern "C" int dm_ams_grad_options_beta1_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::AMSGradOptions::beta1", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::AMSGradOptions>(self_id, class_k_ams_grad_options, "DM-AMS-GRAD-OPTIONS-BETA1-SELF");
-rc::store<double>((record + 8), static_cast<double>(self.beta1));
-    });
-}
-// std::size_t datamunge::optim::ArtificialBeeColonyOptions::population_size (read)
-extern "C" int dm_artificial_bee_colony_options_population_size_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::ArtificialBeeColonyOptions::population_size", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::ArtificialBeeColonyOptions>(self_id, class_k_artificial_bee_colony_options, "DM-ARTIFICIAL-BEE-COLONY-OPTIONS-POPULATION-SIZE-SELF");
-rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.population_size));
-    });
-}
-// double datamunge::optim::AugmentedLagrangianOptions::step_size (write)
-extern "C" int dm_augmented_lagrangian_options_step_size_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::AugmentedLagrangianOptions::step_size", [&] {
-auto& self = rc::object<::datamunge::optim::AugmentedLagrangianOptions>(rc::load<std::uint64_t>(record), class_k_augmented_lagrangian_options, "DM-AUGMENTED-LAGRANGIAN-OPTIONS-STEP-SIZE-SELF");
-rc::assign(self.step_size, static_cast<double>(rc::load<double>((record + 8))), "DM-AUGMENTED-LAGRANGIAN-OPTIONS-STEP-SIZE-VALUE");
-    });
-}
-// datamunge::optim::BayesianSurrogate::acquisition(const std::vector<double> & point, double incumbent) -> double
-extern "C" int dm_bayesian_surrogate_acquisition(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::BayesianSurrogate::acquisition", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::BayesianSurrogate>(self_id, class_k_bayesian_surrogate, "DM-BAYESIAN-SURROGATE-ACQUISITION-SELF");
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_double, "DM-BAYESIAN-SURROGATE-ACQUISITION-POINT");
-auto a1 = static_cast<double>(rc::load<double>((record + 16)));
-rc::store<double>((record + 24), static_cast<double>(self.acquisition(a0, std::move(a1))));
-    });
-}
-// std::vector<double> datamunge::optim::BayesianOptimizationResult::values (read)
-extern "C" int dm_bayesian_optimization_result_values_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::BayesianOptimizationResult::values", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::BayesianOptimizationResult>(self_id, class_k_bayesian_optimization_result, "DM-BAYESIAN-OPTIMIZATION-RESULT-VALUES-SELF");
-rc::store<std::uint64_t>((record + 8), rc::borrow<std::vector<double>>(&(self.values), &resolve_v_vector_double, rc::keep_of(self_id)));
-    });
-}
-// double datamunge::optim::ConjugateGradientOptions::armijo_c1 (read)
-extern "C" int dm_conjugate_gradient_options_armijo_c1_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::ConjugateGradientOptions::armijo_c1", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::ConjugateGradientOptions>(self_id, class_k_conjugate_gradient_options, "DM-CONJUGATE-GRADIENT-OPTIONS-ARMIJO-C1-SELF");
-rc::store<double>((record + 8), static_cast<double>(self.armijo_c1));
-    });
-}
-// std::size_t datamunge::optim::CMAESOptions::population_size (write)
-extern "C" int dm_cmaes_options_population_size_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::CMAESOptions::population_size", [&] {
-auto& self = rc::object<::datamunge::optim::CMAESOptions>(rc::load<std::uint64_t>(record), class_k_cmaes_options, "DM-CMAES-OPTIONS-POPULATION-SIZE-SELF");
-rc::assign(self.population_size, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-CMAES-OPTIONS-POPULATION-SIZE-VALUE"), "DM-CMAES-OPTIONS-POPULATION-SIZE-VALUE");
-    });
-}
-// std::size_t datamunge::optim::CoordinateDescentOptions::max_iterations (write)
-extern "C" int dm_coordinate_descent_options_max_iterations_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::CoordinateDescentOptions::max_iterations", [&] {
-auto& self = rc::object<::datamunge::optim::CoordinateDescentOptions>(rc::load<std::uint64_t>(record), class_k_coordinate_descent_options, "DM-COORDINATE-DESCENT-OPTIONS-MAX-ITERATIONS-SELF");
-rc::assign(self.max_iterations, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-COORDINATE-DESCENT-OPTIONS-MAX-ITERATIONS-VALUE"), "DM-COORDINATE-DESCENT-OPTIONS-MAX-ITERATIONS-VALUE");
-    });
-}
-// double datamunge::optim::CrossEntropyMethodOptions::smoothing (write)
-extern "C" int dm_cross_entropy_method_options_smoothing_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::CrossEntropyMethodOptions::smoothing", [&] {
-auto& self = rc::object<::datamunge::optim::CrossEntropyMethodOptions>(rc::load<std::uint64_t>(record), class_k_cross_entropy_method_options, "DM-CROSS-ENTROPY-METHOD-OPTIONS-SMOOTHING-SELF");
-rc::assign(self.smoothing, static_cast<double>(rc::load<double>((record + 8))), "DM-CROSS-ENTROPY-METHOD-OPTIONS-SMOOTHING-VALUE");
-    });
-}
-// double datamunge::optim::CuckooSearchOptions::discovery_rate (write)
-extern "C" int dm_cuckoo_search_options_discovery_rate_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::CuckooSearchOptions::discovery_rate", [&] {
-auto& self = rc::object<::datamunge::optim::CuckooSearchOptions>(rc::load<std::uint64_t>(record), class_k_cuckoo_search_options, "DM-CUCKOO-SEARCH-OPTIONS-DISCOVERY-RATE-SELF");
-rc::assign(self.discovery_rate, static_cast<double>(rc::load<double>((record + 8))), "DM-CUCKOO-SEARCH-OPTIONS-DISCOVERY-RATE-VALUE");
-    });
-}
-// std::size_t datamunge::optim::DEOptions::population_size (read)
-extern "C" int dm_de_options_population_size_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::DEOptions::population_size", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::DEOptions>(self_id, class_k_de_options, "DM-DE-OPTIONS-POPULATION-SIZE-SELF");
-rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.population_size));
-    });
-}
-// std::string datamunge::optim::DEOptions::crossover_strategy (write)
-extern "C" int dm_de_options_crossover_strategy_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::DEOptions::crossover_strategy", [&] {
-auto& self = rc::object<::datamunge::optim::DEOptions>(rc::load<std::uint64_t>(record), class_k_de_options, "DM-DE-OPTIONS-CROSSOVER-STRATEGY-SELF");
-rc::assign(self.crossover_strategy, rc::text((record + 8), 256, (record + 8) + 256, "DM-DE-OPTIONS-CROSSOVER-STRATEGY-VALUE"), "DM-DE-OPTIONS-CROSSOVER-STRATEGY-VALUE");
-    });
-}
-// std::size_t datamunge::optim::EstimationOfDistributionOptions::max_generations (write)
-extern "C" int dm_estimation_of_distribution_options_max_generations_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::EstimationOfDistributionOptions::max_generations", [&] {
-auto& self = rc::object<::datamunge::optim::EstimationOfDistributionOptions>(rc::load<std::uint64_t>(record), class_k_estimation_of_distribution_options, "DM-ESTIMATION-OF-DISTRIBUTION-OPTIONS-MAX-GENERATIONS-SELF");
-rc::assign(self.max_generations, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-ESTMTN-OF-DISTRIBUTION-OPTIONS-MAX-GENERATIONS-VALUE"), "DM-ESTMTN-OF-DISTRIBUTION-OPTIONS-MAX-GENERATIONS-VALUE");
-    });
-}
-// std::size_t datamunge::optim::EvolutionStrategyOptions::max_generations (read)
-extern "C" int dm_evolution_strategy_options_max_generations_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::EvolutionStrategyOptions::max_generations", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::EvolutionStrategyOptions>(self_id, class_k_evolution_strategy_options, "DM-EVOLUTION-STRATEGY-OPTIONS-MAX-GENERATIONS-SELF");
-rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.max_generations));
-    });
-}
-// double datamunge::optim::FireflyAlgorithmOptions::attractiveness_at_zero (write)
-extern "C" int dm_firefly_algorithm_options_attractiveness_at_zero_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::FireflyAlgorithmOptions::attractiveness_at_zero", [&] {
-auto& self = rc::object<::datamunge::optim::FireflyAlgorithmOptions>(rc::load<std::uint64_t>(record), class_k_firefly_algorithm_options, "DM-FIREFLY-ALGORITHM-OPTIONS-ATTRACTIVENESS-AT-ZERO-SELF");
-rc::assign(self.attractiveness_at_zero, static_cast<double>(rc::load<double>((record + 8))), "DM-FRFLY-ALGORITHM-OPTIONS-ATTRACTIVENESS-AT-ZERO-VALUE");
-    });
-}
-// datamunge::optim::FireflyAlgorithm::options() const -> const FireflyAlgorithmOptions &
-extern "C" int dm_firefly_algorithm_options(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::FireflyAlgorithm::options", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::FireflyAlgorithm>(self_id, class_k_firefly_algorithm, "DM-FIREFLY-ALGORITHM-OPTIONS-SELF");
-rc::store<std::uint64_t>((record + 8), rc::borrow<::datamunge::optim::FireflyAlgorithmOptions>(&(self.options()), &resolve_k_firefly_algorithm_options, rc::keep_of(self_id)));
-    });
-}
-// double datamunge::optim::GAOptions::mutation_rate (read)
-extern "C" int dm_ga_options_mutation_rate_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::GAOptions::mutation_rate", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::GAOptions>(self_id, class_k_ga_options, "DM-GA-OPTIONS-MUTATION-RATE-SELF");
-rc::store<double>((record + 8), static_cast<double>(self.mutation_rate));
-    });
-}
-// bool datamunge::optim::GAOptions::elitism (write)
-extern "C" int dm_ga_options_elitism_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::GAOptions::elitism", [&] {
-auto& self = rc::object<::datamunge::optim::GAOptions>(rc::load<std::uint64_t>(record), class_k_ga_options, "DM-GA-OPTIONS-ELITISM-SELF");
-rc::assign(self.elitism, rc::boolean(rc::load<std::uint8_t>((record + 8)), "DM-GA-OPTIONS-ELITISM-VALUE"), "DM-GA-OPTIONS-ELITISM-VALUE");
-    });
-}
-// std::size_t datamunge::optim::GradientDescentOptions::max_iterations (write)
-extern "C" int dm_gradient_descent_options_max_iterations_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::GradientDescentOptions::max_iterations", [&] {
-auto& self = rc::object<::datamunge::optim::GradientDescentOptions>(rc::load<std::uint64_t>(record), class_k_gradient_descent_options, "DM-GRADIENT-DESCENT-OPTIONS-MAX-ITERATIONS-SELF");
-rc::assign(self.max_iterations, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-GRADIENT-DESCENT-OPTIONS-MAX-ITERATIONS-VALUE"), "DM-GRADIENT-DESCENT-OPTIONS-MAX-ITERATIONS-VALUE");
-    });
-}
-// datamunge::optim::HarmonySearchOptions::HarmonySearchOptions() -> HARMONY-SEARCH-OPTIONS handle
-extern "C" int dm_harmony_search_options_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::HarmonySearchOptions::HarmonySearchOptions", [&] {
-rc::store<std::uint64_t>(record, rc::adopt<::datamunge::optim::HarmonySearchOptions>(std::make_unique<::datamunge::optim::HarmonySearchOptions>(), &resolve_k_harmony_search_options));
-    });
-}
-// double datamunge::optim::HarmonySearchOptions::tolerance (write)
-extern "C" int dm_harmony_search_options_tolerance_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::HarmonySearchOptions::tolerance", [&] {
-auto& self = rc::object<::datamunge::optim::HarmonySearchOptions>(rc::load<std::uint64_t>(record), class_k_harmony_search_options, "DM-HARMONY-SEARCH-OPTIONS-TOLERANCE-SELF");
-rc::assign(self.tolerance, static_cast<double>(rc::load<double>((record + 8))), "DM-HARMONY-SEARCH-OPTIONS-TOLERANCE-VALUE");
-    });
-}
-// std::size_t datamunge::optim::InteriorPointOptions::max_outer_iterations (write)
-extern "C" int dm_interior_point_options_max_outer_iterations_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::InteriorPointOptions::max_outer_iterations", [&] {
-auto& self = rc::object<::datamunge::optim::InteriorPointOptions>(rc::load<std::uint64_t>(record), class_k_interior_point_options, "DM-INTERIOR-POINT-OPTIONS-MAX-OUTER-ITERATIONS-SELF");
-rc::assign(self.max_outer_iterations, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-INTERIOR-POINT-OPTIONS-MAX-OUTER-ITERATIONS-VALUE"), "DM-INTERIOR-POINT-OPTIONS-MAX-OUTER-ITERATIONS-VALUE");
-    });
-}
-// datamunge::optim::GaussianProcessSurrogateOptions::GaussianProcessSurrogateOptions() -> GAUSSIAN-PROCESS-SURROGATE-OPTIONS handle
-extern "C" int dm_gaussian_process_surrogate_options_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::GaussianProcessSurrogateOptions::GaussianProcessSurrogateOptions", [&] {
-rc::store<std::uint64_t>(record, rc::adopt<::datamunge::optim::GaussianProcessSurrogateOptions>(std::make_unique<::datamunge::optim::GaussianProcessSurrogateOptions>(), &resolve_k_gaussian_process_surrogate_options));
-    });
-}
-// double datamunge::optim::GaussianProcessSurrogateOptions::max_length_scale (read)
-extern "C" int dm_gaussian_process_surrogate_options_max_length_scale_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::GaussianProcessSurrogateOptions::max_length_scale", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::GaussianProcessSurrogateOptions>(self_id, class_k_gaussian_process_surrogate_options, "DM-GAUSSIAN-PROCESS-SURROGATE-OPTIONS-MAX-LENGTH-SCALE-SELF");
-rc::store<double>((record + 8), static_cast<double>(self.max_length_scale));
-    });
-}
-// datamunge::optim::RBFGaussianProcessSurrogate::acquisition(const std::vector<double> & point, double incumbent) -> double (C++ method)
-extern "C" int dm_rbf_gaussian_process_surrogate_acquisition_base(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::RBFGaussianProcessSurrogate::acquisition (C++ method)", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::RBFGaussianProcessSurrogate>(self_id, class_k_rbf_gaussian_process_surrogate, "DM-RBF-GAUSSIAN-PROCESS-SURROGATE-ACQUISITION-SELF");
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_double, "DM-RBF-GAUSSIAN-PROCESS-SURROGATE-ACQUISITION-POINT");
-auto a1 = static_cast<double>(rc::load<double>((record + 16)));
-rc::store<double>((record + 24), static_cast<double>(self.datamunge::optim::RBFGaussianProcessSurrogate::acquisition(a0, std::move(a1))));
-    });
-}
-// std::size_t datamunge::optim::LBFGSOptions::history_size (write)
-extern "C" int dm_lbfgs_options_history_size_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::LBFGSOptions::history_size", [&] {
-auto& self = rc::object<::datamunge::optim::LBFGSOptions>(rc::load<std::uint64_t>(record), class_k_lbfgs_options, "DM-LBFGS-OPTIONS-HISTORY-SIZE-SELF");
-rc::assign(self.history_size, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-LBFGS-OPTIONS-HISTORY-SIZE-VALUE"), "DM-LBFGS-OPTIONS-HISTORY-SIZE-VALUE");
-    });
-}
-// datamunge::optim::LevenbergMarquardt::options() const -> const LevenbergMarquardtOptions &
-extern "C" int dm_levenberg_marquardt_options(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::LevenbergMarquardt::options", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::LevenbergMarquardt>(self_id, class_k_levenberg_marquardt, "DM-LEVENBERG-MARQUARDT-OPTIONS-SELF");
-rc::store<std::uint64_t>((record + 8), rc::borrow<::datamunge::optim::LevenbergMarquardtOptions>(&(self.options()), &resolve_k_levenberg_marquardt_options, rc::keep_of(self_id)));
-    });
-}
-// double datamunge::optim::NelderMeadOptions::tolerance (write)
-extern "C" int dm_nelder_mead_options_tolerance_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::NelderMeadOptions::tolerance", [&] {
-auto& self = rc::object<::datamunge::optim::NelderMeadOptions>(rc::load<std::uint64_t>(record), class_k_nelder_mead_options, "DM-NELDER-MEAD-OPTIONS-TOLERANCE-SELF");
-rc::assign(self.tolerance, static_cast<double>(rc::load<double>((record + 8))), "DM-NELDER-MEAD-OPTIONS-TOLERANCE-VALUE");
-    });
-}
-// datamunge::optim::NesterovAcceleratedGradient::options() const -> const NesterovAcceleratedGradientOptions &
-extern "C" int dm_nesterov_accelerated_gradient_options(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::NesterovAcceleratedGradient::options", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::NesterovAcceleratedGradient>(self_id, class_k_nesterov_accelerated_gradient, "DM-NESTEROV-ACCELERATED-GRADIENT-OPTIONS-SELF");
-rc::store<std::uint64_t>((record + 8), rc::borrow<::datamunge::optim::NesterovAcceleratedGradientOptions>(&(self.options()), &resolve_k_nesterov_accelerated_gradient_options, rc::keep_of(self_id)));
-    });
-}
-// datamunge::optim::Nadam::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const -> double
-extern "C" int dm_nadam_optimize(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::Nadam::optimize", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::Nadam>(self_id, class_k_nadam, "DM-NADAM-OPTIMIZE-SELF");
-auto& a0 = rc::object<::datamunge::optim::DifferentiableFunction>(rc::load<std::uint64_t>((record + 8)), class_k_differentiable_function, "DM-NADAM-OPTIMIZE-FUNCTION");
-auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 16)), class_v_vector_double, "DM-NADAM-OPTIMIZE-COORDINATES");
-rc::store<double>((record + 24), static_cast<double>(self.optimize(a0, a1)));
-    });
-}
-// std::uint64_t datamunge::optim::ParallelTemperingOptions::seed (write)
-extern "C" int dm_parallel_tempering_options_seed_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::ParallelTemperingOptions::seed", [&] {
-auto& self = rc::object<::datamunge::optim::ParallelTemperingOptions>(rc::load<std::uint64_t>(record), class_k_parallel_tempering_options, "DM-PARALLEL-TEMPERING-OPTIONS-SEED-SELF");
-rc::assign(self.seed, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-PARALLEL-TEMPERING-OPTIONS-SEED-VALUE"), "DM-PARALLEL-TEMPERING-OPTIONS-SEED-VALUE");
-    });
-}
-// std::string datamunge::optim::PSOOptions::topology (read)
-extern "C" int dm_pso_options_topology_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::PSOOptions::topology", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::PSOOptions>(self_id, class_k_pso_options, "DM-PSO-OPTIONS-TOPOLOGY-SELF");
-rc::put_text((record + 8), 256, (record + 8) + 256, self.topology, "DM-PSO-OPTIONS-TOPOLOGY-VALUE");
-    });
-}
-// datamunge::optim::ProximalGradientOptions::ProximalGradientOptions() -> PROXIMAL-GRADIENT-OPTIONS handle
-extern "C" int dm_proximal_gradient_options_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::ProximalGradientOptions::ProximalGradientOptions", [&] {
-rc::store<std::uint64_t>(record, rc::adopt<::datamunge::optim::ProximalGradientOptions>(std::make_unique<::datamunge::optim::ProximalGradientOptions>(), &resolve_k_proximal_gradient_options));
-    });
-}
-// double datamunge::optim::RandomizedBlockCoordinateDescentOptions::step_size (write)
-extern "C" int dm_rndmzd_block_coordinate_descent_options_step_size_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::RandomizedBlockCoordinateDescentOptions::step_size", [&] {
-auto& self = rc::object<::datamunge::optim::RandomizedBlockCoordinateDescentOptions>(rc::load<std::uint64_t>(record), class_k_randomized_block_coordinate_descent_options, "DM-RNDMZD-BLOCK-COORDINATE-DESCENT-OPTIONS-STEP-SIZE-SELF");
-rc::assign(self.step_size, static_cast<double>(rc::load<double>((record + 8))), "DM-RNDMZD-BLCK-CRDNT-DESCENT-OPTIONS-STEP-SIZE-VALUE");
-    });
-}
-// datamunge::optim::RandomizedBlockCoordinateDescent::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const -> double
-extern "C" int dm_randomized_block_coordinate_descent_optimize(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::RandomizedBlockCoordinateDescent::optimize", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::RandomizedBlockCoordinateDescent>(self_id, class_k_randomized_block_coordinate_descent, "DM-RANDOMIZED-BLOCK-COORDINATE-DESCENT-OPTIMIZE-SELF");
-auto& a0 = rc::object<::datamunge::optim::DifferentiableFunction>(rc::load<std::uint64_t>((record + 8)), class_k_differentiable_function, "DM-RNDMZD-BLOCK-COORDINATE-DESCENT-OPTIMIZE-FUNCTION");
-auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 16)), class_v_vector_double, "DM-RNDMZD-BLOCK-COORDINATE-DESCENT-OPTIMIZE-COORDINATES");
-rc::store<double>((record + 24), static_cast<double>(self.optimize(a0, a1)));
-    });
-}
-// bool datamunge::optim::SGDOptions::shuffle (write)
-extern "C" int dm_sgd_options_shuffle_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::SGDOptions::shuffle", [&] {
-auto& self = rc::object<::datamunge::optim::SGDOptions>(rc::load<std::uint64_t>(record), class_k_sgd_options, "DM-SGD-OPTIONS-SHUFFLE-SELF");
-rc::assign(self.shuffle, rc::boolean(rc::load<std::uint8_t>((record + 8)), "DM-SGD-OPTIONS-SHUFFLE-VALUE"), "DM-SGD-OPTIONS-SHUFFLE-VALUE");
-    });
-}
-// datamunge::optim::SimulatedAnnealing::SimulatedAnnealing(SimulatedAnnealingOptions options = {}) -> SIMULATED-ANNEALING handle
-extern "C" int dm_simulated_annealing_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::SimulatedAnnealing::SimulatedAnnealing", [&] {
-switch (rc::given(record, 0, 1)) {
-case 0: {
-rc::store<std::uint64_t>((record + 12), rc::adopt<::datamunge::optim::SimulatedAnnealing>(std::make_unique<::datamunge::optim::SimulatedAnnealing>(), &resolve_k_simulated_annealing));
-break;
-}
-case 1: {
-auto& a0 = rc::object<::datamunge::optim::SimulatedAnnealingOptions>(rc::load<std::uint64_t>((record + 4)), class_k_simulated_annealing_options, "DM-SIMULATED-ANNEALING-NEW-OPTIONS");
-rc::store<std::uint64_t>((record + 12), rc::adopt<::datamunge::optim::SimulatedAnnealing>(std::make_unique<::datamunge::optim::SimulatedAnnealing>(a0), &resolve_k_simulated_annealing));
-break;
-}
-default: break;
-}
-    });
-}
-// std::uint64_t datamunge::optim::SVRGOptions::seed (read)
-extern "C" int dm_svrg_options_seed_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::SVRGOptions::seed", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::SVRGOptions>(self_id, class_k_svrg_options, "DM-SVRG-OPTIONS-SEED-SELF");
-rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.seed));
-    });
-}
-// datamunge::optim::SQP::SQP(SQPOptions options = {}) -> SQP handle
-extern "C" int dm_sqp_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::SQP::SQP", [&] {
-switch (rc::given(record, 0, 1)) {
-case 0: {
-rc::store<std::uint64_t>((record + 12), rc::adopt<::datamunge::optim::SQP>(std::make_unique<::datamunge::optim::SQP>(), &resolve_k_sqp));
-break;
-}
-case 1: {
-auto& a0 = rc::object<::datamunge::optim::SQPOptions>(rc::load<std::uint64_t>((record + 4)), class_k_sqp_options, "DM-SQP-NEW-OPTIONS");
-rc::store<std::uint64_t>((record + 12), rc::adopt<::datamunge::optim::SQP>(std::make_unique<::datamunge::optim::SQP>(a0), &resolve_k_sqp));
-break;
-}
-default: break;
-}
-    });
-}
-// std::size_t datamunge::optim::WhaleOptimizationOptions::max_iterations (read)
-extern "C" int dm_whale_optimization_options_max_iterations_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::optim::WhaleOptimizationOptions::max_iterations", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::optim::WhaleOptimizationOptions>(self_id, class_k_whale_optimization_options, "DM-WHALE-OPTIMIZATION-OPTIONS-MAX-ITERATIONS-SELF");
+auto& self = rc::object<::datamunge::optim::GreyWolfOptimizerOptions>(self_id, class_k_grey_wolf_optimizer_options, "DM-GREY-WOLF-OPTIMIZER-OPTIONS-MAX-ITERATIONS-SELF");
 rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.max_iterations));
     });
 }
-// double datamunge::stats::HypothesisTestResult::parameter1 (write)
-extern "C" int dm_hypothesis_test_result_parameter1_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::stats::HypothesisTestResult::parameter1", [&] {
-auto& self = rc::object<::datamunge::stats::HypothesisTestResult>(rc::load<std::uint64_t>(record), class_k_hypothesis_test_result, "DM-HYPOTHESIS-TEST-RESULT-PARAMETER1-SELF");
-rc::assign(self.parameter1, static_cast<double>(rc::load<double>((record + 8))), "DM-HYPOTHESIS-TEST-RESULT-PARAMETER1-VALUE");
-    });
-}
-// Alternative datamunge::stats::HypothesisTestResult::alternative (read)
-extern "C" int dm_hypothesis_test_result_alternative_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::stats::HypothesisTestResult::alternative", [&] {
+// double datamunge::optim::HarmonySearchOptions::pitch_adjustment_rate (read)
+extern "C" int dm_harmony_search_options_pitch_adjustment_rate_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::HarmonySearchOptions::pitch_adjustment_rate", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::stats::HypothesisTestResult>(self_id, class_k_hypothesis_test_result, "DM-HYPOTHESIS-TEST-RESULT-ALTERNATIVE-SELF");
-rc::store<std::int32_t>((record + 8), static_cast<std::int32_t>(self.alternative));
+auto& self = rc::object<::datamunge::optim::HarmonySearchOptions>(self_id, class_k_harmony_search_options, "DM-HARMONY-SEARCH-OPTIONS-PITCH-ADJUSTMENT-RATE-SELF");
+rc::store<double>((record + 8), static_cast<double>(self.pitch_adjustment_rate));
     });
 }
-// double datamunge::stats::GamesHowellComparison::difference (read)
-extern "C" int dm_games_howell_comparison_difference_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::stats::GamesHowellComparison::difference", [&] {
+// double datamunge::optim::InteriorPointOptions::step_size (read)
+extern "C" int dm_interior_point_options_step_size_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::InteriorPointOptions::step_size", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::stats::GamesHowellComparison>(self_id, class_k_games_howell_comparison, "DM-GAMES-HOWELL-COMPARISON-DIFFERENCE-SELF");
-rc::store<double>((record + 8), static_cast<double>(self.difference));
+auto& self = rc::object<::datamunge::optim::InteriorPointOptions>(self_id, class_k_interior_point_options, "DM-INTERIOR-POINT-OPTIONS-STEP-SIZE-SELF");
+rc::store<double>((record + 8), static_cast<double>(self.step_size));
     });
 }
-// std::size_t datamunge::stats::DunnComparison::group2 (write)
-extern "C" int dm_dunn_comparison_group2_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::stats::DunnComparison::group2", [&] {
-auto& self = rc::object<::datamunge::stats::DunnComparison>(rc::load<std::uint64_t>(record), class_k_dunn_comparison, "DM-DUNN-COMPARISON-GROUP2-SELF");
-rc::assign(self.group2, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-DUNN-COMPARISON-GROUP2-VALUE"), "DM-DUNN-COMPARISON-GROUP2-VALUE");
+// datamunge::optim::SurrogatePrediction::SurrogatePrediction() -> SURROGATE-PREDICTION handle
+extern "C" int dm_surrogate_prediction_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::SurrogatePrediction::SurrogatePrediction", [&] {
+rc::store<std::uint64_t>(record, rc::adopt<::datamunge::optim::SurrogatePrediction>(std::make_unique<::datamunge::optim::SurrogatePrediction>(), &resolve_k_surrogate_prediction));
     });
 }
-// std::size_t datamunge::stats::ARIMAOptions::seasonal_p (read)
-extern "C" int dm_arima_options_seasonal_p_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::stats::ARIMAOptions::seasonal_p", [&] {
+// double datamunge::optim::GaussianProcessSurrogateOptions::length_scale (write)
+extern "C" int dm_gaussian_process_surrogate_options_length_scale_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::GaussianProcessSurrogateOptions::length_scale", [&] {
+auto& self = rc::object<::datamunge::optim::GaussianProcessSurrogateOptions>(rc::load<std::uint64_t>(record), class_k_gaussian_process_surrogate_options, "DM-GAUSSIAN-PROCESS-SURROGATE-OPTIONS-LENGTH-SCALE-SELF");
+rc::assign(self.length_scale, static_cast<double>(rc::load<double>((record + 8))), "DM-GSSN-PROCESS-SURROGATE-OPTIONS-LENGTH-SCALE-VALUE");
+    });
+}
+// Acquisition datamunge::optim::GaussianProcessSurrogateOptions::acquisition (write)
+extern "C" int dm_gaussian_process_surrogate_options_acquisition_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::GaussianProcessSurrogateOptions::acquisition", [&] {
+auto& self = rc::object<::datamunge::optim::GaussianProcessSurrogateOptions>(rc::load<std::uint64_t>(record), class_k_gaussian_process_surrogate_options, "DM-GAUSSIAN-PROCESS-SURROGATE-OPTIONS-ACQUISITION-SELF");
+rc::assign(self.acquisition, enum_acquisition(rc::load<std::int32_t>((record + 8)), "DM-GAUSSIAN-PROCESS-SURROGATE-OPTIONS-ACQUISITION-VALUE"), "DM-GAUSSIAN-PROCESS-SURROGATE-OPTIONS-ACQUISITION-VALUE");
+    });
+}
+// datamunge::optim::RBFGaussianProcessSurrogate::prior_mean() const -> double
+extern "C" int dm_rbf_gaussian_process_surrogate_prior_mean(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::RBFGaussianProcessSurrogate::prior_mean", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::stats::ARIMAOptions>(self_id, class_k_arima_options, "DM-ARIMA-OPTIONS-SEASONAL-P-SELF");
-rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.seasonal_p));
+auto& self = rc::object<::datamunge::optim::RBFGaussianProcessSurrogate>(self_id, class_k_rbf_gaussian_process_surrogate, "DM-RBF-GAUSSIAN-PROCESS-SURROGATE-PRIOR-MEAN-SELF");
+rc::store<double>((record + 8), static_cast<double>(self.prior_mean()));
     });
 }
-// double datamunge::stats::ARIMAOptions::coefficient_bound (write)
-extern "C" int dm_arima_options_coefficient_bound_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::stats::ARIMAOptions::coefficient_bound", [&] {
-auto& self = rc::object<::datamunge::stats::ARIMAOptions>(rc::load<std::uint64_t>(record), class_k_arima_options, "DM-ARIMA-OPTIONS-COEFFICIENT-BOUND-SELF");
-rc::assign(self.coefficient_bound, static_cast<double>(rc::load<double>((record + 8))), "DM-ARIMA-OPTIONS-COEFFICIENT-BOUND-VALUE");
+// double datamunge::optim::LBFGSOptions::armijo_c1 (write)
+extern "C" int dm_lbfgs_options_armijo_c1_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::LBFGSOptions::armijo_c1", [&] {
+auto& self = rc::object<::datamunge::optim::LBFGSOptions>(rc::load<std::uint64_t>(record), class_k_lbfgs_options, "DM-LBFGS-OPTIONS-ARMIJO-C1-SELF");
+rc::assign(self.armijo_c1, static_cast<double>(rc::load<double>((record + 8))), "DM-LBFGS-OPTIONS-ARMIJO-C1-VALUE");
     });
 }
-// datamunge::stats::ARIMA::residuals() const -> const std::vector<double> &
-extern "C" int dm_arima_residuals(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::stats::ARIMA::residuals", [&] {
+// double datamunge::optim::LevenbergMarquardtOptions::tolerance (read)
+extern "C" int dm_levenberg_marquardt_options_tolerance_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::LevenbergMarquardtOptions::tolerance", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::stats::ARIMA>(self_id, class_k_arima, "DM-ARIMA-RESIDUALS-SELF");
-rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.residuals()), &resolve_v_vector_double));
+auto& self = rc::object<::datamunge::optim::LevenbergMarquardtOptions>(self_id, class_k_levenberg_marquardt_options, "DM-LEVENBERG-MARQUARDT-OPTIONS-TOLERANCE-SELF");
+rc::store<double>((record + 8), static_cast<double>(self.tolerance));
     });
 }
-// long long datamunge::stats::KendallTau::ties_xy (write)
-extern "C" int dm_kendall_tau_ties_xy_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::stats::KendallTau::ties_xy", [&] {
-auto& self = rc::object<::datamunge::stats::KendallTau>(rc::load<std::uint64_t>(record), class_k_kendall_tau, "DM-KENDALL-TAU-TIES-XY-SELF");
-rc::assign(self.ties_xy, rc::integer<long long>(rc::load<std::int64_t>((record + 8)), "DM-KENDALL-TAU-TIES-XY-VALUE"), "DM-KENDALL-TAU-TIES-XY-VALUE");
+// double datamunge::optim::NelderMeadOptions::contraction (write)
+extern "C" int dm_nelder_mead_options_contraction_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::NelderMeadOptions::contraction", [&] {
+auto& self = rc::object<::datamunge::optim::NelderMeadOptions>(rc::load<std::uint64_t>(record), class_k_nelder_mead_options, "DM-NELDER-MEAD-OPTIONS-CONTRACTION-SELF");
+rc::assign(self.contraction, static_cast<double>(rc::load<double>((record + 8))), "DM-NELDER-MEAD-OPTIONS-CONTRACTION-VALUE");
     });
 }
-// double datamunge::stats::ExponentialSmoothingOptions::gamma (read)
-extern "C" int dm_exponential_smoothing_options_gamma_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::stats::ExponentialSmoothingOptions::gamma", [&] {
+// double datamunge::optim::NesterovAcceleratedGradientOptions::tolerance (write)
+extern "C" int dm_nesterov_accelerated_gradient_options_tolerance_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::NesterovAcceleratedGradientOptions::tolerance", [&] {
+auto& self = rc::object<::datamunge::optim::NesterovAcceleratedGradientOptions>(rc::load<std::uint64_t>(record), class_k_nesterov_accelerated_gradient_options, "DM-NESTEROV-ACCELERATED-GRADIENT-OPTIONS-TOLERANCE-SELF");
+rc::assign(self.tolerance, static_cast<double>(rc::load<double>((record + 8))), "DM-NSTRV-ACCELERATED-GRADIENT-OPTIONS-TOLERANCE-VALUE");
+    });
+}
+// double datamunge::optim::NadamOptions::tolerance (write)
+extern "C" int dm_nadam_options_tolerance_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::NadamOptions::tolerance", [&] {
+auto& self = rc::object<::datamunge::optim::NadamOptions>(rc::load<std::uint64_t>(record), class_k_nadam_options, "DM-NADAM-OPTIONS-TOLERANCE-SELF");
+rc::assign(self.tolerance, static_cast<double>(rc::load<double>((record + 8))), "DM-NADAM-OPTIONS-TOLERANCE-VALUE");
+    });
+}
+// datamunge::optim::ParallelTemperingOptions::ParallelTemperingOptions() -> PARALLEL-TEMPERING-OPTIONS handle
+extern "C" int dm_parallel_tempering_options_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::ParallelTemperingOptions::ParallelTemperingOptions", [&] {
+rc::store<std::uint64_t>(record, rc::adopt<::datamunge::optim::ParallelTemperingOptions>(std::make_unique<::datamunge::optim::ParallelTemperingOptions>(), &resolve_k_parallel_tempering_options));
+    });
+}
+// std::size_t datamunge::optim::ParallelTemperingOptions::max_sweeps (write)
+extern "C" int dm_parallel_tempering_options_max_sweeps_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::ParallelTemperingOptions::max_sweeps", [&] {
+auto& self = rc::object<::datamunge::optim::ParallelTemperingOptions>(rc::load<std::uint64_t>(record), class_k_parallel_tempering_options, "DM-PARALLEL-TEMPERING-OPTIONS-MAX-SWEEPS-SELF");
+rc::assign(self.max_sweeps, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-PARALLEL-TEMPERING-OPTIONS-MAX-SWEEPS-VALUE"), "DM-PARALLEL-TEMPERING-OPTIONS-MAX-SWEEPS-VALUE");
+    });
+}
+// std::vector<std::vector<std::size_t>> datamunge::optim::TemperingHistory::replica (read)
+extern "C" int dm_tempering_history_replica_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::TemperingHistory::replica", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::stats::ExponentialSmoothingOptions>(self_id, class_k_exponential_smoothing_options, "DM-EXPONENTIAL-SMOOTHING-OPTIONS-GAMMA-SELF");
-rc::store<double>((record + 8), static_cast<double>(self.gamma));
+auto& self = rc::object<::datamunge::optim::TemperingHistory>(self_id, class_k_tempering_history, "DM-TEMPERING-HISTORY-REPLICA-SELF");
+rc::store<std::uint64_t>((record + 8), rc::borrow<std::vector<std::vector<unsigned long>>>(&(self.replica), &resolve_v_vector_vector_ulong, rc::keep_of(self_id)));
     });
 }
-// datamunge::stats::ExponentialSmoothing::phi() const -> double
-extern "C" int dm_exponential_smoothing_phi(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::stats::ExponentialSmoothing::phi", [&] {
+// double datamunge::optim::PSOOptions::inertia_weight (write)
+extern "C" int dm_pso_options_inertia_weight_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::PSOOptions::inertia_weight", [&] {
+auto& self = rc::object<::datamunge::optim::PSOOptions>(rc::load<std::uint64_t>(record), class_k_pso_options, "DM-PSO-OPTIONS-INERTIA-WEIGHT-SELF");
+rc::assign(self.inertia_weight, static_cast<double>(rc::load<double>((record + 8))), "DM-PSO-OPTIONS-INERTIA-WEIGHT-VALUE");
+    });
+}
+// double datamunge::optim::PSOOptions::tolerance (write)
+extern "C" int dm_pso_options_tolerance_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::PSOOptions::tolerance", [&] {
+auto& self = rc::object<::datamunge::optim::PSOOptions>(rc::load<std::uint64_t>(record), class_k_pso_options, "DM-PSO-OPTIONS-TOLERANCE-SELF");
+rc::assign(self.tolerance, static_cast<double>(rc::load<double>((record + 8))), "DM-PSO-OPTIONS-TOLERANCE-VALUE");
+    });
+}
+// datamunge::optim::RandomizedBlockCoordinateDescentOptions::RandomizedBlockCoordinateDescentOptions() -> RANDOMIZED-BLOCK-COORDINATE-DESCENT-OPTIONS handle
+extern "C" int dm_randomized_block_coordinate_descent_options_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::RandomizedBlockCoordinateDescentOptions::RandomizedBlockCoordinateDescentOptions", [&] {
+rc::store<std::uint64_t>(record, rc::adopt<::datamunge::optim::RandomizedBlockCoordinateDescentOptions>(std::make_unique<::datamunge::optim::RandomizedBlockCoordinateDescentOptions>(), &resolve_k_randomized_block_coordinate_descent_options));
+    });
+}
+// std::size_t datamunge::optim::RandomizedBlockCoordinateDescentOptions::max_line_search_trials (read)
+extern "C" int dm_rndmzd_blck_crdnt_dscnt_optns_max_line_search_trials_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::RandomizedBlockCoordinateDescentOptions::max_line_search_trials", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::stats::ExponentialSmoothing>(self_id, class_k_exponential_smoothing, "DM-EXPONENTIAL-SMOOTHING-PHI-SELF");
-rc::store<double>((record + 8), static_cast<double>(self.phi()));
+auto& self = rc::object<::datamunge::optim::RandomizedBlockCoordinateDescentOptions>(self_id, class_k_randomized_block_coordinate_descent_options, "DM-RNDMZD-BLCK-CRDNT-DSCNT-OPTNS-MAX-LINE-SEARCH-TRIALS-SELF");
+rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.max_line_search_trials));
     });
 }
-// double datamunge::stats::ProportionDifferenceInterval::lower (read)
-extern "C" int dm_proportion_difference_interval_lower_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::stats::ProportionDifferenceInterval::lower", [&] {
+// double datamunge::optim::RMSPropOptions::tolerance (write)
+extern "C" int dm_rms_prop_options_tolerance_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::RMSPropOptions::tolerance", [&] {
+auto& self = rc::object<::datamunge::optim::RMSPropOptions>(rc::load<std::uint64_t>(record), class_k_rms_prop_options, "DM-RMS-PROP-OPTIONS-TOLERANCE-SELF");
+rc::assign(self.tolerance, static_cast<double>(rc::load<double>((record + 8))), "DM-RMS-PROP-OPTIONS-TOLERANCE-VALUE");
+    });
+}
+// bool datamunge::optim::SGDOptions::shuffle (read)
+extern "C" int dm_sgd_options_shuffle_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::SGDOptions::shuffle", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::stats::ProportionDifferenceInterval>(self_id, class_k_proportion_difference_interval, "DM-PROPORTION-DIFFERENCE-INTERVAL-LOWER-SELF");
-rc::store<double>((record + 8), static_cast<double>(self.lower));
+auto& self = rc::object<::datamunge::optim::SGDOptions>(self_id, class_k_sgd_options, "DM-SGD-OPTIONS-SHUFFLE-SELF");
+rc::store<std::uint8_t>((record + 8), (self.shuffle) ? 1 : 0);
     });
 }
-// std::optional<double> datamunge::stats::PoissonRateInterval::estimate (write)
-extern "C" int dm_poisson_rate_interval_estimate_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::stats::PoissonRateInterval::estimate", [&] {
-auto& self = rc::object<::datamunge::stats::PoissonRateInterval>(rc::load<std::uint64_t>(record), class_k_poisson_rate_interval, "DM-POISSON-RATE-INTERVAL-ESTIMATE-SELF");
-rc::assign(self.estimate, (rc::boolean(rc::load<std::uint8_t>((record + 8)), "DM-POISSON-RATE-INTERVAL-ESTIMATE-VALUE") ? std::optional<double>(static_cast<double>(rc::load<double>(((record + 8) + 1)))) : std::optional<double>()), "DM-POISSON-RATE-INTERVAL-ESTIMATE-VALUE");
+// std::uint64_t datamunge::optim::SimulatedAnnealingOptions::seed (read)
+extern "C" int dm_simulated_annealing_options_seed_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::SimulatedAnnealingOptions::seed", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::optim::SimulatedAnnealingOptions>(self_id, class_k_simulated_annealing_options, "DM-SIMULATED-ANNEALING-OPTIONS-SEED-SELF");
+rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.seed));
     });
 }
-// datamunge::PSplineRegression::PSplineRegression(const Vector<> & x, const Vector<> & y, const Vector<> & knots, double lambda, std::size_t degree = 3, std::size_t penalty_order = 2) -> P-SPLINE-REGRESSION handle
-extern "C" int dm_p_spl_rgr_new_vct_dbl_vct_dbl_vctr_dbl_dbl_ulng_ulng(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::PSplineRegression::PSplineRegression", [&] {
-switch (rc::given(record, 4, 6)) {
+// datamunge::optim::SimulatedAnnealing::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, AnnealingHistory & history) const -> double
+extern "C" int dm_sml_annlng_optmz_arbtrry_fnctn_vctr_dbl_annlng_hstry(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::SimulatedAnnealing::optimize", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::optim::SimulatedAnnealing>(self_id, class_k_simulated_annealing, "DM-SML-ANNLNG-OPTMZ-ARBTRRY-FNCTN-VCTR-DBL-ANNLNG-HSTRY-SELF");
+auto& a0 = rc::object<::datamunge::optim::ArbitraryFunction>(rc::load<std::uint64_t>((record + 8)), class_k_arbitrary_function, "DM-SML-ANN-OPT-ARBTRR-FNCTN-VCTR-DBL-ANNLNG-HSTRY-FNCTN");
+auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 16)), class_v_vector_double, "DM-SML-ANN-OPT-ARBTR-FNCTN-VCTR-DBL-ANNLNG-HSTRY-CRDNTS");
+auto& a2 = rc::object<::datamunge::optim::AnnealingHistory>(rc::load<std::uint64_t>((record + 24)), class_k_annealing_history, "DM-SML-ANN-OPT-ARBTRR-FNCTN-VCTR-DBL-ANNLNG-HSTRY-HSTRY");
+rc::store<double>((record + 32), static_cast<double>(self.optimize(a0, a1, a2)));
+    });
+}
+// double datamunge::optim::SQPOptions::step_size (write)
+extern "C" int dm_sqp_options_step_size_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::SQPOptions::step_size", [&] {
+auto& self = rc::object<::datamunge::optim::SQPOptions>(rc::load<std::uint64_t>(record), class_k_sqp_options, "DM-SQP-OPTIONS-STEP-SIZE-SELF");
+rc::assign(self.step_size, static_cast<double>(rc::load<double>((record + 8))), "DM-SQP-OPTIONS-STEP-SIZE-VALUE");
+    });
+}
+// double datamunge::optim::TrustRegionNewtonOptions::max_radius (write)
+extern "C" int dm_trust_region_newton_options_max_radius_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::TrustRegionNewtonOptions::max_radius", [&] {
+auto& self = rc::object<::datamunge::optim::TrustRegionNewtonOptions>(rc::load<std::uint64_t>(record), class_k_trust_region_newton_options, "DM-TRUST-REGION-NEWTON-OPTIONS-MAX-RADIUS-SELF");
+rc::assign(self.max_radius, static_cast<double>(rc::load<double>((record + 8))), "DM-TRUST-REGION-NEWTON-OPTIONS-MAX-RADIUS-VALUE");
+    });
+}
+// double datamunge::optim::WhaleOptimizationOptions::tolerance (write)
+extern "C" int dm_whale_optimization_options_tolerance_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::optim::WhaleOptimizationOptions::tolerance", [&] {
+auto& self = rc::object<::datamunge::optim::WhaleOptimizationOptions>(rc::load<std::uint64_t>(record), class_k_whale_optimization_options, "DM-WHALE-OPTIMIZATION-OPTIONS-TOLERANCE-SELF");
+rc::assign(self.tolerance, static_cast<double>(rc::load<double>((record + 8))), "DM-WHALE-OPTIMIZATION-OPTIONS-TOLERANCE-VALUE");
+    });
+}
+// double datamunge::stats::HypothesisTestResult::estimate1 (write)
+extern "C" int dm_hypothesis_test_result_estimate1_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::stats::HypothesisTestResult::estimate1", [&] {
+auto& self = rc::object<::datamunge::stats::HypothesisTestResult>(rc::load<std::uint64_t>(record), class_k_hypothesis_test_result, "DM-HYPOTHESIS-TEST-RESULT-ESTIMATE1-SELF");
+rc::assign(self.estimate1, static_cast<double>(rc::load<double>((record + 8))), "DM-HYPOTHESIS-TEST-RESULT-ESTIMATE1-VALUE");
+    });
+}
+// datamunge::fda::BSplineBasis::degree() const -> std::size_t
+extern "C" int dm_b_spline_basis_degree(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::fda::BSplineBasis::degree", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::fda::BSplineBasis>(self_id, class_k_b_spline_basis, "DM-B-SPLINE-BASIS-DEGREE-SELF");
+rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.degree()));
+    });
+}
+// double datamunge::stats::GamesHowellComparison::degrees_of_freedom (read)
+extern "C" int dm_games_howell_comparison_degrees_of_freedom_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::stats::GamesHowellComparison::degrees_of_freedom", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::stats::GamesHowellComparison>(self_id, class_k_games_howell_comparison, "DM-GAMES-HOWELL-COMPARISON-DEGREES-OF-FREEDOM-SELF");
+rc::store<double>((record + 8), static_cast<double>(self.degrees_of_freedom));
+    });
+}
+// double datamunge::stats::DunnComparison::p_value (read)
+extern "C" int dm_dunn_comparison_p_value_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::stats::DunnComparison::p_value", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::stats::DunnComparison>(self_id, class_k_dunn_comparison, "DM-DUNN-COMPARISON-P-VALUE-SELF");
+rc::store<double>((record + 8), static_cast<double>(self.p_value));
+    });
+}
+// std::size_t datamunge::stats::ARIMAOptions::seasonal_d (read)
+extern "C" int dm_arima_options_seasonal_d_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::stats::ARIMAOptions::seasonal_d", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::stats::ARIMAOptions>(self_id, class_k_arima_options, "DM-ARIMA-OPTIONS-SEASONAL-D-SELF");
+rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.seasonal_d));
+    });
+}
+// std::uint64_t datamunge::stats::ARIMAOptions::seed (read)
+extern "C" int dm_arima_options_seed_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::stats::ARIMAOptions::seed", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::stats::ARIMAOptions>(self_id, class_k_arima_options, "DM-ARIMA-OPTIONS-SEED-SELF");
+rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.seed));
+    });
+}
+// datamunge::stats::ARIMA::aic() const -> double
+extern "C" int dm_arima_aic(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::stats::ARIMA::aic", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::stats::ARIMA>(self_id, class_k_arima, "DM-ARIMA-AIC-SELF");
+rc::store<double>((record + 8), static_cast<double>(self.aic()));
+    });
+}
+// long long datamunge::stats::KendallTau::ties_x (write)
+extern "C" int dm_kendall_tau_ties_x_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::stats::KendallTau::ties_x", [&] {
+auto& self = rc::object<::datamunge::stats::KendallTau>(rc::load<std::uint64_t>(record), class_k_kendall_tau, "DM-KENDALL-TAU-TIES-X-SELF");
+rc::assign(self.ties_x, rc::integer<long long>(rc::load<std::int64_t>((record + 8)), "DM-KENDALL-TAU-TIES-X-VALUE"), "DM-KENDALL-TAU-TIES-X-VALUE");
+    });
+}
+// double datamunge::stats::ExponentialSmoothingOptions::alpha (read)
+extern "C" int dm_exponential_smoothing_options_alpha_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::stats::ExponentialSmoothingOptions::alpha", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::stats::ExponentialSmoothingOptions>(self_id, class_k_exponential_smoothing_options, "DM-EXPONENTIAL-SMOOTHING-OPTIONS-ALPHA-SELF");
+rc::store<double>((record + 8), static_cast<double>(self.alpha));
+    });
+}
+// std::uint64_t datamunge::stats::ExponentialSmoothingOptions::seed (write)
+extern "C" int dm_exponential_smoothing_options_seed_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::stats::ExponentialSmoothingOptions::seed", [&] {
+auto& self = rc::object<::datamunge::stats::ExponentialSmoothingOptions>(rc::load<std::uint64_t>(record), class_k_exponential_smoothing_options, "DM-EXPONENTIAL-SMOOTHING-OPTIONS-SEED-SELF");
+rc::assign(self.seed, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-EXPONENTIAL-SMOOTHING-OPTIONS-SEED-VALUE"), "DM-EXPONENTIAL-SMOOTHING-OPTIONS-SEED-VALUE");
+    });
+}
+// datamunge::stats::ExponentialSmoothing::sigma2() const -> double
+extern "C" int dm_exponential_smoothing_sigma2(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::stats::ExponentialSmoothing::sigma2", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::stats::ExponentialSmoothing>(self_id, class_k_exponential_smoothing, "DM-EXPONENTIAL-SMOOTHING-SIGMA2-SELF");
+rc::store<double>((record + 8), static_cast<double>(self.sigma2()));
+    });
+}
+// double datamunge::stats::ProportionDifferenceInterval::upper (write)
+extern "C" int dm_proportion_difference_interval_upper_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::stats::ProportionDifferenceInterval::upper", [&] {
+auto& self = rc::object<::datamunge::stats::ProportionDifferenceInterval>(rc::load<std::uint64_t>(record), class_k_proportion_difference_interval, "DM-PROPORTION-DIFFERENCE-INTERVAL-UPPER-SELF");
+rc::assign(self.upper, static_cast<double>(rc::load<double>((record + 8))), "DM-PROPORTION-DIFFERENCE-INTERVAL-UPPER-VALUE");
+    });
+}
+// datamunge::BSplineRegression::BSplineRegression(const Vector<> & x, const Vector<> & y, const Vector<> & knots, std::size_t degree = 3) -> B-SPLINE-REGRESSION handle
+extern "C" int dm_b_spln_rgrssn_new_vctr_dbl_vctr_dbl_vctr_dbl_ulong(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::BSplineRegression::BSplineRegression", [&] {
+switch (rc::given(record, 3, 4)) {
+case 3: {
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_double, "DM-B-SPLN-RGRSSN-NEW-VCTR-DBL-VCTR-DBL-VCTR-DBL-ULONG-X");
+auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-B-SPLN-RGRSSN-NEW-VCTR-DBL-VCTR-DBL-VCTR-DBL-ULONG-Y");
+auto& a2 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-B-SPL-RGRSS-NEW-VCTR-DBL-VCTR-DBL-VCTR-DBL-ULNG-KNTS");
+rc::store<std::uint64_t>((record + 36), rc::adopt<::datamunge::BSplineRegression>(std::make_unique<::datamunge::BSplineRegression>(a0, a1, a2), &resolve_k_b_spline_regression));
+break;
+}
 case 4: {
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_double, "DM-P-SPL-RGR-NEW-VCT-DBL-VCT-DBL-VCT-DBL-DBL-ULN-ULNG-X");
-auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-P-SPL-RGR-NEW-VCT-DBL-VCT-DBL-VCT-DBL-DBL-ULN-ULNG-Y");
-auto& a2 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-P-SPL-RGR-NEW-VCT-DBL-VCT-DBL-VCTR-DBL-DBL-ULN-SR9I8");
-auto a3 = static_cast<double>(rc::load<double>((record + 28)));
-rc::store<std::uint64_t>((record + 52), rc::adopt<::datamunge::PSplineRegression>(std::make_unique<::datamunge::PSplineRegression>(a0, a1, a2, std::move(a3)), &resolve_k_p_spline_regression));
-break;
-}
-case 5: {
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_double, "DM-P-SPL-RGR-NEW-VCT-DBL-VCT-DBL-VCT-DBL-DBL-ULN-ULNG-X");
-auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-P-SPL-RGR-NEW-VCT-DBL-VCT-DBL-VCT-DBL-DBL-ULN-ULNG-Y");
-auto& a2 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-P-SPL-RGR-NEW-VCT-DBL-VCT-DBL-VCTR-DBL-DBL-ULN-SR9I8");
-auto a3 = static_cast<double>(rc::load<double>((record + 28)));
-auto a4 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 36)), "DM-P-SPL-RGR-NEW-VCT-DBL-VCT-DBL-VCTR-DBL-DBL-ULN-PSTLG");
-rc::store<std::uint64_t>((record + 52), rc::adopt<::datamunge::PSplineRegression>(std::make_unique<::datamunge::PSplineRegression>(a0, a1, a2, std::move(a3), std::move(a4)), &resolve_k_p_spline_regression));
-break;
-}
-case 6: {
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_double, "DM-P-SPL-RGR-NEW-VCT-DBL-VCT-DBL-VCT-DBL-DBL-ULN-ULNG-X");
-auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-P-SPL-RGR-NEW-VCT-DBL-VCT-DBL-VCT-DBL-DBL-ULN-ULNG-Y");
-auto& a2 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-P-SPL-RGR-NEW-VCT-DBL-VCT-DBL-VCTR-DBL-DBL-ULN-SR9I8");
-auto a3 = static_cast<double>(rc::load<double>((record + 28)));
-auto a4 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 36)), "DM-P-SPL-RGR-NEW-VCT-DBL-VCT-DBL-VCTR-DBL-DBL-ULN-PSTLG");
-auto a5 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 44)), "DM-P-SPL-RGR-NEW-VCT-DBL-VCT-DBL-VCTR-DBL-DBL-ULN-3IJDE");
-rc::store<std::uint64_t>((record + 52), rc::adopt<::datamunge::PSplineRegression>(std::make_unique<::datamunge::PSplineRegression>(a0, a1, a2, std::move(a3), std::move(a4), std::move(a5)), &resolve_k_p_spline_regression));
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_double, "DM-B-SPLN-RGRSSN-NEW-VCTR-DBL-VCTR-DBL-VCTR-DBL-ULONG-X");
+auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-B-SPLN-RGRSSN-NEW-VCTR-DBL-VCTR-DBL-VCTR-DBL-ULONG-Y");
+auto& a2 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-B-SPL-RGRSS-NEW-VCTR-DBL-VCTR-DBL-VCTR-DBL-ULNG-KNTS");
+auto a3 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 28)), "DM-B-SPL-RGRSSN-NEW-VCTR-DBL-VCTR-DBL-VCTR-DBL-ULNG-DGR");
+rc::store<std::uint64_t>((record + 36), rc::adopt<::datamunge::BSplineRegression>(std::make_unique<::datamunge::BSplineRegression>(a0, a1, a2, std::move(a3)), &resolve_k_b_spline_regression));
 break;
 }
 default: break;
 }
     });
 }
-// datamunge::DataFrame::pivot_wider_encoded(const std::string & names_from, const std::string & values_from, const std::string & encoded_id_columns) const -> DataFrame *
-extern "C" int dm_data_frame_pivot_wider_encoded(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::DataFrame::pivot_wider_encoded", [&] {
+// datamunge::DataFrame::rename(const std::string & old_name, const std::string & new_name) const -> DataFrame *
+extern "C" int dm_data_frame_rename(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::DataFrame::rename", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::DataFrame>(self_id, class_k_data_frame, "DM-DATA-FRAME-PIVOT-WIDER-ENCODED-SELF");
-auto a0 = rc::text((record + 8), 256, (record + 8) + 256, "DM-DATA-FRAME-PIVOT-WIDER-ENCODED-NAMES-FROM");
-auto a1 = rc::text((record + 268), 256, (record + 268) + 256, "DM-DATA-FRAME-PIVOT-WIDER-ENCODED-VALUES-FROM");
-auto a2 = rc::text((record + 528), 256, (record + 528) + 256, "DM-DATA-FRAME-PIVOT-WIDER-ENCODED-ENCODED-ID-COLUMNS");
-rc::store<std::uint64_t>((record + 788), rc::borrow<::datamunge::DataFrame>(self.pivot_wider_encoded(a0, a1, a2), &resolve_k_data_frame, rc::keep_of(self_id)));
+auto& self = rc::object<::datamunge::DataFrame>(self_id, class_k_data_frame, "DM-DATA-FRAME-RENAME-SELF");
+auto a0 = rc::text((record + 8), 256, (record + 8) + 256, "DM-DATA-FRAME-RENAME-OLD-NAME");
+auto a1 = rc::text((record + 268), 256, (record + 268) + 256, "DM-DATA-FRAME-RENAME-NEW-NAME");
+rc::store<std::uint64_t>((record + 528), rc::borrow<::datamunge::DataFrame>(self.rename(a0, a1), &resolve_k_data_frame, rc::keep_of(self_id)));
     });
 }
-// static datamunge::DataFrame::read_csv(const std::string & path, char delimiter = ',') -> DataFrame *
-extern "C" int dm_data_frame_read_csv(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::DataFrame::read_csv", [&] {
-switch (rc::given(record, 1, 2)) {
+// datamunge::DataFrame::drop_duplicates_encoded(const std::string & encoded_subset) const -> DataFrame *
+extern "C" int dm_data_frame_drop_duplicates_encoded(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::DataFrame::drop_duplicates_encoded", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::DataFrame>(self_id, class_k_data_frame, "DM-DATA-FRAME-DROP-DUPLICATES-ENCODED-SELF");
+auto a0 = rc::text((record + 8), 256, (record + 8) + 256, "DM-DATA-FRAME-DROP-DUPLICATES-ENCODED-ENCODED-SUBSET");
+rc::store<std::uint64_t>((record + 268), rc::borrow<::datamunge::DataFrame>(self.drop_duplicates_encoded(a0), &resolve_k_data_frame, rc::keep_of(self_id)));
+    });
+}
+// datamunge::DataFrame::group_by_sum(const std::vector<std::string> & key_columns, const std::vector<std::string> & value_columns) const -> DataFrame *
+extern "C" int dm_data_frame_group_by_sum(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::DataFrame::group_by_sum", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::DataFrame>(self_id, class_k_data_frame, "DM-DATA-FRAME-GROUP-BY-SUM-SELF");
+auto& a0 = rc::object<std::vector<std::__cxx11::basic_string<char>>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_string, "DM-DATA-FRAME-GROUP-BY-SUM-KEY-COLUMNS");
+auto& a1 = rc::object<std::vector<std::__cxx11::basic_string<char>>>(rc::load<std::uint64_t>((record + 16)), class_v_vector_string, "DM-DATA-FRAME-GROUP-BY-SUM-VALUE-COLUMNS");
+rc::store<std::uint64_t>((record + 24), rc::borrow<::datamunge::DataFrame>(self.group_by_sum(a0, a1), &resolve_k_data_frame, rc::keep_of(self_id)));
+    });
+}
+// datamunge::DataFrame::numeric_min(const std::string & column_name) const -> double
+extern "C" int dm_data_frame_numeric_min(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::DataFrame::numeric_min", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::DataFrame>(self_id, class_k_data_frame, "DM-DATA-FRAME-NUMERIC-MIN-SELF");
+auto a0 = rc::text((record + 8), 256, (record + 8) + 256, "DM-DATA-FRAME-NUMERIC-MIN-COLUMN-NAME");
+rc::store<double>((record + 268), static_cast<double>(self.numeric_min(a0)));
+    });
+}
+// datamunge::CsvReader::has_next() -> bool
+extern "C" int dm_csv_reader_has_next(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::CsvReader::has_next", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::CsvReader>(self_id, class_k_csv_reader, "DM-CSV-READER-HAS-NEXT-SELF");
+rc::store<std::uint8_t>((record + 8), (self.has_next()) ? 1 : 0);
+    });
+}
+// static datamunge::ShapeLayer::read(const std::string & path) -> ShapeLayer *
+extern "C" int dm_shape_layer_read(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::ShapeLayer::read", [&] {
+auto a0 = rc::text(record, 256, record + 256, "DM-SHAPE-LAYER-READ-PATH");
+rc::store<std::uint64_t>((record + 260), rc::borrow<::datamunge::ShapeLayer>(::datamunge::ShapeLayer::read(a0), &resolve_k_shape_layer, std::shared_ptr<void>()));
+    });
+}
+// datamunge::GGPlot::geom_line(datamunge::graphics::RGB color = ..., double width = 1.5) -> GGPlot &
+extern "C" int dm_gg_plot_geom_line(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::GGPlot::geom_line", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::GGPlot>(self_id, class_k_gg_plot, "DM-GG-PLOT-GEOM-LINE-SELF");
+switch (rc::given((record + 8), 0, 2)) {
+case 0: {
+rc::store<std::uint64_t>((record + 28), rc::borrow<::datamunge::GGPlot>(&(self.geom_line()), &resolve_k_gg_plot, rc::keep_of(self_id)));
+break;
+}
 case 1: {
-auto a0 = rc::text((record + 4), 256, (record + 4) + 256, "DM-DATA-FRAME-READ-CSV-PATH");
-rc::store<std::uint64_t>((record + 265), rc::borrow<::datamunge::DataFrame>(::datamunge::DataFrame::read_csv(a0), &resolve_k_data_frame, std::shared_ptr<void>()));
+auto& a0 = rc::object<::datamunge::graphics::RGB>(rc::load<std::uint64_t>((record + 12)), class_k_rgb, "DM-GG-PLOT-GEOM-LINE-COLOR");
+rc::store<std::uint64_t>((record + 28), rc::borrow<::datamunge::GGPlot>(&(self.geom_line(a0)), &resolve_k_gg_plot, rc::keep_of(self_id)));
 break;
 }
 case 2: {
-auto a0 = rc::text((record + 4), 256, (record + 4) + 256, "DM-DATA-FRAME-READ-CSV-PATH");
-auto a1 = rc::load<char>((record + 264));
-rc::store<std::uint64_t>((record + 265), rc::borrow<::datamunge::DataFrame>(::datamunge::DataFrame::read_csv(a0, std::move(a1)), &resolve_k_data_frame, std::shared_ptr<void>()));
+auto& a0 = rc::object<::datamunge::graphics::RGB>(rc::load<std::uint64_t>((record + 12)), class_k_rgb, "DM-GG-PLOT-GEOM-LINE-COLOR");
+auto a1 = static_cast<double>(rc::load<double>((record + 20)));
+rc::store<std::uint64_t>((record + 28), rc::borrow<::datamunge::GGPlot>(&(self.geom_line(a0, std::move(a1))), &resolve_k_gg_plot, rc::keep_of(self_id)));
 break;
 }
 default: break;
 }
     });
 }
-// datamunge::ShapeLayer::part_y(std::size_t shape_index, std::size_t part_index) const -> std::vector<double>
-extern "C" int dm_shape_layer_part_y(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::ShapeLayer::part_y", [&] {
+// datamunge::GGPlot::y_column() const -> std::string
+extern "C" int dm_gg_plot_y_column(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::GGPlot::y_column", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::ShapeLayer>(self_id, class_k_shape_layer, "DM-SHAPE-LAYER-PART-Y-SELF");
-auto a0 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-SHAPE-LAYER-PART-Y-SHAPE-INDEX");
-auto a1 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 16)), "DM-SHAPE-LAYER-PART-Y-PART-INDEX");
-rc::store<std::uint64_t>((record + 24), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.part_y(std::move(a0), std::move(a1))), &resolve_v_vector_double));
+auto& self = rc::object<::datamunge::GGPlot>(self_id, class_k_gg_plot, "DM-GG-PLOT-Y-COLUMN-SELF");
+rc::put_text((record + 8), 16384, (record + 8) + 16384, self.y_column(), "DM-GG-PLOT-Y-COLUMN-RESULT");
     });
 }
-// datamunge::GGPlot::theme_bw() -> GGPlot &
-extern "C" int dm_gg_plot_theme_bw(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::GGPlot::theme_bw", [&] {
+// datamunge::Splom::set_title(const std::string & value) -> Splom &
+extern "C" int dm_splom_set_title(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::Splom::set_title", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::GGPlot>(self_id, class_k_gg_plot, "DM-GG-PLOT-THEME-BW-SELF");
-rc::store<std::uint64_t>((record + 8), rc::borrow<::datamunge::GGPlot>(&(self.theme_bw()), &resolve_k_gg_plot, rc::keep_of(self_id)));
+auto& self = rc::object<::datamunge::Splom>(self_id, class_k_splom, "DM-SPLOM-SET-TITLE-SELF");
+auto a0 = rc::text((record + 8), 256, (record + 8) + 256, "DM-SPLOM-SET-TITLE-VALUE");
+rc::store<std::uint64_t>((record + 268), rc::borrow<::datamunge::Splom>(&(self.set_title(a0)), &resolve_k_splom, rc::keep_of(self_id)));
     });
 }
-// datamunge::GGPlot::save_svg(const std::string & path) const -> void
-extern "C" int dm_gg_plot_save_svg(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::GGPlot::save_svg", [&] {
+// datamunge::Splom::span(double value) -> Splom &
+extern "C" int dm_splom_span(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::Splom::span", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::GGPlot>(self_id, class_k_gg_plot, "DM-GG-PLOT-SAVE-SVG-SELF");
-auto a0 = rc::text((record + 8), 256, (record + 8) + 256, "DM-GG-PLOT-SAVE-SVG-PATH");
-self.save_svg(a0);
+auto& self = rc::object<::datamunge::Splom>(self_id, class_k_splom, "DM-SPLOM-SPAN-SELF");
+auto a0 = static_cast<double>(rc::load<double>((record + 8)));
+rc::store<std::uint64_t>((record + 16), rc::borrow<::datamunge::Splom>(&(self.span(std::move(a0))), &resolve_k_splom, rc::keep_of(self_id)));
     });
 }
-// datamunge::GGPlot::title_text() const -> std::string
-extern "C" int dm_gg_plot_title_text(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::GGPlot::title_text", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::GGPlot>(self_id, class_k_gg_plot, "DM-GG-PLOT-TITLE-TEXT-SELF");
-rc::put_text((record + 8), 16384, (record + 8) + 16384, self.title_text(), "DM-GG-PLOT-TITLE-TEXT-RESULT");
-    });
-}
-// datamunge::Splom::diagonal_density() -> Splom &
-extern "C" int dm_splom_diagonal_density(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::Splom::diagonal_density", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::Splom>(self_id, class_k_splom, "DM-SPLOM-DIAGONAL-DENSITY-SELF");
-rc::store<std::uint64_t>((record + 8), rc::borrow<::datamunge::Splom>(&(self.diagonal_density()), &resolve_k_splom, rc::keep_of(self_id)));
-    });
-}
-// datamunge::Splom::title_text() const -> std::string
-extern "C" int dm_splom_title_text(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::Splom::title_text", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::Splom>(self_id, class_k_splom, "DM-SPLOM-TITLE-TEXT-SELF");
-rc::put_text((record + 8), 16384, (record + 8) + 16384, self.title_text(), "DM-SPLOM-TITLE-TEXT-RESULT");
-    });
-}
-// datamunge::LM::degrees_of_freedom() const -> std::size_t
-extern "C" int dm_lm_degrees_of_freedom(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::LM::degrees_of_freedom", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::LM>(self_id, class_k_lm, "DM-LM-DEGREES-OF-FREEDOM-SELF");
-rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.degrees_of_freedom()));
-    });
-}
-// datamunge::LM::leverage() const -> std::vector<double>
-extern "C" int dm_lm_leverage(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::LM::leverage", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::LM>(self_id, class_k_lm, "DM-LM-LEVERAGE-SELF");
-rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.leverage()), &resolve_v_vector_double));
-    });
-}
-// datamunge::LMM::LMM(const DataFrame & data, const std::string & formula, bool reml = true, std::size_t de_population_size = 40, std::size_t de_max_generations = 300, double theta_bound = 5.0, std::size_t seed = 42) -> LMM handle
-extern "C" int dm_lmm_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::LMM::LMM", [&] {
-switch (rc::given(record, 2, 7)) {
+// datamunge::LM::LM(const DataFrame & data, const std::string & formula, const std::string & weights_column = "") -> LM handle
+extern "C" int dm_lm_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::LM::LM", [&] {
+switch (rc::given(record, 2, 3)) {
 case 2: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-LMM-NEW-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-LMM-NEW-FORMULA");
-rc::store<std::uint64_t>((record + 305), rc::adopt<::datamunge::LMM>(std::make_unique<::datamunge::LMM>(a0, a1), &resolve_k_lmm));
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-LM-NEW-DATA");
+auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-LM-NEW-FORMULA");
+rc::store<std::uint64_t>((record + 532), rc::adopt<::datamunge::LM>(std::make_unique<::datamunge::LM>(a0, a1), &resolve_k_lm));
 break;
 }
 case 3: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-LMM-NEW-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-LMM-NEW-FORMULA");
-auto a2 = rc::boolean(rc::load<std::uint8_t>((record + 272)), "DM-LMM-NEW-REML");
-rc::store<std::uint64_t>((record + 305), rc::adopt<::datamunge::LMM>(std::make_unique<::datamunge::LMM>(a0, a1, std::move(a2)), &resolve_k_lmm));
-break;
-}
-case 4: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-LMM-NEW-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-LMM-NEW-FORMULA");
-auto a2 = rc::boolean(rc::load<std::uint8_t>((record + 272)), "DM-LMM-NEW-REML");
-auto a3 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 273)), "DM-LMM-NEW-DE-POPULATION-SIZE");
-rc::store<std::uint64_t>((record + 305), rc::adopt<::datamunge::LMM>(std::make_unique<::datamunge::LMM>(a0, a1, std::move(a2), std::move(a3)), &resolve_k_lmm));
-break;
-}
-case 5: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-LMM-NEW-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-LMM-NEW-FORMULA");
-auto a2 = rc::boolean(rc::load<std::uint8_t>((record + 272)), "DM-LMM-NEW-REML");
-auto a3 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 273)), "DM-LMM-NEW-DE-POPULATION-SIZE");
-auto a4 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 281)), "DM-LMM-NEW-DE-MAX-GENERATIONS");
-rc::store<std::uint64_t>((record + 305), rc::adopt<::datamunge::LMM>(std::make_unique<::datamunge::LMM>(a0, a1, std::move(a2), std::move(a3), std::move(a4)), &resolve_k_lmm));
-break;
-}
-case 6: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-LMM-NEW-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-LMM-NEW-FORMULA");
-auto a2 = rc::boolean(rc::load<std::uint8_t>((record + 272)), "DM-LMM-NEW-REML");
-auto a3 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 273)), "DM-LMM-NEW-DE-POPULATION-SIZE");
-auto a4 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 281)), "DM-LMM-NEW-DE-MAX-GENERATIONS");
-auto a5 = static_cast<double>(rc::load<double>((record + 289)));
-rc::store<std::uint64_t>((record + 305), rc::adopt<::datamunge::LMM>(std::make_unique<::datamunge::LMM>(a0, a1, std::move(a2), std::move(a3), std::move(a4), std::move(a5)), &resolve_k_lmm));
-break;
-}
-case 7: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-LMM-NEW-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-LMM-NEW-FORMULA");
-auto a2 = rc::boolean(rc::load<std::uint8_t>((record + 272)), "DM-LMM-NEW-REML");
-auto a3 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 273)), "DM-LMM-NEW-DE-POPULATION-SIZE");
-auto a4 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 281)), "DM-LMM-NEW-DE-MAX-GENERATIONS");
-auto a5 = static_cast<double>(rc::load<double>((record + 289)));
-auto a6 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 297)), "DM-LMM-NEW-SEED");
-rc::store<std::uint64_t>((record + 305), rc::adopt<::datamunge::LMM>(std::make_unique<::datamunge::LMM>(a0, a1, std::move(a2), std::move(a3), std::move(a4), std::move(a5), std::move(a6)), &resolve_k_lmm));
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-LM-NEW-DATA");
+auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-LM-NEW-FORMULA");
+auto a2 = rc::text((record + 272), 256, (record + 272) + 256, "DM-LM-NEW-WEIGHTS-COLUMN");
+rc::store<std::uint64_t>((record + 532), rc::adopt<::datamunge::LM>(std::make_unique<::datamunge::LM>(a0, a1, a2), &resolve_k_lm));
 break;
 }
 default: break;
 }
     });
 }
-// datamunge::DecisionTreeClassifier::predictor_names() const -> std::vector<std::string>
-extern "C" int dm_decision_tree_classifier_predictor_names(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::DecisionTreeClassifier::predictor_names", [&] {
+// datamunge::LM::plot_residuals() const -> datamunge::graphics::RPlot
+extern "C" int dm_lm_plot_residuals(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::LM::plot_residuals", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::DecisionTreeClassifier>(self_id, class_k_decision_tree_classifier, "DM-DECISION-TREE-CLASSIFIER-PREDICTOR-NAMES-SELF");
-rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<std::__cxx11::basic_string<char>>>(std::make_unique<std::vector<std::__cxx11::basic_string<char>>>(self.predictor_names()), &resolve_v_vector_string));
+auto& self = rc::object<::datamunge::LM>(self_id, class_k_lm, "DM-LM-PLOT-RESIDUALS-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(self.plot_residuals()), &resolve_k_r_plot));
+    });
+}
+// datamunge::LMM::z_values() const -> std::vector<double>
+extern "C" int dm_lmm_z_values(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::LMM::z_values", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::LMM>(self_id, class_k_lmm, "DM-LMM-Z-VALUES-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.z_values()), &resolve_v_vector_double));
+    });
+}
+// datamunge::LMM::bic() const -> double
+extern "C" int dm_lmm_bic(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::LMM::bic", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::LMM>(self_id, class_k_lmm, "DM-LMM-BIC-SELF");
+rc::store<double>((record + 8), static_cast<double>(self.bic()));
+    });
+}
+// datamunge::GLMM::rank() const -> std::size_t
+extern "C" int dm_glmm_rank(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::GLMM::rank", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::GLMM>(self_id, class_k_glmm, "DM-GLMM-RANK-SELF");
+rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.rank()));
+    });
+}
+// datamunge::GLMM::aic() const -> double
+extern "C" int dm_glmm_aic(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::GLMM::aic", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::GLMM>(self_id, class_k_glmm, "DM-GLMM-AIC-SELF");
+rc::store<double>((record + 8), static_cast<double>(self.aic()));
+    });
+}
+// datamunge::INLAMixedModel::random_effect_names() const -> std::vector<std::string>
+extern "C" int dm_inla_mixed_model_random_effect_names(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::INLAMixedModel::random_effect_names", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::INLAMixedModel>(self_id, class_k_inla_mixed_model, "DM-INLA-MIXED-MODEL-RANDOM-EFFECT-NAMES-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<std::__cxx11::basic_string<char>>>(std::make_unique<std::vector<std::__cxx11::basic_string<char>>>(self.random_effect_names()), &resolve_v_vector_string));
+    });
+}
+// datamunge::LDA::LDA(const DataFrame & data, const std::string & formula, const std::vector<double> & priors = {}) -> LDA handle
+extern "C" int dm_lda_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::LDA::LDA", [&] {
+switch (rc::given(record, 2, 3)) {
+case 2: {
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-LDA-NEW-DATA");
+auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-LDA-NEW-FORMULA");
+rc::store<std::uint64_t>((record + 280), rc::adopt<::datamunge::LDA>(std::make_unique<::datamunge::LDA>(a0, a1), &resolve_k_lda));
+break;
+}
+case 3: {
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-LDA-NEW-DATA");
+auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-LDA-NEW-FORMULA");
+auto& a2 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 272)), class_v_vector_double, "DM-LDA-NEW-PRIORS");
+rc::store<std::uint64_t>((record + 280), rc::adopt<::datamunge::LDA>(std::make_unique<::datamunge::LDA>(a0, a1, a2), &resolve_k_lda));
+break;
+}
+default: break;
+}
+    });
+}
+// datamunge::SVM::confusion_matrix() const -> DataFrame *
+extern "C" int dm_svm_confusion_matrix(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::SVM::confusion_matrix", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::SVM>(self_id, class_k_svm, "DM-SVM-CONFUSION-MATRIX-SELF");
+rc::store<std::uint64_t>((record + 8), rc::borrow<::datamunge::DataFrame>(self.confusion_matrix(), &resolve_k_data_frame, rc::keep_of(self_id)));
+    });
+}
+// datamunge::DecisionTreeClassifier::summary() const -> std::string
+extern "C" int dm_decision_tree_classifier_summary(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::DecisionTreeClassifier::summary", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::DecisionTreeClassifier>(self_id, class_k_decision_tree_classifier, "DM-DECISION-TREE-CLASSIFIER-SUMMARY-SELF");
+rc::put_text((record + 8), 16384, (record + 8) + 16384, self.summary(), "DM-DECISION-TREE-CLASSIFIER-SUMMARY-RESULT");
     });
 }
 // datamunge::DecisionTreeRegressor::observations() const -> std::size_t
@@ -5642,39 +5767,52 @@ auto& self = rc::object<::datamunge::DecisionTreeRegressor>(self_id, class_k_dec
 rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.observations()));
     });
 }
-// datamunge::DecisionTreeRegressor::r_squared() const -> double
-extern "C" int dm_decision_tree_regressor_r_squared(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::DecisionTreeRegressor::r_squared", [&] {
+// datamunge::DecisionTreeRegressor::fitted_values() const -> std::vector<double>
+extern "C" int dm_decision_tree_regressor_fitted_values(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::DecisionTreeRegressor::fitted_values", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::DecisionTreeRegressor>(self_id, class_k_decision_tree_regressor, "DM-DECISION-TREE-REGRESSOR-R-SQUARED-SELF");
-rc::store<double>((record + 8), static_cast<double>(self.r_squared()));
+auto& self = rc::object<::datamunge::DecisionTreeRegressor>(self_id, class_k_decision_tree_regressor, "DM-DECISION-TREE-REGRESSOR-FITTED-VALUES-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.fitted_values()), &resolve_v_vector_double));
     });
 }
-// datamunge::RandomForestClassifier::predictor_names() const -> std::vector<std::string>
-extern "C" int dm_random_forest_classifier_predictor_names(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::RandomForestClassifier::predictor_names", [&] {
+// datamunge::RandomForestClassifier::observations() const -> std::size_t
+extern "C" int dm_random_forest_classifier_observations(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::RandomForestClassifier::observations", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::RandomForestClassifier>(self_id, class_k_random_forest_classifier, "DM-RANDOM-FOREST-CLASSIFIER-PREDICTOR-NAMES-SELF");
-rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<std::__cxx11::basic_string<char>>>(std::make_unique<std::vector<std::__cxx11::basic_string<char>>>(self.predictor_names()), &resolve_v_vector_string));
+auto& self = rc::object<::datamunge::RandomForestClassifier>(self_id, class_k_random_forest_classifier, "DM-RANDOM-FOREST-CLASSIFIER-OBSERVATIONS-SELF");
+rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.observations()));
     });
 }
-// datamunge::RandomForestClassifier::plot_classification(const DataFrame & data, const std::string & x_feature, const std::string & y_feature) const -> datamunge::graphics::RPlot
-extern "C" int dm_random_forest_classifier_plot_classification(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::RandomForestClassifier::plot_classification", [&] {
+// datamunge::RandomForestClassifier::confusion_matrix() const -> DataFrame *
+extern "C" int dm_random_forest_classifier_confusion_matrix(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::RandomForestClassifier::confusion_matrix", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::RandomForestClassifier>(self_id, class_k_random_forest_classifier, "DM-RANDOM-FOREST-CLASSIFIER-PLOT-CLASSIFICATION-SELF");
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 8)), class_k_data_frame, "DM-RANDOM-FOREST-CLASSIFIER-PLOT-CLASSIFICATION-DATA");
-auto a1 = rc::text((record + 16), 256, (record + 16) + 256, "DM-RNDM-FOREST-CLASSIFIER-PLOT-CLASSIFICATION-X-FEATURE");
-auto a2 = rc::text((record + 276), 256, (record + 276) + 256, "DM-RNDM-FOREST-CLASSIFIER-PLOT-CLASSIFICATION-Y-FEATURE");
-rc::store<std::uint64_t>((record + 536), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(self.plot_classification(a0, a1, a2)), &resolve_k_r_plot));
+auto& self = rc::object<::datamunge::RandomForestClassifier>(self_id, class_k_random_forest_classifier, "DM-RANDOM-FOREST-CLASSIFIER-CONFUSION-MATRIX-SELF");
+rc::store<std::uint64_t>((record + 8), rc::borrow<::datamunge::DataFrame>(self.confusion_matrix(), &resolve_k_data_frame, rc::keep_of(self_id)));
     });
 }
-// datamunge::RandomForestRegressor::plot_predicted_vs_actual() const -> datamunge::graphics::RPlot
-extern "C" int dm_random_forest_regressor_plot_predicted_vs_actual(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::RandomForestRegressor::plot_predicted_vs_actual", [&] {
+// datamunge::RandomForestRegressor::max_features_used() const -> std::size_t
+extern "C" int dm_random_forest_regressor_max_features_used(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::RandomForestRegressor::max_features_used", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::RandomForestRegressor>(self_id, class_k_random_forest_regressor, "DM-RANDOM-FOREST-REGRESSOR-PLOT-PREDICTED-VS-ACTUAL-SELF");
-rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(self.plot_predicted_vs_actual()), &resolve_k_r_plot));
+auto& self = rc::object<::datamunge::RandomForestRegressor>(self_id, class_k_random_forest_regressor, "DM-RANDOM-FOREST-REGRESSOR-MAX-FEATURES-USED-SELF");
+rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.max_features_used()));
+    });
+}
+// datamunge::RandomForestRegressor::summary() const -> std::string
+extern "C" int dm_random_forest_regressor_summary(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::RandomForestRegressor::summary", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::RandomForestRegressor>(self_id, class_k_random_forest_regressor, "DM-RANDOM-FOREST-REGRESSOR-SUMMARY-SELF");
+rc::put_text((record + 8), 16384, (record + 8) + 16384, self.summary(), "DM-RANDOM-FOREST-REGRESSOR-SUMMARY-RESULT");
+    });
+}
+// datamunge::ElasticNet::alpha() const -> double
+extern "C" int dm_elastic_net_alpha(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::ElasticNet::alpha", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::ElasticNet>(self_id, class_k_elastic_net, "DM-ELASTIC-NET-ALPHA-SELF");
+rc::store<double>((record + 8), static_cast<double>(self.alpha()));
     });
 }
 // datamunge::ElasticNet::non_zero_coefficients() const -> std::size_t
@@ -5685,29 +5823,36 @@ auto& self = rc::object<::datamunge::ElasticNet>(self_id, class_k_elastic_net, "
 rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.non_zero_coefficients()));
     });
 }
-// datamunge::Ridge::predictor_names() const -> std::vector<std::string>
-extern "C" int dm_ridge_predictor_names(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::Ridge::predictor_names", [&] {
+// datamunge::ElasticNet::plot_residuals_vs_fitted() const -> datamunge::graphics::RPlot
+extern "C" int dm_elastic_net_plot_residuals_vs_fitted(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::ElasticNet::plot_residuals_vs_fitted", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::Ridge>(self_id, class_k_ridge, "DM-RIDGE-PREDICTOR-NAMES-SELF");
-rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<std::__cxx11::basic_string<char>>>(std::make_unique<std::vector<std::__cxx11::basic_string<char>>>(self.predictor_names()), &resolve_v_vector_string));
+auto& self = rc::object<::datamunge::ElasticNet>(self_id, class_k_elastic_net, "DM-ELASTIC-NET-PLOT-RESIDUALS-VS-FITTED-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(self.plot_residuals_vs_fitted()), &resolve_k_r_plot));
     });
 }
-// datamunge::Ridge::predict(const DataFrame & newdata) const -> std::vector<double>
-extern "C" int dm_ridge_predict(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::Ridge::predict", [&] {
+// datamunge::Ridge::rmse() const -> double
+extern "C" int dm_ridge_rmse(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::Ridge::rmse", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::Ridge>(self_id, class_k_ridge, "DM-RIDGE-PREDICT-SELF");
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 8)), class_k_data_frame, "DM-RIDGE-PREDICT-NEWDATA");
-rc::store<std::uint64_t>((record + 16), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.predict(a0)), &resolve_v_vector_double));
+auto& self = rc::object<::datamunge::Ridge>(self_id, class_k_ridge, "DM-RIDGE-RMSE-SELF");
+rc::store<double>((record + 8), static_cast<double>(self.rmse()));
     });
 }
-// datamunge::Lasso::lambda_path() const -> std::vector<double>
-extern "C" int dm_lasso_lambda_path(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::Lasso::lambda_path", [&] {
+// datamunge::Ridge::plot_predicted_vs_actual() const -> datamunge::graphics::RPlot
+extern "C" int dm_ridge_plot_predicted_vs_actual(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::Ridge::plot_predicted_vs_actual", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::Lasso>(self_id, class_k_lasso, "DM-LASSO-LAMBDA-PATH-SELF");
-rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.lambda_path()), &resolve_v_vector_double));
+auto& self = rc::object<::datamunge::Ridge>(self_id, class_k_ridge, "DM-RIDGE-PLOT-PREDICTED-VS-ACTUAL-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(self.plot_predicted_vs_actual()), &resolve_k_r_plot));
+    });
+}
+// datamunge::Lasso::intercept() const -> double
+extern "C" int dm_lasso_intercept(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::Lasso::intercept", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::Lasso>(self_id, class_k_lasso, "DM-LASSO-INTERCEPT-SELF");
+rc::store<double>((record + 8), static_cast<double>(self.intercept()));
     });
 }
 // datamunge::Lasso::predict(const DataFrame & newdata) const -> std::vector<double>
@@ -5719,1084 +5864,1161 @@ auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 
 rc::store<std::uint64_t>((record + 16), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.predict(a0)), &resolve_v_vector_double));
     });
 }
-// datamunge::KNNClassifier::predict_frame(const DataFrame & newdata) const -> DataFrame *
-extern "C" int dm_knn_classifier_predict_frame(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::KNNClassifier::predict_frame", [&] {
+// datamunge::KNNClassifier::confusion_matrix() const -> DataFrame *
+extern "C" int dm_knn_classifier_confusion_matrix(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::KNNClassifier::confusion_matrix", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::KNNClassifier>(self_id, class_k_knn_classifier, "DM-KNN-CLASSIFIER-PREDICT-FRAME-SELF");
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 8)), class_k_data_frame, "DM-KNN-CLASSIFIER-PREDICT-FRAME-NEWDATA");
-rc::store<std::uint64_t>((record + 16), rc::borrow<::datamunge::DataFrame>(self.predict_frame(a0), &resolve_k_data_frame, rc::keep_of(self_id)));
+auto& self = rc::object<::datamunge::KNNClassifier>(self_id, class_k_knn_classifier, "DM-KNN-CLASSIFIER-CONFUSION-MATRIX-SELF");
+rc::store<std::uint64_t>((record + 8), rc::borrow<::datamunge::DataFrame>(self.confusion_matrix(), &resolve_k_data_frame, rc::keep_of(self_id)));
     });
 }
-// datamunge::KNNRegressor::summary() const -> std::string
-extern "C" int dm_knn_regressor_summary(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::KNNRegressor::summary", [&] {
+// datamunge::KNNRegressor::fitted_values() const -> std::vector<double>
+extern "C" int dm_knn_regressor_fitted_values(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::KNNRegressor::fitted_values", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::KNNRegressor>(self_id, class_k_knn_regressor, "DM-KNN-REGRESSOR-SUMMARY-SELF");
-rc::put_text((record + 8), 16384, (record + 8) + 16384, self.summary(), "DM-KNN-REGRESSOR-SUMMARY-RESULT");
+auto& self = rc::object<::datamunge::KNNRegressor>(self_id, class_k_knn_regressor, "DM-KNN-REGRESSOR-FITTED-VALUES-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.fitted_values()), &resolve_v_vector_double));
     });
 }
-// datamunge::KMeans::observations() const -> std::size_t
-extern "C" int dm_k_means_observations(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::KMeans::observations", [&] {
+// datamunge::KNNRegressor::plot_residuals_vs_fitted() const -> datamunge::graphics::RPlot
+extern "C" int dm_knn_regressor_plot_residuals_vs_fitted(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::KNNRegressor::plot_residuals_vs_fitted", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::KMeans>(self_id, class_k_k_means, "DM-K-MEANS-OBSERVATIONS-SELF");
-rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.observations()));
+auto& self = rc::object<::datamunge::KNNRegressor>(self_id, class_k_knn_regressor, "DM-KNN-REGRESSOR-PLOT-RESIDUALS-VS-FITTED-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(self.plot_residuals_vs_fitted()), &resolve_k_r_plot));
     });
 }
-// datamunge::PCA::PCA(const DataFrame & data, const std::vector<std::string> & feature_columns, bool center = true, bool scale = true) -> PCA handle
-extern "C" int dm_pca_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::PCA::PCA", [&] {
-switch (rc::given(record, 2, 4)) {
+// datamunge::KMeans::cluster_center(std::size_t cluster_index) const -> std::vector<double>
+extern "C" int dm_k_means_cluster_center(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::KMeans::cluster_center", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::KMeans>(self_id, class_k_k_means, "DM-K-MEANS-CLUSTER-CENTER-SELF");
+auto a0 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-K-MEANS-CLUSTER-CENTER-CLUSTER-INDEX");
+rc::store<std::uint64_t>((record + 16), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.cluster_center(std::move(a0))), &resolve_v_vector_double));
+    });
+}
+// datamunge::PCA::cumulative_explained_variance_ratio() const -> std::vector<double>
+extern "C" int dm_pca_cumulative_explained_variance_ratio(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::PCA::cumulative_explained_variance_ratio", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::PCA>(self_id, class_k_pca, "DM-PCA-CUMULATIVE-EXPLAINED-VARIANCE-RATIO-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.cumulative_explained_variance_ratio()), &resolve_v_vector_double));
+    });
+}
+// datamunge::PCA::plot_scree() const -> datamunge::graphics::RPlot
+extern "C" int dm_pca_plot_scree(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::PCA::plot_scree", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::PCA>(self_id, class_k_pca, "DM-PCA-PLOT-SCREE-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(self.plot_scree()), &resolve_k_r_plot));
+    });
+}
+// datamunge::MDS::eigenvalues() const -> std::vector<double>
+extern "C" int dm_mds_eigenvalues(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::MDS::eigenvalues", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::MDS>(self_id, class_k_mds, "DM-MDS-EIGENVALUES-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.eigenvalues()), &resolve_v_vector_double));
+    });
+}
+// datamunge::Isomap::Isomap(const DataFrame & data, const std::string & encoded_feature_columns, std::size_t n_components = 2, std::size_t n_neighbors = 10, const std::string & metric = "euclidean") -> ISOMAP handle
+extern "C" int dm_isomap_new_data_frame_string_ulong_ulong_string(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::Isomap::Isomap", [&] {
+switch (rc::given(record, 2, 5)) {
 case 2: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-PCA-NEW-DATA");
-auto& a1 = rc::object<std::vector<std::__cxx11::basic_string<char>>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_string, "DM-PCA-NEW-FEATURE-COLUMNS");
-rc::store<std::uint64_t>((record + 22), rc::adopt<::datamunge::PCA>(std::make_unique<::datamunge::PCA>(a0, a1), &resolve_k_pca));
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-ISOMAP-NEW-DATA-FRAME-STRING-ULONG-ULONG-STRING-DATA");
+auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-ISM-NEW-DAT-FRM-STRN-ULNG-ULNG-STRNG-ENCDD-FTR-CLMNS");
+rc::store<std::uint64_t>((record + 548), rc::adopt<::datamunge::Isomap>(std::make_unique<::datamunge::Isomap>(a0, a1), &resolve_k_isomap));
 break;
 }
 case 3: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-PCA-NEW-DATA");
-auto& a1 = rc::object<std::vector<std::__cxx11::basic_string<char>>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_string, "DM-PCA-NEW-FEATURE-COLUMNS");
-auto a2 = rc::boolean(rc::load<std::uint8_t>((record + 20)), "DM-PCA-NEW-CENTER");
-rc::store<std::uint64_t>((record + 22), rc::adopt<::datamunge::PCA>(std::make_unique<::datamunge::PCA>(a0, a1, std::move(a2)), &resolve_k_pca));
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-ISOMAP-NEW-DATA-FRAME-STRING-ULONG-ULONG-STRING-DATA");
+auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-ISM-NEW-DAT-FRM-STRN-ULNG-ULNG-STRNG-ENCDD-FTR-CLMNS");
+auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 272)), "DM-ISMP-NEW-DATA-FRM-STRNG-ULNG-ULNG-STRNG-N-COMPONENTS");
+rc::store<std::uint64_t>((record + 548), rc::adopt<::datamunge::Isomap>(std::make_unique<::datamunge::Isomap>(a0, a1, std::move(a2)), &resolve_k_isomap));
 break;
 }
 case 4: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-PCA-NEW-DATA");
-auto& a1 = rc::object<std::vector<std::__cxx11::basic_string<char>>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_string, "DM-PCA-NEW-FEATURE-COLUMNS");
-auto a2 = rc::boolean(rc::load<std::uint8_t>((record + 20)), "DM-PCA-NEW-CENTER");
-auto a3 = rc::boolean(rc::load<std::uint8_t>((record + 21)), "DM-PCA-NEW-SCALE");
-rc::store<std::uint64_t>((record + 22), rc::adopt<::datamunge::PCA>(std::make_unique<::datamunge::PCA>(a0, a1, std::move(a2), std::move(a3)), &resolve_k_pca));
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-ISOMAP-NEW-DATA-FRAME-STRING-ULONG-ULONG-STRING-DATA");
+auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-ISM-NEW-DAT-FRM-STRN-ULNG-ULNG-STRNG-ENCDD-FTR-CLMNS");
+auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 272)), "DM-ISMP-NEW-DATA-FRM-STRNG-ULNG-ULNG-STRNG-N-COMPONENTS");
+auto a3 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 280)), "DM-ISMP-NEW-DATA-FRM-STRNG-ULNG-ULNG-STRING-N-NEIGHBORS");
+rc::store<std::uint64_t>((record + 548), rc::adopt<::datamunge::Isomap>(std::make_unique<::datamunge::Isomap>(a0, a1, std::move(a2), std::move(a3)), &resolve_k_isomap));
+break;
+}
+case 5: {
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-ISOMAP-NEW-DATA-FRAME-STRING-ULONG-ULONG-STRING-DATA");
+auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-ISM-NEW-DAT-FRM-STRN-ULNG-ULNG-STRNG-ENCDD-FTR-CLMNS");
+auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 272)), "DM-ISMP-NEW-DATA-FRM-STRNG-ULNG-ULNG-STRNG-N-COMPONENTS");
+auto a3 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 280)), "DM-ISMP-NEW-DATA-FRM-STRNG-ULNG-ULNG-STRING-N-NEIGHBORS");
+auto a4 = rc::text((record + 288), 256, (record + 288) + 256, "DM-ISMP-NEW-DATA-FRAME-STRING-ULONG-ULONG-STRING-METRIC");
+rc::store<std::uint64_t>((record + 548), rc::adopt<::datamunge::Isomap>(std::make_unique<::datamunge::Isomap>(a0, a1, std::move(a2), std::move(a3), a4), &resolve_k_isomap));
 break;
 }
 default: break;
 }
     });
 }
-// datamunge::MDS::embedding_frame() const -> DataFrame *
-extern "C" int dm_mds_embedding_frame(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::MDS::embedding_frame", [&] {
+// datamunge::LaplacianEigenmaps::embedding_frame() const -> DataFrame *
+extern "C" int dm_laplacian_eigenmaps_embedding_frame(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::LaplacianEigenmaps::embedding_frame", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::MDS>(self_id, class_k_mds, "DM-MDS-EMBEDDING-FRAME-SELF");
+auto& self = rc::object<::datamunge::LaplacianEigenmaps>(self_id, class_k_laplacian_eigenmaps, "DM-LAPLACIAN-EIGENMAPS-EMBEDDING-FRAME-SELF");
 rc::store<std::uint64_t>((record + 8), rc::borrow<::datamunge::DataFrame>(self.embedding_frame(), &resolve_k_data_frame, rc::keep_of(self_id)));
     });
 }
-// datamunge::Isomap::n_components() const -> std::size_t
-extern "C" int dm_isomap_n_components(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::Isomap::n_components", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::Isomap>(self_id, class_k_isomap, "DM-ISOMAP-N-COMPONENTS-SELF");
-rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.n_components()));
-    });
-}
-// datamunge::Isomap::dimension(std::size_t index) const -> std::vector<double>
-extern "C" int dm_isomap_dimension(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::Isomap::dimension", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::Isomap>(self_id, class_k_isomap, "DM-ISOMAP-DIMENSION-SELF");
-auto a0 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-ISOMAP-DIMENSION-INDEX");
-rc::store<std::uint64_t>((record + 16), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.dimension(std::move(a0))), &resolve_v_vector_double));
-    });
-}
-// datamunge::LLE::dimension(std::size_t index) const -> std::vector<double>
-extern "C" int dm_lle_dimension(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::LLE::dimension", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::LLE>(self_id, class_k_lle, "DM-LLE-DIMENSION-SELF");
-auto a0 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-LLE-DIMENSION-INDEX");
-rc::store<std::uint64_t>((record + 16), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.dimension(std::move(a0))), &resolve_v_vector_double));
-    });
-}
-// datamunge::TSNE::TSNE(const DataFrame & data, const std::string & encoded_feature_columns, std::size_t n_components = 2, double perplexity = 30.0, std::size_t max_iterations = 1000, double learning_rate = 200.0, double early_exaggeration = 12.0, std::size_t early_exaggeration_iterations = 250, double initial_momentum = 0.5, double final_momentum = 0.80000000000000004, std::size_t momentum_switch_iteration = 250, const std::string & metric = "euclidean", std::uint64_t seed = 42) -> TSNE handle
-extern "C" int dm_tsne_new_data_frame_string_ulong_double_ulong_tp9ki(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::TSNE::TSNE", [&] {
-switch (rc::given(record, 2, 13)) {
+// datamunge::DiffusionMaps::DiffusionMaps(const DataFrame & data, const std::string & encoded_feature_columns, std::size_t n_components = 2, double heat_kernel_epsilon = 1.0, double alpha = 0.5, double diffusion_time = 1.0) -> DIFFUSION-MAPS handle
+extern "C" int dm_dffsn_mps_new_data_frm_strng_ulng_dbl_double_double(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::DiffusionMaps::DiffusionMaps", [&] {
+switch (rc::given(record, 2, 6)) {
 case 2: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-TSN-NEW-DATA-FRM-STRNG-ULONG-DOUBLE-ULONG-TP9KI-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9K-ENCDD-FTR-CLMNS");
-rc::store<std::uint64_t>((record + 612), rc::adopt<::datamunge::TSNE>(std::make_unique<::datamunge::TSNE>(a0, a1), &resolve_k_tsne));
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-DFFSN-MPS-NEW-DATA-FRM-STRNG-ULNG-DBL-DBL-DBL-DATA");
+auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-DFF-MPS-NEW-DAT-FRM-STR-ULN-DBL-DBL-DBL-ENC-FTR-CLMN");
+rc::store<std::uint64_t>((record + 304), rc::adopt<::datamunge::DiffusionMaps>(std::make_unique<::datamunge::DiffusionMaps>(a0, a1), &resolve_k_diffusion_maps));
 break;
 }
 case 3: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-TSN-NEW-DATA-FRM-STRNG-ULONG-DOUBLE-ULONG-TP9KI-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9K-ENCDD-FTR-CLMNS");
-auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 272)), "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULNG-TP9K-N-CMPNNTS");
-rc::store<std::uint64_t>((record + 612), rc::adopt<::datamunge::TSNE>(std::make_unique<::datamunge::TSNE>(a0, a1, std::move(a2)), &resolve_k_tsne));
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-DFFSN-MPS-NEW-DATA-FRM-STRNG-ULNG-DBL-DBL-DBL-DATA");
+auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-DFF-MPS-NEW-DAT-FRM-STR-ULN-DBL-DBL-DBL-ENC-FTR-CLMN");
+auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 272)), "DM-DFF-MPS-NEW-DAT-FRM-STRNG-ULNG-DBL-DBL-DBL-N-CMPNNTS");
+rc::store<std::uint64_t>((record + 304), rc::adopt<::datamunge::DiffusionMaps>(std::make_unique<::datamunge::DiffusionMaps>(a0, a1, std::move(a2)), &resolve_k_diffusion_maps));
 break;
 }
 case 4: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-TSN-NEW-DATA-FRM-STRNG-ULONG-DOUBLE-ULONG-TP9KI-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9K-ENCDD-FTR-CLMNS");
-auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 272)), "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULNG-TP9K-N-CMPNNTS");
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-DFFSN-MPS-NEW-DATA-FRM-STRNG-ULNG-DBL-DBL-DBL-DATA");
+auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-DFF-MPS-NEW-DAT-FRM-STR-ULN-DBL-DBL-DBL-ENC-FTR-CLMN");
+auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 272)), "DM-DFF-MPS-NEW-DAT-FRM-STRNG-ULNG-DBL-DBL-DBL-N-CMPNNTS");
 auto a3 = static_cast<double>(rc::load<double>((record + 280)));
-rc::store<std::uint64_t>((record + 612), rc::adopt<::datamunge::TSNE>(std::make_unique<::datamunge::TSNE>(a0, a1, std::move(a2), std::move(a3)), &resolve_k_tsne));
+rc::store<std::uint64_t>((record + 304), rc::adopt<::datamunge::DiffusionMaps>(std::make_unique<::datamunge::DiffusionMaps>(a0, a1, std::move(a2), std::move(a3)), &resolve_k_diffusion_maps));
 break;
 }
 case 5: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-TSN-NEW-DATA-FRM-STRNG-ULONG-DOUBLE-ULONG-TP9KI-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9K-ENCDD-FTR-CLMNS");
-auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 272)), "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULNG-TP9K-N-CMPNNTS");
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-DFFSN-MPS-NEW-DATA-FRM-STRNG-ULNG-DBL-DBL-DBL-DATA");
+auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-DFF-MPS-NEW-DAT-FRM-STR-ULN-DBL-DBL-DBL-ENC-FTR-CLMN");
+auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 272)), "DM-DFF-MPS-NEW-DAT-FRM-STRNG-ULNG-DBL-DBL-DBL-N-CMPNNTS");
 auto a3 = static_cast<double>(rc::load<double>((record + 280)));
-auto a4 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 288)), "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULNG-TP9K-MAX-ITRTNS");
-rc::store<std::uint64_t>((record + 612), rc::adopt<::datamunge::TSNE>(std::make_unique<::datamunge::TSNE>(a0, a1, std::move(a2), std::move(a3), std::move(a4)), &resolve_k_tsne));
+auto a4 = static_cast<double>(rc::load<double>((record + 288)));
+rc::store<std::uint64_t>((record + 304), rc::adopt<::datamunge::DiffusionMaps>(std::make_unique<::datamunge::DiffusionMaps>(a0, a1, std::move(a2), std::move(a3), std::move(a4)), &resolve_k_diffusion_maps));
 break;
 }
 case 6: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-TSN-NEW-DATA-FRM-STRNG-ULONG-DOUBLE-ULONG-TP9KI-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9K-ENCDD-FTR-CLMNS");
-auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 272)), "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULNG-TP9K-N-CMPNNTS");
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-DFFSN-MPS-NEW-DATA-FRM-STRNG-ULNG-DBL-DBL-DBL-DATA");
+auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-DFF-MPS-NEW-DAT-FRM-STR-ULN-DBL-DBL-DBL-ENC-FTR-CLMN");
+auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 272)), "DM-DFF-MPS-NEW-DAT-FRM-STRNG-ULNG-DBL-DBL-DBL-N-CMPNNTS");
 auto a3 = static_cast<double>(rc::load<double>((record + 280)));
-auto a4 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 288)), "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULNG-TP9K-MAX-ITRTNS");
+auto a4 = static_cast<double>(rc::load<double>((record + 288)));
 auto a5 = static_cast<double>(rc::load<double>((record + 296)));
-rc::store<std::uint64_t>((record + 612), rc::adopt<::datamunge::TSNE>(std::make_unique<::datamunge::TSNE>(a0, a1, std::move(a2), std::move(a3), std::move(a4), std::move(a5)), &resolve_k_tsne));
-break;
-}
-case 7: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-TSN-NEW-DATA-FRM-STRNG-ULONG-DOUBLE-ULONG-TP9KI-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9K-ENCDD-FTR-CLMNS");
-auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 272)), "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULNG-TP9K-N-CMPNNTS");
-auto a3 = static_cast<double>(rc::load<double>((record + 280)));
-auto a4 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 288)), "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULNG-TP9K-MAX-ITRTNS");
-auto a5 = static_cast<double>(rc::load<double>((record + 296)));
-auto a6 = static_cast<double>(rc::load<double>((record + 304)));
-rc::store<std::uint64_t>((record + 612), rc::adopt<::datamunge::TSNE>(std::make_unique<::datamunge::TSNE>(a0, a1, std::move(a2), std::move(a3), std::move(a4), std::move(a5), std::move(a6)), &resolve_k_tsne));
-break;
-}
-case 8: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-TSN-NEW-DATA-FRM-STRNG-ULONG-DOUBLE-ULONG-TP9KI-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9K-ENCDD-FTR-CLMNS");
-auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 272)), "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULNG-TP9K-N-CMPNNTS");
-auto a3 = static_cast<double>(rc::load<double>((record + 280)));
-auto a4 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 288)), "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULNG-TP9K-MAX-ITRTNS");
-auto a5 = static_cast<double>(rc::load<double>((record + 296)));
-auto a6 = static_cast<double>(rc::load<double>((record + 304)));
-auto a7 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 312)), "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9-ERL-EXGGR-ITRTNS");
-rc::store<std::uint64_t>((record + 612), rc::adopt<::datamunge::TSNE>(std::make_unique<::datamunge::TSNE>(a0, a1, std::move(a2), std::move(a3), std::move(a4), std::move(a5), std::move(a6), std::move(a7)), &resolve_k_tsne));
-break;
-}
-case 9: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-TSN-NEW-DATA-FRM-STRNG-ULONG-DOUBLE-ULONG-TP9KI-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9K-ENCDD-FTR-CLMNS");
-auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 272)), "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULNG-TP9K-N-CMPNNTS");
-auto a3 = static_cast<double>(rc::load<double>((record + 280)));
-auto a4 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 288)), "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULNG-TP9K-MAX-ITRTNS");
-auto a5 = static_cast<double>(rc::load<double>((record + 296)));
-auto a6 = static_cast<double>(rc::load<double>((record + 304)));
-auto a7 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 312)), "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9-ERL-EXGGR-ITRTNS");
-auto a8 = static_cast<double>(rc::load<double>((record + 320)));
-rc::store<std::uint64_t>((record + 612), rc::adopt<::datamunge::TSNE>(std::make_unique<::datamunge::TSNE>(a0, a1, std::move(a2), std::move(a3), std::move(a4), std::move(a5), std::move(a6), std::move(a7), std::move(a8)), &resolve_k_tsne));
-break;
-}
-case 10: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-TSN-NEW-DATA-FRM-STRNG-ULONG-DOUBLE-ULONG-TP9KI-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9K-ENCDD-FTR-CLMNS");
-auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 272)), "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULNG-TP9K-N-CMPNNTS");
-auto a3 = static_cast<double>(rc::load<double>((record + 280)));
-auto a4 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 288)), "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULNG-TP9K-MAX-ITRTNS");
-auto a5 = static_cast<double>(rc::load<double>((record + 296)));
-auto a6 = static_cast<double>(rc::load<double>((record + 304)));
-auto a7 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 312)), "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9-ERL-EXGGR-ITRTNS");
-auto a8 = static_cast<double>(rc::load<double>((record + 320)));
-auto a9 = static_cast<double>(rc::load<double>((record + 328)));
-rc::store<std::uint64_t>((record + 612), rc::adopt<::datamunge::TSNE>(std::make_unique<::datamunge::TSNE>(a0, a1, std::move(a2), std::move(a3), std::move(a4), std::move(a5), std::move(a6), std::move(a7), std::move(a8), std::move(a9)), &resolve_k_tsne));
-break;
-}
-case 11: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-TSN-NEW-DATA-FRM-STRNG-ULONG-DOUBLE-ULONG-TP9KI-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9K-ENCDD-FTR-CLMNS");
-auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 272)), "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULNG-TP9K-N-CMPNNTS");
-auto a3 = static_cast<double>(rc::load<double>((record + 280)));
-auto a4 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 288)), "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULNG-TP9K-MAX-ITRTNS");
-auto a5 = static_cast<double>(rc::load<double>((record + 296)));
-auto a6 = static_cast<double>(rc::load<double>((record + 304)));
-auto a7 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 312)), "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9-ERL-EXGGR-ITRTNS");
-auto a8 = static_cast<double>(rc::load<double>((record + 320)));
-auto a9 = static_cast<double>(rc::load<double>((record + 328)));
-auto a10 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 336)), "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9-MMNT-SWTCH-ITRTN");
-rc::store<std::uint64_t>((record + 612), rc::adopt<::datamunge::TSNE>(std::make_unique<::datamunge::TSNE>(a0, a1, std::move(a2), std::move(a3), std::move(a4), std::move(a5), std::move(a6), std::move(a7), std::move(a8), std::move(a9), std::move(a10)), &resolve_k_tsne));
-break;
-}
-case 12: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-TSN-NEW-DATA-FRM-STRNG-ULONG-DOUBLE-ULONG-TP9KI-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9K-ENCDD-FTR-CLMNS");
-auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 272)), "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULNG-TP9K-N-CMPNNTS");
-auto a3 = static_cast<double>(rc::load<double>((record + 280)));
-auto a4 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 288)), "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULNG-TP9K-MAX-ITRTNS");
-auto a5 = static_cast<double>(rc::load<double>((record + 296)));
-auto a6 = static_cast<double>(rc::load<double>((record + 304)));
-auto a7 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 312)), "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9-ERL-EXGGR-ITRTNS");
-auto a8 = static_cast<double>(rc::load<double>((record + 320)));
-auto a9 = static_cast<double>(rc::load<double>((record + 328)));
-auto a10 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 336)), "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9-MMNT-SWTCH-ITRTN");
-auto a11 = rc::text((record + 344), 256, (record + 344) + 256, "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULONG-TP9KI-METRIC");
-rc::store<std::uint64_t>((record + 612), rc::adopt<::datamunge::TSNE>(std::make_unique<::datamunge::TSNE>(a0, a1, std::move(a2), std::move(a3), std::move(a4), std::move(a5), std::move(a6), std::move(a7), std::move(a8), std::move(a9), std::move(a10), a11), &resolve_k_tsne));
-break;
-}
-case 13: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-TSN-NEW-DATA-FRM-STRNG-ULONG-DOUBLE-ULONG-TP9KI-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9K-ENCDD-FTR-CLMNS");
-auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 272)), "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULNG-TP9K-N-CMPNNTS");
-auto a3 = static_cast<double>(rc::load<double>((record + 280)));
-auto a4 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 288)), "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULNG-TP9K-MAX-ITRTNS");
-auto a5 = static_cast<double>(rc::load<double>((record + 296)));
-auto a6 = static_cast<double>(rc::load<double>((record + 304)));
-auto a7 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 312)), "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9-ERL-EXGGR-ITRTNS");
-auto a8 = static_cast<double>(rc::load<double>((record + 320)));
-auto a9 = static_cast<double>(rc::load<double>((record + 328)));
-auto a10 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 336)), "DM-TSN-NEW-DAT-FRM-STR-ULN-DBL-ULN-TP9-MMNT-SWTCH-ITRTN");
-auto a11 = rc::text((record + 344), 256, (record + 344) + 256, "DM-TSN-NEW-DATA-FRM-STRNG-ULNG-DBL-ULONG-TP9KI-METRIC");
-auto a12 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 604)), "DM-TSN-NEW-DATA-FRM-STRNG-ULONG-DOUBLE-ULONG-TP9KI-SEED");
-rc::store<std::uint64_t>((record + 612), rc::adopt<::datamunge::TSNE>(std::make_unique<::datamunge::TSNE>(a0, a1, std::move(a2), std::move(a3), std::move(a4), std::move(a5), std::move(a6), std::move(a7), std::move(a8), std::move(a9), std::move(a10), a11, std::move(a12)), &resolve_k_tsne));
+rc::store<std::uint64_t>((record + 304), rc::adopt<::datamunge::DiffusionMaps>(std::make_unique<::datamunge::DiffusionMaps>(a0, a1, std::move(a2), std::move(a3), std::move(a4), std::move(a5)), &resolve_k_diffusion_maps));
 break;
 }
 default: break;
 }
     });
 }
-// datamunge::KernelRegression::predictor_names() const -> std::vector<std::string>
-extern "C" int dm_kernel_regression_predictor_names(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::KernelRegression::predictor_names", [&] {
+// datamunge::UMAP::dimension(std::size_t index) const -> std::vector<double>
+extern "C" int dm_umap_dimension(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::UMAP::dimension", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::KernelRegression>(self_id, class_k_kernel_regression, "DM-KERNEL-REGRESSION-PREDICTOR-NAMES-SELF");
+auto& self = rc::object<::datamunge::UMAP>(self_id, class_k_umap, "DM-UMAP-DIMENSION-SELF");
+auto a0 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-UMAP-DIMENSION-INDEX");
+rc::store<std::uint64_t>((record + 16), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.dimension(std::move(a0))), &resolve_v_vector_double));
+    });
+}
+// datamunge::AgglomerativeClustering::AgglomerativeClustering(const DataFrame & data, const std::vector<std::string> & feature_columns, std::size_t n_clusters = 2, const std::string & linkage = "ward", const std::string & metric = "euclidean") -> AGGLOMERATIVE-CLUSTERING handle
+extern "C" int dm_agglomerative_clustering_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::AgglomerativeClustering::AgglomerativeClustering", [&] {
+switch (rc::given(record, 2, 5)) {
+case 2: {
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-AGGLOMERATIVE-CLUSTERING-NEW-DATA");
+auto& a1 = rc::object<std::vector<std::__cxx11::basic_string<char>>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_string, "DM-AGGLOMERATIVE-CLUSTERING-NEW-FEATURE-COLUMNS");
+rc::store<std::uint64_t>((record + 548), rc::adopt<::datamunge::AgglomerativeClustering>(std::make_unique<::datamunge::AgglomerativeClustering>(a0, a1), &resolve_k_agglomerative_clustering));
+break;
+}
+case 3: {
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-AGGLOMERATIVE-CLUSTERING-NEW-DATA");
+auto& a1 = rc::object<std::vector<std::__cxx11::basic_string<char>>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_string, "DM-AGGLOMERATIVE-CLUSTERING-NEW-FEATURE-COLUMNS");
+auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 20)), "DM-AGGLOMERATIVE-CLUSTERING-NEW-N-CLUSTERS");
+rc::store<std::uint64_t>((record + 548), rc::adopt<::datamunge::AgglomerativeClustering>(std::make_unique<::datamunge::AgglomerativeClustering>(a0, a1, std::move(a2)), &resolve_k_agglomerative_clustering));
+break;
+}
+case 4: {
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-AGGLOMERATIVE-CLUSTERING-NEW-DATA");
+auto& a1 = rc::object<std::vector<std::__cxx11::basic_string<char>>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_string, "DM-AGGLOMERATIVE-CLUSTERING-NEW-FEATURE-COLUMNS");
+auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 20)), "DM-AGGLOMERATIVE-CLUSTERING-NEW-N-CLUSTERS");
+auto a3 = rc::text((record + 28), 256, (record + 28) + 256, "DM-AGGLOMERATIVE-CLUSTERING-NEW-LINKAGE");
+rc::store<std::uint64_t>((record + 548), rc::adopt<::datamunge::AgglomerativeClustering>(std::make_unique<::datamunge::AgglomerativeClustering>(a0, a1, std::move(a2), a3), &resolve_k_agglomerative_clustering));
+break;
+}
+case 5: {
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-AGGLOMERATIVE-CLUSTERING-NEW-DATA");
+auto& a1 = rc::object<std::vector<std::__cxx11::basic_string<char>>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_string, "DM-AGGLOMERATIVE-CLUSTERING-NEW-FEATURE-COLUMNS");
+auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 20)), "DM-AGGLOMERATIVE-CLUSTERING-NEW-N-CLUSTERS");
+auto a3 = rc::text((record + 28), 256, (record + 28) + 256, "DM-AGGLOMERATIVE-CLUSTERING-NEW-LINKAGE");
+auto a4 = rc::text((record + 288), 256, (record + 288) + 256, "DM-AGGLOMERATIVE-CLUSTERING-NEW-METRIC");
+rc::store<std::uint64_t>((record + 548), rc::adopt<::datamunge::AgglomerativeClustering>(std::make_unique<::datamunge::AgglomerativeClustering>(a0, a1, std::move(a2), a3, a4), &resolve_k_agglomerative_clustering));
+break;
+}
+default: break;
+}
+    });
+}
+// datamunge::GBMClassifier::predict_frame(const DataFrame & newdata) const -> DataFrame *
+extern "C" int dm_gbm_classifier_predict_frame(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::GBMClassifier::predict_frame", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::GBMClassifier>(self_id, class_k_gbm_classifier, "DM-GBM-CLASSIFIER-PREDICT-FRAME-SELF");
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 8)), class_k_data_frame, "DM-GBM-CLASSIFIER-PREDICT-FRAME-NEWDATA");
+rc::store<std::uint64_t>((record + 16), rc::borrow<::datamunge::DataFrame>(self.predict_frame(a0), &resolve_k_data_frame, rc::keep_of(self_id)));
+    });
+}
+// datamunge::GBMRegressor::predictor_names() const -> std::vector<std::string>
+extern "C" int dm_gbm_regressor_predictor_names(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::GBMRegressor::predictor_names", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::GBMRegressor>(self_id, class_k_gbm_regressor, "DM-GBM-REGRESSOR-PREDICTOR-NAMES-SELF");
 rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<std::__cxx11::basic_string<char>>>(std::make_unique<std::vector<std::__cxx11::basic_string<char>>>(self.predictor_names()), &resolve_v_vector_string));
     });
 }
-// datamunge::KernelRegression::plot_predicted_vs_actual() const -> datamunge::graphics::RPlot
-extern "C" int dm_kernel_regression_plot_predicted_vs_actual(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::KernelRegression::plot_predicted_vs_actual", [&] {
+// datamunge::GBMRegressor::predict(const DataFrame & newdata) const -> std::vector<double>
+extern "C" int dm_gbm_regressor_predict(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::GBMRegressor::predict", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::KernelRegression>(self_id, class_k_kernel_regression, "DM-KERNEL-REGRESSION-PLOT-PREDICTED-VS-ACTUAL-SELF");
-rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(self.plot_predicted_vs_actual()), &resolve_k_r_plot));
-    });
-}
-// datamunge::GaussianProcessRegression::length_scale_was_selected() const -> bool
-extern "C" int dm_gssn_process_regression_length_scale_was_selected(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::GaussianProcessRegression::length_scale_was_selected", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::GaussianProcessRegression>(self_id, class_k_gaussian_process_regression, "DM-GSSN-PROCESS-REGRESSION-LENGTH-SCALE-WAS-SELECTED-SELF");
-rc::store<std::uint8_t>((record + 8), (self.length_scale_was_selected()) ? 1 : 0);
-    });
-}
-// datamunge::GaussianProcessRegression::predict(const DataFrame & newdata) const -> std::vector<double>
-extern "C" int dm_gaussian_process_regression_predict(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::GaussianProcessRegression::predict", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::GaussianProcessRegression>(self_id, class_k_gaussian_process_regression, "DM-GAUSSIAN-PROCESS-REGRESSION-PREDICT-SELF");
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 8)), class_k_data_frame, "DM-GAUSSIAN-PROCESS-REGRESSION-PREDICT-NEWDATA");
+auto& self = rc::object<::datamunge::GBMRegressor>(self_id, class_k_gbm_regressor, "DM-GBM-REGRESSOR-PREDICT-SELF");
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 8)), class_k_data_frame, "DM-GBM-REGRESSOR-PREDICT-NEWDATA");
 rc::store<std::uint64_t>((record + 16), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.predict(a0)), &resolve_v_vector_double));
     });
 }
-// datamunge::NaiveBayesClassifier::training_accuracy() const -> double
-extern "C" int dm_naive_bayes_classifier_training_accuracy(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::NaiveBayesClassifier::training_accuracy", [&] {
+// datamunge::XGBoostClassifier::training_accuracy() const -> double
+extern "C" int dm_xg_boost_classifier_training_accuracy(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::XGBoostClassifier::training_accuracy", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::NaiveBayesClassifier>(self_id, class_k_naive_bayes_classifier, "DM-NAIVE-BAYES-CLASSIFIER-TRAINING-ACCURACY-SELF");
+auto& self = rc::object<::datamunge::XGBoostClassifier>(self_id, class_k_xg_boost_classifier, "DM-XG-BOOST-CLASSIFIER-TRAINING-ACCURACY-SELF");
 rc::store<double>((record + 8), static_cast<double>(self.training_accuracy()));
     });
 }
-// datamunge::GLM::GLM(const DataFrame & data, const std::string & formula, const std::string & family = "gaussian", const std::string & weights_column = "", std::size_t max_iter = 25, double tol = 1.0E-8) -> GLM handle
-extern "C" int dm_glm_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::GLM::GLM", [&] {
-switch (rc::given(record, 2, 6)) {
+// datamunge::XGBoostClassifier::plot_decision_regions(const std::string & x_feature, const std::string & y_feature, std::size_t grid_resolution = 60) const -> datamunge::graphics::RPlot
+extern "C" int dm_xg_boost_classifier_plot_decision_regions(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::XGBoostClassifier::plot_decision_regions", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::XGBoostClassifier>(self_id, class_k_xg_boost_classifier, "DM-XG-BOOST-CLASSIFIER-PLOT-DECISION-REGIONS-SELF");
+switch (rc::given((record + 8), 2, 3)) {
 case 2: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-GLM-NEW-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-GLM-NEW-FORMULA");
-rc::store<std::uint64_t>((record + 808), rc::adopt<::datamunge::GLM>(std::make_unique<::datamunge::GLM>(a0, a1), &resolve_k_glm));
+auto a0 = rc::text((record + 12), 256, (record + 12) + 256, "DM-XG-BOOST-CLASSIFIER-PLOT-DECISION-REGIONS-X-FEATURE");
+auto a1 = rc::text((record + 272), 256, (record + 272) + 256, "DM-XG-BOOST-CLASSIFIER-PLOT-DECISION-REGIONS-Y-FEATURE");
+rc::store<std::uint64_t>((record + 540), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(self.plot_decision_regions(a0, a1)), &resolve_k_r_plot));
 break;
 }
 case 3: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-GLM-NEW-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-GLM-NEW-FORMULA");
-auto a2 = rc::text((record + 272), 256, (record + 272) + 256, "DM-GLM-NEW-FAMILY");
-rc::store<std::uint64_t>((record + 808), rc::adopt<::datamunge::GLM>(std::make_unique<::datamunge::GLM>(a0, a1, a2), &resolve_k_glm));
-break;
-}
-case 4: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-GLM-NEW-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-GLM-NEW-FORMULA");
-auto a2 = rc::text((record + 272), 256, (record + 272) + 256, "DM-GLM-NEW-FAMILY");
-auto a3 = rc::text((record + 532), 256, (record + 532) + 256, "DM-GLM-NEW-WEIGHTS-COLUMN");
-rc::store<std::uint64_t>((record + 808), rc::adopt<::datamunge::GLM>(std::make_unique<::datamunge::GLM>(a0, a1, a2, a3), &resolve_k_glm));
-break;
-}
-case 5: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-GLM-NEW-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-GLM-NEW-FORMULA");
-auto a2 = rc::text((record + 272), 256, (record + 272) + 256, "DM-GLM-NEW-FAMILY");
-auto a3 = rc::text((record + 532), 256, (record + 532) + 256, "DM-GLM-NEW-WEIGHTS-COLUMN");
-auto a4 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 792)), "DM-GLM-NEW-MAX-ITER");
-rc::store<std::uint64_t>((record + 808), rc::adopt<::datamunge::GLM>(std::make_unique<::datamunge::GLM>(a0, a1, a2, a3, std::move(a4)), &resolve_k_glm));
-break;
-}
-case 6: {
-auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 4)), class_k_data_frame, "DM-GLM-NEW-DATA");
-auto a1 = rc::text((record + 12), 256, (record + 12) + 256, "DM-GLM-NEW-FORMULA");
-auto a2 = rc::text((record + 272), 256, (record + 272) + 256, "DM-GLM-NEW-FAMILY");
-auto a3 = rc::text((record + 532), 256, (record + 532) + 256, "DM-GLM-NEW-WEIGHTS-COLUMN");
-auto a4 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 792)), "DM-GLM-NEW-MAX-ITER");
-auto a5 = static_cast<double>(rc::load<double>((record + 800)));
-rc::store<std::uint64_t>((record + 808), rc::adopt<::datamunge::GLM>(std::make_unique<::datamunge::GLM>(a0, a1, a2, a3, std::move(a4), std::move(a5)), &resolve_k_glm));
+auto a0 = rc::text((record + 12), 256, (record + 12) + 256, "DM-XG-BOOST-CLASSIFIER-PLOT-DECISION-REGIONS-X-FEATURE");
+auto a1 = rc::text((record + 272), 256, (record + 272) + 256, "DM-XG-BOOST-CLASSIFIER-PLOT-DECISION-REGIONS-Y-FEATURE");
+auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 532)), "DM-XG-BST-CLSSFR-PLOT-DECISION-REGIONS-GRID-RESOLUTION");
+rc::store<std::uint64_t>((record + 540), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(self.plot_decision_regions(a0, a1, std::move(a2))), &resolve_k_r_plot));
 break;
 }
 default: break;
 }
     });
 }
-// datamunge::Tensor::index_select(std::size_t axis, const std::vector<std::size_t> & indices) const -> Tensor *
-extern "C" int dm_tensor_index_select(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::Tensor::index_select", [&] {
+// datamunge::KernelRegression::bandwidth() const -> double
+extern "C" int dm_kernel_regression_bandwidth(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::KernelRegression::bandwidth", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::Tensor>(self_id, class_k_tensor, "DM-TENSOR-INDEX-SELECT-SELF");
-auto a0 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-TENSOR-INDEX-SELECT-AXIS");
-auto& a1 = rc::object<std::vector<unsigned long>>(rc::load<std::uint64_t>((record + 16)), class_v_vector_ulong, "DM-TENSOR-INDEX-SELECT-INDICES");
-rc::store<std::uint64_t>((record + 24), rc::borrow<::datamunge::Tensor>(self.index_select(std::move(a0), a1), &resolve_k_tensor, rc::keep_of(self_id)));
+auto& self = rc::object<::datamunge::KernelRegression>(self_id, class_k_kernel_regression, "DM-KERNEL-REGRESSION-BANDWIDTH-SELF");
+rc::store<double>((record + 8), static_cast<double>(self.bandwidth()));
     });
 }
-// datamunge::Tensor::not_equal(const Tensor & other) const -> Tensor *
-extern "C" int dm_tensor_not_equal(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::Tensor::not_equal", [&] {
+// datamunge::KernelRegression::predict(const DataFrame & newdata) const -> std::vector<double>
+extern "C" int dm_kernel_regression_predict(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::KernelRegression::predict", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::Tensor>(self_id, class_k_tensor, "DM-TENSOR-NOT-EQUAL-SELF");
-auto& a0 = rc::object<::datamunge::Tensor>(rc::load<std::uint64_t>((record + 8)), class_k_tensor, "DM-TENSOR-NOT-EQUAL-OTHER");
-rc::store<std::uint64_t>((record + 16), rc::borrow<::datamunge::Tensor>(self.not_equal(a0), &resolve_k_tensor, rc::keep_of(self_id)));
+auto& self = rc::object<::datamunge::KernelRegression>(self_id, class_k_kernel_regression, "DM-KERNEL-REGRESSION-PREDICT-SELF");
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 8)), class_k_data_frame, "DM-KERNEL-REGRESSION-PREDICT-NEWDATA");
+rc::store<std::uint64_t>((record + 16), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.predict(a0)), &resolve_v_vector_double));
     });
 }
-// datamunge::Tensor::any() const -> bool
-extern "C" int dm_tensor_any(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::Tensor::any", [&] {
+// datamunge::GaussianProcessRegression::signal_variance() const -> double
+extern "C" int dm_gaussian_process_regression_signal_variance(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::GaussianProcessRegression::signal_variance", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::Tensor>(self_id, class_k_tensor, "DM-TENSOR-ANY-SELF");
-rc::store<std::uint8_t>((record + 8), (self.any()) ? 1 : 0);
+auto& self = rc::object<::datamunge::GaussianProcessRegression>(self_id, class_k_gaussian_process_regression, "DM-GAUSSIAN-PROCESS-REGRESSION-SIGNAL-VARIANCE-SELF");
+rc::store<double>((record + 8), static_cast<double>(self.signal_variance()));
     });
 }
-// datamunge::Tensor::avg_pool2d(int pool_size, int stride = -1) const -> Tensor *
-extern "C" int dm_tensor_avg_pool2d(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::Tensor::avg_pool2d", [&] {
+// datamunge::GaussianProcessRegression::summary() const -> std::string
+extern "C" int dm_gaussian_process_regression_summary(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::GaussianProcessRegression::summary", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::Tensor>(self_id, class_k_tensor, "DM-TENSOR-AVG-POOL2D-SELF");
+auto& self = rc::object<::datamunge::GaussianProcessRegression>(self_id, class_k_gaussian_process_regression, "DM-GAUSSIAN-PROCESS-REGRESSION-SUMMARY-SELF");
+rc::put_text((record + 8), 16384, (record + 8) + 16384, self.summary(), "DM-GAUSSIAN-PROCESS-REGRESSION-SUMMARY-RESULT");
+    });
+}
+// datamunge::NaiveBayesClassifier::predictor_names() const -> std::vector<std::string>
+extern "C" int dm_naive_bayes_classifier_predictor_names(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::NaiveBayesClassifier::predictor_names", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::NaiveBayesClassifier>(self_id, class_k_naive_bayes_classifier, "DM-NAIVE-BAYES-CLASSIFIER-PREDICTOR-NAMES-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<std::__cxx11::basic_string<char>>>(std::make_unique<std::vector<std::__cxx11::basic_string<char>>>(self.predictor_names()), &resolve_v_vector_string));
+    });
+}
+// datamunge::NaiveBayesClassifier::plot_classification(const DataFrame & data, const std::string & x_feature, const std::string & y_feature) const -> datamunge::graphics::RPlot
+extern "C" int dm_naive_bayes_classifier_plot_classification(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::NaiveBayesClassifier::plot_classification", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::NaiveBayesClassifier>(self_id, class_k_naive_bayes_classifier, "DM-NAIVE-BAYES-CLASSIFIER-PLOT-CLASSIFICATION-SELF");
+auto& a0 = rc::object<::datamunge::DataFrame>(rc::load<std::uint64_t>((record + 8)), class_k_data_frame, "DM-NAIVE-BAYES-CLASSIFIER-PLOT-CLASSIFICATION-DATA");
+auto a1 = rc::text((record + 16), 256, (record + 16) + 256, "DM-NAIVE-BAYES-CLASSIFIER-PLOT-CLASSIFICATION-X-FEATURE");
+auto a2 = rc::text((record + 276), 256, (record + 276) + 256, "DM-NAIVE-BAYES-CLASSIFIER-PLOT-CLASSIFICATION-Y-FEATURE");
+rc::store<std::uint64_t>((record + 536), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(self.plot_classification(a0, a1, a2)), &resolve_k_r_plot));
+    });
+}
+// datamunge::GLM::test_statistics() const -> std::vector<double>
+extern "C" int dm_glm_test_statistics(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::GLM::test_statistics", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::GLM>(self_id, class_k_glm, "DM-GLM-TEST-STATISTICS-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.test_statistics()), &resolve_v_vector_double));
+    });
+}
+// datamunge::GLM::plot_residuals_vs_fitted() const -> datamunge::graphics::RPlot
+extern "C" int dm_glm_plot_residuals_vs_fitted(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::GLM::plot_residuals_vs_fitted", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::GLM>(self_id, class_k_glm, "DM-GLM-PLOT-RESIDUALS-VS-FITTED-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(self.plot_residuals_vs_fitted()), &resolve_k_r_plot));
+    });
+}
+// static datamunge::Tensor::from_values(const std::vector<std::size_t> & shape, const std::vector<double> & values) -> Tensor *
+extern "C" int dm_tensor_from_values(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::Tensor::from_values", [&] {
+auto& a0 = rc::object<std::vector<unsigned long>>(rc::load<std::uint64_t>(record), class_v_vector_ulong, "DM-TENSOR-FROM-VALUES-SHAPE");
+auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_double, "DM-TENSOR-FROM-VALUES-VALUES");
+rc::store<std::uint64_t>((record + 16), rc::borrow<::datamunge::Tensor>(::datamunge::Tensor::from_values(a0, a1), &resolve_k_tensor, std::shared_ptr<void>()));
+    });
+}
+// datamunge::Tensor::string_at_flat(std::size_t i) const -> std::string
+extern "C" int dm_tensor_string_at_flat(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::Tensor::string_at_flat", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::Tensor>(self_id, class_k_tensor, "DM-TENSOR-STRING-AT-FLAT-SELF");
+auto a0 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-TENSOR-STRING-AT-FLAT-I");
+rc::put_text((record + 16), 16384, (record + 16) + 16384, self.string_at_flat(std::move(a0)), "DM-TENSOR-STRING-AT-FLAT-RESULT");
+    });
+}
+// datamunge::Tensor::divide(const Tensor & other) const -> Tensor *
+extern "C" int dm_tensor_divide(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::Tensor::divide", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::Tensor>(self_id, class_k_tensor, "DM-TENSOR-DIVIDE-SELF");
+auto& a0 = rc::object<::datamunge::Tensor>(rc::load<std::uint64_t>((record + 8)), class_k_tensor, "DM-TENSOR-DIVIDE-OTHER");
+rc::store<std::uint64_t>((record + 16), rc::borrow<::datamunge::Tensor>(self.divide(a0), &resolve_k_tensor, rc::keep_of(self_id)));
+    });
+}
+// datamunge::Tensor::exp() const -> Tensor *
+extern "C" int dm_tensor_exp(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::Tensor::exp", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::Tensor>(self_id, class_k_tensor, "DM-TENSOR-EXP-SELF");
+rc::store<std::uint64_t>((record + 8), rc::borrow<::datamunge::Tensor>(self.exp(), &resolve_k_tensor, rc::keep_of(self_id)));
+    });
+}
+// datamunge::Tensor::min() const -> double
+extern "C" int dm_tensor_min(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::Tensor::min", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::Tensor>(self_id, class_k_tensor, "DM-TENSOR-MIN-SELF");
+rc::store<double>((record + 8), static_cast<double>(self.min()));
+    });
+}
+// datamunge::Tensor::argmin_axis(std::size_t axis, bool keepdims = false) const -> Tensor *
+extern "C" int dm_tensor_argmin_axis(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::Tensor::argmin_axis", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::Tensor>(self_id, class_k_tensor, "DM-TENSOR-ARGMIN-AXIS-SELF");
 switch (rc::given((record + 8), 1, 2)) {
 case 1: {
-auto a0 = rc::integer<int>(rc::load<std::int32_t>((record + 12)), "DM-TENSOR-AVG-POOL2D-POOL-SIZE");
-rc::store<std::uint64_t>((record + 20), rc::borrow<::datamunge::Tensor>(self.avg_pool2d(std::move(a0)), &resolve_k_tensor, rc::keep_of(self_id)));
+auto a0 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 12)), "DM-TENSOR-ARGMIN-AXIS-AXIS");
+rc::store<std::uint64_t>((record + 21), rc::borrow<::datamunge::Tensor>(self.argmin_axis(std::move(a0)), &resolve_k_tensor, rc::keep_of(self_id)));
 break;
 }
 case 2: {
-auto a0 = rc::integer<int>(rc::load<std::int32_t>((record + 12)), "DM-TENSOR-AVG-POOL2D-POOL-SIZE");
-auto a1 = rc::integer<int>(rc::load<std::int32_t>((record + 16)), "DM-TENSOR-AVG-POOL2D-STRIDE");
-rc::store<std::uint64_t>((record + 20), rc::borrow<::datamunge::Tensor>(self.avg_pool2d(std::move(a0), std::move(a1)), &resolve_k_tensor, rc::keep_of(self_id)));
+auto a0 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 12)), "DM-TENSOR-ARGMIN-AXIS-AXIS");
+auto a1 = rc::boolean(rc::load<std::uint8_t>((record + 20)), "DM-TENSOR-ARGMIN-AXIS-KEEPDIMS");
+rc::store<std::uint64_t>((record + 21), rc::borrow<::datamunge::Tensor>(self.argmin_axis(std::move(a0), std::move(a1)), &resolve_k_tensor, rc::keep_of(self_id)));
 break;
 }
 default: break;
 }
     });
 }
-// datamunge::Dual::divide_scalar(double scalar) const -> Dual
-extern "C" int dm_dual_divide_scalar(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::Dual::divide_scalar", [&] {
+// datamunge::Dual::negate() const -> Dual
+extern "C" int dm_dual_negate(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::Dual::negate", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::Dual>(self_id, class_k_dual, "DM-DUAL-DIVIDE-SCALAR-SELF");
-auto a0 = static_cast<double>(rc::load<double>((record + 8)));
-rc::store<std::uint64_t>((record + 16), rc::adopt<::datamunge::Dual>(std::make_unique<::datamunge::Dual>(self.divide_scalar(std::move(a0))), &resolve_k_dual));
+auto& self = rc::object<::datamunge::Dual>(self_id, class_k_dual, "DM-DUAL-NEGATE-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::Dual>(std::make_unique<::datamunge::Dual>(self.negate()), &resolve_k_dual));
     });
 }
-// datamunge::HyperDual::eps1() const -> double
-extern "C" int dm_hyper_dual_eps1(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::HyperDual::eps1", [&] {
+// datamunge::Dual::sin() const -> Dual
+extern "C" int dm_dual_sin(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::Dual::sin", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::HyperDual>(self_id, class_k_hyper_dual, "DM-HYPER-DUAL-EPS1-SELF");
-rc::store<double>((record + 8), static_cast<double>(self.eps1()));
+auto& self = rc::object<::datamunge::Dual>(self_id, class_k_dual, "DM-DUAL-SIN-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::Dual>(std::make_unique<::datamunge::Dual>(self.sin()), &resolve_k_dual));
     });
 }
-// datamunge::HyperDual::exp() const -> HyperDual
-extern "C" int dm_hyper_dual_exp(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::HyperDual::exp", [&] {
+// datamunge::HyperDual::negate() const -> HyperDual
+extern "C" int dm_hyper_dual_negate(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::HyperDual::negate", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::HyperDual>(self_id, class_k_hyper_dual, "DM-HYPER-DUAL-EXP-SELF");
-rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::HyperDual>(std::make_unique<::datamunge::HyperDual>(self.exp()), &resolve_k_hyper_dual));
+auto& self = rc::object<::datamunge::HyperDual>(self_id, class_k_hyper_dual, "DM-HYPER-DUAL-NEGATE-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::HyperDual>(std::make_unique<::datamunge::HyperDual>(self.negate()), &resolve_k_hyper_dual));
     });
 }
-// datamunge::Var::negate() const -> Var
-extern "C" int dm_var_negate(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::Var::negate", [&] {
+// datamunge::HyperDual::tanh() const -> HyperDual
+extern "C" int dm_hyper_dual_tanh(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::HyperDual::tanh", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::Var>(self_id, class_k_var, "DM-VAR-NEGATE-SELF");
-rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::Var>(std::make_unique<::datamunge::Var>(self.negate()), &resolve_k_var));
+auto& self = rc::object<::datamunge::HyperDual>(self_id, class_k_hyper_dual, "DM-HYPER-DUAL-TANH-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::HyperDual>(std::make_unique<::datamunge::HyperDual>(self.tanh()), &resolve_k_hyper_dual));
     });
 }
-// datamunge::Var::tan() const -> Var
-extern "C" int dm_var_tan(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::Var::tan", [&] {
+// datamunge::Var::log() const -> Var
+extern "C" int dm_var_log(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::Var::log", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::Var>(self_id, class_k_var, "DM-VAR-TAN-SELF");
-rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::Var>(std::make_unique<::datamunge::Var>(self.tan()), &resolve_k_var));
+auto& self = rc::object<::datamunge::Var>(self_id, class_k_var, "DM-VAR-LOG-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::Var>(std::make_unique<::datamunge::Var>(self.log()), &resolve_k_var));
     });
 }
-// datamunge::MLPClassifierSearch::plot_decision_regions(std::size_t grid_resolution = 120) const -> datamunge::graphics::RPlot
-extern "C" int dm_mlp_classifier_search_plot_decision_regions(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::MLPClassifierSearch::plot_decision_regions", [&] {
+// datamunge::MLPClassifierSearch::test_accuracy() const -> double
+extern "C" int dm_mlp_classifier_search_test_accuracy(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::MLPClassifierSearch::test_accuracy", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::MLPClassifierSearch>(self_id, class_k_mlp_classifier_search, "DM-MLP-CLASSIFIER-SEARCH-PLOT-DECISION-REGIONS-SELF");
-switch (rc::given((record + 8), 0, 1)) {
+auto& self = rc::object<::datamunge::MLPClassifierSearch>(self_id, class_k_mlp_classifier_search, "DM-MLP-CLASSIFIER-SEARCH-TEST-ACCURACY-SELF");
+rc::store<double>((record + 8), static_cast<double>(self.test_accuracy()));
+    });
+}
+// datamunge::cad::Solid::intersected(const Solid & other) const -> Solid
+extern "C" int dm_cad_solid_intersected(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::cad::Solid::intersected", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::cad::Solid>(self_id, class_k_cad_solid, "DM-CAD-SOLID-INTERSECTED-SELF");
+auto& a0 = rc::object<::datamunge::cad::Solid>(rc::load<std::uint64_t>((record + 8)), class_k_cad_solid, "DM-CAD-SOLID-INTERSECTED-OTHER");
+rc::store<std::uint64_t>((record + 16), rc::adopt<::datamunge::cad::Solid>(std::make_unique<::datamunge::cad::Solid>(self.intersected(a0)), &resolve_k_cad_solid));
+    });
+}
+// datamunge::cad::View::joint_names() const -> std::vector<std::string>
+extern "C" int dm_cad_scene_joint_names(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::cad::View::joint_names", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::cad::View>(self_id, class_k_cad_scene, "DM-CAD-SCENE-JOINT-NAMES-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<std::__cxx11::basic_string<char>>>(std::make_unique<std::vector<std::__cxx11::basic_string<char>>>(self.joint_names()), &resolve_v_vector_string));
+    });
+}
+// std::size_t datamunge::fda::SplineSolveOptions::direct_limit (write)
+extern "C" int dm_spline_solve_options_direct_limit_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::fda::SplineSolveOptions::direct_limit", [&] {
+auto& self = rc::object<::datamunge::fda::SplineSolveOptions>(rc::load<std::uint64_t>(record), class_k_spline_solve_options, "DM-SPLINE-SOLVE-OPTIONS-DIRECT-LIMIT-SELF");
+rc::assign(self.direct_limit, rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 8)), "DM-SPLINE-SOLVE-OPTIONS-DIRECT-LIMIT-VALUE"), "DM-SPLINE-SOLVE-OPTIONS-DIRECT-LIMIT-VALUE");
+    });
+}
+// datamunge::fda::TensorBSpline::coefficients() const -> const std::vector<double> &
+extern "C" int dm_tensor_b_spline_coefficients(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::fda::TensorBSpline::coefficients", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::fda::TensorBSpline>(self_id, class_k_tensor_b_spline, "DM-TENSOR-B-SPLINE-COEFFICIENTS-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.coefficients()), &resolve_v_vector_double));
+    });
+}
+// datamunge::fda::detail::OrthantCellTree::arity() const -> int
+extern "C" int dm_orthant_cell_tree_arity(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::fda::detail::OrthantCellTree::arity", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::fda::detail::OrthantCellTree>(self_id, class_k_orthant_cell_tree, "DM-ORTHANT-CELL-TREE-ARITY-SELF");
+rc::store<std::int32_t>((record + 8), static_cast<std::int32_t>(self.arity()));
+    });
+}
+// datamunge::fda::detail::OrthantCellTree::ensure_child(int cell, int slot) -> int
+extern "C" int dm_orthant_cell_tree_ensure_child(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::fda::detail::OrthantCellTree::ensure_child", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::fda::detail::OrthantCellTree>(self_id, class_k_orthant_cell_tree, "DM-ORTHANT-CELL-TREE-ENSURE-CHILD-SELF");
+auto a0 = rc::integer<int>(rc::load<std::int32_t>((record + 8)), "DM-ORTHANT-CELL-TREE-ENSURE-CHILD-CELL");
+auto a1 = rc::integer<int>(rc::load<std::int32_t>((record + 12)), "DM-ORTHANT-CELL-TREE-ENSURE-CHILD-SLOT");
+rc::store<std::int32_t>((record + 16), static_cast<std::int32_t>(self.ensure_child(std::move(a0), std::move(a1))));
+    });
+}
+// datamunge::fda::HierarchicalBSpline::root() const -> int
+extern "C" int dm_hierarchical_b_spline_root(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::fda::HierarchicalBSpline::root", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::fda::HierarchicalBSpline>(self_id, class_k_hierarchical_b_spline, "DM-HIERARCHICAL-B-SPLINE-ROOT-SELF");
+rc::store<std::int32_t>((record + 8), static_cast<std::int32_t>(self.root()));
+    });
+}
+// datamunge::fda::HierarchicalBSpline::refine_region(const std::vector<double> & region_min, const std::vector<double> & region_max, int depth) -> void
+extern "C" int dm_hierarchical_b_spline_refine_region(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::fda::HierarchicalBSpline::refine_region", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::fda::HierarchicalBSpline>(self_id, class_k_hierarchical_b_spline, "DM-HIERARCHICAL-B-SPLINE-REFINE-REGION-SELF");
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_double, "DM-HIERARCHICAL-B-SPLINE-REFINE-REGION-REGION-MIN");
+auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 16)), class_v_vector_double, "DM-HIERARCHICAL-B-SPLINE-REFINE-REGION-REGION-MAX");
+auto a2 = rc::integer<int>(rc::load<std::int32_t>((record + 24)), "DM-HIERARCHICAL-B-SPLINE-REFINE-REGION-DEPTH");
+self.refine_region(a0, a1, std::move(a2));
+    });
+}
+// datamunge::fda::TruncatedHierarchicalBSpline::child(int cell, int slot) const -> int
+extern "C" int dm_truncated_hierarchical_b_spline_child(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::fda::TruncatedHierarchicalBSpline::child", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::fda::TruncatedHierarchicalBSpline>(self_id, class_k_truncated_hierarchical_b_spline, "DM-TRUNCATED-HIERARCHICAL-B-SPLINE-CHILD-SELF");
+auto a0 = rc::integer<int>(rc::load<std::int32_t>((record + 8)), "DM-TRUNCATED-HIERARCHICAL-B-SPLINE-CHILD-CELL");
+auto a1 = rc::integer<int>(rc::load<std::int32_t>((record + 12)), "DM-TRUNCATED-HIERARCHICAL-B-SPLINE-CHILD-SLOT");
+rc::store<std::int32_t>((record + 16), static_cast<std::int32_t>(self.child(std::move(a0), std::move(a1))));
+    });
+}
+// datamunge::fda::TruncatedHierarchicalBSpline::truncated_basis(int level, const std::vector<int> & index, const std::vector<double> & point) const -> double
+extern "C" int dm_truncated_hierarchical_b_spline_truncated_basis(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::fda::TruncatedHierarchicalBSpline::truncated_basis", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::fda::TruncatedHierarchicalBSpline>(self_id, class_k_truncated_hierarchical_b_spline, "DM-TRUNCATED-HIERARCHICAL-B-SPLINE-TRUNCATED-BASIS-SELF");
+auto a0 = rc::integer<int>(rc::load<std::int32_t>((record + 8)), "DM-TRNCTD-HIERARCHICAL-B-SPLINE-TRUNCATED-BASIS-LEVEL");
+auto& a1 = rc::object<std::vector<int>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_int, "DM-TRNCTD-HIERARCHICAL-B-SPLINE-TRUNCATED-BASIS-INDEX");
+auto& a2 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-TRNCTD-HIERARCHICAL-B-SPLINE-TRUNCATED-BASIS-POINT");
+rc::store<double>((record + 28), static_cast<double>(self.truncated_basis(std::move(a0), a1, a2)));
+    });
+}
+// static datamunge::nn::NnTensor::load_npy(const std::string & path) -> NnTensor
+extern "C" int dm_nn_tensor_load_npy(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::nn::NnTensor::load_npy", [&] {
+auto a0 = rc::text(record, 256, record + 256, "DM-NN-TENSOR-LOAD-NPY-PATH");
+rc::store<std::uint64_t>((record + 260), rc::adopt<::datamunge::nn::NnTensor>(std::make_unique<::datamunge::nn::NnTensor>(::datamunge::nn::NnTensor::load_npy(a0)), &resolve_k_nn_tensor));
+    });
+}
+// datamunge::nn::NnTensor::ndim() const -> int
+extern "C" int dm_nn_tensor_ndim(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::nn::NnTensor::ndim", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::nn::NnTensor>(self_id, class_k_nn_tensor, "DM-NN-TENSOR-NDIM-SELF");
+rc::store<std::int32_t>((record + 8), static_cast<std::int32_t>(self.ndim()));
+    });
+}
+// datamunge::nn::NnTensor::add(const NnTensor & other) const -> NnTensor
+extern "C" int dm_nn_tensor_add(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::nn::NnTensor::add", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::nn::NnTensor>(self_id, class_k_nn_tensor, "DM-NN-TENSOR-ADD-SELF");
+auto& a0 = rc::object<::datamunge::nn::NnTensor>(rc::load<std::uint64_t>((record + 8)), class_k_nn_tensor, "DM-NN-TENSOR-ADD-OTHER");
+rc::store<std::uint64_t>((record + 16), rc::adopt<::datamunge::nn::NnTensor>(std::make_unique<::datamunge::nn::NnTensor>(self.add(a0)), &resolve_k_nn_tensor));
+    });
+}
+// datamunge::nn::NnTensor::exp() const -> NnTensor
+extern "C" int dm_nn_tensor_exp(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::nn::NnTensor::exp", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::nn::NnTensor>(self_id, class_k_nn_tensor, "DM-NN-TENSOR-EXP-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::nn::NnTensor>(std::make_unique<::datamunge::nn::NnTensor>(self.exp()), &resolve_k_nn_tensor));
+    });
+}
+// datamunge::nn::NnTensor::mean(const std::vector<int> & axes = {}, bool keepdims = false) const -> NnTensor
+extern "C" int dm_nn_tensor_mean(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::nn::NnTensor::mean", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::nn::NnTensor>(self_id, class_k_nn_tensor, "DM-NN-TENSOR-MEAN-SELF");
+switch (rc::given((record + 8), 0, 2)) {
 case 0: {
-rc::store<std::uint64_t>((record + 20), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(self.plot_decision_regions()), &resolve_k_r_plot));
+rc::store<std::uint64_t>((record + 21), rc::adopt<::datamunge::nn::NnTensor>(std::make_unique<::datamunge::nn::NnTensor>(self.mean()), &resolve_k_nn_tensor));
 break;
 }
 case 1: {
-auto a0 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 12)), "DM-MLP-CLSSFR-SRCH-PLT-DECISION-REGIONS-GRID-RESOLUTION");
-rc::store<std::uint64_t>((record + 20), rc::adopt<::datamunge::graphics::RPlot>(std::make_unique<::datamunge::graphics::RPlot>(self.plot_decision_regions(std::move(a0))), &resolve_k_r_plot));
-break;
-}
-default: break;
-}
-    });
-}
-// datamunge::cad::View::add(const Solid & solid, const std::string & color = "#4080d9", const std::string & name = "Solid") -> int
-extern "C" int dm_cad_scene_add(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::cad::View::add", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::cad::View>(self_id, class_k_cad_scene, "DM-CAD-SCENE-ADD-SELF");
-switch (rc::given((record + 8), 1, 3)) {
-case 1: {
-auto& a0 = rc::object<::datamunge::cad::Solid>(rc::load<std::uint64_t>((record + 12)), class_k_cad_solid, "DM-CAD-SCENE-ADD-SOLID");
-rc::store<std::int32_t>((record + 540), static_cast<std::int32_t>(self.add(a0)));
+auto& a0 = rc::object<std::vector<int>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_int, "DM-NN-TENSOR-MEAN-AXES");
+rc::store<std::uint64_t>((record + 21), rc::adopt<::datamunge::nn::NnTensor>(std::make_unique<::datamunge::nn::NnTensor>(self.mean(a0)), &resolve_k_nn_tensor));
 break;
 }
 case 2: {
-auto& a0 = rc::object<::datamunge::cad::Solid>(rc::load<std::uint64_t>((record + 12)), class_k_cad_solid, "DM-CAD-SCENE-ADD-SOLID");
-auto a1 = rc::text((record + 20), 256, (record + 20) + 256, "DM-CAD-SCENE-ADD-COLOR");
-rc::store<std::int32_t>((record + 540), static_cast<std::int32_t>(self.add(a0, a1)));
-break;
-}
-case 3: {
-auto& a0 = rc::object<::datamunge::cad::Solid>(rc::load<std::uint64_t>((record + 12)), class_k_cad_solid, "DM-CAD-SCENE-ADD-SOLID");
-auto a1 = rc::text((record + 20), 256, (record + 20) + 256, "DM-CAD-SCENE-ADD-COLOR");
-auto a2 = rc::text((record + 280), 256, (record + 280) + 256, "DM-CAD-SCENE-ADD-NAME");
-rc::store<std::int32_t>((record + 540), static_cast<std::int32_t>(self.add(a0, a1, a2)));
+auto& a0 = rc::object<std::vector<int>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_int, "DM-NN-TENSOR-MEAN-AXES");
+auto a1 = rc::boolean(rc::load<std::uint8_t>((record + 20)), "DM-NN-TENSOR-MEAN-KEEPDIMS");
+rc::store<std::uint64_t>((record + 21), rc::adopt<::datamunge::nn::NnTensor>(std::make_unique<::datamunge::nn::NnTensor>(self.mean(a0, std::move(a1))), &resolve_k_nn_tensor));
 break;
 }
 default: break;
 }
     });
 }
-// datamunge::fda::TensorBSpline::coefficient(const std::vector<int> & index) const -> double
-extern "C" int dm_tensor_b_spline_coefficient(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::fda::TensorBSpline::coefficient", [&] {
+// datamunge::nn::NnModel::loss(const NnTensor & x, const NnTensor & y, const std::string & loss = "mse", bool training = false) -> double
+extern "C" int dm_nn_model_loss(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::nn::NnModel::loss", [&] {
 const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::fda::TensorBSpline>(self_id, class_k_tensor_b_spline, "DM-TENSOR-B-SPLINE-COEFFICIENT-SELF");
-auto& a0 = rc::object<std::vector<int>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_int, "DM-TENSOR-B-SPLINE-COEFFICIENT-INDEX");
-rc::store<double>((record + 16), static_cast<double>(self.coefficient(a0)));
-    });
+auto& self = rc::object<::datamunge::nn::NnModel>(self_id, class_k_nn_model, "DM-NN-MODEL-LOSS-SELF");
+switch (rc::given((record + 8), 2, 4)) {
+case 2: {
+auto& a0 = rc::object<::datamunge::nn::NnTensor>(rc::load<std::uint64_t>((record + 12)), class_k_nn_tensor, "DM-NN-MODEL-LOSS-X");
+auto& a1 = rc::object<::datamunge::nn::NnTensor>(rc::load<std::uint64_t>((record + 20)), class_k_nn_tensor, "DM-NN-MODEL-LOSS-Y");
+rc::store<double>((record + 289), static_cast<double>(self.loss(a0, a1)));
+break;
 }
-// datamunge::fda::detail::OrthantCellTree::hi(int cell) const -> const std::vector<double> &
-extern "C" int dm_orthant_cell_tree_hi(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::fda::detail::OrthantCellTree::hi", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::fda::detail::OrthantCellTree>(self_id, class_k_orthant_cell_tree, "DM-ORTHANT-CELL-TREE-HI-SELF");
-auto a0 = rc::integer<int>(rc::load<std::int32_t>((record + 8)), "DM-ORTHANT-CELL-TREE-HI-CELL");
-rc::store<std::uint64_t>((record + 12), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.hi(std::move(a0))), &resolve_v_vector_double));
-    });
-}
-// RefinementRows datamunge::fda::detail::AxisRefinement::cols (read)
-extern "C" int dm_axis_refinement_cols_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::fda::detail::AxisRefinement::cols", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::fda::detail::AxisRefinement>(self_id, class_k_axis_refinement, "DM-AXIS-REFINEMENT-COLS-SELF");
-rc::store<std::uint64_t>((record + 8), rc::borrow<std::vector<std::vector<std::pair<int, double>>>>(&(self.cols), &resolve_v_vector_vector_pair_int_double, rc::keep_of(self_id)));
-    });
-}
-// datamunge::fda::HierarchicalBSpline::spline(int cell) const -> const TensorBSpline &
-extern "C" int dm_hierarchical_b_spline_spline(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::fda::HierarchicalBSpline::spline", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::fda::HierarchicalBSpline>(self_id, class_k_hierarchical_b_spline, "DM-HIERARCHICAL-B-SPLINE-SPLINE-SELF");
-auto a0 = rc::integer<int>(rc::load<std::int32_t>((record + 8)), "DM-HIERARCHICAL-B-SPLINE-SPLINE-CELL");
-rc::store<std::uint64_t>((record + 12), rc::borrow<::datamunge::fda::TensorBSpline>(&(self.spline(std::move(a0))), &resolve_k_tensor_b_spline, rc::keep_of(self_id)));
-    });
-}
-// datamunge::fda::TruncatedHierarchicalBSpline::level(int level) const -> const TensorBSpline &
-extern "C" int dm_truncated_hierarchical_b_spline_level(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::fda::TruncatedHierarchicalBSpline::level", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::fda::TruncatedHierarchicalBSpline>(self_id, class_k_truncated_hierarchical_b_spline, "DM-TRUNCATED-HIERARCHICAL-B-SPLINE-LEVEL-SELF");
-auto a0 = rc::integer<int>(rc::load<std::int32_t>((record + 8)), "DM-TRUNCATED-HIERARCHICAL-B-SPLINE-LEVEL-LEVEL");
-rc::store<std::uint64_t>((record + 12), rc::borrow<::datamunge::fda::TensorBSpline>(&(self.level(std::move(a0))), &resolve_k_tensor_b_spline, rc::keep_of(self_id)));
-    });
-}
-// datamunge::fda::TruncatedHierarchicalBSpline::active_indices(int level) const -> std::vector<std::vector<int>>
-extern "C" int dm_truncated_hierarchical_b_spline_active_indices(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::fda::TruncatedHierarchicalBSpline::active_indices", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::fda::TruncatedHierarchicalBSpline>(self_id, class_k_truncated_hierarchical_b_spline, "DM-TRUNCATED-HIERARCHICAL-B-SPLINE-ACTIVE-INDICES-SELF");
-auto a0 = rc::integer<int>(rc::load<std::int32_t>((record + 8)), "DM-TRUNCATED-HIERARCHICAL-B-SPLINE-ACTIVE-INDICES-LEVEL");
-rc::store<std::uint64_t>((record + 12), rc::adopt<std::vector<std::vector<int>>>(std::make_unique<std::vector<std::vector<int>>>(self.active_indices(std::move(a0))), &resolve_v_vector_vector_int));
-    });
-}
-// datamunge::fda::TruncatedHierarchicalBSpline::evaluate_grid(const std::vector<std::vector<double>> & axes) const -> std::vector<double>
-extern "C" int dm_truncated_hierarchical_b_spline_evaluate_grid(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::fda::TruncatedHierarchicalBSpline::evaluate_grid", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::fda::TruncatedHierarchicalBSpline>(self_id, class_k_truncated_hierarchical_b_spline, "DM-TRUNCATED-HIERARCHICAL-B-SPLINE-EVALUATE-GRID-SELF");
-auto& a0 = rc::object<std::vector<std::vector<double>>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_vector_double, "DM-TRUNCATED-HIERARCHICAL-B-SPLINE-EVALUATE-GRID-AXES");
-rc::store<std::uint64_t>((record + 16), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.evaluate_grid(a0)), &resolve_v_vector_double));
-    });
-}
-// datamunge::nn::NnTensor::values() const -> std::vector<double>
-extern "C" int dm_nn_tensor_values(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::nn::NnTensor::values", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::nn::NnTensor>(self_id, class_k_nn_tensor, "DM-NN-TENSOR-VALUES-SELF");
-rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(self.values()), &resolve_v_vector_double));
-    });
-}
-// datamunge::nn::NnTensor::str() const -> std::string
-extern "C" int dm_nn_tensor_str(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::nn::NnTensor::str", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::nn::NnTensor>(self_id, class_k_nn_tensor, "DM-NN-TENSOR-STR-SELF");
-rc::put_text((record + 8), 16384, (record + 8) + 16384, self.str(), "DM-NN-TENSOR-STR-RESULT");
-    });
-}
-// datamunge::nn::NnTensor::add_scalar(double value) const -> NnTensor
-extern "C" int dm_nn_tensor_add_scalar(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::nn::NnTensor::add_scalar", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::nn::NnTensor>(self_id, class_k_nn_tensor, "DM-NN-TENSOR-ADD-SCALAR-SELF");
-auto a0 = static_cast<double>(rc::load<double>((record + 8)));
-rc::store<std::uint64_t>((record + 16), rc::adopt<::datamunge::nn::NnTensor>(std::make_unique<::datamunge::nn::NnTensor>(self.add_scalar(std::move(a0))), &resolve_k_nn_tensor));
-    });
-}
-// datamunge::nn::NnTensor::sigmoid() const -> NnTensor
-extern "C" int dm_nn_tensor_sigmoid(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::nn::NnTensor::sigmoid", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::nn::NnTensor>(self_id, class_k_nn_tensor, "DM-NN-TENSOR-SIGMOID-SELF");
-rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::nn::NnTensor>(std::make_unique<::datamunge::nn::NnTensor>(self.sigmoid()), &resolve_k_nn_tensor));
-    });
-}
-// datamunge::nn::NnTensor::grad() const -> NnTensor
-extern "C" int dm_nn_tensor_grad(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::nn::NnTensor::grad", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::nn::NnTensor>(self_id, class_k_nn_tensor, "DM-NN-TENSOR-GRAD-SELF");
-rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::nn::NnTensor>(std::make_unique<::datamunge::nn::NnTensor>(self.grad()), &resolve_k_nn_tensor));
-    });
-}
-// datamunge::nn::NnModel::add_global_avg_pool2d() -> void
-extern "C" int dm_nn_model_add_global_avg_pool2d(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::nn::NnModel::add_global_avg_pool2d", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::nn::NnModel>(self_id, class_k_nn_model, "DM-NN-MODEL-ADD-GLOBAL-AVG-POOL2D-SELF");
-self.add_global_avg_pool2d();
-    });
-}
-// datamunge::nn::NnModel::num_layers() const -> int
-extern "C" int dm_nn_model_num_layers(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::nn::NnModel::num_layers", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::nn::NnModel>(self_id, class_k_nn_model, "DM-NN-MODEL-NUM-LAYERS-SELF");
-rc::store<std::int32_t>((record + 8), static_cast<std::int32_t>(self.num_layers()));
-    });
-}
-// datamunge::nn::NnModel::parameter_count() const -> int
-extern "C" int dm_nn_model_parameter_count(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::nn::NnModel::parameter_count", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::nn::NnModel>(self_id, class_k_nn_model, "DM-NN-MODEL-PARAMETER-COUNT-SELF");
-rc::store<std::int32_t>((record + 8), static_cast<std::int32_t>(self.parameter_count()));
-    });
-}
-// std::vector<double> datamunge::sim::TaskOutput::final_observations (read)
-extern "C" int dm_task_output_final_observations_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::sim::TaskOutput::final_observations", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::sim::TaskOutput>(self_id, class_k_task_output, "DM-TASK-OUTPUT-FINAL-OBSERVATIONS-SELF");
-rc::store<std::uint64_t>((record + 8), rc::borrow<std::vector<double>>(&(self.final_observations), &resolve_v_vector_double, rc::keep_of(self_id)));
-    });
-}
-// datamunge::dstruct::DirectedGraph<std::string>::add_vertex(const std::basic_string<char> & vertex) -> bool
-extern "C" int dm_directed_graph_add_vertex(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::dstruct::DirectedGraph<std::string>::add_vertex", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::dstruct::DirectedGraph<std::string>>(self_id, class_k_directed_graph, "DM-DIRECTED-GRAPH-ADD-VERTEX-SELF");
-auto a0 = rc::text((record + 8), 256, (record + 8) + 256, "DM-DIRECTED-GRAPH-ADD-VERTEX-VERTEX");
-rc::store<std::uint8_t>((record + 268), (self.add_vertex(a0)) ? 1 : 0);
-    });
-}
-// datamunge::dstruct::DirectedGraph<std::string>::bfs(const std::basic_string<char> & start) const -> std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>>
-extern "C" int dm_directed_graph_bfs(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::dstruct::DirectedGraph<std::string>::bfs", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::dstruct::DirectedGraph<std::string>>(self_id, class_k_directed_graph, "DM-DIRECTED-GRAPH-BFS-SELF");
-auto a0 = rc::text((record + 8), 256, (record + 8) + 256, "DM-DIRECTED-GRAPH-BFS-START");
-rc::store<std::uint64_t>((record + 268), rc::adopt<std::vector<std::__cxx11::basic_string<char>>>(std::make_unique<std::vector<std::__cxx11::basic_string<char>>>(self.bfs(a0)), &resolve_v_vector_string));
-    });
-}
-// datamunge::dstruct::UndirectedGraph<std::string>::vertices() const -> std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>>
-extern "C" int dm_undirected_graph_vertices(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::dstruct::UndirectedGraph<std::string>::vertices", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::dstruct::UndirectedGraph<std::string>>(self_id, class_k_undirected_graph, "DM-UNDIRECTED-GRAPH-VERTICES-SELF");
-rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<std::__cxx11::basic_string<char>>>(std::make_unique<std::vector<std::__cxx11::basic_string<char>>>(self.vertices()), &resolve_v_vector_string));
-    });
-}
-// datamunge::dstruct::WeightedGraph<std::string, double>::clear() -> void
-extern "C" int dm_weighted_graph_clear(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::dstruct::WeightedGraph<std::string, double>::clear", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::dstruct::WeightedGraph<std::string, double>>(self_id, class_k_weighted_graph, "DM-WEIGHTED-GRAPH-CLEAR-SELF");
-self.clear();
-    });
-}
-// datamunge::dstruct::WeightedGraph<std::string, double>::bellman_ford_has_negative_cycle(const std::basic_string<char> & source) const -> bool
-extern "C" int dm_weighted_graph_bellman_ford_has_negative_cycle(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::dstruct::WeightedGraph<std::string, double>::bellman_ford_has_negative_cycle", [&] {
-const auto self_id = rc::load<std::uint64_t>(record);
-auto& self = rc::object<::datamunge::dstruct::WeightedGraph<std::string, double>>(self_id, class_k_weighted_graph, "DM-WEIGHTED-GRAPH-BELLMAN-FORD-HAS-NEGATIVE-CYCLE-SELF");
-auto a0 = rc::text((record + 8), 256, (record + 8) + 256, "DM-WGHTD-GRAPH-BELLMAN-FORD-HAS-NEGATIVE-CYCLE-SOURCE");
-rc::store<std::uint8_t>((record + 268), (self.bellman_ford_has_negative_cycle(a0)) ? 1 : 0);
-    });
-}
-// datamunge::algebra::poly_gcd(Polynomial a, Polynomial b) -> Polynomial
-extern "C" int dm_poly_gcd(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::algebra::poly_gcd", [&] {
-auto& a0 = rc::object<::datamunge::algebra::Polynomial>(rc::load<std::uint64_t>(record), class_k_polynomial, "DM-POLY-GCD-A");
-auto& a1 = rc::object<::datamunge::algebra::Polynomial>(rc::load<std::uint64_t>((record + 8)), class_k_polynomial, "DM-POLY-GCD-B");
-rc::store<std::uint64_t>((record + 16), rc::adopt<::datamunge::algebra::Polynomial>(std::make_unique<::datamunge::algebra::Polynomial>(::datamunge::algebra::poly_gcd(a0, a1)), &resolve_k_polynomial));
-    });
-}
-// datamunge::algebra::detail::c_div(Cplx a, Cplx b) -> Cplx
-extern "C" int dm_c_div(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::algebra::detail::c_div", [&] {
-auto& a0 = rc::object<::datamunge::algebra::detail::Cplx>(rc::load<std::uint64_t>(record), class_k_cplx, "DM-C-DIV-A");
-auto& a1 = rc::object<::datamunge::algebra::detail::Cplx>(rc::load<std::uint64_t>((record + 8)), class_k_cplx, "DM-C-DIV-B");
-rc::store<std::uint64_t>((record + 16), rc::adopt<::datamunge::algebra::detail::Cplx>(std::make_unique<::datamunge::algebra::detail::Cplx>(::datamunge::algebra::detail::c_div(a0, a1)), &resolve_k_cplx));
-    });
-}
-// datamunge::algebra::lagrange_interpolate(const std::vector<double> & xs, const std::vector<double> & ys) -> Polynomial
-extern "C" int dm_lagrange_interpolate(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::algebra::lagrange_interpolate", [&] {
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>(record), class_v_vector_double, "DM-LAGRANGE-INTERPOLATE-XS");
-auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_double, "DM-LAGRANGE-INTERPOLATE-YS");
-rc::store<std::uint64_t>((record + 16), rc::adopt<::datamunge::algebra::Polynomial>(std::make_unique<::datamunge::algebra::Polynomial>(::datamunge::algebra::lagrange_interpolate(a0, a1)), &resolve_k_polynomial));
-    });
-}
-// datamunge::algebra::detail::sylvester_matrix(const Polynomial & a, const Polynomial & b) -> std::vector<std::vector<double>>
-extern "C" int dm_sylvester_matrix(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::algebra::detail::sylvester_matrix", [&] {
-auto& a0 = rc::object<::datamunge::algebra::Polynomial>(rc::load<std::uint64_t>(record), class_k_polynomial, "DM-SYLVESTER-MATRIX-A");
-auto& a1 = rc::object<::datamunge::algebra::Polynomial>(rc::load<std::uint64_t>((record + 8)), class_k_polynomial, "DM-SYLVESTER-MATRIX-B");
-rc::store<std::uint64_t>((record + 16), rc::adopt<std::vector<std::vector<double>>>(std::make_unique<std::vector<std::vector<double>>>(::datamunge::algebra::detail::sylvester_matrix(a0, a1)), &resolve_v_vector_vector_double));
-    });
-}
-// datamunge::cv::detail::extract_local_maxima(const std::vector<double> & response, int width, int height, double threshold, int nms_radius) -> std::vector<Corner>
-extern "C" int dm_extract_local_maxima(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::cv::detail::extract_local_maxima", [&] {
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>(record), class_v_vector_double, "DM-EXTRACT-LOCAL-MAXIMA-RESPONSE");
-auto a1 = rc::integer<int>(rc::load<std::int32_t>((record + 8)), "DM-EXTRACT-LOCAL-MAXIMA-WIDTH");
-auto a2 = rc::integer<int>(rc::load<std::int32_t>((record + 12)), "DM-EXTRACT-LOCAL-MAXIMA-HEIGHT");
-auto a3 = static_cast<double>(rc::load<double>((record + 16)));
-auto a4 = rc::integer<int>(rc::load<std::int32_t>((record + 24)), "DM-EXTRACT-LOCAL-MAXIMA-NMS-RADIUS");
-rc::store<std::uint64_t>((record + 28), rc::adopt<std::vector<datamunge::cv::Corner>>(std::make_unique<std::vector<datamunge::cv::Corner>>(::datamunge::cv::detail::extract_local_maxima(a0, std::move(a1), std::move(a2), std::move(a3), std::move(a4))), &resolve_v_vector_corner));
-    });
-}
-// datamunge::image::gaussian_kernel(double sigma) -> Kernel
-extern "C" int dm_gaussian_kernel(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::image::gaussian_kernel", [&] {
-auto a0 = static_cast<double>(rc::load<double>(record));
-rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<double>>(std::make_unique<std::vector<double>>(::datamunge::image::gaussian_kernel(std::move(a0))), &resolve_v_vector_double));
-    });
-}
-// datamunge::image::gaussian_blur(const Image & src, double sigma) -> Image
-extern "C" int dm_gaussian_blur(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::image::gaussian_blur", [&] {
-auto& a0 = rc::object<::datamunge::image::Image>(rc::load<std::uint64_t>(record), class_k_image, "DM-GAUSSIAN-BLUR-SRC");
-auto a1 = static_cast<double>(rc::load<double>((record + 8)));
-rc::store<std::uint64_t>((record + 16), rc::adopt<::datamunge::image::Image>(std::make_unique<::datamunge::image::Image>(::datamunge::image::gaussian_blur(a0, std::move(a1))), &resolve_k_image));
-    });
-}
-// datamunge::image::resize(const Image & src, int new_width, int new_height, ResampleFilter filter = Bilinear) -> Image
-extern "C" int dm_resize(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::image::resize", [&] {
-switch (rc::given(record, 3, 4)) {
 case 3: {
-auto& a0 = rc::object<::datamunge::image::Image>(rc::load<std::uint64_t>((record + 4)), class_k_image, "DM-RESIZE-SRC");
-auto a1 = rc::integer<int>(rc::load<std::int32_t>((record + 12)), "DM-RESIZE-NEW-WIDTH");
-auto a2 = rc::integer<int>(rc::load<std::int32_t>((record + 16)), "DM-RESIZE-NEW-HEIGHT");
-rc::store<std::uint64_t>((record + 24), rc::adopt<::datamunge::image::Image>(std::make_unique<::datamunge::image::Image>(::datamunge::image::resize(a0, std::move(a1), std::move(a2))), &resolve_k_image));
+auto& a0 = rc::object<::datamunge::nn::NnTensor>(rc::load<std::uint64_t>((record + 12)), class_k_nn_tensor, "DM-NN-MODEL-LOSS-X");
+auto& a1 = rc::object<::datamunge::nn::NnTensor>(rc::load<std::uint64_t>((record + 20)), class_k_nn_tensor, "DM-NN-MODEL-LOSS-Y");
+auto a2 = rc::text((record + 28), 256, (record + 28) + 256, "DM-NN-MODEL-LOSS-LOSS");
+rc::store<double>((record + 289), static_cast<double>(self.loss(a0, a1, a2)));
 break;
 }
 case 4: {
-auto& a0 = rc::object<::datamunge::image::Image>(rc::load<std::uint64_t>((record + 4)), class_k_image, "DM-RESIZE-SRC");
-auto a1 = rc::integer<int>(rc::load<std::int32_t>((record + 12)), "DM-RESIZE-NEW-WIDTH");
-auto a2 = rc::integer<int>(rc::load<std::int32_t>((record + 16)), "DM-RESIZE-NEW-HEIGHT");
-auto a3 = enum_resample_filter(rc::load<std::int32_t>((record + 20)), "DM-RESIZE-FILTER");
-rc::store<std::uint64_t>((record + 24), rc::adopt<::datamunge::image::Image>(std::make_unique<::datamunge::image::Image>(::datamunge::image::resize(a0, std::move(a1), std::move(a2), std::move(a3))), &resolve_k_image));
+auto& a0 = rc::object<::datamunge::nn::NnTensor>(rc::load<std::uint64_t>((record + 12)), class_k_nn_tensor, "DM-NN-MODEL-LOSS-X");
+auto& a1 = rc::object<::datamunge::nn::NnTensor>(rc::load<std::uint64_t>((record + 20)), class_k_nn_tensor, "DM-NN-MODEL-LOSS-Y");
+auto a2 = rc::text((record + 28), 256, (record + 28) + 256, "DM-NN-MODEL-LOSS-LOSS");
+auto a3 = rc::boolean(rc::load<std::uint8_t>((record + 288)), "DM-NN-MODEL-LOSS-TRAINING");
+rc::store<double>((record + 289), static_cast<double>(self.loss(a0, a1, a2, std::move(a3))));
 break;
 }
 default: break;
 }
     });
 }
-// datamunge::fem::make_rectangular_mesh2d(double x0, double y0, double x1, double y1, std::size_t nx, std::size_t ny) -> Mesh2D
-extern "C" int dm_make_rectangular_mesh2d(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::fem::make_rectangular_mesh2d", [&] {
+// datamunge::dstruct::DirectedGraph<std::string>::incoming_neighbors(const std::basic_string<char> & vertex) const -> std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>>
+extern "C" int dm_directed_graph_incoming_neighbors(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::dstruct::DirectedGraph<std::string>::incoming_neighbors", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::dstruct::DirectedGraph<std::string>>(self_id, class_k_directed_graph, "DM-DIRECTED-GRAPH-INCOMING-NEIGHBORS-SELF");
+auto a0 = rc::text((record + 8), 256, (record + 8) + 256, "DM-DIRECTED-GRAPH-INCOMING-NEIGHBORS-VERTEX");
+rc::store<std::uint64_t>((record + 268), rc::adopt<std::vector<std::__cxx11::basic_string<char>>>(std::make_unique<std::vector<std::__cxx11::basic_string<char>>>(self.incoming_neighbors(a0)), &resolve_v_vector_string));
+    });
+}
+// datamunge::dstruct::UndirectedGraph<std::string>::add_edge(const std::basic_string<char> & a, const std::basic_string<char> & b) -> bool
+extern "C" int dm_undirected_graph_add_edge(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::dstruct::UndirectedGraph<std::string>::add_edge", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::dstruct::UndirectedGraph<std::string>>(self_id, class_k_undirected_graph, "DM-UNDIRECTED-GRAPH-ADD-EDGE-SELF");
+auto a0 = rc::text((record + 8), 256, (record + 8) + 256, "DM-UNDIRECTED-GRAPH-ADD-EDGE-A");
+auto a1 = rc::text((record + 268), 256, (record + 268) + 256, "DM-UNDIRECTED-GRAPH-ADD-EDGE-B");
+rc::store<std::uint8_t>((record + 528), (self.add_edge(a0, a1)) ? 1 : 0);
+    });
+}
+// datamunge::dstruct::WeightedGraph<std::string, double>::edge_count() const -> size_type
+extern "C" int dm_weighted_graph_edge_count(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::dstruct::WeightedGraph<std::string, double>::edge_count", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::dstruct::WeightedGraph<std::string, double>>(self_id, class_k_weighted_graph, "DM-WEIGHTED-GRAPH-EDGE-COUNT-SELF");
+rc::store<std::uint64_t>((record + 8), static_cast<std::uint64_t>(self.edge_count()));
+    });
+}
+// datamunge::dstruct::WeightedGraph<std::string, double>::strongly_connected_components() const -> std::vector<std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>>>
+extern "C" int dm_weighted_graph_strongly_connected_components(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::dstruct::WeightedGraph<std::string, double>::strongly_connected_components", [&] {
+const auto self_id = rc::load<std::uint64_t>(record);
+auto& self = rc::object<::datamunge::dstruct::WeightedGraph<std::string, double>>(self_id, class_k_weighted_graph, "DM-WEIGHTED-GRAPH-STRONGLY-CONNECTED-COMPONENTS-SELF");
+rc::store<std::uint64_t>((record + 8), rc::adopt<std::vector<std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>>>(std::make_unique<std::vector<std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>>>(self.strongly_connected_components()), &resolve_v_vector_vector_string));
+    });
+}
+// datamunge::algebra::refine_root(const Polynomial & p, double lo, double hi, double tolerance = 1.0E-10) -> double
+extern "C" int dm_refine_root(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::algebra::refine_root", [&] {
+switch (rc::given(record, 3, 4)) {
+case 3: {
+auto& a0 = rc::object<::datamunge::algebra::Polynomial>(rc::load<std::uint64_t>((record + 4)), class_k_polynomial, "DM-REFINE-ROOT-P");
+auto a1 = static_cast<double>(rc::load<double>((record + 12)));
+auto a2 = static_cast<double>(rc::load<double>((record + 20)));
+rc::store<double>((record + 36), static_cast<double>(::datamunge::algebra::refine_root(a0, std::move(a1), std::move(a2))));
+break;
+}
+case 4: {
+auto& a0 = rc::object<::datamunge::algebra::Polynomial>(rc::load<std::uint64_t>((record + 4)), class_k_polynomial, "DM-REFINE-ROOT-P");
+auto a1 = static_cast<double>(rc::load<double>((record + 12)));
+auto a2 = static_cast<double>(rc::load<double>((record + 20)));
+auto a3 = static_cast<double>(rc::load<double>((record + 28)));
+rc::store<double>((record + 36), static_cast<double>(::datamunge::algebra::refine_root(a0, std::move(a1), std::move(a2), std::move(a3))));
+break;
+}
+default: break;
+}
+    });
+}
+// datamunge::algebra::mod_pow(double base, double exponent, double modulus) -> double
+extern "C" int dm_mod_pow(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::algebra::mod_pow", [&] {
 auto a0 = static_cast<double>(rc::load<double>(record));
 auto a1 = static_cast<double>(rc::load<double>((record + 8)));
 auto a2 = static_cast<double>(rc::load<double>((record + 16)));
-auto a3 = static_cast<double>(rc::load<double>((record + 24)));
-auto a4 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 32)), "DM-MAKE-RECTANGULAR-MESH2D-NX");
-auto a5 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 40)), "DM-MAKE-RECTANGULAR-MESH2D-NY");
-rc::store<std::uint64_t>((record + 48), rc::adopt<::datamunge::fem::Mesh2D>(std::make_unique<::datamunge::fem::Mesh2D>(::datamunge::fem::make_rectangular_mesh2d(std::move(a0), std::move(a1), std::move(a2), std::move(a3), std::move(a4), std::move(a5))), &resolve_k_mesh2d));
+rc::store<double>((record + 24), static_cast<double>(::datamunge::algebra::mod_pow(std::move(a0), std::move(a1), std::move(a2))));
     });
 }
-// datamunge::geometry::enclosing_circle_check(Circle circle, const std::vector<Point2D> & points) -> EnclosingCircleCheck
-extern "C" int dm_enclosing_circle_check(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::enclosing_circle_check", [&] {
-auto& a0 = rc::object<::datamunge::geometry::Circle>(rc::load<std::uint64_t>(record), class_k_circle, "DM-ENCLOSING-CIRCLE-CHECK-CIRCLE");
-auto& a1 = rc::object<std::vector<datamunge::geometry::Point2D>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_point2d, "DM-ENCLOSING-CIRCLE-CHECK-POINTS");
-rc::store<std::uint64_t>((record + 16), rc::adopt<::datamunge::geometry::EnclosingCircleCheck>(std::make_unique<::datamunge::geometry::EnclosingCircleCheck>(::datamunge::geometry::enclosing_circle_check(a0, a1)), &resolve_k_enclosing_circle_check));
+// datamunge::algebra::factor_gf_p(std::vector<long long> poly, long long p) -> GfFactorization
+extern "C" int dm_factor_gf_p(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::algebra::factor_gf_p", [&] {
+auto& a0 = rc::object<std::vector<long long>>(rc::load<std::uint64_t>(record), class_v_vector_llong, "DM-FACTOR-GF-P-POLY");
+auto a1 = rc::integer<long long>(rc::load<std::int64_t>((record + 8)), "DM-FACTOR-GF-P-P");
+rc::store<std::uint64_t>((record + 16), rc::adopt<::datamunge::algebra::GfFactorization>(std::make_unique<::datamunge::algebra::GfFactorization>(::datamunge::algebra::factor_gf_p(a0, std::move(a1))), &resolve_k_gf_factorization));
     });
 }
-// datamunge::geometry::segments_intersect(const Point2D & p1, const Point2D & q1, const Point2D & p2, const Point2D & q2) -> bool
-extern "C" int dm_segments_intersect(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::segments_intersect", [&] {
-auto& a0 = rc::object<::datamunge::geometry::Point2D>(rc::load<std::uint64_t>(record), class_k_point2d, "DM-SEGMENTS-INTERSECT-P1");
-auto& a1 = rc::object<::datamunge::geometry::Point2D>(rc::load<std::uint64_t>((record + 8)), class_k_point2d, "DM-SEGMENTS-INTERSECT-Q1");
-auto& a2 = rc::object<::datamunge::geometry::Point2D>(rc::load<std::uint64_t>((record + 16)), class_k_point2d, "DM-SEGMENTS-INTERSECT-P2");
-auto& a3 = rc::object<::datamunge::geometry::Point2D>(rc::load<std::uint64_t>((record + 24)), class_k_point2d, "DM-SEGMENTS-INTERSECT-Q2");
-rc::store<std::uint8_t>((record + 32), (::datamunge::geometry::segments_intersect(a0, a1, a2, a3)) ? 1 : 0);
+// datamunge::image::to_rgba(const Image & src) -> Image
+extern "C" int dm_to_rgba(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::image::to_rgba", [&] {
+auto& a0 = rc::object<::datamunge::image::Image>(rc::load<std::uint64_t>(record), class_k_image, "DM-TO-RGBA-SRC");
+rc::store<std::uint64_t>((record + 8), rc::adopt<::datamunge::image::Image>(std::make_unique<::datamunge::image::Image>(::datamunge::image::to_rgba(a0)), &resolve_k_image));
     });
 }
-// datamunge::geometry::simplify_polyline(const std::vector<Point2D> & points, double epsilon) -> std::vector<Point2D>
-extern "C" int dm_simplify_polyline(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::geometry::simplify_polyline", [&] {
-auto& a0 = rc::object<std::vector<datamunge::geometry::Point2D>>(rc::load<std::uint64_t>(record), class_v_vector_point2d, "DM-SIMPLIFY-POLYLINE-POINTS");
-auto a1 = static_cast<double>(rc::load<double>((record + 8)));
-rc::store<std::uint64_t>((record + 16), rc::adopt<std::vector<datamunge::geometry::Point2D>>(std::make_unique<std::vector<datamunge::geometry::Point2D>>(::datamunge::geometry::simplify_polyline(a0, std::move(a1))), &resolve_v_vector_point2d));
-    });
+// datamunge::cv::hough_lines(const image::Image & img, int edge_threshold = 128, int min_votes = 50, int nms_radius = 5) -> std::vector<HoughLine>
+extern "C" int dm_hough_lines(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::cv::hough_lines", [&] {
+switch (rc::given(record, 1, 4)) {
+case 1: {
+auto& a0 = rc::object<::datamunge::image::Image>(rc::load<std::uint64_t>((record + 4)), class_k_image, "DM-HOUGH-LINES-IMG");
+rc::store<std::uint64_t>((record + 24), rc::adopt<std::vector<datamunge::cv::HoughLine>>(std::make_unique<std::vector<datamunge::cv::HoughLine>>(::datamunge::cv::hough_lines(a0)), &resolve_v_vector_hough_line));
+break;
 }
-// datamunge::image::write_pgm(const Image & img, const std::string & path) -> void
-extern "C" int dm_write_pgm(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::image::write_pgm", [&] {
-auto& a0 = rc::object<::datamunge::image::Image>(rc::load<std::uint64_t>(record), class_k_image, "DM-WRITE-PGM-IMG");
-auto a1 = rc::text((record + 8), 256, (record + 8) + 256, "DM-WRITE-PGM-PATH");
-::datamunge::image::write_pgm(a0, a1);
-    });
+case 2: {
+auto& a0 = rc::object<::datamunge::image::Image>(rc::load<std::uint64_t>((record + 4)), class_k_image, "DM-HOUGH-LINES-IMG");
+auto a1 = rc::integer<int>(rc::load<std::int32_t>((record + 12)), "DM-HOUGH-LINES-EDGE-THRESHOLD");
+rc::store<std::uint64_t>((record + 24), rc::adopt<std::vector<datamunge::cv::HoughLine>>(std::make_unique<std::vector<datamunge::cv::HoughLine>>(::datamunge::cv::hough_lines(a0, std::move(a1))), &resolve_v_vector_hough_line));
+break;
 }
-// datamunge::stats::one_way_anova(const std::vector<double> & values, const std::vector<std::size_t> & group_sizes) -> HypothesisTestResult
-extern "C" int dm_one_way_anova(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::stats::one_way_anova", [&] {
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>(record), class_v_vector_double, "DM-ONE-WAY-ANOVA-VALUES");
-auto& a1 = rc::object<std::vector<unsigned long>>(rc::load<std::uint64_t>((record + 8)), class_v_vector_ulong, "DM-ONE-WAY-ANOVA-GROUP-SIZES");
-rc::store<std::uint64_t>((record + 16), rc::adopt<::datamunge::stats::HypothesisTestResult>(std::make_unique<::datamunge::stats::HypothesisTestResult>(::datamunge::stats::one_way_anova(a0, a1)), &resolve_k_hypothesis_test_result));
-    });
-}
-// datamunge::stats::chi_squared_test_independence(const std::vector<double> & table, std::size_t nrows, std::size_t ncols, bool correct = true) -> HypothesisTestResult
-extern "C" int dm_chi_squared_test_independence(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::stats::chi_squared_test_independence", [&] {
-switch (rc::given(record, 3, 4)) {
 case 3: {
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_double, "DM-CHI-SQUARED-TEST-INDEPENDENCE-TABLE");
-auto a1 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 12)), "DM-CHI-SQUARED-TEST-INDEPENDENCE-NROWS");
-auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 20)), "DM-CHI-SQUARED-TEST-INDEPENDENCE-NCOLS");
-rc::store<std::uint64_t>((record + 29), rc::adopt<::datamunge::stats::HypothesisTestResult>(std::make_unique<::datamunge::stats::HypothesisTestResult>(::datamunge::stats::chi_squared_test_independence(a0, std::move(a1), std::move(a2))), &resolve_k_hypothesis_test_result));
+auto& a0 = rc::object<::datamunge::image::Image>(rc::load<std::uint64_t>((record + 4)), class_k_image, "DM-HOUGH-LINES-IMG");
+auto a1 = rc::integer<int>(rc::load<std::int32_t>((record + 12)), "DM-HOUGH-LINES-EDGE-THRESHOLD");
+auto a2 = rc::integer<int>(rc::load<std::int32_t>((record + 16)), "DM-HOUGH-LINES-MIN-VOTES");
+rc::store<std::uint64_t>((record + 24), rc::adopt<std::vector<datamunge::cv::HoughLine>>(std::make_unique<std::vector<datamunge::cv::HoughLine>>(::datamunge::cv::hough_lines(a0, std::move(a1), std::move(a2))), &resolve_v_vector_hough_line));
 break;
 }
 case 4: {
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_double, "DM-CHI-SQUARED-TEST-INDEPENDENCE-TABLE");
-auto a1 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 12)), "DM-CHI-SQUARED-TEST-INDEPENDENCE-NROWS");
-auto a2 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 20)), "DM-CHI-SQUARED-TEST-INDEPENDENCE-NCOLS");
-auto a3 = rc::boolean(rc::load<std::uint8_t>((record + 28)), "DM-CHI-SQUARED-TEST-INDEPENDENCE-CORRECT");
-rc::store<std::uint64_t>((record + 29), rc::adopt<::datamunge::stats::HypothesisTestResult>(std::make_unique<::datamunge::stats::HypothesisTestResult>(::datamunge::stats::chi_squared_test_independence(a0, std::move(a1), std::move(a2), std::move(a3))), &resolve_k_hypothesis_test_result));
+auto& a0 = rc::object<::datamunge::image::Image>(rc::load<std::uint64_t>((record + 4)), class_k_image, "DM-HOUGH-LINES-IMG");
+auto a1 = rc::integer<int>(rc::load<std::int32_t>((record + 12)), "DM-HOUGH-LINES-EDGE-THRESHOLD");
+auto a2 = rc::integer<int>(rc::load<std::int32_t>((record + 16)), "DM-HOUGH-LINES-MIN-VOTES");
+auto a3 = rc::integer<int>(rc::load<std::int32_t>((record + 20)), "DM-HOUGH-LINES-NMS-RADIUS");
+rc::store<std::uint64_t>((record + 24), rc::adopt<std::vector<datamunge::cv::HoughLine>>(std::make_unique<std::vector<datamunge::cv::HoughLine>>(::datamunge::cv::hough_lines(a0, std::move(a1), std::move(a2), std::move(a3))), &resolve_v_vector_hough_line));
 break;
 }
 default: break;
 }
     });
 }
-// datamunge::stats::t_test_two_sample(const std::vector<double> & x, const std::vector<double> & y, bool equal_variance = false, Alternative alternative = TwoSided, double conf_level = 0.94999999999999996) -> HypothesisTestResult
-extern "C" int dm_t_test_two_sample(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "datamunge::stats::t_test_two_sample", [&] {
-switch (rc::given(record, 2, 5)) {
+// datamunge::cv::connected_components(const image::Image & img, bool eight_connected = true) -> LabelMap
+extern "C" int dm_connected_components(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::cv::connected_components", [&] {
+switch (rc::given(record, 1, 2)) {
+case 1: {
+auto& a0 = rc::object<::datamunge::image::Image>(rc::load<std::uint64_t>((record + 4)), class_k_image, "DM-CONNECTED-COMPONENTS-IMG");
+rc::store<std::uint64_t>((record + 13), rc::adopt<::datamunge::cv::LabelMap>(std::make_unique<::datamunge::cv::LabelMap>(::datamunge::cv::connected_components(a0)), &resolve_k_label_map));
+break;
+}
 case 2: {
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_double, "DM-T-TEST-TWO-SAMPLE-X");
-auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-T-TEST-TWO-SAMPLE-Y");
-rc::store<std::uint64_t>((record + 33), rc::adopt<::datamunge::stats::HypothesisTestResult>(std::make_unique<::datamunge::stats::HypothesisTestResult>(::datamunge::stats::t_test_two_sample(a0, a1)), &resolve_k_hypothesis_test_result));
+auto& a0 = rc::object<::datamunge::image::Image>(rc::load<std::uint64_t>((record + 4)), class_k_image, "DM-CONNECTED-COMPONENTS-IMG");
+auto a1 = rc::boolean(rc::load<std::uint8_t>((record + 12)), "DM-CONNECTED-COMPONENTS-EIGHT-CONNECTED");
+rc::store<std::uint64_t>((record + 13), rc::adopt<::datamunge::cv::LabelMap>(std::make_unique<::datamunge::cv::LabelMap>(::datamunge::cv::connected_components(a0, std::move(a1))), &resolve_k_label_map));
+break;
+}
+default: break;
+}
+    });
+}
+// datamunge::geometry::convex_hull_analyze(const std::vector<Point2D> & points, ConvexHullOptions options = {}) -> ConvexHullAnalysis
+extern "C" int dm_convex_hull_analyze(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::geometry::convex_hull_analyze", [&] {
+switch (rc::given(record, 1, 2)) {
+case 1: {
+auto& a0 = rc::object<std::vector<datamunge::geometry::Point2D>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_point2d, "DM-CONVEX-HULL-ANALYZE-POINTS");
+rc::store<std::uint64_t>((record + 20), rc::adopt<::datamunge::geometry::ConvexHullAnalysis>(std::make_unique<::datamunge::geometry::ConvexHullAnalysis>(::datamunge::geometry::convex_hull_analyze(a0)), &resolve_k_convex_hull_analysis));
+break;
+}
+case 2: {
+auto& a0 = rc::object<std::vector<datamunge::geometry::Point2D>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_point2d, "DM-CONVEX-HULL-ANALYZE-POINTS");
+auto& a1 = rc::object<::datamunge::geometry::ConvexHullOptions>(rc::load<std::uint64_t>((record + 12)), class_k_convex_hull_options, "DM-CONVEX-HULL-ANALYZE-OPTIONS");
+rc::store<std::uint64_t>((record + 20), rc::adopt<::datamunge::geometry::ConvexHullAnalysis>(std::make_unique<::datamunge::geometry::ConvexHullAnalysis>(::datamunge::geometry::convex_hull_analyze(a0, a1)), &resolve_k_convex_hull_analysis));
+break;
+}
+default: break;
+}
+    });
+}
+// datamunge::geometry::is_convex_polygon(const std::vector<Point2D> & vertices) -> bool
+extern "C" int dm_is_convex_polygon(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::geometry::is_convex_polygon", [&] {
+auto& a0 = rc::object<std::vector<datamunge::geometry::Point2D>>(rc::load<std::uint64_t>(record), class_v_vector_point2d, "DM-IS-CONVEX-POLYGON-VERTICES");
+rc::store<std::uint8_t>((record + 8), (::datamunge::geometry::is_convex_polygon(a0)) ? 1 : 0);
+    });
+}
+// datamunge::geometry::line_intersection_point(const Point2D & p1, const Point2D & p2, const Point2D & p3, const Point2D & p4, Point2D & out) -> bool
+extern "C" int dm_line_intersection_point(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::geometry::line_intersection_point", [&] {
+auto& a0 = rc::object<::datamunge::geometry::Point2D>(rc::load<std::uint64_t>(record), class_k_point2d, "DM-LINE-INTERSECTION-POINT-P1");
+auto& a1 = rc::object<::datamunge::geometry::Point2D>(rc::load<std::uint64_t>((record + 8)), class_k_point2d, "DM-LINE-INTERSECTION-POINT-P2");
+auto& a2 = rc::object<::datamunge::geometry::Point2D>(rc::load<std::uint64_t>((record + 16)), class_k_point2d, "DM-LINE-INTERSECTION-POINT-P3");
+auto& a3 = rc::object<::datamunge::geometry::Point2D>(rc::load<std::uint64_t>((record + 24)), class_k_point2d, "DM-LINE-INTERSECTION-POINT-P4");
+auto& a4 = rc::object<::datamunge::geometry::Point2D>(rc::load<std::uint64_t>((record + 32)), class_k_point2d, "DM-LINE-INTERSECTION-POINT-OUT");
+rc::store<std::uint8_t>((record + 40), (::datamunge::geometry::line_intersection_point(a0, a1, a2, a3, a4)) ? 1 : 0);
+    });
+}
+// datamunge::image::draw_line(Image & img, int x0, int y0, int x1, int y1, const Pixel & color, int thickness = 1) -> void
+extern "C" int dm_draw_line(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::image::draw_line", [&] {
+switch (rc::given(record, 6, 7)) {
+case 6: {
+auto& a0 = rc::object<::datamunge::image::Image>(rc::load<std::uint64_t>((record + 4)), class_k_image, "DM-DRAW-LINE-IMG");
+auto a1 = rc::integer<int>(rc::load<std::int32_t>((record + 12)), "DM-DRAW-LINE-X0");
+auto a2 = rc::integer<int>(rc::load<std::int32_t>((record + 16)), "DM-DRAW-LINE-Y0");
+auto a3 = rc::integer<int>(rc::load<std::int32_t>((record + 20)), "DM-DRAW-LINE-X1");
+auto a4 = rc::integer<int>(rc::load<std::int32_t>((record + 24)), "DM-DRAW-LINE-Y1");
+auto& a5 = rc::object<::datamunge::image::Pixel>(rc::load<std::uint64_t>((record + 28)), class_k_pixel, "DM-DRAW-LINE-COLOR");
+::datamunge::image::draw_line(a0, std::move(a1), std::move(a2), std::move(a3), std::move(a4), a5);
+break;
+}
+case 7: {
+auto& a0 = rc::object<::datamunge::image::Image>(rc::load<std::uint64_t>((record + 4)), class_k_image, "DM-DRAW-LINE-IMG");
+auto a1 = rc::integer<int>(rc::load<std::int32_t>((record + 12)), "DM-DRAW-LINE-X0");
+auto a2 = rc::integer<int>(rc::load<std::int32_t>((record + 16)), "DM-DRAW-LINE-Y0");
+auto a3 = rc::integer<int>(rc::load<std::int32_t>((record + 20)), "DM-DRAW-LINE-X1");
+auto a4 = rc::integer<int>(rc::load<std::int32_t>((record + 24)), "DM-DRAW-LINE-Y1");
+auto& a5 = rc::object<::datamunge::image::Pixel>(rc::load<std::uint64_t>((record + 28)), class_k_pixel, "DM-DRAW-LINE-COLOR");
+auto a6 = rc::integer<int>(rc::load<std::int32_t>((record + 36)), "DM-DRAW-LINE-THICKNESS");
+::datamunge::image::draw_line(a0, std::move(a1), std::move(a2), std::move(a3), std::move(a4), a5, std::move(a6));
+break;
+}
+default: break;
+}
+    });
+}
+// datamunge::stats::ks_test_one_sample_normal(const std::vector<double> & x, double mean = 0.0, double sd = 1.0, Alternative alternative = TwoSided) -> HypothesisTestResult
+extern "C" int dm_ks_test_one_sample_normal(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::stats::ks_test_one_sample_normal", [&] {
+switch (rc::given(record, 1, 4)) {
+case 1: {
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_double, "DM-KS-TEST-ONE-SAMPLE-NORMAL-X");
+rc::store<std::uint64_t>((record + 32), rc::adopt<::datamunge::stats::HypothesisTestResult>(std::make_unique<::datamunge::stats::HypothesisTestResult>(::datamunge::stats::ks_test_one_sample_normal(a0)), &resolve_k_hypothesis_test_result));
+break;
+}
+case 2: {
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_double, "DM-KS-TEST-ONE-SAMPLE-NORMAL-X");
+auto a1 = static_cast<double>(rc::load<double>((record + 12)));
+rc::store<std::uint64_t>((record + 32), rc::adopt<::datamunge::stats::HypothesisTestResult>(std::make_unique<::datamunge::stats::HypothesisTestResult>(::datamunge::stats::ks_test_one_sample_normal(a0, std::move(a1))), &resolve_k_hypothesis_test_result));
 break;
 }
 case 3: {
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_double, "DM-T-TEST-TWO-SAMPLE-X");
-auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-T-TEST-TWO-SAMPLE-Y");
-auto a2 = rc::boolean(rc::load<std::uint8_t>((record + 20)), "DM-T-TEST-TWO-SAMPLE-EQUAL-VARIANCE");
-rc::store<std::uint64_t>((record + 33), rc::adopt<::datamunge::stats::HypothesisTestResult>(std::make_unique<::datamunge::stats::HypothesisTestResult>(::datamunge::stats::t_test_two_sample(a0, a1, std::move(a2))), &resolve_k_hypothesis_test_result));
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_double, "DM-KS-TEST-ONE-SAMPLE-NORMAL-X");
+auto a1 = static_cast<double>(rc::load<double>((record + 12)));
+auto a2 = static_cast<double>(rc::load<double>((record + 20)));
+rc::store<std::uint64_t>((record + 32), rc::adopt<::datamunge::stats::HypothesisTestResult>(std::make_unique<::datamunge::stats::HypothesisTestResult>(::datamunge::stats::ks_test_one_sample_normal(a0, std::move(a1), std::move(a2))), &resolve_k_hypothesis_test_result));
 break;
 }
 case 4: {
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_double, "DM-T-TEST-TWO-SAMPLE-X");
-auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-T-TEST-TWO-SAMPLE-Y");
-auto a2 = rc::boolean(rc::load<std::uint8_t>((record + 20)), "DM-T-TEST-TWO-SAMPLE-EQUAL-VARIANCE");
-auto a3 = enum_alternative(rc::load<std::int32_t>((record + 21)), "DM-T-TEST-TWO-SAMPLE-ALTERNATIVE");
-rc::store<std::uint64_t>((record + 33), rc::adopt<::datamunge::stats::HypothesisTestResult>(std::make_unique<::datamunge::stats::HypothesisTestResult>(::datamunge::stats::t_test_two_sample(a0, a1, std::move(a2), std::move(a3))), &resolve_k_hypothesis_test_result));
+auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_double, "DM-KS-TEST-ONE-SAMPLE-NORMAL-X");
+auto a1 = static_cast<double>(rc::load<double>((record + 12)));
+auto a2 = static_cast<double>(rc::load<double>((record + 20)));
+auto a3 = enum_alternative(rc::load<std::int32_t>((record + 28)), "DM-KS-TEST-ONE-SAMPLE-NORMAL-ALTERNATIVE");
+rc::store<std::uint64_t>((record + 32), rc::adopt<::datamunge::stats::HypothesisTestResult>(std::make_unique<::datamunge::stats::HypothesisTestResult>(::datamunge::stats::ks_test_one_sample_normal(a0, std::move(a1), std::move(a2), std::move(a3))), &resolve_k_hypothesis_test_result));
+break;
+}
+default: break;
+}
+    });
+}
+// datamunge::bs(double lower, double upper, const std::vector<double> & knots, std::size_t degree = 3, bool intercept = false) -> Bspline
+extern "C" int dm_bs(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "datamunge::bs", [&] {
+switch (rc::given(record, 3, 5)) {
+case 3: {
+auto a0 = static_cast<double>(rc::load<double>((record + 4)));
+auto a1 = static_cast<double>(rc::load<double>((record + 12)));
+auto& a2 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-BS-KNOTS");
+rc::store<std::uint64_t>((record + 37), rc::adopt<::datamunge::Bspline>(std::make_unique<::datamunge::Bspline>(::datamunge::bs(std::move(a0), std::move(a1), a2)), &resolve_k_bspline));
+break;
+}
+case 4: {
+auto a0 = static_cast<double>(rc::load<double>((record + 4)));
+auto a1 = static_cast<double>(rc::load<double>((record + 12)));
+auto& a2 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-BS-KNOTS");
+auto a3 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 28)), "DM-BS-DEGREE");
+rc::store<std::uint64_t>((record + 37), rc::adopt<::datamunge::Bspline>(std::make_unique<::datamunge::Bspline>(::datamunge::bs(std::move(a0), std::move(a1), a2, std::move(a3))), &resolve_k_bspline));
 break;
 }
 case 5: {
-auto& a0 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 4)), class_v_vector_double, "DM-T-TEST-TWO-SAMPLE-X");
-auto& a1 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 12)), class_v_vector_double, "DM-T-TEST-TWO-SAMPLE-Y");
-auto a2 = rc::boolean(rc::load<std::uint8_t>((record + 20)), "DM-T-TEST-TWO-SAMPLE-EQUAL-VARIANCE");
-auto a3 = enum_alternative(rc::load<std::int32_t>((record + 21)), "DM-T-TEST-TWO-SAMPLE-ALTERNATIVE");
-auto a4 = static_cast<double>(rc::load<double>((record + 25)));
-rc::store<std::uint64_t>((record + 33), rc::adopt<::datamunge::stats::HypothesisTestResult>(std::make_unique<::datamunge::stats::HypothesisTestResult>(::datamunge::stats::t_test_two_sample(a0, a1, std::move(a2), std::move(a3), std::move(a4))), &resolve_k_hypothesis_test_result));
+auto a0 = static_cast<double>(rc::load<double>((record + 4)));
+auto a1 = static_cast<double>(rc::load<double>((record + 12)));
+auto& a2 = rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20)), class_v_vector_double, "DM-BS-KNOTS");
+auto a3 = rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 28)), "DM-BS-DEGREE");
+auto a4 = rc::boolean(rc::load<std::uint8_t>((record + 36)), "DM-BS-INTERCEPT");
+rc::store<std::uint64_t>((record + 37), rc::adopt<::datamunge::Bspline>(std::make_unique<::datamunge::Bspline>(::datamunge::bs(std::move(a0), std::move(a1), a2, std::move(a3), std::move(a4))), &resolve_k_bspline));
 break;
 }
 default: break;
 }
     });
 }
-// A new VECTOR-DOUBLE from a table
-extern "C" int dm_vector_double_from_table(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-DOUBLE from_table", [&] {
-const auto count = rc::table_count(rc::load<std::int32_t>(record + 16), 1000, "DM-VECTOR-DOUBLE-TABLE-COUNT");
-auto made = std::make_unique<std::vector<double>>();
-auto& object = *made;
-for (std::size_t i = 0; i < count; ++i) object.push_back(static_cast<double>(rc::load<double>((record + 20 + (i) * 8))));
-rc::store<std::uint64_t>(record, rc::adopt<std::vector<double>>(std::move(made), &resolve_v_vector_double));
-    });
-}
-// Removes every element
-extern "C" int dm_vector_string_clear(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-STRING clear", [&] {
-auto& object = rc::object<std::vector<std::__cxx11::basic_string<char>>>(rc::load<std::uint64_t>(record), class_v_vector_string, "DM-VECTOR-STRING-SELF");
-object.clear();
-    });
-}
-// Removes every element
-extern "C" int dm_vector_int_clear(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-INT clear", [&] {
-auto& object = rc::object<std::vector<int>>(rc::load<std::uint64_t>(record), class_v_vector_int, "DM-VECTOR-INT-SELF");
-object.clear();
-    });
-}
-// Sets an element
-extern "C" int dm_vector_vector_int_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-VECTOR-INT set", [&] {
-auto& object = rc::object<std::vector<std::vector<int>>>(rc::load<std::uint64_t>(record), class_v_vector_vector_int, "DM-VECTOR-VECTOR-INT-SELF");
-const auto at = rc::position(rc::load<std::int64_t>(record + 8), object.size(), "DM-VECTOR-VECTOR-INT-INDEX");
-object[at] = rc::object<std::vector<int>>(rc::load<std::uint64_t>((record + 24)), class_v_vector_int, "DM-VECTOR-VECTOR-INT-VALUE");
-    });
-}
-// Sets an element
-extern "C" int dm_vector_vector_llong_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-VECTOR-LLONG set", [&] {
-auto& object = rc::object<std::vector<std::vector<long long>>>(rc::load<std::uint64_t>(record), class_v_vector_vector_llong, "DM-VECTOR-VECTOR-LLONG-SELF");
-const auto at = rc::position(rc::load<std::int64_t>(record + 8), object.size(), "DM-VECTOR-VECTOR-LLONG-INDEX");
-object[at] = rc::object<std::vector<long long>>(rc::load<std::uint64_t>((record + 24)), class_v_vector_llong, "DM-VECTOR-VECTOR-LLONG-VALUE");
-    });
-}
-// Sets an element
-extern "C" int dm_vector_data_series_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-DATA-SERIES set", [&] {
-auto& object = rc::object<std::vector<datamunge::graphics::DataSeries>>(rc::load<std::uint64_t>(record), class_v_vector_data_series, "DM-VECTOR-DATA-SERIES-SELF");
-const auto at = rc::position(rc::load<std::int64_t>(record + 8), object.size(), "DM-VECTOR-DATA-SERIES-INDEX");
-object[at] = rc::object<::datamunge::graphics::DataSeries>(rc::load<std::uint64_t>((record + 24)), class_k_data_series, "DM-VECTOR-DATA-SERIES-VALUE");
-    });
-}
-// A new VECTOR-LEGEND-ENTRY
-extern "C" int dm_vector_legend_entry_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-LEGEND-ENTRY new", [&] {
-rc::store<std::uint64_t>(record, rc::adopt<std::vector<datamunge::graphics::LegendEntry>>(std::make_unique<std::vector<datamunge::graphics::LegendEntry>>(), &resolve_v_vector_legend_entry));
+// Closes any handle
+extern "C" int dm_close(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "close", [&] {
+rc::close(rc::load<std::uint64_t>(record));
     });
 }
 // An element
-extern "C" int dm_vector_uchar_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-UCHAR get", [&] {
-auto& object = rc::object<std::vector<unsigned char>>(rc::load<std::uint64_t>(record), class_v_vector_uchar, "DM-VECTOR-UCHAR-SELF");
-const auto at = rc::position(rc::load<std::int64_t>(record + 8), object.size(), "DM-VECTOR-UCHAR-INDEX");
-rc::store<std::uint8_t>((record + 24), static_cast<std::uint8_t>(object[at]));
+extern "C" int dm_vector_double_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-DOUBLE get", [&] {
+auto& object = rc::object<std::vector<double>>(rc::load<std::uint64_t>(record), class_v_vector_double, "DM-VECTOR-DOUBLE-SELF");
+const auto at = rc::position(rc::load<std::int64_t>(record + 8), object.size(), "DM-VECTOR-DOUBLE-INDEX");
+rc::store<double>((record + 24), static_cast<double>(object[at]));
     });
 }
-// A new VECTOR-ULONG from a table
-extern "C" int dm_vector_ulong_from_table(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-ULONG from_table", [&] {
-const auto count = rc::table_count(rc::load<std::int32_t>(record + 16), 1000, "DM-VECTOR-ULONG-TABLE-COUNT");
-auto made = std::make_unique<std::vector<unsigned long>>();
+// A new VECTOR-VECTOR-DOUBLE from a table
+extern "C" int dm_vector_vector_double_from_table(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-VECTOR-DOUBLE from_table", [&] {
+const auto count = rc::table_count(rc::load<std::int32_t>(record + 16), 1000, "DM-VECTOR-VECTOR-DOUBLE-TABLE-COUNT");
+auto made = std::make_unique<std::vector<std::vector<double>>>();
 auto& object = *made;
-for (std::size_t i = 0; i < count; ++i) object.push_back(rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 20 + (i) * 8)), "DM-VECTOR-ULONG-TABLE-ITEM"));
-rc::store<std::uint64_t>(record, rc::adopt<std::vector<unsigned long>>(std::move(made), &resolve_v_vector_ulong));
+for (std::size_t i = 0; i < count; ++i) object.push_back(rc::object<std::vector<double>>(rc::load<std::uint64_t>((record + 20 + (i) * 8)), class_v_vector_double, "DM-VECTOR-VECTOR-DOUBLE-TABLE-ITEM"));
+rc::store<std::uint64_t>(record, rc::adopt<std::vector<std::vector<double>>>(std::move(made), &resolve_v_vector_vector_double));
+    });
+}
+// Its size
+extern "C" int dm_vector_vector_int_size(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-VECTOR-INT size", [&] {
+auto& object = rc::object<std::vector<std::vector<int>>>(rc::load<std::uint64_t>(record), class_v_vector_vector_int, "DM-VECTOR-VECTOR-INT-SELF");
+rc::store<std::uint64_t>(record + 16, static_cast<std::uint64_t>(object.size()));
+    });
+}
+// Sets an element
+extern "C" int dm_vector_llong_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-LLONG set", [&] {
+auto& object = rc::object<std::vector<long long>>(rc::load<std::uint64_t>(record), class_v_vector_llong, "DM-VECTOR-LLONG-SELF");
+const auto at = rc::position(rc::load<std::int64_t>(record + 8), object.size(), "DM-VECTOR-LLONG-INDEX");
+object[at] = rc::integer<long long>(rc::load<std::int64_t>((record + 24)), "DM-VECTOR-LLONG-VALUE");
     });
 }
 // Appends a table
-extern "C" int dm_vector_pair_ulong_ulong_append_table(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-PAIR-ULONG-ULONG append_table", [&] {
-auto& object = rc::object<std::vector<std::pair<unsigned long, unsigned long>>>(rc::load<std::uint64_t>(record), class_v_vector_pair_ulong_ulong, "DM-VECTOR-PAIR-ULONG-ULONG-TABLE-SELF");
-const auto count = rc::table_count(rc::load<std::int32_t>(record + 16), 1000, "DM-VECTOR-PAIR-ULONG-ULONG-TABLE-COUNT");
-for (std::size_t i = 0; i < count; ++i) object.push_back(std::pair<unsigned long, unsigned long>(rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 20 + (i) * 16)), "DM-VECTOR-PAIR-ULONG-ULONG-TABLE-ITEM"), rc::integer<unsigned long>(rc::load<std::uint64_t>(((record + 20 + (i) * 16) + 8)), "DM-VECTOR-PAIR-ULONG-ULONG-TABLE-ITEM")));
+extern "C" int dm_vector_vector_llong_append_table(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-VECTOR-LLONG append_table", [&] {
+auto& object = rc::object<std::vector<std::vector<long long>>>(rc::load<std::uint64_t>(record), class_v_vector_vector_llong, "DM-VECTOR-VECTOR-LLONG-TABLE-SELF");
+const auto count = rc::table_count(rc::load<std::int32_t>(record + 16), 1000, "DM-VECTOR-VECTOR-LLONG-TABLE-COUNT");
+for (std::size_t i = 0; i < count; ++i) object.push_back(rc::object<std::vector<long long>>(rc::load<std::uint64_t>((record + 20 + (i) * 8)), class_v_vector_llong, "DM-VECTOR-VECTOR-LLONG-TABLE-ITEM"));
     });
 }
-// An element
-extern "C" int dm_vector_alpha_beta_state_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-ALPHA-BETA-STATE get", [&] {
-auto& object = rc::object<std::vector<datamunge::filter::AlphaBetaState>>(rc::load<std::uint64_t>(record), class_v_vector_alpha_beta_state, "DM-VECTOR-ALPHA-BETA-STATE-SELF");
-const auto at = rc::position(rc::load<std::int64_t>(record + 8), object.size(), "DM-VECTOR-ALPHA-BETA-STATE-INDEX");
-rc::store<std::uint64_t>((record + 24), rc::adopt<::datamunge::filter::AlphaBetaState>(std::make_unique<::datamunge::filter::AlphaBetaState>(object[at]), &resolve_k_alpha_beta_state));
-    });
-}
-// A new VECTOR-KALMAN-STATE
-extern "C" int dm_vector_kalman_state_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-KALMAN-STATE new", [&] {
-rc::store<std::uint64_t>(record, rc::adopt<std::vector<datamunge::filter::KalmanState>>(std::make_unique<std::vector<datamunge::filter::KalmanState>>(), &resolve_v_vector_kalman_state));
+// A new VECTOR-DATA-SERIES from a table
+extern "C" int dm_vector_data_series_from_table(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-DATA-SERIES from_table", [&] {
+const auto count = rc::table_count(rc::load<std::int32_t>(record + 16), 1000, "DM-VECTOR-DATA-SERIES-TABLE-COUNT");
+auto made = std::make_unique<std::vector<datamunge::graphics::DataSeries>>();
+auto& object = *made;
+for (std::size_t i = 0; i < count; ++i) object.push_back(rc::object<::datamunge::graphics::DataSeries>(rc::load<std::uint64_t>((record + 20 + (i) * 8)), class_k_data_series, "DM-VECTOR-DATA-SERIES-TABLE-ITEM"));
+rc::store<std::uint64_t>(record, rc::adopt<std::vector<datamunge::graphics::DataSeries>>(std::move(made), &resolve_v_vector_data_series));
     });
 }
 // Sets an element
-extern "C" int dm_vector_hull_indexed_point_set(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-HULL-INDEXED-POINT set", [&] {
-auto& object = rc::object<std::vector<datamunge::geometry::HullIndexedPoint>>(rc::load<std::uint64_t>(record), class_v_vector_hull_indexed_point, "DM-VECTOR-HULL-INDEXED-POINT-SELF");
-const auto at = rc::position(rc::load<std::int64_t>(record + 8), object.size(), "DM-VECTOR-HULL-INDEXED-POINT-INDEX");
-object[at] = rc::object<::datamunge::geometry::HullIndexedPoint>(rc::load<std::uint64_t>((record + 24)), class_k_hull_indexed_point, "DM-VECTOR-HULL-INDEXED-POINT-VALUE");
+extern "C" int dm_vector_uchar_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-UCHAR set", [&] {
+auto& object = rc::object<std::vector<unsigned char>>(rc::load<std::uint64_t>(record), class_v_vector_uchar, "DM-VECTOR-UCHAR-SELF");
+const auto at = rc::position(rc::load<std::int64_t>(record + 8), object.size(), "DM-VECTOR-UCHAR-INDEX");
+object[at] = rc::integer<unsigned char>(rc::load<std::uint8_t>((record + 24)), "DM-VECTOR-UCHAR-VALUE");
     });
 }
-// Copies elements into a table
-extern "C" int dm_vector_hull_event_to_table(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-HULL-EVENT to_table", [&] {
-auto& object = rc::object<std::vector<datamunge::geometry::HullEvent>>(rc::load<std::uint64_t>(record), class_v_vector_hull_event, "DM-VECTOR-HULL-EVENT-TABLE-SELF");
-const auto start = rc::load<std::int64_t>(record + 8);
-if (start < 1 || static_cast<std::uint64_t>(start) > object.size() + 1) rc::fail(rc::index, "DM-VECTOR-HULL-EVENT-TABLE-START is outside 1 to the size + 1");
-const auto total = static_cast<std::size_t>(object.size()) - static_cast<std::size_t>(start - 1);
-const auto count = std::min<std::size_t>(total, 1000);
-for (std::size_t i = 0; i < count; ++i) {
-rc::store<std::uint64_t>((record + 20 + (i) * 8), rc::adopt<::datamunge::geometry::HullEvent>(std::make_unique<::datamunge::geometry::HullEvent>(object[static_cast<std::size_t>(start - 1) + i]), &resolve_k_hull_event));
-}
-rc::store<std::int32_t>(record + 16, static_cast<std::int32_t>(count));
-    });
-}
-// Copies elements into a table
-extern "C" int dm_vector_enclosing_circle_event_to_table(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-ENCLOSING-CIRCLE-EVENT to_table", [&] {
-auto& object = rc::object<std::vector<datamunge::geometry::EnclosingCircleEvent>>(rc::load<std::uint64_t>(record), class_v_vector_enclosing_circle_event, "DM-VECTOR-ENCLOSING-CIRCLE-EVENT-TABLE-SELF");
-const auto start = rc::load<std::int64_t>(record + 8);
-if (start < 1 || static_cast<std::uint64_t>(start) > object.size() + 1) rc::fail(rc::index, "DM-VECTOR-ENCLOSING-CIRCLE-EVENT-TABLE-START is outside 1 to the size + 1");
-const auto total = static_cast<std::size_t>(object.size()) - static_cast<std::size_t>(start - 1);
-const auto count = std::min<std::size_t>(total, 1000);
-for (std::size_t i = 0; i < count; ++i) {
-rc::store<std::uint64_t>((record + 20 + (i) * 8), rc::adopt<::datamunge::geometry::EnclosingCircleEvent>(std::make_unique<::datamunge::geometry::EnclosingCircleEvent>(object[static_cast<std::size_t>(start - 1) + i]), &resolve_k_enclosing_circle_event));
-}
-rc::store<std::int32_t>(record + 16, static_cast<std::int32_t>(count));
-    });
-}
-// Appends an element
-extern "C" int dm_vector_caliper_event_push(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-CALIPER-EVENT push", [&] {
-auto& object = rc::object<std::vector<datamunge::geometry::CaliperEvent>>(rc::load<std::uint64_t>(record), class_v_vector_caliper_event, "DM-VECTOR-CALIPER-EVENT-SELF");
-object.push_back(rc::object<::datamunge::geometry::CaliperEvent>(rc::load<std::uint64_t>((record + 24)), class_k_caliper_event, "DM-VECTOR-CALIPER-EVENT-VALUE"));
-    });
-}
-// Its size
-extern "C" int dm_vector_ode_evaluation_size(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-ODE-EVALUATION size", [&] {
-auto& object = rc::object<std::vector<datamunge::ode::ODEEvaluation>>(rc::load<std::uint64_t>(record), class_v_vector_ode_evaluation, "DM-VECTOR-ODE-EVALUATION-SELF");
-rc::store<std::uint64_t>(record + 16, static_cast<std::uint64_t>(object.size()));
-    });
-}
-// Appends an element
-extern "C" int dm_vector_ode_attempt_push(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-ODE-ATTEMPT push", [&] {
-auto& object = rc::object<std::vector<datamunge::ode::ODEAttempt>>(rc::load<std::uint64_t>(record), class_v_vector_ode_attempt, "DM-VECTOR-ODE-ATTEMPT-SELF");
-object.push_back(rc::object<::datamunge::ode::ODEAttempt>(rc::load<std::uint64_t>((record + 24)), class_k_ode_attempt, "DM-VECTOR-ODE-ATTEMPT-VALUE"));
+// Appends a table
+extern "C" int dm_vector_ulong_append_table(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-ULONG append_table", [&] {
+auto& object = rc::object<std::vector<unsigned long>>(rc::load<std::uint64_t>(record), class_v_vector_ulong, "DM-VECTOR-ULONG-TABLE-SELF");
+const auto count = rc::table_count(rc::load<std::int32_t>(record + 16), 1000, "DM-VECTOR-ULONG-TABLE-COUNT");
+for (std::size_t i = 0; i < count; ++i) object.push_back(rc::integer<unsigned long>(rc::load<std::uint64_t>((record + 20 + (i) * 8)), "DM-VECTOR-ULONG-TABLE-ITEM"));
     });
 }
 // Removes every element
-extern "C" int dm_vector_b_spline_basis_clear(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-B-SPLINE-BASIS clear", [&] {
-auto& object = rc::object<std::vector<datamunge::fda::BSplineBasis>>(rc::load<std::uint64_t>(record), class_v_vector_b_spline_basis, "DM-VECTOR-B-SPLINE-BASIS-SELF");
+extern "C" int dm_vector_pair_ulong_ulong_clear(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-PAIR-ULONG-ULONG clear", [&] {
+auto& object = rc::object<std::vector<std::pair<unsigned long, unsigned long>>>(rc::load<std::uint64_t>(record), class_v_vector_pair_ulong_ulong, "DM-VECTOR-PAIR-ULONG-ULONG-SELF");
 object.clear();
     });
 }
-// A new VECTOR-PAIR-INT-DOUBLE from a table
-extern "C" int dm_vector_pair_int_double_from_table(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-PAIR-INT-DOUBLE from_table", [&] {
-const auto count = rc::table_count(rc::load<std::int32_t>(record + 16), 1000, "DM-VECTOR-PAIR-INT-DOUBLE-TABLE-COUNT");
-auto made = std::make_unique<std::vector<std::pair<int, double>>>();
+// Appends a table
+extern "C" int dm_vector_point2d_append_table(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-POINT2D append_table", [&] {
+auto& object = rc::object<std::vector<datamunge::geometry::Point2D>>(rc::load<std::uint64_t>(record), class_v_vector_point2d, "DM-VECTOR-POINT2D-TABLE-SELF");
+const auto count = rc::table_count(rc::load<std::int32_t>(record + 16), 1000, "DM-VECTOR-POINT2D-TABLE-COUNT");
+for (std::size_t i = 0; i < count; ++i) object.push_back(rc::object<::datamunge::geometry::Point2D>(rc::load<std::uint64_t>((record + 20 + (i) * 8)), class_k_point2d, "DM-VECTOR-POINT2D-TABLE-ITEM"));
+    });
+}
+// Removes every element
+extern "C" int dm_vector_alpha_beta_state_clear(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-ALPHA-BETA-STATE clear", [&] {
+auto& object = rc::object<std::vector<datamunge::filter::AlphaBetaState>>(rc::load<std::uint64_t>(record), class_v_vector_alpha_beta_state, "DM-VECTOR-ALPHA-BETA-STATE-SELF");
+object.clear();
+    });
+}
+// Removes every element
+extern "C" int dm_vector_alpha_beta_gamma_state_clear(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-ALPHA-BETA-GAMMA-STATE clear", [&] {
+auto& object = rc::object<std::vector<datamunge::filter::AlphaBetaGammaState>>(rc::load<std::uint64_t>(record), class_v_vector_alpha_beta_gamma_state, "DM-VECTOR-ALPHA-BETA-GAMMA-STATE-SELF");
+object.clear();
+    });
+}
+// A new VECTOR-KALMAN-STATE from a table
+extern "C" int dm_vector_kalman_state_from_table(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-KALMAN-STATE from_table", [&] {
+const auto count = rc::table_count(rc::load<std::int32_t>(record + 16), 1000, "DM-VECTOR-KALMAN-STATE-TABLE-COUNT");
+auto made = std::make_unique<std::vector<datamunge::filter::KalmanState>>();
 auto& object = *made;
-for (std::size_t i = 0; i < count; ++i) object.push_back(std::pair<int, double>(rc::integer<int>(rc::load<std::int32_t>((record + 20 + (i) * 12)), "DM-VECTOR-PAIR-INT-DOUBLE-TABLE-ITEM"), static_cast<double>(rc::load<double>(((record + 20 + (i) * 12) + 4)))));
-rc::store<std::uint64_t>(record, rc::adopt<std::vector<std::pair<int, double>>>(std::move(made), &resolve_v_vector_pair_int_double));
+for (std::size_t i = 0; i < count; ++i) object.push_back(rc::object<::datamunge::filter::KalmanState>(rc::load<std::uint64_t>((record + 20 + (i) * 8)), class_k_kalman_state, "DM-VECTOR-KALMAN-STATE-TABLE-ITEM"));
+rc::store<std::uint64_t>(record, rc::adopt<std::vector<datamunge::filter::KalmanState>>(std::move(made), &resolve_v_vector_kalman_state));
     });
 }
 // An element
-extern "C" int dm_vector_pair_string_double_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-PAIR-STRING-DOUBLE get", [&] {
-auto& object = rc::object<std::vector<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, double>>>(rc::load<std::uint64_t>(record), class_v_vector_pair_string_double, "DM-VECTOR-PAIR-STRING-DOUBLE-SELF");
-const auto at = rc::position(rc::load<std::int64_t>(record + 8), object.size(), "DM-VECTOR-PAIR-STRING-DOUBLE-INDEX");
-{
-auto&& t0_ = object[at];
-rc::put_text((record + 24), 256, (record + 24) + 256, std::get<0>(t0_), "DM-VECTOR-PAIR-STRING-DOUBLE-VALUE");
-rc::store<double>(((record + 24) + 260), static_cast<double>(std::get<1>(t0_)));
-}
+extern "C" int dm_vector_dtw_predecessor_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-DTW-PREDECESSOR get", [&] {
+auto& object = rc::object<std::vector<datamunge::geometry::DTWPredecessor>>(rc::load<std::uint64_t>(record), class_v_vector_dtw_predecessor, "DM-VECTOR-DTW-PREDECESSOR-SELF");
+const auto at = rc::position(rc::load<std::int64_t>(record + 8), object.size(), "DM-VECTOR-DTW-PREDECESSOR-INDEX");
+rc::store<std::int32_t>((record + 24), static_cast<std::int32_t>(object[at]));
     });
 }
-// A new VECTOR-COMPLEX
-extern "C" int dm_vector_complex_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-COMPLEX new", [&] {
-rc::store<std::uint64_t>(record, rc::adopt<std::vector<datamunge::algebra::Complex>>(std::make_unique<std::vector<datamunge::algebra::Complex>>(), &resolve_v_vector_complex));
+// A new VECTOR-KD-NEAREST-PROBE from a table
+extern "C" int dm_vector_kd_nearest_probe_from_table(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-KD-NEAREST-PROBE from_table", [&] {
+const auto count = rc::table_count(rc::load<std::int32_t>(record + 16), 1000, "DM-VECTOR-KD-NEAREST-PROBE-TABLE-COUNT");
+auto made = std::make_unique<std::vector<datamunge::geometry::KDNearestProbe>>();
+auto& object = *made;
+for (std::size_t i = 0; i < count; ++i) object.push_back(rc::object<::datamunge::geometry::KDNearestProbe>(rc::load<std::uint64_t>((record + 20 + (i) * 8)), class_k_kd_nearest_probe, "DM-VECTOR-KD-NEAREST-PROBE-TABLE-ITEM"));
+rc::store<std::uint64_t>(record, rc::adopt<std::vector<datamunge::geometry::KDNearestProbe>>(std::move(made), &resolve_v_vector_kd_nearest_probe));
     });
 }
-// A new VECTOR-SQUARE-FREE-FACTOR
-extern "C" int dm_vector_square_free_factor_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-SQUARE-FREE-FACTOR new", [&] {
-rc::store<std::uint64_t>(record, rc::adopt<std::vector<datamunge::algebra::SquareFreeFactor>>(std::make_unique<std::vector<datamunge::algebra::SquareFreeFactor>>(), &resolve_v_vector_square_free_factor));
+// Appends an element
+extern "C" int dm_vector_polygon_ear_candidate_push(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-POLYGON-EAR-CANDIDATE push", [&] {
+auto& object = rc::object<std::vector<datamunge::geometry::PolygonEarCandidate>>(rc::load<std::uint64_t>(record), class_v_vector_polygon_ear_candidate, "DM-VECTOR-POLYGON-EAR-CANDIDATE-SELF");
+object.push_back(rc::object<::datamunge::geometry::PolygonEarCandidate>(rc::load<std::uint64_t>((record + 24)), class_k_polygon_ear_candidate, "DM-VECTOR-POLYGON-EAR-CANDIDATE-VALUE"));
+    });
+}
+// A new VECTOR-CALIPER-EVENT
+extern "C" int dm_vector_caliper_event_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-CALIPER-EVENT new", [&] {
+rc::store<std::uint64_t>(record, rc::adopt<std::vector<datamunge::geometry::CaliperEvent>>(std::make_unique<std::vector<datamunge::geometry::CaliperEvent>>(), &resolve_v_vector_caliper_event));
+    });
+}
+// A new VECTOR-VECTOR-POINT2D
+extern "C" int dm_vector_vector_point2d_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-VECTOR-POINT2D new", [&] {
+rc::store<std::uint64_t>(record, rc::adopt<std::vector<std::vector<datamunge::geometry::Point2D>>>(std::make_unique<std::vector<std::vector<datamunge::geometry::Point2D>>>(), &resolve_v_vector_vector_point2d));
     });
 }
 // An element
-extern "C" int dm_vector_multivariate_polynomial_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-MULTIVARIATE-POLYNOMIAL get", [&] {
-auto& object = rc::object<std::vector<datamunge::algebra::MultivariatePolynomial>>(rc::load<std::uint64_t>(record), class_v_vector_multivariate_polynomial, "DM-VECTOR-MULTIVARIATE-POLYNOMIAL-SELF");
-const auto at = rc::position(rc::load<std::int64_t>(record + 8), object.size(), "DM-VECTOR-MULTIVARIATE-POLYNOMIAL-INDEX");
-rc::store<std::uint64_t>((record + 24), rc::adopt<::datamunge::algebra::MultivariatePolynomial>(std::make_unique<::datamunge::algebra::MultivariatePolynomial>(object[at]), &resolve_k_multivariate_polynomial));
+extern "C" int dm_vector_ode_evaluation_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-ODE-EVALUATION get", [&] {
+auto& object = rc::object<std::vector<datamunge::ode::ODEEvaluation>>(rc::load<std::uint64_t>(record), class_v_vector_ode_evaluation, "DM-VECTOR-ODE-EVALUATION-SELF");
+const auto at = rc::position(rc::load<std::int64_t>(record + 8), object.size(), "DM-VECTOR-ODE-EVALUATION-INDEX");
+rc::store<std::uint64_t>((record + 24), rc::adopt<::datamunge::ode::ODEEvaluation>(std::make_unique<::datamunge::ode::ODEEvaluation>(object[at]), &resolve_k_ode_evaluation));
+    });
+}
+// Appends a table
+extern "C" int dm_vector_ode_attempt_append_table(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-ODE-ATTEMPT append_table", [&] {
+auto& object = rc::object<std::vector<datamunge::ode::ODEAttempt>>(rc::load<std::uint64_t>(record), class_v_vector_ode_attempt, "DM-VECTOR-ODE-ATTEMPT-TABLE-SELF");
+const auto count = rc::table_count(rc::load<std::int32_t>(record + 16), 1000, "DM-VECTOR-ODE-ATTEMPT-TABLE-COUNT");
+for (std::size_t i = 0; i < count; ++i) object.push_back(rc::object<::datamunge::ode::ODEAttempt>(rc::load<std::uint64_t>((record + 20 + (i) * 8)), class_k_ode_attempt, "DM-VECTOR-ODE-ATTEMPT-TABLE-ITEM"));
     });
 }
 // Its size
-extern "C" int dm_vector_image_size(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-IMAGE size", [&] {
-auto& object = rc::object<std::vector<datamunge::image::Image>>(rc::load<std::uint64_t>(record), class_v_vector_image, "DM-VECTOR-IMAGE-SELF");
+extern "C" int dm_vector_vector_ulong_size(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-VECTOR-ULONG size", [&] {
+auto& object = rc::object<std::vector<std::vector<unsigned long>>>(rc::load<std::uint64_t>(record), class_v_vector_vector_ulong, "DM-VECTOR-VECTOR-ULONG-SELF");
 rc::store<std::uint64_t>(record + 16, static_cast<std::uint64_t>(object.size()));
     });
 }
-// A new VECTOR-KEY-POINT
-extern "C" int dm_vector_key_point_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-KEY-POINT new", [&] {
-rc::store<std::uint64_t>(record, rc::adopt<std::vector<datamunge::cv::KeyPoint>>(std::make_unique<std::vector<datamunge::cv::KeyPoint>>(), &resolve_v_vector_key_point));
+// Appends an element
+extern "C" int dm_vector_swap_attempt_push(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-SWAP-ATTEMPT push", [&] {
+auto& object = rc::object<std::vector<datamunge::optim::SwapAttempt>>(rc::load<std::uint64_t>(record), class_v_vector_swap_attempt, "DM-VECTOR-SWAP-ATTEMPT-SELF");
+object.push_back(rc::object<::datamunge::optim::SwapAttempt>(rc::load<std::uint64_t>((record + 24)), class_k_swap_attempt, "DM-VECTOR-SWAP-ATTEMPT-VALUE"));
     });
 }
-// A new VECTOR-CORNER
-extern "C" int dm_vector_corner_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-CORNER new", [&] {
-rc::store<std::uint64_t>(record, rc::adopt<std::vector<datamunge::cv::Corner>>(std::make_unique<std::vector<datamunge::cv::Corner>>(), &resolve_v_vector_corner));
+// A new VECTOR-PAIR-INT-DOUBLE
+extern "C" int dm_vector_pair_int_double_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-PAIR-INT-DOUBLE new", [&] {
+rc::store<std::uint64_t>(record, rc::adopt<std::vector<std::pair<int, double>>>(std::make_unique<std::vector<std::pair<int, double>>>(), &resolve_v_vector_pair_int_double));
+    });
+}
+// Sets an element
+extern "C" int dm_vector_vector_pair_int_double_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-VECTOR-PAIR-INT-DOUBLE set", [&] {
+auto& object = rc::object<std::vector<std::vector<std::pair<int, double>>>>(rc::load<std::uint64_t>(record), class_v_vector_vector_pair_int_double, "DM-VECTOR-VECTOR-PAIR-INT-DOUBLE-SELF");
+const auto at = rc::position(rc::load<std::int64_t>(record + 8), object.size(), "DM-VECTOR-VECTOR-PAIR-INT-DOUBLE-INDEX");
+object[at] = rc::object<std::vector<std::pair<int, double>>>(rc::load<std::uint64_t>((record + 24)), class_v_vector_pair_int_double, "DM-VECTOR-VECTOR-PAIR-INT-DOUBLE-VALUE");
+    });
+}
+// A new VECTOR-PAIR-STRING-DOUBLE
+extern "C" int dm_vector_pair_string_double_new(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-PAIR-STRING-DOUBLE new", [&] {
+rc::store<std::uint64_t>(record, rc::adopt<std::vector<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, double>>>(std::make_unique<std::vector<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, double>>>(), &resolve_v_vector_pair_string_double));
+    });
+}
+// Appends an element
+extern "C" int dm_vector_polynomial_push(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-POLYNOMIAL push", [&] {
+auto& object = rc::object<std::vector<datamunge::algebra::Polynomial>>(rc::load<std::uint64_t>(record), class_v_vector_polynomial, "DM-VECTOR-POLYNOMIAL-SELF");
+object.push_back(rc::object<::datamunge::algebra::Polynomial>(rc::load<std::uint64_t>((record + 24)), class_k_polynomial, "DM-VECTOR-POLYNOMIAL-VALUE"));
+    });
+}
+// Removes every element
+extern "C" int dm_vector_complex_clear(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-COMPLEX clear", [&] {
+auto& object = rc::object<std::vector<datamunge::algebra::Complex>>(rc::load<std::uint64_t>(record), class_v_vector_complex, "DM-VECTOR-COMPLEX-SELF");
+object.clear();
+    });
+}
+// Appends an element
+extern "C" int dm_vector_square_free_factor_push(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-SQUARE-FREE-FACTOR push", [&] {
+auto& object = rc::object<std::vector<datamunge::algebra::SquareFreeFactor>>(rc::load<std::uint64_t>(record), class_v_vector_square_free_factor, "DM-VECTOR-SQUARE-FREE-FACTOR-SELF");
+object.push_back(rc::object<::datamunge::algebra::SquareFreeFactor>(rc::load<std::uint64_t>((record + 24)), class_k_square_free_factor, "DM-VECTOR-SQUARE-FREE-FACTOR-VALUE"));
     });
 }
 // An element
-extern "C" int dm_vector_hough_line_get(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-HOUGH-LINE get", [&] {
-auto& object = rc::object<std::vector<datamunge::cv::HoughLine>>(rc::load<std::uint64_t>(record), class_v_vector_hough_line, "DM-VECTOR-HOUGH-LINE-SELF");
-const auto at = rc::position(rc::load<std::int64_t>(record + 8), object.size(), "DM-VECTOR-HOUGH-LINE-INDEX");
-rc::store<std::uint64_t>((record + 24), rc::adopt<::datamunge::cv::HoughLine>(std::make_unique<::datamunge::cv::HoughLine>(object[at]), &resolve_k_hough_line));
+extern "C" int dm_vector_pair_vector_llong_int_get(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-PAIR-VECTOR-LLONG-INT get", [&] {
+auto& object = rc::object<std::vector<std::pair<std::vector<long long>, int>>>(rc::load<std::uint64_t>(record), class_v_vector_pair_vector_llong_int, "DM-VECTOR-PAIR-VECTOR-LLONG-INT-SELF");
+const auto at = rc::position(rc::load<std::int64_t>(record + 8), object.size(), "DM-VECTOR-PAIR-VECTOR-LLONG-INT-INDEX");
+{
+auto&& t0_ = object[at];
+rc::store<std::uint64_t>((record + 24), rc::adopt<std::vector<long long>>(std::make_unique<std::vector<long long>>(std::get<0>(t0_)), &resolve_v_vector_llong));
+rc::store<std::int32_t>(((record + 24) + 8), static_cast<std::int32_t>(std::get<1>(t0_)));
+}
+    });
+}
+// Sets an element
+extern "C" int dm_vector_key_point_set(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-KEY-POINT set", [&] {
+auto& object = rc::object<std::vector<datamunge::cv::KeyPoint>>(rc::load<std::uint64_t>(record), class_v_vector_key_point, "DM-VECTOR-KEY-POINT-SELF");
+const auto at = rc::position(rc::load<std::int64_t>(record + 8), object.size(), "DM-VECTOR-KEY-POINT-INDEX");
+object[at] = rc::object<::datamunge::cv::KeyPoint>(rc::load<std::uint64_t>((record + 24)), class_k_key_point, "DM-VECTOR-KEY-POINT-VALUE");
     });
 }
 // Copies elements into a table
-extern "C" int dm_vector_hough_circle_to_table(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-HOUGH-CIRCLE to_table", [&] {
-auto& object = rc::object<std::vector<datamunge::cv::HoughCircle>>(rc::load<std::uint64_t>(record), class_v_vector_hough_circle, "DM-VECTOR-HOUGH-CIRCLE-TABLE-SELF");
+extern "C" int dm_vector_corner_to_table(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-CORNER to_table", [&] {
+auto& object = rc::object<std::vector<datamunge::cv::Corner>>(rc::load<std::uint64_t>(record), class_v_vector_corner, "DM-VECTOR-CORNER-TABLE-SELF");
 const auto start = rc::load<std::int64_t>(record + 8);
-if (start < 1 || static_cast<std::uint64_t>(start) > object.size() + 1) rc::fail(rc::index, "DM-VECTOR-HOUGH-CIRCLE-TABLE-START is outside 1 to the size + 1");
+if (start < 1 || static_cast<std::uint64_t>(start) > object.size() + 1) rc::fail(rc::index, "DM-VECTOR-CORNER-TABLE-START is outside 1 to the size + 1");
 const auto total = static_cast<std::size_t>(object.size()) - static_cast<std::size_t>(start - 1);
 const auto count = std::min<std::size_t>(total, 1000);
 for (std::size_t i = 0; i < count; ++i) {
-rc::store<std::uint64_t>((record + 20 + (i) * 8), rc::adopt<::datamunge::cv::HoughCircle>(std::make_unique<::datamunge::cv::HoughCircle>(object[static_cast<std::size_t>(start - 1) + i]), &resolve_k_hough_circle));
+rc::store<std::uint64_t>((record + 20 + (i) * 8), rc::adopt<::datamunge::cv::Corner>(std::make_unique<::datamunge::cv::Corner>(object[static_cast<std::size_t>(start - 1) + i]), &resolve_k_corner));
 }
 rc::store<std::int32_t>(record + 16, static_cast<std::int32_t>(count));
     });
 }
-// A new VECTOR-DUNN-COMPARISON
-extern "C" int dm_vector_dunn_comparison_new(unsigned char* record, unsigned char* status) {
-    return rc::guard(status, "VECTOR-DUNN-COMPARISON new", [&] {
-rc::store<std::uint64_t>(record, rc::adopt<std::vector<datamunge::stats::DunnComparison>>(std::make_unique<std::vector<datamunge::stats::DunnComparison>>(), &resolve_v_vector_dunn_comparison));
+// Its size
+extern "C" int dm_vector_flow_vector_size(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-FLOW-VECTOR size", [&] {
+auto& object = rc::object<std::vector<datamunge::cv::FlowVector>>(rc::load<std::uint64_t>(record), class_v_vector_flow_vector, "DM-VECTOR-FLOW-VECTOR-SELF");
+rc::store<std::uint64_t>(record + 16, static_cast<std::uint64_t>(object.size()));
+    });
+}
+// Appends an element
+extern "C" int dm_vector_games_howell_comparison_push(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-GAMES-HOWELL-COMPARISON push", [&] {
+auto& object = rc::object<std::vector<datamunge::stats::GamesHowellComparison>>(rc::load<std::uint64_t>(record), class_v_vector_games_howell_comparison, "DM-VECTOR-GAMES-HOWELL-COMPARISON-SELF");
+object.push_back(rc::object<::datamunge::stats::GamesHowellComparison>(rc::load<std::uint64_t>((record + 24)), class_k_games_howell_comparison, "DM-VECTOR-GAMES-HOWELL-COMPARISON-VALUE"));
+    });
+}
+// A new VECTOR-DUNN-COMPARISON from a table
+extern "C" int dm_vector_dunn_comparison_from_table(unsigned char* record, unsigned char* status) {
+    return rc::guard(status, "VECTOR-DUNN-COMPARISON from_table", [&] {
+const auto count = rc::table_count(rc::load<std::int32_t>(record + 16), 1000, "DM-VECTOR-DUNN-COMPARISON-TABLE-COUNT");
+auto made = std::make_unique<std::vector<datamunge::stats::DunnComparison>>();
+auto& object = *made;
+for (std::size_t i = 0; i < count; ++i) object.push_back(rc::object<::datamunge::stats::DunnComparison>(rc::load<std::uint64_t>((record + 20 + (i) * 8)), class_k_dunn_comparison, "DM-VECTOR-DUNN-COMPARISON-TABLE-ITEM"));
+rc::store<std::uint64_t>(record, rc::adopt<std::vector<datamunge::stats::DunnComparison>>(std::move(made), &resolve_v_vector_dunn_comparison));
     });
 }
 } // namespace ROSETTA_COBOL_MODULE

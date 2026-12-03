@@ -1,100 +1,51 @@
 /// @file bisection.cpp
-/// @brief Shared finite-value bracket loop with optional chronological recording.
+/// @brief C++ wrapper over the C bisection loop (bisection.h).
 #include <datamunge/algorithms/bisection.hpp>
-#include <algorithm>
-#include <cmath>
-#include <numeric>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 
 namespace datamunge::algorithms {
-/// @brief Private bisection execution, shared by recorded and unrecorded interfaces.
 namespace {
-/// @brief Evaluate f, incrementing the actual callback count and rejecting nonfinite results.
-/// @param f Borrowed callable.
-/// @param x Coordinate to evaluate.
-/// @param count Borrowed callback counter, incremented before calling f.
-/// @return Finite callback result.
-/// @throws std::domain_error For a nonfinite result; callback exceptions propagate.
-double evaluate(const std::function<double(double)>& f,double x,std::size_t& count) {
-  ++count;
-  const double value=f(x);
-  if (!std::isfinite(value)) throw std::domain_error("bisection: callback returned a nonfinite value");
-  return value;
+/// @brief C callback trampoline over a borrowed std::function.
+datamunge_status call(void* ctx, double x, double* out) {
+  return base::guard([&] { *out = (*static_cast<const std::function<double(double)>*>(ctx))(x); });
 }
-
-/// @brief Execute the common midpoint loop, optionally recording each evaluated bracket.
-/// @param f Nonempty callable.
-/// @param a First finite endpoint.
-/// @param b Second finite endpoint, reordered if necessary.
-/// @param options Independent position/residual criteria and iteration budget.
-/// @param record Whether to retain midpoint snapshots.
-/// @return Owned result and diagnostic state; no steps are allocated when record is false.
-/// @throws std::invalid_argument For invalid inputs or options.
-/// @throws std::domain_error For nonfinite callback values; callback exceptions propagate.
-BisectionTrace run(const std::function<double(double)>& f,double a,double b,
-                   BisectionOptions options,bool record) {
-  if (!f || !std::isfinite(a) || !std::isfinite(b) ||
-      !std::isfinite(options.x_tolerance) || options.x_tolerance<=0 ||
-      !std::isfinite(options.residual_tolerance) || options.residual_tolerance<0 ||
-      options.max_iterations<=0)
-    throw std::invalid_argument("bisection: finite endpoints and valid positive position/budget required");
-  if (a>b) std::swap(a,b);
-  BisectionTrace trace;
-  trace.lower=a;
-  trace.upper=b;
-  double fa=evaluate(f,a,trace.evaluations);
-  if (fa==0) {
-    trace.result={true,a,0,0}; trace.stop=BisectionStop::Endpoint;
-    trace.lower=trace.upper=a; trace.radius=0;
-    return trace;
-  }
-  double fb=evaluate(f,b,trace.evaluations);
-  if (fb==0) {
-    trace.result={true,b,0,0}; trace.stop=BisectionStop::Endpoint;
-    trace.lower=trace.upper=b; trace.radius=0;
-    return trace;
-  }
-  if (std::signbit(fa)==std::signbit(fb)) return trace;
-  for (int iteration=1;;++iteration) {
-    const double c=std::midpoint(a,b);
-    const double fc=evaluate(f,c,trace.evaluations);
-    const double radius=std::max(c-a,b-c);
-    trace.result={false,c,iteration,std::abs(fc)};
-    trace.lower=a; trace.upper=b; trace.radius=radius;
-    if (record) trace.steps.push_back({a,b,fa,fb,c,fc,radius});
-    if (fc==0) { trace.stop=BisectionStop::ExactValue; trace.result.converged=true; return trace; }
-    if (options.residual_tolerance>0 && std::abs(fc)<options.residual_tolerance) {
-      trace.stop=BisectionStop::Residual; trace.result.converged=true; return trace;
-    }
-    if (radius<options.x_tolerance) {
-      trace.stop=BisectionStop::Interval; trace.result.converged=true; return trace;
-    }
-    if (c==a || c==b) { trace.stop=BisectionStop::Stagnation; return trace; }
-    if (iteration==options.max_iterations) { trace.stop=BisectionStop::IterationLimit; return trace; }
-    if (std::signbit(fc)==std::signbit(fa)) { a=c; fa=fc; }
-    else { b=c; fb=fc; }
-  }
+/// @brief The C callback for @p f (NULL when f is empty, which C rejects).
+datamunge_algorithms_BisectionFunction callback(const std::function<double(double)>& f) {
+  return f ? &call : nullptr;
 }
+/// @brief Converts a C root result.
+RootResult convert(const datamunge_algorithms_RootResult& r) { return {r.converged, r.root, r.iterations, r.residual}; }
 } // namespace
 
 std::string_view bisection_stop_name(BisectionStop stop) {
-  switch (stop) {
-    case BisectionStop::NoBracket: return "no bracket";
-    case BisectionStop::Endpoint: return "endpoint";
-    case BisectionStop::ExactValue: return "zero callback";
-    case BisectionStop::Residual: return "residual";
-    case BisectionStop::Interval: return "interval";
-    case BisectionStop::Stagnation: return "stagnation";
-    case BisectionStop::IterationLimit: return "iteration limit";
-  }
-  return "unknown";
+  return datamunge_algorithms_bisection_stop_name(static_cast<datamunge_algorithms_BisectionStop>(stop));
 }
 
 RootResult bisection(const std::function<double(double)>& f,double a,double b,double tol,int max_iter) {
-  return run(f,a,b,{tol,tol,max_iter},false).result;
+  datamunge_algorithms_RootResult r{};
+  base::check(datamunge_algorithms_bisection(callback(f), const_cast<std::function<double(double)>*>(&f), a, b, tol,
+                                             max_iter, &r));
+  return convert(r);
 }
 
 BisectionTrace bisection_trace(const std::function<double(double)>& f,double a,double b,BisectionOptions options) {
-  return run(f,a,b,options,true);
+  datamunge_algorithms_BisectionTrace t{};
+  base::check(datamunge_algorithms_bisection_trace(
+      callback(f), const_cast<std::function<double(double)>*>(&f), a, b,
+      {options.x_tolerance, options.residual_tolerance, options.max_iterations}, 1, &t));
+  base::CBuffer<datamunge_algorithms_BisectionStep> hold(t.steps);
+  BisectionTrace out;
+  out.result = convert(t.result);
+  out.stop = static_cast<BisectionStop>(t.stop);
+  out.steps.reserve(t.step_count);
+  for (std::size_t i = 0; i < t.step_count; ++i) {
+    const auto& s = t.steps[i];
+    out.steps.push_back({s.lower, s.upper, s.f_lower, s.f_upper, s.midpoint, s.f_midpoint, s.radius});
+  }
+  out.evaluations = t.evaluations;
+  out.lower = t.lower;
+  out.upper = t.upper;
+  out.radius = t.radius;
+  return out;
 }
 } // namespace datamunge::algorithms

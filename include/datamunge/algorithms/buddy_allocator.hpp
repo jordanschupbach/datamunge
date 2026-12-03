@@ -2,6 +2,9 @@
 /// @file buddy_allocator.hpp
 /// @brief Checked offset-based buddy allocation with actual split/coalesce paths and owned snapshots.
 
+#include <datamunge/algorithms/buddy_allocator.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -176,13 +179,32 @@ class BuddyAllocator {
   /// @par References
   /// - K. C. Knowlton (1965), A fast storage allocator, doi:10.1145/365628.365655.
   /// @see BuddyAllocator
-  BuddyAllocator(int total_size,int min_block):total_(total_size),min_block_(min_block),max_order_(0) {
-    if (!power_of_two(total_size) || !power_of_two(min_block) || min_block>total_size)
-      throw std::invalid_argument("buddy dimensions must be positive powers of two with minimum<=total");
-    for (int ratio=total_/min_block_;ratio>1;ratio/=2) ++max_order_;
-    free_lists_.resize(static_cast<std::size_t>(max_order_)+1);
-    free_lists_[max_order_].insert(0);
+  BuddyAllocator(int total_size,int min_block) {
+    datamunge_algorithms_BuddyAllocator* a=nullptr;
+    base::check(datamunge_algorithms_BuddyAllocator_create(total_size,min_block,&a));
+    handle_.reset(a);
   }
+
+  /// @brief Copy the complete free/live metadata into an independent allocator.
+  /// @param other The source allocator.
+  BuddyAllocator(const BuddyAllocator& other) {
+    if (!other.handle_) return;
+    datamunge_algorithms_BuddyAllocator* a=nullptr;
+    base::check(datamunge_algorithms_BuddyAllocator_clone(other.handle_.get(),&a));
+    handle_.reset(a);
+  }
+  /// @brief Replace this allocator with an independent copy of @p other.
+  /// @param other The source allocator.
+  /// @return This allocator.
+  BuddyAllocator& operator=(const BuddyAllocator& other) {
+    if (this!=&other) *this=BuddyAllocator(other);
+    return *this;
+  }
+  /// @brief Take over @p other's state; @p other supports destruction/assignment only.
+  BuddyAllocator(BuddyAllocator&&) noexcept=default;
+  /// @brief Take over @p other's state; @p other supports destruction/assignment only.
+  /// @return This allocator.
+  BuddyAllocator& operator=(BuddyAllocator&&) noexcept=default;
 
   /// @brief Find the smallest power-of-two class fitting a positive request safely.
   /// The order may exceed max_order() for an oversized request; block_size() only
@@ -199,10 +221,8 @@ class BuddyAllocator {
   /// - K. C. Knowlton (1965), A fast storage allocator, doi:10.1145/365628.365655.
   /// @see block_size(), allocate()
   int order_for_size(int size) const {
-    if (size<=0) throw std::invalid_argument("buddy request must be positive");
-    std::uint64_t block=static_cast<unsigned int>(min_block_);
     int order=0;
-    while (block<static_cast<unsigned int>(size)) {block*=2;++order;}
+    base::check(datamunge_algorithms_BuddyAllocator_order_for_size(handle_.get(),size,&order));
     return order;
   }
 
@@ -222,7 +242,11 @@ class BuddyAllocator {
   /// @par References
   /// - K. C. Knowlton (1965), A fast storage allocator, doi:10.1145/365628.365655.
   /// @see allocate_trace(), free()
-  int allocate(int size) {return allocate_impl(size,nullptr);}
+  int allocate(int size) {
+    int offset=-1;
+    base::check(datamunge_algorithms_BuddyAllocator_allocate(handle_.get(),size,&offset));
+    return offset;
+  }
 
   /// @brief Allocate once and return actual order checks and split decisions.
   /// Mutates exactly as allocate(); the kernel is not replayed. Trace capacity is
@@ -241,8 +265,19 @@ class BuddyAllocator {
   /// - K. C. Knowlton (1965), A fast storage allocator, doi:10.1145/365628.365655.
   /// @see allocate(), BuddyAllocationTrace
   BuddyAllocationTrace allocate_trace(int size) {
-    BuddyAllocationTrace trace;trace.requested=size;
-    (void)allocate_impl(size,&trace);
+    struct Owner {
+      datamunge_algorithms_BuddyAllocationTrace t{};
+      ~Owner() {datamunge_algorithms_BuddyAllocationTrace_free(&t);}
+    } owner;
+    // Reserve before the arena changes (a split path has at most max_order entries), so a
+    // failed host allocation leaves the allocator untouched.
+    BuddyAllocationTrace trace;
+    trace.splits.reserve(static_cast<std::size_t>(datamunge_algorithms_BuddyAllocator_max_order(handle_.get()))+1);
+    base::check(datamunge_algorithms_BuddyAllocator_allocate_trace(handle_.get(),size,&owner.t));
+    const auto& t=owner.t;
+    trace.requested=t.requested;trace.desired_order=t.desired_order;trace.source_order=t.source_order;
+    trace.offset=t.offset;trace.orders_examined=t.orders_examined;
+    for (std::size_t i=0;i<t.split_count;++i) trace.splits.push_back({t.splits[i].offset,t.splits[i].parent_order,t.splits[i].half_size});
     return trace;
   }
 
@@ -261,7 +296,7 @@ class BuddyAllocator {
   /// @par References
   /// - K. C. Knowlton (1965), A fast storage allocator, doi:10.1145/365628.365655.
   /// @see free_trace(), allocate()
-  void free(int offset) {free_impl(offset,nullptr);}
+  void free(int offset) {base::check(datamunge_algorithms_BuddyAllocator_release(handle_.get(),offset));}
 
   /// @brief Free once and record actual XOR buddy tests and successful merges.
   /// Shares the free() kernel without replay or whole-arena snapshots. Unknown
@@ -280,8 +315,19 @@ class BuddyAllocator {
   /// - K. C. Knowlton (1965), A fast storage allocator, doi:10.1145/365628.365655.
   /// @see free(), BuddyFreeTrace
   BuddyFreeTrace free_trace(int offset) {
-    BuddyFreeTrace trace;trace.requested_offset=offset;
-    free_impl(offset,&trace);
+    struct Owner {
+      datamunge_algorithms_BuddyFreeTrace t{};
+      ~Owner() {datamunge_algorithms_BuddyFreeTrace_free(&t);}
+    } owner;
+    // Reserve before the arena changes (one probe per order at most), as in allocate_trace().
+    BuddyFreeTrace trace;
+    trace.probes.reserve(static_cast<std::size_t>(datamunge_algorithms_BuddyAllocator_max_order(handle_.get()))+1);
+    base::check(datamunge_algorithms_BuddyAllocator_release_trace(handle_.get(),offset,&owner.t));
+    const auto& t=owner.t;
+    trace.requested_offset=t.requested_offset;trace.released=t.released;
+    trace.final_offset=t.final_offset;trace.final_order=t.final_order;trace.merges=t.merges;
+    for (std::size_t i=0;i<t.probe_count;++i)
+      trace.probes.push_back({t.probes[i].offset,t.probes[i].order,t.probes[i].buddy_offset,t.probes[i].buddy_free});
     return trace;
   }
 
@@ -289,14 +335,14 @@ class BuddyAllocator {
   /// O(A) time for A live allocations, no allocation or mutation.
   /// @return Value in [0,total_size].
   int allocated_bytes() const {
-    int total=0;for (const auto& [offset,order]:alloc_order_) {(void)offset;total+=block_size(order);}return total;
+    return datamunge_algorithms_BuddyAllocator_allocated_bytes(handle_.get());
   }
 
   /// @brief Sum requested bytes in live allocations, excluding rounding waste.
   /// O(A) time, no allocation or mutation; requests are always positive.
   /// @return Value in [0,allocated_bytes()].
   int requested_bytes() const {
-    int total=0;for (const auto& [offset,requested]:alloc_req_) {(void)offset;total+=requested;}return total;
+    return datamunge_algorithms_BuddyAllocator_requested_bytes(handle_.get());
   }
 
   /// @brief Compute live internal waste as reserved minus requested bytes.
@@ -316,14 +362,14 @@ class BuddyAllocator {
   /// @endcode
   /// @see snapshot()
   std::vector<int> free_blocks_per_order() const {
-    std::vector<int> result(free_lists_.size());
-    for (std::size_t order=0;order<free_lists_.size();++order) result[order]=static_cast<int>(free_lists_[order].size());
+    std::vector<int> result(static_cast<std::size_t>(max_order())+1);
+    datamunge_algorithms_BuddyAllocator_free_blocks_per_order(handle_.get(),result.data());
     return result;
   }
 
   /// @brief Return the highest valid arena order without mutation or allocation.
   /// @return log2(total_size/min_block), at least zero.
-  int max_order() const {return max_order_;}
+  int max_order() const {return datamunge_algorithms_BuddyAllocator_max_order(handle_.get());}
 
   /// @brief Return a checked arena block size without overflowing a signed shift.
   /// @param order Arena order in [0,max_order()].
@@ -336,8 +382,9 @@ class BuddyAllocator {
   /// @endcode
   /// @see order_for_size()
   int block_size(int order) const {
-    if (order<0 || order>max_order_) throw std::out_of_range("buddy block order outside arena");
-    return min_block_<<order;
+    int size=0;
+    base::check(datamunge_algorithms_BuddyAllocator_block_size(handle_.get(),order,&size));
+    return size;
   }
 
   /// @brief Copy actual free/live metadata into an address-sorted arena partition.
@@ -353,108 +400,35 @@ class BuddyAllocator {
   /// @endcode
   /// @see BuddySnapshot, free_blocks_per_order()
   BuddySnapshot snapshot() const {
+    struct Owner {
+      datamunge_algorithms_BuddySnapshot s{};
+      ~Owner() {datamunge_algorithms_BuddySnapshot_free(&s);}
+    } owner;
+    base::check(datamunge_algorithms_BuddyAllocator_snapshot(handle_.get(),&owner.s));
+    const auto& c=owner.s;
     BuddySnapshot result;
-    result.total_bytes=total_;result.min_block=min_block_;
-    result.allocated_bytes=allocated_bytes();result.requested_bytes=requested_bytes();
-    result.internal_fragmentation=result.allocated_bytes-result.requested_bytes;
-    result.free_bytes=total_-result.allocated_bytes;
-    result.free_offsets.resize(free_lists_.size());
-    for (int order=0;order<=max_order_;++order) {
-      const int size=block_size(order);
-      result.free_offsets[order].assign(free_lists_[order].begin(),free_lists_[order].end());
-      for (const int offset:free_lists_[order]) result.blocks.push_back({offset,order,size,0,false});
-      if (!free_lists_[order].empty()) result.largest_free_block=size;
+    result.total_bytes=c.total_bytes;result.min_block=c.min_block;
+    result.allocated_bytes=c.allocated_bytes;result.requested_bytes=c.requested_bytes;
+    result.internal_fragmentation=c.internal_fragmentation;result.free_bytes=c.free_bytes;
+    result.largest_free_block=c.largest_free_block;
+    result.blocks.reserve(c.block_count);
+    for (std::size_t i=0;i<c.block_count;++i) {
+      const auto& b=c.blocks[i];
+      result.blocks.push_back({b.offset,b.order,b.size,b.requested,b.allocated});
     }
-    for (const auto& [offset,order]:alloc_order_)
-      result.blocks.push_back({offset,order,block_size(order),alloc_req_.at(offset),true});
-    /// @brief Order free/live interval records by their unique start offsets.
-    /// @param left First record.
-    /// @param right Second record.
-    /// @return Whether left starts earlier.
-    std::sort(result.blocks.begin(),result.blocks.end(),[](const BuddyBlock& left,const BuddyBlock& right){return left.offset<right.offset;});
+    result.free_offsets.resize(c.order_count);
+    for (std::size_t k=0;k<c.order_count;++k)
+      result.free_offsets[k].assign(c.free_offsets+c.free_offset_starts[k],c.free_offsets+c.free_offset_starts[k+1]);
     return result;
   }
 
+  /// @brief The underlying C allocator.
+  /// @return The handle, owned by this object.
+  const datamunge_algorithms_BuddyAllocator* c_handle() const noexcept {return handle_.get();}
+
  private:
-  /// @brief Test a positive integer's single-bit power-of-two property safely.
-  /// @param value Dimension to validate.
-  /// @return Whether value is a positive power of two.
-  static bool power_of_two(int value) {return value>0 && (value&(value-1))==0;}
-
-  /// @brief Shared smallest-order/lowest-offset allocation with rollback on metadata failure.
-  /// All lower candidate free sets are empty when source_order is found, so every
-  /// split retains its left child. Prepare right-buddy and live nodes before removing
-  /// the source; rollback erases only nodes that did not exist before this call.
-  /// @param size Positive request, validated before any mutation.
-  /// @param trace Optional owned-path receiver with capacity reserved before mutation.
-  /// @return Allocated offset, or -1 if no block fits.
-  /// @throws std::invalid_argument If size is not positive.
-  /// @throws std::bad_alloc If trace or metadata allocation fails; state is unchanged.
-  int allocate_impl(int size,BuddyAllocationTrace* trace) {
-    const int desired=order_for_size(size);
-    if (trace) trace->desired_order=desired;
-    int source=desired;
-    while (source<=max_order_) {
-      if (trace) ++trace->orders_examined;
-      if (!free_lists_[source].empty()) break;
-      ++source;
-    }
-    if (source>max_order_) return -1;
-    if (trace) trace->splits.reserve(static_cast<std::size_t>(source-desired));
-    const auto original=free_lists_[source].begin();
-    const int offset=*original;
-    try {
-      for (int order=source;order>desired;--order) {
-        const int half=block_size(order-1);
-        free_lists_[order-1].insert(offset+half);
-        if (trace) trace->splits.push_back({offset,order,half});
-      }
-      alloc_order_.emplace(offset,desired);
-      alloc_req_.emplace(offset,size);
-    } catch (...) {
-      for (int order=source;order>desired;--order) free_lists_[order-1].erase(offset+block_size(order-1));
-      alloc_order_.erase(offset);alloc_req_.erase(offset);
-      throw;
-    }
-    free_lists_[source].erase(original);
-    if (trace) {trace->source_order=source;trace->offset=offset;}
-    return offset;
-  }
-
-  /// @brief Shared live lookup and actual buddy-probe path with failure-safe commit.
-  /// Probe without deleting children, then insert the final parent before committing
-  /// nonthrowing erases. A fixed stack array holds at most one buddy iterator per
-  /// representable order. No trace is replayed to discover or count operations.
-  /// @param offset Offset supplied to free/free_trace; unknown values are ignored.
-  /// @param trace Optional actual-path receiver, reserved before mutation.
-  /// @throws std::bad_alloc If trace/final-parent allocation fails; state is unchanged.
-  void free_impl(int offset,BuddyFreeTrace* trace) {
-    const auto allocation=alloc_order_.find(offset);
-    if (allocation==alloc_order_.end()) return;
-    if (trace) trace->probes.reserve(static_cast<std::size_t>(max_order_));
-    std::array<std::pair<int,std::set<int>::iterator>,std::numeric_limits<int>::digits> path;
-    std::size_t merges=0;
-    int start=offset,order=allocation->second;
-    while (order<max_order_) {
-      const int buddy=start^block_size(order);
-      const auto found=free_lists_[order].find(buddy);
-      const bool available=found!=free_lists_[order].end();
-      if (trace) trace->probes.push_back({start,order,buddy,available});
-      if (!available) break;
-      path[merges++]={order,found};start=std::min(start,buddy);++order;
-    }
-    free_lists_[order].insert(start);
-    for (std::size_t i=0;i<merges;++i) free_lists_[path[i].first].erase(path[i].second);
-    alloc_req_.erase(offset);alloc_order_.erase(allocation);
-    if (trace) {trace->released=true;trace->final_offset=start;trace->final_order=order;trace->merges=merges;}
-  }
-
-  int total_; ///< Positive logical arena byte count, a power of two.
-  int min_block_; ///< Positive minimum block byte count, a power of two.
-  int max_order_; ///< Highest valid order, with min_block*2^max_order=total.
-  std::vector<std::set<int>> free_lists_; ///< Actual ordered free offsets, indexed by order.
-  std::map<int,int> alloc_order_; ///< Current live offset to block order.
-  std::map<int,int> alloc_req_; ///< Current live offset to positive requested byte count.
+  /// @brief The C allocator, released with datamunge_algorithms_BuddyAllocator_free().
+  base::Handle<datamunge_algorithms_BuddyAllocator,datamunge_algorithms_BuddyAllocator_free> handle_;
 };
 
 } // namespace datamunge::algorithms

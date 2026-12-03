@@ -23,19 +23,19 @@ classdef RealFactor < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 316, false, varargin{:});
+      __datamunge__(-2, obj, 337, false, varargin{:});
     end
     function v = get.factor (obj)
-      v = __datamunge__(312, obj);
+      v = __datamunge__(333, obj);
     end
     function set.factor (obj, v)
-      __datamunge__(313, obj, v);
+      __datamunge__(334, obj, v);
     end
     function v = get.multiplicity (obj)
-      v = __datamunge__(314, obj);
+      v = __datamunge__(335, obj);
     end
     function set.multiplicity (obj, v)
-      __datamunge__(315, obj, v);
+      __datamunge__(336, obj, v);
     end
   end
 end

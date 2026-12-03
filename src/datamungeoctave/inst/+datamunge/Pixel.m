@@ -27,31 +27,31 @@ classdef Pixel < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 519, false, varargin{:});
+      __datamunge__(-2, obj, 789, false, varargin{:});
     end
     function v = get.r (obj)
-      v = __datamunge__(511, obj);
+      v = __datamunge__(781, obj);
     end
     function set.r (obj, v)
-      __datamunge__(512, obj, v);
+      __datamunge__(782, obj, v);
     end
     function v = get.g (obj)
-      v = __datamunge__(513, obj);
+      v = __datamunge__(783, obj);
     end
     function set.g (obj, v)
-      __datamunge__(514, obj, v);
+      __datamunge__(784, obj, v);
     end
     function v = get.b (obj)
-      v = __datamunge__(515, obj);
+      v = __datamunge__(785, obj);
     end
     function set.b (obj, v)
-      __datamunge__(516, obj, v);
+      __datamunge__(786, obj, v);
     end
     function v = get.a (obj)
-      v = __datamunge__(517, obj);
+      v = __datamunge__(787, obj);
     end
     function set.a (obj, v)
-      __datamunge__(518, obj, v);
+      __datamunge__(788, obj, v);
     end
   end
 end

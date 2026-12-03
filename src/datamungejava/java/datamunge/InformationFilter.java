@@ -42,7 +42,7 @@ public class InformationFilter extends NativeObject {
     @SuppressWarnings("this-escape")
     public InformationFilter(List<double[]> f, List<double[]> h, List<double[]> q, List<double[]> r, double[] x0, List<double[]> p0) {
         super(RAW);
-        Rosetta.construct(this, InformationFilter.class, false, 824, f, h, q, r, x0, p0);
+        Rosetta.construct(this, InformationFilter.class, false, 1094, f, h, q, r, x0, p0);
     }
 
     /**
@@ -51,7 +51,7 @@ public class InformationFilter extends NativeObject {
      * <p>C++: {@code void datamunge::filter::InformationFilter::predict()}
      */
     public void predict() {
-        Rosetta.call(819, this);
+        Rosetta.call(1089, this);
     }
 
     /**
@@ -62,7 +62,7 @@ public class InformationFilter extends NativeObject {
      * @param z the C++ argument {@code z}
      */
     public void update(double[] z) {
-        Rosetta.call(820, this, z);
+        Rosetta.call(1090, this, z);
     }
 
     /**
@@ -73,7 +73,7 @@ public class InformationFilter extends NativeObject {
      * @return the result
      */
     public double[] state() {
-        return Rosetta.asDoubles(Rosetta.call(821, this));
+        return Rosetta.asDoubles(Rosetta.call(1091, this));
     }
 
     /**
@@ -84,7 +84,7 @@ public class InformationFilter extends NativeObject {
      * @return the result
      */
     public List<double[]> covariance() {
-        return Rosetta.asList(Rosetta.call(822, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+        return Rosetta.asList(Rosetta.call(1092, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
     }
 
     /**
@@ -96,6 +96,6 @@ public class InformationFilter extends NativeObject {
      * @return the result
      */
     public List<KalmanState> filter(List<double[]> measurements) {
-        return Rosetta.asList(Rosetta.call(823, this, measurements), rosettaV0 -> Rosetta.asObject(rosettaV0, KalmanState.class));
+        return Rosetta.asList(Rosetta.call(1093, this, measurements), rosettaV0 -> Rosetta.asObject(rosettaV0, KalmanState.class));
     }
 }

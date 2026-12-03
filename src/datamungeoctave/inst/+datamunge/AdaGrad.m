@@ -39,7 +39,7 @@ classdef AdaGrad < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1244, false, varargin{:});
+      __datamunge__(-2, obj, 1552, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run AdaGrad from the supplied point using the configured finite budget. Accumulates squared full gradients; divides each update by sqrt(sum+epsilon). Tests the pre-update gradient norm after applying the update. Every optimize call resets the accumulator. O(p) local storage.
@@ -67,7 +67,7 @@ classdef AdaGrad < datamunge.NativeObject
       %   C++: double datamunge::optim::AdaGrad::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.AdaGradOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1242, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(1550, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -78,7 +78,7 @@ classdef AdaGrad < datamunge.NativeObject
       %     r  datamunge.AdaGradOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const AdaGradOptions & datamunge::optim::AdaGrad::options() const
-      r = __datamunge__(1243, obj);
+      r = __datamunge__(1551, obj);
     end
   end
 end

@@ -4,7 +4,7 @@
 \alias{refine_root}
 \title{Refines a single isolating interval [lo, hi] (known to contain exactly one root) to within \code{tolerance} via sign-based bisection (cheaper than re-running Sturm's theorem once a root is already isolated to one per interval).}
 \usage{
-refine_root(p, lo, hi, tolerance = 1.0E-10)
+refine_root(p, lo, hi, tolerance = 1e-10)
 }
 \arguments{
 \item{p}{\code{Polynomial}}

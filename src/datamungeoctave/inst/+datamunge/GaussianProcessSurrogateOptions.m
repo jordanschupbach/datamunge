@@ -46,73 +46,73 @@ classdef GaussianProcessSurrogateOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1781, false, varargin{:});
+      __datamunge__(-2, obj, 1924, false, varargin{:});
     end
     function v = get.length_scale (obj)
-      v = __datamunge__(1759, obj);
+      v = __datamunge__(1902, obj);
     end
     function set.length_scale (obj, v)
-      __datamunge__(1760, obj, v);
+      __datamunge__(1903, obj, v);
     end
     function v = get.signal_variance (obj)
-      v = __datamunge__(1761, obj);
+      v = __datamunge__(1904, obj);
     end
     function set.signal_variance (obj, v)
-      __datamunge__(1762, obj, v);
+      __datamunge__(1905, obj, v);
     end
     function v = get.noise (obj)
-      v = __datamunge__(1763, obj);
+      v = __datamunge__(1906, obj);
     end
     function set.noise (obj, v)
-      __datamunge__(1764, obj, v);
+      __datamunge__(1907, obj, v);
     end
     function v = get.normalize_values (obj)
-      v = __datamunge__(1765, obj);
+      v = __datamunge__(1908, obj);
     end
     function set.normalize_values (obj, v)
-      __datamunge__(1766, obj, v);
+      __datamunge__(1909, obj, v);
     end
     function v = get.fit_hyperparameters (obj)
-      v = __datamunge__(1767, obj);
+      v = __datamunge__(1910, obj);
     end
     function set.fit_hyperparameters (obj, v)
-      __datamunge__(1768, obj, v);
+      __datamunge__(1911, obj, v);
     end
     function v = get.fit_noise (obj)
-      v = __datamunge__(1769, obj);
+      v = __datamunge__(1912, obj);
     end
     function set.fit_noise (obj, v)
-      __datamunge__(1770, obj, v);
+      __datamunge__(1913, obj, v);
     end
     function v = get.min_length_scale (obj)
-      v = __datamunge__(1771, obj);
+      v = __datamunge__(1914, obj);
     end
     function set.min_length_scale (obj, v)
-      __datamunge__(1772, obj, v);
+      __datamunge__(1915, obj, v);
     end
     function v = get.max_length_scale (obj)
-      v = __datamunge__(1773, obj);
+      v = __datamunge__(1916, obj);
     end
     function set.max_length_scale (obj, v)
-      __datamunge__(1774, obj, v);
+      __datamunge__(1917, obj, v);
     end
     function v = get.acquisition (obj)
-      v = __datamunge__(1775, obj);
+      v = __datamunge__(1918, obj);
     end
     function set.acquisition (obj, v)
-      __datamunge__(1776, obj, v);
+      __datamunge__(1919, obj, v);
     end
     function v = get.exploration (obj)
-      v = __datamunge__(1777, obj);
+      v = __datamunge__(1920, obj);
     end
     function set.exploration (obj, v)
-      __datamunge__(1778, obj, v);
+      __datamunge__(1921, obj, v);
     end
     function v = get.kappa (obj)
-      v = __datamunge__(1779, obj);
+      v = __datamunge__(1922, obj);
     end
     function set.kappa (obj, v)
-      __datamunge__(1780, obj, v);
+      __datamunge__(1923, obj, v);
     end
   end
 end

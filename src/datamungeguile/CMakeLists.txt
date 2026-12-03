@@ -8,7 +8,13 @@ project(
 
 include(GNUInstallDirs)
 
-find_package(datamunge CONFIG REQUIRED)
+# The datamunge core, installed (default) or built from source and linked statically
+# (DATAMUNGE_USE_SYSTEM_LIB=OFF); a staged package carries the module in cmake/.
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/cmake/DatamungeBindingCore.cmake")
+  include("${CMAKE_CURRENT_LIST_DIR}/cmake/DatamungeBindingCore.cmake")
+else()
+  include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/DatamungeBindingCore.cmake")
+endif()
 find_package(PkgConfig REQUIRED)
 find_package(Threads REQUIRED)
 pkg_check_modules(GUILE REQUIRED IMPORTED_TARGET guile-3.0)
@@ -18,7 +24,12 @@ pkg_check_modules(GUILE REQUIRED IMPORTED_TARGET guile-3.0)
 # file: the module (datamunge) in datamunge.scm and its policy submodule (datamunge data) in
 # datamunge/data.scm, whose define/define* docstrings carry the C++ documentation. datamunge.scm
 # load-extension's libdatamunge_guile from its own directory.
-get_filename_component(DATAMUNGE_SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/.." REALPATH)
+# A staged package (scripts/stage_package.py) carries the generated parts in native/.
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/native")
+  set(DATAMUNGE_SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/native")
+else()
+  get_filename_component(DATAMUNGE_SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/.." REALPATH)
+endif()
 set(DATAMUNGE_GUILE_SCHEME_DIR "${CMAKE_CURRENT_LIST_DIR}/scheme")
 file(GLOB GENERATED_SOURCES CONFIGURE_DEPENDS "${DATAMUNGE_SRC_DIR}/datamunge_guile_wrap*.cpp")
 if(NOT GENERATED_SOURCES OR NOT EXISTS "${DATAMUNGE_GUILE_SCHEME_DIR}/datamunge.scm")

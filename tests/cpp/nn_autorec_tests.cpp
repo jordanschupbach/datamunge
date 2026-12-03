@@ -134,6 +134,9 @@ TEST(AutoRec, ExplicitStarUnitsClippingAndHeldoutIsolation) {
   EXPECT_NEAR(f.to_vector<double>()[0], std::sqrt(.5), 1e-15);
 }
 TEST(AutoRec, OriginalMovieLensRecordsWarmIdsAndEveryMaskVerified) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   const auto root = dm::datasets::prepare_example_data("autorec");
   const auto data = m::LoadAutoRec(root);
   ASSERT_EQ(data.input.shape(), (n::Shape{199, 256}));

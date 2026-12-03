@@ -25,7 +25,7 @@ public class StructureTensorField extends NativeObject {
     @SuppressWarnings("this-escape")
     public StructureTensorField() {
         super(RAW);
-        Rosetta.construct(this, StructureTensorField.class, false, 559);
+        Rosetta.construct(this, StructureTensorField.class, false, 829);
     }
 
     /**
@@ -34,7 +34,7 @@ public class StructureTensorField extends NativeObject {
      * @return the value of the C++ field {@code sxx}
      */
     public double[] getSxx() {
-        return Rosetta.asDoubles(Rosetta.call(553, this));
+        return Rosetta.asDoubles(Rosetta.call(823, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class StructureTensorField extends NativeObject {
      * @param value the new value
      */
     public void setSxx(double[] value) {
-        Rosetta.call(554, this, value);
+        Rosetta.call(824, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class StructureTensorField extends NativeObject {
      * @return the value of the C++ field {@code syy}
      */
     public double[] getSyy() {
-        return Rosetta.asDoubles(Rosetta.call(555, this));
+        return Rosetta.asDoubles(Rosetta.call(825, this));
     }
 
     /**
@@ -61,7 +61,7 @@ public class StructureTensorField extends NativeObject {
      * @param value the new value
      */
     public void setSyy(double[] value) {
-        Rosetta.call(556, this, value);
+        Rosetta.call(826, this, value);
     }
 
     /**
@@ -70,7 +70,7 @@ public class StructureTensorField extends NativeObject {
      * @return the value of the C++ field {@code sxy}
      */
     public double[] getSxy() {
-        return Rosetta.asDoubles(Rosetta.call(557, this));
+        return Rosetta.asDoubles(Rosetta.call(827, this));
     }
 
     /**
@@ -79,6 +79,6 @@ public class StructureTensorField extends NativeObject {
      * @param value the new value
      */
     public void setSxy(double[] value) {
-        Rosetta.call(558, this, value);
+        Rosetta.call(828, this, value);
     }
 }

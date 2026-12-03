@@ -4,9 +4,11 @@
 /// @brief FNV-1a integer hashes and an owned trace of their actual byte updates.
 /// Non-cryptographic fixed-width arithmetic; no text normalization or terminator.
 
+#include <datamunge/algorithms/fnv_hash.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <cstddef>
 #include <cstdint>
-#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -44,33 +46,6 @@ struct FNVTrace {
   std::vector<FNVStep> steps;    ///< Complete byte records, without replay or truncation.
 };
 
-/// @brief Shared byte-update kernel for ordinary hashes and tracing.
-namespace fnv_detail {
-/// @brief Run the canonical XOR/multiply loop once, optionally recording each update.
-/// @tparam UInt Unsigned 32- or 64-bit accumulator type.
-/// @param data Borrowed raw bytes, unchanged, including embedded NULs.
-/// @param basis Initial accumulator.
-/// @param prime FNV prime, multiplied in unsigned 64-bit arithmetic then narrowed.
-/// @param steps Optional owned-history sink, already admitted and reserved by the caller.
-/// @return Final accumulator; no input/callback/state references are retained.
-/// @throws std::bad_alloc If optional record allocation fails.
-template<class UInt>
-inline UInt
-hash(const std::string& data, UInt basis, std::uint64_t prime, std::vector<FNVStep>* steps) {
-  UInt        h     = basis;
-  std::size_t index = 0;
-  for (unsigned char byte : data) {
-    const std::uint64_t before = h;
-    const std::uint64_t xored  = static_cast<std::uint64_t>(h) ^ byte;
-    h                          = static_cast<UInt>(xored * prime);
-    if (steps)
-      steps->push_back({index, byte, before, xored, static_cast<std::uint64_t>(h)});
-    ++index;
-  }
-  return h;
-}
-} // namespace fnv_detail
-
 /// @brief 64-bit FNV-1a hash of a byte string, as RFC 9923's integer interface.
 /// Starts at 14695981039346656037 and uses prime 1099511628211. Processes every
 /// unsigned byte, including NUL, without Unicode decoding, normalization or an
@@ -88,7 +63,7 @@ hash(const std::string& data, UInt basis, std::uint64_t prime, std::vector<FNVSt
 /// - RFC 9923 (2026), Sections 2 and 2.3: https://www.rfc-editor.org/rfc/rfc9923.html
 /// @see fnv1a_32(), fnv1a_trace()
 inline std::uint64_t fnv1a_64(const std::string& data) {
-  return fnv_detail::hash<std::uint64_t>(data, 14695981039346656037ULL, 1099511628211ULL, nullptr);
+  return datamunge_algorithms_fnv1a_64(base::text(data));
 }
 
 /// @brief 32-bit FNV-1a integer hash, with the same byte semantics as fnv1a_64().
@@ -104,7 +79,7 @@ inline std::uint64_t fnv1a_64(const std::string& data) {
 /// - RFC 9923 (2026), Section 2: https://www.rfc-editor.org/rfc/rfc9923.html#section-2
 /// @see fnv1a_64(), fnv1a_trace()
 inline std::uint32_t fnv1a_32(const std::string& data) {
-  return fnv_detail::hash<std::uint32_t>(data, 2166136261u, 16777619u, nullptr);
+  return datamunge_algorithms_fnv1a_32(base::text(data));
 }
 
 /// @brief Trace the same native FNV-1a loop, retaining one actual record per byte.
@@ -129,17 +104,19 @@ inline std::uint32_t fnv1a_32(const std::string& data) {
 /// @see fnv1a_32(), fnv1a_64(), FNVTrace
 inline FNVTrace
 fnv1a_trace(const std::string& data, unsigned bits = 64, std::size_t max_records = 1000000) {
-  if (bits != 32 && bits != 64)
-    throw std::invalid_argument("fnv1a_trace: bits must be 32 or 64");
+  struct Owner {
+    datamunge_algorithms_FNVTrace t{};
+    ~Owner() { datamunge_algorithms_FNVTrace_free(&t); }
+  } o;
+  base::check(datamunge_algorithms_fnv1a_trace(base::text(data), bits, max_records, &o.t));
   FNVTrace trace;
-  trace.bits = bits;
-  if ((max_records && data.size() > max_records) || data.size() > trace.steps.max_size())
-    throw std::length_error("fnv1a_trace: complete byte-record quota");
-  trace.steps.reserve(data.size());
-  trace.value = bits == 32
-                    ? fnv_detail::hash<std::uint32_t>(data, 2166136261u, 16777619u, &trace.steps)
-                    : fnv_detail::hash<std::uint64_t>(
-                          data, 14695981039346656037ULL, 1099511628211ULL, &trace.steps);
+  trace.bits  = o.t.bits;
+  trace.value = o.t.value;
+  trace.steps.reserve(o.t.step_count);
+  for (std::size_t i = 0; i < o.t.step_count; ++i) {
+    const auto& s = o.t.steps[i];
+    trace.steps.push_back({s.index, s.byte, s.before, s.xored, s.after});
+  }
   return trace;
 }
 } // namespace datamunge::algorithms

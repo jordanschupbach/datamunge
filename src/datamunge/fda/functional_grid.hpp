@@ -3,6 +3,10 @@
 /// @file functional_grid.hpp
 /// @brief Shared quadrature for functional models on a common grid.
 
+#include "functional_grid.h"
+
+#include <datamunge/base/bridge.hpp>
+
 #include <cmath>
 #include <limits>
 #include <stdexcept>
@@ -17,26 +21,8 @@ namespace datamunge::fda::detail {
 /// @throws std::invalid_argument If the grid is malformed.
 /// @throws std::overflow_error If a positive weight cannot be represented.
 inline std::vector<double> trapezoidal_weights(const std::vector<double>& grid) {
-    if (grid.size() < 2 || !std::isfinite(grid.front()))
-        throw std::invalid_argument("functional grid requires at least two finite increasing points");
-    std::vector<long double> weights(grid.size());
-    for (std::size_t j = 1; j < grid.size(); ++j) {
-        if (!std::isfinite(grid[j]) || !(grid[j] > grid[j-1]))
-            throw std::invalid_argument("functional grid points must be finite and strictly increasing");
-        const auto half_width = (static_cast<long double>(grid[j])-grid[j-1])/2;
-        weights[j-1] += half_width;
-        weights[j] += half_width;
-    }
-    std::vector<double> output;
-    output.reserve(weights.size());
-    for (const auto weight : weights) {
-        if (weight > std::numeric_limits<double>::max())
-            throw std::overflow_error("functional grid: a quadrature weight is outside the finite range");
-        const auto cast = static_cast<double>(weight);
-        if (!(cast > 0))
-            throw std::overflow_error("functional grid: a quadrature weight rounds to zero");
-        output.push_back(cast);
-    }
+    std::vector<double> output(grid.size());
+    base::check(datamunge_fda_detail_trapezoidal_weights(grid.data(), grid.size(), output.data()));
     return output;
 }
 

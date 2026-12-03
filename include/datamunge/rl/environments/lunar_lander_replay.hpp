@@ -19,7 +19,8 @@ namespace datamunge::rl::environments {
 /// @brief Record the position and attitude of a simulated LunarLander above its landing pad.
 ///
 /// Writes one frame per recorded pose and fits a fixed camera around the
-/// trajectory. Requires ffmpeg with libx264 on PATH.
+/// trajectory. MP4 output needs ffmpeg with libx264 on PATH; a .png/.apng destination uses the
+/// built-in animated PNG encoder instead (see cad::VideoWriter).
 /// @param poses Nonempty chronological [x,y,angle] triples in model units and radians.
 /// @param destination MP4 path with an existing parent directory.
 /// @param fps Frame rate from 1 to 240, default 30.

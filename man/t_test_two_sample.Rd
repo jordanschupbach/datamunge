@@ -4,7 +4,8 @@
 \alias{t_test_two_sample}
 \title{Independent two-sample Welch or pooled Student mean test, like R t.test().}
 \usage{
-t_test_two_sample(x, y, equal_variance = FALSE, alternative = "TwoSided", conf_level = 0.94999999999999996)
+t_test_two_sample(x, y, equal_variance = FALSE, alternative = "TwoSided",
+  conf_level = 0.95)
 }
 \arguments{
 \item{x}{\verb{numeric vector}. At least two finite observations in the first group.}

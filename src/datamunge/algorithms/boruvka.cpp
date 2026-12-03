@@ -1,101 +1,63 @@
 /// @file boruvka.cpp
-/// @brief Shared deterministic Boruvka forest kernel with optional phase recording.
+/// @brief C++ wrapper over the C Boruvka kernel (boruvka.h).
 #include <datamunge/algorithms/boruvka.hpp>
-#include <algorithm>
-#include <bit>
-#include <cmath>
-#include <limits>
-#include <numeric>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 
 namespace datamunge::algorithms {
-/// @brief Private union-find state and shared traced/untraced traversal.
 namespace {
-/// @brief Ranked disjoint sets with iterative path compression; owns all vertex state.
-struct BoruvkaSets {
-  std::vector<std::size_t> parent; ///< Root links, initially the identity.
-  std::vector<std::size_t> rank; ///< Union-by-rank levels, initially zero.
-
-  /// @brief Initialise n singleton components.
-  /// @param n Number of vertices.
-  explicit BoruvkaSets(std::size_t n):parent(n),rank(n) {std::iota(parent.begin(),parent.end(),0);}
-  /// @brief Find a valid vertex's root, halving the path.
-  /// @param vertex Vertex in range.
-  /// @return Current root.
-  std::size_t find(std::size_t vertex) {
-    while (parent[vertex]!=vertex) {parent[vertex]=parent[parent[vertex]];vertex=parent[vertex];}
-    return vertex;
-  }
-  /// @brief Join distinct sets, retaining the first root when ranks tie.
-  /// @param u First valid vertex.
-  /// @param v Second valid vertex.
-  /// @return True exactly when the number of components decreases.
-  bool join(std::size_t u,std::size_t v) {
-    u=find(u);v=find(v);if (u==v) return false;
-    if (rank[u]<rank[v]) std::swap(u,v);
-    parent[v]=u;if (rank[u]==rank[v]) ++rank[u];return true;
-  }
-  /// @brief Construct canonical minimum-vertex labels without exposing root identities.
-  /// @return One owned minimum-vertex component label per original vertex.
-  std::vector<std::size_t> labels() {
-    const auto n=parent.size();std::vector<std::size_t> minimum(n,n),result(n);
-    for (std::size_t v=0;v<n;++v) {const auto root=find(v);minimum[root]=std::min(minimum[root],v);}
-    for (std::size_t v=0;v<n;++v) result[v]=minimum[find(v)];
-    return result;
-  }
-};
-/// @brief Execute the common forest traversal, allocating phase snapshots only when requested.
-/// @tparam Record Whether component/choice/merge records are retained.
-/// @param n Number of vertices.
-/// @param edges Undirected edges in caller tie order; validated before allocation.
-/// @return Forest, counts and optionally populated phases.
-/// @throws std::invalid_argument For an invalid endpoint or nonfinite weight.
-/// @throws std::overflow_error For an unrepresentable final weight.
-template<bool Record>
-BoruvkaTrace run_boruvka(std::size_t n,const std::vector<WeightedEdge>& edges) {
-  for (const auto& [u,v,w]:edges)
-    if (u>=n || v>=n || !std::isfinite(w)) throw std::invalid_argument("boruvka: invalid edge");
-  BoruvkaTrace out;out.vertex_count=n;out.component_count=n;BoruvkaSets sets(n);
-  long double total=0;
-  while (out.component_count>1) {
+static_assert(sizeof(WeightedEdge) == sizeof(datamunge_algorithms_WeightedEdge),
+              "edge layout must match the C record (dyadic reserve limit uses its size)");
+/// @brief Runs the C kernel and converts its owned result.
+BoruvkaTrace run(std::size_t n, const std::vector<WeightedEdge>& edges, bool record) {
+  std::vector<datamunge_algorithms_WeightedEdge> ce;
+  ce.reserve(edges.size());
+  for (const auto& [u, v, w] : edges) ce.push_back({u, v, w});
+  datamunge_algorithms_BoruvkaTrace c{};
+  base::check(datamunge_algorithms_boruvka_trace(n, ce.data(), ce.size(), record ? 1 : 0, &c));
+  struct Guard {
+    datamunge_algorithms_BoruvkaTrace* p;
+    ~Guard() { datamunge_algorithms_BoruvkaTrace_free(p); }
+  } guard{&c};
+  BoruvkaTrace out;
+  out.forest.edges.reserve(c.forest.edge_count);
+  for (std::size_t i = 0; i < c.forest.edge_count; ++i)
+    out.forest.edges.emplace_back(c.forest.edges[i].u, c.forest.edges[i].v, c.forest.edges[i].weight);
+  out.forest.total_weight = c.forest.total_weight;
+  out.forest.is_connected = c.forest.is_connected;
+  out.vertex_count = c.vertex_count;
+  out.component_count = c.component_count;
+  out.edge_scans = c.edge_scans;
+  out.phases.reserve(c.phase_count);
+  for (std::size_t k = 0; k < c.phase_count; ++k) {
+    const auto& p = c.phases[k];
     BoruvkaPhase phase;
-    if constexpr (Record) {
-      phase.component_labels=sets.labels();phase.components_before=out.component_count;
-      phase.edges_scanned=edges.size();
-    }
-    std::vector<std::size_t> best(n,edges.size());
-    for (std::size_t i=0;i<edges.size();++i) {
-      const auto& [u,v,w]=edges[i];const auto a=sets.find(u),b=sets.find(v);if (a==b) continue;
-      if (best[a]==edges.size() || w<std::get<2>(edges[best[a]])) best[a]=i;
-      if (best[b]==edges.size() || w<std::get<2>(edges[best[b]])) best[b]=i;
-    }
-    out.edge_scans+=edges.size();const auto previous=out.component_count;
-    for (std::size_t root=0;root<n;++root) if (best[root]<edges.size()) {
-      const auto i=best[root];const auto& [u,v,w]=edges[i];
-      if constexpr (Record) phase.choices.push_back({phase.component_labels[root],i});
-      if (sets.join(u,v)) {
-        out.forest.edges.push_back(edges[i]);total+=static_cast<long double>(w);--out.component_count;
-        if constexpr (Record) phase.accepted_edge_indices.push_back(i);
-      }
-    }
-    if constexpr (Record) {phase.components_after=out.component_count;out.phases.push_back(std::move(phase));}
-    if (out.component_count==previous) break;
+    phase.component_labels.assign(p.component_labels, p.component_labels + c.vertex_count);
+    phase.choices.reserve(p.choice_count);
+    for (std::size_t i = 0; i < p.choice_count; ++i)
+      phase.choices.push_back({p.choices[i].component_label, p.choices[i].edge_index});
+    if (p.accepted_count)
+      phase.accepted_edge_indices.assign(p.accepted_edge_indices, p.accepted_edge_indices + p.accepted_count);
+    phase.components_before = p.components_before;
+    phase.components_after = p.components_after;
+    phase.edges_scanned = p.edges_scanned;
+    out.phases.push_back(std::move(phase));
   }
-  if (!std::isfinite(total) || std::fabs(total)>std::numeric_limits<double>::max())
-    throw std::overflow_error("boruvka: total weight exceeds finite double range");
-  out.forest.total_weight=static_cast<double>(total);out.forest.is_connected=n<=1 || out.component_count==1;
   return out;
 }
 } // namespace
 MinimumSpanningTree boruvka(std::size_t n,const std::vector<WeightedEdge>& edges) {
-  return run_boruvka<false>(n,edges).forest;
+  return run(n, edges, false).forest;
 }
 BoruvkaTrace boruvka_trace(std::size_t n,const std::vector<WeightedEdge>& edges) {
-  return run_boruvka<true>(n,edges);
+  return run(n, edges, true);
 }
 std::vector<WeightedEdge> dyadic_path_edges(std::size_t n) {
-  std::vector<WeightedEdge> edges;if (n>0) edges.reserve(n-1);
-  for (std::size_t i=1;i<n;++i) edges.emplace_back(i-1,i,1+std::countr_zero(i));
+  datamunge_algorithms_WeightedEdge* c = nullptr;
+  base::check(datamunge_algorithms_dyadic_path_edges(n, &c));
+  base::CBuffer<datamunge_algorithms_WeightedEdge> hold(c);
+  std::vector<WeightedEdge> edges;
+  if (n > 0) edges.reserve(n - 1);
+  for (std::size_t i = 1; i < n; ++i) edges.emplace_back(c[i - 1].u, c[i - 1].v, c[i - 1].weight);
   return edges;
 }
 } // namespace datamunge::algorithms

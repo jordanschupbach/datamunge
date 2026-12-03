@@ -1,21 +1,29 @@
 #include <datamunge/fda/bspline.hpp>
 
-#include <algorithm>
-#include <limits>
+#include <datamunge/base/alloc.h>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/fda/bspline.h>
+
 #include <stdexcept>
 #include <string>
 
 namespace datamunge::fda {
 namespace {
 
-void validate_knots(std::size_t degree, const std::vector<double>& knots) {
-    if (knots.empty())
-        throw std::invalid_argument("BSplineBasis: knot vector must not be empty");
-    if (knots.size() < 2 * (degree + 1))
-        throw std::invalid_argument("BSplineBasis: knot vector is too short for the degree");
-    if (!std::is_sorted(knots.begin(), knots.end()))
-        throw std::invalid_argument("BSplineBasis: knot vector must be nondecreasing");
+datamunge_fda_BSplineBasisView view_of(const BSplineBasis& b) {
+    return {b.degree(), b.knots().data(), b.knots().size(), b.basis_size()};
 }
+
+/// Owns the library-allocated arrays of a tensor-product evaluation.
+struct PointOwner {
+    std::size_t* indices = nullptr;
+    double*      values = nullptr;
+    std::size_t  count = 0;
+    ~PointOwner() {
+        datamunge_free(indices);
+        datamunge_free(values);
+    }
+};
 
 } // namespace
 
@@ -23,41 +31,18 @@ BSplineBasis::BSplineBasis() : BSplineBasis(0, {0.0, 1.0}) {}
 
 BSplineBasis::BSplineBasis(std::size_t degree, std::vector<double> knots)
     : degree_(degree), basis_size_(0), knots_(std::move(knots)) {
-    validate_knots(degree_, knots_);
-    basis_size_ = knots_.size() - degree_ - 1;
-    if (basis_size_ == 0)
-        throw std::invalid_argument("BSplineBasis: basis size must be positive");
-    if (knots_[degree_] >= knots_[basis_size_])
-        throw std::invalid_argument("BSplineBasis: support interval must have positive width");
+    base::check(datamunge_fda_bspline_basis_check(degree_, knots_.data(), knots_.size(), &basis_size_));
 }
 
 BSplineBasis BSplineBasis::open_uniform(std::size_t degree,
                                         std::size_t basis_size,
                                         double      min_x,
                                         double      max_x) {
-    if (basis_size == 0)
-        throw std::invalid_argument("BSplineBasis::open_uniform: basis size must be positive");
-    if (basis_size < degree + 1)
-        throw std::invalid_argument(
-            "BSplineBasis::open_uniform: basis size must be at least degree + 1");
-    if (!(min_x < max_x))
-        throw std::invalid_argument(
-            "BSplineBasis::open_uniform: require min_x < max_x");
-
-    std::vector<double> knots;
-    knots.reserve(basis_size + degree + 1);
-
-    for (std::size_t i = 0; i <= degree; ++i)
-        knots.push_back(min_x);
-
-    const std::size_t interior_count = basis_size - degree - 1;
-    for (std::size_t j = 1; j <= interior_count; ++j)
-        knots.push_back(min_x + (max_x - min_x) * static_cast<double>(j)
-                                    / static_cast<double>(interior_count + 1));
-
-    for (std::size_t i = 0; i <= degree; ++i)
-        knots.push_back(max_x);
-
+    double*     raw = nullptr;
+    std::size_t n = 0;
+    base::check(datamunge_fda_bspline_open_uniform_knots(degree, basis_size, min_x, max_x, &raw, &n));
+    std::vector<double> knots(raw, raw + n);
+    datamunge_free(raw);
     return BSplineBasis(degree, std::move(knots));
 }
 
@@ -66,62 +51,22 @@ std::pair<double, double> BSplineBasis::domain() const noexcept {
 }
 
 std::size_t BSplineBasis::find_span(double x) const {
-    const std::size_t n = basis_size_ - 1;
-    if (x >= knots_[basis_size_])
-        return n;
-
-    std::size_t low = degree_;
-    std::size_t high = basis_size_;
-    std::size_t mid = (low + high) / 2;
-
-    while (x < knots_[mid] || x >= knots_[mid + 1]) {
-        if (x < knots_[mid])
-            high = mid;
-        else
-            low = mid;
-        mid = (low + high) / 2;
-    }
-
-    return mid;
+    const auto v = view_of(*this);
+    return datamunge_fda_bspline_basis_find_span(&v, x);
 }
 
 LocalBSplineEvaluation BSplineBasis::evaluate_point(double x) const {
-    const auto [xmin, xmax] = domain();
-    if (x < xmin || x > xmax)
-        return {};
-
-    const std::size_t span = find_span(x);
-    std::vector<double> left(degree_ + 1, 0.0);
-    std::vector<double> right(degree_ + 1, 0.0);
-    std::vector<double> basis(degree_ + 1, 0.0);
-    basis[0] = 1.0;
-
-    for (std::size_t j = 1; j <= degree_; ++j) {
-        left[j] = x - knots_[span + 1 - j];
-        right[j] = knots_[span + j] - x;
-        double saved = 0.0;
-        for (std::size_t r = 0; r < j; ++r) {
-            const double denom = right[r + 1] + left[j - r];
-            const double temp = (denom == 0.0) ? 0.0 : basis[r] / denom;
-            basis[r] = saved + right[r + 1] * temp;
-            saved = left[j - r] * temp;
-        }
-        basis[j] = saved;
-    }
-
+    const auto v = view_of(*this);
+    std::vector<std::size_t> indices(degree_ + 1);
+    std::vector<double>      values(degree_ + 1);
+    std::size_t              count = 0;
+    base::check(datamunge_fda_bspline_basis_evaluate_point(&v, x, indices.data(), values.data(), &count));
+    if (count == 0) return {};
     LocalBSplineEvaluation out;
     out.indices.reserve(degree_ + 1);
     out.values.reserve(degree_ + 1);
-
-    const std::size_t first = span - degree_;
-    for (std::size_t local = 0; local <= degree_; ++local) {
-        const double value = basis[local];
-        if (value == 0.0)
-            continue;
-        out.indices.push_back(first + local);
-        out.values.push_back(value);
-    }
-
+    out.indices.assign(indices.begin(), indices.begin() + static_cast<std::ptrdiff_t>(count));
+    out.values.assign(values.begin(), values.begin() + static_cast<std::ptrdiff_t>(count));
     return out;
 }
 
@@ -153,15 +98,10 @@ linalg::DenseMatrix<double> BSplineBasis::evaluate_dense(const std::vector<doubl
 BSpline::BSpline(BSplineBasis basis) : BSpline(std::vector<BSplineBasis>{std::move(basis)}) {}
 
 BSpline::BSpline(std::vector<BSplineBasis> bases) : bases_(std::move(bases)) {
-    if (bases_.empty()) throw std::invalid_argument("BSpline: at least one basis is required");
+    std::vector<std::size_t> sizes(bases_.size());
+    for (std::size_t i = 0; i < bases_.size(); ++i) sizes[i] = bases_[i].basis_size();
     strides_.resize(bases_.size());
-    basis_size_ = 1;
-    for (std::size_t i = bases_.size(); i-- > 0;) {
-        strides_[i] = basis_size_;
-        if (bases_[i].basis_size() > std::numeric_limits<std::size_t>::max() / basis_size_)
-            throw std::overflow_error("BSpline: tensor-product basis is too large");
-        basis_size_ *= bases_[i].basis_size();
-    }
+    base::check(datamunge_fda_bspline_strides(sizes.data(), sizes.size(), strides_.data(), &basis_size_));
 }
 
 BSpline BSpline::open_uniform(std::size_t degree, std::size_t basis_size, double min_x, double max_x) {
@@ -181,24 +121,15 @@ BSpline BSpline::open_uniform(std::vector<std::size_t> degrees, std::vector<std:
 }
 
 LocalBSplineEvaluation BSpline::evaluate_point(const std::vector<double>& point) const {
-    if (point.size() != bases_.size())
-        throw std::invalid_argument("BSpline::evaluate_point: point dimension does not match basis dimension");
+    std::vector<datamunge_fda_BSplineBasisView> views(bases_.size());
+    for (std::size_t d = 0; d < bases_.size(); ++d) views[d] = view_of(bases_[d]);
+    PointOwner p;
+    base::check(datamunge_fda_bspline_evaluate_point(views.data(), strides_.data(), bases_.size(), point.data(),
+                                                     point.size(), &p.indices, &p.values, &p.count));
+    if (p.count == 0) return {};
     LocalBSplineEvaluation out;
-    out.indices = {0};
-    out.values = {1.0};
-    for (std::size_t d = 0; d < bases_.size(); ++d) {
-        const auto local = bases_[d].evaluate_point(point[d]);
-        if (local.indices.empty()) return {};
-        LocalBSplineEvaluation next;
-        next.indices.reserve(out.indices.size() * local.indices.size());
-        next.values.reserve(out.values.size() * local.values.size());
-        for (std::size_t i = 0; i < out.indices.size(); ++i)
-            for (std::size_t j = 0; j < local.indices.size(); ++j) {
-                next.indices.push_back(out.indices[i] + local.indices[j] * strides_[d]);
-                next.values.push_back(out.values[i] * local.values[j]);
-            }
-        out = std::move(next);
-    }
+    out.indices.assign(p.indices, p.indices + p.count);
+    out.values.assign(p.values, p.values + p.count);
     return out;
 }
 

@@ -25,7 +25,7 @@ public class CuckooSearchOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public CuckooSearchOptions() {
         super(RAW);
-        Rosetta.construct(this, CuckooSearchOptions.class, false, 1408);
+        Rosetta.construct(this, CuckooSearchOptions.class, false, 1716);
     }
 
     /**
@@ -34,7 +34,7 @@ public class CuckooSearchOptions extends NativeObject {
      * @return the value of the C++ field {@code population_size}
      */
     public long getPopulationSize() {
-        return Rosetta.asLong(Rosetta.call(1394, this));
+        return Rosetta.asLong(Rosetta.call(1702, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class CuckooSearchOptions extends NativeObject {
      * @param value the new value
      */
     public void setPopulationSize(long value) {
-        Rosetta.call(1395, this, value);
+        Rosetta.call(1703, this, value);
     }
 
     /**
@@ -59,7 +59,7 @@ public class CuckooSearchOptions extends NativeObject {
      * @return the value of the C++ field {@code discovery_rate}
      */
     public double getDiscoveryRate() {
-        return Rosetta.asDouble(Rosetta.call(1396, this));
+        return Rosetta.asDouble(Rosetta.call(1704, this));
     }
 
     /**
@@ -75,7 +75,7 @@ public class CuckooSearchOptions extends NativeObject {
      * @param value the new value
      */
     public void setDiscoveryRate(double value) {
-        Rosetta.call(1397, this, value);
+        Rosetta.call(1705, this, value);
     }
 
     /**
@@ -85,7 +85,7 @@ public class CuckooSearchOptions extends NativeObject {
      * @return the value of the C++ field {@code levy_beta}
      */
     public double getLevyBeta() {
-        return Rosetta.asDouble(Rosetta.call(1398, this));
+        return Rosetta.asDouble(Rosetta.call(1706, this));
     }
 
     /**
@@ -95,7 +95,7 @@ public class CuckooSearchOptions extends NativeObject {
      * @param value the new value
      */
     public void setLevyBeta(double value) {
-        Rosetta.call(1399, this, value);
+        Rosetta.call(1707, this, value);
     }
 
     /**
@@ -104,7 +104,7 @@ public class CuckooSearchOptions extends NativeObject {
      * @return the value of the C++ field {@code step_scale}
      */
     public double getStepScale() {
-        return Rosetta.asDouble(Rosetta.call(1400, this));
+        return Rosetta.asDouble(Rosetta.call(1708, this));
     }
 
     /**
@@ -113,7 +113,7 @@ public class CuckooSearchOptions extends NativeObject {
      * @param value the new value
      */
     public void setStepScale(double value) {
-        Rosetta.call(1401, this, value);
+        Rosetta.call(1709, this, value);
     }
 
     /**
@@ -122,7 +122,7 @@ public class CuckooSearchOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1402, this));
+        return Rosetta.asLong(Rosetta.call(1710, this));
     }
 
     /**
@@ -131,7 +131,7 @@ public class CuckooSearchOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1403, this, value);
+        Rosetta.call(1711, this, value);
     }
 
     /**
@@ -141,7 +141,7 @@ public class CuckooSearchOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1404, this));
+        return Rosetta.asDouble(Rosetta.call(1712, this));
     }
 
     /**
@@ -151,7 +151,7 @@ public class CuckooSearchOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1405, this, value);
+        Rosetta.call(1713, this, value);
     }
 
     /**
@@ -160,7 +160,7 @@ public class CuckooSearchOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1406, this));
+        return Rosetta.asLong(Rosetta.call(1714, this));
     }
 
     /**
@@ -169,6 +169,6 @@ public class CuckooSearchOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1407, this, value);
+        Rosetta.call(1715, this, value);
     }
 }

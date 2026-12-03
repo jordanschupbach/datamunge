@@ -40,7 +40,7 @@ classdef MDS < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2513, false, varargin{:});
+      __datamunge__(-2, obj, 2939, false, varargin{:});
     end
     function r = feature_names (obj)
       % feature_names  C++ datamunge::MDS::feature_names.
@@ -51,7 +51,7 @@ classdef MDS < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::MDS::feature_names() const
-      r = __datamunge__(2501, obj);
+      r = __datamunge__(2927, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::MDS::observations.
@@ -62,7 +62,7 @@ classdef MDS < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::MDS::observations() const
-      r = __datamunge__(2502, obj);
+      r = __datamunge__(2928, obj);
     end
     function r = n_components (obj)
       % n_components  C++ datamunge::MDS::n_components.
@@ -73,7 +73,7 @@ classdef MDS < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::MDS::n_components() const
-      r = __datamunge__(2503, obj);
+      r = __datamunge__(2929, obj);
     end
     function r = kept_row_indices (obj)
       % kept_row_indices  Row indices (into the DataFrame passed to the constructor) that survived null-dropping, in fitted order -- use to align an external label vector for plot_embedding_grouped().
@@ -84,7 +84,7 @@ classdef MDS < datamunge.NativeObject
       %     r  integer vector
       %
       %   C++: std::vector<std::size_t> datamunge::MDS::kept_row_indices() const
-      r = __datamunge__(2504, obj);
+      r = __datamunge__(2930, obj);
     end
     function r = eigenvalues (obj)
       % eigenvalues  C++ datamunge::MDS::eigenvalues.
@@ -95,7 +95,7 @@ classdef MDS < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::MDS::eigenvalues() const
-      r = __datamunge__(2505, obj);
+      r = __datamunge__(2931, obj);
     end
     function r = goodness_of_fit (obj)
       % goodness_of_fit  C++ datamunge::MDS::goodness_of_fit.
@@ -106,7 +106,7 @@ classdef MDS < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::MDS::goodness_of_fit() const
-      r = __datamunge__(2506, obj);
+      r = __datamunge__(2932, obj);
     end
     function r = dimension (obj, index)
       % dimension  C++ datamunge::MDS::dimension.
@@ -120,7 +120,7 @@ classdef MDS < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::MDS::dimension(std::size_t index) const
-      r = __datamunge__(2507, obj, index);
+      r = __datamunge__(2933, obj, index);
     end
     function r = embedding_frame (obj)
       % embedding_frame  The fitted embedding as a DataFrame ("Dim1", "Dim2", ... columns), one row per kept observation -- ready to bind_cols()/plot with the rest of the DataFrame API.
@@ -131,7 +131,7 @@ classdef MDS < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::MDS::embedding_frame() const
-      r = __datamunge__(2508, obj);
+      r = __datamunge__(2934, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::MDS::summary.
@@ -142,7 +142,7 @@ classdef MDS < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::MDS::summary() const
-      r = __datamunge__(2509, obj);
+      r = __datamunge__(2935, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::MDS::print_summary.
@@ -150,7 +150,7 @@ classdef MDS < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::MDS::print_summary() const
-      __datamunge__(2510, obj);
+      __datamunge__(2936, obj);
     end
     function r = plot_embedding (obj, varargin)
       % plot_embedding  Scatter of the embedding in the (dimension_x, dimension_y) plane, single series.
@@ -167,7 +167,7 @@ classdef MDS < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::MDS::plot_embedding(std::size_t dimension_x = 0, std::size_t dimension_y = 1) const
-      r = __datamunge__(2511, obj, varargin{:});
+      r = __datamunge__(2937, obj, varargin{:});
     end
     function r = plot_embedding_grouped (obj, varargin)
       % plot_embedding_grouped  Same, colored by an external grouping vector (e.g. a withheld response column); `group_labels` must have one entry per kept_row_indices() entry.
@@ -185,7 +185,7 @@ classdef MDS < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::MDS::plot_embedding_grouped(const std::vector<std::string> & group_labels, std::size_t dimension_x = 0, std::size_t dimension_y = 1) const
-      r = __datamunge__(2512, obj, varargin{:});
+      r = __datamunge__(2938, obj, varargin{:});
     end
   end
 end

@@ -180,6 +180,13 @@ Fixes the visible x range, like R's \code{xlim = c(min_x, max_x)}.
 \item \code{max_x}: Right edge; must be greater than \code{min_x}.
 \item Returns: This plot, for chaining.
 }
+\item \verb{$aspect(ratio)} -> \code{RPlot}
+
+Fixes the ratio of the length of one y unit to one x unit, like R's \code{asp}.
+\itemize{
+\item \code{ratio}: Positive ratio, or zero to scale the axes independently (the default).
+\item Returns: This plot, for chaining.
+}
 \item \verb{$y_limits(min_y, max_y)} -> \code{RPlot}
 
 Fixes the visible y range, like R's \code{ylim = c(min_y, max_y)}.
@@ -359,7 +366,14 @@ Preserve a three-argument literal label when colors also accept string literals.
 \item \code{label}: Legend label, including text that resembles a color; null means empty.
 \item Returns: This plot, for chaining.
 }
-\item \verb{$bars(x, y, label = "", color = <default>, bar_width = 0.80000000000000004)} -> \code{RPlot}
+\item \verb{$marker(shape)} -> \code{RPlot}
+
+Sets the marker shape of the most recently added scatter layer.
+\itemize{
+\item \code{shape}: The shape to draw.
+\item Returns: This plot, for chaining.
+}
+\item \verb{$bars(x, y, label = "", color = <default>, bar_width = 0.8)} -> \code{RPlot}
 
 Adds vertical bars centered at arbitrary x positions, the low-level form behind
 barplot() and hist() (R's \code{rect()} from 0 to each height).
@@ -371,7 +385,7 @@ barplot() and hist() (R's \code{rect()} from 0 to each height).
 \item \code{bar_width}: Bar width in data units (default 0.8).
 \item Returns: This plot, for chaining.
 }
-\item \verb{$box(position, whisker_lo, q1, median, q3, whisker_hi, outliers = c(), color = <default>, width = 0.59999999999999998)} -> \code{RPlot}
+\item \verb{$box(position, whisker_lo, q1, median, q3, whisker_hi, outliers = c(), color = <default>, width = 0.6)} -> \code{RPlot}
 
 Adds one box-and-whisker from precomputed statistics at an arbitrary x position,
 the low-level form behind boxplot() (R's \code{bxp()}).
@@ -434,7 +448,7 @@ Adds manual legend rows, like R's \code{legend(legend = labels, col = colors)}.
 \item \code{colors}: Swatch colors, one per label.
 \item Returns: This plot, for chaining.
 }
-\item \verb{$text(x, y, label, color = <default>, font_size = 14.0)} -> \code{RPlot}
+\item \verb{$text(x, y, label, color = <default>, font_size = 14.0, hjust = 0.5)} -> \code{RPlot}
 
 Draws \code{label} centered on the data point (\code{x}, \code{y}), like R's
 \code{text(x, y, labels = label)}.
@@ -444,6 +458,7 @@ Draws \code{label} centered on the data point (\code{x}, \code{y}), like R's
 \item \code{label}: The text to draw (XML-escaped in SVG output).
 \item \code{color}: Text color (default near-black \verb{\{17, 24, 39\}}).
 \item \code{font_size}: Font size in pixels (default 14).
+\item \code{hjust}: Horizontal justification: 0 left, 0.5 centred (default), 1 right.
 \item Returns: This plot, for chaining.
 }
 \item \verb{$polygon(x, y, color = <default>, filled = TRUE)} -> \code{RPlot}
@@ -559,7 +574,7 @@ Adds filled rectangles defined by data-space bounds.
 \item \code{color}: Fill color, including opacity.
 \item Returns: This plot, for chaining.
 }
-\item \verb{$horizontal_bars(positions, values, label = "", color = <default>, bar_height = 0.80000000000000004)} -> \code{RPlot}
+\item \verb{$horizontal_bars(positions, values, label = "", color = <default>, bar_height = 0.8)} -> \code{RPlot}
 
 Adds horizontal bars anchored at x = 0.
 \itemize{
@@ -570,7 +585,7 @@ Adds horizontal bars anchored at x = 0.
 \item \code{bar_height}: Bar height in y data units.
 \item Returns: This plot, for chaining.
 }
-\item \verb{$grouped_bars(x, values, labels = c(), colors = list(), group_width = 0.80000000000000004)} -> \code{RPlot}
+\item \verb{$grouped_bars(x, values, labels = c(), colors = list(), group_width = 0.8)} -> \code{RPlot}
 
 Adds adjacent bars for multiple series at each category.
 \itemize{
@@ -581,7 +596,7 @@ Adds adjacent bars for multiple series at each category.
 \item \code{group_width}: Total group width in x data units.
 \item Returns: This plot, for chaining.
 }
-\item \verb{$stacked_bars(x, values, labels = c(), colors = list(), bar_width = 0.80000000000000004)} -> \code{RPlot}
+\item \verb{$stacked_bars(x, values, labels = c(), colors = list(), bar_width = 0.8)} -> \code{RPlot}
 
 Stacks positive and negative values separately from zero.
 \itemize{
@@ -592,7 +607,7 @@ Stacks positive and negative values separately from zero.
 \item \code{bar_width}: Stack width in x data units.
 \item Returns: This plot, for chaining.
 }
-\item \verb{$waterfall(x, changes, bar_width = 0.80000000000000004, increase = <default>, decrease = <default>)} -> \code{RPlot}
+\item \verb{$waterfall(x, changes, bar_width = 0.8, increase = <default>, decrease = <default>)} -> \code{RPlot}
 
 Adds floating bars for cumulative changes.
 \itemize{
@@ -613,7 +628,7 @@ Adds an empirical cumulative distribution step line.
 \item \code{stroke_width}: Stroke width in pixels.
 \item Returns: This plot, for chaining.
 }
-\item \verb{$rug(x, bottom = 0.0, top = 0.050000000000000003, color = <default>)} -> \code{RPlot}
+\item \verb{$rug(x, bottom = 0.0, top = 0.05, color = <default>)} -> \code{RPlot}
 
 Adds short vertical ticks at observed x values.
 \itemize{
@@ -632,7 +647,7 @@ Adds a Gaussian kernel density estimate.
 \item \code{color}: Mark color.
 \item Returns: This plot, for chaining.
 }
-\item \verb{$violin(position, sample, width = 0.80000000000000004, color = <default>)} -> \code{RPlot}
+\item \verb{$violin(position, sample, width = 0.8, color = <default>)} -> \code{RPlot}
 
 Adds a vertical mirrored kernel density for one sample.
 \itemize{
@@ -678,7 +693,7 @@ Adds the contour of a sampled scalar field at a given level.
 \item \code{stroke_width}: Stroke width in pixels.
 \item Returns: This plot, for chaining.
 }
-\item \verb{$candlesticks(x, open, high, low, close, width = 0.59999999999999998, rising = <default>, falling = <default>)} -> \code{RPlot}
+\item \verb{$candlesticks(x, open, high, low, close, width = 0.6, rising = <default>, falling = <default>)} -> \code{RPlot}
 
 Draws open-to-close bodies with low-to-high wicks.
 \itemize{
@@ -692,7 +707,7 @@ Draws open-to-close bodies with low-to-high wicks.
 \item \code{falling}: Color when close is below open.
 \item Returns: This plot, for chaining.
 }
-\item \verb{$ohlc(x, open, high, low, close, width = 0.59999999999999998, rising = <default>, falling = <default>)} -> \code{RPlot}
+\item \verb{$ohlc(x, open, high, low, close, width = 0.6, rising = <default>, falling = <default>)} -> \code{RPlot}
 
 Draws low-to-high bars with a left opening tick and a right closing tick.
 \itemize{
@@ -726,7 +741,7 @@ Stacks one dot per observation at each distinct sample value.
 \item \code{marker_size}: Marker radius in pixels.
 \item Returns: This plot, for chaining.
 }
-\item \verb{$population_pyramid(positions, left, right, left_label = "", right_label = "", bar_height = 0.80000000000000004)} -> \code{RPlot}
+\item \verb{$population_pyramid(positions, left, right, left_label = "", right_label = "", bar_height = 0.8)} -> \code{RPlot}
 
 Draws two nonnegative populations on opposite sides of zero.
 \itemize{

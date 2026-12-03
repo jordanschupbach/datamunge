@@ -5,16 +5,7 @@ import java.util.*;
 import java.util.function.*;
 
 /**
- * Exponential smoothing (Holt-Winters family): simple exponential smoothing (no
- * trend, no seasonality), Holt linear trend (with optional damping), and seasonal
- * Holt-Winters (additive or multiplicative), unified under one class the way R's
- * HoltWinters() and statsmodels' ExponentialSmoothing() are -- which components are
- * active is controlled entirely by ExponentialSmoothingOptions::trend/seasonal.
- *
- * <p>Initial level/trend/seasonal-index states are set once from a simple classical
- * decomposition of the first one or two seasonal cycles and then held fixed; only
- * the smoothing parameters (alpha, beta, gamma, phi) are fit, by minimizing
- * one-step-ahead sum of squared errors with DifferentialEvolution.
+ * C++ class {@code datamunge::stats::ExponentialSmoothing}.
  *
  * <p>C++: {@code datamunge::stats::ExponentialSmoothing}
  */
@@ -38,7 +29,7 @@ public class ExponentialSmoothing extends NativeObject {
     @SuppressWarnings("this-escape")
     public ExponentialSmoothing(double[] y) {
         super(RAW);
-        Rosetta.construct(this, ExponentialSmoothing.class, false, 2013, y);
+        Rosetta.construct(this, ExponentialSmoothing.class, false, 2397, y);
     }
 
     /**
@@ -52,7 +43,7 @@ public class ExponentialSmoothing extends NativeObject {
     @SuppressWarnings("this-escape")
     public ExponentialSmoothing(double[] y, ExponentialSmoothingOptions options) {
         super(RAW);
-        Rosetta.construct(this, ExponentialSmoothing.class, false, 2013, y, options);
+        Rosetta.construct(this, ExponentialSmoothing.class, false, 2397, y, options);
     }
 
     /**
@@ -63,7 +54,7 @@ public class ExponentialSmoothing extends NativeObject {
      * @return the result
      */
     public ExponentialSmoothingOptions options() {
-        return Rosetta.asObject(Rosetta.call(1999, this), ExponentialSmoothingOptions.class);
+        return Rosetta.asObject(Rosetta.call(2381, this), ExponentialSmoothingOptions.class);
     }
 
     /**
@@ -74,7 +65,7 @@ public class ExponentialSmoothing extends NativeObject {
      * @return the result
      */
     public double alpha() {
-        return Rosetta.asDouble(Rosetta.call(2000, this));
+        return Rosetta.asDouble(Rosetta.call(2382, this));
     }
 
     /**
@@ -85,7 +76,7 @@ public class ExponentialSmoothing extends NativeObject {
      * @return the result
      */
     public double beta() {
-        return Rosetta.asDouble(Rosetta.call(2001, this));
+        return Rosetta.asDouble(Rosetta.call(2383, this));
     }
 
     /**
@@ -96,7 +87,7 @@ public class ExponentialSmoothing extends NativeObject {
      * @return the result
      */
     public double gamma() {
-        return Rosetta.asDouble(Rosetta.call(2002, this));
+        return Rosetta.asDouble(Rosetta.call(2384, this));
     }
 
     /**
@@ -107,7 +98,7 @@ public class ExponentialSmoothing extends NativeObject {
      * @return the result
      */
     public double phi() {
-        return Rosetta.asDouble(Rosetta.call(2003, this));
+        return Rosetta.asDouble(Rosetta.call(2385, this));
     }
 
     /**
@@ -118,7 +109,7 @@ public class ExponentialSmoothing extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2004, this));
+        return Rosetta.asLong(Rosetta.call(2386, this));
     }
 
     /**
@@ -129,7 +120,7 @@ public class ExponentialSmoothing extends NativeObject {
      * @return the result
      */
     public double sse() {
-        return Rosetta.asDouble(Rosetta.call(2005, this));
+        return Rosetta.asDouble(Rosetta.call(2387, this));
     }
 
     /**
@@ -140,7 +131,7 @@ public class ExponentialSmoothing extends NativeObject {
      * @return the result
      */
     public double sigma2() {
-        return Rosetta.asDouble(Rosetta.call(2006, this));
+        return Rosetta.asDouble(Rosetta.call(2388, this));
     }
 
     /**
@@ -151,7 +142,7 @@ public class ExponentialSmoothing extends NativeObject {
      * @return the result
      */
     public double logLikelihood() {
-        return Rosetta.asDouble(Rosetta.call(2007, this));
+        return Rosetta.asDouble(Rosetta.call(2389, this));
     }
 
     /**
@@ -162,7 +153,7 @@ public class ExponentialSmoothing extends NativeObject {
      * @return the result
      */
     public double aic() {
-        return Rosetta.asDouble(Rosetta.call(2008, this));
+        return Rosetta.asDouble(Rosetta.call(2390, this));
     }
 
     /**
@@ -173,7 +164,7 @@ public class ExponentialSmoothing extends NativeObject {
      * @return the result
      */
     public double bic() {
-        return Rosetta.asDouble(Rosetta.call(2009, this));
+        return Rosetta.asDouble(Rosetta.call(2391, this));
     }
 
     /**
@@ -186,7 +177,7 @@ public class ExponentialSmoothing extends NativeObject {
      * @return the result
      */
     public double[] fittedValues() {
-        return Rosetta.asDoubles(Rosetta.call(2010, this));
+        return Rosetta.asDoubles(Rosetta.call(2392, this));
     }
 
     /**
@@ -197,7 +188,7 @@ public class ExponentialSmoothing extends NativeObject {
      * @return the result
      */
     public double[] residuals() {
-        return Rosetta.asDoubles(Rosetta.call(2011, this));
+        return Rosetta.asDoubles(Rosetta.call(2393, this));
     }
 
     /**
@@ -209,6 +200,60 @@ public class ExponentialSmoothing extends NativeObject {
      * @return the result
      */
     public double[] forecast(long horizon) {
-        return Rosetta.asDoubles(Rosetta.call(2012, this, horizon));
+        return Rosetta.asDoubles(Rosetta.call(2394, this, horizon));
+    }
+
+    /**
+     * Smoothed level, trend and seasonal states after each observation.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6}, {.alpha = 0.5});
+     * std::println("{}", fit.components().level.size()); // 6
+     * }</pre>
+     *
+     * <p>C++: {@code const ExponentialSmoothingComponents & datamunge::stats::ExponentialSmoothing::components() const}
+     *
+     * @return The states, aligned to the input series.
+     */
+    public ExponentialSmoothingComponents components() {
+        return Rosetta.asObject(Rosetta.call(2395, this), ExponentialSmoothingComponents.class);
+    }
+
+    /**
+     * Standard errors of the point forecasts for an additive model.
+     *
+     * <p>Written in innovations state-space form, an additive model (no multiplicative season)
+     * has h-step forecast variance {@code \sigma^2\{1+\sum_{j=1}^{h-1}c_j^2\}} with
+     * {@code c_j=\alpha+\beta^*\phi_j+\gamma^*d_{j}}, where {@code \beta^*=\alpha\beta} and
+     * {@code \gamma^*=\gamma(1-\alpha)} convert this class's error-correction parameters,
+     * {@code \phi_j=\sum_{i=1}^j\phi^i} (j without damping, 0 without a trend), and {@code d_j} is 1
+     * when j is a multiple of the period (Hyndman et al. 2008, table 6.1, class 1).
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const dm::stats::ExponentialSmoothing fit({1, 3, 2, 4, 3, 5}, {.alpha = 0.5});
+     * const auto se = fit.forecast_standard_errors(2);
+     * std::println("{:.4f}", se[1] * se[1] / (se[0] * se[0])); // 1.2500
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>R. J. Hyndman, A. B. Koehler, J. K. Ord and R. D. Snyder (2008). *Forecasting with
+     * Exponential Smoothing: The State Space Approach*, chapter 6. Springer.
+     * doi:10.1007/978-3-540-71918-2</li>
+     * </ul>
+     *
+     * <p>C++: {@code std::vector<double> datamunge::stats::ExponentialSmoothing::forecast_standard_errors(std::size_t horizon) const}
+     *
+     * @param horizon Number of steps.
+     * @return One standard error per step.
+     * @throws NativeError.InvalidArgument For multiplicative seasonality, which has no closed form. (C++ {@code std::invalid_argument})
+     */
+    public double[] forecastStandardErrors(long horizon) {
+        return Rosetta.asDoubles(Rosetta.call(2396, this, horizon));
     }
 }

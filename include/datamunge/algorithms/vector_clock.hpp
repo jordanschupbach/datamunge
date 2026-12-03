@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <climits>
 #include <cstddef>
+#include <datamunge/algorithms/vector_clock.h>
+#include <datamunge/base/bridge.hpp>
 #include <stdexcept>
 #include <vector>
 namespace datamunge::algorithms {
@@ -32,8 +34,7 @@ struct VectorClock {
   /// - The accompanying report derives the implemented recurrence.
   /// @see Other operations in this header.
   explicit VectorClock(std::size_t n = 0) {
-    if (n > 1000000)
-      throw std::length_error("clock size");
+    base::check(datamunge_algorithms_vc_check_size(n));
     v.assign(n, 0);
   }
 };
@@ -48,9 +49,7 @@ struct VectorClock {
 /// dm::algorithms::VectorClock c(2);dm::algorithms::vc_validate(c);
 /// @endcode
 inline void vc_validate(const VectorClock& c) {
-  for (int x : c.v)
-    if (x < 0)
-      throw std::invalid_argument("negative clock counter");
+  base::check(datamunge_algorithms_vc_validate(c.v.data(), c.v.size()));
 }
 /// @brief Increment the local process counter atomically with respect to validation.
 /// O(number of processes) validation/work; no internal locking. Causality interpretation assumes the complete event/send/receive protocol.
@@ -66,12 +65,7 @@ inline void vc_validate(const VectorClock& c) {
 /// - The accompanying report derives the implemented recurrence.
 /// @see Other operations in this header.
 inline void vc_event(VectorClock& c, std::size_t pid) {
-  vc_validate(c);
-  if (pid >= c.v.size())
-    throw std::invalid_argument("clock pid");
-  if (c.v[pid] == INT_MAX)
-    throw std::overflow_error("clock overflow");
-  ++c.v[pid];
+  base::check(datamunge_algorithms_vc_event(c.v.data(), c.v.size(), pid));
 }
 /// @brief Increment a send event and copy its timestamp.
 /// O(number of processes) validation/work; no internal locking. Causality interpretation assumes the complete event/send/receive protocol.
@@ -106,15 +100,8 @@ inline VectorClock vc_send(VectorClock& c, std::size_t pid) {
 /// - The accompanying report derives the implemented recurrence.
 /// @see Other operations in this header.
 inline void vc_receive(VectorClock& c, std::size_t pid, const VectorClock& message) {
-  vc_validate(c);
-  vc_validate(message);
-  if (c.v.size() != message.v.size() || pid >= c.v.size())
-    throw std::invalid_argument("clock shape/pid");
-  if (std::max(c.v[pid], message.v[pid]) == INT_MAX)
-    throw std::overflow_error("clock overflow");
-  for (std::size_t i = 0; i < c.v.size(); ++i)
-    c.v[i] = std::max(c.v[i], message.v[i]);
-  ++c.v[pid];
+  base::check(datamunge_algorithms_vc_receive(
+      c.v.data(), c.v.size(), pid, message.v.data(), message.v.size()));
 }
 /// @brief Compare vector timestamps in the strict causal partial order.
 /// O(number of processes) validation/work; no internal locking. Causality interpretation assumes the complete event/send/receive protocol.
@@ -130,18 +117,10 @@ inline void vc_receive(VectorClock& c, std::size_t pid, const VectorClock& messa
 /// - The accompanying report derives the implemented recurrence.
 /// @see Other operations in this header.
 inline bool vc_happens_before(const VectorClock& a, const VectorClock& b) {
-  vc_validate(a);
-  vc_validate(b);
-  if (a.v.size() != b.v.size())
-    throw std::invalid_argument("clock shape");
-  bool strict = false;
-  for (std::size_t i = 0; i < a.v.size(); ++i) {
-    if (a.v[i] > b.v[i])
-      return false;
-    if (a.v[i] < b.v[i])
-      strict = true;
-  }
-  return strict;
+  int out = 0;
+  base::check(datamunge_algorithms_vc_happens_before(
+      a.v.data(), a.v.size(), b.v.data(), b.v.size(), &out));
+  return out != 0;
 }
 /// @brief Detect incomparable distinct vector timestamps.
 /// O(number of processes) validation/work; no internal locking. Causality interpretation assumes the complete event/send/receive protocol.
@@ -157,7 +136,10 @@ inline bool vc_happens_before(const VectorClock& a, const VectorClock& b) {
 /// - The accompanying report derives the implemented recurrence.
 /// @see Other operations in this header.
 inline bool vc_concurrent(const VectorClock& a, const VectorClock& b) {
-  return !vc_happens_before(a, b) && !vc_happens_before(b, a) && a.v != b.v;
+  int out = 0;
+  base::check(
+      datamunge_algorithms_vc_concurrent(a.v.data(), a.v.size(), b.v.data(), b.v.size(), &out));
+  return out != 0;
 }
 
 } // namespace datamunge::algorithms

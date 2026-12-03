@@ -1,12 +1,23 @@
 /// @file simulated_annealing.cpp
-/// @brief SimulatedAnnealing native update, trial and stopping implementation.
+/// @brief SimulatedAnnealing: C++ wrapper over the C API in simulated_annealing.h.
 #include <datamunge/optim/simulated_annealing.hpp>
 
+#include <datamunge/optim/detail/function_bridge.hpp>
+#include <datamunge/optim/simulated_annealing.h>
+
 #include <algorithm>
-#include <cmath>
-#include <random>
 
 namespace datamunge::optim {
+/// @brief History ownership and conversion.
+namespace {
+
+/// @brief Owns a C history until it has been copied.
+struct HistoryGuard {
+  datamunge_optim_AnnealingHistory h{}; ///< The C trace.
+  ~HistoryGuard() { datamunge_optim_AnnealingHistory_free(&h); }
+};
+
+} // namespace
 
 SimulatedAnnealing::SimulatedAnnealing(SimulatedAnnealingOptions options) : options_(options) {}
 
@@ -20,43 +31,27 @@ double SimulatedAnnealing::optimize(ArbitraryFunction& function, std::vector<dou
 }
 
 double SimulatedAnnealing::run(ArbitraryFunction& function, std::vector<double>& coordinates, AnnealingHistory* history) const {
-    std::mt19937_64 rng(options_.seed);
-    std::normal_distribution<double> perturb(0.0, 1.0);
-    std::uniform_real_distribution<double> uniform01(0.0, 1.0);
-
-    std::vector<double> current = coordinates;
-    double current_value = function.evaluate(current);
-    std::vector<double> best = current;
-    double best_value = current_value;
-
-    double temperature = options_.initial_temperature;
-    for (std::size_t iter = 0; iter < options_.max_iterations; ++iter) {
-        std::vector<double> candidate = current;
-        for (double& c : candidate) c += options_.step_std_dev * perturb(rng);
-
-        const double candidate_value = function.evaluate(candidate);
-        const double delta = candidate_value - current_value;
-        const bool accept = delta < 0.0 || uniform01(rng) < std::exp(-delta / std::max(temperature, 1e-12));
-        if (accept) {
-            current = std::move(candidate);
-            current_value = candidate_value;
-            if (current_value < best_value) {
-                best = current;
-                best_value = current_value;
-            }
-        }
-        if (history) {
-            history->temperature.push_back(temperature);
-            history->proposal_value.push_back(candidate_value);
-            history->current_value.push_back(current_value);
-            history->best_value.push_back(best_value);
-            history->accepted.push_back(accept ? 1 : 0);
-        }
-        temperature *= options_.cooling_rate;
-    }
-
-    coordinates = best;
-    return best_value;
+  const datamunge_optim_SimulatedAnnealingOptions options{options_.initial_temperature, options_.cooling_rate,
+                                                          options_.max_iterations, options_.step_std_dev, options_.seed};
+  // Run on a copy: the caller's point changes only once the history copy can no longer throw.
+  std::vector<double> x = coordinates;
+  detail::FunctionBridge bridge(&x);
+  const auto table = bridge.arbitrary(function);
+  HistoryGuard trace;
+  double value = 0.0;
+  const datamunge_status status = datamunge_optim_SimulatedAnnealing_optimize(
+      &options, &table, x.data(), x.size(), &value, history ? &trace.h : nullptr);
+  if (history) { // partial on failure, as the C++ loop recorded before throwing
+    const auto& h = trace.h;
+    history->temperature.assign(h.temperature, h.temperature + h.size);
+    history->proposal_value.assign(h.proposal_value, h.proposal_value + h.size);
+    history->current_value.assign(h.current_value, h.current_value + h.size);
+    history->best_value.assign(h.best_value, h.best_value + h.size);
+    history->accepted.assign(h.accepted, h.accepted + h.size);
+  }
+  base::check(status);
+  std::copy(x.begin(), x.end(), coordinates.begin());
+  return value;
 }
 
 } // namespace datamunge::optim

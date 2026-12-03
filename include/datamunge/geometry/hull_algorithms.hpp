@@ -105,6 +105,8 @@ std::vector<Point2D> chans_algorithm(std::vector<Point2D> points);
 /// points get the same layer.
 /// @param points Input points.
 /// @return The layer of each input point, in input order.
+/// @throws std::invalid_argument For NaN points that can never be peeled (fewer than three
+///         distinct points left; formerly an endless loop), or Graham's nonfinite-input error.
 std::vector<int> convex_layers(const std::vector<Point2D>& points);
 
 /// @brief Shapes for `random_point_cloud`, chosen for their different expected hull sizes.
@@ -124,6 +126,8 @@ enum class PointCloud {
 /// far larger than the rounding error whenever the products exceed \f$2^{53}\f$.
 /// @param n Number of points.
 /// @param cloud Shape to sample.
+/// Draws use the library samplers over MersenneTwister64 (uniform01, normal, a Fisher-Yates
+/// shuffle with uniform_u64), so they are identical on every platform.
 /// @param seed Random seed.
 /// @return The points.
 std::vector<Point2D> random_point_cloud(int n, PointCloud cloud, std::uint64_t seed);

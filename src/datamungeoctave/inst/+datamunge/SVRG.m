@@ -39,7 +39,7 @@ classdef SVRG < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1850, false, varargin{:});
+      __datamunge__(-2, obj, 2197, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run SVRG from the supplied point using the configured finite budget. Uses mean component gradients: current_i-snapshot_i+full_snapshot_gradient/n. The division by n is essential for an unbiased mean-loss estimator and matches SGD/SAGA scale. Earlier code omitted it. Stops on absolute full-sum objective change per epoch. O(p) snapshot state, two component-gradient calls per inner update plus one full gradient per epoch.
@@ -67,7 +67,7 @@ classdef SVRG < datamunge.NativeObject
       %   C++: double datamunge::optim::SVRG::optimize(DifferentiableSeparableFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.SVRGOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1848, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(2195, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -78,7 +78,7 @@ classdef SVRG < datamunge.NativeObject
       %     r  datamunge.SVRGOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const SVRGOptions & datamunge::optim::SVRG::options() const
-      r = __datamunge__(1849, obj);
+      r = __datamunge__(2196, obj);
     end
   end
 end

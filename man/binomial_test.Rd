@@ -4,7 +4,7 @@
 \alias{binomial_test}
 \title{Exact binomial test with Clopper-Pearson confidence bounds, like R binom.test().}
 \usage{
-binomial_test(successes, n, p = 0.5, alternative = "TwoSided", conf_level = 0.94999999999999996)
+binomial_test(successes, n, p = 0.5, alternative = "TwoSided", conf_level = 0.95)
 }
 \arguments{
 \item{successes}{\code{integer}. Integer observed successes in [0,n].}

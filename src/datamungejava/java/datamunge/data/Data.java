@@ -29,7 +29,7 @@ public final class Data {
      * @see "datasets::iris"
      */
     public static datamunge.DataFrame iris() {
-        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(216), datamunge.DataFrame.class);
+        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(237), datamunge.DataFrame.class);
     }
 
     /**
@@ -51,7 +51,7 @@ public final class Data {
      * @see "datasets::penguins"
      */
     public static datamunge.DataFrame penguins() {
-        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(217), datamunge.DataFrame.class);
+        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(238), datamunge.DataFrame.class);
     }
 
     /**
@@ -73,7 +73,7 @@ public final class Data {
      * @see "datasets::tooth_growth"
      */
     public static datamunge.DataFrame toothGrowth() {
-        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(218), datamunge.DataFrame.class);
+        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(239), datamunge.DataFrame.class);
     }
 
     /**
@@ -95,7 +95,7 @@ public final class Data {
      * @see "datasets::wine"
      */
     public static datamunge.DataFrame wine() {
-        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(219), datamunge.DataFrame.class);
+        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(240), datamunge.DataFrame.class);
     }
 
     /**
@@ -117,7 +117,7 @@ public final class Data {
      * @see "datasets::titanic"
      */
     public static datamunge.DataFrame titanic() {
-        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(220), datamunge.DataFrame.class);
+        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(241), datamunge.DataFrame.class);
     }
 
     /**
@@ -139,7 +139,7 @@ public final class Data {
      * @see "datasets::eight_schools"
      */
     public static datamunge.DataFrame eightSchools() {
-        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(221), datamunge.DataFrame.class);
+        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(242), datamunge.DataFrame.class);
     }
 
     /**
@@ -161,7 +161,7 @@ public final class Data {
      * @see "datasets::air_passengers"
      */
     public static datamunge.DataFrame airPassengers() {
-        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(222), datamunge.DataFrame.class);
+        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(243), datamunge.DataFrame.class);
     }
 
     /**
@@ -183,7 +183,7 @@ public final class Data {
      * @see "datasets::volcano"
      */
     public static datamunge.DataFrame volcano() {
-        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(223), datamunge.DataFrame.class);
+        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(244), datamunge.DataFrame.class);
     }
 
     /**
@@ -205,7 +205,7 @@ public final class Data {
      * @see "datasets::faithful"
      */
     public static datamunge.DataFrame faithful() {
-        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(224), datamunge.DataFrame.class);
+        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(245), datamunge.DataFrame.class);
     }
 
     /**
@@ -227,7 +227,7 @@ public final class Data {
      * @see "datasets::mtcars"
      */
     public static datamunge.DataFrame mtcars() {
-        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(225), datamunge.DataFrame.class);
+        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(246), datamunge.DataFrame.class);
     }
 
     /**
@@ -249,7 +249,7 @@ public final class Data {
      * @see "datasets::airquality"
      */
     public static datamunge.DataFrame airquality() {
-        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(226), datamunge.DataFrame.class);
+        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(247), datamunge.DataFrame.class);
     }
 
     /**
@@ -271,7 +271,7 @@ public final class Data {
      * @see "datasets::breast_cancer"
      */
     public static datamunge.DataFrame breastCancer() {
-        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(227), datamunge.DataFrame.class);
+        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(248), datamunge.DataFrame.class);
     }
 
     /**
@@ -293,7 +293,7 @@ public final class Data {
      * @see "datasets::diabetes"
      */
     public static datamunge.DataFrame diabetes() {
-        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(228), datamunge.DataFrame.class);
+        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(249), datamunge.DataFrame.class);
     }
 
     /**
@@ -315,7 +315,7 @@ public final class Data {
      * @see "datasets::digits"
      */
     public static datamunge.DataFrame digits() {
-        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(229), datamunge.DataFrame.class);
+        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(250), datamunge.DataFrame.class);
     }
 
     /**
@@ -338,7 +338,7 @@ public final class Data {
      * @see "datasets::diamonds"
      */
     public static datamunge.DataFrame diamonds() {
-        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(230), datamunge.DataFrame.class);
+        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(251), datamunge.DataFrame.class);
     }
 
     /**
@@ -361,7 +361,7 @@ public final class Data {
      * @see "datasets::california_housing"
      */
     public static datamunge.DataFrame californiaHousing() {
-        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(231), datamunge.DataFrame.class);
+        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(252), datamunge.DataFrame.class);
     }
 
     /**
@@ -388,7 +388,7 @@ public final class Data {
      * @see "datasets::load"
      */
     public static datamunge.DataFrame load(String name) {
-        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(232, name), datamunge.DataFrame.class);
+        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(253, name), datamunge.DataFrame.class);
     }
 
     /**
@@ -409,6 +409,6 @@ public final class Data {
      * @see "datasets::catalog"
      */
     public static datamunge.DataFrame catalog() {
-        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(233), datamunge.DataFrame.class);
+        return datamunge.Rosetta.asObject(datamunge.Rosetta.call(254), datamunge.DataFrame.class);
     }
 }

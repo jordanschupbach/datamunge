@@ -29,19 +29,19 @@ classdef ConvexHullOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 853, false, varargin{:});
+      __datamunge__(-2, obj, 1128, false, varargin{:});
     end
     function v = get.max_points (obj)
-      v = __datamunge__(849, obj);
+      v = __datamunge__(1124, obj);
     end
     function set.max_points (obj, v)
-      __datamunge__(850, obj, v);
+      __datamunge__(1125, obj, v);
     end
     function v = get.max_events (obj)
-      v = __datamunge__(851, obj);
+      v = __datamunge__(1126, obj);
     end
     function set.max_events (obj, v)
-      __datamunge__(852, obj, v);
+      __datamunge__(1127, obj, v);
     end
   end
 end

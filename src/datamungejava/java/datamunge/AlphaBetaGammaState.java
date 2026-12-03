@@ -25,7 +25,7 @@ public class AlphaBetaGammaState extends NativeObject {
     @SuppressWarnings("this-escape")
     public AlphaBetaGammaState() {
         super(RAW);
-        Rosetta.construct(this, AlphaBetaGammaState.class, false, 777);
+        Rosetta.construct(this, AlphaBetaGammaState.class, false, 1047);
     }
 
     /**
@@ -34,7 +34,7 @@ public class AlphaBetaGammaState extends NativeObject {
      * @return the value of the C++ field {@code position}
      */
     public double getPosition() {
-        return Rosetta.asDouble(Rosetta.call(771, this));
+        return Rosetta.asDouble(Rosetta.call(1041, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class AlphaBetaGammaState extends NativeObject {
      * @param value the new value
      */
     public void setPosition(double value) {
-        Rosetta.call(772, this, value);
+        Rosetta.call(1042, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class AlphaBetaGammaState extends NativeObject {
      * @return the value of the C++ field {@code velocity}
      */
     public double getVelocity() {
-        return Rosetta.asDouble(Rosetta.call(773, this));
+        return Rosetta.asDouble(Rosetta.call(1043, this));
     }
 
     /**
@@ -61,7 +61,7 @@ public class AlphaBetaGammaState extends NativeObject {
      * @param value the new value
      */
     public void setVelocity(double value) {
-        Rosetta.call(774, this, value);
+        Rosetta.call(1044, this, value);
     }
 
     /**
@@ -70,7 +70,7 @@ public class AlphaBetaGammaState extends NativeObject {
      * @return the value of the C++ field {@code acceleration}
      */
     public double getAcceleration() {
-        return Rosetta.asDouble(Rosetta.call(775, this));
+        return Rosetta.asDouble(Rosetta.call(1045, this));
     }
 
     /**
@@ -79,6 +79,6 @@ public class AlphaBetaGammaState extends NativeObject {
      * @param value the new value
      */
     public void setAcceleration(double value) {
-        Rosetta.call(776, this, value);
+        Rosetta.call(1046, this, value);
     }
 }

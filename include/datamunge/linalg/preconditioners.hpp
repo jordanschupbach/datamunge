@@ -23,6 +23,11 @@ namespace datamunge::linalg {
 
 template <typename T>
 std::vector<T> diagonal(const SparseCOO<T>& A) {
+    if constexpr (sparse_detail::has_c<T>) {
+        std::vector<T> d(std::min(A.rows(), A.cols()));
+        sparse_detail::diagonal(A.c_view(), d.data());
+        return d;
+    }
     const std::size_t n = std::min(A.rows(), A.cols());
     std::vector<T> d(n, T{});
     const auto& rows = A.row_indices();
@@ -36,6 +41,11 @@ std::vector<T> diagonal(const SparseCOO<T>& A) {
 
 template <typename T>
 std::vector<T> diagonal(const SparseCSR<T>& A) {
+    if constexpr (sparse_detail::has_c<T>) {
+        std::vector<T> d(std::min(A.rows(), A.cols()));
+        sparse_detail::diagonal(A.c_view(), d.data());
+        return d;
+    }
     const std::size_t n = std::min(A.nrows, A.ncols);
     std::vector<T> d(n, T{});
     for (std::size_t i = 0; i < n; ++i)
@@ -46,6 +56,11 @@ std::vector<T> diagonal(const SparseCSR<T>& A) {
 
 template <typename T>
 std::vector<T> diagonal(const SparseCSC<T>& A) {
+    if constexpr (sparse_detail::has_c<T>) {
+        std::vector<T> d(std::min(A.rows(), A.cols()));
+        sparse_detail::diagonal(A.c_view(), d.data());
+        return d;
+    }
     const std::size_t n = std::min(A.nrows, A.ncols);
     std::vector<T> d(n, T{});
     for (std::size_t j = 0; j < n; ++j)
@@ -56,6 +71,11 @@ std::vector<T> diagonal(const SparseCSC<T>& A) {
 
 template <typename T>
 std::vector<T> diagonal(const SparseELL<T>& A) {
+    if constexpr (sparse_detail::has_c<T>) {
+        std::vector<T> d(std::min(A.rows(), A.cols()));
+        sparse_detail::diagonal(A.c_view(), d.data());
+        return d;
+    }
     const std::size_t n = std::min(A.nrows, A.ncols);
     std::vector<T> d(n, T{});
     for (std::size_t i = 0; i < n; ++i)
@@ -69,6 +89,11 @@ std::vector<T> diagonal(const SparseELL<T>& A) {
 
 template <typename T>
 std::vector<T> diagonal(const SparseDIA<T>& A) {
+    if constexpr (sparse_detail::has_c<T>) {
+        std::vector<T> d(std::min(A.rows(), A.cols()));
+        sparse_detail::diagonal(A.c_view(), d.data());
+        return d;
+    }
     const std::size_t n = std::min(A.nrows, A.ncols);
     std::vector<T> d(n, T{});
     // DIA offsets are sorted; the main diagonal has offset 0 (col − row = 0)
@@ -104,6 +129,12 @@ struct JacobiPreconditioner {
     std::vector<T> inv_diag; // 1 / a_{ii}
 
     void apply(const std::vector<T>& r, std::vector<T>& z) const {
+        if constexpr (sparse_detail::has_c<T>) {
+            if (z.size() >= r.size() && inv_diag.size() >= r.size()) {
+                sparse_detail::jacobi_apply(inv_diag.data(), r.data(), z.data(), r.size());
+                return;
+            }
+        }
         for (std::size_t i = 0; i < r.size(); ++i)
             z[i] = inv_diag[i] * r[i];
     }
@@ -116,6 +147,10 @@ auto make_jacobi(const Matrix& A) {
     using T = typename decltype(d)::value_type;
     JacobiPreconditioner<T> P;
     P.inv_diag.resize(d.size());
+    if constexpr (sparse_detail::has_c<T>) {
+        sparse_detail::jacobi_inverse(d.data(), d.size(), P.inv_diag.data());
+        return P;
+    }
     for (std::size_t i = 0; i < d.size(); ++i)
         P.inv_diag[i] = (d[i] != T{}) ? T{1} / d[i] : T{1};
     return P;

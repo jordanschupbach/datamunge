@@ -31,7 +31,7 @@ public class EvolutionStrategy extends NativeObject {
     @SuppressWarnings("this-escape")
     public EvolutionStrategy() {
         super(RAW);
-        Rosetta.construct(this, EvolutionStrategy.class, false, 1467);
+        Rosetta.construct(this, EvolutionStrategy.class, false, 1775);
     }
 
     /**
@@ -44,7 +44,7 @@ public class EvolutionStrategy extends NativeObject {
     @SuppressWarnings("this-escape")
     public EvolutionStrategy(EvolutionStrategyOptions options) {
         super(RAW);
-        Rosetta.construct(this, EvolutionStrategy.class, false, 1467, options);
+        Rosetta.construct(this, EvolutionStrategy.class, false, 1775, options);
     }
 
     /**
@@ -61,7 +61,7 @@ public class EvolutionStrategy extends NativeObject {
      * @return the result
      */
     public double optimize(ArbitraryFunction function, Ref<double[]> coordinates, double[] lowerBound, double[] upperBound) {
-        final Object rosettaResult = Rosetta.call(1465, this, function, coordinates, lowerBound, upperBound);
+        final Object rosettaResult = Rosetta.call(1773, this, function, coordinates, lowerBound, upperBound);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -74,6 +74,6 @@ public class EvolutionStrategy extends NativeObject {
      * @return The stored options.
      */
     public EvolutionStrategyOptions options() {
-        return Rosetta.asObject(Rosetta.call(1466, this), EvolutionStrategyOptions.class);
+        return Rosetta.asObject(Rosetta.call(1774, this), EvolutionStrategyOptions.class);
     }
 }

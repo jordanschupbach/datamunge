@@ -31,43 +31,43 @@ classdef BayesianOptimizationResult < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1327, false, varargin{:});
+      __datamunge__(-2, obj, 1635, false, varargin{:});
     end
     function v = get.best_point (obj)
-      v = __datamunge__(1315, obj);
+      v = __datamunge__(1623, obj);
     end
     function set.best_point (obj, v)
-      __datamunge__(1316, obj, v);
+      __datamunge__(1624, obj, v);
     end
     function v = get.best_value (obj)
-      v = __datamunge__(1317, obj);
+      v = __datamunge__(1625, obj);
     end
     function set.best_value (obj, v)
-      __datamunge__(1318, obj, v);
+      __datamunge__(1626, obj, v);
     end
     function v = get.points (obj)
-      v = __datamunge__(1319, obj);
+      v = __datamunge__(1627, obj);
     end
     function set.points (obj, v)
-      __datamunge__(1320, obj, v);
+      __datamunge__(1628, obj, v);
     end
     function v = get.values (obj)
-      v = __datamunge__(1321, obj);
+      v = __datamunge__(1629, obj);
     end
     function set.values (obj, v)
-      __datamunge__(1322, obj, v);
+      __datamunge__(1630, obj, v);
     end
     function v = get.best_values (obj)
-      v = __datamunge__(1323, obj);
+      v = __datamunge__(1631, obj);
     end
     function set.best_values (obj, v)
-      __datamunge__(1324, obj, v);
+      __datamunge__(1632, obj, v);
     end
     function v = get.acquisition_values (obj)
-      v = __datamunge__(1325, obj);
+      v = __datamunge__(1633, obj);
     end
     function set.acquisition_values (obj, v)
-      __datamunge__(1326, obj, v);
+      __datamunge__(1634, obj, v);
     end
   end
 end

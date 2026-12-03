@@ -7,7 +7,7 @@ package main
 
 import (
 	"bytes"
-	"datamunge"
+	"github.com/jordanschupbach/datamunge/src/datamungego/go/datamunge"
 	"encoding/binary"
 	"fmt"
 	"math"

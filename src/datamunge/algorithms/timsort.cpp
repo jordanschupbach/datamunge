@@ -1,19 +1,17 @@
 /// @file timsort.cpp
-/// @brief Original deterministic prefix-shuffle fixture; generic sorting lives in the public header.
+/// @brief C++ wrapper over the C prefix-shuffle fixture (timsort.h); sorting dispatches in the public header.
+#include <datamunge/algorithms/timsort.h>
 #include <datamunge/algorithms/timsort.hpp>
-#include <numeric>
-#include <random>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
 std::vector<std::vector<int>> timsort_example_arrays() {
-  std::mt19937_64  rng(9);
-  std::vector<int> base(1000);
-  std::iota(base.begin(), base.end(), 0);
+  int*        data   = nullptr;
+  std::size_t arrays = 0, size = 0;
+  base::check(datamunge_algorithms_timsort_example_arrays(&data, &arrays, &size));
+  base::CBuffer<int>            owned(data);
   std::vector<std::vector<int>> out;
-  for (int pct = 0; pct <= 100; pct += 10) {
-    auto a = base;
-    std::shuffle(a.begin(), a.begin() + 1000 * pct / 100, rng);
-    out.push_back(std::move(a));
-  }
+  out.reserve(arrays);
+  for (std::size_t a = 0; a < arrays; ++a) out.emplace_back(data + a * size, data + (a + 1) * size);
   return out;
 }
 } // namespace datamunge::algorithms

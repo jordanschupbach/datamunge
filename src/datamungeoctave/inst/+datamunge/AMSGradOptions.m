@@ -37,43 +37,43 @@ classdef AMSGradOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1269, false, varargin{:});
+      __datamunge__(-2, obj, 1577, false, varargin{:});
     end
     function v = get.step_size (obj)
-      v = __datamunge__(1257, obj);
+      v = __datamunge__(1565, obj);
     end
     function set.step_size (obj, v)
-      __datamunge__(1258, obj, v);
+      __datamunge__(1566, obj, v);
     end
     function v = get.beta1 (obj)
-      v = __datamunge__(1259, obj);
+      v = __datamunge__(1567, obj);
     end
     function set.beta1 (obj, v)
-      __datamunge__(1260, obj, v);
+      __datamunge__(1568, obj, v);
     end
     function v = get.beta2 (obj)
-      v = __datamunge__(1261, obj);
+      v = __datamunge__(1569, obj);
     end
     function set.beta2 (obj, v)
-      __datamunge__(1262, obj, v);
+      __datamunge__(1570, obj, v);
     end
     function v = get.epsilon (obj)
-      v = __datamunge__(1263, obj);
+      v = __datamunge__(1571, obj);
     end
     function set.epsilon (obj, v)
-      __datamunge__(1264, obj, v);
+      __datamunge__(1572, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1265, obj);
+      v = __datamunge__(1573, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1266, obj, v);
+      __datamunge__(1574, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1267, obj);
+      v = __datamunge__(1575, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1268, obj, v);
+      __datamunge__(1576, obj, v);
     end
   end
 end

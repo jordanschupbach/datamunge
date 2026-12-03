@@ -1,47 +1,67 @@
 /// @file newton.cpp
-/// @brief Newton native update, trial and stopping implementation.
-#include <cmath>
+/// @brief Newton: C++ wrapper over the C API in newton.h.
 #include <datamunge/optim/newton.hpp>
-#include <stdexcept>
+
+#include <datamunge/optim/detail/function_bridge.hpp>
+#include <datamunge/optim/newton.h>
+
+#include <algorithm>
+
 namespace datamunge::optim {
-Newton::Newton(NewtonOptions o) : options_(o) {}
-double Newton::optimize(HessianFunction& f, std::vector<double>& x) const {
-  for (std::size_t k = 0; k < options_.max_iterations; ++k) {
-    auto   g = f.gradient(x);
-    double n = 0;
-    for (double v : g)
-      n += v * v;
-    if (std::sqrt(n) <= options_.tolerance)
-      break;
-    auto h = f.hessian(x);
-    for (std::size_t i = 0; i < x.size(); ++i) {
-      if (i >= h.size() || h[i].size() != x.size())
-        throw std::invalid_argument("Newton: Hessian has wrong dimension");
-      h[i][i] += options_.damping;
-    }
-    for (std::size_t c = 0; c < x.size(); ++c) {
-      std::size_t p = c;
-      for (std::size_t r = c + 1; r < x.size(); ++r)
-        if (std::abs(h[r][c]) > std::abs(h[p][c]))
-          p = r;
-      if (std::abs(h[p][c]) < 1e-15)
-        throw std::invalid_argument("Newton: singular Hessian");
-      std::swap(h[p], h[c]);
-      std::swap(g[p], g[c]);
-      for (std::size_t r = c + 1; r < x.size(); ++r) {
-        double q = h[r][c] / h[c][c];
-        for (std::size_t j = c; j < x.size(); ++j)
-          h[r][j] -= q * h[c][j];
-        g[r] -= q * g[c];
-      }
-    }
-    for (std::size_t i = x.size(); i-- > 0;) {
-      for (std::size_t j = i + 1; j < x.size(); ++j)
-        g[i] -= h[i][j] * g[j];
-      g[i] /= h[i][i];
-      x[i] -= g[i];
-    }
-  }
-  return f.evaluate(x);
+/// @brief Hessian trampoline that keeps the C++ row-by-row shape check and its message.
+namespace {
+
+/// @brief The bridge's table plus the Hessian source and its flattened copy.
+struct Context {
+  datamunge_optim_HessianFunction inner; ///< The bridge's table (evaluate and gradient).
+  HessianFunction* function;             ///< Borrowed objective.
+  std::vector<double> x;                 ///< Point handed to hessian().
+  std::vector<double> flat;              ///< Last Hessian, n x n row-major.
+};
+
+/// @brief Forwards evaluate to the bridge.
+datamunge_status evaluate(void* self, const double* x, std::size_t n, double* value) {
+  const auto& t = static_cast<Context*>(self)->inner;
+  return t.evaluate(t.self, x, n, value);
 }
+
+/// @brief Forwards gradient to the bridge.
+datamunge_status gradient(void* self, const double* x, std::size_t n, const double** out, std::size_t* size) {
+  const auto& t = static_cast<Context*>(self)->inner;
+  return t.gradient(t.self, x, n, out, size);
+}
+
+/// @brief Requires n rows of exactly n entries (extra rows are ignored) and hands back n x n.
+datamunge_status hessian(void* self, const double* x, std::size_t n, const double** out, std::size_t* rows,
+                         std::size_t* cols) {
+  auto* c = static_cast<Context*>(self);
+  return base::guard([&] {
+    c->x.assign(x, x + n);
+    const auto h = c->function->hessian(c->x);
+    for (std::size_t i = 0; i < n; ++i)
+      if (i >= h.size() || h[i].size() != n)
+        return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "Newton: Hessian has wrong dimension");
+    c->flat.resize(n * n);
+    for (std::size_t i = 0; i < n; ++i) std::copy_n(h[i].data(), n, c->flat.data() + i * n);
+    *out = c->flat.data();
+    *rows = n;
+    *cols = n;
+    return DATAMUNGE_OK;
+  });
+}
+
+} // namespace
+
+Newton::Newton(NewtonOptions o) : options_(o) {}
+
+double Newton::optimize(HessianFunction& f, std::vector<double>& x) const {
+  const datamunge_optim_NewtonOptions options{options_.max_iterations, options_.tolerance, options_.damping};
+  detail::FunctionBridge bridge(&x);
+  Context context{bridge.hessian(f), &f, {}, {}};
+  const datamunge_optim_HessianFunction table{&context, evaluate, gradient, hessian};
+  double value = 0.0;
+  base::check(datamunge_optim_Newton_optimize(&options, &table, x.data(), x.size(), &value));
+  return value;
+}
+
 } // namespace datamunge::optim

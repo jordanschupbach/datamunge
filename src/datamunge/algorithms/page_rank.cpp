@@ -1,161 +1,103 @@
 /// @file page_rank.cpp
-/// @brief One checked original sparse PageRank power loop with actual update and edge-transfer capture.
-#include <algorithm>
-#include <cmath>
+/// @brief C++ wrappers over the C PageRank power loop (datamunge/algorithms/page_rank.h).
+#include <datamunge/algorithms/page_rank.h>
 #include <datamunge/algorithms/page_rank.hpp>
-#include <limits>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Private checked count accounting and same-producer iteration path.
 namespace {
-/// @brief Add complete/actual counts without size_t wraparound.
-/// @param a Existing count.
-/// @param b Additional count.
-/// @return Checked sum.
-/// @throws std::length_error If sum overflows.
-std::size_t add(std::size_t a, std::size_t b) {
-  if (b > std::numeric_limits<std::size_t>::max() - a)
-    throw std::length_error("PageRank: count geometry");
-  return a + b;
+using Edges = std::vector<std::pair<std::size_t, std::size_t>>;
+/// @brief C copies of the edges.
+std::vector<datamunge_algorithms_PageRankEdge> c_edges(const Edges& e) {
+  std::vector<datamunge_algorithms_PageRankEdge> out;
+  out.reserve(e.size());
+  for (auto [u, v] : e)
+    out.push_back({u, v});
+  return out;
 }
-/// @brief Execute actual historical uniform-teleport update order with optional trace.
-/// @param n Complete original vertex count.
-/// @param edges Complete original directed occurrences.
-/// @param options Complete numerical controls/history policy.
-/// @param history Optional owned actual-history sink.
-/// @return Actual finite final scores/work/status.
-/// @throws std::invalid_argument If complete endpoint/control validation fails.
-/// @throws std::length_error If graph/counter/history geometry or selected quota fails.
-/// @throws std::overflow_error If actual arithmetic becomes nonfinite.
-PageRankRun run(
-    std::size_t                                             n,
-    const std::vector<std::pair<std::size_t, std::size_t>>& edges,
-    PageRankOptions                                         options,
-    PageRankTrace*                                          history) {
-  for (auto [u, v] : edges)
-    if (u >= n || v >= n)
-      throw std::invalid_argument("PageRank: endpoint out of range");
-  if (!std::isfinite(options.damping) || options.damping < 0 || options.damping >= 1 ||
-      !std::isfinite(options.tolerance) || options.tolerance <= 0)
-    throw std::invalid_argument("PageRank: complete finite numerical controls required");
-  if (n > std::vector<double>().max_size() ||
-      n > std::vector<std::vector<std::size_t>>().max_size() || n > 9007199254740991ULL ||
-      edges.size() > 9007199254740991ULL)
-    throw std::length_error("PageRank: complete graph geometry");
-  /// @brief Admit actual future logical elements before copying/appending.
-  /// @param units Complete next retained record contribution.
-  /// @throws std::length_error If count geometry or selected policy is exceeded.
-  auto charge = [&](std::size_t units) {
-    if (!history)
-      return;
-    auto next = add(history->captured_entries, units);
-    if (options.max_trace_entries && next > options.max_trace_entries)
-      throw std::length_error("PageRank: actual capture quota");
-    history->captured_entries = next;
-  };
-  if (history) {
-    charge(add(4, add(add(edges.size(), edges.size()), add(n, n))));
-    history->vertices = n;
-    history->edges    = edges;
-    history->options  = options;
-  }
+/// @brief C++ options to C.
+datamunge_algorithms_PageRankOptions c_options(const PageRankOptions& o) {
+  return {o.damping, o.tolerance, o.max_iterations, o.max_trace_entries};
+}
+/// @brief Scores plus C run to the C++ struct.
+PageRankRun convert(std::vector<double> scores, const datamunge_algorithms_PageRankRun& c) {
   PageRankRun r;
-  if (!n) {
-    r.converged = true;
-    return r;
-  }
-  std::vector<std::vector<std::size_t>> out(n);
-  for (auto [u, v] : edges)
-    out[u].push_back(v);
-  std::vector<double> rank(n, 1.0 / n), next(n);
-  if (history)
-    history->initial = rank;
-  for (std::size_t iteration = 0; iteration < options.max_iterations; ++iteration) {
-    PageRankIteration step;
-    step.ordinal = add(iteration, 1);
-    if (history) {
-      charge(add(1, add(n, n)));
-      step.before         = rank;
-      step.transfer_begin = history->transfers.size();
-    }
-    double dangling = 0;
-    for (std::size_t u = 0; u < n; ++u) {
-      r.dangling_checks = add(r.dangling_checks, 1);
-      if (out[u].empty())
-        dangling += rank[u];
-    }
-    const double base = (1 - options.damping) / n + options.damping * dangling / n;
-    std::fill(next.begin(), next.end(), base);
-    for (std::size_t u = 0; u < n; ++u)
-      if (!out[u].empty())
-        for (auto v : out[u]) {
-          PageRankTransfer t;
-          t.iteration          = step.ordinal;
-          t.source             = u;
-          t.destination        = v;
-          t.out_degree         = out[u].size();
-          t.source_rank        = rank[u];
-          t.contribution       = options.damping * rank[u] / out[u].size();
-          t.destination_before = next[v];
-          t.destination_after  = next[v] + t.contribution;
-          if (!std::isfinite(t.destination_after))
-            throw std::overflow_error("PageRank: nonfinite transfer");
-          if (history) {
-            charge(1);
-            history->transfers.push_back(t);
-          }
-          next[v]          = t.destination_after;
-          r.edge_transfers = add(r.edge_transfers, 1);
-        }
-    double error = 0;
-    for (std::size_t i = 0; i < n; ++i)
-      error += std::abs(next[i] - rank[i]);
-    if (!std::isfinite(error) || !std::isfinite(base) || !std::isfinite(dangling))
-      throw std::overflow_error("PageRank: nonfinite iteration");
-    rank.swap(next);
-    r.iterations        = step.ordinal;
-    r.last_change       = error;
-    r.contraction_bound = options.damping / (1 - options.damping) * error;
-    if (history) {
-      step.after         = rank;
-      step.dangling_mass = dangling;
-      step.uniform_base  = base;
-      step.l1_change     = error;
-      step.transfer_end  = history->transfers.size();
-      history->iterations.push_back(std::move(step));
-    }
-    if (error < options.tolerance) {
-      r.converged = true;
-      break;
-    }
-  }
-  r.scores = std::move(rank);
+  r.scores            = std::move(scores);
+  r.iterations        = c.iterations;
+  r.edge_transfers    = c.edge_transfers;
+  r.dangling_checks   = c.dangling_checks;
+  r.last_change       = c.last_change;
+  r.contraction_bound = c.contraction_bound;
+  r.converged         = c.converged;
   return r;
 }
 } // namespace
 std::vector<double> page_rank(
-    std::size_t                                             n,
-    const std::vector<std::pair<std::size_t, std::size_t>>& edges,
-    double                                                  damping,
-    double                                                  tolerance,
-    std::size_t                                             max_iterations) {
-  return run(n, edges, {damping, tolerance, max_iterations, 0}, nullptr).scores;
+    std::size_t  n,
+    const Edges& edges,
+    double       damping,
+    double       tolerance,
+    std::size_t  max_iterations) {
+  return page_rank_run(n, edges, {damping, tolerance, max_iterations, 0}).scores;
 }
-PageRankRun page_rank_run(
-    std::size_t                                             n,
-    const std::vector<std::pair<std::size_t, std::size_t>>& edges,
-    PageRankOptions                                         options) {
-  return run(n, edges, options, nullptr);
+PageRankRun page_rank_run(std::size_t n, const Edges& edges, PageRankOptions options) {
+  const auto                       ce = c_edges(edges);
+  datamunge_algorithms_PageRankRun r{};
+  // validate before allocating the n scores, as the original did
+  base::check(datamunge_algorithms_page_rank_run(n, ce.data(), ce.size(), c_options(options), nullptr, &r));
+  std::vector<double> scores(n);
+  base::check(datamunge_algorithms_page_rank_run(n, ce.data(), ce.size(), c_options(options), scores.data(), &r));
+  return convert(std::move(scores), r);
 }
-PageRankTrace page_rank_trace(
-    std::size_t                                             n,
-    const std::vector<std::pair<std::size_t, std::size_t>>& edges,
-    PageRankOptions                                         options) {
+PageRankTrace page_rank_trace(std::size_t n, const Edges& edges, PageRankOptions options) {
+  const auto                         ce = c_edges(edges);
+  datamunge_algorithms_PageRankRun   r{};
+  datamunge_algorithms_PageRankTrace c{};
+  {
+    datamunge_algorithms_PageRankTrace probe{};
+    base::check(datamunge_algorithms_page_rank_trace(n, ce.data(), ce.size(), c_options(options), nullptr, &r,
+                                                     &probe));
+    datamunge_algorithms_PageRankTrace_free(&probe);
+  }
+  std::vector<double> scores(n);
+  base::check(datamunge_algorithms_page_rank_trace(n, ce.data(), ce.size(), c_options(options), scores.data(), &r,
+                                                   &c));
+  struct Owner {
+    datamunge_algorithms_PageRankTrace* p;
+    ~Owner() { datamunge_algorithms_PageRankTrace_free(p); }
+  } owner{&c};
   PageRankTrace t;
-  t.run = run(n, edges, options, &t);
+  t.vertices = n;
+  t.edges    = edges;
+  t.options  = options;
+  if (n)
+    t.initial.assign(n, 1.0 / n);
+  t.run = convert(n ? std::move(scores) : std::vector<double>{}, r);
+  t.iterations.reserve(c.iteration_count);
+  for (std::size_t k = 0; k < c.iteration_count; ++k) {
+    const auto&       s = c.iterations[k];
+    PageRankIteration it;
+    it.ordinal        = s.ordinal;
+    it.before.assign(c.before + k * n, c.before + (k + 1) * n);
+    it.after.assign(c.after + k * n, c.after + (k + 1) * n);
+    it.dangling_mass  = s.dangling_mass;
+    it.uniform_base   = s.uniform_base;
+    it.l1_change      = s.l1_change;
+    it.transfer_begin = s.transfer_begin;
+    it.transfer_end   = s.transfer_end;
+    t.iterations.push_back(std::move(it));
+  }
+  t.transfers.reserve(c.transfer_count);
+  for (std::size_t k = 0; k < c.transfer_count; ++k) {
+    const auto& x = c.transfers[k];
+    t.transfers.push_back({x.iteration, x.source, x.destination, x.out_degree, x.source_rank, x.contribution,
+                           x.destination_before, x.destination_after});
+  }
+  t.captured_entries = c.captured_entries;
   return t;
 }
-std::vector<std::pair<std::size_t, std::size_t>> page_rank_demo_edges() {
-  return {{0, 2}, {1, 2}, {2, 2}};
+Edges page_rank_demo_edges() {
+  datamunge_algorithms_PageRankEdge e[3];
+  datamunge_algorithms_page_rank_demo_edges(e);
+  return {{e[0].source, e[0].destination}, {e[1].source, e[1].destination}, {e[2].source, e[2].destination}};
 }
 } // namespace datamunge::algorithms

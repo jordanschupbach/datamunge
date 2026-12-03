@@ -42,7 +42,7 @@ public class ParticleFilter extends NativeObject {
     @SuppressWarnings("this-escape")
     public ParticleFilter(VectorFunction f, VectorFunction h, List<double[]> q, List<double[]> r, double[] x0, List<double[]> p0) {
         super(RAW);
-        Rosetta.construct(this, ParticleFilter.class, false, 830, f, h, q, r, x0, p0);
+        Rosetta.construct(this, ParticleFilter.class, false, 1105, f, h, q, r, x0, p0);
     }
 
     /**
@@ -63,7 +63,7 @@ public class ParticleFilter extends NativeObject {
     @SuppressWarnings("this-escape")
     public ParticleFilter(VectorFunction f, VectorFunction h, List<double[]> q, List<double[]> r, double[] x0, List<double[]> p0, int numParticles) {
         super(RAW);
-        Rosetta.construct(this, ParticleFilter.class, false, 830, f, h, q, r, x0, p0, numParticles);
+        Rosetta.construct(this, ParticleFilter.class, false, 1105, f, h, q, r, x0, p0, numParticles);
     }
 
     /**
@@ -83,7 +83,7 @@ public class ParticleFilter extends NativeObject {
     @SuppressWarnings("this-escape")
     public ParticleFilter(VectorFunction f, VectorFunction h, List<double[]> q, List<double[]> r, double[] x0, List<double[]> p0, int numParticles, long seed) {
         super(RAW);
-        Rosetta.construct(this, ParticleFilter.class, false, 830, f, h, q, r, x0, p0, numParticles, seed);
+        Rosetta.construct(this, ParticleFilter.class, false, 1105, f, h, q, r, x0, p0, numParticles, seed);
     }
 
     /**
@@ -95,7 +95,7 @@ public class ParticleFilter extends NativeObject {
      * <p>C++: {@code void datamunge::filter::ParticleFilter::predict()}
      */
     public void predict() {
-        Rosetta.call(825, this);
+        Rosetta.call(1095, this);
     }
 
     /**
@@ -111,7 +111,88 @@ public class ParticleFilter extends NativeObject {
      * @param z the C++ argument {@code z}
      */
     public void update(double[] z) {
-        Rosetta.call(826, this, z);
+        Rosetta.call(1096, this, z);
+    }
+
+    /**
+     * The current particles (after the last resampling, or the initial draw).
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * struct Id : dm::filter::VectorFunction { std::vector<double> evaluate(const std::vector<double>& x) override { return x; } } f, h;
+     * dm::filter::ParticleFilter pf(f, h, {{1}}, {{1}}, {0}, {{1}}, 50);
+     * pf.predict(); pf.update({0.5});
+     * std::println("{} {}", pf.particles().size(), pf.effective_sample_size() <= 50); // 50 true
+     * }</pre>
+     *
+     * <p>C++: {@code const std::vector<std::vector<double>> & datamunge::filter::ParticleFilter::particles() const}
+     *
+     * @return One state vector per particle.
+     * @see "weights"
+     * @see "weighted_particles"
+     */
+    public List<double[]> particles() {
+        return Rosetta.asList(Rosetta.call(1097, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+    }
+
+    /**
+     * The current normalized weights (uniform after resampling).
+     *
+     * <p>C++: {@code const std::vector<double> & datamunge::filter::ParticleFilter::weights() const}
+     *
+     * @return One weight per particle.
+     * @see "particles"
+     */
+    public double[] weights() {
+        return Rosetta.asDoubles(Rosetta.call(1098, this));
+    }
+
+    /**
+     * The particles of the last update() as they were weighted, before resampling. Empty
+     * before the first update().
+     *
+     * <p>C++: {@code const std::vector<std::vector<double>> & datamunge::filter::ParticleFilter::weighted_particles() const}
+     *
+     * @return One state vector per particle.
+     * @see "weighted_weights"
+     * @see "effective_sample_size"
+     */
+    public List<double[]> weightedParticles() {
+        return Rosetta.asList(Rosetta.call(1099, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+    }
+
+    /**
+     * The normalized weights of the last update() before resampling. Empty before the
+     * first update().
+     *
+     * <p>C++: {@code const std::vector<double> & datamunge::filter::ParticleFilter::weighted_weights() const}
+     *
+     * @return One weight per particle, summing to 1.
+     * @see "weighted_particles"
+     * @see "effective_sample_size"
+     */
+    public double[] weightedWeights() {
+        return Rosetta.asDoubles(Rosetta.call(1100, this));
+    }
+
+    /**
+     * Effective sample size 1 / Σ wᵢ² of the last update's weights (the particle count
+     * before the first update).
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>A. Kong, J. S. Liu and W. H. Wong (1994). Sequential imputations and Bayesian missing data problems. JASA 89, 278–288.</li>
+     * </ul>
+     *
+     * <p>C++: {@code double datamunge::filter::ParticleFilter::effective_sample_size() const}
+     *
+     * @return A value between 1 and the particle count.
+     * @see "weighted_weights"
+     */
+    public double effectiveSampleSize() {
+        return Rosetta.asDouble(Rosetta.call(1101, this));
     }
 
     /**
@@ -122,7 +203,7 @@ public class ParticleFilter extends NativeObject {
      * @return the result
      */
     public double[] state() {
-        return Rosetta.asDoubles(Rosetta.call(827, this));
+        return Rosetta.asDoubles(Rosetta.call(1102, this));
     }
 
     /**
@@ -133,7 +214,7 @@ public class ParticleFilter extends NativeObject {
      * @return the result
      */
     public List<double[]> covariance() {
-        return Rosetta.asList(Rosetta.call(828, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+        return Rosetta.asList(Rosetta.call(1103, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
     }
 
     /**
@@ -145,6 +226,6 @@ public class ParticleFilter extends NativeObject {
      * @return the result
      */
     public List<KalmanState> filter(List<double[]> measurements) {
-        return Rosetta.asList(Rosetta.call(829, this, measurements), rosettaV0 -> Rosetta.asObject(rosettaV0, KalmanState.class));
+        return Rosetta.asList(Rosetta.call(1104, this, measurements), rosettaV0 -> Rosetta.asObject(rosettaV0, KalmanState.class));
     }
 }

@@ -27,7 +27,7 @@ public class HoughLine extends NativeObject {
     @SuppressWarnings("this-escape")
     public HoughLine() {
         super(RAW);
-        Rosetta.construct(this, HoughLine.class, false, 566);
+        Rosetta.construct(this, HoughLine.class, false, 836);
     }
 
     /**
@@ -36,7 +36,7 @@ public class HoughLine extends NativeObject {
      * @return the value of the C++ field {@code rho}
      */
     public double getRho() {
-        return Rosetta.asDouble(Rosetta.call(560, this));
+        return Rosetta.asDouble(Rosetta.call(830, this));
     }
 
     /**
@@ -45,7 +45,7 @@ public class HoughLine extends NativeObject {
      * @param value the new value
      */
     public void setRho(double value) {
-        Rosetta.call(561, this, value);
+        Rosetta.call(831, this, value);
     }
 
     /**
@@ -54,7 +54,7 @@ public class HoughLine extends NativeObject {
      * @return the value of the C++ field {@code theta}
      */
     public double getTheta() {
-        return Rosetta.asDouble(Rosetta.call(562, this));
+        return Rosetta.asDouble(Rosetta.call(832, this));
     }
 
     /**
@@ -63,7 +63,7 @@ public class HoughLine extends NativeObject {
      * @param value the new value
      */
     public void setTheta(double value) {
-        Rosetta.call(563, this, value);
+        Rosetta.call(833, this, value);
     }
 
     /**
@@ -72,7 +72,7 @@ public class HoughLine extends NativeObject {
      * @return the value of the C++ field {@code votes}
      */
     public int getVotes() {
-        return Rosetta.asInt(Rosetta.call(564, this));
+        return Rosetta.asInt(Rosetta.call(834, this));
     }
 
     /**
@@ -81,6 +81,6 @@ public class HoughLine extends NativeObject {
      * @param value the new value
      */
     public void setVotes(int value) {
-        Rosetta.call(565, this, value);
+        Rosetta.call(835, this, value);
     }
 }

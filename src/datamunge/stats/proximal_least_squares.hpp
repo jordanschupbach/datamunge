@@ -1,16 +1,22 @@
 #pragma once
 
 /// @file proximal_least_squares.hpp
-/// @brief Shared preparation and accelerated proximal steps for penalized least squares.
+/// @brief Shared preparation and accelerated proximal steps for penalized least squares
+/// (wrappers over the private C API in proximal_least_squares.h).
 
+#include "proximal_least_squares.h"
+
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/linalg/dense_matrix.hpp>
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <limits>
 #include <numeric>
 #include <stdexcept>
 #include <utility>
+#include <vector>
 
 namespace datamunge::stats::detail {
 
@@ -42,14 +48,14 @@ struct ProximalSolution {
 
 /// @brief Converts a finite working scalar to public precision.
 inline double proximal_output(long double value) {
-    if (!std::isfinite(value) || std::abs(value) > std::numeric_limits<double>::max())
-        throw std::overflow_error("penalized least squares: value exceeds the finite reporting range");
-    return static_cast<double>(value);
+    double out = 0;
+    base::check(datamunge_stats_proximal_output(value, &out));
+    return out;
 }
 
 /// @brief Applies the scalar proximal operation for an absolute-value penalty.
 inline long double soft_threshold(long double value, long double threshold) {
-    return std::copysign(std::max(std::abs(value) - threshold, 0.0L), value);
+    return datamunge_stats_proximal_soft_threshold(value, threshold);
 }
 
 /// @brief Centers a validated design and response and applies normalized case weights.
@@ -58,63 +64,45 @@ inline PenalizedLeastSquares prepare_penalized_least_squares(const linalg::Dense
     const auto n = design.rows(), d = design.cols();
     PenalizedLeastSquares result{linalg::DenseMatrix<long double>(n, d), ProximalVector(n), ProximalVector(d),
                                   ProximalVector(d, 1), 0, 0};
-    ProximalVector weights(n, 1);
-    if (!case_weights.empty()) {
-        const long double largest = std::ranges::max(case_weights);
-        for (std::size_t i = 0; i < n; ++i)
-            weights[i] = case_weights[i] / largest;
-    }
-    const auto total = std::accumulate(weights.begin(), weights.end(), 0.0L);
-    const long double response_origin = response.front();
-    for (std::size_t i = 0; i < n; ++i) {
-        weights[i] /= total;
-        result.intercept += weights[i] * (response[i] - response_origin);
-        for (std::size_t j = 0; j < d; ++j)
-            result.centers[j] += weights[i] * (static_cast<long double>(design(i, j)) - design(0, j));
-    }
-    for (std::size_t i = 0; i < n; ++i) {
-        weights[i] = std::sqrt(weights[i]);
-        result.y[i] = weights[i] * ((response[i] - response_origin) - result.intercept);
-    }
-    result.intercept += response_origin;
-    for (std::size_t j = 0; j < d; ++j) {
-        const long double origin = design(0, j);
-        long double norm = 0;
-        for (std::size_t i = 0; i < n; ++i) {
-            const auto value = weights[i] * ((design(i, j) - origin) - result.centers[j]);
-            result.x(i, j) = value;
-            norm = std::hypot(norm, value);
-        }
-        result.centers[j] += origin;
-        if (standardize && norm > 0) {
-            result.scales[j] = norm;
-            for (std::size_t i = 0; i < n; ++i)
-                result.x(i, j) /= norm;
-            result.curvature = std::max(result.curvature, 1.0L);
-        } else {
-            result.curvature = std::max(result.curvature, norm * norm);
-        }
-    }
-    if (!std::isfinite(result.curvature))
-        throw std::overflow_error("penalized least squares: predictor norm exceeds the working range");
+    base::check(datamunge_stats_proximal_prepare(
+        datamunge_cmat_f64_of(design.data().data(), n, d), response.data(), case_weights.data(), case_weights.size(),
+        standardize, result.x.data().data(), result.y.data(), result.centers.data(), result.scales.data(),
+        &result.intercept, &result.curvature));
     return result;
+}
+
+/// @brief Read-only C view of a prepared problem.
+inline datamunge_stats_ProximalProblem proximal_problem(const PenalizedLeastSquares& problem) {
+    return {problem.x.data().data(), problem.x.rows(), problem.x.cols(), problem.y.data()};
+}
+
+/// @brief C trampoline running a C++ proximal operator on a vector copy of the values.
+template <typename Prox>
+datamunge_status proximal_operator_trampoline(long double* values, std::size_t count, long double curvature,
+                                              void* userdata) {
+    return base::guard([&] {
+        ProximalVector v(values, values + count);
+        (*static_cast<const Prox*>(userdata))(v, curvature);
+        std::copy_n(v.begin(), std::min(count, v.size()), values);
+    });
+}
+
+/// @brief C trampoline running a C++ stopping rule on vector copies.
+template <typename Stationary>
+datamunge_status proximal_stationary_trampoline(const long double* beta, const long double* gradient,
+                                                std::size_t count, bool* done, void* userdata) {
+    return base::guard([&] {
+        const ProximalVector b(beta, beta + count), g(gradient, gradient + count);
+        *done = static_cast<bool>((*static_cast<const Stationary*>(userdata))(b, g));
+    });
 }
 
 /// @brief Evaluates the smooth objective without explicitly forming a feature Gram matrix.
 inline QuadraticEvaluation evaluate_quadratic(const PenalizedLeastSquares& problem, const ProximalVector& beta) {
-    const auto d = beta.size();
-    QuadraticEvaluation result{0, ProximalVector(d)};
-    for (std::size_t i = 0; i < problem.x.rows(); ++i) {
-        long double residual = -problem.y[i];
-        for (std::size_t j = 0; j < d; ++j)
-            residual += problem.x(i, j) * beta[j];
-        result.loss += residual * residual / 2;
-        for (std::size_t j = 0; j < d; ++j)
-            result.gradient[j] += problem.x(i, j) * residual;
-    }
-    if (!std::isfinite(result.loss) ||
-        !std::ranges::all_of(result.gradient, [](long double value) { return std::isfinite(value); }))
-        throw std::overflow_error("penalized least squares: loss or gradient exceeds the working range");
+    QuadraticEvaluation result{0, ProximalVector(beta.size())};
+    const auto view = proximal_problem(problem);
+    base::check(datamunge_stats_proximal_evaluate(&view, beta.data(), beta.size(), &result.loss,
+                                                  result.gradient.data()));
     return result;
 }
 
@@ -123,23 +111,12 @@ inline QuadraticEvaluation evaluate_quadratic(const PenalizedLeastSquares& probl
 template <typename Prox>
 ProximalVector proximal_step(const PenalizedLeastSquares& problem, const ProximalVector& origin,
     const ProximalVector& gradient, long double& curvature, const Prox& prox) {
-    for (int trial = 0; trial < 128 && std::isfinite(curvature); ++trial, curvature *= 2) {
-        ProximalVector candidate(origin.size()), delta(origin.size());
-        for (std::size_t j = 0; j < origin.size(); ++j)
-            candidate[j] = origin[j] - gradient[j] / curvature;
-        prox(candidate, curvature);
-        long double distance = 0;
-        for (std::size_t j = 0; j < origin.size(); ++j) {
-            delta[j] = candidate[j] - origin[j];
-            distance += delta[j] * delta[j];
-        }
-        const auto change = problem.x * delta;
-        const auto actual = std::inner_product(change.begin(), change.end(), change.begin(), 0.0L);
-        if (std::isfinite(actual) && actual <= curvature * distance *
-            (1 + 64 * std::numeric_limits<long double>::epsilon()))
-            return candidate;
-    }
-    throw std::runtime_error("penalized least squares: could not bound quadratic curvature");
+    ProximalVector candidate(origin.size());
+    const auto view = proximal_problem(problem);
+    base::check(datamunge_stats_proximal_step(&view, origin.data(), gradient.data(), origin.size(), &curvature,
+                                              proximal_operator_trampoline<Prox>, const_cast<Prox*>(&prox),
+                                              candidate.data()));
+    return candidate;
 }
 
 /// @brief Accelerates proximal descent with gradient restart and a caller-supplied stopping check.
@@ -155,44 +132,22 @@ ProximalVector proximal_step(const PenalizedLeastSquares& problem, const Proxima
 template <typename Prox, typename Stationary>
 ProximalSolution solve_proximal(const PenalizedLeastSquares& problem, ProximalVector& beta, long double& curvature,
     std::size_t limit, const Prox& prox, const Stationary& stationary) {
-    auto origin = beta;
-    auto state = evaluate_quadratic(problem, beta);
-    long double acceleration = 1;
-    auto done = stationary(beta, state.gradient);
-    std::size_t iterations = 0;
-    while (!done && iterations < limit) {
-        const auto trial = evaluate_quadratic(problem, origin);
-        auto candidate = proximal_step(problem, origin, trial.gradient, curvature, prox);
-        long double restart = 0;
-        for (std::size_t j = 0; j < beta.size(); ++j)
-            restart += (origin[j] - candidate[j]) * (candidate[j] - beta[j]);
-        const auto next = restart > 0 ? 1 : (1 + std::sqrt(1 + 4 * acceleration * acceleration)) / 2;
-        const auto momentum = restart > 0 ? 0 : (acceleration - 1) / next;
-        for (std::size_t j = 0; j < beta.size(); ++j)
-            origin[j] = candidate[j] + momentum * (candidate[j] - beta[j]);
-        acceleration = next;
-        beta = std::move(candidate);
-        state = evaluate_quadratic(problem, beta);
-        done = stationary(beta, state.gradient);
-        ++iterations;
-    }
-    return {std::move(state), iterations, done};
+    ProximalSolution solution{{0, ProximalVector(beta.size())}, 0, false};
+    const auto view = proximal_problem(problem);
+    base::check(datamunge_stats_proximal_solve(
+        &view, beta.data(), beta.size(), &curvature, limit, proximal_operator_trampoline<Prox>,
+        const_cast<Prox*>(&prox), proximal_stationary_trampoline<Stationary>, const_cast<Stationary*>(&stationary),
+        &solution.state.loss, solution.state.gradient.data(), &solution.iterations, &solution.converged));
+    return solution;
 }
 
 /// @brief Predicts using restored coefficients on finite raw predictor rows.
 inline std::vector<double> predict_penalized_least_squares(const linalg::DenseMatrix<double>& design,
     const std::vector<double>& coefficients, double intercept) {
-    const auto finite = [](double value) { return std::isfinite(value); };
-    if (design.cols() != coefficients.size() || !std::isfinite(intercept) ||
-        !std::ranges::all_of(design.data(), finite) || !std::ranges::all_of(coefficients, finite))
-        throw std::invalid_argument("penalized least squares: invalid prediction dimensions or data");
     std::vector<double> result(design.rows());
-    for (std::size_t i = 0; i < design.rows(); ++i) {
-        long double mean = intercept;
-        for (std::size_t j = 0; j < design.cols(); ++j)
-            mean = std::fma(static_cast<long double>(design(i, j)), coefficients[j], mean);
-        result[i] = proximal_output(mean);
-    }
+    base::check(datamunge_stats_proximal_predict(datamunge_cmat_f64_of(design.data().data(), design.rows(),
+                                                                       design.cols()),
+                                                 coefficients.data(), coefficients.size(), intercept, result.data()));
     return result;
 }
 

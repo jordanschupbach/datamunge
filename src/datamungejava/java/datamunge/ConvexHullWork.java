@@ -38,7 +38,7 @@ public class ConvexHullWork extends NativeObject {
     @SuppressWarnings("this-escape")
     public ConvexHullWork() {
         super(RAW);
-        Rosetta.construct(this, ConvexHullWork.class, false, 875);
+        Rosetta.construct(this, ConvexHullWork.class, false, 1150);
     }
 
     /**
@@ -47,7 +47,7 @@ public class ConvexHullWork extends NativeObject {
      * @return the value of the C++ field {@code input_points}
      */
     public long getInputPoints() {
-        return Rosetta.asLong(Rosetta.call(859, this));
+        return Rosetta.asLong(Rosetta.call(1134, this));
     }
 
     /**
@@ -56,7 +56,7 @@ public class ConvexHullWork extends NativeObject {
      * @param value the new value
      */
     public void setInputPoints(long value) {
-        Rosetta.call(860, this, value);
+        Rosetta.call(1135, this, value);
     }
 
     /**
@@ -65,7 +65,7 @@ public class ConvexHullWork extends NativeObject {
      * @return the value of the C++ field {@code distinct_points}
      */
     public long getDistinctPoints() {
-        return Rosetta.asLong(Rosetta.call(861, this));
+        return Rosetta.asLong(Rosetta.call(1136, this));
     }
 
     /**
@@ -74,7 +74,7 @@ public class ConvexHullWork extends NativeObject {
      * @param value the new value
      */
     public void setDistinctPoints(long value) {
-        Rosetta.call(862, this, value);
+        Rosetta.call(1137, this, value);
     }
 
     /**
@@ -83,7 +83,7 @@ public class ConvexHullWork extends NativeObject {
      * @return the value of the C++ field {@code sort_comparisons}
      */
     public long getSortComparisons() {
-        return Rosetta.asLong(Rosetta.call(863, this));
+        return Rosetta.asLong(Rosetta.call(1138, this));
     }
 
     /**
@@ -92,7 +92,7 @@ public class ConvexHullWork extends NativeObject {
      * @param value the new value
      */
     public void setSortComparisons(long value) {
-        Rosetta.call(864, this, value);
+        Rosetta.call(1139, this, value);
     }
 
     /**
@@ -101,7 +101,7 @@ public class ConvexHullWork extends NativeObject {
      * @return the value of the C++ field {@code duplicate_comparisons}
      */
     public long getDuplicateComparisons() {
-        return Rosetta.asLong(Rosetta.call(865, this));
+        return Rosetta.asLong(Rosetta.call(1140, this));
     }
 
     /**
@@ -110,7 +110,7 @@ public class ConvexHullWork extends NativeObject {
      * @param value the new value
      */
     public void setDuplicateComparisons(long value) {
-        Rosetta.call(866, this, value);
+        Rosetta.call(1141, this, value);
     }
 
     /**
@@ -119,7 +119,7 @@ public class ConvexHullWork extends NativeObject {
      * @return the value of the C++ field {@code orientation_tests}
      */
     public long getOrientationTests() {
-        return Rosetta.asLong(Rosetta.call(867, this));
+        return Rosetta.asLong(Rosetta.call(1142, this));
     }
 
     /**
@@ -128,7 +128,7 @@ public class ConvexHullWork extends NativeObject {
      * @param value the new value
      */
     public void setOrientationTests(long value) {
-        Rosetta.call(868, this, value);
+        Rosetta.call(1143, this, value);
     }
 
     /**
@@ -137,7 +137,7 @@ public class ConvexHullWork extends NativeObject {
      * @return the value of the C++ field {@code pushes}
      */
     public long getPushes() {
-        return Rosetta.asLong(Rosetta.call(869, this));
+        return Rosetta.asLong(Rosetta.call(1144, this));
     }
 
     /**
@@ -146,7 +146,7 @@ public class ConvexHullWork extends NativeObject {
      * @param value the new value
      */
     public void setPushes(long value) {
-        Rosetta.call(870, this, value);
+        Rosetta.call(1145, this, value);
     }
 
     /**
@@ -155,7 +155,7 @@ public class ConvexHullWork extends NativeObject {
      * @return the value of the C++ field {@code pops}
      */
     public long getPops() {
-        return Rosetta.asLong(Rosetta.call(871, this));
+        return Rosetta.asLong(Rosetta.call(1146, this));
     }
 
     /**
@@ -164,7 +164,7 @@ public class ConvexHullWork extends NativeObject {
      * @param value the new value
      */
     public void setPops(long value) {
-        Rosetta.call(872, this, value);
+        Rosetta.call(1147, this, value);
     }
 
     /**
@@ -173,7 +173,7 @@ public class ConvexHullWork extends NativeObject {
      * @return the value of the C++ field {@code max_stack}
      */
     public long getMaxStack() {
-        return Rosetta.asLong(Rosetta.call(873, this));
+        return Rosetta.asLong(Rosetta.call(1148, this));
     }
 
     /**
@@ -182,6 +182,6 @@ public class ConvexHullWork extends NativeObject {
      * @param value the new value
      */
     public void setMaxStack(long value) {
-        Rosetta.call(874, this, value);
+        Rosetta.call(1149, this, value);
     }
 }

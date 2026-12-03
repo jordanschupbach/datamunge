@@ -27,7 +27,7 @@ buildPythonPackage rec {
   meta = {
     description = "Python bindings to the datamunge library.";
     homepage = "https://github.com/jordanschupbach/datamunge";
-    license = lib.licenses.unlicense;
+    license = lib.licenses.mit;
   };
   buildInputs = [
     pkg-config

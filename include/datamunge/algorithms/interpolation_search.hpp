@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <datamunge/algorithms/search_result.hpp>
+#include <datamunge/algorithms/interpolation_search.h>
 #include <vector>
 namespace datamunge::algorithms {
 /// @brief Optional complete input count and actual probe-record ceilings.

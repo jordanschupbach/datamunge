@@ -30,7 +30,7 @@ public class CuckooSearch extends NativeObject {
     @SuppressWarnings("this-escape")
     public CuckooSearch() {
         super(RAW);
-        Rosetta.construct(this, CuckooSearch.class, false, 1411);
+        Rosetta.construct(this, CuckooSearch.class, false, 1719);
     }
 
     /**
@@ -43,7 +43,7 @@ public class CuckooSearch extends NativeObject {
     @SuppressWarnings("this-escape")
     public CuckooSearch(CuckooSearchOptions options) {
         super(RAW);
-        Rosetta.construct(this, CuckooSearch.class, false, 1411, options);
+        Rosetta.construct(this, CuckooSearch.class, false, 1719, options);
     }
 
     /**
@@ -60,7 +60,7 @@ public class CuckooSearch extends NativeObject {
      * @return the result
      */
     public double optimize(ArbitraryFunction function, Ref<double[]> coordinates, double[] lowerBound, double[] upperBound) {
-        final Object rosettaResult = Rosetta.call(1409, this, function, coordinates, lowerBound, upperBound);
+        final Object rosettaResult = Rosetta.call(1717, this, function, coordinates, lowerBound, upperBound);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -73,6 +73,6 @@ public class CuckooSearch extends NativeObject {
      * @return The stored options.
      */
     public CuckooSearchOptions options() {
-        return Rosetta.asObject(Rosetta.call(1410, this), CuckooSearchOptions.class);
+        return Rosetta.asObject(Rosetta.call(1718, this), CuckooSearchOptions.class);
     }
 }

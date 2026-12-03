@@ -4,7 +4,8 @@
 \alias{proportion_test_one_sample}
 \title{One-proportion score test with an uncorrected Wilson confidence interval.}
 \usage{
-proportion_test_one_sample(successes, n, p = 0.5, alternative = "TwoSided", correct = TRUE, conf_level = 0.94999999999999996)
+proportion_test_one_sample(successes, n, p = 0.5, alternative = "TwoSided",
+  correct = TRUE, conf_level = 0.95)
 }
 \arguments{
 \item{successes}{\code{integer}. Integer successes in [0,n].}

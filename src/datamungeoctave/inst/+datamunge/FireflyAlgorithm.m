@@ -24,7 +24,7 @@ classdef FireflyAlgorithm < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1487, false, varargin{:});
+      __datamunge__(-2, obj, 1795, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Minimizes `function` within [`lower_bound`, `upper_bound`], updating `coordinates` in place to the best point found, and returns its value. The initial `coordinates` (clamped into bounds) seed one member of the population.
@@ -41,7 +41,7 @@ classdef FireflyAlgorithm < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::optim::FireflyAlgorithm::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1485, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(1793, obj, varargin{:});
     end
     function r = options (obj)
       % options  The options this FireflyAlgorithm was configured with.
@@ -52,7 +52,7 @@ classdef FireflyAlgorithm < datamunge.NativeObject
       %     r  datamunge.FireflyAlgorithmOptions: The stored options.
       %
       %   C++: const FireflyAlgorithmOptions & datamunge::optim::FireflyAlgorithm::options() const
-      r = __datamunge__(1486, obj);
+      r = __datamunge__(1794, obj);
     end
   end
 end

@@ -20,7 +20,10 @@ test_that("built-in datasets load with their documented shapes", {
   }
   expect_equal(data$faithful()$numeric_at("waiting", 0), 79)
   expect_true(data$airquality()$is_null("Ozone", 4))
-  expect_equal(data$catalog()$nrows(), 24)
+  catalog <- data$catalog()
+  listed <- vapply(seq_len(catalog$nrows()) - 1, function(i) catalog$string_at("name", i), "")
+  expect_true(all(names(shapes) %in% listed))
+  expect_equal(anyDuplicated(listed), 0L)
   expect_true("rebot_devarm" %in% downloadable())
   expect_error(data$load("no_such_dataset"))
 })

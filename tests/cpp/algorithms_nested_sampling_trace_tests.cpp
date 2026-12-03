@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <datamunge/algorithms/nested_sampling.hpp>
+#include <datamunge/random/random.h>
 #include <numeric>
 #include <stdexcept>
 using namespace datamunge::algorithms;
@@ -36,9 +37,16 @@ TEST(NestedSamplingTrace, IndependentActualRngWalkMassAndWeightedInformation) {
   auto                  likelihood = [](const std::vector<double>& p) { return -2 * p[0] * p[0]; };
   constexpr std::size_t n = 5, budget = 20, steps = 4;
   auto            t = nested_sampling_trace(likelihood, {-1.}, {1.}, n, budget, 42, steps, {0, 0});
-  std::mt19937_64 rng(42);
-  std::uniform_real_distribution<double> unit(0., 1.);
-  std::normal_distribution<double>       normal(0., 1.);
+  // Draws come from MT19937-64 through the library samplers (uniform01 and Box-Muller normal).
+  datamunge_random_MersenneTwister64 mt;
+  datamunge_random_MersenneTwister64_seed(&mt, 42);
+  auto next = [](void* e, std::uint64_t* o) {
+    *o = datamunge_random_MersenneTwister64_next(static_cast<datamunge_random_MersenneTwister64*>(e));
+    return DATAMUNGE_OK;
+  };
+  datamunge_random_Source rng = datamunge_random_source(next, &mt);
+  auto unit = [](datamunge_random_Source& s) { double u = 0; datamunge_random_uniform01(&s, &u); return u; };
+  auto normal = [](datamunge_random_Source& s) { double u = 0; datamunge_random_normal(&s, &u); return u; };
   std::vector<double>                    live(n), ll(n);
   for (std::size_t i = 0; i < n; ++i) {
     live[i] = -1. + unit(rng) * 2.;

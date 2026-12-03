@@ -2,6 +2,8 @@
 /// @file kdtree.hpp
 /// @brief Deterministic owned planar k-d tree with widened distances and actual nearest-query evidence.
 #include <cstddef>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/geometry/kdtree.h>
 #include <datamunge/geometry/point2d.hpp>
 #include <memory>
 #include <queue>
@@ -180,85 +182,8 @@ class KDTree2D {
   KDNearestTrace nearest_trace(const Point2D& query, std::size_t max_entries = 1000000) const;
 
  private:
-  /// @brief Owned point with original identity during deterministic median partitioning.
-  struct Item {
-    Point2D     point; ///< Original owned coordinates.
-    std::size_t index; ///< Original input identity.
-  };
-  /// @brief Owned balanced node with original point identity and split axis.
-  struct Node {
-    Item                  item;    ///< Actual median coordinate and original identity.
-    int                   axis{0}; ///< Actual split axis0/1.
-    std::unique_ptr<Node> left;    ///< Owned lower ordered half.
-    std::unique_ptr<Node> right;   ///< Owned upper ordered half.
-  };
-  /// @brief Heap entry borrowing one node during one k-nearest query only.
-  struct Entry {
-    long double distance; ///< Actual widened point distance.
-    const Node* node;     ///< Local borrowed node, never returned.
-  };
-  /// @brief Order heap entries nearest-first for a max-heap of the worst retained candidate.
-  struct Compare {
-    /// @brief Compare distance then original identity.
-    /// @param a First local heap entry.
-    /// @param b Second local heap entry.
-    /// @return True when a ranks before b.
-    bool operator()(const Entry& a, const Entry& b) const;
-  };
-  using Heap = std::priority_queue<
-      Entry,
-      std::vector<Entry>,
-      Compare>;                   ///< Local worst-retained-candidate max-heap.
-  std::unique_ptr<Node> root_;    ///< Owned balanced root; null for empty input.
-  std::size_t           size_{0}; ///< Original point count, duplicates included.
-
-  /// @brief Median-partition and own one balanced subtree.
-  /// @param items Mutable owned construction records.
-  /// @param lo Inclusive subtree beginning.
-  /// @param hi Exclusive subtree end.
-  /// @param depth Current depth controlling alternating axis.
-  /// @return Owned subtree or null if empty.
-  /// @throws std::bad_alloc On node allocation failure.
-  static std::unique_ptr<Node>
-  build(std::vector<Item>& items, std::size_t lo, std::size_t hi, std::size_t depth);
-  /// @brief Shared actual nearest traversal, optionally recording operations.
-  /// @param node Borrowed current node, possibly null.
-  /// @param query Finite query.
-  /// @param best Mutable actual incumbent, initially infinite/max sentinel.
-  /// @param trace Optional owned producing trace.
-  /// @param cap Optional actual-record ceiling, zero off.
-  /// @throws std::length_error On recording/work limit.
-  /// @throws std::overflow_error On nonfinite widened distance.
-  /// @throws std::bad_alloc On history allocation failure.
-  static void nearest_recurse(
-      const Node*     node,
-      const Point2D&  query,
-      Entry&          best,
-      KDNearestTrace* trace,
-      std::size_t     cap);
-  /// @brief Shared exact tree schedule for k-nearest widened candidates.
-  /// @param node Borrowed current node.
-  /// @param query Finite query.
-  /// @param k Positive admitted result count.
-  /// @param heap Local worst-retained heap.
-  /// @throws std::overflow_error On nonfinite widened distance.
-  /// @throws std::bad_alloc On heap allocation failure.
-  static void k_recurse(const Node* node, const Point2D& query, std::size_t k, Heap& heap);
-  /// @brief Traverse a finite/infinite-radius query with inclusive plane tests.
-  /// @param node Borrowed current node.
-  /// @param query Finite query.
-  /// @param radius Nonnegative actual radius, possibly infinity.
-  /// @param out Owned output under construction.
-  /// @throws std::overflow_error On nonfinite distance for a finite radius.
-  /// @throws std::bad_alloc On output allocation failure.
-  static void radius_recurse(
-      const Node*           node,
-      const Point2D&        query,
-      long double           radius,
-      std::vector<Point2D>& out);
-  /// @brief Copy actual node coordinates into original input order without rebuilding the tree.
-  /// @param node Borrowed current node.
-  /// @param points Preallocated complete original-index output.
-  static void original_points(const Node* node, std::vector<Point2D>& points);
+  /// @brief Owned C tree (datamunge/geometry/kdtree.h); never null after construction.
+  base::Handle<datamunge_geometry_KDTree2D, datamunge_geometry_KDTree2D_free> tree_;
+  std::size_t size_{0}; ///< Original point count, duplicates included.
 };
 } // namespace datamunge::geometry

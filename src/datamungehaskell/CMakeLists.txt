@@ -8,13 +8,24 @@ project(
 
 include(GNUInstallDirs)
 
-find_package(datamunge CONFIG REQUIRED)
+# The datamunge core, installed (default) or built from source and linked statically
+# (DATAMUNGE_USE_SYSTEM_LIB=OFF); a staged package carries the module in cmake/.
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/cmake/DatamungeBindingCore.cmake")
+  include("${CMAKE_CURRENT_LIST_DIR}/cmake/DatamungeBindingCore.cmake")
+else()
+  include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/DatamungeBindingCore.cmake")
+endif()
 
 # The sources come from Rosetta (just prebuild-haskell, scripts/prebuild_bindings.py haskell):
 # src/datamunge_haskell_wrap*.cpp (the C ABI library) and the GHC modules haskell/Datamunge.hs and
 # haskell/Datamunge/Rosetta.hs beside this file (Haddock), generated from rosetta/bindings.hpp and
 # rosetta/policy.json.
-get_filename_component(DATAMUNGE_SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/.." REALPATH)
+# A staged package (scripts/stage_package.py) carries the generated parts in native/.
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/native")
+  set(DATAMUNGE_SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/native")
+else()
+  get_filename_component(DATAMUNGE_SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/.." REALPATH)
+endif()
 file(GLOB GENERATED_SOURCES CONFIGURE_DEPENDS "${DATAMUNGE_SRC_DIR}/datamunge_haskell_wrap*.cpp")
 if(NOT GENERATED_SOURCES)
   message(FATAL_ERROR "No generated Haskell binding sources in ${DATAMUNGE_SRC_DIR}: run `just prebuild-haskell`")
@@ -63,7 +74,7 @@ add_custom_command(
   OUTPUT "${dist}/stamp"
   COMMAND "${CMAKE_COMMAND}" -E chdir "${CMAKE_CURRENT_LIST_DIR}" "${setup}" configure -v0 "--builddir=${dist}"
           "--with-compiler=${DATAMUNGE_GHC}" "--with-hc-pkg=${DATAMUNGE_GHC_PKG}" "--prefix=${CMAKE_INSTALL_PREFIX}"
-          "--libdir=${package_lib}/haskell" --disable-shared --disable-library-profiling
+          "--libdir=${package_lib}/haskell" --disable-shared --disable-library-profiling --flags=prebuilt
           "--extra-lib-dirs=${package_lib}" "--extra-lib-dirs=$<TARGET_FILE_DIR:datamunge_haskell>"
   COMMAND "${CMAKE_COMMAND}" -E chdir "${CMAKE_CURRENT_LIST_DIR}" "${setup}" build -v0 "--builddir=${dist}"
   COMMAND "${CMAKE_COMMAND}" -E touch "${dist}/stamp"

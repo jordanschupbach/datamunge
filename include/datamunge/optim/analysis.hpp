@@ -1,8 +1,11 @@
 #pragma once
 /// @file analysis.hpp
 /// @brief Reusable objective fixtures and honest callback traces for optimizer experiments.
+#include <datamunge/optim/analysis.h>
+
 #include <cmath>
 #include <cstdint>
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/dstruct/dataframe.hpp>
 #include <datamunge/linalg/dense_matrix.hpp>
 #include <datamunge/optim/function_types.hpp>
@@ -12,6 +15,9 @@
 #include <type_traits>
 /// @brief Callback-based continuous optimization, declared solver controls and diagnostic fixtures.
 namespace datamunge::optim {
+namespace detail {
+struct TraceAccess;
+}  // namespace detail
 /// @brief Owned callback history; events are requests, not accepted iterations.
 /// Value calls include rejected line-search/population proposals. Gradient calls
 /// may be at look-ahead points. Diagnostic sampling after fitting is separate
@@ -24,6 +30,22 @@ namespace datamunge::optim {
 /// @see trace_optimize()
 class OptimizationTrace {
  public:
+  /// @brief An empty trace (no storage is allocated until the first record()).
+  OptimizationTrace() noexcept = default;
+  /// @brief Deep copy of @p other's events.
+  /// @param other Source trace.
+  OptimizationTrace(const OptimizationTrace& other);
+  /// @brief Takes @p other's events, leaving it empty.
+  /// @param other Source trace.
+  OptimizationTrace(OptimizationTrace&& other) noexcept = default;
+  /// @brief Replaces the events with a deep copy of @p other's.
+  /// @param other Source trace.
+  /// @return This trace.
+  OptimizationTrace& operator=(const OptimizationTrace& other);
+  /// @brief Takes @p other's events, leaving it empty.
+  /// @param other Source trace.
+  /// @return This trace.
+  OptimizationTrace& operator=(OptimizationTrace&& other) noexcept = default;
   /// @brief Append one callback and its coordinates without evaluating the objective.
   /// @param kind value, gradient, term_value, term_gradient, hessian, constraints, prox or
   /// residuals.
@@ -44,7 +66,7 @@ class OptimizationTrace {
               double component = NAN);
   /// @brief Total callback requests captured.
   /// @return Number of stored events; no mutation.
-  std::size_t calls() const noexcept { return kinds_.size(); }
+  std::size_t calls() const noexcept { return datamunge_optim_OptimizationTrace_calls(trace_.get()); }
   /// @brief Evaluate captured positions after the run, selecting a callback kind.
   /// Does not alter fitting counts/history. Adds one objective call per selected
   /// position, including trials. It is an explicit diagnostic replay, not free work.
@@ -87,17 +109,10 @@ class OptimizationTrace {
   dstruct::DataFrame counts() const;
 
  private:
-  std::vector<std::string> kinds_;  ///< Callback names in request order.
-  std::vector<std::vector<double>>
-      points_;  ///< Captured owned coordinate vectors.
-  std::vector<double>
-      values_;  ///< Stored objective values, NaN for other request kinds.
-  std::vector<double>
-      norms_;  ///< Available requested gradient norms, otherwise NaN.
-  std::vector<double>
-      components_;  ///< Sampled term indices; NaN on full callbacks.
-  std::vector<double>
-      term_cost_;  ///< Cumulative nominal component-gradient work.
+  /// @brief Owned C trace (kinds, coordinates, values, norms, components, cumulative term
+  /// cost); null while empty.
+  base::Handle<datamunge_optim_OptimizationTrace, datamunge_optim_OptimizationTrace_free> trace_;
+  friend struct detail::TraceAccess;
 };
 /// @brief Result of a recorded optimizer call; no convergence certificate is inferred.
 /// exception is empty on normal return. A nonempty exception retains the last
@@ -387,8 +402,8 @@ class QuadraticObjective : public HessianFunction {
       const std::vector<double>& x) override;
 
  private:
-  std::vector<double> centre_;               ///< Owned unique minimizer.
-  std::vector<std::vector<double>> matrix_;  ///< Owned constant SPD curvature.
+  std::vector<double> centre_;  ///< Owned unique minimizer.
+  std::vector<double> matrix_;  ///< Owned constant SPD curvature, row-major.
 };
 /// @brief Rosenbrock valley (1-x)^2+100*(y-x^2)^2, Rastrigin or a quadratic-plus-sinusoidal bumpy surface.
 /// Rastrigin is 20+sum(x_j^2-10*cos(2*pi*x_j)); their global minima are zero,
@@ -450,7 +465,7 @@ class SmoothBenchmark : public HessianFunction {
       const std::vector<double>& x) override;
 
  private:
-  std::string name_;  ///< Validated benchmark name.
+  datamunge_optim_SmoothBenchmark kind_;  ///< Validated benchmark.
 };
 /// @brief Euclidean projection onto sum(x)=total, with exact KKT control.
 /// The optimum is target-(sum(target)-total)/dimension in every coordinate.
@@ -655,6 +670,20 @@ class LeastSquaresObjective : public DifferentiableSeparableFunction {
   /// @endcode
   LeastSquaresObjective(std::vector<std::vector<double>> design,
                         std::vector<double> response);
+  /// @brief Deep copy of @p other's design and response.
+  /// @param other Source objective.
+  LeastSquaresObjective(const LeastSquaresObjective& other);
+  /// @brief Takes @p other's design and response.
+  /// @param other Source objective, left empty.
+  LeastSquaresObjective(LeastSquaresObjective&& other) noexcept;
+  /// @brief Replaces the data with a deep copy of @p other's.
+  /// @param other Source objective.
+  /// @return This objective.
+  LeastSquaresObjective& operator=(const LeastSquaresObjective& other);
+  /// @brief Takes @p other's design and response.
+  /// @param other Source objective, left empty.
+  /// @return This objective.
+  LeastSquaresObjective& operator=(LeastSquaresObjective&& other) noexcept;
   /// @brief Build a fixed numeric Formula design, including its requested intercept.
   /// Missing rows are omitted jointly; fitting does not scale features implicitly.
   /// @param data Labelled fitting frame.
@@ -739,6 +768,11 @@ class LeastSquaresObjective : public DifferentiableSeparableFunction {
  private:
   std::vector<std::vector<double>> design_;  ///< Owned observation rows.
   std::vector<double> response_;             ///< Owned outcomes.
+  std::vector<const double*> rows_;          ///< Row pointers into design_ for the C kernels.
+  /// @brief C view over design_/response_.
+  /// @return Borrowed view, valid while this object is unchanged.
+  datamunge_optim_LeastSquaresObjective view() const noexcept;
+  friend class L1LeastSquaresObjective;
 };
 /// @brief Mean-loss lasso objective with an exact soft-threshold proximal map.
 /// No hidden standardisation. Unpenalised coefficient zero supports an explicit
@@ -875,7 +909,7 @@ class CurveResidual : public ResidualFunction {
  private:
   std::vector<double> x_;  ///< Owned sample input coordinates.
   std::vector<double> y_;  ///< Owned observed outcomes.
-  std::string model_;      ///< Validated curve family.
+  datamunge_optim_CurveModel model_;  ///< Validated curve family.
 };
 
 /// @brief Make declared noisy curve fixtures, including the original offset-exponential/logistic recipes.

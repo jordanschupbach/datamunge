@@ -8,9 +8,9 @@ A deliberately simplified but honest implementation -- see the real class's own 
 }
 \section{Constructor}{
 
-\code{UMAP$new(data, feature_columns, n_components = 2, n_neighbors = 15, min_dist = 0.10000000000000001, max_iterations = 500, learning_rate = 1.0, negative_sample_rate = 5.0, metric = "euclidean", seed = 42)}
+\code{UMAP$new(data, feature_columns, n_components = 2, n_neighbors = 15, min_dist = 0.1, max_iterations = 500, learning_rate = 1.0, negative_sample_rate = 5.0, metric = "euclidean", seed = 42)}
 
-\code{UMAP$new(data, encoded_feature_columns, n_components = 2, n_neighbors = 15, min_dist = 0.10000000000000001, max_iterations = 500, learning_rate = 1.0, negative_sample_rate = 5.0, metric = "euclidean", seed = 42)}
+\code{UMAP$new(data, encoded_feature_columns, n_components = 2, n_neighbors = 15, min_dist = 0.1, max_iterations = 500, learning_rate = 1.0, negative_sample_rate = 5.0, metric = "euclidean", seed = 42)}
 
 Same as the vector\if{html}{\out{<string>}} constructor, but feature_columns is a single "\if{html}{\out{<count>}}
 col1..."-encoded string -- see KMeans's encoded constructor for why.

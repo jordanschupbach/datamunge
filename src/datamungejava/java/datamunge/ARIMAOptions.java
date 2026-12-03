@@ -28,7 +28,7 @@ public class ARIMAOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public ARIMAOptions() {
         super(RAW);
-        Rosetta.construct(this, ARIMAOptions.class, false, 1942);
+        Rosetta.construct(this, ARIMAOptions.class, false, 2317);
     }
 
     /**
@@ -37,7 +37,7 @@ public class ARIMAOptions extends NativeObject {
      * @return the value of the C++ field {@code p}
      */
     public long getP() {
-        return Rosetta.asLong(Rosetta.call(1918, this));
+        return Rosetta.asLong(Rosetta.call(2293, this));
     }
 
     /**
@@ -46,7 +46,7 @@ public class ARIMAOptions extends NativeObject {
      * @param value the new value
      */
     public void setP(long value) {
-        Rosetta.call(1919, this, value);
+        Rosetta.call(2294, this, value);
     }
 
     /**
@@ -55,7 +55,7 @@ public class ARIMAOptions extends NativeObject {
      * @return the value of the C++ field {@code d}
      */
     public long getD() {
-        return Rosetta.asLong(Rosetta.call(1920, this));
+        return Rosetta.asLong(Rosetta.call(2295, this));
     }
 
     /**
@@ -64,7 +64,7 @@ public class ARIMAOptions extends NativeObject {
      * @param value the new value
      */
     public void setD(long value) {
-        Rosetta.call(1921, this, value);
+        Rosetta.call(2296, this, value);
     }
 
     /**
@@ -73,7 +73,7 @@ public class ARIMAOptions extends NativeObject {
      * @return the value of the C++ field {@code q}
      */
     public long getQ() {
-        return Rosetta.asLong(Rosetta.call(1922, this));
+        return Rosetta.asLong(Rosetta.call(2297, this));
     }
 
     /**
@@ -82,7 +82,7 @@ public class ARIMAOptions extends NativeObject {
      * @param value the new value
      */
     public void setQ(long value) {
-        Rosetta.call(1923, this, value);
+        Rosetta.call(2298, this, value);
     }
 
     /**
@@ -91,7 +91,7 @@ public class ARIMAOptions extends NativeObject {
      * @return the value of the C++ field {@code seasonal_p}
      */
     public long getSeasonalP() {
-        return Rosetta.asLong(Rosetta.call(1924, this));
+        return Rosetta.asLong(Rosetta.call(2299, this));
     }
 
     /**
@@ -100,7 +100,7 @@ public class ARIMAOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeasonalP(long value) {
-        Rosetta.call(1925, this, value);
+        Rosetta.call(2300, this, value);
     }
 
     /**
@@ -109,7 +109,7 @@ public class ARIMAOptions extends NativeObject {
      * @return the value of the C++ field {@code seasonal_d}
      */
     public long getSeasonalD() {
-        return Rosetta.asLong(Rosetta.call(1926, this));
+        return Rosetta.asLong(Rosetta.call(2301, this));
     }
 
     /**
@@ -118,7 +118,7 @@ public class ARIMAOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeasonalD(long value) {
-        Rosetta.call(1927, this, value);
+        Rosetta.call(2302, this, value);
     }
 
     /**
@@ -127,7 +127,7 @@ public class ARIMAOptions extends NativeObject {
      * @return the value of the C++ field {@code seasonal_q}
      */
     public long getSeasonalQ() {
-        return Rosetta.asLong(Rosetta.call(1928, this));
+        return Rosetta.asLong(Rosetta.call(2303, this));
     }
 
     /**
@@ -136,7 +136,7 @@ public class ARIMAOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeasonalQ(long value) {
-        Rosetta.call(1929, this, value);
+        Rosetta.call(2304, this, value);
     }
 
     /**
@@ -145,7 +145,7 @@ public class ARIMAOptions extends NativeObject {
      * @return the value of the C++ field {@code seasonal_period}
      */
     public long getSeasonalPeriod() {
-        return Rosetta.asLong(Rosetta.call(1930, this));
+        return Rosetta.asLong(Rosetta.call(2305, this));
     }
 
     /**
@@ -154,7 +154,7 @@ public class ARIMAOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeasonalPeriod(long value) {
-        Rosetta.call(1931, this, value);
+        Rosetta.call(2306, this, value);
     }
 
     /**
@@ -165,7 +165,7 @@ public class ARIMAOptions extends NativeObject {
      * @return the value of the C++ field {@code include_mean}
      */
     public boolean getIncludeMean() {
-        return Rosetta.asBoolean(Rosetta.call(1932, this));
+        return Rosetta.asBoolean(Rosetta.call(2307, this));
     }
 
     /**
@@ -176,7 +176,7 @@ public class ARIMAOptions extends NativeObject {
      * @param value the new value
      */
     public void setIncludeMean(boolean value) {
-        Rosetta.call(1933, this, value);
+        Rosetta.call(2308, this, value);
     }
 
     /**
@@ -185,7 +185,7 @@ public class ARIMAOptions extends NativeObject {
      * @return the value of the C++ field {@code de_population_size}
      */
     public long getDePopulationSize() {
-        return Rosetta.asLong(Rosetta.call(1934, this));
+        return Rosetta.asLong(Rosetta.call(2309, this));
     }
 
     /**
@@ -194,7 +194,7 @@ public class ARIMAOptions extends NativeObject {
      * @param value the new value
      */
     public void setDePopulationSize(long value) {
-        Rosetta.call(1935, this, value);
+        Rosetta.call(2310, this, value);
     }
 
     /**
@@ -203,7 +203,7 @@ public class ARIMAOptions extends NativeObject {
      * @return the value of the C++ field {@code de_max_generations}
      */
     public long getDeMaxGenerations() {
-        return Rosetta.asLong(Rosetta.call(1936, this));
+        return Rosetta.asLong(Rosetta.call(2311, this));
     }
 
     /**
@@ -212,7 +212,7 @@ public class ARIMAOptions extends NativeObject {
      * @param value the new value
      */
     public void setDeMaxGenerations(long value) {
-        Rosetta.call(1937, this, value);
+        Rosetta.call(2312, this, value);
     }
 
     /**
@@ -221,7 +221,7 @@ public class ARIMAOptions extends NativeObject {
      * @return the value of the C++ field {@code coefficient_bound}
      */
     public double getCoefficientBound() {
-        return Rosetta.asDouble(Rosetta.call(1938, this));
+        return Rosetta.asDouble(Rosetta.call(2313, this));
     }
 
     /**
@@ -230,7 +230,7 @@ public class ARIMAOptions extends NativeObject {
      * @param value the new value
      */
     public void setCoefficientBound(double value) {
-        Rosetta.call(1939, this, value);
+        Rosetta.call(2314, this, value);
     }
 
     /**
@@ -239,7 +239,7 @@ public class ARIMAOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1940, this));
+        return Rosetta.asLong(Rosetta.call(2315, this));
     }
 
     /**
@@ -248,6 +248,6 @@ public class ARIMAOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1941, this, value);
+        Rosetta.call(2316, this, value);
     }
 }

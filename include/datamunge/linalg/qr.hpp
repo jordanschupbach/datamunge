@@ -5,6 +5,7 @@
 ///        least-squares solve built on it.
 
 #include <datamunge/linalg/dense_matrix.hpp>
+#include <datamunge/linalg/decompositions_detail.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -37,6 +38,10 @@ struct QRDecomposition {
     ///        \f$\max(n,m)\,\varepsilon\,\max_i|R_{ii}|\f$.
     /// @return The absolute threshold below which a diagonal entry of R counts as zero.
     [[nodiscard]] T rank_threshold() const {
+        if constexpr (decomp_detail::has_c<T>) {
+            using K = decomp_detail::C<T>;
+            return K::qr_rank_threshold(decomp_detail::cview(Q), decomp_detail::cview(R));
+        }
         const std::size_t k = std::min(Q.rows(), R.cols());
         T big = T{};
         for (std::size_t i = 0; i < k; ++i) big = std::max(big, std::abs(R(i, i)));
@@ -50,6 +55,12 @@ struct QRDecomposition {
     /// @throws std::invalid_argument  If `b.size() != n`.
     /// @throws std::runtime_error     If a diagonal entry of R is at or below rank_threshold().
     std::vector<T> solve(const std::vector<T>& b) const {
+        if constexpr (decomp_detail::has_c<T>) {
+            using K = decomp_detail::C<T>;
+            std::vector<T> x(R.cols());
+            base::check(K::qr_solve(decomp_detail::cview(Q), decomp_detail::cview(R), decomp_detail::cview(b), decomp_detail::view(x)));
+            return x;
+        }
         const std::size_t n = Q.rows();
         const std::size_t m = R.cols();
         if (b.size() != n)
@@ -87,6 +98,12 @@ struct QRDecomposition {
     /// @return The m x r matrix of solutions.
     /// @throws std::invalid_argument  If `B.rows() != n`.
     DenseMatrix<T> solve(const DenseMatrix<T>& B) const {
+        if constexpr (decomp_detail::has_c<T>) {
+            using K = decomp_detail::C<T>;
+            DenseMatrix<T> X(R.cols(), B.cols());
+            base::check(K::qr_solve_matrix(decomp_detail::cview(Q), decomp_detail::cview(R), decomp_detail::cview(B), decomp_detail::view(X)));
+            return X;
+        }
         const std::size_t n   = Q.rows();
         const std::size_t m   = R.cols();
         const std::size_t rhs = B.cols();
@@ -108,6 +125,10 @@ struct QRDecomposition {
     ///             which scales with the size of A.
     /// @return True if A has full column rank to working precision.
     [[nodiscard]] bool is_full_rank(T tol = T{-1}) const {
+        if constexpr (decomp_detail::has_c<T>) {
+            using K = decomp_detail::C<T>;
+            return K::qr_is_full_rank(decomp_detail::cview(Q), decomp_detail::cview(R), tol) != 0;
+        }
         const std::size_t k = std::min(Q.rows(), R.cols());
         if (tol < T{}) tol = rank_threshold();
         for (std::size_t i = 0; i < k; ++i)
@@ -123,6 +144,12 @@ struct QRDecomposition {
     /// @return The m x m upper-triangular matrix \f$R_{1:m,1:m}^{-1}\f$.
     /// @throws std::runtime_error  If R is rank-deficient (see is_full_rank()).
     [[nodiscard]] DenseMatrix<T> r_inverse() const {
+        if constexpr (decomp_detail::has_c<T>) {
+            using K = decomp_detail::C<T>;
+            DenseMatrix<T> Ri(R.cols(), R.cols());
+            base::check(K::qr_r_inverse(decomp_detail::cview(Q), decomp_detail::cview(R), decomp_detail::view(Ri)));
+            return Ri;
+        }
         const std::size_t m = R.cols();
         if (Q.rows() < m || !is_full_rank())
             throw std::runtime_error("QRDecomposition::r_inverse: R is rank-deficient");
@@ -163,6 +190,14 @@ struct QRDecomposition {
 /// @see QRDecomposition, least_squares(), svd()
 template <typename T>
 QRDecomposition<T> qr(const DenseMatrix<T>& A_orig) {
+    if constexpr (decomp_detail::has_c<T>) {
+        using K = decomp_detail::C<T>;
+        QRDecomposition<T> dec;
+        dec.Q = DenseMatrix<T>(A_orig.rows(), A_orig.rows());
+        dec.R = DenseMatrix<T>(A_orig.rows(), A_orig.cols());
+        base::check(K::qr(decomp_detail::cview(A_orig), decomp_detail::view(dec.Q), decomp_detail::view(dec.R)));
+        return dec;
+    }
     const std::size_t n = A_orig.rows();
     const std::size_t m = A_orig.cols();
     if (n < m)

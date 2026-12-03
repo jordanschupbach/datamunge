@@ -3,6 +3,7 @@
 /// @brief Rice power-of-two models using canonical actual Golomb emission and parse histories.
 #include <cstddef>
 #include <datamunge/algorithms/golomb_coding.hpp>
+#include <datamunge/algorithms/rice_coding.h>
 #include <vector>
 /// @brief Canonical integer compression and exact descriptive length studies.
 namespace datamunge::algorithms {

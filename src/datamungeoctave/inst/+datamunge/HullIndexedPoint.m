@@ -29,19 +29,19 @@ classdef HullIndexedPoint < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 858, false, varargin{:});
+      __datamunge__(-2, obj, 1133, false, varargin{:});
     end
     function v = get.point (obj)
-      v = __datamunge__(854, obj);
+      v = __datamunge__(1129, obj);
     end
     function set.point (obj, v)
-      __datamunge__(855, obj, v);
+      __datamunge__(1130, obj, v);
     end
     function v = get.input_index (obj)
-      v = __datamunge__(856, obj);
+      v = __datamunge__(1131, obj);
     end
     function set.input_index (obj, v)
-      __datamunge__(857, obj, v);
+      __datamunge__(1132, obj, v);
     end
   end
 end

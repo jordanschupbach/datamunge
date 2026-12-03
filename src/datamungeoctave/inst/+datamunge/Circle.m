@@ -1,16 +1,22 @@
 classdef Circle < datamunge.NativeObject
-  % Circle  C++ class datamunge::geometry::Circle.
+  % Circle  Owned planar center and nonnegative radius in coordinate units. Storage alone does not validate geometry; checked producers require finiteness.
   %
   %   obj = datamunge.Circle ()
   %
+  %   Example:
+  %     auto c=dm::geometry::min_enclosing_circle({{0,0},{2,0}});
+  %     std::print("{} {}\n",c.center.x,c.radius); // 1 1
+  %
   %   Properties:
-  %     center  datamunge.Point2D
-  %     radius  double
+  %     center  datamunge.Point2D: Owned circle center.
+  %     radius  double: Nonnegative radius for valid native results.
   %
   %   C++: class datamunge::geometry::Circle
+  %
+  %   See also: datamunge.min_enclosing_circle()
   properties (Dependent)
-    center  % datamunge.Point2D (C++ center)
-    radius  % double (C++ radius)
+    center  % Owned circle center.
+    radius  % Nonnegative radius for valid native results.
   end
   methods
     function obj = Circle (varargin)
@@ -23,19 +29,19 @@ classdef Circle < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1139, false, varargin{:});
+      __datamunge__(-2, obj, 1266, false, varargin{:});
     end
     function v = get.center (obj)
-      v = __datamunge__(1135, obj);
+      v = __datamunge__(1262, obj);
     end
     function set.center (obj, v)
-      __datamunge__(1136, obj, v);
+      __datamunge__(1263, obj, v);
     end
     function v = get.radius (obj)
-      v = __datamunge__(1137, obj);
+      v = __datamunge__(1264, obj);
     end
     function set.radius (obj, v)
-      __datamunge__(1138, obj, v);
+      __datamunge__(1265, obj, v);
     end
   end
 end

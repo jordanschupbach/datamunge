@@ -36,7 +36,7 @@ public class LevenbergMarquardtOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public LevenbergMarquardtOptions() {
         super(RAW);
-        Rosetta.construct(this, LevenbergMarquardtOptions.class, false, 1606);
+        Rosetta.construct(this, LevenbergMarquardtOptions.class, false, 1961);
     }
 
     /**
@@ -45,7 +45,7 @@ public class LevenbergMarquardtOptions extends NativeObject {
      * @return the value of the C++ field {@code initial_damping}
      */
     public double getInitialDamping() {
-        return Rosetta.asDouble(Rosetta.call(1600, this));
+        return Rosetta.asDouble(Rosetta.call(1955, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class LevenbergMarquardtOptions extends NativeObject {
      * @param value the new value
      */
     public void setInitialDamping(double value) {
-        Rosetta.call(1601, this, value);
+        Rosetta.call(1956, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class LevenbergMarquardtOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1602, this));
+        return Rosetta.asLong(Rosetta.call(1957, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class LevenbergMarquardtOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1603, this, value);
+        Rosetta.call(1958, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class LevenbergMarquardtOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1604, this));
+        return Rosetta.asDouble(Rosetta.call(1959, this));
     }
 
     /**
@@ -90,6 +90,6 @@ public class LevenbergMarquardtOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1605, this, value);
+        Rosetta.call(1960, this, value);
     }
 }

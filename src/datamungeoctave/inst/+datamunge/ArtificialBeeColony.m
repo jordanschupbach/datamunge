@@ -24,7 +24,7 @@ classdef ArtificialBeeColony < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1286, false, varargin{:});
+      __datamunge__(-2, obj, 1594, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Minimizes `function` within [`lower_bound`, `upper_bound`], updating `coordinates` in place to the best point found, and returns its value. The initial `coordinates` (clamped into bounds) seed one food source.
@@ -41,7 +41,7 @@ classdef ArtificialBeeColony < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::optim::ArtificialBeeColony::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1284, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(1592, obj, varargin{:});
     end
     function r = options (obj)
       % options  The options this ArtificialBeeColony was configured with.
@@ -52,7 +52,7 @@ classdef ArtificialBeeColony < datamunge.NativeObject
       %     r  datamunge.ArtificialBeeColonyOptions: The stored options.
       %
       %   C++: const ArtificialBeeColonyOptions & datamunge::optim::ArtificialBeeColony::options() const
-      r = __datamunge__(1285, obj);
+      r = __datamunge__(1593, obj);
     end
   end
 end

@@ -2,6 +2,7 @@
 /// @file kruskal.hpp
 /// @brief Stable undirected minimum spanning forests with actual union-find work and owned scan history.
 #include <datamunge/algorithms/mst_result.hpp>
+#include <datamunge/algorithms/kruskal.h>
 #include <cstddef>
 #include <vector>
 namespace datamunge::algorithms {

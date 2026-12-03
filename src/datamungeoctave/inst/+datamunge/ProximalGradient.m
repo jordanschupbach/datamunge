@@ -39,7 +39,7 @@ classdef ProximalGradient < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1719, false, varargin{:});
+      __datamunge__(-2, obj, 2096, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run ProximalGradient from the supplied point using the configured finite budget. ISTA update prox(x-step_size*gradient(x),step_size), with gradient of the smooth part only. Stops on coordinate displacement norm. There is no Lipschitz estimation or backtracking; caller chooses a stable rate. The returned objective includes both smooth and nonsmooth parts.
@@ -67,7 +67,7 @@ classdef ProximalGradient < datamunge.NativeObject
       %   C++: double datamunge::optim::ProximalGradient::optimize(ProximalFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.ProximalGradientOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1717, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(2094, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -78,7 +78,7 @@ classdef ProximalGradient < datamunge.NativeObject
       %     r  datamunge.ProximalGradientOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const ProximalGradientOptions & datamunge::optim::ProximalGradient::options() const
-      r = __datamunge__(1718, obj);
+      r = __datamunge__(2095, obj);
     end
   end
 end

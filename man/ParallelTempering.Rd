@@ -18,6 +18,16 @@ Runs num_replicas Metropolis chains simultaneously, each held at its own fixed t
 
 \itemize{
 \item \verb{$optimize(}function\verb{, coordinates)} -> \code{numeric}
+\verb{$optimize(}function\verb{, coordinates, history)} -> \code{numeric}
+
+optimize() that also records every sweep and exchange. The run is identical to
+optimize() with the same options.
+\itemize{
+\item \code{function}: Objective.
+\item \code{coordinates}: Start for every replica; overwritten with the best visited point.
+\item \code{history}: Cleared, then filled.
+\item Returns: The best objective.
+}
 \item \verb{$options()} -> \code{ParallelTemperingOptions}
 
 The options this ParallelTempering was configured with.

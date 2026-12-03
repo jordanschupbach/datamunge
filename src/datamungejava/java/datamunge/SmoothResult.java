@@ -5,14 +5,23 @@ import java.util.*;
 import java.util.function.*;
 
 /**
- * The result of KalmanFilter::smooth(): the forward-pass (filtered, causal) estimates
- * alongside the RTS backward-pass (smoothed, uses the whole sequence) estimates.
- * smoothed.back() always exactly equals filtered.back() (the smoother has no future
- * data at the final step); every earlier smoothed covariance is &lt;= the corresponding
- * filtered covariance (in the positive-semidefinite order) since it incorporates more
- * information.
+ * Owned actual forward-filter and RTS backward-smoothed trajectories.
+ * Equal lengths follow the input sequence. Final smoothed state/covariance equal
+ * final filtered values because no future data remain. In an exact valid linear
+ * Gaussian model, smoothing reduces conditional covariance; it need not reduce
+ * realized error at every time or on every observed sequence. Rounding can impair
+ * symmetry/PSD. No retained input views or prefix replay.
+ *
+ * <p><b>Example</b>
+ *
+ * <pre>{@code
+ * dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{1}},{0},{{1}});
+ * std::print("{}\n",k.smooth({{1},{2}}).smoothed.size()); // 2
+ * }</pre>
  *
  * <p>C++: {@code datamunge::filter::SmoothResult}
+ *
+ * @see "KalmanFilter::smooth"
  */
 public class SmoothResult extends NativeObject {
     /**
@@ -30,42 +39,42 @@ public class SmoothResult extends NativeObject {
     @SuppressWarnings("this-escape")
     public SmoothResult() {
         super(RAW);
-        Rosetta.construct(this, SmoothResult.class, false, 797);
+        Rosetta.construct(this, SmoothResult.class, false, 1067);
     }
 
     /**
-     * C++ field {@code datamunge::filter::SmoothResult::filtered}.
+     * Actual causal posterior states from the forward pass.
      *
      * @return the value of the C++ field {@code filtered}
      */
     public List<KalmanState> getFiltered() {
-        return Rosetta.asList(Rosetta.call(793, this), rosettaV0 -> Rosetta.asObject(rosettaV0, KalmanState.class));
+        return Rosetta.asList(Rosetta.call(1063, this), rosettaV0 -> Rosetta.asObject(rosettaV0, KalmanState.class));
     }
 
     /**
-     * Sets: C++ field {@code datamunge::filter::SmoothResult::filtered}.
+     * Sets: Actual causal posterior states from the forward pass.
      *
      * @param value the new value
      */
     public void setFiltered(List<? extends KalmanState> value) {
-        Rosetta.call(794, this, value);
+        Rosetta.call(1064, this, value);
     }
 
     /**
-     * C++ field {@code datamunge::filter::SmoothResult::smoothed}.
+     * Actual RTS states using the complete sequence.
      *
      * @return the value of the C++ field {@code smoothed}
      */
     public List<KalmanState> getSmoothed() {
-        return Rosetta.asList(Rosetta.call(795, this), rosettaV0 -> Rosetta.asObject(rosettaV0, KalmanState.class));
+        return Rosetta.asList(Rosetta.call(1065, this), rosettaV0 -> Rosetta.asObject(rosettaV0, KalmanState.class));
     }
 
     /**
-     * Sets: C++ field {@code datamunge::filter::SmoothResult::smoothed}.
+     * Sets: Actual RTS states using the complete sequence.
      *
      * @param value the new value
      */
     public void setSmoothed(List<? extends KalmanState> value) {
-        Rosetta.call(796, this, value);
+        Rosetta.call(1066, this, value);
     }
 }

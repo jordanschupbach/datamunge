@@ -10,6 +10,8 @@
 #include <algorithm>
 #include <cctype>
 #include <cstddef>
+#include <datamunge/algorithms/trigram_search.h>
+#include <datamunge/base/bridge.hpp>
 #include <set>
 #include <string>
 #include <utility>
@@ -29,15 +31,13 @@ namespace datamunge::algorithms {
 /// - Actual canonical producer; report derives the recurrence.
 /// @see Related legacy convenience overloads in this header.
 inline std::set<std::string> trigrams(const std::string& s) {
-  std::string t = "  ";
-  for (char c : s)
-    t.push_back(
-        static_cast<char>(
-            (c >= 'A' && c <= 'Z' ? c + ('a' - 'A') : static_cast<unsigned char>(c))));
-  t.push_back(' ');
+  char*       grams = nullptr;
+  std::size_t count = 0;
+  base::check(datamunge_algorithms_trigrams(base::text(s), &grams, &count));
+  base::CBuffer<char>   owned(grams);
   std::set<std::string> out;
-  for (std::size_t i = 0; i + 3 <= t.size(); ++i)
-    out.insert(t.substr(i, 3));
+  for (std::size_t i = 0; i < count; ++i)
+    out.emplace_hint(out.end(), grams + 3 * i, 3);
   return out;
 }
 
@@ -53,15 +53,9 @@ inline std::set<std::string> trigrams(const std::string& s) {
 /// - Actual canonical producer; report derives the recurrence.
 /// @see Related legacy convenience overloads in this header.
 inline double trigram_similarity(const std::string& a, const std::string& b) {
-  const std::set<std::string> A = trigrams(a), B = trigrams(b);
-  if (A.empty() && B.empty())
-    return 1.0;
-  std::size_t inter = 0;
-  for (const auto& g : A)
-    if (B.count(g))
-      ++inter;
-  const std::size_t uni = A.size() + B.size() - inter;
-  return uni == 0 ? 0.0 : static_cast<double>(inter) / static_cast<double>(uni);
+  double out = 0;
+  base::check(datamunge_algorithms_trigram_similarity(base::text(a), base::text(b), &out));
+  return out;
 }
 
 /// @brief Rank candidates by descending trigram Jaccard similarity.
@@ -78,12 +72,17 @@ inline double trigram_similarity(const std::string& a, const std::string& b) {
 inline std::vector<std::pair<double, std::size_t>> trigram_search(
     const std::vector<std::string>& candidates,
     const std::string&              query) {
+  std::vector<datamunge_text> views;
+  views.reserve(candidates.size());
+  for (const auto& c : candidates)
+    views.push_back(base::text(c));
+  std::vector<datamunge_algorithms_TrigramScore> c(candidates.size());
+  base::check(
+      datamunge_algorithms_trigram_search(views.data(), views.size(), base::text(query), c.data()));
   std::vector<std::pair<double, std::size_t>> scored;
-  scored.reserve(candidates.size());
-  for (std::size_t i = 0; i < candidates.size(); ++i)
-    scored.emplace_back(trigram_similarity(candidates[i], query), i);
-  std::stable_sort(
-      scored.begin(), scored.end(), [](const auto& x, const auto& y) { return x.first > y.first; });
+  scored.reserve(c.size());
+  for (const auto& e : c)
+    scored.emplace_back(e.score, e.index);
   return scored;
 }
 

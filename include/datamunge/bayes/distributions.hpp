@@ -4,6 +4,7 @@
 /// @brief Log densities and log mass functions for writing Bayesian models with autodiff.
 
 #include <datamunge/autodiff/tape.hpp>
+#include <datamunge/bayes/distributions.h>
 
 #include <algorithm>
 #include <cmath>
@@ -38,10 +39,7 @@ constexpr double kPi = 3.14159265358979323846; ///< pi, for the log densities.
 /// @param mu Mean.
 /// @param sigma Standard deviation (positive).
 /// @return The log density.
-inline double normal_lpdf(double x, double mu, double sigma) {
-    const double z = (x - mu) / sigma;
-    return -std::log(sigma) - 0.5 * std::log(2.0 * detail::kPi) - 0.5 * z * z;
-}
+inline double normal_lpdf(double x, double mu, double sigma) { return datamunge_bayes_normal_lpdf(x, mu, sigma); }
 /// @brief Normal log density of a parameter-valued random variable, e.g. a prior \f$\mu\sim N(0,5^2)\f$.
 /// @param x Random variable.
 /// @param mu Mean.
@@ -84,10 +82,7 @@ inline autodiff::Var normal_lpdf(double x, const autodiff::Var& mu, double sigma
 /// @param x0 Location.
 /// @param gamma Scale (positive).
 /// @return The log density.
-inline double cauchy_lpdf(double x, double x0, double gamma) {
-    const double z = (x - x0) / gamma;
-    return -std::log(detail::kPi * gamma) - std::log(1.0 + z * z);
-}
+inline double cauchy_lpdf(double x, double x0, double gamma) { return datamunge_bayes_cauchy_lpdf(x, x0, gamma); }
 /// @brief Cauchy log density of a parameter-valued random variable (see the double overload).
 /// @param x Random variable.
 /// @param x0 Location.
@@ -106,7 +101,7 @@ inline autodiff::Var cauchy_lpdf(const autodiff::Var& x, double x0, double gamma
 /// @param mu Location (the median).
 /// @param b Scale (positive); the standard deviation is \f$\sqrt2\,b\f$.
 /// @return The log density.
-inline double laplace_lpdf(double x, double mu, double b) { return -std::log(2.0 * b) - std::abs(x - mu) / b; }
+inline double laplace_lpdf(double x, double mu, double b) { return datamunge_bayes_laplace_lpdf(x, mu, b); }
 /// @brief Laplace log density with a parameter-valued location, as in a regression likelihood.
 /// @param x Observation.
 /// @param mu Location (e.g. a linear predictor).
@@ -122,7 +117,7 @@ inline autodiff::Var laplace_lpdf(double x, const autodiff::Var& mu, double b) {
 /// @param x Value (non-negative).
 /// @param rate Rate \f$\lambda\f$ (positive).
 /// @return The log density.
-inline double exponential_lpdf(double x, double rate) { return std::log(rate) - rate * x; }
+inline double exponential_lpdf(double x, double rate) { return datamunge_bayes_exponential_lpdf(x, rate); }
 /// @brief Exponential log density of a parameter-valued random variable.
 /// @param x Random variable (non-negative).
 /// @param rate Rate (positive).
@@ -136,9 +131,7 @@ inline autodiff::Var exponential_lpdf(const autodiff::Var& x, double rate) { ret
 /// @param shape Shape \f$\alpha\f$ (positive).
 /// @param rate Rate \f$\beta\f$ (positive).
 /// @return The log density.
-inline double gamma_lpdf(double x, double shape, double rate) {
-    return shape * std::log(rate) - std::lgamma(shape) + (shape - 1.0) * std::log(x) - rate * x;
-}
+inline double gamma_lpdf(double x, double shape, double rate) { return datamunge_bayes_gamma_lpdf(x, shape, rate); }
 /// @brief Gamma log density of a parameter-valued random variable.
 /// @param x Random variable (positive).
 /// @param shape Shape (positive).
@@ -156,10 +149,7 @@ inline autodiff::Var gamma_lpdf(const autodiff::Var& x, double shape, double rat
 /// @param alpha First shape (positive).
 /// @param beta Second shape (positive).
 /// @return The log density.
-inline double beta_lpdf(double x, double alpha, double beta) {
-    const double lbeta = std::lgamma(alpha) + std::lgamma(beta) - std::lgamma(alpha + beta);
-    return (alpha - 1.0) * std::log(x) + (beta - 1.0) * std::log(1.0 - x) - lbeta;
-}
+inline double beta_lpdf(double x, double alpha, double beta) { return datamunge_bayes_beta_lpdf(x, alpha, beta); }
 /// @brief Beta log density of a parameter-valued random variable.
 /// @param x Random variable in (0, 1).
 /// @param alpha First shape (positive).
@@ -179,10 +169,7 @@ inline autodiff::Var beta_lpdf(const autodiff::Var& x, double alpha, double beta
 /// @param sigma Scale (positive).
 /// @return The log density.
 inline double student_t_lpdf(double x, double nu, double mu, double sigma) {
-    const double z = (x - mu) / sigma;
-    const double const_term =
-        std::lgamma((nu + 1.0) / 2.0) - std::lgamma(nu / 2.0) - 0.5 * std::log(nu * detail::kPi) - std::log(sigma);
-    return const_term - (nu + 1.0) / 2.0 * std::log(1.0 + z * z / nu);
+    return datamunge_bayes_student_t_lpdf(x, nu, mu, sigma);
 }
 /// @brief Student-t log density of a parameter-valued random variable.
 /// @param x Random variable.
@@ -209,9 +196,7 @@ inline autodiff::Var student_t_lpdf(const autodiff::Var& x, double nu, double mu
 /// @par References
 /// - https://mc-stan.org/docs/functions-reference/real-valued_basic_functions.html
 /// @see bernoulli_logit_lpmf()
-inline double softplus(double x) {
-    return std::max(x, 0.0) + std::log1p(std::exp(-std::abs(x)));
-}
+inline double softplus(double x) { return datamunge_bayes_softplus(x); }
 
 /// @brief Differentiable softplus (same value as the scalar overload).
 /// @param x Real argument on a reverse-mode tape.
@@ -247,7 +232,7 @@ Real log_add_exp(const Real& a, const Real& b) {
     if constexpr (std::is_same_v<Real, autodiff::Var>) {
         return a.value() >= b.value() ? a + softplus(b - a) : b + softplus(a - b);
     } else {
-        return std::max(a, b) + softplus(-std::abs(a - b));
+        return datamunge_bayes_log_add_exp(a, b);
     }
 }
 
@@ -262,9 +247,7 @@ Real log_add_exp(const Real& a, const Real& b) {
 /// @par References
 /// - https://mc-stan.org/docs/functions-reference/binary_distributions.html
 /// @see binomial_logit_lpmf()
-inline double bernoulli_logit_lpmf(double y, double logit_p) {
-    return -y * softplus(-logit_p) - (1.0 - y) * softplus(logit_p);
-}
+inline double bernoulli_logit_lpmf(double y, double logit_p) { return datamunge_bayes_bernoulli_logit_lpmf(y, logit_p); }
 
 /// @brief Differentiable Bernoulli log mass with a finite log-odds predictor.
 /// @param y Outcome, 0 or 1.
@@ -286,9 +269,7 @@ inline autodiff::Var bernoulli_logit_lpmf(double y, const autodiff::Var& logit_p
 /// @param y Count (non-negative integer value).
 /// @param log_rate Log rate \f$\eta\f$.
 /// @return The log probability.
-inline double poisson_log_lpmf(double y, double log_rate) {
-    return y * log_rate - std::exp(log_rate) - std::lgamma(y + 1.0);
-}
+inline double poisson_log_lpmf(double y, double log_rate) { return datamunge_bayes_poisson_log_lpmf(y, log_rate); }
 /// @brief Poisson log mass with a parameter-valued linear predictor, as in Poisson regression.
 /// @param y Count.
 /// @param log_rate Log rate.
@@ -313,6 +294,7 @@ inline autodiff::Var poisson_log_lpmf(double y, const autodiff::Var& log_rate) {
 /// @see bernoulli_logit_lpmf()
 template <detail::LogDensityScalar Real>
 Real binomial_logit_lpmf(double successes, double trials, const Real& logit_p) {
+    if constexpr (std::is_same_v<Real, double>) return datamunge_bayes_binomial_logit_lpmf(successes, trials, logit_p);
     const double failures = trials - successes;
     const double log_choose = std::lgamma(trials + 1.0) - std::lgamma(successes + 1.0) -
                               std::lgamma(failures + 1.0);
@@ -334,6 +316,7 @@ Real binomial_logit_lpmf(double successes, double trials, const Real& logit_p) {
 /// @see poisson_log_lpmf()
 template <detail::LogDensityScalar Real>
 Real neg_binomial_2_log_lpmf(double y, const Real& log_mean, double precision) {
+    if constexpr (std::is_same_v<Real, double>) return datamunge_bayes_neg_binomial_2_log_lpmf(y, log_mean, precision);
     const auto log_ratio = log_mean - std::log(precision);
     const double log_coefficient = std::lgamma(y + precision) - std::lgamma(precision) -
                                    std::lgamma(y + 1.0);
@@ -355,6 +338,7 @@ Real neg_binomial_2_log_lpmf(double y, const Real& log_mean, double precision) {
 /// @see gamma_lpdf()
 template <detail::LogDensityScalar Real>
 Real gamma_log_mean_lpdf(double y, const Real& log_mean, double shape) {
+    if constexpr (std::is_same_v<Real, double>) return datamunge_bayes_gamma_log_mean_lpdf(y, log_mean, shape);
     using std::exp;
     const auto log_scaled_y = std::log(y) - log_mean + std::log(shape);
     return shape * log_scaled_y - exp(log_scaled_y) - std::lgamma(shape) - std::log(y);
@@ -375,6 +359,7 @@ Real gamma_log_mean_lpdf(double y, const Real& log_mean, double shape) {
 /// @see poisson_log_lpmf()
 template <detail::LogDensityScalar Real>
 Real zero_inflated_poisson_log_lpmf(double y, const Real& log_rate, const Real& zero_logit) {
+    if constexpr (std::is_same_v<Real, double>) return datamunge_bayes_zero_inflated_poisson_log_lpmf(y, log_rate, zero_logit);
     if (y != 0.0) {
         return bernoulli_logit_lpmf(0, zero_logit) + poisson_log_lpmf(y, log_rate);
     }

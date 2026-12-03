@@ -36,7 +36,7 @@ public class NelderMeadOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public NelderMeadOptions() {
         super(RAW);
-        Rosetta.construct(this, NelderMeadOptions.class, false, 1624);
+        Rosetta.construct(this, NelderMeadOptions.class, false, 1979);
     }
 
     /**
@@ -45,7 +45,7 @@ public class NelderMeadOptions extends NativeObject {
      * @return the value of the C++ field {@code initial_simplex_scale}
      */
     public double getInitialSimplexScale() {
-        return Rosetta.asDouble(Rosetta.call(1610, this));
+        return Rosetta.asDouble(Rosetta.call(1965, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class NelderMeadOptions extends NativeObject {
      * @param value the new value
      */
     public void setInitialSimplexScale(double value) {
-        Rosetta.call(1611, this, value);
+        Rosetta.call(1966, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class NelderMeadOptions extends NativeObject {
      * @return the value of the C++ field {@code reflection}
      */
     public double getReflection() {
-        return Rosetta.asDouble(Rosetta.call(1612, this));
+        return Rosetta.asDouble(Rosetta.call(1967, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class NelderMeadOptions extends NativeObject {
      * @param value the new value
      */
     public void setReflection(double value) {
-        Rosetta.call(1613, this, value);
+        Rosetta.call(1968, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class NelderMeadOptions extends NativeObject {
      * @return the value of the C++ field {@code expansion}
      */
     public double getExpansion() {
-        return Rosetta.asDouble(Rosetta.call(1614, this));
+        return Rosetta.asDouble(Rosetta.call(1969, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class NelderMeadOptions extends NativeObject {
      * @param value the new value
      */
     public void setExpansion(double value) {
-        Rosetta.call(1615, this, value);
+        Rosetta.call(1970, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class NelderMeadOptions extends NativeObject {
      * @return the value of the C++ field {@code contraction}
      */
     public double getContraction() {
-        return Rosetta.asDouble(Rosetta.call(1616, this));
+        return Rosetta.asDouble(Rosetta.call(1971, this));
     }
 
     /**
@@ -108,7 +108,7 @@ public class NelderMeadOptions extends NativeObject {
      * @param value the new value
      */
     public void setContraction(double value) {
-        Rosetta.call(1617, this, value);
+        Rosetta.call(1972, this, value);
     }
 
     /**
@@ -117,7 +117,7 @@ public class NelderMeadOptions extends NativeObject {
      * @return the value of the C++ field {@code shrink}
      */
     public double getShrink() {
-        return Rosetta.asDouble(Rosetta.call(1618, this));
+        return Rosetta.asDouble(Rosetta.call(1973, this));
     }
 
     /**
@@ -126,7 +126,7 @@ public class NelderMeadOptions extends NativeObject {
      * @param value the new value
      */
     public void setShrink(double value) {
-        Rosetta.call(1619, this, value);
+        Rosetta.call(1974, this, value);
     }
 
     /**
@@ -135,7 +135,7 @@ public class NelderMeadOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1620, this));
+        return Rosetta.asLong(Rosetta.call(1975, this));
     }
 
     /**
@@ -144,7 +144,7 @@ public class NelderMeadOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1621, this, value);
+        Rosetta.call(1976, this, value);
     }
 
     /**
@@ -153,7 +153,7 @@ public class NelderMeadOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1622, this));
+        return Rosetta.asDouble(Rosetta.call(1977, this));
     }
 
     /**
@@ -162,6 +162,6 @@ public class NelderMeadOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1623, this, value);
+        Rosetta.call(1978, this, value);
     }
 }

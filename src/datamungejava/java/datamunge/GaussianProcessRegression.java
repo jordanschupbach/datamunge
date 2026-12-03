@@ -32,7 +32,7 @@ public class GaussianProcessRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public GaussianProcessRegression(DataFrame data, String formula) {
         super(RAW);
-        Rosetta.construct(this, GaussianProcessRegression.class, false, 2733, data, formula);
+        Rosetta.construct(this, GaussianProcessRegression.class, false, 3173, data, formula);
     }
 
     /**
@@ -49,7 +49,7 @@ public class GaussianProcessRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public GaussianProcessRegression(DataFrame data, String formula, double lengthScale) {
         super(RAW);
-        Rosetta.construct(this, GaussianProcessRegression.class, false, 2733, data, formula, lengthScale);
+        Rosetta.construct(this, GaussianProcessRegression.class, false, 3173, data, formula, lengthScale);
     }
 
     /**
@@ -67,7 +67,7 @@ public class GaussianProcessRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public GaussianProcessRegression(DataFrame data, String formula, double lengthScale, double noiseRatio) {
         super(RAW);
-        Rosetta.construct(this, GaussianProcessRegression.class, false, 2733, data, formula, lengthScale, noiseRatio);
+        Rosetta.construct(this, GaussianProcessRegression.class, false, 3173, data, formula, lengthScale, noiseRatio);
     }
 
     /**
@@ -86,7 +86,7 @@ public class GaussianProcessRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public GaussianProcessRegression(DataFrame data, String formula, double lengthScale, double noiseRatio, long nLengthScaleGrid) {
         super(RAW);
-        Rosetta.construct(this, GaussianProcessRegression.class, false, 2733, data, formula, lengthScale, noiseRatio, nLengthScaleGrid);
+        Rosetta.construct(this, GaussianProcessRegression.class, false, 3173, data, formula, lengthScale, noiseRatio, nLengthScaleGrid);
     }
 
     /**
@@ -106,7 +106,7 @@ public class GaussianProcessRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public GaussianProcessRegression(DataFrame data, String formula, double lengthScale, double noiseRatio, long nLengthScaleGrid, long nNoiseGrid) {
         super(RAW);
-        Rosetta.construct(this, GaussianProcessRegression.class, false, 2733, data, formula, lengthScale, noiseRatio, nLengthScaleGrid, nNoiseGrid);
+        Rosetta.construct(this, GaussianProcessRegression.class, false, 3173, data, formula, lengthScale, noiseRatio, nLengthScaleGrid, nNoiseGrid);
     }
 
     /**
@@ -125,7 +125,7 @@ public class GaussianProcessRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public GaussianProcessRegression(DataFrame data, String formula, double lengthScale, double noiseRatio, long nLengthScaleGrid, long nNoiseGrid, boolean standardize) {
         super(RAW);
-        Rosetta.construct(this, GaussianProcessRegression.class, false, 2733, data, formula, lengthScale, noiseRatio, nLengthScaleGrid, nNoiseGrid, standardize);
+        Rosetta.construct(this, GaussianProcessRegression.class, false, 3173, data, formula, lengthScale, noiseRatio, nLengthScaleGrid, nNoiseGrid, standardize);
     }
 
     /**
@@ -136,7 +136,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public List<String> predictorNames() {
-        return Rosetta.asList(Rosetta.call(2712, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(3150, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -147,7 +147,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2713, this));
+        return Rosetta.asLong(Rosetta.call(3151, this));
     }
 
     /**
@@ -158,7 +158,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public double lengthScale() {
-        return Rosetta.asDouble(Rosetta.call(2714, this));
+        return Rosetta.asDouble(Rosetta.call(3152, this));
     }
 
     /**
@@ -169,7 +169,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public double signalVariance() {
-        return Rosetta.asDouble(Rosetta.call(2715, this));
+        return Rosetta.asDouble(Rosetta.call(3153, this));
     }
 
     /**
@@ -180,7 +180,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public double noiseVariance() {
-        return Rosetta.asDouble(Rosetta.call(2716, this));
+        return Rosetta.asDouble(Rosetta.call(3154, this));
     }
 
     /**
@@ -191,7 +191,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public double logMarginalLikelihood() {
-        return Rosetta.asDouble(Rosetta.call(2717, this));
+        return Rosetta.asDouble(Rosetta.call(3155, this));
     }
 
     /**
@@ -202,7 +202,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public boolean lengthScaleWasSelected() {
-        return Rosetta.asBoolean(Rosetta.call(2718, this));
+        return Rosetta.asBoolean(Rosetta.call(3156, this));
     }
 
     /**
@@ -213,7 +213,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public boolean noiseRatioWasSelected() {
-        return Rosetta.asBoolean(Rosetta.call(2719, this));
+        return Rosetta.asBoolean(Rosetta.call(3157, this));
     }
 
     /**
@@ -224,7 +224,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public double[] lengthScaleGrid() {
-        return Rosetta.asDoubles(Rosetta.call(2720, this));
+        return Rosetta.asDoubles(Rosetta.call(3158, this));
     }
 
     /**
@@ -235,7 +235,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public double[] lengthScaleProfileLogLikelihood() {
-        return Rosetta.asDoubles(Rosetta.call(2721, this));
+        return Rosetta.asDoubles(Rosetta.call(3159, this));
     }
 
     /**
@@ -246,7 +246,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public double[] fittedValues() {
-        return Rosetta.asDoubles(Rosetta.call(2722, this));
+        return Rosetta.asDoubles(Rosetta.call(3160, this));
     }
 
     /**
@@ -257,7 +257,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public double rSquared() {
-        return Rosetta.asDouble(Rosetta.call(2723, this));
+        return Rosetta.asDouble(Rosetta.call(3161, this));
     }
 
     /**
@@ -268,7 +268,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public double rmse() {
-        return Rosetta.asDouble(Rosetta.call(2724, this));
+        return Rosetta.asDouble(Rosetta.call(3162, this));
     }
 
     /**
@@ -279,7 +279,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2725, this));
+        return Rosetta.asString(Rosetta.call(3163, this));
     }
 
     /**
@@ -288,7 +288,7 @@ public class GaussianProcessRegression extends NativeObject {
      * <p>C++: {@code void datamunge::GaussianProcessRegression::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2726, this);
+        Rosetta.call(3164, this);
     }
 
     /**
@@ -300,7 +300,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public double[] predict(DataFrame newdata) {
-        return Rosetta.asDoubles(Rosetta.call(2727, this, newdata));
+        return Rosetta.asDoubles(Rosetta.call(3165, this, newdata));
     }
 
     /**
@@ -314,7 +314,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public DataFrame predictFrame(DataFrame newdata) {
-        return Rosetta.asObject(Rosetta.call(2728, this, newdata), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(3166, this, newdata), DataFrame.class);
     }
 
     /**
@@ -329,7 +329,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public DataFrame predictFrame(DataFrame newdata, String intervalKind) {
-        return Rosetta.asObject(Rosetta.call(2728, this, newdata, intervalKind), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(3166, this, newdata, intervalKind), DataFrame.class);
     }
 
     /**
@@ -343,7 +343,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public DataFrame predictFrame(DataFrame newdata, String intervalKind, double level) {
-        return Rosetta.asObject(Rosetta.call(2728, this, newdata, intervalKind, level), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(3166, this, newdata, intervalKind, level), DataFrame.class);
     }
 
     /**
@@ -357,7 +357,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public RPlot plotFit(DataFrame data) {
-        return Rosetta.asObject(Rosetta.call(2729, this, data), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3167, this, data), RPlot.class);
     }
 
     /**
@@ -372,7 +372,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public RPlot plotFit(DataFrame data, long gridResolution) {
-        return Rosetta.asObject(Rosetta.call(2729, this, data, gridResolution), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3167, this, data, gridResolution), RPlot.class);
     }
 
     /**
@@ -386,7 +386,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public RPlot plotFit(DataFrame data, long gridResolution, double level) {
-        return Rosetta.asObject(Rosetta.call(2729, this, data, gridResolution, level), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3167, this, data, gridResolution, level), RPlot.class);
     }
 
     /**
@@ -397,7 +397,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public RPlot plotPredictedVsActual() {
-        return Rosetta.asObject(Rosetta.call(2730, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3168, this), RPlot.class);
     }
 
     /**
@@ -408,7 +408,7 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public RPlot plotResidualsVsFitted() {
-        return Rosetta.asObject(Rosetta.call(2731, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3169, this), RPlot.class);
     }
 
     /**
@@ -419,6 +419,28 @@ public class GaussianProcessRegression extends NativeObject {
      * @return the result
      */
     public RPlot plotLengthScaleProfile() {
-        return Rosetta.asObject(Rosetta.call(2732, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3170, this), RPlot.class);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::GaussianProcessRegression::plot_residuals() const}
+     *
+     * @return The plot.
+     */
+    public RPlot plotResiduals() {
+        return Rosetta.asObject(Rosetta.call(3171, this), RPlot.class);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * <p>C++: {@code datamunge::graphics::RLayout datamunge::GaussianProcessRegression::plot_diagnostics() const}
+     *
+     * @return The layout of the standard figures.
+     */
+    public RLayout plotDiagnostics() {
+        return Rosetta.asObject(Rosetta.call(3172, this), RLayout.class);
     }
 }

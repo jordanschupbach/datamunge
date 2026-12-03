@@ -39,7 +39,7 @@ classdef PSO < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1709, false, varargin{:});
+      __datamunge__(-2, obj, 2086, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run PSO from the supplied point using the configured finite budget. Box-constrained particle swarm with global or ring attraction and constant or linearly decayed inertia. Coordinates seed one clamped particle; returns the best visited feasible point. Stops after more than twenty small-best-improvement iterations or its budget. O(population_size*p) storage; no global-optimality certificate.
@@ -69,7 +69,7 @@ classdef PSO < datamunge.NativeObject
       %   C++: double datamunge::optim::PSO::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.PSOOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1707, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(2084, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -80,7 +80,7 @@ classdef PSO < datamunge.NativeObject
       %     r  datamunge.PSOOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const PSOOptions & datamunge::optim::PSO::options() const
-      r = __datamunge__(1708, obj);
+      r = __datamunge__(2085, obj);
     end
   end
 end

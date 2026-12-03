@@ -4,6 +4,7 @@
 #include <array>
 #include <cstddef>
 #include <datamunge/algorithms/root_result.hpp>
+#include <datamunge/algorithms/muller.h>
 #include <functional>
 #include <string_view>
 #include <vector>

@@ -19,6 +19,8 @@ classdef KNNRegressor < datamunge.NativeObject
   %     predict  C++ datamunge::KNNRegressor::predict.
   %     plot_predicted_vs_actual  C++ datamunge::KNNRegressor::plot_predicted_vs_actual.
   %     plot_residuals_vs_fitted  C++ datamunge::KNNRegressor::plot_residuals_vs_fitted.
+  %     plot_residuals  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  %     plot_diagnostics  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
   %
   %   C++: class datamunge::KNNRegressor
   methods
@@ -44,7 +46,7 @@ classdef KNNRegressor < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2472, false, varargin{:});
+      __datamunge__(-2, obj, 2898, false, varargin{:});
     end
     function r = predictor_names (obj)
       % predictor_names  C++ datamunge::KNNRegressor::predictor_names.
@@ -55,7 +57,7 @@ classdef KNNRegressor < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::KNNRegressor::predictor_names() const
-      r = __datamunge__(2461, obj);
+      r = __datamunge__(2885, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::KNNRegressor::observations.
@@ -66,7 +68,7 @@ classdef KNNRegressor < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::KNNRegressor::observations() const
-      r = __datamunge__(2462, obj);
+      r = __datamunge__(2886, obj);
     end
     function r = k (obj)
       % k  C++ datamunge::KNNRegressor::k.
@@ -77,7 +79,7 @@ classdef KNNRegressor < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::KNNRegressor::k() const
-      r = __datamunge__(2463, obj);
+      r = __datamunge__(2887, obj);
     end
     function r = fitted_values (obj)
       % fitted_values  C++ datamunge::KNNRegressor::fitted_values.
@@ -88,7 +90,7 @@ classdef KNNRegressor < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::KNNRegressor::fitted_values() const
-      r = __datamunge__(2464, obj);
+      r = __datamunge__(2888, obj);
     end
     function r = r_squared (obj)
       % r_squared  C++ datamunge::KNNRegressor::r_squared.
@@ -99,7 +101,7 @@ classdef KNNRegressor < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::KNNRegressor::r_squared() const
-      r = __datamunge__(2465, obj);
+      r = __datamunge__(2889, obj);
     end
     function r = rmse (obj)
       % rmse  C++ datamunge::KNNRegressor::rmse.
@@ -110,7 +112,7 @@ classdef KNNRegressor < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::KNNRegressor::rmse() const
-      r = __datamunge__(2466, obj);
+      r = __datamunge__(2890, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::KNNRegressor::summary.
@@ -121,7 +123,7 @@ classdef KNNRegressor < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::KNNRegressor::summary() const
-      r = __datamunge__(2467, obj);
+      r = __datamunge__(2891, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::KNNRegressor::print_summary.
@@ -129,7 +131,7 @@ classdef KNNRegressor < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::KNNRegressor::print_summary() const
-      __datamunge__(2468, obj);
+      __datamunge__(2892, obj);
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::KNNRegressor::predict.
@@ -143,7 +145,7 @@ classdef KNNRegressor < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::KNNRegressor::predict(const DataFrame & newdata) const
-      r = __datamunge__(2469, obj, newdata);
+      r = __datamunge__(2893, obj, newdata);
     end
     function r = plot_predicted_vs_actual (obj)
       % plot_predicted_vs_actual  C++ datamunge::KNNRegressor::plot_predicted_vs_actual.
@@ -154,7 +156,7 @@ classdef KNNRegressor < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::KNNRegressor::plot_predicted_vs_actual() const
-      r = __datamunge__(2470, obj);
+      r = __datamunge__(2894, obj);
     end
     function r = plot_residuals_vs_fitted (obj)
       % plot_residuals_vs_fitted  C++ datamunge::KNNRegressor::plot_residuals_vs_fitted.
@@ -165,7 +167,29 @@ classdef KNNRegressor < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::KNNRegressor::plot_residuals_vs_fitted() const
-      r = __datamunge__(2471, obj);
+      r = __datamunge__(2895, obj);
+    end
+    function r = plot_residuals (obj)
+      % plot_residuals  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+      %
+      %   r = obj.plot_residuals ()
+      %
+      %   Output:
+      %     r  datamunge.RPlot: The plot.
+      %
+      %   C++: datamunge::graphics::RPlot datamunge::KNNRegressor::plot_residuals() const
+      r = __datamunge__(2896, obj);
+    end
+    function r = plot_diagnostics (obj)
+      % plot_diagnostics  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+      %
+      %   r = obj.plot_diagnostics ()
+      %
+      %   Output:
+      %     r  datamunge.RLayout: The layout of the standard figures.
+      %
+      %   C++: datamunge::graphics::RLayout datamunge::KNNRegressor::plot_diagnostics() const
+      r = __datamunge__(2897, obj);
     end
   end
 end

@@ -2,6 +2,7 @@
 /// @file layout_geometry.hpp
 /// @brief Shared planar point and disk records, retaining graph-layout field layouts.
 #include <cstddef>
+#include <datamunge/algorithms/layout_geometry.h>
 namespace datamunge::algorithms {
 /// @brief Owned planar coordinates shared by graph layouts and polygon rasterization.
 /// Units follow the producer. This plain record does not validate manually assigned
@@ -51,4 +52,9 @@ struct Circle2D {
   Point2D center; ///< Owned planar centre.
   double radius{1.0}; ///< Radius in the same units; plain storage is not validated.
 };
+// The C records (layout_geometry.h) share these layouts, so C ports can exchange them directly.
+static_assert(sizeof(Point2D) == sizeof(datamunge_algorithms_Point2D) &&
+              offsetof(Point2D, y) == offsetof(datamunge_algorithms_Point2D, y));
+static_assert(sizeof(Circle2D) == sizeof(datamunge_algorithms_Circle2D) &&
+              offsetof(Circle2D, radius) == offsetof(datamunge_algorithms_Circle2D, radius));
 }

@@ -41,7 +41,7 @@ public class HyperDual extends NativeObject {
     @SuppressWarnings("this-escape")
     public HyperDual(double value) {
         super(RAW);
-        Rosetta.construct(this, HyperDual.class, false, 2902, value);
+        Rosetta.construct(this, HyperDual.class, false, 3345, value);
     }
 
     /**
@@ -67,7 +67,7 @@ public class HyperDual extends NativeObject {
     @SuppressWarnings("this-escape")
     public HyperDual(double value, double eps1) {
         super(RAW);
-        Rosetta.construct(this, HyperDual.class, false, 2902, value, eps1);
+        Rosetta.construct(this, HyperDual.class, false, 3345, value, eps1);
     }
 
     /**
@@ -94,7 +94,7 @@ public class HyperDual extends NativeObject {
     @SuppressWarnings("this-escape")
     public HyperDual(double value, double eps1, double eps2) {
         super(RAW);
-        Rosetta.construct(this, HyperDual.class, false, 2902, value, eps1, eps2);
+        Rosetta.construct(this, HyperDual.class, false, 3345, value, eps1, eps2);
     }
 
     /**
@@ -120,7 +120,7 @@ public class HyperDual extends NativeObject {
     @SuppressWarnings("this-escape")
     public HyperDual(double value, double eps1, double eps2, double eps1eps2) {
         super(RAW);
-        Rosetta.construct(this, HyperDual.class, false, 2902, value, eps1, eps2, eps1eps2);
+        Rosetta.construct(this, HyperDual.class, false, 3345, value, eps1, eps2, eps1eps2);
     }
 
     /**
@@ -131,7 +131,7 @@ public class HyperDual extends NativeObject {
      * @return the result
      */
     public double value() {
-        return Rosetta.asDouble(Rosetta.call(2881, this));
+        return Rosetta.asDouble(Rosetta.call(3324, this));
     }
 
     /**
@@ -142,7 +142,7 @@ public class HyperDual extends NativeObject {
      * @return the result
      */
     public double eps1() {
-        return Rosetta.asDouble(Rosetta.call(2882, this));
+        return Rosetta.asDouble(Rosetta.call(3325, this));
     }
 
     /**
@@ -153,7 +153,7 @@ public class HyperDual extends NativeObject {
      * @return the result
      */
     public double eps2() {
-        return Rosetta.asDouble(Rosetta.call(2883, this));
+        return Rosetta.asDouble(Rosetta.call(3326, this));
     }
 
     /**
@@ -164,7 +164,7 @@ public class HyperDual extends NativeObject {
      * @return the result
      */
     public double eps1eps2() {
-        return Rosetta.asDouble(Rosetta.call(2884, this));
+        return Rosetta.asDouble(Rosetta.call(3327, this));
     }
 
     /**
@@ -176,7 +176,7 @@ public class HyperDual extends NativeObject {
      * @return A new HyperDual; neither operand changes.
      */
     public HyperDual add(HyperDual other) {
-        return Rosetta.asObject(Rosetta.call(2885, this, other), HyperDual.class);
+        return Rosetta.asObject(Rosetta.call(3328, this, other), HyperDual.class);
     }
 
     /**
@@ -188,7 +188,7 @@ public class HyperDual extends NativeObject {
      * @return A new HyperDual; neither operand changes.
      */
     public HyperDual subtract(HyperDual other) {
-        return Rosetta.asObject(Rosetta.call(2886, this, other), HyperDual.class);
+        return Rosetta.asObject(Rosetta.call(3329, this, other), HyperDual.class);
     }
 
     /**
@@ -200,7 +200,7 @@ public class HyperDual extends NativeObject {
      * @return A new HyperDual; neither operand changes.
      */
     public HyperDual multiply(HyperDual other) {
-        return Rosetta.asObject(Rosetta.call(2887, this, other), HyperDual.class);
+        return Rosetta.asObject(Rosetta.call(3330, this, other), HyperDual.class);
     }
 
     /**
@@ -212,7 +212,7 @@ public class HyperDual extends NativeObject {
      * @return A new HyperDual; neither operand changes.
      */
     public HyperDual divide(HyperDual other) {
-        return Rosetta.asObject(Rosetta.call(2888, this, other), HyperDual.class);
+        return Rosetta.asObject(Rosetta.call(3331, this, other), HyperDual.class);
     }
 
     /**
@@ -223,7 +223,7 @@ public class HyperDual extends NativeObject {
      * @return A new HyperDual.
      */
     public HyperDual negate() {
-        return Rosetta.asObject(Rosetta.call(2889, this), HyperDual.class);
+        return Rosetta.asObject(Rosetta.call(3332, this), HyperDual.class);
     }
 
     /**
@@ -235,7 +235,7 @@ public class HyperDual extends NativeObject {
      * @return A new HyperDual.
      */
     public HyperDual addScalar(double scalar) {
-        return Rosetta.asObject(Rosetta.call(2890, this, scalar), HyperDual.class);
+        return Rosetta.asObject(Rosetta.call(3333, this, scalar), HyperDual.class);
     }
 
     /**
@@ -247,7 +247,7 @@ public class HyperDual extends NativeObject {
      * @return A new HyperDual.
      */
     public HyperDual subtractScalar(double scalar) {
-        return Rosetta.asObject(Rosetta.call(2891, this, scalar), HyperDual.class);
+        return Rosetta.asObject(Rosetta.call(3334, this, scalar), HyperDual.class);
     }
 
     /**
@@ -259,7 +259,7 @@ public class HyperDual extends NativeObject {
      * @return A new HyperDual.
      */
     public HyperDual multiplyScalar(double scalar) {
-        return Rosetta.asObject(Rosetta.call(2892, this, scalar), HyperDual.class);
+        return Rosetta.asObject(Rosetta.call(3335, this, scalar), HyperDual.class);
     }
 
     /**
@@ -271,7 +271,7 @@ public class HyperDual extends NativeObject {
      * @return A new HyperDual.
      */
     public HyperDual divideScalar(double scalar) {
-        return Rosetta.asObject(Rosetta.call(2893, this, scalar), HyperDual.class);
+        return Rosetta.asObject(Rosetta.call(3336, this, scalar), HyperDual.class);
     }
 
     /**
@@ -283,7 +283,7 @@ public class HyperDual extends NativeObject {
      * @return A new HyperDual.
      */
     public HyperDual pow(double exponent) {
-        return Rosetta.asObject(Rosetta.call(2894, this, exponent), HyperDual.class);
+        return Rosetta.asObject(Rosetta.call(3337, this, exponent), HyperDual.class);
     }
 
     /**
@@ -294,7 +294,7 @@ public class HyperDual extends NativeObject {
      * @return A new HyperDual.
      */
     public HyperDual exp() {
-        return Rosetta.asObject(Rosetta.call(2895, this), HyperDual.class);
+        return Rosetta.asObject(Rosetta.call(3338, this), HyperDual.class);
     }
 
     /**
@@ -305,7 +305,7 @@ public class HyperDual extends NativeObject {
      * @return A new HyperDual.
      */
     public HyperDual log() {
-        return Rosetta.asObject(Rosetta.call(2896, this), HyperDual.class);
+        return Rosetta.asObject(Rosetta.call(3339, this), HyperDual.class);
     }
 
     /**
@@ -316,7 +316,7 @@ public class HyperDual extends NativeObject {
      * @return A new HyperDual.
      */
     public HyperDual sqrt() {
-        return Rosetta.asObject(Rosetta.call(2897, this), HyperDual.class);
+        return Rosetta.asObject(Rosetta.call(3340, this), HyperDual.class);
     }
 
     /**
@@ -327,7 +327,7 @@ public class HyperDual extends NativeObject {
      * @return A new HyperDual.
      */
     public HyperDual sin() {
-        return Rosetta.asObject(Rosetta.call(2898, this), HyperDual.class);
+        return Rosetta.asObject(Rosetta.call(3341, this), HyperDual.class);
     }
 
     /**
@@ -338,7 +338,7 @@ public class HyperDual extends NativeObject {
      * @return A new HyperDual.
      */
     public HyperDual cos() {
-        return Rosetta.asObject(Rosetta.call(2899, this), HyperDual.class);
+        return Rosetta.asObject(Rosetta.call(3342, this), HyperDual.class);
     }
 
     /**
@@ -349,7 +349,7 @@ public class HyperDual extends NativeObject {
      * @return A new HyperDual.
      */
     public HyperDual tan() {
-        return Rosetta.asObject(Rosetta.call(2900, this), HyperDual.class);
+        return Rosetta.asObject(Rosetta.call(3343, this), HyperDual.class);
     }
 
     /**
@@ -360,6 +360,6 @@ public class HyperDual extends NativeObject {
      * @return A new HyperDual.
      */
     public HyperDual tanh() {
-        return Rosetta.asObject(Rosetta.call(2901, this), HyperDual.class);
+        return Rosetta.asObject(Rosetta.call(3344, this), HyperDual.class);
     }
 }

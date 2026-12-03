@@ -26,7 +26,7 @@ classdef ImportanceSampling < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 440, false, varargin{:});
+      __datamunge__(-2, obj, 745, false, varargin{:});
     end
     function r = sample (obj, log_target, proposal_mean, proposal_covariance)
       % sample  `log_target` need only be evaluable (optim::ArbitraryFunction), not differentiable. `proposal_covariance` (a plain d x d nested vector, not linalg::DenseMatrix -- matrices never cross the SWIG boundary as DenseMatrix anywhere in this library, only as nested vectors) must be symmetric positive definite.
@@ -42,7 +42,7 @@ classdef ImportanceSampling < datamunge.NativeObject
       %     r  datamunge.ImportanceSamplingResult
       %
       %   C++: ImportanceSamplingResult datamunge::bayes::ImportanceSampling::sample(optim::ArbitraryFunction & log_target, const std::vector<double> & proposal_mean, const std::vector<std::vector<double>> & proposal_covariance) const
-      r = __datamunge__(438, obj, log_target, proposal_mean, proposal_covariance);
+      r = __datamunge__(743, obj, log_target, proposal_mean, proposal_covariance);
     end
     function r = options (obj)
       % options  The options this ImportanceSampling was configured with.
@@ -53,7 +53,7 @@ classdef ImportanceSampling < datamunge.NativeObject
       %     r  datamunge.ImportanceSamplingOptions: The stored options.
       %
       %   C++: const ImportanceSamplingOptions & datamunge::bayes::ImportanceSampling::options() const
-      r = __datamunge__(439, obj);
+      r = __datamunge__(744, obj);
     end
   end
 end

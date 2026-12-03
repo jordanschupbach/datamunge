@@ -1,61 +1,50 @@
 /// @file ternary_search.cpp
-/// @brief Actual checked finite bracket narrowing with explicit callback order.
-#include <cmath>
+/// @brief C++ wrapper over the C bracket narrowing (ternary_search.h).
+#include <datamunge/algorithms/ternary_search.h>
 #include <datamunge/algorithms/ternary_search.hpp>
-#include <limits>
-#include <numeric>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Private invocation-local ternary producer.
 namespace {
-/// @brief Validate and execute actual sampled bracket reductions.
+/// @brief C trampoline calling the borrowed std::function (exceptions held by base::guard).
+datamunge_status trampoline(double x, double* value, void* user) {
+  return base::guard([&] { *value = (*static_cast<const std::function<double(double)>*>(user))(x); });
+}
+/// @brief C entry point type shared by the four variants.
+using Entry = datamunge_status (*)(
+    datamunge_algorithms_TernaryObjective,
+    void*,
+    double,
+    double,
+    const datamunge_algorithms_TernaryOptions*,
+    datamunge_algorithms_TernaryRun*);
+/// @brief Run one C variant and convert its owned result.
 TernaryRun execute(
+    Entry                                entry,
     const std::function<double(double)>& f,
     double                               lo,
     double                               hi,
-    const TernaryOptions&                o,
-    bool                                 maximum,
-    bool                                 capture) {
-  if (!f || !std::isfinite(lo) || !std::isfinite(hi) || lo > hi || !std::isfinite(o.tolerance) ||
-      o.tolerance < 0 || o.max_iterations < 0)
-    throw std::invalid_argument("ternary controls");
+    const TernaryOptions&                o) {
+  const datamunge_algorithms_TernaryOptions co{o.tolerance, o.max_iterations, o.max_records};
+  datamunge_algorithms_TernaryRun           c{};
+  // An empty function is passed as a null callback so the C validation reports it.
+  base::check(entry(f ? trampoline : nullptr, const_cast<std::function<double(double)>*>(&f), lo, hi, &co, &c));
+  struct Guard {
+    datamunge_algorithms_TernaryRun* p;
+    ~Guard() { datamunge_algorithms_TernaryRun_free(p); }
+  } guard{&c};
   TernaryRun r;
-  /// @brief Evaluate the actual borrowed objective and count its invocation.
-  auto value = [&](double x) {
-    if (r.evaluations == std::numeric_limits<std::size_t>::max())
-      throw std::length_error("ternary evaluations");
-    ++r.evaluations;
-    double v = f(x);
-    if (!std::isfinite(v))
-      throw std::domain_error("ternary finite objective");
-    return v;
-  };
-  while (r.result.iterations < o.max_iterations &&
-         (long double)hi - (long double)lo > o.tolerance) {
-    double width = hi - lo;
-    double m1    = std::isfinite(width) ? lo + width / 3 : std::lerp(lo, hi, 1. / 3);
-    double m2    = std::isfinite(width) ? hi - width / 3 : std::lerp(lo, hi, 2. / 3);
-    if (!(m1 > lo && m2 < hi && m1 <= m2)) {
-      r.precision_limited = true;
-      break;
-    }
-    double      v1 = value(m1), v2 = value(m2);
-    bool        left = maximum ? v1 >= v2 : v1 <= v2;
-    TernaryStep step{lo, hi, m1, m2, v1, v2, left, left ? lo : m1, left ? m2 : hi};
-    lo = step.lo_after;
-    hi = step.hi_after;
-    ++r.result.iterations;
-    if (capture) {
-      if (o.max_records && r.steps.size() >= o.max_records)
-        throw std::length_error("ternary history");
-      r.steps.push_back(step);
-    }
+  r.result            = {c.result.x, c.result.value, c.result.iterations};
+  r.lo                = c.lo;
+  r.hi                = c.hi;
+  r.converged         = c.converged;
+  r.precision_limited = c.precision_limited;
+  r.evaluations       = c.evaluations;
+  r.steps.reserve(c.step_count);
+  for (std::size_t k = 0; k < c.step_count; ++k) {
+    const auto& s = c.steps[k];
+    r.steps.push_back({s.lo_before, s.hi_before, s.first, s.second, s.first_value, s.second_value,
+                       s.kept_left, s.lo_after, s.hi_after});
   }
-  r.lo           = lo;
-  r.hi           = hi;
-  r.converged    = (long double)hi - (long double)lo <= o.tolerance;
-  r.result.x     = std::midpoint(lo, hi);
-  r.result.value = value(r.result.x);
   return r;
 }
 } // namespace
@@ -64,14 +53,14 @@ TernaryRun ternary_search_max_run(
     double                               lo,
     double                               hi,
     const TernaryOptions&                options) {
-  return execute(f, lo, hi, options, true, false);
+  return execute(datamunge_algorithms_ternary_search_max_run, f, lo, hi, options);
 }
 TernaryRun ternary_search_max_trace(
     const std::function<double(double)>& f,
     double                               lo,
     double                               hi,
     const TernaryOptions&                options) {
-  return execute(f, lo, hi, options, true, true);
+  return execute(datamunge_algorithms_ternary_search_max_trace, f, lo, hi, options);
 }
 TernaryResult ternary_search_max(
     const std::function<double(double)>& f,
@@ -86,14 +75,14 @@ TernaryRun ternary_search_min_run(
     double                               lo,
     double                               hi,
     const TernaryOptions&                options) {
-  return execute(f, lo, hi, options, false, false);
+  return execute(datamunge_algorithms_ternary_search_min_run, f, lo, hi, options);
 }
 TernaryRun ternary_search_min_trace(
     const std::function<double(double)>& f,
     double                               lo,
     double                               hi,
     const TernaryOptions&                options) {
-  return execute(f, lo, hi, options, false, true);
+  return execute(datamunge_algorithms_ternary_search_min_trace, f, lo, hi, options);
 }
 TernaryResult ternary_search_min(
     const std::function<double(double)>& f,

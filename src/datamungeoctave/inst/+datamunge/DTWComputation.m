@@ -29,19 +29,19 @@ classdef DTWComputation < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1113, false, varargin{:});
+      __datamunge__(-2, obj, 1204, false, varargin{:});
     end
     function v = get.result (obj)
-      v = __datamunge__(1109, obj);
+      v = __datamunge__(1200, obj);
     end
     function set.result (obj, v)
-      __datamunge__(1110, obj, v);
+      __datamunge__(1201, obj, v);
     end
     function v = get.work (obj)
-      v = __datamunge__(1111, obj);
+      v = __datamunge__(1202, obj);
     end
     function set.work (obj, v)
-      __datamunge__(1112, obj, v);
+      __datamunge__(1203, obj, v);
     end
   end
 end

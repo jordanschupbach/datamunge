@@ -1,6 +1,7 @@
 #pragma once
 
 #include <datamunge/linalg/dense_matrix.hpp>
+#include <datamunge/stats/detail/mixed_model_formula.h>
 
 #include <cstddef>
 #include <optional>
@@ -37,6 +38,7 @@ RandomEffectSpec parse_random_effect_rhs(const std::string& rhs);
 
 // Builds Lambda (q x q lower-triangular) from theta's free entries, packed row-major:
 // (0,0), (1,0), (1,1), (2,0), (2,1), (2,2), ...
+// Throws std::invalid_argument if theta has fewer than q(q+1)/2 entries.
 linalg::DenseMatrix<double> build_lambda(const std::vector<double>& theta, std::size_t q);
 
 } // namespace datamunge::stats::detail

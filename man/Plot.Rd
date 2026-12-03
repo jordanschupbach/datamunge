@@ -118,6 +118,20 @@ Base-class form of RPlot::y_limits(): fixes the visible y range.
 \item \code{max_y}: Top edge; must be greater than \code{min_y}.
 \item Returns: This plot, for chaining.
 }
+\item \verb{$aspect(ratio)} -> \code{Plot}
+
+Base-class form of RPlot::aspect(): fixes the ratio of the length of one y unit to
+one x unit.
+\itemize{
+\item \code{ratio}: Positive ratio, or zero to fill the plotting area (the default).
+\item Returns: This plot, for chaining.
+}
+\item \verb{$aspect_ratio()} -> \code{numeric}
+
+Returns the ratio set by aspect(), or zero when the axes are scaled independently.
+\itemize{
+\item Returns: The stored ratio.
+}
 \item \verb{$hide_axes(enabled = TRUE)} -> \code{Plot}
 
 Base-class form of RPlot::hide_axes(): hides or restores axes, ticks, grid, and axis labels.

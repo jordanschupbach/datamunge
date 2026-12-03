@@ -1,10 +1,7 @@
 \name{native-matrices}
-\alias{Mat}
-\alias{SpMat}
-\alias{eval_mat}
+\alias{native-matrices}
 \alias{t.Mat}
 \alias{\%*\%.Mat}
-\alias{solve.Mat}
 \alias{as.matrix.Mat}
 \alias{dim.Mat}
 \alias{print.Mat}
@@ -14,20 +11,14 @@ Double-precision matrices evaluated by the datamunge C++ core. Dense matrices
 use row-major storage; sparse matrices use compressed sparse rows (CSR).
 }
 \usage{
-Mat(x)
-SpMat(x)
-eval_mat(x)
 \method{t}{Mat}(x)
-\method{solve}{Mat}(a, b, ...)
 \method{as.matrix}{Mat}(x, ...)
 \method{dim}{Mat}(x)
 \method{print}{Mat}(x, ...)
 }
 \arguments{
-\item{x}{An R numeric matrix for constructors, or a native matrix expression for methods.}
-\item{a}{A native coefficient matrix.}
-\item{b}{An optional native right-hand-side matrix.}
-\item{...}{Reserved for generic compatibility. The solve method rejects extra arguments.}
+\item{x}{A native matrix expression (see \code{\link{Mat}} and \code{\link{SpMat}}).}
+\item{...}{Reserved for generic compatibility.}
 }
 \details{
 Constructors copy R matrices into owned native storage. Zero entries are omitted

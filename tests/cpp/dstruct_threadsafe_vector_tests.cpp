@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <stdexcept>
 #include <string>
 #include <thread>
 #include <vector>
@@ -131,4 +132,35 @@ TEST(ThreadSafeVector, SnapshotIsSafeWhileWritersAreActive) {
   }
 
   EXPECT_EQ(values.size(), static_cast<std::size_t>(thread_count * values_per_thread));
+}
+
+TEST(ThreadSafeVector, ApplyRethrowsWorkerExceptionsAndStops) {
+  ThreadSafeVector<int> values;
+  for (int i = 0; i < 64; ++i) values.push_back(i);
+  EXPECT_THROW(static_cast<void>(datamunge::dstruct::apply(
+                   values,
+                   [](const int value) {
+                     if (value == 17) throw std::invalid_argument("bad element");
+                     return value;
+                   },
+                   4, 3)),
+               std::invalid_argument);
+}
+
+TEST(ThreadSafeVector, CopyMoveAndAppendKeepElements) {
+  ThreadSafeVector<std::string> values{"a", "b"};
+  values.append(std::vector<std::string>{"c", "d"});
+  ThreadSafeVector<std::string> copy(values);
+  copy.set(0, std::string("z"));
+  ThreadSafeVector<std::string> moved(std::move(copy));
+  EXPECT_TRUE(copy.empty());
+  copy.push_back("still usable");
+  EXPECT_EQ(copy.size(), 1u);
+  EXPECT_EQ(values.snapshot(), (std::vector<std::string>{"a", "b", "c", "d"}));
+  EXPECT_EQ(moved.snapshot(), (std::vector<std::string>{"z", "b", "c", "d"}));
+  values = moved;
+  EXPECT_EQ(values.at(0), "z");
+  values = std::move(moved);
+  EXPECT_TRUE(moved.empty());
+  EXPECT_EQ(values.size(), 4u);
 }

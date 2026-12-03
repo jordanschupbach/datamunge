@@ -22,6 +22,7 @@
 ///
 /// @see RPlot, RLayout, compose.hpp
 
+#include <datamunge/plot/plot.h>
 #include <datamunge/plot/units.hpp>
 
 #include <cstddef>
@@ -45,6 +46,12 @@ class DataFrame;
 ///        functions return. Named `graphics` (after R's package) so that `dm::plot` can be a
 ///        function.
 namespace datamunge::graphics {
+
+#ifndef SWIG
+namespace detail {
+class PlotAccess;
+} // namespace detail
+#endif
 
 /// @brief A plotting color: 8-bit red, green, and blue channels plus an alpha opacity,
 ///        the C++ counterpart of R's `rgb(r, g, b, alpha, maxColorValue = 255)`.
@@ -342,15 +349,12 @@ class Plot {
   ///
   /// @see width(units::Length), height(units::Length), save()
   Plot& dpi(double value) {
-    if (!(std::isfinite(value) && value > 0.0)) {
-      throw std::invalid_argument("dpi: resolution must be finite and positive");
-    }
-    dpi_ = value;
+    base::check(datamunge_plot_PlotSettings_set_dpi(&settings_, value));
     return *this;
   }
   /// @brief The resolution PNG and PDF output is rasterized at (default 96).
   /// @return Dots per inch.
-  [[nodiscard]] double dpi() const noexcept { return dpi_; }
+  [[nodiscard]] double dpi() const noexcept { return settings_.dpi; }
 #endif
   /// @brief Base-class form of RPlot::title(): sets the main heading; empty removes it.
   /// @param value  Heading text (moved into the plot).
@@ -415,7 +419,7 @@ class Plot {
   Plot& aspect(double ratio);
   /// @brief Returns the ratio set by aspect(), or zero when the axes are scaled independently.
   /// @return The stored ratio.
-  double aspect_ratio() const noexcept { return aspect_; }
+  double aspect_ratio() const noexcept { return settings_.aspect; }
   /// @brief Base-class form of RPlot::hide_axes(): hides or restores axes, ticks, grid, and axis labels.
   /// @param enabled  True (the default) hides them.
   /// @return This plot, for chaining.
@@ -472,10 +476,10 @@ class Plot {
 
   /// @brief Returns the canvas width in pixels (default 960).
   /// @return Width set by size().
-  std::size_t width() const noexcept { return width_; }
+  std::size_t width() const noexcept { return settings_.width; }
   /// @brief Returns the canvas height in pixels (default 640).
   /// @return Height set by size().
-  std::size_t height() const noexcept { return height_; }
+  std::size_t height() const noexcept { return settings_.height; }
   /// @brief Borrows the main heading ("datamunge plot" until set) for the lifetime of this plot.
   /// @return The current title; empty when the heading was cleared.
   const std::string& title_text() const noexcept { return title_; }
@@ -493,37 +497,37 @@ class Plot {
   const std::vector<DataSeries>& series() const noexcept { return series_; }
   /// @brief Returns the canvas fill color set by background().
   /// @return The background color (default white `{255, 255, 255}`).
-  RGBA background_color() const noexcept { return background_; }
+  RGBA background_color() const noexcept { return rgba(settings_.background); }
   /// @brief Returns the axis and text color set by axis_color().
   /// @return The axis color (default gray `{55, 65, 81}`).
-  RGBA axes_color() const noexcept { return axis_color_; }
+  RGBA axes_color() const noexcept { return rgba(settings_.axis_color); }
   /// @brief Returns the grid-line color set by grid_color().
   /// @return The grid color (default light gray `{229, 231, 235}`).
-  RGBA major_grid_color() const noexcept { return grid_color_; }
+  RGBA major_grid_color() const noexcept { return rgba(settings_.grid_color); }
   /// @brief Reports whether the background grid is drawn (see show_grid()).
   /// @return True (the default) when the grid is drawn.
-  bool grid_visible() const noexcept { return show_grid_; }
+  bool grid_visible() const noexcept { return settings_.show_grid; }
   /// @brief Reports whether x_limits() fixed the x range.
   /// @return False (the default) while the x range is fitted to the data.
-  bool has_x_limits() const noexcept { return has_x_limits_; }
+  bool has_x_limits() const noexcept { return settings_.has_x_limits; }
   /// @brief Reports whether y_limits() fixed the y range.
   /// @return False (the default) while the y range is fitted to the data.
-  bool has_y_limits() const noexcept { return has_y_limits_; }
+  bool has_y_limits() const noexcept { return settings_.has_y_limits; }
   /// @brief Returns the fixed left x limit; meaningful only when has_x_limits() is true.
   /// @return The stored lower x limit (0 until x_limits() is called).
-  double x_min() const noexcept { return x_min_; }
+  double x_min() const noexcept { return settings_.x_min; }
   /// @brief Returns the fixed right x limit; meaningful only when has_x_limits() is true.
   /// @return The stored upper x limit (1 until x_limits() is called).
-  double x_max() const noexcept { return x_max_; }
+  double x_max() const noexcept { return settings_.x_max; }
   /// @brief Returns the fixed bottom y limit; meaningful only when has_y_limits() is true.
   /// @return The stored lower y limit (0 until y_limits() is called).
-  double y_min() const noexcept { return y_min_; }
+  double y_min() const noexcept { return settings_.y_min; }
   /// @brief Returns the fixed top y limit; meaningful only when has_y_limits() is true.
   /// @return The stored upper y limit (1 until y_limits() is called).
-  double y_max() const noexcept { return y_max_; }
+  double y_max() const noexcept { return settings_.y_max; }
   /// @brief Reports whether hide_axes() suppressed axes, ticks, grid, and axis labels.
   /// @return False (the default) when axes are drawn.
-  bool axes_hidden() const noexcept { return hide_axes_; }
+  bool axes_hidden() const noexcept { return settings_.hide_axes; }
   /// @brief Borrows the custom x tick texts; empty means numeric ticks.
   /// @return Labels set by x_tick_labels() or x_ticks().
   const std::vector<std::string>& x_tick_label_list() const noexcept { return x_tick_labels_; }
@@ -544,25 +548,25 @@ class Plot {
   const std::vector<LegendEntry>& legend_entries() const noexcept { return legend_entries_; }
   /// @brief True once margins() has been called; the renderer then uses the explicit margins.
   /// @return False (the default) while the automatic margins apply.
-  bool has_custom_margins() const noexcept { return has_margins_; }
+  bool has_custom_margins() const noexcept { return settings_.has_margins; }
   /// @brief Returns the left margin in pixels; used only when has_custom_margins() is true.
   /// @return The stored left margin (default 90).
-  double margin_left() const noexcept { return margin_left_; }
+  double margin_left() const noexcept { return settings_.margin_left; }
   /// @brief Returns the right margin in pixels; used only when has_custom_margins() is true.
   /// @return The stored right margin (default 24).
-  double margin_right() const noexcept { return margin_right_; }
+  double margin_right() const noexcept { return settings_.margin_right; }
   /// @brief Returns the top margin in pixels; used only when has_custom_margins() is true.
   /// @return The stored top margin (default 72).
-  double margin_top() const noexcept { return margin_top_; }
+  double margin_top() const noexcept { return settings_.margin_top; }
   /// @brief Returns the bottom margin in pixels; used only when has_custom_margins() is true.
   /// @return The stored bottom margin (default 84).
-  double margin_bottom() const noexcept { return margin_bottom_; }
+  double margin_bottom() const noexcept { return settings_.margin_bottom; }
   /// @brief Returns the tick-label font size set by tick_font_size().
   /// @return Font size in pixels (default 12).
-  double tick_font_px() const noexcept { return tick_font_size_; }
+  double tick_font_px() const noexcept { return settings_.tick_font_size; }
   /// @brief Reports whether pretty_ticks() is on.
   /// @return False (the default) for six evenly spaced numeric ticks.
-  bool pretty_ticks_enabled() const noexcept { return pretty_ticks_; }
+  bool pretty_ticks_enabled() const noexcept { return settings_.pretty_ticks; }
 
   /// @brief Renders the plot as a standalone SVG document and returns it as a string.
   ///
@@ -649,12 +653,14 @@ class Plot {
   ///
   /// The window has toolbar and keyboard zoom/pan (it re-renders from data bounds) and closes
   /// on q or Escape; the function returns only then. The window title is @p title_hint, or
-  /// the plot's title (title_text()) when the hint is empty. Requires a build with X11 support and a reachable `DISPLAY`; use save()
+  /// the plot's title (title_text()) when the hint is empty. libX11 is loaded at run time
+  /// (no build-time X11 dependency); it must be installed, or named by the
+  /// `DATAMUNGE_X11_LIBRARY` environment variable, and `DISPLAY` must be reachable. Use save()
   /// in headless code such as tests and CI.
   ///
   /// @param title_hint  Window title; empty (the default) uses the plot's title.
-  /// @throws std::runtime_error  If X11 support was not compiled in, the display cannot be
-  ///         opened, its visual is unsupported, or the plot has no data series.
+  /// @throws std::runtime_error  If libX11 cannot be loaded, the display cannot be opened,
+  ///         its visual is unsupported, or the plot has no data series.
   ///
   /// @par Example
   /// @code
@@ -683,34 +689,24 @@ class Plot {
   /// @brief RPlot edits series_ directly, e.g. set_col() recolors every stored layer.
   friend class RPlot;
 
-  std::size_t width_{960};                ///< Canvas width in pixels.
-  std::size_t height_{640};               ///< Canvas height in pixels.
-  double      dpi_{96.0};                 ///< PNG/PDF raster resolution in dots per inch.
+#ifndef SWIG
+  /// @brief The C verbs read and write settings, texts and layers through detail::PlotAccess
+  ///        (src/datamunge/plot/detail/builder.hpp).
+  friend class detail::PlotAccess;
+#endif
+
+  /// @brief C++ colour of a C colour record.
+  static constexpr RGBA rgba(const datamunge_plot_RGB& c) noexcept { return RGBA(c.r, c.g, c.b, c.alpha); }
+
+  /// @brief Size, dpi, colours, grid, limits, aspect, hidden axes, margins, tick font and
+  ///        pretty ticks, as the C record the verbs share (defaults as documented above).
+  datamunge_plot_PlotSettings settings_ = DATAMUNGE_PLOT_PLOT_SETTINGS_INIT;
   std::string title_{"datamunge plot"};   ///< Main heading; empty draws none.
 
   /// @brief Optional second heading; empty suppresses the subtitle and its extra margin.
   std::string subtitle_;
   std::string x_label_{"x"};              ///< Horizontal-axis label.
   std::string y_label_{"y"};              ///< Vertical-axis label.
-  RGBA         background_{255, 255, 255}; ///< Canvas fill color.
-  RGBA         axis_color_{55, 65, 81};    ///< Axis lines and default text color.
-  RGBA         grid_color_{229, 231, 235}; ///< Grid-line color.
-  bool        show_grid_{true};           ///< Whether the background grid is drawn.
-  bool        has_x_limits_{false};       ///< True once x_limits() fixed the x range.
-  bool        has_y_limits_{false};       ///< True once y_limits() fixed the y range.
-  bool        hide_axes_{false};          ///< Whether axes, ticks, grid, and axis labels are hidden.
-  double      x_min_{0.0};                ///< Fixed left x limit (used when has_x_limits_).
-  double      x_max_{1.0};                ///< Fixed right x limit (used when has_x_limits_).
-  double      aspect_{0.0};               ///< Length of one y unit over one x unit; zero for none.
-  double      y_min_{0.0};                ///< Fixed bottom y limit (used when has_y_limits_).
-  double      y_max_{1.0};                ///< Fixed top y limit (used when has_y_limits_).
-  bool        has_margins_{false};        ///< True once margins() replaced the automatic margins.
-  double      margin_left_{90.0};         ///< Left margin in pixels (used when has_margins_).
-  double      margin_right_{24.0};        ///< Right margin in pixels (used when has_margins_).
-  double      margin_top_{72.0};          ///< Top margin in pixels (used when has_margins_).
-  double      margin_bottom_{84.0};       ///< Bottom margin in pixels (used when has_margins_).
-  double      tick_font_size_{12.0};      ///< Tick-label font size in pixels.
-  bool        pretty_ticks_{true};  ///< round-valued numeric ticks instead of six even ones
   std::vector<DataSeries>  series_;           ///< Drawn layers, in insertion order.
   std::vector<ABLine>      ablines_;          ///< Reference lines, drawn beneath the layers.
   std::vector<LegendEntry> legend_entries_;   ///< Manual legend rows; empty means automatic.
@@ -3334,7 +3330,7 @@ class RLayout final {
   /// Blocks until the window is closed (q or Escape). Use save() in headless code.
   ///
   /// @param title_hint  Window title; empty (the default) uses title_text().
-  /// @throws std::runtime_error If X11 support was not enabled at build time or no display is
+  /// @throws std::runtime_error If libX11 cannot be loaded at run time or no display is
   ///         available.
   /// @throws std::invalid_argument  If no panel was added.
   ///

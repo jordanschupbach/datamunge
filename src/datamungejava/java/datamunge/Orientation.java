@@ -5,7 +5,14 @@ import java.util.*;
 import java.util.function.*;
 
 /**
- * C++ enumeration {@code datamunge::geometry::Orientation}.
+ * Exact orientation of three stored finite binary64 points.
+ *
+ * <p><b>Example</b>
+ *
+ * <pre>{@code
+ * const auto value=dm::geometry::Orientation::Collinear;
+ * std::print("{}\n",static_cast<int>(value)); // 0
+ * }</pre>
  */
 public enum Orientation implements NativeEnum {
     /** C++ {@code Collinear} (0). */

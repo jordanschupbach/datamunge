@@ -27,7 +27,7 @@ public class EqualityConstrainedFunction extends DifferentiableFunction {
     @SuppressWarnings("this-escape")
     protected EqualityConstrainedFunction() {
         super(RAW);
-        Rosetta.construct(this, EqualityConstrainedFunction.class, true, 373);
+        Rosetta.construct(this, EqualityConstrainedFunction.class, true, 394);
     }
 
     /**
@@ -39,7 +39,7 @@ public class EqualityConstrainedFunction extends DifferentiableFunction {
      * @return the result
      */
     public double[] constraints(double[] coordinates) {
-        return Rosetta.asDoubles(Rosetta.call(371, this, coordinates));
+        return Rosetta.asDoubles(Rosetta.call(392, this, coordinates));
     }
 
     /**
@@ -51,6 +51,6 @@ public class EqualityConstrainedFunction extends DifferentiableFunction {
      * @return the result
      */
     public List<double[]> constraintJacobian(double[] coordinates) {
-        return Rosetta.asList(Rosetta.call(372, this, coordinates), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+        return Rosetta.asList(Rosetta.call(393, this, coordinates), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
     }
 }

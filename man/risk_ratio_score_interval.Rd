@@ -4,7 +4,7 @@
 \alias{risk_ratio_score_interval}
 \title{Inverts the uncorrected Koopman two-binomial score test for a risk ratio.}
 \usage{
-risk_ratio_score_interval(successes1, n1, successes2, n2, confidence_level = 0.94999999999999996)
+risk_ratio_score_interval(successes1, n1, successes2, n2, confidence_level = 0.95)
 }
 \arguments{
 \item{successes1}{\code{integer}. Successes in the first sample, from zero to n1.}

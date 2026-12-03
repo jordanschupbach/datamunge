@@ -61,7 +61,8 @@ this avoids following the development checkout’s cyclic Node/direnv symlinks.
 The archive contains generated wrappers; recipients do not need SWIG or Python.
 `src/Makevars` uses R's normal compile/link rules rather than recursively calling
 `R CMD SHLIB`. `src/Makevars.win` supplies the corresponding Rtools build rules.
-Self-contained builds avoid mandatory X11; plotting to files remains available.
+No build links X11: the interactive viewer (`show()`) loads libX11 at run time
+and reports an error if it is absent; plotting to files always works.
 macOS uses Accelerate; other systems use portable kernels.
 
 ## Shared core builds and regeneration
@@ -206,3 +207,48 @@ examples in `examples/<lang>`, a dev shell `nix develop .#<lang>`, a package `.#
 Swift comes from a second nixpkgs revision (the flake input `nixpkgs-swift`), because the main revision has no
 cached Swift toolchain. The dev shells export the `MEP_<LANG>_PATH` variables, so mep's language servers show
 the generated documentation on hover.
+
+## Installing as a package
+
+Every binding installs through its ecosystem's own tool (plans/native-packaging.md). The packages
+link the installed datamunge core, found through `pkg-config datamunge`. With
+`DATAMUNGE_USE_SYSTEM_LIB=0` and `DATAMUNGE_SOURCE_DIR=<checkout>`, the core is built from source and
+linked in instead. Python and R always build it in, unless `DATAMUNGE_USE_SYSTEM_LIB=1`. Ecosystems
+whose build tool cannot run CMake support only the installed core; their rows say "system".
+
+`just verify-install-<lang> [system|bundled] [1]` installs a staged package from a scratch directory
+and runs a smoke program. With `1` it also runs the registry's dry-run validation, and nothing is
+published. `scripts/stage_package.py <lang> <dir>` produces the self-contained package directory the
+tool consumes. `just nix-check-install [<lang>]` builds the Nix derivations under `nix/native`, which
+use the ecosystem's nixpkgs builder, and a consumer of each. `overlays.default` places those packages
+in their nixpkgs sets.
+
+| Language | Native install | Manifest | Registry dry run | Nix (`nix/native`) |
+|---|---|---|---|---|
+| Python | `pip install` | `pyproject.toml`, `setup.py` | `python -m build` + `twine check` | `buildPythonPackage` |
+| R | `R CMD INSTALL` | `DESCRIPTION` | `R CMD check --as-cran` | `buildRPackage` |
+| JavaScript | `npm install` | `package.json`, `binding.gyp` | `npm publish --dry-run` | `buildNpmPackage` |
+| Rust | `cargo add` | `src/datamungerust/datamunge/Cargo.toml` | `cargo package` | `buildRustPackage` (consumer) |
+| C# / VB | `dotnet add package` | `Datamunge.csproj` / `Datamunge.vbproj` | `dotnet pack` + package validation | `dotnet pack` derivation |
+| Java | Maven dependency | `src/datamungejava/pom.xml` | Central requirements (`mvn install`) | `buildMavenPackage` |
+| Go | `go get` (system) | `src/datamungego/go/datamunge/go.mod` | `go vet` + `go mod verify` | `buildGoModule` |
+| Ruby | `gem install` | `datamunge.gemspec`, `ext/datamunge/extconf.rb` | `gem build` (no warnings) | `buildRubyGem` |
+| Perl | `cpanm` / `perl Makefile.PL` | `Makefile.PL` | `make distcheck` | `buildPerlPackage` |
+| Lua | `luarocks install` | `datamunge-0.0.1-1.rockspec` | `luarocks lint` + `pack` | `buildLuarocksPackage` |
+| PHP | `composer require` | `composer.json` (+ `vendor/bin/datamunge-build-native`) | `composer validate --strict` | `composer archive` derivation |
+| Julia | `Pkg.add` | `Project.toml`, `deps/build.jl` | General-registry rules | `deps/build.jl` derivation |
+| Haskell | `cabal install` (system) | `datamunge.cabal` | `cabal check` | `callCabal2nix` |
+| OCaml | `opam install` / dune | `datamunge.opam`, `dune-project` | `opam lint` | `buildDunePackage` |
+| Swift | SwiftPM dependency (system) | `Package.swift` | `swift package describe` | SwiftPM consumer |
+| Dart | `dart pub add` | `pubspec.yaml`, `hook/build.dart` | `dart pub publish --dry-run` | `buildDartApplication` (consumer) |
+| D | `dub add` | `dub.json` | dub.json fields + `dub describe` | `buildDubPackage` |
+| Octave | `pkg install` | `DESCRIPTION`, `src/Makefile` | Octave Packages fields | `buildOctavePackage` |
+| Prolog | `pack_install` | `pack.pl` | pack metadata | `pack_install` derivation |
+| Common Lisp | ASDF / Quicklisp | `datamunge.asd` | system metadata | `sbcl.buildASDFSystem` |
+| Ada | `alr with` | `alire.toml`, `datamunge.gpr` | `alr show` + index fields | gprbuild derivation |
+| Fortran | fpm dependency (system) | `fpm.toml` | fpm.toml fields + build | fpm derivation |
+| Pascal | `fppkg` / `fpmake install` | `fpmake.pp` | `fpmake archive` | fpmake derivation |
+| Guile | Guix (`guix build -f guix.scm`) | `guix.scm` | `guix repl` evaluation | CMake derivation |
+| Objective-C | GNUstep-make `make install` | `GNUmakefile` | (no registry) | GNUstep-make derivation |
+| Tcl, COBOL, APL | CMake install of the source release | `CMakeLists.txt` | (no registry) | CMake derivations |
+| C++ | CMake `find_package` / pkg-config | `datamungeConfig.cmake`, `datamunge.pc` | (no registry) | `nix/datamunge.nix` |

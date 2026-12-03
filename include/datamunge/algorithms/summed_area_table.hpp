@@ -172,6 +172,7 @@ class SummedAreaTable {
   std::size_t                      cols_{}; ///< Complete input columns.
   std::vector<std::vector<double>> s_;      ///< Owned(rows+1) by(cols+1) actual prefix table.
   std::vector<SummedAreaStep>      steps_;  ///< Optional owned actual build states.
+  std::vector<double> flat_; ///< Row-major copy of s_ read by the C queries (summed_area_table.h).
 };
 /// @brief Generate the retained6 by6 row-major1..36 fixture.
 /// Owned integer-valued double grid; no shared state.

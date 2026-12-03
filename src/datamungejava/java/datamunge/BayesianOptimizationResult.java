@@ -25,7 +25,7 @@ public class BayesianOptimizationResult extends NativeObject {
     @SuppressWarnings("this-escape")
     public BayesianOptimizationResult() {
         super(RAW);
-        Rosetta.construct(this, BayesianOptimizationResult.class, false, 1327);
+        Rosetta.construct(this, BayesianOptimizationResult.class, false, 1635);
     }
 
     /**
@@ -34,7 +34,7 @@ public class BayesianOptimizationResult extends NativeObject {
      * @return the value of the C++ field {@code best_point}
      */
     public double[] getBestPoint() {
-        return Rosetta.asDoubles(Rosetta.call(1315, this));
+        return Rosetta.asDoubles(Rosetta.call(1623, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class BayesianOptimizationResult extends NativeObject {
      * @param value the new value
      */
     public void setBestPoint(double[] value) {
-        Rosetta.call(1316, this, value);
+        Rosetta.call(1624, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class BayesianOptimizationResult extends NativeObject {
      * @return the value of the C++ field {@code best_value}
      */
     public double getBestValue() {
-        return Rosetta.asDouble(Rosetta.call(1317, this));
+        return Rosetta.asDouble(Rosetta.call(1625, this));
     }
 
     /**
@@ -61,7 +61,7 @@ public class BayesianOptimizationResult extends NativeObject {
      * @param value the new value
      */
     public void setBestValue(double value) {
-        Rosetta.call(1318, this, value);
+        Rosetta.call(1626, this, value);
     }
 
     /**
@@ -70,7 +70,7 @@ public class BayesianOptimizationResult extends NativeObject {
      * @return the value of the C++ field {@code points}
      */
     public List<double[]> getPoints() {
-        return Rosetta.asList(Rosetta.call(1319, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+        return Rosetta.asList(Rosetta.call(1627, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
     }
 
     /**
@@ -79,7 +79,7 @@ public class BayesianOptimizationResult extends NativeObject {
      * @param value the new value
      */
     public void setPoints(List<double[]> value) {
-        Rosetta.call(1320, this, value);
+        Rosetta.call(1628, this, value);
     }
 
     /**
@@ -88,7 +88,7 @@ public class BayesianOptimizationResult extends NativeObject {
      * @return the value of the C++ field {@code values}
      */
     public double[] getValues() {
-        return Rosetta.asDoubles(Rosetta.call(1321, this));
+        return Rosetta.asDoubles(Rosetta.call(1629, this));
     }
 
     /**
@@ -97,7 +97,7 @@ public class BayesianOptimizationResult extends NativeObject {
      * @param value the new value
      */
     public void setValues(double[] value) {
-        Rosetta.call(1322, this, value);
+        Rosetta.call(1630, this, value);
     }
 
     /**
@@ -106,7 +106,7 @@ public class BayesianOptimizationResult extends NativeObject {
      * @return the value of the C++ field {@code best_values}
      */
     public double[] getBestValues() {
-        return Rosetta.asDoubles(Rosetta.call(1323, this));
+        return Rosetta.asDoubles(Rosetta.call(1631, this));
     }
 
     /**
@@ -115,7 +115,7 @@ public class BayesianOptimizationResult extends NativeObject {
      * @param value the new value
      */
     public void setBestValues(double[] value) {
-        Rosetta.call(1324, this, value);
+        Rosetta.call(1632, this, value);
     }
 
     /**
@@ -124,7 +124,7 @@ public class BayesianOptimizationResult extends NativeObject {
      * @return the value of the C++ field {@code acquisition_values}
      */
     public double[] getAcquisitionValues() {
-        return Rosetta.asDoubles(Rosetta.call(1325, this));
+        return Rosetta.asDoubles(Rosetta.call(1633, this));
     }
 
     /**
@@ -133,6 +133,6 @@ public class BayesianOptimizationResult extends NativeObject {
      * @param value the new value
      */
     public void setAcquisitionValues(double[] value) {
-        Rosetta.call(1326, this, value);
+        Rosetta.call(1634, this, value);
     }
 }

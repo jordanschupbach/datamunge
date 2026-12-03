@@ -25,7 +25,7 @@ public class RWMResult extends NativeObject {
     @SuppressWarnings("this-escape")
     public RWMResult() {
         super(RAW);
-        Rosetta.construct(this, RWMResult.class, false, 507);
+        Rosetta.construct(this, RWMResult.class, false, 777);
     }
 
     /**
@@ -34,7 +34,7 @@ public class RWMResult extends NativeObject {
      * @return the value of the C++ field {@code samples}
      */
     public List<double[]> getSamples() {
-        return Rosetta.asList(Rosetta.call(499, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+        return Rosetta.asList(Rosetta.call(769, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
     }
 
     /**
@@ -43,7 +43,7 @@ public class RWMResult extends NativeObject {
      * @param value the new value
      */
     public void setSamples(List<double[]> value) {
-        Rosetta.call(500, this, value);
+        Rosetta.call(770, this, value);
     }
 
     /**
@@ -53,7 +53,7 @@ public class RWMResult extends NativeObject {
      * @return the value of the C++ field {@code accept_rate}
      */
     public double getAcceptRate() {
-        return Rosetta.asDouble(Rosetta.call(501, this));
+        return Rosetta.asDouble(Rosetta.call(771, this));
     }
 
     /**
@@ -63,7 +63,7 @@ public class RWMResult extends NativeObject {
      * @param value the new value
      */
     public void setAcceptRate(double value) {
-        Rosetta.call(502, this, value);
+        Rosetta.call(772, this, value);
     }
 
     /**
@@ -72,7 +72,7 @@ public class RWMResult extends NativeObject {
      * @return the value of the C++ field {@code final_step_size}
      */
     public double getFinalStepSize() {
-        return Rosetta.asDouble(Rosetta.call(503, this));
+        return Rosetta.asDouble(Rosetta.call(773, this));
     }
 
     /**
@@ -81,7 +81,7 @@ public class RWMResult extends NativeObject {
      * @param value the new value
      */
     public void setFinalStepSize(double value) {
-        Rosetta.call(504, this, value);
+        Rosetta.call(774, this, value);
     }
 
     /**
@@ -93,7 +93,7 @@ public class RWMResult extends NativeObject {
      * @return the value of the C++ field {@code proposal_covariance}
      */
     public List<double[]> getProposalCovariance() {
-        return Rosetta.asList(Rosetta.call(505, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+        return Rosetta.asList(Rosetta.call(775, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
     }
 
     /**
@@ -105,6 +105,6 @@ public class RWMResult extends NativeObject {
      * @param value the new value
      */
     public void setProposalCovariance(List<double[]> value) {
-        Rosetta.call(506, this, value);
+        Rosetta.call(776, this, value);
     }
 }

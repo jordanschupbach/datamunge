@@ -39,7 +39,7 @@ classdef FISTA < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1497, false, varargin{:});
+      __datamunge__(-2, obj, 1805, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run FISTA from the supplied point using the configured finite budget. Classical t recurrence (1+sqrt(1+4*t^2))/2 and extrapolated gradient points, followed by the supplied proximal map. Stops on successive accepted-coordinate displacement. No adaptive restart, backtracking or monotonicity safeguard. Supply the correct proximal dimensions and a rate at most 1/L for the standard convex bound.
@@ -67,7 +67,7 @@ classdef FISTA < datamunge.NativeObject
       %   C++: double datamunge::optim::FISTA::optimize(ProximalFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.FISTAOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1495, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(1803, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -78,7 +78,7 @@ classdef FISTA < datamunge.NativeObject
       %     r  datamunge.FISTAOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const FISTAOptions & datamunge::optim::FISTA::options() const
-      r = __datamunge__(1496, obj);
+      r = __datamunge__(1804, obj);
     end
   end
 end

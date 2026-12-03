@@ -49,7 +49,7 @@ classdef DiffusionMaps < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2574, false, varargin{:});
+      __datamunge__(-2, obj, 3000, false, varargin{:});
     end
     function r = feature_names (obj)
       % feature_names  C++ datamunge::DiffusionMaps::feature_names.
@@ -60,7 +60,7 @@ classdef DiffusionMaps < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::DiffusionMaps::feature_names() const
-      r = __datamunge__(2563, obj);
+      r = __datamunge__(2989, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::DiffusionMaps::observations.
@@ -71,7 +71,7 @@ classdef DiffusionMaps < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::DiffusionMaps::observations() const
-      r = __datamunge__(2564, obj);
+      r = __datamunge__(2990, obj);
     end
     function r = n_components (obj)
       % n_components  C++ datamunge::DiffusionMaps::n_components.
@@ -82,7 +82,7 @@ classdef DiffusionMaps < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::DiffusionMaps::n_components() const
-      r = __datamunge__(2565, obj);
+      r = __datamunge__(2991, obj);
     end
     function r = kept_row_indices (obj)
       % kept_row_indices  C++ datamunge::DiffusionMaps::kept_row_indices.
@@ -93,7 +93,7 @@ classdef DiffusionMaps < datamunge.NativeObject
       %     r  integer vector
       %
       %   C++: std::vector<std::size_t> datamunge::DiffusionMaps::kept_row_indices() const
-      r = __datamunge__(2566, obj);
+      r = __datamunge__(2992, obj);
     end
     function r = eigenvalues (obj)
       % eigenvalues  C++ datamunge::DiffusionMaps::eigenvalues.
@@ -104,7 +104,7 @@ classdef DiffusionMaps < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::DiffusionMaps::eigenvalues() const
-      r = __datamunge__(2567, obj);
+      r = __datamunge__(2993, obj);
     end
     function r = dimension (obj, index)
       % dimension  C++ datamunge::DiffusionMaps::dimension.
@@ -118,7 +118,7 @@ classdef DiffusionMaps < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::DiffusionMaps::dimension(std::size_t index) const
-      r = __datamunge__(2568, obj, index);
+      r = __datamunge__(2994, obj, index);
     end
     function r = embedding_frame (obj)
       % embedding_frame  C++ datamunge::DiffusionMaps::embedding_frame.
@@ -129,7 +129,7 @@ classdef DiffusionMaps < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::DiffusionMaps::embedding_frame() const
-      r = __datamunge__(2569, obj);
+      r = __datamunge__(2995, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::DiffusionMaps::summary.
@@ -140,7 +140,7 @@ classdef DiffusionMaps < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::DiffusionMaps::summary() const
-      r = __datamunge__(2570, obj);
+      r = __datamunge__(2996, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::DiffusionMaps::print_summary.
@@ -148,7 +148,7 @@ classdef DiffusionMaps < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::DiffusionMaps::print_summary() const
-      __datamunge__(2571, obj);
+      __datamunge__(2997, obj);
     end
     function r = plot_embedding (obj, varargin)
       % plot_embedding  C++ datamunge::DiffusionMaps::plot_embedding.
@@ -165,7 +165,7 @@ classdef DiffusionMaps < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::DiffusionMaps::plot_embedding(std::size_t dimension_x = 0, std::size_t dimension_y = 1) const
-      r = __datamunge__(2572, obj, varargin{:});
+      r = __datamunge__(2998, obj, varargin{:});
     end
     function r = plot_embedding_grouped (obj, varargin)
       % plot_embedding_grouped  C++ datamunge::DiffusionMaps::plot_embedding_grouped.
@@ -183,7 +183,7 @@ classdef DiffusionMaps < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::DiffusionMaps::plot_embedding_grouped(const std::vector<std::string> & group_labels, std::size_t dimension_x = 0, std::size_t dimension_y = 1) const
-      r = __datamunge__(2573, obj, varargin{:});
+      r = __datamunge__(2999, obj, varargin{:});
     end
   end
 end

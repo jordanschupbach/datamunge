@@ -33,31 +33,31 @@ classdef TrustRegionNewtonOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1871, false, varargin{:});
+      __datamunge__(-2, obj, 2218, false, varargin{:});
     end
     function v = get.initial_radius (obj)
-      v = __datamunge__(1863, obj);
+      v = __datamunge__(2210, obj);
     end
     function set.initial_radius (obj, v)
-      __datamunge__(1864, obj, v);
+      __datamunge__(2211, obj, v);
     end
     function v = get.max_radius (obj)
-      v = __datamunge__(1865, obj);
+      v = __datamunge__(2212, obj);
     end
     function set.max_radius (obj, v)
-      __datamunge__(1866, obj, v);
+      __datamunge__(2213, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1867, obj);
+      v = __datamunge__(2214, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1868, obj, v);
+      __datamunge__(2215, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1869, obj);
+      v = __datamunge__(2216, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1870, obj, v);
+      __datamunge__(2217, obj, v);
     end
   end
 end

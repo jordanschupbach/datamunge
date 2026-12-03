@@ -12,6 +12,8 @@
 /// only first order. Indices outside the grid are clamped to
 /// the edge, so near the border the accuracy drops to first order.
 
+#include <datamunge/algorithms/bicubic_interpolation.h>
+
 #include <cmath>
 #include <cstddef>
 #include <vector>
@@ -25,11 +27,7 @@ namespace detail {
 /// @param t Offset in grid units.
 /// @return \f$w_{-1/2}(t)\f$.
 inline double bicubic_kernel(double t) {
-    constexpr double a = -0.5;
-    t                  = std::fabs(t);
-    if (t <= 1.0) return ((a + 2.0) * t - (a + 3.0)) * t * t + 1.0;
-    if (t < 2.0) return (((t - 5.0) * t + 8.0) * t - 4.0) * a;
-    return 0.0;
+    return datamunge_algorithms_bicubic_kernel(t);
 }
 
 /// @brief Clamps a grid index into [0, n-1] so queries near the border stay in range.
@@ -37,9 +35,7 @@ inline double bicubic_kernel(double t) {
 /// @param n Number of grid lines.
 /// @return The clamped index.
 inline std::size_t bicubic_clamp(long i, std::size_t n) {
-    if (i < 0) return 0;
-    if (i >= static_cast<long>(n)) return n - 1;
-    return static_cast<std::size_t>(i);
+    return datamunge_algorithms_bicubic_clamp(i, n);
 }
 
 } // namespace detail

@@ -37,7 +37,7 @@ public class Triangle extends NativeObject {
     @SuppressWarnings("this-escape")
     public Triangle() {
         super(RAW);
-        Rosetta.construct(this, Triangle.class, false, 683);
+        Rosetta.construct(this, Triangle.class, false, 953);
     }
 
     /**
@@ -46,7 +46,7 @@ public class Triangle extends NativeObject {
      * @return the value of the C++ field {@code a}
      */
     public long getA() {
-        return Rosetta.asLong(Rosetta.call(677, this));
+        return Rosetta.asLong(Rosetta.call(947, this));
     }
 
     /**
@@ -55,7 +55,7 @@ public class Triangle extends NativeObject {
      * @param value the new value
      */
     public void setA(long value) {
-        Rosetta.call(678, this, value);
+        Rosetta.call(948, this, value);
     }
 
     /**
@@ -64,7 +64,7 @@ public class Triangle extends NativeObject {
      * @return the value of the C++ field {@code b}
      */
     public long getB() {
-        return Rosetta.asLong(Rosetta.call(679, this));
+        return Rosetta.asLong(Rosetta.call(949, this));
     }
 
     /**
@@ -73,7 +73,7 @@ public class Triangle extends NativeObject {
      * @param value the new value
      */
     public void setB(long value) {
-        Rosetta.call(680, this, value);
+        Rosetta.call(950, this, value);
     }
 
     /**
@@ -82,7 +82,7 @@ public class Triangle extends NativeObject {
      * @return the value of the C++ field {@code c}
      */
     public long getC() {
-        return Rosetta.asLong(Rosetta.call(681, this));
+        return Rosetta.asLong(Rosetta.call(951, this));
     }
 
     /**
@@ -91,6 +91,6 @@ public class Triangle extends NativeObject {
      * @param value the new value
      */
     public void setC(long value) {
-        Rosetta.call(682, this, value);
+        Rosetta.call(952, this, value);
     }
 }

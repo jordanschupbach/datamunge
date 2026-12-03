@@ -18,6 +18,7 @@ classdef NaiveBayesClassifier < datamunge.NativeObject
   %     predict_frame  "class" column plus one numeric probability column per class (prob_<class>).
   %     plot_classification  C++ datamunge::NaiveBayesClassifier::plot_classification.
   %     plot_decision_regions  Background grid of predicted class regions; requires exactly two predictors, both numeric.
+  %     plot_diagnostics  The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
   %
   %   C++: class datamunge::NaiveBayesClassifier
   methods
@@ -39,7 +40,7 @@ classdef NaiveBayesClassifier < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2746, false, varargin{:});
+      __datamunge__(-2, obj, 3187, false, varargin{:});
     end
     function r = classes (obj)
       % classes  C++ datamunge::NaiveBayesClassifier::classes.
@@ -50,7 +51,7 @@ classdef NaiveBayesClassifier < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::NaiveBayesClassifier::classes() const
-      r = __datamunge__(2734, obj);
+      r = __datamunge__(3174, obj);
     end
     function r = predictor_names (obj)
       % predictor_names  C++ datamunge::NaiveBayesClassifier::predictor_names.
@@ -61,7 +62,7 @@ classdef NaiveBayesClassifier < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::NaiveBayesClassifier::predictor_names() const
-      r = __datamunge__(2735, obj);
+      r = __datamunge__(3175, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::NaiveBayesClassifier::observations.
@@ -72,7 +73,7 @@ classdef NaiveBayesClassifier < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::NaiveBayesClassifier::observations() const
-      r = __datamunge__(2736, obj);
+      r = __datamunge__(3176, obj);
     end
     function r = class_priors (obj)
       % class_priors  C++ datamunge::NaiveBayesClassifier::class_priors.
@@ -83,7 +84,7 @@ classdef NaiveBayesClassifier < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::NaiveBayesClassifier::class_priors() const
-      r = __datamunge__(2737, obj);
+      r = __datamunge__(3177, obj);
     end
     function r = training_accuracy (obj)
       % training_accuracy  C++ datamunge::NaiveBayesClassifier::training_accuracy.
@@ -94,7 +95,7 @@ classdef NaiveBayesClassifier < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::NaiveBayesClassifier::training_accuracy() const
-      r = __datamunge__(2738, obj);
+      r = __datamunge__(3178, obj);
     end
     function r = confusion_matrix (obj)
       % confusion_matrix  "actual" column plus one numeric column per class (counts), both ordered as classes().
@@ -105,7 +106,7 @@ classdef NaiveBayesClassifier < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::NaiveBayesClassifier::confusion_matrix() const
-      r = __datamunge__(2739, obj);
+      r = __datamunge__(3179, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::NaiveBayesClassifier::summary.
@@ -116,7 +117,7 @@ classdef NaiveBayesClassifier < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::NaiveBayesClassifier::summary() const
-      r = __datamunge__(2740, obj);
+      r = __datamunge__(3180, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::NaiveBayesClassifier::print_summary.
@@ -124,7 +125,7 @@ classdef NaiveBayesClassifier < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::NaiveBayesClassifier::print_summary() const
-      __datamunge__(2741, obj);
+      __datamunge__(3181, obj);
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::NaiveBayesClassifier::predict.
@@ -138,7 +139,7 @@ classdef NaiveBayesClassifier < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::NaiveBayesClassifier::predict(const DataFrame & newdata) const
-      r = __datamunge__(2742, obj, newdata);
+      r = __datamunge__(3182, obj, newdata);
     end
     function r = predict_frame (obj, newdata)
       % predict_frame  "class" column plus one numeric probability column per class (prob_<class>).
@@ -152,7 +153,7 @@ classdef NaiveBayesClassifier < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::NaiveBayesClassifier::predict_frame(const DataFrame & newdata) const
-      r = __datamunge__(2743, obj, newdata);
+      r = __datamunge__(3183, obj, newdata);
     end
     function r = plot_classification (obj, data, x_feature, y_feature)
       % plot_classification  C++ datamunge::NaiveBayesClassifier::plot_classification.
@@ -168,7 +169,7 @@ classdef NaiveBayesClassifier < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::NaiveBayesClassifier::plot_classification(const DataFrame & data, const std::string & x_feature, const std::string & y_feature) const
-      r = __datamunge__(2744, obj, data, x_feature, y_feature);
+      r = __datamunge__(3184, obj, data, x_feature, y_feature);
     end
     function r = plot_decision_regions (obj, varargin)
       % plot_decision_regions  Background grid of predicted class regions; requires exactly two predictors, both numeric.
@@ -185,7 +186,18 @@ classdef NaiveBayesClassifier < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::NaiveBayesClassifier::plot_decision_regions(const std::string & x_feature, const std::string & y_feature, std::size_t grid_resolution = 60) const
-      r = __datamunge__(2745, obj, varargin{:});
+      r = __datamunge__(3185, obj, varargin{:});
+    end
+    function r = plot_diagnostics (obj)
+      % plot_diagnostics  The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+      %
+      %   r = obj.plot_diagnostics ()
+      %
+      %   Output:
+      %     r  datamunge.RLayout: The layout.
+      %
+      %   C++: datamunge::graphics::RLayout datamunge::NaiveBayesClassifier::plot_diagnostics() const
+      r = __datamunge__(3186, obj);
     end
   end
 end

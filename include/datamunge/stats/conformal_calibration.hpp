@@ -2,6 +2,9 @@
 /// @file conformal_calibration.hpp
 /// @brief Jackknife+, CV+, and weighted split-conformal calibration.
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/stats/conformal_calibration.h>
+
 #include <cstddef>
 #include <functional>
 #include <utility>
@@ -113,6 +116,19 @@ public:
   /// @see threshold()
   WeightedConformalCalibration(const std::vector<double>& scores, const std::vector<double>& calibration_weights);
 
+  /// @brief Copies the calibration.
+  /// @param other The source.
+  WeightedConformalCalibration(const WeightedConformalCalibration& other);
+  /// @brief Replaces this calibration with a copy of @p other.
+  /// @param other The source.
+  /// @return This calibration.
+  WeightedConformalCalibration& operator=(const WeightedConformalCalibration& other);
+  /// @brief Takes over @p other's calibration.
+  WeightedConformalCalibration(WeightedConformalCalibration&&) noexcept = default;
+  /// @brief Takes over @p other's calibration.
+  /// @return This calibration.
+  WeightedConformalCalibration& operator=(WeightedConformalCalibration&&) noexcept = default;
+
   /// @brief Finds the weighted upper quantile with the test weight placed at positive infinity.
   /// @param test_weight Finite nonnegative likelihood ratio on the calibration weight scale.
   /// @param alpha Miscoverage in (0,1), default 0.1.
@@ -126,10 +142,13 @@ public:
   /// @see WeightedConformalCalibration()
   double threshold(double test_weight, double alpha = .1) const;
 
+  /// @brief The underlying C calibration.
+  /// @return The handle, owned by this object.
+  const datamunge_stats_WeightedConformalCalibration* c_handle() const noexcept { return handle_.get(); }
+
 private:
-  double weight_scale_{1};              ///< Positive common scale for the calibration weight sums.
-  std::vector<double> descending_;      ///< Scores with positive weights, in descending order.
-  std::vector<long double> upper_mass_; ///< Inclusive upper weight sums on the common scale.
+  /// @brief The C calibration, released with datamunge_stats_WeightedConformalCalibration_free().
+  base::Handle<datamunge_stats_WeightedConformalCalibration, datamunge_stats_WeightedConformalCalibration_free> handle_;
 };
 
 } // namespace datamunge::stats

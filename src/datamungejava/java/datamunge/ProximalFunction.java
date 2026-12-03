@@ -28,7 +28,7 @@ public class ProximalFunction extends DifferentiableFunction {
     @SuppressWarnings("this-escape")
     protected ProximalFunction() {
         super(RAW);
-        Rosetta.construct(this, ProximalFunction.class, true, 368);
+        Rosetta.construct(this, ProximalFunction.class, true, 389);
     }
 
     /**
@@ -41,6 +41,6 @@ public class ProximalFunction extends DifferentiableFunction {
      * @return the result
      */
     public double[] proximal(double[] point, double step) {
-        return Rosetta.asDoubles(Rosetta.call(367, this, point, step));
+        return Rosetta.asDoubles(Rosetta.call(388, this, point, step));
     }
 }

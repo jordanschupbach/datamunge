@@ -39,12 +39,13 @@ classdef SimulatedAnnealing < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1824, false, varargin{:});
+      __datamunge__(-2, obj, 2171, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run SimulatedAnnealing from the supplied point using the configured finite budget. Gaussian random-walk proposals with geometrically decaying temperature and Metropolis acceptance of worse values. Returns the best visited point, not the last accepted state. A finite cooling schedule does not certify a global optimum; O(p) storage.
       %
       %   [r, coordinates] = obj.optimize (function_, coordinates)
+      %   [r, coordinates] = obj.optimize (function_, coordinates, history)
       %
       %   Example:
       %     dm::optim::QuadraticObjective f({2,8},{1,-2});
@@ -53,20 +54,15 @@ classdef SimulatedAnnealing < datamunge.NativeObject
       %     const auto value=dm::optim::SimulatedAnnealing(controls).optimize(f,x);
       %     std::print("{}\n",std::isfinite(value)); // true
       %
-      %   Inputs:
-      %     function_  datamunge.ArbitraryFunction: Borrowed ArbitraryFunction with matching finite output shapes.
-      %     coordinates  double vector (updated: also an output): Owned-by-caller finite start; overwritten with the native returned point.
-      %
-      %   Output:
-      %     r  double: Objective at the native returned coordinates; not a stop-status code.
-      %
       %   Errors:
       %     datamunge:native  Exceptions from supplied callbacks propagate. Raw solvers do not uniformly reject nonfinite inputs. (C++ std::exception)
       %
+      %   Overloads are chosen at run time from the argument types (C++):
       %   C++: double datamunge::optim::SimulatedAnnealing::optimize(ArbitraryFunction & function, std::vector<double> & coordinates) const
+      %   C++: double datamunge::optim::SimulatedAnnealing::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, AnnealingHistory & history) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.SimulatedAnnealingOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1822, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(2169, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -77,7 +73,7 @@ classdef SimulatedAnnealing < datamunge.NativeObject
       %     r  datamunge.SimulatedAnnealingOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const SimulatedAnnealingOptions & datamunge::optim::SimulatedAnnealing::options() const
-      r = __datamunge__(1823, obj);
+      r = __datamunge__(2170, obj);
     end
   end
 end

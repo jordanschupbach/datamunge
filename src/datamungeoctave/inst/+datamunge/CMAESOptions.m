@@ -35,37 +35,37 @@ classdef CMAESOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1356, false, varargin{:});
+      __datamunge__(-2, obj, 1664, false, varargin{:});
     end
     function v = get.population_size (obj)
-      v = __datamunge__(1346, obj);
+      v = __datamunge__(1654, obj);
     end
     function set.population_size (obj, v)
-      __datamunge__(1347, obj, v);
+      __datamunge__(1655, obj, v);
     end
     function v = get.initial_step_size (obj)
-      v = __datamunge__(1348, obj);
+      v = __datamunge__(1656, obj);
     end
     function set.initial_step_size (obj, v)
-      __datamunge__(1349, obj, v);
+      __datamunge__(1657, obj, v);
     end
     function v = get.max_generations (obj)
-      v = __datamunge__(1350, obj);
+      v = __datamunge__(1658, obj);
     end
     function set.max_generations (obj, v)
-      __datamunge__(1351, obj, v);
+      __datamunge__(1659, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1352, obj);
+      v = __datamunge__(1660, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1353, obj, v);
+      __datamunge__(1661, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1354, obj);
+      v = __datamunge__(1662, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1355, obj, v);
+      __datamunge__(1663, obj, v);
     end
   end
 end

@@ -25,25 +25,25 @@ classdef StructureTensorField < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 559, false, varargin{:});
+      __datamunge__(-2, obj, 829, false, varargin{:});
     end
     function v = get.sxx (obj)
-      v = __datamunge__(553, obj);
+      v = __datamunge__(823, obj);
     end
     function set.sxx (obj, v)
-      __datamunge__(554, obj, v);
+      __datamunge__(824, obj, v);
     end
     function v = get.syy (obj)
-      v = __datamunge__(555, obj);
+      v = __datamunge__(825, obj);
     end
     function set.syy (obj, v)
-      __datamunge__(556, obj, v);
+      __datamunge__(826, obj, v);
     end
     function v = get.sxy (obj)
-      v = __datamunge__(557, obj);
+      v = __datamunge__(827, obj);
     end
     function set.sxy (obj, v)
-      __datamunge__(558, obj, v);
+      __datamunge__(828, obj, v);
     end
   end
 end

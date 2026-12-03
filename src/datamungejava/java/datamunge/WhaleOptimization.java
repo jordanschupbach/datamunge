@@ -29,7 +29,7 @@ public class WhaleOptimization extends NativeObject {
     @SuppressWarnings("this-escape")
     public WhaleOptimization() {
         super(RAW);
-        Rosetta.construct(this, WhaleOptimization.class, false, 1888);
+        Rosetta.construct(this, WhaleOptimization.class, false, 2235);
     }
 
     /**
@@ -42,7 +42,7 @@ public class WhaleOptimization extends NativeObject {
     @SuppressWarnings("this-escape")
     public WhaleOptimization(WhaleOptimizationOptions options) {
         super(RAW);
-        Rosetta.construct(this, WhaleOptimization.class, false, 1888, options);
+        Rosetta.construct(this, WhaleOptimization.class, false, 2235, options);
     }
 
     /**
@@ -59,7 +59,7 @@ public class WhaleOptimization extends NativeObject {
      * @return the result
      */
     public double optimize(ArbitraryFunction function, Ref<double[]> coordinates, double[] lowerBound, double[] upperBound) {
-        final Object rosettaResult = Rosetta.call(1886, this, function, coordinates, lowerBound, upperBound);
+        final Object rosettaResult = Rosetta.call(2233, this, function, coordinates, lowerBound, upperBound);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -72,6 +72,6 @@ public class WhaleOptimization extends NativeObject {
      * @return The stored options.
      */
     public WhaleOptimizationOptions options() {
-        return Rosetta.asObject(Rosetta.call(1887, this), WhaleOptimizationOptions.class);
+        return Rosetta.asObject(Rosetta.call(2234, this), WhaleOptimizationOptions.class);
     }
 }

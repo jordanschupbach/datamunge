@@ -12,80 +12,116 @@
 
 namespace datamunge::dstruct {
 
+namespace detail {
+/// @brief C entries of a hash table as (key, value) pairs, in bucket then chain order.
+template <typename Key, typename Value, typename Next, typename Table>
+std::vector<std::pair<Key, Value>> hash_entries(const Table* table, std::size_t size, Next next) {
+  std::vector<std::pair<Key, Value>> entries;
+  entries.reserve(size);
+  if (!table) return entries;
+  datamunge_dstruct_HashCursor cursor{0, nullptr};
+  const void* key = nullptr;
+  void* value = nullptr;
+  while (next(table, &cursor, &key, &value)) entries.emplace_back(*static_cast<const Key*>(key), *static_cast<const Value*>(value));
+  return entries;
+}
+}  // namespace detail
+
+/// @brief Separate-chaining hash map with a fixed bucket count, over the C
+///        datamunge_dstruct_AssociativeArray.
 template <typename Key, typename Value, typename Hash = std::hash<Key>, typename Equal = std::equal_to<Key>>
 class AssociativeArray {
-  struct Node {
-    Key key;
-    Value value;
-    std::unique_ptr<Node> next;
-    Node(Key key, Value value) : key(std::move(key)), value(std::move(value)) {}
-  };
  public:
-  explicit AssociativeArray(std::size_t bucket_count = 17) : buckets_(bucket_count ? std::make_unique<std::unique_ptr<Node>[]>(bucket_count) : throw std::invalid_argument("bucket_count must be positive")), bucket_count_(bucket_count) {}
-  std::size_t size() const noexcept { return size_; }
-  bool empty() const noexcept { return size_ == 0; }
-  bool contains(const Key& key) const { return find_node(key) != nullptr; }
-  Value* find(const Key& key) { Node* node = find_node(key); return node ? &node->value : nullptr; }
-  const Value* find(const Key& key) const { const Node* node = find_node(key); return node ? &node->value : nullptr; }
+  /// @throws std::invalid_argument "bucket_count must be positive".
+  explicit AssociativeArray(std::size_t bucket_count = 17) {
+    datamunge_dstruct_AssociativeArray* m = nullptr;
+    base::check(datamunge_dstruct_AssociativeArray_create(detail::element_type<Key>(), detail::element_type<Value>(), bucket_count,
+                                                          &detail::hash<Key, Hash>, &detail::equal<Key, Equal>, nullptr, &m));
+    handle_.reset(m);
+  }
+  /// @brief Number of elements, fixed at construction.
+  /// @return The element count; valid items are 0 .. size()-1.
+  std::size_t size() const noexcept { return handle_ ? datamunge_dstruct_AssociativeArray_size(handle_.get()) : 0; }
+  bool empty() const noexcept { return size() == 0; }
+  bool contains(const Key& key) const { return find(key) != nullptr; }
+  Value* find(const Key& key) { return lookup(key); }
+  const Value* find(const Key& key) const { return lookup(key); }
+  /// @throws std::out_of_range "key not found".
   Value& at(const Key& key) { auto* value = find(key); if (!value) throw std::out_of_range("key not found"); return *value; }
+  /// @throws std::out_of_range "key not found".
   const Value& at(const Key& key) const { const auto* value = find(key); if (!value) throw std::out_of_range("key not found"); return *value; }
   void insert_or_assign(Key key, Value value) {
-    const auto index = bucket(key);
-    for (Node* node = buckets_[index].get(); node; node = node->next.get()) if (equal_(node->key, key)) { node->value = std::move(value); return; }
-    auto node = std::make_unique<Node>(std::move(key), std::move(value)); node->next = std::move(buckets_[index]); buckets_[index] = std::move(node); ++size_;
+    detail::Slot<Key> k;
+    ::new (static_cast<void*>(k.bytes)) Key(std::move(key));
+    detail::Slot<Value> v;
+    try {
+      ::new (static_cast<void*>(v.bytes)) Value(std::move(value));
+    } catch (...) {
+      k.get()->~Key();
+      throw;
+    }
+    const auto status = datamunge_dstruct_AssociativeArray_insert_or_assign(handle_.get(), k.bytes, v.bytes);
+    if (status != DATAMUNGE_OK) {
+      k.get()->~Key();
+      v.get()->~Value();
+      base::check(status);
+    }
   }
-  bool erase(const Key& key) {
-    auto* link = &buckets_[bucket(key)];
-    while (*link) { if (equal_((*link)->key, key)) { *link = std::move((*link)->next); --size_; return true; } link = &(*link)->next; }
-    return false;
-  }
+  bool erase(const Key& key) { int erased = 0; base::check(datamunge_dstruct_AssociativeArray_erase(handle_.get(), &key, &erased)); return erased != 0; }
   /// @brief Number of hash buckets chosen at construction.
   /// @return The bucket count (always positive).
-  [[nodiscard]] std::size_t bucket_count() const noexcept { return bucket_count_; }
+  [[nodiscard]] std::size_t bucket_count() const noexcept { return handle_ ? datamunge_dstruct_AssociativeArray_bucket_count(handle_.get()) : 0; }
   /// @brief Copies every key/value entry without modifying the map.
   /// @return The entries in bucket order (unspecified with respect to insertion order).
   [[nodiscard]] std::vector<std::pair<Key, Value>> to_vector() const {
-    std::vector<std::pair<Key, Value>> entries;
-    entries.reserve(size_);
-    for (std::size_t b = 0; b < bucket_count_; ++b)
-      for (const Node* node = buckets_[b].get(); node; node = node->next.get()) entries.emplace_back(node->key, node->value);
-    return entries;
+    return detail::hash_entries<Key, Value>(handle_.get(), size(), &datamunge_dstruct_AssociativeArray_next);
   }
  private:
-  std::size_t bucket(const Key& key) const { return hash_(key) % bucket_count_; }
-  Node* find_node(const Key& key) { for (Node* node = buckets_[bucket(key)].get(); node; node = node->next.get()) if (equal_(node->key, key)) return node; return nullptr; }
-  const Node* find_node(const Key& key) const { for (const Node* node = buckets_[bucket(key)].get(); node; node = node->next.get()) if (equal_(node->key, key)) return node; return nullptr; }
-  std::unique_ptr<std::unique_ptr<Node>[]> buckets_;
-  std::size_t bucket_count_;
-  std::size_t size_{0};
-  Hash hash_{};
-  Equal equal_{};
+  Value* lookup(const Key& key) const { void* value = nullptr; base::check(datamunge_dstruct_AssociativeArray_find(handle_.get(), &key, &value)); return static_cast<Value*>(value); }
+  base::Handle<datamunge_dstruct_AssociativeArray, &datamunge_dstruct_AssociativeArray_free> handle_;
 };
 
+/// @brief Hash multimap (every insert adds an entry) over the C datamunge_dstruct_Multimap.
 template <typename Key, typename Value, typename Hash = std::hash<Key>, typename Equal = std::equal_to<Key>>
 class Multimap {
-  struct Node { Key key; Value value; std::unique_ptr<Node> next; Node(Key key, Value value) : key(std::move(key)), value(std::move(value)) {} };
  public:
-  explicit Multimap(std::size_t bucket_count = 17) : buckets_(bucket_count ? std::make_unique<std::unique_ptr<Node>[]>(bucket_count) : throw std::invalid_argument("bucket_count must be positive")), bucket_count_(bucket_count) {}
-  void insert(Key key, Value value) { const auto index = bucket(key); auto node = std::make_unique<Node>(std::move(key), std::move(value)); node->next = std::move(buckets_[index]); buckets_[index] = std::move(node); ++size_; }
-  std::size_t count(const Key& key) const { std::size_t result = 0; for (auto* node = buckets_[bucket(key)].get(); node; node = node->next.get()) if (equal_(node->key, key)) ++result; return result; }
-  std::size_t erase(const Key& key) { std::size_t removed = 0; auto* link = &buckets_[bucket(key)]; while (*link) { if (equal_((*link)->key, key)) { *link = std::move((*link)->next); ++removed; --size_; } else link = &(*link)->next; } return removed; }
-  std::size_t size() const noexcept { return size_; }
+  /// @throws std::invalid_argument "bucket_count must be positive".
+  explicit Multimap(std::size_t bucket_count = 17) {
+    datamunge_dstruct_Multimap* m = nullptr;
+    base::check(datamunge_dstruct_Multimap_create(detail::element_type<Key>(), detail::element_type<Value>(), bucket_count,
+                                                  &detail::hash<Key, Hash>, &detail::equal<Key, Equal>, nullptr, &m));
+    handle_.reset(m);
+  }
+  void insert(Key key, Value value) {
+    detail::Slot<Key> k;
+    ::new (static_cast<void*>(k.bytes)) Key(std::move(key));
+    detail::Slot<Value> v;
+    try {
+      ::new (static_cast<void*>(v.bytes)) Value(std::move(value));
+    } catch (...) {
+      k.get()->~Key();
+      throw;
+    }
+    const auto status = datamunge_dstruct_Multimap_insert(handle_.get(), k.bytes, v.bytes);
+    if (status != DATAMUNGE_OK) {
+      k.get()->~Key();
+      v.get()->~Value();
+      base::check(status);
+    }
+  }
+  std::size_t count(const Key& key) const { std::size_t n = 0; base::check(datamunge_dstruct_Multimap_count(handle_.get(), &key, &n)); return n; }
+  std::size_t erase(const Key& key) { std::size_t n = 0; base::check(datamunge_dstruct_Multimap_erase(handle_.get(), &key, &n)); return n; }
+  std::size_t size() const noexcept { return handle_ ? datamunge_dstruct_Multimap_size(handle_.get()) : 0; }
   /// @brief Number of hash buckets chosen at construction.
   /// @return The bucket count (always positive).
-  [[nodiscard]] std::size_t bucket_count() const noexcept { return bucket_count_; }
+  [[nodiscard]] std::size_t bucket_count() const noexcept { return handle_ ? datamunge_dstruct_Multimap_bucket_count(handle_.get()) : 0; }
   /// @brief Copies every key/value entry (duplicates included) without modifying the map.
   /// @return The entries in bucket order; entries sharing a key appear most recently inserted first.
   [[nodiscard]] std::vector<std::pair<Key, Value>> to_vector() const {
-    std::vector<std::pair<Key, Value>> entries;
-    entries.reserve(size_);
-    for (std::size_t b = 0; b < bucket_count_; ++b)
-      for (const Node* node = buckets_[b].get(); node; node = node->next.get()) entries.emplace_back(node->key, node->value);
-    return entries;
+    return detail::hash_entries<Key, Value>(handle_.get(), size(), &datamunge_dstruct_Multimap_next);
   }
  private:
-  std::size_t bucket(const Key& key) const { return hash_(key) % bucket_count_; }
-  std::unique_ptr<std::unique_ptr<Node>[]> buckets_; std::size_t bucket_count_; std::size_t size_{0}; Hash hash_{}; Equal equal_{};
+  base::Handle<datamunge_dstruct_Multimap, &datamunge_dstruct_Multimap_free> handle_;
 };
 
 template <typename T, typename Hash = std::hash<T>, typename Equal = std::equal_to<T>>
@@ -124,6 +160,7 @@ class Multiset {
  private: Multimap<T, bool, Hash, Equal> values_;
 };
 
+/// @brief Binary max-heap (the C d-ary heap kernel with arity 2).
 template <typename T, typename Compare = std::less<T>>
 class BinaryHeap {
  public:
@@ -131,34 +168,45 @@ class BinaryHeap {
   BinaryHeap(std::initializer_list<T> values) { for (const auto& value : values) push(value); }
   bool empty() const noexcept { return values_.empty(); }
   std::size_t size() const noexcept { return values_.size(); }
+  /// @throws std::out_of_range "BinaryHeap is empty".
   const T& top() const { if (empty()) throw std::out_of_range("BinaryHeap is empty"); return values_[0]; }
-  void push(T value) { values_.push_back(std::move(value)); sift_up(values_.size() - 1); }
-  std::optional<T> pop() { if (empty()) return std::nullopt; T result = std::move(values_[0]); auto last = values_.pop_back(); if (!values_.empty()) { values_[0] = std::move(*last); sift_down(0); } return result; }
+  void push(T value) {
+    auto* a = values_.c_handle();
+    detail::relocate_in<T>([a](void* v) { return datamunge_dstruct_heap_push(a, 2, &detail::less<T, Compare>, nullptr, v); }, std::move(value));
+  }
+  std::optional<T> pop() {
+    if (empty()) return std::nullopt;
+    auto* a = values_.c_handle();
+    datamunge_status status = DATAMUNGE_OK;
+    auto result = detail::relocate_out<T>([&](void* out) { int popped = 0; status = datamunge_dstruct_heap_pop(a, 2, &detail::less<T, Compare>, nullptr, out, &popped); return popped; });
+    base::check(status);
+    return result;
+  }
  private:
-  void sift_up(std::size_t index) { while (index && compare_(values_[(index - 1) / 2], values_[index])) { using std::swap; swap(values_[(index - 1) / 2], values_[index]); index = (index - 1) / 2; } }
-  void sift_down(std::size_t index) { for (;;) { const auto left = index * 2 + 1; const auto right = left + 1; auto best = index; if (left < values_.size() && compare_(values_[best], values_[left])) best = left; if (right < values_.size() && compare_(values_[best], values_[right])) best = right; if (best == index) return; using std::swap; swap(values_[index], values_[best]); index = best; } }
-  DynamicArray<T> values_; Compare compare_{};
+  DynamicArray<T> values_;
 };
 
+/// @brief Union-find over items 0 .. size-1 (C datamunge_dstruct_DisjointSet).
 class DisjointSet {
  public:
-  explicit DisjointSet(std::size_t size) : parent_(size), rank_(size) { for (std::size_t i = 0; i < size; ++i) parent_[i] = i; }
-  std::size_t find(std::size_t item) { check(item); if (parent_[item] != item) parent_[item] = find(parent_[item]); return parent_[item]; }
-  bool unite(std::size_t first, std::size_t second) { auto a = find(first), b = find(second); if (a == b) return false; if (rank_[a] < rank_[b]) std::swap(a, b); parent_[b] = a; if (rank_[a] == rank_[b]) ++rank_[a]; return true; }
+  explicit DisjointSet(std::size_t size) {
+    datamunge_dstruct_DisjointSet* d = nullptr;
+    base::check(datamunge_dstruct_DisjointSet_create(size, &d));
+    handle_.reset(d);
+  }
+  /// @throws std::out_of_range "DisjointSet item out of range".
+  std::size_t find(std::size_t item) { std::size_t root = 0; base::check(datamunge_dstruct_DisjointSet_find(handle_.get(), item, &root)); return root; }
+  /// @throws std::out_of_range "DisjointSet item out of range".
+  bool unite(std::size_t first, std::size_t second) { int merged = 0; base::check(datamunge_dstruct_DisjointSet_unite(handle_.get(), first, second, &merged)); return merged != 0; }
   bool connected(std::size_t first, std::size_t second) { return find(first) == find(second); }
   /// @brief Number of elements, fixed at construction.
   /// @return The element count; valid items are 0 .. size()-1.
-  [[nodiscard]] std::size_t size() const noexcept { return parent_.size(); }
+  [[nodiscard]] std::size_t size() const noexcept { return handle_ ? datamunge_dstruct_DisjointSet_size(handle_.get()) : 0; }
   /// @brief Number of disjoint sets, counted without path compression (so the structure is not modified).
   /// @return How many elements are their own representative; O(size()).
-  [[nodiscard]] std::size_t set_count() const noexcept {
-    std::size_t roots = 0;
-    for (std::size_t i = 0; i < parent_.size(); ++i) if (parent_[i] == i) ++roots;
-    return roots;
-  }
+  [[nodiscard]] std::size_t set_count() const noexcept { return handle_ ? datamunge_dstruct_DisjointSet_set_count(handle_.get()) : 0; }
  private:
-  void check(std::size_t item) const { if (item >= parent_.size()) throw std::out_of_range("DisjointSet item out of range"); }
-  DynamicArray<std::size_t> parent_; DynamicArray<std::size_t> rank_;
+  detail::CopyHandle<datamunge_dstruct_DisjointSet, &datamunge_dstruct_DisjointSet_free, &datamunge_dstruct_DisjointSet_copy> handle_;
 };
 
 }  // namespace datamunge::dstruct

@@ -1897,6 +1897,8 @@ template<> struct Bound<datamunge::optim::Nadam> : std::true_type {};
 template<> struct Bound<datamunge::optim::NewtonOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::Newton> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTemperingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::SwapAttempt> : std::true_type {};
+template<> struct Bound<datamunge::optim::TemperingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTempering> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSOOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSO> : std::true_type {};
@@ -1909,6 +1911,7 @@ template<> struct Bound<datamunge::optim::RMSProp> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGDOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGD> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::AnnealingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealing> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGAOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGA> : std::true_type {};
@@ -1928,6 +1931,7 @@ template<> struct Bound<datamunge::stats::ARIMAOptions> : std::true_type {};
 template<> struct Bound<datamunge::stats::ARIMA> : std::true_type {};
 template<> struct Bound<datamunge::stats::KendallTau> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothingOptions> : std::true_type {};
+template<> struct Bound<datamunge::stats::ExponentialSmoothingComponents> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothing> : std::true_type {};
 template<> struct Bound<datamunge::stats::ProportionDifferenceInterval> : std::true_type {};
 template<> struct Bound<datamunge::stats::RiskRatioInterval> : std::true_type {};
@@ -2007,25 +2011,78 @@ template<> struct Value<datamunge::Vector<double>> {
 };
 } }
 namespace ROSETTA_LISP_MODULE {
-void rosetta_ada_55(rosetta_lisp::Call& c) {
+void rosetta_ada_14(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
                 const std::size_t n = c.args.size() - 0;
                 if (c.args.size() >= 0 && n >= 1 && n <= 1) {
                     if (n == 1) {
-                        rosetta_lisp::converting() = "argument 'Mat'";
-                        rosetta_lisp::Param<std::vector<std::vector<double>>> p0(c.args[0]);
+                        rosetta_lisp::converting() = "argument 'P'";
+                        rosetta_lisp::Param<const datamunge::algebra::Polynomial &> p0(c.args[0]);
                         rosetta_lisp::converting() = nullptr;
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::algebra::detail::determinant(p0.get()); }, -1, rosetta_lisp::Return::automatic);
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::algebra::sturm_sequence(p0.get()); }, -1, rosetta_lisp::Return::automatic);
                         return;
                     }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "determinant(...)", "    determinant (Mat : Long_Float_Vector_Vector) return Long_Float\n", 0);
+    rosetta_lisp::no_overload(c, "sturm_sequence(...)", "    sturm_sequence (P : not null access Polynomial_Record'Class) return Polynomial_Vector\n", 0);
 }
-void rosetta_ada_186(rosetta_lisp::Call& c) {
+void rosetta_ada_52(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 0;
+                if (c.args.size() >= 0 && n >= 2 && n <= 2) {
+                    if (n == 2) {
+                        rosetta_lisp::converting() = "argument 'P'";
+                        rosetta_lisp::Param<long long> p0(c.args[0]);
+                        rosetta_lisp::converting() = "argument 'D'";
+                        rosetta_lisp::Param<int> p1(c.args[1]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::algebra::count_monic_irreducibles(p0.get(), p1.get()); }, -1, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "count_monic_irreducibles(...)", "    count_monic_irreducibles (P : Long_Long_Integer; D : Integer) return Long_Float\n", 0);
+}
+void rosetta_ada_111(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 0;
+                if (c.args.size() >= 0 && n >= 1 && n <= 1) {
+                    if (n == 1) {
+                        rosetta_lisp::converting() = "argument 'Img'";
+                        rosetta_lisp::Param<const datamunge::image::Image &> p0(c.args[0]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::cv::otsu_threshold(p0.get()); }, -1, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "otsu_threshold(...)", "    otsu_threshold (Img : not null access Image_Record'Class) return Integer\n", 0);
+}
+void rosetta_ada_114(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 0;
+                if (c.args.size() >= 0 && n >= 0 && n <= 0) {
+                    if (n == 0) {
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::datasets::downloadable(); }, -1, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "downloadable(...)", "    downloadable return String_Vector\n", 0);
+}
+void rosetta_ada_182(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2035,45 +2092,30 @@ void rosetta_ada_186(rosetta_lisp::Call& c) {
                         rosetta_lisp::converting() = "argument 'Path'";
                         rosetta_lisp::Param<const std::__cxx11::basic_string<char> &> p0(c.args[0]);
                         rosetta_lisp::converting() = nullptr;
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::image::read_png(p0.get()); }, -1, rosetta_lisp::Return::automatic);
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::image::read_pgm(p0.get()); }, -1, rosetta_lisp::Return::automatic);
                         return;
                     }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "read_png(...)", "    read_png (Path : String) return Image_Access\n", 0);
+    rosetta_lisp::no_overload(c, "read_pgm(...)", "    read_pgm (Path : String) return Image_Access\n", 0);
 }
-void rosetta_ada_241(rosetta_lisp::Call& c) {
+void rosetta_ada_258(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
                 const std::size_t n = c.args.size() - 0;
                 if (c.args.size() >= 0 && n >= 0 && n <= 0) {
                     if (n == 0) {
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::nn::nn_gemm_backend(); }, -1, rosetta_lisp::Return::automatic);
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::data::mtcars(); }, -1, rosetta_lisp::Return::automatic);
                         return;
                     }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "nn_gemm_backend(...)", "    nn_gemm_backend return String\n", 0);
+    rosetta_lisp::no_overload(c, "mtcars(...)", "    mtcars return Data_Frame\n", 0);
 }
-void rosetta_ada_249(rosetta_lisp::Call& c) {
-    for (int pass = 1; pass < 2; ++pass) {
-        const bool strict = pass == 0; (void)strict;
-            {
-                const std::size_t n = c.args.size() - 0;
-                if (c.args.size() >= 0 && n >= 0 && n <= 0) {
-                    if (n == 0) {
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::data::iris(); }, -1, rosetta_lisp::Return::automatic);
-                        return;
-                    }
-                }
-            }
-    }
-    rosetta_lisp::no_overload(c, "iris(...)", "    iris return Data_Frame\n", 0);
-}
-void rosetta_ada_545(rosetta_lisp::Call& c) {
+void rosetta_ada_561(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2088,7 +2130,7 @@ void rosetta_ada_545(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "create(...)", "    create return R_Plot\n", 0);
 }
-void rosetta_ada_546(rosetta_lisp::Call& c) {
+void rosetta_ada_562(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2109,7 +2151,7 @@ void rosetta_ada_546(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "size(...)", "    size (Width : Long_Long_Integer; Height : Long_Long_Integer) return R_Plot\n", 1);
 }
-void rosetta_ada_547(rosetta_lisp::Call& c) {
+void rosetta_ada_563(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2128,7 +2170,7 @@ void rosetta_ada_547(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "dpi(...)", "    dpi (Value : Long_Float) return R_Plot\n", 1);
 }
-void rosetta_ada_548(rosetta_lisp::Call& c) {
+void rosetta_ada_564(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2147,7 +2189,7 @@ void rosetta_ada_548(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "title(...)", "    title (Value : String) return R_Plot\n", 1);
 }
-void rosetta_ada_549(rosetta_lisp::Call& c) {
+void rosetta_ada_565(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2166,7 +2208,7 @@ void rosetta_ada_549(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "subtitle(...)", "    subtitle (Value : String) return R_Plot\n", 1);
 }
-void rosetta_ada_550(rosetta_lisp::Call& c) {
+void rosetta_ada_566(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2185,7 +2227,7 @@ void rosetta_ada_550(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "x_label(...)", "    x_label (Value : String) return R_Plot\n", 1);
 }
-void rosetta_ada_551(rosetta_lisp::Call& c) {
+void rosetta_ada_567(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2204,7 +2246,7 @@ void rosetta_ada_551(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "y_label(...)", "    y_label (Value : String) return R_Plot\n", 1);
 }
-void rosetta_ada_552(rosetta_lisp::Call& c) {
+void rosetta_ada_568(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2223,7 +2265,7 @@ void rosetta_ada_552(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "xlab(...)", "    xlab (Value : String) return R_Plot\n", 1);
 }
-void rosetta_ada_553(rosetta_lisp::Call& c) {
+void rosetta_ada_569(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2242,7 +2284,7 @@ void rosetta_ada_553(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ylab(...)", "    ylab (Value : String) return R_Plot\n", 1);
 }
-void rosetta_ada_554(rosetta_lisp::Call& c) {
+void rosetta_ada_570(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2261,7 +2303,7 @@ void rosetta_ada_554(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_title(...)", "    set_title (Value : String) return R_Plot\n", 1);
 }
-void rosetta_ada_555(rosetta_lisp::Call& c) {
+void rosetta_ada_571(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2280,7 +2322,7 @@ void rosetta_ada_555(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_subtitle(...)", "    set_subtitle (Value : String) return R_Plot\n", 1);
 }
-void rosetta_ada_556(rosetta_lisp::Call& c) {
+void rosetta_ada_572(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2299,7 +2341,7 @@ void rosetta_ada_556(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_xlab(...)", "    set_xlab (Value : String) return R_Plot\n", 1);
 }
-void rosetta_ada_557(rosetta_lisp::Call& c) {
+void rosetta_ada_573(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2318,7 +2360,7 @@ void rosetta_ada_557(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_ylab(...)", "    set_ylab (Value : String) return R_Plot\n", 1);
 }
-void rosetta_ada_558(rosetta_lisp::Call& c) {
+void rosetta_ada_574(rosetta_lisp::Call& c) {
     for (int pass = 0; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2369,7 +2411,7 @@ void rosetta_ada_558(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_col(...)", "    set_col (Color : not null access Rgb_Record'Class) return R_Plot\n    set_col (Color : String) return R_Plot\n    set_col (Color : String) return R_Plot\n", 1);
 }
-void rosetta_ada_559(rosetta_lisp::Call& c) {
+void rosetta_ada_575(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2388,7 +2430,7 @@ void rosetta_ada_559(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "background(...)", "    background (Color : not null access Rgb_Record'Class) return R_Plot\n", 1);
 }
-void rosetta_ada_560(rosetta_lisp::Call& c) {
+void rosetta_ada_576(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2407,7 +2449,7 @@ void rosetta_ada_560(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "axis_color(...)", "    axis_color (Color : not null access Rgb_Record'Class) return R_Plot\n", 1);
 }
-void rosetta_ada_561(rosetta_lisp::Call& c) {
+void rosetta_ada_577(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2426,7 +2468,7 @@ void rosetta_ada_561(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "grid_color(...)", "    grid_color (Color : not null access Rgb_Record'Class) return R_Plot\n", 1);
 }
-void rosetta_ada_562(rosetta_lisp::Call& c) {
+void rosetta_ada_578(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2449,7 +2491,7 @@ void rosetta_ada_562(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "show_grid(...)", "    show_grid (Enabled : Boolean := True) return R_Plot\n", 1);
 }
-void rosetta_ada_563(rosetta_lisp::Call& c) {
+void rosetta_ada_579(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2470,7 +2512,26 @@ void rosetta_ada_563(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "x_limits(...)", "    x_limits (Min_X : Long_Float; Max_X : Long_Float) return R_Plot\n", 1);
 }
-void rosetta_ada_564(rosetta_lisp::Call& c) {
+void rosetta_ada_580(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 1;
+                if (c.args.size() >= 1 && n >= 1 && n <= 1) {
+                    auto* native = rosetta_lisp::native<datamunge::graphics::RPlot>(c.args[0]);
+                    if (n == 1) {
+                        rosetta_lisp::converting() = "argument 'Ratio'";
+                        rosetta_lisp::Param<double> p0(c.args[1]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return native->aspect(p0.get()); }, 0, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "aspect(...)", "    aspect (Ratio : Long_Float) return R_Plot\n", 1);
+}
+void rosetta_ada_581(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2491,7 +2552,7 @@ void rosetta_ada_564(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "y_limits(...)", "    y_limits (Min_Y : Long_Float; Max_Y : Long_Float) return R_Plot\n", 1);
 }
-void rosetta_ada_565(rosetta_lisp::Call& c) {
+void rosetta_ada_582(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2512,7 +2573,7 @@ void rosetta_ada_565(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "xlim(...)", "    xlim (Min_X : Long_Float; Max_X : Long_Float) return R_Plot\n", 1);
 }
-void rosetta_ada_566(rosetta_lisp::Call& c) {
+void rosetta_ada_583(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2533,7 +2594,7 @@ void rosetta_ada_566(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ylim(...)", "    ylim (Min_Y : Long_Float; Max_Y : Long_Float) return R_Plot\n", 1);
 }
-void rosetta_ada_567(rosetta_lisp::Call& c) {
+void rosetta_ada_584(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2556,7 +2617,7 @@ void rosetta_ada_567(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "hide_axes(...)", "    hide_axes (Enabled : Boolean := True) return R_Plot\n", 1);
 }
-void rosetta_ada_568(rosetta_lisp::Call& c) {
+void rosetta_ada_585(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2575,7 +2636,7 @@ void rosetta_ada_568(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "x_tick_labels(...)", "    x_tick_labels (Labels : String_Vector) return R_Plot\n", 1);
 }
-void rosetta_ada_569(rosetta_lisp::Call& c) {
+void rosetta_ada_586(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2596,7 +2657,7 @@ void rosetta_ada_569(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "x_ticks(...)", "    x_ticks (Positions : Long_Float_Vector; Labels : String_Vector) return R_Plot\n", 1);
 }
-void rosetta_ada_570(rosetta_lisp::Call& c) {
+void rosetta_ada_587(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2615,7 +2676,7 @@ void rosetta_ada_570(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "y_tick_labels(...)", "    y_tick_labels (Labels : String_Vector) return R_Plot\n", 1);
 }
-void rosetta_ada_571(rosetta_lisp::Call& c) {
+void rosetta_ada_588(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2636,7 +2697,7 @@ void rosetta_ada_571(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "y_ticks(...)", "    y_ticks (Positions : Long_Float_Vector; Labels : String_Vector) return R_Plot\n", 1);
 }
-void rosetta_ada_572(rosetta_lisp::Call& c) {
+void rosetta_ada_589(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2661,7 +2722,7 @@ void rosetta_ada_572(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "margins(...)", "    margins (The_Left : Long_Float; The_Right : Long_Float; Top : Long_Float; Bottom : Long_Float) return R_Plot\n", 1);
 }
-void rosetta_ada_573(rosetta_lisp::Call& c) {
+void rosetta_ada_590(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2680,7 +2741,7 @@ void rosetta_ada_573(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "tick_font_size(...)", "    tick_font_size (Pixels : Long_Float) return R_Plot\n", 1);
 }
-void rosetta_ada_574(rosetta_lisp::Call& c) {
+void rosetta_ada_591(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2703,7 +2764,7 @@ void rosetta_ada_574(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "pretty_ticks(...)", "    pretty_ticks (Enabled : Boolean := True) return R_Plot\n", 1);
 }
-void rosetta_ada_575(rosetta_lisp::Call& c) {
+void rosetta_ada_592(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2762,7 +2823,7 @@ void rosetta_ada_575(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "plot(...)", "    plot (X : Long_Float_Vector; Y : Long_Float_Vector; The_Type : String := \"p\"; Label : String := \"\"; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 0);
 }
-void rosetta_ada_576(rosetta_lisp::Call& c) {
+void rosetta_ada_593(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2813,7 +2874,7 @@ void rosetta_ada_576(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "hist(...)", "    hist (The_Data : Long_Float_Vector; Bins : Long_Long_Integer := 10; Label : String := \"\"; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 0);
 }
-void rosetta_ada_577(rosetta_lisp::Call& c) {
+void rosetta_ada_594(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2864,7 +2925,7 @@ void rosetta_ada_577(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "barplot(...)", "    barplot (Heights : Long_Float_Vector; Names : String_Vector := <C++ default>; Label : String := \"\"; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 0);
 }
-void rosetta_ada_578(rosetta_lisp::Call& c) {
+void rosetta_ada_595(rosetta_lisp::Call& c) {
     for (int pass = 0; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2924,7 +2985,7 @@ void rosetta_ada_578(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "boxplot(...)", "    boxplot (Groups : Long_Float_Vector_Vector; Names : String_Vector := <C++ default>; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n    boxplot (Groups : Long_Float_Vector_Vector; Names : String_Vector; Colors : Rgb_Vector) return R_Plot\n", 0);
 }
-void rosetta_ada_579(rosetta_lisp::Call& c) {
+void rosetta_ada_596(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2962,7 +3023,7 @@ void rosetta_ada_579(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "pie(...)", "    pie (Values : Long_Float_Vector; Names : String_Vector := <C++ default>; Colors : Rgb_Vector := <C++ default>) return R_Plot\n", 0);
 }
-void rosetta_ada_580(rosetta_lisp::Call& c) {
+void rosetta_ada_597(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3029,7 +3090,7 @@ void rosetta_ada_580(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "curve(...)", "    curve (F : not null access Callback_Record'Class; From : Long_Float; To : Long_Float; N : Long_Long_Integer := 101; Label : String := \"\"; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 0);
 }
-void rosetta_ada_581(rosetta_lisp::Call& c) {
+void rosetta_ada_598(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3067,7 +3128,7 @@ void rosetta_ada_581(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "qqnorm(...)", "    qqnorm (The_Data : Long_Float_Vector; Label : String := \"sample\"; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 0);
 }
-void rosetta_ada_582(rosetta_lisp::Call& c) {
+void rosetta_ada_599(rosetta_lisp::Call& c) {
     for (int pass = 0; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3189,7 +3250,7 @@ void rosetta_ada_582(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "points(...)", "    points (X : Long_Float_Vector; Y : Long_Float_Vector; Label : String := \"\"; Color : not null access Rgb_Record'Class := <C++ default>; Marker_Size : Long_Float := 4.0) return R_Plot\n    points (X : Long_Float_Vector; Y : Long_Float_Vector; Color : not null access Rgb_Record'Class; Marker_Size : Long_Float := 4.0) return R_Plot\n    points (X : Long_Float_Vector; Y : Long_Float_Vector; Label : String) return R_Plot\n", 1);
 }
-void rosetta_ada_583(rosetta_lisp::Call& c) {
+void rosetta_ada_600(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3225,7 +3286,7 @@ void rosetta_ada_583(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "points_colored(...)", "    points_colored (X : Long_Float_Vector; Y : Long_Float_Vector; Colors : Rgb_Vector; Marker_Size : Long_Float := 4.0) return R_Plot\n", 1);
 }
-void rosetta_ada_584(rosetta_lisp::Call& c) {
+void rosetta_ada_601(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3285,7 +3346,7 @@ void rosetta_ada_584(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "line(...)", "    line (X : Long_Float_Vector; Y : Long_Float_Vector; Label : String := \"\"; Color : not null access Rgb_Record'Class := <C++ default>; Stroke_Width : Long_Float := 2.0) return R_Plot\n", 1);
 }
-void rosetta_ada_585(rosetta_lisp::Call& c) {
+void rosetta_ada_602(rosetta_lisp::Call& c) {
     for (int pass = 0; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3407,7 +3468,26 @@ void rosetta_ada_585(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "lines(...)", "    lines (X : Long_Float_Vector; Y : Long_Float_Vector; Label : String := \"\"; Color : not null access Rgb_Record'Class := <C++ default>; Stroke_Width : Long_Float := 2.0) return R_Plot\n    lines (X : Long_Float_Vector; Y : Long_Float_Vector; Color : not null access Rgb_Record'Class; Stroke_Width : Long_Float := 2.0) return R_Plot\n    lines (X : Long_Float_Vector; Y : Long_Float_Vector; Label : String) return R_Plot\n", 1);
 }
-void rosetta_ada_586(rosetta_lisp::Call& c) {
+void rosetta_ada_603(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 1;
+                if (c.args.size() >= 1 && n >= 1 && n <= 1) {
+                    auto* native = rosetta_lisp::native<datamunge::graphics::RPlot>(c.args[0]);
+                    if (n == 1) {
+                        rosetta_lisp::converting() = "argument 'Shape'";
+                        rosetta_lisp::Param<datamunge::graphics::MarkerShape> p0(c.args[1]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return native->marker(p0.get()); }, 0, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "marker(...)", "    marker (Shape : Marker_Shape) return R_Plot\n", 1);
+}
+void rosetta_ada_604(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3467,7 +3547,7 @@ void rosetta_ada_586(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "bars(...)", "    bars (X : Long_Float_Vector; Y : Long_Float_Vector; Label : String := \"\"; Color : not null access Rgb_Record'Class := <C++ default>; Bar_Width : Long_Float := 0.8) return R_Plot\n", 1);
 }
-void rosetta_ada_587(rosetta_lisp::Call& c) {
+void rosetta_ada_605(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3559,7 +3639,7 @@ void rosetta_ada_587(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "box(...)", "    box (Position : Long_Float; Whisker_Lo : Long_Float; Q1 : Long_Float; Median : Long_Float; Q3 : Long_Float; Whisker_Hi : Long_Float; Outliers : Long_Float_Vector := <C++ default>; Color : not null access Rgb_Record'Class := <C++ default>; Width : Long_Float := 0.6) return R_Plot\n", 1);
 }
-void rosetta_ada_588(rosetta_lisp::Call& c) {
+void rosetta_ada_606(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3604,7 +3684,7 @@ void rosetta_ada_588(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "abline(...)", "    abline (Intercept : Long_Float; Slope : Long_Float; Color : not null access Rgb_Record'Class := <C++ default>; Stroke_Width : Long_Float := 1.0) return R_Plot\n", 1);
 }
-void rosetta_ada_589(rosetta_lisp::Call& c) {
+void rosetta_ada_607(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3643,7 +3723,7 @@ void rosetta_ada_589(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "abline_h(...)", "    abline_h (Y_Value : Long_Float; Color : not null access Rgb_Record'Class := <C++ default>; Stroke_Width : Long_Float := 1.0) return R_Plot\n", 1);
 }
-void rosetta_ada_590(rosetta_lisp::Call& c) {
+void rosetta_ada_608(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3682,7 +3762,7 @@ void rosetta_ada_590(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "abline_v(...)", "    abline_v (X_Value : Long_Float; Color : not null access Rgb_Record'Class := <C++ default>; Stroke_Width : Long_Float := 1.0) return R_Plot\n", 1);
 }
-void rosetta_ada_591(rosetta_lisp::Call& c) {
+void rosetta_ada_609(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3721,7 +3801,7 @@ void rosetta_ada_591(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "qqline(...)", "    qqline (The_Data : Long_Float_Vector; Color : not null access Rgb_Record'Class := <C++ default>; Stroke_Width : Long_Float := 1.5) return R_Plot\n", 1);
 }
-void rosetta_ada_592(rosetta_lisp::Call& c) {
+void rosetta_ada_610(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3742,12 +3822,12 @@ void rosetta_ada_592(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "legend(...)", "    legend (Labels : String_Vector; Colors : Rgb_Vector) return R_Plot\n", 1);
 }
-void rosetta_ada_593(rosetta_lisp::Call& c) {
+void rosetta_ada_611(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
                 const std::size_t n = c.args.size() - 1;
-                if (c.args.size() >= 1 && n >= 3 && n <= 5) {
+                if (c.args.size() >= 1 && n >= 3 && n <= 6) {
                     auto* native = rosetta_lisp::native<datamunge::graphics::RPlot>(c.args[0]);
                     if (n == 3) {
                         rosetta_lisp::converting() = "argument 'X'";
@@ -3788,12 +3868,29 @@ void rosetta_ada_593(rosetta_lisp::Call& c) {
                         rosetta_lisp::call(c, [&]() -> decltype(auto) { return native->text(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, 0, rosetta_lisp::Return::automatic);
                         return;
                     }
+                    if (n == 6) {
+                        rosetta_lisp::converting() = "argument 'X'";
+                        rosetta_lisp::Param<double> p0(c.args[1]);
+                        rosetta_lisp::converting() = "argument 'Y'";
+                        rosetta_lisp::Param<double> p1(c.args[2]);
+                        rosetta_lisp::converting() = "argument 'Label'";
+                        rosetta_lisp::Param<std::__cxx11::basic_string<char>> p2(c.args[3]);
+                        rosetta_lisp::converting() = "argument 'Color'";
+                        rosetta_lisp::Param<datamunge::graphics::RGB> p3(c.args[4]);
+                        rosetta_lisp::converting() = "argument 'Font_Size'";
+                        rosetta_lisp::Param<double> p4(c.args[5]);
+                        rosetta_lisp::converting() = "argument 'Hjust'";
+                        rosetta_lisp::Param<double> p5(c.args[6]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return native->text(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, 0, rosetta_lisp::Return::automatic);
+                        return;
+                    }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "text(...)", "    text (X : Long_Float; Y : Long_Float; Label : String; Color : not null access Rgb_Record'Class := <C++ default>; Font_Size : Long_Float := 14.0) return R_Plot\n", 1);
+    rosetta_lisp::no_overload(c, "text(...)", "    text (X : Long_Float; Y : Long_Float; Label : String; Color : not null access Rgb_Record'Class := <C++ default>; Font_Size : Long_Float := 14.0; Hjust : Long_Float := 0.5) return R_Plot\n", 1);
 }
-void rosetta_ada_594(rosetta_lisp::Call& c) {
+void rosetta_ada_612(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3838,7 +3935,7 @@ void rosetta_ada_594(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "polygon(...)", "    polygon (X : Long_Float_Vector; Y : Long_Float_Vector; Color : not null access Rgb_Record'Class := <C++ default>; Filled : Boolean := True) return R_Plot\n", 1);
 }
-void rosetta_ada_595(rosetta_lisp::Call& c) {
+void rosetta_ada_613(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3906,7 +4003,7 @@ void rosetta_ada_595(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "image(...)", "    image (X : Long_Float_Vector; Y : Long_Float_Vector; Z : Long_Float_Vector_Vector; Palette : Rgb_Vector := <C++ default>; Z_Min : Long_Float := <C++ default>; Z_Max : Long_Float := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_596(rosetta_lisp::Call& c) {
+void rosetta_ada_614(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3963,7 +4060,7 @@ void rosetta_ada_596(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "segments(...)", "    segments (X0 : Long_Float_Vector; Y0 : Long_Float_Vector; X1 : Long_Float_Vector; Y1 : Long_Float_Vector; Color : not null access Rgb_Record'Class := <C++ default>; Stroke_Width : Long_Float := 1.0) return R_Plot\n", 1);
 }
-void rosetta_ada_597(rosetta_lisp::Call& c) {
+void rosetta_ada_615(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4023,7 +4120,7 @@ void rosetta_ada_597(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "steps(...)", "    steps (X : Long_Float_Vector; Y : Long_Float_Vector; Label : String := \"\"; Color : not null access Rgb_Record'Class := <C++ default>; Stroke_Width : Long_Float := 2.0) return R_Plot\n", 1);
 }
-void rosetta_ada_598(rosetta_lisp::Call& c) {
+void rosetta_ada_616(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4083,7 +4180,7 @@ void rosetta_ada_598(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "stems(...)", "    stems (X : Long_Float_Vector; Y : Long_Float_Vector; Baseline : Long_Float := 0.0; Color : not null access Rgb_Record'Class := <C++ default>; Stroke_Width : Long_Float := 2.0) return R_Plot\n", 1);
 }
-void rosetta_ada_599(rosetta_lisp::Call& c) {
+void rosetta_ada_617(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4143,7 +4240,7 @@ void rosetta_ada_599(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "lollipop(...)", "    lollipop (X : Long_Float_Vector; Y : Long_Float_Vector; Baseline : Long_Float := 0.0; Color : not null access Rgb_Record'Class := <C++ default>; Marker_Size : Long_Float := 4.0) return R_Plot\n", 1);
 }
-void rosetta_ada_600(rosetta_lisp::Call& c) {
+void rosetta_ada_618(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4188,7 +4285,7 @@ void rosetta_ada_600(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "area(...)", "    area (X : Long_Float_Vector; Y : Long_Float_Vector; Baseline : Long_Float := 0.0; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_601(rosetta_lisp::Call& c) {
+void rosetta_ada_619(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4224,7 +4321,7 @@ void rosetta_ada_601(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ribbon(...)", "    ribbon (X : Long_Float_Vector; Lower : Long_Float_Vector; Upper : Long_Float_Vector; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_602(rosetta_lisp::Call& c) {
+void rosetta_ada_620(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4292,7 +4389,7 @@ void rosetta_ada_602(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "error_bars(...)", "    error_bars (X : Long_Float_Vector; Lower : Long_Float_Vector; Upper : Long_Float_Vector; Cap_Width : Long_Float := 0.12; Color : not null access Rgb_Record'Class := <C++ default>; Stroke_Width : Long_Float := 2.0) return R_Plot\n", 1);
 }
-void rosetta_ada_603(rosetta_lisp::Call& c) {
+void rosetta_ada_621(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4349,7 +4446,7 @@ void rosetta_ada_603(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "rectangles(...)", "    rectangles (The_Left : Long_Float_Vector; Bottom : Long_Float_Vector; The_Right : Long_Float_Vector; Top : Long_Float_Vector; Label : String := \"\"; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_604(rosetta_lisp::Call& c) {
+void rosetta_ada_622(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4409,7 +4506,7 @@ void rosetta_ada_604(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "horizontal_bars(...)", "    horizontal_bars (Positions : Long_Float_Vector; Values : Long_Float_Vector; Label : String := \"\"; Color : not null access Rgb_Record'Class := <C++ default>; Bar_Height : Long_Float := 0.8) return R_Plot\n", 1);
 }
-void rosetta_ada_605(rosetta_lisp::Call& c) {
+void rosetta_ada_623(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4469,7 +4566,7 @@ void rosetta_ada_605(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "grouped_bars(...)", "    grouped_bars (X : Long_Float_Vector; Values : Long_Float_Vector_Vector; Labels : String_Vector := <C++ default>; Colors : Rgb_Vector := <C++ default>; Group_Width : Long_Float := 0.8) return R_Plot\n", 1);
 }
-void rosetta_ada_606(rosetta_lisp::Call& c) {
+void rosetta_ada_624(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4529,7 +4626,7 @@ void rosetta_ada_606(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "stacked_bars(...)", "    stacked_bars (X : Long_Float_Vector; Values : Long_Float_Vector_Vector; Labels : String_Vector := <C++ default>; Colors : Rgb_Vector := <C++ default>; Bar_Width : Long_Float := 0.8) return R_Plot\n", 1);
 }
-void rosetta_ada_607(rosetta_lisp::Call& c) {
+void rosetta_ada_625(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4589,7 +4686,7 @@ void rosetta_ada_607(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "waterfall(...)", "    waterfall (X : Long_Float_Vector; Changes : Long_Float_Vector; Bar_Width : Long_Float := 0.8; Increase : not null access Rgb_Record'Class := <C++ default>; Decrease : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_608(rosetta_lisp::Call& c) {
+void rosetta_ada_626(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4641,7 +4738,7 @@ void rosetta_ada_608(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ecdf(...)", "    ecdf (Sample : Long_Float_Vector; Label : String := \"\"; Color : not null access Rgb_Record'Class := <C++ default>; Stroke_Width : Long_Float := 2.0) return R_Plot\n", 1);
 }
-void rosetta_ada_609(rosetta_lisp::Call& c) {
+void rosetta_ada_627(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4693,7 +4790,7 @@ void rosetta_ada_609(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "rug(...)", "    rug (X : Long_Float_Vector; Bottom : Long_Float := 0.0; Top : Long_Float := 0.05; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_610(rosetta_lisp::Call& c) {
+void rosetta_ada_628(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4732,7 +4829,7 @@ void rosetta_ada_610(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "density(...)", "    density (Sample : Long_Float_Vector; Label : String := \"\"; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_611(rosetta_lisp::Call& c) {
+void rosetta_ada_629(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4777,7 +4874,7 @@ void rosetta_ada_611(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "violin(...)", "    violin (Position : Long_Float; Sample : Long_Float_Vector; Width : Long_Float := 0.8; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_612(rosetta_lisp::Call& c) {
+void rosetta_ada_630(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4828,7 +4925,7 @@ void rosetta_ada_612(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "bubbles(...)", "    bubbles (X : Long_Float_Vector; Y : Long_Float_Vector; Radii : Long_Float_Vector; Label : String := \"\"; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_613(rosetta_lisp::Call& c) {
+void rosetta_ada_631(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4904,7 +5001,7 @@ void rosetta_ada_613(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "arrows(...)", "    arrows (X : Long_Float_Vector; Y : Long_Float_Vector; Dx : Long_Float_Vector; Dy : Long_Float_Vector; Head_Fraction : Long_Float := 0.22; Color : not null access Rgb_Record'Class := <C++ default>; Stroke_Width : Long_Float := 2.0) return R_Plot\n", 1);
 }
-void rosetta_ada_614(rosetta_lisp::Call& c) {
+void rosetta_ada_632(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4961,7 +5058,7 @@ void rosetta_ada_614(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "contour(...)", "    contour (X : Long_Float_Vector; Y : Long_Float_Vector; Z : Long_Float_Vector_Vector; Level : Long_Float; Color : not null access Rgb_Record'Class := <C++ default>; Stroke_Width : Long_Float := 2.0) return R_Plot\n", 1);
 }
-void rosetta_ada_615(rosetta_lisp::Call& c) {
+void rosetta_ada_633(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5045,7 +5142,7 @@ void rosetta_ada_615(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "candlesticks(...)", "    candlesticks (X : Long_Float_Vector; Open : Long_Float_Vector; High : Long_Float_Vector; Low : Long_Float_Vector; Close : Long_Float_Vector; Width : Long_Float := 0.6; Rising : not null access Rgb_Record'Class := <C++ default>; Falling : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_616(rosetta_lisp::Call& c) {
+void rosetta_ada_634(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5129,7 +5226,7 @@ void rosetta_ada_616(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ohlc(...)", "    ohlc (X : Long_Float_Vector; Open : Long_Float_Vector; High : Long_Float_Vector; Low : Long_Float_Vector; Close : Long_Float_Vector; Width : Long_Float := 0.6; Rising : not null access Rgb_Record'Class := <C++ default>; Falling : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_617(rosetta_lisp::Call& c) {
+void rosetta_ada_635(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5180,7 +5277,7 @@ void rosetta_ada_617(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "dumbbell(...)", "    dumbbell (Positions : Long_Float_Vector; Start : Long_Float_Vector; The_End : Long_Float_Vector; First : not null access Rgb_Record'Class := <C++ default>; Second : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_618(rosetta_lisp::Call& c) {
+void rosetta_ada_636(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5219,7 +5316,7 @@ void rosetta_ada_618(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "dot_stack(...)", "    dot_stack (Sample : Long_Float_Vector; Color : not null access Rgb_Record'Class := <C++ default>; Marker_Size : Long_Float := 4.0) return R_Plot\n", 1);
 }
-void rosetta_ada_619(rosetta_lisp::Call& c) {
+void rosetta_ada_637(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5287,7 +5384,7 @@ void rosetta_ada_619(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "population_pyramid(...)", "    population_pyramid (Positions : Long_Float_Vector; The_Left : Long_Float_Vector; The_Right : Long_Float_Vector; Left_Label : String := \"\"; Right_Label : String := \"\"; Bar_Height : Long_Float := 0.8) return R_Plot\n", 1);
 }
-void rosetta_ada_620(rosetta_lisp::Call& c) {
+void rosetta_ada_638(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5326,7 +5423,7 @@ void rosetta_ada_620(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "frequency_polygon(...)", "    frequency_polygon (Sample : Long_Float_Vector; Bins : Long_Long_Integer := 10; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_621(rosetta_lisp::Call& c) {
+void rosetta_ada_639(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5358,7 +5455,7 @@ void rosetta_ada_621(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "qqplot(...)", "    qqplot (X : Long_Float_Vector; Y : Long_Float_Vector; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_622(rosetta_lisp::Call& c) {
+void rosetta_ada_640(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5390,7 +5487,7 @@ void rosetta_ada_622(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "bland_altman(...)", "    bland_altman (First : Long_Float_Vector; Second : Long_Float_Vector; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_623(rosetta_lisp::Call& c) {
+void rosetta_ada_641(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5435,7 +5532,7 @@ void rosetta_ada_623(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "autocorrelation(...)", "    autocorrelation (Sample : Long_Float_Vector; Max_Lag : Long_Long_Integer; Partial : Boolean := False; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_624(rosetta_lisp::Call& c) {
+void rosetta_ada_642(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5475,7 +5572,7 @@ void rosetta_ada_624(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "forest(...)", "    forest (Positions : Long_Float_Vector; Estimate : Long_Float_Vector; Lower : Long_Float_Vector; Upper : Long_Float_Vector; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_625(rosetta_lisp::Call& c) {
+void rosetta_ada_643(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5514,7 +5611,7 @@ void rosetta_ada_625(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "pareto(...)", "    pareto (Counts : Long_Float_Vector; Labels : String_Vector := <C++ default>; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_626(rosetta_lisp::Call& c) {
+void rosetta_ada_644(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5546,7 +5643,7 @@ void rosetta_ada_626(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "stacked_area(...)", "    stacked_area (X : Long_Float_Vector; Values : Long_Float_Vector_Vector; Colors : Rgb_Vector := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_627(rosetta_lisp::Call& c) {
+void rosetta_ada_645(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5585,7 +5682,7 @@ void rosetta_ada_627(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "parallel_coordinates(...)", "    parallel_coordinates (Rows : Long_Float_Vector_Vector; Labels : String_Vector := <C++ default>; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_628(rosetta_lisp::Call& c) {
+void rosetta_ada_646(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5624,7 +5721,7 @@ void rosetta_ada_628(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ternary(...)", "    ternary (Values : Long_Float_Vector_Vector; Labels : String_Vector := <C++ default>; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_629(rosetta_lisp::Call& c) {
+void rosetta_ada_647(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5660,7 +5757,7 @@ void rosetta_ada_629(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "wireframe(...)", "    wireframe (X : Long_Float_Vector; Y : Long_Float_Vector; Z : Long_Float_Vector_Vector; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_630(rosetta_lisp::Call& c) {
+void rosetta_ada_648(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5699,7 +5796,7 @@ void rosetta_ada_630(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "treemap(...)", "    treemap (Weights : Long_Float_Vector; Labels : String_Vector := <C++ default>; Colors : Rgb_Vector := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_631(rosetta_lisp::Call& c) {
+void rosetta_ada_649(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5735,7 +5832,7 @@ void rosetta_ada_631(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "arc_diagram(...)", "    arc_diagram (Positions : Long_Float_Vector; From : Long_Long_Integer_Vector; To : Long_Long_Integer_Vector; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_632(rosetta_lisp::Call& c) {
+void rosetta_ada_650(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5771,7 +5868,7 @@ void rosetta_ada_632(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "choropleth(...)", "    choropleth (X : Long_Float_Vector_Vector; Y : Long_Float_Vector_Vector; Values : Long_Float_Vector; Palette : Rgb_Vector := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_633(rosetta_lisp::Call& c) {
+void rosetta_ada_651(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5810,7 +5907,7 @@ void rosetta_ada_633(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "radar(...)", "    radar (Values : Long_Float_Vector; Labels : String_Vector := <C++ default>; Color : not null access Rgb_Record'Class := <C++ default>) return R_Plot\n", 1);
 }
-void rosetta_ada_634(rosetta_lisp::Call& c) {
+void rosetta_ada_652(rosetta_lisp::Call& c) {
     const unsigned long long subclass = c.args.empty() || c.args[0].kind != rosetta_lisp::tag_int ? 0 : static_cast<unsigned long long>(c.args[0].integer);
     (void)subclass;
     for (int pass = 0; pass < 2; ++pass) {

@@ -1,82 +1,38 @@
 /// @file steinhaus_johnson_trotter.cpp
-/// @brief Single checked largest-mobile generator and actual transition capture.
+/// @brief C++ wrapper over the C largest-mobile generator (steinhaus_johnson_trotter.h).
+#include <datamunge/algorithms/steinhaus_johnson_trotter.h>
 #include <datamunge/algorithms/steinhaus_johnson_trotter.hpp>
-#include <limits>
-#include <numeric>
-#include <stdexcept>
-#include <utility>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Translation-unit-private checked producing kernels; no shared mutable state.
 namespace {
-/// @brief Generate actual complete permutations after geometry checks.
-/// @param n Complete order.
-/// @param o Policies.
-/// @param capture Retain actual direction states.
-/// @return Owned actual stream.
+/// @brief Run the C generator and convert its owned stream.
 SJTRun run(std::size_t n, const SJTOptions& o, bool capture) {
-  const auto limit = std::numeric_limits<std::size_t>::max();
-  if (n >= static_cast<std::size_t>(std::numeric_limits<int>::max()))
-    throw std::length_error("SJT: int indices");
-  std::size_t rows = 1;
-  for (std::size_t i = 2; i <= n; ++i) {
-    if (rows > limit / i)
-      throw std::length_error("SJT: factorial capacity");
-    rows *= i;
-    if (o.max_permutations && rows > o.max_permutations)
-      throw std::length_error("SJT: factorial rows");
-  }
-  if (o.max_permutations && rows > o.max_permutations)
-    throw std::length_error("SJT: rows");
-  if (rows > limit / (2 * n + 1) ||
-      (o.max_output_values && rows * (2 * n + 1) > o.max_output_values))
-    throw std::length_error("SJT: complete output");
-  if (capture && (n > limit - 2 || rows > limit / (n + 2) ||
-                  (o.max_history_values && rows * (n + 2) > o.max_history_values)))
-    throw std::length_error("SJT: complete history");
-  SJTRun           r;
-  std::vector<int> perm(n), directions(n + 1, -1);
-  std::iota(perm.begin(), perm.end(), 1);
-  r.permutations.reserve(rows);
-  r.permutations.push_back(perm);
-  std::vector<std::size_t> position(n + 1);
+  const datamunge_algorithms_SJTOptions opts{
+      o.max_permutations, o.max_output_values, o.max_mobile_tests, o.max_history_values};
+  datamunge_algorithms_SJTRun c{};
+  base::check(capture ? datamunge_algorithms_sjt_trace(n, &opts, &c) : datamunge_algorithms_sjt_run(n, &opts, &c));
+  struct Guard {
+    datamunge_algorithms_SJTRun* p;
+    ~Guard() { datamunge_algorithms_SJTRun_free(p); }
+  } guard{&c};
+  SJTRun r;
+  r.permutations.reserve(c.permutation_count);
+  for (std::size_t k = 0; k < c.permutation_count; ++k)
+    r.permutations.emplace_back(c.permutations + k * n, c.permutations + (k + 1) * n);
   r.value_positions.resize(n + 1);
   for (std::size_t value = 1; value <= n; ++value) {
-    position[value] = value - 1;
-    r.value_positions[value].reserve(rows);
-    r.value_positions[value].push_back(value - 1);
+    auto& v = r.value_positions[value];
+    v.reserve(c.permutation_count);
+    for (std::size_t k = 0; k < c.permutation_count; ++k) v.push_back(c.value_positions[k * n + value - 1]);
   }
-  if (capture)
-    r.history.push_back({0, 0, -1, -1, directions});
-  for (;;) {
-    int largest = 0, at = -1;
-    for (int i = 0; i < static_cast<int>(n); ++i) {
-      if (r.mobile_tests == limit || (o.max_mobile_tests && r.mobile_tests >= o.max_mobile_tests))
-        throw std::length_error("SJT: mobile tests");
-      ++r.mobile_tests;
-      const int value = perm[i], j = i + directions[value];
-      if (j >= 0 && j < static_cast<int>(n) && perm[j] < value && value > largest) {
-        largest = value;
-        at      = i;
-      }
-    }
-    if (!largest)
-      break;
-    const int to = at + directions[largest];
-    std::swap(perm[at], perm[to]);
-    position[perm[at]] = static_cast<std::size_t>(at);
-    position[perm[to]] = static_cast<std::size_t>(to);
-    for (std::size_t value = 1; value <= n; ++value)
-      r.value_positions[value].push_back(position[value]);
-    ++r.adjacent_swaps;
-    for (int value = largest + 1; value <= static_cast<int>(n); ++value) {
-      directions[value] = -directions[value];
-      if (r.direction_flips == limit)
-        throw std::length_error("SJT: flip capacity");
-      ++r.direction_flips;
-    }
-    r.permutations.push_back(perm);
-    if (capture)
-      r.history.push_back({r.permutations.size() - 1, largest, at, to, directions});
+  r.mobile_tests    = c.mobile_tests;
+  r.adjacent_swaps  = c.adjacent_swaps;
+  r.direction_flips = c.direction_flips;
+  r.history.reserve(c.history_count);
+  for (std::size_t k = 0; k < c.history_count; ++k) {
+    const auto& s = c.history[k];
+    r.history.push_back({s.permutation_index, s.mobile, s.from, s.to,
+                         std::vector<int>(s.directions, s.directions + n + 1)});
   }
   return r;
 }

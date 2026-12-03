@@ -8,7 +8,7 @@ SWIG-friendly facade for datamunge::stats::GLM — a generalized linear model (g
 }
 \section{Constructor}{
 
-\code{GLM$new(data, formula, family = "gaussian", weights_column = "", max_iter = 25, tol = 1.0E-8)}
+\code{GLM$new(data, formula, family = "gaussian", weights_column = "", max_iter = 25, tol = 1e-08)}
 \itemize{
 \item \code{data} (\code{DataFrame})
 \item \code{formula} (\code{character})
@@ -44,14 +44,14 @@ SWIG-friendly facade for datamunge::stats::GLM — a generalized linear model (g
 \item \verb{$null_deviance()} -> \code{numeric}
 \item \verb{$dispersion()} -> \code{numeric}
 \item \verb{$aic()} -> \code{numeric}
-\item \verb{$confidence_interval_lower(level = 0.94999999999999996)} -> \verb{numeric vector}
-\item \verb{$confidence_interval_upper(level = 0.94999999999999996)} -> \verb{numeric vector}
+\item \verb{$confidence_interval_lower(level = 0.95)} -> \verb{numeric vector}
+\item \verb{$confidence_interval_upper(level = 0.95)} -> \verb{numeric vector}
 \item \verb{$summary()} -> \code{character}
 \item \verb{$print_summary()}
 \item \verb{$predict(newdata)} -> \verb{numeric vector}
 
 Response-scale predictions (back-transformed through the inverse link).
-\item \verb{$predict_frame(newdata, interval_kind = "none", level = 0.94999999999999996)} -> \verb{DataFrame or NULL}
+\item \verb{$predict_frame(newdata, interval_kind = "none", level = 0.95)} -> \verb{DataFrame or NULL}
 \itemize{
 \item \code{interval_kind}: One of "none" or "confidence". Returned DataFrame has a "fit" column, plus
 "se_fit"/"lwr"/"upr" when an interval is requested.
@@ -60,6 +60,18 @@ Response-scale predictions (back-transformed through the inverse link).
 \item \verb{$plot_normal_qq()} -> \code{RPlot}
 \item \verb{$plot_scale_location()} -> \code{RPlot}
 \item \verb{$plot_residuals_vs_leverage()} -> \code{RPlot}
+\item \verb{$plot_residuals()} -> \code{RPlot}
+
+The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+\itemize{
+\item Returns: The plot.
+}
+\item \verb{$plot_diagnostics()} -> \code{RLayout}
+
+The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+\itemize{
+\item Returns: The layout of the standard figures.
+}
 \item \verb{$save_diagnostic_plots(path_prefix)}
 }
 }

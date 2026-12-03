@@ -1,5 +1,8 @@
 #pragma once
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/image/image.h>
+
 #include <cstdint>
 #include <stdexcept>
 #include <vector>
@@ -37,10 +40,9 @@ class Image {
     Image(int width, int height, ImageMode mode = ImageMode::RGB) : Image(width, height, mode, Pixel{}) {}
 
     Image(int width, int height, ImageMode mode, const Pixel& fill_color) : width_(width), height_(height), mode_(mode) {
-        if (width < 0 || height < 0) {
-            throw std::invalid_argument("Image: width and height must be non-negative");
-        }
-        data_.resize(static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * static_cast<std::size_t>(channel_count(mode)));
+        std::size_t size = 0;
+        base::check(datamunge_image_buffer_size(width, height, static_cast<int>(mode), &size));
+        data_.resize(size);
         fill(fill_color);
     }
 
@@ -53,66 +55,26 @@ class Image {
     [[nodiscard]] std::vector<std::uint8_t>& data() { return data_; }
 
     [[nodiscard]] Pixel get_pixel(int x, int y) const {
-        const std::size_t base = pixel_offset(x, y);
-        switch (mode_) {
-        case ImageMode::Grayscale: {
-            const std::uint8_t v = data_[base];
-            return Pixel{v, v, v, 255};
-        }
-        case ImageMode::GrayscaleAlpha: {
-            const std::uint8_t v = data_[base];
-            return Pixel{v, v, v, data_[base + 1]};
-        }
-        case ImageMode::RGB:
-            return Pixel{data_[base], data_[base + 1], data_[base + 2], 255};
-        case ImageMode::RGBA:
-            return Pixel{data_[base], data_[base + 1], data_[base + 2], data_[base + 3]};
-        }
-        throw std::logic_error("Image::get_pixel: unreachable mode");
+        datamunge_image_Pixel p{};
+        base::check(datamunge_image_get_pixel(data_.data(), width_, height_, static_cast<int>(mode_), x, y, &p));
+        return Pixel{p.r, p.g, p.b, p.a};
     }
 
     void set_pixel(int x, int y, const Pixel& p) {
-        const std::size_t base = pixel_offset(x, y);
-        switch (mode_) {
-        case ImageMode::Grayscale:
-            data_[base] = p.r;
-            return;
-        case ImageMode::GrayscaleAlpha:
-            data_[base] = p.r;
-            data_[base + 1] = p.a;
-            return;
-        case ImageMode::RGB:
-            data_[base] = p.r;
-            data_[base + 1] = p.g;
-            data_[base + 2] = p.b;
-            return;
-        case ImageMode::RGBA:
-            data_[base] = p.r;
-            data_[base + 1] = p.g;
-            data_[base + 2] = p.b;
-            data_[base + 3] = p.a;
-            return;
-        }
-        throw std::logic_error("Image::set_pixel: unreachable mode");
+        base::check(datamunge_image_set_pixel(data_.data(), width_, height_, static_cast<int>(mode_), x, y, {p.r, p.g, p.b, p.a}));
     }
 
     void fill(const Pixel& p) {
-        for (int y = 0; y < height_; ++y) {
-            for (int x = 0; x < width_; ++x) {
-                set_pixel(x, y, p);
-            }
-        }
+        base::check(datamunge_image_fill(data_.data(), width_, height_, static_cast<int>(mode_), {p.r, p.g, p.b, p.a}));
     }
 
-    [[nodiscard]] static int channel_count(ImageMode mode) { return static_cast<int>(mode); }
+    [[nodiscard]] static int channel_count(ImageMode mode) { return datamunge_image_channel_count(static_cast<int>(mode)); }
 
   private:
     [[nodiscard]] std::size_t pixel_offset(int x, int y) const {
-        if (x < 0 || x >= width_ || y < 0 || y >= height_) {
-            throw std::out_of_range("Image: pixel coordinates out of range");
-        }
-        return (static_cast<std::size_t>(y) * static_cast<std::size_t>(width_) + static_cast<std::size_t>(x)) *
-               static_cast<std::size_t>(channels());
+        std::size_t offset = 0;
+        base::check(datamunge_image_pixel_offset(width_, height_, static_cast<int>(mode_), x, y, &offset));
+        return offset;
     }
 
     int width_{0};

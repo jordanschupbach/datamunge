@@ -29,37 +29,37 @@ classdef GibbsOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 390, false, varargin{:});
+      __datamunge__(-2, obj, 688, false, varargin{:});
     end
     function v = get.num_samples (obj)
-      v = __datamunge__(380, obj);
+      v = __datamunge__(678, obj);
     end
     function set.num_samples (obj, v)
-      __datamunge__(381, obj, v);
+      __datamunge__(679, obj, v);
     end
     function v = get.num_warmup (obj)
-      v = __datamunge__(382, obj);
+      v = __datamunge__(680, obj);
     end
     function set.num_warmup (obj, v)
-      __datamunge__(383, obj, v);
+      __datamunge__(681, obj, v);
     end
     function v = get.initial_step_sizes (obj)
-      v = __datamunge__(384, obj);
+      v = __datamunge__(682, obj);
     end
     function set.initial_step_sizes (obj, v)
-      __datamunge__(385, obj, v);
+      __datamunge__(683, obj, v);
     end
     function v = get.target_accept_rate (obj)
-      v = __datamunge__(386, obj);
+      v = __datamunge__(684, obj);
     end
     function set.target_accept_rate (obj, v)
-      __datamunge__(387, obj, v);
+      __datamunge__(685, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(388, obj);
+      v = __datamunge__(686, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(389, obj, v);
+      __datamunge__(687, obj, v);
     end
   end
 end

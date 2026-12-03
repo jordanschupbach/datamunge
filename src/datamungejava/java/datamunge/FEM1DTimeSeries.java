@@ -40,7 +40,7 @@ public class FEM1DTimeSeries extends NativeObject {
     @SuppressWarnings("this-escape")
     public FEM1DTimeSeries() {
         super(RAW);
-        Rosetta.construct(this, FEM1DTimeSeries.class, false, 664);
+        Rosetta.construct(this, FEM1DTimeSeries.class, false, 934);
     }
 
     /**
@@ -51,7 +51,7 @@ public class FEM1DTimeSeries extends NativeObject {
      * @return Actual times.size(), rather than the number of time advances.
      */
     public long numSteps() {
-        return Rosetta.asLong(Rosetta.call(659, this));
+        return Rosetta.asLong(Rosetta.call(929, this));
     }
 
     /**
@@ -62,7 +62,7 @@ public class FEM1DTimeSeries extends NativeObject {
      * @return Actual nodes.size(); no allocation or shared mutation.
      */
     public long numNodes() {
-        return Rosetta.asLong(Rosetta.call(660, this));
+        return Rosetta.asLong(Rosetta.call(930, this));
     }
 
     /**
@@ -75,7 +75,7 @@ public class FEM1DTimeSeries extends NativeObject {
      * @throws NativeError.OutOfRange If index is outside nodes. (C++ {@code std::out_of_range})
      */
     public double nodeAt(long index) {
-        return Rosetta.asDouble(Rosetta.call(661, this, index));
+        return Rosetta.asDouble(Rosetta.call(931, this, index));
     }
 
     /**
@@ -88,7 +88,7 @@ public class FEM1DTimeSeries extends NativeObject {
      * @throws NativeError.OutOfRange If step is outside times. (C++ {@code std::out_of_range})
      */
     public double timeAt(long step) {
-        return Rosetta.asDouble(Rosetta.call(662, this, step));
+        return Rosetta.asDouble(Rosetta.call(932, this, step));
     }
 
     /**
@@ -102,6 +102,6 @@ public class FEM1DTimeSeries extends NativeObject {
      * @throws NativeError.OutOfRange If either index is outside the actual stored vectors. (C++ {@code std::out_of_range})
      */
     public double valueAt(long step, long nodeIndex) {
-        return Rosetta.asDouble(Rosetta.call(663, this, step, nodeIndex));
+        return Rosetta.asDouble(Rosetta.call(933, this, step, nodeIndex));
     }
 }

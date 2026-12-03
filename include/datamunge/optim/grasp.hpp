@@ -3,6 +3,7 @@
 /// @file
 /// @brief Greedy randomized adaptive construction and budgeted multistart descent.
 
+#include <datamunge/optim/grasp.h>
 #include <datamunge/optim/path_relink.hpp>
 
 namespace datamunge::optim {
@@ -29,22 +30,15 @@ namespace datamunge::optim {
 template <class Move>
 std::optional<Move> grasp_choose(const std::vector<std::pair<Move, double>>& candidates,
                                  double alpha, std::mt19937_64& rng) {
-  if (!(alpha >= 0 && alpha <= 1)) throw std::invalid_argument("GRASP alpha must be in [0, 1]");
-  if (candidates.empty()) return {};
-  double best = candidates.front().second;
-  double worst = best;
-  for (const auto& candidate : candidates) {
-    if (!std::isfinite(candidate.second)) throw std::invalid_argument("GRASP heuristic must be finite");
-    best = std::min(best, candidate.second);
-    worst = std::max(worst, candidate.second);
-  }
-  const auto threshold = std::lerp(best, worst, alpha);
-  std::vector<std::size_t> restricted;
-  for (std::size_t i = 0; i < candidates.size(); ++i) {
-    if (candidates[i].second <= threshold) restricted.push_back(i);
-  }
-  const auto chosen = std::uniform_int_distribution<std::size_t>(0, restricted.size() - 1)(rng);
-  return candidates[restricted[chosen]].first;
+  std::vector<double> costs;
+  costs.reserve(candidates.size());
+  for (const auto& candidate : candidates) costs.push_back(candidate.second);
+  datamunge_random_Source source = datamunge_random_source(&detail::neighborhood_engine_next, &rng);
+  std::size_t index = 0;
+  int has_index = 0;
+  base::check(datamunge_optim_grasp_choose(costs.data(), costs.size(), alpha, &source, &index, &has_index));
+  if (!has_index) return {};
+  return candidates[index].first;
 }
 
 /// @brief Budget, construction randomness and adaptive alpha controls.
@@ -76,78 +70,64 @@ struct GraspResult {
 
 namespace detail {
 
-/// @brief Run a budgeted GRASP loop with a hook for post-descent intensification.
+/// @brief C constructor over a typed construction callable (borrowing it and the engine).
+template <class State, class Construct>
+struct GraspConstructBridge {
+  Construct& construct; ///< Randomized greedy constructor.
+  std::mt19937_64& rng; ///< The search engine.
+
+  /// @brief Constructs the state, if any, in C storage.
+  static datamunge_status make(void* user, double alpha, datamunge_random_Source*, void* state, int* has_state) {
+    auto& b = *static_cast<GraspConstructBridge*>(user);
+    return base::guard([&] {
+      auto constructed = std::invoke(b.construct, alpha, b.rng);
+      *has_state = 0;
+      if (constructed) {
+        ::new (state) State(std::move(*constructed));
+        *has_state = 1;
+      }
+    });
+  }
+  /// @brief The C constructor over this bridge.
+  datamunge_optim_GraspConstruct c() { return {&make, this}; }
+};
+
+/// @brief Run GRASP in C with the typed callbacks already bridged.
 /// @tparam State Complete feasible state.
 /// @tparam Score Original objective.
 /// @tparam Construct Randomized greedy constructor.
 /// @tparam Enumerate Local move enumerator.
 /// @tparam Apply Feasible move applicator.
-/// @tparam Intensify Optional operation combining the new descent with a guide.
 /// @param initial Feasible starting state.
 /// @param score Objective to minimize.
 /// @param construct Randomized greedy constructor.
 /// @param enumerate Local move enumerator.
 /// @param apply Feasible move applicator.
-/// @param intensify Operation after each construction and descent, borrowing the shared budget.
+/// @param relink C path relinking, or nullptr.
 /// @param options GRASP budget, seed, alpha and adaptation controls.
+/// @param rng The search engine, borrowed by the callbacks.
 /// @return Best scored state and work and alpha selection counts.
-template <class State, class Score, class Construct, class Enumerate, class Apply, class Intensify>
-GraspResult<State> grasp_loop(State initial, Score& score, Construct& construct, Enumerate& enumerate,
-                              Apply& apply, Intensify& intensify, const GraspOptions& options) {
-  const auto& local = options.local;
-  if (local.evaluations == 0 || local.neighborhoods == 0 || options.alphas.empty() ||
-      !std::ranges::all_of(options.alphas, [](double a) { return a >= 0 && a <= 1; })) {
-    throw std::invalid_argument("Invalid GRASP evaluation cap or construction controls");
-  }
-  detail::NeighborhoodBudget<State, std::remove_reference_t<Score>> budget{
-      score, local.evaluations, {initial, std::numeric_limits<double>::infinity(), 0, 0, NeighborhoodStop::budget}};
-  std::mt19937_64 rng(local.seed);
-  std::vector<std::size_t> order(local.neighborhoods);
-  auto value = budget.evaluate(initial);
-  detail::descent_order(order, local, rng);
-  detail::descend(initial, value, budget, enumerate, apply, order, rng);
-
-  std::vector<double> weights(options.alphas.size(), 1);
-  std::vector<double> means(options.alphas.size());
-  std::vector<std::size_t> uses(options.alphas.size());
-  std::discrete_distribution<std::size_t> select(weights.begin(), weights.end());
-  std::size_t starts = 0;
-  while (budget.result.evaluations < budget.cap) {
-    const auto alpha_index = select(rng);
-    auto candidate = std::invoke(construct, options.alphas[alpha_index], rng);
-    if (!candidate) {
-      budget.result.stop = NeighborhoodStop::no_move;
-      break;
-    }
-    ++starts;
-    const State guide = budget.result.best;
-    value = budget.evaluate(*candidate);
-    detail::descent_order(order, local, rng);
-    detail::descend(*candidate, value, budget, enumerate, apply, order, rng);
-    intensify(*candidate, guide, budget, rng);
-    if (weights.size() == 1 || options.adaptation_interval == 0) continue;
-
-    const auto count = ++uses[alpha_index];
-    means[alpha_index] = std::lerp(means[alpha_index], value, 1.0 / count);
-    if (starts % options.adaptation_interval != 0) continue;
-    double best = std::numeric_limits<double>::infinity();
-    double worst = -best;
-    for (std::size_t i = 0; i < means.size(); ++i) {
-      if (uses[i] == 0) continue;
-      best = std::min(best, means[i]);
-      worst = std::max(worst, means[i]);
-    }
-    const double spread = worst / 2 - best / 2;
-    if (spread > 0) {
-      for (std::size_t i = 0; i < means.size(); ++i) {
-        if (uses[i] == 0) continue;
-        const double relative = (means[i] / 2 - best / 2) / spread;
-        weights[i] = 1 / std::pow(1 + relative, 4);
-      }
-      select.param({weights.begin(), weights.end()});
-    }
-  }
-  return {std::move(budget.result), select.probabilities(), starts};
+template <class State, class Score, class Construct, class Enumerate, class Apply>
+GraspResult<State> grasp_run(const State& initial, Score& score, Construct& construct, Enumerate& enumerate,
+                             Apply& apply, const datamunge_optim_GraspRelink* relink, const GraspOptions& options,
+                             std::mt19937_64& rng) {
+  using Scan = NeighborhoodScanBridge<State, Enumerate, Apply, true>; ///< Local moves.
+  using Constructor = GraspConstructBridge<State, Construct>; ///< Constructions.
+  Scan scan{enumerate, apply, rng};
+  Constructor constructor{construct, rng};
+  const auto type = neighborhood_type<State>();
+  const auto objective = NeighborhoodObjectiveBridge<State, Score>::make(score);
+  const auto c_scan = scan.c();
+  const auto c_construct = constructor.c();
+  const datamunge_optim_GraspOptions c_options{variable_neighborhood_options(options.local), options.alphas.data(),
+                                              options.alphas.size(), options.adaptation_interval};
+  datamunge_random_Source source = datamunge_random_source(&neighborhood_engine_next, &rng);
+  datamunge_optim_GraspResult c{};
+  const NeighborhoodGuard<datamunge_optim_GraspResult, &datamunge_optim_GraspResult_free> guard{&c};
+  base::check(datamunge_optim_grasp_search(&type, &initial, &objective, &c_construct, &c_scan, relink, &c_options,
+                                           &source, &c));
+  std::vector<double> probabilities(c.alpha_probabilities, c.alpha_probabilities + c.alpha_count);
+  return {neighborhood_take<State>(c.search), std::move(probabilities), c.constructions};
 }
 
 } // namespace detail
@@ -192,10 +172,9 @@ GraspResult<State> grasp_loop(State initial, Score& score, Construct& construct,
 template <class State, class Score, class Construct, class Enumerate, class Apply>
 GraspResult<State> grasp_search(State initial, Score&& score, Construct&& construct,
                                Enumerate&& enumerate, Apply&& apply, const GraspOptions& options = {}) {
-  /// Make no additional evaluations after ordinary descent.
-  const auto no_intensification = [](State&, const State&, auto&, auto&) {};
-  return detail::grasp_loop(std::move(initial), score, construct, enumerate, apply,
-                           no_intensification, options);
+  std::mt19937_64 rng(options.local.seed);
+  return detail::grasp_run<State, std::remove_reference_t<Score>>(initial, score, construct, enumerate, apply,
+                                                                  nullptr, options, rng);
 }
 
 /// @brief Run GRASP with forward path relinking into the best point from prior starts.
@@ -246,13 +225,20 @@ template <class State, class Score, class Construct, class Enumerate, class Appl
 GraspResult<State> grasp_path_relink(
     State initial, Score&& score, Construct&& construct, Enumerate&& enumerate, Apply&& apply,
     Distance&& distance, Forward&& forward, ApplyForward&& apply_forward, const GraspOptions& options = {}) {
-  /// Relink under the existing GRASP budget, without scoring the start again.
-  auto intensify = [&](State& candidate, const State& guide, auto& budget, auto& rng) {
-    if (budget.result.evaluations < budget.cap) {
-      detail::relink(candidate, guide, budget, distance, forward, apply_forward, rng);
-    }
-  };
-  return detail::grasp_loop(std::move(initial), score, construct, enumerate, apply, intensify, options);
+  using D = std::remove_cvref_t<std::invoke_result_t<Distance&, const State&, const State&>>; ///< Distance type.
+  static_assert(std::is_integral_v<D> && sizeof(D) <= sizeof(std::uint64_t),
+                "grasp_path_relink requires an integral distance of at most 64 bits");
+  using Follow = detail::PathRelinkFollow<State, std::remove_reference_t<Forward>>; ///< Moves toward a guide.
+  using PathScan = detail::NeighborhoodScanBridge<State, Follow, std::remove_reference_t<ApplyForward>,
+                                                  false>; ///< C path scan.
+  using Metric = detail::PathRelinkDistanceBridge<State, std::remove_reference_t<Distance>>; ///< C distance.
+  std::mt19937_64 rng(options.local.seed);
+  Follow follow{forward};
+  PathScan path{follow, apply_forward, rng};
+  const datamunge_optim_GraspRelink relink{Metric::make(distance), path.c(),
+                                           &detail::path_relink_set_guide<State, PathScan>};
+  return detail::grasp_run<State, std::remove_reference_t<Score>>(initial, score, construct, enumerate, apply,
+                                                                  &relink, options, rng);
 }
 
 } // namespace datamunge::optim

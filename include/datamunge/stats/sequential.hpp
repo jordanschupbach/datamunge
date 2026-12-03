@@ -3,12 +3,11 @@
 /// @file sequential.hpp
 /// @brief Sequential simple-hypothesis testing and time-uniform inference for a bounded mean.
 
-#include <algorithm>
-#include <cmath>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/stats/sequential.h>
+
 #include <cstddef>
-#include <limits>
 #include <optional>
-#include <stdexcept>
 
 namespace datamunge::stats {
 
@@ -52,15 +51,7 @@ public:
   /// std::print("{:.3f}\n", test.upper_boundary()); // 2.773
   /// @endcode
   SequentialProbabilityRatioTest(double alpha, double beta) {
-    if (!(alpha > 0 && beta > 0 && alpha < 1 && beta < 1))
-      throw std::invalid_argument("sequential test: alpha and beta must be positive and sum to less than one");
-    const auto gap = (1 - static_cast<long double>(std::max(alpha, beta))) - std::min(alpha, beta);
-    if (!(gap > 0))
-      throw std::invalid_argument("sequential test: alpha and beta must sum to less than one");
-    lower_boundary_ = gap < beta ? static_cast<double>(-std::log1p(gap / beta)) :
-                                  std::log(beta) - std::log1p(-alpha);
-    upper_boundary_ = gap < alpha ? static_cast<double>(std::log1p(gap / alpha)) :
-                                   std::log1p(-beta) - std::log(alpha);
+    base::check(datamunge_stats_SequentialProbabilityRatioTest_init(&state_, alpha, beta));
   }
 
   /// @brief Adds one log likelihood increment while the test is open.
@@ -75,41 +66,33 @@ public:
   /// std::print("{}\n", decision == dm::stats::SequentialDecision::AcceptNull); // true
   /// @endcode
   SequentialDecision observe(double log_likelihood_ratio) {
-    if (std::isnan(log_likelihood_ratio))
-      throw std::invalid_argument("sequential test: log likelihood increment cannot be NaN");
-    if (decision_ == SequentialDecision::Continue) {
-      log_likelihood_ratio_ += log_likelihood_ratio;
-      if (log_likelihood_ratio_ <= lower_boundary_)
-        decision_ = SequentialDecision::AcceptNull;
-      else if (log_likelihood_ratio_ >= upper_boundary_)
-        decision_ = SequentialDecision::AcceptAlternative;
-    }
-    return decision_;
+    datamunge_stats_SequentialDecision out{};
+    base::check(datamunge_stats_SequentialProbabilityRatioTest_observe(&state_, log_likelihood_ratio, &out));
+    return static_cast<SequentialDecision>(out);
   }
 
   /// @brief Reads the cumulative log likelihood ratio through the current observation.
   /// @return Current log likelihood ratio, frozen at stopping.
   [[nodiscard]] double log_likelihood_ratio() const noexcept {
-    return static_cast<double>(log_likelihood_ratio_);
+    return static_cast<double>(state_.log_likelihood_ratio);
   }
 
   /// @brief Reads the lower stopping boundary.
   /// @return Log likelihood threshold for accepting the null.
-  [[nodiscard]] double lower_boundary() const noexcept { return lower_boundary_; }
+  [[nodiscard]] double lower_boundary() const noexcept { return state_.lower_boundary; }
 
   /// @brief Reads the upper stopping boundary.
   /// @return Log likelihood threshold for accepting the alternative.
-  [[nodiscard]] double upper_boundary() const noexcept { return upper_boundary_; }
+  [[nodiscard]] double upper_boundary() const noexcept { return state_.upper_boundary; }
 
   /// @brief Reads whether the test has stopped and which boundary was reached.
   /// @return Current sequential decision.
-  [[nodiscard]] SequentialDecision decision() const noexcept { return decision_; }
+  [[nodiscard]] SequentialDecision decision() const noexcept {
+    return static_cast<SequentialDecision>(state_.decision);
+  }
 
 private:
-  double lower_boundary_;               ///< Log null acceptance threshold.
-  double upper_boundary_;               ///< Log alternative acceptance threshold.
-  long double log_likelihood_ratio_{0}; ///< Widened cumulative evidence.
-  SequentialDecision decision_{SequentialDecision::Continue}; ///< Absorbing stopping state.
+  datamunge_stats_SequentialProbabilityRatioTest state_{}; ///< Boundaries, widened evidence and decision.
 };
 
 /// @brief Current window of a time-uniform confidence sequence for a mean.
@@ -156,13 +139,9 @@ public:
   /// std::print("{:.0f}\n", sequence.current().lower); // 2
   /// @endcode
   BoundedMeanConfidenceSequence(double lower, double upper, double confidence_level = .95,
-                                double mixture_precision = 1)
-      : lower_(lower), upper_(upper), precision_(mixture_precision) {
-    if (!(std::isfinite(lower) && std::isfinite(upper) && lower < upper) ||
-        !(confidence_level > 0 && confidence_level < 1) ||
-        !(mixture_precision > 0 && std::isfinite(mixture_precision)))
-      throw std::invalid_argument("bounded mean confidence sequence: invalid bounds, confidence or precision");
-    log_error_penalty_ = -2 * std::log1p(-static_cast<long double>(confidence_level));
+                                double mixture_precision = 1) {
+    base::check(datamunge_stats_BoundedMeanConfidenceSequence_init(&state_, lower, upper, confidence_level,
+                                                                   mixture_precision));
   }
 
   /// @brief Incorporates one observation and returns the updated interval.
@@ -176,40 +155,24 @@ public:
   /// std::print("{}\n", sequence.observe(1).size); // 1
   /// @endcode
   BoundedMeanInterval observe(double value) {
-    if (!(value >= lower_ && value <= upper_))
-      throw std::invalid_argument("bounded mean confidence sequence: observation outside bounds");
-    if (size_ == std::numeric_limits<std::size_t>::max())
-      throw std::overflow_error("bounded mean confidence sequence: observation count overflow");
-    const long double width = static_cast<long double>(upper_) - lower_;
-    const auto scaled = std::isfinite(width) ? (static_cast<long double>(value) - lower_) / width :
-        (.5L * value - .5L * lower_) / (.5L * upper_ - .5L * lower_);
-    ++size_;
-    mean_ += (scaled - mean_) / size_;
-    return current();
+    datamunge_stats_BoundedMeanInterval out{};
+    base::check(datamunge_stats_BoundedMeanConfidenceSequence_observe(&state_, value, &out));
+    return convert(out);
   }
 
   /// @brief Reads the interval after all observations received so far.
   /// @return Current interval, or the full range and an absent estimate at time zero.
   [[nodiscard]] BoundedMeanInterval current() const noexcept {
-    if (size_ == 0)
-      return {0, std::nullopt, lower_, upper_};
-    const auto variance = static_cast<long double>(size_) / 4;
-    const auto precision = precision_ + variance;
-    const auto log_ratio = variance < precision_ ? std::log1p(variance / precision_) :
-                                                   std::log(precision) - std::log(precision_);
-    const auto radius = (std::sqrt(precision) / size_) * std::sqrt(log_error_penalty_ + log_ratio);
-    return {size_, std::lerp(lower_, upper_, static_cast<double>(mean_)),
-            std::lerp(lower_, upper_, static_cast<double>(std::max(0.0L, mean_ - radius))),
-            std::lerp(lower_, upper_, static_cast<double>(std::min(1.0L, mean_ + radius)))};
+    return convert(datamunge_stats_BoundedMeanConfidenceSequence_current(&state_));
   }
 
 private:
-  double lower_;                ///< Lower observation bound.
-  double upper_;                ///< Upper observation bound.
-  long double precision_;       ///< Normal-mixture precision for unit-range observations.
-  long double log_error_penalty_; ///< Twice the negative logarithm of the error level.
-  std::size_t size_{0};          ///< Number of accepted observations.
-  long double mean_{0};          ///< Running mean after rescaling to the unit interval.
+  /// @brief Converts the C interval.
+  static BoundedMeanInterval convert(const datamunge_stats_BoundedMeanInterval& c) noexcept {
+    return {c.size, c.has_estimate ? std::optional<double>(c.estimate) : std::nullopt, c.lower, c.upper};
+  }
+
+  datamunge_stats_BoundedMeanConfidenceSequence state_{}; ///< Bounds, precision, penalty, count and mean.
 };
 
 } // namespace datamunge::stats

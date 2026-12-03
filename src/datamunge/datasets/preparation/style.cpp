@@ -1,6 +1,6 @@
 /// @file style.cpp
 /// @brief Native style tensor preparation from verified source metadata.
-#ifdef DATAMUNGE_ENABLE_DATA_ASSETS
+#if defined(DATAMUNGE_ENABLE_DATA_ASSETS) && defined(DATAMUNGE_ENABLE_HDF5)
 #include <H5Cpp.h>
 
 #include <dm/dm.hpp>
@@ -67,4 +67,12 @@ int datamunge::datasets::detail::prepare_style(int argc, char** argv) {
   }
 }
 
-#endif // DATAMUNGE_ENABLE_DATA_ASSETS
+#elif defined(DATAMUNGE_ENABLE_DATA_ASSETS)
+#include <stdexcept>
+
+#include "preparation.hpp"
+// Built without HDF5: the adapter checks first (require_hdf5), this is the backstop.
+int datamunge::datasets::detail::prepare_style(int, char**) {
+  throw std::runtime_error("style preparation needs HDF5; configure with -DDATAMUNGE_ENABLE_HDF5=ON");
+}
+#endif // DATAMUNGE_ENABLE_DATA_ASSETS && DATAMUNGE_ENABLE_HDF5

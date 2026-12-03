@@ -25,7 +25,7 @@ public class ArtificialBeeColonyOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public ArtificialBeeColonyOptions() {
         super(RAW);
-        Rosetta.construct(this, ArtificialBeeColonyOptions.class, false, 1283);
+        Rosetta.construct(this, ArtificialBeeColonyOptions.class, false, 1591);
     }
 
     /**
@@ -35,7 +35,7 @@ public class ArtificialBeeColonyOptions extends NativeObject {
      * @return the value of the C++ field {@code population_size}
      */
     public long getPopulationSize() {
-        return Rosetta.asLong(Rosetta.call(1273, this));
+        return Rosetta.asLong(Rosetta.call(1581, this));
     }
 
     /**
@@ -45,7 +45,7 @@ public class ArtificialBeeColonyOptions extends NativeObject {
      * @param value the new value
      */
     public void setPopulationSize(long value) {
-        Rosetta.call(1274, this, value);
+        Rosetta.call(1582, this, value);
     }
 
     /**
@@ -56,7 +56,7 @@ public class ArtificialBeeColonyOptions extends NativeObject {
      * @return the value of the C++ field {@code abandonment_limit}
      */
     public long getAbandonmentLimit() {
-        return Rosetta.asLong(Rosetta.call(1275, this));
+        return Rosetta.asLong(Rosetta.call(1583, this));
     }
 
     /**
@@ -67,7 +67,7 @@ public class ArtificialBeeColonyOptions extends NativeObject {
      * @param value the new value
      */
     public void setAbandonmentLimit(long value) {
-        Rosetta.call(1276, this, value);
+        Rosetta.call(1584, this, value);
     }
 
     /**
@@ -76,7 +76,7 @@ public class ArtificialBeeColonyOptions extends NativeObject {
      * @return the value of the C++ field {@code max_generations}
      */
     public long getMaxGenerations() {
-        return Rosetta.asLong(Rosetta.call(1277, this));
+        return Rosetta.asLong(Rosetta.call(1585, this));
     }
 
     /**
@@ -85,7 +85,7 @@ public class ArtificialBeeColonyOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxGenerations(long value) {
-        Rosetta.call(1278, this, value);
+        Rosetta.call(1586, this, value);
     }
 
     /**
@@ -95,7 +95,7 @@ public class ArtificialBeeColonyOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1279, this));
+        return Rosetta.asDouble(Rosetta.call(1587, this));
     }
 
     /**
@@ -105,7 +105,7 @@ public class ArtificialBeeColonyOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1280, this, value);
+        Rosetta.call(1588, this, value);
     }
 
     /**
@@ -114,7 +114,7 @@ public class ArtificialBeeColonyOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1281, this));
+        return Rosetta.asLong(Rosetta.call(1589, this));
     }
 
     /**
@@ -123,6 +123,6 @@ public class ArtificialBeeColonyOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1282, this, value);
+        Rosetta.call(1590, this, value);
     }
 }

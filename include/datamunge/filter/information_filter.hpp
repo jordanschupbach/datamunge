@@ -3,7 +3,11 @@
 #include <datamunge/filter/detail/matrix_convert.hpp>
 #include <datamunge/filter/kalman_filter.hpp>
 #include <datamunge/linalg/dense_matrix.hpp>
-#include <datamunge/linalg/lu.hpp>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/filter/information_filter.h>
+
+#include <algorithm>
+#include <utility>
 
 #include <stdexcept>
 #include <vector>
@@ -24,39 +28,39 @@ namespace datamunge::filter {
 class InformationFilter {
   public:
     InformationFilter(std::vector<std::vector<double>> F, std::vector<std::vector<double>> H, std::vector<std::vector<double>> Q,
-                       std::vector<std::vector<double>> R, std::vector<double> x0, std::vector<std::vector<double>> P0)
-        : F_(detail::to_dense(F)), H_(detail::to_dense(H)), Q_(detail::to_dense(Q)), R_(detail::to_dense(R)) {
-        const std::size_t n = x0.size();
-        const auto P0_dense = detail::to_dense(P0);
-        if (F_.rows() != n || F_.cols() != n) throw std::invalid_argument("InformationFilter: F must be n x n where n = x0.size()");
-        if (Q_.rows() != n || Q_.cols() != n) throw std::invalid_argument("InformationFilter: Q must be n x n");
-        if (P0_dense.rows() != n || P0_dense.cols() != n) throw std::invalid_argument("InformationFilter: P0 must be n x n");
-        if (H_.cols() != n) throw std::invalid_argument("InformationFilter: H must have n columns");
-
-        Y_ = linalg::lu(P0_dense).inverse();
-        y_ = Y_ * detail::to_column(x0);
+                       std::vector<std::vector<double>> R, std::vector<double> x0, std::vector<std::vector<double>> P0) {
+        const auto Fd = detail::to_dense(F), Hd = detail::to_dense(H), Qd = detail::to_dense(Q), Rd = detail::to_dense(R);
+        const auto P0d = detail::to_dense(P0);
+        base::check(datamunge_filter_InformationFilter_init(
+            Fd.data().data(), Fd.rows(), Fd.cols(), Hd.data().data(), Hd.rows(), Hd.cols(), Qd.data().data(), Qd.rows(),
+            Qd.cols(), Rd.data().data(), Rd.rows(), Rd.cols(), x0.data(), x0.size(), P0d.data().data(), P0d.rows(),
+            P0d.cols(), &c_));
     }
-
-    void predict() {
-        linalg::DenseMatrix<double> P = linalg::lu(Y_).inverse();
-        const linalg::DenseMatrix<double> x = P * y_;
-        const linalg::DenseMatrix<double> x_pred = detail::to_column(matvec(F_, detail::to_vector(x)));
-        P = F_ * P * F_.transpose() + Q_;
-        Y_ = linalg::lu(P).inverse();
-        y_ = Y_ * x_pred;
+    InformationFilter(const InformationFilter& other) : c_(clone(other.c_)) {}
+    InformationFilter(InformationFilter&& other) noexcept : c_(other.c_) { other.c_ = {}; }
+    InformationFilter& operator=(InformationFilter other) noexcept {
+        std::swap(c_, other.c_);
+        return *this;
     }
+    ~InformationFilter() { datamunge_filter_InformationFilter_free(&c_); }
+
+    void predict() { base::check(datamunge_filter_InformationFilter_predict(&c_)); }
 
     /// @brief The additive information-form update: Y += H^T R^-1 H, y += H^T R^-1 z.
     void update(const std::vector<double>& z) {
-        if (z.size() != H_.rows()) throw std::invalid_argument("InformationFilter::update: z size must match H.rows()");
-        const linalg::DenseMatrix<double> R_inv = linalg::lu(R_).inverse();
-        const linalg::DenseMatrix<double> HtRinv = H_.transpose() * R_inv;
-        Y_ = Y_ + HtRinv * H_;
-        y_ = y_ + HtRinv * detail::to_column(z);
+        base::check(datamunge_filter_InformationFilter_update(&c_, z.data(), z.size()));
     }
 
-    [[nodiscard]] std::vector<double> state() const { return detail::to_vector(linalg::lu(Y_).inverse() * y_); }
-    [[nodiscard]] std::vector<std::vector<double>> covariance() const { return detail::to_vector2d(linalg::lu(Y_).inverse()); }
+    [[nodiscard]] std::vector<double> state() const {
+        std::vector<double> x(c_.n);
+        base::check(datamunge_filter_InformationFilter_state(&c_, x.data()));
+        return x;
+    }
+    [[nodiscard]] std::vector<std::vector<double>> covariance() const {
+        linalg::DenseMatrix<double> P(c_.n, c_.n);
+        base::check(datamunge_filter_InformationFilter_covariance(&c_, P.data().data()));
+        return detail::to_vector2d(P);
+    }
 
     [[nodiscard]] std::vector<KalmanState> filter(const std::vector<std::vector<double>>& measurements) {
         std::vector<KalmanState> result;
@@ -70,13 +74,24 @@ class InformationFilter {
     }
 
   private:
-    static std::vector<double> matvec(const linalg::DenseMatrix<double>& m, const std::vector<double>& v) {
-        return detail::to_vector(m * detail::to_column(v));
+    /// @brief Deep copy of a C filter state.
+    static datamunge_filter_InformationFilter clone(const datamunge_filter_InformationFilter& f) {
+        const auto n = f.n;
+        datamunge_filter_InformationFilter out{};
+        base::check(datamunge_filter_InformationFilter_init(f.F, n, n, f.H, f.h_rows, n, f.Q, n, n, f.R, f.r_rows,
+                                                            f.r_cols, std::vector<double>(n).data(), n,
+                                                            identity(n).data(), n, n, &out));
+        std::copy(f.Y, f.Y + n * n, out.Y);
+        std::copy(f.y, f.y + n, out.y);
+        return out;
     }
-
-    linalg::DenseMatrix<double> F_, H_, Q_, R_;
-    linalg::DenseMatrix<double> Y_;
-    linalg::DenseMatrix<double> y_;
+    /// @brief Row-major n x n identity.
+    static std::vector<double> identity(std::size_t n) {
+        std::vector<double> I(n * n, 0.0);
+        for (std::size_t i = 0; i < n; ++i) I[i * n + i] = 1;
+        return I;
+    }
+    datamunge_filter_InformationFilter c_{};
 };
 
 } // namespace datamunge::filter

@@ -1,52 +1,56 @@
 /// @file fisher_exact_test.cpp
-/// @brief Conditional hypergeometric Fisher tests with direct tail summation.
-#include <algorithm>
-#include <datamunge/stats/detail/test_common.hpp>
+/// @brief C++ wrappers over the C API in fisher_exact_test.h.
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/stats/fisher_exact_test.h>
 #include <datamunge/stats/fisher_exact_test.hpp>
-#include <limits>
 
 namespace datamunge::stats {
+
+/// @brief Conversion of C results.
+namespace {
+
+/// @brief Runs @p call on a fresh C record and returns the owned C++ result.
+template <class F>
+HypothesisTestResult run_c(F&& call) {
+  datamunge_stats_HypothesisTestResult r = datamunge_stats_HypothesisTestResult_init();
+  base::check(call(&r));
+  HypothesisTestResult out;
+  try {
+    out.statistic      = r.statistic;
+    out.parameter1     = r.parameter1;
+    out.parameter2     = r.parameter2;
+    out.p_value        = r.p_value;
+    out.estimate1      = r.estimate1;
+    out.estimate2      = r.estimate2;
+    out.conf_int_lower = r.conf_int_lower;
+    out.conf_int_upper = r.conf_int_upper;
+    out.has_conf_int   = r.has_conf_int != 0;
+    out.alternative    = static_cast<Alternative>(r.alternative);
+    out.method         = r.method ? r.method : "";
+  } catch (...) {
+    datamunge_stats_HypothesisTestResult_clear(&r);
+    throw;
+  }
+  datamunge_stats_HypothesisTestResult_clear(&r);
+  return out;
+}
+
+/// @brief The C alternative.
+datamunge_stats_Alternative c_alt(Alternative a) {
+  return static_cast<datamunge_stats_Alternative>(a);
+}
+
+} // namespace
+
 HypothesisTestResult fisher_exact_test_2x2(
     std::size_t a,
     std::size_t b,
     std::size_t c,
     std::size_t d,
     Alternative alternative) {
-  detail::check_alternative(alternative);
-  std::size_t total = 0;
-  for (auto count : {a, b, c, d}) {
-    if (count > std::numeric_limits<std::size_t>::max() - total)
-      throw std::invalid_argument("fisher_exact_test_2x2: count total overflow");
-    total += count;
-  }
-  const std::size_t row1 = a + b, col1 = a + c,
-                    lo = row1 > total - col1 ? row1 - (total - col1) : 0, hi = std::min(row1, col1);
-  /// @brief Conditional log probability with fixed margins.
-  const auto log_pmf = [&](std::size_t k) {
-    return detail::test_log_choose(col1, k) + detail::test_log_choose(total - col1, row1 - k) -
-           detail::test_log_choose(total, row1);
-  };
-  const long double threshold = log_pmf(a) + std::log1p(1e-7L);
-  long double       sum       = 0;
-  for (std::size_t k = lo;; ++k) {
-    const auto lp = log_pmf(k);
-    if ((alternative == Alternative::Less && k <= a) ||
-        (alternative == Alternative::Greater && k >= a) ||
-        (alternative == Alternative::TwoSided && lp <= threshold))
-      sum += std::exp(lp);
-    if (k == hi)
-      break;
-  }
-  HypothesisTestResult result;
-  result.statistic              = a;
-  result.alternative            = alternative;
-  result.method                 = "Fisher's Exact Test for Count Data";
-  const long double numerator   = static_cast<long double>(a) * d,
-                    denominator = static_cast<long double>(b) * c;
-  result.estimate1              = denominator > 0 ? static_cast<double>(numerator / denominator)
-                                  : numerator > 0 ? std::numeric_limits<double>::infinity()
-                                                  : std::numeric_limits<double>::quiet_NaN();
-  result.p_value                = std::clamp(static_cast<double>(sum), 0.0, 1.0);
-  return result;
+  return run_c([&](datamunge_stats_HypothesisTestResult* r) {
+    return datamunge_stats_fisher_exact_test_2x2(a, b, c, d, c_alt(alternative), r);
+  });
 }
+
 } // namespace datamunge::stats

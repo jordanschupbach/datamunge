@@ -33,49 +33,49 @@ classdef EstimationOfDistributionOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1446, false, varargin{:});
+      __datamunge__(-2, obj, 1754, false, varargin{:});
     end
     function v = get.population_size (obj)
-      v = __datamunge__(1432, obj);
+      v = __datamunge__(1740, obj);
     end
     function set.population_size (obj, v)
-      __datamunge__(1433, obj, v);
+      __datamunge__(1741, obj, v);
     end
     function v = get.selection_ratio (obj)
-      v = __datamunge__(1434, obj);
+      v = __datamunge__(1742, obj);
     end
     function set.selection_ratio (obj, v)
-      __datamunge__(1435, obj, v);
+      __datamunge__(1743, obj, v);
     end
     function v = get.initial_std_dev (obj)
-      v = __datamunge__(1436, obj);
+      v = __datamunge__(1744, obj);
     end
     function set.initial_std_dev (obj, v)
-      __datamunge__(1437, obj, v);
+      __datamunge__(1745, obj, v);
     end
     function v = get.covariance_regularization (obj)
-      v = __datamunge__(1438, obj);
+      v = __datamunge__(1746, obj);
     end
     function set.covariance_regularization (obj, v)
-      __datamunge__(1439, obj, v);
+      __datamunge__(1747, obj, v);
     end
     function v = get.max_generations (obj)
-      v = __datamunge__(1440, obj);
+      v = __datamunge__(1748, obj);
     end
     function set.max_generations (obj, v)
-      __datamunge__(1441, obj, v);
+      __datamunge__(1749, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1442, obj);
+      v = __datamunge__(1750, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1443, obj, v);
+      __datamunge__(1751, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1444, obj);
+      v = __datamunge__(1752, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1445, obj, v);
+      __datamunge__(1753, obj, v);
     end
   end
 end

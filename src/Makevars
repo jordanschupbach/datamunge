@@ -6,19 +6,30 @@ PKG_CPPFLAGS = $(shell pkg-config --cflags datamunge)
 PKG_LIBS = $(shell pkg-config --libs datamunge) -Wl,-rpath,$(shell pkg-config --variable=libdir datamunge)
 else
 # Same core source set as the Python extension (every file under src/datamunge).
-SOURCES = $(sort $(shell find datamunge -name '*.cpp')) $(wildcard datamunge_r_wrap*.cpp)
-PKG_CPPFLAGS = -I../include
+# The dataset preparation adapters need the optional native data assets (nlohmann_json; HDF5 for depth/style).
+SOURCES = $(sort $(shell find datamunge -name '*.cpp' -not -path '*/datasets/preparation/*')) $(wildcard datamunge_r_wrap*.cpp)
+# The C core (plans/c-port.md), compiled with R's C compiler and flags. Its objects are
+# named x_c.o: a ported unit has both x.c and x.cpp, which R's default rules would both
+# compile to x.o.
+C_SOURCES = $(sort $(shell find datamunge -name '*.c'))
+PKG_CPPFLAGS = -Iinclude -I../include
 PKG_LIBS = -pthread
 ifeq ($(shell uname -s),Darwin)
 PKG_CPPFLAGS += -DDATAMUNGE_HAVE_CBLAS=1 -DDATAMUNGE_HAVE_LAPACK=1 -DACCELERATE_NEW_LAPACK=1
 PKG_LIBS += -framework Accelerate
 endif
 endif
-OBJECTS = $(SOURCES:.cpp=.o)
+OBJECTS = $(SOURCES:.cpp=.o) $(C_SOURCES:.c=_c.o)
 # Keep the source-built R kernel's predicate arithmetic identical to CMake.
 $(filter datamunge/cad/%.o,$(OBJECTS)): PKG_CXXFLAGS += -ffp-contract=off
 all: $(SHLIB)
 
 # Headers can affect every translation unit, including the generated wrapper.
-HEADERS := $(shell find ../include datamunge -type f \( -name '*.hpp' -o -name '*.h' \))
+HEADERS := $(shell find $(wildcard include ../include) datamunge -type f \( -name '*.hpp' -o -name '*.h' \))
 $(OBJECTS): $(HEADERS)
+
+# Explicit rules: make's implicit .c rule would otherwise also match x.o when x.c exists.
+$(SOURCES:.cpp=.o): %.o: %.cpp
+	$(CXX) $(ALL_CPPFLAGS) $(ALL_CXXFLAGS) -c $< -o $@
+%_c.o: %.c
+	$(CC) $(ALL_CPPFLAGS) $(ALL_CFLAGS) -c $< -o $@

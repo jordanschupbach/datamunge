@@ -40,7 +40,7 @@ public class UnscentedKalmanFilter extends NativeObject {
     @SuppressWarnings("this-escape")
     public UnscentedKalmanFilter(VectorFunction f, VectorFunction h, List<double[]> q, List<double[]> r, double[] x0, List<double[]> p0) {
         super(RAW);
-        Rosetta.construct(this, UnscentedKalmanFilter.class, false, 836, f, h, q, r, x0, p0);
+        Rosetta.construct(this, UnscentedKalmanFilter.class, false, 1111, f, h, q, r, x0, p0);
     }
 
     /**
@@ -61,7 +61,7 @@ public class UnscentedKalmanFilter extends NativeObject {
     @SuppressWarnings("this-escape")
     public UnscentedKalmanFilter(VectorFunction f, VectorFunction h, List<double[]> q, List<double[]> r, double[] x0, List<double[]> p0, double alpha) {
         super(RAW);
-        Rosetta.construct(this, UnscentedKalmanFilter.class, false, 836, f, h, q, r, x0, p0, alpha);
+        Rosetta.construct(this, UnscentedKalmanFilter.class, false, 1111, f, h, q, r, x0, p0, alpha);
     }
 
     /**
@@ -83,7 +83,7 @@ public class UnscentedKalmanFilter extends NativeObject {
     @SuppressWarnings("this-escape")
     public UnscentedKalmanFilter(VectorFunction f, VectorFunction h, List<double[]> q, List<double[]> r, double[] x0, List<double[]> p0, double alpha, double beta) {
         super(RAW);
-        Rosetta.construct(this, UnscentedKalmanFilter.class, false, 836, f, h, q, r, x0, p0, alpha, beta);
+        Rosetta.construct(this, UnscentedKalmanFilter.class, false, 1111, f, h, q, r, x0, p0, alpha, beta);
     }
 
     /**
@@ -104,7 +104,7 @@ public class UnscentedKalmanFilter extends NativeObject {
     @SuppressWarnings("this-escape")
     public UnscentedKalmanFilter(VectorFunction f, VectorFunction h, List<double[]> q, List<double[]> r, double[] x0, List<double[]> p0, double alpha, double beta, double kappa) {
         super(RAW);
-        Rosetta.construct(this, UnscentedKalmanFilter.class, false, 836, f, h, q, r, x0, p0, alpha, beta, kappa);
+        Rosetta.construct(this, UnscentedKalmanFilter.class, false, 1111, f, h, q, r, x0, p0, alpha, beta, kappa);
     }
 
     /**
@@ -113,7 +113,7 @@ public class UnscentedKalmanFilter extends NativeObject {
      * <p>C++: {@code void datamunge::filter::UnscentedKalmanFilter::predict()}
      */
     public void predict() {
-        Rosetta.call(831, this);
+        Rosetta.call(1106, this);
     }
 
     /**
@@ -124,7 +124,7 @@ public class UnscentedKalmanFilter extends NativeObject {
      * @param z the C++ argument {@code z}
      */
     public void update(double[] z) {
-        Rosetta.call(832, this, z);
+        Rosetta.call(1107, this, z);
     }
 
     /**
@@ -135,7 +135,7 @@ public class UnscentedKalmanFilter extends NativeObject {
      * @return the result
      */
     public double[] state() {
-        return Rosetta.asDoubles(Rosetta.call(833, this));
+        return Rosetta.asDoubles(Rosetta.call(1108, this));
     }
 
     /**
@@ -146,7 +146,7 @@ public class UnscentedKalmanFilter extends NativeObject {
      * @return the result
      */
     public List<double[]> covariance() {
-        return Rosetta.asList(Rosetta.call(834, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+        return Rosetta.asList(Rosetta.call(1109, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
     }
 
     /**
@@ -158,6 +158,6 @@ public class UnscentedKalmanFilter extends NativeObject {
      * @return the result
      */
     public List<KalmanState> filter(List<double[]> measurements) {
-        return Rosetta.asList(Rosetta.call(835, this, measurements), rosettaV0 -> Rosetta.asObject(rosettaV0, KalmanState.class));
+        return Rosetta.asList(Rosetta.call(1110, this, measurements), rosettaV0 -> Rosetta.asObject(rosettaV0, KalmanState.class));
     }
 }

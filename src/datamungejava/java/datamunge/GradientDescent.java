@@ -58,7 +58,7 @@ public class GradientDescent extends NativeObject {
     @SuppressWarnings("this-escape")
     public GradientDescent() {
         super(RAW);
-        Rosetta.construct(this, GradientDescent.class, false, 1539);
+        Rosetta.construct(this, GradientDescent.class, false, 1847);
     }
 
     /**
@@ -79,7 +79,7 @@ public class GradientDescent extends NativeObject {
     @SuppressWarnings("this-escape")
     public GradientDescent(GradientDescentOptions options) {
         super(RAW);
-        Rosetta.construct(this, GradientDescent.class, false, 1539, options);
+        Rosetta.construct(this, GradientDescent.class, false, 1847, options);
     }
 
     /**
@@ -106,7 +106,7 @@ public class GradientDescent extends NativeObject {
      * @see GradientDescentOptions
      */
     public double optimize(DifferentiableFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1537, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(1845, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -119,6 +119,6 @@ public class GradientDescent extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public GradientDescentOptions options() {
-        return Rosetta.asObject(Rosetta.call(1538, this), GradientDescentOptions.class);
+        return Rosetta.asObject(Rosetta.call(1846, this), GradientDescentOptions.class);
     }
 }

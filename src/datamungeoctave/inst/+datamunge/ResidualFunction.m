@@ -24,7 +24,7 @@ classdef ResidualFunction < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 379, ~strcmp (class (obj), 'datamunge.ResidualFunction'), varargin{:});
+      __datamunge__(-2, obj, 400, ~strcmp (class (obj), 'datamunge.ResidualFunction'), varargin{:});
     end
     function r = residuals (obj, coordinates)
       % residuals  C++ datamunge::optim::ResidualFunction::residuals.
@@ -38,7 +38,7 @@ classdef ResidualFunction < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::optim::ResidualFunction::residuals(const std::vector<double> & coordinates)
-      r = __datamunge__(377, obj, coordinates);
+      r = __datamunge__(398, obj, coordinates);
     end
     function r = jacobian (obj, coordinates)
       % jacobian  C++ datamunge::optim::ResidualFunction::jacobian.
@@ -52,7 +52,7 @@ classdef ResidualFunction < datamunge.NativeObject
       %     r  double matrix (rows)
       %
       %   C++: std::vector<std::vector<double>> datamunge::optim::ResidualFunction::jacobian(const std::vector<double> & coordinates)
-      r = __datamunge__(378, obj, coordinates);
+      r = __datamunge__(399, obj, coordinates);
     end
   end
 end

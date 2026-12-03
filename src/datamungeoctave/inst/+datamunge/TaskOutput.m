@@ -35,25 +35,25 @@ classdef TaskOutput < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 3174, false, varargin{:});
+      __datamunge__(-2, obj, 3617, false, varargin{:});
     end
     function v = get.observations (obj)
-      v = __datamunge__(3162, obj);
+      v = __datamunge__(3605, obj);
     end
     function v = get.rewards (obj)
-      v = __datamunge__(3164, obj);
+      v = __datamunge__(3607, obj);
     end
     function v = get.terminated (obj)
-      v = __datamunge__(3166, obj);
+      v = __datamunge__(3609, obj);
     end
     function v = get.truncated (obj)
-      v = __datamunge__(3168, obj);
+      v = __datamunge__(3611, obj);
     end
     function v = get.final_observations (obj)
-      v = __datamunge__(3170, obj);
+      v = __datamunge__(3613, obj);
     end
     function v = get.final_valid (obj)
-      v = __datamunge__(3172, obj);
+      v = __datamunge__(3615, obj);
     end
   end
 end

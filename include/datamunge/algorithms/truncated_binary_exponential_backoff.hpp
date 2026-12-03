@@ -3,6 +3,8 @@
 /// @brief Checked truncated binary exponential backoff operations and producer diagnostics.
 #include <algorithm>
 #include <cmath>
+#include <datamunge/algorithms/truncated_binary_exponential_backoff.h>
+#include <datamunge/base/bridge.hpp>
 #include <stdexcept>
 namespace datamunge::algorithms {
 /// @brief Return the capped binary contention window.
@@ -18,9 +20,9 @@ namespace datamunge::algorithms {
 /// - Actual canonical producer; report derives the recurrence.
 /// @see Related legacy convenience overloads in this header.
 inline int contention_window(int collisions) {
-  if (collisions < 0)
-    throw std::invalid_argument("negative collisions");
-  return 1 << std::min(collisions, 10);
+  int out = 0;
+  base::check(datamunge_algorithms_contention_window(collisions, &out));
+  return out;
 }
 /// @brief Return the largest candidate slot.
 /// Pure bounded arithmetic; no RNG, clock, frame state or synchronization. A uniform real u implies uniform slots; finite PRNG mapping may be biased.
@@ -35,7 +37,9 @@ inline int contention_window(int collisions) {
 /// - Actual canonical producer; report derives the recurrence.
 /// @see Related legacy convenience overloads in this header.
 inline int max_backoff_slots(int collisions) {
-  return contention_window(collisions) - 1;
+  int out = 0;
+  base::check(datamunge_algorithms_max_backoff_slots(collisions, &out));
+  return out;
 }
 /// @brief Test the16-collision abandonment policy.
 /// Pure bounded arithmetic; no RNG, clock, frame state or synchronization. A uniform real u implies uniform slots; finite PRNG mapping may be biased.
@@ -50,8 +54,9 @@ inline int max_backoff_slots(int collisions) {
 /// - Actual canonical producer; report derives the recurrence.
 /// @see Related legacy convenience overloads in this header.
 inline bool backoff_give_up(int collisions) {
-  (void)contention_window(collisions);
-  return collisions >= 16;
+  int out = 0;
+  base::check(datamunge_algorithms_backoff_give_up(collisions, &out));
+  return out != 0;
 }
 /// @brief Map a caller random fraction to a candidate slot.
 /// Pure bounded arithmetic; no RNG, clock, frame state or synchronization. A uniform real u implies uniform slots; finite PRNG mapping may be biased.
@@ -67,10 +72,9 @@ inline bool backoff_give_up(int collisions) {
 /// - Actual canonical producer; report derives the recurrence.
 /// @see Related legacy convenience overloads in this header.
 inline int backoff_slot(int collisions, double u) {
-  int w = contention_window(collisions);
-  if (!std::isfinite(u) || u < 0 || u >= 1)
-    throw std::invalid_argument("u outside [0,1)");
-  return static_cast<int>(u * w);
+  int out = 0;
+  base::check(datamunge_algorithms_backoff_slot(collisions, u, &out));
+  return out;
 }
 
 } // namespace datamunge::algorithms

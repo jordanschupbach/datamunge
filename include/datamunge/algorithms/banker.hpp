@@ -11,7 +11,11 @@
 /// guarantees the system never deadlocks. This module provides the safety algorithm (does a
 /// safe sequence exist, and what is it) and the resource-request test.
 
+#include <datamunge/algorithms/banker.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <cstddef>
+#include <stdexcept>
 #include <cstdint>
 #include <vector>
 
@@ -33,33 +37,34 @@ struct SafetyResult {
 /// Need = max_demand - allocation. Repeatedly find an unfinished process whose remaining
 /// need fits in the working set of free resources; "run" it and reclaim its allocation.
 /// If every process can finish, the state is safe.
+/// @brief Implementation helpers for the banker wrappers.
+namespace detail {
+/// @brief Row-major n x m copy of the first n rows of @p rows (the first m entries of each).
+/// @throws std::invalid_argument ("banker: shape mismatch") if a needed row is missing or short.
+inline std::vector<int> banker_flatten(const std::vector<std::vector<int>>& rows, std::size_t n, std::size_t m) {
+    std::vector<int> flat(n * m, 0);
+    if (m == 0) return flat;
+    if (rows.size() < n) throw std::invalid_argument("banker: shape mismatch");
+    for (std::size_t i = 0; i < n; ++i) {
+        if (rows[i].size() < m) throw std::invalid_argument("banker: shape mismatch");
+        for (std::size_t j = 0; j < m; ++j) flat[i * m + j] = rows[i][j];
+    }
+    return flat;
+}
+} // namespace detail
+
 inline SafetyResult banker_safety(const std::vector<std::vector<int>>& allocation,
                                   const std::vector<std::vector<int>>& max_demand,
                                   const std::vector<int>&              available) {
     const std::size_t n = allocation.size();
     const std::size_t m = available.size();
-
-    std::vector<int>  work = available;
-    std::vector<bool> finished(n, false);
-    std::vector<std::size_t> sequence;
-
-    for (std::size_t count = 0; count < n; ++count) {
-        bool progressed = false;
-        for (std::size_t i = 0; i < n; ++i) {
-            if (finished[i]) continue;
-            bool fits = true;
-            for (std::size_t j = 0; j < m; ++j)
-                if (max_demand[i][j] - allocation[i][j] > work[j]) { fits = false; break; }
-            if (!fits) continue;
-            for (std::size_t j = 0; j < m; ++j) work[j] += allocation[i][j];  // process finishes, releases
-            finished[i] = true;
-            sequence.push_back(i);
-            progressed = true;
-        }
-        if (!progressed) break;  // no process can proceed -> unsafe
-    }
-
-    if (sequence.size() == n) return {true, sequence};
+    const auto alloc = detail::banker_flatten(allocation, n, m);
+    const auto claim = detail::banker_flatten(max_demand, n, m);
+    std::vector<std::size_t> sequence(n);
+    bool safe = false;
+    base::check(datamunge_algorithms_banker_safety(alloc.data(), claim.data(), available.data(), n, m,
+                                                   sequence.data(), &safe));
+    if (safe) return {true, sequence};
     return {false, {}};
 }
 
@@ -77,19 +82,15 @@ inline bool banker_request_grantable(std::size_t                          proces
                                      const std::vector<std::vector<int>>& allocation,
                                      const std::vector<std::vector<int>>& max_demand,
                                      const std::vector<int>&              available) {
+    const std::size_t n = allocation.size();
     const std::size_t m = available.size();
-    for (std::size_t j = 0; j < m; ++j) {
-        if (request[j] > max_demand[process][j] - allocation[process][j]) return false;  // exceeds need
-        if (request[j] > available[j]) return false;                                     // exceeds available
-    }
-    // Tentatively grant and test safety.
-    std::vector<std::vector<int>> alloc2 = allocation;
-    std::vector<int>              avail2 = available;
-    for (std::size_t j = 0; j < m; ++j) {
-        alloc2[process][j] += request[j];
-        avail2[j]          -= request[j];
-    }
-    return banker_safety(alloc2, max_demand, avail2).safe;
+    if (request.size() < m) throw std::invalid_argument("banker: shape mismatch");
+    const auto alloc = detail::banker_flatten(allocation, n, m);
+    const auto claim = detail::banker_flatten(max_demand, n, m);
+    bool out = false;
+    base::check(datamunge_algorithms_banker_request_grantable(process, request.data(), alloc.data(), claim.data(),
+                                                              available.data(), n, m, &out));
+    return out;
 }
 
 /// \brief Counts every safe sequence of the state (orderings in which each process's remaining

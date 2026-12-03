@@ -47,73 +47,73 @@ classdef PSOOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1706, false, varargin{:});
+      __datamunge__(-2, obj, 2083, false, varargin{:});
     end
     function v = get.population_size (obj)
-      v = __datamunge__(1684, obj);
+      v = __datamunge__(2061, obj);
     end
     function set.population_size (obj, v)
-      __datamunge__(1685, obj, v);
+      __datamunge__(2062, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1686, obj);
+      v = __datamunge__(2063, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1687, obj, v);
+      __datamunge__(2064, obj, v);
     end
     function v = get.inertia_weight (obj)
-      v = __datamunge__(1688, obj);
+      v = __datamunge__(2065, obj);
     end
     function set.inertia_weight (obj, v)
-      __datamunge__(1689, obj, v);
+      __datamunge__(2066, obj, v);
     end
     function v = get.cognitive_coefficient (obj)
-      v = __datamunge__(1690, obj);
+      v = __datamunge__(2067, obj);
     end
     function set.cognitive_coefficient (obj, v)
-      __datamunge__(1691, obj, v);
+      __datamunge__(2068, obj, v);
     end
     function v = get.social_coefficient (obj)
-      v = __datamunge__(1692, obj);
+      v = __datamunge__(2069, obj);
     end
     function set.social_coefficient (obj, v)
-      __datamunge__(1693, obj, v);
+      __datamunge__(2070, obj, v);
     end
     function v = get.topology (obj)
-      v = __datamunge__(1694, obj);
+      v = __datamunge__(2071, obj);
     end
     function set.topology (obj, v)
-      __datamunge__(1695, obj, v);
+      __datamunge__(2072, obj, v);
     end
     function v = get.ring_neighbors (obj)
-      v = __datamunge__(1696, obj);
+      v = __datamunge__(2073, obj);
     end
     function set.ring_neighbors (obj, v)
-      __datamunge__(1697, obj, v);
+      __datamunge__(2074, obj, v);
     end
     function v = get.inertia_strategy (obj)
-      v = __datamunge__(1698, obj);
+      v = __datamunge__(2075, obj);
     end
     function set.inertia_strategy (obj, v)
-      __datamunge__(1699, obj, v);
+      __datamunge__(2076, obj, v);
     end
     function v = get.final_inertia_weight (obj)
-      v = __datamunge__(1700, obj);
+      v = __datamunge__(2077, obj);
     end
     function set.final_inertia_weight (obj, v)
-      __datamunge__(1701, obj, v);
+      __datamunge__(2078, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1702, obj);
+      v = __datamunge__(2079, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1703, obj, v);
+      __datamunge__(2080, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1704, obj);
+      v = __datamunge__(2081, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1705, obj, v);
+      __datamunge__(2082, obj, v);
     end
   end
 end

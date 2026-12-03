@@ -23,6 +23,8 @@ classdef DecisionTreeClassifier < datamunge.NativeObject
   %     predict_frame  "class" column plus one numeric probability column per class (prob_<class>).
   %     plot_classification  Scatter of `data` in the (x_feature, y_feature) plane, colored by true class, with misclassified points overlaid in a distinct marker.
   %     plot_decision_regions  Background grid of predicted class regions plus training points; requires exactly 2 predictors.
+  %     plot_diagnostics  The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+  %     plot_importance  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
   %
   %   C++: class datamunge::DecisionTreeClassifier
   methods
@@ -48,7 +50,7 @@ classdef DecisionTreeClassifier < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2331, false, varargin{:});
+      __datamunge__(-2, obj, 2740, false, varargin{:});
     end
     function r = classes (obj)
       % classes  C++ datamunge::DecisionTreeClassifier::classes.
@@ -59,7 +61,7 @@ classdef DecisionTreeClassifier < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::DecisionTreeClassifier::classes() const
-      r = __datamunge__(2316, obj);
+      r = __datamunge__(2723, obj);
     end
     function r = predictor_names (obj)
       % predictor_names  C++ datamunge::DecisionTreeClassifier::predictor_names.
@@ -70,7 +72,7 @@ classdef DecisionTreeClassifier < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::DecisionTreeClassifier::predictor_names() const
-      r = __datamunge__(2317, obj);
+      r = __datamunge__(2724, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::DecisionTreeClassifier::observations.
@@ -81,7 +83,7 @@ classdef DecisionTreeClassifier < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::DecisionTreeClassifier::observations() const
-      r = __datamunge__(2318, obj);
+      r = __datamunge__(2725, obj);
     end
     function r = node_count (obj)
       % node_count  C++ datamunge::DecisionTreeClassifier::node_count.
@@ -92,7 +94,7 @@ classdef DecisionTreeClassifier < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::DecisionTreeClassifier::node_count() const
-      r = __datamunge__(2319, obj);
+      r = __datamunge__(2726, obj);
     end
     function r = leaf_count (obj)
       % leaf_count  C++ datamunge::DecisionTreeClassifier::leaf_count.
@@ -103,7 +105,7 @@ classdef DecisionTreeClassifier < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::DecisionTreeClassifier::leaf_count() const
-      r = __datamunge__(2320, obj);
+      r = __datamunge__(2727, obj);
     end
     function r = depth (obj)
       % depth  C++ datamunge::DecisionTreeClassifier::depth.
@@ -114,7 +116,7 @@ classdef DecisionTreeClassifier < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::DecisionTreeClassifier::depth() const
-      r = __datamunge__(2321, obj);
+      r = __datamunge__(2728, obj);
     end
     function r = feature_importance (obj)
       % feature_importance  C++ datamunge::DecisionTreeClassifier::feature_importance.
@@ -125,7 +127,7 @@ classdef DecisionTreeClassifier < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::DecisionTreeClassifier::feature_importance() const
-      r = __datamunge__(2322, obj);
+      r = __datamunge__(2729, obj);
     end
     function r = training_accuracy (obj)
       % training_accuracy  C++ datamunge::DecisionTreeClassifier::training_accuracy.
@@ -136,7 +138,7 @@ classdef DecisionTreeClassifier < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::DecisionTreeClassifier::training_accuracy() const
-      r = __datamunge__(2323, obj);
+      r = __datamunge__(2730, obj);
     end
     function r = confusion_matrix (obj)
       % confusion_matrix  "actual" column plus one numeric column per class (counts), both ordered as classes().
@@ -147,7 +149,7 @@ classdef DecisionTreeClassifier < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::DecisionTreeClassifier::confusion_matrix() const
-      r = __datamunge__(2324, obj);
+      r = __datamunge__(2731, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::DecisionTreeClassifier::summary.
@@ -158,7 +160,7 @@ classdef DecisionTreeClassifier < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::DecisionTreeClassifier::summary() const
-      r = __datamunge__(2325, obj);
+      r = __datamunge__(2732, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::DecisionTreeClassifier::print_summary.
@@ -166,7 +168,7 @@ classdef DecisionTreeClassifier < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::DecisionTreeClassifier::print_summary() const
-      __datamunge__(2326, obj);
+      __datamunge__(2733, obj);
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::DecisionTreeClassifier::predict.
@@ -180,7 +182,7 @@ classdef DecisionTreeClassifier < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::DecisionTreeClassifier::predict(const DataFrame & newdata) const
-      r = __datamunge__(2327, obj, newdata);
+      r = __datamunge__(2734, obj, newdata);
     end
     function r = predict_frame (obj, newdata)
       % predict_frame  "class" column plus one numeric probability column per class (prob_<class>).
@@ -194,7 +196,7 @@ classdef DecisionTreeClassifier < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::DecisionTreeClassifier::predict_frame(const DataFrame & newdata) const
-      r = __datamunge__(2328, obj, newdata);
+      r = __datamunge__(2735, obj, newdata);
     end
     function r = plot_classification (obj, data, x_feature, y_feature)
       % plot_classification  Scatter of `data` in the (x_feature, y_feature) plane, colored by true class, with misclassified points overlaid in a distinct marker.
@@ -210,7 +212,7 @@ classdef DecisionTreeClassifier < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::DecisionTreeClassifier::plot_classification(const DataFrame & data, const std::string & x_feature, const std::string & y_feature) const
-      r = __datamunge__(2329, obj, data, x_feature, y_feature);
+      r = __datamunge__(2736, obj, data, x_feature, y_feature);
     end
     function r = plot_decision_regions (obj, varargin)
       % plot_decision_regions  Background grid of predicted class regions plus training points; requires exactly 2 predictors.
@@ -227,7 +229,33 @@ classdef DecisionTreeClassifier < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::DecisionTreeClassifier::plot_decision_regions(const std::string & x_feature, const std::string & y_feature, std::size_t grid_resolution = 60) const
-      r = __datamunge__(2330, obj, varargin{:});
+      r = __datamunge__(2737, obj, varargin{:});
+    end
+    function r = plot_diagnostics (obj)
+      % plot_diagnostics  The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+      %
+      %   r = obj.plot_diagnostics ()
+      %
+      %   Output:
+      %     r  datamunge.RLayout: The layout.
+      %
+      %   C++: datamunge::graphics::RLayout datamunge::DecisionTreeClassifier::plot_diagnostics() const
+      r = __datamunge__(2738, obj);
+    end
+    function r = plot_importance (obj, varargin)
+      % plot_importance  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+      %
+      %   r = obj.plot_importance ()
+      %   r = obj.plot_importance (top)
+      %
+      %   Inputs:
+      %     top  integer, default 0: Draw only the `top` most important predictors; 0 draws all.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: The plot.
+      %
+      %   C++: datamunge::graphics::RPlot datamunge::DecisionTreeClassifier::plot_importance(std::size_t top = 0) const
+      r = __datamunge__(2739, obj, varargin{:});
     end
   end
 end

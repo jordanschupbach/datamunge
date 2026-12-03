@@ -2,6 +2,7 @@
 /// @file point2d.hpp
 /// @brief Planar point storage and the original double-valued vector primitives.
 #include <cmath>
+#include <datamunge/geometry/point2d.h>
 namespace datamunge::geometry {
 /// @brief A copied point or free vector with ordinary double coordinates.
 /// Construction does not validate finiteness; checked algorithms document their
@@ -25,7 +26,7 @@ struct Point2D {
     /// std::cout << (dm::geometry::Point2D{0,1}==dm::geometry::Point2D{-0.,1}); // 1
     /// @endcode
     /// @see operator!=()
-    bool operator==(const Point2D& other) const { return x==other.x && y==other.y; }
+    bool operator==(const Point2D& other) const { return datamunge_geometry_Point2D_equal({x,y},{other.x,other.y})!=0; }
     /// @brief Negate coordinate equality, including unequal NaN coordinates.
     /// @param other Point to compare without mutation.
     /// @return Logical negation of operator==().
@@ -48,7 +49,7 @@ struct Point2D {
 /// @endcode
 /// @see distance()
 inline double squared_distance(const Point2D& a,const Point2D& b) {
-    const double dx=a.x-b.x,dy=a.y-b.y;return dx*dx+dy*dy;
+    return datamunge_geometry_squared_distance({a.x,a.y},{b.x,b.y});
 }
 /// @brief Return sqrt(squared_distance(a,b)) with its original range limitations.
 /// A finite mathematical distance may overflow through the squared intermediate;
@@ -61,7 +62,7 @@ inline double squared_distance(const Point2D& a,const Point2D& b) {
 /// std::cout << dm::geometry::distance({0,0},{3,4}); // 5
 /// @endcode
 /// @see squared_distance()
-inline double distance(const Point2D& a,const Point2D& b) { return std::sqrt(squared_distance(a,b)); }
+inline double distance(const Point2D& a,const Point2D& b) { return datamunge_geometry_distance({a.x,a.y},{b.x,b.y}); }
 /// @brief Evaluate the original double determinant (b-a) cross (c-a).
 /// A positive exact determinant means counterclockwise, but this approximation
 /// can cancel, overflow or underflow and its returned sign is not certified.
@@ -77,6 +78,6 @@ inline double distance(const Point2D& a,const Point2D& b) { return std::sqrt(squ
 /// @endcode
 /// @see orientation_sign()
 inline double cross(const Point2D& a,const Point2D& b,const Point2D& c) {
-    return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+    return datamunge_geometry_cross({a.x,a.y},{b.x,b.y},{c.x,c.y});
 }
 } // namespace datamunge::geometry

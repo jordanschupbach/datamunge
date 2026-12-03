@@ -3,9 +3,19 @@
 /// @file dense_matrix.hpp
 /// @brief Row-major dense matrix with arithmetic, norms and a printer: the storage type of the
 ///        dense factorizations (lu(), qr(), cholesky(), svd(), jacobi_eigen()).
+///
+/// The arithmetic, products, transpose, norms and trace run on the C kernels of
+/// datamunge/linalg/dense_matrix.h for double, float, long double, std::int64_t,
+/// std::int32_t, std::size_t and std::uint8_t elements. Any other element type (for example
+/// automatic-differentiation scalars) uses the equivalent generic loops below.
+
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/linalg/dense_matrix.h>
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <initializer_list>
 #include <ostream>
 #include <sstream>
@@ -14,6 +24,74 @@
 #include <vector>
 
 namespace datamunge::linalg {
+
+/// @brief Implementation details of DenseMatrix.
+namespace dense_detail {
+
+/// @brief The C kernels for element type T; `available` is false when there are none.
+/// @tparam T  Element type.
+template <typename T>
+struct Kernels {
+    static constexpr bool available = false; ///< No C kernels: use the generic loops.
+    static constexpr bool norms     = false; ///< No C norms.
+};
+
+// clang-format off
+/// @brief Binds Kernels<TYPE> to the C kernels with suffix S.
+#define DATAMUNGE_DENSE_KERNELS(TYPE, S, NORMS)                                                         \
+    template <> struct Kernels<TYPE> {                                                                 \
+        static constexpr bool available = true;                                                        \
+        static constexpr bool norms     = NORMS;                                                       \
+        using cmat = datamunge_cmat_##S;                                                               \
+        using mat  = datamunge_mat_##S;                                                                \
+        using cvec = datamunge_cvec_##S;                                                               \
+        using vec  = datamunge_vec_##S;                                                                \
+        static datamunge_status add(cmat a, cmat b, mat o) { return datamunge_linalg_dense_add_##S(a, b, o); } \
+        static datamunge_status sub(cmat a, cmat b, mat o) { return datamunge_linalg_dense_sub_##S(a, b, o); } \
+        static datamunge_status neg(cmat a, mat o) { return datamunge_linalg_dense_neg_##S(a, o); }    \
+        static datamunge_status scale(cmat a, TYPE s, mat o) { return datamunge_linalg_dense_scale_##S(a, s, o); } \
+        static datamunge_status matmul(cmat a, cmat b, mat o) { return datamunge_linalg_dense_matmul_##S(a, b, o); } \
+        static datamunge_status matvec(cmat a, cvec x, vec y) { return datamunge_linalg_dense_matvec_##S(a, x, y); } \
+        static datamunge_status transpose(cmat a, mat o) { return datamunge_linalg_dense_transpose_##S(a, o); } \
+        static datamunge_status identity(mat o) { return datamunge_linalg_dense_set_identity_##S(o); } \
+        static datamunge_status trace(cmat a, TYPE* t) { return datamunge_linalg_dense_trace_##S(a, t); } \
+    }
+DATAMUNGE_DENSE_KERNELS(std::int64_t, i64, false);
+DATAMUNGE_DENSE_KERNELS(std::int32_t, i32, false);
+DATAMUNGE_DENSE_KERNELS(std::size_t, sz, false);
+DATAMUNGE_DENSE_KERNELS(std::uint8_t, u8, false);
+#undef DATAMUNGE_DENSE_KERNELS
+
+/// @brief Binds Kernels<TYPE> for a floating type, adding the norms.
+#define DATAMUNGE_DENSE_FLOAT_KERNELS(TYPE, S)                                                          \
+    template <> struct Kernels<TYPE> {                                                                 \
+        static constexpr bool available = true;                                                        \
+        static constexpr bool norms     = true;                                                        \
+        using cmat = datamunge_cmat_##S;                                                               \
+        using mat  = datamunge_mat_##S;                                                                \
+        using cvec = datamunge_cvec_##S;                                                               \
+        using vec  = datamunge_vec_##S;                                                                \
+        static datamunge_status add(cmat a, cmat b, mat o) { return datamunge_linalg_dense_add_##S(a, b, o); } \
+        static datamunge_status sub(cmat a, cmat b, mat o) { return datamunge_linalg_dense_sub_##S(a, b, o); } \
+        static datamunge_status neg(cmat a, mat o) { return datamunge_linalg_dense_neg_##S(a, o); }    \
+        static datamunge_status scale(cmat a, TYPE s, mat o) { return datamunge_linalg_dense_scale_##S(a, s, o); } \
+        static datamunge_status matmul(cmat a, cmat b, mat o) { return datamunge_linalg_dense_matmul_##S(a, b, o); } \
+        static datamunge_status matvec(cmat a, cvec x, vec y) { return datamunge_linalg_dense_matvec_##S(a, x, y); } \
+        static datamunge_status transpose(cmat a, mat o) { return datamunge_linalg_dense_transpose_##S(a, o); } \
+        static datamunge_status identity(mat o) { return datamunge_linalg_dense_set_identity_##S(o); } \
+        static datamunge_status trace(cmat a, TYPE* t) { return datamunge_linalg_dense_trace_##S(a, t); } \
+        static TYPE norm_frobenius(cmat a) { return datamunge_linalg_dense_norm_frobenius_##S(a); }    \
+        static TYPE norm_1(cmat a) { return datamunge_linalg_dense_norm_1_##S(a); }                    \
+        static TYPE norm_inf(cmat a) { return datamunge_linalg_dense_norm_inf_##S(a); }                \
+        static TYPE norm_max(cmat a) { return datamunge_linalg_dense_norm_max_##S(a); }                \
+    }
+DATAMUNGE_DENSE_FLOAT_KERNELS(double, f64);
+DATAMUNGE_DENSE_FLOAT_KERNELS(float, f32);
+DATAMUNGE_DENSE_FLOAT_KERNELS(long double, ld);
+#undef DATAMUNGE_DENSE_FLOAT_KERNELS
+// clang-format on
+
+} // namespace dense_detail
 
 /// @brief A dense rows x cols matrix stored row-major in one contiguous `std::vector<T>`.
 ///
@@ -83,8 +161,12 @@ public:
     /// @return \f$I_n\f$.
     static DenseMatrix identity(std::size_t n) {
         DenseMatrix I(n, n, T{});
-        for (std::size_t i = 0; i < n; ++i)
-            I(i, i) = T{1};
+        if constexpr (K::available) {
+            base::check(K::identity(I.view()));
+        } else {
+            for (std::size_t i = 0; i < n; ++i)
+                I(i, i) = T{1};
+        }
         return I;
     }
 
@@ -167,8 +249,12 @@ public:
     DenseMatrix operator+(const DenseMatrix& rhs) const {
         check_same_shape(rhs, "operator+");
         DenseMatrix result(rows_, cols_);
-        for (std::size_t k = 0; k < data_.size(); ++k)
-            result.data_[k] = data_[k] + rhs.data_[k];
+        if constexpr (K::available) {
+            base::check(K::add(cview(), rhs.cview(), result.view()));
+        } else {
+            for (std::size_t k = 0; k < data_.size(); ++k)
+                result.data_[k] = data_[k] + rhs.data_[k];
+        }
         return result;
     }
 
@@ -179,8 +265,12 @@ public:
     DenseMatrix operator-(const DenseMatrix& rhs) const {
         check_same_shape(rhs, "operator-");
         DenseMatrix result(rows_, cols_);
-        for (std::size_t k = 0; k < data_.size(); ++k)
-            result.data_[k] = data_[k] - rhs.data_[k];
+        if constexpr (K::available) {
+            base::check(K::sub(cview(), rhs.cview(), result.view()));
+        } else {
+            for (std::size_t k = 0; k < data_.size(); ++k)
+                result.data_[k] = data_[k] - rhs.data_[k];
+        }
         return result;
     }
 
@@ -188,8 +278,12 @@ public:
     /// @return `-*this`.
     DenseMatrix operator-() const {
         DenseMatrix result(rows_, cols_);
-        for (std::size_t k = 0; k < data_.size(); ++k)
-            result.data_[k] = -data_[k];
+        if constexpr (K::available) {
+            base::check(K::neg(cview(), result.view()));
+        } else {
+            for (std::size_t k = 0; k < data_.size(); ++k)
+                result.data_[k] = -data_[k];
+        }
         return result;
     }
 
@@ -198,8 +292,12 @@ public:
     /// @return `scalar * *this`.
     DenseMatrix operator*(T scalar) const {
         DenseMatrix result(rows_, cols_);
-        for (std::size_t k = 0; k < data_.size(); ++k)
-            result.data_[k] = data_[k] * scalar;
+        if constexpr (K::available) {
+            base::check(K::scale(cview(), scalar, result.view()));
+        } else {
+            for (std::size_t k = 0; k < data_.size(); ++k)
+                result.data_[k] = data_[k] * scalar;
+        }
         return result;
     }
 
@@ -212,10 +310,14 @@ public:
             throw std::invalid_argument(
                 "DenseMatrix::operator*: cols != rhs.rows");
         DenseMatrix result(rows_, rhs.cols_, T{});
-        for (std::size_t i = 0; i < rows_; ++i)
-            for (std::size_t k = 0; k < cols_; ++k)
-                for (std::size_t j = 0; j < rhs.cols_; ++j)
-                    result(i, j) += (*this)(i, k) * rhs(k, j);
+        if constexpr (K::available) {
+            base::check(K::matmul(cview(), rhs.cview(), result.view()));
+        } else {
+            for (std::size_t i = 0; i < rows_; ++i)
+                for (std::size_t k = 0; k < cols_; ++k)
+                    for (std::size_t j = 0; j < rhs.cols_; ++j)
+                        result(i, j) += (*this)(i, k) * rhs(k, j);
+        }
         return result;
     }
 
@@ -228,9 +330,13 @@ public:
             throw std::invalid_argument(
                 "DenseMatrix::operator*(vector): x.size() != cols");
         std::vector<T> y(rows_, T{});
-        for (std::size_t i = 0; i < rows_; ++i)
-            for (std::size_t j = 0; j < cols_; ++j)
-                y[i] += (*this)(i, j) * x[j];
+        if constexpr (K::available) {
+            base::check(K::matvec(cview(), {x.data(), x.size(), 1}, {y.data(), y.size(), 1}));
+        } else {
+            for (std::size_t i = 0; i < rows_; ++i)
+                for (std::size_t j = 0; j < cols_; ++j)
+                    y[i] += (*this)(i, j) * x[j];
+        }
         return y;
     }
 
@@ -240,8 +346,12 @@ public:
     /// @throws std::invalid_argument  On a shape mismatch.
     DenseMatrix& operator+=(const DenseMatrix& rhs) {
         check_same_shape(rhs, "operator+=");
-        for (std::size_t k = 0; k < data_.size(); ++k)
-            data_[k] += rhs.data_[k];
+        if constexpr (K::available) {
+            base::check(K::add(cview(), rhs.cview(), view()));
+        } else {
+            for (std::size_t k = 0; k < data_.size(); ++k)
+                data_[k] += rhs.data_[k];
+        }
         return *this;
     }
 
@@ -251,8 +361,12 @@ public:
     /// @throws std::invalid_argument  On a shape mismatch.
     DenseMatrix& operator-=(const DenseMatrix& rhs) {
         check_same_shape(rhs, "operator-=");
-        for (std::size_t k = 0; k < data_.size(); ++k)
-            data_[k] -= rhs.data_[k];
+        if constexpr (K::available) {
+            base::check(K::sub(cview(), rhs.cview(), view()));
+        } else {
+            for (std::size_t k = 0; k < data_.size(); ++k)
+                data_[k] -= rhs.data_[k];
+        }
         return *this;
     }
 
@@ -260,7 +374,11 @@ public:
     /// @param scalar  Factor.
     /// @return `*this`.
     DenseMatrix& operator*=(T scalar) {
-        for (auto& v : data_) v *= scalar;
+        if constexpr (K::available) {
+            base::check(K::scale(cview(), scalar, view()));
+        } else {
+            for (auto& v : data_) v *= scalar;
+        }
         return *this;
     }
 
@@ -268,9 +386,13 @@ public:
     /// @return The cols() x rows() matrix \f$A^\top\f$.
     DenseMatrix transpose() const {
         DenseMatrix result(cols_, rows_);
-        for (std::size_t i = 0; i < rows_; ++i)
-            for (std::size_t j = 0; j < cols_; ++j)
-                result(j, i) = (*this)(i, j);
+        if constexpr (K::available) {
+            base::check(K::transpose(cview(), result.view()));
+        } else {
+            for (std::size_t i = 0; i < rows_; ++i)
+                for (std::size_t j = 0; j < cols_; ++j)
+                    result(j, i) = (*this)(i, j);
+        }
         return result;
     }
 
@@ -280,6 +402,7 @@ public:
     ///        \f$\lVert A\rVert_2\le\lVert A\rVert_F\le\sqrt{r}\,\lVert A\rVert_2\f$ for rank r.
     /// @return The norm.
     T norm_frobenius() const {
+        if constexpr (K::norms) return K::norm_frobenius(cview());
         T s = T{};
         for (const auto& v : data_) s += v * v;
         return std::sqrt(s);
@@ -288,6 +411,7 @@ public:
     /// @brief Induced 1-norm: the largest column sum of absolute values.
     /// @return \f$\max_j\sum_i|a_{ij}|\f$.
     T norm_1() const {
+        if constexpr (K::norms) return K::norm_1(cview());
         // max column sum of absolute values
         T best = T{};
         for (std::size_t j = 0; j < cols_; ++j) {
@@ -302,6 +426,7 @@ public:
     /// @brief Induced infinity-norm: the largest row sum of absolute values.
     /// @return \f$\max_i\sum_j|a_{ij}|\f$.
     T norm_inf() const {
+        if constexpr (K::norms) return K::norm_inf(cview());
         // max row sum of absolute values
         T best = T{};
         for (std::size_t i = 0; i < rows_; ++i) {
@@ -316,6 +441,7 @@ public:
     /// @brief Largest absolute element (not an induced norm).
     /// @return \f$\max_{ij}|a_{ij}|\f$.
     T norm_max() const {
+        if constexpr (K::norms) return K::norm_max(cview());
         T best = T{};
         for (const auto& v : data_) {
             T a = std::abs(v);
@@ -330,6 +456,11 @@ public:
     T trace() const {
         if (rows_ != cols_)
             throw std::invalid_argument("DenseMatrix::trace: matrix is not square");
+        if constexpr (K::available) {
+            T t{};
+            base::check(K::trace(cview(), &t));
+            return t;
+        }
         T s = T{};
         for (std::size_t i = 0; i < rows_; ++i) s += (*this)(i, i);
         return s;
@@ -346,6 +477,10 @@ public:
             throw std::invalid_argument("DenseMatrix::spmv: x.size() != cols");
         if (y.size() != rows_)
             throw std::invalid_argument("DenseMatrix::spmv: y.size() != rows");
+        if constexpr (K::available) {
+            base::check(K::matvec(cview(), {x.data(), x.size(), 1}, {y.data(), y.size(), 1}));
+            return;
+        }
         for (std::size_t i = 0; i < rows_; ++i) {
             T s = T{};
             for (std::size_t j = 0; j < cols_; ++j)
@@ -355,6 +490,19 @@ public:
     }
 
 private:
+    using K = dense_detail::Kernels<T>; ///< C kernels for T, if any.
+
+    /// @brief Read-only C view of the row-major storage (only for types with C kernels).
+    /// @return The view.
+    auto cview() const noexcept {
+        return typename K::cmat{data_.data(), rows_, cols_, static_cast<std::ptrdiff_t>(cols_), 1};
+    }
+    /// @brief Mutable C view of the row-major storage (only for types with C kernels).
+    /// @return The view.
+    auto view() noexcept {
+        return typename K::mat{data_.data(), rows_, cols_, static_cast<std::ptrdiff_t>(cols_), 1};
+    }
+
     std::size_t    rows_{0}; ///< Number of rows.
     std::size_t    cols_{0}; ///< Number of columns.
     std::vector<T> data_;    ///< Row-major elements.

@@ -29,6 +29,7 @@ classdef RPlot < datamunge.Plot
   %
   %   Methods:
   %     size_  Sets the canvas size in pixels (default 960 by 640), like the `width`/`height` of R's `png()` or `svg()` device.
+  %     dpi  Sets the resolution PNG and PDF output is rasterized at, like R's `png(res = )` and ggsave()'s `dpi =` (default 96).
   %     title  Sets the main heading, like R's `main =`; an empty string removes it.
   %     subtitle  Sets the subtitle and returns this plot for chaining RPlot verbs; same as set_subtitle().
   %     x_label  Sets the horizontal-axis label; same as xlab() and set_xlab().
@@ -45,6 +46,7 @@ classdef RPlot < datamunge.Plot
   %     grid_color  Sets the color of the background grid lines (default light gray `{229, 231, 235}`).
   %     show_grid  Turns the light background grid on or off (on by default), like adding or omitting R's `grid()`.
   %     x_limits  Fixes the visible x range, like R's `xlim = c(min_x, max_x)`.
+  %     aspect  Fixes the ratio of the length of one y unit to one x unit, like R's `asp`.
   %     y_limits  Fixes the visible y range, like R's `ylim = c(min_y, max_y)`.
   %     xlim  Short spelling of x_limits(), matching R's xlim plot argument. Fixes the horizontal plotting range without automatic padding. Data outside the range follows x_limits() rendering behavior; this does not filter layers.
   %     ylim  Short spelling of y_limits(), matching R's ylim plot argument. Fixes the vertical plotting range without automatic padding; layers are retained.
@@ -60,6 +62,7 @@ classdef RPlot < datamunge.Plot
   %     points_colored  Appends scatter points with a recycled per-point RGB(A) palette. Coordinates must have equal nonzero lengths; colors must not be empty. A partial palette cycle is allowed without a warning. Colors retain their own alpha. The series is unlabeled, so it never appears in the automatic legend.
   %     line  Adds a line joining the points in input order, like R's `lines(x, y, col = color, lwd = stroke_width)`; same as lines().
   %     lines  Adds a line joining the points in input order, like R's `lines(x, y, col = color, lwd = stroke_width)`.
+  %     marker  Sets the marker shape of the most recently added scatter layer.
   %     bars  Adds vertical bars centered at arbitrary x positions, the low-level form behind barplot() and hist() (R's `rect()` from 0 to each height).
   %     box  Adds one box-and-whisker from precomputed statistics at an arbitrary x position, the low-level form behind boxplot() (R's `bxp()`).
   %     abline  Adds the reference line y = intercept + slope * x across the plotting area, like R's `abline(a = intercept, b = slope)`.
@@ -71,6 +74,43 @@ classdef RPlot < datamunge.Plot
   %     polygon  Draws the closed polygon through the vertices (x[i], y[i]), like R's `polygon(x, y, col = color)`.
   %     image  Draws a grid of coloured rectangles, one per value of `z`, like R's `image(x, y, z)`.
   %     segments  Draws one straight segment from (x0[i], y0[i]) to (x1[i], y1[i]) for each i, like R's `segments(x0, y0, x1, y1)`.
+  %     steps  Adds a right-continuous step line.
+  %     stems  Adds vertical sticks from a baseline.
+  %     lollipop  Adds a stem and marker per observation.
+  %     area  Fills the area between a curve and a baseline.
+  %     ribbon  Fills the band between lower and upper curves.
+  %     error_bars  Adds vertical intervals with horizontal end caps.
+  %     rectangles  Adds filled rectangles defined by data-space bounds.
+  %     horizontal_bars  Adds horizontal bars anchored at x = 0.
+  %     grouped_bars  Adds adjacent bars for multiple series at each category.
+  %     stacked_bars  Stacks positive and negative values separately from zero.
+  %     waterfall  Adds floating bars for cumulative changes.
+  %     ecdf  Adds an empirical cumulative distribution step line.
+  %     rug  Adds short vertical ticks at observed x values.
+  %     density  Adds a Gaussian kernel density estimate.
+  %     violin  Adds a vertical mirrored kernel density for one sample.
+  %     bubbles  Adds markers with independently specified radii.
+  %     arrows  Adds one arrow for each data-space displacement vector.
+  %     contour  Adds the contour of a sampled scalar field at a given level.
+  %     candlesticks  Draws open-to-close bodies with low-to-high wicks.
+  %     ohlc  Draws low-to-high bars with a left opening tick and a right closing tick.
+  %     dumbbell  Connects two observations along each horizontal category row.
+  %     dot_stack  Stacks one dot per observation at each distinct sample value.
+  %     population_pyramid  Draws two nonnegative populations on opposite sides of zero.
+  %     frequency_polygon  Connects the centers of equal-width histogram bins.
+  %     qqplot  Plots the empirical quantiles of two samples.
+  %     bland_altman  Plots paired differences against paired means.
+  %     autocorrelation  Plots sample autocorrelations as vertical stems.
+  %     forest  Plots point estimates with horizontal intervals.
+  %     pareto  Draws descending category shares and their cumulative share.
+  %     stacked_area  Fills cumulative bands above a common zero baseline.
+  %     parallel_coordinates  Connects one normalized observation across parallel axes.
+  %     ternary  Plots nonnegative triples using barycentric coordinates.
+  %     wireframe  Projects the rows and columns of a sampled height field.
+  %     treemap  Partitions a rectangle into area-proportional tiles.
+  %     arc_diagram  Connects nodes on a single horizontal baseline with semicircular arcs.
+  %     choropleth  Colors region polygons on one shared numeric scale.
+  %     radar  Connects normalized values on evenly spaced radial spokes.
   %
   %   Static methods:
   %     create  Returns a fresh empty plot; same as the default constructor `dm::Plot()`.
@@ -105,7 +145,7 @@ classdef RPlot < datamunge.Plot
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1070, false, varargin{:});
+      __datamunge__(-2, obj, 652, false, varargin{:});
     end
     function r = size_ (obj, width, height)
       % size_  Sets the canvas size in pixels (default 960 by 640), like the `width`/`height` of R's `png()` or `svg()` device.
@@ -129,7 +169,40 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::size(std::size_t width, std::size_t height)
       %
       %   See also: datamunge.margins()
-      r = __datamunge__(1020, obj, width, height);
+      r = __datamunge__(562, obj, width, height);
+    end
+    function r = dpi (obj, value_)
+      % dpi  Sets the resolution PNG and PDF output is rasterized at, like R's `png(res = )` and ggsave()'s `dpi =` (default 96).
+      %
+      %   r = obj.dpi (value_)
+      %
+      %   The layout, text and line widths keep their size relative to the plot; only the pixel
+      %   count changes: a plot of width(units::inch{8}) saves as a 768-pixel-wide PNG at 96 dpi
+      %   and a 2400-pixel-wide one at 300 dpi. A PNG records the resolution (its pHYs chunk) so
+      %   other programs show it at its physical size; a PDF keeps its page size and gains detail.
+      %   SVG output is vector and is unaffected.
+      %
+      %   Example:
+      %     auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).width(dm::units::inch{2}).dpi(300);
+      %     std::print("{} {}\n", plt.width(), plt.dpi());   // 192 300
+      %
+      %   References:
+      %   - R png() `res` argument: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/png.html
+      %   - ggplot2 ggsave() `dpi` argument: https://ggplot2.tidyverse.org/reference/ggsave.html
+      %
+      %   Inputs:
+      %     value_  double: Dots per inch; finite and positive.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  If `value` is not finite and positive. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::dpi(double value)
+      %
+      %   See also: datamunge.Length), datamunge.Length), datamunge.save()
+      r = __datamunge__(563, obj, value_);
     end
     function r = title (obj, value_)
       % title  Sets the main heading, like R's `main =`; an empty string removes it.
@@ -145,7 +218,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::title(std::string value)
       %
       %   See also: datamunge.set_title()
-      r = __datamunge__(1021, obj, value_);
+      r = __datamunge__(564, obj, value_);
     end
     function r = subtitle (obj, value_)
       % subtitle  Sets the subtitle and returns this plot for chaining RPlot verbs; same as set_subtitle().
@@ -161,7 +234,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::subtitle(std::string value)
       %
       %   See also: datamunge.set_subtitle()
-      r = __datamunge__(1022, obj, value_);
+      r = __datamunge__(565, obj, value_);
     end
     function r = x_label (obj, value_)
       % x_label  Sets the horizontal-axis label; same as xlab() and set_xlab().
@@ -177,7 +250,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::x_label(std::string value)
       %
       %   See also: datamunge.set_xlab()
-      r = __datamunge__(1023, obj, value_);
+      r = __datamunge__(566, obj, value_);
     end
     function r = y_label (obj, value_)
       % y_label  Sets the vertical-axis label; same as ylab() and set_ylab().
@@ -193,7 +266,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::y_label(std::string value)
       %
       %   See also: datamunge.set_ylab()
-      r = __datamunge__(1024, obj, value_);
+      r = __datamunge__(567, obj, value_);
     end
     function r = xlab (obj, value_)
       % xlab  R-style alias for x_label(), like R's `xlab =`.
@@ -209,7 +282,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::xlab(std::string value)
       %
       %   See also: datamunge.set_xlab()
-      r = __datamunge__(1025, obj, value_);
+      r = __datamunge__(568, obj, value_);
     end
     function r = ylab (obj, value_)
       % ylab  R-style alias for y_label(), like R's `ylab =`.
@@ -225,7 +298,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::ylab(std::string value)
       %
       %   See also: datamunge.set_ylab()
-      r = __datamunge__(1026, obj, value_);
+      r = __datamunge__(569, obj, value_);
     end
     function r = set_title (obj, value_)
       % set_title  Sets the main heading drawn above the plotting area (R's `main =`).
@@ -253,7 +326,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::set_title(std::string value)
       %
       %   See also: datamunge.set_subtitle(), datamunge.set_xlab(), datamunge.set_ylab(), datamunge.title()
-      r = __datamunge__(1027, obj, value_);
+      r = __datamunge__(570, obj, value_);
     end
     function r = set_subtitle (obj, value_)
       % set_subtitle  Sets the smaller second heading drawn beneath the title (unlike R's `sub =`, which sits below the x axis).
@@ -276,7 +349,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::set_subtitle(std::string value)
       %
       %   See also: datamunge.set_title(), datamunge.subtitle()
-      r = __datamunge__(1028, obj, value_);
+      r = __datamunge__(571, obj, value_);
     end
     function r = set_xlab (obj, value_)
       % set_xlab  Sets the horizontal-axis label (R's `xlab =`).
@@ -299,7 +372,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::set_xlab(std::string value)
       %
       %   See also: datamunge.set_ylab(), datamunge.xlab()
-      r = __datamunge__(1029, obj, value_);
+      r = __datamunge__(572, obj, value_);
     end
     function r = set_ylab (obj, value_)
       % set_ylab  Sets the vertical-axis label (R's `ylab =`).
@@ -322,7 +395,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::set_ylab(std::string value)
       %
       %   See also: datamunge.set_xlab(), datamunge.ylab()
-      r = __datamunge__(1030, obj, value_);
+      r = __datamunge__(573, obj, value_);
     end
     function r = set_col (obj, varargin)
       % set_col  Recolors every data series already on the plot (R's `col =` applied after the fact).
@@ -345,7 +418,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::set_col(const char * color)
       %
       %   See also: datamunge.string), datamunge.points()
-      r = __datamunge__(1031, obj, varargin{:});
+      r = __datamunge__(574, obj, varargin{:});
     end
     function r = background (obj, color)
       % background  Sets the fill color of the whole canvas, like R's `par(bg =)`.
@@ -374,7 +447,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::background(RGBA color)
       %
       %   See also: datamunge.axis_color(), datamunge.grid_color()
-      r = __datamunge__(1032, obj, color);
+      r = __datamunge__(575, obj, color);
     end
     function r = axis_color (obj, color)
       % axis_color  Sets the color of the axis lines and of all plot-level text: tick labels, axis labels, title, and subtitle (R's `col.axis`, `col.lab`, and `col.main` in one).
@@ -399,7 +472,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::axis_color(RGBA color)
       %
       %   See also: datamunge.background(), datamunge.grid_color()
-      r = __datamunge__(1033, obj, color);
+      r = __datamunge__(576, obj, color);
     end
     function r = grid_color (obj, color)
       % grid_color  Sets the color of the background grid lines (default light gray `{229, 231, 235}`).
@@ -420,7 +493,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::grid_color(RGBA color)
       %
       %   See also: datamunge.show_grid(), datamunge.background()
-      r = __datamunge__(1034, obj, color);
+      r = __datamunge__(577, obj, color);
     end
     function r = show_grid (obj, varargin)
       % show_grid  Turns the light background grid on or off (on by default), like adding or omitting R's `grid()`.
@@ -448,7 +521,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::show_grid(bool enabled = true)
       %
       %   See also: datamunge.grid_color(), datamunge.hide_axes()
-      r = __datamunge__(1035, obj, varargin{:});
+      r = __datamunge__(578, obj, varargin{:});
     end
     function r = x_limits (obj, min_x, max_x)
       % x_limits  Fixes the visible x range, like R's `xlim = c(min_x, max_x)`.
@@ -482,7 +555,37 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::x_limits(double min_x, double max_x)
       %
       %   See also: datamunge.y_limits()
-      r = __datamunge__(1036, obj, min_x, max_x);
+      r = __datamunge__(579, obj, min_x, max_x);
+    end
+    function r = aspect (obj, ratio)
+      % aspect  Fixes the ratio of the length of one y unit to one x unit, like R's `asp`.
+      %
+      %   r = obj.aspect (ratio)
+      %
+      %   When the plot is drawn, the axis whose units would be too long is widened symmetrically
+      %   about the centre of its range (including any limits set with x_limits() or y_limits()), so
+      %   the requested ratio holds for the final plotting area. `aspect(1)` makes circles round.
+      %
+      %   Example:
+      %     auto plt = dm::Plot(dm::c(-1.0, 1.0), dm::c(-1.0, 1.0)).aspect(1.0);
+      %     std::print("{}\n", plt.aspect_ratio());  // 1
+      %
+      %   References:
+      %   - R `plot.window()` (`asp`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.window.html
+      %
+      %   Inputs:
+      %     ratio  double: Positive ratio, or zero to scale the axes independently (the default).
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  If `ratio` is negative or not finite; the plot is unchanged. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::aspect(double ratio)
+      %
+      %   See also: datamunge.x_limits(), datamunge.y_limits()
+      r = __datamunge__(580, obj, ratio);
     end
     function r = y_limits (obj, min_y, max_y)
       % y_limits  Fixes the visible y range, like R's `ylim = c(min_y, max_y)`.
@@ -512,7 +615,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::y_limits(double min_y, double max_y)
       %
       %   See also: datamunge.x_limits()
-      r = __datamunge__(1037, obj, min_y, max_y);
+      r = __datamunge__(581, obj, min_y, max_y);
     end
     function r = xlim (obj, min_x, max_x)
       % xlim  Short spelling of x_limits(), matching R's xlim plot argument. Fixes the horizontal plotting range without automatic padding. Data outside the range follows x_limits() rendering behavior; this does not filter layers.
@@ -536,7 +639,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::xlim(double min_x, double max_x)
       %
       %   See also: datamunge.x_limits(), datamunge.ylim()
-      r = __datamunge__(1038, obj, min_x, max_x);
+      r = __datamunge__(582, obj, min_x, max_x);
     end
     function r = ylim (obj, min_y, max_y)
       % ylim  Short spelling of y_limits(), matching R's ylim plot argument. Fixes the vertical plotting range without automatic padding; layers are retained.
@@ -559,7 +662,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::ylim(double min_y, double max_y)
       %
       %   See also: datamunge.y_limits(), datamunge.xlim()
-      r = __datamunge__(1039, obj, min_y, max_y);
+      r = __datamunge__(583, obj, min_y, max_y);
     end
     function r = hide_axes (obj, varargin)
       % hide_axes  Hides the axis lines, tick labels, grid, and axis labels, like R's `axes = FALSE, ann = FALSE` (the title and subtitle are still drawn).
@@ -586,7 +689,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::hide_axes(bool enabled = true)
       %
       %   See also: datamunge.show_grid(), datamunge.margins()
-      r = __datamunge__(1040, obj, varargin{:});
+      r = __datamunge__(584, obj, varargin{:});
     end
     function r = x_tick_labels (obj, labels)
       % x_tick_labels  Replaces the numeric x ticks with `labels` at x = 0, 1, 2, ..., like R's `axis(1, at = 0:(n - 1), labels = labels)`.
@@ -613,7 +716,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::x_tick_labels(std::vector<std::string> labels)
       %
       %   See also: datamunge.x_ticks(), datamunge.y_tick_labels()
-      r = __datamunge__(1041, obj, labels);
+      r = __datamunge__(585, obj, labels);
     end
     function r = x_ticks (obj, positions, labels)
       % x_ticks  Replaces the numeric x ticks with `labels` drawn at data positions `positions`, like R's `axis(1, at = positions, labels = labels)`.
@@ -646,7 +749,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::x_ticks(std::vector<double> positions, std::vector<std::string> labels)
       %
       %   See also: datamunge.x_tick_labels(), datamunge.y_ticks()
-      r = __datamunge__(1042, obj, positions, labels);
+      r = __datamunge__(586, obj, positions, labels);
     end
     function r = y_tick_labels (obj, labels)
       % y_tick_labels  Replaces the numeric y ticks with `labels` at y = 0, 1, 2, ..., like R's `axis(2, at = 0:(n - 1), labels = labels)`.
@@ -671,7 +774,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::y_tick_labels(std::vector<std::string> labels)
       %
       %   See also: datamunge.y_ticks(), datamunge.x_tick_labels()
-      r = __datamunge__(1043, obj, labels);
+      r = __datamunge__(587, obj, labels);
     end
     function r = y_ticks (obj, positions, labels)
       % y_ticks  Replaces the numeric y ticks with `labels` drawn at data positions `positions`, like R's `axis(2, at = positions, labels = labels)`.
@@ -699,7 +802,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::y_ticks(std::vector<double> positions, std::vector<std::string> labels)
       %
       %   See also: datamunge.y_tick_labels(), datamunge.x_ticks()
-      r = __datamunge__(1044, obj, positions, labels);
+      r = __datamunge__(588, obj, positions, labels);
     end
     function r = margins (obj, left, right, top, bottom)
       % margins  Overrides the automatic outer margins around the plotting area, in pixels, like R's `par(mai =)` (which uses inches and orders bottom, left, top, right).
@@ -737,7 +840,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::margins(double left, double right, double top, double bottom)
       %
       %   See also: datamunge.size(), datamunge.tick_font_size(), datamunge.RLayout
-      r = __datamunge__(1045, obj, left, right, top, bottom);
+      r = __datamunge__(589, obj, left, right, top, bottom);
     end
     function r = tick_font_size (obj, pixels)
       % tick_font_size  Sets the tick-label font size in pixels (default 12), like R's `cex.axis`.
@@ -765,7 +868,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::tick_font_size(double pixels)
       %
       %   See also: datamunge.margins()
-      r = __datamunge__(1046, obj, pixels);
+      r = __datamunge__(590, obj, pixels);
     end
     function r = pretty_ticks (obj, varargin)
       % pretty_ticks  Places numeric ticks at round values (default on) instead of six evenly spaced ticks across the range, in the spirit of R's `pretty()`.
@@ -797,7 +900,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::pretty_ticks(bool enabled = true)
       %
       %   See also: datamunge.x_ticks(), datamunge.show_grid()
-      r = __datamunge__(1047, obj, varargin{:});
+      r = __datamunge__(591, obj, varargin{:});
     end
     function r = points (obj, varargin)
       % points  Adds a scatter series to this plot, like R's `points(x, y, col = color)`.
@@ -832,7 +935,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::points(std::vector<double> x, std::vector<double> y, const char * label)
       %
       %   See also: datamunge.points_colored(), datamunge.points(), datamunge.set_col()
-      r = __datamunge__(1055, obj, varargin{:});
+      r = __datamunge__(599, obj, varargin{:});
     end
     function r = points_colored (obj, varargin)
       % points_colored  Appends scatter points with a recycled per-point RGB(A) palette. Coordinates must have equal nonzero lengths; colors must not be empty. A partial palette cycle is allowed without a warning. Colors retain their own alpha. The series is unlabeled, so it never appears in the automatic legend.
@@ -863,7 +966,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::points_colored(std::vector<double> x, std::vector<double> y, std::vector<RGBA> colors, double marker_size = 4.0)
       %
       %   See also: datamunge.set_col(), datamunge.the pipe-friendly form of this call.
-      r = __datamunge__(1056, obj, varargin{:});
+      r = __datamunge__(600, obj, varargin{:});
     end
     function r = line (obj, varargin)
       % line  Adds a line joining the points in input order, like R's `lines(x, y, col = color, lwd = stroke_width)`; same as lines().
@@ -899,7 +1002,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::line(std::vector<double> x, std::vector<double> y, std::string label = "", RGBA color = ..., double stroke_width = 2.0)
       %
       %   See also: datamunge.lines(), datamunge.plot()
-      r = __datamunge__(1057, obj, varargin{:});
+      r = __datamunge__(601, obj, varargin{:});
     end
     function r = lines (obj, varargin)
       % lines  Adds a line joining the points in input order, like R's `lines(x, y, col = color, lwd = stroke_width)`.
@@ -933,7 +1036,29 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::lines(std::vector<double> x, std::vector<double> y, const char * label)
       %
       %   See also: datamunge.line(), datamunge.vector<double>, datamunge.vector<double>, datamunge.RGB, datamunge.double), datamunge.plot()
-      r = __datamunge__(1058, obj, varargin{:});
+      r = __datamunge__(602, obj, varargin{:});
+    end
+    function r = marker (obj, shape)
+      % marker  Sets the marker shape of the most recently added scatter layer.
+      %
+      %   r = obj.marker (shape)
+      %
+      %   Example:
+      %   See MarkerShape.
+      %
+      %   Inputs:
+      %     shape  datamunge.MarkerShape value: The shape to draw.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:native  If the last layer is not a scatter layer. (C++ std::logic_error)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::marker(MarkerShape shape)
+      %
+      %   See also: datamunge.MarkerShape, datamunge.class_marker()
+      r = __datamunge__(603, obj, shape);
     end
     function r = bars (obj, varargin)
       % bars  Adds vertical bars centered at arbitrary x positions, the low-level form behind barplot() and hist() (R's `rect()` from 0 to each height).
@@ -971,7 +1096,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::bars(std::vector<double> x, std::vector<double> y, std::string label = "", RGBA color = ..., double bar_width = 0.80000000000000004)
       %
       %   See also: datamunge.barplot(), datamunge.hist()
-      r = __datamunge__(1059, obj, varargin{:});
+      r = __datamunge__(604, obj, varargin{:});
     end
     function r = box (obj, varargin)
       % box  Adds one box-and-whisker from precomputed statistics at an arbitrary x position, the low-level form behind boxplot() (R's `bxp()`).
@@ -1010,7 +1135,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::box(double position, double whisker_lo, double q1, double median, double q3, double whisker_hi, std::vector<double> outliers = {}, RGBA color = ..., double width = 0.59999999999999998)
       %
       %   See also: datamunge.boxplot()
-      r = __datamunge__(1060, obj, varargin{:});
+      r = __datamunge__(605, obj, varargin{:});
     end
     function r = abline (obj, varargin)
       % abline  Adds the reference line y = intercept + slope * x across the plotting area, like R's `abline(a = intercept, b = slope)`.
@@ -1049,7 +1174,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::abline(double intercept, double slope, RGBA color = ..., double stroke_width = 1.0)
       %
       %   See also: datamunge.abline_h(), datamunge.abline_v(), datamunge.qqline(), datamunge.ABLine
-      r = __datamunge__(1061, obj, varargin{:});
+      r = __datamunge__(606, obj, varargin{:});
     end
     function r = abline_h (obj, varargin)
       % abline_h  Adds a horizontal reference line at y = `y_value`, like R's `abline(h = y_value)`.
@@ -1080,7 +1205,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::abline_h(double y_value, RGBA color = ..., double stroke_width = 1.0)
       %
       %   See also: datamunge.abline(), datamunge.abline_v()
-      r = __datamunge__(1062, obj, varargin{:});
+      r = __datamunge__(607, obj, varargin{:});
     end
     function r = abline_v (obj, varargin)
       % abline_v  Adds a vertical reference line at x = `x_value`, like R's `abline(v = x_value)`.
@@ -1111,7 +1236,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::abline_v(double x_value, RGBA color = ..., double stroke_width = 1.0)
       %
       %   See also: datamunge.abline(), datamunge.abline_h()
-      r = __datamunge__(1063, obj, varargin{:});
+      r = __datamunge__(608, obj, varargin{:});
     end
     function r = qqline (obj, varargin)
       % qqline  Adds the reference line of a normal Q-Q plot, like R's `qqline(y)`: the line through the first and third quartiles of `data` and of the standard normal.
@@ -1153,7 +1278,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::qqline(std::vector<double> data, RGBA color = ..., double stroke_width = 1.5)
       %
       %   See also: datamunge.qqnorm(), datamunge.abline()
-      r = __datamunge__(1064, obj, varargin{:});
+      r = __datamunge__(609, obj, varargin{:});
     end
     function r = legend (obj, labels, colors)
       % legend  Adds manual legend rows, like R's `legend(legend = labels, col = colors)`.
@@ -1190,7 +1315,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::legend(std::vector<std::string> labels, std::vector<RGBA> colors)
       %
       %   See also: datamunge.legend() for the recycling, datamunge.pipe-friendly layer.
-      r = __datamunge__(1065, obj, labels, colors);
+      r = __datamunge__(610, obj, labels, colors);
     end
     function r = text (obj, varargin)
       % text  Draws `label` centered on the data point (`x`, `y`), like R's `text(x, y, labels = label)`.
@@ -1198,9 +1323,12 @@ classdef RPlot < datamunge.Plot
       %   r = obj.text (x, y, label)
       %   r = obj.text (x, y, label, color)
       %   r = obj.text (x, y, label, color, font_size)
+      %   r = obj.text (x, y, label, color, font_size, hjust)
       %
-      %   The text is centered both horizontally and vertically on the point, like R's default
-      %   `adj`. The point counts toward the automatic axis ranges, but the text's extent does not,
+      %   The text is centered vertically on the point and, by default, horizontally too, like R's
+      %   default `adj`; `hjust` 0 starts the text at the point and 1 ends it there (values in
+      %   between round to the nearest of the three). The point counts toward the automatic axis
+      %   ranges, but the text's extent does not,
       %   so long labels near the edge can overflow. Text layers never appear in the legend, and
       %   set_col() recolors them along with the data.
       %
@@ -1218,14 +1346,18 @@ classdef RPlot < datamunge.Plot
       %     label  char row: The text to draw (XML-escaped in SVG output).
       %     color  datamunge.RGB, default the C++ default: Text color (default near-black `{17, 24, 39}`).
       %     font_size  double, default 14.0: Font size in pixels (default 14).
+      %     hjust  double, default 0.5: Horizontal justification: 0 left, 0.5 centred (default), 1 right.
       %
       %   Output:
       %     r  datamunge.RPlot: This plot, for chaining.
       %
-      %   C++: RPlot & datamunge::graphics::RPlot::text(double x, double y, std::string label, RGBA color = ..., double font_size = 14.0)
+      %   Errors:
+      %     datamunge:invalid_argument  If `hjust` is outside [0, 1]. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::text(double x, double y, std::string label, RGBA color = ..., double font_size = 14.0, double hjust = 0.5)
       %
       %   See also: datamunge.pie(), datamunge.legend()
-      r = __datamunge__(1066, obj, varargin{:});
+      r = __datamunge__(611, obj, varargin{:});
     end
     function r = polygon (obj, varargin)
       % polygon  Draws the closed polygon through the vertices (x[i], y[i]), like R's `polygon(x, y, col = color)`.
@@ -1263,7 +1395,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::polygon(std::vector<double> x, std::vector<double> y, RGBA color = ..., bool filled = true)
       %
       %   See also: datamunge.pie(), datamunge.segments()
-      r = __datamunge__(1067, obj, varargin{:});
+      r = __datamunge__(612, obj, varargin{:});
     end
     function r = image (obj, varargin)
       % image  Draws a grid of coloured rectangles, one per value of `z`, like R's `image(x, y, z)`.
@@ -1275,8 +1407,9 @@ classdef RPlot < datamunge.Plot
       %
       %   Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
       %   beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
-      %   scale from `z_min` to `z_max`; NaN cells are left empty. Each cell is added as a filled
-      %   polygon, so the grid should have at most tens of thousands of cells.
+      %   scale from `z_min` to `z_max`; NaN cells are left empty. Each run of vertically adjacent
+      %   cells with the same palette colour in one column is added as a single filled polygon, so a
+      %   short palette keeps large grids (e.g. spectrograms) small.
       %
       %   Example:
       %     auto plt = dm::graphics::RPlot::create().image({0.0, 1.0}, {0.0, 1.0, 2.0}, {{1, 2, 3}, {4, 5, 6}});
@@ -1302,7 +1435,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::image(const std::vector<double> & x, const std::vector<double> & y, const std::vector<std::vector<double>> & z, std::vector<RGBA> palette = {}, double z_min = ..., double z_max = ...)
       %
       %   See also: datamunge.terrain_colors(), datamunge.polygon()
-      r = __datamunge__(1068, obj, varargin{:});
+      r = __datamunge__(613, obj, varargin{:});
     end
     function r = segments (obj, varargin)
       % segments  Draws one straight segment from (x0[i], y0[i]) to (x1[i], y1[i]) for each i, like R's `segments(x0, y0, x1, y1)`.
@@ -1341,7 +1474,1136 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot & datamunge::graphics::RPlot::segments(std::vector<double> x0, std::vector<double> y0, std::vector<double> x1, std::vector<double> y1, RGBA color = ..., double stroke_width = 1.0)
       %
       %   See also: datamunge.abline(), datamunge.polygon()
-      r = __datamunge__(1069, obj, varargin{:});
+      r = __datamunge__(614, obj, varargin{:});
+    end
+    function r = steps (obj, varargin)
+      % steps  Adds a right-continuous step line.
+      %
+      %   r = obj.steps (x, y)
+      %   r = obj.steps (x, y, label)
+      %   r = obj.steps (x, y, label, color)
+      %   r = obj.steps (x, y, label, color, stroke_width)
+      %
+      %   Each interval holds its left value until the next x. Requires strictly increasing x.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().steps({0, 1}, {2, 4});
+      %     std::print("{}\n", plot.series().size());  // 1
+      %
+      %   References:
+      %   - https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html
+      %
+      %   Inputs:
+      %     x  double vector: Horizontal coordinates.
+      %     y  double vector: Vertical coordinates.
+      %     label  char row, default '': Optional legend label.
+      %     color  datamunge.RGB, default the C++ default: Mark color.
+      %     stroke_width  double, default 2.0: Stroke width in pixels.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  For empty, nonfinite, mismatched or invalid inputs. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::steps(const std::vector<double> & x, const std::vector<double> & y, std::string label = "", RGBA color = ..., double stroke_width = 2.0)
+      r = __datamunge__(615, obj, varargin{:});
+    end
+    function r = stems (obj, varargin)
+      % stems  Adds vertical sticks from a baseline.
+      %
+      %   r = obj.stems (x, y)
+      %   r = obj.stems (x, y, baseline)
+      %   r = obj.stems (x, y, baseline, color)
+      %   r = obj.stems (x, y, baseline, color, stroke_width)
+      %
+      %   One stick per (x, y) pair. Negative excursions are drawn below the baseline.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().stems({0, 1}, {-2, 4});
+      %     std::print("{}\n", plot.series().size());  // 1
+      %
+      %   Inputs:
+      %     x  double vector: Horizontal coordinates.
+      %     y  double vector: Vertical coordinates.
+      %     baseline  double, default 0.0: Baseline in y data units.
+      %     color  datamunge.RGB, default the C++ default: Mark color.
+      %     stroke_width  double, default 2.0: Stroke width in pixels.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  For empty, nonfinite, mismatched or invalid inputs. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::stems(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ..., double stroke_width = 2.0)
+      r = __datamunge__(616, obj, varargin{:});
+    end
+    function r = lollipop (obj, varargin)
+      % lollipop  Adds a stem and marker per observation.
+      %
+      %   r = obj.lollipop (x, y)
+      %   r = obj.lollipop (x, y, baseline)
+      %   r = obj.lollipop (x, y, baseline, color)
+      %   r = obj.lollipop (x, y, baseline, color, marker_size)
+      %
+      %   Markers sit at the observations and share the stem color.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().lollipop({0, 1}, {2, 4});
+      %     std::print("{}\n", plot.series().size());  // 2
+      %
+      %   Inputs:
+      %     x  double vector: Horizontal coordinates.
+      %     y  double vector: Vertical coordinates.
+      %     baseline  double, default 0.0: Baseline in y data units.
+      %     color  datamunge.RGB, default the C++ default: Mark color.
+      %     marker_size  double, default 4.0: Marker radius in pixels.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  For empty, nonfinite, mismatched or invalid inputs. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::lollipop(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ..., double marker_size = 4.0)
+      r = __datamunge__(617, obj, varargin{:});
+    end
+    function r = area (obj, varargin)
+      % area  Fills the area between a curve and a baseline.
+      %
+      %   r = obj.area (x, y)
+      %   r = obj.area (x, y, baseline)
+      %   r = obj.area (x, y, baseline, color)
+      %
+      %   Requires strictly increasing x and at least two samples. Supports excursions above and below the baseline.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().area({0, 1}, {2, 4});
+      %     std::print("{}\n", plot.series().size());  // 1
+      %
+      %   References:
+      %   - https://ggplot2.tidyverse.org/reference/geom_ribbon.html
+      %
+      %   Inputs:
+      %     x  double vector: Horizontal coordinates.
+      %     y  double vector: Vertical coordinates.
+      %     baseline  double, default 0.0: Baseline in y data units.
+      %     color  datamunge.RGB, default the C++ default: Fill color, including opacity.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  For empty, nonfinite, mismatched or invalid inputs. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::area(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ...)
+      r = __datamunge__(618, obj, varargin{:});
+    end
+    function r = ribbon (obj, varargin)
+      % ribbon  Fills the band between lower and upper curves.
+      %
+      %   r = obj.ribbon (x, lower, upper)
+      %   r = obj.ribbon (x, lower, upper, color)
+      %
+      %   Requires at least two strictly increasing x coordinates and lower <= upper at each x.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().ribbon({0, 1}, {1, 2}, {3, 4});
+      %     std::print("{}\n", plot.series().size());  // 1
+      %
+      %   References:
+      %   - https://ggplot2.tidyverse.org/reference/geom_ribbon.html
+      %
+      %   Inputs:
+      %     x  double vector: Horizontal coordinates.
+      %     lower  double vector: Lower endpoint at each x.
+      %     upper  double vector: Upper endpoint at each x.
+      %     color  datamunge.RGB, default the C++ default: Fill color, including opacity.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  For empty, nonfinite, mismatched or invalid inputs. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::ribbon(const std::vector<double> & x, const std::vector<double> & lower, const std::vector<double> & upper, RGBA color = ...)
+      r = __datamunge__(619, obj, varargin{:});
+    end
+    function r = error_bars (obj, varargin)
+      % error_bars  Adds vertical intervals with horizontal end caps.
+      %
+      %   r = obj.error_bars (x, lower, upper)
+      %   r = obj.error_bars (x, lower, upper, cap_width)
+      %   r = obj.error_bars (x, lower, upper, cap_width, color)
+      %   r = obj.error_bars (x, lower, upper, cap_width, color, stroke_width)
+      %
+      %   A zero cap width draws plain intervals. Lower endpoints must be <= upper endpoints.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().error_bars({1}, {2}, {4});
+      %     std::print("{}\n", plot.series().size());  // 1
+      %
+      %   References:
+      %   - https://ggplot2.tidyverse.org/reference/geom_linerange.html
+      %
+      %   Inputs:
+      %     x  double vector: Horizontal coordinates.
+      %     lower  double vector: Lower endpoint at each x.
+      %     upper  double vector: Upper endpoint at each x.
+      %     cap_width  double, default 0.12: Full cap width in x data units.
+      %     color  datamunge.RGB, default the C++ default: Mark color.
+      %     stroke_width  double, default 2.0: Stroke width in pixels.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  For empty, nonfinite, mismatched or invalid inputs. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::error_bars(const std::vector<double> & x, const std::vector<double> & lower, const std::vector<double> & upper, double cap_width = 0.12, RGBA color = ..., double stroke_width = 2.0)
+      r = __datamunge__(620, obj, varargin{:});
+    end
+    function r = rectangles (obj, varargin)
+      % rectangles  Adds filled rectangles defined by data-space bounds.
+      %
+      %   r = obj.rectangles (left, bottom, right, top)
+      %   r = obj.rectangles (left, bottom, right, top, label)
+      %   r = obj.rectangles (left, bottom, right, top, label, color)
+      %
+      %   One rectangle per matched row. Lower bounds must be <= corresponding upper bounds.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().rectangles({0}, {1}, {2}, {3});
+      %     std::print("{}\n", plot.series().size());  // 1
+      %
+      %   References:
+      %   - https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rect.html
+      %
+      %   Inputs:
+      %     left  double vector: Left x bounds.
+      %     bottom  double vector: Lower y bounds.
+      %     right  double vector: Right x bounds.
+      %     top  double vector: Upper y bounds.
+      %     label  char row, default '': Optional legend label.
+      %     color  datamunge.RGB, default the C++ default: Fill color, including opacity.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  For empty, nonfinite, mismatched or invalid inputs. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::rectangles(const std::vector<double> & left, const std::vector<double> & bottom, const std::vector<double> & right, const std::vector<double> & top, std::string label = "", RGBA color = ...)
+      r = __datamunge__(621, obj, varargin{:});
+    end
+    function r = horizontal_bars (obj, varargin)
+      % horizontal_bars  Adds horizontal bars anchored at x = 0.
+      %
+      %   r = obj.horizontal_bars (positions, values)
+      %   r = obj.horizontal_bars (positions, values, label)
+      %   r = obj.horizontal_bars (positions, values, label, color)
+      %   r = obj.horizontal_bars (positions, values, label, color, bar_height)
+      %
+      %   Positions are y centers. Negative values extend left of zero.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().horizontal_bars({0, 1}, {2, -4});
+      %     std::print("{}\n", plot.series().size());  // 2
+      %
+      %   Inputs:
+      %     positions  double vector: Bar centers along y.
+      %     values  double vector: Bar ends along x.
+      %     label  char row, default '': Optional legend label.
+      %     color  datamunge.RGB, default the C++ default: Mark color.
+      %     bar_height  double, default 0.8: Bar height in y data units.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  For empty, nonfinite, mismatched or invalid inputs. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::horizontal_bars(const std::vector<double> & positions, const std::vector<double> & values, std::string label = "", RGBA color = ..., double bar_height = 0.80000000000000004)
+      r = __datamunge__(622, obj, varargin{:});
+    end
+    function r = grouped_bars (obj, varargin)
+      % grouped_bars  Adds adjacent bars for multiple series at each category.
+      %
+      %   r = obj.grouped_bars (x, values)
+      %   r = obj.grouped_bars (x, values, labels)
+      %   r = obj.grouped_bars (x, values, labels, colors)
+      %   r = obj.grouped_bars (x, values, labels, colors, group_width)
+      %
+      %   Uses equal subdivisions of the group width. All rows must match the category count.
+      %   Labels, if supplied, must match the series count. An empty palette uses default colors.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().grouped_bars({0, 1}, {{1, 2}, {3, 4}});
+      %     std::print("{}\n", plot.series().size());  // 2
+      %
+      %   References:
+      %   - https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html
+      %
+      %   Inputs:
+      %     x  double vector: Horizontal coordinates.
+      %     values  double matrix (rows): One row per series, one column per category.
+      %     labels  cell array of char, default the C++ default: Optional series labels.
+      %     colors  cell array of datamunge.RGB, default the C++ default: Optional palette, recycled across series.
+      %     group_width  double, default 0.8: Total group width in x data units.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  For empty, nonfinite, mismatched or invalid inputs. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::grouped_bars(const std::vector<double> & x, const std::vector<std::vector<double>> & values, const std::vector<std::string> & labels = {}, const std::vector<RGBA> & colors = {}, double group_width = 0.80000000000000004)
+      r = __datamunge__(623, obj, varargin{:});
+    end
+    function r = stacked_bars (obj, varargin)
+      % stacked_bars  Stacks positive and negative values separately from zero.
+      %
+      %   r = obj.stacked_bars (x, values)
+      %   r = obj.stacked_bars (x, values, labels)
+      %   r = obj.stacked_bars (x, values, labels, colors)
+      %   r = obj.stacked_bars (x, values, labels, colors, bar_width)
+      %
+      %   All rows must match the category count. Labels, if supplied, must match the series count.
+      %   An empty palette uses default colors.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().stacked_bars({0}, {{2}, {-1}});
+      %     std::print("{}\n", plot.series().size());  // 2
+      %
+      %   References:
+      %   - https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html
+      %
+      %   Inputs:
+      %     x  double vector: Horizontal coordinates.
+      %     values  double matrix (rows): One row per series, one column per category.
+      %     labels  cell array of char, default the C++ default: Optional series labels.
+      %     colors  cell array of datamunge.RGB, default the C++ default: Optional palette, recycled across series.
+      %     bar_width  double, default 0.8: Stack width in x data units.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  For empty, nonfinite, mismatched or invalid inputs. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::stacked_bars(const std::vector<double> & x, const std::vector<std::vector<double>> & values, const std::vector<std::string> & labels = {}, const std::vector<RGBA> & colors = {}, double bar_width = 0.80000000000000004)
+      r = __datamunge__(624, obj, varargin{:});
+    end
+    function r = waterfall (obj, varargin)
+      % waterfall  Adds floating bars for cumulative changes.
+      %
+      %   r = obj.waterfall (x, changes)
+      %   r = obj.waterfall (x, changes, bar_width)
+      %   r = obj.waterfall (x, changes, bar_width, increase)
+      %   r = obj.waterfall (x, changes, bar_width, increase, decrease)
+      %
+      %   Bars span the previous and next total in input order, starting at zero.
+      %   Requires strictly increasing x.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().waterfall({0, 1}, {4, -2});
+      %     std::print("{}\n", plot.series().size());  // 2
+      %
+      %   Inputs:
+      %     x  double vector: Horizontal coordinates.
+      %     changes  double vector: Signed increments, in order.
+      %     bar_width  double, default 0.8: Bar width in x data units.
+      %     increase  datamunge.RGB, default the C++ default: Fill for nonnegative changes.
+      %     decrease  datamunge.RGB, default the C++ default: Fill for negative changes.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  For empty, nonfinite, mismatched or invalid inputs. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::waterfall(const std::vector<double> & x, const std::vector<double> & changes, double bar_width = 0.80000000000000004, RGBA increase = ..., RGBA decrease = ...)
+      r = __datamunge__(625, obj, varargin{:});
+    end
+    function r = ecdf (obj, varargin)
+      % ecdf  Adds an empirical cumulative distribution step line.
+      %
+      %   r = obj.ecdf (sample)
+      %   r = obj.ecdf (sample, label)
+      %   r = obj.ecdf (sample, label, color)
+      %   r = obj.ecdf (sample, label, color, stroke_width)
+      %
+      %   Sorts the sample and combines ties into one jump. The curve spans the sample extrema.
+      %   Its value after each jump is the fraction of observations at or below that sample value.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().ecdf({1, 1, 2});
+      %     std::print("{}\n", plot.series().size());  // 1
+      %
+      %   References:
+      %   - https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ecdf.html
+      %
+      %   Inputs:
+      %     sample  double vector: Finite observations, in any order.
+      %     label  char row, default '': Optional legend label.
+      %     color  datamunge.RGB, default the C++ default: Mark color.
+      %     stroke_width  double, default 2.0: Stroke width in pixels.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  For empty, nonfinite, mismatched or invalid inputs. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::ecdf(std::vector<double> sample, std::string label = "", RGBA color = ..., double stroke_width = 2.0)
+      r = __datamunge__(626, obj, varargin{:});
+    end
+    function r = rug (obj, varargin)
+      % rug  Adds short vertical ticks at observed x values.
+      %
+      %   r = obj.rug (x)
+      %   r = obj.rug (x, bottom)
+      %   r = obj.rug (x, bottom, top)
+      %   r = obj.rug (x, bottom, top, color)
+      %
+      %   Tick endpoints are in data coordinates and contribute to automatic limits.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().rug({1, 2});
+      %     std::print("{}\n", plot.series().size());  // 1
+      %
+      %   References:
+      %   - https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rug.html
+      %
+      %   Inputs:
+      %     x  double vector: Horizontal coordinates.
+      %     bottom  double, default 0.0: Starting y coordinate.
+      %     top  double, default 0.05: Ending y coordinate, which must differ from bottom.
+      %     color  datamunge.RGB, default the C++ default: Mark color.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  For empty, nonfinite, mismatched or invalid inputs. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::rug(const std::vector<double> & x, double bottom = 0.0, double top = 0.050000000000000003, RGBA color = ...)
+      r = __datamunge__(627, obj, varargin{:});
+    end
+    function r = density (obj, varargin)
+      % density  Adds a Gaussian kernel density estimate.
+      %
+      %   r = obj.density (sample)
+      %   r = obj.density (sample, label)
+      %   r = obj.density (sample, label, color)
+      %
+      %   Uses the GGPlot density bandwidth rule and 200 equally spaced evaluation points.
+      %   Requires at least two observations.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().density({1, 2, 3});
+      %     std::print("{}\n", plot.series().size());  // 1
+      %
+      %   References:
+      %   - https://stat.ethz.ch/R-manual/R-devel/library/stats/html/density.html
+      %
+      %   Inputs:
+      %     sample  double vector: Finite observations, in any order.
+      %     label  char row, default '': Optional legend label.
+      %     color  datamunge.RGB, default the C++ default: Mark color.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  For empty, nonfinite, mismatched or invalid inputs. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::density(const std::vector<double> & sample, std::string label = "", RGBA color = ...)
+      r = __datamunge__(628, obj, varargin{:});
+    end
+    function r = violin (obj, varargin)
+      % violin  Adds a vertical mirrored kernel density for one sample.
+      %
+      %   r = obj.violin (position, sample)
+      %   r = obj.violin (position, sample, width)
+      %   r = obj.violin (position, sample, width, color)
+      %
+      %   Uses the same estimator as density(). Each violin is scaled to its own peak.
+      %   Requires at least two observations.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().violin(0, {1, 2, 3});
+      %     std::print("{}\n", plot.series().size());  // 1
+      %
+      %   References:
+      %   - https://ggplot2.tidyverse.org/reference/geom_violin.html
+      %
+      %   Inputs:
+      %     position  double: Center in x data units.
+      %     sample  double vector: Finite observations, in any order.
+      %     width  double, default 0.8: Full width at peak density, in x data units.
+      %     color  datamunge.RGB, default the C++ default: Fill color, including opacity.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  For empty, nonfinite, mismatched or invalid inputs. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::violin(double position, const std::vector<double> & sample, double width = 0.80000000000000004, RGBA color = ...)
+      r = __datamunge__(629, obj, varargin{:});
+    end
+    function r = bubbles (obj, varargin)
+      % bubbles  Adds markers with independently specified radii.
+      %
+      %   r = obj.bubbles (x, y, radii)
+      %   r = obj.bubbles (x, y, radii, label)
+      %   r = obj.bubbles (x, y, radii, label, color)
+      %
+      %   Marker areas grow with radius squared. A radius of zero omits the observation.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().bubbles({1, 2}, {3, 4}, {5, 9});
+      %     std::print("{}\n", plot.series().size());  // 2
+      %
+      %   Inputs:
+      %     x  double vector: Horizontal coordinates.
+      %     y  double vector: Vertical coordinates.
+      %     radii  double vector: Nonnegative marker radii in pixels.
+      %     label  char row, default '': Optional legend label.
+      %     color  datamunge.RGB, default the C++ default: Fill color, including opacity.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  For empty, nonfinite, mismatched or invalid inputs. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::bubbles(const std::vector<double> & x, const std::vector<double> & y, const std::vector<double> & radii, std::string label = "", RGBA color = ...)
+      r = __datamunge__(630, obj, varargin{:});
+    end
+    function r = arrows (obj, varargin)
+      % arrows  Adds one arrow for each data-space displacement vector.
+      %
+      %   r = obj.arrows (x, y, dx, dy)
+      %   r = obj.arrows (x, y, dx, dy, head_fraction)
+      %   r = obj.arrows (x, y, dx, dy, head_fraction, color)
+      %   r = obj.arrows (x, y, dx, dy, head_fraction, color, stroke_width)
+      %
+      %   The two head strokes are computed in data coordinates, so axis scaling affects their
+      %   displayed angles. Zero-length arrows are omitted.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().arrows({0}, {0}, {1}, {2});
+      %     std::print("{}\n", plot.series().size());  // 1
+      %
+      %   References:
+      %   - https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/arrows.html
+      %
+      %   Inputs:
+      %     x  double vector: Horizontal coordinates.
+      %     y  double vector: Vertical coordinates.
+      %     dx  double vector: Horizontal displacements.
+      %     dy  double vector: Vertical displacements.
+      %     head_fraction  double, default 0.22: Backward head length as a fraction of the shaft, in [0, 1].
+      %     color  datamunge.RGB, default the C++ default: Mark color.
+      %     stroke_width  double, default 2.0: Stroke width in pixels.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  For empty, nonfinite, mismatched or invalid inputs. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::arrows(const std::vector<double> & x, const std::vector<double> & y, const std::vector<double> & dx, const std::vector<double> & dy, double head_fraction = 0.22, RGBA color = ..., double stroke_width = 2.0)
+      r = __datamunge__(631, obj, varargin{:});
+    end
+    function r = contour (obj, varargin)
+      % contour  Adds the contour of a sampled scalar field at a given level.
+      %
+      %   r = obj.contour (x, y, z, level)
+      %   r = obj.contour (x, y, z, level, color)
+      %   r = obj.contour (x, y, z, level, color, stroke_width)
+      %
+      %   Uses marching squares, mapping tile intersections to the supplied coordinates.
+      %   A level with no intersections adds no marks. Requires two increasing coordinates per axis.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().contour({0, 1}, {0, 1}, {{0, 1}, {0, 1}}, 0.5);
+      %     std::print("{}\n", plot.series().size());  // 1
+      %
+      %   References:
+      %   - https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/contour.html
+      %
+      %   Inputs:
+      %     x  double vector: Horizontal coordinates.
+      %     y  double vector: Vertical coordinates.
+      %     z  double matrix (rows): Finite grid indexed as z[y index][x index].
+      %     level  double: Scalar contour level.
+      %     color  datamunge.RGB, default the C++ default: Mark color.
+      %     stroke_width  double, default 2.0: Stroke width in pixels.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  For empty, nonfinite, mismatched or invalid inputs. (C++ std::invalid_argument)
+      %     datamunge:length_error  If the grid geometry is unrepresentable. (C++ std::length_error)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::contour(const std::vector<double> & x, const std::vector<double> & y, const std::vector<std::vector<double>> & z, double level, RGBA color = ..., double stroke_width = 2.0)
+      r = __datamunge__(632, obj, varargin{:});
+    end
+    function r = candlesticks (obj, varargin)
+      % candlesticks  Draws open-to-close bodies with low-to-high wicks.
+      %
+      %   r = obj.candlesticks (x, open, high, low, close)
+      %   r = obj.candlesticks (x, open, high, low, close, width)
+      %   r = obj.candlesticks (x, open, high, low, close, width, rising)
+      %   r = obj.candlesticks (x, open, high, low, close, width, rising, falling)
+      %
+      %   Positions must strictly increase. If open equals close, draws a horizontal doji mark.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().candlesticks({0}, {2}, {4}, {1}, {3});
+      %     std::print("{}\n", plot.series().size());  // 2
+      %
+      %   References:
+      %   - https://plotly.com/python/candlestick-charts/
+      %
+      %   Inputs:
+      %     x  double vector: Positions in x data units.
+      %     open  double vector: Opening values.
+      %     high  double vector: Upper endpoints.
+      %     low  double vector: Lower endpoints.
+      %     close  double vector: Closing values.
+      %     width  double, default 0.6: Full body or tick span in x data units.
+      %     rising  datamunge.RGB, default the C++ default: Color when close is at or above open.
+      %     falling  datamunge.RGB, default the C++ default: Color when close is below open.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  If data or geometry is empty, mismatched, nonfinite or invalid. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::candlesticks(const std::vector<double> & x, const std::vector<double> & open, const std::vector<double> & high, const std::vector<double> & low, const std::vector<double> & close, double width = 0.59999999999999998, RGBA rising = ..., RGBA falling = ...)
+      r = __datamunge__(633, obj, varargin{:});
+    end
+    function r = ohlc (obj, varargin)
+      % ohlc  Draws low-to-high bars with a left opening tick and a right closing tick.
+      %
+      %   r = obj.ohlc (x, open, high, low, close)
+      %   r = obj.ohlc (x, open, high, low, close, width)
+      %   r = obj.ohlc (x, open, high, low, close, width, rising)
+      %   r = obj.ohlc (x, open, high, low, close, width, rising, falling)
+      %
+      %   Positions must strictly increase.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().ohlc({0}, {2}, {4}, {1}, {3});
+      %     std::print("{}\n", plot.series().size());  // 1
+      %
+      %   References:
+      %   - https://plotly.com/python/ohlc-charts/
+      %
+      %   Inputs:
+      %     x  double vector: Positions in x data units.
+      %     open  double vector: Opening values.
+      %     high  double vector: Upper endpoints.
+      %     low  double vector: Lower endpoints.
+      %     close  double vector: Closing values.
+      %     width  double, default 0.6: Full body or tick span in x data units.
+      %     rising  datamunge.RGB, default the C++ default: Color when close is at or above open.
+      %     falling  datamunge.RGB, default the C++ default: Color when close is below open.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  If data or geometry is empty, mismatched, nonfinite or invalid. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::ohlc(const std::vector<double> & x, const std::vector<double> & open, const std::vector<double> & high, const std::vector<double> & low, const std::vector<double> & close, double width = 0.59999999999999998, RGBA rising = ..., RGBA falling = ...)
+      r = __datamunge__(634, obj, varargin{:});
+    end
+    function r = dumbbell (obj, varargin)
+      % dumbbell  Connects two observations along each horizontal category row.
+      %
+      %   r = obj.dumbbell (positions, start, end_)
+      %   r = obj.dumbbell (positions, start, end_, first)
+      %   r = obj.dumbbell (positions, start, end_, first, second)
+      %
+      %   Start and end may appear in either order. Both endpoints are retained when they coincide.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().dumbbell({0}, {2}, {4});
+      %     std::print("{}\n", plot.series().size());  // 3
+      %
+      %   Inputs:
+      %     positions  double vector: Category centers on y.
+      %     start  double vector: First observations on x.
+      %     end_  double vector: Second observations on x.
+      %     first  datamunge.RGB, default the C++ default: First marker color.
+      %     second  datamunge.RGB, default the C++ default: Second marker color.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  If data or geometry is empty, mismatched, nonfinite or invalid. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::dumbbell(const std::vector<double> & positions, const std::vector<double> & start, const std::vector<double> & end, RGBA first = ..., RGBA second = ...)
+      r = __datamunge__(635, obj, varargin{:});
+    end
+    function r = dot_stack (obj, varargin)
+      % dot_stack  Stacks one dot per observation at each distinct sample value.
+      %
+      %   r = obj.dot_stack (sample)
+      %   r = obj.dot_stack (sample, color)
+      %   r = obj.dot_stack (sample, color, marker_size)
+      %
+      %   Exact ties stack vertically at integer heights starting at one. The sample is sorted internally.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().dot_stack({1, 1, 2});
+      %     std::print("{}\n", plot.series().size());  // 1
+      %
+      %   Inputs:
+      %     sample  double vector: Finite observations.
+      %     color  datamunge.RGB, default the C++ default: Marker color.
+      %     marker_size  double, default 4.0: Marker radius in pixels.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  If data or geometry is empty, mismatched, nonfinite or invalid. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::dot_stack(std::vector<double> sample, RGBA color = ..., double marker_size = 4.0)
+      r = __datamunge__(636, obj, varargin{:});
+    end
+    function r = population_pyramid (obj, varargin)
+      % population_pyramid  Draws two nonnegative populations on opposite sides of zero.
+      %
+      %   r = obj.population_pyramid (positions, left, right)
+      %   r = obj.population_pyramid (positions, left, right, left_label)
+      %   r = obj.population_pyramid (positions, left, right, left_label, right_label)
+      %   r = obj.population_pyramid (positions, left, right, left_label, right_label, bar_height)
+      %
+      %   The first group extends left and the second group extends right. Set y tick labels for age bands.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().population_pyramid({0}, {3}, {4});
+      %     std::print("{}\n", plot.series().size());  // 2
+      %
+      %   Inputs:
+      %     positions  double vector: Category centers on y.
+      %     left  double vector: Nonnegative first group magnitudes.
+      %     right  double vector: Nonnegative second group magnitudes.
+      %     left_label  char row, default '': Optional first group legend label.
+      %     right_label  char row, default '': Optional second group legend label.
+      %     bar_height  double, default 0.8: Bar height in y data units.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  If data or geometry is empty, mismatched, nonfinite or invalid. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::population_pyramid(const std::vector<double> & positions, const std::vector<double> & left, const std::vector<double> & right, std::string left_label = "", std::string right_label = "", double bar_height = 0.80000000000000004)
+      r = __datamunge__(637, obj, varargin{:});
+    end
+    function r = frequency_polygon (obj, varargin)
+      % frequency_polygon  Connects the centers of equal-width histogram bins.
+      %
+      %   r = obj.frequency_polygon (sample)
+      %   r = obj.frequency_polygon (sample, bins)
+      %   r = obj.frequency_polygon (sample, bins, color)
+      %
+      %   Uses the same counts and boundary convention as hist(). Adds zero-count endpoints one bin outside the first and last centers.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().frequency_polygon({0, 1, 2}, 2);
+      %     std::print("{}\n", plot.series().size());  // 1
+      %
+      %   References:
+      %   - https://ggplot2.tidyverse.org/reference/geom_histogram.html
+      %
+      %   Inputs:
+      %     sample  double vector: Finite sample.
+      %     bins  integer, default 10: Positive bin count.
+      %     color  datamunge.RGB, default the C++ default: Layer color.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  On empty, mismatched, nonfinite or invalid input. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::frequency_polygon(const std::vector<double> & sample, std::size_t bins = 10, RGBA color = ...)
+      r = __datamunge__(638, obj, varargin{:});
+    end
+    function r = qqplot (obj, varargin)
+      % qqplot  Plots the empirical quantiles of two samples.
+      %
+      %   r = obj.qqplot (x, y)
+      %   r = obj.qqplot (x, y, color)
+      %
+      %   Uses the shorter sample size as the number of equally spaced probabilities including 0 and 1. Interpolates between ordered values. Each sample must have at least two observations.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().qqplot({1, 2, 3}, {2, 4});
+      %     std::print("{}\n", plot.series().size());  // 1
+      %
+      %   References:
+      %   - https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html
+      %
+      %   Inputs:
+      %     x  double vector: Sample for the horizontal axis.
+      %     y  double vector: Sample for the vertical axis.
+      %     color  datamunge.RGB, default the C++ default: Layer color.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  On empty, mismatched, nonfinite or invalid input. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::qqplot(std::vector<double> x, std::vector<double> y, RGBA color = ...)
+      r = __datamunge__(639, obj, varargin{:});
+    end
+    function r = bland_altman (obj, varargin)
+      % bland_altman  Plots paired differences against paired means.
+      %
+      %   r = obj.bland_altman (first, second)
+      %   r = obj.bland_altman (first, second, color)
+      %
+      %   Adds the mean difference and limits at mean difference ± 1.96 sample standard deviations. Requires two or more pairs.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().bland_altman({1, 2}, {1, 3});
+      %     std::print("{}\n", plot.series().size());  // 1
+      %
+      %   References:
+      %   - https://doi.org/10.1016/S0140-6736(86)90837-8
+      %
+      %   Inputs:
+      %     first  double vector: First measurements.
+      %     second  double vector: Second measurements, subtracted from the first.
+      %     color  datamunge.RGB, default the C++ default: Layer color.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  On empty, mismatched, nonfinite or invalid input. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::bland_altman(const std::vector<double> & first, const std::vector<double> & second, RGBA color = ...)
+      r = __datamunge__(640, obj, varargin{:});
+    end
+    function r = autocorrelation (obj, varargin)
+      % autocorrelation  Plots sample autocorrelations as vertical stems.
+      %
+      %   r = obj.autocorrelation (sample, max_lag)
+      %   r = obj.autocorrelation (sample, max_lag, partial)
+      %   r = obj.autocorrelation (sample, max_lag, partial, color)
+      %
+      %   Full autocorrelation starts at lag zero. Partial autocorrelation starts at lag one. Uses the core time-series estimators.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().autocorrelation({1, 4, 2, 1}, 2);
+      %     std::print("{}\n", plot.series().size());  // 1
+      %
+      %   References:
+      %   - https://stat.ethz.ch/R-manual/R-devel/library/stats/html/acf.html
+      %
+      %   Inputs:
+      %     sample  double vector: Finite, nonconstant series with at least two samples.
+      %     max_lag  integer: Largest lag, less than the series length.
+      %     partial  logical, default false: Draw the partial autocorrelation when true.
+      %     color  datamunge.RGB, default the C++ default: Layer color.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  On empty, mismatched, nonfinite or invalid input. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::autocorrelation(const std::vector<double> & sample, std::size_t max_lag, bool partial = false, RGBA color = ...)
+      r = __datamunge__(641, obj, varargin{:});
+    end
+    function r = forest (obj, varargin)
+      % forest  Plots point estimates with horizontal intervals.
+      %
+      %   r = obj.forest (positions, estimate, lower, upper)
+      %   r = obj.forest (positions, estimate, lower, upper, color)
+      %
+      %   Requires lower <= estimate <= upper for each row. Labels can be added with y_ticks() and a reference value with abline_v().
+      %
+      %   Example:
+      %     auto plot = dm::Plot().forest({0}, {1}, {0.5}, {2});
+      %     std::print("{}\n", plot.series().size());  // 2
+      %
+      %   Inputs:
+      %     positions  double vector: Row positions along y.
+      %     estimate  double vector: Point estimates.
+      %     lower  double vector: Lower interval ends.
+      %     upper  double vector: Upper interval ends.
+      %     color  datamunge.RGB, default the C++ default: Layer color.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  On empty, mismatched, nonfinite or invalid input. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::forest(const std::vector<double> & positions, const std::vector<double> & estimate, const std::vector<double> & lower, const std::vector<double> & upper, RGBA color = ...)
+      r = __datamunge__(642, obj, varargin{:});
+    end
+    function r = pareto (obj, varargin)
+      % pareto  Draws descending category shares and their cumulative share.
+      %
+      %   r = obj.pareto (counts)
+      %   r = obj.pareto (counts, labels)
+      %   r = obj.pareto (counts, labels, color)
+      %
+      %   Bars and cumulative line share a 0–100 percent scale. Stable sorting preserves input order among ties.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().pareto({1, 2, 3});
+      %     std::print("{}\n", plot.series().size());  // 2
+      %
+      %   Inputs:
+      %     counts  double vector: Nonnegative finite weights, with a positive finite total.
+      %     labels  cell array of char, default the C++ default: Optional category labels in input order.
+      %     color  datamunge.RGB, default the C++ default: Layer color.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  On empty, mismatched, nonfinite or invalid input. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::pareto(const std::vector<double> & counts, const std::vector<std::string> & labels = {}, RGBA color = ...)
+      r = __datamunge__(643, obj, varargin{:});
+    end
+    function r = stacked_area (obj, varargin)
+      % stacked_area  Fills cumulative bands above a common zero baseline.
+      %
+      %   r = obj.stacked_area (x, values)
+      %   r = obj.stacked_area (x, values, colors)
+      %
+      %   Rows are series, and corresponding columns share x positions. Requires at least two strictly increasing x values and finite nonnegative heights.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().stacked_area({0, 1}, {{1, 2}, {3, 4}});
+      %     std::print("{}\n", plot.series().size());  // 2
+      %
+      %   References:
+      %   - https://ggplot2.tidyverse.org/reference/geom_ribbon.html
+      %
+      %   Inputs:
+      %     x  double vector: Ordered horizontal coordinates.
+      %     values  double matrix (rows): One row of heights per series.
+      %     colors  cell array of datamunge.RGB, default the C++ default: Optional palette, recycled. An empty palette uses built-in categorical colors.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  On empty, mismatched, nonfinite or invalid input. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::stacked_area(const std::vector<double> & x, const std::vector<std::vector<double>> & values, const std::vector<RGBA> & colors = {})
+      r = __datamunge__(644, obj, varargin{:});
+    end
+    function r = parallel_coordinates (obj, varargin)
+      % parallel_coordinates  Connects one normalized observation across parallel axes.
+      %
+      %   r = obj.parallel_coordinates (rows)
+      %   r = obj.parallel_coordinates (rows, labels)
+      %   r = obj.parallel_coordinates (rows, labels, color)
+      %
+      %   Draws a [0, 1] vertical scale for each column. Caller chooses the normalization (for example per-column min–max).
+      %
+      %   Example:
+      %     auto plot = dm::Plot().parallel_coordinates({{0.1, 0.8}, {0.4, 0.9}});
+      %     std::print("{}\n", plot.series().size());  // 3
+      %
+      %   Inputs:
+      %     rows  double matrix (rows): Observation rows, each with the same two or more values in [0, 1].
+      %     labels  cell array of char, default the C++ default: Optional axis labels, one per column.
+      %     color  datamunge.RGB, default the C++ default: Observation-line color.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  On empty, mismatched, nonfinite or invalid input. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::parallel_coordinates(const std::vector<std::vector<double>> & rows, const std::vector<std::string> & labels = {}, RGBA color = ...)
+      r = __datamunge__(645, obj, varargin{:});
+    end
+    function r = ternary (obj, varargin)
+      % ternary  Plots nonnegative triples using barycentric coordinates.
+      %
+      %   r = obj.ternary (values)
+      %   r = obj.ternary (values, labels)
+      %   r = obj.ternary (values, labels, color)
+      %
+      %   Each row is divided by its positive total. Components map to the left, right and top vertex in that order. Uses Cartesian axes hidden by the caller for a clean diagram.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().ternary({{1, 2, 3}});
+      %     std::print("{}\n", plot.series().size());  // 2
+      %
+      %   Inputs:
+      %     values  double matrix (rows): One triple of finite nonnegative values per point.
+      %     labels  cell array of char, default the C++ default: Optional labels for the three vertices.
+      %     color  datamunge.RGB, default the C++ default: Layer color.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  On empty, mismatched, nonfinite or invalid input. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::ternary(const std::vector<std::vector<double>> & values, const std::vector<std::string> & labels = {}, RGBA color = ...)
+      r = __datamunge__(646, obj, varargin{:});
+    end
+    function r = wireframe (obj, varargin)
+      % wireframe  Projects the rows and columns of a sampled height field.
+      %
+      %   r = obj.wireframe (x, y, z)
+      %   r = obj.wireframe (x, y, z, color)
+      %
+      %   Uses an oblique projection (x − 0.5 y, z + 0.5 y). Draws all edges without hidden-line removal. Requires at least two strictly increasing coordinates per axis.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().wireframe({0, 1}, {0, 1}, {{0, 1}, {1, 0}});
+      %     std::print("{}\n", plot.series().size());  // 1
+      %
+      %   Inputs:
+      %     x  double vector: Column coordinates.
+      %     y  double vector: Row coordinates.
+      %     z  double matrix (rows): Finite grid indexed as z[row][column].
+      %     color  datamunge.RGB, default the C++ default: Layer color.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  On empty, mismatched, nonfinite or invalid input. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::wireframe(const std::vector<double> & x, const std::vector<double> & y, const std::vector<std::vector<double>> & z, RGBA color = ...)
+      r = __datamunge__(647, obj, varargin{:});
+    end
+    function r = treemap (obj, varargin)
+      % treemap  Partitions a rectangle into area-proportional tiles.
+      %
+      %   r = obj.treemap (weights)
+      %   r = obj.treemap (weights, labels)
+      %   r = obj.treemap (weights, labels, colors)
+      %
+      %   Recursively splits the longer side, keeping input order and choosing the split nearest half the weight. Tiles occupy [0, 1] on both axes.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().treemap({1, 3});
+      %     std::print("{}\n", plot.series().size());  // 2
+      %
+      %   Inputs:
+      %     weights  double vector: Strictly positive finite weights, with a finite sum.
+      %     labels  cell array of char, default the C++ default: Optional centered labels in input order.
+      %     colors  cell array of datamunge.RGB, default the C++ default: Optional palette, recycled. An empty palette uses built-in categorical colors.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  On empty, mismatched, nonfinite or invalid input. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::treemap(const std::vector<double> & weights, const std::vector<std::string> & labels = {}, const std::vector<RGBA> & colors = {})
+      r = __datamunge__(648, obj, varargin{:});
+    end
+    function r = arc_diagram (obj, varargin)
+      % arc_diagram  Connects nodes on a single horizontal baseline with semicircular arcs.
+      %
+      %   r = obj.arc_diagram (positions, from, to)
+      %   r = obj.arc_diagram (positions, from, to, color)
+      %
+      %   Positions must strictly increase. Edges are pairs of zero-based indices. Self-loops are invalid.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().arc_diagram({0, 1}, {0}, {1});
+      %     std::print("{}\n", plot.series().size());  // 2
+      %
+      %   Inputs:
+      %     positions  double vector: Node positions.
+      %     from  integer vector: First endpoint index per edge.
+      %     to  integer vector: Second endpoint index per edge.
+      %     color  datamunge.RGB, default the C++ default: Layer color.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  On empty, mismatched, nonfinite or invalid input. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::arc_diagram(const std::vector<double> & positions, const std::vector<std::size_t> & from, const std::vector<std::size_t> & to, RGBA color = ...)
+      r = __datamunge__(649, obj, varargin{:});
+    end
+    function r = choropleth (obj, varargin)
+      % choropleth  Colors region polygons on one shared numeric scale.
+      %
+      %   r = obj.choropleth (x, y, values)
+      %   r = obj.choropleth (x, y, values, palette)
+      %
+      %   Coordinates are supplied in the desired projection. Each polygon is an outer ring. Provide separate rings with the same value for disconnected parts of a region.
+      %
+      %   Example:
+      %     auto plot = dm::Plot().choropleth({{0, 1, 0}}, {{0, 0, 1}}, {2});
+      %     std::print("{}\n", plot.series().size());  // 1
+      %
+      %   Inputs:
+      %     x  double matrix (rows): One horizontal coordinate vector per ring.
+      %     y  double matrix (rows): One vertical coordinate vector per ring.
+      %     values  double vector: One finite numeric value per ring.
+      %     palette  cell array of datamunge.RGB, default the C++ default: Optional low-to-high palette; empty uses viridis.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  On empty, mismatched, nonfinite or invalid input. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::choropleth(const std::vector<std::vector<double>> & x, const std::vector<std::vector<double>> & y, const std::vector<double> & values, std::vector<RGBA> palette = {})
+      r = __datamunge__(650, obj, varargin{:});
+    end
+    function r = radar (obj, varargin)
+      % radar  Connects normalized values on evenly spaced radial spokes.
+      %
+      %   r = obj.radar (values)
+      %   r = obj.radar (values, labels)
+      %   r = obj.radar (values, labels, color)
+      %
+      %   The first spoke points up and the remaining spokes proceed clockwise. Draws a unit frame and quarter-scale guides. Values must be in [0, 1].
+      %
+      %   Example:
+      %     auto plot = dm::Plot().radar({0.2, 0.5, 0.8});
+      %     std::print("{}\n", plot.series().size());  // 6
+      %
+      %   Inputs:
+      %     values  double vector: At least three normalized values.
+      %     labels  cell array of char, default the C++ default: Optional labels, one per spoke.
+      %     color  datamunge.RGB, default the C++ default: Layer color.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: This plot, for chaining.
+      %
+      %   Errors:
+      %     datamunge:invalid_argument  On empty, mismatched, nonfinite or invalid input. (C++ std::invalid_argument)
+      %
+      %   C++: RPlot & datamunge::graphics::RPlot::radar(const std::vector<double> & values, const std::vector<std::string> & labels = {}, RGBA color = ...)
+      r = __datamunge__(651, obj, varargin{:});
     end
   end
   methods (Static)
@@ -1362,7 +2624,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot datamunge::graphics::RPlot::create()
       %
       %   See also: datamunge.RPlot()
-      r = __datamunge__(1019);
+      r = __datamunge__(561);
     end
     function r = plot (varargin)
       % plot  Builds a scatter, line, or line-plus-points plot of `y` against `x`, like R's `plot(x, y, type = "p" | "l" | "b")`.
@@ -1401,7 +2663,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot datamunge::graphics::RPlot::plot(std::vector<double> x, std::vector<double> y, std::string type = "p", std::string label = "", RGBA color = ...)
       %
       %   See also: datamunge.vector<double>, datamunge.vector<double>), datamunge.points(), datamunge.lines()
-      r = __datamunge__(1048, varargin{:});
+      r = __datamunge__(592, varargin{:});
     end
     function r = hist (varargin)
       % hist  Builds a frequency histogram of `data` with `bins` equal-width bins, like R's `hist(x, breaks = bins)`.
@@ -1442,7 +2704,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot datamunge::graphics::RPlot::hist(std::vector<double> data, std::size_t bins = 10, std::string label = "", RGBA color = ...)
       %
       %   See also: datamunge.Histogram, datamunge.bars()
-      r = __datamunge__(1049, varargin{:});
+      r = __datamunge__(593, varargin{:});
     end
     function r = barplot (varargin)
       % barplot  Builds a bar chart with one bar per height, like R's `barplot(heights, names.arg = names)`.
@@ -1479,7 +2741,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot datamunge::graphics::RPlot::barplot(std::vector<double> heights, std::vector<std::string> names = {}, std::string label = "", RGBA color = ...)
       %
       %   See also: datamunge.bars(), datamunge.x_tick_labels()
-      r = __datamunge__(1050, varargin{:});
+      r = __datamunge__(594, varargin{:});
     end
     function r = boxplot (varargin)
       % boxplot  Builds side-by-side box-and-whisker plots, one per group, like R's `boxplot(list(...), names = names)`.
@@ -1521,7 +2783,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot datamunge::graphics::RPlot::boxplot(std::vector<std::vector<double>> groups, std::vector<std::string> names, std::vector<RGBA> colors)
       %
       %   See also: datamunge.box(), datamunge.x_tick_labels()
-      r = __datamunge__(1051, varargin{:});
+      r = __datamunge__(595, varargin{:});
     end
     function r = pie (varargin)
       % pie  Builds a pie chart with one wedge per value, like R's `pie(x, labels = names, col = colors, clockwise = TRUE)`.
@@ -1562,7 +2824,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot datamunge::graphics::RPlot::pie(std::vector<double> values, std::vector<std::string> names = {}, std::vector<RGBA> colors = {})
       %
       %   See also: datamunge.polygon(), datamunge.text()
-      r = __datamunge__(1052, varargin{:});
+      r = __datamunge__(596, varargin{:});
     end
     function r = curve (varargin)
       % curve  Plots a function over [`from`, `to`] as a line, like R's `curve(expr, from, to, n)`.
@@ -1604,7 +2866,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot datamunge::graphics::RPlot::curve(datamunge::Callback & f, double from, double to, std::size_t n = 101, std::string label = "", RGBA color = ...)
       %
       %   See also: datamunge.lines()
-      r = __datamunge__(1053, varargin{:});
+      r = __datamunge__(597, varargin{:});
     end
     function r = qqnorm (varargin)
       % qqnorm  Builds a normal Q-Q plot: the sorted `data` against standard-normal quantiles, like R's `qqnorm(y)`.
@@ -1645,7 +2907,7 @@ classdef RPlot < datamunge.Plot
       %   C++: RPlot datamunge::graphics::RPlot::qqnorm(std::vector<double> data, std::string label = "sample", RGBA color = ...)
       %
       %   See also: datamunge.qqline()
-      r = __datamunge__(1054, varargin{:});
+      r = __datamunge__(598, varargin{:});
     end
   end
 end

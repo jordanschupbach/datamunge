@@ -8,7 +8,13 @@ project(
 
 include(GNUInstallDirs)
 
-find_package(datamunge CONFIG REQUIRED)
+# The datamunge core, installed (default) or built from source and linked statically
+# (DATAMUNGE_USE_SYSTEM_LIB=OFF); a staged package carries the module in cmake/.
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/cmake/DatamungeBindingCore.cmake")
+  include("${CMAKE_CURRENT_LIST_DIR}/cmake/DatamungeBindingCore.cmake")
+else()
+  include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/DatamungeBindingCore.cmake")
+endif()
 find_package(Threads REQUIRED)
 
 # The sources come from Rosetta (just prebuild-go, scripts/prebuild_bindings.py go):
@@ -17,9 +23,15 @@ find_package(Threads REQUIRED)
 # subpackage data/ and internal/rosetta), documented with godoc comments, generated from
 # rosetta/bindings.hpp and rosetta/policy.json. The module's cgo preamble links -ldatamunge_go;
 # consumers point the linker at this library with CGO_LDFLAGS="-L<dir> -Wl,-rpath,<dir>".
-get_filename_component(DATAMUNGE_SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/.." REALPATH)
+# A staged package (scripts/stage_package.py) carries the generated parts in native/.
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/native")
+  set(DATAMUNGE_SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/native")
+else()
+  get_filename_component(DATAMUNGE_SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/.." REALPATH)
+endif()
 set(DATAMUNGE_GO_MODULE_SRC "${CMAKE_CURRENT_LIST_DIR}/go/datamunge")
-file(GLOB GENERATED_SOURCES CONFIGURE_DEPENDS "${DATAMUNGE_SRC_DIR}/datamunge_go_wrap*.cpp")
+# The parts live in the module (internal/rosetta), where cgo compiles them for `go get` users.
+file(GLOB GENERATED_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/go/datamunge/internal/rosetta/datamunge_go_wrap*.cpp")
 if(NOT GENERATED_SOURCES OR NOT EXISTS "${DATAMUNGE_GO_MODULE_SRC}/datamunge.go")
   message(
     FATAL_ERROR "No generated Go binding sources in ${DATAMUNGE_SRC_DIR}: run `just prebuild-go`"

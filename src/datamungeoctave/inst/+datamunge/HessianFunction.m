@@ -25,7 +25,7 @@ classdef HessianFunction < datamunge.DifferentiableFunction
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 370, ~strcmp (class (obj), 'datamunge.HessianFunction'), varargin{:});
+      __datamunge__(-2, obj, 391, ~strcmp (class (obj), 'datamunge.HessianFunction'), varargin{:});
     end
     function r = hessian (obj, coordinates)
       % hessian  C++ datamunge::optim::HessianFunction::hessian.
@@ -39,7 +39,7 @@ classdef HessianFunction < datamunge.DifferentiableFunction
       %     r  double matrix (rows)
       %
       %   C++: std::vector<std::vector<double>> datamunge::optim::HessianFunction::hessian(const std::vector<double> & coordinates)
-      r = __datamunge__(369, obj, coordinates);
+      r = __datamunge__(390, obj, coordinates);
     end
   end
 end

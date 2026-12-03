@@ -1250,20 +1250,29 @@ template<> struct Bound<datamunge::optim::InequalityConstrainedFunction> : std::
 template<> struct Copyable<datamunge::optim::InequalityConstrainedFunction> : std::false_type {};
 template<> struct Bound<datamunge::optim::ResidualFunction> : std::true_type {};
 template<> struct Copyable<datamunge::optim::ResidualFunction> : std::false_type {};
+template<> struct Bound<datamunge::bayes::NUTSOptions> : std::true_type {};
+template<> struct Bound<datamunge::bayes::NUTSResult> : std::true_type {};
+template<> struct Bound<datamunge::bayes::NUTS> : std::true_type {};
+template<> struct Bound<datamunge::Callback> : std::true_type {};
+template<> struct Bound<datamunge::graphics::RGB> : std::true_type {};
+template<> struct Bound<datamunge::graphics::DataSeries> : std::true_type {};
+template<> struct Bound<datamunge::graphics::ABLine> : std::true_type {};
+template<> struct Bound<datamunge::graphics::LegendEntry> : std::true_type {};
+template<> struct Bound<datamunge::graphics::Plot> : std::true_type {};
+template<> struct Bound<datamunge::graphics::RPlot> : std::true_type {};
+template<> struct Bound<datamunge::graphics::RLayout> : std::true_type {};
 template<> struct Bound<datamunge::bayes::GibbsOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::GibbsResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::GibbsSampler> : std::true_type {};
 template<> struct Bound<datamunge::bayes::HMCOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::HMCResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::HMC> : std::true_type {};
+template<> struct Bound<datamunge::bayes::HMCProposal> : std::true_type {};
 template<> struct Bound<datamunge::bayes::ImportanceSamplingOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::ImportanceSamplingResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::ImportanceSampling> : std::true_type {};
 template<> struct Bound<datamunge::bayes::MAPOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::MAP> : std::true_type {};
-template<> struct Bound<datamunge::bayes::NUTSOptions> : std::true_type {};
-template<> struct Bound<datamunge::bayes::NUTSResult> : std::true_type {};
-template<> struct Bound<datamunge::bayes::NUTS> : std::true_type {};
 template<> struct Bound<datamunge::bayes::RWMOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::RWMResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::RandomWalkMetropolis> : std::true_type {};
@@ -1319,29 +1328,39 @@ template<> struct Bound<datamunge::geometry::ConvexHullWork> : std::true_type {}
 template<> struct Bound<datamunge::geometry::HullEvent> : std::true_type {};
 template<> struct Bound<datamunge::geometry::ConvexHullAnalysis> : std::true_type {};
 template<> struct Bound<datamunge::geometry::ConvexHullTrace> : std::true_type {};
-template<> struct Bound<datamunge::Callback> : std::true_type {};
-template<> struct Bound<datamunge::graphics::RGB> : std::true_type {};
-template<> struct Bound<datamunge::graphics::DataSeries> : std::true_type {};
-template<> struct Bound<datamunge::graphics::ABLine> : std::true_type {};
-template<> struct Bound<datamunge::graphics::LegendEntry> : std::true_type {};
-template<> struct Bound<datamunge::graphics::Plot> : std::true_type {};
-template<> struct Bound<datamunge::graphics::RPlot> : std::true_type {};
-template<> struct Bound<datamunge::graphics::RLayout> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWResult> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWWork> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWComputation> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWTrace> : std::true_type {};
+template<> struct Bound<datamunge::geometry::KDNearestProbe> : std::true_type {};
+template<> struct Bound<datamunge::geometry::KDSearchWork> : std::true_type {};
+template<> struct Bound<datamunge::geometry::KDNearestTrace> : std::true_type {};
 template<> struct Bound<datamunge::geometry::KDTree2D> : std::true_type {};
 template<> struct Copyable<datamunge::geometry::KDTree2D> : std::false_type {};
 template<> struct Bound<datamunge::geometry::Circle> : std::true_type {};
+template<> struct Bound<datamunge::geometry::EnclosingCircleEvent> : std::true_type {};
+template<> struct Bound<datamunge::geometry::EnclosingCircleTrace> : std::true_type {};
+template<> struct Bound<datamunge::geometry::EnclosingCircleCheck> : std::true_type {};
+template<> struct Bound<datamunge::geometry::SegmentIntersectionRun> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonEarCandidate> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonEarClip> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonTriangulationOptions> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonTriangulationRun> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonTriangulationTrace> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DiameterResult> : std::true_type {};
-template<> struct Bound<datamunge::geometry::MinimumBoundingRectangle> : std::true_type {};
+template<> struct Bound<datamunge::geometry::DiameterOptions> : std::true_type {};
+template<> struct Bound<datamunge::geometry::CaliperEvent> : std::true_type {};
+template<> struct Bound<datamunge::geometry::DiameterRun> : std::true_type {};
 template<> struct Bound<datamunge::geometry::VoronoiDiagram> : std::true_type {};
 template<> struct Bound<datamunge::LinalgMatrix> : std::true_type {};
 template<> struct Bound<datamunge::ode::RHS> : std::true_type {};
 template<> struct Copyable<datamunge::ode::RHS> : std::false_type {};
 template<> struct Bound<datamunge::ode::ODEOptions> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODEExecutionLimits> : std::true_type {};
 template<> struct Bound<datamunge::ode::ODESolution> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODEEvaluation> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODEAttempt> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODETrace> : std::true_type {};
 template<> struct Bound<datamunge::ode::ODESolver> : std::true_type {};
 template<> struct Bound<datamunge::optim::ACOROptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::ACOR> : std::true_type {};
@@ -1392,6 +1411,10 @@ template<> struct Bound<datamunge::optim::HarmonySearchOptions> : std::true_type
 template<> struct Bound<datamunge::optim::HarmonySearch> : std::true_type {};
 template<> struct Bound<datamunge::optim::InteriorPointOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::InteriorPoint> : std::true_type {};
+template<> struct Bound<datamunge::optim::SurrogatePrediction> : std::true_type {};
+template<> struct Bound<datamunge::optim::GaussianJointPosterior> : std::true_type {};
+template<> struct Bound<datamunge::optim::GaussianProcessSurrogateOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::RBFGaussianProcessSurrogate> : std::true_type {};
 template<> struct Bound<datamunge::optim::LBFGSOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::LBFGS> : std::true_type {};
 template<> struct Bound<datamunge::optim::LevenbergMarquardtOptions> : std::true_type {};
@@ -1405,6 +1428,8 @@ template<> struct Bound<datamunge::optim::Nadam> : std::true_type {};
 template<> struct Bound<datamunge::optim::NewtonOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::Newton> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTemperingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::SwapAttempt> : std::true_type {};
+template<> struct Bound<datamunge::optim::TemperingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTempering> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSOOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSO> : std::true_type {};
@@ -1414,12 +1439,10 @@ template<> struct Bound<datamunge::optim::RandomizedBlockCoordinateDescentOption
 template<> struct Bound<datamunge::optim::RandomizedBlockCoordinateDescent> : std::true_type {};
 template<> struct Bound<datamunge::optim::RMSPropOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::RMSProp> : std::true_type {};
-template<> struct Bound<datamunge::optim::SurrogatePrediction> : std::true_type {};
-template<> struct Bound<datamunge::optim::GaussianProcessSurrogateOptions> : std::true_type {};
-template<> struct Bound<datamunge::optim::RBFGaussianProcessSurrogate> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGDOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGD> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::AnnealingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealing> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGAOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGA> : std::true_type {};
@@ -1431,13 +1454,19 @@ template<> struct Bound<datamunge::optim::TrustRegionNewtonOptions> : std::true_
 template<> struct Bound<datamunge::optim::TrustRegionNewton> : std::true_type {};
 template<> struct Bound<datamunge::optim::WhaleOptimizationOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::WhaleOptimization> : std::true_type {};
-template<> struct Bound<datamunge::fda::BSplineBasis> : std::true_type {};
 template<> struct Bound<datamunge::stats::HypothesisTestResult> : std::true_type {};
+template<> struct Bound<datamunge::fda::BSplineBasis> : std::true_type {};
+template<> struct Bound<datamunge::stats::GamesHowellComparison> : std::true_type {};
+template<> struct Bound<datamunge::stats::DunnComparison> : std::true_type {};
 template<> struct Bound<datamunge::stats::ARIMAOptions> : std::true_type {};
 template<> struct Bound<datamunge::stats::ARIMA> : std::true_type {};
 template<> struct Bound<datamunge::stats::KendallTau> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothingOptions> : std::true_type {};
+template<> struct Bound<datamunge::stats::ExponentialSmoothingComponents> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothing> : std::true_type {};
+template<> struct Bound<datamunge::stats::ProportionDifferenceInterval> : std::true_type {};
+template<> struct Bound<datamunge::stats::RiskRatioInterval> : std::true_type {};
+template<> struct Bound<datamunge::stats::PoissonRateInterval> : std::true_type {};
 template<> struct Bound<datamunge::Bspline> : std::true_type {};
 template<> struct Bound<datamunge::BSplineRegression> : std::true_type {};
 template<> struct Bound<datamunge::PSplineRegression> : std::true_type {};
@@ -1513,67 +1542,7 @@ template<> struct Value<datamunge::Vector<double>> {
 };
 } }
 namespace ROSETTA_LUA_MODULE {
-int rosetta_lua_19(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 0;
-                int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
-                const int n = std::max(given, 1); (void)n;
-                if (raw >= 1 && given <= 2) {
-                    if (n == 1) {
-                        rosetta_lua::converting() = "argument 'p'";
-                        rosetta_lua::Param<const datamunge::algebra::Polynomial &> p0(L, 1);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::algebra::real_roots(p0.get()); }, 0, rosetta_lua::Return::automatic);
-                    }
-                    if (n == 2) {
-                        rosetta_lua::converting() = "argument 'p'";
-                        rosetta_lua::Param<const datamunge::algebra::Polynomial &> p0(L, 1);
-                        rosetta_lua::converting() = "argument 'tolerance'";
-                        rosetta_lua::Param<double> p1(L, 2);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::algebra::real_roots(p0.get(), p1.get()); }, 0, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "real_roots", "    real_roots(p: datamunge.Polynomial, tolerance\?: number): number[]\n", 1);
-    });
-}
-int rosetta_lua_27(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 0;
-                int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
-                const int n = std::max(given, 1); (void)n;
-                if (raw >= 1 && given <= 2) {
-                    if (n == 1) {
-                        rosetta_lua::converting() = "argument 'p'";
-                        rosetta_lua::Param<const datamunge::algebra::Polynomial &> p0(L, 1);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::algebra::rational_roots(p0.get()); }, 0, rosetta_lua::Return::automatic);
-                    }
-                    if (n == 2) {
-                        rosetta_lua::converting() = "argument 'p'";
-                        rosetta_lua::Param<const datamunge::algebra::Polynomial &> p0(L, 1);
-                        rosetta_lua::converting() = "argument 'tolerance'";
-                        rosetta_lua::Param<double> p1(L, 2);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::algebra::rational_roots(p0.get(), p1.get()); }, 0, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "rational_roots", "    rational_roots(p: datamunge.Polynomial, tolerance\?: number): number[]\n", 1);
-    });
-}
-int rosetta_lua_39(lua_State* L) {
+int rosetta_lua_12(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -1584,20 +1553,20 @@ int rosetta_lua_39(lua_State* L) {
                 const int n = std::max(given, 2); (void)n;
                 if (raw >= 2 && given <= 2) {
                     if (n == 2) {
-                        rosetta_lua::converting() = "argument 'xs'";
-                        rosetta_lua::Param<const std::vector<double> &> p0(L, 1);
-                        rosetta_lua::converting() = "argument 'ys'";
-                        rosetta_lua::Param<const std::vector<double> &> p1(L, 2);
+                        rosetta_lua::converting() = "argument 'a'";
+                        rosetta_lua::Param<datamunge::algebra::Polynomial> p0(L, 1);
+                        rosetta_lua::converting() = "argument 'b'";
+                        rosetta_lua::Param<datamunge::algebra::Polynomial> p1(L, 2);
                         rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::algebra::newton_interpolate(p0.get(), p1.get()); }, 0, rosetta_lua::Return::automatic);
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::algebra::poly_gcd_pseudo_remainder_sequence(p0.get(), p1.get()); }, 0, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "newton_interpolate", "    newton_interpolate(xs: number[], ys: number[]): datamunge.Polynomial\n", 1);
+        rosetta_lua::no_overload(L, "poly_gcd_pseudo_remainder_sequence", "    poly_gcd_pseudo_remainder_sequence(a: datamunge.Polynomial, b: datamunge.Polynomial): datamunge.Polynomial\n", 1);
     });
 }
-int rosetta_lua_46(lua_State* L) {
+int rosetta_lua_23(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -1608,17 +1577,127 @@ int rosetta_lua_46(lua_State* L) {
                 const int n = std::max(given, 2); (void)n;
                 if (raw >= 2 && given <= 2) {
                     if (n == 2) {
+                        rosetta_lua::converting() = "argument 'a'";
+                        rosetta_lua::Param<datamunge::algebra::detail::Cplx> p0(L, 1);
+                        rosetta_lua::converting() = "argument 'b'";
+                        rosetta_lua::Param<datamunge::algebra::detail::Cplx> p1(L, 2);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::algebra::detail::c_div(p0.get(), p1.get()); }, 0, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "c_div", "    c_div(a: datamunge.Cplx, b: datamunge.Cplx): datamunge.Cplx\n", 1);
+    });
+}
+int rosetta_lua_34(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 0;
+                int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
+                const int n = std::max(given, 3); (void)n;
+                if (raw >= 3 && given <= 3) {
+                    if (n == 3) {
                         rosetta_lua::converting() = "argument 'f'";
-                        rosetta_lua::Param<const std::vector<long long> &> p0(L, 1);
-                        rosetta_lua::converting() = "argument 'p'";
-                        rosetta_lua::Param<long long> p1(L, 2);
+                        rosetta_lua::Param<const datamunge::algebra::MultivariatePolynomial &> p0(L, 1);
+                        rosetta_lua::converting() = "argument 'g'";
+                        rosetta_lua::Param<const datamunge::algebra::MultivariatePolynomial &> p1(L, 2);
+                        rosetta_lua::converting() = "argument 'order'";
+                        rosetta_lua::Param<datamunge::algebra::MonomialOrder> p2(L, 3);
                         rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::algebra::detail::gf_square_free(p0.get(), p1.get()); }, 0, rosetta_lua::Return::automatic);
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::algebra::detail::s_polynomial(p0.get(), p1.get(), p2.get()); }, 0, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "gf_square_free", "    gf_square_free(f: integer[], p: integer): ([integer[], integer])[]\n", 1);
+        rosetta_lua::no_overload(L, "s_polynomial", "    s_polynomial(f: datamunge.MultivariatePolynomial, g: datamunge.MultivariatePolynomial, order: datamunge.MonomialOrder): datamunge.MultivariatePolynomial\n", 1);
+    });
+}
+int rosetta_lua_54(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 0;
+                int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
+                const int n = std::max(given, 1); (void)n;
+                if (raw >= 1 && given <= 1) {
+                    if (n == 1) {
+                        rosetta_lua::converting() = "argument 'mat'";
+                        rosetta_lua::Param<std::vector<std::vector<double>>> p0(L, 1);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::algebra::detail::determinant(p0.get()); }, 0, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "determinant", "    determinant(mat: number[][]): number\n", 1);
+    });
+}
+int rosetta_lua_55(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 0;
+                int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
+                const int n = std::max(given, 2); (void)n;
+                if (raw >= 2 && given <= 2) {
+                    if (n == 2) {
+                        rosetta_lua::converting() = "argument 'a'";
+                        rosetta_lua::Param<const datamunge::algebra::Polynomial &> p0(L, 1);
+                        rosetta_lua::converting() = "argument 'b'";
+                        rosetta_lua::Param<const datamunge::algebra::Polynomial &> p1(L, 2);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::algebra::resultant(p0.get(), p1.get()); }, 0, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "resultant", "    resultant(a: datamunge.Polynomial, b: datamunge.Polynomial): number\n", 1);
+    });
+}
+int rosetta_lua_87(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 0;
+                int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
+                const int n = std::max(given, 3); (void)n;
+                if (raw >= 3 && given <= 4) {
+                    if (n == 3) {
+                        rosetta_lua::converting() = "argument 'prev'";
+                        rosetta_lua::Param<const datamunge::image::Image &> p0(L, 1);
+                        rosetta_lua::converting() = "argument 'next'";
+                        rosetta_lua::Param<const datamunge::image::Image &> p1(L, 2);
+                        rosetta_lua::converting() = "argument 'points'";
+                        rosetta_lua::Param<const std::vector<std::pair<int, int>> &> p2(L, 3);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::cv::lucas_kanade_optical_flow(p0.get(), p1.get(), p2.get()); }, 0, rosetta_lua::Return::automatic);
+                    }
+                    if (n == 4) {
+                        rosetta_lua::converting() = "argument 'prev'";
+                        rosetta_lua::Param<const datamunge::image::Image &> p0(L, 1);
+                        rosetta_lua::converting() = "argument 'next'";
+                        rosetta_lua::Param<const datamunge::image::Image &> p1(L, 2);
+                        rosetta_lua::converting() = "argument 'points'";
+                        rosetta_lua::Param<const std::vector<std::pair<int, int>> &> p2(L, 3);
+                        rosetta_lua::converting() = "argument 'window_radius'";
+                        rosetta_lua::Param<int> p3(L, 4);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::cv::lucas_kanade_optical_flow(p0.get(), p1.get(), p2.get(), p3.get()); }, 0, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "lucas_kanade_optical_flow", "    lucas_kanade_optical_flow(prev: datamunge.Image, next: datamunge.Image, points: ([integer, integer])[], window_radius\?: integer): datamunge.FlowVector[]\n", 1);
     });
 }
 int rosetta_lua_89(lua_State* L) {
@@ -1632,120 +1711,18 @@ int rosetta_lua_89(lua_State* L) {
                 const int n = std::max(given, 1); (void)n;
                 if (raw >= 1 && given <= 1) {
                     if (n == 1) {
-                        rosetta_lua::converting() = "argument 'src'";
-                        rosetta_lua::Param<const datamunge::image::Image &> p0(L, 1);
+                        rosetta_lua::converting() = "argument 'sigma'";
+                        rosetta_lua::Param<double> p0(L, 1);
                         rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::image::sobel_edges(p0.get()); }, 0, rosetta_lua::Return::automatic);
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::image::gaussian_kernel(p0.get()); }, 0, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "sobel_edges", "    sobel_edges(src: datamunge.Image): datamunge.Image\n", 1);
+        rosetta_lua::no_overload(L, "gaussian_kernel", "    gaussian_kernel(sigma: number): number[]\n", 1);
     });
 }
-int rosetta_lua_94(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 0;
-                int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
-                const int n = std::max(given, 3); (void)n;
-                if (raw >= 3 && given <= 3) {
-                    if (n == 3) {
-                        rosetta_lua::converting() = "argument 'src'";
-                        rosetta_lua::Param<const datamunge::image::Image &> p0(L, 1);
-                        rosetta_lua::converting() = "argument 'x'";
-                        rosetta_lua::Param<double> p1(L, 2);
-                        rosetta_lua::converting() = "argument 'y'";
-                        rosetta_lua::Param<double> p2(L, 3);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::image::detail::bilinear_sample(p0.get(), p1.get(), p2.get()); }, 0, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "bilinear_sample", "    bilinear_sample(src: datamunge.Image, x: number, y: number): datamunge.Pixel\n", 1);
-    });
-}
-int rosetta_lua_131(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 0;
-                int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
-                const int n = std::max(given, 1); (void)n;
-                if (raw >= 1 && given <= 4) {
-                    if (n == 1) {
-                        rosetta_lua::converting() = "argument 'values'";
-                        rosetta_lua::Param<const std::vector<double> &> p0(L, 1);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::graphics::value_colors(p0.get()); }, 0, rosetta_lua::Return::automatic);
-                    }
-                    if (n == 2) {
-                        rosetta_lua::converting() = "argument 'values'";
-                        rosetta_lua::Param<const std::vector<double> &> p0(L, 1);
-                        rosetta_lua::converting() = "argument 'palette'";
-                        rosetta_lua::Param<std::vector<datamunge::graphics::RGB>> p1(L, 2);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::graphics::value_colors(p0.get(), p1.get()); }, 0, rosetta_lua::Return::automatic);
-                    }
-                    if (n == 3) {
-                        rosetta_lua::converting() = "argument 'values'";
-                        rosetta_lua::Param<const std::vector<double> &> p0(L, 1);
-                        rosetta_lua::converting() = "argument 'palette'";
-                        rosetta_lua::Param<std::vector<datamunge::graphics::RGB>> p1(L, 2);
-                        rosetta_lua::converting() = "argument 'z_min'";
-                        rosetta_lua::Param<double> p2(L, 3);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::graphics::value_colors(p0.get(), p1.get(), p2.get()); }, 0, rosetta_lua::Return::automatic);
-                    }
-                    if (n == 4) {
-                        rosetta_lua::converting() = "argument 'values'";
-                        rosetta_lua::Param<const std::vector<double> &> p0(L, 1);
-                        rosetta_lua::converting() = "argument 'palette'";
-                        rosetta_lua::Param<std::vector<datamunge::graphics::RGB>> p1(L, 2);
-                        rosetta_lua::converting() = "argument 'z_min'";
-                        rosetta_lua::Param<double> p2(L, 3);
-                        rosetta_lua::converting() = "argument 'z_max'";
-                        rosetta_lua::Param<double> p3(L, 4);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::graphics::value_colors(p0.get(), p1.get(), p2.get(), p3.get()); }, 0, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "value_colors", "    value_colors(values: number[], palette\?: datamunge.RGB[], z_min\?: number, z_max\?: number): datamunge.RGB[]\n", 1);
-    });
-}
-int rosetta_lua_132(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 0;
-                int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
-                const int n = std::max(given, 2); (void)n;
-                if (raw >= 2 && given <= 2) {
-                    if (n == 2) {
-                        rosetta_lua::converting() = "argument 'n'";
-                        rosetta_lua::Param<unsigned long> p0(L, 1);
-                        rosetta_lua::converting() = "argument 'm'";
-                        rosetta_lua::Param<unsigned long> p1(L, 2);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::geometry::dtw_trace_entries(p0.get(), p1.get()); }, 0, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "dtw_trace_entries", "    dtw_trace_entries(n: integer, m: integer): integer\n", 1);
-    });
-}
-int rosetta_lua_135(lua_State* L) {
+int rosetta_lua_115(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -1756,30 +1733,30 @@ int rosetta_lua_135(lua_State* L) {
                 const int n = std::max(given, 2); (void)n;
                 if (raw >= 2 && given <= 3) {
                     if (n == 2) {
-                        rosetta_lua::converting() = "argument 'a'";
-                        rosetta_lua::Param<const std::vector<double> &> p0(L, 1);
-                        rosetta_lua::converting() = "argument 'b'";
-                        rosetta_lua::Param<const std::vector<double> &> p1(L, 2);
+                        rosetta_lua::converting() = "argument 'url'";
+                        rosetta_lua::Param<const std::__cxx11::basic_string<char> &> p0(L, 1);
+                        rosetta_lua::converting() = "argument 'destination'";
+                        rosetta_lua::Param<const std::__cxx11::basic_string<char> &> p1(L, 2);
                         rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::geometry::dynamic_time_warping_trace(p0.get(), p1.get()); }, 0, rosetta_lua::Return::automatic);
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::datasets::download_file(p0.get(), p1.get()); }, 0, rosetta_lua::Return::automatic);
                     }
                     if (n == 3) {
-                        rosetta_lua::converting() = "argument 'a'";
-                        rosetta_lua::Param<const std::vector<double> &> p0(L, 1);
-                        rosetta_lua::converting() = "argument 'b'";
-                        rosetta_lua::Param<const std::vector<double> &> p1(L, 2);
-                        rosetta_lua::converting() = "argument 'max_entries'";
-                        rosetta_lua::Param<unsigned long> p2(L, 3);
+                        rosetta_lua::converting() = "argument 'url'";
+                        rosetta_lua::Param<const std::__cxx11::basic_string<char> &> p0(L, 1);
+                        rosetta_lua::converting() = "argument 'destination'";
+                        rosetta_lua::Param<const std::__cxx11::basic_string<char> &> p1(L, 2);
+                        rosetta_lua::converting() = "argument 'md5'";
+                        rosetta_lua::Param<const std::__cxx11::basic_string<char> &> p2(L, 3);
                         rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::geometry::dynamic_time_warping_trace(p0.get(), p1.get(), p2.get()); }, 0, rosetta_lua::Return::automatic);
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::datasets::download_file(p0.get(), p1.get(), p2.get()); }, 0, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "dynamic_time_warping_trace", "    dynamic_time_warping_trace(a: number[], b: number[], max_entries\?: integer): datamunge.DTWTrace\n", 1);
+        rosetta_lua::no_overload(L, "download_file", "    download_file(url: string, destination: string, md5\?: string)\n", 1);
     });
 }
-int rosetta_lua_139(lua_State* L) {
+int rosetta_lua_129(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -1790,18 +1767,98 @@ int rosetta_lua_139(lua_State* L) {
                 const int n = std::max(given, 1); (void)n;
                 if (raw >= 1 && given <= 1) {
                     if (n == 1) {
-                        rosetta_lua::converting() = "argument 'p'";
-                        rosetta_lua::Param<const datamunge::geometry::Point2D &> p0(L, 1);
+                        rosetta_lua::converting() = "argument 'points'";
+                        rosetta_lua::Param<std::vector<datamunge::geometry::Point2D>> p0(L, 1);
                         rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::geometry::detail::circle_from_one_point(p0.get()); }, 0, rosetta_lua::Return::automatic);
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::geometry::convex_hull(p0.get()); }, 0, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "circle_from_one_point", "    circle_from_one_point(p: datamunge.Point2D): datamunge.Circle\n", 1);
+        rosetta_lua::no_overload(L, "convex_hull", "    convex_hull(points: datamunge.Point2D[]): datamunge.Point2D[]\n", 1);
     });
 }
-int rosetta_lua_183(lua_State* L) {
+int rosetta_lua_156(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 0;
+                int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
+                const int n = std::max(given, 5); (void)n;
+                if (raw >= 5 && given <= 5) {
+                    if (n == 5) {
+                        rosetta_lua::converting() = "argument 'p1'";
+                        rosetta_lua::Param<const datamunge::geometry::Point2D &> p0(L, 1);
+                        rosetta_lua::converting() = "argument 'q1'";
+                        rosetta_lua::Param<const datamunge::geometry::Point2D &> p1(L, 2);
+                        rosetta_lua::converting() = "argument 'p2'";
+                        rosetta_lua::Param<const datamunge::geometry::Point2D &> p2(L, 3);
+                        rosetta_lua::converting() = "argument 'q2'";
+                        rosetta_lua::Param<const datamunge::geometry::Point2D &> p3(L, 4);
+                        rosetta_lua::converting() = "argument 'out'";
+                        rosetta_lua::Param<datamunge::geometry::Point2D &> p4(L, 5);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::geometry::segment_intersection_point(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, 0, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "segment_intersection_point", "    segment_intersection_point(p1: datamunge.Point2D, q1: datamunge.Point2D, p2: datamunge.Point2D, q2: datamunge.Point2D, out: datamunge.Point2D): boolean\n", 1);
+    });
+}
+int rosetta_lua_159(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 0;
+                int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
+                const int n = std::max(given, 4); (void)n;
+                if (raw >= 4 && given <= 4) {
+                    if (n == 4) {
+                        rosetta_lua::converting() = "argument 'p'";
+                        rosetta_lua::Param<const datamunge::geometry::Point2D &> p0(L, 1);
+                        rosetta_lua::converting() = "argument 'a'";
+                        rosetta_lua::Param<const datamunge::geometry::Point2D &> p1(L, 2);
+                        rosetta_lua::converting() = "argument 'b'";
+                        rosetta_lua::Param<const datamunge::geometry::Point2D &> p2(L, 3);
+                        rosetta_lua::converting() = "argument 'c'";
+                        rosetta_lua::Param<const datamunge::geometry::Point2D &> p3(L, 4);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::geometry::detail::point_in_triangle(p0.get(), p1.get(), p2.get(), p3.get()); }, 0, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "point_in_triangle", "    point_in_triangle(p: datamunge.Point2D, a: datamunge.Point2D, b: datamunge.Point2D, c: datamunge.Point2D): boolean\n", 1);
+    });
+}
+int rosetta_lua_170(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 0;
+                int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
+                const int n = std::max(given, 1); (void)n;
+                if (raw >= 1 && given <= 1) {
+                    if (n == 1) {
+                        rosetta_lua::converting() = "argument 'points'";
+                        rosetta_lua::Param<const std::vector<datamunge::geometry::Point2D> &> p0(L, 1);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::geometry::voronoi_diagram(p0.get()); }, 0, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "voronoi_diagram", "    voronoi_diagram(points: datamunge.Point2D[]): datamunge.VoronoiDiagram\n", 1);
+    });
+}
+int rosetta_lua_192(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -1812,72 +1869,20 @@ int rosetta_lua_183(lua_State* L) {
                 const int n = std::max(given, 2); (void)n;
                 if (raw >= 2 && given <= 2) {
                     if (n == 2) {
-                        rosetta_lua::converting() = "argument 'values'";
-                        rosetta_lua::Param<const std::vector<double> &> p0(L, 1);
-                        rosetta_lua::converting() = "argument 'group_sizes'";
-                        rosetta_lua::Param<const std::vector<unsigned long> &> p1(L, 2);
+                        rosetta_lua::converting() = "argument 'resampled_p'";
+                        rosetta_lua::Param<const std::vector<std::vector<double>> &> p0(L, 1);
+                        rosetta_lua::converting() = "argument 'sorted_p'";
+                        rosetta_lua::Param<const std::vector<double> &> p1(L, 2);
                         rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::stats::kruskal_wallis_test(p0.get(), p1.get()); }, 0, rosetta_lua::Return::automatic);
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::stats::romano_wolf_adjust(p0.get(), p1.get()); }, 0, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "kruskal_wallis_test", "    kruskal_wallis_test(values: number[], group_sizes: integer[]): datamunge.HypothesisTestResult\n", 1);
+        rosetta_lua::no_overload(L, "romano_wolf_adjust", "    romano_wolf_adjust(resampled_p: number[][], sorted_p: number[]): number[]\n", 1);
     });
 }
-int rosetta_lua_191(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 0;
-                int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
-                const int n = std::max(given, 1); (void)n;
-                if (raw >= 1 && given <= 4) {
-                    if (n == 1) {
-                        rosetta_lua::converting() = "argument 'x'";
-                        rosetta_lua::Param<const std::vector<double> &> p0(L, 1);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::stats::ks_test_one_sample_uniform(p0.get()); }, 0, rosetta_lua::Return::automatic);
-                    }
-                    if (n == 2) {
-                        rosetta_lua::converting() = "argument 'x'";
-                        rosetta_lua::Param<const std::vector<double> &> p0(L, 1);
-                        rosetta_lua::converting() = "argument 'lower'";
-                        rosetta_lua::Param<double> p1(L, 2);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::stats::ks_test_one_sample_uniform(p0.get(), p1.get()); }, 0, rosetta_lua::Return::automatic);
-                    }
-                    if (n == 3) {
-                        rosetta_lua::converting() = "argument 'x'";
-                        rosetta_lua::Param<const std::vector<double> &> p0(L, 1);
-                        rosetta_lua::converting() = "argument 'lower'";
-                        rosetta_lua::Param<double> p1(L, 2);
-                        rosetta_lua::converting() = "argument 'upper'";
-                        rosetta_lua::Param<double> p2(L, 3);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::stats::ks_test_one_sample_uniform(p0.get(), p1.get(), p2.get()); }, 0, rosetta_lua::Return::automatic);
-                    }
-                    if (n == 4) {
-                        rosetta_lua::converting() = "argument 'x'";
-                        rosetta_lua::Param<const std::vector<double> &> p0(L, 1);
-                        rosetta_lua::converting() = "argument 'lower'";
-                        rosetta_lua::Param<double> p1(L, 2);
-                        rosetta_lua::converting() = "argument 'upper'";
-                        rosetta_lua::Param<double> p2(L, 3);
-                        rosetta_lua::converting() = "argument 'alternative'";
-                        rosetta_lua::Param<datamunge::stats::Alternative> p3(L, 4);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::stats::ks_test_one_sample_uniform(p0.get(), p1.get(), p2.get(), p3.get()); }, 0, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "ks_test_one_sample_uniform", "    ks_test_one_sample_uniform(x: number[], lower\?: number, upper\?: number, alternative\?: datamunge.Alternative): datamunge.HypothesisTestResult\n", 1);
-    });
-}
-int rosetta_lua_202(lua_State* L) {
+int rosetta_lua_230(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -1886,44 +1891,79 @@ int rosetta_lua_202(lua_State* L) {
                 const int raw = top - 0;
                 int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
                 const int n = std::max(given, 2); (void)n;
-                if (raw >= 2 && given <= 4) {
+                if (raw >= 2 && given <= 2) {
                     if (n == 2) {
                         rosetta_lua::converting() = "argument 'x'";
-                        rosetta_lua::Param<const std::vector<double> &> p0(L, 1);
-                        rosetta_lua::converting() = "argument 'y'";
-                        rosetta_lua::Param<const std::vector<double> &> p1(L, 2);
+                        rosetta_lua::Param<double> p0(L, 1);
+                        rosetta_lua::converting() = "argument 'cb'";
+                        rosetta_lua::Param<datamunge::Callback *> p1(L, 2);
                         rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::stats::t_test_paired(p0.get(), p1.get()); }, 0, rosetta_lua::Return::automatic);
-                    }
-                    if (n == 3) {
-                        rosetta_lua::converting() = "argument 'x'";
-                        rosetta_lua::Param<const std::vector<double> &> p0(L, 1);
-                        rosetta_lua::converting() = "argument 'y'";
-                        rosetta_lua::Param<const std::vector<double> &> p1(L, 2);
-                        rosetta_lua::converting() = "argument 'alternative'";
-                        rosetta_lua::Param<datamunge::stats::Alternative> p2(L, 3);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::stats::t_test_paired(p0.get(), p1.get(), p2.get()); }, 0, rosetta_lua::Return::automatic);
-                    }
-                    if (n == 4) {
-                        rosetta_lua::converting() = "argument 'x'";
-                        rosetta_lua::Param<const std::vector<double> &> p0(L, 1);
-                        rosetta_lua::converting() = "argument 'y'";
-                        rosetta_lua::Param<const std::vector<double> &> p1(L, 2);
-                        rosetta_lua::converting() = "argument 'alternative'";
-                        rosetta_lua::Param<datamunge::stats::Alternative> p2(L, 3);
-                        rosetta_lua::converting() = "argument 'conf_level'";
-                        rosetta_lua::Param<double> p3(L, 4);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::stats::t_test_paired(p0.get(), p1.get(), p2.get(), p3.get()); }, 0, rosetta_lua::Return::automatic);
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::call_with_callback(p0.get(), p1.get()); }, 0, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "t_test_paired", "    t_test_paired(x: number[], y: number[], alternative\?: datamunge.Alternative, conf_level\?: number): datamunge.HypothesisTestResult\n", 1);
+        rosetta_lua::no_overload(L, "call_with_callback", "    call_with_callback(x: number, cb: datamunge.Callback\?): number\n", 1);
     });
 }
-int rosetta_lua_212(lua_State* L) {
+int rosetta_lua_237(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 0;
+                int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::data::penguins(); }, 0, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "penguins", "    penguins(): datamunge.DataFrame\?\n", 1);
+    });
+}
+int rosetta_lua_256(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 0;
+                int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
+                const int n = std::max(given, 3); (void)n;
+                if (raw >= 3 && given <= 4) {
+                    if (n == 3) {
+                        rosetta_lua::converting() = "argument 'bases'";
+                        rosetta_lua::Param<std::vector<datamunge::fda::BSplineBasis>> p0(L, 1);
+                        rosetta_lua::converting() = "argument 'points'";
+                        rosetta_lua::Param<const std::vector<std::vector<double>> &> p1(L, 2);
+                        rosetta_lua::converting() = "argument 'values'";
+                        rosetta_lua::Param<const std::vector<double> &> p2(L, 3);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::fda::fit_tensor_bspline(p0.get(), p1.get(), p2.get()); }, 0, rosetta_lua::Return::automatic);
+                    }
+                    if (n == 4) {
+                        rosetta_lua::converting() = "argument 'bases'";
+                        rosetta_lua::Param<std::vector<datamunge::fda::BSplineBasis>> p0(L, 1);
+                        rosetta_lua::converting() = "argument 'points'";
+                        rosetta_lua::Param<const std::vector<std::vector<double>> &> p1(L, 2);
+                        rosetta_lua::converting() = "argument 'values'";
+                        rosetta_lua::Param<const std::vector<double> &> p2(L, 3);
+                        rosetta_lua::converting() = "argument 'options'";
+                        rosetta_lua::Param<const datamunge::fda::SplineSolveOptions &> p3(L, 4);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::fda::fit_tensor_bspline(p0.get(), p1.get(), p2.get(), p3.get()); }, 0, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "fit_tensor_bspline", "    fit_tensor_bspline(bases: datamunge.BSplineBasis[], points: number[][], values: number[], options\?: datamunge.SplineSolveOptions): datamunge.TensorBSpline\n", 1);
+    });
+}
+int rosetta_lua_266(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -1934,170 +1974,492 @@ int rosetta_lua_212(lua_State* L) {
                 const int n = std::max(given, 1); (void)n;
                 if (raw >= 1 && given <= 1) {
                     if (n == 1) {
-                        rosetta_lua::converting() = "argument 'values'";
-                        rosetta_lua::Param<const std::vector<double> &> p0(L, 1);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::sum_dvector(p0.get()); }, 0, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "sum_dvector", "    sum_dvector(values: number[]): number\n", 1);
-    });
-}
-int rosetta_lua_220(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 0;
-                int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0) {
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::data::eight_schools(); }, 0, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "eight_schools", "    eight_schools(): datamunge.DataFrame\?\n", 1);
-    });
-}
-int rosetta_lua_229(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 0;
-                int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0) {
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::data::diamonds(); }, 0, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "diamonds", "    diamonds(): datamunge.DataFrame\?\n", 1);
-    });
-}
-int rosetta_lua_241(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 0;
-                int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
-                const int n = std::max(given, 3); (void)n;
-                if (raw >= 3 && given <= 3) {
-                    if (n == 3) {
-                        rosetta_lua::converting() = "argument 'lower'";
+                        rosetta_lua::converting() = "argument 'value'";
                         rosetta_lua::Param<double> p0(L, 1);
-                        rosetta_lua::converting() = "argument 'upper'";
-                        rosetta_lua::Param<double> p1(L, 2);
-                        rosetta_lua::converting() = "argument 'n'";
-                        rosetta_lua::Param<unsigned long> p2(L, 3);
                         rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::lua_bindings::unif(p0.get(), p1.get(), p2.get()); }, 0, rosetta_lua::Return::automatic);
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::algebra::Expr::constant(p0.get()); }, 0, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "unif", "    unif(lower: number, upper: number, n: integer): number[]\n", 1);
+        rosetta_lua::no_overload(L, "constant", "    constant(value: number): datamunge.Expr\n", 1);
     });
 }
-int rosetta_lua_426(lua_State* L) {
+int rosetta_lua_267(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::ImportanceSamplingResult>(L, 1);
-        rosetta_lua::result<decltype((native->samples))>(L, native->samples, 1, rosetta_lua::Return::automatic);
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 0;
+                int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
+                const int n = std::max(given, 1); (void)n;
+                if (raw >= 1 && given <= 1) {
+                    if (n == 1) {
+                        rosetta_lua::converting() = "argument 'name'";
+                        rosetta_lua::Param<const std::__cxx11::basic_string<char> &> p0(L, 1);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::algebra::Expr::variable(p0.get()); }, 0, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "variable", "    variable(name: string): datamunge.Expr\n", 1);
+    });
+}
+int rosetta_lua_268(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::algebra::Expr>(L, 1)) rosetta_lua::fail("Expr.add: expected a Expr object as self; call it as object:add(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 1); (void)n;
+                if (raw >= 1 && given <= 1) {
+                    auto* native = rosetta_lua::native<datamunge::algebra::Expr>(L, 1);
+                    if (n == 1) {
+                        rosetta_lua::converting() = "argument 'other'";
+                        rosetta_lua::Param<const datamunge::algebra::Expr &> p0(L, 2);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->add(p0.get()); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "add", "    add(other: datamunge.Expr): datamunge.Expr\n", 2);
+    });
+}
+int rosetta_lua_269(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::algebra::Expr>(L, 1)) rosetta_lua::fail("Expr.subtract: expected a Expr object as self; call it as object:subtract(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 1); (void)n;
+                if (raw >= 1 && given <= 1) {
+                    auto* native = rosetta_lua::native<datamunge::algebra::Expr>(L, 1);
+                    if (n == 1) {
+                        rosetta_lua::converting() = "argument 'other'";
+                        rosetta_lua::Param<const datamunge::algebra::Expr &> p0(L, 2);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->subtract(p0.get()); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "subtract", "    subtract(other: datamunge.Expr): datamunge.Expr\n", 2);
+    });
+}
+int rosetta_lua_270(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::algebra::Expr>(L, 1)) rosetta_lua::fail("Expr.multiply: expected a Expr object as self; call it as object:multiply(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 1); (void)n;
+                if (raw >= 1 && given <= 1) {
+                    auto* native = rosetta_lua::native<datamunge::algebra::Expr>(L, 1);
+                    if (n == 1) {
+                        rosetta_lua::converting() = "argument 'other'";
+                        rosetta_lua::Param<const datamunge::algebra::Expr &> p0(L, 2);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->multiply(p0.get()); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "multiply", "    multiply(other: datamunge.Expr): datamunge.Expr\n", 2);
+    });
+}
+int rosetta_lua_271(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::algebra::Expr>(L, 1)) rosetta_lua::fail("Expr.divide: expected a Expr object as self; call it as object:divide(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 1); (void)n;
+                if (raw >= 1 && given <= 1) {
+                    auto* native = rosetta_lua::native<datamunge::algebra::Expr>(L, 1);
+                    if (n == 1) {
+                        rosetta_lua::converting() = "argument 'other'";
+                        rosetta_lua::Param<const datamunge::algebra::Expr &> p0(L, 2);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->divide(p0.get()); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "divide", "    divide(other: datamunge.Expr): datamunge.Expr\n", 2);
+    });
+}
+int rosetta_lua_272(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::algebra::Expr>(L, 1)) rosetta_lua::fail("Expr.power: expected a Expr object as self; call it as object:power(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 1); (void)n;
+                if (raw >= 1 && given <= 1) {
+                    auto* native = rosetta_lua::native<datamunge::algebra::Expr>(L, 1);
+                    if (n == 1) {
+                        rosetta_lua::converting() = "argument 'exponent'";
+                        rosetta_lua::Param<const datamunge::algebra::Expr &> p0(L, 2);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->power(p0.get()); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "power", "    power(exponent: datamunge.Expr): datamunge.Expr\n", 2);
+    });
+}
+int rosetta_lua_273(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::algebra::Expr>(L, 1)) rosetta_lua::fail("Expr.negate: expected a Expr object as self; call it as object:negate(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    auto* native = rosetta_lua::native<datamunge::algebra::Expr>(L, 1);
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->negate(); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "negate", "    negate(): datamunge.Expr\n", 2);
+    });
+}
+int rosetta_lua_274(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::algebra::Expr>(L, 1)) rosetta_lua::fail("Expr.sin: expected a Expr object as self; call it as object:sin(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    auto* native = rosetta_lua::native<datamunge::algebra::Expr>(L, 1);
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->sin(); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "sin", "    sin(): datamunge.Expr\n", 2);
+    });
+}
+int rosetta_lua_275(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::algebra::Expr>(L, 1)) rosetta_lua::fail("Expr.cos: expected a Expr object as self; call it as object:cos(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    auto* native = rosetta_lua::native<datamunge::algebra::Expr>(L, 1);
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->cos(); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "cos", "    cos(): datamunge.Expr\n", 2);
+    });
+}
+int rosetta_lua_276(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::algebra::Expr>(L, 1)) rosetta_lua::fail("Expr.exp: expected a Expr object as self; call it as object:exp(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    auto* native = rosetta_lua::native<datamunge::algebra::Expr>(L, 1);
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->exp(); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "exp", "    exp(): datamunge.Expr\n", 2);
+    });
+}
+int rosetta_lua_277(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::algebra::Expr>(L, 1)) rosetta_lua::fail("Expr.log: expected a Expr object as self; call it as object:log(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    auto* native = rosetta_lua::native<datamunge::algebra::Expr>(L, 1);
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->log(); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "log", "    log(): datamunge.Expr\n", 2);
+    });
+}
+int rosetta_lua_278(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::algebra::Expr>(L, 1)) rosetta_lua::fail("Expr.differentiate: expected a Expr object as self; call it as object:differentiate(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 1); (void)n;
+                if (raw >= 1 && given <= 1) {
+                    auto* native = rosetta_lua::native<datamunge::algebra::Expr>(L, 1);
+                    if (n == 1) {
+                        rosetta_lua::converting() = "argument 'var'";
+                        rosetta_lua::Param<const std::__cxx11::basic_string<char> &> p0(L, 2);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->differentiate(p0.get()); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "differentiate", "    differentiate(var: string): datamunge.Expr\n", 2);
+    });
+}
+int rosetta_lua_279(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::algebra::Expr>(L, 1)) rosetta_lua::fail("Expr.integrate: expected a Expr object as self; call it as object:integrate(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 1); (void)n;
+                if (raw >= 1 && given <= 1) {
+                    auto* native = rosetta_lua::native<datamunge::algebra::Expr>(L, 1);
+                    if (n == 1) {
+                        rosetta_lua::converting() = "argument 'var'";
+                        rosetta_lua::Param<const std::__cxx11::basic_string<char> &> p0(L, 2);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->integrate(p0.get()); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "integrate", "    integrate(var: string): datamunge.Expr\n", 2);
+    });
+}
+int rosetta_lua_280(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::algebra::Expr>(L, 1)) rosetta_lua::fail("Expr.simplify: expected a Expr object as self; call it as object:simplify(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    auto* native = rosetta_lua::native<datamunge::algebra::Expr>(L, 1);
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->simplify(); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "simplify", "    simplify(): datamunge.Expr\n", 2);
+    });
+}
+int rosetta_lua_281(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::algebra::Expr>(L, 1)) rosetta_lua::fail("Expr.evaluate: expected a Expr object as self; call it as object:evaluate(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 2); (void)n;
+                if (raw >= 2 && given <= 2) {
+                    auto* native = rosetta_lua::native<datamunge::algebra::Expr>(L, 1);
+                    if (n == 2) {
+                        rosetta_lua::converting() = "argument 'names'";
+                        rosetta_lua::Param<const std::vector<std::__cxx11::basic_string<char>> &> p0(L, 2);
+                        rosetta_lua::converting() = "argument 'values'";
+                        rosetta_lua::Param<const std::vector<double> &> p1(L, 3);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->evaluate(p0.get(), p1.get()); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "evaluate", "    evaluate(names: string[], values: number[]): number\n", 2);
+    });
+}
+int rosetta_lua_282(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::algebra::Expr>(L, 1)) rosetta_lua::fail("Expr.to_string: expected a Expr object as self; call it as object:to_string(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    auto* native = rosetta_lua::native<datamunge::algebra::Expr>(L, 1);
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->to_string(); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "to_string", "    to_string(): string\n", 2);
+    });
+}
+int rosetta_lua_283(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::algebra::Expr>(L, 1)) rosetta_lua::fail("Expr.to_tex: expected a Expr object as self; call it as object:to_tex(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 1) {
+                    rosetta_lua::converting() = "self";
+                    rosetta_lua::Param<const datamunge::algebra::Expr &> self_param(L, 1);
+                    rosetta_lua::converting() = nullptr;
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::lua_bindings::expr_to_tex(self_param.get()); }, 1, rosetta_lua::Return::automatic);
+                    }
+                    if (n == 1) {
+                        rosetta_lua::converting() = "argument 'precision'";
+                        rosetta_lua::Param<int> p0(L, 2);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::lua_bindings::expr_to_tex(self_param.get(), p0.get()); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "to_tex", "    to_tex(precision\?: integer): string\n", 2);
+    });
+}
+int rosetta_lua_284(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
+        const int top = lua_gettop(L);
+        for (int pass = 0; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    if (n == 0) {
+                        rosetta_lua::push_pointer(L, new datamunge::algebra::Expr(), &rosetta_lua::Info<datamunge::algebra::Expr>::value, rosetta_lua::Ownership::owned, 0);
+                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
+                        return 1;
+                    }
+                }
+            }
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 1); (void)n;
+                if (raw >= 1 && given <= 1
+                    && (n <= 0 || rosetta_lua::Param<double>::check(L, 2, strict))) {
+                    if (n == 1) {
+                        rosetta_lua::converting() = "argument 'value'";
+                        rosetta_lua::Param<double> p0(L, 2);
+                        rosetta_lua::converting() = nullptr;
+                        rosetta_lua::push_pointer(L, new datamunge::algebra::Expr(p0.get()), &rosetta_lua::Info<datamunge::algebra::Expr>::value, rosetta_lua::Ownership::owned, 0);
+                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
+                        return 1;
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "Expr", "    Expr()\n    Expr(value: number)\n", 2);
+    });
+}
+int rosetta_lua_325(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::algebra::SquareFreeFactor>(L, 1);
+        rosetta_lua::result<decltype((native->factor))>(L, native->factor, 1, rosetta_lua::Return::automatic);
         return 1;
     });
 }
-int rosetta_lua_427(lua_State* L) {
+int rosetta_lua_326(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::ImportanceSamplingResult>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->samples)>>;
+        auto* native = rosetta_lua::native<datamunge::algebra::SquareFreeFactor>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->factor)>>;
         if constexpr (rosetta_lua::bound_v<F>) {
             // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->samples) return 0;
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->factor) return 0;
         }
-        rosetta_lua::converting() = "field 'samples'";
+        rosetta_lua::converting() = "field 'factor'";
         rosetta_lua::Param<const F&> converted(L, 2);
         rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->samples, converted.get());
+        rosetta_lua::assign_field(native->factor, converted.get());
         return 0;
     });
 }
-int rosetta_lua_428(lua_State* L) {
+int rosetta_lua_327(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::ImportanceSamplingResult>(L, 1);
-        rosetta_lua::result<decltype((native->normalized_weights))>(L, native->normalized_weights, 1, rosetta_lua::Return::automatic);
+        auto* native = rosetta_lua::native<datamunge::algebra::SquareFreeFactor>(L, 1);
+        rosetta_lua::result<decltype((native->multiplicity))>(L, native->multiplicity, 1, rosetta_lua::Return::automatic);
         return 1;
     });
 }
-int rosetta_lua_429(lua_State* L) {
+int rosetta_lua_328(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::ImportanceSamplingResult>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->normalized_weights)>>;
+        auto* native = rosetta_lua::native<datamunge::algebra::SquareFreeFactor>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->multiplicity)>>;
         if constexpr (rosetta_lua::bound_v<F>) {
             // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->normalized_weights) return 0;
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->multiplicity) return 0;
         }
-        rosetta_lua::converting() = "field 'normalized_weights'";
+        rosetta_lua::converting() = "field 'multiplicity'";
         rosetta_lua::Param<const F&> converted(L, 2);
         rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->normalized_weights, converted.get());
+        rosetta_lua::assign_field(native->multiplicity, converted.get());
         return 0;
     });
 }
-int rosetta_lua_430(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::ImportanceSamplingResult>(L, 1);
-        rosetta_lua::result<decltype((native->effective_sample_size))>(L, native->effective_sample_size, 1, rosetta_lua::Return::automatic);
-        return 1;
-    });
-}
-int rosetta_lua_431(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::ImportanceSamplingResult>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->effective_sample_size)>>;
-        if constexpr (rosetta_lua::bound_v<F>) {
-            // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->effective_sample_size) return 0;
-        }
-        rosetta_lua::converting() = "field 'effective_sample_size'";
-        rosetta_lua::Param<const F&> converted(L, 2);
-        rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->effective_sample_size, converted.get());
-        return 0;
-    });
-}
-int rosetta_lua_432(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::ImportanceSamplingResult>(L, 1);
-        rosetta_lua::result<decltype((native->log_evidence))>(L, native->log_evidence, 1, rosetta_lua::Return::automatic);
-        return 1;
-    });
-}
-int rosetta_lua_433(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::ImportanceSamplingResult>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->log_evidence)>>;
-        if constexpr (rosetta_lua::bound_v<F>) {
-            // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->log_evidence) return 0;
-        }
-        rosetta_lua::converting() = "field 'log_evidence'";
-        rosetta_lua::Param<const F&> converted(L, 2);
-        rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->log_evidence, converted.get());
-        return 0;
-    });
-}
-int rosetta_lua_434(lua_State* L) {
+int rosetta_lua_329(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
         const int top = lua_gettop(L);
@@ -2109,194 +2471,197 @@ int rosetta_lua_434(lua_State* L) {
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
                     if (n == 0) {
-                        rosetta_lua::push_pointer(L, new datamunge::bayes::ImportanceSamplingResult(), &rosetta_lua::Info<datamunge::bayes::ImportanceSamplingResult>::value, rosetta_lua::Ownership::owned, 0);
+                        rosetta_lua::push_pointer(L, new datamunge::algebra::SquareFreeFactor(), &rosetta_lua::Info<datamunge::algebra::SquareFreeFactor>::value, rosetta_lua::Ownership::owned, 0);
                         if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
                         return 1;
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "ImportanceSamplingResult", "    ImportanceSamplingResult()\n", 2);
+        rosetta_lua::no_overload(L, "SquareFreeFactor", "    SquareFreeFactor()\n", 2);
     });
 }
-int rosetta_lua_463(lua_State* L) {
+int rosetta_lua_373(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::NUTSResult>(L, 1);
-        rosetta_lua::result<decltype((native->samples))>(L, native->samples, 1, rosetta_lua::Return::automatic);
-        return 1;
-    });
-}
-int rosetta_lua_464(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::NUTSResult>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->samples)>>;
-        if constexpr (rosetta_lua::bound_v<F>) {
-            // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->samples) return 0;
+        if (!rosetta_lua::is_instance<datamunge::optim::DifferentiableFunction>(L, 1)) rosetta_lua::fail("DifferentiableFunction.gradient: expected a DifferentiableFunction object as self; call it as object:gradient(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 1); (void)n;
+                if (raw >= 1 && given <= 1) {
+                    auto* native = rosetta_lua::native<datamunge::optim::DifferentiableFunction>(L, 1);
+                    if (n == 1) {
+                        rosetta_lua::converting() = "argument 'coordinates'";
+                        rosetta_lua::Param<const std::vector<double> &> p0(L, 2);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { if (rosetta_lua::is_director(L, 1)) { rosetta_lua::pure_virtual("datamunge::optim::DifferentiableFunction::gradient"); } return native->gradient(p0.get()); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
         }
-        rosetta_lua::converting() = "field 'samples'";
-        rosetta_lua::Param<const F&> converted(L, 2);
-        rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->samples, converted.get());
-        return 0;
+        rosetta_lua::no_overload(L, "gradient", "    gradient(coordinates: number[]): number[]\n", 2);
     });
 }
-int rosetta_lua_465(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::NUTSResult>(L, 1);
-        rosetta_lua::result<decltype((native->accept_rate))>(L, native->accept_rate, 1, rosetta_lua::Return::automatic);
-        return 1;
-    });
-}
-int rosetta_lua_466(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::NUTSResult>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->accept_rate)>>;
-        if constexpr (rosetta_lua::bound_v<F>) {
-            // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->accept_rate) return 0;
+struct rosetta_director_datamunge__optim__DifferentiableFunction final : datamunge::optim::DifferentiableFunction, rosetta_lua::Director {
+    template<class... A> explicit rosetta_director_datamunge__optim__DifferentiableFunction(A&&... arguments) : datamunge::optim::DifferentiableFunction(std::forward<A>(arguments)...) {}
+    std::vector<double> gradient(const std::vector<double> & a0) override {
+        if (rosetta_has_self()) {
+            lua_State* L = rosetta_thread();
+            if (rosetta_override(L, "gradient"))
+                return rosetta_lua::invoke_override<std::vector<double>, const std::vector<double> &>(L, a0);
         }
-        rosetta_lua::converting() = "field 'accept_rate'";
-        rosetta_lua::Param<const F&> converted(L, 2);
-        rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->accept_rate, converted.get());
-        return 0;
-    });
-}
-int rosetta_lua_467(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::NUTSResult>(L, 1);
-        rosetta_lua::result<decltype((native->final_step_size))>(L, native->final_step_size, 1, rosetta_lua::Return::automatic);
-        return 1;
-    });
-}
-int rosetta_lua_468(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::NUTSResult>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->final_step_size)>>;
-        if constexpr (rosetta_lua::bound_v<F>) {
-            // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->final_step_size) return 0;
+        rosetta_lua::pure_virtual("datamunge::optim::DifferentiableFunction::gradient");
+    }
+    double evaluate(const std::vector<double> & a0) override {
+        if (rosetta_has_self()) {
+            lua_State* L = rosetta_thread();
+            if (rosetta_override(L, "evaluate"))
+                return rosetta_lua::invoke_override<double, const std::vector<double> &>(L, a0);
         }
-        rosetta_lua::converting() = "field 'final_step_size'";
-        rosetta_lua::Param<const F&> converted(L, 2);
-        rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->final_step_size, converted.get());
-        return 0;
-    });
-}
-int rosetta_lua_469(lua_State* L) {
+        rosetta_lua::pure_virtual("datamunge::optim::DifferentiableFunction::evaluate");
+    }
+};
+int rosetta_lua_374(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::NUTSResult>(L, 1);
-        rosetta_lua::result<decltype((native->num_divergences))>(L, native->num_divergences, 1, rosetta_lua::Return::automatic);
-        return 1;
-    });
-}
-int rosetta_lua_470(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::NUTSResult>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->num_divergences)>>;
-        if constexpr (rosetta_lua::bound_v<F>) {
-            // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->num_divergences) return 0;
+        const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    if (n == 0) {
+                        if (subclass) {
+                            auto* created = new rosetta_director_datamunge__optim__DifferentiableFunction();
+                            rosetta_lua::push_pointer(L, static_cast<datamunge::optim::DifferentiableFunction*>(created), &rosetta_lua::Info<datamunge::optim::DifferentiableFunction>::value, rosetta_lua::Ownership::owned, 0);
+                            rosetta_lua::adopt_instance(L, -1, 1, created);
+                            return 1;
+                        }
+                        rosetta_lua::fail("DifferentiableFunction is abstract; implement it in Lua with DifferentiableFunction:extend{...}");
+                    }
+                }
+            }
         }
-        rosetta_lua::converting() = "field 'num_divergences'";
-        rosetta_lua::Param<const F&> converted(L, 2);
-        rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->num_divergences, converted.get());
-        return 0;
-    });
-}
-int rosetta_lua_471(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::NUTSResult>(L, 1);
-        rosetta_lua::result<decltype((native->divergent))>(L, native->divergent, 1, rosetta_lua::Return::automatic);
-        return 1;
-    });
-}
-int rosetta_lua_472(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::NUTSResult>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->divergent)>>;
-        if constexpr (rosetta_lua::bound_v<F>) {
-            // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->divergent) return 0;
-        }
-        rosetta_lua::converting() = "field 'divergent'";
-        rosetta_lua::Param<const F&> converted(L, 2);
-        rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->divergent, converted.get());
-        return 0;
-    });
-}
-int rosetta_lua_473(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::NUTSResult>(L, 1);
-        rosetta_lua::result<decltype((native->tree_depth))>(L, native->tree_depth, 1, rosetta_lua::Return::automatic);
-        return 1;
-    });
-}
-int rosetta_lua_474(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::NUTSResult>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->tree_depth)>>;
-        if constexpr (rosetta_lua::bound_v<F>) {
-            // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->tree_depth) return 0;
-        }
-        rosetta_lua::converting() = "field 'tree_depth'";
-        rosetta_lua::Param<const F&> converted(L, 2);
-        rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->tree_depth, converted.get());
-        return 0;
-    });
-}
-int rosetta_lua_475(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::NUTSResult>(L, 1);
-        rosetta_lua::result<decltype((native->n_leapfrog))>(L, native->n_leapfrog, 1, rosetta_lua::Return::automatic);
-        return 1;
-    });
-}
-int rosetta_lua_476(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::NUTSResult>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->n_leapfrog)>>;
-        if constexpr (rosetta_lua::bound_v<F>) {
-            // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->n_leapfrog) return 0;
-        }
-        rosetta_lua::converting() = "field 'n_leapfrog'";
-        rosetta_lua::Param<const F&> converted(L, 2);
-        rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->n_leapfrog, converted.get());
-        return 0;
-    });
-}
-int rosetta_lua_477(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::NUTSResult>(L, 1);
-        rosetta_lua::result<decltype((native->energy))>(L, native->energy, 1, rosetta_lua::Return::automatic);
-        return 1;
-    });
-}
-int rosetta_lua_478(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::NUTSResult>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->energy)>>;
-        if constexpr (rosetta_lua::bound_v<F>) {
-            // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->energy) return 0;
-        }
-        rosetta_lua::converting() = "field 'energy'";
-        rosetta_lua::Param<const F&> converted(L, 2);
-        rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->energy, converted.get());
-        return 0;
+        rosetta_lua::no_overload(L, "DifferentiableFunction", "    DifferentiableFunction()\n", 2);
     });
 }
 int rosetta_lua_479(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::graphics::ABLine>(L, 1);
+        rosetta_lua::result<decltype((native->vertical))>(L, native->vertical, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_480(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::graphics::ABLine>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->vertical)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->vertical) return 0;
+        }
+        rosetta_lua::converting() = "field 'vertical'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->vertical, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_481(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::graphics::ABLine>(L, 1);
+        rosetta_lua::result<decltype((native->value))>(L, native->value, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_482(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::graphics::ABLine>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->value)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->value) return 0;
+        }
+        rosetta_lua::converting() = "field 'value'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->value, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_483(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::graphics::ABLine>(L, 1);
+        rosetta_lua::result<decltype((native->slope))>(L, native->slope, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_484(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::graphics::ABLine>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->slope)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->slope) return 0;
+        }
+        rosetta_lua::converting() = "field 'slope'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->slope, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_485(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::graphics::ABLine>(L, 1);
+        rosetta_lua::result<decltype((native->color))>(L, native->color, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_486(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::graphics::ABLine>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->color)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->color) return 0;
+        }
+        rosetta_lua::converting() = "field 'color'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->color, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_487(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::graphics::ABLine>(L, 1);
+        rosetta_lua::result<decltype((native->stroke_width))>(L, native->stroke_width, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_488(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::graphics::ABLine>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->stroke_width)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->stroke_width) return 0;
+        }
+        rosetta_lua::converting() = "field 'stroke_width'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->stroke_width, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_489(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
         const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -2307,105 +2672,83 @@ int rosetta_lua_479(lua_State* L) {
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
                     if (n == 0) {
-                        rosetta_lua::push_pointer(L, new datamunge::bayes::NUTSResult(), &rosetta_lua::Info<datamunge::bayes::NUTSResult>::value, rosetta_lua::Ownership::owned, 0);
+                        rosetta_lua::push_pointer(L, new datamunge::graphics::ABLine(), &rosetta_lua::Info<datamunge::graphics::ABLine>::value, rosetta_lua::Ownership::owned, 0);
                         if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
                         return 1;
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "NUTSResult", "    NUTSResult()\n", 2);
+        rosetta_lua::no_overload(L, "ABLine", "    ABLine()\n", 2);
     });
 }
-int rosetta_lua_496(lua_State* L) {
+int rosetta_lua_717(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::RWMResult>(L, 1);
-        rosetta_lua::result<decltype((native->samples))>(L, native->samples, 1, rosetta_lua::Return::automatic);
+        auto* native = rosetta_lua::native<datamunge::bayes::HMCProposal>(L, 1);
+        rosetta_lua::result<decltype((native->position))>(L, native->position, 1, rosetta_lua::Return::automatic);
         return 1;
     });
 }
-int rosetta_lua_497(lua_State* L) {
+int rosetta_lua_718(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::RWMResult>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->samples)>>;
+        auto* native = rosetta_lua::native<datamunge::bayes::HMCProposal>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->position)>>;
         if constexpr (rosetta_lua::bound_v<F>) {
             // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->samples) return 0;
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->position) return 0;
         }
-        rosetta_lua::converting() = "field 'samples'";
+        rosetta_lua::converting() = "field 'position'";
         rosetta_lua::Param<const F&> converted(L, 2);
         rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->samples, converted.get());
+        rosetta_lua::assign_field(native->position, converted.get());
         return 0;
     });
 }
-int rosetta_lua_498(lua_State* L) {
+int rosetta_lua_719(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::RWMResult>(L, 1);
-        rosetta_lua::result<decltype((native->accept_rate))>(L, native->accept_rate, 1, rosetta_lua::Return::automatic);
+        auto* native = rosetta_lua::native<datamunge::bayes::HMCProposal>(L, 1);
+        rosetta_lua::result<decltype((native->momentum))>(L, native->momentum, 1, rosetta_lua::Return::automatic);
         return 1;
     });
 }
-int rosetta_lua_499(lua_State* L) {
+int rosetta_lua_720(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::RWMResult>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->accept_rate)>>;
+        auto* native = rosetta_lua::native<datamunge::bayes::HMCProposal>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->momentum)>>;
         if constexpr (rosetta_lua::bound_v<F>) {
             // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->accept_rate) return 0;
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->momentum) return 0;
         }
-        rosetta_lua::converting() = "field 'accept_rate'";
+        rosetta_lua::converting() = "field 'momentum'";
         rosetta_lua::Param<const F&> converted(L, 2);
         rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->accept_rate, converted.get());
+        rosetta_lua::assign_field(native->momentum, converted.get());
         return 0;
     });
 }
-int rosetta_lua_500(lua_State* L) {
+int rosetta_lua_721(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::RWMResult>(L, 1);
-        rosetta_lua::result<decltype((native->final_step_size))>(L, native->final_step_size, 1, rosetta_lua::Return::automatic);
+        auto* native = rosetta_lua::native<datamunge::bayes::HMCProposal>(L, 1);
+        rosetta_lua::result<decltype((native->energy_change))>(L, native->energy_change, 1, rosetta_lua::Return::automatic);
         return 1;
     });
 }
-int rosetta_lua_501(lua_State* L) {
+int rosetta_lua_722(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::RWMResult>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->final_step_size)>>;
+        auto* native = rosetta_lua::native<datamunge::bayes::HMCProposal>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->energy_change)>>;
         if constexpr (rosetta_lua::bound_v<F>) {
             // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->final_step_size) return 0;
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->energy_change) return 0;
         }
-        rosetta_lua::converting() = "field 'final_step_size'";
+        rosetta_lua::converting() = "field 'energy_change'";
         rosetta_lua::Param<const F&> converted(L, 2);
         rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->final_step_size, converted.get());
+        rosetta_lua::assign_field(native->energy_change, converted.get());
         return 0;
     });
 }
-int rosetta_lua_502(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::RWMResult>(L, 1);
-        rosetta_lua::result<decltype((native->proposal_covariance))>(L, native->proposal_covariance, 1, rosetta_lua::Return::automatic);
-        return 1;
-    });
-}
-int rosetta_lua_503(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::bayes::RWMResult>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->proposal_covariance)>>;
-        if constexpr (rosetta_lua::bound_v<F>) {
-            // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->proposal_covariance) return 0;
-        }
-        rosetta_lua::converting() = "field 'proposal_covariance'";
-        rosetta_lua::Param<const F&> converted(L, 2);
-        rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->proposal_covariance, converted.get());
-        return 0;
-    });
-}
-int rosetta_lua_504(lua_State* L) {
+int rosetta_lua_723(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
         const int top = lua_gettop(L);
@@ -2417,19 +2760,85 @@ int rosetta_lua_504(lua_State* L) {
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
                     if (n == 0) {
-                        rosetta_lua::push_pointer(L, new datamunge::bayes::RWMResult(), &rosetta_lua::Info<datamunge::bayes::RWMResult>::value, rosetta_lua::Ownership::owned, 0);
+                        rosetta_lua::push_pointer(L, new datamunge::bayes::HMCProposal(), &rosetta_lua::Info<datamunge::bayes::HMCProposal>::value, rosetta_lua::Ownership::owned, 0);
                         if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
                         return 1;
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "RWMResult", "    RWMResult()\n", 2);
+        rosetta_lua::no_overload(L, "HMCProposal", "    HMCProposal()\n", 2);
     });
 }
-int rosetta_lua_517(lua_State* L) {
+int rosetta_lua_795(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::image::Image>(L, 1)) rosetta_lua::fail("Image.width: expected a Image object as self; call it as object:width(...)");
+        auto* native = rosetta_lua::native<datamunge::image::HSV>(L, 1);
+        rosetta_lua::result<decltype((native->h))>(L, native->h, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_796(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::image::HSV>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->h)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->h) return 0;
+        }
+        rosetta_lua::converting() = "field 'h'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->h, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_797(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::image::HSV>(L, 1);
+        rosetta_lua::result<decltype((native->s))>(L, native->s, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_798(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::image::HSV>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->s)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->s) return 0;
+        }
+        rosetta_lua::converting() = "field 's'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->s, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_799(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::image::HSV>(L, 1);
+        rosetta_lua::result<decltype((native->v))>(L, native->v, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_800(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::image::HSV>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->v)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->v) return 0;
+        }
+        rosetta_lua::converting() = "field 'v'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->v, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_801(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2438,19 +2847,108 @@ int rosetta_lua_517(lua_State* L) {
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::image::Image>(L, 1);
                     if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->width(); }, 1, rosetta_lua::Return::automatic);
+                        rosetta_lua::push_pointer(L, new datamunge::image::HSV(), &rosetta_lua::Info<datamunge::image::HSV>::value, rosetta_lua::Ownership::owned, 0);
+                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
+                        return 1;
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "width", "    width(): integer\n", 2);
+        rosetta_lua::no_overload(L, "HSV", "    HSV()\n", 2);
     });
 }
-int rosetta_lua_518(lua_State* L) {
+int rosetta_lua_802(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::image::Image>(L, 1)) rosetta_lua::fail("Image.height: expected a Image object as self; call it as object:height(...)");
+        auto* native = rosetta_lua::native<datamunge::cv::KeyPoint>(L, 1);
+        rosetta_lua::result<decltype((native->x))>(L, native->x, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_803(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::cv::KeyPoint>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->x)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->x) return 0;
+        }
+        rosetta_lua::converting() = "field 'x'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->x, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_804(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::cv::KeyPoint>(L, 1);
+        rosetta_lua::result<decltype((native->y))>(L, native->y, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_805(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::cv::KeyPoint>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->y)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->y) return 0;
+        }
+        rosetta_lua::converting() = "field 'y'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->y, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_806(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::cv::KeyPoint>(L, 1);
+        rosetta_lua::result<decltype((native->scale))>(L, native->scale, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_807(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::cv::KeyPoint>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->scale)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->scale) return 0;
+        }
+        rosetta_lua::converting() = "field 'scale'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->scale, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_808(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::cv::KeyPoint>(L, 1);
+        rosetta_lua::result<decltype((native->response))>(L, native->response, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_809(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::cv::KeyPoint>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->response)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->response) return 0;
+        }
+        rosetta_lua::converting() = "field 'response'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->response, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_810(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2459,19 +2957,20 @@ int rosetta_lua_518(lua_State* L) {
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::image::Image>(L, 1);
                     if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->height(); }, 1, rosetta_lua::Return::automatic);
+                        rosetta_lua::push_pointer(L, new datamunge::cv::KeyPoint(), &rosetta_lua::Info<datamunge::cv::KeyPoint>::value, rosetta_lua::Ownership::owned, 0);
+                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
+                        return 1;
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "height", "    height(): integer\n", 2);
+        rosetta_lua::no_overload(L, "KeyPoint", "    KeyPoint()\n", 2);
     });
 }
-int rosetta_lua_519(lua_State* L) {
+int rosetta_lua_1015(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::image::Image>(L, 1)) rosetta_lua::fail("Image.mode: expected a Image object as self; call it as object:mode(...)");
+        if (!rosetta_lua::is_instance<datamunge::fem::FEM2DResult>(L, 1)) rosetta_lua::fail("FEM2DResult.size: expected a FEM2DResult object as self; call it as object:size(...)");
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2480,128 +2979,19 @@ int rosetta_lua_519(lua_State* L) {
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::image::Image>(L, 1);
+                    auto* native = rosetta_lua::native<datamunge::fem::FEM2DResult>(L, 1);
                     if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->mode(); }, 1, rosetta_lua::Return::automatic);
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->size(); }, 1, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "mode", "    mode(): datamunge.ImageMode\n", 2);
+        rosetta_lua::no_overload(L, "size", "    size(): integer\n", 2);
     });
 }
-int rosetta_lua_520(lua_State* L) {
+int rosetta_lua_1016(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::image::Image>(L, 1)) rosetta_lua::fail("Image.channels: expected a Image object as self; call it as object:channels(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::image::Image>(L, 1);
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->channels(); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "channels", "    channels(): integer\n", 2);
-    });
-}
-int rosetta_lua_521(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::image::Image>(L, 1)) rosetta_lua::fail("Image.data: expected a Image object as self; call it as object:data(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 0; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0
-                    && rosetta_lua::is_instance<datamunge::image::Image>(L, 1)) {
-                    auto* native = rosetta_lua::native<datamunge::image::Image>(L, 1);
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->data(); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0
-                    && rosetta_lua::is_instance<datamunge::image::Image>(L, 1)) {
-                    auto* native = rosetta_lua::native<datamunge::image::Image>(L, 1);
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->data(); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "data", "    data(): integer[]\n    data(): integer[]\n", 2);
-    });
-}
-int rosetta_lua_522(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::image::Image>(L, 1)) rosetta_lua::fail("Image.get_pixel: expected a Image object as self; call it as object:get_pixel(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 2); (void)n;
-                if (raw >= 2 && given <= 2) {
-                    auto* native = rosetta_lua::native<datamunge::image::Image>(L, 1);
-                    if (n == 2) {
-                        rosetta_lua::converting() = "argument 'x'";
-                        rosetta_lua::Param<int> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'y'";
-                        rosetta_lua::Param<int> p1(L, 3);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->get_pixel(p0.get(), p1.get()); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "get_pixel", "    get_pixel(x: integer, y: integer): datamunge.Pixel\n", 2);
-    });
-}
-int rosetta_lua_523(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::image::Image>(L, 1)) rosetta_lua::fail("Image.set_pixel: expected a Image object as self; call it as object:set_pixel(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 3); (void)n;
-                if (raw >= 3 && given <= 3) {
-                    auto* native = rosetta_lua::native<datamunge::image::Image>(L, 1);
-                    if (n == 3) {
-                        rosetta_lua::converting() = "argument 'x'";
-                        rosetta_lua::Param<int> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'y'";
-                        rosetta_lua::Param<int> p1(L, 3);
-                        rosetta_lua::converting() = "argument 'p'";
-                        rosetta_lua::Param<const datamunge::image::Pixel &> p2(L, 4);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->set_pixel(p0.get(), p1.get(), p2.get()); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "set_pixel", "    set_pixel(x: integer, y: integer, p: datamunge.Pixel)\n", 2);
-    });
-}
-int rosetta_lua_524(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::image::Image>(L, 1)) rosetta_lua::fail("Image.fill: expected a Image object as self; call it as object:fill(...)");
+        if (!rosetta_lua::is_instance<datamunge::fem::FEM2DResult>(L, 1)) rosetta_lua::fail("FEM2DResult.node_at: expected a FEM2DResult object as self; call it as object:node_at(...)");
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2610,46 +3000,48 @@ int rosetta_lua_524(lua_State* L) {
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 1); (void)n;
                 if (raw >= 1 && given <= 1) {
-                    auto* native = rosetta_lua::native<datamunge::image::Image>(L, 1);
+                    auto* native = rosetta_lua::native<datamunge::fem::FEM2DResult>(L, 1);
                     if (n == 1) {
-                        rosetta_lua::converting() = "argument 'p'";
-                        rosetta_lua::Param<const datamunge::image::Pixel &> p0(L, 2);
+                        rosetta_lua::converting() = "argument 'index'";
+                        rosetta_lua::Param<unsigned long> p0(L, 2);
                         rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->fill(p0.get()); }, 1, rosetta_lua::Return::automatic);
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->node_at(p0.get()); }, 1, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "fill", "    fill(p: datamunge.Pixel)\n", 2);
+        rosetta_lua::no_overload(L, "node_at", "    node_at(index: integer): datamunge.Point2D\n", 2);
     });
 }
-int rosetta_lua_525(lua_State* L) {
+int rosetta_lua_1017(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::fem::FEM2DResult>(L, 1)) rosetta_lua::fail("FEM2DResult.value_at: expected a FEM2DResult object as self; call it as object:value_at(...)");
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                const int raw = top - 0;
-                int given = raw; while (given > 0 && lua_isnil(L, 0 + given)) --given;
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 1); (void)n;
                 if (raw >= 1 && given <= 1) {
+                    auto* native = rosetta_lua::native<datamunge::fem::FEM2DResult>(L, 1);
                     if (n == 1) {
-                        rosetta_lua::converting() = "argument 'mode'";
-                        rosetta_lua::Param<datamunge::image::ImageMode> p0(L, 1);
+                        rosetta_lua::converting() = "argument 'index'";
+                        rosetta_lua::Param<unsigned long> p0(L, 2);
                         rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return ::datamunge::image::Image::channel_count(p0.get()); }, 0, rosetta_lua::Return::automatic);
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->value_at(p0.get()); }, 1, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "channel_count", "    channel_count(mode: datamunge.ImageMode): integer\n", 1);
+        rosetta_lua::no_overload(L, "value_at", "    value_at(index: integer): number\n", 2);
     });
 }
-int rosetta_lua_526(lua_State* L) {
+int rosetta_lua_1018(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
         const int top = lua_gettop(L);
-        for (int pass = 0; pass < 2; ++pass) {
+        for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
                 const int raw = top - 1;
@@ -2657,193 +3049,180 @@ int rosetta_lua_526(lua_State* L) {
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
                     if (n == 0) {
-                        rosetta_lua::push_pointer(L, new datamunge::image::Image(), &rosetta_lua::Info<datamunge::image::Image>::value, rosetta_lua::Ownership::owned, 0);
-                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
-                        return 1;
-                    }
-                }
-            }
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 2); (void)n;
-                if (raw >= 2 && given <= 3
-                    && (n <= 0 || rosetta_lua::Param<int>::check(L, 2, strict))
-                    && (n <= 1 || rosetta_lua::Param<int>::check(L, 3, strict))
-                    && (n <= 2 || rosetta_lua::Param<datamunge::image::ImageMode>::check(L, 4, strict))) {
-                    if (n == 2) {
-                        rosetta_lua::converting() = "argument 'width'";
-                        rosetta_lua::Param<int> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'height'";
-                        rosetta_lua::Param<int> p1(L, 3);
-                        rosetta_lua::converting() = nullptr;
-                        rosetta_lua::push_pointer(L, new datamunge::image::Image(p0.get(), p1.get()), &rosetta_lua::Info<datamunge::image::Image>::value, rosetta_lua::Ownership::owned, 0);
-                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
-                        return 1;
-                    }
-                    if (n == 3) {
-                        rosetta_lua::converting() = "argument 'width'";
-                        rosetta_lua::Param<int> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'height'";
-                        rosetta_lua::Param<int> p1(L, 3);
-                        rosetta_lua::converting() = "argument 'mode'";
-                        rosetta_lua::Param<datamunge::image::ImageMode> p2(L, 4);
-                        rosetta_lua::converting() = nullptr;
-                        rosetta_lua::push_pointer(L, new datamunge::image::Image(p0.get(), p1.get(), p2.get()), &rosetta_lua::Info<datamunge::image::Image>::value, rosetta_lua::Ownership::owned, 0);
-                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
-                        return 1;
-                    }
-                }
-            }
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 4); (void)n;
-                if (raw >= 4 && given <= 4
-                    && (n <= 0 || rosetta_lua::Param<int>::check(L, 2, strict))
-                    && (n <= 1 || rosetta_lua::Param<int>::check(L, 3, strict))
-                    && (n <= 2 || rosetta_lua::Param<datamunge::image::ImageMode>::check(L, 4, strict))
-                    && (n <= 3 || rosetta_lua::Param<const datamunge::image::Pixel &>::check(L, 5, strict))) {
-                    if (n == 4) {
-                        rosetta_lua::converting() = "argument 'width'";
-                        rosetta_lua::Param<int> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'height'";
-                        rosetta_lua::Param<int> p1(L, 3);
-                        rosetta_lua::converting() = "argument 'mode'";
-                        rosetta_lua::Param<datamunge::image::ImageMode> p2(L, 4);
-                        rosetta_lua::converting() = "argument 'fill_color'";
-                        rosetta_lua::Param<const datamunge::image::Pixel &> p3(L, 5);
-                        rosetta_lua::converting() = nullptr;
-                        rosetta_lua::push_pointer(L, new datamunge::image::Image(p0.get(), p1.get(), p2.get(), p3.get()), &rosetta_lua::Info<datamunge::image::Image>::value, rosetta_lua::Ownership::owned, 0);
+                        rosetta_lua::push_pointer(L, new datamunge::fem::FEM2DResult(), &rosetta_lua::Info<datamunge::fem::FEM2DResult>::value, rosetta_lua::Ownership::owned, 0);
                         if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
                         return 1;
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "Image", "    Image()\n    Image(width: integer, height: integer, mode\?: datamunge.ImageMode)\n    Image(width: integer, height: integer, mode: datamunge.ImageMode, fill_color: datamunge.Pixel)\n", 2);
+        rosetta_lua::no_overload(L, "FEM2DResult", "    FEM2DResult()\n", 2);
+    });
+}
+int rosetta_lua_1106(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::geometry::BoundingBox>(L, 1);
+        rosetta_lua::result<decltype((native->min))>(L, native->min, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1107(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::geometry::BoundingBox>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->min)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->min) return 0;
+        }
+        rosetta_lua::converting() = "field 'min'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->min, converted.get());
+        return 0;
     });
 }
 int rosetta_lua_1108(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::geometry::DTWTrace>(L, 1);
-        rosetta_lua::result<decltype((native->a))>(L, native->a, 1, rosetta_lua::Return::automatic);
+        auto* native = rosetta_lua::native<datamunge::geometry::BoundingBox>(L, 1);
+        rosetta_lua::result<decltype((native->max))>(L, native->max, 1, rosetta_lua::Return::automatic);
         return 1;
     });
 }
 int rosetta_lua_1109(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::geometry::DTWTrace>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->a)>>;
+        auto* native = rosetta_lua::native<datamunge::geometry::BoundingBox>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->max)>>;
         if constexpr (rosetta_lua::bound_v<F>) {
             // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->a) return 0;
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->max) return 0;
         }
-        rosetta_lua::converting() = "field 'a'";
+        rosetta_lua::converting() = "field 'max'";
         rosetta_lua::Param<const F&> converted(L, 2);
         rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->a, converted.get());
+        rosetta_lua::assign_field(native->max, converted.get());
         return 0;
     });
 }
 int rosetta_lua_1110(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::geometry::DTWTrace>(L, 1);
-        rosetta_lua::result<decltype((native->b))>(L, native->b, 1, rosetta_lua::Return::automatic);
+        const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    if (n == 0) {
+                        rosetta_lua::push_pointer(L, new datamunge::geometry::BoundingBox(), &rosetta_lua::Info<datamunge::geometry::BoundingBox>::value, rosetta_lua::Ownership::owned, 0);
+                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
+                        return 1;
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "BoundingBox", "    BoundingBox()\n", 2);
+    });
+}
+int rosetta_lua_1236(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::geometry::KDNearestTrace>(L, 1);
+        rosetta_lua::result<decltype((native->query))>(L, native->query, 1, rosetta_lua::Return::automatic);
         return 1;
     });
 }
-int rosetta_lua_1111(lua_State* L) {
+int rosetta_lua_1237(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::geometry::DTWTrace>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->b)>>;
+        auto* native = rosetta_lua::native<datamunge::geometry::KDNearestTrace>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->query)>>;
         if constexpr (rosetta_lua::bound_v<F>) {
             // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->b) return 0;
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->query) return 0;
         }
-        rosetta_lua::converting() = "field 'b'";
+        rosetta_lua::converting() = "field 'query'";
         rosetta_lua::Param<const F&> converted(L, 2);
         rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->b, converted.get());
+        rosetta_lua::assign_field(native->query, converted.get());
         return 0;
     });
 }
-int rosetta_lua_1112(lua_State* L) {
+int rosetta_lua_1238(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::geometry::DTWTrace>(L, 1);
-        rosetta_lua::result<decltype((native->cumulative))>(L, native->cumulative, 1, rosetta_lua::Return::automatic);
+        auto* native = rosetta_lua::native<datamunge::geometry::KDNearestTrace>(L, 1);
+        rosetta_lua::result<decltype((native->point))>(L, native->point, 1, rosetta_lua::Return::automatic);
         return 1;
     });
 }
-int rosetta_lua_1113(lua_State* L) {
+int rosetta_lua_1239(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::geometry::DTWTrace>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->cumulative)>>;
+        auto* native = rosetta_lua::native<datamunge::geometry::KDNearestTrace>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->point)>>;
         if constexpr (rosetta_lua::bound_v<F>) {
             // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->cumulative) return 0;
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->point) return 0;
         }
-        rosetta_lua::converting() = "field 'cumulative'";
+        rosetta_lua::converting() = "field 'point'";
         rosetta_lua::Param<const F&> converted(L, 2);
         rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->cumulative, converted.get());
+        rosetta_lua::assign_field(native->point, converted.get());
         return 0;
     });
 }
-int rosetta_lua_1114(lua_State* L) {
+int rosetta_lua_1240(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::geometry::DTWTrace>(L, 1);
-        rosetta_lua::result<decltype((native->predecessors))>(L, native->predecessors, 1, rosetta_lua::Return::automatic);
+        auto* native = rosetta_lua::native<datamunge::geometry::KDNearestTrace>(L, 1);
+        rosetta_lua::result<decltype((native->original_index))>(L, native->original_index, 1, rosetta_lua::Return::automatic);
         return 1;
     });
 }
-int rosetta_lua_1115(lua_State* L) {
+int rosetta_lua_1241(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::geometry::DTWTrace>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->predecessors)>>;
+        auto* native = rosetta_lua::native<datamunge::geometry::KDNearestTrace>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->original_index)>>;
         if constexpr (rosetta_lua::bound_v<F>) {
             // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->predecessors) return 0;
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->original_index) return 0;
         }
-        rosetta_lua::converting() = "field 'predecessors'";
+        rosetta_lua::converting() = "field 'original_index'";
         rosetta_lua::Param<const F&> converted(L, 2);
         rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->predecessors, converted.get());
+        rosetta_lua::assign_field(native->original_index, converted.get());
         return 0;
     });
 }
-int rosetta_lua_1116(lua_State* L) {
+int rosetta_lua_1242(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::geometry::DTWTrace>(L, 1);
-        rosetta_lua::result<decltype((native->result))>(L, native->result, 1, rosetta_lua::Return::automatic);
+        auto* native = rosetta_lua::native<datamunge::geometry::KDNearestTrace>(L, 1);
+        rosetta_lua::result<decltype((native->points))>(L, native->points, 1, rosetta_lua::Return::automatic);
         return 1;
     });
 }
-int rosetta_lua_1117(lua_State* L) {
+int rosetta_lua_1243(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::geometry::DTWTrace>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->result)>>;
+        auto* native = rosetta_lua::native<datamunge::geometry::KDNearestTrace>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->points)>>;
         if constexpr (rosetta_lua::bound_v<F>) {
             // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->result) return 0;
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->points) return 0;
         }
-        rosetta_lua::converting() = "field 'result'";
+        rosetta_lua::converting() = "field 'points'";
         rosetta_lua::Param<const F&> converted(L, 2);
         rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->result, converted.get());
+        rosetta_lua::assign_field(native->points, converted.get());
         return 0;
     });
 }
-int rosetta_lua_1118(lua_State* L) {
+int rosetta_lua_1244(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::geometry::DTWTrace>(L, 1);
+        auto* native = rosetta_lua::native<datamunge::geometry::KDNearestTrace>(L, 1);
         rosetta_lua::result<decltype((native->work))>(L, native->work, 1, rosetta_lua::Return::automatic);
         return 1;
     });
 }
-int rosetta_lua_1119(lua_State* L) {
+int rosetta_lua_1245(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::geometry::DTWTrace>(L, 1);
+        auto* native = rosetta_lua::native<datamunge::geometry::KDNearestTrace>(L, 1);
         using F = std::remove_cv_t<std::remove_reference_t<decltype(native->work)>>;
         if constexpr (rosetta_lua::bound_v<F>) {
             // obj.field.x = v assigns the modified field object to itself.
@@ -2856,29 +3235,29 @@ int rosetta_lua_1119(lua_State* L) {
         return 0;
     });
 }
-int rosetta_lua_1120(lua_State* L) {
+int rosetta_lua_1246(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::geometry::DTWTrace>(L, 1);
-        rosetta_lua::result<decltype((native->captured_entries))>(L, native->captured_entries, 1, rosetta_lua::Return::automatic);
+        auto* native = rosetta_lua::native<datamunge::geometry::KDNearestTrace>(L, 1);
+        rosetta_lua::result<decltype((native->probes))>(L, native->probes, 1, rosetta_lua::Return::automatic);
         return 1;
     });
 }
-int rosetta_lua_1121(lua_State* L) {
+int rosetta_lua_1247(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::geometry::DTWTrace>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->captured_entries)>>;
+        auto* native = rosetta_lua::native<datamunge::geometry::KDNearestTrace>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->probes)>>;
         if constexpr (rosetta_lua::bound_v<F>) {
             // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->captured_entries) return 0;
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->probes) return 0;
         }
-        rosetta_lua::converting() = "field 'captured_entries'";
+        rosetta_lua::converting() = "field 'probes'";
         rosetta_lua::Param<const F&> converted(L, 2);
         rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->captured_entries, converted.get());
+        rosetta_lua::assign_field(native->probes, converted.get());
         return 0;
     });
 }
-int rosetta_lua_1122(lua_State* L) {
+int rosetta_lua_1248(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
         const int top = lua_gettop(L);
@@ -2890,468 +3269,172 @@ int rosetta_lua_1122(lua_State* L) {
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
                     if (n == 0) {
-                        rosetta_lua::push_pointer(L, new datamunge::geometry::DTWTrace(), &rosetta_lua::Info<datamunge::geometry::DTWTrace>::value, rosetta_lua::Ownership::owned, 0);
+                        rosetta_lua::push_pointer(L, new datamunge::geometry::KDNearestTrace(), &rosetta_lua::Info<datamunge::geometry::KDNearestTrace>::value, rosetta_lua::Ownership::owned, 0);
                         if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
                         return 1;
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "DTWTrace", "    DTWTrace()\n", 2);
-    });
-}
-int rosetta_lua_1123(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::geometry::KDTree2D>(L, 1)) rosetta_lua::fail("KDTree2D.empty: expected a KDTree2D object as self; call it as object:empty(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::geometry::KDTree2D>(L, 1);
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->empty(); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "empty", "    empty(): boolean\n", 2);
-    });
-}
-int rosetta_lua_1124(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::geometry::KDTree2D>(L, 1)) rosetta_lua::fail("KDTree2D.size: expected a KDTree2D object as self; call it as object:size(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::geometry::KDTree2D>(L, 1);
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->size(); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "size", "    size(): integer\n", 2);
-    });
-}
-int rosetta_lua_1125(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::geometry::KDTree2D>(L, 1)) rosetta_lua::fail("KDTree2D.nearest: expected a KDTree2D object as self; call it as object:nearest(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 1); (void)n;
-                if (raw >= 1 && given <= 1) {
-                    auto* native = rosetta_lua::native<datamunge::geometry::KDTree2D>(L, 1);
-                    if (n == 1) {
-                        rosetta_lua::converting() = "argument 'query'";
-                        rosetta_lua::Param<const datamunge::geometry::Point2D &> p0(L, 2);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->nearest(p0.get()); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "nearest", "    nearest(query: datamunge.Point2D): datamunge.Point2D\n", 2);
-    });
-}
-int rosetta_lua_1126(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::geometry::KDTree2D>(L, 1)) rosetta_lua::fail("KDTree2D.k_nearest: expected a KDTree2D object as self; call it as object:k_nearest(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 2); (void)n;
-                if (raw >= 2 && given <= 2) {
-                    auto* native = rosetta_lua::native<datamunge::geometry::KDTree2D>(L, 1);
-                    if (n == 2) {
-                        rosetta_lua::converting() = "argument 'query'";
-                        rosetta_lua::Param<const datamunge::geometry::Point2D &> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'k'";
-                        rosetta_lua::Param<unsigned long> p1(L, 3);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->k_nearest(p0.get(), p1.get()); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "k_nearest", "    k_nearest(query: datamunge.Point2D, k: integer): datamunge.Point2D[]\n", 2);
-    });
-}
-int rosetta_lua_1127(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::geometry::KDTree2D>(L, 1)) rosetta_lua::fail("KDTree2D.points_in_radius: expected a KDTree2D object as self; call it as object:points_in_radius(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 2); (void)n;
-                if (raw >= 2 && given <= 2) {
-                    auto* native = rosetta_lua::native<datamunge::geometry::KDTree2D>(L, 1);
-                    if (n == 2) {
-                        rosetta_lua::converting() = "argument 'query'";
-                        rosetta_lua::Param<const datamunge::geometry::Point2D &> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'radius'";
-                        rosetta_lua::Param<double> p1(L, 3);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->points_in_radius(p0.get(), p1.get()); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "points_in_radius", "    points_in_radius(query: datamunge.Point2D, radius: number): datamunge.Point2D[]\n", 2);
-    });
-}
-int rosetta_lua_1128(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 1); (void)n;
-                if (raw >= 1 && given <= 1) {
-                    if (n == 1) {
-                        rosetta_lua::converting() = "argument 'points'";
-                        rosetta_lua::Param<std::vector<datamunge::geometry::Point2D>> p0(L, 2);
-                        rosetta_lua::converting() = nullptr;
-                        rosetta_lua::push_pointer(L, new datamunge::geometry::KDTree2D(p0.get()), &rosetta_lua::Info<datamunge::geometry::KDTree2D>::value, rosetta_lua::Ownership::owned, 0);
-                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
-                        return 1;
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "KDTree2D", "    KDTree2D(points: datamunge.Point2D[])\n", 2);
-    });
-}
-int rosetta_lua_1150(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::geometry::VoronoiDiagram>(L, 1);
-        rosetta_lua::result<decltype((native->vertices))>(L, native->vertices, 1, rosetta_lua::Return::automatic);
-        return 1;
-    });
-}
-int rosetta_lua_1151(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::geometry::VoronoiDiagram>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->vertices)>>;
-        if constexpr (rosetta_lua::bound_v<F>) {
-            // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->vertices) return 0;
-        }
-        rosetta_lua::converting() = "field 'vertices'";
-        rosetta_lua::Param<const F&> converted(L, 2);
-        rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->vertices, converted.get());
-        return 0;
-    });
-}
-int rosetta_lua_1152(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::geometry::VoronoiDiagram>(L, 1);
-        rosetta_lua::result<decltype((native->cells))>(L, native->cells, 1, rosetta_lua::Return::automatic);
-        return 1;
-    });
-}
-int rosetta_lua_1153(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::geometry::VoronoiDiagram>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->cells)>>;
-        if constexpr (rosetta_lua::bound_v<F>) {
-            // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->cells) return 0;
-        }
-        rosetta_lua::converting() = "field 'cells'";
-        rosetta_lua::Param<const F&> converted(L, 2);
-        rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->cells, converted.get());
-        return 0;
-    });
-}
-int rosetta_lua_1154(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0) {
-                    if (n == 0) {
-                        rosetta_lua::push_pointer(L, new datamunge::geometry::VoronoiDiagram(), &rosetta_lua::Info<datamunge::geometry::VoronoiDiagram>::value, rosetta_lua::Ownership::owned, 0);
-                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
-                        return 1;
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "VoronoiDiagram", "    VoronoiDiagram()\n", 2);
-    });
-}
-int rosetta_lua_1189(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::ode::ODESolver>(L, 1)) rosetta_lua::fail("ODESolver.solve: expected a ODESolver object as self; call it as object:solve(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 4); (void)n;
-                if (raw >= 4 && given <= 4) {
-                    auto* native = rosetta_lua::native<datamunge::ode::ODESolver>(L, 1);
-                    if (n == 4) {
-                        rosetta_lua::converting() = "argument 'rhs'";
-                        rosetta_lua::Param<datamunge::ode::RHS &> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'y0'";
-                        rosetta_lua::Param<const std::vector<double> &> p1(L, 3);
-                        rosetta_lua::converting() = "argument 't_start'";
-                        rosetta_lua::Param<double> p2(L, 4);
-                        rosetta_lua::converting() = "argument 't_end'";
-                        rosetta_lua::Param<double> p3(L, 5);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->solve(p0.get(), p1.get(), p2.get(), p3.get()); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "solve", "    solve(rhs: datamunge.RHS, y0: number[], t_start: number, t_end: number): datamunge.ODESolution\n", 2);
-    });
-}
-int rosetta_lua_1190(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::ode::ODESolver>(L, 1)) rosetta_lua::fail("ODESolver.solve_builtin: expected a ODESolver object as self; call it as object:solve_builtin(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 5); (void)n;
-                if (raw >= 5 && given <= 5) {
-                    auto* native = rosetta_lua::native<datamunge::ode::ODESolver>(L, 1);
-                    if (n == 5) {
-                        rosetta_lua::converting() = "argument 'system'";
-                        rosetta_lua::Param<const std::__cxx11::basic_string<char> &> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'params'";
-                        rosetta_lua::Param<const std::vector<double> &> p1(L, 3);
-                        rosetta_lua::converting() = "argument 'y0'";
-                        rosetta_lua::Param<const std::vector<double> &> p2(L, 4);
-                        rosetta_lua::converting() = "argument 't_start'";
-                        rosetta_lua::Param<double> p3(L, 5);
-                        rosetta_lua::converting() = "argument 't_end'";
-                        rosetta_lua::Param<double> p4(L, 6);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->solve_builtin(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "solve_builtin", "    solve_builtin(system: string, params: number[], y0: number[], t_start: number, t_end: number): datamunge.ODESolution\n", 2);
-    });
-}
-int rosetta_lua_1191(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::ode::ODESolver>(L, 1)) rosetta_lua::fail("ODESolver.options: expected a ODESolver object as self; call it as object:options(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::ode::ODESolver>(L, 1);
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->options(); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "options", "    options(): datamunge.ODEOptions\n", 2);
-    });
-}
-int rosetta_lua_1192(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 1) {
-                    if (n == 0) {
-                        rosetta_lua::push_pointer(L, new datamunge::ode::ODESolver(), &rosetta_lua::Info<datamunge::ode::ODESolver>::value, rosetta_lua::Ownership::owned, 0);
-                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
-                        return 1;
-                    }
-                    if (n == 1) {
-                        rosetta_lua::converting() = "argument 'options'";
-                        rosetta_lua::Param<datamunge::ode::ODEOptions> p0(L, 2);
-                        rosetta_lua::converting() = nullptr;
-                        rosetta_lua::push_pointer(L, new datamunge::ode::ODESolver(p0.get()), &rosetta_lua::Info<datamunge::ode::ODESolver>::value, rosetta_lua::Ownership::owned, 0);
-                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
-                        return 1;
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "ODESolver", "    ODESolver(options\?: datamunge.ODEOptions)\n", 2);
-    });
-}
-int rosetta_lua_1236(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::optim::AdaGrad>(L, 1)) rosetta_lua::fail("AdaGrad.optimize: expected a AdaGrad object as self; call it as object:optimize(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 2); (void)n;
-                if (raw >= 2 && given <= 2) {
-                    auto* native = rosetta_lua::native<datamunge::optim::AdaGrad>(L, 1);
-                    if (n == 2) {
-                        rosetta_lua::converting() = "argument 'function'";
-                        rosetta_lua::Param<datamunge::optim::DifferentiableFunction &> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'coordinates'";
-                        rosetta_lua::Param<std::vector<double> &> p1(L, 3);
-                        rosetta_lua::converting() = nullptr;
-                        const int results = rosetta_lua::call(L, [&]() -> decltype(auto) { return native->optimize(p0.get(), p1.get()); }, 1, rosetta_lua::Return::automatic);
-                        p1.writeback(L, 3);
-                        return results;
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "optimize", "    optimize(function: datamunge.DifferentiableFunction, coordinates: number[]): number\n", 2);
-    });
-}
-int rosetta_lua_1237(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::optim::AdaGrad>(L, 1)) rosetta_lua::fail("AdaGrad.options: expected a AdaGrad object as self; call it as object:options(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::optim::AdaGrad>(L, 1);
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->options(); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "options", "    options(): datamunge.AdaGradOptions\n", 2);
-    });
-}
-int rosetta_lua_1238(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 1) {
-                    if (n == 0) {
-                        rosetta_lua::push_pointer(L, new datamunge::optim::AdaGrad(), &rosetta_lua::Info<datamunge::optim::AdaGrad>::value, rosetta_lua::Ownership::owned, 0);
-                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
-                        return 1;
-                    }
-                    if (n == 1) {
-                        rosetta_lua::converting() = "argument 'options'";
-                        rosetta_lua::Param<datamunge::optim::AdaGradOptions> p0(L, 2);
-                        rosetta_lua::converting() = nullptr;
-                        rosetta_lua::push_pointer(L, new datamunge::optim::AdaGrad(p0.get()), &rosetta_lua::Info<datamunge::optim::AdaGrad>::value, rosetta_lua::Ownership::owned, 0);
-                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
-                        return 1;
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "AdaGrad", "    AdaGrad(options\?: datamunge.AdaGradOptions)\n", 2);
-    });
-}
-int rosetta_lua_1292(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::optim::AugmentedLagrangian>(L, 1)) rosetta_lua::fail("AugmentedLagrangian.optimize: expected a AugmentedLagrangian object as self; call it as object:optimize(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 2); (void)n;
-                if (raw >= 2 && given <= 2) {
-                    auto* native = rosetta_lua::native<datamunge::optim::AugmentedLagrangian>(L, 1);
-                    if (n == 2) {
-                        rosetta_lua::converting() = "argument 'function'";
-                        rosetta_lua::Param<datamunge::optim::EqualityConstrainedFunction &> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'coordinates'";
-                        rosetta_lua::Param<std::vector<double> &> p1(L, 3);
-                        rosetta_lua::converting() = nullptr;
-                        const int results = rosetta_lua::call(L, [&]() -> decltype(auto) { return native->optimize(p0.get(), p1.get()); }, 1, rosetta_lua::Return::automatic);
-                        p1.writeback(L, 3);
-                        return results;
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "optimize", "    optimize(function: datamunge.EqualityConstrainedFunction, coordinates: number[]): number\n", 2);
-    });
-}
-int rosetta_lua_1293(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::optim::AugmentedLagrangian>(L, 1)) rosetta_lua::fail("AugmentedLagrangian.options: expected a AugmentedLagrangian object as self; call it as object:options(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::optim::AugmentedLagrangian>(L, 1);
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->options(); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "options", "    options(): datamunge.AugmentedLagrangianOptions\n", 2);
+        rosetta_lua::no_overload(L, "KDNearestTrace", "    KDNearestTrace()\n", 2);
     });
 }
 int rosetta_lua_1294(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::geometry::SegmentIntersectionRun>(L, 1);
+        rosetta_lua::result<decltype((native->contact))>(L, native->contact, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1295(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::geometry::SegmentIntersectionRun>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->contact)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->contact) return 0;
+        }
+        rosetta_lua::converting() = "field 'contact'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->contact, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1296(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::geometry::SegmentIntersectionRun>(L, 1);
+        rosetta_lua::result<decltype((native->orientations))>(L, native->orientations, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1297(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::geometry::SegmentIntersectionRun>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->orientations)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->orientations) return 0;
+        }
+        rosetta_lua::converting() = "field 'orientations'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->orientations, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1298(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::geometry::SegmentIntersectionRun>(L, 1);
+        rosetta_lua::result<decltype((native->orientation_tests))>(L, native->orientation_tests, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1299(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::geometry::SegmentIntersectionRun>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->orientation_tests)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->orientation_tests) return 0;
+        }
+        rosetta_lua::converting() = "field 'orientation_tests'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->orientation_tests, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1300(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::geometry::SegmentIntersectionRun>(L, 1);
+        rosetta_lua::result<decltype((native->bounding_tests))>(L, native->bounding_tests, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1301(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::geometry::SegmentIntersectionRun>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->bounding_tests)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->bounding_tests) return 0;
+        }
+        rosetta_lua::converting() = "field 'bounding_tests'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->bounding_tests, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1302(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::geometry::SegmentIntersectionRun>(L, 1);
+        rosetta_lua::result<decltype((native->first))>(L, native->first, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1303(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::geometry::SegmentIntersectionRun>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->first)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->first) return 0;
+        }
+        rosetta_lua::converting() = "field 'first'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->first, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1304(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::geometry::SegmentIntersectionRun>(L, 1);
+        rosetta_lua::result<decltype((native->second))>(L, native->second, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1305(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::geometry::SegmentIntersectionRun>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->second)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->second) return 0;
+        }
+        rosetta_lua::converting() = "field 'second'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->second, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1306(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::geometry::SegmentIntersectionRun>(L, 1);
+        rosetta_lua::result<decltype((native->point_constructed))>(L, native->point_constructed, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1307(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::geometry::SegmentIntersectionRun>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->point_constructed)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->point_constructed) return 0;
+        }
+        rosetta_lua::converting() = "field 'point_constructed'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->point_constructed, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1308(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
         const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -3360,29 +3443,395 @@ int rosetta_lua_1294(lua_State* L) {
                 const int raw = top - 1;
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 1) {
+                if (raw >= 0 && given <= 0) {
                     if (n == 0) {
-                        rosetta_lua::push_pointer(L, new datamunge::optim::AugmentedLagrangian(), &rosetta_lua::Info<datamunge::optim::AugmentedLagrangian>::value, rosetta_lua::Ownership::owned, 0);
-                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
-                        return 1;
-                    }
-                    if (n == 1) {
-                        rosetta_lua::converting() = "argument 'options'";
-                        rosetta_lua::Param<datamunge::optim::AugmentedLagrangianOptions> p0(L, 2);
-                        rosetta_lua::converting() = nullptr;
-                        rosetta_lua::push_pointer(L, new datamunge::optim::AugmentedLagrangian(p0.get()), &rosetta_lua::Info<datamunge::optim::AugmentedLagrangian>::value, rosetta_lua::Ownership::owned, 0);
+                        rosetta_lua::push_pointer(L, new datamunge::geometry::SegmentIntersectionRun(), &rosetta_lua::Info<datamunge::geometry::SegmentIntersectionRun>::value, rosetta_lua::Ownership::owned, 0);
                         if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
                         return 1;
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "AugmentedLagrangian", "    AugmentedLagrangian(options\?: datamunge.AugmentedLagrangianOptions)\n", 2);
+        rosetta_lua::no_overload(L, "SegmentIntersectionRun", "    SegmentIntersectionRun()\n", 2);
     });
 }
-int rosetta_lua_1561(lua_State* L) {
+int rosetta_lua_1451(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::optim::HarmonySearch>(L, 1)) rosetta_lua::fail("HarmonySearch.optimize: expected a HarmonySearch object as self; call it as object:optimize(...)");
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        rosetta_lua::result<decltype((native->kind))>(L, native->kind, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1452(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->kind)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->kind) return 0;
+        }
+        rosetta_lua::converting() = "field 'kind'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->kind, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1453(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        rosetta_lua::result<decltype((native->time_before))>(L, native->time_before, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1454(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->time_before)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->time_before) return 0;
+        }
+        rosetta_lua::converting() = "field 'time_before'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->time_before, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1455(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        rosetta_lua::result<decltype((native->step))>(L, native->step, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1456(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->step)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->step) return 0;
+        }
+        rosetta_lua::converting() = "field 'step'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->step, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1457(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        rosetta_lua::result<decltype((native->before))>(L, native->before, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1458(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->before)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->before) return 0;
+        }
+        rosetta_lua::converting() = "field 'before'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->before, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1459(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        rosetta_lua::result<decltype((native->proposed))>(L, native->proposed, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1460(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->proposed)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->proposed) return 0;
+        }
+        rosetta_lua::converting() = "field 'proposed'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->proposed, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1461(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        rosetta_lua::result<decltype((native->time_after))>(L, native->time_after, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1462(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->time_after)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->time_after) return 0;
+        }
+        rosetta_lua::converting() = "field 'time_after'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->time_after, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1463(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        rosetta_lua::result<decltype((native->error_norm))>(L, native->error_norm, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1464(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->error_norm)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->error_norm) return 0;
+        }
+        rosetta_lua::converting() = "field 'error_norm'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->error_norm, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1465(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        rosetta_lua::result<decltype((native->error_widened))>(L, native->error_widened, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1466(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->error_widened)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->error_widened) return 0;
+        }
+        rosetta_lua::converting() = "field 'error_widened'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->error_widened, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1467(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        rosetta_lua::result<decltype((native->accepted))>(L, native->accepted, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1468(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->accepted)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->accepted) return 0;
+        }
+        rosetta_lua::converting() = "field 'accepted'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->accepted, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1469(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        rosetta_lua::result<decltype((native->evaluation_begin))>(L, native->evaluation_begin, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1470(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->evaluation_begin)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->evaluation_begin) return 0;
+        }
+        rosetta_lua::converting() = "field 'evaluation_begin'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->evaluation_begin, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1471(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        rosetta_lua::result<decltype((native->evaluation_end))>(L, native->evaluation_end, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1472(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::ode::ODEAttempt>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->evaluation_end)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->evaluation_end) return 0;
+        }
+        rosetta_lua::converting() = "field 'evaluation_end'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->evaluation_end, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1473(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    if (n == 0) {
+                        rosetta_lua::push_pointer(L, new datamunge::ode::ODEAttempt(), &rosetta_lua::Info<datamunge::ode::ODEAttempt>::value, rosetta_lua::Ownership::owned, 0);
+                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
+                        return 1;
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "ODEAttempt", "    ODEAttempt()\n", 2);
+    });
+}
+int rosetta_lua_1830(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::optim::GradientDescentOptions>(L, 1);
+        rosetta_lua::result<decltype((native->step_size))>(L, native->step_size, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1831(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::optim::GradientDescentOptions>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->step_size)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->step_size) return 0;
+        }
+        rosetta_lua::converting() = "field 'step_size'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->step_size, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1832(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::optim::GradientDescentOptions>(L, 1);
+        rosetta_lua::result<decltype((native->momentum))>(L, native->momentum, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1833(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::optim::GradientDescentOptions>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->momentum)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->momentum) return 0;
+        }
+        rosetta_lua::converting() = "field 'momentum'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->momentum, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1834(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::optim::GradientDescentOptions>(L, 1);
+        rosetta_lua::result<decltype((native->max_iterations))>(L, native->max_iterations, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1835(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::optim::GradientDescentOptions>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->max_iterations)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->max_iterations) return 0;
+        }
+        rosetta_lua::converting() = "field 'max_iterations'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->max_iterations, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1836(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::optim::GradientDescentOptions>(L, 1);
+        rosetta_lua::result<decltype((native->tolerance))>(L, native->tolerance, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_1837(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::optim::GradientDescentOptions>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->tolerance)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->tolerance) return 0;
+        }
+        rosetta_lua::converting() = "field 'tolerance'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->tolerance, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_1838(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    if (n == 0) {
+                        rosetta_lua::push_pointer(L, new datamunge::optim::GradientDescentOptions(), &rosetta_lua::Info<datamunge::optim::GradientDescentOptions>::value, rosetta_lua::Ownership::owned, 0);
+                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
+                        return 1;
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "GradientDescentOptions", "    GradientDescentOptions()\n", 2);
+    });
+}
+int rosetta_lua_2078(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::optim::PSO>(L, 1)) rosetta_lua::fail("PSO.optimize: expected a PSO object as self; call it as object:optimize(...)");
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3391,7 +3840,7 @@ int rosetta_lua_1561(lua_State* L) {
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 4); (void)n;
                 if (raw >= 4 && given <= 4) {
-                    auto* native = rosetta_lua::native<datamunge::optim::HarmonySearch>(L, 1);
+                    auto* native = rosetta_lua::native<datamunge::optim::PSO>(L, 1);
                     if (n == 4) {
                         rosetta_lua::converting() = "argument 'function'";
                         rosetta_lua::Param<datamunge::optim::ArbitraryFunction &> p0(L, 2);
@@ -3412,9 +3861,9 @@ int rosetta_lua_1561(lua_State* L) {
         rosetta_lua::no_overload(L, "optimize", "    optimize(function: datamunge.ArbitraryFunction, coordinates: number[], lower_bound: number[], upper_bound: number[]): number\n", 2);
     });
 }
-int rosetta_lua_1562(lua_State* L) {
+int rosetta_lua_2079(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::optim::HarmonySearch>(L, 1)) rosetta_lua::fail("HarmonySearch.options: expected a HarmonySearch object as self; call it as object:options(...)");
+        if (!rosetta_lua::is_instance<datamunge::optim::PSO>(L, 1)) rosetta_lua::fail("PSO.options: expected a PSO object as self; call it as object:options(...)");
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3423,17 +3872,17 @@ int rosetta_lua_1562(lua_State* L) {
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::optim::HarmonySearch>(L, 1);
+                    auto* native = rosetta_lua::native<datamunge::optim::PSO>(L, 1);
                     if (n == 0) {
                         return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->options(); }, 1, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "options", "    options(): datamunge.HarmonySearchOptions\n", 2);
+        rosetta_lua::no_overload(L, "options", "    options(): datamunge.PSOOptions\n", 2);
     });
 }
-int rosetta_lua_1563(lua_State* L) {
+int rosetta_lua_2080(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
         const int top = lua_gettop(L);
@@ -3445,56 +3894,179 @@ int rosetta_lua_1563(lua_State* L) {
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 1) {
                     if (n == 0) {
-                        rosetta_lua::push_pointer(L, new datamunge::optim::HarmonySearch(), &rosetta_lua::Info<datamunge::optim::HarmonySearch>::value, rosetta_lua::Ownership::owned, 0);
+                        rosetta_lua::push_pointer(L, new datamunge::optim::PSO(), &rosetta_lua::Info<datamunge::optim::PSO>::value, rosetta_lua::Ownership::owned, 0);
                         if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
                         return 1;
                     }
                     if (n == 1) {
                         rosetta_lua::converting() = "argument 'options'";
-                        rosetta_lua::Param<datamunge::optim::HarmonySearchOptions> p0(L, 2);
+                        rosetta_lua::Param<datamunge::optim::PSOOptions> p0(L, 2);
                         rosetta_lua::converting() = nullptr;
-                        rosetta_lua::push_pointer(L, new datamunge::optim::HarmonySearch(p0.get()), &rosetta_lua::Info<datamunge::optim::HarmonySearch>::value, rosetta_lua::Ownership::owned, 0);
+                        rosetta_lua::push_pointer(L, new datamunge::optim::PSO(p0.get()), &rosetta_lua::Info<datamunge::optim::PSO>::value, rosetta_lua::Ownership::owned, 0);
                         if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
                         return 1;
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "HarmonySearch", "    HarmonySearch(options\?: datamunge.HarmonySearchOptions)\n", 2);
+        rosetta_lua::no_overload(L, "PSO", "    PSO(options\?: datamunge.PSOOptions)\n", 2);
     });
 }
-int rosetta_lua_1650(lua_State* L) {
+int rosetta_lua_2122(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::optim::NewtonOptions>(L, 1);
-        rosetta_lua::result<decltype((native->max_iterations))>(L, native->max_iterations, 1, rosetta_lua::Return::automatic);
+        if (!rosetta_lua::is_instance<datamunge::optim::RMSProp>(L, 1)) rosetta_lua::fail("RMSProp.optimize: expected a RMSProp object as self; call it as object:optimize(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 2); (void)n;
+                if (raw >= 2 && given <= 2) {
+                    auto* native = rosetta_lua::native<datamunge::optim::RMSProp>(L, 1);
+                    if (n == 2) {
+                        rosetta_lua::converting() = "argument 'function'";
+                        rosetta_lua::Param<datamunge::optim::DifferentiableFunction &> p0(L, 2);
+                        rosetta_lua::converting() = "argument 'coordinates'";
+                        rosetta_lua::Param<std::vector<double> &> p1(L, 3);
+                        rosetta_lua::converting() = nullptr;
+                        const int results = rosetta_lua::call(L, [&]() -> decltype(auto) { return native->optimize(p0.get(), p1.get()); }, 1, rosetta_lua::Return::automatic);
+                        p1.writeback(L, 3);
+                        return results;
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "optimize", "    optimize(function: datamunge.DifferentiableFunction, coordinates: number[]): number\n", 2);
+    });
+}
+int rosetta_lua_2123(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::optim::RMSProp>(L, 1)) rosetta_lua::fail("RMSProp.options: expected a RMSProp object as self; call it as object:options(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    auto* native = rosetta_lua::native<datamunge::optim::RMSProp>(L, 1);
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->options(); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "options", "    options(): datamunge.RMSPropOptions\n", 2);
+    });
+}
+int rosetta_lua_2124(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 1) {
+                    if (n == 0) {
+                        rosetta_lua::push_pointer(L, new datamunge::optim::RMSProp(), &rosetta_lua::Info<datamunge::optim::RMSProp>::value, rosetta_lua::Ownership::owned, 0);
+                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
+                        return 1;
+                    }
+                    if (n == 1) {
+                        rosetta_lua::converting() = "argument 'options'";
+                        rosetta_lua::Param<datamunge::optim::RMSPropOptions> p0(L, 2);
+                        rosetta_lua::converting() = nullptr;
+                        rosetta_lua::push_pointer(L, new datamunge::optim::RMSProp(p0.get()), &rosetta_lua::Info<datamunge::optim::RMSProp>::value, rosetta_lua::Ownership::owned, 0);
+                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
+                        return 1;
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "RMSProp", "    RMSProp(options\?: datamunge.RMSPropOptions)\n", 2);
+    });
+}
+int rosetta_lua_2125(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::optim::SGDOptions>(L, 1);
+        rosetta_lua::result<decltype((native->step_size))>(L, native->step_size, 1, rosetta_lua::Return::automatic);
         return 1;
     });
 }
-int rosetta_lua_1651(lua_State* L) {
+int rosetta_lua_2126(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::optim::NewtonOptions>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->max_iterations)>>;
+        auto* native = rosetta_lua::native<datamunge::optim::SGDOptions>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->step_size)>>;
         if constexpr (rosetta_lua::bound_v<F>) {
             // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->max_iterations) return 0;
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->step_size) return 0;
         }
-        rosetta_lua::converting() = "field 'max_iterations'";
+        rosetta_lua::converting() = "field 'step_size'";
         rosetta_lua::Param<const F&> converted(L, 2);
         rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->max_iterations, converted.get());
+        rosetta_lua::assign_field(native->step_size, converted.get());
         return 0;
     });
 }
-int rosetta_lua_1652(lua_State* L) {
+int rosetta_lua_2127(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::optim::NewtonOptions>(L, 1);
+        auto* native = rosetta_lua::native<datamunge::optim::SGDOptions>(L, 1);
+        rosetta_lua::result<decltype((native->max_epochs))>(L, native->max_epochs, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_2128(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::optim::SGDOptions>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->max_epochs)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->max_epochs) return 0;
+        }
+        rosetta_lua::converting() = "field 'max_epochs'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->max_epochs, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_2129(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::optim::SGDOptions>(L, 1);
+        rosetta_lua::result<decltype((native->batch_size))>(L, native->batch_size, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_2130(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::optim::SGDOptions>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->batch_size)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->batch_size) return 0;
+        }
+        rosetta_lua::converting() = "field 'batch_size'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->batch_size, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_2131(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::optim::SGDOptions>(L, 1);
         rosetta_lua::result<decltype((native->tolerance))>(L, native->tolerance, 1, rosetta_lua::Return::automatic);
         return 1;
     });
 }
-int rosetta_lua_1653(lua_State* L) {
+int rosetta_lua_2132(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::optim::NewtonOptions>(L, 1);
+        auto* native = rosetta_lua::native<datamunge::optim::SGDOptions>(L, 1);
         using F = std::remove_cv_t<std::remove_reference_t<decltype(native->tolerance)>>;
         if constexpr (rosetta_lua::bound_v<F>) {
             // obj.field.x = v assigns the modified field object to itself.
@@ -3507,29 +4079,51 @@ int rosetta_lua_1653(lua_State* L) {
         return 0;
     });
 }
-int rosetta_lua_1654(lua_State* L) {
+int rosetta_lua_2133(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::optim::NewtonOptions>(L, 1);
-        rosetta_lua::result<decltype((native->damping))>(L, native->damping, 1, rosetta_lua::Return::automatic);
+        auto* native = rosetta_lua::native<datamunge::optim::SGDOptions>(L, 1);
+        rosetta_lua::result<decltype((native->shuffle))>(L, native->shuffle, 1, rosetta_lua::Return::automatic);
         return 1;
     });
 }
-int rosetta_lua_1655(lua_State* L) {
+int rosetta_lua_2134(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        auto* native = rosetta_lua::native<datamunge::optim::NewtonOptions>(L, 1);
-        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->damping)>>;
+        auto* native = rosetta_lua::native<datamunge::optim::SGDOptions>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->shuffle)>>;
         if constexpr (rosetta_lua::bound_v<F>) {
             // obj.field.x = v assigns the modified field object to itself.
-            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->damping) return 0;
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->shuffle) return 0;
         }
-        rosetta_lua::converting() = "field 'damping'";
+        rosetta_lua::converting() = "field 'shuffle'";
         rosetta_lua::Param<const F&> converted(L, 2);
         rosetta_lua::converting() = nullptr;
-        rosetta_lua::assign_field(native->damping, converted.get());
+        rosetta_lua::assign_field(native->shuffle, converted.get());
         return 0;
     });
 }
-int rosetta_lua_1656(lua_State* L) {
+int rosetta_lua_2135(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::optim::SGDOptions>(L, 1);
+        rosetta_lua::result<decltype((native->seed))>(L, native->seed, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_2136(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::optim::SGDOptions>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->seed)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->seed) return 0;
+        }
+        rosetta_lua::converting() = "field 'seed'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->seed, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_2137(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
         const int top = lua_gettop(L);
@@ -3541,19 +4135,19 @@ int rosetta_lua_1656(lua_State* L) {
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
                     if (n == 0) {
-                        rosetta_lua::push_pointer(L, new datamunge::optim::NewtonOptions(), &rosetta_lua::Info<datamunge::optim::NewtonOptions>::value, rosetta_lua::Ownership::owned, 0);
+                        rosetta_lua::push_pointer(L, new datamunge::optim::SGDOptions(), &rosetta_lua::Info<datamunge::optim::SGDOptions>::value, rosetta_lua::Ownership::owned, 0);
                         if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
                         return 1;
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "NewtonOptions", "    NewtonOptions()\n", 2);
+        rosetta_lua::no_overload(L, "SGDOptions", "    SGDOptions()\n", 2);
     });
 }
-int rosetta_lua_1842(lua_State* L) {
+int rosetta_lua_2138(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::optim::SVRG>(L, 1)) rosetta_lua::fail("SVRG.optimize: expected a SVRG object as self; call it as object:optimize(...)");
+        if (!rosetta_lua::is_instance<datamunge::optim::SGD>(L, 1)) rosetta_lua::fail("SGD.optimize: expected a SGD object as self; call it as object:optimize(...)");
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3562,7 +4156,7 @@ int rosetta_lua_1842(lua_State* L) {
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 2); (void)n;
                 if (raw >= 2 && given <= 2) {
-                    auto* native = rosetta_lua::native<datamunge::optim::SVRG>(L, 1);
+                    auto* native = rosetta_lua::native<datamunge::optim::SGD>(L, 1);
                     if (n == 2) {
                         rosetta_lua::converting() = "argument 'function'";
                         rosetta_lua::Param<datamunge::optim::DifferentiableSeparableFunction &> p0(L, 2);
@@ -3579,9 +4173,9 @@ int rosetta_lua_1842(lua_State* L) {
         rosetta_lua::no_overload(L, "optimize", "    optimize(function: datamunge.DifferentiableSeparableFunction, coordinates: number[]): number\n", 2);
     });
 }
-int rosetta_lua_1843(lua_State* L) {
+int rosetta_lua_2139(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::optim::SVRG>(L, 1)) rosetta_lua::fail("SVRG.options: expected a SVRG object as self; call it as object:options(...)");
+        if (!rosetta_lua::is_instance<datamunge::optim::SGD>(L, 1)) rosetta_lua::fail("SGD.options: expected a SGD object as self; call it as object:options(...)");
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3590,17 +4184,17 @@ int rosetta_lua_1843(lua_State* L) {
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::optim::SVRG>(L, 1);
+                    auto* native = rosetta_lua::native<datamunge::optim::SGD>(L, 1);
                     if (n == 0) {
                         return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->options(); }, 1, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "options", "    options(): datamunge.SVRGOptions\n", 2);
+        rosetta_lua::no_overload(L, "options", "    options(): datamunge.SGDOptions\n", 2);
     });
 }
-int rosetta_lua_1844(lua_State* L) {
+int rosetta_lua_2140(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
         const int top = lua_gettop(L);
@@ -3612,27 +4206,181 @@ int rosetta_lua_1844(lua_State* L) {
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 1) {
                     if (n == 0) {
-                        rosetta_lua::push_pointer(L, new datamunge::optim::SVRG(), &rosetta_lua::Info<datamunge::optim::SVRG>::value, rosetta_lua::Ownership::owned, 0);
+                        rosetta_lua::push_pointer(L, new datamunge::optim::SGD(), &rosetta_lua::Info<datamunge::optim::SGD>::value, rosetta_lua::Ownership::owned, 0);
                         if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
                         return 1;
                     }
                     if (n == 1) {
                         rosetta_lua::converting() = "argument 'options'";
-                        rosetta_lua::Param<datamunge::optim::SVRGOptions> p0(L, 2);
+                        rosetta_lua::Param<datamunge::optim::SGDOptions> p0(L, 2);
                         rosetta_lua::converting() = nullptr;
-                        rosetta_lua::push_pointer(L, new datamunge::optim::SVRG(p0.get()), &rosetta_lua::Info<datamunge::optim::SVRG>::value, rosetta_lua::Ownership::owned, 0);
+                        rosetta_lua::push_pointer(L, new datamunge::optim::SGD(p0.get()), &rosetta_lua::Info<datamunge::optim::SGD>::value, rosetta_lua::Ownership::owned, 0);
                         if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
                         return 1;
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "SVRG", "    SVRG(options\?: datamunge.SVRGOptions)\n", 2);
+        rosetta_lua::no_overload(L, "SGD", "    SGD(options\?: datamunge.SGDOptions)\n", 2);
     });
 }
-int rosetta_lua_2643(lua_State* L) {
+int rosetta_lua_2259(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::GBMRegressor>(L, 1)) rosetta_lua::fail("GBMRegressor.predictor_names: expected a GBMRegressor object as self; call it as object:predictor_names(...)");
+        auto* native = rosetta_lua::native<datamunge::stats::GamesHowellComparison>(L, 1);
+        rosetta_lua::result<decltype((native->group1))>(L, native->group1, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_2260(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::stats::GamesHowellComparison>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->group1)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->group1) return 0;
+        }
+        rosetta_lua::converting() = "field 'group1'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->group1, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_2261(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::stats::GamesHowellComparison>(L, 1);
+        rosetta_lua::result<decltype((native->group2))>(L, native->group2, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_2262(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::stats::GamesHowellComparison>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->group2)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->group2) return 0;
+        }
+        rosetta_lua::converting() = "field 'group2'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->group2, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_2263(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::stats::GamesHowellComparison>(L, 1);
+        rosetta_lua::result<decltype((native->difference))>(L, native->difference, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_2264(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::stats::GamesHowellComparison>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->difference)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->difference) return 0;
+        }
+        rosetta_lua::converting() = "field 'difference'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->difference, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_2265(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::stats::GamesHowellComparison>(L, 1);
+        rosetta_lua::result<decltype((native->degrees_of_freedom))>(L, native->degrees_of_freedom, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_2266(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::stats::GamesHowellComparison>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->degrees_of_freedom)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->degrees_of_freedom) return 0;
+        }
+        rosetta_lua::converting() = "field 'degrees_of_freedom'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->degrees_of_freedom, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_2267(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::stats::GamesHowellComparison>(L, 1);
+        rosetta_lua::result<decltype((native->lower))>(L, native->lower, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_2268(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::stats::GamesHowellComparison>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->lower)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->lower) return 0;
+        }
+        rosetta_lua::converting() = "field 'lower'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->lower, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_2269(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::stats::GamesHowellComparison>(L, 1);
+        rosetta_lua::result<decltype((native->upper))>(L, native->upper, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_2270(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::stats::GamesHowellComparison>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->upper)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->upper) return 0;
+        }
+        rosetta_lua::converting() = "field 'upper'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->upper, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_2271(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::stats::GamesHowellComparison>(L, 1);
+        rosetta_lua::result<decltype((native->p_adjusted))>(L, native->p_adjusted, 1, rosetta_lua::Return::automatic);
+        return 1;
+    });
+}
+int rosetta_lua_2272(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        auto* native = rosetta_lua::native<datamunge::stats::GamesHowellComparison>(L, 1);
+        using F = std::remove_cv_t<std::remove_reference_t<decltype(native->p_adjusted)>>;
+        if constexpr (rosetta_lua::bound_v<F>) {
+            // obj.field.x = v assigns the modified field object to itself.
+            if (rosetta_lua::is_instance<F>(L, 2) && rosetta_lua::native<F>(L, 2) == &native->p_adjusted) return 0;
+        }
+        rosetta_lua::converting() = "field 'p_adjusted'";
+        rosetta_lua::Param<const F&> converted(L, 2);
+        rosetta_lua::converting() = nullptr;
+        rosetta_lua::assign_field(native->p_adjusted, converted.get());
+        return 0;
+    });
+}
+int rosetta_lua_2273(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3641,40 +4389,44 @@ int rosetta_lua_2643(lua_State* L) {
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::GBMRegressor>(L, 1);
                     if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->predictor_names(); }, 1, rosetta_lua::Return::automatic);
+                        rosetta_lua::push_pointer(L, new datamunge::stats::GamesHowellComparison(), &rosetta_lua::Info<datamunge::stats::GamesHowellComparison>::value, rosetta_lua::Ownership::owned, 0);
+                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
+                        return 1;
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "predictor_names", "    predictor_names(): string[]\n", 2);
+        rosetta_lua::no_overload(L, "GamesHowellComparison", "    GamesHowellComparison()\n", 2);
     });
 }
-int rosetta_lua_2644(lua_State* L) {
+int rosetta_lua_2414(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::GBMRegressor>(L, 1)) rosetta_lua::fail("GBMRegressor.observations: expected a GBMRegressor object as self; call it as object:observations(...)");
+        if (!rosetta_lua::is_instance<datamunge::BSplineRegression>(L, 1)) rosetta_lua::fail("BSplineRegression.predict: expected a BSplineRegression object as self; call it as object:predict(...)");
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
                 const int raw = top - 1;
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::GBMRegressor>(L, 1);
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->observations(); }, 1, rosetta_lua::Return::automatic);
+                const int n = std::max(given, 1); (void)n;
+                if (raw >= 1 && given <= 1) {
+                    auto* native = rosetta_lua::native<datamunge::BSplineRegression>(L, 1);
+                    if (n == 1) {
+                        rosetta_lua::converting() = "argument 'x'";
+                        rosetta_lua::Param<const datamunge::Vector<> &> p0(L, 2);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->predict(p0.get()); }, 1, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "observations", "    observations(): integer\n", 2);
+        rosetta_lua::no_overload(L, "predict", "    predict(x: any): any\n", 2);
     });
 }
-int rosetta_lua_2645(lua_State* L) {
+int rosetta_lua_2415(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::GBMRegressor>(L, 1)) rosetta_lua::fail("GBMRegressor.n_trees: expected a GBMRegressor object as self; call it as object:n_trees(...)");
+        if (!rosetta_lua::is_instance<datamunge::BSplineRegression>(L, 1)) rosetta_lua::fail("BSplineRegression.coefficients: expected a BSplineRegression object as self; call it as object:coefficients(...)");
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3683,19 +4435,19 @@ int rosetta_lua_2645(lua_State* L) {
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::GBMRegressor>(L, 1);
+                    auto* native = rosetta_lua::native<datamunge::BSplineRegression>(L, 1);
                     if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->n_trees(); }, 1, rosetta_lua::Return::automatic);
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->coefficients(); }, 1, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "n_trees", "    n_trees(): integer\n", 2);
+        rosetta_lua::no_overload(L, "coefficients", "    coefficients(): any\n", 2);
     });
 }
-int rosetta_lua_2646(lua_State* L) {
+int rosetta_lua_2416(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::GBMRegressor>(L, 1)) rosetta_lua::fail("GBMRegressor.feature_importance: expected a GBMRegressor object as self; call it as object:feature_importance(...)");
+        if (!rosetta_lua::is_instance<datamunge::BSplineRegression>(L, 1)) rosetta_lua::fail("BSplineRegression.fitted: expected a BSplineRegression object as self; call it as object:fitted(...)");
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3704,19 +4456,19 @@ int rosetta_lua_2646(lua_State* L) {
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::GBMRegressor>(L, 1);
+                    auto* native = rosetta_lua::native<datamunge::BSplineRegression>(L, 1);
                     if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->feature_importance(); }, 1, rosetta_lua::Return::automatic);
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->fitted(); }, 1, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "feature_importance", "    feature_importance(): number[]\n", 2);
+        rosetta_lua::no_overload(L, "fitted", "    fitted(): any\n", 2);
     });
 }
-int rosetta_lua_2647(lua_State* L) {
+int rosetta_lua_2417(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::GBMRegressor>(L, 1)) rosetta_lua::fail("GBMRegressor.fitted_values: expected a GBMRegressor object as self; call it as object:fitted_values(...)");
+        if (!rosetta_lua::is_instance<datamunge::BSplineRegression>(L, 1)) rosetta_lua::fail("BSplineRegression.residuals: expected a BSplineRegression object as self; call it as object:residuals(...)");
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3725,19 +4477,19 @@ int rosetta_lua_2647(lua_State* L) {
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::GBMRegressor>(L, 1);
+                    auto* native = rosetta_lua::native<datamunge::BSplineRegression>(L, 1);
                     if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->fitted_values(); }, 1, rosetta_lua::Return::automatic);
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->residuals(); }, 1, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "fitted_values", "    fitted_values(): number[]\n", 2);
+        rosetta_lua::no_overload(L, "residuals", "    residuals(): any\n", 2);
     });
 }
-int rosetta_lua_2648(lua_State* L) {
+int rosetta_lua_2418(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::GBMRegressor>(L, 1)) rosetta_lua::fail("GBMRegressor.r_squared: expected a GBMRegressor object as self; call it as object:r_squared(...)");
+        if (!rosetta_lua::is_instance<datamunge::BSplineRegression>(L, 1)) rosetta_lua::fail("BSplineRegression.r_squared: expected a BSplineRegression object as self; call it as object:r_squared(...)");
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3746,7 +4498,7 @@ int rosetta_lua_2648(lua_State* L) {
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::GBMRegressor>(L, 1);
+                    auto* native = rosetta_lua::native<datamunge::BSplineRegression>(L, 1);
                     if (n == 0) {
                         return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->r_squared(); }, 1, rosetta_lua::Return::automatic);
                     }
@@ -3756,9 +4508,9 @@ int rosetta_lua_2648(lua_State* L) {
         rosetta_lua::no_overload(L, "r_squared", "    r_squared(): number\n", 2);
     });
 }
-int rosetta_lua_2649(lua_State* L) {
+int rosetta_lua_2419(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::GBMRegressor>(L, 1)) rosetta_lua::fail("GBMRegressor.rmse: expected a GBMRegressor object as self; call it as object:rmse(...)");
+        if (!rosetta_lua::is_instance<datamunge::BSplineRegression>(L, 1)) rosetta_lua::fail("BSplineRegression.basis_size: expected a BSplineRegression object as self; call it as object:basis_size(...)");
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3767,19 +4519,19 @@ int rosetta_lua_2649(lua_State* L) {
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::GBMRegressor>(L, 1);
+                    auto* native = rosetta_lua::native<datamunge::BSplineRegression>(L, 1);
                     if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->rmse(); }, 1, rosetta_lua::Return::automatic);
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->basis_size(); }, 1, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "rmse", "    rmse(): number\n", 2);
+        rosetta_lua::no_overload(L, "basis_size", "    basis_size(): integer\n", 2);
     });
 }
-int rosetta_lua_2650(lua_State* L) {
+int rosetta_lua_2420(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::GBMRegressor>(L, 1)) rosetta_lua::fail("GBMRegressor.training_deviance: expected a GBMRegressor object as self; call it as object:training_deviance(...)");
+        if (!rosetta_lua::is_instance<datamunge::BSplineRegression>(L, 1)) rosetta_lua::fail("BSplineRegression.degree: expected a BSplineRegression object as self; call it as object:degree(...)");
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3788,19 +4540,19 @@ int rosetta_lua_2650(lua_State* L) {
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::GBMRegressor>(L, 1);
+                    auto* native = rosetta_lua::native<datamunge::BSplineRegression>(L, 1);
                     if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->training_deviance(); }, 1, rosetta_lua::Return::automatic);
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->degree(); }, 1, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "training_deviance", "    training_deviance(): number[]\n", 2);
+        rosetta_lua::no_overload(L, "degree", "    degree(): integer\n", 2);
     });
 }
-int rosetta_lua_2651(lua_State* L) {
+int rosetta_lua_2421(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::GBMRegressor>(L, 1)) rosetta_lua::fail("GBMRegressor.summary: expected a GBMRegressor object as self; call it as object:summary(...)");
+        if (!rosetta_lua::is_instance<datamunge::BSplineRegression>(L, 1)) rosetta_lua::fail("BSplineRegression.knots: expected a BSplineRegression object as self; call it as object:knots(...)");
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3809,7 +4561,373 @@ int rosetta_lua_2651(lua_State* L) {
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::GBMRegressor>(L, 1);
+                    auto* native = rosetta_lua::native<datamunge::BSplineRegression>(L, 1);
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->knots(); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "knots", "    knots(): any\n", 2);
+    });
+}
+int rosetta_lua_2422(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::BSplineRegression>(L, 1)) rosetta_lua::fail("BSplineRegression.domain: expected a BSplineRegression object as self; call it as object:domain(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    auto* native = rosetta_lua::native<datamunge::BSplineRegression>(L, 1);
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->domain(); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "domain", "    domain(): [number, number]\n", 2);
+    });
+}
+int rosetta_lua_2423(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
+        const int top = lua_gettop(L);
+        for (int pass = 0; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 3); (void)n;
+                if (raw >= 3 && given <= 4
+                    && (n <= 0 || rosetta_lua::Param<const datamunge::Vector<> &>::check(L, 2, strict))
+                    && (n <= 1 || rosetta_lua::Param<const datamunge::Vector<> &>::check(L, 3, strict))
+                    && (n <= 2 || rosetta_lua::Param<unsigned long>::check(L, 4, strict))
+                    && (n <= 3 || rosetta_lua::Param<unsigned long>::check(L, 5, strict))) {
+                    if (n == 3) {
+                        rosetta_lua::converting() = "argument 'x'";
+                        rosetta_lua::Param<const datamunge::Vector<> &> p0(L, 2);
+                        rosetta_lua::converting() = "argument 'y'";
+                        rosetta_lua::Param<const datamunge::Vector<> &> p1(L, 3);
+                        rosetta_lua::converting() = "argument 'n_basis'";
+                        rosetta_lua::Param<unsigned long> p2(L, 4);
+                        rosetta_lua::converting() = nullptr;
+                        rosetta_lua::push_pointer(L, new datamunge::BSplineRegression(p0.get(), p1.get(), p2.get()), &rosetta_lua::Info<datamunge::BSplineRegression>::value, rosetta_lua::Ownership::owned, 0);
+                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
+                        return 1;
+                    }
+                    if (n == 4) {
+                        rosetta_lua::converting() = "argument 'x'";
+                        rosetta_lua::Param<const datamunge::Vector<> &> p0(L, 2);
+                        rosetta_lua::converting() = "argument 'y'";
+                        rosetta_lua::Param<const datamunge::Vector<> &> p1(L, 3);
+                        rosetta_lua::converting() = "argument 'n_basis'";
+                        rosetta_lua::Param<unsigned long> p2(L, 4);
+                        rosetta_lua::converting() = "argument 'degree'";
+                        rosetta_lua::Param<unsigned long> p3(L, 5);
+                        rosetta_lua::converting() = nullptr;
+                        rosetta_lua::push_pointer(L, new datamunge::BSplineRegression(p0.get(), p1.get(), p2.get(), p3.get()), &rosetta_lua::Info<datamunge::BSplineRegression>::value, rosetta_lua::Ownership::owned, 0);
+                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
+                        return 1;
+                    }
+                }
+            }
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 3); (void)n;
+                if (raw >= 3 && given <= 4
+                    && (n <= 0 || rosetta_lua::Param<const datamunge::Vector<> &>::check(L, 2, strict))
+                    && (n <= 1 || rosetta_lua::Param<const datamunge::Vector<> &>::check(L, 3, strict))
+                    && (n <= 2 || rosetta_lua::Param<const datamunge::Vector<> &>::check(L, 4, strict))
+                    && (n <= 3 || rosetta_lua::Param<unsigned long>::check(L, 5, strict))) {
+                    if (n == 3) {
+                        rosetta_lua::converting() = "argument 'x'";
+                        rosetta_lua::Param<const datamunge::Vector<> &> p0(L, 2);
+                        rosetta_lua::converting() = "argument 'y'";
+                        rosetta_lua::Param<const datamunge::Vector<> &> p1(L, 3);
+                        rosetta_lua::converting() = "argument 'knots'";
+                        rosetta_lua::Param<const datamunge::Vector<> &> p2(L, 4);
+                        rosetta_lua::converting() = nullptr;
+                        rosetta_lua::push_pointer(L, new datamunge::BSplineRegression(p0.get(), p1.get(), p2.get()), &rosetta_lua::Info<datamunge::BSplineRegression>::value, rosetta_lua::Ownership::owned, 0);
+                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
+                        return 1;
+                    }
+                    if (n == 4) {
+                        rosetta_lua::converting() = "argument 'x'";
+                        rosetta_lua::Param<const datamunge::Vector<> &> p0(L, 2);
+                        rosetta_lua::converting() = "argument 'y'";
+                        rosetta_lua::Param<const datamunge::Vector<> &> p1(L, 3);
+                        rosetta_lua::converting() = "argument 'knots'";
+                        rosetta_lua::Param<const datamunge::Vector<> &> p2(L, 4);
+                        rosetta_lua::converting() = "argument 'degree'";
+                        rosetta_lua::Param<unsigned long> p3(L, 5);
+                        rosetta_lua::converting() = nullptr;
+                        rosetta_lua::push_pointer(L, new datamunge::BSplineRegression(p0.get(), p1.get(), p2.get(), p3.get()), &rosetta_lua::Info<datamunge::BSplineRegression>::value, rosetta_lua::Ownership::owned, 0);
+                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
+                        return 1;
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "BSplineRegression", "    BSplineRegression(x: any, y: any, n_basis: integer, degree\?: integer)\n    BSplineRegression(x: any, y: any, knots: any, degree\?: integer)\n", 2);
+    });
+}
+int rosetta_lua_2904(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::PCA>(L, 1)) rosetta_lua::fail("PCA.feature_names: expected a PCA object as self; call it as object:feature_names(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    auto* native = rosetta_lua::native<datamunge::PCA>(L, 1);
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->feature_names(); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "feature_names", "    feature_names(): string[]\n", 2);
+    });
+}
+int rosetta_lua_2905(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::PCA>(L, 1)) rosetta_lua::fail("PCA.observations: expected a PCA object as self; call it as object:observations(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    auto* native = rosetta_lua::native<datamunge::PCA>(L, 1);
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->observations(); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "observations", "    observations(): integer\n", 2);
+    });
+}
+int rosetta_lua_2906(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::PCA>(L, 1)) rosetta_lua::fail("PCA.num_components: expected a PCA object as self; call it as object:num_components(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    auto* native = rosetta_lua::native<datamunge::PCA>(L, 1);
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->num_components(); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "num_components", "    num_components(): integer\n", 2);
+    });
+}
+int rosetta_lua_2907(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::PCA>(L, 1)) rosetta_lua::fail("PCA.kept_row_indices: expected a PCA object as self; call it as object:kept_row_indices(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    auto* native = rosetta_lua::native<datamunge::PCA>(L, 1);
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->kept_row_indices(); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "kept_row_indices", "    kept_row_indices(): integer[]\n", 2);
+    });
+}
+int rosetta_lua_2908(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::PCA>(L, 1)) rosetta_lua::fail("PCA.explained_variance: expected a PCA object as self; call it as object:explained_variance(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    auto* native = rosetta_lua::native<datamunge::PCA>(L, 1);
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->explained_variance(); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "explained_variance", "    explained_variance(): number[]\n", 2);
+    });
+}
+int rosetta_lua_2909(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::PCA>(L, 1)) rosetta_lua::fail("PCA.explained_variance_ratio: expected a PCA object as self; call it as object:explained_variance_ratio(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    auto* native = rosetta_lua::native<datamunge::PCA>(L, 1);
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->explained_variance_ratio(); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "explained_variance_ratio", "    explained_variance_ratio(): number[]\n", 2);
+    });
+}
+int rosetta_lua_2910(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::PCA>(L, 1)) rosetta_lua::fail("PCA.cumulative_explained_variance_ratio: expected a PCA object as self; call it as object:cumulative_explained_variance_ratio(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    auto* native = rosetta_lua::native<datamunge::PCA>(L, 1);
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->cumulative_explained_variance_ratio(); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "cumulative_explained_variance_ratio", "    cumulative_explained_variance_ratio(): number[]\n", 2);
+    });
+}
+int rosetta_lua_2911(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::PCA>(L, 1)) rosetta_lua::fail("PCA.component_loadings: expected a PCA object as self; call it as object:component_loadings(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 1); (void)n;
+                if (raw >= 1 && given <= 1) {
+                    auto* native = rosetta_lua::native<datamunge::PCA>(L, 1);
+                    if (n == 1) {
+                        rosetta_lua::converting() = "argument 'component_index'";
+                        rosetta_lua::Param<unsigned long> p0(L, 2);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->component_loadings(p0.get()); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "component_loadings", "    component_loadings(component_index: integer): number[]\n", 2);
+    });
+}
+int rosetta_lua_2912(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::PCA>(L, 1)) rosetta_lua::fail("PCA.component_scores: expected a PCA object as self; call it as object:component_scores(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 1); (void)n;
+                if (raw >= 1 && given <= 1) {
+                    auto* native = rosetta_lua::native<datamunge::PCA>(L, 1);
+                    if (n == 1) {
+                        rosetta_lua::converting() = "argument 'component_index'";
+                        rosetta_lua::Param<unsigned long> p0(L, 2);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->component_scores(p0.get()); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "component_scores", "    component_scores(component_index: integer): number[]\n", 2);
+    });
+}
+int rosetta_lua_2913(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::PCA>(L, 1)) rosetta_lua::fail("PCA.scores_frame: expected a PCA object as self; call it as object:scores_frame(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    auto* native = rosetta_lua::native<datamunge::PCA>(L, 1);
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->scores_frame(); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "scores_frame", "    scores_frame(): datamunge.DataFrame\?\n", 2);
+    });
+}
+int rosetta_lua_2914(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::PCA>(L, 1)) rosetta_lua::fail("PCA.transform: expected a PCA object as self; call it as object:transform(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 1); (void)n;
+                if (raw >= 1 && given <= 1) {
+                    auto* native = rosetta_lua::native<datamunge::PCA>(L, 1);
+                    if (n == 1) {
+                        rosetta_lua::converting() = "argument 'newdata'";
+                        rosetta_lua::Param<const datamunge::DataFrame &> p0(L, 2);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->transform(p0.get()); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "transform", "    transform(newdata: datamunge.DataFrame): datamunge.DataFrame\?\n", 2);
+    });
+}
+int rosetta_lua_2915(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::PCA>(L, 1)) rosetta_lua::fail("PCA.summary: expected a PCA object as self; call it as object:summary(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 0) {
+                    auto* native = rosetta_lua::native<datamunge::PCA>(L, 1);
                     if (n == 0) {
                         return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->summary(); }, 1, rosetta_lua::Return::automatic);
                     }
@@ -3819,9 +4937,9 @@ int rosetta_lua_2651(lua_State* L) {
         rosetta_lua::no_overload(L, "summary", "    summary(): string\n", 2);
     });
 }
-int rosetta_lua_2652(lua_State* L) {
+int rosetta_lua_2916(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::GBMRegressor>(L, 1)) rosetta_lua::fail("GBMRegressor.print_summary: expected a GBMRegressor object as self; call it as object:print_summary(...)");
+        if (!rosetta_lua::is_instance<datamunge::PCA>(L, 1)) rosetta_lua::fail("PCA.print_summary: expected a PCA object as self; call it as object:print_summary(...)");
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3830,7 +4948,7 @@ int rosetta_lua_2652(lua_State* L) {
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::GBMRegressor>(L, 1);
+                    auto* native = rosetta_lua::native<datamunge::PCA>(L, 1);
                     if (n == 0) {
                         return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->print_summary(); }, 1, rosetta_lua::Return::automatic);
                     }
@@ -3840,9 +4958,44 @@ int rosetta_lua_2652(lua_State* L) {
         rosetta_lua::no_overload(L, "print_summary", "    print_summary()\n", 2);
     });
 }
-int rosetta_lua_2653(lua_State* L) {
+int rosetta_lua_2917(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::GBMRegressor>(L, 1)) rosetta_lua::fail("GBMRegressor.predict: expected a GBMRegressor object as self; call it as object:predict(...)");
+        if (!rosetta_lua::is_instance<datamunge::PCA>(L, 1)) rosetta_lua::fail("PCA.plot_scores: expected a PCA object as self; call it as object:plot_scores(...)");
+        const int top = lua_gettop(L);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 0); (void)n;
+                if (raw >= 0 && given <= 2) {
+                    auto* native = rosetta_lua::native<datamunge::PCA>(L, 1);
+                    if (n == 0) {
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->plot_scores(); }, 1, rosetta_lua::Return::automatic);
+                    }
+                    if (n == 1) {
+                        rosetta_lua::converting() = "argument 'component_x'";
+                        rosetta_lua::Param<unsigned long> p0(L, 2);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->plot_scores(p0.get()); }, 1, rosetta_lua::Return::automatic);
+                    }
+                    if (n == 2) {
+                        rosetta_lua::converting() = "argument 'component_x'";
+                        rosetta_lua::Param<unsigned long> p0(L, 2);
+                        rosetta_lua::converting() = "argument 'component_y'";
+                        rosetta_lua::Param<unsigned long> p1(L, 3);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->plot_scores(p0.get(), p1.get()); }, 1, rosetta_lua::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_lua::no_overload(L, "plot_scores", "    plot_scores(component_x\?: integer, component_y\?: integer): datamunge.RPlot\n", 2);
+    });
+}
+int rosetta_lua_2918(lua_State* L) {
+    return rosetta_lua::boundary(L, [&]() -> int {
+        if (!rosetta_lua::is_instance<datamunge::PCA>(L, 1)) rosetta_lua::fail("PCA.plot_scores_grouped: expected a PCA object as self; call it as object:plot_scores_grouped(...)");
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3850,23 +5003,41 @@ int rosetta_lua_2653(lua_State* L) {
                 const int raw = top - 1;
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 1); (void)n;
-                if (raw >= 1 && given <= 1) {
-                    auto* native = rosetta_lua::native<datamunge::GBMRegressor>(L, 1);
+                if (raw >= 1 && given <= 3) {
+                    auto* native = rosetta_lua::native<datamunge::PCA>(L, 1);
                     if (n == 1) {
-                        rosetta_lua::converting() = "argument 'newdata'";
-                        rosetta_lua::Param<const datamunge::DataFrame &> p0(L, 2);
+                        rosetta_lua::converting() = "argument 'group_labels'";
+                        rosetta_lua::Param<const std::vector<std::__cxx11::basic_string<char>> &> p0(L, 2);
                         rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->predict(p0.get()); }, 1, rosetta_lua::Return::automatic);
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->plot_scores_grouped(p0.get()); }, 1, rosetta_lua::Return::automatic);
+                    }
+                    if (n == 2) {
+                        rosetta_lua::converting() = "argument 'group_labels'";
+                        rosetta_lua::Param<const std::vector<std::__cxx11::basic_string<char>> &> p0(L, 2);
+                        rosetta_lua::converting() = "argument 'component_x'";
+                        rosetta_lua::Param<unsigned long> p1(L, 3);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->plot_scores_grouped(p0.get(), p1.get()); }, 1, rosetta_lua::Return::automatic);
+                    }
+                    if (n == 3) {
+                        rosetta_lua::converting() = "argument 'group_labels'";
+                        rosetta_lua::Param<const std::vector<std::__cxx11::basic_string<char>> &> p0(L, 2);
+                        rosetta_lua::converting() = "argument 'component_x'";
+                        rosetta_lua::Param<unsigned long> p1(L, 3);
+                        rosetta_lua::converting() = "argument 'component_y'";
+                        rosetta_lua::Param<unsigned long> p2(L, 4);
+                        rosetta_lua::converting() = nullptr;
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->plot_scores_grouped(p0.get(), p1.get(), p2.get()); }, 1, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "predict", "    predict(newdata: datamunge.DataFrame): number[]\n", 2);
+        rosetta_lua::no_overload(L, "plot_scores_grouped", "    plot_scores_grouped(group_labels: string[], component_x\?: integer, component_y\?: integer): datamunge.RPlot\n", 2);
     });
 }
-int rosetta_lua_2654(lua_State* L) {
+int rosetta_lua_2919(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::GBMRegressor>(L, 1)) rosetta_lua::fail("GBMRegressor.plot_predicted_vs_actual: expected a GBMRegressor object as self; call it as object:plot_predicted_vs_actual(...)");
+        if (!rosetta_lua::is_instance<datamunge::PCA>(L, 1)) rosetta_lua::fail("PCA.plot_scree: expected a PCA object as self; call it as object:plot_scree(...)");
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3875,212 +5046,121 @@ int rosetta_lua_2654(lua_State* L) {
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 0); (void)n;
                 if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::GBMRegressor>(L, 1);
+                    auto* native = rosetta_lua::native<datamunge::PCA>(L, 1);
                     if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->plot_predicted_vs_actual(); }, 1, rosetta_lua::Return::automatic);
+                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->plot_scree(); }, 1, rosetta_lua::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "plot_predicted_vs_actual", "    plot_predicted_vs_actual(): datamunge.RPlot\n", 2);
+        rosetta_lua::no_overload(L, "plot_scree", "    plot_scree(): datamunge.RPlot\n", 2);
     });
 }
-int rosetta_lua_2655(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::GBMRegressor>(L, 1)) rosetta_lua::fail("GBMRegressor.plot_residuals_vs_fitted: expected a GBMRegressor object as self; call it as object:plot_residuals_vs_fitted(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::GBMRegressor>(L, 1);
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->plot_residuals_vs_fitted(); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "plot_residuals_vs_fitted", "    plot_residuals_vs_fitted(): datamunge.RPlot\n", 2);
-    });
-}
-int rosetta_lua_2656(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::GBMRegressor>(L, 1)) rosetta_lua::fail("GBMRegressor.plot_training_deviance: expected a GBMRegressor object as self; call it as object:plot_training_deviance(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::GBMRegressor>(L, 1);
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->plot_training_deviance(); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "plot_training_deviance", "    plot_training_deviance(): datamunge.RPlot\n", 2);
-    });
-}
-int rosetta_lua_2657(lua_State* L) {
+int rosetta_lua_2920(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
         const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
+        for (int pass = 0; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
                 const int raw = top - 1;
                 int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
                 const int n = std::max(given, 2); (void)n;
-                if (raw >= 2 && given <= 9) {
+                if (raw >= 2 && given <= 4
+                    && (n <= 0 || rosetta_lua::Param<const datamunge::DataFrame &>::check(L, 2, strict))
+                    && (n <= 1 || rosetta_lua::Param<const std::vector<std::__cxx11::basic_string<char>> &>::check(L, 3, strict))
+                    && (n <= 2 || rosetta_lua::Param<bool>::check(L, 4, strict))
+                    && (n <= 3 || rosetta_lua::Param<bool>::check(L, 5, strict))) {
                     if (n == 2) {
                         rosetta_lua::converting() = "argument 'data'";
                         rosetta_lua::Param<const datamunge::DataFrame &> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'formula'";
-                        rosetta_lua::Param<const std::__cxx11::basic_string<char> &> p1(L, 3);
+                        rosetta_lua::converting() = "argument 'feature_columns'";
+                        rosetta_lua::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(L, 3);
                         rosetta_lua::converting() = nullptr;
-                        rosetta_lua::push_pointer(L, new datamunge::GBMRegressor(p0.get(), p1.get()), &rosetta_lua::Info<datamunge::GBMRegressor>::value, rosetta_lua::Ownership::owned, 0);
+                        rosetta_lua::push_pointer(L, new datamunge::PCA(p0.get(), p1.get()), &rosetta_lua::Info<datamunge::PCA>::value, rosetta_lua::Ownership::owned, 0);
                         if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
                         return 1;
                     }
                     if (n == 3) {
                         rosetta_lua::converting() = "argument 'data'";
                         rosetta_lua::Param<const datamunge::DataFrame &> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'formula'";
-                        rosetta_lua::Param<const std::__cxx11::basic_string<char> &> p1(L, 3);
-                        rosetta_lua::converting() = "argument 'n_trees'";
-                        rosetta_lua::Param<unsigned long> p2(L, 4);
+                        rosetta_lua::converting() = "argument 'feature_columns'";
+                        rosetta_lua::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(L, 3);
+                        rosetta_lua::converting() = "argument 'center'";
+                        rosetta_lua::Param<bool> p2(L, 4);
                         rosetta_lua::converting() = nullptr;
-                        rosetta_lua::push_pointer(L, new datamunge::GBMRegressor(p0.get(), p1.get(), p2.get()), &rosetta_lua::Info<datamunge::GBMRegressor>::value, rosetta_lua::Ownership::owned, 0);
+                        rosetta_lua::push_pointer(L, new datamunge::PCA(p0.get(), p1.get(), p2.get()), &rosetta_lua::Info<datamunge::PCA>::value, rosetta_lua::Ownership::owned, 0);
                         if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
                         return 1;
                     }
                     if (n == 4) {
                         rosetta_lua::converting() = "argument 'data'";
                         rosetta_lua::Param<const datamunge::DataFrame &> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'formula'";
-                        rosetta_lua::Param<const std::__cxx11::basic_string<char> &> p1(L, 3);
-                        rosetta_lua::converting() = "argument 'n_trees'";
-                        rosetta_lua::Param<unsigned long> p2(L, 4);
-                        rosetta_lua::converting() = "argument 'learning_rate'";
-                        rosetta_lua::Param<double> p3(L, 5);
+                        rosetta_lua::converting() = "argument 'feature_columns'";
+                        rosetta_lua::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(L, 3);
+                        rosetta_lua::converting() = "argument 'center'";
+                        rosetta_lua::Param<bool> p2(L, 4);
+                        rosetta_lua::converting() = "argument 'scale'";
+                        rosetta_lua::Param<bool> p3(L, 5);
                         rosetta_lua::converting() = nullptr;
-                        rosetta_lua::push_pointer(L, new datamunge::GBMRegressor(p0.get(), p1.get(), p2.get(), p3.get()), &rosetta_lua::Info<datamunge::GBMRegressor>::value, rosetta_lua::Ownership::owned, 0);
+                        rosetta_lua::push_pointer(L, new datamunge::PCA(p0.get(), p1.get(), p2.get(), p3.get()), &rosetta_lua::Info<datamunge::PCA>::value, rosetta_lua::Ownership::owned, 0);
                         if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
                         return 1;
                     }
-                    if (n == 5) {
+                }
+            }
+            {
+                const int raw = top - 1;
+                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
+                const int n = std::max(given, 2); (void)n;
+                if (raw >= 2 && given <= 4
+                    && (n <= 0 || rosetta_lua::Param<const datamunge::DataFrame &>::check(L, 2, strict))
+                    && (n <= 1 || rosetta_lua::Param<const std::__cxx11::basic_string<char> &>::check(L, 3, strict))
+                    && (n <= 2 || rosetta_lua::Param<bool>::check(L, 4, strict))
+                    && (n <= 3 || rosetta_lua::Param<bool>::check(L, 5, strict))) {
+                    if (n == 2) {
                         rosetta_lua::converting() = "argument 'data'";
                         rosetta_lua::Param<const datamunge::DataFrame &> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'formula'";
+                        rosetta_lua::converting() = "argument 'encoded_feature_columns'";
                         rosetta_lua::Param<const std::__cxx11::basic_string<char> &> p1(L, 3);
-                        rosetta_lua::converting() = "argument 'n_trees'";
-                        rosetta_lua::Param<unsigned long> p2(L, 4);
-                        rosetta_lua::converting() = "argument 'learning_rate'";
-                        rosetta_lua::Param<double> p3(L, 5);
-                        rosetta_lua::converting() = "argument 'max_depth'";
-                        rosetta_lua::Param<unsigned long> p4(L, 6);
                         rosetta_lua::converting() = nullptr;
-                        rosetta_lua::push_pointer(L, new datamunge::GBMRegressor(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()), &rosetta_lua::Info<datamunge::GBMRegressor>::value, rosetta_lua::Ownership::owned, 0);
+                        rosetta_lua::push_pointer(L, new datamunge::PCA(p0.get(), p1.get()), &rosetta_lua::Info<datamunge::PCA>::value, rosetta_lua::Ownership::owned, 0);
                         if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
                         return 1;
                     }
-                    if (n == 6) {
+                    if (n == 3) {
                         rosetta_lua::converting() = "argument 'data'";
                         rosetta_lua::Param<const datamunge::DataFrame &> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'formula'";
+                        rosetta_lua::converting() = "argument 'encoded_feature_columns'";
                         rosetta_lua::Param<const std::__cxx11::basic_string<char> &> p1(L, 3);
-                        rosetta_lua::converting() = "argument 'n_trees'";
-                        rosetta_lua::Param<unsigned long> p2(L, 4);
-                        rosetta_lua::converting() = "argument 'learning_rate'";
-                        rosetta_lua::Param<double> p3(L, 5);
-                        rosetta_lua::converting() = "argument 'max_depth'";
-                        rosetta_lua::Param<unsigned long> p4(L, 6);
-                        rosetta_lua::converting() = "argument 'min_samples_split'";
-                        rosetta_lua::Param<unsigned long> p5(L, 7);
+                        rosetta_lua::converting() = "argument 'center'";
+                        rosetta_lua::Param<bool> p2(L, 4);
                         rosetta_lua::converting() = nullptr;
-                        rosetta_lua::push_pointer(L, new datamunge::GBMRegressor(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()), &rosetta_lua::Info<datamunge::GBMRegressor>::value, rosetta_lua::Ownership::owned, 0);
+                        rosetta_lua::push_pointer(L, new datamunge::PCA(p0.get(), p1.get(), p2.get()), &rosetta_lua::Info<datamunge::PCA>::value, rosetta_lua::Ownership::owned, 0);
                         if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
                         return 1;
                     }
-                    if (n == 7) {
+                    if (n == 4) {
                         rosetta_lua::converting() = "argument 'data'";
                         rosetta_lua::Param<const datamunge::DataFrame &> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'formula'";
+                        rosetta_lua::converting() = "argument 'encoded_feature_columns'";
                         rosetta_lua::Param<const std::__cxx11::basic_string<char> &> p1(L, 3);
-                        rosetta_lua::converting() = "argument 'n_trees'";
-                        rosetta_lua::Param<unsigned long> p2(L, 4);
-                        rosetta_lua::converting() = "argument 'learning_rate'";
-                        rosetta_lua::Param<double> p3(L, 5);
-                        rosetta_lua::converting() = "argument 'max_depth'";
-                        rosetta_lua::Param<unsigned long> p4(L, 6);
-                        rosetta_lua::converting() = "argument 'min_samples_split'";
-                        rosetta_lua::Param<unsigned long> p5(L, 7);
-                        rosetta_lua::converting() = "argument 'min_samples_leaf'";
-                        rosetta_lua::Param<unsigned long> p6(L, 8);
+                        rosetta_lua::converting() = "argument 'center'";
+                        rosetta_lua::Param<bool> p2(L, 4);
+                        rosetta_lua::converting() = "argument 'scale'";
+                        rosetta_lua::Param<bool> p3(L, 5);
                         rosetta_lua::converting() = nullptr;
-                        rosetta_lua::push_pointer(L, new datamunge::GBMRegressor(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get()), &rosetta_lua::Info<datamunge::GBMRegressor>::value, rosetta_lua::Ownership::owned, 0);
-                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
-                        return 1;
-                    }
-                    if (n == 8) {
-                        rosetta_lua::converting() = "argument 'data'";
-                        rosetta_lua::Param<const datamunge::DataFrame &> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'formula'";
-                        rosetta_lua::Param<const std::__cxx11::basic_string<char> &> p1(L, 3);
-                        rosetta_lua::converting() = "argument 'n_trees'";
-                        rosetta_lua::Param<unsigned long> p2(L, 4);
-                        rosetta_lua::converting() = "argument 'learning_rate'";
-                        rosetta_lua::Param<double> p3(L, 5);
-                        rosetta_lua::converting() = "argument 'max_depth'";
-                        rosetta_lua::Param<unsigned long> p4(L, 6);
-                        rosetta_lua::converting() = "argument 'min_samples_split'";
-                        rosetta_lua::Param<unsigned long> p5(L, 7);
-                        rosetta_lua::converting() = "argument 'min_samples_leaf'";
-                        rosetta_lua::Param<unsigned long> p6(L, 8);
-                        rosetta_lua::converting() = "argument 'subsample'";
-                        rosetta_lua::Param<double> p7(L, 9);
-                        rosetta_lua::converting() = nullptr;
-                        rosetta_lua::push_pointer(L, new datamunge::GBMRegressor(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get()), &rosetta_lua::Info<datamunge::GBMRegressor>::value, rosetta_lua::Ownership::owned, 0);
-                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
-                        return 1;
-                    }
-                    if (n == 9) {
-                        rosetta_lua::converting() = "argument 'data'";
-                        rosetta_lua::Param<const datamunge::DataFrame &> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'formula'";
-                        rosetta_lua::Param<const std::__cxx11::basic_string<char> &> p1(L, 3);
-                        rosetta_lua::converting() = "argument 'n_trees'";
-                        rosetta_lua::Param<unsigned long> p2(L, 4);
-                        rosetta_lua::converting() = "argument 'learning_rate'";
-                        rosetta_lua::Param<double> p3(L, 5);
-                        rosetta_lua::converting() = "argument 'max_depth'";
-                        rosetta_lua::Param<unsigned long> p4(L, 6);
-                        rosetta_lua::converting() = "argument 'min_samples_split'";
-                        rosetta_lua::Param<unsigned long> p5(L, 7);
-                        rosetta_lua::converting() = "argument 'min_samples_leaf'";
-                        rosetta_lua::Param<unsigned long> p6(L, 8);
-                        rosetta_lua::converting() = "argument 'subsample'";
-                        rosetta_lua::Param<double> p7(L, 9);
-                        rosetta_lua::converting() = "argument 'seed'";
-                        rosetta_lua::Param<unsigned long> p8(L, 10);
-                        rosetta_lua::converting() = nullptr;
-                        rosetta_lua::push_pointer(L, new datamunge::GBMRegressor(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get(), p8.get()), &rosetta_lua::Info<datamunge::GBMRegressor>::value, rosetta_lua::Ownership::owned, 0);
+                        rosetta_lua::push_pointer(L, new datamunge::PCA(p0.get(), p1.get(), p2.get(), p3.get()), &rosetta_lua::Info<datamunge::PCA>::value, rosetta_lua::Ownership::owned, 0);
                         if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
                         return 1;
                     }
                 }
             }
         }
-        rosetta_lua::no_overload(L, "GBMRegressor", "    GBMRegressor(data: datamunge.DataFrame, formula: string, n_trees\?: integer, learning_rate\?: number, max_depth\?: integer, min_samples_split\?: integer, min_samples_leaf\?: integer, subsample\?: number, seed\?: integer)\n", 2);
+        rosetta_lua::no_overload(L, "PCA", "    PCA(data: datamunge.DataFrame, feature_columns: string[], center\?: boolean, scale\?: boolean)\n    PCA(data: datamunge.DataFrame, encoded_feature_columns: string, center\?: boolean, scale\?: boolean)\n", 2);
     });
 }
-int rosetta_lua_2774(lua_State* L) {
+int rosetta_lua_3217(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4102,7 +5182,7 @@ int rosetta_lua_2774(lua_State* L) {
         rosetta_lua::no_overload(L, "zeros", "    zeros(shape: integer[]): datamunge.Tensor\?\n", 1);
     });
 }
-int rosetta_lua_2775(lua_State* L) {
+int rosetta_lua_3218(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4124,7 +5204,7 @@ int rosetta_lua_2775(lua_State* L) {
         rosetta_lua::no_overload(L, "ones", "    ones(shape: integer[]): datamunge.Tensor\?\n", 1);
     });
 }
-int rosetta_lua_2776(lua_State* L) {
+int rosetta_lua_3219(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4148,7 +5228,7 @@ int rosetta_lua_2776(lua_State* L) {
         rosetta_lua::no_overload(L, "full", "    full(shape: integer[], value: number): datamunge.Tensor\?\n", 1);
     });
 }
-int rosetta_lua_2777(lua_State* L) {
+int rosetta_lua_3220(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4172,7 +5252,7 @@ int rosetta_lua_2777(lua_State* L) {
         rosetta_lua::no_overload(L, "from_values", "    from_values(shape: integer[], values: number[]): datamunge.Tensor\?\n", 1);
     });
 }
-int rosetta_lua_2778(lua_State* L) {
+int rosetta_lua_3221(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4196,7 +5276,7 @@ int rosetta_lua_2778(lua_State* L) {
         rosetta_lua::no_overload(L, "from_bool_values", "    from_bool_values(shape: integer[], values: integer[]): datamunge.Tensor\?\n", 1);
     });
 }
-int rosetta_lua_2779(lua_State* L) {
+int rosetta_lua_3222(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4220,7 +5300,7 @@ int rosetta_lua_2779(lua_State* L) {
         rosetta_lua::no_overload(L, "from_string_values", "    from_string_values(shape: integer[], values: string[]): datamunge.Tensor\?\n", 1);
     });
 }
-int rosetta_lua_2780(lua_State* L) {
+int rosetta_lua_3223(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4254,7 +5334,7 @@ int rosetta_lua_2780(lua_State* L) {
         rosetta_lua::no_overload(L, "arange", "    arange(start: number, stop: number, step\?: number): datamunge.Tensor\?\n", 1);
     });
 }
-int rosetta_lua_2781(lua_State* L) {
+int rosetta_lua_3224(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4276,7 +5356,7 @@ int rosetta_lua_2781(lua_State* L) {
         rosetta_lua::no_overload(L, "eye", "    eye(n: integer): datamunge.Tensor\?\n", 1);
     });
 }
-int rosetta_lua_2782(lua_State* L) {
+int rosetta_lua_3225(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.ndim: expected a Tensor object as self; call it as object:ndim(...)");
         const int top = lua_gettop(L);
@@ -4297,7 +5377,7 @@ int rosetta_lua_2782(lua_State* L) {
         rosetta_lua::no_overload(L, "ndim", "    ndim(): integer\n", 2);
     });
 }
-int rosetta_lua_2783(lua_State* L) {
+int rosetta_lua_3226(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.shape: expected a Tensor object as self; call it as object:shape(...)");
         const int top = lua_gettop(L);
@@ -4318,7 +5398,7 @@ int rosetta_lua_2783(lua_State* L) {
         rosetta_lua::no_overload(L, "shape", "    shape(): integer[]\n", 2);
     });
 }
-int rosetta_lua_2784(lua_State* L) {
+int rosetta_lua_3227(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.size: expected a Tensor object as self; call it as object:size(...)");
         const int top = lua_gettop(L);
@@ -4339,7 +5419,7 @@ int rosetta_lua_2784(lua_State* L) {
         rosetta_lua::no_overload(L, "size", "    size(): integer\n", 2);
     });
 }
-int rosetta_lua_2785(lua_State* L) {
+int rosetta_lua_3228(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.dtype_name: expected a Tensor object as self; call it as object:dtype_name(...)");
         const int top = lua_gettop(L);
@@ -4360,7 +5440,7 @@ int rosetta_lua_2785(lua_State* L) {
         rosetta_lua::no_overload(L, "dtype_name", "    dtype_name(): string\n", 2);
     });
 }
-int rosetta_lua_2786(lua_State* L) {
+int rosetta_lua_3229(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.at: expected a Tensor object as self; call it as object:at(...)");
         const int top = lua_gettop(L);
@@ -4384,7 +5464,7 @@ int rosetta_lua_2786(lua_State* L) {
         rosetta_lua::no_overload(L, "at", "    at(index: integer[]): number\n", 2);
     });
 }
-int rosetta_lua_2787(lua_State* L) {
+int rosetta_lua_3230(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.set: expected a Tensor object as self; call it as object:set(...)");
         const int top = lua_gettop(L);
@@ -4410,7 +5490,7 @@ int rosetta_lua_2787(lua_State* L) {
         rosetta_lua::no_overload(L, "set", "    set(index: integer[], value: number)\n", 2);
     });
 }
-int rosetta_lua_2788(lua_State* L) {
+int rosetta_lua_3231(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.string_at: expected a Tensor object as self; call it as object:string_at(...)");
         const int top = lua_gettop(L);
@@ -4434,7 +5514,7 @@ int rosetta_lua_2788(lua_State* L) {
         rosetta_lua::no_overload(L, "string_at", "    string_at(index: integer[]): string\n", 2);
     });
 }
-int rosetta_lua_2789(lua_State* L) {
+int rosetta_lua_3232(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.set_string: expected a Tensor object as self; call it as object:set_string(...)");
         const int top = lua_gettop(L);
@@ -4460,7 +5540,7 @@ int rosetta_lua_2789(lua_State* L) {
         rosetta_lua::no_overload(L, "set_string", "    set_string(index: integer[], value: string)\n", 2);
     });
 }
-int rosetta_lua_2790(lua_State* L) {
+int rosetta_lua_3233(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.at_flat: expected a Tensor object as self; call it as object:at_flat(...)");
         const int top = lua_gettop(L);
@@ -4484,7 +5564,7 @@ int rosetta_lua_2790(lua_State* L) {
         rosetta_lua::no_overload(L, "at_flat", "    at_flat(i: integer): number\n", 2);
     });
 }
-int rosetta_lua_2791(lua_State* L) {
+int rosetta_lua_3234(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.set_flat: expected a Tensor object as self; call it as object:set_flat(...)");
         const int top = lua_gettop(L);
@@ -4510,7 +5590,7 @@ int rosetta_lua_2791(lua_State* L) {
         rosetta_lua::no_overload(L, "set_flat", "    set_flat(i: integer, value: number)\n", 2);
     });
 }
-int rosetta_lua_2792(lua_State* L) {
+int rosetta_lua_3235(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.string_at_flat: expected a Tensor object as self; call it as object:string_at_flat(...)");
         const int top = lua_gettop(L);
@@ -4534,7 +5614,7 @@ int rosetta_lua_2792(lua_State* L) {
         rosetta_lua::no_overload(L, "string_at_flat", "    string_at_flat(i: integer): string\n", 2);
     });
 }
-int rosetta_lua_2793(lua_State* L) {
+int rosetta_lua_3236(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.set_string_flat: expected a Tensor object as self; call it as object:set_string_flat(...)");
         const int top = lua_gettop(L);
@@ -4560,7 +5640,7 @@ int rosetta_lua_2793(lua_State* L) {
         rosetta_lua::no_overload(L, "set_string_flat", "    set_string_flat(i: integer, value: string)\n", 2);
     });
 }
-int rosetta_lua_2794(lua_State* L) {
+int rosetta_lua_3237(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.reshape: expected a Tensor object as self; call it as object:reshape(...)");
         const int top = lua_gettop(L);
@@ -4584,7 +5664,7 @@ int rosetta_lua_2794(lua_State* L) {
         rosetta_lua::no_overload(L, "reshape", "    reshape(new_shape: integer[]): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2795(lua_State* L) {
+int rosetta_lua_3238(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.flatten: expected a Tensor object as self; call it as object:flatten(...)");
         const int top = lua_gettop(L);
@@ -4605,7 +5685,7 @@ int rosetta_lua_2795(lua_State* L) {
         rosetta_lua::no_overload(L, "flatten", "    flatten(): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2796(lua_State* L) {
+int rosetta_lua_3239(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.transpose: expected a Tensor object as self; call it as object:transpose(...)");
         const int top = lua_gettop(L);
@@ -4632,7 +5712,7 @@ int rosetta_lua_2796(lua_State* L) {
         rosetta_lua::no_overload(L, "transpose", "    transpose(permutation\?: integer[]): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2797(lua_State* L) {
+int rosetta_lua_3240(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.squeeze: expected a Tensor object as self; call it as object:squeeze(...)");
         const int top = lua_gettop(L);
@@ -4653,7 +5733,7 @@ int rosetta_lua_2797(lua_State* L) {
         rosetta_lua::no_overload(L, "squeeze", "    squeeze(): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2798(lua_State* L) {
+int rosetta_lua_3241(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.squeeze_axis: expected a Tensor object as self; call it as object:squeeze_axis(...)");
         const int top = lua_gettop(L);
@@ -4677,7 +5757,7 @@ int rosetta_lua_2798(lua_State* L) {
         rosetta_lua::no_overload(L, "squeeze_axis", "    squeeze_axis(axis: integer): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2799(lua_State* L) {
+int rosetta_lua_3242(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.expand_dims: expected a Tensor object as self; call it as object:expand_dims(...)");
         const int top = lua_gettop(L);
@@ -4701,7 +5781,7 @@ int rosetta_lua_2799(lua_State* L) {
         rosetta_lua::no_overload(L, "expand_dims", "    expand_dims(axis: integer): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2800(lua_State* L) {
+int rosetta_lua_3243(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.slice: expected a Tensor object as self; call it as object:slice(...)");
         const int top = lua_gettop(L);
@@ -4741,7 +5821,7 @@ int rosetta_lua_2800(lua_State* L) {
         rosetta_lua::no_overload(L, "slice", "    slice(axis: integer, start: integer, stop: integer, step\?: integer): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2801(lua_State* L) {
+int rosetta_lua_3244(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.index_select: expected a Tensor object as self; call it as object:index_select(...)");
         const int top = lua_gettop(L);
@@ -4767,7 +5847,7 @@ int rosetta_lua_2801(lua_State* L) {
         rosetta_lua::no_overload(L, "index_select", "    index_select(axis: integer, indices: integer[]): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2802(lua_State* L) {
+int rosetta_lua_3245(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4793,7 +5873,7 @@ int rosetta_lua_2802(lua_State* L) {
         rosetta_lua::no_overload(L, "concatenate2", "    concatenate2(a: datamunge.Tensor, b: datamunge.Tensor, axis: integer): datamunge.Tensor\?\n", 1);
     });
 }
-int rosetta_lua_2803(lua_State* L) {
+int rosetta_lua_3246(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4819,7 +5899,7 @@ int rosetta_lua_2803(lua_State* L) {
         rosetta_lua::no_overload(L, "stack2", "    stack2(a: datamunge.Tensor, b: datamunge.Tensor, axis: integer): datamunge.Tensor\?\n", 1);
     });
 }
-int rosetta_lua_2804(lua_State* L) {
+int rosetta_lua_3247(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.add: expected a Tensor object as self; call it as object:add(...)");
         const int top = lua_gettop(L);
@@ -4843,7 +5923,7 @@ int rosetta_lua_2804(lua_State* L) {
         rosetta_lua::no_overload(L, "add", "    add(other: datamunge.Tensor): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2805(lua_State* L) {
+int rosetta_lua_3248(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.subtract: expected a Tensor object as self; call it as object:subtract(...)");
         const int top = lua_gettop(L);
@@ -4867,7 +5947,7 @@ int rosetta_lua_2805(lua_State* L) {
         rosetta_lua::no_overload(L, "subtract", "    subtract(other: datamunge.Tensor): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2806(lua_State* L) {
+int rosetta_lua_3249(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.multiply: expected a Tensor object as self; call it as object:multiply(...)");
         const int top = lua_gettop(L);
@@ -4891,7 +5971,7 @@ int rosetta_lua_2806(lua_State* L) {
         rosetta_lua::no_overload(L, "multiply", "    multiply(other: datamunge.Tensor): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2807(lua_State* L) {
+int rosetta_lua_3250(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.divide: expected a Tensor object as self; call it as object:divide(...)");
         const int top = lua_gettop(L);
@@ -4915,7 +5995,7 @@ int rosetta_lua_2807(lua_State* L) {
         rosetta_lua::no_overload(L, "divide", "    divide(other: datamunge.Tensor): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2808(lua_State* L) {
+int rosetta_lua_3251(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.power: expected a Tensor object as self; call it as object:power(...)");
         const int top = lua_gettop(L);
@@ -4939,7 +6019,7 @@ int rosetta_lua_2808(lua_State* L) {
         rosetta_lua::no_overload(L, "power", "    power(other: datamunge.Tensor): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2809(lua_State* L) {
+int rosetta_lua_3252(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.add_scalar: expected a Tensor object as self; call it as object:add_scalar(...)");
         const int top = lua_gettop(L);
@@ -4963,7 +6043,7 @@ int rosetta_lua_2809(lua_State* L) {
         rosetta_lua::no_overload(L, "add_scalar", "    add_scalar(scalar: number): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2810(lua_State* L) {
+int rosetta_lua_3253(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.subtract_scalar: expected a Tensor object as self; call it as object:subtract_scalar(...)");
         const int top = lua_gettop(L);
@@ -4987,7 +6067,7 @@ int rosetta_lua_2810(lua_State* L) {
         rosetta_lua::no_overload(L, "subtract_scalar", "    subtract_scalar(scalar: number): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2811(lua_State* L) {
+int rosetta_lua_3254(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.multiply_scalar: expected a Tensor object as self; call it as object:multiply_scalar(...)");
         const int top = lua_gettop(L);
@@ -5011,7 +6091,7 @@ int rosetta_lua_2811(lua_State* L) {
         rosetta_lua::no_overload(L, "multiply_scalar", "    multiply_scalar(scalar: number): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2812(lua_State* L) {
+int rosetta_lua_3255(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.divide_scalar: expected a Tensor object as self; call it as object:divide_scalar(...)");
         const int top = lua_gettop(L);
@@ -5035,7 +6115,7 @@ int rosetta_lua_2812(lua_State* L) {
         rosetta_lua::no_overload(L, "divide_scalar", "    divide_scalar(scalar: number): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2813(lua_State* L) {
+int rosetta_lua_3256(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.power_scalar: expected a Tensor object as self; call it as object:power_scalar(...)");
         const int top = lua_gettop(L);
@@ -5059,7 +6139,7 @@ int rosetta_lua_2813(lua_State* L) {
         rosetta_lua::no_overload(L, "power_scalar", "    power_scalar(exponent: number): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2814(lua_State* L) {
+int rosetta_lua_3257(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.negate: expected a Tensor object as self; call it as object:negate(...)");
         const int top = lua_gettop(L);
@@ -5080,7 +6160,7 @@ int rosetta_lua_2814(lua_State* L) {
         rosetta_lua::no_overload(L, "negate", "    negate(): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2815(lua_State* L) {
+int rosetta_lua_3258(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.abs: expected a Tensor object as self; call it as object:abs(...)");
         const int top = lua_gettop(L);
@@ -5101,7 +6181,7 @@ int rosetta_lua_2815(lua_State* L) {
         rosetta_lua::no_overload(L, "abs", "    abs(): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2816(lua_State* L) {
+int rosetta_lua_3259(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.sqrt: expected a Tensor object as self; call it as object:sqrt(...)");
         const int top = lua_gettop(L);
@@ -5122,7 +6202,7 @@ int rosetta_lua_2816(lua_State* L) {
         rosetta_lua::no_overload(L, "sqrt", "    sqrt(): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2817(lua_State* L) {
+int rosetta_lua_3260(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.exp: expected a Tensor object as self; call it as object:exp(...)");
         const int top = lua_gettop(L);
@@ -5143,7 +6223,7 @@ int rosetta_lua_2817(lua_State* L) {
         rosetta_lua::no_overload(L, "exp", "    exp(): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2818(lua_State* L) {
+int rosetta_lua_3261(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.log: expected a Tensor object as self; call it as object:log(...)");
         const int top = lua_gettop(L);
@@ -5164,7 +6244,7 @@ int rosetta_lua_2818(lua_State* L) {
         rosetta_lua::no_overload(L, "log", "    log(): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2819(lua_State* L) {
+int rosetta_lua_3262(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.apply: expected a Tensor object as self; call it as object:apply(...)");
         const int top = lua_gettop(L);
@@ -5188,7 +6268,7 @@ int rosetta_lua_2819(lua_State* L) {
         rosetta_lua::no_overload(L, "apply", "    apply(callback: datamunge.Callback\?): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2820(lua_State* L) {
+int rosetta_lua_3263(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.equal: expected a Tensor object as self; call it as object:equal(...)");
         const int top = lua_gettop(L);
@@ -5212,7 +6292,7 @@ int rosetta_lua_2820(lua_State* L) {
         rosetta_lua::no_overload(L, "equal", "    equal(other: datamunge.Tensor): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2821(lua_State* L) {
+int rosetta_lua_3264(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.not_equal: expected a Tensor object as self; call it as object:not_equal(...)");
         const int top = lua_gettop(L);
@@ -5236,7 +6316,7 @@ int rosetta_lua_2821(lua_State* L) {
         rosetta_lua::no_overload(L, "not_equal", "    not_equal(other: datamunge.Tensor): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2822(lua_State* L) {
+int rosetta_lua_3265(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.less: expected a Tensor object as self; call it as object:less(...)");
         const int top = lua_gettop(L);
@@ -5260,7 +6340,7 @@ int rosetta_lua_2822(lua_State* L) {
         rosetta_lua::no_overload(L, "less", "    less(other: datamunge.Tensor): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2823(lua_State* L) {
+int rosetta_lua_3266(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.less_equal: expected a Tensor object as self; call it as object:less_equal(...)");
         const int top = lua_gettop(L);
@@ -5284,7 +6364,7 @@ int rosetta_lua_2823(lua_State* L) {
         rosetta_lua::no_overload(L, "less_equal", "    less_equal(other: datamunge.Tensor): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2824(lua_State* L) {
+int rosetta_lua_3267(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.greater: expected a Tensor object as self; call it as object:greater(...)");
         const int top = lua_gettop(L);
@@ -5308,7 +6388,7 @@ int rosetta_lua_2824(lua_State* L) {
         rosetta_lua::no_overload(L, "greater", "    greater(other: datamunge.Tensor): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2825(lua_State* L) {
+int rosetta_lua_3268(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.greater_equal: expected a Tensor object as self; call it as object:greater_equal(...)");
         const int top = lua_gettop(L);
@@ -5332,7 +6412,7 @@ int rosetta_lua_2825(lua_State* L) {
         rosetta_lua::no_overload(L, "greater_equal", "    greater_equal(other: datamunge.Tensor): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2826(lua_State* L) {
+int rosetta_lua_3269(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.sum: expected a Tensor object as self; call it as object:sum(...)");
         const int top = lua_gettop(L);
@@ -5353,7 +6433,7 @@ int rosetta_lua_2826(lua_State* L) {
         rosetta_lua::no_overload(L, "sum", "    sum(): number\n", 2);
     });
 }
-int rosetta_lua_2827(lua_State* L) {
+int rosetta_lua_3270(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.mean: expected a Tensor object as self; call it as object:mean(...)");
         const int top = lua_gettop(L);
@@ -5374,7 +6454,7 @@ int rosetta_lua_2827(lua_State* L) {
         rosetta_lua::no_overload(L, "mean", "    mean(): number\n", 2);
     });
 }
-int rosetta_lua_2828(lua_State* L) {
+int rosetta_lua_3271(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.max: expected a Tensor object as self; call it as object:max(...)");
         const int top = lua_gettop(L);
@@ -5395,7 +6475,7 @@ int rosetta_lua_2828(lua_State* L) {
         rosetta_lua::no_overload(L, "max", "    max(): number\n", 2);
     });
 }
-int rosetta_lua_2829(lua_State* L) {
+int rosetta_lua_3272(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.min: expected a Tensor object as self; call it as object:min(...)");
         const int top = lua_gettop(L);
@@ -5416,7 +6496,7 @@ int rosetta_lua_2829(lua_State* L) {
         rosetta_lua::no_overload(L, "min", "    min(): number\n", 2);
     });
 }
-int rosetta_lua_2830(lua_State* L) {
+int rosetta_lua_3273(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.prod: expected a Tensor object as self; call it as object:prod(...)");
         const int top = lua_gettop(L);
@@ -5437,7 +6517,7 @@ int rosetta_lua_2830(lua_State* L) {
         rosetta_lua::no_overload(L, "prod", "    prod(): number\n", 2);
     });
 }
-int rosetta_lua_2831(lua_State* L) {
+int rosetta_lua_3274(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.argmax: expected a Tensor object as self; call it as object:argmax(...)");
         const int top = lua_gettop(L);
@@ -5458,7 +6538,7 @@ int rosetta_lua_2831(lua_State* L) {
         rosetta_lua::no_overload(L, "argmax", "    argmax(): integer\n", 2);
     });
 }
-int rosetta_lua_2832(lua_State* L) {
+int rosetta_lua_3275(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.argmin: expected a Tensor object as self; call it as object:argmin(...)");
         const int top = lua_gettop(L);
@@ -5479,7 +6559,7 @@ int rosetta_lua_2832(lua_State* L) {
         rosetta_lua::no_overload(L, "argmin", "    argmin(): integer\n", 2);
     });
 }
-int rosetta_lua_2833(lua_State* L) {
+int rosetta_lua_3276(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.all: expected a Tensor object as self; call it as object:all(...)");
         const int top = lua_gettop(L);
@@ -5500,7 +6580,7 @@ int rosetta_lua_2833(lua_State* L) {
         rosetta_lua::no_overload(L, "all", "    all(): boolean\n", 2);
     });
 }
-int rosetta_lua_2834(lua_State* L) {
+int rosetta_lua_3277(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.any: expected a Tensor object as self; call it as object:any(...)");
         const int top = lua_gettop(L);
@@ -5521,7 +6601,7 @@ int rosetta_lua_2834(lua_State* L) {
         rosetta_lua::no_overload(L, "any", "    any(): boolean\n", 2);
     });
 }
-int rosetta_lua_2835(lua_State* L) {
+int rosetta_lua_3278(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.sum_axis: expected a Tensor object as self; call it as object:sum_axis(...)");
         const int top = lua_gettop(L);
@@ -5553,7 +6633,7 @@ int rosetta_lua_2835(lua_State* L) {
         rosetta_lua::no_overload(L, "sum_axis", "    sum_axis(axis: integer, keepdims\?: boolean): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2836(lua_State* L) {
+int rosetta_lua_3279(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.mean_axis: expected a Tensor object as self; call it as object:mean_axis(...)");
         const int top = lua_gettop(L);
@@ -5585,7 +6665,7 @@ int rosetta_lua_2836(lua_State* L) {
         rosetta_lua::no_overload(L, "mean_axis", "    mean_axis(axis: integer, keepdims\?: boolean): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2837(lua_State* L) {
+int rosetta_lua_3280(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.max_axis: expected a Tensor object as self; call it as object:max_axis(...)");
         const int top = lua_gettop(L);
@@ -5617,7 +6697,7 @@ int rosetta_lua_2837(lua_State* L) {
         rosetta_lua::no_overload(L, "max_axis", "    max_axis(axis: integer, keepdims\?: boolean): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2838(lua_State* L) {
+int rosetta_lua_3281(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.min_axis: expected a Tensor object as self; call it as object:min_axis(...)");
         const int top = lua_gettop(L);
@@ -5649,7 +6729,7 @@ int rosetta_lua_2838(lua_State* L) {
         rosetta_lua::no_overload(L, "min_axis", "    min_axis(axis: integer, keepdims\?: boolean): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2839(lua_State* L) {
+int rosetta_lua_3282(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.prod_axis: expected a Tensor object as self; call it as object:prod_axis(...)");
         const int top = lua_gettop(L);
@@ -5681,7 +6761,7 @@ int rosetta_lua_2839(lua_State* L) {
         rosetta_lua::no_overload(L, "prod_axis", "    prod_axis(axis: integer, keepdims\?: boolean): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2840(lua_State* L) {
+int rosetta_lua_3283(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.argmax_axis: expected a Tensor object as self; call it as object:argmax_axis(...)");
         const int top = lua_gettop(L);
@@ -5713,7 +6793,7 @@ int rosetta_lua_2840(lua_State* L) {
         rosetta_lua::no_overload(L, "argmax_axis", "    argmax_axis(axis: integer, keepdims\?: boolean): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2841(lua_State* L) {
+int rosetta_lua_3284(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.argmin_axis: expected a Tensor object as self; call it as object:argmin_axis(...)");
         const int top = lua_gettop(L);
@@ -5745,7 +6825,7 @@ int rosetta_lua_2841(lua_State* L) {
         rosetta_lua::no_overload(L, "argmin_axis", "    argmin_axis(axis: integer, keepdims\?: boolean): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2842(lua_State* L) {
+int rosetta_lua_3285(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.matmul: expected a Tensor object as self; call it as object:matmul(...)");
         const int top = lua_gettop(L);
@@ -5769,7 +6849,7 @@ int rosetta_lua_2842(lua_State* L) {
         rosetta_lua::no_overload(L, "matmul", "    matmul(other: datamunge.Tensor): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2843(lua_State* L) {
+int rosetta_lua_3286(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.dot: expected a Tensor object as self; call it as object:dot(...)");
         const int top = lua_gettop(L);
@@ -5793,7 +6873,7 @@ int rosetta_lua_2843(lua_State* L) {
         rosetta_lua::no_overload(L, "dot", "    dot(other: datamunge.Tensor): number\n", 2);
     });
 }
-int rosetta_lua_2844(lua_State* L) {
+int rosetta_lua_3287(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.outer: expected a Tensor object as self; call it as object:outer(...)");
         const int top = lua_gettop(L);
@@ -5817,7 +6897,7 @@ int rosetta_lua_2844(lua_State* L) {
         rosetta_lua::no_overload(L, "outer", "    outer(other: datamunge.Tensor): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2845(lua_State* L) {
+int rosetta_lua_3288(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -5839,7 +6919,7 @@ int rosetta_lua_2845(lua_State* L) {
         rosetta_lua::no_overload(L, "from_image", "    from_image(img: datamunge.Image): datamunge.Tensor\?\n", 1);
     });
 }
-int rosetta_lua_2846(lua_State* L) {
+int rosetta_lua_3289(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const int top = lua_gettop(L);
         for (int pass = 1; pass < 2; ++pass) {
@@ -5891,7 +6971,7 @@ int rosetta_lua_2846(lua_State* L) {
         rosetta_lua::no_overload(L, "conv2d", "    conv2d(input: datamunge.Tensor, kernel: datamunge.Tensor, bias: datamunge.Tensor, stride\?: integer, padding\?: integer): datamunge.Tensor\?\n", 1);
     });
 }
-int rosetta_lua_2847(lua_State* L) {
+int rosetta_lua_3290(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.max_pool2d: expected a Tensor object as self; call it as object:max_pool2d(...)");
         const int top = lua_gettop(L);
@@ -5923,7 +7003,7 @@ int rosetta_lua_2847(lua_State* L) {
         rosetta_lua::no_overload(L, "max_pool2d", "    max_pool2d(pool_size: integer, stride\?: integer): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2848(lua_State* L) {
+int rosetta_lua_3291(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.avg_pool2d: expected a Tensor object as self; call it as object:avg_pool2d(...)");
         const int top = lua_gettop(L);
@@ -5955,7 +7035,7 @@ int rosetta_lua_2848(lua_State* L) {
         rosetta_lua::no_overload(L, "avg_pool2d", "    avg_pool2d(pool_size: integer, stride\?: integer): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2849(lua_State* L) {
+int rosetta_lua_3292(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.relu: expected a Tensor object as self; call it as object:relu(...)");
         const int top = lua_gettop(L);
@@ -5976,7 +7056,7 @@ int rosetta_lua_2849(lua_State* L) {
         rosetta_lua::no_overload(L, "relu", "    relu(): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2850(lua_State* L) {
+int rosetta_lua_3293(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.sigmoid: expected a Tensor object as self; call it as object:sigmoid(...)");
         const int top = lua_gettop(L);
@@ -5997,7 +7077,7 @@ int rosetta_lua_2850(lua_State* L) {
         rosetta_lua::no_overload(L, "sigmoid", "    sigmoid(): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2851(lua_State* L) {
+int rosetta_lua_3294(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.softmax: expected a Tensor object as self; call it as object:softmax(...)");
         const int top = lua_gettop(L);
@@ -6018,7 +7098,7 @@ int rosetta_lua_2851(lua_State* L) {
         rosetta_lua::no_overload(L, "softmax", "    softmax(): datamunge.Tensor\?\n", 2);
     });
 }
-int rosetta_lua_2852(lua_State* L) {
+int rosetta_lua_3295(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         if (!rosetta_lua::is_instance<datamunge::Tensor>(L, 1)) rosetta_lua::fail("Tensor.to_string: expected a Tensor object as self; call it as object:to_string(...)");
         const int top = lua_gettop(L);
@@ -6045,7 +7125,7 @@ int rosetta_lua_2852(lua_State* L) {
         rosetta_lua::no_overload(L, "to_string", "    to_string(max_elements\?: integer): string\n", 2);
     });
 }
-int rosetta_lua_2853(lua_State* L) {
+int rosetta_lua_3296(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
         const int top = lua_gettop(L);
@@ -6078,362 +7158,6 @@ int rosetta_lua_2853(lua_State* L) {
             }
         }
         rosetta_lua::no_overload(L, "Tensor", "    Tensor(shape: integer[], dtype\?: string)\n", 2);
-    });
-}
-int rosetta_lua_2982(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::fda::TensorBSpline>(L, 1)) rosetta_lua::fail("TensorBSpline.dimensions: expected a TensorBSpline object as self; call it as object:dimensions(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::fda::TensorBSpline>(L, 1);
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->dimensions(); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "dimensions", "    dimensions(): integer\n", 2);
-    });
-}
-int rosetta_lua_2983(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::fda::TensorBSpline>(L, 1)) rosetta_lua::fail("TensorBSpline.bases: expected a TensorBSpline object as self; call it as object:bases(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::fda::TensorBSpline>(L, 1);
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->bases(); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "bases", "    bases(): datamunge.BSplineBasis[]\n", 2);
-    });
-}
-int rosetta_lua_2984(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::fda::TensorBSpline>(L, 1)) rosetta_lua::fail("TensorBSpline.shape: expected a TensorBSpline object as self; call it as object:shape(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::fda::TensorBSpline>(L, 1);
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->shape(); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "shape", "    shape(): integer[]\n", 2);
-    });
-}
-int rosetta_lua_2985(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::fda::TensorBSpline>(L, 1)) rosetta_lua::fail("TensorBSpline.coefficient_count: expected a TensorBSpline object as self; call it as object:coefficient_count(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::fda::TensorBSpline>(L, 1);
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->coefficient_count(); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "coefficient_count", "    coefficient_count(): integer\n", 2);
-    });
-}
-int rosetta_lua_2986(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::fda::TensorBSpline>(L, 1)) rosetta_lua::fail("TensorBSpline.coefficients: expected a TensorBSpline object as self; call it as object:coefficients(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::fda::TensorBSpline>(L, 1);
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->coefficients(); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "coefficients", "    coefficients(): number[]\n", 2);
-    });
-}
-int rosetta_lua_2987(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::fda::TensorBSpline>(L, 1)) rosetta_lua::fail("TensorBSpline.domain_min: expected a TensorBSpline object as self; call it as object:domain_min(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::fda::TensorBSpline>(L, 1);
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->domain_min(); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "domain_min", "    domain_min(): number[]\n", 2);
-    });
-}
-int rosetta_lua_2988(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::fda::TensorBSpline>(L, 1)) rosetta_lua::fail("TensorBSpline.domain_max: expected a TensorBSpline object as self; call it as object:domain_max(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::fda::TensorBSpline>(L, 1);
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->domain_max(); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "domain_max", "    domain_max(): number[]\n", 2);
-    });
-}
-int rosetta_lua_2989(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::fda::TensorBSpline>(L, 1)) rosetta_lua::fail("TensorBSpline.coefficient: expected a TensorBSpline object as self; call it as object:coefficient(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 1); (void)n;
-                if (raw >= 1 && given <= 1) {
-                    auto* native = rosetta_lua::native<datamunge::fda::TensorBSpline>(L, 1);
-                    if (n == 1) {
-                        rosetta_lua::converting() = "argument 'index'";
-                        rosetta_lua::Param<const std::vector<int> &> p0(L, 2);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->coefficient(p0.get()); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "coefficient", "    coefficient(index: integer[]): number\n", 2);
-    });
-}
-int rosetta_lua_2990(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::fda::TensorBSpline>(L, 1)) rosetta_lua::fail("TensorBSpline.set_coefficient: expected a TensorBSpline object as self; call it as object:set_coefficient(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 2); (void)n;
-                if (raw >= 2 && given <= 2) {
-                    auto* native = rosetta_lua::native<datamunge::fda::TensorBSpline>(L, 1);
-                    if (n == 2) {
-                        rosetta_lua::converting() = "argument 'index'";
-                        rosetta_lua::Param<const std::vector<int> &> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'value'";
-                        rosetta_lua::Param<double> p1(L, 3);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->set_coefficient(p0.get(), p1.get()); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "set_coefficient", "    set_coefficient(index: integer[], value: number)\n", 2);
-    });
-}
-int rosetta_lua_2991(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::fda::TensorBSpline>(L, 1)) rosetta_lua::fail("TensorBSpline.evaluate: expected a TensorBSpline object as self; call it as object:evaluate(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 0; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 1); (void)n;
-                if (raw >= 1 && given <= 1
-                    && rosetta_lua::is_instance<datamunge::fda::TensorBSpline>(L, 1)
-                    && (n <= 0 || rosetta_lua::Param<double>::check(L, 2, strict))) {
-                    auto* native = rosetta_lua::native<datamunge::fda::TensorBSpline>(L, 1);
-                    if (n == 1) {
-                        rosetta_lua::converting() = "argument 'x'";
-                        rosetta_lua::Param<double> p0(L, 2);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->evaluate(p0.get()); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 1); (void)n;
-                if (raw >= 1 && given <= 1
-                    && rosetta_lua::is_instance<datamunge::fda::TensorBSpline>(L, 1)
-                    && (n <= 0 || rosetta_lua::Param<const std::vector<double> &>::check(L, 2, strict))) {
-                    auto* native = rosetta_lua::native<datamunge::fda::TensorBSpline>(L, 1);
-                    if (n == 1) {
-                        rosetta_lua::converting() = "argument 'point'";
-                        rosetta_lua::Param<const std::vector<double> &> p0(L, 2);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->evaluate(p0.get()); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "evaluate", "    evaluate(x: number): number\n    evaluate(point: number[]): number\n", 2);
-    });
-}
-int rosetta_lua_2992(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::fda::TensorBSpline>(L, 1)) rosetta_lua::fail("TensorBSpline.evaluate_points: expected a TensorBSpline object as self; call it as object:evaluate_points(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 1); (void)n;
-                if (raw >= 1 && given <= 1) {
-                    auto* native = rosetta_lua::native<datamunge::fda::TensorBSpline>(L, 1);
-                    if (n == 1) {
-                        rosetta_lua::converting() = "argument 'points'";
-                        rosetta_lua::Param<const std::vector<std::vector<double>> &> p0(L, 2);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->evaluate_points(p0.get()); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "evaluate_points", "    evaluate_points(points: number[][]): number[]\n", 2);
-    });
-}
-int rosetta_lua_2993(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::fda::TensorBSpline>(L, 1)) rosetta_lua::fail("TensorBSpline.evaluate_grid: expected a TensorBSpline object as self; call it as object:evaluate_grid(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 1); (void)n;
-                if (raw >= 1 && given <= 1) {
-                    auto* native = rosetta_lua::native<datamunge::fda::TensorBSpline>(L, 1);
-                    if (n == 1) {
-                        rosetta_lua::converting() = "argument 'axes'";
-                        rosetta_lua::Param<const std::vector<std::vector<double>> &> p0(L, 2);
-                        rosetta_lua::converting() = nullptr;
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->evaluate_grid(p0.get()); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "evaluate_grid", "    evaluate_grid(axes: number[][]): number[]\n", 2);
-    });
-}
-int rosetta_lua_2994(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        if (!rosetta_lua::is_instance<datamunge::fda::TensorBSpline>(L, 1)) rosetta_lua::fail("TensorBSpline.dyadic_refine: expected a TensorBSpline object as self; call it as object:dyadic_refine(...)");
-        const int top = lua_gettop(L);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 0); (void)n;
-                if (raw >= 0 && given <= 0) {
-                    auto* native = rosetta_lua::native<datamunge::fda::TensorBSpline>(L, 1);
-                    if (n == 0) {
-                        return rosetta_lua::call(L, [&]() -> decltype(auto) { return native->dyadic_refine(); }, 1, rosetta_lua::Return::automatic);
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "dyadic_refine", "    dyadic_refine(): datamunge.TensorBSpline\n", 2);
-    });
-}
-int rosetta_lua_2995(lua_State* L) {
-    return rosetta_lua::boundary(L, [&]() -> int {
-        const bool subclass = rosetta_lua::subclass_call(L, 1); (void)subclass;
-        const int top = lua_gettop(L);
-        for (int pass = 0; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 2); (void)n;
-                if (raw >= 2 && given <= 2
-                    && (n <= 0 || rosetta_lua::Param<datamunge::fda::BSplineBasis>::check(L, 2, strict))
-                    && (n <= 1 || rosetta_lua::Param<std::vector<double>>::check(L, 3, strict))) {
-                    if (n == 2) {
-                        rosetta_lua::converting() = "argument 'basis'";
-                        rosetta_lua::Param<datamunge::fda::BSplineBasis> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'coefficients'";
-                        rosetta_lua::Param<std::vector<double>> p1(L, 3);
-                        rosetta_lua::converting() = nullptr;
-                        rosetta_lua::push_pointer(L, new datamunge::fda::TensorBSpline(p0.get(), p1.get()), &rosetta_lua::Info<datamunge::fda::TensorBSpline>::value, rosetta_lua::Ownership::owned, 0);
-                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
-                        return 1;
-                    }
-                }
-            }
-            {
-                const int raw = top - 1;
-                int given = raw; while (given > 0 && lua_isnil(L, 1 + given)) --given;
-                const int n = std::max(given, 2); (void)n;
-                if (raw >= 2 && given <= 2
-                    && (n <= 0 || rosetta_lua::Param<std::vector<datamunge::fda::BSplineBasis>>::check(L, 2, strict))
-                    && (n <= 1 || rosetta_lua::Param<std::vector<double>>::check(L, 3, strict))) {
-                    if (n == 2) {
-                        rosetta_lua::converting() = "argument 'bases'";
-                        rosetta_lua::Param<std::vector<datamunge::fda::BSplineBasis>> p0(L, 2);
-                        rosetta_lua::converting() = "argument 'coefficients'";
-                        rosetta_lua::Param<std::vector<double>> p1(L, 3);
-                        rosetta_lua::converting() = nullptr;
-                        rosetta_lua::push_pointer(L, new datamunge::fda::TensorBSpline(p0.get(), p1.get()), &rosetta_lua::Info<datamunge::fda::TensorBSpline>::value, rosetta_lua::Ownership::owned, 0);
-                        if (subclass) rosetta_lua::adopt_instance(L, -1, 1, nullptr);
-                        return 1;
-                    }
-                }
-            }
-        }
-        rosetta_lua::no_overload(L, "TensorBSpline", "    TensorBSpline(basis: datamunge.BSplineBasis, coefficients: number[])\n    TensorBSpline(bases: datamunge.BSplineBasis[], coefficients: number[])\n", 2);
     });
 }
 } // namespace ROSETTA_LUA_MODULE

@@ -26,7 +26,7 @@ public class Corner extends NativeObject {
     @SuppressWarnings("this-escape")
     public Corner() {
         super(RAW);
-        Rosetta.construct(this, Corner.class, false, 552);
+        Rosetta.construct(this, Corner.class, false, 822);
     }
 
     /**
@@ -35,7 +35,7 @@ public class Corner extends NativeObject {
      * @return the value of the C++ field {@code x}
      */
     public int getX() {
-        return Rosetta.asInt(Rosetta.call(546, this));
+        return Rosetta.asInt(Rosetta.call(816, this));
     }
 
     /**
@@ -44,7 +44,7 @@ public class Corner extends NativeObject {
      * @param value the new value
      */
     public void setX(int value) {
-        Rosetta.call(547, this, value);
+        Rosetta.call(817, this, value);
     }
 
     /**
@@ -53,7 +53,7 @@ public class Corner extends NativeObject {
      * @return the value of the C++ field {@code y}
      */
     public int getY() {
-        return Rosetta.asInt(Rosetta.call(548, this));
+        return Rosetta.asInt(Rosetta.call(818, this));
     }
 
     /**
@@ -62,7 +62,7 @@ public class Corner extends NativeObject {
      * @param value the new value
      */
     public void setY(int value) {
-        Rosetta.call(549, this, value);
+        Rosetta.call(819, this, value);
     }
 
     /**
@@ -71,7 +71,7 @@ public class Corner extends NativeObject {
      * @return the value of the C++ field {@code response}
      */
     public double getResponse() {
-        return Rosetta.asDouble(Rosetta.call(550, this));
+        return Rosetta.asDouble(Rosetta.call(820, this));
     }
 
     /**
@@ -80,6 +80,6 @@ public class Corner extends NativeObject {
      * @param value the new value
      */
     public void setResponse(double value) {
-        Rosetta.call(551, this, value);
+        Rosetta.call(821, this, value);
     }
 }

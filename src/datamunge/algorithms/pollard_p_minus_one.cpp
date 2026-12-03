@@ -1,62 +1,36 @@
 /// @file pollard_p_minus_one.cpp
-/// @brief Native factorial powering with checked actual-stage observation and no loop wrap.
-#include <datamunge/algorithms/modular_exponentiation.hpp>
+/// @brief C++ wrappers over the C Pollard p-1 API (pollard_p_minus_one.h).
+#include <datamunge/algorithms/pollard_p_minus_one.h>
 #include <datamunge/algorithms/pollard_p_minus_one.hpp>
-#include <limits>
-#include <numeric>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Shared fixed-base attempt and optional producing-stage observer.
 namespace {
-/// @brief Apply the historical factorial schedule with complete scalar validation.
-PMinusOneTrace run(std::uint64_t n, std::uint64_t bound, PMinusOneOptions options, bool capture) {
-  if (n < 2)
-    throw std::invalid_argument("p-minus-one requires n>=2");
-  PMinusOneTrace t;
-  auto&          r = t.run;
-  if (n == 2) {
-    r.stop = PMinusOneStop::SmallPrime;
-    return t;
-  }
-  if (n % 2 == 0) {
-    r.divisor = 2;
-    r.stop    = PMinusOneStop::EvenFactor;
-    return t;
-  }
-  std::uint64_t a = 2;
-  for (std::uint64_t j = 2; j <= bound; ++j) {
-    if (r.stages == std::numeric_limits<std::size_t>::max() ||
-        (options.max_stages && r.stages >= options.max_stages) ||
-        (capture && options.max_trace_records && t.stages.size() >= options.max_trace_records))
-      throw std::length_error("p-minus-one stage/history policy");
-    const auto before = a;
-    a                 = mod_pow(a, j, n);
-    const auto gcd    = std::gcd(a == 0 ? n : a - 1, n);
-    ++r.stages;
-    if (capture)
-      t.stages.push_back({j, before, a, gcd});
-    if (gcd > 1 && gcd < n) {
-      r.divisor = gcd;
-      r.stop    = PMinusOneStop::ProperFactor;
-      return t;
-    }
-    if (gcd == n) {
-      r.stop = PMinusOneStop::Collapsed;
-      return t;
-    }
-    if (j == bound)
-      break;
-  }
-  return t;
+datamunge_algorithms_PMinusOneOptions copt(const PMinusOneOptions& o) {
+  return {o.max_stages, o.max_trace_records};
+}
+PMinusOneRun convert(const datamunge_algorithms_PMinusOneRun& r) {
+  return {r.divisor, static_cast<PMinusOneStop>(r.stop), r.stages};
 }
 } // namespace
 std::uint64_t pollard_p_minus_1(std::uint64_t n, std::uint64_t bound) {
-  return run(n, bound, {}, false).run.divisor;
+  std::uint64_t out = 0;
+  base::check(datamunge_algorithms_pollard_p_minus_1(n, bound, &out));
+  return out;
 }
 PMinusOneRun pollard_p_minus_one_run(std::uint64_t n, std::uint64_t bound, PMinusOneOptions o) {
-  return run(n, bound, o, false).run;
+  datamunge_algorithms_PMinusOneRun r{};
+  base::check(datamunge_algorithms_pollard_p_minus_one_run(n, bound, copt(o), &r));
+  return convert(r);
 }
 PMinusOneTrace pollard_p_minus_one_trace(std::uint64_t n, std::uint64_t bound, PMinusOneOptions o) {
-  return run(n, bound, o, true);
+  datamunge_algorithms_PMinusOneTrace c{};
+  base::check(datamunge_algorithms_pollard_p_minus_one_trace(n, bound, copt(o), &c));
+  base::Handle<datamunge_algorithms_PMinusOneTrace, datamunge_algorithms_PMinusOneTrace_free> owned(&c);
+  PMinusOneTrace t;
+  t.run = convert(c.run);
+  t.stages.reserve(c.stage_count);
+  for (std::size_t i = 0; i < c.stage_count; ++i)
+    t.stages.push_back({c.stages[i].j, c.stages[i].before, c.stages[i].after, c.stages[i].gcd});
+  return t;
 }
 } // namespace datamunge::algorithms

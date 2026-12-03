@@ -1,19 +1,17 @@
 /// @file strand_sort.cpp
-/// @brief Original controlled prefix-shuffle input cohort; sort kernels are generic in the header.
+/// @brief C++ wrapper over the C prefix-shuffle workload; sort kernels dispatch in the header.
+#include <datamunge/algorithms/strand_sort.h>
 #include <datamunge/algorithms/strand_sort.hpp>
-#include <numeric>
-#include <random>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
 std::vector<std::vector<int>> strand_sort_example_arrays() {
-  std::mt19937_64  rng(7);
-  std::vector<int> base(400);
-  std::iota(base.begin(), base.end(), 0);
+  int*        data   = nullptr;
+  std::size_t arrays = 0, size = 0;
+  base::check(datamunge_algorithms_strand_sort_example_arrays(&data, &arrays, &size));
+  base::CBuffer<int>            owned(data);
   std::vector<std::vector<int>> out;
-  for (int percent = 0; percent <= 100; percent += 10) {
-    auto values = base;
-    std::shuffle(values.begin(), values.begin() + 4 * percent, rng);
-    out.push_back(std::move(values));
-  }
+  out.reserve(arrays);
+  for (std::size_t a = 0; a < arrays; ++a) out.emplace_back(data + a * size, data + (a + 1) * size);
   return out;
 }
 } // namespace datamunge::algorithms

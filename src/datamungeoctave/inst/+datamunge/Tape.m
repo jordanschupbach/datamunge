@@ -22,7 +22,7 @@ classdef Tape < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2927, false, varargin{:});
+      __datamunge__(-2, obj, 3370, false, varargin{:});
     end
     function r = size_ (obj)
       % size_  Number of recorded nodes (leaves plus operation results).
@@ -33,7 +33,7 @@ classdef Tape < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::Tape::size() const
-      r = __datamunge__(2924, obj);
+      r = __datamunge__(3367, obj);
     end
     function r = value_at (obj, index)
       % value_at  The value recorded at node `index`.
@@ -50,7 +50,7 @@ classdef Tape < datamunge.NativeObject
       %     datamunge:out_of_range  When `index` >= size(). (C++ std::out_of_range)
       %
       %   C++: double datamunge::Tape::value_at(std::size_t index) const
-      r = __datamunge__(2925, obj, index);
+      r = __datamunge__(3368, obj, index);
     end
     function r = backward (obj, output)
       % backward  Reverse sweep from `output`: d(output)/d(node) for every node on the tape.
@@ -75,7 +75,7 @@ classdef Tape < datamunge.NativeObject
       %     datamunge:out_of_range  When `output` is not a node of this tape. (C++ std::out_of_range)
       %
       %   C++: std::vector<double> datamunge::Tape::backward(const Var & output) const
-      r = __datamunge__(2926, obj, output);
+      r = __datamunge__(3369, obj, output);
     end
   end
 end

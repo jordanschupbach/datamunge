@@ -1,90 +1,37 @@
 /// @file roulette_wheel.cpp
-/// @brief Actual checked raw stream and strict-upper-CDF native selection kernel.
-#include <algorithm>
-#include <cmath>
+/// @brief C++ wrappers over the C strict-upper-CDF selection kernel (roulette_wheel.h).
+#include <datamunge/algorithms/roulette_wheel.h>
 #include <datamunge/algorithms/roulette_wheel.hpp>
-#include <limits>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 /// @brief Canonical fitness-proportionate selection implementation.
 namespace datamunge::algorithms {
-/// @brief Private independent stream producer.
 namespace {
-/// @brief Validate the model and execute actual uniform/bucket decisions once.
-/// @param fitness Complete borrowed weights.
-/// @param n Requested draw count.
-/// @param seed Raw seed.
-/// @param o Input/draw/history policies.
-/// @param capture Retain real raw decisions.
-/// @return Owned actual stream and model.
+/// @brief Run the C kernel and convert the owned result.
 RouletteRun solve(
     const std::vector<double>& fitness,
     std::size_t                n,
     std::uint64_t              seed,
     const RouletteOptions&     o,
     bool                       capture) {
-  if (fitness.empty())
-    throw std::invalid_argument("roulette: empty model");
-  if ((o.max_population && fitness.size() > o.max_population) || (o.max_draws && n > o.max_draws) ||
-      (capture && o.max_trace_entries && n > o.max_trace_entries))
-    throw std::length_error("roulette: complete policy");
-  double maximum = 0, total = 0;
-  bool   scaled = false;
-  for (double f : fitness) {
-    if (!std::isfinite(f) || f < 0)
-      throw std::invalid_argument("roulette: invalid fitness");
-    maximum = std::max(maximum, f);
-    total += f;
-    if (!std::isfinite(total))
-      scaled = true;
-  }
-  if (maximum == 0)
-    throw std::invalid_argument("roulette: zero model");
+  datamunge_algorithms_RouletteRun c{};
+  base::check(datamunge_algorithms_roulette_wheel_run(
+      fitness.data(), fitness.size(), n, seed, {o.max_population, o.max_draws, o.max_trace_entries}, capture ? 1 : 0,
+      &c));
+  struct Free {
+    datamunge_algorithms_RouletteRun* r;
+    ~Free() { datamunge_algorithms_RouletteRun_free(r); }
+  } guard{&c};
   RouletteRun out;
-  out.scaled = scaled;
-  out.cumulative.reserve(fitness.size());
-  out.counts.assign(fitness.size(), 0);
-  total = 0;
-  for (double f : fitness) {
-    total += scaled ? f / maximum : f;
-    out.cumulative.push_back(total);
-  }
-  out.total = total;
-  out.picks.reserve(n);
-  if (capture)
-    out.draws.reserve(n);
-  std::uint64_t state = seed ? seed : 0x9E3779B97F4A7C15ULL;
-  for (std::size_t draw = 0; draw < n; ++draw) {
-    state ^= state << 13;
-    state ^= state >> 7;
-    state ^= state << 17;
-    const auto   raw     = state;
-    const double uniform = (raw >> 11) * (1.0 / 9007199254740992.0);
-    double       target  = uniform * total;
-    if (!(target < total))
-      target = std::nextafter(total, 0.);
-    std::size_t lo = 0, hi = fitness.size() - 1, comparisons = 0;
-    while (lo < hi) {
-      if (out.comparisons == std::numeric_limits<std::size_t>::max())
-        throw std::length_error("roulette: work capacity");
-      ++comparisons;
-      ++out.comparisons;
-      const auto mid = lo + (hi - lo) / 2;
-      if (out.cumulative[mid] <= target)
-        lo = mid + 1;
-      else
-        hi = mid;
-    }
-    out.picks.push_back(lo);
-    ++out.counts[lo];
-    if (capture)
-      out.draws.push_back(
-          {raw,
-           uniform,
-           target,
-           lo,
-           lo ? out.cumulative[lo - 1] : 0,
-           out.cumulative[lo],
-           comparisons});
+  out.picks.assign(c.picks, c.picks + c.picks_size);
+  out.counts.assign(c.counts, c.counts + c.population);
+  out.cumulative.assign(c.cumulative, c.cumulative + c.population);
+  out.total       = c.total;
+  out.scaled      = c.scaled;
+  out.comparisons = c.comparisons;
+  out.draws.reserve(c.draws_size);
+  for (std::size_t i = 0; i < c.draws_size; ++i) {
+    const auto& d = c.draws[i];
+    out.draws.push_back({d.raw, d.uniform, d.target, d.index, d.lower, d.upper, d.comparisons});
   }
   return out;
 }

@@ -96,7 +96,7 @@ lint_cpp() {
 		rm -rf build/tidy
 		cmake -S . -B build/tidy -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON >/dev/null
 		# Run clang-tidy only on core sources.
-		clang-tidy -p build/tidy src/datamunge/datamunge.cpp src/datamunge/datamunge_c.cpp
+		clang-tidy -p build/tidy src/datamunge/datamunge.cpp src/datamunge/datamunge_c.c
 	fi
 }
 

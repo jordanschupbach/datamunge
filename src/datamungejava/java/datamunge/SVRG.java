@@ -58,7 +58,7 @@ public class SVRG extends NativeObject {
     @SuppressWarnings("this-escape")
     public SVRG() {
         super(RAW);
-        Rosetta.construct(this, SVRG.class, false, 1850);
+        Rosetta.construct(this, SVRG.class, false, 2197);
     }
 
     /**
@@ -79,7 +79,7 @@ public class SVRG extends NativeObject {
     @SuppressWarnings("this-escape")
     public SVRG(SVRGOptions options) {
         super(RAW);
-        Rosetta.construct(this, SVRG.class, false, 1850, options);
+        Rosetta.construct(this, SVRG.class, false, 2197, options);
     }
 
     /**
@@ -107,7 +107,7 @@ public class SVRG extends NativeObject {
      * @see SVRGOptions
      */
     public double optimize(DifferentiableSeparableFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1848, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(2195, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -120,6 +120,6 @@ public class SVRG extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public SVRGOptions options() {
-        return Rosetta.asObject(Rosetta.call(1849, this), SVRGOptions.class);
+        return Rosetta.asObject(Rosetta.call(2196, this), SVRGOptions.class);
     }
 }

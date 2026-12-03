@@ -27,31 +27,31 @@ classdef KeyPoint < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 545, false, varargin{:});
+      __datamunge__(-2, obj, 815, false, varargin{:});
     end
     function v = get.x (obj)
-      v = __datamunge__(537, obj);
+      v = __datamunge__(807, obj);
     end
     function set.x (obj, v)
-      __datamunge__(538, obj, v);
+      __datamunge__(808, obj, v);
     end
     function v = get.y (obj)
-      v = __datamunge__(539, obj);
+      v = __datamunge__(809, obj);
     end
     function set.y (obj, v)
-      __datamunge__(540, obj, v);
+      __datamunge__(810, obj, v);
     end
     function v = get.scale (obj)
-      v = __datamunge__(541, obj);
+      v = __datamunge__(811, obj);
     end
     function set.scale (obj, v)
-      __datamunge__(542, obj, v);
+      __datamunge__(812, obj, v);
     end
     function v = get.response (obj)
-      v = __datamunge__(543, obj);
+      v = __datamunge__(813, obj);
     end
     function set.response (obj, v)
-      __datamunge__(544, obj, v);
+      __datamunge__(814, obj, v);
     end
   end
 end

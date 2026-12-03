@@ -28,7 +28,7 @@ public class Polynomial extends NativeObject {
     @SuppressWarnings("this-escape")
     public Polynomial() {
         super(RAW);
-        Rosetta.construct(this, Polynomial.class, false, 281);
+        Rosetta.construct(this, Polynomial.class, false, 302);
     }
 
     /**
@@ -41,7 +41,7 @@ public class Polynomial extends NativeObject {
     @SuppressWarnings("this-escape")
     public Polynomial(double constant) {
         super(RAW);
-        Rosetta.construct(this, Polynomial.class, false, 281, constant);
+        Rosetta.construct(this, Polynomial.class, false, 302, constant);
     }
 
     /**
@@ -54,7 +54,7 @@ public class Polynomial extends NativeObject {
     @SuppressWarnings("this-escape")
     public Polynomial(double[] coeffs) {
         super(RAW);
-        Rosetta.construct(this, Polynomial.class, false, 281, coeffs);
+        Rosetta.construct(this, Polynomial.class, false, 302, coeffs);
     }
 
     /**
@@ -67,7 +67,7 @@ public class Polynomial extends NativeObject {
      * @return the result
      */
     public int degree() {
-        return Rosetta.asInt(Rosetta.call(265, this));
+        return Rosetta.asInt(Rosetta.call(286, this));
     }
 
     /**
@@ -78,7 +78,7 @@ public class Polynomial extends NativeObject {
      * @return the result
      */
     public boolean isZero() {
-        return Rosetta.asBoolean(Rosetta.call(266, this));
+        return Rosetta.asBoolean(Rosetta.call(287, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class Polynomial extends NativeObject {
      * @return the result
      */
     public double coefficient(int i) {
-        return Rosetta.asDouble(Rosetta.call(267, this, i));
+        return Rosetta.asDouble(Rosetta.call(288, this, i));
     }
 
     /**
@@ -101,7 +101,7 @@ public class Polynomial extends NativeObject {
      * @return the result
      */
     public double[] coefficients() {
-        return Rosetta.asDoubles(Rosetta.call(268, this));
+        return Rosetta.asDoubles(Rosetta.call(289, this));
     }
 
     /**
@@ -113,7 +113,7 @@ public class Polynomial extends NativeObject {
      * @return the result
      */
     public double evaluate(double x) {
-        return Rosetta.asDouble(Rosetta.call(269, this, x));
+        return Rosetta.asDouble(Rosetta.call(290, this, x));
     }
 
     /**
@@ -124,7 +124,7 @@ public class Polynomial extends NativeObject {
      * @return the result
      */
     public Polynomial derivative() {
-        return Rosetta.asObject(Rosetta.call(270, this), Polynomial.class);
+        return Rosetta.asObject(Rosetta.call(291, this), Polynomial.class);
     }
 
     /**
@@ -136,7 +136,7 @@ public class Polynomial extends NativeObject {
      * @return the result
      */
     public Polynomial antiderivative() {
-        return Rosetta.asObject(Rosetta.call(271, this), Polynomial.class);
+        return Rosetta.asObject(Rosetta.call(292, this), Polynomial.class);
     }
 
     /**
@@ -148,7 +148,7 @@ public class Polynomial extends NativeObject {
      * @return the result
      */
     public Polynomial add(Polynomial other) {
-        return Rosetta.asObject(Rosetta.call(272, this, other), Polynomial.class);
+        return Rosetta.asObject(Rosetta.call(293, this, other), Polynomial.class);
     }
 
     /**
@@ -160,7 +160,7 @@ public class Polynomial extends NativeObject {
      * @return the result
      */
     public Polynomial subtract(Polynomial other) {
-        return Rosetta.asObject(Rosetta.call(273, this, other), Polynomial.class);
+        return Rosetta.asObject(Rosetta.call(294, this, other), Polynomial.class);
     }
 
     /**
@@ -172,7 +172,7 @@ public class Polynomial extends NativeObject {
      * @return the result
      */
     public Polynomial multiply(Polynomial other) {
-        return Rosetta.asObject(Rosetta.call(274, this, other), Polynomial.class);
+        return Rosetta.asObject(Rosetta.call(295, this, other), Polynomial.class);
     }
 
     /**
@@ -184,7 +184,7 @@ public class Polynomial extends NativeObject {
      * @return the result
      */
     public Polynomial scale(double factor) {
-        return Rosetta.asObject(Rosetta.call(275, this, factor), Polynomial.class);
+        return Rosetta.asObject(Rosetta.call(296, this, factor), Polynomial.class);
     }
 
     /**
@@ -195,7 +195,7 @@ public class Polynomial extends NativeObject {
      * @return the result
      */
     public Polynomial negate() {
-        return Rosetta.asObject(Rosetta.call(276, this), Polynomial.class);
+        return Rosetta.asObject(Rosetta.call(297, this), Polynomial.class);
     }
 
     /**
@@ -207,7 +207,7 @@ public class Polynomial extends NativeObject {
      */
     @Override
     public String toString() {
-        return Rosetta.asString(Rosetta.call(277, this));
+        return Rosetta.asString(Rosetta.call(298, this));
     }
 
     /**
@@ -220,7 +220,7 @@ public class Polynomial extends NativeObject {
      * @return the result
      */
     public String toTex() {
-        return Rosetta.asString(Rosetta.call(278, this));
+        return Rosetta.asString(Rosetta.call(299, this));
     }
 
     /**
@@ -234,7 +234,7 @@ public class Polynomial extends NativeObject {
      * @return the result
      */
     public String toTex(String variable) {
-        return Rosetta.asString(Rosetta.call(278, this, variable));
+        return Rosetta.asString(Rosetta.call(299, this, variable));
     }
 
     /**
@@ -247,7 +247,7 @@ public class Polynomial extends NativeObject {
      * @return the result
      */
     public String toTex(String variable, int precision) {
-        return Rosetta.asString(Rosetta.call(278, this, variable, precision));
+        return Rosetta.asString(Rosetta.call(299, this, variable, precision));
     }
 
     /**
@@ -262,7 +262,7 @@ public class Polynomial extends NativeObject {
     public boolean equals(Object other) {
         if (other == this) return true;
         if (other == null || isClosed()) return false;
-        return Rosetta.equal(279, this, other);
+        return Rosetta.equal(300, this, other);
     }
 
     /**
@@ -284,6 +284,6 @@ public class Polynomial extends NativeObject {
      * @return the result
      */
     public boolean notEquals(Polynomial other) {
-        return Rosetta.asBoolean(Rosetta.call(280, this, other));
+        return Rosetta.asBoolean(Rosetta.call(301, this, other));
     }
 }

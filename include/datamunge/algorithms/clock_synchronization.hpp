@@ -16,7 +16,9 @@
 ///     internally consistent even if none of them is externally accurate.
 /// Both are foundational to NTP-style time keeping.
 
+#include <datamunge/algorithms/clock_synchronization.h>
 #include <datamunge/algorithms/cristian.hpp>
+#include <datamunge/base/bridge.hpp>
 #include <cmath>
 #include <cstddef>
 #include <vector>
@@ -41,18 +43,10 @@ inline BerkeleyResult berkeley_sync(const std::vector<double>& clocks, double ou
                                     std::size_t master = 0) {
     BerkeleyResult r;
     if (clocks.empty()) return r;
-    double      sum = 0.0;
-    std::size_t n   = 0;
     r.included.assign(clocks.size(), 0);
-    for (std::size_t i = 0; i < clocks.size(); ++i) {
-        if (outlier_margin > 0.0 && std::fabs(clocks[i] - clocks[master]) > outlier_margin) continue;
-        sum += clocks[i];
-        r.included[i] = 1;
-        ++n;
-    }
-    r.synchronized_time = n > 0 ? sum / static_cast<double>(n) : clocks[master];
     r.adjustments.resize(clocks.size());
-    for (std::size_t i = 0; i < clocks.size(); ++i) r.adjustments[i] = r.synchronized_time - clocks[i];
+    base::check(datamunge_algorithms_berkeley_sync(clocks.data(), clocks.size(), outlier_margin, master,
+                                                   &r.synchronized_time, r.adjustments.data(), r.included.data()));
     return r;
 }
 

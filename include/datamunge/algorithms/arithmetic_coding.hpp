@@ -50,13 +50,10 @@ public:
     [[nodiscard]] std::size_t bits_committed() const { return out_.size() + pending_; }
 
 private:
-    /// \brief Appends \p bit followed by the deferred opposite bits.
-    void emit(int bit);
-
-    std::uint64_t     low_     = 0;            ///< Lower end of the current interval.
-    std::uint64_t     high_    = 0xFFFFFFFFull;  ///< Upper end of the current interval (inclusive).
-    std::size_t       pending_ = 0;            ///< Bits deferred by middle-straddling (E3) scaling.
-    std::vector<bool> out_;                    ///< Bits emitted so far.
+    std::uint64_t             low_     = 0;              ///< Lower end of the current interval.
+    std::uint64_t             high_    = 0xFFFFFFFFull;  ///< Upper end of the current interval (inclusive).
+    std::size_t               pending_ = 0;              ///< Bits deferred by middle-straddling (E3) scaling.
+    std::vector<std::uint8_t> out_;                      ///< Bits emitted so far (one 0/1 byte per bit).
 };
 
 /// \brief Incremental decoder matching ArithmeticEncoder.
@@ -75,10 +72,7 @@ public:
     void consume(std::uint64_t cum_low, std::uint64_t cum_high, std::uint64_t total);
 
 private:
-    /// \brief Returns the next input bit, or 0 past the end.
-    std::uint64_t read_bit();
-
-    std::vector<bool> bits_;                     ///< The coded bit stream.
+    std::vector<std::uint8_t> bits_;               ///< The coded bit stream (one 0/1 byte per bit).
     std::size_t       pos_   = 0;                ///< Index of the next unread bit.
     std::uint64_t     low_   = 0;                ///< Lower end of the current interval.
     std::uint64_t     high_  = 0xFFFFFFFFull;    ///< Upper end of the current interval (inclusive).

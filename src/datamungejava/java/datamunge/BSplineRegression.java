@@ -37,7 +37,7 @@ public class BSplineRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public BSplineRegression(double[] x, double[] y, long nBasis) {
         super(RAW);
-        Rosetta.construct(this, BSplineRegression.class, false, 2024, x, y, nBasis);
+        Rosetta.construct(this, BSplineRegression.class, false, 2429, x, y, nBasis);
     }
 
     /**
@@ -54,7 +54,7 @@ public class BSplineRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public BSplineRegression(double[] x, double[] y, long nBasis, long degree) {
         super(RAW);
-        Rosetta.construct(this, BSplineRegression.class, false, 2024, x, y, nBasis, degree);
+        Rosetta.construct(this, BSplineRegression.class, false, 2429, x, y, nBasis, degree);
     }
 
     /**
@@ -73,7 +73,7 @@ public class BSplineRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public BSplineRegression(double[] x, double[] y, double[] knots) {
         super(RAW);
-        Rosetta.construct(this, BSplineRegression.class, false, 2024, x, y, knots);
+        Rosetta.construct(this, BSplineRegression.class, false, 2429, x, y, knots);
     }
 
     /**
@@ -91,7 +91,7 @@ public class BSplineRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public BSplineRegression(double[] x, double[] y, double[] knots, long degree) {
         super(RAW);
-        Rosetta.construct(this, BSplineRegression.class, false, 2024, x, y, knots, degree);
+        Rosetta.construct(this, BSplineRegression.class, false, 2429, x, y, knots, degree);
     }
 
     /**
@@ -104,7 +104,7 @@ public class BSplineRegression extends NativeObject {
      * @return the result
      */
     public double[] predict(double[] x) {
-        return Rosetta.asDoubles(Rosetta.call(2015, this, x));
+        return Rosetta.asDoubles(Rosetta.call(2420, this, x));
     }
 
     /**
@@ -115,7 +115,7 @@ public class BSplineRegression extends NativeObject {
      * @return the result
      */
     public double[] coefficients() {
-        return Rosetta.asDoubles(Rosetta.call(2016, this));
+        return Rosetta.asDoubles(Rosetta.call(2421, this));
     }
 
     /**
@@ -126,7 +126,7 @@ public class BSplineRegression extends NativeObject {
      * @return the result
      */
     public double[] fitted() {
-        return Rosetta.asDoubles(Rosetta.call(2017, this));
+        return Rosetta.asDoubles(Rosetta.call(2422, this));
     }
 
     /**
@@ -137,7 +137,7 @@ public class BSplineRegression extends NativeObject {
      * @return the result
      */
     public double[] residuals() {
-        return Rosetta.asDoubles(Rosetta.call(2018, this));
+        return Rosetta.asDoubles(Rosetta.call(2423, this));
     }
 
     /**
@@ -148,7 +148,7 @@ public class BSplineRegression extends NativeObject {
      * @return the result
      */
     public double rSquared() {
-        return Rosetta.asDouble(Rosetta.call(2019, this));
+        return Rosetta.asDouble(Rosetta.call(2424, this));
     }
 
     /**
@@ -159,7 +159,7 @@ public class BSplineRegression extends NativeObject {
      * @return the result
      */
     public long basisSize() {
-        return Rosetta.asLong(Rosetta.call(2020, this));
+        return Rosetta.asLong(Rosetta.call(2425, this));
     }
 
     /**
@@ -170,7 +170,7 @@ public class BSplineRegression extends NativeObject {
      * @return the result
      */
     public long degree() {
-        return Rosetta.asLong(Rosetta.call(2021, this));
+        return Rosetta.asLong(Rosetta.call(2426, this));
     }
 
     /**
@@ -181,7 +181,7 @@ public class BSplineRegression extends NativeObject {
      * @return the result
      */
     public double[] knots() {
-        return Rosetta.asDoubles(Rosetta.call(2022, this));
+        return Rosetta.asDoubles(Rosetta.call(2427, this));
     }
 
     /**
@@ -192,6 +192,6 @@ public class BSplineRegression extends NativeObject {
      * @return the result
      */
     public Pair<Double, Double> domain() {
-        return Rosetta.tuple(Rosetta.call(2023, this), 2, rosettaT0 -> new Pair<Double, Double>(Rosetta.asDouble(rosettaT0.get(0)), Rosetta.asDouble(rosettaT0.get(1))));
+        return Rosetta.tuple(Rosetta.call(2428, this), 2, rosettaT0 -> new Pair<Double, Double>(Rosetta.asDouble(rosettaT0.get(0)), Rosetta.asDouble(rosettaT0.get(1))));
     }
 }

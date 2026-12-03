@@ -35,37 +35,37 @@ classdef InteriorPointOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1580, false, varargin{:});
+      __datamunge__(-2, obj, 1888, false, varargin{:});
     end
     function v = get.step_size (obj)
-      v = __datamunge__(1570, obj);
+      v = __datamunge__(1878, obj);
     end
     function set.step_size (obj, v)
-      __datamunge__(1571, obj, v);
+      __datamunge__(1879, obj, v);
     end
     function v = get.initial_barrier (obj)
-      v = __datamunge__(1572, obj);
+      v = __datamunge__(1880, obj);
     end
     function set.initial_barrier (obj, v)
-      __datamunge__(1573, obj, v);
+      __datamunge__(1881, obj, v);
     end
     function v = get.barrier_decay (obj)
-      v = __datamunge__(1574, obj);
+      v = __datamunge__(1882, obj);
     end
     function set.barrier_decay (obj, v)
-      __datamunge__(1575, obj, v);
+      __datamunge__(1883, obj, v);
     end
     function v = get.max_outer_iterations (obj)
-      v = __datamunge__(1576, obj);
+      v = __datamunge__(1884, obj);
     end
     function set.max_outer_iterations (obj, v)
-      __datamunge__(1577, obj, v);
+      __datamunge__(1885, obj, v);
     end
     function v = get.inner_iterations (obj)
-      v = __datamunge__(1578, obj);
+      v = __datamunge__(1886, obj);
     end
     function set.inner_iterations (obj, v)
-      __datamunge__(1579, obj, v);
+      __datamunge__(1887, obj, v);
     end
   end
 end

@@ -31,7 +31,7 @@ classdef FEM1D < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 669, false, varargin{:});
+      __datamunge__(-2, obj, 939, false, varargin{:});
     end
   end
   methods (Static)
@@ -66,7 +66,7 @@ classdef FEM1D < datamunge.NativeObject
       %   C++: FEM1DResult datamunge::fem::FEM1D::solve(const Mesh1D & mesh, const std::vector<double> & p, const std::vector<double> & q, ScalarField1D & f, const BoundaryCondition1D & left, const BoundaryCondition1D & right)
       %
       %   See also: datamunge.solve_builtin(), datamunge.solve_transient()
-      r = __datamunge__(665, mesh, p, q, f, left, right);
+      r = __datamunge__(935, mesh, p, q, f, left, right);
     end
     function r = solve_builtin (mesh, p, q, source, source_params, left, right)
       % solve_builtin  Solve the steady system using an owned named spatial source, without a director callback. Shares the live-source solver and its mathematical/precondition/storage contracts. Sources: zero=0 (params unused); constant=c ({1}); linear=m*x+c ({1,0}); polynomial=sum(params[i]*x^i) (empty gives0); sine=A*sin(w*x+phase) ({1,1,0}). Missing trailing parameters use those defaults; extra parameters are ignored except polynomial, which uses all entries. Name matching is exact/case-sensitive.
@@ -99,7 +99,7 @@ classdef FEM1D < datamunge.NativeObject
       %   C++: FEM1DResult datamunge::fem::FEM1D::solve_builtin(const Mesh1D & mesh, const std::vector<double> & p, const std::vector<double> & q, const std::string & source, const std::vector<double> & source_params, const BoundaryCondition1D & left, const BoundaryCondition1D & right)
       %
       %   See also: datamunge.solve(), datamunge.solve_transient_builtin()
-      r = __datamunge__(666, mesh, p, q, source, source_params, left, right);
+      r = __datamunge__(936, mesh, p, q, source, source_params, left, right);
     end
     function r = solve_transient (mesh, p, q, f, left, right, u0, t_end, dt)
       % solve_transient  Integrate u_t-(p*u')'+q*u=f with P1 space and actual backward-Euler time intervals. Shares FEM1D's spatial/finite-arithmetic/nonzero-pivot preconditions. Source and boundary data represent a time-independent model; the live callback is actually reevaluated three times per element at every time advance, not cached. Stores initial u0 as supplied, then imposes boundary data at later solves. Nominal step dt is shortened at t_end; actual positive time differences enter the mass term. Stops once t_end is reached, avoiding a duplicate rounded last time even when ceil(t_end/dt) overestimates the number of advances. O(S*N) work/output storage for S advances/N nodes, O(N) assembly temporaries; no optional trace or quota. Backward Euler is unconditionally stable for the coercive semidiscrete model, not a guarantee of arbitrary-step accuracy or finite arithmetic for arbitrary parameters. Input arrays remain unchanged; callback exceptions/side effects/concurrent safety belong to caller.
@@ -139,7 +139,7 @@ classdef FEM1D < datamunge.NativeObject
       %   C++: FEM1DTimeSeries datamunge::fem::FEM1D::solve_transient(const Mesh1D & mesh, const std::vector<double> & p, const std::vector<double> & q, ScalarField1D & f, const BoundaryCondition1D & left, const BoundaryCondition1D & right, const std::vector<double> & u0, double t_end, double dt)
       %
       %   See also: datamunge.solve_transient_builtin(), datamunge.FEM1DTimeSeries
-      r = __datamunge__(667, mesh, p, q, f, left, right, u0, t_end, dt);
+      r = __datamunge__(937, mesh, p, q, f, left, right, u0, t_end, dt);
     end
     function r = solve_transient_builtin (mesh, p, q, source, source_params, left, right, u0, t_end, dt)
       % solve_transient_builtin  Integrate the same backward-Euler model with a named source and no callback subclass. Uses the same private source construction as solve_builtin() and the same actual time loop as solve_transient(); no second solver or per-language glue. Names/defaults: zero=0; constant=c ({1}); linear=m*x+c ({1,0}); polynomial=sum(params[i]*x^i) (empty0); sine=A*sin(w*x+phase) ({1,1,0}). Extra entries ignored except polynomial; exact case-sensitive names. Source objects are local and synchronous; results own values, not callback aliases. All spatial/time/initial-state, complexity and stability contracts follow solve_transient(); ordinary output has no optional history/quota.
@@ -177,7 +177,7 @@ classdef FEM1D < datamunge.NativeObject
       %   C++: FEM1DTimeSeries datamunge::fem::FEM1D::solve_transient_builtin(const Mesh1D & mesh, const std::vector<double> & p, const std::vector<double> & q, const std::string & source, const std::vector<double> & source_params, const BoundaryCondition1D & left, const BoundaryCondition1D & right, const std::vector<double> & u0, double t_end, double dt)
       %
       %   See also: datamunge.solve_builtin(), datamunge.solve_transient()
-      r = __datamunge__(668, mesh, p, q, source, source_params, left, right, u0, t_end, dt);
+      r = __datamunge__(938, mesh, p, q, source, source_params, left, right, u0, t_end, dt);
     end
   end
 end

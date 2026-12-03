@@ -35,37 +35,37 @@ classdef SVRGOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1847, false, varargin{:});
+      __datamunge__(-2, obj, 2194, false, varargin{:});
     end
     function v = get.step_size (obj)
-      v = __datamunge__(1837, obj);
+      v = __datamunge__(2184, obj);
     end
     function set.step_size (obj, v)
-      __datamunge__(1838, obj, v);
+      __datamunge__(2185, obj, v);
     end
     function v = get.max_epochs (obj)
-      v = __datamunge__(1839, obj);
+      v = __datamunge__(2186, obj);
     end
     function set.max_epochs (obj, v)
-      __datamunge__(1840, obj, v);
+      __datamunge__(2187, obj, v);
     end
     function v = get.inner_iterations (obj)
-      v = __datamunge__(1841, obj);
+      v = __datamunge__(2188, obj);
     end
     function set.inner_iterations (obj, v)
-      __datamunge__(1842, obj, v);
+      __datamunge__(2189, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1843, obj);
+      v = __datamunge__(2190, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1844, obj, v);
+      __datamunge__(2191, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1845, obj);
+      v = __datamunge__(2192, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1846, obj, v);
+      __datamunge__(2193, obj, v);
     end
   end
 end

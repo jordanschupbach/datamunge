@@ -10,39 +10,14 @@
 #include <filesystem>
 #include <fstream>
 #include <nlohmann/json.hpp>
+
+#include "../staging.hpp"
 #include <sstream>
 #include <stdexcept>
 namespace datamunge::datasets::detail {
 namespace fs = std::filesystem;
 using Json   = nlohmann::ordered_json; ///< Provenance keeps explicit insertion order.
 
-/// @brief Own a uniquely created staging directory; remove it even on exceptions.
-struct Temporary {
-  fs::path path; ///< Directory owned by this instance.
-
-  /// @brief Create a unique directory below parent.
-  /// @param parent Existing staging parent.
-  explicit Temporary(const fs::path& parent) {
-    /// @brief Process-local uniqueness counter for staging names.
-    static std::atomic<std::uint64_t> serial{0};
-    for (int i = 0; i < 100; ++i) {
-      path = parent / (".native-" +
-                       std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) +
-                       "-" + std::to_string(serial++));
-      if (fs::create_directory(path))
-        return;
-    }
-    throw std::runtime_error("cannot create native staging directory");
-  }
-  /// @brief Staging ownership cannot be copied.
-  /// @param other Unused source, since copying is prohibited.
-  Temporary(const Temporary& other) = delete;
-  /// @brief Clean up unpublished staging files.
-  ~Temporary() {
-    std::error_code ec;
-    fs::remove_all(path, ec);
-  }
-};
 /// @brief Read a metadata file as bytes.
 /// @param p Source metadata path.
 /// @return Owned contents, with no text transcoding.

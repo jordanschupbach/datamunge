@@ -1,52 +1,29 @@
 /// @file sundaram_sieve.cpp
-/// @brief Actual inclusive overflow-safe odd-composite strikes.
+/// @brief C++ wrapper over the C odd-composite strikes (sundaram_sieve.h).
+#include <datamunge/algorithms/sundaram_sieve.h>
 #include <datamunge/algorithms/sundaram_sieve.hpp>
-#include <limits>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Private actual marker producer.
 namespace {
-/// @brief Execute validated odd-index geometry and count every actual pair strike.
+/// @brief Run the C sieve and convert its owned result.
 SundaramRun execute(std::uint64_t limit, const SundaramOptions& o, bool capture) {
+  const datamunge_algorithms_SundaramOptions co{o.max_odd_cells, o.max_strikes, o.max_records};
+  datamunge_algorithms_SundaramRun           c{};
+  base::check(capture ? datamunge_algorithms_sundaram_trace(limit, &co, &c)
+                      : datamunge_algorithms_sundaram_run(limit, &co, &c));
+  struct Guard {
+    datamunge_algorithms_SundaramRun* p;
+    ~Guard() { datamunge_algorithms_SundaramRun_free(p); }
+  } guard{&c};
   SundaramRun r;
-  if (limit < 2)
-    return r;
-  r.primes.push_back(2);
-  if (limit == 2)
-    return r;
-  auto k = (limit - 1) / 2;
-  if (k >= std::numeric_limits<std::size_t>::max() || (o.max_odd_cells && k + 1 > o.max_odd_cells))
-    throw std::length_error("Sundaram marker geometry");
-  r.marked.assign(static_cast<std::size_t>(k + 1), false);
-  for (std::uint64_t i = 1; i <= k; ++i) {
-    auto stride = 2 * i + 1;
-    if (i > (k - i) / stride)
-      break;
-    auto index = i + stride * i;
-    for (std::uint64_t j = i;; ++j) {
-      if (r.strikes == std::numeric_limits<std::size_t>::max() ||
-          (o.max_strikes && r.strikes >= o.max_strikes))
-        throw std::length_error("Sundaram strikes");
-      ++r.strikes;
-      bool fresh = !r.marked[index];
-      if (fresh)
-        ++r.first_marks;
-      r.marked[index] = true;
-      if (capture) {
-        if (o.max_records && r.steps.size() >= o.max_records)
-          throw std::length_error("Sundaram history");
-        r.steps.push_back({i, j, index, fresh});
-      }
-      if (stride > k - index)
-        break;
-      index += stride;
-    }
-  }
-  for (std::uint64_t i = 1; i <= k; ++i) {
-    ++r.output_tests;
-    if (!r.marked[i])
-      r.primes.push_back(2 * i + 1);
-  }
+  r.primes.assign(c.primes, c.primes + c.prime_count);
+  r.marked.assign(c.marked, c.marked + c.marked_count);
+  r.strikes      = c.strikes;
+  r.first_marks  = c.first_marks;
+  r.output_tests = c.output_tests;
+  r.steps.reserve(c.step_count);
+  for (std::size_t k = 0; k < c.step_count; ++k)
+    r.steps.push_back({c.steps[k].i, c.steps[k].j, c.steps[k].index, c.steps[k].newly_marked});
   return r;
 }
 } // namespace

@@ -68,31 +68,31 @@ classdef RGB < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 921, false, varargin{:});
+      __datamunge__(-2, obj, 456, false, varargin{:});
     end
     function v = get.r (obj)
-      v = __datamunge__(913, obj);
+      v = __datamunge__(448, obj);
     end
     function set.r (obj, v)
-      __datamunge__(914, obj, v);
+      __datamunge__(449, obj, v);
     end
     function v = get.g (obj)
-      v = __datamunge__(915, obj);
+      v = __datamunge__(450, obj);
     end
     function set.g (obj, v)
-      __datamunge__(916, obj, v);
+      __datamunge__(451, obj, v);
     end
     function v = get.b (obj)
-      v = __datamunge__(917, obj);
+      v = __datamunge__(452, obj);
     end
     function set.b (obj, v)
-      __datamunge__(918, obj, v);
+      __datamunge__(453, obj, v);
     end
     function v = get.alpha (obj)
-      v = __datamunge__(919, obj);
+      v = __datamunge__(454, obj);
     end
     function set.alpha (obj, v)
-      __datamunge__(920, obj, v);
+      __datamunge__(455, obj, v);
     end
   end
 end

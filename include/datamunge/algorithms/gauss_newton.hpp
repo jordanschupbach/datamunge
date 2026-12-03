@@ -6,11 +6,14 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <datamunge/algorithms/gauss_newton.h>
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/dstruct/dataframe.hpp>
 #include <datamunge/linalg/qr.hpp>
 #include <limits>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -117,134 +120,97 @@ struct GaussNewtonResult {
   }
 };
 
-/// @brief Internal checked arithmetic and Gauss-Newton iteration machinery.
+/// @brief Internal adapters between the C++ callables and the C callback table.
 namespace detail {
-/// @brief Converts an intermediate result to a finite representable double.
-/// @param value Extended-precision intermediate, allowing underflow to zero.
-/// @return Finite converted value.
-/// @throws std::invalid_argument Nonfinite or unrepresentable arithmetic.
-inline double gn_finite(long double value) {
-  const auto x = static_cast<double>(value);
-  if (!std::isfinite(x))
-    throw std::invalid_argument("gauss_newton: nonfinite/unrepresentable model or arithmetic");
-  return x;
-}
-/// @brief Checks complete finite data and a nonempty, at-most-observation-size parameter vector.
-/// @param xs Predictor coordinates, no missing values allowed.
-/// @param ys Observed responses of equal length.
-/// @param params Current finite parameter vector.
-/// @throws std::invalid_argument Empty/mismatched/underdetermined input or nonfinite values.
-inline void gn_validate(
-    const std::vector<double>& xs,
-    const std::vector<double>& ys,
-    const std::vector<double>& params) {
-  if (xs.empty() || xs.size() != ys.size() || params.empty() || params.size() > xs.size())
-    throw std::invalid_argument(
-        "gauss_newton: require equal nonempty x/y, and 1..observations parameters");
-  for (double x : xs)
-    (void)gn_finite(x);
-  for (double y : ys)
-    (void)gn_finite(y);
-  for (double p : params)
-    (void)gn_finite(p);
-}
-/// @brief Computes a finite vector Euclidean norm using scaled hypot accumulation.
-/// @param x Borrowed finite vector.
-/// @return Finite Euclidean norm.
-/// @throws std::invalid_argument Norm not representable as a finite double.
-inline double gn_norm(const std::vector<double>& x) {
-  double n = 0;
-  for (double v : x)
-    n = std::hypot(n, v);
-  return gn_finite(n);
-}
-/// @brief Solves a column-scaled local least-squares problem by existing Householder QR.
-/// Uses the explicit-Q factorization; no J^T*J is formed. Rank threshold after column
-/// scaling is max(m,n)*epsilon*max(abs(diag(R))). This is a numerical test, not a
-/// global identifiability assessment. Work O(m*n^2+m^2*n), storage O(m^2+m*n).
-/// @param out Owned current residuals and finite Jacobian, filled with step and metrics.
-/// @return Completed owned local problem.
-/// @throws std::runtime_error Zero column or numerically rank-deficient scaled Jacobian.
-/// @throws std::invalid_argument Nonfinite or unrepresentable diagnostics or step.
-inline GaussNewtonLinearization gn_finish(GaussNewtonLinearization out) {
-  const auto          m = out.jacobian.rows(), n = out.jacobian.cols();
-  auto                scaled = out.jacobian;
-  std::vector<double> norms(n), rhs(m);
-  long double         sse = 0;
-  for (std::size_t i = 0; i < m; ++i) {
-    rhs[i] = -out.residuals[i];
-    sse += static_cast<long double>(rhs[i]) * rhs[i];
+/// @brief Placeholder Jacobian type selecting central differences.
+struct GnNoJacobian {};
+
+/// @brief C trampolines for a value callable and an optional row-derivative callable.
+/// @tparam Model Callable double(const std::vector<double>&,double).
+/// @tparam Jacobian Row-derivative callable, or GnNoJacobian.
+template<class Model, class Jacobian>
+struct GnCallbacks {
+  Model*              model;    ///< Value callable.
+  Jacobian*           jacobian; ///< Row-derivative callable (unused for GnNoJacobian).
+  std::vector<double> point{};  ///< Parameter vector handed to the callables.
+
+  /// @brief Evaluates the model (C callback).
+  static datamunge_status value(void* self, const double* p, std::size_t n, double x, double* out) {
+    auto& c = *static_cast<GnCallbacks*>(self);
+    return base::guard([&] {
+      c.point.assign(p, p + n);
+      *out = static_cast<double>((*c.model)(c.point, x));
+    });
   }
-  out.sse = gn_finite(sse);
-  for (std::size_t j = 0; j < n; ++j) {
-    double      norm     = 0;
-    long double gradient = 0;
-    for (std::size_t i = 0; i < m; ++i) {
-      norm = std::hypot(norm, out.jacobian(i, j));
-      gradient += static_cast<long double>(out.jacobian(i, j)) * out.residuals[i];
+  /// @brief Evaluates one Jacobian row (C callback); checks its length.
+  static datamunge_status row(void* self, const double* p, std::size_t n, double x, double* out) {
+    auto& c = *static_cast<GnCallbacks*>(self);
+    return base::guard([&] {
+      c.point.assign(p, p + n);
+      const auto r = (*c.jacobian)(c.point, x);
+      if (r.size() != n)
+        throw std::invalid_argument("gauss_newton: wrong Jacobian row length");
+      for (std::size_t j = 0; j < n; ++j)
+        out[j] = static_cast<double>(r[j]);
+    });
+  }
+  /// @brief The C callback table.
+  datamunge_algorithms_GaussNewtonModel table() noexcept {
+    if constexpr (std::is_same_v<Jacobian, GnNoJacobian>)
+      return {this, &value, nullptr};
+    else
+      return {this, &value, &row};
+  }
+};
+
+/// @brief Observation count passed to C (0 on an x/y length mismatch, which C rejects).
+inline std::size_t gn_count(const std::vector<double>& xs, const std::vector<double>& ys) noexcept {
+  return xs.size() == ys.size() ? xs.size() : 0;
+}
+
+/// @brief Converts and releases a C linearization.
+inline GaussNewtonLinearization gn_take(datamunge_algorithms_GaussNewtonLinearization& c) {
+  try {
+    GaussNewtonLinearization out;
+    out.residuals.assign(c.residuals, c.residuals + c.n);
+    out.jacobian = linalg::DenseMatrix<double>(c.n, c.p);
+    std::copy(c.jacobian, c.jacobian + c.n * c.p, out.jacobian.data().begin());
+    out.step.assign(c.step, c.step + c.p);
+    out.sse            = c.sse;
+    out.gradient_inf   = c.gradient_inf;
+    out.linearized_sse = c.linearized_sse;
+    datamunge_algorithms_GaussNewtonLinearization_clear(&c);
+    return out;
+  } catch (...) {
+    datamunge_algorithms_GaussNewtonLinearization_clear(&c);
+    throw;
+  }
+}
+
+/// @brief Converts and releases a C result.
+inline GaussNewtonResult gn_take(datamunge_algorithms_GaussNewtonResult& c) {
+  try {
+    GaussNewtonResult out;
+    out.params.assign(c.params, c.params + c.p);
+    out.iterations         = c.iterations;
+    out.sse                = c.sse;
+    out.step_tolerance_met = c.step_tolerance_met;
+    out.residuals.assign(c.residuals, c.residuals + c.n);
+    for (std::size_t i = 0; i < c.history_count; ++i) {
+      const auto& h = c.history[i];
+      out.history.push_back({h.iteration,
+                             std::vector<double>(h.params, h.params + c.p),
+                             h.sse,
+                             h.gradient_inf,
+                             h.step_norm,
+                             h.next_step_norm,
+                             h.linearized_sse});
     }
-    norms[j]         = gn_finite(norm);
-    out.gradient_inf = std::max(out.gradient_inf, std::abs(gn_finite(gradient)));
-    if (norm == 0)
-      throw std::runtime_error("gauss_newton: zero Jacobian column (rank deficient)");
-    for (std::size_t i = 0; i < m; ++i)
-      scaled(i, j) /= norm;
-  }
-  const auto qr = linalg::qr(scaled);
-  if (!qr.is_full_rank())
-    throw std::runtime_error("gauss_newton: scaled Jacobian is numerically rank deficient");
-  out.step = qr.solve(rhs);
-  for (std::size_t j = 0; j < n; ++j)
-    out.step[j] = gn_finite(static_cast<long double>(out.step[j]) / norms[j]);
-  long double predicted = 0;
-  for (std::size_t i = 0; i < m; ++i) {
-    long double r = out.residuals[i];
-    for (std::size_t j = 0; j < n; ++j)
-      r += static_cast<long double>(out.jacobian(i, j)) * out.step[j];
-    predicted += r * r;
-  }
-  out.linearized_sse = gn_finite(predicted);
-  return out;
-}
-/// @brief Executes checked full steps, evaluating every returned state and its next step.
-/// @tparam Linearize Callable from parameter vector to owned local problem.
-/// @param linearize Borrowed local-problem evaluator, may call user callbacks.
-/// @param params Owned initial parameters.
-/// @param max_iter Nonnegative maximum completed updates.
-/// @param tol Finite positive absolute proposed-step norm tolerance.
-/// @return Owned result including initial and final-state diagnostics.
-/// @throws std::invalid_argument Invalid controls or invalid arithmetic from linearize.
-/// @throws std::runtime_error A visited state's Jacobian is rank deficient.
-/// @note User callback exceptions propagate, including after an objective-increasing step.
-/// No line search, trust region, bounds, weights or damping are applied.
-template<class Linearize>
-GaussNewtonResult
-gn_run(Linearize& linearize, std::vector<double> params, int max_iter, double tol) {
-  if (max_iter < 0 || !std::isfinite(tol) || tol <= 0)
-    throw std::invalid_argument("gauss_newton: max_iter>=0 and finite tol>0 required");
-  GaussNewtonResult out;
-  out.params      = std::move(params);
-  double incoming = 0;
-  for (;;) {
-    auto         local = linearize(out.params);
-    const double next  = gn_norm(local.step);
-    out.sse            = local.sse;
-    out.residuals      = local.residuals;
-    out.history.push_back(
-        {out.iterations,
-         out.params,
-         local.sse,
-         local.gradient_inf,
-         incoming,
-         next,
-         local.linearized_sse});
-    out.step_tolerance_met = next <= tol;
-    if (out.step_tolerance_met || out.iterations == max_iter)
-      return out;
-    for (std::size_t j = 0; j < out.params.size(); ++j)
-      out.params[j] = gn_finite(static_cast<long double>(out.params[j]) + local.step[j]);
-    incoming = next;
-    ++out.iterations;
+    datamunge_algorithms_GaussNewtonResult_clear(&c);
+    return out;
+  } catch (...) {
+    datamunge_algorithms_GaussNewtonResult_clear(&c);
+    throw;
   }
 }
 } // namespace detail
@@ -284,20 +250,12 @@ GaussNewtonLinearization gauss_newton_linearize(
     const std::vector<double>& xs,
     const std::vector<double>& ys,
     const std::vector<double>& params) {
-  detail::gn_validate(xs, ys, params);
-  GaussNewtonLinearization out;
-  out.jacobian = linalg::DenseMatrix<double>(xs.size(), params.size());
-  for (std::size_t i = 0; i < xs.size(); ++i) {
-    out.residuals.push_back(
-        detail::gn_finite(
-            static_cast<long double>(detail::gn_finite(model(params, xs[i]))) - ys[i]));
-    const auto row = jacobian(params, xs[i]);
-    if (row.size() != params.size())
-      throw std::invalid_argument("gauss_newton: wrong Jacobian row length");
-    for (std::size_t j = 0; j < params.size(); ++j)
-      out.jacobian(i, j) = detail::gn_finite(row[j]);
-  }
-  return detail::gn_finish(std::move(out));
+  detail::GnCallbacks<Model, Jacobian> callbacks{&model, &jacobian};
+  const auto table = callbacks.table();
+  datamunge_algorithms_GaussNewtonLinearization c{};
+  base::check(datamunge_algorithms_gauss_newton_linearize(
+      &table, xs.data(), ys.data(), detail::gn_count(xs, ys), params.data(), params.size(), &c));
+  return detail::gn_take(c);
 }
 /// @brief Linearizes residuals using scale-aware central finite differences.
 /// Step h=cbrt(epsilon)*max(1,abs(params[j])); divides by the actual representable
@@ -330,26 +288,13 @@ GaussNewtonLinearization gauss_newton_linearize(
     const std::vector<double>& xs,
     const std::vector<double>& ys,
     const std::vector<double>& params) {
-  /// @brief Differentiates one model row with representable symmetric perturbations.
-  /// @param p Current finite parameters.
-  /// @param x One observed coordinate.
-  /// @return Owned finite parameter derivatives.
-  /// @throws std::invalid_argument Invalid perturbed point, output or difference.
-  const auto jacobian = [&model](const std::vector<double>& p, double x) {
-    std::vector<double> row(p.size());
-    for (std::size_t j = 0; j < p.size(); ++j) {
-      const double h =
-          std::cbrt(std::numeric_limits<double>::epsilon()) * std::max(1., std::abs(p[j]));
-      auto plus = p, minus = p;
-      plus[j]      = detail::gn_finite(static_cast<long double>(p[j]) + h);
-      minus[j]     = detail::gn_finite(static_cast<long double>(p[j]) - h);
-      const auto a = detail::gn_finite(model(plus, x)), b = detail::gn_finite(model(minus, x));
-      row[j] = detail::gn_finite(
-          (static_cast<long double>(a) - b) / (static_cast<long double>(plus[j]) - minus[j]));
-    }
-    return row;
-  };
-  return gauss_newton_linearize(model, jacobian, xs, ys, params);
+  detail::GnNoJacobian                             none;
+  detail::GnCallbacks<Model, detail::GnNoJacobian> callbacks{&model, &none};
+  const auto                                       table = callbacks.table();
+  datamunge_algorithms_GaussNewtonLinearization    c{};
+  base::check(datamunge_algorithms_gauss_newton_linearize(
+      &table, xs.data(), ys.data(), detail::gn_count(xs, ys), params.data(), params.size(), &c));
+  return detail::gn_take(c);
 }
 /// @brief Fits unweighted nonlinear least squares with analytic derivatives and full QR steps.
 /// Solves min_delta ||r+J*delta|| without forming normal equations, updates params by
@@ -395,13 +340,12 @@ GaussNewtonResult gauss_newton(
     std::vector<double>        params0,
     int                        max_iter = 100,
     double                     tol      = 1e-12) {
-  /// @brief Builds the local analytic least-squares problem at one proposed state.
-  /// @param params Parameter state to evaluate.
-  /// @return Owned checked local problem.
-  const auto linearize = [&](const std::vector<double>& params) {
-    return gauss_newton_linearize(model, jacobian, xs, ys, params);
-  };
-  return detail::gn_run(linearize, std::move(params0), max_iter, tol);
+  detail::GnCallbacks<Model, Jacobian> callbacks{&model, &jacobian};
+  const auto table = callbacks.table();
+  datamunge_algorithms_GaussNewtonResult c{};
+  base::check(datamunge_algorithms_gauss_newton(&table, xs.data(), ys.data(), detail::gn_count(xs, ys),
+                                                params0.data(), params0.size(), max_iter, tol, &c));
+  return detail::gn_take(c);
 }
 /// @brief Fits unweighted nonlinear least squares using central-difference full QR steps.
 /// Same full-step method, absolute proposed-step stopping rule and numerical rank policy
@@ -442,12 +386,12 @@ GaussNewtonResult gauss_newton(
     std::vector<double>        params0,
     int                        max_iter = 100,
     double                     tol      = 1e-12) {
-  /// @brief Builds the central-difference least-squares problem at one proposed state.
-  /// @param params Parameter state to evaluate.
-  /// @return Owned checked local problem.
-  const auto linearize = [&](const std::vector<double>& params) {
-    return gauss_newton_linearize(model, xs, ys, params);
-  };
-  return detail::gn_run(linearize, std::move(params0), max_iter, tol);
+  detail::GnNoJacobian                             none;
+  detail::GnCallbacks<Model, detail::GnNoJacobian> callbacks{&model, &none};
+  const auto                                       table = callbacks.table();
+  datamunge_algorithms_GaussNewtonResult           c{};
+  base::check(datamunge_algorithms_gauss_newton(&table, xs.data(), ys.data(), detail::gn_count(xs, ys),
+                                                params0.data(), params0.size(), max_iter, tol, &c));
+  return detail::gn_take(c);
 }
 } // namespace datamunge::algorithms

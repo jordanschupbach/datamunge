@@ -39,7 +39,7 @@ classdef AugmentedLagrangian < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1300, false, varargin{:});
+      __datamunge__(-2, obj, 1608, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run AugmentedLagrangian from the supplied point using the configured finite budget. Uses fixed inner gradient steps on f+lambda*c+rho*||c||^2/2, capped so each displacement norm is at most one. Updates multipliers after each inner budget and doubles rho until feasibility tolerance or outer budget. No dual-stationarity test is exposed. Objective return alone is not a KKT certificate.
@@ -67,7 +67,7 @@ classdef AugmentedLagrangian < datamunge.NativeObject
       %   C++: double datamunge::optim::AugmentedLagrangian::optimize(EqualityConstrainedFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.AugmentedLagrangianOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1298, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(1606, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -78,7 +78,7 @@ classdef AugmentedLagrangian < datamunge.NativeObject
       %     r  datamunge.AugmentedLagrangianOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const AugmentedLagrangianOptions & datamunge::optim::AugmentedLagrangian::options() const
-      r = __datamunge__(1299, obj);
+      r = __datamunge__(1607, obj);
     end
   end
 end

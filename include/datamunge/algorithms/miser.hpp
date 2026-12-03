@@ -1,13 +1,13 @@
 #pragma once
 /// @file miser.hpp
 /// @brief Checked recursive stratified integration with actual pilot and leaf samples.
-#include <algorithm>
-#include <cmath>
+#include <datamunge/algorithms/miser.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <cstddef>
 #include <cstdint>
-#include <limits>
-#include <random>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 namespace datamunge::algorithms {
 /// @brief Integral estimate and the native plug-in estimator variance.
@@ -79,197 +79,30 @@ struct MiserTrace {
   std::size_t evaluations{0};        ///< Actual callback evaluations, exactly calls on success.
   std::size_t captured_entries{0};   ///< Actual admitted capture units.
 };
-/// @brief Private deterministic stream and common checked recursive producer.
+/// @brief Private callback bridge to the C producer (datamunge/algorithms/miser.h).
 namespace detail {
-/// @brief Validate box geometry and complete sample budget before any callback.
-/// @param a Nonempty finite lower bounds.
-/// @param b Matching finite strictly higher bounds.
-/// @param calls Requested evaluations, at least2.
-/// @throws std::invalid_argument If shape, bounds or sample count is invalid.
-/// @throws std::overflow_error If widths or volume are nonfinite/underflow to zero.
-inline void miser_validate(const std::vector<double>& a, const std::vector<double>& b, long calls) {
-  if (a.empty() || a.size() != b.size() || calls < 2)
-    throw std::invalid_argument("MISER: nonempty matching box and at least two calls required");
-  double volume = 1;
-  for (std::size_t i = 0; i < a.size(); ++i) {
-    if (!std::isfinite(a[i]) || !std::isfinite(b[i]) || !(a[i] < b[i]))
-      throw std::invalid_argument("MISER: finite increasing bounds required");
-    volume *= b[i] - a[i];
-    if (!std::isfinite(volume) || volume == 0)
-      throw std::overflow_error("MISER: unrepresentable box volume");
-  }
-}
-/// @brief Original xorshift13/7/17 stream with top53-bit unit conversion.
-struct MiserRng {
-  std::uint64_t s; ///< Current owned stream state.
-
-  /// @brief Seed the stream, replacing zero with its nonzero fallback.
-  /// @param seed Initial state; zero maps to0x2545F4914F6CDD1D.
-  explicit MiserRng(std::uint64_t seed) : s(seed ? seed : 0x2545F4914F6CDD1DULL) {}
-  /// @brief Advance once and map top53 bits into [0,1).
-  /// @return Actual deterministic unit variate.
-  double next() {
-    s ^= s << 13;
-    s ^= s >> 7;
-    s ^= s << 17;
-    return (s >> 11) * (1.0 / 9007199254740992.0);
-  }
-};
-/// @brief Admit actual history units before allocating or calling the integrand.
-/// @param out Optional history sink.
-/// @param cap Optional quota, zero disables.
-/// @param amount New owned capture units.
-/// @throws std::length_error If admission exceeds quota or size_t.
-inline void miser_admit(MiserTrace* out, std::size_t cap, std::size_t amount) {
-  if (!out)
-    return;
-  if (amount > std::numeric_limits<std::size_t>::max() - out->captured_entries ||
-      (cap && (out->captured_entries > cap || amount > cap - out->captured_entries)))
-    throw std::length_error("MISER: capture quota exceeded");
-  out->captured_entries += amount;
-}
-/// @brief Execute one actual recursive pilot/split or plain leaf.
-/// @tparam F Callable receiving a const coordinate vector.
-/// @param f Callback, whose exceptions propagate.
-/// @param a Mutable lower bounds, restored after recursion.
-/// @param b Mutable upper bounds, restored after recursion.
-/// @param calls Complete region budget.
-/// @param rng Shared actual stream.
-/// @param pt Reusable coordinate scratch.
-/// @param out Optional owned capture sink.
-/// @param cap Capture limit, zero disables.
-/// @return Actual region integral/variance.
-/// @throws std::domain_error If callback returns nonfinite data.
-/// @throws std::overflow_error If squared values/statistics are unrepresentable.
-/// @throws std::length_error If capture quota is exceeded.
+/// @brief Callable plus reusable coordinate vector handed to the C trampoline.
+/// @tparam F Callable accepting const std::vector<double>& and returning double.
 template<class F>
-MiserResult miser_rec(
-    F&                   f,
-    std::vector<double>& a,
-    std::vector<double>& b,
-    long                 calls,
-    MiserRng&            rng,
-    std::vector<double>& pt,
-    MiserTrace*          out = nullptr,
-    std::size_t          cap = 0) {
-  const auto dim    = a.size();
-  double     volume = 1;
-  for (std::size_t i = 0; i < dim; ++i)
-    volume *= b[i] - a[i];
-  if (!std::isfinite(volume) || volume == 0)
-    throw std::overflow_error("MISER: region volume unrepresentable");
-  std::size_t id = 0;
-  if (out) {
-    miser_admit(out, cap, 1);
-    miser_admit(out, cap, dim);
-    miser_admit(out, cap, dim);
-    id = out->nodes.size();
-    MiserNode node;
-    node.lower = a;
-    node.upper = b;
-    node.calls = calls;
-    out->nodes.push_back(std::move(node));
-  }
-  /// @brief Draw and evaluate one actual point, optionally recording its role.
-  auto evaluate = [&](bool pilot) {
-    if (out) {
-      miser_admit(out, cap, 1);
-      miser_admit(out, cap, dim);
-    }
-    for (std::size_t i = 0; i < dim; ++i)
-      pt[i] = a[i] + (b[i] - a[i]) * rng.next();
-    const double value = f(pt);
-    if (!std::isfinite(value))
-      throw std::domain_error("MISER: nonfinite callback result");
-    if (!std::isfinite(value * value))
-      throw std::overflow_error("MISER: squared callback overflow");
-    if (out) {
-      ++out->evaluations;
-      out->samples.push_back({id, pilot, pt, value});
-    }
-    return value;
-  };
-  MiserResult result;
-  if (calls < 64) {
-    double sum = 0, sum2 = 0;
-    for (long k = 0; k < calls; ++k) {
-      auto value = evaluate(false);
-      sum += value;
-      sum2 += value * value;
-    }
-    const double mean = sum / calls, var = (sum2 / calls - mean * mean) / calls;
-    result = {volume * mean, volume * volume * (var > 0 ? var : 0)};
-  } else {
-    long                pre = std::max(16L, static_cast<long>(calls * .1));
-    std::vector<double> mid(dim), sl(dim), sl2(dim), sr(dim), sr2(dim);
-    std::vector<long>   nl(dim), nr(dim);
-    for (std::size_t i = 0; i < dim; ++i)
-      mid[i] = .5 * a[i] + .5 * b[i];
-    for (long k = 0; k < pre; ++k) {
-      auto value = evaluate(true);
-      for (std::size_t i = 0; i < dim; ++i)
-        if (pt[i] < mid[i]) {
-          sl[i] += value;
-          sl2[i] += value * value;
-          ++nl[i];
-        } else {
-          sr[i] += value;
-          sr2[i] += value * value;
-          ++nr[i];
-        }
-    }
-    /// @brief Original population-SD pilot estimate with cancellation clipped at zero.
-    auto sd = [](double sum, double sum2, long count) {
-      if (count < 2)
-        return 0.;
-      double mean = sum / count, var = sum2 / count - mean * mean;
-      if (!std::isfinite(var))
-        throw std::overflow_error("MISER: pilot statistics overflow");
-      return var > 0 ? std::sqrt(var) : 0.;
-    };
-    std::size_t axis = 0;
-    double      best = std::numeric_limits<double>::infinity(), left_sd = 0, right_sd = 0;
-    for (std::size_t i = 0; i < dim; ++i) {
-      auto left = sd(sl[i], sl2[i], nl[i]), right = sd(sr[i], sr2[i], nr[i]);
-      if (left + right < best) {
-        best     = left + right;
-        axis     = i;
-        left_sd  = left;
-        right_sd = right;
-      }
-    }
-    const long   remain   = calls - pre;
-    const double fraction = best > 0 ? left_sd / best : .5;
-    long         left     = static_cast<long>(remain * fraction);
-    if (left < 32)
-      left = 32;
-    if (left > remain - 32)
-      left = remain - 32;
-    const long right = remain - left;
-    if (out) {
-      auto& node           = out->nodes[id];
-      node.pilot_calls     = pre;
-      node.split_dimension = axis;
-      node.left_sd         = left_sd;
-      node.right_sd        = right_sd;
-      node.left_calls      = left;
-      node.right_calls     = right;
-    }
-    const double save = b[axis];
-    b[axis]           = mid[axis];
-    auto l            = miser_rec(f, a, b, left, rng, pt, out, cap);
-    b[axis]           = save;
-    const double old  = a[axis];
-    a[axis]           = mid[axis];
-    auto r            = miser_rec(f, a, b, right, rng, pt, out, cap);
-    a[axis]           = old;
-    result            = {l.value + r.value, l.variance + r.variance};
-  }
-  if (!std::isfinite(result.value) || !std::isfinite(result.variance))
-    throw std::overflow_error("MISER: result statistics overflow");
-  if (out)
-    out->nodes[id].result = result;
-  return result;
+struct MiserCall {
+  F&                  f;  ///< The integrand.
+  std::vector<double> pt; ///< Coordinates passed to f.
+};
+/// @brief C trampoline: copies the point and runs the callable under base::guard().
+/// @tparam F Callable type.
+/// @param point Coordinates from the C producer.
+/// @param dim Dimension.
+/// @param user The MiserCall.
+/// @param value Receives f(point).
+/// @return DATAMUNGE_OK, or DATAMUNGE_RUNTIME_ERROR with the exception held for base::check().
+template<class F>
+datamunge_status miser_trampoline(const double* point, std::size_t dim, void* user, double* value) {
+  return base::guard([&] {
+    auto& call = *static_cast<MiserCall<F>*>(user);
+    call.pt.assign(point, point + dim);
+    const std::vector<double>& cpt = call.pt;
+    *value                         = call.f(cpt);
+  });
 }
 } // namespace detail
 /// @brief Integrate a callable over a finite box with an exact evaluation budget.
@@ -307,10 +140,13 @@ MiserResult miser_integrate(
     std::vector<double> b,
     long                calls,
     std::uint64_t       seed = 1) {
-  detail::miser_validate(a, b, calls);
-  detail::MiserRng    rng(seed);
-  std::vector<double> pt(a.size());
-  return detail::miser_rec(f, a, b, calls, rng, pt);
+  if (a.size() != b.size())
+    throw std::invalid_argument("MISER: nonempty matching box and at least two calls required");
+  detail::MiserCall<F>             call{f, {}};
+  datamunge_algorithms_MiserResult r{};
+  base::check(datamunge_algorithms_miser_integrate(
+      &detail::miser_trampoline<F>, &call, a.data(), b.data(), a.size(), calls, seed, &r));
+  return {r.value, r.variance};
 }
 /// @brief Capture actual callback points and region allocations of the same integrator.
 /// Same stream, scheduling and result as miser_integrate(), without replay.
@@ -343,17 +179,47 @@ MiserTrace miser_trace(
     long                calls,
     std::uint64_t       seed        = 1,
     std::size_t         max_entries = 1000000) {
-  detail::miser_validate(a, b, calls);
-  MiserTrace t;
-  t.calls = calls;
-  t.seed  = seed;
-  detail::miser_admit(&t, max_entries, a.size());
-  detail::miser_admit(&t, max_entries, b.size());
-  t.lower = a;
-  t.upper = b;
-  detail::MiserRng    rng(seed);
-  std::vector<double> pt(a.size());
-  t.result = detail::miser_rec(f, a, b, calls, rng, pt, &t, max_entries);
+  if (a.size() != b.size())
+    throw std::invalid_argument("MISER: nonempty matching box and at least two calls required");
+  detail::MiserCall<F>            call{f, {}};
+  datamunge_algorithms_MiserTrace c{};
+  base::check(datamunge_algorithms_miser_trace(
+      &detail::miser_trampoline<F>, &call, a.data(), b.data(), a.size(), calls, seed, max_entries, &c));
+  struct Owner {
+    datamunge_algorithms_MiserTrace* p;
+    ~Owner() { datamunge_algorithms_MiserTrace_free(p); }
+  } owner{&c};
+  const std::size_t d = c.dim;
+  MiserTrace        t;
+  t.lower            = std::move(a);
+  t.upper            = std::move(b);
+  t.calls            = calls;
+  t.seed             = seed;
+  t.result           = {c.result.value, c.result.variance};
+  t.evaluations      = c.evaluations;
+  t.captured_entries = c.captured_entries;
+  t.nodes.reserve(c.node_count);
+  for (std::size_t i = 0; i < c.node_count; ++i) {
+    const auto& n  = c.nodes[i];
+    const auto* bd = c.node_bounds + i * 2 * d;
+    MiserNode   node;
+    node.lower.assign(bd, bd + d);
+    node.upper.assign(bd + d, bd + 2 * d);
+    node.calls           = n.calls;
+    node.pilot_calls     = n.pilot_calls;
+    node.split_dimension = n.split_dimension;
+    node.left_sd         = n.left_sd;
+    node.right_sd        = n.right_sd;
+    node.left_calls      = n.left_calls;
+    node.right_calls     = n.right_calls;
+    node.result          = {n.result.value, n.result.variance};
+    t.nodes.push_back(std::move(node));
+  }
+  t.samples.reserve(c.sample_count);
+  for (std::size_t i = 0; i < c.sample_count; ++i) {
+    const auto& sm = c.samples[i];
+    t.samples.push_back({sm.node, sm.pilot, std::vector<double>(c.points + i * d, c.points + (i + 1) * d), sm.value});
+  }
   return t;
 }
 /// @brief One native replicated original Gaussian MISER-versus-plain comparison.

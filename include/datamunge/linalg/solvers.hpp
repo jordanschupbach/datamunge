@@ -1,6 +1,12 @@
 #pragma once
 
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/linalg/preconditioners.hpp>
+#include <datamunge/linalg/solvers.h>
+#include <datamunge/linalg/sparse_coo.hpp>
+
+#include <algorithm>
+#include <type_traits>
 
 #include <cmath>
 #include <stdexcept>
@@ -64,6 +70,91 @@ T norm2(const std::vector<T>& v) {
 
 } // namespace detail
 
+/// @brief Internal bridge from the solver templates to the C solvers of solvers.h.
+namespace solver_detail {
+
+/// @brief True for the element types with C solvers (double, float, long double).
+template <typename T>
+inline constexpr bool has_c =
+    std::is_same_v<T, double> || std::is_same_v<T, float> || std::is_same_v<T, long double>;
+
+/// @brief The C solvers for element type T.
+template <typename T>
+struct C;
+/// @brief Specializes C<TYPE> for suffix S.
+#define DATAMUNGE_SOLVERS_C(TYPE, S)                                    \
+    template <>                                                         \
+    struct C<TYPE> {                                                    \
+        using result = datamunge_linalg_SolverResult_##S;               \
+        static constexpr auto cg       = &datamunge_linalg_cg_##S;       \
+        static constexpr auto pcg      = &datamunge_linalg_pcg_##S;      \
+        static constexpr auto minres   = &datamunge_linalg_minres_##S;   \
+        static constexpr auto gmres    = &datamunge_linalg_gmres_##S;    \
+        static constexpr auto bicgstab = &datamunge_linalg_bicgstab_##S; \
+    }
+DATAMUNGE_SOLVERS_C(double, f64);
+DATAMUNGE_SOLVERS_C(float, f32);
+DATAMUNGE_SOLVERS_C(long double, ld);
+#undef DATAMUNGE_SOLVERS_C
+
+/// @brief A C++ operator (matrix with spmv, or preconditioner with apply) seen from C, with
+///        scratch vectors for the std::vector interface.
+template <typename Op, typename T>
+struct Context {
+    const Op&      op;  ///< The wrapped operator.
+    std::vector<T> in;  ///< Copy of the C input vector.
+    std::vector<T> out; ///< Copy of the C output vector (its prior content, as the solver keeps it).
+};
+
+/// @brief y = A x for a matrix with spmv(x, y); C-backed sparse formats are called directly.
+template <typename Matrix, typename T>
+datamunge_status apply_matrix(const T* x, T* y, std::size_t n, void* userdata) {
+    auto& ctx = *static_cast<Context<Matrix, T>*>(userdata);
+    return base::guard([&] {
+        if constexpr (sparse_detail::has_c<T>) {
+            if constexpr (requires { ctx.op.c_view(); }) {
+                const auto v = ctx.op.c_view();
+                if (v.rows == n && v.cols == n) {
+                    sparse_detail::spmv(v, x, y);
+                    return;
+                }
+            }
+        }
+        ctx.in.assign(x, x + n);
+        ctx.out.assign(y, y + n);
+        ctx.op.spmv(ctx.in, ctx.out);
+        std::copy_n(ctx.out.begin(), std::min(n, ctx.out.size()), y);
+    });
+}
+
+/// @brief z = M^-1 r for a preconditioner with apply(r, z); Jacobi is applied directly.
+template <typename Preconditioner, typename T>
+datamunge_status apply_preconditioner(const T* r, T* z, std::size_t n, void* userdata) {
+    auto& ctx = *static_cast<Context<Preconditioner, T>*>(userdata);
+    return base::guard([&] {
+        if constexpr (std::is_same_v<Preconditioner, JacobiPreconditioner<T>>) {
+            if (ctx.op.inv_diag.size() >= n) {
+                for (std::size_t i = 0; i < n; ++i) z[i] = ctx.op.inv_diag[i] * r[i];
+                return;
+            }
+        }
+        ctx.in.assign(r, r + n);
+        ctx.out.assign(z, z + n);
+        ctx.op.apply(ctx.in, ctx.out);
+        std::copy_n(ctx.out.begin(), std::min(n, ctx.out.size()), z);
+    });
+}
+
+/// @brief Copies a C result into a SolverResult whose x already holds the iterate.
+template <typename T, typename R>
+void finish(SolverResult<T>& res, const R& r) {
+    res.iterations    = r.iterations;
+    res.residual_norm = r.residual_norm;
+    res.converged     = r.converged != 0;
+}
+
+} // namespace solver_detail
+
 // ============================================================
 // Conjugate Gradient (CG)
 //
@@ -90,6 +181,17 @@ SolverResult<T> cg(const Matrix&         A,
         x0.assign(n, T{});
     else if (x0.size() != n)
         throw std::invalid_argument("cg: x0 size must match b");
+    if constexpr (solver_detail::has_c<T>) {
+        using C = solver_detail::C<T>;
+        SolverResult<T> res;
+        res.x = std::move(x0);
+        solver_detail::Context<Matrix, T> actx{A, {}, {}};
+        const datamunge_linalg_SolverOptions copts{opts.tol, opts.max_iter};
+        typename C::result r{};
+        base::check(C::cg(&solver_detail::apply_matrix<Matrix, T>, &actx, b.data(), n, res.x.data(), copts, &r));
+        solver_detail::finish(res, r);
+        return res;
+    }
 
     const std::size_t max_iter = opts.max_iter ? opts.max_iter : n;
     const T           tol      = static_cast<T>(opts.tol);
@@ -172,6 +274,18 @@ SolverResult<T> pcg(const Matrix&           A,
         x0.assign(n, T{});
     else if (x0.size() != n)
         throw std::invalid_argument("pcg: x0 size must match b");
+    if constexpr (solver_detail::has_c<T>) {
+        using C = solver_detail::C<T>;
+        SolverResult<T> res;
+        res.x = std::move(x0);
+        solver_detail::Context<Matrix, T> actx{A, {}, {}};
+        solver_detail::Context<Preconditioner, T> mctx{M, {}, {}};
+        const datamunge_linalg_SolverOptions copts{opts.tol, opts.max_iter};
+        typename C::result r{};
+        base::check(C::pcg(&solver_detail::apply_matrix<Matrix, T>, &actx, &solver_detail::apply_preconditioner<Preconditioner, T>, &mctx, b.data(), n, res.x.data(), copts, &r));
+        solver_detail::finish(res, r);
+        return res;
+    }
 
     const std::size_t max_iter = opts.max_iter ? opts.max_iter : n;
     const T           tol      = static_cast<T>(opts.tol);
@@ -258,6 +372,17 @@ SolverResult<T> minres(const Matrix&         A,
         x0.assign(n, T{});
     else if (x0.size() != n)
         throw std::invalid_argument("minres: x0 size must match b");
+    if constexpr (solver_detail::has_c<T>) {
+        using C = solver_detail::C<T>;
+        SolverResult<T> res;
+        res.x = std::move(x0);
+        solver_detail::Context<Matrix, T> actx{A, {}, {}};
+        const datamunge_linalg_SolverOptions copts{opts.tol, opts.max_iter};
+        typename C::result r{};
+        base::check(C::minres(&solver_detail::apply_matrix<Matrix, T>, &actx, b.data(), n, res.x.data(), copts, &r));
+        solver_detail::finish(res, r);
+        return res;
+    }
 
     const std::size_t max_iter = opts.max_iter ? opts.max_iter : n;
     const T           tol      = static_cast<T>(opts.tol);
@@ -406,6 +531,17 @@ SolverResult<T> gmres(const Matrix&         A,
         x0.assign(n, T{});
     else if (x0.size() != n)
         throw std::invalid_argument("gmres: x0 size must match b");
+    if constexpr (solver_detail::has_c<T>) {
+        using C = solver_detail::C<T>;
+        SolverResult<T> res;
+        res.x = std::move(x0);
+        solver_detail::Context<Matrix, T> actx{A, {}, {}};
+        const datamunge_linalg_SolverOptions copts{opts.tol, opts.max_iter};
+        typename C::result r{};
+        base::check(C::gmres(&solver_detail::apply_matrix<Matrix, T>, &actx, b.data(), n, res.x.data(), copts, restart, &r));
+        solver_detail::finish(res, r);
+        return res;
+    }
 
     const std::size_t max_iter = opts.max_iter ? opts.max_iter : n;
     const T           tol      = static_cast<T>(opts.tol);
@@ -553,6 +689,17 @@ SolverResult<T> bicgstab(const Matrix&         A,
         x0.assign(n, T{});
     else if (x0.size() != n)
         throw std::invalid_argument("bicgstab: x0 size must match b");
+    if constexpr (solver_detail::has_c<T>) {
+        using C = solver_detail::C<T>;
+        SolverResult<T> res;
+        res.x = std::move(x0);
+        solver_detail::Context<Matrix, T> actx{A, {}, {}};
+        const datamunge_linalg_SolverOptions copts{opts.tol, opts.max_iter};
+        typename C::result r{};
+        base::check(C::bicgstab(&solver_detail::apply_matrix<Matrix, T>, &actx, b.data(), n, res.x.data(), copts, &r));
+        solver_detail::finish(res, r);
+        return res;
+    }
 
     const std::size_t max_iter = opts.max_iter ? opts.max_iter : n;
     const T           tol      = static_cast<T>(opts.tol);

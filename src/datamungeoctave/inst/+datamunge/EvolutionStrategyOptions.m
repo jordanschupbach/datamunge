@@ -33,49 +33,49 @@ classdef EvolutionStrategyOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1464, false, varargin{:});
+      __datamunge__(-2, obj, 1772, false, varargin{:});
     end
     function v = get.mu (obj)
-      v = __datamunge__(1450, obj);
+      v = __datamunge__(1758, obj);
     end
     function set.mu (obj, v)
-      __datamunge__(1451, obj, v);
+      __datamunge__(1759, obj, v);
     end
     function v = get.offspring_size (obj)
-      v = __datamunge__(1452, obj);
+      v = __datamunge__(1760, obj);
     end
     function set.offspring_size (obj, v)
-      __datamunge__(1453, obj, v);
+      __datamunge__(1761, obj, v);
     end
     function v = get.strategy (obj)
-      v = __datamunge__(1454, obj);
+      v = __datamunge__(1762, obj);
     end
     function set.strategy (obj, v)
-      __datamunge__(1455, obj, v);
+      __datamunge__(1763, obj, v);
     end
     function v = get.initial_step_size (obj)
-      v = __datamunge__(1456, obj);
+      v = __datamunge__(1764, obj);
     end
     function set.initial_step_size (obj, v)
-      __datamunge__(1457, obj, v);
+      __datamunge__(1765, obj, v);
     end
     function v = get.max_generations (obj)
-      v = __datamunge__(1458, obj);
+      v = __datamunge__(1766, obj);
     end
     function set.max_generations (obj, v)
-      __datamunge__(1459, obj, v);
+      __datamunge__(1767, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1460, obj);
+      v = __datamunge__(1768, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1461, obj, v);
+      __datamunge__(1769, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1462, obj);
+      v = __datamunge__(1770, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1463, obj, v);
+      __datamunge__(1771, obj, v);
     end
   end
 end

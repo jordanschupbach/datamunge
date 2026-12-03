@@ -4,7 +4,7 @@
 \alias{real_roots}
 \title{All distinct real roots of p, isolated via Sturm's theorem then refined by bisection to within \code{tolerance}.}
 \usage{
-real_roots(p, tolerance = 1.0E-10)
+real_roots(p, tolerance = 1e-10)
 }
 \arguments{
 \item{p}{\code{Polynomial}}

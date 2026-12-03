@@ -26,7 +26,7 @@ classdef NUTS < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 485, false, varargin{:});
+      __datamunge__(-2, obj, 445, false, varargin{:});
     end
     function r = sample (obj, log_posterior, initial_params)
       % sample  Runs one chain: warmup with step-size adaptation, then num_samples draws.
@@ -41,7 +41,7 @@ classdef NUTS < datamunge.NativeObject
       %     r  datamunge.NUTSResult: Draws plus acceptance, step size and per-draw diagnostics.
       %
       %   C++: NUTSResult datamunge::bayes::NUTS::sample(optim::DifferentiableFunction & log_posterior, const std::vector<double> & initial_params) const
-      r = __datamunge__(483, obj, log_posterior, initial_params);
+      r = __datamunge__(443, obj, log_posterior, initial_params);
     end
     function r = options (obj)
       % options  The options this NUTS was configured with.
@@ -52,7 +52,7 @@ classdef NUTS < datamunge.NativeObject
       %     r  datamunge.NUTSOptions: The stored options.
       %
       %   C++: const NUTSOptions & datamunge::bayes::NUTS::options() const
-      r = __datamunge__(484, obj);
+      r = __datamunge__(444, obj);
     end
   end
 end

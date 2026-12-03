@@ -2,6 +2,7 @@
 /// @file chakravala.hpp
 /// @brief Checked signed-128 Pell solutions and actual cyclic Chakravala multiplier records.
 #include <datamunge/algorithms/integer_arithmetic.hpp>
+#include <datamunge/algorithms/chakravala.h>
 #include <cstddef>
 #include <cstdint>
 #include <vector>

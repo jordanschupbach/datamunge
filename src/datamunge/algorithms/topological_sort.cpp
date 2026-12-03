@@ -1,72 +1,48 @@
 /// @file topological_sort.cpp
-/// @brief Actual checked Kahn emission/decrement kernel and independent order witness validation.
-#include <algorithm>
+/// @brief C++ wrapper over the C Kahn sort (topological_sort.h).
+#include <datamunge/algorithms/topological_sort.h>
 #include <datamunge/algorithms/topological_sort.hpp>
-#include <queue>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Private complete-geometry validation and actual queue producer.
 namespace {
-/// @brief Execute actual FIFO emissions, capture decisions and retain partial cyclic progress.
+/// @brief Copy edges into the C layout.
+std::vector<datamunge_algorithms_TopologicalEdge>
+c_edges(const std::vector<std::pair<std::size_t, std::size_t>>& edges) {
+  std::vector<datamunge_algorithms_TopologicalEdge> out(edges.size());
+  for (std::size_t i = 0; i < edges.size(); ++i) out[i] = {edges[i].first, edges[i].second};
+  return out;
+}
+/// @brief Run the C kernel and convert its owned result.
 TopologicalRun execute(
     std::size_t                                             n,
     const std::vector<std::pair<std::size_t, std::size_t>>& edges,
     const TopologicalOptions&                               o,
     bool                                                    capture) {
-  for (auto [u, v] : edges)
-    if (u >= n || v >= n)
-      throw std::invalid_argument("topological endpoint");
-  if ((o.max_vertices && n > o.max_vertices) || (o.max_edges && edges.size() > o.max_edges))
-    throw std::length_error("topological complete geometry");
+  const auto                                    ce = c_edges(edges);
+  const datamunge_algorithms_TopologicalOptions co{o.max_vertices, o.max_edges, o.max_records};
+  datamunge_algorithms_TopologicalRun           c{};
+  base::check(capture ? datamunge_algorithms_topological_sort_trace(n, ce.data(), ce.size(), &co, &c)
+                      : datamunge_algorithms_topological_sort_run(n, ce.data(), ce.size(), &co, &c));
+  struct Guard {
+    datamunge_algorithms_TopologicalRun* p;
+    ~Guard() { datamunge_algorithms_TopologicalRun_free(p); }
+  } guard{&c};
   TopologicalRun r;
-  r.initial_indegree.assign(n, 0);
-  std::vector<std::vector<std::size_t>> succ(n);
-  for (auto [u, v] : edges) {
-    succ[u].push_back(v);
-    ++r.initial_indegree[v];
-  }
-  r.remaining_indegree = r.initial_indegree;
-  r.positions.assign(n, n);
-  r.levels.assign(n, 0);
-  std::queue<std::size_t> ready;
-  /// @brief Capture a real queue/edge event using its current producing counts.
-  auto record =
-      [&](const char* action, std::size_t u, std::size_t v, std::size_t before, std::size_t after) {
-        if (!capture)
-          return;
-        if (o.max_records && r.steps.size() >= o.max_records)
-          throw std::length_error("topological history");
-        r.steps.push_back({action, u, v, before, after, ready.size(), r.emitted.size()});
-      };
-  for (std::size_t u = 0; u < n; ++u)
-    if (!r.remaining_indegree[u]) {
-      ready.push(u);
-      ++r.enqueues;
-      record("source", u, n, 0, 0);
-    }
-  while (!ready.empty()) {
-    auto u = ready.front();
-    ready.pop();
-    r.positions[u] = r.emitted.size();
-    r.emitted.push_back(u);
-    record("emit", u, n, 0, 0);
-    for (auto v : succ[u]) {
-      auto before = r.remaining_indegree[v];
-      --r.remaining_indegree[v];
-      ++r.edge_visits;
-      r.levels[v] = std::max(r.levels[v], r.levels[u] + 1);
-      if (!r.remaining_indegree[v]) {
-        ready.push(v);
-        ++r.enqueues;
-      }
-      record("edge", u, v, before, r.remaining_indegree[v]);
-    }
-  }
-  r.result.is_dag = r.emitted.size() == n;
-  if (r.result.is_dag)
+  r.result.is_dag = c.is_dag;
+  r.emitted.assign(c.emitted, c.emitted + c.emitted_count);
+  if (c.is_dag)
     r.result.order = r.emitted;
-  else
-    record("cycle", n, n, 0, 0);
+  r.positions.assign(c.positions, c.positions + c.n);
+  r.levels.assign(c.levels, c.levels + c.n);
+  r.initial_indegree.assign(c.initial_indegree, c.initial_indegree + c.n);
+  r.remaining_indegree.assign(c.remaining_indegree, c.remaining_indegree + c.n);
+  r.edge_visits = c.edge_visits;
+  r.enqueues    = c.enqueues;
+  r.steps.reserve(c.step_count);
+  for (std::size_t k = 0; k < c.step_count; ++k) {
+    const auto& s = c.steps[k];
+    r.steps.push_back({s.action, s.vertex, s.other, s.degree_before, s.degree_after, s.ready, s.emitted});
+  }
   return r;
 }
 } // namespace
@@ -91,25 +67,9 @@ bool is_topological_order(
     std::size_t                                             n,
     const std::vector<std::pair<std::size_t, std::size_t>>& edges,
     const std::vector<std::size_t>&                         order) {
-  if (order.size() != n)
-    return false;
-
-  // position[v] = index of v within `order`; the sentinel n marks "not yet seen".
-  std::vector<std::size_t> position(n, n);
-  for (std::size_t p = 0; p < order.size(); ++p) {
-    const std::size_t v = order[p];
-    if (v >= n || position[v] != n)
-      return false; // out of range, or not a permutation
-    position[v] = p;
-  }
-
-  // Every edge u -> v must place u strictly before v.
-  for (const auto& [u, v] : edges) {
-    if (u >= n || v >= n)
-      return false;
-    if (position[u] >= position[v])
-      return false;
-  }
-  return true;
+  const auto ce  = c_edges(edges);
+  bool       ok  = false;
+  base::check(datamunge_algorithms_is_topological_order(n, ce.data(), ce.size(), order.data(), order.size(), &ok));
+  return ok;
 }
 } // namespace datamunge::algorithms

@@ -59,7 +59,7 @@ classdef HyperDual < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2902, false, varargin{:});
+      __datamunge__(-2, obj, 3345, false, varargin{:});
     end
     function r = value (obj)
       % value  The real part: the function value.
@@ -70,7 +70,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::HyperDual::value() const
-      r = __datamunge__(2881, obj);
+      r = __datamunge__(3324, obj);
     end
     function r = eps1 (obj)
       % eps1  Derivative along the first seed direction (ε₁ part).
@@ -81,7 +81,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::HyperDual::eps1() const
-      r = __datamunge__(2882, obj);
+      r = __datamunge__(3325, obj);
     end
     function r = eps2 (obj)
       % eps2  Derivative along the second seed direction (ε₂ part).
@@ -92,7 +92,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::HyperDual::eps2() const
-      r = __datamunge__(2883, obj);
+      r = __datamunge__(3326, obj);
     end
     function r = eps1eps2 (obj)
       % eps1eps2  The mixed second derivative along both seed directions (ε₁ε₂ part): a Hessian entry.
@@ -103,7 +103,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::HyperDual::eps1eps2() const
-      r = __datamunge__(2884, obj);
+      r = __datamunge__(3327, obj);
     end
     function r = add (obj, other)
       % add  Sum: this + `other`, with first and mixed second derivatives.
@@ -117,7 +117,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  datamunge.HyperDual: A new HyperDual; neither operand changes.
       %
       %   C++: HyperDual datamunge::HyperDual::add(const HyperDual & other) const
-      r = __datamunge__(2885, obj, other);
+      r = __datamunge__(3328, obj, other);
     end
     function r = subtract (obj, other)
       % subtract  Difference: this - `other`, with first and mixed second derivatives.
@@ -131,7 +131,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  datamunge.HyperDual: A new HyperDual; neither operand changes.
       %
       %   C++: HyperDual datamunge::HyperDual::subtract(const HyperDual & other) const
-      r = __datamunge__(2886, obj, other);
+      r = __datamunge__(3329, obj, other);
     end
     function r = multiply (obj, other)
       % multiply  Product: this * `other`, with first and mixed second derivatives.
@@ -145,7 +145,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  datamunge.HyperDual: A new HyperDual; neither operand changes.
       %
       %   C++: HyperDual datamunge::HyperDual::multiply(const HyperDual & other) const
-      r = __datamunge__(2887, obj, other);
+      r = __datamunge__(3330, obj, other);
     end
     function r = divide (obj, other)
       % divide  Quotient: this / `other`, with first and mixed second derivatives (IEEE inf/NaN when other is 0).
@@ -159,7 +159,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  datamunge.HyperDual: A new HyperDual; neither operand changes.
       %
       %   C++: HyperDual datamunge::HyperDual::divide(const HyperDual & other) const
-      r = __datamunge__(2888, obj, other);
+      r = __datamunge__(3331, obj, other);
     end
     function r = negate (obj)
       % negate  Negation -x, with its exact chain-rule derivative.
@@ -170,7 +170,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  datamunge.HyperDual: A new HyperDual.
       %
       %   C++: HyperDual datamunge::HyperDual::negate() const
-      r = __datamunge__(2889, obj);
+      r = __datamunge__(3332, obj);
     end
     function r = add_scalar (obj, scalar)
       % add_scalar  Adds a constant `scalar`, derivative parts unchanged.
@@ -184,7 +184,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  datamunge.HyperDual: A new HyperDual.
       %
       %   C++: HyperDual datamunge::HyperDual::add_scalar(double scalar) const
-      r = __datamunge__(2890, obj, scalar);
+      r = __datamunge__(3333, obj, scalar);
     end
     function r = subtract_scalar (obj, scalar)
       % subtract_scalar  Subtracts a constant `scalar`, derivative parts unchanged.
@@ -198,7 +198,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  datamunge.HyperDual: A new HyperDual.
       %
       %   C++: HyperDual datamunge::HyperDual::subtract_scalar(double scalar) const
-      r = __datamunge__(2891, obj, scalar);
+      r = __datamunge__(3334, obj, scalar);
     end
     function r = multiply_scalar (obj, scalar)
       % multiply_scalar  Multiplies by a constant `scalar`, derivative parts scaled accordingly.
@@ -212,7 +212,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  datamunge.HyperDual: A new HyperDual.
       %
       %   C++: HyperDual datamunge::HyperDual::multiply_scalar(double scalar) const
-      r = __datamunge__(2892, obj, scalar);
+      r = __datamunge__(3335, obj, scalar);
     end
     function r = divide_scalar (obj, scalar)
       % divide_scalar  Divides by a constant `scalar`, derivative parts scaled accordingly.
@@ -226,7 +226,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  datamunge.HyperDual: A new HyperDual.
       %
       %   C++: HyperDual datamunge::HyperDual::divide_scalar(double scalar) const
-      r = __datamunge__(2893, obj, scalar);
+      r = __datamunge__(3336, obj, scalar);
     end
     function r = pow (obj, exponent)
       % pow  Power x^p for a constant exponent, with derivative p·x^(p-1).
@@ -240,7 +240,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  datamunge.HyperDual: A new HyperDual.
       %
       %   C++: HyperDual datamunge::HyperDual::pow(double exponent) const
-      r = __datamunge__(2894, obj, exponent);
+      r = __datamunge__(3337, obj, exponent);
     end
     function r = exp (obj)
       % exp  Exponential e^x, with its exact chain-rule derivative.
@@ -251,7 +251,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  datamunge.HyperDual: A new HyperDual.
       %
       %   C++: HyperDual datamunge::HyperDual::exp() const
-      r = __datamunge__(2895, obj);
+      r = __datamunge__(3338, obj);
     end
     function r = log (obj)
       % log  Natural logarithm ln x (NaN for x < 0, -inf at 0), with its exact chain-rule derivative.
@@ -262,7 +262,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  datamunge.HyperDual: A new HyperDual.
       %
       %   C++: HyperDual datamunge::HyperDual::log() const
-      r = __datamunge__(2896, obj);
+      r = __datamunge__(3339, obj);
     end
     function r = sqrt (obj)
       % sqrt  Square root √x (NaN for x < 0; infinite derivative at 0), with its exact chain-rule derivative.
@@ -273,7 +273,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  datamunge.HyperDual: A new HyperDual.
       %
       %   C++: HyperDual datamunge::HyperDual::sqrt() const
-      r = __datamunge__(2897, obj);
+      r = __datamunge__(3340, obj);
     end
     function r = sin (obj)
       % sin  Sine (radians), with its exact chain-rule derivative.
@@ -284,7 +284,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  datamunge.HyperDual: A new HyperDual.
       %
       %   C++: HyperDual datamunge::HyperDual::sin() const
-      r = __datamunge__(2898, obj);
+      r = __datamunge__(3341, obj);
     end
     function r = cos (obj)
       % cos  Cosine (radians), with its exact chain-rule derivative.
@@ -295,7 +295,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  datamunge.HyperDual: A new HyperDual.
       %
       %   C++: HyperDual datamunge::HyperDual::cos() const
-      r = __datamunge__(2899, obj);
+      r = __datamunge__(3342, obj);
     end
     function r = tan (obj)
       % tan  Tangent (radians), with its exact chain-rule derivative.
@@ -306,7 +306,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  datamunge.HyperDual: A new HyperDual.
       %
       %   C++: HyperDual datamunge::HyperDual::tan() const
-      r = __datamunge__(2900, obj);
+      r = __datamunge__(3343, obj);
     end
     function r = tanh (obj)
       % tanh  Hyperbolic tangent, with its exact chain-rule derivative.
@@ -317,7 +317,7 @@ classdef HyperDual < datamunge.NativeObject
       %     r  datamunge.HyperDual: A new HyperDual.
       %
       %   C++: HyperDual datamunge::HyperDual::tanh() const
-      r = __datamunge__(2901, obj);
+      r = __datamunge__(3344, obj);
     end
   end
 end

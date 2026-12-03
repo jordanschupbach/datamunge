@@ -31,43 +31,43 @@ classdef RWMOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 498, false, varargin{:});
+      __datamunge__(-2, obj, 768, false, varargin{:});
     end
     function v = get.num_samples (obj)
-      v = __datamunge__(486, obj);
+      v = __datamunge__(756, obj);
     end
     function set.num_samples (obj, v)
-      __datamunge__(487, obj, v);
+      __datamunge__(757, obj, v);
     end
     function v = get.num_warmup (obj)
-      v = __datamunge__(488, obj);
+      v = __datamunge__(758, obj);
     end
     function set.num_warmup (obj, v)
-      __datamunge__(489, obj, v);
+      __datamunge__(759, obj, v);
     end
     function v = get.initial_step_size (obj)
-      v = __datamunge__(490, obj);
+      v = __datamunge__(760, obj);
     end
     function set.initial_step_size (obj, v)
-      __datamunge__(491, obj, v);
+      __datamunge__(761, obj, v);
     end
     function v = get.target_accept_rate (obj)
-      v = __datamunge__(492, obj);
+      v = __datamunge__(762, obj);
     end
     function set.target_accept_rate (obj, v)
-      __datamunge__(493, obj, v);
+      __datamunge__(763, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(494, obj);
+      v = __datamunge__(764, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(495, obj, v);
+      __datamunge__(765, obj, v);
     end
     function v = get.adapt_covariance (obj)
-      v = __datamunge__(496, obj);
+      v = __datamunge__(766, obj);
     end
     function set.adapt_covariance (obj, v)
-      __datamunge__(497, obj, v);
+      __datamunge__(767, obj, v);
     end
   end
 end

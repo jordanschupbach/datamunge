@@ -87,7 +87,7 @@ classdef PSplineRegression < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2039, false, varargin{:});
+      __datamunge__(-2, obj, 2444, false, varargin{:});
     end
     function r = predict (obj, x)
       % predict  Evaluates the fitted curve at `x`. Points outside the fitted domain take the value at the nearest boundary, i.e. constant extrapolation.
@@ -110,7 +110,7 @@ classdef PSplineRegression < datamunge.NativeObject
       %   C++: Vector<> datamunge::PSplineRegression::predict(const Vector<> & x) const
       %
       %   See also: datamunge.basis_matrix(), datamunge.domain()
-      r = __datamunge__(2025, obj, x);
+      r = __datamunge__(2430, obj, x);
     end
     function r = coefficients (obj)
       % coefficients  Fitted coefficients in basis order.
@@ -121,7 +121,7 @@ classdef PSplineRegression < datamunge.NativeObject
       %     r  value convertible to std::vector<double>: Owned K-vector.
       %
       %   C++: Vector<> datamunge::PSplineRegression::coefficients() const
-      r = __datamunge__(2026, obj);
+      r = __datamunge__(2431, obj);
     end
     function r = fitted (obj)
       % fitted  Predictions at the training coordinates.
@@ -132,7 +132,7 @@ classdef PSplineRegression < datamunge.NativeObject
       %     r  value convertible to std::vector<double>: Owned n-vector in training order.
       %
       %   C++: Vector<> datamunge::PSplineRegression::fitted() const
-      r = __datamunge__(2027, obj);
+      r = __datamunge__(2432, obj);
     end
     function r = residuals (obj)
       % residuals  Observed minus fitted training responses.
@@ -143,7 +143,7 @@ classdef PSplineRegression < datamunge.NativeObject
       %     r  value convertible to std::vector<double>: Owned n-vector in training order.
       %
       %   C++: Vector<> datamunge::PSplineRegression::residuals() const
-      r = __datamunge__(2028, obj);
+      r = __datamunge__(2433, obj);
     end
     function r = r_squared (obj)
       % r_squared  In-sample 1-RSS/TSS, with the constant-response convention of PSplineFitResult.
@@ -154,7 +154,7 @@ classdef PSplineRegression < datamunge.NativeObject
       %     r  double: Scalar R squared.
       %
       %   C++: double datamunge::PSplineRegression::r_squared() const
-      r = __datamunge__(2029, obj);
+      r = __datamunge__(2434, obj);
     end
     function r = lambda (obj)
       % lambda  The smoothing parameter λ used for the fit (the GCV minimizer when not given).
@@ -165,7 +165,7 @@ classdef PSplineRegression < datamunge.NativeObject
       %     r  double: Finite nonnegative multiplier used in the fit.
       %
       %   C++: double datamunge::PSplineRegression::lambda() const
-      r = __datamunge__(2030, obj);
+      r = __datamunge__(2435, obj);
     end
     function r = penalty_order (obj)
       % penalty_order  Order of adjacent coefficient differences.
@@ -176,7 +176,7 @@ classdef PSplineRegression < datamunge.NativeObject
       %     r  integer: Positive difference order, independent of spline degree.
       %
       %   C++: std::size_t datamunge::PSplineRegression::penalty_order() const
-      r = __datamunge__(2031, obj);
+      r = __datamunge__(2436, obj);
     end
     function r = effective_df (obj)
       % effective_df  Effective degrees of freedom, trace of the hat matrix.
@@ -187,7 +187,7 @@ classdef PSplineRegression < datamunge.NativeObject
       %     r  double: Fixed-lambda smoother trace, the sum of training leverages.
       %
       %   C++: double datamunge::PSplineRegression::effective_df() const
-      r = __datamunge__(2032, obj);
+      r = __datamunge__(2437, obj);
     end
     function r = gcv (obj)
       % gcv  Generalized cross-validation score n·RSS / (n − edf)² of the fit.
@@ -200,7 +200,7 @@ classdef PSplineRegression < datamunge.NativeObject
       %   C++: double datamunge::PSplineRegression::gcv() const
       %
       %   See also: datamunge.gcv(), datamunge.PSplineRegression
-      r = __datamunge__(2033, obj);
+      r = __datamunge__(2438, obj);
     end
     function r = basis_size (obj)
       % basis_size  Number of basis functions, including boundary functions.
@@ -211,7 +211,7 @@ classdef PSplineRegression < datamunge.NativeObject
       %     r  integer: Basis dimension K.
       %
       %   C++: std::size_t datamunge::PSplineRegression::basis_size() const
-      r = __datamunge__(2034, obj);
+      r = __datamunge__(2439, obj);
     end
     function r = degree (obj)
       % degree  Polynomial degree of each spline segment.
@@ -222,7 +222,7 @@ classdef PSplineRegression < datamunge.NativeObject
       %     r  integer: Degree p, independent of penalty order.
       %
       %   C++: std::size_t datamunge::PSplineRegression::degree() const
-      r = __datamunge__(2035, obj);
+      r = __datamunge__(2440, obj);
     end
     function r = knots (obj)
       % knots  The full knot sequence, including the `degree` extra knots past each end of the data.
@@ -233,7 +233,7 @@ classdef PSplineRegression < datamunge.NativeObject
       %     r  value convertible to std::vector<double>: Owned sequence of K+degree+1 knots.
       %
       %   C++: Vector<> datamunge::PSplineRegression::knots() const
-      r = __datamunge__(2036, obj);
+      r = __datamunge__(2441, obj);
     end
     function r = domain (obj)
       % domain  The [min, max] interval the basis covers.
@@ -244,7 +244,7 @@ classdef PSplineRegression < datamunge.NativeObject
       %     r  cell {double, double}: Closed interval endpoints (minimum,maximum).
       %
       %   C++: std::pair<double, double> datamunge::PSplineRegression::domain() const
-      r = __datamunge__(2037, obj);
+      r = __datamunge__(2442, obj);
     end
     function r = coefficient_differences (obj)
       % coefficient_differences  Fitted order-d coefficient differences, whose squared norm is roughness.
@@ -261,7 +261,7 @@ classdef PSplineRegression < datamunge.NativeObject
       %   C++: Vector<> datamunge::PSplineRegression::coefficient_differences() const
       %
       %   See also: datamunge.summary(), datamunge.pspline_difference_matrix()
-      r = __datamunge__(2038, obj);
+      r = __datamunge__(2443, obj);
     end
   end
 end

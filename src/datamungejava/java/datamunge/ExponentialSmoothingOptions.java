@@ -25,7 +25,7 @@ public class ExponentialSmoothingOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public ExponentialSmoothingOptions() {
         super(RAW);
-        Rosetta.construct(this, ExponentialSmoothingOptions.class, false, 1998);
+        Rosetta.construct(this, ExponentialSmoothingOptions.class, false, 2373);
     }
 
     /**
@@ -34,7 +34,7 @@ public class ExponentialSmoothingOptions extends NativeObject {
      * @return the value of the C++ field {@code trend}
      */
     public TrendType getTrend() {
-        return Rosetta.asEnum(Rosetta.call(1978, this), TrendType.class);
+        return Rosetta.asEnum(Rosetta.call(2353, this), TrendType.class);
     }
 
     /**
@@ -43,7 +43,7 @@ public class ExponentialSmoothingOptions extends NativeObject {
      * @param value the new value
      */
     public void setTrend(TrendType value) {
-        Rosetta.call(1979, this, value);
+        Rosetta.call(2354, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class ExponentialSmoothingOptions extends NativeObject {
      * @return the value of the C++ field {@code seasonal}
      */
     public SeasonalType getSeasonal() {
-        return Rosetta.asEnum(Rosetta.call(1980, this), SeasonalType.class);
+        return Rosetta.asEnum(Rosetta.call(2355, this), SeasonalType.class);
     }
 
     /**
@@ -61,7 +61,7 @@ public class ExponentialSmoothingOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeasonal(SeasonalType value) {
-        Rosetta.call(1981, this, value);
+        Rosetta.call(2356, this, value);
     }
 
     /**
@@ -70,7 +70,7 @@ public class ExponentialSmoothingOptions extends NativeObject {
      * @return the value of the C++ field {@code seasonal_period}
      */
     public long getSeasonalPeriod() {
-        return Rosetta.asLong(Rosetta.call(1982, this));
+        return Rosetta.asLong(Rosetta.call(2357, this));
     }
 
     /**
@@ -79,7 +79,7 @@ public class ExponentialSmoothingOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeasonalPeriod(long value) {
-        Rosetta.call(1983, this, value);
+        Rosetta.call(2358, this, value);
     }
 
     /**
@@ -88,7 +88,7 @@ public class ExponentialSmoothingOptions extends NativeObject {
      * @return the value of the C++ field {@code alpha}
      */
     public double getAlpha() {
-        return Rosetta.asDouble(Rosetta.call(1984, this));
+        return Rosetta.asDouble(Rosetta.call(2359, this));
     }
 
     /**
@@ -97,7 +97,7 @@ public class ExponentialSmoothingOptions extends NativeObject {
      * @param value the new value
      */
     public void setAlpha(double value) {
-        Rosetta.call(1985, this, value);
+        Rosetta.call(2360, this, value);
     }
 
     /**
@@ -106,7 +106,7 @@ public class ExponentialSmoothingOptions extends NativeObject {
      * @return the value of the C++ field {@code beta}
      */
     public double getBeta() {
-        return Rosetta.asDouble(Rosetta.call(1986, this));
+        return Rosetta.asDouble(Rosetta.call(2361, this));
     }
 
     /**
@@ -115,7 +115,7 @@ public class ExponentialSmoothingOptions extends NativeObject {
      * @param value the new value
      */
     public void setBeta(double value) {
-        Rosetta.call(1987, this, value);
+        Rosetta.call(2362, this, value);
     }
 
     /**
@@ -124,7 +124,7 @@ public class ExponentialSmoothingOptions extends NativeObject {
      * @return the value of the C++ field {@code gamma}
      */
     public double getGamma() {
-        return Rosetta.asDouble(Rosetta.call(1988, this));
+        return Rosetta.asDouble(Rosetta.call(2363, this));
     }
 
     /**
@@ -133,7 +133,7 @@ public class ExponentialSmoothingOptions extends NativeObject {
      * @param value the new value
      */
     public void setGamma(double value) {
-        Rosetta.call(1989, this, value);
+        Rosetta.call(2364, this, value);
     }
 
     /**
@@ -142,7 +142,7 @@ public class ExponentialSmoothingOptions extends NativeObject {
      * @return the value of the C++ field {@code phi}
      */
     public double getPhi() {
-        return Rosetta.asDouble(Rosetta.call(1990, this));
+        return Rosetta.asDouble(Rosetta.call(2365, this));
     }
 
     /**
@@ -151,7 +151,7 @@ public class ExponentialSmoothingOptions extends NativeObject {
      * @param value the new value
      */
     public void setPhi(double value) {
-        Rosetta.call(1991, this, value);
+        Rosetta.call(2366, this, value);
     }
 
     /**
@@ -160,7 +160,7 @@ public class ExponentialSmoothingOptions extends NativeObject {
      * @return the value of the C++ field {@code de_population_size}
      */
     public long getDePopulationSize() {
-        return Rosetta.asLong(Rosetta.call(1992, this));
+        return Rosetta.asLong(Rosetta.call(2367, this));
     }
 
     /**
@@ -169,7 +169,7 @@ public class ExponentialSmoothingOptions extends NativeObject {
      * @param value the new value
      */
     public void setDePopulationSize(long value) {
-        Rosetta.call(1993, this, value);
+        Rosetta.call(2368, this, value);
     }
 
     /**
@@ -178,7 +178,7 @@ public class ExponentialSmoothingOptions extends NativeObject {
      * @return the value of the C++ field {@code de_max_generations}
      */
     public long getDeMaxGenerations() {
-        return Rosetta.asLong(Rosetta.call(1994, this));
+        return Rosetta.asLong(Rosetta.call(2369, this));
     }
 
     /**
@@ -187,7 +187,7 @@ public class ExponentialSmoothingOptions extends NativeObject {
      * @param value the new value
      */
     public void setDeMaxGenerations(long value) {
-        Rosetta.call(1995, this, value);
+        Rosetta.call(2370, this, value);
     }
 
     /**
@@ -196,7 +196,7 @@ public class ExponentialSmoothingOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1996, this));
+        return Rosetta.asLong(Rosetta.call(2371, this));
     }
 
     /**
@@ -205,6 +205,6 @@ public class ExponentialSmoothingOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1997, this, value);
+        Rosetta.call(2372, this, value);
     }
 }

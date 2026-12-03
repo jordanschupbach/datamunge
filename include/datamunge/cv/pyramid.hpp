@@ -1,11 +1,18 @@
 #pragma once
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/cv/pyramid.h>
+#include <datamunge/image/color.hpp>
 #include <datamunge/image/filters.hpp>
 #include <datamunge/image/image.hpp>
 #include <datamunge/image/transform.hpp>
 
 #include <algorithm>
+#include <cstddef>
+#include <cstring>
+#include <memory>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 namespace datamunge::cv {
@@ -18,18 +25,17 @@ namespace datamunge::cv {
 ///        early (producing fewer than @p levels images) if a level's dimensions would shrink
 ///        below 1x1. Throws std::invalid_argument for levels < 1.
 [[nodiscard]] inline std::vector<image::Image> gaussian_pyramid(const image::Image& img, int levels, double sigma = 1.0) {
-    if (levels < 1) {
-        throw std::invalid_argument("gaussian_pyramid: levels must be at least 1");
-    }
+    datamunge_cv_PyramidLevel* raw = nullptr;
+    std::size_t count = 0;
+    base::check(datamunge_cv_gaussian_pyramid(image::detail::image_ref(img), levels, sigma, &raw, &count));
+    const auto release = [count](datamunge_cv_PyramidLevel* p) { datamunge_cv_pyramid_free(p, count); };
+    const std::unique_ptr<datamunge_cv_PyramidLevel, decltype(release)> guard(raw, release);
     std::vector<image::Image> pyramid;
-    pyramid.push_back(img);
-    for (int i = 1; i < levels; ++i) {
-        const image::Image& prev = pyramid.back();
-        if (prev.width() <= 1 || prev.height() <= 1) break;
-        const image::Image blurred = image::gaussian_blur(prev, sigma);
-        const int new_w = std::max(1, prev.width() / 2);
-        const int new_h = std::max(1, prev.height() / 2);
-        pyramid.push_back(image::resize(blurred, new_w, new_h, image::ResampleFilter::Bilinear));
+    pyramid.reserve(count);
+    for (std::size_t i = 0; i < count; ++i) {
+        image::Image level(raw[i].width, raw[i].height, img.mode());
+        if (!level.data().empty()) std::memcpy(level.data().data(), raw[i].data, level.data().size());
+        pyramid.push_back(std::move(level));
     }
     return pyramid;
 }
@@ -41,22 +47,8 @@ namespace detail {
 ///        a separate signed-pixel image type just for this.
 inline image::Image signed_difference_image(const image::Image& cur, const image::Image& upsampled) {
     image::Image out(cur.width(), cur.height(), cur.mode());
-    const int channels = cur.channels();
-    for (int y = 0; y < cur.height(); ++y) {
-        for (int x = 0; x < cur.width(); ++x) {
-            const image::Pixel a = cur.get_pixel(x, y);
-            const image::Pixel b = upsampled.get_pixel(x, y);
-            const int af[4] = {a.r, a.g, a.b, a.a};
-            const int bf[4] = {b.r, b.g, b.b, b.a};
-            image::Pixel result;
-            std::uint8_t* rf[4] = {&result.r, &result.g, &result.b, &result.a};
-            result.a = 255;
-            for (int c = 0; c < channels; ++c) {
-                *rf[c] = static_cast<std::uint8_t>(std::clamp(af[c] - bf[c] + 128, 0, 255));
-            }
-            out.set_pixel(x, y, result);
-        }
-    }
+    base::check(datamunge_cv_signed_difference_image(image::detail::image_ref(cur), image::detail::image_ref(upsampled),
+                                                     out.data().data()));
     return out;
 }
 } // namespace detail
@@ -71,15 +63,19 @@ inline image::Image signed_difference_image(const image::Image& cur, const image
 ///        the upsampled reconstruction-so-far) but isn't implemented here -- this module only
 ///        needed the decomposition direction.
 [[nodiscard]] inline std::vector<image::Image> laplacian_pyramid(const image::Image& img, int levels, double sigma = 1.0) {
-    const auto gaussians = gaussian_pyramid(img, levels, sigma);
-    std::vector<image::Image> laplacians;
-    for (std::size_t i = 0; i + 1 < gaussians.size(); ++i) {
-        const image::Image upsampled =
-            image::resize(gaussians[i + 1], gaussians[i].width(), gaussians[i].height(), image::ResampleFilter::Bilinear);
-        laplacians.push_back(detail::signed_difference_image(gaussians[i], upsampled));
+    datamunge_cv_PyramidLevel* raw = nullptr;
+    std::size_t count = 0;
+    base::check(datamunge_cv_laplacian_pyramid(image::detail::image_ref(img), levels, sigma, &raw, &count));
+    const auto release = [count](datamunge_cv_PyramidLevel* p) { datamunge_cv_pyramid_free(p, count); };
+    const std::unique_ptr<datamunge_cv_PyramidLevel, decltype(release)> guard(raw, release);
+    std::vector<image::Image> pyramid;
+    pyramid.reserve(count);
+    for (std::size_t i = 0; i < count; ++i) {
+        image::Image level(raw[i].width, raw[i].height, img.mode());
+        if (!level.data().empty()) std::memcpy(level.data().data(), raw[i].data, level.data().size());
+        pyramid.push_back(std::move(level));
     }
-    laplacians.push_back(gaussians.back());
-    return laplacians;
+    return pyramid;
 }
 
 } // namespace datamunge::cv

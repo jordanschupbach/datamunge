@@ -25,7 +25,7 @@ public class RWMOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public RWMOptions() {
         super(RAW);
-        Rosetta.construct(this, RWMOptions.class, false, 498);
+        Rosetta.construct(this, RWMOptions.class, false, 768);
     }
 
     /**
@@ -34,7 +34,7 @@ public class RWMOptions extends NativeObject {
      * @return the value of the C++ field {@code num_samples}
      */
     public long getNumSamples() {
-        return Rosetta.asLong(Rosetta.call(486, this));
+        return Rosetta.asLong(Rosetta.call(756, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class RWMOptions extends NativeObject {
      * @param value the new value
      */
     public void setNumSamples(long value) {
-        Rosetta.call(487, this, value);
+        Rosetta.call(757, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class RWMOptions extends NativeObject {
      * @return the value of the C++ field {@code num_warmup}
      */
     public long getNumWarmup() {
-        return Rosetta.asLong(Rosetta.call(488, this));
+        return Rosetta.asLong(Rosetta.call(758, this));
     }
 
     /**
@@ -61,7 +61,7 @@ public class RWMOptions extends NativeObject {
      * @param value the new value
      */
     public void setNumWarmup(long value) {
-        Rosetta.call(489, this, value);
+        Rosetta.call(759, this, value);
     }
 
     /**
@@ -71,7 +71,7 @@ public class RWMOptions extends NativeObject {
      * @return the value of the C++ field {@code initial_step_size}
      */
     public double getInitialStepSize() {
-        return Rosetta.asDouble(Rosetta.call(490, this));
+        return Rosetta.asDouble(Rosetta.call(760, this));
     }
 
     /**
@@ -81,7 +81,7 @@ public class RWMOptions extends NativeObject {
      * @param value the new value
      */
     public void setInitialStepSize(double value) {
-        Rosetta.call(491, this, value);
+        Rosetta.call(761, this, value);
     }
 
     /**
@@ -94,7 +94,7 @@ public class RWMOptions extends NativeObject {
      * @return the value of the C++ field {@code target_accept_rate}
      */
     public double getTargetAcceptRate() {
-        return Rosetta.asDouble(Rosetta.call(492, this));
+        return Rosetta.asDouble(Rosetta.call(762, this));
     }
 
     /**
@@ -107,7 +107,7 @@ public class RWMOptions extends NativeObject {
      * @param value the new value
      */
     public void setTargetAcceptRate(double value) {
-        Rosetta.call(493, this, value);
+        Rosetta.call(763, this, value);
     }
 
     /**
@@ -116,7 +116,7 @@ public class RWMOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(494, this));
+        return Rosetta.asLong(Rosetta.call(764, this));
     }
 
     /**
@@ -125,7 +125,7 @@ public class RWMOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(495, this, value);
+        Rosetta.call(765, this, value);
     }
 
     /**
@@ -140,7 +140,7 @@ public class RWMOptions extends NativeObject {
      * @return the value of the C++ field {@code adapt_covariance}
      */
     public boolean getAdaptCovariance() {
-        return Rosetta.asBoolean(Rosetta.call(496, this));
+        return Rosetta.asBoolean(Rosetta.call(766, this));
     }
 
     /**
@@ -155,6 +155,6 @@ public class RWMOptions extends NativeObject {
      * @param value the new value
      */
     public void setAdaptCovariance(boolean value) {
-        Rosetta.call(497, this, value);
+        Rosetta.call(767, this, value);
     }
 }

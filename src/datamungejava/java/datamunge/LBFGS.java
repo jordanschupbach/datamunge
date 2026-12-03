@@ -58,7 +58,7 @@ public class LBFGS extends NativeObject {
     @SuppressWarnings("this-escape")
     public LBFGS() {
         super(RAW);
-        Rosetta.construct(this, LBFGS.class, false, 1599);
+        Rosetta.construct(this, LBFGS.class, false, 1954);
     }
 
     /**
@@ -79,7 +79,7 @@ public class LBFGS extends NativeObject {
     @SuppressWarnings("this-escape")
     public LBFGS(LBFGSOptions options) {
         super(RAW);
-        Rosetta.construct(this, LBFGS.class, false, 1599, options);
+        Rosetta.construct(this, LBFGS.class, false, 1954, options);
     }
 
     /**
@@ -106,7 +106,7 @@ public class LBFGS extends NativeObject {
      * @see LBFGSOptions
      */
     public double optimize(DifferentiableFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1597, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(1952, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -119,6 +119,6 @@ public class LBFGS extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public LBFGSOptions options() {
-        return Rosetta.asObject(Rosetta.call(1598, this), LBFGSOptions.class);
+        return Rosetta.asObject(Rosetta.call(1953, this), LBFGSOptions.class);
     }
 }

@@ -21,7 +21,7 @@ classdef Mesh1D < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 643, false, varargin{:});
+      __datamunge__(-2, obj, 913, false, varargin{:});
     end
     function r = num_nodes (obj)
       % num_nodes  C++ datamunge::fem::Mesh1D::num_nodes.
@@ -32,7 +32,7 @@ classdef Mesh1D < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::fem::Mesh1D::num_nodes() const
-      r = __datamunge__(639, obj);
+      r = __datamunge__(909, obj);
     end
     function r = num_elements (obj)
       % num_elements  C++ datamunge::fem::Mesh1D::num_elements.
@@ -43,7 +43,7 @@ classdef Mesh1D < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::fem::Mesh1D::num_elements() const
-      r = __datamunge__(640, obj);
+      r = __datamunge__(910, obj);
     end
     function r = node_at (obj, index)
       % node_at  C++ datamunge::fem::Mesh1D::node_at.
@@ -57,7 +57,7 @@ classdef Mesh1D < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::fem::Mesh1D::node_at(std::size_t index) const
-      r = __datamunge__(641, obj, index);
+      r = __datamunge__(911, obj, index);
     end
     function r = element_length (obj, element_index)
       % element_length  C++ datamunge::fem::Mesh1D::element_length.
@@ -71,7 +71,7 @@ classdef Mesh1D < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::fem::Mesh1D::element_length(std::size_t element_index) const
-      r = __datamunge__(642, obj, element_index);
+      r = __datamunge__(912, obj, element_index);
     end
   end
 end

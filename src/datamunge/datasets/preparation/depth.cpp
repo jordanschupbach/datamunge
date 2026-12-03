@@ -1,4 +1,4 @@
-#ifdef DATAMUNGE_ENABLE_DATA_ASSETS
+#if defined(DATAMUNGE_ENABLE_DATA_ASSETS) && defined(DATAMUNGE_ENABLE_HDF5)
 #include "preparation.hpp"
 /// @file depth.cpp
 /// @brief HDF5 byte/metric ingress followed by canonical tensor NYU sensor sampling.
@@ -134,4 +134,12 @@ int datamunge::datasets::detail::prepare_depth(int argc, char** argv) {
   }
 }
 
-#endif // DATAMUNGE_ENABLE_DATA_ASSETS
+#elif defined(DATAMUNGE_ENABLE_DATA_ASSETS)
+#include <stdexcept>
+
+#include "preparation.hpp"
+// Built without HDF5: the adapter checks first (require_hdf5), this is the backstop.
+int datamunge::datasets::detail::prepare_depth(int, char**) {
+  throw std::runtime_error("depth preparation needs HDF5; configure with -DDATAMUNGE_ENABLE_HDF5=ON");
+}
+#endif // DATAMUNGE_ENABLE_DATA_ASSETS && DATAMUNGE_ENABLE_HDF5

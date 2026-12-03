@@ -11,6 +11,9 @@ TEST(Saliency, EveryClassifierAndInputDerivativeEndpoint) {
   GraphChecks();
 }
 TEST(Saliency, AllOriginalByteNormalizationMetadataAndHost49CellDescriptors) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace n     = dm::nn;
   namespace m     = n::models;
   const auto root = std::filesystem::path(dm::datasets::data_home()) / "saliency";
@@ -44,6 +47,9 @@ TEST(Saliency, AllOriginalByteNormalizationMetadataAndHost49CellDescriptors) {
   EXPECT_EQ(total, 1097600);
 }
 TEST(Saliency, EveryInitialRealImageLearnedGradientAndInferenceImmutability) {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+  GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
   namespace n = dm::nn;
   namespace m = n::models;
   n::set_num_threads(2);

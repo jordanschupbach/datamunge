@@ -36,7 +36,7 @@ public class SVRGOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public SVRGOptions() {
         super(RAW);
-        Rosetta.construct(this, SVRGOptions.class, false, 1847);
+        Rosetta.construct(this, SVRGOptions.class, false, 2194);
     }
 
     /**
@@ -45,7 +45,7 @@ public class SVRGOptions extends NativeObject {
      * @return the value of the C++ field {@code step_size}
      */
     public double getStepSize() {
-        return Rosetta.asDouble(Rosetta.call(1837, this));
+        return Rosetta.asDouble(Rosetta.call(2184, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class SVRGOptions extends NativeObject {
      * @param value the new value
      */
     public void setStepSize(double value) {
-        Rosetta.call(1838, this, value);
+        Rosetta.call(2185, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class SVRGOptions extends NativeObject {
      * @return the value of the C++ field {@code max_epochs}
      */
     public long getMaxEpochs() {
-        return Rosetta.asLong(Rosetta.call(1839, this));
+        return Rosetta.asLong(Rosetta.call(2186, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class SVRGOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxEpochs(long value) {
-        Rosetta.call(1840, this, value);
+        Rosetta.call(2187, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class SVRGOptions extends NativeObject {
      * @return the value of the C++ field {@code inner_iterations}
      */
     public long getInnerIterations() {
-        return Rosetta.asLong(Rosetta.call(1841, this));
+        return Rosetta.asLong(Rosetta.call(2188, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class SVRGOptions extends NativeObject {
      * @param value the new value
      */
     public void setInnerIterations(long value) {
-        Rosetta.call(1842, this, value);
+        Rosetta.call(2189, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class SVRGOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1843, this));
+        return Rosetta.asDouble(Rosetta.call(2190, this));
     }
 
     /**
@@ -108,7 +108,7 @@ public class SVRGOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1844, this, value);
+        Rosetta.call(2191, this, value);
     }
 
     /**
@@ -117,7 +117,7 @@ public class SVRGOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1845, this));
+        return Rosetta.asLong(Rosetta.call(2192, this));
     }
 
     /**
@@ -126,6 +126,6 @@ public class SVRGOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1846, this, value);
+        Rosetta.call(2193, this, value);
     }
 }

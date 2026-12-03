@@ -58,7 +58,7 @@ public class SimulatedAnnealing extends NativeObject {
     @SuppressWarnings("this-escape")
     public SimulatedAnnealing() {
         super(RAW);
-        Rosetta.construct(this, SimulatedAnnealing.class, false, 1824);
+        Rosetta.construct(this, SimulatedAnnealing.class, false, 2171);
     }
 
     /**
@@ -79,7 +79,7 @@ public class SimulatedAnnealing extends NativeObject {
     @SuppressWarnings("this-escape")
     public SimulatedAnnealing(SimulatedAnnealingOptions options) {
         super(RAW);
-        Rosetta.construct(this, SimulatedAnnealing.class, false, 1824, options);
+        Rosetta.construct(this, SimulatedAnnealing.class, false, 2171, options);
     }
 
     /**
@@ -106,7 +106,37 @@ public class SimulatedAnnealing extends NativeObject {
      * @see SimulatedAnnealingOptions
      */
     public double optimize(ArbitraryFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1822, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(2169, this, function, coordinates);
+        Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+        return Rosetta.asDouble(rosettaResult);
+    }
+
+    /**
+     * optimize() that also records every iteration. The run is identical to optimize()
+     * with the same options (same proposals, decisions and result).
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * dm::optim::QuadraticObjective f({1},{0});
+     * dm::optim::SimulatedAnnealingOptions controls;controls.max_iterations=5;
+     * std::vector<double> x{1};dm::optim::AnnealingHistory h;
+     * (void)dm::optim::SimulatedAnnealing(controls).optimize(f,x,h);
+     * std::print("{}\n",h.accepted.size()); // 5
+     * }</pre>
+     *
+     * <p>C++: {@code double datamunge::optim::SimulatedAnnealing::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, AnnealingHistory & history) const}
+     *
+     * @param function Borrowed ArbitraryFunction with matching finite output shapes.
+     * @param coordinates Finite start; overwritten with the best visited point.
+     * @param history Cleared, then filled with one entry per iteration.
+     * @return Objective at the returned coordinates.
+     * @throws NativeException Exceptions from supplied callbacks propagate. (C++ {@code std::exception})
+     * @see AnnealingHistory
+     * @see "plot_annealing"
+     */
+    public double optimize(ArbitraryFunction function, Ref<double[]> coordinates, AnnealingHistory history) {
+        final Object rosettaResult = Rosetta.call(2169, this, function, coordinates, history);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -119,6 +149,6 @@ public class SimulatedAnnealing extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public SimulatedAnnealingOptions options() {
-        return Rosetta.asObject(Rosetta.call(1823, this), SimulatedAnnealingOptions.class);
+        return Rosetta.asObject(Rosetta.call(2170, this), SimulatedAnnealingOptions.class);
     }
 }

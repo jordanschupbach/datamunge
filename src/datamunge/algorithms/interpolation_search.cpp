@@ -1,93 +1,43 @@
 /// @file interpolation_search.cpp
-/// @brief Exact widened floor arithmetic in one shared sorted-input interpolation loop.
+/// @brief C++ wrapper over the C interpolation search (interpolation_search.h).
 #include <datamunge/algorithms/interpolation_search.hpp>
-#include <limits>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Private checked counters, complete admission and actual execution.
 namespace {
-/// @brief Increment one selected count without wrap.
-/// @param n Mutable actual count.
-/// @throws std::length_error On exhausted size_t.
-void increment(std::size_t& n) {
-  if (n == std::numeric_limits<std::size_t>::max())
-    throw std::length_error("interpolation count");
-  ++n;
-}
-/// @brief Execute shared exact-floor interpolation without validating sortedness.
-/// @param a Borrowed nondecreasing complete input.
-/// @param key Target int.
-/// @param options Complete input and actual history policies.
-/// @param capture Whether to retain each actual candidate boundary.
-/// @return Actual result/work and optional chronological scalar records.
-/// @throws std::length_error On ptrdiff_t length, enabled cap or count/capacity overflow.
-/// @throws std::bad_alloc On optional capture allocation failure.
-InterpolationSearchTrace
-execute(const std::vector<int>& a, int key, InterpolationSearchOptions options, bool capture) {
-  static_assert(std::numeric_limits<int>::digits <= 63);
-  if (a.size() > std::size_t(std::numeric_limits<std::ptrdiff_t>::max()) ||
-      (options.max_elements && a.size() > options.max_elements))
-    throw std::length_error("interpolation complete input size");
-  InterpolationSearchTrace out;
-  auto&                    r  = out.run.result;
-  auto&                    w  = out.run.work;
-  std::ptrdiff_t           lo = 0, hi = static_cast<std::ptrdiff_t>(a.size()) - 1;
-  while (lo <= hi) {
-    increment(w.endpoint_guards);
-    const int low = a[std::size_t(lo)];
-    if (key < low)
-      break;
-    increment(w.endpoint_guards);
-    const int high = a[std::size_t(hi)];
-    if (key > high)
-      break;
-    increment(w.flat_tests);
-    const bool    flat      = low == high;
-    std::uint64_t numerator = 0, denominator = 0;
-    std::size_t   offset = 0;
-    if (!flat) {
-      numerator   = static_cast<std::uint64_t>(static_cast<__int128>(key) - low);
-      denominator = static_cast<std::uint64_t>(static_cast<__int128>(high) - low);
-      offset      = static_cast<std::size_t>(
-          (static_cast<unsigned __int128>(numerator) * static_cast<std::size_t>(hi - lo)) /
-          denominator);
-    }
-    const auto pos = lo + static_cast<std::ptrdiff_t>(offset);
-    if (capture && options.max_probes && out.probes.size() >= options.max_probes)
-      throw std::length_error("interpolation actual probe cap");
-    const int value = a[std::size_t(pos)];
-    increment(r.probes);
-    if (capture)
-      out.probes.push_back({lo, hi, pos, low, high, value, numerator, denominator, offset, flat});
-    if (flat) {
-      r.found = true;
-      r.index = pos;
-      break;
-    }
-    increment(w.key_comparisons);
-    if (value == key) {
-      r.found = true;
-      r.index = pos;
-      break;
-    }
-    increment(w.key_comparisons);
-    if (value < key)
-      lo = pos + 1;
-    else
-      hi = pos - 1;
-  }
+/// @brief Converts a C run.
+InterpolationSearchRun convert(const datamunge_algorithms_InterpolationSearchRun& r) {
+  InterpolationSearchRun out;
+  out.result = {r.result.found, r.result.index, r.result.probes};
+  out.work   = {r.work.endpoint_guards, r.work.flat_tests, r.work.key_comparisons};
   return out;
+}
+/// @brief Converts C++ options.
+datamunge_algorithms_InterpolationSearchOptions convert(InterpolationSearchOptions o) {
+  return {o.max_elements, o.max_probes};
 }
 } // namespace
 SearchResult interpolation_search(const std::vector<int>& a, int key) {
-  return execute(a, key, {0, 0}, false).run.result;
+  return interpolation_search_run(a, key, {0, 0}).result;
 }
 InterpolationSearchRun
 interpolation_search_run(const std::vector<int>& a, int key, InterpolationSearchOptions options) {
-  return execute(a, key, options, false).run;
+  datamunge_algorithms_InterpolationSearchRun r{};
+  base::check(datamunge_algorithms_interpolation_search_run(a.data(), a.size(), key, convert(options), &r));
+  return convert(r);
 }
 InterpolationSearchTrace
 interpolation_search_trace(const std::vector<int>& a, int key, InterpolationSearchOptions options) {
-  return execute(a, key, options, true);
+  datamunge_algorithms_InterpolationSearchTrace t{};
+  base::check(datamunge_algorithms_interpolation_search_trace(a.data(), a.size(), key, convert(options), &t));
+  base::CBuffer<datamunge_algorithms_InterpolationSearchProbe> hold(t.probes);
+  InterpolationSearchTrace out;
+  out.run = convert(t.run);
+  out.probes.reserve(t.probe_count);
+  for (std::size_t i = 0; i < t.probe_count; ++i) {
+    const auto& p = t.probes[i];
+    out.probes.push_back(
+        {p.lo, p.hi, p.position, p.low_value, p.high_value, p.value, p.numerator, p.denominator, p.offset, p.flat});
+  }
+  return out;
 }
 } // namespace datamunge::algorithms

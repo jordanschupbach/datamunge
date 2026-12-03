@@ -36,7 +36,7 @@ classdef BSplineBasis < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1894, false, varargin{:});
+      __datamunge__(-2, obj, 2264, false, varargin{:});
     end
     function r = degree (obj)
       % degree  C++ datamunge::fda::BSplineBasis::degree.
@@ -47,7 +47,7 @@ classdef BSplineBasis < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::fda::BSplineBasis::degree() const
-      r = __datamunge__(1890, obj);
+      r = __datamunge__(2260, obj);
     end
     function r = basis_size (obj)
       % basis_size  C++ datamunge::fda::BSplineBasis::basis_size.
@@ -58,7 +58,7 @@ classdef BSplineBasis < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::fda::BSplineBasis::basis_size() const
-      r = __datamunge__(1891, obj);
+      r = __datamunge__(2261, obj);
     end
     function r = knots (obj)
       % knots  C++ datamunge::fda::BSplineBasis::knots.
@@ -69,7 +69,7 @@ classdef BSplineBasis < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: const std::vector<double> & datamunge::fda::BSplineBasis::knots() const
-      r = __datamunge__(1892, obj);
+      r = __datamunge__(2262, obj);
     end
     function r = domain (obj)
       % domain  C++ datamunge::fda::BSplineBasis::domain.
@@ -80,7 +80,7 @@ classdef BSplineBasis < datamunge.NativeObject
       %     r  cell {double, double}
       %
       %   C++: std::pair<double, double> datamunge::fda::BSplineBasis::domain() const
-      r = __datamunge__(1893, obj);
+      r = __datamunge__(2263, obj);
     end
   end
   methods (Static)
@@ -101,7 +101,7 @@ classdef BSplineBasis < datamunge.NativeObject
       %     r  datamunge.BSplineBasis
       %
       %   C++: BSplineBasis datamunge::fda::BSplineBasis::open_uniform(std::size_t degree, std::size_t basis_size, double min_x = 0.0, double max_x = 1.0)
-      r = __datamunge__(1889, varargin{:});
+      r = __datamunge__(2259, varargin{:});
     end
   end
 end

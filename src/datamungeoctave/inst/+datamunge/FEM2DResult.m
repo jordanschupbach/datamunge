@@ -20,7 +20,7 @@ classdef FEM2DResult < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 754, false, varargin{:});
+      __datamunge__(-2, obj, 1024, false, varargin{:});
     end
     function r = size_ (obj)
       % size_  C++ datamunge::fem::FEM2DResult::size.
@@ -31,7 +31,7 @@ classdef FEM2DResult < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::fem::FEM2DResult::size() const
-      r = __datamunge__(751, obj);
+      r = __datamunge__(1021, obj);
     end
     function r = node_at (obj, index)
       % node_at  C++ datamunge::fem::FEM2DResult::node_at.
@@ -45,7 +45,7 @@ classdef FEM2DResult < datamunge.NativeObject
       %     r  datamunge.Point2D
       %
       %   C++: datamunge::geometry::Point2D datamunge::fem::FEM2DResult::node_at(std::size_t index) const
-      r = __datamunge__(752, obj, index);
+      r = __datamunge__(1022, obj, index);
     end
     function r = value_at (obj, index)
       % value_at  C++ datamunge::fem::FEM2DResult::value_at.
@@ -59,7 +59,7 @@ classdef FEM2DResult < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::fem::FEM2DResult::value_at(std::size_t index) const
-      r = __datamunge__(753, obj, index);
+      r = __datamunge__(1023, obj, index);
     end
   end
 end

@@ -5,18 +5,24 @@ import java.util.*;
 import java.util.function.*;
 
 /**
- * Right-hand side of a first-order ODE system dy/dt = f(t, y): R x R^n -&gt; R^n.
- * Director-enabled only in the Python binding, matching datamunge::filter::VectorFunction
- * (the closest existing precedent -- a vector&lt;double&gt;-returning pure-virtual director):
- * every other SWIG backend either has no director support at all, or -- confirmed by a
- * real compile failure while wiring this class up in R -- cannot generate a working
- * director wrapper for a virtual method that returns std::vector&lt;double&gt;. Every other
- * binding can only use ODESolver::solve_builtin()'s fixed set of named systems, since a
- * live user-supplied RHS requires exactly that subclassing.
+ * Caller-defined derivative callback dy/dt=f(t,y), without retained solver-owned references.
+ * The solver requires finite matching-dimensional returns and guards stages/call
+ * budgets before invoking it. User callback exceptions/effects propagate and are
+ * not rolled back. Thread safety belongs to the callback implementation.
+ * Configured SWIG director support is backend-specific; named builtin systems
+ * remain available independently of subclassing support. No all-binding claim.
+ *
+ * <p><b>Example</b>
+ *
+ * <pre>{@code
+ * struct F:dm::ode::RHS{std::vector<double>evaluate(double,const std::vector<double>&y)override{return {-y[0]};}};F f;std::print("{}\n",f.evaluate(0,{1})[0]); // -1
+ * }</pre>
  *
  * <p>Abstract in C++: extend it in Java and override its abstract methods.
  *
  * <p>C++: {@code datamunge::ode::RHS}
+ *
+ * @see ODESolver
  */
 public class RHS extends NativeObject {
     /**
@@ -34,19 +40,26 @@ public class RHS extends NativeObject {
     @SuppressWarnings("this-escape")
     protected RHS() {
         super(RAW);
-        Rosetta.construct(this, RHS.class, true, 1173);
+        Rosetta.construct(this, RHS.class, true, 1419);
     }
 
     /**
-     * C++ {@code datamunge::ode::RHS::evaluate}.
+     * Evaluate a complete derivative vector at one actual time/state.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * struct F:dm::ode::RHS{std::vector<double>evaluate(double,const std::vector<double>&y)override{return {-y[0]};}};F f;std::print("{}\n",f.evaluate(0,{2})[0]); // -2
+     * }</pre>
      *
      * <p>C++: {@code std::vector<double> datamunge::ode::RHS::evaluate(double t, const std::vector<double> & y)}
      *
-     * @param t the C++ argument {@code t}
-     * @param y the C++ argument {@code y}
-     * @return the result
+     * @param t Actual finite stage time supplied by solver.
+     * @param y Actual finite fixed-dimensional stage,borrowed only for this call.
+     * @return Owned finite derivative vector with the same dimension as y.
+     * @see "ODESolver::solve"
      */
     public double[] evaluate(double t, double[] y) {
-        return Rosetta.asDoubles(Rosetta.call(1172, this, t, y));
+        return Rosetta.asDoubles(Rosetta.call(1418, this, t, y));
     }
 }

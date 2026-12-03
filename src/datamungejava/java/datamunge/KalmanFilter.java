@@ -5,13 +5,37 @@ import java.util.*;
 import java.util.function.*;
 
 /**
- * The standard discrete-time linear Kalman filter: x_k = F x_{k-1} + w_k, z_k = H x_k
- * + v_k, w_k ~ N(0, Q), v_k ~ N(0, R) -- the minimum-mean-squared-error linear
- *   estimator for exactly this model. Stateful: holds the current (x, P) estimate,
- *   mutated in place by predict()/update(); F, H, Q, R are fixed for the filter's
- *   lifetime (construct a new filter if they change over time).
+ * Owned fixed-model linear covariance Kalman filter with optional full RTS smoothing.
+ * Models x_k=F<i>x_(k-1)+w and z_k=H</i>x_k+v with caller-supplied Q/R covariance.
+ * Inputs are copied; predict/update mutate this instance, independent copies
+ * evolve separately. Concurrent mutation requires synchronization. Shape checks
+ * do not establish finite values, covariance PSD, noise independence or valid
+ * probability assumptions: those remain caller preconditions. Uses explicit LU
+ * inverses and simplified covariance updates, not a Joseph/square-root method.
+ * Under a valid linear Gaussian model the mean is conditional MMSE; floating
+ * output is approximate. No universal realized-error or numerical PSD guarantee.
+ *
+ * <p><b>Example</b>
+ *
+ * <pre>{@code
+ * dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{3}},{0},{{4}});
+ * k.predict();k.update({2});std::print("{}\n",k.state()[0]); // 1.25
+ * }</pre>
+ *
+ * <p><b>References</b>
+ *
+ * <ul>
+ * <li>Kalman(1960), A New Approach to Linear Filtering and Prediction Problems,
+ * https://doi.org/10.1115/1.3662552.</li>
+ * <li>Rauch,Tung,Striebel(1965), Maximum likelihood estimates of linear dynamic
+ * systems, https://doi.org/10.2514/3.3166.</li>
+ * </ul>
  *
  * <p>C++: {@code datamunge::filter::KalmanFilter}
+ *
+ * @see "filter"
+ * @see "smooth"
+ * @see KalmanState
  */
 public class KalmanFilter extends NativeObject {
     /**
@@ -22,96 +46,167 @@ public class KalmanFilter extends NativeObject {
     protected KalmanFilter(NativeObject.Raw raw) { super(raw); }
 
     /**
-     * C++ {@code datamunge::filter::KalmanFilter::KalmanFilter}.
+     * Copy a fixed linear model and initial state, validating matrix dimensions.
+     * No finite/covariance-definiteness checks are added; the caller supplies
+     * statistically valid finite matrices and invertible required innovation/prediction covariances.
+     * O(n<i>n+m</i>n+m*m) copied model/state storage for n state and m observation dimensions.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * const dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{1}},{0},{{2}});
+     * std::print("{}\n",k.covariance()[0][0]); // 2
+     * }</pre>
      *
      * <p>C++: {@code datamunge::filter::KalmanFilter::KalmanFilter(std::vector<std::vector<double>> F, std::vector<std::vector<double>> H, std::vector<std::vector<double>> Q, std::vector<std::vector<double>> R, std::vector<double> x0, std::vector<std::vector<double>> P0)}
      *
-     * @param f the C++ argument {@code F}
-     * @param h the C++ argument {@code H}
-     * @param q the C++ argument {@code Q}
-     * @param r the C++ argument {@code R}
-     * @param x0 the C++ argument {@code x0}
-     * @param p0 the C++ argument {@code P0}
+     * @param f Owned n-by-n transition matrix.
+     * @param h Owned m-by-n observation matrix.
+     * @param q Owned n-by-n process covariance.
+     * @param r Owned m-by-m observation covariance.
+     * @param x0 Owned initial length-n state mean.
+     * @param p0 Owned initial n-by-n state covariance.
+     * @throws NativeError.InvalidArgument On ragged/incompatible matrix shapes. (C++ {@code std::invalid_argument})
+     * @throws NativeException On model/state allocation failure. (C++ {@code std::bad_alloc})
      */
     @SuppressWarnings("this-escape")
     public KalmanFilter(List<double[]> f, List<double[]> h, List<double[]> q, List<double[]> r, double[] x0, List<double[]> p0) {
         super(RAW);
-        Rosetta.construct(this, KalmanFilter.class, false, 804, f, h, q, r, x0, p0);
+        Rosetta.construct(this, KalmanFilter.class, false, 1074, f, h, q, r, x0, p0);
     }
 
     /**
-     * The time-update (prediction) step: x = F x, P = F P F^T + Q.
+     * Predict x=F<i>x and P=F</i>P*F^T+Q once, mutating the current state.
+     * Matrix arithmetic is ordinary floating point; nonfinite results propagate.
+     * O(n^3) dense work/O(n^2) temporaries; no rollback guarantee on exceptions.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{1}},{2},{{4}});k.predict();
+     * std::print("{}\n",k.covariance()[0][0]); // 5
+     * }</pre>
      *
      * <p>C++: {@code void datamunge::filter::KalmanFilter::predict()}
+     *
+     * @throws NativeException On temporary allocation failure. (C++ {@code std::bad_alloc})
+     * @see "update"
      */
     public void predict() {
-        Rosetta.call(798, this);
+        Rosetta.call(1068, this);
     }
 
     /**
-     * The measurement-update (correction) step given observation {@code z}: the standard
-     * innovation-covariance / Kalman-gain form (S = H P H^T + R, K = P H^T S^-1, x +=
-     * K(z - Hx), P = (I - KH) P) -- not the numerically-hardened Joseph form, matching
-     * this codebase's general preference for the textbook formula over a more robust
-     * but more complex alternative.
+     * Correct from z using innovation covariance, LU gain and simplified posterior covariance.
+     * Computes y=z-H<i>x,S=H</i>P<i>H^T+R,K=P</i>H^T<i>S^-1, then x+=K</i>y and
+     * P=(I-K<i>H)</i>P. Requires finite statistically valid inputs/invertible S;
+     * shape validation alone does not ensure those properties. Rounding may
+     * lose symmetry/PSD; not Joseph form. Mutates state without rollback guarantee.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{3}},{0},{{5}});k.update({2});
+     * std::print("{}\n",k.state()[0]); // 1.25
+     * }</pre>
      *
      * <p>C++: {@code void datamunge::filter::KalmanFilter::update(const std::vector<double> & z)}
      *
-     * @param z the C++ argument {@code z}
+     * @param z Borrowed length-m observation, unchanged by this call.
+     * @throws NativeError.InvalidArgument On observation dimension mismatch. (C++ {@code std::invalid_argument})
+     * @throws NativeException On LU failure under its implementation contract. (C++ {@code std::runtime_error})
+     * @throws NativeException On temporary allocation failure. (C++ {@code std::bad_alloc})
+     * @see "predict"
      */
     public void update(double[] z) {
-        Rosetta.call(799, this, z);
+        Rosetta.call(1069, this, z);
     }
 
     /**
-     * C++ {@code datamunge::filter::KalmanFilter::state}.
+     * Copy the current state mean without another filter update.
      *
      * <p>C++: {@code std::vector<double> datamunge::filter::KalmanFilter::state() const}
      *
-     * @return the result
+     * @return Owned length-n current mean.
+     * @throws NativeException On copy allocation failure. (C++ {@code std::bad_alloc})
      */
     public double[] state() {
-        return Rosetta.asDoubles(Rosetta.call(800, this));
+        return Rosetta.asDoubles(Rosetta.call(1070, this));
     }
 
     /**
-     * C++ {@code datamunge::filter::KalmanFilter::covariance}.
+     * Copy the current covariance without recomputing a filter update.
      *
      * <p>C++: {@code std::vector<std::vector<double>> datamunge::filter::KalmanFilter::covariance() const}
      *
-     * @return the result
+     * @return Owned n-by-n current covariance.
+     * @throws NativeException On copy allocation failure. (C++ {@code std::bad_alloc})
      */
     public List<double[]> covariance() {
-        return Rosetta.asList(Rosetta.call(801, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+        return Rosetta.asList(Rosetta.call(1071, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
     }
 
     /**
-     * Runs predict() then update(z) for every z in {@code measurements}, in order, mutating
-     * this filter's running state -- the ordinary causal (online) filtered estimate at
-     * every timestep.
+     * Predict then correct every observation in order, owning actual posterior states.
+     * Empty input returns empty and leaves state unchanged. Ends at the final
+     * posterior, so repeated calls continue this instance rather than restarting.
+     * O(T) dense filter steps plus O(T*n^2) owned output; input remains unchanged.
+     * A later invalid measurement can follow already committed predictions/updates;
+     * failure does not roll the whole sequence back.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{1}},{0},{{1}});
+     * std::print("{}\n",k.filter({{1},{2}}).size()); // 2
+     * }</pre>
      *
      * <p>C++: {@code std::vector<KalmanState> datamunge::filter::KalmanFilter::filter(const std::vector<std::vector<double>> & measurements)}
      *
-     * @param measurements the C++ argument {@code measurements}
-     * @return the result
+     * @param measurements Borrowed ordered length-m observations.
+     * @return Owned actual causal mean/covariance at every completed step.
+     * @throws NativeError.InvalidArgument On a measurement dimension mismatch. (C++ {@code std::invalid_argument})
+     * @throws NativeException On underlying LU failure. (C++ {@code std::runtime_error})
+     * @throws NativeException On temporary/output allocation failure. (C++ {@code std::bad_alloc})
+     * @see "smooth"
      */
     public List<KalmanState> filter(List<double[]> measurements) {
-        return Rosetta.asList(Rosetta.call(802, this, measurements), rosettaV0 -> Rosetta.asObject(rosettaV0, KalmanState.class));
+        return Rosetta.asList(Rosetta.call(1072, this, measurements), rosettaV0 -> Rosetta.asObject(rosettaV0, KalmanState.class));
     }
 
     /**
-     * filter() followed by an RTS (Rauch-Tung-Striebel) backward smoothing pass, which
-     * uses the ENTIRE sequence (not just data up to each point) to refine every
-     * estimate -- always at least as accurate as the filtered estimate, at the cost of
-     * needing the full sequence in advance (not usable online). Leaves this filter's
-     * running (x, P) at its post-filter state, same as filter() would.
+     * Execute one actual forward pass and an RTS backward pass on the full sequence.
+     * Owns actual prediction/posterior arrays during execution, then returns
+     * causal and smoothed means/covariances. No repeated-prefix runs. Leaves this
+     * filter at its final forward posterior. Empty input returns empty unchanged.
+     * Exact-model conditional covariance reduces; realized error need not decrease
+     * on every sequence. Ordinary matrix arithmetic can lose symmetry/PSD.
+     * O(T) dense steps/backward solves, O(T*n^2) intermediate/output storage.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{1}},{0},{{1}});
+     * const auto r=k.smooth({{1},{2}});std::print("{}\n",r.filtered.back().x==r.smoothed.back().x); // true
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>Rauch,Tung,Striebel(1965), https://doi.org/10.2514/3.3166.</li>
+     * </ul>
      *
      * <p>C++: {@code SmoothResult datamunge::filter::KalmanFilter::smooth(const std::vector<std::vector<double>> & measurements)}
      *
-     * @param measurements the C++ argument {@code measurements}
-     * @return the result
+     * @param measurements Borrowed full ordered length-m sequence.
+     * @return Owned actual forward and full-sequence smoothed trajectories.
+     * @throws NativeError.InvalidArgument On measurement dimension mismatch. (C++ {@code std::invalid_argument})
+     * @throws NativeException On underlying innovation/prediction LU failure. (C++ {@code std::runtime_error})
+     * @throws NativeException On intermediate/output allocation failure. (C++ {@code std::bad_alloc})
+     * @see "filter"
+     * @see SmoothResult
      */
     public SmoothResult smooth(List<double[]> measurements) {
-        return Rosetta.asObject(Rosetta.call(803, this, measurements), SmoothResult.class);
+        return Rosetta.asObject(Rosetta.call(1073, this, measurements), SmoothResult.class);
     }
 }

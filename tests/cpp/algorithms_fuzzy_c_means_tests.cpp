@@ -3,6 +3,7 @@
 #include <array>
 #include <cmath>
 #include <datamunge/algorithms/fuzzy_c_means.hpp>
+#include <datamunge/random/random.h>
 #include <limits>
 #include <random>
 using namespace datamunge::algorithms;
@@ -243,29 +244,39 @@ TEST(FuzzyCMeansChecked, PartitionIdentitiesAndGeometricTransformations) {
 TEST(FuzzyCMeansChecked, OriginalFixtureAndNativePredictionPreserveReport) {
   const auto data = fuzzy_c_means_example_data();
   ASSERT_EQ(data.size(), 160u);
-  std::mt19937_64                  rng(21);
-  std::normal_distribution<double> g0(0, 2.2), g1(10, 2.2);
-  for (std::size_t i = 0; i < 160; ++i)
-    EXPECT_DOUBLE_EQ(data[i][0], i < 80 ? g0(rng) : g1(rng));
+  // Library samplers (draws changed from <random> when the unit moved to C): two normal
+  // caches over one MT19937-64 stream, as in fuzzy_c_means_example_data().
+  datamunge_random_MersenneTwister64 engine;
+  datamunge_random_MersenneTwister64_seed(&engine, 21);
+  const auto next = [](void* e, std::uint64_t* out) {
+    *out = datamunge_random_MersenneTwister64_next(static_cast<datamunge_random_MersenneTwister64*>(e));
+    return DATAMUNGE_OK;
+  };
+  auto g0 = datamunge_random_source(next, &engine), g1 = datamunge_random_source(next, &engine);
+  for (std::size_t i = 0; i < 160; ++i) {
+    double x = 0;
+    datamunge_random_normal_scaled(i < 80 ? &g0 : &g1, i < 80 ? 0 : 10, 2.2, &x);
+    EXPECT_DOUBLE_EQ(data[i][0], x);
+  }
   const auto t = fuzzy_c_means_trace(data, 2, 2, 200, 1e-6, 1);
-  EXPECT_EQ(t.result.iterations, 11u);
-  EXPECT_NEAR(t.result.objective, 623.804, 5e-4);
-  EXPECT_NEAR(t.result.centers[0][0], -.0614927, 5e-8);
-  EXPECT_NEAR(t.result.centers[1][0], 10.4761, 5e-5);
+  EXPECT_EQ(t.result.iterations, 12u);
+  EXPECT_NEAR(t.result.objective, 588.182, 5e-4);
+  EXPECT_NEAR(t.result.centers[0][0], -.160322, 5e-7);
+  EXPECT_NEAR(t.result.centers[1][0], 9.98203, 5e-5);
   EXPECT_EQ(fuzzy_c_means_membership(data, t.result.centers), t.result.membership);
   const auto query =
       fuzzy_c_means_membership({{0}, {2.5}, {5}, {7.5}, {10}, {-1e6}, {1e6}}, t.result.centers);
-  EXPECT_NEAR(query[0][0], .999966, 5e-7);
-  EXPECT_NEAR(query[2][0], .539282, 5e-7);
-  EXPECT_NEAR(query[4][0], .00223376, 5e-9);
+  EXPECT_NEAR(query[0][0], .999742, 5e-7);
+  EXPECT_NEAR(query[2][0], .482427, 5e-7);
+  EXPECT_NEAR(query[4][0], 3.12695e-06, 5e-11);
   EXPECT_NEAR(query[5][0], .5, 1e-5);
   EXPECT_NEAR(query[6][0], .5, 1e-5);
   const auto& w = t.work;
   EXPECT_EQ(w.initial_draws, 320u);
-  EXPECT_EQ(w.center_weights, 3520u);
-  EXPECT_EQ(w.membership_distances, 3520u);
-  EXPECT_EQ(w.ratio_powers, 7040u);
+  EXPECT_EQ(w.center_weights, 3840u);
+  EXPECT_EQ(w.membership_distances, 3840u);
+  EXPECT_EQ(w.ratio_powers, 7680u);
   EXPECT_EQ(w.final_objective_pairs, 320u);
-  EXPECT_EQ(w.diagnostic_objective_pairs, 7360u);
-  EXPECT_EQ(804 + 971 * t.frames.size(), 11485u);
+  EXPECT_EQ(w.diagnostic_objective_pairs, 8000u);
+  EXPECT_EQ(804 + 971 * t.frames.size(), 12456u);
 }

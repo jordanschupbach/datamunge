@@ -58,7 +58,7 @@ public class Newton extends NativeObject {
     @SuppressWarnings("this-escape")
     public Newton() {
         super(RAW);
-        Rosetta.construct(this, Newton.class, false, 1665);
+        Rosetta.construct(this, Newton.class, false, 2020);
     }
 
     /**
@@ -79,7 +79,7 @@ public class Newton extends NativeObject {
     @SuppressWarnings("this-escape")
     public Newton(NewtonOptions options) {
         super(RAW);
-        Rosetta.construct(this, Newton.class, false, 1665, options);
+        Rosetta.construct(this, Newton.class, false, 2020, options);
     }
 
     /**
@@ -107,7 +107,7 @@ public class Newton extends NativeObject {
      * @see NewtonOptions
      */
     public double optimize(HessianFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1663, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(2018, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -120,6 +120,6 @@ public class Newton extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public NewtonOptions options() {
-        return Rosetta.asObject(Rosetta.call(1664, this), NewtonOptions.class);
+        return Rosetta.asObject(Rosetta.call(2019, this), NewtonOptions.class);
     }
 }

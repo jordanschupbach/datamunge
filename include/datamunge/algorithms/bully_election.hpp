@@ -2,6 +2,9 @@
 /// @file bully_election.hpp
 /// @brief Checked static bully-election models: legacy highest-responder shortcut and full responder fanout.
 
+#include <datamunge/algorithms/bully_election.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <algorithm>
 #include <cstddef>
 #include <limits>
@@ -124,100 +127,47 @@ struct BullyTrace {
   std::vector<int> learned_leader; ///< Final per-process coordinator knowledge; -1 for down nodes.
 };
 
-/// @brief Shared validation and actual send/candidate processing for both models.
+/// @brief Private conversion from the C election records.
 namespace bully_detail {
-/// @brief Validate id representation, liveness storage and an active initiator.
-/// Extra liveness entries are ignored; any nonzero char means up. An initiator
-/// of -1 is accepted only when every used process is down, including n=0.
-/// @param n Number of used process ids, at most INT_MAX.
-/// @param alive Borrowed flags with at least n entries.
-/// @param initiator Live in-range id, or -1 for an entirely inactive prefix.
-/// @return Whether a live process starts an election.
-/// @throws std::length_error If n cannot be represented by the int-id API.
-/// @throws std::invalid_argument If flags or initiator are invalid.
-inline bool validate(std::size_t n,const std::vector<char>& alive,int initiator) {
-  if (n>static_cast<std::size_t>(std::numeric_limits<int>::max()))
-    throw std::length_error("bully process ids do not fit int");
-  if (alive.size()<n) throw std::invalid_argument("bully liveness vector is shorter than process count");
-  if (initiator==-1) {
-    for (std::size_t i=0;i<n;++i) if (alive[i])
-      throw std::invalid_argument("bully election needs a live initiator when any process is up");
-    return false;
-  }
-  if (initiator<0 || static_cast<std::size_t>(initiator)>=n || !alive[initiator])
-    throw std::invalid_argument("bully initiator must be a live in-range process");
-  return true;
+/// @brief Owns a C trace until it has been copied.
+struct Owner {
+  datamunge_algorithms_BullyTrace t{}; ///< The C trace.
+  ~Owner() {datamunge_algorithms_BullyTrace_free(&t);}
+};
+
+/// @brief Copy a C result.
+/// @param r C result.
+/// @return Owned result.
+inline BullyResult convert(const datamunge_algorithms_BullyResult& r) {
+  return {r.leader,r.election_messages,r.answer_messages,r.coordinator_messages};
 }
 
-/// @brief Execute a static candidate cascade and record the actual work when requested.
-/// Fixed liveness, reliable immediate logical delivery to live destinations and
-/// one activation per process are explicit model assumptions. This is not a timed
-/// network simulator or a complete crash/recovery/reorganization implementation.
-/// @tparam Record Whether to own phase/message/learned-state records.
-/// @tparam Fanout Whether every live responder activates, rather than only the highest.
-/// @param n Number of processes with ids in [0,n).
-/// @param alive Borrowed liveness prefix.
-/// @param initiator Live starting id, or -1 for an all-down/empty prefix.
-/// @param options Recording and complete-call send budget.
-/// @return Result and optional actual records, with no partial return on failure.
-/// @throws std::invalid_argument For invalid flags/initiator.
-/// @throws std::length_error For unrepresentable ids or vector capacity.
-/// @throws std::runtime_error Before a positive message budget is exceeded.
-/// @throws std::overflow_error Before a size_t message counter could wrap.
-/// @throws std::bad_alloc If local work/trace storage cannot be allocated.
-template<bool Record,bool Fanout>
-BullyTrace run(std::size_t n,const std::vector<char>& alive,int initiator,BullyTraceOptions options) {
-  const bool active=validate(n,alive,initiator);
-  BullyTrace trace;trace.initiator=initiator;trace.fanout=Fanout;
-  if constexpr (Record) trace.learned_leader.assign(n,-1);
-  if (!active) return trace;
-  std::vector<char> activated(n,0);activated[initiator]=1;
-  std::vector<int> candidates{initiator};
-  /// @brief Check a whole-call send limit, emit one actual logical message and update counters.
-  /// @param kind Message category.
-  /// @param sender Live sender.
-  /// @param receiver Destination id.
-  /// @param delivered Whether the fixed destination is up.
-  /// @param phase Candidate index or final announcement phase, not elapsed time.
-  auto send=[&](BullyMessageKind kind,int sender,int receiver,bool delivered,std::size_t phase) {
-    if (options.max_messages && trace.total_messages>=options.max_messages)
-      throw std::runtime_error("bully message budget exceeded");
-    if (trace.total_messages==std::numeric_limits<std::size_t>::max())
-      throw std::overflow_error("bully message count overflow");
-    if constexpr (Record) if (options.record_messages)
-      trace.messages.push_back({kind,sender,receiver,delivered,phase});
-    ++trace.total_messages;
-    if (delivered) ++trace.delivered_messages;
-    if (kind==BullyMessageKind::Election) ++trace.result.election_messages;
-    else if (kind==BullyMessageKind::Answer) ++trace.result.answer_messages;
-    else ++trace.result.coordinator_messages;
-  };
-  for (std::size_t phase=0;phase<candidates.size();++phase) {
-    const int current=candidates[phase];
-    BullyRound round;round.process=current;
-    for (int higher=current+1;higher<static_cast<int>(n);++higher) {
-      send(BullyMessageKind::Election,current,higher,alive[higher]!=0,phase);++round.election_messages;
-      if (alive[higher]) {
-        send(BullyMessageKind::Answer,higher,current,true,phase);++round.answer_messages;
-        round.highest_responder=higher;
-        if constexpr (Fanout) if (!activated[higher]) {
-          candidates.push_back(higher);activated[higher]=1;++round.candidates_started;
-        }
-      }
-    }
-    if (round.highest_responder<0) trace.result.leader=current;
-    else if constexpr (!Fanout) {
-      candidates.push_back(round.highest_responder);activated[round.highest_responder]=1;++round.candidates_started;
-    }
-    if constexpr (Record) trace.rounds.push_back(round);
+/// @brief Copy a C trace.
+/// @param t C trace.
+/// @return Owned trace.
+inline BullyTrace convert(const datamunge_algorithms_BullyTrace& t) {
+  BullyTrace trace;
+  trace.result=convert(t.result);trace.initiator=t.initiator;trace.fanout=t.fanout;
+  trace.total_messages=t.total_messages;trace.delivered_messages=t.delivered_messages;
+  trace.rounds.reserve(t.round_count);
+  for (std::size_t i=0;i<t.round_count;++i) {
+    const auto& r=t.rounds[i];
+    trace.rounds.push_back({r.process,r.highest_responder,r.election_messages,r.answer_messages,r.candidates_started});
   }
-  const int winner=trace.result.leader;
-  if constexpr (Record) trace.learned_leader[winner]=winner;
-  for (int lower=0;lower<winner;++lower) {
-    send(BullyMessageKind::Coordinator,winner,lower,alive[lower]!=0,candidates.size());
-    if constexpr (Record) if (alive[lower]) trace.learned_leader[lower]=winner;
+  trace.messages.reserve(t.message_count);
+  for (std::size_t i=0;i<t.message_count;++i) {
+    const auto& m=t.messages[i];
+    trace.messages.push_back({static_cast<BullyMessageKind>(m.kind),m.sender,m.receiver,m.delivered,m.phase});
   }
+  trace.learned_leader.assign(t.learned_leader,t.learned_leader+t.process_count);
   return trace;
+}
+
+/// @brief C options from C++ options.
+/// @param options Caller options.
+/// @return C options.
+inline datamunge_algorithms_BullyTraceOptions options_of(BullyTraceOptions options) {
+  return {options.max_messages,options.record_messages};
 }
 } // namespace bully_detail
 
@@ -247,7 +197,9 @@ BullyTrace run(std::size_t n,const std::vector<char>& alive,int initiator,BullyT
 ///   This function is a highest-responder shortcut, not that paper's full protocol.
 /// @see bully_elect_trace(), bully_elect_fanout()
 inline BullyResult bully_elect(std::size_t num_processes,const std::vector<char>& alive,int initiator) {
-  return bully_detail::run<false,false>(num_processes,alive,initiator,{}).result;
+  datamunge_algorithms_BullyResult r{};
+  base::check(datamunge_algorithms_bully_elect(num_processes,alive.data(),alive.size(),initiator,&r));
+  return bully_detail::convert(r);
 }
 
 /// @brief Trace the actual legacy highest-responder cascade without replay.
@@ -273,7 +225,10 @@ inline BullyResult bully_elect(std::size_t num_processes,const std::vector<char>
 /// @see bully_elect(), bully_elect_fanout_trace()
 inline BullyTrace bully_elect_trace(std::size_t num_processes,const std::vector<char>& alive,int initiator,
                                    BullyTraceOptions options={}) {
-  return bully_detail::run<true,false>(num_processes,alive,initiator,options);
+  bully_detail::Owner owner;
+  base::check(datamunge_algorithms_bully_elect_trace(num_processes,alive.data(),alive.size(),initiator,
+                                                     bully_detail::options_of(options),&owner.t));
+  return bully_detail::convert(owner.t);
 }
 
 /// @brief Run the static three-message model where every live higher responder activates once.
@@ -304,7 +259,9 @@ inline BullyTrace bully_elect_trace(std::size_t num_processes,const std::vector<
 ///   https://homepage.divms.uiowa.edu/~ghosh/Bully.pdf (origin and broader failure assumptions).
 /// @see bully_elect_fanout_trace(), bully_elect()
 inline BullyResult bully_elect_fanout(std::size_t num_processes,const std::vector<char>& alive,int initiator) {
-  return bully_detail::run<false,true>(num_processes,alive,initiator,{}).result;
+  datamunge_algorithms_BullyResult r{};
+  base::check(datamunge_algorithms_bully_elect_fanout(num_processes,alive.data(),alive.size(),initiator,&r));
+  return bully_detail::convert(r);
 }
 
 /// @brief Record actual full-responder candidate phases and messages in one static epoch.
@@ -332,7 +289,10 @@ inline BullyResult bully_elect_fanout(std::size_t num_processes,const std::vecto
 /// @see bully_elect_fanout(), BullyTraceOptions
 inline BullyTrace bully_elect_fanout_trace(std::size_t num_processes,const std::vector<char>& alive,int initiator,
                                           BullyTraceOptions options={}) {
-  return bully_detail::run<true,true>(num_processes,alive,initiator,options);
+  bully_detail::Owner owner;
+  base::check(datamunge_algorithms_bully_elect_fanout_trace(num_processes,alive.data(),alive.size(),initiator,
+                                                            bully_detail::options_of(options),&owner.t));
+  return bully_detail::convert(owner.t);
 }
 
 } // namespace datamunge::algorithms

@@ -28,7 +28,7 @@ public class RealFactor extends NativeObject {
     @SuppressWarnings("this-escape")
     public RealFactor() {
         super(RAW);
-        Rosetta.construct(this, RealFactor.class, false, 316);
+        Rosetta.construct(this, RealFactor.class, false, 337);
     }
 
     /**
@@ -37,7 +37,7 @@ public class RealFactor extends NativeObject {
      * @return the value of the C++ field {@code factor}
      */
     public Polynomial getFactor() {
-        return Rosetta.asObject(Rosetta.call(312, this), Polynomial.class);
+        return Rosetta.asObject(Rosetta.call(333, this), Polynomial.class);
     }
 
     /**
@@ -46,7 +46,7 @@ public class RealFactor extends NativeObject {
      * @param value the new value
      */
     public void setFactor(Polynomial value) {
-        Rosetta.call(313, this, value);
+        Rosetta.call(334, this, value);
     }
 
     /**
@@ -55,7 +55,7 @@ public class RealFactor extends NativeObject {
      * @return the value of the C++ field {@code multiplicity}
      */
     public int getMultiplicity() {
-        return Rosetta.asInt(Rosetta.call(314, this));
+        return Rosetta.asInt(Rosetta.call(335, this));
     }
 
     /**
@@ -64,6 +64,6 @@ public class RealFactor extends NativeObject {
      * @param value the new value
      */
     public void setMultiplicity(int value) {
-        Rosetta.call(315, this, value);
+        Rosetta.call(336, this, value);
     }
 }

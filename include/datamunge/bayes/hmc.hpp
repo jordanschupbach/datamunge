@@ -6,6 +6,9 @@
 
 #include <datamunge/optim/function_types.hpp>
 #include <datamunge/bayes/detail/leapfrog.hpp>
+#include <datamunge/bayes/hmc.h>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/optim/detail/function_bridge.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -94,19 +97,13 @@ inline HMCProposal hmc_proposal(
     optim::DifferentiableFunction& log_posterior,
     const std::vector<double>& position, const std::vector<double>& momentum,
     double step_size, std::size_t num_steps) {
-    const auto finite = [](double x) { return std::isfinite(x); };
-    if (position.empty() || position.size() != momentum.size() ||
-        !std::isfinite(step_size) || step_size <= 0 || num_steps == 0 ||
-        !std::all_of(position.begin(), position.end(), finite) ||
-        !std::all_of(momentum.begin(), momentum.end(), finite)) {
-        throw std::invalid_argument("HMC proposal requires finite position, momentum and step size");
-    }
-    const double initial_energy = detail::hamiltonian(log_posterior, position, momentum);
-    detail::LeapfrogState state{position, momentum};
-    for (std::size_t step = 0; step < num_steps; ++step)
-        state = detail::leapfrog_step(log_posterior, state, step_size);
-    const double delta = detail::hamiltonian(log_posterior, state.q, state.p) - initial_energy;
-    return {std::move(state.q), std::move(state.p), delta};
+    optim::detail::FunctionBridge bridge(&position);
+    const auto table = bridge.differentiable(log_posterior);
+    HMCProposal out{std::vector<double>(position.size()), std::vector<double>(position.size()), 0.0};
+    base::check(datamunge_bayes_hmc_proposal(&table, position.data(), position.size(), momentum.data(),
+                                             momentum.size(), step_size, num_steps, out.position.data(),
+                                             out.momentum.data(), &out.energy_change));
+    return out;
 }
 
 /// @brief Exact expected Metropolis acceptance of one HMC proposal (fixed step size and

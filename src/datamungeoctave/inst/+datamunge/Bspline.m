@@ -46,7 +46,7 @@ classdef Bspline < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2014, false, varargin{:});
+      __datamunge__(-2, obj, 2419, false, varargin{:});
     end
   end
 end

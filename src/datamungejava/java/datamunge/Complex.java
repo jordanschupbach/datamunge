@@ -29,7 +29,7 @@ public class Complex extends NativeObject {
     @SuppressWarnings("this-escape")
     public Complex() {
         super(RAW);
-        Rosetta.construct(this, Complex.class, false, 301);
+        Rosetta.construct(this, Complex.class, false, 322);
     }
 
     /**
@@ -40,7 +40,7 @@ public class Complex extends NativeObject {
      * @return the result
      */
     public double modulus() {
-        return Rosetta.asDouble(Rosetta.call(294, this));
+        return Rosetta.asDouble(Rosetta.call(315, this));
     }
 
     /**
@@ -55,7 +55,7 @@ public class Complex extends NativeObject {
     public boolean equals(Object other) {
         if (other == this) return true;
         if (other == null || isClosed()) return false;
-        return Rosetta.equal(295, this, other);
+        return Rosetta.equal(316, this, other);
     }
 
     /**
@@ -77,7 +77,7 @@ public class Complex extends NativeObject {
      * @return the result
      */
     public boolean notEquals(Complex other) {
-        return Rosetta.asBoolean(Rosetta.call(296, this, other));
+        return Rosetta.asBoolean(Rosetta.call(317, this, other));
     }
 
     /**
@@ -86,7 +86,7 @@ public class Complex extends NativeObject {
      * @return the value of the C++ field {@code re}
      */
     public double getRe() {
-        return Rosetta.asDouble(Rosetta.call(297, this));
+        return Rosetta.asDouble(Rosetta.call(318, this));
     }
 
     /**
@@ -95,7 +95,7 @@ public class Complex extends NativeObject {
      * @param value the new value
      */
     public void setRe(double value) {
-        Rosetta.call(298, this, value);
+        Rosetta.call(319, this, value);
     }
 
     /**
@@ -104,7 +104,7 @@ public class Complex extends NativeObject {
      * @return the value of the C++ field {@code im}
      */
     public double getIm() {
-        return Rosetta.asDouble(Rosetta.call(299, this));
+        return Rosetta.asDouble(Rosetta.call(320, this));
     }
 
     /**
@@ -113,6 +113,6 @@ public class Complex extends NativeObject {
      * @param value the new value
      */
     public void setIm(double value) {
-        Rosetta.call(300, this, value);
+        Rosetta.call(321, this, value);
     }
 }

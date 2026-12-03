@@ -36,7 +36,7 @@ public class SQPOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public SQPOptions() {
         super(RAW);
-        Rosetta.construct(this, SQPOptions.class, false, 1859);
+        Rosetta.construct(this, SQPOptions.class, false, 2206);
     }
 
     /**
@@ -45,7 +45,7 @@ public class SQPOptions extends NativeObject {
      * @return the value of the C++ field {@code step_size}
      */
     public double getStepSize() {
-        return Rosetta.asDouble(Rosetta.call(1851, this));
+        return Rosetta.asDouble(Rosetta.call(2198, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class SQPOptions extends NativeObject {
      * @param value the new value
      */
     public void setStepSize(double value) {
-        Rosetta.call(1852, this, value);
+        Rosetta.call(2199, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class SQPOptions extends NativeObject {
      * @return the value of the C++ field {@code regularization}
      */
     public double getRegularization() {
-        return Rosetta.asDouble(Rosetta.call(1853, this));
+        return Rosetta.asDouble(Rosetta.call(2200, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class SQPOptions extends NativeObject {
      * @param value the new value
      */
     public void setRegularization(double value) {
-        Rosetta.call(1854, this, value);
+        Rosetta.call(2201, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class SQPOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1855, this));
+        return Rosetta.asLong(Rosetta.call(2202, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class SQPOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1856, this, value);
+        Rosetta.call(2203, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class SQPOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1857, this));
+        return Rosetta.asDouble(Rosetta.call(2204, this));
     }
 
     /**
@@ -108,6 +108,6 @@ public class SQPOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1858, this, value);
+        Rosetta.call(2205, this, value);
     }
 }

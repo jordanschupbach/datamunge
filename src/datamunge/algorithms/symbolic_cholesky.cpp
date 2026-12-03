@@ -1,84 +1,50 @@
 /// @file symbolic_cholesky.cpp
-/// @brief Actual symmetric structural elimination and new-fill capture.
+/// @brief C++ wrapper over the C structural elimination (symbolic_cholesky.h).
+#include <datamunge/algorithms/symbolic_cholesky.h>
 #include <datamunge/algorithms/symbolic_cholesky.hpp>
-#include <limits>
-#include <set>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Private graph normalization and producing state.
 namespace {
-/// @brief Normalize, eliminate and capture actual higher-neighbor fill insertions.
+/// @brief Run the C kernel on row views and convert its owned result.
 SymbolicCholeskyRun execute(
     const std::vector<std::vector<int>>& input,
     const SymbolicCholeskyOptions&       o,
     bool                                 capture) {
-  auto n = input.size();
-  if (n > std::size_t(std::numeric_limits<int>::max()) || (o.max_vertices && n > o.max_vertices))
-    throw std::length_error("symbolic Cholesky vertices");
-  for (const auto& row : input)
-    for (int v : row)
-      if (v < 0 || std::size_t(v) >= n)
-        throw std::invalid_argument("symbolic Cholesky neighbor");
-  std::vector<std::set<int>> adj(n);
-  SymbolicCholeskyRun        r;
-  r.lower.resize(n);
-  std::size_t edges = 0, retained = 0;
-  /// @brief Bound a newly inserted undirected edge before growing either adjacency row.
-  auto edge = [&]() {
-    if (edges == std::numeric_limits<std::size_t>::max() || (o.max_edges && edges >= o.max_edges))
-      throw std::length_error("symbolic Cholesky edges");
-    ++edges;
-  };
-  for (std::size_t i = 0; i < n; ++i)
-    for (int v : input[i])
-      if (v != int(i) && !adj[i].contains(v)) {
-        edge();
-        adj[i].insert(v);
-        adj[v].insert(int(i));
-      }
-  r.input_edges = edges;
-  for (std::size_t k = 0; k < n; ++k) {
-    std::vector<int> higher;
-    for (int v : adj[k])
-      if (v > int(k))
-        higher.push_back(v);
-    for (int v : higher) {
-      r.lower[v].push_back(int(k));
-      ++r.factor_entries;
-    }
+  std::vector<const int*>  rows(input.size());
+  std::vector<std::size_t> sizes(input.size());
+  for (std::size_t i = 0; i < input.size(); ++i) {
+    rows[i]  = input[i].data();
+    sizes[i] = input[i].size();
+  }
+  const datamunge_algorithms_SymbolicCholeskyAdjacency adj{rows.data(), sizes.data(), input.size()};
+  const datamunge_algorithms_SymbolicCholeskyOptions   co{o.max_vertices, o.max_edges, o.max_pair_tests,
+                                                          o.max_history_values};
+  datamunge_algorithms_SymbolicCholeskyRun             c{};
+  base::check(capture ? datamunge_algorithms_symbolic_cholesky_trace(adj, &co, &c)
+                      : datamunge_algorithms_symbolic_cholesky_run(adj, &co, &c));
+  struct Guard {
+    datamunge_algorithms_SymbolicCholeskyRun* p;
+    ~Guard() { datamunge_algorithms_SymbolicCholeskyRun_free(p); }
+  } guard{&c};
+  SymbolicCholeskyRun r;
+  r.lower.resize(c.vertex_count);
+  for (std::size_t i = 0; i < c.vertex_count; ++i)
+    r.lower[i].assign(c.lower_values + c.lower_offsets[i], c.lower_values + c.lower_offsets[i + 1]);
+  r.fill.reserve(c.fill_count);
+  for (std::size_t k = 0; k < c.fill_count; ++k) r.fill.emplace_back(c.fill[k].u, c.fill[k].v);
+  r.input_edges    = c.input_edges;
+  r.pair_tests     = c.pair_tests;
+  r.factor_entries = c.factor_entries;
+  r.steps.reserve(c.step_count);
+  for (std::size_t k = 0; k < c.step_count; ++k) {
+    const auto&          s = c.steps[k];
     SymbolicCholeskyStep step;
-    step.column = int(k);
-    if (capture)
-      step.higher = higher;
-    for (std::size_t a = 0; a < higher.size(); ++a)
-      for (std::size_t b = a + 1; b < higher.size(); ++b) {
-        if (r.pair_tests == std::numeric_limits<std::size_t>::max() ||
-            (o.max_pair_tests && r.pair_tests >= o.max_pair_tests))
-          throw std::length_error("symbolic Cholesky pair work");
-        ++r.pair_tests;
-        int u = higher[a], v = higher[b];
-        if (!adj[u].contains(v)) {
-          edge();
-          adj[u].insert(v);
-          adj[v].insert(u);
-          r.fill.emplace_back(u, v);
-          if (capture)
-            step.fill.emplace_back(u, v);
-        }
-      }
-    if (capture) {
-      auto limit = std::numeric_limits<std::size_t>::max();
-      if (step.fill.size() > (limit - 1 - higher.size()) / 2)
-        throw std::length_error("symbolic Cholesky history capacity");
-      auto count = 1 + higher.size() + 2 * step.fill.size();
-      if (retained > limit - count ||
-          (o.max_history_values &&
-           (retained > o.max_history_values || count > o.max_history_values - retained)))
-        throw std::length_error("symbolic Cholesky history");
-      retained += count;
-      step.cumulative_pairs = r.pair_tests;
-      r.steps.push_back(std::move(step));
-    }
+    step.column = s.column;
+    step.higher.assign(c.step_higher + s.higher_begin, c.step_higher + s.higher_begin + s.higher_count);
+    step.fill.assign(r.fill.begin() + static_cast<std::ptrdiff_t>(s.fill_begin),
+                     r.fill.begin() + static_cast<std::ptrdiff_t>(s.fill_begin + s.fill_count));
+    step.cumulative_pairs = s.cumulative_pairs;
+    r.steps.push_back(std::move(step));
   }
   return r;
 }
@@ -97,22 +63,13 @@ std::vector<std::vector<int>> symbolic_cholesky(const std::vector<std::vector<in
   return symbolic_cholesky_run(adjacency).lower;
 }
 std::vector<std::vector<int>> symbolic_cholesky_grid(std::size_t side) {
-  if (side > 1000)
-    throw std::length_error("symbolic grid side");
+  std::size_t* offsets = nullptr;
+  int*         values  = nullptr;
+  base::check(datamunge_algorithms_symbolic_cholesky_grid(side, &offsets, &values));
+  base::CBuffer<std::size_t>    owned_offsets(offsets);
+  base::CBuffer<int>            owned_values(values);
   std::vector<std::vector<int>> r(side * side);
-  for (std::size_t row = 0; row < side; ++row)
-    for (std::size_t col = 0; col < side; ++col) {
-      int u = int(row * side + col);
-      if (col + 1 < side) {
-        r[u].push_back(u + 1);
-        r[u + 1].push_back(u);
-      }
-      if (row + 1 < side) {
-        int v = u + int(side);
-        r[u].push_back(v);
-        r[v].push_back(u);
-      }
-    }
+  for (std::size_t i = 0; i < r.size(); ++i) r[i].assign(values + offsets[i], values + offsets[i + 1]);
   return r;
 }
 } // namespace datamunge::algorithms

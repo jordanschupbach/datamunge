@@ -1,6 +1,9 @@
 #pragma once
 /// @file object_graph.hpp
 /// @brief Owned object-reference graphs, checked structure and iterative liveness traversal.
+#include <datamunge/algorithms/object_graph.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <cstddef>
 #include <limits>
 #include <stdexcept>
@@ -61,29 +64,13 @@ struct ObjectGraphWork {
 /// @endcode
 /// @see ObjectGraph, reachable_from_roots(), object_size()
 inline ObjectGraphWork validate_object_graph(const ObjectGraph& graph,bool check_sizes=false) {
-  if(graph.num_objects<0 || graph.refs.size()!=static_cast<std::size_t>(graph.num_objects))
-    throw std::invalid_argument("ObjectGraph: expected nonnegative count and one reference row per object");
-  ObjectGraphWork work;
-  for(const auto& row:graph.refs) {
-    ++work.rows;
-    for(const int child:row) {
-      if(child<0 || child>=graph.num_objects)throw std::invalid_argument("ObjectGraph: reference id outside graph");
-      if(work.references==std::numeric_limits<std::size_t>::max())throw std::length_error("ObjectGraph: reference count overflow");
-      ++work.references;
-    }
-  }
-  for(const int root:graph.roots) {
-    if(root<0 || root>=graph.num_objects)throw std::invalid_argument("ObjectGraph: root id outside graph");
-    ++work.roots;
-  }
-  if(check_sizes) {
-    if(graph.sizes.size()>static_cast<std::size_t>(graph.num_objects))throw std::invalid_argument("ObjectGraph: size prefix exceeds object count");
-    for(const int size:graph.sizes) {
-      if(size<=0)throw std::invalid_argument("ObjectGraph: object sizes must be positive");
-      ++work.sizes;
-    }
-  }
-  return work;
+  std::vector<datamunge_algorithms_ObjectGraphRow> rows;
+  rows.reserve(graph.refs.size());
+  for(const auto& row:graph.refs)rows.push_back({row.data(),row.size()});
+  const datamunge_algorithms_ObjectGraph view{graph.num_objects,rows.data(),rows.size(),graph.roots.data(),graph.roots.size(),graph.sizes.data(),graph.sizes.size()};
+  datamunge_algorithms_ObjectGraphWork work{};
+  base::check(datamunge_algorithms_validate_object_graph(&view,check_sizes,&work));
+  return {work.rows,work.references,work.roots,work.sizes};
 }
 /// @brief Mark every root-reachable object using a checked iterative depth-first traversal.
 /// Validates the whole graph before indexing; ignores sizes. Marks on pushing,
@@ -121,10 +108,8 @@ std::vector<char> reachable_from_roots(const ObjectGraph& graph);
 /// @endcode
 /// @see validate_object_graph()
 inline int object_size(const ObjectGraph& graph,int id) {
-  if(graph.num_objects<0 || id<0 || id>=graph.num_objects)throw std::out_of_range("ObjectGraph: size id outside graph");
-  const auto index=static_cast<std::size_t>(id);
-  if(index>=graph.sizes.size())return 1;
-  if(graph.sizes[index]<=0)throw std::invalid_argument("ObjectGraph: selected size must be positive");
-  return graph.sizes[index];
+  int size=0;
+  base::check(datamunge_algorithms_object_size(graph.num_objects,graph.sizes.data(),graph.sizes.size(),id,&size));
+  return size;
 }
 } // namespace datamunge::algorithms

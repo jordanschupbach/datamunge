@@ -234,7 +234,7 @@ class Figure {
   void save_pdf(const std::string& path) const;
   /// @brief Opens the figure in the interactive X11 viewer and blocks until it is closed.
   /// @param title_hint  Window title; empty uses title_text().
-  /// @throws std::runtime_error  If X11 support is missing or no display is available.
+  /// @throws std::runtime_error  If libX11 cannot be loaded at run time or no display is available.
   ///
   /// @par Example
   /// @code

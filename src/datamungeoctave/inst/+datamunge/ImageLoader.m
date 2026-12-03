@@ -83,7 +83,7 @@ classdef ImageLoader < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 638, false, varargin{:});
+      __datamunge__(-2, obj, 908, false, varargin{:});
     end
     function r = set_batch_size (obj, size)
       % set_batch_size  Images per batch (default 32).
@@ -100,7 +100,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     datamunge:invalid_argument  if `size` is not positive. (C++ std::invalid_argument)
       %
       %   C++: ImageLoader & datamunge::datasets::ImageLoader::set_batch_size(int size)
-      r = __datamunge__(604, obj, size);
+      r = __datamunge__(874, obj, size);
     end
     function r = set_shuffle (obj, shuffle)
       % set_shuffle  Turns shuffling on or off (default off). Epoch e's order is a permutation drawn from (seed(), e), so the same seed always gives the same sequence of epochs.
@@ -114,7 +114,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  datamunge.ImageLoader
       %
       %   C++: ImageLoader & datamunge::datasets::ImageLoader::set_shuffle(bool shuffle)
-      r = __datamunge__(605, obj, shuffle);
+      r = __datamunge__(875, obj, shuffle);
     end
     function r = set_seed (obj, seed)
       % set_seed  Sets the shuffle seed (default 0); see set_shuffle().
@@ -128,7 +128,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  datamunge.ImageLoader
       %
       %   C++: ImageLoader & datamunge::datasets::ImageLoader::set_seed(int seed)
-      r = __datamunge__(606, obj, seed);
+      r = __datamunge__(876, obj, seed);
     end
     function r = set_drop_last (obj, drop_last)
       % set_drop_last  When true, a final batch smaller than batch_size() is skipped (default false).
@@ -142,7 +142,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  datamunge.ImageLoader
       %
       %   C++: ImageLoader & datamunge::datasets::ImageLoader::set_drop_last(bool drop_last)
-      r = __datamunge__(607, obj, drop_last);
+      r = __datamunge__(877, obj, drop_last);
     end
     function r = set_normalize (obj, normalize)
       % set_normalize  true scales pixels to [0, 1] (default); false keeps the raw 0..255 values.
@@ -156,7 +156,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  datamunge.ImageLoader
       %
       %   C++: ImageLoader & datamunge::datasets::ImageLoader::set_normalize(bool normalize)
-      r = __datamunge__(608, obj, normalize);
+      r = __datamunge__(878, obj, normalize);
     end
     function r = set_layout (obj, layout)
       % set_layout  Memory layout of ImageBatch::pixels: "nhwc" (default), "nchw" or "flat".
@@ -173,7 +173,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     datamunge:invalid_argument  for any other value. (C++ std::invalid_argument)
       %
       %   C++: ImageLoader & datamunge::datasets::ImageLoader::set_layout(const std::string & layout)
-      r = __datamunge__(609, obj, layout);
+      r = __datamunge__(879, obj, layout);
     end
     function r = set_limit (obj, count)
       % set_limit  Uses only the first `count` examples of the split (0, the default, means all). Handy for quick experiments. Shuffling then permutes just those examples.
@@ -190,7 +190,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     datamunge:invalid_argument  if `count` is negative. (C++ std::invalid_argument)
       %
       %   C++: ImageLoader & datamunge::datasets::ImageLoader::set_limit(int count)
-      r = __datamunge__(610, obj, count);
+      r = __datamunge__(880, obj, count);
     end
     function r = set_coarse_labels (obj, coarse)
       % set_coarse_labels  CIFAR-100 only: true labels images with the 20 superclasses, false (default) with the 100 fine classes. Ignored by the other datasets.
@@ -204,7 +204,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  datamunge.ImageLoader
       %
       %   C++: ImageLoader & datamunge::datasets::ImageLoader::set_coarse_labels(bool coarse)
-      r = __datamunge__(611, obj, coarse);
+      r = __datamunge__(881, obj, coarse);
     end
     function r = dataset (obj)
       % dataset  The dataset name given to the constructor.
@@ -215,7 +215,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  char row
       %
       %   C++: const std::string & datamunge::datasets::ImageLoader::dataset() const
-      r = __datamunge__(612, obj);
+      r = __datamunge__(882, obj);
     end
     function r = split (obj)
       % split  "train" or "test".
@@ -226,7 +226,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  char row
       %
       %   C++: const std::string & datamunge::datasets::ImageLoader::split() const
-      r = __datamunge__(613, obj);
+      r = __datamunge__(883, obj);
     end
     function r = directory (obj)
       % directory  The directory the files are read from.
@@ -237,7 +237,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  char row
       %
       %   C++: const std::string & datamunge::datasets::ImageLoader::directory() const
-      r = __datamunge__(614, obj);
+      r = __datamunge__(884, obj);
     end
     function r = batch_size (obj)
       % batch_size  Images per batch.
@@ -248,7 +248,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::datasets::ImageLoader::batch_size() const
-      r = __datamunge__(615, obj);
+      r = __datamunge__(885, obj);
     end
     function r = shuffle (obj)
       % shuffle  Whether each epoch is shuffled.
@@ -259,7 +259,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::datasets::ImageLoader::shuffle() const
-      r = __datamunge__(616, obj);
+      r = __datamunge__(886, obj);
     end
     function r = seed (obj)
       % seed  The shuffle seed.
@@ -270,7 +270,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::datasets::ImageLoader::seed() const
-      r = __datamunge__(617, obj);
+      r = __datamunge__(887, obj);
     end
     function r = drop_last (obj)
       % drop_last  Whether a short final batch is skipped.
@@ -281,7 +281,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::datasets::ImageLoader::drop_last() const
-      r = __datamunge__(618, obj);
+      r = __datamunge__(888, obj);
     end
     function r = normalize (obj)
       % normalize  Whether pixels are scaled to [0, 1].
@@ -292,7 +292,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::datasets::ImageLoader::normalize() const
-      r = __datamunge__(619, obj);
+      r = __datamunge__(889, obj);
     end
     function r = layout (obj)
       % layout  "nhwc", "nchw" or "flat".
@@ -303,7 +303,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  char row
       %
       %   C++: const std::string & datamunge::datasets::ImageLoader::layout() const
-      r = __datamunge__(620, obj);
+      r = __datamunge__(890, obj);
     end
     function r = coarse_labels (obj)
       % coarse_labels  Whether CIFAR-100 uses coarse labels.
@@ -314,7 +314,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::datasets::ImageLoader::coarse_labels() const
-      r = __datamunge__(621, obj);
+      r = __datamunge__(891, obj);
     end
     function r = size_ (obj)
       % size_  Examples per epoch: the split size, or the limit if one is set and smaller.
@@ -325,7 +325,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::datasets::ImageLoader::size() const
-      r = __datamunge__(622, obj);
+      r = __datamunge__(892, obj);
     end
     function r = split_size (obj)
       % split_size  Examples in the split on disk, ignoring any limit.
@@ -336,7 +336,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::datasets::ImageLoader::split_size() const
-      r = __datamunge__(623, obj);
+      r = __datamunge__(893, obj);
     end
     function r = num_batches (obj)
       % num_batches  Batches per epoch, honoring drop_last().
@@ -347,7 +347,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::datasets::ImageLoader::num_batches() const
-      r = __datamunge__(624, obj);
+      r = __datamunge__(894, obj);
     end
     function r = height (obj)
       % height  Image height in pixels.
@@ -358,7 +358,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::datasets::ImageLoader::height() const
-      r = __datamunge__(625, obj);
+      r = __datamunge__(895, obj);
     end
     function r = width (obj)
       % width  Image width in pixels.
@@ -369,7 +369,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::datasets::ImageLoader::width() const
-      r = __datamunge__(626, obj);
+      r = __datamunge__(896, obj);
     end
     function r = channels (obj)
       % channels  Channels per pixel: 1 for MNIST-style, 3 (RGB) for CIFAR.
@@ -380,7 +380,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::datasets::ImageLoader::channels() const
-      r = __datamunge__(627, obj);
+      r = __datamunge__(897, obj);
     end
     function r = num_classes (obj)
       % num_classes  Number of label classes (CIFAR-100: 100, or 20 with coarse labels).
@@ -391,7 +391,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::datasets::ImageLoader::num_classes() const
-      r = __datamunge__(628, obj);
+      r = __datamunge__(898, obj);
     end
     function r = class_names (obj)
       % class_names  Label names, indexed by label (e.g. "airplane" for CIFAR-10 label 0).
@@ -402,7 +402,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::datasets::ImageLoader::class_names() const
-      r = __datamunge__(629, obj);
+      r = __datamunge__(899, obj);
     end
     function r = epoch (obj)
       % epoch  The current epoch number, starting at 0 and advanced by reset().
@@ -413,7 +413,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::datasets::ImageLoader::epoch() const
-      r = __datamunge__(630, obj);
+      r = __datamunge__(900, obj);
     end
     function r = position (obj)
       % position  Index of the batch next() will return in this epoch.
@@ -424,7 +424,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::datasets::ImageLoader::position() const
-      r = __datamunge__(631, obj);
+      r = __datamunge__(901, obj);
     end
     function r = has_next (obj)
       % has_next  true while the current epoch has batches left.
@@ -435,7 +435,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::datasets::ImageLoader::has_next() const
-      r = __datamunge__(632, obj);
+      r = __datamunge__(902, obj);
     end
     function r = next (obj)
       % next  Reads the next batch of the current epoch.
@@ -449,7 +449,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     datamunge:out_of_range  when the epoch is finished (call reset() for the next one). (C++ std::out_of_range)
       %
       %   C++: ImageBatch datamunge::datasets::ImageLoader::next()
-      r = __datamunge__(633, obj);
+      r = __datamunge__(903, obj);
     end
     function reset (obj)
       % reset  Starts the next epoch: the position returns to 0 and, if shuffling, a new order is drawn.
@@ -457,7 +457,7 @@ classdef ImageLoader < datamunge.NativeObject
       %   obj.reset ()
       %
       %   C++: void datamunge::datasets::ImageLoader::reset()
-      __datamunge__(634, obj);
+      __datamunge__(904, obj);
     end
     function r = batch (obj, index)
       % batch  Reads batch `index` of the current epoch without moving the position.
@@ -474,7 +474,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     datamunge:out_of_range  if `index` is not in [0, num_batches()). (C++ std::out_of_range)
       %
       %   C++: ImageBatch datamunge::datasets::ImageLoader::batch(int index) const
-      r = __datamunge__(635, obj, index);
+      r = __datamunge__(905, obj, index);
     end
     function r = take (obj, indices)
       % take  Reads the listed examples (split positions), in the order given.
@@ -491,7 +491,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     datamunge:out_of_range  if an index is not in [0, size()). (C++ std::out_of_range)
       %
       %   C++: ImageBatch datamunge::datasets::ImageLoader::take(const std::vector<int> & indices) const
-      r = __datamunge__(636, obj, indices);
+      r = __datamunge__(906, obj, indices);
     end
     function r = load_all (obj)
       % load_all  Reads every example of the epoch (all of size()) into one batch, in split order. Mind memory: all 60000 MNIST images take ~376 MB as doubles; see set_limit().
@@ -502,7 +502,7 @@ classdef ImageLoader < datamunge.NativeObject
       %     r  datamunge.ImageBatch
       %
       %   C++: ImageBatch datamunge::datasets::ImageLoader::load_all() const
-      r = __datamunge__(637, obj);
+      r = __datamunge__(907, obj);
     end
   end
 end

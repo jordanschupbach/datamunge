@@ -8,9 +8,9 @@ SWIG-friendly facade for datamunge::stats::TSNE — t-distributed Stochastic Nei
 }
 \section{Constructor}{
 
-\code{TSNE$new(data, feature_columns, n_components = 2, perplexity = 30.0, max_iterations = 1000, learning_rate = 200.0, early_exaggeration = 12.0, early_exaggeration_iterations = 250, initial_momentum = 0.5, final_momentum = 0.80000000000000004, momentum_switch_iteration = 250, metric = "euclidean", seed = 42)}
+\code{TSNE$new(data, feature_columns, n_components = 2, perplexity = 30.0, max_iterations = 1000, learning_rate = 200.0, early_exaggeration = 12.0, early_exaggeration_iterations = 250, initial_momentum = 0.5, final_momentum = 0.8, momentum_switch_iteration = 250, metric = "euclidean", seed = 42)}
 
-\code{TSNE$new(data, encoded_feature_columns, n_components = 2, perplexity = 30.0, max_iterations = 1000, learning_rate = 200.0, early_exaggeration = 12.0, early_exaggeration_iterations = 250, initial_momentum = 0.5, final_momentum = 0.80000000000000004, momentum_switch_iteration = 250, metric = "euclidean", seed = 42)}
+\code{TSNE$new(data, encoded_feature_columns, n_components = 2, perplexity = 30.0, max_iterations = 1000, learning_rate = 200.0, early_exaggeration = 12.0, early_exaggeration_iterations = 250, initial_momentum = 0.5, final_momentum = 0.8, momentum_switch_iteration = 250, metric = "euclidean", seed = 42)}
 
 Same as the vector\if{html}{\out{<string>}} constructor, but feature_columns is a single "\if{html}{\out{<count>}}
 col1..."-encoded string -- see KMeans's encoded constructor for why.

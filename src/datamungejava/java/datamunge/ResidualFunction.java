@@ -27,7 +27,7 @@ public class ResidualFunction extends NativeObject {
     @SuppressWarnings("this-escape")
     protected ResidualFunction() {
         super(RAW);
-        Rosetta.construct(this, ResidualFunction.class, true, 379);
+        Rosetta.construct(this, ResidualFunction.class, true, 400);
     }
 
     /**
@@ -39,7 +39,7 @@ public class ResidualFunction extends NativeObject {
      * @return the result
      */
     public double[] residuals(double[] coordinates) {
-        return Rosetta.asDoubles(Rosetta.call(377, this, coordinates));
+        return Rosetta.asDoubles(Rosetta.call(398, this, coordinates));
     }
 
     /**
@@ -51,6 +51,6 @@ public class ResidualFunction extends NativeObject {
      * @return the result
      */
     public List<double[]> jacobian(double[] coordinates) {
-        return Rosetta.asList(Rosetta.call(378, this, coordinates), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+        return Rosetta.asList(Rosetta.call(399, this, coordinates), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
     }
 }

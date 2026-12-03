@@ -4,12 +4,14 @@
 #include <sstream>
 #include <stdexcept>
 #include <datamunge/datamunge.hpp>
+#include <datamunge/datamunge_c.h>
 #include <datamunge/plot/palette.hpp>
 #include <datamunge/datasets/datasets.hpp>
 
 namespace datamunge {
 void hello() {
-  std::cout << "Hello datamunge" << std::endl;
+  std::cout.flush();
+  datamunge_hello();
 }
 
 double call_with_callback(double x, Callback* cb) {
@@ -33,11 +35,7 @@ std::vector<double> make_dvector(double a, double b, double c) {
 }
 
 double sum_dvector(const std::vector<double>& values) {
-  double sum = 0.0;
-  for (double v : values) {
-    sum += v;
-  }
-  return sum;
+  return datamunge_sum_dvector(values.data(), values.size());
 }
 
 std::pair<double, double> make_dpair(double a, double b) {
@@ -45,7 +43,7 @@ std::pair<double, double> make_dpair(double a, double b) {
 }
 
 double sum_dpair(const std::pair<double, double>& values) {
-  return values.first + values.second;
+  return datamunge_sum_dpair(datamunge_dpair{values.first, values.second});
 }
 
 DataFrame::DataFrame(dstruct::DataFrame frame) : frame_(std::move(frame)) {}

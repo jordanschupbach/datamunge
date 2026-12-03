@@ -194,6 +194,7 @@ class BuildExt(build_ext):
 system_core = os.environ.get("DATAMUNGE_USE_SYSTEM_LIB") == "1"
 # Rosetta's generated extension, split into parts (scripts/prebuild_bindings.py).
 wrapper_sources = sorted(p.as_posix() for p in Path("src").glob("datamunge_python_wrap*.cpp"))
+c_libraries = []
 sources = list(wrapper_sources)
 compile_args, link_args, macros = [], [], []
 if system_core:
@@ -202,8 +203,23 @@ if system_core:
     if sys.platform != "win32":
         link_args += ["-Wl,-rpath," + pkg_config("--variable=libdir")]
 else:
-    # Match CMake's canonical source tree; never silently omit a missing manifest entry.
-    sources += sorted(p.as_posix() for p in Path("src/datamunge").rglob("*.cpp"))
+    # Match CMake's canonical source tree with the optional native data assets off (the dataset
+    # preparation adapters need nlohmann_json, and HDF5 for depth/style; the extension builds neither).
+    sources += sorted(p.as_posix() for p in Path("src/datamunge").rglob("*.cpp")
+                      if "datasets/preparation" not in p.as_posix())
+    # The C core (plans/c-port.md) is built by build_clib as a static library with C flags and
+    # linked into the extensions.
+    c_core_sources = sorted(p.as_posix() for p in Path("src/datamunge").rglob("*.c"))
+    if sys.platform == "win32":
+        c_core_flags = ["/std:c17", "/O2", "/experimental:c11atomics"]
+    else:
+        c_core_flags = ["-std=c17", "-O3", "-fPIC", "-g0"]
+    c_libraries = [("datamunge_c", {
+        "sources": c_core_sources,
+        "include_dirs": ["include"],
+        "macros": [("DATAMUNGE_C_BUILDING", "1")],
+        "cflags": c_core_flags,
+    })]
     if sys.platform == "darwin":
         macros += [
             ("DATAMUNGE_HAVE_CBLAS", "1"),
@@ -230,8 +246,11 @@ extensions = [
     )
 ]
 
-# The functional NN API is part of the normal package, with no experiment code.
-subprocess.run([sys.executable, "scripts/prebuild_nn_api.py", "python"], check=True)
+# The functional NN API is part of the normal package, with no experiment code. Its wrapper parts
+# are committed (and shipped in the sdist), so installing needs no Rosetta; `just prebuild-python`
+# regenerates them, as does DATAMUNGE_REGENERATE=1 or a checkout without them.
+if os.environ.get("DATAMUNGE_REGENERATE") == "1" or not any(Path("src").glob("nn_python_wrap*.cpp")):
+    subprocess.run([sys.executable, "scripts/prebuild_nn_api.py", "python"], check=True)
 extensions.append(Extension(
     "pydatamunge._nn_native",
     # Rosetta's generated extension, split into parts (scripts/prebuild_nn_api.py).
@@ -274,11 +293,15 @@ setup(
     long_description=Path("README.md").read_text(),
     long_description_content_type="text/markdown",
     author="Jordan Schupbach",
-    license="Unlicense",
+    license="MIT",
     license_files=["LICENSE", "third_party_licenses/mep-cad-LICENSE"],
     python_requires=">=3.9",
     packages=["pydatamunge"],
     package_dir={"": "src"},
     ext_modules=extensions,
+    libraries=c_libraries,
     cmdclass={"build_ext": BuildExt},
+    # The C core's objects get their own directory: a ported unit has x.c and x.cpp, which would
+    # otherwise both be build_temp/.../x.o (and BuildExt reuses objects by timestamp).
+    options={"build_clib": {"build_temp": str(Path("build") / "temp_datamunge_c")}},
 )

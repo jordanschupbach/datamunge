@@ -25,7 +25,7 @@ public class FEM2DResult extends NativeObject {
     @SuppressWarnings("this-escape")
     public FEM2DResult() {
         super(RAW);
-        Rosetta.construct(this, FEM2DResult.class, false, 754);
+        Rosetta.construct(this, FEM2DResult.class, false, 1024);
     }
 
     /**
@@ -36,7 +36,7 @@ public class FEM2DResult extends NativeObject {
      * @return the result
      */
     public long size() {
-        return Rosetta.asLong(Rosetta.call(751, this));
+        return Rosetta.asLong(Rosetta.call(1021, this));
     }
 
     /**
@@ -48,7 +48,7 @@ public class FEM2DResult extends NativeObject {
      * @return the result
      */
     public Point2D nodeAt(long index) {
-        return Rosetta.asObject(Rosetta.call(752, this, index), Point2D.class);
+        return Rosetta.asObject(Rosetta.call(1022, this, index), Point2D.class);
     }
 
     /**
@@ -60,6 +60,6 @@ public class FEM2DResult extends NativeObject {
      * @return the result
      */
     public double valueAt(long index) {
-        return Rosetta.asDouble(Rosetta.call(753, this, index));
+        return Rosetta.asDouble(Rosetta.call(1023, this, index));
     }
 }

@@ -1,74 +1,84 @@
 /// @file mark_sweep.cpp
-/// @brief Shared complete-heap sweep classification following one canonical actual marking pass.
+/// @brief C++ wrappers over the C mark-sweep classification (mark_sweep.h).
+#include <datamunge/algorithms/mark_sweep.h>
 #include <datamunge/algorithms/mark_sweep.hpp>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Private selected capture admission and shared actual sweep loop.
 namespace {
-/// @brief Admit one real sweep record before its capture copy.
-/// @param trace Optional actual owned collector history.
-/// @param quota Optional logical capture cap.
-void admit(MarkSweepTrace* trace, std::size_t quota) {
-  if (!trace)
-    return;
-  if (trace->captured_entries == std::numeric_limits<std::size_t>::max() ||
-      (quota && trace->captured_entries >= quota))
-    throw std::length_error("Mark sweep: capture quota");
-  ++trace->captured_entries;
-}
-/// @brief Classify each actual old heap slot once from the original producing mark state.
-/// @param marks Actual final shared-producer marks.
-/// @param marking Actual same-run mark/validation work.
-/// @param trace Optional real sweep-step output.
-/// @param quota Optional logical history cap.
-/// @return Actual survivor/reclaimed partition and selected phase work.
-MarkSweepAnalysis sweep(
-    const std::vector<char>&  marks,
-    const ObjectLivenessWork& marking,
-    MarkSweepTrace*           trace,
-    std::size_t               quota) {
-  MarkSweepAnalysis out;
-  out.result.marked = marks;
-  out.work.marking  = marking;
-  for (std::size_t i = 0; i < marks.size(); ++i) {
-    const bool live        = marks[i] != 0;
-    const auto before_live = out.result.live.size(), before_freed = out.result.freed.size();
-    ++out.work.scanned;
-    if (live) {
-      out.result.live.push_back(int(i));
-      ++out.work.live;
-    } else {
-      out.result.freed.push_back(int(i));
-      ++out.work.reclaimed;
-    }
-    if (trace) {
-      admit(trace, quota);
-      trace->sweep.push_back(
-          {int(i),
-           live,
-           before_live,
-           before_freed,
-           out.result.live.size(),
-           out.result.freed.size()});
-    }
+/// @brief Borrowed C view of an object graph (rows point into the C++ graph).
+struct View {
+  std::vector<datamunge_algorithms_ObjectGraphRow> rows; ///< Row views.
+  datamunge_algorithms_ObjectGraph                 graph{}; ///< Graph view.
+  /// @brief Builds the view.  @param g The graph.
+  explicit View(const ObjectGraph& g) {
+    rows.reserve(g.refs.size());
+    for (const auto& row : g.refs)
+      rows.push_back({row.data(), row.size()});
+    graph = {g.num_objects, rows.data(), rows.size(), g.roots.data(), g.roots.size(), g.sizes.data(), g.sizes.size()};
   }
-  return out;
+};
+/// @brief Converts marking work.
+ObjectLivenessWork convert(const datamunge_algorithms_ObjectLivenessWork& w) {
+  return {{w.validation.rows, w.validation.references, w.validation.roots, w.validation.sizes},
+          w.initialized, w.roots, w.pops, w.references, w.marks, w.pushes, w.maximum_stack};
+}
+/// @brief Converts an analysis.
+MarkSweepAnalysis convert(const datamunge_algorithms_MarkSweepAnalysis& c) {
+  MarkSweepAnalysis a;
+  a.result.marked.assign(c.marked, c.marked + c.marked_size);
+  a.result.live.assign(c.live, c.live + c.live_count);
+  a.result.freed.assign(c.freed, c.freed + c.freed_count);
+  a.work.marking   = convert(c.work.marking);
+  a.work.scanned   = c.work.scanned;
+  a.work.live      = c.work.live;
+  a.work.reclaimed = c.work.reclaimed;
+  return a;
 }
 } // namespace
 MarkSweepAnalysis mark_sweep_analyze(const ObjectGraph& graph) {
-  auto marking = object_liveness_analyze(graph);
-  return sweep(marking.marked, marking.work, nullptr, 0);
+  const View                             v(graph);
+  datamunge_algorithms_MarkSweepAnalysis c{};
+  base::check(datamunge_algorithms_mark_sweep_analyze(&v.graph, &c));
+  base::Handle<datamunge_algorithms_MarkSweepAnalysis, datamunge_algorithms_MarkSweepAnalysis_free> owned(&c);
+  return convert(c);
 }
 MarkSweepResult mark_sweep(const ObjectGraph& graph) {
   return mark_sweep_analyze(graph).result;
 }
 MarkSweepTrace mark_sweep_trace(const ObjectGraph& graph, std::size_t max_entries) {
+  const View                          v(graph);
+  datamunge_algorithms_MarkSweepTrace c{};
+  base::check(datamunge_algorithms_mark_sweep_trace(&v.graph, max_entries, &c));
+  base::Handle<datamunge_algorithms_MarkSweepTrace, datamunge_algorithms_MarkSweepTrace_free> owned(&c);
   MarkSweepTrace t;
-  t.marking          = object_liveness_trace(graph, max_entries);
-  t.captured_entries = t.marking.captured_entries;
-  t.analysis         = sweep(t.marking.analysis.marked, t.marking.analysis.work, &t, max_entries);
+  t.marking.graph = graph;
+  t.marking.events.reserve(c.marking.event_count);
+  for (std::size_t i = 0; i < c.marking.event_count; ++i) {
+    const auto& e = c.marking.events[i];
+    t.marking.events.push_back({static_cast<ObjectMarkEventKind>(e.kind), e.object, e.parent, e.slot,
+                                e.already_marked, e.pushed, e.stack_before, e.stack_after});
+  }
+  t.marking.analysis.marked.assign(c.marking.analysis.marked, c.marking.analysis.marked + c.marking.analysis.marked_size);
+  t.marking.analysis.work      = convert(c.marking.analysis.work);
+  t.marking.captured_entries   = c.marking.captured_entries;
+  t.sweep.reserve(c.sweep_count);
+  for (std::size_t i = 0; i < c.sweep_count; ++i) {
+    const auto& s = c.sweep[i];
+    t.sweep.push_back({s.object, s.live, s.live_before, s.freed_before, s.live_after, s.freed_after});
+  }
+  t.analysis         = convert(c.analysis);
+  t.captured_entries = c.captured_entries;
   return t;
 }
 ObjectGraph mark_sweep_demo_graph() {
-  return {8, {{1}, {2}, {}, {4}, {3}, {}, {7}, {}}, {0}, {}};
+  datamunge_algorithms_ObjectGraph g{};
+  datamunge_algorithms_mark_sweep_demo_graph(&g);
+  ObjectGraph out;
+  out.num_objects = g.num_objects;
+  for (std::size_t r = 0; r < g.row_count; ++r)
+    out.refs.emplace_back(g.refs[r].ids, g.refs[r].ids + g.refs[r].count);
+  out.roots.assign(g.roots, g.roots + g.root_count);
+  out.sizes.assign(g.sizes, g.sizes + g.size_count);
+  return out;
 }
 } // namespace datamunge::algorithms

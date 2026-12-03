@@ -37,7 +37,7 @@ public class DTWWork extends NativeObject {
     @SuppressWarnings("this-escape")
     public DTWWork() {
         super(RAW);
-        Rosetta.construct(this, DTWWork.class, false, 1108);
+        Rosetta.construct(this, DTWWork.class, false, 1199);
     }
 
     /**
@@ -46,7 +46,7 @@ public class DTWWork extends NativeObject {
      * @return the value of the C++ field {@code cells}
      */
     public long getCells() {
-        return Rosetta.asLong(Rosetta.call(1102, this));
+        return Rosetta.asLong(Rosetta.call(1193, this));
     }
 
     /**
@@ -55,7 +55,7 @@ public class DTWWork extends NativeObject {
      * @param value the new value
      */
     public void setCells(long value) {
-        Rosetta.call(1103, this, value);
+        Rosetta.call(1194, this, value);
     }
 
     /**
@@ -64,7 +64,7 @@ public class DTWWork extends NativeObject {
      * @return the value of the C++ field {@code predecessor_reads}
      */
     public long getPredecessorReads() {
-        return Rosetta.asLong(Rosetta.call(1104, this));
+        return Rosetta.asLong(Rosetta.call(1195, this));
     }
 
     /**
@@ -73,7 +73,7 @@ public class DTWWork extends NativeObject {
      * @param value the new value
      */
     public void setPredecessorReads(long value) {
-        Rosetta.call(1105, this, value);
+        Rosetta.call(1196, this, value);
     }
 
     /**
@@ -82,7 +82,7 @@ public class DTWWork extends NativeObject {
      * @return the value of the C++ field {@code traceback_steps}
      */
     public long getTracebackSteps() {
-        return Rosetta.asLong(Rosetta.call(1106, this));
+        return Rosetta.asLong(Rosetta.call(1197, this));
     }
 
     /**
@@ -91,6 +91,6 @@ public class DTWWork extends NativeObject {
      * @param value the new value
      */
     public void setTracebackSteps(long value) {
-        Rosetta.call(1107, this, value);
+        Rosetta.call(1198, this, value);
     }
 }

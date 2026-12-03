@@ -2,6 +2,7 @@
 /// @file force_directed_layout.hpp
 /// @brief Direct Fruchterman–Reingold variant, actual work, owned histories and diagnostics.
 #include <datamunge/algorithms/layout_geometry.hpp>
+#include <datamunge/algorithms/force_directed_layout.h>
 #include <cstddef>
 #include <cstdint>
 #include <utility>

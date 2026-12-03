@@ -2,6 +2,7 @@
 /// @file dfa_minimization_analysis.hpp
 /// @brief Public six-state minimization fixture and bounded unary threshold languages.
 #include <datamunge/algorithms/dfa_minimization.hpp>
+#include <datamunge/algorithms/dfa_minimization_analysis.h>
 namespace datamunge::algorithms {
 /// @brief Return the original six-state, two-symbol Hopcroft report fixture.
 /// Accepting states 2,3,4 have identical future behavior; states 0,1 are equivalent
@@ -17,7 +18,13 @@ namespace datamunge::algorithms {
 /// @endcode
 /// @see hopcroft_minimize_trace()
 inline DFA hopcroft_example_dfa() {
-  return {6, 2, {{1, 2}, {0, 3}, {4, 5}, {4, 5}, {4, 5}, {5, 5}}, 0, {0, 0, 1, 1, 1, 0}};
+  datamunge_algorithms_CompleteDfa c{};
+  base::check(datamunge_algorithms_hopcroft_example_dfa(&c));
+  struct Guard {
+    datamunge_algorithms_CompleteDfa* d;
+    ~Guard() { datamunge_algorithms_CompleteDfa_free(d); }
+  } guard{&c};
+  return detail::dfa_of(c);
 }
 /// @brief Build the minimal unary DFA accepting words of length at least a threshold.
 /// States 0..minimum_length advance on symbol0, and the last state accepts and
@@ -37,19 +44,12 @@ inline DFA hopcroft_example_dfa() {
 /// @endcode
 /// @see hopcroft_minimize_run(), moore_minimize()
 inline DFA dfa_unary_threshold(std::size_t minimum_length, std::size_t max_states = 100000) {
-  const auto count = hopcroft_detail::add(minimum_length, 1);
-  if (count > static_cast<std::size_t>(std::numeric_limits<int>::max()))
-    throw std::length_error("DFA threshold int count");
-  hopcroft_detail::admit(count, max_states);
-  DFA d;
-  d.num_states  = static_cast<int>(count);
-  d.num_symbols = 1;
-  d.start       = 0;
-  d.delta.resize(count);
-  d.accept.assign(count, 0);
-  for (std::size_t i = 0; i < count; ++i)
-    d.delta[i] = {static_cast<int>(i + 1 < count ? i + 1 : i)};
-  d.accept.back() = 1;
-  return d;
+  datamunge_algorithms_CompleteDfa c{};
+  base::check(datamunge_algorithms_dfa_unary_threshold(minimum_length, max_states, &c));
+  struct Guard {
+    datamunge_algorithms_CompleteDfa* d;
+    ~Guard() { datamunge_algorithms_CompleteDfa_free(d); }
+  } guard{&c};
+  return detail::dfa_of(c);
 }
 } // namespace datamunge::algorithms

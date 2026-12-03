@@ -4,7 +4,8 @@
 \alias{hough_circles}
 \title{Gradient-direction-guided Hough circle transform: for every edge pixel (Sobel gradient magnitude >= \code{gradient_threshold} on \verb{img's} grayscale conversion), and for every candidate radius in [\code{min_radius}, \code{max_radius}], votes for the two candidate centers at that distance along the pixel's gradient line (handles both bright-disk-on-dark and dark-disk-on-bright edge polarity).}
 \usage{
-hough_circles(img, min_radius, max_radius, gradient_threshold = 50.0, min_votes = 20, nms_radius = 10)
+hough_circles(img, min_radius, max_radius, gradient_threshold = 50.0, min_votes = 20,
+  nms_radius = 10)
 }
 \arguments{
 \item{img}{\code{Image}}

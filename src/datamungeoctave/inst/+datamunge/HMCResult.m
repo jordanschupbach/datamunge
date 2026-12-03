@@ -25,25 +25,25 @@ classdef HMCResult < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 420, false, varargin{:});
+      __datamunge__(-2, obj, 718, false, varargin{:});
     end
     function v = get.samples (obj)
-      v = __datamunge__(414, obj);
+      v = __datamunge__(712, obj);
     end
     function set.samples (obj, v)
-      __datamunge__(415, obj, v);
+      __datamunge__(713, obj, v);
     end
     function v = get.accept_rate (obj)
-      v = __datamunge__(416, obj);
+      v = __datamunge__(714, obj);
     end
     function set.accept_rate (obj, v)
-      __datamunge__(417, obj, v);
+      __datamunge__(715, obj, v);
     end
     function v = get.final_step_size (obj)
-      v = __datamunge__(418, obj);
+      v = __datamunge__(716, obj);
     end
     function set.final_step_size (obj, v)
-      __datamunge__(419, obj, v);
+      __datamunge__(717, obj, v);
     end
   end
 end

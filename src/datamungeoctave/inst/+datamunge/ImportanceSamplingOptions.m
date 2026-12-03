@@ -23,19 +23,19 @@ classdef ImportanceSamplingOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 428, false, varargin{:});
+      __datamunge__(-2, obj, 733, false, varargin{:});
     end
     function v = get.num_samples (obj)
-      v = __datamunge__(424, obj);
+      v = __datamunge__(729, obj);
     end
     function set.num_samples (obj, v)
-      __datamunge__(425, obj, v);
+      __datamunge__(730, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(426, obj);
+      v = __datamunge__(731, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(427, obj, v);
+      __datamunge__(732, obj, v);
     end
   end
 end

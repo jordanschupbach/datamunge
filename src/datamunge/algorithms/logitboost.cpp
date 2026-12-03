@@ -1,72 +1,43 @@
 /// @file logitboost.cpp
-/// @brief Shared checked Newton producer for ordinary fits and actual round capture.
+/// @brief C++ wrapper over the C LogitBoost producer (datamunge/algorithms/logitboost.h).
+#include <datamunge/algorithms/logitboost.h>
 #include <datamunge/algorithms/logitboost.hpp>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Private shared producing kernel.
 namespace {
-/// @brief Fit once and optionally own each actual committed Newton round.
-/// @param features Complete finite rectangular matrix.
-/// @param labels Complete binary labels.
-/// @param num_rounds Requested actual updates.
-/// @param max_response Positive finite working-response cap.
-/// @param capture Optional actual round output.
-/// @param max_entries Optional complete capture quota.
-/// @return Actual fitted model.
-LogitBoostModel fit(
-    const std::vector<std::vector<double>>& features,
-    const std::vector<int>&                 labels,
-    std::size_t                             num_rounds,
-    double                                  max_response,
-    std::vector<LogitBoostRound>*           capture,
-    std::size_t                             max_entries) {
-  if (features.size() != labels.size())
-    throw std::invalid_argument("logitboost: size mismatch");
-  if (!std::isfinite(max_response) || max_response <= 0)
-    throw std::invalid_argument("logitboost: response cap must be positive finite");
-  const auto dimension = features.empty() ? 0 : features.front().size();
+/// @brief Row-major copy of the features.
+struct Flat {
+  std::vector<double> data;   ///< Values.
+  std::size_t         dim{0}; ///< Columns.
+};
+/// @brief Flattens @p features; for a ragged matrix reproduces the original row-by-row error order.
+Flat flatten(const std::vector<std::vector<double>>& features, const std::vector<int>& labels, double max_response) {
+  Flat f;
+  f.dim = features.empty() ? 0 : features.front().size();
   for (std::size_t i = 0; i < features.size(); ++i) {
-    if (features[i].size() != dimension || !dimension || (labels[i] != 0 && labels[i] != 1))
+    if (features[i].size() != f.dim) {
+      datamunge_algorithms_LogitBoostModel m{};
+      const bool same = features.size() == labels.size();
+      base::check(datamunge_algorithms_logitboost_train(
+          f.data.data(), same ? i : 0, f.dim, labels.data(), same ? i : 1, 0, max_response, &m));
+      datamunge_algorithms_LogitBoostModel_free(&m);
       throw std::invalid_argument("logitboost: invalid matrix or labels");
-    for (double value : features[i])
-      if (!std::isfinite(value))
-        throw std::invalid_argument("logitboost: nonfinite feature");
-  }
-  if (features.size() > (std::numeric_limits<std::size_t>::max()-1)/3)
-    throw std::length_error("logitboost: capture geometry overflow");
-  if (capture && !features.empty() && max_entries && num_rounds > max_entries / (1 + 3 * features.size()))
-    throw std::length_error("logitboost: trace quota");
-  LogitBoostModel   model;
-  const std::size_t n = features.size();
-  if (n == 0)
-    return model;
-
-  std::vector<double> F(n, 0.0), p(n, 0.5);
-  for (std::size_t t = 0; t < num_rounds; ++t) {
-    std::vector<double> z(n), w(n);
-    for (std::size_t i = 0; i < n; ++i) {
-      const double pw = std::max(p[i] * (1.0 - p[i]), 1e-12);
-      double       zi = (static_cast<double>(labels[i]) - p[i]) / pw;
-      zi              = std::max(-max_response, std::min(max_response, zi)); // clip
-      z[i]            = zi;
-      w[i]            = pw;
     }
-    RegressionStump stump = detail::fit_regression_stump(features, z, w);
-    model.stumps.push_back(stump);
-
-    double loglik = 0.0;
-    for (std::size_t i = 0; i < n; ++i) {
-      F[i] += 0.5 * stump.predict(features[i]);
-      if (!std::isfinite(F[i]))
-        throw std::overflow_error("logitboost: nonfinite score");
-      p[i]            = 1.0 / (1.0 + std::exp(-2.0 * F[i]));
-      const double pi = std::max(std::min(p[i], 1.0 - 1e-12), 1e-12);
-      loglik += labels[i] ? std::log(pi) : std::log(1.0 - pi);
-    }
-    model.log_likelihood.push_back(loglik);
-    if (capture)
-      capture->push_back({z, w, p, stump, loglik});
+    f.data.insert(f.data.end(), features[i].begin(), features[i].end());
   }
-  return model;
+  return f;
+}
+/// @brief Copies a C model.
+LogitBoostModel from_c(const datamunge_algorithms_LogitBoostModel& m) {
+  LogitBoostModel out;
+  out.stumps.reserve(m.round_count);
+  for (std::size_t k = 0; k < m.round_count; ++k) {
+    const auto& s = m.stumps[k];
+    out.stumps.push_back({s.feature, s.threshold, s.left_value, s.right_value});
+  }
+  if (m.round_count)
+    out.log_likelihood.assign(m.log_likelihood, m.log_likelihood + m.round_count);
+  return out;
 }
 } // namespace
 LogitBoostModel logitboost_train(
@@ -74,7 +45,14 @@ LogitBoostModel logitboost_train(
     const std::vector<int>&                 labels,
     std::size_t                             num_rounds,
     double                                  max_response) {
-  return fit(features, labels, num_rounds, max_response, nullptr, 0);
+  const auto f = flatten(features, labels, max_response);
+  struct Owner {
+    datamunge_algorithms_LogitBoostModel m{};
+    ~Owner() { datamunge_algorithms_LogitBoostModel_free(&m); }
+  } o;
+  base::check(datamunge_algorithms_logitboost_train(
+      f.data.data(), features.size(), f.dim, labels.data(), labels.size(), num_rounds, max_response, &o.m));
+  return from_c(o.m);
 }
 LogitBoostTrace logitboost_trace(
     const std::vector<std::vector<double>>& features,
@@ -82,8 +60,25 @@ LogitBoostTrace logitboost_trace(
     std::size_t                             num_rounds,
     double                                  max_response,
     std::size_t                             max_entries) {
+  const auto f = flatten(features, labels, max_response);
+  struct Owner {
+    datamunge_algorithms_LogitBoostTrace t{};
+    ~Owner() { datamunge_algorithms_LogitBoostTrace_free(&t); }
+  } o;
+  base::check(datamunge_algorithms_logitboost_trace(f.data.data(), features.size(), f.dim, labels.data(),
+                                                    labels.size(), num_rounds, max_response, max_entries, &o.t));
   LogitBoostTrace t;
-  t.model = fit(features, labels, num_rounds, max_response, &t.rounds, max_entries);
+  t.model = from_c(o.t.model);
+  t.rounds.reserve(o.t.round_count);
+  for (std::size_t k = 0; k < o.t.round_count; ++k) {
+    const auto& r = o.t.rounds[k];
+    const auto  n = o.t.n;
+    t.rounds.push_back({std::vector<double>(r.responses, r.responses + n),
+                        std::vector<double>(r.weights, r.weights + n),
+                        std::vector<double>(r.probabilities, r.probabilities + n),
+                        {r.stump.feature, r.stump.threshold, r.stump.left_value, r.stump.right_value},
+                        r.log_likelihood});
+  }
   return t;
 }
 } // namespace datamunge::algorithms

@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <cmath>
 #include <datamunge/algorithms/gram_schmidt.hpp>
+#include <datamunge/algorithms/gram_schmidt_analysis.h>
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/dstruct/dataframe.hpp>
 #include <datamunge/plot/plot.hpp>
 #include <map>
@@ -25,9 +27,9 @@ namespace datamunge::algorithms {
 /// @endcode
 /// @see gram_schmidt_run()
 inline std::vector<std::vector<double>> gram_schmidt_near_parallel(double e) {
-  if (!std::isfinite(e) || e <= 0)
-    throw std::invalid_argument("positive finite perturbation required");
-  return {{1, e, 0, 0}, {1, 0, e, 0}, {1, 0, 0, e}};
+  double raw[12];
+  base::check(datamunge_algorithms_gram_schmidt_near_parallel(e, raw));
+  return {{raw[0], raw[1], raw[2], raw[3]}, {raw[4], raw[5], raw[6], raw[7]}, {raw[8], raw[9], raw[10], raw[11]}};
 }
 /// @brief Measure a supplied basis's Gram defect and direct orthogonal-projection residual.
 /// Computes max|q_i dot q_j - identity_ij| and ||V - sum_i(v dot q_i)q_i||F/||V||F
@@ -56,51 +58,28 @@ inline std::vector<std::vector<double>> gram_schmidt_near_parallel(double e) {
 inline dstruct::DataFrame gram_schmidt_quality(
     const std::vector<std::vector<double>>& vectors,
     const std::vector<std::vector<double>>& basis) {
-  const std::size_t d =
-      !vectors.empty() ? vectors[0].size() : (!basis.empty() ? basis[0].size() : 0);
-  for (const auto* m : {&vectors, &basis})
-    for (const auto& row : *m) {
-      if (row.size() != d)
-        throw std::invalid_argument("quality needs equal row widths");
-      for (double x : row)
-        if (!std::isfinite(x))
-          throw std::invalid_argument("quality needs finite rows");
+  const auto rows = [](const std::vector<std::vector<double>>& m, std::vector<const double*>& p,
+                       std::vector<std::size_t>& n) {
+    p.reserve(m.size());
+    n.reserve(m.size());
+    for (const auto& row : m) {
+      p.push_back(row.data());
+      n.push_back(row.size());
     }
-  double error = 0;
-  for (std::size_t i = 0; i < basis.size(); ++i)
-    for (std::size_t j = 0; j < basis.size(); ++j) {
-      double dot = 0;
-      for (std::size_t k = 0; k < d; ++k)
-        dot += basis[i][k] * basis[j][k];
-      if (!std::isfinite(dot))
-        throw std::overflow_error("quality Gram overflow");
-      error = std::max(error, std::abs(dot - (i == j ? 1. : 0.)));
-    }
-  double input_norm = 0, residual_norm = 0;
-  for (const auto& row : vectors) {
-    std::vector<double> projection(d, 0);
-    for (const auto& q : basis) {
-      double dot = 0;
-      for (std::size_t k = 0; k < d; ++k)
-        dot += row[k] * q[k];
-      for (std::size_t k = 0; k < d; ++k)
-        projection[k] += dot * q[k];
-    }
-    for (std::size_t k = 0; k < d; ++k) {
-      input_norm    = std::hypot(input_norm, row[k]);
-      residual_norm = std::hypot(residual_norm, row[k] - projection[k]);
-    }
-  }
-  if (!std::isfinite(input_norm) || !std::isfinite(residual_norm))
-    throw std::overflow_error("quality projection overflow");
+  };
+  std::vector<const double*> vp, bp;
+  std::vector<std::size_t>   vn, bn;
+  rows(vectors, vp, vn);
+  rows(basis, bp, bn);
+  double out[5];
+  base::check(datamunge_algorithms_gram_schmidt_quality(vp.data(), vn.data(), vectors.size(), bp.data(), bn.data(),
+                                                        basis.size(), out));
   dstruct::DataFrame t;
-  t.add_column("inputs", std::vector<double>{double(vectors.size())});
-  t.add_column("dimension", std::vector<double>{double(d)});
-  t.add_column("accepted", std::vector<double>{double(basis.size())});
-  t.add_column("max_gram_error", std::vector<double>{error});
-  t.add_column(
-      "relative_projection_residual",
-      std::vector<double>{input_norm ? residual_norm / input_norm : 0});
+  t.add_column("inputs", std::vector<double>{out[0]});
+  t.add_column("dimension", std::vector<double>{out[1]});
+  t.add_column("accepted", std::vector<double>{out[2]});
+  t.add_column("max_gram_error", std::vector<double>{out[3]});
+  t.add_column("relative_projection_residual", std::vector<double>{out[4]});
   return t;
 }
 /// @brief Copy selected numeric dataframe columns as optionally centered input vectors.
@@ -137,23 +116,7 @@ inline std::vector<std::vector<double>> gram_schmidt_columns(
     row.reserve(column.size());
     for (std::size_t i = 0; i < column.size(); ++i)
       row.push_back(column.at(i));
-    double sum = 0;
-    for (double x : row) {
-      if (!std::isfinite(x))
-        throw std::invalid_argument("centered columns need finite values");
-      if (center)
-        sum += x;
-    }
-    if (center && !row.empty()) {
-      const double mean = sum / row.size();
-      if (!std::isfinite(mean))
-        throw std::overflow_error("column mean overflow");
-      for (double& x : row) {
-        x -= mean;
-        if (!std::isfinite(x))
-          throw std::overflow_error("centered value overflow");
-      }
-    }
+    base::check(datamunge_algorithms_gram_schmidt_center(row.data(), row.size(), center));
     result.push_back(std::move(row));
   }
   return result;
@@ -176,28 +139,7 @@ inline std::vector<std::vector<double>> gram_schmidt_columns(
 /// dm::algorithms::gram_schmidt_scores_plot(r,{"a","b"}).save_svg("build/gram_scores.svg");
 /// @endcode
 /// @see gram_schmidt_columns()
-inline graphics::RPlot gram_schmidt_scores_plot(
+graphics::RPlot gram_schmidt_scores_plot(
     const GramSchmidtRun&           run,
-    const std::vector<std::string>& labels) {
-  if (run.basis.size() < 2 || run.basis[0].size() != run.basis[1].size() ||
-      run.basis[0].size() != labels.size() || labels.empty())
-    throw std::invalid_argument("score plot needs two rows and matching labels");
-  std::map<std::string, std::pair<std::vector<double>, std::vector<double>>> groups;
-  for (std::size_t i = 0; i < labels.size(); ++i) {
-    double x = run.basis[0][i], y = run.basis[1][i];
-    if (!std::isfinite(x) || !std::isfinite(y))
-      throw std::invalid_argument("finite scores required");
-    groups[labels[i]].first.push_back(x);
-    groups[labels[i]].second.push_back(y);
-  }
-  auto                p        = graphics::RPlot::create();
-  const graphics::RGB colors[] = {{37, 99, 235}, {220, 38, 38}, {5, 150, 105}, {202, 138, 4}};
-  std::size_t         i        = 0;
-  for (const auto& [name, xy] : groups)
-    p.points(xy.first, xy.second, name, colors[i++ % 4], 4);
-  p.title("Ordered Gram-Schmidt coordinates: first two directions")
-      .x_label("q1 coordinate per observation")
-      .y_label("q2 coordinate per observation");
-  return p;
-}
+    const std::vector<std::string>& labels);
 } // namespace datamunge::algorithms

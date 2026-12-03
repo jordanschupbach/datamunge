@@ -1,121 +1,75 @@
 /// @file midpoint_circle.cpp
-/// @brief Canonical midpoint circle API, producing histories and checked native contracts.
+/// @brief C++ wrapper over the C midpoint circle (datamunge/algorithms/midpoint_circle.h).
 
-#include <algorithm>
-#include <array>
-#include <cmath>
+#include <datamunge/algorithms/midpoint_circle.h>
 #include <datamunge/algorithms/midpoint_circle.hpp>
-#include <limits>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 
 namespace datamunge::algorithms {
-/// @brief Implementation-only helpers for canonical midpoint circle production and capture.
 namespace {
-/// @brief Reject complete bounding geometry before any coordinate addition or capture.
-/// @param cx Original x centre.
-/// @param cy Original y centre.
-/// @param r Radius, with negative empty convention.
-/// @throws std::overflow_error On a nonrepresentable integer bounding coordinate.
-void validate(int cx, int cy, int r) {
-  if (r < 0)
-    return;
-  for (int centre : {cx, cy})
-    if (std::int64_t(centre) - r < std::numeric_limits<int>::min() ||
-        std::int64_t(centre) + r > std::numeric_limits<int>::max())
-      throw std::overflow_error("midpoint circle coordinate range");
+/// @brief Copies C points.
+std::vector<CirclePoint> points_from_c(const datamunge_algorithms_CirclePoint* p, std::size_t n) {
+  std::vector<CirclePoint> out;
+  out.reserve(n);
+  for (std::size_t i = 0; i < n; ++i)
+    out.emplace_back(p[i].first, p[i].second);
+  return out;
 }
-/// @brief One canonical emitting loop, optionally retaining actual transitions.
-/// @param cx Centre x.
-/// @param cy Centre y.
-/// @param r Radius.
-/// @param trace Optional owned capture target.
-/// @param limit Optional capture cap, zero off.
-/// @return Same-run actual points and branch counts.
-/// @throws std::overflow_error On invalid coordinate geometry.
-/// @throws std::length_error On output or capture admission failure.
-MidpointCircleAnalysis
-produce(int cx, int cy, int r, MidpointCircleTrace* trace, std::size_t limit) {
-  validate(cx, cy, r);
+/// @brief Copies a C analysis.
+MidpointCircleAnalysis from_c(const datamunge_algorithms_MidpointCircleAnalysis& a) {
   MidpointCircleAnalysis out;
-  if (trace) {
-    if (limit && limit < 3)
-      throw std::length_error("midpoint circle capture inputs");
-    trace->cx               = cx;
-    trace->cy               = cy;
-    trace->radius           = r;
-    trace->captured_entries = 3;
-  }
-  if (r < 0)
-    return out;
-  int          x = r, y = 0;
-  std::int64_t d = 1 - std::int64_t(r);
-  while (x >= y) {
-    if (out.points.max_size() - out.points.size() < 8)
-      throw std::length_error("midpoint circle output geometry");
-    if (trace) {
-      if (trace->captured_entries > SIZE_MAX - 9 ||
-          (limit && (trace->captured_entries > limit || limit - trace->captured_entries < 9)))
-        throw std::length_error("midpoint circle complete capture");
-      trace->captured_entries += 9;
-    }
-    const int                        oldx = x, oldy = y;
-    const auto                       oldd  = d;
-    const auto                       first = out.points.size();
-    bool                             east  = d < 0;
-    const std::array<CirclePoint, 8> points{
-        {{cx + x, cy + y},
-         {cx - x, cy + y},
-         {cx + x, cy - y},
-         {cx - x, cy - y},
-         {cx + y, cy + x},
-         {cx - y, cy + x},
-         {cx + y, cy - x},
-         {cx - y, cy - x}}};
-    out.points.insert(out.points.end(), points.begin(), points.end());
-    ++out.iterations;
-    ++y;
-    if (east) {
-      d += 2 * std::int64_t(y) + 1;
-      ++out.east_steps;
-    } else {
-      --x;
-      d += 2 * (std::int64_t(y) - x) + 1;
-      ++out.southeast_steps;
-    }
-    if (trace)
-      trace->steps.push_back({oldx, oldy, oldd, east, x, y, d, first});
-  }
+  out.points          = points_from_c(a.points, a.point_count);
+  out.iterations      = a.iterations;
+  out.east_steps      = a.east_steps;
+  out.southeast_steps = a.southeast_steps;
   return out;
 }
 } // namespace
 std::vector<CirclePoint> midpoint_circle(int cx, int cy, int r) {
-  return produce(cx, cy, r, nullptr, 0).points;
+  return midpoint_circle_analyze(cx, cy, r).points;
 }
 MidpointCircleAnalysis midpoint_circle_analyze(int cx, int cy, int r) {
-  return produce(cx, cy, r, nullptr, 0);
+  struct Owner {
+    datamunge_algorithms_MidpointCircleAnalysis a{};
+    ~Owner() { datamunge_algorithms_MidpointCircleAnalysis_free(&a); }
+  } o;
+  base::check(datamunge_algorithms_midpoint_circle_analyze(cx, cy, r, &o.a));
+  return from_c(o.a);
 }
 MidpointCircleTrace midpoint_circle_trace(int cx, int cy, int r, std::size_t limit) {
+  struct Owner {
+    datamunge_algorithms_MidpointCircleTrace t{};
+    ~Owner() { datamunge_algorithms_MidpointCircleTrace_free(&t); }
+  } o;
+  base::check(datamunge_algorithms_midpoint_circle_trace(cx, cy, r, limit, &o.t));
   MidpointCircleTrace t;
-  t.analysis = produce(cx, cy, r, &t, limit);
+  t.cx       = o.t.cx;
+  t.cy       = o.t.cy;
+  t.radius   = o.t.radius;
+  t.analysis = from_c(o.t.analysis);
+  t.steps.reserve(o.t.step_count);
+  for (std::size_t i = 0; i < o.t.step_count; ++i) {
+    const auto& s = o.t.steps[i];
+    t.steps.push_back({s.x, s.y, s.d, s.east, s.x_after, s.y_after, s.d_after, s.first_point});
+  }
+  t.captured_entries = o.t.captured_entries;
   return t;
 }
 MidpointCircleStudy midpoint_circle_study(int cx, int cy, int r) {
+  struct Owner {
+    datamunge_algorithms_MidpointCircleStudy s{};
+    ~Owner() { datamunge_algorithms_MidpointCircleStudy_free(&s); }
+  } o;
+  base::check(datamunge_algorithms_midpoint_circle_study(cx, cy, r, &o.s));
   MidpointCircleStudy out;
-  out.analysis      = midpoint_circle_analyze(cx, cy, r);
-  out.unique_points = out.analysis.points;
-  std::sort(out.unique_points.begin(), out.unique_points.end());
-  out.unique_points.erase(
-      std::unique(out.unique_points.begin(), out.unique_points.end()), out.unique_points.end());
-  out.duplicate_emissions = out.analysis.points.size() - out.unique_points.size();
-  out.radial_errors.reserve(out.unique_points.size());
-  for (auto [x, y] : out.unique_points) {
-    double error = std::abs(std::hypot(double(x) - cx, double(y) - cy) - r);
-    out.radial_errors.push_back(error);
-    out.maximum_radial_error = std::max(out.maximum_radial_error, error);
-  }
+  out.analysis      = from_c(o.s.analysis);
+  out.unique_points = points_from_c(o.s.unique_points, o.s.unique_count);
+  out.radial_errors.assign(o.s.radial_errors, o.s.radial_errors + o.s.unique_count);
+  out.duplicate_emissions  = o.s.duplicate_emissions;
+  out.maximum_radial_error = o.s.maximum_radial_error;
   return out;
 }
 int midpoint_circle_demo_radius() {
-  return 12;
+  return datamunge_algorithms_midpoint_circle_demo_radius();
 }
 } // namespace datamunge::algorithms

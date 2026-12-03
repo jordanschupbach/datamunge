@@ -5,15 +5,19 @@ import java.util.*;
 import java.util.function.*;
 
 /**
- * One numerically integrated trajectory: t[i] paired with y[i] (the full state vector
- * at that time), in increasing-time order, always including both endpoints. {@code t} and {@code y}
- * are public fields for direct C++ use, but are not exposed to language bindings (a
- * container-typed struct <i>field getter</i> -- even a plain vector&lt;double&gt;, not just a
- * nested vector&lt;vector&lt;double&gt;&gt; -- hits a swig-jse R-backend codegen bug that a
- * same-shaped plain <i>method</i> return does not) -- time_at()/state_at()/size() are the
- * cross-language-safe way to read it.
+ * Owned actual forward trajectory including initial and exact requested final time.
+ * Public vectors are mutable by C++ callers; accessors retain the original
+ * cross-language-friendly shape without promising every binding installation.
+ *
+ * <p><b>Example</b>
+ *
+ * <pre>{@code
+ * dm::ode::ODESolution s;std::print("{}\n",s.size()); // 0
+ * }</pre>
  *
  * <p>C++: {@code datamunge::ode::ODESolution}
+ *
+ * @see ODESolver
  */
 public class ODESolution extends NativeObject {
     /**
@@ -31,60 +35,84 @@ public class ODESolution extends NativeObject {
     @SuppressWarnings("this-escape")
     public ODESolution() {
         super(RAW);
-        Rosetta.construct(this, ODESolution.class, false, 1194);
+        Rosetta.construct(this, ODESolution.class, false, 1449);
     }
 
     /**
-     * C++ {@code datamunge::ode::ODESolution::size}.
+     * Read actual retained time/state sample count.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * dm::ode::ODESolution s;std::print("{}\n",s.size()); // 0
+     * }</pre>
      *
      * <p>C++: {@code std::size_t datamunge::ode::ODESolution::size() const}
      *
-     * @return the result
+     * @return t.size(), without mutation.
+     * @see "time_at"
+     * @see "state_at"
      */
     public long size() {
-        return Rosetta.asLong(Rosetta.call(1187, this));
+        return Rosetta.asLong(Rosetta.call(1442, this));
     }
 
     /**
-     * C++ {@code datamunge::ode::ODESolution::time_at}.
+     * Copy one actual retained sample time, checking its index.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * dm::ode::ODESolution s;s.t={0};std::print("{}\n",s.time_at(0)); // 0
+     * }</pre>
      *
      * <p>C++: {@code double datamunge::ode::ODESolution::time_at(std::size_t index) const}
      *
-     * @param index the C++ argument {@code index}
-     * @return the result
+     * @param index Original retained sample position.
+     * @return Actual time value, without mutation.
+     * @throws NativeError.OutOfRange If index is outside t. (C++ {@code std::out_of_range})
+     * @see "state_at"
      */
     public double timeAt(long index) {
-        return Rosetta.asDouble(Rosetta.call(1188, this, index));
+        return Rosetta.asDouble(Rosetta.call(1443, this, index));
     }
 
     /**
-     * The full state vector at t[index].
+     * Borrow one actual retained full state, checking its index.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * dm::ode::ODESolution s;s.y={{1}};std::print("{}\n",s.state_at(0)); // [1]
+     * }</pre>
      *
      * <p>C++: {@code const std::vector<double> & datamunge::ode::ODESolution::state_at(std::size_t index) const}
      *
-     * @param index the C++ argument {@code index}
-     * @return the result
+     * @param index Original retained sample position.
+     * @return Read-only state reference, valid until this solution is mutated/destroyed.
+     * @throws NativeError.OutOfRange If index is outside y. (C++ {@code std::out_of_range})
+     * @see "time_at"
      */
     public double[] stateAt(long index) {
-        return Rosetta.asDoubles(Rosetta.call(1189, this, index));
+        return Rosetta.asDoubles(Rosetta.call(1444, this, index));
     }
 
     /**
-     * C++ field {@code datamunge::ode::ODESolution::steps_taken}.
+     * Actual accepted complete updates, excluding rejected RK45 trials.
      *
      * @return the value of the C++ field {@code steps_taken}
      */
     public long getStepsTaken() {
-        return Rosetta.asLong(Rosetta.call(1190, this));
+        return Rosetta.asLong(Rosetta.call(1445, this));
     }
 
     /**
-     * Sets: C++ field {@code datamunge::ode::ODESolution::steps_taken}.
+     * Sets: Actual accepted complete updates, excluding rejected RK45 trials.
      *
      * @param value the new value
      */
     public void setStepsTaken(long value) {
-        Rosetta.call(1191, this, value);
+        Rosetta.call(1446, this, value);
     }
 
     /**
@@ -93,7 +121,7 @@ public class ODESolution extends NativeObject {
      * @return the value of the C++ field {@code function_evaluations}
      */
     public long getFunctionEvaluations() {
-        return Rosetta.asLong(Rosetta.call(1192, this));
+        return Rosetta.asLong(Rosetta.call(1447, this));
     }
 
     /**
@@ -102,6 +130,6 @@ public class ODESolution extends NativeObject {
      * @param value the new value
      */
     public void setFunctionEvaluations(long value) {
-        Rosetta.call(1193, this, value);
+        Rosetta.call(1448, this, value);
     }
 }

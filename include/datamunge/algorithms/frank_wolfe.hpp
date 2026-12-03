@@ -19,11 +19,12 @@
 /// can move weight *away* from a bad vertex, which gives linear convergence for strongly
 /// convex objectives over polytopes.
 
+#include <datamunge/algorithms/frank_wolfe.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <limits>
-#include <stdexcept>
 #include <vector>
 
 namespace datamunge::algorithms {
@@ -76,24 +77,91 @@ struct FrankWolfeResult {
     bool                             converged{};   ///< Whether the gap reached `tolerance`.
 };
 
-/// @brief Helpers for `frank_wolfe`.
-namespace detail {
+/// @brief Bridge from the C++ templates to the C kernel (datamunge/algorithms/frank_wolfe.h).
+namespace frank_wolfe_detail {
 
-/// @brief Inner product of two equal-length vectors.
-inline double fw_dot(const std::vector<double>& a, const std::vector<double>& b) {
-    double s = 0;
-    for (std::size_t i = 0; i < a.size(); ++i) s += a[i] * b[i];
-    return s;
+/// @brief The user's callables, borrowed for one run.
+template <class F, class Grad, class Lmo>
+struct Callbacks {
+    F&    f;    ///< Objective.
+    Grad& grad; ///< Gradient.
+    Lmo&  lmo;  ///< Linear minimisation oracle.
+};
+
+/// @brief Copies the first @p n entries of @p v to @p out (zeros past a short @p v).
+template <class V>
+void fill(const V& v, double* out, std::size_t n) {
+    const std::size_t m = std::min<std::size_t>(v.size(), n);
+    for (std::size_t i = 0; i < m; ++i) out[i] = v[i];
+    for (std::size_t i = m; i < n; ++i) out[i] = 0.0;
 }
 
-/// @brief Index of @p atom in @p atoms, or -1.
-inline int fw_find(const std::vector<std::vector<double>>& atoms, const std::vector<double>& atom) {
-    for (std::size_t i = 0; i < atoms.size(); ++i)
-        if (atoms[i] == atom) return static_cast<int>(i);
-    return -1;
+/// @brief C objective trampoline.
+template <class C>
+datamunge_status objective(void* ctx, const double* x, std::size_t n, double* out) {
+    return base::guard([&] { *out = static_cast<double>(static_cast<C*>(ctx)->f(std::vector<double>(x, x + n))); });
 }
 
-} // namespace detail
+/// @brief C gradient trampoline.
+template <class C>
+datamunge_status gradient(void* ctx, const double* x, std::size_t n, double* out) {
+    return base::guard([&] { fill(static_cast<C*>(ctx)->grad(std::vector<double>(x, x + n)), out, n); });
+}
+
+/// @brief C oracle trampoline.
+template <class C>
+datamunge_status oracle(void* ctx, const double* g, std::size_t n, double* out) {
+    return base::guard([&] { fill(static_cast<C*>(ctx)->lmo(std::vector<double>(g, g + n)), out, n); });
+}
+
+/// @brief C options from C++ options.
+inline datamunge_algorithms_FrankWolfeOptions c_options(const FrankWolfeOptions& o) {
+    datamunge_algorithms_FrankWolfeOptions c = datamunge_algorithms_frank_wolfe_default_options();
+    c.max_iter          = o.max_iter;
+    c.tolerance         = o.tolerance;
+    c.variant           = static_cast<datamunge_algorithms_FrankWolfeVariant>(o.variant);
+    c.step              = static_cast<datamunge_algorithms_FrankWolfeStep>(o.step);
+    c.lipschitz         = o.lipschitz;
+    c.line_search_iters = o.line_search_iters;
+    c.record_path       = o.record_path;
+    return c;
+}
+
+/// @brief Rows of a row-major block.
+inline std::vector<std::vector<double>> rows(const double* data, std::size_t count, std::size_t n) {
+    std::vector<std::vector<double>> out;
+    out.reserve(count);
+    for (std::size_t i = 0; i < count; ++i) out.emplace_back(data + i * n, data + (i + 1) * n);
+    return out;
+}
+
+/// @brief Owns a C result for the duration of the conversion.
+struct ResultOwner {
+    datamunge_algorithms_FrankWolfeResult r{}; ///< The C result.
+    ~ResultOwner() { datamunge_algorithms_FrankWolfeResult_free(&r); }
+};
+
+/// @brief The C++ result from a C result.
+inline FrankWolfeResult convert(const datamunge_algorithms_FrankWolfeResult& c) {
+    FrankWolfeResult r;
+    r.x.assign(c.x, c.x + c.n);
+    r.objective.assign(c.objective, c.objective + c.record_count);
+    r.gap.assign(c.gap, c.gap + c.record_count);
+    const auto k = static_cast<std::size_t>(c.iterations);
+    if (k) {
+        r.step_size.assign(c.step_size, c.step_size + k);
+        for (std::size_t i = 0; i < k; ++i) r.moves.push_back(static_cast<FrankWolfeMove>(c.moves[i]));
+        r.active_atoms.assign(c.active_atoms, c.active_atoms + k);
+    }
+    r.path       = rows(c.path, c.path_count, c.n);
+    r.atoms      = rows(c.atoms, c.atom_count, c.n);
+    r.weights.assign(c.weights, c.weights + c.atom_count);
+    r.iterations = c.iterations;
+    r.converged  = c.converged;
+    return r;
+}
+
+} // namespace frank_wolfe_detail
 
 /// @brief Minimise a smooth convex @p f over a compact convex set given by its LMO, starting
 ///        from a convex combination of known points of the set.
@@ -112,157 +180,24 @@ inline int fw_find(const std::vector<std::vector<double>>& atoms, const std::vec
 /// @throws std::invalid_argument If @p atoms is empty or does not match @p weights, if a
 ///         Standard step is asked for with away or pairwise moves, or ShortStep without a
 ///         positive `lipschitz`.
+/// @throws std::logic_error If no active vertex can be chosen for an away or pairwise move
+///         (every gradient product is NaN).
+/// Exceptions thrown by @p f, @p grad or @p lmo propagate unchanged.
 template <class F, class Grad, class Lmo>
 FrankWolfeResult frank_wolfe(F f, Grad grad, Lmo lmo, std::vector<std::vector<double>> atoms,
                              std::vector<double> weights, const FrankWolfeOptions& options) {
-    if (atoms.empty() || atoms.size() != weights.size())
-        throw std::invalid_argument("frank_wolfe: need as many weights as starting atoms");
-    if (options.step == FrankWolfeStep::Standard && options.variant != FrankWolfeVariant::Vanilla)
-        throw std::invalid_argument("frank_wolfe: away-step and pairwise variants need ShortStep or LineSearch");
-    if (options.step == FrankWolfeStep::ShortStep && !(options.lipschitz > 0))
-        throw std::invalid_argument("frank_wolfe: ShortStep needs a positive lipschitz constant");
-
-    FrankWolfeResult  res;
-    const std::size_t n = atoms.front().size();
-    res.x.assign(n, 0.0);
-    for (std::size_t a = 0; a < atoms.size(); ++a)
-        for (std::size_t i = 0; i < n; ++i) res.x[i] += weights[a] * atoms[a][i];
-    res.atoms   = std::move(atoms);
-    res.weights = std::move(weights);
-    if (options.record_path) res.path.push_back(res.x);
-
-    for (int k = 0;; ++k) {
-        res.objective.push_back(f(res.x));
-        const std::vector<double> g = grad(res.x);
-        const std::vector<double> s = lmo(g);
-        std::vector<double>       d_fw(n);
-        for (std::size_t i = 0; i < n; ++i) d_fw[i] = s[i] - res.x[i];
-        const double gap = -detail::fw_dot(g, d_fw);
-        res.gap.push_back(gap);
-        if (gap <= options.tolerance) {
-            res.converged = true;
-            break;
-        }
-        if (k >= options.max_iter) break;
-
-        // Worst active vertex (largest <g, v>) for away and pairwise moves.
-        int away = -1;
-        if (options.variant != FrankWolfeVariant::Vanilla) {
-            double worst = -std::numeric_limits<double>::infinity();
-            for (std::size_t a = 0; a < res.atoms.size(); ++a) {
-                const double v = detail::fw_dot(g, res.atoms[a]);
-                if (v > worst) worst = v, away = static_cast<int>(a);
-            }
-        }
-
-        std::vector<double> d = d_fw;
-        double              gamma_max = 1.0;
-        FrankWolfeMove      move      = FrankWolfeMove::Forward;
-        if (options.variant == FrankWolfeVariant::AwayStep) {
-            const double alpha = res.weights[away];
-            std::vector<double> d_a(n);
-            for (std::size_t i = 0; i < n; ++i) d_a[i] = res.x[i] - res.atoms[away][i];
-            if (-detail::fw_dot(g, d_a) > gap && alpha < 1.0) {
-                d         = std::move(d_a);
-                gamma_max = alpha / (1.0 - alpha);
-                move      = FrankWolfeMove::Away;
-            }
-        } else if (options.variant == FrankWolfeVariant::Pairwise) {
-            for (std::size_t i = 0; i < n; ++i) d[i] = s[i] - res.atoms[away][i];
-            gamma_max = res.weights[away];
-            move      = FrankWolfeMove::Pairwise;
-        }
-
-        double gamma = 0;
-        if (options.step == FrankWolfeStep::Standard) {
-            gamma = 2.0 / (k + 2.0);
-        } else {
-            const double slope = -detail::fw_dot(g, d), dd = detail::fw_dot(d, d);
-            if (dd > 0 && slope > 0) {
-                if (options.step == FrankWolfeStep::ShortStep) {
-                    gamma = std::min(gamma_max, slope / (options.lipschitz * dd));
-                } else {
-                    // Root of the slope phi'(t) = <grad f(x + t d), d> by the Illinois variant of
-                    // regula falsi, kept inside a bracket. Unlike comparing f values, this
-                    // resolves t to machine precision, in a handful of gradient calls.
-                    const auto slope_at = [&](double t) {
-                        std::vector<double> y(n);
-                        for (std::size_t i = 0; i < n; ++i) y[i] = res.x[i] + t * d[i];
-                        return detail::fw_dot(grad(y), d);
-                    };
-                    double s_hi = slope_at(gamma_max);
-                    if (s_hi <= 0) {
-                        gamma = gamma_max; // still descending at the end: full step, a vertex may drop
-                    } else {
-                        double lo = 0, hi = gamma_max, s_lo = -slope; // phi'(0) = -slope < 0
-                        int    side = 0;
-                        gamma       = hi;
-                        for (int it = 0; it < options.line_search_iters; ++it) {
-                            double t = (lo * s_hi - hi * s_lo) / (s_hi - s_lo);
-                            if (!(t > lo && t < hi)) t = (lo + hi) / 2;
-                            const double st = slope_at(t);
-                            const bool   still = t == gamma;
-                            gamma              = t;
-                            // Stop once the slope is negligible against the starting slope, or t stalls.
-                            if (std::abs(st) <= 1e-13 * slope || still ||
-                                hi - lo <= 4 * std::numeric_limits<double>::epsilon() * gamma_max)
-                                break;
-                            if (st < 0) {
-                                lo = t, s_lo = st;
-                                if (side == -1) s_hi /= 2;
-                                side = -1;
-                            } else {
-                                hi = t, s_hi = st;
-                                if (side == 1) s_lo /= 2;
-                                side = 1;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Move x and the convex weights of the active atoms.
-        for (std::size_t i = 0; i < n; ++i) res.x[i] += gamma * d[i];
-        const auto add_to = [&](const std::vector<double>& atom, double w) {
-            const int j = detail::fw_find(res.atoms, atom);
-            if (j >= 0) res.weights[j] += w;
-            else res.atoms.push_back(atom), res.weights.push_back(w);
-        };
-        const auto drop = [&](int j) {
-            res.atoms.erase(res.atoms.begin() + j);
-            res.weights.erase(res.weights.begin() + j);
-        };
-        if (move == FrankWolfeMove::Forward) {
-            if (gamma >= 1.0) {
-                res.atoms   = {s};
-                res.weights = {1.0};
-            } else {
-                for (double& w : res.weights) w *= 1.0 - gamma;
-                add_to(s, gamma);
-            }
-        } else if (move == FrankWolfeMove::Away) {
-            for (double& w : res.weights) w *= 1.0 + gamma;
-            res.weights[away] -= gamma;
-            if (gamma >= gamma_max) {
-                drop(away);
-                move = FrankWolfeMove::Drop;
-            }
-        } else {
-            res.weights[away] -= gamma;
-            add_to(s, gamma);
-            if (gamma >= gamma_max) {
-                drop(away); // add_to appends, so index away is unchanged
-                move = FrankWolfeMove::Drop;
-            }
-        }
-        res.step_size.push_back(gamma);
-        res.moves.push_back(move);
-        res.active_atoms.push_back(static_cast<int>(res.atoms.size()));
-        if (options.record_path) res.path.push_back(res.x);
-        ++res.iterations;
-    }
-    return res;
+    namespace d = frank_wolfe_detail;
+    using C     = d::Callbacks<F, Grad, Lmo>;
+    C                   callbacks{f, grad, lmo};
+    const std::size_t   n = atoms.empty() ? 0 : atoms.front().size();
+    std::vector<double> flat(atoms.size() * n);
+    for (std::size_t a = 0; a < atoms.size(); ++a) d::fill(atoms[a], flat.data() + a * n, n);
+    const auto     c = d::c_options(options);
+    d::ResultOwner o;
+    base::check(datamunge_algorithms_frank_wolfe(&d::objective<C>, &d::gradient<C>, &d::oracle<C>, &callbacks,
+                                                 flat.data(), atoms.size(), n, weights.data(), weights.size(), &c,
+                                                 &o.r));
+    return d::convert(o.r);
 }
 
 /// @brief Minimise a smooth convex @p f over a compact convex set given by its LMO, from the
@@ -300,11 +235,8 @@ FrankWolfeResult frank_wolfe(F f, Grad grad, Lmo lmo, std::vector<double> x0, in
 /// @param g Gradient.
 /// @return The minimising vertex.
 inline std::vector<double> simplex_lmo(const std::vector<double>& g) {
-    std::size_t best = 0;
-    for (std::size_t i = 1; i < g.size(); ++i)
-        if (g[i] < g[best]) best = i;
-    std::vector<double> s(g.size(), 0.0);
-    if (!g.empty()) s[best] = 1.0;
+    std::vector<double> s(g.size());
+    datamunge_algorithms_simplex_lmo(g.data(), g.size(), s.data());
     return s;
 }
 
@@ -314,11 +246,8 @@ inline std::vector<double> simplex_lmo(const std::vector<double>& g) {
 /// @param radius Ball radius \f$r\f$.
 /// @return The minimising vertex.
 inline std::vector<double> l1_ball_lmo(const std::vector<double>& g, double radius) {
-    std::size_t best = 0;
-    for (std::size_t i = 1; i < g.size(); ++i)
-        if (std::abs(g[i]) > std::abs(g[best])) best = i;
-    std::vector<double> s(g.size(), 0.0);
-    if (!g.empty()) s[best] = g[best] > 0 ? -radius : radius;
+    std::vector<double> s(g.size());
+    datamunge_algorithms_l1_ball_lmo(g.data(), g.size(), radius, s.data());
     return s;
 }
 
@@ -329,13 +258,11 @@ inline std::vector<double> l1_ball_lmo(const std::vector<double>& g, double radi
 /// @return The minimising vertex.
 /// @throws std::invalid_argument If @p vertices is empty.
 inline std::vector<double> vertex_lmo(const std::vector<double>& g, const std::vector<std::vector<double>>& vertices) {
-    if (vertices.empty()) throw std::invalid_argument("vertex_lmo: no vertices");
+    std::vector<const double*> rows;
+    rows.reserve(vertices.size());
+    for (const auto& v : vertices) rows.push_back(v.data());
     std::size_t best = 0;
-    double      bv   = detail::fw_dot(g, vertices[0]);
-    for (std::size_t i = 1; i < vertices.size(); ++i) {
-        const double v = detail::fw_dot(g, vertices[i]);
-        if (v < bv) bv = v, best = i;
-    }
+    base::check(datamunge_algorithms_vertex_lmo(g.data(), g.size(), rows.data(), rows.size(), &best));
     return vertices[best];
 }
 

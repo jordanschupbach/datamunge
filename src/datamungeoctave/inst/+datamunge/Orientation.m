@@ -1,5 +1,9 @@
 classdef Orientation
-  % Orientation  C++ enumeration datamunge::geometry::Orientation.
+  % Orientation  Exact orientation of three stored finite binary64 points.
+  %
+  %   Example:
+  %     const auto value=dm::geometry::Orientation::Collinear;
+  %     std::print("{}\n",static_cast<int>(value)); // 0
   %
   %   Constants (numbers; functions also accept the names as char rows):
   %     datamunge.Orientation.Collinear = 0

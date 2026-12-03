@@ -1897,6 +1897,8 @@ template<> struct Bound<datamunge::optim::Nadam> : std::true_type {};
 template<> struct Bound<datamunge::optim::NewtonOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::Newton> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTemperingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::SwapAttempt> : std::true_type {};
+template<> struct Bound<datamunge::optim::TemperingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTempering> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSOOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSO> : std::true_type {};
@@ -1909,6 +1911,7 @@ template<> struct Bound<datamunge::optim::RMSProp> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGDOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGD> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::AnnealingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealing> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGAOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGA> : std::true_type {};
@@ -1928,6 +1931,7 @@ template<> struct Bound<datamunge::stats::ARIMAOptions> : std::true_type {};
 template<> struct Bound<datamunge::stats::ARIMA> : std::true_type {};
 template<> struct Bound<datamunge::stats::KendallTau> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothingOptions> : std::true_type {};
+template<> struct Bound<datamunge::stats::ExponentialSmoothingComponents> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothing> : std::true_type {};
 template<> struct Bound<datamunge::stats::ProportionDifferenceInterval> : std::true_type {};
 template<> struct Bound<datamunge::stats::RiskRatioInterval> : std::true_type {};
@@ -5591,6 +5595,109 @@ void rosetta_prolog_3581(rosetta_lisp::Call&);
 void rosetta_prolog_3582(rosetta_lisp::Call&);
 void rosetta_prolog_3583(rosetta_lisp::Call&);
 void rosetta_prolog_3584(rosetta_lisp::Call&);
+void rosetta_prolog_3585(rosetta_lisp::Call&);
+void rosetta_prolog_3586(rosetta_lisp::Call&);
+void rosetta_prolog_3587(rosetta_lisp::Call&);
+void rosetta_prolog_3588(rosetta_lisp::Call&);
+void rosetta_prolog_3589(rosetta_lisp::Call&);
+void rosetta_prolog_3590(rosetta_lisp::Call&);
+void rosetta_prolog_3591(rosetta_lisp::Call&);
+void rosetta_prolog_3592(rosetta_lisp::Call&);
+void rosetta_prolog_3593(rosetta_lisp::Call&);
+void rosetta_prolog_3594(rosetta_lisp::Call&);
+void rosetta_prolog_3595(rosetta_lisp::Call&);
+void rosetta_prolog_3596(rosetta_lisp::Call&);
+void rosetta_prolog_3597(rosetta_lisp::Call&);
+void rosetta_prolog_3598(rosetta_lisp::Call&);
+void rosetta_prolog_3599(rosetta_lisp::Call&);
+void rosetta_prolog_3600(rosetta_lisp::Call&);
+void rosetta_prolog_3601(rosetta_lisp::Call&);
+void rosetta_prolog_3602(rosetta_lisp::Call&);
+void rosetta_prolog_3603(rosetta_lisp::Call&);
+void rosetta_prolog_3604(rosetta_lisp::Call&);
+void rosetta_prolog_3605(rosetta_lisp::Call&);
+void rosetta_prolog_3606(rosetta_lisp::Call&);
+void rosetta_prolog_3607(rosetta_lisp::Call&);
+void rosetta_prolog_3608(rosetta_lisp::Call&);
+void rosetta_prolog_3609(rosetta_lisp::Call&);
+void rosetta_prolog_3610(rosetta_lisp::Call&);
+void rosetta_prolog_3611(rosetta_lisp::Call&);
+void rosetta_prolog_3612(rosetta_lisp::Call&);
+void rosetta_prolog_3613(rosetta_lisp::Call&);
+void rosetta_prolog_3614(rosetta_lisp::Call&);
+void rosetta_prolog_3615(rosetta_lisp::Call&);
+void rosetta_prolog_3616(rosetta_lisp::Call&);
+void rosetta_prolog_3617(rosetta_lisp::Call&);
+void rosetta_prolog_3618(rosetta_lisp::Call&);
+void rosetta_prolog_3619(rosetta_lisp::Call&);
+void rosetta_prolog_3620(rosetta_lisp::Call&);
+void rosetta_prolog_3621(rosetta_lisp::Call&);
+void rosetta_prolog_3622(rosetta_lisp::Call&);
+void rosetta_prolog_3623(rosetta_lisp::Call&);
+void rosetta_prolog_3624(rosetta_lisp::Call&);
+void rosetta_prolog_3625(rosetta_lisp::Call&);
+void rosetta_prolog_3626(rosetta_lisp::Call&);
+void rosetta_prolog_3627(rosetta_lisp::Call&);
+void rosetta_prolog_3628(rosetta_lisp::Call&);
+void rosetta_prolog_3629(rosetta_lisp::Call&);
+void rosetta_prolog_3630(rosetta_lisp::Call&);
+void rosetta_prolog_3631(rosetta_lisp::Call&);
+void rosetta_prolog_3632(rosetta_lisp::Call&);
+void rosetta_prolog_3633(rosetta_lisp::Call&);
+void rosetta_prolog_3634(rosetta_lisp::Call&);
+void rosetta_prolog_3635(rosetta_lisp::Call&);
+void rosetta_prolog_3636(rosetta_lisp::Call&);
+void rosetta_prolog_3637(rosetta_lisp::Call&);
+void rosetta_prolog_3638(rosetta_lisp::Call&);
+void rosetta_prolog_3639(rosetta_lisp::Call&);
+void rosetta_prolog_3640(rosetta_lisp::Call&);
+void rosetta_prolog_3641(rosetta_lisp::Call&);
+void rosetta_prolog_3642(rosetta_lisp::Call&);
+void rosetta_prolog_3643(rosetta_lisp::Call&);
+void rosetta_prolog_3644(rosetta_lisp::Call&);
+void rosetta_prolog_3645(rosetta_lisp::Call&);
+void rosetta_prolog_3646(rosetta_lisp::Call&);
+void rosetta_prolog_3647(rosetta_lisp::Call&);
+void rosetta_prolog_3648(rosetta_lisp::Call&);
+void rosetta_prolog_3649(rosetta_lisp::Call&);
+void rosetta_prolog_3650(rosetta_lisp::Call&);
+void rosetta_prolog_3651(rosetta_lisp::Call&);
+void rosetta_prolog_3652(rosetta_lisp::Call&);
+void rosetta_prolog_3653(rosetta_lisp::Call&);
+void rosetta_prolog_3654(rosetta_lisp::Call&);
+void rosetta_prolog_3655(rosetta_lisp::Call&);
+void rosetta_prolog_3656(rosetta_lisp::Call&);
+void rosetta_prolog_3657(rosetta_lisp::Call&);
+void rosetta_prolog_3658(rosetta_lisp::Call&);
+void rosetta_prolog_3659(rosetta_lisp::Call&);
+void rosetta_prolog_3660(rosetta_lisp::Call&);
+void rosetta_prolog_3661(rosetta_lisp::Call&);
+void rosetta_prolog_3662(rosetta_lisp::Call&);
+void rosetta_prolog_3663(rosetta_lisp::Call&);
+void rosetta_prolog_3664(rosetta_lisp::Call&);
+void rosetta_prolog_3665(rosetta_lisp::Call&);
+void rosetta_prolog_3666(rosetta_lisp::Call&);
+void rosetta_prolog_3667(rosetta_lisp::Call&);
+void rosetta_prolog_3668(rosetta_lisp::Call&);
+void rosetta_prolog_3669(rosetta_lisp::Call&);
+void rosetta_prolog_3670(rosetta_lisp::Call&);
+void rosetta_prolog_3671(rosetta_lisp::Call&);
+void rosetta_prolog_3672(rosetta_lisp::Call&);
+void rosetta_prolog_3673(rosetta_lisp::Call&);
+void rosetta_prolog_3674(rosetta_lisp::Call&);
+void rosetta_prolog_3675(rosetta_lisp::Call&);
+void rosetta_prolog_3676(rosetta_lisp::Call&);
+void rosetta_prolog_3677(rosetta_lisp::Call&);
+void rosetta_prolog_3678(rosetta_lisp::Call&);
+void rosetta_prolog_3679(rosetta_lisp::Call&);
+void rosetta_prolog_3680(rosetta_lisp::Call&);
+void rosetta_prolog_3681(rosetta_lisp::Call&);
+void rosetta_prolog_3682(rosetta_lisp::Call&);
+void rosetta_prolog_3683(rosetta_lisp::Call&);
+void rosetta_prolog_3684(rosetta_lisp::Call&);
+void rosetta_prolog_3685(rosetta_lisp::Call&);
+void rosetta_prolog_3686(rosetta_lisp::Call&);
+void rosetta_prolog_3687(rosetta_lisp::Call&);
 const rosetta_lisp::Function table[] = {rosetta_lisp::call_native,
     rosetta_prolog_1,
     rosetta_prolog_2,
@@ -9175,7 +9282,110 @@ const rosetta_lisp::Function table[] = {rosetta_lisp::call_native,
     rosetta_prolog_3581,
     rosetta_prolog_3582,
     rosetta_prolog_3583,
-    rosetta_prolog_3584};
+    rosetta_prolog_3584,
+    rosetta_prolog_3585,
+    rosetta_prolog_3586,
+    rosetta_prolog_3587,
+    rosetta_prolog_3588,
+    rosetta_prolog_3589,
+    rosetta_prolog_3590,
+    rosetta_prolog_3591,
+    rosetta_prolog_3592,
+    rosetta_prolog_3593,
+    rosetta_prolog_3594,
+    rosetta_prolog_3595,
+    rosetta_prolog_3596,
+    rosetta_prolog_3597,
+    rosetta_prolog_3598,
+    rosetta_prolog_3599,
+    rosetta_prolog_3600,
+    rosetta_prolog_3601,
+    rosetta_prolog_3602,
+    rosetta_prolog_3603,
+    rosetta_prolog_3604,
+    rosetta_prolog_3605,
+    rosetta_prolog_3606,
+    rosetta_prolog_3607,
+    rosetta_prolog_3608,
+    rosetta_prolog_3609,
+    rosetta_prolog_3610,
+    rosetta_prolog_3611,
+    rosetta_prolog_3612,
+    rosetta_prolog_3613,
+    rosetta_prolog_3614,
+    rosetta_prolog_3615,
+    rosetta_prolog_3616,
+    rosetta_prolog_3617,
+    rosetta_prolog_3618,
+    rosetta_prolog_3619,
+    rosetta_prolog_3620,
+    rosetta_prolog_3621,
+    rosetta_prolog_3622,
+    rosetta_prolog_3623,
+    rosetta_prolog_3624,
+    rosetta_prolog_3625,
+    rosetta_prolog_3626,
+    rosetta_prolog_3627,
+    rosetta_prolog_3628,
+    rosetta_prolog_3629,
+    rosetta_prolog_3630,
+    rosetta_prolog_3631,
+    rosetta_prolog_3632,
+    rosetta_prolog_3633,
+    rosetta_prolog_3634,
+    rosetta_prolog_3635,
+    rosetta_prolog_3636,
+    rosetta_prolog_3637,
+    rosetta_prolog_3638,
+    rosetta_prolog_3639,
+    rosetta_prolog_3640,
+    rosetta_prolog_3641,
+    rosetta_prolog_3642,
+    rosetta_prolog_3643,
+    rosetta_prolog_3644,
+    rosetta_prolog_3645,
+    rosetta_prolog_3646,
+    rosetta_prolog_3647,
+    rosetta_prolog_3648,
+    rosetta_prolog_3649,
+    rosetta_prolog_3650,
+    rosetta_prolog_3651,
+    rosetta_prolog_3652,
+    rosetta_prolog_3653,
+    rosetta_prolog_3654,
+    rosetta_prolog_3655,
+    rosetta_prolog_3656,
+    rosetta_prolog_3657,
+    rosetta_prolog_3658,
+    rosetta_prolog_3659,
+    rosetta_prolog_3660,
+    rosetta_prolog_3661,
+    rosetta_prolog_3662,
+    rosetta_prolog_3663,
+    rosetta_prolog_3664,
+    rosetta_prolog_3665,
+    rosetta_prolog_3666,
+    rosetta_prolog_3667,
+    rosetta_prolog_3668,
+    rosetta_prolog_3669,
+    rosetta_prolog_3670,
+    rosetta_prolog_3671,
+    rosetta_prolog_3672,
+    rosetta_prolog_3673,
+    rosetta_prolog_3674,
+    rosetta_prolog_3675,
+    rosetta_prolog_3676,
+    rosetta_prolog_3677,
+    rosetta_prolog_3678,
+    rosetta_prolog_3679,
+    rosetta_prolog_3680,
+    rosetta_prolog_3681,
+    rosetta_prolog_3682,
+    rosetta_prolog_3683,
+    rosetta_prolog_3684,
+    rosetta_prolog_3685,
+    rosetta_prolog_3686,
+    rosetta_prolog_3687};
 } // namespace ROSETTA_LISP_MODULE
 #if defined(_WIN32)
 #define ROSETTA_CABI_EXPORT extern "C" __declspec(dllexport)
@@ -9396,107 +9606,111 @@ ROSETTA_CABI_EXPORT int rosetta_datamunge_init(int version, ROSETTA_LISP_MODULE:
         rosetta_lisp::register_type<datamunge::optim::NewtonOptions>("newton_options", 190);
         rosetta_lisp::register_type<datamunge::optim::Newton>("newton", 191);
         rosetta_lisp::register_type<datamunge::optim::ParallelTemperingOptions>("parallel_tempering_options", 192);
-        rosetta_lisp::register_type<datamunge::optim::ParallelTempering>("parallel_tempering", 193);
-        rosetta_lisp::register_type<datamunge::optim::PSOOptions>("pso_options", 194);
-        rosetta_lisp::register_type<datamunge::optim::PSO>("pso", 195);
-        rosetta_lisp::register_type<datamunge::optim::ProximalGradientOptions>("proximal_gradient_options", 196);
-        rosetta_lisp::register_type<datamunge::optim::ProximalGradient>("proximal_gradient", 197);
-        rosetta_lisp::register_type<datamunge::optim::RandomizedBlockCoordinateDescentOptions>("randomized_block_coordinate_descent_options", 198);
-        rosetta_lisp::register_type<datamunge::optim::RandomizedBlockCoordinateDescent>("randomized_block_coordinate_descent", 199);
-        rosetta_lisp::register_type<datamunge::optim::RMSPropOptions>("rms_prop_options", 200);
-        rosetta_lisp::register_type<datamunge::optim::RMSProp>("rms_prop", 201);
-        rosetta_lisp::register_type<datamunge::optim::SGDOptions>("sgd_options", 202);
-        rosetta_lisp::register_type<datamunge::optim::SGD>("sgd", 203);
-        rosetta_lisp::register_type<datamunge::optim::SimulatedAnnealingOptions>("simulated_annealing_options", 204);
-        rosetta_lisp::register_type<datamunge::optim::SimulatedAnnealing>("simulated_annealing", 205);
-        rosetta_lisp::register_type<datamunge::optim::SAGAOptions>("saga_options", 206);
-        rosetta_lisp::register_type<datamunge::optim::SAGA>("saga", 207);
-        rosetta_lisp::register_type<datamunge::optim::SVRGOptions>("svrg_options", 208);
-        rosetta_lisp::register_type<datamunge::optim::SVRG>("svrg", 209);
-        rosetta_lisp::register_type<datamunge::optim::SQPOptions>("sqp_options", 210);
-        rosetta_lisp::register_type<datamunge::optim::SQP>("sqp", 211);
-        rosetta_lisp::register_type<datamunge::optim::TrustRegionNewtonOptions>("trust_region_newton_options", 212);
-        rosetta_lisp::register_type<datamunge::optim::TrustRegionNewton>("trust_region_newton", 213);
-        rosetta_lisp::register_type<datamunge::optim::WhaleOptimizationOptions>("whale_optimization_options", 214);
-        rosetta_lisp::register_type<datamunge::optim::WhaleOptimization>("whale_optimization", 215);
-        rosetta_lisp::register_type<datamunge::stats::HypothesisTestResult>("hypothesis_test_result", 216);
-        rosetta_lisp::register_type<datamunge::fda::BSplineBasis>("b_spline_basis", 217);
-        rosetta_lisp::register_type<datamunge::stats::GamesHowellComparison>("games_howell_comparison", 218);
-        rosetta_lisp::register_type<datamunge::stats::DunnComparison>("dunn_comparison", 219);
-        rosetta_lisp::register_type<datamunge::stats::ARIMAOptions>("arima_options", 220);
-        rosetta_lisp::register_type<datamunge::stats::ARIMA>("arima", 221);
-        rosetta_lisp::register_type<datamunge::stats::KendallTau>("kendall_tau", 222);
-        rosetta_lisp::register_type<datamunge::stats::ExponentialSmoothingOptions>("exponential_smoothing_options", 223);
-        rosetta_lisp::register_type<datamunge::stats::ExponentialSmoothing>("exponential_smoothing", 224);
-        rosetta_lisp::register_type<datamunge::stats::ProportionDifferenceInterval>("proportion_difference_interval", 225);
-        rosetta_lisp::register_type<datamunge::stats::RiskRatioInterval>("risk_ratio_interval", 226);
-        rosetta_lisp::register_type<datamunge::stats::PoissonRateInterval>("poisson_rate_interval", 227);
-        rosetta_lisp::register_type<datamunge::Bspline>("bspline", 228);
-        rosetta_lisp::register_type<datamunge::BSplineRegression>("b_spline_regression", 229);
-        rosetta_lisp::register_type<datamunge::PSplineRegression>("p_spline_regression", 230);
-        rosetta_lisp::register_type<datamunge::DataFrame>("data_frame", 231);
-        rosetta_lisp::register_type<datamunge::CsvReader>("csv_reader", 232);
-        rosetta_lisp::register_type<datamunge::ShapeLayer>("shape_layer", 233);
-        rosetta_lisp::register_type<datamunge::GGPlot>("gg_plot", 234);
-        rosetta_lisp::register_type<datamunge::Splom>("splom", 235);
-        rosetta_lisp::register_type<datamunge::LM>("lm", 236);
-        rosetta_lisp::register_type<datamunge::LMM>("lmm", 237);
-        rosetta_lisp::register_type<datamunge::GLMM>("glmm", 238);
-        rosetta_lisp::register_type<datamunge::INLAMixedModel>("inla_mixed_model", 239);
-        rosetta_lisp::register_type<datamunge::LDA>("lda", 240);
-        rosetta_lisp::register_type<datamunge::SVM>("svm", 241);
-        rosetta_lisp::register_type<datamunge::DecisionTreeClassifier>("decision_tree_classifier", 242);
-        rosetta_lisp::register_type<datamunge::DecisionTreeRegressor>("decision_tree_regressor", 243);
-        rosetta_lisp::register_type<datamunge::RandomForestClassifier>("random_forest_classifier", 244);
-        rosetta_lisp::register_type<datamunge::RandomForestRegressor>("random_forest_regressor", 245);
-        rosetta_lisp::register_type<datamunge::ElasticNet>("elastic_net", 246);
-        rosetta_lisp::register_type<datamunge::Ridge>("ridge", 247);
-        rosetta_lisp::register_type<datamunge::Lasso>("lasso", 248);
-        rosetta_lisp::register_type<datamunge::KNNClassifier>("knn_classifier", 249);
-        rosetta_lisp::register_type<datamunge::KNNRegressor>("knn_regressor", 250);
-        rosetta_lisp::register_type<datamunge::KMeans>("k_means", 251);
-        rosetta_lisp::register_type<datamunge::PCA>("pca", 252);
-        rosetta_lisp::register_type<datamunge::MDS>("mds", 253);
-        rosetta_lisp::register_type<datamunge::Isomap>("isomap", 254);
-        rosetta_lisp::register_type<datamunge::LLE>("lle", 255);
-        rosetta_lisp::register_type<datamunge::TSNE>("tsne", 256);
-        rosetta_lisp::register_type<datamunge::LaplacianEigenmaps>("laplacian_eigenmaps", 257);
-        rosetta_lisp::register_type<datamunge::DiffusionMaps>("diffusion_maps", 258);
-        rosetta_lisp::register_type<datamunge::KernelPCA>("kernel_pca", 259);
-        rosetta_lisp::register_type<datamunge::SammonMapping>("sammon_mapping", 260);
-        rosetta_lisp::register_type<datamunge::UMAP>("umap", 261);
-        rosetta_lisp::register_type<datamunge::AgglomerativeClustering>("agglomerative_clustering", 262);
-        rosetta_lisp::register_type<datamunge::DBSCAN>("dbscan", 263);
-        rosetta_lisp::register_type<datamunge::GBMClassifier>("gbm_classifier", 264);
-        rosetta_lisp::register_type<datamunge::GBMRegressor>("gbm_regressor", 265);
-        rosetta_lisp::register_type<datamunge::XGBoostClassifier>("xg_boost_classifier", 266);
-        rosetta_lisp::register_type<datamunge::XGBoostRegressor>("xg_boost_regressor", 267);
-        rosetta_lisp::register_type<datamunge::KernelRegression>("kernel_regression", 268);
-        rosetta_lisp::register_type<datamunge::GaussianProcessRegression>("gaussian_process_regression", 269);
-        rosetta_lisp::register_type<datamunge::NaiveBayesClassifier>("naive_bayes_classifier", 270);
-        rosetta_lisp::register_type<datamunge::GLM>("glm", 271);
-        rosetta_lisp::register_type<datamunge::Tensor>("tensor", 272);
-        rosetta_lisp::register_type<datamunge::Dual>("dual", 273);
-        rosetta_lisp::register_type<datamunge::HyperDual>("hyper_dual", 274);
-        rosetta_lisp::register_type<datamunge::Var>("var", 275);
-        rosetta_lisp::register_type<datamunge::Tape>("tape", 276);
-        rosetta_lisp::register_type<datamunge::MLPClassifierSearch>("mlp_classifier_search", 277);
-        rosetta_lisp::register_type<datamunge::cad::Solid>("cad_solid", 278);
-        rosetta_lisp::register_type<datamunge::cad::View>("cad_scene", 279);
-        rosetta_lisp::register_type<datamunge::fda::SplineSolveOptions>("spline_solve_options", 280);
-        rosetta_lisp::register_type<datamunge::fda::BSplineRefinement>("b_spline_refinement", 281);
-        rosetta_lisp::register_type<datamunge::fda::TensorBSpline>("tensor_b_spline", 282);
-        rosetta_lisp::register_type<datamunge::fda::detail::OrthantCellTree>("orthant_cell_tree", 283);
-        rosetta_lisp::register_type<datamunge::fda::detail::AxisRefinement>("axis_refinement", 284);
-        rosetta_lisp::register_type<datamunge::fda::HierarchicalBSpline>("hierarchical_b_spline", 285);
-        rosetta_lisp::register_type<datamunge::fda::TruncatedHierarchicalBSpline>("truncated_hierarchical_b_spline", 286);
-        rosetta_lisp::register_type<datamunge::nn::NnTensor>("nn_tensor", 287);
-        rosetta_lisp::register_type<datamunge::nn::NnModel>("nn_model", 288);
-        rosetta_lisp::register_type<datamunge::sim::TaskOutput>("task_output", 289);
-        rosetta_lisp::register_type<datamunge::sim::TaskBatch>("task_batch", 290);
-        rosetta_lisp::register_type<datamunge::dstruct::DirectedGraph<std::string>>("directed_graph", 291);
-        rosetta_lisp::register_type<datamunge::dstruct::UndirectedGraph<std::string>>("undirected_graph", 292);
-        rosetta_lisp::register_type<datamunge::dstruct::WeightedGraph<std::string, double>>("weighted_graph", 293);
+        rosetta_lisp::register_type<datamunge::optim::SwapAttempt>("swap_attempt", 193);
+        rosetta_lisp::register_type<datamunge::optim::TemperingHistory>("tempering_history", 194);
+        rosetta_lisp::register_type<datamunge::optim::ParallelTempering>("parallel_tempering", 195);
+        rosetta_lisp::register_type<datamunge::optim::PSOOptions>("pso_options", 196);
+        rosetta_lisp::register_type<datamunge::optim::PSO>("pso", 197);
+        rosetta_lisp::register_type<datamunge::optim::ProximalGradientOptions>("proximal_gradient_options", 198);
+        rosetta_lisp::register_type<datamunge::optim::ProximalGradient>("proximal_gradient", 199);
+        rosetta_lisp::register_type<datamunge::optim::RandomizedBlockCoordinateDescentOptions>("randomized_block_coordinate_descent_options", 200);
+        rosetta_lisp::register_type<datamunge::optim::RandomizedBlockCoordinateDescent>("randomized_block_coordinate_descent", 201);
+        rosetta_lisp::register_type<datamunge::optim::RMSPropOptions>("rms_prop_options", 202);
+        rosetta_lisp::register_type<datamunge::optim::RMSProp>("rms_prop", 203);
+        rosetta_lisp::register_type<datamunge::optim::SGDOptions>("sgd_options", 204);
+        rosetta_lisp::register_type<datamunge::optim::SGD>("sgd", 205);
+        rosetta_lisp::register_type<datamunge::optim::SimulatedAnnealingOptions>("simulated_annealing_options", 206);
+        rosetta_lisp::register_type<datamunge::optim::AnnealingHistory>("annealing_history", 207);
+        rosetta_lisp::register_type<datamunge::optim::SimulatedAnnealing>("simulated_annealing", 208);
+        rosetta_lisp::register_type<datamunge::optim::SAGAOptions>("saga_options", 209);
+        rosetta_lisp::register_type<datamunge::optim::SAGA>("saga", 210);
+        rosetta_lisp::register_type<datamunge::optim::SVRGOptions>("svrg_options", 211);
+        rosetta_lisp::register_type<datamunge::optim::SVRG>("svrg", 212);
+        rosetta_lisp::register_type<datamunge::optim::SQPOptions>("sqp_options", 213);
+        rosetta_lisp::register_type<datamunge::optim::SQP>("sqp", 214);
+        rosetta_lisp::register_type<datamunge::optim::TrustRegionNewtonOptions>("trust_region_newton_options", 215);
+        rosetta_lisp::register_type<datamunge::optim::TrustRegionNewton>("trust_region_newton", 216);
+        rosetta_lisp::register_type<datamunge::optim::WhaleOptimizationOptions>("whale_optimization_options", 217);
+        rosetta_lisp::register_type<datamunge::optim::WhaleOptimization>("whale_optimization", 218);
+        rosetta_lisp::register_type<datamunge::stats::HypothesisTestResult>("hypothesis_test_result", 219);
+        rosetta_lisp::register_type<datamunge::fda::BSplineBasis>("b_spline_basis", 220);
+        rosetta_lisp::register_type<datamunge::stats::GamesHowellComparison>("games_howell_comparison", 221);
+        rosetta_lisp::register_type<datamunge::stats::DunnComparison>("dunn_comparison", 222);
+        rosetta_lisp::register_type<datamunge::stats::ARIMAOptions>("arima_options", 223);
+        rosetta_lisp::register_type<datamunge::stats::ARIMA>("arima", 224);
+        rosetta_lisp::register_type<datamunge::stats::KendallTau>("kendall_tau", 225);
+        rosetta_lisp::register_type<datamunge::stats::ExponentialSmoothingOptions>("exponential_smoothing_options", 226);
+        rosetta_lisp::register_type<datamunge::stats::ExponentialSmoothingComponents>("exponential_smoothing_components", 227);
+        rosetta_lisp::register_type<datamunge::stats::ExponentialSmoothing>("exponential_smoothing", 228);
+        rosetta_lisp::register_type<datamunge::stats::ProportionDifferenceInterval>("proportion_difference_interval", 229);
+        rosetta_lisp::register_type<datamunge::stats::RiskRatioInterval>("risk_ratio_interval", 230);
+        rosetta_lisp::register_type<datamunge::stats::PoissonRateInterval>("poisson_rate_interval", 231);
+        rosetta_lisp::register_type<datamunge::Bspline>("bspline", 232);
+        rosetta_lisp::register_type<datamunge::BSplineRegression>("b_spline_regression", 233);
+        rosetta_lisp::register_type<datamunge::PSplineRegression>("p_spline_regression", 234);
+        rosetta_lisp::register_type<datamunge::DataFrame>("data_frame", 235);
+        rosetta_lisp::register_type<datamunge::CsvReader>("csv_reader", 236);
+        rosetta_lisp::register_type<datamunge::ShapeLayer>("shape_layer", 237);
+        rosetta_lisp::register_type<datamunge::GGPlot>("gg_plot", 238);
+        rosetta_lisp::register_type<datamunge::Splom>("splom", 239);
+        rosetta_lisp::register_type<datamunge::LM>("lm", 240);
+        rosetta_lisp::register_type<datamunge::LMM>("lmm", 241);
+        rosetta_lisp::register_type<datamunge::GLMM>("glmm", 242);
+        rosetta_lisp::register_type<datamunge::INLAMixedModel>("inla_mixed_model", 243);
+        rosetta_lisp::register_type<datamunge::LDA>("lda", 244);
+        rosetta_lisp::register_type<datamunge::SVM>("svm", 245);
+        rosetta_lisp::register_type<datamunge::DecisionTreeClassifier>("decision_tree_classifier", 246);
+        rosetta_lisp::register_type<datamunge::DecisionTreeRegressor>("decision_tree_regressor", 247);
+        rosetta_lisp::register_type<datamunge::RandomForestClassifier>("random_forest_classifier", 248);
+        rosetta_lisp::register_type<datamunge::RandomForestRegressor>("random_forest_regressor", 249);
+        rosetta_lisp::register_type<datamunge::ElasticNet>("elastic_net", 250);
+        rosetta_lisp::register_type<datamunge::Ridge>("ridge", 251);
+        rosetta_lisp::register_type<datamunge::Lasso>("lasso", 252);
+        rosetta_lisp::register_type<datamunge::KNNClassifier>("knn_classifier", 253);
+        rosetta_lisp::register_type<datamunge::KNNRegressor>("knn_regressor", 254);
+        rosetta_lisp::register_type<datamunge::KMeans>("k_means", 255);
+        rosetta_lisp::register_type<datamunge::PCA>("pca", 256);
+        rosetta_lisp::register_type<datamunge::MDS>("mds", 257);
+        rosetta_lisp::register_type<datamunge::Isomap>("isomap", 258);
+        rosetta_lisp::register_type<datamunge::LLE>("lle", 259);
+        rosetta_lisp::register_type<datamunge::TSNE>("tsne", 260);
+        rosetta_lisp::register_type<datamunge::LaplacianEigenmaps>("laplacian_eigenmaps", 261);
+        rosetta_lisp::register_type<datamunge::DiffusionMaps>("diffusion_maps", 262);
+        rosetta_lisp::register_type<datamunge::KernelPCA>("kernel_pca", 263);
+        rosetta_lisp::register_type<datamunge::SammonMapping>("sammon_mapping", 264);
+        rosetta_lisp::register_type<datamunge::UMAP>("umap", 265);
+        rosetta_lisp::register_type<datamunge::AgglomerativeClustering>("agglomerative_clustering", 266);
+        rosetta_lisp::register_type<datamunge::DBSCAN>("dbscan", 267);
+        rosetta_lisp::register_type<datamunge::GBMClassifier>("gbm_classifier", 268);
+        rosetta_lisp::register_type<datamunge::GBMRegressor>("gbm_regressor", 269);
+        rosetta_lisp::register_type<datamunge::XGBoostClassifier>("xg_boost_classifier", 270);
+        rosetta_lisp::register_type<datamunge::XGBoostRegressor>("xg_boost_regressor", 271);
+        rosetta_lisp::register_type<datamunge::KernelRegression>("kernel_regression", 272);
+        rosetta_lisp::register_type<datamunge::GaussianProcessRegression>("gaussian_process_regression", 273);
+        rosetta_lisp::register_type<datamunge::NaiveBayesClassifier>("naive_bayes_classifier", 274);
+        rosetta_lisp::register_type<datamunge::GLM>("glm", 275);
+        rosetta_lisp::register_type<datamunge::Tensor>("tensor", 276);
+        rosetta_lisp::register_type<datamunge::Dual>("dual", 277);
+        rosetta_lisp::register_type<datamunge::HyperDual>("hyper_dual", 278);
+        rosetta_lisp::register_type<datamunge::Var>("var", 279);
+        rosetta_lisp::register_type<datamunge::Tape>("tape", 280);
+        rosetta_lisp::register_type<datamunge::MLPClassifierSearch>("mlp_classifier_search", 281);
+        rosetta_lisp::register_type<datamunge::cad::Solid>("cad_solid", 282);
+        rosetta_lisp::register_type<datamunge::cad::View>("cad_scene", 283);
+        rosetta_lisp::register_type<datamunge::fda::SplineSolveOptions>("spline_solve_options", 284);
+        rosetta_lisp::register_type<datamunge::fda::BSplineRefinement>("b_spline_refinement", 285);
+        rosetta_lisp::register_type<datamunge::fda::TensorBSpline>("tensor_b_spline", 286);
+        rosetta_lisp::register_type<datamunge::fda::detail::OrthantCellTree>("orthant_cell_tree", 287);
+        rosetta_lisp::register_type<datamunge::fda::detail::AxisRefinement>("axis_refinement", 288);
+        rosetta_lisp::register_type<datamunge::fda::HierarchicalBSpline>("hierarchical_b_spline", 289);
+        rosetta_lisp::register_type<datamunge::fda::TruncatedHierarchicalBSpline>("truncated_hierarchical_b_spline", 290);
+        rosetta_lisp::register_type<datamunge::nn::NnTensor>("nn_tensor", 291);
+        rosetta_lisp::register_type<datamunge::nn::NnModel>("nn_model", 292);
+        rosetta_lisp::register_type<datamunge::sim::TaskOutput>("task_output", 293);
+        rosetta_lisp::register_type<datamunge::sim::TaskBatch>("task_batch", 294);
+        rosetta_lisp::register_type<datamunge::dstruct::DirectedGraph<std::string>>("directed_graph", 295);
+        rosetta_lisp::register_type<datamunge::dstruct::UndirectedGraph<std::string>>("undirected_graph", 296);
+        rosetta_lisp::register_type<datamunge::dstruct::WeightedGraph<std::string, double>>("weighted_graph", 297);
         rosetta_lisp::EnumTable<datamunge::algebra::MonomialOrder>::entries = {{"lex", 0LL}, {"grlex", 1LL}, {"grevlex", 2LL}, };
         rosetta_lisp::EnumTable<datamunge::cv::StructuringElement>::entries = {{"square", 0LL}, {"cross", 1LL}, };
         rosetta_lisp::EnumTable<datamunge::fda::SplineSolver>::entries = {{"automatic", 0LL}, {"cholesky", 1LL}, {"conjugate_gradient", 2LL}, };
@@ -9509,6 +9723,7 @@ ROSETTA_CABI_EXPORT int rosetta_datamunge_init(int version, ROSETTA_LISP_MODULE:
         rosetta_lisp::EnumTable<datamunge::geometry::Orientation>::entries = {{"collinear", 0LL}, {"clockwise", 1LL}, {"counter_clockwise", 2LL}, };
         rosetta_lisp::EnumTable<datamunge::geometry::SegmentContact>::entries = {{"none", 0LL}, {"point", 1LL}, {"overlap", 2LL}, };
         rosetta_lisp::EnumTable<datamunge::graphics::DataSeries::Kind>::entries = {{"scatter", 0LL}, {"line", 1LL}, {"bar", 2LL}, {"box", 3LL}, {"polygon", 4LL}, {"text", 5LL}, {"segment", 6LL}, };
+        rosetta_lisp::EnumTable<datamunge::graphics::MarkerShape>::entries = {{"circle", 0LL}, {"square", 1LL}, {"triangle", 2LL}, {"diamond", 3LL}, {"cross", 4LL}, };
         rosetta_lisp::EnumTable<datamunge::image::ImageMode>::entries = {{"grayscale", 1LL}, {"grayscale_alpha", 2LL}, {"rgb", 3LL}, {"rgba", 4LL}, };
         rosetta_lisp::EnumTable<datamunge::image::ResampleFilter>::entries = {{"nearest", 0LL}, {"bilinear", 1LL}, };
         rosetta_lisp::EnumTable<datamunge::ode::ODEAttemptKind>::entries = {{"fixed_step", 0LL}, {"rk45_trial", 1LL}, {"rk4_startup", 2LL}, {"adams_bashforth", 3LL}, {"adams_pece", 4LL}, {"rk4_tail", 5LL}, };

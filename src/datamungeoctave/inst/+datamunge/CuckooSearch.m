@@ -24,7 +24,7 @@ classdef CuckooSearch < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1411, false, varargin{:});
+      __datamunge__(-2, obj, 1719, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Minimizes `function` within [`lower_bound`, `upper_bound`], updating `coordinates` in place to the best point found, and returns its value. The initial `coordinates` (clamped into bounds) seed one nest of the population.
@@ -41,7 +41,7 @@ classdef CuckooSearch < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::optim::CuckooSearch::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1409, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(1717, obj, varargin{:});
     end
     function r = options (obj)
       % options  The options this CuckooSearch was configured with.
@@ -52,7 +52,7 @@ classdef CuckooSearch < datamunge.NativeObject
       %     r  datamunge.CuckooSearchOptions: The stored options.
       %
       %   C++: const CuckooSearchOptions & datamunge::optim::CuckooSearch::options() const
-      r = __datamunge__(1410, obj);
+      r = __datamunge__(1718, obj);
     end
   end
 end

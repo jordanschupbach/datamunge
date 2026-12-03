@@ -30,6 +30,8 @@ classdef GaussianProcessRegression < datamunge.NativeObject
   %     plot_predicted_vs_actual  C++ datamunge::GaussianProcessRegression::plot_predicted_vs_actual.
   %     plot_residuals_vs_fitted  C++ datamunge::GaussianProcessRegression::plot_residuals_vs_fitted.
   %     plot_length_scale_profile  C++ datamunge::GaussianProcessRegression::plot_length_scale_profile.
+  %     plot_residuals  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  %     plot_diagnostics  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
   %
   %   C++: class datamunge::GaussianProcessRegression
   methods
@@ -57,7 +59,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2733, false, varargin{:});
+      __datamunge__(-2, obj, 3173, false, varargin{:});
     end
     function r = predictor_names (obj)
       % predictor_names  C++ datamunge::GaussianProcessRegression::predictor_names.
@@ -68,7 +70,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::GaussianProcessRegression::predictor_names() const
-      r = __datamunge__(2712, obj);
+      r = __datamunge__(3150, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::GaussianProcessRegression::observations.
@@ -79,7 +81,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::GaussianProcessRegression::observations() const
-      r = __datamunge__(2713, obj);
+      r = __datamunge__(3151, obj);
     end
     function r = length_scale (obj)
       % length_scale  C++ datamunge::GaussianProcessRegression::length_scale.
@@ -90,7 +92,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::GaussianProcessRegression::length_scale() const
-      r = __datamunge__(2714, obj);
+      r = __datamunge__(3152, obj);
     end
     function r = signal_variance (obj)
       % signal_variance  C++ datamunge::GaussianProcessRegression::signal_variance.
@@ -101,7 +103,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::GaussianProcessRegression::signal_variance() const
-      r = __datamunge__(2715, obj);
+      r = __datamunge__(3153, obj);
     end
     function r = noise_variance (obj)
       % noise_variance  C++ datamunge::GaussianProcessRegression::noise_variance.
@@ -112,7 +114,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::GaussianProcessRegression::noise_variance() const
-      r = __datamunge__(2716, obj);
+      r = __datamunge__(3154, obj);
     end
     function r = log_marginal_likelihood (obj)
       % log_marginal_likelihood  C++ datamunge::GaussianProcessRegression::log_marginal_likelihood.
@@ -123,7 +125,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::GaussianProcessRegression::log_marginal_likelihood() const
-      r = __datamunge__(2717, obj);
+      r = __datamunge__(3155, obj);
     end
     function r = length_scale_was_selected (obj)
       % length_scale_was_selected  C++ datamunge::GaussianProcessRegression::length_scale_was_selected.
@@ -134,7 +136,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::GaussianProcessRegression::length_scale_was_selected() const
-      r = __datamunge__(2718, obj);
+      r = __datamunge__(3156, obj);
     end
     function r = noise_ratio_was_selected (obj)
       % noise_ratio_was_selected  C++ datamunge::GaussianProcessRegression::noise_ratio_was_selected.
@@ -145,7 +147,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::GaussianProcessRegression::noise_ratio_was_selected() const
-      r = __datamunge__(2719, obj);
+      r = __datamunge__(3157, obj);
     end
     function r = length_scale_grid (obj)
       % length_scale_grid  C++ datamunge::GaussianProcessRegression::length_scale_grid.
@@ -156,7 +158,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::GaussianProcessRegression::length_scale_grid() const
-      r = __datamunge__(2720, obj);
+      r = __datamunge__(3158, obj);
     end
     function r = length_scale_profile_log_likelihood (obj)
       % length_scale_profile_log_likelihood  C++ datamunge::GaussianProcessRegression::length_scale_profile_log_likelihood.
@@ -167,7 +169,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::GaussianProcessRegression::length_scale_profile_log_likelihood() const
-      r = __datamunge__(2721, obj);
+      r = __datamunge__(3159, obj);
     end
     function r = fitted_values (obj)
       % fitted_values  C++ datamunge::GaussianProcessRegression::fitted_values.
@@ -178,7 +180,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::GaussianProcessRegression::fitted_values() const
-      r = __datamunge__(2722, obj);
+      r = __datamunge__(3160, obj);
     end
     function r = r_squared (obj)
       % r_squared  C++ datamunge::GaussianProcessRegression::r_squared.
@@ -189,7 +191,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::GaussianProcessRegression::r_squared() const
-      r = __datamunge__(2723, obj);
+      r = __datamunge__(3161, obj);
     end
     function r = rmse (obj)
       % rmse  C++ datamunge::GaussianProcessRegression::rmse.
@@ -200,7 +202,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::GaussianProcessRegression::rmse() const
-      r = __datamunge__(2724, obj);
+      r = __datamunge__(3162, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::GaussianProcessRegression::summary.
@@ -211,7 +213,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::GaussianProcessRegression::summary() const
-      r = __datamunge__(2725, obj);
+      r = __datamunge__(3163, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::GaussianProcessRegression::print_summary.
@@ -219,7 +221,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::GaussianProcessRegression::print_summary() const
-      __datamunge__(2726, obj);
+      __datamunge__(3164, obj);
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::GaussianProcessRegression::predict.
@@ -233,7 +235,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::GaussianProcessRegression::predict(const DataFrame & newdata) const
-      r = __datamunge__(2727, obj, newdata);
+      r = __datamunge__(3165, obj, newdata);
     end
     function r = predict_frame (obj, varargin)
       % predict_frame  C++ datamunge::GaussianProcessRegression::predict_frame.
@@ -251,7 +253,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::GaussianProcessRegression::predict_frame(const DataFrame & newdata, const std::string & interval_kind = "none", double level = 0.94999999999999996) const
-      r = __datamunge__(2728, obj, varargin{:});
+      r = __datamunge__(3166, obj, varargin{:});
     end
     function r = plot_fit (obj, varargin)
       % plot_fit  C++ datamunge::GaussianProcessRegression::plot_fit.
@@ -269,7 +271,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::GaussianProcessRegression::plot_fit(const DataFrame & data, std::size_t grid_resolution = 200, double level = 0.94999999999999996) const
-      r = __datamunge__(2729, obj, varargin{:});
+      r = __datamunge__(3167, obj, varargin{:});
     end
     function r = plot_predicted_vs_actual (obj)
       % plot_predicted_vs_actual  C++ datamunge::GaussianProcessRegression::plot_predicted_vs_actual.
@@ -280,7 +282,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::GaussianProcessRegression::plot_predicted_vs_actual() const
-      r = __datamunge__(2730, obj);
+      r = __datamunge__(3168, obj);
     end
     function r = plot_residuals_vs_fitted (obj)
       % plot_residuals_vs_fitted  C++ datamunge::GaussianProcessRegression::plot_residuals_vs_fitted.
@@ -291,7 +293,7 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::GaussianProcessRegression::plot_residuals_vs_fitted() const
-      r = __datamunge__(2731, obj);
+      r = __datamunge__(3169, obj);
     end
     function r = plot_length_scale_profile (obj)
       % plot_length_scale_profile  C++ datamunge::GaussianProcessRegression::plot_length_scale_profile.
@@ -302,7 +304,29 @@ classdef GaussianProcessRegression < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::GaussianProcessRegression::plot_length_scale_profile() const
-      r = __datamunge__(2732, obj);
+      r = __datamunge__(3170, obj);
+    end
+    function r = plot_residuals (obj)
+      % plot_residuals  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+      %
+      %   r = obj.plot_residuals ()
+      %
+      %   Output:
+      %     r  datamunge.RPlot: The plot.
+      %
+      %   C++: datamunge::graphics::RPlot datamunge::GaussianProcessRegression::plot_residuals() const
+      r = __datamunge__(3171, obj);
+    end
+    function r = plot_diagnostics (obj)
+      % plot_diagnostics  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+      %
+      %   r = obj.plot_diagnostics ()
+      %
+      %   Output:
+      %     r  datamunge.RLayout: The layout of the standard figures.
+      %
+      %   C++: datamunge::graphics::RLayout datamunge::GaussianProcessRegression::plot_diagnostics() const
+      r = __datamunge__(3172, obj);
     end
   end
 end

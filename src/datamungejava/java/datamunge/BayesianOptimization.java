@@ -63,7 +63,7 @@ public class BayesianOptimization extends NativeObject {
     @SuppressWarnings("this-escape")
     public BayesianOptimization() {
         super(RAW);
-        Rosetta.construct(this, BayesianOptimization.class, false, 1331);
+        Rosetta.construct(this, BayesianOptimization.class, false, 1639);
     }
 
     /**
@@ -76,7 +76,7 @@ public class BayesianOptimization extends NativeObject {
     @SuppressWarnings("this-escape")
     public BayesianOptimization(BayesianOptimizationOptions options) {
         super(RAW);
-        Rosetta.construct(this, BayesianOptimization.class, false, 1331, options);
+        Rosetta.construct(this, BayesianOptimization.class, false, 1639, options);
     }
 
     /**
@@ -92,7 +92,7 @@ public class BayesianOptimization extends NativeObject {
      * @throws NativeError.InvalidArgument If the bounds are empty, differ in length or are not increasing. (C++ {@code std::invalid_argument})
      */
     public BayesianOptimizationResult run(ArbitraryFunction function, double[] lower, double[] upper, BayesianSurrogate surrogate) {
-        return Rosetta.asObject(Rosetta.call(1328, this, function, lower, upper, surrogate), BayesianOptimizationResult.class);
+        return Rosetta.asObject(Rosetta.call(1636, this, function, lower, upper, surrogate), BayesianOptimizationResult.class);
     }
 
     /**
@@ -109,7 +109,7 @@ public class BayesianOptimization extends NativeObject {
      * @throws NativeError.InvalidArgument If the bounds do not match {@code coordinates} or are not increasing. (C++ {@code std::invalid_argument})
      */
     public double optimize(ArbitraryFunction function, Ref<double[]> coordinates, double[] lower, double[] upper, BayesianSurrogate surrogate) {
-        final Object rosettaResult = Rosetta.call(1329, this, function, coordinates, lower, upper, surrogate);
+        final Object rosettaResult = Rosetta.call(1637, this, function, coordinates, lower, upper, surrogate);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -122,6 +122,6 @@ public class BayesianOptimization extends NativeObject {
      * @return The stored options.
      */
     public BayesianOptimizationOptions options() {
-        return Rosetta.asObject(Rosetta.call(1330, this), BayesianOptimizationOptions.class);
+        return Rosetta.asObject(Rosetta.call(1638, this), BayesianOptimizationOptions.class);
     }
 }

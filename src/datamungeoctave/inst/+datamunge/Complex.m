@@ -28,19 +28,19 @@ classdef Complex < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 301, false, varargin{:});
+      __datamunge__(-2, obj, 322, false, varargin{:});
     end
     function v = get.re (obj)
-      v = __datamunge__(297, obj);
+      v = __datamunge__(318, obj);
     end
     function set.re (obj, v)
-      __datamunge__(298, obj, v);
+      __datamunge__(319, obj, v);
     end
     function v = get.im (obj)
-      v = __datamunge__(299, obj);
+      v = __datamunge__(320, obj);
     end
     function set.im (obj, v)
-      __datamunge__(300, obj, v);
+      __datamunge__(321, obj, v);
     end
     function r = modulus (obj)
       % modulus  C++ datamunge::algebra::Complex::modulus.
@@ -51,12 +51,12 @@ classdef Complex < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::algebra::Complex::modulus() const
-      r = __datamunge__(294, obj);
+      r = __datamunge__(315, obj);
     end
     function r = eq (a, b)
       % eq  C++ operator == on datamunge.Complex.
       if isa (a, 'datamunge.Complex')
-        r = __datamunge__(295, a, b);
+        r = __datamunge__(316, a, b);
       else
         error ('datamunge:binding', 'operator == is not defined for %s and %s', class (a), class (b));
       end
@@ -64,7 +64,7 @@ classdef Complex < datamunge.NativeObject
     function r = ne (a, b)
       % ne  C++ operator ~= on datamunge.Complex.
       if isa (a, 'datamunge.Complex')
-        r = __datamunge__(296, a, b);
+        r = __datamunge__(317, a, b);
       else
         error ('datamunge:binding', 'operator ~= is not defined for %s and %s', class (a), class (b));
       end

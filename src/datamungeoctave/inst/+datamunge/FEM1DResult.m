@@ -26,7 +26,7 @@ classdef FEM1DResult < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 658, false, varargin{:});
+      __datamunge__(-2, obj, 928, false, varargin{:});
     end
     function r = size_ (obj)
       % size_  Count stored solution values without changing either array.
@@ -37,7 +37,7 @@ classdef FEM1DResult < datamunge.NativeObject
       %     r  integer: Actual u.size(); no allocation or shared mutation.
       %
       %   C++: std::size_t datamunge::fem::FEM1DResult::size() const
-      r = __datamunge__(655, obj);
+      r = __datamunge__(925, obj);
     end
     function r = node_at (obj, index)
       % node_at  Read an owned spatial coordinate with vector bounds checking.
@@ -54,7 +54,7 @@ classdef FEM1DResult < datamunge.NativeObject
       %     datamunge:out_of_range  If index is outside nodes. (C++ std::out_of_range)
       %
       %   C++: double datamunge::fem::FEM1DResult::node_at(std::size_t index) const
-      r = __datamunge__(656, obj, index);
+      r = __datamunge__(926, obj, index);
     end
     function r = value_at (obj, index)
       % value_at  Read an owned nodal value with vector bounds checking.
@@ -71,7 +71,7 @@ classdef FEM1DResult < datamunge.NativeObject
       %     datamunge:out_of_range  If index is outside u. (C++ std::out_of_range)
       %
       %   C++: double datamunge::fem::FEM1DResult::value_at(std::size_t index) const
-      r = __datamunge__(657, obj, index);
+      r = __datamunge__(927, obj, index);
     end
   end
 end

@@ -29,7 +29,7 @@ classdef DifferentiableSeparableFunction < datamunge.DifferentiableFunction
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 366, ~strcmp (class (obj), 'datamunge.DifferentiableSeparableFunction'), varargin{:});
+      __datamunge__(-2, obj, 387, ~strcmp (class (obj), 'datamunge.DifferentiableSeparableFunction'), varargin{:});
     end
     function r = num_functions (obj)
       % num_functions  The number of additive terms the objective decomposes into.
@@ -40,7 +40,7 @@ classdef DifferentiableSeparableFunction < datamunge.DifferentiableFunction
       %     r  integer
       %
       %   C++: std::size_t datamunge::optim::DifferentiableSeparableFunction::num_functions() const
-      r = __datamunge__(361, obj);
+      r = __datamunge__(382, obj);
     end
     function r = evaluate_term (obj, coordinates, i)
       % evaluate_term  Evaluates just term `i` of the objective at `coordinates`.
@@ -55,7 +55,7 @@ classdef DifferentiableSeparableFunction < datamunge.DifferentiableFunction
       %     r  double
       %
       %   C++: double datamunge::optim::DifferentiableSeparableFunction::evaluate_term(const std::vector<double> & coordinates, std::size_t i)
-      r = __datamunge__(362, obj, coordinates, i);
+      r = __datamunge__(383, obj, coordinates, i);
     end
     function r = gradient_term (obj, coordinates, i)
       % gradient_term  Returns the gradient of just term `i` of the objective at `coordinates`.
@@ -70,7 +70,7 @@ classdef DifferentiableSeparableFunction < datamunge.DifferentiableFunction
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::optim::DifferentiableSeparableFunction::gradient_term(const std::vector<double> & coordinates, std::size_t i)
-      r = __datamunge__(363, obj, coordinates, i);
+      r = __datamunge__(384, obj, coordinates, i);
     end
     function r = evaluate (obj, coordinates)
       % evaluate  C++ datamunge::optim::DifferentiableSeparableFunction::evaluate.
@@ -84,7 +84,7 @@ classdef DifferentiableSeparableFunction < datamunge.DifferentiableFunction
       %     r  double
       %
       %   C++: double datamunge::optim::DifferentiableSeparableFunction::evaluate(const std::vector<double> & coordinates)
-      r = __datamunge__(364, obj, coordinates);
+      r = __datamunge__(385, obj, coordinates);
     end
     function r = gradient (obj, coordinates)
       % gradient  C++ datamunge::optim::DifferentiableSeparableFunction::gradient.
@@ -98,7 +98,7 @@ classdef DifferentiableSeparableFunction < datamunge.DifferentiableFunction
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::optim::DifferentiableSeparableFunction::gradient(const std::vector<double> & coordinates)
-      r = __datamunge__(365, obj, coordinates);
+      r = __datamunge__(386, obj, coordinates);
     end
   end
 end

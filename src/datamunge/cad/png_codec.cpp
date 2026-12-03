@@ -366,10 +366,8 @@ void FilterScanline(const unsigned char *row, const unsigned char *prior, size_t
 
 }  // namespace
 
-std::string Encode(int width, int height, int comp, const unsigned char *pixels, int stride_bytes) {
-    if (width <= 0 || height <= 0 || pixels == nullptr) return {};
-    int color_type = ColorTypeForComp(comp);
-    if (color_type < 0) return {};
+std::string EncodeImageData(int width, int height, int comp, const unsigned char *pixels, int stride_bytes) {
+    if (width <= 0 || height <= 0 || pixels == nullptr || ColorTypeForComp(comp) < 0) return {};
     int bpp = comp;  // 8 bits/channel always
 
     std::string filtered;
@@ -383,8 +381,13 @@ std::string Encode(int width, int height, int comp, const unsigned char *pixels,
         prior = row;
     }
 
-    std::string compressed =
-        deflate::DeflateZlib(reinterpret_cast<const unsigned char *>(filtered.data()), filtered.size());
+    return deflate::DeflateZlib(reinterpret_cast<const unsigned char *>(filtered.data()), filtered.size());
+}
+
+std::string Encode(int width, int height, int comp, const unsigned char *pixels, int stride_bytes) {
+    int color_type = ColorTypeForComp(comp);
+    std::string compressed = EncodeImageData(width, height, comp, pixels, stride_bytes);
+    if (compressed.empty()) return {};
 
     std::string out;
     out += std::string(reinterpret_cast<const char *>(kSignature), 8);

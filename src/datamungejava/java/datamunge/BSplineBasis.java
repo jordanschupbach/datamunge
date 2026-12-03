@@ -35,7 +35,7 @@ public class BSplineBasis extends NativeObject {
     @SuppressWarnings("this-escape")
     public BSplineBasis() {
         super(RAW);
-        Rosetta.construct(this, BSplineBasis.class, false, 1894);
+        Rosetta.construct(this, BSplineBasis.class, false, 2264);
     }
 
     /**
@@ -49,7 +49,7 @@ public class BSplineBasis extends NativeObject {
     @SuppressWarnings("this-escape")
     public BSplineBasis(long degree, double[] knots) {
         super(RAW);
-        Rosetta.construct(this, BSplineBasis.class, false, 1894, degree, knots);
+        Rosetta.construct(this, BSplineBasis.class, false, 2264, degree, knots);
     }
 
     /**
@@ -64,7 +64,7 @@ public class BSplineBasis extends NativeObject {
      * @return the result
      */
     public static BSplineBasis openUniform(long degree, long basisSize) {
-        return Rosetta.asObject(Rosetta.call(1889, degree, basisSize), BSplineBasis.class);
+        return Rosetta.asObject(Rosetta.call(2259, degree, basisSize), BSplineBasis.class);
     }
 
     /**
@@ -80,7 +80,7 @@ public class BSplineBasis extends NativeObject {
      * @return the result
      */
     public static BSplineBasis openUniform(long degree, long basisSize, double minX) {
-        return Rosetta.asObject(Rosetta.call(1889, degree, basisSize, minX), BSplineBasis.class);
+        return Rosetta.asObject(Rosetta.call(2259, degree, basisSize, minX), BSplineBasis.class);
     }
 
     /**
@@ -95,7 +95,7 @@ public class BSplineBasis extends NativeObject {
      * @return the result
      */
     public static BSplineBasis openUniform(long degree, long basisSize, double minX, double maxX) {
-        return Rosetta.asObject(Rosetta.call(1889, degree, basisSize, minX, maxX), BSplineBasis.class);
+        return Rosetta.asObject(Rosetta.call(2259, degree, basisSize, minX, maxX), BSplineBasis.class);
     }
 
     /**
@@ -106,7 +106,7 @@ public class BSplineBasis extends NativeObject {
      * @return the result
      */
     public long degree() {
-        return Rosetta.asLong(Rosetta.call(1890, this));
+        return Rosetta.asLong(Rosetta.call(2260, this));
     }
 
     /**
@@ -117,7 +117,7 @@ public class BSplineBasis extends NativeObject {
      * @return the result
      */
     public long basisSize() {
-        return Rosetta.asLong(Rosetta.call(1891, this));
+        return Rosetta.asLong(Rosetta.call(2261, this));
     }
 
     /**
@@ -128,7 +128,7 @@ public class BSplineBasis extends NativeObject {
      * @return the result
      */
     public double[] knots() {
-        return Rosetta.asDoubles(Rosetta.call(1892, this));
+        return Rosetta.asDoubles(Rosetta.call(2262, this));
     }
 
     /**
@@ -139,6 +139,6 @@ public class BSplineBasis extends NativeObject {
      * @return the result
      */
     public Pair<Double, Double> domain() {
-        return Rosetta.tuple(Rosetta.call(1893, this), 2, rosettaT0 -> new Pair<Double, Double>(Rosetta.asDouble(rosettaT0.get(0)), Rosetta.asDouble(rosettaT0.get(1))));
+        return Rosetta.tuple(Rosetta.call(2263, this), 2, rosettaT0 -> new Pair<Double, Double>(Rosetta.asDouble(rosettaT0.get(0)), Rosetta.asDouble(rosettaT0.get(1))));
     }
 }

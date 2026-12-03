@@ -1,182 +1,106 @@
 /// @file shannon_fano.cpp
-/// @brief One actual bounded top-down partition producer and shared prefix-code adapters.
-#include <algorithm>
-#include <cmath>
-#include <datamunge/algorithms/detail/prefix_codec.hpp>
+/// @brief C++ wrappers over the C Shannon-Fano API (shannon_fano.h).
+#include <array>
+#include <datamunge/algorithms/shannon_fano.h>
 #include <datamunge/algorithms/shannon_fano.hpp>
-#include <functional>
-#include <limits>
-#include <map>
+#include <datamunge/base/bridge.hpp>
 #include <utility>
-/// @brief Canonical checked native producers and owned algorithm values.
 namespace datamunge::algorithms {
-/// @brief Private invocation-local checked helpers.
 namespace {
-/// @brief Convert and validate every supplied ASCII byte codeword before using a codec.
-/// @param c Borrowed complete model.
-/// @param max_bits Complete sum of codeword bits admitted before copying.
-/// @return Owned unsigned-byte-indexed bool words.
-std::vector<std::vector<bool>> words(const ShannonFanoCode& c,std::size_t max_bits) {
-  std::size_t complete=0;for(const auto& [symbol,word]:c.codes){prefix_detail::admit(complete,word.size(),max_bits);complete+=word.size();}
-  std::vector<std::vector<bool>> out(256);
-  for (const auto& [symbol, word] : c.codes) {
-    if (word.empty())
-      throw std::invalid_argument("Shannon-Fano: empty active word");
-    auto& bits = out[static_cast<unsigned char>(symbol)];
-    bits.reserve(word.size());
-    for (char bit : word) {
-      if (bit != '0' && bit != '1')
-        throw std::invalid_argument("Shannon-Fano: nonbinary model");
-      bits.push_back(bit == '1');
-    }
-  }
-  return out;
+using CCode = datamunge_algorithms_ShannonFanoCode;
+using CRun  = datamunge_algorithms_ShannonFanoRun;
+using CCodec = datamunge_algorithms_ShannonFanoCodecRun;
+datamunge_algorithms_ShannonFanoOptions copt(const ShannonFanoOptions& o) {
+  return {o.max_bytes, o.max_bits, o.max_nodes, o.max_split_comparisons, o.max_trace_entries};
 }
-/// @brief Build actual sorted partitions and codewords once.
-/// @param text Borrowed raw input.
-/// @param o Policies.
-/// @param capture Retain actual choices.
-/// @return Owned actual construction output.
-ShannonFanoRun build(const std::string& text, const ShannonFanoOptions& o, bool capture) {
-  prefix_detail::admit(0, text.size(), o.max_bytes);
-  ShannonFanoRun              out;
-  std::map<char, std::size_t> frequencies;
-  for (unsigned char c : text) {
-    ++out.frequencies[c];
-    ++frequencies[static_cast<char>(c)];
-  }
-  std::vector<std::pair<char, std::size_t>> symbols(frequencies.begin(), frequencies.end());
-  std::sort(symbols.begin(), symbols.end(), [](const auto& a, const auto& b) {
-    return a.second != b.second ? a.second > b.second : a.first < b.first;
-  });
-  if (capture)
-    prefix_detail::admit(
-        2 * symbols.size(), symbols.empty() ? 0 : symbols.size() - 1, o.max_trace_entries);
-  for (const auto& [c, f] : symbols) {
-    out.code.codes[c] = "";
-    if (capture) {
-      out.sorted_symbols.push_back(static_cast<unsigned char>(c));
-      out.sorted_frequencies.push_back(f);
-    }
-  }
-  if (symbols.size() == 1) {
-    prefix_detail::admit(0, 1, o.max_bits);
-    out.code.codes[symbols[0].first] = "0";
-    ++out.code_bit_appends;
-  }
-  /// @brief Perform one actual minimum-imbalance split and then visit its children.
-  /// @param lo Inclusive actual sorted range address.
-  /// @param hi Exclusive actual sorted range address.
-  std::function<void(std::size_t, std::size_t)> split = [&](std::size_t lo, std::size_t hi) {
-    if (hi - lo <= 1)
-      return;
-    std::size_t total = 0;
-    for (std::size_t i = lo; i < hi; ++i)
-      total += symbols[i].second;
-    std::size_t accumulated = 0, best = lo + 1, best_left = 0,
-                best_difference = std::numeric_limits<std::size_t>::max();
-    for (std::size_t i = lo; i + 1 < hi; ++i) {
-      prefix_detail::admit(out.split_comparisons, 1, o.max_split_comparisons);
-      ++out.split_comparisons;
-      accumulated += symbols[i].second;
-      const auto right      = total - accumulated,
-                 difference = accumulated >= right ? accumulated - right : right - accumulated;
-      if (difference < best_difference) {
-        best_difference = difference;
-        best            = i + 1;
-        best_left       = accumulated;
+/// @brief Borrowed flat C view of a C++ code (owns only the concatenated characters).
+struct FlatCode {
+  CCode       c{};
+  std::string chars;
+  explicit FlatCode(const ShannonFanoCode& code) {
+    std::array<const std::string*, 256> words{};
+    for (const auto& [symbol, word] : code.codes)
+      words[static_cast<unsigned char>(symbol)] = &word;
+    c.offsets[0] = 0;
+    for (std::size_t s = 0; s < 256; ++s) {
+      if (words[s]) {
+        c.present[s] = 1;
+        chars += *words[s];
       }
+      c.offsets[s + 1] = chars.size();
     }
-    if (capture)
-      out.splits.push_back({lo, hi, best, best_left, total - best_left, best_difference});
-    for (std::size_t i = lo; i < hi; ++i) {
-      prefix_detail::admit(out.code_bit_appends, 1, o.max_bits);
-      out.code.codes[symbols[i].first] += i < best ? '0' : '1';
-      ++out.code_bit_appends;
-    }
-    split(lo, best);
-    split(best, hi);
-  };
-  split(0, symbols.size());
-  long double entropy = 0;
-  for (const auto& [c, f] : symbols) {
-    const auto length = out.code.codes[c].size();
-    if (length && f > std::numeric_limits<std::size_t>::max() / length)
-      throw std::length_error("Shannon-Fano: weighted length capacity");
-    prefix_detail::admit(out.weighted_bits, f * length, 0);
-    out.weighted_bits += f * length;
-    const long double probability = static_cast<long double>(f) / text.size();
-    entropy -= probability * std::log2(probability);
+    c.chars = chars.data();
   }
-  out.entropy      = static_cast<double>(entropy);
-  out.average_bits = text.empty() ? 0 : static_cast<double>(out.weighted_bits) / text.size();
+};
+ShannonFanoRun build(const std::string& t, const ShannonFanoOptions& o, bool capture) {
+  const auto co = copt(o);
+  CRun       c{};
+  base::check(
+      capture ? datamunge_algorithms_shannon_fano_build_trace(t.data(), t.size(), &co, &c)
+              : datamunge_algorithms_shannon_fano_build_run(t.data(), t.size(), &co, &c));
+  base::Handle<CRun, datamunge_algorithms_ShannonFanoRun_free> owned(&c);
+  ShannonFanoRun out;
+  // Insert in the producer's sorted order, as the original map was populated.
+  for (std::size_t i = 0; i < c.symbol_count; ++i) {
+    const auto s = c.symbol_order[i];
+    out.code.codes[static_cast<char>(static_cast<unsigned char>(s))] =
+        std::string(c.code.chars + c.code.offsets[s], c.code.offsets[s + 1] - c.code.offsets[s]);
+  }
+  for (std::size_t s = 0; s < 256; ++s)
+    out.frequencies[s] = c.frequencies[s];
+  out.weighted_bits     = c.weighted_bits;
+  out.entropy           = c.entropy;
+  out.average_bits      = c.average_bits;
+  out.split_comparisons = c.split_comparisons;
+  out.code_bit_appends  = c.code_bit_appends;
+  out.sorted_symbols.reserve(c.sorted_count);
+  out.sorted_frequencies.reserve(c.sorted_count);
+  for (std::size_t i = 0; i < c.sorted_count; ++i) {
+    out.sorted_symbols.push_back(c.symbol_order[i]);
+    out.sorted_frequencies.push_back(c.frequencies[c.symbol_order[i]]);
+  }
+  out.splits.reserve(c.split_count);
+  for (std::size_t i = 0; i < c.split_count; ++i) {
+    const auto& s = c.splits[i];
+    out.splits.push_back({s.begin, s.end, s.middle, s.left, s.right, s.imbalance});
+  }
   return out;
 }
-/// @brief Validate complete source geometry and convert byte identities to shared codec ids.
-/// @param text Borrowed source bytes.
-/// @param o Complete source policy.
-/// @return Owned unsigned-byte ids.
-std::vector<int> ids(const std::string& text, const ShannonFanoOptions& o) {
-  prefix_detail::admit(0, text.size(), o.max_bytes);
-  std::vector<int> out;
-  out.reserve(text.size());
-  for (unsigned char c : text)
-    out.push_back(c);
-  return out;
-}
-/// @brief Encode once with the shared actual prefix producer and format its logical bits.
-/// @param c Borrowed model.
-/// @param text Borrowed raw source.
-/// @param o Policies.
-/// @param capture Retain actual emitted spans.
-/// @return Owned actual encoding.
-ShannonFanoCodecRun encode(
-    const ShannonFanoCode&    c,
-    const std::string&        text,
-    const ShannonFanoOptions& o,
-    bool                      capture) {
-  auto r = prefix_detail::encode(
-      words(c,o.max_bits), ids(text, o), o.max_bits, o.max_bytes, o.max_nodes, capture, o.max_trace_entries);
+ShannonFanoCodecRun project(CCodec& c) {
+  base::Handle<CCodec, datamunge_algorithms_ShannonFanoCodecRun_free> owned(&c);
   ShannonFanoCodecRun out;
-  out.bits.reserve(r.bits.size());
-  for (bool bit : r.bits)
-    out.bits += bit ? '1' : '0';
-  out.bit_visits = r.bit_visits;
-  out.trie_nodes = r.nodes;
-  out.words      = std::move(r.spans);
+  if (c.bits)
+    out.bits.assign(c.bits, c.bit_count);
+  if (c.text)
+    out.text.assign(c.text, c.text_size);
+  out.bit_visits = c.bit_visits;
+  out.trie_nodes = c.trie_nodes;
+  out.words.reserve(c.word_count);
+  for (std::size_t i = 0; i < c.word_count; ++i)
+    out.words.push_back({c.words[i].symbol, c.words[i].begin, c.words[i].end});
   return out;
 }
-/// @brief Decode once through the shared trie and format actual unsigned-byte identities.
-/// @param c Borrowed model.
-/// @param bits Borrowed complete ASCII payload.
-/// @param count Required exact complete output count.
-/// @param o Policies.
-/// @param capture Retain actual word emissions.
-/// @return Owned actual decoding.
+ShannonFanoCodecRun
+encode(const ShannonFanoCode& code, const std::string& t, const ShannonFanoOptions& o, bool capture) {
+  const auto     co = copt(o);
+  const FlatCode flat(code);
+  CCodec         c{};
+  base::check(
+      datamunge_algorithms_shannon_fano_encode_run(&flat.c, t.data(), t.size(), &co, capture ? 1 : 0, &c));
+  return project(c);
+}
 ShannonFanoCodecRun decode(
-    const ShannonFanoCode&    c,
-    const std::string&        bits,
-    std::size_t               count,
+    const ShannonFanoCode&    code,
+    const std::string&        b,
+    std::size_t               n,
     const ShannonFanoOptions& o,
     bool                      capture) {
-  prefix_detail::admit(0, bits.size(), o.max_bits);
-  std::vector<bool> payload;
-  payload.reserve(bits.size());
-  for (char bit : bits) {
-    if (bit != '0' && bit != '1')
-      throw std::invalid_argument("Shannon-Fano: nonbinary payload");
-    payload.push_back(bit == '1');
-  }
-  auto r = prefix_detail::decode(
-      words(c,o.max_bits), payload, count, o.max_bits, o.max_bytes, o.max_nodes, capture, o.max_trace_entries);
-  ShannonFanoCodecRun out;
-  out.text.reserve(r.symbols.size());
-  for (int symbol : r.symbols)
-    out.text += static_cast<char>(static_cast<unsigned char>(symbol));
-  out.bit_visits = r.bit_visits;
-  out.trie_nodes = r.nodes;
-  out.words      = std::move(r.spans);
-  return out;
+  const auto     co = copt(o);
+  const FlatCode flat(code);
+  CCodec         c{};
+  base::check(
+      datamunge_algorithms_shannon_fano_decode_run(&flat.c, b.data(), b.size(), n, &co, capture ? 1 : 0, &c));
+  return project(c);
 }
 } // namespace
 ShannonFanoRun shannon_fano_build_run(const std::string& t, const ShannonFanoOptions& o) {
@@ -218,36 +142,19 @@ std::string shannon_fano_encode(const ShannonFanoCode& c, const std::string& t) 
   return shannon_fano_encode_run(c, t).bits;
 }
 double shannon_fano_average_bits(const ShannonFanoCode& c, const std::string& t) {
-  const ShannonFanoOptions o;
-  prefix_detail::admit(0, t.size(), o.max_bytes);
-  auto book = words(c,o.max_bits);
-  prefix_detail::tree(book, o.max_nodes, o.max_bits);
-  std::size_t size = 0;
-  for (unsigned char symbol : t) {
-    if (book[symbol].empty())
-      throw std::invalid_argument("Shannon-Fano: absent source byte");
-    prefix_detail::admit(size, book[symbol].size(), o.max_bits);
-    size += book[symbol].size();
-  }
-  return t.empty() ? 0 : static_cast<double>(size) / t.size();
+  const FlatCode flat(c);
+  double         out = 0;
+  base::check(datamunge_algorithms_shannon_fano_average_bits(&flat.c, t.data(), t.size(), &out));
+  return out;
 }
 std::string shannon_fano_example_text() {
-  return "the quick brown fox jumps over the lazy dog. pack my box with five dozen liquor jugs.";
+  return datamunge_algorithms_shannon_fano_example_text();
 }
 std::string shannon_fano_frequency_text(const std::vector<std::size_t>& counts, std::size_t cap) {
-  if (counts.size() > 256)
-    throw std::invalid_argument("byte-frequency fixture: at most256 ids");
-  std::size_t total = 0;
-  for (auto count : counts) {
-    prefix_detail::admit(total, count, cap);
-    total += count;
-  }
-  if (total > std::string().max_size())
-    throw std::length_error("byte-frequency fixture: container capacity");
-  std::string out;
-  out.reserve(total);
-  for (std::size_t i = 0; i < counts.size(); ++i)
-    out.append(counts[i], static_cast<char>(static_cast<unsigned char>(i)));
-  return out;
+  char*       out  = nullptr;
+  std::size_t size = 0;
+  base::check(datamunge_algorithms_shannon_fano_frequency_text(counts.data(), counts.size(), cap, &out, &size));
+  base::CBuffer<char> owned(out);
+  return std::string(out, size);
 }
 } // namespace datamunge::algorithms

@@ -148,13 +148,12 @@ TEST(BootstrapWithEngine, MatchesManualUnbiasedResamplingAndIgnoresOptionSeed) {
 TEST(BootstrapWithEngine, DefaultEngineSequenceIsPreserved) {
   const std::vector<double> data{1, 2, 3, 4};
   const auto      result = datamunge::stats::Bootstrap({16, .95, 17}).run(data, xoshiro_test_mean);
-  std::mt19937_64 rng(17);
-  std::uniform_int_distribution<std::size_t> pick(0, 3);
-  std::vector<double>                        means;
+  rnd::MersenneTwister64 rng(17); // the C default engine: MT19937-64 + uniform_u64
+  std::vector<double>    means;
   for (int b = 0; b < 16; ++b) {
     double sum = 0;
     for (int i = 0; i < 4; ++i)
-      sum += data[pick(rng)];
+      sum += data[rng.uniform_u64(0, 3)];
     means.push_back(sum / 4);
   }
   EXPECT_EQ(result.replicates, means);

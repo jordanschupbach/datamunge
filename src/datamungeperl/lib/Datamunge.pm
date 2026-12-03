@@ -1138,6 +1138,74 @@ sub POLYGON () { 4 }
 sub TEXT () { 5 }
 sub SEGMENT () { 6 }
 
+package Datamunge::MarkerShape;
+
+=head1 Datamunge::MarkerShape
+
+One drawn layer of a plot (points, a line, bars, a box, a polygon, a label, or
+segments), as stored by RPlot's layer verbs and read back through Plot::series().
+Marker drawn at each point of a scatter layer. Shapes give a second, colour-free cue for
+groups (redundant encoding), so figures stay readable in greyscale and for colour-blind
+readers.
+
+The C++ enumeration C<datamunge::graphics::MarkerShape>.
+
+A plain aggregate holding data coordinates and styling. Which fields matter depends on
+kind; each Kind value documents how it reads x, y, and the other fields. Layers are drawn
+in insertion order, after the reference lines, and every layer's coordinates widen the
+automatic axis ranges (bars also pull the y range down or up to 0). A nonempty label puts
+the layer in the automatic legend unless it is a Text layer. User code normally creates
+layers through RPlot verbs (points(), lines(), bars(), ...) and only reads this struct.
+
+B<Example>
+
+    auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0), "pts");
+    const dm::graphics::DataSeries& s = plt.series()[0];
+    std::print("{} {} {} {}\n", s.kind == dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
+               s.label, s.marker_size);  // true 2 pts 4
+
+B<Example>
+
+    auto p = dm::graphics::RPlot::create();
+    p.points({1, 2}, {1, 2}, "a").marker(dm::graphics::MarkerShape::Triangle);
+    std::println("{}", p.to_svg().find("<polygon") != std::string::npos); // true
+
+Its enumerators are constants (C<Datamunge::MarkerShape::CIRCLE>) of their integer values; C++ takes and returns the integers.
+
+=over 4
+
+=item *
+
+C<CIRCLE> = 0 (C++ C<Circle>)
+
+=item *
+
+C<SQUARE> = 1 (C++ C<Square>)
+
+=item *
+
+C<TRIANGLE> = 2 (C++ C<Triangle>)
+
+=item *
+
+C<DIAMOND> = 3 (C++ C<Diamond>)
+
+=item *
+
+C<CROSS> = 4 (C++ C<Cross>)
+
+=back
+
+See also: C<RPlot::marker()>, C<class_marker()>.
+
+=cut
+
+sub CIRCLE () { 0 }
+sub SQUARE () { 1 }
+sub TRIANGLE () { 2 }
+sub DIAMOND () { 3 }
+sub CROSS () { 4 }
+
 package Datamunge::ImageMode;
 
 =head1 Datamunge::ImageMode
@@ -4438,7 +4506,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 432, 0, \@args);
+    Datamunge::Rosetta::construct($self, 442, 0, \@args);
     return $self;
 }
 
@@ -4570,6 +4638,86 @@ sub energy {
     return;
 }
 
+=head2 accept_stat
+
+    my $value = $nuts_result->accept_stat;
+    $nuts_result->accept_stat($value);
+
+Per post-warmup draw: the acceptance statistic (mean Metropolis acceptance probability over the trajectory's leaves), the quantity step-size adaptation targets. (array reference of number).
+
+=cut
+
+sub accept_stat {
+    my $self = shift;
+    return Datamunge::Rosetta::call(432, [$self]) unless @_;
+    Datamunge::Rosetta::call(433, [$self, $_[0]]);
+    return;
+}
+
+=head2 warmup_samples
+
+    my $value = $nuts_result->warmup_samples;
+    $nuts_result->warmup_samples($value);
+
+Warmup draws, one per warmup iteration (for trace plots with warmup shown). (array reference of array reference of number).
+
+=cut
+
+sub warmup_samples {
+    my $self = shift;
+    return Datamunge::Rosetta::call(434, [$self]) unless @_;
+    Datamunge::Rosetta::call(435, [$self, $_[0]]);
+    return;
+}
+
+=head2 warmup_step_size
+
+    my $value = $nuts_result->warmup_step_size;
+    $nuts_result->warmup_step_size($value);
+
+Step size used in each warmup iteration (the dual-averaging path). (array reference of number).
+
+=cut
+
+sub warmup_step_size {
+    my $self = shift;
+    return Datamunge::Rosetta::call(436, [$self]) unless @_;
+    Datamunge::Rosetta::call(437, [$self, $_[0]]);
+    return;
+}
+
+=head2 warmup_accept_stat
+
+    my $value = $nuts_result->warmup_accept_stat;
+    $nuts_result->warmup_accept_stat($value);
+
+Acceptance statistic of each warmup iteration. (array reference of number).
+
+=cut
+
+sub warmup_accept_stat {
+    my $self = shift;
+    return Datamunge::Rosetta::call(438, [$self]) unless @_;
+    Datamunge::Rosetta::call(439, [$self, $_[0]]);
+    return;
+}
+
+=head2 warmup_tree_depth
+
+    my $value = $nuts_result->warmup_tree_depth;
+    $nuts_result->warmup_tree_depth($value);
+
+Tree depth of each warmup iteration. (array reference of integer).
+
+=cut
+
+sub warmup_tree_depth {
+    my $self = shift;
+    return Datamunge::Rosetta::call(440, [$self]) unless @_;
+    Datamunge::Rosetta::call(441, [$self, $_[0]]);
+    return;
+}
+
 package Datamunge::Nuts;
 
 =head1 Datamunge::Nuts
@@ -4615,7 +4763,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 435, 0, \@args);
+    Datamunge::Rosetta::construct($self, 445, 0, \@args);
     return $self;
 }
 
@@ -4646,7 +4794,7 @@ Returns Datamunge::NutsResult: Draws plus acceptance, step size and per-draw dia
 =cut
 
 sub sample {
-    return Datamunge::Rosetta::call(433, [@_]);
+    return Datamunge::Rosetta::call(443, [@_]);
 }
 
 =head2 options
@@ -4662,7 +4810,7 @@ Returns Datamunge::NutsOptions: The stored options.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(434, [@_]);
+    return Datamunge::Rosetta::call(444, [@_]);
 }
 
 package Datamunge::Callback;
@@ -4698,7 +4846,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 437, ref($self) ne __PACKAGE__, \@args);
+    Datamunge::Rosetta::construct($self, 447, ref($self) ne __PACKAGE__, \@args);
     return $self;
 }
 
@@ -4725,7 +4873,7 @@ Returns number: Transformed value; the default implementation returns C<x> uncha
 =cut
 
 sub call {
-    return Datamunge::Rosetta::call(436, [@_]);
+    return Datamunge::Rosetta::call(446, [@_]);
 }
 
 package Datamunge::Rgb;
@@ -4839,7 +4987,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 446, 0, \@args);
+    Datamunge::Rosetta::construct($self, 456, 0, \@args);
     return $self;
 }
 
@@ -4854,8 +5002,8 @@ Red channel, 0-255 (default 31). (integer).
 
 sub r {
     my $self = shift;
-    return Datamunge::Rosetta::call(438, [$self]) unless @_;
-    Datamunge::Rosetta::call(439, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(448, [$self]) unless @_;
+    Datamunge::Rosetta::call(449, [$self, $_[0]]);
     return;
 }
 
@@ -4870,8 +5018,8 @@ Green channel, 0-255 (default 41). (integer).
 
 sub g {
     my $self = shift;
-    return Datamunge::Rosetta::call(440, [$self]) unless @_;
-    Datamunge::Rosetta::call(441, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(450, [$self]) unless @_;
+    Datamunge::Rosetta::call(451, [$self, $_[0]]);
     return;
 }
 
@@ -4886,8 +5034,8 @@ Blue channel, 0-255 (default 55). (integer).
 
 sub b {
     my $self = shift;
-    return Datamunge::Rosetta::call(442, [$self]) unless @_;
-    Datamunge::Rosetta::call(443, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(452, [$self]) unless @_;
+    Datamunge::Rosetta::call(453, [$self, $_[0]]);
     return;
 }
 
@@ -4902,8 +5050,8 @@ Opacity in [0, 1]; 1 (the default) is opaque, 0 is invisible. (number).
 
 sub alpha {
     my $self = shift;
-    return Datamunge::Rosetta::call(444, [$self]) unless @_;
-    Datamunge::Rosetta::call(445, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(454, [$self]) unless @_;
+    Datamunge::Rosetta::call(455, [$self, $_[0]]);
     return;
 }
 
@@ -4911,24 +5059,7 @@ package Datamunge::DataSeries;
 
 =head1 Datamunge::DataSeries
 
-One drawn layer of a plot (points, a line, bars, a box, a polygon, a label, or
-segments), as stored by RPlot's layer verbs and read back through Plot::series().
-
 Wraps the C++ class C<datamunge::graphics::DataSeries>.
-
-A plain aggregate holding data coordinates and styling. Which fields matter depends on
-kind; each Kind value documents how it reads x, y, and the other fields. Layers are drawn
-in insertion order, after the reference lines, and every layer's coordinates widen the
-automatic axis ranges (bars also pull the y range down or up to 0). A nonempty label puts
-the layer in the automatic legend unless it is a Text layer. User code normally creates
-layers through RPlot verbs (points(), lines(), bars(), ...) and only reads this struct.
-
-B<Example>
-
-    auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0), "pts");
-    const dm::graphics::DataSeries& s = plt.series()[0];
-    std::print("{} {} {} {}\n", s.kind == dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
-               s.label, s.marker_size);  // true 2 pts 4
 
 Inherits from L<Datamunge::NativeObject|/Datamunge::NativeObject>.
 
@@ -4950,7 +5081,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 467, 0, \@args);
+    Datamunge::Rosetta::construct($self, 481, 0, \@args);
     return $self;
 }
 
@@ -4965,8 +5096,8 @@ How the layer is drawn (default Line). (Datamunge::DataSeriesKind constant).
 
 sub kind {
     my $self = shift;
-    return Datamunge::Rosetta::call(447, [$self]) unless @_;
-    Datamunge::Rosetta::call(448, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(457, [$self]) unless @_;
+    Datamunge::Rosetta::call(458, [$self, $_[0]]);
     return;
 }
 
@@ -4981,8 +5112,8 @@ Horizontal data coordinates; meaning depends on kind. (array reference of number
 
 sub x {
     my $self = shift;
-    return Datamunge::Rosetta::call(449, [$self]) unless @_;
-    Datamunge::Rosetta::call(450, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(459, [$self]) unless @_;
+    Datamunge::Rosetta::call(460, [$self, $_[0]]);
     return;
 }
 
@@ -4997,8 +5128,8 @@ Vertical data coordinates; meaning depends on kind. (array reference of number).
 
 sub y {
     my $self = shift;
-    return Datamunge::Rosetta::call(451, [$self]) unless @_;
-    Datamunge::Rosetta::call(452, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(461, [$self]) unless @_;
+    Datamunge::Rosetta::call(462, [$self, $_[0]]);
     return;
 }
 
@@ -5013,8 +5144,8 @@ Legend text (or the drawn text for Kind::Text); empty omits it. (string).
 
 sub label {
     my $self = shift;
-    return Datamunge::Rosetta::call(453, [$self]) unless @_;
-    Datamunge::Rosetta::call(454, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(463, [$self]) unless @_;
+    Datamunge::Rosetta::call(464, [$self, $_[0]]);
     return;
 }
 
@@ -5029,8 +5160,8 @@ Layer color, including alpha (default RGBA{}, dark slate). (Datamunge::Rgb).
 
 sub color {
     my $self = shift;
-    return Datamunge::Rosetta::call(455, [$self]) unless @_;
-    Datamunge::Rosetta::call(456, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(465, [$self]) unless @_;
+    Datamunge::Rosetta::call(466, [$self, $_[0]]);
     return;
 }
 
@@ -5045,8 +5176,8 @@ Line, Segment, and outline-Polygon width in pixels (default 2). (number).
 
 sub stroke_width {
     my $self = shift;
-    return Datamunge::Rosetta::call(457, [$self]) unless @_;
-    Datamunge::Rosetta::call(458, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(467, [$self]) unless @_;
+    Datamunge::Rosetta::call(468, [$self, $_[0]]);
     return;
 }
 
@@ -5061,8 +5192,8 @@ Scatter marker radius, or Text font size, in pixels (default 4). (number).
 
 sub marker_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(459, [$self]) unless @_;
-    Datamunge::Rosetta::call(460, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(469, [$self]) unless @_;
+    Datamunge::Rosetta::call(470, [$self, $_[0]]);
     return;
 }
 
@@ -5077,8 +5208,8 @@ Bar or Box width in data units (default 0.8). (number).
 
 sub bar_width {
     my $self = shift;
-    return Datamunge::Rosetta::call(461, [$self]) unless @_;
-    Datamunge::Rosetta::call(462, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(471, [$self]) unless @_;
+    Datamunge::Rosetta::call(472, [$self, $_[0]]);
     return;
 }
 
@@ -5093,8 +5224,24 @@ Polygon only: true fills it, false draws its outline (default false). (boolean).
 
 sub filled {
     my $self = shift;
-    return Datamunge::Rosetta::call(463, [$self]) unless @_;
-    Datamunge::Rosetta::call(464, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(473, [$self]) unless @_;
+    Datamunge::Rosetta::call(474, [$self, $_[0]]);
+    return;
+}
+
+=head2 text_hjust
+
+    my $value = $data_series->text_hjust;
+    $data_series->text_hjust($value);
+
+Text only: 0 starts the text at x, 0.5 centres it, 1 ends it at x (R's C<adj>). (number).
+
+=cut
+
+sub text_hjust {
+    my $self = shift;
+    return Datamunge::Rosetta::call(475, [$self]) unless @_;
+    Datamunge::Rosetta::call(476, [$self, $_[0]]);
     return;
 }
 
@@ -5109,8 +5256,24 @@ Optional scatter palette, recycled in input order; empty uses color for every po
 
 sub point_colors {
     my $self = shift;
-    return Datamunge::Rosetta::call(465, [$self]) unless @_;
-    Datamunge::Rosetta::call(466, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(477, [$self]) unless @_;
+    Datamunge::Rosetta::call(478, [$self, $_[0]]);
+    return;
+}
+
+=head2 marker_shape
+
+    my $value = $data_series->marker_shape;
+    $data_series->marker_shape($value);
+
+Scatter only: the marker drawn at each point. (Datamunge::MarkerShape constant).
+
+=cut
+
+sub marker_shape {
+    my $self = shift;
+    return Datamunge::Rosetta::call(479, [$self]) unless @_;
+    Datamunge::Rosetta::call(480, [$self, $_[0]]);
     return;
 }
 
@@ -5165,7 +5328,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 478, 0, \@args);
+    Datamunge::Rosetta::construct($self, 492, 0, \@args);
     return $self;
 }
 
@@ -5180,8 +5343,8 @@ True for a vertical line at x = value (default false). (boolean).
 
 sub vertical {
     my $self = shift;
-    return Datamunge::Rosetta::call(468, [$self]) unless @_;
-    Datamunge::Rosetta::call(469, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(482, [$self]) unless @_;
+    Datamunge::Rosetta::call(483, [$self, $_[0]]);
     return;
 }
 
@@ -5196,8 +5359,8 @@ y-intercept for a sloped/horizontal line; x-position for a vertical line (number
 
 sub value {
     my $self = shift;
-    return Datamunge::Rosetta::call(470, [$self]) unless @_;
-    Datamunge::Rosetta::call(471, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(484, [$self]) unless @_;
+    Datamunge::Rosetta::call(485, [$self, $_[0]]);
     return;
 }
 
@@ -5212,8 +5375,8 @@ Change in y per unit x; ignored when vertical (default 0). (number).
 
 sub slope {
     my $self = shift;
-    return Datamunge::Rosetta::call(472, [$self]) unless @_;
-    Datamunge::Rosetta::call(473, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(486, [$self]) unless @_;
+    Datamunge::Rosetta::call(487, [$self, $_[0]]);
     return;
 }
 
@@ -5228,8 +5391,8 @@ Line color (default opaque black). (Datamunge::Rgb).
 
 sub color {
     my $self = shift;
-    return Datamunge::Rosetta::call(474, [$self]) unless @_;
-    Datamunge::Rosetta::call(475, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(488, [$self]) unless @_;
+    Datamunge::Rosetta::call(489, [$self, $_[0]]);
     return;
 }
 
@@ -5244,8 +5407,8 @@ Line width in pixels (default 1). (number).
 
 sub stroke_width {
     my $self = shift;
-    return Datamunge::Rosetta::call(476, [$self]) unless @_;
-    Datamunge::Rosetta::call(477, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(490, [$self]) unless @_;
+    Datamunge::Rosetta::call(491, [$self, $_[0]]);
     return;
 }
 
@@ -5296,7 +5459,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 483, 0, \@args);
+    Datamunge::Rosetta::construct($self, 497, 0, \@args);
     return $self;
 }
 
@@ -5311,8 +5474,8 @@ Row text. (string).
 
 sub label {
     my $self = shift;
-    return Datamunge::Rosetta::call(479, [$self]) unless @_;
-    Datamunge::Rosetta::call(480, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(493, [$self]) unless @_;
+    Datamunge::Rosetta::call(494, [$self, $_[0]]);
     return;
 }
 
@@ -5327,8 +5490,8 @@ Swatch color, including alpha (default opaque black). (Datamunge::Rgb).
 
 sub color {
     my $self = shift;
-    return Datamunge::Rosetta::call(481, [$self]) unless @_;
-    Datamunge::Rosetta::call(482, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(495, [$self]) unless @_;
+    Datamunge::Rosetta::call(496, [$self, $_[0]]);
     return;
 }
 
@@ -5376,7 +5539,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 544, 0, \@args);
+    Datamunge::Rosetta::construct($self, 560, 0, \@args);
     return $self;
 }
 
@@ -5409,7 +5572,7 @@ See also: C<RPlot::size()>.
 =cut
 
 sub size {
-    return Datamunge::Rosetta::call(484, [@_]);
+    return Datamunge::Rosetta::call(498, [@_]);
 }
 
 =head2 dpi
@@ -5479,7 +5642,7 @@ See also: C<width(units::Length)>, C<height(units::Length)>, C<save()>.
 =cut
 
 sub dpi {
-    return Datamunge::Rosetta::call(485, [@_]);
+    return Datamunge::Rosetta::call(499, [@_]);
 }
 
 =head2 title
@@ -5507,7 +5670,7 @@ See also: C<RPlot::set_title()>.
 =cut
 
 sub title {
-    return Datamunge::Rosetta::call(486, [@_]);
+    return Datamunge::Rosetta::call(500, [@_]);
 }
 
 =head2 subtitle
@@ -5535,7 +5698,7 @@ See also: C<RPlot::set_subtitle()>.
 =cut
 
 sub subtitle {
-    return Datamunge::Rosetta::call(487, [@_]);
+    return Datamunge::Rosetta::call(501, [@_]);
 }
 
 =head2 x_label
@@ -5563,7 +5726,7 @@ See also: C<RPlot::set_xlab()>.
 =cut
 
 sub x_label {
-    return Datamunge::Rosetta::call(488, [@_]);
+    return Datamunge::Rosetta::call(502, [@_]);
 }
 
 =head2 y_label
@@ -5591,7 +5754,7 @@ See also: C<RPlot::set_ylab()>.
 =cut
 
 sub y_label {
-    return Datamunge::Rosetta::call(489, [@_]);
+    return Datamunge::Rosetta::call(503, [@_]);
 }
 
 =head2 background
@@ -5619,7 +5782,7 @@ See also: C<RPlot::background()>.
 =cut
 
 sub background {
-    return Datamunge::Rosetta::call(490, [@_]);
+    return Datamunge::Rosetta::call(504, [@_]);
 }
 
 =head2 axis_color
@@ -5647,7 +5810,7 @@ See also: C<RPlot::axis_color()>.
 =cut
 
 sub axis_color {
-    return Datamunge::Rosetta::call(491, [@_]);
+    return Datamunge::Rosetta::call(505, [@_]);
 }
 
 =head2 grid_color
@@ -5675,7 +5838,7 @@ See also: C<RPlot::grid_color()>.
 =cut
 
 sub grid_color {
-    return Datamunge::Rosetta::call(492, [@_]);
+    return Datamunge::Rosetta::call(506, [@_]);
 }
 
 =head2 show_grid
@@ -5705,7 +5868,7 @@ See also: C<RPlot::show_grid()>.
 =cut
 
 sub show_grid {
-    return Datamunge::Rosetta::call(493, [@_]);
+    return Datamunge::Rosetta::call(507, [@_]);
 }
 
 =head2 x_limits
@@ -5739,7 +5902,7 @@ See also: C<RPlot::x_limits()>.
 =cut
 
 sub x_limits {
-    return Datamunge::Rosetta::call(494, [@_]);
+    return Datamunge::Rosetta::call(508, [@_]);
 }
 
 =head2 y_limits
@@ -5773,7 +5936,54 @@ See also: C<RPlot::y_limits()>.
 =cut
 
 sub y_limits {
-    return Datamunge::Rosetta::call(495, [@_]);
+    return Datamunge::Rosetta::call(509, [@_]);
+}
+
+=head2 aspect
+
+    my $result = $plot->aspect($ratio);
+
+Base-class form of RPlot::aspect(): fixes the ratio of the length of one y unit to
+one x unit.
+
+Calls the C++ method C<datamunge::graphics::Plot::aspect>.
+
+Parameters:
+
+=over 4
+
+=item C<$ratio> (number)
+
+Positive ratio, or zero to fill the plotting area (the default).
+
+=back
+
+Returns Datamunge::Plot: This plot, for chaining.
+
+Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): If C<ratio> is negative or not finite; the plot is unchanged.
+
+See also: C<RPlot::aspect()>.
+
+=cut
+
+sub aspect {
+    return Datamunge::Rosetta::call(510, [@_]);
+}
+
+=head2 aspect_ratio
+
+    my $result = $plot->aspect_ratio();
+
+Returns the ratio set by aspect(), or zero when the axes are scaled independently.
+
+Calls the C++ method C<datamunge::graphics::Plot::aspect_ratio>.
+
+Returns number: The stored ratio.
+
+=cut
+
+sub aspect_ratio {
+    return Datamunge::Rosetta::call(511, [@_]);
 }
 
 =head2 hide_axes
@@ -5803,7 +6013,7 @@ See also: C<RPlot::hide_axes()>.
 =cut
 
 sub hide_axes {
-    return Datamunge::Rosetta::call(496, [@_]);
+    return Datamunge::Rosetta::call(512, [@_]);
 }
 
 =head2 x_tick_labels
@@ -5831,7 +6041,7 @@ See also: C<RPlot::x_tick_labels()>.
 =cut
 
 sub x_tick_labels {
-    return Datamunge::Rosetta::call(497, [@_]);
+    return Datamunge::Rosetta::call(513, [@_]);
 }
 
 =head2 x_ticks
@@ -5865,7 +6075,7 @@ See also: C<RPlot::x_ticks()>.
 =cut
 
 sub x_ticks {
-    return Datamunge::Rosetta::call(498, [@_]);
+    return Datamunge::Rosetta::call(514, [@_]);
 }
 
 =head2 y_tick_labels
@@ -5893,7 +6103,7 @@ See also: C<RPlot::y_tick_labels()>.
 =cut
 
 sub y_tick_labels {
-    return Datamunge::Rosetta::call(499, [@_]);
+    return Datamunge::Rosetta::call(515, [@_]);
 }
 
 =head2 y_ticks
@@ -5927,7 +6137,7 @@ See also: C<RPlot::y_ticks()>.
 =cut
 
 sub y_ticks {
-    return Datamunge::Rosetta::call(500, [@_]);
+    return Datamunge::Rosetta::call(516, [@_]);
 }
 
 =head2 margins
@@ -5971,7 +6181,7 @@ See also: C<RPlot::margins()>.
 =cut
 
 sub margins {
-    return Datamunge::Rosetta::call(501, [@_]);
+    return Datamunge::Rosetta::call(517, [@_]);
 }
 
 =head2 tick_font_size
@@ -6002,7 +6212,7 @@ See also: C<RPlot::tick_font_size()>.
 =cut
 
 sub tick_font_size {
-    return Datamunge::Rosetta::call(502, [@_]);
+    return Datamunge::Rosetta::call(518, [@_]);
 }
 
 =head2 pretty_ticks
@@ -6033,7 +6243,7 @@ See also: C<RPlot::pretty_ticks()>.
 =cut
 
 sub pretty_ticks {
-    return Datamunge::Rosetta::call(503, [@_]);
+    return Datamunge::Rosetta::call(519, [@_]);
 }
 
 =head2 width
@@ -6049,7 +6259,7 @@ Returns integer: Width set by size().
 =cut
 
 sub width {
-    return Datamunge::Rosetta::call(504, [@_]);
+    return Datamunge::Rosetta::call(520, [@_]);
 }
 
 =head2 height
@@ -6065,7 +6275,7 @@ Returns integer: Height set by size().
 =cut
 
 sub height {
-    return Datamunge::Rosetta::call(505, [@_]);
+    return Datamunge::Rosetta::call(521, [@_]);
 }
 
 =head2 title_text
@@ -6081,7 +6291,7 @@ Returns string: The current title; empty when the heading was cleared.
 =cut
 
 sub title_text {
-    return Datamunge::Rosetta::call(506, [@_]);
+    return Datamunge::Rosetta::call(522, [@_]);
 }
 
 =head2 subtitle_text
@@ -6097,7 +6307,7 @@ Returns string: The current subtitle; empty (the default) when none is drawn.
 =cut
 
 sub subtitle_text {
-    return Datamunge::Rosetta::call(507, [@_]);
+    return Datamunge::Rosetta::call(523, [@_]);
 }
 
 =head2 x_label_text
@@ -6113,7 +6323,7 @@ Returns string: The current x-axis label.
 =cut
 
 sub x_label_text {
-    return Datamunge::Rosetta::call(508, [@_]);
+    return Datamunge::Rosetta::call(524, [@_]);
 }
 
 =head2 y_label_text
@@ -6129,7 +6339,7 @@ Returns string: The current y-axis label.
 =cut
 
 sub y_label_text {
-    return Datamunge::Rosetta::call(509, [@_]);
+    return Datamunge::Rosetta::call(525, [@_]);
 }
 
 =head2 series
@@ -6145,7 +6355,7 @@ Returns array reference of Datamunge::DataSeries: The series list; references ar
 =cut
 
 sub series {
-    return Datamunge::Rosetta::call(510, [@_]);
+    return Datamunge::Rosetta::call(526, [@_]);
 }
 
 =head2 background_color
@@ -6161,7 +6371,7 @@ Returns Datamunge::Rgb: The background color (default white C<{255, 255, 255}>).
 =cut
 
 sub background_color {
-    return Datamunge::Rosetta::call(511, [@_]);
+    return Datamunge::Rosetta::call(527, [@_]);
 }
 
 =head2 axes_color
@@ -6177,7 +6387,7 @@ Returns Datamunge::Rgb: The axis color (default gray C<{55, 65, 81}>).
 =cut
 
 sub axes_color {
-    return Datamunge::Rosetta::call(512, [@_]);
+    return Datamunge::Rosetta::call(528, [@_]);
 }
 
 =head2 major_grid_color
@@ -6193,7 +6403,7 @@ Returns Datamunge::Rgb: The grid color (default light gray C<{229, 231, 235}>).
 =cut
 
 sub major_grid_color {
-    return Datamunge::Rosetta::call(513, [@_]);
+    return Datamunge::Rosetta::call(529, [@_]);
 }
 
 =head2 grid_visible
@@ -6209,7 +6419,7 @@ Returns boolean: True (the default) when the grid is drawn.
 =cut
 
 sub grid_visible {
-    return Datamunge::Rosetta::call(514, [@_]);
+    return Datamunge::Rosetta::call(530, [@_]);
 }
 
 =head2 has_x_limits
@@ -6225,7 +6435,7 @@ Returns boolean: False (the default) while the x range is fitted to the data.
 =cut
 
 sub has_x_limits {
-    return Datamunge::Rosetta::call(515, [@_]);
+    return Datamunge::Rosetta::call(531, [@_]);
 }
 
 =head2 has_y_limits
@@ -6241,7 +6451,7 @@ Returns boolean: False (the default) while the y range is fitted to the data.
 =cut
 
 sub has_y_limits {
-    return Datamunge::Rosetta::call(516, [@_]);
+    return Datamunge::Rosetta::call(532, [@_]);
 }
 
 =head2 x_min
@@ -6257,7 +6467,7 @@ Returns number: The stored lower x limit (0 until x_limits() is called).
 =cut
 
 sub x_min {
-    return Datamunge::Rosetta::call(517, [@_]);
+    return Datamunge::Rosetta::call(533, [@_]);
 }
 
 =head2 x_max
@@ -6273,7 +6483,7 @@ Returns number: The stored upper x limit (1 until x_limits() is called).
 =cut
 
 sub x_max {
-    return Datamunge::Rosetta::call(518, [@_]);
+    return Datamunge::Rosetta::call(534, [@_]);
 }
 
 =head2 y_min
@@ -6289,7 +6499,7 @@ Returns number: The stored lower y limit (0 until y_limits() is called).
 =cut
 
 sub y_min {
-    return Datamunge::Rosetta::call(519, [@_]);
+    return Datamunge::Rosetta::call(535, [@_]);
 }
 
 =head2 y_max
@@ -6305,7 +6515,7 @@ Returns number: The stored upper y limit (1 until y_limits() is called).
 =cut
 
 sub y_max {
-    return Datamunge::Rosetta::call(520, [@_]);
+    return Datamunge::Rosetta::call(536, [@_]);
 }
 
 =head2 axes_hidden
@@ -6321,7 +6531,7 @@ Returns boolean: False (the default) when axes are drawn.
 =cut
 
 sub axes_hidden {
-    return Datamunge::Rosetta::call(521, [@_]);
+    return Datamunge::Rosetta::call(537, [@_]);
 }
 
 =head2 x_tick_label_list
@@ -6337,7 +6547,7 @@ Returns array reference of string: Labels set by x_tick_labels() or x_ticks().
 =cut
 
 sub x_tick_label_list {
-    return Datamunge::Rosetta::call(522, [@_]);
+    return Datamunge::Rosetta::call(538, [@_]);
 }
 
 =head2 x_tick_position_list
@@ -6353,7 +6563,7 @@ Returns array reference of number: Positions set by x_ticks(); cleared by x_tick
 =cut
 
 sub x_tick_position_list {
-    return Datamunge::Rosetta::call(523, [@_]);
+    return Datamunge::Rosetta::call(539, [@_]);
 }
 
 =head2 y_tick_label_list
@@ -6369,7 +6579,7 @@ Returns array reference of string: Labels set by y_tick_labels() or y_ticks().
 =cut
 
 sub y_tick_label_list {
-    return Datamunge::Rosetta::call(524, [@_]);
+    return Datamunge::Rosetta::call(540, [@_]);
 }
 
 =head2 y_tick_position_list
@@ -6385,7 +6595,7 @@ Returns array reference of number: Positions set by y_ticks(); cleared by y_tick
 =cut
 
 sub y_tick_position_list {
-    return Datamunge::Rosetta::call(525, [@_]);
+    return Datamunge::Rosetta::call(541, [@_]);
 }
 
 =head2 reference_lines
@@ -6401,7 +6611,7 @@ Returns array reference of Datamunge::AbLine: Lines in insertion order; referenc
 =cut
 
 sub reference_lines {
-    return Datamunge::Rosetta::call(526, [@_]);
+    return Datamunge::Rosetta::call(542, [@_]);
 }
 
 =head2 legend_entries
@@ -6417,7 +6627,7 @@ Returns array reference of Datamunge::LegendEntry: Manual entries in insertion o
 =cut
 
 sub legend_entries {
-    return Datamunge::Rosetta::call(527, [@_]);
+    return Datamunge::Rosetta::call(543, [@_]);
 }
 
 =head2 has_custom_margins
@@ -6433,7 +6643,7 @@ Returns boolean: False (the default) while the automatic margins apply.
 =cut
 
 sub has_custom_margins {
-    return Datamunge::Rosetta::call(528, [@_]);
+    return Datamunge::Rosetta::call(544, [@_]);
 }
 
 =head2 margin_left
@@ -6449,7 +6659,7 @@ Returns number: The stored left margin (default 90).
 =cut
 
 sub margin_left {
-    return Datamunge::Rosetta::call(529, [@_]);
+    return Datamunge::Rosetta::call(545, [@_]);
 }
 
 =head2 margin_right
@@ -6465,7 +6675,7 @@ Returns number: The stored right margin (default 24).
 =cut
 
 sub margin_right {
-    return Datamunge::Rosetta::call(530, [@_]);
+    return Datamunge::Rosetta::call(546, [@_]);
 }
 
 =head2 margin_top
@@ -6481,7 +6691,7 @@ Returns number: The stored top margin (default 72).
 =cut
 
 sub margin_top {
-    return Datamunge::Rosetta::call(531, [@_]);
+    return Datamunge::Rosetta::call(547, [@_]);
 }
 
 =head2 margin_bottom
@@ -6497,7 +6707,7 @@ Returns number: The stored bottom margin (default 84).
 =cut
 
 sub margin_bottom {
-    return Datamunge::Rosetta::call(532, [@_]);
+    return Datamunge::Rosetta::call(548, [@_]);
 }
 
 =head2 tick_font_px
@@ -6513,7 +6723,7 @@ Returns number: Font size in pixels (default 12).
 =cut
 
 sub tick_font_px {
-    return Datamunge::Rosetta::call(533, [@_]);
+    return Datamunge::Rosetta::call(549, [@_]);
 }
 
 =head2 pretty_ticks_enabled
@@ -6529,7 +6739,7 @@ Returns boolean: False (the default) for six evenly spaced numeric ticks.
 =cut
 
 sub pretty_ticks_enabled {
-    return Datamunge::Rosetta::call(534, [@_]);
+    return Datamunge::Rosetta::call(550, [@_]);
 }
 
 =head2 to_svg
@@ -6558,7 +6768,7 @@ See also: C<save()>, C<show()>.
 =cut
 
 sub to_svg {
-    return Datamunge::Rosetta::call(535, [@_]);
+    return Datamunge::Rosetta::call(551, [@_]);
 }
 
 =head2 save
@@ -6600,7 +6810,7 @@ See also: C<save_svg()>, C<to_svg()>, C<show()>.
 =cut
 
 sub save {
-    return Datamunge::Rosetta::call(536, [@_]);
+    return Datamunge::Rosetta::call(552, [@_]);
 }
 
 =head2 save_svg
@@ -6632,7 +6842,7 @@ See also: C<save()>.
 =cut
 
 sub save_svg {
-    return Datamunge::Rosetta::call(537, [@_]);
+    return Datamunge::Rosetta::call(553, [@_]);
 }
 
 =head2 to_png
@@ -6657,7 +6867,7 @@ See also: C<save_png()>, C<to_pdf()>, C<to_svg()>.
 =cut
 
 sub to_png {
-    return Datamunge::Rosetta::call(538, [@_]);
+    return Datamunge::Rosetta::call(554, [@_]);
 }
 
 =head2 to_pdf
@@ -6677,7 +6887,7 @@ See also: C<save_pdf()>, C<to_png()>.
 =cut
 
 sub to_pdf {
-    return Datamunge::Rosetta::call(539, [@_]);
+    return Datamunge::Rosetta::call(555, [@_]);
 }
 
 =head2 save_png
@@ -6705,7 +6915,7 @@ See also: C<save()>, C<to_png()>.
 =cut
 
 sub save_png {
-    return Datamunge::Rosetta::call(540, [@_]);
+    return Datamunge::Rosetta::call(556, [@_]);
 }
 
 =head2 save_pdf
@@ -6733,7 +6943,7 @@ See also: C<save()>, C<to_pdf()>.
 =cut
 
 sub save_pdf {
-    return Datamunge::Rosetta::call(541, [@_]);
+    return Datamunge::Rosetta::call(557, [@_]);
 }
 
 =head2 view
@@ -6763,7 +6973,7 @@ See also: C<show()>.
 =cut
 
 sub view {
-    return Datamunge::Rosetta::call(542, [@_]);
+    return Datamunge::Rosetta::call(558, [@_]);
 }
 
 =head2 show
@@ -6805,7 +7015,7 @@ See also: C<save()>, C<to_svg()>.
 =cut
 
 sub show {
-    return Datamunge::Rosetta::call(543, [@_]);
+    return Datamunge::Rosetta::call(559, [@_]);
 }
 
 package Datamunge::RPlot;
@@ -6896,7 +7106,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 634, 0, \@args);
+    Datamunge::Rosetta::construct($self, 652, 0, \@args);
     return $self;
 }
 
@@ -6923,7 +7133,7 @@ See also: C<RPlot()>.
 
 sub create {
     shift;
-    return Datamunge::Rosetta::call(545, [@_]);
+    return Datamunge::Rosetta::call(561, [@_]);
 }
 
 =head2 size
@@ -6964,7 +7174,7 @@ See also: C<margins()>.
 =cut
 
 sub size {
-    return Datamunge::Rosetta::call(546, [@_]);
+    return Datamunge::Rosetta::call(562, [@_]);
 }
 
 =head2 dpi
@@ -7020,7 +7230,7 @@ See also: C<width(units::Length)>, C<height(units::Length)>, C<save()>.
 =cut
 
 sub dpi {
-    return Datamunge::Rosetta::call(547, [@_]);
+    return Datamunge::Rosetta::call(563, [@_]);
 }
 
 =head2 title
@@ -7048,7 +7258,7 @@ See also: C<set_title()>.
 =cut
 
 sub title {
-    return Datamunge::Rosetta::call(548, [@_]);
+    return Datamunge::Rosetta::call(564, [@_]);
 }
 
 =head2 subtitle
@@ -7076,7 +7286,7 @@ See also: C<set_subtitle()>.
 =cut
 
 sub subtitle {
-    return Datamunge::Rosetta::call(549, [@_]);
+    return Datamunge::Rosetta::call(565, [@_]);
 }
 
 =head2 x_label
@@ -7104,7 +7314,7 @@ See also: C<set_xlab()>.
 =cut
 
 sub x_label {
-    return Datamunge::Rosetta::call(550, [@_]);
+    return Datamunge::Rosetta::call(566, [@_]);
 }
 
 =head2 y_label
@@ -7132,7 +7342,7 @@ See also: C<set_ylab()>.
 =cut
 
 sub y_label {
-    return Datamunge::Rosetta::call(551, [@_]);
+    return Datamunge::Rosetta::call(567, [@_]);
 }
 
 =head2 xlab
@@ -7160,7 +7370,7 @@ See also: C<set_xlab()>.
 =cut
 
 sub xlab {
-    return Datamunge::Rosetta::call(552, [@_]);
+    return Datamunge::Rosetta::call(568, [@_]);
 }
 
 =head2 ylab
@@ -7188,7 +7398,7 @@ See also: C<set_ylab()>.
 =cut
 
 sub ylab {
-    return Datamunge::Rosetta::call(553, [@_]);
+    return Datamunge::Rosetta::call(569, [@_]);
 }
 
 =head2 set_title
@@ -7229,7 +7439,7 @@ See also: C<set_subtitle()>, C<set_xlab()>, C<set_ylab()>, C<dm::title()>.
 =cut
 
 sub set_title {
-    return Datamunge::Rosetta::call(554, [@_]);
+    return Datamunge::Rosetta::call(570, [@_]);
 }
 
 =head2 set_subtitle
@@ -7266,7 +7476,7 @@ See also: C<set_title()>, C<dm::subtitle()>.
 =cut
 
 sub set_subtitle {
-    return Datamunge::Rosetta::call(555, [@_]);
+    return Datamunge::Rosetta::call(571, [@_]);
 }
 
 =head2 set_xlab
@@ -7302,7 +7512,7 @@ See also: C<set_ylab()>, C<dm::xlab()>.
 =cut
 
 sub set_xlab {
-    return Datamunge::Rosetta::call(556, [@_]);
+    return Datamunge::Rosetta::call(572, [@_]);
 }
 
 =head2 set_ylab
@@ -7338,7 +7548,7 @@ See also: C<set_xlab()>, C<dm::ylab()>.
 =cut
 
 sub set_ylab {
-    return Datamunge::Rosetta::call(557, [@_]);
+    return Datamunge::Rosetta::call(573, [@_]);
 }
 
 =head2 set_col
@@ -7399,7 +7609,7 @@ See also: C<set_col(std::string)>, C<dm::points()>.
 =cut
 
 sub set_col {
-    return Datamunge::Rosetta::call(558, [@_]);
+    return Datamunge::Rosetta::call(574, [@_]);
 }
 
 =head2 background
@@ -7448,7 +7658,7 @@ See also: C<axis_color()>, C<grid_color()>.
 =cut
 
 sub background {
-    return Datamunge::Rosetta::call(559, [@_]);
+    return Datamunge::Rosetta::call(575, [@_]);
 }
 
 =head2 axis_color
@@ -7494,7 +7704,7 @@ See also: C<background()>, C<grid_color()>.
 =cut
 
 sub axis_color {
-    return Datamunge::Rosetta::call(560, [@_]);
+    return Datamunge::Rosetta::call(576, [@_]);
 }
 
 =head2 grid_color
@@ -7528,7 +7738,7 @@ See also: C<show_grid()>, C<background()>.
 =cut
 
 sub grid_color {
-    return Datamunge::Rosetta::call(561, [@_]);
+    return Datamunge::Rosetta::call(577, [@_]);
 }
 
 =head2 show_grid
@@ -7578,7 +7788,7 @@ See also: C<grid_color()>, C<hide_axes()>.
 =cut
 
 sub show_grid {
-    return Datamunge::Rosetta::call(562, [@_]);
+    return Datamunge::Rosetta::call(578, [@_]);
 }
 
 =head2 x_limits
@@ -7634,7 +7844,56 @@ See also: C<y_limits()>.
 =cut
 
 sub x_limits {
-    return Datamunge::Rosetta::call(563, [@_]);
+    return Datamunge::Rosetta::call(579, [@_]);
+}
+
+=head2 aspect
+
+    my $result = $r_plot->aspect($ratio);
+
+Fixes the ratio of the length of one y unit to one x unit, like R's C<asp>.
+
+Calls the C++ method C<datamunge::graphics::RPlot::aspect>.
+
+When the plot is drawn, the axis whose units would be too long is widened symmetrically
+about the centre of its range (including any limits set with x_limits() or y_limits()), so
+the requested ratio holds for the final plotting area. C<aspect(1)> makes circles round.
+
+B<Example>
+
+    auto plt = dm::Plot(dm::c(-1.0, 1.0), dm::c(-1.0, 1.0)).aspect(1.0);
+    std::print("{}\n", plt.aspect_ratio());  // 1
+
+B<References>
+
+=over 4
+
+=item *
+
+R C<plot.window()> (C<asp>): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.window.html
+
+=back
+
+Parameters:
+
+=over 4
+
+=item C<$ratio> (number)
+
+Positive ratio, or zero to scale the axes independently (the default).
+
+=back
+
+Returns Datamunge::RPlot: This plot, for chaining.
+
+Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): If C<ratio> is negative or not finite; the plot is unchanged.
+
+See also: C<x_limits()>, C<y_limits()>.
+
+=cut
+
+sub aspect {
+    return Datamunge::Rosetta::call(580, [@_]);
 }
 
 =head2 y_limits
@@ -7686,7 +7945,7 @@ See also: C<x_limits()>.
 =cut
 
 sub y_limits {
-    return Datamunge::Rosetta::call(564, [@_]);
+    return Datamunge::Rosetta::call(581, [@_]);
 }
 
 =head2 xlim
@@ -7727,7 +7986,7 @@ See also: C<x_limits()>, C<ylim()>.
 =cut
 
 sub xlim {
-    return Datamunge::Rosetta::call(565, [@_]);
+    return Datamunge::Rosetta::call(582, [@_]);
 }
 
 =head2 ylim
@@ -7766,7 +8025,7 @@ See also: C<y_limits()>, C<xlim()>.
 =cut
 
 sub ylim {
-    return Datamunge::Rosetta::call(566, [@_]);
+    return Datamunge::Rosetta::call(583, [@_]);
 }
 
 =head2 hide_axes
@@ -7815,7 +8074,7 @@ See also: C<show_grid()>, C<margins()>.
 =cut
 
 sub hide_axes {
-    return Datamunge::Rosetta::call(567, [@_]);
+    return Datamunge::Rosetta::call(584, [@_]);
 }
 
 =head2 x_tick_labels
@@ -7863,7 +8122,7 @@ See also: C<x_ticks()>, C<y_tick_labels()>.
 =cut
 
 sub x_tick_labels {
-    return Datamunge::Rosetta::call(568, [@_]);
+    return Datamunge::Rosetta::call(585, [@_]);
 }
 
 =head2 x_ticks
@@ -7919,7 +8178,7 @@ See also: C<x_tick_labels()>, C<y_ticks()>.
 =cut
 
 sub x_ticks {
-    return Datamunge::Rosetta::call(569, [@_]);
+    return Datamunge::Rosetta::call(586, [@_]);
 }
 
 =head2 y_tick_labels
@@ -7965,7 +8224,7 @@ See also: C<y_ticks()>, C<x_tick_labels()>.
 =cut
 
 sub y_tick_labels {
-    return Datamunge::Rosetta::call(570, [@_]);
+    return Datamunge::Rosetta::call(587, [@_]);
 }
 
 =head2 y_ticks
@@ -8016,7 +8275,7 @@ See also: C<y_tick_labels()>, C<x_ticks()>.
 =cut
 
 sub y_ticks {
-    return Datamunge::Rosetta::call(571, [@_]);
+    return Datamunge::Rosetta::call(588, [@_]);
 }
 
 =head2 margins
@@ -8083,7 +8342,7 @@ See also: C<size()>, C<tick_font_size()>, L<Datamunge::RLayout|/Datamunge::RLayo
 =cut
 
 sub margins {
-    return Datamunge::Rosetta::call(572, [@_]);
+    return Datamunge::Rosetta::call(589, [@_]);
 }
 
 =head2 tick_font_size
@@ -8130,7 +8389,7 @@ See also: C<margins()>.
 =cut
 
 sub tick_font_size {
-    return Datamunge::Rosetta::call(573, [@_]);
+    return Datamunge::Rosetta::call(590, [@_]);
 }
 
 =head2 pretty_ticks
@@ -8187,7 +8446,7 @@ See also: C<x_ticks()>, C<show_grid()>.
 =cut
 
 sub pretty_ticks {
-    return Datamunge::Rosetta::call(574, [@_]);
+    return Datamunge::Rosetta::call(591, [@_]);
 }
 
 =head2 plot
@@ -8258,7 +8517,7 @@ See also: C<RPlot(std::vectorE<lt>doubleE<gt>>, C<std::vectorE<lt>doubleE<gt>)>,
 
 sub plot {
     shift;
-    return Datamunge::Rosetta::call(575, [@_]);
+    return Datamunge::Rosetta::call(592, [@_]);
 }
 
 =head2 hist
@@ -8328,7 +8587,7 @@ See also: C<dm::Histogram>, C<bars()>.
 
 sub hist {
     shift;
-    return Datamunge::Rosetta::call(576, [@_]);
+    return Datamunge::Rosetta::call(593, [@_]);
 }
 
 =head2 barplot
@@ -8394,7 +8653,7 @@ See also: C<bars()>, C<x_tick_labels()>.
 
 sub barplot {
     shift;
-    return Datamunge::Rosetta::call(577, [@_]);
+    return Datamunge::Rosetta::call(594, [@_]);
 }
 
 =head2 boxplot
@@ -8494,7 +8753,7 @@ See also: C<box()>, C<x_tick_labels()>.
 
 sub boxplot {
     shift;
-    return Datamunge::Rosetta::call(578, [@_]);
+    return Datamunge::Rosetta::call(595, [@_]);
 }
 
 =head2 pie
@@ -8562,7 +8821,7 @@ See also: C<polygon()>, C<text()>.
 
 sub pie {
     shift;
-    return Datamunge::Rosetta::call(579, [@_]);
+    return Datamunge::Rosetta::call(596, [@_]);
 }
 
 =head2 curve
@@ -8638,7 +8897,7 @@ See also: C<lines()>.
 
 sub curve {
     shift;
-    return Datamunge::Rosetta::call(580, [@_]);
+    return Datamunge::Rosetta::call(597, [@_]);
 }
 
 =head2 qqnorm
@@ -8712,7 +8971,7 @@ See also: C<qqline()>.
 
 sub qqnorm {
     shift;
-    return Datamunge::Rosetta::call(581, [@_]);
+    return Datamunge::Rosetta::call(598, [@_]);
 }
 
 =head2 points
@@ -8800,7 +9059,7 @@ See also: C<points_colored()>, C<dm::points()>, C<set_col()>.
 =cut
 
 sub points {
-    return Datamunge::Rosetta::call(582, [@_]);
+    return Datamunge::Rosetta::call(599, [@_]);
 }
 
 =head2 points_colored
@@ -8863,7 +9122,7 @@ See also: C<dm::points() and Points::set_col()>, C<the pipe-friendly form of thi
 =cut
 
 sub points_colored {
-    return Datamunge::Rosetta::call(583, [@_]);
+    return Datamunge::Rosetta::call(600, [@_]);
 }
 
 =head2 line
@@ -8930,7 +9189,7 @@ See also: C<lines()>, C<plot()>.
 =cut
 
 sub line {
-    return Datamunge::Rosetta::call(584, [@_]);
+    return Datamunge::Rosetta::call(601, [@_]);
 }
 
 =head2 lines
@@ -9018,7 +9277,41 @@ See also: C<line()>, C<lines(std::vectorE<lt>doubleE<gt>>, C<std::vectorE<lt>dou
 =cut
 
 sub lines {
-    return Datamunge::Rosetta::call(585, [@_]);
+    return Datamunge::Rosetta::call(602, [@_]);
+}
+
+=head2 marker
+
+    my $result = $r_plot->marker($shape);
+
+Sets the marker shape of the most recently added scatter layer.
+
+Calls the C++ method C<datamunge::graphics::RPlot::marker>.
+
+B<Example>
+
+See MarkerShape.
+
+Parameters:
+
+=over 4
+
+=item C<$shape> (Datamunge::MarkerShape constant)
+
+The shape to draw.
+
+=back
+
+Returns Datamunge::RPlot: This plot, for chaining.
+
+Dies with C<Datamunge::Error::Native> (C++ C<std::logic_error>): If the last layer is not a scatter layer.
+
+See also: L<Datamunge::MarkerShape|/Datamunge::MarkerShape>, C<graphics::class_marker()>.
+
+=cut
+
+sub marker {
+    return Datamunge::Rosetta::call(603, [@_]);
 }
 
 =head2 bars
@@ -9087,7 +9380,7 @@ See also: C<barplot()>, C<hist()>.
 =cut
 
 sub bars {
-    return Datamunge::Rosetta::call(586, [@_]);
+    return Datamunge::Rosetta::call(604, [@_]);
 }
 
 =head2 box
@@ -9173,7 +9466,7 @@ See also: C<boxplot()>.
 =cut
 
 sub box {
-    return Datamunge::Rosetta::call(587, [@_]);
+    return Datamunge::Rosetta::call(605, [@_]);
 }
 
 =head2 abline
@@ -9242,7 +9535,7 @@ See also: C<abline_h()>, C<abline_v()>, C<qqline()>, L<Datamunge::AbLine|/Datamu
 =cut
 
 sub abline {
-    return Datamunge::Rosetta::call(588, [@_]);
+    return Datamunge::Rosetta::call(606, [@_]);
 }
 
 =head2 abline_h
@@ -9299,7 +9592,7 @@ See also: C<abline()>, C<abline_v()>.
 =cut
 
 sub abline_h {
-    return Datamunge::Rosetta::call(589, [@_]);
+    return Datamunge::Rosetta::call(607, [@_]);
 }
 
 =head2 abline_v
@@ -9356,7 +9649,7 @@ See also: C<abline()>, C<abline_h()>.
 =cut
 
 sub abline_v {
-    return Datamunge::Rosetta::call(590, [@_]);
+    return Datamunge::Rosetta::call(608, [@_]);
 }
 
 =head2 qqline
@@ -9427,7 +9720,7 @@ See also: C<qqnorm()>, C<abline()>.
 =cut
 
 sub qqline {
-    return Datamunge::Rosetta::call(591, [@_]);
+    return Datamunge::Rosetta::call(609, [@_]);
 }
 
 =head2 legend
@@ -9486,20 +9779,22 @@ See also: C<dm::legend() for the recycling>, C<pipe-friendly layer.>.
 =cut
 
 sub legend {
-    return Datamunge::Rosetta::call(592, [@_]);
+    return Datamunge::Rosetta::call(610, [@_]);
 }
 
 =head2 text
 
-    my $result = $r_plot->text($x, $y, $label, $color, $font_size);
+    my $result = $r_plot->text($x, $y, $label, $color, $font_size, $hjust);
 
 Draws C<label> centered on the data point (C<x>, C<y>), like R's
 C<text(x, y, labels = label)>.
 
 Calls the C++ method C<datamunge::graphics::RPlot::text>.
 
-The text is centered both horizontally and vertically on the point, like R's default
-C<adj>. The point counts toward the automatic axis ranges, but the text's extent does not,
+The text is centered vertically on the point and, by default, horizontally too, like R's
+default C<adj>; C<hjust> 0 starts the text at the point and 1 ends it there (values in
+between round to the nearest of the three). The point counts toward the automatic axis
+ranges, but the text's extent does not,
 so long labels near the edge can overflow. Text layers never appear in the legend, and
 set_col() recolors them along with the data.
 
@@ -9519,7 +9814,7 @@ R C<text()>: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/text.ht
 
 =back
 
-Arguments left out take the C++ defaults: C<$color = C++ default>, C<$font_size = 14.0>.
+Arguments left out take the C++ defaults: C<$color = C++ default>, C<$font_size = 14.0>, C<$hjust = 0.5>.
 
 Parameters:
 
@@ -9545,16 +9840,22 @@ Text color (default near-black C<{17, 24, 39}>).
 
 Font size in pixels (default 14).
 
+=item C<$hjust> (number, optional)
+
+Horizontal justification: 0 left, 0.5 centred (default), 1 right.
+
 =back
 
 Returns Datamunge::RPlot: This plot, for chaining.
+
+Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): If C<hjust> is outside [0, 1].
 
 See also: C<pie()>, C<legend()>.
 
 =cut
 
 sub text {
-    return Datamunge::Rosetta::call(593, [@_]);
+    return Datamunge::Rosetta::call(611, [@_]);
 }
 
 =head2 polygon
@@ -9621,7 +9922,7 @@ See also: C<pie()>, C<segments()>.
 =cut
 
 sub polygon {
-    return Datamunge::Rosetta::call(594, [@_]);
+    return Datamunge::Rosetta::call(612, [@_]);
 }
 
 =head2 image
@@ -9634,8 +9935,9 @@ Calls the C++ method C<datamunge::graphics::RPlot::image>.
 
 Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
 beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
-scale from C<z_min> to C<z_max>; NaN cells are left empty. Each cell is added as a filled
-polygon, so the grid should have at most tens of thousands of cells.
+scale from C<z_min> to C<z_max>; NaN cells are left empty. Each run of vertically adjacent
+cells with the same palette colour in one column is added as a single filled polygon, so a
+short palette keeps large grids (e.g. spectrograms) small.
 
 B<Example>
 
@@ -9693,7 +9995,7 @@ See also: C<terrain_colors()>, C<polygon()>.
 =cut
 
 sub image {
-    return Datamunge::Rosetta::call(595, [@_]);
+    return Datamunge::Rosetta::call(613, [@_]);
 }
 
 =head2 segments
@@ -9767,7 +10069,7 @@ See also: C<abline()>, C<polygon()>.
 =cut
 
 sub segments {
-    return Datamunge::Rosetta::call(596, [@_]);
+    return Datamunge::Rosetta::call(614, [@_]);
 }
 
 =head2 steps
@@ -9830,7 +10132,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): F
 =cut
 
 sub steps {
-    return Datamunge::Rosetta::call(597, [@_]);
+    return Datamunge::Rosetta::call(615, [@_]);
 }
 
 =head2 stems
@@ -9883,7 +10185,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): F
 =cut
 
 sub stems {
-    return Datamunge::Rosetta::call(598, [@_]);
+    return Datamunge::Rosetta::call(616, [@_]);
 }
 
 =head2 lollipop
@@ -9936,7 +10238,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): F
 =cut
 
 sub lollipop {
-    return Datamunge::Rosetta::call(599, [@_]);
+    return Datamunge::Rosetta::call(617, [@_]);
 }
 
 =head2 area
@@ -9995,7 +10297,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): F
 =cut
 
 sub area {
-    return Datamunge::Rosetta::call(600, [@_]);
+    return Datamunge::Rosetta::call(618, [@_]);
 }
 
 =head2 ribbon
@@ -10054,7 +10356,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): F
 =cut
 
 sub ribbon {
-    return Datamunge::Rosetta::call(601, [@_]);
+    return Datamunge::Rosetta::call(619, [@_]);
 }
 
 =head2 error_bars
@@ -10121,7 +10423,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): F
 =cut
 
 sub error_bars {
-    return Datamunge::Rosetta::call(602, [@_]);
+    return Datamunge::Rosetta::call(620, [@_]);
 }
 
 =head2 rectangles
@@ -10188,7 +10490,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): F
 =cut
 
 sub rectangles {
-    return Datamunge::Rosetta::call(603, [@_]);
+    return Datamunge::Rosetta::call(621, [@_]);
 }
 
 =head2 horizontal_bars
@@ -10241,7 +10543,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): F
 =cut
 
 sub horizontal_bars {
-    return Datamunge::Rosetta::call(604, [@_]);
+    return Datamunge::Rosetta::call(622, [@_]);
 }
 
 =head2 grouped_bars
@@ -10305,7 +10607,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): F
 =cut
 
 sub grouped_bars {
-    return Datamunge::Rosetta::call(605, [@_]);
+    return Datamunge::Rosetta::call(623, [@_]);
 }
 
 =head2 stacked_bars
@@ -10369,7 +10671,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): F
 =cut
 
 sub stacked_bars {
-    return Datamunge::Rosetta::call(606, [@_]);
+    return Datamunge::Rosetta::call(624, [@_]);
 }
 
 =head2 waterfall
@@ -10423,7 +10725,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): F
 =cut
 
 sub waterfall {
-    return Datamunge::Rosetta::call(607, [@_]);
+    return Datamunge::Rosetta::call(625, [@_]);
 }
 
 =head2 ecdf
@@ -10483,7 +10785,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): F
 =cut
 
 sub ecdf {
-    return Datamunge::Rosetta::call(608, [@_]);
+    return Datamunge::Rosetta::call(626, [@_]);
 }
 
 =head2 rug
@@ -10542,7 +10844,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): F
 =cut
 
 sub rug {
-    return Datamunge::Rosetta::call(609, [@_]);
+    return Datamunge::Rosetta::call(627, [@_]);
 }
 
 =head2 density
@@ -10598,7 +10900,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): F
 =cut
 
 sub density {
-    return Datamunge::Rosetta::call(610, [@_]);
+    return Datamunge::Rosetta::call(628, [@_]);
 }
 
 =head2 violin
@@ -10658,7 +10960,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): F
 =cut
 
 sub violin {
-    return Datamunge::Rosetta::call(611, [@_]);
+    return Datamunge::Rosetta::call(629, [@_]);
 }
 
 =head2 bubbles
@@ -10711,7 +11013,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): F
 =cut
 
 sub bubbles {
-    return Datamunge::Rosetta::call(612, [@_]);
+    return Datamunge::Rosetta::call(630, [@_]);
 }
 
 =head2 arrows
@@ -10783,7 +11085,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): F
 =cut
 
 sub arrows {
-    return Datamunge::Rosetta::call(613, [@_]);
+    return Datamunge::Rosetta::call(631, [@_]);
 }
 
 =head2 contour
@@ -10853,7 +11155,7 @@ Dies with C<Datamunge::Error::Length> (C++ C<std::length_error>): If the grid ge
 =cut
 
 sub contour {
-    return Datamunge::Rosetta::call(614, [@_]);
+    return Datamunge::Rosetta::call(632, [@_]);
 }
 
 =head2 candlesticks
@@ -10928,7 +11230,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub candlesticks {
-    return Datamunge::Rosetta::call(615, [@_]);
+    return Datamunge::Rosetta::call(633, [@_]);
 }
 
 =head2 ohlc
@@ -11003,7 +11305,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub ohlc {
-    return Datamunge::Rosetta::call(616, [@_]);
+    return Datamunge::Rosetta::call(634, [@_]);
 }
 
 =head2 dumbbell
@@ -11056,7 +11358,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub dumbbell {
-    return Datamunge::Rosetta::call(617, [@_]);
+    return Datamunge::Rosetta::call(635, [@_]);
 }
 
 =head2 dot_stack
@@ -11101,7 +11403,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub dot_stack {
-    return Datamunge::Rosetta::call(618, [@_]);
+    return Datamunge::Rosetta::call(636, [@_]);
 }
 
 =head2 population_pyramid
@@ -11158,7 +11460,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub population_pyramid {
-    return Datamunge::Rosetta::call(619, [@_]);
+    return Datamunge::Rosetta::call(637, [@_]);
 }
 
 =head2 frequency_polygon
@@ -11213,7 +11515,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub frequency_polygon {
-    return Datamunge::Rosetta::call(620, [@_]);
+    return Datamunge::Rosetta::call(638, [@_]);
 }
 
 =head2 qqplot
@@ -11268,7 +11570,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub qqplot {
-    return Datamunge::Rosetta::call(621, [@_]);
+    return Datamunge::Rosetta::call(639, [@_]);
 }
 
 =head2 bland_altman
@@ -11323,7 +11625,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub bland_altman {
-    return Datamunge::Rosetta::call(622, [@_]);
+    return Datamunge::Rosetta::call(640, [@_]);
 }
 
 =head2 autocorrelation
@@ -11382,7 +11684,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub autocorrelation {
-    return Datamunge::Rosetta::call(623, [@_]);
+    return Datamunge::Rosetta::call(641, [@_]);
 }
 
 =head2 forest
@@ -11435,7 +11737,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub forest {
-    return Datamunge::Rosetta::call(624, [@_]);
+    return Datamunge::Rosetta::call(642, [@_]);
 }
 
 =head2 pareto
@@ -11480,7 +11782,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub pareto {
-    return Datamunge::Rosetta::call(625, [@_]);
+    return Datamunge::Rosetta::call(643, [@_]);
 }
 
 =head2 stacked_area
@@ -11535,7 +11837,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub stacked_area {
-    return Datamunge::Rosetta::call(626, [@_]);
+    return Datamunge::Rosetta::call(644, [@_]);
 }
 
 =head2 parallel_coordinates
@@ -11580,7 +11882,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub parallel_coordinates {
-    return Datamunge::Rosetta::call(627, [@_]);
+    return Datamunge::Rosetta::call(645, [@_]);
 }
 
 =head2 ternary
@@ -11625,7 +11927,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub ternary {
-    return Datamunge::Rosetta::call(628, [@_]);
+    return Datamunge::Rosetta::call(646, [@_]);
 }
 
 =head2 wireframe
@@ -11674,7 +11976,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub wireframe {
-    return Datamunge::Rosetta::call(629, [@_]);
+    return Datamunge::Rosetta::call(647, [@_]);
 }
 
 =head2 treemap
@@ -11719,7 +12021,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub treemap {
-    return Datamunge::Rosetta::call(630, [@_]);
+    return Datamunge::Rosetta::call(648, [@_]);
 }
 
 =head2 arc_diagram
@@ -11768,7 +12070,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub arc_diagram {
-    return Datamunge::Rosetta::call(631, [@_]);
+    return Datamunge::Rosetta::call(649, [@_]);
 }
 
 =head2 choropleth
@@ -11817,7 +12119,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub choropleth {
-    return Datamunge::Rosetta::call(632, [@_]);
+    return Datamunge::Rosetta::call(650, [@_]);
 }
 
 =head2 radar
@@ -11862,7 +12164,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub radar {
-    return Datamunge::Rosetta::call(633, [@_]);
+    return Datamunge::Rosetta::call(651, [@_]);
 }
 
 package Datamunge::RLayout;
@@ -11923,7 +12225,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 659, 0, \@args);
+    Datamunge::Rosetta::construct($self, 677, 0, \@args);
     return $self;
 }
 
@@ -11976,7 +12278,7 @@ See also: C<add()>.
 
 sub create {
     shift;
-    return Datamunge::Rosetta::call(635, [@_]);
+    return Datamunge::Rosetta::call(653, [@_]);
 }
 
 =head2 add
@@ -12020,7 +12322,7 @@ See also: C<panel()>, C<panel_count()>.
 =cut
 
 sub add {
-    return Datamunge::Rosetta::call(636, [@_]);
+    return Datamunge::Rosetta::call(654, [@_]);
 }
 
 =head2 size
@@ -12059,7 +12361,7 @@ See also: C<title()>.
 =cut
 
 sub size {
-    return Datamunge::Rosetta::call(637, [@_]);
+    return Datamunge::Rosetta::call(655, [@_]);
 }
 
 =head2 dpi
@@ -12129,7 +12431,7 @@ See also: C<width(units::Length)>, C<height(units::Length)>, C<save()>.
 =cut
 
 sub dpi {
-    return Datamunge::Rosetta::call(638, [@_]);
+    return Datamunge::Rosetta::call(656, [@_]);
 }
 
 =head2 title
@@ -12172,7 +12474,7 @@ See also: C<title_text()>.
 =cut
 
 sub title {
-    return Datamunge::Rosetta::call(639, [@_]);
+    return Datamunge::Rosetta::call(657, [@_]);
 }
 
 =head2 rows
@@ -12188,7 +12490,7 @@ Returns integer: Row count (at least 1).
 =cut
 
 sub rows {
-    return Datamunge::Rosetta::call(640, [@_]);
+    return Datamunge::Rosetta::call(658, [@_]);
 }
 
 =head2 cols
@@ -12204,7 +12506,7 @@ Returns integer: Column count (at least 1).
 =cut
 
 sub cols {
-    return Datamunge::Rosetta::call(641, [@_]);
+    return Datamunge::Rosetta::call(659, [@_]);
 }
 
 =head2 width
@@ -12220,7 +12522,7 @@ Returns integer: Width set by size() (default 960).
 =cut
 
 sub width {
-    return Datamunge::Rosetta::call(642, [@_]);
+    return Datamunge::Rosetta::call(660, [@_]);
 }
 
 =head2 height
@@ -12236,7 +12538,7 @@ Returns integer: Height set by size() (default 640).
 =cut
 
 sub height {
-    return Datamunge::Rosetta::call(643, [@_]);
+    return Datamunge::Rosetta::call(661, [@_]);
 }
 
 =head2 panel_count
@@ -12252,7 +12554,7 @@ Returns integer: Panel count, at most rows() * cols().
 =cut
 
 sub panel_count {
-    return Datamunge::Rosetta::call(644, [@_]);
+    return Datamunge::Rosetta::call(662, [@_]);
 }
 
 =head2 title_text
@@ -12268,7 +12570,7 @@ Returns string: The title; empty (the default) when none is drawn.
 =cut
 
 sub title_text {
-    return Datamunge::Rosetta::call(645, [@_]);
+    return Datamunge::Rosetta::call(663, [@_]);
 }
 
 =head2 panel
@@ -12301,7 +12603,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): If C<index
 =cut
 
 sub panel {
-    return Datamunge::Rosetta::call(646, [@_]);
+    return Datamunge::Rosetta::call(664, [@_]);
 }
 
 =head2 to_svg
@@ -12327,7 +12629,7 @@ See also: C<save()>.
 =cut
 
 sub to_svg {
-    return Datamunge::Rosetta::call(647, [@_]);
+    return Datamunge::Rosetta::call(665, [@_]);
 }
 
 =head2 save
@@ -12365,7 +12667,7 @@ See also: C<save_svg()>, C<to_svg()>, C<show()>.
 =cut
 
 sub save {
-    return Datamunge::Rosetta::call(648, [@_]);
+    return Datamunge::Rosetta::call(666, [@_]);
 }
 
 =head2 save_svg
@@ -12393,7 +12695,7 @@ See also: C<save()>.
 =cut
 
 sub save_svg {
-    return Datamunge::Rosetta::call(649, [@_]);
+    return Datamunge::Rosetta::call(667, [@_]);
 }
 
 =head2 to_png
@@ -12413,7 +12715,7 @@ See also: C<save_png()>, C<to_svg()>.
 =cut
 
 sub to_png {
-    return Datamunge::Rosetta::call(650, [@_]);
+    return Datamunge::Rosetta::call(668, [@_]);
 }
 
 =head2 to_pdf
@@ -12433,7 +12735,7 @@ See also: C<save_pdf()>, C<to_png()>.
 =cut
 
 sub to_pdf {
-    return Datamunge::Rosetta::call(651, [@_]);
+    return Datamunge::Rosetta::call(669, [@_]);
 }
 
 =head2 save_png
@@ -12459,7 +12761,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): If the file c
 =cut
 
 sub save_png {
-    return Datamunge::Rosetta::call(652, [@_]);
+    return Datamunge::Rosetta::call(670, [@_]);
 }
 
 =head2 save_pdf
@@ -12485,7 +12787,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): If the file c
 =cut
 
 sub save_pdf {
-    return Datamunge::Rosetta::call(653, [@_]);
+    return Datamunge::Rosetta::call(671, [@_]);
 }
 
 =head2 fit_panels
@@ -12518,7 +12820,7 @@ See also: C<size()>.
 =cut
 
 sub fit_panels {
-    return Datamunge::Rosetta::call(654, [@_]);
+    return Datamunge::Rosetta::call(672, [@_]);
 }
 
 =head2 show
@@ -12561,7 +12863,7 @@ See also: C<save()>, C<Plot::show()>.
 =cut
 
 sub show {
-    return Datamunge::Rosetta::call(655, [@_]);
+    return Datamunge::Rosetta::call(673, [@_]);
 }
 
 =head2 view
@@ -12593,7 +12895,7 @@ See also: C<show()>.
 =cut
 
 sub view {
-    return Datamunge::Rosetta::call(656, [@_]);
+    return Datamunge::Rosetta::call(674, [@_]);
 }
 
 =head2 TITLE_BAND_PX
@@ -12606,7 +12908,7 @@ A class method returning integer.
 
 =cut
 
-sub TITLE_BAND_PX { return Datamunge::Rosetta::call(657, []) }
+sub TITLE_BAND_PX { return Datamunge::Rosetta::call(675, []) }
 
 =head2 MIN_PANEL_PX
 
@@ -12619,7 +12921,7 @@ A class method returning integer.
 
 =cut
 
-sub MIN_PANEL_PX { return Datamunge::Rosetta::call(658, []) }
+sub MIN_PANEL_PX { return Datamunge::Rosetta::call(676, []) }
 
 package Datamunge::GibbsOptions;
 
@@ -12647,7 +12949,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 670, 0, \@args);
+    Datamunge::Rosetta::construct($self, 688, 0, \@args);
     return $self;
 }
 
@@ -12662,8 +12964,8 @@ Number of post-warmup sweeps kept. (integer).
 
 sub num_samples {
     my $self = shift;
-    return Datamunge::Rosetta::call(660, [$self]) unless @_;
-    Datamunge::Rosetta::call(661, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(678, [$self]) unless @_;
+    Datamunge::Rosetta::call(679, [$self, $_[0]]);
     return;
 }
 
@@ -12678,8 +12980,8 @@ Number of warmup sweeps (per-coordinate step adaptation). (integer).
 
 sub num_warmup {
     my $self = shift;
-    return Datamunge::Rosetta::call(662, [$self]) unless @_;
-    Datamunge::Rosetta::call(663, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(680, [$self]) unless @_;
+    Datamunge::Rosetta::call(681, [$self, $_[0]]);
     return;
 }
 
@@ -12694,8 +12996,8 @@ Initial per-coordinate proposal std dev. A single entry is broadcast to every co
 
 sub initial_step_sizes {
     my $self = shift;
-    return Datamunge::Rosetta::call(664, [$self]) unless @_;
-    Datamunge::Rosetta::call(665, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(682, [$self]) unless @_;
+    Datamunge::Rosetta::call(683, [$self, $_[0]]);
     return;
 }
 
@@ -12710,8 +13012,8 @@ Target per-coordinate acceptance rate -- 0.44 is the asymptotically optimal rate
 
 sub target_accept_rate {
     my $self = shift;
-    return Datamunge::Rosetta::call(666, [$self]) unless @_;
-    Datamunge::Rosetta::call(667, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(684, [$self]) unless @_;
+    Datamunge::Rosetta::call(685, [$self, $_[0]]);
     return;
 }
 
@@ -12726,8 +13028,8 @@ Random seed. (integer).
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(668, [$self]) unless @_;
-    Datamunge::Rosetta::call(669, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(686, [$self]) unless @_;
+    Datamunge::Rosetta::call(687, [$self, $_[0]]);
     return;
 }
 
@@ -12757,7 +13059,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 677, 0, \@args);
+    Datamunge::Rosetta::construct($self, 695, 0, \@args);
     return $self;
 }
 
@@ -12772,8 +13074,8 @@ Post-warmup draws, one vectorE<lt>doubleE<gt> per sample. (array reference of ar
 
 sub samples {
     my $self = shift;
-    return Datamunge::Rosetta::call(671, [$self]) unless @_;
-    Datamunge::Rosetta::call(672, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(689, [$self]) unless @_;
+    Datamunge::Rosetta::call(690, [$self, $_[0]]);
     return;
 }
 
@@ -12788,8 +13090,8 @@ Mean acceptance rate per coordinate (across all iterations), in parameter order.
 
 sub accept_rates {
     my $self = shift;
-    return Datamunge::Rosetta::call(673, [$self]) unless @_;
-    Datamunge::Rosetta::call(674, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(691, [$self]) unless @_;
+    Datamunge::Rosetta::call(692, [$self, $_[0]]);
     return;
 }
 
@@ -12804,8 +13106,8 @@ Per-coordinate step sizes after warmup. (array reference of number).
 
 sub final_step_sizes {
     my $self = shift;
-    return Datamunge::Rosetta::call(675, [$self]) unless @_;
-    Datamunge::Rosetta::call(676, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(693, [$self]) unless @_;
+    Datamunge::Rosetta::call(694, [$self, $_[0]]);
     return;
 }
 
@@ -12861,7 +13163,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 680, 0, \@args);
+    Datamunge::Rosetta::construct($self, 698, 0, \@args);
     return $self;
 }
 
@@ -12892,7 +13194,7 @@ Returns Datamunge::GibbsResult: Draws, per-coordinate acceptance rates and step 
 =cut
 
 sub sample {
-    return Datamunge::Rosetta::call(678, [@_]);
+    return Datamunge::Rosetta::call(696, [@_]);
 }
 
 =head2 options
@@ -12908,7 +13210,7 @@ Returns Datamunge::GibbsOptions: The stored options.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(679, [@_]);
+    return Datamunge::Rosetta::call(697, [@_]);
 }
 
 package Datamunge::HmcOptions;
@@ -12937,7 +13239,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 693, 0, \@args);
+    Datamunge::Rosetta::construct($self, 711, 0, \@args);
     return $self;
 }
 
@@ -12952,8 +13254,8 @@ Number of post-warmup draws. (integer).
 
 sub num_samples {
     my $self = shift;
-    return Datamunge::Rosetta::call(681, [$self]) unless @_;
-    Datamunge::Rosetta::call(682, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(699, [$self]) unless @_;
+    Datamunge::Rosetta::call(700, [$self, $_[0]]);
     return;
 }
 
@@ -12968,8 +13270,8 @@ Number of warmup iterations (step-size adaptation; 0 keeps initial_step_size). (
 
 sub num_warmup {
     my $self = shift;
-    return Datamunge::Rosetta::call(683, [$self]) unless @_;
-    Datamunge::Rosetta::call(684, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(701, [$self]) unless @_;
+    Datamunge::Rosetta::call(702, [$self, $_[0]]);
     return;
 }
 
@@ -12984,8 +13286,8 @@ Number of leapfrog steps per proposal (trajectory length = num_leapfrog_steps * 
 
 sub num_leapfrog_steps {
     my $self = shift;
-    return Datamunge::Rosetta::call(685, [$self]) unless @_;
-    Datamunge::Rosetta::call(686, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(703, [$self]) unless @_;
+    Datamunge::Rosetta::call(704, [$self, $_[0]]);
     return;
 }
 
@@ -13000,8 +13302,8 @@ Leapfrog step size at the start of warmup. (number).
 
 sub initial_step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(687, [$self]) unless @_;
-    Datamunge::Rosetta::call(688, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(705, [$self]) unless @_;
+    Datamunge::Rosetta::call(706, [$self, $_[0]]);
     return;
 }
 
@@ -13016,8 +13318,8 @@ Target Metropolis acceptance rate the dual-averaging adaptation aims for during 
 
 sub target_accept_rate {
     my $self = shift;
-    return Datamunge::Rosetta::call(689, [$self]) unless @_;
-    Datamunge::Rosetta::call(690, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(707, [$self]) unless @_;
+    Datamunge::Rosetta::call(708, [$self, $_[0]]);
     return;
 }
 
@@ -13032,8 +13334,8 @@ Random seed. (integer).
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(691, [$self]) unless @_;
-    Datamunge::Rosetta::call(692, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(709, [$self]) unless @_;
+    Datamunge::Rosetta::call(710, [$self, $_[0]]);
     return;
 }
 
@@ -13063,7 +13365,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 700, 0, \@args);
+    Datamunge::Rosetta::construct($self, 718, 0, \@args);
     return $self;
 }
 
@@ -13078,8 +13380,8 @@ Post-warmup draws, one vectorE<lt>doubleE<gt> per sample. (array reference of ar
 
 sub samples {
     my $self = shift;
-    return Datamunge::Rosetta::call(694, [$self]) unless @_;
-    Datamunge::Rosetta::call(695, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(712, [$self]) unless @_;
+    Datamunge::Rosetta::call(713, [$self, $_[0]]);
     return;
 }
 
@@ -13094,8 +13396,8 @@ Fraction of all iterations (warmup included) whose proposal was accepted. (numbe
 
 sub accept_rate {
     my $self = shift;
-    return Datamunge::Rosetta::call(696, [$self]) unless @_;
-    Datamunge::Rosetta::call(697, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(714, [$self]) unless @_;
+    Datamunge::Rosetta::call(715, [$self, $_[0]]);
     return;
 }
 
@@ -13110,8 +13412,8 @@ Step size used after warmup. (number).
 
 sub final_step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(698, [$self]) unless @_;
-    Datamunge::Rosetta::call(699, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(716, [$self]) unless @_;
+    Datamunge::Rosetta::call(717, [$self, $_[0]]);
     return;
 }
 
@@ -13158,7 +13460,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 703, 0, \@args);
+    Datamunge::Rosetta::construct($self, 721, 0, \@args);
     return $self;
 }
 
@@ -13189,7 +13491,7 @@ Returns Datamunge::HmcResult: Draws, acceptance rate and final step size.
 =cut
 
 sub sample {
-    return Datamunge::Rosetta::call(701, [@_]);
+    return Datamunge::Rosetta::call(719, [@_]);
 }
 
 =head2 options
@@ -13205,7 +13507,7 @@ Returns Datamunge::HmcOptions: The stored options.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(702, [@_]);
+    return Datamunge::Rosetta::call(720, [@_]);
 }
 
 package Datamunge::HmcProposal;
@@ -13234,7 +13536,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 710, 0, \@args);
+    Datamunge::Rosetta::construct($self, 728, 0, \@args);
     return $self;
 }
 
@@ -13249,8 +13551,8 @@ End of the leapfrog trajectory. (array reference of number).
 
 sub position {
     my $self = shift;
-    return Datamunge::Rosetta::call(704, [$self]) unless @_;
-    Datamunge::Rosetta::call(705, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(722, [$self]) unless @_;
+    Datamunge::Rosetta::call(723, [$self, $_[0]]);
     return;
 }
 
@@ -13265,8 +13567,8 @@ Momentum at the end of the trajectory, before any flip. (array reference of numb
 
 sub momentum {
     my $self = shift;
-    return Datamunge::Rosetta::call(706, [$self]) unless @_;
-    Datamunge::Rosetta::call(707, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(724, [$self]) unless @_;
+    Datamunge::Rosetta::call(725, [$self, $_[0]]);
     return;
 }
 
@@ -13281,8 +13583,8 @@ Final minus initial Hamiltonian energy. (number).
 
 sub energy_change {
     my $self = shift;
-    return Datamunge::Rosetta::call(708, [$self]) unless @_;
-    Datamunge::Rosetta::call(709, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(726, [$self]) unless @_;
+    Datamunge::Rosetta::call(727, [$self, $_[0]]);
     return;
 }
 
@@ -13312,7 +13614,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 715, 0, \@args);
+    Datamunge::Rosetta::construct($self, 733, 0, \@args);
     return $self;
 }
 
@@ -13327,8 +13629,8 @@ Number of proposal draws. (integer).
 
 sub num_samples {
     my $self = shift;
-    return Datamunge::Rosetta::call(711, [$self]) unless @_;
-    Datamunge::Rosetta::call(712, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(729, [$self]) unless @_;
+    Datamunge::Rosetta::call(730, [$self, $_[0]]);
     return;
 }
 
@@ -13343,8 +13645,8 @@ Random seed. (integer).
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(713, [$self]) unless @_;
-    Datamunge::Rosetta::call(714, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(731, [$self]) unless @_;
+    Datamunge::Rosetta::call(732, [$self, $_[0]]);
     return;
 }
 
@@ -13374,7 +13676,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 724, 0, \@args);
+    Datamunge::Rosetta::construct($self, 742, 0, \@args);
     return $self;
 }
 
@@ -13389,8 +13691,8 @@ Draws from the N(proposal_mean, proposal_covariance) proposal (not the target). 
 
 sub samples {
     my $self = shift;
-    return Datamunge::Rosetta::call(716, [$self]) unless @_;
-    Datamunge::Rosetta::call(717, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(734, [$self]) unless @_;
+    Datamunge::Rosetta::call(735, [$self, $_[0]]);
     return;
 }
 
@@ -13405,8 +13707,8 @@ Self-normalized importance weights (sum to 1), in samples order. (array referenc
 
 sub normalized_weights {
     my $self = shift;
-    return Datamunge::Rosetta::call(718, [$self]) unless @_;
-    Datamunge::Rosetta::call(719, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(736, [$self]) unless @_;
+    Datamunge::Rosetta::call(737, [$self, $_[0]]);
     return;
 }
 
@@ -13421,8 +13723,8 @@ sub normalized_weights {
 
 sub effective_sample_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(720, [$self]) unless @_;
-    Datamunge::Rosetta::call(721, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(738, [$self]) unless @_;
+    Datamunge::Rosetta::call(739, [$self, $_[0]]);
     return;
 }
 
@@ -13437,8 +13739,8 @@ log-mean-exp(log_target(x_i) - log_proposal(x_i)) -- the standard importance- sa
 
 sub log_evidence {
     my $self = shift;
-    return Datamunge::Rosetta::call(722, [$self]) unless @_;
-    Datamunge::Rosetta::call(723, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(740, [$self]) unless @_;
+    Datamunge::Rosetta::call(741, [$self, $_[0]]);
     return;
 }
 
@@ -13488,7 +13790,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 727, 0, \@args);
+    Datamunge::Rosetta::construct($self, 745, 0, \@args);
     return $self;
 }
 
@@ -13521,7 +13823,7 @@ Returns Datamunge::ImportanceSamplingResult.
 =cut
 
 sub sample {
-    return Datamunge::Rosetta::call(725, [@_]);
+    return Datamunge::Rosetta::call(743, [@_]);
 }
 
 =head2 options
@@ -13537,7 +13839,7 @@ Returns Datamunge::ImportanceSamplingOptions: The stored options.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(726, [@_]);
+    return Datamunge::Rosetta::call(744, [@_]);
 }
 
 package Datamunge::MapOptions;
@@ -13564,7 +13866,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 734, 0, \@args);
+    Datamunge::Rosetta::construct($self, 752, 0, \@args);
     return $self;
 }
 
@@ -13579,8 +13881,8 @@ The C++ field C<datamunge::bayes::MAPOptions::max_iterations> (integer).
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(728, [$self]) unless @_;
-    Datamunge::Rosetta::call(729, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(746, [$self]) unless @_;
+    Datamunge::Rosetta::call(747, [$self, $_[0]]);
     return;
 }
 
@@ -13595,8 +13897,8 @@ The C++ field C<datamunge::bayes::MAPOptions::tolerance> (number).
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(730, [$self]) unless @_;
-    Datamunge::Rosetta::call(731, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(748, [$self]) unless @_;
+    Datamunge::Rosetta::call(749, [$self, $_[0]]);
     return;
 }
 
@@ -13611,8 +13913,8 @@ The C++ field C<datamunge::bayes::MAPOptions::history_size> (integer).
 
 sub history_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(732, [$self]) unless @_;
-    Datamunge::Rosetta::call(733, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(750, [$self]) unless @_;
+    Datamunge::Rosetta::call(751, [$self, $_[0]]);
     return;
 }
 
@@ -13653,7 +13955,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 737, 0, \@args);
+    Datamunge::Rosetta::construct($self, 755, 0, \@args);
     return $self;
 }
 
@@ -13684,7 +13986,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(735, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(753, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -13702,7 +14004,7 @@ Returns Datamunge::MapOptions: The stored options.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(736, [@_]);
+    return Datamunge::Rosetta::call(754, [@_]);
 }
 
 package Datamunge::RwmOptions;
@@ -13731,7 +14033,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 750, 0, \@args);
+    Datamunge::Rosetta::construct($self, 768, 0, \@args);
     return $self;
 }
 
@@ -13746,8 +14048,8 @@ Number of post-warmup draws. (integer).
 
 sub num_samples {
     my $self = shift;
-    return Datamunge::Rosetta::call(738, [$self]) unless @_;
-    Datamunge::Rosetta::call(739, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(756, [$self]) unless @_;
+    Datamunge::Rosetta::call(757, [$self, $_[0]]);
     return;
 }
 
@@ -13762,8 +14064,8 @@ Number of warmup iterations (adaptation). (integer).
 
 sub num_warmup {
     my $self = shift;
-    return Datamunge::Rosetta::call(740, [$self]) unless @_;
-    Datamunge::Rosetta::call(741, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(758, [$self]) unless @_;
+    Datamunge::Rosetta::call(759, [$self, $_[0]]);
     return;
 }
 
@@ -13778,8 +14080,8 @@ Initial isotropic proposal std dev, adapted via dual averaging during warmup (th
 
 sub initial_step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(742, [$self]) unless @_;
-    Datamunge::Rosetta::call(743, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(760, [$self]) unless @_;
+    Datamunge::Rosetta::call(761, [$self, $_[0]]);
     return;
 }
 
@@ -13794,8 +14096,8 @@ Target Metropolis acceptance rate for warmup adaptation -- 0.234 is the asymptot
 
 sub target_accept_rate {
     my $self = shift;
-    return Datamunge::Rosetta::call(744, [$self]) unless @_;
-    Datamunge::Rosetta::call(745, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(762, [$self]) unless @_;
+    Datamunge::Rosetta::call(763, [$self, $_[0]]);
     return;
 }
 
@@ -13810,8 +14112,8 @@ Random seed. (integer).
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(746, [$self]) unless @_;
-    Datamunge::Rosetta::call(747, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(764, [$self]) unless @_;
+    Datamunge::Rosetta::call(765, [$self, $_[0]]);
     return;
 }
 
@@ -13826,8 +14128,8 @@ Learn a proposal covariance during warmup (adaptive Metropolis, Haario et al. 20
 
 sub adapt_covariance {
     my $self = shift;
-    return Datamunge::Rosetta::call(748, [$self]) unless @_;
-    Datamunge::Rosetta::call(749, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(766, [$self]) unless @_;
+    Datamunge::Rosetta::call(767, [$self, $_[0]]);
     return;
 }
 
@@ -13857,7 +14159,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 759, 0, \@args);
+    Datamunge::Rosetta::construct($self, 777, 0, \@args);
     return $self;
 }
 
@@ -13872,8 +14174,8 @@ Post-warmup draws, one vectorE<lt>doubleE<gt> per sample. (array reference of ar
 
 sub samples {
     my $self = shift;
-    return Datamunge::Rosetta::call(751, [$self]) unless @_;
-    Datamunge::Rosetta::call(752, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(769, [$self]) unless @_;
+    Datamunge::Rosetta::call(770, [$self, $_[0]]);
     return;
 }
 
@@ -13888,8 +14190,8 @@ Mean Metropolis acceptance statistic across all iterations (the same quantity th
 
 sub accept_rate {
     my $self = shift;
-    return Datamunge::Rosetta::call(753, [$self]) unless @_;
-    Datamunge::Rosetta::call(754, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(771, [$self]) unless @_;
+    Datamunge::Rosetta::call(772, [$self, $_[0]]);
     return;
 }
 
@@ -13904,8 +14206,8 @@ Step size used after warmup. (number).
 
 sub final_step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(755, [$self]) unless @_;
-    Datamunge::Rosetta::call(756, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(773, [$self]) unless @_;
+    Datamunge::Rosetta::call(774, [$self, $_[0]]);
     return;
 }
 
@@ -13920,8 +14222,8 @@ Learned proposal covariance (array reference of array reference of number).
 
 sub proposal_covariance {
     my $self = shift;
-    return Datamunge::Rosetta::call(757, [$self]) unless @_;
-    Datamunge::Rosetta::call(758, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(775, [$self]) unless @_;
+    Datamunge::Rosetta::call(776, [$self, $_[0]]);
     return;
 }
 
@@ -13971,7 +14273,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 762, 0, \@args);
+    Datamunge::Rosetta::construct($self, 780, 0, \@args);
     return $self;
 }
 
@@ -14003,7 +14305,7 @@ Returns Datamunge::RwmResult: Draws, acceptance rate, final step size and learne
 =cut
 
 sub sample {
-    return Datamunge::Rosetta::call(760, [@_]);
+    return Datamunge::Rosetta::call(778, [@_]);
 }
 
 =head2 options
@@ -14019,7 +14321,7 @@ Returns Datamunge::RwmOptions: The stored options.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(761, [@_]);
+    return Datamunge::Rosetta::call(779, [@_]);
 }
 
 package Datamunge::Pixel;
@@ -14052,7 +14354,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 771, 0, \@args);
+    Datamunge::Rosetta::construct($self, 789, 0, \@args);
     return $self;
 }
 
@@ -14067,8 +14369,8 @@ The C++ field C<datamunge::image::Pixel::r> (integer).
 
 sub r {
     my $self = shift;
-    return Datamunge::Rosetta::call(763, [$self]) unless @_;
-    Datamunge::Rosetta::call(764, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(781, [$self]) unless @_;
+    Datamunge::Rosetta::call(782, [$self, $_[0]]);
     return;
 }
 
@@ -14083,8 +14385,8 @@ The C++ field C<datamunge::image::Pixel::g> (integer).
 
 sub g {
     my $self = shift;
-    return Datamunge::Rosetta::call(765, [$self]) unless @_;
-    Datamunge::Rosetta::call(766, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(783, [$self]) unless @_;
+    Datamunge::Rosetta::call(784, [$self, $_[0]]);
     return;
 }
 
@@ -14099,8 +14401,8 @@ The C++ field C<datamunge::image::Pixel::b> (integer).
 
 sub b {
     my $self = shift;
-    return Datamunge::Rosetta::call(767, [$self]) unless @_;
-    Datamunge::Rosetta::call(768, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(785, [$self]) unless @_;
+    Datamunge::Rosetta::call(786, [$self, $_[0]]);
     return;
 }
 
@@ -14115,8 +14417,8 @@ The C++ field C<datamunge::image::Pixel::a> (integer).
 
 sub a {
     my $self = shift;
-    return Datamunge::Rosetta::call(769, [$self]) unless @_;
-    Datamunge::Rosetta::call(770, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(787, [$self]) unless @_;
+    Datamunge::Rosetta::call(788, [$self, $_[0]]);
     return;
 }
 
@@ -14181,7 +14483,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 781, 0, \@args);
+    Datamunge::Rosetta::construct($self, 799, 0, \@args);
     return $self;
 }
 
@@ -14196,7 +14498,7 @@ Returns integer.
 =cut
 
 sub width {
-    return Datamunge::Rosetta::call(772, [@_]);
+    return Datamunge::Rosetta::call(790, [@_]);
 }
 
 =head2 height
@@ -14210,7 +14512,7 @@ Returns integer.
 =cut
 
 sub height {
-    return Datamunge::Rosetta::call(773, [@_]);
+    return Datamunge::Rosetta::call(791, [@_]);
 }
 
 =head2 mode
@@ -14224,7 +14526,7 @@ Returns Datamunge::ImageMode constant.
 =cut
 
 sub mode {
-    return Datamunge::Rosetta::call(774, [@_]);
+    return Datamunge::Rosetta::call(792, [@_]);
 }
 
 =head2 channels
@@ -14238,7 +14540,7 @@ Returns integer.
 =cut
 
 sub channels {
-    return Datamunge::Rosetta::call(775, [@_]);
+    return Datamunge::Rosetta::call(793, [@_]);
 }
 
 =head2 data
@@ -14266,7 +14568,7 @@ Returns byte string or array reference of integers.
 =cut
 
 sub data {
-    return Datamunge::Rosetta::call(776, [@_]);
+    return Datamunge::Rosetta::call(794, [@_]);
 }
 
 =head2 get_pixel
@@ -14290,7 +14592,7 @@ Returns Datamunge::Pixel.
 =cut
 
 sub get_pixel {
-    return Datamunge::Rosetta::call(777, [@_]);
+    return Datamunge::Rosetta::call(795, [@_]);
 }
 
 =head2 set_pixel
@@ -14314,7 +14616,7 @@ Parameters:
 =cut
 
 sub set_pixel {
-    return Datamunge::Rosetta::call(778, [@_]);
+    return Datamunge::Rosetta::call(796, [@_]);
 }
 
 =head2 fill
@@ -14334,7 +14636,7 @@ Parameters:
 =cut
 
 sub fill {
-    return Datamunge::Rosetta::call(779, [@_]);
+    return Datamunge::Rosetta::call(797, [@_]);
 }
 
 =head2 channel_count
@@ -14357,7 +14659,7 @@ Returns integer.
 
 sub channel_count {
     shift;
-    return Datamunge::Rosetta::call(780, [@_]);
+    return Datamunge::Rosetta::call(798, [@_]);
 }
 
 package Datamunge::Hsv;
@@ -14386,7 +14688,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 788, 0, \@args);
+    Datamunge::Rosetta::construct($self, 806, 0, \@args);
     return $self;
 }
 
@@ -14401,8 +14703,8 @@ The C++ field C<datamunge::image::HSV::h> (number).
 
 sub h {
     my $self = shift;
-    return Datamunge::Rosetta::call(782, [$self]) unless @_;
-    Datamunge::Rosetta::call(783, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(800, [$self]) unless @_;
+    Datamunge::Rosetta::call(801, [$self, $_[0]]);
     return;
 }
 
@@ -14417,8 +14719,8 @@ The C++ field C<datamunge::image::HSV::s> (number).
 
 sub s {
     my $self = shift;
-    return Datamunge::Rosetta::call(784, [$self]) unless @_;
-    Datamunge::Rosetta::call(785, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(802, [$self]) unless @_;
+    Datamunge::Rosetta::call(803, [$self, $_[0]]);
     return;
 }
 
@@ -14433,8 +14735,8 @@ The C++ field C<datamunge::image::HSV::v> (number).
 
 sub v {
     my $self = shift;
-    return Datamunge::Rosetta::call(786, [$self]) unless @_;
-    Datamunge::Rosetta::call(787, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(804, [$self]) unless @_;
+    Datamunge::Rosetta::call(805, [$self, $_[0]]);
     return;
 }
 
@@ -14466,7 +14768,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 797, 0, \@args);
+    Datamunge::Rosetta::construct($self, 815, 0, \@args);
     return $self;
 }
 
@@ -14481,8 +14783,8 @@ The C++ field C<datamunge::cv::KeyPoint::x> (integer).
 
 sub x {
     my $self = shift;
-    return Datamunge::Rosetta::call(789, [$self]) unless @_;
-    Datamunge::Rosetta::call(790, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(807, [$self]) unless @_;
+    Datamunge::Rosetta::call(808, [$self, $_[0]]);
     return;
 }
 
@@ -14497,8 +14799,8 @@ The C++ field C<datamunge::cv::KeyPoint::y> (integer).
 
 sub y {
     my $self = shift;
-    return Datamunge::Rosetta::call(791, [$self]) unless @_;
-    Datamunge::Rosetta::call(792, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(809, [$self]) unless @_;
+    Datamunge::Rosetta::call(810, [$self, $_[0]]);
     return;
 }
 
@@ -14513,8 +14815,8 @@ The C++ field C<datamunge::cv::KeyPoint::scale> (number).
 
 sub scale {
     my $self = shift;
-    return Datamunge::Rosetta::call(793, [$self]) unless @_;
-    Datamunge::Rosetta::call(794, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(811, [$self]) unless @_;
+    Datamunge::Rosetta::call(812, [$self, $_[0]]);
     return;
 }
 
@@ -14529,8 +14831,8 @@ The C++ field C<datamunge::cv::KeyPoint::response> (number).
 
 sub response {
     my $self = shift;
-    return Datamunge::Rosetta::call(795, [$self]) unless @_;
-    Datamunge::Rosetta::call(796, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(813, [$self]) unless @_;
+    Datamunge::Rosetta::call(814, [$self, $_[0]]);
     return;
 }
 
@@ -14561,7 +14863,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 804, 0, \@args);
+    Datamunge::Rosetta::construct($self, 822, 0, \@args);
     return $self;
 }
 
@@ -14576,8 +14878,8 @@ The C++ field C<datamunge::cv::Corner::x> (integer).
 
 sub x {
     my $self = shift;
-    return Datamunge::Rosetta::call(798, [$self]) unless @_;
-    Datamunge::Rosetta::call(799, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(816, [$self]) unless @_;
+    Datamunge::Rosetta::call(817, [$self, $_[0]]);
     return;
 }
 
@@ -14592,8 +14894,8 @@ The C++ field C<datamunge::cv::Corner::y> (integer).
 
 sub y {
     my $self = shift;
-    return Datamunge::Rosetta::call(800, [$self]) unless @_;
-    Datamunge::Rosetta::call(801, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(818, [$self]) unless @_;
+    Datamunge::Rosetta::call(819, [$self, $_[0]]);
     return;
 }
 
@@ -14608,8 +14910,8 @@ The C++ field C<datamunge::cv::Corner::response> (number).
 
 sub response {
     my $self = shift;
-    return Datamunge::Rosetta::call(802, [$self]) unless @_;
-    Datamunge::Rosetta::call(803, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(820, [$self]) unless @_;
+    Datamunge::Rosetta::call(821, [$self, $_[0]]);
     return;
 }
 
@@ -14637,7 +14939,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 811, 0, \@args);
+    Datamunge::Rosetta::construct($self, 829, 0, \@args);
     return $self;
 }
 
@@ -14652,8 +14954,8 @@ The C++ field C<datamunge::cv::detail::StructureTensorField::sxx> (array referen
 
 sub sxx {
     my $self = shift;
-    return Datamunge::Rosetta::call(805, [$self]) unless @_;
-    Datamunge::Rosetta::call(806, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(823, [$self]) unless @_;
+    Datamunge::Rosetta::call(824, [$self, $_[0]]);
     return;
 }
 
@@ -14668,8 +14970,8 @@ The C++ field C<datamunge::cv::detail::StructureTensorField::syy> (array referen
 
 sub syy {
     my $self = shift;
-    return Datamunge::Rosetta::call(807, [$self]) unless @_;
-    Datamunge::Rosetta::call(808, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(825, [$self]) unless @_;
+    Datamunge::Rosetta::call(826, [$self, $_[0]]);
     return;
 }
 
@@ -14684,8 +14986,8 @@ The C++ field C<datamunge::cv::detail::StructureTensorField::sxy> (array referen
 
 sub sxy {
     my $self = shift;
-    return Datamunge::Rosetta::call(809, [$self]) unless @_;
-    Datamunge::Rosetta::call(810, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(827, [$self]) unless @_;
+    Datamunge::Rosetta::call(828, [$self, $_[0]]);
     return;
 }
 
@@ -14717,7 +15019,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 818, 0, \@args);
+    Datamunge::Rosetta::construct($self, 836, 0, \@args);
     return $self;
 }
 
@@ -14732,8 +15034,8 @@ The C++ field C<datamunge::cv::HoughLine::rho> (number).
 
 sub rho {
     my $self = shift;
-    return Datamunge::Rosetta::call(812, [$self]) unless @_;
-    Datamunge::Rosetta::call(813, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(830, [$self]) unless @_;
+    Datamunge::Rosetta::call(831, [$self, $_[0]]);
     return;
 }
 
@@ -14748,8 +15050,8 @@ The C++ field C<datamunge::cv::HoughLine::theta> (number).
 
 sub theta {
     my $self = shift;
-    return Datamunge::Rosetta::call(814, [$self]) unless @_;
-    Datamunge::Rosetta::call(815, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(832, [$self]) unless @_;
+    Datamunge::Rosetta::call(833, [$self, $_[0]]);
     return;
 }
 
@@ -14764,8 +15066,8 @@ The C++ field C<datamunge::cv::HoughLine::votes> (integer).
 
 sub votes {
     my $self = shift;
-    return Datamunge::Rosetta::call(816, [$self]) unless @_;
-    Datamunge::Rosetta::call(817, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(834, [$self]) unless @_;
+    Datamunge::Rosetta::call(835, [$self, $_[0]]);
     return;
 }
 
@@ -14795,7 +15097,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 827, 0, \@args);
+    Datamunge::Rosetta::construct($self, 845, 0, \@args);
     return $self;
 }
 
@@ -14810,8 +15112,8 @@ The C++ field C<datamunge::cv::HoughCircle::cx> (integer).
 
 sub cx {
     my $self = shift;
-    return Datamunge::Rosetta::call(819, [$self]) unless @_;
-    Datamunge::Rosetta::call(820, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(837, [$self]) unless @_;
+    Datamunge::Rosetta::call(838, [$self, $_[0]]);
     return;
 }
 
@@ -14826,8 +15128,8 @@ The C++ field C<datamunge::cv::HoughCircle::cy> (integer).
 
 sub cy {
     my $self = shift;
-    return Datamunge::Rosetta::call(821, [$self]) unless @_;
-    Datamunge::Rosetta::call(822, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(839, [$self]) unless @_;
+    Datamunge::Rosetta::call(840, [$self, $_[0]]);
     return;
 }
 
@@ -14842,8 +15144,8 @@ The C++ field C<datamunge::cv::HoughCircle::radius> (integer).
 
 sub radius {
     my $self = shift;
-    return Datamunge::Rosetta::call(823, [$self]) unless @_;
-    Datamunge::Rosetta::call(824, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(841, [$self]) unless @_;
+    Datamunge::Rosetta::call(842, [$self, $_[0]]);
     return;
 }
 
@@ -14858,8 +15160,8 @@ The C++ field C<datamunge::cv::HoughCircle::votes> (integer).
 
 sub votes {
     my $self = shift;
-    return Datamunge::Rosetta::call(825, [$self]) unless @_;
-    Datamunge::Rosetta::call(826, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(843, [$self]) unless @_;
+    Datamunge::Rosetta::call(844, [$self, $_[0]]);
     return;
 }
 
@@ -14893,7 +15195,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 834, 0, \@args);
+    Datamunge::Rosetta::construct($self, 852, 0, \@args);
     return $self;
 }
 
@@ -14908,8 +15210,8 @@ The C++ field C<datamunge::cv::FlowVector::dx> (number).
 
 sub dx {
     my $self = shift;
-    return Datamunge::Rosetta::call(828, [$self]) unless @_;
-    Datamunge::Rosetta::call(829, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(846, [$self]) unless @_;
+    Datamunge::Rosetta::call(847, [$self, $_[0]]);
     return;
 }
 
@@ -14924,8 +15226,8 @@ The C++ field C<datamunge::cv::FlowVector::dy> (number).
 
 sub dy {
     my $self = shift;
-    return Datamunge::Rosetta::call(830, [$self]) unless @_;
-    Datamunge::Rosetta::call(831, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(848, [$self]) unless @_;
+    Datamunge::Rosetta::call(849, [$self, $_[0]]);
     return;
 }
 
@@ -14940,8 +15242,8 @@ The C++ field C<datamunge::cv::FlowVector::valid> (boolean).
 
 sub valid {
     my $self = shift;
-    return Datamunge::Rosetta::call(832, [$self]) unless @_;
-    Datamunge::Rosetta::call(833, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(850, [$self]) unless @_;
+    Datamunge::Rosetta::call(851, [$self, $_[0]]);
     return;
 }
 
@@ -14973,7 +15275,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 843, 0, \@args);
+    Datamunge::Rosetta::construct($self, 861, 0, \@args);
     return $self;
 }
 
@@ -14988,8 +15290,8 @@ The C++ field C<datamunge::cv::LabelMap::labels> (array reference of integer).
 
 sub labels {
     my $self = shift;
-    return Datamunge::Rosetta::call(835, [$self]) unless @_;
-    Datamunge::Rosetta::call(836, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(853, [$self]) unless @_;
+    Datamunge::Rosetta::call(854, [$self, $_[0]]);
     return;
 }
 
@@ -15004,8 +15306,8 @@ The C++ field C<datamunge::cv::LabelMap::width> (integer).
 
 sub width {
     my $self = shift;
-    return Datamunge::Rosetta::call(837, [$self]) unless @_;
-    Datamunge::Rosetta::call(838, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(855, [$self]) unless @_;
+    Datamunge::Rosetta::call(856, [$self, $_[0]]);
     return;
 }
 
@@ -15020,8 +15322,8 @@ The C++ field C<datamunge::cv::LabelMap::height> (integer).
 
 sub height {
     my $self = shift;
-    return Datamunge::Rosetta::call(839, [$self]) unless @_;
-    Datamunge::Rosetta::call(840, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(857, [$self]) unless @_;
+    Datamunge::Rosetta::call(858, [$self, $_[0]]);
     return;
 }
 
@@ -15036,8 +15338,8 @@ The C++ field C<datamunge::cv::LabelMap::count> (integer).
 
 sub count {
     my $self = shift;
-    return Datamunge::Rosetta::call(841, [$self]) unless @_;
-    Datamunge::Rosetta::call(842, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(859, [$self]) unless @_;
+    Datamunge::Rosetta::call(860, [$self, $_[0]]);
     return;
 }
 
@@ -15085,7 +15387,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 855, 0, \@args);
+    Datamunge::Rosetta::construct($self, 873, 0, \@args);
     return $self;
 }
 
@@ -15102,7 +15404,7 @@ Returns integer.
 =cut
 
 sub size {
-    return Datamunge::Rosetta::call(844, [@_]);
+    return Datamunge::Rosetta::call(862, [@_]);
 }
 
 =head2 features
@@ -15118,7 +15420,7 @@ Returns integer.
 =cut
 
 sub features {
-    return Datamunge::Rosetta::call(845, [@_]);
+    return Datamunge::Rosetta::call(863, [@_]);
 }
 
 =head2 image
@@ -15144,7 +15446,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): if C<i> is
 =cut
 
 sub image {
-    return Datamunge::Rosetta::call(846, [@_]);
+    return Datamunge::Rosetta::call(864, [@_]);
 }
 
 =head2 pixels
@@ -15158,8 +15460,8 @@ Image values, row-major per C<shape>. (array reference of number).
 
 sub pixels {
     my $self = shift;
-    return Datamunge::Rosetta::call(847, [$self]) unless @_;
-    Datamunge::Rosetta::call(848, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(865, [$self]) unless @_;
+    Datamunge::Rosetta::call(866, [$self, $_[0]]);
     return;
 }
 
@@ -15174,8 +15476,8 @@ Class index of each image (see ImageLoader::class_names()). (array reference of 
 
 sub labels {
     my $self = shift;
-    return Datamunge::Rosetta::call(849, [$self]) unless @_;
-    Datamunge::Rosetta::call(850, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(867, [$self]) unless @_;
+    Datamunge::Rosetta::call(868, [$self, $_[0]]);
     return;
 }
 
@@ -15190,8 +15492,8 @@ Position of each image within its split, 0-based. (array reference of integer).
 
 sub indices {
     my $self = shift;
-    return Datamunge::Rosetta::call(851, [$self]) unless @_;
-    Datamunge::Rosetta::call(852, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(869, [$self]) unless @_;
+    Datamunge::Rosetta::call(870, [$self, $_[0]]);
     return;
 }
 
@@ -15206,8 +15508,8 @@ Dimensions of C<pixels>; shape[0] is the number of images. (array reference of i
 
 sub shape {
     my $self = shift;
-    return Datamunge::Rosetta::call(853, [$self]) unless @_;
-    Datamunge::Rosetta::call(854, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(871, [$self]) unless @_;
+    Datamunge::Rosetta::call(872, [$self, $_[0]]);
     return;
 }
 
@@ -15281,7 +15583,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 890, 0, \@args);
+    Datamunge::Rosetta::construct($self, 908, 0, \@args);
     return $self;
 }
 
@@ -15308,7 +15610,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): i
 =cut
 
 sub set_batch_size {
-    return Datamunge::Rosetta::call(856, [@_]);
+    return Datamunge::Rosetta::call(874, [@_]);
 }
 
 =head2 set_shuffle
@@ -15333,7 +15635,7 @@ Returns Datamunge::ImageLoader.
 =cut
 
 sub set_shuffle {
-    return Datamunge::Rosetta::call(857, [@_]);
+    return Datamunge::Rosetta::call(875, [@_]);
 }
 
 =head2 set_seed
@@ -15357,7 +15659,7 @@ Returns Datamunge::ImageLoader.
 =cut
 
 sub set_seed {
-    return Datamunge::Rosetta::call(858, [@_]);
+    return Datamunge::Rosetta::call(876, [@_]);
 }
 
 =head2 set_drop_last
@@ -15381,7 +15683,7 @@ Returns Datamunge::ImageLoader.
 =cut
 
 sub set_drop_last {
-    return Datamunge::Rosetta::call(859, [@_]);
+    return Datamunge::Rosetta::call(877, [@_]);
 }
 
 =head2 set_normalize
@@ -15405,7 +15707,7 @@ Returns Datamunge::ImageLoader.
 =cut
 
 sub set_normalize {
-    return Datamunge::Rosetta::call(860, [@_]);
+    return Datamunge::Rosetta::call(878, [@_]);
 }
 
 =head2 set_layout
@@ -15431,7 +15733,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): f
 =cut
 
 sub set_layout {
-    return Datamunge::Rosetta::call(861, [@_]);
+    return Datamunge::Rosetta::call(879, [@_]);
 }
 
 =head2 set_limit
@@ -15458,7 +15760,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): i
 =cut
 
 sub set_limit {
-    return Datamunge::Rosetta::call(862, [@_]);
+    return Datamunge::Rosetta::call(880, [@_]);
 }
 
 =head2 set_coarse_labels
@@ -15483,7 +15785,7 @@ Returns Datamunge::ImageLoader.
 =cut
 
 sub set_coarse_labels {
-    return Datamunge::Rosetta::call(863, [@_]);
+    return Datamunge::Rosetta::call(881, [@_]);
 }
 
 =head2 dataset
@@ -15499,7 +15801,7 @@ Returns string.
 =cut
 
 sub dataset {
-    return Datamunge::Rosetta::call(864, [@_]);
+    return Datamunge::Rosetta::call(882, [@_]);
 }
 
 =head2 split
@@ -15515,7 +15817,7 @@ Returns string.
 =cut
 
 sub split {
-    return Datamunge::Rosetta::call(865, [@_]);
+    return Datamunge::Rosetta::call(883, [@_]);
 }
 
 =head2 directory
@@ -15531,7 +15833,7 @@ Returns string.
 =cut
 
 sub directory {
-    return Datamunge::Rosetta::call(866, [@_]);
+    return Datamunge::Rosetta::call(884, [@_]);
 }
 
 =head2 batch_size
@@ -15547,7 +15849,7 @@ Returns integer.
 =cut
 
 sub batch_size {
-    return Datamunge::Rosetta::call(867, [@_]);
+    return Datamunge::Rosetta::call(885, [@_]);
 }
 
 =head2 shuffle
@@ -15563,7 +15865,7 @@ Returns boolean.
 =cut
 
 sub shuffle {
-    return Datamunge::Rosetta::call(868, [@_]);
+    return Datamunge::Rosetta::call(886, [@_]);
 }
 
 =head2 seed
@@ -15579,7 +15881,7 @@ Returns integer.
 =cut
 
 sub seed {
-    return Datamunge::Rosetta::call(869, [@_]);
+    return Datamunge::Rosetta::call(887, [@_]);
 }
 
 =head2 drop_last
@@ -15595,7 +15897,7 @@ Returns boolean.
 =cut
 
 sub drop_last {
-    return Datamunge::Rosetta::call(870, [@_]);
+    return Datamunge::Rosetta::call(888, [@_]);
 }
 
 =head2 normalize
@@ -15611,7 +15913,7 @@ Returns boolean.
 =cut
 
 sub normalize {
-    return Datamunge::Rosetta::call(871, [@_]);
+    return Datamunge::Rosetta::call(889, [@_]);
 }
 
 =head2 layout
@@ -15627,7 +15929,7 @@ Returns string.
 =cut
 
 sub layout {
-    return Datamunge::Rosetta::call(872, [@_]);
+    return Datamunge::Rosetta::call(890, [@_]);
 }
 
 =head2 coarse_labels
@@ -15643,7 +15945,7 @@ Returns boolean.
 =cut
 
 sub coarse_labels {
-    return Datamunge::Rosetta::call(873, [@_]);
+    return Datamunge::Rosetta::call(891, [@_]);
 }
 
 =head2 size
@@ -15659,7 +15961,7 @@ Returns integer.
 =cut
 
 sub size {
-    return Datamunge::Rosetta::call(874, [@_]);
+    return Datamunge::Rosetta::call(892, [@_]);
 }
 
 =head2 split_size
@@ -15675,7 +15977,7 @@ Returns integer.
 =cut
 
 sub split_size {
-    return Datamunge::Rosetta::call(875, [@_]);
+    return Datamunge::Rosetta::call(893, [@_]);
 }
 
 =head2 num_batches
@@ -15691,7 +15993,7 @@ Returns integer.
 =cut
 
 sub num_batches {
-    return Datamunge::Rosetta::call(876, [@_]);
+    return Datamunge::Rosetta::call(894, [@_]);
 }
 
 =head2 height
@@ -15707,7 +16009,7 @@ Returns integer.
 =cut
 
 sub height {
-    return Datamunge::Rosetta::call(877, [@_]);
+    return Datamunge::Rosetta::call(895, [@_]);
 }
 
 =head2 width
@@ -15723,7 +16025,7 @@ Returns integer.
 =cut
 
 sub width {
-    return Datamunge::Rosetta::call(878, [@_]);
+    return Datamunge::Rosetta::call(896, [@_]);
 }
 
 =head2 channels
@@ -15739,7 +16041,7 @@ Returns integer.
 =cut
 
 sub channels {
-    return Datamunge::Rosetta::call(879, [@_]);
+    return Datamunge::Rosetta::call(897, [@_]);
 }
 
 =head2 num_classes
@@ -15755,7 +16057,7 @@ Returns integer.
 =cut
 
 sub num_classes {
-    return Datamunge::Rosetta::call(880, [@_]);
+    return Datamunge::Rosetta::call(898, [@_]);
 }
 
 =head2 class_names
@@ -15771,7 +16073,7 @@ Returns array reference of string.
 =cut
 
 sub class_names {
-    return Datamunge::Rosetta::call(881, [@_]);
+    return Datamunge::Rosetta::call(899, [@_]);
 }
 
 =head2 epoch
@@ -15787,7 +16089,7 @@ Returns integer.
 =cut
 
 sub epoch {
-    return Datamunge::Rosetta::call(882, [@_]);
+    return Datamunge::Rosetta::call(900, [@_]);
 }
 
 =head2 position
@@ -15803,7 +16105,7 @@ Returns integer.
 =cut
 
 sub position {
-    return Datamunge::Rosetta::call(883, [@_]);
+    return Datamunge::Rosetta::call(901, [@_]);
 }
 
 =head2 has_next
@@ -15819,7 +16121,7 @@ Returns boolean.
 =cut
 
 sub has_next {
-    return Datamunge::Rosetta::call(884, [@_]);
+    return Datamunge::Rosetta::call(902, [@_]);
 }
 
 =head2 next
@@ -15837,7 +16139,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): when the e
 =cut
 
 sub next {
-    return Datamunge::Rosetta::call(885, [@_]);
+    return Datamunge::Rosetta::call(903, [@_]);
 }
 
 =head2 reset
@@ -15852,7 +16154,7 @@ Calls the C++ method C<datamunge::datasets::ImageLoader::reset>.
 =cut
 
 sub reset {
-    return Datamunge::Rosetta::call(886, [@_]);
+    return Datamunge::Rosetta::call(904, [@_]);
 }
 
 =head2 batch
@@ -15878,7 +16180,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): if C<index
 =cut
 
 sub batch {
-    return Datamunge::Rosetta::call(887, [@_]);
+    return Datamunge::Rosetta::call(905, [@_]);
 }
 
 =head2 take
@@ -15904,7 +16206,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): if an inde
 =cut
 
 sub take {
-    return Datamunge::Rosetta::call(888, [@_]);
+    return Datamunge::Rosetta::call(906, [@_]);
 }
 
 =head2 load_all
@@ -15921,7 +16223,7 @@ Returns Datamunge::ImageBatch.
 =cut
 
 sub load_all {
-    return Datamunge::Rosetta::call(889, [@_]);
+    return Datamunge::Rosetta::call(907, [@_]);
 }
 
 package Datamunge::Mesh1D;
@@ -15956,7 +16258,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 895, 0, \@args);
+    Datamunge::Rosetta::construct($self, 913, 0, \@args);
     return $self;
 }
 
@@ -15971,7 +16273,7 @@ Returns integer.
 =cut
 
 sub num_nodes {
-    return Datamunge::Rosetta::call(891, [@_]);
+    return Datamunge::Rosetta::call(909, [@_]);
 }
 
 =head2 num_elements
@@ -15985,7 +16287,7 @@ Returns integer.
 =cut
 
 sub num_elements {
-    return Datamunge::Rosetta::call(892, [@_]);
+    return Datamunge::Rosetta::call(910, [@_]);
 }
 
 =head2 node_at
@@ -16007,7 +16309,7 @@ Returns number.
 =cut
 
 sub node_at {
-    return Datamunge::Rosetta::call(893, [@_]);
+    return Datamunge::Rosetta::call(911, [@_]);
 }
 
 =head2 element_length
@@ -16029,7 +16331,7 @@ Returns number.
 =cut
 
 sub element_length {
-    return Datamunge::Rosetta::call(894, [@_]);
+    return Datamunge::Rosetta::call(912, [@_]);
 }
 
 package Datamunge::ScalarField1D;
@@ -16067,7 +16369,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 897, ref($self) ne __PACKAGE__, \@args);
+    Datamunge::Rosetta::construct($self, 915, ref($self) ne __PACKAGE__, \@args);
     return $self;
 }
 
@@ -16090,7 +16392,7 @@ Returns number.
 =cut
 
 sub evaluate {
-    return Datamunge::Rosetta::call(896, [@_]);
+    return Datamunge::Rosetta::call(914, [@_]);
 }
 
 package Datamunge::ScalarField2D;
@@ -16125,7 +16427,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 899, ref($self) ne __PACKAGE__, \@args);
+    Datamunge::Rosetta::construct($self, 917, ref($self) ne __PACKAGE__, \@args);
     return $self;
 }
 
@@ -16150,7 +16452,7 @@ Returns number.
 =cut
 
 sub evaluate {
-    return Datamunge::Rosetta::call(898, [@_]);
+    return Datamunge::Rosetta::call(916, [@_]);
 }
 
 package Datamunge::BoundaryCondition1D;
@@ -16191,7 +16493,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 906, 0, \@args);
+    Datamunge::Rosetta::construct($self, 924, 0, \@args);
     return $self;
 }
 
@@ -16206,8 +16508,8 @@ Supported condition kind; defaults to Dirichlet. (Datamunge::BcType constant).
 
 sub type {
     my $self = shift;
-    return Datamunge::Rosetta::call(900, [$self]) unless @_;
-    Datamunge::Rosetta::call(901, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(918, [$self]) unless @_;
+    Datamunge::Rosetta::call(919, [$self, $_[0]]);
     return;
 }
 
@@ -16222,8 +16524,8 @@ Prescribed value, conormal or Robin reference, as selected by type. (number).
 
 sub value {
     my $self = shift;
-    return Datamunge::Rosetta::call(902, [$self]) unless @_;
-    Datamunge::Rosetta::call(903, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(920, [$self]) unless @_;
+    Datamunge::Rosetta::call(921, [$self, $_[0]]);
     return;
 }
 
@@ -16238,8 +16540,8 @@ Robin alpha; ignored for other kinds. (number).
 
 sub robin_coefficient {
     my $self = shift;
-    return Datamunge::Rosetta::call(904, [$self]) unless @_;
-    Datamunge::Rosetta::call(905, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(922, [$self]) unless @_;
+    Datamunge::Rosetta::call(923, [$self, $_[0]]);
     return;
 }
 
@@ -16280,7 +16582,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 910, 0, \@args);
+    Datamunge::Rosetta::construct($self, 928, 0, \@args);
     return $self;
 }
 
@@ -16297,7 +16599,7 @@ Returns integer: Actual u.size(); no allocation or shared mutation.
 =cut
 
 sub size {
-    return Datamunge::Rosetta::call(907, [@_]);
+    return Datamunge::Rosetta::call(925, [@_]);
 }
 
 =head2 node_at
@@ -16325,7 +16627,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): If index i
 =cut
 
 sub node_at {
-    return Datamunge::Rosetta::call(908, [@_]);
+    return Datamunge::Rosetta::call(926, [@_]);
 }
 
 =head2 value_at
@@ -16353,7 +16655,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): If index i
 =cut
 
 sub value_at {
-    return Datamunge::Rosetta::call(909, [@_]);
+    return Datamunge::Rosetta::call(927, [@_]);
 }
 
 package Datamunge::Fem1DTimeSeries;
@@ -16394,7 +16696,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 916, 0, \@args);
+    Datamunge::Rosetta::construct($self, 934, 0, \@args);
     return $self;
 }
 
@@ -16411,7 +16713,7 @@ Returns integer: Actual times.size(), rather than the number of time advances.
 =cut
 
 sub num_steps {
-    return Datamunge::Rosetta::call(911, [@_]);
+    return Datamunge::Rosetta::call(929, [@_]);
 }
 
 =head2 num_nodes
@@ -16427,7 +16729,7 @@ Returns integer: Actual nodes.size(); no allocation or shared mutation.
 =cut
 
 sub num_nodes {
-    return Datamunge::Rosetta::call(912, [@_]);
+    return Datamunge::Rosetta::call(930, [@_]);
 }
 
 =head2 node_at
@@ -16455,7 +16757,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): If index i
 =cut
 
 sub node_at {
-    return Datamunge::Rosetta::call(913, [@_]);
+    return Datamunge::Rosetta::call(931, [@_]);
 }
 
 =head2 time_at
@@ -16483,7 +16785,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): If step is
 =cut
 
 sub time_at {
-    return Datamunge::Rosetta::call(914, [@_]);
+    return Datamunge::Rosetta::call(932, [@_]);
 }
 
 =head2 value_at
@@ -16515,7 +16817,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): If either 
 =cut
 
 sub value_at {
-    return Datamunge::Rosetta::call(915, [@_]);
+    return Datamunge::Rosetta::call(933, [@_]);
 }
 
 package Datamunge::Fem1D;
@@ -16570,7 +16872,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 921, 0, \@args);
+    Datamunge::Rosetta::construct($self, 939, 0, \@args);
     return $self;
 }
 
@@ -16645,7 +16947,7 @@ See also: C<solve_builtin()>, C<solve_transient()>.
 
 sub solve {
     shift;
-    return Datamunge::Rosetta::call(917, [@_]);
+    return Datamunge::Rosetta::call(935, [@_]);
 }
 
 =head2 solve_builtin
@@ -16722,7 +17024,7 @@ See also: C<solve()>, C<solve_transient_builtin()>.
 
 sub solve_builtin {
     shift;
-    return Datamunge::Rosetta::call(918, [@_]);
+    return Datamunge::Rosetta::call(936, [@_]);
 }
 
 =head2 solve_transient
@@ -16821,7 +17123,7 @@ See also: C<solve_transient_builtin()>, L<Datamunge::Fem1DTimeSeries|/Datamunge:
 
 sub solve_transient {
     shift;
-    return Datamunge::Rosetta::call(919, [@_]);
+    return Datamunge::Rosetta::call(937, [@_]);
 }
 
 =head2 solve_transient_builtin
@@ -16917,7 +17219,7 @@ See also: C<solve_builtin()>, C<solve_transient()>.
 
 sub solve_transient_builtin {
     shift;
-    return Datamunge::Rosetta::call(920, [@_]);
+    return Datamunge::Rosetta::call(938, [@_]);
 }
 
 package Datamunge::Point2D;
@@ -16961,7 +17263,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 928, 0, \@args);
+    Datamunge::Rosetta::construct($self, 946, 0, \@args);
     return $self;
 }
 
@@ -16994,7 +17296,7 @@ See also: C<operator!=()>.
 =cut
 
 sub equals {
-    return Datamunge::Rosetta::call(922, [@_]);
+    return Datamunge::Rosetta::call(940, [@_]);
 }
 
 =head2 not_equals
@@ -17026,7 +17328,7 @@ See also: C<operator==()>.
 =cut
 
 sub not_equals {
-    return Datamunge::Rosetta::call(923, [@_]);
+    return Datamunge::Rosetta::call(941, [@_]);
 }
 
 =head2 x
@@ -17040,8 +17342,8 @@ Horizontal coordinate, default zero. (number).
 
 sub x {
     my $self = shift;
-    return Datamunge::Rosetta::call(924, [$self]) unless @_;
-    Datamunge::Rosetta::call(925, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(942, [$self]) unless @_;
+    Datamunge::Rosetta::call(943, [$self, $_[0]]);
     return;
 }
 
@@ -17056,8 +17358,8 @@ Vertical coordinate, default zero. (number).
 
 sub y {
     my $self = shift;
-    return Datamunge::Rosetta::call(926, [$self]) unless @_;
-    Datamunge::Rosetta::call(927, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(944, [$self]) unless @_;
+    Datamunge::Rosetta::call(945, [$self, $_[0]]);
     return;
 }
 
@@ -17096,7 +17398,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 935, 0, \@args);
+    Datamunge::Rosetta::construct($self, 953, 0, \@args);
     return $self;
 }
 
@@ -17111,8 +17413,8 @@ First original index, finite also for a trace ghost. (integer).
 
 sub a {
     my $self = shift;
-    return Datamunge::Rosetta::call(929, [$self]) unless @_;
-    Datamunge::Rosetta::call(930, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(947, [$self]) unless @_;
+    Datamunge::Rosetta::call(948, [$self, $_[0]]);
     return;
 }
 
@@ -17127,8 +17429,8 @@ Second original index, finite also for a trace ghost. (integer).
 
 sub b {
     my $self = shift;
-    return Datamunge::Rosetta::call(931, [$self]) unless @_;
-    Datamunge::Rosetta::call(932, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(949, [$self]) unless @_;
+    Datamunge::Rosetta::call(950, [$self, $_[0]]);
     return;
 }
 
@@ -17143,8 +17445,8 @@ Third original index; points.size() denotes a trace ghost only. (integer).
 
 sub c {
     my $self = shift;
-    return Datamunge::Rosetta::call(933, [$self]) unless @_;
-    Datamunge::Rosetta::call(934, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(951, [$self]) unless @_;
+    Datamunge::Rosetta::call(952, [$self, $_[0]]);
     return;
 }
 
@@ -17186,7 +17488,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 950, 0, \@args);
+    Datamunge::Rosetta::construct($self, 968, 0, \@args);
     return $self;
 }
 
@@ -17201,8 +17503,8 @@ Exact tests finding the first noncollinear seed. (integer).
 
 sub seed_orientation_tests {
     my $self = shift;
-    return Datamunge::Rosetta::call(936, [$self]) unless @_;
-    Datamunge::Rosetta::call(937, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(954, [$self]) unless @_;
+    Datamunge::Rosetta::call(955, [$self, $_[0]]);
     return;
 }
 
@@ -17217,8 +17519,8 @@ Actual non-seed distinct sites inserted. (integer).
 
 sub insertions {
     my $self = shift;
-    return Datamunge::Rosetta::call(938, [$self]) unless @_;
-    Datamunge::Rosetta::call(939, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(956, [$self]) unless @_;
+    Datamunge::Rosetta::call(957, [$self, $_[0]]);
     return;
 }
 
@@ -17233,8 +17535,8 @@ Finite live faces tested against an inserted site. (integer).
 
 sub incircle_tests {
     my $self = shift;
-    return Datamunge::Rosetta::call(940, [$self]) unless @_;
-    Datamunge::Rosetta::call(941, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(958, [$self]) unless @_;
+    Datamunge::Rosetta::call(959, [$self, $_[0]]);
     return;
 }
 
@@ -17249,8 +17551,8 @@ Symbolic boundary faces tested by orientation. (integer).
 
 sub hull_side_tests {
     my $self = shift;
-    return Datamunge::Rosetta::call(942, [$self]) unless @_;
-    Datamunge::Rosetta::call(943, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(960, [$self]) unless @_;
+    Datamunge::Rosetta::call(961, [$self, $_[0]]);
     return;
 }
 
@@ -17265,8 +17567,8 @@ All conflicting real/ghost faces removed. (integer).
 
 sub removed_faces {
     my $self = shift;
-    return Datamunge::Rosetta::call(944, [$self]) unless @_;
-    Datamunge::Rosetta::call(945, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(962, [$self]) unless @_;
+    Datamunge::Rosetta::call(963, [$self, $_[0]]);
     return;
 }
 
@@ -17281,8 +17583,8 @@ Actual directed cavity edges retained once. (integer).
 
 sub boundary_edges {
     my $self = shift;
-    return Datamunge::Rosetta::call(946, [$self]) unless @_;
-    Datamunge::Rosetta::call(947, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(964, [$self]) unless @_;
+    Datamunge::Rosetta::call(965, [$self, $_[0]]);
     return;
 }
 
@@ -17297,8 +17599,8 @@ New real/ghost faces, one per boundary edge. (integer).
 
 sub created_faces {
     my $self = shift;
-    return Datamunge::Rosetta::call(948, [$self]) unless @_;
-    Datamunge::Rosetta::call(949, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(966, [$self]) unless @_;
+    Datamunge::Rosetta::call(967, [$self, $_[0]]);
     return;
 }
 
@@ -17340,7 +17642,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 963, 0, \@args);
+    Datamunge::Rosetta::construct($self, 981, 0, \@args);
     return $self;
 }
 
@@ -17355,8 +17657,8 @@ Earliest original id of the inserted distinct coordinate. (integer).
 
 sub input_index {
     my $self = shift;
-    return Datamunge::Rosetta::call(951, [$self]) unless @_;
-    Datamunge::Rosetta::call(952, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(969, [$self]) unless @_;
+    Datamunge::Rosetta::call(970, [$self, $_[0]]);
     return;
 }
 
@@ -17371,8 +17673,8 @@ Live real plus ghost faces before this insertion. (integer).
 
 sub faces_before {
     my $self = shift;
-    return Datamunge::Rosetta::call(953, [$self]) unless @_;
-    Datamunge::Rosetta::call(954, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(971, [$self]) unless @_;
+    Datamunge::Rosetta::call(972, [$self, $_[0]]);
     return;
 }
 
@@ -17387,8 +17689,8 @@ Live real plus ghost faces after this insertion. (integer).
 
 sub faces_after {
     my $self = shift;
-    return Datamunge::Rosetta::call(955, [$self]) unless @_;
-    Datamunge::Rosetta::call(956, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(973, [$self]) unless @_;
+    Datamunge::Rosetta::call(974, [$self, $_[0]]);
     return;
 }
 
@@ -17403,8 +17705,8 @@ Exact actual conflicting faces, in scan order. (array reference of Datamunge::Tr
 
 sub removed {
     my $self = shift;
-    return Datamunge::Rosetta::call(957, [$self]) unless @_;
-    Datamunge::Rosetta::call(958, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(975, [$self]) unless @_;
+    Datamunge::Rosetta::call(976, [$self, $_[0]]);
     return;
 }
 
@@ -17419,8 +17721,8 @@ Actual directed nonshared cavity edges. (array reference of array reference [int
 
 sub boundary {
     my $self = shift;
-    return Datamunge::Rosetta::call(959, [$self]) unless @_;
-    Datamunge::Rosetta::call(960, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(977, [$self]) unless @_;
+    Datamunge::Rosetta::call(978, [$self, $_[0]]);
     return;
 }
 
@@ -17435,8 +17737,8 @@ Actual replacement real/ghost faces, in boundary-key order. (array reference of 
 
 sub added {
     my $self = shift;
-    return Datamunge::Rosetta::call(961, [$self]) unless @_;
-    Datamunge::Rosetta::call(962, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(979, [$self]) unless @_;
+    Datamunge::Rosetta::call(980, [$self, $_[0]]);
     return;
 }
 
@@ -17482,7 +17784,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 980, 0, \@args);
+    Datamunge::Rosetta::construct($self, 998, 0, \@args);
     return $self;
 }
 
@@ -17497,8 +17799,8 @@ Complete copied original coordinates, including duplicates. (array reference of 
 
 sub points {
     my $self = shift;
-    return Datamunge::Rosetta::call(964, [$self]) unless @_;
-    Datamunge::Rosetta::call(965, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(982, [$self]) unless @_;
+    Datamunge::Rosetta::call(983, [$self, $_[0]]);
     return;
 }
 
@@ -17513,8 +17815,8 @@ Earliest unique ids in original input order. (array reference of integer).
 
 sub representatives {
     my $self = shift;
-    return Datamunge::Rosetta::call(966, [$self]) unless @_;
-    Datamunge::Rosetta::call(967, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(984, [$self]) unless @_;
+    Datamunge::Rosetta::call(985, [$self, $_[0]]);
     return;
 }
 
@@ -17529,8 +17831,8 @@ Earliest equal-coordinate id per original record. (array reference of integer).
 
 sub representative_for_input {
     my $self = shift;
-    return Datamunge::Rosetta::call(968, [$self]) unless @_;
-    Datamunge::Rosetta::call(969, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(986, [$self]) unless @_;
+    Datamunge::Rosetta::call(987, [$self, $_[0]]);
     return;
 }
 
@@ -17545,8 +17847,8 @@ Whether three distinct noncollinear sites exist. (boolean).
 
 sub has_seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(970, [$self]) unless @_;
-    Datamunge::Rosetta::call(971, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(988, [$self]) unless @_;
+    Datamunge::Rosetta::call(989, [$self, $_[0]]);
     return;
 }
 
@@ -17561,8 +17863,8 @@ Initial CCW finite seed, meaningful only when has_seed. (Datamunge::Triangle).
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(972, [$self]) unless @_;
-    Datamunge::Rosetta::call(973, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(990, [$self]) unless @_;
+    Datamunge::Rosetta::call(991, [$self, $_[0]]);
     return;
 }
 
@@ -17577,8 +17879,8 @@ Complete finite final CCW triangles, using earliest original ids. (array referen
 
 sub triangles {
     my $self = shift;
-    return Datamunge::Rosetta::call(974, [$self]) unless @_;
-    Datamunge::Rosetta::call(975, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(992, [$self]) unless @_;
+    Datamunge::Rosetta::call(993, [$self, $_[0]]);
     return;
 }
 
@@ -17593,8 +17895,8 @@ Actual non-seed cavity transitions, without replay. (array reference of Datamung
 
 sub steps {
     my $self = shift;
-    return Datamunge::Rosetta::call(976, [$self]) unless @_;
-    Datamunge::Rosetta::call(977, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(994, [$self]) unless @_;
+    Datamunge::Rosetta::call(995, [$self, $_[0]]);
     return;
 }
 
@@ -17609,8 +17911,8 @@ Checked actual operations from the executing kernel. (Datamunge::DelaunayWork).
 
 sub work {
     my $self = shift;
-    return Datamunge::Rosetta::call(978, [$self]) unless @_;
-    Datamunge::Rosetta::call(979, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(996, [$self]) unless @_;
+    Datamunge::Rosetta::call(997, [$self, $_[0]]);
     return;
 }
 
@@ -17655,7 +17957,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 997, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1015, 0, \@args);
     return $self;
 }
 
@@ -17670,8 +17972,8 @@ Number of unique coordinates, including unused sites. (integer).
 
 sub distinct_points {
     my $self = shift;
-    return Datamunge::Rosetta::call(981, [$self]) unless @_;
-    Datamunge::Rosetta::call(982, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(999, [$self]) unless @_;
+    Datamunge::Rosetta::call(1000, [$self, $_[0]]);
     return;
 }
 
@@ -17686,8 +17988,8 @@ Unique sites incident to at least one supplied face. (integer).
 
 sub used_points {
     my $self = shift;
-    return Datamunge::Rosetta::call(983, [$self]) unless @_;
-    Datamunge::Rosetta::call(984, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1001, [$self]) unless @_;
+    Datamunge::Rosetta::call(1002, [$self, $_[0]]);
     return;
 }
 
@@ -17702,8 +18004,8 @@ Number of supplied distinct CCW faces. (integer).
 
 sub triangles {
     my $self = shift;
-    return Datamunge::Rosetta::call(985, [$self]) unless @_;
-    Datamunge::Rosetta::call(986, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1003, [$self]) unless @_;
+    Datamunge::Rosetta::call(1004, [$self, $_[0]]);
     return;
 }
 
@@ -17718,8 +18020,8 @@ Distinct undirected coordinate edges. (integer).
 
 sub edges {
     my $self = shift;
-    return Datamunge::Rosetta::call(987, [$self]) unless @_;
-    Datamunge::Rosetta::call(988, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1005, [$self]) unless @_;
+    Datamunge::Rosetta::call(1006, [$self, $_[0]]);
     return;
 }
 
@@ -17734,8 +18036,8 @@ Edges incident to exactly one face. (integer).
 
 sub boundary_edges {
     my $self = shift;
-    return Datamunge::Rosetta::call(989, [$self]) unless @_;
-    Datamunge::Rosetta::call(990, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1007, [$self]) unless @_;
+    Datamunge::Rosetta::call(1008, [$self, $_[0]]);
     return;
 }
 
@@ -17750,8 +18052,8 @@ Actual nonvertex distinct-site queries for every face. (integer).
 
 sub circle_tests {
     my $self = shift;
-    return Datamunge::Rosetta::call(991, [$self]) unless @_;
-    Datamunge::Rosetta::call(992, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1009, [$self]) unless @_;
+    Datamunge::Rosetta::call(1010, [$self, $_[0]]);
     return;
 }
 
@@ -17766,8 +18068,8 @@ Strictly positive exact incircle queries. (integer).
 
 sub interior_violations {
     my $self = shift;
-    return Datamunge::Rosetta::call(993, [$self]) unless @_;
-    Datamunge::Rosetta::call(994, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1011, [$self]) unless @_;
+    Datamunge::Rosetta::call(1012, [$self, $_[0]]);
     return;
 }
 
@@ -17782,8 +18084,8 @@ Approximate minimum interior angle, NaN for no faces. (number).
 
 sub minimum_angle_degrees {
     my $self = shift;
-    return Datamunge::Rosetta::call(995, [$self]) unless @_;
-    Datamunge::Rosetta::call(996, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1013, [$self]) unless @_;
+    Datamunge::Rosetta::call(1014, [$self, $_[0]]);
     return;
 }
 
@@ -17818,7 +18120,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1002, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1020, 0, \@args);
     return $self;
 }
 
@@ -17833,7 +18135,7 @@ Returns integer.
 =cut
 
 sub num_nodes {
-    return Datamunge::Rosetta::call(998, [@_]);
+    return Datamunge::Rosetta::call(1016, [@_]);
 }
 
 =head2 num_triangles
@@ -17847,7 +18149,7 @@ Returns integer.
 =cut
 
 sub num_triangles {
-    return Datamunge::Rosetta::call(999, [@_]);
+    return Datamunge::Rosetta::call(1017, [@_]);
 }
 
 =head2 node_at
@@ -17869,7 +18171,7 @@ Returns Datamunge::Point2D.
 =cut
 
 sub node_at {
-    return Datamunge::Rosetta::call(1000, [@_]);
+    return Datamunge::Rosetta::call(1018, [@_]);
 }
 
 =head2 triangle_at
@@ -17891,7 +18193,7 @@ Returns Datamunge::Triangle.
 =cut
 
 sub triangle_at {
-    return Datamunge::Rosetta::call(1001, [@_]);
+    return Datamunge::Rosetta::call(1019, [@_]);
 }
 
 package Datamunge::Fem2DResult;
@@ -17920,7 +18222,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1006, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1024, 0, \@args);
     return $self;
 }
 
@@ -17935,7 +18237,7 @@ Returns integer.
 =cut
 
 sub size {
-    return Datamunge::Rosetta::call(1003, [@_]);
+    return Datamunge::Rosetta::call(1021, [@_]);
 }
 
 =head2 node_at
@@ -17957,7 +18259,7 @@ Returns Datamunge::Point2D.
 =cut
 
 sub node_at {
-    return Datamunge::Rosetta::call(1004, [@_]);
+    return Datamunge::Rosetta::call(1022, [@_]);
 }
 
 =head2 value_at
@@ -17979,7 +18281,7 @@ Returns number.
 =cut
 
 sub value_at {
-    return Datamunge::Rosetta::call(1005, [@_]);
+    return Datamunge::Rosetta::call(1023, [@_]);
 }
 
 package Datamunge::Fem2D;
@@ -18015,7 +18317,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1009, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1027, 0, \@args);
     return $self;
 }
 
@@ -18054,7 +18356,7 @@ Returns Datamunge::Fem2DResult.
 
 sub solve {
     shift;
-    return Datamunge::Rosetta::call(1007, [@_]);
+    return Datamunge::Rosetta::call(1025, [@_]);
 }
 
 =head2 solve_builtin
@@ -18108,7 +18410,7 @@ Returns Datamunge::Fem2DResult.
 
 sub solve_builtin {
     shift;
-    return Datamunge::Rosetta::call(1008, [@_]);
+    return Datamunge::Rosetta::call(1026, [@_]);
 }
 
 package Datamunge::AlphaBetaState;
@@ -18137,7 +18439,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1014, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1032, 0, \@args);
     return $self;
 }
 
@@ -18152,8 +18454,8 @@ The C++ field C<datamunge::filter::AlphaBetaState::position> (number).
 
 sub position {
     my $self = shift;
-    return Datamunge::Rosetta::call(1010, [$self]) unless @_;
-    Datamunge::Rosetta::call(1011, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1028, [$self]) unless @_;
+    Datamunge::Rosetta::call(1029, [$self, $_[0]]);
     return;
 }
 
@@ -18168,8 +18470,8 @@ The C++ field C<datamunge::filter::AlphaBetaState::velocity> (number).
 
 sub velocity {
     my $self = shift;
-    return Datamunge::Rosetta::call(1012, [$self]) unless @_;
-    Datamunge::Rosetta::call(1013, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1030, [$self]) unless @_;
+    Datamunge::Rosetta::call(1031, [$self, $_[0]]);
     return;
 }
 
@@ -18224,7 +18526,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1022, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1040, 0, \@args);
     return $self;
 }
 
@@ -18248,7 +18550,7 @@ Parameters:
 =cut
 
 sub update {
-    return Datamunge::Rosetta::call(1015, [@_]);
+    return Datamunge::Rosetta::call(1033, [@_]);
 }
 
 =head2 position
@@ -18262,7 +18564,7 @@ Returns number.
 =cut
 
 sub position {
-    return Datamunge::Rosetta::call(1016, [@_]);
+    return Datamunge::Rosetta::call(1034, [@_]);
 }
 
 =head2 velocity
@@ -18276,7 +18578,7 @@ Returns number.
 =cut
 
 sub velocity {
-    return Datamunge::Rosetta::call(1017, [@_]);
+    return Datamunge::Rosetta::call(1035, [@_]);
 }
 
 =head2 alpha
@@ -18292,7 +18594,7 @@ Returns number: The value passed to the constructor.
 =cut
 
 sub alpha {
-    return Datamunge::Rosetta::call(1018, [@_]);
+    return Datamunge::Rosetta::call(1036, [@_]);
 }
 
 =head2 beta
@@ -18308,7 +18610,7 @@ Returns number: The value passed to the constructor.
 =cut
 
 sub beta {
-    return Datamunge::Rosetta::call(1019, [@_]);
+    return Datamunge::Rosetta::call(1037, [@_]);
 }
 
 =head2 dt
@@ -18324,7 +18626,7 @@ Returns number: The value passed to the constructor.
 =cut
 
 sub dt {
-    return Datamunge::Rosetta::call(1020, [@_]);
+    return Datamunge::Rosetta::call(1038, [@_]);
 }
 
 =head2 filter
@@ -18346,7 +18648,7 @@ Returns array reference of Datamunge::AlphaBetaState.
 =cut
 
 sub filter {
-    return Datamunge::Rosetta::call(1021, [@_]);
+    return Datamunge::Rosetta::call(1039, [@_]);
 }
 
 package Datamunge::AlphaBetaGammaState;
@@ -18375,7 +18677,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1029, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1047, 0, \@args);
     return $self;
 }
 
@@ -18390,8 +18692,8 @@ The C++ field C<datamunge::filter::AlphaBetaGammaState::position> (number).
 
 sub position {
     my $self = shift;
-    return Datamunge::Rosetta::call(1023, [$self]) unless @_;
-    Datamunge::Rosetta::call(1024, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1041, [$self]) unless @_;
+    Datamunge::Rosetta::call(1042, [$self, $_[0]]);
     return;
 }
 
@@ -18406,8 +18708,8 @@ The C++ field C<datamunge::filter::AlphaBetaGammaState::velocity> (number).
 
 sub velocity {
     my $self = shift;
-    return Datamunge::Rosetta::call(1025, [$self]) unless @_;
-    Datamunge::Rosetta::call(1026, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1043, [$self]) unless @_;
+    Datamunge::Rosetta::call(1044, [$self, $_[0]]);
     return;
 }
 
@@ -18422,8 +18724,8 @@ The C++ field C<datamunge::filter::AlphaBetaGammaState::acceleration> (number).
 
 sub acceleration {
     my $self = shift;
-    return Datamunge::Rosetta::call(1027, [$self]) unless @_;
-    Datamunge::Rosetta::call(1028, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1045, [$self]) unless @_;
+    Datamunge::Rosetta::call(1046, [$self, $_[0]]);
     return;
 }
 
@@ -18478,7 +18780,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1039, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1057, 0, \@args);
     return $self;
 }
 
@@ -18499,7 +18801,7 @@ Parameters:
 =cut
 
 sub update {
-    return Datamunge::Rosetta::call(1030, [@_]);
+    return Datamunge::Rosetta::call(1048, [@_]);
 }
 
 =head2 position
@@ -18513,7 +18815,7 @@ Returns number.
 =cut
 
 sub position {
-    return Datamunge::Rosetta::call(1031, [@_]);
+    return Datamunge::Rosetta::call(1049, [@_]);
 }
 
 =head2 velocity
@@ -18527,7 +18829,7 @@ Returns number.
 =cut
 
 sub velocity {
-    return Datamunge::Rosetta::call(1032, [@_]);
+    return Datamunge::Rosetta::call(1050, [@_]);
 }
 
 =head2 acceleration
@@ -18541,7 +18843,7 @@ Returns number.
 =cut
 
 sub acceleration {
-    return Datamunge::Rosetta::call(1033, [@_]);
+    return Datamunge::Rosetta::call(1051, [@_]);
 }
 
 =head2 alpha
@@ -18557,7 +18859,7 @@ Returns number: The value passed to the constructor.
 =cut
 
 sub alpha {
-    return Datamunge::Rosetta::call(1034, [@_]);
+    return Datamunge::Rosetta::call(1052, [@_]);
 }
 
 =head2 beta
@@ -18573,7 +18875,7 @@ Returns number: The value passed to the constructor.
 =cut
 
 sub beta {
-    return Datamunge::Rosetta::call(1035, [@_]);
+    return Datamunge::Rosetta::call(1053, [@_]);
 }
 
 =head2 gamma
@@ -18589,7 +18891,7 @@ Returns number: The value passed to the constructor.
 =cut
 
 sub gamma {
-    return Datamunge::Rosetta::call(1036, [@_]);
+    return Datamunge::Rosetta::call(1054, [@_]);
 }
 
 =head2 dt
@@ -18605,7 +18907,7 @@ Returns number: The value passed to the constructor.
 =cut
 
 sub dt {
-    return Datamunge::Rosetta::call(1037, [@_]);
+    return Datamunge::Rosetta::call(1055, [@_]);
 }
 
 =head2 filter
@@ -18627,7 +18929,7 @@ Returns array reference of Datamunge::AlphaBetaGammaState.
 =cut
 
 sub filter {
-    return Datamunge::Rosetta::call(1038, [@_]);
+    return Datamunge::Rosetta::call(1056, [@_]);
 }
 
 package Datamunge::KalmanState;
@@ -18664,7 +18966,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1044, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1062, 0, \@args);
     return $self;
 }
 
@@ -18679,8 +18981,8 @@ Owned state mean, length n. (array reference of number).
 
 sub x {
     my $self = shift;
-    return Datamunge::Rosetta::call(1040, [$self]) unless @_;
-    Datamunge::Rosetta::call(1041, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1058, [$self]) unless @_;
+    Datamunge::Rosetta::call(1059, [$self, $_[0]]);
     return;
 }
 
@@ -18695,8 +18997,8 @@ Owned n-by-n covariance, no exact PSD certificate under rounding. (array referen
 
 sub p {
     my $self = shift;
-    return Datamunge::Rosetta::call(1042, [$self]) unless @_;
-    Datamunge::Rosetta::call(1043, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1060, [$self]) unless @_;
+    Datamunge::Rosetta::call(1061, [$self, $_[0]]);
     return;
 }
 
@@ -18738,7 +19040,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1049, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1067, 0, \@args);
     return $self;
 }
 
@@ -18753,8 +19055,8 @@ Actual causal posterior states from the forward pass. (array reference of Datamu
 
 sub filtered {
     my $self = shift;
-    return Datamunge::Rosetta::call(1045, [$self]) unless @_;
-    Datamunge::Rosetta::call(1046, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1063, [$self]) unless @_;
+    Datamunge::Rosetta::call(1064, [$self, $_[0]]);
     return;
 }
 
@@ -18769,8 +19071,8 @@ Actual RTS states using the complete sequence. (array reference of Datamunge::Ka
 
 sub smoothed {
     my $self = shift;
-    return Datamunge::Rosetta::call(1047, [$self]) unless @_;
-    Datamunge::Rosetta::call(1048, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1065, [$self]) unless @_;
+    Datamunge::Rosetta::call(1066, [$self, $_[0]]);
     return;
 }
 
@@ -18875,7 +19177,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1056, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1074, 0, \@args);
     return $self;
 }
 
@@ -18901,7 +19203,7 @@ See also: C<update()>.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(1050, [@_]);
+    return Datamunge::Rosetta::call(1068, [@_]);
 }
 
 =head2 update
@@ -18942,7 +19244,7 @@ See also: C<predict()>.
 =cut
 
 sub update {
-    return Datamunge::Rosetta::call(1051, [@_]);
+    return Datamunge::Rosetta::call(1069, [@_]);
 }
 
 =head2 state
@@ -18960,7 +19262,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::bad_alloc>): On copy allocatio
 =cut
 
 sub state {
-    return Datamunge::Rosetta::call(1052, [@_]);
+    return Datamunge::Rosetta::call(1070, [@_]);
 }
 
 =head2 covariance
@@ -18978,7 +19280,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::bad_alloc>): On copy allocatio
 =cut
 
 sub covariance {
-    return Datamunge::Rosetta::call(1053, [@_]);
+    return Datamunge::Rosetta::call(1071, [@_]);
 }
 
 =head2 filter
@@ -19022,7 +19324,7 @@ See also: C<smooth()>.
 =cut
 
 sub filter {
-    return Datamunge::Rosetta::call(1054, [@_]);
+    return Datamunge::Rosetta::call(1072, [@_]);
 }
 
 =head2 smooth
@@ -19077,7 +19379,7 @@ See also: C<filter()>, L<Datamunge::SmoothResult|/Datamunge::SmoothResult>.
 =cut
 
 sub smooth {
-    return Datamunge::Rosetta::call(1055, [@_]);
+    return Datamunge::Rosetta::call(1073, [@_]);
 }
 
 package Datamunge::VectorFunction;
@@ -19114,7 +19416,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1058, ref($self) ne __PACKAGE__, \@args);
+    Datamunge::Rosetta::construct($self, 1076, ref($self) ne __PACKAGE__, \@args);
     return $self;
 }
 
@@ -19139,7 +19441,7 @@ Returns array reference of number.
 =cut
 
 sub evaluate {
-    return Datamunge::Rosetta::call(1057, [@_]);
+    return Datamunge::Rosetta::call(1075, [@_]);
 }
 
 package Datamunge::EnsembleKalmanFilter;
@@ -19202,7 +19504,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1064, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1082, 0, \@args);
     return $self;
 }
 
@@ -19218,7 +19520,7 @@ Calls the C++ method C<datamunge::filter::EnsembleKalmanFilter::predict>.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(1059, [@_]);
+    return Datamunge::Rosetta::call(1077, [@_]);
 }
 
 =head2 update
@@ -19246,7 +19548,7 @@ Parameters:
 =cut
 
 sub update {
-    return Datamunge::Rosetta::call(1060, [@_]);
+    return Datamunge::Rosetta::call(1078, [@_]);
 }
 
 =head2 state
@@ -19260,7 +19562,7 @@ Returns array reference of number.
 =cut
 
 sub state {
-    return Datamunge::Rosetta::call(1061, [@_]);
+    return Datamunge::Rosetta::call(1079, [@_]);
 }
 
 =head2 covariance
@@ -19274,7 +19576,7 @@ Returns array reference of array reference of number.
 =cut
 
 sub covariance {
-    return Datamunge::Rosetta::call(1062, [@_]);
+    return Datamunge::Rosetta::call(1080, [@_]);
 }
 
 =head2 filter
@@ -19296,7 +19598,7 @@ Returns array reference of Datamunge::KalmanState.
 =cut
 
 sub filter {
-    return Datamunge::Rosetta::call(1063, [@_]);
+    return Datamunge::Rosetta::call(1081, [@_]);
 }
 
 package Datamunge::ExtendedKalmanFilter;
@@ -19352,7 +19654,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1070, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1088, 0, \@args);
     return $self;
 }
 
@@ -19365,7 +19667,7 @@ Calls the C++ method C<datamunge::filter::ExtendedKalmanFilter::predict>.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(1065, [@_]);
+    return Datamunge::Rosetta::call(1083, [@_]);
 }
 
 =head2 update
@@ -19385,7 +19687,7 @@ Parameters:
 =cut
 
 sub update {
-    return Datamunge::Rosetta::call(1066, [@_]);
+    return Datamunge::Rosetta::call(1084, [@_]);
 }
 
 =head2 state
@@ -19399,7 +19701,7 @@ Returns array reference of number.
 =cut
 
 sub state {
-    return Datamunge::Rosetta::call(1067, [@_]);
+    return Datamunge::Rosetta::call(1085, [@_]);
 }
 
 =head2 covariance
@@ -19413,7 +19715,7 @@ Returns array reference of array reference of number.
 =cut
 
 sub covariance {
-    return Datamunge::Rosetta::call(1068, [@_]);
+    return Datamunge::Rosetta::call(1086, [@_]);
 }
 
 =head2 filter
@@ -19435,7 +19737,7 @@ Returns array reference of Datamunge::KalmanState.
 =cut
 
 sub filter {
-    return Datamunge::Rosetta::call(1069, [@_]);
+    return Datamunge::Rosetta::call(1087, [@_]);
 }
 
 package Datamunge::InformationFilter;
@@ -19492,7 +19794,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1076, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1094, 0, \@args);
     return $self;
 }
 
@@ -19505,7 +19807,7 @@ Calls the C++ method C<datamunge::filter::InformationFilter::predict>.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(1071, [@_]);
+    return Datamunge::Rosetta::call(1089, [@_]);
 }
 
 =head2 update
@@ -19527,7 +19829,7 @@ Parameters:
 =cut
 
 sub update {
-    return Datamunge::Rosetta::call(1072, [@_]);
+    return Datamunge::Rosetta::call(1090, [@_]);
 }
 
 =head2 state
@@ -19541,7 +19843,7 @@ Returns array reference of number.
 =cut
 
 sub state {
-    return Datamunge::Rosetta::call(1073, [@_]);
+    return Datamunge::Rosetta::call(1091, [@_]);
 }
 
 =head2 covariance
@@ -19555,7 +19857,7 @@ Returns array reference of array reference of number.
 =cut
 
 sub covariance {
-    return Datamunge::Rosetta::call(1074, [@_]);
+    return Datamunge::Rosetta::call(1092, [@_]);
 }
 
 =head2 filter
@@ -19577,7 +19879,7 @@ Returns array reference of Datamunge::KalmanState.
 =cut
 
 sub filter {
-    return Datamunge::Rosetta::call(1075, [@_]);
+    return Datamunge::Rosetta::call(1093, [@_]);
 }
 
 package Datamunge::ParticleFilter;
@@ -19638,7 +19940,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1082, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1105, 0, \@args);
     return $self;
 }
 
@@ -19656,7 +19958,7 @@ Calls the C++ method C<datamunge::filter::ParticleFilter::predict>.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(1077, [@_]);
+    return Datamunge::Rosetta::call(1095, [@_]);
 }
 
 =head2 update
@@ -19683,7 +19985,117 @@ Parameters:
 =cut
 
 sub update {
-    return Datamunge::Rosetta::call(1078, [@_]);
+    return Datamunge::Rosetta::call(1096, [@_]);
+}
+
+=head2 particles
+
+    my $result = $particle_filter->particles();
+
+The current particles (after the last resampling, or the initial draw).
+
+Calls the C++ method C<datamunge::filter::ParticleFilter::particles>.
+
+B<Example>
+
+    struct Id : dm::filter::VectorFunction { std::vector<double> evaluate(const std::vector<double>& x) override { return x; } } f, h;
+    dm::filter::ParticleFilter pf(f, h, {{1}}, {{1}}, {0}, {{1}}, 50);
+    pf.predict(); pf.update({0.5});
+    std::println("{} {}", pf.particles().size(), pf.effective_sample_size() <= 50); // 50 true
+
+Returns array reference of array reference of number: One state vector per particle.
+
+See also: C<weights()>, C<weighted_particles()>.
+
+=cut
+
+sub particles {
+    return Datamunge::Rosetta::call(1097, [@_]);
+}
+
+=head2 weights
+
+    my $result = $particle_filter->weights();
+
+The current normalized weights (uniform after resampling).
+
+Calls the C++ method C<datamunge::filter::ParticleFilter::weights>.
+
+Returns array reference of number: One weight per particle.
+
+See also: C<particles()>.
+
+=cut
+
+sub weights {
+    return Datamunge::Rosetta::call(1098, [@_]);
+}
+
+=head2 weighted_particles
+
+    my $result = $particle_filter->weighted_particles();
+
+The particles of the last update() as they were weighted, before resampling. Empty
+before the first update().
+
+Calls the C++ method C<datamunge::filter::ParticleFilter::weighted_particles>.
+
+Returns array reference of array reference of number: One state vector per particle.
+
+See also: C<weighted_weights()>, C<effective_sample_size()>.
+
+=cut
+
+sub weighted_particles {
+    return Datamunge::Rosetta::call(1099, [@_]);
+}
+
+=head2 weighted_weights
+
+    my $result = $particle_filter->weighted_weights();
+
+The normalized weights of the last update() before resampling. Empty before the
+first update().
+
+Calls the C++ method C<datamunge::filter::ParticleFilter::weighted_weights>.
+
+Returns array reference of number: One weight per particle, summing to 1.
+
+See also: C<weighted_particles()>, C<effective_sample_size()>.
+
+=cut
+
+sub weighted_weights {
+    return Datamunge::Rosetta::call(1100, [@_]);
+}
+
+=head2 effective_sample_size
+
+    my $result = $particle_filter->effective_sample_size();
+
+Effective sample size 1 / Σ wᵢ² of the last update's weights (the particle count
+before the first update).
+
+Calls the C++ method C<datamunge::filter::ParticleFilter::effective_sample_size>.
+
+B<References>
+
+=over 4
+
+=item *
+
+A. Kong, J. S. Liu and W. H. Wong (1994). Sequential imputations and Bayesian missing data problems. JASA 89, 278–288.
+
+=back
+
+Returns number: A value between 1 and the particle count.
+
+See also: C<weighted_weights()>.
+
+=cut
+
+sub effective_sample_size {
+    return Datamunge::Rosetta::call(1101, [@_]);
 }
 
 =head2 state
@@ -19697,7 +20109,7 @@ Returns array reference of number.
 =cut
 
 sub state {
-    return Datamunge::Rosetta::call(1079, [@_]);
+    return Datamunge::Rosetta::call(1102, [@_]);
 }
 
 =head2 covariance
@@ -19711,7 +20123,7 @@ Returns array reference of array reference of number.
 =cut
 
 sub covariance {
-    return Datamunge::Rosetta::call(1080, [@_]);
+    return Datamunge::Rosetta::call(1103, [@_]);
 }
 
 =head2 filter
@@ -19733,7 +20145,7 @@ Returns array reference of Datamunge::KalmanState.
 =cut
 
 sub filter {
-    return Datamunge::Rosetta::call(1081, [@_]);
+    return Datamunge::Rosetta::call(1104, [@_]);
 }
 
 package Datamunge::UnscentedKalmanFilter;
@@ -19794,7 +20206,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1088, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1111, 0, \@args);
     return $self;
 }
 
@@ -19807,7 +20219,7 @@ Calls the C++ method C<datamunge::filter::UnscentedKalmanFilter::predict>.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(1083, [@_]);
+    return Datamunge::Rosetta::call(1106, [@_]);
 }
 
 =head2 update
@@ -19827,7 +20239,7 @@ Parameters:
 =cut
 
 sub update {
-    return Datamunge::Rosetta::call(1084, [@_]);
+    return Datamunge::Rosetta::call(1107, [@_]);
 }
 
 =head2 state
@@ -19841,7 +20253,7 @@ Returns array reference of number.
 =cut
 
 sub state {
-    return Datamunge::Rosetta::call(1085, [@_]);
+    return Datamunge::Rosetta::call(1108, [@_]);
 }
 
 =head2 covariance
@@ -19855,7 +20267,7 @@ Returns array reference of array reference of number.
 =cut
 
 sub covariance {
-    return Datamunge::Rosetta::call(1086, [@_]);
+    return Datamunge::Rosetta::call(1109, [@_]);
 }
 
 =head2 filter
@@ -19877,7 +20289,7 @@ Returns array reference of Datamunge::KalmanState.
 =cut
 
 sub filter {
-    return Datamunge::Rosetta::call(1087, [@_]);
+    return Datamunge::Rosetta::call(1110, [@_]);
 }
 
 package Datamunge::BoundingBox;
@@ -19904,7 +20316,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1093, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1116, 0, \@args);
     return $self;
 }
 
@@ -19919,8 +20331,8 @@ The C++ field C<datamunge::geometry::BoundingBox::min> (Datamunge::Point2D).
 
 sub min {
     my $self = shift;
-    return Datamunge::Rosetta::call(1089, [$self]) unless @_;
-    Datamunge::Rosetta::call(1090, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1112, [$self]) unless @_;
+    Datamunge::Rosetta::call(1113, [$self, $_[0]]);
     return;
 }
 
@@ -19935,8 +20347,8 @@ The C++ field C<datamunge::geometry::BoundingBox::max> (Datamunge::Point2D).
 
 sub max {
     my $self = shift;
-    return Datamunge::Rosetta::call(1091, [$self]) unless @_;
-    Datamunge::Rosetta::call(1092, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1114, [$self]) unless @_;
+    Datamunge::Rosetta::call(1115, [$self, $_[0]]);
     return;
 }
 
@@ -19976,7 +20388,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1100, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1123, 0, \@args);
     return $self;
 }
 
@@ -19991,8 +20403,8 @@ Owned coordinate copy of the lower-index selected input record. (Datamunge::Poin
 
 sub a {
     my $self = shift;
-    return Datamunge::Rosetta::call(1094, [$self]) unless @_;
-    Datamunge::Rosetta::call(1095, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1117, [$self]) unless @_;
+    Datamunge::Rosetta::call(1118, [$self, $_[0]]);
     return;
 }
 
@@ -20007,8 +20419,8 @@ Owned coordinate copy of the higher-index selected input record. (Datamunge::Poi
 
 sub b {
     my $self = shift;
-    return Datamunge::Rosetta::call(1096, [$self]) unless @_;
-    Datamunge::Rosetta::call(1097, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1119, [$self]) unless @_;
+    Datamunge::Rosetta::call(1120, [$self, $_[0]]);
     return;
 }
 
@@ -20023,8 +20435,8 @@ Checked finite-double conversion of the selected widened distance. (number).
 
 sub distance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1098, [$self]) unless @_;
-    Datamunge::Rosetta::call(1099, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1121, [$self]) unless @_;
+    Datamunge::Rosetta::call(1122, [$self, $_[0]]);
     return;
 }
 
@@ -20064,7 +20476,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1105, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1128, 0, \@args);
     return $self;
 }
 
@@ -20079,8 +20491,8 @@ Complete original-record cap, including duplicates. (integer).
 
 sub max_points {
     my $self = shift;
-    return Datamunge::Rosetta::call(1101, [$self]) unless @_;
-    Datamunge::Rosetta::call(1102, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1124, [$self]) unless @_;
+    Datamunge::Rosetta::call(1125, [$self, $_[0]]);
     return;
 }
 
@@ -20095,8 +20507,8 @@ Actual trace-record cap. (integer).
 
 sub max_events {
     my $self = shift;
-    return Datamunge::Rosetta::call(1103, [$self]) unless @_;
-    Datamunge::Rosetta::call(1104, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1126, [$self]) unless @_;
+    Datamunge::Rosetta::call(1127, [$self, $_[0]]);
     return;
 }
 
@@ -20135,7 +20547,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1110, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1133, 0, \@args);
     return $self;
 }
 
@@ -20150,8 +20562,8 @@ Copied original coordinate. (Datamunge::Point2D).
 
 sub point {
     my $self = shift;
-    return Datamunge::Rosetta::call(1106, [$self]) unless @_;
-    Datamunge::Rosetta::call(1107, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1129, [$self]) unless @_;
+    Datamunge::Rosetta::call(1130, [$self, $_[0]]);
     return;
 }
 
@@ -20166,8 +20578,8 @@ Earliest matching original record index. (integer).
 
 sub input_index {
     my $self = shift;
-    return Datamunge::Rosetta::call(1108, [$self]) unless @_;
-    Datamunge::Rosetta::call(1109, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1131, [$self]) unless @_;
+    Datamunge::Rosetta::call(1132, [$self, $_[0]]);
     return;
 }
 
@@ -20208,7 +20620,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1127, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1150, 0, \@args);
     return $self;
 }
 
@@ -20223,8 +20635,8 @@ Fully validated original point count. (integer).
 
 sub input_points {
     my $self = shift;
-    return Datamunge::Rosetta::call(1111, [$self]) unless @_;
-    Datamunge::Rosetta::call(1112, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1134, [$self]) unless @_;
+    Datamunge::Rosetta::call(1135, [$self, $_[0]]);
     return;
 }
 
@@ -20239,8 +20651,8 @@ Unique coordinate count after sorting. (integer).
 
 sub distinct_points {
     my $self = shift;
-    return Datamunge::Rosetta::call(1113, [$self]) unless @_;
-    Datamunge::Rosetta::call(1114, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1136, [$self]) unless @_;
+    Datamunge::Rosetta::call(1137, [$self, $_[0]]);
     return;
 }
 
@@ -20255,8 +20667,8 @@ Actual lexicographic record comparisons. (integer).
 
 sub sort_comparisons {
     my $self = shift;
-    return Datamunge::Rosetta::call(1115, [$self]) unless @_;
-    Datamunge::Rosetta::call(1116, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1138, [$self]) unless @_;
+    Datamunge::Rosetta::call(1139, [$self, $_[0]]);
     return;
 }
 
@@ -20271,8 +20683,8 @@ Actual adjacent-equality comparisons. (integer).
 
 sub duplicate_comparisons {
     my $self = shift;
-    return Datamunge::Rosetta::call(1117, [$self]) unless @_;
-    Datamunge::Rosetta::call(1118, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1140, [$self]) unless @_;
+    Datamunge::Rosetta::call(1141, [$self, $_[0]]);
     return;
 }
 
@@ -20287,8 +20699,8 @@ Exact determinant-sign calls during scans. (integer).
 
 sub orientation_tests {
     my $self = shift;
-    return Datamunge::Rosetta::call(1119, [$self]) unless @_;
-    Datamunge::Rosetta::call(1120, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1142, [$self]) unless @_;
+    Datamunge::Rosetta::call(1143, [$self, $_[0]]);
     return;
 }
 
@@ -20303,8 +20715,8 @@ Actual separate-chain pushes. (integer).
 
 sub pushes {
     my $self = shift;
-    return Datamunge::Rosetta::call(1121, [$self]) unless @_;
-    Datamunge::Rosetta::call(1122, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1144, [$self]) unless @_;
+    Datamunge::Rosetta::call(1145, [$self, $_[0]]);
     return;
 }
 
@@ -20319,8 +20731,8 @@ Actual non-left-turn removals. (integer).
 
 sub pops {
     my $self = shift;
-    return Datamunge::Rosetta::call(1123, [$self]) unless @_;
-    Datamunge::Rosetta::call(1124, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1146, [$self]) unless @_;
+    Datamunge::Rosetta::call(1147, [$self, $_[0]]);
     return;
 }
 
@@ -20335,8 +20747,8 @@ Maximum single-chain length reached. (integer).
 
 sub max_stack {
     my $self = shift;
-    return Datamunge::Rosetta::call(1125, [$self]) unless @_;
-    Datamunge::Rosetta::call(1126, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1148, [$self]) unless @_;
+    Datamunge::Rosetta::call(1149, [$self, $_[0]]);
     return;
 }
 
@@ -20377,7 +20789,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1144, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1167, 0, \@args);
     return $self;
 }
 
@@ -20392,8 +20804,8 @@ Producing scan direction. (Datamunge::HullPass constant).
 
 sub pass {
     my $self = shift;
-    return Datamunge::Rosetta::call(1128, [$self]) unless @_;
-    Datamunge::Rosetta::call(1129, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1151, [$self]) unless @_;
+    Datamunge::Rosetta::call(1152, [$self, $_[0]]);
     return;
 }
 
@@ -20408,8 +20820,8 @@ Actual test, pop or push. (Datamunge::HullAction constant).
 
 sub action {
     my $self = shift;
-    return Datamunge::Rosetta::call(1130, [$self]) unless @_;
-    Datamunge::Rosetta::call(1131, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1153, [$self]) unless @_;
+    Datamunge::Rosetta::call(1154, [$self, $_[0]]);
     return;
 }
 
@@ -20424,8 +20836,8 @@ Pending sorted unique point. (integer).
 
 sub candidate {
     my $self = shift;
-    return Datamunge::Rosetta::call(1132, [$self]) unless @_;
-    Datamunge::Rosetta::call(1133, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1155, [$self]) unless @_;
+    Datamunge::Rosetta::call(1156, [$self, $_[0]]);
     return;
 }
 
@@ -20440,8 +20852,8 @@ Actual edited point, or candidate for a test. (integer).
 
 sub point {
     my $self = shift;
-    return Datamunge::Rosetta::call(1134, [$self]) unless @_;
-    Datamunge::Rosetta::call(1135, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1157, [$self]) unless @_;
+    Datamunge::Rosetta::call(1158, [$self, $_[0]]);
     return;
 }
 
@@ -20456,8 +20868,8 @@ Test's next-to-top point; otherwise zero placeholder. (integer).
 
 sub a {
     my $self = shift;
-    return Datamunge::Rosetta::call(1136, [$self]) unless @_;
-    Datamunge::Rosetta::call(1137, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1159, [$self]) unless @_;
+    Datamunge::Rosetta::call(1160, [$self, $_[0]]);
     return;
 }
 
@@ -20472,8 +20884,8 @@ Test's top point; otherwise zero placeholder. (integer).
 
 sub b {
     my $self = shift;
-    return Datamunge::Rosetta::call(1138, [$self]) unless @_;
-    Datamunge::Rosetta::call(1139, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1161, [$self]) unless @_;
+    Datamunge::Rosetta::call(1162, [$self, $_[0]]);
     return;
 }
 
@@ -20488,8 +20900,8 @@ Exact test sign -1,0,+1; otherwise zero placeholder. (integer).
 
 sub turn {
     my $self = shift;
-    return Datamunge::Rosetta::call(1140, [$self]) unless @_;
-    Datamunge::Rosetta::call(1141, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1163, [$self]) unless @_;
+    Datamunge::Rosetta::call(1164, [$self, $_[0]]);
     return;
 }
 
@@ -20504,8 +20916,8 @@ Size immediately after this event. (integer).
 
 sub stack_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1142, [$self]) unless @_;
-    Datamunge::Rosetta::call(1143, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1165, [$self]) unless @_;
+    Datamunge::Rosetta::call(1166, [$self, $_[0]]);
     return;
 }
 
@@ -20546,7 +20958,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1151, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1174, 0, \@args);
     return $self;
 }
 
@@ -20561,8 +20973,8 @@ Owned unclosed strict hull. (array reference of Datamunge::Point2D).
 
 sub hull {
     my $self = shift;
-    return Datamunge::Rosetta::call(1145, [$self]) unless @_;
-    Datamunge::Rosetta::call(1146, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1168, [$self]) unless @_;
+    Datamunge::Rosetta::call(1169, [$self, $_[0]]);
     return;
 }
 
@@ -20577,8 +20989,8 @@ Earliest original identities in hull order. (array reference of integer).
 
 sub input_indices {
     my $self = shift;
-    return Datamunge::Rosetta::call(1147, [$self]) unless @_;
-    Datamunge::Rosetta::call(1148, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1170, [$self]) unless @_;
+    Datamunge::Rosetta::call(1171, [$self, $_[0]]);
     return;
 }
 
@@ -20593,8 +21005,8 @@ Actual producing operations. (Datamunge::ConvexHullWork).
 
 sub work {
     my $self = shift;
-    return Datamunge::Rosetta::call(1149, [$self]) unless @_;
-    Datamunge::Rosetta::call(1150, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1172, [$self]) unless @_;
+    Datamunge::Rosetta::call(1173, [$self, $_[0]]);
     return;
 }
 
@@ -20635,7 +21047,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1162, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1185, 0, \@args);
     return $self;
 }
 
@@ -20650,8 +21062,8 @@ Actual hull, identities and work. (Datamunge::ConvexHullAnalysis).
 
 sub analysis {
     my $self = shift;
-    return Datamunge::Rosetta::call(1152, [$self]) unless @_;
-    Datamunge::Rosetta::call(1153, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1175, [$self]) unless @_;
+    Datamunge::Rosetta::call(1176, [$self, $_[0]]);
     return;
 }
 
@@ -20666,8 +21078,8 @@ Actual sorted distinct input records. (array reference of Datamunge::HullIndexed
 
 sub sorted {
     my $self = shift;
-    return Datamunge::Rosetta::call(1154, [$self]) unless @_;
-    Datamunge::Rosetta::call(1155, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1177, [$self]) unless @_;
+    Datamunge::Rosetta::call(1178, [$self, $_[0]]);
     return;
 }
 
@@ -20682,8 +21094,8 @@ Actual test/pop/push edits. (array reference of Datamunge::HullEvent).
 
 sub events {
     my $self = shift;
-    return Datamunge::Rosetta::call(1156, [$self]) unless @_;
-    Datamunge::Rosetta::call(1157, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1179, [$self]) unless @_;
+    Datamunge::Rosetta::call(1180, [$self, $_[0]]);
     return;
 }
 
@@ -20698,8 +21110,8 @@ Actual final lower stack. (array reference of integer).
 
 sub lower {
     my $self = shift;
-    return Datamunge::Rosetta::call(1158, [$self]) unless @_;
-    Datamunge::Rosetta::call(1159, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1181, [$self]) unless @_;
+    Datamunge::Rosetta::call(1182, [$self, $_[0]]);
     return;
 }
 
@@ -20714,8 +21126,8 @@ Actual final upper stack. (array reference of integer).
 
 sub upper {
     my $self = shift;
-    return Datamunge::Rosetta::call(1160, [$self]) unless @_;
-    Datamunge::Rosetta::call(1161, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1183, [$self]) unless @_;
+    Datamunge::Rosetta::call(1184, [$self, $_[0]]);
     return;
 }
 
@@ -20755,7 +21167,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1169, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1192, 0, \@args);
     return $self;
 }
 
@@ -20770,8 +21182,8 @@ Finite nonnegative summed absolute loss for a computed result. (number).
 
 sub distance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1163, [$self]) unless @_;
-    Datamunge::Rosetta::call(1164, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1186, [$self]) unless @_;
+    Datamunge::Rosetta::call(1187, [$self, $_[0]]);
     return;
 }
 
@@ -20786,8 +21198,8 @@ Owned zero-based a indices, from zero to a.size()-1. (array reference of integer
 
 sub path_a {
     my $self = shift;
-    return Datamunge::Rosetta::call(1165, [$self]) unless @_;
-    Datamunge::Rosetta::call(1166, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1188, [$self]) unless @_;
+    Datamunge::Rosetta::call(1189, [$self, $_[0]]);
     return;
 }
 
@@ -20802,8 +21214,8 @@ Owned parallel b indices, from zero to b.size()-1. (array reference of integer).
 
 sub path_b {
     my $self = shift;
-    return Datamunge::Rosetta::call(1167, [$self]) unless @_;
-    Datamunge::Rosetta::call(1168, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1190, [$self]) unless @_;
+    Datamunge::Rosetta::call(1191, [$self, $_[0]]);
     return;
 }
 
@@ -20843,7 +21255,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1176, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1199, 0, \@args);
     return $self;
 }
 
@@ -20858,8 +21270,8 @@ Exactly a.size()*b.size() recurrence evaluations. (integer).
 
 sub cells {
     my $self = shift;
-    return Datamunge::Rosetta::call(1170, [$self]) unless @_;
-    Datamunge::Rosetta::call(1171, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1193, [$self]) unless @_;
+    Datamunge::Rosetta::call(1194, [$self, $_[0]]);
     return;
 }
 
@@ -20874,8 +21286,8 @@ Three slots per recurrence cell, including borders. (integer).
 
 sub predecessor_reads {
     my $self = shift;
-    return Datamunge::Rosetta::call(1172, [$self]) unless @_;
-    Datamunge::Rosetta::call(1173, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1195, [$self]) unless @_;
+    Datamunge::Rosetta::call(1196, [$self, $_[0]]);
     return;
 }
 
@@ -20890,8 +21302,8 @@ Number of actual output index pairs, including origin. (integer).
 
 sub traceback_steps {
     my $self = shift;
-    return Datamunge::Rosetta::call(1174, [$self]) unless @_;
-    Datamunge::Rosetta::call(1175, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1197, [$self]) unless @_;
+    Datamunge::Rosetta::call(1198, [$self, $_[0]]);
     return;
 }
 
@@ -20930,7 +21342,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1181, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1204, 0, \@args);
     return $self;
 }
 
@@ -20945,8 +21357,8 @@ Optimal path and its unnormalized absolute loss. (Datamunge::DtwResult).
 
 sub result {
     my $self = shift;
-    return Datamunge::Rosetta::call(1177, [$self]) unless @_;
-    Datamunge::Rosetta::call(1178, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1200, [$self]) unless @_;
+    Datamunge::Rosetta::call(1201, [$self, $_[0]]);
     return;
 }
 
@@ -20961,8 +21373,8 @@ Actual recurrence and traceback counts. (Datamunge::DtwWork).
 
 sub work {
     my $self = shift;
-    return Datamunge::Rosetta::call(1179, [$self]) unless @_;
-    Datamunge::Rosetta::call(1180, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1202, [$self]) unless @_;
+    Datamunge::Rosetta::call(1203, [$self, $_[0]]);
     return;
 }
 
@@ -21005,7 +21417,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1196, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1219, 0, \@args);
     return $self;
 }
 
@@ -21020,8 +21432,8 @@ Owned first input, unchanged by alignment. (array reference of number).
 
 sub a {
     my $self = shift;
-    return Datamunge::Rosetta::call(1182, [$self]) unless @_;
-    Datamunge::Rosetta::call(1183, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1205, [$self]) unless @_;
+    Datamunge::Rosetta::call(1206, [$self, $_[0]]);
     return;
 }
 
@@ -21036,8 +21448,8 @@ Owned second input. (array reference of number).
 
 sub b {
     my $self = shift;
-    return Datamunge::Rosetta::call(1184, [$self]) unless @_;
-    Datamunge::Rosetta::call(1185, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1207, [$self]) unless @_;
+    Datamunge::Rosetta::call(1208, [$self, $_[0]]);
     return;
 }
 
@@ -21052,8 +21464,8 @@ Actual positive-cell prefix costs, row-major. (array reference of number).
 
 sub cumulative {
     my $self = shift;
-    return Datamunge::Rosetta::call(1186, [$self]) unless @_;
-    Datamunge::Rosetta::call(1187, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1209, [$self]) unless @_;
+    Datamunge::Rosetta::call(1210, [$self, $_[0]]);
     return;
 }
 
@@ -21068,8 +21480,8 @@ Actual selected directions, parallel to cumulative. (array reference of Datamung
 
 sub predecessors {
     my $self = shift;
-    return Datamunge::Rosetta::call(1188, [$self]) unless @_;
-    Datamunge::Rosetta::call(1189, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1211, [$self]) unless @_;
+    Datamunge::Rosetta::call(1212, [$self, $_[0]]);
     return;
 }
 
@@ -21084,8 +21496,8 @@ Finite optimal distance and selected actual traceback. (Datamunge::DtwResult).
 
 sub result {
     my $self = shift;
-    return Datamunge::Rosetta::call(1190, [$self]) unless @_;
-    Datamunge::Rosetta::call(1191, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1213, [$self]) unless @_;
+    Datamunge::Rosetta::call(1214, [$self, $_[0]]);
     return;
 }
 
@@ -21100,8 +21512,8 @@ Counts from the same recurrence/traceback. (Datamunge::DtwWork).
 
 sub work {
     my $self = shift;
-    return Datamunge::Rosetta::call(1192, [$self]) unless @_;
-    Datamunge::Rosetta::call(1193, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1215, [$self]) unless @_;
+    Datamunge::Rosetta::call(1216, [$self, $_[0]]);
     return;
 }
 
@@ -21116,8 +21528,8 @@ Complete logical capture cost described above. (integer).
 
 sub captured_entries {
     my $self = shift;
-    return Datamunge::Rosetta::call(1194, [$self]) unless @_;
-    Datamunge::Rosetta::call(1195, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1217, [$self]) unless @_;
+    Datamunge::Rosetta::call(1218, [$self, $_[0]]);
     return;
 }
 
@@ -21157,7 +21569,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1211, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1234, 0, \@args);
     return $self;
 }
 
@@ -21172,8 +21584,8 @@ Actual operation kind. (Datamunge::KdProbeAction constant).
 
 sub action {
     my $self = shift;
-    return Datamunge::Rosetta::call(1197, [$self]) unless @_;
-    Datamunge::Rosetta::call(1198, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1220, [$self]) unless @_;
+    Datamunge::Rosetta::call(1221, [$self, $_[0]]);
     return;
 }
 
@@ -21188,8 +21600,8 @@ Current node's original input identity. (integer).
 
 sub original_index {
     my $self = shift;
-    return Datamunge::Rosetta::call(1199, [$self]) unless @_;
-    Datamunge::Rosetta::call(1200, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1222, [$self]) unless @_;
+    Datamunge::Rosetta::call(1223, [$self, $_[0]]);
     return;
 }
 
@@ -21204,8 +21616,8 @@ Actual far-child input identity, size_t max on Visit. (integer).
 
 sub child_index {
     my $self = shift;
-    return Datamunge::Rosetta::call(1201, [$self]) unless @_;
-    Datamunge::Rosetta::call(1202, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1224, [$self]) unless @_;
+    Datamunge::Rosetta::call(1225, [$self, $_[0]]);
     return;
 }
 
@@ -21220,8 +21632,8 @@ Actual split axis0:x,1:y. (integer).
 
 sub axis {
     my $self = shift;
-    return Datamunge::Rosetta::call(1203, [$self]) unless @_;
-    Datamunge::Rosetta::call(1204, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1226, [$self]) unless @_;
+    Datamunge::Rosetta::call(1227, [$self, $_[0]]);
     return;
 }
 
@@ -21236,8 +21648,8 @@ The C++ field C<datamunge::geometry::KDNearestProbe::best_index_before> (integer
 
 sub best_index_before {
     my $self = shift;
-    return Datamunge::Rosetta::call(1205, [$self]) unless @_;
-    Datamunge::Rosetta::call(1206, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1228, [$self]) unless @_;
+    Datamunge::Rosetta::call(1229, [$self, $_[0]]);
     return;
 }
 
@@ -21252,8 +21664,8 @@ Actual incumbent id after operation. (integer).
 
 sub best_index_after {
     my $self = shift;
-    return Datamunge::Rosetta::call(1207, [$self]) unless @_;
-    Datamunge::Rosetta::call(1208, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1230, [$self]) unless @_;
+    Datamunge::Rosetta::call(1231, [$self, $_[0]]);
     return;
 }
 
@@ -21268,8 +21680,8 @@ Actual nonnull far-child traversal decision, false on Visit. (boolean).
 
 sub explore_far {
     my $self = shift;
-    return Datamunge::Rosetta::call(1209, [$self]) unless @_;
-    Datamunge::Rosetta::call(1210, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1232, [$self]) unless @_;
+    Datamunge::Rosetta::call(1233, [$self, $_[0]]);
     return;
 }
 
@@ -21307,7 +21719,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1218, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1241, 0, \@args);
     return $self;
 }
 
@@ -21322,8 +21734,8 @@ Actual entered nodes/point-distance computations. (integer).
 
 sub visited_nodes {
     my $self = shift;
-    return Datamunge::Rosetta::call(1212, [$self]) unless @_;
-    Datamunge::Rosetta::call(1213, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1235, [$self]) unless @_;
+    Datamunge::Rosetta::call(1236, [$self, $_[0]]);
     return;
 }
 
@@ -21338,8 +21750,8 @@ Actual nonnull far-child lower-bound decisions. (integer).
 
 sub plane_tests {
     my $self = shift;
-    return Datamunge::Rosetta::call(1214, [$self]) unless @_;
-    Datamunge::Rosetta::call(1215, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1237, [$self]) unless @_;
+    Datamunge::Rosetta::call(1238, [$self, $_[0]]);
     return;
 }
 
@@ -21354,8 +21766,8 @@ Actual nonnull far children excluded by plane bound. (integer).
 
 sub pruned_subtrees {
     my $self = shift;
-    return Datamunge::Rosetta::call(1216, [$self]) unless @_;
-    Datamunge::Rosetta::call(1217, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1239, [$self]) unless @_;
+    Datamunge::Rosetta::call(1240, [$self, $_[0]]);
     return;
 }
 
@@ -21396,7 +21808,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1231, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1254, 0, \@args);
     return $self;
 }
 
@@ -21411,8 +21823,8 @@ Owned finite query. (Datamunge::Point2D).
 
 sub query {
     my $self = shift;
-    return Datamunge::Rosetta::call(1219, [$self]) unless @_;
-    Datamunge::Rosetta::call(1220, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1242, [$self]) unless @_;
+    Datamunge::Rosetta::call(1243, [$self, $_[0]]);
     return;
 }
 
@@ -21427,8 +21839,8 @@ Owned actual selected stored point. (Datamunge::Point2D).
 
 sub point {
     my $self = shift;
-    return Datamunge::Rosetta::call(1221, [$self]) unless @_;
-    Datamunge::Rosetta::call(1222, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1244, [$self]) unless @_;
+    Datamunge::Rosetta::call(1245, [$self, $_[0]]);
     return;
 }
 
@@ -21443,8 +21855,8 @@ Actual selected original identity, including duplicate points. (integer).
 
 sub original_index {
     my $self = shift;
-    return Datamunge::Rosetta::call(1223, [$self]) unless @_;
-    Datamunge::Rosetta::call(1224, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1246, [$self]) unless @_;
+    Datamunge::Rosetta::call(1247, [$self, $_[0]]);
     return;
 }
 
@@ -21459,8 +21871,8 @@ Owned complete original points, input order. (array reference of Datamunge::Poin
 
 sub points {
     my $self = shift;
-    return Datamunge::Rosetta::call(1225, [$self]) unless @_;
-    Datamunge::Rosetta::call(1226, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1248, [$self]) unless @_;
+    Datamunge::Rosetta::call(1249, [$self, $_[0]]);
     return;
 }
 
@@ -21475,8 +21887,8 @@ Actual selected query work, excluding copies/validation. (Datamunge::KdSearchWor
 
 sub work {
     my $self = shift;
-    return Datamunge::Rosetta::call(1227, [$self]) unless @_;
-    Datamunge::Rosetta::call(1228, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1250, [$self]) unless @_;
+    Datamunge::Rosetta::call(1251, [$self, $_[0]]);
     return;
 }
 
@@ -21491,8 +21903,8 @@ Actual chronological point/plane decisions. (array reference of Datamunge::KdNea
 
 sub probes {
     my $self = shift;
-    return Datamunge::Rosetta::call(1229, [$self]) unless @_;
-    Datamunge::Rosetta::call(1230, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1252, [$self]) unless @_;
+    Datamunge::Rosetta::call(1253, [$self, $_[0]]);
     return;
 }
 
@@ -21579,7 +21991,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1238, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1261, 0, \@args);
     return $self;
 }
 
@@ -21596,7 +22008,7 @@ Returns boolean: True exactly for zero stored points.
 =cut
 
 sub empty {
-    return Datamunge::Rosetta::call(1232, [@_]);
+    return Datamunge::Rosetta::call(1255, [@_]);
 }
 
 =head2 size
@@ -21612,7 +22024,7 @@ Returns integer: Original owned point count.
 =cut
 
 sub size {
-    return Datamunge::Rosetta::call(1233, [@_]);
+    return Datamunge::Rosetta::call(1256, [@_]);
 }
 
 =head2 nearest
@@ -21652,7 +22064,7 @@ See also: C<nearest_trace()>.
 =cut
 
 sub nearest {
-    return Datamunge::Rosetta::call(1234, [@_]);
+    return Datamunge::Rosetta::call(1257, [@_]);
 }
 
 =head2 k_nearest
@@ -21696,7 +22108,7 @@ See also: C<nearest()>, C<points_in_radius()>.
 =cut
 
 sub k_nearest {
-    return Datamunge::Rosetta::call(1235, [@_]);
+    return Datamunge::Rosetta::call(1258, [@_]);
 }
 
 =head2 points_in_radius
@@ -21741,7 +22153,7 @@ See also: C<k_nearest()>.
 =cut
 
 sub points_in_radius {
-    return Datamunge::Rosetta::call(1236, [@_]);
+    return Datamunge::Rosetta::call(1259, [@_]);
 }
 
 =head2 nearest_trace
@@ -21793,7 +22205,7 @@ See also: L<Datamunge::KdNearestProbe|/Datamunge::KdNearestProbe>.
 =cut
 
 sub nearest_trace {
-    return Datamunge::Rosetta::call(1237, [@_]);
+    return Datamunge::Rosetta::call(1260, [@_]);
 }
 
 package Datamunge::Circle;
@@ -21830,7 +22242,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1243, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1266, 0, \@args);
     return $self;
 }
 
@@ -21845,8 +22257,8 @@ Owned circle center. (Datamunge::Point2D).
 
 sub center {
     my $self = shift;
-    return Datamunge::Rosetta::call(1239, [$self]) unless @_;
-    Datamunge::Rosetta::call(1240, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1262, [$self]) unless @_;
+    Datamunge::Rosetta::call(1263, [$self, $_[0]]);
     return;
 }
 
@@ -21861,8 +22273,8 @@ Nonnegative radius for valid native results. (number).
 
 sub radius {
     my $self = shift;
-    return Datamunge::Rosetta::call(1241, [$self]) unless @_;
-    Datamunge::Rosetta::call(1242, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1264, [$self]) unless @_;
+    Datamunge::Rosetta::call(1265, [$self, $_[0]]);
     return;
 }
 
@@ -21902,7 +22314,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1254, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1277, 0, \@args);
     return $self;
 }
 
@@ -21917,8 +22329,8 @@ Actual nested-loop depth,0 through2. (integer).
 
 sub depth {
     my $self = shift;
-    return Datamunge::Rosetta::call(1244, [$self]) unless @_;
-    Datamunge::Rosetta::call(1245, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1267, [$self]) unless @_;
+    Datamunge::Rosetta::call(1268, [$self, $_[0]]);
     return;
 }
 
@@ -21933,8 +22345,8 @@ Original identity of the tested point. (integer).
 
 sub input_index {
     my $self = shift;
-    return Datamunge::Rosetta::call(1246, [$self]) unless @_;
-    Datamunge::Rosetta::call(1247, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1269, [$self]) unless @_;
+    Datamunge::Rosetta::call(1270, [$self, $_[0]]);
     return;
 }
 
@@ -21949,8 +22361,8 @@ Actual tolerance-aware containment result. (boolean).
 
 sub contained {
     my $self = shift;
-    return Datamunge::Rosetta::call(1248, [$self]) unless @_;
-    Datamunge::Rosetta::call(1249, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1271, [$self]) unless @_;
+    Datamunge::Rosetta::call(1272, [$self, $_[0]]);
     return;
 }
 
@@ -21965,8 +22377,8 @@ Actual circle before this test. (Datamunge::Circle).
 
 sub before {
     my $self = shift;
-    return Datamunge::Rosetta::call(1250, [$self]) unless @_;
-    Datamunge::Rosetta::call(1251, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1273, [$self]) unless @_;
+    Datamunge::Rosetta::call(1274, [$self, $_[0]]);
     return;
 }
 
@@ -21981,8 +22393,8 @@ Circle immediately after this test/rebuild. (Datamunge::Circle).
 
 sub after {
     my $self = shift;
-    return Datamunge::Rosetta::call(1252, [$self]) unless @_;
-    Datamunge::Rosetta::call(1253, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1275, [$self]) unless @_;
+    Datamunge::Rosetta::call(1276, [$self, $_[0]]);
     return;
 }
 
@@ -22021,7 +22433,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1269, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1292, 0, \@args);
     return $self;
 }
 
@@ -22036,8 +22448,8 @@ Owned original finite coordinates. (array reference of Datamunge::Point2D).
 
 sub input {
     my $self = shift;
-    return Datamunge::Rosetta::call(1255, [$self]) unless @_;
-    Datamunge::Rosetta::call(1256, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1278, [$self]) unless @_;
+    Datamunge::Rosetta::call(1279, [$self, $_[0]]);
     return;
 }
 
@@ -22052,8 +22464,8 @@ Actual MT19937-64 seed42 processing order. (array reference of Datamunge::Point2
 
 sub shuffled {
     my $self = shift;
-    return Datamunge::Rosetta::call(1257, [$self]) unless @_;
-    Datamunge::Rosetta::call(1258, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1280, [$self]) unless @_;
+    Datamunge::Rosetta::call(1281, [$self, $_[0]]);
     return;
 }
 
@@ -22068,8 +22480,8 @@ Original identity at every shuffled position. (array reference of integer).
 
 sub permutation {
     my $self = shift;
-    return Datamunge::Rosetta::call(1259, [$self]) unless @_;
-    Datamunge::Rosetta::call(1260, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1282, [$self]) unless @_;
+    Datamunge::Rosetta::call(1283, [$self, $_[0]]);
     return;
 }
 
@@ -22084,8 +22496,8 @@ Singleton circle at the first shuffled point. (Datamunge::Circle).
 
 sub initial {
     my $self = shift;
-    return Datamunge::Rosetta::call(1261, [$self]) unless @_;
-    Datamunge::Rosetta::call(1262, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1284, [$self]) unless @_;
+    Datamunge::Rosetta::call(1285, [$self, $_[0]]);
     return;
 }
 
@@ -22100,8 +22512,8 @@ Actual final tolerance-aware enclosing circle. (Datamunge::Circle).
 
 sub result {
     my $self = shift;
-    return Datamunge::Rosetta::call(1263, [$self]) unless @_;
-    Datamunge::Rosetta::call(1264, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1286, [$self]) unless @_;
+    Datamunge::Rosetta::call(1287, [$self, $_[0]]);
     return;
 }
 
@@ -22116,8 +22528,8 @@ Actual tests and immediate rebuilds. (array reference of Datamunge::EnclosingCir
 
 sub events {
     my $self = shift;
-    return Datamunge::Rosetta::call(1265, [$self]) unless @_;
-    Datamunge::Rosetta::call(1266, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1288, [$self]) unless @_;
+    Datamunge::Rosetta::call(1289, [$self, $_[0]]);
     return;
 }
 
@@ -22132,8 +22544,8 @@ Actual admitted capture units. (integer).
 
 sub captured_entries {
     my $self = shift;
-    return Datamunge::Rosetta::call(1267, [$self]) unless @_;
-    Datamunge::Rosetta::call(1268, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1290, [$self]) unless @_;
+    Datamunge::Rosetta::call(1291, [$self, $_[0]]);
     return;
 }
 
@@ -22172,7 +22584,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1276, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1299, 0, \@args);
     return $self;
 }
 
@@ -22187,8 +22599,8 @@ Owned signed radial residuals, original input order. (array reference of number)
 
 sub residuals {
     my $self = shift;
-    return Datamunge::Rosetta::call(1270, [$self]) unless @_;
-    Datamunge::Rosetta::call(1271, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1293, [$self]) unless @_;
+    Datamunge::Rosetta::call(1294, [$self, $_[0]]);
     return;
 }
 
@@ -22203,8 +22615,8 @@ Residuals greater than the same containment tolerance. (integer).
 
 sub outside {
     my $self = shift;
-    return Datamunge::Rosetta::call(1272, [$self]) unless @_;
-    Datamunge::Rosetta::call(1273, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1295, [$self]) unless @_;
+    Datamunge::Rosetta::call(1296, [$self, $_[0]]);
     return;
 }
 
@@ -22219,8 +22631,8 @@ The C++ field C<datamunge::geometry::EnclosingCircleCheck::near_boundary> (integ
 
 sub near_boundary {
     my $self = shift;
-    return Datamunge::Rosetta::call(1274, [$self]) unless @_;
-    Datamunge::Rosetta::call(1275, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1297, [$self]) unless @_;
+    Datamunge::Rosetta::call(1298, [$self, $_[0]]);
     return;
 }
 
@@ -22255,7 +22667,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1291, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1314, 0, \@args);
     return $self;
 }
 
@@ -22270,8 +22682,8 @@ The C++ field C<datamunge::geometry::SegmentIntersectionRun::contact> (Datamunge
 
 sub contact {
     my $self = shift;
-    return Datamunge::Rosetta::call(1277, [$self]) unless @_;
-    Datamunge::Rosetta::call(1278, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1300, [$self]) unless @_;
+    Datamunge::Rosetta::call(1301, [$self, $_[0]]);
     return;
 }
 
@@ -22286,8 +22698,8 @@ Actual exact signs for p-q-r, p-q-s, r-s-p, r-s-q. (array reference of integer).
 
 sub orientations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1279, [$self]) unless @_;
-    Datamunge::Rosetta::call(1280, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1302, [$self]) unless @_;
+    Datamunge::Rosetta::call(1303, [$self, $_[0]]);
     return;
 }
 
@@ -22302,8 +22714,8 @@ Actual sign calls, exactly four. (integer).
 
 sub orientation_tests {
     my $self = shift;
-    return Datamunge::Rosetta::call(1281, [$self]) unless @_;
-    Datamunge::Rosetta::call(1282, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1304, [$self]) unless @_;
+    Datamunge::Rosetta::call(1305, [$self, $_[0]]);
     return;
 }
 
@@ -22318,8 +22730,8 @@ Actual closed bounding-box checks for zero-orientation candidates. (integer).
 
 sub bounding_tests {
     my $self = shift;
-    return Datamunge::Rosetta::call(1283, [$self]) unless @_;
-    Datamunge::Rosetta::call(1284, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1306, [$self]) unless @_;
+    Datamunge::Rosetta::call(1307, [$self, $_[0]]);
     return;
 }
 
@@ -22334,8 +22746,8 @@ Point or lexicographically lower overlap endpoint; zero sentinel for None/uncons
 
 sub first {
     my $self = shift;
-    return Datamunge::Rosetta::call(1285, [$self]) unless @_;
-    Datamunge::Rosetta::call(1286, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1308, [$self]) unless @_;
+    Datamunge::Rosetta::call(1309, [$self, $_[0]]);
     return;
 }
 
@@ -22350,8 +22762,8 @@ Same unique point or lexicographically upper overlap endpoint. (Datamunge::Point
 
 sub second {
     my $self = shift;
-    return Datamunge::Rosetta::call(1287, [$self]) unless @_;
-    Datamunge::Rosetta::call(1288, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1310, [$self]) unless @_;
+    Datamunge::Rosetta::call(1311, [$self, $_[0]]);
     return;
 }
 
@@ -22366,8 +22778,8 @@ Actual point/overlap coordinates populated. (boolean).
 
 sub point_constructed {
     my $self = shift;
-    return Datamunge::Rosetta::call(1289, [$self]) unless @_;
-    Datamunge::Rosetta::call(1290, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1312, [$self]) unless @_;
+    Datamunge::Rosetta::call(1313, [$self, $_[0]]);
     return;
 }
 
@@ -22401,7 +22813,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1306, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1329, 0, \@args);
     return $self;
 }
 
@@ -22416,8 +22828,8 @@ Remaining vertices before this candidate. (integer).
 
 sub ring_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1292, [$self]) unless @_;
-    Datamunge::Rosetta::call(1293, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1315, [$self]) unless @_;
+    Datamunge::Rosetta::call(1316, [$self, $_[0]]);
     return;
 }
 
@@ -22432,8 +22844,8 @@ Original previous/current/next vertex ids. (Datamunge::Triangle).
 
 sub triangle {
     my $self = shift;
-    return Datamunge::Rosetta::call(1294, [$self]) unless @_;
-    Datamunge::Rosetta::call(1295, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1317, [$self]) unless @_;
+    Datamunge::Rosetta::call(1318, [$self, $_[0]]);
     return;
 }
 
@@ -22448,8 +22860,8 @@ Exact local orientation in normalized CCW ring. (integer).
 
 sub orientation {
     my $self = shift;
-    return Datamunge::Rosetta::call(1296, [$self]) unless @_;
-    Datamunge::Rosetta::call(1297, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1319, [$self]) unless @_;
+    Datamunge::Rosetta::call(1320, [$self, $_[0]]);
     return;
 }
 
@@ -22464,8 +22876,8 @@ Actual other-vertex containment queries before the first blocker. (integer).
 
 sub containment_tests {
     my $self = shift;
-    return Datamunge::Rosetta::call(1298, [$self]) unless @_;
-    Datamunge::Rosetta::call(1299, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1321, [$self]) unless @_;
+    Datamunge::Rosetta::call(1322, [$self, $_[0]]);
     return;
 }
 
@@ -22480,8 +22892,8 @@ True when another remaining vertex lies on or inside the candidate triangle. (bo
 
 sub has_blocker {
     my $self = shift;
-    return Datamunge::Rosetta::call(1300, [$self]) unless @_;
-    Datamunge::Rosetta::call(1301, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1323, [$self]) unless @_;
+    Datamunge::Rosetta::call(1324, [$self, $_[0]]);
     return;
 }
 
@@ -22496,8 +22908,8 @@ First actual blocking original id, meaningful only when has_blocker. (integer).
 
 sub blocker {
     my $self = shift;
-    return Datamunge::Rosetta::call(1302, [$self]) unless @_;
-    Datamunge::Rosetta::call(1303, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1325, [$self]) unless @_;
+    Datamunge::Rosetta::call(1326, [$self, $_[0]]);
     return;
 }
 
@@ -22512,8 +22924,8 @@ True when this actual candidate is removed and emitted. (boolean).
 
 sub clipped {
     my $self = shift;
-    return Datamunge::Rosetta::call(1304, [$self]) unless @_;
-    Datamunge::Rosetta::call(1305, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1327, [$self]) unless @_;
+    Datamunge::Rosetta::call(1328, [$self, $_[0]]);
     return;
 }
 
@@ -22547,7 +22959,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1311, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1334, 0, \@args);
     return $self;
 }
 
@@ -22562,8 +22974,8 @@ Actual emitted original-index triangle. (Datamunge::Triangle).
 
 sub triangle {
     my $self = shift;
-    return Datamunge::Rosetta::call(1307, [$self]) unless @_;
-    Datamunge::Rosetta::call(1308, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1330, [$self]) unless @_;
+    Datamunge::Rosetta::call(1331, [$self, $_[0]]);
     return;
 }
 
@@ -22578,8 +22990,8 @@ Actual ring after erasing that ear's center vertex. (array reference of integer)
 
 sub remaining {
     my $self = shift;
-    return Datamunge::Rosetta::call(1309, [$self]) unless @_;
-    Datamunge::Rosetta::call(1310, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1332, [$self]) unless @_;
+    Datamunge::Rosetta::call(1333, [$self, $_[0]]);
     return;
 }
 
@@ -22613,7 +23025,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1316, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1339, 0, \@args);
     return $self;
 }
 
@@ -22628,8 +23040,8 @@ The C++ field C<datamunge::geometry::PolygonTriangulationOptions::max_predicates
 
 sub max_predicates {
     my $self = shift;
-    return Datamunge::Rosetta::call(1312, [$self]) unless @_;
-    Datamunge::Rosetta::call(1313, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1335, [$self]) unless @_;
+    Datamunge::Rosetta::call(1336, [$self, $_[0]]);
     return;
 }
 
@@ -22644,8 +23056,8 @@ The C++ field C<datamunge::geometry::PolygonTriangulationOptions::max_trace_entr
 
 sub max_trace_entries {
     my $self = shift;
-    return Datamunge::Rosetta::call(1314, [$self]) unless @_;
-    Datamunge::Rosetta::call(1315, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1337, [$self]) unless @_;
+    Datamunge::Rosetta::call(1338, [$self, $_[0]]);
     return;
 }
 
@@ -22679,7 +23091,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1327, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1350, 0, \@args);
     return $self;
 }
 
@@ -22694,8 +23106,8 @@ Original vertex ids; n-2 nondegenerate triangles for valid nE<gt>=3. (array refe
 
 sub triangles {
     my $self = shift;
-    return Datamunge::Rosetta::call(1317, [$self]) unless @_;
-    Datamunge::Rosetta::call(1318, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1340, [$self]) unless @_;
+    Datamunge::Rosetta::call(1341, [$self, $_[0]]);
     return;
 }
 
@@ -22710,8 +23122,8 @@ True if an nE<gt>3 clockwise ring was actually reversed. (boolean).
 
 sub reversed {
     my $self = shift;
-    return Datamunge::Rosetta::call(1319, [$self]) unless @_;
-    Datamunge::Rosetta::call(1320, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1342, [$self]) unless @_;
+    Datamunge::Rosetta::call(1343, [$self, $_[0]]);
     return;
 }
 
@@ -22726,8 +23138,8 @@ Actual exact orientation calls, including input validation. (integer).
 
 sub orientations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1321, [$self]) unless @_;
-    Datamunge::Rosetta::call(1322, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1344, [$self]) unless @_;
+    Datamunge::Rosetta::call(1345, [$self, $_[0]]);
     return;
 }
 
@@ -22742,8 +23154,8 @@ Actual candidate centers inspected during clipping. (integer).
 
 sub candidates {
     my $self = shift;
-    return Datamunge::Rosetta::call(1323, [$self]) unless @_;
-    Datamunge::Rosetta::call(1324, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1346, [$self]) unless @_;
+    Datamunge::Rosetta::call(1347, [$self, $_[0]]);
     return;
 }
 
@@ -22758,8 +23170,8 @@ Actual other-point closed-triangle queries. (integer).
 
 sub containment_tests {
     my $self = shift;
-    return Datamunge::Rosetta::call(1325, [$self]) unless @_;
-    Datamunge::Rosetta::call(1326, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1348, [$self]) unless @_;
+    Datamunge::Rosetta::call(1349, [$self, $_[0]]);
     return;
 }
 
@@ -22793,7 +23205,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1336, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1359, 0, \@args);
     return $self;
 }
 
@@ -22808,8 +23220,8 @@ Output and counts from the producing run. (Datamunge::PolygonTriangulationRun).
 
 sub run {
     my $self = shift;
-    return Datamunge::Rosetta::call(1328, [$self]) unless @_;
-    Datamunge::Rosetta::call(1329, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1351, [$self]) unless @_;
+    Datamunge::Rosetta::call(1352, [$self, $_[0]]);
     return;
 }
 
@@ -22824,8 +23236,8 @@ Actual initial original-index ring after optional reversal. (array reference of 
 
 sub initial_ring {
     my $self = shift;
-    return Datamunge::Rosetta::call(1330, [$self]) unless @_;
-    Datamunge::Rosetta::call(1331, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1353, [$self]) unless @_;
+    Datamunge::Rosetta::call(1354, [$self, $_[0]]);
     return;
 }
 
@@ -22840,8 +23252,8 @@ Actual tests, including rejected reflex/blocked vertices. (array reference of Da
 
 sub candidates {
     my $self = shift;
-    return Datamunge::Rosetta::call(1332, [$self]) unless @_;
-    Datamunge::Rosetta::call(1333, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1355, [$self]) unless @_;
+    Datamunge::Rosetta::call(1356, [$self, $_[0]]);
     return;
 }
 
@@ -22856,8 +23268,8 @@ Actual emitted ears and post-erasure rings; final triangle is in run.triangles. 
 
 sub clips {
     my $self = shift;
-    return Datamunge::Rosetta::call(1334, [$self]) unless @_;
-    Datamunge::Rosetta::call(1335, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1357, [$self]) unless @_;
+    Datamunge::Rosetta::call(1358, [$self, $_[0]]);
     return;
 }
 
@@ -22892,7 +23304,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1343, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1366, 0, \@args);
     return $self;
 }
 
@@ -22907,8 +23319,8 @@ First actual canonical hull endpoint. (Datamunge::Point2D).
 
 sub a {
     my $self = shift;
-    return Datamunge::Rosetta::call(1337, [$self]) unless @_;
-    Datamunge::Rosetta::call(1338, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1360, [$self]) unless @_;
+    Datamunge::Rosetta::call(1361, [$self, $_[0]]);
     return;
 }
 
@@ -22923,8 +23335,8 @@ Second actual canonical hull endpoint. (Datamunge::Point2D).
 
 sub b {
     my $self = shift;
-    return Datamunge::Rosetta::call(1339, [$self]) unless @_;
-    Datamunge::Rosetta::call(1340, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1362, [$self]) unless @_;
+    Datamunge::Rosetta::call(1363, [$self, $_[0]]);
     return;
 }
 
@@ -22939,8 +23351,8 @@ Finite Euclidean separation in coordinate units. (number).
 
 sub distance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1341, [$self]) unless @_;
-    Datamunge::Rosetta::call(1342, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1364, [$self]) unless @_;
+    Datamunge::Rosetta::call(1365, [$self, $_[0]]);
     return;
 }
 
@@ -22975,7 +23387,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1350, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1373, 0, \@args);
     return $self;
 }
 
@@ -22990,8 +23402,8 @@ Complete original point count. (integer).
 
 sub max_points {
     my $self = shift;
-    return Datamunge::Rosetta::call(1344, [$self]) unless @_;
-    Datamunge::Rosetta::call(1345, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1367, [$self]) unless @_;
+    Datamunge::Rosetta::call(1368, [$self, $_[0]]);
     return;
 }
 
@@ -23006,8 +23418,8 @@ Actual area comparisons plus farthest-pair tests. (integer).
 
 sub max_events {
     my $self = shift;
-    return Datamunge::Rosetta::call(1346, [$self]) unless @_;
-    Datamunge::Rosetta::call(1347, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1369, [$self]) unless @_;
+    Datamunge::Rosetta::call(1370, [$self, $_[0]]);
     return;
 }
 
@@ -23022,8 +23434,8 @@ Actual retained area/pair events. (integer).
 
 sub max_trace_entries {
     my $self = shift;
-    return Datamunge::Rosetta::call(1348, [$self]) unless @_;
-    Datamunge::Rosetta::call(1349, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1371, [$self]) unless @_;
+    Datamunge::Rosetta::call(1372, [$self, $_[0]]);
     return;
 }
 
@@ -23058,7 +23470,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1365, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1388, 0, \@args);
     return $self;
 }
 
@@ -23073,8 +23485,8 @@ Actual producing branch. (Datamunge::CaliperEventKind constant).
 
 sub kind {
     my $self = shift;
-    return Datamunge::Rosetta::call(1351, [$self]) unless @_;
-    Datamunge::Rosetta::call(1352, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1374, [$self]) unless @_;
+    Datamunge::Rosetta::call(1375, [$self, $_[0]]);
     return;
 }
 
@@ -23089,8 +23501,8 @@ Edge start for area tests, first candidate endpoint for pair tests. (integer).
 
 sub first {
     my $self = shift;
-    return Datamunge::Rosetta::call(1353, [$self]) unless @_;
-    Datamunge::Rosetta::call(1354, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1376, [$self]) unless @_;
+    Datamunge::Rosetta::call(1377, [$self, $_[0]]);
     return;
 }
 
@@ -23105,8 +23517,8 @@ Current antipode or second actual candidate endpoint. (integer).
 
 sub second {
     my $self = shift;
-    return Datamunge::Rosetta::call(1355, [$self]) unless @_;
-    Datamunge::Rosetta::call(1356, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1378, [$self]) unless @_;
+    Datamunge::Rosetta::call(1379, [$self, $_[0]]);
     return;
 }
 
@@ -23121,8 +23533,8 @@ Next proposed antipode; zero outside area tests. (integer).
 
 sub next {
     my $self = shift;
-    return Datamunge::Rosetta::call(1357, [$self]) unless @_;
-    Datamunge::Rosetta::call(1358, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1380, [$self]) unless @_;
+    Datamunge::Rosetta::call(1381, [$self, $_[0]]);
     return;
 }
 
@@ -23137,8 +23549,8 @@ Exact sign of next minus current baseline area; zero for pair tests. (integer).
 
 sub area_sign {
     my $self = shift;
-    return Datamunge::Rosetta::call(1359, [$self]) unless @_;
-    Datamunge::Rosetta::call(1360, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1382, [$self]) unless @_;
+    Datamunge::Rosetta::call(1383, [$self, $_[0]]);
     return;
 }
 
@@ -23153,8 +23565,8 @@ Actual tested pair distance; zero outside pair tests. (number).
 
 sub distance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1361, [$self]) unless @_;
-    Datamunge::Rosetta::call(1362, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1384, [$self]) unless @_;
+    Datamunge::Rosetta::call(1385, [$self, $_[0]]);
     return;
 }
 
@@ -23169,8 +23581,8 @@ Whether this actual candidate became the strictly larger best distance. (boolean
 
 sub improved {
     my $self = shift;
-    return Datamunge::Rosetta::call(1363, [$self]) unless @_;
-    Datamunge::Rosetta::call(1364, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1386, [$self]) unless @_;
+    Datamunge::Rosetta::call(1387, [$self, $_[0]]);
     return;
 }
 
@@ -23205,7 +23617,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1378, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1401, 0, \@args);
     return $self;
 }
 
@@ -23220,8 +23632,8 @@ Actual winning pair, first encountered wins equal represented distances. (Datamu
 
 sub result {
     my $self = shift;
-    return Datamunge::Rosetta::call(1366, [$self]) unless @_;
-    Datamunge::Rosetta::call(1367, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1389, [$self]) unless @_;
+    Datamunge::Rosetta::call(1390, [$self, $_[0]]);
     return;
 }
 
@@ -23236,8 +23648,8 @@ Owned canonical CCW hull used by this execution. (array reference of Datamunge::
 
 sub hull {
     my $self = shift;
-    return Datamunge::Rosetta::call(1368, [$self]) unless @_;
-    Datamunge::Rosetta::call(1369, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1391, [$self]) unless @_;
+    Datamunge::Rosetta::call(1392, [$self, $_[0]]);
     return;
 }
 
@@ -23252,8 +23664,8 @@ Actual exact baseline-area comparisons. (integer).
 
 sub area_tests {
     my $self = shift;
-    return Datamunge::Rosetta::call(1370, [$self]) unless @_;
-    Datamunge::Rosetta::call(1371, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1393, [$self]) unless @_;
+    Datamunge::Rosetta::call(1394, [$self, $_[0]]);
     return;
 }
 
@@ -23268,8 +23680,8 @@ Actual widened Euclidean candidate tests. (integer).
 
 sub pair_tests {
     my $self = shift;
-    return Datamunge::Rosetta::call(1372, [$self]) unless @_;
-    Datamunge::Rosetta::call(1373, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1395, [$self]) unless @_;
+    Datamunge::Rosetta::call(1396, [$self, $_[0]]);
     return;
 }
 
@@ -23284,8 +23696,8 @@ Actual committed forward antipode changes. (integer).
 
 sub pointer_advances {
     my $self = shift;
-    return Datamunge::Rosetta::call(1374, [$self]) unless @_;
-    Datamunge::Rosetta::call(1375, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1397, [$self]) unless @_;
+    Datamunge::Rosetta::call(1398, [$self, $_[0]]);
     return;
 }
 
@@ -23300,8 +23712,8 @@ Actual optional chronological support/pair events. (array reference of Datamunge
 
 sub events {
     my $self = shift;
-    return Datamunge::Rosetta::call(1376, [$self]) unless @_;
-    Datamunge::Rosetta::call(1377, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1399, [$self]) unless @_;
+    Datamunge::Rosetta::call(1400, [$self, $_[0]]);
     return;
 }
 
@@ -23329,7 +23741,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1383, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1406, 0, \@args);
     return $self;
 }
 
@@ -23344,8 +23756,8 @@ The circumcenter of each Delaunay triangle -- the Voronoi diagram's vertices (ma
 
 sub vertices {
     my $self = shift;
-    return Datamunge::Rosetta::call(1379, [$self]) unless @_;
-    Datamunge::Rosetta::call(1380, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1402, [$self]) unless @_;
+    Datamunge::Rosetta::call(1403, [$self, $_[0]]);
     return;
 }
 
@@ -23360,8 +23772,8 @@ cells[i] is points[i]'s Voronoi cell boundary, as circumcenters in angular order
 
 sub cells {
     my $self = shift;
-    return Datamunge::Rosetta::call(1381, [$self]) unless @_;
-    Datamunge::Rosetta::call(1382, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1404, [$self]) unless @_;
+    Datamunge::Rosetta::call(1405, [$self, $_[0]]);
     return;
 }
 
@@ -23436,7 +23848,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1394, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1417, 0, \@args);
     return $self;
 }
 
@@ -23453,7 +23865,7 @@ Returns integer: Number of rows.
 =cut
 
 sub rows {
-    return Datamunge::Rosetta::call(1384, [@_]);
+    return Datamunge::Rosetta::call(1407, [@_]);
 }
 
 =head2 cols
@@ -23469,7 +23881,7 @@ Returns integer: Number of columns.
 =cut
 
 sub cols {
-    return Datamunge::Rosetta::call(1385, [@_]);
+    return Datamunge::Rosetta::call(1408, [@_]);
 }
 
 =head2 is_sparse
@@ -23485,7 +23897,7 @@ Returns boolean: True for CSR results; inverse actions and solves return dense r
 =cut
 
 sub is_sparse {
-    return Datamunge::Rosetta::call(1386, [@_]);
+    return Datamunge::Rosetta::call(1409, [@_]);
 }
 
 =head2 transpose
@@ -23506,7 +23918,7 @@ Returns Datamunge::LinalgMatrix: Deferred transpose handle.
 =cut
 
 sub transpose {
-    return Datamunge::Rosetta::call(1387, [@_]);
+    return Datamunge::Rosetta::call(1410, [@_]);
 }
 
 =head2 multiply
@@ -23540,7 +23952,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub multiply {
-    return Datamunge::Rosetta::call(1388, [@_]);
+    return Datamunge::Rosetta::call(1411, [@_]);
 }
 
 =head2 inverse_action
@@ -23564,7 +23976,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub inverse_action {
-    return Datamunge::Rosetta::call(1389, [@_]);
+    return Datamunge::Rosetta::call(1412, [@_]);
 }
 
 =head2 solve
@@ -23599,7 +24011,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): For singular 
 =cut
 
 sub solve {
-    return Datamunge::Rosetta::call(1390, [@_]);
+    return Datamunge::Rosetta::call(1413, [@_]);
 }
 
 =head2 eval
@@ -23625,7 +24037,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): For singular 
 =cut
 
 sub eval {
-    return Datamunge::Rosetta::call(1391, [@_]);
+    return Datamunge::Rosetta::call(1414, [@_]);
 }
 
 =head2 values
@@ -23650,7 +24062,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): For singular 
 =cut
 
 sub values {
-    return Datamunge::Rosetta::call(1392, [@_]);
+    return Datamunge::Rosetta::call(1415, [@_]);
 }
 
 =head2 text
@@ -23678,7 +24090,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): For singular 
 =cut
 
 sub text {
-    return Datamunge::Rosetta::call(1393, [@_]);
+    return Datamunge::Rosetta::call(1416, [@_]);
 }
 
 package Datamunge::Rhs;
@@ -23722,7 +24134,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1396, ref($self) ne __PACKAGE__, \@args);
+    Datamunge::Rosetta::construct($self, 1419, ref($self) ne __PACKAGE__, \@args);
     return $self;
 }
 
@@ -23759,7 +24171,7 @@ See also: C<ODESolver::solve()>.
 =cut
 
 sub evaluate {
-    return Datamunge::Rosetta::call(1395, [@_]);
+    return Datamunge::Rosetta::call(1418, [@_]);
 }
 
 package Datamunge::OdeOptions;
@@ -23794,7 +24206,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1409, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1432, 0, \@args);
     return $self;
 }
 
@@ -23809,8 +24221,8 @@ Original selected known method. (Datamunge::StepMethod constant).
 
 sub method {
     my $self = shift;
-    return Datamunge::Rosetta::call(1397, [$self]) unless @_;
-    Datamunge::Rosetta::call(1398, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1420, [$self]) unless @_;
+    Datamunge::Rosetta::call(1421, [$self, $_[0]]);
     return;
 }
 
@@ -23825,8 +24237,8 @@ Adams order clamped to2..4, ignored by one-step methods. (integer).
 
 sub multistep_order {
     my $self = shift;
-    return Datamunge::Rosetta::call(1399, [$self]) unless @_;
-    Datamunge::Rosetta::call(1400, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1422, [$self]) unless @_;
+    Datamunge::Rosetta::call(1423, [$self, $_[0]]);
     return;
 }
 
@@ -23841,8 +24253,8 @@ Finite positive fixed step or initial RK45 trial step. (number).
 
 sub step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1401, [$self]) unless @_;
-    Datamunge::Rosetta::call(1402, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1424, [$self]) unless @_;
+    Datamunge::Rosetta::call(1425, [$self, $_[0]]);
     return;
 }
 
@@ -23857,8 +24269,8 @@ The C++ field C<datamunge::ode::ODEOptions::abs_tol> (number).
 
 sub abs_tol {
     my $self = shift;
-    return Datamunge::Rosetta::call(1403, [$self]) unless @_;
-    Datamunge::Rosetta::call(1404, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1426, [$self]) unless @_;
+    Datamunge::Rosetta::call(1427, [$self, $_[0]]);
     return;
 }
 
@@ -23873,8 +24285,8 @@ The C++ field C<datamunge::ode::ODEOptions::rel_tol> (number).
 
 sub rel_tol {
     my $self = shift;
-    return Datamunge::Rosetta::call(1405, [$self]) unless @_;
-    Datamunge::Rosetta::call(1406, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1428, [$self]) unless @_;
+    Datamunge::Rosetta::call(1429, [$self, $_[0]]);
     return;
 }
 
@@ -23889,8 +24301,8 @@ The C++ field C<datamunge::ode::ODEOptions::max_step> (number).
 
 sub max_step {
     my $self = shift;
-    return Datamunge::Rosetta::call(1407, [$self]) unless @_;
-    Datamunge::Rosetta::call(1408, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1430, [$self]) unless @_;
+    Datamunge::Rosetta::call(1431, [$self, $_[0]]);
     return;
 }
 
@@ -23926,7 +24338,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1418, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1441, 0, \@args);
     return $self;
 }
 
@@ -23941,8 +24353,8 @@ The C++ field C<datamunge::ode::ODEExecutionLimits::max_attempts> (integer).
 
 sub max_attempts {
     my $self = shift;
-    return Datamunge::Rosetta::call(1410, [$self]) unless @_;
-    Datamunge::Rosetta::call(1411, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1433, [$self]) unless @_;
+    Datamunge::Rosetta::call(1434, [$self, $_[0]]);
     return;
 }
 
@@ -23957,8 +24369,8 @@ The C++ field C<datamunge::ode::ODEExecutionLimits::max_evaluations> (integer).
 
 sub max_evaluations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1412, [$self]) unless @_;
-    Datamunge::Rosetta::call(1413, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1435, [$self]) unless @_;
+    Datamunge::Rosetta::call(1436, [$self, $_[0]]);
     return;
 }
 
@@ -23973,8 +24385,8 @@ The C++ field C<datamunge::ode::ODEExecutionLimits::max_solution_entries> (integ
 
 sub max_solution_entries {
     my $self = shift;
-    return Datamunge::Rosetta::call(1414, [$self]) unless @_;
-    Datamunge::Rosetta::call(1415, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1437, [$self]) unless @_;
+    Datamunge::Rosetta::call(1438, [$self, $_[0]]);
     return;
 }
 
@@ -23989,8 +24401,8 @@ The C++ field C<datamunge::ode::ODEExecutionLimits::max_trace_entries> (integer)
 
 sub max_trace_entries {
     my $self = shift;
-    return Datamunge::Rosetta::call(1416, [$self]) unless @_;
-    Datamunge::Rosetta::call(1417, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1439, [$self]) unless @_;
+    Datamunge::Rosetta::call(1440, [$self, $_[0]]);
     return;
 }
 
@@ -24028,7 +24440,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1426, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1449, 0, \@args);
     return $self;
 }
 
@@ -24051,7 +24463,7 @@ See also: C<time_at()>, C<state_at()>.
 =cut
 
 sub size {
-    return Datamunge::Rosetta::call(1419, [@_]);
+    return Datamunge::Rosetta::call(1442, [@_]);
 }
 
 =head2 time_at
@@ -24085,7 +24497,7 @@ See also: C<state_at()>.
 =cut
 
 sub time_at {
-    return Datamunge::Rosetta::call(1420, [@_]);
+    return Datamunge::Rosetta::call(1443, [@_]);
 }
 
 =head2 state_at
@@ -24119,7 +24531,7 @@ See also: C<time_at()>.
 =cut
 
 sub state_at {
-    return Datamunge::Rosetta::call(1421, [@_]);
+    return Datamunge::Rosetta::call(1444, [@_]);
 }
 
 =head2 steps_taken
@@ -24133,8 +24545,8 @@ Actual accepted complete updates, excluding rejected RK45 trials. (integer).
 
 sub steps_taken {
     my $self = shift;
-    return Datamunge::Rosetta::call(1422, [$self]) unless @_;
-    Datamunge::Rosetta::call(1423, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1445, [$self]) unless @_;
+    Datamunge::Rosetta::call(1446, [$self, $_[0]]);
     return;
 }
 
@@ -24149,8 +24561,8 @@ The C++ field C<datamunge::ode::ODESolution::function_evaluations> (integer).
 
 sub function_evaluations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1424, [$self]) unless @_;
-    Datamunge::Rosetta::call(1425, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1447, [$self]) unless @_;
+    Datamunge::Rosetta::call(1448, [$self, $_[0]]);
     return;
 }
 
@@ -24186,7 +24598,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1433, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1456, 0, \@args);
     return $self;
 }
 
@@ -24201,8 +24613,8 @@ Actual finite callback evaluation time. (number).
 
 sub time {
     my $self = shift;
-    return Datamunge::Rosetta::call(1427, [$self]) unless @_;
-    Datamunge::Rosetta::call(1428, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1450, [$self]) unless @_;
+    Datamunge::Rosetta::call(1451, [$self, $_[0]]);
     return;
 }
 
@@ -24217,8 +24629,8 @@ Owned actual finite input state. (array reference of number).
 
 sub state {
     my $self = shift;
-    return Datamunge::Rosetta::call(1429, [$self]) unless @_;
-    Datamunge::Rosetta::call(1430, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1452, [$self]) unless @_;
+    Datamunge::Rosetta::call(1453, [$self, $_[0]]);
     return;
 }
 
@@ -24233,8 +24645,8 @@ Owned actual returned finite matching-dimensional derivative. (array reference o
 
 sub derivative {
     my $self = shift;
-    return Datamunge::Rosetta::call(1431, [$self]) unless @_;
-    Datamunge::Rosetta::call(1432, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1454, [$self]) unless @_;
+    Datamunge::Rosetta::call(1455, [$self, $_[0]]);
     return;
 }
 
@@ -24270,7 +24682,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1456, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1479, 0, \@args);
     return $self;
 }
 
@@ -24285,8 +24697,8 @@ Actual kernel used for this trial. (Datamunge::OdeAttemptKind constant).
 
 sub kind {
     my $self = shift;
-    return Datamunge::Rosetta::call(1434, [$self]) unless @_;
-    Datamunge::Rosetta::call(1435, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1457, [$self]) unless @_;
+    Datamunge::Rosetta::call(1458, [$self, $_[0]]);
     return;
 }
 
@@ -24301,8 +24713,8 @@ Actual accepted time before the attempt. (number).
 
 sub time_before {
     my $self = shift;
-    return Datamunge::Rosetta::call(1436, [$self]) unless @_;
-    Datamunge::Rosetta::call(1437, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1459, [$self]) unless @_;
+    Datamunge::Rosetta::call(1460, [$self, $_[0]]);
     return;
 }
 
@@ -24317,8 +24729,8 @@ Actual finite positive selected step. (number).
 
 sub step {
     my $self = shift;
-    return Datamunge::Rosetta::call(1438, [$self]) unless @_;
-    Datamunge::Rosetta::call(1439, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1461, [$self]) unless @_;
+    Datamunge::Rosetta::call(1462, [$self, $_[0]]);
     return;
 }
 
@@ -24333,8 +24745,8 @@ Owned actual unchanged old state. (array reference of number).
 
 sub before {
     my $self = shift;
-    return Datamunge::Rosetta::call(1440, [$self]) unless @_;
-    Datamunge::Rosetta::call(1441, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1463, [$self]) unless @_;
+    Datamunge::Rosetta::call(1464, [$self, $_[0]]);
     return;
 }
 
@@ -24349,8 +24761,8 @@ Owned actual finite proposed new state, including rejected RK45 proposals. (arra
 
 sub proposed {
     my $self = shift;
-    return Datamunge::Rosetta::call(1442, [$self]) unless @_;
-    Datamunge::Rosetta::call(1443, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1465, [$self]) unless @_;
+    Datamunge::Rosetta::call(1466, [$self, $_[0]]);
     return;
 }
 
@@ -24365,8 +24777,8 @@ Actual committed time when accepted, old time when rejected. (number).
 
 sub time_after {
     my $self = shift;
-    return Datamunge::Rosetta::call(1444, [$self]) unless @_;
-    Datamunge::Rosetta::call(1445, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1467, [$self]) unless @_;
+    Datamunge::Rosetta::call(1468, [$self, $_[0]]);
     return;
 }
 
@@ -24381,8 +24793,8 @@ The C++ field C<datamunge::ode::ODEAttempt::error_norm> (number).
 
 sub error_norm {
     my $self = shift;
-    return Datamunge::Rosetta::call(1446, [$self]) unless @_;
-    Datamunge::Rosetta::call(1447, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1469, [$self]) unless @_;
+    Datamunge::Rosetta::call(1470, [$self, $_[0]]);
     return;
 }
 
@@ -24397,8 +24809,8 @@ Actual widened error normalization fallback. (boolean).
 
 sub error_widened {
     my $self = shift;
-    return Datamunge::Rosetta::call(1448, [$self]) unless @_;
-    Datamunge::Rosetta::call(1449, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1471, [$self]) unless @_;
+    Datamunge::Rosetta::call(1472, [$self, $_[0]]);
     return;
 }
 
@@ -24413,8 +24825,8 @@ The C++ field C<datamunge::ode::ODEAttempt::accepted> (boolean).
 
 sub accepted {
     my $self = shift;
-    return Datamunge::Rosetta::call(1450, [$self]) unless @_;
-    Datamunge::Rosetta::call(1451, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1473, [$self]) unless @_;
+    Datamunge::Rosetta::call(1474, [$self, $_[0]]);
     return;
 }
 
@@ -24429,8 +24841,8 @@ Inclusive actual callback index before the attempt. (integer).
 
 sub evaluation_begin {
     my $self = shift;
-    return Datamunge::Rosetta::call(1452, [$self]) unless @_;
-    Datamunge::Rosetta::call(1453, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1475, [$self]) unless @_;
+    Datamunge::Rosetta::call(1476, [$self, $_[0]]);
     return;
 }
 
@@ -24445,8 +24857,8 @@ The C++ field C<datamunge::ode::ODEAttempt::evaluation_end> (integer).
 
 sub evaluation_end {
     my $self = shift;
-    return Datamunge::Rosetta::call(1454, [$self]) unless @_;
-    Datamunge::Rosetta::call(1455, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1477, [$self]) unless @_;
+    Datamunge::Rosetta::call(1478, [$self, $_[0]]);
     return;
 }
 
@@ -24482,7 +24894,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1475, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1498, 0, \@args);
     return $self;
 }
 
@@ -24497,8 +24909,8 @@ Original numerical controls. (Datamunge::OdeOptions).
 
 sub options {
     my $self = shift;
-    return Datamunge::Rosetta::call(1457, [$self]) unless @_;
-    Datamunge::Rosetta::call(1458, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1480, [$self]) unless @_;
+    Datamunge::Rosetta::call(1481, [$self, $_[0]]);
     return;
 }
 
@@ -24513,8 +24925,8 @@ Original selected policies, excluded from logical scalar quota. (Datamunge::OdeE
 
 sub limits {
     my $self = shift;
-    return Datamunge::Rosetta::call(1459, [$self]) unless @_;
-    Datamunge::Rosetta::call(1460, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1482, [$self]) unless @_;
+    Datamunge::Rosetta::call(1483, [$self, $_[0]]);
     return;
 }
 
@@ -24529,8 +24941,8 @@ Owned original finite initial state. (array reference of number).
 
 sub initial_state {
     my $self = shift;
-    return Datamunge::Rosetta::call(1461, [$self]) unless @_;
-    Datamunge::Rosetta::call(1462, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1484, [$self]) unless @_;
+    Datamunge::Rosetta::call(1485, [$self, $_[0]]);
     return;
 }
 
@@ -24545,8 +24957,8 @@ Original finite start time. (number).
 
 sub start {
     my $self = shift;
-    return Datamunge::Rosetta::call(1463, [$self]) unless @_;
-    Datamunge::Rosetta::call(1464, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1486, [$self]) unless @_;
+    Datamunge::Rosetta::call(1487, [$self, $_[0]]);
     return;
 }
 
@@ -24561,8 +24973,8 @@ Original finite strictly later end time. (number).
 
 sub end {
     my $self = shift;
-    return Datamunge::Rosetta::call(1465, [$self]) unless @_;
-    Datamunge::Rosetta::call(1466, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1488, [$self]) unless @_;
+    Datamunge::Rosetta::call(1489, [$self, $_[0]]);
     return;
 }
 
@@ -24577,8 +24989,8 @@ Actual complete accepted trajectory. (Datamunge::OdeSolution).
 
 sub solution {
     my $self = shift;
-    return Datamunge::Rosetta::call(1467, [$self]) unless @_;
-    Datamunge::Rosetta::call(1468, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1490, [$self]) unless @_;
+    Datamunge::Rosetta::call(1491, [$self, $_[0]]);
     return;
 }
 
@@ -24593,8 +25005,8 @@ Every actual successful finite callback, including rejected trials/history initi
 
 sub evaluations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1469, [$self]) unless @_;
-    Datamunge::Rosetta::call(1470, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1492, [$self]) unless @_;
+    Datamunge::Rosetta::call(1493, [$self, $_[0]]);
     return;
 }
 
@@ -24609,8 +25021,8 @@ Every actual fixed/startup/Adams/adaptive proposal and decision. (array referenc
 
 sub attempts {
     my $self = shift;
-    return Datamunge::Rosetta::call(1471, [$self]) unless @_;
-    Datamunge::Rosetta::call(1472, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1494, [$self]) unless @_;
+    Datamunge::Rosetta::call(1495, [$self, $_[0]]);
     return;
 }
 
@@ -24625,8 +25037,8 @@ The C++ field C<datamunge::ode::ODETrace::captured_entries> (integer).
 
 sub captured_entries {
     my $self = shift;
-    return Datamunge::Rosetta::call(1473, [$self]) unless @_;
-    Datamunge::Rosetta::call(1474, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1496, [$self]) unless @_;
+    Datamunge::Rosetta::call(1497, [$self, $_[0]]);
     return;
 }
 
@@ -24714,7 +25126,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1483, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1506, 0, \@args);
     return $self;
 }
 
@@ -24796,7 +25208,7 @@ See also: L<Datamunge::OdeAttempt|/Datamunge::OdeAttempt>, L<Datamunge::OdeEvalu
 =cut
 
 sub solve {
-    return Datamunge::Rosetta::call(1476, [@_]);
+    return Datamunge::Rosetta::call(1499, [@_]);
 }
 
 =head2 solve_with_limits
@@ -24883,7 +25295,7 @@ See also: L<Datamunge::OdeAttempt|/Datamunge::OdeAttempt>, L<Datamunge::OdeEvalu
 =cut
 
 sub solve_with_limits {
-    return Datamunge::Rosetta::call(1477, [@_]);
+    return Datamunge::Rosetta::call(1500, [@_]);
 }
 
 =head2 trace
@@ -24973,7 +25385,7 @@ See also: L<Datamunge::OdeAttempt|/Datamunge::OdeAttempt>, L<Datamunge::OdeEvalu
 =cut
 
 sub trace {
-    return Datamunge::Rosetta::call(1478, [@_]);
+    return Datamunge::Rosetta::call(1501, [@_]);
 }
 
 =head2 solve_builtin
@@ -25063,7 +25475,7 @@ See also: L<Datamunge::OdeAttempt|/Datamunge::OdeAttempt>, L<Datamunge::OdeEvalu
 =cut
 
 sub solve_builtin {
-    return Datamunge::Rosetta::call(1479, [@_]);
+    return Datamunge::Rosetta::call(1502, [@_]);
 }
 
 =head2 solve_builtin_with_limits
@@ -25159,7 +25571,7 @@ See also: L<Datamunge::OdeAttempt|/Datamunge::OdeAttempt>, L<Datamunge::OdeEvalu
 =cut
 
 sub solve_builtin_with_limits {
-    return Datamunge::Rosetta::call(1480, [@_]);
+    return Datamunge::Rosetta::call(1503, [@_]);
 }
 
 =head2 trace_builtin
@@ -25258,7 +25670,7 @@ See also: L<Datamunge::OdeAttempt|/Datamunge::OdeAttempt>, L<Datamunge::OdeEvalu
 =cut
 
 sub trace_builtin {
-    return Datamunge::Rosetta::call(1481, [@_]);
+    return Datamunge::Rosetta::call(1504, [@_]);
 }
 
 =head2 options
@@ -25280,7 +25692,7 @@ See also: L<Datamunge::OdeOptions|/Datamunge::OdeOptions>.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1482, [@_]);
+    return Datamunge::Rosetta::call(1505, [@_]);
 }
 
 package Datamunge::AcorOptions;
@@ -25307,7 +25719,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1498, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1521, 0, \@args);
     return $self;
 }
 
@@ -25322,8 +25734,8 @@ k: number of solutions kept in the archive. (integer).
 
 sub archive_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1484, [$self]) unless @_;
-    Datamunge::Rosetta::call(1485, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1507, [$self]) unless @_;
+    Datamunge::Rosetta::call(1508, [$self, $_[0]]);
     return;
 }
 
@@ -25338,8 +25750,8 @@ m: new ants generated each iteration. (integer).
 
 sub samples_per_iteration {
     my $self = shift;
-    return Datamunge::Rosetta::call(1486, [$self]) unless @_;
-    Datamunge::Rosetta::call(1487, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1509, [$self]) unless @_;
+    Datamunge::Rosetta::call(1510, [$self, $_[0]]);
     return;
 }
 
@@ -25354,8 +25766,8 @@ q: locality of the search; smaller values concentrate sampling more tightly arou
 
 sub locality {
     my $self = shift;
-    return Datamunge::Rosetta::call(1488, [$self]) unless @_;
-    Datamunge::Rosetta::call(1489, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1511, [$self]) unless @_;
+    Datamunge::Rosetta::call(1512, [$self, $_[0]]);
     return;
 }
 
@@ -25370,8 +25782,8 @@ xi (ξ): convergence speed; larger values widen sampling around each archive sol
 
 sub convergence_speed {
     my $self = shift;
-    return Datamunge::Rosetta::call(1490, [$self]) unless @_;
-    Datamunge::Rosetta::call(1491, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1513, [$self]) unless @_;
+    Datamunge::Rosetta::call(1514, [$self, $_[0]]);
     return;
 }
 
@@ -25386,8 +25798,8 @@ The C++ field C<datamunge::optim::ACOROptions::max_iterations> (integer).
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1492, [$self]) unless @_;
-    Datamunge::Rosetta::call(1493, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1515, [$self]) unless @_;
+    Datamunge::Rosetta::call(1516, [$self, $_[0]]);
     return;
 }
 
@@ -25402,8 +25814,8 @@ Stops after the best-ever value has improved by less than this for 20 consecutiv
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1494, [$self]) unless @_;
-    Datamunge::Rosetta::call(1495, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1517, [$self]) unless @_;
+    Datamunge::Rosetta::call(1518, [$self, $_[0]]);
     return;
 }
 
@@ -25418,8 +25830,8 @@ The C++ field C<datamunge::optim::ACOROptions::seed> (integer).
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(1496, [$self]) unless @_;
-    Datamunge::Rosetta::call(1497, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1519, [$self]) unless @_;
+    Datamunge::Rosetta::call(1520, [$self, $_[0]]);
     return;
 }
 
@@ -25463,7 +25875,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1501, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1524, 0, \@args);
     return $self;
 }
 
@@ -25499,7 +25911,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1499, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1522, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -25517,7 +25929,7 @@ Returns Datamunge::AcorOptions: The stored options.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1500, [@_]);
+    return Datamunge::Rosetta::call(1523, [@_]);
 }
 
 package Datamunge::AdamOptions;
@@ -25555,7 +25967,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1514, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1537, 0, \@args);
     return $self;
 }
 
@@ -25570,8 +25982,8 @@ Fixed learning-rate/initial search step; use the objective scaling stated by opt
 
 sub step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1502, [$self]) unless @_;
-    Datamunge::Rosetta::call(1503, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1525, [$self]) unless @_;
+    Datamunge::Rosetta::call(1526, [$self, $_[0]]);
     return;
 }
 
@@ -25586,8 +25998,8 @@ First-moment decay in [0,1). Default 0.9. (number).
 
 sub beta1 {
     my $self = shift;
-    return Datamunge::Rosetta::call(1504, [$self]) unless @_;
-    Datamunge::Rosetta::call(1505, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1527, [$self]) unless @_;
+    Datamunge::Rosetta::call(1528, [$self, $_[0]]);
     return;
 }
 
@@ -25602,8 +26014,8 @@ Second-moment decay in [0,1). Default 0.999. (number).
 
 sub beta2 {
     my $self = shift;
-    return Datamunge::Rosetta::call(1506, [$self]) unless @_;
-    Datamunge::Rosetta::call(1507, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1529, [$self]) unless @_;
+    Datamunge::Rosetta::call(1530, [$self, $_[0]]);
     return;
 }
 
@@ -25618,8 +26030,8 @@ Positive numerical offset; its root placement is specified by the method. Defaul
 
 sub epsilon {
     my $self = shift;
-    return Datamunge::Rosetta::call(1508, [$self]) unless @_;
-    Datamunge::Rosetta::call(1509, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1531, [$self]) unless @_;
+    Datamunge::Rosetta::call(1532, [$self, $_[0]]);
     return;
 }
 
@@ -25634,8 +26046,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1510, [$self]) unless @_;
-    Datamunge::Rosetta::call(1511, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1533, [$self]) unless @_;
+    Datamunge::Rosetta::call(1534, [$self, $_[0]]);
     return;
 }
 
@@ -25650,8 +26062,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1512, [$self]) unless @_;
-    Datamunge::Rosetta::call(1513, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1535, [$self]) unless @_;
+    Datamunge::Rosetta::call(1536, [$self, $_[0]]);
     return;
 }
 
@@ -25725,7 +26137,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1517, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1540, 0, \@args);
     return $self;
 }
 
@@ -25772,7 +26184,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1515, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1538, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -25790,7 +26202,7 @@ Returns Datamunge::AdamOptions: Const option reference, valid during this object
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1516, [@_]);
+    return Datamunge::Rosetta::call(1539, [@_]);
 }
 
 package Datamunge::AdaGradOptions;
@@ -25828,7 +26240,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1526, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1549, 0, \@args);
     return $self;
 }
 
@@ -25843,8 +26255,8 @@ Fixed learning-rate/initial search step; use the objective scaling stated by opt
 
 sub step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1518, [$self]) unless @_;
-    Datamunge::Rosetta::call(1519, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1541, [$self]) unless @_;
+    Datamunge::Rosetta::call(1542, [$self, $_[0]]);
     return;
 }
 
@@ -25859,8 +26271,8 @@ Positive numerical offset; its root placement is specified by the method. Defaul
 
 sub epsilon {
     my $self = shift;
-    return Datamunge::Rosetta::call(1520, [$self]) unless @_;
-    Datamunge::Rosetta::call(1521, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1543, [$self]) unless @_;
+    Datamunge::Rosetta::call(1544, [$self, $_[0]]);
     return;
 }
 
@@ -25875,8 +26287,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1522, [$self]) unless @_;
-    Datamunge::Rosetta::call(1523, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1545, [$self]) unless @_;
+    Datamunge::Rosetta::call(1546, [$self, $_[0]]);
     return;
 }
 
@@ -25891,8 +26303,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1524, [$self]) unless @_;
-    Datamunge::Rosetta::call(1525, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1547, [$self]) unless @_;
+    Datamunge::Rosetta::call(1548, [$self, $_[0]]);
     return;
 }
 
@@ -25966,7 +26378,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1529, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1552, 0, \@args);
     return $self;
 }
 
@@ -26015,7 +26427,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1527, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1550, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -26033,7 +26445,7 @@ Returns Datamunge::AdaGradOptions: Const option reference, valid during this obj
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1528, [@_]);
+    return Datamunge::Rosetta::call(1551, [@_]);
 }
 
 package Datamunge::AdaDeltaOptions;
@@ -26071,7 +26483,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1538, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1561, 0, \@args);
     return $self;
 }
 
@@ -26086,8 +26498,8 @@ Squared-history exponential decay in [0,1). Default 0.95. (number).
 
 sub decay_rate {
     my $self = shift;
-    return Datamunge::Rosetta::call(1530, [$self]) unless @_;
-    Datamunge::Rosetta::call(1531, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1553, [$self]) unless @_;
+    Datamunge::Rosetta::call(1554, [$self, $_[0]]);
     return;
 }
 
@@ -26102,8 +26514,8 @@ Positive numerical offset; its root placement is specified by the method. Defaul
 
 sub epsilon {
     my $self = shift;
-    return Datamunge::Rosetta::call(1532, [$self]) unless @_;
-    Datamunge::Rosetta::call(1533, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1555, [$self]) unless @_;
+    Datamunge::Rosetta::call(1556, [$self, $_[0]]);
     return;
 }
 
@@ -26118,8 +26530,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1534, [$self]) unless @_;
-    Datamunge::Rosetta::call(1535, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1557, [$self]) unless @_;
+    Datamunge::Rosetta::call(1558, [$self, $_[0]]);
     return;
 }
 
@@ -26134,8 +26546,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1536, [$self]) unless @_;
-    Datamunge::Rosetta::call(1537, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1559, [$self]) unless @_;
+    Datamunge::Rosetta::call(1560, [$self, $_[0]]);
     return;
 }
 
@@ -26209,7 +26621,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1541, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1564, 0, \@args);
     return $self;
 }
 
@@ -26258,7 +26670,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1539, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1562, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -26276,7 +26688,7 @@ Returns Datamunge::AdaDeltaOptions: Const option reference, valid during this ob
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1540, [@_]);
+    return Datamunge::Rosetta::call(1563, [@_]);
 }
 
 package Datamunge::AmsGradOptions;
@@ -26314,7 +26726,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1554, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1577, 0, \@args);
     return $self;
 }
 
@@ -26329,8 +26741,8 @@ Fixed learning-rate/initial search step; use the objective scaling stated by opt
 
 sub step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1542, [$self]) unless @_;
-    Datamunge::Rosetta::call(1543, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1565, [$self]) unless @_;
+    Datamunge::Rosetta::call(1566, [$self, $_[0]]);
     return;
 }
 
@@ -26345,8 +26757,8 @@ First-moment decay in [0,1). Default 0.9. (number).
 
 sub beta1 {
     my $self = shift;
-    return Datamunge::Rosetta::call(1544, [$self]) unless @_;
-    Datamunge::Rosetta::call(1545, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1567, [$self]) unless @_;
+    Datamunge::Rosetta::call(1568, [$self, $_[0]]);
     return;
 }
 
@@ -26361,8 +26773,8 @@ Second-moment decay in [0,1). Default 0.999. (number).
 
 sub beta2 {
     my $self = shift;
-    return Datamunge::Rosetta::call(1546, [$self]) unless @_;
-    Datamunge::Rosetta::call(1547, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1569, [$self]) unless @_;
+    Datamunge::Rosetta::call(1570, [$self, $_[0]]);
     return;
 }
 
@@ -26377,8 +26789,8 @@ Positive numerical offset; its root placement is specified by the method. Defaul
 
 sub epsilon {
     my $self = shift;
-    return Datamunge::Rosetta::call(1548, [$self]) unless @_;
-    Datamunge::Rosetta::call(1549, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1571, [$self]) unless @_;
+    Datamunge::Rosetta::call(1572, [$self, $_[0]]);
     return;
 }
 
@@ -26393,8 +26805,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1550, [$self]) unless @_;
-    Datamunge::Rosetta::call(1551, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1573, [$self]) unless @_;
+    Datamunge::Rosetta::call(1574, [$self, $_[0]]);
     return;
 }
 
@@ -26409,8 +26821,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1552, [$self]) unless @_;
-    Datamunge::Rosetta::call(1553, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1575, [$self]) unless @_;
+    Datamunge::Rosetta::call(1576, [$self, $_[0]]);
     return;
 }
 
@@ -26484,7 +26896,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1557, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1580, 0, \@args);
     return $self;
 }
 
@@ -26533,7 +26945,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1555, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1578, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -26551,7 +26963,7 @@ Returns Datamunge::AmsGradOptions: Const option reference, valid during this obj
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1556, [@_]);
+    return Datamunge::Rosetta::call(1579, [@_]);
 }
 
 package Datamunge::ArtificialBeeColonyOptions;
@@ -26578,7 +26990,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1568, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1591, 0, \@args);
     return $self;
 }
 
@@ -26593,8 +27005,8 @@ Number of food sources; also the number of employed bees and the number of onloo
 
 sub population_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1558, [$self]) unless @_;
-    Datamunge::Rosetta::call(1559, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1581, [$self]) unless @_;
+    Datamunge::Rosetta::call(1582, [$self, $_[0]]);
     return;
 }
 
@@ -26609,8 +27021,8 @@ A food source that fails to improve for this many consecutive trials is abandone
 
 sub abandonment_limit {
     my $self = shift;
-    return Datamunge::Rosetta::call(1560, [$self]) unless @_;
-    Datamunge::Rosetta::call(1561, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1583, [$self]) unless @_;
+    Datamunge::Rosetta::call(1584, [$self, $_[0]]);
     return;
 }
 
@@ -26625,8 +27037,8 @@ One cycle == one employed-bee phase + one onlooker-bee phase (+ scout phase). (i
 
 sub max_generations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1562, [$self]) unless @_;
-    Datamunge::Rosetta::call(1563, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1585, [$self]) unless @_;
+    Datamunge::Rosetta::call(1586, [$self, $_[0]]);
     return;
 }
 
@@ -26641,8 +27053,8 @@ Stops after the best-ever value has improved by less than this for 20 consecutiv
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1564, [$self]) unless @_;
-    Datamunge::Rosetta::call(1565, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1587, [$self]) unless @_;
+    Datamunge::Rosetta::call(1588, [$self, $_[0]]);
     return;
 }
 
@@ -26657,8 +27069,8 @@ The C++ field C<datamunge::optim::ArtificialBeeColonyOptions::seed> (integer).
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(1566, [$self]) unless @_;
-    Datamunge::Rosetta::call(1567, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1589, [$self]) unless @_;
+    Datamunge::Rosetta::call(1590, [$self, $_[0]]);
     return;
 }
 
@@ -26701,7 +27113,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1571, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1594, 0, \@args);
     return $self;
 }
 
@@ -26737,7 +27149,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1569, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1592, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -26755,7 +27167,7 @@ Returns Datamunge::ArtificialBeeColonyOptions: The stored options.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1570, [@_]);
+    return Datamunge::Rosetta::call(1593, [@_]);
 }
 
 package Datamunge::AugmentedLagrangianOptions;
@@ -26793,7 +27205,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1582, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1605, 0, \@args);
     return $self;
 }
 
@@ -26808,8 +27220,8 @@ Fixed learning-rate/initial search step; use the objective scaling stated by opt
 
 sub step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1572, [$self]) unless @_;
-    Datamunge::Rosetta::call(1573, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1595, [$self]) unless @_;
+    Datamunge::Rosetta::call(1596, [$self, $_[0]]);
     return;
 }
 
@@ -26824,8 +27236,8 @@ Positive initial equality penalty rho. Default 1.0. (number).
 
 sub initial_penalty {
     my $self = shift;
-    return Datamunge::Rosetta::call(1574, [$self]) unless @_;
-    Datamunge::Rosetta::call(1575, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1597, [$self]) unless @_;
+    Datamunge::Rosetta::call(1598, [$self, $_[0]]);
     return;
 }
 
@@ -26840,8 +27252,8 @@ Maximum multiplier/barrier outer stages. Default 50. (integer).
 
 sub max_outer_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1576, [$self]) unless @_;
-    Datamunge::Rosetta::call(1577, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1599, [$self]) unless @_;
+    Datamunge::Rosetta::call(1600, [$self, $_[0]]);
     return;
 }
 
@@ -26856,8 +27268,8 @@ Inner updates per outer stage; for SVRG zero uses component count. Default 200. 
 
 sub inner_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1578, [$self]) unless @_;
-    Datamunge::Rosetta::call(1579, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1601, [$self]) unless @_;
+    Datamunge::Rosetta::call(1602, [$self, $_[0]]);
     return;
 }
 
@@ -26872,8 +27284,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1580, [$self]) unless @_;
-    Datamunge::Rosetta::call(1581, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1603, [$self]) unless @_;
+    Datamunge::Rosetta::call(1604, [$self, $_[0]]);
     return;
 }
 
@@ -26947,7 +27359,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1585, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1608, 0, \@args);
     return $self;
 }
 
@@ -26996,7 +27408,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1583, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1606, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -27014,7 +27426,7 @@ Returns Datamunge::AugmentedLagrangianOptions: Const option reference, valid dur
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1584, [@_]);
+    return Datamunge::Rosetta::call(1607, [@_]);
 }
 
 package Datamunge::BayesianSurrogate;
@@ -27051,7 +27463,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1588, ref($self) ne __PACKAGE__, \@args);
+    Datamunge::Rosetta::construct($self, 1611, ref($self) ne __PACKAGE__, \@args);
     return $self;
 }
 
@@ -27080,7 +27492,7 @@ Objective values at C<points>.
 =cut
 
 sub fit {
-    return Datamunge::Rosetta::call(1586, [@_]);
+    return Datamunge::Rosetta::call(1609, [@_]);
 }
 
 =head2 acquisition
@@ -27110,7 +27522,7 @@ Returns number: The acquisition value.
 =cut
 
 sub acquisition {
-    return Datamunge::Rosetta::call(1587, [@_]);
+    return Datamunge::Rosetta::call(1610, [@_]);
 }
 
 package Datamunge::BayesianOptimizationOptions;
@@ -27139,7 +27551,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1599, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1622, 0, \@args);
     return $self;
 }
 
@@ -27154,8 +27566,8 @@ Uniform random points evaluated before the surrogate is first fitted (at least 1
 
 sub initial_samples {
     my $self = shift;
-    return Datamunge::Rosetta::call(1589, [$self]) unless @_;
-    Datamunge::Rosetta::call(1590, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1612, [$self]) unless @_;
+    Datamunge::Rosetta::call(1613, [$self, $_[0]]);
     return;
 }
 
@@ -27170,8 +27582,8 @@ Surrogate-guided evaluations after the initial design. (integer).
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1591, [$self]) unless @_;
-    Datamunge::Rosetta::call(1592, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1614, [$self]) unless @_;
+    Datamunge::Rosetta::call(1615, [$self, $_[0]]);
     return;
 }
 
@@ -27186,8 +27598,8 @@ Seed of the random design and the candidate draws. (integer).
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(1593, [$self]) unless @_;
-    Datamunge::Rosetta::call(1594, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1616, [$self]) unless @_;
+    Datamunge::Rosetta::call(1617, [$self, $_[0]]);
     return;
 }
 
@@ -27202,8 +27614,8 @@ Uniform random candidates scored by the acquisition function per iteration (at l
 
 sub candidates {
     my $self = shift;
-    return Datamunge::Rosetta::call(1595, [$self]) unless @_;
-    Datamunge::Rosetta::call(1596, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1618, [$self]) unless @_;
+    Datamunge::Rosetta::call(1619, [$self, $_[0]]);
     return;
 }
 
@@ -27218,8 +27630,8 @@ Compass-search step halvings that polish the best candidate on the acquisition s
 
 sub refine_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1597, [$self]) unless @_;
-    Datamunge::Rosetta::call(1598, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1620, [$self]) unless @_;
+    Datamunge::Rosetta::call(1621, [$self, $_[0]]);
     return;
 }
 
@@ -27249,7 +27661,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1612, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1635, 0, \@args);
     return $self;
 }
 
@@ -27264,8 +27676,8 @@ The evaluated point with the smallest value. (array reference of number).
 
 sub best_point {
     my $self = shift;
-    return Datamunge::Rosetta::call(1600, [$self]) unless @_;
-    Datamunge::Rosetta::call(1601, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1623, [$self]) unless @_;
+    Datamunge::Rosetta::call(1624, [$self, $_[0]]);
     return;
 }
 
@@ -27280,8 +27692,8 @@ The smallest observed value. (number).
 
 sub best_value {
     my $self = shift;
-    return Datamunge::Rosetta::call(1602, [$self]) unless @_;
-    Datamunge::Rosetta::call(1603, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1625, [$self]) unless @_;
+    Datamunge::Rosetta::call(1626, [$self, $_[0]]);
     return;
 }
 
@@ -27296,8 +27708,8 @@ Every evaluated point: the initial design first, then one per iteration. (array 
 
 sub points {
     my $self = shift;
-    return Datamunge::Rosetta::call(1604, [$self]) unless @_;
-    Datamunge::Rosetta::call(1605, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1627, [$self]) unless @_;
+    Datamunge::Rosetta::call(1628, [$self, $_[0]]);
     return;
 }
 
@@ -27312,8 +27724,8 @@ The objective value at each point. (array reference of number).
 
 sub values {
     my $self = shift;
-    return Datamunge::Rosetta::call(1606, [$self]) unless @_;
-    Datamunge::Rosetta::call(1607, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1629, [$self]) unless @_;
+    Datamunge::Rosetta::call(1630, [$self, $_[0]]);
     return;
 }
 
@@ -27328,8 +27740,8 @@ Running minimum of values after each evaluation. (array reference of number).
 
 sub best_values {
     my $self = shift;
-    return Datamunge::Rosetta::call(1608, [$self]) unless @_;
-    Datamunge::Rosetta::call(1609, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1631, [$self]) unless @_;
+    Datamunge::Rosetta::call(1632, [$self, $_[0]]);
     return;
 }
 
@@ -27344,8 +27756,8 @@ The acquisition value of each proposed point (one per iteration, none for the de
 
 sub acquisition_values {
     my $self = shift;
-    return Datamunge::Rosetta::call(1610, [$self]) unless @_;
-    Datamunge::Rosetta::call(1611, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1633, [$self]) unless @_;
+    Datamunge::Rosetta::call(1634, [$self, $_[0]]);
     return;
 }
 
@@ -27429,7 +27841,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1616, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1639, 0, \@args);
     return $self;
 }
 
@@ -27470,7 +27882,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub run {
-    return Datamunge::Rosetta::call(1613, [@_]);
+    return Datamunge::Rosetta::call(1636, [@_]);
 }
 
 =head2 optimize
@@ -27517,7 +27929,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1614, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1637, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -27535,7 +27947,7 @@ Returns Datamunge::BayesianOptimizationOptions: The stored options.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1615, [@_]);
+    return Datamunge::Rosetta::call(1638, [@_]);
 }
 
 package Datamunge::ConjugateGradientOptions;
@@ -27573,7 +27985,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1627, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1650, 0, \@args);
     return $self;
 }
 
@@ -27588,8 +28000,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1617, [$self]) unless @_;
-    Datamunge::Rosetta::call(1618, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1640, [$self]) unless @_;
+    Datamunge::Rosetta::call(1641, [$self, $_[0]]);
     return;
 }
 
@@ -27604,8 +28016,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1619, [$self]) unless @_;
-    Datamunge::Rosetta::call(1620, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1642, [$self]) unless @_;
+    Datamunge::Rosetta::call(1643, [$self, $_[0]]);
     return;
 }
 
@@ -27620,8 +28032,8 @@ Sufficient-decrease fraction in (0,1). Default 1e-4. (number).
 
 sub armijo_c1 {
     my $self = shift;
-    return Datamunge::Rosetta::call(1621, [$self]) unless @_;
-    Datamunge::Rosetta::call(1622, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1644, [$self]) unless @_;
+    Datamunge::Rosetta::call(1645, [$self, $_[0]]);
     return;
 }
 
@@ -27636,8 +28048,8 @@ Trial-step multiplier in (0,1). Default 0.5. (number).
 
 sub backtracking_factor {
     my $self = shift;
-    return Datamunge::Rosetta::call(1623, [$self]) unless @_;
-    Datamunge::Rosetta::call(1624, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1646, [$self]) unless @_;
+    Datamunge::Rosetta::call(1647, [$self, $_[0]]);
     return;
 }
 
@@ -27652,8 +28064,8 @@ Maximum candidate line-search trials per update. Default 30. (integer).
 
 sub max_line_search_trials {
     my $self = shift;
-    return Datamunge::Rosetta::call(1625, [$self]) unless @_;
-    Datamunge::Rosetta::call(1626, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1648, [$self]) unless @_;
+    Datamunge::Rosetta::call(1649, [$self, $_[0]]);
     return;
 }
 
@@ -27727,7 +28139,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1630, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1653, 0, \@args);
     return $self;
 }
 
@@ -27776,7 +28188,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1628, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1651, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -27794,7 +28206,7 @@ Returns Datamunge::ConjugateGradientOptions: Const option reference, valid durin
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1629, [@_]);
+    return Datamunge::Rosetta::call(1652, [@_]);
 }
 
 package Datamunge::CmaesOptions;
@@ -27832,7 +28244,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1641, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1664, 0, \@args);
     return $self;
 }
 
@@ -27847,8 +28259,8 @@ Population size; CMA-ES zero selects its dimension-based default. Default 0. (in
 
 sub population_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1631, [$self]) unless @_;
-    Datamunge::Rosetta::call(1632, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1654, [$self]) unless @_;
+    Datamunge::Rosetta::call(1655, [$self, $_[0]]);
     return;
 }
 
@@ -27863,8 +28275,8 @@ Positive initial CMA Gaussian search SD. Default 0.5. (number).
 
 sub initial_step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1633, [$self]) unless @_;
-    Datamunge::Rosetta::call(1634, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1656, [$self]) unless @_;
+    Datamunge::Rosetta::call(1657, [$self, $_[0]]);
     return;
 }
 
@@ -27879,8 +28291,8 @@ Maximum population generations. Default 500. (integer).
 
 sub max_generations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1635, [$self]) unless @_;
-    Datamunge::Rosetta::call(1636, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1658, [$self]) unless @_;
+    Datamunge::Rosetta::call(1659, [$self, $_[0]]);
     return;
 }
 
@@ -27895,8 +28307,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1637, [$self]) unless @_;
-    Datamunge::Rosetta::call(1638, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1660, [$self]) unless @_;
+    Datamunge::Rosetta::call(1661, [$self, $_[0]]);
     return;
 }
 
@@ -27911,8 +28323,8 @@ Local mt19937_64 seed; same-build reproducibility, not guaranteed independent st
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(1639, [$self]) unless @_;
-    Datamunge::Rosetta::call(1640, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1662, [$self]) unless @_;
+    Datamunge::Rosetta::call(1663, [$self, $_[0]]);
     return;
 }
 
@@ -27986,7 +28398,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1644, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1667, 0, \@args);
     return $self;
 }
 
@@ -28035,7 +28447,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1642, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1665, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -28053,7 +28465,7 @@ Returns Datamunge::CmaesOptions: Const option reference, valid during this objec
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1643, [@_]);
+    return Datamunge::Rosetta::call(1666, [@_]);
 }
 
 package Datamunge::CoordinateDescentOptions;
@@ -28091,7 +28503,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1657, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1680, 0, \@args);
     return $self;
 }
 
@@ -28106,8 +28518,8 @@ Fixed learning-rate/initial search step; use the objective scaling stated by opt
 
 sub step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1645, [$self]) unless @_;
-    Datamunge::Rosetta::call(1646, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1668, [$self]) unless @_;
+    Datamunge::Rosetta::call(1669, [$self, $_[0]]);
     return;
 }
 
@@ -28122,8 +28534,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1647, [$self]) unless @_;
-    Datamunge::Rosetta::call(1648, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1670, [$self]) unless @_;
+    Datamunge::Rosetta::call(1671, [$self, $_[0]]);
     return;
 }
 
@@ -28138,8 +28550,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1649, [$self]) unless @_;
-    Datamunge::Rosetta::call(1650, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1672, [$self]) unless @_;
+    Datamunge::Rosetta::call(1673, [$self, $_[0]]);
     return;
 }
 
@@ -28154,8 +28566,8 @@ Sufficient-decrease fraction in (0,1). Default 1e-4. (number).
 
 sub armijo_c1 {
     my $self = shift;
-    return Datamunge::Rosetta::call(1651, [$self]) unless @_;
-    Datamunge::Rosetta::call(1652, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1674, [$self]) unless @_;
+    Datamunge::Rosetta::call(1675, [$self, $_[0]]);
     return;
 }
 
@@ -28170,8 +28582,8 @@ Trial-step multiplier in (0,1). Default 0.5. (number).
 
 sub backtracking_factor {
     my $self = shift;
-    return Datamunge::Rosetta::call(1653, [$self]) unless @_;
-    Datamunge::Rosetta::call(1654, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1676, [$self]) unless @_;
+    Datamunge::Rosetta::call(1677, [$self, $_[0]]);
     return;
 }
 
@@ -28186,8 +28598,8 @@ Maximum candidate line-search trials per update. Default 30. (integer).
 
 sub max_line_search_trials {
     my $self = shift;
-    return Datamunge::Rosetta::call(1655, [$self]) unless @_;
-    Datamunge::Rosetta::call(1656, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1678, [$self]) unless @_;
+    Datamunge::Rosetta::call(1679, [$self, $_[0]]);
     return;
 }
 
@@ -28261,7 +28673,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1660, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1683, 0, \@args);
     return $self;
 }
 
@@ -28310,7 +28722,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1658, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1681, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -28328,7 +28740,7 @@ Returns Datamunge::CoordinateDescentOptions: Const option reference, valid durin
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1659, [@_]);
+    return Datamunge::Rosetta::call(1682, [@_]);
 }
 
 package Datamunge::CrossEntropyMethodOptions;
@@ -28355,7 +28767,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1675, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1698, 0, \@args);
     return $self;
 }
 
@@ -28370,8 +28782,8 @@ Candidates sampled from the search distribution each iteration. (integer).
 
 sub population_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1661, [$self]) unless @_;
-    Datamunge::Rosetta::call(1662, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1684, [$self]) unless @_;
+    Datamunge::Rosetta::call(1685, [$self, $_[0]]);
     return;
 }
 
@@ -28386,8 +28798,8 @@ Fraction of population_size kept as the elite set; elite_count = max(2, ceil(pop
 
 sub elite_ratio {
     my $self = shift;
-    return Datamunge::Rosetta::call(1663, [$self]) unless @_;
-    Datamunge::Rosetta::call(1664, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1686, [$self]) unless @_;
+    Datamunge::Rosetta::call(1687, [$self, $_[0]]);
     return;
 }
 
@@ -28402,8 +28814,8 @@ Per-dimension standard deviation of the initial sampling distribution. (number).
 
 sub initial_std_dev {
     my $self = shift;
-    return Datamunge::Rosetta::call(1665, [$self]) unless @_;
-    Datamunge::Rosetta::call(1666, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1688, [$self]) unless @_;
+    Datamunge::Rosetta::call(1689, [$self, $_[0]]);
     return;
 }
 
@@ -28418,8 +28830,8 @@ Exponential smoothing factor in (0, 1] blending the new elite statistics with th
 
 sub smoothing {
     my $self = shift;
-    return Datamunge::Rosetta::call(1667, [$self]) unless @_;
-    Datamunge::Rosetta::call(1668, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1690, [$self]) unless @_;
+    Datamunge::Rosetta::call(1691, [$self, $_[0]]);
     return;
 }
 
@@ -28434,8 +28846,8 @@ The C++ field C<datamunge::optim::CrossEntropyMethodOptions::max_iterations> (in
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1669, [$self]) unless @_;
-    Datamunge::Rosetta::call(1670, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1692, [$self]) unless @_;
+    Datamunge::Rosetta::call(1693, [$self, $_[0]]);
     return;
 }
 
@@ -28450,8 +28862,8 @@ Stops after the best-ever value has improved by less than this for 20 consecutiv
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1671, [$self]) unless @_;
-    Datamunge::Rosetta::call(1672, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1694, [$self]) unless @_;
+    Datamunge::Rosetta::call(1695, [$self, $_[0]]);
     return;
 }
 
@@ -28466,8 +28878,8 @@ The C++ field C<datamunge::optim::CrossEntropyMethodOptions::seed> (integer).
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(1673, [$self]) unless @_;
-    Datamunge::Rosetta::call(1674, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1696, [$self]) unless @_;
+    Datamunge::Rosetta::call(1697, [$self, $_[0]]);
     return;
 }
 
@@ -28511,7 +28923,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1678, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1701, 0, \@args);
     return $self;
 }
 
@@ -28547,7 +28959,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1676, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1699, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -28565,7 +28977,7 @@ Returns Datamunge::CrossEntropyMethodOptions: The stored options.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1677, [@_]);
+    return Datamunge::Rosetta::call(1700, [@_]);
 }
 
 package Datamunge::CuckooSearchOptions;
@@ -28592,7 +29004,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1693, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1716, 0, \@args);
     return $self;
 }
 
@@ -28607,8 +29019,8 @@ Number of nests (candidate solutions) in the population. (integer).
 
 sub population_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1679, [$self]) unless @_;
-    Datamunge::Rosetta::call(1680, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1702, [$self]) unless @_;
+    Datamunge::Rosetta::call(1703, [$self, $_[0]]);
     return;
 }
 
@@ -28623,8 +29035,8 @@ pa: fraction of the worst nests discovered/abandoned each iteration. Yang & Deb'
 
 sub discovery_rate {
     my $self = shift;
-    return Datamunge::Rosetta::call(1681, [$self]) unless @_;
-    Datamunge::Rosetta::call(1682, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1704, [$self]) unless @_;
+    Datamunge::Rosetta::call(1705, [$self, $_[0]]);
     return;
 }
 
@@ -28639,8 +29051,8 @@ Levy flight stability index, in (0, 2]; 1.5 is the standard choice in the origin
 
 sub levy_beta {
     my $self = shift;
-    return Datamunge::Rosetta::call(1683, [$self]) unless @_;
-    Datamunge::Rosetta::call(1684, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1706, [$self]) unless @_;
+    Datamunge::Rosetta::call(1707, [$self, $_[0]]);
     return;
 }
 
@@ -28655,8 +29067,8 @@ alpha: overall Levy step-size multiplier. (number).
 
 sub step_scale {
     my $self = shift;
-    return Datamunge::Rosetta::call(1685, [$self]) unless @_;
-    Datamunge::Rosetta::call(1686, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1708, [$self]) unless @_;
+    Datamunge::Rosetta::call(1709, [$self, $_[0]]);
     return;
 }
 
@@ -28671,8 +29083,8 @@ The C++ field C<datamunge::optim::CuckooSearchOptions::max_iterations> (integer)
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1687, [$self]) unless @_;
-    Datamunge::Rosetta::call(1688, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1710, [$self]) unless @_;
+    Datamunge::Rosetta::call(1711, [$self, $_[0]]);
     return;
 }
 
@@ -28687,8 +29099,8 @@ Stops after the best-ever value has improved by less than this for 20 consecutiv
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1689, [$self]) unless @_;
-    Datamunge::Rosetta::call(1690, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1712, [$self]) unless @_;
+    Datamunge::Rosetta::call(1713, [$self, $_[0]]);
     return;
 }
 
@@ -28703,8 +29115,8 @@ The C++ field C<datamunge::optim::CuckooSearchOptions::seed> (integer).
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(1691, [$self]) unless @_;
-    Datamunge::Rosetta::call(1692, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1714, [$self]) unless @_;
+    Datamunge::Rosetta::call(1715, [$self, $_[0]]);
     return;
 }
 
@@ -28747,7 +29159,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1696, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1719, 0, \@args);
     return $self;
 }
 
@@ -28783,7 +29195,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1694, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1717, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -28801,7 +29213,7 @@ Returns Datamunge::CuckooSearchOptions: The stored options.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1695, [@_]);
+    return Datamunge::Rosetta::call(1718, [@_]);
 }
 
 package Datamunge::DeOptions;
@@ -28839,7 +29251,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1713, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1736, 0, \@args);
     return $self;
 }
 
@@ -28854,8 +29266,8 @@ Population size; CMA-ES zero selects its dimension-based default. Default 50. (i
 
 sub population_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1697, [$self]) unless @_;
-    Datamunge::Rosetta::call(1698, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1720, [$self]) unless @_;
+    Datamunge::Rosetta::call(1721, [$self, $_[0]]);
     return;
 }
 
@@ -28870,8 +29282,8 @@ Maximum population generations. Default 500. (integer).
 
 sub max_generations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1699, [$self]) unless @_;
-    Datamunge::Rosetta::call(1700, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1722, [$self]) unless @_;
+    Datamunge::Rosetta::call(1723, [$self, $_[0]]);
     return;
 }
 
@@ -28886,8 +29298,8 @@ Differential mutation scale F. Default 0.8. (number).
 
 sub differential_weight {
     my $self = shift;
-    return Datamunge::Rosetta::call(1701, [$self]) unless @_;
-    Datamunge::Rosetta::call(1702, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1724, [$self]) unless @_;
+    Datamunge::Rosetta::call(1725, [$self, $_[0]]);
     return;
 }
 
@@ -28902,8 +29314,8 @@ Crossover probability CR/per-gene inclusion as defined by the method. Default 0.
 
 sub crossover_rate {
     my $self = shift;
-    return Datamunge::Rosetta::call(1703, [$self]) unless @_;
-    Datamunge::Rosetta::call(1704, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1726, [$self]) unless @_;
+    Datamunge::Rosetta::call(1727, [$self, $_[0]]);
     return;
 }
 
@@ -28918,8 +29330,8 @@ rand1, best1, current_to_best1 or rand2. Default "rand1". (string).
 
 sub mutation_strategy {
     my $self = shift;
-    return Datamunge::Rosetta::call(1705, [$self]) unless @_;
-    Datamunge::Rosetta::call(1706, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1728, [$self]) unless @_;
+    Datamunge::Rosetta::call(1729, [$self, $_[0]]);
     return;
 }
 
@@ -28934,8 +29346,8 @@ DE binomial/exponential or GA single_point/uniform/blend. Default "binomial". (s
 
 sub crossover_strategy {
     my $self = shift;
-    return Datamunge::Rosetta::call(1707, [$self]) unless @_;
-    Datamunge::Rosetta::call(1708, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1730, [$self]) unless @_;
+    Datamunge::Rosetta::call(1731, [$self, $_[0]]);
     return;
 }
 
@@ -28950,8 +29362,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1709, [$self]) unless @_;
-    Datamunge::Rosetta::call(1710, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1732, [$self]) unless @_;
+    Datamunge::Rosetta::call(1733, [$self, $_[0]]);
     return;
 }
 
@@ -28966,8 +29378,8 @@ Local mt19937_64 seed; same-build reproducibility, not guaranteed independent st
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(1711, [$self]) unless @_;
-    Datamunge::Rosetta::call(1712, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1734, [$self]) unless @_;
+    Datamunge::Rosetta::call(1735, [$self, $_[0]]);
     return;
 }
 
@@ -29041,7 +29453,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1716, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1739, 0, \@args);
     return $self;
 }
 
@@ -29098,7 +29510,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1714, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1737, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -29116,7 +29528,7 @@ Returns Datamunge::DeOptions: Const option reference, valid during this object's
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1715, [@_]);
+    return Datamunge::Rosetta::call(1738, [@_]);
 }
 
 package Datamunge::EstimationOfDistributionOptions;
@@ -29143,7 +29555,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1731, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1754, 0, \@args);
     return $self;
 }
 
@@ -29158,8 +29570,8 @@ Lambda: candidates sampled from the Gaussian model each generation. (integer).
 
 sub population_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1717, [$self]) unless @_;
-    Datamunge::Rosetta::call(1718, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1740, [$self]) unless @_;
+    Datamunge::Rosetta::call(1741, [$self, $_[0]]);
     return;
 }
 
@@ -29174,8 +29586,8 @@ Fraction of population_size kept as "elite" each generation to re-estimate the G
 
 sub selection_ratio {
     my $self = shift;
-    return Datamunge::Rosetta::call(1719, [$self]) unless @_;
-    Datamunge::Rosetta::call(1720, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1742, [$self]) unless @_;
+    Datamunge::Rosetta::call(1743, [$self, $_[0]]);
     return;
 }
 
@@ -29190,8 +29602,8 @@ Per-dimension standard deviation of the initial diagonal covariance. (number).
 
 sub initial_std_dev {
     my $self = shift;
-    return Datamunge::Rosetta::call(1721, [$self]) unless @_;
-    Datamunge::Rosetta::call(1722, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1744, [$self]) unless @_;
+    Datamunge::Rosetta::call(1745, [$self, $_[0]]);
     return;
 }
 
@@ -29206,8 +29618,8 @@ Diagonal regularization added to the re-estimated covariance every generation, t
 
 sub covariance_regularization {
     my $self = shift;
-    return Datamunge::Rosetta::call(1723, [$self]) unless @_;
-    Datamunge::Rosetta::call(1724, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1746, [$self]) unless @_;
+    Datamunge::Rosetta::call(1747, [$self, $_[0]]);
     return;
 }
 
@@ -29222,8 +29634,8 @@ The C++ field C<datamunge::optim::EstimationOfDistributionOptions::max_generatio
 
 sub max_generations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1725, [$self]) unless @_;
-    Datamunge::Rosetta::call(1726, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1748, [$self]) unless @_;
+    Datamunge::Rosetta::call(1749, [$self, $_[0]]);
     return;
 }
 
@@ -29238,8 +29650,8 @@ Stops after the best-ever value has improved by less than this for 20 consecutiv
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1727, [$self]) unless @_;
-    Datamunge::Rosetta::call(1728, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1750, [$self]) unless @_;
+    Datamunge::Rosetta::call(1751, [$self, $_[0]]);
     return;
 }
 
@@ -29254,8 +29666,8 @@ The C++ field C<datamunge::optim::EstimationOfDistributionOptions::seed> (intege
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(1729, [$self]) unless @_;
-    Datamunge::Rosetta::call(1730, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1752, [$self]) unless @_;
+    Datamunge::Rosetta::call(1753, [$self, $_[0]]);
     return;
 }
 
@@ -29301,7 +29713,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1734, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1757, 0, \@args);
     return $self;
 }
 
@@ -29337,7 +29749,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1732, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1755, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -29355,7 +29767,7 @@ Returns Datamunge::EstimationOfDistributionOptions: The stored options.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1733, [@_]);
+    return Datamunge::Rosetta::call(1756, [@_]);
 }
 
 package Datamunge::EvolutionStrategyOptions;
@@ -29382,7 +29794,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1749, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1772, 0, \@args);
     return $self;
 }
 
@@ -29397,8 +29809,8 @@ mu: number of parents. (integer).
 
 sub mu {
     my $self = shift;
-    return Datamunge::Rosetta::call(1735, [$self]) unless @_;
-    Datamunge::Rosetta::call(1736, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1758, [$self]) unless @_;
+    Datamunge::Rosetta::call(1759, [$self, $_[0]]);
     return;
 }
 
@@ -29413,8 +29825,8 @@ lambda: number of offspring generated per generation. (integer).
 
 sub offspring_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1737, [$self]) unless @_;
-    Datamunge::Rosetta::call(1738, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1760, [$self]) unless @_;
+    Datamunge::Rosetta::call(1761, [$self, $_[0]]);
     return;
 }
 
@@ -29429,8 +29841,8 @@ One of "comma" (next generation's parents are the best mu of the offspring only 
 
 sub strategy {
     my $self = shift;
-    return Datamunge::Rosetta::call(1739, [$self]) unless @_;
-    Datamunge::Rosetta::call(1740, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1762, [$self]) unless @_;
+    Datamunge::Rosetta::call(1763, [$self, $_[0]]);
     return;
 }
 
@@ -29445,8 +29857,8 @@ Initial global self-adapting mutation step size (sigma). (number).
 
 sub initial_step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1741, [$self]) unless @_;
-    Datamunge::Rosetta::call(1742, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1764, [$self]) unless @_;
+    Datamunge::Rosetta::call(1765, [$self, $_[0]]);
     return;
 }
 
@@ -29461,8 +29873,8 @@ The C++ field C<datamunge::optim::EvolutionStrategyOptions::max_generations> (in
 
 sub max_generations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1743, [$self]) unless @_;
-    Datamunge::Rosetta::call(1744, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1766, [$self]) unless @_;
+    Datamunge::Rosetta::call(1767, [$self, $_[0]]);
     return;
 }
 
@@ -29477,8 +29889,8 @@ Stops after the best-ever value has improved by less than this for 20 consecutiv
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1745, [$self]) unless @_;
-    Datamunge::Rosetta::call(1746, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1768, [$self]) unless @_;
+    Datamunge::Rosetta::call(1769, [$self, $_[0]]);
     return;
 }
 
@@ -29493,8 +29905,8 @@ The C++ field C<datamunge::optim::EvolutionStrategyOptions::seed> (integer).
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(1747, [$self]) unless @_;
-    Datamunge::Rosetta::call(1748, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1770, [$self]) unless @_;
+    Datamunge::Rosetta::call(1771, [$self, $_[0]]);
     return;
 }
 
@@ -29538,7 +29950,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1752, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1775, 0, \@args);
     return $self;
 }
 
@@ -29574,7 +29986,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1750, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1773, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -29592,7 +30004,7 @@ Returns Datamunge::EvolutionStrategyOptions: The stored options.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1751, [@_]);
+    return Datamunge::Rosetta::call(1774, [@_]);
 }
 
 package Datamunge::FireflyAlgorithmOptions;
@@ -29619,7 +30031,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1769, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1792, 0, \@args);
     return $self;
 }
 
@@ -29634,8 +30046,8 @@ The C++ field C<datamunge::optim::FireflyAlgorithmOptions::population_size> (int
 
 sub population_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1753, [$self]) unless @_;
-    Datamunge::Rosetta::call(1754, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1776, [$self]) unless @_;
+    Datamunge::Rosetta::call(1777, [$self, $_[0]]);
     return;
 }
 
@@ -29650,8 +30062,8 @@ beta0: attractiveness at distance 0. (number).
 
 sub attractiveness_at_zero {
     my $self = shift;
-    return Datamunge::Rosetta::call(1755, [$self]) unless @_;
-    Datamunge::Rosetta::call(1756, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1778, [$self]) unless @_;
+    Datamunge::Rosetta::call(1779, [$self, $_[0]]);
     return;
 }
 
@@ -29666,8 +30078,8 @@ gamma: controls how fast attractiveness decays with distance. (number).
 
 sub light_absorption {
     my $self = shift;
-    return Datamunge::Rosetta::call(1757, [$self]) unless @_;
-    Datamunge::Rosetta::call(1758, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1780, [$self]) unless @_;
+    Datamunge::Rosetta::call(1781, [$self, $_[0]]);
     return;
 }
 
@@ -29682,8 +30094,8 @@ alpha: scale of the per-move random walk term. (number).
 
 sub randomization_step {
     my $self = shift;
-    return Datamunge::Rosetta::call(1759, [$self]) unless @_;
-    Datamunge::Rosetta::call(1760, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1782, [$self]) unless @_;
+    Datamunge::Rosetta::call(1783, [$self, $_[0]]);
     return;
 }
 
@@ -29698,8 +30110,8 @@ alpha is multiplied by this every iteration (geometric decay -- exploration shri
 
 sub randomization_decay {
     my $self = shift;
-    return Datamunge::Rosetta::call(1761, [$self]) unless @_;
-    Datamunge::Rosetta::call(1762, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1784, [$self]) unless @_;
+    Datamunge::Rosetta::call(1785, [$self, $_[0]]);
     return;
 }
 
@@ -29714,8 +30126,8 @@ The C++ field C<datamunge::optim::FireflyAlgorithmOptions::max_iterations> (inte
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1763, [$self]) unless @_;
-    Datamunge::Rosetta::call(1764, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1786, [$self]) unless @_;
+    Datamunge::Rosetta::call(1787, [$self, $_[0]]);
     return;
 }
 
@@ -29730,8 +30142,8 @@ Stops after the best-ever value has improved by less than this for 20 consecutiv
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1765, [$self]) unless @_;
-    Datamunge::Rosetta::call(1766, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1788, [$self]) unless @_;
+    Datamunge::Rosetta::call(1789, [$self, $_[0]]);
     return;
 }
 
@@ -29746,8 +30158,8 @@ The C++ field C<datamunge::optim::FireflyAlgorithmOptions::seed> (integer).
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(1767, [$self]) unless @_;
-    Datamunge::Rosetta::call(1768, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1790, [$self]) unless @_;
+    Datamunge::Rosetta::call(1791, [$self, $_[0]]);
     return;
 }
 
@@ -29790,7 +30202,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1772, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1795, 0, \@args);
     return $self;
 }
 
@@ -29826,7 +30238,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1770, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1793, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -29844,7 +30256,7 @@ Returns Datamunge::FireflyAlgorithmOptions: The stored options.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1771, [@_]);
+    return Datamunge::Rosetta::call(1794, [@_]);
 }
 
 package Datamunge::FistaOptions;
@@ -29882,7 +30294,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1779, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1802, 0, \@args);
     return $self;
 }
 
@@ -29897,8 +30309,8 @@ Fixed learning-rate/initial search step; use the objective scaling stated by opt
 
 sub step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1773, [$self]) unless @_;
-    Datamunge::Rosetta::call(1774, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1796, [$self]) unless @_;
+    Datamunge::Rosetta::call(1797, [$self, $_[0]]);
     return;
 }
 
@@ -29913,8 +30325,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1775, [$self]) unless @_;
-    Datamunge::Rosetta::call(1776, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1798, [$self]) unless @_;
+    Datamunge::Rosetta::call(1799, [$self, $_[0]]);
     return;
 }
 
@@ -29929,8 +30341,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1777, [$self]) unless @_;
-    Datamunge::Rosetta::call(1778, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1800, [$self]) unless @_;
+    Datamunge::Rosetta::call(1801, [$self, $_[0]]);
     return;
 }
 
@@ -30004,7 +30416,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1782, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1805, 0, \@args);
     return $self;
 }
 
@@ -30053,7 +30465,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1780, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1803, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -30071,7 +30483,7 @@ Returns Datamunge::FistaOptions: Const option reference, valid during this objec
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1781, [@_]);
+    return Datamunge::Rosetta::call(1804, [@_]);
 }
 
 package Datamunge::GaOptions;
@@ -30109,7 +30521,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1809, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1832, 0, \@args);
     return $self;
 }
 
@@ -30124,8 +30536,8 @@ Population size; CMA-ES zero selects its dimension-based default. Default 100. (
 
 sub population_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1783, [$self]) unless @_;
-    Datamunge::Rosetta::call(1784, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1806, [$self]) unless @_;
+    Datamunge::Rosetta::call(1807, [$self, $_[0]]);
     return;
 }
 
@@ -30140,8 +30552,8 @@ Maximum population generations. Default 500. (integer).
 
 sub max_generations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1785, [$self]) unless @_;
-    Datamunge::Rosetta::call(1786, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1808, [$self]) unless @_;
+    Datamunge::Rosetta::call(1809, [$self, $_[0]]);
     return;
 }
 
@@ -30156,8 +30568,8 @@ Crossover probability CR/per-gene inclusion as defined by the method. Default 0.
 
 sub crossover_rate {
     my $self = shift;
-    return Datamunge::Rosetta::call(1787, [$self]) unless @_;
-    Datamunge::Rosetta::call(1788, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1810, [$self]) unless @_;
+    Datamunge::Rosetta::call(1811, [$self, $_[0]]);
     return;
 }
 
@@ -30172,8 +30584,8 @@ Per-gene Gaussian mutation probability. Default 0.1. (number).
 
 sub mutation_rate {
     my $self = shift;
-    return Datamunge::Rosetta::call(1789, [$self]) unless @_;
-    Datamunge::Rosetta::call(1790, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1812, [$self]) unless @_;
+    Datamunge::Rosetta::call(1813, [$self, $_[0]]);
     return;
 }
 
@@ -30188,8 +30600,8 @@ Mutation SD as a fraction of the gene bounds width. Default 0.1. (number).
 
 sub mutation_std_dev {
     my $self = shift;
-    return Datamunge::Rosetta::call(1791, [$self]) unless @_;
-    Datamunge::Rosetta::call(1792, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1814, [$self]) unless @_;
+    Datamunge::Rosetta::call(1815, [$self, $_[0]]);
     return;
 }
 
@@ -30204,8 +30616,8 @@ tournament, roulette or rank. Default "tournament". (string).
 
 sub selection_strategy {
     my $self = shift;
-    return Datamunge::Rosetta::call(1793, [$self]) unless @_;
-    Datamunge::Rosetta::call(1794, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1816, [$self]) unless @_;
+    Datamunge::Rosetta::call(1817, [$self, $_[0]]);
     return;
 }
 
@@ -30220,8 +30632,8 @@ Tournament candidate count. Default 3. (integer).
 
 sub tournament_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1795, [$self]) unless @_;
-    Datamunge::Rosetta::call(1796, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1818, [$self]) unless @_;
+    Datamunge::Rosetta::call(1819, [$self, $_[0]]);
     return;
 }
 
@@ -30236,8 +30648,8 @@ DE binomial/exponential or GA single_point/uniform/blend. Default "blend". (stri
 
 sub crossover_strategy {
     my $self = shift;
-    return Datamunge::Rosetta::call(1797, [$self]) unless @_;
-    Datamunge::Rosetta::call(1798, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1820, [$self]) unless @_;
+    Datamunge::Rosetta::call(1821, [$self, $_[0]]);
     return;
 }
 
@@ -30252,8 +30664,8 @@ BLX-alpha expansion for blend crossover. Default 0.5. (number).
 
 sub blend_alpha {
     my $self = shift;
-    return Datamunge::Rosetta::call(1799, [$self]) unless @_;
-    Datamunge::Rosetta::call(1800, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1822, [$self]) unless @_;
+    Datamunge::Rosetta::call(1823, [$self, $_[0]]);
     return;
 }
 
@@ -30268,8 +30680,8 @@ Preserve elite population members. Default true. (boolean).
 
 sub elitism {
     my $self = shift;
-    return Datamunge::Rosetta::call(1801, [$self]) unless @_;
-    Datamunge::Rosetta::call(1802, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1824, [$self]) unless @_;
+    Datamunge::Rosetta::call(1825, [$self, $_[0]]);
     return;
 }
 
@@ -30284,8 +30696,8 @@ Number of members retained under elitism. Default 2. (integer).
 
 sub elite_count {
     my $self = shift;
-    return Datamunge::Rosetta::call(1803, [$self]) unless @_;
-    Datamunge::Rosetta::call(1804, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1826, [$self]) unless @_;
+    Datamunge::Rosetta::call(1827, [$self, $_[0]]);
     return;
 }
 
@@ -30300,8 +30712,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1805, [$self]) unless @_;
-    Datamunge::Rosetta::call(1806, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1828, [$self]) unless @_;
+    Datamunge::Rosetta::call(1829, [$self, $_[0]]);
     return;
 }
 
@@ -30316,8 +30728,8 @@ Local mt19937_64 seed; same-build reproducibility, not guaranteed independent st
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(1807, [$self]) unless @_;
-    Datamunge::Rosetta::call(1808, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1830, [$self]) unless @_;
+    Datamunge::Rosetta::call(1831, [$self, $_[0]]);
     return;
 }
 
@@ -30391,7 +30803,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1812, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1835, 0, \@args);
     return $self;
 }
 
@@ -30448,7 +30860,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1810, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1833, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -30466,7 +30878,7 @@ Returns Datamunge::GaOptions: Const option reference, valid during this object's
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1811, [@_]);
+    return Datamunge::Rosetta::call(1834, [@_]);
 }
 
 package Datamunge::GradientDescentOptions;
@@ -30504,7 +30916,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1821, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1844, 0, \@args);
     return $self;
 }
 
@@ -30519,8 +30931,8 @@ Fixed learning-rate/initial search step; use the objective scaling stated by opt
 
 sub step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1813, [$self]) unless @_;
-    Datamunge::Rosetta::call(1814, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1836, [$self]) unless @_;
+    Datamunge::Rosetta::call(1837, [$self, $_[0]]);
     return;
 }
 
@@ -30535,8 +30947,8 @@ Fixed momentum coefficient; zero removes velocity carryover. Default 0.0. (numbe
 
 sub momentum {
     my $self = shift;
-    return Datamunge::Rosetta::call(1815, [$self]) unless @_;
-    Datamunge::Rosetta::call(1816, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1838, [$self]) unless @_;
+    Datamunge::Rosetta::call(1839, [$self, $_[0]]);
     return;
 }
 
@@ -30551,8 +30963,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1817, [$self]) unless @_;
-    Datamunge::Rosetta::call(1818, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1840, [$self]) unless @_;
+    Datamunge::Rosetta::call(1841, [$self, $_[0]]);
     return;
 }
 
@@ -30567,8 +30979,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1819, [$self]) unless @_;
-    Datamunge::Rosetta::call(1820, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1842, [$self]) unless @_;
+    Datamunge::Rosetta::call(1843, [$self, $_[0]]);
     return;
 }
 
@@ -30642,7 +31054,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1824, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1847, 0, \@args);
     return $self;
 }
 
@@ -30689,7 +31101,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1822, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1845, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -30707,7 +31119,7 @@ Returns Datamunge::GradientDescentOptions: Const option reference, valid during 
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1823, [@_]);
+    return Datamunge::Rosetta::call(1846, [@_]);
 }
 
 package Datamunge::GreyWolfOptimizerOptions;
@@ -30734,7 +31146,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1833, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1856, 0, \@args);
     return $self;
 }
 
@@ -30749,8 +31161,8 @@ The C++ field C<datamunge::optim::GreyWolfOptimizerOptions::population_size> (in
 
 sub population_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1825, [$self]) unless @_;
-    Datamunge::Rosetta::call(1826, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1848, [$self]) unless @_;
+    Datamunge::Rosetta::call(1849, [$self, $_[0]]);
     return;
 }
 
@@ -30765,8 +31177,8 @@ The C++ field C<datamunge::optim::GreyWolfOptimizerOptions::max_iterations> (int
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1827, [$self]) unless @_;
-    Datamunge::Rosetta::call(1828, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1850, [$self]) unless @_;
+    Datamunge::Rosetta::call(1851, [$self, $_[0]]);
     return;
 }
 
@@ -30781,8 +31193,8 @@ Stops after the best-ever value has improved by less than this for 20 consecutiv
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1829, [$self]) unless @_;
-    Datamunge::Rosetta::call(1830, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1852, [$self]) unless @_;
+    Datamunge::Rosetta::call(1853, [$self, $_[0]]);
     return;
 }
 
@@ -30797,8 +31209,8 @@ The C++ field C<datamunge::optim::GreyWolfOptimizerOptions::seed> (integer).
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(1831, [$self]) unless @_;
-    Datamunge::Rosetta::call(1832, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1854, [$self]) unless @_;
+    Datamunge::Rosetta::call(1855, [$self, $_[0]]);
     return;
 }
 
@@ -30842,7 +31254,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1836, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1859, 0, \@args);
     return $self;
 }
 
@@ -30878,7 +31290,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1834, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1857, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -30896,7 +31308,7 @@ Returns Datamunge::GreyWolfOptimizerOptions: The stored options.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1835, [@_]);
+    return Datamunge::Rosetta::call(1858, [@_]);
 }
 
 package Datamunge::HarmonySearchOptions;
@@ -30923,7 +31335,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1851, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1874, 0, \@args);
     return $self;
 }
 
@@ -30938,8 +31350,8 @@ HMS: harmony memory size. (integer).
 
 sub population_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1837, [$self]) unless @_;
-    Datamunge::Rosetta::call(1838, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1860, [$self]) unless @_;
+    Datamunge::Rosetta::call(1861, [$self, $_[0]]);
     return;
 }
 
@@ -30954,8 +31366,8 @@ HMCR: probability a dimension is drawn from the harmony memory rather than unifo
 
 sub memory_consideration_rate {
     my $self = shift;
-    return Datamunge::Rosetta::call(1839, [$self]) unless @_;
-    Datamunge::Rosetta::call(1840, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1862, [$self]) unless @_;
+    Datamunge::Rosetta::call(1863, [$self, $_[0]]);
     return;
 }
 
@@ -30970,8 +31382,8 @@ PAR: probability a memory-considered dimension is further pitch-adjusted, in [0,
 
 sub pitch_adjustment_rate {
     my $self = shift;
-    return Datamunge::Rosetta::call(1841, [$self]) unless @_;
-    Datamunge::Rosetta::call(1842, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1864, [$self]) unless @_;
+    Datamunge::Rosetta::call(1865, [$self, $_[0]]);
     return;
 }
 
@@ -30986,8 +31398,8 @@ Pitch adjustment bandwidth, as a fraction of each dimension's [lower, upper] ran
 
 sub bandwidth_fraction {
     my $self = shift;
-    return Datamunge::Rosetta::call(1843, [$self]) unless @_;
-    Datamunge::Rosetta::call(1844, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1866, [$self]) unless @_;
+    Datamunge::Rosetta::call(1867, [$self, $_[0]]);
     return;
 }
 
@@ -31002,8 +31414,8 @@ HS improvises exactly one new candidate per iteration (unlike generational metho
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1845, [$self]) unless @_;
-    Datamunge::Rosetta::call(1846, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1868, [$self]) unless @_;
+    Datamunge::Rosetta::call(1869, [$self, $_[0]]);
     return;
 }
 
@@ -31018,8 +31430,8 @@ Stops after the best-ever value has improved by less than this for 20 * populati
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1847, [$self]) unless @_;
-    Datamunge::Rosetta::call(1848, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1870, [$self]) unless @_;
+    Datamunge::Rosetta::call(1871, [$self, $_[0]]);
     return;
 }
 
@@ -31034,8 +31446,8 @@ The C++ field C<datamunge::optim::HarmonySearchOptions::seed> (integer).
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(1849, [$self]) unless @_;
-    Datamunge::Rosetta::call(1850, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1872, [$self]) unless @_;
+    Datamunge::Rosetta::call(1873, [$self, $_[0]]);
     return;
 }
 
@@ -31078,7 +31490,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1854, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1877, 0, \@args);
     return $self;
 }
 
@@ -31114,7 +31526,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1852, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1875, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -31132,7 +31544,7 @@ Returns Datamunge::HarmonySearchOptions: The stored options.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1853, [@_]);
+    return Datamunge::Rosetta::call(1876, [@_]);
 }
 
 package Datamunge::InteriorPointOptions;
@@ -31170,7 +31582,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1865, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1888, 0, \@args);
     return $self;
 }
 
@@ -31185,8 +31597,8 @@ Fixed learning-rate/initial search step; use the objective scaling stated by opt
 
 sub step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1855, [$self]) unless @_;
-    Datamunge::Rosetta::call(1856, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1878, [$self]) unless @_;
+    Datamunge::Rosetta::call(1879, [$self, $_[0]]);
     return;
 }
 
@@ -31201,8 +31613,8 @@ Positive starting log-barrier weight mu. Default 1.0. (number).
 
 sub initial_barrier {
     my $self = shift;
-    return Datamunge::Rosetta::call(1857, [$self]) unless @_;
-    Datamunge::Rosetta::call(1858, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1880, [$self]) unless @_;
+    Datamunge::Rosetta::call(1881, [$self, $_[0]]);
     return;
 }
 
@@ -31217,8 +31629,8 @@ Barrier multiplier after each inner budget. Default 0.1. (number).
 
 sub barrier_decay {
     my $self = shift;
-    return Datamunge::Rosetta::call(1859, [$self]) unless @_;
-    Datamunge::Rosetta::call(1860, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1882, [$self]) unless @_;
+    Datamunge::Rosetta::call(1883, [$self, $_[0]]);
     return;
 }
 
@@ -31233,8 +31645,8 @@ Maximum multiplier/barrier outer stages. Default 20. (integer).
 
 sub max_outer_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1861, [$self]) unless @_;
-    Datamunge::Rosetta::call(1862, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1884, [$self]) unless @_;
+    Datamunge::Rosetta::call(1885, [$self, $_[0]]);
     return;
 }
 
@@ -31249,8 +31661,8 @@ Inner updates per outer stage; for SVRG zero uses component count. Default 200. 
 
 sub inner_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1863, [$self]) unless @_;
-    Datamunge::Rosetta::call(1864, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1886, [$self]) unless @_;
+    Datamunge::Rosetta::call(1887, [$self, $_[0]]);
     return;
 }
 
@@ -31324,7 +31736,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1868, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1891, 0, \@args);
     return $self;
 }
 
@@ -31375,7 +31787,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1866, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1889, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -31393,7 +31805,7 @@ Returns Datamunge::InteriorPointOptions: Const option reference, valid during th
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1867, [@_]);
+    return Datamunge::Rosetta::call(1890, [@_]);
 }
 
 package Datamunge::SurrogatePrediction;
@@ -31422,7 +31834,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1873, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1896, 0, \@args);
     return $self;
 }
 
@@ -31437,8 +31849,8 @@ Posterior mean, in the units of the objective. (number).
 
 sub mean {
     my $self = shift;
-    return Datamunge::Rosetta::call(1869, [$self]) unless @_;
-    Datamunge::Rosetta::call(1870, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1892, [$self]) unless @_;
+    Datamunge::Rosetta::call(1893, [$self, $_[0]]);
     return;
 }
 
@@ -31453,8 +31865,8 @@ Posterior standard deviation of the noise-free objective. (number).
 
 sub sd {
     my $self = shift;
-    return Datamunge::Rosetta::call(1871, [$self]) unless @_;
-    Datamunge::Rosetta::call(1872, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1894, [$self]) unless @_;
+    Datamunge::Rosetta::call(1895, [$self, $_[0]]);
     return;
 }
 
@@ -31491,7 +31903,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1878, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1901, 0, \@args);
     return $self;
 }
 
@@ -31506,8 +31918,8 @@ Latent means in objective units, in query order. (array reference of number).
 
 sub mean {
     my $self = shift;
-    return Datamunge::Rosetta::call(1874, [$self]) unless @_;
-    Datamunge::Rosetta::call(1875, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1897, [$self]) unless @_;
+    Datamunge::Rosetta::call(1898, [$self, $_[0]]);
     return;
 }
 
@@ -31522,8 +31934,8 @@ Row-major latent covariance in squared objective units. (array reference of numb
 
 sub covariance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1876, [$self]) unless @_;
-    Datamunge::Rosetta::call(1877, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1899, [$self]) unless @_;
+    Datamunge::Rosetta::call(1900, [$self, $_[0]]);
     return;
 }
 
@@ -31558,7 +31970,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1901, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1924, 0, \@args);
     return $self;
 }
 
@@ -31573,8 +31985,8 @@ Kernel length scale (number).
 
 sub length_scale {
     my $self = shift;
-    return Datamunge::Rosetta::call(1879, [$self]) unless @_;
-    Datamunge::Rosetta::call(1880, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1902, [$self]) unless @_;
+    Datamunge::Rosetta::call(1903, [$self, $_[0]]);
     return;
 }
 
@@ -31589,8 +32001,8 @@ Prior variance (number).
 
 sub signal_variance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1881, [$self]) unless @_;
-    Datamunge::Rosetta::call(1882, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1904, [$self]) unless @_;
+    Datamunge::Rosetta::call(1905, [$self, $_[0]]);
     return;
 }
 
@@ -31605,8 +32017,8 @@ Observation-noise variance added to the kernel diagonal. When fitting, the ratio
 
 sub noise {
     my $self = shift;
-    return Datamunge::Rosetta::call(1883, [$self]) unless @_;
-    Datamunge::Rosetta::call(1884, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1906, [$self]) unless @_;
+    Datamunge::Rosetta::call(1907, [$self, $_[0]]);
     return;
 }
 
@@ -31621,8 +32033,8 @@ Centre and scale the values before fitting. (boolean).
 
 sub normalize_values {
     my $self = shift;
-    return Datamunge::Rosetta::call(1885, [$self]) unless @_;
-    Datamunge::Rosetta::call(1886, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1908, [$self]) unless @_;
+    Datamunge::Rosetta::call(1909, [$self, $_[0]]);
     return;
 }
 
@@ -31637,8 +32049,8 @@ Maximise the marginal likelihood over (boolean).
 
 sub fit_hyperparameters {
     my $self = shift;
-    return Datamunge::Rosetta::call(1887, [$self]) unless @_;
-    Datamunge::Rosetta::call(1888, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1910, [$self]) unless @_;
+    Datamunge::Rosetta::call(1911, [$self, $_[0]]);
     return;
 }
 
@@ -31653,8 +32065,8 @@ Also maximise over the nugget ratio, from (boolean).
 
 sub fit_noise {
     my $self = shift;
-    return Datamunge::Rosetta::call(1889, [$self]) unless @_;
-    Datamunge::Rosetta::call(1890, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1912, [$self]) unless @_;
+    Datamunge::Rosetta::call(1913, [$self, $_[0]]);
     return;
 }
 
@@ -31669,8 +32081,8 @@ Smallest length scale searched; 0 means 0.01 times the widest coordinate range o
 
 sub min_length_scale {
     my $self = shift;
-    return Datamunge::Rosetta::call(1891, [$self]) unless @_;
-    Datamunge::Rosetta::call(1892, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1914, [$self]) unless @_;
+    Datamunge::Rosetta::call(1915, [$self, $_[0]]);
     return;
 }
 
@@ -31685,8 +32097,8 @@ Largest length scale searched; 0 means 10 times the widest coordinate range of t
 
 sub max_length_scale {
     my $self = shift;
-    return Datamunge::Rosetta::call(1893, [$self]) unless @_;
-    Datamunge::Rosetta::call(1894, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1916, [$self]) unless @_;
+    Datamunge::Rosetta::call(1917, [$self, $_[0]]);
     return;
 }
 
@@ -31701,8 +32113,8 @@ Acquisition function. (Datamunge::Acquisition constant).
 
 sub acquisition {
     my $self = shift;
-    return Datamunge::Rosetta::call(1895, [$self]) unless @_;
-    Datamunge::Rosetta::call(1896, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1918, [$self]) unless @_;
+    Datamunge::Rosetta::call(1919, [$self, $_[0]]);
     return;
 }
 
@@ -31717,8 +32129,8 @@ Margin (number).
 
 sub exploration {
     my $self = shift;
-    return Datamunge::Rosetta::call(1897, [$self]) unless @_;
-    Datamunge::Rosetta::call(1898, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1920, [$self]) unless @_;
+    Datamunge::Rosetta::call(1921, [$self, $_[0]]);
     return;
 }
 
@@ -31733,8 +32145,8 @@ Width (number).
 
 sub kappa {
     my $self = shift;
-    return Datamunge::Rosetta::call(1899, [$self]) unless @_;
-    Datamunge::Rosetta::call(1900, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1922, [$self]) unless @_;
+    Datamunge::Rosetta::call(1923, [$self, $_[0]]);
     return;
 }
 
@@ -31837,7 +32249,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1915, ref($self) ne __PACKAGE__, \@args);
+    Datamunge::Rosetta::construct($self, 1938, ref($self) ne __PACKAGE__, \@args);
     return $self;
 }
 
@@ -31854,7 +32266,7 @@ Returns Datamunge::GaussianProcessSurrogateOptions: The stored options.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1902, [@_]);
+    return Datamunge::Rosetta::call(1925, [@_]);
 }
 
 =head2 fit
@@ -31884,7 +32296,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub fit {
-    return Datamunge::Rosetta::call(1903, [@_]);
+    return Datamunge::Rosetta::call(1926, [@_]);
 }
 
 =head2 acquisition
@@ -31916,7 +32328,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub acquisition {
-    return Datamunge::Rosetta::call(1904, [@_]);
+    return Datamunge::Rosetta::call(1927, [@_]);
 }
 
 =head2 predict
@@ -31946,7 +32358,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(1905, [@_]);
+    return Datamunge::Rosetta::call(1928, [@_]);
 }
 
 =head2 joint_posterior
@@ -31990,7 +32402,7 @@ See also: C<predict()>, C<joint_bayesian_search()>.
 =cut
 
 sub joint_posterior {
-    return Datamunge::Rosetta::call(1906, [@_]);
+    return Datamunge::Rosetta::call(1929, [@_]);
 }
 
 =head2 log_marginal_likelihood
@@ -32011,7 +32423,7 @@ Returns number.
 =cut
 
 sub log_marginal_likelihood {
-    return Datamunge::Rosetta::call(1907, [@_]);
+    return Datamunge::Rosetta::call(1930, [@_]);
 }
 
 =head2 length_scale
@@ -32029,7 +32441,7 @@ Returns number.
 =cut
 
 sub length_scale {
-    return Datamunge::Rosetta::call(1908, [@_]);
+    return Datamunge::Rosetta::call(1931, [@_]);
 }
 
 =head2 noise
@@ -32047,7 +32459,7 @@ Returns number.
 =cut
 
 sub noise {
-    return Datamunge::Rosetta::call(1909, [@_]);
+    return Datamunge::Rosetta::call(1932, [@_]);
 }
 
 =head2 signal_variance
@@ -32065,7 +32477,7 @@ Returns number.
 =cut
 
 sub signal_variance {
-    return Datamunge::Rosetta::call(1910, [@_]);
+    return Datamunge::Rosetta::call(1933, [@_]);
 }
 
 =head2 prior_mean
@@ -32083,7 +32495,7 @@ Returns number.
 =cut
 
 sub prior_mean {
-    return Datamunge::Rosetta::call(1911, [@_]);
+    return Datamunge::Rosetta::call(1934, [@_]);
 }
 
 =head2 value_scale
@@ -32099,7 +32511,7 @@ Returns number: The scale.
 =cut
 
 sub value_scale {
-    return Datamunge::Rosetta::call(1912, [@_]);
+    return Datamunge::Rosetta::call(1935, [@_]);
 }
 
 =head2 points
@@ -32115,7 +32527,7 @@ Returns array reference of array reference of number: The stored training points
 =cut
 
 sub points {
-    return Datamunge::Rosetta::call(1913, [@_]);
+    return Datamunge::Rosetta::call(1936, [@_]);
 }
 
 =head2 values
@@ -32131,7 +32543,7 @@ Returns array reference of number: The stored training values.
 =cut
 
 sub values {
-    return Datamunge::Rosetta::call(1914, [@_]);
+    return Datamunge::Rosetta::call(1937, [@_]);
 }
 
 package Datamunge::LbfgsOptions;
@@ -32169,7 +32581,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1928, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1951, 0, \@args);
     return $self;
 }
 
@@ -32184,8 +32596,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1916, [$self]) unless @_;
-    Datamunge::Rosetta::call(1917, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1939, [$self]) unless @_;
+    Datamunge::Rosetta::call(1940, [$self, $_[0]]);
     return;
 }
 
@@ -32200,8 +32612,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1918, [$self]) unless @_;
-    Datamunge::Rosetta::call(1919, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1941, [$self]) unless @_;
+    Datamunge::Rosetta::call(1942, [$self, $_[0]]);
     return;
 }
 
@@ -32216,8 +32628,8 @@ Positive maximum stored curvature-pair count. Default 10. (integer).
 
 sub history_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1920, [$self]) unless @_;
-    Datamunge::Rosetta::call(1921, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1943, [$self]) unless @_;
+    Datamunge::Rosetta::call(1944, [$self, $_[0]]);
     return;
 }
 
@@ -32232,8 +32644,8 @@ Sufficient-decrease fraction in (0,1). Default 1e-4. (number).
 
 sub armijo_c1 {
     my $self = shift;
-    return Datamunge::Rosetta::call(1922, [$self]) unless @_;
-    Datamunge::Rosetta::call(1923, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1945, [$self]) unless @_;
+    Datamunge::Rosetta::call(1946, [$self, $_[0]]);
     return;
 }
 
@@ -32248,8 +32660,8 @@ Weak-Wolfe curvature fraction. Default 0.9. (number).
 
 sub wolfe_c2 {
     my $self = shift;
-    return Datamunge::Rosetta::call(1924, [$self]) unless @_;
-    Datamunge::Rosetta::call(1925, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1947, [$self]) unless @_;
+    Datamunge::Rosetta::call(1948, [$self, $_[0]]);
     return;
 }
 
@@ -32264,8 +32676,8 @@ Maximum candidate line-search trials per update. Default 50. (integer).
 
 sub max_line_search_trials {
     my $self = shift;
-    return Datamunge::Rosetta::call(1926, [$self]) unless @_;
-    Datamunge::Rosetta::call(1927, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1949, [$self]) unless @_;
+    Datamunge::Rosetta::call(1950, [$self, $_[0]]);
     return;
 }
 
@@ -32339,7 +32751,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1931, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1954, 0, \@args);
     return $self;
 }
 
@@ -32386,7 +32798,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1929, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1952, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -32404,7 +32816,7 @@ Returns Datamunge::LbfgsOptions: Const option reference, valid during this objec
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1930, [@_]);
+    return Datamunge::Rosetta::call(1953, [@_]);
 }
 
 package Datamunge::LevenbergMarquardtOptions;
@@ -32442,7 +32854,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1938, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1961, 0, \@args);
     return $self;
 }
 
@@ -32457,8 +32869,8 @@ Positive initial LM diagonal shift. Default 1e-3. (number).
 
 sub initial_damping {
     my $self = shift;
-    return Datamunge::Rosetta::call(1932, [$self]) unless @_;
-    Datamunge::Rosetta::call(1933, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1955, [$self]) unless @_;
+    Datamunge::Rosetta::call(1956, [$self, $_[0]]);
     return;
 }
 
@@ -32473,8 +32885,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1934, [$self]) unless @_;
-    Datamunge::Rosetta::call(1935, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1957, [$self]) unless @_;
+    Datamunge::Rosetta::call(1958, [$self, $_[0]]);
     return;
 }
 
@@ -32489,8 +32901,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1936, [$self]) unless @_;
-    Datamunge::Rosetta::call(1937, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1959, [$self]) unless @_;
+    Datamunge::Rosetta::call(1960, [$self, $_[0]]);
     return;
 }
 
@@ -32564,7 +32976,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1941, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1964, 0, \@args);
     return $self;
 }
 
@@ -32613,7 +33025,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1939, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1962, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -32631,7 +33043,7 @@ Returns Datamunge::LevenbergMarquardtOptions: Const option reference, valid duri
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1940, [@_]);
+    return Datamunge::Rosetta::call(1963, [@_]);
 }
 
 package Datamunge::NelderMeadOptions;
@@ -32669,7 +33081,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1956, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1979, 0, \@args);
     return $self;
 }
 
@@ -32684,8 +33096,8 @@ Per-coordinate displacement forming the initial simplex. Default 0.05. (number).
 
 sub initial_simplex_scale {
     my $self = shift;
-    return Datamunge::Rosetta::call(1942, [$self]) unless @_;
-    Datamunge::Rosetta::call(1943, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1965, [$self]) unless @_;
+    Datamunge::Rosetta::call(1966, [$self, $_[0]]);
     return;
 }
 
@@ -32700,8 +33112,8 @@ Simplex reflection coefficient. Default 1.0. (number).
 
 sub reflection {
     my $self = shift;
-    return Datamunge::Rosetta::call(1944, [$self]) unless @_;
-    Datamunge::Rosetta::call(1945, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1967, [$self]) unless @_;
+    Datamunge::Rosetta::call(1968, [$self, $_[0]]);
     return;
 }
 
@@ -32716,8 +33128,8 @@ Simplex expansion coefficient. Default 2.0. (number).
 
 sub expansion {
     my $self = shift;
-    return Datamunge::Rosetta::call(1946, [$self]) unless @_;
-    Datamunge::Rosetta::call(1947, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1969, [$self]) unless @_;
+    Datamunge::Rosetta::call(1970, [$self, $_[0]]);
     return;
 }
 
@@ -32732,8 +33144,8 @@ Simplex contraction coefficient. Default 0.5. (number).
 
 sub contraction {
     my $self = shift;
-    return Datamunge::Rosetta::call(1948, [$self]) unless @_;
-    Datamunge::Rosetta::call(1949, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1971, [$self]) unless @_;
+    Datamunge::Rosetta::call(1972, [$self, $_[0]]);
     return;
 }
 
@@ -32748,8 +33160,8 @@ Simplex shrink fraction. Default 0.5. (number).
 
 sub shrink {
     my $self = shift;
-    return Datamunge::Rosetta::call(1950, [$self]) unless @_;
-    Datamunge::Rosetta::call(1951, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1973, [$self]) unless @_;
+    Datamunge::Rosetta::call(1974, [$self, $_[0]]);
     return;
 }
 
@@ -32764,8 +33176,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1952, [$self]) unless @_;
-    Datamunge::Rosetta::call(1953, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1975, [$self]) unless @_;
+    Datamunge::Rosetta::call(1976, [$self, $_[0]]);
     return;
 }
 
@@ -32780,8 +33192,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1954, [$self]) unless @_;
-    Datamunge::Rosetta::call(1955, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1977, [$self]) unless @_;
+    Datamunge::Rosetta::call(1978, [$self, $_[0]]);
     return;
 }
 
@@ -32855,7 +33267,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1959, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1982, 0, \@args);
     return $self;
 }
 
@@ -32904,7 +33316,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1957, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1980, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -32922,7 +33334,7 @@ Returns Datamunge::NelderMeadOptions: Const option reference, valid during this 
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1958, [@_]);
+    return Datamunge::Rosetta::call(1981, [@_]);
 }
 
 package Datamunge::NesterovAcceleratedGradientOptions;
@@ -32960,7 +33372,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1968, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1991, 0, \@args);
     return $self;
 }
 
@@ -32975,8 +33387,8 @@ Fixed learning-rate/initial search step; use the objective scaling stated by opt
 
 sub step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1960, [$self]) unless @_;
-    Datamunge::Rosetta::call(1961, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1983, [$self]) unless @_;
+    Datamunge::Rosetta::call(1984, [$self, $_[0]]);
     return;
 }
 
@@ -32991,8 +33403,8 @@ Fixed momentum coefficient; zero removes velocity carryover. Default 0.9. (numbe
 
 sub momentum {
     my $self = shift;
-    return Datamunge::Rosetta::call(1962, [$self]) unless @_;
-    Datamunge::Rosetta::call(1963, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1985, [$self]) unless @_;
+    Datamunge::Rosetta::call(1986, [$self, $_[0]]);
     return;
 }
 
@@ -33007,8 +33419,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1964, [$self]) unless @_;
-    Datamunge::Rosetta::call(1965, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1987, [$self]) unless @_;
+    Datamunge::Rosetta::call(1988, [$self, $_[0]]);
     return;
 }
 
@@ -33023,8 +33435,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1966, [$self]) unless @_;
-    Datamunge::Rosetta::call(1967, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1989, [$self]) unless @_;
+    Datamunge::Rosetta::call(1990, [$self, $_[0]]);
     return;
 }
 
@@ -33098,7 +33510,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1971, 0, \@args);
+    Datamunge::Rosetta::construct($self, 1994, 0, \@args);
     return $self;
 }
 
@@ -33147,7 +33559,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1969, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(1992, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -33165,7 +33577,7 @@ Returns Datamunge::NesterovAcceleratedGradientOptions: Const option reference, v
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1970, [@_]);
+    return Datamunge::Rosetta::call(1993, [@_]);
 }
 
 package Datamunge::NadamOptions;
@@ -33203,7 +33615,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1984, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2007, 0, \@args);
     return $self;
 }
 
@@ -33218,8 +33630,8 @@ Fixed learning-rate/initial search step; use the objective scaling stated by opt
 
 sub step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(1972, [$self]) unless @_;
-    Datamunge::Rosetta::call(1973, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1995, [$self]) unless @_;
+    Datamunge::Rosetta::call(1996, [$self, $_[0]]);
     return;
 }
 
@@ -33234,8 +33646,8 @@ First-moment decay in [0,1). Default 0.9. (number).
 
 sub beta1 {
     my $self = shift;
-    return Datamunge::Rosetta::call(1974, [$self]) unless @_;
-    Datamunge::Rosetta::call(1975, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1997, [$self]) unless @_;
+    Datamunge::Rosetta::call(1998, [$self, $_[0]]);
     return;
 }
 
@@ -33250,8 +33662,8 @@ Second-moment decay in [0,1). Default 0.999. (number).
 
 sub beta2 {
     my $self = shift;
-    return Datamunge::Rosetta::call(1976, [$self]) unless @_;
-    Datamunge::Rosetta::call(1977, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(1999, [$self]) unless @_;
+    Datamunge::Rosetta::call(2000, [$self, $_[0]]);
     return;
 }
 
@@ -33266,8 +33678,8 @@ Positive numerical offset; its root placement is specified by the method. Defaul
 
 sub epsilon {
     my $self = shift;
-    return Datamunge::Rosetta::call(1978, [$self]) unless @_;
-    Datamunge::Rosetta::call(1979, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2001, [$self]) unless @_;
+    Datamunge::Rosetta::call(2002, [$self, $_[0]]);
     return;
 }
 
@@ -33282,8 +33694,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1980, [$self]) unless @_;
-    Datamunge::Rosetta::call(1981, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2003, [$self]) unless @_;
+    Datamunge::Rosetta::call(2004, [$self, $_[0]]);
     return;
 }
 
@@ -33298,8 +33710,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1982, [$self]) unless @_;
-    Datamunge::Rosetta::call(1983, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2005, [$self]) unless @_;
+    Datamunge::Rosetta::call(2006, [$self, $_[0]]);
     return;
 }
 
@@ -33373,7 +33785,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1987, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2010, 0, \@args);
     return $self;
 }
 
@@ -33422,7 +33834,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1985, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(2008, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -33440,7 +33852,7 @@ Returns Datamunge::NadamOptions: Const option reference, valid during this objec
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1986, [@_]);
+    return Datamunge::Rosetta::call(2009, [@_]);
 }
 
 package Datamunge::NewtonOptions;
@@ -33478,7 +33890,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1994, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2017, 0, \@args);
     return $self;
 }
 
@@ -33493,8 +33905,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(1988, [$self]) unless @_;
-    Datamunge::Rosetta::call(1989, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2011, [$self]) unless @_;
+    Datamunge::Rosetta::call(2012, [$self, $_[0]]);
     return;
 }
 
@@ -33509,8 +33921,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(1990, [$self]) unless @_;
-    Datamunge::Rosetta::call(1991, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2013, [$self]) unless @_;
+    Datamunge::Rosetta::call(2014, [$self, $_[0]]);
     return;
 }
 
@@ -33525,8 +33937,8 @@ Fixed diagonal Hessian shift; not adaptive damping. Default 1e-10. (number).
 
 sub damping {
     my $self = shift;
-    return Datamunge::Rosetta::call(1992, [$self]) unless @_;
-    Datamunge::Rosetta::call(1993, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2015, [$self]) unless @_;
+    Datamunge::Rosetta::call(2016, [$self, $_[0]]);
     return;
 }
 
@@ -33600,7 +34012,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 1997, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2020, 0, \@args);
     return $self;
 }
 
@@ -33649,7 +34061,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(1995, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(2018, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -33667,7 +34079,7 @@ Returns Datamunge::NewtonOptions: Const option reference, valid during this obje
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(1996, [@_]);
+    return Datamunge::Rosetta::call(2019, [@_]);
 }
 
 package Datamunge::ParallelTemperingOptions;
@@ -33694,7 +34106,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2012, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2035, 0, \@args);
     return $self;
 }
 
@@ -33709,8 +34121,8 @@ The C++ field C<datamunge::optim::ParallelTemperingOptions::num_replicas> (integ
 
 sub num_replicas {
     my $self = shift;
-    return Datamunge::Rosetta::call(1998, [$self]) unless @_;
-    Datamunge::Rosetta::call(1999, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2021, [$self]) unless @_;
+    Datamunge::Rosetta::call(2022, [$self, $_[0]]);
     return;
 }
 
@@ -33725,8 +34137,8 @@ T_max, the hottest replica's fixed temperature. (number).
 
 sub initial_temperature {
     my $self = shift;
-    return Datamunge::Rosetta::call(2000, [$self]) unless @_;
-    Datamunge::Rosetta::call(2001, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2023, [$self]) unless @_;
+    Datamunge::Rosetta::call(2024, [$self, $_[0]]);
     return;
 }
 
@@ -33741,8 +34153,8 @@ T_min, the coldest replica's fixed temperature. (number).
 
 sub final_temperature {
     my $self = shift;
-    return Datamunge::Rosetta::call(2002, [$self]) unless @_;
-    Datamunge::Rosetta::call(2003, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2025, [$self]) unless @_;
+    Datamunge::Rosetta::call(2026, [$self, $_[0]]);
     return;
 }
 
@@ -33757,8 +34169,8 @@ Base standard deviation of each replica's Gaussian proposal; scaled per-replica 
 
 sub step_std_dev {
     my $self = shift;
-    return Datamunge::Rosetta::call(2004, [$self]) unless @_;
-    Datamunge::Rosetta::call(2005, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2027, [$self]) unless @_;
+    Datamunge::Rosetta::call(2028, [$self, $_[0]]);
     return;
 }
 
@@ -33773,8 +34185,8 @@ Attempt a replica-exchange swap sweep every this many single-replica update swee
 
 sub swap_interval {
     my $self = shift;
-    return Datamunge::Rosetta::call(2006, [$self]) unless @_;
-    Datamunge::Rosetta::call(2007, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2029, [$self]) unless @_;
+    Datamunge::Rosetta::call(2030, [$self, $_[0]]);
     return;
 }
 
@@ -33789,8 +34201,8 @@ The C++ field C<datamunge::optim::ParallelTemperingOptions::max_sweeps> (integer
 
 sub max_sweeps {
     my $self = shift;
-    return Datamunge::Rosetta::call(2008, [$self]) unless @_;
-    Datamunge::Rosetta::call(2009, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2031, [$self]) unless @_;
+    Datamunge::Rosetta::call(2032, [$self, $_[0]]);
     return;
 }
 
@@ -33805,8 +34217,238 @@ The C++ field C<datamunge::optim::ParallelTemperingOptions::seed> (integer).
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(2010, [$self]) unless @_;
-    Datamunge::Rosetta::call(2011, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2033, [$self]) unless @_;
+    Datamunge::Rosetta::call(2034, [$self, $_[0]]);
+    return;
+}
+
+package Datamunge::SwapAttempt;
+
+=head1 Datamunge::SwapAttempt
+
+One attempted exchange between adjacent ladder slots in a ParallelTempering run.
+
+Wraps the C++ class C<datamunge::optim::SwapAttempt>.
+
+B<Example>
+
+    dm::optim::SwapAttempt s{.sweep = 9, .slot = 0, .probability = 0.5, .accepted = true};
+    std::print("{}\n", s.slot); // 0
+
+Inherits from L<Datamunge::NativeObject|/Datamunge::NativeObject>.
+
+=cut
+
+our @ISA = ('Datamunge::NativeObject');
+
+=head2 new
+
+    Datamunge::SwapAttempt->new();
+
+Calls the C++ constructor C<datamunge::optim::SwapAttempt>.
+
+=cut
+
+sub new {
+    my $class = shift;
+    my $self = bless {}, ref($class) || $class;
+    my @args = @_;
+    Datamunge::Rosetta::construct($self, 2044, 0, \@args);
+    return $self;
+}
+
+=head2 sweep
+
+    my $value = $swap_attempt->sweep;
+    $swap_attempt->sweep($value);
+
+Zero-based sweep after which the exchange was attempted. (integer).
+
+=cut
+
+sub sweep {
+    my $self = shift;
+    return Datamunge::Rosetta::call(2036, [$self]) unless @_;
+    Datamunge::Rosetta::call(2037, [$self, $_[0]]);
+    return;
+}
+
+=head2 slot
+
+    my $value = $swap_attempt->slot;
+    $swap_attempt->slot($value);
+
+Lower slot of the pair (slots slot and slot + 1; slot 0 is the hottest). (integer).
+
+=cut
+
+sub slot {
+    my $self = shift;
+    return Datamunge::Rosetta::call(2038, [$self]) unless @_;
+    Datamunge::Rosetta::call(2039, [$self, $_[0]]);
+    return;
+}
+
+=head2 probability
+
+    my $value = $swap_attempt->probability;
+    $swap_attempt->probability($value);
+
+Metropolis acceptance probability of the exchange. (number).
+
+=cut
+
+sub probability {
+    my $self = shift;
+    return Datamunge::Rosetta::call(2040, [$self]) unless @_;
+    Datamunge::Rosetta::call(2041, [$self, $_[0]]);
+    return;
+}
+
+=head2 accepted
+
+    my $value = $swap_attempt->accepted;
+    $swap_attempt->accepted($value);
+
+Whether the states were exchanged. (boolean).
+
+=cut
+
+sub accepted {
+    my $self = shift;
+    return Datamunge::Rosetta::call(2042, [$self]) unless @_;
+    Datamunge::Rosetta::call(2043, [$self, $_[0]]);
+    return;
+}
+
+package Datamunge::TemperingHistory;
+
+=head1 Datamunge::TemperingHistory
+
+Sweep-by-sweep record of a ParallelTempering run (see the recording optimize()).
+
+Wraps the C++ class C<datamunge::optim::TemperingHistory>.
+
+B<Example>
+
+    dm::optim::TemperingHistory h;
+    std::print("{}\n", h.swaps.size()); // 0
+
+Inherits from L<Datamunge::NativeObject|/Datamunge::NativeObject>.
+
+=cut
+
+our @ISA = ('Datamunge::NativeObject');
+
+=head2 new
+
+    Datamunge::TemperingHistory->new();
+
+Calls the C++ constructor C<datamunge::optim::TemperingHistory>.
+
+=cut
+
+sub new {
+    my $class = shift;
+    my $self = bless {}, ref($class) || $class;
+    my @args = @_;
+    Datamunge::Rosetta::construct($self, 2057, 0, \@args);
+    return $self;
+}
+
+=head2 temperatures
+
+    my $value = $tempering_history->temperatures;
+    $tempering_history->temperatures($value);
+
+Ladder, slot 0 hottest. (array reference of number).
+
+=cut
+
+sub temperatures {
+    my $self = shift;
+    return Datamunge::Rosetta::call(2045, [$self]) unless @_;
+    Datamunge::Rosetta::call(2046, [$self, $_[0]]);
+    return;
+}
+
+=head2 accepted
+
+    my $value = $tempering_history->accepted;
+    $tempering_history->accepted($value);
+
+accepted[sweep][slot]: 1 when that slot's proposal was accepted. (array reference of array reference of string (one character)).
+
+=cut
+
+sub accepted {
+    my $self = shift;
+    return Datamunge::Rosetta::call(2047, [$self]) unless @_;
+    Datamunge::Rosetta::call(2048, [$self, $_[0]]);
+    return;
+}
+
+=head2 value
+
+    my $value = $tempering_history->value;
+    $tempering_history->value($value);
+
+value[sweep][slot]: objective of the slot's state after the sweep (and any exchange). (array reference of array reference of number).
+
+=cut
+
+sub value {
+    my $self = shift;
+    return Datamunge::Rosetta::call(2049, [$self]) unless @_;
+    Datamunge::Rosetta::call(2050, [$self, $_[0]]);
+    return;
+}
+
+=head2 replica
+
+    my $value = $tempering_history->replica;
+    $tempering_history->replica($value);
+
+replica[sweep][slot]: identity of the walker in the slot (walkers start in slot = identity). (array reference of array reference of integer).
+
+=cut
+
+sub replica {
+    my $self = shift;
+    return Datamunge::Rosetta::call(2051, [$self]) unless @_;
+    Datamunge::Rosetta::call(2052, [$self, $_[0]]);
+    return;
+}
+
+=head2 swaps
+
+    my $value = $tempering_history->swaps;
+    $tempering_history->swaps($value);
+
+Every attempted exchange, in order. (array reference of Datamunge::SwapAttempt).
+
+=cut
+
+sub swaps {
+    my $self = shift;
+    return Datamunge::Rosetta::call(2053, [$self]) unless @_;
+    Datamunge::Rosetta::call(2054, [$self, $_[0]]);
+    return;
+}
+
+=head2 best_value
+
+    my $value = $tempering_history->best_value;
+    $tempering_history->best_value($value);
+
+Best objective seen after each sweep. (array reference of number).
+
+=cut
+
+sub best_value {
+    my $self = shift;
+    return Datamunge::Rosetta::call(2055, [$self]) unless @_;
+    Datamunge::Rosetta::call(2056, [$self, $_[0]]);
     return;
 }
 
@@ -33851,15 +34493,40 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2015, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2060, 0, \@args);
     return $self;
 }
 
 =head2 optimize
 
-    my $result = $parallel_tempering->optimize($function, \$coordinates);
+    my $result = $parallel_tempering->optimize($function, \$coordinates, $history);
+
+optimize() that also records every sweep and exchange. The run is identical to
+optimize() with the same options.
 
 Calls the C++ method C<datamunge::optim::ParallelTempering::optimize>.
+
+B<Example>
+
+    dm::optim::QuadraticObjective f({1},{0});
+    dm::optim::ParallelTemperingOptions o; o.num_replicas = 3; o.max_sweeps = 20; o.swap_interval = 5;
+    std::vector<double> x{1}; dm::optim::TemperingHistory h;
+    (void)dm::optim::ParallelTempering(o).optimize(f, x, h);
+    std::print("{} {}\n", h.accepted.size(), h.swaps.size()); // 20 8
+
+Overloads (C++ picks one by the arguments' types):
+
+=over 4
+
+=item *
+
+C<$parallel_tempering-E<gt>optimize($function (Datamunge::ArbitraryFunction), $coordinates (array reference of number, written back)) returning number>
+
+=item *
+
+C<$parallel_tempering-E<gt>optimize($function (Datamunge::ArbitraryFunction), $coordinates (array reference of number, written back), $history (Datamunge::TemperingHistory)) returning number>
+
+=back
 
 Parameters:
 
@@ -33867,11 +34534,23 @@ Parameters:
 
 =item C<$function> (Datamunge::ArbitraryFunction)
 
+Objective.
+
 =item C<$coordinates> (array reference of number, written back: pass a variable or a reference)
+
+Start for every replica; overwritten with the best visited point.
+
+=item C<$history> (Datamunge::TemperingHistory, optional)
+
+Cleared, then filled.
 
 =back
 
-Returns number.
+Returns number: The best objective.
+
+Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): As optimize().
+
+See also: L<Datamunge::TemperingHistory|/Datamunge::TemperingHistory>, C<plot_tempering()>.
 
 =cut
 
@@ -33879,7 +34558,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(2013, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(2058, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -33897,7 +34576,7 @@ Returns Datamunge::ParallelTemperingOptions: The stored options.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(2014, [@_]);
+    return Datamunge::Rosetta::call(2059, [@_]);
 }
 
 package Datamunge::PsoOptions;
@@ -33935,7 +34614,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2038, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2083, 0, \@args);
     return $self;
 }
 
@@ -33950,8 +34629,8 @@ Population size; CMA-ES zero selects its dimension-based default. Default 40. (i
 
 sub population_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(2016, [$self]) unless @_;
-    Datamunge::Rosetta::call(2017, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2061, [$self]) unless @_;
+    Datamunge::Rosetta::call(2062, [$self, $_[0]]);
     return;
 }
 
@@ -33966,8 +34645,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(2018, [$self]) unless @_;
-    Datamunge::Rosetta::call(2019, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2063, [$self]) unless @_;
+    Datamunge::Rosetta::call(2064, [$self, $_[0]]);
     return;
 }
 
@@ -33982,8 +34661,8 @@ Initial or constant particle velocity carryover. Default 0.7298. (number).
 
 sub inertia_weight {
     my $self = shift;
-    return Datamunge::Rosetta::call(2020, [$self]) unless @_;
-    Datamunge::Rosetta::call(2021, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2065, [$self]) unless @_;
+    Datamunge::Rosetta::call(2066, [$self, $_[0]]);
     return;
 }
 
@@ -33998,8 +34677,8 @@ Particle attraction to its own best position. Default 1.49618. (number).
 
 sub cognitive_coefficient {
     my $self = shift;
-    return Datamunge::Rosetta::call(2022, [$self]) unless @_;
-    Datamunge::Rosetta::call(2023, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2067, [$self]) unless @_;
+    Datamunge::Rosetta::call(2068, [$self, $_[0]]);
     return;
 }
 
@@ -34014,8 +34693,8 @@ Particle attraction to its neighbourhood best. Default 1.49618. (number).
 
 sub social_coefficient {
     my $self = shift;
-    return Datamunge::Rosetta::call(2024, [$self]) unless @_;
-    Datamunge::Rosetta::call(2025, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2069, [$self]) unless @_;
+    Datamunge::Rosetta::call(2070, [$self, $_[0]]);
     return;
 }
 
@@ -34030,8 +34709,8 @@ global or ring particle neighbourhood. Default "global". (string).
 
 sub topology {
     my $self = shift;
-    return Datamunge::Rosetta::call(2026, [$self]) unless @_;
-    Datamunge::Rosetta::call(2027, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2071, [$self]) unless @_;
+    Datamunge::Rosetta::call(2072, [$self, $_[0]]);
     return;
 }
 
@@ -34046,8 +34725,8 @@ Neighbours on each ring side when ring topology is selected. Default 2. (integer
 
 sub ring_neighbors {
     my $self = shift;
-    return Datamunge::Rosetta::call(2028, [$self]) unless @_;
-    Datamunge::Rosetta::call(2029, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2073, [$self]) unless @_;
+    Datamunge::Rosetta::call(2074, [$self, $_[0]]);
     return;
 }
 
@@ -34062,8 +34741,8 @@ constant or linear_decay. Default "constant". (string).
 
 sub inertia_strategy {
     my $self = shift;
-    return Datamunge::Rosetta::call(2030, [$self]) unless @_;
-    Datamunge::Rosetta::call(2031, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2075, [$self]) unless @_;
+    Datamunge::Rosetta::call(2076, [$self, $_[0]]);
     return;
 }
 
@@ -34078,8 +34757,8 @@ Final carryover for linear_decay inertia. Default 0.4. (number).
 
 sub final_inertia_weight {
     my $self = shift;
-    return Datamunge::Rosetta::call(2032, [$self]) unless @_;
-    Datamunge::Rosetta::call(2033, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2077, [$self]) unless @_;
+    Datamunge::Rosetta::call(2078, [$self, $_[0]]);
     return;
 }
 
@@ -34094,8 +34773,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(2034, [$self]) unless @_;
-    Datamunge::Rosetta::call(2035, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2079, [$self]) unless @_;
+    Datamunge::Rosetta::call(2080, [$self, $_[0]]);
     return;
 }
 
@@ -34110,8 +34789,8 @@ Local mt19937_64 seed; same-build reproducibility, not guaranteed independent st
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(2036, [$self]) unless @_;
-    Datamunge::Rosetta::call(2037, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2081, [$self]) unless @_;
+    Datamunge::Rosetta::call(2082, [$self, $_[0]]);
     return;
 }
 
@@ -34185,7 +34864,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2041, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2086, 0, \@args);
     return $self;
 }
 
@@ -34242,7 +34921,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(2039, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(2084, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -34260,7 +34939,7 @@ Returns Datamunge::PsoOptions: Const option reference, valid during this object'
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(2040, [@_]);
+    return Datamunge::Rosetta::call(2085, [@_]);
 }
 
 package Datamunge::ProximalGradientOptions;
@@ -34298,7 +34977,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2048, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2093, 0, \@args);
     return $self;
 }
 
@@ -34313,8 +34992,8 @@ Fixed learning-rate/initial search step; use the objective scaling stated by opt
 
 sub step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(2042, [$self]) unless @_;
-    Datamunge::Rosetta::call(2043, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2087, [$self]) unless @_;
+    Datamunge::Rosetta::call(2088, [$self, $_[0]]);
     return;
 }
 
@@ -34329,8 +35008,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(2044, [$self]) unless @_;
-    Datamunge::Rosetta::call(2045, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2089, [$self]) unless @_;
+    Datamunge::Rosetta::call(2090, [$self, $_[0]]);
     return;
 }
 
@@ -34345,8 +35024,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(2046, [$self]) unless @_;
-    Datamunge::Rosetta::call(2047, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2091, [$self]) unless @_;
+    Datamunge::Rosetta::call(2092, [$self, $_[0]]);
     return;
 }
 
@@ -34420,7 +35099,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2051, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2096, 0, \@args);
     return $self;
 }
 
@@ -34469,7 +35148,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(2049, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(2094, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -34487,7 +35166,7 @@ Returns Datamunge::ProximalGradientOptions: Const option reference, valid during
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(2050, [@_]);
+    return Datamunge::Rosetta::call(2095, [@_]);
 }
 
 package Datamunge::RandomizedBlockCoordinateDescentOptions;
@@ -34525,7 +35204,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2068, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2113, 0, \@args);
     return $self;
 }
 
@@ -34540,8 +35219,8 @@ Positive number of coordinates updated together. Default 1. (integer).
 
 sub block_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(2052, [$self]) unless @_;
-    Datamunge::Rosetta::call(2053, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2097, [$self]) unless @_;
+    Datamunge::Rosetta::call(2098, [$self, $_[0]]);
     return;
 }
 
@@ -34556,8 +35235,8 @@ Fixed learning-rate/initial search step; use the objective scaling stated by opt
 
 sub step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(2054, [$self]) unless @_;
-    Datamunge::Rosetta::call(2055, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2099, [$self]) unless @_;
+    Datamunge::Rosetta::call(2100, [$self, $_[0]]);
     return;
 }
 
@@ -34572,8 +35251,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(2056, [$self]) unless @_;
-    Datamunge::Rosetta::call(2057, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2101, [$self]) unless @_;
+    Datamunge::Rosetta::call(2102, [$self, $_[0]]);
     return;
 }
 
@@ -34588,8 +35267,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(2058, [$self]) unless @_;
-    Datamunge::Rosetta::call(2059, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2103, [$self]) unless @_;
+    Datamunge::Rosetta::call(2104, [$self, $_[0]]);
     return;
 }
 
@@ -34604,8 +35283,8 @@ Sufficient-decrease fraction in (0,1). Default 1e-4. (number).
 
 sub armijo_c1 {
     my $self = shift;
-    return Datamunge::Rosetta::call(2060, [$self]) unless @_;
-    Datamunge::Rosetta::call(2061, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2105, [$self]) unless @_;
+    Datamunge::Rosetta::call(2106, [$self, $_[0]]);
     return;
 }
 
@@ -34620,8 +35299,8 @@ Trial-step multiplier in (0,1). Default 0.5. (number).
 
 sub backtracking_factor {
     my $self = shift;
-    return Datamunge::Rosetta::call(2062, [$self]) unless @_;
-    Datamunge::Rosetta::call(2063, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2107, [$self]) unless @_;
+    Datamunge::Rosetta::call(2108, [$self, $_[0]]);
     return;
 }
 
@@ -34636,8 +35315,8 @@ Maximum candidate line-search trials per update. Default 30. (integer).
 
 sub max_line_search_trials {
     my $self = shift;
-    return Datamunge::Rosetta::call(2064, [$self]) unless @_;
-    Datamunge::Rosetta::call(2065, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2109, [$self]) unless @_;
+    Datamunge::Rosetta::call(2110, [$self, $_[0]]);
     return;
 }
 
@@ -34652,8 +35331,8 @@ Local mt19937_64 seed; same-build reproducibility, not guaranteed independent st
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(2066, [$self]) unless @_;
-    Datamunge::Rosetta::call(2067, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2111, [$self]) unless @_;
+    Datamunge::Rosetta::call(2112, [$self, $_[0]]);
     return;
 }
 
@@ -34727,7 +35406,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2071, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2116, 0, \@args);
     return $self;
 }
 
@@ -34776,7 +35455,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(2069, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(2114, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -34794,7 +35473,7 @@ Returns Datamunge::RandomizedBlockCoordinateDescentOptions: Const option referen
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(2070, [@_]);
+    return Datamunge::Rosetta::call(2115, [@_]);
 }
 
 package Datamunge::RmsPropOptions;
@@ -34832,7 +35511,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2082, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2127, 0, \@args);
     return $self;
 }
 
@@ -34847,8 +35526,8 @@ Fixed learning-rate/initial search step; use the objective scaling stated by opt
 
 sub step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(2072, [$self]) unless @_;
-    Datamunge::Rosetta::call(2073, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2117, [$self]) unless @_;
+    Datamunge::Rosetta::call(2118, [$self, $_[0]]);
     return;
 }
 
@@ -34863,8 +35542,8 @@ Squared-history exponential decay in [0,1). Default 0.9. (number).
 
 sub decay_rate {
     my $self = shift;
-    return Datamunge::Rosetta::call(2074, [$self]) unless @_;
-    Datamunge::Rosetta::call(2075, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2119, [$self]) unless @_;
+    Datamunge::Rosetta::call(2120, [$self, $_[0]]);
     return;
 }
 
@@ -34879,8 +35558,8 @@ Positive numerical offset; its root placement is specified by the method. Defaul
 
 sub epsilon {
     my $self = shift;
-    return Datamunge::Rosetta::call(2076, [$self]) unless @_;
-    Datamunge::Rosetta::call(2077, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2121, [$self]) unless @_;
+    Datamunge::Rosetta::call(2122, [$self, $_[0]]);
     return;
 }
 
@@ -34895,8 +35574,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(2078, [$self]) unless @_;
-    Datamunge::Rosetta::call(2079, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2123, [$self]) unless @_;
+    Datamunge::Rosetta::call(2124, [$self, $_[0]]);
     return;
 }
 
@@ -34911,8 +35590,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(2080, [$self]) unless @_;
-    Datamunge::Rosetta::call(2081, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2125, [$self]) unless @_;
+    Datamunge::Rosetta::call(2126, [$self, $_[0]]);
     return;
 }
 
@@ -34986,7 +35665,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2085, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2130, 0, \@args);
     return $self;
 }
 
@@ -35035,7 +35714,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(2083, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(2128, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -35053,7 +35732,7 @@ Returns Datamunge::RmsPropOptions: Const option reference, valid during this obj
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(2084, [@_]);
+    return Datamunge::Rosetta::call(2129, [@_]);
 }
 
 package Datamunge::SgdOptions;
@@ -35091,7 +35770,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2098, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2143, 0, \@args);
     return $self;
 }
 
@@ -35106,8 +35785,8 @@ Fixed learning-rate/initial search step; use the objective scaling stated by opt
 
 sub step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(2086, [$self]) unless @_;
-    Datamunge::Rosetta::call(2087, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2131, [$self]) unless @_;
+    Datamunge::Rosetta::call(2132, [$self, $_[0]]);
     return;
 }
 
@@ -35122,8 +35801,8 @@ Maximum passes/outer epochs; zero performs no epoch updates. Default 100. (integ
 
 sub max_epochs {
     my $self = shift;
-    return Datamunge::Rosetta::call(2088, [$self]) unless @_;
-    Datamunge::Rosetta::call(2089, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2133, [$self]) unless @_;
+    Datamunge::Rosetta::call(2134, [$self, $_[0]]);
     return;
 }
 
@@ -35138,8 +35817,8 @@ Positive number of terms per averaged mini-batch. Default 1. (integer).
 
 sub batch_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(2090, [$self]) unless @_;
-    Datamunge::Rosetta::call(2091, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2135, [$self]) unless @_;
+    Datamunge::Rosetta::call(2136, [$self, $_[0]]);
     return;
 }
 
@@ -35154,8 +35833,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(2092, [$self]) unless @_;
-    Datamunge::Rosetta::call(2093, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2137, [$self]) unless @_;
+    Datamunge::Rosetta::call(2138, [$self, $_[0]]);
     return;
 }
 
@@ -35170,8 +35849,8 @@ Reshuffle all component indices before each epoch. Default true. (boolean).
 
 sub shuffle {
     my $self = shift;
-    return Datamunge::Rosetta::call(2094, [$self]) unless @_;
-    Datamunge::Rosetta::call(2095, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2139, [$self]) unless @_;
+    Datamunge::Rosetta::call(2140, [$self, $_[0]]);
     return;
 }
 
@@ -35186,8 +35865,8 @@ Local mt19937_64 seed; same-build reproducibility, not guaranteed independent st
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(2096, [$self]) unless @_;
-    Datamunge::Rosetta::call(2097, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2141, [$self]) unless @_;
+    Datamunge::Rosetta::call(2142, [$self, $_[0]]);
     return;
 }
 
@@ -35261,7 +35940,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2101, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2146, 0, \@args);
     return $self;
 }
 
@@ -35310,7 +35989,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(2099, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(2144, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -35328,7 +36007,7 @@ Returns Datamunge::SgdOptions: Const option reference, valid during this object'
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(2100, [@_]);
+    return Datamunge::Rosetta::call(2145, [@_]);
 }
 
 package Datamunge::SimulatedAnnealingOptions;
@@ -35366,7 +36045,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2112, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2157, 0, \@args);
     return $self;
 }
 
@@ -35381,8 +36060,8 @@ Positive starting Metropolis temperature. Default 10.0. (number).
 
 sub initial_temperature {
     my $self = shift;
-    return Datamunge::Rosetta::call(2102, [$self]) unless @_;
-    Datamunge::Rosetta::call(2103, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2147, [$self]) unless @_;
+    Datamunge::Rosetta::call(2148, [$self, $_[0]]);
     return;
 }
 
@@ -35397,8 +36076,8 @@ Geometric temperature multiplier. Default 0.98. (number).
 
 sub cooling_rate {
     my $self = shift;
-    return Datamunge::Rosetta::call(2104, [$self]) unless @_;
-    Datamunge::Rosetta::call(2105, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2149, [$self]) unless @_;
+    Datamunge::Rosetta::call(2150, [$self, $_[0]]);
     return;
 }
 
@@ -35413,8 +36092,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(2106, [$self]) unless @_;
-    Datamunge::Rosetta::call(2107, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2151, [$self]) unless @_;
+    Datamunge::Rosetta::call(2152, [$self, $_[0]]);
     return;
 }
 
@@ -35429,8 +36108,8 @@ Gaussian proposal standard deviation. Default 1.0. (number).
 
 sub step_std_dev {
     my $self = shift;
-    return Datamunge::Rosetta::call(2108, [$self]) unless @_;
-    Datamunge::Rosetta::call(2109, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2153, [$self]) unless @_;
+    Datamunge::Rosetta::call(2154, [$self, $_[0]]);
     return;
 }
 
@@ -35445,8 +36124,123 @@ Local mt19937_64 seed; same-build reproducibility, not guaranteed independent st
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(2110, [$self]) unless @_;
-    Datamunge::Rosetta::call(2111, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2155, [$self]) unless @_;
+    Datamunge::Rosetta::call(2156, [$self, $_[0]]);
+    return;
+}
+
+package Datamunge::AnnealingHistory;
+
+=head1 Datamunge::AnnealingHistory
+
+Iteration-by-iteration record of a SimulatedAnnealing run (see the recording optimize()).
+
+Wraps the C++ class C<datamunge::optim::AnnealingHistory>.
+
+B<Example>
+
+    dm::optim::AnnealingHistory h;
+    std::print("{}\n",h.temperature.size()); // 0
+
+Inherits from L<Datamunge::NativeObject|/Datamunge::NativeObject>.
+
+=cut
+
+our @ISA = ('Datamunge::NativeObject');
+
+=head2 new
+
+    Datamunge::AnnealingHistory->new();
+
+Calls the C++ constructor C<datamunge::optim::AnnealingHistory>.
+
+=cut
+
+sub new {
+    my $class = shift;
+    my $self = bless {}, ref($class) || $class;
+    my @args = @_;
+    Datamunge::Rosetta::construct($self, 2168, 0, \@args);
+    return $self;
+}
+
+=head2 temperature
+
+    my $value = $annealing_history->temperature;
+    $annealing_history->temperature($value);
+
+Temperature used for each proposal. (array reference of number).
+
+=cut
+
+sub temperature {
+    my $self = shift;
+    return Datamunge::Rosetta::call(2158, [$self]) unless @_;
+    Datamunge::Rosetta::call(2159, [$self, $_[0]]);
+    return;
+}
+
+=head2 proposal_value
+
+    my $value = $annealing_history->proposal_value;
+    $annealing_history->proposal_value($value);
+
+Objective at each proposal. (array reference of number).
+
+=cut
+
+sub proposal_value {
+    my $self = shift;
+    return Datamunge::Rosetta::call(2160, [$self]) unless @_;
+    Datamunge::Rosetta::call(2161, [$self, $_[0]]);
+    return;
+}
+
+=head2 current_value
+
+    my $value = $annealing_history->current_value;
+    $annealing_history->current_value($value);
+
+Objective of the current state after each iteration. (array reference of number).
+
+=cut
+
+sub current_value {
+    my $self = shift;
+    return Datamunge::Rosetta::call(2162, [$self]) unless @_;
+    Datamunge::Rosetta::call(2163, [$self, $_[0]]);
+    return;
+}
+
+=head2 best_value
+
+    my $value = $annealing_history->best_value;
+    $annealing_history->best_value($value);
+
+Best objective seen after each iteration. (array reference of number).
+
+=cut
+
+sub best_value {
+    my $self = shift;
+    return Datamunge::Rosetta::call(2164, [$self]) unless @_;
+    Datamunge::Rosetta::call(2165, [$self, $_[0]]);
+    return;
+}
+
+=head2 accepted
+
+    my $value = $annealing_history->accepted;
+    $annealing_history->accepted($value);
+
+1 when the proposal was accepted. (array reference of string (one character)).
+
+=cut
+
+sub accepted {
+    my $self = shift;
+    return Datamunge::Rosetta::call(2166, [$self]) unless @_;
+    Datamunge::Rosetta::call(2167, [$self, $_[0]]);
     return;
 }
 
@@ -35520,13 +36314,13 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2115, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2171, 0, \@args);
     return $self;
 }
 
 =head2 optimize
 
-    my $result = $simulated_annealing->optimize($function, \$coordinates);
+    my $result = $simulated_annealing->optimize($function, \$coordinates, $history);
 
 Run SimulatedAnnealing from the supplied point using the configured finite budget.
 Gaussian random-walk proposals with geometrically decaying temperature and Metropolis acceptance of worse values. Returns the best visited point, not the last accepted state. A finite cooling schedule does not certify a global optimum; O(p) storage.
@@ -35541,6 +36335,20 @@ B<Example>
     const auto value=dm::optim::SimulatedAnnealing(controls).optimize(f,x);
     std::print("{}\n",std::isfinite(value)); // true
 
+Overloads (C++ picks one by the arguments' types):
+
+=over 4
+
+=item *
+
+C<$simulated_annealing-E<gt>optimize($function (Datamunge::ArbitraryFunction), $coordinates (array reference of number, written back)) returning number>
+
+=item *
+
+C<$simulated_annealing-E<gt>optimize($function (Datamunge::ArbitraryFunction), $coordinates (array reference of number, written back), $history (Datamunge::AnnealingHistory)) returning number>
+
+=back
+
 Parameters:
 
 =over 4
@@ -35553,11 +36361,17 @@ Borrowed ArbitraryFunction with matching finite output shapes.
 
 Owned-by-caller finite start; overwritten with the native returned point.
 
+=item C<$history> (Datamunge::AnnealingHistory, optional)
+
+Cleared, then filled with one entry per iteration.
+
 =back
 
 Returns number: Objective at the native returned coordinates; not a stop-status code.
 
 Dies with C<Datamunge::Error::Native> (C++ C<std::exception>): Exceptions from supplied callbacks propagate. Raw solvers do not uniformly reject nonfinite inputs.
+
+Dies with C<Datamunge::Error::Native> (C++ C<std::exception>): Exceptions from supplied callbacks propagate.
 
 See also: C<trace_optimize()>, L<Datamunge::SimulatedAnnealingOptions|/Datamunge::SimulatedAnnealingOptions>.
 
@@ -35567,7 +36381,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(2113, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(2169, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -35585,7 +36399,7 @@ Returns Datamunge::SimulatedAnnealingOptions: Const option reference, valid duri
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(2114, [@_]);
+    return Datamunge::Rosetta::call(2170, [@_]);
 }
 
 package Datamunge::SagaOptions;
@@ -35623,7 +36437,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2124, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2180, 0, \@args);
     return $self;
 }
 
@@ -35638,8 +36452,8 @@ Fixed learning-rate/initial search step; use the objective scaling stated by opt
 
 sub step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(2116, [$self]) unless @_;
-    Datamunge::Rosetta::call(2117, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2172, [$self]) unless @_;
+    Datamunge::Rosetta::call(2173, [$self, $_[0]]);
     return;
 }
 
@@ -35654,8 +36468,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(2118, [$self]) unless @_;
-    Datamunge::Rosetta::call(2119, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2174, [$self]) unless @_;
+    Datamunge::Rosetta::call(2175, [$self, $_[0]]);
     return;
 }
 
@@ -35670,8 +36484,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(2120, [$self]) unless @_;
-    Datamunge::Rosetta::call(2121, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2176, [$self]) unless @_;
+    Datamunge::Rosetta::call(2177, [$self, $_[0]]);
     return;
 }
 
@@ -35686,8 +36500,8 @@ Local mt19937_64 seed; same-build reproducibility, not guaranteed independent st
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(2122, [$self]) unless @_;
-    Datamunge::Rosetta::call(2123, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2178, [$self]) unless @_;
+    Datamunge::Rosetta::call(2179, [$self, $_[0]]);
     return;
 }
 
@@ -35761,7 +36575,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2127, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2183, 0, \@args);
     return $self;
 }
 
@@ -35810,7 +36624,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(2125, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(2181, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -35828,7 +36642,7 @@ Returns Datamunge::SagaOptions: Const option reference, valid during this object
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(2126, [@_]);
+    return Datamunge::Rosetta::call(2182, [@_]);
 }
 
 package Datamunge::SvrgOptions;
@@ -35866,7 +36680,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2138, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2194, 0, \@args);
     return $self;
 }
 
@@ -35881,8 +36695,8 @@ Fixed learning-rate/initial search step; use the objective scaling stated by opt
 
 sub step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(2128, [$self]) unless @_;
-    Datamunge::Rosetta::call(2129, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2184, [$self]) unless @_;
+    Datamunge::Rosetta::call(2185, [$self, $_[0]]);
     return;
 }
 
@@ -35897,8 +36711,8 @@ Maximum passes/outer epochs; zero performs no epoch updates. Default 100. (integ
 
 sub max_epochs {
     my $self = shift;
-    return Datamunge::Rosetta::call(2130, [$self]) unless @_;
-    Datamunge::Rosetta::call(2131, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2186, [$self]) unless @_;
+    Datamunge::Rosetta::call(2187, [$self, $_[0]]);
     return;
 }
 
@@ -35913,8 +36727,8 @@ Inner updates per outer stage; for SVRG zero uses component count. Default 0. (i
 
 sub inner_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(2132, [$self]) unless @_;
-    Datamunge::Rosetta::call(2133, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2188, [$self]) unless @_;
+    Datamunge::Rosetta::call(2189, [$self, $_[0]]);
     return;
 }
 
@@ -35929,8 +36743,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(2134, [$self]) unless @_;
-    Datamunge::Rosetta::call(2135, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2190, [$self]) unless @_;
+    Datamunge::Rosetta::call(2191, [$self, $_[0]]);
     return;
 }
 
@@ -35945,8 +36759,8 @@ Local mt19937_64 seed; same-build reproducibility, not guaranteed independent st
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(2136, [$self]) unless @_;
-    Datamunge::Rosetta::call(2137, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2192, [$self]) unless @_;
+    Datamunge::Rosetta::call(2193, [$self, $_[0]]);
     return;
 }
 
@@ -36020,7 +36834,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2141, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2197, 0, \@args);
     return $self;
 }
 
@@ -36069,7 +36883,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(2139, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(2195, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -36087,7 +36901,7 @@ Returns Datamunge::SvrgOptions: Const option reference, valid during this object
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(2140, [@_]);
+    return Datamunge::Rosetta::call(2196, [@_]);
 }
 
 package Datamunge::SqpOptions;
@@ -36125,7 +36939,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2150, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2206, 0, \@args);
     return $self;
 }
 
@@ -36140,8 +36954,8 @@ Fixed learning-rate/initial search step; use the objective scaling stated by opt
 
 sub step_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(2142, [$self]) unless @_;
-    Datamunge::Rosetta::call(2143, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2198, [$self]) unless @_;
+    Datamunge::Rosetta::call(2199, [$self, $_[0]]);
     return;
 }
 
@@ -36156,8 +36970,8 @@ Constraint row squared-norm denominator offset. Default 1e-6. (number).
 
 sub regularization {
     my $self = shift;
-    return Datamunge::Rosetta::call(2144, [$self]) unless @_;
-    Datamunge::Rosetta::call(2145, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2200, [$self]) unless @_;
+    Datamunge::Rosetta::call(2201, [$self, $_[0]]);
     return;
 }
 
@@ -36172,8 +36986,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(2146, [$self]) unless @_;
-    Datamunge::Rosetta::call(2147, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2202, [$self]) unless @_;
+    Datamunge::Rosetta::call(2203, [$self, $_[0]]);
     return;
 }
 
@@ -36188,8 +37002,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(2148, [$self]) unless @_;
-    Datamunge::Rosetta::call(2149, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2204, [$self]) unless @_;
+    Datamunge::Rosetta::call(2205, [$self, $_[0]]);
     return;
 }
 
@@ -36263,7 +37077,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2153, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2209, 0, \@args);
     return $self;
 }
 
@@ -36310,7 +37124,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(2151, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(2207, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -36328,7 +37142,7 @@ Returns Datamunge::SqpOptions: Const option reference, valid during this object'
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(2152, [@_]);
+    return Datamunge::Rosetta::call(2208, [@_]);
 }
 
 package Datamunge::TrustRegionNewtonOptions;
@@ -36366,7 +37180,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2162, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2218, 0, \@args);
     return $self;
 }
 
@@ -36381,8 +37195,8 @@ Positive starting Cauchy-step radius. Default 1.0. (number).
 
 sub initial_radius {
     my $self = shift;
-    return Datamunge::Rosetta::call(2154, [$self]) unless @_;
-    Datamunge::Rosetta::call(2155, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2210, [$self]) unless @_;
+    Datamunge::Rosetta::call(2211, [$self, $_[0]]);
     return;
 }
 
@@ -36397,8 +37211,8 @@ Maximum radius after successful Cauchy steps. Default 1000.0. (number).
 
 sub max_radius {
     my $self = shift;
-    return Datamunge::Rosetta::call(2156, [$self]) unless @_;
-    Datamunge::Rosetta::call(2157, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2212, [$self]) unless @_;
+    Datamunge::Rosetta::call(2213, [$self, $_[0]]);
     return;
 }
 
@@ -36413,8 +37227,8 @@ Maximum native iterations/epochs as described by optimize(); zero performs no up
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(2158, [$self]) unless @_;
-    Datamunge::Rosetta::call(2159, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2214, [$self]) unless @_;
+    Datamunge::Rosetta::call(2215, [$self, $_[0]]);
     return;
 }
 
@@ -36429,8 +37243,8 @@ Stopping threshold; its actual gradient/change/displacement/scale meaning is met
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(2160, [$self]) unless @_;
-    Datamunge::Rosetta::call(2161, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2216, [$self]) unless @_;
+    Datamunge::Rosetta::call(2217, [$self, $_[0]]);
     return;
 }
 
@@ -36504,7 +37318,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2165, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2221, 0, \@args);
     return $self;
 }
 
@@ -36553,7 +37367,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(2163, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(2219, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -36571,7 +37385,7 @@ Returns Datamunge::TrustRegionNewtonOptions: Const option reference, valid durin
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(2164, [@_]);
+    return Datamunge::Rosetta::call(2220, [@_]);
 }
 
 package Datamunge::WhaleOptimizationOptions;
@@ -36598,7 +37412,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2176, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2232, 0, \@args);
     return $self;
 }
 
@@ -36613,8 +37427,8 @@ The C++ field C<datamunge::optim::WhaleOptimizationOptions::population_size> (in
 
 sub population_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(2166, [$self]) unless @_;
-    Datamunge::Rosetta::call(2167, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2222, [$self]) unless @_;
+    Datamunge::Rosetta::call(2223, [$self, $_[0]]);
     return;
 }
 
@@ -36629,8 +37443,8 @@ b: shape constant of the logarithmic bubble-net spiral. (number).
 
 sub spiral_constant {
     my $self = shift;
-    return Datamunge::Rosetta::call(2168, [$self]) unless @_;
-    Datamunge::Rosetta::call(2169, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2224, [$self]) unless @_;
+    Datamunge::Rosetta::call(2225, [$self, $_[0]]);
     return;
 }
 
@@ -36645,8 +37459,8 @@ The C++ field C<datamunge::optim::WhaleOptimizationOptions::max_iterations> (int
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(2170, [$self]) unless @_;
-    Datamunge::Rosetta::call(2171, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2226, [$self]) unless @_;
+    Datamunge::Rosetta::call(2227, [$self, $_[0]]);
     return;
 }
 
@@ -36661,8 +37475,8 @@ Stops after the best-ever value has improved by less than this for 20 consecutiv
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(2172, [$self]) unless @_;
-    Datamunge::Rosetta::call(2173, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2228, [$self]) unless @_;
+    Datamunge::Rosetta::call(2229, [$self, $_[0]]);
     return;
 }
 
@@ -36677,8 +37491,8 @@ The C++ field C<datamunge::optim::WhaleOptimizationOptions::seed> (integer).
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(2174, [$self]) unless @_;
-    Datamunge::Rosetta::call(2175, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2230, [$self]) unless @_;
+    Datamunge::Rosetta::call(2231, [$self, $_[0]]);
     return;
 }
 
@@ -36720,7 +37534,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2179, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2235, 0, \@args);
     return $self;
 }
 
@@ -36756,7 +37570,7 @@ sub optimize {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::slot(0, $args[2]) if @args > 2;
     my %writebacks;
-    my $result = Datamunge::Rosetta::call(2177, \@args, \%writebacks);
+    my $result = Datamunge::Rosetta::call(2233, \@args, \%writebacks);
     Datamunge::Rosetta::write_back(\@_, 2, $writebacks{0}) if exists $writebacks{0};
     return $result;
 }
@@ -36774,7 +37588,7 @@ Returns Datamunge::WhaleOptimizationOptions: The stored options.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(2178, [@_]);
+    return Datamunge::Rosetta::call(2234, [@_]);
 }
 
 package Datamunge::HypothesisTestResult;
@@ -36825,7 +37639,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2202, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2258, 0, \@args);
     return $self;
 }
 
@@ -36840,8 +37654,8 @@ Test-specific statistic (t, U, D, F, H, count or chi-square). (number).
 
 sub statistic {
     my $self = shift;
-    return Datamunge::Rosetta::call(2180, [$self]) unless @_;
-    Datamunge::Rosetta::call(2181, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2236, [$self]) unless @_;
+    Datamunge::Rosetta::call(2237, [$self, $_[0]]);
     return;
 }
 
@@ -36856,8 +37670,8 @@ Primary df or count parameter; consult the test contract. (number).
 
 sub parameter1 {
     my $self = shift;
-    return Datamunge::Rosetta::call(2182, [$self]) unless @_;
-    Datamunge::Rosetta::call(2183, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2238, [$self]) unless @_;
+    Datamunge::Rosetta::call(2239, [$self, $_[0]]);
     return;
 }
 
@@ -36872,8 +37686,8 @@ Secondary df/count parameter where used; otherwise zero. (number).
 
 sub parameter2 {
     my $self = shift;
-    return Datamunge::Rosetta::call(2184, [$self]) unless @_;
-    Datamunge::Rosetta::call(2185, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2240, [$self]) unless @_;
+    Datamunge::Rosetta::call(2241, [$self, $_[0]]);
     return;
 }
 
@@ -36888,8 +37702,8 @@ Null-reference p-value, not adjusted for multiple testing. (number).
 
 sub p_value {
     my $self = shift;
-    return Datamunge::Rosetta::call(2186, [$self]) unless @_;
-    Datamunge::Rosetta::call(2187, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2242, [$self]) unless @_;
+    Datamunge::Rosetta::call(2243, [$self, $_[0]]);
     return;
 }
 
@@ -36904,8 +37718,8 @@ First test-specific estimate, such as a mean, ratio or correlation. (number).
 
 sub estimate1 {
     my $self = shift;
-    return Datamunge::Rosetta::call(2188, [$self]) unless @_;
-    Datamunge::Rosetta::call(2189, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2244, [$self]) unless @_;
+    Datamunge::Rosetta::call(2245, [$self, $_[0]]);
     return;
 }
 
@@ -36920,8 +37734,8 @@ Second estimate when applicable, such as a second group mean. (number).
 
 sub estimate2 {
     my $self = shift;
-    return Datamunge::Rosetta::call(2190, [$self]) unless @_;
-    Datamunge::Rosetta::call(2191, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2246, [$self]) unless @_;
+    Datamunge::Rosetta::call(2247, [$self, $_[0]]);
     return;
 }
 
@@ -36936,8 +37750,8 @@ Lower confidence bound, meaningful only when has_conf_int. (number).
 
 sub conf_int_lower {
     my $self = shift;
-    return Datamunge::Rosetta::call(2192, [$self]) unless @_;
-    Datamunge::Rosetta::call(2193, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2248, [$self]) unless @_;
+    Datamunge::Rosetta::call(2249, [$self, $_[0]]);
     return;
 }
 
@@ -36952,8 +37766,8 @@ Upper confidence bound, meaningful only when has_conf_int. (number).
 
 sub conf_int_upper {
     my $self = shift;
-    return Datamunge::Rosetta::call(2194, [$self]) unless @_;
-    Datamunge::Rosetta::call(2195, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2250, [$self]) unless @_;
+    Datamunge::Rosetta::call(2251, [$self, $_[0]]);
     return;
 }
 
@@ -36968,8 +37782,8 @@ Whether confidence bounds were computed for this result. (boolean).
 
 sub has_conf_int {
     my $self = shift;
-    return Datamunge::Rosetta::call(2196, [$self]) unless @_;
-    Datamunge::Rosetta::call(2197, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2252, [$self]) unless @_;
+    Datamunge::Rosetta::call(2253, [$self, $_[0]]);
     return;
 }
 
@@ -36984,8 +37798,8 @@ Tail requested by the caller. (Datamunge::Alternative constant).
 
 sub alternative {
     my $self = shift;
-    return Datamunge::Rosetta::call(2198, [$self]) unless @_;
-    Datamunge::Rosetta::call(2199, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2254, [$self]) unless @_;
+    Datamunge::Rosetta::call(2255, [$self, $_[0]]);
     return;
 }
 
@@ -37000,8 +37814,8 @@ Owned human-readable method, including relevant approximation labels. (string).
 
 sub method {
     my $self = shift;
-    return Datamunge::Rosetta::call(2200, [$self]) unless @_;
-    Datamunge::Rosetta::call(2201, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2256, [$self]) unless @_;
+    Datamunge::Rosetta::call(2257, [$self, $_[0]]);
     return;
 }
 
@@ -37063,7 +37877,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2208, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2264, 0, \@args);
     return $self;
 }
 
@@ -37095,7 +37909,7 @@ Returns Datamunge::BSplineBasis.
 
 sub open_uniform {
     shift;
-    return Datamunge::Rosetta::call(2203, [@_]);
+    return Datamunge::Rosetta::call(2259, [@_]);
 }
 
 =head2 degree
@@ -37109,7 +37923,7 @@ Returns integer.
 =cut
 
 sub degree {
-    return Datamunge::Rosetta::call(2204, [@_]);
+    return Datamunge::Rosetta::call(2260, [@_]);
 }
 
 =head2 basis_size
@@ -37123,7 +37937,7 @@ Returns integer.
 =cut
 
 sub basis_size {
-    return Datamunge::Rosetta::call(2205, [@_]);
+    return Datamunge::Rosetta::call(2261, [@_]);
 }
 
 =head2 knots
@@ -37137,7 +37951,7 @@ Returns array reference of number.
 =cut
 
 sub knots {
-    return Datamunge::Rosetta::call(2206, [@_]);
+    return Datamunge::Rosetta::call(2262, [@_]);
 }
 
 =head2 domain
@@ -37151,7 +37965,7 @@ Returns array reference [number, number].
 =cut
 
 sub domain {
-    return Datamunge::Rosetta::call(2207, [@_]);
+    return Datamunge::Rosetta::call(2263, [@_]);
 }
 
 package Datamunge::GamesHowellComparison;
@@ -37187,7 +38001,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2223, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2279, 0, \@args);
     return $self;
 }
 
@@ -37202,8 +38016,8 @@ Zero-based index of the later group in the input. (integer).
 
 sub group1 {
     my $self = shift;
-    return Datamunge::Rosetta::call(2209, [$self]) unless @_;
-    Datamunge::Rosetta::call(2210, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2265, [$self]) unless @_;
+    Datamunge::Rosetta::call(2266, [$self, $_[0]]);
     return;
 }
 
@@ -37218,8 +38032,8 @@ Zero-based index of the earlier group in the input. (integer).
 
 sub group2 {
     my $self = shift;
-    return Datamunge::Rosetta::call(2211, [$self]) unless @_;
-    Datamunge::Rosetta::call(2212, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2267, [$self]) unless @_;
+    Datamunge::Rosetta::call(2268, [$self, $_[0]]);
     return;
 }
 
@@ -37234,8 +38048,8 @@ Mean of group1 minus mean of group2, in observation units. (number).
 
 sub difference {
     my $self = shift;
-    return Datamunge::Rosetta::call(2213, [$self]) unless @_;
-    Datamunge::Rosetta::call(2214, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2269, [$self]) unless @_;
+    Datamunge::Rosetta::call(2270, [$self, $_[0]]);
     return;
 }
 
@@ -37250,8 +38064,8 @@ Pair-specific Welch–Satterthwaite degrees of freedom. (number).
 
 sub degrees_of_freedom {
     my $self = shift;
-    return Datamunge::Rosetta::call(2215, [$self]) unless @_;
-    Datamunge::Rosetta::call(2216, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2271, [$self]) unless @_;
+    Datamunge::Rosetta::call(2272, [$self, $_[0]]);
     return;
 }
 
@@ -37266,8 +38080,8 @@ Lower approximate simultaneous confidence bound. (number).
 
 sub lower {
     my $self = shift;
-    return Datamunge::Rosetta::call(2217, [$self]) unless @_;
-    Datamunge::Rosetta::call(2218, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2273, [$self]) unless @_;
+    Datamunge::Rosetta::call(2274, [$self, $_[0]]);
     return;
 }
 
@@ -37282,8 +38096,8 @@ Upper approximate simultaneous confidence bound. (number).
 
 sub upper {
     my $self = shift;
-    return Datamunge::Rosetta::call(2219, [$self]) unless @_;
-    Datamunge::Rosetta::call(2220, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2275, [$self]) unless @_;
+    Datamunge::Rosetta::call(2276, [$self, $_[0]]);
     return;
 }
 
@@ -37298,8 +38112,8 @@ Studentized-range upper tail for the pair within the whole family. (number).
 
 sub p_adjusted {
     my $self = shift;
-    return Datamunge::Rosetta::call(2221, [$self]) unless @_;
-    Datamunge::Rosetta::call(2222, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2277, [$self]) unless @_;
+    Datamunge::Rosetta::call(2278, [$self, $_[0]]);
     return;
 }
 
@@ -37336,7 +38150,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2236, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2292, 0, \@args);
     return $self;
 }
 
@@ -37351,8 +38165,8 @@ Zero-based index of the later group in the input. (integer).
 
 sub group1 {
     my $self = shift;
-    return Datamunge::Rosetta::call(2224, [$self]) unless @_;
-    Datamunge::Rosetta::call(2225, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2280, [$self]) unless @_;
+    Datamunge::Rosetta::call(2281, [$self, $_[0]]);
     return;
 }
 
@@ -37367,8 +38181,8 @@ Zero-based index of the earlier group in the input. (integer).
 
 sub group2 {
     my $self = shift;
-    return Datamunge::Rosetta::call(2226, [$self]) unless @_;
-    Datamunge::Rosetta::call(2227, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2282, [$self]) unless @_;
+    Datamunge::Rosetta::call(2283, [$self, $_[0]]);
     return;
 }
 
@@ -37383,8 +38197,8 @@ Pooled mean rank of group1 minus that of group2. (number).
 
 sub rank_difference {
     my $self = shift;
-    return Datamunge::Rosetta::call(2228, [$self]) unless @_;
-    Datamunge::Rosetta::call(2229, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2284, [$self]) unless @_;
+    Datamunge::Rosetta::call(2285, [$self, $_[0]]);
     return;
 }
 
@@ -37399,8 +38213,8 @@ Signed normal z statistic. (number).
 
 sub statistic {
     my $self = shift;
-    return Datamunge::Rosetta::call(2230, [$self]) unless @_;
-    Datamunge::Rosetta::call(2231, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2286, [$self]) unless @_;
+    Datamunge::Rosetta::call(2287, [$self, $_[0]]);
     return;
 }
 
@@ -37415,8 +38229,8 @@ Two-sided asymptotic p-value without adjustment. (number).
 
 sub p_value {
     my $self = shift;
-    return Datamunge::Rosetta::call(2232, [$self]) unless @_;
-    Datamunge::Rosetta::call(2233, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2288, [$self]) unless @_;
+    Datamunge::Rosetta::call(2289, [$self, $_[0]]);
     return;
 }
 
@@ -37431,8 +38245,8 @@ p-value adjusted over the returned comparisons. (number).
 
 sub p_adjusted {
     my $self = shift;
-    return Datamunge::Rosetta::call(2234, [$self]) unless @_;
-    Datamunge::Rosetta::call(2235, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2290, [$self]) unless @_;
+    Datamunge::Rosetta::call(2291, [$self, $_[0]]);
     return;
 }
 
@@ -37465,7 +38279,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2261, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2317, 0, \@args);
     return $self;
 }
 
@@ -37480,8 +38294,8 @@ Non-seasonal AR order (p). (integer).
 
 sub p {
     my $self = shift;
-    return Datamunge::Rosetta::call(2237, [$self]) unless @_;
-    Datamunge::Rosetta::call(2238, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2293, [$self]) unless @_;
+    Datamunge::Rosetta::call(2294, [$self, $_[0]]);
     return;
 }
 
@@ -37496,8 +38310,8 @@ Non-seasonal differencing order (d). (integer).
 
 sub d {
     my $self = shift;
-    return Datamunge::Rosetta::call(2239, [$self]) unless @_;
-    Datamunge::Rosetta::call(2240, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2295, [$self]) unless @_;
+    Datamunge::Rosetta::call(2296, [$self, $_[0]]);
     return;
 }
 
@@ -37512,8 +38326,8 @@ Non-seasonal MA order (q). (integer).
 
 sub q {
     my $self = shift;
-    return Datamunge::Rosetta::call(2241, [$self]) unless @_;
-    Datamunge::Rosetta::call(2242, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2297, [$self]) unless @_;
+    Datamunge::Rosetta::call(2298, [$self, $_[0]]);
     return;
 }
 
@@ -37528,8 +38342,8 @@ Seasonal AR order (P). (integer).
 
 sub seasonal_p {
     my $self = shift;
-    return Datamunge::Rosetta::call(2243, [$self]) unless @_;
-    Datamunge::Rosetta::call(2244, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2299, [$self]) unless @_;
+    Datamunge::Rosetta::call(2300, [$self, $_[0]]);
     return;
 }
 
@@ -37544,8 +38358,8 @@ Seasonal differencing order (D). (integer).
 
 sub seasonal_d {
     my $self = shift;
-    return Datamunge::Rosetta::call(2245, [$self]) unless @_;
-    Datamunge::Rosetta::call(2246, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2301, [$self]) unless @_;
+    Datamunge::Rosetta::call(2302, [$self, $_[0]]);
     return;
 }
 
@@ -37560,8 +38374,8 @@ Seasonal MA order (Q). (integer).
 
 sub seasonal_q {
     my $self = shift;
-    return Datamunge::Rosetta::call(2247, [$self]) unless @_;
-    Datamunge::Rosetta::call(2248, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2303, [$self]) unless @_;
+    Datamunge::Rosetta::call(2304, [$self, $_[0]]);
     return;
 }
 
@@ -37576,8 +38390,8 @@ Seasonal period (s); must be nonzero when P, D, or Q is nonzero. (integer).
 
 sub seasonal_period {
     my $self = shift;
-    return Datamunge::Rosetta::call(2249, [$self]) unless @_;
-    Datamunge::Rosetta::call(2250, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2305, [$self]) unless @_;
+    Datamunge::Rosetta::call(2306, [$self, $_[0]]);
     return;
 }
 
@@ -37592,8 +38406,8 @@ Fit an intercept (mean of the fully-differenced series). Only meaningful when d 
 
 sub include_mean {
     my $self = shift;
-    return Datamunge::Rosetta::call(2251, [$self]) unless @_;
-    Datamunge::Rosetta::call(2252, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2307, [$self]) unless @_;
+    Datamunge::Rosetta::call(2308, [$self, $_[0]]);
     return;
 }
 
@@ -37608,8 +38422,8 @@ Population size of the differential-evolution optimizer. (integer).
 
 sub de_population_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(2253, [$self]) unless @_;
-    Datamunge::Rosetta::call(2254, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2309, [$self]) unless @_;
+    Datamunge::Rosetta::call(2310, [$self, $_[0]]);
     return;
 }
 
@@ -37624,8 +38438,8 @@ Maximum number of differential-evolution generations. (integer).
 
 sub de_max_generations {
     my $self = shift;
-    return Datamunge::Rosetta::call(2255, [$self]) unless @_;
-    Datamunge::Rosetta::call(2256, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2311, [$self]) unless @_;
+    Datamunge::Rosetta::call(2312, [$self, $_[0]]);
     return;
 }
 
@@ -37640,8 +38454,8 @@ Box constraint [-bound, bound] applied to every AR/MA coefficient during optimiz
 
 sub coefficient_bound {
     my $self = shift;
-    return Datamunge::Rosetta::call(2257, [$self]) unless @_;
-    Datamunge::Rosetta::call(2258, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2313, [$self]) unless @_;
+    Datamunge::Rosetta::call(2314, [$self, $_[0]]);
     return;
 }
 
@@ -37656,8 +38470,8 @@ Random seed for the differential-evolution optimizer. (integer).
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(2259, [$self]) unless @_;
-    Datamunge::Rosetta::call(2260, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2315, [$self]) unless @_;
+    Datamunge::Rosetta::call(2316, [$self, $_[0]]);
     return;
 }
 
@@ -37722,7 +38536,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2281, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2337, 0, \@args);
     return $self;
 }
 
@@ -37739,7 +38553,7 @@ Returns Datamunge::ArimaOptions: The stored ARIMAOptions.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(2262, [@_]);
+    return Datamunge::Rosetta::call(2318, [@_]);
 }
 
 =head2 ar_coefficients
@@ -37759,7 +38573,7 @@ Returns array reference of number: A vector of length p; the AR polynomial is
 =cut
 
 sub ar_coefficients {
-    return Datamunge::Rosetta::call(2263, [@_]);
+    return Datamunge::Rosetta::call(2319, [@_]);
 }
 
 =head2 ma_coefficients
@@ -37779,7 +38593,7 @@ Returns array reference of number: A vector of length q; the MA polynomial is
 =cut
 
 sub ma_coefficients {
-    return Datamunge::Rosetta::call(2264, [@_]);
+    return Datamunge::Rosetta::call(2320, [@_]);
 }
 
 =head2 seasonal_ar_coefficients
@@ -37799,7 +38613,7 @@ Returns array reference of number: A vector of length P; the polynomial is
 =cut
 
 sub seasonal_ar_coefficients {
-    return Datamunge::Rosetta::call(2265, [@_]);
+    return Datamunge::Rosetta::call(2321, [@_]);
 }
 
 =head2 seasonal_ma_coefficients
@@ -37819,7 +38633,7 @@ Returns array reference of number: A vector of length Q; the polynomial is
 =cut
 
 sub seasonal_ma_coefficients {
-    return Datamunge::Rosetta::call(2266, [@_]);
+    return Datamunge::Rosetta::call(2322, [@_]);
 }
 
 =head2 mean
@@ -37835,7 +38649,7 @@ Returns number: The mean, or 0 when no mean term was fit (include_mean is false,
 =cut
 
 sub mean {
-    return Datamunge::Rosetta::call(2267, [@_]);
+    return Datamunge::Rosetta::call(2323, [@_]);
 }
 
 =head2 observations
@@ -37851,7 +38665,7 @@ Returns integer: The number of observations passed to the constructor.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2268, [@_]);
+    return Datamunge::Rosetta::call(2324, [@_]);
 }
 
 =head2 n_used
@@ -37869,7 +38683,7 @@ Returns integer: The differenced series length minus
 =cut
 
 sub n_used {
-    return Datamunge::Rosetta::call(2269, [@_]);
+    return Datamunge::Rosetta::call(2325, [@_]);
 }
 
 =head2 sigma2
@@ -37885,7 +38699,7 @@ Returns number: The CSS residual sum of squares divided by n_used().
 =cut
 
 sub sigma2 {
-    return Datamunge::Rosetta::call(2270, [@_]);
+    return Datamunge::Rosetta::call(2326, [@_]);
 }
 
 =head2 log_likelihood
@@ -37903,7 +38717,7 @@ Returns number.
 =cut
 
 sub log_likelihood {
-    return Datamunge::Rosetta::call(2271, [@_]);
+    return Datamunge::Rosetta::call(2327, [@_]);
 }
 
 =head2 aic
@@ -37921,7 +38735,7 @@ Returns number.
 =cut
 
 sub aic {
-    return Datamunge::Rosetta::call(2272, [@_]);
+    return Datamunge::Rosetta::call(2328, [@_]);
 }
 
 =head2 bic
@@ -37939,7 +38753,7 @@ Returns number.
 =cut
 
 sub bic {
-    return Datamunge::Rosetta::call(2273, [@_]);
+    return Datamunge::Rosetta::call(2329, [@_]);
 }
 
 =head2 fitted_values
@@ -37958,7 +38772,7 @@ Returns array reference of number.
 =cut
 
 sub fitted_values {
-    return Datamunge::Rosetta::call(2274, [@_]);
+    return Datamunge::Rosetta::call(2330, [@_]);
 }
 
 =head2 residuals
@@ -37974,7 +38788,7 @@ Returns array reference of number.
 =cut
 
 sub residuals {
-    return Datamunge::Rosetta::call(2275, [@_]);
+    return Datamunge::Rosetta::call(2331, [@_]);
 }
 
 =head2 forecast
@@ -38000,7 +38814,7 @@ Returns array reference of number: A vector of length C<horizon> (empty when C<h
 =cut
 
 sub forecast {
-    return Datamunge::Rosetta::call(2276, [@_]);
+    return Datamunge::Rosetta::call(2332, [@_]);
 }
 
 =head2 expanded_ar_coefficients
@@ -38021,7 +38835,7 @@ Returns array reference of number: The
 =cut
 
 sub expanded_ar_coefficients {
-    return Datamunge::Rosetta::call(2277, [@_]);
+    return Datamunge::Rosetta::call(2333, [@_]);
 }
 
 =head2 expanded_ma_coefficients
@@ -38042,7 +38856,7 @@ Returns array reference of number: The
 =cut
 
 sub expanded_ma_coefficients {
-    return Datamunge::Rosetta::call(2278, [@_]);
+    return Datamunge::Rosetta::call(2334, [@_]);
 }
 
 =head2 psi_weights
@@ -38076,7 +38890,7 @@ Returns array reference of number.
 =cut
 
 sub psi_weights {
-    return Datamunge::Rosetta::call(2279, [@_]);
+    return Datamunge::Rosetta::call(2335, [@_]);
 }
 
 =head2 forecast_with_intervals
@@ -38104,7 +38918,7 @@ Returns array reference [array reference of number, array reference of number]: 
 =cut
 
 sub forecast_with_intervals {
-    return Datamunge::Rosetta::call(2280, [@_]);
+    return Datamunge::Rosetta::call(2336, [@_]);
 }
 
 package Datamunge::KendallTau;
@@ -38139,7 +38953,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2296, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2352, 0, \@args);
     return $self;
 }
 
@@ -38154,8 +38968,8 @@ Pairs ordered the same way by x and y. (integer).
 
 sub concordant {
     my $self = shift;
-    return Datamunge::Rosetta::call(2282, [$self]) unless @_;
-    Datamunge::Rosetta::call(2283, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2338, [$self]) unless @_;
+    Datamunge::Rosetta::call(2339, [$self, $_[0]]);
     return;
 }
 
@@ -38170,8 +38984,8 @@ Pairs ordered oppositely by x and y. (integer).
 
 sub discordant {
     my $self = shift;
-    return Datamunge::Rosetta::call(2284, [$self]) unless @_;
-    Datamunge::Rosetta::call(2285, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2340, [$self]) unless @_;
+    Datamunge::Rosetta::call(2341, [$self, $_[0]]);
     return;
 }
 
@@ -38186,8 +39000,8 @@ Pairs tied in x only. (integer).
 
 sub ties_x {
     my $self = shift;
-    return Datamunge::Rosetta::call(2286, [$self]) unless @_;
-    Datamunge::Rosetta::call(2287, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2342, [$self]) unless @_;
+    Datamunge::Rosetta::call(2343, [$self, $_[0]]);
     return;
 }
 
@@ -38202,8 +39016,8 @@ Pairs tied in y only. (integer).
 
 sub ties_y {
     my $self = shift;
-    return Datamunge::Rosetta::call(2288, [$self]) unless @_;
-    Datamunge::Rosetta::call(2289, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2344, [$self]) unless @_;
+    Datamunge::Rosetta::call(2345, [$self, $_[0]]);
     return;
 }
 
@@ -38218,8 +39032,8 @@ Pairs tied in both. (integer).
 
 sub ties_xy {
     my $self = shift;
-    return Datamunge::Rosetta::call(2290, [$self]) unless @_;
-    Datamunge::Rosetta::call(2291, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2346, [$self]) unless @_;
+    Datamunge::Rosetta::call(2347, [$self, $_[0]]);
     return;
 }
 
@@ -38234,8 +39048,8 @@ C<(C-D)/\binom n2> (number).
 
 sub tau_a {
     my $self = shift;
-    return Datamunge::Rosetta::call(2292, [$self]) unless @_;
-    Datamunge::Rosetta::call(2293, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2348, [$self]) unless @_;
+    Datamunge::Rosetta::call(2349, [$self, $_[0]]);
     return;
 }
 
@@ -38250,8 +39064,8 @@ The C++ field C<datamunge::stats::KendallTau::tau_b> (number).
 
 sub tau_b {
     my $self = shift;
-    return Datamunge::Rosetta::call(2294, [$self]) unless @_;
-    Datamunge::Rosetta::call(2295, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2350, [$self]) unless @_;
+    Datamunge::Rosetta::call(2351, [$self, $_[0]]);
     return;
 }
 
@@ -38279,7 +39093,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2317, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2373, 0, \@args);
     return $self;
 }
 
@@ -38294,8 +39108,8 @@ The C++ field C<datamunge::stats::ExponentialSmoothingOptions::trend> (Datamunge
 
 sub trend {
     my $self = shift;
-    return Datamunge::Rosetta::call(2297, [$self]) unless @_;
-    Datamunge::Rosetta::call(2298, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2353, [$self]) unless @_;
+    Datamunge::Rosetta::call(2354, [$self, $_[0]]);
     return;
 }
 
@@ -38310,8 +39124,8 @@ The C++ field C<datamunge::stats::ExponentialSmoothingOptions::seasonal> (Datamu
 
 sub seasonal {
     my $self = shift;
-    return Datamunge::Rosetta::call(2299, [$self]) unless @_;
-    Datamunge::Rosetta::call(2300, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2355, [$self]) unless @_;
+    Datamunge::Rosetta::call(2356, [$self, $_[0]]);
     return;
 }
 
@@ -38326,8 +39140,8 @@ The C++ field C<datamunge::stats::ExponentialSmoothingOptions::seasonal_period> 
 
 sub seasonal_period {
     my $self = shift;
-    return Datamunge::Rosetta::call(2301, [$self]) unless @_;
-    Datamunge::Rosetta::call(2302, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2357, [$self]) unless @_;
+    Datamunge::Rosetta::call(2358, [$self, $_[0]]);
     return;
 }
 
@@ -38342,8 +39156,8 @@ The C++ field C<datamunge::stats::ExponentialSmoothingOptions::alpha> (number).
 
 sub alpha {
     my $self = shift;
-    return Datamunge::Rosetta::call(2303, [$self]) unless @_;
-    Datamunge::Rosetta::call(2304, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2359, [$self]) unless @_;
+    Datamunge::Rosetta::call(2360, [$self, $_[0]]);
     return;
 }
 
@@ -38358,8 +39172,8 @@ The C++ field C<datamunge::stats::ExponentialSmoothingOptions::beta> (number).
 
 sub beta {
     my $self = shift;
-    return Datamunge::Rosetta::call(2305, [$self]) unless @_;
-    Datamunge::Rosetta::call(2306, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2361, [$self]) unless @_;
+    Datamunge::Rosetta::call(2362, [$self, $_[0]]);
     return;
 }
 
@@ -38374,8 +39188,8 @@ The C++ field C<datamunge::stats::ExponentialSmoothingOptions::gamma> (number).
 
 sub gamma {
     my $self = shift;
-    return Datamunge::Rosetta::call(2307, [$self]) unless @_;
-    Datamunge::Rosetta::call(2308, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2363, [$self]) unless @_;
+    Datamunge::Rosetta::call(2364, [$self, $_[0]]);
     return;
 }
 
@@ -38390,8 +39204,8 @@ The C++ field C<datamunge::stats::ExponentialSmoothingOptions::phi> (number).
 
 sub phi {
     my $self = shift;
-    return Datamunge::Rosetta::call(2309, [$self]) unless @_;
-    Datamunge::Rosetta::call(2310, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2365, [$self]) unless @_;
+    Datamunge::Rosetta::call(2366, [$self, $_[0]]);
     return;
 }
 
@@ -38406,8 +39220,8 @@ The C++ field C<datamunge::stats::ExponentialSmoothingOptions::de_population_siz
 
 sub de_population_size {
     my $self = shift;
-    return Datamunge::Rosetta::call(2311, [$self]) unless @_;
-    Datamunge::Rosetta::call(2312, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2367, [$self]) unless @_;
+    Datamunge::Rosetta::call(2368, [$self, $_[0]]);
     return;
 }
 
@@ -38422,8 +39236,8 @@ The C++ field C<datamunge::stats::ExponentialSmoothingOptions::de_max_generation
 
 sub de_max_generations {
     my $self = shift;
-    return Datamunge::Rosetta::call(2313, [$self]) unless @_;
-    Datamunge::Rosetta::call(2314, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2369, [$self]) unless @_;
+    Datamunge::Rosetta::call(2370, [$self, $_[0]]);
     return;
 }
 
@@ -38438,8 +39252,106 @@ The C++ field C<datamunge::stats::ExponentialSmoothingOptions::seed> (integer).
 
 sub seed {
     my $self = shift;
-    return Datamunge::Rosetta::call(2315, [$self]) unless @_;
-    Datamunge::Rosetta::call(2316, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2371, [$self]) unless @_;
+    Datamunge::Rosetta::call(2372, [$self, $_[0]]);
+    return;
+}
+
+package Datamunge::ExponentialSmoothingComponents;
+
+=head1 Datamunge::ExponentialSmoothingComponents
+
+Exponential smoothing (Holt-Winters family): simple exponential smoothing (no
+trend, no seasonality), Holt linear trend (with optional damping), and seasonal
+Holt-Winters (additive or multiplicative), unified under one class the way R's
+HoltWinters() and statsmodels' ExponentialSmoothing() are -- which components are
+active is controlled entirely by ExponentialSmoothingOptions::trend/seasonal.
+Smoothed states of an exponential smoothing fit after each observation.
+
+Wraps the C++ class C<datamunge::stats::ExponentialSmoothingComponents>.
+
+Initial level/trend/seasonal-index states are set once from a simple classical
+decomposition of the first one or two seasonal cycles and then held fixed; only
+the smoothing parameters (alpha, beta, gamma, phi) are fit, by minimizing
+one-step-ahead sum of squared errors with DifferentialEvolution.
+
+Entry t holds the state after observation t has been used: the level C<\ell_t>, the trend
+C<b_t> (0 without a trend) and the seasonal term C<s_t> updated at t, for the season of
+observation t (0 without seasonality; a ratio for multiplicative seasonality). Entries in
+the warm-up prefix that sets the initial states are NaN.
+
+B<Example>
+
+    const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6}, {.alpha = 0.5});
+    std::println("{:.4f}", fit.components().level.back()); // 5.0312
+
+Inherits from L<Datamunge::NativeObject|/Datamunge::NativeObject>.
+
+=cut
+
+our @ISA = ('Datamunge::NativeObject');
+
+=head2 new
+
+    Datamunge::ExponentialSmoothingComponents->new();
+
+Calls the C++ constructor C<datamunge::stats::ExponentialSmoothingComponents>.
+
+=cut
+
+sub new {
+    my $class = shift;
+    my $self = bless {}, ref($class) || $class;
+    my @args = @_;
+    Datamunge::Rosetta::construct($self, 2380, 0, \@args);
+    return $self;
+}
+
+=head2 level
+
+    my $value = $exponential_smoothing_components->level;
+    $exponential_smoothing_components->level($value);
+
+C<\ell_t> (array reference of number).
+
+=cut
+
+sub level {
+    my $self = shift;
+    return Datamunge::Rosetta::call(2374, [$self]) unless @_;
+    Datamunge::Rosetta::call(2375, [$self, $_[0]]);
+    return;
+}
+
+=head2 trend
+
+    my $value = $exponential_smoothing_components->trend;
+    $exponential_smoothing_components->trend($value);
+
+C<b_t> (array reference of number).
+
+=cut
+
+sub trend {
+    my $self = shift;
+    return Datamunge::Rosetta::call(2376, [$self]) unless @_;
+    Datamunge::Rosetta::call(2377, [$self, $_[0]]);
+    return;
+}
+
+=head2 season
+
+    my $value = $exponential_smoothing_components->season;
+    $exponential_smoothing_components->season($value);
+
+C<s_t> (array reference of number).
+
+=cut
+
+sub season {
+    my $self = shift;
+    return Datamunge::Rosetta::call(2378, [$self]) unless @_;
+    Datamunge::Rosetta::call(2379, [$self, $_[0]]);
     return;
 }
 
@@ -38447,18 +39359,7 @@ package Datamunge::ExponentialSmoothing;
 
 =head1 Datamunge::ExponentialSmoothing
 
-Exponential smoothing (Holt-Winters family): simple exponential smoothing (no
-trend, no seasonality), Holt linear trend (with optional damping), and seasonal
-Holt-Winters (additive or multiplicative), unified under one class the way R's
-HoltWinters() and statsmodels' ExponentialSmoothing() are -- which components are
-active is controlled entirely by ExponentialSmoothingOptions::trend/seasonal.
-
 Wraps the C++ class C<datamunge::stats::ExponentialSmoothing>.
-
-Initial level/trend/seasonal-index states are set once from a simple classical
-decomposition of the first one or two seasonal cycles and then held fixed; only
-the smoothing parameters (alpha, beta, gamma, phi) are fit, by minimizing
-one-step-ahead sum of squared errors with DifferentialEvolution.
 
 Inherits from L<Datamunge::NativeObject|/Datamunge::NativeObject>.
 
@@ -38490,7 +39391,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2332, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2397, 0, \@args);
     return $self;
 }
 
@@ -38505,7 +39406,7 @@ Returns Datamunge::ExponentialSmoothingOptions.
 =cut
 
 sub options {
-    return Datamunge::Rosetta::call(2318, [@_]);
+    return Datamunge::Rosetta::call(2381, [@_]);
 }
 
 =head2 alpha
@@ -38519,7 +39420,7 @@ Returns number.
 =cut
 
 sub alpha {
-    return Datamunge::Rosetta::call(2319, [@_]);
+    return Datamunge::Rosetta::call(2382, [@_]);
 }
 
 =head2 beta
@@ -38533,7 +39434,7 @@ Returns number.
 =cut
 
 sub beta {
-    return Datamunge::Rosetta::call(2320, [@_]);
+    return Datamunge::Rosetta::call(2383, [@_]);
 }
 
 =head2 gamma
@@ -38547,7 +39448,7 @@ Returns number.
 =cut
 
 sub gamma {
-    return Datamunge::Rosetta::call(2321, [@_]);
+    return Datamunge::Rosetta::call(2384, [@_]);
 }
 
 =head2 phi
@@ -38561,7 +39462,7 @@ Returns number.
 =cut
 
 sub phi {
-    return Datamunge::Rosetta::call(2322, [@_]);
+    return Datamunge::Rosetta::call(2385, [@_]);
 }
 
 =head2 observations
@@ -38575,7 +39476,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2323, [@_]);
+    return Datamunge::Rosetta::call(2386, [@_]);
 }
 
 =head2 sse
@@ -38589,7 +39490,7 @@ Returns number.
 =cut
 
 sub sse {
-    return Datamunge::Rosetta::call(2324, [@_]);
+    return Datamunge::Rosetta::call(2387, [@_]);
 }
 
 =head2 sigma2
@@ -38603,7 +39504,7 @@ Returns number.
 =cut
 
 sub sigma2 {
-    return Datamunge::Rosetta::call(2325, [@_]);
+    return Datamunge::Rosetta::call(2388, [@_]);
 }
 
 =head2 log_likelihood
@@ -38617,7 +39518,7 @@ Returns number.
 =cut
 
 sub log_likelihood {
-    return Datamunge::Rosetta::call(2326, [@_]);
+    return Datamunge::Rosetta::call(2389, [@_]);
 }
 
 =head2 aic
@@ -38631,7 +39532,7 @@ Returns number.
 =cut
 
 sub aic {
-    return Datamunge::Rosetta::call(2327, [@_]);
+    return Datamunge::Rosetta::call(2390, [@_]);
 }
 
 =head2 bic
@@ -38645,7 +39546,7 @@ Returns number.
 =cut
 
 sub bic {
-    return Datamunge::Rosetta::call(2328, [@_]);
+    return Datamunge::Rosetta::call(2391, [@_]);
 }
 
 =head2 fitted_values
@@ -38663,7 +39564,7 @@ Returns array reference of number.
 =cut
 
 sub fitted_values {
-    return Datamunge::Rosetta::call(2329, [@_]);
+    return Datamunge::Rosetta::call(2392, [@_]);
 }
 
 =head2 residuals
@@ -38677,7 +39578,7 @@ Returns array reference of number.
 =cut
 
 sub residuals {
-    return Datamunge::Rosetta::call(2330, [@_]);
+    return Datamunge::Rosetta::call(2393, [@_]);
 }
 
 =head2 forecast
@@ -38701,7 +39602,81 @@ Returns array reference of number.
 =cut
 
 sub forecast {
-    return Datamunge::Rosetta::call(2331, [@_]);
+    return Datamunge::Rosetta::call(2394, [@_]);
+}
+
+=head2 components
+
+    my $result = $exponential_smoothing->components();
+
+Smoothed level, trend and seasonal states after each observation.
+
+Calls the C++ method C<datamunge::stats::ExponentialSmoothing::components>.
+
+B<Example>
+
+    const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6}, {.alpha = 0.5});
+    std::println("{}", fit.components().level.size()); // 6
+
+Returns Datamunge::ExponentialSmoothingComponents: The states, aligned to the input series.
+
+=cut
+
+sub components {
+    return Datamunge::Rosetta::call(2395, [@_]);
+}
+
+=head2 forecast_standard_errors
+
+    my $result = $exponential_smoothing->forecast_standard_errors($horizon);
+
+Standard errors of the point forecasts for an additive model.
+
+Calls the C++ method C<datamunge::stats::ExponentialSmoothing::forecast_standard_errors>.
+
+Written in innovations state-space form, an additive model (no multiplicative season)
+has h-step forecast variance C<\sigma^2\{1+\sum_{j=1}^{h-1}c_j^2\}> with
+C<c_j=\alpha+\beta^*\phi_j+\gamma^*d_{j}>, where C<\beta^*=\alpha\beta> and
+C<\gamma^*=\gamma(1-\alpha)> convert this class's error-correction parameters,
+C<\phi_j=\sum_{i=1}^j\phi^i> (j without damping, 0 without a trend), and C<d_j> is 1
+when j is a multiple of the period (Hyndman et al. 2008, table 6.1, class 1).
+
+B<Example>
+
+    const dm::stats::ExponentialSmoothing fit({1, 3, 2, 4, 3, 5}, {.alpha = 0.5});
+    const auto se = fit.forecast_standard_errors(2);
+    std::println("{:.4f}", se[1] * se[1] / (se[0] * se[0])); // 1.2500
+
+B<References>
+
+=over 4
+
+=item *
+
+R. J. Hyndman, A. B. Koehler, J. K. Ord and R. D. Snyder (2008). *Forecasting with
+Exponential Smoothing: The State Space Approach*, chapter 6. Springer.
+doi:10.1007/978-3-540-71918-2
+
+=back
+
+Parameters:
+
+=over 4
+
+=item C<$horizon> (integer)
+
+Number of steps.
+
+=back
+
+Returns array reference of number: One standard error per step.
+
+Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): For multiplicative seasonality, which has no closed form.
+
+=cut
+
+sub forecast_standard_errors {
+    return Datamunge::Rosetta::call(2396, [@_]);
 }
 
 package Datamunge::ProportionDifferenceInterval;
@@ -38737,7 +39712,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2339, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2404, 0, \@args);
     return $self;
 }
 
@@ -38752,8 +39727,8 @@ Observed first proportion minus second proportion. (number).
 
 sub difference {
     my $self = shift;
-    return Datamunge::Rosetta::call(2333, [$self]) unless @_;
-    Datamunge::Rosetta::call(2334, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2398, [$self]) unless @_;
+    Datamunge::Rosetta::call(2399, [$self, $_[0]]);
     return;
 }
 
@@ -38768,8 +39743,8 @@ Lower Newcombe confidence bound. (number).
 
 sub lower {
     my $self = shift;
-    return Datamunge::Rosetta::call(2335, [$self]) unless @_;
-    Datamunge::Rosetta::call(2336, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2400, [$self]) unless @_;
+    Datamunge::Rosetta::call(2401, [$self, $_[0]]);
     return;
 }
 
@@ -38784,8 +39759,8 @@ Upper Newcombe confidence bound. (number).
 
 sub upper {
     my $self = shift;
-    return Datamunge::Rosetta::call(2337, [$self]) unless @_;
-    Datamunge::Rosetta::call(2338, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2402, [$self]) unless @_;
+    Datamunge::Rosetta::call(2403, [$self, $_[0]]);
     return;
 }
 
@@ -38832,7 +39807,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2346, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2411, 0, \@args);
     return $self;
 }
 
@@ -38847,8 +39822,8 @@ First observed proportion divided by the second, absent for two zero counts. (nu
 
 sub estimate {
     my $self = shift;
-    return Datamunge::Rosetta::call(2340, [$self]) unless @_;
-    Datamunge::Rosetta::call(2341, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2405, [$self]) unless @_;
+    Datamunge::Rosetta::call(2406, [$self, $_[0]]);
     return;
 }
 
@@ -38863,8 +39838,8 @@ Lower score bound, zero when the first count is zero. (number).
 
 sub lower {
     my $self = shift;
-    return Datamunge::Rosetta::call(2342, [$self]) unless @_;
-    Datamunge::Rosetta::call(2343, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2407, [$self]) unless @_;
+    Datamunge::Rosetta::call(2408, [$self, $_[0]]);
     return;
 }
 
@@ -38879,8 +39854,8 @@ Upper score bound, positive infinity when the second count is zero. (number).
 
 sub upper {
     my $self = shift;
-    return Datamunge::Rosetta::call(2344, [$self]) unless @_;
-    Datamunge::Rosetta::call(2345, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2409, [$self]) unless @_;
+    Datamunge::Rosetta::call(2410, [$self, $_[0]]);
     return;
 }
 
@@ -38917,7 +39892,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2353, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2418, 0, \@args);
     return $self;
 }
 
@@ -38932,8 +39907,8 @@ Observed rate or ratio, absent for a ratio of two zero rates. (number or undef).
 
 sub estimate {
     my $self = shift;
-    return Datamunge::Rosetta::call(2347, [$self]) unless @_;
-    Datamunge::Rosetta::call(2348, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2412, [$self]) unless @_;
+    Datamunge::Rosetta::call(2413, [$self, $_[0]]);
     return;
 }
 
@@ -38948,8 +39923,8 @@ Lower exact confidence bound. (number).
 
 sub lower {
     my $self = shift;
-    return Datamunge::Rosetta::call(2349, [$self]) unless @_;
-    Datamunge::Rosetta::call(2350, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2414, [$self]) unless @_;
+    Datamunge::Rosetta::call(2415, [$self, $_[0]]);
     return;
 }
 
@@ -38964,8 +39939,8 @@ Upper exact confidence bound, possibly positive infinity. (number).
 
 sub upper {
     my $self = shift;
-    return Datamunge::Rosetta::call(2351, [$self]) unless @_;
-    Datamunge::Rosetta::call(2352, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(2416, [$self]) unless @_;
+    Datamunge::Rosetta::call(2417, [$self, $_[0]]);
     return;
 }
 
@@ -39055,7 +40030,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2354, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2419, 0, \@args);
     return $self;
 }
 
@@ -39121,7 +40096,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2364, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2429, 0, \@args);
     return $self;
 }
 
@@ -39147,7 +40122,7 @@ Returns array reference.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(2355, [@_]);
+    return Datamunge::Rosetta::call(2420, [@_]);
 }
 
 =head2 coefficients
@@ -39161,7 +40136,7 @@ Returns array reference.
 =cut
 
 sub coefficients {
-    return Datamunge::Rosetta::call(2356, [@_]);
+    return Datamunge::Rosetta::call(2421, [@_]);
 }
 
 =head2 fitted
@@ -39175,7 +40150,7 @@ Returns array reference.
 =cut
 
 sub fitted {
-    return Datamunge::Rosetta::call(2357, [@_]);
+    return Datamunge::Rosetta::call(2422, [@_]);
 }
 
 =head2 residuals
@@ -39189,7 +40164,7 @@ Returns array reference.
 =cut
 
 sub residuals {
-    return Datamunge::Rosetta::call(2358, [@_]);
+    return Datamunge::Rosetta::call(2423, [@_]);
 }
 
 =head2 r_squared
@@ -39203,7 +40178,7 @@ Returns number.
 =cut
 
 sub r_squared {
-    return Datamunge::Rosetta::call(2359, [@_]);
+    return Datamunge::Rosetta::call(2424, [@_]);
 }
 
 =head2 basis_size
@@ -39217,7 +40192,7 @@ Returns integer.
 =cut
 
 sub basis_size {
-    return Datamunge::Rosetta::call(2360, [@_]);
+    return Datamunge::Rosetta::call(2425, [@_]);
 }
 
 =head2 degree
@@ -39231,7 +40206,7 @@ Returns integer.
 =cut
 
 sub degree {
-    return Datamunge::Rosetta::call(2361, [@_]);
+    return Datamunge::Rosetta::call(2426, [@_]);
 }
 
 =head2 knots
@@ -39247,7 +40222,7 @@ Returns array reference.
 =cut
 
 sub knots {
-    return Datamunge::Rosetta::call(2362, [@_]);
+    return Datamunge::Rosetta::call(2427, [@_]);
 }
 
 =head2 domain
@@ -39263,7 +40238,7 @@ Returns array reference [number, number].
 =cut
 
 sub domain {
-    return Datamunge::Rosetta::call(2363, [@_]);
+    return Datamunge::Rosetta::call(2428, [@_]);
 }
 
 package Datamunge::PSplineRegression;
@@ -39419,7 +40394,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2379, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2444, 0, \@args);
     return $self;
 }
 
@@ -39456,7 +40431,7 @@ See also: C<basis_matrix()>, C<domain()>.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(2365, [@_]);
+    return Datamunge::Rosetta::call(2430, [@_]);
 }
 
 =head2 coefficients
@@ -39472,7 +40447,7 @@ Returns array reference: Owned K-vector.
 =cut
 
 sub coefficients {
-    return Datamunge::Rosetta::call(2366, [@_]);
+    return Datamunge::Rosetta::call(2431, [@_]);
 }
 
 =head2 fitted
@@ -39488,7 +40463,7 @@ Returns array reference: Owned n-vector in training order.
 =cut
 
 sub fitted {
-    return Datamunge::Rosetta::call(2367, [@_]);
+    return Datamunge::Rosetta::call(2432, [@_]);
 }
 
 =head2 residuals
@@ -39504,7 +40479,7 @@ Returns array reference: Owned n-vector in training order.
 =cut
 
 sub residuals {
-    return Datamunge::Rosetta::call(2368, [@_]);
+    return Datamunge::Rosetta::call(2433, [@_]);
 }
 
 =head2 r_squared
@@ -39520,7 +40495,7 @@ Returns number: Scalar R squared.
 =cut
 
 sub r_squared {
-    return Datamunge::Rosetta::call(2369, [@_]);
+    return Datamunge::Rosetta::call(2434, [@_]);
 }
 
 =head2 lambda
@@ -39536,7 +40511,7 @@ Returns number: Finite nonnegative multiplier used in the fit.
 =cut
 
 sub lambda {
-    return Datamunge::Rosetta::call(2370, [@_]);
+    return Datamunge::Rosetta::call(2435, [@_]);
 }
 
 =head2 penalty_order
@@ -39552,7 +40527,7 @@ Returns integer: Positive difference order, independent of spline degree.
 =cut
 
 sub penalty_order {
-    return Datamunge::Rosetta::call(2371, [@_]);
+    return Datamunge::Rosetta::call(2436, [@_]);
 }
 
 =head2 effective_df
@@ -39568,7 +40543,7 @@ Returns number: Fixed-lambda smoother trace, the sum of training leverages.
 =cut
 
 sub effective_df {
-    return Datamunge::Rosetta::call(2372, [@_]);
+    return Datamunge::Rosetta::call(2437, [@_]);
 }
 
 =head2 gcv
@@ -39586,7 +40561,7 @@ See also: C<fda::PSplineFitResult::gcv()>, L<Datamunge::PSplineRegression|/Datam
 =cut
 
 sub gcv {
-    return Datamunge::Rosetta::call(2373, [@_]);
+    return Datamunge::Rosetta::call(2438, [@_]);
 }
 
 =head2 basis_size
@@ -39602,7 +40577,7 @@ Returns integer: Basis dimension K.
 =cut
 
 sub basis_size {
-    return Datamunge::Rosetta::call(2374, [@_]);
+    return Datamunge::Rosetta::call(2439, [@_]);
 }
 
 =head2 degree
@@ -39618,7 +40593,7 @@ Returns integer: Degree p, independent of penalty order.
 =cut
 
 sub degree {
-    return Datamunge::Rosetta::call(2375, [@_]);
+    return Datamunge::Rosetta::call(2440, [@_]);
 }
 
 =head2 knots
@@ -39634,7 +40609,7 @@ Returns array reference: Owned sequence of K+degree+1 knots.
 =cut
 
 sub knots {
-    return Datamunge::Rosetta::call(2376, [@_]);
+    return Datamunge::Rosetta::call(2441, [@_]);
 }
 
 =head2 domain
@@ -39650,7 +40625,7 @@ Returns array reference [number, number]: Closed interval endpoints (minimum,max
 =cut
 
 sub domain {
-    return Datamunge::Rosetta::call(2377, [@_]);
+    return Datamunge::Rosetta::call(2442, [@_]);
 }
 
 =head2 coefficient_differences
@@ -39673,7 +40648,7 @@ See also: C<summary()>, C<fda::pspline_difference_matrix()>.
 =cut
 
 sub coefficient_differences {
-    return Datamunge::Rosetta::call(2378, [@_]);
+    return Datamunge::Rosetta::call(2443, [@_]);
 }
 
 package Datamunge::DataFrame;
@@ -39743,7 +40718,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2438, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2503, 0, \@args);
     return $self;
 }
 
@@ -39763,7 +40738,7 @@ Returns Datamunge::DataFrame or undef.
 
 sub empty {
     shift;
-    return Datamunge::Rosetta::call(2380, [@_]);
+    return Datamunge::Rosetta::call(2445, [@_]);
 }
 
 =head2 nrows
@@ -39777,7 +40752,7 @@ Returns integer.
 =cut
 
 sub nrows {
-    return Datamunge::Rosetta::call(2381, [@_]);
+    return Datamunge::Rosetta::call(2446, [@_]);
 }
 
 =head2 ncols
@@ -39791,7 +40766,7 @@ Returns integer.
 =cut
 
 sub ncols {
-    return Datamunge::Rosetta::call(2382, [@_]);
+    return Datamunge::Rosetta::call(2447, [@_]);
 }
 
 =head2 shape
@@ -39805,7 +40780,7 @@ Returns array reference of integer.
 =cut
 
 sub shape {
-    return Datamunge::Rosetta::call(2383, [@_]);
+    return Datamunge::Rosetta::call(2448, [@_]);
 }
 
 =head2 columns
@@ -39819,7 +40794,7 @@ Returns array reference of string.
 =cut
 
 sub columns {
-    return Datamunge::Rosetta::call(2384, [@_]);
+    return Datamunge::Rosetta::call(2449, [@_]);
 }
 
 =head2 add_numeric_column
@@ -39845,7 +40820,7 @@ Parameters:
 =cut
 
 sub add_numeric_column {
-    return Datamunge::Rosetta::call(2385, [@_]);
+    return Datamunge::Rosetta::call(2450, [@_]);
 }
 
 =head2 add_string_column
@@ -39871,7 +40846,7 @@ Parameters:
 =cut
 
 sub add_string_column {
-    return Datamunge::Rosetta::call(2386, [@_]);
+    return Datamunge::Rosetta::call(2451, [@_]);
 }
 
 =head2 add_string_column_encoded
@@ -39897,7 +40872,7 @@ Parameters:
 =cut
 
 sub add_string_column_encoded {
-    return Datamunge::Rosetta::call(2387, [@_]);
+    return Datamunge::Rosetta::call(2452, [@_]);
 }
 
 =head2 fill_null_numeric
@@ -39919,7 +40894,7 @@ Parameters:
 =cut
 
 sub fill_null_numeric {
-    return Datamunge::Rosetta::call(2388, [@_]);
+    return Datamunge::Rosetta::call(2453, [@_]);
 }
 
 =head2 fill_null_string
@@ -39941,7 +40916,7 @@ Parameters:
 =cut
 
 sub fill_null_string {
-    return Datamunge::Rosetta::call(2389, [@_]);
+    return Datamunge::Rosetta::call(2454, [@_]);
 }
 
 =head2 mutate_numeric
@@ -39972,7 +40947,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub mutate_numeric {
-    return Datamunge::Rosetta::call(2390, [@_]);
+    return Datamunge::Rosetta::call(2455, [@_]);
 }
 
 =head2 mutate_string
@@ -40000,7 +40975,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub mutate_string {
-    return Datamunge::Rosetta::call(2391, [@_]);
+    return Datamunge::Rosetta::call(2456, [@_]);
 }
 
 =head2 mutate_string_encoded
@@ -40028,7 +41003,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub mutate_string_encoded {
-    return Datamunge::Rosetta::call(2392, [@_]);
+    return Datamunge::Rosetta::call(2457, [@_]);
 }
 
 =head2 rename
@@ -40054,7 +41029,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub rename {
-    return Datamunge::Rosetta::call(2393, [@_]);
+    return Datamunge::Rosetta::call(2458, [@_]);
 }
 
 =head2 select
@@ -40076,7 +41051,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub select {
-    return Datamunge::Rosetta::call(2394, [@_]);
+    return Datamunge::Rosetta::call(2459, [@_]);
 }
 
 =head2 select_encoded
@@ -40098,7 +41073,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub select_encoded {
-    return Datamunge::Rosetta::call(2395, [@_]);
+    return Datamunge::Rosetta::call(2460, [@_]);
 }
 
 =head2 relocate
@@ -40127,7 +41102,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub relocate {
-    return Datamunge::Rosetta::call(2396, [@_]);
+    return Datamunge::Rosetta::call(2461, [@_]);
 }
 
 =head2 relocate_encoded
@@ -40153,7 +41128,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub relocate_encoded {
-    return Datamunge::Rosetta::call(2397, [@_]);
+    return Datamunge::Rosetta::call(2462, [@_]);
 }
 
 =head2 sort_by
@@ -40179,7 +41154,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub sort_by {
-    return Datamunge::Rosetta::call(2398, [@_]);
+    return Datamunge::Rosetta::call(2463, [@_]);
 }
 
 =head2 arrange
@@ -40208,7 +41183,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub arrange {
-    return Datamunge::Rosetta::call(2399, [@_]);
+    return Datamunge::Rosetta::call(2464, [@_]);
 }
 
 =head2 arrange_encoded
@@ -40234,7 +41209,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub arrange_encoded {
-    return Datamunge::Rosetta::call(2400, [@_]);
+    return Datamunge::Rosetta::call(2465, [@_]);
 }
 
 =head2 drop_duplicates
@@ -40258,7 +41233,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub drop_duplicates {
-    return Datamunge::Rosetta::call(2401, [@_]);
+    return Datamunge::Rosetta::call(2466, [@_]);
 }
 
 =head2 drop_duplicates_encoded
@@ -40280,7 +41255,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub drop_duplicates_encoded {
-    return Datamunge::Rosetta::call(2402, [@_]);
+    return Datamunge::Rosetta::call(2467, [@_]);
 }
 
 =head2 distinct
@@ -40306,7 +41281,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub distinct {
-    return Datamunge::Rosetta::call(2403, [@_]);
+    return Datamunge::Rosetta::call(2468, [@_]);
 }
 
 =head2 distinct_encoded
@@ -40328,7 +41303,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub distinct_encoded {
-    return Datamunge::Rosetta::call(2404, [@_]);
+    return Datamunge::Rosetta::call(2469, [@_]);
 }
 
 =head2 pull_numeric
@@ -40354,7 +41329,7 @@ Returns array reference of number.
 =cut
 
 sub pull_numeric {
-    return Datamunge::Rosetta::call(2405, [@_]);
+    return Datamunge::Rosetta::call(2470, [@_]);
 }
 
 =head2 pull_numeric_valid
@@ -40376,7 +41351,7 @@ Returns array reference of integer.
 =cut
 
 sub pull_numeric_valid {
-    return Datamunge::Rosetta::call(2406, [@_]);
+    return Datamunge::Rosetta::call(2471, [@_]);
 }
 
 =head2 pull_string
@@ -40398,7 +41373,7 @@ Returns array reference of string.
 =cut
 
 sub pull_string {
-    return Datamunge::Rosetta::call(2407, [@_]);
+    return Datamunge::Rosetta::call(2472, [@_]);
 }
 
 =head2 pull_string_valid
@@ -40420,7 +41395,7 @@ Returns array reference of integer.
 =cut
 
 sub pull_string_valid {
-    return Datamunge::Rosetta::call(2408, [@_]);
+    return Datamunge::Rosetta::call(2473, [@_]);
 }
 
 =head2 n_distinct
@@ -40445,7 +41420,7 @@ Returns integer.
 =cut
 
 sub n_distinct {
-    return Datamunge::Rosetta::call(2409, [@_]);
+    return Datamunge::Rosetta::call(2474, [@_]);
 }
 
 =head2 group_by_sum
@@ -40469,7 +41444,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub group_by_sum {
-    return Datamunge::Rosetta::call(2410, [@_]);
+    return Datamunge::Rosetta::call(2475, [@_]);
 }
 
 =head2 group_by_sum_encoded
@@ -40493,7 +41468,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub group_by_sum_encoded {
-    return Datamunge::Rosetta::call(2411, [@_]);
+    return Datamunge::Rosetta::call(2476, [@_]);
 }
 
 =head2 count
@@ -40521,7 +41496,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub count {
-    return Datamunge::Rosetta::call(2412, [@_]);
+    return Datamunge::Rosetta::call(2477, [@_]);
 }
 
 =head2 count_encoded
@@ -40547,7 +41522,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub count_encoded {
-    return Datamunge::Rosetta::call(2413, [@_]);
+    return Datamunge::Rosetta::call(2478, [@_]);
 }
 
 =head2 summarise
@@ -40582,7 +41557,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub summarise {
-    return Datamunge::Rosetta::call(2414, [@_]);
+    return Datamunge::Rosetta::call(2479, [@_]);
 }
 
 =head2 summarise_encoded
@@ -40610,7 +41585,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub summarise_encoded {
-    return Datamunge::Rosetta::call(2415, [@_]);
+    return Datamunge::Rosetta::call(2480, [@_]);
 }
 
 =head2 pivot_longer
@@ -40641,7 +41616,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub pivot_longer {
-    return Datamunge::Rosetta::call(2416, [@_]);
+    return Datamunge::Rosetta::call(2481, [@_]);
 }
 
 =head2 pivot_longer_encoded
@@ -40669,7 +41644,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub pivot_longer_encoded {
-    return Datamunge::Rosetta::call(2417, [@_]);
+    return Datamunge::Rosetta::call(2482, [@_]);
 }
 
 =head2 pivot_wider
@@ -40701,7 +41676,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub pivot_wider {
-    return Datamunge::Rosetta::call(2418, [@_]);
+    return Datamunge::Rosetta::call(2483, [@_]);
 }
 
 =head2 pivot_wider_encoded
@@ -40727,7 +41702,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub pivot_wider_encoded {
-    return Datamunge::Rosetta::call(2419, [@_]);
+    return Datamunge::Rosetta::call(2484, [@_]);
 }
 
 =head2 bind_rows
@@ -40752,7 +41727,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub bind_rows {
-    return Datamunge::Rosetta::call(2420, [@_]);
+    return Datamunge::Rosetta::call(2485, [@_]);
 }
 
 =head2 bind_cols
@@ -40777,7 +41752,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub bind_cols {
-    return Datamunge::Rosetta::call(2421, [@_]);
+    return Datamunge::Rosetta::call(2486, [@_]);
 }
 
 =head2 join
@@ -40813,7 +41788,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub join {
-    return Datamunge::Rosetta::call(2422, [@_]);
+    return Datamunge::Rosetta::call(2487, [@_]);
 }
 
 =head2 numeric_count
@@ -40835,7 +41810,7 @@ Returns integer.
 =cut
 
 sub numeric_count {
-    return Datamunge::Rosetta::call(2423, [@_]);
+    return Datamunge::Rosetta::call(2488, [@_]);
 }
 
 =head2 numeric_null_count
@@ -40857,7 +41832,7 @@ Returns integer.
 =cut
 
 sub numeric_null_count {
-    return Datamunge::Rosetta::call(2424, [@_]);
+    return Datamunge::Rosetta::call(2489, [@_]);
 }
 
 =head2 numeric_sum
@@ -40879,7 +41854,7 @@ Returns number.
 =cut
 
 sub numeric_sum {
-    return Datamunge::Rosetta::call(2425, [@_]);
+    return Datamunge::Rosetta::call(2490, [@_]);
 }
 
 =head2 numeric_mean
@@ -40901,7 +41876,7 @@ Returns number.
 =cut
 
 sub numeric_mean {
-    return Datamunge::Rosetta::call(2426, [@_]);
+    return Datamunge::Rosetta::call(2491, [@_]);
 }
 
 =head2 numeric_min
@@ -40923,7 +41898,7 @@ Returns number.
 =cut
 
 sub numeric_min {
-    return Datamunge::Rosetta::call(2427, [@_]);
+    return Datamunge::Rosetta::call(2492, [@_]);
 }
 
 =head2 numeric_max
@@ -40945,7 +41920,7 @@ Returns number.
 =cut
 
 sub numeric_max {
-    return Datamunge::Rosetta::call(2428, [@_]);
+    return Datamunge::Rosetta::call(2493, [@_]);
 }
 
 =head2 to_string
@@ -40969,7 +41944,7 @@ Returns string.
 =cut
 
 sub to_string {
-    return Datamunge::Rosetta::call(2429, [@_]);
+    return Datamunge::Rosetta::call(2494, [@_]);
 }
 
 =head2 to_md
@@ -40996,7 +41971,7 @@ Returns string.
 =cut
 
 sub to_md {
-    return Datamunge::Rosetta::call(2430, [@_]);
+    return Datamunge::Rosetta::call(2495, [@_]);
 }
 
 =head2 is_numeric_column
@@ -41020,7 +41995,7 @@ Returns boolean.
 =cut
 
 sub is_numeric_column {
-    return Datamunge::Rosetta::call(2431, [@_]);
+    return Datamunge::Rosetta::call(2496, [@_]);
 }
 
 =head2 is_null
@@ -41044,7 +42019,7 @@ Returns boolean.
 =cut
 
 sub is_null {
-    return Datamunge::Rosetta::call(2432, [@_]);
+    return Datamunge::Rosetta::call(2497, [@_]);
 }
 
 =head2 numeric_at
@@ -41070,7 +42045,7 @@ Returns number.
 =cut
 
 sub numeric_at {
-    return Datamunge::Rosetta::call(2433, [@_]);
+    return Datamunge::Rosetta::call(2498, [@_]);
 }
 
 =head2 string_at
@@ -41096,7 +42071,7 @@ Returns string.
 =cut
 
 sub string_at {
-    return Datamunge::Rosetta::call(2434, [@_]);
+    return Datamunge::Rosetta::call(2499, [@_]);
 }
 
 =head2 read_csv
@@ -41131,7 +42106,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): if the file c
 
 sub read_csv {
     shift;
-    return Datamunge::Rosetta::call(2435, [@_]);
+    return Datamunge::Rosetta::call(2500, [@_]);
 }
 
 =head2 parse_csv
@@ -41162,7 +42137,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): if the text i
 
 sub parse_csv {
     shift;
-    return Datamunge::Rosetta::call(2436, [@_]);
+    return Datamunge::Rosetta::call(2501, [@_]);
 }
 
 =head2 from_image_batch
@@ -41188,7 +42163,7 @@ Returns Datamunge::DataFrame or undef.
 
 sub from_image_batch {
     shift;
-    return Datamunge::Rosetta::call(2437, [@_]);
+    return Datamunge::Rosetta::call(2502, [@_]);
 }
 
 package Datamunge::CsvReader;
@@ -41254,7 +42229,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2446, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2511, 0, \@args);
     return $self;
 }
 
@@ -41271,7 +42246,7 @@ Returns boolean.
 =cut
 
 sub has_next {
-    return Datamunge::Rosetta::call(2439, [@_]);
+    return Datamunge::Rosetta::call(2504, [@_]);
 }
 
 =head2 next
@@ -41289,7 +42264,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): when no ro
 =cut
 
 sub next {
-    return Datamunge::Rosetta::call(2440, [@_]);
+    return Datamunge::Rosetta::call(2505, [@_]);
 }
 
 =head2 reset
@@ -41303,7 +42278,7 @@ Calls the C++ method C<datamunge::CsvReader::reset>.
 =cut
 
 sub reset {
-    return Datamunge::Rosetta::call(2441, [@_]);
+    return Datamunge::Rosetta::call(2506, [@_]);
 }
 
 =head2 batch_size
@@ -41319,7 +42294,7 @@ Returns integer.
 =cut
 
 sub batch_size {
-    return Datamunge::Rosetta::call(2442, [@_]);
+    return Datamunge::Rosetta::call(2507, [@_]);
 }
 
 =head2 set_batch_size
@@ -41343,7 +42318,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): i
 =cut
 
 sub set_batch_size {
-    return Datamunge::Rosetta::call(2443, [@_]);
+    return Datamunge::Rosetta::call(2508, [@_]);
 }
 
 =head2 column_names
@@ -41359,7 +42334,7 @@ Returns array reference of string.
 =cut
 
 sub column_names {
-    return Datamunge::Rosetta::call(2444, [@_]);
+    return Datamunge::Rosetta::call(2509, [@_]);
 }
 
 =head2 rows_read
@@ -41375,7 +42350,7 @@ Returns number.
 =cut
 
 sub rows_read {
-    return Datamunge::Rosetta::call(2445, [@_]);
+    return Datamunge::Rosetta::call(2510, [@_]);
 }
 
 package Datamunge::ShapeLayer;
@@ -41427,7 +42402,7 @@ Returns Datamunge::ShapeLayer or undef.
 
 sub read {
     shift;
-    return Datamunge::Rosetta::call(2447, [@_]);
+    return Datamunge::Rosetta::call(2512, [@_]);
 }
 
 =head2 size
@@ -41441,7 +42416,7 @@ Returns integer.
 =cut
 
 sub size {
-    return Datamunge::Rosetta::call(2448, [@_]);
+    return Datamunge::Rosetta::call(2513, [@_]);
 }
 
 =head2 shape_type
@@ -41457,7 +42432,7 @@ Returns string.
 =cut
 
 sub shape_type {
-    return Datamunge::Rosetta::call(2449, [@_]);
+    return Datamunge::Rosetta::call(2514, [@_]);
 }
 
 =head2 bounds
@@ -41473,7 +42448,7 @@ Returns array reference of number.
 =cut
 
 sub bounds {
-    return Datamunge::Rosetta::call(2450, [@_]);
+    return Datamunge::Rosetta::call(2515, [@_]);
 }
 
 =head2 attributes
@@ -41487,7 +42462,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub attributes {
-    return Datamunge::Rosetta::call(2451, [@_]);
+    return Datamunge::Rosetta::call(2516, [@_]);
 }
 
 =head2 shape_kind
@@ -41509,7 +42484,7 @@ Returns string.
 =cut
 
 sub shape_kind {
-    return Datamunge::Rosetta::call(2452, [@_]);
+    return Datamunge::Rosetta::call(2517, [@_]);
 }
 
 =head2 num_parts
@@ -41534,7 +42509,7 @@ Returns integer.
 =cut
 
 sub num_parts {
-    return Datamunge::Rosetta::call(2453, [@_]);
+    return Datamunge::Rosetta::call(2518, [@_]);
 }
 
 =head2 part_x
@@ -41558,7 +42533,7 @@ Returns array reference of number.
 =cut
 
 sub part_x {
-    return Datamunge::Rosetta::call(2454, [@_]);
+    return Datamunge::Rosetta::call(2519, [@_]);
 }
 
 =head2 part_y
@@ -41582,7 +42557,7 @@ Returns array reference of number.
 =cut
 
 sub part_y {
-    return Datamunge::Rosetta::call(2455, [@_]);
+    return Datamunge::Rosetta::call(2520, [@_]);
 }
 
 =head2 point_x
@@ -41606,7 +42581,7 @@ Returns array reference of number.
 =cut
 
 sub point_x {
-    return Datamunge::Rosetta::call(2456, [@_]);
+    return Datamunge::Rosetta::call(2521, [@_]);
 }
 
 =head2 point_y
@@ -41628,7 +42603,7 @@ Returns array reference of number.
 =cut
 
 sub point_y {
-    return Datamunge::Rosetta::call(2457, [@_]);
+    return Datamunge::Rosetta::call(2522, [@_]);
 }
 
 =head2 plot
@@ -41658,7 +42633,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot {
-    return Datamunge::Rosetta::call(2458, [@_]);
+    return Datamunge::Rosetta::call(2523, [@_]);
 }
 
 package Datamunge::GgPlot;
@@ -41709,7 +42684,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2490, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2555, 0, \@args);
     return $self;
 }
 
@@ -41736,7 +42711,7 @@ Returns Datamunge::GgPlot.
 =cut
 
 sub geom_point {
-    return Datamunge::Rosetta::call(2459, [@_]);
+    return Datamunge::Rosetta::call(2524, [@_]);
 }
 
 =head2 geom_line
@@ -41762,7 +42737,7 @@ Returns Datamunge::GgPlot.
 =cut
 
 sub geom_line {
-    return Datamunge::Rosetta::call(2460, [@_]);
+    return Datamunge::Rosetta::call(2525, [@_]);
 }
 
 =head2 geom_bar
@@ -41786,7 +42761,7 @@ Returns Datamunge::GgPlot.
 =cut
 
 sub geom_bar {
-    return Datamunge::Rosetta::call(2461, [@_]);
+    return Datamunge::Rosetta::call(2526, [@_]);
 }
 
 =head2 geom_col
@@ -41810,7 +42785,7 @@ Returns Datamunge::GgPlot.
 =cut
 
 sub geom_col {
-    return Datamunge::Rosetta::call(2462, [@_]);
+    return Datamunge::Rosetta::call(2527, [@_]);
 }
 
 =head2 geom_histogram
@@ -41836,7 +42811,7 @@ Returns Datamunge::GgPlot.
 =cut
 
 sub geom_histogram {
-    return Datamunge::Rosetta::call(2463, [@_]);
+    return Datamunge::Rosetta::call(2528, [@_]);
 }
 
 =head2 geom_boxplot
@@ -41860,7 +42835,7 @@ Returns Datamunge::GgPlot.
 =cut
 
 sub geom_boxplot {
-    return Datamunge::Rosetta::call(2464, [@_]);
+    return Datamunge::Rosetta::call(2529, [@_]);
 }
 
 =head2 geom_smooth
@@ -41884,7 +42859,7 @@ Returns Datamunge::GgPlot.
 =cut
 
 sub geom_smooth {
-    return Datamunge::Rosetta::call(2465, [@_]);
+    return Datamunge::Rosetta::call(2530, [@_]);
 }
 
 =head2 geom_area
@@ -41908,7 +42883,7 @@ Returns Datamunge::GgPlot.
 =cut
 
 sub geom_area {
-    return Datamunge::Rosetta::call(2466, [@_]);
+    return Datamunge::Rosetta::call(2531, [@_]);
 }
 
 =head2 geom_ribbon
@@ -41936,7 +42911,7 @@ Returns Datamunge::GgPlot.
 =cut
 
 sub geom_ribbon {
-    return Datamunge::Rosetta::call(2467, [@_]);
+    return Datamunge::Rosetta::call(2532, [@_]);
 }
 
 =head2 geom_density
@@ -41960,7 +42935,7 @@ Returns Datamunge::GgPlot.
 =cut
 
 sub geom_density {
-    return Datamunge::Rosetta::call(2468, [@_]);
+    return Datamunge::Rosetta::call(2533, [@_]);
 }
 
 =head2 facet_wrap
@@ -41986,7 +42961,7 @@ Returns Datamunge::GgPlot.
 =cut
 
 sub facet_wrap {
-    return Datamunge::Rosetta::call(2469, [@_]);
+    return Datamunge::Rosetta::call(2534, [@_]);
 }
 
 =head2 theme_minimal
@@ -42000,7 +42975,7 @@ Returns Datamunge::GgPlot.
 =cut
 
 sub theme_minimal {
-    return Datamunge::Rosetta::call(2470, [@_]);
+    return Datamunge::Rosetta::call(2535, [@_]);
 }
 
 =head2 theme_bw
@@ -42014,7 +42989,7 @@ Returns Datamunge::GgPlot.
 =cut
 
 sub theme_bw {
-    return Datamunge::Rosetta::call(2471, [@_]);
+    return Datamunge::Rosetta::call(2536, [@_]);
 }
 
 =head2 theme_classic
@@ -42028,7 +43003,7 @@ Returns Datamunge::GgPlot.
 =cut
 
 sub theme_classic {
-    return Datamunge::Rosetta::call(2472, [@_]);
+    return Datamunge::Rosetta::call(2537, [@_]);
 }
 
 =head2 scale_color_manual
@@ -42050,7 +43025,7 @@ Returns Datamunge::GgPlot.
 =cut
 
 sub scale_color_manual {
-    return Datamunge::Rosetta::call(2473, [@_]);
+    return Datamunge::Rosetta::call(2538, [@_]);
 }
 
 =head2 labs
@@ -42078,7 +43053,7 @@ Returns Datamunge::GgPlot.
 =cut
 
 sub labs {
-    return Datamunge::Rosetta::call(2474, [@_]);
+    return Datamunge::Rosetta::call(2539, [@_]);
 }
 
 =head2 to_svg
@@ -42094,7 +43069,7 @@ Returns string.
 =cut
 
 sub to_svg {
-    return Datamunge::Rosetta::call(2475, [@_]);
+    return Datamunge::Rosetta::call(2540, [@_]);
 }
 
 =head2 save
@@ -42114,7 +43089,7 @@ Parameters:
 =cut
 
 sub save {
-    return Datamunge::Rosetta::call(2476, [@_]);
+    return Datamunge::Rosetta::call(2541, [@_]);
 }
 
 =head2 save_svg
@@ -42134,7 +43109,7 @@ Parameters:
 =cut
 
 sub save_svg {
-    return Datamunge::Rosetta::call(2477, [@_]);
+    return Datamunge::Rosetta::call(2542, [@_]);
 }
 
 =head2 show
@@ -42156,7 +43131,7 @@ Parameters:
 =cut
 
 sub show {
-    return Datamunge::Rosetta::call(2478, [@_]);
+    return Datamunge::Rosetta::call(2543, [@_]);
 }
 
 =head2 rows
@@ -42172,7 +43147,7 @@ Returns integer: The row count of the frame passed to the constructor.
 =cut
 
 sub rows {
-    return Datamunge::Rosetta::call(2479, [@_]);
+    return Datamunge::Rosetta::call(2544, [@_]);
 }
 
 =head2 x_column
@@ -42188,7 +43163,7 @@ Returns string: The x column name.
 =cut
 
 sub x_column {
-    return Datamunge::Rosetta::call(2480, [@_]);
+    return Datamunge::Rosetta::call(2545, [@_]);
 }
 
 =head2 y_column
@@ -42204,7 +43179,7 @@ Returns string: The y column name; empty when unmapped.
 =cut
 
 sub y_column {
-    return Datamunge::Rosetta::call(2481, [@_]);
+    return Datamunge::Rosetta::call(2546, [@_]);
 }
 
 =head2 color_column
@@ -42220,7 +43195,7 @@ Returns string: The color column name; empty when unmapped.
 =cut
 
 sub color_column {
-    return Datamunge::Rosetta::call(2482, [@_]);
+    return Datamunge::Rosetta::call(2547, [@_]);
 }
 
 =head2 layer_count
@@ -42236,7 +43211,7 @@ Returns integer: The layer count.
 =cut
 
 sub layer_count {
-    return Datamunge::Rosetta::call(2483, [@_]);
+    return Datamunge::Rosetta::call(2548, [@_]);
 }
 
 =head2 layer_kinds
@@ -42252,7 +43227,7 @@ Returns array reference of string: One name per layer.
 =cut
 
 sub layer_kinds {
-    return Datamunge::Rosetta::call(2484, [@_]);
+    return Datamunge::Rosetta::call(2549, [@_]);
 }
 
 =head2 theme_name
@@ -42268,7 +43243,7 @@ Returns string: "gray" (the default), "minimal", "bw" or "classic".
 =cut
 
 sub theme_name {
-    return Datamunge::Rosetta::call(2485, [@_]);
+    return Datamunge::Rosetta::call(2550, [@_]);
 }
 
 =head2 facet_column
@@ -42284,7 +43259,7 @@ Returns string: The column name; empty when not faceted.
 =cut
 
 sub facet_column {
-    return Datamunge::Rosetta::call(2486, [@_]);
+    return Datamunge::Rosetta::call(2551, [@_]);
 }
 
 =head2 title_text
@@ -42300,7 +43275,7 @@ Returns string: The title; empty when unset.
 =cut
 
 sub title_text {
-    return Datamunge::Rosetta::call(2487, [@_]);
+    return Datamunge::Rosetta::call(2552, [@_]);
 }
 
 =head2 x_label
@@ -42316,7 +43291,7 @@ Returns string: The label; empty when unset.
 =cut
 
 sub x_label {
-    return Datamunge::Rosetta::call(2488, [@_]);
+    return Datamunge::Rosetta::call(2553, [@_]);
 }
 
 =head2 y_label
@@ -42332,7 +43307,7 @@ Returns string: The label; empty when unset.
 =cut
 
 sub y_label {
-    return Datamunge::Rosetta::call(2489, [@_]);
+    return Datamunge::Rosetta::call(2554, [@_]);
 }
 
 package Datamunge::Splom;
@@ -42429,7 +43404,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2517, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2582, 0, \@args);
     return $self;
 }
 
@@ -42460,7 +43435,7 @@ Returns Datamunge::Splom: This matrix, for chaining.
 =cut
 
 sub set_col {
-    return Datamunge::Rosetta::call(2491, [@_]);
+    return Datamunge::Rosetta::call(2556, [@_]);
 }
 
 =head2 set_title
@@ -42490,7 +43465,7 @@ Returns Datamunge::Splom: This matrix, for chaining.
 =cut
 
 sub set_title {
-    return Datamunge::Rosetta::call(2492, [@_]);
+    return Datamunge::Rosetta::call(2557, [@_]);
 }
 
 =head2 title
@@ -42521,7 +43496,7 @@ See also: C<set_title()>.
 =cut
 
 sub title {
-    return Datamunge::Rosetta::call(2493, [@_]);
+    return Datamunge::Rosetta::call(2558, [@_]);
 }
 
 =head2 size
@@ -42558,7 +43533,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub size {
-    return Datamunge::Rosetta::call(2494, [@_]);
+    return Datamunge::Rosetta::call(2559, [@_]);
 }
 
 =head2 color
@@ -42588,7 +43563,7 @@ See also: C<set_col(datamunge::graphics::RGB)>.
 =cut
 
 sub color {
-    return Datamunge::Rosetta::call(2495, [@_]);
+    return Datamunge::Rosetta::call(2560, [@_]);
 }
 
 =head2 group_by
@@ -42637,7 +43612,7 @@ See also: C<groups()>, C<set_col()>.
 =cut
 
 sub group_by {
-    return Datamunge::Rosetta::call(2496, [@_]);
+    return Datamunge::Rosetta::call(2561, [@_]);
 }
 
 =head2 point_colors
@@ -42671,7 +43646,7 @@ Returns Datamunge::Splom: This matrix, for chaining.
 =cut
 
 sub point_colors {
-    return Datamunge::Rosetta::call(2497, [@_]);
+    return Datamunge::Rosetta::call(2562, [@_]);
 }
 
 =head2 level_palette
@@ -42700,7 +43675,7 @@ Returns Datamunge::Splom: This matrix, for chaining.
 =cut
 
 sub level_palette {
-    return Datamunge::Rosetta::call(2498, [@_]);
+    return Datamunge::Rosetta::call(2563, [@_]);
 }
 
 =head2 marker_size
@@ -42728,7 +43703,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub marker_size {
-    return Datamunge::Rosetta::call(2499, [@_]);
+    return Datamunge::Rosetta::call(2564, [@_]);
 }
 
 =head2 diagonal_names
@@ -42746,7 +43721,7 @@ See also: C<diagonal_density()>, C<diagonal_histogram()>.
 =cut
 
 sub diagonal_names {
-    return Datamunge::Rosetta::call(2500, [@_]);
+    return Datamunge::Rosetta::call(2565, [@_]);
 }
 
 =head2 diagonal_density
@@ -42765,7 +43740,7 @@ See also: C<diagonal_histogram()>, C<diagonal_names()>.
 =cut
 
 sub diagonal_density {
-    return Datamunge::Rosetta::call(2501, [@_]);
+    return Datamunge::Rosetta::call(2566, [@_]);
 }
 
 =head2 diagonal_histogram
@@ -42783,7 +43758,7 @@ See also: C<diagonal_density()>, C<bins()>.
 =cut
 
 sub diagonal_histogram {
-    return Datamunge::Rosetta::call(2502, [@_]);
+    return Datamunge::Rosetta::call(2567, [@_]);
 }
 
 =head2 span
@@ -42816,7 +43791,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub span {
-    return Datamunge::Rosetta::call(2503, [@_]);
+    return Datamunge::Rosetta::call(2568, [@_]);
 }
 
 =head2 prediction_level
@@ -42846,7 +43821,7 @@ See also: C<span()>.
 =cut
 
 sub prediction_level {
-    return Datamunge::Rosetta::call(2504, [@_]);
+    return Datamunge::Rosetta::call(2569, [@_]);
 }
 
 =head2 bins
@@ -42874,7 +43849,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub bins {
-    return Datamunge::Rosetta::call(2505, [@_]);
+    return Datamunge::Rosetta::call(2570, [@_]);
 }
 
 =head2 show_grid
@@ -42909,7 +43884,7 @@ Returns Datamunge::Splom: This matrix, for chaining.
 =cut
 
 sub show_grid {
-    return Datamunge::Rosetta::call(2506, [@_]);
+    return Datamunge::Rosetta::call(2571, [@_]);
 }
 
 =head2 variables
@@ -42925,7 +43900,7 @@ Returns array reference of string: A copy of the selected column names.
 =cut
 
 sub variables {
-    return Datamunge::Rosetta::call(2507, [@_]);
+    return Datamunge::Rosetta::call(2572, [@_]);
 }
 
 =head2 groups
@@ -42941,7 +43916,7 @@ Returns array reference of string: A copy of the group labels; also empty after 
 =cut
 
 sub groups {
-    return Datamunge::Rosetta::call(2508, [@_]);
+    return Datamunge::Rosetta::call(2573, [@_]);
 }
 
 =head2 title_text
@@ -42957,7 +43932,7 @@ Returns string: The title; empty when unset.
 =cut
 
 sub title_text {
-    return Datamunge::Rosetta::call(2509, [@_]);
+    return Datamunge::Rosetta::call(2574, [@_]);
 }
 
 =head2 width
@@ -42973,7 +43948,7 @@ Returns integer: The width (960 by default).
 =cut
 
 sub width {
-    return Datamunge::Rosetta::call(2510, [@_]);
+    return Datamunge::Rosetta::call(2575, [@_]);
 }
 
 =head2 height
@@ -42989,7 +43964,7 @@ Returns integer: The height (960 by default).
 =cut
 
 sub height {
-    return Datamunge::Rosetta::call(2511, [@_]);
+    return Datamunge::Rosetta::call(2576, [@_]);
 }
 
 =head2 panel
@@ -43031,7 +44006,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub panel {
-    return Datamunge::Rosetta::call(2512, [@_]);
+    return Datamunge::Rosetta::call(2577, [@_]);
 }
 
 =head2 to_svg
@@ -43052,7 +44027,7 @@ Returns string: The complete SVG text of the full grid, including the title band
 =cut
 
 sub to_svg {
-    return Datamunge::Rosetta::call(2513, [@_]);
+    return Datamunge::Rosetta::call(2578, [@_]);
 }
 
 =head2 save
@@ -43089,7 +44064,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): If the file c
 =cut
 
 sub save {
-    return Datamunge::Rosetta::call(2514, [@_]);
+    return Datamunge::Rosetta::call(2579, [@_]);
 }
 
 =head2 save_svg
@@ -43115,7 +44090,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): If the file c
 =cut
 
 sub save_svg {
-    return Datamunge::Rosetta::call(2515, [@_]);
+    return Datamunge::Rosetta::call(2580, [@_]);
 }
 
 =head2 show
@@ -43150,7 +44125,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): If X11 is una
 =cut
 
 sub show {
-    return Datamunge::Rosetta::call(2516, [@_]);
+    return Datamunge::Rosetta::call(2581, [@_]);
 }
 
 package Datamunge::Lm;
@@ -43195,7 +44170,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2551, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2618, 0, \@args);
     return $self;
 }
 
@@ -43210,7 +44185,7 @@ Returns string.
 =cut
 
 sub formula_text {
-    return Datamunge::Rosetta::call(2518, [@_]);
+    return Datamunge::Rosetta::call(2583, [@_]);
 }
 
 =head2 has_intercept
@@ -43224,7 +44199,7 @@ Returns boolean.
 =cut
 
 sub has_intercept {
-    return Datamunge::Rosetta::call(2519, [@_]);
+    return Datamunge::Rosetta::call(2584, [@_]);
 }
 
 =head2 observations
@@ -43238,7 +44213,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2520, [@_]);
+    return Datamunge::Rosetta::call(2585, [@_]);
 }
 
 =head2 rank
@@ -43252,7 +44227,7 @@ Returns integer.
 =cut
 
 sub rank {
-    return Datamunge::Rosetta::call(2521, [@_]);
+    return Datamunge::Rosetta::call(2586, [@_]);
 }
 
 =head2 degrees_of_freedom
@@ -43266,7 +44241,7 @@ Returns integer.
 =cut
 
 sub degrees_of_freedom {
-    return Datamunge::Rosetta::call(2522, [@_]);
+    return Datamunge::Rosetta::call(2587, [@_]);
 }
 
 =head2 coefficients
@@ -43280,7 +44255,7 @@ Returns array reference of number.
 =cut
 
 sub coefficients {
-    return Datamunge::Rosetta::call(2523, [@_]);
+    return Datamunge::Rosetta::call(2588, [@_]);
 }
 
 =head2 coefficient_names
@@ -43294,7 +44269,7 @@ Returns array reference of string.
 =cut
 
 sub coefficient_names {
-    return Datamunge::Rosetta::call(2524, [@_]);
+    return Datamunge::Rosetta::call(2589, [@_]);
 }
 
 =head2 fitted_values
@@ -43308,7 +44283,7 @@ Returns array reference of number.
 =cut
 
 sub fitted_values {
-    return Datamunge::Rosetta::call(2525, [@_]);
+    return Datamunge::Rosetta::call(2590, [@_]);
 }
 
 =head2 residuals
@@ -43322,7 +44297,7 @@ Returns array reference of number.
 =cut
 
 sub residuals {
-    return Datamunge::Rosetta::call(2526, [@_]);
+    return Datamunge::Rosetta::call(2591, [@_]);
 }
 
 =head2 standard_errors
@@ -43336,7 +44311,7 @@ Returns array reference of number.
 =cut
 
 sub standard_errors {
-    return Datamunge::Rosetta::call(2527, [@_]);
+    return Datamunge::Rosetta::call(2592, [@_]);
 }
 
 =head2 t_values
@@ -43350,7 +44325,7 @@ Returns array reference of number.
 =cut
 
 sub t_values {
-    return Datamunge::Rosetta::call(2528, [@_]);
+    return Datamunge::Rosetta::call(2593, [@_]);
 }
 
 =head2 p_values
@@ -43364,7 +44339,7 @@ Returns array reference of number.
 =cut
 
 sub p_values {
-    return Datamunge::Rosetta::call(2529, [@_]);
+    return Datamunge::Rosetta::call(2594, [@_]);
 }
 
 =head2 r_squared
@@ -43378,7 +44353,7 @@ Returns number.
 =cut
 
 sub r_squared {
-    return Datamunge::Rosetta::call(2530, [@_]);
+    return Datamunge::Rosetta::call(2595, [@_]);
 }
 
 =head2 adjusted_r_squared
@@ -43392,7 +44367,7 @@ Returns number.
 =cut
 
 sub adjusted_r_squared {
-    return Datamunge::Rosetta::call(2531, [@_]);
+    return Datamunge::Rosetta::call(2596, [@_]);
 }
 
 =head2 sigma
@@ -43406,7 +44381,7 @@ Returns number.
 =cut
 
 sub sigma {
-    return Datamunge::Rosetta::call(2532, [@_]);
+    return Datamunge::Rosetta::call(2597, [@_]);
 }
 
 =head2 f_statistic
@@ -43420,7 +44395,7 @@ Returns number.
 =cut
 
 sub f_statistic {
-    return Datamunge::Rosetta::call(2533, [@_]);
+    return Datamunge::Rosetta::call(2598, [@_]);
 }
 
 =head2 f_p_value
@@ -43434,7 +44409,7 @@ Returns number.
 =cut
 
 sub f_p_value {
-    return Datamunge::Rosetta::call(2534, [@_]);
+    return Datamunge::Rosetta::call(2599, [@_]);
 }
 
 =head2 confidence_interval_lower
@@ -43458,7 +44433,7 @@ Returns array reference of number.
 =cut
 
 sub confidence_interval_lower {
-    return Datamunge::Rosetta::call(2535, [@_]);
+    return Datamunge::Rosetta::call(2600, [@_]);
 }
 
 =head2 confidence_interval_upper
@@ -43482,7 +44457,7 @@ Returns array reference of number.
 =cut
 
 sub confidence_interval_upper {
-    return Datamunge::Rosetta::call(2536, [@_]);
+    return Datamunge::Rosetta::call(2601, [@_]);
 }
 
 =head2 leverage
@@ -43496,7 +44471,7 @@ Returns array reference of number.
 =cut
 
 sub leverage {
-    return Datamunge::Rosetta::call(2537, [@_]);
+    return Datamunge::Rosetta::call(2602, [@_]);
 }
 
 =head2 standardized_residuals
@@ -43510,7 +44485,7 @@ Returns array reference of number.
 =cut
 
 sub standardized_residuals {
-    return Datamunge::Rosetta::call(2538, [@_]);
+    return Datamunge::Rosetta::call(2603, [@_]);
 }
 
 =head2 studentized_residuals
@@ -43524,7 +44499,7 @@ Returns array reference of number.
 =cut
 
 sub studentized_residuals {
-    return Datamunge::Rosetta::call(2539, [@_]);
+    return Datamunge::Rosetta::call(2604, [@_]);
 }
 
 =head2 cooks_distance
@@ -43538,7 +44513,7 @@ Returns array reference of number.
 =cut
 
 sub cooks_distance {
-    return Datamunge::Rosetta::call(2540, [@_]);
+    return Datamunge::Rosetta::call(2605, [@_]);
 }
 
 =head2 summary
@@ -43552,7 +44527,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2541, [@_]);
+    return Datamunge::Rosetta::call(2606, [@_]);
 }
 
 =head2 print_summary
@@ -43564,7 +44539,7 @@ Calls the C++ method C<datamunge::LM::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2542, [@_]);
+    return Datamunge::Rosetta::call(2607, [@_]);
 }
 
 =head2 predict
@@ -43586,7 +44561,7 @@ Returns array reference of number.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(2543, [@_]);
+    return Datamunge::Rosetta::call(2608, [@_]);
 }
 
 =head2 predict_frame
@@ -43616,7 +44591,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub predict_frame {
-    return Datamunge::Rosetta::call(2544, [@_]);
+    return Datamunge::Rosetta::call(2609, [@_]);
 }
 
 =head2 anova
@@ -43633,7 +44608,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub anova {
-    return Datamunge::Rosetta::call(2545, [@_]);
+    return Datamunge::Rosetta::call(2610, [@_]);
 }
 
 =head2 plot_residuals_vs_fitted
@@ -43647,7 +44622,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_residuals_vs_fitted {
-    return Datamunge::Rosetta::call(2546, [@_]);
+    return Datamunge::Rosetta::call(2611, [@_]);
 }
 
 =head2 plot_normal_qq
@@ -43661,7 +44636,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_normal_qq {
-    return Datamunge::Rosetta::call(2547, [@_]);
+    return Datamunge::Rosetta::call(2612, [@_]);
 }
 
 =head2 plot_scale_location
@@ -43675,7 +44650,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_scale_location {
-    return Datamunge::Rosetta::call(2548, [@_]);
+    return Datamunge::Rosetta::call(2613, [@_]);
 }
 
 =head2 plot_residuals_vs_leverage
@@ -43689,7 +44664,39 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_residuals_vs_leverage {
-    return Datamunge::Rosetta::call(2549, [@_]);
+    return Datamunge::Rosetta::call(2614, [@_]);
+}
+
+=head2 plot_residuals
+
+    my $result = $lm->plot_residuals();
+
+The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+Calls the C++ method C<datamunge::LM::plot_residuals>.
+
+Returns Datamunge::RPlot: The plot.
+
+=cut
+
+sub plot_residuals {
+    return Datamunge::Rosetta::call(2615, [@_]);
+}
+
+=head2 plot_diagnostics
+
+    my $result = $lm->plot_diagnostics();
+
+The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+Calls the C++ method C<datamunge::LM::plot_diagnostics>.
+
+Returns Datamunge::RLayout: The layout of the standard figures.
+
+=cut
+
+sub plot_diagnostics {
+    return Datamunge::Rosetta::call(2616, [@_]);
 }
 
 =head2 save_diagnostic_plots
@@ -43711,7 +44718,7 @@ Parameters:
 =cut
 
 sub save_diagnostic_plots {
-    return Datamunge::Rosetta::call(2550, [@_]);
+    return Datamunge::Rosetta::call(2617, [@_]);
 }
 
 package Datamunge::Lmm;
@@ -43767,7 +44774,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2580, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2647, 0, \@args);
     return $self;
 }
 
@@ -43782,7 +44789,7 @@ Returns string.
 =cut
 
 sub formula_text {
-    return Datamunge::Rosetta::call(2552, [@_]);
+    return Datamunge::Rosetta::call(2619, [@_]);
 }
 
 =head2 group_variable
@@ -43796,7 +44803,7 @@ Returns string.
 =cut
 
 sub group_variable {
-    return Datamunge::Rosetta::call(2553, [@_]);
+    return Datamunge::Rosetta::call(2620, [@_]);
 }
 
 =head2 has_random_intercept
@@ -43810,7 +44817,7 @@ Returns boolean.
 =cut
 
 sub has_random_intercept {
-    return Datamunge::Rosetta::call(2554, [@_]);
+    return Datamunge::Rosetta::call(2621, [@_]);
 }
 
 =head2 random_effect_names
@@ -43824,7 +44831,7 @@ Returns array reference of string.
 =cut
 
 sub random_effect_names {
-    return Datamunge::Rosetta::call(2555, [@_]);
+    return Datamunge::Rosetta::call(2622, [@_]);
 }
 
 =head2 is_reml
@@ -43838,7 +44845,7 @@ Returns boolean.
 =cut
 
 sub is_reml {
-    return Datamunge::Rosetta::call(2556, [@_]);
+    return Datamunge::Rosetta::call(2623, [@_]);
 }
 
 =head2 observations
@@ -43852,7 +44859,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2557, [@_]);
+    return Datamunge::Rosetta::call(2624, [@_]);
 }
 
 =head2 num_groups
@@ -43866,7 +44873,7 @@ Returns integer.
 =cut
 
 sub num_groups {
-    return Datamunge::Rosetta::call(2558, [@_]);
+    return Datamunge::Rosetta::call(2625, [@_]);
 }
 
 =head2 rank
@@ -43880,7 +44887,7 @@ Returns integer.
 =cut
 
 sub rank {
-    return Datamunge::Rosetta::call(2559, [@_]);
+    return Datamunge::Rosetta::call(2626, [@_]);
 }
 
 =head2 coefficients
@@ -43894,7 +44901,7 @@ Returns array reference of number.
 =cut
 
 sub coefficients {
-    return Datamunge::Rosetta::call(2560, [@_]);
+    return Datamunge::Rosetta::call(2627, [@_]);
 }
 
 =head2 coefficient_names
@@ -43908,7 +44915,7 @@ Returns array reference of string.
 =cut
 
 sub coefficient_names {
-    return Datamunge::Rosetta::call(2561, [@_]);
+    return Datamunge::Rosetta::call(2628, [@_]);
 }
 
 =head2 standard_errors
@@ -43922,7 +44929,7 @@ Returns array reference of number.
 =cut
 
 sub standard_errors {
-    return Datamunge::Rosetta::call(2562, [@_]);
+    return Datamunge::Rosetta::call(2629, [@_]);
 }
 
 =head2 z_values
@@ -43936,7 +44943,7 @@ Returns array reference of number.
 =cut
 
 sub z_values {
-    return Datamunge::Rosetta::call(2563, [@_]);
+    return Datamunge::Rosetta::call(2630, [@_]);
 }
 
 =head2 p_values
@@ -43950,7 +44957,7 @@ Returns array reference of number.
 =cut
 
 sub p_values {
-    return Datamunge::Rosetta::call(2564, [@_]);
+    return Datamunge::Rosetta::call(2631, [@_]);
 }
 
 =head2 fitted_values
@@ -43964,7 +44971,7 @@ Returns array reference of number.
 =cut
 
 sub fitted_values {
-    return Datamunge::Rosetta::call(2565, [@_]);
+    return Datamunge::Rosetta::call(2632, [@_]);
 }
 
 =head2 residuals
@@ -43978,7 +44985,7 @@ Returns array reference of number.
 =cut
 
 sub residuals {
-    return Datamunge::Rosetta::call(2566, [@_]);
+    return Datamunge::Rosetta::call(2633, [@_]);
 }
 
 =head2 residual_variance
@@ -43992,7 +44999,7 @@ Returns number.
 =cut
 
 sub residual_variance {
-    return Datamunge::Rosetta::call(2567, [@_]);
+    return Datamunge::Rosetta::call(2634, [@_]);
 }
 
 =head2 residual_std_dev
@@ -44006,7 +45013,7 @@ Returns number.
 =cut
 
 sub residual_std_dev {
-    return Datamunge::Rosetta::call(2568, [@_]);
+    return Datamunge::Rosetta::call(2635, [@_]);
 }
 
 =head2 random_effect_std_devs
@@ -44020,7 +45027,7 @@ Returns array reference of number.
 =cut
 
 sub random_effect_std_devs {
-    return Datamunge::Rosetta::call(2569, [@_]);
+    return Datamunge::Rosetta::call(2636, [@_]);
 }
 
 =head2 random_effect_correlation
@@ -44044,7 +45051,7 @@ Returns number.
 =cut
 
 sub random_effect_correlation {
-    return Datamunge::Rosetta::call(2570, [@_]);
+    return Datamunge::Rosetta::call(2637, [@_]);
 }
 
 =head2 group_labels
@@ -44058,7 +45065,7 @@ Returns array reference of string.
 =cut
 
 sub group_labels {
-    return Datamunge::Rosetta::call(2571, [@_]);
+    return Datamunge::Rosetta::call(2638, [@_]);
 }
 
 =head2 random_effects_for_group
@@ -44083,7 +45090,7 @@ Returns array reference of number.
 =cut
 
 sub random_effects_for_group {
-    return Datamunge::Rosetta::call(2572, [@_]);
+    return Datamunge::Rosetta::call(2639, [@_]);
 }
 
 =head2 log_likelihood
@@ -44097,7 +45104,7 @@ Returns number.
 =cut
 
 sub log_likelihood {
-    return Datamunge::Rosetta::call(2573, [@_]);
+    return Datamunge::Rosetta::call(2640, [@_]);
 }
 
 =head2 deviance
@@ -44111,7 +45118,7 @@ Returns number.
 =cut
 
 sub deviance {
-    return Datamunge::Rosetta::call(2574, [@_]);
+    return Datamunge::Rosetta::call(2641, [@_]);
 }
 
 =head2 aic
@@ -44125,7 +45132,7 @@ Returns number.
 =cut
 
 sub aic {
-    return Datamunge::Rosetta::call(2575, [@_]);
+    return Datamunge::Rosetta::call(2642, [@_]);
 }
 
 =head2 bic
@@ -44139,7 +45146,7 @@ Returns number.
 =cut
 
 sub bic {
-    return Datamunge::Rosetta::call(2576, [@_]);
+    return Datamunge::Rosetta::call(2643, [@_]);
 }
 
 =head2 summary
@@ -44153,7 +45160,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2577, [@_]);
+    return Datamunge::Rosetta::call(2644, [@_]);
 }
 
 =head2 print_summary
@@ -44165,7 +45172,7 @@ Calls the C++ method C<datamunge::LMM::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2578, [@_]);
+    return Datamunge::Rosetta::call(2645, [@_]);
 }
 
 =head2 predict
@@ -44187,7 +45194,7 @@ Returns array reference of number.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(2579, [@_]);
+    return Datamunge::Rosetta::call(2646, [@_]);
 }
 
 package Datamunge::Glmm;
@@ -44246,7 +45253,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2606, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2673, 0, \@args);
     return $self;
 }
 
@@ -44261,7 +45268,7 @@ Returns string.
 =cut
 
 sub formula_text {
-    return Datamunge::Rosetta::call(2581, [@_]);
+    return Datamunge::Rosetta::call(2648, [@_]);
 }
 
 =head2 family
@@ -44275,7 +45282,7 @@ Returns string.
 =cut
 
 sub family {
-    return Datamunge::Rosetta::call(2582, [@_]);
+    return Datamunge::Rosetta::call(2649, [@_]);
 }
 
 =head2 group_variable
@@ -44289,7 +45296,7 @@ Returns string.
 =cut
 
 sub group_variable {
-    return Datamunge::Rosetta::call(2583, [@_]);
+    return Datamunge::Rosetta::call(2650, [@_]);
 }
 
 =head2 has_random_intercept
@@ -44303,7 +45310,7 @@ Returns boolean.
 =cut
 
 sub has_random_intercept {
-    return Datamunge::Rosetta::call(2584, [@_]);
+    return Datamunge::Rosetta::call(2651, [@_]);
 }
 
 =head2 random_effect_names
@@ -44317,7 +45324,7 @@ Returns array reference of string.
 =cut
 
 sub random_effect_names {
-    return Datamunge::Rosetta::call(2585, [@_]);
+    return Datamunge::Rosetta::call(2652, [@_]);
 }
 
 =head2 observations
@@ -44331,7 +45338,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2586, [@_]);
+    return Datamunge::Rosetta::call(2653, [@_]);
 }
 
 =head2 num_groups
@@ -44345,7 +45352,7 @@ Returns integer.
 =cut
 
 sub num_groups {
-    return Datamunge::Rosetta::call(2587, [@_]);
+    return Datamunge::Rosetta::call(2654, [@_]);
 }
 
 =head2 rank
@@ -44359,7 +45366,7 @@ Returns integer.
 =cut
 
 sub rank {
-    return Datamunge::Rosetta::call(2588, [@_]);
+    return Datamunge::Rosetta::call(2655, [@_]);
 }
 
 =head2 iterations
@@ -44373,7 +45380,7 @@ Returns integer.
 =cut
 
 sub iterations {
-    return Datamunge::Rosetta::call(2589, [@_]);
+    return Datamunge::Rosetta::call(2656, [@_]);
 }
 
 =head2 coefficients
@@ -44387,7 +45394,7 @@ Returns array reference of number.
 =cut
 
 sub coefficients {
-    return Datamunge::Rosetta::call(2590, [@_]);
+    return Datamunge::Rosetta::call(2657, [@_]);
 }
 
 =head2 coefficient_names
@@ -44401,7 +45408,7 @@ Returns array reference of string.
 =cut
 
 sub coefficient_names {
-    return Datamunge::Rosetta::call(2591, [@_]);
+    return Datamunge::Rosetta::call(2658, [@_]);
 }
 
 =head2 standard_errors
@@ -44415,7 +45422,7 @@ Returns array reference of number.
 =cut
 
 sub standard_errors {
-    return Datamunge::Rosetta::call(2592, [@_]);
+    return Datamunge::Rosetta::call(2659, [@_]);
 }
 
 =head2 z_values
@@ -44429,7 +45436,7 @@ Returns array reference of number.
 =cut
 
 sub z_values {
-    return Datamunge::Rosetta::call(2593, [@_]);
+    return Datamunge::Rosetta::call(2660, [@_]);
 }
 
 =head2 p_values
@@ -44443,7 +45450,7 @@ Returns array reference of number.
 =cut
 
 sub p_values {
-    return Datamunge::Rosetta::call(2594, [@_]);
+    return Datamunge::Rosetta::call(2661, [@_]);
 }
 
 =head2 fitted_values
@@ -44457,7 +45464,7 @@ Returns array reference of number.
 =cut
 
 sub fitted_values {
-    return Datamunge::Rosetta::call(2595, [@_]);
+    return Datamunge::Rosetta::call(2662, [@_]);
 }
 
 =head2 random_effect_std_devs
@@ -44471,7 +45478,7 @@ Returns array reference of number.
 =cut
 
 sub random_effect_std_devs {
-    return Datamunge::Rosetta::call(2596, [@_]);
+    return Datamunge::Rosetta::call(2663, [@_]);
 }
 
 =head2 random_effect_correlation
@@ -44495,7 +45502,7 @@ Returns number.
 =cut
 
 sub random_effect_correlation {
-    return Datamunge::Rosetta::call(2597, [@_]);
+    return Datamunge::Rosetta::call(2664, [@_]);
 }
 
 =head2 group_labels
@@ -44509,7 +45516,7 @@ Returns array reference of string.
 =cut
 
 sub group_labels {
-    return Datamunge::Rosetta::call(2598, [@_]);
+    return Datamunge::Rosetta::call(2665, [@_]);
 }
 
 =head2 random_effects_for_group
@@ -44534,7 +45541,7 @@ Returns array reference of number.
 =cut
 
 sub random_effects_for_group {
-    return Datamunge::Rosetta::call(2599, [@_]);
+    return Datamunge::Rosetta::call(2666, [@_]);
 }
 
 =head2 deviance
@@ -44548,7 +45555,7 @@ Returns number.
 =cut
 
 sub deviance {
-    return Datamunge::Rosetta::call(2600, [@_]);
+    return Datamunge::Rosetta::call(2667, [@_]);
 }
 
 =head2 aic
@@ -44562,7 +45569,7 @@ Returns number.
 =cut
 
 sub aic {
-    return Datamunge::Rosetta::call(2601, [@_]);
+    return Datamunge::Rosetta::call(2668, [@_]);
 }
 
 =head2 bic
@@ -44576,7 +45583,7 @@ Returns number.
 =cut
 
 sub bic {
-    return Datamunge::Rosetta::call(2602, [@_]);
+    return Datamunge::Rosetta::call(2669, [@_]);
 }
 
 =head2 summary
@@ -44590,7 +45597,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2603, [@_]);
+    return Datamunge::Rosetta::call(2670, [@_]);
 }
 
 =head2 print_summary
@@ -44602,7 +45609,7 @@ Calls the C++ method C<datamunge::GLMM::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2604, [@_]);
+    return Datamunge::Rosetta::call(2671, [@_]);
 }
 
 =head2 predict
@@ -44624,7 +45631,7 @@ Returns array reference of number.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(2605, [@_]);
+    return Datamunge::Rosetta::call(2672, [@_]);
 }
 
 package Datamunge::InlaMixedModel;
@@ -44690,7 +45697,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2625, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2692, 0, \@args);
     return $self;
 }
 
@@ -44705,7 +45712,7 @@ Returns string.
 =cut
 
 sub formula_text {
-    return Datamunge::Rosetta::call(2607, [@_]);
+    return Datamunge::Rosetta::call(2674, [@_]);
 }
 
 =head2 family
@@ -44719,7 +45726,7 @@ Returns string.
 =cut
 
 sub family {
-    return Datamunge::Rosetta::call(2608, [@_]);
+    return Datamunge::Rosetta::call(2675, [@_]);
 }
 
 =head2 group_variable
@@ -44733,7 +45740,7 @@ Returns string.
 =cut
 
 sub group_variable {
-    return Datamunge::Rosetta::call(2609, [@_]);
+    return Datamunge::Rosetta::call(2676, [@_]);
 }
 
 =head2 random_effect_names
@@ -44747,7 +45754,7 @@ Returns array reference of string.
 =cut
 
 sub random_effect_names {
-    return Datamunge::Rosetta::call(2610, [@_]);
+    return Datamunge::Rosetta::call(2677, [@_]);
 }
 
 =head2 observations
@@ -44761,7 +45768,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2611, [@_]);
+    return Datamunge::Rosetta::call(2678, [@_]);
 }
 
 =head2 num_groups
@@ -44775,7 +45782,7 @@ Returns integer.
 =cut
 
 sub num_groups {
-    return Datamunge::Rosetta::call(2612, [@_]);
+    return Datamunge::Rosetta::call(2679, [@_]);
 }
 
 =head2 fixed_effects_mean
@@ -44789,7 +45796,7 @@ Returns array reference of number.
 =cut
 
 sub fixed_effects_mean {
-    return Datamunge::Rosetta::call(2613, [@_]);
+    return Datamunge::Rosetta::call(2680, [@_]);
 }
 
 =head2 fixed_effects_sd
@@ -44803,7 +45810,7 @@ Returns array reference of number.
 =cut
 
 sub fixed_effects_sd {
-    return Datamunge::Rosetta::call(2614, [@_]);
+    return Datamunge::Rosetta::call(2681, [@_]);
 }
 
 =head2 coefficient_names
@@ -44817,7 +45824,7 @@ Returns array reference of string.
 =cut
 
 sub coefficient_names {
-    return Datamunge::Rosetta::call(2615, [@_]);
+    return Datamunge::Rosetta::call(2682, [@_]);
 }
 
 =head2 random_effect_std_devs
@@ -44831,7 +45838,7 @@ Returns array reference of number.
 =cut
 
 sub random_effect_std_devs {
-    return Datamunge::Rosetta::call(2616, [@_]);
+    return Datamunge::Rosetta::call(2683, [@_]);
 }
 
 =head2 residual_std_dev
@@ -44847,7 +45854,7 @@ Returns number.
 =cut
 
 sub residual_std_dev {
-    return Datamunge::Rosetta::call(2617, [@_]);
+    return Datamunge::Rosetta::call(2684, [@_]);
 }
 
 =head2 group_labels
@@ -44861,7 +45868,7 @@ Returns array reference of string.
 =cut
 
 sub group_labels {
-    return Datamunge::Rosetta::call(2618, [@_]);
+    return Datamunge::Rosetta::call(2685, [@_]);
 }
 
 =head2 random_effects_mean_for_group
@@ -44886,7 +45893,7 @@ Returns array reference of number.
 =cut
 
 sub random_effects_mean_for_group {
-    return Datamunge::Rosetta::call(2619, [@_]);
+    return Datamunge::Rosetta::call(2686, [@_]);
 }
 
 =head2 random_effects_sd_for_group
@@ -44908,7 +45915,7 @@ Returns array reference of number.
 =cut
 
 sub random_effects_sd_for_group {
-    return Datamunge::Rosetta::call(2620, [@_]);
+    return Datamunge::Rosetta::call(2687, [@_]);
 }
 
 =head2 log_marginal_likelihood
@@ -44924,7 +45931,7 @@ Returns number.
 =cut
 
 sub log_marginal_likelihood {
-    return Datamunge::Rosetta::call(2621, [@_]);
+    return Datamunge::Rosetta::call(2688, [@_]);
 }
 
 =head2 summary
@@ -44938,7 +45945,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2622, [@_]);
+    return Datamunge::Rosetta::call(2689, [@_]);
 }
 
 =head2 print_summary
@@ -44950,7 +45957,7 @@ Calls the C++ method C<datamunge::INLAMixedModel::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2623, [@_]);
+    return Datamunge::Rosetta::call(2690, [@_]);
 }
 
 =head2 predict
@@ -44972,7 +45979,7 @@ Returns array reference of number.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(2624, [@_]);
+    return Datamunge::Rosetta::call(2691, [@_]);
 }
 
 package Datamunge::Lda;
@@ -45017,7 +46024,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2644, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2711, 0, \@args);
     return $self;
 }
 
@@ -45032,7 +46039,7 @@ Returns array reference of string.
 =cut
 
 sub classes {
-    return Datamunge::Rosetta::call(2626, [@_]);
+    return Datamunge::Rosetta::call(2693, [@_]);
 }
 
 =head2 predictor_names
@@ -45046,7 +46053,7 @@ Returns array reference of string.
 =cut
 
 sub predictor_names {
-    return Datamunge::Rosetta::call(2627, [@_]);
+    return Datamunge::Rosetta::call(2694, [@_]);
 }
 
 =head2 observations
@@ -45060,7 +46067,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2628, [@_]);
+    return Datamunge::Rosetta::call(2695, [@_]);
 }
 
 =head2 num_discriminants
@@ -45074,7 +46081,7 @@ Returns integer.
 =cut
 
 sub num_discriminants {
-    return Datamunge::Rosetta::call(2629, [@_]);
+    return Datamunge::Rosetta::call(2696, [@_]);
 }
 
 =head2 priors
@@ -45088,7 +46095,7 @@ Returns array reference of number.
 =cut
 
 sub priors {
-    return Datamunge::Rosetta::call(2630, [@_]);
+    return Datamunge::Rosetta::call(2697, [@_]);
 }
 
 =head2 group_means
@@ -45104,7 +46111,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub group_means {
-    return Datamunge::Rosetta::call(2631, [@_]);
+    return Datamunge::Rosetta::call(2698, [@_]);
 }
 
 =head2 scaling
@@ -45120,7 +46127,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub scaling {
-    return Datamunge::Rosetta::call(2632, [@_]);
+    return Datamunge::Rosetta::call(2699, [@_]);
 }
 
 =head2 proportion_of_trace
@@ -45134,7 +46141,7 @@ Returns array reference of number.
 =cut
 
 sub proportion_of_trace {
-    return Datamunge::Rosetta::call(2633, [@_]);
+    return Datamunge::Rosetta::call(2700, [@_]);
 }
 
 =head2 training_accuracy
@@ -45148,7 +46155,7 @@ Returns number.
 =cut
 
 sub training_accuracy {
-    return Datamunge::Rosetta::call(2634, [@_]);
+    return Datamunge::Rosetta::call(2701, [@_]);
 }
 
 =head2 confusion_matrix
@@ -45164,7 +46171,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub confusion_matrix {
-    return Datamunge::Rosetta::call(2635, [@_]);
+    return Datamunge::Rosetta::call(2702, [@_]);
 }
 
 =head2 summary
@@ -45178,7 +46185,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2636, [@_]);
+    return Datamunge::Rosetta::call(2703, [@_]);
 }
 
 =head2 print_summary
@@ -45190,7 +46197,7 @@ Calls the C++ method C<datamunge::LDA::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2637, [@_]);
+    return Datamunge::Rosetta::call(2704, [@_]);
 }
 
 =head2 to_md
@@ -45216,7 +46223,7 @@ Returns string.
 =cut
 
 sub to_md {
-    return Datamunge::Rosetta::call(2638, [@_]);
+    return Datamunge::Rosetta::call(2705, [@_]);
 }
 
 =head2 predict
@@ -45238,7 +46245,7 @@ Returns array reference of string.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(2639, [@_]);
+    return Datamunge::Rosetta::call(2706, [@_]);
 }
 
 =head2 predict_frame
@@ -45262,7 +46269,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub predict_frame {
-    return Datamunge::Rosetta::call(2640, [@_]);
+    return Datamunge::Rosetta::call(2707, [@_]);
 }
 
 =head2 plot_discriminants
@@ -45288,7 +46295,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_discriminants {
-    return Datamunge::Rosetta::call(2641, [@_]);
+    return Datamunge::Rosetta::call(2708, [@_]);
 }
 
 =head2 save_discriminant_plot
@@ -45308,7 +46315,7 @@ Parameters:
 =cut
 
 sub save_discriminant_plot {
-    return Datamunge::Rosetta::call(2642, [@_]);
+    return Datamunge::Rosetta::call(2709, [@_]);
 }
 
 =head2 plot_decision_regions
@@ -45324,7 +46331,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_decision_regions {
-    return Datamunge::Rosetta::call(2643, [@_]);
+    return Datamunge::Rosetta::call(2710, [@_]);
 }
 
 package Datamunge::Svm;
@@ -45381,7 +46388,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2655, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2722, 0, \@args);
     return $self;
 }
 
@@ -45396,7 +46403,7 @@ Returns array reference of string.
 =cut
 
 sub classes {
-    return Datamunge::Rosetta::call(2645, [@_]);
+    return Datamunge::Rosetta::call(2712, [@_]);
 }
 
 =head2 predictor_names
@@ -45410,7 +46417,7 @@ Returns array reference of string.
 =cut
 
 sub predictor_names {
-    return Datamunge::Rosetta::call(2646, [@_]);
+    return Datamunge::Rosetta::call(2713, [@_]);
 }
 
 =head2 observations
@@ -45424,7 +46431,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2647, [@_]);
+    return Datamunge::Rosetta::call(2714, [@_]);
 }
 
 =head2 num_support_vectors
@@ -45438,7 +46445,7 @@ Returns integer.
 =cut
 
 sub num_support_vectors {
-    return Datamunge::Rosetta::call(2648, [@_]);
+    return Datamunge::Rosetta::call(2715, [@_]);
 }
 
 =head2 training_accuracy
@@ -45452,7 +46459,7 @@ Returns number.
 =cut
 
 sub training_accuracy {
-    return Datamunge::Rosetta::call(2649, [@_]);
+    return Datamunge::Rosetta::call(2716, [@_]);
 }
 
 =head2 confusion_matrix
@@ -45468,7 +46475,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub confusion_matrix {
-    return Datamunge::Rosetta::call(2650, [@_]);
+    return Datamunge::Rosetta::call(2717, [@_]);
 }
 
 =head2 summary
@@ -45482,7 +46489,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2651, [@_]);
+    return Datamunge::Rosetta::call(2718, [@_]);
 }
 
 =head2 print_summary
@@ -45494,7 +46501,7 @@ Calls the C++ method C<datamunge::SVM::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2652, [@_]);
+    return Datamunge::Rosetta::call(2719, [@_]);
 }
 
 =head2 predict
@@ -45516,7 +46523,7 @@ Returns array reference of string.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(2653, [@_]);
+    return Datamunge::Rosetta::call(2720, [@_]);
 }
 
 =head2 predict_frame
@@ -45540,7 +46547,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub predict_frame {
-    return Datamunge::Rosetta::call(2654, [@_]);
+    return Datamunge::Rosetta::call(2721, [@_]);
 }
 
 package Datamunge::DecisionTreeClassifier;
@@ -45591,7 +46598,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2671, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2740, 0, \@args);
     return $self;
 }
 
@@ -45606,7 +46613,7 @@ Returns array reference of string.
 =cut
 
 sub classes {
-    return Datamunge::Rosetta::call(2656, [@_]);
+    return Datamunge::Rosetta::call(2723, [@_]);
 }
 
 =head2 predictor_names
@@ -45620,7 +46627,7 @@ Returns array reference of string.
 =cut
 
 sub predictor_names {
-    return Datamunge::Rosetta::call(2657, [@_]);
+    return Datamunge::Rosetta::call(2724, [@_]);
 }
 
 =head2 observations
@@ -45634,7 +46641,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2658, [@_]);
+    return Datamunge::Rosetta::call(2725, [@_]);
 }
 
 =head2 node_count
@@ -45648,7 +46655,7 @@ Returns integer.
 =cut
 
 sub node_count {
-    return Datamunge::Rosetta::call(2659, [@_]);
+    return Datamunge::Rosetta::call(2726, [@_]);
 }
 
 =head2 leaf_count
@@ -45662,7 +46669,7 @@ Returns integer.
 =cut
 
 sub leaf_count {
-    return Datamunge::Rosetta::call(2660, [@_]);
+    return Datamunge::Rosetta::call(2727, [@_]);
 }
 
 =head2 depth
@@ -45676,7 +46683,7 @@ Returns integer.
 =cut
 
 sub depth {
-    return Datamunge::Rosetta::call(2661, [@_]);
+    return Datamunge::Rosetta::call(2728, [@_]);
 }
 
 =head2 feature_importance
@@ -45690,7 +46697,7 @@ Returns array reference of number.
 =cut
 
 sub feature_importance {
-    return Datamunge::Rosetta::call(2662, [@_]);
+    return Datamunge::Rosetta::call(2729, [@_]);
 }
 
 =head2 training_accuracy
@@ -45704,7 +46711,7 @@ Returns number.
 =cut
 
 sub training_accuracy {
-    return Datamunge::Rosetta::call(2663, [@_]);
+    return Datamunge::Rosetta::call(2730, [@_]);
 }
 
 =head2 confusion_matrix
@@ -45720,7 +46727,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub confusion_matrix {
-    return Datamunge::Rosetta::call(2664, [@_]);
+    return Datamunge::Rosetta::call(2731, [@_]);
 }
 
 =head2 summary
@@ -45734,7 +46741,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2665, [@_]);
+    return Datamunge::Rosetta::call(2732, [@_]);
 }
 
 =head2 print_summary
@@ -45746,7 +46753,7 @@ Calls the C++ method C<datamunge::DecisionTreeClassifier::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2666, [@_]);
+    return Datamunge::Rosetta::call(2733, [@_]);
 }
 
 =head2 predict
@@ -45768,7 +46775,7 @@ Returns array reference of string.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(2667, [@_]);
+    return Datamunge::Rosetta::call(2734, [@_]);
 }
 
 =head2 predict_frame
@@ -45792,7 +46799,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub predict_frame {
-    return Datamunge::Rosetta::call(2668, [@_]);
+    return Datamunge::Rosetta::call(2735, [@_]);
 }
 
 =head2 plot_classification
@@ -45821,7 +46828,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_classification {
-    return Datamunge::Rosetta::call(2669, [@_]);
+    return Datamunge::Rosetta::call(2736, [@_]);
 }
 
 =head2 plot_decision_regions
@@ -45851,7 +46858,52 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_decision_regions {
-    return Datamunge::Rosetta::call(2670, [@_]);
+    return Datamunge::Rosetta::call(2737, [@_]);
+}
+
+=head2 plot_diagnostics
+
+    my $result = $decision_tree_classifier->plot_diagnostics();
+
+The model's standard diagnostic panel: the training confusion matrix and the
+model's other standard figures (see the core model's plot_diagnostics()).
+
+Calls the C++ method C<datamunge::DecisionTreeClassifier::plot_diagnostics>.
+
+Returns Datamunge::RLayout: The layout.
+
+=cut
+
+sub plot_diagnostics {
+    return Datamunge::Rosetta::call(2738, [@_]);
+}
+
+=head2 plot_importance
+
+    my $result = $decision_tree_classifier->plot_importance($top);
+
+Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+
+Calls the C++ method C<datamunge::DecisionTreeClassifier::plot_importance>.
+
+Arguments left out take the C++ defaults: C<$top = 0>.
+
+Parameters:
+
+=over 4
+
+=item C<$top> (integer, optional)
+
+Draw only the C<top> most important predictors; 0 draws all.
+
+=back
+
+Returns Datamunge::RPlot: The plot.
+
+=cut
+
+sub plot_importance {
+    return Datamunge::Rosetta::call(2739, [@_]);
 }
 
 package Datamunge::DecisionTreeRegressor;
@@ -45898,7 +46950,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2686, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2758, 0, \@args);
     return $self;
 }
 
@@ -45913,7 +46965,7 @@ Returns array reference of string.
 =cut
 
 sub predictor_names {
-    return Datamunge::Rosetta::call(2672, [@_]);
+    return Datamunge::Rosetta::call(2741, [@_]);
 }
 
 =head2 observations
@@ -45927,7 +46979,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2673, [@_]);
+    return Datamunge::Rosetta::call(2742, [@_]);
 }
 
 =head2 node_count
@@ -45941,7 +46993,7 @@ Returns integer.
 =cut
 
 sub node_count {
-    return Datamunge::Rosetta::call(2674, [@_]);
+    return Datamunge::Rosetta::call(2743, [@_]);
 }
 
 =head2 leaf_count
@@ -45955,7 +47007,7 @@ Returns integer.
 =cut
 
 sub leaf_count {
-    return Datamunge::Rosetta::call(2675, [@_]);
+    return Datamunge::Rosetta::call(2744, [@_]);
 }
 
 =head2 depth
@@ -45969,7 +47021,7 @@ Returns integer.
 =cut
 
 sub depth {
-    return Datamunge::Rosetta::call(2676, [@_]);
+    return Datamunge::Rosetta::call(2745, [@_]);
 }
 
 =head2 feature_importance
@@ -45983,7 +47035,7 @@ Returns array reference of number.
 =cut
 
 sub feature_importance {
-    return Datamunge::Rosetta::call(2677, [@_]);
+    return Datamunge::Rosetta::call(2746, [@_]);
 }
 
 =head2 fitted_values
@@ -45997,7 +47049,7 @@ Returns array reference of number.
 =cut
 
 sub fitted_values {
-    return Datamunge::Rosetta::call(2678, [@_]);
+    return Datamunge::Rosetta::call(2747, [@_]);
 }
 
 =head2 r_squared
@@ -46011,7 +47063,7 @@ Returns number.
 =cut
 
 sub r_squared {
-    return Datamunge::Rosetta::call(2679, [@_]);
+    return Datamunge::Rosetta::call(2748, [@_]);
 }
 
 =head2 rmse
@@ -46025,7 +47077,7 @@ Returns number.
 =cut
 
 sub rmse {
-    return Datamunge::Rosetta::call(2680, [@_]);
+    return Datamunge::Rosetta::call(2749, [@_]);
 }
 
 =head2 summary
@@ -46039,7 +47091,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2681, [@_]);
+    return Datamunge::Rosetta::call(2750, [@_]);
 }
 
 =head2 print_summary
@@ -46051,7 +47103,7 @@ Calls the C++ method C<datamunge::DecisionTreeRegressor::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2682, [@_]);
+    return Datamunge::Rosetta::call(2751, [@_]);
 }
 
 =head2 predict
@@ -46073,7 +47125,7 @@ Returns array reference of number.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(2683, [@_]);
+    return Datamunge::Rosetta::call(2752, [@_]);
 }
 
 =head2 plot_predicted_vs_actual
@@ -46087,7 +47139,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_predicted_vs_actual {
-    return Datamunge::Rosetta::call(2684, [@_]);
+    return Datamunge::Rosetta::call(2753, [@_]);
 }
 
 =head2 plot_residuals_vs_fitted
@@ -46101,7 +47153,67 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_residuals_vs_fitted {
-    return Datamunge::Rosetta::call(2685, [@_]);
+    return Datamunge::Rosetta::call(2754, [@_]);
+}
+
+=head2 plot_residuals
+
+    my $result = $decision_tree_regressor->plot_residuals();
+
+The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+Calls the C++ method C<datamunge::DecisionTreeRegressor::plot_residuals>.
+
+Returns Datamunge::RPlot: The plot.
+
+=cut
+
+sub plot_residuals {
+    return Datamunge::Rosetta::call(2755, [@_]);
+}
+
+=head2 plot_diagnostics
+
+    my $result = $decision_tree_regressor->plot_diagnostics();
+
+The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+Calls the C++ method C<datamunge::DecisionTreeRegressor::plot_diagnostics>.
+
+Returns Datamunge::RLayout: The layout of the standard figures.
+
+=cut
+
+sub plot_diagnostics {
+    return Datamunge::Rosetta::call(2756, [@_]);
+}
+
+=head2 plot_importance
+
+    my $result = $decision_tree_regressor->plot_importance($top);
+
+Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+
+Calls the C++ method C<datamunge::DecisionTreeRegressor::plot_importance>.
+
+Arguments left out take the C++ defaults: C<$top = 0>.
+
+Parameters:
+
+=over 4
+
+=item C<$top> (integer, optional)
+
+Draw only the C<top> most important predictors; 0 draws all.
+
+=back
+
+Returns Datamunge::RPlot: The plot.
+
+=cut
+
+sub plot_importance {
+    return Datamunge::Rosetta::call(2757, [@_]);
 }
 
 package Datamunge::RandomForestClassifier;
@@ -46165,7 +47277,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2702, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2776, 0, \@args);
     return $self;
 }
 
@@ -46180,7 +47292,7 @@ Returns array reference of string.
 =cut
 
 sub classes {
-    return Datamunge::Rosetta::call(2687, [@_]);
+    return Datamunge::Rosetta::call(2759, [@_]);
 }
 
 =head2 predictor_names
@@ -46194,7 +47306,7 @@ Returns array reference of string.
 =cut
 
 sub predictor_names {
-    return Datamunge::Rosetta::call(2688, [@_]);
+    return Datamunge::Rosetta::call(2760, [@_]);
 }
 
 =head2 observations
@@ -46208,7 +47320,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2689, [@_]);
+    return Datamunge::Rosetta::call(2761, [@_]);
 }
 
 =head2 n_trees
@@ -46222,7 +47334,7 @@ Returns integer.
 =cut
 
 sub n_trees {
-    return Datamunge::Rosetta::call(2690, [@_]);
+    return Datamunge::Rosetta::call(2762, [@_]);
 }
 
 =head2 max_features_used
@@ -46236,7 +47348,7 @@ Returns integer.
 =cut
 
 sub max_features_used {
-    return Datamunge::Rosetta::call(2691, [@_]);
+    return Datamunge::Rosetta::call(2763, [@_]);
 }
 
 =head2 feature_importance
@@ -46250,7 +47362,7 @@ Returns array reference of number.
 =cut
 
 sub feature_importance {
-    return Datamunge::Rosetta::call(2692, [@_]);
+    return Datamunge::Rosetta::call(2764, [@_]);
 }
 
 =head2 training_accuracy
@@ -46264,7 +47376,7 @@ Returns number.
 =cut
 
 sub training_accuracy {
-    return Datamunge::Rosetta::call(2693, [@_]);
+    return Datamunge::Rosetta::call(2765, [@_]);
 }
 
 =head2 oob_accuracy
@@ -46280,7 +47392,7 @@ Returns number.
 =cut
 
 sub oob_accuracy {
-    return Datamunge::Rosetta::call(2694, [@_]);
+    return Datamunge::Rosetta::call(2766, [@_]);
 }
 
 =head2 confusion_matrix
@@ -46296,7 +47408,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub confusion_matrix {
-    return Datamunge::Rosetta::call(2695, [@_]);
+    return Datamunge::Rosetta::call(2767, [@_]);
 }
 
 =head2 summary
@@ -46310,7 +47422,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2696, [@_]);
+    return Datamunge::Rosetta::call(2768, [@_]);
 }
 
 =head2 print_summary
@@ -46322,7 +47434,7 @@ Calls the C++ method C<datamunge::RandomForestClassifier::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2697, [@_]);
+    return Datamunge::Rosetta::call(2769, [@_]);
 }
 
 =head2 predict
@@ -46344,7 +47456,7 @@ Returns array reference of string.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(2698, [@_]);
+    return Datamunge::Rosetta::call(2770, [@_]);
 }
 
 =head2 predict_frame
@@ -46368,7 +47480,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub predict_frame {
-    return Datamunge::Rosetta::call(2699, [@_]);
+    return Datamunge::Rosetta::call(2771, [@_]);
 }
 
 =head2 plot_classification
@@ -46397,7 +47509,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_classification {
-    return Datamunge::Rosetta::call(2700, [@_]);
+    return Datamunge::Rosetta::call(2772, [@_]);
 }
 
 =head2 plot_decision_regions
@@ -46428,7 +47540,52 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_decision_regions {
-    return Datamunge::Rosetta::call(2701, [@_]);
+    return Datamunge::Rosetta::call(2773, [@_]);
+}
+
+=head2 plot_diagnostics
+
+    my $result = $random_forest_classifier->plot_diagnostics();
+
+The model's standard diagnostic panel: the training confusion matrix and the
+model's other standard figures (see the core model's plot_diagnostics()).
+
+Calls the C++ method C<datamunge::RandomForestClassifier::plot_diagnostics>.
+
+Returns Datamunge::RLayout: The layout.
+
+=cut
+
+sub plot_diagnostics {
+    return Datamunge::Rosetta::call(2774, [@_]);
+}
+
+=head2 plot_importance
+
+    my $result = $random_forest_classifier->plot_importance($top);
+
+Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+
+Calls the C++ method C<datamunge::RandomForestClassifier::plot_importance>.
+
+Arguments left out take the C++ defaults: C<$top = 0>.
+
+Parameters:
+
+=over 4
+
+=item C<$top> (integer, optional)
+
+Draw only the C<top> most important predictors; 0 draws all.
+
+=back
+
+Returns Datamunge::RPlot: The plot.
+
+=cut
+
+sub plot_importance {
+    return Datamunge::Rosetta::call(2775, [@_]);
 }
 
 package Datamunge::RandomForestRegressor;
@@ -46488,7 +47645,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2718, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2795, 0, \@args);
     return $self;
 }
 
@@ -46503,7 +47660,7 @@ Returns array reference of string.
 =cut
 
 sub predictor_names {
-    return Datamunge::Rosetta::call(2703, [@_]);
+    return Datamunge::Rosetta::call(2777, [@_]);
 }
 
 =head2 observations
@@ -46517,7 +47674,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2704, [@_]);
+    return Datamunge::Rosetta::call(2778, [@_]);
 }
 
 =head2 n_trees
@@ -46531,7 +47688,7 @@ Returns integer.
 =cut
 
 sub n_trees {
-    return Datamunge::Rosetta::call(2705, [@_]);
+    return Datamunge::Rosetta::call(2779, [@_]);
 }
 
 =head2 max_features_used
@@ -46545,7 +47702,7 @@ Returns integer.
 =cut
 
 sub max_features_used {
-    return Datamunge::Rosetta::call(2706, [@_]);
+    return Datamunge::Rosetta::call(2780, [@_]);
 }
 
 =head2 feature_importance
@@ -46559,7 +47716,7 @@ Returns array reference of number.
 =cut
 
 sub feature_importance {
-    return Datamunge::Rosetta::call(2707, [@_]);
+    return Datamunge::Rosetta::call(2781, [@_]);
 }
 
 =head2 fitted_values
@@ -46573,7 +47730,7 @@ Returns array reference of number.
 =cut
 
 sub fitted_values {
-    return Datamunge::Rosetta::call(2708, [@_]);
+    return Datamunge::Rosetta::call(2782, [@_]);
 }
 
 =head2 r_squared
@@ -46587,7 +47744,7 @@ Returns number.
 =cut
 
 sub r_squared {
-    return Datamunge::Rosetta::call(2709, [@_]);
+    return Datamunge::Rosetta::call(2783, [@_]);
 }
 
 =head2 rmse
@@ -46601,7 +47758,7 @@ Returns number.
 =cut
 
 sub rmse {
-    return Datamunge::Rosetta::call(2710, [@_]);
+    return Datamunge::Rosetta::call(2784, [@_]);
 }
 
 =head2 oob_r_squared
@@ -46615,7 +47772,7 @@ Returns number.
 =cut
 
 sub oob_r_squared {
-    return Datamunge::Rosetta::call(2711, [@_]);
+    return Datamunge::Rosetta::call(2785, [@_]);
 }
 
 =head2 oob_rmse
@@ -46629,7 +47786,7 @@ Returns number.
 =cut
 
 sub oob_rmse {
-    return Datamunge::Rosetta::call(2712, [@_]);
+    return Datamunge::Rosetta::call(2786, [@_]);
 }
 
 =head2 summary
@@ -46643,7 +47800,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2713, [@_]);
+    return Datamunge::Rosetta::call(2787, [@_]);
 }
 
 =head2 print_summary
@@ -46655,7 +47812,7 @@ Calls the C++ method C<datamunge::RandomForestRegressor::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2714, [@_]);
+    return Datamunge::Rosetta::call(2788, [@_]);
 }
 
 =head2 predict
@@ -46677,7 +47834,7 @@ Returns array reference of number.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(2715, [@_]);
+    return Datamunge::Rosetta::call(2789, [@_]);
 }
 
 =head2 plot_predicted_vs_actual
@@ -46691,7 +47848,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_predicted_vs_actual {
-    return Datamunge::Rosetta::call(2716, [@_]);
+    return Datamunge::Rosetta::call(2790, [@_]);
 }
 
 =head2 plot_residuals_vs_fitted
@@ -46705,7 +47862,67 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_residuals_vs_fitted {
-    return Datamunge::Rosetta::call(2717, [@_]);
+    return Datamunge::Rosetta::call(2791, [@_]);
+}
+
+=head2 plot_residuals
+
+    my $result = $random_forest_regressor->plot_residuals();
+
+The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+Calls the C++ method C<datamunge::RandomForestRegressor::plot_residuals>.
+
+Returns Datamunge::RPlot: The plot.
+
+=cut
+
+sub plot_residuals {
+    return Datamunge::Rosetta::call(2792, [@_]);
+}
+
+=head2 plot_diagnostics
+
+    my $result = $random_forest_regressor->plot_diagnostics();
+
+The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+Calls the C++ method C<datamunge::RandomForestRegressor::plot_diagnostics>.
+
+Returns Datamunge::RLayout: The layout of the standard figures.
+
+=cut
+
+sub plot_diagnostics {
+    return Datamunge::Rosetta::call(2793, [@_]);
+}
+
+=head2 plot_importance
+
+    my $result = $random_forest_regressor->plot_importance($top);
+
+Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+
+Calls the C++ method C<datamunge::RandomForestRegressor::plot_importance>.
+
+Arguments left out take the C++ defaults: C<$top = 0>.
+
+Parameters:
+
+=over 4
+
+=item C<$top> (integer, optional)
+
+Draw only the C<top> most important predictors; 0 draws all.
+
+=back
+
+Returns Datamunge::RPlot: The plot.
+
+=cut
+
+sub plot_importance {
+    return Datamunge::Rosetta::call(2794, [@_]);
 }
 
 package Datamunge::ElasticNet;
@@ -46764,7 +47981,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2742, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2821, 0, \@args);
     return $self;
 }
 
@@ -46779,7 +47996,7 @@ Returns string.
 =cut
 
 sub formula_text {
-    return Datamunge::Rosetta::call(2719, [@_]);
+    return Datamunge::Rosetta::call(2796, [@_]);
 }
 
 =head2 has_intercept
@@ -46793,7 +48010,7 @@ Returns boolean.
 =cut
 
 sub has_intercept {
-    return Datamunge::Rosetta::call(2720, [@_]);
+    return Datamunge::Rosetta::call(2797, [@_]);
 }
 
 =head2 predictor_names
@@ -46807,7 +48024,7 @@ Returns array reference of string.
 =cut
 
 sub predictor_names {
-    return Datamunge::Rosetta::call(2721, [@_]);
+    return Datamunge::Rosetta::call(2798, [@_]);
 }
 
 =head2 observations
@@ -46821,7 +48038,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2722, [@_]);
+    return Datamunge::Rosetta::call(2799, [@_]);
 }
 
 =head2 alpha
@@ -46835,7 +48052,7 @@ Returns number.
 =cut
 
 sub alpha {
-    return Datamunge::Rosetta::call(2723, [@_]);
+    return Datamunge::Rosetta::call(2800, [@_]);
 }
 
 =head2 lambda
@@ -46852,7 +48069,7 @@ Returns number.
 =cut
 
 sub lambda {
-    return Datamunge::Rosetta::call(2724, [@_]);
+    return Datamunge::Rosetta::call(2801, [@_]);
 }
 
 =head2 lambda_was_selected
@@ -46866,7 +48083,7 @@ Returns boolean.
 =cut
 
 sub lambda_was_selected {
-    return Datamunge::Rosetta::call(2725, [@_]);
+    return Datamunge::Rosetta::call(2802, [@_]);
 }
 
 =head2 lambda_path
@@ -46880,7 +48097,7 @@ Returns array reference of number.
 =cut
 
 sub lambda_path {
-    return Datamunge::Rosetta::call(2726, [@_]);
+    return Datamunge::Rosetta::call(2803, [@_]);
 }
 
 =head2 cv_mean_squared_error
@@ -46894,7 +48111,7 @@ Returns array reference of number.
 =cut
 
 sub cv_mean_squared_error {
-    return Datamunge::Rosetta::call(2727, [@_]);
+    return Datamunge::Rosetta::call(2804, [@_]);
 }
 
 =head2 coefficients
@@ -46908,7 +48125,7 @@ Returns array reference of number.
 =cut
 
 sub coefficients {
-    return Datamunge::Rosetta::call(2728, [@_]);
+    return Datamunge::Rosetta::call(2805, [@_]);
 }
 
 =head2 intercept
@@ -46922,7 +48139,7 @@ Returns number.
 =cut
 
 sub intercept {
-    return Datamunge::Rosetta::call(2729, [@_]);
+    return Datamunge::Rosetta::call(2806, [@_]);
 }
 
 =head2 non_zero_coefficients
@@ -46936,7 +48153,7 @@ Returns integer.
 =cut
 
 sub non_zero_coefficients {
-    return Datamunge::Rosetta::call(2730, [@_]);
+    return Datamunge::Rosetta::call(2807, [@_]);
 }
 
 =head2 fitted_values
@@ -46950,7 +48167,7 @@ Returns array reference of number.
 =cut
 
 sub fitted_values {
-    return Datamunge::Rosetta::call(2731, [@_]);
+    return Datamunge::Rosetta::call(2808, [@_]);
 }
 
 =head2 residuals
@@ -46964,7 +48181,7 @@ Returns array reference of number.
 =cut
 
 sub residuals {
-    return Datamunge::Rosetta::call(2732, [@_]);
+    return Datamunge::Rosetta::call(2809, [@_]);
 }
 
 =head2 r_squared
@@ -46978,7 +48195,7 @@ Returns number.
 =cut
 
 sub r_squared {
-    return Datamunge::Rosetta::call(2733, [@_]);
+    return Datamunge::Rosetta::call(2810, [@_]);
 }
 
 =head2 rmse
@@ -46992,7 +48209,7 @@ Returns number.
 =cut
 
 sub rmse {
-    return Datamunge::Rosetta::call(2734, [@_]);
+    return Datamunge::Rosetta::call(2811, [@_]);
 }
 
 =head2 summary
@@ -47006,7 +48223,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2735, [@_]);
+    return Datamunge::Rosetta::call(2812, [@_]);
 }
 
 =head2 print_summary
@@ -47018,7 +48235,7 @@ Calls the C++ method C<datamunge::ElasticNet::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2736, [@_]);
+    return Datamunge::Rosetta::call(2813, [@_]);
 }
 
 =head2 predict
@@ -47040,7 +48257,7 @@ Returns array reference of number.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(2737, [@_]);
+    return Datamunge::Rosetta::call(2814, [@_]);
 }
 
 =head2 plot_coefficient_path
@@ -47057,7 +48274,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_coefficient_path {
-    return Datamunge::Rosetta::call(2738, [@_]);
+    return Datamunge::Rosetta::call(2815, [@_]);
 }
 
 =head2 plot_cv_curve
@@ -47074,7 +48291,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_cv_curve {
-    return Datamunge::Rosetta::call(2739, [@_]);
+    return Datamunge::Rosetta::call(2816, [@_]);
 }
 
 =head2 plot_predicted_vs_actual
@@ -47088,7 +48305,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_predicted_vs_actual {
-    return Datamunge::Rosetta::call(2740, [@_]);
+    return Datamunge::Rosetta::call(2817, [@_]);
 }
 
 =head2 plot_residuals_vs_fitted
@@ -47102,7 +48319,39 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_residuals_vs_fitted {
-    return Datamunge::Rosetta::call(2741, [@_]);
+    return Datamunge::Rosetta::call(2818, [@_]);
+}
+
+=head2 plot_residuals
+
+    my $result = $elastic_net->plot_residuals();
+
+The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+Calls the C++ method C<datamunge::ElasticNet::plot_residuals>.
+
+Returns Datamunge::RPlot: The plot.
+
+=cut
+
+sub plot_residuals {
+    return Datamunge::Rosetta::call(2819, [@_]);
+}
+
+=head2 plot_diagnostics
+
+    my $result = $elastic_net->plot_diagnostics();
+
+The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+Calls the C++ method C<datamunge::ElasticNet::plot_diagnostics>.
+
+Returns Datamunge::RLayout: The layout of the standard figures.
+
+=cut
+
+sub plot_diagnostics {
+    return Datamunge::Rosetta::call(2820, [@_]);
 }
 
 package Datamunge::Ridge;
@@ -47154,7 +48403,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2764, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2845, 0, \@args);
     return $self;
 }
 
@@ -47169,7 +48418,7 @@ Returns string.
 =cut
 
 sub formula_text {
-    return Datamunge::Rosetta::call(2743, [@_]);
+    return Datamunge::Rosetta::call(2822, [@_]);
 }
 
 =head2 has_intercept
@@ -47183,7 +48432,7 @@ Returns boolean.
 =cut
 
 sub has_intercept {
-    return Datamunge::Rosetta::call(2744, [@_]);
+    return Datamunge::Rosetta::call(2823, [@_]);
 }
 
 =head2 predictor_names
@@ -47197,7 +48446,7 @@ Returns array reference of string.
 =cut
 
 sub predictor_names {
-    return Datamunge::Rosetta::call(2745, [@_]);
+    return Datamunge::Rosetta::call(2824, [@_]);
 }
 
 =head2 observations
@@ -47211,7 +48460,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2746, [@_]);
+    return Datamunge::Rosetta::call(2825, [@_]);
 }
 
 =head2 lambda
@@ -47225,7 +48474,7 @@ Returns number.
 =cut
 
 sub lambda {
-    return Datamunge::Rosetta::call(2747, [@_]);
+    return Datamunge::Rosetta::call(2826, [@_]);
 }
 
 =head2 lambda_was_selected
@@ -47239,7 +48488,7 @@ Returns boolean.
 =cut
 
 sub lambda_was_selected {
-    return Datamunge::Rosetta::call(2748, [@_]);
+    return Datamunge::Rosetta::call(2827, [@_]);
 }
 
 =head2 lambda_path
@@ -47253,7 +48502,7 @@ Returns array reference of number.
 =cut
 
 sub lambda_path {
-    return Datamunge::Rosetta::call(2749, [@_]);
+    return Datamunge::Rosetta::call(2828, [@_]);
 }
 
 =head2 cv_mean_squared_error
@@ -47267,7 +48516,7 @@ Returns array reference of number.
 =cut
 
 sub cv_mean_squared_error {
-    return Datamunge::Rosetta::call(2750, [@_]);
+    return Datamunge::Rosetta::call(2829, [@_]);
 }
 
 =head2 coefficients
@@ -47281,7 +48530,7 @@ Returns array reference of number.
 =cut
 
 sub coefficients {
-    return Datamunge::Rosetta::call(2751, [@_]);
+    return Datamunge::Rosetta::call(2830, [@_]);
 }
 
 =head2 intercept
@@ -47295,7 +48544,7 @@ Returns number.
 =cut
 
 sub intercept {
-    return Datamunge::Rosetta::call(2752, [@_]);
+    return Datamunge::Rosetta::call(2831, [@_]);
 }
 
 =head2 fitted_values
@@ -47309,7 +48558,7 @@ Returns array reference of number.
 =cut
 
 sub fitted_values {
-    return Datamunge::Rosetta::call(2753, [@_]);
+    return Datamunge::Rosetta::call(2832, [@_]);
 }
 
 =head2 residuals
@@ -47323,7 +48572,7 @@ Returns array reference of number.
 =cut
 
 sub residuals {
-    return Datamunge::Rosetta::call(2754, [@_]);
+    return Datamunge::Rosetta::call(2833, [@_]);
 }
 
 =head2 r_squared
@@ -47337,7 +48586,7 @@ Returns number.
 =cut
 
 sub r_squared {
-    return Datamunge::Rosetta::call(2755, [@_]);
+    return Datamunge::Rosetta::call(2834, [@_]);
 }
 
 =head2 rmse
@@ -47351,7 +48600,7 @@ Returns number.
 =cut
 
 sub rmse {
-    return Datamunge::Rosetta::call(2756, [@_]);
+    return Datamunge::Rosetta::call(2835, [@_]);
 }
 
 =head2 summary
@@ -47365,7 +48614,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2757, [@_]);
+    return Datamunge::Rosetta::call(2836, [@_]);
 }
 
 =head2 print_summary
@@ -47377,7 +48626,7 @@ Calls the C++ method C<datamunge::Ridge::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2758, [@_]);
+    return Datamunge::Rosetta::call(2837, [@_]);
 }
 
 =head2 predict
@@ -47399,7 +48648,7 @@ Returns array reference of number.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(2759, [@_]);
+    return Datamunge::Rosetta::call(2838, [@_]);
 }
 
 =head2 plot_coefficient_path
@@ -47413,7 +48662,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_coefficient_path {
-    return Datamunge::Rosetta::call(2760, [@_]);
+    return Datamunge::Rosetta::call(2839, [@_]);
 }
 
 =head2 plot_cv_curve
@@ -47427,7 +48676,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_cv_curve {
-    return Datamunge::Rosetta::call(2761, [@_]);
+    return Datamunge::Rosetta::call(2840, [@_]);
 }
 
 =head2 plot_predicted_vs_actual
@@ -47441,7 +48690,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_predicted_vs_actual {
-    return Datamunge::Rosetta::call(2762, [@_]);
+    return Datamunge::Rosetta::call(2841, [@_]);
 }
 
 =head2 plot_residuals_vs_fitted
@@ -47455,7 +48704,39 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_residuals_vs_fitted {
-    return Datamunge::Rosetta::call(2763, [@_]);
+    return Datamunge::Rosetta::call(2842, [@_]);
+}
+
+=head2 plot_residuals
+
+    my $result = $ridge->plot_residuals();
+
+The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+Calls the C++ method C<datamunge::Ridge::plot_residuals>.
+
+Returns Datamunge::RPlot: The plot.
+
+=cut
+
+sub plot_residuals {
+    return Datamunge::Rosetta::call(2843, [@_]);
+}
+
+=head2 plot_diagnostics
+
+    my $result = $ridge->plot_diagnostics();
+
+The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+Calls the C++ method C<datamunge::Ridge::plot_diagnostics>.
+
+Returns Datamunge::RLayout: The layout of the standard figures.
+
+=cut
+
+sub plot_diagnostics {
+    return Datamunge::Rosetta::call(2844, [@_]);
 }
 
 package Datamunge::Lasso;
@@ -47508,7 +48789,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2787, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2870, 0, \@args);
     return $self;
 }
 
@@ -47523,7 +48804,7 @@ Returns string.
 =cut
 
 sub formula_text {
-    return Datamunge::Rosetta::call(2765, [@_]);
+    return Datamunge::Rosetta::call(2846, [@_]);
 }
 
 =head2 has_intercept
@@ -47537,7 +48818,7 @@ Returns boolean.
 =cut
 
 sub has_intercept {
-    return Datamunge::Rosetta::call(2766, [@_]);
+    return Datamunge::Rosetta::call(2847, [@_]);
 }
 
 =head2 predictor_names
@@ -47551,7 +48832,7 @@ Returns array reference of string.
 =cut
 
 sub predictor_names {
-    return Datamunge::Rosetta::call(2767, [@_]);
+    return Datamunge::Rosetta::call(2848, [@_]);
 }
 
 =head2 observations
@@ -47565,7 +48846,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2768, [@_]);
+    return Datamunge::Rosetta::call(2849, [@_]);
 }
 
 =head2 lambda
@@ -47579,7 +48860,7 @@ Returns number.
 =cut
 
 sub lambda {
-    return Datamunge::Rosetta::call(2769, [@_]);
+    return Datamunge::Rosetta::call(2850, [@_]);
 }
 
 =head2 lambda_was_selected
@@ -47593,7 +48874,7 @@ Returns boolean.
 =cut
 
 sub lambda_was_selected {
-    return Datamunge::Rosetta::call(2770, [@_]);
+    return Datamunge::Rosetta::call(2851, [@_]);
 }
 
 =head2 lambda_path
@@ -47607,7 +48888,7 @@ Returns array reference of number.
 =cut
 
 sub lambda_path {
-    return Datamunge::Rosetta::call(2771, [@_]);
+    return Datamunge::Rosetta::call(2852, [@_]);
 }
 
 =head2 cv_mean_squared_error
@@ -47621,7 +48902,7 @@ Returns array reference of number.
 =cut
 
 sub cv_mean_squared_error {
-    return Datamunge::Rosetta::call(2772, [@_]);
+    return Datamunge::Rosetta::call(2853, [@_]);
 }
 
 =head2 coefficients
@@ -47635,7 +48916,7 @@ Returns array reference of number.
 =cut
 
 sub coefficients {
-    return Datamunge::Rosetta::call(2773, [@_]);
+    return Datamunge::Rosetta::call(2854, [@_]);
 }
 
 =head2 intercept
@@ -47649,7 +48930,7 @@ Returns number.
 =cut
 
 sub intercept {
-    return Datamunge::Rosetta::call(2774, [@_]);
+    return Datamunge::Rosetta::call(2855, [@_]);
 }
 
 =head2 non_zero_coefficients
@@ -47663,7 +48944,7 @@ Returns integer.
 =cut
 
 sub non_zero_coefficients {
-    return Datamunge::Rosetta::call(2775, [@_]);
+    return Datamunge::Rosetta::call(2856, [@_]);
 }
 
 =head2 fitted_values
@@ -47677,7 +48958,7 @@ Returns array reference of number.
 =cut
 
 sub fitted_values {
-    return Datamunge::Rosetta::call(2776, [@_]);
+    return Datamunge::Rosetta::call(2857, [@_]);
 }
 
 =head2 residuals
@@ -47691,7 +48972,7 @@ Returns array reference of number.
 =cut
 
 sub residuals {
-    return Datamunge::Rosetta::call(2777, [@_]);
+    return Datamunge::Rosetta::call(2858, [@_]);
 }
 
 =head2 r_squared
@@ -47705,7 +48986,7 @@ Returns number.
 =cut
 
 sub r_squared {
-    return Datamunge::Rosetta::call(2778, [@_]);
+    return Datamunge::Rosetta::call(2859, [@_]);
 }
 
 =head2 rmse
@@ -47719,7 +49000,7 @@ Returns number.
 =cut
 
 sub rmse {
-    return Datamunge::Rosetta::call(2779, [@_]);
+    return Datamunge::Rosetta::call(2860, [@_]);
 }
 
 =head2 summary
@@ -47733,7 +49014,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2780, [@_]);
+    return Datamunge::Rosetta::call(2861, [@_]);
 }
 
 =head2 print_summary
@@ -47745,7 +49026,7 @@ Calls the C++ method C<datamunge::Lasso::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2781, [@_]);
+    return Datamunge::Rosetta::call(2862, [@_]);
 }
 
 =head2 predict
@@ -47767,7 +49048,7 @@ Returns array reference of number.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(2782, [@_]);
+    return Datamunge::Rosetta::call(2863, [@_]);
 }
 
 =head2 plot_coefficient_path
@@ -47781,7 +49062,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_coefficient_path {
-    return Datamunge::Rosetta::call(2783, [@_]);
+    return Datamunge::Rosetta::call(2864, [@_]);
 }
 
 =head2 plot_cv_curve
@@ -47795,7 +49076,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_cv_curve {
-    return Datamunge::Rosetta::call(2784, [@_]);
+    return Datamunge::Rosetta::call(2865, [@_]);
 }
 
 =head2 plot_predicted_vs_actual
@@ -47809,7 +49090,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_predicted_vs_actual {
-    return Datamunge::Rosetta::call(2785, [@_]);
+    return Datamunge::Rosetta::call(2866, [@_]);
 }
 
 =head2 plot_residuals_vs_fitted
@@ -47823,7 +49104,39 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_residuals_vs_fitted {
-    return Datamunge::Rosetta::call(2786, [@_]);
+    return Datamunge::Rosetta::call(2867, [@_]);
+}
+
+=head2 plot_residuals
+
+    my $result = $lasso->plot_residuals();
+
+The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+Calls the C++ method C<datamunge::Lasso::plot_residuals>.
+
+Returns Datamunge::RPlot: The plot.
+
+=cut
+
+sub plot_residuals {
+    return Datamunge::Rosetta::call(2868, [@_]);
+}
+
+=head2 plot_diagnostics
+
+    my $result = $lasso->plot_diagnostics();
+
+The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+Calls the C++ method C<datamunge::Lasso::plot_diagnostics>.
+
+Returns Datamunge::RLayout: The layout of the standard figures.
+
+=cut
+
+sub plot_diagnostics {
+    return Datamunge::Rosetta::call(2869, [@_]);
 }
 
 package Datamunge::KnnClassifier;
@@ -47876,7 +49189,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2800, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2884, 0, \@args);
     return $self;
 }
 
@@ -47891,7 +49204,7 @@ Returns array reference of string.
 =cut
 
 sub classes {
-    return Datamunge::Rosetta::call(2788, [@_]);
+    return Datamunge::Rosetta::call(2871, [@_]);
 }
 
 =head2 predictor_names
@@ -47905,7 +49218,7 @@ Returns array reference of string.
 =cut
 
 sub predictor_names {
-    return Datamunge::Rosetta::call(2789, [@_]);
+    return Datamunge::Rosetta::call(2872, [@_]);
 }
 
 =head2 observations
@@ -47919,7 +49232,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2790, [@_]);
+    return Datamunge::Rosetta::call(2873, [@_]);
 }
 
 =head2 k
@@ -47933,7 +49246,7 @@ Returns integer.
 =cut
 
 sub k {
-    return Datamunge::Rosetta::call(2791, [@_]);
+    return Datamunge::Rosetta::call(2874, [@_]);
 }
 
 =head2 training_accuracy
@@ -47947,7 +49260,7 @@ Returns number.
 =cut
 
 sub training_accuracy {
-    return Datamunge::Rosetta::call(2792, [@_]);
+    return Datamunge::Rosetta::call(2875, [@_]);
 }
 
 =head2 confusion_matrix
@@ -47963,7 +49276,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub confusion_matrix {
-    return Datamunge::Rosetta::call(2793, [@_]);
+    return Datamunge::Rosetta::call(2876, [@_]);
 }
 
 =head2 summary
@@ -47977,7 +49290,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2794, [@_]);
+    return Datamunge::Rosetta::call(2877, [@_]);
 }
 
 =head2 print_summary
@@ -47989,7 +49302,7 @@ Calls the C++ method C<datamunge::KNNClassifier::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2795, [@_]);
+    return Datamunge::Rosetta::call(2878, [@_]);
 }
 
 =head2 predict
@@ -48011,7 +49324,7 @@ Returns array reference of string.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(2796, [@_]);
+    return Datamunge::Rosetta::call(2879, [@_]);
 }
 
 =head2 predict_frame
@@ -48035,7 +49348,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub predict_frame {
-    return Datamunge::Rosetta::call(2797, [@_]);
+    return Datamunge::Rosetta::call(2880, [@_]);
 }
 
 =head2 plot_classification
@@ -48064,7 +49377,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_classification {
-    return Datamunge::Rosetta::call(2798, [@_]);
+    return Datamunge::Rosetta::call(2881, [@_]);
 }
 
 =head2 plot_decision_regions
@@ -48094,7 +49407,24 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_decision_regions {
-    return Datamunge::Rosetta::call(2799, [@_]);
+    return Datamunge::Rosetta::call(2882, [@_]);
+}
+
+=head2 plot_diagnostics
+
+    my $result = $knn_classifier->plot_diagnostics();
+
+The model's standard diagnostic panel: the training confusion matrix and the
+model's other standard figures (see the core model's plot_diagnostics()).
+
+Calls the C++ method C<datamunge::KNNClassifier::plot_diagnostics>.
+
+Returns Datamunge::RLayout: The layout.
+
+=cut
+
+sub plot_diagnostics {
+    return Datamunge::Rosetta::call(2883, [@_]);
 }
 
 package Datamunge::KnnRegressor;
@@ -48146,7 +49476,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2812, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2898, 0, \@args);
     return $self;
 }
 
@@ -48161,7 +49491,7 @@ Returns array reference of string.
 =cut
 
 sub predictor_names {
-    return Datamunge::Rosetta::call(2801, [@_]);
+    return Datamunge::Rosetta::call(2885, [@_]);
 }
 
 =head2 observations
@@ -48175,7 +49505,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2802, [@_]);
+    return Datamunge::Rosetta::call(2886, [@_]);
 }
 
 =head2 k
@@ -48189,7 +49519,7 @@ Returns integer.
 =cut
 
 sub k {
-    return Datamunge::Rosetta::call(2803, [@_]);
+    return Datamunge::Rosetta::call(2887, [@_]);
 }
 
 =head2 fitted_values
@@ -48203,7 +49533,7 @@ Returns array reference of number.
 =cut
 
 sub fitted_values {
-    return Datamunge::Rosetta::call(2804, [@_]);
+    return Datamunge::Rosetta::call(2888, [@_]);
 }
 
 =head2 r_squared
@@ -48217,7 +49547,7 @@ Returns number.
 =cut
 
 sub r_squared {
-    return Datamunge::Rosetta::call(2805, [@_]);
+    return Datamunge::Rosetta::call(2889, [@_]);
 }
 
 =head2 rmse
@@ -48231,7 +49561,7 @@ Returns number.
 =cut
 
 sub rmse {
-    return Datamunge::Rosetta::call(2806, [@_]);
+    return Datamunge::Rosetta::call(2890, [@_]);
 }
 
 =head2 summary
@@ -48245,7 +49575,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2807, [@_]);
+    return Datamunge::Rosetta::call(2891, [@_]);
 }
 
 =head2 print_summary
@@ -48257,7 +49587,7 @@ Calls the C++ method C<datamunge::KNNRegressor::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2808, [@_]);
+    return Datamunge::Rosetta::call(2892, [@_]);
 }
 
 =head2 predict
@@ -48279,7 +49609,7 @@ Returns array reference of number.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(2809, [@_]);
+    return Datamunge::Rosetta::call(2893, [@_]);
 }
 
 =head2 plot_predicted_vs_actual
@@ -48293,7 +49623,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_predicted_vs_actual {
-    return Datamunge::Rosetta::call(2810, [@_]);
+    return Datamunge::Rosetta::call(2894, [@_]);
 }
 
 =head2 plot_residuals_vs_fitted
@@ -48307,7 +49637,39 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_residuals_vs_fitted {
-    return Datamunge::Rosetta::call(2811, [@_]);
+    return Datamunge::Rosetta::call(2895, [@_]);
+}
+
+=head2 plot_residuals
+
+    my $result = $knn_regressor->plot_residuals();
+
+The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+Calls the C++ method C<datamunge::KNNRegressor::plot_residuals>.
+
+Returns Datamunge::RPlot: The plot.
+
+=cut
+
+sub plot_residuals {
+    return Datamunge::Rosetta::call(2896, [@_]);
+}
+
+=head2 plot_diagnostics
+
+    my $result = $knn_regressor->plot_diagnostics();
+
+The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+Calls the C++ method C<datamunge::KNNRegressor::plot_diagnostics>.
+
+Returns Datamunge::RLayout: The layout of the standard figures.
+
+=cut
+
+sub plot_diagnostics {
+    return Datamunge::Rosetta::call(2897, [@_]);
 }
 
 package Datamunge::KMeans;
@@ -48377,7 +49739,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2823, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2909, 0, \@args);
     return $self;
 }
 
@@ -48392,7 +49754,7 @@ Returns array reference of string.
 =cut
 
 sub feature_names {
-    return Datamunge::Rosetta::call(2813, [@_]);
+    return Datamunge::Rosetta::call(2899, [@_]);
 }
 
 =head2 n_clusters
@@ -48406,7 +49768,7 @@ Returns integer.
 =cut
 
 sub n_clusters {
-    return Datamunge::Rosetta::call(2814, [@_]);
+    return Datamunge::Rosetta::call(2900, [@_]);
 }
 
 =head2 observations
@@ -48420,7 +49782,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2815, [@_]);
+    return Datamunge::Rosetta::call(2901, [@_]);
 }
 
 =head2 iterations_used
@@ -48434,7 +49796,7 @@ Returns integer.
 =cut
 
 sub iterations_used {
-    return Datamunge::Rosetta::call(2816, [@_]);
+    return Datamunge::Rosetta::call(2902, [@_]);
 }
 
 =head2 labels
@@ -48448,7 +49810,7 @@ Returns array reference of integer.
 =cut
 
 sub labels {
-    return Datamunge::Rosetta::call(2817, [@_]);
+    return Datamunge::Rosetta::call(2903, [@_]);
 }
 
 =head2 inertia
@@ -48462,7 +49824,7 @@ Returns number.
 =cut
 
 sub inertia {
-    return Datamunge::Rosetta::call(2818, [@_]);
+    return Datamunge::Rosetta::call(2904, [@_]);
 }
 
 =head2 cluster_center
@@ -48486,7 +49848,7 @@ Returns array reference of number.
 =cut
 
 sub cluster_center {
-    return Datamunge::Rosetta::call(2819, [@_]);
+    return Datamunge::Rosetta::call(2905, [@_]);
 }
 
 =head2 predict
@@ -48508,7 +49870,7 @@ Returns array reference of integer.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(2820, [@_]);
+    return Datamunge::Rosetta::call(2906, [@_]);
 }
 
 =head2 summary
@@ -48522,7 +49884,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2821, [@_]);
+    return Datamunge::Rosetta::call(2907, [@_]);
 }
 
 =head2 print_summary
@@ -48534,7 +49896,7 @@ Calls the C++ method C<datamunge::KMeans::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2822, [@_]);
+    return Datamunge::Rosetta::call(2908, [@_]);
 }
 
 package Datamunge::Pca;
@@ -48600,7 +49962,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2840, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2926, 0, \@args);
     return $self;
 }
 
@@ -48615,7 +49977,7 @@ Returns array reference of string.
 =cut
 
 sub feature_names {
-    return Datamunge::Rosetta::call(2824, [@_]);
+    return Datamunge::Rosetta::call(2910, [@_]);
 }
 
 =head2 observations
@@ -48629,7 +49991,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2825, [@_]);
+    return Datamunge::Rosetta::call(2911, [@_]);
 }
 
 =head2 num_components
@@ -48643,7 +50005,7 @@ Returns integer.
 =cut
 
 sub num_components {
-    return Datamunge::Rosetta::call(2826, [@_]);
+    return Datamunge::Rosetta::call(2912, [@_]);
 }
 
 =head2 kept_row_indices
@@ -48661,7 +50023,7 @@ Returns array reference of integer.
 =cut
 
 sub kept_row_indices {
-    return Datamunge::Rosetta::call(2827, [@_]);
+    return Datamunge::Rosetta::call(2913, [@_]);
 }
 
 =head2 explained_variance
@@ -48675,7 +50037,7 @@ Returns array reference of number.
 =cut
 
 sub explained_variance {
-    return Datamunge::Rosetta::call(2828, [@_]);
+    return Datamunge::Rosetta::call(2914, [@_]);
 }
 
 =head2 explained_variance_ratio
@@ -48689,7 +50051,7 @@ Returns array reference of number.
 =cut
 
 sub explained_variance_ratio {
-    return Datamunge::Rosetta::call(2829, [@_]);
+    return Datamunge::Rosetta::call(2915, [@_]);
 }
 
 =head2 cumulative_explained_variance_ratio
@@ -48703,7 +50065,7 @@ Returns array reference of number.
 =cut
 
 sub cumulative_explained_variance_ratio {
-    return Datamunge::Rosetta::call(2830, [@_]);
+    return Datamunge::Rosetta::call(2916, [@_]);
 }
 
 =head2 component_loadings
@@ -48725,7 +50087,7 @@ Returns array reference of number.
 =cut
 
 sub component_loadings {
-    return Datamunge::Rosetta::call(2831, [@_]);
+    return Datamunge::Rosetta::call(2917, [@_]);
 }
 
 =head2 component_scores
@@ -48747,7 +50109,7 @@ Returns array reference of number.
 =cut
 
 sub component_scores {
-    return Datamunge::Rosetta::call(2832, [@_]);
+    return Datamunge::Rosetta::call(2918, [@_]);
 }
 
 =head2 scores_frame
@@ -48764,7 +50126,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub scores_frame {
-    return Datamunge::Rosetta::call(2833, [@_]);
+    return Datamunge::Rosetta::call(2919, [@_]);
 }
 
 =head2 transform
@@ -48789,7 +50151,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub transform {
-    return Datamunge::Rosetta::call(2834, [@_]);
+    return Datamunge::Rosetta::call(2920, [@_]);
 }
 
 =head2 summary
@@ -48803,7 +50165,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2835, [@_]);
+    return Datamunge::Rosetta::call(2921, [@_]);
 }
 
 =head2 print_summary
@@ -48815,7 +50177,7 @@ Calls the C++ method C<datamunge::PCA::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2836, [@_]);
+    return Datamunge::Rosetta::call(2922, [@_]);
 }
 
 =head2 plot_scores
@@ -48843,7 +50205,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_scores {
-    return Datamunge::Rosetta::call(2837, [@_]);
+    return Datamunge::Rosetta::call(2923, [@_]);
 }
 
 =head2 plot_scores_grouped
@@ -48874,7 +50236,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_scores_grouped {
-    return Datamunge::Rosetta::call(2838, [@_]);
+    return Datamunge::Rosetta::call(2924, [@_]);
 }
 
 =head2 plot_scree
@@ -48890,7 +50252,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_scree {
-    return Datamunge::Rosetta::call(2839, [@_]);
+    return Datamunge::Rosetta::call(2925, [@_]);
 }
 
 package Datamunge::Mds;
@@ -48955,7 +50317,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2853, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2939, 0, \@args);
     return $self;
 }
 
@@ -48970,7 +50332,7 @@ Returns array reference of string.
 =cut
 
 sub feature_names {
-    return Datamunge::Rosetta::call(2841, [@_]);
+    return Datamunge::Rosetta::call(2927, [@_]);
 }
 
 =head2 observations
@@ -48984,7 +50346,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2842, [@_]);
+    return Datamunge::Rosetta::call(2928, [@_]);
 }
 
 =head2 n_components
@@ -48998,7 +50360,7 @@ Returns integer.
 =cut
 
 sub n_components {
-    return Datamunge::Rosetta::call(2843, [@_]);
+    return Datamunge::Rosetta::call(2929, [@_]);
 }
 
 =head2 kept_row_indices
@@ -49016,7 +50378,7 @@ Returns array reference of integer.
 =cut
 
 sub kept_row_indices {
-    return Datamunge::Rosetta::call(2844, [@_]);
+    return Datamunge::Rosetta::call(2930, [@_]);
 }
 
 =head2 eigenvalues
@@ -49030,7 +50392,7 @@ Returns array reference of number.
 =cut
 
 sub eigenvalues {
-    return Datamunge::Rosetta::call(2845, [@_]);
+    return Datamunge::Rosetta::call(2931, [@_]);
 }
 
 =head2 goodness_of_fit
@@ -49044,7 +50406,7 @@ Returns number.
 =cut
 
 sub goodness_of_fit {
-    return Datamunge::Rosetta::call(2846, [@_]);
+    return Datamunge::Rosetta::call(2932, [@_]);
 }
 
 =head2 dimension
@@ -49066,7 +50428,7 @@ Returns array reference of number.
 =cut
 
 sub dimension {
-    return Datamunge::Rosetta::call(2847, [@_]);
+    return Datamunge::Rosetta::call(2933, [@_]);
 }
 
 =head2 embedding_frame
@@ -49083,7 +50445,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub embedding_frame {
-    return Datamunge::Rosetta::call(2848, [@_]);
+    return Datamunge::Rosetta::call(2934, [@_]);
 }
 
 =head2 summary
@@ -49097,7 +50459,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2849, [@_]);
+    return Datamunge::Rosetta::call(2935, [@_]);
 }
 
 =head2 print_summary
@@ -49109,7 +50471,7 @@ Calls the C++ method C<datamunge::MDS::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2850, [@_]);
+    return Datamunge::Rosetta::call(2936, [@_]);
 }
 
 =head2 plot_embedding
@@ -49137,7 +50499,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_embedding {
-    return Datamunge::Rosetta::call(2851, [@_]);
+    return Datamunge::Rosetta::call(2937, [@_]);
 }
 
 =head2 plot_embedding_grouped
@@ -49168,7 +50530,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_embedding_grouped {
-    return Datamunge::Rosetta::call(2852, [@_]);
+    return Datamunge::Rosetta::call(2938, [@_]);
 }
 
 package Datamunge::Isomap;
@@ -49234,7 +50596,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2866, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2952, 0, \@args);
     return $self;
 }
 
@@ -49249,7 +50611,7 @@ Returns array reference of string.
 =cut
 
 sub feature_names {
-    return Datamunge::Rosetta::call(2854, [@_]);
+    return Datamunge::Rosetta::call(2940, [@_]);
 }
 
 =head2 observations
@@ -49263,7 +50625,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2855, [@_]);
+    return Datamunge::Rosetta::call(2941, [@_]);
 }
 
 =head2 n_components
@@ -49277,7 +50639,7 @@ Returns integer.
 =cut
 
 sub n_components {
-    return Datamunge::Rosetta::call(2856, [@_]);
+    return Datamunge::Rosetta::call(2942, [@_]);
 }
 
 =head2 kept_row_indices
@@ -49291,7 +50653,7 @@ Returns array reference of integer.
 =cut
 
 sub kept_row_indices {
-    return Datamunge::Rosetta::call(2857, [@_]);
+    return Datamunge::Rosetta::call(2943, [@_]);
 }
 
 =head2 eigenvalues
@@ -49305,7 +50667,7 @@ Returns array reference of number.
 =cut
 
 sub eigenvalues {
-    return Datamunge::Rosetta::call(2858, [@_]);
+    return Datamunge::Rosetta::call(2944, [@_]);
 }
 
 =head2 goodness_of_fit
@@ -49319,7 +50681,7 @@ Returns number.
 =cut
 
 sub goodness_of_fit {
-    return Datamunge::Rosetta::call(2859, [@_]);
+    return Datamunge::Rosetta::call(2945, [@_]);
 }
 
 =head2 dimension
@@ -49341,7 +50703,7 @@ Returns array reference of number.
 =cut
 
 sub dimension {
-    return Datamunge::Rosetta::call(2860, [@_]);
+    return Datamunge::Rosetta::call(2946, [@_]);
 }
 
 =head2 embedding_frame
@@ -49358,7 +50720,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub embedding_frame {
-    return Datamunge::Rosetta::call(2861, [@_]);
+    return Datamunge::Rosetta::call(2947, [@_]);
 }
 
 =head2 summary
@@ -49372,7 +50734,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2862, [@_]);
+    return Datamunge::Rosetta::call(2948, [@_]);
 }
 
 =head2 print_summary
@@ -49384,7 +50746,7 @@ Calls the C++ method C<datamunge::Isomap::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2863, [@_]);
+    return Datamunge::Rosetta::call(2949, [@_]);
 }
 
 =head2 plot_embedding
@@ -49410,7 +50772,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_embedding {
-    return Datamunge::Rosetta::call(2864, [@_]);
+    return Datamunge::Rosetta::call(2950, [@_]);
 }
 
 =head2 plot_embedding_grouped
@@ -49438,7 +50800,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_embedding_grouped {
-    return Datamunge::Rosetta::call(2865, [@_]);
+    return Datamunge::Rosetta::call(2951, [@_]);
 }
 
 package Datamunge::Lle;
@@ -49506,7 +50868,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2878, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2964, 0, \@args);
     return $self;
 }
 
@@ -49521,7 +50883,7 @@ Returns array reference of string.
 =cut
 
 sub feature_names {
-    return Datamunge::Rosetta::call(2867, [@_]);
+    return Datamunge::Rosetta::call(2953, [@_]);
 }
 
 =head2 observations
@@ -49535,7 +50897,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2868, [@_]);
+    return Datamunge::Rosetta::call(2954, [@_]);
 }
 
 =head2 n_components
@@ -49549,7 +50911,7 @@ Returns integer.
 =cut
 
 sub n_components {
-    return Datamunge::Rosetta::call(2869, [@_]);
+    return Datamunge::Rosetta::call(2955, [@_]);
 }
 
 =head2 kept_row_indices
@@ -49563,7 +50925,7 @@ Returns array reference of integer.
 =cut
 
 sub kept_row_indices {
-    return Datamunge::Rosetta::call(2870, [@_]);
+    return Datamunge::Rosetta::call(2956, [@_]);
 }
 
 =head2 eigenvalues
@@ -49577,7 +50939,7 @@ Returns array reference of number.
 =cut
 
 sub eigenvalues {
-    return Datamunge::Rosetta::call(2871, [@_]);
+    return Datamunge::Rosetta::call(2957, [@_]);
 }
 
 =head2 dimension
@@ -49599,7 +50961,7 @@ Returns array reference of number.
 =cut
 
 sub dimension {
-    return Datamunge::Rosetta::call(2872, [@_]);
+    return Datamunge::Rosetta::call(2958, [@_]);
 }
 
 =head2 embedding_frame
@@ -49613,7 +50975,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub embedding_frame {
-    return Datamunge::Rosetta::call(2873, [@_]);
+    return Datamunge::Rosetta::call(2959, [@_]);
 }
 
 =head2 summary
@@ -49627,7 +50989,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2874, [@_]);
+    return Datamunge::Rosetta::call(2960, [@_]);
 }
 
 =head2 print_summary
@@ -49639,7 +51001,7 @@ Calls the C++ method C<datamunge::LLE::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2875, [@_]);
+    return Datamunge::Rosetta::call(2961, [@_]);
 }
 
 =head2 plot_embedding
@@ -49665,7 +51027,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_embedding {
-    return Datamunge::Rosetta::call(2876, [@_]);
+    return Datamunge::Rosetta::call(2962, [@_]);
 }
 
 =head2 plot_embedding_grouped
@@ -49693,7 +51055,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_embedding_grouped {
-    return Datamunge::Rosetta::call(2877, [@_]);
+    return Datamunge::Rosetta::call(2963, [@_]);
 }
 
 package Datamunge::Tsne;
@@ -49775,7 +51137,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2890, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2976, 0, \@args);
     return $self;
 }
 
@@ -49790,7 +51152,7 @@ Returns array reference of string.
 =cut
 
 sub feature_names {
-    return Datamunge::Rosetta::call(2879, [@_]);
+    return Datamunge::Rosetta::call(2965, [@_]);
 }
 
 =head2 observations
@@ -49804,7 +51166,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2880, [@_]);
+    return Datamunge::Rosetta::call(2966, [@_]);
 }
 
 =head2 n_components
@@ -49818,7 +51180,7 @@ Returns integer.
 =cut
 
 sub n_components {
-    return Datamunge::Rosetta::call(2881, [@_]);
+    return Datamunge::Rosetta::call(2967, [@_]);
 }
 
 =head2 kept_row_indices
@@ -49832,7 +51194,7 @@ Returns array reference of integer.
 =cut
 
 sub kept_row_indices {
-    return Datamunge::Rosetta::call(2882, [@_]);
+    return Datamunge::Rosetta::call(2968, [@_]);
 }
 
 =head2 achieved_perplexity
@@ -49849,7 +51211,7 @@ Returns array reference of number.
 =cut
 
 sub achieved_perplexity {
-    return Datamunge::Rosetta::call(2883, [@_]);
+    return Datamunge::Rosetta::call(2969, [@_]);
 }
 
 =head2 dimension
@@ -49871,7 +51233,7 @@ Returns array reference of number.
 =cut
 
 sub dimension {
-    return Datamunge::Rosetta::call(2884, [@_]);
+    return Datamunge::Rosetta::call(2970, [@_]);
 }
 
 =head2 embedding_frame
@@ -49885,7 +51247,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub embedding_frame {
-    return Datamunge::Rosetta::call(2885, [@_]);
+    return Datamunge::Rosetta::call(2971, [@_]);
 }
 
 =head2 summary
@@ -49899,7 +51261,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2886, [@_]);
+    return Datamunge::Rosetta::call(2972, [@_]);
 }
 
 =head2 print_summary
@@ -49911,7 +51273,7 @@ Calls the C++ method C<datamunge::TSNE::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2887, [@_]);
+    return Datamunge::Rosetta::call(2973, [@_]);
 }
 
 =head2 plot_embedding
@@ -49937,7 +51299,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_embedding {
-    return Datamunge::Rosetta::call(2888, [@_]);
+    return Datamunge::Rosetta::call(2974, [@_]);
 }
 
 =head2 plot_embedding_grouped
@@ -49965,7 +51327,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_embedding_grouped {
-    return Datamunge::Rosetta::call(2889, [@_]);
+    return Datamunge::Rosetta::call(2975, [@_]);
 }
 
 package Datamunge::LaplacianEigenmaps;
@@ -50030,7 +51392,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2902, 0, \@args);
+    Datamunge::Rosetta::construct($self, 2988, 0, \@args);
     return $self;
 }
 
@@ -50045,7 +51407,7 @@ Returns array reference of string.
 =cut
 
 sub feature_names {
-    return Datamunge::Rosetta::call(2891, [@_]);
+    return Datamunge::Rosetta::call(2977, [@_]);
 }
 
 =head2 observations
@@ -50059,7 +51421,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2892, [@_]);
+    return Datamunge::Rosetta::call(2978, [@_]);
 }
 
 =head2 n_components
@@ -50073,7 +51435,7 @@ Returns integer.
 =cut
 
 sub n_components {
-    return Datamunge::Rosetta::call(2893, [@_]);
+    return Datamunge::Rosetta::call(2979, [@_]);
 }
 
 =head2 kept_row_indices
@@ -50087,7 +51449,7 @@ Returns array reference of integer.
 =cut
 
 sub kept_row_indices {
-    return Datamunge::Rosetta::call(2894, [@_]);
+    return Datamunge::Rosetta::call(2980, [@_]);
 }
 
 =head2 eigenvalues
@@ -50101,7 +51463,7 @@ Returns array reference of number.
 =cut
 
 sub eigenvalues {
-    return Datamunge::Rosetta::call(2895, [@_]);
+    return Datamunge::Rosetta::call(2981, [@_]);
 }
 
 =head2 dimension
@@ -50123,7 +51485,7 @@ Returns array reference of number.
 =cut
 
 sub dimension {
-    return Datamunge::Rosetta::call(2896, [@_]);
+    return Datamunge::Rosetta::call(2982, [@_]);
 }
 
 =head2 embedding_frame
@@ -50137,7 +51499,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub embedding_frame {
-    return Datamunge::Rosetta::call(2897, [@_]);
+    return Datamunge::Rosetta::call(2983, [@_]);
 }
 
 =head2 summary
@@ -50151,7 +51513,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2898, [@_]);
+    return Datamunge::Rosetta::call(2984, [@_]);
 }
 
 =head2 print_summary
@@ -50163,7 +51525,7 @@ Calls the C++ method C<datamunge::LaplacianEigenmaps::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2899, [@_]);
+    return Datamunge::Rosetta::call(2985, [@_]);
 }
 
 =head2 plot_embedding
@@ -50189,7 +51551,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_embedding {
-    return Datamunge::Rosetta::call(2900, [@_]);
+    return Datamunge::Rosetta::call(2986, [@_]);
 }
 
 =head2 plot_embedding_grouped
@@ -50217,7 +51579,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_embedding_grouped {
-    return Datamunge::Rosetta::call(2901, [@_]);
+    return Datamunge::Rosetta::call(2987, [@_]);
 }
 
 package Datamunge::DiffusionMaps;
@@ -50284,7 +51646,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2914, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3000, 0, \@args);
     return $self;
 }
 
@@ -50299,7 +51661,7 @@ Returns array reference of string.
 =cut
 
 sub feature_names {
-    return Datamunge::Rosetta::call(2903, [@_]);
+    return Datamunge::Rosetta::call(2989, [@_]);
 }
 
 =head2 observations
@@ -50313,7 +51675,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2904, [@_]);
+    return Datamunge::Rosetta::call(2990, [@_]);
 }
 
 =head2 n_components
@@ -50327,7 +51689,7 @@ Returns integer.
 =cut
 
 sub n_components {
-    return Datamunge::Rosetta::call(2905, [@_]);
+    return Datamunge::Rosetta::call(2991, [@_]);
 }
 
 =head2 kept_row_indices
@@ -50341,7 +51703,7 @@ Returns array reference of integer.
 =cut
 
 sub kept_row_indices {
-    return Datamunge::Rosetta::call(2906, [@_]);
+    return Datamunge::Rosetta::call(2992, [@_]);
 }
 
 =head2 eigenvalues
@@ -50355,7 +51717,7 @@ Returns array reference of number.
 =cut
 
 sub eigenvalues {
-    return Datamunge::Rosetta::call(2907, [@_]);
+    return Datamunge::Rosetta::call(2993, [@_]);
 }
 
 =head2 dimension
@@ -50377,7 +51739,7 @@ Returns array reference of number.
 =cut
 
 sub dimension {
-    return Datamunge::Rosetta::call(2908, [@_]);
+    return Datamunge::Rosetta::call(2994, [@_]);
 }
 
 =head2 embedding_frame
@@ -50391,7 +51753,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub embedding_frame {
-    return Datamunge::Rosetta::call(2909, [@_]);
+    return Datamunge::Rosetta::call(2995, [@_]);
 }
 
 =head2 summary
@@ -50405,7 +51767,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2910, [@_]);
+    return Datamunge::Rosetta::call(2996, [@_]);
 }
 
 =head2 print_summary
@@ -50417,7 +51779,7 @@ Calls the C++ method C<datamunge::DiffusionMaps::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2911, [@_]);
+    return Datamunge::Rosetta::call(2997, [@_]);
 }
 
 =head2 plot_embedding
@@ -50443,7 +51805,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_embedding {
-    return Datamunge::Rosetta::call(2912, [@_]);
+    return Datamunge::Rosetta::call(2998, [@_]);
 }
 
 =head2 plot_embedding_grouped
@@ -50471,7 +51833,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_embedding_grouped {
-    return Datamunge::Rosetta::call(2913, [@_]);
+    return Datamunge::Rosetta::call(2999, [@_]);
 }
 
 package Datamunge::KernelPca;
@@ -50541,7 +51903,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2926, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3012, 0, \@args);
     return $self;
 }
 
@@ -50556,7 +51918,7 @@ Returns array reference of string.
 =cut
 
 sub feature_names {
-    return Datamunge::Rosetta::call(2915, [@_]);
+    return Datamunge::Rosetta::call(3001, [@_]);
 }
 
 =head2 observations
@@ -50570,7 +51932,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2916, [@_]);
+    return Datamunge::Rosetta::call(3002, [@_]);
 }
 
 =head2 n_components
@@ -50584,7 +51946,7 @@ Returns integer.
 =cut
 
 sub n_components {
-    return Datamunge::Rosetta::call(2917, [@_]);
+    return Datamunge::Rosetta::call(3003, [@_]);
 }
 
 =head2 kept_row_indices
@@ -50598,7 +51960,7 @@ Returns array reference of integer.
 =cut
 
 sub kept_row_indices {
-    return Datamunge::Rosetta::call(2918, [@_]);
+    return Datamunge::Rosetta::call(3004, [@_]);
 }
 
 =head2 eigenvalues
@@ -50612,7 +51974,7 @@ Returns array reference of number.
 =cut
 
 sub eigenvalues {
-    return Datamunge::Rosetta::call(2919, [@_]);
+    return Datamunge::Rosetta::call(3005, [@_]);
 }
 
 =head2 dimension
@@ -50634,7 +51996,7 @@ Returns array reference of number.
 =cut
 
 sub dimension {
-    return Datamunge::Rosetta::call(2920, [@_]);
+    return Datamunge::Rosetta::call(3006, [@_]);
 }
 
 =head2 embedding_frame
@@ -50648,7 +52010,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub embedding_frame {
-    return Datamunge::Rosetta::call(2921, [@_]);
+    return Datamunge::Rosetta::call(3007, [@_]);
 }
 
 =head2 summary
@@ -50662,7 +52024,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2922, [@_]);
+    return Datamunge::Rosetta::call(3008, [@_]);
 }
 
 =head2 print_summary
@@ -50674,7 +52036,7 @@ Calls the C++ method C<datamunge::KernelPCA::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2923, [@_]);
+    return Datamunge::Rosetta::call(3009, [@_]);
 }
 
 =head2 plot_embedding
@@ -50700,7 +52062,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_embedding {
-    return Datamunge::Rosetta::call(2924, [@_]);
+    return Datamunge::Rosetta::call(3010, [@_]);
 }
 
 =head2 plot_embedding_grouped
@@ -50728,7 +52090,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_embedding_grouped {
-    return Datamunge::Rosetta::call(2925, [@_]);
+    return Datamunge::Rosetta::call(3011, [@_]);
 }
 
 package Datamunge::SammonMapping;
@@ -50800,7 +52162,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2939, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3025, 0, \@args);
     return $self;
 }
 
@@ -50815,7 +52177,7 @@ Returns array reference of string.
 =cut
 
 sub feature_names {
-    return Datamunge::Rosetta::call(2927, [@_]);
+    return Datamunge::Rosetta::call(3013, [@_]);
 }
 
 =head2 observations
@@ -50829,7 +52191,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2928, [@_]);
+    return Datamunge::Rosetta::call(3014, [@_]);
 }
 
 =head2 n_components
@@ -50843,7 +52205,7 @@ Returns integer.
 =cut
 
 sub n_components {
-    return Datamunge::Rosetta::call(2929, [@_]);
+    return Datamunge::Rosetta::call(3015, [@_]);
 }
 
 =head2 kept_row_indices
@@ -50857,7 +52219,7 @@ Returns array reference of integer.
 =cut
 
 sub kept_row_indices {
-    return Datamunge::Rosetta::call(2930, [@_]);
+    return Datamunge::Rosetta::call(3016, [@_]);
 }
 
 =head2 dimension
@@ -50879,7 +52241,7 @@ Returns array reference of number.
 =cut
 
 sub dimension {
-    return Datamunge::Rosetta::call(2931, [@_]);
+    return Datamunge::Rosetta::call(3017, [@_]);
 }
 
 =head2 embedding_frame
@@ -50893,7 +52255,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub embedding_frame {
-    return Datamunge::Rosetta::call(2932, [@_]);
+    return Datamunge::Rosetta::call(3018, [@_]);
 }
 
 =head2 stress
@@ -50909,7 +52271,7 @@ Returns number.
 =cut
 
 sub stress {
-    return Datamunge::Rosetta::call(2933, [@_]);
+    return Datamunge::Rosetta::call(3019, [@_]);
 }
 
 =head2 iterations_run
@@ -50923,7 +52285,7 @@ Returns integer.
 =cut
 
 sub iterations_run {
-    return Datamunge::Rosetta::call(2934, [@_]);
+    return Datamunge::Rosetta::call(3020, [@_]);
 }
 
 =head2 summary
@@ -50937,7 +52299,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2935, [@_]);
+    return Datamunge::Rosetta::call(3021, [@_]);
 }
 
 =head2 print_summary
@@ -50949,7 +52311,7 @@ Calls the C++ method C<datamunge::SammonMapping::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2936, [@_]);
+    return Datamunge::Rosetta::call(3022, [@_]);
 }
 
 =head2 plot_embedding
@@ -50975,7 +52337,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_embedding {
-    return Datamunge::Rosetta::call(2937, [@_]);
+    return Datamunge::Rosetta::call(3023, [@_]);
 }
 
 =head2 plot_embedding_grouped
@@ -51003,7 +52365,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_embedding_grouped {
-    return Datamunge::Rosetta::call(2938, [@_]);
+    return Datamunge::Rosetta::call(3024, [@_]);
 }
 
 package Datamunge::Umap;
@@ -51081,7 +52443,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2952, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3038, 0, \@args);
     return $self;
 }
 
@@ -51096,7 +52458,7 @@ Returns array reference of string.
 =cut
 
 sub feature_names {
-    return Datamunge::Rosetta::call(2940, [@_]);
+    return Datamunge::Rosetta::call(3026, [@_]);
 }
 
 =head2 observations
@@ -51110,7 +52472,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2941, [@_]);
+    return Datamunge::Rosetta::call(3027, [@_]);
 }
 
 =head2 n_components
@@ -51124,7 +52486,7 @@ Returns integer.
 =cut
 
 sub n_components {
-    return Datamunge::Rosetta::call(2942, [@_]);
+    return Datamunge::Rosetta::call(3028, [@_]);
 }
 
 =head2 kept_row_indices
@@ -51138,7 +52500,7 @@ Returns array reference of integer.
 =cut
 
 sub kept_row_indices {
-    return Datamunge::Rosetta::call(2943, [@_]);
+    return Datamunge::Rosetta::call(3029, [@_]);
 }
 
 =head2 dimension
@@ -51160,7 +52522,7 @@ Returns array reference of number.
 =cut
 
 sub dimension {
-    return Datamunge::Rosetta::call(2944, [@_]);
+    return Datamunge::Rosetta::call(3030, [@_]);
 }
 
 =head2 embedding_frame
@@ -51174,7 +52536,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub embedding_frame {
-    return Datamunge::Rosetta::call(2945, [@_]);
+    return Datamunge::Rosetta::call(3031, [@_]);
 }
 
 =head2 sigmas
@@ -51190,7 +52552,7 @@ Returns array reference of number.
 =cut
 
 sub sigmas {
-    return Datamunge::Rosetta::call(2946, [@_]);
+    return Datamunge::Rosetta::call(3032, [@_]);
 }
 
 =head2 rhos
@@ -51204,7 +52566,7 @@ Returns array reference of number.
 =cut
 
 sub rhos {
-    return Datamunge::Rosetta::call(2947, [@_]);
+    return Datamunge::Rosetta::call(3033, [@_]);
 }
 
 =head2 summary
@@ -51218,7 +52580,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2948, [@_]);
+    return Datamunge::Rosetta::call(3034, [@_]);
 }
 
 =head2 print_summary
@@ -51230,7 +52592,7 @@ Calls the C++ method C<datamunge::UMAP::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2949, [@_]);
+    return Datamunge::Rosetta::call(3035, [@_]);
 }
 
 =head2 plot_embedding
@@ -51256,7 +52618,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_embedding {
-    return Datamunge::Rosetta::call(2950, [@_]);
+    return Datamunge::Rosetta::call(3036, [@_]);
 }
 
 =head2 plot_embedding_grouped
@@ -51284,7 +52646,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_embedding_grouped {
-    return Datamunge::Rosetta::call(2951, [@_]);
+    return Datamunge::Rosetta::call(3037, [@_]);
 }
 
 package Datamunge::AgglomerativeClustering;
@@ -51351,7 +52713,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2964, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3050, 0, \@args);
     return $self;
 }
 
@@ -51366,7 +52728,7 @@ Returns array reference of string.
 =cut
 
 sub feature_names {
-    return Datamunge::Rosetta::call(2953, [@_]);
+    return Datamunge::Rosetta::call(3039, [@_]);
 }
 
 =head2 observations
@@ -51380,7 +52742,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2954, [@_]);
+    return Datamunge::Rosetta::call(3040, [@_]);
 }
 
 =head2 labels
@@ -51394,7 +52756,7 @@ Returns array reference of integer.
 =cut
 
 sub labels {
-    return Datamunge::Rosetta::call(2955, [@_]);
+    return Datamunge::Rosetta::call(3041, [@_]);
 }
 
 =head2 cut
@@ -51418,7 +52780,7 @@ Returns array reference of integer.
 =cut
 
 sub cut {
-    return Datamunge::Rosetta::call(2956, [@_]);
+    return Datamunge::Rosetta::call(3042, [@_]);
 }
 
 =head2 num_merges
@@ -51432,7 +52794,7 @@ Returns integer.
 =cut
 
 sub num_merges {
-    return Datamunge::Rosetta::call(2957, [@_]);
+    return Datamunge::Rosetta::call(3043, [@_]);
 }
 
 =head2 merge_cluster_a
@@ -51454,7 +52816,7 @@ Returns integer.
 =cut
 
 sub merge_cluster_a {
-    return Datamunge::Rosetta::call(2958, [@_]);
+    return Datamunge::Rosetta::call(3044, [@_]);
 }
 
 =head2 merge_cluster_b
@@ -51476,7 +52838,7 @@ Returns integer.
 =cut
 
 sub merge_cluster_b {
-    return Datamunge::Rosetta::call(2959, [@_]);
+    return Datamunge::Rosetta::call(3045, [@_]);
 }
 
 =head2 merge_distance
@@ -51498,7 +52860,7 @@ Returns number.
 =cut
 
 sub merge_distance {
-    return Datamunge::Rosetta::call(2960, [@_]);
+    return Datamunge::Rosetta::call(3046, [@_]);
 }
 
 =head2 merge_size
@@ -51520,7 +52882,7 @@ Returns integer.
 =cut
 
 sub merge_size {
-    return Datamunge::Rosetta::call(2961, [@_]);
+    return Datamunge::Rosetta::call(3047, [@_]);
 }
 
 =head2 summary
@@ -51534,7 +52896,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2962, [@_]);
+    return Datamunge::Rosetta::call(3048, [@_]);
 }
 
 =head2 print_summary
@@ -51546,7 +52908,7 @@ Calls the C++ method C<datamunge::AgglomerativeClustering::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2963, [@_]);
+    return Datamunge::Rosetta::call(3049, [@_]);
 }
 
 package Datamunge::Dbscan;
@@ -51611,7 +52973,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2972, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3058, 0, \@args);
     return $self;
 }
 
@@ -51626,7 +52988,7 @@ Returns array reference of string.
 =cut
 
 sub feature_names {
-    return Datamunge::Rosetta::call(2965, [@_]);
+    return Datamunge::Rosetta::call(3051, [@_]);
 }
 
 =head2 observations
@@ -51640,7 +53002,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2966, [@_]);
+    return Datamunge::Rosetta::call(3052, [@_]);
 }
 
 =head2 n_clusters
@@ -51654,7 +53016,7 @@ Returns integer.
 =cut
 
 sub n_clusters {
-    return Datamunge::Rosetta::call(2967, [@_]);
+    return Datamunge::Rosetta::call(3053, [@_]);
 }
 
 =head2 n_noise
@@ -51668,7 +53030,7 @@ Returns integer.
 =cut
 
 sub n_noise {
-    return Datamunge::Rosetta::call(2968, [@_]);
+    return Datamunge::Rosetta::call(3054, [@_]);
 }
 
 =head2 labels
@@ -51684,7 +53046,7 @@ Returns array reference of integer.
 =cut
 
 sub labels {
-    return Datamunge::Rosetta::call(2969, [@_]);
+    return Datamunge::Rosetta::call(3055, [@_]);
 }
 
 =head2 summary
@@ -51698,7 +53060,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2970, [@_]);
+    return Datamunge::Rosetta::call(3056, [@_]);
 }
 
 =head2 print_summary
@@ -51710,7 +53072,7 @@ Calls the C++ method C<datamunge::DBSCAN::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2971, [@_]);
+    return Datamunge::Rosetta::call(3057, [@_]);
 }
 
 package Datamunge::GbmClassifier;
@@ -51766,7 +53128,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 2988, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3076, 0, \@args);
     return $self;
 }
 
@@ -51781,7 +53143,7 @@ Returns array reference of string.
 =cut
 
 sub classes {
-    return Datamunge::Rosetta::call(2973, [@_]);
+    return Datamunge::Rosetta::call(3059, [@_]);
 }
 
 =head2 predictor_names
@@ -51795,7 +53157,7 @@ Returns array reference of string.
 =cut
 
 sub predictor_names {
-    return Datamunge::Rosetta::call(2974, [@_]);
+    return Datamunge::Rosetta::call(3060, [@_]);
 }
 
 =head2 observations
@@ -51809,7 +53171,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2975, [@_]);
+    return Datamunge::Rosetta::call(3061, [@_]);
 }
 
 =head2 n_trees
@@ -51823,7 +53185,7 @@ Returns integer.
 =cut
 
 sub n_trees {
-    return Datamunge::Rosetta::call(2976, [@_]);
+    return Datamunge::Rosetta::call(3062, [@_]);
 }
 
 =head2 feature_importance
@@ -51837,7 +53199,7 @@ Returns array reference of number.
 =cut
 
 sub feature_importance {
-    return Datamunge::Rosetta::call(2977, [@_]);
+    return Datamunge::Rosetta::call(3063, [@_]);
 }
 
 =head2 training_accuracy
@@ -51851,7 +53213,7 @@ Returns number.
 =cut
 
 sub training_accuracy {
-    return Datamunge::Rosetta::call(2978, [@_]);
+    return Datamunge::Rosetta::call(3064, [@_]);
 }
 
 =head2 confusion_matrix
@@ -51867,7 +53229,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub confusion_matrix {
-    return Datamunge::Rosetta::call(2979, [@_]);
+    return Datamunge::Rosetta::call(3065, [@_]);
 }
 
 =head2 training_deviance
@@ -51883,7 +53245,7 @@ Returns array reference of number.
 =cut
 
 sub training_deviance {
-    return Datamunge::Rosetta::call(2980, [@_]);
+    return Datamunge::Rosetta::call(3066, [@_]);
 }
 
 =head2 summary
@@ -51897,7 +53259,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2981, [@_]);
+    return Datamunge::Rosetta::call(3067, [@_]);
 }
 
 =head2 print_summary
@@ -51909,7 +53271,7 @@ Calls the C++ method C<datamunge::GBMClassifier::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2982, [@_]);
+    return Datamunge::Rosetta::call(3068, [@_]);
 }
 
 =head2 predict
@@ -51931,7 +53293,7 @@ Returns array reference of string.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(2983, [@_]);
+    return Datamunge::Rosetta::call(3069, [@_]);
 }
 
 =head2 predict_frame
@@ -51955,7 +53317,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub predict_frame {
-    return Datamunge::Rosetta::call(2984, [@_]);
+    return Datamunge::Rosetta::call(3070, [@_]);
 }
 
 =head2 plot_classification
@@ -51981,7 +53343,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_classification {
-    return Datamunge::Rosetta::call(2985, [@_]);
+    return Datamunge::Rosetta::call(3071, [@_]);
 }
 
 =head2 plot_decision_regions
@@ -52009,7 +53371,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_decision_regions {
-    return Datamunge::Rosetta::call(2986, [@_]);
+    return Datamunge::Rosetta::call(3072, [@_]);
 }
 
 =head2 plot_training_deviance
@@ -52023,7 +53385,52 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_training_deviance {
-    return Datamunge::Rosetta::call(2987, [@_]);
+    return Datamunge::Rosetta::call(3073, [@_]);
+}
+
+=head2 plot_diagnostics
+
+    my $result = $gbm_classifier->plot_diagnostics();
+
+The model's standard diagnostic panel: the training confusion matrix and the
+model's other standard figures (see the core model's plot_diagnostics()).
+
+Calls the C++ method C<datamunge::GBMClassifier::plot_diagnostics>.
+
+Returns Datamunge::RLayout: The layout.
+
+=cut
+
+sub plot_diagnostics {
+    return Datamunge::Rosetta::call(3074, [@_]);
+}
+
+=head2 plot_importance
+
+    my $result = $gbm_classifier->plot_importance($top);
+
+Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+
+Calls the C++ method C<datamunge::GBMClassifier::plot_importance>.
+
+Arguments left out take the C++ defaults: C<$top = 0>.
+
+Parameters:
+
+=over 4
+
+=item C<$top> (integer, optional)
+
+Draw only the C<top> most important predictors; 0 draws all.
+
+=back
+
+Returns Datamunge::RPlot: The plot.
+
+=cut
+
+sub plot_importance {
+    return Datamunge::Rosetta::call(3075, [@_]);
 }
 
 package Datamunge::GbmRegressor;
@@ -52079,7 +53486,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3003, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3094, 0, \@args);
     return $self;
 }
 
@@ -52094,7 +53501,7 @@ Returns array reference of string.
 =cut
 
 sub predictor_names {
-    return Datamunge::Rosetta::call(2989, [@_]);
+    return Datamunge::Rosetta::call(3077, [@_]);
 }
 
 =head2 observations
@@ -52108,7 +53515,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(2990, [@_]);
+    return Datamunge::Rosetta::call(3078, [@_]);
 }
 
 =head2 n_trees
@@ -52122,7 +53529,7 @@ Returns integer.
 =cut
 
 sub n_trees {
-    return Datamunge::Rosetta::call(2991, [@_]);
+    return Datamunge::Rosetta::call(3079, [@_]);
 }
 
 =head2 feature_importance
@@ -52136,7 +53543,7 @@ Returns array reference of number.
 =cut
 
 sub feature_importance {
-    return Datamunge::Rosetta::call(2992, [@_]);
+    return Datamunge::Rosetta::call(3080, [@_]);
 }
 
 =head2 fitted_values
@@ -52150,7 +53557,7 @@ Returns array reference of number.
 =cut
 
 sub fitted_values {
-    return Datamunge::Rosetta::call(2993, [@_]);
+    return Datamunge::Rosetta::call(3081, [@_]);
 }
 
 =head2 r_squared
@@ -52164,7 +53571,7 @@ Returns number.
 =cut
 
 sub r_squared {
-    return Datamunge::Rosetta::call(2994, [@_]);
+    return Datamunge::Rosetta::call(3082, [@_]);
 }
 
 =head2 rmse
@@ -52178,7 +53585,7 @@ Returns number.
 =cut
 
 sub rmse {
-    return Datamunge::Rosetta::call(2995, [@_]);
+    return Datamunge::Rosetta::call(3083, [@_]);
 }
 
 =head2 training_deviance
@@ -52194,7 +53601,7 @@ Returns array reference of number.
 =cut
 
 sub training_deviance {
-    return Datamunge::Rosetta::call(2996, [@_]);
+    return Datamunge::Rosetta::call(3084, [@_]);
 }
 
 =head2 summary
@@ -52208,7 +53615,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(2997, [@_]);
+    return Datamunge::Rosetta::call(3085, [@_]);
 }
 
 =head2 print_summary
@@ -52220,7 +53627,7 @@ Calls the C++ method C<datamunge::GBMRegressor::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(2998, [@_]);
+    return Datamunge::Rosetta::call(3086, [@_]);
 }
 
 =head2 predict
@@ -52242,7 +53649,7 @@ Returns array reference of number.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(2999, [@_]);
+    return Datamunge::Rosetta::call(3087, [@_]);
 }
 
 =head2 plot_predicted_vs_actual
@@ -52256,7 +53663,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_predicted_vs_actual {
-    return Datamunge::Rosetta::call(3000, [@_]);
+    return Datamunge::Rosetta::call(3088, [@_]);
 }
 
 =head2 plot_residuals_vs_fitted
@@ -52270,7 +53677,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_residuals_vs_fitted {
-    return Datamunge::Rosetta::call(3001, [@_]);
+    return Datamunge::Rosetta::call(3089, [@_]);
 }
 
 =head2 plot_training_deviance
@@ -52284,7 +53691,67 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_training_deviance {
-    return Datamunge::Rosetta::call(3002, [@_]);
+    return Datamunge::Rosetta::call(3090, [@_]);
+}
+
+=head2 plot_residuals
+
+    my $result = $gbm_regressor->plot_residuals();
+
+The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+Calls the C++ method C<datamunge::GBMRegressor::plot_residuals>.
+
+Returns Datamunge::RPlot: The plot.
+
+=cut
+
+sub plot_residuals {
+    return Datamunge::Rosetta::call(3091, [@_]);
+}
+
+=head2 plot_diagnostics
+
+    my $result = $gbm_regressor->plot_diagnostics();
+
+The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+Calls the C++ method C<datamunge::GBMRegressor::plot_diagnostics>.
+
+Returns Datamunge::RLayout: The layout of the standard figures.
+
+=cut
+
+sub plot_diagnostics {
+    return Datamunge::Rosetta::call(3092, [@_]);
+}
+
+=head2 plot_importance
+
+    my $result = $gbm_regressor->plot_importance($top);
+
+Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+
+Calls the C++ method C<datamunge::GBMRegressor::plot_importance>.
+
+Arguments left out take the C++ defaults: C<$top = 0>.
+
+Parameters:
+
+=over 4
+
+=item C<$top> (integer, optional)
+
+Draw only the C<top> most important predictors; 0 draws all.
+
+=back
+
+Returns Datamunge::RPlot: The plot.
+
+=cut
+
+sub plot_importance {
+    return Datamunge::Rosetta::call(3093, [@_]);
 }
 
 package Datamunge::XgBoostClassifier;
@@ -52349,7 +53816,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3019, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3112, 0, \@args);
     return $self;
 }
 
@@ -52364,7 +53831,7 @@ Returns array reference of string.
 =cut
 
 sub classes {
-    return Datamunge::Rosetta::call(3004, [@_]);
+    return Datamunge::Rosetta::call(3095, [@_]);
 }
 
 =head2 predictor_names
@@ -52378,7 +53845,7 @@ Returns array reference of string.
 =cut
 
 sub predictor_names {
-    return Datamunge::Rosetta::call(3005, [@_]);
+    return Datamunge::Rosetta::call(3096, [@_]);
 }
 
 =head2 observations
@@ -52392,7 +53859,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(3006, [@_]);
+    return Datamunge::Rosetta::call(3097, [@_]);
 }
 
 =head2 n_trees
@@ -52406,7 +53873,7 @@ Returns integer.
 =cut
 
 sub n_trees {
-    return Datamunge::Rosetta::call(3007, [@_]);
+    return Datamunge::Rosetta::call(3098, [@_]);
 }
 
 =head2 feature_importance
@@ -52422,7 +53889,7 @@ Returns array reference of number.
 =cut
 
 sub feature_importance {
-    return Datamunge::Rosetta::call(3008, [@_]);
+    return Datamunge::Rosetta::call(3099, [@_]);
 }
 
 =head2 training_accuracy
@@ -52436,7 +53903,7 @@ Returns number.
 =cut
 
 sub training_accuracy {
-    return Datamunge::Rosetta::call(3009, [@_]);
+    return Datamunge::Rosetta::call(3100, [@_]);
 }
 
 =head2 confusion_matrix
@@ -52452,7 +53919,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub confusion_matrix {
-    return Datamunge::Rosetta::call(3010, [@_]);
+    return Datamunge::Rosetta::call(3101, [@_]);
 }
 
 =head2 training_deviance
@@ -52468,7 +53935,7 @@ Returns array reference of number.
 =cut
 
 sub training_deviance {
-    return Datamunge::Rosetta::call(3011, [@_]);
+    return Datamunge::Rosetta::call(3102, [@_]);
 }
 
 =head2 summary
@@ -52482,7 +53949,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(3012, [@_]);
+    return Datamunge::Rosetta::call(3103, [@_]);
 }
 
 =head2 print_summary
@@ -52494,7 +53961,7 @@ Calls the C++ method C<datamunge::XGBoostClassifier::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(3013, [@_]);
+    return Datamunge::Rosetta::call(3104, [@_]);
 }
 
 =head2 predict
@@ -52516,7 +53983,7 @@ Returns array reference of string.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(3014, [@_]);
+    return Datamunge::Rosetta::call(3105, [@_]);
 }
 
 =head2 predict_frame
@@ -52540,7 +54007,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub predict_frame {
-    return Datamunge::Rosetta::call(3015, [@_]);
+    return Datamunge::Rosetta::call(3106, [@_]);
 }
 
 =head2 plot_classification
@@ -52566,7 +54033,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_classification {
-    return Datamunge::Rosetta::call(3016, [@_]);
+    return Datamunge::Rosetta::call(3107, [@_]);
 }
 
 =head2 plot_decision_regions
@@ -52594,7 +54061,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_decision_regions {
-    return Datamunge::Rosetta::call(3017, [@_]);
+    return Datamunge::Rosetta::call(3108, [@_]);
 }
 
 =head2 plot_training_deviance
@@ -52608,7 +54075,52 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_training_deviance {
-    return Datamunge::Rosetta::call(3018, [@_]);
+    return Datamunge::Rosetta::call(3109, [@_]);
+}
+
+=head2 plot_diagnostics
+
+    my $result = $xg_boost_classifier->plot_diagnostics();
+
+The model's standard diagnostic panel: the training confusion matrix and the
+model's other standard figures (see the core model's plot_diagnostics()).
+
+Calls the C++ method C<datamunge::XGBoostClassifier::plot_diagnostics>.
+
+Returns Datamunge::RLayout: The layout.
+
+=cut
+
+sub plot_diagnostics {
+    return Datamunge::Rosetta::call(3110, [@_]);
+}
+
+=head2 plot_importance
+
+    my $result = $xg_boost_classifier->plot_importance($top);
+
+Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+
+Calls the C++ method C<datamunge::XGBoostClassifier::plot_importance>.
+
+Arguments left out take the C++ defaults: C<$top = 0>.
+
+Parameters:
+
+=over 4
+
+=item C<$top> (integer, optional)
+
+Draw only the C<top> most important predictors; 0 draws all.
+
+=back
+
+Returns Datamunge::RPlot: The plot.
+
+=cut
+
+sub plot_importance {
+    return Datamunge::Rosetta::call(3111, [@_]);
 }
 
 package Datamunge::XgBoostRegressor;
@@ -52672,7 +54184,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3034, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3130, 0, \@args);
     return $self;
 }
 
@@ -52687,7 +54199,7 @@ Returns array reference of string.
 =cut
 
 sub predictor_names {
-    return Datamunge::Rosetta::call(3020, [@_]);
+    return Datamunge::Rosetta::call(3113, [@_]);
 }
 
 =head2 observations
@@ -52701,7 +54213,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(3021, [@_]);
+    return Datamunge::Rosetta::call(3114, [@_]);
 }
 
 =head2 n_trees
@@ -52715,7 +54227,7 @@ Returns integer.
 =cut
 
 sub n_trees {
-    return Datamunge::Rosetta::call(3022, [@_]);
+    return Datamunge::Rosetta::call(3115, [@_]);
 }
 
 =head2 feature_importance
@@ -52729,7 +54241,7 @@ Returns array reference of number.
 =cut
 
 sub feature_importance {
-    return Datamunge::Rosetta::call(3023, [@_]);
+    return Datamunge::Rosetta::call(3116, [@_]);
 }
 
 =head2 fitted_values
@@ -52743,7 +54255,7 @@ Returns array reference of number.
 =cut
 
 sub fitted_values {
-    return Datamunge::Rosetta::call(3024, [@_]);
+    return Datamunge::Rosetta::call(3117, [@_]);
 }
 
 =head2 r_squared
@@ -52757,7 +54269,7 @@ Returns number.
 =cut
 
 sub r_squared {
-    return Datamunge::Rosetta::call(3025, [@_]);
+    return Datamunge::Rosetta::call(3118, [@_]);
 }
 
 =head2 rmse
@@ -52771,7 +54283,7 @@ Returns number.
 =cut
 
 sub rmse {
-    return Datamunge::Rosetta::call(3026, [@_]);
+    return Datamunge::Rosetta::call(3119, [@_]);
 }
 
 =head2 training_deviance
@@ -52785,7 +54297,7 @@ Returns array reference of number.
 =cut
 
 sub training_deviance {
-    return Datamunge::Rosetta::call(3027, [@_]);
+    return Datamunge::Rosetta::call(3120, [@_]);
 }
 
 =head2 summary
@@ -52799,7 +54311,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(3028, [@_]);
+    return Datamunge::Rosetta::call(3121, [@_]);
 }
 
 =head2 print_summary
@@ -52811,7 +54323,7 @@ Calls the C++ method C<datamunge::XGBoostRegressor::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(3029, [@_]);
+    return Datamunge::Rosetta::call(3122, [@_]);
 }
 
 =head2 predict
@@ -52833,7 +54345,7 @@ Returns array reference of number.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(3030, [@_]);
+    return Datamunge::Rosetta::call(3123, [@_]);
 }
 
 =head2 plot_predicted_vs_actual
@@ -52847,7 +54359,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_predicted_vs_actual {
-    return Datamunge::Rosetta::call(3031, [@_]);
+    return Datamunge::Rosetta::call(3124, [@_]);
 }
 
 =head2 plot_residuals_vs_fitted
@@ -52861,7 +54373,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_residuals_vs_fitted {
-    return Datamunge::Rosetta::call(3032, [@_]);
+    return Datamunge::Rosetta::call(3125, [@_]);
 }
 
 =head2 plot_training_deviance
@@ -52875,7 +54387,67 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_training_deviance {
-    return Datamunge::Rosetta::call(3033, [@_]);
+    return Datamunge::Rosetta::call(3126, [@_]);
+}
+
+=head2 plot_residuals
+
+    my $result = $xg_boost_regressor->plot_residuals();
+
+The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+Calls the C++ method C<datamunge::XGBoostRegressor::plot_residuals>.
+
+Returns Datamunge::RPlot: The plot.
+
+=cut
+
+sub plot_residuals {
+    return Datamunge::Rosetta::call(3127, [@_]);
+}
+
+=head2 plot_diagnostics
+
+    my $result = $xg_boost_regressor->plot_diagnostics();
+
+The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+Calls the C++ method C<datamunge::XGBoostRegressor::plot_diagnostics>.
+
+Returns Datamunge::RLayout: The layout of the standard figures.
+
+=cut
+
+sub plot_diagnostics {
+    return Datamunge::Rosetta::call(3128, [@_]);
+}
+
+=head2 plot_importance
+
+    my $result = $xg_boost_regressor->plot_importance($top);
+
+Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+
+Calls the C++ method C<datamunge::XGBoostRegressor::plot_importance>.
+
+Arguments left out take the C++ defaults: C<$top = 0>.
+
+Parameters:
+
+=over 4
+
+=item C<$top> (integer, optional)
+
+Draw only the C<top> most important predictors; 0 draws all.
+
+=back
+
+Returns Datamunge::RPlot: The plot.
+
+=cut
+
+sub plot_importance {
+    return Datamunge::Rosetta::call(3129, [@_]);
 }
 
 package Datamunge::KernelRegression;
@@ -52929,7 +54501,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3051, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3149, 0, \@args);
     return $self;
 }
 
@@ -52944,7 +54516,7 @@ Returns array reference of string.
 =cut
 
 sub predictor_names {
-    return Datamunge::Rosetta::call(3035, [@_]);
+    return Datamunge::Rosetta::call(3131, [@_]);
 }
 
 =head2 observations
@@ -52958,7 +54530,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(3036, [@_]);
+    return Datamunge::Rosetta::call(3132, [@_]);
 }
 
 =head2 bandwidth
@@ -52974,7 +54546,7 @@ Returns number.
 =cut
 
 sub bandwidth {
-    return Datamunge::Rosetta::call(3037, [@_]);
+    return Datamunge::Rosetta::call(3133, [@_]);
 }
 
 =head2 bandwidth_was_selected
@@ -52988,7 +54560,7 @@ Returns boolean.
 =cut
 
 sub bandwidth_was_selected {
-    return Datamunge::Rosetta::call(3038, [@_]);
+    return Datamunge::Rosetta::call(3134, [@_]);
 }
 
 =head2 bandwidth_grid
@@ -53002,7 +54574,7 @@ Returns array reference of number.
 =cut
 
 sub bandwidth_grid {
-    return Datamunge::Rosetta::call(3039, [@_]);
+    return Datamunge::Rosetta::call(3135, [@_]);
 }
 
 =head2 cv_mean_squared_error
@@ -53016,7 +54588,7 @@ Returns array reference of number.
 =cut
 
 sub cv_mean_squared_error {
-    return Datamunge::Rosetta::call(3040, [@_]);
+    return Datamunge::Rosetta::call(3136, [@_]);
 }
 
 =head2 fitted_values
@@ -53030,7 +54602,7 @@ Returns array reference of number.
 =cut
 
 sub fitted_values {
-    return Datamunge::Rosetta::call(3041, [@_]);
+    return Datamunge::Rosetta::call(3137, [@_]);
 }
 
 =head2 r_squared
@@ -53044,7 +54616,7 @@ Returns number.
 =cut
 
 sub r_squared {
-    return Datamunge::Rosetta::call(3042, [@_]);
+    return Datamunge::Rosetta::call(3138, [@_]);
 }
 
 =head2 rmse
@@ -53058,7 +54630,7 @@ Returns number.
 =cut
 
 sub rmse {
-    return Datamunge::Rosetta::call(3043, [@_]);
+    return Datamunge::Rosetta::call(3139, [@_]);
 }
 
 =head2 summary
@@ -53072,7 +54644,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(3044, [@_]);
+    return Datamunge::Rosetta::call(3140, [@_]);
 }
 
 =head2 print_summary
@@ -53084,7 +54656,7 @@ Calls the C++ method C<datamunge::KernelRegression::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(3045, [@_]);
+    return Datamunge::Rosetta::call(3141, [@_]);
 }
 
 =head2 predict
@@ -53106,7 +54678,7 @@ Returns array reference of number.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(3046, [@_]);
+    return Datamunge::Rosetta::call(3142, [@_]);
 }
 
 =head2 plot_fit
@@ -53134,7 +54706,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_fit {
-    return Datamunge::Rosetta::call(3047, [@_]);
+    return Datamunge::Rosetta::call(3143, [@_]);
 }
 
 =head2 plot_predicted_vs_actual
@@ -53148,7 +54720,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_predicted_vs_actual {
-    return Datamunge::Rosetta::call(3048, [@_]);
+    return Datamunge::Rosetta::call(3144, [@_]);
 }
 
 =head2 plot_residuals_vs_fitted
@@ -53162,7 +54734,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_residuals_vs_fitted {
-    return Datamunge::Rosetta::call(3049, [@_]);
+    return Datamunge::Rosetta::call(3145, [@_]);
 }
 
 =head2 plot_cv_curve
@@ -53176,7 +54748,39 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_cv_curve {
-    return Datamunge::Rosetta::call(3050, [@_]);
+    return Datamunge::Rosetta::call(3146, [@_]);
+}
+
+=head2 plot_residuals
+
+    my $result = $kernel_regression->plot_residuals();
+
+The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+Calls the C++ method C<datamunge::KernelRegression::plot_residuals>.
+
+Returns Datamunge::RPlot: The plot.
+
+=cut
+
+sub plot_residuals {
+    return Datamunge::Rosetta::call(3147, [@_]);
+}
+
+=head2 plot_diagnostics
+
+    my $result = $kernel_regression->plot_diagnostics();
+
+The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+Calls the C++ method C<datamunge::KernelRegression::plot_diagnostics>.
+
+Returns Datamunge::RLayout: The layout of the standard figures.
+
+=cut
+
+sub plot_diagnostics {
+    return Datamunge::Rosetta::call(3148, [@_]);
 }
 
 package Datamunge::GaussianProcessRegression;
@@ -53233,7 +54837,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3073, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3173, 0, \@args);
     return $self;
 }
 
@@ -53248,7 +54852,7 @@ Returns array reference of string.
 =cut
 
 sub predictor_names {
-    return Datamunge::Rosetta::call(3052, [@_]);
+    return Datamunge::Rosetta::call(3150, [@_]);
 }
 
 =head2 observations
@@ -53262,7 +54866,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(3053, [@_]);
+    return Datamunge::Rosetta::call(3151, [@_]);
 }
 
 =head2 length_scale
@@ -53276,7 +54880,7 @@ Returns number.
 =cut
 
 sub length_scale {
-    return Datamunge::Rosetta::call(3054, [@_]);
+    return Datamunge::Rosetta::call(3152, [@_]);
 }
 
 =head2 signal_variance
@@ -53290,7 +54894,7 @@ Returns number.
 =cut
 
 sub signal_variance {
-    return Datamunge::Rosetta::call(3055, [@_]);
+    return Datamunge::Rosetta::call(3153, [@_]);
 }
 
 =head2 noise_variance
@@ -53304,7 +54908,7 @@ Returns number.
 =cut
 
 sub noise_variance {
-    return Datamunge::Rosetta::call(3056, [@_]);
+    return Datamunge::Rosetta::call(3154, [@_]);
 }
 
 =head2 log_marginal_likelihood
@@ -53318,7 +54922,7 @@ Returns number.
 =cut
 
 sub log_marginal_likelihood {
-    return Datamunge::Rosetta::call(3057, [@_]);
+    return Datamunge::Rosetta::call(3155, [@_]);
 }
 
 =head2 length_scale_was_selected
@@ -53332,7 +54936,7 @@ Returns boolean.
 =cut
 
 sub length_scale_was_selected {
-    return Datamunge::Rosetta::call(3058, [@_]);
+    return Datamunge::Rosetta::call(3156, [@_]);
 }
 
 =head2 noise_ratio_was_selected
@@ -53346,7 +54950,7 @@ Returns boolean.
 =cut
 
 sub noise_ratio_was_selected {
-    return Datamunge::Rosetta::call(3059, [@_]);
+    return Datamunge::Rosetta::call(3157, [@_]);
 }
 
 =head2 length_scale_grid
@@ -53360,7 +54964,7 @@ Returns array reference of number.
 =cut
 
 sub length_scale_grid {
-    return Datamunge::Rosetta::call(3060, [@_]);
+    return Datamunge::Rosetta::call(3158, [@_]);
 }
 
 =head2 length_scale_profile_log_likelihood
@@ -53374,7 +54978,7 @@ Returns array reference of number.
 =cut
 
 sub length_scale_profile_log_likelihood {
-    return Datamunge::Rosetta::call(3061, [@_]);
+    return Datamunge::Rosetta::call(3159, [@_]);
 }
 
 =head2 fitted_values
@@ -53388,7 +54992,7 @@ Returns array reference of number.
 =cut
 
 sub fitted_values {
-    return Datamunge::Rosetta::call(3062, [@_]);
+    return Datamunge::Rosetta::call(3160, [@_]);
 }
 
 =head2 r_squared
@@ -53402,7 +55006,7 @@ Returns number.
 =cut
 
 sub r_squared {
-    return Datamunge::Rosetta::call(3063, [@_]);
+    return Datamunge::Rosetta::call(3161, [@_]);
 }
 
 =head2 rmse
@@ -53416,7 +55020,7 @@ Returns number.
 =cut
 
 sub rmse {
-    return Datamunge::Rosetta::call(3064, [@_]);
+    return Datamunge::Rosetta::call(3162, [@_]);
 }
 
 =head2 summary
@@ -53430,7 +55034,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(3065, [@_]);
+    return Datamunge::Rosetta::call(3163, [@_]);
 }
 
 =head2 print_summary
@@ -53442,7 +55046,7 @@ Calls the C++ method C<datamunge::GaussianProcessRegression::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(3066, [@_]);
+    return Datamunge::Rosetta::call(3164, [@_]);
 }
 
 =head2 predict
@@ -53464,7 +55068,7 @@ Returns array reference of number.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(3067, [@_]);
+    return Datamunge::Rosetta::call(3165, [@_]);
 }
 
 =head2 predict_frame
@@ -53494,7 +55098,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub predict_frame {
-    return Datamunge::Rosetta::call(3068, [@_]);
+    return Datamunge::Rosetta::call(3166, [@_]);
 }
 
 =head2 plot_fit
@@ -53522,7 +55126,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_fit {
-    return Datamunge::Rosetta::call(3069, [@_]);
+    return Datamunge::Rosetta::call(3167, [@_]);
 }
 
 =head2 plot_predicted_vs_actual
@@ -53536,7 +55140,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_predicted_vs_actual {
-    return Datamunge::Rosetta::call(3070, [@_]);
+    return Datamunge::Rosetta::call(3168, [@_]);
 }
 
 =head2 plot_residuals_vs_fitted
@@ -53550,7 +55154,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_residuals_vs_fitted {
-    return Datamunge::Rosetta::call(3071, [@_]);
+    return Datamunge::Rosetta::call(3169, [@_]);
 }
 
 =head2 plot_length_scale_profile
@@ -53564,7 +55168,39 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_length_scale_profile {
-    return Datamunge::Rosetta::call(3072, [@_]);
+    return Datamunge::Rosetta::call(3170, [@_]);
+}
+
+=head2 plot_residuals
+
+    my $result = $gaussian_process_regression->plot_residuals();
+
+The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+Calls the C++ method C<datamunge::GaussianProcessRegression::plot_residuals>.
+
+Returns Datamunge::RPlot: The plot.
+
+=cut
+
+sub plot_residuals {
+    return Datamunge::Rosetta::call(3171, [@_]);
+}
+
+=head2 plot_diagnostics
+
+    my $result = $gaussian_process_regression->plot_diagnostics();
+
+The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+Calls the C++ method C<datamunge::GaussianProcessRegression::plot_diagnostics>.
+
+Returns Datamunge::RLayout: The layout of the standard figures.
+
+=cut
+
+sub plot_diagnostics {
+    return Datamunge::Rosetta::call(3172, [@_]);
 }
 
 package Datamunge::NaiveBayesClassifier;
@@ -53612,7 +55248,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3086, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3187, 0, \@args);
     return $self;
 }
 
@@ -53627,7 +55263,7 @@ Returns array reference of string.
 =cut
 
 sub classes {
-    return Datamunge::Rosetta::call(3074, [@_]);
+    return Datamunge::Rosetta::call(3174, [@_]);
 }
 
 =head2 predictor_names
@@ -53641,7 +55277,7 @@ Returns array reference of string.
 =cut
 
 sub predictor_names {
-    return Datamunge::Rosetta::call(3075, [@_]);
+    return Datamunge::Rosetta::call(3175, [@_]);
 }
 
 =head2 observations
@@ -53655,7 +55291,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(3076, [@_]);
+    return Datamunge::Rosetta::call(3176, [@_]);
 }
 
 =head2 class_priors
@@ -53669,7 +55305,7 @@ Returns array reference of number.
 =cut
 
 sub class_priors {
-    return Datamunge::Rosetta::call(3077, [@_]);
+    return Datamunge::Rosetta::call(3177, [@_]);
 }
 
 =head2 training_accuracy
@@ -53683,7 +55319,7 @@ Returns number.
 =cut
 
 sub training_accuracy {
-    return Datamunge::Rosetta::call(3078, [@_]);
+    return Datamunge::Rosetta::call(3178, [@_]);
 }
 
 =head2 confusion_matrix
@@ -53699,7 +55335,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub confusion_matrix {
-    return Datamunge::Rosetta::call(3079, [@_]);
+    return Datamunge::Rosetta::call(3179, [@_]);
 }
 
 =head2 summary
@@ -53713,7 +55349,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(3080, [@_]);
+    return Datamunge::Rosetta::call(3180, [@_]);
 }
 
 =head2 print_summary
@@ -53725,7 +55361,7 @@ Calls the C++ method C<datamunge::NaiveBayesClassifier::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(3081, [@_]);
+    return Datamunge::Rosetta::call(3181, [@_]);
 }
 
 =head2 predict
@@ -53747,7 +55383,7 @@ Returns array reference of string.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(3082, [@_]);
+    return Datamunge::Rosetta::call(3182, [@_]);
 }
 
 =head2 predict_frame
@@ -53771,7 +55407,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub predict_frame {
-    return Datamunge::Rosetta::call(3083, [@_]);
+    return Datamunge::Rosetta::call(3183, [@_]);
 }
 
 =head2 plot_classification
@@ -53797,7 +55433,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_classification {
-    return Datamunge::Rosetta::call(3084, [@_]);
+    return Datamunge::Rosetta::call(3184, [@_]);
 }
 
 =head2 plot_decision_regions
@@ -53827,7 +55463,24 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_decision_regions {
-    return Datamunge::Rosetta::call(3085, [@_]);
+    return Datamunge::Rosetta::call(3185, [@_]);
+}
+
+=head2 plot_diagnostics
+
+    my $result = $naive_bayes_classifier->plot_diagnostics();
+
+The model's standard diagnostic panel: the training confusion matrix and the
+model's other standard figures (see the core model's plot_diagnostics()).
+
+Calls the C++ method C<datamunge::NaiveBayesClassifier::plot_diagnostics>.
+
+Returns Datamunge::RLayout: The layout.
+
+=cut
+
+sub plot_diagnostics {
+    return Datamunge::Rosetta::call(3186, [@_]);
 }
 
 package Datamunge::Glm;
@@ -53882,7 +55535,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3119, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3222, 0, \@args);
     return $self;
 }
 
@@ -53897,7 +55550,7 @@ Returns string.
 =cut
 
 sub formula_text {
-    return Datamunge::Rosetta::call(3087, [@_]);
+    return Datamunge::Rosetta::call(3188, [@_]);
 }
 
 =head2 family
@@ -53911,7 +55564,7 @@ Returns string.
 =cut
 
 sub family {
-    return Datamunge::Rosetta::call(3088, [@_]);
+    return Datamunge::Rosetta::call(3189, [@_]);
 }
 
 =head2 has_intercept
@@ -53925,7 +55578,7 @@ Returns boolean.
 =cut
 
 sub has_intercept {
-    return Datamunge::Rosetta::call(3089, [@_]);
+    return Datamunge::Rosetta::call(3190, [@_]);
 }
 
 =head2 observations
@@ -53939,7 +55592,7 @@ Returns integer.
 =cut
 
 sub observations {
-    return Datamunge::Rosetta::call(3090, [@_]);
+    return Datamunge::Rosetta::call(3191, [@_]);
 }
 
 =head2 rank
@@ -53953,7 +55606,7 @@ Returns integer.
 =cut
 
 sub rank {
-    return Datamunge::Rosetta::call(3091, [@_]);
+    return Datamunge::Rosetta::call(3192, [@_]);
 }
 
 =head2 degrees_of_freedom
@@ -53967,7 +55620,7 @@ Returns integer.
 =cut
 
 sub degrees_of_freedom {
-    return Datamunge::Rosetta::call(3092, [@_]);
+    return Datamunge::Rosetta::call(3193, [@_]);
 }
 
 =head2 coefficients
@@ -53981,7 +55634,7 @@ Returns array reference of number.
 =cut
 
 sub coefficients {
-    return Datamunge::Rosetta::call(3093, [@_]);
+    return Datamunge::Rosetta::call(3194, [@_]);
 }
 
 =head2 coefficient_names
@@ -53995,7 +55648,7 @@ Returns array reference of string.
 =cut
 
 sub coefficient_names {
-    return Datamunge::Rosetta::call(3094, [@_]);
+    return Datamunge::Rosetta::call(3195, [@_]);
 }
 
 =head2 fitted_values
@@ -54009,7 +55662,7 @@ Returns array reference of number.
 =cut
 
 sub fitted_values {
-    return Datamunge::Rosetta::call(3095, [@_]);
+    return Datamunge::Rosetta::call(3196, [@_]);
 }
 
 =head2 linear_predictors
@@ -54023,7 +55676,7 @@ Returns array reference of number.
 =cut
 
 sub linear_predictors {
-    return Datamunge::Rosetta::call(3096, [@_]);
+    return Datamunge::Rosetta::call(3197, [@_]);
 }
 
 =head2 residuals
@@ -54037,7 +55690,7 @@ Returns array reference of number.
 =cut
 
 sub residuals {
-    return Datamunge::Rosetta::call(3097, [@_]);
+    return Datamunge::Rosetta::call(3198, [@_]);
 }
 
 =head2 pearson_residuals
@@ -54051,7 +55704,7 @@ Returns array reference of number.
 =cut
 
 sub pearson_residuals {
-    return Datamunge::Rosetta::call(3098, [@_]);
+    return Datamunge::Rosetta::call(3199, [@_]);
 }
 
 =head2 standardized_residuals
@@ -54065,7 +55718,7 @@ Returns array reference of number.
 =cut
 
 sub standardized_residuals {
-    return Datamunge::Rosetta::call(3099, [@_]);
+    return Datamunge::Rosetta::call(3200, [@_]);
 }
 
 =head2 leverage
@@ -54079,7 +55732,7 @@ Returns array reference of number.
 =cut
 
 sub leverage {
-    return Datamunge::Rosetta::call(3100, [@_]);
+    return Datamunge::Rosetta::call(3201, [@_]);
 }
 
 =head2 standard_errors
@@ -54093,7 +55746,7 @@ Returns array reference of number.
 =cut
 
 sub standard_errors {
-    return Datamunge::Rosetta::call(3101, [@_]);
+    return Datamunge::Rosetta::call(3202, [@_]);
 }
 
 =head2 test_statistics
@@ -54107,7 +55760,7 @@ Returns array reference of number.
 =cut
 
 sub test_statistics {
-    return Datamunge::Rosetta::call(3102, [@_]);
+    return Datamunge::Rosetta::call(3203, [@_]);
 }
 
 =head2 p_values
@@ -54121,7 +55774,7 @@ Returns array reference of number.
 =cut
 
 sub p_values {
-    return Datamunge::Rosetta::call(3103, [@_]);
+    return Datamunge::Rosetta::call(3204, [@_]);
 }
 
 =head2 deviance
@@ -54135,7 +55788,7 @@ Returns number.
 =cut
 
 sub deviance {
-    return Datamunge::Rosetta::call(3104, [@_]);
+    return Datamunge::Rosetta::call(3205, [@_]);
 }
 
 =head2 null_deviance
@@ -54149,7 +55802,7 @@ Returns number.
 =cut
 
 sub null_deviance {
-    return Datamunge::Rosetta::call(3105, [@_]);
+    return Datamunge::Rosetta::call(3206, [@_]);
 }
 
 =head2 dispersion
@@ -54163,7 +55816,7 @@ Returns number.
 =cut
 
 sub dispersion {
-    return Datamunge::Rosetta::call(3106, [@_]);
+    return Datamunge::Rosetta::call(3207, [@_]);
 }
 
 =head2 aic
@@ -54177,7 +55830,7 @@ Returns number.
 =cut
 
 sub aic {
-    return Datamunge::Rosetta::call(3107, [@_]);
+    return Datamunge::Rosetta::call(3208, [@_]);
 }
 
 =head2 confidence_interval_lower
@@ -54201,7 +55854,7 @@ Returns array reference of number.
 =cut
 
 sub confidence_interval_lower {
-    return Datamunge::Rosetta::call(3108, [@_]);
+    return Datamunge::Rosetta::call(3209, [@_]);
 }
 
 =head2 confidence_interval_upper
@@ -54225,7 +55878,7 @@ Returns array reference of number.
 =cut
 
 sub confidence_interval_upper {
-    return Datamunge::Rosetta::call(3109, [@_]);
+    return Datamunge::Rosetta::call(3210, [@_]);
 }
 
 =head2 summary
@@ -54239,7 +55892,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(3110, [@_]);
+    return Datamunge::Rosetta::call(3211, [@_]);
 }
 
 =head2 print_summary
@@ -54251,7 +55904,7 @@ Calls the C++ method C<datamunge::GLM::print_summary>.
 =cut
 
 sub print_summary {
-    return Datamunge::Rosetta::call(3111, [@_]);
+    return Datamunge::Rosetta::call(3212, [@_]);
 }
 
 =head2 predict
@@ -54275,7 +55928,7 @@ Returns array reference of number.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(3112, [@_]);
+    return Datamunge::Rosetta::call(3213, [@_]);
 }
 
 =head2 predict_frame
@@ -54305,7 +55958,7 @@ Returns Datamunge::DataFrame or undef.
 =cut
 
 sub predict_frame {
-    return Datamunge::Rosetta::call(3113, [@_]);
+    return Datamunge::Rosetta::call(3214, [@_]);
 }
 
 =head2 plot_residuals_vs_fitted
@@ -54319,7 +55972,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_residuals_vs_fitted {
-    return Datamunge::Rosetta::call(3114, [@_]);
+    return Datamunge::Rosetta::call(3215, [@_]);
 }
 
 =head2 plot_normal_qq
@@ -54333,7 +55986,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_normal_qq {
-    return Datamunge::Rosetta::call(3115, [@_]);
+    return Datamunge::Rosetta::call(3216, [@_]);
 }
 
 =head2 plot_scale_location
@@ -54347,7 +56000,7 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_scale_location {
-    return Datamunge::Rosetta::call(3116, [@_]);
+    return Datamunge::Rosetta::call(3217, [@_]);
 }
 
 =head2 plot_residuals_vs_leverage
@@ -54361,7 +56014,39 @@ Returns Datamunge::RPlot.
 =cut
 
 sub plot_residuals_vs_leverage {
-    return Datamunge::Rosetta::call(3117, [@_]);
+    return Datamunge::Rosetta::call(3218, [@_]);
+}
+
+=head2 plot_residuals
+
+    my $result = $glm->plot_residuals();
+
+The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+Calls the C++ method C<datamunge::GLM::plot_residuals>.
+
+Returns Datamunge::RPlot: The plot.
+
+=cut
+
+sub plot_residuals {
+    return Datamunge::Rosetta::call(3219, [@_]);
+}
+
+=head2 plot_diagnostics
+
+    my $result = $glm->plot_diagnostics();
+
+The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+Calls the C++ method C<datamunge::GLM::plot_diagnostics>.
+
+Returns Datamunge::RLayout: The layout of the standard figures.
+
+=cut
+
+sub plot_diagnostics {
+    return Datamunge::Rosetta::call(3220, [@_]);
 }
 
 =head2 save_diagnostic_plots
@@ -54381,7 +56066,7 @@ Parameters:
 =cut
 
 sub save_diagnostic_plots {
-    return Datamunge::Rosetta::call(3118, [@_]);
+    return Datamunge::Rosetta::call(3221, [@_]);
 }
 
 package Datamunge::Tensor;
@@ -54429,7 +56114,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3199, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3302, 0, \@args);
     return $self;
 }
 
@@ -54453,7 +56138,7 @@ Returns Datamunge::Tensor or undef.
 
 sub zeros {
     shift;
-    return Datamunge::Rosetta::call(3120, [@_]);
+    return Datamunge::Rosetta::call(3223, [@_]);
 }
 
 =head2 ones
@@ -54476,7 +56161,7 @@ Returns Datamunge::Tensor or undef.
 
 sub ones {
     shift;
-    return Datamunge::Rosetta::call(3121, [@_]);
+    return Datamunge::Rosetta::call(3224, [@_]);
 }
 
 =head2 full
@@ -54501,7 +56186,7 @@ Returns Datamunge::Tensor or undef.
 
 sub full {
     shift;
-    return Datamunge::Rosetta::call(3122, [@_]);
+    return Datamunge::Rosetta::call(3225, [@_]);
 }
 
 =head2 from_values
@@ -54526,7 +56211,7 @@ Returns Datamunge::Tensor or undef.
 
 sub from_values {
     shift;
-    return Datamunge::Rosetta::call(3123, [@_]);
+    return Datamunge::Rosetta::call(3226, [@_]);
 }
 
 =head2 from_bool_values
@@ -54551,7 +56236,7 @@ Returns Datamunge::Tensor or undef.
 
 sub from_bool_values {
     shift;
-    return Datamunge::Rosetta::call(3124, [@_]);
+    return Datamunge::Rosetta::call(3227, [@_]);
 }
 
 =head2 from_string_values
@@ -54576,7 +56261,7 @@ Returns Datamunge::Tensor or undef.
 
 sub from_string_values {
     shift;
-    return Datamunge::Rosetta::call(3125, [@_]);
+    return Datamunge::Rosetta::call(3228, [@_]);
 }
 
 =head2 arange
@@ -54605,7 +56290,7 @@ Returns Datamunge::Tensor or undef.
 
 sub arange {
     shift;
-    return Datamunge::Rosetta::call(3126, [@_]);
+    return Datamunge::Rosetta::call(3229, [@_]);
 }
 
 =head2 eye
@@ -54628,7 +56313,7 @@ Returns Datamunge::Tensor or undef.
 
 sub eye {
     shift;
-    return Datamunge::Rosetta::call(3127, [@_]);
+    return Datamunge::Rosetta::call(3230, [@_]);
 }
 
 =head2 ndim
@@ -54642,7 +56327,7 @@ Returns integer.
 =cut
 
 sub ndim {
-    return Datamunge::Rosetta::call(3128, [@_]);
+    return Datamunge::Rosetta::call(3231, [@_]);
 }
 
 =head2 shape
@@ -54656,7 +56341,7 @@ Returns array reference of integer.
 =cut
 
 sub shape {
-    return Datamunge::Rosetta::call(3129, [@_]);
+    return Datamunge::Rosetta::call(3232, [@_]);
 }
 
 =head2 size
@@ -54670,7 +56355,7 @@ Returns integer.
 =cut
 
 sub size {
-    return Datamunge::Rosetta::call(3130, [@_]);
+    return Datamunge::Rosetta::call(3233, [@_]);
 }
 
 =head2 dtype_name
@@ -54684,7 +56369,7 @@ Returns string.
 =cut
 
 sub dtype_name {
-    return Datamunge::Rosetta::call(3131, [@_]);
+    return Datamunge::Rosetta::call(3234, [@_]);
 }
 
 =head2 at
@@ -54706,7 +56391,7 @@ Returns number.
 =cut
 
 sub at {
-    return Datamunge::Rosetta::call(3132, [@_]);
+    return Datamunge::Rosetta::call(3235, [@_]);
 }
 
 =head2 set
@@ -54728,7 +56413,7 @@ Parameters:
 =cut
 
 sub set {
-    return Datamunge::Rosetta::call(3133, [@_]);
+    return Datamunge::Rosetta::call(3236, [@_]);
 }
 
 =head2 string_at
@@ -54750,7 +56435,7 @@ Returns string.
 =cut
 
 sub string_at {
-    return Datamunge::Rosetta::call(3134, [@_]);
+    return Datamunge::Rosetta::call(3237, [@_]);
 }
 
 =head2 set_string
@@ -54772,7 +56457,7 @@ Parameters:
 =cut
 
 sub set_string {
-    return Datamunge::Rosetta::call(3135, [@_]);
+    return Datamunge::Rosetta::call(3238, [@_]);
 }
 
 =head2 at_flat
@@ -54794,7 +56479,7 @@ Returns number.
 =cut
 
 sub at_flat {
-    return Datamunge::Rosetta::call(3136, [@_]);
+    return Datamunge::Rosetta::call(3239, [@_]);
 }
 
 =head2 set_flat
@@ -54816,7 +56501,7 @@ Parameters:
 =cut
 
 sub set_flat {
-    return Datamunge::Rosetta::call(3137, [@_]);
+    return Datamunge::Rosetta::call(3240, [@_]);
 }
 
 =head2 string_at_flat
@@ -54838,7 +56523,7 @@ Returns string.
 =cut
 
 sub string_at_flat {
-    return Datamunge::Rosetta::call(3138, [@_]);
+    return Datamunge::Rosetta::call(3241, [@_]);
 }
 
 =head2 set_string_flat
@@ -54860,7 +56545,7 @@ Parameters:
 =cut
 
 sub set_string_flat {
-    return Datamunge::Rosetta::call(3139, [@_]);
+    return Datamunge::Rosetta::call(3242, [@_]);
 }
 
 =head2 reshape
@@ -54882,7 +56567,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub reshape {
-    return Datamunge::Rosetta::call(3140, [@_]);
+    return Datamunge::Rosetta::call(3243, [@_]);
 }
 
 =head2 flatten
@@ -54896,7 +56581,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub flatten {
-    return Datamunge::Rosetta::call(3141, [@_]);
+    return Datamunge::Rosetta::call(3244, [@_]);
 }
 
 =head2 transpose
@@ -54920,7 +56605,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub transpose {
-    return Datamunge::Rosetta::call(3142, [@_]);
+    return Datamunge::Rosetta::call(3245, [@_]);
 }
 
 =head2 squeeze
@@ -54934,7 +56619,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub squeeze {
-    return Datamunge::Rosetta::call(3143, [@_]);
+    return Datamunge::Rosetta::call(3246, [@_]);
 }
 
 =head2 squeeze_axis
@@ -54956,7 +56641,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub squeeze_axis {
-    return Datamunge::Rosetta::call(3144, [@_]);
+    return Datamunge::Rosetta::call(3247, [@_]);
 }
 
 =head2 expand_dims
@@ -54978,7 +56663,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub expand_dims {
-    return Datamunge::Rosetta::call(3145, [@_]);
+    return Datamunge::Rosetta::call(3248, [@_]);
 }
 
 =head2 slice
@@ -55008,7 +56693,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub slice {
-    return Datamunge::Rosetta::call(3146, [@_]);
+    return Datamunge::Rosetta::call(3249, [@_]);
 }
 
 =head2 index_select
@@ -55032,7 +56717,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub index_select {
-    return Datamunge::Rosetta::call(3147, [@_]);
+    return Datamunge::Rosetta::call(3250, [@_]);
 }
 
 =head2 concatenate2
@@ -55061,7 +56746,7 @@ Returns Datamunge::Tensor or undef.
 
 sub concatenate2 {
     shift;
-    return Datamunge::Rosetta::call(3148, [@_]);
+    return Datamunge::Rosetta::call(3251, [@_]);
 }
 
 =head2 stack2
@@ -55090,7 +56775,7 @@ Returns Datamunge::Tensor or undef.
 
 sub stack2 {
     shift;
-    return Datamunge::Rosetta::call(3149, [@_]);
+    return Datamunge::Rosetta::call(3252, [@_]);
 }
 
 =head2 add
@@ -55112,7 +56797,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub add {
-    return Datamunge::Rosetta::call(3150, [@_]);
+    return Datamunge::Rosetta::call(3253, [@_]);
 }
 
 =head2 subtract
@@ -55134,7 +56819,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub subtract {
-    return Datamunge::Rosetta::call(3151, [@_]);
+    return Datamunge::Rosetta::call(3254, [@_]);
 }
 
 =head2 multiply
@@ -55156,7 +56841,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub multiply {
-    return Datamunge::Rosetta::call(3152, [@_]);
+    return Datamunge::Rosetta::call(3255, [@_]);
 }
 
 =head2 divide
@@ -55178,7 +56863,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub divide {
-    return Datamunge::Rosetta::call(3153, [@_]);
+    return Datamunge::Rosetta::call(3256, [@_]);
 }
 
 =head2 power
@@ -55200,7 +56885,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub power {
-    return Datamunge::Rosetta::call(3154, [@_]);
+    return Datamunge::Rosetta::call(3257, [@_]);
 }
 
 =head2 add_scalar
@@ -55222,7 +56907,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub add_scalar {
-    return Datamunge::Rosetta::call(3155, [@_]);
+    return Datamunge::Rosetta::call(3258, [@_]);
 }
 
 =head2 subtract_scalar
@@ -55244,7 +56929,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub subtract_scalar {
-    return Datamunge::Rosetta::call(3156, [@_]);
+    return Datamunge::Rosetta::call(3259, [@_]);
 }
 
 =head2 multiply_scalar
@@ -55266,7 +56951,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub multiply_scalar {
-    return Datamunge::Rosetta::call(3157, [@_]);
+    return Datamunge::Rosetta::call(3260, [@_]);
 }
 
 =head2 divide_scalar
@@ -55288,7 +56973,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub divide_scalar {
-    return Datamunge::Rosetta::call(3158, [@_]);
+    return Datamunge::Rosetta::call(3261, [@_]);
 }
 
 =head2 power_scalar
@@ -55310,7 +56995,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub power_scalar {
-    return Datamunge::Rosetta::call(3159, [@_]);
+    return Datamunge::Rosetta::call(3262, [@_]);
 }
 
 =head2 negate
@@ -55324,7 +57009,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub negate {
-    return Datamunge::Rosetta::call(3160, [@_]);
+    return Datamunge::Rosetta::call(3263, [@_]);
 }
 
 =head2 abs
@@ -55338,7 +57023,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub abs {
-    return Datamunge::Rosetta::call(3161, [@_]);
+    return Datamunge::Rosetta::call(3264, [@_]);
 }
 
 =head2 sqrt
@@ -55352,7 +57037,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub sqrt {
-    return Datamunge::Rosetta::call(3162, [@_]);
+    return Datamunge::Rosetta::call(3265, [@_]);
 }
 
 =head2 exp
@@ -55366,7 +57051,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub exp {
-    return Datamunge::Rosetta::call(3163, [@_]);
+    return Datamunge::Rosetta::call(3266, [@_]);
 }
 
 =head2 log
@@ -55380,7 +57065,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub log {
-    return Datamunge::Rosetta::call(3164, [@_]);
+    return Datamunge::Rosetta::call(3267, [@_]);
 }
 
 =head2 apply
@@ -55404,7 +57089,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub apply {
-    return Datamunge::Rosetta::call(3165, [@_]);
+    return Datamunge::Rosetta::call(3268, [@_]);
 }
 
 =head2 equal
@@ -55426,7 +57111,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub equal {
-    return Datamunge::Rosetta::call(3166, [@_]);
+    return Datamunge::Rosetta::call(3269, [@_]);
 }
 
 =head2 not_equal
@@ -55448,7 +57133,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub not_equal {
-    return Datamunge::Rosetta::call(3167, [@_]);
+    return Datamunge::Rosetta::call(3270, [@_]);
 }
 
 =head2 less
@@ -55470,7 +57155,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub less {
-    return Datamunge::Rosetta::call(3168, [@_]);
+    return Datamunge::Rosetta::call(3271, [@_]);
 }
 
 =head2 less_equal
@@ -55492,7 +57177,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub less_equal {
-    return Datamunge::Rosetta::call(3169, [@_]);
+    return Datamunge::Rosetta::call(3272, [@_]);
 }
 
 =head2 greater
@@ -55514,7 +57199,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub greater {
-    return Datamunge::Rosetta::call(3170, [@_]);
+    return Datamunge::Rosetta::call(3273, [@_]);
 }
 
 =head2 greater_equal
@@ -55536,7 +57221,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub greater_equal {
-    return Datamunge::Rosetta::call(3171, [@_]);
+    return Datamunge::Rosetta::call(3274, [@_]);
 }
 
 =head2 sum
@@ -55550,7 +57235,7 @@ Returns number.
 =cut
 
 sub sum {
-    return Datamunge::Rosetta::call(3172, [@_]);
+    return Datamunge::Rosetta::call(3275, [@_]);
 }
 
 =head2 mean
@@ -55564,7 +57249,7 @@ Returns number.
 =cut
 
 sub mean {
-    return Datamunge::Rosetta::call(3173, [@_]);
+    return Datamunge::Rosetta::call(3276, [@_]);
 }
 
 =head2 max
@@ -55578,7 +57263,7 @@ Returns number.
 =cut
 
 sub max {
-    return Datamunge::Rosetta::call(3174, [@_]);
+    return Datamunge::Rosetta::call(3277, [@_]);
 }
 
 =head2 min
@@ -55592,7 +57277,7 @@ Returns number.
 =cut
 
 sub min {
-    return Datamunge::Rosetta::call(3175, [@_]);
+    return Datamunge::Rosetta::call(3278, [@_]);
 }
 
 =head2 prod
@@ -55606,7 +57291,7 @@ Returns number.
 =cut
 
 sub prod {
-    return Datamunge::Rosetta::call(3176, [@_]);
+    return Datamunge::Rosetta::call(3279, [@_]);
 }
 
 =head2 argmax
@@ -55620,7 +57305,7 @@ Returns integer.
 =cut
 
 sub argmax {
-    return Datamunge::Rosetta::call(3177, [@_]);
+    return Datamunge::Rosetta::call(3280, [@_]);
 }
 
 =head2 argmin
@@ -55634,7 +57319,7 @@ Returns integer.
 =cut
 
 sub argmin {
-    return Datamunge::Rosetta::call(3178, [@_]);
+    return Datamunge::Rosetta::call(3281, [@_]);
 }
 
 =head2 all
@@ -55648,7 +57333,7 @@ Returns boolean.
 =cut
 
 sub all {
-    return Datamunge::Rosetta::call(3179, [@_]);
+    return Datamunge::Rosetta::call(3282, [@_]);
 }
 
 =head2 any
@@ -55662,7 +57347,7 @@ Returns boolean.
 =cut
 
 sub any {
-    return Datamunge::Rosetta::call(3180, [@_]);
+    return Datamunge::Rosetta::call(3283, [@_]);
 }
 
 =head2 sum_axis
@@ -55688,7 +57373,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub sum_axis {
-    return Datamunge::Rosetta::call(3181, [@_]);
+    return Datamunge::Rosetta::call(3284, [@_]);
 }
 
 =head2 mean_axis
@@ -55714,7 +57399,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub mean_axis {
-    return Datamunge::Rosetta::call(3182, [@_]);
+    return Datamunge::Rosetta::call(3285, [@_]);
 }
 
 =head2 max_axis
@@ -55740,7 +57425,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub max_axis {
-    return Datamunge::Rosetta::call(3183, [@_]);
+    return Datamunge::Rosetta::call(3286, [@_]);
 }
 
 =head2 min_axis
@@ -55766,7 +57451,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub min_axis {
-    return Datamunge::Rosetta::call(3184, [@_]);
+    return Datamunge::Rosetta::call(3287, [@_]);
 }
 
 =head2 prod_axis
@@ -55792,7 +57477,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub prod_axis {
-    return Datamunge::Rosetta::call(3185, [@_]);
+    return Datamunge::Rosetta::call(3288, [@_]);
 }
 
 =head2 argmax_axis
@@ -55818,7 +57503,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub argmax_axis {
-    return Datamunge::Rosetta::call(3186, [@_]);
+    return Datamunge::Rosetta::call(3289, [@_]);
 }
 
 =head2 argmin_axis
@@ -55844,7 +57529,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub argmin_axis {
-    return Datamunge::Rosetta::call(3187, [@_]);
+    return Datamunge::Rosetta::call(3290, [@_]);
 }
 
 =head2 matmul
@@ -55866,7 +57551,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub matmul {
-    return Datamunge::Rosetta::call(3188, [@_]);
+    return Datamunge::Rosetta::call(3291, [@_]);
 }
 
 =head2 dot
@@ -55888,7 +57573,7 @@ Returns number.
 =cut
 
 sub dot {
-    return Datamunge::Rosetta::call(3189, [@_]);
+    return Datamunge::Rosetta::call(3292, [@_]);
 }
 
 =head2 outer
@@ -55910,7 +57595,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub outer {
-    return Datamunge::Rosetta::call(3190, [@_]);
+    return Datamunge::Rosetta::call(3293, [@_]);
 }
 
 =head2 from_image
@@ -55936,7 +57621,7 @@ Returns Datamunge::Tensor or undef.
 
 sub from_image {
     shift;
-    return Datamunge::Rosetta::call(3191, [@_]);
+    return Datamunge::Rosetta::call(3294, [@_]);
 }
 
 =head2 conv2d
@@ -55973,7 +57658,7 @@ Returns Datamunge::Tensor or undef.
 
 sub conv2d {
     shift;
-    return Datamunge::Rosetta::call(3192, [@_]);
+    return Datamunge::Rosetta::call(3295, [@_]);
 }
 
 =head2 max_pool2d
@@ -55999,7 +57684,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub max_pool2d {
-    return Datamunge::Rosetta::call(3193, [@_]);
+    return Datamunge::Rosetta::call(3296, [@_]);
 }
 
 =head2 avg_pool2d
@@ -56025,7 +57710,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub avg_pool2d {
-    return Datamunge::Rosetta::call(3194, [@_]);
+    return Datamunge::Rosetta::call(3297, [@_]);
 }
 
 =head2 relu
@@ -56039,7 +57724,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub relu {
-    return Datamunge::Rosetta::call(3195, [@_]);
+    return Datamunge::Rosetta::call(3298, [@_]);
 }
 
 =head2 sigmoid
@@ -56053,7 +57738,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub sigmoid {
-    return Datamunge::Rosetta::call(3196, [@_]);
+    return Datamunge::Rosetta::call(3299, [@_]);
 }
 
 =head2 softmax
@@ -56067,7 +57752,7 @@ Returns Datamunge::Tensor or undef.
 =cut
 
 sub softmax {
-    return Datamunge::Rosetta::call(3197, [@_]);
+    return Datamunge::Rosetta::call(3300, [@_]);
 }
 
 =head2 to_string
@@ -56091,7 +57776,7 @@ Returns string.
 =cut
 
 sub to_string {
-    return Datamunge::Rosetta::call(3198, [@_]);
+    return Datamunge::Rosetta::call(3301, [@_]);
 }
 
 package Datamunge::Dual;
@@ -56148,7 +57833,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3220, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3323, 0, \@args);
     return $self;
 }
 
@@ -56165,7 +57850,7 @@ Returns number.
 =cut
 
 sub value {
-    return Datamunge::Rosetta::call(3200, [@_]);
+    return Datamunge::Rosetta::call(3303, [@_]);
 }
 
 =head2 derivative
@@ -56181,7 +57866,7 @@ Returns number.
 =cut
 
 sub derivative {
-    return Datamunge::Rosetta::call(3201, [@_]);
+    return Datamunge::Rosetta::call(3304, [@_]);
 }
 
 =head2 add
@@ -56207,7 +57892,7 @@ Returns Datamunge::Dual: A new Dual; neither operand changes.
 =cut
 
 sub add {
-    return Datamunge::Rosetta::call(3202, [@_]);
+    return Datamunge::Rosetta::call(3305, [@_]);
 }
 
 =head2 subtract
@@ -56233,7 +57918,7 @@ Returns Datamunge::Dual: A new Dual; neither operand changes.
 =cut
 
 sub subtract {
-    return Datamunge::Rosetta::call(3203, [@_]);
+    return Datamunge::Rosetta::call(3306, [@_]);
 }
 
 =head2 multiply
@@ -56259,7 +57944,7 @@ Returns Datamunge::Dual: A new Dual; neither operand changes.
 =cut
 
 sub multiply {
-    return Datamunge::Rosetta::call(3204, [@_]);
+    return Datamunge::Rosetta::call(3307, [@_]);
 }
 
 =head2 divide
@@ -56285,7 +57970,7 @@ Returns Datamunge::Dual: A new Dual; neither operand changes.
 =cut
 
 sub divide {
-    return Datamunge::Rosetta::call(3205, [@_]);
+    return Datamunge::Rosetta::call(3308, [@_]);
 }
 
 =head2 negate
@@ -56301,7 +57986,7 @@ Returns Datamunge::Dual: A new Dual.
 =cut
 
 sub negate {
-    return Datamunge::Rosetta::call(3206, [@_]);
+    return Datamunge::Rosetta::call(3309, [@_]);
 }
 
 =head2 add_scalar
@@ -56327,7 +58012,7 @@ Returns Datamunge::Dual: A new Dual.
 =cut
 
 sub add_scalar {
-    return Datamunge::Rosetta::call(3207, [@_]);
+    return Datamunge::Rosetta::call(3310, [@_]);
 }
 
 =head2 subtract_scalar
@@ -56353,7 +58038,7 @@ Returns Datamunge::Dual: A new Dual.
 =cut
 
 sub subtract_scalar {
-    return Datamunge::Rosetta::call(3208, [@_]);
+    return Datamunge::Rosetta::call(3311, [@_]);
 }
 
 =head2 multiply_scalar
@@ -56379,7 +58064,7 @@ Returns Datamunge::Dual: A new Dual.
 =cut
 
 sub multiply_scalar {
-    return Datamunge::Rosetta::call(3209, [@_]);
+    return Datamunge::Rosetta::call(3312, [@_]);
 }
 
 =head2 divide_scalar
@@ -56405,7 +58090,7 @@ Returns Datamunge::Dual: A new Dual.
 =cut
 
 sub divide_scalar {
-    return Datamunge::Rosetta::call(3210, [@_]);
+    return Datamunge::Rosetta::call(3313, [@_]);
 }
 
 =head2 pow
@@ -56431,7 +58116,7 @@ Returns Datamunge::Dual: A new Dual.
 =cut
 
 sub pow {
-    return Datamunge::Rosetta::call(3211, [@_]);
+    return Datamunge::Rosetta::call(3314, [@_]);
 }
 
 =head2 exp
@@ -56447,7 +58132,7 @@ Returns Datamunge::Dual: A new Dual.
 =cut
 
 sub exp {
-    return Datamunge::Rosetta::call(3212, [@_]);
+    return Datamunge::Rosetta::call(3315, [@_]);
 }
 
 =head2 log
@@ -56463,7 +58148,7 @@ Returns Datamunge::Dual: A new Dual.
 =cut
 
 sub log {
-    return Datamunge::Rosetta::call(3213, [@_]);
+    return Datamunge::Rosetta::call(3316, [@_]);
 }
 
 =head2 sqrt
@@ -56479,7 +58164,7 @@ Returns Datamunge::Dual: A new Dual.
 =cut
 
 sub sqrt {
-    return Datamunge::Rosetta::call(3214, [@_]);
+    return Datamunge::Rosetta::call(3317, [@_]);
 }
 
 =head2 sin
@@ -56495,7 +58180,7 @@ Returns Datamunge::Dual: A new Dual.
 =cut
 
 sub sin {
-    return Datamunge::Rosetta::call(3215, [@_]);
+    return Datamunge::Rosetta::call(3318, [@_]);
 }
 
 =head2 cos
@@ -56511,7 +58196,7 @@ Returns Datamunge::Dual: A new Dual.
 =cut
 
 sub cos {
-    return Datamunge::Rosetta::call(3216, [@_]);
+    return Datamunge::Rosetta::call(3319, [@_]);
 }
 
 =head2 tan
@@ -56527,7 +58212,7 @@ Returns Datamunge::Dual: A new Dual.
 =cut
 
 sub tan {
-    return Datamunge::Rosetta::call(3217, [@_]);
+    return Datamunge::Rosetta::call(3320, [@_]);
 }
 
 =head2 tanh
@@ -56543,7 +58228,7 @@ Returns Datamunge::Dual: A new Dual.
 =cut
 
 sub tanh {
-    return Datamunge::Rosetta::call(3218, [@_]);
+    return Datamunge::Rosetta::call(3321, [@_]);
 }
 
 =head2 abs
@@ -56559,7 +58244,7 @@ Returns Datamunge::Dual: A new Dual.
 =cut
 
 sub abs {
-    return Datamunge::Rosetta::call(3219, [@_]);
+    return Datamunge::Rosetta::call(3322, [@_]);
 }
 
 package Datamunge::HyperDual;
@@ -56624,7 +58309,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3242, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3345, 0, \@args);
     return $self;
 }
 
@@ -56641,7 +58326,7 @@ Returns number.
 =cut
 
 sub value {
-    return Datamunge::Rosetta::call(3221, [@_]);
+    return Datamunge::Rosetta::call(3324, [@_]);
 }
 
 =head2 eps1
@@ -56657,7 +58342,7 @@ Returns number.
 =cut
 
 sub eps1 {
-    return Datamunge::Rosetta::call(3222, [@_]);
+    return Datamunge::Rosetta::call(3325, [@_]);
 }
 
 =head2 eps2
@@ -56673,7 +58358,7 @@ Returns number.
 =cut
 
 sub eps2 {
-    return Datamunge::Rosetta::call(3223, [@_]);
+    return Datamunge::Rosetta::call(3326, [@_]);
 }
 
 =head2 eps1eps2
@@ -56689,7 +58374,7 @@ Returns number.
 =cut
 
 sub eps1eps2 {
-    return Datamunge::Rosetta::call(3224, [@_]);
+    return Datamunge::Rosetta::call(3327, [@_]);
 }
 
 =head2 add
@@ -56715,7 +58400,7 @@ Returns Datamunge::HyperDual: A new HyperDual; neither operand changes.
 =cut
 
 sub add {
-    return Datamunge::Rosetta::call(3225, [@_]);
+    return Datamunge::Rosetta::call(3328, [@_]);
 }
 
 =head2 subtract
@@ -56741,7 +58426,7 @@ Returns Datamunge::HyperDual: A new HyperDual; neither operand changes.
 =cut
 
 sub subtract {
-    return Datamunge::Rosetta::call(3226, [@_]);
+    return Datamunge::Rosetta::call(3329, [@_]);
 }
 
 =head2 multiply
@@ -56767,7 +58452,7 @@ Returns Datamunge::HyperDual: A new HyperDual; neither operand changes.
 =cut
 
 sub multiply {
-    return Datamunge::Rosetta::call(3227, [@_]);
+    return Datamunge::Rosetta::call(3330, [@_]);
 }
 
 =head2 divide
@@ -56793,7 +58478,7 @@ Returns Datamunge::HyperDual: A new HyperDual; neither operand changes.
 =cut
 
 sub divide {
-    return Datamunge::Rosetta::call(3228, [@_]);
+    return Datamunge::Rosetta::call(3331, [@_]);
 }
 
 =head2 negate
@@ -56809,7 +58494,7 @@ Returns Datamunge::HyperDual: A new HyperDual.
 =cut
 
 sub negate {
-    return Datamunge::Rosetta::call(3229, [@_]);
+    return Datamunge::Rosetta::call(3332, [@_]);
 }
 
 =head2 add_scalar
@@ -56835,7 +58520,7 @@ Returns Datamunge::HyperDual: A new HyperDual.
 =cut
 
 sub add_scalar {
-    return Datamunge::Rosetta::call(3230, [@_]);
+    return Datamunge::Rosetta::call(3333, [@_]);
 }
 
 =head2 subtract_scalar
@@ -56861,7 +58546,7 @@ Returns Datamunge::HyperDual: A new HyperDual.
 =cut
 
 sub subtract_scalar {
-    return Datamunge::Rosetta::call(3231, [@_]);
+    return Datamunge::Rosetta::call(3334, [@_]);
 }
 
 =head2 multiply_scalar
@@ -56887,7 +58572,7 @@ Returns Datamunge::HyperDual: A new HyperDual.
 =cut
 
 sub multiply_scalar {
-    return Datamunge::Rosetta::call(3232, [@_]);
+    return Datamunge::Rosetta::call(3335, [@_]);
 }
 
 =head2 divide_scalar
@@ -56913,7 +58598,7 @@ Returns Datamunge::HyperDual: A new HyperDual.
 =cut
 
 sub divide_scalar {
-    return Datamunge::Rosetta::call(3233, [@_]);
+    return Datamunge::Rosetta::call(3336, [@_]);
 }
 
 =head2 pow
@@ -56939,7 +58624,7 @@ Returns Datamunge::HyperDual: A new HyperDual.
 =cut
 
 sub pow {
-    return Datamunge::Rosetta::call(3234, [@_]);
+    return Datamunge::Rosetta::call(3337, [@_]);
 }
 
 =head2 exp
@@ -56955,7 +58640,7 @@ Returns Datamunge::HyperDual: A new HyperDual.
 =cut
 
 sub exp {
-    return Datamunge::Rosetta::call(3235, [@_]);
+    return Datamunge::Rosetta::call(3338, [@_]);
 }
 
 =head2 log
@@ -56971,7 +58656,7 @@ Returns Datamunge::HyperDual: A new HyperDual.
 =cut
 
 sub log {
-    return Datamunge::Rosetta::call(3236, [@_]);
+    return Datamunge::Rosetta::call(3339, [@_]);
 }
 
 =head2 sqrt
@@ -56987,7 +58672,7 @@ Returns Datamunge::HyperDual: A new HyperDual.
 =cut
 
 sub sqrt {
-    return Datamunge::Rosetta::call(3237, [@_]);
+    return Datamunge::Rosetta::call(3340, [@_]);
 }
 
 =head2 sin
@@ -57003,7 +58688,7 @@ Returns Datamunge::HyperDual: A new HyperDual.
 =cut
 
 sub sin {
-    return Datamunge::Rosetta::call(3238, [@_]);
+    return Datamunge::Rosetta::call(3341, [@_]);
 }
 
 =head2 cos
@@ -57019,7 +58704,7 @@ Returns Datamunge::HyperDual: A new HyperDual.
 =cut
 
 sub cos {
-    return Datamunge::Rosetta::call(3239, [@_]);
+    return Datamunge::Rosetta::call(3342, [@_]);
 }
 
 =head2 tan
@@ -57035,7 +58720,7 @@ Returns Datamunge::HyperDual: A new HyperDual.
 =cut
 
 sub tan {
-    return Datamunge::Rosetta::call(3240, [@_]);
+    return Datamunge::Rosetta::call(3343, [@_]);
 }
 
 =head2 tanh
@@ -57051,7 +58736,7 @@ Returns Datamunge::HyperDual: A new HyperDual.
 =cut
 
 sub tanh {
-    return Datamunge::Rosetta::call(3241, [@_]);
+    return Datamunge::Rosetta::call(3344, [@_]);
 }
 
 package Datamunge::Var;
@@ -57096,7 +58781,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3263, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3366, 0, \@args);
     return $self;
 }
 
@@ -57113,7 +58798,7 @@ Returns number.
 =cut
 
 sub value {
-    return Datamunge::Rosetta::call(3243, [@_]);
+    return Datamunge::Rosetta::call(3346, [@_]);
 }
 
 =head2 index
@@ -57129,7 +58814,7 @@ Returns integer.
 =cut
 
 sub index {
-    return Datamunge::Rosetta::call(3244, [@_]);
+    return Datamunge::Rosetta::call(3347, [@_]);
 }
 
 =head2 add
@@ -57155,7 +58840,7 @@ Returns Datamunge::Var: A new Var; neither operand changes.
 =cut
 
 sub add {
-    return Datamunge::Rosetta::call(3245, [@_]);
+    return Datamunge::Rosetta::call(3348, [@_]);
 }
 
 =head2 subtract
@@ -57181,7 +58866,7 @@ Returns Datamunge::Var: A new Var; neither operand changes.
 =cut
 
 sub subtract {
-    return Datamunge::Rosetta::call(3246, [@_]);
+    return Datamunge::Rosetta::call(3349, [@_]);
 }
 
 =head2 multiply
@@ -57207,7 +58892,7 @@ Returns Datamunge::Var: A new Var; neither operand changes.
 =cut
 
 sub multiply {
-    return Datamunge::Rosetta::call(3247, [@_]);
+    return Datamunge::Rosetta::call(3350, [@_]);
 }
 
 =head2 divide
@@ -57233,7 +58918,7 @@ Returns Datamunge::Var: A new Var; neither operand changes.
 =cut
 
 sub divide {
-    return Datamunge::Rosetta::call(3248, [@_]);
+    return Datamunge::Rosetta::call(3351, [@_]);
 }
 
 =head2 negate
@@ -57249,7 +58934,7 @@ Returns Datamunge::Var: A new Var.
 =cut
 
 sub negate {
-    return Datamunge::Rosetta::call(3249, [@_]);
+    return Datamunge::Rosetta::call(3352, [@_]);
 }
 
 =head2 add_scalar
@@ -57275,7 +58960,7 @@ Returns Datamunge::Var: A new Var.
 =cut
 
 sub add_scalar {
-    return Datamunge::Rosetta::call(3250, [@_]);
+    return Datamunge::Rosetta::call(3353, [@_]);
 }
 
 =head2 subtract_scalar
@@ -57301,7 +58986,7 @@ Returns Datamunge::Var: A new Var.
 =cut
 
 sub subtract_scalar {
-    return Datamunge::Rosetta::call(3251, [@_]);
+    return Datamunge::Rosetta::call(3354, [@_]);
 }
 
 =head2 multiply_scalar
@@ -57327,7 +59012,7 @@ Returns Datamunge::Var: A new Var.
 =cut
 
 sub multiply_scalar {
-    return Datamunge::Rosetta::call(3252, [@_]);
+    return Datamunge::Rosetta::call(3355, [@_]);
 }
 
 =head2 divide_scalar
@@ -57353,7 +59038,7 @@ Returns Datamunge::Var: A new Var.
 =cut
 
 sub divide_scalar {
-    return Datamunge::Rosetta::call(3253, [@_]);
+    return Datamunge::Rosetta::call(3356, [@_]);
 }
 
 =head2 pow
@@ -57379,7 +59064,7 @@ Returns Datamunge::Var: A new Var.
 =cut
 
 sub pow {
-    return Datamunge::Rosetta::call(3254, [@_]);
+    return Datamunge::Rosetta::call(3357, [@_]);
 }
 
 =head2 exp
@@ -57395,7 +59080,7 @@ Returns Datamunge::Var: A new Var.
 =cut
 
 sub exp {
-    return Datamunge::Rosetta::call(3255, [@_]);
+    return Datamunge::Rosetta::call(3358, [@_]);
 }
 
 =head2 log
@@ -57411,7 +59096,7 @@ Returns Datamunge::Var: A new Var.
 =cut
 
 sub log {
-    return Datamunge::Rosetta::call(3256, [@_]);
+    return Datamunge::Rosetta::call(3359, [@_]);
 }
 
 =head2 sqrt
@@ -57427,7 +59112,7 @@ Returns Datamunge::Var: A new Var.
 =cut
 
 sub sqrt {
-    return Datamunge::Rosetta::call(3257, [@_]);
+    return Datamunge::Rosetta::call(3360, [@_]);
 }
 
 =head2 sin
@@ -57443,7 +59128,7 @@ Returns Datamunge::Var: A new Var.
 =cut
 
 sub sin {
-    return Datamunge::Rosetta::call(3258, [@_]);
+    return Datamunge::Rosetta::call(3361, [@_]);
 }
 
 =head2 cos
@@ -57459,7 +59144,7 @@ Returns Datamunge::Var: A new Var.
 =cut
 
 sub cos {
-    return Datamunge::Rosetta::call(3259, [@_]);
+    return Datamunge::Rosetta::call(3362, [@_]);
 }
 
 =head2 tan
@@ -57475,7 +59160,7 @@ Returns Datamunge::Var: A new Var.
 =cut
 
 sub tan {
-    return Datamunge::Rosetta::call(3260, [@_]);
+    return Datamunge::Rosetta::call(3363, [@_]);
 }
 
 =head2 tanh
@@ -57491,7 +59176,7 @@ Returns Datamunge::Var: A new Var.
 =cut
 
 sub tanh {
-    return Datamunge::Rosetta::call(3261, [@_]);
+    return Datamunge::Rosetta::call(3364, [@_]);
 }
 
 =head2 abs
@@ -57507,7 +59192,7 @@ Returns Datamunge::Var: A new Var.
 =cut
 
 sub abs {
-    return Datamunge::Rosetta::call(3262, [@_]);
+    return Datamunge::Rosetta::call(3365, [@_]);
 }
 
 package Datamunge::Tape;
@@ -57542,7 +59227,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3267, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3370, 0, \@args);
     return $self;
 }
 
@@ -57559,7 +59244,7 @@ Returns integer.
 =cut
 
 sub size {
-    return Datamunge::Rosetta::call(3264, [@_]);
+    return Datamunge::Rosetta::call(3367, [@_]);
 }
 
 =head2 value_at
@@ -57587,7 +59272,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): When C<ind
 =cut
 
 sub value_at {
-    return Datamunge::Rosetta::call(3265, [@_]);
+    return Datamunge::Rosetta::call(3368, [@_]);
 }
 
 =head2 backward
@@ -57624,7 +59309,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): When C<out
 =cut
 
 sub backward {
-    return Datamunge::Rosetta::call(3266, [@_]);
+    return Datamunge::Rosetta::call(3369, [@_]);
 }
 
 package Datamunge::MlpClassifierSearch;
@@ -57752,7 +59437,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3278, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3381, 0, \@args);
     return $self;
 }
 
@@ -57769,7 +59454,7 @@ Returns integer: A value in the requested inclusive search range.
 =cut
 
 sub best_hidden_nodes {
-    return Datamunge::Rosetta::call(3268, [@_]);
+    return Datamunge::Rosetta::call(3371, [@_]);
 }
 
 =head2 validation_log_loss
@@ -57785,7 +59470,7 @@ Returns number: Finite nonnegative loss of the selected candidate before refitti
 =cut
 
 sub validation_log_loss {
-    return Datamunge::Rosetta::call(3269, [@_]);
+    return Datamunge::Rosetta::call(3372, [@_]);
 }
 
 =head2 test_accuracy
@@ -57801,7 +59486,7 @@ Returns number: Fraction correctly classified in [0,1]; test rows were never use
 =cut
 
 sub test_accuracy {
-    return Datamunge::Rosetta::call(3270, [@_]);
+    return Datamunge::Rosetta::call(3373, [@_]);
 }
 
 =head2 training_rows
@@ -57817,7 +59502,7 @@ Returns integer: Fitting partition size, excluding validation and test.
 =cut
 
 sub training_rows {
-    return Datamunge::Rosetta::call(3271, [@_]);
+    return Datamunge::Rosetta::call(3374, [@_]);
 }
 
 =head2 validation_rows
@@ -57833,7 +59518,7 @@ Returns integer: Validation partition size.
 =cut
 
 sub validation_rows {
-    return Datamunge::Rosetta::call(3272, [@_]);
+    return Datamunge::Rosetta::call(3375, [@_]);
 }
 
 =head2 test_rows
@@ -57849,7 +59534,7 @@ Returns integer: Test partition size.
 =cut
 
 sub test_rows {
-    return Datamunge::Rosetta::call(3273, [@_]);
+    return Datamunge::Rosetta::call(3376, [@_]);
 }
 
 =head2 summary
@@ -57873,7 +59558,7 @@ See also: C<trials()>.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(3274, [@_]);
+    return Datamunge::Rosetta::call(3377, [@_]);
 }
 
 =head2 trials
@@ -57898,7 +59583,7 @@ See also: C<summary()>.
 =cut
 
 sub trials {
-    return Datamunge::Rosetta::call(3275, [@_]);
+    return Datamunge::Rosetta::call(3378, [@_]);
 }
 
 =head2 predict
@@ -57936,7 +59621,7 @@ See also: C<stats::MLPClassifier::predict()>.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(3276, [@_]);
+    return Datamunge::Rosetta::call(3379, [@_]);
 }
 
 =head2 plot_decision_regions
@@ -57980,7 +59665,7 @@ See also: C<graphics::add_class_regions()>, C<predict()>.
 =cut
 
 sub plot_decision_regions {
-    return Datamunge::Rosetta::call(3277, [@_]);
+    return Datamunge::Rosetta::call(3380, [@_]);
 }
 
 package Datamunge::CadSolid;
@@ -58056,7 +59741,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): N
 
 sub box {
     shift;
-    return Datamunge::Rosetta::call(3279, [@_]);
+    return Datamunge::Rosetta::call(3382, [@_]);
 }
 
 =head2 cylinder
@@ -58093,7 +59778,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 
 sub cylinder {
     shift;
-    return Datamunge::Rosetta::call(3280, [@_]);
+    return Datamunge::Rosetta::call(3383, [@_]);
 }
 
 =head2 sphere
@@ -58126,7 +59811,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 
 sub sphere {
     shift;
-    return Datamunge::Rosetta::call(3281, [@_]);
+    return Datamunge::Rosetta::call(3384, [@_]);
 }
 
 =head2 torus
@@ -58163,7 +59848,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 
 sub torus {
     shift;
-    return Datamunge::Rosetta::call(3282, [@_]);
+    return Datamunge::Rosetta::call(3385, [@_]);
 }
 
 =head2 united
@@ -58197,7 +59882,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): Kernel failur
 =cut
 
 sub united {
-    return Datamunge::Rosetta::call(3283, [@_]);
+    return Datamunge::Rosetta::call(3386, [@_]);
 }
 
 =head2 subtracted
@@ -58229,7 +59914,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): Kernel failur
 =cut
 
 sub subtracted {
-    return Datamunge::Rosetta::call(3284, [@_]);
+    return Datamunge::Rosetta::call(3387, [@_]);
 }
 
 =head2 intersected
@@ -58262,7 +59947,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): Kernel failur
 =cut
 
 sub intersected {
-    return Datamunge::Rosetta::call(3285, [@_]);
+    return Datamunge::Rosetta::call(3388, [@_]);
 }
 
 =head2 translated
@@ -58304,7 +59989,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): Transform fai
 =cut
 
 sub translated {
-    return Datamunge::Rosetta::call(3286, [@_]);
+    return Datamunge::Rosetta::call(3389, [@_]);
 }
 
 =head2 rotated
@@ -58350,7 +60035,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): Kernel failur
 =cut
 
 sub rotated {
-    return Datamunge::Rosetta::call(3287, [@_]);
+    return Datamunge::Rosetta::call(3390, [@_]);
 }
 
 =head2 filleted
@@ -58389,7 +60074,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): Unsupported e
 =cut
 
 sub filleted {
-    return Datamunge::Rosetta::call(3288, [@_]);
+    return Datamunge::Rosetta::call(3391, [@_]);
 }
 
 =head2 chamfered
@@ -58428,7 +60113,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): Kernel failur
 =cut
 
 sub chamfered {
-    return Datamunge::Rosetta::call(3289, [@_]);
+    return Datamunge::Rosetta::call(3392, [@_]);
 }
 
 =head2 shelled
@@ -58468,7 +60153,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): Kernel failur
 =cut
 
 sub shelled {
-    return Datamunge::Rosetta::call(3290, [@_]);
+    return Datamunge::Rosetta::call(3393, [@_]);
 }
 
 =head2 volume
@@ -58504,7 +60189,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): Tessellation 
 =cut
 
 sub volume {
-    return Datamunge::Rosetta::call(3291, [@_]);
+    return Datamunge::Rosetta::call(3394, [@_]);
 }
 
 =head2 valid
@@ -58524,7 +60209,7 @@ Returns boolean: True when the kernel validation report has no errors.
 =cut
 
 sub valid {
-    return Datamunge::Rosetta::call(3292, [@_]);
+    return Datamunge::Rosetta::call(3395, [@_]);
 }
 
 =head2 edges
@@ -58540,7 +60225,7 @@ Returns array reference of integer: Owned vector of unique edge IDs.
 =cut
 
 sub edges {
-    return Datamunge::Rosetta::call(3293, [@_]);
+    return Datamunge::Rosetta::call(3396, [@_]);
 }
 
 =head2 faces
@@ -58556,7 +60241,7 @@ Returns array reference of integer: Owned vector of face IDs.
 =cut
 
 sub faces {
-    return Datamunge::Rosetta::call(3294, [@_]);
+    return Datamunge::Rosetta::call(3397, [@_]);
 }
 
 =head2 save
@@ -58594,7 +60279,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): Export or fil
 =cut
 
 sub save {
-    return Datamunge::Rosetta::call(3295, [@_]);
+    return Datamunge::Rosetta::call(3398, [@_]);
 }
 
 package Datamunge::CadScene;
@@ -58637,7 +60322,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3314, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3417, 0, \@args);
     return $self;
 }
 
@@ -58674,7 +60359,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): Import/I/O fa
 
 sub from_file {
     shift;
-    return Datamunge::Rosetta::call(3296, [@_]);
+    return Datamunge::Rosetta::call(3399, [@_]);
 }
 
 =head2 from_urdf
@@ -58710,7 +60395,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): Import failur
 
 sub from_urdf {
     shift;
-    return Datamunge::Rosetta::call(3297, [@_]);
+    return Datamunge::Rosetta::call(3400, [@_]);
 }
 
 =head2 set_joint
@@ -58744,7 +60429,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): V
 =cut
 
 sub set_joint {
-    return Datamunge::Rosetta::call(3298, [@_]);
+    return Datamunge::Rosetta::call(3401, [@_]);
 }
 
 =head2 joint_names
@@ -58760,7 +60445,7 @@ Returns array reference of string: Owned names; empty for ordinary scenes.
 =cut
 
 sub joint_names {
-    return Datamunge::Rosetta::call(3299, [@_]);
+    return Datamunge::Rosetta::call(3402, [@_]);
 }
 
 =head2 add
@@ -58804,7 +60489,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): Tessellation 
 =cut
 
 sub add {
-    return Datamunge::Rosetta::call(3300, [@_]);
+    return Datamunge::Rosetta::call(3403, [@_]);
 }
 
 =head2 primitive
@@ -58836,7 +60521,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): U
 =cut
 
 sub primitive {
-    return Datamunge::Rosetta::call(3301, [@_]);
+    return Datamunge::Rosetta::call(3404, [@_]);
 }
 
 =head2 size
@@ -58870,7 +60555,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub size {
-    return Datamunge::Rosetta::call(3302, [@_]);
+    return Datamunge::Rosetta::call(3405, [@_]);
 }
 
 =head2 samples
@@ -58900,7 +60585,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub samples {
-    return Datamunge::Rosetta::call(3303, [@_]);
+    return Datamunge::Rosetta::call(3406, [@_]);
 }
 
 =head2 style
@@ -58930,7 +60615,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): U
 =cut
 
 sub style {
-    return Datamunge::Rosetta::call(3304, [@_]);
+    return Datamunge::Rosetta::call(3407, [@_]);
 }
 
 =head2 shadows
@@ -58958,7 +60643,7 @@ True enables triangle-ray shadow tests.
 =cut
 
 sub shadows {
-    return Datamunge::Rosetta::call(3305, [@_]);
+    return Datamunge::Rosetta::call(3408, [@_]);
 }
 
 =head2 camera
@@ -59008,7 +60693,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub camera {
-    return Datamunge::Rosetta::call(3306, [@_]);
+    return Datamunge::Rosetta::call(3409, [@_]);
 }
 
 =head2 fit
@@ -59026,7 +60711,7 @@ B<Example>
 =cut
 
 sub fit {
-    return Datamunge::Rosetta::call(3307, [@_]);
+    return Datamunge::Rosetta::call(3410, [@_]);
 }
 
 =head2 light
@@ -59076,7 +60761,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub light {
-    return Datamunge::Rosetta::call(3308, [@_]);
+    return Datamunge::Rosetta::call(3411, [@_]);
 }
 
 =head2 render
@@ -59108,7 +60793,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): File I/O fail
 =cut
 
 sub render {
-    return Datamunge::Rosetta::call(3309, [@_]);
+    return Datamunge::Rosetta::call(3412, [@_]);
 }
 
 =head2 save_gltf
@@ -59138,7 +60823,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): Export/I/O fa
 =cut
 
 sub save_gltf {
-    return Datamunge::Rosetta::call(3310, [@_]);
+    return Datamunge::Rosetta::call(3413, [@_]);
 }
 
 =head2 pick_object
@@ -59174,7 +60859,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub pick_object {
-    return Datamunge::Rosetta::call(3311, [@_]);
+    return Datamunge::Rosetta::call(3414, [@_]);
 }
 
 =head2 object_count
@@ -59190,7 +60875,7 @@ Returns integer: Object count.
 =cut
 
 sub object_count {
-    return Datamunge::Rosetta::call(3312, [@_]);
+    return Datamunge::Rosetta::call(3415, [@_]);
 }
 
 =head2 triangle_count
@@ -59206,7 +60891,7 @@ Returns integer: Triangle count.
 =cut
 
 sub triangle_count {
-    return Datamunge::Rosetta::call(3313, [@_]);
+    return Datamunge::Rosetta::call(3416, [@_]);
 }
 
 package Datamunge::SplineSolveOptions;
@@ -59243,7 +60928,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3323, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3426, 0, \@args);
     return $self;
 }
 
@@ -59258,8 +60943,8 @@ Requested solver. (Datamunge::SplineSolver constant).
 
 sub method {
     my $self = shift;
-    return Datamunge::Rosetta::call(3315, [$self]) unless @_;
-    Datamunge::Rosetta::call(3316, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(3418, [$self]) unless @_;
+    Datamunge::Rosetta::call(3419, [$self, $_[0]]);
     return;
 }
 
@@ -59274,8 +60959,8 @@ Automatic switches from Cholesky to CG above this many unknowns. (integer).
 
 sub direct_limit {
     my $self = shift;
-    return Datamunge::Rosetta::call(3317, [$self]) unless @_;
-    Datamunge::Rosetta::call(3318, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(3420, [$self]) unless @_;
+    Datamunge::Rosetta::call(3421, [$self, $_[0]]);
     return;
 }
 
@@ -59290,8 +60975,8 @@ CG relative residual tolerance. (number).
 
 sub tolerance {
     my $self = shift;
-    return Datamunge::Rosetta::call(3319, [$self]) unless @_;
-    Datamunge::Rosetta::call(3320, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(3422, [$self]) unless @_;
+    Datamunge::Rosetta::call(3423, [$self, $_[0]]);
     return;
 }
 
@@ -59306,8 +60991,8 @@ CG iteration cap; 0 means 10 times the unknown count. (integer).
 
 sub max_iterations {
     my $self = shift;
-    return Datamunge::Rosetta::call(3321, [$self]) unless @_;
-    Datamunge::Rosetta::call(3322, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(3424, [$self]) unless @_;
+    Datamunge::Rosetta::call(3425, [$self, $_[0]]);
     return;
 }
 
@@ -59349,7 +61034,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3327, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3430, 0, \@args);
     return $self;
 }
 
@@ -59383,7 +61068,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub apply {
-    return Datamunge::Rosetta::call(3324, [@_]);
+    return Datamunge::Rosetta::call(3427, [@_]);
 }
 
 =head2 basis
@@ -59397,8 +61082,8 @@ Refined basis (same degree and domain). (Datamunge::BSplineBasis).
 
 sub basis {
     my $self = shift;
-    return Datamunge::Rosetta::call(3325, [$self]) unless @_;
-    Datamunge::Rosetta::call(3326, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(3428, [$self]) unless @_;
+    Datamunge::Rosetta::call(3429, [$self, $_[0]]);
     return;
 }
 
@@ -59492,7 +61177,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3341, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3444, 0, \@args);
     return $self;
 }
 
@@ -59509,7 +61194,7 @@ Returns integer: bases().size().
 =cut
 
 sub dimensions {
-    return Datamunge::Rosetta::call(3328, [@_]);
+    return Datamunge::Rosetta::call(3431, [@_]);
 }
 
 =head2 bases
@@ -59525,7 +61210,7 @@ Returns array reference of Datamunge::BSplineBasis: Reference valid for the life
 =cut
 
 sub bases {
-    return Datamunge::Rosetta::call(3329, [@_]);
+    return Datamunge::Rosetta::call(3432, [@_]);
 }
 
 =head2 shape
@@ -59541,7 +61226,7 @@ Returns array reference of integer: d sizes in axis order.
 =cut
 
 sub shape {
-    return Datamunge::Rosetta::call(3330, [@_]);
+    return Datamunge::Rosetta::call(3433, [@_]);
 }
 
 =head2 coefficient_count
@@ -59557,7 +61242,7 @@ Returns integer: Coefficient count.
 =cut
 
 sub coefficient_count {
-    return Datamunge::Rosetta::call(3331, [@_]);
+    return Datamunge::Rosetta::call(3434, [@_]);
 }
 
 =head2 coefficients
@@ -59573,7 +61258,7 @@ Returns array reference of number: Reference valid until the next mutation of th
 =cut
 
 sub coefficients {
-    return Datamunge::Rosetta::call(3332, [@_]);
+    return Datamunge::Rosetta::call(3435, [@_]);
 }
 
 =head2 domain_min
@@ -59589,7 +61274,7 @@ Returns array reference of number: d coordinates.
 =cut
 
 sub domain_min {
-    return Datamunge::Rosetta::call(3333, [@_]);
+    return Datamunge::Rosetta::call(3436, [@_]);
 }
 
 =head2 domain_max
@@ -59605,7 +61290,7 @@ Returns array reference of number: d coordinates.
 =cut
 
 sub domain_max {
-    return Datamunge::Rosetta::call(3334, [@_]);
+    return Datamunge::Rosetta::call(3437, [@_]);
 }
 
 =head2 coefficient
@@ -59641,7 +61326,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): If a compo
 =cut
 
 sub coefficient {
-    return Datamunge::Rosetta::call(3335, [@_]);
+    return Datamunge::Rosetta::call(3438, [@_]);
 }
 
 =head2 set_coefficient
@@ -59679,7 +61364,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): If a compo
 =cut
 
 sub set_coefficient {
-    return Datamunge::Rosetta::call(3336, [@_]);
+    return Datamunge::Rosetta::call(3439, [@_]);
 }
 
 =head2 evaluate
@@ -59728,7 +61413,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub evaluate {
-    return Datamunge::Rosetta::call(3337, [@_]);
+    return Datamunge::Rosetta::call(3440, [@_]);
 }
 
 =head2 evaluate_points
@@ -59761,7 +61446,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): A
 =cut
 
 sub evaluate_points {
-    return Datamunge::Rosetta::call(3338, [@_]);
+    return Datamunge::Rosetta::call(3441, [@_]);
 }
 
 =head2 evaluate_grid
@@ -59795,7 +61480,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub evaluate_grid {
-    return Datamunge::Rosetta::call(3339, [@_]);
+    return Datamunge::Rosetta::call(3442, [@_]);
 }
 
 =head2 dyadic_refine
@@ -59822,7 +61507,7 @@ See also: C<dyadic_refine(const BSplineBasis&)>.
 =cut
 
 sub dyadic_refine {
-    return Datamunge::Rosetta::call(3340, [@_]);
+    return Datamunge::Rosetta::call(3443, [@_]);
 }
 
 package Datamunge::OrthantCellTree;
@@ -59872,7 +61557,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3362, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3465, 0, \@args);
     return $self;
 }
 
@@ -59889,7 +61574,7 @@ Returns integer: d.
 =cut
 
 sub dimensions {
-    return Datamunge::Rosetta::call(3342, [@_]);
+    return Datamunge::Rosetta::call(3445, [@_]);
 }
 
 =head2 arity
@@ -59905,7 +61590,7 @@ Returns integer: 2^d.
 =cut
 
 sub arity {
-    return Datamunge::Rosetta::call(3343, [@_]);
+    return Datamunge::Rosetta::call(3446, [@_]);
 }
 
 =head2 size
@@ -59921,7 +61606,7 @@ Returns integer: Cell count.
 =cut
 
 sub size {
-    return Datamunge::Rosetta::call(3344, [@_]);
+    return Datamunge::Rosetta::call(3447, [@_]);
 }
 
 =head2 max_depth
@@ -59937,7 +61622,7 @@ Returns integer: Maximum depth (root is 0).
 =cut
 
 sub max_depth {
-    return Datamunge::Rosetta::call(3345, [@_]);
+    return Datamunge::Rosetta::call(3448, [@_]);
 }
 
 =head2 check
@@ -59961,7 +61646,7 @@ Cell id.
 =cut
 
 sub check {
-    return Datamunge::Rosetta::call(3346, [@_]);
+    return Datamunge::Rosetta::call(3449, [@_]);
 }
 
 =head2 check_slot
@@ -59985,7 +61670,7 @@ Child slot.
 =cut
 
 sub check_slot {
-    return Datamunge::Rosetta::call(3347, [@_]);
+    return Datamunge::Rosetta::call(3450, [@_]);
 }
 
 =head2 lo
@@ -60011,7 +61696,7 @@ Returns array reference of number: d coordinates.
 =cut
 
 sub lo {
-    return Datamunge::Rosetta::call(3348, [@_]);
+    return Datamunge::Rosetta::call(3451, [@_]);
 }
 
 =head2 hi
@@ -60037,7 +61722,7 @@ Returns array reference of number: d coordinates.
 =cut
 
 sub hi {
-    return Datamunge::Rosetta::call(3349, [@_]);
+    return Datamunge::Rosetta::call(3452, [@_]);
 }
 
 =head2 depth
@@ -60063,7 +61748,7 @@ Returns integer: Depth (root 0).
 =cut
 
 sub depth {
-    return Datamunge::Rosetta::call(3350, [@_]);
+    return Datamunge::Rosetta::call(3453, [@_]);
 }
 
 =head2 parent
@@ -60089,7 +61774,7 @@ Returns integer: Parent id, or -1 for the root.
 =cut
 
 sub parent {
-    return Datamunge::Rosetta::call(3351, [@_]);
+    return Datamunge::Rosetta::call(3454, [@_]);
 }
 
 =head2 child
@@ -60119,7 +61804,7 @@ Returns integer: Id or -1 if absent.
 =cut
 
 sub child {
-    return Datamunge::Rosetta::call(3352, [@_]);
+    return Datamunge::Rosetta::call(3455, [@_]);
 }
 
 =head2 is_leaf
@@ -60145,7 +61830,7 @@ Returns boolean: Leaf flag.
 =cut
 
 sub is_leaf {
-    return Datamunge::Rosetta::call(3353, [@_]);
+    return Datamunge::Rosetta::call(3456, [@_]);
 }
 
 =head2 ensure_child
@@ -60175,7 +61860,7 @@ Returns integer: Child id.
 =cut
 
 sub ensure_child {
-    return Datamunge::Rosetta::call(3354, [@_]);
+    return Datamunge::Rosetta::call(3457, [@_]);
 }
 
 =head2 child_box
@@ -60205,7 +61890,7 @@ Returns array reference [array reference of number, array reference of number]: 
 =cut
 
 sub child_box {
-    return Datamunge::Rosetta::call(3355, [@_]);
+    return Datamunge::Rosetta::call(3458, [@_]);
 }
 
 =head2 slot_for
@@ -60235,7 +61920,7 @@ Returns integer: Child slot.
 =cut
 
 sub slot_for {
-    return Datamunge::Rosetta::call(3356, [@_]);
+    return Datamunge::Rosetta::call(3459, [@_]);
 }
 
 =head2 contains
@@ -60265,7 +61950,7 @@ Returns boolean: Containment flag.
 =cut
 
 sub contains {
-    return Datamunge::Rosetta::call(3357, [@_]);
+    return Datamunge::Rosetta::call(3460, [@_]);
 }
 
 =head2 locate
@@ -60291,7 +61976,7 @@ Returns integer: Cell id, or -1 outside the root box.
 =cut
 
 sub locate {
-    return Datamunge::Rosetta::call(3358, [@_]);
+    return Datamunge::Rosetta::call(3461, [@_]);
 }
 
 =head2 cells_at_depth
@@ -60317,7 +62002,7 @@ Returns array reference of integer: Ids in creation order.
 =cut
 
 sub cells_at_depth {
-    return Datamunge::Rosetta::call(3359, [@_]);
+    return Datamunge::Rosetta::call(3462, [@_]);
 }
 
 =head2 overlaps
@@ -60356,7 +62041,7 @@ Returns boolean: True when the interiors overlap.
 
 sub overlaps {
     shift;
-    return Datamunge::Rosetta::call(3360, [@_]);
+    return Datamunge::Rosetta::call(3463, [@_]);
 }
 
 =head2 covered_to_depth
@@ -60391,7 +62076,7 @@ Returns boolean: Coverage flag.
 =cut
 
 sub covered_to_depth {
-    return Datamunge::Rosetta::call(3361, [@_]);
+    return Datamunge::Rosetta::call(3464, [@_]);
 }
 
 package Datamunge::AxisRefinement;
@@ -60420,7 +62105,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3367, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3470, 0, \@args);
     return $self;
 }
 
@@ -60435,8 +62120,8 @@ rows[i]: (coarse j, R(i, j)) for refined index i. (array reference of array refe
 
 sub rows {
     my $self = shift;
-    return Datamunge::Rosetta::call(3363, [$self]) unless @_;
-    Datamunge::Rosetta::call(3364, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(3466, [$self]) unless @_;
+    Datamunge::Rosetta::call(3467, [$self, $_[0]]);
     return;
 }
 
@@ -60451,8 +62136,8 @@ cols[j]: (refined i, R(i, j)) for coarse index j. (array reference of array refe
 
 sub cols {
     my $self = shift;
-    return Datamunge::Rosetta::call(3365, [$self]) unless @_;
-    Datamunge::Rosetta::call(3366, [$self, $_[0]]);
+    return Datamunge::Rosetta::call(3468, [$self]) unless @_;
+    Datamunge::Rosetta::call(3469, [$self, $_[0]]);
     return;
 }
 
@@ -60533,7 +62218,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3389, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3492, 0, \@args);
     return $self;
 }
 
@@ -60550,7 +62235,7 @@ Returns integer: d.
 =cut
 
 sub dimensions {
-    return Datamunge::Rosetta::call(3368, [@_]);
+    return Datamunge::Rosetta::call(3471, [@_]);
 }
 
 =head2 cell_count
@@ -60566,7 +62251,7 @@ Returns integer: Cell count.
 =cut
 
 sub cell_count {
-    return Datamunge::Rosetta::call(3369, [@_]);
+    return Datamunge::Rosetta::call(3472, [@_]);
 }
 
 =head2 root
@@ -60582,7 +62267,7 @@ Returns integer: Always 0.
 =cut
 
 sub root {
-    return Datamunge::Rosetta::call(3370, [@_]);
+    return Datamunge::Rosetta::call(3473, [@_]);
 }
 
 =head2 parent
@@ -60610,7 +62295,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): For an inv
 =cut
 
 sub parent {
-    return Datamunge::Rosetta::call(3371, [@_]);
+    return Datamunge::Rosetta::call(3474, [@_]);
 }
 
 =head2 child
@@ -60642,7 +62327,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): For invali
 =cut
 
 sub child {
-    return Datamunge::Rosetta::call(3372, [@_]);
+    return Datamunge::Rosetta::call(3475, [@_]);
 }
 
 =head2 depth
@@ -60670,7 +62355,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): For an inv
 =cut
 
 sub depth {
-    return Datamunge::Rosetta::call(3373, [@_]);
+    return Datamunge::Rosetta::call(3476, [@_]);
 }
 
 =head2 cell_min
@@ -60698,7 +62383,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): For an inv
 =cut
 
 sub cell_min {
-    return Datamunge::Rosetta::call(3374, [@_]);
+    return Datamunge::Rosetta::call(3477, [@_]);
 }
 
 =head2 cell_max
@@ -60726,7 +62411,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): For an inv
 =cut
 
 sub cell_max {
-    return Datamunge::Rosetta::call(3375, [@_]);
+    return Datamunge::Rosetta::call(3478, [@_]);
 }
 
 =head2 locate
@@ -60760,7 +62445,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub locate {
-    return Datamunge::Rosetta::call(3376, [@_]);
+    return Datamunge::Rosetta::call(3479, [@_]);
 }
 
 =head2 has_spline
@@ -60788,7 +62473,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): For an inv
 =cut
 
 sub has_spline {
-    return Datamunge::Rosetta::call(3377, [@_]);
+    return Datamunge::Rosetta::call(3480, [@_]);
 }
 
 =head2 spline
@@ -60818,7 +62503,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub spline {
-    return Datamunge::Rosetta::call(3378, [@_]);
+    return Datamunge::Rosetta::call(3481, [@_]);
 }
 
 =head2 set_spline
@@ -60850,7 +62535,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub set_spline {
-    return Datamunge::Rosetta::call(3379, [@_]);
+    return Datamunge::Rosetta::call(3482, [@_]);
 }
 
 =head2 clear_spline
@@ -60876,7 +62561,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): For an inv
 =cut
 
 sub clear_spline {
-    return Datamunge::Rosetta::call(3380, [@_]);
+    return Datamunge::Rosetta::call(3483, [@_]);
 }
 
 =head2 subdivide
@@ -60909,7 +62594,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): For an inv
 =cut
 
 sub subdivide {
-    return Datamunge::Rosetta::call(3381, [@_]);
+    return Datamunge::Rosetta::call(3484, [@_]);
 }
 
 =head2 refine
@@ -60967,7 +62652,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub refine {
-    return Datamunge::Rosetta::call(3382, [@_]);
+    return Datamunge::Rosetta::call(3485, [@_]);
 }
 
 =head2 refine_region
@@ -61028,7 +62713,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub refine_region {
-    return Datamunge::Rosetta::call(3383, [@_]);
+    return Datamunge::Rosetta::call(3486, [@_]);
 }
 
 =head2 fit_cell
@@ -61088,7 +62773,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): If the local 
 =cut
 
 sub fit_cell {
-    return Datamunge::Rosetta::call(3384, [@_]);
+    return Datamunge::Rosetta::call(3487, [@_]);
 }
 
 =head2 fit_cell_penalized
@@ -61152,7 +62837,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): If the penali
 =cut
 
 sub fit_cell_penalized {
-    return Datamunge::Rosetta::call(3385, [@_]);
+    return Datamunge::Rosetta::call(3488, [@_]);
 }
 
 =head2 evaluate
@@ -61184,7 +62869,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub evaluate {
-    return Datamunge::Rosetta::call(3386, [@_]);
+    return Datamunge::Rosetta::call(3489, [@_]);
 }
 
 =head2 evaluate_points
@@ -61217,7 +62902,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): A
 =cut
 
 sub evaluate_points {
-    return Datamunge::Rosetta::call(3387, [@_]);
+    return Datamunge::Rosetta::call(3490, [@_]);
 }
 
 =head2 evaluate_grid
@@ -61250,7 +62935,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub evaluate_grid {
-    return Datamunge::Rosetta::call(3388, [@_]);
+    return Datamunge::Rosetta::call(3491, [@_]);
 }
 
 package Datamunge::TruncatedHierarchicalBSpline;
@@ -61338,7 +63023,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3419, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3522, 0, \@args);
     return $self;
 }
 
@@ -61355,7 +63040,7 @@ Returns integer: d.
 =cut
 
 sub dimensions {
-    return Datamunge::Rosetta::call(3390, [@_]);
+    return Datamunge::Rosetta::call(3493, [@_]);
 }
 
 =head2 level_count
@@ -61371,7 +63056,7 @@ Returns integer: Level count.
 =cut
 
 sub level_count {
-    return Datamunge::Rosetta::call(3391, [@_]);
+    return Datamunge::Rosetta::call(3494, [@_]);
 }
 
 =head2 level
@@ -61400,7 +63085,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): For an inv
 =cut
 
 sub level {
-    return Datamunge::Rosetta::call(3392, [@_]);
+    return Datamunge::Rosetta::call(3495, [@_]);
 }
 
 =head2 cell_count
@@ -61416,7 +63101,7 @@ Returns integer: Cell count.
 =cut
 
 sub cell_count {
-    return Datamunge::Rosetta::call(3393, [@_]);
+    return Datamunge::Rosetta::call(3496, [@_]);
 }
 
 =head2 root
@@ -61432,7 +63117,7 @@ Returns integer: Always 0.
 =cut
 
 sub root {
-    return Datamunge::Rosetta::call(3394, [@_]);
+    return Datamunge::Rosetta::call(3497, [@_]);
 }
 
 =head2 parent
@@ -61460,7 +63145,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): For an inv
 =cut
 
 sub parent {
-    return Datamunge::Rosetta::call(3395, [@_]);
+    return Datamunge::Rosetta::call(3498, [@_]);
 }
 
 =head2 child
@@ -61492,7 +63177,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): For invali
 =cut
 
 sub child {
-    return Datamunge::Rosetta::call(3396, [@_]);
+    return Datamunge::Rosetta::call(3499, [@_]);
 }
 
 =head2 depth
@@ -61520,7 +63205,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): For an inv
 =cut
 
 sub depth {
-    return Datamunge::Rosetta::call(3397, [@_]);
+    return Datamunge::Rosetta::call(3500, [@_]);
 }
 
 =head2 cell_min
@@ -61548,7 +63233,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): For an inv
 =cut
 
 sub cell_min {
-    return Datamunge::Rosetta::call(3398, [@_]);
+    return Datamunge::Rosetta::call(3501, [@_]);
 }
 
 =head2 cell_max
@@ -61576,7 +63261,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): For an inv
 =cut
 
 sub cell_max {
-    return Datamunge::Rosetta::call(3399, [@_]);
+    return Datamunge::Rosetta::call(3502, [@_]);
 }
 
 =head2 locate
@@ -61604,7 +63289,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 =cut
 
 sub locate {
-    return Datamunge::Rosetta::call(3400, [@_]);
+    return Datamunge::Rosetta::call(3503, [@_]);
 }
 
 =head2 refine
@@ -61644,7 +63329,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): For an inv
 =cut
 
 sub refine {
-    return Datamunge::Rosetta::call(3401, [@_]);
+    return Datamunge::Rosetta::call(3504, [@_]);
 }
 
 =head2 subdivide
@@ -61676,7 +63361,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): For an inv
 =cut
 
 sub subdivide {
-    return Datamunge::Rosetta::call(3402, [@_]);
+    return Datamunge::Rosetta::call(3505, [@_]);
 }
 
 =head2 refine_region
@@ -61715,7 +63400,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub refine_region {
-    return Datamunge::Rosetta::call(3403, [@_]);
+    return Datamunge::Rosetta::call(3506, [@_]);
 }
 
 =head2 support_min
@@ -61749,7 +63434,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub support_min {
-    return Datamunge::Rosetta::call(3404, [@_]);
+    return Datamunge::Rosetta::call(3507, [@_]);
 }
 
 =head2 support_max
@@ -61783,7 +63468,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub support_max {
-    return Datamunge::Rosetta::call(3405, [@_]);
+    return Datamunge::Rosetta::call(3508, [@_]);
 }
 
 =head2 is_active
@@ -61825,7 +63510,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub is_active {
-    return Datamunge::Rosetta::call(3406, [@_]);
+    return Datamunge::Rosetta::call(3509, [@_]);
 }
 
 =head2 active_indices
@@ -61859,7 +63544,7 @@ Dies with C<Datamunge::Error::OutOfRange> (C++ C<std::out_of_range>): For an inv
 =cut
 
 sub active_indices {
-    return Datamunge::Rosetta::call(3407, [@_]);
+    return Datamunge::Rosetta::call(3510, [@_]);
 }
 
 =head2 basis_size
@@ -61882,7 +63567,7 @@ Returns integer: Count.
 =cut
 
 sub basis_size {
-    return Datamunge::Rosetta::call(3408, [@_]);
+    return Datamunge::Rosetta::call(3511, [@_]);
 }
 
 =head2 coefficient
@@ -61917,7 +63602,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub coefficient {
-    return Datamunge::Rosetta::call(3409, [@_]);
+    return Datamunge::Rosetta::call(3512, [@_]);
 }
 
 =head2 set_coefficient
@@ -61961,7 +63646,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub set_coefficient {
-    return Datamunge::Rosetta::call(3410, [@_]);
+    return Datamunge::Rosetta::call(3513, [@_]);
 }
 
 =head2 truncated_basis
@@ -62005,7 +63690,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub truncated_basis {
-    return Datamunge::Rosetta::call(3411, [@_]);
+    return Datamunge::Rosetta::call(3514, [@_]);
 }
 
 =head2 fit_level
@@ -62062,7 +63747,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): If the normal
 =cut
 
 sub fit_level {
-    return Datamunge::Rosetta::call(3412, [@_]);
+    return Datamunge::Rosetta::call(3515, [@_]);
 }
 
 =head2 fit_level_penalized
@@ -62122,7 +63807,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): If the normal
 =cut
 
 sub fit_level_penalized {
-    return Datamunge::Rosetta::call(3413, [@_]);
+    return Datamunge::Rosetta::call(3516, [@_]);
 }
 
 =head2 fit
@@ -62169,7 +63854,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): If some activ
 =cut
 
 sub fit {
-    return Datamunge::Rosetta::call(3414, [@_]);
+    return Datamunge::Rosetta::call(3517, [@_]);
 }
 
 =head2 fit_penalized
@@ -62228,7 +63913,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::runtime_error>): If the normal
 =cut
 
 sub fit_penalized {
-    return Datamunge::Rosetta::call(3415, [@_]);
+    return Datamunge::Rosetta::call(3518, [@_]);
 }
 
 =head2 evaluate
@@ -62260,7 +63945,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub evaluate {
-    return Datamunge::Rosetta::call(3416, [@_]);
+    return Datamunge::Rosetta::call(3519, [@_]);
 }
 
 =head2 evaluate_points
@@ -62294,7 +63979,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): A
 =cut
 
 sub evaluate_points {
-    return Datamunge::Rosetta::call(3417, [@_]);
+    return Datamunge::Rosetta::call(3520, [@_]);
 }
 
 =head2 evaluate_grid
@@ -62328,7 +64013,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): O
 =cut
 
 sub evaluate_grid {
-    return Datamunge::Rosetta::call(3418, [@_]);
+    return Datamunge::Rosetta::call(3521, [@_]);
 }
 
 package Datamunge::NnTensor;
@@ -62387,7 +64072,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3474, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3577, 0, \@args);
     return $self;
 }
 
@@ -62415,7 +64100,7 @@ Returns Datamunge::NnTensor.
 
 sub zeros {
     shift;
-    return Datamunge::Rosetta::call(3420, [@_]);
+    return Datamunge::Rosetta::call(3523, [@_]);
 }
 
 =head2 ones
@@ -62442,7 +64127,7 @@ Returns Datamunge::NnTensor.
 
 sub ones {
     shift;
-    return Datamunge::Rosetta::call(3421, [@_]);
+    return Datamunge::Rosetta::call(3524, [@_]);
 }
 
 =head2 full
@@ -62471,7 +64156,7 @@ Returns Datamunge::NnTensor.
 
 sub full {
     shift;
-    return Datamunge::Rosetta::call(3422, [@_]);
+    return Datamunge::Rosetta::call(3525, [@_]);
 }
 
 =head2 arange
@@ -62504,7 +64189,7 @@ Returns Datamunge::NnTensor.
 
 sub arange {
     shift;
-    return Datamunge::Rosetta::call(3423, [@_]);
+    return Datamunge::Rosetta::call(3526, [@_]);
 }
 
 =head2 randn
@@ -62539,7 +64224,7 @@ Returns Datamunge::NnTensor.
 
 sub randn {
     shift;
-    return Datamunge::Rosetta::call(3424, [@_]);
+    return Datamunge::Rosetta::call(3527, [@_]);
 }
 
 =head2 uniform
@@ -62572,7 +64257,7 @@ Returns Datamunge::NnTensor.
 
 sub uniform {
     shift;
-    return Datamunge::Rosetta::call(3425, [@_]);
+    return Datamunge::Rosetta::call(3528, [@_]);
 }
 
 =head2 load_npy
@@ -62597,7 +64282,7 @@ Returns Datamunge::NnTensor.
 
 sub load_npy {
     shift;
-    return Datamunge::Rosetta::call(3426, [@_]);
+    return Datamunge::Rosetta::call(3529, [@_]);
 }
 
 =head2 save_npy
@@ -62617,7 +64302,7 @@ Parameters:
 =cut
 
 sub save_npy {
-    return Datamunge::Rosetta::call(3427, [@_]);
+    return Datamunge::Rosetta::call(3530, [@_]);
 }
 
 =head2 defined
@@ -62631,7 +64316,7 @@ Returns boolean.
 =cut
 
 sub defined {
-    return Datamunge::Rosetta::call(3428, [@_]);
+    return Datamunge::Rosetta::call(3531, [@_]);
 }
 
 =head2 values
@@ -62645,7 +64330,7 @@ Returns array reference of number.
 =cut
 
 sub values {
-    return Datamunge::Rosetta::call(3429, [@_]);
+    return Datamunge::Rosetta::call(3532, [@_]);
 }
 
 =head2 shape
@@ -62659,7 +64344,7 @@ Returns array reference of integer.
 =cut
 
 sub shape {
-    return Datamunge::Rosetta::call(3430, [@_]);
+    return Datamunge::Rosetta::call(3533, [@_]);
 }
 
 =head2 dtype
@@ -62673,7 +64358,7 @@ Returns string.
 =cut
 
 sub dtype {
-    return Datamunge::Rosetta::call(3431, [@_]);
+    return Datamunge::Rosetta::call(3534, [@_]);
 }
 
 =head2 ndim
@@ -62687,7 +64372,7 @@ Returns integer.
 =cut
 
 sub ndim {
-    return Datamunge::Rosetta::call(3432, [@_]);
+    return Datamunge::Rosetta::call(3535, [@_]);
 }
 
 =head2 numel
@@ -62701,7 +64386,7 @@ Returns integer.
 =cut
 
 sub numel {
-    return Datamunge::Rosetta::call(3433, [@_]);
+    return Datamunge::Rosetta::call(3536, [@_]);
 }
 
 =head2 item
@@ -62717,7 +64402,7 @@ Returns number.
 =cut
 
 sub item {
-    return Datamunge::Rosetta::call(3434, [@_]);
+    return Datamunge::Rosetta::call(3537, [@_]);
 }
 
 =head2 at
@@ -62741,7 +64426,7 @@ Returns number.
 =cut
 
 sub at {
-    return Datamunge::Rosetta::call(3435, [@_]);
+    return Datamunge::Rosetta::call(3538, [@_]);
 }
 
 =head2 str
@@ -62757,7 +64442,7 @@ Returns string.
 =cut
 
 sub str {
-    return Datamunge::Rosetta::call(3436, [@_]);
+    return Datamunge::Rosetta::call(3539, [@_]);
 }
 
 =head2 astype
@@ -62779,7 +64464,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub astype {
-    return Datamunge::Rosetta::call(3437, [@_]);
+    return Datamunge::Rosetta::call(3540, [@_]);
 }
 
 =head2 reshape
@@ -62801,7 +64486,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub reshape {
-    return Datamunge::Rosetta::call(3438, [@_]);
+    return Datamunge::Rosetta::call(3541, [@_]);
 }
 
 =head2 transpose
@@ -62827,7 +64512,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub transpose {
-    return Datamunge::Rosetta::call(3439, [@_]);
+    return Datamunge::Rosetta::call(3542, [@_]);
 }
 
 =head2 slice
@@ -62855,7 +64540,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub slice {
-    return Datamunge::Rosetta::call(3440, [@_]);
+    return Datamunge::Rosetta::call(3543, [@_]);
 }
 
 =head2 concat
@@ -62879,7 +64564,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub concat {
-    return Datamunge::Rosetta::call(3441, [@_]);
+    return Datamunge::Rosetta::call(3544, [@_]);
 }
 
 =head2 add
@@ -62901,7 +64586,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub add {
-    return Datamunge::Rosetta::call(3442, [@_]);
+    return Datamunge::Rosetta::call(3545, [@_]);
 }
 
 =head2 sub
@@ -62923,7 +64608,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub sub {
-    return Datamunge::Rosetta::call(3443, [@_]);
+    return Datamunge::Rosetta::call(3546, [@_]);
 }
 
 =head2 mul
@@ -62945,7 +64630,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub mul {
-    return Datamunge::Rosetta::call(3444, [@_]);
+    return Datamunge::Rosetta::call(3547, [@_]);
 }
 
 =head2 div
@@ -62967,7 +64652,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub div {
-    return Datamunge::Rosetta::call(3445, [@_]);
+    return Datamunge::Rosetta::call(3548, [@_]);
 }
 
 =head2 add_scalar
@@ -62989,7 +64674,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub add_scalar {
-    return Datamunge::Rosetta::call(3446, [@_]);
+    return Datamunge::Rosetta::call(3549, [@_]);
 }
 
 =head2 mul_scalar
@@ -63011,7 +64696,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub mul_scalar {
-    return Datamunge::Rosetta::call(3447, [@_]);
+    return Datamunge::Rosetta::call(3550, [@_]);
 }
 
 =head2 pow
@@ -63033,7 +64718,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub pow {
-    return Datamunge::Rosetta::call(3448, [@_]);
+    return Datamunge::Rosetta::call(3551, [@_]);
 }
 
 =head2 neg
@@ -63047,7 +64732,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub neg {
-    return Datamunge::Rosetta::call(3449, [@_]);
+    return Datamunge::Rosetta::call(3552, [@_]);
 }
 
 =head2 matmul
@@ -63075,7 +64760,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub matmul {
-    return Datamunge::Rosetta::call(3450, [@_]);
+    return Datamunge::Rosetta::call(3553, [@_]);
 }
 
 =head2 exp
@@ -63089,7 +64774,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub exp {
-    return Datamunge::Rosetta::call(3451, [@_]);
+    return Datamunge::Rosetta::call(3554, [@_]);
 }
 
 =head2 log
@@ -63103,7 +64788,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub log {
-    return Datamunge::Rosetta::call(3452, [@_]);
+    return Datamunge::Rosetta::call(3555, [@_]);
 }
 
 =head2 sqrt
@@ -63117,7 +64802,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub sqrt {
-    return Datamunge::Rosetta::call(3453, [@_]);
+    return Datamunge::Rosetta::call(3556, [@_]);
 }
 
 =head2 abs
@@ -63131,7 +64816,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub abs {
-    return Datamunge::Rosetta::call(3454, [@_]);
+    return Datamunge::Rosetta::call(3557, [@_]);
 }
 
 =head2 square
@@ -63145,7 +64830,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub square {
-    return Datamunge::Rosetta::call(3455, [@_]);
+    return Datamunge::Rosetta::call(3558, [@_]);
 }
 
 =head2 tanh
@@ -63159,7 +64844,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub tanh {
-    return Datamunge::Rosetta::call(3456, [@_]);
+    return Datamunge::Rosetta::call(3559, [@_]);
 }
 
 =head2 sigmoid
@@ -63173,7 +64858,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub sigmoid {
-    return Datamunge::Rosetta::call(3457, [@_]);
+    return Datamunge::Rosetta::call(3560, [@_]);
 }
 
 =head2 relu
@@ -63187,7 +64872,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub relu {
-    return Datamunge::Rosetta::call(3458, [@_]);
+    return Datamunge::Rosetta::call(3561, [@_]);
 }
 
 =head2 activate
@@ -63211,7 +64896,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub activate {
-    return Datamunge::Rosetta::call(3459, [@_]);
+    return Datamunge::Rosetta::call(3562, [@_]);
 }
 
 =head2 softmax
@@ -63235,7 +64920,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub softmax {
-    return Datamunge::Rosetta::call(3460, [@_]);
+    return Datamunge::Rosetta::call(3563, [@_]);
 }
 
 =head2 log_softmax
@@ -63259,7 +64944,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub log_softmax {
-    return Datamunge::Rosetta::call(3461, [@_]);
+    return Datamunge::Rosetta::call(3564, [@_]);
 }
 
 =head2 sum
@@ -63285,7 +64970,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub sum {
-    return Datamunge::Rosetta::call(3462, [@_]);
+    return Datamunge::Rosetta::call(3565, [@_]);
 }
 
 =head2 mean
@@ -63311,7 +64996,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub mean {
-    return Datamunge::Rosetta::call(3463, [@_]);
+    return Datamunge::Rosetta::call(3566, [@_]);
 }
 
 =head2 max
@@ -63337,7 +65022,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub max {
-    return Datamunge::Rosetta::call(3464, [@_]);
+    return Datamunge::Rosetta::call(3567, [@_]);
 }
 
 =head2 min
@@ -63363,7 +65048,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub min {
-    return Datamunge::Rosetta::call(3465, [@_]);
+    return Datamunge::Rosetta::call(3568, [@_]);
 }
 
 =head2 argmax
@@ -63387,7 +65072,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub argmax {
-    return Datamunge::Rosetta::call(3466, [@_]);
+    return Datamunge::Rosetta::call(3569, [@_]);
 }
 
 =head2 set_requires_grad
@@ -63411,7 +65096,7 @@ Parameters:
 =cut
 
 sub set_requires_grad {
-    return Datamunge::Rosetta::call(3467, [@_]);
+    return Datamunge::Rosetta::call(3570, [@_]);
 }
 
 =head2 requires_grad
@@ -63425,7 +65110,7 @@ Returns boolean.
 =cut
 
 sub requires_grad {
-    return Datamunge::Rosetta::call(3468, [@_]);
+    return Datamunge::Rosetta::call(3571, [@_]);
 }
 
 =head2 backward
@@ -63439,7 +65124,7 @@ Calls the C++ method C<datamunge::nn::NnTensor::backward>.
 =cut
 
 sub backward {
-    return Datamunge::Rosetta::call(3469, [@_]);
+    return Datamunge::Rosetta::call(3572, [@_]);
 }
 
 =head2 grad
@@ -63455,7 +65140,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub grad {
-    return Datamunge::Rosetta::call(3470, [@_]);
+    return Datamunge::Rosetta::call(3573, [@_]);
 }
 
 =head2 zero_grad
@@ -63467,7 +65152,7 @@ Calls the C++ method C<datamunge::nn::NnTensor::zero_grad>.
 =cut
 
 sub zero_grad {
-    return Datamunge::Rosetta::call(3471, [@_]);
+    return Datamunge::Rosetta::call(3574, [@_]);
 }
 
 =head2 detach
@@ -63483,7 +65168,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub detach {
-    return Datamunge::Rosetta::call(3472, [@_]);
+    return Datamunge::Rosetta::call(3575, [@_]);
 }
 
 =head2 to_string
@@ -63497,7 +65182,7 @@ Returns string.
 =cut
 
 sub to_string {
-    return Datamunge::Rosetta::call(3473, [@_]);
+    return Datamunge::Rosetta::call(3576, [@_]);
 }
 
 package Datamunge::NnModel;
@@ -63539,7 +65224,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3501, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3604, 0, \@args);
     return $self;
 }
 
@@ -63566,7 +65251,7 @@ Parameters:
 =cut
 
 sub add_dense {
-    return Datamunge::Rosetta::call(3475, [@_]);
+    return Datamunge::Rosetta::call(3578, [@_]);
 }
 
 =head2 add_conv2d
@@ -63598,7 +65283,7 @@ Parameters:
 =cut
 
 sub add_conv2d {
-    return Datamunge::Rosetta::call(3476, [@_]);
+    return Datamunge::Rosetta::call(3579, [@_]);
 }
 
 =head2 add_max_pool2d
@@ -63624,7 +65309,7 @@ Parameters:
 =cut
 
 sub add_max_pool2d {
-    return Datamunge::Rosetta::call(3477, [@_]);
+    return Datamunge::Rosetta::call(3580, [@_]);
 }
 
 =head2 add_avg_pool2d
@@ -63650,7 +65335,7 @@ Parameters:
 =cut
 
 sub add_avg_pool2d {
-    return Datamunge::Rosetta::call(3478, [@_]);
+    return Datamunge::Rosetta::call(3581, [@_]);
 }
 
 =head2 add_global_avg_pool2d
@@ -63662,7 +65347,7 @@ Calls the C++ method C<datamunge::nn::NnModel::add_global_avg_pool2d>.
 =cut
 
 sub add_global_avg_pool2d {
-    return Datamunge::Rosetta::call(3479, [@_]);
+    return Datamunge::Rosetta::call(3582, [@_]);
 }
 
 =head2 add_batch_norm
@@ -63688,7 +65373,7 @@ Parameters:
 =cut
 
 sub add_batch_norm {
-    return Datamunge::Rosetta::call(3480, [@_]);
+    return Datamunge::Rosetta::call(3583, [@_]);
 }
 
 =head2 add_layer_norm
@@ -63710,7 +65395,7 @@ Parameters:
 =cut
 
 sub add_layer_norm {
-    return Datamunge::Rosetta::call(3481, [@_]);
+    return Datamunge::Rosetta::call(3584, [@_]);
 }
 
 =head2 add_dropout
@@ -63732,7 +65417,7 @@ Parameters:
 =cut
 
 sub add_dropout {
-    return Datamunge::Rosetta::call(3482, [@_]);
+    return Datamunge::Rosetta::call(3585, [@_]);
 }
 
 =head2 add_activation
@@ -63752,7 +65437,7 @@ Parameters:
 =cut
 
 sub add_activation {
-    return Datamunge::Rosetta::call(3483, [@_]);
+    return Datamunge::Rosetta::call(3586, [@_]);
 }
 
 =head2 add_flatten
@@ -63766,7 +65451,7 @@ Calls the C++ method C<datamunge::nn::NnModel::add_flatten>.
 =cut
 
 sub add_flatten {
-    return Datamunge::Rosetta::call(3484, [@_]);
+    return Datamunge::Rosetta::call(3587, [@_]);
 }
 
 =head2 add_reshape
@@ -63788,7 +65473,7 @@ Parameters:
 =cut
 
 sub add_reshape {
-    return Datamunge::Rosetta::call(3485, [@_]);
+    return Datamunge::Rosetta::call(3588, [@_]);
 }
 
 =head2 num_layers
@@ -63802,7 +65487,7 @@ Returns integer.
 =cut
 
 sub num_layers {
-    return Datamunge::Rosetta::call(3486, [@_]);
+    return Datamunge::Rosetta::call(3589, [@_]);
 }
 
 =head2 summary
@@ -63818,7 +65503,7 @@ Returns string.
 =cut
 
 sub summary {
-    return Datamunge::Rosetta::call(3487, [@_]);
+    return Datamunge::Rosetta::call(3590, [@_]);
 }
 
 =head2 forward
@@ -63847,7 +65532,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub forward {
-    return Datamunge::Rosetta::call(3488, [@_]);
+    return Datamunge::Rosetta::call(3591, [@_]);
 }
 
 =head2 predict
@@ -63871,7 +65556,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub predict {
-    return Datamunge::Rosetta::call(3489, [@_]);
+    return Datamunge::Rosetta::call(3592, [@_]);
 }
 
 =head2 loss
@@ -63904,7 +65589,7 @@ Returns number.
 =cut
 
 sub loss {
-    return Datamunge::Rosetta::call(3490, [@_]);
+    return Datamunge::Rosetta::call(3593, [@_]);
 }
 
 =head2 compute_gradients
@@ -63935,7 +65620,7 @@ Returns number.
 =cut
 
 sub compute_gradients {
-    return Datamunge::Rosetta::call(3491, [@_]);
+    return Datamunge::Rosetta::call(3594, [@_]);
 }
 
 =head2 gradient
@@ -63957,7 +65642,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub gradient {
-    return Datamunge::Rosetta::call(3492, [@_]);
+    return Datamunge::Rosetta::call(3595, [@_]);
 }
 
 =head2 set_optimizer
@@ -63983,7 +65668,7 @@ Parameters:
 =cut
 
 sub set_optimizer {
-    return Datamunge::Rosetta::call(3493, [@_]);
+    return Datamunge::Rosetta::call(3596, [@_]);
 }
 
 =head2 train_step
@@ -64013,7 +65698,7 @@ Returns number.
 =cut
 
 sub train_step {
-    return Datamunge::Rosetta::call(3494, [@_]);
+    return Datamunge::Rosetta::call(3597, [@_]);
 }
 
 =head2 parameter_names
@@ -64027,7 +65712,7 @@ Returns array reference of string.
 =cut
 
 sub parameter_names {
-    return Datamunge::Rosetta::call(3495, [@_]);
+    return Datamunge::Rosetta::call(3598, [@_]);
 }
 
 =head2 parameter
@@ -64049,7 +65734,7 @@ Returns Datamunge::NnTensor.
 =cut
 
 sub parameter {
-    return Datamunge::Rosetta::call(3496, [@_]);
+    return Datamunge::Rosetta::call(3599, [@_]);
 }
 
 =head2 set_parameter
@@ -64071,7 +65756,7 @@ Parameters:
 =cut
 
 sub set_parameter {
-    return Datamunge::Rosetta::call(3497, [@_]);
+    return Datamunge::Rosetta::call(3600, [@_]);
 }
 
 =head2 parameter_count
@@ -64085,7 +65770,7 @@ Returns integer.
 =cut
 
 sub parameter_count {
-    return Datamunge::Rosetta::call(3498, [@_]);
+    return Datamunge::Rosetta::call(3601, [@_]);
 }
 
 =head2 save
@@ -64107,7 +65792,7 @@ Parameters:
 =cut
 
 sub save {
-    return Datamunge::Rosetta::call(3499, [@_]);
+    return Datamunge::Rosetta::call(3602, [@_]);
 }
 
 =head2 load
@@ -64129,7 +65814,7 @@ Parameters:
 =cut
 
 sub load {
-    return Datamunge::Rosetta::call(3500, [@_]);
+    return Datamunge::Rosetta::call(3603, [@_]);
 }
 
 package Datamunge::TaskOutput;
@@ -64166,7 +65851,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3514, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3617, 0, \@args);
     return $self;
 }
 
@@ -64180,7 +65865,7 @@ Current observations, including terminal states. (array reference of number, rea
 
 sub observations {
     my $self = shift;
-    return Datamunge::Rosetta::call(3502, [$self]) unless @_;
+    return Datamunge::Rosetta::call(3605, [$self]) unless @_;
     Datamunge::Rosetta::binding_error('Datamunge::TaskOutput::observations is read-only');
 }
 
@@ -64194,7 +65879,7 @@ Reward from the last selected step, zero after reset. (array reference of number
 
 sub rewards {
     my $self = shift;
-    return Datamunge::Rosetta::call(3504, [$self]) unless @_;
+    return Datamunge::Rosetta::call(3607, [$self]) unless @_;
     Datamunge::Rosetta::binding_error('Datamunge::TaskOutput::rewards is read-only');
 }
 
@@ -64208,7 +65893,7 @@ Physical failure, requiring explicit reset. (byte string or array reference of i
 
 sub terminated {
     my $self = shift;
-    return Datamunge::Rosetta::call(3506, [$self]) unless @_;
+    return Datamunge::Rosetta::call(3609, [$self]) unless @_;
     Datamunge::Rosetta::binding_error('Datamunge::TaskOutput::terminated is read-only');
 }
 
@@ -64222,7 +65907,7 @@ Time limit, requiring explicit reset; bootstrap is valid. (byte string or array 
 
 sub truncated {
     my $self = shift;
-    return Datamunge::Rosetta::call(3508, [$self]) unless @_;
+    return Datamunge::Rosetta::call(3611, [$self]) unless @_;
     Datamunge::Rosetta::binding_error('Datamunge::TaskOutput::truncated is read-only');
 }
 
@@ -64236,7 +65921,7 @@ Last episode's final observations, meaningful when final_valid is one. (array re
 
 sub final_observations {
     my $self = shift;
-    return Datamunge::Rosetta::call(3510, [$self]) unless @_;
+    return Datamunge::Rosetta::call(3613, [$self]) unless @_;
     Datamunge::Rosetta::binding_error('Datamunge::TaskOutput::final_observations is read-only');
 }
 
@@ -64250,7 +65935,7 @@ Whether a final observation has ever been recorded for this row. (byte string or
 
 sub final_valid {
     my $self = shift;
-    return Datamunge::Rosetta::call(3512, [$self]) unless @_;
+    return Datamunge::Rosetta::call(3615, [$self]) unless @_;
     Datamunge::Rosetta::binding_error('Datamunge::TaskOutput::final_valid is read-only');
 }
 
@@ -64299,7 +65984,7 @@ Returns integer: Positive environment count.
 =cut
 
 sub size {
-    return Datamunge::Rosetta::call(3515, [@_]);
+    return Datamunge::Rosetta::call(3618, [@_]);
 }
 
 =head2 observation_size
@@ -64315,7 +66000,7 @@ Returns integer: Four for InvertedPendulum or eleven for Hopper.
 =cut
 
 sub observation_size {
-    return Datamunge::Rosetta::call(3516, [@_]);
+    return Datamunge::Rosetta::call(3619, [@_]);
 }
 
 =head2 action_size
@@ -64331,7 +66016,7 @@ Returns integer: One for InvertedPendulum or three for Hopper.
 =cut
 
 sub action_size {
-    return Datamunge::Rosetta::call(3517, [@_]);
+    return Datamunge::Rosetta::call(3620, [@_]);
 }
 
 =head2 output
@@ -64347,7 +66032,7 @@ Returns Datamunge::TaskOutput: Internal reusable arrays, valid until destruction
 =cut
 
 sub output {
-    return Datamunge::Rosetta::call(3518, [@_]);
+    return Datamunge::Rosetta::call(3621, [@_]);
 }
 
 =head2 step
@@ -64393,7 +66078,7 @@ Dies with C<Datamunge::Error::Native> (C++ C<std::exception>): Physics failure; 
 sub step {
     my @args = @_;
     $args[2] = Datamunge::Rosetta::bytes($args[2]) if @args > 2;
-    return Datamunge::Rosetta::call(3519, \@args);
+    return Datamunge::Rosetta::call(3622, \@args);
 }
 
 =head2 reset
@@ -64430,7 +66115,7 @@ Dies with C<Datamunge::Error::InvalidArgument> (C++ C<std::invalid_argument>): I
 sub reset {
     my @args = @_;
     $args[1] = Datamunge::Rosetta::bytes($args[1]) if @args > 1;
-    return Datamunge::Rosetta::call(3520, \@args);
+    return Datamunge::Rosetta::call(3623, \@args);
 }
 
 =head2 seed
@@ -64458,7 +66143,7 @@ New batch random seed.
 =cut
 
 sub seed {
-    return Datamunge::Rosetta::call(3521, [@_]);
+    return Datamunge::Rosetta::call(3624, [@_]);
 }
 
 =head2 create
@@ -64494,7 +66179,7 @@ Returns Datamunge::TaskBatch or undef.
 
 sub create {
     shift;
-    return Datamunge::Rosetta::call(3522, [@_]);
+    return Datamunge::Rosetta::call(3625, [@_]);
 }
 
 package Datamunge::DirectedGraph;
@@ -64543,7 +66228,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3543, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3646, 0, \@args);
     return $self;
 }
 
@@ -64558,7 +66243,7 @@ Returns boolean.
 =cut
 
 sub empty {
-    return Datamunge::Rosetta::call(3523, [@_]);
+    return Datamunge::Rosetta::call(3626, [@_]);
 }
 
 =head2 vertex_count
@@ -64572,7 +66257,7 @@ Returns integer.
 =cut
 
 sub vertex_count {
-    return Datamunge::Rosetta::call(3524, [@_]);
+    return Datamunge::Rosetta::call(3627, [@_]);
 }
 
 =head2 edge_count
@@ -64586,7 +66271,7 @@ Returns integer.
 =cut
 
 sub edge_count {
-    return Datamunge::Rosetta::call(3525, [@_]);
+    return Datamunge::Rosetta::call(3628, [@_]);
 }
 
 =head2 clear
@@ -64598,7 +66283,7 @@ Calls the C++ method C<datamunge::dstruct::DirectedGraphE<lt>std::stringE<gt>::c
 =cut
 
 sub clear {
-    return Datamunge::Rosetta::call(3526, [@_]);
+    return Datamunge::Rosetta::call(3629, [@_]);
 }
 
 =head2 add_vertex
@@ -64634,7 +66319,7 @@ Returns boolean.
 =cut
 
 sub add_vertex {
-    return Datamunge::Rosetta::call(3527, [@_]);
+    return Datamunge::Rosetta::call(3630, [@_]);
 }
 
 =head2 remove_vertex
@@ -64656,7 +66341,7 @@ Returns boolean.
 =cut
 
 sub remove_vertex {
-    return Datamunge::Rosetta::call(3528, [@_]);
+    return Datamunge::Rosetta::call(3631, [@_]);
 }
 
 =head2 has_vertex
@@ -64678,7 +66363,7 @@ Returns boolean.
 =cut
 
 sub has_vertex {
-    return Datamunge::Rosetta::call(3529, [@_]);
+    return Datamunge::Rosetta::call(3632, [@_]);
 }
 
 =head2 add_edge
@@ -64702,7 +66387,7 @@ Returns boolean.
 =cut
 
 sub add_edge {
-    return Datamunge::Rosetta::call(3530, [@_]);
+    return Datamunge::Rosetta::call(3633, [@_]);
 }
 
 =head2 remove_edge
@@ -64726,7 +66411,7 @@ Returns boolean.
 =cut
 
 sub remove_edge {
-    return Datamunge::Rosetta::call(3531, [@_]);
+    return Datamunge::Rosetta::call(3634, [@_]);
 }
 
 =head2 has_edge
@@ -64750,7 +66435,7 @@ Returns boolean.
 =cut
 
 sub has_edge {
-    return Datamunge::Rosetta::call(3532, [@_]);
+    return Datamunge::Rosetta::call(3635, [@_]);
 }
 
 =head2 vertices
@@ -64764,7 +66449,7 @@ Returns array reference of string.
 =cut
 
 sub vertices {
-    return Datamunge::Rosetta::call(3533, [@_]);
+    return Datamunge::Rosetta::call(3636, [@_]);
 }
 
 =head2 outgoing_neighbors
@@ -64786,7 +66471,7 @@ Returns array reference of string.
 =cut
 
 sub outgoing_neighbors {
-    return Datamunge::Rosetta::call(3534, [@_]);
+    return Datamunge::Rosetta::call(3637, [@_]);
 }
 
 =head2 incoming_neighbors
@@ -64808,7 +66493,7 @@ Returns array reference of string.
 =cut
 
 sub incoming_neighbors {
-    return Datamunge::Rosetta::call(3535, [@_]);
+    return Datamunge::Rosetta::call(3638, [@_]);
 }
 
 =head2 out_degree
@@ -64830,7 +66515,7 @@ Returns integer.
 =cut
 
 sub out_degree {
-    return Datamunge::Rosetta::call(3536, [@_]);
+    return Datamunge::Rosetta::call(3639, [@_]);
 }
 
 =head2 in_degree
@@ -64852,7 +66537,7 @@ Returns integer.
 =cut
 
 sub in_degree {
-    return Datamunge::Rosetta::call(3537, [@_]);
+    return Datamunge::Rosetta::call(3640, [@_]);
 }
 
 =head2 bfs
@@ -64874,7 +66559,7 @@ Returns array reference of string.
 =cut
 
 sub bfs {
-    return Datamunge::Rosetta::call(3538, [@_]);
+    return Datamunge::Rosetta::call(3641, [@_]);
 }
 
 =head2 dfs
@@ -64896,7 +66581,7 @@ Returns array reference of string.
 =cut
 
 sub dfs {
-    return Datamunge::Rosetta::call(3539, [@_]);
+    return Datamunge::Rosetta::call(3642, [@_]);
 }
 
 =head2 contains_path
@@ -64920,7 +66605,7 @@ Returns boolean.
 =cut
 
 sub contains_path {
-    return Datamunge::Rosetta::call(3540, [@_]);
+    return Datamunge::Rosetta::call(3643, [@_]);
 }
 
 =head2 transpose
@@ -64934,7 +66619,7 @@ Returns Datamunge::DirectedGraph.
 =cut
 
 sub transpose {
-    return Datamunge::Rosetta::call(3541, [@_]);
+    return Datamunge::Rosetta::call(3644, [@_]);
 }
 
 =head2 topological_sort
@@ -64948,7 +66633,7 @@ Returns array reference of string.
 =cut
 
 sub topological_sort {
-    return Datamunge::Rosetta::call(3542, [@_]);
+    return Datamunge::Rosetta::call(3645, [@_]);
 }
 
 package Datamunge::UndirectedGraph;
@@ -64997,7 +66682,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3562, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3665, 0, \@args);
     return $self;
 }
 
@@ -65012,7 +66697,7 @@ Returns boolean.
 =cut
 
 sub empty {
-    return Datamunge::Rosetta::call(3544, [@_]);
+    return Datamunge::Rosetta::call(3647, [@_]);
 }
 
 =head2 vertex_count
@@ -65026,7 +66711,7 @@ Returns integer.
 =cut
 
 sub vertex_count {
-    return Datamunge::Rosetta::call(3545, [@_]);
+    return Datamunge::Rosetta::call(3648, [@_]);
 }
 
 =head2 edge_count
@@ -65040,7 +66725,7 @@ Returns integer.
 =cut
 
 sub edge_count {
-    return Datamunge::Rosetta::call(3546, [@_]);
+    return Datamunge::Rosetta::call(3649, [@_]);
 }
 
 =head2 clear
@@ -65052,7 +66737,7 @@ Calls the C++ method C<datamunge::dstruct::UndirectedGraphE<lt>std::stringE<gt>:
 =cut
 
 sub clear {
-    return Datamunge::Rosetta::call(3547, [@_]);
+    return Datamunge::Rosetta::call(3650, [@_]);
 }
 
 =head2 add_vertex
@@ -65088,7 +66773,7 @@ Returns boolean.
 =cut
 
 sub add_vertex {
-    return Datamunge::Rosetta::call(3548, [@_]);
+    return Datamunge::Rosetta::call(3651, [@_]);
 }
 
 =head2 remove_vertex
@@ -65110,7 +66795,7 @@ Returns boolean.
 =cut
 
 sub remove_vertex {
-    return Datamunge::Rosetta::call(3549, [@_]);
+    return Datamunge::Rosetta::call(3652, [@_]);
 }
 
 =head2 has_vertex
@@ -65132,7 +66817,7 @@ Returns boolean.
 =cut
 
 sub has_vertex {
-    return Datamunge::Rosetta::call(3550, [@_]);
+    return Datamunge::Rosetta::call(3653, [@_]);
 }
 
 =head2 add_edge
@@ -65156,7 +66841,7 @@ Returns boolean.
 =cut
 
 sub add_edge {
-    return Datamunge::Rosetta::call(3551, [@_]);
+    return Datamunge::Rosetta::call(3654, [@_]);
 }
 
 =head2 remove_edge
@@ -65180,7 +66865,7 @@ Returns boolean.
 =cut
 
 sub remove_edge {
-    return Datamunge::Rosetta::call(3552, [@_]);
+    return Datamunge::Rosetta::call(3655, [@_]);
 }
 
 =head2 has_edge
@@ -65204,7 +66889,7 @@ Returns boolean.
 =cut
 
 sub has_edge {
-    return Datamunge::Rosetta::call(3553, [@_]);
+    return Datamunge::Rosetta::call(3656, [@_]);
 }
 
 =head2 vertices
@@ -65218,7 +66903,7 @@ Returns array reference of string.
 =cut
 
 sub vertices {
-    return Datamunge::Rosetta::call(3554, [@_]);
+    return Datamunge::Rosetta::call(3657, [@_]);
 }
 
 =head2 neighbors
@@ -65240,7 +66925,7 @@ Returns array reference of string.
 =cut
 
 sub neighbors {
-    return Datamunge::Rosetta::call(3555, [@_]);
+    return Datamunge::Rosetta::call(3658, [@_]);
 }
 
 =head2 degree
@@ -65262,7 +66947,7 @@ Returns integer.
 =cut
 
 sub degree {
-    return Datamunge::Rosetta::call(3556, [@_]);
+    return Datamunge::Rosetta::call(3659, [@_]);
 }
 
 =head2 bfs
@@ -65284,7 +66969,7 @@ Returns array reference of string.
 =cut
 
 sub bfs {
-    return Datamunge::Rosetta::call(3557, [@_]);
+    return Datamunge::Rosetta::call(3660, [@_]);
 }
 
 =head2 dfs
@@ -65306,7 +66991,7 @@ Returns array reference of string.
 =cut
 
 sub dfs {
-    return Datamunge::Rosetta::call(3558, [@_]);
+    return Datamunge::Rosetta::call(3661, [@_]);
 }
 
 =head2 contains_path
@@ -65330,7 +67015,7 @@ Returns boolean.
 =cut
 
 sub contains_path {
-    return Datamunge::Rosetta::call(3559, [@_]);
+    return Datamunge::Rosetta::call(3662, [@_]);
 }
 
 =head2 connected_components
@@ -65347,7 +67032,7 @@ Returns array reference of array reference of string.
 =cut
 
 sub connected_components {
-    return Datamunge::Rosetta::call(3560, [@_]);
+    return Datamunge::Rosetta::call(3663, [@_]);
 }
 
 =head2 has_cycle
@@ -65364,7 +67049,7 @@ Returns boolean.
 =cut
 
 sub has_cycle {
-    return Datamunge::Rosetta::call(3561, [@_]);
+    return Datamunge::Rosetta::call(3664, [@_]);
 }
 
 package Datamunge::WeightedGraph;
@@ -65415,7 +67100,7 @@ sub new {
     my $class = shift;
     my $self = bless {}, ref($class) || $class;
     my @args = @_;
-    Datamunge::Rosetta::construct($self, 3584, 0, \@args);
+    Datamunge::Rosetta::construct($self, 3687, 0, \@args);
     return $self;
 }
 
@@ -65430,7 +67115,7 @@ Returns boolean.
 =cut
 
 sub directed {
-    return Datamunge::Rosetta::call(3563, [@_]);
+    return Datamunge::Rosetta::call(3666, [@_]);
 }
 
 =head2 empty
@@ -65444,7 +67129,7 @@ Returns boolean.
 =cut
 
 sub empty {
-    return Datamunge::Rosetta::call(3564, [@_]);
+    return Datamunge::Rosetta::call(3667, [@_]);
 }
 
 =head2 vertex_count
@@ -65458,7 +67143,7 @@ Returns integer.
 =cut
 
 sub vertex_count {
-    return Datamunge::Rosetta::call(3565, [@_]);
+    return Datamunge::Rosetta::call(3668, [@_]);
 }
 
 =head2 edge_count
@@ -65472,7 +67157,7 @@ Returns integer.
 =cut
 
 sub edge_count {
-    return Datamunge::Rosetta::call(3566, [@_]);
+    return Datamunge::Rosetta::call(3669, [@_]);
 }
 
 =head2 clear
@@ -65484,7 +67169,7 @@ Calls the C++ method C<datamunge::dstruct::WeightedGraphE<lt>std::string, double
 =cut
 
 sub clear {
-    return Datamunge::Rosetta::call(3567, [@_]);
+    return Datamunge::Rosetta::call(3670, [@_]);
 }
 
 =head2 add_vertex
@@ -65506,7 +67191,7 @@ Returns boolean.
 =cut
 
 sub add_vertex {
-    return Datamunge::Rosetta::call(3568, [@_]);
+    return Datamunge::Rosetta::call(3671, [@_]);
 }
 
 =head2 remove_vertex
@@ -65528,7 +67213,7 @@ Returns boolean.
 =cut
 
 sub remove_vertex {
-    return Datamunge::Rosetta::call(3569, [@_]);
+    return Datamunge::Rosetta::call(3672, [@_]);
 }
 
 =head2 has_vertex
@@ -65550,7 +67235,7 @@ Returns boolean.
 =cut
 
 sub has_vertex {
-    return Datamunge::Rosetta::call(3570, [@_]);
+    return Datamunge::Rosetta::call(3673, [@_]);
 }
 
 =head2 add_edge
@@ -65580,7 +67265,7 @@ Returns boolean.
 =cut
 
 sub add_edge {
-    return Datamunge::Rosetta::call(3571, [@_]);
+    return Datamunge::Rosetta::call(3674, [@_]);
 }
 
 =head2 remove_edge
@@ -65604,7 +67289,7 @@ Returns boolean.
 =cut
 
 sub remove_edge {
-    return Datamunge::Rosetta::call(3572, [@_]);
+    return Datamunge::Rosetta::call(3675, [@_]);
 }
 
 =head2 has_edge
@@ -65628,7 +67313,7 @@ Returns boolean.
 =cut
 
 sub has_edge {
-    return Datamunge::Rosetta::call(3573, [@_]);
+    return Datamunge::Rosetta::call(3676, [@_]);
 }
 
 =head2 edge_weight
@@ -65652,7 +67337,7 @@ Returns number.
 =cut
 
 sub edge_weight {
-    return Datamunge::Rosetta::call(3574, [@_]);
+    return Datamunge::Rosetta::call(3677, [@_]);
 }
 
 =head2 vertices
@@ -65666,7 +67351,7 @@ Returns array reference of string.
 =cut
 
 sub vertices {
-    return Datamunge::Rosetta::call(3575, [@_]);
+    return Datamunge::Rosetta::call(3678, [@_]);
 }
 
 =head2 neighbors
@@ -65690,7 +67375,7 @@ Returns array reference of string.
 =cut
 
 sub neighbors {
-    return Datamunge::Rosetta::call(3576, [@_]);
+    return Datamunge::Rosetta::call(3679, [@_]);
 }
 
 =head2 dijkstra_distances
@@ -65717,7 +67402,7 @@ Returns array reference of array reference [string, number].
 =cut
 
 sub dijkstra_distances {
-    return Datamunge::Rosetta::call(3577, [@_]);
+    return Datamunge::Rosetta::call(3680, [@_]);
 }
 
 =head2 bellman_ford_distances
@@ -65744,7 +67429,7 @@ Returns array reference of array reference [string, number].
 =cut
 
 sub bellman_ford_distances {
-    return Datamunge::Rosetta::call(3578, [@_]);
+    return Datamunge::Rosetta::call(3681, [@_]);
 }
 
 =head2 bellman_ford_has_negative_cycle
@@ -65766,7 +67451,7 @@ Returns boolean.
 =cut
 
 sub bellman_ford_has_negative_cycle {
-    return Datamunge::Rosetta::call(3579, [@_]);
+    return Datamunge::Rosetta::call(3682, [@_]);
 }
 
 =head2 minimum_spanning_tree
@@ -65784,7 +67469,7 @@ Returns Datamunge::WeightedGraph.
 =cut
 
 sub minimum_spanning_tree {
-    return Datamunge::Rosetta::call(3580, [@_]);
+    return Datamunge::Rosetta::call(3683, [@_]);
 }
 
 =head2 connected_components
@@ -65801,7 +67486,7 @@ Returns array reference of array reference of string.
 =cut
 
 sub connected_components {
-    return Datamunge::Rosetta::call(3581, [@_]);
+    return Datamunge::Rosetta::call(3684, [@_]);
 }
 
 =head2 strongly_connected_components
@@ -65820,7 +67505,7 @@ Returns array reference of array reference of string.
 =cut
 
 sub strongly_connected_components {
-    return Datamunge::Rosetta::call(3582, [@_]);
+    return Datamunge::Rosetta::call(3685, [@_]);
 }
 
 =head2 has_cycle
@@ -65838,7 +67523,7 @@ Returns boolean.
 =cut
 
 sub has_cycle {
-    return Datamunge::Rosetta::call(3583, [@_]);
+    return Datamunge::Rosetta::call(3686, [@_]);
 }
 
 package Datamunge;
@@ -76269,6 +77954,8 @@ package Datamunge::Rosetta;
     ['Datamunge::NewtonOptions', []],
     ['Datamunge::Newton', []],
     ['Datamunge::ParallelTemperingOptions', []],
+    ['Datamunge::SwapAttempt', []],
+    ['Datamunge::TemperingHistory', []],
     ['Datamunge::ParallelTempering', []],
     ['Datamunge::PsoOptions', []],
     ['Datamunge::Pso', []],
@@ -76281,6 +77968,7 @@ package Datamunge::Rosetta;
     ['Datamunge::SgdOptions', []],
     ['Datamunge::Sgd', []],
     ['Datamunge::SimulatedAnnealingOptions', []],
+    ['Datamunge::AnnealingHistory', []],
     ['Datamunge::SimulatedAnnealing', []],
     ['Datamunge::SagaOptions', []],
     ['Datamunge::Saga', []],
@@ -76300,6 +77988,7 @@ package Datamunge::Rosetta;
     ['Datamunge::Arima', []],
     ['Datamunge::KendallTau', []],
     ['Datamunge::ExponentialSmoothingOptions', []],
+    ['Datamunge::ExponentialSmoothingComponents', []],
     ['Datamunge::ExponentialSmoothing', []],
     ['Datamunge::ProportionDifferenceInterval', []],
     ['Datamunge::RiskRatioInterval', []],

@@ -25,7 +25,7 @@ public class FireflyAlgorithmOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public FireflyAlgorithmOptions() {
         super(RAW);
-        Rosetta.construct(this, FireflyAlgorithmOptions.class, false, 1484);
+        Rosetta.construct(this, FireflyAlgorithmOptions.class, false, 1792);
     }
 
     /**
@@ -34,7 +34,7 @@ public class FireflyAlgorithmOptions extends NativeObject {
      * @return the value of the C++ field {@code population_size}
      */
     public long getPopulationSize() {
-        return Rosetta.asLong(Rosetta.call(1468, this));
+        return Rosetta.asLong(Rosetta.call(1776, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class FireflyAlgorithmOptions extends NativeObject {
      * @param value the new value
      */
     public void setPopulationSize(long value) {
-        Rosetta.call(1469, this, value);
+        Rosetta.call(1777, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class FireflyAlgorithmOptions extends NativeObject {
      * @return the value of the C++ field {@code attractiveness_at_zero}
      */
     public double getAttractivenessAtZero() {
-        return Rosetta.asDouble(Rosetta.call(1470, this));
+        return Rosetta.asDouble(Rosetta.call(1778, this));
     }
 
     /**
@@ -61,7 +61,7 @@ public class FireflyAlgorithmOptions extends NativeObject {
      * @param value the new value
      */
     public void setAttractivenessAtZero(double value) {
-        Rosetta.call(1471, this, value);
+        Rosetta.call(1779, this, value);
     }
 
     /**
@@ -70,7 +70,7 @@ public class FireflyAlgorithmOptions extends NativeObject {
      * @return the value of the C++ field {@code light_absorption}
      */
     public double getLightAbsorption() {
-        return Rosetta.asDouble(Rosetta.call(1472, this));
+        return Rosetta.asDouble(Rosetta.call(1780, this));
     }
 
     /**
@@ -79,7 +79,7 @@ public class FireflyAlgorithmOptions extends NativeObject {
      * @param value the new value
      */
     public void setLightAbsorption(double value) {
-        Rosetta.call(1473, this, value);
+        Rosetta.call(1781, this, value);
     }
 
     /**
@@ -88,7 +88,7 @@ public class FireflyAlgorithmOptions extends NativeObject {
      * @return the value of the C++ field {@code randomization_step}
      */
     public double getRandomizationStep() {
-        return Rosetta.asDouble(Rosetta.call(1474, this));
+        return Rosetta.asDouble(Rosetta.call(1782, this));
     }
 
     /**
@@ -97,7 +97,7 @@ public class FireflyAlgorithmOptions extends NativeObject {
      * @param value the new value
      */
     public void setRandomizationStep(double value) {
-        Rosetta.call(1475, this, value);
+        Rosetta.call(1783, this, value);
     }
 
     /**
@@ -107,7 +107,7 @@ public class FireflyAlgorithmOptions extends NativeObject {
      * @return the value of the C++ field {@code randomization_decay}
      */
     public double getRandomizationDecay() {
-        return Rosetta.asDouble(Rosetta.call(1476, this));
+        return Rosetta.asDouble(Rosetta.call(1784, this));
     }
 
     /**
@@ -117,7 +117,7 @@ public class FireflyAlgorithmOptions extends NativeObject {
      * @param value the new value
      */
     public void setRandomizationDecay(double value) {
-        Rosetta.call(1477, this, value);
+        Rosetta.call(1785, this, value);
     }
 
     /**
@@ -126,7 +126,7 @@ public class FireflyAlgorithmOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1478, this));
+        return Rosetta.asLong(Rosetta.call(1786, this));
     }
 
     /**
@@ -135,7 +135,7 @@ public class FireflyAlgorithmOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1479, this, value);
+        Rosetta.call(1787, this, value);
     }
 
     /**
@@ -145,7 +145,7 @@ public class FireflyAlgorithmOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1480, this));
+        return Rosetta.asDouble(Rosetta.call(1788, this));
     }
 
     /**
@@ -155,7 +155,7 @@ public class FireflyAlgorithmOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1481, this, value);
+        Rosetta.call(1789, this, value);
     }
 
     /**
@@ -164,7 +164,7 @@ public class FireflyAlgorithmOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1482, this));
+        return Rosetta.asLong(Rosetta.call(1790, this));
     }
 
     /**
@@ -173,6 +173,6 @@ public class FireflyAlgorithmOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1483, this, value);
+        Rosetta.call(1791, this, value);
     }
 }

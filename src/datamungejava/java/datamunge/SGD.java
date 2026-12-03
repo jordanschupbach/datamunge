@@ -58,7 +58,7 @@ public class SGD extends NativeObject {
     @SuppressWarnings("this-escape")
     public SGD() {
         super(RAW);
-        Rosetta.construct(this, SGD.class, false, 1810);
+        Rosetta.construct(this, SGD.class, false, 2146);
     }
 
     /**
@@ -79,7 +79,7 @@ public class SGD extends NativeObject {
     @SuppressWarnings("this-escape")
     public SGD(SGDOptions options) {
         super(RAW);
-        Rosetta.construct(this, SGD.class, false, 1810, options);
+        Rosetta.construct(this, SGD.class, false, 2146, options);
     }
 
     /**
@@ -107,7 +107,7 @@ public class SGD extends NativeObject {
      * @see SGDOptions
      */
     public double optimize(DifferentiableSeparableFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1808, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(2144, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -120,6 +120,6 @@ public class SGD extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public SGDOptions options() {
-        return Rosetta.asObject(Rosetta.call(1809, this), SGDOptions.class);
+        return Rosetta.asObject(Rosetta.call(2145, this), SGDOptions.class);
     }
 }

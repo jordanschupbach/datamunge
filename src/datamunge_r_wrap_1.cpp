@@ -1428,6 +1428,8 @@ template<> struct Bound<datamunge::optim::Nadam> : std::true_type {};
 template<> struct Bound<datamunge::optim::NewtonOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::Newton> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTemperingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::SwapAttempt> : std::true_type {};
+template<> struct Bound<datamunge::optim::TemperingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTempering> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSOOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSO> : std::true_type {};
@@ -1440,6 +1442,7 @@ template<> struct Bound<datamunge::optim::RMSProp> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGDOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGD> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::AnnealingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealing> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGAOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGA> : std::true_type {};
@@ -1459,6 +1462,7 @@ template<> struct Bound<datamunge::stats::ARIMAOptions> : std::true_type {};
 template<> struct Bound<datamunge::stats::ARIMA> : std::true_type {};
 template<> struct Bound<datamunge::stats::KendallTau> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothingOptions> : std::true_type {};
+template<> struct Bound<datamunge::stats::ExponentialSmoothingComponents> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothing> : std::true_type {};
 template<> struct Bound<datamunge::stats::ProportionDifferenceInterval> : std::true_type {};
 template<> struct Bound<datamunge::stats::RiskRatioInterval> : std::true_type {};
@@ -1538,25 +1542,67 @@ template<> struct Value<datamunge::Vector<double>> {
 };
 } }
 namespace ROSETTA_R_MODULE {
-SEXP rosetta_r_59(SEXP self, SEXP args) {
+SEXP rosetta_r_56(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"n"};
+                static const char* const names[] = {"p"};
                 SEXP a[1]; R_xlen_t n = 0;
                 if (rosetta_r::collect(args, names, 1, 1, a, &n)) {
                     if (n == 1) {
-                        rosetta_r::converting() = "argument 'n'";
-                        rosetta_r::Param<unsigned long> p0(a[0]);
+                        rosetta_r::converting() = "argument 'p'";
+                        rosetta_r::Param<const datamunge::algebra::Polynomial &> p0(a[0]);
                         rosetta_r::converting() = nullptr;
-                        return rosetta_r::call([&]() -> decltype(auto) { return ::datamunge::graphics::viridis_colors(p0.get()); }, nullptr, rosetta_r::Return::automatic);
+                        return rosetta_r::call([&]() -> decltype(auto) { return ::datamunge::algebra::discriminant(p0.get()); }, nullptr, rosetta_r::Return::automatic);
                     }
                 }
             }
         }
-        rosetta_r::no_overload("viridis_colors", "    viridis_colors(n: integer) -> list of RGB\n", args);
+        rosetta_r::no_overload("discriminant", "    discriminant(p: Polynomial) -> numeric\n", args);
+    });
+}
+SEXP rosetta_r_94(SEXP self, SEXP args) {
+    return rosetta_r::boundary([&]() -> SEXP {
+        (void)self;
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"src"};
+                SEXP a[1]; R_xlen_t n = 0;
+                if (rosetta_r::collect(args, names, 1, 1, a, &n)) {
+                    if (n == 1) {
+                        rosetta_r::converting() = "argument 'src'";
+                        rosetta_r::Param<const datamunge::image::Image &> p0(a[0]);
+                        rosetta_r::converting() = nullptr;
+                        return rosetta_r::call([&]() -> decltype(auto) { return ::datamunge::image::sobel_edges(p0.get()); }, nullptr, rosetta_r::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_r::no_overload("sobel_edges", "    sobel_edges(src: Image) -> Image\n", args);
+    });
+}
+SEXP rosetta_r_145(SEXP self, SEXP args) {
+    return rosetta_r::boundary([&]() -> SEXP {
+        (void)self;
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"p"};
+                SEXP a[1]; R_xlen_t n = 0;
+                if (rosetta_r::collect(args, names, 1, 1, a, &n)) {
+                    if (n == 1) {
+                        rosetta_r::converting() = "argument 'p'";
+                        rosetta_r::Param<const datamunge::geometry::Point2D &> p0(a[0]);
+                        rosetta_r::converting() = nullptr;
+                        return rosetta_r::call([&]() -> decltype(auto) { return ::datamunge::geometry::detail::circle_from_one_point(p0.get()); }, nullptr, rosetta_r::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_r::no_overload("circle_from_one_point", "    circle_from_one_point(p: Point2D) -> Circle\n", args);
     });
 }
 SEXP rosetta_r_236(SEXP self, SEXP args) {
@@ -1595,7 +1641,7 @@ SEXP rosetta_r_241(SEXP self, SEXP args) {
         rosetta_r::no_overload("eight_schools", "    eight_schools() -> DataFrame or NULL\n", args);
     });
 }
-SEXP rosetta_r_544(SEXP self, SEXP args) {
+SEXP rosetta_r_560(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
@@ -1613,7 +1659,7 @@ SEXP rosetta_r_544(SEXP self, SEXP args) {
         rosetta_r::no_overload("create", "    create() -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_545(SEXP self, SEXP args) {
+SEXP rosetta_r_561(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -1636,7 +1682,7 @@ SEXP rosetta_r_545(SEXP self, SEXP args) {
         rosetta_r::no_overload("size", "    size(width: integer, height: integer) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_546(SEXP self, SEXP args) {
+SEXP rosetta_r_562(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -1657,7 +1703,7 @@ SEXP rosetta_r_546(SEXP self, SEXP args) {
         rosetta_r::no_overload("dpi", "    dpi(value: numeric) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_547(SEXP self, SEXP args) {
+SEXP rosetta_r_563(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -1678,7 +1724,7 @@ SEXP rosetta_r_547(SEXP self, SEXP args) {
         rosetta_r::no_overload("title", "    title(value: character) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_548(SEXP self, SEXP args) {
+SEXP rosetta_r_564(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -1699,7 +1745,7 @@ SEXP rosetta_r_548(SEXP self, SEXP args) {
         rosetta_r::no_overload("subtitle", "    subtitle(value: character) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_549(SEXP self, SEXP args) {
+SEXP rosetta_r_565(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -1720,7 +1766,7 @@ SEXP rosetta_r_549(SEXP self, SEXP args) {
         rosetta_r::no_overload("x_label", "    x_label(value: character) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_550(SEXP self, SEXP args) {
+SEXP rosetta_r_566(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -1741,7 +1787,7 @@ SEXP rosetta_r_550(SEXP self, SEXP args) {
         rosetta_r::no_overload("y_label", "    y_label(value: character) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_551(SEXP self, SEXP args) {
+SEXP rosetta_r_567(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -1762,7 +1808,7 @@ SEXP rosetta_r_551(SEXP self, SEXP args) {
         rosetta_r::no_overload("xlab", "    xlab(value: character) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_552(SEXP self, SEXP args) {
+SEXP rosetta_r_568(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -1783,7 +1829,7 @@ SEXP rosetta_r_552(SEXP self, SEXP args) {
         rosetta_r::no_overload("ylab", "    ylab(value: character) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_553(SEXP self, SEXP args) {
+SEXP rosetta_r_569(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -1804,7 +1850,7 @@ SEXP rosetta_r_553(SEXP self, SEXP args) {
         rosetta_r::no_overload("set_title", "    set_title(value: character) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_554(SEXP self, SEXP args) {
+SEXP rosetta_r_570(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -1825,7 +1871,7 @@ SEXP rosetta_r_554(SEXP self, SEXP args) {
         rosetta_r::no_overload("set_subtitle", "    set_subtitle(value: character) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_555(SEXP self, SEXP args) {
+SEXP rosetta_r_571(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -1846,7 +1892,7 @@ SEXP rosetta_r_555(SEXP self, SEXP args) {
         rosetta_r::no_overload("set_xlab", "    set_xlab(value: character) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_556(SEXP self, SEXP args) {
+SEXP rosetta_r_572(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -1867,7 +1913,7 @@ SEXP rosetta_r_556(SEXP self, SEXP args) {
         rosetta_r::no_overload("set_ylab", "    set_ylab(value: character) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_557(SEXP self, SEXP args) {
+SEXP rosetta_r_573(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 0; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -1917,7 +1963,7 @@ SEXP rosetta_r_557(SEXP self, SEXP args) {
         rosetta_r::no_overload("set_col", "    set_col(color: RGB) -> RPlot\n    set_col(color: character) -> RPlot\n    set_col(color: character) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_558(SEXP self, SEXP args) {
+SEXP rosetta_r_574(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -1938,7 +1984,7 @@ SEXP rosetta_r_558(SEXP self, SEXP args) {
         rosetta_r::no_overload("background", "    background(color: RGB) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_559(SEXP self, SEXP args) {
+SEXP rosetta_r_575(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -1959,7 +2005,7 @@ SEXP rosetta_r_559(SEXP self, SEXP args) {
         rosetta_r::no_overload("axis_color", "    axis_color(color: RGB) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_560(SEXP self, SEXP args) {
+SEXP rosetta_r_576(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -1980,7 +2026,7 @@ SEXP rosetta_r_560(SEXP self, SEXP args) {
         rosetta_r::no_overload("grid_color", "    grid_color(color: RGB) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_561(SEXP self, SEXP args) {
+SEXP rosetta_r_577(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2004,7 +2050,7 @@ SEXP rosetta_r_561(SEXP self, SEXP args) {
         rosetta_r::no_overload("show_grid", "    show_grid(enabled: logical = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_562(SEXP self, SEXP args) {
+SEXP rosetta_r_578(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2027,7 +2073,28 @@ SEXP rosetta_r_562(SEXP self, SEXP args) {
         rosetta_r::no_overload("x_limits", "    x_limits(min_x: numeric, max_x: numeric) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_563(SEXP self, SEXP args) {
+SEXP rosetta_r_579(SEXP self, SEXP args) {
+    return rosetta_r::boundary([&]() -> SEXP {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"ratio"};
+                SEXP a[1]; R_xlen_t n = 0;
+                if (rosetta_r::collect(args, names, 1, 1, a, &n)) {
+                    auto* native = rosetta_r::native<datamunge::graphics::RPlot>(self);
+                    if (n == 1) {
+                        rosetta_r::converting() = "argument 'ratio'";
+                        rosetta_r::Param<double> p0(a[0]);
+                        rosetta_r::converting() = nullptr;
+                        return rosetta_r::call([&]() -> decltype(auto) { return native->aspect(p0.get()); }, self, rosetta_r::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_r::no_overload("aspect", "    aspect(ratio: numeric) -> RPlot\n", args);
+    });
+}
+SEXP rosetta_r_580(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2050,7 +2117,7 @@ SEXP rosetta_r_563(SEXP self, SEXP args) {
         rosetta_r::no_overload("y_limits", "    y_limits(min_y: numeric, max_y: numeric) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_564(SEXP self, SEXP args) {
+SEXP rosetta_r_581(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2073,7 +2140,7 @@ SEXP rosetta_r_564(SEXP self, SEXP args) {
         rosetta_r::no_overload("xlim", "    xlim(min_x: numeric, max_x: numeric) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_565(SEXP self, SEXP args) {
+SEXP rosetta_r_582(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2096,7 +2163,7 @@ SEXP rosetta_r_565(SEXP self, SEXP args) {
         rosetta_r::no_overload("ylim", "    ylim(min_y: numeric, max_y: numeric) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_566(SEXP self, SEXP args) {
+SEXP rosetta_r_583(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2120,7 +2187,7 @@ SEXP rosetta_r_566(SEXP self, SEXP args) {
         rosetta_r::no_overload("hide_axes", "    hide_axes(enabled: logical = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_567(SEXP self, SEXP args) {
+SEXP rosetta_r_584(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2141,7 +2208,7 @@ SEXP rosetta_r_567(SEXP self, SEXP args) {
         rosetta_r::no_overload("x_tick_labels", "    x_tick_labels(labels: character vector) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_568(SEXP self, SEXP args) {
+SEXP rosetta_r_585(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2164,7 +2231,7 @@ SEXP rosetta_r_568(SEXP self, SEXP args) {
         rosetta_r::no_overload("x_ticks", "    x_ticks(positions: numeric vector, labels: character vector) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_569(SEXP self, SEXP args) {
+SEXP rosetta_r_586(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2185,7 +2252,7 @@ SEXP rosetta_r_569(SEXP self, SEXP args) {
         rosetta_r::no_overload("y_tick_labels", "    y_tick_labels(labels: character vector) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_570(SEXP self, SEXP args) {
+SEXP rosetta_r_587(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2208,7 +2275,7 @@ SEXP rosetta_r_570(SEXP self, SEXP args) {
         rosetta_r::no_overload("y_ticks", "    y_ticks(positions: numeric vector, labels: character vector) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_571(SEXP self, SEXP args) {
+SEXP rosetta_r_588(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2235,7 +2302,7 @@ SEXP rosetta_r_571(SEXP self, SEXP args) {
         rosetta_r::no_overload("margins", "    margins(left: numeric, right: numeric, top: numeric, bottom: numeric) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_572(SEXP self, SEXP args) {
+SEXP rosetta_r_589(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2256,7 +2323,7 @@ SEXP rosetta_r_572(SEXP self, SEXP args) {
         rosetta_r::no_overload("tick_font_size", "    tick_font_size(pixels: numeric) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_573(SEXP self, SEXP args) {
+SEXP rosetta_r_590(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2280,7 +2347,7 @@ SEXP rosetta_r_573(SEXP self, SEXP args) {
         rosetta_r::no_overload("pretty_ticks", "    pretty_ticks(enabled: logical = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_574(SEXP self, SEXP args) {
+SEXP rosetta_r_591(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
@@ -2339,7 +2406,7 @@ SEXP rosetta_r_574(SEXP self, SEXP args) {
         rosetta_r::no_overload("plot", "    plot(x: numeric vector, y: numeric vector, type: character = ..., label: character = ..., color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_575(SEXP self, SEXP args) {
+SEXP rosetta_r_592(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
@@ -2390,7 +2457,7 @@ SEXP rosetta_r_575(SEXP self, SEXP args) {
         rosetta_r::no_overload("hist", "    hist(data: numeric vector, bins: integer = ..., label: character = ..., color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_576(SEXP self, SEXP args) {
+SEXP rosetta_r_593(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
@@ -2441,7 +2508,7 @@ SEXP rosetta_r_576(SEXP self, SEXP args) {
         rosetta_r::no_overload("barplot", "    barplot(heights: numeric vector, names: character vector = ..., label: character = ..., color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_577(SEXP self, SEXP args) {
+SEXP rosetta_r_594(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         (void)self;
         for (int pass = 0; pass < 2; ++pass) {
@@ -2502,7 +2569,7 @@ SEXP rosetta_r_577(SEXP self, SEXP args) {
         rosetta_r::no_overload("boxplot", "    boxplot(groups: list of numeric vector, names: character vector = ..., color: RGB = ...) -> RPlot\n    boxplot(groups: list of numeric vector, names: character vector, colors: list of RGB) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_578(SEXP self, SEXP args) {
+SEXP rosetta_r_595(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
@@ -2541,7 +2608,7 @@ SEXP rosetta_r_578(SEXP self, SEXP args) {
         rosetta_r::no_overload("pie", "    pie(values: numeric vector, names: character vector = ..., colors: list of RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_579(SEXP self, SEXP args) {
+SEXP rosetta_r_596(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
@@ -2608,7 +2675,7 @@ SEXP rosetta_r_579(SEXP self, SEXP args) {
         rosetta_r::no_overload("curve", "    curve(f: Callback, from: numeric, to: numeric, n: integer = ..., label: character = ..., color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_580(SEXP self, SEXP args) {
+SEXP rosetta_r_597(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         (void)self;
         for (int pass = 1; pass < 2; ++pass) {
@@ -2647,7 +2714,7 @@ SEXP rosetta_r_580(SEXP self, SEXP args) {
         rosetta_r::no_overload("qqnorm", "    qqnorm(data: numeric vector, label: character = ..., color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_581(SEXP self, SEXP args) {
+SEXP rosetta_r_598(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 0; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2764,7 +2831,7 @@ SEXP rosetta_r_581(SEXP self, SEXP args) {
         rosetta_r::no_overload("points", "    points(x: numeric vector, y: numeric vector, label: character = ..., color: RGB = ..., marker_size: numeric = ...) -> RPlot\n    points(x: numeric vector, y: numeric vector, color: RGB, marker_size: numeric = ...) -> RPlot\n    points(x: numeric vector, y: numeric vector, label: character) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_582(SEXP self, SEXP args) {
+SEXP rosetta_r_599(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2801,7 +2868,7 @@ SEXP rosetta_r_582(SEXP self, SEXP args) {
         rosetta_r::no_overload("points_colored", "    points_colored(x: numeric vector, y: numeric vector, colors: list of RGB, marker_size: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_583(SEXP self, SEXP args) {
+SEXP rosetta_r_600(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2860,7 +2927,7 @@ SEXP rosetta_r_583(SEXP self, SEXP args) {
         rosetta_r::no_overload("line", "    line(x: numeric vector, y: numeric vector, label: character = ..., color: RGB = ..., stroke_width: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_584(SEXP self, SEXP args) {
+SEXP rosetta_r_601(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 0; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2977,7 +3044,28 @@ SEXP rosetta_r_584(SEXP self, SEXP args) {
         rosetta_r::no_overload("lines", "    lines(x: numeric vector, y: numeric vector, label: character = ..., color: RGB = ..., stroke_width: numeric = ...) -> RPlot\n    lines(x: numeric vector, y: numeric vector, color: RGB, stroke_width: numeric = ...) -> RPlot\n    lines(x: numeric vector, y: numeric vector, label: character) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_585(SEXP self, SEXP args) {
+SEXP rosetta_r_602(SEXP self, SEXP args) {
+    return rosetta_r::boundary([&]() -> SEXP {
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const char* const names[] = {"shape"};
+                SEXP a[1]; R_xlen_t n = 0;
+                if (rosetta_r::collect(args, names, 1, 1, a, &n)) {
+                    auto* native = rosetta_r::native<datamunge::graphics::RPlot>(self);
+                    if (n == 1) {
+                        rosetta_r::converting() = "argument 'shape'";
+                        rosetta_r::Param<datamunge::graphics::MarkerShape> p0(a[0]);
+                        rosetta_r::converting() = nullptr;
+                        return rosetta_r::call([&]() -> decltype(auto) { return native->marker(p0.get()); }, self, rosetta_r::Return::automatic);
+                    }
+                }
+            }
+        }
+        rosetta_r::no_overload("marker", "    marker(shape: character (MarkerShape)) -> RPlot\n", args);
+    });
+}
+SEXP rosetta_r_603(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3036,7 +3124,7 @@ SEXP rosetta_r_585(SEXP self, SEXP args) {
         rosetta_r::no_overload("bars", "    bars(x: numeric vector, y: numeric vector, label: character = ..., color: RGB = ..., bar_width: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_586(SEXP self, SEXP args) {
+SEXP rosetta_r_604(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3127,7 +3215,7 @@ SEXP rosetta_r_586(SEXP self, SEXP args) {
         rosetta_r::no_overload("box", "    box(position: numeric, whisker_lo: numeric, q1: numeric, median: numeric, q3: numeric, whisker_hi: numeric, outliers: numeric vector = ..., color: RGB = ..., width: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_587(SEXP self, SEXP args) {
+SEXP rosetta_r_605(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3172,7 +3260,7 @@ SEXP rosetta_r_587(SEXP self, SEXP args) {
         rosetta_r::no_overload("abline", "    abline(intercept: numeric, slope: numeric, color: RGB = ..., stroke_width: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_588(SEXP self, SEXP args) {
+SEXP rosetta_r_606(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3211,7 +3299,7 @@ SEXP rosetta_r_588(SEXP self, SEXP args) {
         rosetta_r::no_overload("abline_h", "    abline_h(y_value: numeric, color: RGB = ..., stroke_width: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_589(SEXP self, SEXP args) {
+SEXP rosetta_r_607(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3250,7 +3338,7 @@ SEXP rosetta_r_589(SEXP self, SEXP args) {
         rosetta_r::no_overload("abline_v", "    abline_v(x_value: numeric, color: RGB = ..., stroke_width: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_590(SEXP self, SEXP args) {
+SEXP rosetta_r_608(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3289,7 +3377,7 @@ SEXP rosetta_r_590(SEXP self, SEXP args) {
         rosetta_r::no_overload("qqline", "    qqline(data: numeric vector, color: RGB = ..., stroke_width: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_591(SEXP self, SEXP args) {
+SEXP rosetta_r_609(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3312,14 +3400,14 @@ SEXP rosetta_r_591(SEXP self, SEXP args) {
         rosetta_r::no_overload("legend", "    legend(labels: character vector, colors: list of RGB) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_592(SEXP self, SEXP args) {
+SEXP rosetta_r_610(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const char* const names[] = {"x", "y", "label", "color", "font_size"};
-                SEXP a[5]; R_xlen_t n = 0;
-                if (rosetta_r::collect(args, names, 5, 3, a, &n)) {
+                static const char* const names[] = {"x", "y", "label", "color", "font_size", "hjust"};
+                SEXP a[6]; R_xlen_t n = 0;
+                if (rosetta_r::collect(args, names, 6, 3, a, &n)) {
                     auto* native = rosetta_r::native<datamunge::graphics::RPlot>(self);
                     if (n == 3) {
                         rosetta_r::converting() = "argument 'x'";
@@ -3357,13 +3445,29 @@ SEXP rosetta_r_592(SEXP self, SEXP args) {
                         rosetta_r::converting() = nullptr;
                         return rosetta_r::call([&]() -> decltype(auto) { return native->text(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_r::Return::automatic);
                     }
+                    if (n == 6) {
+                        rosetta_r::converting() = "argument 'x'";
+                        rosetta_r::Param<double> p0(a[0]);
+                        rosetta_r::converting() = "argument 'y'";
+                        rosetta_r::Param<double> p1(a[1]);
+                        rosetta_r::converting() = "argument 'label'";
+                        rosetta_r::Param<std::__cxx11::basic_string<char>> p2(a[2]);
+                        rosetta_r::converting() = "argument 'color'";
+                        rosetta_r::Param<datamunge::graphics::RGB> p3(a[3]);
+                        rosetta_r::converting() = "argument 'font_size'";
+                        rosetta_r::Param<double> p4(a[4]);
+                        rosetta_r::converting() = "argument 'hjust'";
+                        rosetta_r::Param<double> p5(a[5]);
+                        rosetta_r::converting() = nullptr;
+                        return rosetta_r::call([&]() -> decltype(auto) { return native->text(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, self, rosetta_r::Return::automatic);
+                    }
                 }
             }
         }
-        rosetta_r::no_overload("text", "    text(x: numeric, y: numeric, label: character, color: RGB = ..., font_size: numeric = ...) -> RPlot\n", args);
+        rosetta_r::no_overload("text", "    text(x: numeric, y: numeric, label: character, color: RGB = ..., font_size: numeric = ..., hjust: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_593(SEXP self, SEXP args) {
+SEXP rosetta_r_611(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3408,7 +3512,7 @@ SEXP rosetta_r_593(SEXP self, SEXP args) {
         rosetta_r::no_overload("polygon", "    polygon(x: numeric vector, y: numeric vector, color: RGB = ..., filled: logical = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_594(SEXP self, SEXP args) {
+SEXP rosetta_r_612(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3475,7 +3579,7 @@ SEXP rosetta_r_594(SEXP self, SEXP args) {
         rosetta_r::no_overload("image", "    image(x: numeric vector, y: numeric vector, z: list of numeric vector, palette: list of RGB = ..., z_min: numeric = ..., z_max: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_595(SEXP self, SEXP args) {
+SEXP rosetta_r_613(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3532,7 +3636,7 @@ SEXP rosetta_r_595(SEXP self, SEXP args) {
         rosetta_r::no_overload("segments", "    segments(x0: numeric vector, y0: numeric vector, x1: numeric vector, y1: numeric vector, color: RGB = ..., stroke_width: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_596(SEXP self, SEXP args) {
+SEXP rosetta_r_614(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3591,7 +3695,7 @@ SEXP rosetta_r_596(SEXP self, SEXP args) {
         rosetta_r::no_overload("steps", "    steps(x: numeric vector, y: numeric vector, label: character = ..., color: RGB = ..., stroke_width: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_597(SEXP self, SEXP args) {
+SEXP rosetta_r_615(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3650,7 +3754,7 @@ SEXP rosetta_r_597(SEXP self, SEXP args) {
         rosetta_r::no_overload("stems", "    stems(x: numeric vector, y: numeric vector, baseline: numeric = ..., color: RGB = ..., stroke_width: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_598(SEXP self, SEXP args) {
+SEXP rosetta_r_616(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3709,7 +3813,7 @@ SEXP rosetta_r_598(SEXP self, SEXP args) {
         rosetta_r::no_overload("lollipop", "    lollipop(x: numeric vector, y: numeric vector, baseline: numeric = ..., color: RGB = ..., marker_size: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_599(SEXP self, SEXP args) {
+SEXP rosetta_r_617(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3754,7 +3858,7 @@ SEXP rosetta_r_599(SEXP self, SEXP args) {
         rosetta_r::no_overload("area", "    area(x: numeric vector, y: numeric vector, baseline: numeric = ..., color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_600(SEXP self, SEXP args) {
+SEXP rosetta_r_618(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3791,7 +3895,7 @@ SEXP rosetta_r_600(SEXP self, SEXP args) {
         rosetta_r::no_overload("ribbon", "    ribbon(x: numeric vector, lower: numeric vector, upper: numeric vector, color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_601(SEXP self, SEXP args) {
+SEXP rosetta_r_619(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3858,7 +3962,7 @@ SEXP rosetta_r_601(SEXP self, SEXP args) {
         rosetta_r::no_overload("error_bars", "    error_bars(x: numeric vector, lower: numeric vector, upper: numeric vector, cap_width: numeric = ..., color: RGB = ..., stroke_width: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_602(SEXP self, SEXP args) {
+SEXP rosetta_r_620(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3915,7 +4019,7 @@ SEXP rosetta_r_602(SEXP self, SEXP args) {
         rosetta_r::no_overload("rectangles", "    rectangles(left: numeric vector, bottom: numeric vector, right: numeric vector, top: numeric vector, label: character = ..., color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_603(SEXP self, SEXP args) {
+SEXP rosetta_r_621(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3974,7 +4078,7 @@ SEXP rosetta_r_603(SEXP self, SEXP args) {
         rosetta_r::no_overload("horizontal_bars", "    horizontal_bars(positions: numeric vector, values: numeric vector, label: character = ..., color: RGB = ..., bar_height: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_604(SEXP self, SEXP args) {
+SEXP rosetta_r_622(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4033,7 +4137,7 @@ SEXP rosetta_r_604(SEXP self, SEXP args) {
         rosetta_r::no_overload("grouped_bars", "    grouped_bars(x: numeric vector, values: list of numeric vector, labels: character vector = ..., colors: list of RGB = ..., group_width: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_605(SEXP self, SEXP args) {
+SEXP rosetta_r_623(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4092,7 +4196,7 @@ SEXP rosetta_r_605(SEXP self, SEXP args) {
         rosetta_r::no_overload("stacked_bars", "    stacked_bars(x: numeric vector, values: list of numeric vector, labels: character vector = ..., colors: list of RGB = ..., bar_width: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_606(SEXP self, SEXP args) {
+SEXP rosetta_r_624(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4151,7 +4255,7 @@ SEXP rosetta_r_606(SEXP self, SEXP args) {
         rosetta_r::no_overload("waterfall", "    waterfall(x: numeric vector, changes: numeric vector, bar_width: numeric = ..., increase: RGB = ..., decrease: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_607(SEXP self, SEXP args) {
+SEXP rosetta_r_625(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4202,7 +4306,7 @@ SEXP rosetta_r_607(SEXP self, SEXP args) {
         rosetta_r::no_overload("ecdf", "    ecdf(sample: numeric vector, label: character = ..., color: RGB = ..., stroke_width: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_608(SEXP self, SEXP args) {
+SEXP rosetta_r_626(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4253,7 +4357,7 @@ SEXP rosetta_r_608(SEXP self, SEXP args) {
         rosetta_r::no_overload("rug", "    rug(x: numeric vector, bottom: numeric = ..., top: numeric = ..., color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_609(SEXP self, SEXP args) {
+SEXP rosetta_r_627(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4292,7 +4396,7 @@ SEXP rosetta_r_609(SEXP self, SEXP args) {
         rosetta_r::no_overload("density", "    density(sample: numeric vector, label: character = ..., color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_610(SEXP self, SEXP args) {
+SEXP rosetta_r_628(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4337,7 +4441,7 @@ SEXP rosetta_r_610(SEXP self, SEXP args) {
         rosetta_r::no_overload("violin", "    violin(position: numeric, sample: numeric vector, width: numeric = ..., color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_611(SEXP self, SEXP args) {
+SEXP rosetta_r_629(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4388,7 +4492,7 @@ SEXP rosetta_r_611(SEXP self, SEXP args) {
         rosetta_r::no_overload("bubbles", "    bubbles(x: numeric vector, y: numeric vector, radii: numeric vector, label: character = ..., color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_612(SEXP self, SEXP args) {
+SEXP rosetta_r_630(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4463,7 +4567,7 @@ SEXP rosetta_r_612(SEXP self, SEXP args) {
         rosetta_r::no_overload("arrows", "    arrows(x: numeric vector, y: numeric vector, dx: numeric vector, dy: numeric vector, head_fraction: numeric = ..., color: RGB = ..., stroke_width: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_613(SEXP self, SEXP args) {
+SEXP rosetta_r_631(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4520,7 +4624,7 @@ SEXP rosetta_r_613(SEXP self, SEXP args) {
         rosetta_r::no_overload("contour", "    contour(x: numeric vector, y: numeric vector, z: list of numeric vector, level: numeric, color: RGB = ..., stroke_width: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_614(SEXP self, SEXP args) {
+SEXP rosetta_r_632(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4603,7 +4707,7 @@ SEXP rosetta_r_614(SEXP self, SEXP args) {
         rosetta_r::no_overload("candlesticks", "    candlesticks(x: numeric vector, open: numeric vector, high: numeric vector, low: numeric vector, close: numeric vector, width: numeric = ..., rising: RGB = ..., falling: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_615(SEXP self, SEXP args) {
+SEXP rosetta_r_633(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4686,7 +4790,7 @@ SEXP rosetta_r_615(SEXP self, SEXP args) {
         rosetta_r::no_overload("ohlc", "    ohlc(x: numeric vector, open: numeric vector, high: numeric vector, low: numeric vector, close: numeric vector, width: numeric = ..., rising: RGB = ..., falling: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_616(SEXP self, SEXP args) {
+SEXP rosetta_r_634(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4737,7 +4841,7 @@ SEXP rosetta_r_616(SEXP self, SEXP args) {
         rosetta_r::no_overload("dumbbell", "    dumbbell(positions: numeric vector, start: numeric vector, end: numeric vector, first: RGB = ..., second: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_617(SEXP self, SEXP args) {
+SEXP rosetta_r_635(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4776,7 +4880,7 @@ SEXP rosetta_r_617(SEXP self, SEXP args) {
         rosetta_r::no_overload("dot_stack", "    dot_stack(sample: numeric vector, color: RGB = ..., marker_size: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_618(SEXP self, SEXP args) {
+SEXP rosetta_r_636(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4843,7 +4947,7 @@ SEXP rosetta_r_618(SEXP self, SEXP args) {
         rosetta_r::no_overload("population_pyramid", "    population_pyramid(positions: numeric vector, left: numeric vector, right: numeric vector, left_label: character = ..., right_label: character = ..., bar_height: numeric = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_619(SEXP self, SEXP args) {
+SEXP rosetta_r_637(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4882,7 +4986,7 @@ SEXP rosetta_r_619(SEXP self, SEXP args) {
         rosetta_r::no_overload("frequency_polygon", "    frequency_polygon(sample: numeric vector, bins: integer = ..., color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_620(SEXP self, SEXP args) {
+SEXP rosetta_r_638(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4915,7 +5019,7 @@ SEXP rosetta_r_620(SEXP self, SEXP args) {
         rosetta_r::no_overload("qqplot", "    qqplot(x: numeric vector, y: numeric vector, color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_621(SEXP self, SEXP args) {
+SEXP rosetta_r_639(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4948,7 +5052,7 @@ SEXP rosetta_r_621(SEXP self, SEXP args) {
         rosetta_r::no_overload("bland_altman", "    bland_altman(first: numeric vector, second: numeric vector, color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_622(SEXP self, SEXP args) {
+SEXP rosetta_r_640(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -4993,7 +5097,7 @@ SEXP rosetta_r_622(SEXP self, SEXP args) {
         rosetta_r::no_overload("autocorrelation", "    autocorrelation(sample: numeric vector, max_lag: integer, partial: logical = ..., color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_623(SEXP self, SEXP args) {
+SEXP rosetta_r_641(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -5034,7 +5138,7 @@ SEXP rosetta_r_623(SEXP self, SEXP args) {
         rosetta_r::no_overload("forest", "    forest(positions: numeric vector, estimate: numeric vector, lower: numeric vector, upper: numeric vector, color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_624(SEXP self, SEXP args) {
+SEXP rosetta_r_642(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -5073,7 +5177,7 @@ SEXP rosetta_r_624(SEXP self, SEXP args) {
         rosetta_r::no_overload("pareto", "    pareto(counts: numeric vector, labels: character vector = ..., color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_625(SEXP self, SEXP args) {
+SEXP rosetta_r_643(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -5106,7 +5210,7 @@ SEXP rosetta_r_625(SEXP self, SEXP args) {
         rosetta_r::no_overload("stacked_area", "    stacked_area(x: numeric vector, values: list of numeric vector, colors: list of RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_626(SEXP self, SEXP args) {
+SEXP rosetta_r_644(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -5145,7 +5249,7 @@ SEXP rosetta_r_626(SEXP self, SEXP args) {
         rosetta_r::no_overload("parallel_coordinates", "    parallel_coordinates(rows: list of numeric vector, labels: character vector = ..., color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_627(SEXP self, SEXP args) {
+SEXP rosetta_r_645(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -5184,7 +5288,7 @@ SEXP rosetta_r_627(SEXP self, SEXP args) {
         rosetta_r::no_overload("ternary", "    ternary(values: list of numeric vector, labels: character vector = ..., color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_628(SEXP self, SEXP args) {
+SEXP rosetta_r_646(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -5221,7 +5325,7 @@ SEXP rosetta_r_628(SEXP self, SEXP args) {
         rosetta_r::no_overload("wireframe", "    wireframe(x: numeric vector, y: numeric vector, z: list of numeric vector, color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_629(SEXP self, SEXP args) {
+SEXP rosetta_r_647(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -5260,7 +5364,7 @@ SEXP rosetta_r_629(SEXP self, SEXP args) {
         rosetta_r::no_overload("treemap", "    treemap(weights: numeric vector, labels: character vector = ..., colors: list of RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_630(SEXP self, SEXP args) {
+SEXP rosetta_r_648(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -5297,7 +5401,7 @@ SEXP rosetta_r_630(SEXP self, SEXP args) {
         rosetta_r::no_overload("arc_diagram", "    arc_diagram(positions: numeric vector, from: integer vector, to: integer vector, color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_631(SEXP self, SEXP args) {
+SEXP rosetta_r_649(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -5334,7 +5438,7 @@ SEXP rosetta_r_631(SEXP self, SEXP args) {
         rosetta_r::no_overload("choropleth", "    choropleth(x: list of numeric vector, y: list of numeric vector, values: numeric vector, palette: list of RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_632(SEXP self, SEXP args) {
+SEXP rosetta_r_650(SEXP self, SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -5373,7 +5477,7 @@ SEXP rosetta_r_632(SEXP self, SEXP args) {
         rosetta_r::no_overload("radar", "    radar(values: numeric vector, labels: character vector = ..., color: RGB = ...) -> RPlot\n", args);
     });
 }
-SEXP rosetta_r_633(SEXP args) {
+SEXP rosetta_r_651(SEXP args) {
     return rosetta_r::boundary([&]() -> SEXP {
         for (int pass = 0; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;

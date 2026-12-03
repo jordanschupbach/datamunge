@@ -5,7 +5,7 @@ classdef ParallelTempering < datamunge.NativeObject
   %   obj = datamunge.ParallelTempering (options)
   %
   %   Methods:
-  %     optimize  C++ datamunge::optim::ParallelTempering::optimize.
+  %     optimize  optimize() that also records every sweep and exchange. The run is identical to optimize() with the same options.
   %     options  The options this ParallelTempering was configured with.
   %
   %   C++: class datamunge::optim::ParallelTempering
@@ -24,22 +24,30 @@ classdef ParallelTempering < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1683, false, varargin{:});
+      __datamunge__(-2, obj, 2060, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
-      % optimize  C++ datamunge::optim::ParallelTempering::optimize.
+      % optimize  optimize() that also records every sweep and exchange. The run is identical to optimize() with the same options.
       %
       %   [r, coordinates] = obj.optimize (function_, coordinates)
+      %   [r, coordinates] = obj.optimize (function_, coordinates, history)
       %
-      %   Inputs:
-      %     function_  datamunge.ArbitraryFunction
-      %     coordinates  double vector (updated: also an output)
+      %   Example:
+      %     dm::optim::QuadraticObjective f({1},{0});
+      %     dm::optim::ParallelTemperingOptions o; o.num_replicas = 3; o.max_sweeps = 20; o.swap_interval = 5;
+      %     std::vector<double> x{1}; dm::optim::TemperingHistory h;
+      %     (void)dm::optim::ParallelTempering(o).optimize(f, x, h);
+      %     std::print("{} {}\n", h.accepted.size(), h.swaps.size()); // 20 8
       %
-      %   Output:
-      %     r  double
+      %   Errors:
+      %     datamunge:invalid_argument  As optimize(). (C++ std::invalid_argument)
       %
+      %   Overloads are chosen at run time from the argument types (C++):
       %   C++: double datamunge::optim::ParallelTempering::optimize(ArbitraryFunction & function, std::vector<double> & coordinates) const
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1681, obj, varargin{:});
+      %   C++: double datamunge::optim::ParallelTempering::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, TemperingHistory & history) const
+      %
+      %   See also: datamunge.TemperingHistory, datamunge.plot_tempering()
+      [varargout{1:max(nargout, 1)}] = __datamunge__(2058, obj, varargin{:});
     end
     function r = options (obj)
       % options  The options this ParallelTempering was configured with.
@@ -50,7 +58,7 @@ classdef ParallelTempering < datamunge.NativeObject
       %     r  datamunge.ParallelTemperingOptions: The stored options.
       %
       %   C++: const ParallelTemperingOptions & datamunge::optim::ParallelTempering::options() const
-      r = __datamunge__(1682, obj);
+      r = __datamunge__(2059, obj);
     end
   end
 end

@@ -1,6 +1,9 @@
 /// @file
 /// @brief Checked arithmetic Flashsort, actual class/carry evidence and insertion-work counters.
 #pragma once
+#include <datamunge/algorithms/flashsort.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <algorithm>
 #include <climits>
 #include <cmath>
@@ -158,7 +161,8 @@ std::vector<FlashsortClassGroup> flashsort_class_groups(const std::vector<std::s
 /// @see flashsort_trace()
 std::vector<int> flashsort_uniform_sample(std::size_t count=2000,std::uint64_t seed=11,int lower=0,int upper=9999);
 
-/// @brief Internal checked mapping, preparation and shared actual transition kernels.
+/// @brief Internal checked mapping, preparation and transition kernels: the generic C++ path for
+///        element types without a C kernel (long double, __int128); see flashsort_c.
 namespace flashsort_detail {
 /// @brief Enforce the numeric template domain at compile time.
 /// @tparam T Standard integral or floating type, excluding bool.
@@ -302,6 +306,123 @@ template<class T> FlashsortWork kernel(std::vector<T>& a,const Prepared<T>& prep
 }
 } // namespace flashsort_detail
 
+/// @brief Dispatch from the C++ templates to the per-type C kernels of flashsort.h.
+///
+/// Every integral type other than bool (up to 64 bits) maps to the C kernel of the same width
+/// and signedness, and float/double map to _f32/_f64. Other arithmetic types (long double,
+/// __int128) have no C kernel and keep the generic C++ implementation in flashsort_detail.
+namespace flashsort_c {
+/// @brief The C functions for one fixed-width element type.
+template<class C> struct Api;
+#define DATAMUNGE_FLASHSORT_C_API(S, CT)                                                                     \
+  /** @brief The C functions for CT. */                                                                       \
+  template<> struct Api<CT> {                                                                                 \
+    using Trace = datamunge_algorithms_FlashsortTrace_##S;                                                    \
+    static datamunge_status index(CT v, CT lo, CT hi, std::size_t m, std::size_t* o) {                        \
+      return datamunge_algorithms_flashsort_class_index_##S(v, lo, hi, m, o);                                 \
+    }                                                                                                         \
+    static datamunge_status sort(CT* a, std::size_t n, datamunge_algorithms_FlashsortWork* w) {               \
+      return datamunge_algorithms_flashsort_##S(a, n, w);                                                     \
+    }                                                                                                         \
+    static datamunge_status trace(const CT* a, std::size_t n, std::size_t cap, Trace* t) {                    \
+      return datamunge_algorithms_flashsort_trace_##S(a, n, cap, t);                                          \
+    }                                                                                                         \
+    static void release(Trace* t) { datamunge_algorithms_FlashsortTrace_##S##_free(t); }                     \
+  };
+DATAMUNGE_FLASHSORT_C_API(i8, std::int8_t)
+DATAMUNGE_FLASHSORT_C_API(u8, std::uint8_t)
+DATAMUNGE_FLASHSORT_C_API(i16, std::int16_t)
+DATAMUNGE_FLASHSORT_C_API(u16, std::uint16_t)
+DATAMUNGE_FLASHSORT_C_API(i32, std::int32_t)
+DATAMUNGE_FLASHSORT_C_API(u32, std::uint32_t)
+DATAMUNGE_FLASHSORT_C_API(i64, std::int64_t)
+DATAMUNGE_FLASHSORT_C_API(u64, std::uint64_t)
+DATAMUNGE_FLASHSORT_C_API(f32, float)
+DATAMUNGE_FLASHSORT_C_API(f64, double)
+#undef DATAMUNGE_FLASHSORT_C_API
+
+/// @brief Fixed-width C element type for T, or void when there is no C kernel.
+template<class T, class = void> struct FixedOf { using type = void; };
+/// @brief Integral types map by width and signedness.
+template<class T>
+struct FixedOf<T, std::enable_if_t<std::is_integral_v<T> && !std::is_same_v<T, bool> && sizeof(T) <= 8>> {
+    template<class S, class U> using pick = std::conditional_t<std::is_signed_v<T>, S, U>;
+    using type = std::conditional_t<sizeof(T) == 1, pick<std::int8_t, std::uint8_t>,
+                 std::conditional_t<sizeof(T) == 2, pick<std::int16_t, std::uint16_t>,
+                 std::conditional_t<sizeof(T) == 4, pick<std::int32_t, std::uint32_t>,
+                                                    pick<std::int64_t, std::uint64_t>>>>;
+};
+/// @brief float maps to the _f32 kernel.
+template<> struct FixedOf<float> { using type = float; };
+/// @brief double maps to the _f64 kernel.
+template<> struct FixedOf<double> { using type = double; };
+/// @brief Fixed-width C element type for T (void without a C kernel).
+template<class T> using fixed_t = typename FixedOf<T>::type;
+/// @brief Whether T has a C kernel.
+template<class T> inline constexpr bool has_c = !std::is_void_v<fixed_t<T>>;
+
+/// @brief Converts C work counters.
+/// @param w The C counters.
+/// @return The C++ counters.
+inline FlashsortWork work(const datamunge_algorithms_FlashsortWork& w) {
+    FlashsortWork out;
+    out.n=w.n;out.shortcut=w.shortcut;out.scaled_classification=w.scaled_classification;out.class_count=w.class_count;
+    out.nonempty_classes=w.nonempty_classes;out.max_occupancy=w.max_occupancy;out.occupancy_square_sum=w.occupancy_square_sum;
+    out.minmax_comparisons=w.minmax_comparisons;out.classifications=w.classifications;out.permutation_writes=w.permutation_writes;
+    out.insertion_comparisons=w.insertion_comparisons;out.insertion_shifts=w.insertion_shifts;out.insertion_placements=w.insertion_placements;
+    return out;
+}
+
+/// @brief Sorts @p a in place with the C kernel for T.
+/// @param a The values.
+/// @return The work counters.
+template<class T> FlashsortWork sort(std::vector<T>& a) {
+    using C = fixed_t<T>;
+    datamunge_algorithms_FlashsortWork w{};
+    if constexpr(std::is_same_v<C, T>) base::check(Api<C>::sort(a.data(), a.size(), &w));
+    else {
+        std::vector<C> tmp(a.begin(), a.end());
+        base::check(Api<C>::sort(tmp.data(), tmp.size(), &w));
+        std::copy(tmp.begin(), tmp.end(), a.begin());
+    }
+    return work(w);
+}
+
+/// @brief Traces a sort of @p a with the C kernel for T.
+/// @param a The values.
+/// @param max_entries Entry quota (0 disables).
+/// @return The owned trace.
+template<class T> FlashsortTrace<T> trace(const std::vector<T>& a, std::size_t max_entries) {
+    using C = fixed_t<T>;
+    struct Owner {
+        typename Api<C>::Trace t{};
+        ~Owner() { Api<C>::release(&t); }
+    } o;
+    if constexpr(std::is_same_v<C, T>) base::check(Api<C>::trace(a.data(), a.size(), max_entries, &o.t));
+    else {
+        const std::vector<C> tmp(a.begin(), a.end());
+        base::check(Api<C>::trace(tmp.data(), tmp.size(), max_entries, &o.t));
+    }
+    const auto& t = o.t;
+    FlashsortTrace<T> out;
+    out.input.assign(t.input, t.input + t.size);
+    out.classified.assign(t.classified, t.classified + t.classified_size);
+    out.output.assign(t.output, t.output + t.size);
+    out.class_of_input.assign(t.class_of_input, t.class_of_input + t.classified_size);
+    out.class_counts.assign(t.class_counts, t.class_counts + t.class_size);
+    out.class_ends.assign(t.class_ends, t.class_ends + t.class_size);
+    out.moves.reserve(t.move_count);
+    for(std::size_t i = 0; i < t.move_count; ++i) {
+        const auto& m = t.moves[i];
+        out.moves.push_back({m.cycle_start, m.class_index, m.destination, static_cast<T>(m.carried), static_cast<T>(m.displaced)});
+    }
+    out.minimum = static_cast<T>(t.minimum);
+    out.maximum = static_cast<T>(t.maximum);
+    out.work = work(t.work);
+    return out;
+}
+} // namespace flashsort_c
+
 /// @brief Evaluate the sort's safe value classifier without allocating or sorting an array.
 /// Preserves the historical rounded double coefficient/product when it is safe.
 /// Integral differences use exact nonnegative unsigned subtraction. Floating
@@ -326,10 +447,17 @@ template<class T> FlashsortWork kernel(std::vector<T>& a,const Prepared<T>& prep
 ///   https://www.neubert.net/FSOIntro.html ; checked finite arithmetic variant here.
 /// @see flashsort_trace(), flashsort_class_count()
 template<class T> std::size_t flashsort_class_index(T value,T minimum,T maximum,std::size_t classes) {
-    flashsort_detail::finite(value);flashsort_detail::finite(minimum);flashsort_detail::finite(maximum);
-    if(maximum<minimum||value<minimum||value>maximum||!classes)throw std::invalid_argument("Flashsort classifier domain");
-    if(classes>static_cast<std::size_t>(INT_MAX))throw std::length_error("Flashsort class index domain");
-    return flashsort_detail::make_map(minimum,maximum,classes).index(value);
+    if constexpr(flashsort_c::has_c<T>) {
+        using C = flashsort_c::fixed_t<T>;
+        std::size_t out = 0;
+        base::check(flashsort_c::Api<C>::index(static_cast<C>(value), static_cast<C>(minimum), static_cast<C>(maximum), classes, &out));
+        return out;
+    } else {
+        flashsort_detail::finite(value);flashsort_detail::finite(minimum);flashsort_detail::finite(maximum);
+        if(maximum<minimum||value<minimum||value>maximum||!classes)throw std::invalid_argument("Flashsort classifier domain");
+        if(classes>static_cast<std::size_t>(INT_MAX))throw std::length_error("Flashsort class index domain");
+        return flashsort_detail::make_map(minimum,maximum,classes).index(value);
+    }
 }
 
 /// @brief Sort an arithmetic vector in place by value classification, cycle carries and insertion.
@@ -358,7 +486,8 @@ template<class T> std::size_t flashsort_class_index(T value,T minimum,T maximum,
 ///   https://www.neubert.net/FSOIntro.html ; one whole-array insertion tail here.
 /// @see flashsort_work(), flashsort_trace(), flashsort_class_index()
 template<class T> void flashsort(std::vector<T>& a) {
-    const auto p=flashsort_detail::prepare(a);(void)flashsort_detail::kernel(a,p,static_cast<FlashsortTrace<T>*>(nullptr));
+    if constexpr(flashsort_c::has_c<T>) (void)flashsort_c::sort(a);
+    else {const auto p=flashsort_detail::prepare(a);(void)flashsort_detail::kernel(a,p,static_cast<FlashsortTrace<T>*>(nullptr));}
 }
 
 /// @brief Sort in place with the same shared kernel and return actual class/primitive work.
@@ -381,7 +510,8 @@ template<class T> void flashsort(std::vector<T>& a) {
 /// - K.-D. Neubert, Flashsort1 Algorithm, https://www.neubert.net/FSOIntro.html .
 /// @see flashsort(), FlashsortWork, flashsort_trace()
 template<class T> FlashsortWork flashsort_work(std::vector<T>& a) {
-    const auto p=flashsort_detail::prepare(a);return flashsort_detail::kernel(a,p,static_cast<FlashsortTrace<T>*>(nullptr));
+    if constexpr(flashsort_c::has_c<T>) return flashsort_c::sort(a);
+    else {const auto p=flashsort_detail::prepare(a);return flashsort_detail::kernel(a,p,static_cast<FlashsortTrace<T>*>(nullptr));}
 }
 
 /// @brief Sort one owned copy and retain actual classes, carried exchanges and insertion work.
@@ -407,6 +537,8 @@ template<class T> FlashsortWork flashsort_work(std::vector<T>& a) {
 /// - K.-D. Neubert, Flashsort1 Algorithm, https://www.neubert.net/FSOIntro.html .
 /// @see FlashsortTrace, flashsort_work(), flashsort_class_groups()
 template<class T> FlashsortTrace<T> flashsort_trace(const std::vector<T>& a,std::size_t max_entries=1'000'000) {
+    if constexpr(flashsort_c::has_c<T>) return flashsort_c::trace(a,max_entries);
+    else {
     const auto p=flashsort_detail::prepare(a);
     const auto count=static_cast<unsigned __int128>(a.size())*(p.work.shortcut?2:5)+static_cast<unsigned __int128>(p.work.class_count)*2;
     if(count>std::numeric_limits<std::size_t>::max()||(max_entries&&count>max_entries))throw std::length_error("Flashsort complete capture budget");
@@ -414,5 +546,6 @@ template<class T> FlashsortTrace<T> flashsort_trace(const std::vector<T>& a,std:
     FlashsortTrace<T> out;out.input=a;out.output=a;out.minimum=p.minimum;out.maximum=p.maximum;
     if(!p.work.shortcut){out.class_of_input.reserve(a.size());out.class_counts.reserve(p.work.class_count);out.class_ends.reserve(p.work.class_count);out.moves.reserve(a.size());}
     out.work=flashsort_detail::kernel(out.output,p,&out);return out;
+    }
 }
 } // namespace datamunge::algorithms

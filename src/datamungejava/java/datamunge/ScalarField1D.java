@@ -32,7 +32,7 @@ public class ScalarField1D extends NativeObject {
     @SuppressWarnings("this-escape")
     protected ScalarField1D() {
         super(RAW);
-        Rosetta.construct(this, ScalarField1D.class, true, 645);
+        Rosetta.construct(this, ScalarField1D.class, true, 915);
     }
 
     /**
@@ -44,6 +44,6 @@ public class ScalarField1D extends NativeObject {
      * @return the result
      */
     public double evaluate(double x) {
-        return Rosetta.asDouble(Rosetta.call(644, this, x));
+        return Rosetta.asDouble(Rosetta.call(914, this, x));
     }
 }

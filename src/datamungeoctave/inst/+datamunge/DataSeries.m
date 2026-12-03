@@ -1,20 +1,7 @@
 classdef DataSeries < datamunge.NativeObject
-  % DataSeries  One drawn layer of a plot (points, a line, bars, a box, a polygon, a label, or segments), as stored by RPlot's layer verbs and read back through Plot::series().
+  % DataSeries  C++ class datamunge::graphics::DataSeries.
   %
   %   obj = datamunge.DataSeries ()
-  %
-  %   A plain aggregate holding data coordinates and styling. Which fields matter depends on
-  %   kind; each Kind value documents how it reads x, y, and the other fields. Layers are drawn
-  %   in insertion order, after the reference lines, and every layer's coordinates widen the
-  %   automatic axis ranges (bars also pull the y range down or up to 0). A nonempty label puts
-  %   the layer in the automatic legend unless it is a Text layer. User code normally creates
-  %   layers through RPlot verbs (points(), lines(), bars(), ...) and only reads this struct.
-  %
-  %   Example:
-  %     auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0), "pts");
-  %     const dm::graphics::DataSeries& s = plt.series()[0];
-  %     std::print("{} {} {} {}\n", s.kind == dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
-  %                s.label, s.marker_size);  // true 2 pts 4
   %
   %   Properties:
   %     kind  datamunge.DataSeries_Kind value: How the layer is drawn (default Line).
@@ -26,7 +13,9 @@ classdef DataSeries < datamunge.NativeObject
   %     marker_size  double: Scatter marker radius, or Text font size, in pixels (default 4).
   %     bar_width  double: Bar or Box width in data units (default 0.8).
   %     filled  logical: Polygon only: true fills it, false draws its outline (default false).
+  %     text_hjust  double: Text only: 0 starts the text at x, 0.5 centres it, 1 ends it at x (R's `adj`).
   %     point_colors  cell array of datamunge.RGB: Optional scatter palette, recycled in input order; empty uses color for every point.
+  %     marker_shape  datamunge.MarkerShape value: Scatter only: the marker drawn at each point.
   %
   %   C++: class datamunge::graphics::DataSeries
   %
@@ -41,7 +30,9 @@ classdef DataSeries < datamunge.NativeObject
     marker_size  % Scatter marker radius, or Text font size, in pixels (default 4).
     bar_width  % Bar or Box width in data units (default 0.8).
     filled  % Polygon only: true fills it, false draws its outline (default false).
+    text_hjust  % Text only: 0 starts the text at x, 0.5 centres it, 1 ends it at x (R's `adj`).
     point_colors  % Optional scatter palette, recycled in input order; empty uses color for every point.
+    marker_shape  % Scatter only: the marker drawn at each point.
   end
   methods
     function obj = DataSeries (varargin)
@@ -54,67 +45,79 @@ classdef DataSeries < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 942, false, varargin{:});
+      __datamunge__(-2, obj, 481, false, varargin{:});
     end
     function v = get.kind (obj)
-      v = __datamunge__(922, obj);
+      v = __datamunge__(457, obj);
     end
     function set.kind (obj, v)
-      __datamunge__(923, obj, v);
+      __datamunge__(458, obj, v);
     end
     function v = get.x (obj)
-      v = __datamunge__(924, obj);
+      v = __datamunge__(459, obj);
     end
     function set.x (obj, v)
-      __datamunge__(925, obj, v);
+      __datamunge__(460, obj, v);
     end
     function v = get.y (obj)
-      v = __datamunge__(926, obj);
+      v = __datamunge__(461, obj);
     end
     function set.y (obj, v)
-      __datamunge__(927, obj, v);
+      __datamunge__(462, obj, v);
     end
     function v = get.label (obj)
-      v = __datamunge__(928, obj);
+      v = __datamunge__(463, obj);
     end
     function set.label (obj, v)
-      __datamunge__(929, obj, v);
+      __datamunge__(464, obj, v);
     end
     function v = get.color (obj)
-      v = __datamunge__(930, obj);
+      v = __datamunge__(465, obj);
     end
     function set.color (obj, v)
-      __datamunge__(931, obj, v);
+      __datamunge__(466, obj, v);
     end
     function v = get.stroke_width (obj)
-      v = __datamunge__(932, obj);
+      v = __datamunge__(467, obj);
     end
     function set.stroke_width (obj, v)
-      __datamunge__(933, obj, v);
+      __datamunge__(468, obj, v);
     end
     function v = get.marker_size (obj)
-      v = __datamunge__(934, obj);
+      v = __datamunge__(469, obj);
     end
     function set.marker_size (obj, v)
-      __datamunge__(935, obj, v);
+      __datamunge__(470, obj, v);
     end
     function v = get.bar_width (obj)
-      v = __datamunge__(936, obj);
+      v = __datamunge__(471, obj);
     end
     function set.bar_width (obj, v)
-      __datamunge__(937, obj, v);
+      __datamunge__(472, obj, v);
     end
     function v = get.filled (obj)
-      v = __datamunge__(938, obj);
+      v = __datamunge__(473, obj);
     end
     function set.filled (obj, v)
-      __datamunge__(939, obj, v);
+      __datamunge__(474, obj, v);
+    end
+    function v = get.text_hjust (obj)
+      v = __datamunge__(475, obj);
+    end
+    function set.text_hjust (obj, v)
+      __datamunge__(476, obj, v);
     end
     function v = get.point_colors (obj)
-      v = __datamunge__(940, obj);
+      v = __datamunge__(477, obj);
     end
     function set.point_colors (obj, v)
-      __datamunge__(941, obj, v);
+      __datamunge__(478, obj, v);
+    end
+    function v = get.marker_shape (obj)
+      v = __datamunge__(479, obj);
+    end
+    function set.marker_shape (obj, v)
+      __datamunge__(480, obj, v);
     end
   end
 end

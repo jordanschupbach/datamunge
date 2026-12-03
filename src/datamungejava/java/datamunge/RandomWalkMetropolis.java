@@ -33,7 +33,7 @@ public class RandomWalkMetropolis extends NativeObject {
     @SuppressWarnings("this-escape")
     public RandomWalkMetropolis() {
         super(RAW);
-        Rosetta.construct(this, RandomWalkMetropolis.class, false, 510);
+        Rosetta.construct(this, RandomWalkMetropolis.class, false, 780);
     }
 
     /**
@@ -46,7 +46,7 @@ public class RandomWalkMetropolis extends NativeObject {
     @SuppressWarnings("this-escape")
     public RandomWalkMetropolis(RWMOptions options) {
         super(RAW);
-        Rosetta.construct(this, RandomWalkMetropolis.class, false, 510, options);
+        Rosetta.construct(this, RandomWalkMetropolis.class, false, 780, options);
     }
 
     /**
@@ -60,7 +60,7 @@ public class RandomWalkMetropolis extends NativeObject {
      * @return Draws, acceptance rate, final step size and learned covariance.
      */
     public RWMResult sample(ArbitraryFunction logPosterior, double[] initialParams) {
-        return Rosetta.asObject(Rosetta.call(508, this, logPosterior, initialParams), RWMResult.class);
+        return Rosetta.asObject(Rosetta.call(778, this, logPosterior, initialParams), RWMResult.class);
     }
 
     /**
@@ -71,6 +71,6 @@ public class RandomWalkMetropolis extends NativeObject {
      * @return The stored options.
      */
     public RWMOptions options() {
-        return Rosetta.asObject(Rosetta.call(509, this), RWMOptions.class);
+        return Rosetta.asObject(Rosetta.call(779, this), RWMOptions.class);
     }
 }

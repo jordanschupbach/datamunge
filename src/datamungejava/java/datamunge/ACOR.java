@@ -31,7 +31,7 @@ public class ACOR extends NativeObject {
     @SuppressWarnings("this-escape")
     public ACOR() {
         super(RAW);
-        Rosetta.construct(this, ACOR.class, false, 1216);
+        Rosetta.construct(this, ACOR.class, false, 1524);
     }
 
     /**
@@ -44,7 +44,7 @@ public class ACOR extends NativeObject {
     @SuppressWarnings("this-escape")
     public ACOR(ACOROptions options) {
         super(RAW);
-        Rosetta.construct(this, ACOR.class, false, 1216, options);
+        Rosetta.construct(this, ACOR.class, false, 1524, options);
     }
 
     /**
@@ -61,7 +61,7 @@ public class ACOR extends NativeObject {
      * @return the result
      */
     public double optimize(ArbitraryFunction function, Ref<double[]> coordinates, double[] lowerBound, double[] upperBound) {
-        final Object rosettaResult = Rosetta.call(1214, this, function, coordinates, lowerBound, upperBound);
+        final Object rosettaResult = Rosetta.call(1522, this, function, coordinates, lowerBound, upperBound);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -74,6 +74,6 @@ public class ACOR extends NativeObject {
      * @return The stored options.
      */
     public ACOROptions options() {
-        return Rosetta.asObject(Rosetta.call(1215, this), ACOROptions.class);
+        return Rosetta.asObject(Rosetta.call(1523, this), ACOROptions.class);
     }
 }

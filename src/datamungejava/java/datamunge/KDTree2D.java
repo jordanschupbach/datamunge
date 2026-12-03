@@ -5,11 +5,35 @@ import java.util.*;
 import java.util.function.*;
 
 /**
- * A 2D k-d tree for nearest-neighbor / range queries over a fixed point set, built
- * once (via a median-splitting, alternating-axis partition) at construction --
- * doesn't support incremental insertion/removal after that.
+ * Own a balanced alternating-axis median tree for planar nearest/k/radius queries.
+ * Finite points required. Stable deterministic build ties use other coordinate,
+ * then original input index; each node retains original identity. Nearest and
+ * k-nearest equal computed distances prefer earliest input index, including
+ * duplicates. Distances use widened coordinate subtraction and hypot, avoiding
+ * the old double square overflow/underflow; they remain rounded machine values.
+ * Construction expected O(n log(n+1)) work/O(n) owned storage; tree height O(log n).
+ * Queries can visit every node: no universal average O(log n) guarantee without
+ * distribution assumptions. No insertion/removal. Const queries use local state
+ * and share no mutable state; original caller data are not retained.
+ *
+ * <p><b>Example</b>
+ *
+ * <pre>{@code
+ * const dm::geometry::KDTree2D tree({{0,0},{3,4}});
+ * std::print("{}\n",tree.nearest({1,0}).x); // 0
+ * }</pre>
+ *
+ * <p><b>References</b>
+ *
+ * <ul>
+ * <li>Bentley(1975), Multidimensional binary search trees used for associative searching, https://doi.org/10.1145/361002.361007.</li>
+ * </ul>
  *
  * <p>C++: {@code datamunge::geometry::KDTree2D}
+ *
+ * @see "nearest_trace"
+ * @see "k_nearest"
+ * @see "points_in_radius"
  */
 public class KDTree2D extends NativeObject {
     /**
@@ -20,76 +44,212 @@ public class KDTree2D extends NativeObject {
     protected KDTree2D(NativeObject.Raw raw) { super(raw); }
 
     /**
-     * C++ {@code datamunge::geometry::KDTree2D::KDTree2D}.
+     * Validate/admit points and build the owned balanced median tree.
+     * The legacy by-value parameter copy occurs before validation; finite/input
+     * admission precedes internal indexed-record/node allocation. Complete point
+     * cap counts records, excluding call-boundary copy/capacity/byte/RAM overhead.
      *
-     * <p>C++: {@code datamunge::geometry::KDTree2D::KDTree2D(std::vector<Point2D> points)}
+     * <p><b>Example</b>
      *
-     * @param points the C++ argument {@code points}
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::KDTree2D({{0,0}},1).size()); // 1
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code maxPoints = 1000000}.
+     *
+     * <p>C++: {@code datamunge::geometry::KDTree2D::KDTree2D(std::vector<Point2D> points, std::size_t max_points = 1000000)}
+     *
+     * @param points Owned value argument, possibly empty; duplicates allowed.
+     * @throws NativeError.InvalidArgument On a nonfinite coordinate. (C++ {@code std::invalid_argument})
+     * @throws NativeException On signed-length/container/optional point limits. (C++ {@code std::length_error})
+     * @throws NativeException On allocation failure. (C++ {@code std::bad_alloc})
      */
     @SuppressWarnings("this-escape")
     public KDTree2D(List<? extends Point2D> points) {
         super(RAW);
-        Rosetta.construct(this, KDTree2D.class, false, 1134, points);
+        Rosetta.construct(this, KDTree2D.class, false, 1261, points);
     }
 
     /**
-     * C++ {@code datamunge::geometry::KDTree2D::empty}.
+     * Validate/admit points and build the owned balanced median tree.
+     * The legacy by-value parameter copy occurs before validation; finite/input
+     * admission precedes internal indexed-record/node allocation. Complete point
+     * cap counts records, excluding call-boundary copy/capacity/byte/RAM overhead.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::KDTree2D({{0,0}},1).size()); // 1
+     * }</pre>
+     *
+     * <p>C++: {@code datamunge::geometry::KDTree2D::KDTree2D(std::vector<Point2D> points, std::size_t max_points = 1000000)}
+     *
+     * @param points Owned value argument, possibly empty; duplicates allowed.
+     * @param maxPoints Complete optional point ceiling, default million, zero off.
+     * @throws NativeError.InvalidArgument On a nonfinite coordinate. (C++ {@code std::invalid_argument})
+     * @throws NativeException On signed-length/container/optional point limits. (C++ {@code std::length_error})
+     * @throws NativeException On allocation failure. (C++ {@code std::bad_alloc})
+     */
+    @SuppressWarnings("this-escape")
+    public KDTree2D(List<? extends Point2D> points, long maxPoints) {
+        super(RAW);
+        Rosetta.construct(this, KDTree2D.class, false, 1261, points, maxPoints);
+    }
+
+    /**
+     * Report whether the original point set is empty.
      *
      * <p>C++: {@code bool datamunge::geometry::KDTree2D::empty() const}
      *
-     * @return the result
+     * @return True exactly for zero stored points.
      */
     public boolean empty() {
-        return Rosetta.asBoolean(Rosetta.call(1129, this));
+        return Rosetta.asBoolean(Rosetta.call(1255, this));
     }
 
     /**
-     * C++ {@code datamunge::geometry::KDTree2D::size}.
+     * Count stored points, including distinct identities at equal coordinates.
      *
      * <p>C++: {@code std::size_t datamunge::geometry::KDTree2D::size() const}
      *
-     * @return the result
+     * @return Original owned point count.
      */
     public long size() {
-        return Rosetta.asLong(Rosetta.call(1130, this));
+        return Rosetta.asLong(Rosetta.call(1256, this));
     }
 
     /**
-     * The closest point to {@code query}. Throws std::logic_error if the tree is empty.
+     * Return a nearest stored point under widened rounded hypot distance.
+     * Equal computed distances prefer the earliest original input. O(n) worst
+     * visited work/O(log n) recursion storage; no allocation/history/input copying.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::KDTree2D({{0,0},{2,0}}).nearest({1,0}).x); // 0
+     * }</pre>
      *
      * <p>C++: {@code Point2D datamunge::geometry::KDTree2D::nearest(const Point2D & query) const}
      *
-     * @param query the C++ argument {@code query}
-     * @return the result
+     * @param query Borrowed finite query, unchanged.
+     * @return Owned selected original coordinate, not a reference.
+     * @throws NativeError.InvalidArgument On nonfinite query, even for an empty tree. (C++ {@code std::invalid_argument})
+     * @throws NativeException On empty tree. (C++ {@code std::logic_error})
+     * @throws NativeError.Arithmetic If widened distance is nonfinite on this platform. (C++ {@code std::overflow_error})
+     * @see "nearest_trace"
      */
     public Point2D nearest(Point2D query) {
-        return Rosetta.asObject(Rosetta.call(1131, this, query), Point2D.class);
+        return Rosetta.asObject(Rosetta.call(1257, this, query), Point2D.class);
     }
 
     /**
-     * The {@code k} closest points to {@code query}, nearest first. Returns fewer than {@code k}
-     * points if the tree itself has fewer than {@code k}.
+     * Return up to k closest coordinates, ordered by widened distance then original id.
+     * Duplicate coordinates retain multiplicity. k=0/empty returns empty after finite
+     * query validation. O(n log(min(k,n)+1)) worst work, O(k+log n) working storage.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::KDTree2D({{0,0},{2,0}}).k_nearest({1,0},5).size()); // 2
+     * }</pre>
      *
      * <p>C++: {@code std::vector<Point2D> datamunge::geometry::KDTree2D::k_nearest(const Point2D & query, std::size_t k) const}
      *
-     * @param query the C++ argument {@code query}
-     * @param k the C++ argument {@code k}
-     * @return the result
+     * @param query Borrowed finite query.
+     * @param k Requested result count, clamped to tree size before heap use.
+     * @return Owned nearest-first coordinates, possibly fewer than k.
+     * @throws NativeError.InvalidArgument On nonfinite query. (C++ {@code std::invalid_argument})
+     * @throws NativeError.Arithmetic On nonfinite widened distance. (C++ {@code std::overflow_error})
+     * @throws NativeException On heap/result allocation failure. (C++ {@code std::bad_alloc})
+     * @see "nearest"
+     * @see "points_in_radius"
      */
     public List<Point2D> kNearest(Point2D query, long k) {
-        return Rosetta.asList(Rosetta.call(1132, this, query, k), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
+        return Rosetta.asList(Rosetta.call(1258, this, query, k), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
     }
 
     /**
-     * All points within {@code radius} (inclusive) of {@code query}, in no particular order.
+     * Return all stored coordinates with widened distance&lt;=radius, in tree traversal order.
+     * Inclusive boundary, duplicate multiplicity. Negative/NaN radius rejects;
+     * positive infinity includes every point without requiring a finite norm.
+     * O(n) worst work, O(log n) recursion plus O(results) owned output.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::KDTree2D({{0,0},{2,0}}).points_in_radius({1,0},1).size()); // 2
+     * }</pre>
      *
      * <p>C++: {@code std::vector<Point2D> datamunge::geometry::KDTree2D::points_in_radius(const Point2D & query, double radius) const}
      *
-     * @param query the C++ argument {@code query}
-     * @param radius the C++ argument {@code radius}
-     * @return the result
+     * @param query Borrowed finite query, validated even for empty tree.
+     * @param radius Nonnegative radius in coordinate units, positive infinity allowed.
+     * @return Owned matching coordinates, no guaranteed distance sorting.
+     * @throws NativeError.InvalidArgument On nonfinite query or negative/NaN radius. (C++ {@code std::invalid_argument})
+     * @throws NativeError.Arithmetic On nonfinite widened distance for a finite-radius query. (C++ {@code std::overflow_error})
+     * @throws NativeException On result allocation failure. (C++ {@code std::bad_alloc})
+     * @see "k_nearest"
      */
     public List<Point2D> pointsInRadius(Point2D query, double radius) {
-        return Rosetta.asList(Rosetta.call(1133, this, query, radius), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
+        return Rosetta.asList(Rosetta.call(1259, this, query, radius), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
+    }
+
+    /**
+     * Own the original cloud and record actual nearest traversal operations once.
+     * Same answer/arithmetic/ties as nearest(). Complete point copies add O(n);
+     * each point/plane record is admitted before its distance/decision. Default
+     * million-record cap, zero off; excludes vector capacity/byte/RAM overhead.
+     * Failed call exposes no partial trace and never mutates the tree.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::KDTree2D({{0,0}}).nearest_trace({1,0}).work.visited_nodes); // 1
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code maxEntries = 1000000}.
+     *
+     * <p>C++: {@code KDNearestTrace datamunge::geometry::KDTree2D::nearest_trace(const Point2D & query, std::size_t max_entries = 1000000) const}
+     *
+     * @param query Borrowed finite query.
+     * @return Owned original cloud, actual nearest answer/work/chronology.
+     * @throws NativeError.InvalidArgument On nonfinite query. (C++ {@code std::invalid_argument})
+     * @throws NativeException On empty tree. (C++ {@code std::logic_error})
+     * @throws NativeException On enabled history ceiling/container/work overflow. (C++ {@code std::length_error})
+     * @throws NativeError.Arithmetic On nonfinite widened distance. (C++ {@code std::overflow_error})
+     * @throws NativeException On capture allocation failure. (C++ {@code std::bad_alloc})
+     * @see KDNearestProbe
+     */
+    public KDNearestTrace nearestTrace(Point2D query) {
+        return Rosetta.asObject(Rosetta.call(1260, this, query), KDNearestTrace.class);
+    }
+
+    /**
+     * Own the original cloud and record actual nearest traversal operations once.
+     * Same answer/arithmetic/ties as nearest(). Complete point copies add O(n);
+     * each point/plane record is admitted before its distance/decision. Default
+     * million-record cap, zero off; excludes vector capacity/byte/RAM overhead.
+     * Failed call exposes no partial trace and never mutates the tree.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * std::print("{}\n",dm::geometry::KDTree2D({{0,0}}).nearest_trace({1,0}).work.visited_nodes); // 1
+     * }</pre>
+     *
+     * <p>C++: {@code KDNearestTrace datamunge::geometry::KDTree2D::nearest_trace(const Point2D & query, std::size_t max_entries = 1000000) const}
+     *
+     * @param query Borrowed finite query.
+     * @param maxEntries Actual point/plane record ceiling, default million, zero off.
+     * @return Owned original cloud, actual nearest answer/work/chronology.
+     * @throws NativeError.InvalidArgument On nonfinite query. (C++ {@code std::invalid_argument})
+     * @throws NativeException On empty tree. (C++ {@code std::logic_error})
+     * @throws NativeException On enabled history ceiling/container/work overflow. (C++ {@code std::length_error})
+     * @throws NativeError.Arithmetic On nonfinite widened distance. (C++ {@code std::overflow_error})
+     * @throws NativeException On capture allocation failure. (C++ {@code std::bad_alloc})
+     * @see KDNearestProbe
+     */
+    public KDNearestTrace nearestTrace(Point2D query, long maxEntries) {
+        return Rosetta.asObject(Rosetta.call(1260, this, query, maxEntries), KDNearestTrace.class);
     }
 }

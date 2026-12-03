@@ -18,6 +18,20 @@ bool byte_less(const std::string& a,const std::string& b) {
   return std::lexicographical_compare(a.begin(),a.end(),b.begin(),b.end(),
       [](unsigned char x,unsigned char y){return x<y;});
 }
+/// Top-down merge sort matching the C BWT kernel's comparison schedule.
+template<class Less> void merge_sort(std::vector<std::size_t>& a,Less less) {
+  std::vector<std::size_t> tmp(a.size());
+  std::function<void(std::size_t,std::size_t)> rec=[&](std::size_t lo,std::size_t hi) {
+    if (hi-lo<2) return;
+    const auto mid=lo+(hi-lo)/2;rec(lo,mid);rec(mid,hi);
+    std::size_t i=lo,j=mid,k=lo;
+    while (i<mid&&j<hi) tmp[k++]=less(a[j],a[i])?a[j++]:a[i++];
+    while (i<mid) tmp[k++]=a[i++];
+    while (j<hi) tmp[k++]=a[j++];
+    std::copy(tmp.begin()+lo,tmp.begin()+hi,a.begin()+lo);
+  };
+  rec(0,a.size());
+}
 struct MatrixReference {
   BWTResult result;
   std::vector<std::size_t> starts;
@@ -28,7 +42,9 @@ MatrixReference materialized_reference(const std::string& input) {
   std::vector<std::string> rotations;
   for (std::size_t start=0;start<n;++start) rotations.push_back(input.substr(start)+input.substr(0,start));
   reference.starts.resize(n);std::iota(reference.starts.begin(),reference.starts.end(),std::size_t{0});
-  std::sort(reference.starts.begin(),reference.starts.end(),[&](std::size_t a,std::size_t b) {
+  // The C kernel sorts with a top-down merge sort (split at lo+(hi-lo)/2; the right element is
+  // taken only when strictly smaller), so the counters are replayed with the same schedule.
+  merge_sort(reference.starts,[&](std::size_t a,std::size_t b) {
     ++reference.comparisons;
     const auto mismatch=std::mismatch(rotations[a].begin(),rotations[a].end(),rotations[b].begin());
     const auto prefix=static_cast<std::size_t>(mismatch.first-rotations[a].begin());

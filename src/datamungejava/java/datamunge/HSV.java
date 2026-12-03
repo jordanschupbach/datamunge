@@ -25,7 +25,7 @@ public class HSV extends NativeObject {
     @SuppressWarnings("this-escape")
     public HSV() {
         super(RAW);
-        Rosetta.construct(this, HSV.class, false, 536);
+        Rosetta.construct(this, HSV.class, false, 806);
     }
 
     /**
@@ -34,7 +34,7 @@ public class HSV extends NativeObject {
      * @return the value of the C++ field {@code h}
      */
     public double getH() {
-        return Rosetta.asDouble(Rosetta.call(530, this));
+        return Rosetta.asDouble(Rosetta.call(800, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class HSV extends NativeObject {
      * @param value the new value
      */
     public void setH(double value) {
-        Rosetta.call(531, this, value);
+        Rosetta.call(801, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class HSV extends NativeObject {
      * @return the value of the C++ field {@code s}
      */
     public double getS() {
-        return Rosetta.asDouble(Rosetta.call(532, this));
+        return Rosetta.asDouble(Rosetta.call(802, this));
     }
 
     /**
@@ -61,7 +61,7 @@ public class HSV extends NativeObject {
      * @param value the new value
      */
     public void setS(double value) {
-        Rosetta.call(533, this, value);
+        Rosetta.call(803, this, value);
     }
 
     /**
@@ -70,7 +70,7 @@ public class HSV extends NativeObject {
      * @return the value of the C++ field {@code v}
      */
     public double getV() {
-        return Rosetta.asDouble(Rosetta.call(534, this));
+        return Rosetta.asDouble(Rosetta.call(804, this));
     }
 
     /**
@@ -79,6 +79,6 @@ public class HSV extends NativeObject {
      * @param value the new value
      */
     public void setV(double value) {
-        Rosetta.call(535, this, value);
+        Rosetta.call(805, this, value);
     }
 }

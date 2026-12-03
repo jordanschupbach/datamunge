@@ -35,6 +35,13 @@ endif()
 # SOURCE_DIR ${CMAKE_CURRENT_LIST_DIR}/..) endif()
 
 enable_testing()
+# The public C++ headers need C++23 (std::span, std::format, ...): the default for every runner.
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+# Tests that use prepared report datasets skip themselves unless the library was built with them.
+if(DATAMUNGE_ENABLE_DATA_ASSETS)
+  add_compile_definitions(DATAMUNGE_ENABLE_DATA_ASSETS=1)
+endif()
 add_executable(run_nn_autoencoder_models_tests cpp/nn_autoencoder_models_tests.cpp cpp/nn_competitive_autoencoders_tests.cpp cpp/nn_masked_autoencoder_tests.cpp cpp/nn_sequence_autoencoders_tests.cpp cpp/nn_activation_sparse_autoencoder_tests.cpp cpp/nn_layered_autoencoders_tests.cpp cpp/nn_tied_autoencoder_tests.cpp cpp/nn_adversarial_autoencoder_tests.cpp cpp/nn_gaussian_autoencoder_tests.cpp cpp/nn_conditional_autoencoder_tests.cpp cpp/nn_convolutional_vae_tests.cpp cpp/nn_total_correlation_tests.cpp cpp/nn_flow_vae_tests.cpp cpp/nn_gumbel_vae_tests.cpp cpp/nn_hierarchical_vae_tests.cpp cpp/nn_importance_weighted_tests.cpp cpp/nn_info_vae_tests.cpp cpp/nn_ladder_vae_tests.cpp cpp/nn_sentence_vae_tests.cpp cpp/nn_sequence_vae_data_tests.cpp cpp/nn_vae_gan_tests.cpp cpp/nn_vector_quantized_autoencoder_tests.cpp cpp/nn_vector_quantized_autoencoder_2_tests.cpp cpp/nn_wasserstein_autoencoder_tests.cpp cpp/nn_patch_restoration_tests.cpp cpp/nn_encoder_pretraining_tests.cpp cpp/nn_latent_arithmetic_tests.cpp cpp/nn_latent_visualization_tests.cpp cpp/nn_learned_image_codec_tests.cpp cpp/nn_reconstruction_anomaly_tests.cpp cpp/nn_auxiliary_classifier_gan_tests.cpp cpp/nn_bidirectional_gan_tests.cpp cpp/nn_dense_gan_tests.cpp cpp/nn_info_gan_tests.cpp cpp/nn_spectral_gan_tests.cpp cpp/nn_self_attention_gan_tests.cpp cpp/nn_big_gan_tests.cpp cpp/nn_dcgan_tests.cpp cpp/nn_wasserstein_gan_tests.cpp cpp/nn_progressive_gan_tests.cpp cpp/nn_pix2pix_tests.cpp cpp/nn_cycle_gan_tests.cpp cpp/nn_style_gan_tests.cpp
     cpp/nn_star_gan_tests.cpp
     cpp/nn_adversarial_sr_tests.cpp cpp/nn_single_image_gan_tests.cpp)
@@ -167,25 +174,28 @@ foreach(cad_test_source IN LISTS cad_regression_sources)
   target_link_libraries("run_${cad_test_name}" datamunge::datamunge)
   set_target_properties("run_${cad_test_name}" PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
   add_test(NAME "cad.${cad_test_name}" COMMAND "run_${cad_test_name}")
+  # Exit code 77 = an optional external program (e.g. ffmpeg) is absent: reported as skipped.
+  set_tests_properties("cad.${cad_test_name}" PROPERTIES SKIP_RETURN_CODE 77)
 endforeach()
-# Algebra is header-only: this focused runner needs no native shared-library rebuild.
+# Focused algebra runner: it links only the C library, not the full C++ library.
 add_executable(run_algebra_tex_tests cpp/algebra_tex_tests.cpp cpp/algebra_expression_tests.cpp
   cpp/algebra_calculus_tests.cpp cpp/algebra_polynomial_core_tests.cpp
   cpp/algebra_roots_and_factorization_tests.cpp cpp/algebra_multivariate_groebner_tests.cpp)
 target_include_directories(run_algebra_tex_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../include)
-target_link_libraries(run_algebra_tex_tests GTest::gtest_main)
-set_target_properties(run_algebra_tex_tests PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+# Algebra wraps the C core (plans/c-port.md), so this runner links the C library.
+target_link_libraries(run_algebra_tex_tests datamunge::datamunge_c GTest::gtest_main)
+set_target_properties(run_algebra_tex_tests PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
 include(GoogleTest)
 gtest_discover_tests(run_algebra_tex_tests TEST_PREFIX "algebra-tex.")
 add_executable(run_tex_tests cpp/tex_tests.cpp)
 target_link_libraries(run_tex_tests datamunge::datamunge GTest::gtest_main)
-set_target_properties(run_tex_tests PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+set_target_properties(run_tex_tests PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
 include(GoogleTest)
 gtest_discover_tests(run_tex_tests TEST_PREFIX "tex.")
 # Native concept diagrams have an offline runner independent of dataset/model fitting.
 add_executable(run_diagram_tests cpp/diagram_tests.cpp)
 target_link_libraries(run_diagram_tests datamunge::datamunge GTest::gtest_main)
-set_target_properties(run_diagram_tests PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+set_target_properties(run_diagram_tests PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
 include(GoogleTest)
 gtest_discover_tests(run_diagram_tests TEST_PREFIX "diagram.")
 add_executable(run_filesystem_tests cpp/filesystem_tests.cpp)
@@ -318,7 +328,7 @@ set_target_properties(run_vector_expression_tests PROPERTIES CXX_STANDARD 23 CXX
 gtest_discover_tests(run_vector_expression_tests TEST_PREFIX "vector-expression.")
 add_executable(check_vector_expression_allocations vector_expression_allocations.cpp)
 target_link_libraries(check_vector_expression_allocations datamunge::datamunge)
-set_target_properties(check_vector_expression_allocations PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+set_target_properties(check_vector_expression_allocations PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
 add_test(NAME vector-expression.allocations COMMAND check_vector_expression_allocations)
 # The facade's expression and solver contract plus existing canonical dense/sparse regressions.
 add_executable(run_matrix_api_tests cpp/matrix_api_tests.cpp cpp/linalg_dense_tests.cpp
@@ -337,7 +347,7 @@ set_target_properties(run_bspline_design_tests PROPERTIES CXX_STANDARD 23 CXX_ST
 gtest_discover_tests(run_bspline_design_tests TEST_PREFIX "bspline-design.")
 add_executable(check_matrix_allocations matrix_allocations.cpp)
 target_link_libraries(check_matrix_allocations datamunge::datamunge)
-set_target_properties(check_matrix_allocations PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+set_target_properties(check_matrix_allocations PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
 add_test(NAME matrix-api.allocations COMMAND check_matrix_allocations)
 add_executable(check_sparse_lm_allocations sparse_lm_allocations.cpp)
 target_link_libraries(check_sparse_lm_allocations datamunge::datamunge)
@@ -357,16 +367,73 @@ list(REMOVE_ITEM cpp_sources
   ${CMAKE_CURRENT_SOURCE_DIR}/cpp/vector_expression_tests.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/cpp/bspline_design_tests.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/cpp/matrix_api_tests.cpp)
+# *_oracle.cpp are standalone programs with their own main(), built as check_*_oracle targets.
+list(FILTER cpp_sources EXCLUDE REGEX "_oracle\\.cpp$")
 file(GLOB c_sources CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/cpp/*.c)
 message(STATUS "c_sources: ${c_sources}")
 message(STATUS "cpp_sources: ${cpp_sources}")
 add_executable(run_tests ${c_sources} ${cpp_sources})
 target_link_libraries(run_tests datamunge::datamunge GTest::gtest_main)
 target_include_directories(run_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../prebindings/nn/include)
-set_target_properties(run_tests PROPERTIES CXX_STANDARD 17)
+set_target_properties(run_tests PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
 
 include(GoogleTest)
 gtest_discover_tests(run_tests)
+
+# ---- C core (plans/c-port.md) ----
+
+# C tests: tests/c/<module>/<name>_test.c, plain C17 programs (tests/c/check.h) linked against the
+# pure C library. tests/c/internal/ exercises private helpers, so it links the C object files.
+file(GLOB_RECURSE c_test_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/c/*_test.c")
+foreach(c_test_source IN LISTS c_test_sources)
+  file(RELATIVE_PATH c_test_rel "${CMAKE_CURRENT_SOURCE_DIR}/c" "${c_test_source}")
+  string(REGEX REPLACE "\\.c$" "" c_test_rel "${c_test_rel}")
+  string(REPLACE "/" "_" c_test_target "run_c_${c_test_rel}")
+  string(REPLACE "/" "." c_test_name "c.${c_test_rel}")
+  add_executable(${c_test_target} "${c_test_source}")
+  set_target_properties(${c_test_target} PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+  target_compile_options(${c_test_target} PRIVATE "$<$<C_COMPILER_ID:GNU,Clang,AppleClang>:-Wall;-Wextra;-pedantic>"
+                                                  "$<$<C_COMPILER_ID:MSVC>:/experimental:c11atomics>")
+  if(c_test_rel MATCHES "^internal/")
+    target_sources(${c_test_target} PRIVATE $<TARGET_OBJECTS:datamunge_c_objects>)
+    target_include_directories(${c_test_target} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../include")
+    find_package(Threads REQUIRED)
+    target_link_libraries(${c_test_target} PRIVATE Threads::Threads ${CMAKE_DL_LIBS})
+    if(UNIX AND NOT APPLE)
+      target_link_libraries(${c_test_target} PRIVATE m)
+    endif()
+  else()
+    target_link_libraries(${c_test_target} PRIVATE datamunge::datamunge_c)
+    if(UNIX AND NOT APPLE)
+      target_link_libraries(${c_test_target} PRIVATE m)
+    endif()
+  endif()
+  add_test(NAME ${c_test_name} COMMAND ${c_test_target})
+  set_tests_properties(${c_test_name} PROPERTIES SKIP_RETURN_CODE 77)
+endforeach()
+
+# Every public C header must stand alone, as strict C17 and as C++ (it is included from both).
+file(GLOB_RECURSE public_c_headers CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../include/*.h")
+set(c_header_checks)
+foreach(header IN LISTS public_c_headers)
+  file(RELATIVE_PATH header_rel "${CMAKE_CURRENT_SOURCE_DIR}/../include" "${header}")
+  string(MAKE_C_IDENTIFIER "${header_rel}" header_id)
+  foreach(ext c cpp)
+    set(check_file "${CMAKE_CURRENT_BINARY_DIR}/c_header_check/${header_id}.${ext}")
+    file(CONFIGURE OUTPUT "${check_file}" CONTENT "#include <${header_rel}>\n#include <${header_rel}>\ntypedef int header_check_not_empty;\n")
+    list(APPEND c_header_checks "${check_file}")
+  endforeach()
+endforeach()
+if(c_header_checks)
+  add_library(c_header_check OBJECT ${c_header_checks})
+  target_include_directories(c_header_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../include")
+  set_target_properties(c_header_check PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+                                                  CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
+  target_compile_options(c_header_check PRIVATE
+    "$<$<COMPILE_LANG_AND_ID:C,GNU,Clang,AppleClang>:-Wall;-Wextra;-pedantic;-Werror>"
+    "$<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-Wall;-Wextra;-Werror>")
+  # An OBJECT library is built by default, so a header that breaks C fails `just test`.
+endif()
 
 # Focused engine runner keeps simulation iteration independent of the large NN test suite.
 add_executable(run_simulation_tests
@@ -376,11 +443,11 @@ add_executable(run_simulation_tests
   cpp/game_courier_tests.cpp cpp/game_render_tests.cpp cpp/sim_rl_adapter_tests.cpp)
 target_link_libraries(run_simulation_tests datamunge::datamunge GTest::gtest_main)
 target_include_directories(run_simulation_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../prebindings/nn/include)
-set_target_properties(run_simulation_tests PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+set_target_properties(run_simulation_tests PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
 gtest_discover_tests(run_simulation_tests TEST_PREFIX "simulation.")
 add_executable(check_simulation_allocations simulation_allocations.cpp)
 target_link_libraries(check_simulation_allocations datamunge::datamunge)
-set_target_properties(check_simulation_allocations PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+set_target_properties(check_simulation_allocations PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
 add_test(NAME simulation.allocations COMMAND check_simulation_allocations)
 
 # Device-storage changes also exercise the existing tensor/gradient/memory/I/O contract.
@@ -457,7 +524,9 @@ endif()
 # -ftest-coverage) target_link_options(datamunge PUBLIC -fprofile-arcs -ftest-coverage) endif()
 
 if(DATAMUNGE_ENABLE_DATA_ASSETS)
-  find_package(nlohmann_json 3.10 REQUIRED)
+  if(NOT TARGET nlohmann_json::nlohmann_json)
+    find_package(nlohmann_json 3.10 REQUIRED)
+  endif()
   add_executable(run_dataset_assets_tests dataset_assets.cpp array_io.cpp cpp/nn_io_tests.cpp)
   target_link_libraries(run_dataset_assets_tests PRIVATE datamunge::datamunge GTest::gtest_main nlohmann_json::nlohmann_json)
   set_target_properties(run_dataset_assets_tests PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
@@ -669,7 +738,7 @@ if(Python3_Interpreter_FOUND)
   add_executable(check_orientation_fraction_oracle cpp/geometry_orientation_oracle.cpp)
   target_link_libraries(check_orientation_fraction_oracle datamunge::datamunge)
   add_dependencies(run_convex_hull_tests check_orientation_fraction_oracle)
-  set_target_properties(check_orientation_fraction_oracle PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+  set_target_properties(check_orientation_fraction_oracle PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
   add_test(NAME convex-hull.FractionOracle COMMAND ${Python3_EXECUTABLE}
     ${CMAKE_CURRENT_SOURCE_DIR}/oracles/orientation_fraction.py $<TARGET_FILE:check_orientation_fraction_oracle>)
 endif()
@@ -682,7 +751,7 @@ gtest_discover_tests(run_cordic_trace_tests TEST_PREFIX "cordic.")
 if(Python3_Interpreter_FOUND)
   add_executable(check_cordic_decimal_oracle cpp/algorithms_cordic_oracle.cpp)
   target_link_libraries(check_cordic_decimal_oracle datamunge::datamunge)
-  set_target_properties(check_cordic_decimal_oracle PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+  set_target_properties(check_cordic_decimal_oracle PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
   add_dependencies(run_cordic_trace_tests check_cordic_decimal_oracle)
   add_test(NAME cordic.DecimalOracle COMMAND ${Python3_EXECUTABLE}
     ${CMAKE_CURRENT_SOURCE_DIR}/oracles/cordic_decimal.py $<TARGET_FILE:check_cordic_decimal_oracle>)
@@ -716,7 +785,7 @@ gtest_discover_tests(run_cubic_spline_tests TEST_PREFIX "cubic-spline.")
 if(Python3_Interpreter_FOUND)
   add_executable(check_natural_spline_fraction_oracle cpp/algorithms_cubic_spline_oracle.cpp)
   target_link_libraries(check_natural_spline_fraction_oracle datamunge::datamunge)
-  set_target_properties(check_natural_spline_fraction_oracle PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
+  set_target_properties(check_natural_spline_fraction_oracle PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
   add_dependencies(run_cubic_spline_tests check_natural_spline_fraction_oracle)
   add_test(NAME cubic-spline.FractionOracle COMMAND ${Python3_EXECUTABLE}
     ${CMAKE_CURRENT_SOURCE_DIR}/oracles/natural_spline_fraction.py $<TARGET_FILE:check_natural_spline_fraction_oracle>)
@@ -2322,3 +2391,18 @@ add_executable(run_model_plot_tests cpp/plot_heatmap_tests.cpp cpp/plot_density_
 target_link_libraries(run_model_plot_tests datamunge::datamunge GTest::gtest_main)
 set_target_properties(run_model_plot_tests PROPERTIES CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON)
 gtest_discover_tests(run_model_plot_tests TEST_PREFIX "model-plot.")
+
+# Allocation-counting checks replace the global operator new and read counters it updates. GCC 15
+# assumes by default that a replaced operator new leaves caller-visible state alone
+# (-fassume-sane-operators-new-delete) and folds those counter reads, so turn the assumption off.
+include(CheckCXXCompilerFlag)
+check_cxx_compiler_flag(-fno-assume-sane-operators-new-delete DATAMUNGE_HAS_NO_SANE_NEW_DELETE)
+if(DATAMUNGE_HAS_NO_SANE_NEW_DELETE)
+  foreach(allocation_check IN ITEMS check_buddy_allocations check_burstsort_allocations check_matrix_allocations
+                                    check_simulation_allocations check_sparse_lm_allocations
+                                    check_vector_expression_allocations)
+    if(TARGET ${allocation_check})
+      target_compile_options(${allocation_check} PRIVATE -fno-assume-sane-operators-new-delete)
+    endif()
+  endforeach()
+endif()

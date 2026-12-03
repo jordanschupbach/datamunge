@@ -1,260 +1,76 @@
 /// @file generational.cpp
-/// @brief Shared checked young traversal, explicit full comparison and maintained boundary-slot
-/// model.
-#include <algorithm>
+/// @brief C++ API over the C generational collector (datamunge/algorithms/generational.h); the
+///        prepared heap keeps its sorted (source, field) slot set as a C++ container.
+#include <datamunge/algorithms/generational.h>
 #include <datamunge/algorithms/generational.hpp>
-#include <limits>
+#include <datamunge/base/bridge.hpp>
 #include <stdexcept>
 
 namespace datamunge::algorithms {
-/// @brief Implementation details for checked fixed-age graph collection.
 namespace {
-/// @brief Increment an actual selected-work counter without wrapping.
-/// @param value Counter changed only in the current operation.
-/// @throws std::length_error The next count cannot fit size_t.
-void increment(std::size_t& value) {
-  if (value == std::numeric_limits<std::size_t>::max())
-    throw std::length_error("generational: counter overflow");
-  ++value;
-}
-/// @brief Validate every graph id and exact binary ages before any collector indexing/copy.
-/// @param g Graph to inspect, ignoring sizes.
-/// @param gen Exact binary ages.
-/// @return Actual successful validation and age-check work.
-/// @throws std::invalid_argument Bad graph or generation length/value.
-/// @throws std::length_error Validation counts overflow.
-GenerationalWork validate(const ObjectGraph& g, const std::vector<int>& gen) {
-  GenerationalWork work;
-  work.validation = validate_object_graph(g, false);
-  if (gen.size() != static_cast<std::size_t>(g.num_objects))
-    throw std::invalid_argument("generational: exact generation length required");
-  for (int age : gen) {
-    if (age != 0 && age != 1)
-      throw std::invalid_argument("generational: ages must be0 or1");
-    increment(work.ages_checked);
+/// @brief Borrowed C view of an object graph (rows point into @p g).
+struct View {
+  std::vector<datamunge_algorithms_ObjectGraphRow> rows; ///< Row views.
+  datamunge_algorithms_ObjectGraph graph{};              ///< Graph view.
+  /// @brief Builds the view.  @param g The graph.
+  explicit View(const ObjectGraph& g) {
+    rows.reserve(g.refs.size());
+    for (const auto& row : g.refs) rows.push_back({row.data(), row.size()});
+    graph = {g.num_objects, rows.data(), rows.size(), g.roots.data(), g.roots.size(), g.sizes.data(), g.sizes.size()};
   }
-  return work;
-}
-/// @brief Build ascending sparse young ids and a dense inverse index after validation.
-/// @param gen Validated binary ages.
-/// @param ids Receives ascending young ids.
-/// @param index Receives young position or -1 for each old id.
-void tables(const std::vector<int>& gen, std::vector<int>& ids, std::vector<int>& index) {
-  index.assign(gen.size(), -1);
-  for (std::size_t i = 0; i < gen.size(); ++i)
-    if (gen[i] == 0) {
-      index[i] = static_cast<int>(ids.size());
-      ids.push_back(static_cast<int>(i));
-    }
-}
-/// @brief Capture the next actual primitive record when requested.
-/// @param trace Optional owned trace; null skips capture entirely.
-/// @param cap Positive actual-record quota; zero disables quota.
-/// @param kind Bounded primitive label.
-/// @param object Actual source/current id.
-/// @param target Actual target/current id or -1 for remembered sources.
-/// @param accepted Actual decision.
-/// @param stack Actual stack size at this control point.
-/// @throws std::length_error Next actual record exceeds quota/vector capacity.
-void event(
-    GenerationalTrace* trace,
-    std::size_t        cap,
-    const char*        kind,
-    int                object,
-    int                target,
-    bool               accepted,
-    std::size_t        stack) {
-  if (!trace)
-    return;
-  if ((cap && trace->events.size() >= cap) || trace->events.size() == trace->events.max_size())
-    throw std::length_error("generational: actual event cap");
-  trace->events.push_back({kind, object, target, accepted, stack});
-}
-/// @brief Discover young direct roots and every old-to-young field in legacy order.
-/// @param g Validated immutable graph.
-/// @param index Validated dense young index.
-/// @param work Actual work receiving discovery counts.
-/// @param remembered Receives ascending distinct old sources.
-/// @param trace Optional actual event recorder.
-/// @param cap Positive online record quota; zero disables quota.
-/// @return Owned ordered seed candidates, including duplicates.
-/// @throws std::length_error Actual work or event quota overflows.
-std::vector<int> discover(
-    const ObjectGraph&      g,
-    const std::vector<int>& index,
-    GenerationalWork&       work,
-    std::vector<int>&       remembered,
-    GenerationalTrace*      trace,
-    std::size_t             cap) {
-  std::vector<int> seeds;
-  for (int r : g.roots) {
-    increment(work.root_checks);
-    const bool young = index[r] >= 0;
-    event(trace, cap, "root", r, r, young, 0);
-    if (young) {
-      seeds.push_back(r);
-      increment(work.seed_candidates);
-    }
-  }
-  for (int i = 0; i < g.num_objects; ++i) {
-    increment(work.discovery_objects);
-    if (index[i] < 0) {
-      bool any = false;
-      for (int c : g.refs[i]) {
-        increment(work.old_fields);
-        const bool young = index[c] >= 0;
-        event(trace, cap, "old_field", i, c, young, 0);
-        if (young) {
-          seeds.push_back(c);
-          increment(work.seed_candidates);
-          any = true;
-        }
-      }
-      if (any) {
-        remembered.push_back(i);
-        event(trace, cap, "remember", i, -1, true, 0);
-      }
-    }
-  }
-  return seeds;
-}
-/// @brief Sparse logical result of the one actual young-marking kernel.
-struct YoungState {
-  std::vector<int> survivors; ///< Ascending marked young ids.
-  std::vector<int> freed;     ///< Ascending unmarked young ids.
 };
-/// @brief Mark all seeds first, execute ordered LIFO young traversal and classify sparse ids.
-/// @param g Validated graph, unchanged during traversal.
-/// @param ids Ascending young ids.
-/// @param index Dense inverse young index, -1 for old objects.
-/// @param seeds Ordered valid young candidates, possibly duplicated.
-/// @param work Actual work receiving traversal/classification counts.
-/// @param trace Optional primitive recorder.
-/// @param cap Positive actual-record quota; zero disables quota.
-/// @return Owned sparse survivor/garbage lists; no age or graph mutation.
-/// @throws std::length_error Actual work or event quota overflows.
-YoungState young(
-    const ObjectGraph&      g,
-    const std::vector<int>& ids,
-    const std::vector<int>& index,
-    const std::vector<int>& seeds,
-    GenerationalWork&       work,
-    GenerationalTrace*      trace,
-    std::size_t             cap) {
-  std::vector<char> marked(ids.size(), 0);
-  std::vector<int>  stack;
-  for (int r : seeds) {
-    const auto position = static_cast<std::size_t>(index[r]);
-    event(trace, cap, "seed", r, r, !marked[position], stack.size());
-    if (!marked[position]) {
-      marked[position] = 1;
-      stack.push_back(r);
-      increment(work.seed_marks);
-      work.peak_young_stack = std::max(work.peak_young_stack, stack.size());
-      event(trace, cap, "mark", r, r, true, stack.size());
-    }
-  }
-  while (!stack.empty()) {
-    const int u = stack.back();
-    stack.pop_back();
-    increment(work.young_objects);
-    event(trace, cap, "visit", u, u, true, stack.size());
-    for (int c : g.refs[u]) {
-      increment(work.young_fields);
-      const bool fresh = index[c] >= 0 && !marked[static_cast<std::size_t>(index[c])];
-      event(trace, cap, "young_field", u, c, fresh, stack.size());
-      if (fresh) {
-        marked[static_cast<std::size_t>(index[c])] = 1;
-        stack.push_back(c);
-        work.peak_young_stack = std::max(work.peak_young_stack, stack.size());
-        event(trace, cap, "mark", c, c, true, stack.size());
-      }
-    }
-  }
-  YoungState out;
-  for (std::size_t k = 0; k < ids.size(); ++k) {
-    increment(work.classified_young);
-    const int id = ids[k];
-    if (marked[k]) {
-      out.survivors.push_back(id);
-      event(trace, cap, "promote", id, id, true, 0);
-    } else {
-      out.freed.push_back(id);
-      event(trace, cap, "free", id, id, false, 0);
-    }
-  }
-  return out;
+/// @brief Converts C work counts.  @param w C counts.  @return C++ counts.
+GenerationalWork work_of(const datamunge_algorithms_GenerationalWork& w) {
+  GenerationalWork o;
+  o.validation = {w.validation.rows, w.validation.references, w.validation.roots, w.validation.sizes};
+  o.ages_checked = w.ages_checked;
+  o.discovery_objects = w.discovery_objects;
+  o.root_checks = w.root_checks;
+  o.old_fields = w.old_fields;
+  o.remembered_fields = w.remembered_fields;
+  o.seed_candidates = w.seed_candidates;
+  o.seed_marks = w.seed_marks;
+  o.young_objects = w.young_objects;
+  o.young_fields = w.young_fields;
+  o.classified_young = w.classified_young;
+  o.dense_result_slots = w.dense_result_slots;
+  o.full_roots = w.full_roots;
+  o.full_objects = w.full_objects;
+  o.full_fields = w.full_fields;
+  o.full_result_slots = w.full_result_slots;
+  o.peak_young_stack = w.peak_young_stack;
+  return o;
 }
-/// @brief Execute the actual full comparison after prior complete validation.
-/// @param g Validated graph; same push-before-traverse order as reachable_from_roots.
-/// @param work Actual work receiving full traversal counts.
-/// @param trace Optional actual primitive recorder.
-/// @param cap Positive record quota; zero disables quota.
-/// @return Owned actual full-root mark vector.
-/// @throws std::length_error Actual work or record quota overflows.
-std::vector<char>
-full(const ObjectGraph& g, GenerationalWork& work, GenerationalTrace* trace, std::size_t cap) {
-  std::vector<char> marked(static_cast<std::size_t>(g.num_objects), 0);
-  std::vector<int>  stack;
-  for (int r : g.roots) {
-    increment(work.full_roots);
-    event(trace, cap, "full_root", r, r, !marked[r], stack.size());
-    if (!marked[r]) {
-      marked[r] = 1;
-      stack.push_back(r);
-      event(trace, cap, "full_mark", r, r, true, stack.size());
-    }
+/// @brief Runs the C collector, optionally capturing events.
+/// @param g Graph.  @param gen Ages.  @param events Receives events when non-null.  @param cap Event quota.
+/// @return The owned run.
+GenerationalRun run(const ObjectGraph& g, const std::vector<int>& gen, std::vector<GenerationalEvent>* events,
+                    std::size_t cap) {
+  const View v(g);
+  datamunge_algorithms_GenerationalRun r{};
+  datamunge_algorithms_GenerationalEvent* ev = nullptr;
+  std::size_t count = 0;
+  base::check(datamunge_algorithms_minor_gc_run(&v.graph, gen.data(), gen.size(), events ? &ev : nullptr,
+                                                events ? &count : nullptr, cap, &r));
+  struct Guard {
+    datamunge_algorithms_GenerationalRun* r;
+    datamunge_algorithms_GenerationalEvent* e;
+    ~Guard() { datamunge_algorithms_GenerationalRun_free(r); datamunge_free(e); }
+  } guard{&r, ev};
+  GenerationalRun out;
+  out.result.promoted.assign(r.promoted, r.promoted + r.num_objects);
+  out.result.young_freed.assign(r.young_freed, r.young_freed + r.young_freed_count);
+  out.result.remembered_set.assign(r.remembered_set, r.remembered_set + r.remembered_count);
+  out.result.minor_scanned = r.minor_scanned;
+  out.result.full_scanned = r.full_scanned;
+  out.full_reachable.assign(r.full_reachable, r.full_reachable + r.num_objects);
+  out.work = work_of(r.work);
+  if (events) {
+    events->reserve(count);
+    for (std::size_t i = 0; i < count; ++i)
+      events->push_back({datamunge_algorithms_generational_event_label(ev[i].kind), ev[i].object, ev[i].target,
+                         ev[i].accepted, ev[i].stack_size});
   }
-  while (!stack.empty()) {
-    const int u = stack.back();
-    stack.pop_back();
-    increment(work.full_objects);
-    event(trace, cap, "full_visit", u, u, true, stack.size());
-    for (int c : g.refs[u]) {
-      increment(work.full_fields);
-      event(trace, cap, "full_field", u, c, !marked[c], stack.size());
-      if (!marked[c]) {
-        marked[c] = 1;
-        stack.push_back(c);
-        event(trace, cap, "full_mark", c, c, true, stack.size());
-      }
-    }
-  }
-  return marked;
-}
-/// @brief Execute the shared legacy-compatible discovery/young/full analysis after validation.
-/// @param g Validated graph.
-/// @param gen Validated binary ages.
-/// @param work Completed validation work, extended by actual operations.
-/// @param trace Optional owned event recorder.
-/// @param cap Positive actual-record quota; zero disables quota.
-/// @return Owned legacy result and full marks from this execution.
-/// @throws std::length_error Actual work or event quota overflows.
-GenerationalRun run(
-    const ObjectGraph&      g,
-    const std::vector<int>& gen,
-    GenerationalWork        work,
-    GenerationalTrace*      trace = nullptr,
-    std::size_t             cap   = 0) {
-  GenerationalRun  out;
-  std::vector<int> ids, index;
-  tables(gen, ids, index);
-  const auto seeds = discover(g, index, work, out.result.remembered_set, trace, cap);
-  auto       state = young(g, ids, index, seeds, work, trace, cap);
-  out.result.promoted.assign(gen.size(), 0);
-  work.dense_result_slots = gen.size();
-  for (int id : state.survivors)
-    out.result.promoted[id] = 1;
-  out.result.young_freed   = std::move(state.freed);
-  out.result.minor_scanned = static_cast<int>(work.young_objects);
-  out.full_reachable       = full(g, work, trace, cap);
-  out.result.full_scanned  = 0;
-  for (char mark : out.full_reachable) {
-    increment(work.full_result_slots);
-    if (mark)
-      ++out.result.full_scanned;
-  }
-  out.work = work;
   return out;
 }
 } // namespace
@@ -263,55 +79,51 @@ GenerationalResult minor_gc(const ObjectGraph& g, const std::vector<int>& gen) {
   return minor_gc_run(g, gen).result;
 }
 GenerationalRun minor_gc_run(const ObjectGraph& g, const std::vector<int>& gen) {
-  return run(g, gen, validate(g, gen));
+  return run(g, gen, nullptr, 0);
 }
 GenerationalTrace
 minor_gc_trace(const ObjectGraph& g, const std::vector<int>& gen, std::size_t max_events) {
-  const auto        work = validate(g, gen);
   GenerationalTrace out;
-  out.graph       = g;
+  out.run = run(g, gen, &out.events, max_events);
+  out.graph = g;
   out.generations = gen;
-  out.run         = run(out.graph, out.generations, work, &out, max_events);
   return out;
 }
 GenerationalInput generational_chain_example(
     std::size_t old_count,
     std::size_t unreachable_young,
     std::size_t max_objects) {
-  if (!old_count)
-    throw std::invalid_argument("generational: old chain must be nonempty");
-  const auto limit = static_cast<std::size_t>(std::numeric_limits<int>::max());
-  if (old_count > limit - 2 || unreachable_young > limit - 2 - old_count)
-    throw std::length_error("generational: dense object id capacity");
-  const auto count = old_count + 2 + unreachable_young;
-  if ((max_objects && count > max_objects) || count > std::vector<int>{}.max_size() ||
-      count > std::vector<std::vector<int>>{}.max_size())
-    throw std::length_error("generational: complete object quota");
+  datamunge_algorithms_GenerationalInput c{};
+  base::check(datamunge_algorithms_generational_chain_example(old_count, unreachable_young, max_objects, &c));
+  struct Guard {
+    datamunge_algorithms_GenerationalInput* c;
+    ~Guard() { datamunge_algorithms_GenerationalInput_free(c); }
+  } guard{&c};
+  const auto n = static_cast<std::size_t>(c.num_objects);
   GenerationalInput out;
-  out.graph.num_objects = static_cast<int>(count);
-  out.graph.refs.resize(count);
-  out.generations.assign(count, 0);
-  for (std::size_t i = 0; i < old_count; ++i) {
-    out.generations[i] = 1;
-    out.graph.refs[i].push_back(static_cast<int>(i + 1 < old_count ? i + 1 : old_count + 1));
-  }
-  out.graph.roots = {0, static_cast<int>(old_count)};
+  out.graph.num_objects = c.num_objects;
+  out.graph.refs.resize(n);
+  for (std::size_t i = 0; i < n; ++i) out.graph.refs[i].assign(c.refs + c.ref_offsets[i], c.refs + c.ref_offsets[i + 1]);
+  out.graph.roots = {c.roots[0], c.roots[1]};
+  out.generations.assign(c.generations, c.generations + n);
   return out;
 }
 GenerationalHeap::GenerationalHeap(const ObjectGraph& graph, const std::vector<int>& generations) {
-  preparation_ = validate(graph, generations);
+  datamunge_algorithms_GenerationalPrepared p{};
+  {
+    const View v(graph);
+    base::check(datamunge_algorithms_generational_prepare(&v.graph, generations.data(), generations.size(), &p));
+  }
+  struct Guard {
+    datamunge_algorithms_GenerationalPrepared* p;
+    ~Guard() { datamunge_algorithms_GenerationalPrepared_free(p); }
+  } guard{&p};
+  preparation_ = work_of(p.work);
   graph_       = graph;
   generations_ = generations;
-  tables(generations_, young_ids_, young_index_);
-  for (int i = 0; i < graph_.num_objects; ++i) {
-    increment(preparation_.discovery_objects);
-    if (young_index_[i] < 0)
-      for (std::size_t k = 0; k < graph_.refs[i].size(); ++k) {
-        increment(preparation_.old_fields);
-        if (young_index_[graph_.refs[i][k]] >= 0)
-          slots_.emplace_hint(slots_.end(), i, k);
-      }
-  }
+  young_ids_.assign(p.young_ids, p.young_ids + p.young_count);
+  young_index_.assign(p.young_index, p.young_index + generations.size());
+  for (std::size_t i = 0; i < p.slot_count; ++i) slots_.emplace_hint(slots_.end(), p.slot_sources[i], p.slot_fields[i]);
 }
 bool GenerationalHeap::set_reference(int source, std::size_t field, int target) {
   if (source < 0 || source >= graph_.num_objects || target < 0 || target >= graph_.num_objects ||
@@ -327,23 +139,27 @@ bool GenerationalHeap::set_reference(int source, std::size_t field, int target) 
   return boundary;
 }
 YoungCollection GenerationalHeap::collect() const {
-  YoungCollection  out;
-  std::vector<int> seeds;
-  for (int r : graph_.roots) {
-    increment(out.work.root_checks);
-    if (young_index_[r] >= 0) {
-      seeds.push_back(r);
-      increment(out.work.seed_candidates);
-    }
-  }
+  std::vector<int> sources;
+  std::vector<std::size_t> fields;
+  sources.reserve(slots_.size());
+  fields.reserve(slots_.size());
   for (const auto& [source, field] : slots_) {
-    increment(out.work.remembered_fields);
-    seeds.push_back(graph_.refs[source][field]);
-    increment(out.work.seed_candidates);
+    sources.push_back(source);
+    fields.push_back(field);
   }
-  auto state    = young(graph_, young_ids_, young_index_, seeds, out.work, nullptr, 0);
-  out.survivors = std::move(state.survivors);
-  out.freed     = std::move(state.freed);
+  const View v(graph_);
+  datamunge_algorithms_YoungCollection c{};
+  base::check(datamunge_algorithms_generational_collect(&v.graph, young_ids_.data(), young_ids_.size(),
+                                                        young_index_.data(), sources.data(), fields.data(),
+                                                        sources.size(), &c));
+  struct Guard {
+    datamunge_algorithms_YoungCollection* c;
+    ~Guard() { datamunge_algorithms_YoungCollection_free(c); }
+  } guard{&c};
+  YoungCollection out;
+  out.survivors.assign(c.survivors, c.survivors + c.survivor_count);
+  out.freed.assign(c.freed, c.freed + c.freed_count);
+  out.work = work_of(c.work);
   return out;
 }
 std::vector<int> GenerationalHeap::remembered_sources() const {

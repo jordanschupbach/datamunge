@@ -8,7 +8,7 @@ SWIG-friendly facade for datamunge::stats::XGBoostClassifier — regularized, se
 }
 \section{Constructor}{
 
-\code{XGBoostClassifier$new(data, formula, n_trees = 100, learning_rate = 0.29999999999999999, max_depth = 6, lambda = 1.0, alpha = 0.0, gamma = 0.0, min_child_weight = 1.0, min_samples_leaf = 1, subsample = 1.0, colsample_bytree = 1.0, seed = 42)}
+\code{XGBoostClassifier$new(data, formula, n_trees = 100, learning_rate = 0.3, max_depth = 6, lambda = 1.0, alpha = 0.0, gamma = 0.0, min_child_weight = 1.0, min_samples_leaf = 1, subsample = 1.0, colsample_bytree = 1.0, seed = 42)}
 \itemize{
 \item \code{data} (\code{DataFrame})
 \item \code{formula} (\code{character})
@@ -52,6 +52,20 @@ Multinomial deviance on the training set after each boosting round (length n_tre
 \item \verb{$plot_classification(data, x_feature, y_feature)} -> \code{RPlot}
 \item \verb{$plot_decision_regions(x_feature, y_feature, grid_resolution = 60)} -> \code{RPlot}
 \item \verb{$plot_training_deviance()} -> \code{RPlot}
+\item \verb{$plot_diagnostics()} -> \code{RLayout}
+
+The model's standard diagnostic panel: the training confusion matrix and the
+model's other standard figures (see the core model's plot_diagnostics()).
+\itemize{
+\item Returns: The layout.
+}
+\item \verb{$plot_importance(top = 0)} -> \code{RPlot}
+
+Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+\itemize{
+\item \code{top}: Draw only the \code{top} most important predictors; 0 draws all.
+\item Returns: The plot.
+}
 }
 }
 

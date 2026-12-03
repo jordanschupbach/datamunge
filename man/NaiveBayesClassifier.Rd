@@ -8,7 +8,7 @@ SWIG-friendly facade for datamunge::stats::NaiveBayesClassifier — a Naive Baye
 }
 \section{Constructor}{
 
-\code{NaiveBayesClassifier$new(data, formula, laplace_smoothing = 1.0, var_smoothing = 1.0000000000000001E-9)}
+\code{NaiveBayesClassifier$new(data, formula, laplace_smoothing = 1.0, var_smoothing = 1e-09)}
 \itemize{
 \item \code{data} (\code{DataFrame})
 \item \code{formula} (\code{character})
@@ -38,6 +38,13 @@ SWIG-friendly facade for datamunge::stats::NaiveBayesClassifier — a Naive Baye
 \item \verb{$plot_decision_regions(x_feature, y_feature, grid_resolution = 60)} -> \code{RPlot}
 
 Background grid of predicted class regions; requires exactly two predictors, both numeric.
+\item \verb{$plot_diagnostics()} -> \code{RLayout}
+
+The model's standard diagnostic panel: the training confusion matrix and the
+model's other standard figures (see the core model's plot_diagnostics()).
+\itemize{
+\item Returns: The layout.
+}
 }
 }
 

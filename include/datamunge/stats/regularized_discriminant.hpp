@@ -4,6 +4,9 @@
 /// @brief Quadratic Gaussian classification with class covariance regularization.
 
 #include <datamunge/linalg/dense_matrix.hpp>
+#include <datamunge/stats/regularized_discriminant.h>
+
+#include <memory>
 
 #include <string>
 #include <vector>
@@ -93,19 +96,11 @@ private:
     /// @brief Storage initialized by the fitted-model factory.
     RegularizedDiscriminantFit() = default;
 
-    /// @brief Working factor and log normalizer for one class.
-    struct ClassFactor {
-        linalg::DenseMatrix<long double> lower; ///< Cholesky factor of the class correlation matrix.
-        std::vector<long double> deviations;    ///< Marginal standard deviations.
-        long double log_weight;                 ///< Log prior minus half the log covariance determinant.
-    };
-
     std::vector<std::string> classes_;              ///< Observed labels in sort order.
     std::vector<double> priors_;                   ///< Normalized prior probabilities.
     linalg::DenseMatrix<double> means_;             ///< Class means rounded to double precision.
-    linalg::DenseMatrix<long double> mean_offsets_; ///< Extra precision for deviations from the means.
     std::vector<linalg::DenseMatrix<double>> covariances_; ///< Fitted covariances in original units.
-    std::vector<ClassFactor> factors_;             ///< Cached factors used for prediction.
+    std::shared_ptr<const datamunge_stats_RegularizedDiscriminantFit> fit_; ///< C model used for prediction.
 
     friend RegularizedDiscriminantFit fit_regularized_discriminant(const linalg::DenseMatrix<double>&,
         const std::vector<std::string>&, const RegularizedDiscriminantOptions&);

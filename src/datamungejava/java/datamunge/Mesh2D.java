@@ -30,7 +30,7 @@ public class Mesh2D extends NativeObject {
     @SuppressWarnings("this-escape")
     public Mesh2D() {
         super(RAW);
-        Rosetta.construct(this, Mesh2D.class, false, 750);
+        Rosetta.construct(this, Mesh2D.class, false, 1020);
     }
 
     /**
@@ -41,7 +41,7 @@ public class Mesh2D extends NativeObject {
      * @return the result
      */
     public long numNodes() {
-        return Rosetta.asLong(Rosetta.call(746, this));
+        return Rosetta.asLong(Rosetta.call(1016, this));
     }
 
     /**
@@ -52,7 +52,7 @@ public class Mesh2D extends NativeObject {
      * @return the result
      */
     public long numTriangles() {
-        return Rosetta.asLong(Rosetta.call(747, this));
+        return Rosetta.asLong(Rosetta.call(1017, this));
     }
 
     /**
@@ -64,7 +64,7 @@ public class Mesh2D extends NativeObject {
      * @return the result
      */
     public Point2D nodeAt(long index) {
-        return Rosetta.asObject(Rosetta.call(748, this, index), Point2D.class);
+        return Rosetta.asObject(Rosetta.call(1018, this, index), Point2D.class);
     }
 
     /**
@@ -76,6 +76,6 @@ public class Mesh2D extends NativeObject {
      * @return the result
      */
     public Triangle triangleAt(long index) {
-        return Rosetta.asObject(Rosetta.call(749, this, index), Triangle.class);
+        return Rosetta.asObject(Rosetta.call(1019, this, index), Triangle.class);
     }
 }

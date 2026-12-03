@@ -1,6 +1,9 @@
 #pragma once
 /// @file histogram_equalization.hpp
 /// @brief Checked rectangular clamped-byte equalization with actual CDF/mapping/output histograms.
+#include <datamunge/algorithms/histogram_equalization.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -83,12 +86,8 @@ namespace equalization_detail {
 /// @return Exact rows*columns.
 /// @throws std::length_error On pixel overflow or complete row/pixel caps.
 inline std::size_t dimensions(std::size_t rows, std::size_t columns, EqualizationOptions options) {
-  if (columns && rows > std::numeric_limits<std::size_t>::max() / columns)
-    throw std::length_error("equalization pixel count overflow");
-  const auto pixels = rows * columns;
-  if ((options.max_rows && rows > options.max_rows) ||
-      (options.max_pixels && pixels > options.max_pixels))
-    throw std::length_error("equalization complete input limit");
+  std::size_t pixels = 0;
+  base::check(datamunge_algorithms_equalization_dimensions(rows, columns, {options.max_rows, options.max_pixels}, &pixels));
   return pixels;
 }
 /// @brief Validate all row widths and checked geometry before caps or allocation.
@@ -98,11 +97,14 @@ inline std::size_t dimensions(std::size_t rows, std::size_t columns, Equalizatio
 /// @throws std::invalid_argument On any ragged row, including a nonempty row after an empty first.
 /// @throws std::length_error On pixel overflow or complete row/pixel caps.
 inline std::size_t geometry(const EqualizationImage& image, EqualizationOptions options) {
-  const auto rows = image.size(), columns = rows ? image.front().size() : 0;
+  std::vector<std::size_t> sizes;
+  sizes.reserve(image.size());
   for (const auto& row : image)
-    if (row.size() != columns)
-      throw std::invalid_argument("equalization requires rectangular rows");
-  return dimensions(rows, columns, options);
+    sizes.push_back(row.size());
+  std::size_t pixels = 0;
+  base::check(datamunge_algorithms_equalization_geometry(sizes.data(), sizes.size(), {options.max_rows, options.max_pixels},
+                                                         &pixels));
+  return pixels;
 }
 /// @brief Produce one shared equalization and actual fixed-size diagnostics without replay.
 /// @param image Borrowed rectangular integer rows; validated here before caps/allocation.
@@ -112,52 +114,38 @@ inline std::size_t geometry(const EqualizationImage& image, EqualizationOptions 
 /// @throws std::length_error On geometry/policy/container size limits.
 /// @throws std::bad_alloc On output allocation failure.
 inline EqualizationTrace execute(const EqualizationImage& image, EqualizationOptions options) {
+  std::vector<const int*>  pointers;
+  std::vector<std::size_t> sizes;
+  pointers.reserve(image.size());
+  sizes.reserve(image.size());
+  for (const auto& row : image) {
+    pointers.push_back(row.data());
+    sizes.push_back(row.size());
+  }
+  datamunge_algorithms_EqualizationTrace c{};
+  base::check(datamunge_algorithms_histogram_equalize_trace(pointers.data(), sizes.data(), image.size(),
+                                                            {options.max_rows, options.max_pixels}, &c));
+  base::Handle<datamunge_algorithms_EqualizationTrace, datamunge_algorithms_EqualizationTrace_free> owned(&c);
   EqualizationTrace t;
-  t.pixels  = geometry(image, options);
-  t.rows    = image.size();
-  t.columns = t.rows ? image.front().size() : 0;
-  t.image.assign(t.rows, std::vector<int>(t.columns));
-  for (const auto& row : image)
-    for (int v : row) {
-      const int clamped = std::clamp(v, 0, 255);
-      ++t.histogram[clamped];
-      ++t.work.histogram_pixels;
-      t.work.clamped_pixels += clamped != v;
-    }
-  std::size_t running = 0;
-  bool        found   = false;
+  t.rows    = c.rows;
+  t.columns = c.columns;
+  t.pixels  = c.pixels;
+  t.image.reserve(c.rows);
+  for (std::size_t i = 0; i < c.rows; ++i)
+    t.image.emplace_back(c.image ? c.image + i * c.columns : nullptr, c.image ? c.image + (i + 1) * c.columns : nullptr);
   for (std::size_t v = 0; v < 256; ++v) {
-    running += t.histogram[v];
-    t.cdf[v] = running;
-    if (!found && running) {
-      t.cdf_min = running;
-      found     = true;
-    }
-    ++t.work.cdf_bins;
+    t.histogram[v]        = c.histogram[v];
+    t.cdf[v]              = c.cdf[v];
+    t.mapping[v]          = c.mapping[v];
+    t.output_histogram[v] = c.output_histogram[v];
   }
-  t.identity_mapping       = t.pixels == t.cdf_min;
-  const double denominator = static_cast<double>(t.pixels - t.cdf_min);
-  for (std::size_t v = 0; v < 256; ++v) {
-    if (denominator <= 0)
-      t.mapping[v] = static_cast<int>(v);
-    else {
-      double value =
-          (static_cast<double>(t.cdf[v]) - static_cast<double>(t.cdf_min)) / denominator * 255.0;
-      if (value < 0)
-        value = 0;
-      if (value > 255)
-        value = 255;
-      t.mapping[v] = static_cast<int>(value + .5);
-    }
-    ++t.work.mapping_bins;
-  }
-  for (std::size_t i = 0; i < t.rows; ++i)
-    for (std::size_t j = 0; j < t.columns; ++j) {
-      const int mapped = t.mapping[std::clamp(image[i][j], 0, 255)];
-      t.image[i][j]    = mapped;
-      ++t.output_histogram[mapped];
-      ++t.work.output_pixels;
-    }
+  t.cdf_min               = c.cdf_min;
+  t.identity_mapping      = c.identity_mapping != 0;
+  t.work.histogram_pixels = c.work.histogram_pixels;
+  t.work.clamped_pixels   = c.work.clamped_pixels;
+  t.work.cdf_bins         = c.work.cdf_bins;
+  t.work.mapping_bins     = c.work.mapping_bins;
+  t.work.output_pixels    = c.work.output_pixels;
   return t;
 }
 } // namespace equalization_detail

@@ -36,7 +36,7 @@ public class SGDOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public SGDOptions() {
         super(RAW);
-        Rosetta.construct(this, SGDOptions.class, false, 1807);
+        Rosetta.construct(this, SGDOptions.class, false, 2143);
     }
 
     /**
@@ -45,7 +45,7 @@ public class SGDOptions extends NativeObject {
      * @return the value of the C++ field {@code step_size}
      */
     public double getStepSize() {
-        return Rosetta.asDouble(Rosetta.call(1795, this));
+        return Rosetta.asDouble(Rosetta.call(2131, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class SGDOptions extends NativeObject {
      * @param value the new value
      */
     public void setStepSize(double value) {
-        Rosetta.call(1796, this, value);
+        Rosetta.call(2132, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class SGDOptions extends NativeObject {
      * @return the value of the C++ field {@code max_epochs}
      */
     public long getMaxEpochs() {
-        return Rosetta.asLong(Rosetta.call(1797, this));
+        return Rosetta.asLong(Rosetta.call(2133, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class SGDOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxEpochs(long value) {
-        Rosetta.call(1798, this, value);
+        Rosetta.call(2134, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class SGDOptions extends NativeObject {
      * @return the value of the C++ field {@code batch_size}
      */
     public long getBatchSize() {
-        return Rosetta.asLong(Rosetta.call(1799, this));
+        return Rosetta.asLong(Rosetta.call(2135, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class SGDOptions extends NativeObject {
      * @param value the new value
      */
     public void setBatchSize(long value) {
-        Rosetta.call(1800, this, value);
+        Rosetta.call(2136, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class SGDOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1801, this));
+        return Rosetta.asDouble(Rosetta.call(2137, this));
     }
 
     /**
@@ -108,7 +108,7 @@ public class SGDOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1802, this, value);
+        Rosetta.call(2138, this, value);
     }
 
     /**
@@ -117,7 +117,7 @@ public class SGDOptions extends NativeObject {
      * @return the value of the C++ field {@code shuffle}
      */
     public boolean getShuffle() {
-        return Rosetta.asBoolean(Rosetta.call(1803, this));
+        return Rosetta.asBoolean(Rosetta.call(2139, this));
     }
 
     /**
@@ -126,7 +126,7 @@ public class SGDOptions extends NativeObject {
      * @param value the new value
      */
     public void setShuffle(boolean value) {
-        Rosetta.call(1804, this, value);
+        Rosetta.call(2140, this, value);
     }
 
     /**
@@ -135,7 +135,7 @@ public class SGDOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1805, this));
+        return Rosetta.asLong(Rosetta.call(2141, this));
     }
 
     /**
@@ -144,6 +144,6 @@ public class SGDOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1806, this, value);
+        Rosetta.call(2142, this, value);
     }
 }

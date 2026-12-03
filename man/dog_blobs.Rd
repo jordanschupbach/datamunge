@@ -4,7 +4,7 @@
 \alias{dog_blobs}
 \title{Difference-of-Gaussians blob detection (the detector SIFT keypoints are built on, without the orientation/descriptor stages): builds \code{num_scales} + 1 Gaussian- blurred copies of \code{img} at geometrically-spaced sigma_i = \code{sigma0} * 2^(i / num_scales), subtracts consecutive pairs to get \code{num_scales} DoG images, then keeps every point that is a strict extremum (min or max) among its 26 neighbors in the resulting (x, y, scale) volume -- 8 in its own DoG layer plus 9 in each adjacent layer -- and whose |response| exceeds \code{threshold}.}
 \usage{
-dog_blobs(img, num_scales = 4, sigma0 = 1.6000000000000001, threshold = 3.0)
+dog_blobs(img, num_scales = 4, sigma0 = 1.6, threshold = 3.0)
 }
 \arguments{
 \item{img}{\code{Image}}

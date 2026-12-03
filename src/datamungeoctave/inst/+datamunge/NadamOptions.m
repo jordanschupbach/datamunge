@@ -37,43 +37,43 @@ classdef NadamOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1652, false, varargin{:});
+      __datamunge__(-2, obj, 2007, false, varargin{:});
     end
     function v = get.step_size (obj)
-      v = __datamunge__(1640, obj);
+      v = __datamunge__(1995, obj);
     end
     function set.step_size (obj, v)
-      __datamunge__(1641, obj, v);
+      __datamunge__(1996, obj, v);
     end
     function v = get.beta1 (obj)
-      v = __datamunge__(1642, obj);
+      v = __datamunge__(1997, obj);
     end
     function set.beta1 (obj, v)
-      __datamunge__(1643, obj, v);
+      __datamunge__(1998, obj, v);
     end
     function v = get.beta2 (obj)
-      v = __datamunge__(1644, obj);
+      v = __datamunge__(1999, obj);
     end
     function set.beta2 (obj, v)
-      __datamunge__(1645, obj, v);
+      __datamunge__(2000, obj, v);
     end
     function v = get.epsilon (obj)
-      v = __datamunge__(1646, obj);
+      v = __datamunge__(2001, obj);
     end
     function set.epsilon (obj, v)
-      __datamunge__(1647, obj, v);
+      __datamunge__(2002, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1648, obj);
+      v = __datamunge__(2003, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1649, obj, v);
+      __datamunge__(2004, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1650, obj);
+      v = __datamunge__(2005, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1651, obj, v);
+      __datamunge__(2006, obj, v);
     end
   end
 end

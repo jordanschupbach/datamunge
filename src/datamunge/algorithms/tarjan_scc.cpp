@@ -1,100 +1,42 @@
 /// @file tarjan_scc.cpp
-/// @brief Actual checked explicit-stack Tarjan producer and low-link state capture.
-#include <algorithm>
+/// @brief C++ wrapper over the C explicit-stack Tarjan traversal (tarjan_scc.h).
+#include <datamunge/algorithms/tarjan_scc.h>
 #include <datamunge/algorithms/tarjan_scc.hpp>
-#include <limits>
-#include <stdexcept>
-#include <utility>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Private graph validation and invocation kernel.
 namespace {
-/// @brief Validate the complete directed graph and execute actual low-link traversal.
+/// @brief Run the C kernel on row views and convert its owned result.
 TarjanSCCRun
 execute(int n, const std::vector<std::vector<int>>& adj, const TarjanSCCOptions& o, bool capture) {
-  if (n < 0 || adj.size() != std::size_t(n))
-    throw std::invalid_argument("Tarjan SCC rows");
-  if (o.max_vertices && std::size_t(n) > o.max_vertices)
-    throw std::length_error("Tarjan SCC vertices");
-  std::size_t edges = 0;
-  for (const auto& row : adj) {
-    if (row.size() > std::numeric_limits<std::size_t>::max() - edges)
-      throw std::length_error("Tarjan SCC edge capacity");
-    edges += row.size();
-    for (int v : row)
-      if (v < 0 || v >= n)
-        throw std::invalid_argument("Tarjan SCC neighbor");
+  std::vector<const int*>  rows(adj.size());
+  std::vector<std::size_t> sizes(adj.size());
+  for (std::size_t i = 0; i < adj.size(); ++i) {
+    rows[i]  = adj[i].data();
+    sizes[i] = adj[i].size();
   }
-  if (o.max_edges && edges > o.max_edges)
-    throw std::length_error("Tarjan SCC edges");
+  const datamunge_algorithms_TarjanSCCAdjacency view{rows.data(), sizes.data(), adj.size()};
+  const datamunge_algorithms_TarjanSCCOptions   co{o.max_vertices, o.max_edges, o.max_records};
+  datamunge_algorithms_TarjanSCCRun             c{};
+  base::check(capture ? datamunge_algorithms_tarjan_scc_trace(n, view, &co, &c)
+                      : datamunge_algorithms_tarjan_scc_run(n, view, &co, &c));
+  struct Guard {
+    datamunge_algorithms_TarjanSCCRun* p;
+    ~Guard() { datamunge_algorithms_TarjanSCCRun_free(p); }
+  } guard{&c};
   TarjanSCCRun r;
-  r.discovery.assign(n, -1);
-  r.low.assign(n, 0);
-  r.components.assign(n, -1);
-  std::vector<char> onstack(n);
-  std::vector<int>  stack;
-  int               timer = 0, component = 0;
-  /// @brief Capture actual current vertex state after one real event.
-  auto record = [&](const char* action, int u, int other = -1) {
-    if (!capture)
-      return;
-    if (o.max_records && r.steps.size() >= o.max_records)
-      throw std::length_error("Tarjan SCC history");
-    r.steps.push_back({action, u, other, r.discovery[u], r.low[u], r.components[u], stack.size()});
-  };
-  /// @brief Assign the actual next discovery number and push one active vertex.
-  auto discover = [&](int u) {
-    r.discovery[u] = r.low[u] = timer++;
-    ++r.discoveries;
-    stack.push_back(u);
-    onstack[u] = 1;
-    record("discover", u);
-  };
-  for (int root = 0; root < n; ++root) {
-    if (r.discovery[root] != -1)
-      continue;
-    std::vector<std::pair<int, std::size_t>> call{{root, 0}};
-    discover(root);
-    r.peak_frames = std::max(r.peak_frames, call.size());
-    while (!call.empty()) {
-      int   u = call.back().first;
-      auto& i = call.back().second;
-      if (i < adj[u].size()) {
-        int v = adj[u][i++];
-        ++r.edge_visits;
-        record("edge", u, v);
-        if (r.discovery[v] == -1) {
-          discover(v);
-          call.push_back({v, 0});
-          r.peak_frames = std::max(r.peak_frames, call.size());
-        } else if (onstack[v]) {
-          r.low[u] = std::min(r.low[u], r.discovery[v]);
-          ++r.active_edge_updates;
-          record("back-edge", u, v);
-        }
-      } else {
-        if (r.low[u] == r.discovery[u]) {
-          while (true) {
-            int w = stack.back();
-            stack.pop_back();
-            onstack[w]      = 0;
-            r.components[w] = component;
-            record("pop", w);
-            if (w == u)
-              break;
-          }
-          ++component;
-          ++r.component_count;
-        }
-        record("finish", u);
-        call.pop_back();
-        if (!call.empty()) {
-          int parent    = call.back().first;
-          r.low[parent] = std::min(r.low[parent], r.low[u]);
-          ++r.child_propagations;
-          record("propagate", parent, u);
-        }
-      }
-    }
+  r.components.assign(c.components, c.components + c.vertex_count);
+  r.discovery.assign(c.discovery, c.discovery + c.vertex_count);
+  r.low.assign(c.low, c.low + c.vertex_count);
+  r.component_count     = c.component_count;
+  r.discoveries         = c.discoveries;
+  r.edge_visits         = c.edge_visits;
+  r.active_edge_updates = c.active_edge_updates;
+  r.child_propagations  = c.child_propagations;
+  r.peak_frames         = c.peak_frames;
+  r.steps.reserve(c.step_count);
+  for (std::size_t k = 0; k < c.step_count; ++k) {
+    const auto& s = c.steps[k];
+    r.steps.push_back({s.action, s.vertex, s.other, s.discovery, s.low, s.component, s.active});
   }
   return r;
 }

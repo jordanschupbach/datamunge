@@ -25,7 +25,7 @@ public class BoundingBox extends NativeObject {
     @SuppressWarnings("this-escape")
     public BoundingBox() {
         super(RAW);
-        Rosetta.construct(this, BoundingBox.class, false, 841);
+        Rosetta.construct(this, BoundingBox.class, false, 1116);
     }
 
     /**
@@ -34,7 +34,7 @@ public class BoundingBox extends NativeObject {
      * @return the value of the C++ field {@code min}
      */
     public Point2D getMin() {
-        return Rosetta.asObject(Rosetta.call(837, this), Point2D.class);
+        return Rosetta.asObject(Rosetta.call(1112, this), Point2D.class);
     }
 
     /**
@@ -43,7 +43,7 @@ public class BoundingBox extends NativeObject {
      * @param value the new value
      */
     public void setMin(Point2D value) {
-        Rosetta.call(838, this, value);
+        Rosetta.call(1113, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class BoundingBox extends NativeObject {
      * @return the value of the C++ field {@code max}
      */
     public Point2D getMax() {
-        return Rosetta.asObject(Rosetta.call(839, this), Point2D.class);
+        return Rosetta.asObject(Rosetta.call(1114, this), Point2D.class);
     }
 
     /**
@@ -61,6 +61,6 @@ public class BoundingBox extends NativeObject {
      * @param value the new value
      */
     public void setMax(Point2D value) {
-        Rosetta.call(840, this, value);
+        Rosetta.call(1115, this, value);
     }
 }

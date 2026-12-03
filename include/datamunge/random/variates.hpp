@@ -5,6 +5,8 @@
 
 #include <datamunge/random/random.hpp>
 
+#include <cstddef>
+
 namespace datamunge::random {
 
 /// @brief Draws a gamma variate with the given shape and scale (Marsaglia–Tsang).
@@ -36,5 +38,25 @@ namespace datamunge::random {
 /// @endcode
 /// @see gamma_variate()
 [[nodiscard]] double chi_squared_variate(RandomGenerator& rng, double df);
+
+/// @brief Draws a binomial(trials, probability) count, exactly for every trial count.
+///
+/// Knuth's beta splitting halves the trials through Beta order-statistic draws until at most
+/// 64 remain, then counts successes by geometric gaps. Equal engine states give equal draws on
+/// every platform (unlike std::binomial_distribution).
+/// @param rng Random generator.
+/// @param trials Number of trials.
+/// @param probability Success probability in [0, 1].
+/// @return Number of successes in [0, trials].
+/// @throws std::invalid_argument If probability is outside [0, 1].
+/// @par Example
+/// @code
+/// dm::random::SplitMix64 rng(3);
+/// std::println("{}", dm::random::binomial_variate(rng, 10, 1.0)); // 10
+/// @endcode
+/// @par References
+/// - D. E. Knuth (1997). The Art of Computer Programming, Vol. 2, 3rd ed., section 3.4.1.
+/// @see gamma_variate()
+[[nodiscard]] std::size_t binomial_variate(RandomGenerator& rng, std::size_t trials, double probability);
 
 } // namespace datamunge::random

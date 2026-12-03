@@ -30,7 +30,7 @@ public class ArtificialBeeColony extends NativeObject {
     @SuppressWarnings("this-escape")
     public ArtificialBeeColony() {
         super(RAW);
-        Rosetta.construct(this, ArtificialBeeColony.class, false, 1286);
+        Rosetta.construct(this, ArtificialBeeColony.class, false, 1594);
     }
 
     /**
@@ -43,7 +43,7 @@ public class ArtificialBeeColony extends NativeObject {
     @SuppressWarnings("this-escape")
     public ArtificialBeeColony(ArtificialBeeColonyOptions options) {
         super(RAW);
-        Rosetta.construct(this, ArtificialBeeColony.class, false, 1286, options);
+        Rosetta.construct(this, ArtificialBeeColony.class, false, 1594, options);
     }
 
     /**
@@ -60,7 +60,7 @@ public class ArtificialBeeColony extends NativeObject {
      * @return the result
      */
     public double optimize(ArbitraryFunction function, Ref<double[]> coordinates, double[] lowerBound, double[] upperBound) {
-        final Object rosettaResult = Rosetta.call(1284, this, function, coordinates, lowerBound, upperBound);
+        final Object rosettaResult = Rosetta.call(1592, this, function, coordinates, lowerBound, upperBound);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -73,6 +73,6 @@ public class ArtificialBeeColony extends NativeObject {
      * @return The stored options.
      */
     public ArtificialBeeColonyOptions options() {
-        return Rosetta.asObject(Rosetta.call(1285, this), ArtificialBeeColonyOptions.class);
+        return Rosetta.asObject(Rosetta.call(1593, this), ArtificialBeeColonyOptions.class);
     }
 }

@@ -58,7 +58,7 @@ public class AugmentedLagrangian extends NativeObject {
     @SuppressWarnings("this-escape")
     public AugmentedLagrangian() {
         super(RAW);
-        Rosetta.construct(this, AugmentedLagrangian.class, false, 1300);
+        Rosetta.construct(this, AugmentedLagrangian.class, false, 1608);
     }
 
     /**
@@ -79,7 +79,7 @@ public class AugmentedLagrangian extends NativeObject {
     @SuppressWarnings("this-escape")
     public AugmentedLagrangian(AugmentedLagrangianOptions options) {
         super(RAW);
-        Rosetta.construct(this, AugmentedLagrangian.class, false, 1300, options);
+        Rosetta.construct(this, AugmentedLagrangian.class, false, 1608, options);
     }
 
     /**
@@ -107,7 +107,7 @@ public class AugmentedLagrangian extends NativeObject {
      * @see AugmentedLagrangianOptions
      */
     public double optimize(EqualityConstrainedFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1298, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(1606, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -120,6 +120,6 @@ public class AugmentedLagrangian extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public AugmentedLagrangianOptions options() {
-        return Rosetta.asObject(Rosetta.call(1299, this), AugmentedLagrangianOptions.class);
+        return Rosetta.asObject(Rosetta.call(1607, this), AugmentedLagrangianOptions.class);
     }
 }

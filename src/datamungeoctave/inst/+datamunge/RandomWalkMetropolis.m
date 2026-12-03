@@ -26,7 +26,7 @@ classdef RandomWalkMetropolis < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 510, false, varargin{:});
+      __datamunge__(-2, obj, 780, false, varargin{:});
     end
     function r = sample (obj, log_posterior, initial_params)
       % sample  Runs warmup (adapting the step size, and optionally the proposal covariance), then num_samples draws.
@@ -41,7 +41,7 @@ classdef RandomWalkMetropolis < datamunge.NativeObject
       %     r  datamunge.RWMResult: Draws, acceptance rate, final step size and learned covariance.
       %
       %   C++: RWMResult datamunge::bayes::RandomWalkMetropolis::sample(optim::ArbitraryFunction & log_posterior, const std::vector<double> & initial_params) const
-      r = __datamunge__(508, obj, log_posterior, initial_params);
+      r = __datamunge__(778, obj, log_posterior, initial_params);
     end
     function r = options (obj)
       % options  The options this RandomWalkMetropolis was configured with.
@@ -52,7 +52,7 @@ classdef RandomWalkMetropolis < datamunge.NativeObject
       %     r  datamunge.RWMOptions: The stored options.
       %
       %   C++: const RWMOptions & datamunge::bayes::RandomWalkMetropolis::options() const
-      r = __datamunge__(509, obj);
+      r = __datamunge__(779, obj);
     end
   end
 end

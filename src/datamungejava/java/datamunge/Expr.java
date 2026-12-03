@@ -29,7 +29,7 @@ public class Expr extends NativeObject {
     @SuppressWarnings("this-escape")
     public Expr() {
         super(RAW);
-        Rosetta.construct(this, Expr.class, false, 264);
+        Rosetta.construct(this, Expr.class, false, 285);
     }
 
     /**
@@ -57,7 +57,7 @@ public class Expr extends NativeObject {
     @SuppressWarnings("this-escape")
     public Expr(double value) {
         super(RAW);
-        Rosetta.construct(this, Expr.class, false, 264, value);
+        Rosetta.construct(this, Expr.class, false, 285, value);
     }
 
     /**
@@ -69,7 +69,7 @@ public class Expr extends NativeObject {
      * @return the result
      */
     public static Expr constant(double value) {
-        return Rosetta.asObject(Rosetta.call(246, value), Expr.class);
+        return Rosetta.asObject(Rosetta.call(267, value), Expr.class);
     }
 
     /**
@@ -81,7 +81,7 @@ public class Expr extends NativeObject {
      * @return the result
      */
     public static Expr variable(String name) {
-        return Rosetta.asObject(Rosetta.call(247, name), Expr.class);
+        return Rosetta.asObject(Rosetta.call(268, name), Expr.class);
     }
 
     /**
@@ -93,7 +93,7 @@ public class Expr extends NativeObject {
      * @return the result
      */
     public Expr add(Expr other) {
-        return Rosetta.asObject(Rosetta.call(248, this, other), Expr.class);
+        return Rosetta.asObject(Rosetta.call(269, this, other), Expr.class);
     }
 
     /**
@@ -105,7 +105,7 @@ public class Expr extends NativeObject {
      * @return the result
      */
     public Expr subtract(Expr other) {
-        return Rosetta.asObject(Rosetta.call(249, this, other), Expr.class);
+        return Rosetta.asObject(Rosetta.call(270, this, other), Expr.class);
     }
 
     /**
@@ -117,7 +117,7 @@ public class Expr extends NativeObject {
      * @return the result
      */
     public Expr multiply(Expr other) {
-        return Rosetta.asObject(Rosetta.call(250, this, other), Expr.class);
+        return Rosetta.asObject(Rosetta.call(271, this, other), Expr.class);
     }
 
     /**
@@ -129,7 +129,7 @@ public class Expr extends NativeObject {
      * @return the result
      */
     public Expr divide(Expr other) {
-        return Rosetta.asObject(Rosetta.call(251, this, other), Expr.class);
+        return Rosetta.asObject(Rosetta.call(272, this, other), Expr.class);
     }
 
     /**
@@ -141,7 +141,7 @@ public class Expr extends NativeObject {
      * @return the result
      */
     public Expr power(Expr exponent) {
-        return Rosetta.asObject(Rosetta.call(252, this, exponent), Expr.class);
+        return Rosetta.asObject(Rosetta.call(273, this, exponent), Expr.class);
     }
 
     /**
@@ -152,7 +152,7 @@ public class Expr extends NativeObject {
      * @return the result
      */
     public Expr negate() {
-        return Rosetta.asObject(Rosetta.call(253, this), Expr.class);
+        return Rosetta.asObject(Rosetta.call(274, this), Expr.class);
     }
 
     /**
@@ -163,7 +163,7 @@ public class Expr extends NativeObject {
      * @return the result
      */
     public Expr sin() {
-        return Rosetta.asObject(Rosetta.call(254, this), Expr.class);
+        return Rosetta.asObject(Rosetta.call(275, this), Expr.class);
     }
 
     /**
@@ -174,7 +174,7 @@ public class Expr extends NativeObject {
      * @return the result
      */
     public Expr cos() {
-        return Rosetta.asObject(Rosetta.call(255, this), Expr.class);
+        return Rosetta.asObject(Rosetta.call(276, this), Expr.class);
     }
 
     /**
@@ -185,7 +185,7 @@ public class Expr extends NativeObject {
      * @return the result
      */
     public Expr exp() {
-        return Rosetta.asObject(Rosetta.call(256, this), Expr.class);
+        return Rosetta.asObject(Rosetta.call(277, this), Expr.class);
     }
 
     /**
@@ -196,7 +196,7 @@ public class Expr extends NativeObject {
      * @return the result
      */
     public Expr log() {
-        return Rosetta.asObject(Rosetta.call(257, this), Expr.class);
+        return Rosetta.asObject(Rosetta.call(278, this), Expr.class);
     }
 
     /**
@@ -210,7 +210,7 @@ public class Expr extends NativeObject {
      * @throws NativeError.InvalidArgument if the expression contains {@code base ^ exponent} where {@code exponent} is not a constant (only the constant-exponent power rule is supported). (C++ {@code std::invalid_argument})
      */
     public Expr differentiate(String var) {
-        return Rosetta.asObject(Rosetta.call(258, this, var), Expr.class);
+        return Rosetta.asObject(Rosetta.call(279, this, var), Expr.class);
     }
 
     /**
@@ -236,7 +236,7 @@ public class Expr extends NativeObject {
      * @throws NativeError.InvalidArgument when no rule above applies. (C++ {@code std::invalid_argument})
      */
     public Expr integrate(String var) {
-        return Rosetta.asObject(Rosetta.call(259, this, var), Expr.class);
+        return Rosetta.asObject(Rosetta.call(280, this, var), Expr.class);
     }
 
     /**
@@ -249,7 +249,7 @@ public class Expr extends NativeObject {
      * @return the result
      */
     public Expr simplify() {
-        return Rosetta.asObject(Rosetta.call(260, this), Expr.class);
+        return Rosetta.asObject(Rosetta.call(281, this), Expr.class);
     }
 
     /**
@@ -264,7 +264,7 @@ public class Expr extends NativeObject {
      * @throws NativeError.InvalidArgument if names/values sizes disagree or a variable in the expression has no binding. (C++ {@code std::invalid_argument})
      */
     public double evaluate(List<String> names, double[] values) {
-        return Rosetta.asDouble(Rosetta.call(261, this, names, values));
+        return Rosetta.asDouble(Rosetta.call(282, this, names, values));
     }
 
     /**
@@ -276,7 +276,7 @@ public class Expr extends NativeObject {
      */
     @Override
     public String toString() {
-        return Rosetta.asString(Rosetta.call(262, this));
+        return Rosetta.asString(Rosetta.call(283, this));
     }
 
     /**
@@ -289,7 +289,7 @@ public class Expr extends NativeObject {
      * @return the result
      */
     public String toTex() {
-        return Rosetta.asString(Rosetta.call(263, this));
+        return Rosetta.asString(Rosetta.call(284, this));
     }
 
     /**
@@ -301,6 +301,6 @@ public class Expr extends NativeObject {
      * @return the result
      */
     public String toTex(int precision) {
-        return Rosetta.asString(Rosetta.call(263, this, precision));
+        return Rosetta.asString(Rosetta.call(284, this, precision));
     }
 }

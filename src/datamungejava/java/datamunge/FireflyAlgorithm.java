@@ -30,7 +30,7 @@ public class FireflyAlgorithm extends NativeObject {
     @SuppressWarnings("this-escape")
     public FireflyAlgorithm() {
         super(RAW);
-        Rosetta.construct(this, FireflyAlgorithm.class, false, 1487);
+        Rosetta.construct(this, FireflyAlgorithm.class, false, 1795);
     }
 
     /**
@@ -43,7 +43,7 @@ public class FireflyAlgorithm extends NativeObject {
     @SuppressWarnings("this-escape")
     public FireflyAlgorithm(FireflyAlgorithmOptions options) {
         super(RAW);
-        Rosetta.construct(this, FireflyAlgorithm.class, false, 1487, options);
+        Rosetta.construct(this, FireflyAlgorithm.class, false, 1795, options);
     }
 
     /**
@@ -60,7 +60,7 @@ public class FireflyAlgorithm extends NativeObject {
      * @return the result
      */
     public double optimize(ArbitraryFunction function, Ref<double[]> coordinates, double[] lowerBound, double[] upperBound) {
-        final Object rosettaResult = Rosetta.call(1485, this, function, coordinates, lowerBound, upperBound);
+        final Object rosettaResult = Rosetta.call(1793, this, function, coordinates, lowerBound, upperBound);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -73,6 +73,6 @@ public class FireflyAlgorithm extends NativeObject {
      * @return The stored options.
      */
     public FireflyAlgorithmOptions options() {
-        return Rosetta.asObject(Rosetta.call(1486, this), FireflyAlgorithmOptions.class);
+        return Rosetta.asObject(Rosetta.call(1794, this), FireflyAlgorithmOptions.class);
     }
 }

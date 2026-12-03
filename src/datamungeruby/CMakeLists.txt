@@ -8,14 +8,25 @@ project(
 
 include(GNUInstallDirs)
 
-find_package(datamunge CONFIG REQUIRED)
+# The datamunge core, installed (default) or built from source and linked statically
+# (DATAMUNGE_USE_SYSTEM_LIB=OFF); a staged package carries the module in cmake/.
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/cmake/DatamungeBindingCore.cmake")
+  include("${CMAKE_CURRENT_LIST_DIR}/cmake/DatamungeBindingCore.cmake")
+else()
+  include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/DatamungeBindingCore.cmake")
+endif()
 find_package(Ruby 3.1 REQUIRED)
 
 # The sources come from Rosetta (just prebuild-ruby, scripts/prebuild_bindings.py ruby):
 # src/datamunge_ruby_wrap*.cpp (the native extension) and lib/datamunge.rb beside this file, which
 # require_relative's the extension (datamunge/datamunge.<DLEXT>) and carries the YARD documentation,
 # generated from rosetta/bindings.hpp and rosetta/policy.json.
-get_filename_component(DATAMUNGE_SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/.." REALPATH)
+# A staged package (scripts/stage_package.py) carries the generated parts in native/.
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/native")
+  set(DATAMUNGE_SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/native")
+else()
+  get_filename_component(DATAMUNGE_SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/.." REALPATH)
+endif()
 file(GLOB GENERATED_SOURCES CONFIGURE_DEPENDS "${DATAMUNGE_SRC_DIR}/datamunge_ruby_wrap*.cpp")
 if(NOT GENERATED_SOURCES OR NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/lib/datamunge.rb")
   message(

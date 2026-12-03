@@ -58,7 +58,7 @@ public class AdaGrad extends NativeObject {
     @SuppressWarnings("this-escape")
     public AdaGrad() {
         super(RAW);
-        Rosetta.construct(this, AdaGrad.class, false, 1244);
+        Rosetta.construct(this, AdaGrad.class, false, 1552);
     }
 
     /**
@@ -79,7 +79,7 @@ public class AdaGrad extends NativeObject {
     @SuppressWarnings("this-escape")
     public AdaGrad(AdaGradOptions options) {
         super(RAW);
-        Rosetta.construct(this, AdaGrad.class, false, 1244, options);
+        Rosetta.construct(this, AdaGrad.class, false, 1552, options);
     }
 
     /**
@@ -107,7 +107,7 @@ public class AdaGrad extends NativeObject {
      * @see AdaGradOptions
      */
     public double optimize(DifferentiableFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1242, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(1550, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -120,6 +120,6 @@ public class AdaGrad extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public AdaGradOptions options() {
-        return Rosetta.asObject(Rosetta.call(1243, this), AdaGradOptions.class);
+        return Rosetta.asObject(Rosetta.call(1551, this), AdaGradOptions.class);
     }
 }

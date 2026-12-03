@@ -4,6 +4,7 @@
 /// @brief Cholesky factorization \f$A=LL^\top\f$ of a symmetric positive definite matrix.
 
 #include <datamunge/linalg/dense_matrix.hpp>
+#include <datamunge/linalg/decompositions_detail.hpp>
 
 #include <cmath>
 #include <stdexcept>
@@ -34,6 +35,12 @@ struct CholeskyDecomposition {
     /// @throws std::runtime_error     If the factorization failed (`ok == false`).
     /// @throws std::invalid_argument  If `b.size() != n`.
     std::vector<T> solve(const std::vector<T>& b) const {
+        if constexpr (decomp_detail::has_c<T>) {
+            using K = decomp_detail::C<T>;
+            std::vector<T> x(L.rows());
+            base::check(K::cholesky_solve(decomp_detail::cview(L), ok, decomp_detail::cview(b), decomp_detail::view(x)));
+            return x;
+        }
         if (!ok)
             throw std::runtime_error(
                 "CholeskyDecomposition::solve: matrix was not SPD");
@@ -68,6 +75,12 @@ struct CholeskyDecomposition {
     /// @return The n x r solution.
     /// @throws std::invalid_argument  If `B.rows() != n`.
     DenseMatrix<T> solve(const DenseMatrix<T>& B) const {
+        if constexpr (decomp_detail::has_c<T>) {
+            using K = decomp_detail::C<T>;
+            DenseMatrix<T> X(L.rows(), B.cols());
+            base::check(K::cholesky_solve_matrix(decomp_detail::cview(L), ok, decomp_detail::cview(B), decomp_detail::view(X)));
+            return X;
+        }
         const std::size_t n   = L.rows();
         const std::size_t rhs = B.cols();
         if (B.rows() != n)
@@ -86,6 +99,10 @@ struct CholeskyDecomposition {
     /// @brief The determinant \f$\det A=\prod_i L_{ii}^2\f$.
     /// @return det(A), or 0 if the factorization failed.
     T det() const {
+        if constexpr (decomp_detail::has_c<T>) {
+            using K = decomp_detail::C<T>;
+            return K::cholesky_det(decomp_detail::cview(L), ok);
+        }
         if (!ok) return T{};
         const std::size_t n = L.rows();
         T d = T{1};
@@ -117,6 +134,15 @@ struct CholeskyDecomposition {
 /// @see CholeskyDecomposition, lu()
 template <typename T>
 CholeskyDecomposition<T> cholesky(const DenseMatrix<T>& A) {
+    if constexpr (decomp_detail::has_c<T>) {
+        using K = decomp_detail::C<T>;
+        CholeskyDecomposition<T> dec;
+        dec.L  = DenseMatrix<T>(A.rows(), A.rows(), T{});
+        int ok = 0;
+        base::check(K::cholesky(decomp_detail::cview(A), decomp_detail::view(dec.L), &ok));
+        dec.ok = ok != 0;
+        return dec;
+    }
     const std::size_t n = A.rows();
     if (A.cols() != n)
         throw std::invalid_argument("cholesky: matrix must be square");

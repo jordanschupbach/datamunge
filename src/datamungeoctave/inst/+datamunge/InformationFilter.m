@@ -30,7 +30,7 @@ classdef InformationFilter < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 824, false, varargin{:});
+      __datamunge__(-2, obj, 1094, false, varargin{:});
     end
     function predict (obj)
       % predict  C++ datamunge::filter::InformationFilter::predict.
@@ -38,7 +38,7 @@ classdef InformationFilter < datamunge.NativeObject
       %   obj.predict ()
       %
       %   C++: void datamunge::filter::InformationFilter::predict()
-      __datamunge__(819, obj);
+      __datamunge__(1089, obj);
     end
     function update (obj, z)
       % update  The additive information-form update: Y += H^T R^-1 H, y += H^T R^-1 z.
@@ -49,7 +49,7 @@ classdef InformationFilter < datamunge.NativeObject
       %     z  double vector
       %
       %   C++: void datamunge::filter::InformationFilter::update(const std::vector<double> & z)
-      __datamunge__(820, obj, z);
+      __datamunge__(1090, obj, z);
     end
     function r = state (obj)
       % state  C++ datamunge::filter::InformationFilter::state.
@@ -60,7 +60,7 @@ classdef InformationFilter < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::filter::InformationFilter::state() const
-      r = __datamunge__(821, obj);
+      r = __datamunge__(1091, obj);
     end
     function r = covariance (obj)
       % covariance  C++ datamunge::filter::InformationFilter::covariance.
@@ -71,7 +71,7 @@ classdef InformationFilter < datamunge.NativeObject
       %     r  double matrix (rows)
       %
       %   C++: std::vector<std::vector<double>> datamunge::filter::InformationFilter::covariance() const
-      r = __datamunge__(822, obj);
+      r = __datamunge__(1092, obj);
     end
     function r = filter (obj, measurements)
       % filter  C++ datamunge::filter::InformationFilter::filter.
@@ -85,7 +85,7 @@ classdef InformationFilter < datamunge.NativeObject
       %     r  cell array of datamunge.KalmanState
       %
       %   C++: std::vector<KalmanState> datamunge::filter::InformationFilter::filter(const std::vector<std::vector<double>> & measurements)
-      r = __datamunge__(823, obj, measurements);
+      r = __datamunge__(1093, obj, measurements);
     end
   end
 end

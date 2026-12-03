@@ -30,7 +30,7 @@ public class LM extends NativeObject {
     @SuppressWarnings("this-escape")
     public LM(DataFrame data, String formula) {
         super(RAW);
-        Rosetta.construct(this, LM.class, false, 2211, data, formula);
+        Rosetta.construct(this, LM.class, false, 2618, data, formula);
     }
 
     /**
@@ -45,7 +45,7 @@ public class LM extends NativeObject {
     @SuppressWarnings("this-escape")
     public LM(DataFrame data, String formula, String weightsColumn) {
         super(RAW);
-        Rosetta.construct(this, LM.class, false, 2211, data, formula, weightsColumn);
+        Rosetta.construct(this, LM.class, false, 2618, data, formula, weightsColumn);
     }
 
     /**
@@ -56,7 +56,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public String formulaText() {
-        return Rosetta.asString(Rosetta.call(2178, this));
+        return Rosetta.asString(Rosetta.call(2583, this));
     }
 
     /**
@@ -67,7 +67,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public boolean hasIntercept() {
-        return Rosetta.asBoolean(Rosetta.call(2179, this));
+        return Rosetta.asBoolean(Rosetta.call(2584, this));
     }
 
     /**
@@ -78,7 +78,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2180, this));
+        return Rosetta.asLong(Rosetta.call(2585, this));
     }
 
     /**
@@ -89,7 +89,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public long rank() {
-        return Rosetta.asLong(Rosetta.call(2181, this));
+        return Rosetta.asLong(Rosetta.call(2586, this));
     }
 
     /**
@@ -100,7 +100,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public long degreesOfFreedom() {
-        return Rosetta.asLong(Rosetta.call(2182, this));
+        return Rosetta.asLong(Rosetta.call(2587, this));
     }
 
     /**
@@ -111,7 +111,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public double[] coefficients() {
-        return Rosetta.asDoubles(Rosetta.call(2183, this));
+        return Rosetta.asDoubles(Rosetta.call(2588, this));
     }
 
     /**
@@ -122,7 +122,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public List<String> coefficientNames() {
-        return Rosetta.asList(Rosetta.call(2184, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2589, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -133,7 +133,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public double[] fittedValues() {
-        return Rosetta.asDoubles(Rosetta.call(2185, this));
+        return Rosetta.asDoubles(Rosetta.call(2590, this));
     }
 
     /**
@@ -144,7 +144,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public double[] residuals() {
-        return Rosetta.asDoubles(Rosetta.call(2186, this));
+        return Rosetta.asDoubles(Rosetta.call(2591, this));
     }
 
     /**
@@ -155,7 +155,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public double[] standardErrors() {
-        return Rosetta.asDoubles(Rosetta.call(2187, this));
+        return Rosetta.asDoubles(Rosetta.call(2592, this));
     }
 
     /**
@@ -166,7 +166,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public double[] tValues() {
-        return Rosetta.asDoubles(Rosetta.call(2188, this));
+        return Rosetta.asDoubles(Rosetta.call(2593, this));
     }
 
     /**
@@ -177,7 +177,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public double[] pValues() {
-        return Rosetta.asDoubles(Rosetta.call(2189, this));
+        return Rosetta.asDoubles(Rosetta.call(2594, this));
     }
 
     /**
@@ -188,7 +188,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public double rSquared() {
-        return Rosetta.asDouble(Rosetta.call(2190, this));
+        return Rosetta.asDouble(Rosetta.call(2595, this));
     }
 
     /**
@@ -199,7 +199,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public double adjustedRSquared() {
-        return Rosetta.asDouble(Rosetta.call(2191, this));
+        return Rosetta.asDouble(Rosetta.call(2596, this));
     }
 
     /**
@@ -210,7 +210,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public double sigma() {
-        return Rosetta.asDouble(Rosetta.call(2192, this));
+        return Rosetta.asDouble(Rosetta.call(2597, this));
     }
 
     /**
@@ -221,7 +221,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public double fStatistic() {
-        return Rosetta.asDouble(Rosetta.call(2193, this));
+        return Rosetta.asDouble(Rosetta.call(2598, this));
     }
 
     /**
@@ -232,7 +232,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public double fPValue() {
-        return Rosetta.asDouble(Rosetta.call(2194, this));
+        return Rosetta.asDouble(Rosetta.call(2599, this));
     }
 
     /**
@@ -245,7 +245,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public double[] confidenceIntervalLower() {
-        return Rosetta.asDoubles(Rosetta.call(2195, this));
+        return Rosetta.asDoubles(Rosetta.call(2600, this));
     }
 
     /**
@@ -257,7 +257,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public double[] confidenceIntervalLower(double level) {
-        return Rosetta.asDoubles(Rosetta.call(2195, this, level));
+        return Rosetta.asDoubles(Rosetta.call(2600, this, level));
     }
 
     /**
@@ -270,7 +270,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public double[] confidenceIntervalUpper() {
-        return Rosetta.asDoubles(Rosetta.call(2196, this));
+        return Rosetta.asDoubles(Rosetta.call(2601, this));
     }
 
     /**
@@ -282,7 +282,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public double[] confidenceIntervalUpper(double level) {
-        return Rosetta.asDoubles(Rosetta.call(2196, this, level));
+        return Rosetta.asDoubles(Rosetta.call(2601, this, level));
     }
 
     /**
@@ -293,7 +293,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public double[] leverage() {
-        return Rosetta.asDoubles(Rosetta.call(2197, this));
+        return Rosetta.asDoubles(Rosetta.call(2602, this));
     }
 
     /**
@@ -304,7 +304,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public double[] standardizedResiduals() {
-        return Rosetta.asDoubles(Rosetta.call(2198, this));
+        return Rosetta.asDoubles(Rosetta.call(2603, this));
     }
 
     /**
@@ -315,7 +315,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public double[] studentizedResiduals() {
-        return Rosetta.asDoubles(Rosetta.call(2199, this));
+        return Rosetta.asDoubles(Rosetta.call(2604, this));
     }
 
     /**
@@ -326,7 +326,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public double[] cooksDistance() {
-        return Rosetta.asDoubles(Rosetta.call(2200, this));
+        return Rosetta.asDoubles(Rosetta.call(2605, this));
     }
 
     /**
@@ -337,7 +337,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2201, this));
+        return Rosetta.asString(Rosetta.call(2606, this));
     }
 
     /**
@@ -346,7 +346,7 @@ public class LM extends NativeObject {
      * <p>C++: {@code void datamunge::LM::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2202, this);
+        Rosetta.call(2607, this);
     }
 
     /**
@@ -358,7 +358,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public double[] predict(DataFrame newdata) {
-        return Rosetta.asDoubles(Rosetta.call(2203, this, newdata));
+        return Rosetta.asDoubles(Rosetta.call(2608, this, newdata));
     }
 
     /**
@@ -372,7 +372,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public DataFrame predictFrame(DataFrame newdata) {
-        return Rosetta.asObject(Rosetta.call(2204, this, newdata), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2609, this, newdata), DataFrame.class);
     }
 
     /**
@@ -387,7 +387,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public DataFrame predictFrame(DataFrame newdata, String intervalKind) {
-        return Rosetta.asObject(Rosetta.call(2204, this, newdata, intervalKind), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2609, this, newdata, intervalKind), DataFrame.class);
     }
 
     /**
@@ -401,7 +401,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public DataFrame predictFrame(DataFrame newdata, String intervalKind, double level) {
-        return Rosetta.asObject(Rosetta.call(2204, this, newdata, intervalKind, level), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2609, this, newdata, intervalKind, level), DataFrame.class);
     }
 
     /**
@@ -413,7 +413,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public DataFrame anova() {
-        return Rosetta.asObject(Rosetta.call(2205, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2610, this), DataFrame.class);
     }
 
     /**
@@ -424,7 +424,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public RPlot plotResidualsVsFitted() {
-        return Rosetta.asObject(Rosetta.call(2206, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2611, this), RPlot.class);
     }
 
     /**
@@ -435,7 +435,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public RPlot plotNormalQq() {
-        return Rosetta.asObject(Rosetta.call(2207, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2612, this), RPlot.class);
     }
 
     /**
@@ -446,7 +446,7 @@ public class LM extends NativeObject {
      * @return the result
      */
     public RPlot plotScaleLocation() {
-        return Rosetta.asObject(Rosetta.call(2208, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2613, this), RPlot.class);
     }
 
     /**
@@ -457,7 +457,29 @@ public class LM extends NativeObject {
      * @return the result
      */
     public RPlot plotResidualsVsLeverage() {
-        return Rosetta.asObject(Rosetta.call(2209, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2614, this), RPlot.class);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::LM::plot_residuals() const}
+     *
+     * @return The plot.
+     */
+    public RPlot plotResiduals() {
+        return Rosetta.asObject(Rosetta.call(2615, this), RPlot.class);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * <p>C++: {@code datamunge::graphics::RLayout datamunge::LM::plot_diagnostics() const}
+     *
+     * @return The layout of the standard figures.
+     */
+    public RLayout plotDiagnostics() {
+        return Rosetta.asObject(Rosetta.call(2616, this), RLayout.class);
     }
 
     /**
@@ -468,6 +490,6 @@ public class LM extends NativeObject {
      * @param pathPrefix the C++ argument {@code path_prefix}
      */
     public void saveDiagnosticPlots(String pathPrefix) {
-        Rosetta.call(2210, this, pathPrefix);
+        Rosetta.call(2617, this, pathPrefix);
     }
 }

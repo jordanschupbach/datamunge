@@ -1,0 +1,23 @@
+; The library datamunge (the Rosetta-generated datamunge.ml/.mli) with its C++ stubs, the generated
+; parts datamunge_ocaml_wrap*.cpp; config/discover.exe finds the datamunge core.
+(library
+ (name datamunge)
+ (public_name datamunge)
+ (foreign_stubs
+  (language cxx)
+  (names
+   datamunge_ocaml_wrap datamunge_ocaml_wrap_1 datamunge_ocaml_wrap_2 datamunge_ocaml_wrap_3
+   datamunge_ocaml_wrap_4 datamunge_ocaml_wrap_5 datamunge_ocaml_wrap_6 datamunge_ocaml_wrap_7
+   datamunge_ocaml_wrap_8 datamunge_ocaml_wrap_9 datamunge_ocaml_wrap_10 datamunge_ocaml_wrap_11
+   datamunge_ocaml_wrap_12 datamunge_ocaml_wrap_13 datamunge_ocaml_wrap_14 datamunge_ocaml_wrap_15)
+  (extra_deps
+   (glob_files datamungeocaml/rosetta/*.hpp))
+  (flags
+   (:standard -std=c++23 (:include cxx_flags.sexp))))
+ (c_library_flags
+  (:include c_library_flags.sexp)))
+
+(rule
+ (targets cxx_flags.sexp c_library_flags.sexp)
+ (action
+  (run config/discover.exe)))

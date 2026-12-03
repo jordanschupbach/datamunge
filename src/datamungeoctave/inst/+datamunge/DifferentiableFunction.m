@@ -25,7 +25,7 @@ classdef DifferentiableFunction < datamunge.ArbitraryFunction
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 356, ~strcmp (class (obj), 'datamunge.DifferentiableFunction'), varargin{:});
+      __datamunge__(-2, obj, 377, ~strcmp (class (obj), 'datamunge.DifferentiableFunction'), varargin{:});
     end
     function r = gradient (obj, coordinates)
       % gradient  Returns the gradient of the objective at `coordinates`.
@@ -39,7 +39,7 @@ classdef DifferentiableFunction < datamunge.ArbitraryFunction
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::optim::DifferentiableFunction::gradient(const std::vector<double> & coordinates)
-      r = __datamunge__(355, obj, coordinates);
+      r = __datamunge__(376, obj, coordinates);
     end
   end
 end

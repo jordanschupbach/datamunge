@@ -3,6 +3,7 @@
 /// @brief Checked scalar Newton steps, actual callbacks and tangent-geometry study.
 #include <cstddef>
 #include <datamunge/algorithms/root_result.hpp>
+#include <datamunge/algorithms/newton_raphson.h>
 #include <functional>
 #include <string_view>
 #include <vector>

@@ -31,7 +31,7 @@ public class KernelRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public KernelRegression(DataFrame data, String formula) {
         super(RAW);
-        Rosetta.construct(this, KernelRegression.class, false, 2711, data, formula);
+        Rosetta.construct(this, KernelRegression.class, false, 3149, data, formula);
     }
 
     /**
@@ -48,7 +48,7 @@ public class KernelRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public KernelRegression(DataFrame data, String formula, String kernel) {
         super(RAW);
-        Rosetta.construct(this, KernelRegression.class, false, 2711, data, formula, kernel);
+        Rosetta.construct(this, KernelRegression.class, false, 3149, data, formula, kernel);
     }
 
     /**
@@ -66,7 +66,7 @@ public class KernelRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public KernelRegression(DataFrame data, String formula, String kernel, double bandwidth) {
         super(RAW);
-        Rosetta.construct(this, KernelRegression.class, false, 2711, data, formula, kernel, bandwidth);
+        Rosetta.construct(this, KernelRegression.class, false, 3149, data, formula, kernel, bandwidth);
     }
 
     /**
@@ -85,7 +85,7 @@ public class KernelRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public KernelRegression(DataFrame data, String formula, String kernel, double bandwidth, long nBandwidth) {
         super(RAW);
-        Rosetta.construct(this, KernelRegression.class, false, 2711, data, formula, kernel, bandwidth, nBandwidth);
+        Rosetta.construct(this, KernelRegression.class, false, 3149, data, formula, kernel, bandwidth, nBandwidth);
     }
 
     /**
@@ -103,7 +103,7 @@ public class KernelRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public KernelRegression(DataFrame data, String formula, String kernel, double bandwidth, long nBandwidth, boolean standardize) {
         super(RAW);
-        Rosetta.construct(this, KernelRegression.class, false, 2711, data, formula, kernel, bandwidth, nBandwidth, standardize);
+        Rosetta.construct(this, KernelRegression.class, false, 3149, data, formula, kernel, bandwidth, nBandwidth, standardize);
     }
 
     /**
@@ -114,7 +114,7 @@ public class KernelRegression extends NativeObject {
      * @return the result
      */
     public List<String> predictorNames() {
-        return Rosetta.asList(Rosetta.call(2695, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(3131, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -125,7 +125,7 @@ public class KernelRegression extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2696, this));
+        return Rosetta.asLong(Rosetta.call(3132, this));
     }
 
     /**
@@ -136,7 +136,7 @@ public class KernelRegression extends NativeObject {
      * @return the result
      */
     public double bandwidth() {
-        return Rosetta.asDouble(Rosetta.call(2697, this));
+        return Rosetta.asDouble(Rosetta.call(3133, this));
     }
 
     /**
@@ -147,7 +147,7 @@ public class KernelRegression extends NativeObject {
      * @return the result
      */
     public boolean bandwidthWasSelected() {
-        return Rosetta.asBoolean(Rosetta.call(2698, this));
+        return Rosetta.asBoolean(Rosetta.call(3134, this));
     }
 
     /**
@@ -158,7 +158,7 @@ public class KernelRegression extends NativeObject {
      * @return the result
      */
     public double[] bandwidthGrid() {
-        return Rosetta.asDoubles(Rosetta.call(2699, this));
+        return Rosetta.asDoubles(Rosetta.call(3135, this));
     }
 
     /**
@@ -169,7 +169,7 @@ public class KernelRegression extends NativeObject {
      * @return the result
      */
     public double[] cvMeanSquaredError() {
-        return Rosetta.asDoubles(Rosetta.call(2700, this));
+        return Rosetta.asDoubles(Rosetta.call(3136, this));
     }
 
     /**
@@ -180,7 +180,7 @@ public class KernelRegression extends NativeObject {
      * @return the result
      */
     public double[] fittedValues() {
-        return Rosetta.asDoubles(Rosetta.call(2701, this));
+        return Rosetta.asDoubles(Rosetta.call(3137, this));
     }
 
     /**
@@ -191,7 +191,7 @@ public class KernelRegression extends NativeObject {
      * @return the result
      */
     public double rSquared() {
-        return Rosetta.asDouble(Rosetta.call(2702, this));
+        return Rosetta.asDouble(Rosetta.call(3138, this));
     }
 
     /**
@@ -202,7 +202,7 @@ public class KernelRegression extends NativeObject {
      * @return the result
      */
     public double rmse() {
-        return Rosetta.asDouble(Rosetta.call(2703, this));
+        return Rosetta.asDouble(Rosetta.call(3139, this));
     }
 
     /**
@@ -213,7 +213,7 @@ public class KernelRegression extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2704, this));
+        return Rosetta.asString(Rosetta.call(3140, this));
     }
 
     /**
@@ -222,7 +222,7 @@ public class KernelRegression extends NativeObject {
      * <p>C++: {@code void datamunge::KernelRegression::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2705, this);
+        Rosetta.call(3141, this);
     }
 
     /**
@@ -234,7 +234,7 @@ public class KernelRegression extends NativeObject {
      * @return the result
      */
     public double[] predict(DataFrame newdata) {
-        return Rosetta.asDoubles(Rosetta.call(2706, this, newdata));
+        return Rosetta.asDoubles(Rosetta.call(3142, this, newdata));
     }
 
     /**
@@ -248,7 +248,7 @@ public class KernelRegression extends NativeObject {
      * @return the result
      */
     public RPlot plotFit(DataFrame data) {
-        return Rosetta.asObject(Rosetta.call(2707, this, data), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3143, this, data), RPlot.class);
     }
 
     /**
@@ -261,7 +261,7 @@ public class KernelRegression extends NativeObject {
      * @return the result
      */
     public RPlot plotFit(DataFrame data, long gridResolution) {
-        return Rosetta.asObject(Rosetta.call(2707, this, data, gridResolution), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3143, this, data, gridResolution), RPlot.class);
     }
 
     /**
@@ -272,7 +272,7 @@ public class KernelRegression extends NativeObject {
      * @return the result
      */
     public RPlot plotPredictedVsActual() {
-        return Rosetta.asObject(Rosetta.call(2708, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3144, this), RPlot.class);
     }
 
     /**
@@ -283,7 +283,7 @@ public class KernelRegression extends NativeObject {
      * @return the result
      */
     public RPlot plotResidualsVsFitted() {
-        return Rosetta.asObject(Rosetta.call(2709, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3145, this), RPlot.class);
     }
 
     /**
@@ -294,6 +294,28 @@ public class KernelRegression extends NativeObject {
      * @return the result
      */
     public RPlot plotCvCurve() {
-        return Rosetta.asObject(Rosetta.call(2710, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3146, this), RPlot.class);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::KernelRegression::plot_residuals() const}
+     *
+     * @return The plot.
+     */
+    public RPlot plotResiduals() {
+        return Rosetta.asObject(Rosetta.call(3147, this), RPlot.class);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * <p>C++: {@code datamunge::graphics::RLayout datamunge::KernelRegression::plot_diagnostics() const}
+     *
+     * @return The layout of the standard figures.
+     */
+    public RLayout plotDiagnostics() {
+        return Rosetta.asObject(Rosetta.call(3148, this), RLayout.class);
     }
 }

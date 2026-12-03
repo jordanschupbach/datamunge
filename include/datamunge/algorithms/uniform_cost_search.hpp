@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <datamunge/algorithms/uniform_cost_search.h>
+#include <datamunge/base/bridge.hpp>
 #include <functional>
 #include <limits>
 #include <queue>
@@ -52,59 +54,29 @@ inline UniformCostResult uniform_cost_search(
     const std::vector<std::vector<std::pair<int, double>>>& adj,
     int                                                     start,
     int                                                     goal) {
-  if (n <= 0 || adj.size() != static_cast<std::size_t>(n) || start < 0 || start >= n || goal < 0 ||
-      goal >= n)
-    throw std::invalid_argument("UCS shape/endpoints");
-  if (n > 1000000)
-    throw std::length_error("UCS vertices");
-  std::size_t edges = 0;
-  for (auto& row : adj)
-    for (auto [v, w] : row) {
-      if (v < 0 || v >= n || !std::isfinite(w) || w < 0)
-        throw std::invalid_argument("UCS edge");
-      if (++edges > 10000000)
-        throw std::length_error("UCS edges");
-    }
-  std::vector<double> dist(n, std::numeric_limits<double>::infinity());
-  std::vector<int>    parent(n, -1);
-  std::vector<bool>   done(n);
-  using Item = std::pair<double, int>;
-  std::priority_queue<Item, std::vector<Item>, std::greater<Item>> pq;
-  dist[start] = 0;
-  pq.emplace(0, start);
-  UniformCostResult r;
-  while (!pq.empty()) {
-    auto [c, u] = pq.top();
-    pq.pop();
-    if (done[u])
-      continue;
-    done[u] = true;
-    ++r.expanded;
-    r.settled.push_back(u);
-    r.settled_costs.push_back(c);
-    if (u == goal) {
-      r.found = true;
-      r.cost  = c;
-      for (int v = goal; v != -1; v = parent[v])
-        r.path.push_back(v);
-      std::reverse(r.path.begin(), r.path.end());
-      return r;
-    }
-    for (auto [v, w] : adj[u]) {
-      ++r.edge_checks;
-      if (!done[v]) {
-        double next = c + w;
-        if (!std::isfinite(next))
-          throw std::overflow_error("UCS cost overflow");
-        if (next < dist[v]) {
-          dist[v]   = next;
-          parent[v] = u;
-          pq.emplace(next, v);
-          ++r.relaxations;
-        }
-      }
-    }
+  std::vector<std::size_t>                          offsets(adj.size() + 1, 0);
+  std::vector<datamunge_algorithms_UniformCostEdge> edges;
+  for (std::size_t u = 0; u < adj.size(); ++u) {
+    for (auto [v, w] : adj[u])
+      edges.push_back({v, w});
+    offsets[u + 1] = edges.size();
   }
+  datamunge_algorithms_UniformCostResult c{};
+  base::check(datamunge_algorithms_uniform_cost_search(
+      n, adj.size(), offsets.data(), edges.data(), start, goal, &c));
+  struct Free {
+    datamunge_algorithms_UniformCostResult* p;
+    ~Free() { datamunge_algorithms_UniformCostResult_free(p); }
+  } guard{&c};
+  UniformCostResult r;
+  r.cost  = c.cost;
+  r.found = c.found != 0;
+  r.path.assign(c.path, c.path + c.path_size);
+  r.expanded = c.expanded;
+  r.settled.assign(c.settled, c.settled + c.settled_size);
+  r.settled_costs.assign(c.settled_costs, c.settled_costs + c.settled_size);
+  r.edge_checks = c.edge_checks;
+  r.relaxations = c.relaxations;
   return r;
 }
 /// @brief Return the original undirected ten-node UCS experiment.
@@ -119,21 +91,11 @@ inline UniformCostResult uniform_cost_search(
 /// @see Other operations in this header.
 inline std::vector<std::vector<std::pair<int, double>>> uniform_cost_example_graph() {
   std::vector<std::vector<std::pair<int, double>>> adj(10);
-  for (auto [u, v, w] : std::vector<std::tuple<int, int, double>>{
-           {0, 1, 2},
-           {0, 2, 3},
-           {1, 3, 2},
-           {2, 3, 1},
-           {3, 4, 4},
-           {3, 5, 2},
-           {4, 5, 5},
-           {5, 6, 3},
-           {6, 7, 2},
-           {7, 8, 2},
-           {8, 9, 2},
-           {6, 9, 10}}) {
-    adj[u].push_back({v, w});
-    adj[v].push_back({u, w});
+  std::size_t                                      count = 0;
+  const auto* edges = datamunge_algorithms_uniform_cost_example_edges(&count);
+  for (std::size_t i = 0; i < count; ++i) {
+    adj[edges[i].u].push_back({edges[i].v, edges[i].weight});
+    adj[edges[i].v].push_back({edges[i].u, edges[i].weight});
   }
   return adj;
 }

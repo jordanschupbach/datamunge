@@ -1,11 +1,10 @@
 #pragma once
 /// @file johnson_analysis.hpp
 /// @brief Original Johnson fixture, bounded path controls and an actual reweighting diagram.
-#include <algorithm>
-#include <cmath>
 #include <datamunge/algorithms/johnson.hpp>
+#include <datamunge/algorithms/johnson_analysis.h>
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/plot/diagram.hpp>
-#include <format>
 #include <stdexcept>
 namespace datamunge::algorithms {
 /// @brief Return the original three directed edges in historical input order.
@@ -18,7 +17,13 @@ namespace datamunge::algorithms {
 /// @endcode
 /// @see johnson_analyze()
 inline std::vector<WeightedEdge> johnson_demo_edges() {
-  return {{0, 1, 1}, {1, 2, -2}, {0, 2, 4}};
+  std::size_t count = 0;
+  const auto* e     = datamunge_algorithms_johnson_demo_edges(&count);
+  std::vector<WeightedEdge> out;
+  out.reserve(count);
+  for (std::size_t i = 0; i < count; ++i)
+    out.emplace_back(e[i].u, e[i].v, e[i].weight);
+  return out;
 }
 /// @brief Generate a directed negative-unit path in ascending or reversed edge order.
 /// Vertices0..n-1, edge i->i+1 weight-1; no negative cycles. Ascending order needs
@@ -38,15 +43,14 @@ inline std::vector<WeightedEdge> johnson_demo_edges() {
 /// @see johnson_trace()
 inline std::vector<WeightedEdge>
 johnson_path_edges(std::size_t n, bool reversed = false, std::size_t max_edges = 1000000) {
-  const auto                m = n ? n - 1 : 0;
-  std::vector<WeightedEdge> edges;
-  if ((max_edges && m > max_edges) || m > edges.max_size())
-    throw std::length_error("Johnson complete path edge ceiling");
-  edges.reserve(m);
-  for (std::size_t i = 0; i < m; ++i)
-    edges.emplace_back(i, i + 1, -1);
-  if (reversed)
-    std::reverse(edges.begin(), edges.end());
+  datamunge_algorithms_WeightedEdge* raw   = nullptr;
+  std::size_t                        count = 0;
+  base::check(datamunge_algorithms_johnson_path_edges(n, reversed, max_edges, &raw, &count));
+  const base::Handle<void, datamunge_free> owned(raw);
+  std::vector<WeightedEdge>                edges;
+  edges.reserve(count);
+  for (std::size_t i = 0; i < count; ++i)
+    edges.emplace_back(raw[i].u, raw[i].v, raw[i].weight);
   return edges;
 }
 /// @brief Diagram one actual reweight event from the producing trace, without solver replay.
@@ -65,29 +69,5 @@ johnson_path_edges(std::size_t n, bool reversed = false, std::size_t max_edges =
 /// std::print("{}\n",dm::algorithms::johnson_reweight_diagram(t,1).to_svg().empty()); // false
 /// @endcode
 /// @see JohnsonEvent, johnson_trace()
-inline graphics::Diagram johnson_reweight_diagram(const JohnsonTrace& trace, std::size_t edge = 0) {
-  if (edge >= trace.edges.size())
-    throw std::out_of_range("Johnson diagram edge");
-  const auto [u, v, w] = trace.edges[edge];
-  const auto& h        = trace.analysis.potentials;
-  const auto  it =
-      std::find_if(trace.events.begin(), trace.events.end(), [&](const JohnsonEvent& e) {
-        return e.action == JohnsonAction::Reweight && e.edge == edge;
-      });
-  if (u >= trace.vertex_count || v >= trace.vertex_count || h.size() != trace.vertex_count ||
-      it == trace.events.end() || it->u != u || it->v != v || !std::isfinite(w) ||
-      !std::isfinite(h[u]) || !std::isfinite(h[v]) || !std::isfinite(it->after))
-    throw std::invalid_argument("Johnson diagram actual shape");
-  graphics::Diagram          d;
-  graphics::DiagramNodeStyle style;
-  style.width = 4.2;
-  d.node("edge", {0, 0}, std::format("Edge {} -> {}\nw = {:.6g}", u, v, w), style)
-      .node("origin", {6, 0}, std::format("Origin potential\nh[{}] = {:.6g}", u, h[u]), style)
-      .node("target", {12, 0}, std::format("Target potential\nh[{}] = {:.6g}", v, h[v]), style)
-      .node("reduced", {18, 0}, std::format("Recorded w'\n{:.6g}", it->after), style)
-      .edge("edge", "origin")
-      .edge("origin", "target")
-      .edge("target", "reduced");
-  return d;
-}
+graphics::Diagram johnson_reweight_diagram(const JohnsonTrace& trace, std::size_t edge = 0);
 } // namespace datamunge::algorithms

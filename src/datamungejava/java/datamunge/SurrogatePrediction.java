@@ -25,7 +25,7 @@ public class SurrogatePrediction extends NativeObject {
     @SuppressWarnings("this-escape")
     public SurrogatePrediction() {
         super(RAW);
-        Rosetta.construct(this, SurrogatePrediction.class, false, 1758);
+        Rosetta.construct(this, SurrogatePrediction.class, false, 1896);
     }
 
     /**
@@ -34,7 +34,7 @@ public class SurrogatePrediction extends NativeObject {
      * @return the value of the C++ field {@code mean}
      */
     public double getMean() {
-        return Rosetta.asDouble(Rosetta.call(1754, this));
+        return Rosetta.asDouble(Rosetta.call(1892, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class SurrogatePrediction extends NativeObject {
      * @param value the new value
      */
     public void setMean(double value) {
-        Rosetta.call(1755, this, value);
+        Rosetta.call(1893, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class SurrogatePrediction extends NativeObject {
      * @return the value of the C++ field {@code sd}
      */
     public double getSd() {
-        return Rosetta.asDouble(Rosetta.call(1756, this));
+        return Rosetta.asDouble(Rosetta.call(1894, this));
     }
 
     /**
@@ -61,6 +61,6 @@ public class SurrogatePrediction extends NativeObject {
      * @param value the new value
      */
     public void setSd(double value) {
-        Rosetta.call(1757, this, value);
+        Rosetta.call(1895, this, value);
     }
 }

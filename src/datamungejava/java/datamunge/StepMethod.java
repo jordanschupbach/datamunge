@@ -5,7 +5,15 @@ import java.util.*;
 import java.util.function.*;
 
 /**
- * C++ enumeration {@code datamunge::ode::StepMethod}.
+ * Original native explicit/adaptive/PECE method selectors.
+ *
+ * <p><b>Example</b>
+ *
+ * <pre>{@code
+ * dm::ode::ODEOptions o;std::print("{}\n",o.method==dm::ode::StepMethod::RK4); // true
+ * }</pre>
+ *
+ * @see ODESolver
  */
 public enum StepMethod implements NativeEnum {
     /** C++ {@code Euler} (0). */

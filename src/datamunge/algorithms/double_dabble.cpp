@@ -1,85 +1,52 @@
 /// @file double_dabble.cpp
-/// @brief Shared checked shift-and-add-three conversion, capture and exact capacity lookup.
+/// @brief C++ API over the C double dabble kernels (datamunge/algorithms/double_dabble.h).
+#include <datamunge/algorithms/double_dabble.h>
 #include <datamunge/algorithms/double_dabble.hpp>
-#include <algorithm>
-#include <array>
-#include <limits>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 
 namespace datamunge::algorithms {
-/// @brief Internal fixed-domain helpers and one executing conversion kernel.
 namespace {
-/// @brief Reject unsupported widths before allocation, subtraction or shifts.
-/// @param bits Requested width.
-/// @throws std::invalid_argument If outside0..64.
-void validate(int bits) {if(bits<0 || bits>64)throw std::invalid_argument("Double Dabble width must be in [0,64]");}
-/// @brief Select exactly the low validated width, avoiding a shift by64.
-/// @param value Input unsigned value.
-/// @param bits Valid width0..64.
-/// @return Selected value, zero for an empty bit field.
-std::uint64_t select_low(std::uint64_t value,int bits) {
-  if(bits==64)return value;
-  if(bits==0)return 0;
-  return value&((std::uint64_t{1}<<bits)-1);
-}
-/// @brief Execute the shared recurrence, optionally retaining actual stage snapshots.
-/// @param value Original input value.
-/// @param bits Requested input width, validated here.
-/// @param history Whether to store the actual before/corrected/after/carry vectors.
-/// @return Owned result metadata, final digits and counters; history empty if disabled.
-/// @throws std::invalid_argument For unsupported width.
-/// @throws std::bad_alloc On scratch/output/capture allocation failure.
-DoubleDabbleTrace run(std::uint64_t value,int bits,bool history) {
-  validate(bits);DoubleDabbleTrace t;t.value=value;t.num_bits=bits;
-  t.retained_value=select_low(value,bits);t.capacity=double_dabble_capacity(bits);
-  std::vector<int> bcd(t.capacity,0);
-  std::uint64_t prefix=0;
-  for(int bit=bits-1;bit>=0;--bit) {
-    DoubleDabbleStep s;s.bit_index=bit;s.input_bit=static_cast<int>((t.retained_value>>bit)&1);
-    if(history)s.before=bcd;
-    for(auto& digit:bcd) {
-      ++t.work.digit_checks;
-      if(digit>=5){digit+=3;++s.corrections;++t.work.add3_corrections;}
-    }
-    if(history){s.corrected=bcd;s.carry_out.resize(t.capacity);}
-    int carry=s.input_bit;
-    for(std::size_t k=bcd.size();k-- >0;) {
-      const int shifted=(bcd[k]<<1)|carry;
-      bcd[k]=shifted&15;carry=(shifted>>4)&1;
-      ++t.work.nibble_shifts;t.work.decimal_carries+=carry;
-      if(history)s.carry_out[k]=carry;
-    }
-    prefix=(prefix<<1)|static_cast<std::uint64_t>(s.input_bit);
-    ++t.work.bits_processed;
-    if(history){s.prefix=prefix;s.after=bcd;t.steps.push_back(std::move(s));}
-  }
-  auto first=bcd.begin();while(first+1!=bcd.end() && *first==0)++first;
-  t.digits.assign(first,bcd.end());return t;
+/// @brief Converts C work counts.
+/// @param w The C counts.
+/// @return The C++ counts.
+DoubleDabbleWork convert(const datamunge_algorithms_DoubleDabbleWork& w) {
+  return {w.bits_processed,w.digit_checks,w.add3_corrections,w.nibble_shifts,w.decimal_carries};
 }
 } // namespace
 std::size_t double_dabble_capacity(int num_bits) {
-  validate(num_bits);
-  /// @brief Exact decimal lengths of2^b-1 for every supported width b, with length(0)=1.
-  static constexpr std::array<unsigned char,65> capacity{1,1,1,1,2,2,2,3,3,3,4,4,4,4,5,5,5,6,6,6,7,7,7,7,8,8,8,9,9,9,10,10,10,10,11,11,11,12,12,12,13,13,13,13,14,14,14,15,15,15,16,16,16,16,17,17,17,18,18,18,19,19,19,19,20};
-  return capacity[static_cast<std::size_t>(num_bits)];
+  std::size_t out=0;base::check(datamunge_algorithms_double_dabble_capacity(num_bits,&out));return out;
 }
-std::vector<int> double_dabble(std::uint64_t value,int num_bits) {return run(value,num_bits,false).digits;}
+std::vector<int> double_dabble(std::uint64_t value,int num_bits) {
+  int digits[DATAMUNGE_ALGORITHMS_DOUBLE_DABBLE_MAX_DIGITS];std::size_t n=0;
+  base::check(datamunge_algorithms_double_dabble(value,num_bits,digits,&n));
+  return std::vector<int>(digits,digits+n);
+}
 std::string double_dabble_string(std::uint64_t value,int num_bits) {
-  const auto digits=double_dabble(value,num_bits);std::string text;
-  for(int d:digits)text+=static_cast<char>('0'+d);
-  return text;
+  char text[DATAMUNGE_ALGORITHMS_DOUBLE_DABBLE_MAX_DIGITS+1];std::size_t n=0;
+  base::check(datamunge_algorithms_double_dabble_string(value,num_bits,text,&n));
+  return std::string(text,n);
 }
-DoubleDabbleTrace double_dabble_trace(std::uint64_t value,int num_bits) {return run(value,num_bits,true);}
-DoubleDabbleWork double_dabble_work(std::uint64_t value,int num_bits) {return run(value,num_bits,false).work;}
-std::uint64_t bcd_to_uint64(const std::vector<int>& digits) {
-  if(digits.empty())throw std::invalid_argument("BCD digits must not be empty");
-  for(int d:digits)if(d<0 || d>9)throw std::invalid_argument("BCD digit outside [0,9]");
-  std::uint64_t value=0;
-  for(int d:digits) {
-    if(value>(std::numeric_limits<std::uint64_t>::max()-static_cast<unsigned>(d))/10)
-      throw std::overflow_error("BCD value exceeds uint64_t");
-    value=value*10+static_cast<unsigned>(d);
+DoubleDabbleTrace double_dabble_trace(std::uint64_t value,int num_bits) {
+  datamunge_algorithms_DoubleDabbleTrace c{};
+  base::check(datamunge_algorithms_double_dabble_trace(value,num_bits,&c));
+  struct Owner {datamunge_algorithms_DoubleDabbleTrace* p;~Owner(){datamunge_algorithms_DoubleDabbleTrace_free(p);}} owner{&c};
+  DoubleDabbleTrace t;t.value=c.value;t.num_bits=c.num_bits;t.retained_value=c.retained_value;t.capacity=c.capacity;
+  t.digits.assign(c.digits,c.digits+c.digit_count);t.steps.reserve(c.step_count);
+  const std::size_t n=c.capacity;
+  for(std::size_t i=0;i<c.step_count;++i) {
+    const auto& s=c.steps[i];DoubleDabbleStep d;
+    d.bit_index=s.bit_index;d.input_bit=s.input_bit;d.prefix=s.prefix;d.corrections=s.corrections;
+    d.before.assign(s.before,s.before+n);d.corrected.assign(s.corrected,s.corrected+n);d.after.assign(s.after,s.after+n);
+    d.carry_out.assign(s.carry_out,s.carry_out+n);
+    t.steps.push_back(std::move(d));
   }
-  return value;
+  t.work=convert(c.work);
+  return t;
+}
+DoubleDabbleWork double_dabble_work(std::uint64_t value,int num_bits) {
+  datamunge_algorithms_DoubleDabbleWork w{};base::check(datamunge_algorithms_double_dabble_work(value,num_bits,&w));return convert(w);
+}
+std::uint64_t bcd_to_uint64(const std::vector<int>& digits) {
+  std::uint64_t out=0;base::check(datamunge_algorithms_bcd_to_uint64(digits.data(),digits.size(),&out));return out;
 }
 } // namespace datamunge::algorithms

@@ -3,7 +3,7 @@ Converted by Andrey V. Panov from Donald E. Knuth's Computer Modern TeX fonts.
 Some glyphs are copied from the Blue Sky fonts released by the AMS.
 No Reserved Font Name is declared.
 
-Embedded (subset) in src/datamunge/plot/cmu_serif_font_data.hpp by scripts/embed_plot_font.py.
+Embedded (subset) in src/datamunge/plot/cmu_serif_font_data.{h,c} by scripts/embed_plot_font.py.
 
 That file also carries outlines for 18 math symbols CMU Serif lacks (<= >= != ~= infinity, sum,
 partial, ...), taken from Latin Modern Math (latinmodern-math.otf, version 1.959):

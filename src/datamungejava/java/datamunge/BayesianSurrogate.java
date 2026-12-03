@@ -31,7 +31,7 @@ public class BayesianSurrogate extends NativeObject {
     @SuppressWarnings("this-escape")
     protected BayesianSurrogate() {
         super(RAW);
-        Rosetta.construct(this, BayesianSurrogate.class, true, 1303);
+        Rosetta.construct(this, BayesianSurrogate.class, true, 1611);
     }
 
     /**
@@ -43,7 +43,7 @@ public class BayesianSurrogate extends NativeObject {
      * @param values Objective values at {@code points}.
      */
     public void fit(List<double[]> points, double[] values) {
-        Rosetta.call(1301, this, points, values);
+        Rosetta.call(1609, this, points, values);
     }
 
     /**
@@ -56,6 +56,6 @@ public class BayesianSurrogate extends NativeObject {
      * @return The acquisition value.
      */
     public double acquisition(double[] point, double incumbent) {
-        return Rosetta.asDouble(Rosetta.call(1302, this, point, incumbent));
+        return Rosetta.asDouble(Rosetta.call(1610, this, point, incumbent));
     }
 }

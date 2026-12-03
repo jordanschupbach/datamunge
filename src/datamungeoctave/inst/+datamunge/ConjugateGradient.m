@@ -39,7 +39,7 @@ classdef ConjugateGradient < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1345, false, varargin{:});
+      __datamunge__(-2, obj, 1653, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run ConjugateGradient from the supplied point using the configured finite budget. Nonlinear Polak-Ribiere-plus directions with negative beta truncated to zero, periodic/descent restarts and an Armijo line search. It is not linear CG with exact line minimisation and does not imply termination in p steps. Returns when gradient/change/search conditions stop progress.
@@ -67,7 +67,7 @@ classdef ConjugateGradient < datamunge.NativeObject
       %   C++: double datamunge::optim::ConjugateGradient::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.ConjugateGradientOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1343, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(1651, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -78,7 +78,7 @@ classdef ConjugateGradient < datamunge.NativeObject
       %     r  datamunge.ConjugateGradientOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const ConjugateGradientOptions & datamunge::optim::ConjugateGradient::options() const
-      r = __datamunge__(1344, obj);
+      r = __datamunge__(1652, obj);
     end
   end
 end

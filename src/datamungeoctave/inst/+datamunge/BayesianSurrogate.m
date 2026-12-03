@@ -28,7 +28,7 @@ classdef BayesianSurrogate < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1303, ~strcmp (class (obj), 'datamunge.BayesianSurrogate'), varargin{:});
+      __datamunge__(-2, obj, 1611, ~strcmp (class (obj), 'datamunge.BayesianSurrogate'), varargin{:});
     end
     function fit (obj, points, values)
       % fit  Fits the surrogate to the observations so far.
@@ -40,7 +40,7 @@ classdef BayesianSurrogate < datamunge.NativeObject
       %     values  double vector: Objective values at `points`.
       %
       %   C++: void datamunge::optim::BayesianSurrogate::fit(const std::vector<std::vector<double>> & points, const std::vector<double> & values)
-      __datamunge__(1301, obj, points, values);
+      __datamunge__(1609, obj, points, values);
     end
     function r = acquisition (obj, point, incumbent)
       % acquisition  Scores a candidate; larger means more worth evaluating.
@@ -55,7 +55,7 @@ classdef BayesianSurrogate < datamunge.NativeObject
       %     r  double: The acquisition value.
       %
       %   C++: double datamunge::optim::BayesianSurrogate::acquisition(const std::vector<double> & point, double incumbent)
-      r = __datamunge__(1302, obj, point, incumbent);
+      r = __datamunge__(1610, obj, point, incumbent);
     end
   end
 end

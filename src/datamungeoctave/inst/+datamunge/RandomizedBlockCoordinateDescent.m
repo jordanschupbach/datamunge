@@ -39,7 +39,7 @@ classdef RandomizedBlockCoordinateDescent < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1739, false, varargin{:});
+      __datamunge__(-2, obj, 2116, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run RandomizedBlockCoordinateDescent from the supplied point using the configured finite budget. Randomly permutes coordinates each epoch and visits consecutive blocks once. Full-gradient block directions use Armijo backtracking and restore a failed block. This is random reshuffling, not independent coordinate draws. Stops on the full epoch-end gradient norm; O(p) local storage.
@@ -67,7 +67,7 @@ classdef RandomizedBlockCoordinateDescent < datamunge.NativeObject
       %   C++: double datamunge::optim::RandomizedBlockCoordinateDescent::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.RandomizedBlockCoordinateDescentOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1737, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(2114, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -78,7 +78,7 @@ classdef RandomizedBlockCoordinateDescent < datamunge.NativeObject
       %     r  datamunge.RandomizedBlockCoordinateDescentOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const RandomizedBlockCoordinateDescentOptions & datamunge::optim::RandomizedBlockCoordinateDescent::options() const
-      r = __datamunge__(1738, obj);
+      r = __datamunge__(2115, obj);
     end
   end
 end

@@ -20,6 +20,13 @@ void check(bool ok){if(!ok)throw std::runtime_error("video invariant failed");}
 std::string read(const fs::path& path){std::ifstream in(path,std::ios::binary);return {std::istreambuf_iterator<char>(in),{}};}
 }
 int main(){
+  // MP4 output needs ffmpeg; on a host without it this test is skipped (ctest SKIP_RETURN_CODE)
+  // and cad_video_apng_test covers the built-in encoder.
+#ifdef _WIN32
+  if(std::system("ffmpeg -hide_banner -version > NUL 2>&1")!=0){std::cout<<"ffmpeg not found; skipped\n";return 77;}
+#else
+  if(std::system("ffmpeg -hide_banner -version > /dev/null 2>&1")!=0){std::cout<<"ffmpeg not found; skipped\n";return 77;}
+#endif
 #ifndef _WIN32
   struct sigaction original_handler{};sigaction(SIGPIPE,nullptr,&original_handler);
   sigset_t original_mask;pthread_sigmask(SIG_BLOCK,nullptr,&original_mask);

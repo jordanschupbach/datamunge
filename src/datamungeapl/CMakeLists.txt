@@ -8,7 +8,13 @@ project(
 
 include(GNUInstallDirs)
 
-find_package(datamunge CONFIG REQUIRED)
+# The datamunge core, installed (default) or built from source and linked statically
+# (DATAMUNGE_USE_SYSTEM_LIB=OFF); a staged package carries the module in cmake/.
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/cmake/DatamungeBindingCore.cmake")
+  include("${CMAKE_CURRENT_LIST_DIR}/cmake/DatamungeBindingCore.cmake")
+else()
+  include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/DatamungeBindingCore.cmake")
+endif()
 find_package(Threads REQUIRED)
 
 # The sources come from Rosetta (just prebuild-apl, scripts/prebuild_bindings.py apl):
@@ -17,7 +23,12 @@ find_package(Threads REQUIRED)
 # dm∆ functions, documented with ⍝ comments, generated from rosetta/bindings.hpp and
 # rosetta/policy.json. The script loads ./libdatamunge_gnu_apl.so, or the file named by the
 # environment variable DATAMUNGE_APL_LIBRARY (the dev shells and the justfile set it).
-get_filename_component(DATAMUNGE_SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/.." REALPATH)
+# A staged package (scripts/stage_package.py) carries the generated parts in native/.
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/native")
+  set(DATAMUNGE_SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/native")
+else()
+  get_filename_component(DATAMUNGE_SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/.." REALPATH)
+endif()
 set(DATAMUNGE_APL_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/apl/datamunge.apl")
 file(GLOB GENERATED_SOURCES CONFIGURE_DEPENDS "${DATAMUNGE_SRC_DIR}/datamunge_apl_wrap*.cpp")
 if(NOT GENERATED_SOURCES OR NOT EXISTS "${DATAMUNGE_APL_SCRIPT}")

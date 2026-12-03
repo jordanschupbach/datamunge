@@ -41,7 +41,7 @@ public class Dual extends NativeObject {
     @SuppressWarnings("this-escape")
     public Dual(double value) {
         super(RAW);
-        Rosetta.construct(this, Dual.class, false, 2880, value);
+        Rosetta.construct(this, Dual.class, false, 3323, value);
     }
 
     /**
@@ -65,7 +65,7 @@ public class Dual extends NativeObject {
     @SuppressWarnings("this-escape")
     public Dual(double value, double derivative) {
         super(RAW);
-        Rosetta.construct(this, Dual.class, false, 2880, value, derivative);
+        Rosetta.construct(this, Dual.class, false, 3323, value, derivative);
     }
 
     /**
@@ -76,7 +76,7 @@ public class Dual extends NativeObject {
      * @return the result
      */
     public double value() {
-        return Rosetta.asDouble(Rosetta.call(2860, this));
+        return Rosetta.asDouble(Rosetta.call(3303, this));
     }
 
     /**
@@ -87,7 +87,7 @@ public class Dual extends NativeObject {
      * @return the result
      */
     public double derivative() {
-        return Rosetta.asDouble(Rosetta.call(2861, this));
+        return Rosetta.asDouble(Rosetta.call(3304, this));
     }
 
     /**
@@ -99,7 +99,7 @@ public class Dual extends NativeObject {
      * @return A new Dual; neither operand changes.
      */
     public Dual add(Dual other) {
-        return Rosetta.asObject(Rosetta.call(2862, this, other), Dual.class);
+        return Rosetta.asObject(Rosetta.call(3305, this, other), Dual.class);
     }
 
     /**
@@ -111,7 +111,7 @@ public class Dual extends NativeObject {
      * @return A new Dual; neither operand changes.
      */
     public Dual subtract(Dual other) {
-        return Rosetta.asObject(Rosetta.call(2863, this, other), Dual.class);
+        return Rosetta.asObject(Rosetta.call(3306, this, other), Dual.class);
     }
 
     /**
@@ -123,7 +123,7 @@ public class Dual extends NativeObject {
      * @return A new Dual; neither operand changes.
      */
     public Dual multiply(Dual other) {
-        return Rosetta.asObject(Rosetta.call(2864, this, other), Dual.class);
+        return Rosetta.asObject(Rosetta.call(3307, this, other), Dual.class);
     }
 
     /**
@@ -135,7 +135,7 @@ public class Dual extends NativeObject {
      * @return A new Dual; neither operand changes.
      */
     public Dual divide(Dual other) {
-        return Rosetta.asObject(Rosetta.call(2865, this, other), Dual.class);
+        return Rosetta.asObject(Rosetta.call(3308, this, other), Dual.class);
     }
 
     /**
@@ -146,7 +146,7 @@ public class Dual extends NativeObject {
      * @return A new Dual.
      */
     public Dual negate() {
-        return Rosetta.asObject(Rosetta.call(2866, this), Dual.class);
+        return Rosetta.asObject(Rosetta.call(3309, this), Dual.class);
     }
 
     /**
@@ -158,7 +158,7 @@ public class Dual extends NativeObject {
      * @return A new Dual.
      */
     public Dual addScalar(double scalar) {
-        return Rosetta.asObject(Rosetta.call(2867, this, scalar), Dual.class);
+        return Rosetta.asObject(Rosetta.call(3310, this, scalar), Dual.class);
     }
 
     /**
@@ -170,7 +170,7 @@ public class Dual extends NativeObject {
      * @return A new Dual.
      */
     public Dual subtractScalar(double scalar) {
-        return Rosetta.asObject(Rosetta.call(2868, this, scalar), Dual.class);
+        return Rosetta.asObject(Rosetta.call(3311, this, scalar), Dual.class);
     }
 
     /**
@@ -182,7 +182,7 @@ public class Dual extends NativeObject {
      * @return A new Dual.
      */
     public Dual multiplyScalar(double scalar) {
-        return Rosetta.asObject(Rosetta.call(2869, this, scalar), Dual.class);
+        return Rosetta.asObject(Rosetta.call(3312, this, scalar), Dual.class);
     }
 
     /**
@@ -194,7 +194,7 @@ public class Dual extends NativeObject {
      * @return A new Dual.
      */
     public Dual divideScalar(double scalar) {
-        return Rosetta.asObject(Rosetta.call(2870, this, scalar), Dual.class);
+        return Rosetta.asObject(Rosetta.call(3313, this, scalar), Dual.class);
     }
 
     /**
@@ -206,7 +206,7 @@ public class Dual extends NativeObject {
      * @return A new Dual.
      */
     public Dual pow(double exponent) {
-        return Rosetta.asObject(Rosetta.call(2871, this, exponent), Dual.class);
+        return Rosetta.asObject(Rosetta.call(3314, this, exponent), Dual.class);
     }
 
     /**
@@ -217,7 +217,7 @@ public class Dual extends NativeObject {
      * @return A new Dual.
      */
     public Dual exp() {
-        return Rosetta.asObject(Rosetta.call(2872, this), Dual.class);
+        return Rosetta.asObject(Rosetta.call(3315, this), Dual.class);
     }
 
     /**
@@ -228,7 +228,7 @@ public class Dual extends NativeObject {
      * @return A new Dual.
      */
     public Dual log() {
-        return Rosetta.asObject(Rosetta.call(2873, this), Dual.class);
+        return Rosetta.asObject(Rosetta.call(3316, this), Dual.class);
     }
 
     /**
@@ -239,7 +239,7 @@ public class Dual extends NativeObject {
      * @return A new Dual.
      */
     public Dual sqrt() {
-        return Rosetta.asObject(Rosetta.call(2874, this), Dual.class);
+        return Rosetta.asObject(Rosetta.call(3317, this), Dual.class);
     }
 
     /**
@@ -250,7 +250,7 @@ public class Dual extends NativeObject {
      * @return A new Dual.
      */
     public Dual sin() {
-        return Rosetta.asObject(Rosetta.call(2875, this), Dual.class);
+        return Rosetta.asObject(Rosetta.call(3318, this), Dual.class);
     }
 
     /**
@@ -261,7 +261,7 @@ public class Dual extends NativeObject {
      * @return A new Dual.
      */
     public Dual cos() {
-        return Rosetta.asObject(Rosetta.call(2876, this), Dual.class);
+        return Rosetta.asObject(Rosetta.call(3319, this), Dual.class);
     }
 
     /**
@@ -272,7 +272,7 @@ public class Dual extends NativeObject {
      * @return A new Dual.
      */
     public Dual tan() {
-        return Rosetta.asObject(Rosetta.call(2877, this), Dual.class);
+        return Rosetta.asObject(Rosetta.call(3320, this), Dual.class);
     }
 
     /**
@@ -283,7 +283,7 @@ public class Dual extends NativeObject {
      * @return A new Dual.
      */
     public Dual tanh() {
-        return Rosetta.asObject(Rosetta.call(2878, this), Dual.class);
+        return Rosetta.asObject(Rosetta.call(3321, this), Dual.class);
     }
 
     /**
@@ -294,6 +294,6 @@ public class Dual extends NativeObject {
      * @return A new Dual.
      */
     public Dual abs() {
-        return Rosetta.asObject(Rosetta.call(2879, this), Dual.class);
+        return Rosetta.asObject(Rosetta.call(3322, this), Dual.class);
     }
 }

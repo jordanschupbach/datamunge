@@ -3,6 +3,8 @@
 /// @brief Checked native velvet and actual producing diagnostics.
 #include <algorithm>
 #include <cstddef>
+#include <datamunge/algorithms/velvet.h>
+#include <datamunge/base/bridge.hpp>
 #include <map>
 #include <stdexcept>
 #include <string>
@@ -41,85 +43,29 @@ struct VelvetWork {
 /// - The accompanying report derives the implemented recurrence.
 /// @see Other operations in this header.
 inline VelvetWork velvet_work(const std::vector<std::string>& reads, int k) {
-  if (k < 2 || k > 1000)
-    throw std::invalid_argument("velvet k");
-  std::size_t bytes = 0;
-  for (auto& read : reads) {
-    if (read.size() > 10000000 - bytes)
-      throw std::length_error("velvet bytes");
-    bytes += read.size();
-  }
-  VelvetWork                         r;
-  std::map<std::string, std::size_t> ids;
-  // Intern actual vertex strings once; no report reconstruction supplies the graph.
-  auto vertex = [&](std::string text) {
-    auto [it, new_value] = ids.emplace(text, ids.size());
-    if (new_value)
-      r.vertices.push_back(std::move(text));
-    return it->second;
-  };
-  for (auto& read : reads)
-    if (read.size() >= static_cast<std::size_t>(k))
-      for (std::size_t i = 0; i <= read.size() - k; ++i) {
-        if (r.edges.size() == 1000000)
-          throw std::length_error("velvet edges");
-        auto u = vertex(read.substr(i, k - 1));
-        auto v = vertex(read.substr(i + 1, k - 1));
-        r.edges.emplace_back(u, v);
-      }
-  if (r.edges.empty()) {
-    r.eulerian = true;
-    return r;
-  }
-  std::vector<std::vector<std::size_t>> adj(ids.size());
-  std::vector<long long>                balance(ids.size());
-  for (auto [u, v] : r.edges) {
-    adj[u].push_back(v);
-    ++balance[u];
-    --balance[v];
-  }
-  for (auto& row : adj)
-    std::sort(
-        row.begin(), row.end(), [&](auto a, auto b) { return r.vertices[a] < r.vertices[b]; });
-  std::size_t start    = ids.size();
-  int         positive = 0, negative = 0;
-  for (auto [name, id] : ids) {
-    if (balance[id] == 1) {
-      start = id;
-      ++positive;
-    } else if (balance[id] == -1)
-      ++negative;
-    else if (balance[id] != 0)
-      return r;
-  }
-  if (!((positive == 1 && negative == 1) || (positive == 0 && negative == 0)))
-    return r;
-  if (!positive)
-    for (auto [name, id] : ids)
-      if (!adj[id].empty()) {
-        start = id;
-        break;
-      }
-  std::vector<std::size_t> cursor(ids.size()), stack{start}, circuit;
-  while (!stack.empty()) {
-    auto u = stack.back();
-    if (cursor[u] < adj[u].size()) {
-      stack.push_back(adj[u][cursor[u]++]);
-      ++r.consumed;
-    } else {
-      circuit.push_back(u);
-      stack.pop_back();
-    }
-  }
-  if (r.consumed != r.edges.size())
-    return r;
-  std::reverse(circuit.begin(), circuit.end());
-  for (auto id : circuit)
-    r.walk.push_back(r.vertices[id]);
-  r.sequence = r.walk.front();
-  for (std::size_t i = 1; i < r.walk.size(); ++i)
-    r.sequence += r.walk[i].back();
-  r.eulerian = true;
+  std::vector<datamunge_text> views;
+  views.reserve(reads.size());
+  for (const auto& read : reads)
+    views.push_back(base::text(read));
+  datamunge_algorithms_VelvetWork c{};
+  base::check(datamunge_algorithms_velvet_work(views.data(), views.size(), k, &c));
+  struct Free {
+    datamunge_algorithms_VelvetWork* p;
+    ~Free() { datamunge_algorithms_VelvetWork_free(p); }
+  } guard{&c};
+  VelvetWork r;
+  r.sequence.assign(c.sequence, c.sequence_size);
+  r.vertices.reserve(c.vertex_count);
+  for (std::size_t i = 0; i < c.vertex_count; ++i)
+    r.vertices.emplace_back(c.vertices + i * c.vertex_size, c.vertex_size);
+  r.walk.reserve(c.walk_size);
+  for (std::size_t i = 0; i < c.walk_size; ++i)
+    r.walk.push_back(r.vertices[c.walk[i]]);
+  r.edges.reserve(c.edge_count);
+  for (std::size_t i = 0; i < c.edge_count; ++i)
+    r.edges.emplace_back(c.edges[2 * i], c.edges[2 * i + 1]);
+  r.eulerian = c.eulerian != 0;
+  r.consumed = c.consumed;
   return r;
 }
 /// @brief Return a complete Eulerian toy contig, or empty on failure.

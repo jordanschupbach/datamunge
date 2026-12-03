@@ -18,7 +18,7 @@ The kernel is isotropic, so the inputs should be on comparable scales.
 }
 \section{Constructor}{
 
-\code{RBFGaussianProcessSurrogate$new(length_scale = 1.0, noise = 9.9999999999999995E-7)}
+\code{RBFGaussianProcessSurrogate$new(length_scale = 1.0, noise = 1e-06)}
 
 Fixed-hyperparameter surrogate with expected improvement.
 

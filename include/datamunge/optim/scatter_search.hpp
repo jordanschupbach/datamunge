@@ -4,6 +4,7 @@
 /// @brief Stochastic diversification and quality-diversity reference-set relinking.
 
 #include <datamunge/optim/path_relink.hpp>
+#include <datamunge/optim/scatter_search.h>
 
 namespace datamunge::optim {
 
@@ -23,51 +24,49 @@ struct ScatterSearchOptions {
 
 namespace detail {
 
-/// @brief Scored reference candidate.
-/// @tparam State Copyable complete state type.
-template <class State>
-struct ScatterMember {
-  State point; ///< Feasible complete solution.
-  double value; ///< Observed original loss.
+/// @brief C distance over a typed integral distance callable (borrowed): the magnitude is the distance
+/// converted to std::uint64_t (the reference-set separation) and the flag marks negative distances.
+template <class State, class Distance>
+struct ScatterDistanceBridge {
+  /// @brief Reports the distance as its unsigned conversion and sign.
+  static datamunge_status measure(void* user, const void* from, const void* to, std::uint64_t* magnitude,
+                                  int* negative) {
+    return base::guard([&] {
+      const auto d = std::invoke(*static_cast<Distance*>(user), *static_cast<const State*>(from),
+                                 *static_cast<const State*>(to));
+      using D = std::remove_cvref_t<decltype(d)>;
+      *magnitude = static_cast<std::uint64_t>(d);
+      if constexpr (std::is_signed_v<D>) *negative = d < 0 ? 1 : 0;
+      else *negative = 0;
+    });
+  }
+  /// @brief The C distance over @p fn.
+  static datamunge_optim_PathRelinkDistance make(Distance& fn) {
+    return {&measure, const_cast<void*>(static_cast<const void*>(std::addressof(fn)))};
+  }
 };
 
-/// @brief Retain a quality subset followed by farthest-first additions.
-/// @tparam State Complete discrete state type.
-/// @tparam Distance Nonnegative distance callback.
-/// @param pool Candidates owned by the current iteration.
-/// @param distance Borrowed comparison metric; zero means two states are equivalent.
-/// @param capacity Maximum retained count.
-/// @param quality Number of places reserved for the lowest losses.
-/// @return Updated quality and diversity reference set.
-template <class State, class Distance>
-std::vector<ScatterMember<State>> choose_references(std::vector<ScatterMember<State>> pool, Distance& distance,
-                                                    std::size_t capacity, std::size_t quality) {
-  std::stable_sort(pool.begin(), pool.end(), [](const auto& a, const auto& b) { return a.value < b.value; });
-  std::vector<ScatterMember<State>> selected;
-  std::vector<bool> available(pool.size(), true);
-  while (selected.size() < capacity) {
-    auto next = pool.size();
-    std::size_t max_separation = 0;
-    for (std::size_t i = 0; i < pool.size(); ++i) {
-      if (!available[i]) continue;
-      auto separation = std::numeric_limits<std::size_t>::max();
-      for (const auto& member : selected) {
-        separation = std::min(separation, static_cast<std::size_t>(std::invoke(
-            distance, std::as_const(pool[i].point), std::as_const(member.point))));
+/// @brief C generator over a typed diversification callable (borrowing it and the engine).
+template <class State, class Diversify>
+struct ScatterDiversifyBridge {
+  Diversify& diversify; ///< Stochastic generator.
+  std::mt19937_64& rng; ///< The search engine.
+
+  /// @brief Constructs the generated state, if any, in C storage.
+  static datamunge_status make(void* user, datamunge_random_Source*, void* state, int* has_state) {
+    auto& b = *static_cast<ScatterDiversifyBridge*>(user);
+    return base::guard([&] {
+      auto point = std::invoke(b.diversify, b.rng);
+      *has_state = 0;
+      if (point) {
+        ::new (state) State(std::move(*point));
+        *has_state = 1;
       }
-      if (separation == 0) continue;
-      if (next == pool.size() || separation > max_separation) {
-        next = i;
-        max_separation = separation;
-      }
-      if (selected.size() < quality) break;
-    }
-    if (next == pool.size()) break;
-    selected.push_back(pool[next]);
-    available[next] = false;
+    });
   }
-  return selected;
-}
+  /// @brief The C generator over this bridge.
+  datamunge_optim_ScatterDiversify c() { return {&make, this}; }
+};
 
 } // namespace detail
 
@@ -115,57 +114,32 @@ std::vector<ScatterMember<State>> choose_references(std::vector<ScatterMember<St
 template <class State, class Score, class Diversify, class Distance, class Enumerate, class Apply>
 NeighborhoodResult<State> scatter_search(State initial, Score&& score, Diversify&& diversify,
     Distance&& distance, Enumerate&& enumerate, Apply&& apply, const ScatterSearchOptions& options = {}) {
-  if (options.evaluations == 0 || options.reference_size == 0 || options.quality_size == 0 ||
-      options.quality_size > options.reference_size || options.diversification_batch == 0) {
-    throw std::invalid_argument("Invalid scatter search budget or reference-set controls");
-  }
-
-  using Member = detail::ScatterMember<State>; ///< Reference-set candidate type.
-  std::optional<Member> path_best;
-  bool capture = false;
-  /// Observe any path-local incumbent while using the original objective.
-  auto tracking_score = [&](const State& point) {
-    const double value = std::invoke(score, point);
-    if (capture && std::isfinite(value) && (!path_best || value < path_best->value)) {
-      path_best.emplace(Member{point, value});
-    }
-    return value;
-  };
-  detail::NeighborhoodBudget<State, decltype(tracking_score)> budget{
-      tracking_score, options.evaluations,
-      {initial, std::numeric_limits<double>::infinity(), 0, 0, NeighborhoodStop::budget}};
-  const auto first = budget.evaluate(initial);
-  std::vector<Member> pool{{std::move(initial), first}};
+  using D = std::remove_cvref_t<std::invoke_result_t<Distance&, const State&, const State&>>; ///< Distance type.
+  static_assert(std::is_integral_v<D> && sizeof(D) <= sizeof(std::uint64_t),
+                "scatter_search requires an integral distance of at most 64 bits");
+  using Follow = detail::PathRelinkFollow<State, std::remove_reference_t<Enumerate>>; ///< Moves toward a guide.
+  using Forward = detail::NeighborhoodScanBridge<State, Follow, std::remove_reference_t<Apply>,
+                                                 false>; ///< C path scan.
+  using Metric = detail::ScatterDistanceBridge<State, std::remove_reference_t<Distance>>; ///< C distance.
+  using Generator = detail::ScatterDiversifyBridge<State, std::remove_reference_t<Diversify>>; ///< C generator.
   std::mt19937_64 rng(options.seed);
-  while (budget.result.evaluations < budget.cap) {
-    const auto before = budget.result.evaluations;
-    for (std::size_t i = 0; i < options.diversification_batch && budget.result.evaluations < budget.cap; ++i) {
-      auto point = std::invoke(diversify, rng);
-      if (!point) break;
-      const double value = budget.evaluate(*point);
-      pool.push_back({std::move(*point), value});
-    }
-    const auto refs = detail::choose_references(std::move(pool), distance, options.reference_size,
-                                                options.quality_size);
-    pool = refs;
-    capture = true;
-    for (std::size_t i = 0; i < refs.size() && budget.result.evaluations < budget.cap; ++i) {
-      for (std::size_t j = i + 1; j < refs.size() && budget.result.evaluations < budget.cap; ++j) {
-        const bool i_better = refs[i].value <= refs[j].value;
-        auto current = refs[i_better ? j : i].point;
-        const auto& guide = refs[i_better ? i : j].point;
-        path_best.reset();
-        detail::relink(current, guide, budget, distance, enumerate, apply, rng);
-        if (path_best) pool.push_back(std::move(*path_best));
-      }
-    }
-    capture = false;
-    if (budget.result.evaluations == before) {
-      budget.result.stop = NeighborhoodStop::no_move;
-      break;
-    }
-  }
-  return std::move(budget.result);
+  Follow follow{enumerate};
+  Forward path{follow, apply, rng};
+  Generator generator{diversify, rng};
+  const auto type = detail::neighborhood_type<State>();
+  const auto objective = detail::NeighborhoodObjectiveBridge<State, std::remove_reference_t<Score>>::make(score);
+  const auto c_distance = Metric::make(distance);
+  const auto c_path = path.c();
+  const auto c_diversify = generator.c();
+  const datamunge_optim_ScatterSearchOptions c_options{options.evaluations, options.seed, options.reference_size,
+                                                       options.quality_size, options.diversification_batch};
+  datamunge_random_Source source = datamunge_random_source(&detail::neighborhood_engine_next, &rng);
+  datamunge_optim_NeighborhoodResult c{};
+  const detail::NeighborhoodGuard<datamunge_optim_NeighborhoodResult, &datamunge_optim_NeighborhoodResult_free> guard{&c};
+  base::check(datamunge_optim_scatter_search(&type, &initial, &objective, &c_diversify, &c_distance, &c_path,
+                                             &detail::path_relink_set_guide<State, Forward>, &c_options, &source,
+                                             &c));
+  return detail::neighborhood_take<State>(c);
 }
 
 } // namespace datamunge::optim

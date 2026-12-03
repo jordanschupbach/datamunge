@@ -33,49 +33,49 @@ classdef ParallelTemperingOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1680, false, varargin{:});
+      __datamunge__(-2, obj, 2035, false, varargin{:});
     end
     function v = get.num_replicas (obj)
-      v = __datamunge__(1666, obj);
+      v = __datamunge__(2021, obj);
     end
     function set.num_replicas (obj, v)
-      __datamunge__(1667, obj, v);
+      __datamunge__(2022, obj, v);
     end
     function v = get.initial_temperature (obj)
-      v = __datamunge__(1668, obj);
+      v = __datamunge__(2023, obj);
     end
     function set.initial_temperature (obj, v)
-      __datamunge__(1669, obj, v);
+      __datamunge__(2024, obj, v);
     end
     function v = get.final_temperature (obj)
-      v = __datamunge__(1670, obj);
+      v = __datamunge__(2025, obj);
     end
     function set.final_temperature (obj, v)
-      __datamunge__(1671, obj, v);
+      __datamunge__(2026, obj, v);
     end
     function v = get.step_std_dev (obj)
-      v = __datamunge__(1672, obj);
+      v = __datamunge__(2027, obj);
     end
     function set.step_std_dev (obj, v)
-      __datamunge__(1673, obj, v);
+      __datamunge__(2028, obj, v);
     end
     function v = get.swap_interval (obj)
-      v = __datamunge__(1674, obj);
+      v = __datamunge__(2029, obj);
     end
     function set.swap_interval (obj, v)
-      __datamunge__(1675, obj, v);
+      __datamunge__(2030, obj, v);
     end
     function v = get.max_sweeps (obj)
-      v = __datamunge__(1676, obj);
+      v = __datamunge__(2031, obj);
     end
     function set.max_sweeps (obj, v)
-      __datamunge__(1677, obj, v);
+      __datamunge__(2032, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1678, obj);
+      v = __datamunge__(2033, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1679, obj, v);
+      __datamunge__(2034, obj, v);
     end
   end
 end

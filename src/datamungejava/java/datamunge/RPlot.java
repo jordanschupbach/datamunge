@@ -63,7 +63,7 @@ public class RPlot extends Plot {
     @SuppressWarnings("this-escape")
     public RPlot() {
         super(RAW);
-        Rosetta.construct(this, RPlot.class, false, 1070);
+        Rosetta.construct(this, RPlot.class, false, 652);
     }
 
     /**
@@ -96,7 +96,7 @@ public class RPlot extends Plot {
     @SuppressWarnings("this-escape")
     public RPlot(double[] x, double[] y) {
         super(RAW);
-        Rosetta.construct(this, RPlot.class, false, 1070, x, y);
+        Rosetta.construct(this, RPlot.class, false, 652, x, y);
     }
 
     /**
@@ -117,7 +117,7 @@ public class RPlot extends Plot {
      * @see RPlot
      */
     public static RPlot create() {
-        return Rosetta.asObject(Rosetta.call(1019), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(561), RPlot.class);
     }
 
     /**
@@ -143,7 +143,45 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot size(long width, long height) {
-        return Rosetta.asObject(Rosetta.call(1020, this, width, height), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(562, this, width, height), RPlot.class);
+    }
+
+    /**
+     * Sets the resolution PNG and PDF output is rasterized at, like R's
+     * {@code png(res = )} and ggsave()'s {@code dpi =} (default 96).
+     *
+     * <p>The layout, text and line widths keep their size relative to the plot; only the pixel
+     * count changes: a plot of width(units::inch{8}) saves as a 768-pixel-wide PNG at 96 dpi
+     * and a 2400-pixel-wide one at 300 dpi. A PNG records the resolution (its pHYs chunk) so
+     * other programs show it at its physical size; a PDF keeps its page size and gains detail.
+     * SVG output is vector and is unaffected.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).width(dm::units::inch{2}).dpi(300);
+     * std::print("{} {}\n", plt.width(), plt.dpi());   // 192 300
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>R png() {@code res} argument: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/png.html</li>
+     * <li>ggplot2 ggsave() {@code dpi} argument: https://ggplot2.tidyverse.org/reference/ggsave.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::dpi(double value)}
+     *
+     * @param value Dots per inch; finite and positive.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If {@code value} is not finite and positive. (C++ {@code std::invalid_argument})
+     * @see "width(units::Length)"
+     * @see "height(units::Length)"
+     * @see "save"
+     */
+    @Override
+    public RPlot dpi(double value) {
+        return Rosetta.asObject(Rosetta.call(563, this, value), RPlot.class);
     }
 
     /**
@@ -157,7 +195,7 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot title(String value) {
-        return Rosetta.asObject(Rosetta.call(1021, this, value), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(564, this, value), RPlot.class);
     }
 
     /**
@@ -171,7 +209,7 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot subtitle(String value) {
-        return Rosetta.asObject(Rosetta.call(1022, this, value), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(565, this, value), RPlot.class);
     }
 
     /**
@@ -185,7 +223,7 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot xLabel(String value) {
-        return Rosetta.asObject(Rosetta.call(1023, this, value), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(566, this, value), RPlot.class);
     }
 
     /**
@@ -199,7 +237,7 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot yLabel(String value) {
-        return Rosetta.asObject(Rosetta.call(1024, this, value), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(567, this, value), RPlot.class);
     }
 
     /**
@@ -212,7 +250,7 @@ public class RPlot extends Plot {
      * @see "set_xlab"
      */
     public RPlot xlab(String value) {
-        return Rosetta.asObject(Rosetta.call(1025, this, value), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(568, this, value), RPlot.class);
     }
 
     /**
@@ -225,7 +263,7 @@ public class RPlot extends Plot {
      * @see "set_ylab"
      */
     public RPlot ylab(String value) {
-        return Rosetta.asObject(Rosetta.call(1026, this, value), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(569, this, value), RPlot.class);
     }
 
     /**
@@ -256,7 +294,7 @@ public class RPlot extends Plot {
      * @see "dm::title"
      */
     public RPlot setTitle(String value) {
-        return Rosetta.asObject(Rosetta.call(1027, this, value), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(570, this, value), RPlot.class);
     }
 
     /**
@@ -281,7 +319,7 @@ public class RPlot extends Plot {
      * @see "dm::subtitle"
      */
     public RPlot setSubtitle(String value) {
-        return Rosetta.asObject(Rosetta.call(1028, this, value), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(571, this, value), RPlot.class);
     }
 
     /**
@@ -305,7 +343,7 @@ public class RPlot extends Plot {
      * @see "dm::xlab"
      */
     public RPlot setXlab(String value) {
-        return Rosetta.asObject(Rosetta.call(1029, this, value), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(572, this, value), RPlot.class);
     }
 
     /**
@@ -329,7 +367,7 @@ public class RPlot extends Plot {
      * @see "dm::ylab"
      */
     public RPlot setYlab(String value) {
-        return Rosetta.asObject(Rosetta.call(1030, this, value), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(573, this, value), RPlot.class);
     }
 
     /**
@@ -356,7 +394,7 @@ public class RPlot extends Plot {
      * @see "dm::points"
      */
     public RPlot setCol(RGB color) {
-        return Rosetta.asObject(Rosetta.call(1031, this, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(574, this, color), RPlot.class);
     }
 
     /**
@@ -385,7 +423,7 @@ public class RPlot extends Plot {
      * @see "set_col(RGB)"
      */
     public RPlot setCol(String color) {
-        return Rosetta.asObject(Rosetta.call(1031, this, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(574, this, color), RPlot.class);
     }
 
     /**
@@ -419,7 +457,7 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot background(RGB color) {
-        return Rosetta.asObject(Rosetta.call(1032, this, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(575, this, color), RPlot.class);
     }
 
     /**
@@ -448,7 +486,7 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot axisColor(RGB color) {
-        return Rosetta.asObject(Rosetta.call(1033, this, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(576, this, color), RPlot.class);
     }
 
     /**
@@ -469,7 +507,7 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot gridColor(RGB color) {
-        return Rosetta.asObject(Rosetta.call(1034, this, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(577, this, color), RPlot.class);
     }
 
     /**
@@ -503,7 +541,7 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot showGrid() {
-        return Rosetta.asObject(Rosetta.call(1035, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(578, this), RPlot.class);
     }
 
     /**
@@ -536,7 +574,7 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot showGrid(boolean enabled) {
-        return Rosetta.asObject(Rosetta.call(1035, this, enabled), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(578, this, enabled), RPlot.class);
     }
 
     /**
@@ -572,7 +610,40 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot xLimits(double minX, double maxX) {
-        return Rosetta.asObject(Rosetta.call(1036, this, minX, maxX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(579, this, minX, maxX), RPlot.class);
+    }
+
+    /**
+     * Fixes the ratio of the length of one y unit to one x unit, like R's {@code asp}.
+     *
+     * <p>When the plot is drawn, the axis whose units would be too long is widened symmetrically
+     * about the centre of its range (including any limits set with x_limits() or y_limits()), so
+     * the requested ratio holds for the final plotting area. {@code aspect(1)} makes circles round.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plt = dm::Plot(dm::c(-1.0, 1.0), dm::c(-1.0, 1.0)).aspect(1.0);
+     * std::print("{}\n", plt.aspect_ratio());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>R {@code plot.window()} ({@code asp}): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.window.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::aspect(double ratio)}
+     *
+     * @param ratio Positive ratio, or zero to scale the axes independently (the default).
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If {@code ratio} is negative or not finite; the plot is unchanged. (C++ {@code std::invalid_argument})
+     * @see "x_limits"
+     * @see "y_limits"
+     */
+    @Override
+    public RPlot aspect(double ratio) {
+        return Rosetta.asObject(Rosetta.call(580, this, ratio), RPlot.class);
     }
 
     /**
@@ -602,7 +673,7 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot yLimits(double minY, double maxY) {
-        return Rosetta.asObject(Rosetta.call(1037, this, minY, maxY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(581, this, minY, maxY), RPlot.class);
     }
 
     /**
@@ -627,7 +698,7 @@ public class RPlot extends Plot {
      * @see "ylim"
      */
     public RPlot xlim(double minX, double maxX) {
-        return Rosetta.asObject(Rosetta.call(1038, this, minX, maxX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(582, this, minX, maxX), RPlot.class);
     }
 
     /**
@@ -648,7 +719,7 @@ public class RPlot extends Plot {
      * @see "xlim"
      */
     public RPlot ylim(double minY, double maxY) {
-        return Rosetta.asObject(Rosetta.call(1039, this, minY, maxY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(583, this, minY, maxY), RPlot.class);
     }
 
     /**
@@ -681,7 +752,7 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot hideAxes() {
-        return Rosetta.asObject(Rosetta.call(1040, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(584, this), RPlot.class);
     }
 
     /**
@@ -713,7 +784,7 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot hideAxes(boolean enabled) {
-        return Rosetta.asObject(Rosetta.call(1040, this, enabled), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(584, this, enabled), RPlot.class);
     }
 
     /**
@@ -746,7 +817,7 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot xTickLabels(List<String> labels) {
-        return Rosetta.asObject(Rosetta.call(1041, this, labels), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(585, this, labels), RPlot.class);
     }
 
     /**
@@ -783,7 +854,7 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot xTicks(double[] positions, List<String> labels) {
-        return Rosetta.asObject(Rosetta.call(1042, this, positions, labels), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(586, this, positions, labels), RPlot.class);
     }
 
     /**
@@ -814,7 +885,7 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot yTickLabels(List<String> labels) {
-        return Rosetta.asObject(Rosetta.call(1043, this, labels), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(587, this, labels), RPlot.class);
     }
 
     /**
@@ -844,7 +915,7 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot yTicks(double[] positions, List<String> labels) {
-        return Rosetta.asObject(Rosetta.call(1044, this, positions, labels), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(588, this, positions, labels), RPlot.class);
     }
 
     /**
@@ -887,7 +958,7 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot margins(double left, double right, double top, double bottom) {
-        return Rosetta.asObject(Rosetta.call(1045, this, left, right, top, bottom), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(589, this, left, right, top, bottom), RPlot.class);
     }
 
     /**
@@ -915,7 +986,7 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot tickFontSize(double pixels) {
-        return Rosetta.asObject(Rosetta.call(1046, this, pixels), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(590, this, pixels), RPlot.class);
     }
 
     /**
@@ -953,7 +1024,7 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot prettyTicks() {
-        return Rosetta.asObject(Rosetta.call(1047, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(591, this), RPlot.class);
     }
 
     /**
@@ -990,7 +1061,7 @@ public class RPlot extends Plot {
      */
     @Override
     public RPlot prettyTicks(boolean enabled) {
-        return Rosetta.asObject(Rosetta.call(1047, this, enabled), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(591, this, enabled), RPlot.class);
     }
 
     /**
@@ -1030,7 +1101,7 @@ public class RPlot extends Plot {
      * @see "lines"
      */
     public static RPlot plot(double[] x, double[] y) {
-        return Rosetta.asObject(Rosetta.call(1048, x, y), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(592, x, y), RPlot.class);
     }
 
     /**
@@ -1071,7 +1142,7 @@ public class RPlot extends Plot {
      * @see "lines"
      */
     public static RPlot plot(double[] x, double[] y, String type) {
-        return Rosetta.asObject(Rosetta.call(1048, x, y, type), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(592, x, y, type), RPlot.class);
     }
 
     /**
@@ -1113,7 +1184,7 @@ public class RPlot extends Plot {
      * @see "lines"
      */
     public static RPlot plot(double[] x, double[] y, String type, String label) {
-        return Rosetta.asObject(Rosetta.call(1048, x, y, type, label), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(592, x, y, type, label), RPlot.class);
     }
 
     /**
@@ -1154,7 +1225,7 @@ public class RPlot extends Plot {
      * @see "lines"
      */
     public static RPlot plot(double[] x, double[] y, String type, String label, RGB color) {
-        return Rosetta.asObject(Rosetta.call(1048, x, y, type, label, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(592, x, y, type, label, color), RPlot.class);
     }
 
     /**
@@ -1194,7 +1265,7 @@ public class RPlot extends Plot {
      * @see "bars"
      */
     public static RPlot hist(double[] data) {
-        return Rosetta.asObject(Rosetta.call(1049, data), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(593, data), RPlot.class);
     }
 
     /**
@@ -1235,7 +1306,7 @@ public class RPlot extends Plot {
      * @see "bars"
      */
     public static RPlot hist(double[] data, long bins) {
-        return Rosetta.asObject(Rosetta.call(1049, data, bins), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(593, data, bins), RPlot.class);
     }
 
     /**
@@ -1277,7 +1348,7 @@ public class RPlot extends Plot {
      * @see "bars"
      */
     public static RPlot hist(double[] data, long bins, String label) {
-        return Rosetta.asObject(Rosetta.call(1049, data, bins, label), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(593, data, bins, label), RPlot.class);
     }
 
     /**
@@ -1318,7 +1389,7 @@ public class RPlot extends Plot {
      * @see "bars"
      */
     public static RPlot hist(double[] data, long bins, String label, RGB color) {
-        return Rosetta.asObject(Rosetta.call(1049, data, bins, label, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(593, data, bins, label, color), RPlot.class);
     }
 
     /**
@@ -1354,7 +1425,7 @@ public class RPlot extends Plot {
      * @see "x_tick_labels"
      */
     public static RPlot barplot(double[] heights) {
-        return Rosetta.asObject(Rosetta.call(1050, heights), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(594, heights), RPlot.class);
     }
 
     /**
@@ -1391,7 +1462,7 @@ public class RPlot extends Plot {
      * @see "x_tick_labels"
      */
     public static RPlot barplot(double[] heights, List<String> names) {
-        return Rosetta.asObject(Rosetta.call(1050, heights, names), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(594, heights, names), RPlot.class);
     }
 
     /**
@@ -1429,7 +1500,7 @@ public class RPlot extends Plot {
      * @see "x_tick_labels"
      */
     public static RPlot barplot(double[] heights, List<String> names, String label) {
-        return Rosetta.asObject(Rosetta.call(1050, heights, names, label), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(594, heights, names, label), RPlot.class);
     }
 
     /**
@@ -1466,7 +1537,7 @@ public class RPlot extends Plot {
      * @see "x_tick_labels"
      */
     public static RPlot barplot(double[] heights, List<String> names, String label, RGB color) {
-        return Rosetta.asObject(Rosetta.call(1050, heights, names, label, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(594, heights, names, label, color), RPlot.class);
     }
 
     /**
@@ -1514,7 +1585,7 @@ public class RPlot extends Plot {
      * @see "x_tick_labels"
      */
     public static RPlot boxplot(List<double[]> groups) {
-        return Rosetta.asObject(Rosetta.call(1051, groups), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(595, groups), RPlot.class);
     }
 
     /**
@@ -1563,7 +1634,7 @@ public class RPlot extends Plot {
      * @see "x_tick_labels"
      */
     public static RPlot boxplot(List<double[]> groups, List<String> names) {
-        return Rosetta.asObject(Rosetta.call(1051, groups, names), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(595, groups, names), RPlot.class);
     }
 
     /**
@@ -1611,7 +1682,7 @@ public class RPlot extends Plot {
      * @see "x_tick_labels"
      */
     public static RPlot boxplot(List<double[]> groups, List<String> names, RGB color) {
-        return Rosetta.asObject(Rosetta.call(1051, groups, names, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(595, groups, names, color), RPlot.class);
     }
 
     /**
@@ -1636,7 +1707,7 @@ public class RPlot extends Plot {
      * @see "RGB)"
      */
     public static RPlot boxplot(List<double[]> groups, List<String> names, List<? extends RGB> colors) {
-        return Rosetta.asObject(Rosetta.call(1051, groups, names, colors), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(595, groups, names, colors), RPlot.class);
     }
 
     /**
@@ -1678,7 +1749,7 @@ public class RPlot extends Plot {
      * @see "text"
      */
     public static RPlot pie(double[] values) {
-        return Rosetta.asObject(Rosetta.call(1052, values), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(596, values), RPlot.class);
     }
 
     /**
@@ -1721,7 +1792,7 @@ public class RPlot extends Plot {
      * @see "text"
      */
     public static RPlot pie(double[] values, List<String> names) {
-        return Rosetta.asObject(Rosetta.call(1052, values, names), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(596, values, names), RPlot.class);
     }
 
     /**
@@ -1763,7 +1834,7 @@ public class RPlot extends Plot {
      * @see "text"
      */
     public static RPlot pie(double[] values, List<String> names, List<? extends RGB> colors) {
-        return Rosetta.asObject(Rosetta.call(1052, values, names, colors), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(596, values, names, colors), RPlot.class);
     }
 
     /**
@@ -1802,7 +1873,7 @@ public class RPlot extends Plot {
      * @see "lines"
      */
     public static RPlot curve(Callback f, double from, double to) {
-        return Rosetta.asObject(Rosetta.call(1053, f, from, to), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(597, f, from, to), RPlot.class);
     }
 
     /**
@@ -1842,7 +1913,7 @@ public class RPlot extends Plot {
      * @see "lines"
      */
     public static RPlot curve(Callback f, double from, double to, long n) {
-        return Rosetta.asObject(Rosetta.call(1053, f, from, to, n), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(597, f, from, to, n), RPlot.class);
     }
 
     /**
@@ -1883,7 +1954,7 @@ public class RPlot extends Plot {
      * @see "lines"
      */
     public static RPlot curve(Callback f, double from, double to, long n, String label) {
-        return Rosetta.asObject(Rosetta.call(1053, f, from, to, n, label), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(597, f, from, to, n, label), RPlot.class);
     }
 
     /**
@@ -1923,7 +1994,7 @@ public class RPlot extends Plot {
      * @see "lines"
      */
     public static RPlot curve(Callback f, double from, double to, long n, String label, RGB color) {
-        return Rosetta.asObject(Rosetta.call(1053, f, from, to, n, label, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(597, f, from, to, n, label, color), RPlot.class);
     }
 
     /**
@@ -1964,7 +2035,7 @@ public class RPlot extends Plot {
      * @see "qqline"
      */
     public static RPlot qqnorm(double[] data) {
-        return Rosetta.asObject(Rosetta.call(1054, data), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(598, data), RPlot.class);
     }
 
     /**
@@ -2006,7 +2077,7 @@ public class RPlot extends Plot {
      * @see "qqline"
      */
     public static RPlot qqnorm(double[] data, String label) {
-        return Rosetta.asObject(Rosetta.call(1054, data, label), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(598, data, label), RPlot.class);
     }
 
     /**
@@ -2047,7 +2118,7 @@ public class RPlot extends Plot {
      * @see "qqline"
      */
     public static RPlot qqnorm(double[] data, String label, RGB color) {
-        return Rosetta.asObject(Rosetta.call(1054, data, label, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(598, data, label, color), RPlot.class);
     }
 
     /**
@@ -2086,7 +2157,7 @@ public class RPlot extends Plot {
      * @see "set_col"
      */
     public RPlot points(double[] x, double[] y) {
-        return Rosetta.asObject(Rosetta.call(1055, this, x, y), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(599, this, x, y), RPlot.class);
     }
 
     /**
@@ -2126,7 +2197,7 @@ public class RPlot extends Plot {
      * @see "set_col"
      */
     public RPlot points(double[] x, double[] y, String label) {
-        return Rosetta.asObject(Rosetta.call(1055, this, x, y, label), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(599, this, x, y, label), RPlot.class);
     }
 
     /**
@@ -2167,7 +2238,7 @@ public class RPlot extends Plot {
      * @see "set_col"
      */
     public RPlot points(double[] x, double[] y, String label, RGB color) {
-        return Rosetta.asObject(Rosetta.call(1055, this, x, y, label, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(599, this, x, y, label, color), RPlot.class);
     }
 
     /**
@@ -2207,7 +2278,7 @@ public class RPlot extends Plot {
      * @see "set_col"
      */
     public RPlot points(double[] x, double[] y, String label, RGB color, double markerSize) {
-        return Rosetta.asObject(Rosetta.call(1055, this, x, y, label, color, markerSize), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(599, this, x, y, label, color, markerSize), RPlot.class);
     }
 
     /**
@@ -2233,7 +2304,7 @@ public class RPlot extends Plot {
      * @see "points"
      */
     public RPlot points(double[] x, double[] y, RGB color) {
-        return Rosetta.asObject(Rosetta.call(1055, this, x, y, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(599, this, x, y, color), RPlot.class);
     }
 
     /**
@@ -2258,7 +2329,7 @@ public class RPlot extends Plot {
      * @see "points"
      */
     public RPlot points(double[] x, double[] y, RGB color, double markerSize) {
-        return Rosetta.asObject(Rosetta.call(1055, this, x, y, color, markerSize), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(599, this, x, y, color, markerSize), RPlot.class);
     }
 
     /**
@@ -2294,7 +2365,7 @@ public class RPlot extends Plot {
      * @see "the pipe-friendly form of this call"
      */
     public RPlot pointsColored(double[] x, double[] y, List<? extends RGB> colors) {
-        return Rosetta.asObject(Rosetta.call(1056, this, x, y, colors), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(600, this, x, y, colors), RPlot.class);
     }
 
     /**
@@ -2329,7 +2400,7 @@ public class RPlot extends Plot {
      * @see "the pipe-friendly form of this call"
      */
     public RPlot pointsColored(double[] x, double[] y, List<? extends RGB> colors, double markerSize) {
-        return Rosetta.asObject(Rosetta.call(1056, this, x, y, colors, markerSize), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(600, this, x, y, colors, markerSize), RPlot.class);
     }
 
     /**
@@ -2362,7 +2433,7 @@ public class RPlot extends Plot {
      * @see "plot"
      */
     public RPlot line(double[] x, double[] y) {
-        return Rosetta.asObject(Rosetta.call(1057, this, x, y), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(601, this, x, y), RPlot.class);
     }
 
     /**
@@ -2396,7 +2467,7 @@ public class RPlot extends Plot {
      * @see "plot"
      */
     public RPlot line(double[] x, double[] y, String label) {
-        return Rosetta.asObject(Rosetta.call(1057, this, x, y, label), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(601, this, x, y, label), RPlot.class);
     }
 
     /**
@@ -2431,7 +2502,7 @@ public class RPlot extends Plot {
      * @see "plot"
      */
     public RPlot line(double[] x, double[] y, String label, RGB color) {
-        return Rosetta.asObject(Rosetta.call(1057, this, x, y, label, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(601, this, x, y, label, color), RPlot.class);
     }
 
     /**
@@ -2465,7 +2536,7 @@ public class RPlot extends Plot {
      * @see "plot"
      */
     public RPlot line(double[] x, double[] y, String label, RGB color, double strokeWidth) {
-        return Rosetta.asObject(Rosetta.call(1057, this, x, y, label, color, strokeWidth), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(601, this, x, y, label, color, strokeWidth), RPlot.class);
     }
 
     /**
@@ -2507,7 +2578,7 @@ public class RPlot extends Plot {
      * @see "plot"
      */
     public RPlot lines(double[] x, double[] y) {
-        return Rosetta.asObject(Rosetta.call(1058, this, x, y), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(602, this, x, y), RPlot.class);
     }
 
     /**
@@ -2550,7 +2621,7 @@ public class RPlot extends Plot {
      * @see "plot"
      */
     public RPlot lines(double[] x, double[] y, String label) {
-        return Rosetta.asObject(Rosetta.call(1058, this, x, y, label), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(602, this, x, y, label), RPlot.class);
     }
 
     /**
@@ -2594,7 +2665,7 @@ public class RPlot extends Plot {
      * @see "plot"
      */
     public RPlot lines(double[] x, double[] y, String label, RGB color) {
-        return Rosetta.asObject(Rosetta.call(1058, this, x, y, label, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(602, this, x, y, label, color), RPlot.class);
     }
 
     /**
@@ -2637,7 +2708,7 @@ public class RPlot extends Plot {
      * @see "plot"
      */
     public RPlot lines(double[] x, double[] y, String label, RGB color, double strokeWidth) {
-        return Rosetta.asObject(Rosetta.call(1058, this, x, y, label, color, strokeWidth), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(602, this, x, y, label, color, strokeWidth), RPlot.class);
     }
 
     /**
@@ -2662,7 +2733,7 @@ public class RPlot extends Plot {
      * @see "lines"
      */
     public RPlot lines(double[] x, double[] y, RGB color) {
-        return Rosetta.asObject(Rosetta.call(1058, this, x, y, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(602, this, x, y, color), RPlot.class);
     }
 
     /**
@@ -2686,7 +2757,26 @@ public class RPlot extends Plot {
      * @see "lines"
      */
     public RPlot lines(double[] x, double[] y, RGB color, double strokeWidth) {
-        return Rosetta.asObject(Rosetta.call(1058, this, x, y, color, strokeWidth), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(602, this, x, y, color, strokeWidth), RPlot.class);
+    }
+
+    /**
+     * Sets the marker shape of the most recently added scatter layer.
+     *
+     * <p><b>Example</b>
+     *
+     * <p>See MarkerShape.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::marker(MarkerShape shape)}
+     *
+     * @param shape The shape to draw.
+     * @return This plot, for chaining.
+     * @throws NativeException If the last layer is not a scatter layer. (C++ {@code std::logic_error})
+     * @see MarkerShape
+     * @see "graphics::class_marker"
+     */
+    public RPlot marker(MarkerShape shape) {
+        return Rosetta.asObject(Rosetta.call(603, this, shape), RPlot.class);
     }
 
     /**
@@ -2723,7 +2813,7 @@ public class RPlot extends Plot {
      * @see "hist"
      */
     public RPlot bars(double[] x, double[] y) {
-        return Rosetta.asObject(Rosetta.call(1059, this, x, y), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(604, this, x, y), RPlot.class);
     }
 
     /**
@@ -2761,7 +2851,7 @@ public class RPlot extends Plot {
      * @see "hist"
      */
     public RPlot bars(double[] x, double[] y, String label) {
-        return Rosetta.asObject(Rosetta.call(1059, this, x, y, label), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(604, this, x, y, label), RPlot.class);
     }
 
     /**
@@ -2800,7 +2890,7 @@ public class RPlot extends Plot {
      * @see "hist"
      */
     public RPlot bars(double[] x, double[] y, String label, RGB color) {
-        return Rosetta.asObject(Rosetta.call(1059, this, x, y, label, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(604, this, x, y, label, color), RPlot.class);
     }
 
     /**
@@ -2838,7 +2928,7 @@ public class RPlot extends Plot {
      * @see "hist"
      */
     public RPlot bars(double[] x, double[] y, String label, RGB color, double barWidth) {
-        return Rosetta.asObject(Rosetta.call(1059, this, x, y, label, color, barWidth), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(604, this, x, y, label, color, barWidth), RPlot.class);
     }
 
     /**
@@ -2877,7 +2967,7 @@ public class RPlot extends Plot {
      * @see "boxplot"
      */
     public RPlot box(double position, double whiskerLo, double q1, double median, double q3, double whiskerHi) {
-        return Rosetta.asObject(Rosetta.call(1060, this, position, whiskerLo, q1, median, q3, whiskerHi), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(605, this, position, whiskerLo, q1, median, q3, whiskerHi), RPlot.class);
     }
 
     /**
@@ -2917,7 +3007,7 @@ public class RPlot extends Plot {
      * @see "boxplot"
      */
     public RPlot box(double position, double whiskerLo, double q1, double median, double q3, double whiskerHi, double[] outliers) {
-        return Rosetta.asObject(Rosetta.call(1060, this, position, whiskerLo, q1, median, q3, whiskerHi, outliers), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(605, this, position, whiskerLo, q1, median, q3, whiskerHi, outliers), RPlot.class);
     }
 
     /**
@@ -2958,7 +3048,7 @@ public class RPlot extends Plot {
      * @see "boxplot"
      */
     public RPlot box(double position, double whiskerLo, double q1, double median, double q3, double whiskerHi, double[] outliers, RGB color) {
-        return Rosetta.asObject(Rosetta.call(1060, this, position, whiskerLo, q1, median, q3, whiskerHi, outliers, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(605, this, position, whiskerLo, q1, median, q3, whiskerHi, outliers, color), RPlot.class);
     }
 
     /**
@@ -2998,7 +3088,7 @@ public class RPlot extends Plot {
      * @see "boxplot"
      */
     public RPlot box(double position, double whiskerLo, double q1, double median, double q3, double whiskerHi, double[] outliers, RGB color, double width) {
-        return Rosetta.asObject(Rosetta.call(1060, this, position, whiskerLo, q1, median, q3, whiskerHi, outliers, color, width), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(605, this, position, whiskerLo, q1, median, q3, whiskerHi, outliers, color, width), RPlot.class);
     }
 
     /**
@@ -3043,7 +3133,7 @@ public class RPlot extends Plot {
      * @see ABLine
      */
     public RPlot abline(double intercept, double slope) {
-        return Rosetta.asObject(Rosetta.call(1061, this, intercept, slope), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(606, this, intercept, slope), RPlot.class);
     }
 
     /**
@@ -3089,7 +3179,7 @@ public class RPlot extends Plot {
      * @see ABLine
      */
     public RPlot abline(double intercept, double slope, RGB color) {
-        return Rosetta.asObject(Rosetta.call(1061, this, intercept, slope, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(606, this, intercept, slope, color), RPlot.class);
     }
 
     /**
@@ -3134,7 +3224,7 @@ public class RPlot extends Plot {
      * @see ABLine
      */
     public RPlot abline(double intercept, double slope, RGB color, double strokeWidth) {
-        return Rosetta.asObject(Rosetta.call(1061, this, intercept, slope, color, strokeWidth), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(606, this, intercept, slope, color, strokeWidth), RPlot.class);
     }
 
     /**
@@ -3166,7 +3256,7 @@ public class RPlot extends Plot {
      * @see "abline_v"
      */
     public RPlot ablineH(double yValue) {
-        return Rosetta.asObject(Rosetta.call(1062, this, yValue), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(607, this, yValue), RPlot.class);
     }
 
     /**
@@ -3199,7 +3289,7 @@ public class RPlot extends Plot {
      * @see "abline_v"
      */
     public RPlot ablineH(double yValue, RGB color) {
-        return Rosetta.asObject(Rosetta.call(1062, this, yValue, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(607, this, yValue, color), RPlot.class);
     }
 
     /**
@@ -3231,7 +3321,7 @@ public class RPlot extends Plot {
      * @see "abline_v"
      */
     public RPlot ablineH(double yValue, RGB color, double strokeWidth) {
-        return Rosetta.asObject(Rosetta.call(1062, this, yValue, color, strokeWidth), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(607, this, yValue, color, strokeWidth), RPlot.class);
     }
 
     /**
@@ -3263,7 +3353,7 @@ public class RPlot extends Plot {
      * @see "abline_h"
      */
     public RPlot ablineV(double xValue) {
-        return Rosetta.asObject(Rosetta.call(1063, this, xValue), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(608, this, xValue), RPlot.class);
     }
 
     /**
@@ -3296,7 +3386,7 @@ public class RPlot extends Plot {
      * @see "abline_h"
      */
     public RPlot ablineV(double xValue, RGB color) {
-        return Rosetta.asObject(Rosetta.call(1063, this, xValue, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(608, this, xValue, color), RPlot.class);
     }
 
     /**
@@ -3328,7 +3418,7 @@ public class RPlot extends Plot {
      * @see "abline_h"
      */
     public RPlot ablineV(double xValue, RGB color, double strokeWidth) {
-        return Rosetta.asObject(Rosetta.call(1063, this, xValue, color, strokeWidth), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(608, this, xValue, color, strokeWidth), RPlot.class);
     }
 
     /**
@@ -3372,7 +3462,7 @@ public class RPlot extends Plot {
      * @see "abline"
      */
     public RPlot qqline(double[] data) {
-        return Rosetta.asObject(Rosetta.call(1064, this, data), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(609, this, data), RPlot.class);
     }
 
     /**
@@ -3417,7 +3507,7 @@ public class RPlot extends Plot {
      * @see "abline"
      */
     public RPlot qqline(double[] data, RGB color) {
-        return Rosetta.asObject(Rosetta.call(1064, this, data, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(609, this, data, color), RPlot.class);
     }
 
     /**
@@ -3461,7 +3551,7 @@ public class RPlot extends Plot {
      * @see "abline"
      */
     public RPlot qqline(double[] data, RGB color, double strokeWidth) {
-        return Rosetta.asObject(Rosetta.call(1064, this, data, color, strokeWidth), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(609, this, data, color, strokeWidth), RPlot.class);
     }
 
     /**
@@ -3500,15 +3590,17 @@ public class RPlot extends Plot {
      * @see "pipe-friendly layer"
      */
     public RPlot legend(List<String> labels, List<? extends RGB> colors) {
-        return Rosetta.asObject(Rosetta.call(1065, this, labels, colors), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(610, this, labels, colors), RPlot.class);
     }
 
     /**
      * Draws {@code label} centered on the data point ({@code x}, {@code y}), like R's
      * {@code text(x, y, labels = label)}.
      *
-     * <p>The text is centered both horizontally and vertically on the point, like R's default
-     * {@code adj}. The point counts toward the automatic axis ranges, but the text's extent does not,
+     * <p>The text is centered vertically on the point and, by default, horizontally too, like R's
+     * default {@code adj}; {@code hjust} 0 starts the text at the point and 1 ends it there (values in
+     * between round to the nearest of the three). The point counts toward the automatic axis
+     * ranges, but the text's extent does not,
      * so long labels near the edge can overflow. Text layers never appear in the legend, and
      * set_col() recolors them along with the data.
      *
@@ -3526,27 +3618,30 @@ public class RPlot extends Plot {
      * <li>R {@code text()}: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/text.html</li>
      * </ul>
      *
-     * <p>Uses the C++ default for {@code color}, {@code fontSize = 14.0}.
+     * <p>Uses the C++ default for {@code color}, {@code fontSize = 14.0}, {@code hjust = 0.5}.
      *
-     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::text(double x, double y, std::string label, RGBA color = ..., double font_size = 14.0)}
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::text(double x, double y, std::string label, RGBA color = ..., double font_size = 14.0, double hjust = 0.5)}
      *
      * @param x Horizontal position, in data units.
      * @param y Vertical position, in data units.
      * @param label The text to draw (XML-escaped in SVG output).
      * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If {@code hjust} is outside [0, 1]. (C++ {@code std::invalid_argument})
      * @see "pie"
      * @see "legend"
      */
     public RPlot text(double x, double y, String label) {
-        return Rosetta.asObject(Rosetta.call(1066, this, x, y, label), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(611, this, x, y, label), RPlot.class);
     }
 
     /**
      * Draws {@code label} centered on the data point ({@code x}, {@code y}), like R's
      * {@code text(x, y, labels = label)}.
      *
-     * <p>The text is centered both horizontally and vertically on the point, like R's default
-     * {@code adj}. The point counts toward the automatic axis ranges, but the text's extent does not,
+     * <p>The text is centered vertically on the point and, by default, horizontally too, like R's
+     * default {@code adj}; {@code hjust} 0 starts the text at the point and 1 ends it there (values in
+     * between round to the nearest of the three). The point counts toward the automatic axis
+     * ranges, but the text's extent does not,
      * so long labels near the edge can overflow. Text layers never appear in the legend, and
      * set_col() recolors them along with the data.
      *
@@ -3564,28 +3659,31 @@ public class RPlot extends Plot {
      * <li>R {@code text()}: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/text.html</li>
      * </ul>
      *
-     * <p>Uses the C++ default for {@code fontSize = 14.0}.
+     * <p>Uses the C++ default for {@code fontSize = 14.0}, {@code hjust = 0.5}.
      *
-     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::text(double x, double y, std::string label, RGBA color = ..., double font_size = 14.0)}
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::text(double x, double y, std::string label, RGBA color = ..., double font_size = 14.0, double hjust = 0.5)}
      *
      * @param x Horizontal position, in data units.
      * @param y Vertical position, in data units.
      * @param label The text to draw (XML-escaped in SVG output).
      * @param color Text color (default near-black {@code {17, 24, 39}}).
      * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If {@code hjust} is outside [0, 1]. (C++ {@code std::invalid_argument})
      * @see "pie"
      * @see "legend"
      */
     public RPlot text(double x, double y, String label, RGB color) {
-        return Rosetta.asObject(Rosetta.call(1066, this, x, y, label, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(611, this, x, y, label, color), RPlot.class);
     }
 
     /**
      * Draws {@code label} centered on the data point ({@code x}, {@code y}), like R's
      * {@code text(x, y, labels = label)}.
      *
-     * <p>The text is centered both horizontally and vertically on the point, like R's default
-     * {@code adj}. The point counts toward the automatic axis ranges, but the text's extent does not,
+     * <p>The text is centered vertically on the point and, by default, horizontally too, like R's
+     * default {@code adj}; {@code hjust} 0 starts the text at the point and 1 ends it there (values in
+     * between round to the nearest of the three). The point counts toward the automatic axis
+     * ranges, but the text's extent does not,
      * so long labels near the edge can overflow. Text layers never appear in the legend, and
      * set_col() recolors them along with the data.
      *
@@ -3603,7 +3701,9 @@ public class RPlot extends Plot {
      * <li>R {@code text()}: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/text.html</li>
      * </ul>
      *
-     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::text(double x, double y, std::string label, RGBA color = ..., double font_size = 14.0)}
+     * <p>Uses the C++ default for {@code hjust = 0.5}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::text(double x, double y, std::string label, RGBA color = ..., double font_size = 14.0, double hjust = 0.5)}
      *
      * @param x Horizontal position, in data units.
      * @param y Vertical position, in data units.
@@ -3611,11 +3711,54 @@ public class RPlot extends Plot {
      * @param color Text color (default near-black {@code {17, 24, 39}}).
      * @param fontSize Font size in pixels (default 14).
      * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If {@code hjust} is outside [0, 1]. (C++ {@code std::invalid_argument})
      * @see "pie"
      * @see "legend"
      */
     public RPlot text(double x, double y, String label, RGB color, double fontSize) {
-        return Rosetta.asObject(Rosetta.call(1066, this, x, y, label, color, fontSize), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(611, this, x, y, label, color, fontSize), RPlot.class);
+    }
+
+    /**
+     * Draws {@code label} centered on the data point ({@code x}, {@code y}), like R's
+     * {@code text(x, y, labels = label)}.
+     *
+     * <p>The text is centered vertically on the point and, by default, horizontally too, like R's
+     * default {@code adj}; {@code hjust} 0 starts the text at the point and 1 ends it there (values in
+     * between round to the nearest of the three). The point counts toward the automatic axis
+     * ranges, but the text's extent does not,
+     * so long labels near the edge can overflow. Text layers never appear in the legend, and
+     * set_col() recolors them along with the data.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 2.0))
+     *                .text(2.0, 4.4, "peak", dm::RGB{220, 38, 38}, 16.0);
+     * std::print("{} {}\n", plt.series()[1].label, plt.series()[1].marker_size);  // peak 16
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>R {@code text()}: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/text.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::text(double x, double y, std::string label, RGBA color = ..., double font_size = 14.0, double hjust = 0.5)}
+     *
+     * @param x Horizontal position, in data units.
+     * @param y Vertical position, in data units.
+     * @param label The text to draw (XML-escaped in SVG output).
+     * @param color Text color (default near-black {@code {17, 24, 39}}).
+     * @param fontSize Font size in pixels (default 14).
+     * @param hjust Horizontal justification: 0 left, 0.5 centred (default), 1 right.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If {@code hjust} is outside [0, 1]. (C++ {@code std::invalid_argument})
+     * @see "pie"
+     * @see "legend"
+     */
+    public RPlot text(double x, double y, String label, RGB color, double fontSize, double hjust) {
+        return Rosetta.asObject(Rosetta.call(611, this, x, y, label, color, fontSize, hjust), RPlot.class);
     }
 
     /**
@@ -3654,7 +3797,7 @@ public class RPlot extends Plot {
      * @see "segments"
      */
     public RPlot polygon(double[] x, double[] y) {
-        return Rosetta.asObject(Rosetta.call(1067, this, x, y), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(612, this, x, y), RPlot.class);
     }
 
     /**
@@ -3694,7 +3837,7 @@ public class RPlot extends Plot {
      * @see "segments"
      */
     public RPlot polygon(double[] x, double[] y, RGB color) {
-        return Rosetta.asObject(Rosetta.call(1067, this, x, y, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(612, this, x, y, color), RPlot.class);
     }
 
     /**
@@ -3733,7 +3876,7 @@ public class RPlot extends Plot {
      * @see "segments"
      */
     public RPlot polygon(double[] x, double[] y, RGB color, boolean filled) {
-        return Rosetta.asObject(Rosetta.call(1067, this, x, y, color, filled), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(612, this, x, y, color, filled), RPlot.class);
     }
 
     /**
@@ -3741,8 +3884,9 @@ public class RPlot extends Plot {
      *
      * <p>Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
      * beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
-     * scale from {@code z_min} to {@code z_max}; NaN cells are left empty. Each cell is added as a filled
-     * polygon, so the grid should have at most tens of thousands of cells.
+     * scale from {@code z_min} to {@code z_max}; NaN cells are left empty. Each run of vertically adjacent
+     * cells with the same palette colour in one column is added as a single filled polygon, so a
+     * short palette keeps large grids (e.g. spectrograms) small.
      *
      * <p><b>Example</b>
      *
@@ -3770,7 +3914,7 @@ public class RPlot extends Plot {
      * @see "polygon"
      */
     public RPlot image(double[] x, double[] y, List<double[]> z) {
-        return Rosetta.asObject(Rosetta.call(1068, this, x, y, z), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(613, this, x, y, z), RPlot.class);
     }
 
     /**
@@ -3778,8 +3922,9 @@ public class RPlot extends Plot {
      *
      * <p>Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
      * beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
-     * scale from {@code z_min} to {@code z_max}; NaN cells are left empty. Each cell is added as a filled
-     * polygon, so the grid should have at most tens of thousands of cells.
+     * scale from {@code z_min} to {@code z_max}; NaN cells are left empty. Each run of vertically adjacent
+     * cells with the same palette colour in one column is added as a single filled polygon, so a
+     * short palette keeps large grids (e.g. spectrograms) small.
      *
      * <p><b>Example</b>
      *
@@ -3808,7 +3953,7 @@ public class RPlot extends Plot {
      * @see "polygon"
      */
     public RPlot image(double[] x, double[] y, List<double[]> z, List<? extends RGB> palette) {
-        return Rosetta.asObject(Rosetta.call(1068, this, x, y, z, palette), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(613, this, x, y, z, palette), RPlot.class);
     }
 
     /**
@@ -3816,8 +3961,9 @@ public class RPlot extends Plot {
      *
      * <p>Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
      * beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
-     * scale from {@code z_min} to {@code z_max}; NaN cells are left empty. Each cell is added as a filled
-     * polygon, so the grid should have at most tens of thousands of cells.
+     * scale from {@code z_min} to {@code z_max}; NaN cells are left empty. Each run of vertically adjacent
+     * cells with the same palette colour in one column is added as a single filled polygon, so a
+     * short palette keeps large grids (e.g. spectrograms) small.
      *
      * <p><b>Example</b>
      *
@@ -3847,7 +3993,7 @@ public class RPlot extends Plot {
      * @see "polygon"
      */
     public RPlot image(double[] x, double[] y, List<double[]> z, List<? extends RGB> palette, double zMin) {
-        return Rosetta.asObject(Rosetta.call(1068, this, x, y, z, palette, zMin), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(613, this, x, y, z, palette, zMin), RPlot.class);
     }
 
     /**
@@ -3855,8 +4001,9 @@ public class RPlot extends Plot {
      *
      * <p>Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
      * beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
-     * scale from {@code z_min} to {@code z_max}; NaN cells are left empty. Each cell is added as a filled
-     * polygon, so the grid should have at most tens of thousands of cells.
+     * scale from {@code z_min} to {@code z_max}; NaN cells are left empty. Each run of vertically adjacent
+     * cells with the same palette colour in one column is added as a single filled polygon, so a
+     * short palette keeps large grids (e.g. spectrograms) small.
      *
      * <p><b>Example</b>
      *
@@ -3885,7 +4032,7 @@ public class RPlot extends Plot {
      * @see "polygon"
      */
     public RPlot image(double[] x, double[] y, List<double[]> z, List<? extends RGB> palette, double zMin, double zMax) {
-        return Rosetta.asObject(Rosetta.call(1068, this, x, y, z, palette, zMin, zMax), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(613, this, x, y, z, palette, zMin, zMax), RPlot.class);
     }
 
     /**
@@ -3925,7 +4072,7 @@ public class RPlot extends Plot {
      * @see "polygon"
      */
     public RPlot segments(double[] x0, double[] y0, double[] x1, double[] y1) {
-        return Rosetta.asObject(Rosetta.call(1069, this, x0, y0, x1, y1), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(614, this, x0, y0, x1, y1), RPlot.class);
     }
 
     /**
@@ -3966,7 +4113,7 @@ public class RPlot extends Plot {
      * @see "polygon"
      */
     public RPlot segments(double[] x0, double[] y0, double[] x1, double[] y1, RGB color) {
-        return Rosetta.asObject(Rosetta.call(1069, this, x0, y0, x1, y1, color), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(614, this, x0, y0, x1, y1, color), RPlot.class);
     }
 
     /**
@@ -4006,6 +4153,3454 @@ public class RPlot extends Plot {
      * @see "polygon"
      */
     public RPlot segments(double[] x0, double[] y0, double[] x1, double[] y1, RGB color, double strokeWidth) {
-        return Rosetta.asObject(Rosetta.call(1069, this, x0, y0, x1, y1, color, strokeWidth), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(614, this, x0, y0, x1, y1, color, strokeWidth), RPlot.class);
+    }
+
+    /**
+     * Adds a right-continuous step line.
+     *
+     * <p>Each interval holds its left value until the next x. Requires strictly increasing x.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().steps({0, 1}, {2, 4});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code label = ""}, {@code color}, {@code strokeWidth = 2.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::steps(const std::vector<double> & x, const std::vector<double> & y, std::string label = "", RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot steps(double[] x, double[] y) {
+        return Rosetta.asObject(Rosetta.call(615, this, x, y), RPlot.class);
+    }
+
+    /**
+     * Adds a right-continuous step line.
+     *
+     * <p>Each interval holds its left value until the next x. Requires strictly increasing x.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().steps({0, 1}, {2, 4});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code color}, {@code strokeWidth = 2.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::steps(const std::vector<double> & x, const std::vector<double> & y, std::string label = "", RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param label Optional legend label.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot steps(double[] x, double[] y, String label) {
+        return Rosetta.asObject(Rosetta.call(615, this, x, y, label), RPlot.class);
+    }
+
+    /**
+     * Adds a right-continuous step line.
+     *
+     * <p>Each interval holds its left value until the next x. Requires strictly increasing x.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().steps({0, 1}, {2, 4});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code strokeWidth = 2.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::steps(const std::vector<double> & x, const std::vector<double> & y, std::string label = "", RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param label Optional legend label.
+     * @param color Mark color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot steps(double[] x, double[] y, String label, RGB color) {
+        return Rosetta.asObject(Rosetta.call(615, this, x, y, label, color), RPlot.class);
+    }
+
+    /**
+     * Adds a right-continuous step line.
+     *
+     * <p>Each interval holds its left value until the next x. Requires strictly increasing x.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().steps({0, 1}, {2, 4});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::steps(const std::vector<double> & x, const std::vector<double> & y, std::string label = "", RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param label Optional legend label.
+     * @param color Mark color.
+     * @param strokeWidth Stroke width in pixels.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot steps(double[] x, double[] y, String label, RGB color, double strokeWidth) {
+        return Rosetta.asObject(Rosetta.call(615, this, x, y, label, color, strokeWidth), RPlot.class);
+    }
+
+    /**
+     * Adds vertical sticks from a baseline.
+     *
+     * <p>One stick per (x, y) pair. Negative excursions are drawn below the baseline.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().stems({0, 1}, {-2, 4});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code baseline = 0.0}, {@code color}, {@code strokeWidth = 2.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::stems(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot stems(double[] x, double[] y) {
+        return Rosetta.asObject(Rosetta.call(616, this, x, y), RPlot.class);
+    }
+
+    /**
+     * Adds vertical sticks from a baseline.
+     *
+     * <p>One stick per (x, y) pair. Negative excursions are drawn below the baseline.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().stems({0, 1}, {-2, 4});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code color}, {@code strokeWidth = 2.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::stems(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param baseline Baseline in y data units.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot stems(double[] x, double[] y, double baseline) {
+        return Rosetta.asObject(Rosetta.call(616, this, x, y, baseline), RPlot.class);
+    }
+
+    /**
+     * Adds vertical sticks from a baseline.
+     *
+     * <p>One stick per (x, y) pair. Negative excursions are drawn below the baseline.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().stems({0, 1}, {-2, 4});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code strokeWidth = 2.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::stems(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param baseline Baseline in y data units.
+     * @param color Mark color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot stems(double[] x, double[] y, double baseline, RGB color) {
+        return Rosetta.asObject(Rosetta.call(616, this, x, y, baseline, color), RPlot.class);
+    }
+
+    /**
+     * Adds vertical sticks from a baseline.
+     *
+     * <p>One stick per (x, y) pair. Negative excursions are drawn below the baseline.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().stems({0, 1}, {-2, 4});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::stems(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param baseline Baseline in y data units.
+     * @param color Mark color.
+     * @param strokeWidth Stroke width in pixels.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot stems(double[] x, double[] y, double baseline, RGB color, double strokeWidth) {
+        return Rosetta.asObject(Rosetta.call(616, this, x, y, baseline, color, strokeWidth), RPlot.class);
+    }
+
+    /**
+     * Adds a stem and marker per observation.
+     *
+     * <p>Markers sit at the observations and share the stem color.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().lollipop({0, 1}, {2, 4});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code baseline = 0.0}, {@code color}, {@code markerSize = 4.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::lollipop(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ..., double marker_size = 4.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot lollipop(double[] x, double[] y) {
+        return Rosetta.asObject(Rosetta.call(617, this, x, y), RPlot.class);
+    }
+
+    /**
+     * Adds a stem and marker per observation.
+     *
+     * <p>Markers sit at the observations and share the stem color.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().lollipop({0, 1}, {2, 4});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code color}, {@code markerSize = 4.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::lollipop(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ..., double marker_size = 4.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param baseline Baseline in y data units.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot lollipop(double[] x, double[] y, double baseline) {
+        return Rosetta.asObject(Rosetta.call(617, this, x, y, baseline), RPlot.class);
+    }
+
+    /**
+     * Adds a stem and marker per observation.
+     *
+     * <p>Markers sit at the observations and share the stem color.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().lollipop({0, 1}, {2, 4});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code markerSize = 4.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::lollipop(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ..., double marker_size = 4.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param baseline Baseline in y data units.
+     * @param color Mark color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot lollipop(double[] x, double[] y, double baseline, RGB color) {
+        return Rosetta.asObject(Rosetta.call(617, this, x, y, baseline, color), RPlot.class);
+    }
+
+    /**
+     * Adds a stem and marker per observation.
+     *
+     * <p>Markers sit at the observations and share the stem color.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().lollipop({0, 1}, {2, 4});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::lollipop(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ..., double marker_size = 4.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param baseline Baseline in y data units.
+     * @param color Mark color.
+     * @param markerSize Marker radius in pixels.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot lollipop(double[] x, double[] y, double baseline, RGB color, double markerSize) {
+        return Rosetta.asObject(Rosetta.call(617, this, x, y, baseline, color, markerSize), RPlot.class);
+    }
+
+    /**
+     * Fills the area between a curve and a baseline.
+     *
+     * <p>Requires strictly increasing x and at least two samples. Supports excursions above and below the baseline.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().area({0, 1}, {2, 4});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://ggplot2.tidyverse.org/reference/geom_ribbon.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code baseline = 0.0}, {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::area(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ...)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot area(double[] x, double[] y) {
+        return Rosetta.asObject(Rosetta.call(618, this, x, y), RPlot.class);
+    }
+
+    /**
+     * Fills the area between a curve and a baseline.
+     *
+     * <p>Requires strictly increasing x and at least two samples. Supports excursions above and below the baseline.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().area({0, 1}, {2, 4});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://ggplot2.tidyverse.org/reference/geom_ribbon.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::area(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ...)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param baseline Baseline in y data units.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot area(double[] x, double[] y, double baseline) {
+        return Rosetta.asObject(Rosetta.call(618, this, x, y, baseline), RPlot.class);
+    }
+
+    /**
+     * Fills the area between a curve and a baseline.
+     *
+     * <p>Requires strictly increasing x and at least two samples. Supports excursions above and below the baseline.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().area({0, 1}, {2, 4});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://ggplot2.tidyverse.org/reference/geom_ribbon.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::area(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ...)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param baseline Baseline in y data units.
+     * @param color Fill color, including opacity.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot area(double[] x, double[] y, double baseline, RGB color) {
+        return Rosetta.asObject(Rosetta.call(618, this, x, y, baseline, color), RPlot.class);
+    }
+
+    /**
+     * Fills the band between lower and upper curves.
+     *
+     * <p>Requires at least two strictly increasing x coordinates and lower &lt;= upper at each x.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().ribbon({0, 1}, {1, 2}, {3, 4});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://ggplot2.tidyverse.org/reference/geom_ribbon.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::ribbon(const std::vector<double> & x, const std::vector<double> & lower, const std::vector<double> & upper, RGBA color = ...)}
+     *
+     * @param x Horizontal coordinates.
+     * @param lower Lower endpoint at each x.
+     * @param upper Upper endpoint at each x.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot ribbon(double[] x, double[] lower, double[] upper) {
+        return Rosetta.asObject(Rosetta.call(619, this, x, lower, upper), RPlot.class);
+    }
+
+    /**
+     * Fills the band between lower and upper curves.
+     *
+     * <p>Requires at least two strictly increasing x coordinates and lower &lt;= upper at each x.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().ribbon({0, 1}, {1, 2}, {3, 4});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://ggplot2.tidyverse.org/reference/geom_ribbon.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::ribbon(const std::vector<double> & x, const std::vector<double> & lower, const std::vector<double> & upper, RGBA color = ...)}
+     *
+     * @param x Horizontal coordinates.
+     * @param lower Lower endpoint at each x.
+     * @param upper Upper endpoint at each x.
+     * @param color Fill color, including opacity.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot ribbon(double[] x, double[] lower, double[] upper, RGB color) {
+        return Rosetta.asObject(Rosetta.call(619, this, x, lower, upper, color), RPlot.class);
+    }
+
+    /**
+     * Adds vertical intervals with horizontal end caps.
+     *
+     * <p>A zero cap width draws plain intervals. Lower endpoints must be &lt;= upper endpoints.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().error_bars({1}, {2}, {4});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://ggplot2.tidyverse.org/reference/geom_linerange.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code capWidth = 0.12}, {@code color}, {@code strokeWidth = 2.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::error_bars(const std::vector<double> & x, const std::vector<double> & lower, const std::vector<double> & upper, double cap_width = 0.12, RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param lower Lower endpoint at each x.
+     * @param upper Upper endpoint at each x.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot errorBars(double[] x, double[] lower, double[] upper) {
+        return Rosetta.asObject(Rosetta.call(620, this, x, lower, upper), RPlot.class);
+    }
+
+    /**
+     * Adds vertical intervals with horizontal end caps.
+     *
+     * <p>A zero cap width draws plain intervals. Lower endpoints must be &lt;= upper endpoints.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().error_bars({1}, {2}, {4});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://ggplot2.tidyverse.org/reference/geom_linerange.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code color}, {@code strokeWidth = 2.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::error_bars(const std::vector<double> & x, const std::vector<double> & lower, const std::vector<double> & upper, double cap_width = 0.12, RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param lower Lower endpoint at each x.
+     * @param upper Upper endpoint at each x.
+     * @param capWidth Full cap width in x data units.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot errorBars(double[] x, double[] lower, double[] upper, double capWidth) {
+        return Rosetta.asObject(Rosetta.call(620, this, x, lower, upper, capWidth), RPlot.class);
+    }
+
+    /**
+     * Adds vertical intervals with horizontal end caps.
+     *
+     * <p>A zero cap width draws plain intervals. Lower endpoints must be &lt;= upper endpoints.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().error_bars({1}, {2}, {4});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://ggplot2.tidyverse.org/reference/geom_linerange.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code strokeWidth = 2.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::error_bars(const std::vector<double> & x, const std::vector<double> & lower, const std::vector<double> & upper, double cap_width = 0.12, RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param lower Lower endpoint at each x.
+     * @param upper Upper endpoint at each x.
+     * @param capWidth Full cap width in x data units.
+     * @param color Mark color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot errorBars(double[] x, double[] lower, double[] upper, double capWidth, RGB color) {
+        return Rosetta.asObject(Rosetta.call(620, this, x, lower, upper, capWidth, color), RPlot.class);
+    }
+
+    /**
+     * Adds vertical intervals with horizontal end caps.
+     *
+     * <p>A zero cap width draws plain intervals. Lower endpoints must be &lt;= upper endpoints.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().error_bars({1}, {2}, {4});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://ggplot2.tidyverse.org/reference/geom_linerange.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::error_bars(const std::vector<double> & x, const std::vector<double> & lower, const std::vector<double> & upper, double cap_width = 0.12, RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param lower Lower endpoint at each x.
+     * @param upper Upper endpoint at each x.
+     * @param capWidth Full cap width in x data units.
+     * @param color Mark color.
+     * @param strokeWidth Stroke width in pixels.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot errorBars(double[] x, double[] lower, double[] upper, double capWidth, RGB color, double strokeWidth) {
+        return Rosetta.asObject(Rosetta.call(620, this, x, lower, upper, capWidth, color, strokeWidth), RPlot.class);
+    }
+
+    /**
+     * Adds filled rectangles defined by data-space bounds.
+     *
+     * <p>One rectangle per matched row. Lower bounds must be &lt;= corresponding upper bounds.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().rectangles({0}, {1}, {2}, {3});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rect.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code label = ""}, {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::rectangles(const std::vector<double> & left, const std::vector<double> & bottom, const std::vector<double> & right, const std::vector<double> & top, std::string label = "", RGBA color = ...)}
+     *
+     * @param left Left x bounds.
+     * @param bottom Lower y bounds.
+     * @param right Right x bounds.
+     * @param top Upper y bounds.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot rectangles(double[] left, double[] bottom, double[] right, double[] top) {
+        return Rosetta.asObject(Rosetta.call(621, this, left, bottom, right, top), RPlot.class);
+    }
+
+    /**
+     * Adds filled rectangles defined by data-space bounds.
+     *
+     * <p>One rectangle per matched row. Lower bounds must be &lt;= corresponding upper bounds.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().rectangles({0}, {1}, {2}, {3});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rect.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::rectangles(const std::vector<double> & left, const std::vector<double> & bottom, const std::vector<double> & right, const std::vector<double> & top, std::string label = "", RGBA color = ...)}
+     *
+     * @param left Left x bounds.
+     * @param bottom Lower y bounds.
+     * @param right Right x bounds.
+     * @param top Upper y bounds.
+     * @param label Optional legend label.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot rectangles(double[] left, double[] bottom, double[] right, double[] top, String label) {
+        return Rosetta.asObject(Rosetta.call(621, this, left, bottom, right, top, label), RPlot.class);
+    }
+
+    /**
+     * Adds filled rectangles defined by data-space bounds.
+     *
+     * <p>One rectangle per matched row. Lower bounds must be &lt;= corresponding upper bounds.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().rectangles({0}, {1}, {2}, {3});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rect.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::rectangles(const std::vector<double> & left, const std::vector<double> & bottom, const std::vector<double> & right, const std::vector<double> & top, std::string label = "", RGBA color = ...)}
+     *
+     * @param left Left x bounds.
+     * @param bottom Lower y bounds.
+     * @param right Right x bounds.
+     * @param top Upper y bounds.
+     * @param label Optional legend label.
+     * @param color Fill color, including opacity.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot rectangles(double[] left, double[] bottom, double[] right, double[] top, String label, RGB color) {
+        return Rosetta.asObject(Rosetta.call(621, this, left, bottom, right, top, label, color), RPlot.class);
+    }
+
+    /**
+     * Adds horizontal bars anchored at x = 0.
+     *
+     * <p>Positions are y centers. Negative values extend left of zero.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().horizontal_bars({0, 1}, {2, -4});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code label = ""}, {@code color}, {@code barHeight = 0.8}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::horizontal_bars(const std::vector<double> & positions, const std::vector<double> & values, std::string label = "", RGBA color = ..., double bar_height = 0.80000000000000004)}
+     *
+     * @param positions Bar centers along y.
+     * @param values Bar ends along x.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot horizontalBars(double[] positions, double[] values) {
+        return Rosetta.asObject(Rosetta.call(622, this, positions, values), RPlot.class);
+    }
+
+    /**
+     * Adds horizontal bars anchored at x = 0.
+     *
+     * <p>Positions are y centers. Negative values extend left of zero.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().horizontal_bars({0, 1}, {2, -4});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code color}, {@code barHeight = 0.8}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::horizontal_bars(const std::vector<double> & positions, const std::vector<double> & values, std::string label = "", RGBA color = ..., double bar_height = 0.80000000000000004)}
+     *
+     * @param positions Bar centers along y.
+     * @param values Bar ends along x.
+     * @param label Optional legend label.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot horizontalBars(double[] positions, double[] values, String label) {
+        return Rosetta.asObject(Rosetta.call(622, this, positions, values, label), RPlot.class);
+    }
+
+    /**
+     * Adds horizontal bars anchored at x = 0.
+     *
+     * <p>Positions are y centers. Negative values extend left of zero.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().horizontal_bars({0, 1}, {2, -4});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code barHeight = 0.8}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::horizontal_bars(const std::vector<double> & positions, const std::vector<double> & values, std::string label = "", RGBA color = ..., double bar_height = 0.80000000000000004)}
+     *
+     * @param positions Bar centers along y.
+     * @param values Bar ends along x.
+     * @param label Optional legend label.
+     * @param color Mark color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot horizontalBars(double[] positions, double[] values, String label, RGB color) {
+        return Rosetta.asObject(Rosetta.call(622, this, positions, values, label, color), RPlot.class);
+    }
+
+    /**
+     * Adds horizontal bars anchored at x = 0.
+     *
+     * <p>Positions are y centers. Negative values extend left of zero.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().horizontal_bars({0, 1}, {2, -4});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::horizontal_bars(const std::vector<double> & positions, const std::vector<double> & values, std::string label = "", RGBA color = ..., double bar_height = 0.80000000000000004)}
+     *
+     * @param positions Bar centers along y.
+     * @param values Bar ends along x.
+     * @param label Optional legend label.
+     * @param color Mark color.
+     * @param barHeight Bar height in y data units.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot horizontalBars(double[] positions, double[] values, String label, RGB color, double barHeight) {
+        return Rosetta.asObject(Rosetta.call(622, this, positions, values, label, color, barHeight), RPlot.class);
+    }
+
+    /**
+     * Adds adjacent bars for multiple series at each category.
+     *
+     * <p>Uses equal subdivisions of the group width. All rows must match the category count.
+     * Labels, if supplied, must match the series count. An empty palette uses default colors.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().grouped_bars({0, 1}, {{1, 2}, {3, 4}});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code labels = default}, {@code colors = default}, {@code groupWidth = 0.8}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::grouped_bars(const std::vector<double> & x, const std::vector<std::vector<double>> & values, const std::vector<std::string> & labels = {}, const std::vector<RGBA> & colors = {}, double group_width = 0.80000000000000004)}
+     *
+     * @param x Horizontal coordinates.
+     * @param values One row per series, one column per category.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot groupedBars(double[] x, List<double[]> values) {
+        return Rosetta.asObject(Rosetta.call(623, this, x, values), RPlot.class);
+    }
+
+    /**
+     * Adds adjacent bars for multiple series at each category.
+     *
+     * <p>Uses equal subdivisions of the group width. All rows must match the category count.
+     * Labels, if supplied, must match the series count. An empty palette uses default colors.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().grouped_bars({0, 1}, {{1, 2}, {3, 4}});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code colors = default}, {@code groupWidth = 0.8}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::grouped_bars(const std::vector<double> & x, const std::vector<std::vector<double>> & values, const std::vector<std::string> & labels = {}, const std::vector<RGBA> & colors = {}, double group_width = 0.80000000000000004)}
+     *
+     * @param x Horizontal coordinates.
+     * @param values One row per series, one column per category.
+     * @param labels Optional series labels.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot groupedBars(double[] x, List<double[]> values, List<String> labels) {
+        return Rosetta.asObject(Rosetta.call(623, this, x, values, labels), RPlot.class);
+    }
+
+    /**
+     * Adds adjacent bars for multiple series at each category.
+     *
+     * <p>Uses equal subdivisions of the group width. All rows must match the category count.
+     * Labels, if supplied, must match the series count. An empty palette uses default colors.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().grouped_bars({0, 1}, {{1, 2}, {3, 4}});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code groupWidth = 0.8}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::grouped_bars(const std::vector<double> & x, const std::vector<std::vector<double>> & values, const std::vector<std::string> & labels = {}, const std::vector<RGBA> & colors = {}, double group_width = 0.80000000000000004)}
+     *
+     * @param x Horizontal coordinates.
+     * @param values One row per series, one column per category.
+     * @param labels Optional series labels.
+     * @param colors Optional palette, recycled across series.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot groupedBars(double[] x, List<double[]> values, List<String> labels, List<? extends RGB> colors) {
+        return Rosetta.asObject(Rosetta.call(623, this, x, values, labels, colors), RPlot.class);
+    }
+
+    /**
+     * Adds adjacent bars for multiple series at each category.
+     *
+     * <p>Uses equal subdivisions of the group width. All rows must match the category count.
+     * Labels, if supplied, must match the series count. An empty palette uses default colors.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().grouped_bars({0, 1}, {{1, 2}, {3, 4}});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::grouped_bars(const std::vector<double> & x, const std::vector<std::vector<double>> & values, const std::vector<std::string> & labels = {}, const std::vector<RGBA> & colors = {}, double group_width = 0.80000000000000004)}
+     *
+     * @param x Horizontal coordinates.
+     * @param values One row per series, one column per category.
+     * @param labels Optional series labels.
+     * @param colors Optional palette, recycled across series.
+     * @param groupWidth Total group width in x data units.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot groupedBars(double[] x, List<double[]> values, List<String> labels, List<? extends RGB> colors, double groupWidth) {
+        return Rosetta.asObject(Rosetta.call(623, this, x, values, labels, colors, groupWidth), RPlot.class);
+    }
+
+    /**
+     * Stacks positive and negative values separately from zero.
+     *
+     * <p>All rows must match the category count. Labels, if supplied, must match the series count.
+     * An empty palette uses default colors.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().stacked_bars({0}, {{2}, {-1}});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code labels = default}, {@code colors = default}, {@code barWidth = 0.8}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::stacked_bars(const std::vector<double> & x, const std::vector<std::vector<double>> & values, const std::vector<std::string> & labels = {}, const std::vector<RGBA> & colors = {}, double bar_width = 0.80000000000000004)}
+     *
+     * @param x Horizontal coordinates.
+     * @param values One row per series, one column per category.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot stackedBars(double[] x, List<double[]> values) {
+        return Rosetta.asObject(Rosetta.call(624, this, x, values), RPlot.class);
+    }
+
+    /**
+     * Stacks positive and negative values separately from zero.
+     *
+     * <p>All rows must match the category count. Labels, if supplied, must match the series count.
+     * An empty palette uses default colors.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().stacked_bars({0}, {{2}, {-1}});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code colors = default}, {@code barWidth = 0.8}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::stacked_bars(const std::vector<double> & x, const std::vector<std::vector<double>> & values, const std::vector<std::string> & labels = {}, const std::vector<RGBA> & colors = {}, double bar_width = 0.80000000000000004)}
+     *
+     * @param x Horizontal coordinates.
+     * @param values One row per series, one column per category.
+     * @param labels Optional series labels.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot stackedBars(double[] x, List<double[]> values, List<String> labels) {
+        return Rosetta.asObject(Rosetta.call(624, this, x, values, labels), RPlot.class);
+    }
+
+    /**
+     * Stacks positive and negative values separately from zero.
+     *
+     * <p>All rows must match the category count. Labels, if supplied, must match the series count.
+     * An empty palette uses default colors.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().stacked_bars({0}, {{2}, {-1}});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code barWidth = 0.8}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::stacked_bars(const std::vector<double> & x, const std::vector<std::vector<double>> & values, const std::vector<std::string> & labels = {}, const std::vector<RGBA> & colors = {}, double bar_width = 0.80000000000000004)}
+     *
+     * @param x Horizontal coordinates.
+     * @param values One row per series, one column per category.
+     * @param labels Optional series labels.
+     * @param colors Optional palette, recycled across series.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot stackedBars(double[] x, List<double[]> values, List<String> labels, List<? extends RGB> colors) {
+        return Rosetta.asObject(Rosetta.call(624, this, x, values, labels, colors), RPlot.class);
+    }
+
+    /**
+     * Stacks positive and negative values separately from zero.
+     *
+     * <p>All rows must match the category count. Labels, if supplied, must match the series count.
+     * An empty palette uses default colors.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().stacked_bars({0}, {{2}, {-1}});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::stacked_bars(const std::vector<double> & x, const std::vector<std::vector<double>> & values, const std::vector<std::string> & labels = {}, const std::vector<RGBA> & colors = {}, double bar_width = 0.80000000000000004)}
+     *
+     * @param x Horizontal coordinates.
+     * @param values One row per series, one column per category.
+     * @param labels Optional series labels.
+     * @param colors Optional palette, recycled across series.
+     * @param barWidth Stack width in x data units.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot stackedBars(double[] x, List<double[]> values, List<String> labels, List<? extends RGB> colors, double barWidth) {
+        return Rosetta.asObject(Rosetta.call(624, this, x, values, labels, colors, barWidth), RPlot.class);
+    }
+
+    /**
+     * Adds floating bars for cumulative changes.
+     *
+     * <p>Bars span the previous and next total in input order, starting at zero.
+     * Requires strictly increasing x.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().waterfall({0, 1}, {4, -2});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code barWidth = 0.8}, {@code increase}, {@code decrease}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::waterfall(const std::vector<double> & x, const std::vector<double> & changes, double bar_width = 0.80000000000000004, RGBA increase = ..., RGBA decrease = ...)}
+     *
+     * @param x Horizontal coordinates.
+     * @param changes Signed increments, in order.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot waterfall(double[] x, double[] changes) {
+        return Rosetta.asObject(Rosetta.call(625, this, x, changes), RPlot.class);
+    }
+
+    /**
+     * Adds floating bars for cumulative changes.
+     *
+     * <p>Bars span the previous and next total in input order, starting at zero.
+     * Requires strictly increasing x.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().waterfall({0, 1}, {4, -2});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code increase}, {@code decrease}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::waterfall(const std::vector<double> & x, const std::vector<double> & changes, double bar_width = 0.80000000000000004, RGBA increase = ..., RGBA decrease = ...)}
+     *
+     * @param x Horizontal coordinates.
+     * @param changes Signed increments, in order.
+     * @param barWidth Bar width in x data units.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot waterfall(double[] x, double[] changes, double barWidth) {
+        return Rosetta.asObject(Rosetta.call(625, this, x, changes, barWidth), RPlot.class);
+    }
+
+    /**
+     * Adds floating bars for cumulative changes.
+     *
+     * <p>Bars span the previous and next total in input order, starting at zero.
+     * Requires strictly increasing x.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().waterfall({0, 1}, {4, -2});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code decrease}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::waterfall(const std::vector<double> & x, const std::vector<double> & changes, double bar_width = 0.80000000000000004, RGBA increase = ..., RGBA decrease = ...)}
+     *
+     * @param x Horizontal coordinates.
+     * @param changes Signed increments, in order.
+     * @param barWidth Bar width in x data units.
+     * @param increase Fill for nonnegative changes.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot waterfall(double[] x, double[] changes, double barWidth, RGB increase) {
+        return Rosetta.asObject(Rosetta.call(625, this, x, changes, barWidth, increase), RPlot.class);
+    }
+
+    /**
+     * Adds floating bars for cumulative changes.
+     *
+     * <p>Bars span the previous and next total in input order, starting at zero.
+     * Requires strictly increasing x.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().waterfall({0, 1}, {4, -2});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::waterfall(const std::vector<double> & x, const std::vector<double> & changes, double bar_width = 0.80000000000000004, RGBA increase = ..., RGBA decrease = ...)}
+     *
+     * @param x Horizontal coordinates.
+     * @param changes Signed increments, in order.
+     * @param barWidth Bar width in x data units.
+     * @param increase Fill for nonnegative changes.
+     * @param decrease Fill for negative changes.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot waterfall(double[] x, double[] changes, double barWidth, RGB increase, RGB decrease) {
+        return Rosetta.asObject(Rosetta.call(625, this, x, changes, barWidth, increase, decrease), RPlot.class);
+    }
+
+    /**
+     * Adds an empirical cumulative distribution step line.
+     *
+     * <p>Sorts the sample and combines ties into one jump. The curve spans the sample extrema.
+     * Its value after each jump is the fraction of observations at or below that sample value.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().ecdf({1, 1, 2});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ecdf.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code label = ""}, {@code color}, {@code strokeWidth = 2.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::ecdf(std::vector<double> sample, std::string label = "", RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param sample Finite observations, in any order.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot ecdf(double[] sample) {
+        return Rosetta.asObject(Rosetta.call(626, this, sample), RPlot.class);
+    }
+
+    /**
+     * Adds an empirical cumulative distribution step line.
+     *
+     * <p>Sorts the sample and combines ties into one jump. The curve spans the sample extrema.
+     * Its value after each jump is the fraction of observations at or below that sample value.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().ecdf({1, 1, 2});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ecdf.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code color}, {@code strokeWidth = 2.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::ecdf(std::vector<double> sample, std::string label = "", RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param sample Finite observations, in any order.
+     * @param label Optional legend label.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot ecdf(double[] sample, String label) {
+        return Rosetta.asObject(Rosetta.call(626, this, sample, label), RPlot.class);
+    }
+
+    /**
+     * Adds an empirical cumulative distribution step line.
+     *
+     * <p>Sorts the sample and combines ties into one jump. The curve spans the sample extrema.
+     * Its value after each jump is the fraction of observations at or below that sample value.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().ecdf({1, 1, 2});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ecdf.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code strokeWidth = 2.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::ecdf(std::vector<double> sample, std::string label = "", RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param sample Finite observations, in any order.
+     * @param label Optional legend label.
+     * @param color Mark color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot ecdf(double[] sample, String label, RGB color) {
+        return Rosetta.asObject(Rosetta.call(626, this, sample, label, color), RPlot.class);
+    }
+
+    /**
+     * Adds an empirical cumulative distribution step line.
+     *
+     * <p>Sorts the sample and combines ties into one jump. The curve spans the sample extrema.
+     * Its value after each jump is the fraction of observations at or below that sample value.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().ecdf({1, 1, 2});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ecdf.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::ecdf(std::vector<double> sample, std::string label = "", RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param sample Finite observations, in any order.
+     * @param label Optional legend label.
+     * @param color Mark color.
+     * @param strokeWidth Stroke width in pixels.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot ecdf(double[] sample, String label, RGB color, double strokeWidth) {
+        return Rosetta.asObject(Rosetta.call(626, this, sample, label, color, strokeWidth), RPlot.class);
+    }
+
+    /**
+     * Adds short vertical ticks at observed x values.
+     *
+     * <p>Tick endpoints are in data coordinates and contribute to automatic limits.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().rug({1, 2});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rug.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code bottom = 0.0}, {@code top = 0.05}, {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::rug(const std::vector<double> & x, double bottom = 0.0, double top = 0.050000000000000003, RGBA color = ...)}
+     *
+     * @param x Horizontal coordinates.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot rug(double[] x) {
+        return Rosetta.asObject(Rosetta.call(627, this, x), RPlot.class);
+    }
+
+    /**
+     * Adds short vertical ticks at observed x values.
+     *
+     * <p>Tick endpoints are in data coordinates and contribute to automatic limits.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().rug({1, 2});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rug.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code top = 0.05}, {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::rug(const std::vector<double> & x, double bottom = 0.0, double top = 0.050000000000000003, RGBA color = ...)}
+     *
+     * @param x Horizontal coordinates.
+     * @param bottom Starting y coordinate.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot rug(double[] x, double bottom) {
+        return Rosetta.asObject(Rosetta.call(627, this, x, bottom), RPlot.class);
+    }
+
+    /**
+     * Adds short vertical ticks at observed x values.
+     *
+     * <p>Tick endpoints are in data coordinates and contribute to automatic limits.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().rug({1, 2});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rug.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::rug(const std::vector<double> & x, double bottom = 0.0, double top = 0.050000000000000003, RGBA color = ...)}
+     *
+     * @param x Horizontal coordinates.
+     * @param bottom Starting y coordinate.
+     * @param top Ending y coordinate, which must differ from bottom.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot rug(double[] x, double bottom, double top) {
+        return Rosetta.asObject(Rosetta.call(627, this, x, bottom, top), RPlot.class);
+    }
+
+    /**
+     * Adds short vertical ticks at observed x values.
+     *
+     * <p>Tick endpoints are in data coordinates and contribute to automatic limits.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().rug({1, 2});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rug.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::rug(const std::vector<double> & x, double bottom = 0.0, double top = 0.050000000000000003, RGBA color = ...)}
+     *
+     * @param x Horizontal coordinates.
+     * @param bottom Starting y coordinate.
+     * @param top Ending y coordinate, which must differ from bottom.
+     * @param color Mark color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot rug(double[] x, double bottom, double top, RGB color) {
+        return Rosetta.asObject(Rosetta.call(627, this, x, bottom, top, color), RPlot.class);
+    }
+
+    /**
+     * Adds a Gaussian kernel density estimate.
+     *
+     * <p>Uses the GGPlot density bandwidth rule and 200 equally spaced evaluation points.
+     * Requires at least two observations.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().density({1, 2, 3});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/density.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code label = ""}, {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::density(const std::vector<double> & sample, std::string label = "", RGBA color = ...)}
+     *
+     * @param sample Finite observations, in any order.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot density(double[] sample) {
+        return Rosetta.asObject(Rosetta.call(628, this, sample), RPlot.class);
+    }
+
+    /**
+     * Adds a Gaussian kernel density estimate.
+     *
+     * <p>Uses the GGPlot density bandwidth rule and 200 equally spaced evaluation points.
+     * Requires at least two observations.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().density({1, 2, 3});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/density.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::density(const std::vector<double> & sample, std::string label = "", RGBA color = ...)}
+     *
+     * @param sample Finite observations, in any order.
+     * @param label Optional legend label.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot density(double[] sample, String label) {
+        return Rosetta.asObject(Rosetta.call(628, this, sample, label), RPlot.class);
+    }
+
+    /**
+     * Adds a Gaussian kernel density estimate.
+     *
+     * <p>Uses the GGPlot density bandwidth rule and 200 equally spaced evaluation points.
+     * Requires at least two observations.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().density({1, 2, 3});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/density.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::density(const std::vector<double> & sample, std::string label = "", RGBA color = ...)}
+     *
+     * @param sample Finite observations, in any order.
+     * @param label Optional legend label.
+     * @param color Mark color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot density(double[] sample, String label, RGB color) {
+        return Rosetta.asObject(Rosetta.call(628, this, sample, label, color), RPlot.class);
+    }
+
+    /**
+     * Adds a vertical mirrored kernel density for one sample.
+     *
+     * <p>Uses the same estimator as density(). Each violin is scaled to its own peak.
+     * Requires at least two observations.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().violin(0, {1, 2, 3});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://ggplot2.tidyverse.org/reference/geom_violin.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code width = 0.8}, {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::violin(double position, const std::vector<double> & sample, double width = 0.80000000000000004, RGBA color = ...)}
+     *
+     * @param position Center in x data units.
+     * @param sample Finite observations, in any order.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot violin(double position, double[] sample) {
+        return Rosetta.asObject(Rosetta.call(629, this, position, sample), RPlot.class);
+    }
+
+    /**
+     * Adds a vertical mirrored kernel density for one sample.
+     *
+     * <p>Uses the same estimator as density(). Each violin is scaled to its own peak.
+     * Requires at least two observations.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().violin(0, {1, 2, 3});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://ggplot2.tidyverse.org/reference/geom_violin.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::violin(double position, const std::vector<double> & sample, double width = 0.80000000000000004, RGBA color = ...)}
+     *
+     * @param position Center in x data units.
+     * @param sample Finite observations, in any order.
+     * @param width Full width at peak density, in x data units.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot violin(double position, double[] sample, double width) {
+        return Rosetta.asObject(Rosetta.call(629, this, position, sample, width), RPlot.class);
+    }
+
+    /**
+     * Adds a vertical mirrored kernel density for one sample.
+     *
+     * <p>Uses the same estimator as density(). Each violin is scaled to its own peak.
+     * Requires at least two observations.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().violin(0, {1, 2, 3});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://ggplot2.tidyverse.org/reference/geom_violin.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::violin(double position, const std::vector<double> & sample, double width = 0.80000000000000004, RGBA color = ...)}
+     *
+     * @param position Center in x data units.
+     * @param sample Finite observations, in any order.
+     * @param width Full width at peak density, in x data units.
+     * @param color Fill color, including opacity.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot violin(double position, double[] sample, double width, RGB color) {
+        return Rosetta.asObject(Rosetta.call(629, this, position, sample, width, color), RPlot.class);
+    }
+
+    /**
+     * Adds markers with independently specified radii.
+     *
+     * <p>Marker areas grow with radius squared. A radius of zero omits the observation.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().bubbles({1, 2}, {3, 4}, {5, 9});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code label = ""}, {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::bubbles(const std::vector<double> & x, const std::vector<double> & y, const std::vector<double> & radii, std::string label = "", RGBA color = ...)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param radii Nonnegative marker radii in pixels.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot bubbles(double[] x, double[] y, double[] radii) {
+        return Rosetta.asObject(Rosetta.call(630, this, x, y, radii), RPlot.class);
+    }
+
+    /**
+     * Adds markers with independently specified radii.
+     *
+     * <p>Marker areas grow with radius squared. A radius of zero omits the observation.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().bubbles({1, 2}, {3, 4}, {5, 9});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::bubbles(const std::vector<double> & x, const std::vector<double> & y, const std::vector<double> & radii, std::string label = "", RGBA color = ...)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param radii Nonnegative marker radii in pixels.
+     * @param label Optional legend label.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot bubbles(double[] x, double[] y, double[] radii, String label) {
+        return Rosetta.asObject(Rosetta.call(630, this, x, y, radii, label), RPlot.class);
+    }
+
+    /**
+     * Adds markers with independently specified radii.
+     *
+     * <p>Marker areas grow with radius squared. A radius of zero omits the observation.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().bubbles({1, 2}, {3, 4}, {5, 9});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::bubbles(const std::vector<double> & x, const std::vector<double> & y, const std::vector<double> & radii, std::string label = "", RGBA color = ...)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param radii Nonnegative marker radii in pixels.
+     * @param label Optional legend label.
+     * @param color Fill color, including opacity.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot bubbles(double[] x, double[] y, double[] radii, String label, RGB color) {
+        return Rosetta.asObject(Rosetta.call(630, this, x, y, radii, label, color), RPlot.class);
+    }
+
+    /**
+     * Adds one arrow for each data-space displacement vector.
+     *
+     * <p>The two head strokes are computed in data coordinates, so axis scaling affects their
+     * displayed angles. Zero-length arrows are omitted.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().arrows({0}, {0}, {1}, {2});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/arrows.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code headFraction = 0.22}, {@code color}, {@code strokeWidth = 2.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::arrows(const std::vector<double> & x, const std::vector<double> & y, const std::vector<double> & dx, const std::vector<double> & dy, double head_fraction = 0.22, RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param dx Horizontal displacements.
+     * @param dy Vertical displacements.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot arrows(double[] x, double[] y, double[] dx, double[] dy) {
+        return Rosetta.asObject(Rosetta.call(631, this, x, y, dx, dy), RPlot.class);
+    }
+
+    /**
+     * Adds one arrow for each data-space displacement vector.
+     *
+     * <p>The two head strokes are computed in data coordinates, so axis scaling affects their
+     * displayed angles. Zero-length arrows are omitted.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().arrows({0}, {0}, {1}, {2});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/arrows.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code color}, {@code strokeWidth = 2.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::arrows(const std::vector<double> & x, const std::vector<double> & y, const std::vector<double> & dx, const std::vector<double> & dy, double head_fraction = 0.22, RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param dx Horizontal displacements.
+     * @param dy Vertical displacements.
+     * @param headFraction Backward head length as a fraction of the shaft, in [0, 1].
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot arrows(double[] x, double[] y, double[] dx, double[] dy, double headFraction) {
+        return Rosetta.asObject(Rosetta.call(631, this, x, y, dx, dy, headFraction), RPlot.class);
+    }
+
+    /**
+     * Adds one arrow for each data-space displacement vector.
+     *
+     * <p>The two head strokes are computed in data coordinates, so axis scaling affects their
+     * displayed angles. Zero-length arrows are omitted.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().arrows({0}, {0}, {1}, {2});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/arrows.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code strokeWidth = 2.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::arrows(const std::vector<double> & x, const std::vector<double> & y, const std::vector<double> & dx, const std::vector<double> & dy, double head_fraction = 0.22, RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param dx Horizontal displacements.
+     * @param dy Vertical displacements.
+     * @param headFraction Backward head length as a fraction of the shaft, in [0, 1].
+     * @param color Mark color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot arrows(double[] x, double[] y, double[] dx, double[] dy, double headFraction, RGB color) {
+        return Rosetta.asObject(Rosetta.call(631, this, x, y, dx, dy, headFraction, color), RPlot.class);
+    }
+
+    /**
+     * Adds one arrow for each data-space displacement vector.
+     *
+     * <p>The two head strokes are computed in data coordinates, so axis scaling affects their
+     * displayed angles. Zero-length arrows are omitted.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().arrows({0}, {0}, {1}, {2});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/arrows.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::arrows(const std::vector<double> & x, const std::vector<double> & y, const std::vector<double> & dx, const std::vector<double> & dy, double head_fraction = 0.22, RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param dx Horizontal displacements.
+     * @param dy Vertical displacements.
+     * @param headFraction Backward head length as a fraction of the shaft, in [0, 1].
+     * @param color Mark color.
+     * @param strokeWidth Stroke width in pixels.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     */
+    public RPlot arrows(double[] x, double[] y, double[] dx, double[] dy, double headFraction, RGB color, double strokeWidth) {
+        return Rosetta.asObject(Rosetta.call(631, this, x, y, dx, dy, headFraction, color, strokeWidth), RPlot.class);
+    }
+
+    /**
+     * Adds the contour of a sampled scalar field at a given level.
+     *
+     * <p>Uses marching squares, mapping tile intersections to the supplied coordinates.
+     * A level with no intersections adds no marks. Requires two increasing coordinates per axis.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().contour({0, 1}, {0, 1}, {{0, 1}, {0, 1}}, 0.5);
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/contour.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code color}, {@code strokeWidth = 2.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::contour(const std::vector<double> & x, const std::vector<double> & y, const std::vector<std::vector<double>> & z, double level, RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param z Finite grid indexed as z[y index][x index].
+     * @param level Scalar contour level.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     * @throws NativeException If the grid geometry is unrepresentable. (C++ {@code std::length_error})
+     */
+    public RPlot contour(double[] x, double[] y, List<double[]> z, double level) {
+        return Rosetta.asObject(Rosetta.call(632, this, x, y, z, level), RPlot.class);
+    }
+
+    /**
+     * Adds the contour of a sampled scalar field at a given level.
+     *
+     * <p>Uses marching squares, mapping tile intersections to the supplied coordinates.
+     * A level with no intersections adds no marks. Requires two increasing coordinates per axis.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().contour({0, 1}, {0, 1}, {{0, 1}, {0, 1}}, 0.5);
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/contour.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code strokeWidth = 2.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::contour(const std::vector<double> & x, const std::vector<double> & y, const std::vector<std::vector<double>> & z, double level, RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param z Finite grid indexed as z[y index][x index].
+     * @param level Scalar contour level.
+     * @param color Mark color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     * @throws NativeException If the grid geometry is unrepresentable. (C++ {@code std::length_error})
+     */
+    public RPlot contour(double[] x, double[] y, List<double[]> z, double level, RGB color) {
+        return Rosetta.asObject(Rosetta.call(632, this, x, y, z, level, color), RPlot.class);
+    }
+
+    /**
+     * Adds the contour of a sampled scalar field at a given level.
+     *
+     * <p>Uses marching squares, mapping tile intersections to the supplied coordinates.
+     * A level with no intersections adds no marks. Requires two increasing coordinates per axis.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().contour({0, 1}, {0, 1}, {{0, 1}, {0, 1}}, 0.5);
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/contour.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::contour(const std::vector<double> & x, const std::vector<double> & y, const std::vector<std::vector<double>> & z, double level, RGBA color = ..., double stroke_width = 2.0)}
+     *
+     * @param x Horizontal coordinates.
+     * @param y Vertical coordinates.
+     * @param z Finite grid indexed as z[y index][x index].
+     * @param level Scalar contour level.
+     * @param color Mark color.
+     * @param strokeWidth Stroke width in pixels.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument For empty, nonfinite, mismatched or invalid inputs. (C++ {@code std::invalid_argument})
+     * @throws NativeException If the grid geometry is unrepresentable. (C++ {@code std::length_error})
+     */
+    public RPlot contour(double[] x, double[] y, List<double[]> z, double level, RGB color, double strokeWidth) {
+        return Rosetta.asObject(Rosetta.call(632, this, x, y, z, level, color, strokeWidth), RPlot.class);
+    }
+
+    /**
+     * Draws open-to-close bodies with low-to-high wicks.
+     *
+     * <p>Positions must strictly increase. If open equals close, draws a horizontal doji mark.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().candlesticks({0}, {2}, {4}, {1}, {3});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://plotly.com/python/candlestick-charts/</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code width = 0.6}, {@code rising}, {@code falling}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::candlesticks(const std::vector<double> & x, const std::vector<double> & open, const std::vector<double> & high, const std::vector<double> & low, const std::vector<double> & close, double width = 0.59999999999999998, RGBA rising = ..., RGBA falling = ...)}
+     *
+     * @param x Positions in x data units.
+     * @param open Opening values.
+     * @param high Upper endpoints.
+     * @param low Lower endpoints.
+     * @param close Closing values.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If data or geometry is empty, mismatched, nonfinite or invalid. (C++ {@code std::invalid_argument})
+     */
+    public RPlot candlesticks(double[] x, double[] open, double[] high, double[] low, double[] close) {
+        return Rosetta.asObject(Rosetta.call(633, this, x, open, high, low, close), RPlot.class);
+    }
+
+    /**
+     * Draws open-to-close bodies with low-to-high wicks.
+     *
+     * <p>Positions must strictly increase. If open equals close, draws a horizontal doji mark.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().candlesticks({0}, {2}, {4}, {1}, {3});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://plotly.com/python/candlestick-charts/</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code rising}, {@code falling}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::candlesticks(const std::vector<double> & x, const std::vector<double> & open, const std::vector<double> & high, const std::vector<double> & low, const std::vector<double> & close, double width = 0.59999999999999998, RGBA rising = ..., RGBA falling = ...)}
+     *
+     * @param x Positions in x data units.
+     * @param open Opening values.
+     * @param high Upper endpoints.
+     * @param low Lower endpoints.
+     * @param close Closing values.
+     * @param width Full body or tick span in x data units.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If data or geometry is empty, mismatched, nonfinite or invalid. (C++ {@code std::invalid_argument})
+     */
+    public RPlot candlesticks(double[] x, double[] open, double[] high, double[] low, double[] close, double width) {
+        return Rosetta.asObject(Rosetta.call(633, this, x, open, high, low, close, width), RPlot.class);
+    }
+
+    /**
+     * Draws open-to-close bodies with low-to-high wicks.
+     *
+     * <p>Positions must strictly increase. If open equals close, draws a horizontal doji mark.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().candlesticks({0}, {2}, {4}, {1}, {3});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://plotly.com/python/candlestick-charts/</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code falling}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::candlesticks(const std::vector<double> & x, const std::vector<double> & open, const std::vector<double> & high, const std::vector<double> & low, const std::vector<double> & close, double width = 0.59999999999999998, RGBA rising = ..., RGBA falling = ...)}
+     *
+     * @param x Positions in x data units.
+     * @param open Opening values.
+     * @param high Upper endpoints.
+     * @param low Lower endpoints.
+     * @param close Closing values.
+     * @param width Full body or tick span in x data units.
+     * @param rising Color when close is at or above open.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If data or geometry is empty, mismatched, nonfinite or invalid. (C++ {@code std::invalid_argument})
+     */
+    public RPlot candlesticks(double[] x, double[] open, double[] high, double[] low, double[] close, double width, RGB rising) {
+        return Rosetta.asObject(Rosetta.call(633, this, x, open, high, low, close, width, rising), RPlot.class);
+    }
+
+    /**
+     * Draws open-to-close bodies with low-to-high wicks.
+     *
+     * <p>Positions must strictly increase. If open equals close, draws a horizontal doji mark.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().candlesticks({0}, {2}, {4}, {1}, {3});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://plotly.com/python/candlestick-charts/</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::candlesticks(const std::vector<double> & x, const std::vector<double> & open, const std::vector<double> & high, const std::vector<double> & low, const std::vector<double> & close, double width = 0.59999999999999998, RGBA rising = ..., RGBA falling = ...)}
+     *
+     * @param x Positions in x data units.
+     * @param open Opening values.
+     * @param high Upper endpoints.
+     * @param low Lower endpoints.
+     * @param close Closing values.
+     * @param width Full body or tick span in x data units.
+     * @param rising Color when close is at or above open.
+     * @param falling Color when close is below open.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If data or geometry is empty, mismatched, nonfinite or invalid. (C++ {@code std::invalid_argument})
+     */
+    public RPlot candlesticks(double[] x, double[] open, double[] high, double[] low, double[] close, double width, RGB rising, RGB falling) {
+        return Rosetta.asObject(Rosetta.call(633, this, x, open, high, low, close, width, rising, falling), RPlot.class);
+    }
+
+    /**
+     * Draws low-to-high bars with a left opening tick and a right closing tick.
+     *
+     * <p>Positions must strictly increase.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().ohlc({0}, {2}, {4}, {1}, {3});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://plotly.com/python/ohlc-charts/</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code width = 0.6}, {@code rising}, {@code falling}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::ohlc(const std::vector<double> & x, const std::vector<double> & open, const std::vector<double> & high, const std::vector<double> & low, const std::vector<double> & close, double width = 0.59999999999999998, RGBA rising = ..., RGBA falling = ...)}
+     *
+     * @param x Positions in x data units.
+     * @param open Opening values.
+     * @param high Upper endpoints.
+     * @param low Lower endpoints.
+     * @param close Closing values.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If data or geometry is empty, mismatched, nonfinite or invalid. (C++ {@code std::invalid_argument})
+     */
+    public RPlot ohlc(double[] x, double[] open, double[] high, double[] low, double[] close) {
+        return Rosetta.asObject(Rosetta.call(634, this, x, open, high, low, close), RPlot.class);
+    }
+
+    /**
+     * Draws low-to-high bars with a left opening tick and a right closing tick.
+     *
+     * <p>Positions must strictly increase.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().ohlc({0}, {2}, {4}, {1}, {3});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://plotly.com/python/ohlc-charts/</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code rising}, {@code falling}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::ohlc(const std::vector<double> & x, const std::vector<double> & open, const std::vector<double> & high, const std::vector<double> & low, const std::vector<double> & close, double width = 0.59999999999999998, RGBA rising = ..., RGBA falling = ...)}
+     *
+     * @param x Positions in x data units.
+     * @param open Opening values.
+     * @param high Upper endpoints.
+     * @param low Lower endpoints.
+     * @param close Closing values.
+     * @param width Full body or tick span in x data units.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If data or geometry is empty, mismatched, nonfinite or invalid. (C++ {@code std::invalid_argument})
+     */
+    public RPlot ohlc(double[] x, double[] open, double[] high, double[] low, double[] close, double width) {
+        return Rosetta.asObject(Rosetta.call(634, this, x, open, high, low, close, width), RPlot.class);
+    }
+
+    /**
+     * Draws low-to-high bars with a left opening tick and a right closing tick.
+     *
+     * <p>Positions must strictly increase.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().ohlc({0}, {2}, {4}, {1}, {3});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://plotly.com/python/ohlc-charts/</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code falling}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::ohlc(const std::vector<double> & x, const std::vector<double> & open, const std::vector<double> & high, const std::vector<double> & low, const std::vector<double> & close, double width = 0.59999999999999998, RGBA rising = ..., RGBA falling = ...)}
+     *
+     * @param x Positions in x data units.
+     * @param open Opening values.
+     * @param high Upper endpoints.
+     * @param low Lower endpoints.
+     * @param close Closing values.
+     * @param width Full body or tick span in x data units.
+     * @param rising Color when close is at or above open.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If data or geometry is empty, mismatched, nonfinite or invalid. (C++ {@code std::invalid_argument})
+     */
+    public RPlot ohlc(double[] x, double[] open, double[] high, double[] low, double[] close, double width, RGB rising) {
+        return Rosetta.asObject(Rosetta.call(634, this, x, open, high, low, close, width, rising), RPlot.class);
+    }
+
+    /**
+     * Draws low-to-high bars with a left opening tick and a right closing tick.
+     *
+     * <p>Positions must strictly increase.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().ohlc({0}, {2}, {4}, {1}, {3});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://plotly.com/python/ohlc-charts/</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::ohlc(const std::vector<double> & x, const std::vector<double> & open, const std::vector<double> & high, const std::vector<double> & low, const std::vector<double> & close, double width = 0.59999999999999998, RGBA rising = ..., RGBA falling = ...)}
+     *
+     * @param x Positions in x data units.
+     * @param open Opening values.
+     * @param high Upper endpoints.
+     * @param low Lower endpoints.
+     * @param close Closing values.
+     * @param width Full body or tick span in x data units.
+     * @param rising Color when close is at or above open.
+     * @param falling Color when close is below open.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If data or geometry is empty, mismatched, nonfinite or invalid. (C++ {@code std::invalid_argument})
+     */
+    public RPlot ohlc(double[] x, double[] open, double[] high, double[] low, double[] close, double width, RGB rising, RGB falling) {
+        return Rosetta.asObject(Rosetta.call(634, this, x, open, high, low, close, width, rising, falling), RPlot.class);
+    }
+
+    /**
+     * Connects two observations along each horizontal category row.
+     *
+     * <p>Start and end may appear in either order. Both endpoints are retained when they coincide.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().dumbbell({0}, {2}, {4});
+     * std::print("{}\n", plot.series().size());  // 3
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code first}, {@code second}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::dumbbell(const std::vector<double> & positions, const std::vector<double> & start, const std::vector<double> & end, RGBA first = ..., RGBA second = ...)}
+     *
+     * @param positions Category centers on y.
+     * @param start First observations on x.
+     * @param end Second observations on x.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If data or geometry is empty, mismatched, nonfinite or invalid. (C++ {@code std::invalid_argument})
+     */
+    public RPlot dumbbell(double[] positions, double[] start, double[] end) {
+        return Rosetta.asObject(Rosetta.call(635, this, positions, start, end), RPlot.class);
+    }
+
+    /**
+     * Connects two observations along each horizontal category row.
+     *
+     * <p>Start and end may appear in either order. Both endpoints are retained when they coincide.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().dumbbell({0}, {2}, {4});
+     * std::print("{}\n", plot.series().size());  // 3
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code second}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::dumbbell(const std::vector<double> & positions, const std::vector<double> & start, const std::vector<double> & end, RGBA first = ..., RGBA second = ...)}
+     *
+     * @param positions Category centers on y.
+     * @param start First observations on x.
+     * @param end Second observations on x.
+     * @param first First marker color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If data or geometry is empty, mismatched, nonfinite or invalid. (C++ {@code std::invalid_argument})
+     */
+    public RPlot dumbbell(double[] positions, double[] start, double[] end, RGB first) {
+        return Rosetta.asObject(Rosetta.call(635, this, positions, start, end, first), RPlot.class);
+    }
+
+    /**
+     * Connects two observations along each horizontal category row.
+     *
+     * <p>Start and end may appear in either order. Both endpoints are retained when they coincide.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().dumbbell({0}, {2}, {4});
+     * std::print("{}\n", plot.series().size());  // 3
+     * }</pre>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::dumbbell(const std::vector<double> & positions, const std::vector<double> & start, const std::vector<double> & end, RGBA first = ..., RGBA second = ...)}
+     *
+     * @param positions Category centers on y.
+     * @param start First observations on x.
+     * @param end Second observations on x.
+     * @param first First marker color.
+     * @param second Second marker color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If data or geometry is empty, mismatched, nonfinite or invalid. (C++ {@code std::invalid_argument})
+     */
+    public RPlot dumbbell(double[] positions, double[] start, double[] end, RGB first, RGB second) {
+        return Rosetta.asObject(Rosetta.call(635, this, positions, start, end, first, second), RPlot.class);
+    }
+
+    /**
+     * Stacks one dot per observation at each distinct sample value.
+     *
+     * <p>Exact ties stack vertically at integer heights starting at one. The sample is sorted internally.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().dot_stack({1, 1, 2});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code color}, {@code markerSize = 4.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::dot_stack(std::vector<double> sample, RGBA color = ..., double marker_size = 4.0)}
+     *
+     * @param sample Finite observations.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If data or geometry is empty, mismatched, nonfinite or invalid. (C++ {@code std::invalid_argument})
+     */
+    public RPlot dotStack(double[] sample) {
+        return Rosetta.asObject(Rosetta.call(636, this, sample), RPlot.class);
+    }
+
+    /**
+     * Stacks one dot per observation at each distinct sample value.
+     *
+     * <p>Exact ties stack vertically at integer heights starting at one. The sample is sorted internally.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().dot_stack({1, 1, 2});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code markerSize = 4.0}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::dot_stack(std::vector<double> sample, RGBA color = ..., double marker_size = 4.0)}
+     *
+     * @param sample Finite observations.
+     * @param color Marker color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If data or geometry is empty, mismatched, nonfinite or invalid. (C++ {@code std::invalid_argument})
+     */
+    public RPlot dotStack(double[] sample, RGB color) {
+        return Rosetta.asObject(Rosetta.call(636, this, sample, color), RPlot.class);
+    }
+
+    /**
+     * Stacks one dot per observation at each distinct sample value.
+     *
+     * <p>Exact ties stack vertically at integer heights starting at one. The sample is sorted internally.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().dot_stack({1, 1, 2});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::dot_stack(std::vector<double> sample, RGBA color = ..., double marker_size = 4.0)}
+     *
+     * @param sample Finite observations.
+     * @param color Marker color.
+     * @param markerSize Marker radius in pixels.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If data or geometry is empty, mismatched, nonfinite or invalid. (C++ {@code std::invalid_argument})
+     */
+    public RPlot dotStack(double[] sample, RGB color, double markerSize) {
+        return Rosetta.asObject(Rosetta.call(636, this, sample, color, markerSize), RPlot.class);
+    }
+
+    /**
+     * Draws two nonnegative populations on opposite sides of zero.
+     *
+     * <p>The first group extends left and the second group extends right. Set y tick labels for age bands.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().population_pyramid({0}, {3}, {4});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code leftLabel = ""}, {@code rightLabel = ""}, {@code barHeight = 0.8}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::population_pyramid(const std::vector<double> & positions, const std::vector<double> & left, const std::vector<double> & right, std::string left_label = "", std::string right_label = "", double bar_height = 0.80000000000000004)}
+     *
+     * @param positions Category centers on y.
+     * @param left Nonnegative first group magnitudes.
+     * @param right Nonnegative second group magnitudes.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If data or geometry is empty, mismatched, nonfinite or invalid. (C++ {@code std::invalid_argument})
+     */
+    public RPlot populationPyramid(double[] positions, double[] left, double[] right) {
+        return Rosetta.asObject(Rosetta.call(637, this, positions, left, right), RPlot.class);
+    }
+
+    /**
+     * Draws two nonnegative populations on opposite sides of zero.
+     *
+     * <p>The first group extends left and the second group extends right. Set y tick labels for age bands.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().population_pyramid({0}, {3}, {4});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code rightLabel = ""}, {@code barHeight = 0.8}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::population_pyramid(const std::vector<double> & positions, const std::vector<double> & left, const std::vector<double> & right, std::string left_label = "", std::string right_label = "", double bar_height = 0.80000000000000004)}
+     *
+     * @param positions Category centers on y.
+     * @param left Nonnegative first group magnitudes.
+     * @param right Nonnegative second group magnitudes.
+     * @param leftLabel Optional first group legend label.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If data or geometry is empty, mismatched, nonfinite or invalid. (C++ {@code std::invalid_argument})
+     */
+    public RPlot populationPyramid(double[] positions, double[] left, double[] right, String leftLabel) {
+        return Rosetta.asObject(Rosetta.call(637, this, positions, left, right, leftLabel), RPlot.class);
+    }
+
+    /**
+     * Draws two nonnegative populations on opposite sides of zero.
+     *
+     * <p>The first group extends left and the second group extends right. Set y tick labels for age bands.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().population_pyramid({0}, {3}, {4});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code barHeight = 0.8}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::population_pyramid(const std::vector<double> & positions, const std::vector<double> & left, const std::vector<double> & right, std::string left_label = "", std::string right_label = "", double bar_height = 0.80000000000000004)}
+     *
+     * @param positions Category centers on y.
+     * @param left Nonnegative first group magnitudes.
+     * @param right Nonnegative second group magnitudes.
+     * @param leftLabel Optional first group legend label.
+     * @param rightLabel Optional second group legend label.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If data or geometry is empty, mismatched, nonfinite or invalid. (C++ {@code std::invalid_argument})
+     */
+    public RPlot populationPyramid(double[] positions, double[] left, double[] right, String leftLabel, String rightLabel) {
+        return Rosetta.asObject(Rosetta.call(637, this, positions, left, right, leftLabel, rightLabel), RPlot.class);
+    }
+
+    /**
+     * Draws two nonnegative populations on opposite sides of zero.
+     *
+     * <p>The first group extends left and the second group extends right. Set y tick labels for age bands.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().population_pyramid({0}, {3}, {4});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::population_pyramid(const std::vector<double> & positions, const std::vector<double> & left, const std::vector<double> & right, std::string left_label = "", std::string right_label = "", double bar_height = 0.80000000000000004)}
+     *
+     * @param positions Category centers on y.
+     * @param left Nonnegative first group magnitudes.
+     * @param right Nonnegative second group magnitudes.
+     * @param leftLabel Optional first group legend label.
+     * @param rightLabel Optional second group legend label.
+     * @param barHeight Bar height in y data units.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If data or geometry is empty, mismatched, nonfinite or invalid. (C++ {@code std::invalid_argument})
+     */
+    public RPlot populationPyramid(double[] positions, double[] left, double[] right, String leftLabel, String rightLabel, double barHeight) {
+        return Rosetta.asObject(Rosetta.call(637, this, positions, left, right, leftLabel, rightLabel, barHeight), RPlot.class);
+    }
+
+    /**
+     * Connects the centers of equal-width histogram bins.
+     *
+     * <p>Uses the same counts and boundary convention as hist(). Adds zero-count endpoints one bin outside the first and last centers.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().frequency_polygon({0, 1, 2}, 2);
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://ggplot2.tidyverse.org/reference/geom_histogram.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code bins = 10}, {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::frequency_polygon(const std::vector<double> & sample, std::size_t bins = 10, RGBA color = ...)}
+     *
+     * @param sample Finite sample.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot frequencyPolygon(double[] sample) {
+        return Rosetta.asObject(Rosetta.call(638, this, sample), RPlot.class);
+    }
+
+    /**
+     * Connects the centers of equal-width histogram bins.
+     *
+     * <p>Uses the same counts and boundary convention as hist(). Adds zero-count endpoints one bin outside the first and last centers.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().frequency_polygon({0, 1, 2}, 2);
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://ggplot2.tidyverse.org/reference/geom_histogram.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::frequency_polygon(const std::vector<double> & sample, std::size_t bins = 10, RGBA color = ...)}
+     *
+     * @param sample Finite sample.
+     * @param bins Positive bin count.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot frequencyPolygon(double[] sample, long bins) {
+        return Rosetta.asObject(Rosetta.call(638, this, sample, bins), RPlot.class);
+    }
+
+    /**
+     * Connects the centers of equal-width histogram bins.
+     *
+     * <p>Uses the same counts and boundary convention as hist(). Adds zero-count endpoints one bin outside the first and last centers.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().frequency_polygon({0, 1, 2}, 2);
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://ggplot2.tidyverse.org/reference/geom_histogram.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::frequency_polygon(const std::vector<double> & sample, std::size_t bins = 10, RGBA color = ...)}
+     *
+     * @param sample Finite sample.
+     * @param bins Positive bin count.
+     * @param color Layer color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot frequencyPolygon(double[] sample, long bins, RGB color) {
+        return Rosetta.asObject(Rosetta.call(638, this, sample, bins, color), RPlot.class);
+    }
+
+    /**
+     * Plots the empirical quantiles of two samples.
+     *
+     * <p>Uses the shorter sample size as the number of equally spaced probabilities including 0 and 1. Interpolates between ordered values. Each sample must have at least two observations.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().qqplot({1, 2, 3}, {2, 4});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::qqplot(std::vector<double> x, std::vector<double> y, RGBA color = ...)}
+     *
+     * @param x Sample for the horizontal axis.
+     * @param y Sample for the vertical axis.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot qqplot(double[] x, double[] y) {
+        return Rosetta.asObject(Rosetta.call(639, this, x, y), RPlot.class);
+    }
+
+    /**
+     * Plots the empirical quantiles of two samples.
+     *
+     * <p>Uses the shorter sample size as the number of equally spaced probabilities including 0 and 1. Interpolates between ordered values. Each sample must have at least two observations.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().qqplot({1, 2, 3}, {2, 4});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::qqplot(std::vector<double> x, std::vector<double> y, RGBA color = ...)}
+     *
+     * @param x Sample for the horizontal axis.
+     * @param y Sample for the vertical axis.
+     * @param color Layer color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot qqplot(double[] x, double[] y, RGB color) {
+        return Rosetta.asObject(Rosetta.call(639, this, x, y, color), RPlot.class);
+    }
+
+    /**
+     * Plots paired differences against paired means.
+     *
+     * <p>Adds the mean difference and limits at mean difference ± 1.96 sample standard deviations. Requires two or more pairs.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().bland_altman({1, 2}, {1, 3});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://doi.org/10.1016/S0140-6736(86)90837-8</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::bland_altman(const std::vector<double> & first, const std::vector<double> & second, RGBA color = ...)}
+     *
+     * @param first First measurements.
+     * @param second Second measurements, subtracted from the first.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot blandAltman(double[] first, double[] second) {
+        return Rosetta.asObject(Rosetta.call(640, this, first, second), RPlot.class);
+    }
+
+    /**
+     * Plots paired differences against paired means.
+     *
+     * <p>Adds the mean difference and limits at mean difference ± 1.96 sample standard deviations. Requires two or more pairs.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().bland_altman({1, 2}, {1, 3});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://doi.org/10.1016/S0140-6736(86)90837-8</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::bland_altman(const std::vector<double> & first, const std::vector<double> & second, RGBA color = ...)}
+     *
+     * @param first First measurements.
+     * @param second Second measurements, subtracted from the first.
+     * @param color Layer color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot blandAltman(double[] first, double[] second, RGB color) {
+        return Rosetta.asObject(Rosetta.call(640, this, first, second, color), RPlot.class);
+    }
+
+    /**
+     * Plots sample autocorrelations as vertical stems.
+     *
+     * <p>Full autocorrelation starts at lag zero. Partial autocorrelation starts at lag one. Uses the core time-series estimators.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().autocorrelation({1, 4, 2, 1}, 2);
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/acf.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code partial = false}, {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::autocorrelation(const std::vector<double> & sample, std::size_t max_lag, bool partial = false, RGBA color = ...)}
+     *
+     * @param sample Finite, nonconstant series with at least two samples.
+     * @param maxLag Largest lag, less than the series length.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot autocorrelation(double[] sample, long maxLag) {
+        return Rosetta.asObject(Rosetta.call(641, this, sample, maxLag), RPlot.class);
+    }
+
+    /**
+     * Plots sample autocorrelations as vertical stems.
+     *
+     * <p>Full autocorrelation starts at lag zero. Partial autocorrelation starts at lag one. Uses the core time-series estimators.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().autocorrelation({1, 4, 2, 1}, 2);
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/acf.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::autocorrelation(const std::vector<double> & sample, std::size_t max_lag, bool partial = false, RGBA color = ...)}
+     *
+     * @param sample Finite, nonconstant series with at least two samples.
+     * @param maxLag Largest lag, less than the series length.
+     * @param partial Draw the partial autocorrelation when true.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot autocorrelation(double[] sample, long maxLag, boolean partial) {
+        return Rosetta.asObject(Rosetta.call(641, this, sample, maxLag, partial), RPlot.class);
+    }
+
+    /**
+     * Plots sample autocorrelations as vertical stems.
+     *
+     * <p>Full autocorrelation starts at lag zero. Partial autocorrelation starts at lag one. Uses the core time-series estimators.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().autocorrelation({1, 4, 2, 1}, 2);
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://stat.ethz.ch/R-manual/R-devel/library/stats/html/acf.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::autocorrelation(const std::vector<double> & sample, std::size_t max_lag, bool partial = false, RGBA color = ...)}
+     *
+     * @param sample Finite, nonconstant series with at least two samples.
+     * @param maxLag Largest lag, less than the series length.
+     * @param partial Draw the partial autocorrelation when true.
+     * @param color Layer color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot autocorrelation(double[] sample, long maxLag, boolean partial, RGB color) {
+        return Rosetta.asObject(Rosetta.call(641, this, sample, maxLag, partial, color), RPlot.class);
+    }
+
+    /**
+     * Plots point estimates with horizontal intervals.
+     *
+     * <p>Requires lower &lt;= estimate &lt;= upper for each row. Labels can be added with y_ticks() and a reference value with abline_v().
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().forest({0}, {1}, {0.5}, {2});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::forest(const std::vector<double> & positions, const std::vector<double> & estimate, const std::vector<double> & lower, const std::vector<double> & upper, RGBA color = ...)}
+     *
+     * @param positions Row positions along y.
+     * @param estimate Point estimates.
+     * @param lower Lower interval ends.
+     * @param upper Upper interval ends.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot forest(double[] positions, double[] estimate, double[] lower, double[] upper) {
+        return Rosetta.asObject(Rosetta.call(642, this, positions, estimate, lower, upper), RPlot.class);
+    }
+
+    /**
+     * Plots point estimates with horizontal intervals.
+     *
+     * <p>Requires lower &lt;= estimate &lt;= upper for each row. Labels can be added with y_ticks() and a reference value with abline_v().
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().forest({0}, {1}, {0.5}, {2});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::forest(const std::vector<double> & positions, const std::vector<double> & estimate, const std::vector<double> & lower, const std::vector<double> & upper, RGBA color = ...)}
+     *
+     * @param positions Row positions along y.
+     * @param estimate Point estimates.
+     * @param lower Lower interval ends.
+     * @param upper Upper interval ends.
+     * @param color Layer color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot forest(double[] positions, double[] estimate, double[] lower, double[] upper, RGB color) {
+        return Rosetta.asObject(Rosetta.call(642, this, positions, estimate, lower, upper, color), RPlot.class);
+    }
+
+    /**
+     * Draws descending category shares and their cumulative share.
+     *
+     * <p>Bars and cumulative line share a 0–100 percent scale. Stable sorting preserves input order among ties.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().pareto({1, 2, 3});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code labels = default}, {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::pareto(const std::vector<double> & counts, const std::vector<std::string> & labels = {}, RGBA color = ...)}
+     *
+     * @param counts Nonnegative finite weights, with a positive finite total.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot pareto(double[] counts) {
+        return Rosetta.asObject(Rosetta.call(643, this, counts), RPlot.class);
+    }
+
+    /**
+     * Draws descending category shares and their cumulative share.
+     *
+     * <p>Bars and cumulative line share a 0–100 percent scale. Stable sorting preserves input order among ties.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().pareto({1, 2, 3});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::pareto(const std::vector<double> & counts, const std::vector<std::string> & labels = {}, RGBA color = ...)}
+     *
+     * @param counts Nonnegative finite weights, with a positive finite total.
+     * @param labels Optional category labels in input order.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot pareto(double[] counts, List<String> labels) {
+        return Rosetta.asObject(Rosetta.call(643, this, counts, labels), RPlot.class);
+    }
+
+    /**
+     * Draws descending category shares and their cumulative share.
+     *
+     * <p>Bars and cumulative line share a 0–100 percent scale. Stable sorting preserves input order among ties.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().pareto({1, 2, 3});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::pareto(const std::vector<double> & counts, const std::vector<std::string> & labels = {}, RGBA color = ...)}
+     *
+     * @param counts Nonnegative finite weights, with a positive finite total.
+     * @param labels Optional category labels in input order.
+     * @param color Layer color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot pareto(double[] counts, List<String> labels, RGB color) {
+        return Rosetta.asObject(Rosetta.call(643, this, counts, labels, color), RPlot.class);
+    }
+
+    /**
+     * Fills cumulative bands above a common zero baseline.
+     *
+     * <p>Rows are series, and corresponding columns share x positions. Requires at least two strictly increasing x values and finite nonnegative heights.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().stacked_area({0, 1}, {{1, 2}, {3, 4}});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://ggplot2.tidyverse.org/reference/geom_ribbon.html</li>
+     * </ul>
+     *
+     * <p>Uses the C++ default for {@code colors = default}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::stacked_area(const std::vector<double> & x, const std::vector<std::vector<double>> & values, const std::vector<RGBA> & colors = {})}
+     *
+     * @param x Ordered horizontal coordinates.
+     * @param values One row of heights per series.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot stackedArea(double[] x, List<double[]> values) {
+        return Rosetta.asObject(Rosetta.call(644, this, x, values), RPlot.class);
+    }
+
+    /**
+     * Fills cumulative bands above a common zero baseline.
+     *
+     * <p>Rows are series, and corresponding columns share x positions. Requires at least two strictly increasing x values and finite nonnegative heights.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().stacked_area({0, 1}, {{1, 2}, {3, 4}});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>https://ggplot2.tidyverse.org/reference/geom_ribbon.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::stacked_area(const std::vector<double> & x, const std::vector<std::vector<double>> & values, const std::vector<RGBA> & colors = {})}
+     *
+     * @param x Ordered horizontal coordinates.
+     * @param values One row of heights per series.
+     * @param colors Optional palette, recycled. An empty palette uses built-in categorical colors.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot stackedArea(double[] x, List<double[]> values, List<? extends RGB> colors) {
+        return Rosetta.asObject(Rosetta.call(644, this, x, values, colors), RPlot.class);
+    }
+
+    /**
+     * Connects one normalized observation across parallel axes.
+     *
+     * <p>Draws a [0, 1] vertical scale for each column. Caller chooses the normalization (for example per-column min–max).
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().parallel_coordinates({{0.1, 0.8}, {0.4, 0.9}});
+     * std::print("{}\n", plot.series().size());  // 3
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code labels = default}, {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::parallel_coordinates(const std::vector<std::vector<double>> & rows, const std::vector<std::string> & labels = {}, RGBA color = ...)}
+     *
+     * @param rows Observation rows, each with the same two or more values in [0, 1].
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot parallelCoordinates(List<double[]> rows) {
+        return Rosetta.asObject(Rosetta.call(645, this, rows), RPlot.class);
+    }
+
+    /**
+     * Connects one normalized observation across parallel axes.
+     *
+     * <p>Draws a [0, 1] vertical scale for each column. Caller chooses the normalization (for example per-column min–max).
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().parallel_coordinates({{0.1, 0.8}, {0.4, 0.9}});
+     * std::print("{}\n", plot.series().size());  // 3
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::parallel_coordinates(const std::vector<std::vector<double>> & rows, const std::vector<std::string> & labels = {}, RGBA color = ...)}
+     *
+     * @param rows Observation rows, each with the same two or more values in [0, 1].
+     * @param labels Optional axis labels, one per column.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot parallelCoordinates(List<double[]> rows, List<String> labels) {
+        return Rosetta.asObject(Rosetta.call(645, this, rows, labels), RPlot.class);
+    }
+
+    /**
+     * Connects one normalized observation across parallel axes.
+     *
+     * <p>Draws a [0, 1] vertical scale for each column. Caller chooses the normalization (for example per-column min–max).
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().parallel_coordinates({{0.1, 0.8}, {0.4, 0.9}});
+     * std::print("{}\n", plot.series().size());  // 3
+     * }</pre>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::parallel_coordinates(const std::vector<std::vector<double>> & rows, const std::vector<std::string> & labels = {}, RGBA color = ...)}
+     *
+     * @param rows Observation rows, each with the same two or more values in [0, 1].
+     * @param labels Optional axis labels, one per column.
+     * @param color Observation-line color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot parallelCoordinates(List<double[]> rows, List<String> labels, RGB color) {
+        return Rosetta.asObject(Rosetta.call(645, this, rows, labels, color), RPlot.class);
+    }
+
+    /**
+     * Plots nonnegative triples using barycentric coordinates.
+     *
+     * <p>Each row is divided by its positive total. Components map to the left, right and top vertex in that order. Uses Cartesian axes hidden by the caller for a clean diagram.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().ternary({{1, 2, 3}});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code labels = default}, {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::ternary(const std::vector<std::vector<double>> & values, const std::vector<std::string> & labels = {}, RGBA color = ...)}
+     *
+     * @param values One triple of finite nonnegative values per point.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot ternary(List<double[]> values) {
+        return Rosetta.asObject(Rosetta.call(646, this, values), RPlot.class);
+    }
+
+    /**
+     * Plots nonnegative triples using barycentric coordinates.
+     *
+     * <p>Each row is divided by its positive total. Components map to the left, right and top vertex in that order. Uses Cartesian axes hidden by the caller for a clean diagram.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().ternary({{1, 2, 3}});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::ternary(const std::vector<std::vector<double>> & values, const std::vector<std::string> & labels = {}, RGBA color = ...)}
+     *
+     * @param values One triple of finite nonnegative values per point.
+     * @param labels Optional labels for the three vertices.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot ternary(List<double[]> values, List<String> labels) {
+        return Rosetta.asObject(Rosetta.call(646, this, values, labels), RPlot.class);
+    }
+
+    /**
+     * Plots nonnegative triples using barycentric coordinates.
+     *
+     * <p>Each row is divided by its positive total. Components map to the left, right and top vertex in that order. Uses Cartesian axes hidden by the caller for a clean diagram.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().ternary({{1, 2, 3}});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::ternary(const std::vector<std::vector<double>> & values, const std::vector<std::string> & labels = {}, RGBA color = ...)}
+     *
+     * @param values One triple of finite nonnegative values per point.
+     * @param labels Optional labels for the three vertices.
+     * @param color Layer color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot ternary(List<double[]> values, List<String> labels, RGB color) {
+        return Rosetta.asObject(Rosetta.call(646, this, values, labels, color), RPlot.class);
+    }
+
+    /**
+     * Projects the rows and columns of a sampled height field.
+     *
+     * <p>Uses an oblique projection (x − 0.5 y, z + 0.5 y). Draws all edges without hidden-line removal. Requires at least two strictly increasing coordinates per axis.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().wireframe({0, 1}, {0, 1}, {{0, 1}, {1, 0}});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::wireframe(const std::vector<double> & x, const std::vector<double> & y, const std::vector<std::vector<double>> & z, RGBA color = ...)}
+     *
+     * @param x Column coordinates.
+     * @param y Row coordinates.
+     * @param z Finite grid indexed as z[row][column].
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot wireframe(double[] x, double[] y, List<double[]> z) {
+        return Rosetta.asObject(Rosetta.call(647, this, x, y, z), RPlot.class);
+    }
+
+    /**
+     * Projects the rows and columns of a sampled height field.
+     *
+     * <p>Uses an oblique projection (x − 0.5 y, z + 0.5 y). Draws all edges without hidden-line removal. Requires at least two strictly increasing coordinates per axis.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().wireframe({0, 1}, {0, 1}, {{0, 1}, {1, 0}});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::wireframe(const std::vector<double> & x, const std::vector<double> & y, const std::vector<std::vector<double>> & z, RGBA color = ...)}
+     *
+     * @param x Column coordinates.
+     * @param y Row coordinates.
+     * @param z Finite grid indexed as z[row][column].
+     * @param color Layer color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot wireframe(double[] x, double[] y, List<double[]> z, RGB color) {
+        return Rosetta.asObject(Rosetta.call(647, this, x, y, z, color), RPlot.class);
+    }
+
+    /**
+     * Partitions a rectangle into area-proportional tiles.
+     *
+     * <p>Recursively splits the longer side, keeping input order and choosing the split nearest half the weight. Tiles occupy [0, 1] on both axes.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().treemap({1, 3});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code labels = default}, {@code colors = default}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::treemap(const std::vector<double> & weights, const std::vector<std::string> & labels = {}, const std::vector<RGBA> & colors = {})}
+     *
+     * @param weights Strictly positive finite weights, with a finite sum.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot treemap(double[] weights) {
+        return Rosetta.asObject(Rosetta.call(648, this, weights), RPlot.class);
+    }
+
+    /**
+     * Partitions a rectangle into area-proportional tiles.
+     *
+     * <p>Recursively splits the longer side, keeping input order and choosing the split nearest half the weight. Tiles occupy [0, 1] on both axes.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().treemap({1, 3});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code colors = default}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::treemap(const std::vector<double> & weights, const std::vector<std::string> & labels = {}, const std::vector<RGBA> & colors = {})}
+     *
+     * @param weights Strictly positive finite weights, with a finite sum.
+     * @param labels Optional centered labels in input order.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot treemap(double[] weights, List<String> labels) {
+        return Rosetta.asObject(Rosetta.call(648, this, weights, labels), RPlot.class);
+    }
+
+    /**
+     * Partitions a rectangle into area-proportional tiles.
+     *
+     * <p>Recursively splits the longer side, keeping input order and choosing the split nearest half the weight. Tiles occupy [0, 1] on both axes.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().treemap({1, 3});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::treemap(const std::vector<double> & weights, const std::vector<std::string> & labels = {}, const std::vector<RGBA> & colors = {})}
+     *
+     * @param weights Strictly positive finite weights, with a finite sum.
+     * @param labels Optional centered labels in input order.
+     * @param colors Optional palette, recycled. An empty palette uses built-in categorical colors.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot treemap(double[] weights, List<String> labels, List<? extends RGB> colors) {
+        return Rosetta.asObject(Rosetta.call(648, this, weights, labels, colors), RPlot.class);
+    }
+
+    /**
+     * Connects nodes on a single horizontal baseline with semicircular arcs.
+     *
+     * <p>Positions must strictly increase. Edges are pairs of zero-based indices. Self-loops are invalid.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().arc_diagram({0, 1}, {0}, {1});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::arc_diagram(const std::vector<double> & positions, const std::vector<std::size_t> & from, const std::vector<std::size_t> & to, RGBA color = ...)}
+     *
+     * @param positions Node positions.
+     * @param from First endpoint index per edge.
+     * @param to Second endpoint index per edge.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot arcDiagram(double[] positions, long[] from, long[] to) {
+        return Rosetta.asObject(Rosetta.call(649, this, positions, from, to), RPlot.class);
+    }
+
+    /**
+     * Connects nodes on a single horizontal baseline with semicircular arcs.
+     *
+     * <p>Positions must strictly increase. Edges are pairs of zero-based indices. Self-loops are invalid.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().arc_diagram({0, 1}, {0}, {1});
+     * std::print("{}\n", plot.series().size());  // 2
+     * }</pre>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::arc_diagram(const std::vector<double> & positions, const std::vector<std::size_t> & from, const std::vector<std::size_t> & to, RGBA color = ...)}
+     *
+     * @param positions Node positions.
+     * @param from First endpoint index per edge.
+     * @param to Second endpoint index per edge.
+     * @param color Layer color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot arcDiagram(double[] positions, long[] from, long[] to, RGB color) {
+        return Rosetta.asObject(Rosetta.call(649, this, positions, from, to, color), RPlot.class);
+    }
+
+    /**
+     * Colors region polygons on one shared numeric scale.
+     *
+     * <p>Coordinates are supplied in the desired projection. Each polygon is an outer ring. Provide separate rings with the same value for disconnected parts of a region.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().choropleth({{0, 1, 0}}, {{0, 0, 1}}, {2});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code palette = default}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::choropleth(const std::vector<std::vector<double>> & x, const std::vector<std::vector<double>> & y, const std::vector<double> & values, std::vector<RGBA> palette = {})}
+     *
+     * @param x One horizontal coordinate vector per ring.
+     * @param y One vertical coordinate vector per ring.
+     * @param values One finite numeric value per ring.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot choropleth(List<double[]> x, List<double[]> y, double[] values) {
+        return Rosetta.asObject(Rosetta.call(650, this, x, y, values), RPlot.class);
+    }
+
+    /**
+     * Colors region polygons on one shared numeric scale.
+     *
+     * <p>Coordinates are supplied in the desired projection. Each polygon is an outer ring. Provide separate rings with the same value for disconnected parts of a region.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().choropleth({{0, 1, 0}}, {{0, 0, 1}}, {2});
+     * std::print("{}\n", plot.series().size());  // 1
+     * }</pre>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::choropleth(const std::vector<std::vector<double>> & x, const std::vector<std::vector<double>> & y, const std::vector<double> & values, std::vector<RGBA> palette = {})}
+     *
+     * @param x One horizontal coordinate vector per ring.
+     * @param y One vertical coordinate vector per ring.
+     * @param values One finite numeric value per ring.
+     * @param palette Optional low-to-high palette; empty uses viridis.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot choropleth(List<double[]> x, List<double[]> y, double[] values, List<? extends RGB> palette) {
+        return Rosetta.asObject(Rosetta.call(650, this, x, y, values, palette), RPlot.class);
+    }
+
+    /**
+     * Connects normalized values on evenly spaced radial spokes.
+     *
+     * <p>The first spoke points up and the remaining spokes proceed clockwise. Draws a unit frame and quarter-scale guides. Values must be in [0, 1].
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().radar({0.2, 0.5, 0.8});
+     * std::print("{}\n", plot.series().size());  // 6
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code labels = default}, {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::radar(const std::vector<double> & values, const std::vector<std::string> & labels = {}, RGBA color = ...)}
+     *
+     * @param values At least three normalized values.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot radar(double[] values) {
+        return Rosetta.asObject(Rosetta.call(651, this, values), RPlot.class);
+    }
+
+    /**
+     * Connects normalized values on evenly spaced radial spokes.
+     *
+     * <p>The first spoke points up and the remaining spokes proceed clockwise. Draws a unit frame and quarter-scale guides. Values must be in [0, 1].
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().radar({0.2, 0.5, 0.8});
+     * std::print("{}\n", plot.series().size());  // 6
+     * }</pre>
+     *
+     * <p>Uses the C++ default for {@code color}.
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::radar(const std::vector<double> & values, const std::vector<std::string> & labels = {}, RGBA color = ...)}
+     *
+     * @param values At least three normalized values.
+     * @param labels Optional labels, one per spoke.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot radar(double[] values, List<String> labels) {
+        return Rosetta.asObject(Rosetta.call(651, this, values, labels), RPlot.class);
+    }
+
+    /**
+     * Connects normalized values on evenly spaced radial spokes.
+     *
+     * <p>The first spoke points up and the remaining spokes proceed clockwise. Draws a unit frame and quarter-scale guides. Values must be in [0, 1].
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plot = dm::Plot().radar({0.2, 0.5, 0.8});
+     * std::print("{}\n", plot.series().size());  // 6
+     * }</pre>
+     *
+     * <p>C++: {@code RPlot & datamunge::graphics::RPlot::radar(const std::vector<double> & values, const std::vector<std::string> & labels = {}, RGBA color = ...)}
+     *
+     * @param values At least three normalized values.
+     * @param labels Optional labels, one per spoke.
+     * @param color Layer color.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument On empty, mismatched, nonfinite or invalid input. (C++ {@code std::invalid_argument})
+     */
+    public RPlot radar(double[] values, List<String> labels, RGB color) {
+        return Rosetta.asObject(Rosetta.call(651, this, values, labels, color), RPlot.class);
     }
 }

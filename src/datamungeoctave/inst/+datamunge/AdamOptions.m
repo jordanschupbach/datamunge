@@ -37,43 +37,43 @@ classdef AdamOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1229, false, varargin{:});
+      __datamunge__(-2, obj, 1537, false, varargin{:});
     end
     function v = get.step_size (obj)
-      v = __datamunge__(1217, obj);
+      v = __datamunge__(1525, obj);
     end
     function set.step_size (obj, v)
-      __datamunge__(1218, obj, v);
+      __datamunge__(1526, obj, v);
     end
     function v = get.beta1 (obj)
-      v = __datamunge__(1219, obj);
+      v = __datamunge__(1527, obj);
     end
     function set.beta1 (obj, v)
-      __datamunge__(1220, obj, v);
+      __datamunge__(1528, obj, v);
     end
     function v = get.beta2 (obj)
-      v = __datamunge__(1221, obj);
+      v = __datamunge__(1529, obj);
     end
     function set.beta2 (obj, v)
-      __datamunge__(1222, obj, v);
+      __datamunge__(1530, obj, v);
     end
     function v = get.epsilon (obj)
-      v = __datamunge__(1223, obj);
+      v = __datamunge__(1531, obj);
     end
     function set.epsilon (obj, v)
-      __datamunge__(1224, obj, v);
+      __datamunge__(1532, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1225, obj);
+      v = __datamunge__(1533, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1226, obj, v);
+      __datamunge__(1534, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1227, obj);
+      v = __datamunge__(1535, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1228, obj, v);
+      __datamunge__(1536, obj, v);
     end
   end
 end

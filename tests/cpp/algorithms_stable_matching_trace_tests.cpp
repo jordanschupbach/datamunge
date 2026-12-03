@@ -393,12 +393,17 @@ TEST(StableMatchingChecked, DeterministicFamilyWorkCountsIncludeRankPreparation)
   }
 }
 TEST(StableMatchingChecked, OriginalFixtureAndPaperThreeStableExample) {
-  const auto      profile = stable_matching_example_preferences();
-  std::mt19937_64 rng(20240927);
-  const auto      generated_p = random_prefs(5, rng);
-  const auto      generated_r = random_prefs(5, rng);
-  EXPECT_EQ(profile.proposer_preferences, generated_p);
-  EXPECT_EQ(profile.reviewer_preferences, generated_r);
+  const auto profile = stable_matching_example_preferences();
+  // Re-pinned for the C port: draws changed (<random>); the library's own Fisher-Yates sampler
+  // over MT19937-64 seeded 20240927 replaces std::shuffle.
+  EXPECT_EQ(
+      profile.proposer_preferences,
+      (StablePreferences{
+          {4, 1, 2, 0, 3}, {1, 3, 4, 0, 2}, {4, 2, 1, 3, 0}, {4, 0, 2, 1, 3}, {4, 2, 3, 1, 0}}));
+  EXPECT_EQ(
+      profile.reviewer_preferences,
+      (StablePreferences{
+          {1, 4, 2, 0, 3}, {3, 0, 1, 2, 4}, {2, 1, 0, 4, 3}, {3, 1, 2, 0, 4}, {2, 3, 1, 0, 4}}));
   // Explicit emitted rows make numerical assertions independent of std::shuffle mapping.
   const StablePreferences p{
       {3, 2, 1, 4, 0}, {0, 1, 3, 4, 2}, {3, 1, 4, 2, 0}, {0, 3, 2, 4, 1}, {1, 4, 0, 3, 2}};

@@ -1897,6 +1897,8 @@ template<> struct Bound<datamunge::optim::Nadam> : std::true_type {};
 template<> struct Bound<datamunge::optim::NewtonOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::Newton> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTemperingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::SwapAttempt> : std::true_type {};
+template<> struct Bound<datamunge::optim::TemperingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTempering> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSOOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSO> : std::true_type {};
@@ -1909,6 +1911,7 @@ template<> struct Bound<datamunge::optim::RMSProp> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGDOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGD> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::AnnealingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealing> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGAOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGA> : std::true_type {};
@@ -1928,6 +1931,7 @@ template<> struct Bound<datamunge::stats::ARIMAOptions> : std::true_type {};
 template<> struct Bound<datamunge::stats::ARIMA> : std::true_type {};
 template<> struct Bound<datamunge::stats::KendallTau> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothingOptions> : std::true_type {};
+template<> struct Bound<datamunge::stats::ExponentialSmoothingComponents> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothing> : std::true_type {};
 template<> struct Bound<datamunge::stats::ProportionDifferenceInterval> : std::true_type {};
 template<> struct Bound<datamunge::stats::RiskRatioInterval> : std::true_type {};
@@ -2007,112 +2011,151 @@ template<> struct Value<datamunge::Vector<double>> {
 };
 } }
 namespace ROSETTA_LISP_MODULE {
-void rosetta_prolog_25(rosetta_lisp::Call& c) {
+void rosetta_prolog_7(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
                 const std::size_t n = c.args.size() - 0;
                 if (c.args.size() >= 0 && n >= 1 && n <= 1) {
                     if (n == 1) {
+                        rosetta_lisp::converting() = "argument 'P'";
+                        rosetta_lisp::Param<const datamunge::algebra::Polynomial &> p0(c.args[0]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::algebra::descartes_sign_changes(p0.get()); }, -1, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "descartes_sign_changes(...)", "    descartes_sign_changes(+P:polynomial, -Result:integer)\n", 0);
+}
+void rosetta_prolog_43(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 0;
+                if (c.args.size() >= 0 && n >= 2 && n <= 2) {
+                    if (n == 2) {
                         rosetta_lisp::converting() = "argument 'A'";
-                        rosetta_lisp::Param<datamunge::algebra::detail::Cplx> p0(c.args[0]);
+                        rosetta_lisp::Param<double> p0(c.args[0]);
+                        rosetta_lisp::converting() = "argument 'M'";
+                        rosetta_lisp::Param<double> p1(c.args[1]);
                         rosetta_lisp::converting() = nullptr;
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::algebra::detail::c_abs(p0.get()); }, -1, rosetta_lisp::Return::automatic);
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::algebra::mod_inverse(p0.get(), p1.get()); }, -1, rosetta_lisp::Return::automatic);
                         return;
                     }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "c_abs(...)", "    c_abs(+A:cplx, -Result:float)\n", 0);
+    rosetta_lisp::no_overload(c, "mod_inverse(...)", "    mod_inverse(+A:float, +M:float, -Result:float)\n", 0);
 }
-void rosetta_prolog_130(rosetta_lisp::Call& c) {
+void rosetta_prolog_60(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
                 const std::size_t n = c.args.size() - 0;
                 if (c.args.size() >= 0 && n >= 1 && n <= 1) {
                     if (n == 1) {
-                        rosetta_lisp::converting() = "argument 'Points'";
-                        rosetta_lisp::Param<std::vector<datamunge::geometry::Point2D>> p0(c.args[0]);
-                        rosetta_lisp::converting() = nullptr;
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::geometry::convex_hull(p0.get()); }, -1, rosetta_lisp::Return::automatic);
-                        return;
-                    }
-                }
-            }
-    }
-    rosetta_lisp::no_overload(c, "convex_hull(...)", "    convex_hull(+Points:list(point2_d), -Result:list(point2_d))\n", 0);
-}
-void rosetta_prolog_161(rosetta_lisp::Call& c) {
-    for (int pass = 1; pass < 2; ++pass) {
-        const bool strict = pass == 0; (void)strict;
-            {
-                const std::size_t n = c.args.size() - 0;
-                if (c.args.size() >= 0 && n >= 1 && n <= 1) {
-                    if (n == 1) {
-                        rosetta_lisp::converting() = "argument 'Polygon'";
-                        rosetta_lisp::Param<const std::vector<datamunge::geometry::Point2D> &> p0(c.args[0]);
-                        rosetta_lisp::converting() = nullptr;
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::geometry::triangulate_polygon(p0.get()); }, -1, rosetta_lisp::Return::automatic);
-                        return;
-                    }
-                }
-            }
-    }
-    rosetta_lisp::no_overload(c, "triangulate_polygon(...)", "    triangulate_polygon(+Polygon:list(point2_d), -Result:list(triangle))\n", 0);
-}
-void rosetta_prolog_244(rosetta_lisp::Call& c) {
-    for (int pass = 1; pass < 2; ++pass) {
-        const bool strict = pass == 0; (void)strict;
-            {
-                const std::size_t n = c.args.size() - 0;
-                if (c.args.size() >= 0 && n >= 1 && n <= 1) {
-                    if (n == 1) {
-                        rosetta_lisp::converting() = "argument 'Seed'";
+                        rosetta_lisp::converting() = "argument 'N'";
                         rosetta_lisp::Param<unsigned long> p0(c.args[0]);
                         rosetta_lisp::converting() = nullptr;
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::prolog_bindings::set_seed(p0.get()); }, -1, rosetta_lisp::Return::automatic);
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::graphics::viridis_colors(p0.get()); }, -1, rosetta_lisp::Return::automatic);
                         return;
                     }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "set_seed(...)", "    set_seed(+Seed:integer)\n", 0);
+    rosetta_lisp::no_overload(c, "viridis_colors(...)", "    viridis_colors(+N:integer, -Result:list(rgb))\n", 0);
 }
-void rosetta_prolog_258(rosetta_lisp::Call& c) {
+void rosetta_prolog_74(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 0;
+                if (c.args.size() >= 0 && n >= 2 && n <= 2) {
+                    if (n == 2) {
+                        rosetta_lisp::converting() = "argument 'Img'";
+                        rosetta_lisp::Param<const datamunge::image::Image &> p0(c.args[0]);
+                        rosetta_lisp::converting() = "argument 'Sigma'";
+                        rosetta_lisp::Param<double> p1(c.args[1]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::cv::detail::structure_tensor(p0.get(), p1.get()); }, -1, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "structure_tensor(...)", "    structure_tensor(+Img:image, +Sigma:float, -Result:structure_tensor_field)\n", 0);
+}
+void rosetta_prolog_183(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 0;
+                if (c.args.size() >= 0 && n >= 2 && n <= 2) {
+                    if (n == 2) {
+                        rosetta_lisp::converting() = "argument 'Img'";
+                        rosetta_lisp::Param<const datamunge::image::Image &> p0(c.args[0]);
+                        rosetta_lisp::converting() = "argument 'Path'";
+                        rosetta_lisp::Param<const std::__cxx11::basic_string<char> &> p1(c.args[1]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::image::write_pgm(p0.get(), p1.get()); }, -1, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "write_pgm(...)", "    write_pgm(+Img:image, +Path:string)\n", 0);
+}
+void rosetta_prolog_236(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 0;
+                if (c.args.size() >= 0 && n >= 1 && n <= 1) {
+                    if (n == 1) {
+                        rosetta_lisp::converting() = "argument 'Values'";
+                        rosetta_lisp::Param<const std::pair<double, double> &> p0(c.args[0]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::sum_dpair(p0.get()); }, -1, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "sum_dpair(...)", "    sum_dpair(+Values:pair(float, float), -Result:float)\n", 0);
+}
+void rosetta_prolog_249(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
                 const std::size_t n = c.args.size() - 0;
                 if (c.args.size() >= 0 && n >= 0 && n <= 0) {
                     if (n == 0) {
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::data::mtcars(); }, -1, rosetta_lisp::Return::automatic);
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::data::iris(); }, -1, rosetta_lisp::Return::automatic);
                         return;
                     }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "mtcars(...)", "    mtcars(-Result:optional(data_frame))\n", 0);
+    rosetta_lisp::no_overload(c, "iris(...)", "    iris(-Result:optional(data_frame))\n", 0);
 }
-void rosetta_prolog_265(rosetta_lisp::Call& c) {
+void rosetta_prolog_260(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
                 const std::size_t n = c.args.size() - 0;
-                if (c.args.size() >= 0 && n >= 1 && n <= 1) {
-                    if (n == 1) {
-                        rosetta_lisp::converting() = "argument 'Name'";
-                        rosetta_lisp::Param<const std::__cxx11::basic_string<char> &> p0(c.args[0]);
-                        rosetta_lisp::converting() = nullptr;
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::data::load(p0.get()); }, -1, rosetta_lisp::Return::automatic);
+                if (c.args.size() >= 0 && n >= 0 && n <= 0) {
+                    if (n == 0) {
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::data::breast_cancer(); }, -1, rosetta_lisp::Return::automatic);
                         return;
                     }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "load(...)", "    load(+Name:string, -Result:optional(data_frame))\n", 0);
+    rosetta_lisp::no_overload(c, "breast_cancer(...)", "    breast_cancer(-Result:optional(data_frame))\n", 0);
 }
-void rosetta_prolog_545(rosetta_lisp::Call& c) {
+void rosetta_prolog_561(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2127,7 +2170,7 @@ void rosetta_prolog_545(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "create(...)", "    create(-Result:r_plot)\n", 0);
 }
-void rosetta_prolog_546(rosetta_lisp::Call& c) {
+void rosetta_prolog_562(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2148,7 +2191,7 @@ void rosetta_prolog_546(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "size(...)", "    size(+Object, +Width:integer, +Height:integer, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_547(rosetta_lisp::Call& c) {
+void rosetta_prolog_563(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2167,7 +2210,7 @@ void rosetta_prolog_547(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "dpi(...)", "    dpi(+Object, +Value:float, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_548(rosetta_lisp::Call& c) {
+void rosetta_prolog_564(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2186,7 +2229,7 @@ void rosetta_prolog_548(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "title(...)", "    title(+Object, +Value:string, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_549(rosetta_lisp::Call& c) {
+void rosetta_prolog_565(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2205,7 +2248,7 @@ void rosetta_prolog_549(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "subtitle(...)", "    subtitle(+Object, +Value:string, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_550(rosetta_lisp::Call& c) {
+void rosetta_prolog_566(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2224,7 +2267,7 @@ void rosetta_prolog_550(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "x_label(...)", "    x_label(+Object, +Value:string, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_551(rosetta_lisp::Call& c) {
+void rosetta_prolog_567(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2243,7 +2286,7 @@ void rosetta_prolog_551(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "y_label(...)", "    y_label(+Object, +Value:string, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_552(rosetta_lisp::Call& c) {
+void rosetta_prolog_568(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2262,7 +2305,7 @@ void rosetta_prolog_552(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "xlab(...)", "    xlab(+Object, +Value:string, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_553(rosetta_lisp::Call& c) {
+void rosetta_prolog_569(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2281,7 +2324,7 @@ void rosetta_prolog_553(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ylab(...)", "    ylab(+Object, +Value:string, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_554(rosetta_lisp::Call& c) {
+void rosetta_prolog_570(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2300,7 +2343,7 @@ void rosetta_prolog_554(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_title(...)", "    set_title(+Object, +Value:string, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_555(rosetta_lisp::Call& c) {
+void rosetta_prolog_571(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2319,7 +2362,7 @@ void rosetta_prolog_555(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_subtitle(...)", "    set_subtitle(+Object, +Value:string, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_556(rosetta_lisp::Call& c) {
+void rosetta_prolog_572(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2338,7 +2381,7 @@ void rosetta_prolog_556(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_xlab(...)", "    set_xlab(+Object, +Value:string, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_557(rosetta_lisp::Call& c) {
+void rosetta_prolog_573(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2357,7 +2400,7 @@ void rosetta_prolog_557(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_ylab(...)", "    set_ylab(+Object, +Value:string, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_558(rosetta_lisp::Call& c) {
+void rosetta_prolog_574(rosetta_lisp::Call& c) {
     for (int pass = 0; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2408,7 +2451,7 @@ void rosetta_prolog_558(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_col(...)", "    set_col(+Object, +Color:rgb, -Result:r_plot)\n    set_col(+Object, +Color:string, -Result:r_plot)\n    set_col(+Object, +Color:optional(string), -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_559(rosetta_lisp::Call& c) {
+void rosetta_prolog_575(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2427,7 +2470,7 @@ void rosetta_prolog_559(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "background(...)", "    background(+Object, +Color:rgb, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_560(rosetta_lisp::Call& c) {
+void rosetta_prolog_576(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2446,7 +2489,7 @@ void rosetta_prolog_560(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "axis_color(...)", "    axis_color(+Object, +Color:rgb, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_561(rosetta_lisp::Call& c) {
+void rosetta_prolog_577(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2465,7 +2508,7 @@ void rosetta_prolog_561(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "grid_color(...)", "    grid_color(+Object, +Color:rgb, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_562(rosetta_lisp::Call& c) {
+void rosetta_prolog_578(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2488,7 +2531,7 @@ void rosetta_prolog_562(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "show_grid(...)", "    show_grid(+Object, +Enabled:boolean = true, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_563(rosetta_lisp::Call& c) {
+void rosetta_prolog_579(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2509,7 +2552,26 @@ void rosetta_prolog_563(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "x_limits(...)", "    x_limits(+Object, +MinX:float, +MaxX:float, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_564(rosetta_lisp::Call& c) {
+void rosetta_prolog_580(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 1;
+                if (c.args.size() >= 1 && n >= 1 && n <= 1) {
+                    auto* native = rosetta_lisp::native<datamunge::graphics::RPlot>(c.args[0]);
+                    if (n == 1) {
+                        rosetta_lisp::converting() = "argument 'Ratio'";
+                        rosetta_lisp::Param<double> p0(c.args[1]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return native->aspect(p0.get()); }, 0, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "aspect(...)", "    aspect(+Object, +Ratio:float, -Result:r_plot)\n", 1);
+}
+void rosetta_prolog_581(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2530,7 +2592,7 @@ void rosetta_prolog_564(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "y_limits(...)", "    y_limits(+Object, +MinY:float, +MaxY:float, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_565(rosetta_lisp::Call& c) {
+void rosetta_prolog_582(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2551,7 +2613,7 @@ void rosetta_prolog_565(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "xlim(...)", "    xlim(+Object, +MinX:float, +MaxX:float, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_566(rosetta_lisp::Call& c) {
+void rosetta_prolog_583(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2572,7 +2634,7 @@ void rosetta_prolog_566(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ylim(...)", "    ylim(+Object, +MinY:float, +MaxY:float, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_567(rosetta_lisp::Call& c) {
+void rosetta_prolog_584(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2595,7 +2657,7 @@ void rosetta_prolog_567(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "hide_axes(...)", "    hide_axes(+Object, +Enabled:boolean = true, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_568(rosetta_lisp::Call& c) {
+void rosetta_prolog_585(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2614,7 +2676,7 @@ void rosetta_prolog_568(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "x_tick_labels(...)", "    x_tick_labels(+Object, +Labels:list(string), -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_569(rosetta_lisp::Call& c) {
+void rosetta_prolog_586(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2635,7 +2697,7 @@ void rosetta_prolog_569(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "x_ticks(...)", "    x_ticks(+Object, +Positions:list(float), +Labels:list(string), -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_570(rosetta_lisp::Call& c) {
+void rosetta_prolog_587(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2654,7 +2716,7 @@ void rosetta_prolog_570(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "y_tick_labels(...)", "    y_tick_labels(+Object, +Labels:list(string), -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_571(rosetta_lisp::Call& c) {
+void rosetta_prolog_588(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2675,7 +2737,7 @@ void rosetta_prolog_571(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "y_ticks(...)", "    y_ticks(+Object, +Positions:list(float), +Labels:list(string), -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_572(rosetta_lisp::Call& c) {
+void rosetta_prolog_589(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2700,7 +2762,7 @@ void rosetta_prolog_572(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "margins(...)", "    margins(+Object, +Left:float, +Right:float, +Top:float, +Bottom:float, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_573(rosetta_lisp::Call& c) {
+void rosetta_prolog_590(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2719,7 +2781,7 @@ void rosetta_prolog_573(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "tick_font_size(...)", "    tick_font_size(+Object, +Pixels:float, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_574(rosetta_lisp::Call& c) {
+void rosetta_prolog_591(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2742,7 +2804,7 @@ void rosetta_prolog_574(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "pretty_ticks(...)", "    pretty_ticks(+Object, +Enabled:boolean = true, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_575(rosetta_lisp::Call& c) {
+void rosetta_prolog_592(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2801,7 +2863,7 @@ void rosetta_prolog_575(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "plot(...)", "    plot(+X:list(float), +Y:list(float), +Type:string = \"p\", +Label:string = \"\", +Color:rgb = C++ default, -Result:r_plot)\n", 0);
 }
-void rosetta_prolog_576(rosetta_lisp::Call& c) {
+void rosetta_prolog_593(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2852,7 +2914,7 @@ void rosetta_prolog_576(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "hist(...)", "    hist(+Data:list(float), +Bins:integer = 10, +Label:string = \"\", +Color:rgb = C++ default, -Result:r_plot)\n", 0);
 }
-void rosetta_prolog_577(rosetta_lisp::Call& c) {
+void rosetta_prolog_594(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2903,7 +2965,7 @@ void rosetta_prolog_577(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "barplot(...)", "    barplot(+Heights:list(float), +Names:list(string) = C++ default, +Label:string = \"\", +Color:rgb = C++ default, -Result:r_plot)\n", 0);
 }
-void rosetta_prolog_578(rosetta_lisp::Call& c) {
+void rosetta_prolog_595(rosetta_lisp::Call& c) {
     for (int pass = 0; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2963,7 +3025,7 @@ void rosetta_prolog_578(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "boxplot(...)", "    boxplot(+Groups:list(list(float)), +Names:list(string) = C++ default, +Color:rgb = C++ default, -Result:r_plot)\n    boxplot(+Groups:list(list(float)), +Names:list(string), +Colors:list(rgb), -Result:r_plot)\n", 0);
 }
-void rosetta_prolog_579(rosetta_lisp::Call& c) {
+void rosetta_prolog_596(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3001,7 +3063,7 @@ void rosetta_prolog_579(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "pie(...)", "    pie(+Values:list(float), +Names:list(string) = C++ default, +Colors:list(rgb) = C++ default, -Result:r_plot)\n", 0);
 }
-void rosetta_prolog_580(rosetta_lisp::Call& c) {
+void rosetta_prolog_597(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3068,7 +3130,7 @@ void rosetta_prolog_580(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "curve(...)", "    curve(+F:callback, +From:float, +To:float, +N:integer = 101, +Label:string = \"\", +Color:rgb = C++ default, -Result:r_plot)\n", 0);
 }
-void rosetta_prolog_581(rosetta_lisp::Call& c) {
+void rosetta_prolog_598(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3106,7 +3168,7 @@ void rosetta_prolog_581(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "qqnorm(...)", "    qqnorm(+Data:list(float), +Label:string = \"sample\", +Color:rgb = C++ default, -Result:r_plot)\n", 0);
 }
-void rosetta_prolog_582(rosetta_lisp::Call& c) {
+void rosetta_prolog_599(rosetta_lisp::Call& c) {
     for (int pass = 0; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3228,7 +3290,7 @@ void rosetta_prolog_582(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "points(...)", "    points(+Object, +X:list(float), +Y:list(float), +Label:string = \"\", +Color:rgb = C++ default, +MarkerSize:float = 4.0, -Result:r_plot)\n    points(+Object, +X:list(float), +Y:list(float), +Color:rgb, +MarkerSize:float = 4.0, -Result:r_plot)\n    points(+Object, +X:list(float), +Y:list(float), +Label:optional(string), -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_583(rosetta_lisp::Call& c) {
+void rosetta_prolog_600(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3264,7 +3326,7 @@ void rosetta_prolog_583(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "points_colored(...)", "    points_colored(+Object, +X:list(float), +Y:list(float), +Colors:list(rgb), +MarkerSize:float = 4.0, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_584(rosetta_lisp::Call& c) {
+void rosetta_prolog_601(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3324,7 +3386,7 @@ void rosetta_prolog_584(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "line(...)", "    line(+Object, +X:list(float), +Y:list(float), +Label:string = \"\", +Color:rgb = C++ default, +StrokeWidth:float = 2.0, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_585(rosetta_lisp::Call& c) {
+void rosetta_prolog_602(rosetta_lisp::Call& c) {
     for (int pass = 0; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3446,7 +3508,26 @@ void rosetta_prolog_585(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "lines(...)", "    lines(+Object, +X:list(float), +Y:list(float), +Label:string = \"\", +Color:rgb = C++ default, +StrokeWidth:float = 2.0, -Result:r_plot)\n    lines(+Object, +X:list(float), +Y:list(float), +Color:rgb, +StrokeWidth:float = 2.0, -Result:r_plot)\n    lines(+Object, +X:list(float), +Y:list(float), +Label:optional(string), -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_586(rosetta_lisp::Call& c) {
+void rosetta_prolog_603(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 1;
+                if (c.args.size() >= 1 && n >= 1 && n <= 1) {
+                    auto* native = rosetta_lisp::native<datamunge::graphics::RPlot>(c.args[0]);
+                    if (n == 1) {
+                        rosetta_lisp::converting() = "argument 'Shape'";
+                        rosetta_lisp::Param<datamunge::graphics::MarkerShape> p0(c.args[1]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return native->marker(p0.get()); }, 0, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "marker(...)", "    marker(+Object, +Shape:marker_shape, -Result:r_plot)\n", 1);
+}
+void rosetta_prolog_604(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3506,7 +3587,7 @@ void rosetta_prolog_586(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "bars(...)", "    bars(+Object, +X:list(float), +Y:list(float), +Label:string = \"\", +Color:rgb = C++ default, +BarWidth:float = 0.8, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_587(rosetta_lisp::Call& c) {
+void rosetta_prolog_605(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3598,7 +3679,7 @@ void rosetta_prolog_587(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "box(...)", "    box(+Object, +Position:float, +WhiskerLo:float, +Q1:float, +Median:float, +Q3:float, +WhiskerHi:float, +Outliers:list(float) = C++ default, +Color:rgb = C++ default, +Width:float = 0.6, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_588(rosetta_lisp::Call& c) {
+void rosetta_prolog_606(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3643,7 +3724,7 @@ void rosetta_prolog_588(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "abline(...)", "    abline(+Object, +Intercept:float, +Slope:float, +Color:rgb = C++ default, +StrokeWidth:float = 1.0, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_589(rosetta_lisp::Call& c) {
+void rosetta_prolog_607(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3682,7 +3763,7 @@ void rosetta_prolog_589(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "abline_h(...)", "    abline_h(+Object, +YValue:float, +Color:rgb = C++ default, +StrokeWidth:float = 1.0, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_590(rosetta_lisp::Call& c) {
+void rosetta_prolog_608(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3721,7 +3802,7 @@ void rosetta_prolog_590(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "abline_v(...)", "    abline_v(+Object, +XValue:float, +Color:rgb = C++ default, +StrokeWidth:float = 1.0, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_591(rosetta_lisp::Call& c) {
+void rosetta_prolog_609(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3760,7 +3841,7 @@ void rosetta_prolog_591(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "qqline(...)", "    qqline(+Object, +Data:list(float), +Color:rgb = C++ default, +StrokeWidth:float = 1.5, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_592(rosetta_lisp::Call& c) {
+void rosetta_prolog_610(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3781,12 +3862,12 @@ void rosetta_prolog_592(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "legend(...)", "    legend(+Object, +Labels:list(string), +Colors:list(rgb), -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_593(rosetta_lisp::Call& c) {
+void rosetta_prolog_611(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
                 const std::size_t n = c.args.size() - 1;
-                if (c.args.size() >= 1 && n >= 3 && n <= 5) {
+                if (c.args.size() >= 1 && n >= 3 && n <= 6) {
                     auto* native = rosetta_lisp::native<datamunge::graphics::RPlot>(c.args[0]);
                     if (n == 3) {
                         rosetta_lisp::converting() = "argument 'X'";
@@ -3827,12 +3908,29 @@ void rosetta_prolog_593(rosetta_lisp::Call& c) {
                         rosetta_lisp::call(c, [&]() -> decltype(auto) { return native->text(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, 0, rosetta_lisp::Return::automatic);
                         return;
                     }
+                    if (n == 6) {
+                        rosetta_lisp::converting() = "argument 'X'";
+                        rosetta_lisp::Param<double> p0(c.args[1]);
+                        rosetta_lisp::converting() = "argument 'Y'";
+                        rosetta_lisp::Param<double> p1(c.args[2]);
+                        rosetta_lisp::converting() = "argument 'Label'";
+                        rosetta_lisp::Param<std::__cxx11::basic_string<char>> p2(c.args[3]);
+                        rosetta_lisp::converting() = "argument 'Color'";
+                        rosetta_lisp::Param<datamunge::graphics::RGB> p3(c.args[4]);
+                        rosetta_lisp::converting() = "argument 'FontSize'";
+                        rosetta_lisp::Param<double> p4(c.args[5]);
+                        rosetta_lisp::converting() = "argument 'Hjust'";
+                        rosetta_lisp::Param<double> p5(c.args[6]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return native->text(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, 0, rosetta_lisp::Return::automatic);
+                        return;
+                    }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "text(...)", "    text(+Object, +X:float, +Y:float, +Label:string, +Color:rgb = C++ default, +FontSize:float = 14.0, -Result:r_plot)\n", 1);
+    rosetta_lisp::no_overload(c, "text(...)", "    text(+Object, +X:float, +Y:float, +Label:string, +Color:rgb = C++ default, +FontSize:float = 14.0, +Hjust:float = 0.5, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_594(rosetta_lisp::Call& c) {
+void rosetta_prolog_612(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3877,7 +3975,7 @@ void rosetta_prolog_594(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "polygon(...)", "    polygon(+Object, +X:list(float), +Y:list(float), +Color:rgb = C++ default, +Filled:boolean = true, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_595(rosetta_lisp::Call& c) {
+void rosetta_prolog_613(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3945,7 +4043,7 @@ void rosetta_prolog_595(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "image(...)", "    image(+Object, +X:list(float), +Y:list(float), +Z:list(list(float)), +Palette:list(rgb) = C++ default, +ZMin:float = C++ default, +ZMax:float = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_596(rosetta_lisp::Call& c) {
+void rosetta_prolog_614(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4002,7 +4100,7 @@ void rosetta_prolog_596(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "segments(...)", "    segments(+Object, +X0:list(float), +Y0:list(float), +X1:list(float), +Y1:list(float), +Color:rgb = C++ default, +StrokeWidth:float = 1.0, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_597(rosetta_lisp::Call& c) {
+void rosetta_prolog_615(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4062,7 +4160,7 @@ void rosetta_prolog_597(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "steps(...)", "    steps(+Object, +X:list(float), +Y:list(float), +Label:string = \"\", +Color:rgb = C++ default, +StrokeWidth:float = 2.0, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_598(rosetta_lisp::Call& c) {
+void rosetta_prolog_616(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4122,7 +4220,7 @@ void rosetta_prolog_598(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "stems(...)", "    stems(+Object, +X:list(float), +Y:list(float), +Baseline:float = 0.0, +Color:rgb = C++ default, +StrokeWidth:float = 2.0, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_599(rosetta_lisp::Call& c) {
+void rosetta_prolog_617(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4182,7 +4280,7 @@ void rosetta_prolog_599(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "lollipop(...)", "    lollipop(+Object, +X:list(float), +Y:list(float), +Baseline:float = 0.0, +Color:rgb = C++ default, +MarkerSize:float = 4.0, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_600(rosetta_lisp::Call& c) {
+void rosetta_prolog_618(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4227,7 +4325,7 @@ void rosetta_prolog_600(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "area(...)", "    area(+Object, +X:list(float), +Y:list(float), +Baseline:float = 0.0, +Color:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_601(rosetta_lisp::Call& c) {
+void rosetta_prolog_619(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4263,7 +4361,7 @@ void rosetta_prolog_601(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ribbon(...)", "    ribbon(+Object, +X:list(float), +Lower:list(float), +Upper:list(float), +Color:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_602(rosetta_lisp::Call& c) {
+void rosetta_prolog_620(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4331,7 +4429,7 @@ void rosetta_prolog_602(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "error_bars(...)", "    error_bars(+Object, +X:list(float), +Lower:list(float), +Upper:list(float), +CapWidth:float = 0.12, +Color:rgb = C++ default, +StrokeWidth:float = 2.0, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_603(rosetta_lisp::Call& c) {
+void rosetta_prolog_621(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4388,7 +4486,7 @@ void rosetta_prolog_603(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "rectangles(...)", "    rectangles(+Object, +Left:list(float), +Bottom:list(float), +Right:list(float), +Top:list(float), +Label:string = \"\", +Color:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_604(rosetta_lisp::Call& c) {
+void rosetta_prolog_622(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4448,7 +4546,7 @@ void rosetta_prolog_604(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "horizontal_bars(...)", "    horizontal_bars(+Object, +Positions:list(float), +Values:list(float), +Label:string = \"\", +Color:rgb = C++ default, +BarHeight:float = 0.8, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_605(rosetta_lisp::Call& c) {
+void rosetta_prolog_623(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4508,7 +4606,7 @@ void rosetta_prolog_605(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "grouped_bars(...)", "    grouped_bars(+Object, +X:list(float), +Values:list(list(float)), +Labels:list(string) = C++ default, +Colors:list(rgb) = C++ default, +GroupWidth:float = 0.8, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_606(rosetta_lisp::Call& c) {
+void rosetta_prolog_624(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4568,7 +4666,7 @@ void rosetta_prolog_606(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "stacked_bars(...)", "    stacked_bars(+Object, +X:list(float), +Values:list(list(float)), +Labels:list(string) = C++ default, +Colors:list(rgb) = C++ default, +BarWidth:float = 0.8, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_607(rosetta_lisp::Call& c) {
+void rosetta_prolog_625(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4628,7 +4726,7 @@ void rosetta_prolog_607(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "waterfall(...)", "    waterfall(+Object, +X:list(float), +Changes:list(float), +BarWidth:float = 0.8, +Increase:rgb = C++ default, +Decrease:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_608(rosetta_lisp::Call& c) {
+void rosetta_prolog_626(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4680,7 +4778,7 @@ void rosetta_prolog_608(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ecdf(...)", "    ecdf(+Object, +Sample:list(float), +Label:string = \"\", +Color:rgb = C++ default, +StrokeWidth:float = 2.0, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_609(rosetta_lisp::Call& c) {
+void rosetta_prolog_627(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4732,7 +4830,7 @@ void rosetta_prolog_609(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "rug(...)", "    rug(+Object, +X:list(float), +Bottom:float = 0.0, +Top:float = 0.05, +Color:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_610(rosetta_lisp::Call& c) {
+void rosetta_prolog_628(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4771,7 +4869,7 @@ void rosetta_prolog_610(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "density(...)", "    density(+Object, +Sample:list(float), +Label:string = \"\", +Color:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_611(rosetta_lisp::Call& c) {
+void rosetta_prolog_629(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4816,7 +4914,7 @@ void rosetta_prolog_611(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "violin(...)", "    violin(+Object, +Position:float, +Sample:list(float), +Width:float = 0.8, +Color:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_612(rosetta_lisp::Call& c) {
+void rosetta_prolog_630(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4867,7 +4965,7 @@ void rosetta_prolog_612(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "bubbles(...)", "    bubbles(+Object, +X:list(float), +Y:list(float), +Radii:list(float), +Label:string = \"\", +Color:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_613(rosetta_lisp::Call& c) {
+void rosetta_prolog_631(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4943,7 +5041,7 @@ void rosetta_prolog_613(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "arrows(...)", "    arrows(+Object, +X:list(float), +Y:list(float), +Dx:list(float), +Dy:list(float), +HeadFraction:float = 0.22, +Color:rgb = C++ default, +StrokeWidth:float = 2.0, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_614(rosetta_lisp::Call& c) {
+void rosetta_prolog_632(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5000,7 +5098,7 @@ void rosetta_prolog_614(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "contour(...)", "    contour(+Object, +X:list(float), +Y:list(float), +Z:list(list(float)), +Level:float, +Color:rgb = C++ default, +StrokeWidth:float = 2.0, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_615(rosetta_lisp::Call& c) {
+void rosetta_prolog_633(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5084,7 +5182,7 @@ void rosetta_prolog_615(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "candlesticks(...)", "    candlesticks(+Object, +X:list(float), +Open:list(float), +High:list(float), +Low:list(float), +Close:list(float), +Width:float = 0.6, +Rising:rgb = C++ default, +Falling:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_616(rosetta_lisp::Call& c) {
+void rosetta_prolog_634(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5168,7 +5266,7 @@ void rosetta_prolog_616(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ohlc(...)", "    ohlc(+Object, +X:list(float), +Open:list(float), +High:list(float), +Low:list(float), +Close:list(float), +Width:float = 0.6, +Rising:rgb = C++ default, +Falling:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_617(rosetta_lisp::Call& c) {
+void rosetta_prolog_635(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5219,7 +5317,7 @@ void rosetta_prolog_617(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "dumbbell(...)", "    dumbbell(+Object, +Positions:list(float), +Start:list(float), +End:list(float), +First:rgb = C++ default, +Second:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_618(rosetta_lisp::Call& c) {
+void rosetta_prolog_636(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5258,7 +5356,7 @@ void rosetta_prolog_618(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "dot_stack(...)", "    dot_stack(+Object, +Sample:list(float), +Color:rgb = C++ default, +MarkerSize:float = 4.0, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_619(rosetta_lisp::Call& c) {
+void rosetta_prolog_637(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5326,7 +5424,7 @@ void rosetta_prolog_619(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "population_pyramid(...)", "    population_pyramid(+Object, +Positions:list(float), +Left:list(float), +Right:list(float), +LeftLabel:string = \"\", +RightLabel:string = \"\", +BarHeight:float = 0.8, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_620(rosetta_lisp::Call& c) {
+void rosetta_prolog_638(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5365,7 +5463,7 @@ void rosetta_prolog_620(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "frequency_polygon(...)", "    frequency_polygon(+Object, +Sample:list(float), +Bins:integer = 10, +Color:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_621(rosetta_lisp::Call& c) {
+void rosetta_prolog_639(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5397,7 +5495,7 @@ void rosetta_prolog_621(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "qqplot(...)", "    qqplot(+Object, +X:list(float), +Y:list(float), +Color:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_622(rosetta_lisp::Call& c) {
+void rosetta_prolog_640(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5429,7 +5527,7 @@ void rosetta_prolog_622(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "bland_altman(...)", "    bland_altman(+Object, +First:list(float), +Second:list(float), +Color:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_623(rosetta_lisp::Call& c) {
+void rosetta_prolog_641(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5474,7 +5572,7 @@ void rosetta_prolog_623(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "autocorrelation(...)", "    autocorrelation(+Object, +Sample:list(float), +MaxLag:integer, +Partial:boolean = false, +Color:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_624(rosetta_lisp::Call& c) {
+void rosetta_prolog_642(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5514,7 +5612,7 @@ void rosetta_prolog_624(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "forest(...)", "    forest(+Object, +Positions:list(float), +Estimate:list(float), +Lower:list(float), +Upper:list(float), +Color:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_625(rosetta_lisp::Call& c) {
+void rosetta_prolog_643(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5553,7 +5651,7 @@ void rosetta_prolog_625(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "pareto(...)", "    pareto(+Object, +Counts:list(float), +Labels:list(string) = C++ default, +Color:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_626(rosetta_lisp::Call& c) {
+void rosetta_prolog_644(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5585,7 +5683,7 @@ void rosetta_prolog_626(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "stacked_area(...)", "    stacked_area(+Object, +X:list(float), +Values:list(list(float)), +Colors:list(rgb) = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_627(rosetta_lisp::Call& c) {
+void rosetta_prolog_645(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5624,7 +5722,7 @@ void rosetta_prolog_627(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "parallel_coordinates(...)", "    parallel_coordinates(+Object, +Rows:list(list(float)), +Labels:list(string) = C++ default, +Color:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_628(rosetta_lisp::Call& c) {
+void rosetta_prolog_646(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5663,7 +5761,7 @@ void rosetta_prolog_628(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ternary(...)", "    ternary(+Object, +Values:list(list(float)), +Labels:list(string) = C++ default, +Color:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_629(rosetta_lisp::Call& c) {
+void rosetta_prolog_647(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5699,7 +5797,7 @@ void rosetta_prolog_629(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "wireframe(...)", "    wireframe(+Object, +X:list(float), +Y:list(float), +Z:list(list(float)), +Color:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_630(rosetta_lisp::Call& c) {
+void rosetta_prolog_648(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5738,7 +5836,7 @@ void rosetta_prolog_630(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "treemap(...)", "    treemap(+Object, +Weights:list(float), +Labels:list(string) = C++ default, +Colors:list(rgb) = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_631(rosetta_lisp::Call& c) {
+void rosetta_prolog_649(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5774,7 +5872,7 @@ void rosetta_prolog_631(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "arc_diagram(...)", "    arc_diagram(+Object, +Positions:list(float), +From:list(integer), +To:list(integer), +Color:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_632(rosetta_lisp::Call& c) {
+void rosetta_prolog_650(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5810,7 +5908,7 @@ void rosetta_prolog_632(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "choropleth(...)", "    choropleth(+Object, +X:list(list(float)), +Y:list(list(float)), +Values:list(float), +Palette:list(rgb) = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_633(rosetta_lisp::Call& c) {
+void rosetta_prolog_651(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5849,7 +5947,7 @@ void rosetta_prolog_633(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "radar(...)", "    radar(+Object, +Values:list(float), +Labels:list(string) = C++ default, +Color:rgb = C++ default, -Result:r_plot)\n", 1);
 }
-void rosetta_prolog_634(rosetta_lisp::Call& c) {
+void rosetta_prolog_652(rosetta_lisp::Call& c) {
     const unsigned long long subclass = c.args.empty() || c.args[0].kind != rosetta_lisp::tag_int ? 0 : static_cast<unsigned long long>(c.args[0].integer);
     (void)subclass;
     for (int pass = 0; pass < 2; ++pass) {

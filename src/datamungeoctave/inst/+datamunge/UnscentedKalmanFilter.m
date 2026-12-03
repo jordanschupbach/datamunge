@@ -39,7 +39,7 @@ classdef UnscentedKalmanFilter < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 836, false, varargin{:});
+      __datamunge__(-2, obj, 1111, false, varargin{:});
     end
     function predict (obj)
       % predict  C++ datamunge::filter::UnscentedKalmanFilter::predict.
@@ -47,7 +47,7 @@ classdef UnscentedKalmanFilter < datamunge.NativeObject
       %   obj.predict ()
       %
       %   C++: void datamunge::filter::UnscentedKalmanFilter::predict()
-      __datamunge__(831, obj);
+      __datamunge__(1106, obj);
     end
     function update (obj, z)
       % update  C++ datamunge::filter::UnscentedKalmanFilter::update.
@@ -58,7 +58,7 @@ classdef UnscentedKalmanFilter < datamunge.NativeObject
       %     z  double vector
       %
       %   C++: void datamunge::filter::UnscentedKalmanFilter::update(const std::vector<double> & z)
-      __datamunge__(832, obj, z);
+      __datamunge__(1107, obj, z);
     end
     function r = state (obj)
       % state  C++ datamunge::filter::UnscentedKalmanFilter::state.
@@ -69,7 +69,7 @@ classdef UnscentedKalmanFilter < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::filter::UnscentedKalmanFilter::state() const
-      r = __datamunge__(833, obj);
+      r = __datamunge__(1108, obj);
     end
     function r = covariance (obj)
       % covariance  C++ datamunge::filter::UnscentedKalmanFilter::covariance.
@@ -80,7 +80,7 @@ classdef UnscentedKalmanFilter < datamunge.NativeObject
       %     r  double matrix (rows)
       %
       %   C++: std::vector<std::vector<double>> datamunge::filter::UnscentedKalmanFilter::covariance() const
-      r = __datamunge__(834, obj);
+      r = __datamunge__(1109, obj);
     end
     function r = filter (obj, measurements)
       % filter  C++ datamunge::filter::UnscentedKalmanFilter::filter.
@@ -94,7 +94,7 @@ classdef UnscentedKalmanFilter < datamunge.NativeObject
       %     r  cell array of datamunge.KalmanState
       %
       %   C++: std::vector<KalmanState> datamunge::filter::UnscentedKalmanFilter::filter(const std::vector<std::vector<double>> & measurements)
-      r = __datamunge__(835, obj, measurements);
+      r = __datamunge__(1110, obj, measurements);
     end
   end
 end

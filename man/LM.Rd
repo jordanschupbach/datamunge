@@ -36,8 +36,8 @@ SWIG-friendly facade for datamunge::stats::LM — R-\code{lm()}-style linear mod
 \item \verb{$sigma()} -> \code{numeric}
 \item \verb{$f_statistic()} -> \code{numeric}
 \item \verb{$f_p_value()} -> \code{numeric}
-\item \verb{$confidence_interval_lower(level = 0.94999999999999996)} -> \verb{numeric vector}
-\item \verb{$confidence_interval_upper(level = 0.94999999999999996)} -> \verb{numeric vector}
+\item \verb{$confidence_interval_lower(level = 0.95)} -> \verb{numeric vector}
+\item \verb{$confidence_interval_upper(level = 0.95)} -> \verb{numeric vector}
 \item \verb{$leverage()} -> \verb{numeric vector}
 \item \verb{$standardized_residuals()} -> \verb{numeric vector}
 \item \verb{$studentized_residuals()} -> \verb{numeric vector}
@@ -45,7 +45,7 @@ SWIG-friendly facade for datamunge::stats::LM — R-\code{lm()}-style linear mod
 \item \verb{$summary()} -> \code{character}
 \item \verb{$print_summary()}
 \item \verb{$predict(newdata)} -> \verb{numeric vector}
-\item \verb{$predict_frame(newdata, interval_kind = "none", level = 0.94999999999999996)} -> \verb{DataFrame or NULL}
+\item \verb{$predict_frame(newdata, interval_kind = "none", level = 0.95)} -> \verb{DataFrame or NULL}
 \itemize{
 \item \code{interval_kind}: One of "none", "confidence", "prediction". Returned DataFrame has a "fit" column,
 plus "se_fit"/"lwr"/"upr" when an interval is requested.
@@ -58,6 +58,18 @@ term/df/sum_sq/mean_sq/f_value/p_value.
 \item \verb{$plot_normal_qq()} -> \code{RPlot}
 \item \verb{$plot_scale_location()} -> \code{RPlot}
 \item \verb{$plot_residuals_vs_leverage()} -> \code{RPlot}
+\item \verb{$plot_residuals()} -> \code{RPlot}
+
+The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+\itemize{
+\item Returns: The plot.
+}
+\item \verb{$plot_diagnostics()} -> \code{RLayout}
+
+The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+\itemize{
+\item Returns: The layout of the standard figures.
+}
 \item \verb{$save_diagnostic_plots(path_prefix)}
 
 Saves all four diagnostic plots as "<path_prefix>_\if{html}{\out{<name>}}.svg".

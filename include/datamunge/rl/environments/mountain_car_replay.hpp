@@ -20,7 +20,8 @@ namespace datamunge::rl::environments {
 /// The car moves over a sinusoidal hill and aligns with the local slope.
 /// Uses one frame per recorded position, including the reset position if
 /// supplied. The caller owns the trajectory and no simulation state changes.
-/// Requires ffmpeg with libx264 on PATH.
+/// MP4 output needs ffmpeg with libx264 on PATH; a .png/.apng destination uses the
+/// built-in animated PNG encoder instead (see cad::VideoWriter).
 /// @param positions Nonempty chronological finite position observations in [-1.2, 0.6].
 /// @param destination MP4 path with an existing parent directory.
 /// @param goal Finite flag position inside the track. Defaults to 0.5 for discrete control.

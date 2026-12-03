@@ -11,14 +11,26 @@
 
 namespace datamunge::dstruct {
 
+/// @brief Sorted array of unique elements over the C sorted-array kernels.
 template <typename T, typename Compare = std::less<T>>
 class SortedArray {
  public:
-  bool insert(T value) { std::size_t index = 0; while (index < values_.size() && compare_(values_[index], value)) ++index; if (index < values_.size() && !compare_(value, values_[index])) return false; values_.push_back(std::move(value)); for (std::size_t i = values_.size() - 1; i > index; --i) std::swap(values_[i], values_[i - 1]); return true; }
-  bool contains(const T& value) const { std::size_t low = 0, high = values_.size(); while (low < high) { const auto mid = low + (high - low) / 2; if (compare_(values_[mid], value)) low = mid + 1; else high = mid; } return low < values_.size() && !compare_(value, values_[low]); }
+  /// @brief Inserts unless an equivalent element is present.
+  /// @return Whether the value was inserted.
+  bool insert(T value) {
+    detail::Slot<T> slot;
+    ::new (static_cast<void*>(slot.bytes)) T(std::move(value));
+    int inserted = 0;
+    const auto status = datamunge_dstruct_sorted_insert(values_.c_handle(), &detail::less<T, Compare>, nullptr, slot.bytes, &inserted);
+    if (!inserted) slot.get()->~T();
+    base::check(status);
+    return inserted != 0;
+  }
+  bool contains(const T& value) const { int found = 0; base::check(datamunge_dstruct_sorted_contains(values_.c_handle(), &detail::less<T, Compare>, nullptr, &value, &found)); return found != 0; }
+  /// @throws std::out_of_range "DynamicArray index out of range".
   const T& at(std::size_t index) const { return values_.at(index); }
   std::size_t size() const noexcept { return values_.size(); }
- private: DynamicArray<T> values_; Compare compare_{};
+ private: DynamicArray<T> values_;
 };
 
 template <typename T>
@@ -32,11 +44,14 @@ class LookupTable {
  private: void check(std::size_t index) const { if (index >= values_.size()) throw std::out_of_range("LookupTable index out of range"); } DynamicArray<T> values_; BitArray present_;
 };
 
+/// @brief Packed unsigned fields of up to 64 bits (C datamunge_dstruct_BitArray_set_field / _get_field).
 class BitField {
  public:
   explicit BitField(std::size_t width) : bits_(width) {}
-  void set(std::size_t offset, std::size_t width, std::uint64_t value) { if (width > 64 || offset + width > bits_.size()) throw std::out_of_range("BitField range out of range"); for (std::size_t i = 0; i < width; ++i) bits_.set(offset + i, (value >> i) & 1U); }
-  std::uint64_t get(std::size_t offset, std::size_t width) const { if (width > 64 || offset + width > bits_.size()) throw std::out_of_range("BitField range out of range"); std::uint64_t value = 0; for (std::size_t i = 0; i < width; ++i) if (bits_.at(offset + i)) value |= std::uint64_t{1} << i; return value; }
+  /// @throws std::out_of_range "BitField range out of range".
+  void set(std::size_t offset, std::size_t width, std::uint64_t value) { base::check(datamunge_dstruct_BitArray_set_field(bits_.c_handle(), offset, width, value)); }
+  /// @throws std::out_of_range "BitField range out of range".
+  std::uint64_t get(std::size_t offset, std::size_t width) const { std::uint64_t value = 0; base::check(datamunge_dstruct_BitArray_get_field(bits_.c_handle(), offset, width, &value)); return value; }
   /// @brief Total number of bits, fixed at construction.
   /// @return The field width in bits.
   [[nodiscard]] std::size_t width() const noexcept { return bits_.size(); }

@@ -1,6 +1,9 @@
 #pragma once
 /// @file bresenham.hpp
 /// @brief Integer all-octant line rasterisation with checked output sizes and actual decisions.
+#include <datamunge/algorithms/bresenham.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -75,56 +78,19 @@ struct BresenhamTrace {
 /// @endcode
 /// @see bresenham_line(), bresenham_line_trace()
 inline std::uint64_t bresenham_point_count(int x0,int y0,int x1,int y1) noexcept {
-    return static_cast<std::uint64_t>(std::max(
-        std::abs(static_cast<std::int64_t>(x1)-x0),
-        std::abs(static_cast<std::int64_t>(y1)-y0)))+1;
+    return datamunge_algorithms_bresenham_point_count(x0,y0,x1,y1);
 }
 
-/// @brief Private common integer raster loop; record allocation is compiled out for ordinary calls.
+/// @brief Private conversion from the C raster.
 namespace bresenham_detail {
-/// @brief Execute the existing inclusive all-octant recurrence with widened arithmetic.
-/// @tparam Record Whether to retain decisions and move counters.
-/// @param x0 Initial x coordinate.
-/// @param y0 Initial y coordinate.
-/// @param x1 Final x coordinate.
-/// @param y1 Final y coordinate.
-/// @param max_points Optional maximum complete-output count, zero meaning unlimited.
-/// @return Owned points, and records/counters only when Record is true.
-/// @throws std::length_error Before allocation if capacity or a positive limit is exceeded.
-/// Allocation errors propagate; no partial raster is returned.
-template<bool Record>
-inline BresenhamTrace raster(int x0,int y0,int x1,int y1,std::size_t max_points) {
-    static_assert(std::numeric_limits<int>::digits<=31,"Bresenham requires int coordinates of at most 32 bits");
-    BresenhamTrace trace;
-    trace.dx=std::abs(static_cast<std::int64_t>(x1)-x0);
-    trace.dy=std::abs(static_cast<std::int64_t>(y1)-y0);
-    const auto count=bresenham_point_count(x0,y0,x1,y1);
-    if ((max_points && count>max_points) || count>trace.points.max_size())
-        throw std::length_error("Bresenham output exceeds point limit or vector capacity");
-    if constexpr (Record) {
-        if (count>trace.steps.max_size()) throw std::length_error("Bresenham trace exceeds vector capacity");
-        trace.steps.reserve(static_cast<std::size_t>(count));
-    }
-    trace.points.reserve(static_cast<std::size_t>(count));
-    const int sx=x0<x1?1:-1,sy=y0<y1?1:-1;
-    auto error=trace.dx-trace.dy;
-    for (;;) {
-        trace.points.emplace_back(x0,y0);
-        const bool terminal=x0==x1 && y0==y1;
-        const auto doubled=2*error;
-        const bool step_x=!terminal && doubled>=-trace.dy;
-        const bool step_y=!terminal && doubled<=trace.dx;
-        if constexpr (Record) {
-            trace.steps.push_back({{x0,y0},error,doubled,step_x,step_y,terminal});
-            trace.x_moves+=step_x;
-            trace.y_moves+=step_y;
-            trace.diagonal_moves+=step_x && step_y;
-        }
-        if (terminal) break;
-        if (step_x) {error-=trace.dy;x0+=sx;}
-        if (step_y) {error+=trace.dx;y0+=sy;}
-    }
-    return trace;
+/// @brief Copy C points into owned pixel centres.
+/// @param points C points.
+/// @param count Number of points.
+/// @return Owned ordered centres.
+inline std::vector<GridPoint> convert(const datamunge_algorithms_GridPoint* points,std::size_t count) {
+    std::vector<GridPoint> out;out.reserve(count);
+    for (std::size_t i=0;i<count;++i) out.emplace_back(points[i].first,points[i].second);
+    return out;
 }
 } // namespace bresenham_detail
 
@@ -155,7 +121,10 @@ inline BresenhamTrace raster(int x0,int y0,int x1,int y1,std::size_t max_points)
 ///   symmetric all-octant error recurrence, retaining its directed inclusive ties.
 /// @see bresenham_line_trace(), bresenham_point_count()
 inline std::vector<GridPoint> bresenham_line(int x0,int y0,int x1,int y1) {
-    return bresenham_detail::raster<false>(x0,y0,x1,y1,0).points;
+    datamunge_algorithms_GridPoint* points=nullptr;std::size_t count=0;
+    base::check(datamunge_algorithms_bresenham_line(x0,y0,x1,y1,&points,&count));
+    base::CBuffer<datamunge_algorithms_GridPoint> owned(points);
+    return bresenham_detail::convert(points,count);
 }
 
 /// @brief Record actual saved-error decisions from the same kernel as bresenham_line().
@@ -182,6 +151,21 @@ inline std::vector<GridPoint> bresenham_line(int x0,int y0,int x1,int y1) {
 ///   all-octant integer recurrence rather than a separate floating-point reconstruction.
 /// @see bresenham_line(), BresenhamTrace, bresenham_point_count()
 inline BresenhamTrace bresenham_line_trace(int x0,int y0,int x1,int y1,std::size_t max_points=0) {
-    return bresenham_detail::raster<true>(x0,y0,x1,y1,max_points);
+    struct Owner {
+        datamunge_algorithms_BresenhamTrace t{};
+        ~Owner() {datamunge_algorithms_BresenhamTrace_free(&t);}
+    } owner;
+    base::check(datamunge_algorithms_bresenham_line_trace(x0,y0,x1,y1,max_points,&owner.t));
+    const auto& t=owner.t;
+    BresenhamTrace trace;
+    trace.points=bresenham_detail::convert(t.points,t.point_count);
+    trace.steps.reserve(t.step_count);
+    for (std::size_t i=0;i<t.step_count;++i) {
+        const auto& s=t.steps[i];
+        trace.steps.push_back({{s.point.first,s.point.second},s.error,s.doubled_error,s.step_x,s.step_y,s.terminal});
+    }
+    trace.dx=t.dx;trace.dy=t.dy;
+    trace.x_moves=t.x_moves;trace.y_moves=t.y_moves;trace.diagonal_moves=t.diagonal_moves;
+    return trace;
 }
 } // namespace datamunge::algorithms

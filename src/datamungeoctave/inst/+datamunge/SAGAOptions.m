@@ -33,31 +33,31 @@ classdef SAGAOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1833, false, varargin{:});
+      __datamunge__(-2, obj, 2180, false, varargin{:});
     end
     function v = get.step_size (obj)
-      v = __datamunge__(1825, obj);
+      v = __datamunge__(2172, obj);
     end
     function set.step_size (obj, v)
-      __datamunge__(1826, obj, v);
+      __datamunge__(2173, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1827, obj);
+      v = __datamunge__(2174, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1828, obj, v);
+      __datamunge__(2175, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1829, obj);
+      v = __datamunge__(2176, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1830, obj, v);
+      __datamunge__(2177, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1831, obj);
+      v = __datamunge__(2178, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1832, obj, v);
+      __datamunge__(2179, obj, v);
     end
   end
 end

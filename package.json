@@ -1,7 +1,30 @@
 {
   "name": "@datamunge/datamungejs",
   "version": "0.0.1",
+  "description": "JavaScript (N-API) bindings for the datamunge C++ library.",
   "main": "index.js",
+  "types": "index.d.ts",
+  "gypfile": true,
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "binding.gyp",
+    "setup.js",
+    "LICENSE",
+    "third_party_licenses/",
+    "include/**/*.h",
+    "include/**/*.hpp",
+    "src/datamunge/**/*.c",
+    "src/datamunge/**/*.cpp",
+    "src/datamunge/**/*.h",
+    "src/datamunge/**/*.hpp",
+    "src/datamunge/**/*.inc",
+    "src/datamunge_js_wrap*.cpp",
+    "src/datamungejs/rosetta/*.hpp"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "node-addon-api": "^8.0.0"
   },
@@ -10,8 +33,9 @@
     "node-gyp": "^10.0.1"
   },
   "scripts": {
+    "install": "node-gyp rebuild",
     "generate": "node setup.js",
-    "build": "npm run generate && node-gyp configure && node-gyp build --jobs max",
+    "build": "node-gyp configure && node-gyp build --jobs max",
     "pretest": "npm run build",
     "test": "jest tests/javascript",
     "start": "node src/index"
@@ -21,11 +45,20 @@
       "<rootDir>/src/datamungejs/"
     ]
   },
-  "author": "",
-  "license": "Unlicense",
+  "author": "Jordan Schupbach",
+  "license": "MIT",
   "repository": {
-    "type": "git"
+    "type": "git",
+    "url": "git+https://github.com/jordanschupbach/datamunge.git"
   },
-  "bugs": {},
-  "description": "JavaScript (N-API) bindings for the datamunge C++ library."
+  "homepage": "https://github.com/jordanschupbach/datamunge#readme",
+  "bugs": {
+    "url": "https://github.com/jordanschupbach/datamunge/issues"
+  },
+  "keywords": [
+    "data-analysis",
+    "statistics",
+    "numerical",
+    "napi"
+  ]
 }

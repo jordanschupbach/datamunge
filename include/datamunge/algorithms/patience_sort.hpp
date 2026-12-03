@@ -1,7 +1,11 @@
 #pragma once
 /// @file patience_sort.hpp
 /// @brief Leftmost-greater-or-equal pile dealing and deterministic min-heap extraction.
+#include <datamunge/algorithms/patience_sort.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <algorithm>
+#include <cstdint>
 #include <cstddef>
 #include <functional>
 #include <limits>
@@ -37,27 +41,16 @@ struct PatienceTrace {
 };
 /// @brief Internal shared generic patience-sort kernel.
 namespace patience_detail {
-/// @brief Deal, optionally observe integer states, and heap-merge without replay.
+/// @brief Generic C++ deal and heap merge for element types without a C kernel.
 /// @tparam T Copyable ordered value supporting >= and pair ordering.
 /// @param a Input/output values; changed only after a complete merge.
-/// @param trace Optional integer observer, valid only for T=int.
-/// @param cap Retained scalar cap, zero disables policy.
 template<class T>
-void kernel(std::vector<T>& a, PatienceTrace* trace, std::size_t cap) {
-  std::size_t retained = 0;
-  /// @brief Admit retained history before its allocation.
-  auto admit = [&](std::size_t n) {
-    if (n > std::numeric_limits<std::size_t>::max() - retained ||
-        (cap && (retained > cap || n > cap - retained)))
-      throw std::length_error("patience history cap");
-    retained += n;
-  };
+void generic_sort(std::vector<T>& a) {
   std::vector<std::vector<T>> piles;
   for (const T& x : a) {
-    std::size_t lo = 0, hi = piles.size(), comparisons = 0;
+    std::size_t lo = 0, hi = piles.size();
     while (lo < hi) {
       const auto mid = lo + (hi - lo) / 2;
-      ++comparisons;
       if (piles[mid].back() >= x)
         hi = mid;
       else
@@ -67,23 +60,6 @@ void kernel(std::vector<T>& a, PatienceTrace* trace, std::size_t cap) {
       piles.push_back({x});
     else
       piles[lo].push_back(x);
-    if constexpr (std::is_same_v<T, int>) {
-      if (trace) {
-        admit(1);
-        admit(piles.size());
-        PatienceDeal d{x, lo, comparisons, {}};
-        for (const auto& p : piles)
-          d.tops.push_back(p.back());
-        trace->deals.push_back(std::move(d));
-      }
-    }
-  }
-  if constexpr (std::is_same_v<T, int>) {
-    if (trace) {
-      admit(a.size());
-      admit(piles.size());
-      trace->piles = piles;
-    }
   }
   using Item = std::pair<T, std::size_t>;
   std::priority_queue<Item, std::vector<Item>, std::greater<Item>> pq;
@@ -95,20 +71,54 @@ void kernel(std::vector<T>& a, PatienceTrace* trace, std::size_t cap) {
     const auto [val, i] = pq.top();
     pq.pop();
     out.push_back(val);
-    if (trace) {
-      admit(1);
-      trace->extracted_piles.push_back(i);
-    }
     piles[i].pop_back();
     if (!piles[i].empty())
       pq.emplace(piles[i].back(), i);
   }
   a.swap(out);
+}
+/// @brief Deal, optionally observe integer states, and heap-merge without replay.
+/// int, std::int64_t, float and double run the C kernels (datamunge/algorithms/patience_sort.h);
+/// other types use generic_sort().
+/// @tparam T Copyable ordered value supporting >= and pair ordering.
+/// @param a Input/output values; changed only after a complete merge.
+/// @param trace Optional integer observer, valid only for T=int.
+/// @param cap Retained scalar cap, zero disables policy.
+template<class T>
+void kernel(std::vector<T>& a, PatienceTrace* trace, std::size_t cap) {
   if constexpr (std::is_same_v<T, int>) {
     if (trace) {
-      admit(a.size());
-      trace->sorted = a;
+      datamunge_algorithms_PatienceTrace t{};
+      base::check(datamunge_algorithms_patience_sort_trace(a.data(), a.size(), cap, &t));
+      struct Owner {
+        datamunge_algorithms_PatienceTrace* p;
+        ~Owner() { datamunge_algorithms_PatienceTrace_free(p); }
+      } owner{&t};
+      trace->deals.reserve(t.size);
+      for (std::size_t k = 0; k < t.size; ++k) {
+        const auto& d = t.deals[k];
+        trace->deals.push_back({d.value, d.pile, d.comparisons,
+                                std::vector<int>(t.tops + d.tops_offset, t.tops + d.tops_offset + d.tops_size)});
+      }
+      trace->piles.reserve(t.pile_count);
+      for (std::size_t p = 0; p < t.pile_count; ++p)
+        trace->piles.emplace_back(t.pile_values + t.pile_offsets[p], t.pile_values + t.pile_offsets[p + 1]);
+      trace->extracted_piles.assign(t.extracted_piles, t.extracted_piles + t.size);
+      trace->sorted.assign(t.sorted, t.sorted + t.size);
+      a = trace->sorted;
+    } else {
+      base::check(datamunge_algorithms_patience_sort_i32(a.data(), a.size()));
     }
+  } else if constexpr (std::is_same_v<T, std::int64_t>) {
+    base::check(datamunge_algorithms_patience_sort_i64(a.data(), a.size()));
+  } else if constexpr (std::is_same_v<T, double>) {
+    base::check(datamunge_algorithms_patience_sort_f64(a.data(), a.size()));
+  } else if constexpr (std::is_same_v<T, float>) {
+    base::check(datamunge_algorithms_patience_sort_f32(a.data(), a.size()));
+  } else {
+    (void)trace;
+    (void)cap;
+    generic_sort(a);
   }
 }
 } // namespace patience_detail

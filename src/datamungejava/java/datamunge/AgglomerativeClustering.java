@@ -31,7 +31,7 @@ public class AgglomerativeClustering extends NativeObject {
     @SuppressWarnings("this-escape")
     public AgglomerativeClustering(DataFrame data, List<String> featureColumns) {
         super(RAW);
-        Rosetta.construct(this, AgglomerativeClustering.class, false, 2624, data, featureColumns);
+        Rosetta.construct(this, AgglomerativeClustering.class, false, 3050, data, featureColumns);
     }
 
     /**
@@ -48,7 +48,7 @@ public class AgglomerativeClustering extends NativeObject {
     @SuppressWarnings("this-escape")
     public AgglomerativeClustering(DataFrame data, List<String> featureColumns, long nClusters) {
         super(RAW);
-        Rosetta.construct(this, AgglomerativeClustering.class, false, 2624, data, featureColumns, nClusters);
+        Rosetta.construct(this, AgglomerativeClustering.class, false, 3050, data, featureColumns, nClusters);
     }
 
     /**
@@ -66,7 +66,7 @@ public class AgglomerativeClustering extends NativeObject {
     @SuppressWarnings("this-escape")
     public AgglomerativeClustering(DataFrame data, List<String> featureColumns, long nClusters, String linkage) {
         super(RAW);
-        Rosetta.construct(this, AgglomerativeClustering.class, false, 2624, data, featureColumns, nClusters, linkage);
+        Rosetta.construct(this, AgglomerativeClustering.class, false, 3050, data, featureColumns, nClusters, linkage);
     }
 
     /**
@@ -83,7 +83,7 @@ public class AgglomerativeClustering extends NativeObject {
     @SuppressWarnings("this-escape")
     public AgglomerativeClustering(DataFrame data, List<String> featureColumns, long nClusters, String linkage, String metric) {
         super(RAW);
-        Rosetta.construct(this, AgglomerativeClustering.class, false, 2624, data, featureColumns, nClusters, linkage, metric);
+        Rosetta.construct(this, AgglomerativeClustering.class, false, 3050, data, featureColumns, nClusters, linkage, metric);
     }
 
     /**
@@ -100,7 +100,7 @@ public class AgglomerativeClustering extends NativeObject {
     @SuppressWarnings("this-escape")
     public AgglomerativeClustering(DataFrame data, String encodedFeatureColumns) {
         super(RAW);
-        Rosetta.construct(this, AgglomerativeClustering.class, false, 2624, data, encodedFeatureColumns);
+        Rosetta.construct(this, AgglomerativeClustering.class, false, 3050, data, encodedFeatureColumns);
     }
 
     /**
@@ -118,7 +118,7 @@ public class AgglomerativeClustering extends NativeObject {
     @SuppressWarnings("this-escape")
     public AgglomerativeClustering(DataFrame data, String encodedFeatureColumns, long nClusters) {
         super(RAW);
-        Rosetta.construct(this, AgglomerativeClustering.class, false, 2624, data, encodedFeatureColumns, nClusters);
+        Rosetta.construct(this, AgglomerativeClustering.class, false, 3050, data, encodedFeatureColumns, nClusters);
     }
 
     /**
@@ -137,7 +137,7 @@ public class AgglomerativeClustering extends NativeObject {
     @SuppressWarnings("this-escape")
     public AgglomerativeClustering(DataFrame data, String encodedFeatureColumns, long nClusters, String linkage) {
         super(RAW);
-        Rosetta.construct(this, AgglomerativeClustering.class, false, 2624, data, encodedFeatureColumns, nClusters, linkage);
+        Rosetta.construct(this, AgglomerativeClustering.class, false, 3050, data, encodedFeatureColumns, nClusters, linkage);
     }
 
     /**
@@ -155,7 +155,7 @@ public class AgglomerativeClustering extends NativeObject {
     @SuppressWarnings("this-escape")
     public AgglomerativeClustering(DataFrame data, String encodedFeatureColumns, long nClusters, String linkage, String metric) {
         super(RAW);
-        Rosetta.construct(this, AgglomerativeClustering.class, false, 2624, data, encodedFeatureColumns, nClusters, linkage, metric);
+        Rosetta.construct(this, AgglomerativeClustering.class, false, 3050, data, encodedFeatureColumns, nClusters, linkage, metric);
     }
 
     /**
@@ -166,7 +166,7 @@ public class AgglomerativeClustering extends NativeObject {
      * @return the result
      */
     public List<String> featureNames() {
-        return Rosetta.asList(Rosetta.call(2613, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(3039, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -177,7 +177,7 @@ public class AgglomerativeClustering extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2614, this));
+        return Rosetta.asLong(Rosetta.call(3040, this));
     }
 
     /**
@@ -188,7 +188,7 @@ public class AgglomerativeClustering extends NativeObject {
      * @return the result
      */
     public long[] labels() {
-        return Rosetta.asLongs(Rosetta.call(2615, this));
+        return Rosetta.asLongs(Rosetta.call(3041, this));
     }
 
     /**
@@ -200,7 +200,7 @@ public class AgglomerativeClustering extends NativeObject {
      * @return the result
      */
     public long[] cut(long nClusters) {
-        return Rosetta.asLongs(Rosetta.call(2616, this, nClusters));
+        return Rosetta.asLongs(Rosetta.call(3042, this, nClusters));
     }
 
     /**
@@ -211,7 +211,7 @@ public class AgglomerativeClustering extends NativeObject {
      * @return the result
      */
     public long numMerges() {
-        return Rosetta.asLong(Rosetta.call(2617, this));
+        return Rosetta.asLong(Rosetta.call(3043, this));
     }
 
     /**
@@ -223,7 +223,7 @@ public class AgglomerativeClustering extends NativeObject {
      * @return the result
      */
     public long mergeClusterA(long mergeIndex) {
-        return Rosetta.asLong(Rosetta.call(2618, this, mergeIndex));
+        return Rosetta.asLong(Rosetta.call(3044, this, mergeIndex));
     }
 
     /**
@@ -235,7 +235,7 @@ public class AgglomerativeClustering extends NativeObject {
      * @return the result
      */
     public long mergeClusterB(long mergeIndex) {
-        return Rosetta.asLong(Rosetta.call(2619, this, mergeIndex));
+        return Rosetta.asLong(Rosetta.call(3045, this, mergeIndex));
     }
 
     /**
@@ -247,7 +247,7 @@ public class AgglomerativeClustering extends NativeObject {
      * @return the result
      */
     public double mergeDistance(long mergeIndex) {
-        return Rosetta.asDouble(Rosetta.call(2620, this, mergeIndex));
+        return Rosetta.asDouble(Rosetta.call(3046, this, mergeIndex));
     }
 
     /**
@@ -259,7 +259,7 @@ public class AgglomerativeClustering extends NativeObject {
      * @return the result
      */
     public long mergeSize(long mergeIndex) {
-        return Rosetta.asLong(Rosetta.call(2621, this, mergeIndex));
+        return Rosetta.asLong(Rosetta.call(3047, this, mergeIndex));
     }
 
     /**
@@ -270,7 +270,7 @@ public class AgglomerativeClustering extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2622, this));
+        return Rosetta.asString(Rosetta.call(3048, this));
     }
 
     /**
@@ -279,6 +279,6 @@ public class AgglomerativeClustering extends NativeObject {
      * <p>C++: {@code void datamunge::AgglomerativeClustering::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2623, this);
+        Rosetta.call(3049, this);
     }
 }

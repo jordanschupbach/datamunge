@@ -45,37 +45,37 @@ classdef ABLine < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 953, false, varargin{:});
+      __datamunge__(-2, obj, 492, false, varargin{:});
     end
     function v = get.vertical (obj)
-      v = __datamunge__(943, obj);
+      v = __datamunge__(482, obj);
     end
     function set.vertical (obj, v)
-      __datamunge__(944, obj, v);
+      __datamunge__(483, obj, v);
     end
     function v = get.value (obj)
-      v = __datamunge__(945, obj);
+      v = __datamunge__(484, obj);
     end
     function set.value (obj, v)
-      __datamunge__(946, obj, v);
+      __datamunge__(485, obj, v);
     end
     function v = get.slope (obj)
-      v = __datamunge__(947, obj);
+      v = __datamunge__(486, obj);
     end
     function set.slope (obj, v)
-      __datamunge__(948, obj, v);
+      __datamunge__(487, obj, v);
     end
     function v = get.color (obj)
-      v = __datamunge__(949, obj);
+      v = __datamunge__(488, obj);
     end
     function set.color (obj, v)
-      __datamunge__(950, obj, v);
+      __datamunge__(489, obj, v);
     end
     function v = get.stroke_width (obj)
-      v = __datamunge__(951, obj);
+      v = __datamunge__(490, obj);
     end
     function set.stroke_width (obj, v)
-      __datamunge__(952, obj, v);
+      __datamunge__(491, obj, v);
     end
   end
 end

@@ -11,8 +11,11 @@
 //     larger of the two maxima into place, then recursively sort all but the last
 //     element. Its running time is superpolynomial, T(n) = 2 T(n/2) + T(n-1) + 1.
 
+#include <datamunge/algorithms/joke_sorts.h>
+
 #include <cstddef>
 #include <cstdint>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -22,7 +25,7 @@ namespace detail {
 struct JokeRng {
     std::uint64_t s;
     explicit JokeRng(std::uint64_t seed) : s(seed ? seed : 0x9E3779B97F4A7C15ULL) {}
-    std::uint64_t next() { s ^= s << 13; s ^= s >> 7; s ^= s << 17; return s; }
+    std::uint64_t next() { return datamunge_algorithms_joke_rng_next(&s); }
     std::size_t   below(std::size_t n) { return static_cast<std::size_t>(next() % n); }
 };
 
@@ -49,10 +52,19 @@ void slowsort_rec(std::vector<T>& a, std::size_t i, std::size_t j) {
 // very small n). Returns the (possibly still-unsorted, if the cap is hit) result.
 template <class T>
 std::vector<T> bogosort(std::vector<T> v, std::uint64_t seed = 1, long max_shuffles = 1000000) {
-    detail::JokeRng rng(seed);
-    long            tries = 0;
-    while (!detail::is_sorted_vec(v) && tries++ < max_shuffles) {
-        for (std::size_t i = v.size(); i > 1; --i) std::swap(v[i - 1], v[rng.below(i)]); // Fisher-Yates
+    if constexpr (std::is_same_v<T, double>) {
+        datamunge_algorithms_bogosort_f64(v.data(), v.size(), seed, max_shuffles);
+    } else if constexpr (std::is_same_v<T, std::int64_t>) {
+        datamunge_algorithms_bogosort_i64(v.data(), v.size(), seed, max_shuffles);
+    } else if constexpr (std::is_same_v<T, std::int32_t>) {
+        datamunge_algorithms_bogosort_i32(v.data(), v.size(), seed, max_shuffles);
+    } else {
+        // Element types without a C kernel keep the generic loop (same algorithm and stream).
+        detail::JokeRng rng(seed);
+        long            tries = 0;
+        while (!detail::is_sorted_vec(v) && tries++ < max_shuffles) {
+            for (std::size_t i = v.size(); i > 1; --i) std::swap(v[i - 1], v[rng.below(i)]); // Fisher-Yates
+        }
     }
     return v;
 }
@@ -60,7 +72,16 @@ std::vector<T> bogosort(std::vector<T> v, std::uint64_t seed = 1, long max_shuff
 // Slowsort: the "multiply and surrender" algorithm. Correct, just gloriously slow.
 template <class T>
 std::vector<T> slowsort(std::vector<T> v) {
-    if (v.size() > 1) detail::slowsort_rec(v, 0, v.size() - 1);
+    if constexpr (std::is_same_v<T, double>) {
+        datamunge_algorithms_slowsort_f64(v.data(), v.size());
+    } else if constexpr (std::is_same_v<T, std::int64_t>) {
+        datamunge_algorithms_slowsort_i64(v.data(), v.size());
+    } else if constexpr (std::is_same_v<T, std::int32_t>) {
+        datamunge_algorithms_slowsort_i32(v.data(), v.size());
+    } else {
+        // Element types without a C kernel keep the generic loop.
+        if (v.size() > 1) detail::slowsort_rec(v, 0, v.size() - 1);
+    }
     return v;
 }
 

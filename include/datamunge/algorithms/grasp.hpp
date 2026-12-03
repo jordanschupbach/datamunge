@@ -1,6 +1,9 @@
 #pragma once
 /// @file grasp.hpp
 /// @brief Validated weighted MAX-CUT GRASP with actual construction, flip and restart records.
+#include <datamunge/algorithms/grasp.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <cstddef>
 #include <cstdint>
 #include <stdexcept>
@@ -70,7 +73,7 @@ struct GraspRng {
   /// dm::algorithms::detail::GraspRng r(1);
   /// std::print("{}\n",r.s); // 1
   /// @endcode
-  explicit GraspRng(std::uint64_t seed) : s(seed ? seed : 0x9E3779B97F4A7C15ULL) {}
+  explicit GraspRng(std::uint64_t seed) : s(datamunge_algorithms_grasp_rng_seed(seed)) {}
   /// @brief Advance one original unsigned xorshift word.
   /// @return New state after left13, right7, left17 XOR shifts.
   /// @par Example
@@ -78,12 +81,7 @@ struct GraspRng {
   /// dm::algorithms::detail::GraspRng r(1);
   /// std::print("{}\n",r.next()); // 1082269761
   /// @endcode
-  std::uint64_t next() {
-    s ^= s << 13;
-    s ^= s >> 7;
-    s ^= s << 17;
-    return s;
-  }
+  std::uint64_t next() { return datamunge_algorithms_grasp_rng_next(&s); }
   /// @brief Convert one new word's high 53 bits to a double in [0,1).
   /// @return Actual generated grid value; not used by GRASP selection.
   /// @par Example
@@ -91,7 +89,7 @@ struct GraspRng {
   /// dm::algorithms::detail::GraspRng r(1);const double u=r.uniform();
   /// std::print("{}\n",u>=0&&u<1); // true
   /// @endcode
-  double uniform() { return (next() >> 11) * (1. / 9007199254740992.); }
+  double uniform() { return datamunge_algorithms_grasp_rng_uniform(&s); }
   /// @brief Select by one original modulo reduction, with its possible bias.
   /// @param n Positive modulus, checked before advancing state.
   /// @return next()%n, converted to size_t.
@@ -102,9 +100,9 @@ struct GraspRng {
   /// std::print("{}\n",r.below(1)); // 0
   /// @endcode
   std::size_t below(std::size_t n) {
-    if (!n)
-      throw std::invalid_argument("GRASP empty modulo range");
-    return static_cast<std::size_t>(next() % n);
+    std::size_t out = 0;
+    base::check(datamunge_algorithms_grasp_rng_below(&s, n, &out));
+    return out;
   }
 };
 } // namespace detail

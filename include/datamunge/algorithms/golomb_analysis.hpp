@@ -3,7 +3,9 @@
 /// @brief Native Golomb length profiles and explicitly parameterized geometric-source expectations.
 #include <algorithm>
 #include <cmath>
+#include <datamunge/algorithms/golomb_analysis.h>
 #include <datamunge/algorithms/golomb_coding.hpp>
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/dstruct/dataframe.hpp>
 #include <datamunge/plot/plot.hpp>
 #include <format>
@@ -27,14 +29,9 @@ namespace datamunge::algorithms {
 ///   The expectation here follows the stated zero-based source and truncated-binary convention.
 /// @see golomb_geometric_table()
 inline double golomb_geometric_expected(double a, int M) {
-  golomb_detail::parameter(M);
-  if (!std::isfinite(a) || a < 0 || a >= 1)
-    throw std::invalid_argument("geometric tail ratio must be in [0,1)");
-  if (a == 0)
-    return double(golomb_code_length(0, M));
-  const double loga = std::log(a);
-  return golomb_detail::width(M) +
-         std::exp(double(golomb_detail::cutoff(M)) * loga) / (-std::expm1(double(M) * loga));
+  double out = 0;
+  base::check(datamunge_algorithms_golomb_geometric_expected(a, M, &out));
+  return out;
 }
 /// @brief Compare full and conditional finite-window Golomb expectations.
 /// Each row uses the same zero-based geometric source. The finite mean conditions
@@ -56,29 +53,17 @@ inline double golomb_geometric_expected(double a, int M) {
 /// @see golomb_geometric_expected()
 inline dstruct::DataFrame
 golomb_geometric_table(double a, const std::vector<int>& parameters, std::size_t window = 200) {
-  (void)golomb_geometric_expected(a, 1);
-  if (!window)
-    throw std::invalid_argument("geometric window must be positive");
-  for (int M : parameters)
-    golomb_detail::parameter(M);
-  std::vector<double> m, full, finite, tail;
-  for (int M : parameters) {
-    double weight = 1, sum = 0, mass = 0;
-    for (std::size_t n = 0; n < window; ++n) {
-      sum += weight * double(golomb_code_length(n, M));
-      mass += weight;
-      weight *= a;
-    }
-    m.push_back(M);
-    full.push_back(golomb_geometric_expected(a, M));
-    finite.push_back(sum / mass);
-    tail.push_back(std::pow(a, double(window)));
-  }
+  const std::size_t   n = parameters.size();
+  std::vector<double> out(4 * n);
+  base::check(datamunge_algorithms_golomb_geometric_table(a, parameters.data(), n, window, out.data()));
+  const auto          column = [&](std::size_t k) {
+    return std::vector<double>(out.begin() + std::ptrdiff_t(k * n), out.begin() + std::ptrdiff_t((k + 1) * n));
+  };
   dstruct::DataFrame d;
-  d.add_column("M", m);
-  d.add_column("expected_bits", full);
-  d.add_column("conditional_bits", finite);
-  d.add_column("omitted_probability", tail);
+  d.add_column("M", column(0));
+  d.add_column("expected_bits", column(1));
+  d.add_column("conditional_bits", column(2));
+  d.add_column("omitted_probability", column(3));
   return d;
 }
 /// @brief Build a native exact-length table, without emitting potentially huge unary strings.
@@ -99,24 +84,20 @@ golomb_geometric_table(double a, const std::vector<int>& parameters, std::size_t
 inline dstruct::DataFrame golomb_length_table(
     const std::vector<std::uint64_t>& values,
     const std::vector<int>&           parameters) {
-  for (int M : parameters)
-    golomb_detail::parameter(M);
-  std::vector<double> v, m, l, u, r;
-  for (auto n : values)
-    for (int M : parameters) {
-      auto size = golomb_code_length(n, M);
-      v.push_back(double(n));
-      m.push_back(M);
-      l.push_back(double(size));
-      u.push_back(double(n / M) + 1);
-      r.push_back(double(golomb_detail::payload(n, M)));
-    }
+  double*     raw  = nullptr;
+  std::size_t rows = 0;
+  base::check(datamunge_algorithms_golomb_length_table(
+      values.data(), values.size(), parameters.data(), parameters.size(), &raw, &rows));
+  const base::Handle<void, datamunge_free> owned(raw);
+  const auto column = [&](std::size_t k) {
+    return rows ? std::vector<double>(raw + k * rows, raw + (k + 1) * rows) : std::vector<double>{};
+  };
   dstruct::DataFrame d;
-  d.add_column("value", v);
-  d.add_column("M", m);
-  d.add_column("bits", l);
-  d.add_column("unary_bits", u);
-  d.add_column("remainder_bits", r);
+  d.add_column("value", column(0));
+  d.add_column("M", column(1));
+  d.add_column("bits", column(2));
+  d.add_column("unary_bits", column(3));
+  d.add_column("remainder_bits", column(4));
   return d;
 }
 /// @brief Plot native logical word lengths on a shared numerical value axis.
@@ -133,32 +114,7 @@ inline dstruct::DataFrame golomb_length_table(
 /// dm::algorithms::golomb_length_plot({0,2,4},{2,4}).save_svg("build/golomb.svg");
 /// @endcode
 /// @see golomb_length_table()
-inline graphics::RPlot golomb_length_plot(
+graphics::RPlot golomb_length_plot(
     const std::vector<std::uint64_t>& values,
-    const std::vector<int>&           parameters) {
-  if (values.empty() || parameters.empty())
-    throw std::invalid_argument("Golomb plot needs values and parameters");
-  for (int M : parameters)
-    golomb_detail::parameter(M);
-  auto                p        = graphics::RPlot::create();
-  const graphics::RGB colors[] = {{37, 99, 235}, {220, 38, 38}, {5, 150, 105}, {202, 138, 4}};
-  std::vector<double> x;
-  for (auto n : values)
-    x.push_back(double(n));
-  double maximum = 0;
-  for (std::size_t j = 0; j < parameters.size(); ++j) {
-    std::vector<double> y;
-    for (auto n : values) {
-      auto l = double(golomb_code_length(n, parameters[j]));
-      y.push_back(l);
-      maximum = std::max(maximum, l);
-    }
-    p.line(x, y, std::format("M={}", parameters[j]), colors[j % 4], 2);
-  }
-  p.title("Golomb codeword length: unary versus remainder")
-      .x_label("nonnegative source value")
-      .y_label("logical codeword bits")
-      .y_limits(0, maximum * 1.3 + 1);
-  return p;
-}
+    const std::vector<int>&           parameters);
 } // namespace datamunge::algorithms

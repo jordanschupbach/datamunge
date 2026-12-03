@@ -25,7 +25,7 @@ public class ImportanceSamplingOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public ImportanceSamplingOptions() {
         super(RAW);
-        Rosetta.construct(this, ImportanceSamplingOptions.class, false, 428);
+        Rosetta.construct(this, ImportanceSamplingOptions.class, false, 733);
     }
 
     /**
@@ -34,7 +34,7 @@ public class ImportanceSamplingOptions extends NativeObject {
      * @return the value of the C++ field {@code num_samples}
      */
     public long getNumSamples() {
-        return Rosetta.asLong(Rosetta.call(424, this));
+        return Rosetta.asLong(Rosetta.call(729, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class ImportanceSamplingOptions extends NativeObject {
      * @param value the new value
      */
     public void setNumSamples(long value) {
-        Rosetta.call(425, this, value);
+        Rosetta.call(730, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class ImportanceSamplingOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(426, this));
+        return Rosetta.asLong(Rosetta.call(731, this));
     }
 
     /**
@@ -61,6 +61,6 @@ public class ImportanceSamplingOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(427, this, value);
+        Rosetta.call(732, this, value);
     }
 }

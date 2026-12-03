@@ -31,25 +31,25 @@ classdef BoundaryCondition1D < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 654, false, varargin{:});
+      __datamunge__(-2, obj, 924, false, varargin{:});
     end
     function v = get.type (obj)
-      v = __datamunge__(648, obj);
+      v = __datamunge__(918, obj);
     end
     function set.type (obj, v)
-      __datamunge__(649, obj, v);
+      __datamunge__(919, obj, v);
     end
     function v = get.value (obj)
-      v = __datamunge__(650, obj);
+      v = __datamunge__(920, obj);
     end
     function set.value (obj, v)
-      __datamunge__(651, obj, v);
+      __datamunge__(921, obj, v);
     end
     function v = get.robin_coefficient (obj)
-      v = __datamunge__(652, obj);
+      v = __datamunge__(922, obj);
     end
     function set.robin_coefficient (obj, v)
-      __datamunge__(653, obj, v);
+      __datamunge__(923, obj, v);
     end
   end
 end

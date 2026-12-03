@@ -30,7 +30,7 @@ public class Tensor extends NativeObject {
     @SuppressWarnings("this-escape")
     public Tensor(long[] shape) {
         super(RAW);
-        Rosetta.construct(this, Tensor.class, false, 2859, shape);
+        Rosetta.construct(this, Tensor.class, false, 3302, shape);
     }
 
     /**
@@ -44,7 +44,7 @@ public class Tensor extends NativeObject {
     @SuppressWarnings("this-escape")
     public Tensor(long[] shape, String dtype) {
         super(RAW);
-        Rosetta.construct(this, Tensor.class, false, 2859, shape, dtype);
+        Rosetta.construct(this, Tensor.class, false, 3302, shape, dtype);
     }
 
     /**
@@ -56,7 +56,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public static Tensor zeros(long[] shape) {
-        return Rosetta.asObject(Rosetta.call(2780, shape), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3223, shape), Tensor.class);
     }
 
     /**
@@ -68,7 +68,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public static Tensor ones(long[] shape) {
-        return Rosetta.asObject(Rosetta.call(2781, shape), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3224, shape), Tensor.class);
     }
 
     /**
@@ -81,7 +81,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public static Tensor full(long[] shape, double value) {
-        return Rosetta.asObject(Rosetta.call(2782, shape, value), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3225, shape, value), Tensor.class);
     }
 
     /**
@@ -94,7 +94,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public static Tensor fromValues(long[] shape, double[] values) {
-        return Rosetta.asObject(Rosetta.call(2783, shape, values), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3226, shape, values), Tensor.class);
     }
 
     /**
@@ -107,7 +107,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public static Tensor fromBoolValues(long[] shape, int[] values) {
-        return Rosetta.asObject(Rosetta.call(2784, shape, values), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3227, shape, values), Tensor.class);
     }
 
     /**
@@ -120,7 +120,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public static Tensor fromStringValues(long[] shape, List<String> values) {
-        return Rosetta.asObject(Rosetta.call(2785, shape, values), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3228, shape, values), Tensor.class);
     }
 
     /**
@@ -135,7 +135,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public static Tensor arange(double start, double stop) {
-        return Rosetta.asObject(Rosetta.call(2786, start, stop), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3229, start, stop), Tensor.class);
     }
 
     /**
@@ -149,7 +149,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public static Tensor arange(double start, double stop, double step) {
-        return Rosetta.asObject(Rosetta.call(2786, start, stop, step), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3229, start, stop, step), Tensor.class);
     }
 
     /**
@@ -161,7 +161,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public static Tensor eye(long n) {
-        return Rosetta.asObject(Rosetta.call(2787, n), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3230, n), Tensor.class);
     }
 
     /**
@@ -172,7 +172,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public long ndim() {
-        return Rosetta.asLong(Rosetta.call(2788, this));
+        return Rosetta.asLong(Rosetta.call(3231, this));
     }
 
     /**
@@ -183,7 +183,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public long[] shape() {
-        return Rosetta.asLongs(Rosetta.call(2789, this));
+        return Rosetta.asLongs(Rosetta.call(3232, this));
     }
 
     /**
@@ -194,7 +194,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public long size() {
-        return Rosetta.asLong(Rosetta.call(2790, this));
+        return Rosetta.asLong(Rosetta.call(3233, this));
     }
 
     /**
@@ -205,7 +205,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public String dtypeName() {
-        return Rosetta.asString(Rosetta.call(2791, this));
+        return Rosetta.asString(Rosetta.call(3234, this));
     }
 
     /**
@@ -217,7 +217,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public double at(long[] index) {
-        return Rosetta.asDouble(Rosetta.call(2792, this, index));
+        return Rosetta.asDouble(Rosetta.call(3235, this, index));
     }
 
     /**
@@ -229,7 +229,7 @@ public class Tensor extends NativeObject {
      * @param value the C++ argument {@code value}
      */
     public void set(long[] index, double value) {
-        Rosetta.call(2793, this, index, value);
+        Rosetta.call(3236, this, index, value);
     }
 
     /**
@@ -241,7 +241,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public String stringAt(long[] index) {
-        return Rosetta.asString(Rosetta.call(2794, this, index));
+        return Rosetta.asString(Rosetta.call(3237, this, index));
     }
 
     /**
@@ -253,7 +253,7 @@ public class Tensor extends NativeObject {
      * @param value the C++ argument {@code value}
      */
     public void setString(long[] index, String value) {
-        Rosetta.call(2795, this, index, value);
+        Rosetta.call(3238, this, index, value);
     }
 
     /**
@@ -265,7 +265,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public double atFlat(long i) {
-        return Rosetta.asDouble(Rosetta.call(2796, this, i));
+        return Rosetta.asDouble(Rosetta.call(3239, this, i));
     }
 
     /**
@@ -277,7 +277,7 @@ public class Tensor extends NativeObject {
      * @param value the C++ argument {@code value}
      */
     public void setFlat(long i, double value) {
-        Rosetta.call(2797, this, i, value);
+        Rosetta.call(3240, this, i, value);
     }
 
     /**
@@ -289,7 +289,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public String stringAtFlat(long i) {
-        return Rosetta.asString(Rosetta.call(2798, this, i));
+        return Rosetta.asString(Rosetta.call(3241, this, i));
     }
 
     /**
@@ -301,7 +301,7 @@ public class Tensor extends NativeObject {
      * @param value the C++ argument {@code value}
      */
     public void setStringFlat(long i, String value) {
-        Rosetta.call(2799, this, i, value);
+        Rosetta.call(3242, this, i, value);
     }
 
     /**
@@ -313,7 +313,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor reshape(long[] newShape) {
-        return Rosetta.asObject(Rosetta.call(2800, this, newShape), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3243, this, newShape), Tensor.class);
     }
 
     /**
@@ -324,7 +324,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor flatten() {
-        return Rosetta.asObject(Rosetta.call(2801, this), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3244, this), Tensor.class);
     }
 
     /**
@@ -337,7 +337,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor transpose() {
-        return Rosetta.asObject(Rosetta.call(2802, this), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3245, this), Tensor.class);
     }
 
     /**
@@ -349,7 +349,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor transpose(long[] permutation) {
-        return Rosetta.asObject(Rosetta.call(2802, this, permutation), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3245, this, permutation), Tensor.class);
     }
 
     /**
@@ -360,7 +360,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor squeeze() {
-        return Rosetta.asObject(Rosetta.call(2803, this), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3246, this), Tensor.class);
     }
 
     /**
@@ -372,7 +372,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor squeezeAxis(long axis) {
-        return Rosetta.asObject(Rosetta.call(2804, this, axis), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3247, this, axis), Tensor.class);
     }
 
     /**
@@ -384,7 +384,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor expandDims(long axis) {
-        return Rosetta.asObject(Rosetta.call(2805, this, axis), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3248, this, axis), Tensor.class);
     }
 
     /**
@@ -400,7 +400,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor slice(long axis, long start, long stop) {
-        return Rosetta.asObject(Rosetta.call(2806, this, axis, start, stop), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3249, this, axis, start, stop), Tensor.class);
     }
 
     /**
@@ -415,7 +415,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor slice(long axis, long start, long stop, long step) {
-        return Rosetta.asObject(Rosetta.call(2806, this, axis, start, stop, step), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3249, this, axis, start, stop, step), Tensor.class);
     }
 
     /**
@@ -428,7 +428,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor indexSelect(long axis, long[] indices) {
-        return Rosetta.asObject(Rosetta.call(2807, this, axis, indices), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3250, this, axis, indices), Tensor.class);
     }
 
     /**
@@ -442,7 +442,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public static Tensor concatenate2(Tensor a, Tensor b, long axis) {
-        return Rosetta.asObject(Rosetta.call(2808, a, b, axis), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3251, a, b, axis), Tensor.class);
     }
 
     /**
@@ -456,7 +456,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public static Tensor stack2(Tensor a, Tensor b, long axis) {
-        return Rosetta.asObject(Rosetta.call(2809, a, b, axis), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3252, a, b, axis), Tensor.class);
     }
 
     /**
@@ -468,7 +468,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor add(Tensor other) {
-        return Rosetta.asObject(Rosetta.call(2810, this, other), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3253, this, other), Tensor.class);
     }
 
     /**
@@ -480,7 +480,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor subtract(Tensor other) {
-        return Rosetta.asObject(Rosetta.call(2811, this, other), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3254, this, other), Tensor.class);
     }
 
     /**
@@ -492,7 +492,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor multiply(Tensor other) {
-        return Rosetta.asObject(Rosetta.call(2812, this, other), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3255, this, other), Tensor.class);
     }
 
     /**
@@ -504,7 +504,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor divide(Tensor other) {
-        return Rosetta.asObject(Rosetta.call(2813, this, other), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3256, this, other), Tensor.class);
     }
 
     /**
@@ -516,7 +516,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor power(Tensor other) {
-        return Rosetta.asObject(Rosetta.call(2814, this, other), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3257, this, other), Tensor.class);
     }
 
     /**
@@ -528,7 +528,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor addScalar(double scalar) {
-        return Rosetta.asObject(Rosetta.call(2815, this, scalar), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3258, this, scalar), Tensor.class);
     }
 
     /**
@@ -540,7 +540,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor subtractScalar(double scalar) {
-        return Rosetta.asObject(Rosetta.call(2816, this, scalar), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3259, this, scalar), Tensor.class);
     }
 
     /**
@@ -552,7 +552,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor multiplyScalar(double scalar) {
-        return Rosetta.asObject(Rosetta.call(2817, this, scalar), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3260, this, scalar), Tensor.class);
     }
 
     /**
@@ -564,7 +564,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor divideScalar(double scalar) {
-        return Rosetta.asObject(Rosetta.call(2818, this, scalar), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3261, this, scalar), Tensor.class);
     }
 
     /**
@@ -576,7 +576,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor powerScalar(double exponent) {
-        return Rosetta.asObject(Rosetta.call(2819, this, exponent), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3262, this, exponent), Tensor.class);
     }
 
     /**
@@ -587,7 +587,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor negate() {
-        return Rosetta.asObject(Rosetta.call(2820, this), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3263, this), Tensor.class);
     }
 
     /**
@@ -598,7 +598,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor abs() {
-        return Rosetta.asObject(Rosetta.call(2821, this), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3264, this), Tensor.class);
     }
 
     /**
@@ -609,7 +609,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor sqrt() {
-        return Rosetta.asObject(Rosetta.call(2822, this), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3265, this), Tensor.class);
     }
 
     /**
@@ -620,7 +620,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor exp() {
-        return Rosetta.asObject(Rosetta.call(2823, this), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3266, this), Tensor.class);
     }
 
     /**
@@ -631,7 +631,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor log() {
-        return Rosetta.asObject(Rosetta.call(2824, this), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3267, this), Tensor.class);
     }
 
     /**
@@ -643,7 +643,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor apply(Callback callback) {
-        return Rosetta.asObject(Rosetta.call(2825, this, callback), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3268, this, callback), Tensor.class);
     }
 
     /**
@@ -655,7 +655,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor equal(Tensor other) {
-        return Rosetta.asObject(Rosetta.call(2826, this, other), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3269, this, other), Tensor.class);
     }
 
     /**
@@ -667,7 +667,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor notEqual(Tensor other) {
-        return Rosetta.asObject(Rosetta.call(2827, this, other), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3270, this, other), Tensor.class);
     }
 
     /**
@@ -679,7 +679,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor less(Tensor other) {
-        return Rosetta.asObject(Rosetta.call(2828, this, other), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3271, this, other), Tensor.class);
     }
 
     /**
@@ -691,7 +691,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor lessEqual(Tensor other) {
-        return Rosetta.asObject(Rosetta.call(2829, this, other), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3272, this, other), Tensor.class);
     }
 
     /**
@@ -703,7 +703,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor greater(Tensor other) {
-        return Rosetta.asObject(Rosetta.call(2830, this, other), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3273, this, other), Tensor.class);
     }
 
     /**
@@ -715,7 +715,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor greaterEqual(Tensor other) {
-        return Rosetta.asObject(Rosetta.call(2831, this, other), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3274, this, other), Tensor.class);
     }
 
     /**
@@ -726,7 +726,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public double sum() {
-        return Rosetta.asDouble(Rosetta.call(2832, this));
+        return Rosetta.asDouble(Rosetta.call(3275, this));
     }
 
     /**
@@ -737,7 +737,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public double mean() {
-        return Rosetta.asDouble(Rosetta.call(2833, this));
+        return Rosetta.asDouble(Rosetta.call(3276, this));
     }
 
     /**
@@ -748,7 +748,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public double max() {
-        return Rosetta.asDouble(Rosetta.call(2834, this));
+        return Rosetta.asDouble(Rosetta.call(3277, this));
     }
 
     /**
@@ -759,7 +759,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public double min() {
-        return Rosetta.asDouble(Rosetta.call(2835, this));
+        return Rosetta.asDouble(Rosetta.call(3278, this));
     }
 
     /**
@@ -770,7 +770,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public double prod() {
-        return Rosetta.asDouble(Rosetta.call(2836, this));
+        return Rosetta.asDouble(Rosetta.call(3279, this));
     }
 
     /**
@@ -781,7 +781,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public long argmax() {
-        return Rosetta.asLong(Rosetta.call(2837, this));
+        return Rosetta.asLong(Rosetta.call(3280, this));
     }
 
     /**
@@ -792,7 +792,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public long argmin() {
-        return Rosetta.asLong(Rosetta.call(2838, this));
+        return Rosetta.asLong(Rosetta.call(3281, this));
     }
 
     /**
@@ -803,7 +803,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public boolean all() {
-        return Rosetta.asBoolean(Rosetta.call(2839, this));
+        return Rosetta.asBoolean(Rosetta.call(3282, this));
     }
 
     /**
@@ -814,7 +814,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public boolean any() {
-        return Rosetta.asBoolean(Rosetta.call(2840, this));
+        return Rosetta.asBoolean(Rosetta.call(3283, this));
     }
 
     /**
@@ -828,7 +828,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor sumAxis(long axis) {
-        return Rosetta.asObject(Rosetta.call(2841, this, axis), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3284, this, axis), Tensor.class);
     }
 
     /**
@@ -841,7 +841,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor sumAxis(long axis, boolean keepdims) {
-        return Rosetta.asObject(Rosetta.call(2841, this, axis, keepdims), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3284, this, axis, keepdims), Tensor.class);
     }
 
     /**
@@ -855,7 +855,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor meanAxis(long axis) {
-        return Rosetta.asObject(Rosetta.call(2842, this, axis), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3285, this, axis), Tensor.class);
     }
 
     /**
@@ -868,7 +868,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor meanAxis(long axis, boolean keepdims) {
-        return Rosetta.asObject(Rosetta.call(2842, this, axis, keepdims), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3285, this, axis, keepdims), Tensor.class);
     }
 
     /**
@@ -882,7 +882,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor maxAxis(long axis) {
-        return Rosetta.asObject(Rosetta.call(2843, this, axis), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3286, this, axis), Tensor.class);
     }
 
     /**
@@ -895,7 +895,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor maxAxis(long axis, boolean keepdims) {
-        return Rosetta.asObject(Rosetta.call(2843, this, axis, keepdims), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3286, this, axis, keepdims), Tensor.class);
     }
 
     /**
@@ -909,7 +909,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor minAxis(long axis) {
-        return Rosetta.asObject(Rosetta.call(2844, this, axis), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3287, this, axis), Tensor.class);
     }
 
     /**
@@ -922,7 +922,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor minAxis(long axis, boolean keepdims) {
-        return Rosetta.asObject(Rosetta.call(2844, this, axis, keepdims), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3287, this, axis, keepdims), Tensor.class);
     }
 
     /**
@@ -936,7 +936,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor prodAxis(long axis) {
-        return Rosetta.asObject(Rosetta.call(2845, this, axis), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3288, this, axis), Tensor.class);
     }
 
     /**
@@ -949,7 +949,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor prodAxis(long axis, boolean keepdims) {
-        return Rosetta.asObject(Rosetta.call(2845, this, axis, keepdims), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3288, this, axis, keepdims), Tensor.class);
     }
 
     /**
@@ -963,7 +963,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor argmaxAxis(long axis) {
-        return Rosetta.asObject(Rosetta.call(2846, this, axis), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3289, this, axis), Tensor.class);
     }
 
     /**
@@ -976,7 +976,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor argmaxAxis(long axis, boolean keepdims) {
-        return Rosetta.asObject(Rosetta.call(2846, this, axis, keepdims), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3289, this, axis, keepdims), Tensor.class);
     }
 
     /**
@@ -990,7 +990,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor argminAxis(long axis) {
-        return Rosetta.asObject(Rosetta.call(2847, this, axis), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3290, this, axis), Tensor.class);
     }
 
     /**
@@ -1003,7 +1003,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor argminAxis(long axis, boolean keepdims) {
-        return Rosetta.asObject(Rosetta.call(2847, this, axis, keepdims), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3290, this, axis, keepdims), Tensor.class);
     }
 
     /**
@@ -1015,7 +1015,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor matmul(Tensor other) {
-        return Rosetta.asObject(Rosetta.call(2848, this, other), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3291, this, other), Tensor.class);
     }
 
     /**
@@ -1027,7 +1027,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public double dot(Tensor other) {
-        return Rosetta.asDouble(Rosetta.call(2849, this, other));
+        return Rosetta.asDouble(Rosetta.call(3292, this, other));
     }
 
     /**
@@ -1039,7 +1039,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor outer(Tensor other) {
-        return Rosetta.asObject(Rosetta.call(2850, this, other), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3293, this, other), Tensor.class);
     }
 
     /**
@@ -1052,7 +1052,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public static Tensor fromImage(Image img) {
-        return Rosetta.asObject(Rosetta.call(2851, img), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3294, img), Tensor.class);
     }
 
     /**
@@ -1070,7 +1070,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public static Tensor conv2d(Tensor input, Tensor kernel, Tensor bias) {
-        return Rosetta.asObject(Rosetta.call(2852, input, kernel, bias), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3295, input, kernel, bias), Tensor.class);
     }
 
     /**
@@ -1089,7 +1089,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public static Tensor conv2d(Tensor input, Tensor kernel, Tensor bias, int stride) {
-        return Rosetta.asObject(Rosetta.call(2852, input, kernel, bias, stride), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3295, input, kernel, bias, stride), Tensor.class);
     }
 
     /**
@@ -1107,7 +1107,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public static Tensor conv2d(Tensor input, Tensor kernel, Tensor bias, int stride, int padding) {
-        return Rosetta.asObject(Rosetta.call(2852, input, kernel, bias, stride, padding), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3295, input, kernel, bias, stride, padding), Tensor.class);
     }
 
     /**
@@ -1121,7 +1121,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor maxPool2d(int poolSize) {
-        return Rosetta.asObject(Rosetta.call(2853, this, poolSize), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3296, this, poolSize), Tensor.class);
     }
 
     /**
@@ -1134,7 +1134,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor maxPool2d(int poolSize, int stride) {
-        return Rosetta.asObject(Rosetta.call(2853, this, poolSize, stride), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3296, this, poolSize, stride), Tensor.class);
     }
 
     /**
@@ -1148,7 +1148,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor avgPool2d(int poolSize) {
-        return Rosetta.asObject(Rosetta.call(2854, this, poolSize), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3297, this, poolSize), Tensor.class);
     }
 
     /**
@@ -1161,7 +1161,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor avgPool2d(int poolSize, int stride) {
-        return Rosetta.asObject(Rosetta.call(2854, this, poolSize, stride), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3297, this, poolSize, stride), Tensor.class);
     }
 
     /**
@@ -1172,7 +1172,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor relu() {
-        return Rosetta.asObject(Rosetta.call(2855, this), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3298, this), Tensor.class);
     }
 
     /**
@@ -1183,7 +1183,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor sigmoid() {
-        return Rosetta.asObject(Rosetta.call(2856, this), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3299, this), Tensor.class);
     }
 
     /**
@@ -1194,7 +1194,7 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public Tensor softmax() {
-        return Rosetta.asObject(Rosetta.call(2857, this), Tensor.class);
+        return Rosetta.asObject(Rosetta.call(3300, this), Tensor.class);
     }
 
     /**
@@ -1208,7 +1208,7 @@ public class Tensor extends NativeObject {
      */
     @Override
     public String toString() {
-        return Rosetta.asString(Rosetta.call(2858, this));
+        return Rosetta.asString(Rosetta.call(3301, this));
     }
 
     /**
@@ -1220,6 +1220,6 @@ public class Tensor extends NativeObject {
      * @return the result
      */
     public String toString(long maxElements) {
-        return Rosetta.asString(Rosetta.call(2858, this, maxElements));
+        return Rosetta.asString(Rosetta.call(3301, this, maxElements));
     }
 }

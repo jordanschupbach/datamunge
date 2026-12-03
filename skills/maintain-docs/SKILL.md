@@ -14,7 +14,11 @@ not require completing the repository's existing documentation backlog.
 
 C/C++ headers and implementations are canonical. Use adjacent `/// @brief`
 comments and `///<` field/enum descriptions so Doxygen and language servers can
-attach prose to the definition. Document private helpers, aliases, static state,
+attach prose to the definition. C headers (`.h`, compiled as C17) use
+`/** @brief ... */` blocks and `/**< ... */` member descriptions by convention;
+the tags are the same. A C function's contract lists its `datamunge_status` results under
+`@return` (there is no `@throws`); the C++ wrapper keeps the `@throws` list and
+its examples, and the C header points to it (`C++: <unit>.hpp`). Document private helpers, aliases, static state,
 and file purposes too. Explain constraints, units/shapes, defaults, mutation,
 ownership/lifetimes, errors, and concurrency when they matter. Preserve accurate
 existing prose and read implementations before promising behavior.

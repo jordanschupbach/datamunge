@@ -33,49 +33,49 @@ classdef ACOROptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1213, false, varargin{:});
+      __datamunge__(-2, obj, 1521, false, varargin{:});
     end
     function v = get.archive_size (obj)
-      v = __datamunge__(1199, obj);
+      v = __datamunge__(1507, obj);
     end
     function set.archive_size (obj, v)
-      __datamunge__(1200, obj, v);
+      __datamunge__(1508, obj, v);
     end
     function v = get.samples_per_iteration (obj)
-      v = __datamunge__(1201, obj);
+      v = __datamunge__(1509, obj);
     end
     function set.samples_per_iteration (obj, v)
-      __datamunge__(1202, obj, v);
+      __datamunge__(1510, obj, v);
     end
     function v = get.locality (obj)
-      v = __datamunge__(1203, obj);
+      v = __datamunge__(1511, obj);
     end
     function set.locality (obj, v)
-      __datamunge__(1204, obj, v);
+      __datamunge__(1512, obj, v);
     end
     function v = get.convergence_speed (obj)
-      v = __datamunge__(1205, obj);
+      v = __datamunge__(1513, obj);
     end
     function set.convergence_speed (obj, v)
-      __datamunge__(1206, obj, v);
+      __datamunge__(1514, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1207, obj);
+      v = __datamunge__(1515, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1208, obj, v);
+      __datamunge__(1516, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1209, obj);
+      v = __datamunge__(1517, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1210, obj, v);
+      __datamunge__(1518, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1211, obj);
+      v = __datamunge__(1519, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1212, obj, v);
+      __datamunge__(1520, obj, v);
     end
   end
 end

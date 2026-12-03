@@ -81,6 +81,23 @@ datamunge.BCType = {
     Robin = 2,
 }
 
+---Kind of one actual antipodal support decision.
+---
+---**Example**
+---
+---```cpp
+---const auto kind=dm::geometry::CaliperEventKind::AreaAdvance;
+---std::print("{}\n",static_cast<int>(kind)); // 0
+---```
+---
+---Arguments of this type also accept the enumerator names as strings.
+---@enum datamunge.CaliperEventKind
+datamunge.CaliperEventKind = {
+    AreaAdvance = 0,
+    AreaStop = 1,
+    PairTest = 2,
+}
+
 ---Selected predecessor of an actual positive DTW cell.
 ---advance_a changes the first coordinate, advance_b the second. Finite ties
 ---prefer diagonal, then advance_a, then advance_b. Unrepresentable accumulated
@@ -140,7 +157,32 @@ datamunge.HullPass = {
     upper = 1,
 }
 
----C++ enumeration `datamunge::geometry::Orientation`
+---Actual nearest-query phase: visited point or post-near-subtree far-plane decision.
+---
+---**Example**
+---
+---```cpp
+---const auto t=dm::geometry::KDTree2D({{0,0}}).nearest_trace({1,1});
+---std::print("{}\n",t.probes[0].action==dm::geometry::KDProbeAction::Visit); // true
+---```
+---
+---See also: `KDNearestProbe`
+---
+---Arguments of this type also accept the enumerator names as strings.
+---@enum datamunge.KDProbeAction
+datamunge.KDProbeAction = {
+    Visit = 0,
+    FarPlane = 1,
+}
+
+---Exact orientation of three stored finite binary64 points.
+---
+---**Example**
+---
+---```cpp
+---const auto value=dm::geometry::Orientation::Collinear;
+---std::print("{}\n",static_cast<int>(value)); // 0
+---```
 ---
 ---Arguments of this type also accept the enumerator names as strings.
 ---@enum datamunge.Orientation
@@ -148,6 +190,23 @@ datamunge.Orientation = {
     Collinear = 0,
     Clockwise = 1,
     CounterClockwise = 2,
+}
+
+---Exact intersection-set type for two closed finite segments.
+---
+---**Example**
+---
+---```cpp
+---const auto value=dm::geometry::SegmentContact::None;
+---std::print("{}\n",static_cast<int>(value)); // 0
+---```
+---
+---Arguments of this type also accept the enumerator names as strings.
+---@enum datamunge.SegmentContact
+datamunge.SegmentContact = {
+    None = 0,
+    Point = 1,
+    Overlap = 2,
 }
 
 ---How a DataSeries is drawn and how its coordinate vectors are read.
@@ -162,6 +221,48 @@ datamunge.DataSeries_Kind = {
     Polygon = 4,
     Text = 5,
     Segment = 6,
+}
+
+---One drawn layer of a plot (points, a line, bars, a box, a polygon, a label, or
+---segments), as stored by RPlot's layer verbs and read back through Plot::series().
+---Marker drawn at each point of a scatter layer. Shapes give a second, colour-free cue for
+---groups (redundant encoding), so figures stay readable in greyscale and for colour-blind
+---readers.
+---
+---A plain aggregate holding data coordinates and styling. Which fields matter depends on
+---kind; each Kind value documents how it reads x, y, and the other fields. Layers are drawn
+---in insertion order, after the reference lines, and every layer's coordinates widen the
+---automatic axis ranges (bars also pull the y range down or up to 0). A nonempty label puts
+---the layer in the automatic legend unless it is a Text layer. User code normally creates
+---layers through RPlot verbs (points(), lines(), bars(), ...) and only reads this struct.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0), "pts");
+---const dm::graphics::DataSeries& s = plt.series()[0];
+---std::print("{} {} {} {}\n", s.kind == dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
+---           s.label, s.marker_size);  // true 2 pts 4
+---```
+---
+---**Example**
+---
+---```cpp
+---auto p = dm::graphics::RPlot::create();
+---p.points({1, 2}, {1, 2}, "a").marker(dm::graphics::MarkerShape::Triangle);
+---std::println("{}", p.to_svg().find("<polygon") != std::string::npos); // true
+---```
+---
+---See also: `RPlot::marker()`, `class_marker()`
+---
+---Arguments of this type also accept the enumerator names as strings.
+---@enum datamunge.MarkerShape
+datamunge.MarkerShape = {
+    Circle = 0,
+    Square = 1,
+    Triangle = 2,
+    Diamond = 3,
+    Cross = 4,
 }
 
 ---The number of stored bytes per pixel doubles as the mode's own value (1/2/3/4), so
@@ -185,7 +286,36 @@ datamunge.ResampleFilter = {
     Bilinear = 1,
 }
 
----C++ enumeration `datamunge::ode::StepMethod`
+---Actual selected step kernel, distinguishing startup/shortened Adams tails.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::ode::ODEAttemptKind::rk4_tail==dm::ode::ODEAttemptKind::rk4_tail); // true
+---```
+---
+---See also: `ODEAttempt`
+---
+---Arguments of this type also accept the enumerator names as strings.
+---@enum datamunge.ODEAttemptKind
+datamunge.ODEAttemptKind = {
+    fixed_step = 0,
+    rk45_trial = 1,
+    rk4_startup = 2,
+    adams_bashforth = 3,
+    adams_pece = 4,
+    rk4_tail = 5,
+}
+
+---Original native explicit/adaptive/PECE method selectors.
+---
+---**Example**
+---
+---```cpp
+---dm::ode::ODEOptions o;std::print("{}\n",o.method==dm::ode::StepMethod::RK4); // true
+---```
+---
+---See also: `ODESolver`
 ---
 ---Arguments of this type also accept the enumerator names as strings.
 ---@enum datamunge.StepMethod
@@ -955,6 +1085,3298 @@ function datamunge.ResidualFunction:residuals(coordinates) end
 ---@return number[][]
 function datamunge.ResidualFunction:jacobian(coordinates) end
 
+---Settings for NUTS.
+---@class datamunge.NUTSOptions
+---@field num_samples integer Number of post-warmup draws.
+---@field num_warmup integer Number of warmup iterations (step-size adaptation).
+---@field max_tree_depth integer Caps the recursive trajectory-doubling at 2^max_tree_depth leapfrog steps per iteration.
+---@field initial_step_size number Leapfrog step size at the start of warmup.
+---@field target_accept_rate number Mean acceptance statistic the dual-averaging adaptation aims for.
+---@field max_delta_error number A trajectory is flagged as diverging once the Hamiltonian drifts by more than this from its initial value (Stan's default of 1000).
+---@field seed integer Random seed (chain k of sample_chains() uses seed + k).
+---@overload fun(): datamunge.NUTSOptions
+datamunge.NUTSOptions = {}
+
+---Output of NUTS::sample().
+---@class datamunge.NUTSResult
+---@field samples number[][] Post-warmup draws, one vector<double> per sample.
+---@field accept_rate number Mean Metropolis acceptance statistic across all iterations (the same quantity the step-size adaptation targets).
+---@field final_step_size number Step size used after warmup.
+---@field num_divergences integer Number of iterations, warmup included, whose trajectory diverged.
+---@field divergent integer[] Per post-warmup draw: 1 if that iteration's trajectory diverged, else 0.
+---@field tree_depth integer[] Per post-warmup draw: number of trajectory doublings performed (tree depth).
+---@field n_leapfrog integer[] Per post-warmup draw: number of leapfrog steps (gradient evaluations) used.
+---@field energy number[] Per post-warmup draw: the Hamiltonian
+---@field accept_stat number[] Per post-warmup draw: the acceptance statistic (mean Metropolis acceptance probability over the trajectory's leaves), the quantity step-size adaptation targets.
+---@field warmup_samples number[][] Warmup draws, one per warmup iteration (for trace plots with warmup shown).
+---@field warmup_step_size number[] Step size used in each warmup iteration (the dual-averaging path).
+---@field warmup_accept_stat number[] Acceptance statistic of each warmup iteration.
+---@field warmup_tree_depth integer[] Tree depth of each warmup iteration.
+---@overload fun(): datamunge.NUTSResult
+datamunge.NUTSResult = {}
+
+---The No-U-Turn Sampler (Hoffman & Gelman 2014, the efficient slice-sampling
+---variant, Algorithm 3): Hamiltonian Monte Carlo with an automatically chosen
+---trajectory length -- the leapfrog trajectory is grown by repeated doubling until
+---it would start turning back on itself (a "U-turn"), removing the need to hand-tune
+---a fixed number of leapfrog steps. Step size is still adapted via the same
+---dual-averaging scheme as HMC. Uses an identity mass matrix.
+---@class datamunge.NUTS
+---@overload fun(options?: datamunge.NUTSOptions): datamunge.NUTS
+datamunge.NUTS = {}
+
+---Runs one chain: warmup with step-size adaptation, then num_samples draws.
+---@param log_posterior datamunge.DifferentiableFunction Log density (up to a constant) and its gradient.
+---@param initial_params number[] Starting point on the unconstrained scale.
+---@return datamunge.NUTSResult # Draws plus acceptance, step size and per-draw diagnostics.
+function datamunge.NUTS:sample(log_posterior, initial_params) end
+
+---The options this NUTS was configured with.
+---@return datamunge.NUTSOptions # The stored options.
+function datamunge.NUTS:options() end
+
+---Base class for user-defined callbacks invoked by datamunge functions.
+---
+---Derive from this class and override `call()` to supply custom behavior
+---wherever a `Callback*` is accepted.
+---
+---Subclass it in Lua with `Callback:extend{...}`: methods of the subclass override the C++ virtual methods.
+---@class datamunge.Callback
+---@overload fun(): datamunge.Callback
+datamunge.Callback = {}
+
+---A Lua subclass of Callback: its methods override the C++ virtual methods.
+---
+---```lua
+---local Mine = datamunge.Callback:extend{}
+---function Mine:method(...) ... end
+---local object = Mine(...)
+---```
+---@param methods? table
+---@return table
+function datamunge.Callback:extend(methods) end
+
+---Applies the callback to a single value.
+---@param x number Input value.
+---@return number # Transformed value; the default implementation returns `x` unchanged.
+function datamunge.Callback:call(x) end
+
+---A plotting color: 8-bit red, green, and blue channels plus an alpha opacity,
+---the C++ counterpart of R's `rgb(r, g, b, alpha, maxColorValue = 255)`.
+---
+---Brace-initialize numeric channels: `dm::RGB{255, 0, 0}` is opaque red and
+---`dm::RGB{255, 0, 0, 0.5}` is half-transparent red. A default-constructed RGB is the
+---library's dark-slate ink `{31, 41, 55}`, fully opaque. Channels are not validated: keep
+---them in [0, 255] (both the raster and SVG renderers clamp out-of-range channels), and
+---keep alpha in [0, 1] (both renderers clamp it). Every plotting API takes RGBA (the same type as RGB) by value,
+---and `dm::c(...)` of several RGBs builds a palette usable with `select()` and set_col().
+---Color strings convert implicitly: names are case-insensitive black, white, red, green,
+---blue, yellow, cyan, magenta, gray/grey and transparent; hex accepts #RRGGBB and
+---#RRGGBBAA, with alpha last and scaled to [0, 1]. Malformed text throws before a
+---plot is changed. RGB and RGBA remain the same type, preserving existing palettes
+---and the binary layout of numeric colors. Parsing owns no reference to the string.
+---
+---**Example**
+---
+---```cpp
+---const auto gold = dm::RGB{255, 215, 0};
+---const auto glass = dm::RGBA{37, 99, 235, 0.3};  // translucent blue
+---const dm::RGB ink;                              // {31, 41, 55}, opaque
+---std::print("{} {} {}\n", gold.r, glass.alpha, ink.r);  // 255 0.3 31
+---const auto palette = dm::c(gold, glass);       // a dm::Vector<dm::RGB>
+---```
+---
+---See also: `dm::RGBA`, `dm::Plot::set_col()`, `dm::points()`
+---@class datamunge.RGB
+---@field r integer Red channel, 0-255 (default 31).
+---@field g integer Green channel, 0-255 (default 41).
+---@field b integer Blue channel, 0-255 (default 55).
+---@field alpha number Opacity in [0, 1]; 1 (the default) is opaque, 0 is invisible.
+---@overload fun(): datamunge.RGB
+---@overload fun(red: integer, green: integer, blue: integer, opacity?: number): datamunge.RGB
+---@overload fun(red: integer): datamunge.RGB
+---@overload fun(red: integer, green: integer): datamunge.RGB
+---@overload fun(color: string): datamunge.RGB
+datamunge.RGB = {}
+
+---See also: `Plot::series()`, `RPlot::points()`, `RPlot::lines()`
+---@class datamunge.DataSeries
+---@field kind datamunge.DataSeries_Kind How the layer is drawn (default Line).
+---@field x number[] Horizontal data coordinates; meaning depends on kind.
+---@field y number[] Vertical data coordinates; meaning depends on kind.
+---@field label string Legend text (or the drawn text for Kind::Text); empty omits it.
+---@field color datamunge.RGB Layer color, including alpha (default RGBA{}, dark slate).
+---@field stroke_width number Line, Segment, and outline-Polygon width in pixels (default 2).
+---@field marker_size number Scatter marker radius, or Text font size, in pixels (default 4).
+---@field bar_width number Bar or Box width in data units (default 0.8).
+---@field filled boolean Polygon only: true fills it, false draws its outline (default false).
+---@field text_hjust number Text only: 0 starts the text at x, 0.5 centres it, 1 ends it at x (R's `adj`).
+---@field point_colors datamunge.RGB[] Optional scatter palette, recycled in input order; empty uses color for every point.
+---@field marker_shape datamunge.MarkerShape Scatter only: the marker drawn at each point.
+---@overload fun(): datamunge.DataSeries
+datamunge.DataSeries = {}
+
+---A straight reference line across the whole plotting area, as drawn by R's
+---`abline(a, b)`, `abline(h =)` and `abline(v =)`.
+---
+---A sloped or horizontal line is y = value + slope * x evaluated at both ends of the visible
+---x range; a vertical line sits at x = value and ignores slope. Reference lines are drawn
+---beneath every DataSeries. Vertical lines widen the automatic x range to include them;
+---sloped and horizontal lines never change the axis ranges. Created by RPlot::abline(),
+---abline_h(), abline_v(), and qqline(); read back through Plot::reference_lines().
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot(dm::c(0.0, 1.0), dm::c(0.0, 2.0)).abline(0.5, 2.0).abline_v(0.25);
+---const auto& lines = plt.reference_lines();
+---std::print("{} {} {}\n", lines[0].slope, lines[1].vertical, lines[1].value);  // 2 true 0.25
+---```
+---
+---**References**
+---
+---- R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html
+---
+---See also: `RPlot::abline()`, `Plot::reference_lines()`
+---@class datamunge.ABLine
+---@field vertical boolean True for a vertical line at x = value (default false).
+---@field value number y-intercept for a sloped/horizontal line; x-position for a vertical line
+---@field slope number Change in y per unit x; ignored when vertical (default 0).
+---@field color datamunge.RGB Line color (default opaque black).
+---@field stroke_width number Line width in pixels (default 1).
+---@overload fun(): datamunge.ABLine
+datamunge.ABLine = {}
+
+---One manually specified legend row, as drawn by R's `legend()`.
+---
+---When a plot has any manual entries, they replace the default auto-generated
+---(one-row-per-labeled-series) legend. Each row is a color swatch followed by the label,
+---stacked from the top-right corner of the plotting area in insertion order.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).legend({"data"}, {dm::RGB{0, 0, 255}});
+---std::print("{} {}\n", plt.legend_entries()[0].label, plt.legend_entries()[0].color.b);  // data 255
+---```
+---
+---**References**
+---
+---- R `legend()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/legend.html
+---
+---See also: `RPlot::legend()`, `dm::legend()`, `Plot::legend_entries()`
+---@class datamunge.LegendEntry
+---@field label string Row text.
+---@field color datamunge.RGB Swatch color, including alpha (default opaque black).
+---@overload fun(): datamunge.LegendEntry
+datamunge.LegendEntry = {}
+
+---Renderer-facing state shared by every 2-D plot: canvas, labels, axes, and series.
+---
+---User code works with the derived RPlot (spelled `dm::Plot`), whose setters return `RPlot&`;
+---this base holds the data, the read-only accessors, and the output functions to_svg(),
+---save(), and show(). The base-class setters below return `Plot&` and are what RPlot's
+---same-named setters forward to; call the RPlot forms in user code so chains keep the RPlot
+---type. A `const Plot&` is also what RLayout::add() accepts and RLayout::panel() returns.
+---
+---Every output function renders from the stored state, so it throws std::runtime_error for a
+---plot with no data series (reference lines and legend rows alone are not enough) or a canvas
+---too small for its margins. Plots are copyable values with no shared state; distinct plots may
+---be used from different threads, but one plot must not be mutated while it is rendered.
+---
+---**Example**
+---
+---```cpp
+---const dm::graphics::Plot& base = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 4.0)).set_title("Base");
+---std::print("{} {}x{}\n", base.title_text(), base.width(), base.height());  // Base 960x640
+---```
+---
+---See also: `RPlot`, `RLayout`
+---@class datamunge.Plot
+---@overload fun(): datamunge.Plot
+datamunge.Plot = {}
+
+---Base-class form of RPlot::size(): sets the canvas size in pixels (default 960x640).
+---
+---See also: `RPlot::size()`
+---@param width integer Canvas width in pixels.
+---@param height integer Canvas height in pixels.
+---@return datamunge.Plot # This plot, for chaining.
+function datamunge.Plot:size(width, height) end
+
+---Sets the resolution PNG and PDF output is rasterized at, like R's
+---`png(res = )` and ggsave()'s `dpi =` (default 96).
+---
+---The layout, text and line widths keep their size relative to the plot; only the pixel
+---count changes: a plot of width(units::inch{8}) saves as a 768-pixel-wide PNG at 96 dpi
+---and a 2400-pixel-wide one at 300 dpi. A PNG records the resolution (its pHYs chunk) so
+---other programs show it at its physical size; a PDF keeps its page size and gains detail.
+---SVG output is vector and is unaffected.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).width(dm::units::inch{2}).dpi(300);
+---std::print("{} {}\n", plt.width(), plt.dpi());   // 192 300
+---```
+---
+---**References**
+---
+---- R png() `res` argument: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/png.html
+---- ggplot2 ggsave() `dpi` argument: https://ggplot2.tidyverse.org/reference/ggsave.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If `value` is not finite and positive.
+---
+---See also: `width(units::Length)`, `height(units::Length)`, `save()`
+---
+---The resolution PNG and PDF output is rasterized at (default 96).
+---@param value number Dots per inch; finite and positive.
+---@return datamunge.Plot # This plot, for chaining.
+---@overload fun(): number
+function datamunge.Plot:dpi(value) end
+
+---Base-class form of RPlot::title(): sets the main heading; empty removes it.
+---
+---See also: `RPlot::set_title()`
+---@param value string Heading text (moved into the plot).
+---@return datamunge.Plot # This plot, for chaining.
+function datamunge.Plot:title(value) end
+
+---Sets an optional subtitle displayed beneath the title; owns the supplied text.
+---
+---See also: `RPlot::set_subtitle()`
+---@param value string Subtitle text; empty removes it.
+---@return datamunge.Plot # This plot, for chaining.
+function datamunge.Plot:subtitle(value) end
+
+---Base-class form of RPlot::x_label(): sets the horizontal-axis label.
+---
+---See also: `RPlot::set_xlab()`
+---@param value string Label text (moved into the plot).
+---@return datamunge.Plot # This plot, for chaining.
+function datamunge.Plot:x_label(value) end
+
+---Base-class form of RPlot::y_label(): sets the vertical-axis label.
+---
+---See also: `RPlot::set_ylab()`
+---@param value string Label text (moved into the plot).
+---@return datamunge.Plot # This plot, for chaining.
+function datamunge.Plot:y_label(value) end
+
+---Base-class form of RPlot::background(): sets the canvas fill color.
+---
+---See also: `RPlot::background()`
+---@param color datamunge.RGB Fill for the whole canvas (default white).
+---@return datamunge.Plot # This plot, for chaining.
+function datamunge.Plot:background(color) end
+
+---Base-class form of RPlot::axis_color(): sets the axis-line and text color.
+---
+---See also: `RPlot::axis_color()`
+---@param color datamunge.RGB Color for axis lines, ticks, axis labels, title, and subtitle.
+---@return datamunge.Plot # This plot, for chaining.
+function datamunge.Plot:axis_color(color) end
+
+---Base-class form of RPlot::grid_color(): sets the grid-line color.
+---
+---See also: `RPlot::grid_color()`
+---@param color datamunge.RGB Grid-line color (default light gray `{229, 231, 235}`).
+---@return datamunge.Plot # This plot, for chaining.
+function datamunge.Plot:grid_color(color) end
+
+---Base-class form of RPlot::show_grid(): turns the background grid on or off.
+---
+---See also: `RPlot::show_grid()`
+---@param enabled? boolean True (the default) draws the grid. (default: `true`)
+---@return datamunge.Plot # This plot, for chaining.
+function datamunge.Plot:show_grid(enabled) end
+
+---Base-class form of RPlot::x_limits(): fixes the visible x range.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Unless `max_x > min_x` (NaN fails); the plot is unchanged.
+---
+---See also: `RPlot::x_limits()`
+---@param min_x number Left edge of the plotting area, in data units.
+---@param max_x number Right edge; must be greater than `min_x`.
+---@return datamunge.Plot # This plot, for chaining.
+function datamunge.Plot:x_limits(min_x, max_x) end
+
+---Base-class form of RPlot::y_limits(): fixes the visible y range.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Unless `max_y > min_y` (NaN fails); the plot is unchanged.
+---
+---See also: `RPlot::y_limits()`
+---@param min_y number Bottom edge of the plotting area, in data units.
+---@param max_y number Top edge; must be greater than `min_y`.
+---@return datamunge.Plot # This plot, for chaining.
+function datamunge.Plot:y_limits(min_y, max_y) end
+
+---Base-class form of RPlot::aspect(): fixes the ratio of the length of one y unit to
+---one x unit.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If `ratio` is negative or not finite; the plot is unchanged.
+---
+---See also: `RPlot::aspect()`
+---@param ratio number Positive ratio, or zero to fill the plotting area (the default).
+---@return datamunge.Plot # This plot, for chaining.
+function datamunge.Plot:aspect(ratio) end
+
+---Returns the ratio set by aspect(), or zero when the axes are scaled independently.
+---@return number # The stored ratio.
+function datamunge.Plot:aspect_ratio() end
+
+---Base-class form of RPlot::hide_axes(): hides or restores axes, ticks, grid, and axis labels.
+---
+---See also: `RPlot::hide_axes()`
+---@param enabled? boolean True (the default) hides them. (default: `true`)
+---@return datamunge.Plot # This plot, for chaining.
+function datamunge.Plot:hide_axes(enabled) end
+
+---Base-class form of RPlot::x_tick_labels(): labels the x axis at 0, 1, 2, ...
+---
+---See also: `RPlot::x_tick_labels()`
+---@param labels string[] Tick texts; empty restores the numeric ticks.
+---@return datamunge.Plot # This plot, for chaining.
+function datamunge.Plot:x_tick_labels(labels) end
+
+---Replaces the numeric x ticks with `labels` drawn at data positions `positions`.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If the two vectors differ in length.
+---
+---See also: `RPlot::x_ticks()`
+---@param positions number[] x data coordinates of the ticks.
+---@param labels string[] Tick texts, one per position.
+---@return datamunge.Plot # This plot, for chaining.
+function datamunge.Plot:x_ticks(positions, labels) end
+
+---Replaces the numeric y ticks with `labels` drawn at y = 0, 1, 2, ...
+---
+---See also: `RPlot::y_tick_labels()`
+---@param labels string[] Tick texts; empty restores the numeric ticks.
+---@return datamunge.Plot # This plot, for chaining.
+function datamunge.Plot:y_tick_labels(labels) end
+
+---Replaces the numeric y ticks with `labels` drawn at data positions `positions`.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If the two vectors differ in length.
+---
+---See also: `RPlot::y_ticks()`
+---@param positions number[] y data coordinates of the ticks.
+---@param labels string[] Tick texts, one per position.
+---@return datamunge.Plot # This plot, for chaining.
+function datamunge.Plot:y_ticks(positions, labels) end
+
+---Overrides the automatic outer margins (in pixels) around the plotting area, e.g. for
+---small multi-panel tiles. The defaults leave room for a title, axis labels, and ticks;
+---tight margins suit panels whose title and axis labels are empty.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If any margin is negative or non-finite.
+---
+---See also: `RPlot::margins()`
+---@param left number Left margin in pixels (default 90).
+---@param right number Right margin in pixels (default 24).
+---@param top number Top margin in pixels (default 72, plus 24 when a subtitle is set).
+---@param bottom number Bottom margin in pixels (default 84).
+---@return datamunge.Plot # This plot, for chaining.
+function datamunge.Plot:margins(left, right, top, bottom) end
+
+---Sets the tick-label font size in pixels (default 12); the raster viewer draws ticks
+---at half-size glyphs when this is below 12.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If `pixels` is not positive and finite.
+---
+---See also: `RPlot::tick_font_size()`
+---@param pixels number Font size in pixels.
+---@return datamunge.Plot # This plot, for chaining.
+function datamunge.Plot:tick_font_size(pixels) end
+
+---Places numeric ticks at round values (steps of 1, 2 or 5 times a power of ten, like
+---R's `pretty()`) instead of six evenly spaced ticks across the range (default on).
+---
+---See also: `RPlot::pretty_ticks()`
+---@param enabled? boolean True turns round ticks on; false restores six even ticks. (default: `true`)
+---@return datamunge.Plot # This plot, for chaining.
+function datamunge.Plot:pretty_ticks(enabled) end
+
+---Returns the canvas width in pixels (default 960).
+---@return integer # Width set by size().
+function datamunge.Plot:width() end
+
+---Returns the canvas height in pixels (default 640).
+---@return integer # Height set by size().
+function datamunge.Plot:height() end
+
+---Borrows the main heading ("datamunge plot" until set) for the lifetime of this plot.
+---@return string # The current title; empty when the heading was cleared.
+function datamunge.Plot:title_text() end
+
+---Borrows the subtitle for the lifetime of this plot.
+---@return string # The current subtitle; empty (the default) when none is drawn.
+function datamunge.Plot:subtitle_text() end
+
+---Borrows the horizontal-axis label ("x" until set) for the lifetime of this plot.
+---@return string # The current x-axis label.
+function datamunge.Plot:x_label_text() end
+
+---Borrows the vertical-axis label ("y" until set) for the lifetime of this plot.
+---@return string # The current y-axis label.
+function datamunge.Plot:y_label_text() end
+
+---Borrows the drawn layers (points, lines, bars, ...) in the order they were added.
+---@return datamunge.DataSeries[] # The series list; references are invalidated by adding another layer.
+function datamunge.Plot:series() end
+
+---Returns the canvas fill color set by background().
+---@return datamunge.RGB # The background color (default white `{255, 255, 255}`).
+function datamunge.Plot:background_color() end
+
+---Returns the axis and text color set by axis_color().
+---@return datamunge.RGB # The axis color (default gray `{55, 65, 81}`).
+function datamunge.Plot:axes_color() end
+
+---Returns the grid-line color set by grid_color().
+---@return datamunge.RGB # The grid color (default light gray `{229, 231, 235}`).
+function datamunge.Plot:major_grid_color() end
+
+---Reports whether the background grid is drawn (see show_grid()).
+---@return boolean # True (the default) when the grid is drawn.
+function datamunge.Plot:grid_visible() end
+
+---Reports whether x_limits() fixed the x range.
+---@return boolean # False (the default) while the x range is fitted to the data.
+function datamunge.Plot:has_x_limits() end
+
+---Reports whether y_limits() fixed the y range.
+---@return boolean # False (the default) while the y range is fitted to the data.
+function datamunge.Plot:has_y_limits() end
+
+---Returns the fixed left x limit; meaningful only when has_x_limits() is true.
+---@return number # The stored lower x limit (0 until x_limits() is called).
+function datamunge.Plot:x_min() end
+
+---Returns the fixed right x limit; meaningful only when has_x_limits() is true.
+---@return number # The stored upper x limit (1 until x_limits() is called).
+function datamunge.Plot:x_max() end
+
+---Returns the fixed bottom y limit; meaningful only when has_y_limits() is true.
+---@return number # The stored lower y limit (0 until y_limits() is called).
+function datamunge.Plot:y_min() end
+
+---Returns the fixed top y limit; meaningful only when has_y_limits() is true.
+---@return number # The stored upper y limit (1 until y_limits() is called).
+function datamunge.Plot:y_max() end
+
+---Reports whether hide_axes() suppressed axes, ticks, grid, and axis labels.
+---@return boolean # False (the default) when axes are drawn.
+function datamunge.Plot:axes_hidden() end
+
+---Borrows the custom x tick texts; empty means numeric ticks.
+---@return string[] # Labels set by x_tick_labels() or x_ticks().
+function datamunge.Plot:x_tick_label_list() end
+
+---Data positions of x_tick_label_list(); empty means 0, 1, 2, ...
+---@return number[] # Positions set by x_ticks(); cleared by x_tick_labels().
+function datamunge.Plot:x_tick_position_list() end
+
+---Borrows the custom y tick texts; empty means numeric ticks.
+---@return string[] # Labels set by y_tick_labels() or y_ticks().
+function datamunge.Plot:y_tick_label_list() end
+
+---Data positions of y_tick_label_list(); empty means 0, 1, 2, ...
+---@return number[] # Positions set by y_ticks(); cleared by y_tick_labels().
+function datamunge.Plot:y_tick_position_list() end
+
+---Borrows the reference lines added by abline(), abline_h(), abline_v(), and qqline().
+---@return datamunge.ABLine[] # Lines in insertion order; references are invalidated by adding another line.
+function datamunge.Plot:reference_lines() end
+
+---Borrows the manual legend rows added by legend(); empty means an automatic legend.
+---@return datamunge.LegendEntry[] # Manual entries in insertion order.
+function datamunge.Plot:legend_entries() end
+
+---True once margins() has been called; the renderer then uses the explicit margins.
+---@return boolean # False (the default) while the automatic margins apply.
+function datamunge.Plot:has_custom_margins() end
+
+---Returns the left margin in pixels; used only when has_custom_margins() is true.
+---@return number # The stored left margin (default 90).
+function datamunge.Plot:margin_left() end
+
+---Returns the right margin in pixels; used only when has_custom_margins() is true.
+---@return number # The stored right margin (default 24).
+function datamunge.Plot:margin_right() end
+
+---Returns the top margin in pixels; used only when has_custom_margins() is true.
+---@return number # The stored top margin (default 72).
+function datamunge.Plot:margin_top() end
+
+---Returns the bottom margin in pixels; used only when has_custom_margins() is true.
+---@return number # The stored bottom margin (default 84).
+function datamunge.Plot:margin_bottom() end
+
+---Returns the tick-label font size set by tick_font_size().
+---@return number # Font size in pixels (default 12).
+function datamunge.Plot:tick_font_px() end
+
+---Reports whether pretty_ticks() is on.
+---@return boolean # False (the default) for six evenly spaced numeric ticks.
+function datamunge.Plot:pretty_ticks_enabled() end
+
+---Renders the plot as a standalone SVG document and returns it as a string.
+---
+---The document starts with an XML declaration and draws text as embedded Computer Modern
+---glyph outlines, so it displays identically in any SVG viewer, with or without web fonts. The plot is not modified, and no file or display is used.
+---
+---**Example**
+---
+---```cpp
+---const auto svg = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)).set_title("Tiny").to_svg();
+---std::print("{}\n", svg.starts_with("<?xml"));  // true
+---std::print("{}\n", svg.contains("Tiny"));      // true
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::runtime_error`: If the plot has no data series, or the canvas is smaller than its margins.
+---
+---See also: `save()`, `show()`
+---@return string # The complete SVG text.
+function datamunge.Plot:to_svg() end
+
+---Writes the plot to `path`, choosing the format from the file extension
+---(R's `svg()`/`png()`/`pdf()` devices followed by `dev.off()`, in one call).
+---
+---`.svg` or no extension writes the same text as to_svg(); `.png` writes the raster image
+---the X11 viewer displays; `.pdf` wraps that raster in a single-page PDF. The extension is
+---case-sensitive. An existing file is overwritten. Needs no display.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0)).set_title("Squares");
+---plt.save("squares.svg");  // vector
+---plt.save("squares.png");  // raster
+---plt.save("squares.pdf");  // raster in a one-page PDF
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For any other extension (e.g. `.jpg`).
+---* `std::runtime_error`: If the file cannot be opened for writing, the plot has no data series, or the canvas is smaller than its margins.
+---
+---See also: `save_svg()`, `to_svg()`, `show()`
+---@param path string Destination file; relative paths resolve against the working directory.
+function datamunge.Plot:save(path) end
+
+---Writes to_svg() to `path` regardless of its extension.
+---
+---**Example**
+---
+---```cpp
+---dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).save_svg("diagonal.txt");  // SVG text
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::runtime_error`: If the file cannot be opened for writing, or rendering fails as described for to_svg().
+---
+---See also: `save()`
+---@param path string Destination file; an existing file is overwritten.
+function datamunge.Plot:save_svg(path) end
+
+---Renders the plot as PNG image bytes (the same raster save() writes for `.png`).
+---
+---**Example**
+---
+---```cpp
+---const auto png = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)).to_png();
+---std::print("{}\n", png[1] == 'P');  // true: PNG signature
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::runtime_error`: If rendering fails as described for to_svg().
+---
+---See also: `save_png()`, `to_pdf()`, `to_svg()`
+---@return integer[] # The complete PNG file contents.
+function datamunge.Plot:to_png() end
+
+---Renders the plot as a one-page PDF holding the raster image.
+---
+---**Errors** (raised as Lua errors)
+---* `std::runtime_error`: If rendering fails as described for to_svg().
+---
+---See also: `save_pdf()`, `to_png()`
+---@return integer[] # The complete PDF file contents.
+function datamunge.Plot:to_pdf() end
+
+---Writes to_png() to `path` regardless of its extension.
+---
+---**Errors** (raised as Lua errors)
+---* `std::runtime_error`: If the file cannot be written or rendering fails.
+---
+---See also: `save()`, `to_png()`
+---@param path string Destination file; an existing file is overwritten.
+function datamunge.Plot:save_png(path) end
+
+---Writes to_pdf() to `path` regardless of its extension.
+---
+---**Errors** (raised as Lua errors)
+---* `std::runtime_error`: If the file cannot be written or rendering fails.
+---
+---See also: `save()`, `to_pdf()`
+---@param path string Destination file; an existing file is overwritten.
+function datamunge.Plot:save_pdf(path) end
+
+---Same as show(); kept as an alias for older code.
+---
+---**Errors** (raised as Lua errors)
+---* `std::runtime_error`: As for show().
+---
+---See also: `show()`
+---@param title_hint? string Window title; empty uses the plot's title. (default: `""`)
+function datamunge.Plot:view(title_hint) end
+
+---Opens the plot in an interactive X11 window and blocks until it is closed
+---(like printing a plot in an interactive R session).
+---
+---The window has toolbar and keyboard zoom/pan (it re-renders from data bounds) and closes
+---on q or Escape; the function returns only then. The window title is `title_hint`, or
+---the plot's title (title_text()) when the hint is empty. Requires a build with X11 support and a reachable `DISPLAY`; use save()
+---in headless code such as tests and CI.
+---
+---**Example**
+---
+---```cpp
+---const auto x = dm::runif(0, 1, 1000);
+---const auto y = dm::sin(20 / (x + 0.25)) + dm::rnorm(0, 0.2, 1000);
+---dm::Plot(x, y).set_title("Doppler").set_col("blue").show("Doppler signal");
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::runtime_error`: If X11 support was not compiled in, the display cannot be opened, its visual is unsupported, or the plot has no data series.
+---
+---See also: `save()`, `to_svg()`
+---@param title_hint? string Window title; empty (the default) uses the plot's title. (default: `""`)
+function datamunge.Plot:show(title_hint) end
+
+---A single R-base-graphics-style plot, spelled `dm::Plot` in user code.
+---
+---Covers R's high-level plotting calls (`plot()`, `hist()`, `barplot()`, `boxplot()`, `pie()`,
+---`curve()`, `qqnorm()`, ...) as constructors and static factories, plus the "add to the
+---current plot" verbs R exposes as separate functions (`points()`, `lines()`, `abline()`,
+---`legend()`, `text()`, ...) as chainable member functions. A plot is an ordinary value: it
+---owns copies of its data, copies cheaply enough to pass around, and draws nothing until it
+---is rendered with to_svg(), save(), or show().
+---
+---Two composition styles mix freely. Setters such as set_title() and verbs such as points()
+---mutate the plot and return `RPlot&` for chaining; the pipe `plot | dm::points(...)` (see
+---compose.hpp) appends a reusable layer to a copy. A fresh plot has the title
+---"datamunge plot", axis labels "x" and "y", a 960x640 canvas, and a light grid.
+---
+---**Example**
+---
+---```cpp
+---const auto x = dm::seql(-2.0, 2.0, 9);
+---auto plt = dm::Plot(x, x * x)
+---               .set_title("Parabola")
+---               .set_xlab("x")
+---               .set_ylab("x squared");
+---plt.lines(x, x * x, dm::RGB{220, 38, 38}).abline_h(0.0);
+---plt.save("parabola.svg");
+---```
+---
+---See also: `dm::points()`, `dm::legend()`, `dm::Histogram`, `dm::Splom`, `RLayout`
+---@class datamunge.RPlot: datamunge.Plot
+---@overload fun(): datamunge.RPlot
+---@overload fun(x: number[], y: number[]): datamunge.RPlot
+datamunge.RPlot = {}
+
+---Returns a fresh empty plot; same as the default constructor `dm::Plot()`.
+---
+---Kept for language bindings, where a named factory reads better than a constructor.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot::create();
+---std::print("{}\n", plt.series().size());  // 0
+---```
+---
+---See also: `RPlot()`
+---@return datamunge.RPlot # An empty plot with default labels and styling.
+function datamunge.RPlot.create() end
+
+---Sets the canvas size in pixels (default 960 by 640), like the `width`/`height`
+---of R's `png()` or `svg()` device.
+---
+---Not validated here: rendering throws std::runtime_error when the canvas leaves no room
+---inside the margins (by default the canvas must exceed 114 by 156 pixels).
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).size(400, 300);
+---std::print("{}x{}\n", plt.width(), plt.height());  // 400x300
+---```
+---
+---See also: `margins()`
+---@param width integer Canvas width in pixels.
+---@param height integer Canvas height in pixels.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:size(width, height) end
+
+---Sets the resolution PNG and PDF output is rasterized at, like R's
+---`png(res = )` and ggsave()'s `dpi =` (default 96).
+---
+---The layout, text and line widths keep their size relative to the plot; only the pixel
+---count changes: a plot of width(units::inch{8}) saves as a 768-pixel-wide PNG at 96 dpi
+---and a 2400-pixel-wide one at 300 dpi. A PNG records the resolution (its pHYs chunk) so
+---other programs show it at its physical size; a PDF keeps its page size and gains detail.
+---SVG output is vector and is unaffected.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).width(dm::units::inch{2}).dpi(300);
+---std::print("{} {}\n", plt.width(), plt.dpi());   // 192 300
+---```
+---
+---**References**
+---
+---- R png() `res` argument: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/png.html
+---- ggplot2 ggsave() `dpi` argument: https://ggplot2.tidyverse.org/reference/ggsave.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If `value` is not finite and positive.
+---
+---See also: `width(units::Length)`, `height(units::Length)`, `save()`
+---@param value number Dots per inch; finite and positive.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:dpi(value) end
+
+---Sets the main heading, like R's `main =`; an empty string removes it.
+---
+---See also: `set_title()`
+---@param value string Heading text (copied).
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:title(value) end
+
+---Sets the subtitle and returns this plot for chaining RPlot verbs; same as set_subtitle().
+---
+---See also: `set_subtitle()`
+---@param value string Subtitle text drawn under the title; empty removes it.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:subtitle(value) end
+
+---Sets the horizontal-axis label; same as xlab() and set_xlab().
+---
+---See also: `set_xlab()`
+---@param value string Label text (copied).
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:x_label(value) end
+
+---Sets the vertical-axis label; same as ylab() and set_ylab().
+---
+---See also: `set_ylab()`
+---@param value string Label text (copied).
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:y_label(value) end
+
+---R-style alias for x_label(), like R's `xlab =`.
+---
+---See also: `set_xlab()`
+---@param value string Label text (copied).
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:xlab(value) end
+
+---R-style alias for y_label(), like R's `ylab =`.
+---
+---See also: `set_ylab()`
+---@param value string Label text (copied).
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:ylab(value) end
+
+---Sets the main heading drawn above the plotting area (R's `main =`).
+---
+---The plot owns a copy of the text. An empty string clears the heading; a fresh plot
+---shows "datamunge plot" until this is called. Same as title().
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(2.0, 4.0, 8.0))
+---               .set_title("Growth")
+---               .set_subtitle("Doubling every step")
+---               .set_xlab("Step")
+---               .set_ylab("Count");
+---std::print("{} / {}\n", plt.title_text(), plt.subtitle_text());
+---// Growth / Doubling every step
+---```
+---
+---See also: `set_subtitle()`, `set_xlab()`, `set_ylab()`, `dm::title()`
+---@param value string Heading text.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:set_title(value) end
+
+---Sets the smaller second heading drawn beneath the title (unlike R's `sub =`,
+---which sits below the x axis).
+---
+---The plot owns a copy of the text. Empty (the default) draws no subtitle and reserves no
+---extra top margin. Same as subtitle().
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot().set_title("Iris Dataset").set_subtitle("Sepal Width vs Length");
+---plt.set_subtitle("");  // remove it again
+---```
+---
+---See also: `set_title()`, `dm::subtitle()`
+---@param value string Subtitle text.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:set_subtitle(value) end
+
+---Sets the horizontal-axis label (R's `xlab =`).
+---
+---The plot owns a copy of the text; the default is "x" and an empty string hides the
+---label. Same as xlab() and x_label().
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(3.0, 4.0)).set_xlab("Sepal Width");
+---std::print("{}\n", plt.x_label_text());  // Sepal Width
+---```
+---
+---See also: `set_ylab()`, `dm::xlab()`
+---@param value string Axis label text.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:set_xlab(value) end
+
+---Sets the vertical-axis label (R's `ylab =`).
+---
+---The plot owns a copy of the text; the default is "y" and an empty string hides the
+---label. Same as ylab() and y_label().
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(3.0, 4.0)).set_ylab("Sepal Length");
+---std::print("{}\n", plt.y_label_text());  // Sepal Length
+---```
+---
+---See also: `set_xlab()`, `dm::ylab()`
+---@param value string Axis label text.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:set_ylab(value) end
+
+---Recolors every data series already on the plot (R's `col =` applied after the fact).
+---
+---Every existing series (points, lines, bars, ...) takes `color`, and per-point palettes
+---from dm::points(...).set_col() or points_colored() are cleared, so the whole plot becomes
+---one color. Only layers present now are affected: points added later keep their own
+---colors. Reference lines (abline) and manual legend entries keep their explicit colors.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(3.0, 1.0, 2.0))
+---               .set_col(dm::RGB{220, 100, 255});
+---std::print("{}\n", plt.series()[0].color.r);  // 220
+---```
+---
+---See also: `set_col(std::string)`, `dm::points()`
+---
+---Same as set_col(RGB) but takes a color name or hex string, like R's `col = "blue"`.
+---
+---Matching is case-insensitive. Names are black, white, red, green, blue, yellow, cyan,
+---magenta, gray/grey, and transparent (a much smaller set than R's `colors()`). Green is
+---RGB(0,128,0) as in CSS, and transparent is black with zero alpha. Hex strings are
+---`#RRGGBB` or `#RRGGBBAA`, where AA is an alpha byte (`80` is about 0.5).
+---
+---**Example**
+---
+---```cpp
+---const auto x = dm::runif(0, 1, 100);
+---auto plt = dm::Plot(x, dm::rnorm(0, 1, 100)).set_col("blue");
+---plt.set_col("#FF000080");  // half-transparent red
+---const auto& col = plt.series()[0].color;
+---std::print("{} {:.2f}\n", col.r, col.alpha);  // 255 0.50
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For unknown names or malformed hex; the plot is unchanged.
+---
+---See also: `set_col(RGB)`
+---
+---Parse a literal color without ambiguity between the string and RGBA overloads.
+---
+---**Example**
+---
+---See set_col(std::string), which accepts literals with this overload.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For null, empty or malformed color text; leaves the plot unchanged.
+---@param color datamunge.RGB New color, including its alpha.
+---@return datamunge.RPlot # This plot, for chaining.
+---@overload fun(color: string): datamunge.RPlot
+function datamunge.RPlot:set_col(color) end
+
+---Sets the fill color of the whole canvas, like R's `par(bg =)`.
+---
+---The default is white `{255, 255, 255}`. The color fills the margins as well as the
+---plotting area. Its alpha is ignored: the background is always drawn opaque.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0))
+---               .background(dm::RGB{17, 24, 39})
+---               .axis_color(dm::RGB{229, 231, 235})
+---               .grid_color(dm::RGB{55, 65, 81});  // a dark theme
+---std::print("{} {}\n", plt.background_color().r, plt.axes_color().r);  // 17 229
+---```
+---
+---**References**
+---
+---- R `par()` (`bg`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
+---
+---See also: `axis_color()`, `grid_color()`
+---@param color datamunge.RGB Canvas fill color.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:background(color) end
+
+---Sets the color of the axis lines and of all plot-level text: tick labels, axis
+---labels, title, and subtitle (R's `col.axis`, `col.lab`, and `col.main` in one).
+---
+---The default is slate gray `{55, 65, 81}`. Legend text follows it too; text() labels and
+---data layers keep their own colors.
+---
+---**Example**
+---
+---See background(), which builds a dark theme with all three color setters.
+---
+---**References**
+---
+---- R `par()` (`col.axis`, `col.lab`, `col.main`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
+---
+---See also: `background()`, `grid_color()`
+---@param color datamunge.RGB Axis and text color.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:axis_color(color) end
+
+---Sets the color of the background grid lines (default light gray `{229, 231, 235}`).
+---
+---Has no visible effect while the grid is off (show_grid(false)) or the axes are hidden.
+---
+---**Example**
+---
+---See background(), which builds a dark theme with all three color setters.
+---
+---See also: `show_grid()`, `background()`
+---@param color datamunge.RGB Grid-line color.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:grid_color(color) end
+
+---Turns the light background grid on or off (on by default), like adding or
+---omitting R's `grid()`.
+---
+---One vertical line per x tick and one horizontal line per y tick, so the grid always lines
+---up with the tick labels (round values, evenly spaced ticks, or custom tick positions).
+---Hidden axes hide the grid too.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).show_grid(false);
+---std::print("{}\n", plt.grid_visible());  // false
+---```
+---
+---**References**
+---
+---- R `grid()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/grid.html
+---
+---See also: `grid_color()`, `hide_axes()`
+---@param enabled? boolean True (the default) draws the grid; false omits it. (default: `true`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:show_grid(enabled) end
+
+---Fixes the visible x range, like R's `xlim = c(min_x, max_x)`.
+---
+---Without limits the x range is fitted to every layer (and vertical reference line), plus
+---5% padding on each side. With limits, the plotting area spans exactly [`min_x`, `max_x`]
+---with no padding (R pads `xlim` by 4% unless `xaxs = "i"`). Data outside the range is not
+---clipped and may be drawn over the margins.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0))
+---               .x_limits(0.0, 4.0)
+---               .y_limits(0.0, 10.0);
+---std::print("{} {} {}\n", plt.has_x_limits(), plt.x_max(), plt.y_max());  // true 4 10
+---```
+---
+---**References**
+---
+---- R `plot.default()` (`xlim`, `ylim`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Unless `max_x > min_x` (NaN fails); the plot is unchanged.
+---
+---See also: `y_limits()`
+---@param min_x number Left edge of the plotting area, in data units.
+---@param max_x number Right edge; must be greater than `min_x`.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:x_limits(min_x, max_x) end
+
+---Fixes the ratio of the length of one y unit to one x unit, like R's `asp`.
+---
+---When the plot is drawn, the axis whose units would be too long is widened symmetrically
+---about the centre of its range (including any limits set with x_limits() or y_limits()), so
+---the requested ratio holds for the final plotting area. `aspect(1)` makes circles round.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot(dm::c(-1.0, 1.0), dm::c(-1.0, 1.0)).aspect(1.0);
+---std::print("{}\n", plt.aspect_ratio());  // 1
+---```
+---
+---**References**
+---
+---- R `plot.window()` (`asp`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.window.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If `ratio` is negative or not finite; the plot is unchanged.
+---
+---See also: `x_limits()`, `y_limits()`
+---@param ratio number Positive ratio, or zero to scale the axes independently (the default).
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:aspect(ratio) end
+
+---Fixes the visible y range, like R's `ylim = c(min_y, max_y)`.
+---
+---Without limits the y range is fitted to every layer, plus 10% padding at each end (bar
+---layers also include y = 0). With limits, the plotting area spans exactly
+---[`min_y`, `max_y`]. Data outside the range is not clipped.
+---
+---**Example**
+---
+---See x_limits(), which sets both ranges.
+---
+---**References**
+---
+---- R `plot.default()` (`xlim`, `ylim`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Unless `max_y > min_y` (NaN fails); the plot is unchanged.
+---
+---See also: `x_limits()`
+---@param min_y number Bottom edge of the plotting area, in data units.
+---@param max_y number Top edge; must be greater than `min_y`.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:y_limits(min_y, max_y) end
+
+---Short spelling of x_limits(), matching R's xlim plot argument.
+---Fixes the horizontal plotting range without automatic padding. Data outside
+---the range follows x_limits() rendering behavior; this does not filter layers.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::plot().points(dm::c(0, 1), dm::c(1, 2)).xlim(0, 1).ylim(-4, 4);
+---std::print("{} {}\n", plt.x_max(), plt.y_min()); // 1 -4
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Unless max_x > min_x (NaN fails); the plot is unchanged.
+---
+---See also: `x_limits()`, `ylim()`
+---@param min_x number Left edge in data units.
+---@param max_x number Right edge; must be greater than min_x.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:xlim(min_x, max_x) end
+
+---Short spelling of y_limits(), matching R's ylim plot argument.
+---Fixes the vertical plotting range without automatic padding; layers are retained.
+---
+---**Example**
+---
+---See xlim(), whose example uses both aliases.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Unless max_y > min_y (NaN fails); the plot is unchanged.
+---
+---See also: `y_limits()`, `xlim()`
+---@param min_y number Bottom edge in data units.
+---@param max_y number Top edge; must be greater than min_y.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:ylim(min_y, max_y) end
+
+---Hides the axis lines, tick labels, grid, and axis labels, like R's `axes = FALSE,
+---ann = FALSE` (the title and subtitle are still drawn).
+---
+---pie() turns this on. Margins are unchanged, so call margins() as well to let the data use
+---the freed space.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).hide_axes();
+---std::print("{}\n", plt.axes_hidden());  // true
+---```
+---
+---**References**
+---
+---- R `plot.default()` (`axes`, `ann`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html
+---
+---See also: `show_grid()`, `margins()`
+---@param enabled? boolean True (the default) hides them; false shows them again. (default: `true`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:hide_axes(enabled) end
+
+---Replaces the numeric x ticks with `labels` at x = 0, 1, 2, ..., like R's
+---`axis(1, at = 0:(n - 1), labels = labels)`.
+---
+---Matches the bar positions of barplot() and boxplot(). Clears any positions set by
+---x_ticks(); an empty vector restores the numeric ticks.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot(dm::c(0.0, 1.0, 2.0), dm::c(5.0, 3.0, 4.0))
+---               .x_tick_labels({"low", "mid", "high"});
+---std::print("{}\n", plt.x_tick_label_list()[2]);  // high
+---```
+---
+---**References**
+---
+---- R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html
+---
+---See also: `x_ticks()`, `y_tick_labels()`
+---@param labels string[] Tick texts, in order.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:x_tick_labels(labels) end
+
+---Replaces the numeric x ticks with `labels` drawn at data positions `positions`,
+---like R's `axis(1, at = positions, labels = labels)`.
+---
+---Positions need not be sorted or inside the visible range. Two empty vectors restore the
+---numeric ticks.
+---
+---**Example**
+---
+---```cpp
+---const auto x = dm::seql(0.0, 6.283, 50);
+---auto plt = dm::Plot(x, dm::sin(x))
+---               .x_ticks({0.0, 3.1416, 6.2832}, {"0", "pi", "2 pi"})
+---               .y_ticks({-1.0, 0.0, 1.0}, {"min", "0", "max"});
+---std::print("{}\n", plt.x_tick_position_list()[1]);  // 3.1416
+---```
+---
+---**References**
+---
+---- R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If the two vectors differ in length; the plot is unchanged.
+---
+---See also: `x_tick_labels()`, `y_ticks()`
+---@param positions number[] x data coordinates of the ticks.
+---@param labels string[] Tick texts, one per position.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:x_ticks(positions, labels) end
+
+---Replaces the numeric y ticks with `labels` at y = 0, 1, 2, ..., like R's
+---`axis(2, at = 0:(n - 1), labels = labels)`.
+---
+---Clears any positions set by y_ticks(); an empty vector restores the numeric ticks.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot(dm::c(3.0, 5.0), dm::c(0.0, 1.0)).y_tick_labels({"no", "yes"});
+---std::print("{}\n", plt.y_tick_label_list().size());  // 2
+---```
+---
+---**References**
+---
+---- R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html
+---
+---See also: `y_ticks()`, `x_tick_labels()`
+---@param labels string[] Tick texts, in order.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:y_tick_labels(labels) end
+
+---Replaces the numeric y ticks with `labels` drawn at data positions `positions`,
+---like R's `axis(2, at = positions, labels = labels)`.
+---
+---Two empty vectors restore the numeric ticks.
+---
+---**Example**
+---
+---See x_ticks(), which sets both axes.
+---
+---**References**
+---
+---- R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If the two vectors differ in length; the plot is unchanged.
+---
+---See also: `y_tick_labels()`, `x_ticks()`
+---@param positions number[] y data coordinates of the ticks.
+---@param labels string[] Tick texts, one per position.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:y_ticks(positions, labels) end
+
+---Overrides the automatic outer margins around the plotting area, in pixels, like
+---R's `par(mai =)` (which uses inches and orders bottom, left, top, right).
+---
+---The automatic margins are left 90, right 24, top 72 (96 when a subtitle is set), and
+---bottom 84; they leave room for the title, axis labels, and ticks. Explicit margins are used
+---as given, with no extra room for a subtitle. Tight margins suit small multi-panel tiles
+---whose title and axis labels are empty. Rendering throws std::runtime_error if the margins
+---leave no plotting area.
+---
+---**Example**
+---
+---```cpp
+---auto tile = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0))
+---                .set_title("").set_xlab("").set_ylab("")
+---                .margins(30, 10, 10, 20)
+---                .tick_font_size(9);
+---std::print("{} {}\n", tile.has_custom_margins(), tile.margin_left());  // true 30
+---```
+---
+---**References**
+---
+---- R `par()` (`mai`, `mar`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If any margin is negative or non-finite; the plot is unchanged.
+---
+---See also: `size()`, `tick_font_size()`, `RLayout`
+---@param left number Left margin in pixels.
+---@param right number Right margin in pixels.
+---@param top number Top margin in pixels.
+---@param bottom number Bottom margin in pixels.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:margins(left, right, top, bottom) end
+
+---Sets the tick-label font size in pixels (default 12), like R's `cex.axis`.
+---
+---In SVG output the size is used as given. The raster outputs (PNG, PDF, show()) draw tick
+---labels with half-size glyphs when the size is below 12.
+---
+---**Example**
+---
+---See margins(), which shrinks the ticks for a small tile.
+---
+---**References**
+---
+---- R `par()` (`cex.axis`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If `pixels` is not positive and finite; the plot is unchanged.
+---
+---See also: `margins()`
+---@param pixels number Font size in pixels.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:tick_font_size(pixels) end
+
+---Places numeric ticks at round values (default on) instead of six evenly spaced
+---ticks across the range, in the spirit of R's `pretty()`.
+---
+---The step is 1, 2, or 5 times a power of ten, chosen as the "nice number" nearest a fifth
+---of the visible range (Heckbert's rule), and ticks are its multiples inside the range.
+---That gives about four to seven ticks, close to R's `pretty()`: a padded range of -0.365
+---to 7.665 gets ticks at 0, 2, 4 and 6. Custom tick labels take precedence. The background
+---grid follows the ticks.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot(dm::c(0.0, 100.0), dm::c(0.0, 1.0)).pretty_ticks();
+---std::print("{}\n", plt.to_svg().contains(">40</text>"));  // true: ticks 0, 20, ..., 100
+---```
+---
+---**References**
+---
+---- R `pretty()`: https://stat.ethz.ch/R-manual/R-devel/library/base/html/pretty.html
+---- P. S. Heckbert (1990). "Nice Numbers for Graph Labels". In Graphics Gems, 61-63.
+---  Academic Press. doi:10.1016/B978-0-08-050753-8.50020-8
+---
+---See also: `x_ticks()`, `show_grid()`
+---@param enabled? boolean True turns round ticks on; false restores six even ticks. (default: `true`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:pretty_ticks(enabled) end
+
+---Builds a scatter, line, or line-plus-points plot of `y` against `x`, like R's
+---`plot(x, y, type = "p" | "l" | "b")`.
+---
+---`"p"` (the default) adds one scatter series with 4-pixel markers; `"l"` adds one 2-pixel
+---line joining the points in input order; `"b"` adds the line and then unlabeled points on
+---top (R's `"b"` leaves gaps in the line around each point; this draws it through them). The
+---title and axis labels keep their defaults. `RPlot(x, y)` is `plot(x, y)`.
+---
+---**Example**
+---
+---```cpp
+---const auto x = dm::seql(0.0, 4.0, 5);
+---auto plt = dm::Plot::plot(x, x * x, "b", "x squared");
+---std::print("{} series\n", plt.series().size());  // 2 series
+---```
+---
+---**References**
+---
+---- R `plot.default()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If the coordinates are empty or differ in length, or `type` is not one of the three codes.
+---
+---See also: `RPlot(std::vector<double>`, `std::vector<double>)`, `points()`, `lines()`
+---@param x number[] Horizontal coordinates, one per point.
+---@param y number[] Vertical coordinates, paired with `x` by position.
+---@param type? string `"p"` (default), `"l"`, or `"b"`; case-sensitive. (default: `"p"`)
+---@param label? string Legend text; empty (the default) keeps the plot out of the automatic legend. With `"b"` only the line carries it. (default: `""`)
+---@param color? datamunge.RGB Color of the points and line (default blue `{37, 99, 235}`).
+---@return datamunge.RPlot # A new plot holding the series.
+function datamunge.RPlot.plot(x, y, type, label, color) end
+
+---Builds a frequency histogram of `data` with `bins` equal-width bins, like R's
+---`hist(x, breaks = bins)`.
+---
+---The bins split [min, max] of the data into equal widths (R instead treats `breaks` as a
+---suggestion and uses `pretty()` boundaries). Bins include their left edge and exclude their
+---right edge, except that the maximum goes in the final bin; R's default (`right = TRUE`) is
+---the opposite, so a value on an inner boundary is counted one bin higher here. Constant
+---data uses the range [value, value + 1]. Each bin is one bar of height equal to its count,
+---centered on the bin with width equal to the bin width. The title is "Histogram", the x
+---label "x", and the y label "Frequency". The data is consumed; the plot keeps only counts.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot::hist({1.0, 2.0, 2.0, 3.0, 3.0, 3.0, 4.0}, 3);
+---const auto& bars = plt.series()[0];  // bins [1,2) [2,3) [3,4]
+---std::print("{} {} {}\n", bars.y[0], bars.y[1], bars.y[2]);  // 1 2 4
+---```
+---
+---**References**
+---
+---- R `hist()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/hist.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty/non-finite data, zero bins, or a range/bin width that cannot be represented as a finite positive double.
+---
+---See also: `dm::Histogram`, `bars()`
+---@param data number[] Observations; all must be finite.
+---@param bins? integer Number of bins (default 10). (default: `10`)
+---@param label? string Legend text; empty (the default) shows no legend. (default: `""`)
+---@param color? datamunge.RGB Bar color (default light blue `{96, 165, 250}`).
+---@return datamunge.RPlot # A new plot holding one Bar series.
+function datamunge.RPlot.hist(data, bins, label, color) end
+
+---Builds a bar chart with one bar per height, like R's
+---`barplot(heights, names.arg = names)`.
+---
+---Bar i is centered at x = i (0, 1, 2, ...) and is 0.8 units wide (R puts default bars at
+---0.7, 1.9, 3.1, ...). Bars rise from 0, so negative heights point down, and the y range
+---always includes 0. Nonempty `names` become x tick labels under the bars. The title and
+---axis labels keep their defaults.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot::barplot({3.0, 5.0, 2.0}, {"a", "b", "c"}).set_title("Counts");
+---std::print("{} {}\n", plt.series()[0].x[2], plt.x_tick_label_list()[2]);  // 2 c
+---```
+---
+---**References**
+---
+---- R `barplot()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If `heights` is empty or `names` is nonempty with a different length.
+---
+---See also: `bars()`, `x_tick_labels()`
+---@param heights number[] Bar heights, in display order.
+---@param names? string[] Tick labels, one per bar; empty (the default) keeps numeric ticks. (default: `{}`)
+---@param label? string Legend text; empty (the default) shows no legend. (default: `""`)
+---@param color? datamunge.RGB Bar color (default green `{22, 163, 74}`).
+---@return datamunge.RPlot # A new plot holding one Bar series.
+function datamunge.RPlot.barplot(heights, names, label, color) end
+
+---Builds side-by-side box-and-whisker plots, one per group, like R's
+---`boxplot(list(...), names = names)`.
+---
+---Group g is drawn at x = g (0, 1, 2, ...) as a 0.6-unit-wide box from the first to the
+---third quartile with a line at the median. Quartiles are R's default "type 7" sample
+---quantiles. Whiskers reach the most extreme values within 1.5 IQR of the box (Tukey's
+---rule), and values beyond are drawn as outlier points. R's `boxplot()` instead uses
+---Tukey's hinges (`fivenum()`), so for some sample sizes the box edges and the fences differ
+---slightly from R: for 1, ..., 9, 40 this gives quartiles 3.25 and 7.75 where R draws
+---hinges at 3 and 8. All boxes share `color`; the title and axis labels keep their defaults.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot::boxplot({{1, 2, 3, 4, 5, 6, 7, 8, 9, 40}, {2, 4, 6}}, {"a", "b"});
+---const auto& y = plt.series()[0].y;  // whisker_lo, q1, median, q3, whisker_hi, outliers...
+---std::print("{} {} {} {} {} | {}\n", y[0], y[1], y[2], y[3], y[4], y[5]);
+---// 1 3.25 5.5 7.75 9 | 40
+---plt.save("boxes.svg");
+---```
+---
+---**References**
+---
+---- J. W. Tukey (1977). Exploratory Data Analysis. Addison-Wesley. (Box plot and the 1.5 IQR fences.)
+---- R. McGill, J. W. Tukey, W. A. Larsen (1978). "Variations of Box Plots". The American
+---  Statistician 32(1), 12-16. doi:10.1080/00031305.1978.10479236
+---- R. J. Hyndman, Y. Fan (1996). "Sample Quantiles in Statistical Packages". The American
+---  Statistician 50(4), 361-365. doi:10.1080/00031305.1996.10473566 (quantile type 7.)
+---- R `boxplot()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/boxplot.html
+---- R `boxplot.stats()`: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/boxplot.stats.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If `groups` or any group is empty, or `names` is nonempty with a different length.
+---
+---See also: `box()`, `x_tick_labels()`
+---
+---boxplot() with one color per box, like R's `boxplot(..., col = colors)`.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::graphics::RPlot::boxplot({{1, 2, 3}, {2, 4, 6}}, {"a", "b"},
+---                                    std::vector<dm::RGB>{{78, 121, 167}, {242, 142, 43}});
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: As boxplot(), or if `colors` is empty.
+---
+---See also: `boxplot(std::vector<std::vector<double>>`, `std::vector<std::string>`, `RGB)`
+---@param groups number[][] One vector of observations per box; each must be nonempty.
+---@param names? string[] Tick labels under the boxes; empty (the default) keeps numeric ticks. (default: `{}`)
+---@param color? datamunge.RGB Box, whisker, and outlier color (default light blue `{96, 165, 250}`).
+---@return datamunge.RPlot # A new plot holding one Box series per group (see DataSeries::Kind::Box for its layout).
+---@overload fun(groups: number[][], names: string[], colors: datamunge.RGB[]): datamunge.RPlot
+function datamunge.RPlot.boxplot(groups, names, color) end
+
+---Builds a pie chart with one wedge per value, like R's
+---`pie(x, labels = names, col = colors, clockwise = TRUE)`.
+---
+---Wedge i spans the fraction values[i] / sum(values) of the circle. Wedges start at 12
+---o'clock and run clockwise (R's default starts at 3 o'clock and runs counter-clockwise).
+---Each wedge is a filled unit-radius polygon with 24 arc segments. Names, when given, are
+---drawn at radius 1.15 beside the middle of each wedge's arc and also label the wedges, so the
+---automatic legend lists them. Colors are recycled; empty uses an 8-color built-in palette
+---starting blue, red, green. The axes and grid are hidden and both ranges are fixed at
+---[-1.4, 1.4]. The pie is drawn in data units, so it is round only when the plotting area is
+---square, e.g. `.size(598, 640)` with the default margins; the default 960x640 canvas draws an
+---ellipse.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot::pie({3.0, 2.0, 1.0}, {"rent", "food", "fun"}).size(598, 640);
+---std::print("{}\n", plt.series().size());  // 6
+---plt.save("budget.svg");
+---```
+---
+---**References**
+---
+---- R `pie()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/pie.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If `values` is empty, has a negative entry, or sums to 0, or `names` is nonempty with a different length.
+---
+---See also: `polygon()`, `text()`
+---@param values number[] Wedge sizes; nonnegative, with a positive sum.
+---@param names? string[] Wedge labels; empty (the default) draws none. (default: `{}`)
+---@param colors? datamunge.RGB[] Wedge colors, recycled; empty (the default) uses the built-in palette. (default: `{}`)
+---@return datamunge.RPlot # A new plot holding one Polygon series per wedge plus one Text series per name.
+function datamunge.RPlot.pie(values, names, colors) end
+
+---Plots a function over [`from`, `to`] as a line, like R's `curve(expr, from, to, n)`.
+---
+---Evaluates `f.call(x)` at `n` evenly spaced points including both ends, in increasing
+---order, and joins them with a 2-pixel line. `f` is used only during this call and is not
+---retained. Non-finite results are stored as-is. Exceptions thrown by `f.call()` propagate.
+---
+---**Example**
+---
+---```cpp
+---struct Square : dm::Callback {
+---  double call(double x) override { return x * x; }
+---};
+---Square square;
+---auto plt = dm::Plot::curve(square, -1.0, 1.0, 5);
+---std::print("{}\n", plt.series()[0].y);  // [1, 0.25, 0, 0.25, 1]
+---```
+---
+---**References**
+---
+---- R `curve()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/curve.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If `n` is below 2 or `to` is not greater than `from`.
+---
+---See also: `lines()`
+---@param f datamunge.Callback The function to draw: a dm::Callback subclass overriding `call(double)`.
+---@param from number Left end of the range.
+---@param to number Right end; must be greater than `from`.
+---@param n? integer Number of sample points, at least 2 (default 101, as in R). (default: `101`)
+---@param label? string Legend text; empty (the default) shows no legend. (default: `""`)
+---@param color? datamunge.RGB Line color (default red `{220, 38, 38}`).
+---@return datamunge.RPlot # A new plot holding one Line series.
+function datamunge.RPlot.curve(f, from, to, n, label, color) end
+
+---Builds a normal Q-Q plot: the sorted `data` against standard-normal quantiles,
+---like R's `qqnorm(y)`.
+---
+---The i-th smallest value (i = 1..n) is plotted against the normal quantile of the plotting
+---position (i - 0.5) / n. R's `ppoints()` uses that rule only for n > 10 and
+---(i - 3/8) / (n + 1/4) for n <= 10, so the x coordinates differ from R for small samples.
+---Points that fall on a straight line indicate normally distributed data; add the reference
+---line with qqline(). The title is "Normal Q-Q", the axis labels "Theoretical Quantiles"
+---and "Sample Quantiles".
+---
+---**Example**
+---
+---```cpp
+---const std::vector<double> sample{3.0, 1.0, 2.0, 5.0, 4.0};
+---auto plt = dm::Plot::qqnorm(sample).qqline(sample);
+---std::print("{:.4f}\n", plt.series()[0].x[0]);  // -1.2816
+---```
+---
+---**References**
+---
+---- M. B. Wilk, R. Gnanadesikan (1968). "Probability plotting methods for the analysis of
+---  data". Biometrika 55(1), 1-17. doi:10.1093/biomet/55.1.1
+---- R `qqnorm()`: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html
+---- R `ppoints()`: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ppoints.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If `data` has fewer than two values.
+---
+---See also: `qqline()`
+---@param data number[] The sample; at least two values. Consumed (sorted in place).
+---@param label? string Legend text (default "sample", so the automatic legend shows one row; pass "" to hide it). (default: `"sample"`)
+---@param color? datamunge.RGB Point color (default blue `{37, 99, 235}`).
+---@return datamunge.RPlot # A new plot holding one Scatter series.
+function datamunge.RPlot.qqnorm(data, label, color) end
+
+---Adds a scatter series to this plot, like R's `points(x, y, col = color)`.
+---
+---The coordinates are copied (or moved from rvalues) into a new series drawn above the
+---existing ones; axis ranges grow to include it. A nonempty `label` adds a row to the
+---automatic legend (shown only while no manual legend() entries exist).
+---
+---**Example**
+---
+---```cpp
+---const auto x = dm::seql(0.0, 6.0, 13);
+---auto plt = dm::Plot().set_title("sin and cos");
+---plt.points(x, dm::sin(x), "sin", dm::RGB{37, 99, 235})
+---   .points(x, dm::cos(x), "cos", dm::RGB{220, 38, 38}, 6.0);
+---plt.save("trig.svg");  // automatic legend lists "sin" and "cos"
+---```
+---
+---**References**
+---
+---- R `points()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/points.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If the coordinates are empty or have different lengths.
+---
+---See also: `points_colored()`, `dm::points()`, `set_col()`
+---
+---Same as points(x, y, label, color, marker_size) with an empty label, so the
+---series stays out of the automatic legend.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot();
+---plt.points(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0), dm::RGB{22, 163, 74}, 3.0);
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If the coordinates are empty or have different lengths.
+---
+---See also: `points()`
+---
+---Preserve a three-argument literal label when colors also accept string literals.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot().points(dm::c(0, 1), dm::c(1, 2), "red");
+---std::print("{}\n", plt.series()[0].label); // red
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty or mismatched coordinate vectors.
+---@param x number[] Horizontal coordinates, one per point.
+---@param y number[] Vertical coordinates, paired with `x` by position.
+---@param label? string Legend text for this series; empty (the default) keeps it out of the legend. (default: `""`)
+---@param color? datamunge.RGB Marker color for every point (default blue `{37, 99, 235}`).
+---@param marker_size? number Marker radius in pixels (default 4). (default: `4.0`)
+---@return datamunge.RPlot # This plot, for chaining.
+---@overload fun(x: number[], y: number[], color: datamunge.RGB, marker_size?: number): datamunge.RPlot
+---@overload fun(x: number[], y: number[], label: string): datamunge.RPlot
+function datamunge.RPlot:points(x, y, label, color, marker_size) end
+
+---Appends scatter points with a recycled per-point RGB(A) palette.
+---Coordinates must have equal nonzero lengths; colors must not be empty.
+---A partial palette cycle is allowed without a warning. Colors retain their own alpha.
+---The series is unlabeled, so it never appears in the automatic legend.
+---
+---**Example**
+---
+---```cpp
+---const auto palette = dm::c(dm::RGB{255, 0, 0}, dm::RGB{0, 0, 255});
+---auto plt = dm::Plot().points_colored(dm::c(1.0, 2.0, 3.0), dm::c(3.0, 2.0, 1.0), palette);
+---std::print("{}\n", plt.series()[0].point_colors.size());  // 2 (red, blue, red)
+---```
+---
+---**References**
+---
+---- R `points()` (vector `col`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/points.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If the coordinate lengths or palette are invalid.
+---
+---See also: `dm::points() and Points::set_col()`, `the pipe-friendly form of this call.`
+---@param x number[] Horizontal coordinates.
+---@param y number[] Vertical coordinates, paired with `x`.
+---@param colors datamunge.RGB[] Palette; point i uses `colors[i % colors.size()]`.
+---@param marker_size? number Marker radius in pixels (default 4). (default: `4.0`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:points_colored(x, y, colors, marker_size) end
+
+---Adds a line joining the points in input order, like R's `lines(x, y, col = color,
+---lwd = stroke_width)`; same as lines().
+---
+---The points are not sorted, so unsorted x draws a zigzag. The coordinates are copied (or
+---moved from rvalues) into a new Line series drawn above existing layers; axis ranges grow
+---to include it. A nonempty `label` adds a row to the automatic legend.
+---
+---**Example**
+---
+---See lines().
+---
+---**References**
+---
+---- R `lines()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/lines.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If the coordinates are empty or have different lengths.
+---
+---See also: `lines()`, `plot()`
+---@param x number[] Horizontal coordinates, one per vertex.
+---@param y number[] Vertical coordinates, paired with `x` by position.
+---@param label? string Legend text; empty (the default) keeps it out of the legend. (default: `""`)
+---@param color? datamunge.RGB Line color (default red `{220, 38, 38}`).
+---@param stroke_width? number Line width in pixels (default 2). (default: `2.0`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:line(x, y, label, color, stroke_width) end
+
+---Adds a line joining the points in input order, like R's `lines(x, y, col = color,
+---lwd = stroke_width)`.
+---
+---Same as line(). The points are not sorted, so unsorted x draws a zigzag. The coordinates
+---are copied (or moved from rvalues) into a new Line series drawn above existing layers;
+---axis ranges grow to include it. A nonempty `label` adds a row to the automatic legend.
+---
+---**Example**
+---
+---```cpp
+---const auto x = dm::seql(0.0, 6.0, 25);
+---auto plt = dm::Plot(x, dm::sin(x) + dm::rnorm(0, 0.1, 25));
+---plt.lines(x, dm::sin(x), "sin(x)", dm::RGB{220, 38, 38}, 3.0);
+---std::print("{}\n", plt.series()[1].stroke_width);  // 3
+---```
+---
+---**References**
+---
+---- R `lines()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/lines.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If the coordinates are empty or have different lengths.
+---
+---See also: `line()`, `lines(std::vector<double>`, `std::vector<double>`, `RGB`, `double)`, `plot()`
+---
+---Unlabeled line shorthand: `lines(x, y, {r, g, b}, width)`.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot().lines(dm::c(0.0, 1.0, 2.0), dm::c(0.0, 1.0, 0.0), dm::RGB{0, 0, 0}, 1.0);
+---std::print("{}\n", plt.series()[0].label.empty());  // true
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If the coordinates are empty or have different lengths.
+---
+---See also: `lines()`
+---
+---Preserve a three-argument literal label when colors also accept string literals.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot().lines(dm::c(0, 1), dm::c(1, 2), "red");
+---std::print("{}\n", plt.series()[0].label); // red
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty or mismatched coordinate vectors.
+---@param x number[] Horizontal coordinates, one per vertex.
+---@param y number[] Vertical coordinates, paired with `x` by position.
+---@param label? string Legend text; empty (the default) keeps it out of the legend. (default: `""`)
+---@param color? datamunge.RGB Line color (default red `{220, 38, 38}`).
+---@param stroke_width? number Line width in pixels (default 2). (default: `2.0`)
+---@return datamunge.RPlot # This plot, for chaining.
+---@overload fun(x: number[], y: number[], color: datamunge.RGB, stroke_width?: number): datamunge.RPlot
+---@overload fun(x: number[], y: number[], label: string): datamunge.RPlot
+function datamunge.RPlot:lines(x, y, label, color, stroke_width) end
+
+---Sets the marker shape of the most recently added scatter layer.
+---
+---**Example**
+---
+---See MarkerShape.
+---
+---**Errors** (raised as Lua errors)
+---* `std::logic_error`: If the last layer is not a scatter layer.
+---
+---See also: `MarkerShape`, `graphics::class_marker()`
+---@param shape datamunge.MarkerShape The shape to draw.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:marker(shape) end
+
+---Adds vertical bars centered at arbitrary x positions, the low-level form behind
+---barplot() and hist() (R's `rect()` from 0 to each height).
+---
+---Bar i spans x[i] +/- bar_width / 2 and rises from 0 to y[i] (negative heights point
+---down); the y range always includes 0. Bars are drawn 85% opaque in SVG output. A nonempty
+---`label` adds a row to the automatic legend.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot().bars(dm::c(1.0, 2.5, 4.0), dm::c(3.0, -1.0, 2.0), "net",
+---                           dm::RGB{22, 163, 74}, 1.0);
+---std::print("{}\n", plt.series()[0].bar_width);  // 1
+---```
+---
+---**References**
+---
+---- R `rect()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rect.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If the coordinates are empty or have different lengths.
+---
+---See also: `barplot()`, `hist()`
+---@param x number[] Bar centers, in data units.
+---@param y number[] Bar heights, paired with `x` by position.
+---@param label? string Legend text; empty (the default) keeps it out of the legend. (default: `""`)
+---@param color? datamunge.RGB Bar color (default green `{22, 163, 74}`).
+---@param bar_width? number Bar width in data units (default 0.8). (default: `0.80000000000000004`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:bars(x, y, label, color, bar_width) end
+
+---Adds one box-and-whisker from precomputed statistics at an arbitrary x position,
+---the low-level form behind boxplot() (R's `bxp()`).
+---
+---Draws a box from `q1` to `q3` with a thicker line at `median`, whiskers out to
+---`whisker_lo` and `whisker_hi` with end caps, and one dot per outlier. The values are
+---not checked for order or finiteness. In SVG the box is filled at 35% opacity.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot().box(0.0, 1.0, 2.0, 3.0, 4.0, 5.0, {8.0}).box(1.0, 2.0, 3.0, 3.5, 4.0, 6.0);
+---std::print("{} {}\n", plt.series().size(), plt.series()[0].y.size());  // 2 6
+---```
+---
+---**References**
+---
+---- J. W. Tukey (1977). Exploratory Data Analysis. Addison-Wesley.
+---- R `bxp()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/bxp.html
+---
+---See also: `boxplot()`
+---@param position number Box center, in x data units.
+---@param whisker_lo number Lower whisker end.
+---@param q1 number Lower box edge (first quartile).
+---@param median number Median line.
+---@param q3 number Upper box edge (third quartile).
+---@param whisker_hi number Upper whisker end.
+---@param outliers? number[] Values drawn as individual points (default none). (default: `{}`)
+---@param color? datamunge.RGB Box, whisker, and outlier color (default light blue `{96, 165, 250}`).
+---@param width? number Box width in data units (default 0.6). (default: `0.59999999999999998`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:box(position, whisker_lo, q1, median, q3, whisker_hi, outliers, color, width) end
+
+---Adds the reference line y = intercept + slope * x across the plotting area, like
+---R's `abline(a = intercept, b = slope)`.
+---
+---The line runs between the left and right edges of the visible x range and is drawn
+---beneath every data layer. It does not change the axis ranges, and it is not clipped to the
+---plotting area, so a steep line can extend into the margins. Stored as an ABLine.
+---
+---**Example**
+---
+---```cpp
+---const auto x = dm::c(1.0, 2.0, 3.0, 4.0);
+---auto plt = dm::Plot(x, dm::c(2.1, 3.9, 6.2, 7.8))
+---               .abline(0.0, 2.0, dm::RGB{220, 38, 38})  // y = 2x
+---               .abline_h(5.0)
+---               .abline_v(2.5, dm::RGB{37, 99, 235}, 2.0);
+---std::print("{}\n", plt.reference_lines().size());  // 3
+---plt.save("ablines.svg");
+---```
+---
+---**References**
+---
+---- R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html
+---
+---**Warning:** Only to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`,
+---`.pdf`, and show()) currently omit them.
+---
+---See also: `abline_h()`, `abline_v()`, `qqline()`, `ABLine`
+---@param intercept number y value at x = 0.
+---@param slope number Change in y per unit x.
+---@param color? datamunge.RGB Line color (default opaque black).
+---@param stroke_width? number Line width in pixels (default 1). (default: `1.0`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:abline(intercept, slope, color, stroke_width) end
+
+---Adds a horizontal reference line at y = `y_value`, like R's `abline(h = y_value)`.
+---
+---Same as `abline(y_value, 0.0, color, stroke_width)`: drawn beneath the data and not
+---included in the axis ranges, so a value outside the visible y range is off the plot.
+---
+---**Example**
+---
+---See abline().
+---
+---**References**
+---
+---- R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html
+---
+---**Warning:** Only to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`,
+---`.pdf`, and show()) currently omit them.
+---
+---See also: `abline()`, `abline_v()`
+---@param y_value number Height of the line, in data units.
+---@param color? datamunge.RGB Line color (default opaque black).
+---@param stroke_width? number Line width in pixels (default 1). (default: `1.0`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:abline_h(y_value, color, stroke_width) end
+
+---Adds a vertical reference line at x = `x_value`, like R's `abline(v = x_value)`.
+---
+---Spans the full height of the plotting area beneath the data. Unlike horizontal and
+---sloped lines, it widens the automatic x range to include `x_value`.
+---
+---**Example**
+---
+---See abline().
+---
+---**References**
+---
+---- R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html
+---
+---**Warning:** Only to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`,
+---`.pdf`, and show()) currently omit them.
+---
+---See also: `abline()`, `abline_h()`
+---@param x_value number Horizontal position of the line, in data units.
+---@param color? datamunge.RGB Line color (default opaque black).
+---@param stroke_width? number Line width in pixels (default 1). (default: `1.0`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:abline_v(x_value, color, stroke_width) end
+
+---Adds the reference line of a normal Q-Q plot, like R's `qqline(y)`: the line
+---through the first and third quartiles of `data` and of the standard normal.
+---
+---Pass the same data given to qqnorm(). The sample quartiles are R's default "type 7"
+---quantiles, as in R's `qqline()` defaults (`probs = c(0.25, 0.75)`, `qtype = 7`). The
+---slope is the sample IQR divided by the normal IQR (about 1.349), so for normal data it
+---estimates the standard deviation and the intercept estimates the mean. Added through
+---abline().
+---
+---**Example**
+---
+---```cpp
+---const std::vector<double> sample{3.0, 1.0, 2.0, 5.0, 4.0};
+---auto plt = dm::Plot::qqnorm(sample).qqline(sample);
+---const auto& line = plt.reference_lines()[0];
+---std::print("{:.4f} {:.4f}\n", line.value, line.slope);  // 3.0000 1.4826
+---```
+---
+---**References**
+---
+---- R `qqline()`: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html
+---- R. J. Hyndman, Y. Fan (1996). "Sample Quantiles in Statistical Packages". The American
+---  Statistician 50(4), 361-365. doi:10.1080/00031305.1996.10473566
+---
+---**Warning:** Only to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`,
+---`.pdf`, and show()) currently omit them.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If `data` has fewer than two values.
+---
+---See also: `qqnorm()`, `abline()`
+---@param data number[] The sample; at least two values. Taken by value, so the caller's data is unchanged.
+---@param color? datamunge.RGB Line color (default red `{220, 38, 38}`).
+---@param stroke_width? number Line width in pixels (default 1.5). (default: `1.5`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:qqline(data, color, stroke_width) end
+
+---Adds manual legend rows, like R's `legend(legend = labels, col = colors)`.
+---
+---Each label is paired with the color at the same position and drawn as a swatch row in
+---the legend box. Once any manual row exists, it replaces the automatic legend built from
+---labeled series. Calling again appends more rows. Unlike dm::legend(), colors are not
+---recycled here: the vectors must match in length. Empty vectors add nothing.
+---
+---**Example**
+---
+---```cpp
+---const auto up = dm::RGB{37, 99, 235};
+---const auto down = dm::RGB{220, 38, 38};
+---auto plt = dm::Plot();
+---plt.points(dm::c(1.0, 2.0), dm::c(1.0, 2.0), up)
+---   .points(dm::c(1.0, 2.0), dm::c(2.0, 1.0), down)
+---   .legend({"rising", "falling"}, {up, down});
+---std::print("{}\n", plt.legend_entries().size());  // 2
+---```
+---
+---**References**
+---
+---- R `legend()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/legend.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If `labels` and `colors` differ in length.
+---
+---See also: `dm::legend() for the recycling`, `pipe-friendly layer.`
+---@param labels string[] Row texts, in display order.
+---@param colors datamunge.RGB[] Swatch colors, one per label.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:legend(labels, colors) end
+
+---Draws `label` centered on the data point (`x`, `y`), like R's
+---`text(x, y, labels = label)`.
+---
+---The text is centered vertically on the point and, by default, horizontally too, like R's
+---default `adj`; `hjust` 0 starts the text at the point and 1 ends it there (values in
+---between round to the nearest of the three). The point counts toward the automatic axis
+---ranges, but the text's extent does not,
+---so long labels near the edge can overflow. Text layers never appear in the legend, and
+---set_col() recolors them along with the data.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 2.0))
+---               .text(2.0, 4.4, "peak", dm::RGB{220, 38, 38}, 16.0);
+---std::print("{} {}\n", plt.series()[1].label, plt.series()[1].marker_size);  // peak 16
+---```
+---
+---**References**
+---
+---- R `text()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/text.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If `hjust` is outside [0, 1].
+---
+---See also: `pie()`, `legend()`
+---@param x number Horizontal position, in data units.
+---@param y number Vertical position, in data units.
+---@param label string The text to draw (XML-escaped in SVG output).
+---@param color? datamunge.RGB Text color (default near-black `{17, 24, 39}`).
+---@param font_size? number Font size in pixels (default 14). (default: `14.0`)
+---@param hjust? number Horizontal justification: 0 left, 0.5 centred (default), 1 right. (default: `0.5`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:text(x, y, label, color, font_size, hjust) end
+
+---Draws the closed polygon through the vertices (x[i], y[i]), like R's
+---`polygon(x, y, col = color)`.
+---
+---The last vertex joins the first automatically. Filled polygons (the default) are painted
+---with `color` (plus a 1-pixel outline in SVG; the raster fill uses the even-odd rule);
+---unfilled ones draw a 2-pixel outline only (R's default is unfilled). Translucent colors work well
+---for shaded regions such as confidence bands. Vertices count toward the axis ranges.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::Plot()
+---               .polygon({0.0, 1.0, 0.5}, {0.0, 0.0, 1.0}, dm::RGBA{37, 99, 235, 0.4})
+---               .polygon({0.2, 0.8, 0.8, 0.2}, {0.1, 0.1, 0.4, 0.4}, dm::RGB{0, 0, 0}, false);
+---std::print("{}\n", plt.series()[1].filled);  // false
+---```
+---
+---**References**
+---
+---- R `polygon()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/polygon.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If the coordinates are empty or have different lengths.
+---
+---See also: `pie()`, `segments()`
+---@param x number[] Vertex x coordinates, in order around the polygon.
+---@param y number[] Vertex y coordinates, paired with `x`.
+---@param color? datamunge.RGB Fill (and outline) color (default blue `{37, 99, 235}`).
+---@param filled? boolean True (the default) fills; false draws the outline only. (default: `true`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:polygon(x, y, color, filled) end
+
+---Draws a grid of coloured rectangles, one per value of `z`, like R's `image(x, y, z)`.
+---
+---Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
+---beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
+---scale from `z_min` to `z_max`; NaN cells are left empty. Each run of vertically adjacent
+---cells with the same palette colour in one column is added as a single filled polygon, so a
+---short palette keeps large grids (e.g. spectrograms) small.
+---
+---**Example**
+---
+---```cpp
+---auto plt = dm::graphics::RPlot::create().image({0.0, 1.0}, {0.0, 1.0, 2.0}, {{1, 2, 3}, {4, 5, 6}});
+---std::print("{}\n", plt.series().size());  // 6
+---```
+---
+---**References**
+---
+---- R `image()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/image.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If the sizes do not match, x or y is not increasing, or the palette is empty.
+---
+---See also: `terrain_colors()`, `polygon()`
+---@param x number[] Cell centres along x, increasing (at least 2).
+---@param y number[] Cell centres along y, increasing (at least 2).
+---@param z number[][] Values, z[i][j] at (x[i], y[j]); z.size() == x.size() and each row has y.size() entries.
+---@param palette? datamunge.RGB[] Colours from low to high (default terrain_colors(12)). (default: `{}`)
+---@param z_min? number Value mapped to the first colour; NaN (the default) uses the smallest z.
+---@param z_max? number Value mapped to the last colour; NaN (the default) uses the largest z.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:image(x, y, z, palette, z_min, z_max) end
+
+---Draws one straight segment from (x0[i], y0[i]) to (x1[i], y1[i]) for each i, like
+---R's `segments(x0, y0, x1, y1)`.
+---
+---All segments share `color` and `stroke_width` and form one Segment layer; their end
+---points count toward the axis ranges. Useful for error bars, residual sticks, and
+---dendrograms.
+---
+---**Example**
+---
+---```cpp
+---const auto x = dm::c(1.0, 2.0, 3.0);
+---const auto y = dm::c(2.0, 3.5, 3.0);
+---auto plt = dm::Plot(x, y).segments(x, y - 0.5, x, y + 0.5);  // +/- 0.5 error bars
+---std::print("{}\n", plt.series()[1].x.size());  // 6 (start, end, start, end, ...)
+---```
+---
+---**References**
+---
+---- R `segments()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/segments.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If the four vectors differ in length or are empty.
+---
+---See also: `abline()`, `polygon()`
+---@param x0 number[] Start x coordinates.
+---@param y0 number[] Start y coordinates.
+---@param x1 number[] End x coordinates.
+---@param y1 number[] End y coordinates.
+---@param color? datamunge.RGB Segment color (default opaque black).
+---@param stroke_width? number Segment width in pixels (default 1). (default: `1.0`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:segments(x0, y0, x1, y1, color, stroke_width) end
+
+---Adds a right-continuous step line.
+---
+---Each interval holds its left value until the next x. Requires strictly increasing x.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().steps({0, 1}, {2, 4});
+---std::print("{}\n", plot.series().size());  // 1
+---```
+---
+---**References**
+---
+---- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty, nonfinite, mismatched or invalid inputs.
+---@param x number[] Horizontal coordinates.
+---@param y number[] Vertical coordinates.
+---@param label? string Optional legend label. (default: `""`)
+---@param color? datamunge.RGB Mark color.
+---@param stroke_width? number Stroke width in pixels. (default: `2.0`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:steps(x, y, label, color, stroke_width) end
+
+---Adds vertical sticks from a baseline.
+---
+---One stick per (x, y) pair. Negative excursions are drawn below the baseline.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().stems({0, 1}, {-2, 4});
+---std::print("{}\n", plot.series().size());  // 1
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty, nonfinite, mismatched or invalid inputs.
+---@param x number[] Horizontal coordinates.
+---@param y number[] Vertical coordinates.
+---@param baseline? number Baseline in y data units. (default: `0.0`)
+---@param color? datamunge.RGB Mark color.
+---@param stroke_width? number Stroke width in pixels. (default: `2.0`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:stems(x, y, baseline, color, stroke_width) end
+
+---Adds a stem and marker per observation.
+---
+---Markers sit at the observations and share the stem color.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().lollipop({0, 1}, {2, 4});
+---std::print("{}\n", plot.series().size());  // 2
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty, nonfinite, mismatched or invalid inputs.
+---@param x number[] Horizontal coordinates.
+---@param y number[] Vertical coordinates.
+---@param baseline? number Baseline in y data units. (default: `0.0`)
+---@param color? datamunge.RGB Mark color.
+---@param marker_size? number Marker radius in pixels. (default: `4.0`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:lollipop(x, y, baseline, color, marker_size) end
+
+---Fills the area between a curve and a baseline.
+---
+---Requires strictly increasing x and at least two samples. Supports excursions above and below the baseline.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().area({0, 1}, {2, 4});
+---std::print("{}\n", plot.series().size());  // 1
+---```
+---
+---**References**
+---
+---- https://ggplot2.tidyverse.org/reference/geom_ribbon.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty, nonfinite, mismatched or invalid inputs.
+---@param x number[] Horizontal coordinates.
+---@param y number[] Vertical coordinates.
+---@param baseline? number Baseline in y data units. (default: `0.0`)
+---@param color? datamunge.RGB Fill color, including opacity.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:area(x, y, baseline, color) end
+
+---Fills the band between lower and upper curves.
+---
+---Requires at least two strictly increasing x coordinates and lower <= upper at each x.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().ribbon({0, 1}, {1, 2}, {3, 4});
+---std::print("{}\n", plot.series().size());  // 1
+---```
+---
+---**References**
+---
+---- https://ggplot2.tidyverse.org/reference/geom_ribbon.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty, nonfinite, mismatched or invalid inputs.
+---@param x number[] Horizontal coordinates.
+---@param lower number[] Lower endpoint at each x.
+---@param upper number[] Upper endpoint at each x.
+---@param color? datamunge.RGB Fill color, including opacity.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:ribbon(x, lower, upper, color) end
+
+---Adds vertical intervals with horizontal end caps.
+---
+---A zero cap width draws plain intervals. Lower endpoints must be <= upper endpoints.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().error_bars({1}, {2}, {4});
+---std::print("{}\n", plot.series().size());  // 1
+---```
+---
+---**References**
+---
+---- https://ggplot2.tidyverse.org/reference/geom_linerange.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty, nonfinite, mismatched or invalid inputs.
+---@param x number[] Horizontal coordinates.
+---@param lower number[] Lower endpoint at each x.
+---@param upper number[] Upper endpoint at each x.
+---@param cap_width? number Full cap width in x data units. (default: `0.12`)
+---@param color? datamunge.RGB Mark color.
+---@param stroke_width? number Stroke width in pixels. (default: `2.0`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:error_bars(x, lower, upper, cap_width, color, stroke_width) end
+
+---Adds filled rectangles defined by data-space bounds.
+---
+---One rectangle per matched row. Lower bounds must be <= corresponding upper bounds.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().rectangles({0}, {1}, {2}, {3});
+---std::print("{}\n", plot.series().size());  // 1
+---```
+---
+---**References**
+---
+---- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rect.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty, nonfinite, mismatched or invalid inputs.
+---@param left number[] Left x bounds.
+---@param bottom number[] Lower y bounds.
+---@param right number[] Right x bounds.
+---@param top number[] Upper y bounds.
+---@param label? string Optional legend label. (default: `""`)
+---@param color? datamunge.RGB Fill color, including opacity.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:rectangles(left, bottom, right, top, label, color) end
+
+---Adds horizontal bars anchored at x = 0.
+---
+---Positions are y centers. Negative values extend left of zero.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().horizontal_bars({0, 1}, {2, -4});
+---std::print("{}\n", plot.series().size());  // 2
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty, nonfinite, mismatched or invalid inputs.
+---@param positions number[] Bar centers along y.
+---@param values number[] Bar ends along x.
+---@param label? string Optional legend label. (default: `""`)
+---@param color? datamunge.RGB Mark color.
+---@param bar_height? number Bar height in y data units. (default: `0.80000000000000004`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:horizontal_bars(positions, values, label, color, bar_height) end
+
+---Adds adjacent bars for multiple series at each category.
+---
+---Uses equal subdivisions of the group width. All rows must match the category count.
+---Labels, if supplied, must match the series count. An empty palette uses default colors.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().grouped_bars({0, 1}, {{1, 2}, {3, 4}});
+---std::print("{}\n", plot.series().size());  // 2
+---```
+---
+---**References**
+---
+---- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty, nonfinite, mismatched or invalid inputs.
+---@param x number[] Horizontal coordinates.
+---@param values number[][] One row per series, one column per category.
+---@param labels? string[] Optional series labels. (default: `{}`)
+---@param colors? datamunge.RGB[] Optional palette, recycled across series. (default: `{}`)
+---@param group_width? number Total group width in x data units. (default: `0.80000000000000004`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:grouped_bars(x, values, labels, colors, group_width) end
+
+---Stacks positive and negative values separately from zero.
+---
+---All rows must match the category count. Labels, if supplied, must match the series count.
+---An empty palette uses default colors.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().stacked_bars({0}, {{2}, {-1}});
+---std::print("{}\n", plot.series().size());  // 2
+---```
+---
+---**References**
+---
+---- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty, nonfinite, mismatched or invalid inputs.
+---@param x number[] Horizontal coordinates.
+---@param values number[][] One row per series, one column per category.
+---@param labels? string[] Optional series labels. (default: `{}`)
+---@param colors? datamunge.RGB[] Optional palette, recycled across series. (default: `{}`)
+---@param bar_width? number Stack width in x data units. (default: `0.80000000000000004`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:stacked_bars(x, values, labels, colors, bar_width) end
+
+---Adds floating bars for cumulative changes.
+---
+---Bars span the previous and next total in input order, starting at zero.
+---Requires strictly increasing x.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().waterfall({0, 1}, {4, -2});
+---std::print("{}\n", plot.series().size());  // 2
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty, nonfinite, mismatched or invalid inputs.
+---@param x number[] Horizontal coordinates.
+---@param changes number[] Signed increments, in order.
+---@param bar_width? number Bar width in x data units. (default: `0.80000000000000004`)
+---@param increase? datamunge.RGB Fill for nonnegative changes.
+---@param decrease? datamunge.RGB Fill for negative changes.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:waterfall(x, changes, bar_width, increase, decrease) end
+
+---Adds an empirical cumulative distribution step line.
+---
+---Sorts the sample and combines ties into one jump. The curve spans the sample extrema.
+---Its value after each jump is the fraction of observations at or below that sample value.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().ecdf({1, 1, 2});
+---std::print("{}\n", plot.series().size());  // 1
+---```
+---
+---**References**
+---
+---- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ecdf.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty, nonfinite, mismatched or invalid inputs.
+---@param sample number[] Finite observations, in any order.
+---@param label? string Optional legend label. (default: `""`)
+---@param color? datamunge.RGB Mark color.
+---@param stroke_width? number Stroke width in pixels. (default: `2.0`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:ecdf(sample, label, color, stroke_width) end
+
+---Adds short vertical ticks at observed x values.
+---
+---Tick endpoints are in data coordinates and contribute to automatic limits.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().rug({1, 2});
+---std::print("{}\n", plot.series().size());  // 1
+---```
+---
+---**References**
+---
+---- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rug.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty, nonfinite, mismatched or invalid inputs.
+---@param x number[] Horizontal coordinates.
+---@param bottom? number Starting y coordinate. (default: `0.0`)
+---@param top? number Ending y coordinate, which must differ from bottom. (default: `0.050000000000000003`)
+---@param color? datamunge.RGB Mark color.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:rug(x, bottom, top, color) end
+
+---Adds a Gaussian kernel density estimate.
+---
+---Uses the GGPlot density bandwidth rule and 200 equally spaced evaluation points.
+---Requires at least two observations.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().density({1, 2, 3});
+---std::print("{}\n", plot.series().size());  // 1
+---```
+---
+---**References**
+---
+---- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/density.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty, nonfinite, mismatched or invalid inputs.
+---@param sample number[] Finite observations, in any order.
+---@param label? string Optional legend label. (default: `""`)
+---@param color? datamunge.RGB Mark color.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:density(sample, label, color) end
+
+---Adds a vertical mirrored kernel density for one sample.
+---
+---Uses the same estimator as density(). Each violin is scaled to its own peak.
+---Requires at least two observations.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().violin(0, {1, 2, 3});
+---std::print("{}\n", plot.series().size());  // 1
+---```
+---
+---**References**
+---
+---- https://ggplot2.tidyverse.org/reference/geom_violin.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty, nonfinite, mismatched or invalid inputs.
+---@param position number Center in x data units.
+---@param sample number[] Finite observations, in any order.
+---@param width? number Full width at peak density, in x data units. (default: `0.80000000000000004`)
+---@param color? datamunge.RGB Fill color, including opacity.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:violin(position, sample, width, color) end
+
+---Adds markers with independently specified radii.
+---
+---Marker areas grow with radius squared. A radius of zero omits the observation.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().bubbles({1, 2}, {3, 4}, {5, 9});
+---std::print("{}\n", plot.series().size());  // 2
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty, nonfinite, mismatched or invalid inputs.
+---@param x number[] Horizontal coordinates.
+---@param y number[] Vertical coordinates.
+---@param radii number[] Nonnegative marker radii in pixels.
+---@param label? string Optional legend label. (default: `""`)
+---@param color? datamunge.RGB Fill color, including opacity.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:bubbles(x, y, radii, label, color) end
+
+---Adds one arrow for each data-space displacement vector.
+---
+---The two head strokes are computed in data coordinates, so axis scaling affects their
+---displayed angles. Zero-length arrows are omitted.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().arrows({0}, {0}, {1}, {2});
+---std::print("{}\n", plot.series().size());  // 1
+---```
+---
+---**References**
+---
+---- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/arrows.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty, nonfinite, mismatched or invalid inputs.
+---@param x number[] Horizontal coordinates.
+---@param y number[] Vertical coordinates.
+---@param dx number[] Horizontal displacements.
+---@param dy number[] Vertical displacements.
+---@param head_fraction? number Backward head length as a fraction of the shaft, in [0, 1]. (default: `0.22`)
+---@param color? datamunge.RGB Mark color.
+---@param stroke_width? number Stroke width in pixels. (default: `2.0`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:arrows(x, y, dx, dy, head_fraction, color, stroke_width) end
+
+---Adds the contour of a sampled scalar field at a given level.
+---
+---Uses marching squares, mapping tile intersections to the supplied coordinates.
+---A level with no intersections adds no marks. Requires two increasing coordinates per axis.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().contour({0, 1}, {0, 1}, {{0, 1}, {0, 1}}, 0.5);
+---std::print("{}\n", plot.series().size());  // 1
+---```
+---
+---**References**
+---
+---- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/contour.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For empty, nonfinite, mismatched or invalid inputs.
+---* `std::length_error`: If the grid geometry is unrepresentable.
+---@param x number[] Horizontal coordinates.
+---@param y number[] Vertical coordinates.
+---@param z number[][] Finite grid indexed as z[y index][x index].
+---@param level number Scalar contour level.
+---@param color? datamunge.RGB Mark color.
+---@param stroke_width? number Stroke width in pixels. (default: `2.0`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:contour(x, y, z, level, color, stroke_width) end
+
+---Draws open-to-close bodies with low-to-high wicks.
+---
+---Positions must strictly increase. If open equals close, draws a horizontal doji mark.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().candlesticks({0}, {2}, {4}, {1}, {3});
+---std::print("{}\n", plot.series().size());  // 2
+---```
+---
+---**References**
+---
+---- https://plotly.com/python/candlestick-charts/
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If data or geometry is empty, mismatched, nonfinite or invalid.
+---@param x number[] Positions in x data units.
+---@param open number[] Opening values.
+---@param high number[] Upper endpoints.
+---@param low number[] Lower endpoints.
+---@param close number[] Closing values.
+---@param width? number Full body or tick span in x data units. (default: `0.59999999999999998`)
+---@param rising? datamunge.RGB Color when close is at or above open.
+---@param falling? datamunge.RGB Color when close is below open.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:candlesticks(x, open, high, low, close, width, rising, falling) end
+
+---Draws low-to-high bars with a left opening tick and a right closing tick.
+---
+---Positions must strictly increase.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().ohlc({0}, {2}, {4}, {1}, {3});
+---std::print("{}\n", plot.series().size());  // 1
+---```
+---
+---**References**
+---
+---- https://plotly.com/python/ohlc-charts/
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If data or geometry is empty, mismatched, nonfinite or invalid.
+---@param x number[] Positions in x data units.
+---@param open number[] Opening values.
+---@param high number[] Upper endpoints.
+---@param low number[] Lower endpoints.
+---@param close number[] Closing values.
+---@param width? number Full body or tick span in x data units. (default: `0.59999999999999998`)
+---@param rising? datamunge.RGB Color when close is at or above open.
+---@param falling? datamunge.RGB Color when close is below open.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:ohlc(x, open, high, low, close, width, rising, falling) end
+
+---Connects two observations along each horizontal category row.
+---
+---Start and end may appear in either order. Both endpoints are retained when they coincide.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().dumbbell({0}, {2}, {4});
+---std::print("{}\n", plot.series().size());  // 3
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If data or geometry is empty, mismatched, nonfinite or invalid.
+---@param positions number[] Category centers on y.
+---@param start number[] First observations on x.
+---@param end_ number[] Second observations on x.
+---@param first? datamunge.RGB First marker color.
+---@param second? datamunge.RGB Second marker color.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:dumbbell(positions, start, end_, first, second) end
+
+---Stacks one dot per observation at each distinct sample value.
+---
+---Exact ties stack vertically at integer heights starting at one. The sample is sorted internally.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().dot_stack({1, 1, 2});
+---std::print("{}\n", plot.series().size());  // 1
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If data or geometry is empty, mismatched, nonfinite or invalid.
+---@param sample number[] Finite observations.
+---@param color? datamunge.RGB Marker color.
+---@param marker_size? number Marker radius in pixels. (default: `4.0`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:dot_stack(sample, color, marker_size) end
+
+---Draws two nonnegative populations on opposite sides of zero.
+---
+---The first group extends left and the second group extends right. Set y tick labels for age bands.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().population_pyramid({0}, {3}, {4});
+---std::print("{}\n", plot.series().size());  // 2
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If data or geometry is empty, mismatched, nonfinite or invalid.
+---@param positions number[] Category centers on y.
+---@param left number[] Nonnegative first group magnitudes.
+---@param right number[] Nonnegative second group magnitudes.
+---@param left_label? string Optional first group legend label. (default: `""`)
+---@param right_label? string Optional second group legend label. (default: `""`)
+---@param bar_height? number Bar height in y data units. (default: `0.80000000000000004`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:population_pyramid(positions, left, right, left_label, right_label, bar_height) end
+
+---Connects the centers of equal-width histogram bins.
+---
+---Uses the same counts and boundary convention as hist(). Adds zero-count endpoints one bin outside the first and last centers.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().frequency_polygon({0, 1, 2}, 2);
+---std::print("{}\n", plot.series().size());  // 1
+---```
+---
+---**References**
+---
+---- https://ggplot2.tidyverse.org/reference/geom_histogram.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On empty, mismatched, nonfinite or invalid input.
+---@param sample number[] Finite sample.
+---@param bins? integer Positive bin count. (default: `10`)
+---@param color? datamunge.RGB Layer color.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:frequency_polygon(sample, bins, color) end
+
+---Plots the empirical quantiles of two samples.
+---
+---Uses the shorter sample size as the number of equally spaced probabilities including 0 and 1. Interpolates between ordered values. Each sample must have at least two observations.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().qqplot({1, 2, 3}, {2, 4});
+---std::print("{}\n", plot.series().size());  // 1
+---```
+---
+---**References**
+---
+---- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On empty, mismatched, nonfinite or invalid input.
+---@param x number[] Sample for the horizontal axis.
+---@param y number[] Sample for the vertical axis.
+---@param color? datamunge.RGB Layer color.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:qqplot(x, y, color) end
+
+---Plots paired differences against paired means.
+---
+---Adds the mean difference and limits at mean difference ± 1.96 sample standard deviations. Requires two or more pairs.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().bland_altman({1, 2}, {1, 3});
+---std::print("{}\n", plot.series().size());  // 1
+---```
+---
+---**References**
+---
+---- https://doi.org/10.1016/S0140-6736(86)90837-8
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On empty, mismatched, nonfinite or invalid input.
+---@param first number[] First measurements.
+---@param second number[] Second measurements, subtracted from the first.
+---@param color? datamunge.RGB Layer color.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:bland_altman(first, second, color) end
+
+---Plots sample autocorrelations as vertical stems.
+---
+---Full autocorrelation starts at lag zero. Partial autocorrelation starts at lag one. Uses the core time-series estimators.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().autocorrelation({1, 4, 2, 1}, 2);
+---std::print("{}\n", plot.series().size());  // 1
+---```
+---
+---**References**
+---
+---- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/acf.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On empty, mismatched, nonfinite or invalid input.
+---@param sample number[] Finite, nonconstant series with at least two samples.
+---@param max_lag integer Largest lag, less than the series length.
+---@param partial? boolean Draw the partial autocorrelation when true. (default: `false`)
+---@param color? datamunge.RGB Layer color.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:autocorrelation(sample, max_lag, partial, color) end
+
+---Plots point estimates with horizontal intervals.
+---
+---Requires lower <= estimate <= upper for each row. Labels can be added with y_ticks() and a reference value with abline_v().
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().forest({0}, {1}, {0.5}, {2});
+---std::print("{}\n", plot.series().size());  // 2
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On empty, mismatched, nonfinite or invalid input.
+---@param positions number[] Row positions along y.
+---@param estimate number[] Point estimates.
+---@param lower number[] Lower interval ends.
+---@param upper number[] Upper interval ends.
+---@param color? datamunge.RGB Layer color.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:forest(positions, estimate, lower, upper, color) end
+
+---Draws descending category shares and their cumulative share.
+---
+---Bars and cumulative line share a 0–100 percent scale. Stable sorting preserves input order among ties.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().pareto({1, 2, 3});
+---std::print("{}\n", plot.series().size());  // 2
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On empty, mismatched, nonfinite or invalid input.
+---@param counts number[] Nonnegative finite weights, with a positive finite total.
+---@param labels? string[] Optional category labels in input order. (default: `{}`)
+---@param color? datamunge.RGB Layer color.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:pareto(counts, labels, color) end
+
+---Fills cumulative bands above a common zero baseline.
+---
+---Rows are series, and corresponding columns share x positions. Requires at least two strictly increasing x values and finite nonnegative heights.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().stacked_area({0, 1}, {{1, 2}, {3, 4}});
+---std::print("{}\n", plot.series().size());  // 2
+---```
+---
+---**References**
+---
+---- https://ggplot2.tidyverse.org/reference/geom_ribbon.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On empty, mismatched, nonfinite or invalid input.
+---@param x number[] Ordered horizontal coordinates.
+---@param values number[][] One row of heights per series.
+---@param colors? datamunge.RGB[] Optional palette, recycled. An empty palette uses built-in categorical colors. (default: `{}`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:stacked_area(x, values, colors) end
+
+---Connects one normalized observation across parallel axes.
+---
+---Draws a [0, 1] vertical scale for each column. Caller chooses the normalization (for example per-column min–max).
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().parallel_coordinates({{0.1, 0.8}, {0.4, 0.9}});
+---std::print("{}\n", plot.series().size());  // 3
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On empty, mismatched, nonfinite or invalid input.
+---@param rows number[][] Observation rows, each with the same two or more values in [0, 1].
+---@param labels? string[] Optional axis labels, one per column. (default: `{}`)
+---@param color? datamunge.RGB Observation-line color.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:parallel_coordinates(rows, labels, color) end
+
+---Plots nonnegative triples using barycentric coordinates.
+---
+---Each row is divided by its positive total. Components map to the left, right and top vertex in that order. Uses Cartesian axes hidden by the caller for a clean diagram.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().ternary({{1, 2, 3}});
+---std::print("{}\n", plot.series().size());  // 2
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On empty, mismatched, nonfinite or invalid input.
+---@param values number[][] One triple of finite nonnegative values per point.
+---@param labels? string[] Optional labels for the three vertices. (default: `{}`)
+---@param color? datamunge.RGB Layer color.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:ternary(values, labels, color) end
+
+---Projects the rows and columns of a sampled height field.
+---
+---Uses an oblique projection (x − 0.5 y, z + 0.5 y). Draws all edges without hidden-line removal. Requires at least two strictly increasing coordinates per axis.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().wireframe({0, 1}, {0, 1}, {{0, 1}, {1, 0}});
+---std::print("{}\n", plot.series().size());  // 1
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On empty, mismatched, nonfinite or invalid input.
+---@param x number[] Column coordinates.
+---@param y number[] Row coordinates.
+---@param z number[][] Finite grid indexed as z[row][column].
+---@param color? datamunge.RGB Layer color.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:wireframe(x, y, z, color) end
+
+---Partitions a rectangle into area-proportional tiles.
+---
+---Recursively splits the longer side, keeping input order and choosing the split nearest half the weight. Tiles occupy [0, 1] on both axes.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().treemap({1, 3});
+---std::print("{}\n", plot.series().size());  // 2
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On empty, mismatched, nonfinite or invalid input.
+---@param weights number[] Strictly positive finite weights, with a finite sum.
+---@param labels? string[] Optional centered labels in input order. (default: `{}`)
+---@param colors? datamunge.RGB[] Optional palette, recycled. An empty palette uses built-in categorical colors. (default: `{}`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:treemap(weights, labels, colors) end
+
+---Connects nodes on a single horizontal baseline with semicircular arcs.
+---
+---Positions must strictly increase. Edges are pairs of zero-based indices. Self-loops are invalid.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().arc_diagram({0, 1}, {0}, {1});
+---std::print("{}\n", plot.series().size());  // 2
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On empty, mismatched, nonfinite or invalid input.
+---@param positions number[] Node positions.
+---@param from integer[] First endpoint index per edge.
+---@param to integer[] Second endpoint index per edge.
+---@param color? datamunge.RGB Layer color.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:arc_diagram(positions, from, to, color) end
+
+---Colors region polygons on one shared numeric scale.
+---
+---Coordinates are supplied in the desired projection. Each polygon is an outer ring. Provide separate rings with the same value for disconnected parts of a region.
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().choropleth({{0, 1, 0}}, {{0, 0, 1}}, {2});
+---std::print("{}\n", plot.series().size());  // 1
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On empty, mismatched, nonfinite or invalid input.
+---@param x number[][] One horizontal coordinate vector per ring.
+---@param y number[][] One vertical coordinate vector per ring.
+---@param values number[] One finite numeric value per ring.
+---@param palette? datamunge.RGB[] Optional low-to-high palette; empty uses viridis. (default: `{}`)
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:choropleth(x, y, values, palette) end
+
+---Connects normalized values on evenly spaced radial spokes.
+---
+---The first spoke points up and the remaining spokes proceed clockwise. Draws a unit frame and quarter-scale guides. Values must be in [0, 1].
+---
+---**Example**
+---
+---```cpp
+---auto plot = dm::Plot().radar({0.2, 0.5, 0.8});
+---std::print("{}\n", plot.series().size());  // 6
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On empty, mismatched, nonfinite or invalid input.
+---@param values number[] At least three normalized values.
+---@param labels? string[] Optional labels, one per spoke. (default: `{}`)
+---@param color? datamunge.RGB Layer color.
+---@return datamunge.RPlot # This plot, for chaining.
+function datamunge.RPlot:radar(values, labels, color) end
+
+---Tiles independently built plots into one multi-panel figure, like R's
+---`par(mfrow = c(rows, cols))` followed by one plot per panel.
+---
+---Create it with create(rows, cols), then add() up to rows * cols panels; they fill the grid
+---row by row. Each panel is copied (and its SVG rendered) at add() time, so later changes to
+---the original plot do not show and panels need not outlive the layout. Each cell is
+---`width / cols` by `(height - band) / rows` pixels, where band is title_band_px when a
+---figure title is set and 0 otherwise; every panel is scaled from its own canvas size into its
+---cell. The figure background is white. Unused cells stay empty.
+---
+---**Example**
+---
+---```cpp
+---const auto x = dm::seql(0.0, 6.0, 30);
+---auto fig = dm::graphics::RLayout::create(1, 2)
+---               .size(1200, 500)
+---               .title("Two views")
+---               .add(dm::Plot(x, dm::sin(x)).set_title("sin"))
+---               .add(dm::Plot(x, dm::cos(x)).set_title("cos"));
+---std::print("{} panels in {}x{}\n", fig.panel_count(), fig.rows(), fig.cols());
+---// 2 panels in 1x2
+---fig.save("two_views.svg");
+---```
+---
+---**References**
+---
+---- R `par()` (`mfrow`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
+---
+---See also: `RPlot`, `RPlot::margins()`, `dm::Splom`
+---@class datamunge.RLayout
+---@overload fun(): datamunge.RLayout
+datamunge.RLayout = {}
+
+---Height in pixels of the heading band reserved above the panels when a title is set.
+---@type integer
+datamunge.RLayout.title_band_px = nil
+
+---Smallest canvas side fit_panels() gives a panel; smaller cells get a larger canvas
+---with the cell's aspect ratio, scaled down when drawn, so the margins still fit.
+---@type integer
+datamunge.RLayout.min_panel_px = nil
+
+---Creates an empty layout with `rows` by `cols` cells, like R's
+---`par(mfrow = c(rows, cols))`.
+---
+---The figure starts at 960 by 640 pixels with no title.
+---
+---**Example**
+---
+---See RLayout.
+---
+---**References**
+---
+---- R `par()` (`mfrow`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If `rows` or `cols` is 0.
+---
+---See also: `add()`
+---@param rows integer Number of panel rows; must be positive.
+---@param cols integer Number of panel columns; must be positive.
+---@return datamunge.RLayout # The empty layout.
+function datamunge.RLayout.create(rows, cols) end
+
+---Copies `panel` into the next free cell, filling rows left to right, top to bottom.
+---
+---The panel's SVG is rendered immediately and stored with the copy, so rendering errors
+---surface here and later edits to the original plot have no effect on the layout.
+---
+---**Example**
+---
+---```cpp
+---auto fig = dm::graphics::RLayout::create(1, 1).add(dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)));
+---try {
+---  fig.add(dm::Plot(dm::c(1.0), dm::c(1.0)));
+---} catch (const std::invalid_argument& e) {
+---  std::print("{}\n", e.what());  // RLayout::add: layout is already full
+---}
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If all rows * cols cells are already filled.
+---* `std::runtime_error`: If `panel` has no data series or its canvas is smaller than its margins.
+---
+---See also: `panel()`, `panel_count()`
+---@param panel datamunge.Plot The plot to add; any RPlot (or other Plot) converts.
+---@return datamunge.RLayout # This layout, for chaining.
+function datamunge.RLayout:add(panel) end
+
+---Sets the size of the whole figure in pixels (default 960 by 640).
+---
+---Panels keep their own canvas sizes and are scaled into their cells, so text in a panel
+---shrinks or grows with it; give panels a size close to their cell for readable labels.
+---
+---**Example**
+---
+---See RLayout.
+---
+---See also: `title()`
+---@param width integer Figure width in pixels.
+---@param height integer Figure height in pixels, including the title band.
+---@return datamunge.RLayout # This layout, for chaining.
+function datamunge.RLayout:size(width, height) end
+
+---Sets the resolution PNG and PDF output is rasterized at, like R's
+---`png(res = )` and ggsave()'s `dpi =` (default 96).
+---
+---The layout, text and line widths keep their size relative to the layout; only the pixel
+---count changes: a layout of width(units::inch{8}) saves as a 768-pixel-wide PNG at 96 dpi
+---and a 2400-pixel-wide one at 300 dpi. A PNG records the resolution (its pHYs chunk) so
+---other programs show it at its physical size; a PDF keeps its page size and gains detail.
+---SVG output is vector and is unaffected.
+---
+---**Example**
+---
+---```cpp
+---auto grid = dm::graphics::RLayout::create(1, 2).width(dm::units::inch{6}).dpi(300);
+---std::print("{} {}\n", grid.width(), grid.dpi());   // 576 300
+---```
+---
+---**References**
+---
+---- R png() `res` argument: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/png.html
+---- ggplot2 ggsave() `dpi` argument: https://ggplot2.tidyverse.org/reference/ggsave.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If `value` is not finite and positive.
+---
+---See also: `width(units::Length)`, `height(units::Length)`, `save()`
+---
+---The resolution PNG and PDF output is rasterized at (default 96).
+---@param value number Dots per inch; finite and positive.
+---@return datamunge.RLayout # This layout, for chaining.
+---@overload fun(): number
+function datamunge.RLayout:dpi(value) end
+
+---Sets an optional figure-level heading drawn in a band above the panels, like R's
+---`mtext(main, outer = TRUE)`; an empty string (the default) reserves no band.
+---
+---**Example**
+---
+---See RLayout.
+---
+---**References**
+---
+---- R `mtext()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/mtext.html
+---
+---See also: `title_text()`
+---@param value string Heading text; the band is title_band_px pixels tall.
+---@return datamunge.RLayout # This layout, for chaining.
+function datamunge.RLayout:title(value) end
+
+---Returns the number of panel rows given to create().
+---@return integer # Row count (at least 1).
+function datamunge.RLayout:rows() end
+
+---Returns the number of panel columns given to create().
+---@return integer # Column count (at least 1).
+function datamunge.RLayout:cols() end
+
+---Returns the figure width in pixels.
+---@return integer # Width set by size() (default 960).
+function datamunge.RLayout:width() end
+
+---Returns the figure height in pixels.
+---@return integer # Height set by size() (default 640).
+function datamunge.RLayout:height() end
+
+---Returns how many panels have been added.
+---@return integer # Panel count, at most rows() * cols().
+function datamunge.RLayout:panel_count() end
+
+---Borrows the figure-level heading for the lifetime of this layout.
+---@return string # The title; empty (the default) when none is drawn.
+function datamunge.RLayout:title_text() end
+
+---Borrows the copy of the `index-th` added panel.
+---
+---**Example**
+---
+---```cpp
+---auto fig = dm::graphics::RLayout::create(1, 2).add(dm::Plot(dm::c(1.0), dm::c(1.0)).set_title("A"));
+---std::print("{}\n", fig.panel(0).title_text());  // A
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::out_of_range`: If `index` is not below panel_count().
+---@param index integer Zero-based panel index, in the order panels were added.
+---@return datamunge.Plot # The stored copy, valid until the next add() or the layout's destruction.
+function datamunge.RLayout:panel(index) end
+
+---Renders the multi-panel figure as a standalone SVG document and returns it as a string.
+---
+---Each panel becomes a nested `<svg>` scaled into its cell. A layout with no panels renders
+---as an empty white figure. The layout is not modified.
+---
+---**Example**
+---
+---```cpp
+---auto fig = dm::graphics::RLayout::create(2, 1).add(dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)));
+---std::print("{}\n", fig.to_svg().starts_with("<?xml"));  // true
+---```
+---
+---See also: `save()`
+---@return string # The complete SVG text.
+function datamunge.RLayout:to_svg() end
+
+---Saves the figure, choosing the format from the extension: `.svg` (or none) writes
+---SVG, `.png` / `.pdf` write the same tiled raster the X11 viewer shows.
+---
+---The extension is case-sensitive and an existing file is overwritten. Raster panels are
+---re-rendered from the stored copies and scaled into their cells.
+---
+---**Example**
+---
+---See RLayout.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For any other extension.
+---* `std::runtime_error`: If the file cannot be written.
+---
+---See also: `save_svg()`, `to_svg()`, `show()`
+---@param path string Destination file.
+function datamunge.RLayout:save(path) end
+
+---Writes to_svg() to `path` regardless of its extension.
+---
+---**Errors** (raised as Lua errors)
+---* `std::runtime_error`: If the file cannot be opened for writing.
+---
+---See also: `save()`
+---@param path string Destination file; an existing file is overwritten.
+function datamunge.RLayout:save_svg(path) end
+
+---Renders the tiled figure as PNG image bytes (the raster save() writes for `.png`).
+---
+---**Errors** (raised as Lua errors)
+---* `std::runtime_error`: If a panel cannot be rendered.
+---
+---See also: `save_png()`, `to_svg()`
+---@return integer[] # The complete PNG file contents.
+function datamunge.RLayout:to_png() end
+
+---Renders the tiled figure as a one-page PDF holding the raster image.
+---
+---**Errors** (raised as Lua errors)
+---* `std::runtime_error`: If a panel cannot be rendered.
+---
+---See also: `save_pdf()`, `to_png()`
+---@return integer[] # The complete PDF file contents.
+function datamunge.RLayout:to_pdf() end
+
+---Writes to_png() to `path` regardless of its extension.
+---
+---**Errors** (raised as Lua errors)
+---* `std::runtime_error`: If the file cannot be written or a panel cannot be rendered.
+---@param path string Destination file; an existing file is overwritten.
+function datamunge.RLayout:save_png(path) end
+
+---Writes to_pdf() to `path` regardless of its extension.
+---
+---**Errors** (raised as Lua errors)
+---* `std::runtime_error`: If the file cannot be written or a panel cannot be rendered.
+---@param path string Destination file; an existing file is overwritten.
+function datamunge.RLayout:save_pdf(path) end
+
+---Resizes every stored panel's canvas to its cell, so text keeps its pixel size
+---instead of being scaled with the panel.
+---
+---Call it after size() and title() (the title band changes the cell height). Panels added
+---later keep their own size until fit_panels() is called again. A cell whose shorter side is
+---under min_panel_px gets a canvas scaled up to that side (same aspect ratio), so its text is
+---drawn proportionally smaller instead of the margins overflowing the panel.
+---
+---**Example**
+---
+---```cpp
+---auto fig = dm::graphics::RLayout::create(1, 2)
+---               .add(dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)))
+---               .add(dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)))
+---               .size(1000, 400)
+---               .fit_panels();
+---std::print("{}x{}\n", fig.panel(0).width(), fig.panel(0).height());  // 500x400
+---```
+---
+---See also: `size()`
+---@return datamunge.RLayout # This layout, for chaining.
+function datamunge.RLayout:fit_panels() end
+
+---Opens the tiled figure in the interactive X11 viewer; the toolbar zoom/pan buttons
+---act on every panel's data bounds at once, keyboard zoom/pan scales the whole image.
+---
+---Blocks until the window is closed (q or Escape). Use save() in headless code.
+---
+---**Example**
+---
+---```cpp
+---const auto x = dm::seql(0.0, 6.0, 30);
+---dm::graphics::RLayout::create(1, 2)
+---    .add(dm::Plot(x, dm::sin(x)))
+---    .add(dm::Plot(x, dm::cos(x)))
+---    .show("Trig");
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::runtime_error`: If X11 support was not enabled at build time or no display is available.
+---* `std::invalid_argument`: If no panel was added.
+---
+---See also: `save()`, `Plot::show()`
+---@param title_hint? string Window title; empty (the default) uses title_text(). (default: `""`)
+function datamunge.RLayout:show(title_hint) end
+
+---Same as show(); kept as an alias for older code.
+---
+---**Errors** (raised as Lua errors)
+---* `std::runtime_error`: As for show().
+---* `std::invalid_argument`: If no panel was added.
+---
+---See also: `show()`
+---@param title_hint? string Window title; empty (the default) uses title_text(). (default: `""`)
+function datamunge.RLayout:view(title_hint) end
+
 ---Settings for GibbsSampler.
 ---@class datamunge.GibbsOptions
 ---@field num_samples integer Number of post-warmup sweeps kept.
@@ -1037,6 +4459,14 @@ function datamunge.HMC:sample(log_posterior, initial_params) end
 ---@return datamunge.HMCOptions # The stored options.
 function datamunge.HMC:options() end
 
+---A fixed HMC proposal and its log acceptance diagnostic.
+---@class datamunge.HMCProposal
+---@field position number[] End of the leapfrog trajectory.
+---@field momentum number[] Momentum at the end of the trajectory, before any flip.
+---@field energy_change number Final minus initial Hamiltonian energy.
+---@overload fun(): datamunge.HMCProposal
+datamunge.HMCProposal = {}
+
 ---Settings for ImportanceSampling.
 ---@class datamunge.ImportanceSamplingOptions
 ---@field num_samples integer Number of proposal draws.
@@ -1103,51 +4533,6 @@ function datamunge.MAP:optimize(log_posterior, coordinates) end
 ---The options this MAP was configured with.
 ---@return datamunge.MAPOptions # The stored options.
 function datamunge.MAP:options() end
-
----Settings for NUTS.
----@class datamunge.NUTSOptions
----@field num_samples integer Number of post-warmup draws.
----@field num_warmup integer Number of warmup iterations (step-size adaptation).
----@field max_tree_depth integer Caps the recursive trajectory-doubling at 2^max_tree_depth leapfrog steps per iteration.
----@field initial_step_size number Leapfrog step size at the start of warmup.
----@field target_accept_rate number Mean acceptance statistic the dual-averaging adaptation aims for.
----@field max_delta_error number A trajectory is flagged as diverging once the Hamiltonian drifts by more than this from its initial value (Stan's default of 1000).
----@field seed integer Random seed (chain k of sample_chains() uses seed + k).
----@overload fun(): datamunge.NUTSOptions
-datamunge.NUTSOptions = {}
-
----Output of NUTS::sample().
----@class datamunge.NUTSResult
----@field samples number[][] Post-warmup draws, one vector<double> per sample.
----@field accept_rate number Mean Metropolis acceptance statistic across all iterations (the same quantity the step-size adaptation targets).
----@field final_step_size number Step size used after warmup.
----@field num_divergences integer Number of iterations, warmup included, whose trajectory diverged.
----@field divergent integer[] Per post-warmup draw: 1 if that iteration's trajectory diverged, else 0.
----@field tree_depth integer[] Per post-warmup draw: number of trajectory doublings performed (tree depth).
----@field n_leapfrog integer[] Per post-warmup draw: number of leapfrog steps (gradient evaluations) used.
----@field energy number[] Per post-warmup draw: the Hamiltonian
----@overload fun(): datamunge.NUTSResult
-datamunge.NUTSResult = {}
-
----The No-U-Turn Sampler (Hoffman & Gelman 2014, the efficient slice-sampling
----variant, Algorithm 3): Hamiltonian Monte Carlo with an automatically chosen
----trajectory length -- the leapfrog trajectory is grown by repeated doubling until
----it would start turning back on itself (a "U-turn"), removing the need to hand-tune
----a fixed number of leapfrog steps. Step size is still adapted via the same
----dual-averaging scheme as HMC. Uses an identity mass matrix.
----@class datamunge.NUTS
----@overload fun(options?: datamunge.NUTSOptions): datamunge.NUTS
-datamunge.NUTS = {}
-
----Runs one chain: warmup with step-size adaptation, then num_samples draws.
----@param log_posterior datamunge.DifferentiableFunction Log density (up to a constant) and its gradient.
----@param initial_params number[] Starting point on the unconstrained scale.
----@return datamunge.NUTSResult # Draws plus acceptance, step size and per-draw diagnostics.
-function datamunge.NUTS:sample(log_posterior, initial_params) end
-
----The options this NUTS was configured with.
----@return datamunge.NUTSOptions # The stored options.
-function datamunge.NUTS:options() end
 
 ---Settings for RandomWalkMetropolis.
 ---@class datamunge.RWMOptions
@@ -2273,69 +5658,177 @@ function datamunge.AlphaBetaGammaFilter:dt() end
 ---@return datamunge.AlphaBetaGammaState[]
 function datamunge.AlphaBetaGammaFilter:filter(measurements) end
 
----One state estimate + its covariance -- the common return shape for every "give me
----the state at every timestep" result in this module (filtered sequences, smoothed
----sequences, ensemble-filter output, ...).
+---Owned state mean and covariance, shared by the native filter-family outputs.
+---Units follow the model; covariance is state-unit products. No input references.
+---Public edits are unchecked and do not mutate the producing filter.
+---
+---**Example**
+---
+---```cpp
+---const dm::filter::KalmanState s{{1},{{2}}};std::print("{} {}\n",s.x[0],s.P[0][0]); // 1 2
+---```
+---
+---See also: `KalmanFilter`
 ---@class datamunge.KalmanState
----@field x number[]
----@field P number[][]
+---@field x number[] Owned state mean, length n.
+---@field P number[][] Owned n-by-n covariance, no exact PSD certificate under rounding.
 ---@overload fun(): datamunge.KalmanState
 datamunge.KalmanState = {}
 
----The result of KalmanFilter::smooth(): the forward-pass (filtered, causal) estimates
----alongside the RTS backward-pass (smoothed, uses the whole sequence) estimates.
----smoothed.back() always exactly equals filtered.back() (the smoother has no future
----data at the final step); every earlier smoothed covariance is <= the corresponding
----filtered covariance (in the positive-semidefinite order) since it incorporates more
----information.
+---Owned actual forward-filter and RTS backward-smoothed trajectories.
+---Equal lengths follow the input sequence. Final smoothed state/covariance equal
+---final filtered values because no future data remain. In an exact valid linear
+---Gaussian model, smoothing reduces conditional covariance; it need not reduce
+---realized error at every time or on every observed sequence. Rounding can impair
+---symmetry/PSD. No retained input views or prefix replay.
+---
+---**Example**
+---
+---```cpp
+---dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{1}},{0},{{1}});
+---std::print("{}\n",k.smooth({{1},{2}}).smoothed.size()); // 2
+---```
+---
+---See also: `KalmanFilter::smooth()`
 ---@class datamunge.SmoothResult
----@field filtered datamunge.KalmanState[]
----@field smoothed datamunge.KalmanState[]
+---@field filtered datamunge.KalmanState[] Actual causal posterior states from the forward pass.
+---@field smoothed datamunge.KalmanState[] Actual RTS states using the complete sequence.
 ---@overload fun(): datamunge.SmoothResult
 datamunge.SmoothResult = {}
 
----The standard discrete-time linear Kalman filter: x_k = F x_{k-1} + w_k, z_k = H x_k
----+ v_k, w_k ~ N(0, Q), v_k ~ N(0, R) -- the minimum-mean-squared-error linear
----  estimator for exactly this model. Stateful: holds the current (x, P) estimate,
----  mutated in place by predict()/update(); F, H, Q, R are fixed for the filter's
----  lifetime (construct a new filter if they change over time).
+---Owned fixed-model linear covariance Kalman filter with optional full RTS smoothing.
+---Models x_k=F*x_(k-1)+w and z_k=H*x_k+v with caller-supplied Q/R covariance.
+---Inputs are copied; predict/update mutate this instance, independent copies
+---evolve separately. Concurrent mutation requires synchronization. Shape checks
+---do not establish finite values, covariance PSD, noise independence or valid
+---probability assumptions: those remain caller preconditions. Uses explicit LU
+---inverses and simplified covariance updates, not a Joseph/square-root method.
+---Under a valid linear Gaussian model the mean is conditional MMSE; floating
+---output is approximate. No universal realized-error or numerical PSD guarantee.
+---
+---**Example**
+---
+---```cpp
+---dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{3}},{0},{{4}});
+---k.predict();k.update({2});std::print("{}\n",k.state()[0]); // 1.25
+---```
+---
+---**References**
+---
+---- Kalman(1960), A New Approach to Linear Filtering and Prediction Problems,
+---  https://doi.org/10.1115/1.3662552.
+---- Rauch,Tung,Striebel(1965), Maximum likelihood estimates of linear dynamic
+---  systems, https://doi.org/10.2514/3.3166.
+---
+---See also: `filter()`, `smooth()`, `KalmanState`
 ---@class datamunge.KalmanFilter
 ---@overload fun(F: number[][], H: number[][], Q: number[][], R: number[][], x0: number[], P0: number[][]): datamunge.KalmanFilter
 datamunge.KalmanFilter = {}
 
----The time-update (prediction) step: x = F x, P = F P F^T + Q.
+---Predict x=F*x and P=F*P*F^T+Q once, mutating the current state.
+---Matrix arithmetic is ordinary floating point; nonfinite results propagate.
+---O(n^3) dense work/O(n^2) temporaries; no rollback guarantee on exceptions.
+---
+---**Example**
+---
+---```cpp
+---dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{1}},{2},{{4}});k.predict();
+---std::print("{}\n",k.covariance()[0][0]); // 5
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::bad_alloc`: On temporary allocation failure.
+---
+---See also: `update()`
 function datamunge.KalmanFilter:predict() end
 
----The measurement-update (correction) step given observation `z`: the standard
----innovation-covariance / Kalman-gain form (S = H P H^T + R, K = P H^T S^-1, x +=
----K(z - Hx), P = (I - KH) P) -- not the numerically-hardened Joseph form, matching
----this codebase's general preference for the textbook formula over a more robust
----but more complex alternative.
----@param z number[]
+---Correct from z using innovation covariance, LU gain and simplified posterior covariance.
+---Computes y=z-H*x,S=H*P*H^T+R,K=P*H^T*S^-1, then x+=K*y and
+---P=(I-K*H)*P. Requires finite statistically valid inputs/invertible S;
+---shape validation alone does not ensure those properties. Rounding may
+---lose symmetry/PSD; not Joseph form. Mutates state without rollback guarantee.
+---
+---**Example**
+---
+---```cpp
+---dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{3}},{0},{{5}});k.update({2});
+---std::print("{}\n",k.state()[0]); // 1.25
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On observation dimension mismatch.
+---* `std::runtime_error`: On LU failure under its implementation contract.
+---* `std::bad_alloc`: On temporary allocation failure.
+---
+---See also: `predict()`
+---@param z number[] Borrowed length-m observation, unchanged by this call.
 function datamunge.KalmanFilter:update(z) end
 
----C++ `datamunge::filter::KalmanFilter::state`
----@return number[]
+---Copy the current state mean without another filter update.
+---
+---**Errors** (raised as Lua errors)
+---* `std::bad_alloc`: On copy allocation failure.
+---@return number[] # Owned length-n current mean.
 function datamunge.KalmanFilter:state() end
 
----C++ `datamunge::filter::KalmanFilter::covariance`
----@return number[][]
+---Copy the current covariance without recomputing a filter update.
+---
+---**Errors** (raised as Lua errors)
+---* `std::bad_alloc`: On copy allocation failure.
+---@return number[][] # Owned n-by-n current covariance.
 function datamunge.KalmanFilter:covariance() end
 
----Runs predict() then update(z) for every z in `measurements`, in order, mutating
----this filter's running state -- the ordinary causal (online) filtered estimate at
----every timestep.
----@param measurements number[][]
----@return datamunge.KalmanState[]
+---Predict then correct every observation in order, owning actual posterior states.
+---Empty input returns empty and leaves state unchanged. Ends at the final
+---posterior, so repeated calls continue this instance rather than restarting.
+---O(T) dense filter steps plus O(T*n^2) owned output; input remains unchanged.
+---A later invalid measurement can follow already committed predictions/updates;
+---failure does not roll the whole sequence back.
+---
+---**Example**
+---
+---```cpp
+---dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{1}},{0},{{1}});
+---std::print("{}\n",k.filter({{1},{2}}).size()); // 2
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On a measurement dimension mismatch.
+---* `std::runtime_error`: On underlying LU failure.
+---* `std::bad_alloc`: On temporary/output allocation failure.
+---
+---See also: `smooth()`
+---@param measurements number[][] Borrowed ordered length-m observations.
+---@return datamunge.KalmanState[] # Owned actual causal mean/covariance at every completed step.
 function datamunge.KalmanFilter:filter(measurements) end
 
----filter() followed by an RTS (Rauch-Tung-Striebel) backward smoothing pass, which
----uses the ENTIRE sequence (not just data up to each point) to refine every
----estimate -- always at least as accurate as the filtered estimate, at the cost of
----needing the full sequence in advance (not usable online). Leaves this filter's
----running (x, P) at its post-filter state, same as filter() would.
----@param measurements number[][]
----@return datamunge.SmoothResult
+---Execute one actual forward pass and an RTS backward pass on the full sequence.
+---Owns actual prediction/posterior arrays during execution, then returns
+---causal and smoothed means/covariances. No repeated-prefix runs. Leaves this
+---filter at its final forward posterior. Empty input returns empty unchanged.
+---Exact-model conditional covariance reduces; realized error need not decrease
+---on every sequence. Ordinary matrix arithmetic can lose symmetry/PSD.
+---O(T) dense steps/backward solves, O(T*n^2) intermediate/output storage.
+---
+---**Example**
+---
+---```cpp
+---dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{1}},{0},{{1}});
+---const auto r=k.smooth({{1},{2}});std::print("{}\n",r.filtered.back().x==r.smoothed.back().x); // true
+---```
+---
+---**References**
+---
+---- Rauch,Tung,Striebel(1965), https://doi.org/10.2514/3.3166.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On measurement dimension mismatch.
+---* `std::runtime_error`: On underlying innovation/prediction LU failure.
+---* `std::bad_alloc`: On intermediate/output allocation failure.
+---
+---See also: `filter()`, `SmoothResult`
+---@param measurements number[][] Borrowed full ordered length-m sequence.
+---@return datamunge.SmoothResult # Owned actual forward and full-sequence smoothed trajectories.
 function datamunge.KalmanFilter:smooth(measurements) end
 
 ---A vector-valued function R^n -> R^m: the state-transition or observation model
@@ -2499,6 +5992,52 @@ function datamunge.ParticleFilter:predict() end
 ---noise from resampling more often than strictly necessary).
 ---@param z number[]
 function datamunge.ParticleFilter:update(z) end
+
+---The current particles (after the last resampling, or the initial draw).
+---
+---**Example**
+---
+---```cpp
+---struct Id : dm::filter::VectorFunction { std::vector<double> evaluate(const std::vector<double>& x) override { return x; } } f, h;
+---dm::filter::ParticleFilter pf(f, h, {{1}}, {{1}}, {0}, {{1}}, 50);
+---pf.predict(); pf.update({0.5});
+---std::println("{} {}", pf.particles().size(), pf.effective_sample_size() <= 50); // 50 true
+---```
+---
+---See also: `weights()`, `weighted_particles()`
+---@return number[][] # One state vector per particle.
+function datamunge.ParticleFilter:particles() end
+
+---The current normalized weights (uniform after resampling).
+---
+---See also: `particles()`
+---@return number[] # One weight per particle.
+function datamunge.ParticleFilter:weights() end
+
+---The particles of the last update() as they were weighted, before resampling. Empty
+---before the first update().
+---
+---See also: `weighted_weights()`, `effective_sample_size()`
+---@return number[][] # One state vector per particle.
+function datamunge.ParticleFilter:weighted_particles() end
+
+---The normalized weights of the last update() before resampling. Empty before the
+---first update().
+---
+---See also: `weighted_particles()`, `effective_sample_size()`
+---@return number[] # One weight per particle, summing to 1.
+function datamunge.ParticleFilter:weighted_weights() end
+
+---Effective sample size 1 / Σ wᵢ² of the last update's weights (the particle count
+---before the first update).
+---
+---**References**
+---
+---- A. Kong, J. S. Liu and W. H. Wong (1994). Sequential imputations and Bayesian missing data problems. JASA 89, 278–288.
+---
+---See also: `weighted_weights()`
+---@return number # A value between 1 and the particle count.
+function datamunge.ParticleFilter:effective_sample_size() end
 
 ---C++ `datamunge::filter::ParticleFilter::state`
 ---@return number[]
@@ -2704,2264 +6243,6 @@ datamunge.ConvexHullAnalysis = {}
 ---@overload fun(): datamunge.ConvexHullTrace
 datamunge.ConvexHullTrace = {}
 
----Base class for user-defined callbacks invoked by datamunge functions.
----
----Derive from this class and override `call()` to supply custom behavior
----wherever a `Callback*` is accepted.
----
----Subclass it in Lua with `Callback:extend{...}`: methods of the subclass override the C++ virtual methods.
----@class datamunge.Callback
----@overload fun(): datamunge.Callback
-datamunge.Callback = {}
-
----A Lua subclass of Callback: its methods override the C++ virtual methods.
----
----```lua
----local Mine = datamunge.Callback:extend{}
----function Mine:method(...) ... end
----local object = Mine(...)
----```
----@param methods? table
----@return table
-function datamunge.Callback:extend(methods) end
-
----Applies the callback to a single value.
----@param x number Input value.
----@return number # Transformed value; the default implementation returns `x` unchanged.
-function datamunge.Callback:call(x) end
-
----A plotting color: 8-bit red, green, and blue channels plus an alpha opacity,
----the C++ counterpart of R's `rgb(r, g, b, alpha, maxColorValue = 255)`.
----
----Brace-initialize numeric channels: `dm::RGB{255, 0, 0}` is opaque red and
----`dm::RGB{255, 0, 0, 0.5}` is half-transparent red. A default-constructed RGB is the
----library's dark-slate ink `{31, 41, 55}`, fully opaque. Channels are not validated: keep
----them in [0, 255] (both the raster and SVG renderers clamp out-of-range channels), and
----keep alpha in [0, 1] (both renderers clamp it). Every plotting API takes RGBA (the same type as RGB) by value,
----and `dm::c(...)` of several RGBs builds a palette usable with `select()` and set_col().
----Color strings convert implicitly: names are case-insensitive black, white, red, green,
----blue, yellow, cyan, magenta, gray/grey and transparent; hex accepts #RRGGBB and
----#RRGGBBAA, with alpha last and scaled to [0, 1]. Malformed text throws before a
----plot is changed. RGB and RGBA remain the same type, preserving existing palettes
----and the binary layout of numeric colors. Parsing owns no reference to the string.
----
----**Example**
----
----```cpp
----const auto gold = dm::RGB{255, 215, 0};
----const auto glass = dm::RGBA{37, 99, 235, 0.3};  // translucent blue
----const dm::RGB ink;                              // {31, 41, 55}, opaque
----std::print("{} {} {}\n", gold.r, glass.alpha, ink.r);  // 255 0.3 31
----const auto palette = dm::c(gold, glass);       // a dm::Vector<dm::RGB>
----```
----
----See also: `dm::RGBA`, `dm::Plot::set_col()`, `dm::points()`
----@class datamunge.RGB
----@field r integer Red channel, 0-255 (default 31).
----@field g integer Green channel, 0-255 (default 41).
----@field b integer Blue channel, 0-255 (default 55).
----@field alpha number Opacity in [0, 1]; 1 (the default) is opaque, 0 is invisible.
----@overload fun(): datamunge.RGB
----@overload fun(red: integer, green: integer, blue: integer, opacity?: number): datamunge.RGB
----@overload fun(red: integer): datamunge.RGB
----@overload fun(red: integer, green: integer): datamunge.RGB
----@overload fun(color: string): datamunge.RGB
-datamunge.RGB = {}
-
----One drawn layer of a plot (points, a line, bars, a box, a polygon, a label, or
----segments), as stored by RPlot's layer verbs and read back through Plot::series().
----
----A plain aggregate holding data coordinates and styling. Which fields matter depends on
----kind; each Kind value documents how it reads x, y, and the other fields. Layers are drawn
----in insertion order, after the reference lines, and every layer's coordinates widen the
----automatic axis ranges (bars also pull the y range down or up to 0). A nonempty label puts
----the layer in the automatic legend unless it is a Text layer. User code normally creates
----layers through RPlot verbs (points(), lines(), bars(), ...) and only reads this struct.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0), "pts");
----const dm::graphics::DataSeries& s = plt.series()[0];
----std::print("{} {} {} {}\n", s.kind == dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
----           s.label, s.marker_size);  // true 2 pts 4
----```
----
----See also: `Plot::series()`, `RPlot::points()`, `RPlot::lines()`
----@class datamunge.DataSeries
----@field kind datamunge.DataSeries_Kind How the layer is drawn (default Line).
----@field x number[] Horizontal data coordinates; meaning depends on kind.
----@field y number[] Vertical data coordinates; meaning depends on kind.
----@field label string Legend text (or the drawn text for Kind::Text); empty omits it.
----@field color datamunge.RGB Layer color, including alpha (default RGBA{}, dark slate).
----@field stroke_width number Line, Segment, and outline-Polygon width in pixels (default 2).
----@field marker_size number Scatter marker radius, or Text font size, in pixels (default 4).
----@field bar_width number Bar or Box width in data units (default 0.8).
----@field filled boolean Polygon only: true fills it, false draws its outline (default false).
----@field point_colors datamunge.RGB[] Optional scatter palette, recycled in input order; empty uses color for every point.
----@overload fun(): datamunge.DataSeries
-datamunge.DataSeries = {}
-
----A straight reference line across the whole plotting area, as drawn by R's
----`abline(a, b)`, `abline(h =)` and `abline(v =)`.
----
----A sloped or horizontal line is y = value + slope * x evaluated at both ends of the visible
----x range; a vertical line sits at x = value and ignores slope. Reference lines are drawn
----beneath every DataSeries. Vertical lines widen the automatic x range to include them;
----sloped and horizontal lines never change the axis ranges. Created by RPlot::abline(),
----abline_h(), abline_v(), and qqline(); read back through Plot::reference_lines().
----
----**Example**
----
----```cpp
----auto plt = dm::Plot(dm::c(0.0, 1.0), dm::c(0.0, 2.0)).abline(0.5, 2.0).abline_v(0.25);
----const auto& lines = plt.reference_lines();
----std::print("{} {} {}\n", lines[0].slope, lines[1].vertical, lines[1].value);  // 2 true 0.25
----```
----
----**References**
----
----- R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html
----
----See also: `RPlot::abline()`, `Plot::reference_lines()`
----@class datamunge.ABLine
----@field vertical boolean True for a vertical line at x = value (default false).
----@field value number y-intercept for a sloped/horizontal line; x-position for a vertical line
----@field slope number Change in y per unit x; ignored when vertical (default 0).
----@field color datamunge.RGB Line color (default opaque black).
----@field stroke_width number Line width in pixels (default 1).
----@overload fun(): datamunge.ABLine
-datamunge.ABLine = {}
-
----One manually specified legend row, as drawn by R's `legend()`.
----
----When a plot has any manual entries, they replace the default auto-generated
----(one-row-per-labeled-series) legend. Each row is a color swatch followed by the label,
----stacked from the top-right corner of the plotting area in insertion order.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).legend({"data"}, {dm::RGB{0, 0, 255}});
----std::print("{} {}\n", plt.legend_entries()[0].label, plt.legend_entries()[0].color.b);  // data 255
----```
----
----**References**
----
----- R `legend()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/legend.html
----
----See also: `RPlot::legend()`, `dm::legend()`, `Plot::legend_entries()`
----@class datamunge.LegendEntry
----@field label string Row text.
----@field color datamunge.RGB Swatch color, including alpha (default opaque black).
----@overload fun(): datamunge.LegendEntry
-datamunge.LegendEntry = {}
-
----Renderer-facing state shared by every 2-D plot: canvas, labels, axes, and series.
----
----User code works with the derived RPlot (spelled `dm::Plot`), whose setters return `RPlot&`;
----this base holds the data, the read-only accessors, and the output functions to_svg(),
----save(), and show(). The base-class setters below return `Plot&` and are what RPlot's
----same-named setters forward to; call the RPlot forms in user code so chains keep the RPlot
----type. A `const Plot&` is also what RLayout::add() accepts and RLayout::panel() returns.
----
----Every output function renders from the stored state, so it throws std::runtime_error for a
----plot with no data series (reference lines and legend rows alone are not enough) or a canvas
----too small for its margins. Plots are copyable values with no shared state; distinct plots may
----be used from different threads, but one plot must not be mutated while it is rendered.
----
----**Example**
----
----```cpp
----const dm::graphics::Plot& base = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 4.0)).set_title("Base");
----std::print("{} {}x{}\n", base.title_text(), base.width(), base.height());  // Base 960x640
----```
----
----See also: `RPlot`, `RLayout`
----@class datamunge.Plot
----@overload fun(): datamunge.Plot
-datamunge.Plot = {}
-
----Base-class form of RPlot::size(): sets the canvas size in pixels (default 960x640).
----
----See also: `RPlot::size()`
----@param width integer Canvas width in pixels.
----@param height integer Canvas height in pixels.
----@return datamunge.Plot # This plot, for chaining.
-function datamunge.Plot:size(width, height) end
-
----Base-class form of RPlot::title(): sets the main heading; empty removes it.
----
----See also: `RPlot::set_title()`
----@param value string Heading text (moved into the plot).
----@return datamunge.Plot # This plot, for chaining.
-function datamunge.Plot:title(value) end
-
----Sets an optional subtitle displayed beneath the title; owns the supplied text.
----
----See also: `RPlot::set_subtitle()`
----@param value string Subtitle text; empty removes it.
----@return datamunge.Plot # This plot, for chaining.
-function datamunge.Plot:subtitle(value) end
-
----Base-class form of RPlot::x_label(): sets the horizontal-axis label.
----
----See also: `RPlot::set_xlab()`
----@param value string Label text (moved into the plot).
----@return datamunge.Plot # This plot, for chaining.
-function datamunge.Plot:x_label(value) end
-
----Base-class form of RPlot::y_label(): sets the vertical-axis label.
----
----See also: `RPlot::set_ylab()`
----@param value string Label text (moved into the plot).
----@return datamunge.Plot # This plot, for chaining.
-function datamunge.Plot:y_label(value) end
-
----Base-class form of RPlot::background(): sets the canvas fill color.
----
----See also: `RPlot::background()`
----@param color datamunge.RGB Fill for the whole canvas (default white).
----@return datamunge.Plot # This plot, for chaining.
-function datamunge.Plot:background(color) end
-
----Base-class form of RPlot::axis_color(): sets the axis-line and text color.
----
----See also: `RPlot::axis_color()`
----@param color datamunge.RGB Color for axis lines, ticks, axis labels, title, and subtitle.
----@return datamunge.Plot # This plot, for chaining.
-function datamunge.Plot:axis_color(color) end
-
----Base-class form of RPlot::grid_color(): sets the grid-line color.
----
----See also: `RPlot::grid_color()`
----@param color datamunge.RGB Grid-line color (default light gray `{229, 231, 235}`).
----@return datamunge.Plot # This plot, for chaining.
-function datamunge.Plot:grid_color(color) end
-
----Base-class form of RPlot::show_grid(): turns the background grid on or off.
----
----See also: `RPlot::show_grid()`
----@param enabled? boolean True (the default) draws the grid. (default: `true`)
----@return datamunge.Plot # This plot, for chaining.
-function datamunge.Plot:show_grid(enabled) end
-
----Base-class form of RPlot::x_limits(): fixes the visible x range.
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: Unless `max_x > min_x` (NaN fails); the plot is unchanged.
----
----See also: `RPlot::x_limits()`
----@param min_x number Left edge of the plotting area, in data units.
----@param max_x number Right edge; must be greater than `min_x`.
----@return datamunge.Plot # This plot, for chaining.
-function datamunge.Plot:x_limits(min_x, max_x) end
-
----Base-class form of RPlot::y_limits(): fixes the visible y range.
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: Unless `max_y > min_y` (NaN fails); the plot is unchanged.
----
----See also: `RPlot::y_limits()`
----@param min_y number Bottom edge of the plotting area, in data units.
----@param max_y number Top edge; must be greater than `min_y`.
----@return datamunge.Plot # This plot, for chaining.
-function datamunge.Plot:y_limits(min_y, max_y) end
-
----Base-class form of RPlot::hide_axes(): hides or restores axes, ticks, grid, and axis labels.
----
----See also: `RPlot::hide_axes()`
----@param enabled? boolean True (the default) hides them. (default: `true`)
----@return datamunge.Plot # This plot, for chaining.
-function datamunge.Plot:hide_axes(enabled) end
-
----Base-class form of RPlot::x_tick_labels(): labels the x axis at 0, 1, 2, ...
----
----See also: `RPlot::x_tick_labels()`
----@param labels string[] Tick texts; empty restores the numeric ticks.
----@return datamunge.Plot # This plot, for chaining.
-function datamunge.Plot:x_tick_labels(labels) end
-
----Replaces the numeric x ticks with `labels` drawn at data positions `positions`.
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If the two vectors differ in length.
----
----See also: `RPlot::x_ticks()`
----@param positions number[] x data coordinates of the ticks.
----@param labels string[] Tick texts, one per position.
----@return datamunge.Plot # This plot, for chaining.
-function datamunge.Plot:x_ticks(positions, labels) end
-
----Replaces the numeric y ticks with `labels` drawn at y = 0, 1, 2, ...
----
----See also: `RPlot::y_tick_labels()`
----@param labels string[] Tick texts; empty restores the numeric ticks.
----@return datamunge.Plot # This plot, for chaining.
-function datamunge.Plot:y_tick_labels(labels) end
-
----Replaces the numeric y ticks with `labels` drawn at data positions `positions`.
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If the two vectors differ in length.
----
----See also: `RPlot::y_ticks()`
----@param positions number[] y data coordinates of the ticks.
----@param labels string[] Tick texts, one per position.
----@return datamunge.Plot # This plot, for chaining.
-function datamunge.Plot:y_ticks(positions, labels) end
-
----Overrides the automatic outer margins (in pixels) around the plotting area, e.g. for
----small multi-panel tiles. The defaults leave room for a title, axis labels, and ticks;
----tight margins suit panels whose title and axis labels are empty.
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If any margin is negative or non-finite.
----
----See also: `RPlot::margins()`
----@param left number Left margin in pixels (default 90).
----@param right number Right margin in pixels (default 24).
----@param top number Top margin in pixels (default 72, plus 24 when a subtitle is set).
----@param bottom number Bottom margin in pixels (default 84).
----@return datamunge.Plot # This plot, for chaining.
-function datamunge.Plot:margins(left, right, top, bottom) end
-
----Sets the tick-label font size in pixels (default 12); the raster viewer draws ticks
----at half-size glyphs when this is below 12.
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If `pixels` is not positive and finite.
----
----See also: `RPlot::tick_font_size()`
----@param pixels number Font size in pixels.
----@return datamunge.Plot # This plot, for chaining.
-function datamunge.Plot:tick_font_size(pixels) end
-
----Places numeric ticks at round values (steps of 1, 2 or 5 times a power of ten, like
----R's `pretty()`) instead of six evenly spaced ticks across the range (default on).
----
----See also: `RPlot::pretty_ticks()`
----@param enabled? boolean True turns round ticks on; false restores six even ticks. (default: `true`)
----@return datamunge.Plot # This plot, for chaining.
-function datamunge.Plot:pretty_ticks(enabled) end
-
----Returns the canvas width in pixels (default 960).
----@return integer # Width set by size().
-function datamunge.Plot:width() end
-
----Returns the canvas height in pixels (default 640).
----@return integer # Height set by size().
-function datamunge.Plot:height() end
-
----Borrows the main heading ("datamunge plot" until set) for the lifetime of this plot.
----@return string # The current title; empty when the heading was cleared.
-function datamunge.Plot:title_text() end
-
----Borrows the subtitle for the lifetime of this plot.
----@return string # The current subtitle; empty (the default) when none is drawn.
-function datamunge.Plot:subtitle_text() end
-
----Borrows the horizontal-axis label ("x" until set) for the lifetime of this plot.
----@return string # The current x-axis label.
-function datamunge.Plot:x_label_text() end
-
----Borrows the vertical-axis label ("y" until set) for the lifetime of this plot.
----@return string # The current y-axis label.
-function datamunge.Plot:y_label_text() end
-
----Borrows the drawn layers (points, lines, bars, ...) in the order they were added.
----@return datamunge.DataSeries[] # The series list; references are invalidated by adding another layer.
-function datamunge.Plot:series() end
-
----Returns the canvas fill color set by background().
----@return datamunge.RGB # The background color (default white `{255, 255, 255}`).
-function datamunge.Plot:background_color() end
-
----Returns the axis and text color set by axis_color().
----@return datamunge.RGB # The axis color (default gray `{55, 65, 81}`).
-function datamunge.Plot:axes_color() end
-
----Returns the grid-line color set by grid_color().
----@return datamunge.RGB # The grid color (default light gray `{229, 231, 235}`).
-function datamunge.Plot:major_grid_color() end
-
----Reports whether the background grid is drawn (see show_grid()).
----@return boolean # True (the default) when the grid is drawn.
-function datamunge.Plot:grid_visible() end
-
----Reports whether x_limits() fixed the x range.
----@return boolean # False (the default) while the x range is fitted to the data.
-function datamunge.Plot:has_x_limits() end
-
----Reports whether y_limits() fixed the y range.
----@return boolean # False (the default) while the y range is fitted to the data.
-function datamunge.Plot:has_y_limits() end
-
----Returns the fixed left x limit; meaningful only when has_x_limits() is true.
----@return number # The stored lower x limit (0 until x_limits() is called).
-function datamunge.Plot:x_min() end
-
----Returns the fixed right x limit; meaningful only when has_x_limits() is true.
----@return number # The stored upper x limit (1 until x_limits() is called).
-function datamunge.Plot:x_max() end
-
----Returns the fixed bottom y limit; meaningful only when has_y_limits() is true.
----@return number # The stored lower y limit (0 until y_limits() is called).
-function datamunge.Plot:y_min() end
-
----Returns the fixed top y limit; meaningful only when has_y_limits() is true.
----@return number # The stored upper y limit (1 until y_limits() is called).
-function datamunge.Plot:y_max() end
-
----Reports whether hide_axes() suppressed axes, ticks, grid, and axis labels.
----@return boolean # False (the default) when axes are drawn.
-function datamunge.Plot:axes_hidden() end
-
----Borrows the custom x tick texts; empty means numeric ticks.
----@return string[] # Labels set by x_tick_labels() or x_ticks().
-function datamunge.Plot:x_tick_label_list() end
-
----Data positions of x_tick_label_list(); empty means 0, 1, 2, ...
----@return number[] # Positions set by x_ticks(); cleared by x_tick_labels().
-function datamunge.Plot:x_tick_position_list() end
-
----Borrows the custom y tick texts; empty means numeric ticks.
----@return string[] # Labels set by y_tick_labels() or y_ticks().
-function datamunge.Plot:y_tick_label_list() end
-
----Data positions of y_tick_label_list(); empty means 0, 1, 2, ...
----@return number[] # Positions set by y_ticks(); cleared by y_tick_labels().
-function datamunge.Plot:y_tick_position_list() end
-
----Borrows the reference lines added by abline(), abline_h(), abline_v(), and qqline().
----@return datamunge.ABLine[] # Lines in insertion order; references are invalidated by adding another line.
-function datamunge.Plot:reference_lines() end
-
----Borrows the manual legend rows added by legend(); empty means an automatic legend.
----@return datamunge.LegendEntry[] # Manual entries in insertion order.
-function datamunge.Plot:legend_entries() end
-
----True once margins() has been called; the renderer then uses the explicit margins.
----@return boolean # False (the default) while the automatic margins apply.
-function datamunge.Plot:has_custom_margins() end
-
----Returns the left margin in pixels; used only when has_custom_margins() is true.
----@return number # The stored left margin (default 90).
-function datamunge.Plot:margin_left() end
-
----Returns the right margin in pixels; used only when has_custom_margins() is true.
----@return number # The stored right margin (default 24).
-function datamunge.Plot:margin_right() end
-
----Returns the top margin in pixels; used only when has_custom_margins() is true.
----@return number # The stored top margin (default 72).
-function datamunge.Plot:margin_top() end
-
----Returns the bottom margin in pixels; used only when has_custom_margins() is true.
----@return number # The stored bottom margin (default 84).
-function datamunge.Plot:margin_bottom() end
-
----Returns the tick-label font size set by tick_font_size().
----@return number # Font size in pixels (default 12).
-function datamunge.Plot:tick_font_px() end
-
----Reports whether pretty_ticks() is on.
----@return boolean # False (the default) for six evenly spaced numeric ticks.
-function datamunge.Plot:pretty_ticks_enabled() end
-
----Renders the plot as a standalone SVG document and returns it as a string.
----
----The document starts with an XML declaration and draws text as embedded Computer Modern
----glyph outlines, so it displays identically in any SVG viewer, with or without web fonts. The plot is not modified, and no file or display is used.
----
----**Example**
----
----```cpp
----const auto svg = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)).set_title("Tiny").to_svg();
----std::print("{}\n", svg.starts_with("<?xml"));  // true
----std::print("{}\n", svg.contains("Tiny"));      // true
----```
----
----**Errors** (raised as Lua errors)
----* `std::runtime_error`: If the plot has no data series, or the canvas is smaller than its margins.
----
----See also: `save()`, `show()`
----@return string # The complete SVG text.
-function datamunge.Plot:to_svg() end
-
----Writes the plot to `path`, choosing the format from the file extension
----(R's `svg()`/`png()`/`pdf()` devices followed by `dev.off()`, in one call).
----
----`.svg` or no extension writes the same text as to_svg(); `.png` writes the raster image
----the X11 viewer displays; `.pdf` wraps that raster in a single-page PDF. The extension is
----case-sensitive. An existing file is overwritten. Needs no display.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0)).set_title("Squares");
----plt.save("squares.svg");  // vector
----plt.save("squares.png");  // raster
----plt.save("squares.pdf");  // raster in a one-page PDF
----```
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: For any other extension (e.g. `.jpg`).
----* `std::runtime_error`: If the file cannot be opened for writing, the plot has no data series, or the canvas is smaller than its margins.
----
----See also: `save_svg()`, `to_svg()`, `show()`
----@param path string Destination file; relative paths resolve against the working directory.
-function datamunge.Plot:save(path) end
-
----Writes to_svg() to `path` regardless of its extension.
----
----**Example**
----
----```cpp
----dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).save_svg("diagonal.txt");  // SVG text
----```
----
----**Errors** (raised as Lua errors)
----* `std::runtime_error`: If the file cannot be opened for writing, or rendering fails as described for to_svg().
----
----See also: `save()`
----@param path string Destination file; an existing file is overwritten.
-function datamunge.Plot:save_svg(path) end
-
----Renders the plot as PNG image bytes (the same raster save() writes for `.png`).
----
----**Example**
----
----```cpp
----const auto png = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)).to_png();
----std::print("{}\n", png[1] == 'P');  // true: PNG signature
----```
----
----**Errors** (raised as Lua errors)
----* `std::runtime_error`: If rendering fails as described for to_svg().
----
----See also: `save_png()`, `to_pdf()`, `to_svg()`
----@return integer[] # The complete PNG file contents.
-function datamunge.Plot:to_png() end
-
----Renders the plot as a one-page PDF holding the raster image.
----
----**Errors** (raised as Lua errors)
----* `std::runtime_error`: If rendering fails as described for to_svg().
----
----See also: `save_pdf()`, `to_png()`
----@return integer[] # The complete PDF file contents.
-function datamunge.Plot:to_pdf() end
-
----Writes to_png() to `path` regardless of its extension.
----
----**Errors** (raised as Lua errors)
----* `std::runtime_error`: If the file cannot be written or rendering fails.
----
----See also: `save()`, `to_png()`
----@param path string Destination file; an existing file is overwritten.
-function datamunge.Plot:save_png(path) end
-
----Writes to_pdf() to `path` regardless of its extension.
----
----**Errors** (raised as Lua errors)
----* `std::runtime_error`: If the file cannot be written or rendering fails.
----
----See also: `save()`, `to_pdf()`
----@param path string Destination file; an existing file is overwritten.
-function datamunge.Plot:save_pdf(path) end
-
----Same as show(); kept as an alias for older code.
----
----**Errors** (raised as Lua errors)
----* `std::runtime_error`: As for show().
----
----See also: `show()`
----@param title_hint? string Window title; empty uses the plot's title. (default: `""`)
-function datamunge.Plot:view(title_hint) end
-
----Opens the plot in an interactive X11 window and blocks until it is closed
----(like printing a plot in an interactive R session).
----
----The window has toolbar and keyboard zoom/pan (it re-renders from data bounds) and closes
----on q or Escape; the function returns only then. The window title is `title_hint`, or
----the plot's title (title_text()) when the hint is empty. Requires a build with X11 support and a reachable `DISPLAY`; use save()
----in headless code such as tests and CI.
----
----**Example**
----
----```cpp
----const auto x = dm::runif(0, 1, 1000);
----const auto y = dm::sin(20 / (x + 0.25)) + dm::rnorm(0, 0.2, 1000);
----dm::Plot(x, y).set_title("Doppler").set_col("blue").show("Doppler signal");
----```
----
----**Errors** (raised as Lua errors)
----* `std::runtime_error`: If X11 support was not compiled in, the display cannot be opened, its visual is unsupported, or the plot has no data series.
----
----See also: `save()`, `to_svg()`
----@param title_hint? string Window title; empty (the default) uses the plot's title. (default: `""`)
-function datamunge.Plot:show(title_hint) end
-
----A single R-base-graphics-style plot, spelled `dm::Plot` in user code.
----
----Covers R's high-level plotting calls (`plot()`, `hist()`, `barplot()`, `boxplot()`, `pie()`,
----`curve()`, `qqnorm()`, ...) as constructors and static factories, plus the "add to the
----current plot" verbs R exposes as separate functions (`points()`, `lines()`, `abline()`,
----`legend()`, `text()`, ...) as chainable member functions. A plot is an ordinary value: it
----owns copies of its data, copies cheaply enough to pass around, and draws nothing until it
----is rendered with to_svg(), save(), or show().
----
----Two composition styles mix freely. Setters such as set_title() and verbs such as points()
----mutate the plot and return `RPlot&` for chaining; the pipe `plot | dm::points(...)` (see
----compose.hpp) appends a reusable layer to a copy. A fresh plot has the title
----"datamunge plot", axis labels "x" and "y", a 960x640 canvas, and a light grid.
----
----**Example**
----
----```cpp
----const auto x = dm::seql(-2.0, 2.0, 9);
----auto plt = dm::Plot(x, x * x)
----               .set_title("Parabola")
----               .set_xlab("x")
----               .set_ylab("x squared");
----plt.lines(x, x * x, dm::RGB{220, 38, 38}).abline_h(0.0);
----plt.save("parabola.svg");
----```
----
----See also: `dm::points()`, `dm::legend()`, `dm::Histogram`, `dm::Splom`, `RLayout`
----@class datamunge.RPlot: datamunge.Plot
----@overload fun(): datamunge.RPlot
----@overload fun(x: number[], y: number[]): datamunge.RPlot
-datamunge.RPlot = {}
-
----Returns a fresh empty plot; same as the default constructor `dm::Plot()`.
----
----Kept for language bindings, where a named factory reads better than a constructor.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot::create();
----std::print("{}\n", plt.series().size());  // 0
----```
----
----See also: `RPlot()`
----@return datamunge.RPlot # An empty plot with default labels and styling.
-function datamunge.RPlot.create() end
-
----Sets the canvas size in pixels (default 960 by 640), like the `width`/`height`
----of R's `png()` or `svg()` device.
----
----Not validated here: rendering throws std::runtime_error when the canvas leaves no room
----inside the margins (by default the canvas must exceed 114 by 156 pixels).
----
----**Example**
----
----```cpp
----auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).size(400, 300);
----std::print("{}x{}\n", plt.width(), plt.height());  // 400x300
----```
----
----See also: `margins()`
----@param width integer Canvas width in pixels.
----@param height integer Canvas height in pixels.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:size(width, height) end
-
----Sets the main heading, like R's `main =`; an empty string removes it.
----
----See also: `set_title()`
----@param value string Heading text (copied).
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:title(value) end
-
----Sets the subtitle and returns this plot for chaining RPlot verbs; same as set_subtitle().
----
----See also: `set_subtitle()`
----@param value string Subtitle text drawn under the title; empty removes it.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:subtitle(value) end
-
----Sets the horizontal-axis label; same as xlab() and set_xlab().
----
----See also: `set_xlab()`
----@param value string Label text (copied).
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:x_label(value) end
-
----Sets the vertical-axis label; same as ylab() and set_ylab().
----
----See also: `set_ylab()`
----@param value string Label text (copied).
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:y_label(value) end
-
----R-style alias for x_label(), like R's `xlab =`.
----
----See also: `set_xlab()`
----@param value string Label text (copied).
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:xlab(value) end
-
----R-style alias for y_label(), like R's `ylab =`.
----
----See also: `set_ylab()`
----@param value string Label text (copied).
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:ylab(value) end
-
----Sets the main heading drawn above the plotting area (R's `main =`).
----
----The plot owns a copy of the text. An empty string clears the heading; a fresh plot
----shows "datamunge plot" until this is called. Same as title().
----
----**Example**
----
----```cpp
----auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(2.0, 4.0, 8.0))
----               .set_title("Growth")
----               .set_subtitle("Doubling every step")
----               .set_xlab("Step")
----               .set_ylab("Count");
----std::print("{} / {}\n", plt.title_text(), plt.subtitle_text());
----// Growth / Doubling every step
----```
----
----See also: `set_subtitle()`, `set_xlab()`, `set_ylab()`, `dm::title()`
----@param value string Heading text.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:set_title(value) end
-
----Sets the smaller second heading drawn beneath the title (unlike R's `sub =`,
----which sits below the x axis).
----
----The plot owns a copy of the text. Empty (the default) draws no subtitle and reserves no
----extra top margin. Same as subtitle().
----
----**Example**
----
----```cpp
----auto plt = dm::Plot().set_title("Iris Dataset").set_subtitle("Sepal Width vs Length");
----plt.set_subtitle("");  // remove it again
----```
----
----See also: `set_title()`, `dm::subtitle()`
----@param value string Subtitle text.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:set_subtitle(value) end
-
----Sets the horizontal-axis label (R's `xlab =`).
----
----The plot owns a copy of the text; the default is "x" and an empty string hides the
----label. Same as xlab() and x_label().
----
----**Example**
----
----```cpp
----auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(3.0, 4.0)).set_xlab("Sepal Width");
----std::print("{}\n", plt.x_label_text());  // Sepal Width
----```
----
----See also: `set_ylab()`, `dm::xlab()`
----@param value string Axis label text.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:set_xlab(value) end
-
----Sets the vertical-axis label (R's `ylab =`).
----
----The plot owns a copy of the text; the default is "y" and an empty string hides the
----label. Same as ylab() and y_label().
----
----**Example**
----
----```cpp
----auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(3.0, 4.0)).set_ylab("Sepal Length");
----std::print("{}\n", plt.y_label_text());  // Sepal Length
----```
----
----See also: `set_xlab()`, `dm::ylab()`
----@param value string Axis label text.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:set_ylab(value) end
-
----Recolors every data series already on the plot (R's `col =` applied after the fact).
----
----Every existing series (points, lines, bars, ...) takes `color`, and per-point palettes
----from dm::points(...).set_col() or points_colored() are cleared, so the whole plot becomes
----one color. Only layers present now are affected: points added later keep their own
----colors. Reference lines (abline) and manual legend entries keep their explicit colors.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(3.0, 1.0, 2.0))
----               .set_col(dm::RGB{220, 100, 255});
----std::print("{}\n", plt.series()[0].color.r);  // 220
----```
----
----See also: `set_col(std::string)`, `dm::points()`
----
----Same as set_col(RGB) but takes a color name or hex string, like R's `col = "blue"`.
----
----Matching is case-insensitive. Names are black, white, red, green, blue, yellow, cyan,
----magenta, gray/grey, and transparent (a much smaller set than R's `colors()`). Green is
----RGB(0,128,0) as in CSS, and transparent is black with zero alpha. Hex strings are
----`#RRGGBB` or `#RRGGBBAA`, where AA is an alpha byte (`80` is about 0.5).
----
----**Example**
----
----```cpp
----const auto x = dm::runif(0, 1, 100);
----auto plt = dm::Plot(x, dm::rnorm(0, 1, 100)).set_col("blue");
----plt.set_col("#FF000080");  // half-transparent red
----const auto& col = plt.series()[0].color;
----std::print("{} {:.2f}\n", col.r, col.alpha);  // 255 0.50
----```
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: For unknown names or malformed hex; the plot is unchanged.
----
----See also: `set_col(RGB)`
----
----Parse a literal color without ambiguity between the string and RGBA overloads.
----
----**Example**
----
----See set_col(std::string), which accepts literals with this overload.
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: For null, empty or malformed color text; leaves the plot unchanged.
----@param color datamunge.RGB New color, including its alpha.
----@return datamunge.RPlot # This plot, for chaining.
----@overload fun(color: string): datamunge.RPlot
-function datamunge.RPlot:set_col(color) end
-
----Sets the fill color of the whole canvas, like R's `par(bg =)`.
----
----The default is white `{255, 255, 255}`. The color fills the margins as well as the
----plotting area. Its alpha is ignored: the background is always drawn opaque.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0))
----               .background(dm::RGB{17, 24, 39})
----               .axis_color(dm::RGB{229, 231, 235})
----               .grid_color(dm::RGB{55, 65, 81});  // a dark theme
----std::print("{} {}\n", plt.background_color().r, plt.axes_color().r);  // 17 229
----```
----
----**References**
----
----- R `par()` (`bg`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
----
----See also: `axis_color()`, `grid_color()`
----@param color datamunge.RGB Canvas fill color.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:background(color) end
-
----Sets the color of the axis lines and of all plot-level text: tick labels, axis
----labels, title, and subtitle (R's `col.axis`, `col.lab`, and `col.main` in one).
----
----The default is slate gray `{55, 65, 81}`. Legend text follows it too; text() labels and
----data layers keep their own colors.
----
----**Example**
----
----See background(), which builds a dark theme with all three color setters.
----
----**References**
----
----- R `par()` (`col.axis`, `col.lab`, `col.main`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
----
----See also: `background()`, `grid_color()`
----@param color datamunge.RGB Axis and text color.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:axis_color(color) end
-
----Sets the color of the background grid lines (default light gray `{229, 231, 235}`).
----
----Has no visible effect while the grid is off (show_grid(false)) or the axes are hidden.
----
----**Example**
----
----See background(), which builds a dark theme with all three color setters.
----
----See also: `show_grid()`, `background()`
----@param color datamunge.RGB Grid-line color.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:grid_color(color) end
-
----Turns the light background grid on or off (on by default), like adding or
----omitting R's `grid()`.
----
----One vertical line per x tick and one horizontal line per y tick, so the grid always lines
----up with the tick labels (round values, evenly spaced ticks, or custom tick positions).
----Hidden axes hide the grid too.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).show_grid(false);
----std::print("{}\n", plt.grid_visible());  // false
----```
----
----**References**
----
----- R `grid()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/grid.html
----
----See also: `grid_color()`, `hide_axes()`
----@param enabled? boolean True (the default) draws the grid; false omits it. (default: `true`)
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:show_grid(enabled) end
-
----Fixes the visible x range, like R's `xlim = c(min_x, max_x)`.
----
----Without limits the x range is fitted to every layer (and vertical reference line), plus
----5% padding on each side. With limits, the plotting area spans exactly [`min_x`, `max_x`]
----with no padding (R pads `xlim` by 4% unless `xaxs = "i"`). Data outside the range is not
----clipped and may be drawn over the margins.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0))
----               .x_limits(0.0, 4.0)
----               .y_limits(0.0, 10.0);
----std::print("{} {} {}\n", plt.has_x_limits(), plt.x_max(), plt.y_max());  // true 4 10
----```
----
----**References**
----
----- R `plot.default()` (`xlim`, `ylim`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: Unless `max_x > min_x` (NaN fails); the plot is unchanged.
----
----See also: `y_limits()`
----@param min_x number Left edge of the plotting area, in data units.
----@param max_x number Right edge; must be greater than `min_x`.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:x_limits(min_x, max_x) end
-
----Fixes the visible y range, like R's `ylim = c(min_y, max_y)`.
----
----Without limits the y range is fitted to every layer, plus 10% padding at each end (bar
----layers also include y = 0). With limits, the plotting area spans exactly
----[`min_y`, `max_y`]. Data outside the range is not clipped.
----
----**Example**
----
----See x_limits(), which sets both ranges.
----
----**References**
----
----- R `plot.default()` (`xlim`, `ylim`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: Unless `max_y > min_y` (NaN fails); the plot is unchanged.
----
----See also: `x_limits()`
----@param min_y number Bottom edge of the plotting area, in data units.
----@param max_y number Top edge; must be greater than `min_y`.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:y_limits(min_y, max_y) end
-
----Short spelling of x_limits(), matching R's xlim plot argument.
----Fixes the horizontal plotting range without automatic padding. Data outside
----the range follows x_limits() rendering behavior; this does not filter layers.
----
----**Example**
----
----```cpp
----auto plt = dm::plot().points(dm::c(0, 1), dm::c(1, 2)).xlim(0, 1).ylim(-4, 4);
----std::print("{} {}\n", plt.x_max(), plt.y_min()); // 1 -4
----```
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: Unless max_x > min_x (NaN fails); the plot is unchanged.
----
----See also: `x_limits()`, `ylim()`
----@param min_x number Left edge in data units.
----@param max_x number Right edge; must be greater than min_x.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:xlim(min_x, max_x) end
-
----Short spelling of y_limits(), matching R's ylim plot argument.
----Fixes the vertical plotting range without automatic padding; layers are retained.
----
----**Example**
----
----See xlim(), whose example uses both aliases.
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: Unless max_y > min_y (NaN fails); the plot is unchanged.
----
----See also: `y_limits()`, `xlim()`
----@param min_y number Bottom edge in data units.
----@param max_y number Top edge; must be greater than min_y.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:ylim(min_y, max_y) end
-
----Hides the axis lines, tick labels, grid, and axis labels, like R's `axes = FALSE,
----ann = FALSE` (the title and subtitle are still drawn).
----
----pie() turns this on. Margins are unchanged, so call margins() as well to let the data use
----the freed space.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).hide_axes();
----std::print("{}\n", plt.axes_hidden());  // true
----```
----
----**References**
----
----- R `plot.default()` (`axes`, `ann`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html
----
----See also: `show_grid()`, `margins()`
----@param enabled? boolean True (the default) hides them; false shows them again. (default: `true`)
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:hide_axes(enabled) end
-
----Replaces the numeric x ticks with `labels` at x = 0, 1, 2, ..., like R's
----`axis(1, at = 0:(n - 1), labels = labels)`.
----
----Matches the bar positions of barplot() and boxplot(). Clears any positions set by
----x_ticks(); an empty vector restores the numeric ticks.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot(dm::c(0.0, 1.0, 2.0), dm::c(5.0, 3.0, 4.0))
----               .x_tick_labels({"low", "mid", "high"});
----std::print("{}\n", plt.x_tick_label_list()[2]);  // high
----```
----
----**References**
----
----- R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html
----
----See also: `x_ticks()`, `y_tick_labels()`
----@param labels string[] Tick texts, in order.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:x_tick_labels(labels) end
-
----Replaces the numeric x ticks with `labels` drawn at data positions `positions`,
----like R's `axis(1, at = positions, labels = labels)`.
----
----Positions need not be sorted or inside the visible range. Two empty vectors restore the
----numeric ticks.
----
----**Example**
----
----```cpp
----const auto x = dm::seql(0.0, 6.283, 50);
----auto plt = dm::Plot(x, dm::sin(x))
----               .x_ticks({0.0, 3.1416, 6.2832}, {"0", "pi", "2 pi"})
----               .y_ticks({-1.0, 0.0, 1.0}, {"min", "0", "max"});
----std::print("{}\n", plt.x_tick_position_list()[1]);  // 3.1416
----```
----
----**References**
----
----- R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If the two vectors differ in length; the plot is unchanged.
----
----See also: `x_tick_labels()`, `y_ticks()`
----@param positions number[] x data coordinates of the ticks.
----@param labels string[] Tick texts, one per position.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:x_ticks(positions, labels) end
-
----Replaces the numeric y ticks with `labels` at y = 0, 1, 2, ..., like R's
----`axis(2, at = 0:(n - 1), labels = labels)`.
----
----Clears any positions set by y_ticks(); an empty vector restores the numeric ticks.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot(dm::c(3.0, 5.0), dm::c(0.0, 1.0)).y_tick_labels({"no", "yes"});
----std::print("{}\n", plt.y_tick_label_list().size());  // 2
----```
----
----**References**
----
----- R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html
----
----See also: `y_ticks()`, `x_tick_labels()`
----@param labels string[] Tick texts, in order.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:y_tick_labels(labels) end
-
----Replaces the numeric y ticks with `labels` drawn at data positions `positions`,
----like R's `axis(2, at = positions, labels = labels)`.
----
----Two empty vectors restore the numeric ticks.
----
----**Example**
----
----See x_ticks(), which sets both axes.
----
----**References**
----
----- R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If the two vectors differ in length; the plot is unchanged.
----
----See also: `y_tick_labels()`, `x_ticks()`
----@param positions number[] y data coordinates of the ticks.
----@param labels string[] Tick texts, one per position.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:y_ticks(positions, labels) end
-
----Overrides the automatic outer margins around the plotting area, in pixels, like
----R's `par(mai =)` (which uses inches and orders bottom, left, top, right).
----
----The automatic margins are left 90, right 24, top 72 (96 when a subtitle is set), and
----bottom 84; they leave room for the title, axis labels, and ticks. Explicit margins are used
----as given, with no extra room for a subtitle. Tight margins suit small multi-panel tiles
----whose title and axis labels are empty. Rendering throws std::runtime_error if the margins
----leave no plotting area.
----
----**Example**
----
----```cpp
----auto tile = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0))
----                .set_title("").set_xlab("").set_ylab("")
----                .margins(30, 10, 10, 20)
----                .tick_font_size(9);
----std::print("{} {}\n", tile.has_custom_margins(), tile.margin_left());  // true 30
----```
----
----**References**
----
----- R `par()` (`mai`, `mar`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If any margin is negative or non-finite; the plot is unchanged.
----
----See also: `size()`, `tick_font_size()`, `RLayout`
----@param left number Left margin in pixels.
----@param right number Right margin in pixels.
----@param top number Top margin in pixels.
----@param bottom number Bottom margin in pixels.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:margins(left, right, top, bottom) end
-
----Sets the tick-label font size in pixels (default 12), like R's `cex.axis`.
----
----In SVG output the size is used as given. The raster outputs (PNG, PDF, show()) draw tick
----labels with half-size glyphs when the size is below 12.
----
----**Example**
----
----See margins(), which shrinks the ticks for a small tile.
----
----**References**
----
----- R `par()` (`cex.axis`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If `pixels` is not positive and finite; the plot is unchanged.
----
----See also: `margins()`
----@param pixels number Font size in pixels.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:tick_font_size(pixels) end
-
----Places numeric ticks at round values (default on) instead of six evenly spaced
----ticks across the range, in the spirit of R's `pretty()`.
----
----The step is 1, 2, or 5 times a power of ten, chosen as the "nice number" nearest a fifth
----of the visible range (Heckbert's rule), and ticks are its multiples inside the range.
----That gives about four to seven ticks, close to R's `pretty()`: a padded range of -0.365
----to 7.665 gets ticks at 0, 2, 4 and 6. Custom tick labels take precedence. The background
----grid follows the ticks.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot(dm::c(0.0, 100.0), dm::c(0.0, 1.0)).pretty_ticks();
----std::print("{}\n", plt.to_svg().contains(">40</text>"));  // true: ticks 0, 20, ..., 100
----```
----
----**References**
----
----- R `pretty()`: https://stat.ethz.ch/R-manual/R-devel/library/base/html/pretty.html
----- P. S. Heckbert (1990). "Nice Numbers for Graph Labels". In Graphics Gems, 61-63.
----  Academic Press. doi:10.1016/B978-0-08-050753-8.50020-8
----
----See also: `x_ticks()`, `show_grid()`
----@param enabled? boolean True turns round ticks on; false restores six even ticks. (default: `true`)
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:pretty_ticks(enabled) end
-
----Builds a scatter, line, or line-plus-points plot of `y` against `x`, like R's
----`plot(x, y, type = "p" | "l" | "b")`.
----
----`"p"` (the default) adds one scatter series with 4-pixel markers; `"l"` adds one 2-pixel
----line joining the points in input order; `"b"` adds the line and then unlabeled points on
----top (R's `"b"` leaves gaps in the line around each point; this draws it through them). The
----title and axis labels keep their defaults. `RPlot(x, y)` is `plot(x, y)`.
----
----**Example**
----
----```cpp
----const auto x = dm::seql(0.0, 4.0, 5);
----auto plt = dm::Plot::plot(x, x * x, "b", "x squared");
----std::print("{} series\n", plt.series().size());  // 2 series
----```
----
----**References**
----
----- R `plot.default()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If the coordinates are empty or differ in length, or `type` is not one of the three codes.
----
----See also: `RPlot(std::vector<double>`, `std::vector<double>)`, `points()`, `lines()`
----@param x number[] Horizontal coordinates, one per point.
----@param y number[] Vertical coordinates, paired with `x` by position.
----@param type? string `"p"` (default), `"l"`, or `"b"`; case-sensitive. (default: `"p"`)
----@param label? string Legend text; empty (the default) keeps the plot out of the automatic legend. With `"b"` only the line carries it. (default: `""`)
----@param color? datamunge.RGB Color of the points and line (default blue `{37, 99, 235}`).
----@return datamunge.RPlot # A new plot holding the series.
-function datamunge.RPlot.plot(x, y, type, label, color) end
-
----Builds a frequency histogram of `data` with `bins` equal-width bins, like R's
----`hist(x, breaks = bins)`.
----
----The bins split [min, max] of the data into equal widths (R instead treats `breaks` as a
----suggestion and uses `pretty()` boundaries). Bins include their left edge and exclude their
----right edge, except that the maximum goes in the final bin; R's default (`right = TRUE`) is
----the opposite, so a value on an inner boundary is counted one bin higher here. Constant
----data uses the range [value, value + 1]. Each bin is one bar of height equal to its count,
----centered on the bin with width equal to the bin width. The title is "Histogram", the x
----label "x", and the y label "Frequency". The data is consumed; the plot keeps only counts.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot::hist({1.0, 2.0, 2.0, 3.0, 3.0, 3.0, 4.0}, 3);
----const auto& bars = plt.series()[0];  // bins [1,2) [2,3) [3,4]
----std::print("{} {} {}\n", bars.y[0], bars.y[1], bars.y[2]);  // 1 2 4
----```
----
----**References**
----
----- R `hist()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/hist.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: For empty/non-finite data, zero bins, or a range/bin width that cannot be represented as a finite positive double.
----
----See also: `dm::Histogram`, `bars()`
----@param data number[] Observations; all must be finite.
----@param bins? integer Number of bins (default 10). (default: `10`)
----@param label? string Legend text; empty (the default) shows no legend. (default: `""`)
----@param color? datamunge.RGB Bar color (default light blue `{96, 165, 250}`).
----@return datamunge.RPlot # A new plot holding one Bar series.
-function datamunge.RPlot.hist(data, bins, label, color) end
-
----Builds a bar chart with one bar per height, like R's
----`barplot(heights, names.arg = names)`.
----
----Bar i is centered at x = i (0, 1, 2, ...) and is 0.8 units wide (R puts default bars at
----0.7, 1.9, 3.1, ...). Bars rise from 0, so negative heights point down, and the y range
----always includes 0. Nonempty `names` become x tick labels under the bars. The title and
----axis labels keep their defaults.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot::barplot({3.0, 5.0, 2.0}, {"a", "b", "c"}).set_title("Counts");
----std::print("{} {}\n", plt.series()[0].x[2], plt.x_tick_label_list()[2]);  // 2 c
----```
----
----**References**
----
----- R `barplot()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If `heights` is empty or `names` is nonempty with a different length.
----
----See also: `bars()`, `x_tick_labels()`
----@param heights number[] Bar heights, in display order.
----@param names? string[] Tick labels, one per bar; empty (the default) keeps numeric ticks. (default: `{}`)
----@param label? string Legend text; empty (the default) shows no legend. (default: `""`)
----@param color? datamunge.RGB Bar color (default green `{22, 163, 74}`).
----@return datamunge.RPlot # A new plot holding one Bar series.
-function datamunge.RPlot.barplot(heights, names, label, color) end
-
----Builds side-by-side box-and-whisker plots, one per group, like R's
----`boxplot(list(...), names = names)`.
----
----Group g is drawn at x = g (0, 1, 2, ...) as a 0.6-unit-wide box from the first to the
----third quartile with a line at the median. Quartiles are R's default "type 7" sample
----quantiles. Whiskers reach the most extreme values within 1.5 IQR of the box (Tukey's
----rule), and values beyond are drawn as outlier points. R's `boxplot()` instead uses
----Tukey's hinges (`fivenum()`), so for some sample sizes the box edges and the fences differ
----slightly from R: for 1, ..., 9, 40 this gives quartiles 3.25 and 7.75 where R draws
----hinges at 3 and 8. All boxes share `color`; the title and axis labels keep their defaults.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot::boxplot({{1, 2, 3, 4, 5, 6, 7, 8, 9, 40}, {2, 4, 6}}, {"a", "b"});
----const auto& y = plt.series()[0].y;  // whisker_lo, q1, median, q3, whisker_hi, outliers...
----std::print("{} {} {} {} {} | {}\n", y[0], y[1], y[2], y[3], y[4], y[5]);
----// 1 3.25 5.5 7.75 9 | 40
----plt.save("boxes.svg");
----```
----
----**References**
----
----- J. W. Tukey (1977). Exploratory Data Analysis. Addison-Wesley. (Box plot and the 1.5 IQR fences.)
----- R. McGill, J. W. Tukey, W. A. Larsen (1978). "Variations of Box Plots". The American
----  Statistician 32(1), 12-16. doi:10.1080/00031305.1978.10479236
----- R. J. Hyndman, Y. Fan (1996). "Sample Quantiles in Statistical Packages". The American
----  Statistician 50(4), 361-365. doi:10.1080/00031305.1996.10473566 (quantile type 7.)
----- R `boxplot()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/boxplot.html
----- R `boxplot.stats()`: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/boxplot.stats.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If `groups` or any group is empty, or `names` is nonempty with a different length.
----
----See also: `box()`, `x_tick_labels()`
----
----boxplot() with one color per box, like R's `boxplot(..., col = colors)`.
----
----**Example**
----
----```cpp
----auto plt = dm::graphics::RPlot::boxplot({{1, 2, 3}, {2, 4, 6}}, {"a", "b"},
----                                    std::vector<dm::RGB>{{78, 121, 167}, {242, 142, 43}});
----```
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: As boxplot(), or if `colors` is empty.
----
----See also: `boxplot(std::vector<std::vector<double>>`, `std::vector<std::string>`, `RGB)`
----@param groups number[][] One vector of observations per box; each must be nonempty.
----@param names? string[] Tick labels under the boxes; empty (the default) keeps numeric ticks. (default: `{}`)
----@param color? datamunge.RGB Box, whisker, and outlier color (default light blue `{96, 165, 250}`).
----@return datamunge.RPlot # A new plot holding one Box series per group (see DataSeries::Kind::Box for its layout).
----@overload fun(groups: number[][], names: string[], colors: datamunge.RGB[]): datamunge.RPlot
-function datamunge.RPlot.boxplot(groups, names, color) end
-
----Builds a pie chart with one wedge per value, like R's
----`pie(x, labels = names, col = colors, clockwise = TRUE)`.
----
----Wedge i spans the fraction values[i] / sum(values) of the circle. Wedges start at 12
----o'clock and run clockwise (R's default starts at 3 o'clock and runs counter-clockwise).
----Each wedge is a filled unit-radius polygon with 24 arc segments. Names, when given, are
----drawn at radius 1.15 beside the middle of each wedge's arc and also label the wedges, so the
----automatic legend lists them. Colors are recycled; empty uses an 8-color built-in palette
----starting blue, red, green. The axes and grid are hidden and both ranges are fixed at
----[-1.4, 1.4]. The pie is drawn in data units, so it is round only when the plotting area is
----square, e.g. `.size(598, 640)` with the default margins; the default 960x640 canvas draws an
----ellipse.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot::pie({3.0, 2.0, 1.0}, {"rent", "food", "fun"}).size(598, 640);
----std::print("{}\n", plt.series().size());  // 6
----plt.save("budget.svg");
----```
----
----**References**
----
----- R `pie()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/pie.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If `values` is empty, has a negative entry, or sums to 0, or `names` is nonempty with a different length.
----
----See also: `polygon()`, `text()`
----@param values number[] Wedge sizes; nonnegative, with a positive sum.
----@param names? string[] Wedge labels; empty (the default) draws none. (default: `{}`)
----@param colors? datamunge.RGB[] Wedge colors, recycled; empty (the default) uses the built-in palette. (default: `{}`)
----@return datamunge.RPlot # A new plot holding one Polygon series per wedge plus one Text series per name.
-function datamunge.RPlot.pie(values, names, colors) end
-
----Plots a function over [`from`, `to`] as a line, like R's `curve(expr, from, to, n)`.
----
----Evaluates `f.call(x)` at `n` evenly spaced points including both ends, in increasing
----order, and joins them with a 2-pixel line. `f` is used only during this call and is not
----retained. Non-finite results are stored as-is. Exceptions thrown by `f.call()` propagate.
----
----**Example**
----
----```cpp
----struct Square : dm::Callback {
----  double call(double x) override { return x * x; }
----};
----Square square;
----auto plt = dm::Plot::curve(square, -1.0, 1.0, 5);
----std::print("{}\n", plt.series()[0].y);  // [1, 0.25, 0, 0.25, 1]
----```
----
----**References**
----
----- R `curve()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/curve.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If `n` is below 2 or `to` is not greater than `from`.
----
----See also: `lines()`
----@param f datamunge.Callback The function to draw: a dm::Callback subclass overriding `call(double)`.
----@param from number Left end of the range.
----@param to number Right end; must be greater than `from`.
----@param n? integer Number of sample points, at least 2 (default 101, as in R). (default: `101`)
----@param label? string Legend text; empty (the default) shows no legend. (default: `""`)
----@param color? datamunge.RGB Line color (default red `{220, 38, 38}`).
----@return datamunge.RPlot # A new plot holding one Line series.
-function datamunge.RPlot.curve(f, from, to, n, label, color) end
-
----Builds a normal Q-Q plot: the sorted `data` against standard-normal quantiles,
----like R's `qqnorm(y)`.
----
----The i-th smallest value (i = 1..n) is plotted against the normal quantile of the plotting
----position (i - 0.5) / n. R's `ppoints()` uses that rule only for n > 10 and
----(i - 3/8) / (n + 1/4) for n <= 10, so the x coordinates differ from R for small samples.
----Points that fall on a straight line indicate normally distributed data; add the reference
----line with qqline(). The title is "Normal Q-Q", the axis labels "Theoretical Quantiles"
----and "Sample Quantiles".
----
----**Example**
----
----```cpp
----const std::vector<double> sample{3.0, 1.0, 2.0, 5.0, 4.0};
----auto plt = dm::Plot::qqnorm(sample).qqline(sample);
----std::print("{:.4f}\n", plt.series()[0].x[0]);  // -1.2816
----```
----
----**References**
----
----- M. B. Wilk, R. Gnanadesikan (1968). "Probability plotting methods for the analysis of
----  data". Biometrika 55(1), 1-17. doi:10.1093/biomet/55.1.1
----- R `qqnorm()`: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html
----- R `ppoints()`: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ppoints.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If `data` has fewer than two values.
----
----See also: `qqline()`
----@param data number[] The sample; at least two values. Consumed (sorted in place).
----@param label? string Legend text (default "sample", so the automatic legend shows one row; pass "" to hide it). (default: `"sample"`)
----@param color? datamunge.RGB Point color (default blue `{37, 99, 235}`).
----@return datamunge.RPlot # A new plot holding one Scatter series.
-function datamunge.RPlot.qqnorm(data, label, color) end
-
----Adds a scatter series to this plot, like R's `points(x, y, col = color)`.
----
----The coordinates are copied (or moved from rvalues) into a new series drawn above the
----existing ones; axis ranges grow to include it. A nonempty `label` adds a row to the
----automatic legend (shown only while no manual legend() entries exist).
----
----**Example**
----
----```cpp
----const auto x = dm::seql(0.0, 6.0, 13);
----auto plt = dm::Plot().set_title("sin and cos");
----plt.points(x, dm::sin(x), "sin", dm::RGB{37, 99, 235})
----   .points(x, dm::cos(x), "cos", dm::RGB{220, 38, 38}, 6.0);
----plt.save("trig.svg");  // automatic legend lists "sin" and "cos"
----```
----
----**References**
----
----- R `points()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/points.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If the coordinates are empty or have different lengths.
----
----See also: `points_colored()`, `dm::points()`, `set_col()`
----
----Same as points(x, y, label, color, marker_size) with an empty label, so the
----series stays out of the automatic legend.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot();
----plt.points(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0), dm::RGB{22, 163, 74}, 3.0);
----```
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If the coordinates are empty or have different lengths.
----
----See also: `points()`
----
----Preserve a three-argument literal label when colors also accept string literals.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot().points(dm::c(0, 1), dm::c(1, 2), "red");
----std::print("{}\n", plt.series()[0].label); // red
----```
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: For empty or mismatched coordinate vectors.
----@param x number[] Horizontal coordinates, one per point.
----@param y number[] Vertical coordinates, paired with `x` by position.
----@param label? string Legend text for this series; empty (the default) keeps it out of the legend. (default: `""`)
----@param color? datamunge.RGB Marker color for every point (default blue `{37, 99, 235}`).
----@param marker_size? number Marker radius in pixels (default 4). (default: `4.0`)
----@return datamunge.RPlot # This plot, for chaining.
----@overload fun(x: number[], y: number[], color: datamunge.RGB, marker_size?: number): datamunge.RPlot
----@overload fun(x: number[], y: number[], label: string): datamunge.RPlot
-function datamunge.RPlot:points(x, y, label, color, marker_size) end
-
----Appends scatter points with a recycled per-point RGB(A) palette.
----Coordinates must have equal nonzero lengths; colors must not be empty.
----A partial palette cycle is allowed without a warning. Colors retain their own alpha.
----The series is unlabeled, so it never appears in the automatic legend.
----
----**Example**
----
----```cpp
----const auto palette = dm::c(dm::RGB{255, 0, 0}, dm::RGB{0, 0, 255});
----auto plt = dm::Plot().points_colored(dm::c(1.0, 2.0, 3.0), dm::c(3.0, 2.0, 1.0), palette);
----std::print("{}\n", plt.series()[0].point_colors.size());  // 2 (red, blue, red)
----```
----
----**References**
----
----- R `points()` (vector `col`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/points.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If the coordinate lengths or palette are invalid.
----
----See also: `dm::points() and Points::set_col()`, `the pipe-friendly form of this call.`
----@param x number[] Horizontal coordinates.
----@param y number[] Vertical coordinates, paired with `x`.
----@param colors datamunge.RGB[] Palette; point i uses `colors[i % colors.size()]`.
----@param marker_size? number Marker radius in pixels (default 4). (default: `4.0`)
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:points_colored(x, y, colors, marker_size) end
-
----Adds a line joining the points in input order, like R's `lines(x, y, col = color,
----lwd = stroke_width)`; same as lines().
----
----The points are not sorted, so unsorted x draws a zigzag. The coordinates are copied (or
----moved from rvalues) into a new Line series drawn above existing layers; axis ranges grow
----to include it. A nonempty `label` adds a row to the automatic legend.
----
----**Example**
----
----See lines().
----
----**References**
----
----- R `lines()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/lines.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If the coordinates are empty or have different lengths.
----
----See also: `lines()`, `plot()`
----@param x number[] Horizontal coordinates, one per vertex.
----@param y number[] Vertical coordinates, paired with `x` by position.
----@param label? string Legend text; empty (the default) keeps it out of the legend. (default: `""`)
----@param color? datamunge.RGB Line color (default red `{220, 38, 38}`).
----@param stroke_width? number Line width in pixels (default 2). (default: `2.0`)
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:line(x, y, label, color, stroke_width) end
-
----Adds a line joining the points in input order, like R's `lines(x, y, col = color,
----lwd = stroke_width)`.
----
----Same as line(). The points are not sorted, so unsorted x draws a zigzag. The coordinates
----are copied (or moved from rvalues) into a new Line series drawn above existing layers;
----axis ranges grow to include it. A nonempty `label` adds a row to the automatic legend.
----
----**Example**
----
----```cpp
----const auto x = dm::seql(0.0, 6.0, 25);
----auto plt = dm::Plot(x, dm::sin(x) + dm::rnorm(0, 0.1, 25));
----plt.lines(x, dm::sin(x), "sin(x)", dm::RGB{220, 38, 38}, 3.0);
----std::print("{}\n", plt.series()[1].stroke_width);  // 3
----```
----
----**References**
----
----- R `lines()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/lines.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If the coordinates are empty or have different lengths.
----
----See also: `line()`, `lines(std::vector<double>`, `std::vector<double>`, `RGB`, `double)`, `plot()`
----
----Unlabeled line shorthand: `lines(x, y, {r, g, b}, width)`.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot().lines(dm::c(0.0, 1.0, 2.0), dm::c(0.0, 1.0, 0.0), dm::RGB{0, 0, 0}, 1.0);
----std::print("{}\n", plt.series()[0].label.empty());  // true
----```
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If the coordinates are empty or have different lengths.
----
----See also: `lines()`
----
----Preserve a three-argument literal label when colors also accept string literals.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot().lines(dm::c(0, 1), dm::c(1, 2), "red");
----std::print("{}\n", plt.series()[0].label); // red
----```
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: For empty or mismatched coordinate vectors.
----@param x number[] Horizontal coordinates, one per vertex.
----@param y number[] Vertical coordinates, paired with `x` by position.
----@param label? string Legend text; empty (the default) keeps it out of the legend. (default: `""`)
----@param color? datamunge.RGB Line color (default red `{220, 38, 38}`).
----@param stroke_width? number Line width in pixels (default 2). (default: `2.0`)
----@return datamunge.RPlot # This plot, for chaining.
----@overload fun(x: number[], y: number[], color: datamunge.RGB, stroke_width?: number): datamunge.RPlot
----@overload fun(x: number[], y: number[], label: string): datamunge.RPlot
-function datamunge.RPlot:lines(x, y, label, color, stroke_width) end
-
----Adds vertical bars centered at arbitrary x positions, the low-level form behind
----barplot() and hist() (R's `rect()` from 0 to each height).
----
----Bar i spans x[i] +/- bar_width / 2 and rises from 0 to y[i] (negative heights point
----down); the y range always includes 0. Bars are drawn 85% opaque in SVG output. A nonempty
----`label` adds a row to the automatic legend.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot().bars(dm::c(1.0, 2.5, 4.0), dm::c(3.0, -1.0, 2.0), "net",
----                           dm::RGB{22, 163, 74}, 1.0);
----std::print("{}\n", plt.series()[0].bar_width);  // 1
----```
----
----**References**
----
----- R `rect()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rect.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If the coordinates are empty or have different lengths.
----
----See also: `barplot()`, `hist()`
----@param x number[] Bar centers, in data units.
----@param y number[] Bar heights, paired with `x` by position.
----@param label? string Legend text; empty (the default) keeps it out of the legend. (default: `""`)
----@param color? datamunge.RGB Bar color (default green `{22, 163, 74}`).
----@param bar_width? number Bar width in data units (default 0.8). (default: `0.80000000000000004`)
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:bars(x, y, label, color, bar_width) end
-
----Adds one box-and-whisker from precomputed statistics at an arbitrary x position,
----the low-level form behind boxplot() (R's `bxp()`).
----
----Draws a box from `q1` to `q3` with a thicker line at `median`, whiskers out to
----`whisker_lo` and `whisker_hi` with end caps, and one dot per outlier. The values are
----not checked for order or finiteness. In SVG the box is filled at 35% opacity.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot().box(0.0, 1.0, 2.0, 3.0, 4.0, 5.0, {8.0}).box(1.0, 2.0, 3.0, 3.5, 4.0, 6.0);
----std::print("{} {}\n", plt.series().size(), plt.series()[0].y.size());  // 2 6
----```
----
----**References**
----
----- J. W. Tukey (1977). Exploratory Data Analysis. Addison-Wesley.
----- R `bxp()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/bxp.html
----
----See also: `boxplot()`
----@param position number Box center, in x data units.
----@param whisker_lo number Lower whisker end.
----@param q1 number Lower box edge (first quartile).
----@param median number Median line.
----@param q3 number Upper box edge (third quartile).
----@param whisker_hi number Upper whisker end.
----@param outliers? number[] Values drawn as individual points (default none). (default: `{}`)
----@param color? datamunge.RGB Box, whisker, and outlier color (default light blue `{96, 165, 250}`).
----@param width? number Box width in data units (default 0.6). (default: `0.59999999999999998`)
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:box(position, whisker_lo, q1, median, q3, whisker_hi, outliers, color, width) end
-
----Adds the reference line y = intercept + slope * x across the plotting area, like
----R's `abline(a = intercept, b = slope)`.
----
----The line runs between the left and right edges of the visible x range and is drawn
----beneath every data layer. It does not change the axis ranges, and it is not clipped to the
----plotting area, so a steep line can extend into the margins. Stored as an ABLine.
----
----**Example**
----
----```cpp
----const auto x = dm::c(1.0, 2.0, 3.0, 4.0);
----auto plt = dm::Plot(x, dm::c(2.1, 3.9, 6.2, 7.8))
----               .abline(0.0, 2.0, dm::RGB{220, 38, 38})  // y = 2x
----               .abline_h(5.0)
----               .abline_v(2.5, dm::RGB{37, 99, 235}, 2.0);
----std::print("{}\n", plt.reference_lines().size());  // 3
----plt.save("ablines.svg");
----```
----
----**References**
----
----- R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html
----
----**Warning:** Only to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`,
----`.pdf`, and show()) currently omit them.
----
----See also: `abline_h()`, `abline_v()`, `qqline()`, `ABLine`
----@param intercept number y value at x = 0.
----@param slope number Change in y per unit x.
----@param color? datamunge.RGB Line color (default opaque black).
----@param stroke_width? number Line width in pixels (default 1). (default: `1.0`)
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:abline(intercept, slope, color, stroke_width) end
-
----Adds a horizontal reference line at y = `y_value`, like R's `abline(h = y_value)`.
----
----Same as `abline(y_value, 0.0, color, stroke_width)`: drawn beneath the data and not
----included in the axis ranges, so a value outside the visible y range is off the plot.
----
----**Example**
----
----See abline().
----
----**References**
----
----- R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html
----
----**Warning:** Only to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`,
----`.pdf`, and show()) currently omit them.
----
----See also: `abline()`, `abline_v()`
----@param y_value number Height of the line, in data units.
----@param color? datamunge.RGB Line color (default opaque black).
----@param stroke_width? number Line width in pixels (default 1). (default: `1.0`)
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:abline_h(y_value, color, stroke_width) end
-
----Adds a vertical reference line at x = `x_value`, like R's `abline(v = x_value)`.
----
----Spans the full height of the plotting area beneath the data. Unlike horizontal and
----sloped lines, it widens the automatic x range to include `x_value`.
----
----**Example**
----
----See abline().
----
----**References**
----
----- R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html
----
----**Warning:** Only to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`,
----`.pdf`, and show()) currently omit them.
----
----See also: `abline()`, `abline_h()`
----@param x_value number Horizontal position of the line, in data units.
----@param color? datamunge.RGB Line color (default opaque black).
----@param stroke_width? number Line width in pixels (default 1). (default: `1.0`)
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:abline_v(x_value, color, stroke_width) end
-
----Adds the reference line of a normal Q-Q plot, like R's `qqline(y)`: the line
----through the first and third quartiles of `data` and of the standard normal.
----
----Pass the same data given to qqnorm(). The sample quartiles are R's default "type 7"
----quantiles, as in R's `qqline()` defaults (`probs = c(0.25, 0.75)`, `qtype = 7`). The
----slope is the sample IQR divided by the normal IQR (about 1.349), so for normal data it
----estimates the standard deviation and the intercept estimates the mean. Added through
----abline().
----
----**Example**
----
----```cpp
----const std::vector<double> sample{3.0, 1.0, 2.0, 5.0, 4.0};
----auto plt = dm::Plot::qqnorm(sample).qqline(sample);
----const auto& line = plt.reference_lines()[0];
----std::print("{:.4f} {:.4f}\n", line.value, line.slope);  // 3.0000 1.4826
----```
----
----**References**
----
----- R `qqline()`: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html
----- R. J. Hyndman, Y. Fan (1996). "Sample Quantiles in Statistical Packages". The American
----  Statistician 50(4), 361-365. doi:10.1080/00031305.1996.10473566
----
----**Warning:** Only to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`,
----`.pdf`, and show()) currently omit them.
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If `data` has fewer than two values.
----
----See also: `qqnorm()`, `abline()`
----@param data number[] The sample; at least two values. Taken by value, so the caller's data is unchanged.
----@param color? datamunge.RGB Line color (default red `{220, 38, 38}`).
----@param stroke_width? number Line width in pixels (default 1.5). (default: `1.5`)
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:qqline(data, color, stroke_width) end
-
----Adds manual legend rows, like R's `legend(legend = labels, col = colors)`.
----
----Each label is paired with the color at the same position and drawn as a swatch row in
----the legend box. Once any manual row exists, it replaces the automatic legend built from
----labeled series. Calling again appends more rows. Unlike dm::legend(), colors are not
----recycled here: the vectors must match in length. Empty vectors add nothing.
----
----**Example**
----
----```cpp
----const auto up = dm::RGB{37, 99, 235};
----const auto down = dm::RGB{220, 38, 38};
----auto plt = dm::Plot();
----plt.points(dm::c(1.0, 2.0), dm::c(1.0, 2.0), up)
----   .points(dm::c(1.0, 2.0), dm::c(2.0, 1.0), down)
----   .legend({"rising", "falling"}, {up, down});
----std::print("{}\n", plt.legend_entries().size());  // 2
----```
----
----**References**
----
----- R `legend()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/legend.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If `labels` and `colors` differ in length.
----
----See also: `dm::legend() for the recycling`, `pipe-friendly layer.`
----@param labels string[] Row texts, in display order.
----@param colors datamunge.RGB[] Swatch colors, one per label.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:legend(labels, colors) end
-
----Draws `label` centered on the data point (`x`, `y`), like R's
----`text(x, y, labels = label)`.
----
----The text is centered both horizontally and vertically on the point, like R's default
----`adj`. The point counts toward the automatic axis ranges, but the text's extent does not,
----so long labels near the edge can overflow. Text layers never appear in the legend, and
----set_col() recolors them along with the data.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 2.0))
----               .text(2.0, 4.4, "peak", dm::RGB{220, 38, 38}, 16.0);
----std::print("{} {}\n", plt.series()[1].label, plt.series()[1].marker_size);  // peak 16
----```
----
----**References**
----
----- R `text()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/text.html
----
----See also: `pie()`, `legend()`
----@param x number Horizontal position, in data units.
----@param y number Vertical position, in data units.
----@param label string The text to draw (XML-escaped in SVG output).
----@param color? datamunge.RGB Text color (default near-black `{17, 24, 39}`).
----@param font_size? number Font size in pixels (default 14). (default: `14.0`)
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:text(x, y, label, color, font_size) end
-
----Draws the closed polygon through the vertices (x[i], y[i]), like R's
----`polygon(x, y, col = color)`.
----
----The last vertex joins the first automatically. Filled polygons (the default) are painted
----with `color` (plus a 1-pixel outline in SVG; the raster fill uses the even-odd rule);
----unfilled ones draw a 2-pixel outline only (R's default is unfilled). Translucent colors work well
----for shaded regions such as confidence bands. Vertices count toward the axis ranges.
----
----**Example**
----
----```cpp
----auto plt = dm::Plot()
----               .polygon({0.0, 1.0, 0.5}, {0.0, 0.0, 1.0}, dm::RGBA{37, 99, 235, 0.4})
----               .polygon({0.2, 0.8, 0.8, 0.2}, {0.1, 0.1, 0.4, 0.4}, dm::RGB{0, 0, 0}, false);
----std::print("{}\n", plt.series()[1].filled);  // false
----```
----
----**References**
----
----- R `polygon()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/polygon.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If the coordinates are empty or have different lengths.
----
----See also: `pie()`, `segments()`
----@param x number[] Vertex x coordinates, in order around the polygon.
----@param y number[] Vertex y coordinates, paired with `x`.
----@param color? datamunge.RGB Fill (and outline) color (default blue `{37, 99, 235}`).
----@param filled? boolean True (the default) fills; false draws the outline only. (default: `true`)
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:polygon(x, y, color, filled) end
-
----Draws a grid of coloured rectangles, one per value of `z`, like R's `image(x, y, z)`.
----
----Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
----beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
----scale from `z_min` to `z_max`; NaN cells are left empty. Each cell is added as a filled
----polygon, so the grid should have at most tens of thousands of cells.
----
----**Example**
----
----```cpp
----auto plt = dm::graphics::RPlot::create().image({0.0, 1.0}, {0.0, 1.0, 2.0}, {{1, 2, 3}, {4, 5, 6}});
----std::print("{}\n", plt.series().size());  // 6
----```
----
----**References**
----
----- R `image()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/image.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If the sizes do not match, x or y is not increasing, or the palette is empty.
----
----See also: `terrain_colors()`, `polygon()`
----@param x number[] Cell centres along x, increasing (at least 2).
----@param y number[] Cell centres along y, increasing (at least 2).
----@param z number[][] Values, z[i][j] at (x[i], y[j]); z.size() == x.size() and each row has y.size() entries.
----@param palette? datamunge.RGB[] Colours from low to high (default terrain_colors(12)). (default: `{}`)
----@param z_min? number Value mapped to the first colour; NaN (the default) uses the smallest z.
----@param z_max? number Value mapped to the last colour; NaN (the default) uses the largest z.
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:image(x, y, z, palette, z_min, z_max) end
-
----Draws one straight segment from (x0[i], y0[i]) to (x1[i], y1[i]) for each i, like
----R's `segments(x0, y0, x1, y1)`.
----
----All segments share `color` and `stroke_width` and form one Segment layer; their end
----points count toward the axis ranges. Useful for error bars, residual sticks, and
----dendrograms.
----
----**Example**
----
----```cpp
----const auto x = dm::c(1.0, 2.0, 3.0);
----const auto y = dm::c(2.0, 3.5, 3.0);
----auto plt = dm::Plot(x, y).segments(x, y - 0.5, x, y + 0.5);  // +/- 0.5 error bars
----std::print("{}\n", plt.series()[1].x.size());  // 6 (start, end, start, end, ...)
----```
----
----**References**
----
----- R `segments()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/segments.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If the four vectors differ in length or are empty.
----
----See also: `abline()`, `polygon()`
----@param x0 number[] Start x coordinates.
----@param y0 number[] Start y coordinates.
----@param x1 number[] End x coordinates.
----@param y1 number[] End y coordinates.
----@param color? datamunge.RGB Segment color (default opaque black).
----@param stroke_width? number Segment width in pixels (default 1). (default: `1.0`)
----@return datamunge.RPlot # This plot, for chaining.
-function datamunge.RPlot:segments(x0, y0, x1, y1, color, stroke_width) end
-
----Tiles independently built plots into one multi-panel figure, like R's
----`par(mfrow = c(rows, cols))` followed by one plot per panel.
----
----Create it with create(rows, cols), then add() up to rows * cols panels; they fill the grid
----row by row. Each panel is copied (and its SVG rendered) at add() time, so later changes to
----the original plot do not show and panels need not outlive the layout. Each cell is
----`width / cols` by `(height - band) / rows` pixels, where band is title_band_px when a
----figure title is set and 0 otherwise; every panel is scaled from its own canvas size into its
----cell. The figure background is white. Unused cells stay empty.
----
----**Example**
----
----```cpp
----const auto x = dm::seql(0.0, 6.0, 30);
----auto fig = dm::graphics::RLayout::create(1, 2)
----               .size(1200, 500)
----               .title("Two views")
----               .add(dm::Plot(x, dm::sin(x)).set_title("sin"))
----               .add(dm::Plot(x, dm::cos(x)).set_title("cos"));
----std::print("{} panels in {}x{}\n", fig.panel_count(), fig.rows(), fig.cols());
----// 2 panels in 1x2
----fig.save("two_views.svg");
----```
----
----**References**
----
----- R `par()` (`mfrow`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
----
----See also: `RPlot`, `RPlot::margins()`, `dm::Splom`
----@class datamunge.RLayout
----@overload fun(): datamunge.RLayout
-datamunge.RLayout = {}
-
----Height in pixels of the heading band reserved above the panels when a title is set.
----@type integer
-datamunge.RLayout.title_band_px = nil
-
----Smallest canvas side fit_panels() gives a panel; smaller cells get a larger canvas
----with the cell's aspect ratio, scaled down when drawn, so the margins still fit.
----@type integer
-datamunge.RLayout.min_panel_px = nil
-
----Creates an empty layout with `rows` by `cols` cells, like R's
----`par(mfrow = c(rows, cols))`.
----
----The figure starts at 960 by 640 pixels with no title.
----
----**Example**
----
----See RLayout.
----
----**References**
----
----- R `par()` (`mfrow`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If `rows` or `cols` is 0.
----
----See also: `add()`
----@param rows integer Number of panel rows; must be positive.
----@param cols integer Number of panel columns; must be positive.
----@return datamunge.RLayout # The empty layout.
-function datamunge.RLayout.create(rows, cols) end
-
----Copies `panel` into the next free cell, filling rows left to right, top to bottom.
----
----The panel's SVG is rendered immediately and stored with the copy, so rendering errors
----surface here and later edits to the original plot have no effect on the layout.
----
----**Example**
----
----```cpp
----auto fig = dm::graphics::RLayout::create(1, 1).add(dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)));
----try {
----  fig.add(dm::Plot(dm::c(1.0), dm::c(1.0)));
----} catch (const std::invalid_argument& e) {
----  std::print("{}\n", e.what());  // RLayout::add: layout is already full
----}
----```
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If all rows * cols cells are already filled.
----* `std::runtime_error`: If `panel` has no data series or its canvas is smaller than its margins.
----
----See also: `panel()`, `panel_count()`
----@param panel datamunge.Plot The plot to add; any RPlot (or other Plot) converts.
----@return datamunge.RLayout # This layout, for chaining.
-function datamunge.RLayout:add(panel) end
-
----Sets the size of the whole figure in pixels (default 960 by 640).
----
----Panels keep their own canvas sizes and are scaled into their cells, so text in a panel
----shrinks or grows with it; give panels a size close to their cell for readable labels.
----
----**Example**
----
----See RLayout.
----
----See also: `title()`
----@param width integer Figure width in pixels.
----@param height integer Figure height in pixels, including the title band.
----@return datamunge.RLayout # This layout, for chaining.
-function datamunge.RLayout:size(width, height) end
-
----Sets an optional figure-level heading drawn in a band above the panels, like R's
----`mtext(main, outer = TRUE)`; an empty string (the default) reserves no band.
----
----**Example**
----
----See RLayout.
----
----**References**
----
----- R `mtext()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/mtext.html
----
----See also: `title_text()`
----@param value string Heading text; the band is title_band_px pixels tall.
----@return datamunge.RLayout # This layout, for chaining.
-function datamunge.RLayout:title(value) end
-
----Returns the number of panel rows given to create().
----@return integer # Row count (at least 1).
-function datamunge.RLayout:rows() end
-
----Returns the number of panel columns given to create().
----@return integer # Column count (at least 1).
-function datamunge.RLayout:cols() end
-
----Returns the figure width in pixels.
----@return integer # Width set by size() (default 960).
-function datamunge.RLayout:width() end
-
----Returns the figure height in pixels.
----@return integer # Height set by size() (default 640).
-function datamunge.RLayout:height() end
-
----Returns how many panels have been added.
----@return integer # Panel count, at most rows() * cols().
-function datamunge.RLayout:panel_count() end
-
----Borrows the figure-level heading for the lifetime of this layout.
----@return string # The title; empty (the default) when none is drawn.
-function datamunge.RLayout:title_text() end
-
----Borrows the copy of the `index-th` added panel.
----
----**Example**
----
----```cpp
----auto fig = dm::graphics::RLayout::create(1, 2).add(dm::Plot(dm::c(1.0), dm::c(1.0)).set_title("A"));
----std::print("{}\n", fig.panel(0).title_text());  // A
----```
----
----**Errors** (raised as Lua errors)
----* `std::out_of_range`: If `index` is not below panel_count().
----@param index integer Zero-based panel index, in the order panels were added.
----@return datamunge.Plot # The stored copy, valid until the next add() or the layout's destruction.
-function datamunge.RLayout:panel(index) end
-
----Renders the multi-panel figure as a standalone SVG document and returns it as a string.
----
----Each panel becomes a nested `<svg>` scaled into its cell. A layout with no panels renders
----as an empty white figure. The layout is not modified.
----
----**Example**
----
----```cpp
----auto fig = dm::graphics::RLayout::create(2, 1).add(dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)));
----std::print("{}\n", fig.to_svg().starts_with("<?xml"));  // true
----```
----
----See also: `save()`
----@return string # The complete SVG text.
-function datamunge.RLayout:to_svg() end
-
----Saves the figure, choosing the format from the extension: `.svg` (or none) writes
----SVG, `.png` / `.pdf` write the same tiled raster the X11 viewer shows.
----
----The extension is case-sensitive and an existing file is overwritten. Raster panels are
----re-rendered from the stored copies and scaled into their cells.
----
----**Example**
----
----See RLayout.
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: For any other extension.
----* `std::runtime_error`: If the file cannot be written.
----
----See also: `save_svg()`, `to_svg()`, `show()`
----@param path string Destination file.
-function datamunge.RLayout:save(path) end
-
----Writes to_svg() to `path` regardless of its extension.
----
----**Errors** (raised as Lua errors)
----* `std::runtime_error`: If the file cannot be opened for writing.
----
----See also: `save()`
----@param path string Destination file; an existing file is overwritten.
-function datamunge.RLayout:save_svg(path) end
-
----Renders the tiled figure as PNG image bytes (the raster save() writes for `.png`).
----
----**Errors** (raised as Lua errors)
----* `std::runtime_error`: If a panel cannot be rendered.
----
----See also: `save_png()`, `to_svg()`
----@return integer[] # The complete PNG file contents.
-function datamunge.RLayout:to_png() end
-
----Renders the tiled figure as a one-page PDF holding the raster image.
----
----**Errors** (raised as Lua errors)
----* `std::runtime_error`: If a panel cannot be rendered.
----
----See also: `save_pdf()`, `to_png()`
----@return integer[] # The complete PDF file contents.
-function datamunge.RLayout:to_pdf() end
-
----Writes to_png() to `path` regardless of its extension.
----
----**Errors** (raised as Lua errors)
----* `std::runtime_error`: If the file cannot be written or a panel cannot be rendered.
----@param path string Destination file; an existing file is overwritten.
-function datamunge.RLayout:save_png(path) end
-
----Writes to_pdf() to `path` regardless of its extension.
----
----**Errors** (raised as Lua errors)
----* `std::runtime_error`: If the file cannot be written or a panel cannot be rendered.
----@param path string Destination file; an existing file is overwritten.
-function datamunge.RLayout:save_pdf(path) end
-
----Resizes every stored panel's canvas to its cell, so text keeps its pixel size
----instead of being scaled with the panel.
----
----Call it after size() and title() (the title band changes the cell height). Panels added
----later keep their own size until fit_panels() is called again. A cell whose shorter side is
----under min_panel_px gets a canvas scaled up to that side (same aspect ratio), so its text is
----drawn proportionally smaller instead of the margins overflowing the panel.
----
----**Example**
----
----```cpp
----auto fig = dm::graphics::RLayout::create(1, 2)
----               .add(dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)))
----               .add(dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)))
----               .size(1000, 400)
----               .fit_panels();
----std::print("{}x{}\n", fig.panel(0).width(), fig.panel(0).height());  // 500x400
----```
----
----See also: `size()`
----@return datamunge.RLayout # This layout, for chaining.
-function datamunge.RLayout:fit_panels() end
-
----Opens the tiled figure in the interactive X11 viewer; the toolbar zoom/pan buttons
----act on every panel's data bounds at once, keyboard zoom/pan scales the whole image.
----
----Blocks until the window is closed (q or Escape). Use save() in headless code.
----
----**Example**
----
----```cpp
----const auto x = dm::seql(0.0, 6.0, 30);
----dm::graphics::RLayout::create(1, 2)
----    .add(dm::Plot(x, dm::sin(x)))
----    .add(dm::Plot(x, dm::cos(x)))
----    .show("Trig");
----```
----
----**Errors** (raised as Lua errors)
----* `std::runtime_error`: If X11 support was not enabled at build time or no display is available.
----* `std::invalid_argument`: If no panel was added.
----
----See also: `save()`, `Plot::show()`
----@param title_hint? string Window title; empty (the default) uses title_text(). (default: `""`)
-function datamunge.RLayout:show(title_hint) end
-
----Same as show(); kept as an alias for older code.
----
----**Errors** (raised as Lua errors)
----* `std::runtime_error`: As for show().
----* `std::invalid_argument`: If no panel was added.
----
----See also: `show()`
----@param title_hint? string Window title; empty (the default) uses title_text(). (default: `""`)
-function datamunge.RLayout:view(title_hint) end
-
 ---Owned unrestricted scalar DTW result, preserving the original three-field layout.
 ---Distance is the unnormalized sum of absolute differences along the returned
 ---inclusive path. Default construction is an uncomputed placeholder. Copies own
@@ -5047,62 +6328,436 @@ datamunge.DTWComputation = {}
 ---@overload fun(): datamunge.DTWTrace
 datamunge.DTWTrace = {}
 
----A 2D k-d tree for nearest-neighbor / range queries over a fixed point set, built
----once (via a median-splitting, alternating-axis partition) at construction --
----doesn't support incremental insertion/removal after that.
+---Owned actual point or branch decision from the producing nearest traversal.
+---Visit.measure is point distance; FarPlane.measure is absolute split-coordinate
+---difference. Only FarPlane has a meaningful child index/explore_far flag.
+---best indices use size_t max before any candidate; best distance initially infinity.
+---
+---**Example**
+---
+---```cpp
+---const auto t=dm::geometry::KDTree2D({{0,0}}).nearest_trace({1,0});
+---std::print("{} {}\n",t.probes[0].original_index,t.probes[0].best_index_after); // 0 0
+---```
+---
+---See also: `KDNearestTrace`
+---@class datamunge.KDNearestProbe
+---@field action datamunge.KDProbeAction Actual operation kind.
+---@field original_index integer Current node's original input identity.
+---@field child_index integer Actual far-child input identity, size_t max on Visit.
+---@field axis integer Actual split axis0:x,1:y.
+---@field best_index_before integer
+---@field best_index_after integer Actual incumbent id after operation.
+---@field explore_far boolean Actual nonnull far-child traversal decision, false on Visit.
+---@overload fun(): datamunge.KDNearestProbe
+datamunge.KDNearestProbe = {}
+
+---Selected actual nearest-query work, not input copying, comparisons or elapsed time.
+---One point-distance computation per visited node; plane tests only for nonnull
+---far children. Pruned subtrees need not contain only one point.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::KDTree2D({{0,0}}).nearest_trace({1,0}).work.visited_nodes); // 1
+---```
+---
+---See also: `KDNearestTrace`
+---@class datamunge.KDSearchWork
+---@field visited_nodes integer Actual entered nodes/point-distance computations.
+---@field plane_tests integer Actual nonnull far-child lower-bound decisions.
+---@field pruned_subtrees integer Actual nonnull far children excluded by plane bound.
+---@overload fun(): datamunge.KDSearchWork
+datamunge.KDSearchWork = {}
+
+---Owned original points, actual answer and chronological nearest-query operations.
+---Trace copies original points in input order and captures actual visits/far
+---decisions, without replay. Adds O(n+records) copy/storage beyond query work;
+---no tree/input references survive. Long-double distances are rounded metrics,
+---not exact-real nearest oracles for arbitrarily close inputs.
+---
+---**Example**
+---
+---```cpp
+---const auto t=dm::geometry::KDTree2D({{0,0},{3,4}}).nearest_trace({1,0});
+---std::print("{} {}\n",t.original_index,t.distance); // 0 1
+---```
+---
+---See also: `KDTree2D::nearest_trace()`
+---@class datamunge.KDNearestTrace
+---@field query datamunge.Point2D Owned finite query.
+---@field point datamunge.Point2D Owned actual selected stored point.
+---@field original_index integer Actual selected original identity, including duplicate points.
+---@field points datamunge.Point2D[] Owned complete original points, input order.
+---@field work datamunge.KDSearchWork Actual selected query work, excluding copies/validation.
+---@field probes datamunge.KDNearestProbe[] Actual chronological point/plane decisions.
+---@overload fun(): datamunge.KDNearestTrace
+datamunge.KDNearestTrace = {}
+
+---Own a balanced alternating-axis median tree for planar nearest/k/radius queries.
+---Finite points required. Stable deterministic build ties use other coordinate,
+---then original input index; each node retains original identity. Nearest and
+---k-nearest equal computed distances prefer earliest input index, including
+---duplicates. Distances use widened coordinate subtraction and hypot, avoiding
+---the old double square overflow/underflow; they remain rounded machine values.
+---Construction expected O(n log(n+1)) work/O(n) owned storage; tree height O(log n).
+---Queries can visit every node: no universal average O(log n) guarantee without
+---distribution assumptions. No insertion/removal. Const queries use local state
+---and share no mutable state; original caller data are not retained.
+---
+---**Example**
+---
+---```cpp
+---const dm::geometry::KDTree2D tree({{0,0},{3,4}});
+---std::print("{}\n",tree.nearest({1,0}).x); // 0
+---```
+---
+---**References**
+---
+---- Bentley(1975), Multidimensional binary search trees used for associative searching, https://doi.org/10.1145/361002.361007.
+---
+---See also: `nearest_trace()`, `k_nearest()`, `points_in_radius()`
 ---@class datamunge.KDTree2D
----@overload fun(points: datamunge.Point2D[]): datamunge.KDTree2D
+---@overload fun(points: datamunge.Point2D[], max_points?: integer): datamunge.KDTree2D
 datamunge.KDTree2D = {}
 
----C++ `datamunge::geometry::KDTree2D::empty`
----@return boolean
+---Report whether the original point set is empty.
+---@return boolean # True exactly for zero stored points.
 function datamunge.KDTree2D:empty() end
 
----C++ `datamunge::geometry::KDTree2D::size`
----@return integer
+---Count stored points, including distinct identities at equal coordinates.
+---@return integer # Original owned point count.
 function datamunge.KDTree2D:size() end
 
----The closest point to `query`. Throws std::logic_error if the tree is empty.
----@param query datamunge.Point2D
----@return datamunge.Point2D
+---Return a nearest stored point under widened rounded hypot distance.
+---Equal computed distances prefer the earliest original input. O(n) worst
+---visited work/O(log n) recursion storage; no allocation/history/input copying.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::KDTree2D({{0,0},{2,0}}).nearest({1,0}).x); // 0
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On nonfinite query, even for an empty tree.
+---* `std::logic_error`: On empty tree.
+---* `std::overflow_error`: If widened distance is nonfinite on this platform.
+---
+---See also: `nearest_trace()`
+---@param query datamunge.Point2D Borrowed finite query, unchanged.
+---@return datamunge.Point2D # Owned selected original coordinate, not a reference.
 function datamunge.KDTree2D:nearest(query) end
 
----The `k` closest points to `query`, nearest first. Returns fewer than `k`
----points if the tree itself has fewer than `k`.
----@param query datamunge.Point2D
----@param k integer
----@return datamunge.Point2D[]
+---Return up to k closest coordinates, ordered by widened distance then original id.
+---Duplicate coordinates retain multiplicity. k=0/empty returns empty after finite
+---query validation. O(n log(min(k,n)+1)) worst work, O(k+log n) working storage.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::KDTree2D({{0,0},{2,0}}).k_nearest({1,0},5).size()); // 2
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On nonfinite query.
+---* `std::overflow_error`: On nonfinite widened distance.
+---* `std::bad_alloc`: On heap/result allocation failure.
+---
+---See also: `nearest()`, `points_in_radius()`
+---@param query datamunge.Point2D Borrowed finite query.
+---@param k integer Requested result count, clamped to tree size before heap use.
+---@return datamunge.Point2D[] # Owned nearest-first coordinates, possibly fewer than k.
 function datamunge.KDTree2D:k_nearest(query, k) end
 
----All points within `radius` (inclusive) of `query`, in no particular order.
----@param query datamunge.Point2D
----@param radius number
----@return datamunge.Point2D[]
+---Return all stored coordinates with widened distance<=radius, in tree traversal order.
+---Inclusive boundary, duplicate multiplicity. Negative/NaN radius rejects;
+---positive infinity includes every point without requiring a finite norm.
+---O(n) worst work, O(log n) recursion plus O(results) owned output.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::KDTree2D({{0,0},{2,0}}).points_in_radius({1,0},1).size()); // 2
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On nonfinite query or negative/NaN radius.
+---* `std::overflow_error`: On nonfinite widened distance for a finite-radius query.
+---* `std::bad_alloc`: On result allocation failure.
+---
+---See also: `k_nearest()`
+---@param query datamunge.Point2D Borrowed finite query, validated even for empty tree.
+---@param radius number Nonnegative radius in coordinate units, positive infinity allowed.
+---@return datamunge.Point2D[] # Owned matching coordinates, no guaranteed distance sorting.
 function datamunge.KDTree2D:points_in_radius(query, radius) end
 
----C++ class `datamunge::geometry::Circle`
+---Own the original cloud and record actual nearest traversal operations once.
+---Same answer/arithmetic/ties as nearest(). Complete point copies add O(n);
+---each point/plane record is admitted before its distance/decision. Default
+---million-record cap, zero off; excludes vector capacity/byte/RAM overhead.
+---Failed call exposes no partial trace and never mutates the tree.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::KDTree2D({{0,0}}).nearest_trace({1,0}).work.visited_nodes); // 1
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: On nonfinite query.
+---* `std::logic_error`: On empty tree.
+---* `std::length_error`: On enabled history ceiling/container/work overflow.
+---* `std::overflow_error`: On nonfinite widened distance.
+---* `std::bad_alloc`: On capture allocation failure.
+---
+---See also: `KDNearestProbe`
+---@param query datamunge.Point2D Borrowed finite query.
+---@param max_entries? integer Actual point/plane record ceiling, default million, zero off. (default: `1000000`)
+---@return datamunge.KDNearestTrace # Owned original cloud, actual nearest answer/work/chronology.
+function datamunge.KDTree2D:nearest_trace(query, max_entries) end
+
+---Owned planar center and nonnegative radius in coordinate units.
+---Storage alone does not validate geometry; checked producers require finiteness.
+---
+---**Example**
+---
+---```cpp
+---auto c=dm::geometry::min_enclosing_circle({{0,0},{2,0}});
+---std::print("{} {}\n",c.center.x,c.radius); // 1 1
+---```
+---
+---See also: `min_enclosing_circle()`
 ---@class datamunge.Circle
----@field center datamunge.Point2D
----@field radius number
+---@field center datamunge.Point2D Owned circle center.
+---@field radius number Nonnegative radius for valid native results.
 ---@overload fun(): datamunge.Circle
 datamunge.Circle = {}
 
----C++ class `datamunge::geometry::DiameterResult`
+---Actual containment test and optional immediate boundary rebuild.
+---Depth0 tests the next outer point,1 tests a preceding point under one fixed
+---boundary point,2 tests under two. A failed test immediately rebuilds from
+---one/two/three points respectively. Later nested events can rebuild again.
+---
+---**Example**
+---
+---```cpp
+---auto t=dm::geometry::min_enclosing_circle_trace({{0,0},{2,0}});
+---std::print("{}\n",t.events.size()); // 2
+---```
+---
+---See also: `EnclosingCircleTrace`
+---@class datamunge.EnclosingCircleEvent
+---@field depth integer Actual nested-loop depth,0 through2.
+---@field input_index integer Original identity of the tested point.
+---@field contained boolean Actual tolerance-aware containment result.
+---@field before datamunge.Circle Actual circle before this test.
+---@field after datamunge.Circle Circle immediately after this test/rebuild.
+---@overload fun(): datamunge.EnclosingCircleEvent
+datamunge.EnclosingCircleEvent = {}
+
+---Owned original/order data and actual seeded incremental history.
+---Capture units count original points, shuffled point copies, permutation IDs
+---and event records. Scalar final/initial circle fields are not additional units.
+---
+---**Example**
+---
+---```cpp
+---auto t=dm::geometry::min_enclosing_circle_trace({{0,0},{2,0}});
+---std::print("{}\n",t.result.radius); // 1
+---```
+---
+---See also: `min_enclosing_circle_trace()`
+---@class datamunge.EnclosingCircleTrace
+---@field input datamunge.Point2D[] Owned original finite coordinates.
+---@field shuffled datamunge.Point2D[] Actual MT19937-64 seed42 processing order.
+---@field permutation integer[] Original identity at every shuffled position.
+---@field initial datamunge.Circle Singleton circle at the first shuffled point.
+---@field result datamunge.Circle Actual final tolerance-aware enclosing circle.
+---@field events datamunge.EnclosingCircleEvent[] Actual tests and immediate rebuilds.
+---@field captured_entries integer Actual admitted capture units.
+---@overload fun(): datamunge.EnclosingCircleTrace
+datamunge.EnclosingCircleTrace = {}
+
+---Tolerance-aware distances and containment diagnostics for a supplied circle.
+---Residual is hypot(point-center)-radius. A point passes when residual is at
+---most1e-9*max(1,radius). Counts describe tolerance, not exact support identities.
+---
+---**Example**
+---
+---```cpp
+---auto a=dm::geometry::enclosing_circle_check({{1,0},1},{{0,0},{2,0}});
+---std::print("{} {}\n",a.outside,a.near_boundary); // 0 2
+---```
+---
+---See also: `enclosing_circle_check()`
+---@class datamunge.EnclosingCircleCheck
+---@field residuals number[] Owned signed radial residuals, original input order.
+---@field outside integer Residuals greater than the same containment tolerance.
+---@field near_boundary integer
+---@overload fun(): datamunge.EnclosingCircleCheck
+datamunge.EnclosingCircleCheck = {}
+
+---Owned actual exact predicates and optional approximate unique point.
+---
+---**Example**
+---
+---```cpp
+---const dm::geometry::SegmentIntersectionRun value{};
+---std::print("{}\n",value.orientation_tests); // 0
+---```
+---@class datamunge.SegmentIntersectionRun
+---@field contact datamunge.SegmentContact
+---@field orientations integer[] Actual exact signs for p-q-r, p-q-s, r-s-p, r-s-q.
+---@field orientation_tests integer Actual sign calls, exactly four.
+---@field bounding_tests integer Actual closed bounding-box checks for zero-orientation candidates.
+---@field first datamunge.Point2D Point or lexicographically lower overlap endpoint; zero sentinel for None/unconstructed proper contact.
+---@field second datamunge.Point2D Same unique point or lexicographically upper overlap endpoint.
+---@field point_constructed boolean Actual point/overlap coordinates populated.
+---@overload fun(): datamunge.SegmentIntersectionRun
+datamunge.SegmentIntersectionRun = {}
+
+---Actual candidate-ear decision at one stage of the remaining ring.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::triangulate_polygon_trace({{0,0},{2,0},{2,2},{0,2}}).candidates[0].clipped); // true
+---```
+---@class datamunge.PolygonEarCandidate
+---@field ring_size integer Remaining vertices before this candidate.
+---@field triangle datamunge.Triangle Original previous/current/next vertex ids.
+---@field orientation integer Exact local orientation in normalized CCW ring.
+---@field containment_tests integer Actual other-vertex containment queries before the first blocker.
+---@field has_blocker boolean True when another remaining vertex lies on or inside the candidate triangle.
+---@field blocker integer First actual blocking original id, meaningful only when has_blocker.
+---@field clipped boolean True when this actual candidate is removed and emitted.
+---@overload fun(): datamunge.PolygonEarCandidate
+datamunge.PolygonEarCandidate = {}
+
+---One actual emitted ear and its resulting remaining original ids.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::triangulate_polygon_trace({{0,0},{2,0},{2,2},{0,2}}).clips[0].remaining.size()); // 3
+---```
+---@class datamunge.PolygonEarClip
+---@field triangle datamunge.Triangle Actual emitted original-index triangle.
+---@field remaining integer[] Actual ring after erasing that ear's center vertex.
+---@overload fun(): datamunge.PolygonEarClip
+datamunge.PolygonEarClip = {}
+
+---Predicate-work and retained-history policies, independently disabled by zero.
+---
+---**Example**
+---
+---```cpp
+---const dm::geometry::PolygonTriangulationOptions o;std::print("{}\n",o.max_predicates); // 1000000
+---```
+---@class datamunge.PolygonTriangulationOptions
+---@field max_predicates integer
+---@field max_trace_entries integer
+---@overload fun(): datamunge.PolygonTriangulationOptions
+datamunge.PolygonTriangulationOptions = {}
+
+---Owned triangulation and selected actual predicate/candidate counts.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::triangulate_polygon_run({{0,0},{2,0},{2,2},{0,2}}).triangles.size()); // 2
+---```
+---@class datamunge.PolygonTriangulationRun
+---@field triangles datamunge.Triangle[] Original vertex ids; n-2 nondegenerate triangles for valid n>=3.
+---@field reversed boolean True if an n>3 clockwise ring was actually reversed.
+---@field orientations integer Actual exact orientation calls, including input validation.
+---@field candidates integer Actual candidate centers inspected during clipping.
+---@field containment_tests integer Actual other-point closed-triangle queries.
+---@overload fun(): datamunge.PolygonTriangulationRun
+datamunge.PolygonTriangulationRun = {}
+
+---Owned actual ear decisions and post-erasure ring histories.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::triangulate_polygon_trace({{0,0},{2,0},{2,2},{0,2}}).initial_ring.size()); // 4
+---```
+---@class datamunge.PolygonTriangulationTrace
+---@field run datamunge.PolygonTriangulationRun Output and counts from the producing run.
+---@field initial_ring integer[] Actual initial original-index ring after optional reversal.
+---@field candidates datamunge.PolygonEarCandidate[] Actual tests, including rejected reflex/blocked vertices.
+---@field clips datamunge.PolygonEarClip[] Actual emitted ears and post-erasure rings; final triangle is in run.triangles.
+---@overload fun(): datamunge.PolygonTriangulationTrace
+datamunge.PolygonTriangulationTrace = {}
+
+---Owned actual farthest endpoints and finite Euclidean separation.
+---
+---**Example**
+---
+---```cpp
+---const dm::geometry::DiameterResult value{};
+---std::print("{}\n",value.distance); // 0
+---```
 ---@class datamunge.DiameterResult
----@field a datamunge.Point2D
----@field b datamunge.Point2D
----@field distance number
+---@field a datamunge.Point2D First actual canonical hull endpoint.
+---@field b datamunge.Point2D Second actual canonical hull endpoint.
+---@field distance number Finite Euclidean separation in coordinate units.
 ---@overload fun(): datamunge.DiameterResult
 datamunge.DiameterResult = {}
 
----C++ class `datamunge::geometry::MinimumBoundingRectangle`
----@class datamunge.MinimumBoundingRectangle
----@field corners datamunge.Point2D[] The four corners, in order (so consecutive corners are adjacent, matching this module's polygon convention elsewhere).
----@field width number
----@field height number
----@field area number
----@overload fun(): datamunge.MinimumBoundingRectangle
-datamunge.MinimumBoundingRectangle = {}
+---Complete input, actual-event and retained-event policies; zero disables a cap.
+---
+---**Example**
+---
+---```cpp
+---const dm::geometry::DiameterOptions value{};
+---std::print("{}\n",value.max_points); // 1000000
+---```
+---@class datamunge.DiameterOptions
+---@field max_points integer Complete original point count.
+---@field max_events integer Actual area comparisons plus farthest-pair tests.
+---@field max_trace_entries integer Actual retained area/pair events.
+---@overload fun(): datamunge.DiameterOptions
+datamunge.DiameterOptions = {}
+
+---One actual support-pointer decision or farthest-pair test.
+---
+---**Example**
+---
+---```cpp
+---const dm::geometry::CaliperEvent value{};
+---std::print("{}\n",value.area_sign); // 0
+---```
+---@class datamunge.CaliperEvent
+---@field kind datamunge.CaliperEventKind Actual producing branch.
+---@field first integer Edge start for area tests, first candidate endpoint for pair tests.
+---@field second integer Current antipode or second actual candidate endpoint.
+---@field next integer Next proposed antipode; zero outside area tests.
+---@field area_sign integer Exact sign of next minus current baseline area; zero for pair tests.
+---@field distance number Actual tested pair distance; zero outside pair tests.
+---@field improved boolean Whether this actual candidate became the strictly larger best distance.
+---@overload fun(): datamunge.CaliperEvent
+datamunge.CaliperEvent = {}
+
+---Owned actual hull/diameter and selected rotating-pointer work.
+---
+---**Example**
+---
+---```cpp
+---const dm::geometry::DiameterRun value{};
+---std::print("{}\n",value.pointer_advances); // 0
+---```
+---@class datamunge.DiameterRun
+---@field result datamunge.DiameterResult Actual winning pair, first encountered wins equal represented distances.
+---@field hull datamunge.Point2D[] Owned canonical CCW hull used by this execution.
+---@field area_tests integer Actual exact baseline-area comparisons.
+---@field pair_tests integer Actual widened Euclidean candidate tests.
+---@field pointer_advances integer Actual committed forward antipode changes.
+---@field events datamunge.CaliperEvent[] Actual optional chronological support/pair events.
+---@overload fun(): datamunge.DiameterRun
+datamunge.DiameterRun = {}
 
 ---C++ class `datamunge::geometry::VoronoiDiagram`
 ---@class datamunge.VoronoiDiagram
@@ -5249,14 +6904,20 @@ function datamunge.LinalgMatrix:values() end
 ---@return string # Shape, storage information and at most ten rows/eight columns.
 function datamunge.LinalgMatrix:text() end
 
----Right-hand side of a first-order ODE system dy/dt = f(t, y): R x R^n -> R^n.
----Director-enabled only in the Python binding, matching datamunge::filter::VectorFunction
----(the closest existing precedent -- a vector<double>-returning pure-virtual director):
----every other SWIG backend either has no director support at all, or -- confirmed by a
----real compile failure while wiring this class up in R -- cannot generate a working
----director wrapper for a virtual method that returns std::vector<double>. Every other
----binding can only use ODESolver::solve_builtin()'s fixed set of named systems, since a
----live user-supplied RHS requires exactly that subclassing.
+---Caller-defined derivative callback dy/dt=f(t,y), without retained solver-owned references.
+---The solver requires finite matching-dimensional returns and guards stages/call
+---budgets before invoking it. User callback exceptions/effects propagate and are
+---not rolled back. Thread safety belongs to the callback implementation.
+---Configured SWIG director support is backend-specific; named builtin systems
+---remain available independently of subclassing support. No all-binding claim.
+---
+---**Example**
+---
+---```cpp
+---struct F:dm::ode::RHS{std::vector<double>evaluate(double,const std::vector<double>&y)override{return {-y[0]};}};F f;std::print("{}\n",f.evaluate(0,{1})[0]); // -1
+---```
+---
+---See also: `ODESolver`
 ---
 ---Subclass it in Lua with `RHS:extend{...}`: methods of the subclass override the C++ virtual methods.
 ---@class datamunge.RHS
@@ -5274,91 +6935,489 @@ datamunge.RHS = {}
 ---@return table
 function datamunge.RHS:extend(methods) end
 
----C++ `datamunge::ode::RHS::evaluate`
----@param t number
----@param y number[]
----@return number[]
+---Evaluate a complete derivative vector at one actual time/state.
+---
+---**Example**
+---
+---```cpp
+---struct F:dm::ode::RHS{std::vector<double>evaluate(double,const std::vector<double>&y)override{return {-y[0]};}};F f;std::print("{}\n",f.evaluate(0,{2})[0]); // -2
+---```
+---
+---See also: `ODESolver::solve()`
+---@param t number Actual finite stage time supplied by solver.
+---@param y number[] Actual finite fixed-dimensional stage,borrowed only for this call.
+---@return number[] # Owned finite derivative vector with the same dimension as y.
 function datamunge.RHS:evaluate(t, y) end
 
----C++ class `datamunge::ode::ODEOptions`
+---Original-order numerical controls for all native forward methods.
+---
+---**Example**
+---
+---```cpp
+---dm::ode::ODEOptions o;std::print("{}\n",o.step_size); // 0.01
+---```
+---
+---See also: `ODESolver`
 ---@class datamunge.ODEOptions
----@field method datamunge.StepMethod
----@field multistep_order integer Order (2-4) for AdamsBashforth/AdamsMoulton; ignored by every other method.
----@field step_size number Fixed step size for every method except RK45, where it is only the *initial* step (subsequent steps are chosen adaptively).
----@field abs_tol number RK45-only: local error tolerances driving adaptive step-size control.
+---@field method datamunge.StepMethod Original selected known method.
+---@field multistep_order integer Adams order clamped to2..4, ignored by one-step methods.
+---@field step_size number Finite positive fixed step or initial RK45 trial step.
+---@field abs_tol number
 ---@field rel_tol number
----@field max_step number RK45-only: hard cap on step size; 0 means unbounded (capped only by t_end - t_start).
+---@field max_step number
 ---@overload fun(): datamunge.ODEOptions
 datamunge.ODEOptions = {}
 
----One numerically integrated trajectory: t[i] paired with y[i] (the full state vector
----at that time), in increasing-time order, always including both endpoints. `t` and `y`
----are public fields for direct C++ use, but are not exposed to language bindings (a
----container-typed struct *field getter* -- even a plain vector<double>, not just a
----nested vector<vector<double>> -- hits a swig-jse R-backend codegen bug that a
----same-shaped plain *method* return does not) -- time_at()/state_at()/size() are the
----cross-language-safe way to read it.
+---Optional actual work, retained solution and trace policies, all0values disable their quota.
+---
+---**Example**
+---
+---```cpp
+---dm::ode::ODEExecutionLimits l;std::print("{}\n",l.max_attempts); // 1000000
+---```
+---
+---See also: `ODESolver`
+---@class datamunge.ODEExecutionLimits
+---@field max_attempts integer
+---@field max_evaluations integer
+---@field max_solution_entries integer
+---@field max_trace_entries integer
+---@overload fun(): datamunge.ODEExecutionLimits
+datamunge.ODEExecutionLimits = {}
+
+---Owned actual forward trajectory including initial and exact requested final time.
+---Public vectors are mutable by C++ callers; accessors retain the original
+---cross-language-friendly shape without promising every binding installation.
+---
+---**Example**
+---
+---```cpp
+---dm::ode::ODESolution s;std::print("{}\n",s.size()); // 0
+---```
+---
+---See also: `ODESolver`
 ---@class datamunge.ODESolution
----@field steps_taken integer
+---@field steps_taken integer Actual accepted complete updates, excluding rejected RK45 trials.
 ---@field function_evaluations integer
 ---@overload fun(): datamunge.ODESolution
 datamunge.ODESolution = {}
 
----C++ `datamunge::ode::ODESolution::size`
----@return integer
+---Read actual retained time/state sample count.
+---
+---**Example**
+---
+---```cpp
+---dm::ode::ODESolution s;std::print("{}\n",s.size()); // 0
+---```
+---
+---See also: `time_at()`, `state_at()`
+---@return integer # t.size(), without mutation.
 function datamunge.ODESolution:size() end
 
----C++ `datamunge::ode::ODESolution::time_at`
----@param index integer
----@return number
+---Copy one actual retained sample time, checking its index.
+---
+---**Example**
+---
+---```cpp
+---dm::ode::ODESolution s;s.t={0};std::print("{}\n",s.time_at(0)); // 0
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::out_of_range`: If index is outside t.
+---
+---See also: `state_at()`
+---@param index integer Original retained sample position.
+---@return number # Actual time value, without mutation.
 function datamunge.ODESolution:time_at(index) end
 
----The full state vector at t[index].
----@param index integer
----@return number[]
+---Borrow one actual retained full state, checking its index.
+---
+---**Example**
+---
+---```cpp
+---dm::ode::ODESolution s;s.y={{1}};std::print("{}\n",s.state_at(0)); // [1]
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::out_of_range`: If index is outside y.
+---
+---See also: `time_at()`
+---@param index integer Original retained sample position.
+---@return number[] # Read-only state reference, valid until this solution is mutated/destroyed.
 function datamunge.ODESolution:state_at(index) end
 
----Numerically integrates dy/dt = f(t, y) forward from t_start to t_end (t_end must be
----greater than t_start; this project's "basic" ODE support does not handle backward
----integration) given an initial state y0, via one of: explicit Euler, the explicit
----midpoint rule (RK2), classical Runge-Kutta (RK4), adaptive Dormand-Prince
----Runge-Kutta 4(5) (RK45), explicit Adams-Bashforth (order 2-4), or
----Adams-Bashforth-Moulton predictor-corrector (order 2-4 -- the "implicit" linear
----multistep option; this project uses a PECE predictor-corrector rather than a full
----Newton-iteration implicit solve, avoiding the need for a Jacobian). Every multistep
----method self-starts using classical RK4 for its first few steps.
+---Actual finite RHS input state/time and returned derivative, copied from the executing callback.
+---
+---**Example**
+---
+---```cpp
+---dm::ode::ODEEvaluation e;std::print("{}\n",e.time); // 0
+---```
+---
+---See also: `ODESolver`
+---@class datamunge.ODEEvaluation
+---@field time number Actual finite callback evaluation time.
+---@field state number[] Owned actual finite input state.
+---@field derivative number[] Owned actual returned finite matching-dimensional derivative.
+---@overload fun(): datamunge.ODEEvaluation
+datamunge.ODEEvaluation = {}
+
+---Actual step proposal, acceptance and callback range, not a replay.
+---
+---**Example**
+---
+---```cpp
+---dm::ode::ODEAttempt a;std::print("{}\n",a.accepted); // false
+---```
+---
+---See also: `ODESolver`
+---@class datamunge.ODEAttempt
+---@field kind datamunge.ODEAttemptKind Actual kernel used for this trial.
+---@field time_before number Actual accepted time before the attempt.
+---@field step number Actual finite positive selected step.
+---@field before number[] Owned actual unchanged old state.
+---@field proposed number[] Owned actual finite proposed new state, including rejected RK45 proposals.
+---@field time_after number Actual committed time when accepted, old time when rejected.
+---@field error_norm number
+---@field error_widened boolean Actual widened error normalization fallback.
+---@field accepted boolean
+---@field evaluation_begin integer Inclusive actual callback index before the attempt.
+---@field evaluation_end integer
+---@overload fun(): datamunge.ODEAttempt
+datamunge.ODEAttempt = {}
+
+---Owned original controls/state and actual callback/attempt/accepted-solution histories.
+---
+---**Example**
+---
+---```cpp
+---dm::ode::ODETrace t;std::print("{}\n",t.evaluations.size()); // 0
+---```
+---
+---See also: `ODESolver`
+---@class datamunge.ODETrace
+---@field options datamunge.ODEOptions Original numerical controls.
+---@field limits datamunge.ODEExecutionLimits Original selected policies, excluded from logical scalar quota.
+---@field initial_state number[] Owned original finite initial state.
+---@field start number Original finite start time.
+---@field end_ number Original finite strictly later end time.
+---@field solution datamunge.ODESolution Actual complete accepted trajectory.
+---@field evaluations datamunge.ODEEvaluation[] Every actual successful finite callback, including rejected trials/history initialization.
+---@field attempts datamunge.ODEAttempt[] Every actual fixed/startup/Adams/adaptive proposal and decision.
+---@field captured_entries integer
+---@overload fun(): datamunge.ODETrace
+datamunge.ODETrace = {}
+
+---Owned-options forward solver with canonical one-step/adaptive/PECE paths.
+---Different solver objects own their options; concurrency also depends on the
+---caller's RHS thread safety. Methods use local work buffers and no global state.
+---
+---**Example**
+---
+---```cpp
+---dm::ode::ODESolver s;auto r=s.solve_builtin("exponential_decay",{1.},{1.},0.,.01);std::print("{}\n",r.t.back()); // 0.01
+---```
+---
+---**References**
+---
+---- NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.
+---- J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.
+---
+---See also: `RHS`, `ODETrace`
 ---@class datamunge.ODESolver
 ---@overload fun(options?: datamunge.ODEOptions): datamunge.ODESolver
 datamunge.ODESolver = {}
 
----C++ `datamunge::ode::ODESolver::solve`
----@param rhs datamunge.RHS
----@param y0 number[]
----@param t_start number
----@param t_end number
----@return datamunge.ODESolution
+---Integrate one complete checked forward initial-value problem.
+---Complete finite nonempty y0 and finite forward span t_end>t_start with
+---representable difference are checked before callbacks. Known method, finite
+---positive step/abs_tol, finite rel_tol>=0 and max_step>=0 are validated, including
+---inactive numeric controls. Each callback receives a finite fixed-dimensional
+---stage and must return finite matching dimension; exceptions propagate.
+---Steps must advance representable time; tiny/nonadvancing steps throw rather
+---than loop. No absolute1e-14 endpoint skip; successful output reaches t_end.
+---Adams uses original RK4 startup and clamped order2..4; a shortened final step
+---uses RK4 instead of applying constant-grid coefficients to unequal spacing.
+---RK45 does not reuse FSAL and accepts only scaled error<=1, not a tiny-step bypass.
+---Local error control is not a certified global error, stability or energy bound.
+---State/control/input references are not retained. Callback effects before a
+---later error/quota failure persist; no partial solution/trace is returned.
+---Default work policies:1000000 attempts,7000000 RHS calls,1000000 retained
+---solution scalar entries; limits overloads allow0 to disable each policy.
+---
+---**Example**
+---
+---```cpp
+---struct F:dm::ode::RHS{std::vector<double>evaluate(double,const std::vector<double>&y)override{return {-y[0]};}};F f;dm::ode::ODESolver s({dm::ode::StepMethod::Euler,4,.25});std::print("{}\n",s.solve(f,{1.},0.,.25).y.back()[0]); // 0.75
+---```
+---
+---**References**
+---
+---- NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.
+---- J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If complete controls/state/builtin or callback dimension fails.
+---* `std::length_error`: If complete/actual count geometry or selected policies fail.
+---* `std::overflow_error`: If a stage/derivative/proposal or advancing time is not representable.
+---* `std::bad_alloc`: If owned storage allocation fails.
+---
+---See also: `ODEAttempt`, `ODEEvaluation`
+---@param rhs datamunge.RHS Live derivative callback, finite matching-dimensional outputs required.
+---@param y0 number[] Original finite nonempty fixed-dimensional state.
+---@param t_start number Original finite initial time.
+---@param t_end number Original finite strictly later terminal time.
+---@return datamunge.ODESolution # Owned actual ODESolution, including both requested endpoint times on success.
 function datamunge.ODESolver:solve(rhs, y0, t_start, t_end) end
 
----Same as solve(), but the RHS is one of a fixed set of named systems instead of a
----live user-supplied one -- the only way every language binding (not just the ones
----with SWIG director support) can use this solver. `params` is interpreted
----positionally per system (missing entries fall back to the defaults below):
----- "exponential_decay": dy/dt = -k y.                     params = {k=1}, y0 size 1.
----- "logistic_growth":   dy/dt = r y (1 - y/K).            params = {r=1, K=1}, y0 size 1.
----- "harmonic_oscillator": (x,v), dx/dt=v, dv/dt=-omega^2 x. params = {omega=1}, y0 size 2.
----- "van_der_pol":       (x,v), dx/dt=v, dv/dt=mu(1-x^2)v-x. params = {mu=1}, y0 size 2.
----- "lorenz": (x,y,z), the classic chaotic system.         params = {sigma=10, rho=28, beta=8/3}, y0 size 3.
----  Throws std::invalid_argument for an unknown system name.
----@param system string
----@param params number[]
----@param y0 number[]
----@param t_start number
----@param t_end number
----@return datamunge.ODESolution
+---Integrate one complete checked forward initial-value problem.
+---Complete finite nonempty y0 and finite forward span t_end>t_start with
+---representable difference are checked before callbacks. Known method, finite
+---positive step/abs_tol, finite rel_tol>=0 and max_step>=0 are validated, including
+---inactive numeric controls. Each callback receives a finite fixed-dimensional
+---stage and must return finite matching dimension; exceptions propagate.
+---Steps must advance representable time; tiny/nonadvancing steps throw rather
+---than loop. No absolute1e-14 endpoint skip; successful output reaches t_end.
+---Adams uses original RK4 startup and clamped order2..4; a shortened final step
+---uses RK4 instead of applying constant-grid coefficients to unequal spacing.
+---RK45 does not reuse FSAL and accepts only scaled error<=1, not a tiny-step bypass.
+---Local error control is not a certified global error, stability or energy bound.
+---State/control/input references are not retained. Callback effects before a
+---later error/quota failure persist; no partial solution/trace is returned.
+---Default work policies:1000000 attempts,7000000 RHS calls,1000000 retained
+---solution scalar entries; limits overloads allow0 to disable each policy.
+---
+---**Example**
+---
+---```cpp
+---struct F:dm::ode::RHS{std::vector<double>evaluate(double,const std::vector<double>&y)override{return {-y[0]};}};F f;dm::ode::ODESolver s;std::print("{}\n",s.solve_with_limits(f,{1.},0.,.01,{}).t.back()); // 0.01
+---```
+---
+---**References**
+---
+---- NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.
+---- J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If complete controls/state/builtin or callback dimension fails.
+---* `std::length_error`: If complete/actual count geometry or selected policies fail.
+---* `std::overflow_error`: If a stage/derivative/proposal or advancing time is not representable.
+---* `std::bad_alloc`: If owned storage allocation fails.
+---
+---See also: `ODEAttempt`, `ODEEvaluation`
+---@param rhs datamunge.RHS Live derivative callback, finite matching-dimensional outputs required.
+---@param y0 number[] Original finite nonempty fixed-dimensional state.
+---@param t_start number Original finite initial time.
+---@param t_end number Original finite strictly later terminal time.
+---@param limits? datamunge.ODEExecutionLimits Actual work/output/history policies, defaults documented above;0 disables each. (default: `datamunge.ODEExecutionLimits()`)
+---@return datamunge.ODESolution # Owned actual ODESolution, including both requested endpoint times on success.
+function datamunge.ODESolver:solve_with_limits(rhs, y0, t_start, t_end, limits) end
+
+---Capture actual canonical forward ODE callback and step histories.
+---Complete finite nonempty y0 and finite forward span t_end>t_start with
+---representable difference are checked before callbacks. Known method, finite
+---positive step/abs_tol, finite rel_tol>=0 and max_step>=0 are validated, including
+---inactive numeric controls. Each callback receives a finite fixed-dimensional
+---stage and must return finite matching dimension; exceptions propagate.
+---Steps must advance representable time; tiny/nonadvancing steps throw rather
+---than loop. No absolute1e-14 endpoint skip; successful output reaches t_end.
+---Adams uses original RK4 startup and clamped order2..4; a shortened final step
+---uses RK4 instead of applying constant-grid coefficients to unequal spacing.
+---RK45 does not reuse FSAL and accepts only scaled error<=1, not a tiny-step bypass.
+---Local error control is not a certified global error, stability or energy bound.
+---State/control/input references are not retained. Callback effects before a
+---later error/quota failure persist; no partial solution/trace is returned.
+---Default work policies:1000000 attempts,7000000 RHS calls,1000000 retained
+---solution scalar entries; limits overloads allow0 to disable each policy.
+---Trace units root8+D(options6,times2,initialD), each accepted solution
+---sample1+D, each callback2+2D, each actual attempt1+2D. Default1000000,
+---0 disables; admission precedes each retained copy/append. This is not RAM.
+---
+---**Example**
+---
+---```cpp
+---struct F:dm::ode::RHS{std::vector<double>evaluate(double,const std::vector<double>&y)override{return {-y[0]};}};F f;dm::ode::ODESolver s;std::print("{}\n",s.trace(f,{1.},0.,.01).evaluations.size()); // 4
+---```
+---
+---**References**
+---
+---- NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.
+---- J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If complete controls/state/builtin or callback dimension fails.
+---* `std::length_error`: If complete/actual count geometry or selected policies fail.
+---* `std::overflow_error`: If a stage/derivative/proposal or advancing time is not representable.
+---* `std::bad_alloc`: If owned storage allocation fails.
+---
+---See also: `ODEAttempt`, `ODEEvaluation`
+---@param rhs datamunge.RHS Live derivative callback, finite matching-dimensional outputs required.
+---@param y0 number[] Original finite nonempty fixed-dimensional state.
+---@param t_start number Original finite initial time.
+---@param t_end number Original finite strictly later terminal time.
+---@param limits? datamunge.ODEExecutionLimits Actual work/output/history policies, defaults documented above;0 disables each. (default: `datamunge.ODEExecutionLimits()`)
+---@return datamunge.ODETrace # Owned actual ODETrace, including both requested endpoint times on success.
+function datamunge.ODESolver:trace(rhs, y0, t_start, t_end, limits) end
+
+---Integrate one complete checked forward initial-value problem.
+---Complete finite nonempty y0 and finite forward span t_end>t_start with
+---representable difference are checked before callbacks. Known method, finite
+---positive step/abs_tol, finite rel_tol>=0 and max_step>=0 are validated, including
+---inactive numeric controls. Each callback receives a finite fixed-dimensional
+---stage and must return finite matching dimension; exceptions propagate.
+---Steps must advance representable time; tiny/nonadvancing steps throw rather
+---than loop. No absolute1e-14 endpoint skip; successful output reaches t_end.
+---Adams uses original RK4 startup and clamped order2..4; a shortened final step
+---uses RK4 instead of applying constant-grid coefficients to unequal spacing.
+---RK45 does not reuse FSAL and accepts only scaled error<=1, not a tiny-step bypass.
+---Local error control is not a certified global error, stability or energy bound.
+---State/control/input references are not retained. Callback effects before a
+---later error/quota failure persist; no partial solution/trace is returned.
+---Builtins:exponential_decay(k=1,dim1),logistic_growth(r=1,K=1,dim1),
+---harmonic_oscillator(omega=1,dim2),van_der_pol(mu=1,dim2),
+---lorenz(sigma=10,rho=28,beta=8/3,dim3).Missing parameters use defaults;
+---finite extras ignored. All supplied parameters finite, logistic K>0, finite
+---omega squared required. Exact state dimension is checked before integration.
+---Default work policies:1000000 attempts,7000000 RHS calls,1000000 retained
+---solution scalar entries; limits overloads allow0 to disable each policy.
+---
+---**Example**
+---
+---```cpp
+---dm::ode::ODESolver s;std::print("{}\n",s.solve_builtin("exponential_decay",{1.},{1.},0.,.01).function_evaluations); // 4
+---```
+---
+---**References**
+---
+---- NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.
+---- J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If complete controls/state/builtin or callback dimension fails.
+---* `std::length_error`: If complete/actual count geometry or selected policies fail.
+---* `std::overflow_error`: If a stage/derivative/proposal or advancing time is not representable.
+---* `std::bad_alloc`: If owned storage allocation fails.
+---
+---See also: `ODEAttempt`, `ODEEvaluation`
+---@param system string Existing builtin identifier, exact spellings above.
+---@param params number[] Complete finite positional parameters, missing entries defaulted.
+---@param y0 number[] Original finite nonempty fixed-dimensional state.
+---@param t_start number Original finite initial time.
+---@param t_end number Original finite strictly later terminal time.
+---@return datamunge.ODESolution # Owned actual ODESolution, including both requested endpoint times on success.
 function datamunge.ODESolver:solve_builtin(system, params, y0, t_start, t_end) end
 
----The options this ODESolver was configured with.
----@return datamunge.ODEOptions # The stored options.
+---Integrate one complete checked forward initial-value problem.
+---Complete finite nonempty y0 and finite forward span t_end>t_start with
+---representable difference are checked before callbacks. Known method, finite
+---positive step/abs_tol, finite rel_tol>=0 and max_step>=0 are validated, including
+---inactive numeric controls. Each callback receives a finite fixed-dimensional
+---stage and must return finite matching dimension; exceptions propagate.
+---Steps must advance representable time; tiny/nonadvancing steps throw rather
+---than loop. No absolute1e-14 endpoint skip; successful output reaches t_end.
+---Adams uses original RK4 startup and clamped order2..4; a shortened final step
+---uses RK4 instead of applying constant-grid coefficients to unequal spacing.
+---RK45 does not reuse FSAL and accepts only scaled error<=1, not a tiny-step bypass.
+---Local error control is not a certified global error, stability or energy bound.
+---State/control/input references are not retained. Callback effects before a
+---later error/quota failure persist; no partial solution/trace is returned.
+---Builtins:exponential_decay(k=1,dim1),logistic_growth(r=1,K=1,dim1),
+---harmonic_oscillator(omega=1,dim2),van_der_pol(mu=1,dim2),
+---lorenz(sigma=10,rho=28,beta=8/3,dim3).Missing parameters use defaults;
+---finite extras ignored. All supplied parameters finite, logistic K>0, finite
+---omega squared required. Exact state dimension is checked before integration.
+---Default work policies:1000000 attempts,7000000 RHS calls,1000000 retained
+---solution scalar entries; limits overloads allow0 to disable each policy.
+---
+---**Example**
+---
+---```cpp
+---dm::ode::ODESolver s;std::print("{}\n",s.solve_builtin_with_limits("exponential_decay",{1.},{1.},0.,.01,{}).size()); // 2
+---```
+---
+---**References**
+---
+---- NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.
+---- J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If complete controls/state/builtin or callback dimension fails.
+---* `std::length_error`: If complete/actual count geometry or selected policies fail.
+---* `std::overflow_error`: If a stage/derivative/proposal or advancing time is not representable.
+---* `std::bad_alloc`: If owned storage allocation fails.
+---
+---See also: `ODEAttempt`, `ODEEvaluation`
+---@param system string Existing builtin identifier, exact spellings above.
+---@param params number[] Complete finite positional parameters, missing entries defaulted.
+---@param y0 number[] Original finite nonempty fixed-dimensional state.
+---@param t_start number Original finite initial time.
+---@param t_end number Original finite strictly later terminal time.
+---@param limits? datamunge.ODEExecutionLimits Actual work/output/history policies, defaults documented above;0 disables each. (default: `datamunge.ODEExecutionLimits()`)
+---@return datamunge.ODESolution # Owned actual ODESolution, including both requested endpoint times on success.
+function datamunge.ODESolver:solve_builtin_with_limits(system, params, y0, t_start, t_end, limits) end
+
+---Capture actual canonical forward ODE callback and step histories.
+---Complete finite nonempty y0 and finite forward span t_end>t_start with
+---representable difference are checked before callbacks. Known method, finite
+---positive step/abs_tol, finite rel_tol>=0 and max_step>=0 are validated, including
+---inactive numeric controls. Each callback receives a finite fixed-dimensional
+---stage and must return finite matching dimension; exceptions propagate.
+---Steps must advance representable time; tiny/nonadvancing steps throw rather
+---than loop. No absolute1e-14 endpoint skip; successful output reaches t_end.
+---Adams uses original RK4 startup and clamped order2..4; a shortened final step
+---uses RK4 instead of applying constant-grid coefficients to unequal spacing.
+---RK45 does not reuse FSAL and accepts only scaled error<=1, not a tiny-step bypass.
+---Local error control is not a certified global error, stability or energy bound.
+---State/control/input references are not retained. Callback effects before a
+---later error/quota failure persist; no partial solution/trace is returned.
+---Builtins:exponential_decay(k=1,dim1),logistic_growth(r=1,K=1,dim1),
+---harmonic_oscillator(omega=1,dim2),van_der_pol(mu=1,dim2),
+---lorenz(sigma=10,rho=28,beta=8/3,dim3).Missing parameters use defaults;
+---finite extras ignored. All supplied parameters finite, logistic K>0, finite
+---omega squared required. Exact state dimension is checked before integration.
+---Default work policies:1000000 attempts,7000000 RHS calls,1000000 retained
+---solution scalar entries; limits overloads allow0 to disable each policy.
+---Trace units root8+D(options6,times2,initialD), each accepted solution
+---sample1+D, each callback2+2D, each actual attempt1+2D. Default1000000,
+---0 disables; admission precedes each retained copy/append. This is not RAM.
+---
+---**Example**
+---
+---```cpp
+---dm::ode::ODESolver s;std::print("{}\n",s.trace_builtin("exponential_decay",{1.},{1.},0.,.01).attempts.size()); // 1
+---```
+---
+---**References**
+---
+---- NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.
+---- J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If complete controls/state/builtin or callback dimension fails.
+---* `std::length_error`: If complete/actual count geometry or selected policies fail.
+---* `std::overflow_error`: If a stage/derivative/proposal or advancing time is not representable.
+---* `std::bad_alloc`: If owned storage allocation fails.
+---
+---See also: `ODEAttempt`, `ODEEvaluation`
+---@param system string Existing builtin identifier, exact spellings above.
+---@param params number[] Complete finite positional parameters, missing entries defaulted.
+---@param y0 number[] Original finite nonempty fixed-dimensional state.
+---@param t_start number Original finite initial time.
+---@param t_end number Original finite strictly later terminal time.
+---@param limits? datamunge.ODEExecutionLimits Actual work/output/history policies, defaults documented above;0 disables each. (default: `datamunge.ODEExecutionLimits()`)
+---@return datamunge.ODETrace # Owned actual ODETrace, including both requested endpoint times on success.
+function datamunge.ODESolver:trace_builtin(system, params, y0, t_start, t_end, limits) end
+
+---Borrow the owned validated numerical options without mutation.
+---
+---**Example**
+---
+---```cpp
+---dm::ode::ODESolver s;std::print("{}\n",s.options().multistep_order); // 4
+---```
+---
+---See also: `ODEOptions`
+---@return datamunge.ODEOptions # Read-only reference valid until this solver is destroyed.
 function datamunge.ODESolver:options() end
 
 ---C++ class `datamunge::optim::ACOROptions`
@@ -6476,7 +8535,7 @@ function datamunge.FISTA:options() end
 datamunge.GAOptions = {}
 
 ---GeneticAlgorithm on the ArbitraryFunction callback interface.
----Real-valued box-constrained selection, crossover, Gaussian mutation and optional elitism. Initial coordinates seed a clamped population member. Returns the best visited point and can stop after more than twenty small-best-improvement generations. O(population_size*p) storage; strategy/rate choices affect results, with no global certificate.
+---Real-valued box-constrained selection, crossover, Gaussian mutation and optional elitism. Initial coordinates seed a clamped population member. Returns the best member of the final population. Retaining at least one elite ensures that this member ties the best visited loss. The solver can stop after more than twenty small-best-improvement generations. O(population_size*p) storage; strategy/rate choices affect results, with no global certificate.
 ---The caller supplies finite, dimensionally consistent callbacks. Inputs are borrowed;
 ---coordinates mutate in place and can retain a partial state if a callback throws.
 ---Calls use local optimizer state and propagate callback exceptions; sharing a mutable
@@ -6500,7 +8559,7 @@ datamunge.GAOptions = {}
 datamunge.GeneticAlgorithm = {}
 
 ---Run GeneticAlgorithm from the supplied point using the configured finite budget.
----Real-valued box-constrained selection, crossover, Gaussian mutation and optional elitism. Initial coordinates seed a clamped population member. Returns the best visited point and can stop after more than twenty small-best-improvement generations. O(population_size*p) storage; strategy/rate choices affect results, with no global certificate.
+---Real-valued box-constrained selection, crossover, Gaussian mutation and optional elitism. Initial coordinates seed a clamped population member. Returns the best member of the final population. Retaining at least one elite ensures that this member ties the best visited loss. The solver can stop after more than twenty small-best-improvement generations. O(population_size*p) storage; strategy/rate choices affect results, with no global certificate.
 ---
 ---**Example**
 ---
@@ -6736,6 +8795,195 @@ function datamunge.InteriorPoint:optimize(function_, coordinates) end
 ---Borrow this optimizer's stored configuration.
 ---@return datamunge.InteriorPointOptions # Const option reference, valid during this object's lifetime; no mutation.
 function datamunge.InteriorPoint:options() end
+
+---The Gaussian-process posterior of the objective at one point.
+---@class datamunge.SurrogatePrediction
+---@field mean number Posterior mean, in the units of the objective.
+---@field sd number Posterior standard deviation of the noise-free objective.
+---@overload fun(): datamunge.SurrogatePrediction
+datamunge.SurrogatePrediction = {}
+
+---Joint noise-free Gaussian process posterior for an ordered set of queries.
+---
+---**Example**
+---
+---```cpp
+---const dm::optim::GaussianJointPosterior posterior;
+---std::print("{}\n", posterior.mean.size()); // 0
+---```
+---
+---See also: `RBFGaussianProcessSurrogate::joint_posterior()`
+---@class datamunge.GaussianJointPosterior
+---@field mean number[] Latent means in objective units, in query order.
+---@field covariance number[] Row-major latent covariance in squared objective units.
+---@overload fun(): datamunge.GaussianJointPosterior
+datamunge.GaussianJointPosterior = {}
+
+---Settings of an RBFGaussianProcessSurrogate built from options.
+---
+---With `normalize_values`, the values are centred at their mean (the prior mean) and divided
+---by their standard deviation before fitting, so the kernel hyperparameters are on a fixed
+---scale whatever the objective's units. With `fit_hyperparameters`, the length scale (and the
+---signal variance, in closed form) maximise the marginal likelihood at every fit().
+---@class datamunge.GaussianProcessSurrogateOptions
+---@field length_scale number Kernel length scale
+---@field signal_variance number Prior variance
+---@field noise number Observation-noise variance added to the kernel diagonal. When fitting, the ratio noise / signal_variance (the nugget) is what stays fixed.
+---@field normalize_values boolean Centre and scale the values before fitting.
+---@field fit_hyperparameters boolean Maximise the marginal likelihood over
+---@field fit_noise boolean Also maximise over the nugget ratio, from
+---@field min_length_scale number Smallest length scale searched; 0 means 0.01 times the widest coordinate range of the data.
+---@field max_length_scale number Largest length scale searched; 0 means 10 times the widest coordinate range of the data.
+---@field acquisition datamunge.Acquisition Acquisition function.
+---@field exploration number Margin
+---@field kappa number Width
+---@overload fun(): datamunge.GaussianProcessSurrogateOptions
+datamunge.GaussianProcessSurrogateOptions = {}
+
+---Exact Gaussian-process regression surrogate with the squared-exponential kernel
+---
+---`s\exp(-\lVert x-x'\rVert^2/2\ell^2)`.
+---
+---fit() Cholesky-factors `K+\sigma_n^2I=LL^\top` once and solves for
+---`\alpha=(K+\sigma_n^2I)^{-1}(y-m)`; predict() then needs one forward substitution per point:
+---mean `m+k_*^\top\alpha` and variance `s-\lVert L^{-1}k_*\rVert^2`.
+---
+---The two-argument constructor keeps the original fixed setup: zero prior mean, unit signal
+---variance, no normalisation or fitting, expected improvement. The options constructor adds
+---value normalisation, marginal-likelihood fitting of the hyperparameters and other acquisitions.
+---The kernel is isotropic, so the inputs should be on comparable scales.
+---
+---**Example**
+---
+---```cpp
+---dm::optim::RBFGaussianProcessSurrogate gp(1.0, 0.0);
+---gp.fit({{0.0}, {2.0}}, {1.0, -1.0});
+---const auto p = gp.predict({1.0});
+---std::print("{:.4f} {:.4f}\n", p.mean, p.sd);  // 0.0000 0.5933
+---```
+---
+---**References**
+---
+---- C. E. Rasmussen and C. K. I. Williams (2006). *Gaussian Processes for Machine Learning*,
+---  chapters 2 and 5. MIT Press.
+---
+---See also: `BayesianOptimization`, `expected_improvement()`
+---
+---Subclass it in Lua with `RBFGaussianProcessSurrogate:extend{...}`: methods of the subclass override the C++ virtual methods.
+---@class datamunge.RBFGaussianProcessSurrogate: datamunge.BayesianSurrogate
+---@overload fun(length_scale?: number, noise?: number): datamunge.RBFGaussianProcessSurrogate
+---@overload fun(options: datamunge.GaussianProcessSurrogateOptions): datamunge.RBFGaussianProcessSurrogate
+datamunge.RBFGaussianProcessSurrogate = {}
+
+---A Lua subclass of RBFGaussianProcessSurrogate: its methods override the C++ virtual methods.
+---
+---```lua
+---local Mine = datamunge.RBFGaussianProcessSurrogate:extend{}
+---function Mine:method(...) ... end
+---local object = Mine(...)
+---```
+---@param methods? table
+---@return table
+function datamunge.RBFGaussianProcessSurrogate:extend(methods) end
+
+---The options this surrogate was built with.
+---@return datamunge.GaussianProcessSurrogateOptions # The stored options.
+function datamunge.RBFGaussianProcessSurrogate:options() end
+
+---Fits the GP to the observations (refitting hyperparameters when configured).
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If the data are empty, mismatched or of mixed dimension.
+---@param points number[][] Training points, all of one dimension.
+---@param values number[] Objective values.
+function datamunge.RBFGaussianProcessSurrogate:fit(points, values) end
+
+---The configured acquisition at `point`.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If `point` has the wrong dimension.
+---@param point number[] Candidate point.
+---@param incumbent number Smallest observed value.
+---@return number # The acquisition value (0 before fitting).
+function datamunge.RBFGaussianProcessSurrogate:acquisition(point, incumbent) end
+
+---Posterior mean and standard deviation at `point`.
+---
+---**Errors** (raised as Lua errors)
+---* `std::logic_error`: Before fit().
+---* `std::invalid_argument`: If `point` has the wrong dimension.
+---@param point number[] Query point.
+---@return datamunge.SurrogatePrediction # The prediction, in the objective's units.
+function datamunge.RBFGaussianProcessSurrogate:predict(point) end
+
+---Return the joint noise-free posterior over ordered query points.
+---Observation noise conditions the training fit and is excluded from
+---query covariance. Identical queries have the same latent variable.
+---An empty query list after fitting gives an empty posterior.
+---
+---**Example**
+---
+---```cpp
+---dm::optim::RBFGaussianProcessSurrogate gp(1.0, 0.1);
+---gp.fit({{0.0}}, {1.0});
+---const auto joint = gp.joint_posterior({{0.2}, {0.4}});
+---std::print("{}\n", joint.covariance.size()); // 4
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::logic_error`: The model has yet to be fitted.
+---* `std::invalid_argument`: A query has nonfinite coordinates or the wrong shape.
+---* `std::length_error`: Posterior matrix size exceeds representable range.
+---
+---See also: `predict()`, `joint_bayesian_search()`
+---@param queries number[][] Finite coordinates matching the training dimension.
+---@return datamunge.GaussianJointPosterior # Owned means and square row-major covariance.
+function datamunge.RBFGaussianProcessSurrogate:joint_posterior(queries) end
+
+---Log marginal likelihood of the values at the hyperparameters in use.
+---
+---The density of the raw values under the GP with the prior mean (and scale, when
+---normalising) treated as known, so it includes the `-n\log(\text{scale})` Jacobian.
+---
+---`\log p(y)`; 0 before fit().
+---@return number
+function datamunge.RBFGaussianProcessSurrogate:log_marginal_likelihood() end
+
+---The length scale in use (fitted, after fit(), when fitting is on).
+---
+---`\ell`.
+---@return number
+function datamunge.RBFGaussianProcessSurrogate:length_scale() end
+
+---The noise variance in use, in normalised units when normalising.
+---
+---`\sigma_n^2`.
+---@return number
+function datamunge.RBFGaussianProcessSurrogate:noise() end
+
+---The signal variance in use, in normalised units when normalising.
+---
+---`s`.
+---@return number
+function datamunge.RBFGaussianProcessSurrogate:signal_variance() end
+
+---The prior mean: the mean of the values when normalising, else 0.
+---
+---`m`.
+---@return number
+function datamunge.RBFGaussianProcessSurrogate:prior_mean() end
+
+---The value scale: the standard deviation of the values when normalising, else 1.
+---@return number # The scale.
+function datamunge.RBFGaussianProcessSurrogate:value_scale() end
+
+---The training points from the last fit() (empty before fitting).
+---@return number[][] # The stored training points.
+function datamunge.RBFGaussianProcessSurrogate:points() end
+
+---The training values from the last fit() (empty before fitting).
+---@return number[] # The stored training values.
+function datamunge.RBFGaussianProcessSurrogate:values() end
 
 ---Configuration for LBFGS; fields retain their documented native defaults.
 ---Supply finite values in the supported ranges. Controls are copied at construction;
@@ -7179,6 +9427,40 @@ function datamunge.Newton:options() end
 ---@overload fun(): datamunge.ParallelTemperingOptions
 datamunge.ParallelTemperingOptions = {}
 
+---One attempted exchange between adjacent ladder slots in a ParallelTempering run.
+---
+---**Example**
+---
+---```cpp
+---dm::optim::SwapAttempt s{.sweep = 9, .slot = 0, .probability = 0.5, .accepted = true};
+---std::print("{}\n", s.slot); // 0
+---```
+---@class datamunge.SwapAttempt
+---@field sweep integer Zero-based sweep after which the exchange was attempted.
+---@field slot integer Lower slot of the pair (slots slot and slot + 1; slot 0 is the hottest).
+---@field probability number Metropolis acceptance probability of the exchange.
+---@field accepted boolean Whether the states were exchanged.
+---@overload fun(): datamunge.SwapAttempt
+datamunge.SwapAttempt = {}
+
+---Sweep-by-sweep record of a ParallelTempering run (see the recording optimize()).
+---
+---**Example**
+---
+---```cpp
+---dm::optim::TemperingHistory h;
+---std::print("{}\n", h.swaps.size()); // 0
+---```
+---@class datamunge.TemperingHistory
+---@field temperatures number[] Ladder, slot 0 hottest.
+---@field accepted string[][] accepted[sweep][slot]: 1 when that slot's proposal was accepted.
+---@field value number[][] value[sweep][slot]: objective of the slot's state after the sweep (and any exchange).
+---@field replica integer[][] replica[sweep][slot]: identity of the walker in the slot (walkers start in slot = identity).
+---@field swaps datamunge.SwapAttempt[] Every attempted exchange, in order.
+---@field best_value number[] Best objective seen after each sweep.
+---@overload fun(): datamunge.TemperingHistory
+datamunge.TemperingHistory = {}
+
 ---Parallel tempering (replica exchange Monte Carlo): the population-based generalization
 ---of SimulatedAnnealing. Runs num_replicas Metropolis chains simultaneously, each held at
 ---its own fixed temperature on a geometric ladder, and periodically proposes swapping
@@ -7189,10 +9471,27 @@ datamunge.ParallelTemperingOptions = {}
 ---@overload fun(options?: datamunge.ParallelTemperingOptions): datamunge.ParallelTempering
 datamunge.ParallelTempering = {}
 
----C++ `datamunge::optim::ParallelTempering::optimize`
+---optimize() that also records every sweep and exchange. The run is identical to
+---optimize() with the same options.
+---
+---**Example**
+---
+---```cpp
+---dm::optim::QuadraticObjective f({1},{0});
+---dm::optim::ParallelTemperingOptions o; o.num_replicas = 3; o.max_sweeps = 20; o.swap_interval = 5;
+---std::vector<double> x{1}; dm::optim::TemperingHistory h;
+---(void)dm::optim::ParallelTempering(o).optimize(f, x, h);
+---std::print("{} {}\n", h.accepted.size(), h.swaps.size()); // 20 8
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: As optimize().
+---
+---See also: `TemperingHistory`, `plot_tempering()`
 ---@param function_ datamunge.ArbitraryFunction
 ---@param coordinates number[]
 ---@return number
+---@overload fun(function: datamunge.ArbitraryFunction, coordinates: number[], history: datamunge.TemperingHistory): number
 function datamunge.ParallelTempering:optimize(function_, coordinates) end
 
 ---The options this ParallelTempering was configured with.
@@ -7496,155 +9795,6 @@ function datamunge.RMSProp:optimize(function_, coordinates) end
 ---@return datamunge.RMSPropOptions # Const option reference, valid during this object's lifetime; no mutation.
 function datamunge.RMSProp:options() end
 
----The Gaussian-process posterior of the objective at one point.
----@class datamunge.SurrogatePrediction
----@field mean number Posterior mean, in the units of the objective.
----@field sd number Posterior standard deviation of the noise-free objective.
----@overload fun(): datamunge.SurrogatePrediction
-datamunge.SurrogatePrediction = {}
-
----Settings of an RBFGaussianProcessSurrogate built from options.
----
----With `normalize_values`, the values are centred at their mean (the prior mean) and divided
----by their standard deviation before fitting, so the kernel hyperparameters are on a fixed
----scale whatever the objective's units. With `fit_hyperparameters`, the length scale (and the
----signal variance, in closed form) maximise the marginal likelihood at every fit().
----@class datamunge.GaussianProcessSurrogateOptions
----@field length_scale number Kernel length scale
----@field signal_variance number Prior variance
----@field noise number Observation-noise variance added to the kernel diagonal. When fitting, the ratio noise / signal_variance (the nugget) is what stays fixed.
----@field normalize_values boolean Centre and scale the values before fitting.
----@field fit_hyperparameters boolean Maximise the marginal likelihood over
----@field fit_noise boolean Also maximise over the nugget ratio, from
----@field min_length_scale number Smallest length scale searched; 0 means 0.01 times the widest coordinate range of the data.
----@field max_length_scale number Largest length scale searched; 0 means 10 times the widest coordinate range of the data.
----@field acquisition datamunge.Acquisition Acquisition function.
----@field exploration number Margin
----@field kappa number Width
----@overload fun(): datamunge.GaussianProcessSurrogateOptions
-datamunge.GaussianProcessSurrogateOptions = {}
-
----Exact Gaussian-process regression surrogate with the squared-exponential kernel
----
----`s\exp(-\lVert x-x'\rVert^2/2\ell^2)`.
----
----fit() Cholesky-factors `K+\sigma_n^2I=LL^\top` once and solves for
----`\alpha=(K+\sigma_n^2I)^{-1}(y-m)`; predict() then needs one forward substitution per point:
----mean `m+k_*^\top\alpha` and variance `s-\lVert L^{-1}k_*\rVert^2`.
----
----The two-argument constructor keeps the original fixed setup: zero prior mean, unit signal
----variance, no normalisation or fitting, expected improvement. The options constructor adds
----value normalisation, marginal-likelihood fitting of the hyperparameters and other acquisitions.
----The kernel is isotropic, so the inputs should be on comparable scales.
----
----**Example**
----
----```cpp
----dm::optim::RBFGaussianProcessSurrogate gp(1.0, 0.0);
----gp.fit({{0.0}, {2.0}}, {1.0, -1.0});
----const auto p = gp.predict({1.0});
----std::print("{:.4f} {:.4f}\n", p.mean, p.sd);  // 0.0000 0.5933
----```
----
----**References**
----
----- C. E. Rasmussen and C. K. I. Williams (2006). *Gaussian Processes for Machine Learning*,
----  chapters 2 and 5. MIT Press.
----
----See also: `BayesianOptimization`, `expected_improvement()`
----
----Subclass it in Lua with `RBFGaussianProcessSurrogate:extend{...}`: methods of the subclass override the C++ virtual methods.
----@class datamunge.RBFGaussianProcessSurrogate: datamunge.BayesianSurrogate
----@overload fun(length_scale?: number, noise?: number): datamunge.RBFGaussianProcessSurrogate
----@overload fun(options: datamunge.GaussianProcessSurrogateOptions): datamunge.RBFGaussianProcessSurrogate
-datamunge.RBFGaussianProcessSurrogate = {}
-
----A Lua subclass of RBFGaussianProcessSurrogate: its methods override the C++ virtual methods.
----
----```lua
----local Mine = datamunge.RBFGaussianProcessSurrogate:extend{}
----function Mine:method(...) ... end
----local object = Mine(...)
----```
----@param methods? table
----@return table
-function datamunge.RBFGaussianProcessSurrogate:extend(methods) end
-
----The options this surrogate was built with.
----@return datamunge.GaussianProcessSurrogateOptions # The stored options.
-function datamunge.RBFGaussianProcessSurrogate:options() end
-
----Fits the GP to the observations (refitting hyperparameters when configured).
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If the data are empty, mismatched or of mixed dimension.
----@param points number[][] Training points, all of one dimension.
----@param values number[] Objective values.
-function datamunge.RBFGaussianProcessSurrogate:fit(points, values) end
-
----The configured acquisition at `point`.
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If `point` has the wrong dimension.
----@param point number[] Candidate point.
----@param incumbent number Smallest observed value.
----@return number # The acquisition value (0 before fitting).
-function datamunge.RBFGaussianProcessSurrogate:acquisition(point, incumbent) end
-
----Posterior mean and standard deviation at `point`.
----
----**Errors** (raised as Lua errors)
----* `std::logic_error`: Before fit().
----* `std::invalid_argument`: If `point` has the wrong dimension.
----@param point number[] Query point.
----@return datamunge.SurrogatePrediction # The prediction, in the objective's units.
-function datamunge.RBFGaussianProcessSurrogate:predict(point) end
-
----Log marginal likelihood of the values at the hyperparameters in use.
----
----The density of the raw values under the GP with the prior mean (and scale, when
----normalising) treated as known, so it includes the `-n\log(\text{scale})` Jacobian.
----
----`\log p(y)`; 0 before fit().
----@return number
-function datamunge.RBFGaussianProcessSurrogate:log_marginal_likelihood() end
-
----The length scale in use (fitted, after fit(), when fitting is on).
----
----`\ell`.
----@return number
-function datamunge.RBFGaussianProcessSurrogate:length_scale() end
-
----The noise variance in use, in normalised units when normalising.
----
----`\sigma_n^2`.
----@return number
-function datamunge.RBFGaussianProcessSurrogate:noise() end
-
----The signal variance in use, in normalised units when normalising.
----
----`s`.
----@return number
-function datamunge.RBFGaussianProcessSurrogate:signal_variance() end
-
----The prior mean: the mean of the values when normalising, else 0.
----
----`m`.
----@return number
-function datamunge.RBFGaussianProcessSurrogate:prior_mean() end
-
----The value scale: the standard deviation of the values when normalising, else 1.
----@return number # The scale.
-function datamunge.RBFGaussianProcessSurrogate:value_scale() end
-
----The training points from the last fit() (empty before fitting).
----@return number[][] # The stored training points.
-function datamunge.RBFGaussianProcessSurrogate:points() end
-
----The training values from the last fit() (empty before fitting).
----@return number[] # The stored training values.
-function datamunge.RBFGaussianProcessSurrogate:values() end
-
 ---Configuration for SGD; fields retain their documented native defaults.
 ---Supply finite values in the supported ranges. Controls are copied at construction;
 ---validation, stopping and loss scaling belong to optimize().
@@ -7739,6 +9889,23 @@ function datamunge.SGD:options() end
 ---@overload fun(): datamunge.SimulatedAnnealingOptions
 datamunge.SimulatedAnnealingOptions = {}
 
+---Iteration-by-iteration record of a SimulatedAnnealing run (see the recording optimize()).
+---
+---**Example**
+---
+---```cpp
+---dm::optim::AnnealingHistory h;
+---std::print("{}\n",h.temperature.size()); // 0
+---```
+---@class datamunge.AnnealingHistory
+---@field temperature number[] Temperature used for each proposal.
+---@field proposal_value number[] Objective at each proposal.
+---@field current_value number[] Objective of the current state after each iteration.
+---@field best_value number[] Best objective seen after each iteration.
+---@field accepted string[] 1 when the proposal was accepted.
+---@overload fun(): datamunge.AnnealingHistory
+datamunge.AnnealingHistory = {}
+
 ---SimulatedAnnealing on the ArbitraryFunction callback interface.
 ---Gaussian random-walk proposals with geometrically decaying temperature and Metropolis acceptance of worse values. Returns the best visited point, not the last accepted state. A finite cooling schedule does not certify a global optimum; O(p) storage.
 ---The caller supplies finite, dimensionally consistent callbacks. Inputs are borrowed;
@@ -7780,9 +9947,28 @@ datamunge.SimulatedAnnealing = {}
 ---* `std::exception`: Exceptions from supplied callbacks propagate. Raw solvers do not uniformly reject nonfinite inputs.
 ---
 ---See also: `trace_optimize()`, `SimulatedAnnealingOptions`
+---
+---optimize() that also records every iteration. The run is identical to optimize()
+---with the same options (same proposals, decisions and result).
+---
+---**Example**
+---
+---```cpp
+---dm::optim::QuadraticObjective f({1},{0});
+---dm::optim::SimulatedAnnealingOptions controls;controls.max_iterations=5;
+---std::vector<double> x{1};dm::optim::AnnealingHistory h;
+---(void)dm::optim::SimulatedAnnealing(controls).optimize(f,x,h);
+---std::print("{}\n",h.accepted.size()); // 5
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::exception`: Exceptions from supplied callbacks propagate.
+---
+---See also: `AnnealingHistory`, `plot_annealing()`
 ---@param function_ datamunge.ArbitraryFunction Borrowed ArbitraryFunction with matching finite output shapes.
 ---@param coordinates number[] Owned-by-caller finite start; overwritten with the native returned point.
 ---@return number # Objective at the native returned coordinates; not a stop-status code.
+---@overload fun(function: datamunge.ArbitraryFunction, coordinates: number[], history: datamunge.AnnealingHistory): number
 function datamunge.SimulatedAnnealing:optimize(function_, coordinates) end
 
 ---Borrow this optimizer's stored configuration.
@@ -8104,36 +10290,6 @@ function datamunge.WhaleOptimization:optimize(function_, coordinates, lower_boun
 ---@return datamunge.WhaleOptimizationOptions # The stored options.
 function datamunge.WhaleOptimization:options() end
 
----C++ class `datamunge::fda::BSplineBasis`
----@class datamunge.BSplineBasis
----@overload fun(): datamunge.BSplineBasis
----@overload fun(degree: integer, knots: number[]): datamunge.BSplineBasis
-datamunge.BSplineBasis = {}
-
----C++ `datamunge::fda::BSplineBasis::open_uniform`
----@param degree integer
----@param basis_size integer
----@param min_x? number (default: `0.0`)
----@param max_x? number (default: `1.0`)
----@return datamunge.BSplineBasis
-function datamunge.BSplineBasis.open_uniform(degree, basis_size, min_x, max_x) end
-
----C++ `datamunge::fda::BSplineBasis::degree`
----@return integer
-function datamunge.BSplineBasis:degree() end
-
----C++ `datamunge::fda::BSplineBasis::basis_size`
----@return integer
-function datamunge.BSplineBasis:basis_size() end
-
----C++ `datamunge::fda::BSplineBasis::knots`
----@return number[]
-function datamunge.BSplineBasis:knots() end
-
----C++ `datamunge::fda::BSplineBasis::domain`
----@return [number, number]
-function datamunge.BSplineBasis:domain() end
-
 ---Owned hypothesis-test result, analogous to R's htest list.
 ---Each test documents which fields it populates and what its interval estimates.
 ---Unused numeric fields retain zero; this default is storage, not a claim of zero effect.
@@ -8167,6 +10323,77 @@ function datamunge.BSplineBasis:domain() end
 ---@field method string Owned human-readable method, including relevant approximation labels.
 ---@overload fun(): datamunge.HypothesisTestResult
 datamunge.HypothesisTestResult = {}
+
+---C++ class `datamunge::fda::BSplineBasis`
+---@class datamunge.BSplineBasis
+---@overload fun(): datamunge.BSplineBasis
+---@overload fun(degree: integer, knots: number[]): datamunge.BSplineBasis
+datamunge.BSplineBasis = {}
+
+---C++ `datamunge::fda::BSplineBasis::open_uniform`
+---@param degree integer
+---@param basis_size integer
+---@param min_x? number (default: `0.0`)
+---@param max_x? number (default: `1.0`)
+---@return datamunge.BSplineBasis
+function datamunge.BSplineBasis.open_uniform(degree, basis_size, min_x, max_x) end
+
+---C++ `datamunge::fda::BSplineBasis::degree`
+---@return integer
+function datamunge.BSplineBasis:degree() end
+
+---C++ `datamunge::fda::BSplineBasis::basis_size`
+---@return integer
+function datamunge.BSplineBasis:basis_size() end
+
+---C++ `datamunge::fda::BSplineBasis::knots`
+---@return number[]
+function datamunge.BSplineBasis:knots() end
+
+---C++ `datamunge::fda::BSplineBasis::domain`
+---@return [number, number]
+function datamunge.BSplineBasis:domain() end
+
+---One Games–Howell contrast between two independent groups.
+---
+---**Example**
+---
+---```cpp
+---const auto row = dm::stats::games_howell({1, 2, 3, 4}, {2, 2}).front();
+---std::print("{:.0f}\n", row.difference); // 2
+---```
+---
+---See also: `games_howell()`
+---@class datamunge.GamesHowellComparison
+---@field group1 integer Zero-based index of the later group in the input.
+---@field group2 integer Zero-based index of the earlier group in the input.
+---@field difference number Mean of group1 minus mean of group2, in observation units.
+---@field degrees_of_freedom number Pair-specific Welch–Satterthwaite degrees of freedom.
+---@field lower number Lower approximate simultaneous confidence bound.
+---@field upper number Upper approximate simultaneous confidence bound.
+---@field p_adjusted number Studentized-range upper tail for the pair within the whole family.
+---@overload fun(): datamunge.GamesHowellComparison
+datamunge.GamesHowellComparison = {}
+
+---One pair in Dunn's multiple comparisons of pooled mean ranks.
+---
+---**Example**
+---
+---```cpp
+---const auto row = dm::stats::dunn_test({1, 2, 4, 5}, {2, 2}).front();
+---std::print("{:.0f}\n", row.rank_difference); // 2
+---```
+---
+---See also: `dunn_test()`
+---@class datamunge.DunnComparison
+---@field group1 integer Zero-based index of the later group in the input.
+---@field group2 integer Zero-based index of the earlier group in the input.
+---@field rank_difference number Pooled mean rank of group1 minus that of group2.
+---@field statistic number Signed normal z statistic.
+---@field p_value number Two-sided asymptotic p-value without adjustment.
+---@field p_adjusted number p-value adjusted over the returned comparisons.
+---@overload fun(): datamunge.DunnComparison
+datamunge.DunnComparison = {}
 
 ---Model orders and optimizer settings for an ARIMA fit.
 ---
@@ -8372,11 +10599,32 @@ datamunge.ExponentialSmoothingOptions = {}
 ---Holt-Winters (additive or multiplicative), unified under one class the way R's
 ---HoltWinters() and statsmodels' ExponentialSmoothing() are -- which components are
 ---active is controlled entirely by ExponentialSmoothingOptions::trend/seasonal.
+---Smoothed states of an exponential smoothing fit after each observation.
 ---
 ---Initial level/trend/seasonal-index states are set once from a simple classical
 ---decomposition of the first one or two seasonal cycles and then held fixed; only
 ---the smoothing parameters (alpha, beta, gamma, phi) are fit, by minimizing
 ---one-step-ahead sum of squared errors with DifferentialEvolution.
+---
+---Entry t holds the state after observation t has been used: the level `\ell_t`, the trend
+---`b_t` (0 without a trend) and the seasonal term `s_t` updated at t, for the season of
+---observation t (0 without seasonality; a ratio for multiplicative seasonality). Entries in
+---the warm-up prefix that sets the initial states are NaN.
+---
+---**Example**
+---
+---```cpp
+---const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6}, {.alpha = 0.5});
+---std::println("{:.4f}", fit.components().level.back()); // 5.0312
+---```
+---@class datamunge.ExponentialSmoothingComponents
+---@field level number[] `\ell_t`
+---@field trend number[] `b_t`
+---@field season number[] `s_t`
+---@overload fun(): datamunge.ExponentialSmoothingComponents
+datamunge.ExponentialSmoothingComponents = {}
+
+---C++ class `datamunge::stats::ExponentialSmoothing`
 ---@class datamunge.ExponentialSmoothing
 ---@overload fun(y: number[], options?: datamunge.ExponentialSmoothingOptions): datamunge.ExponentialSmoothing
 datamunge.ExponentialSmoothing = {}
@@ -8439,6 +10687,101 @@ function datamunge.ExponentialSmoothing:residuals() end
 ---@param horizon integer
 ---@return number[]
 function datamunge.ExponentialSmoothing:forecast(horizon) end
+
+---Smoothed level, trend and seasonal states after each observation.
+---
+---**Example**
+---
+---```cpp
+---const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6}, {.alpha = 0.5});
+---std::println("{}", fit.components().level.size()); // 6
+---```
+---@return datamunge.ExponentialSmoothingComponents # The states, aligned to the input series.
+function datamunge.ExponentialSmoothing:components() end
+
+---Standard errors of the point forecasts for an additive model.
+---
+---Written in innovations state-space form, an additive model (no multiplicative season)
+---has h-step forecast variance `\sigma^2\{1+\sum_{j=1}^{h-1}c_j^2\}` with
+---`c_j=\alpha+\beta^*\phi_j+\gamma^*d_{j}`, where `\beta^*=\alpha\beta` and
+---`\gamma^*=\gamma(1-\alpha)` convert this class's error-correction parameters,
+---`\phi_j=\sum_{i=1}^j\phi^i` (j without damping, 0 without a trend), and `d_j` is 1
+---when j is a multiple of the period (Hyndman et al. 2008, table 6.1, class 1).
+---
+---**Example**
+---
+---```cpp
+---const dm::stats::ExponentialSmoothing fit({1, 3, 2, 4, 3, 5}, {.alpha = 0.5});
+---const auto se = fit.forecast_standard_errors(2);
+---std::println("{:.4f}", se[1] * se[1] / (se[0] * se[0])); // 1.2500
+---```
+---
+---**References**
+---
+---- R. J. Hyndman, A. B. Koehler, J. K. Ord and R. D. Snyder (2008). *Forecasting with
+---  Exponential Smoothing: The State Space Approach*, chapter 6. Springer.
+---  doi:10.1007/978-3-540-71918-2
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: For multiplicative seasonality, which has no closed form.
+---@param horizon integer Number of steps.
+---@return number[] # One standard error per step.
+function datamunge.ExponentialSmoothing:forecast_standard_errors(horizon) end
+
+---Confidence bounds for a difference of two independent binomial proportions.
+---
+---**Example**
+---
+---```cpp
+---const auto ci = dm::stats::newcombe_difference_interval(3, 10, 1, 10);
+---std::print("{:.1f}\n", ci.difference); // 0.2
+---```
+---
+---See also: `newcombe_difference_interval()`
+---@class datamunge.ProportionDifferenceInterval
+---@field difference number Observed first proportion minus second proportion.
+---@field lower number Lower Newcombe confidence bound.
+---@field upper number Upper Newcombe confidence bound.
+---@overload fun(): datamunge.ProportionDifferenceInterval
+datamunge.ProportionDifferenceInterval = {}
+
+---Confidence bounds on the ratio of two independent binomial risks.
+---
+---**Example**
+---
+---```cpp
+---const auto ci = dm::stats::risk_ratio_score_interval(10, 20, 5, 20);
+---std::print("{}\n", *ci.estimate); // 2
+---```
+---
+---**References**
+---
+---- P. A. R. Koopman (1984), https://doi.org/10.2307/2531405
+---
+---See also: `risk_ratio_score_interval()`
+---@class datamunge.RiskRatioInterval
+---@field estimate number? First observed proportion divided by the second, absent for two zero counts.
+---@field lower number Lower score bound, zero when the first count is zero.
+---@field upper number Upper score bound, positive infinity when the second count is zero.
+---@overload fun(): datamunge.RiskRatioInterval
+datamunge.RiskRatioInterval = {}
+
+---Exact Poisson rate or rate-ratio interval and its observed estimate.
+---
+---**Example**
+---
+---```cpp
+---const auto ci = dm::stats::poisson_rate_interval(5, 2);
+---std::print("{:.1f}\n", *ci.estimate); // 2.5
+---```
+---
+---See also: `poisson_rate_interval()`, `poisson_rate_ratio_interval()`
+---@class datamunge.PoissonRateInterval
+---@field estimate number? Observed rate or ratio, absent for a ratio of two zero rates.
+---@field lower number Lower exact confidence bound.
+---@field upper number Upper exact confidence bound, possibly positive infinity.
+---@overload fun(): datamunge.PoissonRateInterval
+datamunge.PoissonRateInterval = {}
 
 ---B-spline design factory, analogous to R's splines::bs().
 ---Owns a clamped basis on fixed boundaries, reused for training and prediction.
@@ -9276,7 +11619,7 @@ function datamunge.GGPlot:y_label() end
 ---- numeric vs numeric above the diagonal: the points with a local linear smooth of the mean and
 ---  a 95% prediction band, one per group; point colors follow set_col() or group_by();
 ---- numeric vs numeric below the diagonal: bivariate kernel density contours, one set per group;
----- string vs numeric: one violin per level with the median and interquartile range marked;
+---- string vs numeric: one raincloud per level (half violin, box plot, and jittered points);
 ---- string vs string: a mosaic shaded by chi-squared Pearson residuals, with its p-value.
 ---
 ---Values are copied at construction, so the frame need not outlive the matrix. Rows with a
@@ -9364,7 +11707,7 @@ function datamunge.Splom:color(value) end
 ---frame. Groups are its sorted distinct non-missing values, and group k takes
 ---`palette[k % palette.size()]`. Each group gets its own points, diagonal density, smooth
 ---and prediction band, and density contours; rows with a missing group are left out of
----those panels. When the column is also a panel variable its violins, bars, and mosaic axis
+---those panels. When the column is also a panel variable its rainclouds, bars, and mosaic axis
 ---share the colors. Pass "" to clear the grouping. Clears point_colors().
 ---
 ---**Example**
@@ -9398,7 +11741,7 @@ function datamunge.Splom:group_by(column, palette) end
 ---@return datamunge.Splom # This matrix, for chaining.
 function datamunge.Splom:point_colors(colors) end
 
----Sets the fills cycled over categorical levels in violins and stacked bars.
+---Sets the fills cycled over categorical levels in rainclouds and stacked bars.
 ---
 ---An empty vector restores the default palette. group_by() and the factor form of
 ---set_col() override it for their own column. Scatter points are unaffected.
@@ -9466,7 +11809,7 @@ function datamunge.Splom:prediction_level(value) end
 ---@return datamunge.Splom # This matrix, for chaining.
 function datamunge.Splom:bins(value) end
 
----Toggles the light background grid of the scatter and violin panels (default on).
+---Toggles the light background grid of the scatter and raincloud panels (default on).
 ---
 ---**Example**
 ---
@@ -9711,6 +12054,14 @@ function datamunge.LM:plot_scale_location() end
 ---C++ `datamunge::LM::plot_residuals_vs_leverage`
 ---@return datamunge.RPlot
 function datamunge.LM:plot_residuals_vs_leverage() end
+
+---The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+---@return datamunge.RPlot # The plot.
+function datamunge.LM:plot_residuals() end
+
+---The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+---@return datamunge.RLayout # The layout of the standard figures.
+function datamunge.LM:plot_diagnostics() end
 
 ---Saves all four diagnostic plots as "<path_prefix>_<name>.svg".
 ---@param path_prefix string
@@ -10233,6 +12584,16 @@ function datamunge.DecisionTreeClassifier:plot_classification(data, x_feature, y
 ---@return datamunge.RPlot
 function datamunge.DecisionTreeClassifier:plot_decision_regions(x_feature, y_feature, grid_resolution) end
 
+---The model's standard diagnostic panel: the training confusion matrix and the
+---model's other standard figures (see the core model's plot_diagnostics()).
+---@return datamunge.RLayout # The layout.
+function datamunge.DecisionTreeClassifier:plot_diagnostics() end
+
+---Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+---@param top? integer Draw only the `top` most important predictors; 0 draws all. (default: `0`)
+---@return datamunge.RPlot # The plot.
+function datamunge.DecisionTreeClassifier:plot_importance(top) end
+
 ---SWIG-friendly facade for datamunge::stats::DecisionTreeRegressor — a CART-style regression tree.
 ---@class datamunge.DecisionTreeRegressor
 ---@overload fun(data: datamunge.DataFrame, formula: string, max_depth?: integer, min_samples_split?: integer, min_samples_leaf?: integer): datamunge.DecisionTreeRegressor
@@ -10293,6 +12654,19 @@ function datamunge.DecisionTreeRegressor:plot_predicted_vs_actual() end
 ---C++ `datamunge::DecisionTreeRegressor::plot_residuals_vs_fitted`
 ---@return datamunge.RPlot
 function datamunge.DecisionTreeRegressor:plot_residuals_vs_fitted() end
+
+---The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+---@return datamunge.RPlot # The plot.
+function datamunge.DecisionTreeRegressor:plot_residuals() end
+
+---The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+---@return datamunge.RLayout # The layout of the standard figures.
+function datamunge.DecisionTreeRegressor:plot_diagnostics() end
+
+---Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+---@param top? integer Draw only the `top` most important predictors; 0 draws all. (default: `0`)
+---@return datamunge.RPlot # The plot.
+function datamunge.DecisionTreeRegressor:plot_importance(top) end
 
 ---SWIG-friendly facade for datamunge::stats::RandomForestClassifier — a bagged ensemble of CART trees,
 ---each fit on a bootstrap sample with a random subset of predictors considered at every split.
@@ -10369,6 +12743,16 @@ function datamunge.RandomForestClassifier:plot_classification(data, x_feature, y
 ---@return datamunge.RPlot
 function datamunge.RandomForestClassifier:plot_decision_regions(x_feature, y_feature, grid_resolution) end
 
+---The model's standard diagnostic panel: the training confusion matrix and the
+---model's other standard figures (see the core model's plot_diagnostics()).
+---@return datamunge.RLayout # The layout.
+function datamunge.RandomForestClassifier:plot_diagnostics() end
+
+---Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+---@param top? integer Draw only the `top` most important predictors; 0 draws all. (default: `0`)
+---@return datamunge.RPlot # The plot.
+function datamunge.RandomForestClassifier:plot_importance(top) end
+
 ---SWIG-friendly facade for datamunge::stats::RandomForestRegressor — a bagged ensemble of CART regression
 ---trees, each fit on a bootstrap sample with a random subset of predictors considered at every split.
 ---@class datamunge.RandomForestRegressor
@@ -10434,6 +12818,19 @@ function datamunge.RandomForestRegressor:plot_predicted_vs_actual() end
 ---C++ `datamunge::RandomForestRegressor::plot_residuals_vs_fitted`
 ---@return datamunge.RPlot
 function datamunge.RandomForestRegressor:plot_residuals_vs_fitted() end
+
+---The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+---@return datamunge.RPlot # The plot.
+function datamunge.RandomForestRegressor:plot_residuals() end
+
+---The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+---@return datamunge.RLayout # The layout of the standard figures.
+function datamunge.RandomForestRegressor:plot_diagnostics() end
+
+---Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+---@param top? integer Draw only the `top` most important predictors; 0 draws all. (default: `0`)
+---@return datamunge.RPlot # The plot.
+function datamunge.RandomForestRegressor:plot_importance(top) end
 
 ---SWIG-friendly facade for datamunge::stats::ElasticNet — regularized linear regression fit by
 ---coordinate descent (alpha=0 is ridge, alpha=1 is lasso); see also the Ridge and Lasso convenience
@@ -10537,6 +12934,14 @@ function datamunge.ElasticNet:plot_predicted_vs_actual() end
 ---@return datamunge.RPlot
 function datamunge.ElasticNet:plot_residuals_vs_fitted() end
 
+---The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+---@return datamunge.RPlot # The plot.
+function datamunge.ElasticNet:plot_residuals() end
+
+---The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+---@return datamunge.RLayout # The layout of the standard figures.
+function datamunge.ElasticNet:plot_diagnostics() end
+
 ---SWIG-friendly facade for datamunge::stats::Ridge — pure L2-penalized ("ridge") regression, a special
 ---case of ElasticNet with alpha fixed to 0. Shrinks coefficients toward zero without ever zeroing them.
 ---@class datamunge.Ridge
@@ -10626,6 +13031,14 @@ function datamunge.Ridge:plot_predicted_vs_actual() end
 ---C++ `datamunge::Ridge::plot_residuals_vs_fitted`
 ---@return datamunge.RPlot
 function datamunge.Ridge:plot_residuals_vs_fitted() end
+
+---The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+---@return datamunge.RPlot # The plot.
+function datamunge.Ridge:plot_residuals() end
+
+---The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+---@return datamunge.RLayout # The layout of the standard figures.
+function datamunge.Ridge:plot_diagnostics() end
 
 ---SWIG-friendly facade for datamunge::stats::Lasso — pure L1-penalized ("lasso") regression, a special
 ---case of ElasticNet with alpha fixed to 1. Can shrink coefficients exactly to zero, performing
@@ -10722,6 +13135,14 @@ function datamunge.Lasso:plot_predicted_vs_actual() end
 ---@return datamunge.RPlot
 function datamunge.Lasso:plot_residuals_vs_fitted() end
 
+---The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+---@return datamunge.RPlot # The plot.
+function datamunge.Lasso:plot_residuals() end
+
+---The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+---@return datamunge.RLayout # The layout of the standard figures.
+function datamunge.Lasso:plot_diagnostics() end
+
 ---SWIG-friendly facade for datamunge::stats::KNNClassifier — k-nearest-neighbors classification.
 ---Since a training point's nearest neighbor is always itself, training_accuracy()/confusion_matrix()
 ---report leave-one-out performance rather than a trivial resubstitution fit.
@@ -10785,6 +13206,11 @@ function datamunge.KNNClassifier:plot_classification(data, x_feature, y_feature)
 ---@return datamunge.RPlot
 function datamunge.KNNClassifier:plot_decision_regions(x_feature, y_feature, grid_resolution) end
 
+---The model's standard diagnostic panel: the training confusion matrix and the
+---model's other standard figures (see the core model's plot_diagnostics()).
+---@return datamunge.RLayout # The layout.
+function datamunge.KNNClassifier:plot_diagnostics() end
+
 ---SWIG-friendly facade for datamunge::stats::KNNRegressor — k-nearest-neighbors regression. As with
 ---KNNClassifier, fitted_values()/r_squared()/rmse() report leave-one-out performance.
 ---@class datamunge.KNNRegressor
@@ -10834,6 +13260,14 @@ function datamunge.KNNRegressor:plot_predicted_vs_actual() end
 ---C++ `datamunge::KNNRegressor::plot_residuals_vs_fitted`
 ---@return datamunge.RPlot
 function datamunge.KNNRegressor:plot_residuals_vs_fitted() end
+
+---The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+---@return datamunge.RPlot # The plot.
+function datamunge.KNNRegressor:plot_residuals() end
+
+---The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+---@return datamunge.RLayout # The layout of the standard figures.
+function datamunge.KNNRegressor:plot_diagnostics() end
 
 ---SWIG-friendly facade for datamunge::stats::KMeans — k-means clustering (Lloyd's
 ---algorithm with k-means++ initialization) fit from a DataFrame and a list of numeric
@@ -11670,6 +14104,16 @@ function datamunge.GBMClassifier:plot_decision_regions(x_feature, y_feature, gri
 ---@return datamunge.RPlot
 function datamunge.GBMClassifier:plot_training_deviance() end
 
+---The model's standard diagnostic panel: the training confusion matrix and the
+---model's other standard figures (see the core model's plot_diagnostics()).
+---@return datamunge.RLayout # The layout.
+function datamunge.GBMClassifier:plot_diagnostics() end
+
+---Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+---@param top? integer Draw only the `top` most important predictors; 0 draws all. (default: `0`)
+---@return datamunge.RPlot # The plot.
+function datamunge.GBMClassifier:plot_importance(top) end
+
 ---SWIG-friendly facade for datamunge::stats::GBMRegressor — a sequence of shallow regression trees,
 ---each fit to the residuals of the current ensemble (gradient boosting on squared error).
 ---@class datamunge.GBMRegressor
@@ -11731,6 +14175,19 @@ function datamunge.GBMRegressor:plot_residuals_vs_fitted() end
 ---C++ `datamunge::GBMRegressor::plot_training_deviance`
 ---@return datamunge.RPlot
 function datamunge.GBMRegressor:plot_training_deviance() end
+
+---The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+---@return datamunge.RPlot # The plot.
+function datamunge.GBMRegressor:plot_residuals() end
+
+---The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+---@return datamunge.RLayout # The layout of the standard figures.
+function datamunge.GBMRegressor:plot_diagnostics() end
+
+---Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+---@param top? integer Draw only the `top` most important predictors; 0 draws all. (default: `0`)
+---@return datamunge.RPlot # The plot.
+function datamunge.GBMRegressor:plot_importance(top) end
 
 ---SWIG-friendly facade for datamunge::stats::XGBoostClassifier — regularized, second-order (gradient +
 ---Hessian) multiclass gradient boosting, using the same regularized-gain tree-growing objective as the
@@ -11806,6 +14263,16 @@ function datamunge.XGBoostClassifier:plot_decision_regions(x_feature, y_feature,
 ---@return datamunge.RPlot
 function datamunge.XGBoostClassifier:plot_training_deviance() end
 
+---The model's standard diagnostic panel: the training confusion matrix and the
+---model's other standard figures (see the core model's plot_diagnostics()).
+---@return datamunge.RLayout # The layout.
+function datamunge.XGBoostClassifier:plot_diagnostics() end
+
+---Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+---@param top? integer Draw only the `top` most important predictors; 0 draws all. (default: `0`)
+---@return datamunge.RPlot # The plot.
+function datamunge.XGBoostClassifier:plot_importance(top) end
+
 ---SWIG-friendly facade for datamunge::stats::XGBoostRegressor — regularized, second-order gradient
 ---boosting regression with the same tree-growing objective as the XGBoost algorithm.
 ---@class datamunge.XGBoostRegressor
@@ -11867,6 +14334,19 @@ function datamunge.XGBoostRegressor:plot_residuals_vs_fitted() end
 ---C++ `datamunge::XGBoostRegressor::plot_training_deviance`
 ---@return datamunge.RPlot
 function datamunge.XGBoostRegressor:plot_training_deviance() end
+
+---The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+---@return datamunge.RPlot # The plot.
+function datamunge.XGBoostRegressor:plot_residuals() end
+
+---The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+---@return datamunge.RLayout # The layout of the standard figures.
+function datamunge.XGBoostRegressor:plot_diagnostics() end
+
+---Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+---@param top? integer Draw only the `top` most important predictors; 0 draws all. (default: `0`)
+---@return datamunge.RPlot # The plot.
+function datamunge.XGBoostRegressor:plot_importance(top) end
 
 ---SWIG-friendly facade for datamunge::stats::KernelRegression — Nadaraya-Watson kernel regression, a
 ---nonparametric fit where each prediction is a kernel-weighted average of training responses.
@@ -11939,6 +14419,14 @@ function datamunge.KernelRegression:plot_residuals_vs_fitted() end
 ---C++ `datamunge::KernelRegression::plot_cv_curve`
 ---@return datamunge.RPlot
 function datamunge.KernelRegression:plot_cv_curve() end
+
+---The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+---@return datamunge.RPlot # The plot.
+function datamunge.KernelRegression:plot_residuals() end
+
+---The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+---@return datamunge.RLayout # The layout of the standard figures.
+function datamunge.KernelRegression:plot_diagnostics() end
 
 ---SWIG-friendly facade for datamunge::stats::GaussianProcessRegression — exact Gaussian process
 ---regression with an RBF kernel, fit via Cholesky decomposition. Unlike every other regressor here,
@@ -12037,6 +14525,14 @@ function datamunge.GaussianProcessRegression:plot_residuals_vs_fitted() end
 ---@return datamunge.RPlot
 function datamunge.GaussianProcessRegression:plot_length_scale_profile() end
 
+---The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+---@return datamunge.RPlot # The plot.
+function datamunge.GaussianProcessRegression:plot_residuals() end
+
+---The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+---@return datamunge.RLayout # The layout of the standard figures.
+function datamunge.GaussianProcessRegression:plot_diagnostics() end
+
 ---SWIG-friendly facade for datamunge::stats::NaiveBayesClassifier — a Naive Bayes classifier that
 ---models numeric predictors with per-class Gaussians and categorical predictors with per-class
 ---frequency tables (each categorical predictor's levels modeled jointly as one variable, not as
@@ -12099,6 +14595,11 @@ function datamunge.NaiveBayesClassifier:plot_classification(data, x_feature, y_f
 ---@param grid_resolution? integer (default: `60`)
 ---@return datamunge.RPlot
 function datamunge.NaiveBayesClassifier:plot_decision_regions(x_feature, y_feature, grid_resolution) end
+
+---The model's standard diagnostic panel: the training confusion matrix and the
+---model's other standard figures (see the core model's plot_diagnostics()).
+---@return datamunge.RLayout # The layout.
+function datamunge.NaiveBayesClassifier:plot_diagnostics() end
 
 ---SWIG-friendly facade for datamunge::stats::GLM — a generalized linear model (gaussian, binomial,
 ---poisson, or Gamma family with its canonical link, matching R's glm() defaults) fit by iteratively
@@ -12235,6 +14736,14 @@ function datamunge.GLM:plot_scale_location() end
 ---C++ `datamunge::GLM::plot_residuals_vs_leverage`
 ---@return datamunge.RPlot
 function datamunge.GLM:plot_residuals_vs_leverage() end
+
+---The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+---@return datamunge.RPlot # The plot.
+function datamunge.GLM:plot_residuals() end
+
+---The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+---@return datamunge.RLayout # The layout of the standard figures.
+function datamunge.GLM:plot_diagnostics() end
 
 ---C++ `datamunge::GLM::save_diagnostic_plots`
 ---@param path_prefix string
@@ -16006,6 +18515,110 @@ function datamunge.resultant(a, b) end
 ---@return number
 function datamunge.discriminant(p) end
 
+---`n` colours from green through yellow and brown to near-white, as R's `terrain.colors(n)`.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If `n` is 0.
+---@param n integer Number of colours (at least 1).
+---@return datamunge.RGB[] # The palette, low to high.
+function datamunge.terrain_colors(n) end
+
+---`n` colours from dark blue through white to dark red, a diverging palette for signed
+---values such as correlations (ColorBrewer's RdBu, reversed so that low is blue).
+---
+---Interpolates linearly between the seven RdBu anchor colours; an odd `n` puts pure
+---near-white (247, 247, 247) in the middle, so with `z_min = -z_max` in RPlot::image() zero
+---maps to white.
+---
+---**Example**
+---
+---```cpp
+---const auto pal = dm::graphics::diverging_colors(3);
+---std::print("{} {} {}\n", pal[0].r, pal[1].g, pal[2].r);  // 33 247 178
+---```
+---
+---**References**
+---
+---- C. Brewer, ColorBrewer 2.0 (RdBu scheme): https://colorbrewer2.org
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If `n` is 0.
+---
+---See also: `terrain_colors()`, `RPlot::image()`
+---@param n integer Number of colours (at least 1; 1 gives the white midpoint).
+---@return datamunge.RGB[] # The palette, low (blue) to high (red).
+function datamunge.diverging_colors(n) end
+
+---`n` colours of the viridis scale, from dark purple through blue and green to yellow,
+---matching R's `viridisLite::viridis(n)` at n = 10.
+---
+---Viridis is perceptually uniform, so equal steps in value look like equal steps in colour,
+---and it stays readable in greyscale and for the common forms of colour blindness. Colours are
+---interpolated linearly between viridis(10)'s ten anchors.
+---
+---**Example**
+---
+---```cpp
+---const auto pal = dm::graphics::viridis_colors(10);
+---std::print("{} {} {}\n", pal[0].r, pal[5].g, pal[9].b);  // 68 158 37
+---```
+---
+---**References**
+---
+---- S. van der Walt and N. Smith (2015). "mpl colourmaps" (viridis): https://bids.github.io/colormap/
+---- viridisLite: https://sjmgarnier.github.io/viridisLite/
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If `n` is 0.
+---
+---See also: `value_colors()`, `terrain_colors()`
+---@param n integer Number of colours (at least 1).
+---@return datamunge.RGB[] # The palette, low (purple) to high (yellow).
+function datamunge.viridis_colors(n) end
+
+---One colour per value on a continuous scale, for colouring scatter points by a
+---numeric variable (ggplot2's `scale_colour_viridis_c()`).
+---
+---Each value is mapped linearly from [`z_min`, `z_max`] to the palette and rounded to the
+---nearest entry; values outside are clamped, NaN values get grey (190, 190, 190), and a zero
+---range maps everything to the middle colour. Pass the result to RPlot::points_colored().
+---
+---**Example**
+---
+---```cpp
+---const auto cols = dm::graphics::value_colors({0.0, 0.5, 1.0}, dm::graphics::viridis_colors(3));
+---std::print("{} {} {}\n", cols[0].r, cols[1].r, cols[2].r);  // 68 35 253
+---```
+---
+---See also: `viridis_colors()`, `RPlot::points_colored()`
+---@param values number[] Values to colour.
+---@param palette? datamunge.RGB[] Colours from low to high (default viridis_colors(256)). (default: `{}`)
+---@param z_min? number Value of the first colour; NaN (the default) uses the smallest value.
+---@param z_max? number Value of the last colour; NaN (the default) uses the largest value.
+---@return datamunge.RGB[] # One colour per value.
+function datamunge.value_colors(values, palette, z_min, z_max) end
+
+---Integrate one HMC proposal with fixed step size and caller-provided momentum.
+---The mass matrix is the identity. The caller can apply the Metropolis
+---correction by accepting when log(uniform) is less than -energy_change.
+---
+---```cpp
+---dm::bayes::AutodiffModel density([](auto&, const auto& q) { return -.5 * q[0] * q[0]; });
+---auto proposal = dm::bayes::hmc_proposal(density, {1.0}, {0.0}, .1, 10);
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Invalid dimensions, inputs or step size.
+---
+---See also: `HMC`, `leapfrog_gaussian_acceptance()`
+---@param log_posterior datamunge.DifferentiableFunction Differentiable log density, up to an additive constant.
+---@param position number[] Finite initial position on the unconstrained scale.
+---@param momentum number[] Finite initial momentum with the same dimension.
+---@param step_size number Positive finite leapfrog step size.
+---@param num_steps integer Positive number of leapfrog steps.
+---@return datamunge.HMCProposal # Proposed position and momentum and their signed energy change. Nonfinite proposed energy is reported as computed for divergence diagnostics.
+function datamunge.hmc_proposal(log_posterior, position, momentum, step_size, num_steps) end
+
 ---Exact expected Metropolis acceptance of one HMC proposal (fixed step size and
 ---number of leapfrog steps, unit mass) on a one-dimensional
 ---
@@ -16505,20 +19118,23 @@ function datamunge.kmeans_segment(img, k, max_iterations, seed) end
 ---@return string # The directory path (it may not exist yet).
 function datamunge.data_home() end
 
----The names fetch() accepts, sorted: "california_housing", "cifar10", "cifar100",
----"diamonds", "fashion_mnist", "karate_club", "mnist", "rebot_devarm", "sudoku".
+---Sorted canonical names accepted by fetch(), including audited UCI tables.
+---
+---UCI aliases are listed by datasets::uci_catalog().
 ---
 ---**Example**
 ---
 ---```cpp
 ---for (const auto& name : dm::datasets::downloadable()) std::print("{}\n", name);
 ---```
----@return string[]
+---@return string[] # An owned list of names, with no network or filesystem access.
 function datamunge.downloadable() end
 
 ---Makes sure a downloadable dataset is on disk and returns where it is.
 ---
----For the tabular datasets ("diamonds", "california_housing") this is the CSV file. For the
+---For tabular datasets this is the CSV file. UCI names such as "uci_53"
+---and "uci_iris" point to the same cache. UCI verifies size and SHA-256 on
+---every access and stages complete bytes before publishing them. For the
 ---image datasets it is a directory: "mnist" and "fashion_mnist" hold the four uncompressed
 ---IDX files (`train-images-idx3-ubyte`, ...); "cifar10" holds `data_batch_1..5.bin` and
 ---`test_batch.bin`; "cifar100" holds `train.bin` and `test.bin` (the binary versions);
@@ -16552,8 +19168,8 @@ function datamunge.downloadable() end
 ---* `std::runtime_error`: if files are missing and downloading is disabled or fails, or a download does not match its checksum.
 ---
 ---See also: `data_home()`, `downloadable()`, `download_file()`, `karate_club()`
----@param name string One of downloadable().
----@param directory? string Where the files live; empty means `data_home() + "/" + name`. Files already present there are used as they are, except DevArm and karate_club's verified files. (default: `""`)
+---@param name string One of downloadable() or a registered UCI alias.
+---@param directory? string Where the files live; empty means `data_home() + "/" + name`. Files already present there are used as they are, except UCI, DevArm and karate_club's verified files. (default: `""`)
 ---@return string # The local path of the CSV file or the dataset directory.
 function datamunge.fetch(name, directory) end
 
@@ -16933,89 +19549,6 @@ function datamunge.convex_hull_trace(points, options) end
 ---@return datamunge.Point2D[] # Owned unsnapped normal point cloud.
 function datamunge.sample_gaussian_points(count, seed, max_points) end
 
----`n` colours from green through yellow and brown to near-white, as R's `terrain.colors(n)`.
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If `n` is 0.
----@param n integer Number of colours (at least 1).
----@return datamunge.RGB[] # The palette, low to high.
-function datamunge.terrain_colors(n) end
-
----`n` colours from dark blue through white to dark red, a diverging palette for signed
----values such as correlations (ColorBrewer's RdBu, reversed so that low is blue).
----
----Interpolates linearly between the seven RdBu anchor colours; an odd `n` puts pure
----near-white (247, 247, 247) in the middle, so with `z_min = -z_max` in RPlot::image() zero
----maps to white.
----
----**Example**
----
----```cpp
----const auto pal = dm::graphics::diverging_colors(3);
----std::print("{} {} {}\n", pal[0].r, pal[1].g, pal[2].r);  // 33 247 178
----```
----
----**References**
----
----- C. Brewer, ColorBrewer 2.0 (RdBu scheme): https://colorbrewer2.org
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If `n` is 0.
----
----See also: `terrain_colors()`, `RPlot::image()`
----@param n integer Number of colours (at least 1; 1 gives the white midpoint).
----@return datamunge.RGB[] # The palette, low (blue) to high (red).
-function datamunge.diverging_colors(n) end
-
----`n` colours of the viridis scale, from dark purple through blue and green to yellow,
----matching R's `viridisLite::viridis(n)` at n = 10.
----
----Viridis is perceptually uniform, so equal steps in value look like equal steps in colour,
----and it stays readable in greyscale and for the common forms of colour blindness. Colours are
----interpolated linearly between viridis(10)'s ten anchors.
----
----**Example**
----
----```cpp
----const auto pal = dm::graphics::viridis_colors(10);
----std::print("{} {} {}\n", pal[0].r, pal[5].g, pal[9].b);  // 68 158 37
----```
----
----**References**
----
----- S. van der Walt and N. Smith (2015). "mpl colourmaps" (viridis): https://bids.github.io/colormap/
----- viridisLite: https://sjmgarnier.github.io/viridisLite/
----
----**Errors** (raised as Lua errors)
----* `std::invalid_argument`: If `n` is 0.
----
----See also: `value_colors()`, `terrain_colors()`
----@param n integer Number of colours (at least 1).
----@return datamunge.RGB[] # The palette, low (purple) to high (yellow).
-function datamunge.viridis_colors(n) end
-
----One colour per value on a continuous scale, for colouring scatter points by a
----numeric variable (ggplot2's `scale_colour_viridis_c()`).
----
----Each value is mapped linearly from [`z_min`, `z_max`] to the palette and rounded to the
----nearest entry; values outside are clamped, NaN values get grey (190, 190, 190), and a zero
----range maps everything to the middle colour. Pass the result to RPlot::points_colored().
----
----**Example**
----
----```cpp
----const auto cols = dm::graphics::value_colors({0.0, 0.5, 1.0}, dm::graphics::viridis_colors(3));
----std::print("{} {} {}\n", cols[0].r, cols[1].r, cols[2].r);  // 68 35 253
----```
----
----See also: `viridis_colors()`, `RPlot::points_colored()`
----@param values number[] Values to colour.
----@param palette? datamunge.RGB[] Colours from low to high (default viridis_colors(256)). (default: `{}`)
----@param z_min? number Value of the first colour; NaN (the default) uses the smallest value.
----@param z_max? number Value of the last colour; NaN (the default) uses the largest value.
----@return datamunge.RGB[] # One colour per value.
-function datamunge.value_colors(values, palette, z_min, z_max) end
-
 ---Compute the complete logical capture size without allocating a DTW matrix.
 ---Checks positive lengths, int path-index representability and size_t geometry.
 ---A representable count does not promise that the corresponding buffers fit memory.
@@ -17190,63 +19723,181 @@ function datamunge.plot_dtw_alignment(a, b, result, offset, max_pairs) end
 ---@return number
 function datamunge.discrete_frechet_distance(p, q) end
 
----C++ `datamunge::geometry::detail::circle_from_one_point`
----@param p datamunge.Point2D
----@return datamunge.Circle
-function datamunge.circle_from_one_point(p) end
-
----C++ `datamunge::geometry::detail::circle_from_two_points`
----@param a datamunge.Point2D
----@param b datamunge.Point2D
----@return datamunge.Circle
-function datamunge.circle_from_two_points(a, b) end
-
----C++ `datamunge::geometry::detail::circle_from_three_points`
----@param a datamunge.Point2D
----@param b datamunge.Point2D
----@param c datamunge.Point2D
----@return datamunge.Circle
-function datamunge.circle_from_three_points(a, b, c) end
-
----C++ `datamunge::geometry::detail::circle_contains`
----@param circle datamunge.Circle
----@param p datamunge.Point2D
----@return boolean
-function datamunge.circle_contains(circle, p) end
-
----The smallest circle enclosing every point in `points` (Welzl's algorithm, the
----classical "incremental with boundary point sets" formulation: a point violating the
----current circle must lie on the boundary of the true minimal circle, so it's fixed
----in place and the problem re-solved for the remaining points). Points are shuffled
----first (fixed seed, for determinism) since the algorithm's expected running time
----depends on processing order; this implementation skips the further "move-to-front"
----optimization real Welzl uses for guaranteed expected-linear time; O(n^3) worst case
----here is still polynomial and far simpler to get right, matching this module's usual
----complexity/simplicity tradeoff. Throws std::invalid_argument for an empty input.
----@param points datamunge.Point2D[]
----@return datamunge.Circle
+---Compute a seeded incremental enclosing circle using three nested loops.
+---Fixed MT19937-64 seed42 and std::shuffle preserve ordinary processing order
+---on the same standard library. One/two/three-point boundary rebuilds use
+---translated long-double geometry, exact orientation for collinearity, and
+---overflow checks. Collinear triples use the farthest-pair diameter.
+---Containment tolerance is1e-9*max(1,radius), so the returned circle is a
+---numerical approximation, not an exact enclosure/minimality certificate.
+---O(n^3) worst-case tests, O(n) copied driver storage. No expected-linear
+---guarantee for this particular loop implementation or timing claim.
+---
+---**Example**
+---
+---```cpp
+---auto c=dm::geometry::min_enclosing_circle({{0,0},{2,0},{1,0}});
+---std::print("{} {}\n",c.center.x,c.radius); // 1 1
+---```
+---
+---**References**
+---
+---- E. Welzl (1991), Smallest enclosing disks (balls and ellipsoids), LNCS555,359–370, doi:10.1007/BFb0038202 (boundary-set framework; explicit nested-loop variant here).
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If input is empty or nonfinite.
+---* `std::overflow_error`: If rebuilt center/radius is unrepresentable.
+---
+---See also: `min_enclosing_circle_trace()`, `enclosing_circle_check()`
+---@param points datamunge.Point2D[] Nonempty finite points; duplicates and collinearity allowed.
+---@return datamunge.Circle # Owned finite center/radius.
 function datamunge.min_enclosing_circle(points) end
 
----True if `point` lies strictly inside the simple polygon `vertices` (given in
----either winding order), via the standard even-odd ray-casting rule (Franklin's
----PNPOLY). Behavior for a point exactly on an edge is unspecified (as it is for every
----ray-casting implementation) -- it may be reported as inside or outside depending on
----which edge and floating-point rounding.
----@param point datamunge.Point2D
----@param vertices datamunge.Point2D[]
----@return boolean
-function datamunge.point_in_polygon(point, vertices) end
+---Capture actual containment/rebuild events of the ordinary producer.
+---No replay. Three copies/identity units per input are pre-admitted, then one
+---per actual test. No partial trace escapes a quota failure. History storage
+---is proportional to admitted entries; zero disables the optional cap.
+---
+---**Example**
+---
+---```cpp
+---auto t=dm::geometry::min_enclosing_circle_trace({{0,0},{2,0}});
+---std::print("{}\n",t.captured_entries); // 8
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If input is empty or nonfinite.
+---* `std::overflow_error`: If circle geometry is unrepresentable.
+---* `std::length_error`: If quota/count geometry exceeds its limit.
+---* `std::bad_alloc`: If allocation fails.
+---
+---See also: `EnclosingCircleTrace`
+---@param points datamunge.Point2D[] Nonempty finite points, retained by value in original order.
+---@param max_entries? integer Capture cap, default1000000; zero disables. (default: `1000000`)
+---@return datamunge.EnclosingCircleTrace # Owned actual order, events and final circle.
+function datamunge.min_enclosing_circle_trace(points, max_entries) end
 
----The polygon's signed area via the shoelace formula: positive for
----counterclockwise-ordered vertices, negative for clockwise.
----@param vertices datamunge.Point2D[]
----@return number
-function datamunge.signed_polygon_area(vertices) end
+---Check supplied points using the producer's radial containment tolerance.
+---O(n) work/storage. No mutation, fitting or exact support/minimality assertion.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::enclosing_circle_check({{1,0},1},{{0,0},{2,0}}).outside); // 0
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If any geometry is invalid/nonfinite.
+---* `std::overflow_error`: If a residual cannot be represented as double.
+---
+---See also: `min_enclosing_circle()`
+---@param circle datamunge.Circle Finite center and finite nonnegative radius.
+---@param points datamunge.Point2D[] Finite points, empty allowed.
+---@return datamunge.EnclosingCircleCheck # Owned original-order residuals and tolerance-aware counts.
+function datamunge.enclosing_circle_check(circle, points) end
 
----The polygon's (unsigned) area, regardless of vertex winding order.
----@param vertices datamunge.Point2D[]
----@return number
-function datamunge.polygon_area(vertices) end
+---Generate the original eighty-point normal cloud.
+---Uses std::mt19937 seed2718281 and normal_distribution(0,2), drawing x then y.
+---Distribution implementation can differ across standard libraries.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::enclosing_circle_demo().size()); // 80
+---```
+---
+---See also: `min_enclosing_circle()`
+---@return datamunge.Point2D[] # Owned original80 finite coordinates.
+function datamunge.enclosing_circle_demo() end
+
+---Sample a supplied circle's boundary for plotting, with a closing duplicate.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::circle_boundary({{0,0},1},4).size()); // 5
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If circle is invalid or segment count is zero.
+---* `std::length_error`: If segment count exceeds1000000.
+---* `std::overflow_error`: If a boundary coordinate is unrepresentable.
+---
+---See also: `Circle`
+---@param circle datamunge.Circle Finite center/nonnegative finite radius.
+---@param segments? integer Positive segment count, default100, at most1000000. (default: `100`)
+---@return datamunge.Point2D[] # Owned segments+1 points, last equal to first.
+function datamunge.circle_boundary(circle, segments) end
+
+---Construct a singleton zero-radius circle with finite-point validation.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::detail::circle_from_one_point({1,2}).radius); // 0
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If p is nonfinite.
+---
+---See also: `min_enclosing_circle()`
+---@param p datamunge.Point2D Finite point.
+---@return datamunge.Circle # Owned singleton circle.
+function datamunge.circle_from_one_point(p) end
+
+---Construct a two-point diameter circle using checked wide midpoint arithmetic.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::detail::circle_from_two_points({0,0},{2,0}).radius); // 1
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If a coordinate is nonfinite.
+---* `std::overflow_error`: If radius/center is unrepresentable.
+---
+---See also: `min_enclosing_circle()`
+---@param a datamunge.Point2D First finite endpoint.
+---@param b datamunge.Point2D Second finite endpoint.
+---@return datamunge.Circle # Owned midpoint circle; duplicates give zero radius.
+function datamunge.circle_from_two_points(a, b) end
+
+---Construct a translated circumcircle or a farthest-pair collinear diameter.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::detail::circle_from_three_points({0,0},{4,0},{0,3}).radius); // 2.5
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If a coordinate is nonfinite.
+---* `std::overflow_error`: If circle arithmetic is unrepresentable.
+---
+---See also: `min_enclosing_circle()`
+---@param a datamunge.Point2D First finite boundary point.
+---@param b datamunge.Point2D Second finite boundary point.
+---@param c datamunge.Point2D Third finite boundary point.
+---@return datamunge.Circle # Owned checked circle through noncollinear boundary points, or collinear diameter.
+function datamunge.circle_from_three_points(a, b, c) end
+
+---Test a point with the same tolerance used by the incremental producer.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::detail::circle_contains({{0,0},1},{1,0})); // true
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If circle or point is invalid.
+---
+---See also: `enclosing_circle_check()`
+---@param circle datamunge.Circle Finite center and finite nonnegative radius.
+---@param p datamunge.Point2D Finite query point.
+---@return boolean # Distance<=radius+1e-9*max(1,radius).
+function datamunge.circle_contains(circle, p) end
 
 ---The centroid (center of mass, assuming uniform density) of the polygon's ENCLOSED
 ---AREA -- not the average of its vertex coordinates, which is a different point for
@@ -17264,52 +19915,157 @@ function datamunge.polygon_centroid(vertices) end
 ---@return boolean
 function datamunge.is_convex_polygon(vertices) end
 
----C++ `datamunge::geometry::orientation`
----@param a datamunge.Point2D
----@param b datamunge.Point2D
----@param c datamunge.Point2D
----@return datamunge.Orientation
+---Return the exact orientation enum of three stored finite binary64 points.
+---Delegates to the canonical bounded dyadic integer predicate, without epsilon or overflow-prone floating products. Constant bounded work/storage; inputs unchanged.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",int(dm::geometry::orientation({0,0},{1,0},{0,1}))); // 2
+---```
+---
+---**References**
+---
+---- Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Nonfinite coordinate.
+---
+---See also: `orientation_sign()`
+---@param a datamunge.Point2D First finite point.
+---@param b datamunge.Point2D Second finite point.
+---@param c datamunge.Point2D Third finite point.
+---@return datamunge.Orientation # Exact collinear, clockwise or counterclockwise enum.
 function datamunge.orientation(a, b, c) end
 
----C++ `datamunge::geometry::detail::on_segment`
----@param p datamunge.Point2D
----@param q datamunge.Point2D
----@param r datamunge.Point2D
----@return boolean
-function datamunge.on_segment(p, q, r) end
+---Classify exact closed-segment contact and construct its unique point or overlap bounds.
+---Evaluates four canonical exact orientation signs. Opposite nonzero signs on both baselines identify a proper crossing; zero signs use closed coordinate bounds. Collinear endpoint/point-segment cases return Point; nonzero interval overlaps return Overlap with lexicographically ordered endpoint bounds. Proper crossing coordinates use a widened quotient of exactly accumulated determinants, then convex interpolation and final double narrowing. The contact decision is exact for represented finite coordinates; a constructed interior point is approximate, not a correctly rounded rational certificate. Trace and run use the same fixed-size producing record, with no replay or dynamic history. Constant bounded work/storage, no shared state; borrowed inputs unchanged.
+---
+---**Example**
+---
+---```cpp
+---auto t=dm::geometry::segment_intersection_run({0,0},{2,2},{0,2},{2,0});
+---std::print("{} {} {}\n",int(t.contact),t.first.x,t.first.y); // 1 1 1
+---```
+---
+---**References**
+---
+---- Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Nonfinite coordinate.
+---* `std::overflow_error`: A nonzero construction quotient or final point is outside the finite represented range.
+---
+---See also: `segments_intersect()`, `cross_difference_ratio()`
+---@param p datamunge.Point2D First segment start.
+---@param q datamunge.Point2D First segment end.
+---@param r datamunge.Point2D Second segment start.
+---@param s datamunge.Point2D Second segment end.
+---@return datamunge.SegmentIntersectionRun # Owned exact contact, actual predicates, and approximate point/exact overlap endpoint coordinates.
+function datamunge.segment_intersection_run(p, q, r, s) end
 
----True if segments p1-q1 and p2-q2 intersect (including touching at an endpoint, or
----overlapping collinear segments) -- the standard CLRS-style orientation-based test.
----@param p1 datamunge.Point2D
----@param q1 datamunge.Point2D
----@param p2 datamunge.Point2D
----@param q2 datamunge.Point2D
----@return boolean
+---Classify exact closed-segment contact and construct its unique point or overlap bounds.
+---Evaluates four canonical exact orientation signs. Opposite nonzero signs on both baselines identify a proper crossing; zero signs use closed coordinate bounds. Collinear endpoint/point-segment cases return Point; nonzero interval overlaps return Overlap with lexicographically ordered endpoint bounds. Proper crossing coordinates use a widened quotient of exactly accumulated determinants, then convex interpolation and final double narrowing. The contact decision is exact for represented finite coordinates; a constructed interior point is approximate, not a correctly rounded rational certificate. Trace and run use the same fixed-size producing record, with no replay or dynamic history. Constant bounded work/storage, no shared state; borrowed inputs unchanged.
+---
+---**Example**
+---
+---```cpp
+---auto t=dm::geometry::segment_intersection_trace({0,0},{2,2},{0,2},{2,0});
+---std::print("{} {} {}\n",int(t.contact),t.first.x,t.first.y); // 1 1 1
+---```
+---
+---**References**
+---
+---- Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Nonfinite coordinate.
+---* `std::overflow_error`: A nonzero construction quotient or final point is outside the finite represented range.
+---
+---See also: `segments_intersect()`, `cross_difference_ratio()`
+---@param p datamunge.Point2D First segment start.
+---@param q datamunge.Point2D First segment end.
+---@param r datamunge.Point2D Second segment start.
+---@param s datamunge.Point2D Second segment end.
+---@return datamunge.SegmentIntersectionRun # Owned exact contact, actual predicates, and approximate point/exact overlap endpoint coordinates.
+function datamunge.segment_intersection_trace(p, q, r, s) end
+
+---Decide exact nonempty closed-segment contact through the preserved signature.
+---Uses the same four-sign classifier without constructing any approximate coordinates; endpoint touching, collinear overlap and zero-length-segment contact are included. Constant bounded work/storage; no epsilon.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::segments_intersect({0,0},{2,0},{2,0},{3,0})); // true
+---```
+---
+---**References**
+---
+---- Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Any nonfinite coordinate.
+---
+---See also: `segment_intersection_run()`
+---@param p1 datamunge.Point2D First segment start.
+---@param q1 datamunge.Point2D First segment end.
+---@param p2 datamunge.Point2D Second segment start.
+---@param q2 datamunge.Point2D Second segment end.
+---@return boolean # True exactly when the represented closed segments have nonempty intersection.
 function datamunge.segments_intersect(p1, q1, p2, q2) end
 
----The intersection point of INFINITE lines through (p1, p2) and through (p3, p4), if
----one exists (writes it to `out` and returns true) -- false for parallel or
----(exactly) coincident lines. Unlike segments_intersect(), this treats both inputs as
----unbounded lines, not segments.
----@param p1 datamunge.Point2D
----@param p2 datamunge.Point2D
----@param p3 datamunge.Point2D
----@param p4 datamunge.Point2D
----@param out datamunge.Point2D
----@return boolean
+---Construct the approximate unique intersection of two infinite supporting lines.
+---Uses exact determinant parallelism and a widened exact-determinant quotient before final coordinate construction. Returns false for parallel, coincident or degenerate supporting lines, even when finite segments overlap. Does not restrict line parameters to [0,1]. On false/error leaves out unchanged. Constructed coordinates are approximate and must be finite doubles; classification is exact for represented inputs. Constant bounded work/storage.
+---
+---**Example**
+---
+---```cpp
+---dm::geometry::Point2D out;bool ok=dm::geometry::line_intersection_point({0,0},{2,2},{0,2},{2,0},out);
+---std::print("{} {}\n",ok,out.x); // true 1
+---```
+---
+---**References**
+---
+---- Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Nonfinite coordinate.
+---* `std::overflow_error`: Nonzero quotient or final coordinate exceeds finite represented range.
+---
+---See also: `segment_intersection_point()`
+---@param p1 datamunge.Point2D First line first point.
+---@param p2 datamunge.Point2D First line second point.
+---@param p3 datamunge.Point2D Second line first point.
+---@param p4 datamunge.Point2D Second line second point.
+---@param out datamunge.Point2D Borrowed output, assigned only on successful construction.
+---@return boolean # True when a finite approximate unique intersection was constructed.
 function datamunge.line_intersection_point(p1, p2, p3, p4, out) end
 
----The (single) intersection point of segments p1-q1 and p2-q2, if one exists (writes
----it to `out` and returns true). Returns false whenever segments_intersect() would
----(non-intersecting segments) AND for the collinear-overlapping case that
----segments_intersect() reports as true -- there, infinitely many points satisfy the
----intersection, so no single Point2D can represent it.
----@param p1 datamunge.Point2D
----@param q1 datamunge.Point2D
----@param p2 datamunge.Point2D
----@param q2 datamunge.Point2D
----@param out datamunge.Point2D
----@return boolean
+---Construct the unique point of closed-segment contact through the preserved signature.
+---Returns false for disjoint or nonzero-overlap intersections and leaves out unchanged. Correctly returns true for a single collinear endpoint or zero-length contact, fixing the historical determinant-zero shortcut. Proper crossing construction is approximate after exact classification. Constant bounded work/storage.
+---
+---**Example**
+---
+---```cpp
+---dm::geometry::Point2D out;bool ok=dm::geometry::segment_intersection_point({0,0},{2,0},{2,0},{3,0},out);
+---std::print("{} {}\n",ok,out.x); // true 2
+---```
+---
+---**References**
+---
+---- Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Nonfinite coordinate.
+---* `std::overflow_error`: Construction quotient or final point outside finite represented range.
+---
+---See also: `segment_intersection_run()`
+---@param p1 datamunge.Point2D First segment start.
+---@param q1 datamunge.Point2D First segment end.
+---@param p2 datamunge.Point2D Second segment start.
+---@param q2 datamunge.Point2D Second segment end.
+---@param out datamunge.Point2D Borrowed output, assigned only for unique-point success.
+---@return boolean # True exactly for a successfully constructed unique-point contact.
 function datamunge.segment_intersection_point(p1, q1, p2, q2, out) end
 
 ---C++ `datamunge::geometry::detail::inside_clip_edge`
@@ -17331,52 +20087,165 @@ function datamunge.inside_clip_edge(p, edge_a, edge_b) end
 ---@return datamunge.Point2D[]
 function datamunge.clip_polygon(subject, clip) end
 
----C++ `datamunge::geometry::detail::point_in_triangle`
----@param p datamunge.Point2D
----@param a datamunge.Point2D
----@param b datamunge.Point2D
----@param c datamunge.Point2D
----@return boolean
+---Legacy unvalidated double-sign triangle containment primitive; robust triangulation uses exact signs.
+---@param p datamunge.Point2D Query point.
+---@param a datamunge.Point2D First triangle vertex.
+---@param b datamunge.Point2D Second triangle vertex.
+---@param c datamunge.Point2D Third triangle vertex.
+---@return boolean # Original rounded-sign closed-triangle test, without finite or degeneracy guarantees.
 function datamunge.point_in_triangle(p, a, b, c) end
 
----Triangulates a SIMPLE polygon (convex or not, but not self-intersecting) by ear
----clipping: repeatedly finds a "ear" -- a convex vertex whose neighbor-triangle
----contains no other polygon vertex -- clips it off as one output triangle, and
----repeats on the remaining (n-1)-vertex polygon. O(n^3) worst case (each of the O(n)
----clipped ears requires an O(n) scan to verify, each vertex check O(1)) -- unlike
----delaunay_triangulation() (which only sees an unordered point SET), this respects
----the polygon's actual boundary, so it correctly handles concave (non-convex) shapes.
----Every triangle's vertices are indices into `polygon`. Works for any winding order
----(detects and internally corrects clockwise input). Returns empty for fewer than 3
----vertices; a triangle input returns itself unchanged.
----@param polygon datamunge.Point2D[]
----@return datamunge.Triangle[]
+---Triangulate a finite simple polygon using exact orientation-based ear decisions.
+---Rejects duplicate vertices, zero area, overlapping adjacent edges and every
+---nonadjacent edge intersection/touch. A repeated closing vertex is a duplicate.
+---Collinear forward boundary vertices are allowed. Uses the exact turn at the
+---lexicographically least vertex for simple-polygon winding, avoiding area
+---cancellation. O(n^2) validation and O(n^3) worst-case ear search, O(n) working
+---storage. n<3 returns empty after finite validation. For n=3 the historical
+---vertex order is retained; larger clockwise rings are reversed internally.
+---Input is borrowed unchanged; no references or mutable global state survive.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::triangulate_polygon({{0,0},{2,0},{2,2},{0,2}}).size()); // 2
+---```
+---
+---**References**
+---
+---- D. Eberly, Triangulation by Ear Clipping, https://www.geometrictools.com/Documentation/TriangulationByEarClipping.pdf .
+---  This implementation uses exact finite-binary64 orientation predicates.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If coordinates or polygon geometry are invalid.
+---* `std::length_error`: If default predicate policy or representable storage is exceeded.
+---* `std::runtime_error`: If exact ear search cannot finish a validated polygon.
+---@param polygon datamunge.Point2D[] Finite simple boundary in either winding, without duplicate closing vertex.
+---@return datamunge.Triangle[] # Owned original-index triangles; valid n>=3 produces exactly n-2.
 function datamunge.triangulate_polygon(polygon) end
 
----The diameter of a point set: the farthest pair of points, by Euclidean distance.
----The farthest pair is always a pair of convex hull vertices, so this computes the
----hull first (convex_hull()) and then searches only among its (typically far fewer)
----vertices -- brute-force O(h^2) over the hull rather than the classical O(h)
----two-pointer rotating-calipers walk, the same "correct and simple over asymptotically
----optimal" tradeoff this module already makes for closest_pair(). Throws
----std::invalid_argument for fewer than 2 distinct points.
----@param points datamunge.Point2D[]
----@return datamunge.DiameterResult
+---Execute checked ear clipping and return selected actual operation counts.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::triangulate_polygon_run({{0,0},{1,0},{0,1}}).triangles.size()); // 1
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If coordinates or geometry are invalid.
+---* `std::length_error`: If predicate policy or storage is exceeded.
+---* `std::runtime_error`: If validated ear search cannot finish.
+---@param polygon datamunge.Point2D[] Complete finite simple boundary, unchanged.
+---@param options? datamunge.PolygonTriangulationOptions Predicate/history policies; history cap is unused without capture. (default: `datamunge.PolygonTriangulationOptions()`)
+---@return datamunge.PolygonTriangulationRun # Owned triangles and actual predicate/candidate counts.
+function datamunge.triangulate_polygon_run(polygon, options) end
+
+---Observe actual ear tests and post-erasure rings from the shared producer.
+---History can grow quadratically in candidate records plus ring copies;
+---limits count logical records/ids, not allocator overhead or peak bytes.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::triangulate_polygon_trace({{0,0},{2,0},{2,2},{0,2}}).clips.size()); // 1
+---```
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If coordinates or geometry are invalid.
+---* `std::length_error`: If predicate/history policy or storage is exceeded.
+---* `std::runtime_error`: If validated ear search cannot finish.
+---@param polygon datamunge.Point2D[] Complete finite simple boundary, unchanged.
+---@param options? datamunge.PolygonTriangulationOptions Predicate and retained-entry policies, checked at actual call/copy sites. (default: `datamunge.PolygonTriangulationOptions()`)
+---@return datamunge.PolygonTriangulationTrace # Owned output, actual candidates and actual post-clip rings.
+function datamunge.triangulate_polygon_trace(polygon, options) end
+
+---Find the farthest hull pair using actual rotating antipodes.
+---Computes the canonical exact-orientation convex hull first, then advances a CCW antipodal pointer while the next point has strictly greater baseline area, using cross_difference_sign() without rounded cross-product subtraction. Tests both edge endpoints against the current antipode; equal areas also test the next antipode. Two-point/collinear hulls need one pair test. Distance uses widened hypot and narrows only the final finite scalar. Ties retain the first encountered represented distance, so an equally far pair can differ from the historical exhaustive scan. Hull O(N log N), caliper walk O(H) area/pair tests plus the exact predicate constant; working/output O(N+H), optional O(H) events. Complete finite inputs required; at least two distinct points. Inputs unchanged and results owned. Counters exclude hull construction/validation and predicate internal arithmetic.
+---
+---**Example**
+---
+---```cpp
+---auto r=dm::geometry::polygon_diameter_run({{0,0},{3,0},{3,4},{0,4}});
+---std::print("{}\n",r.result.distance); // 5
+---```
+---
+---**References**
+---
+---- Toussaint (1983), Solving geometric problems with the rotating calipers, https://www-cgrl.cs.mcgill.ca/~godfried/publications/calipers.pdf.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Nonfinite or fewer than two distinct points.
+---* `std::length_error`: Input, actual event, history or capacity policy exceeded.
+---* `std::overflow_error`: Farthest distance cannot be represented as finite double.
+---
+---See also: `polygon_diameter()`, `cross_difference_sign()`
+---@param points datamunge.Point2D[] Complete finite planar points; duplicate/interior points allowed.
+---@param options? datamunge.DiameterOptions Input, actual-event and retained-event bounds. (default: `datamunge.DiameterOptions()`)
+---@return datamunge.DiameterRun # Owned canonical hull, actual farthest pair and selected pointer work.
+function datamunge.polygon_diameter_run(points, options) end
+
+---Find the farthest hull pair using actual rotating antipodes and retain their events.
+---Computes the canonical exact-orientation convex hull first, then advances a CCW antipodal pointer while the next point has strictly greater baseline area, using cross_difference_sign() without rounded cross-product subtraction. Tests both edge endpoints against the current antipode; equal areas also test the next antipode. Two-point/collinear hulls need one pair test. Distance uses widened hypot and narrows only the final finite scalar. Ties retain the first encountered represented distance, so an equally far pair can differ from the historical exhaustive scan. Hull O(N log N), caliper walk O(H) area/pair tests plus the exact predicate constant; working/output O(N+H), optional O(H) events. Complete finite inputs required; at least two distinct points. Inputs unchanged and results owned. Counters exclude hull construction/validation and predicate internal arithmetic.
+---
+---**Example**
+---
+---```cpp
+---auto r=dm::geometry::polygon_diameter_trace({{0,0},{3,0},{3,4},{0,4}});
+---std::print("{}\n",r.result.distance); // 5
+---```
+---
+---**References**
+---
+---- Toussaint (1983), Solving geometric problems with the rotating calipers, https://www-cgrl.cs.mcgill.ca/~godfried/publications/calipers.pdf.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Nonfinite or fewer than two distinct points.
+---* `std::length_error`: Input, actual event, history or capacity policy exceeded.
+---* `std::overflow_error`: Farthest distance cannot be represented as finite double.
+---
+---See also: `polygon_diameter()`, `cross_difference_sign()`
+---@param points datamunge.Point2D[] Complete finite planar points; duplicate/interior points allowed.
+---@param options? datamunge.DiameterOptions Input, actual-event and retained-event bounds. (default: `datamunge.DiameterOptions()`)
+---@return datamunge.DiameterRun # Owned canonical hull, actual farthest pair and selected pointer work.
+function datamunge.polygon_diameter_trace(points, options) end
+
+---Return the actual farthest pair through the preserved diameter signature.
+---Uses the shared checked O(H) rotating antipodes instead of the former O(H^2) exhaustive pair scan. Retains any valid farthest pair; default execution policies apply.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::polygon_diameter({{0,0},{3,4}}).distance); // 5
+---```
+---
+---**References**
+---
+---- Toussaint (1983), Solving geometric problems with the rotating calipers, https://www-cgrl.cs.mcgill.ca/~godfried/publications/calipers.pdf.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Invalid/degenerate input.
+---* `std::length_error`: Default policy exceeded.
+---* `std::overflow_error`: Unrepresentable distance.
+---
+---See also: `polygon_diameter_run()`
+---@param points datamunge.Point2D[] Complete finite points with at least two distinct locations.
+---@return datamunge.DiameterResult # Owned endpoints and finite Euclidean diameter.
 function datamunge.polygon_diameter(points) end
 
----The minimum-AREA bounding rectangle of a point set (not necessarily axis-aligned).
----By a classical theorem, the optimal rectangle always has one side collinear with a
----convex hull edge -- so this computes the hull, then for each hull edge, measures the
----bounding rectangle aligned with that edge's direction (projecting every hull point
----onto the edge direction and its perpendicular), keeping the smallest-area result.
----O(h^2) (h = hull size): the classical rotating-calipers formulation does this in
----O(h) via incrementally-advanced support points, but re-projecting from scratch for
----every edge is far simpler to get right and, again, this module's established
----complexity/simplicity tradeoff. Throws std::invalid_argument if the hull has fewer
----than 3 vertices (no well-defined minimum-area rectangle for a degenerate point set).
----@param points datamunge.Point2D[]
----@return datamunge.MinimumBoundingRectangle
-function datamunge.minimum_bounding_rectangle(points) end
+---Generate the original fifty-point Gaussian diameter fixture in the canonical library.
+---Uses mt19937(seed31337), one standard-normal distribution, then x=3*next and y=2*next in original order. Distribution realization follows the C++ standard-library implementation; it is a controlled synthetic input, not a real-data sample.
+---
+---**Example**
+---
+---```cpp
+---std::print("{}\n",dm::geometry::diameter_example_cloud().size()); // 50
+---```
+---
+---See also: `polygon_diameter_trace()`
+---@param seed? integer MT seed, default31337. (default: `31337`)
+---@return datamunge.Point2D[] # Owned original50 planar observations.
+function datamunge.diameter_example_cloud(seed) end
 
 ---C++ `datamunge::geometry::detail::point_to_line_distance`
 ---@param p datamunge.Point2D
@@ -17588,6 +20457,120 @@ function datamunge.expected_improvement(mean, sd, incumbent, exploration) end
 ---@return number
 function datamunge.probability_of_improvement(mean, sd, incumbent, exploration) end
 
+---Adjust a vector of p-values for multiple comparisons, matching R's p.adjust().
+---
+---- Bonferroni: p[i] * n, capped at 1 -- simplest and most conservative FWER control.
+---- Holm: step-down Bonferroni (Holm-Bonferroni) -- uniformly more powerful than
+---  plain Bonferroni while still controlling FWER, no extra assumptions.
+---- Hochberg: step-up FWER control -- more powerful than Holm, but assumes the test
+---  statistics are independent (or positively dependent).
+---- Hommel: step-up FWER control, uniformly more powerful than Hochberg under the
+---  same independence assumption; the most expensive to compute (O(n^2)). For n == 2
+---  this degenerates to (and is computed as) Hochberg, matching R.
+---- BH (Benjamini-Hochberg, aka "fdr" in R): controls the false discovery rate under
+---  independence or positive regression dependence -- the standard choice for large-
+---  scale testing (e.g. genomics, many simultaneous hypothesis tests).
+---- BY (Benjamini-Yekutieli): controls the FDR under arbitrary dependence; more
+---  conservative than BH.
+---- None: returns the input p-values unchanged.
+---
+---As in R, a single p-value (n <= 1) is always returned unchanged regardless of
+---`method`.
+---
+---p_adjust() with the method given by name, like R's `p.adjust(p, method = "holm")`.
+---
+---Equivalent to `p_adjust(p, p_adjust_method(method))`; see p_adjust_method() for the accepted
+---names. The input is unchanged and the result keeps its order.
+---
+---**Example**
+---
+---```cpp
+---const auto adj = dm::stats::p_adjust({0.01, 0.02, 0.04}, "bonferroni");
+---std::print("{:.2f} {:.2f} {:.2f}\n", adj[0], adj[1], adj[2]);   // 0.03 0.06 0.12
+---```
+---
+---**References**
+---
+---- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: An unknown method name.
+---
+---See also: `p_adjust(const std::vector<double>&`, `PAdjustMethod)`, `p_adjust_method()`
+---@param p number[]
+---@param method? datamunge.PAdjustMethod (default: `datamunge.PAdjustMethod.BH`)
+---@return number[]
+---@overload fun(p: number[], method: string): number[]
+function datamunge.p_adjust(p, method) end
+
+---Parses an adjustment method name, like R's p.adjust.methods.
+---
+---Case-insensitive. Accepts R's names "holm", "hochberg", "hommel", "bonferroni", "BH", "BY",
+---"fdr" (an alias of BH, as in R) and "none". Tukey's HSD is not a p-value adjustment (it
+---needs the group means, sizes and pooled variance), so it is not accepted here.
+---
+---**Example**
+---
+---```cpp
+---const bool holm = dm::stats::p_adjust_method("Holm") == dm::stats::PAdjustMethod::Holm;
+---std::print("{}\n", holm);   // true
+---```
+---
+---**References**
+---
+---- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: An unknown name; the message lists the accepted names.
+---
+---See also: `p_adjust()`
+---@param name string Method name.
+---@return datamunge.PAdjustMethod # The matching PAdjustMethod.
+function datamunge.p_adjust_method(name) end
+
+---Westfall-Young single-step minP adjustment (Westfall & Young, 1993) -- a resampling-
+---based FWER correction that accounts for the actual dependence structure between
+---tests (unlike the analytic methods above, which either assume independence or make
+---no assumption at all).
+---
+---`resampled_p` is a B x m matrix: row b holds the m p-values recomputed on the
+---b-th permutation or bootstrap resample (generated by the caller -- this function is
+---purely the combinatorial engine, not the resampling scheme itself). `sorted_p` is
+---the m original p-values sorted ascending, and column k of every row in `resampled_p`
+---must correspond to the same hypothesis as sorted_p[k] (i.e. the caller sorts once and
+---reorders both consistently before calling).
+---
+---Single-step: every hypothesis is compared against the same reference distribution --
+---the per-resample minimum p-value taken over *all* m hypotheses -- so adjusted p[k] =
+---(fraction of resamples whose overall minimum p-value <= sorted_p[k]). This is
+---automatically monotonic in sorted_p and valid under subset pivotality, but less
+---powerful than the step-down refinement below since it never narrows the comparison
+---set as hypotheses are resolved.
+---
+---Returned in the same (ascending sorted_p) order as the input; the caller is
+---responsible for mapping back to original hypothesis order if needed.
+---@param resampled_p number[][]
+---@param sorted_p number[]
+---@return number[]
+function datamunge.westfall_young_adjust(resampled_p, sorted_p) end
+
+---Romano-Wolf step-down resampling adjustment (Romano & Wolf, 2005) -- like
+---westfall_young_adjust, but more powerful: at each step k (in ascending sorted_p
+---order), the reference distribution is the per-resample minimum p-value taken only
+---over the *remaining* hypotheses k..m-1, narrowing by one hypothesis at each step
+---rather than always using all m. This is the step-down generalization that controls
+---FWER without requiring subset pivotality. Monotonicity (adjusted p[k] >= adjusted
+---p[k-1]) is enforced explicitly, since narrowing the comparison set at each step means
+---it isn't automatic the way it is for the single-step procedure above.
+---
+---Same input/output conventions as westfall_young_adjust: `resampled_p` is a B x m
+---matrix with column k aligned to sorted_p[k], and the result is returned in the same
+---sorted order.
+---@param resampled_p number[][]
+---@param sorted_p number[]
+---@return number[]
+function datamunge.romano_wolf_adjust(resampled_p, sorted_p) end
+
 ---Classical equal-variance one-way ANOVA, like R oneway.test(var.equal=TRUE).
 ---
 ---Tests equality of group means with between/within mean-square ratio. Independent normal
@@ -17614,6 +20597,136 @@ function datamunge.probability_of_improvement(mean, sd, incumbent, exploration) 
 ---@param group_sizes integer[] At least two positive sizes summing exactly to values.size(); N must exceed the group count.
 ---@return datamunge.HypothesisTestResult # statistic=F, parameter1=k-1, parameter2=N-k and upper-tail p_value; no CI or group estimates.
 function datamunge.one_way_anova(values, group_sizes) end
+
+---Welch's one-way test of equal means in independent normal groups with unequal variances.
+---
+---Weights means by inverse estimated sampling variances and uses an approximate F reference.
+---Inputs are unchanged. Work is linear in observations with O(k) storage for k groups.
+---
+---**Example**
+---
+---```cpp
+---const auto fit = dm::stats::welch_anova({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+---std::print("{:.4f}\n", fit.statistic); // 4.1238
+---```
+---
+---**References**
+---
+---- Welch (1951), On the Comparison of Several Mean Values, doi:10.2307/2332579.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Invalid sizes, nonfinite observations, zero variance or overflow.
+---
+---See also: `one_way_anova()`, `games_howell()`
+---@param values number[] Finite observations concatenated by group.
+---@param group_sizes integer[] At least two groups of size two or larger, each with positive variance.
+---@return datamunge.HypothesisTestResult # F statistic, numerator and denominator degrees of freedom, and upper-tail p-value.
+function datamunge.welch_anova(values, group_sizes) end
+
+---Compares all independent normal group means using Games–Howell intervals and p-values.
+---
+---Allows unequal group sizes and variances. Uses a pair-specific variance and degrees of freedom
+---with a studentized range over all groups. Inputs are unchanged.
+---
+---**Example**
+---
+---```cpp
+---const auto rows = dm::stats::games_howell({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+---std::print("{:.5f}\n", rows.front().p_adjusted); // 0.07077
+---```
+---
+---**References**
+---
+---- Games and Howell (1976), Pairwise Multiple Comparison Procedures with Unequal N's and/or
+---  Variances, doi:10.3102/10769986001002113.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Invalid inputs, numerical overflow or an unresolved critical value.
+---
+---See also: `welch_anova()`, `studentized_range_cdf()`
+---@param values number[] Finite observations concatenated by group.
+---@param group_sizes integer[] At least two groups of size two or larger, each with positive variance.
+---@param confidence_level? number Desired simultaneous coverage in (0,1), default 0.95. (default: `0.94999999999999996`)
+---@return datamunge.GamesHowellComparison[] # Owned comparisons in order (1,0), (2,0), (2,1), and so on.
+function datamunge.games_howell(values, group_sizes, confidence_level) end
+
+---Tests group scale with Levene's mean or Brown–Forsythe's median centering.
+---
+---Runs one-way ANOVA on absolute within-group deviations. Independent observations
+---and comparable group distribution shapes support interpreting the result as a scale test.
+---
+---**Example**
+---
+---```cpp
+---const auto fit = dm::stats::levene_test({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+---std::print("{:.3f}\n", fit.statistic); // 3.550
+---```
+---
+---**References**
+---
+---- Brown and Forsythe (1974), Robust Tests for the Equality of Variances,
+---  doi:10.1080/01621459.1974.10482955.
+---- https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.levene.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Invalid inputs, zero residual deviation variance or overflow.
+---
+---See also: `bartlett_test()`, `fligner_killeen_test()`
+---@param values number[] Finite observations concatenated by group.
+---@param group_sizes integer[] At least two groups of size two or larger partitioning values.
+---@param median_center? boolean Use group medians when true (default), or group means when false. (default: `true`)
+---@return datamunge.HypothesisTestResult # F statistic, two degrees of freedom and an approximate upper-tail p-value.
+function datamunge.levene_test(values, group_sizes, median_center) end
+
+---Bartlett's test of equal variances for independent normal groups.
+---
+---Compares the pooled log variance with the weighted group log variances and
+---applies Bartlett's finite-sample correction. Inputs are unchanged.
+---
+---**Example**
+---
+---```cpp
+---const auto fit = dm::stats::bartlett_test({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+---std::print("{:.3f}\n", fit.statistic); // 6.496
+---```
+---
+---**References**
+---
+---- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/bartlett.test.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Invalid inputs, zero group variance or overflow.
+---
+---See also: `levene_test()`, `fligner_killeen_test()`
+---@param values number[] Finite observations concatenated by group.
+---@param group_sizes integer[] At least two groups of size two or larger, each with positive variance.
+---@return datamunge.HypothesisTestResult # K-squared statistic, k-1 degrees of freedom and approximate chi-square upper tail.
+function datamunge.bartlett_test(values, group_sizes) end
+
+---Fligner–Killeen scale test using normal scores of median-centered absolute deviations.
+---
+---Ranks the pooled deviations with midranks for ties. The chi-square reference
+---assumes independent groups and is asymptotic.
+---
+---**Example**
+---
+---```cpp
+---const auto fit = dm::stats::fligner_killeen_test({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+---std::print("{:.3f}\n", fit.statistic); // 4.128
+---```
+---
+---**References**
+---
+---- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/fligner.test.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Invalid inputs, zero variation in scores or overflow.
+---
+---See also: `levene_test()`, `bartlett_test()`
+---@param values number[] Finite observations concatenated by group.
+---@param group_sizes integer[] At least two groups of size two or larger partitioning values.
+---@return datamunge.HypothesisTestResult # Chi-square statistic, k-1 degrees of freedom and the approximate upper-tail p-value.
+function datamunge.fligner_killeen_test(values, group_sizes) end
 
 ---Tie-corrected Kruskal-Wallis rank test, like R kruskal.test().
 ---
@@ -17643,6 +20756,34 @@ function datamunge.one_way_anova(values, group_sizes) end
 ---@return datamunge.HypothesisTestResult # statistic=H, parameter1=k-1 and upper-tail approximate p_value; no CI.
 function datamunge.kruskal_wallis_test(values, group_sizes) end
 
+---Performs Dunn pairwise comparisons on ranks pooled across all groups.
+---
+---Tied observations get average ranks, and their reduced pooled rank variance
+---enters the normal approximation. The standard interpretation assumes
+---independent groups. A location interpretation uses a common-shape shift model.
+---
+---**Example**
+---
+---```cpp
+---const auto rows = dm::stats::dunn_test({1, 2, 4, 5, 7, 8}, {2, 2, 2});
+---std::print("{}\n", rows.size()); // 3
+---```
+---
+---**References**
+---
+---- Dunn (1964), Multiple Comparisons Using Rank Sums, doi:10.2307/1266041.
+---- https://cran.r-project.org/web/packages/dunn.test/index.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Invalid groups or zero pooled rank variation.
+---
+---See also: `kruskal_wallis_test()`, `p_adjust()`
+---@param values number[] Finite observations, concatenated by group.
+---@param group_sizes integer[] At least two positive counts that partition values.
+---@param adjustment? datamunge.PAdjustMethod Multiplicity method for the whole pairwise family, Holm by default. (default: `datamunge.PAdjustMethod.Holm`)
+---@return datamunge.DunnComparison[] # Owned comparisons in order (1,0), (2,0), (2,1), and so on.
+function datamunge.dunn_test(values, group_sizes, adjustment) end
+
 ---Pearson chi-square test of specified category probabilities, like R chisq.test().
 ---
 ---Uses sum((observed-expected)^2/expected) and chi-square(k-1); the probabilities are fixed, not
@@ -17669,6 +20810,35 @@ function datamunge.kruskal_wallis_test(values, group_sizes) end
 ---@param expected_probabilities? number[] Empty (default) means uniform; otherwise positive finite probabilities matching counts and summing to one within 1e-10. (default: `{}`)
 ---@return datamunge.HypothesisTestResult # statistic=X-squared, parameter1=k-1 and approximate upper-tail p_value; no CI.
 function datamunge.chi_squared_goodness_of_fit(observed, expected_probabilities) end
+
+---Cressie–Read power-divergence goodness-of-fit test for specified probabilities.
+---
+---Power 1 gives Pearson's statistic, 0 the likelihood-ratio G statistic,
+---and -1 its reverse. A zero observed count is treated by continuity and
+---yields an infinite divergence when power is at most -1.
+---Uses an asymptotic chi-square reference.
+---
+---**Example**
+---
+---```cpp
+---const auto fit = dm::stats::power_divergence_test({25, 15}, {.5, .5}, 1);
+---std::print("{:.1f}\n", fit.statistic); // 2.5
+---```
+---
+---**References**
+---
+---- https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.power_divergence.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Invalid counts, probabilities, power or degrees of freedom.
+---
+---See also: `chi_squared_goodness_of_fit()`
+---@param observed number[] At least two finite nonnegative counts with positive finite total.
+---@param expected_probabilities? number[] Positive finite probabilities summing to one, or empty for uniform. (default: `{}`)
+---@param power? number Finite divergence power, default 0. (default: `0.0`)
+---@param estimated_parameters? integer Degrees of freedom to subtract from k-1, default zero. (default: `0`)
+---@return datamunge.HypothesisTestResult # Divergence statistic, degrees of freedom and upper-tail p-value.
+function datamunge.power_divergence_test(observed, expected_probabilities, power, estimated_parameters) end
 
 ---Pearson chi-square test for a contingency table, like R chisq.test().
 ---
@@ -17813,6 +20983,33 @@ function datamunge.kendall_tau(x, y) end
 ---@return datamunge.HypothesisTestResult # statistic=a, p_value and estimate1=sample odds ratio a*d/(b*c), not R conditional MLE; denominator zero gives infinity for positive numerator or NaN for 0/0. No confidence interval.
 function datamunge.fisher_exact_test_2x2(a, b, c, d, alternative) end
 
+---One-sample Kolmogorov–Smirnov test against a supplied continuous CDF.
+---
+---Uses the same asymptotic reference as the normal and uniform convenience tests.
+---The CDF must be fully specified independently of the observations. Values are
+---checked for range and monotonicity only at the sorted sample points.
+---
+---**Example**
+---
+---```cpp
+---const auto d = dm::stats::ks_test_one_sample({0.2, 0.6}, [](double x) { return x; });
+---```
+---
+---**References**
+---
+---- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ks.test.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: If inputs violate the stated constraints.
+---* `std::bad_alloc`: If allocation fails.
+---
+---See also: `ks_test_one_sample_normal()`, `ks_test_two_sample()`
+---@param sample number[] At least two finite observations.
+---@param cdf fun(a1: number): number Nonempty continuous-null CDF callable, returning values in [0,1].
+---@param alternative? datamunge.Alternative TwoSided (default), Less if the empirical CDF is below the reference, or Greater if above. (default: `datamunge.Alternative.TwoSided`)
+---@return datamunge.HypothesisTestResult # KS discrepancy, sample size in parameter1, and approximate p-value. Exceptions from the CDF propagate.
+function datamunge.ks_test_one_sample(sample, cdf, alternative) end
+
 ---One-sample KS test against a fully specified continuous normal CDF.
 ---
 ---Two-sided p-values use the Stephens corrected asymptotic Kolmogorov reference; one-sided
@@ -17924,73 +21121,6 @@ function datamunge.ks_test_two_sample(x, y, alternative) end
 ---@return datamunge.HypothesisTestResult # statistic=estimate1=W-prime and approximate p_value; no CI.
 function datamunge.shapiro_francia_test(x) end
 
----Adjust a vector of p-values for multiple comparisons, matching R's p.adjust().
----
----- Bonferroni: p[i] * n, capped at 1 -- simplest and most conservative FWER control.
----- Holm: step-down Bonferroni (Holm-Bonferroni) -- uniformly more powerful than
----  plain Bonferroni while still controlling FWER, no extra assumptions.
----- Hochberg: step-up FWER control -- more powerful than Holm, but assumes the test
----  statistics are independent (or positively dependent).
----- Hommel: step-up FWER control, uniformly more powerful than Hochberg under the
----  same independence assumption; the most expensive to compute (O(n^2)). For n == 2
----  this degenerates to (and is computed as) Hochberg, matching R.
----- BH (Benjamini-Hochberg, aka "fdr" in R): controls the false discovery rate under
----  independence or positive regression dependence -- the standard choice for large-
----  scale testing (e.g. genomics, many simultaneous hypothesis tests).
----- BY (Benjamini-Yekutieli): controls the FDR under arbitrary dependence; more
----  conservative than BH.
----- None: returns the input p-values unchanged.
----
----As in R, a single p-value (n <= 1) is always returned unchanged regardless of
----`method`.
----@param p number[]
----@param method? datamunge.PAdjustMethod (default: `datamunge.PAdjustMethod.BH`)
----@return number[]
-function datamunge.p_adjust(p, method) end
-
----Westfall-Young single-step minP adjustment (Westfall & Young, 1993) -- a resampling-
----based FWER correction that accounts for the actual dependence structure between
----tests (unlike the analytic methods above, which either assume independence or make
----no assumption at all).
----
----`resampled_p` is a B x m matrix: row b holds the m p-values recomputed on the
----b-th permutation or bootstrap resample (generated by the caller -- this function is
----purely the combinatorial engine, not the resampling scheme itself). `sorted_p` is
----the m original p-values sorted ascending, and column k of every row in `resampled_p`
----must correspond to the same hypothesis as sorted_p[k] (i.e. the caller sorts once and
----reorders both consistently before calling).
----
----Single-step: every hypothesis is compared against the same reference distribution --
----the per-resample minimum p-value taken over *all* m hypotheses -- so adjusted p[k] =
----(fraction of resamples whose overall minimum p-value <= sorted_p[k]). This is
----automatically monotonic in sorted_p and valid under subset pivotality, but less
----powerful than the step-down refinement below since it never narrows the comparison
----set as hypotheses are resolved.
----
----Returned in the same (ascending sorted_p) order as the input; the caller is
----responsible for mapping back to original hypothesis order if needed.
----@param resampled_p number[][]
----@param sorted_p number[]
----@return number[]
-function datamunge.westfall_young_adjust(resampled_p, sorted_p) end
-
----Romano-Wolf step-down resampling adjustment (Romano & Wolf, 2005) -- like
----westfall_young_adjust, but more powerful: at each step k (in ascending sorted_p
----order), the reference distribution is the per-resample minimum p-value taken only
----over the *remaining* hypotheses k..m-1, narrowing by one hypothesis at each step
----rather than always using all m. This is the step-down generalization that controls
----FWER without requiring subset pivotality. Monotonicity (adjusted p[k] >= adjusted
----p[k-1]) is enforced explicitly, since narrowing the comparison set at each step means
----it isn't automatic the way it is for the single-step procedure above.
----
----Same input/output conventions as westfall_young_adjust: `resampled_p` is a B x m
----matrix with column k aligned to sorted_p[k], and the result is returned in the same
----sorted order.
----@param resampled_p number[][]
----@param sorted_p number[]
----@return number[]
-function datamunge.romano_wolf_adjust(resampled_p, sorted_p) end
-
 ---One-proportion score test with an uncorrected Wilson confidence interval.
 ---
 ---Tests a fixed Bernoulli success probability using the signed null-standard-error z statistic;
@@ -18085,6 +21215,143 @@ function datamunge.proportion_test_two_sample(successes1, n1, successes2, n2, al
 ---@param conf_level? number Finite confidence level in (0,1), default .95. (default: `0.94999999999999996`)
 ---@return datamunge.HypothesisTestResult # statistic=successes, parameter1=n, estimate1=successes/n, p_value and Clopper-Pearson interval; one-sided intervals end at zero/one.
 function datamunge.binomial_test(successes, n, p, alternative, conf_level) end
+
+---Combines separate Wilson score intervals to estimate a difference in proportions.
+---
+---Implements Newcombe's uncorrected method 10 for two independent binomial samples.
+---
+---**Example**
+---
+---```cpp
+---const auto ci = dm::stats::newcombe_difference_interval(0, 10, 0, 10);
+---std::print("{:.4f} {:.4f}\n", ci.lower, ci.upper); // -0.2775 0.2775
+---```
+---
+---**References**
+---
+---- Newcombe (1998), Interval estimation for the difference between independent proportions,
+---  https://pubmed.ncbi.nlm.nih.gov/9595617/.
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Invalid counts or confidence level.
+---
+---See also: `proportion_test_two_sample()`
+---@param successes1 integer Successes in the first sample, from zero to n1.
+---@param n1 integer Positive size of the first sample.
+---@param successes2 integer Successes in the second sample, from zero to n2.
+---@param n2 integer Positive size of the second sample.
+---@param confidence_level? number Two-sided nominal confidence level in (0,1), default .95. (default: `0.94999999999999996`)
+---@return datamunge.ProportionDifferenceInterval # Difference and bounds on the probability scale.
+function datamunge.newcombe_difference_interval(successes1, n1, successes2, n2, confidence_level) end
+
+---Inverts the uncorrected Koopman two-binomial score test for a risk ratio.
+---
+---At each candidate ratio, the binomial likelihood is maximized subject
+---to that ratio. The fitted risks determine the score variance. This is a
+---two-sided, asymptotic interval. The estimate is positive infinity when
+---only the denominator risk is zero. When both counts are zero, the
+---estimate is absent and the interval is [0, +infinity].
+---
+---**Example**
+---
+---```cpp
+---const auto ci = dm::stats::risk_ratio_score_interval(0, 20, 4, 20);
+---std::print("{} {:.3f}\n", ci.lower, ci.upper); // 0 0.870
+---```
+---
+---**References**
+---
+---- P. A. R. Koopman (1984), https://doi.org/10.2307/2531405
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Invalid counts or confidence level.
+---
+---See also: `newcombe_difference_interval()`, `RiskRatioInterval`
+---@param successes1 integer Successes in the first sample, from zero to n1.
+---@param n1 integer Positive first sample size.
+---@param successes2 integer Successes in the second sample, from zero to n2.
+---@param n2 integer Positive second sample size.
+---@param confidence_level? number Two-sided nominal confidence level in (0,1), default .95. (default: `0.94999999999999996`)
+---@return datamunge.RiskRatioInterval # Risk ratio estimate and lower and upper score bounds.
+function datamunge.risk_ratio_score_interval(successes1, n1, successes2, n2, confidence_level) end
+
+---Inverts Poisson count tails for a Garwood interval on one event rate.
+---
+---**Example**
+---
+---```cpp
+---const auto ci = dm::stats::poisson_rate_interval(0, 5);
+---std::print("{:.3f}\n", ci.upper); // 0.738
+---```
+---
+---**References**
+---
+---- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/poisson.test.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Invalid exposure or confidence level.
+---
+---See also: `poisson_rate_ratio_interval()`
+---@param events integer Number of observed events, including zero.
+---@param exposure number Positive finite exposure in caller-selected units.
+---@param confidence_level? number Two-sided nominal coverage in (0,1), default .95. (default: `0.94999999999999996`)
+---@return datamunge.PoissonRateInterval # Observed rate and interval in events per unit of exposure.
+function datamunge.poisson_rate_interval(events, exposure, confidence_level) end
+
+---Computes an exact conditional interval for a ratio of two independent Poisson rates.
+---
+---Conditional on the combined count, the first count is binomial. Transforms
+---its Clopper–Pearson bounds to a rate ratio using the two exposures.
+---
+---**Example**
+---
+---```cpp
+---const auto ci = dm::stats::poisson_rate_ratio_interval(10, 20, 5, 20);
+---std::print("{:.0f}\n", *ci.estimate); // 2
+---```
+---
+---**References**
+---
+---- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/poisson.test.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Invalid exposure or confidence level.
+---
+---See also: `poisson_rate_interval()`
+---@param events1 integer Number of events from the first exposure.
+---@param exposure1 number Positive finite first exposure.
+---@param events2 integer Number of events from the second exposure.
+---@param exposure2 number Positive finite second exposure, in the same units.
+---@param confidence_level? number Two-sided nominal coverage in (0,1), default .95. (default: `0.94999999999999996`)
+---@return datamunge.PoissonRateInterval # First rate divided by the second and its interval. Zero events in both exposures give an absent estimate and the interval [0,+infinity].
+function datamunge.poisson_rate_ratio_interval(events1, exposure1, events2, exposure2, confidence_level) end
+
+---Cochran–Armitage score test for a linear trend in independent binomial proportions.
+---
+---A positive statistic indicates that success is associated with larger
+---category scores. The standard normal null reference is asymptotic.
+---
+---**Example**
+---
+---```cpp
+---const auto fit = dm::stats::cochran_armitage_test({2, 5, 8}, {10, 10, 10});
+---std::print("{:.3f}\n", fit.statistic); // 2.683
+---```
+---
+---**References**
+---
+---- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/prop.trend.test.html
+---
+---**Errors** (raised as Lua errors)
+---* `std::invalid_argument`: Invalid input, constant scores, or a constant outcome.
+---
+---See also: `proportion_test_two_sample()`
+---@param successes integer[] One success count per category, at most the corresponding trial count.
+---@param trials integer[] Positive trial counts for at least two categories.
+---@param scores? number[] Finite numeric category scores, or empty to use 1, 2, ... in input order. (default: `{}`)
+---@param alternative? datamunge.Alternative Tail of the signed statistic, two-sided by default. (default: `datamunge.Alternative.TwoSided`)
+---@return datamunge.HypothesisTestResult # Signed z statistic and approximate p-value.
+function datamunge.cochran_armitage_test(successes, trials, scores, alternative) end
 
 ---One-sample Student t-test of a population mean, like R t.test().
 ---

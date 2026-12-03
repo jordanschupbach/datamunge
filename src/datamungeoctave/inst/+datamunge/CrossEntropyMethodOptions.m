@@ -33,49 +33,49 @@ classdef CrossEntropyMethodOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1390, false, varargin{:});
+      __datamunge__(-2, obj, 1698, false, varargin{:});
     end
     function v = get.population_size (obj)
-      v = __datamunge__(1376, obj);
+      v = __datamunge__(1684, obj);
     end
     function set.population_size (obj, v)
-      __datamunge__(1377, obj, v);
+      __datamunge__(1685, obj, v);
     end
     function v = get.elite_ratio (obj)
-      v = __datamunge__(1378, obj);
+      v = __datamunge__(1686, obj);
     end
     function set.elite_ratio (obj, v)
-      __datamunge__(1379, obj, v);
+      __datamunge__(1687, obj, v);
     end
     function v = get.initial_std_dev (obj)
-      v = __datamunge__(1380, obj);
+      v = __datamunge__(1688, obj);
     end
     function set.initial_std_dev (obj, v)
-      __datamunge__(1381, obj, v);
+      __datamunge__(1689, obj, v);
     end
     function v = get.smoothing (obj)
-      v = __datamunge__(1382, obj);
+      v = __datamunge__(1690, obj);
     end
     function set.smoothing (obj, v)
-      __datamunge__(1383, obj, v);
+      __datamunge__(1691, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1384, obj);
+      v = __datamunge__(1692, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1385, obj, v);
+      __datamunge__(1693, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1386, obj);
+      v = __datamunge__(1694, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1387, obj, v);
+      __datamunge__(1695, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1388, obj);
+      v = __datamunge__(1696, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1389, obj, v);
+      __datamunge__(1697, obj, v);
     end
   end
 end

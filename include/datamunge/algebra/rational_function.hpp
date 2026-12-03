@@ -2,11 +2,14 @@
 
 #include <datamunge/algebra/poly_gcd.hpp>
 #include <datamunge/algebra/polynomial.hpp>
+#include <datamunge/algebra/rational_function.h>
+#include <datamunge/base/bridge.hpp>
 
-#include <sstream>
+#include <cstddef>
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace datamunge::algebra {
 
@@ -19,7 +22,6 @@ class RationalFunction {
 
     RationalFunction(Polynomial numerator, Polynomial denominator)
         : numerator_(std::move(numerator)), denominator_(std::move(denominator)) {
-        if (denominator_.is_zero()) throw std::invalid_argument("denominator must be nonzero");
         reduce();
     }
 
@@ -28,9 +30,10 @@ class RationalFunction {
 
     /// @throws std::domain_error if x is a pole (denominator evaluates to zero at x).
     [[nodiscard]] double evaluate(double x) const {
-        const double d = denominator_.evaluate(x);
-        if (d == 0.0) throw std::domain_error("rational function has a pole at x");
-        return numerator_.evaluate(x) / d;
+        const auto view = c_view();
+        double     out  = 0.0;
+        base::check(datamunge_algebra_RationalFunction_evaluate(&view, x, &out));
+        return out;
     }
 
     [[nodiscard]] RationalFunction add(const RationalFunction& other) const {
@@ -54,9 +57,11 @@ class RationalFunction {
     }
 
     [[nodiscard]] std::string to_string() const {
-        std::ostringstream out;
-        out << "(" << numerator_.to_string() << ") / (" << denominator_.to_string() << ")";
-        return out.str();
+        const auto view = c_view();
+        char*      text = nullptr;
+        base::check(datamunge_algebra_RationalFunction_to_string(&view, &text));
+        base::CBuffer<char> owned(text);
+        return std::string(text);
     }
 
 #ifndef SWIG
@@ -90,16 +95,29 @@ class RationalFunction {
 
  private:
     void reduce() {
-        const Polynomial g = poly_gcd(numerator_, denominator_);
-        if (g.degree() > 0) {
-            numerator_ = numerator_.divmod(g).first;
-            denominator_ = denominator_.divmod(g).first;
-        }
-        const double lead = denominator_.coefficient(denominator_.degree());
-        if (lead != 1.0) {
-            numerator_ = numerator_.scale(1.0 / lead);
-            denominator_ = denominator_.scale(1.0 / lead);
-        }
+        // The C constructor rejects a zero denominator, divides out the gcd and makes the
+        // denominator monic.
+        datamunge_algebra_RationalFunction r{};
+        base::check(datamunge_algebra_RationalFunction_create(numerator_.coefficients().data(),
+                                                              numerator_.coefficients().size(),
+                                                              denominator_.coefficients().data(),
+                                                              denominator_.coefficients().size(), &r));
+        struct Release {
+            datamunge_algebra_RationalFunction* r;
+            ~Release() { datamunge_algebra_RationalFunction_clear(r); }
+        } release{&r};
+        std::vector<double> num(r.numerator_size), den(r.denominator_size);
+        for (std::size_t i = 0; i < num.size(); ++i) num[i] = r.numerator[i];
+        for (std::size_t i = 0; i < den.size(); ++i) den[i] = r.denominator[i];
+        Polynomial n(std::move(num)), d(std::move(den));
+        numerator_   = std::move(n);
+        denominator_ = std::move(d);
+    }
+
+    /// @brief Non-owning C view of the stored coefficients (never cleared).
+    [[nodiscard]] datamunge_algebra_RationalFunction c_view() const {
+        return {const_cast<double*>(numerator_.coefficients().data()), numerator_.coefficients().size(),
+                const_cast<double*>(denominator_.coefficients().data()), denominator_.coefficients().size()};
     }
 
     Polynomial numerator_;

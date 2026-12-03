@@ -25,7 +25,7 @@ public class GibbsResult extends NativeObject {
     @SuppressWarnings("this-escape")
     public GibbsResult() {
         super(RAW);
-        Rosetta.construct(this, GibbsResult.class, false, 397);
+        Rosetta.construct(this, GibbsResult.class, false, 695);
     }
 
     /**
@@ -34,7 +34,7 @@ public class GibbsResult extends NativeObject {
      * @return the value of the C++ field {@code samples}
      */
     public List<double[]> getSamples() {
-        return Rosetta.asList(Rosetta.call(391, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+        return Rosetta.asList(Rosetta.call(689, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
     }
 
     /**
@@ -43,7 +43,7 @@ public class GibbsResult extends NativeObject {
      * @param value the new value
      */
     public void setSamples(List<double[]> value) {
-        Rosetta.call(392, this, value);
+        Rosetta.call(690, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class GibbsResult extends NativeObject {
      * @return the value of the C++ field {@code accept_rates}
      */
     public double[] getAcceptRates() {
-        return Rosetta.asDoubles(Rosetta.call(393, this));
+        return Rosetta.asDoubles(Rosetta.call(691, this));
     }
 
     /**
@@ -61,7 +61,7 @@ public class GibbsResult extends NativeObject {
      * @param value the new value
      */
     public void setAcceptRates(double[] value) {
-        Rosetta.call(394, this, value);
+        Rosetta.call(692, this, value);
     }
 
     /**
@@ -70,7 +70,7 @@ public class GibbsResult extends NativeObject {
      * @return the value of the C++ field {@code final_step_sizes}
      */
     public double[] getFinalStepSizes() {
-        return Rosetta.asDoubles(Rosetta.call(395, this));
+        return Rosetta.asDoubles(Rosetta.call(693, this));
     }
 
     /**
@@ -79,6 +79,6 @@ public class GibbsResult extends NativeObject {
      * @param value the new value
      */
     public void setFinalStepSizes(double[] value) {
-        Rosetta.call(396, this, value);
+        Rosetta.call(694, this, value);
     }
 }

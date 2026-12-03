@@ -1,136 +1,77 @@
 /// @file ordered_dither.cpp
-/// @brief Canonical independent Bayer pixel comparisons with checked actual histories and exact-cell plots.
-#include <cmath>
+/// @brief C++ API over the C Bayer dither (datamunge/algorithms/ordered_dither.h).
+#include <datamunge/algorithms/ordered_dither.h>
 #include <datamunge/algorithms/ordered_dither.hpp>
-#include <limits>
-#include <stdexcept>
+
+#include "../plot/detail/builder.hpp"
+#include <datamunge/base/bridge.hpp>
+
 namespace datamunge::algorithms {
-/// @brief Private complete shape admission and shared actual pixel producer.
 namespace {
-/// @brief Check complete grid multiplication before output/history allocation.
-/// @param rows Complete row count.
-/// @param cols Complete common width.
-/// @return Exact representable pixel count.
-/// @throws std::length_error If rows*cols overflows.
-std::size_t cells(std::size_t rows, std::size_t cols) {
-  if (cols && rows > std::numeric_limits<std::size_t>::max() / cols)
-    throw std::length_error("ordered dither: cell geometry");
-  return rows * cols;
+/// @brief C++ copy of a C result.
+OrderedDitherResult convert(const datamunge_algorithms_OrderedDitherResult& r) {
+  OrderedDitherResult out;
+  const auto& w = r.work;
+  out.work = {w.rows, w.cols, w.pixels, w.white, w.black, w.input_sum, w.output_sum};
+  out.output.assign(w.rows, std::vector<int>(w.cols));
+  for (std::size_t i = 0; i < w.rows; ++i)
+    for (std::size_t j = 0; j < w.cols; ++j) out.output[i][j] = r.output[i * w.cols + j];
+  return out;
 }
-/// @brief Validate the complete finite rectangular intensity image.
-/// @param image Original caller grid.
-/// @return Exact validated pixel count.
-/// @throws std::invalid_argument If any row width or value is invalid.
-/// @throws std::length_error If complete shape product overflows.
-std::size_t validate(const std::vector<std::vector<double>>& image) {
-  auto cols = image.empty() ? 0 : image[0].size();
-  for (auto& row : image) {
-    if (row.size() != cols)
-      throw std::invalid_argument("ordered dither: rectangular grid required");
-    for (double x : row)
-      if (!std::isfinite(x))
-        throw std::invalid_argument("ordered dither: finite intensities required");
-  }
-  return cells(image.size(), cols);
-}
-/// @brief Produce actual independent row-major Bayer comparisons and optional history.
-/// @param image Completely validated before working/output allocation.
-/// @param out Optional complete owned-history sink.
-/// @param cap Complete logical quota,0 disables.
-/// @return Actual binary output and selected tone/count work.
-/// @throws std::invalid_argument If complete input validation fails.
-/// @throws std::length_error If geometry or selected quota fails.
-/// @throws std::overflow_error If actual wide tone sums become nonfinite.
-OrderedDitherResult
-run(const std::vector<std::vector<double>>& image, OrderedDitherTrace* out, std::size_t cap) {
-  auto        n    = validate(image);
-  std::size_t rows = image.size(), cols = rows ? image[0].size() : 0;
-  if (out) {
-    if (n > (std::numeric_limits<std::size_t>::max() - 2) / 3)
-      throw std::length_error("ordered dither: trace geometry");
-    auto count = 2 + 3 * n;
-    if (cap && count > cap)
-      throw std::length_error("ordered dither: complete capture quota");
-    out->captured_entries = count;
-    out->input            = image;
-    out->steps.reserve(n);
-  }
-  OrderedDitherResult result;
-  result.work.rows   = rows;
-  result.work.cols   = cols;
-  result.work.pixels = n;
-  result.output.assign(rows, std::vector<int>(cols));
-  for (std::size_t i = 0; i < rows; ++i)
-    for (std::size_t j = 0; j < cols; ++j) {
-      OrderedDitherPixel s;
-      s.row               = i;
-      s.col               = j;
-      s.rank              = bayer4_rank(i, j);
-      s.input             = image[i][j];
-      s.threshold         = bayer4_threshold(i, j);
-      s.output            = s.input > s.threshold ? 255 : 0;
-      result.output[i][j] = s.output;
-      if (s.output)
-        ++result.work.white;
-      else
-        ++result.work.black;
-      result.work.input_sum += s.input;
-      result.work.output_sum += s.output;
-      if (!std::isfinite(result.work.input_sum) || !std::isfinite(result.work.output_sum))
-        throw std::overflow_error("ordered dither: diagnostic sum");
-      if (out)
-        out->steps.push_back(s);
-    }
-  return result;
-}
+/// @brief Owner of a C result.
+struct ResultOwner {
+  datamunge_algorithms_OrderedDitherResult r{};
+  ~ResultOwner() { datamunge_algorithms_OrderedDitherResult_free(&r); }
+};
+/// @brief Owner of a C trace.
+struct TraceOwner {
+  datamunge_algorithms_OrderedDitherTrace t{};
+  ~TraceOwner() { datamunge_algorithms_OrderedDitherTrace_free(&t); }
+};
 } // namespace
-int bayer4_rank(std::size_t row, std::size_t col) noexcept {
-  /// @brief Immutable native rank permutation, indexed only after modulo4.
-  static constexpr int ranks[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
-  return ranks[row % 4][col % 4];
-}
+
+int bayer4_rank(std::size_t row, std::size_t col) noexcept { return datamunge_algorithms_bayer4_rank(row, col); }
+
 double bayer4_threshold(std::size_t row, std::size_t col) noexcept {
-  return (bayer4_rank(row, col) + .5) / 16. * 255.;
+  return datamunge_algorithms_bayer4_threshold(row, col);
 }
+
 std::vector<std::vector<int>> ordered_dither(const std::vector<std::vector<double>>& image) {
-  return run(image, nullptr, 0).output;
+  return ordered_dither_work(image).output;
 }
+
 OrderedDitherResult ordered_dither_work(const std::vector<std::vector<double>>& image) {
-  return run(image, nullptr, 0);
+  const auto rows = graphics::detail::rows(image);
+  ResultOwner o;
+  base::check(datamunge_algorithms_ordered_dither_work(rows.data(), rows.size(), &o.r));
+  return convert(o.r);
 }
-OrderedDitherTrace ordered_dither_trace(
-    const std::vector<std::vector<double>>& image,
-    std::size_t                             max_entries) {
+
+OrderedDitherTrace ordered_dither_trace(const std::vector<std::vector<double>>& image, std::size_t max_entries) {
+  const auto rows = graphics::detail::rows(image);
+  TraceOwner o;
+  base::check(datamunge_algorithms_ordered_dither_trace(rows.data(), rows.size(), max_entries, &o.t));
   OrderedDitherTrace t;
-  t.result = run(image, &t, max_entries);
+  t.captured_entries = o.t.captured_entries;
+  t.input = image;
+  t.result = convert(o.t.result);
+  t.steps.reserve(o.t.step_count);
+  for (std::size_t k = 0; k < o.t.step_count; ++k) {
+    const auto& s = o.t.steps[k];
+    t.steps.push_back({s.row, s.col, s.rank, s.input, s.threshold, s.output});
+  }
   return t;
 }
-graphics::RPlot ordered_dither_image_plot(
-    const std::vector<std::vector<int>>& image,
-    std::size_t                          max_pixels) {
-  auto rows = image.size(), cols = rows ? image[0].size() : 0;
-  for (auto& row : image) {
-    if (row.size() != cols)
-      throw std::invalid_argument("ordered dither plot: rectangular grid required");
-    for (int v : row)
-      if (v != 0 && v != 255)
-        throw std::invalid_argument("ordered dither plot: binary0/255 required");
-  }
-  auto n = cells(rows, cols);
-  if ((max_pixels && n > max_pixels) || rows > 9007199254740991ULL || cols > 9007199254740991ULL)
-    throw std::length_error("ordered dither plot: complete cell/coordinate quota");
+
+graphics::RPlot ordered_dither_image_plot(const std::vector<std::vector<int>>& image, std::size_t max_pixels) {
+  std::vector<datamunge_cvec_i32> rows;
+  rows.reserve(image.size());
+  for (const auto& r : image) rows.push_back(datamunge_cvec_i32{r.data(), r.size(), 1});
   auto p = graphics::RPlot::create();
-  p.x_label("original column").y_label("negative original row");
-  if (!n)
-    return p;
-  for (std::size_t i = 0; i < rows; ++i)
-    for (std::size_t j = 0; j < cols; ++j) {
-      double         x = double(j), y = -double(i);
-      graphics::RGBA color =
-          image[i][j] ? graphics::RGBA{255, 255, 255, 255} : graphics::RGBA{0, 0, 0, 255};
-      p.polygon({x - .5, x + .5, x + .5, x - .5}, {y - .5, y - .5, y + .5, y + .5}, color, true);
-    }
-  p.x_limits(-.5, double(cols) - .5).y_limits(-double(rows) + .5, .5);
+  {
+    graphics::detail::Builder b(p);
+    base::check(datamunge_algorithms_ordered_dither_image_plot(b.c(), rows.data(), rows.size(), max_pixels));
+  }
   return p;
 }
 } // namespace datamunge::algorithms

@@ -25,7 +25,7 @@ public class GfFactorization extends NativeObject {
     @SuppressWarnings("this-escape")
     public GfFactorization() {
         super(RAW);
-        Rosetta.construct(this, GfFactorization.class, false, 342);
+        Rosetta.construct(this, GfFactorization.class, false, 363);
     }
 
     /**
@@ -34,7 +34,7 @@ public class GfFactorization extends NativeObject {
      * @return the value of the C++ field {@code leading}
      */
     public long getLeading() {
-        return Rosetta.asLong(Rosetta.call(336, this));
+        return Rosetta.asLong(Rosetta.call(357, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class GfFactorization extends NativeObject {
      * @param value the new value
      */
     public void setLeading(long value) {
-        Rosetta.call(337, this, value);
+        Rosetta.call(358, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class GfFactorization extends NativeObject {
      * @return the value of the C++ field {@code factors}
      */
     public List<long[]> getFactors() {
-        return Rosetta.asList(Rosetta.call(338, this), rosettaV0 -> Rosetta.asLongs(rosettaV0));
+        return Rosetta.asList(Rosetta.call(359, this), rosettaV0 -> Rosetta.asLongs(rosettaV0));
     }
 
     /**
@@ -61,7 +61,7 @@ public class GfFactorization extends NativeObject {
      * @param value the new value
      */
     public void setFactors(List<long[]> value) {
-        Rosetta.call(339, this, value);
+        Rosetta.call(360, this, value);
     }
 
     /**
@@ -70,7 +70,7 @@ public class GfFactorization extends NativeObject {
      * @return the value of the C++ field {@code multiplicities}
      */
     public int[] getMultiplicities() {
-        return Rosetta.asInts(Rosetta.call(340, this));
+        return Rosetta.asInts(Rosetta.call(361, this));
     }
 
     /**
@@ -79,6 +79,6 @@ public class GfFactorization extends NativeObject {
      * @param value the new value
      */
     public void setMultiplicities(int[] value) {
-        Rosetta.call(341, this, value);
+        Rosetta.call(362, this, value);
     }
 }

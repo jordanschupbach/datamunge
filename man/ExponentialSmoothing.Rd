@@ -2,12 +2,9 @@
 % Please edit documentation in R/datamunger.R
 \name{ExponentialSmoothing}
 \alias{ExponentialSmoothing}
-\title{Exponential smoothing (Holt-Winters family): simple exponential smoothing (no trend, no seasonality), Holt linear trend (with optional damping), and seasonal Holt-Winters (additive or multiplicative), unified under one class the way R's HoltWinters() and statsmodels' ExponentialSmoothing() are -- which components are active is controlled entirely by ExponentialSmoothingOptions::trend/seasonal.}
+\title{C++ class \verb{datamunge::stats::ExponentialSmoothing}}
 \description{
-Initial level/trend/seasonal-index states are set once from a simple classical
-decomposition of the first one or two seasonal cycles and then held fixed; only
-the smoothing parameters (alpha, beta, gamma, phi) are fit, by minimizing
-one-step-ahead sum of squared errors with DifferentialEvolution.
+C++ class \verb{datamunge::stats::ExponentialSmoothing}
 }
 \section{Constructor}{
 
@@ -41,6 +38,19 @@ observed values (residual exactly zero there).
 \item \verb{$forecast(horizon)} -> \verb{numeric vector}
 
 Point forecasts for the next \code{horizon} periods.
+\item \verb{$components()} -> \code{ExponentialSmoothingComponents}
+
+Smoothed level, trend and seasonal states after each observation.
+\itemize{
+\item Returns: The states, aligned to the input series.
+}
+\item \verb{$forecast_standard_errors(horizon)} -> \verb{numeric vector}
+
+Standard errors of the point forecasts for an additive model.
+\itemize{
+\item \code{horizon}: Number of steps.
+\item Returns: One standard error per step.
+}
 }
 }
 

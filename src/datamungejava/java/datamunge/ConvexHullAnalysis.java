@@ -38,7 +38,7 @@ public class ConvexHullAnalysis extends NativeObject {
     @SuppressWarnings("this-escape")
     public ConvexHullAnalysis() {
         super(RAW);
-        Rosetta.construct(this, ConvexHullAnalysis.class, false, 899);
+        Rosetta.construct(this, ConvexHullAnalysis.class, false, 1174);
     }
 
     /**
@@ -47,7 +47,7 @@ public class ConvexHullAnalysis extends NativeObject {
      * @return the value of the C++ field {@code hull}
      */
     public List<Point2D> getHull() {
-        return Rosetta.asList(Rosetta.call(893, this), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
+        return Rosetta.asList(Rosetta.call(1168, this), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
     }
 
     /**
@@ -56,7 +56,7 @@ public class ConvexHullAnalysis extends NativeObject {
      * @param value the new value
      */
     public void setHull(List<? extends Point2D> value) {
-        Rosetta.call(894, this, value);
+        Rosetta.call(1169, this, value);
     }
 
     /**
@@ -65,7 +65,7 @@ public class ConvexHullAnalysis extends NativeObject {
      * @return the value of the C++ field {@code input_indices}
      */
     public long[] getInputIndices() {
-        return Rosetta.asLongs(Rosetta.call(895, this));
+        return Rosetta.asLongs(Rosetta.call(1170, this));
     }
 
     /**
@@ -74,7 +74,7 @@ public class ConvexHullAnalysis extends NativeObject {
      * @param value the new value
      */
     public void setInputIndices(long[] value) {
-        Rosetta.call(896, this, value);
+        Rosetta.call(1171, this, value);
     }
 
     /**
@@ -83,7 +83,7 @@ public class ConvexHullAnalysis extends NativeObject {
      * @return the value of the C++ field {@code work}
      */
     public ConvexHullWork getWork() {
-        return Rosetta.asObject(Rosetta.call(897, this), ConvexHullWork.class);
+        return Rosetta.asObject(Rosetta.call(1172, this), ConvexHullWork.class);
     }
 
     /**
@@ -92,6 +92,6 @@ public class ConvexHullAnalysis extends NativeObject {
      * @param value the new value
      */
     public void setWork(ConvexHullWork value) {
-        Rosetta.call(898, this, value);
+        Rosetta.call(1173, this, value);
     }
 }

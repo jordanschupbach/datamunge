@@ -1,11 +1,15 @@
 #pragma once
 /// @file chacha20.hpp
 /// @brief RFC 8439 byte-oriented ChaCha20 with actual ARX/block/XOR traces and counter checks.
+#include <datamunge/algorithms/chacha20.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -118,111 +122,25 @@ inline constexpr std::uint64_t chacha20_capacity_bytes(std::uint32_t counter) no
 /// - RFC 8439, Sections 2.3 and 2.4. https://www.rfc-editor.org/rfc/rfc8439.html
 /// @see chacha20_capacity_bytes(), chacha20_encrypt()
 inline std::uint64_t chacha20_blocks_required(std::uint32_t counter,std::uint64_t bytes) {
-  if(bytes>chacha20_capacity_bytes(counter))throw std::length_error("ChaCha20: counter range exhausted");
-  return bytes/64+static_cast<std::uint64_t>(bytes%64!=0);
+  std::uint64_t blocks=0;base::check(datamunge_algorithms_chacha20_blocks_required(counter,bytes,&blocks));return blocks;
 }
-/// @brief Private shared ARX, setup and optional-recording kernels.
+/// @brief Private helpers over the C API.
 namespace detail {
 /// @brief Rotate a 32-bit word left by a signed count reduced modulo 32.
 /// @param x Unsigned 32-bit input.
 /// @param c Rotation count, including zero, negative and multiples of 32.
 /// @return Rotated word without an invalid shift width.
-inline std::uint32_t chacha_rotl(std::uint32_t x,int c) {
-  const auto shift=static_cast<unsigned int>(c)&31U;
-  return shift?static_cast<std::uint32_t>((x<<shift)|(x>>(32-shift))):x;
+inline std::uint32_t chacha_rotl(std::uint32_t x,int c) {return datamunge_algorithms_chacha20_rotl(x,c);}
+/// @brief Copy a C keystream block.
+/// @param bytes Sixty-four bytes.
+/// @return Owned copy.
+inline std::array<std::uint8_t,64> chacha_bytes64(const std::uint8_t* bytes) {
+  std::array<std::uint8_t,64> out{};std::copy(bytes,bytes+64,out.begin());return out;
 }
-/// @brief Apply four actual compound ARX groups, optionally recording their states.
-/// @param a First selected word, mutated modulo 2^32.
-/// @param b Second selected word, mutated.
-/// @param c Third selected word, mutated.
-/// @param d Fourth selected word, mutated; all four references must be distinct.
-/// @param trace Optional owned record target; null skips all snapshots.
-inline void chacha_quarter_core(std::uint32_t& a,std::uint32_t& b,std::uint32_t& c,std::uint32_t& d,
-    ChaChaQuarterTrace* trace) {
-  if(trace)trace->input={a,b,c,d};
-  a+=b;d=chacha_rotl(d^a,16);if(trace)trace->stages[0]={a,b,c,d};
-  c+=d;b=chacha_rotl(b^c,12);if(trace)trace->stages[1]={a,b,c,d};
-  a+=b;d=chacha_rotl(d^a,8);if(trace)trace->stages[2]={a,b,c,d};
-  c+=d;b=chacha_rotl(b^c,7);if(trace){trace->stages[3]={a,b,c,d};trace->output={a,b,c,d};}
-}
-/// @brief Retain the legacy private quarter-round spelling for internal callers.
-/// @param a Distinct first selected word, mutated.
-/// @param b Distinct second selected word, mutated.
-/// @param c Distinct third selected word, mutated.
-/// @param d Distinct fourth selected word, mutated.
-inline void chacha_quarter(std::uint32_t& a,std::uint32_t& b,std::uint32_t& c,std::uint32_t& d) {
-  chacha_quarter_core(a,b,c,d,nullptr);
-}
-/// @brief Read four bytes into a little-endian 32-bit word without signed shifts.
-/// @param p Borrowed pointer to at least four readable bytes.
-/// @return Decoded unsigned word.
-inline std::uint32_t chacha_load32(const std::uint8_t* p) {
-  return static_cast<std::uint32_t>(p[0])|(static_cast<std::uint32_t>(p[1])<<8)|
-      (static_cast<std::uint32_t>(p[2])<<16)|(static_cast<std::uint32_t>(p[3])<<24);
-}
-/// @brief Apply the actual 20-round permutation to a working state without feed-forward.
-/// @param x Sixteen owned working words, mutated in place.
-/// @param trace Optional record target, containing actual quarter-round and round snapshots.
-inline void chacha_permute(std::array<std::uint32_t,16>& x,ChaChaBlockTrace* trace=nullptr) {
-  /// @brief RFC column selections followed by diagonal selections, reused for ten pairs.
-  static constexpr std::array<std::array<std::size_t,4>,8> schedule{{
-      {{0,4,8,12}},{{1,5,9,13}},{{2,6,10,14}},{{3,7,11,15}},
-      {{0,5,10,15}},{{1,6,11,12}},{{2,7,8,13}},{{3,4,9,14}}}};
-  for(std::size_t round=0;round<20;++round) {
-    for(std::size_t q=0;q<4;++q) {
-      const auto& indices=schedule[(round%2)*4+q];ChaChaQuarterStep step;
-      if(trace) {step.round=round;step.indices=indices;for(std::size_t j=0;j<4;++j)step.before[j]=x[indices[j]];}
-      chacha_quarter(x[indices[0]],x[indices[1]],x[indices[2]],x[indices[3]]);
-      if(trace) {for(std::size_t j=0;j<4;++j)step.after[j]=x[indices[j]];trace->quarter_rounds.push_back(step);}
-    }
-    if(trace)trace->round_states[round]=x;
-  }
-}
-/// @brief Execute one actual RFC block, optionally recording setup/permutation/feed-forward.
-/// @param key Borrowed 32-byte key.
-/// @param counter Exact block counter; no increment occurs in this function.
-/// @param nonce Borrowed 12-byte nonce.
-/// @param trace Optional record target; null omits provenance storage.
-/// @return Owned 64-byte little-endian keystream block.
-inline std::array<std::uint8_t,64> chacha_block_core(const std::array<std::uint8_t,32>& key,
-    std::uint32_t counter,const std::array<std::uint8_t,12>& nonce,ChaChaBlockTrace* trace) {
-  std::array<std::uint32_t,16> initial{};
-  initial[0]=0x61707865U;initial[1]=0x3320646eU;initial[2]=0x79622d32U;initial[3]=0x6b206574U;
-  for(std::size_t i=0;i<8;++i)initial[4+i]=chacha_load32(key.data()+4*i);
-  initial[12]=counter;for(std::size_t i=0;i<3;++i)initial[13+i]=chacha_load32(nonce.data()+4*i);
-  if(trace) {trace->initial=initial;trace->quarter_rounds.clear();trace->quarter_rounds.reserve(80);}
-  auto mixed=initial;chacha_permute(mixed,trace);std::array<std::uint8_t,64> output{};
-  for(std::size_t i=0;i<16;++i) {
-    const std::uint32_t value=mixed[i]+initial[i];if(trace)trace->feed_forward[i]=value;
-    for(std::size_t byte=0;byte<4;++byte)output[4*i+byte]=static_cast<std::uint8_t>(value>>(8*byte));
-  }
-  if(trace)trace->output=output;return output;
-}
-/// @brief Shared complete-range-checked one-shot XOR, with optional actual block records.
-/// @param key Borrowed 32-byte key, unchanged.
-/// @param counter Initial 32-bit block counter.
-/// @param nonce Borrowed 12-byte nonce, unchanged.
-/// @param data Borrowed binary input, unchanged.
-/// @param trace Optional actual block/output record target.
-/// @param max_blocks Whole-call block budget for tracing; zero means unlimited.
-/// @return Owned binary output of the same length.
-/// @throws std::length_error Counter range or a positive block budget would be exceeded.
-inline std::string chacha_encrypt_core(const std::array<std::uint8_t,32>& key,std::uint32_t counter,
-    const std::array<std::uint8_t,12>& nonce,const std::string& data,ChaChaEncryptTrace* trace,std::size_t max_blocks) {
-  if(data.size()>chacha20_capacity_bytes(counter))throw std::length_error("ChaCha20: counter range exhausted");
-  const auto blocks=chacha20_blocks_required(counter,static_cast<std::uint64_t>(data.size()));
-  if(max_blocks && blocks>max_blocks)throw std::length_error("ChaCha20: block budget exceeded");
-  if(trace){trace->blocks.clear();trace->blocks.reserve(static_cast<std::size_t>(blocks));}
-  std::string out=data;std::uint64_t next_counter=counter;
-  for(std::size_t offset=0;offset<out.size();) {
-    const auto used=std::min<std::size_t>(64,out.size()-offset);
-    const auto keystream=chacha_block_core(key,static_cast<std::uint32_t>(next_counter),nonce,nullptr);
-    for(std::size_t j=0;j<used;++j)out[offset+j]=static_cast<char>(static_cast<std::uint8_t>(out[offset+j])^keystream[j]);
-    if(trace)trace->blocks.push_back({static_cast<std::uint32_t>(next_counter),offset,used,keystream});
-    offset+=used;++next_counter;
-  }
-  if(trace)trace->output=out;return out;
-}
+/// @brief Copy four C words.
+/// @param words Four words.
+/// @return Owned copy.
+inline std::array<std::uint32_t,4> chacha_words4(const std::uint32_t* words) {return {words[0],words[1],words[2],words[3]};}
 } // namespace detail
 /// @brief Apply the RFC 8439 quarter round to four owned unsigned words.
 /// Four add/xor/rotate groups use rotations 16,12,8,7 and addition modulo 2^32.
@@ -239,7 +157,7 @@ inline std::string chacha_encrypt_core(const std::array<std::uint8_t,32>& key,st
 /// - RFC 8439, Sections 2.1 and 2.1.1. https://www.rfc-editor.org/rfc/rfc8439.html
 /// @see chacha20_quarter_trace()
 inline std::array<std::uint32_t,4> chacha20_quarter_round(const std::array<std::uint32_t,4>& words) {
-  auto out=words;detail::chacha_quarter(out[0],out[1],out[2],out[3]);return out;
+  std::array<std::uint32_t,4> out{};datamunge_algorithms_chacha20_quarter_round(words.data(),out.data());return out;
 }
 /// @brief Execute one quarter round and retain each actual compound ARX stage.
 /// Same numeric kernel as ordinary quarter rounds, without replay. Owns input,
@@ -255,7 +173,10 @@ inline std::array<std::uint32_t,4> chacha20_quarter_round(const std::array<std::
 /// - RFC 8439, Section 2.1.1. https://www.rfc-editor.org/rfc/rfc8439.html
 /// @see ChaChaQuarterTrace, chacha20_quarter_round()
 inline ChaChaQuarterTrace chacha20_quarter_trace(const std::array<std::uint32_t,4>& words) {
-  ChaChaQuarterTrace trace;auto out=words;detail::chacha_quarter_core(out[0],out[1],out[2],out[3],&trace);return trace;
+  datamunge_algorithms_ChaChaQuarterTrace t;datamunge_algorithms_chacha20_quarter_trace(words.data(),&t);
+  ChaChaQuarterTrace trace;trace.input=detail::chacha_words4(t.input);trace.output=detail::chacha_words4(t.output);
+  for(std::size_t i=0;i<4;++i)trace.stages[i]=detail::chacha_words4(t.stages[i]);
+  return trace;
 }
 /// @brief Produce one RFC 8439 64-byte ChaCha20 block with the original signature.
 /// Byte-oriented 256-bit key and 96-bit nonce, both loaded little-endian; one exact
@@ -277,7 +198,7 @@ inline ChaChaQuarterTrace chacha20_quarter_trace(const std::array<std::uint32_t,
 /// @see chacha20_block_trace(), chacha20_encrypt()
 inline std::array<std::uint8_t,64> chacha20_block(const std::array<std::uint8_t,32>& key,
     std::uint32_t counter,const std::array<std::uint8_t,12>& nonce) {
-  return detail::chacha_block_core(key,counter,nonce,nullptr);
+  std::array<std::uint8_t,64> out{};datamunge_algorithms_chacha20_block(key.data(),counter,nonce.data(),out.data());return out;
 }
 /// @brief Execute a complete block once and retain actual states, selections and serialization.
 /// Same kernel as chacha20_block(); no permutation is replayed. Fixed state snapshots
@@ -297,7 +218,20 @@ inline std::array<std::uint8_t,64> chacha20_block(const std::array<std::uint8_t,
 /// @see ChaChaBlockTrace, chacha20_block()
 inline ChaChaBlockTrace chacha20_block_trace(const std::array<std::uint8_t,32>& key,std::uint32_t counter,
     const std::array<std::uint8_t,12>& nonce) {
-  ChaChaBlockTrace trace;detail::chacha_block_core(key,counter,nonce,&trace);return trace;
+  const auto t=std::make_unique<datamunge_algorithms_ChaChaBlockTrace>();
+  datamunge_algorithms_chacha20_block_trace(key.data(),counter,nonce.data(),t.get());
+  ChaChaBlockTrace trace;
+  std::copy(t->initial,t->initial+16,trace.initial.begin());
+  trace.quarter_rounds.reserve(80);
+  for(const auto& q:t->quarter_rounds) {
+    ChaChaQuarterStep step;step.round=q.round;
+    for(std::size_t j=0;j<4;++j) {step.indices[j]=q.indices[j];step.before[j]=q.before[j];step.after[j]=q.after[j];}
+    trace.quarter_rounds.push_back(step);
+  }
+  for(std::size_t r=0;r<20;++r)std::copy(t->round_states[r],t->round_states[r]+16,trace.round_states[r].begin());
+  std::copy(t->feed_forward,t->feed_forward+16,trace.feed_forward.begin());
+  trace.output=detail::chacha_bytes64(t->output);
+  return trace;
 }
 /// @brief One-shot RFC 8439 XOR encryption/decryption, rejecting complete-call counter wrap.
 /// Original signature and valid-range bytes are preserved. Each call starts at byte
@@ -324,7 +258,9 @@ inline ChaChaBlockTrace chacha20_block_trace(const std::array<std::uint8_t,32>& 
 /// @see chacha20_encrypt_trace(), chacha20_blocks_required()
 inline std::string chacha20_encrypt(const std::array<std::uint8_t,32>& key,std::uint32_t counter,
     const std::array<std::uint8_t,12>& nonce,const std::string& data) {
-  return detail::chacha_encrypt_core(key,counter,nonce,data,nullptr,0);
+  std::string out(data.size(),'\0');
+  base::check(datamunge_algorithms_chacha20_encrypt(key.data(),counter,nonce.data(),base::text(data),out.data()));
+  return out;
 }
 /// @brief Execute checked one-shot XOR once and retain actual block-use records.
 /// Same kernel and binary output as chacha20_encrypt(), without replay. A positive
@@ -348,6 +284,17 @@ inline std::string chacha20_encrypt(const std::array<std::uint8_t,32>& key,std::
 /// @see ChaChaEncryptTrace, chacha20_encrypt()
 inline ChaChaEncryptTrace chacha20_encrypt_trace(const std::array<std::uint8_t,32>& key,std::uint32_t counter,
     const std::array<std::uint8_t,12>& nonce,const std::string& data,std::size_t max_blocks=0) {
-  ChaChaEncryptTrace trace;detail::chacha_encrypt_core(key,counter,nonce,data,&trace,max_blocks);return trace;
+  struct Owner {
+    datamunge_algorithms_ChaChaEncryptTrace t{};
+    ~Owner() {datamunge_algorithms_ChaChaEncryptTrace_free(&t);}
+  } owner;
+  base::check(datamunge_algorithms_chacha20_encrypt_trace(key.data(),counter,nonce.data(),base::text(data),max_blocks,&owner.t));
+  ChaChaEncryptTrace trace;trace.output.assign(owner.t.output,owner.t.output_size);
+  trace.blocks.reserve(owner.t.block_count);
+  for(std::size_t i=0;i<owner.t.block_count;++i) {
+    const auto& b=owner.t.blocks[i];
+    trace.blocks.push_back({b.counter,b.offset,b.bytes,detail::chacha_bytes64(b.keystream)});
+  }
+  return trace;
 }
 } // namespace datamunge::algorithms

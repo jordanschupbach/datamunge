@@ -39,7 +39,7 @@ classdef LevenbergMarquardt < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1609, false, varargin{:});
+      __datamunge__(-2, obj, 1964, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run LevenbergMarquardt from the supplied point using the configured finite budget. Forms J transpose J plus scalar damping*I and solves by unpivoted elimination. Accepts only strict reductions of half residual SSE, multiplying damping by .3 on acceptance and 10 on rejection. Tests proposed step norm even after rejection. A small rejected step is not a gradient certificate; no parameter constraints. O(np^2+p^3) work.
@@ -67,7 +67,7 @@ classdef LevenbergMarquardt < datamunge.NativeObject
       %   C++: double datamunge::optim::LevenbergMarquardt::optimize(ResidualFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.LevenbergMarquardtOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1607, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(1962, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -78,7 +78,7 @@ classdef LevenbergMarquardt < datamunge.NativeObject
       %     r  datamunge.LevenbergMarquardtOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const LevenbergMarquardtOptions & datamunge::optim::LevenbergMarquardt::options() const
-      r = __datamunge__(1608, obj);
+      r = __datamunge__(1963, obj);
     end
   end
 end

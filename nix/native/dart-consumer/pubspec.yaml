@@ -1,0 +1,10 @@
+# checks.install-dart (nix/native/default.nix): an app depending on the staged datamunge pub package (copied
+# to ./datamunge at build time), built offline from pubspec.lock. Refresh pubspec.lock.json with
+# `just nix-lock-dart`.
+name: datamunge_consumer
+publish_to: none
+environment:
+  sdk: ^3.10.0
+dependencies:
+  datamunge:
+    path: datamunge

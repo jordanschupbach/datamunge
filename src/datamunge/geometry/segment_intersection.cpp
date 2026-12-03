@@ -1,101 +1,41 @@
 /// @file segment_intersection.cpp
-/// @brief One exact four-predicate classifier and optional approximate determinant-quotient construction.
-#include <algorithm>
-#include <cmath>
+/// @brief Exact segment contact classification (wrapper over datamunge/geometry/segment_intersection.h).
 #include <datamunge/geometry/segment_intersection.hpp>
-#include <limits>
-#include <stdexcept>
-/// @brief Canonical checked native producers and owned algorithm values.
+
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/geometry/segment_intersection.h>
+
 namespace datamunge::geometry {
-/// @brief Private invocation-local checked helpers.
 namespace {
-/// @brief Compare finite coordinates lexicographically, respecting represented equality.
-/// @param a First point.
-/// @param b Second point.
-/// @return Whether a precedes b.
-bool less(const Point2D& a, const Point2D& b) {
-  return a.x != b.x ? a.x < b.x : a.y < b.y;
-}
-/// @brief Closed box membership for a point already known collinear.
-/// @param p First segment endpoint.
-/// @param x Candidate.
-/// @param q Second segment endpoint.
-/// @return Actual exact coordinate-bound decision.
-bool within(const Point2D& p, const Point2D& x, const Point2D& q) {
-  return x.x >= std::min(p.x, q.x) && x.x <= std::max(p.x, q.x) && x.y >= std::min(p.y, q.y) &&
-         x.y <= std::max(p.y, q.y);
-}
-/// @brief Construct a finite approximate point at an actual widened line parameter.
-/// @param p First finite endpoint.
-/// @param q Second finite endpoint.
-/// @param t Widened finite interpolation/extrapolation parameter.
-/// @return Owned finite double point.
-Point2D point(const Point2D& p, const Point2D& q, long double t) {
-  const long double x = std::lerp(static_cast<long double>(p.x), static_cast<long double>(q.x), t),
-                    y = std::lerp(static_cast<long double>(p.y), static_cast<long double>(q.y), t);
-  if (!std::isfinite(x) || !std::isfinite(y) || std::abs(x) > std::numeric_limits<double>::max() ||
-      std::abs(y) > std::numeric_limits<double>::max())
-    throw std::overflow_error("line intersection: finite coordinate range");
-  return {static_cast<double>(x), static_cast<double>(y)};
-}
-/// @brief Execute exact signs and actual contact branches once, with optional proper-point construction.
-/// @param p First segment start.
-/// @param q First segment end.
-/// @param r Second segment start.
-/// @param s Second segment end.
-/// @param construct Construct approximate proper-crossing coordinates.
-/// @return Owned actual fixed-size producing record.
+static_assert(static_cast<int>(Orientation::Collinear) == DATAMUNGE_GEOMETRY_ORIENTATION_COLLINEAR &&
+              static_cast<int>(Orientation::Clockwise) == DATAMUNGE_GEOMETRY_ORIENTATION_CLOCKWISE &&
+              static_cast<int>(Orientation::CounterClockwise) == DATAMUNGE_GEOMETRY_ORIENTATION_COUNTERCLOCKWISE);
+static_assert(static_cast<int>(SegmentContact::None) == DATAMUNGE_GEOMETRY_SEGMENT_CONTACT_NONE &&
+              static_cast<int>(SegmentContact::Point) == DATAMUNGE_GEOMETRY_SEGMENT_CONTACT_POINT &&
+              static_cast<int>(SegmentContact::Overlap) == DATAMUNGE_GEOMETRY_SEGMENT_CONTACT_OVERLAP);
+/// @brief Copy a C++ point into the C record.
+datamunge_geometry_Point2D cp(const Point2D& p) { return {p.x, p.y}; }
+/// @brief Runs the C classifier.
 SegmentIntersectionRun
 classify(const Point2D& p, const Point2D& q, const Point2D& r, const Point2D& s, bool construct) {
+  datamunge_geometry_SegmentIntersectionRun c{};
+  base::check(datamunge_geometry_segment_intersection_run(cp(p), cp(q), cp(r), cp(s), construct ? 1 : 0, &c));
   SegmentIntersectionRun out;
-  out.orientations = {
-      orientation_sign(p, q, r),
-      orientation_sign(p, q, s),
-      orientation_sign(r, s, p),
-      orientation_sign(r, s, q)};
-  out.orientation_tests = 4;
-  const auto& o         = out.orientations;
-  if (o[0] * o[1] < 0 && o[2] * o[3] < 0) {
-    out.contact = SegmentContact::Point;
-    if (construct) {
-      out.parameter = std::clamp(cross_difference_ratio(p, r, s, r, p, q, s, r), 0.L, 1.L);
-      out.first = out.second = point(p, q, out.parameter);
-      out.point_constructed  = true;
-    }
-    return out;
-  }
-  if (o[0] == 0 && o[1] == 0 && o[2] == 0 && o[3] == 0) {
-    const auto lo = less(p, q) ? p : q, hi = less(p, q) ? q : p, left = less(r, s) ? r : s,
-               right = less(r, s) ? s : r;
-    const auto begin = less(lo, left) ? left : lo, end = less(hi, right) ? hi : right;
-    ++out.bounding_tests;
-    if (less(end, begin))
-      return out;
-    out.contact           = less(begin, end) ? SegmentContact::Overlap : SegmentContact::Point;
-    out.first             = begin;
-    out.second            = end;
-    out.point_constructed = true;
-    return out;
-  }
-  const std::array<Point2D, 4> candidates{r, s, p, q};
-  for (std::size_t i = 0; i < 4; ++i)
-    if (o[i] == 0) {
-      ++out.bounding_tests;
-      if (i < 2 ? within(p, candidates[i], q) : within(r, candidates[i], s)) {
-        out.contact = SegmentContact::Point;
-        out.first = out.second = candidates[i];
-        out.point_constructed  = true;
-        return out;
-      }
-    }
+  out.contact           = static_cast<SegmentContact>(c.contact);
+  out.orientations      = {c.orientations[0], c.orientations[1], c.orientations[2], c.orientations[3]};
+  out.orientation_tests = c.orientation_tests;
+  out.bounding_tests    = c.bounding_tests;
+  out.first             = {c.first.x, c.first.y};
+  out.second            = {c.second.x, c.second.y};
+  out.point_constructed = c.point_constructed != 0;
+  out.parameter         = c.parameter;
   return out;
 }
 } // namespace
 Orientation orientation(const Point2D& a, const Point2D& b, const Point2D& c) {
-  const auto sign = orientation_sign(a, b, c);
-  return sign > 0   ? Orientation::CounterClockwise
-         : sign < 0 ? Orientation::Clockwise
-                    : Orientation::Collinear;
+  datamunge_geometry_Orientation out{};
+  base::check(datamunge_geometry_orientation(cp(a), cp(b), cp(c), &out));
+  return static_cast<Orientation>(out);
 }
 SegmentIntersectionRun
 segment_intersection_run(const Point2D& p, const Point2D& q, const Point2D& r, const Point2D& s) {
@@ -114,11 +54,11 @@ bool line_intersection_point(
     const Point2D& r,
     const Point2D& s,
     Point2D&       out) {
-  if (!cross_difference_sign(p, q, s, r))
-    return false;
-  const auto t     = cross_difference_ratio(p, r, s, r, p, q, s, r);
-  const auto value = point(p, q, t);
-  out              = value;
+  int found = 0;
+  datamunge_geometry_Point2D value{};
+  base::check(datamunge_geometry_line_intersection_point(cp(p), cp(q), cp(r), cp(s), &found, &value));
+  if (!found) return false;
+  out = {value.x, value.y};
   return true;
 }
 bool segment_intersection_point(

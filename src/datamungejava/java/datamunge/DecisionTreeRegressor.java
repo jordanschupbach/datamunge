@@ -30,7 +30,7 @@ public class DecisionTreeRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public DecisionTreeRegressor(DataFrame data, String formula) {
         super(RAW);
-        Rosetta.construct(this, DecisionTreeRegressor.class, false, 2346, data, formula);
+        Rosetta.construct(this, DecisionTreeRegressor.class, false, 2758, data, formula);
     }
 
     /**
@@ -47,7 +47,7 @@ public class DecisionTreeRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public DecisionTreeRegressor(DataFrame data, String formula, long maxDepth) {
         super(RAW);
-        Rosetta.construct(this, DecisionTreeRegressor.class, false, 2346, data, formula, maxDepth);
+        Rosetta.construct(this, DecisionTreeRegressor.class, false, 2758, data, formula, maxDepth);
     }
 
     /**
@@ -65,7 +65,7 @@ public class DecisionTreeRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public DecisionTreeRegressor(DataFrame data, String formula, long maxDepth, long minSamplesSplit) {
         super(RAW);
-        Rosetta.construct(this, DecisionTreeRegressor.class, false, 2346, data, formula, maxDepth, minSamplesSplit);
+        Rosetta.construct(this, DecisionTreeRegressor.class, false, 2758, data, formula, maxDepth, minSamplesSplit);
     }
 
     /**
@@ -82,7 +82,7 @@ public class DecisionTreeRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public DecisionTreeRegressor(DataFrame data, String formula, long maxDepth, long minSamplesSplit, long minSamplesLeaf) {
         super(RAW);
-        Rosetta.construct(this, DecisionTreeRegressor.class, false, 2346, data, formula, maxDepth, minSamplesSplit, minSamplesLeaf);
+        Rosetta.construct(this, DecisionTreeRegressor.class, false, 2758, data, formula, maxDepth, minSamplesSplit, minSamplesLeaf);
     }
 
     /**
@@ -93,7 +93,7 @@ public class DecisionTreeRegressor extends NativeObject {
      * @return the result
      */
     public List<String> predictorNames() {
-        return Rosetta.asList(Rosetta.call(2332, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2741, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -104,7 +104,7 @@ public class DecisionTreeRegressor extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2333, this));
+        return Rosetta.asLong(Rosetta.call(2742, this));
     }
 
     /**
@@ -115,7 +115,7 @@ public class DecisionTreeRegressor extends NativeObject {
      * @return the result
      */
     public long nodeCount() {
-        return Rosetta.asLong(Rosetta.call(2334, this));
+        return Rosetta.asLong(Rosetta.call(2743, this));
     }
 
     /**
@@ -126,7 +126,7 @@ public class DecisionTreeRegressor extends NativeObject {
      * @return the result
      */
     public long leafCount() {
-        return Rosetta.asLong(Rosetta.call(2335, this));
+        return Rosetta.asLong(Rosetta.call(2744, this));
     }
 
     /**
@@ -137,7 +137,7 @@ public class DecisionTreeRegressor extends NativeObject {
      * @return the result
      */
     public long depth() {
-        return Rosetta.asLong(Rosetta.call(2336, this));
+        return Rosetta.asLong(Rosetta.call(2745, this));
     }
 
     /**
@@ -148,7 +148,7 @@ public class DecisionTreeRegressor extends NativeObject {
      * @return the result
      */
     public double[] featureImportance() {
-        return Rosetta.asDoubles(Rosetta.call(2337, this));
+        return Rosetta.asDoubles(Rosetta.call(2746, this));
     }
 
     /**
@@ -159,7 +159,7 @@ public class DecisionTreeRegressor extends NativeObject {
      * @return the result
      */
     public double[] fittedValues() {
-        return Rosetta.asDoubles(Rosetta.call(2338, this));
+        return Rosetta.asDoubles(Rosetta.call(2747, this));
     }
 
     /**
@@ -170,7 +170,7 @@ public class DecisionTreeRegressor extends NativeObject {
      * @return the result
      */
     public double rSquared() {
-        return Rosetta.asDouble(Rosetta.call(2339, this));
+        return Rosetta.asDouble(Rosetta.call(2748, this));
     }
 
     /**
@@ -181,7 +181,7 @@ public class DecisionTreeRegressor extends NativeObject {
      * @return the result
      */
     public double rmse() {
-        return Rosetta.asDouble(Rosetta.call(2340, this));
+        return Rosetta.asDouble(Rosetta.call(2749, this));
     }
 
     /**
@@ -192,7 +192,7 @@ public class DecisionTreeRegressor extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2341, this));
+        return Rosetta.asString(Rosetta.call(2750, this));
     }
 
     /**
@@ -201,7 +201,7 @@ public class DecisionTreeRegressor extends NativeObject {
      * <p>C++: {@code void datamunge::DecisionTreeRegressor::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2342, this);
+        Rosetta.call(2751, this);
     }
 
     /**
@@ -213,7 +213,7 @@ public class DecisionTreeRegressor extends NativeObject {
      * @return the result
      */
     public double[] predict(DataFrame newdata) {
-        return Rosetta.asDoubles(Rosetta.call(2343, this, newdata));
+        return Rosetta.asDoubles(Rosetta.call(2752, this, newdata));
     }
 
     /**
@@ -224,7 +224,7 @@ public class DecisionTreeRegressor extends NativeObject {
      * @return the result
      */
     public RPlot plotPredictedVsActual() {
-        return Rosetta.asObject(Rosetta.call(2344, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2753, this), RPlot.class);
     }
 
     /**
@@ -235,6 +235,53 @@ public class DecisionTreeRegressor extends NativeObject {
      * @return the result
      */
     public RPlot plotResidualsVsFitted() {
-        return Rosetta.asObject(Rosetta.call(2345, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2754, this), RPlot.class);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::DecisionTreeRegressor::plot_residuals() const}
+     *
+     * @return The plot.
+     */
+    public RPlot plotResiduals() {
+        return Rosetta.asObject(Rosetta.call(2755, this), RPlot.class);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * <p>C++: {@code datamunge::graphics::RLayout datamunge::DecisionTreeRegressor::plot_diagnostics() const}
+     *
+     * @return The layout of the standard figures.
+     */
+    public RLayout plotDiagnostics() {
+        return Rosetta.asObject(Rosetta.call(2756, this), RLayout.class);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * <p>Uses the C++ default for {@code top = 0}.
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::DecisionTreeRegressor::plot_importance(std::size_t top = 0) const}
+     *
+     * @return The plot.
+     */
+    public RPlot plotImportance() {
+        return Rosetta.asObject(Rosetta.call(2757, this), RPlot.class);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::DecisionTreeRegressor::plot_importance(std::size_t top = 0) const}
+     *
+     * @param top Draw only the {@code top} most important predictors; 0 draws all.
+     * @return The plot.
+     */
+    public RPlot plotImportance(long top) {
+        return Rosetta.asObject(Rosetta.call(2757, this, top), RPlot.class);
     }
 }

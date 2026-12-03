@@ -56,7 +56,7 @@ classdef SammonMapping < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2599, false, varargin{:});
+      __datamunge__(-2, obj, 3025, false, varargin{:});
     end
     function r = feature_names (obj)
       % feature_names  C++ datamunge::SammonMapping::feature_names.
@@ -67,7 +67,7 @@ classdef SammonMapping < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::SammonMapping::feature_names() const
-      r = __datamunge__(2587, obj);
+      r = __datamunge__(3013, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::SammonMapping::observations.
@@ -78,7 +78,7 @@ classdef SammonMapping < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::SammonMapping::observations() const
-      r = __datamunge__(2588, obj);
+      r = __datamunge__(3014, obj);
     end
     function r = n_components (obj)
       % n_components  C++ datamunge::SammonMapping::n_components.
@@ -89,7 +89,7 @@ classdef SammonMapping < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::SammonMapping::n_components() const
-      r = __datamunge__(2589, obj);
+      r = __datamunge__(3015, obj);
     end
     function r = kept_row_indices (obj)
       % kept_row_indices  C++ datamunge::SammonMapping::kept_row_indices.
@@ -100,7 +100,7 @@ classdef SammonMapping < datamunge.NativeObject
       %     r  integer vector
       %
       %   C++: std::vector<std::size_t> datamunge::SammonMapping::kept_row_indices() const
-      r = __datamunge__(2590, obj);
+      r = __datamunge__(3016, obj);
     end
     function r = dimension (obj, index)
       % dimension  C++ datamunge::SammonMapping::dimension.
@@ -114,7 +114,7 @@ classdef SammonMapping < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::SammonMapping::dimension(std::size_t index) const
-      r = __datamunge__(2591, obj, index);
+      r = __datamunge__(3017, obj, index);
     end
     function r = embedding_frame (obj)
       % embedding_frame  C++ datamunge::SammonMapping::embedding_frame.
@@ -125,7 +125,7 @@ classdef SammonMapping < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::SammonMapping::embedding_frame() const
-      r = __datamunge__(2592, obj);
+      r = __datamunge__(3018, obj);
     end
     function r = stress (obj)
       % stress  Final Sammon stress -- lower is better, 0 is a perfect distance-preserving embedding.
@@ -136,7 +136,7 @@ classdef SammonMapping < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::SammonMapping::stress() const
-      r = __datamunge__(2593, obj);
+      r = __datamunge__(3019, obj);
     end
     function r = iterations_run (obj)
       % iterations_run  C++ datamunge::SammonMapping::iterations_run.
@@ -147,7 +147,7 @@ classdef SammonMapping < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::SammonMapping::iterations_run() const
-      r = __datamunge__(2594, obj);
+      r = __datamunge__(3020, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::SammonMapping::summary.
@@ -158,7 +158,7 @@ classdef SammonMapping < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::SammonMapping::summary() const
-      r = __datamunge__(2595, obj);
+      r = __datamunge__(3021, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::SammonMapping::print_summary.
@@ -166,7 +166,7 @@ classdef SammonMapping < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::SammonMapping::print_summary() const
-      __datamunge__(2596, obj);
+      __datamunge__(3022, obj);
     end
     function r = plot_embedding (obj, varargin)
       % plot_embedding  C++ datamunge::SammonMapping::plot_embedding.
@@ -183,7 +183,7 @@ classdef SammonMapping < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::SammonMapping::plot_embedding(std::size_t dimension_x = 0, std::size_t dimension_y = 1) const
-      r = __datamunge__(2597, obj, varargin{:});
+      r = __datamunge__(3023, obj, varargin{:});
     end
     function r = plot_embedding_grouped (obj, varargin)
       % plot_embedding_grouped  C++ datamunge::SammonMapping::plot_embedding_grouped.
@@ -201,7 +201,7 @@ classdef SammonMapping < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::SammonMapping::plot_embedding_grouped(const std::vector<std::string> & group_labels, std::size_t dimension_x = 0, std::size_t dimension_y = 1) const
-      r = __datamunge__(2598, obj, varargin{:});
+      r = __datamunge__(3024, obj, varargin{:});
     end
   end
 end

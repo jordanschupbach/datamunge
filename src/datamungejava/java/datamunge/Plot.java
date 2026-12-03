@@ -46,7 +46,7 @@ public class Plot extends NativeObject {
     @SuppressWarnings("this-escape")
     public Plot() {
         super(RAW);
-        Rosetta.construct(this, Plot.class, false, 1018);
+        Rosetta.construct(this, Plot.class, false, 560);
     }
 
     /**
@@ -60,7 +60,55 @@ public class Plot extends NativeObject {
      * @see "RPlot::size"
      */
     public Plot size(long width, long height) {
-        return Rosetta.asObject(Rosetta.call(959, this, width, height), Plot.class);
+        return Rosetta.asObject(Rosetta.call(498, this, width, height), Plot.class);
+    }
+
+    /**
+     * Sets the resolution PNG and PDF output is rasterized at, like R's
+     * {@code png(res = )} and ggsave()'s {@code dpi =} (default 96).
+     *
+     * <p>The layout, text and line widths keep their size relative to the plot; only the pixel
+     * count changes: a plot of width(units::inch{8}) saves as a 768-pixel-wide PNG at 96 dpi
+     * and a 2400-pixel-wide one at 300 dpi. A PNG records the resolution (its pHYs chunk) so
+     * other programs show it at its physical size; a PDF keeps its page size and gains detail.
+     * SVG output is vector and is unaffected.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).width(dm::units::inch{2}).dpi(300);
+     * std::print("{} {}\n", plt.width(), plt.dpi());   // 192 300
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>R png() {@code res} argument: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/png.html</li>
+     * <li>ggplot2 ggsave() {@code dpi} argument: https://ggplot2.tidyverse.org/reference/ggsave.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code Plot & datamunge::graphics::Plot::dpi(double value)}
+     *
+     * @param value Dots per inch; finite and positive.
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If {@code value} is not finite and positive. (C++ {@code std::invalid_argument})
+     * @see "width(units::Length)"
+     * @see "height(units::Length)"
+     * @see "save"
+     */
+    public Plot dpi(double value) {
+        return Rosetta.asObject(Rosetta.call(499, this, value), Plot.class);
+    }
+
+    /**
+     * The resolution PNG and PDF output is rasterized at (default 96).
+     *
+     * <p>C++: {@code double datamunge::graphics::Plot::dpi() const}
+     *
+     * @return Dots per inch.
+     */
+    public double dpi() {
+        return Rosetta.asDouble(Rosetta.call(499, this));
     }
 
     /**
@@ -73,7 +121,7 @@ public class Plot extends NativeObject {
      * @see "RPlot::set_title"
      */
     public Plot title(String value) {
-        return Rosetta.asObject(Rosetta.call(960, this, value), Plot.class);
+        return Rosetta.asObject(Rosetta.call(500, this, value), Plot.class);
     }
 
     /**
@@ -86,7 +134,7 @@ public class Plot extends NativeObject {
      * @see "RPlot::set_subtitle"
      */
     public Plot subtitle(String value) {
-        return Rosetta.asObject(Rosetta.call(961, this, value), Plot.class);
+        return Rosetta.asObject(Rosetta.call(501, this, value), Plot.class);
     }
 
     /**
@@ -99,7 +147,7 @@ public class Plot extends NativeObject {
      * @see "RPlot::set_xlab"
      */
     public Plot xLabel(String value) {
-        return Rosetta.asObject(Rosetta.call(962, this, value), Plot.class);
+        return Rosetta.asObject(Rosetta.call(502, this, value), Plot.class);
     }
 
     /**
@@ -112,7 +160,7 @@ public class Plot extends NativeObject {
      * @see "RPlot::set_ylab"
      */
     public Plot yLabel(String value) {
-        return Rosetta.asObject(Rosetta.call(963, this, value), Plot.class);
+        return Rosetta.asObject(Rosetta.call(503, this, value), Plot.class);
     }
 
     /**
@@ -125,7 +173,7 @@ public class Plot extends NativeObject {
      * @see "RPlot::background"
      */
     public Plot background(RGB color) {
-        return Rosetta.asObject(Rosetta.call(964, this, color), Plot.class);
+        return Rosetta.asObject(Rosetta.call(504, this, color), Plot.class);
     }
 
     /**
@@ -138,7 +186,7 @@ public class Plot extends NativeObject {
      * @see "RPlot::axis_color"
      */
     public Plot axisColor(RGB color) {
-        return Rosetta.asObject(Rosetta.call(965, this, color), Plot.class);
+        return Rosetta.asObject(Rosetta.call(505, this, color), Plot.class);
     }
 
     /**
@@ -151,7 +199,7 @@ public class Plot extends NativeObject {
      * @see "RPlot::grid_color"
      */
     public Plot gridColor(RGB color) {
-        return Rosetta.asObject(Rosetta.call(966, this, color), Plot.class);
+        return Rosetta.asObject(Rosetta.call(506, this, color), Plot.class);
     }
 
     /**
@@ -165,7 +213,7 @@ public class Plot extends NativeObject {
      * @see "RPlot::show_grid"
      */
     public Plot showGrid() {
-        return Rosetta.asObject(Rosetta.call(967, this), Plot.class);
+        return Rosetta.asObject(Rosetta.call(507, this), Plot.class);
     }
 
     /**
@@ -178,7 +226,7 @@ public class Plot extends NativeObject {
      * @see "RPlot::show_grid"
      */
     public Plot showGrid(boolean enabled) {
-        return Rosetta.asObject(Rosetta.call(967, this, enabled), Plot.class);
+        return Rosetta.asObject(Rosetta.call(507, this, enabled), Plot.class);
     }
 
     /**
@@ -193,7 +241,7 @@ public class Plot extends NativeObject {
      * @see "RPlot::x_limits"
      */
     public Plot xLimits(double minX, double maxX) {
-        return Rosetta.asObject(Rosetta.call(968, this, minX, maxX), Plot.class);
+        return Rosetta.asObject(Rosetta.call(508, this, minX, maxX), Plot.class);
     }
 
     /**
@@ -208,7 +256,33 @@ public class Plot extends NativeObject {
      * @see "RPlot::y_limits"
      */
     public Plot yLimits(double minY, double maxY) {
-        return Rosetta.asObject(Rosetta.call(969, this, minY, maxY), Plot.class);
+        return Rosetta.asObject(Rosetta.call(509, this, minY, maxY), Plot.class);
+    }
+
+    /**
+     * Base-class form of RPlot::aspect(): fixes the ratio of the length of one y unit to
+     * one x unit.
+     *
+     * <p>C++: {@code Plot & datamunge::graphics::Plot::aspect(double ratio)}
+     *
+     * @param ratio Positive ratio, or zero to fill the plotting area (the default).
+     * @return This plot, for chaining.
+     * @throws NativeError.InvalidArgument If {@code ratio} is negative or not finite; the plot is unchanged. (C++ {@code std::invalid_argument})
+     * @see "RPlot::aspect"
+     */
+    public Plot aspect(double ratio) {
+        return Rosetta.asObject(Rosetta.call(510, this, ratio), Plot.class);
+    }
+
+    /**
+     * Returns the ratio set by aspect(), or zero when the axes are scaled independently.
+     *
+     * <p>C++: {@code double datamunge::graphics::Plot::aspect_ratio() const}
+     *
+     * @return The stored ratio.
+     */
+    public double aspectRatio() {
+        return Rosetta.asDouble(Rosetta.call(511, this));
     }
 
     /**
@@ -222,7 +296,7 @@ public class Plot extends NativeObject {
      * @see "RPlot::hide_axes"
      */
     public Plot hideAxes() {
-        return Rosetta.asObject(Rosetta.call(970, this), Plot.class);
+        return Rosetta.asObject(Rosetta.call(512, this), Plot.class);
     }
 
     /**
@@ -235,7 +309,7 @@ public class Plot extends NativeObject {
      * @see "RPlot::hide_axes"
      */
     public Plot hideAxes(boolean enabled) {
-        return Rosetta.asObject(Rosetta.call(970, this, enabled), Plot.class);
+        return Rosetta.asObject(Rosetta.call(512, this, enabled), Plot.class);
     }
 
     /**
@@ -248,7 +322,7 @@ public class Plot extends NativeObject {
      * @see "RPlot::x_tick_labels"
      */
     public Plot xTickLabels(List<String> labels) {
-        return Rosetta.asObject(Rosetta.call(971, this, labels), Plot.class);
+        return Rosetta.asObject(Rosetta.call(513, this, labels), Plot.class);
     }
 
     /**
@@ -263,7 +337,7 @@ public class Plot extends NativeObject {
      * @see "RPlot::x_ticks"
      */
     public Plot xTicks(double[] positions, List<String> labels) {
-        return Rosetta.asObject(Rosetta.call(972, this, positions, labels), Plot.class);
+        return Rosetta.asObject(Rosetta.call(514, this, positions, labels), Plot.class);
     }
 
     /**
@@ -276,7 +350,7 @@ public class Plot extends NativeObject {
      * @see "RPlot::y_tick_labels"
      */
     public Plot yTickLabels(List<String> labels) {
-        return Rosetta.asObject(Rosetta.call(973, this, labels), Plot.class);
+        return Rosetta.asObject(Rosetta.call(515, this, labels), Plot.class);
     }
 
     /**
@@ -291,7 +365,7 @@ public class Plot extends NativeObject {
      * @see "RPlot::y_ticks"
      */
     public Plot yTicks(double[] positions, List<String> labels) {
-        return Rosetta.asObject(Rosetta.call(974, this, positions, labels), Plot.class);
+        return Rosetta.asObject(Rosetta.call(516, this, positions, labels), Plot.class);
     }
 
     /**
@@ -310,7 +384,7 @@ public class Plot extends NativeObject {
      * @see "RPlot::margins"
      */
     public Plot margins(double left, double right, double top, double bottom) {
-        return Rosetta.asObject(Rosetta.call(975, this, left, right, top, bottom), Plot.class);
+        return Rosetta.asObject(Rosetta.call(517, this, left, right, top, bottom), Plot.class);
     }
 
     /**
@@ -325,7 +399,7 @@ public class Plot extends NativeObject {
      * @see "RPlot::tick_font_size"
      */
     public Plot tickFontSize(double pixels) {
-        return Rosetta.asObject(Rosetta.call(976, this, pixels), Plot.class);
+        return Rosetta.asObject(Rosetta.call(518, this, pixels), Plot.class);
     }
 
     /**
@@ -340,7 +414,7 @@ public class Plot extends NativeObject {
      * @see "RPlot::pretty_ticks"
      */
     public Plot prettyTicks() {
-        return Rosetta.asObject(Rosetta.call(977, this), Plot.class);
+        return Rosetta.asObject(Rosetta.call(519, this), Plot.class);
     }
 
     /**
@@ -354,7 +428,7 @@ public class Plot extends NativeObject {
      * @see "RPlot::pretty_ticks"
      */
     public Plot prettyTicks(boolean enabled) {
-        return Rosetta.asObject(Rosetta.call(977, this, enabled), Plot.class);
+        return Rosetta.asObject(Rosetta.call(519, this, enabled), Plot.class);
     }
 
     /**
@@ -365,7 +439,7 @@ public class Plot extends NativeObject {
      * @return Width set by size().
      */
     public long width() {
-        return Rosetta.asLong(Rosetta.call(978, this));
+        return Rosetta.asLong(Rosetta.call(520, this));
     }
 
     /**
@@ -376,7 +450,7 @@ public class Plot extends NativeObject {
      * @return Height set by size().
      */
     public long height() {
-        return Rosetta.asLong(Rosetta.call(979, this));
+        return Rosetta.asLong(Rosetta.call(521, this));
     }
 
     /**
@@ -387,7 +461,7 @@ public class Plot extends NativeObject {
      * @return The current title; empty when the heading was cleared.
      */
     public String titleText() {
-        return Rosetta.asString(Rosetta.call(980, this));
+        return Rosetta.asString(Rosetta.call(522, this));
     }
 
     /**
@@ -398,7 +472,7 @@ public class Plot extends NativeObject {
      * @return The current subtitle; empty (the default) when none is drawn.
      */
     public String subtitleText() {
-        return Rosetta.asString(Rosetta.call(981, this));
+        return Rosetta.asString(Rosetta.call(523, this));
     }
 
     /**
@@ -409,7 +483,7 @@ public class Plot extends NativeObject {
      * @return The current x-axis label.
      */
     public String xLabelText() {
-        return Rosetta.asString(Rosetta.call(982, this));
+        return Rosetta.asString(Rosetta.call(524, this));
     }
 
     /**
@@ -420,7 +494,7 @@ public class Plot extends NativeObject {
      * @return The current y-axis label.
      */
     public String yLabelText() {
-        return Rosetta.asString(Rosetta.call(983, this));
+        return Rosetta.asString(Rosetta.call(525, this));
     }
 
     /**
@@ -431,7 +505,7 @@ public class Plot extends NativeObject {
      * @return The series list; references are invalidated by adding another layer.
      */
     public List<DataSeries> series() {
-        return Rosetta.asList(Rosetta.call(984, this), rosettaV0 -> Rosetta.asObject(rosettaV0, DataSeries.class));
+        return Rosetta.asList(Rosetta.call(526, this), rosettaV0 -> Rosetta.asObject(rosettaV0, DataSeries.class));
     }
 
     /**
@@ -442,7 +516,7 @@ public class Plot extends NativeObject {
      * @return The background color (default white {@code {255, 255, 255}}).
      */
     public RGB backgroundColor() {
-        return Rosetta.asObject(Rosetta.call(985, this), RGB.class);
+        return Rosetta.asObject(Rosetta.call(527, this), RGB.class);
     }
 
     /**
@@ -453,7 +527,7 @@ public class Plot extends NativeObject {
      * @return The axis color (default gray {@code {55, 65, 81}}).
      */
     public RGB axesColor() {
-        return Rosetta.asObject(Rosetta.call(986, this), RGB.class);
+        return Rosetta.asObject(Rosetta.call(528, this), RGB.class);
     }
 
     /**
@@ -464,7 +538,7 @@ public class Plot extends NativeObject {
      * @return The grid color (default light gray {@code {229, 231, 235}}).
      */
     public RGB majorGridColor() {
-        return Rosetta.asObject(Rosetta.call(987, this), RGB.class);
+        return Rosetta.asObject(Rosetta.call(529, this), RGB.class);
     }
 
     /**
@@ -475,7 +549,7 @@ public class Plot extends NativeObject {
      * @return True (the default) when the grid is drawn.
      */
     public boolean gridVisible() {
-        return Rosetta.asBoolean(Rosetta.call(988, this));
+        return Rosetta.asBoolean(Rosetta.call(530, this));
     }
 
     /**
@@ -486,7 +560,7 @@ public class Plot extends NativeObject {
      * @return False (the default) while the x range is fitted to the data.
      */
     public boolean hasXLimits() {
-        return Rosetta.asBoolean(Rosetta.call(989, this));
+        return Rosetta.asBoolean(Rosetta.call(531, this));
     }
 
     /**
@@ -497,7 +571,7 @@ public class Plot extends NativeObject {
      * @return False (the default) while the y range is fitted to the data.
      */
     public boolean hasYLimits() {
-        return Rosetta.asBoolean(Rosetta.call(990, this));
+        return Rosetta.asBoolean(Rosetta.call(532, this));
     }
 
     /**
@@ -508,7 +582,7 @@ public class Plot extends NativeObject {
      * @return The stored lower x limit (0 until x_limits() is called).
      */
     public double xMin() {
-        return Rosetta.asDouble(Rosetta.call(991, this));
+        return Rosetta.asDouble(Rosetta.call(533, this));
     }
 
     /**
@@ -519,7 +593,7 @@ public class Plot extends NativeObject {
      * @return The stored upper x limit (1 until x_limits() is called).
      */
     public double xMax() {
-        return Rosetta.asDouble(Rosetta.call(992, this));
+        return Rosetta.asDouble(Rosetta.call(534, this));
     }
 
     /**
@@ -530,7 +604,7 @@ public class Plot extends NativeObject {
      * @return The stored lower y limit (0 until y_limits() is called).
      */
     public double yMin() {
-        return Rosetta.asDouble(Rosetta.call(993, this));
+        return Rosetta.asDouble(Rosetta.call(535, this));
     }
 
     /**
@@ -541,7 +615,7 @@ public class Plot extends NativeObject {
      * @return The stored upper y limit (1 until y_limits() is called).
      */
     public double yMax() {
-        return Rosetta.asDouble(Rosetta.call(994, this));
+        return Rosetta.asDouble(Rosetta.call(536, this));
     }
 
     /**
@@ -552,7 +626,7 @@ public class Plot extends NativeObject {
      * @return False (the default) when axes are drawn.
      */
     public boolean axesHidden() {
-        return Rosetta.asBoolean(Rosetta.call(995, this));
+        return Rosetta.asBoolean(Rosetta.call(537, this));
     }
 
     /**
@@ -563,7 +637,7 @@ public class Plot extends NativeObject {
      * @return Labels set by x_tick_labels() or x_ticks().
      */
     public List<String> xTickLabelList() {
-        return Rosetta.asList(Rosetta.call(996, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(538, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -574,7 +648,7 @@ public class Plot extends NativeObject {
      * @return Positions set by x_ticks(); cleared by x_tick_labels().
      */
     public double[] xTickPositionList() {
-        return Rosetta.asDoubles(Rosetta.call(997, this));
+        return Rosetta.asDoubles(Rosetta.call(539, this));
     }
 
     /**
@@ -585,7 +659,7 @@ public class Plot extends NativeObject {
      * @return Labels set by y_tick_labels() or y_ticks().
      */
     public List<String> yTickLabelList() {
-        return Rosetta.asList(Rosetta.call(998, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(540, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -596,7 +670,7 @@ public class Plot extends NativeObject {
      * @return Positions set by y_ticks(); cleared by y_tick_labels().
      */
     public double[] yTickPositionList() {
-        return Rosetta.asDoubles(Rosetta.call(999, this));
+        return Rosetta.asDoubles(Rosetta.call(541, this));
     }
 
     /**
@@ -607,7 +681,7 @@ public class Plot extends NativeObject {
      * @return Lines in insertion order; references are invalidated by adding another line.
      */
     public List<ABLine> referenceLines() {
-        return Rosetta.asList(Rosetta.call(1000, this), rosettaV0 -> Rosetta.asObject(rosettaV0, ABLine.class));
+        return Rosetta.asList(Rosetta.call(542, this), rosettaV0 -> Rosetta.asObject(rosettaV0, ABLine.class));
     }
 
     /**
@@ -618,7 +692,7 @@ public class Plot extends NativeObject {
      * @return Manual entries in insertion order.
      */
     public List<LegendEntry> legendEntries() {
-        return Rosetta.asList(Rosetta.call(1001, this), rosettaV0 -> Rosetta.asObject(rosettaV0, LegendEntry.class));
+        return Rosetta.asList(Rosetta.call(543, this), rosettaV0 -> Rosetta.asObject(rosettaV0, LegendEntry.class));
     }
 
     /**
@@ -629,7 +703,7 @@ public class Plot extends NativeObject {
      * @return False (the default) while the automatic margins apply.
      */
     public boolean hasCustomMargins() {
-        return Rosetta.asBoolean(Rosetta.call(1002, this));
+        return Rosetta.asBoolean(Rosetta.call(544, this));
     }
 
     /**
@@ -640,7 +714,7 @@ public class Plot extends NativeObject {
      * @return The stored left margin (default 90).
      */
     public double marginLeft() {
-        return Rosetta.asDouble(Rosetta.call(1003, this));
+        return Rosetta.asDouble(Rosetta.call(545, this));
     }
 
     /**
@@ -651,7 +725,7 @@ public class Plot extends NativeObject {
      * @return The stored right margin (default 24).
      */
     public double marginRight() {
-        return Rosetta.asDouble(Rosetta.call(1004, this));
+        return Rosetta.asDouble(Rosetta.call(546, this));
     }
 
     /**
@@ -662,7 +736,7 @@ public class Plot extends NativeObject {
      * @return The stored top margin (default 72).
      */
     public double marginTop() {
-        return Rosetta.asDouble(Rosetta.call(1005, this));
+        return Rosetta.asDouble(Rosetta.call(547, this));
     }
 
     /**
@@ -673,7 +747,7 @@ public class Plot extends NativeObject {
      * @return The stored bottom margin (default 84).
      */
     public double marginBottom() {
-        return Rosetta.asDouble(Rosetta.call(1006, this));
+        return Rosetta.asDouble(Rosetta.call(548, this));
     }
 
     /**
@@ -684,7 +758,7 @@ public class Plot extends NativeObject {
      * @return Font size in pixels (default 12).
      */
     public double tickFontPx() {
-        return Rosetta.asDouble(Rosetta.call(1007, this));
+        return Rosetta.asDouble(Rosetta.call(549, this));
     }
 
     /**
@@ -695,7 +769,7 @@ public class Plot extends NativeObject {
      * @return False (the default) for six evenly spaced numeric ticks.
      */
     public boolean prettyTicksEnabled() {
-        return Rosetta.asBoolean(Rosetta.call(1008, this));
+        return Rosetta.asBoolean(Rosetta.call(550, this));
     }
 
     /**
@@ -720,7 +794,7 @@ public class Plot extends NativeObject {
      * @see "show"
      */
     public String toSvg() {
-        return Rosetta.asString(Rosetta.call(1009, this));
+        return Rosetta.asString(Rosetta.call(551, this));
     }
 
     /**
@@ -750,7 +824,7 @@ public class Plot extends NativeObject {
      * @see "show"
      */
     public void save(String path) {
-        Rosetta.call(1010, this, path);
+        Rosetta.call(552, this, path);
     }
 
     /**
@@ -769,7 +843,7 @@ public class Plot extends NativeObject {
      * @see "save"
      */
     public void saveSvg(String path) {
-        Rosetta.call(1011, this, path);
+        Rosetta.call(553, this, path);
     }
 
     /**
@@ -791,7 +865,7 @@ public class Plot extends NativeObject {
      * @see "to_svg"
      */
     public byte[] toPng() {
-        return Rosetta.asBytes(Rosetta.call(1012, this));
+        return Rosetta.asBytes(Rosetta.call(554, this));
     }
 
     /**
@@ -805,7 +879,7 @@ public class Plot extends NativeObject {
      * @see "to_png"
      */
     public byte[] toPdf() {
-        return Rosetta.asBytes(Rosetta.call(1013, this));
+        return Rosetta.asBytes(Rosetta.call(555, this));
     }
 
     /**
@@ -819,7 +893,7 @@ public class Plot extends NativeObject {
      * @see "to_png"
      */
     public void savePng(String path) {
-        Rosetta.call(1014, this, path);
+        Rosetta.call(556, this, path);
     }
 
     /**
@@ -833,7 +907,7 @@ public class Plot extends NativeObject {
      * @see "to_pdf"
      */
     public void savePdf(String path) {
-        Rosetta.call(1015, this, path);
+        Rosetta.call(557, this, path);
     }
 
     /**
@@ -847,7 +921,7 @@ public class Plot extends NativeObject {
      * @see "show"
      */
     public void view() {
-        Rosetta.call(1016, this);
+        Rosetta.call(558, this);
     }
 
     /**
@@ -860,7 +934,7 @@ public class Plot extends NativeObject {
      * @see "show"
      */
     public void view(String titleHint) {
-        Rosetta.call(1016, this, titleHint);
+        Rosetta.call(558, this, titleHint);
     }
 
     /**
@@ -889,7 +963,7 @@ public class Plot extends NativeObject {
      * @see "to_svg"
      */
     public void show() {
-        Rosetta.call(1017, this);
+        Rosetta.call(559, this);
     }
 
     /**
@@ -917,6 +991,6 @@ public class Plot extends NativeObject {
      * @see "to_svg"
      */
     public void show(String titleHint) {
-        Rosetta.call(1017, this, titleHint);
+        Rosetta.call(559, this, titleHint);
     }
 }

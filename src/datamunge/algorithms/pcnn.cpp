@@ -1,114 +1,79 @@
 /// @file pcnn.cpp
-/// @brief Canonical producing implementation and actual-site diagnostics; public contracts are in the paired header.
-#include <cmath>
+/// @brief C++ API over the C PCNN (datamunge/algorithms/pcnn.h).
+#include <datamunge/algorithms/pcnn.h>
 #include <datamunge/algorithms/pcnn.hpp>
-#include <limits>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief File-local validated kernels shared by ordinary and observed entry points.
 namespace {
-/// @brief Original synchronous producer with complete admission and optional actual cell observer.
-PCNNTrace run(
-    const std::vector<std::vector<double>>& image,
-    const PCNNParameters&                   params,
-    PCNNOptions                             options,
-    bool                                    capture) {
-  PCNNTrace trace;
-  auto&     result = trace.result;
-  if (params.iterations > static_cast<std::size_t>(std::numeric_limits<int>::max()) ||
-      image.size() > static_cast<std::size_t>(std::numeric_limits<int>::max()))
-    throw std::length_error("PCNN iteration/index range");
-  if (!std::isfinite(params.beta) || params.beta < 0 || !std::isfinite(params.threshold_gain) ||
-      params.threshold_gain < 0 || !std::isfinite(params.initial_threshold) ||
-      params.initial_threshold < 0 || !std::isfinite(params.threshold_decay) ||
-      params.threshold_decay < 0 || params.threshold_decay > 1)
-    throw std::invalid_argument("PCNN parameters");
-  const auto width = image.empty() ? 0 : image.front().size();
-  if (width > static_cast<std::size_t>(std::numeric_limits<int>::max()))
-    throw std::length_error("PCNN column index");
-  for (const auto& row : image) {
-    if (row.size() != width)
-      throw std::invalid_argument("PCNN rectangular image required");
-    for (double v : row)
-      if (!std::isfinite(v) || v < 0)
-        throw std::invalid_argument("PCNN finite nonnegative input required");
+/// @brief Row pointers and widths of a nested image (no copy of the samples).
+struct Rows {
+  std::vector<const double*> data;   ///< Row pointers.
+  std::vector<std::size_t>   widths; ///< Row widths.
+  /// @brief Views @p image.
+  /// @param image The rows.
+  explicit Rows(const std::vector<std::vector<double>>& image) {
+    data.reserve(image.size());
+    widths.reserve(image.size());
+    for (const auto& row : image) {
+      data.push_back(row.data());
+      widths.push_back(row.size());
+    }
   }
-  /// @brief Multiply logical counts without wraparound.
-  auto mul = [](std::size_t x, std::size_t y) {
-    if (y && x > std::numeric_limits<std::size_t>::max() / y)
-      throw std::length_error("PCNN count overflow");
-    return x * y;
-  };
-  const auto pixels = mul(image.size(), width);
-  if (pixels > static_cast<std::size_t>(std::numeric_limits<int>::max()))
-    throw std::length_error("PCNN signature count range");
-  const auto output = mul(pixels, params.iterations + 1);
-  if (output > std::numeric_limits<std::size_t>::max() - params.iterations)
-    throw std::length_error("PCNN output count");
-  if (pixels && options.max_output_entries &&
-      output + params.iterations > options.max_output_entries)
-    throw std::length_error("PCNN output policy");
-  if (capture && options.max_trace_records &&
-      mul(pixels, params.iterations) > options.max_trace_records)
-    throw std::length_error("PCNN trace policy");
-  const std::size_t rows = image.size();
-  const std::size_t cols = rows ? image.front().size() : 0;
-  if (rows == 0 || cols == 0)
-    return trace;
-
-  std::vector<std::vector<double>> theta(rows, std::vector<double>(cols, params.initial_threshold));
-  std::vector<std::vector<int>>    Y(rows, std::vector<int>(cols, 0));
-  result.first_fire.assign(rows, std::vector<int>(cols, 0));
-
-  for (std::size_t n = 1; n <= params.iterations; ++n) {
-    std::vector<std::vector<int>> Ynext(rows, std::vector<int>(cols, 0));
-    int                           fired = 0;
-    for (std::size_t i = 0; i < rows; ++i)
-      for (std::size_t j = 0; j < cols; ++j) {
-        // Linking: sum of previous pulses over 8-connected neighbors.
-        double L = 0.0;
-        for (int di = -1; di <= 1; ++di)
-          for (int dj = -1; dj <= 1; ++dj) {
-            if (di == 0 && dj == 0)
-              continue;
-            const int ni = static_cast<int>(i) + di, nj = static_cast<int>(j) + dj;
-            if (ni >= 0 && ni < static_cast<int>(rows) && nj >= 0 && nj < static_cast<int>(cols))
-              L += Y[static_cast<std::size_t>(ni)][static_cast<std::size_t>(nj)];
-          }
-        const double U      = image[i][j] * (1.0 + params.beta * L);
-        const auto   before = theta[i][j];
-        theta[i][j] *= params.threshold_decay;
-        const auto decayed = theta[i][j];
-        if (!std::isfinite(U) || !std::isfinite(decayed))
-          throw std::overflow_error("PCNN activity/threshold overflow");
-        const int y = (U > theta[i][j]) ? 1 : 0;
-        if (y) {
-          theta[i][j] += params.threshold_gain;
-          ++fired;
-          if (result.first_fire[i][j] == 0)
-            result.first_fire[i][j] = static_cast<int>(n);
-        }
-        if (!std::isfinite(theta[i][j]))
-          throw std::overflow_error("PCNN threshold jump overflow");
-        if (capture)
-          trace.cells.push_back({n, i, j, L, U, before, decayed, y, theta[i][j]});
-        Ynext[i][j] = y;
-      }
-    Y = Ynext;
-    result.pulses.push_back(Y);
-    result.time_signature.push_back(fired);
-  }
-  return trace;
+};
+/// @brief Copies C++ parameters into the C struct.
+/// @param p The parameters.
+/// @return The C copy.
+datamunge_algorithms_PCNNParameters cparams(const PCNNParameters& p) {
+  return {p.iterations, p.beta, p.threshold_decay, p.threshold_gain, p.initial_threshold};
 }
-
+/// @brief Converts and releases a C trace.
+/// @param t The C trace (freed here).
+/// @return The C++ trace.
+PCNNTrace take(datamunge_algorithms_PCNNTrace& t) {
+  struct Owner {
+    datamunge_algorithms_PCNNTrace* p;
+    ~Owner() { datamunge_algorithms_PCNNTrace_free(p); }
+  } owner{&t};
+  PCNNTrace r;
+  const std::size_t rows = t.rows, cols = t.cols, pixels = rows * cols;
+  if (pixels == 0)
+    return r;
+  auto grid = [&](const int* p) {
+    std::vector<std::vector<int>> g;
+    g.reserve(rows);
+    for (std::size_t i = 0; i < rows; ++i)
+      g.emplace_back(p + i * cols, p + (i + 1) * cols);
+    return g;
+  };
+  r.result.first_fire = grid(t.first_fire);
+  r.result.pulses.reserve(t.iterations);
+  for (std::size_t n = 0; n < t.iterations; ++n)
+    r.result.pulses.push_back(grid(t.pulses + n * pixels));
+  r.result.time_signature.assign(t.time_signature, t.time_signature + t.iterations);
+  r.cells.reserve(t.cell_count);
+  for (std::size_t k = 0; k < t.cell_count; ++k) {
+    const auto& c = t.cells[k];
+    r.cells.push_back({c.iteration, c.row, c.column, c.linking, c.activity, c.before, c.decayed, c.pulse, c.after});
+  }
+  return r;
+}
 } // namespace
 PCNNResult pcnn_run(const std::vector<std::vector<double>>& image, const PCNNParameters& params) {
-  return run(image, params, {}, false).result;
+  const Rows rows(image);
+  const auto p = cparams(params);
+  datamunge_algorithms_PCNNTrace t{};
+  base::check(datamunge_algorithms_pcnn_run(rows.data.data(), rows.widths.data(), image.size(), &p, &t));
+  return take(t).result;
 }
 PCNNTrace pcnn_trace(
     const std::vector<std::vector<double>>& image,
     const PCNNParameters&                   params,
     PCNNOptions                             options) {
-  return run(image, params, options, true);
+  const Rows rows(image);
+  const auto p = cparams(params);
+  datamunge_algorithms_PCNNTrace t{};
+  base::check(datamunge_algorithms_pcnn_trace(rows.data.data(), rows.widths.data(), image.size(), &p,
+                                              {options.max_output_entries, options.max_trace_records}, &t));
+  return take(t);
 }
 } // namespace datamunge::algorithms

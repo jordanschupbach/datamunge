@@ -3,6 +3,7 @@
 /// @brief Checked shared Halley root iteration with actual callback and update records.
 #include <cstddef>
 #include <datamunge/algorithms/root_result.hpp>
+#include <datamunge/algorithms/halley.h>
 #include <functional>
 #include <vector>
 namespace datamunge::algorithms {

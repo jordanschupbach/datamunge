@@ -2,6 +2,7 @@
 /// @file circle_packing.hpp
 /// @brief Equal-centre relaxation, actual snapshots and measured disk contacts; no circle-packing theorem construction.
 #include <datamunge/algorithms/layout_geometry.hpp>
+#include <datamunge/algorithms/circle_packing.h>
 #include <utility>
 #include <vector>
 namespace datamunge::algorithms {

@@ -4,6 +4,8 @@
 /// @brief Ordinary least-squares regression with inference summaries, for dense designs
 ///        (Householder QR) and sparse designs (conjugate gradients on the normal equations).
 
+#include <datamunge/linalg/decompositions_detail.hpp>
+#include <datamunge/linalg/regression.h>
 #include <datamunge/linalg/cholesky.hpp>
 #include <datamunge/linalg/dense_matrix.hpp>
 #include <datamunge/linalg/qr.hpp>
@@ -47,6 +49,57 @@ struct SparseLinearRegressionOptions {
 
 /// @brief Internal helpers of the regression routines.
 namespace regression_detail {
+
+/// @brief The C regressions for element type T (dense: double, float, long double; sparse:
+///        double, float).
+template <typename T>
+struct C;
+/// @brief Specializes C<TYPE> for suffix S (dense only).
+#define DATAMUNGE_REGRESSION_C(TYPE, S)                                                    \
+    template <>                                                                            \
+    struct C<TYPE> {                                                                       \
+        using summary = datamunge_linalg_RegressionSummary_##S;                            \
+        static constexpr auto linear_regression = &datamunge_linalg_linear_regression_##S; \
+    }
+/// @brief Specializes C<TYPE> for suffix S (dense and sparse).
+#define DATAMUNGE_REGRESSION_C_SPARSE(TYPE, S)                                                           \
+    template <>                                                                                          \
+    struct C<TYPE> {                                                                                     \
+        using summary = datamunge_linalg_RegressionSummary_##S;                                          \
+        static constexpr auto linear_regression        = &datamunge_linalg_linear_regression_##S;        \
+        static constexpr auto sparse_linear_regression = &datamunge_linalg_sparse_linear_regression_##S; \
+    }
+DATAMUNGE_REGRESSION_C_SPARSE(double, f64);
+DATAMUNGE_REGRESSION_C_SPARSE(float, f32);
+DATAMUNGE_REGRESSION_C(long double, ld);
+#undef DATAMUNGE_REGRESSION_C
+#undef DATAMUNGE_REGRESSION_C_SPARSE
+
+/// @brief Copies a C summary into a result.
+template <typename T, typename Summary>
+void take_summary(LinearRegressionResult<T>& r, const Summary& s) {
+    r.residual_sum_of_squares  = s.residual_sum_of_squares;
+    r.explained_sum_of_squares = s.explained_sum_of_squares;
+    r.total_sum_of_squares     = s.total_sum_of_squares;
+    r.sigma2                   = s.sigma2;
+    r.sigma                    = s.sigma;
+    r.r_squared                = s.r_squared;
+    r.adjusted_r_squared       = s.adjusted_r_squared;
+    r.observations             = s.observations;
+    r.predictors               = s.predictors;
+    r.degrees_of_freedom       = s.degrees_of_freedom;
+}
+
+/// @brief Sizes the output vectors and covariance of a result for n rows and p predictors.
+template <typename T>
+void size_result(LinearRegressionResult<T>& r, std::size_t n, std::size_t p) {
+    r.coefficients.resize(p);
+    r.fitted.resize(n);
+    r.residuals.resize(n);
+    r.covariance = DenseMatrix<T>(p, p);
+    r.parameter_variances.resize(p);
+    r.standard_errors.resize(p);
+}
 
 /// @brief Arithmetic mean of @p x.
 /// @param x  Non-empty vector.
@@ -300,6 +353,18 @@ struct NormalEquationOperator {
 template <typename T>
 LinearRegressionResult<T> linear_regression(const DenseMatrix<T>& X,
                                             const std::vector<T>& y) {
+    if constexpr (decomp_detail::has_c<T>) {
+        using K = regression_detail::C<T>;
+        LinearRegressionResult<T> result;
+        regression_detail::size_result(result, X.rows(), X.cols());
+        typename K::summary summary{};
+        base::check(K::linear_regression(decomp_detail::cview(X), decomp_detail::cview(y), result.coefficients.data(),
+                                         result.fitted.data(), result.residuals.data(),
+                                         decomp_detail::view(result.covariance), result.parameter_variances.data(),
+                                         result.standard_errors.data(), &summary));
+        regression_detail::take_summary(result, summary);
+        return result;
+    }
     regression_detail::validate_regression_inputs<T>(
         X.rows(), X.cols(), y.size(), "linear_regression");
 
@@ -356,6 +421,20 @@ LinearRegressionResult<T> sparse_linear_regression(
     const std::vector<T>&            y,
     SparseLinearRegressionOptions    opts = {}) {
     auto X = regression_detail::materialize_coo(X_in);
+    if constexpr (sparse_detail::has_c<T>) {
+        using K = regression_detail::C<T>;
+        LinearRegressionResult<T> result;
+        regression_detail::size_result(result, X.rows(), X.cols());
+        result.residuals.resize(y.size());
+        typename K::summary summary{};
+        base::check(K::sparse_linear_regression(
+            X.c_view(), y.data(), y.size(), datamunge_linalg_SolverOptions{opts.solver.tol, opts.solver.max_iter},
+            opts.use_jacobi ? 1 : 0, result.coefficients.data(), result.fitted.data(), result.residuals.data(),
+            decomp_detail::view(result.covariance), result.parameter_variances.data(), result.standard_errors.data(),
+            &summary));
+        regression_detail::take_summary(result, summary);
+        return result;
+    }
     regression_detail::validate_regression_inputs<T>(
         X.rows(), X.cols(), y.size(), "sparse_linear_regression");
 

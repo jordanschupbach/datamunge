@@ -30,7 +30,7 @@ public class HMC extends NativeObject {
     @SuppressWarnings("this-escape")
     public HMC() {
         super(RAW);
-        Rosetta.construct(this, HMC.class, false, 423);
+        Rosetta.construct(this, HMC.class, false, 721);
     }
 
     /**
@@ -43,7 +43,7 @@ public class HMC extends NativeObject {
     @SuppressWarnings("this-escape")
     public HMC(HMCOptions options) {
         super(RAW);
-        Rosetta.construct(this, HMC.class, false, 423, options);
+        Rosetta.construct(this, HMC.class, false, 721, options);
     }
 
     /**
@@ -56,7 +56,7 @@ public class HMC extends NativeObject {
      * @return Draws, acceptance rate and final step size.
      */
     public HMCResult sample(DifferentiableFunction logPosterior, double[] initialParams) {
-        return Rosetta.asObject(Rosetta.call(421, this, logPosterior, initialParams), HMCResult.class);
+        return Rosetta.asObject(Rosetta.call(719, this, logPosterior, initialParams), HMCResult.class);
     }
 
     /**
@@ -67,6 +67,6 @@ public class HMC extends NativeObject {
      * @return The stored options.
      */
     public HMCOptions options() {
-        return Rosetta.asObject(Rosetta.call(422, this), HMCOptions.class);
+        return Rosetta.asObject(Rosetta.call(720, this), HMCOptions.class);
     }
 }

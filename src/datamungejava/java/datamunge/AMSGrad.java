@@ -58,7 +58,7 @@ public class AMSGrad extends NativeObject {
     @SuppressWarnings("this-escape")
     public AMSGrad() {
         super(RAW);
-        Rosetta.construct(this, AMSGrad.class, false, 1272);
+        Rosetta.construct(this, AMSGrad.class, false, 1580);
     }
 
     /**
@@ -79,7 +79,7 @@ public class AMSGrad extends NativeObject {
     @SuppressWarnings("this-escape")
     public AMSGrad(AMSGradOptions options) {
         super(RAW);
-        Rosetta.construct(this, AMSGrad.class, false, 1272, options);
+        Rosetta.construct(this, AMSGrad.class, false, 1580, options);
     }
 
     /**
@@ -107,7 +107,7 @@ public class AMSGrad extends NativeObject {
      * @see AMSGradOptions
      */
     public double optimize(DifferentiableFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1270, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(1578, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -120,6 +120,6 @@ public class AMSGrad extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public AMSGradOptions options() {
-        return Rosetta.asObject(Rosetta.call(1271, this), AMSGradOptions.class);
+        return Rosetta.asObject(Rosetta.call(1579, this), AMSGradOptions.class);
     }
 }

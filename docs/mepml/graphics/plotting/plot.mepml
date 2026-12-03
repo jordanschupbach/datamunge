@@ -264,7 +264,7 @@ holds the nix-built module `datamunge` and `CGO_LDFLAGS` points cgo at its
 package main
 
 import (
-	"datamunge"
+	"github.com/jordanschupbach/datamunge/src/datamungego/go/datamunge"
 	"math"
 	"os"
 )

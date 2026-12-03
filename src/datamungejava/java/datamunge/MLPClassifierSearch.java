@@ -81,7 +81,7 @@ public class MLPClassifierSearch extends NativeObject {
     @SuppressWarnings("this-escape")
     public MLPClassifierSearch(DataFrame data, String response, String xFeature, String yFeature) {
         super(RAW);
-        Rosetta.construct(this, MLPClassifierSearch.class, false, 2938, data, response, xFeature, yFeature);
+        Rosetta.construct(this, MLPClassifierSearch.class, false, 3381, data, response, xFeature, yFeature);
     }
 
     /**
@@ -112,7 +112,7 @@ public class MLPClassifierSearch extends NativeObject {
     @SuppressWarnings("this-escape")
     public MLPClassifierSearch(DataFrame data, String response, String xFeature, String yFeature, long minHidden) {
         super(RAW);
-        Rosetta.construct(this, MLPClassifierSearch.class, false, 2938, data, response, xFeature, yFeature, minHidden);
+        Rosetta.construct(this, MLPClassifierSearch.class, false, 3381, data, response, xFeature, yFeature, minHidden);
     }
 
     /**
@@ -144,7 +144,7 @@ public class MLPClassifierSearch extends NativeObject {
     @SuppressWarnings("this-escape")
     public MLPClassifierSearch(DataFrame data, String response, String xFeature, String yFeature, long minHidden, long maxHidden) {
         super(RAW);
-        Rosetta.construct(this, MLPClassifierSearch.class, false, 2938, data, response, xFeature, yFeature, minHidden, maxHidden);
+        Rosetta.construct(this, MLPClassifierSearch.class, false, 3381, data, response, xFeature, yFeature, minHidden, maxHidden);
     }
 
     /**
@@ -177,7 +177,7 @@ public class MLPClassifierSearch extends NativeObject {
     @SuppressWarnings("this-escape")
     public MLPClassifierSearch(DataFrame data, String response, String xFeature, String yFeature, long minHidden, long maxHidden, long initialSamples) {
         super(RAW);
-        Rosetta.construct(this, MLPClassifierSearch.class, false, 2938, data, response, xFeature, yFeature, minHidden, maxHidden, initialSamples);
+        Rosetta.construct(this, MLPClassifierSearch.class, false, 3381, data, response, xFeature, yFeature, minHidden, maxHidden, initialSamples);
     }
 
     /**
@@ -211,7 +211,7 @@ public class MLPClassifierSearch extends NativeObject {
     @SuppressWarnings("this-escape")
     public MLPClassifierSearch(DataFrame data, String response, String xFeature, String yFeature, long minHidden, long maxHidden, long initialSamples, long iterations) {
         super(RAW);
-        Rosetta.construct(this, MLPClassifierSearch.class, false, 2938, data, response, xFeature, yFeature, minHidden, maxHidden, initialSamples, iterations);
+        Rosetta.construct(this, MLPClassifierSearch.class, false, 3381, data, response, xFeature, yFeature, minHidden, maxHidden, initialSamples, iterations);
     }
 
     /**
@@ -246,7 +246,7 @@ public class MLPClassifierSearch extends NativeObject {
     @SuppressWarnings("this-escape")
     public MLPClassifierSearch(DataFrame data, String response, String xFeature, String yFeature, long minHidden, long maxHidden, long initialSamples, long iterations, long epochs) {
         super(RAW);
-        Rosetta.construct(this, MLPClassifierSearch.class, false, 2938, data, response, xFeature, yFeature, minHidden, maxHidden, initialSamples, iterations, epochs);
+        Rosetta.construct(this, MLPClassifierSearch.class, false, 3381, data, response, xFeature, yFeature, minHidden, maxHidden, initialSamples, iterations, epochs);
     }
 
     /**
@@ -280,7 +280,7 @@ public class MLPClassifierSearch extends NativeObject {
     @SuppressWarnings("this-escape")
     public MLPClassifierSearch(DataFrame data, String response, String xFeature, String yFeature, long minHidden, long maxHidden, long initialSamples, long iterations, long epochs, long seed) {
         super(RAW);
-        Rosetta.construct(this, MLPClassifierSearch.class, false, 2938, data, response, xFeature, yFeature, minHidden, maxHidden, initialSamples, iterations, epochs, seed);
+        Rosetta.construct(this, MLPClassifierSearch.class, false, 3381, data, response, xFeature, yFeature, minHidden, maxHidden, initialSamples, iterations, epochs, seed);
     }
 
     /**
@@ -291,7 +291,7 @@ public class MLPClassifierSearch extends NativeObject {
      * @return A value in the requested inclusive search range.
      */
     public long bestHiddenNodes() {
-        return Rosetta.asLong(Rosetta.call(2928, this));
+        return Rosetta.asLong(Rosetta.call(3371, this));
     }
 
     /**
@@ -302,7 +302,7 @@ public class MLPClassifierSearch extends NativeObject {
      * @return Finite nonnegative loss of the selected candidate before refitting.
      */
     public double validationLogLoss() {
-        return Rosetta.asDouble(Rosetta.call(2929, this));
+        return Rosetta.asDouble(Rosetta.call(3372, this));
     }
 
     /**
@@ -313,7 +313,7 @@ public class MLPClassifierSearch extends NativeObject {
      * @return Fraction correctly classified in [0,1]; test rows were never used for selection.
      */
     public double testAccuracy() {
-        return Rosetta.asDouble(Rosetta.call(2930, this));
+        return Rosetta.asDouble(Rosetta.call(3373, this));
     }
 
     /**
@@ -324,7 +324,7 @@ public class MLPClassifierSearch extends NativeObject {
      * @return Fitting partition size, excluding validation and test.
      */
     public long trainingRows() {
-        return Rosetta.asLong(Rosetta.call(2931, this));
+        return Rosetta.asLong(Rosetta.call(3374, this));
     }
 
     /**
@@ -335,7 +335,7 @@ public class MLPClassifierSearch extends NativeObject {
      * @return Validation partition size.
      */
     public long validationRows() {
-        return Rosetta.asLong(Rosetta.call(2932, this));
+        return Rosetta.asLong(Rosetta.call(3375, this));
     }
 
     /**
@@ -346,7 +346,7 @@ public class MLPClassifierSearch extends NativeObject {
      * @return Test partition size.
      */
     public long testRows() {
-        return Rosetta.asLong(Rosetta.call(2933, this));
+        return Rosetta.asLong(Rosetta.call(3376, this));
     }
 
     /**
@@ -366,7 +366,7 @@ public class MLPClassifierSearch extends NativeObject {
      * @see "trials"
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2934, this));
+        return Rosetta.asString(Rosetta.call(3377, this));
     }
 
     /**
@@ -387,7 +387,7 @@ public class MLPClassifierSearch extends NativeObject {
      * @see "summary"
      */
     public DataFrame trials() {
-        return Rosetta.asObject(Rosetta.call(2935, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(3378, this), DataFrame.class);
     }
 
     /**
@@ -410,7 +410,7 @@ public class MLPClassifierSearch extends NativeObject {
      * @see "stats::MLPClassifier::predict"
      */
     public List<String> predict(DataFrame newdata) {
-        return Rosetta.asList(Rosetta.call(2936, this, newdata), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(3379, this, newdata), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -440,7 +440,7 @@ public class MLPClassifierSearch extends NativeObject {
      * @see "predict"
      */
     public RPlot plotDecisionRegions() {
-        return Rosetta.asObject(Rosetta.call(2937, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3380, this), RPlot.class);
     }
 
     /**
@@ -469,6 +469,6 @@ public class MLPClassifierSearch extends NativeObject {
      * @see "predict"
      */
     public RPlot plotDecisionRegions(long gridResolution) {
-        return Rosetta.asObject(Rosetta.call(2937, this, gridResolution), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3380, this, gridResolution), RPlot.class);
     }
 }

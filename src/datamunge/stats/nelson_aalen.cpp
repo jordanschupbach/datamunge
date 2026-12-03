@@ -1,80 +1,47 @@
 /// @file nelson_aalen.cpp
-/// @brief Risk-set counting with delayed entry and the cumulative hazard recursion.
+/// @brief C++ wrapper over the C API in nelson_aalen.h.
 
 #include <datamunge/stats/nelson_aalen.hpp>
 
-#include <datamunge/random/distributions.hpp>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/stats/nelson_aalen.h>
 
-#include <algorithm>
-#include <cmath>
-#include <stdexcept>
+#include <cstddef>
 
 namespace datamunge::stats {
 
+static_assert(sizeof(SurvivalObservation) == sizeof(datamunge_stats_SurvivalObservation));
+static_assert(sizeof(NelsonAalenPoint) == sizeof(datamunge_stats_NelsonAalenPoint));
+static_assert(offsetof(NelsonAalenPoint, time) == offsetof(datamunge_stats_NelsonAalenPoint, time));
+static_assert(offsetof(NelsonAalenPoint, at_risk) == offsetof(datamunge_stats_NelsonAalenPoint, at_risk));
+static_assert(offsetof(NelsonAalenPoint, events) == offsetof(datamunge_stats_NelsonAalenPoint, events));
+static_assert(offsetof(NelsonAalenPoint, censored) == offsetof(datamunge_stats_NelsonAalenPoint, censored));
+static_assert(offsetof(NelsonAalenPoint, increment) == offsetof(datamunge_stats_NelsonAalenPoint, increment));
+static_assert(offsetof(NelsonAalenPoint, cumulative_hazard) ==
+              offsetof(datamunge_stats_NelsonAalenPoint, cumulative_hazard));
+static_assert(offsetof(NelsonAalenPoint, standard_error) == offsetof(datamunge_stats_NelsonAalenPoint, standard_error));
+static_assert(offsetof(NelsonAalenPoint, lower) == offsetof(datamunge_stats_NelsonAalenPoint, lower));
+static_assert(offsetof(NelsonAalenPoint, upper) == offsetof(datamunge_stats_NelsonAalenPoint, upper));
+static_assert(offsetof(NelsonAalenPoint, survival) == offsetof(datamunge_stats_NelsonAalenPoint, survival));
+static_assert(static_cast<int>(HazardTies::nelson_aalen) == DATAMUNGE_STATS_HAZARD_TIES_NELSON_AALEN);
+static_assert(static_cast<int>(HazardTies::fleming_harrington) == DATAMUNGE_STATS_HAZARD_TIES_FLEMING_HARRINGTON);
+static_assert(static_cast<int>(HazardInterval::log) == DATAMUNGE_STATS_HAZARD_INTERVAL_LOG);
+static_assert(static_cast<int>(HazardInterval::plain) == DATAMUNGE_STATS_HAZARD_INTERVAL_PLAIN);
+
 std::vector<NelsonAalenPoint> nelson_aalen(const std::vector<SurvivalObservation>& observations,
                                            const NelsonAalenOptions& options) {
-    const std::size_t n = observations.size();
-    if (n == 0)
-        throw std::invalid_argument("nelson_aalen: no observations");
-    if (!(options.confidence > 0 && options.confidence < 1))
-        throw std::invalid_argument("nelson_aalen: confidence must be in (0, 1)");
-    if (!options.entry.empty() && options.entry.size() != n)
-        throw std::invalid_argument("nelson_aalen: need one entry time per observation");
-    for (std::size_t i = 0; i < n; ++i) {
-        const double t = observations[i].time;
-        if (!std::isfinite(t) || t < 0)
-            throw std::invalid_argument("nelson_aalen: times must be finite and nonnegative");
-        if (!options.entry.empty() && (!std::isfinite(options.entry[i]) || !(options.entry[i] < t)))
-            throw std::invalid_argument("nelson_aalen: entry times must be finite and below exit times");
-    }
-    // Sorted exits (with event flags) and entries; at risk at t = #{exit >= t} - #{entry >= t}.
-    std::vector<std::pair<double,bool>> exits;
-    std::vector<double> entries;
-    for (std::size_t i = 0; i < n; ++i) {
-        exits.emplace_back(observations[i].time,observations[i].event);
-        if (!options.entry.empty())
-            entries.push_back(options.entry[i]);
-    }
-    std::ranges::sort(exits);
-    std::ranges::sort(entries);
-    const double z = random::normal_quantile(.5+options.confidence/2);
-    std::vector<NelsonAalenPoint> out;
-    double h = 0, var = 0;
-    for (std::size_t i = 0; i < n;) {
-        NelsonAalenPoint p;
-        p.time = exits[i].first;
-        const auto entered_later = static_cast<std::size_t>(
-            entries.end()-std::ranges::lower_bound(entries,p.time));
-        p.at_risk = (n-i)-entered_later;
-        for (; i < n && exits[i].first == p.time; ++i)
-            (exits[i].second ? p.events : p.censored)++;
-        const double r = static_cast<double>(p.at_risk), d = static_cast<double>(p.events);
-        if (p.events > 0) {
-            if (options.ties == HazardTies::nelson_aalen) {
-                p.increment = d/r;
-                var += d/(r*r);
-            } else {
-                for (std::size_t j = 0; j < p.events; ++j) {
-                    const double m = r-static_cast<double>(j);
-                    p.increment += 1/m;
-                    var += 1/(m*m);
-                }
-            }
-        }
-        h += p.increment;
-        p.cumulative_hazard = h;
-        p.standard_error = std::sqrt(var);
-        p.survival = std::exp(-h);
-        if (h > 0 && options.interval == HazardInterval::log) {
-            const double f = std::exp(z*p.standard_error/h);
-            p.lower = h/f;
-            p.upper = h*f;
-        } else {
-            p.lower = std::max(0.0,h-z*p.standard_error);
-            p.upper = h+z*p.standard_error;
-        }
-        out.push_back(p);
-    }
+    datamunge_stats_NelsonAalenOptions o;
+    o.ties = static_cast<datamunge_stats_HazardTies>(options.ties);
+    o.interval = static_cast<datamunge_stats_HazardInterval>(options.interval);
+    o.confidence = options.confidence;
+    o.entry = options.entry.data();
+    o.n_entry = options.entry.size();
+    std::vector<NelsonAalenPoint> out(observations.size());
+    std::size_t count = 0;
+    base::check(datamunge_stats_nelson_aalen(
+        reinterpret_cast<const datamunge_stats_SurvivalObservation*>(observations.data()), observations.size(), &o,
+        reinterpret_cast<datamunge_stats_NelsonAalenPoint*>(out.data()), &count));
+    out.resize(count);
     return out;
 }
 

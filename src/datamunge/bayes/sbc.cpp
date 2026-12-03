@@ -1,144 +1,146 @@
 /// @file sbc.cpp
-/// @brief Rank computation, binned chi-squared and ECDF uniformity tests for simulation-based calibration.
+/// @brief Rank computation, binned chi-squared and ECDF uniformity tests for simulation-based calibration
+///        (C++ wrappers over sbc.h).
 #include <datamunge/bayes/sbc.hpp>
-#include <datamunge/random/distributions.hpp>
 
-#include <algorithm>
-#include <cmath>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/bayes/sbc.h>
+
+#include <exception>
 
 namespace datamunge::bayes {
 /// @brief Implementation helpers local to this translation unit.
 namespace {
-/// @brief Maximum absolute deviation of the ECDF of ranks on {0..L} from the discrete uniform CDF.
-/// @param ranks Ranks.
-/// @param draws L.
-/// @return max_k |#(r <= k)/N - (k + 1)/(L + 1)| over k = 0..L-1.
-double ecdf_deviation(const std::vector<std::size_t>& ranks, std::size_t draws) {
-    std::vector<std::size_t> counts(draws + 1, 0);
-    for (const std::size_t r : ranks)
-        ++counts[r];
-    const double n = static_cast<double>(ranks.size()), m = static_cast<double>(draws + 1);
-    double cum = 0, worst = 0;
-    for (std::size_t k = 0; k < draws; ++k) {
-        cum += static_cast<double>(counts[k]);
-        worst = std::max(worst, std::abs(cum / n - static_cast<double>(k + 1) / m));
-    }
-    return worst;
+/// @brief Callback context: the borrowed C++ callbacks, a C++ SplitMix64 mirrored from the C engine
+///        around each call, and storage published to C.
+struct Context {
+    const SbcPriorDraw* prior = nullptr;      ///< Borrowed prior sampler.
+    const SbcSimulator* simulate = nullptr;   ///< Borrowed simulator.
+    const SbcFit* fit = nullptr;              ///< Borrowed fit.
+    random::SplitMix64 rng{0};                ///< Mirror of the run's engine during a call.
+    std::vector<double> theta;                ///< Last prior draw.
+    std::vector<double> data;                 ///< Last dataset.
+    std::vector<std::vector<double>> draws;   ///< Last posterior draws.
+    std::vector<const double*> rows;          ///< Row pointers of draws.
+    std::vector<std::size_t> sizes;           ///< Row lengths of draws.
+};
+
+/// @brief Copies the C engine and normal spare into the mirror.
+/// @param c The context.
+/// @param source The run's source.
+void pull(Context& c, datamunge_random_Source* source) {
+    *c.rng.native() = *static_cast<datamunge_random_SplitMix64*>(source->engine);
+    random::RandomSource lend(c.rng);
+    lend.get()->has_spare = source->has_spare;
+    lend.get()->spare = source->spare;
 }
+
+/// @brief Copies the mirror's engine and normal spare back to the C source.
+/// @param c The context.
+/// @param source The run's source.
+void push(Context& c, datamunge_random_Source* source) {
+    *static_cast<datamunge_random_SplitMix64*>(source->engine) = *c.rng.native();
+    random::RandomSource lend(c.rng);
+    source->has_spare = lend.get()->has_spare;
+    source->spare = lend.get()->spare;
+}
+
+datamunge_status prior_cb(datamunge_random_Source* source, void* user, const double** theta, std::size_t* dim) {
+    return base::guard([&] {
+        auto& c = *static_cast<Context*>(user);
+        pull(c, source);
+        c.theta = (*c.prior)(c.rng);
+        push(c, source);
+        *theta = c.theta.data();
+        *dim = c.theta.size();
+    });
+}
+
+datamunge_status simulate_cb(const double*, std::size_t, datamunge_random_Source* source, void* user,
+                             const double** data, std::size_t* size) {
+    return base::guard([&] {
+        auto& c = *static_cast<Context*>(user);
+        pull(c, source);
+        c.data = (*c.simulate)(c.theta, c.rng);
+        push(c, source);
+        *data = c.data.data();
+        *size = c.data.size();
+    });
+}
+
+datamunge_status fit_cb(const double*, std::size_t, datamunge_random_Source* source, void* user,
+                        const double* const** rows, const std::size_t** row_sizes, std::size_t* count, bool* failed) {
+    return base::guard([&] {
+        auto& c = *static_cast<Context*>(user);
+        pull(c, source);
+        try {
+            c.draws = (*c.fit)(c.data, c.rng);
+        } catch (const std::exception&) {
+            push(c, source);
+            *failed = true;
+            return;
+        }
+        push(c, source);
+        c.rows.resize(c.draws.size());
+        c.sizes.resize(c.draws.size());
+        for (std::size_t k = 0; k < c.draws.size(); ++k) {
+            c.rows[k] = c.draws[k].data();
+            c.sizes[k] = c.draws[k].size();
+        }
+        *rows = c.rows.data();
+        *row_sizes = c.sizes.data();
+        *count = c.draws.size();
+    });
+}
+
+/// @brief Owns a C result.
+struct ResultOwner {
+    datamunge_bayes_SbcResult r{};
+    ~ResultOwner() { datamunge_bayes_SbcResult_free(&r); }
+};
+
+/// @brief Owns a C band.
+struct BandOwner {
+    datamunge_bayes_EcdfBand b{};
+    ~BandOwner() { datamunge_bayes_EcdfBand_free(&b); }
+};
 } // namespace
 
 SbcResult simulation_based_calibration(const SbcPriorDraw& prior, const SbcSimulator& simulate, const SbcFit& fit,
                                        const SbcOptions& options) {
-    if (options.replications < 2 || options.bins < 2)
-        throw std::invalid_argument("simulation_based_calibration: need at least two replications and bins");
-    random::SplitMix64 rng(options.seed);
+    Context ctx;
+    ctx.prior = &prior;
+    ctx.simulate = &simulate;
+    ctx.fit = &fit;
+    const datamunge_bayes_SbcOptions o{options.replications, options.bins, options.ecdf_simulations, options.seed};
+    ResultOwner c;
+    base::check(datamunge_bayes_simulation_based_calibration(prior_cb, simulate_cb, fit_cb, &ctx, &o, &c.r));
     SbcResult out;
-    std::size_t dim = 0;
-    for (std::size_t rep = 0; rep < options.replications; ++rep) {
-        const std::vector<double> theta = prior(rng);
-        if (theta.empty() || (dim != 0 && theta.size() != dim))
-            throw std::invalid_argument("simulation_based_calibration: prior draws must share a nonzero dimension");
-        const std::vector<double> data = simulate(theta, rng);
-        std::vector<std::vector<double>> draws;
-        try {
-            draws = fit(data, rng);
-        } catch (const std::exception&) {
-            ++out.failures;
-            continue;
-        }
-        if (draws.empty() || (out.posterior_draws != 0 && draws.size() != out.posterior_draws))
-            throw std::invalid_argument("simulation_based_calibration: every fit must return the same number of draws");
-        for (const auto& d : draws)
-            if (d.size() != theta.size())
-                throw std::invalid_argument("simulation_based_calibration: draw dimension differs from the prior");
-        if (dim == 0) {
-            dim = theta.size();
-            out.parameters.resize(dim);
-            out.posterior_draws = draws.size();
-        }
-        for (std::size_t j = 0; j < dim; ++j) {
-            std::size_t below = 0, equal = 0;
-            for (const auto& d : draws) {
-                below += d[j] < theta[j];
-                equal += d[j] == theta[j];
-            }
-            const std::size_t extra =
-                equal ? std::min(equal, static_cast<std::size_t>(rng.uniform01() * static_cast<double>(equal + 1)))
-                      : 0;
-            out.parameters[j].ranks.push_back(below + extra);
-        }
-    }
-    if (out.parameters.empty() || out.parameters[0].ranks.size() < 2)
-        throw std::runtime_error("simulation_based_calibration: too few successful fits");
-    const std::size_t l = out.posterior_draws, n = out.parameters[0].ranks.size();
-    const std::size_t bins = std::min(options.bins, l + 1);
-    // Expected counts per bin from the exact number of rank values each bin holds.
-    std::vector<double> expected(bins, 0.0);
-    for (std::size_t r = 0; r <= l; ++r)
-        expected[r * bins / (l + 1)] += static_cast<double>(n) / static_cast<double>(l + 1);
-    // Null distribution of the ECDF deviation.
-    std::vector<double> null_dev;
-    std::vector<std::size_t> sim(n);
-    for (std::size_t s = 0; s < options.ecdf_simulations; ++s) {
-        for (auto& r : sim)
-            r = std::min(l, static_cast<std::size_t>(rng.uniform01() * static_cast<double>(l + 1)));
-        null_dev.push_back(ecdf_deviation(sim, l));
-    }
-    for (auto& p : out.parameters) {
-        p.histogram.assign(bins, 0);
-        double mean = 0;
-        for (const std::size_t r : p.ranks) {
-            ++p.histogram[r * bins / (l + 1)];
-            mean += static_cast<double>(r) / static_cast<double>(l) / static_cast<double>(n);
-        }
-        p.mean_rank_fraction = mean;
-        for (std::size_t b = 0; b < bins; ++b) {
-            const double diff = static_cast<double>(p.histogram[b]) - expected[b];
-            p.chi_squared += diff * diff / expected[b];
-        }
-        p.chi_squared_p_value = 1 - random::chi_squared_cdf(p.chi_squared, static_cast<double>(bins - 1));
-        p.ecdf_max_deviation = ecdf_deviation(p.ranks, l);
-        std::size_t exceed = 0;
-        for (const double v : null_dev)
-            exceed += v >= p.ecdf_max_deviation - 1e-12;
-        p.ecdf_p_value = (1.0 + static_cast<double>(exceed)) / (1.0 + static_cast<double>(null_dev.size()));
+    out.posterior_draws = c.r.posterior_draws;
+    out.failures = c.r.failures;
+    out.parameters.resize(c.r.parameter_count);
+    for (std::size_t j = 0; j < c.r.parameter_count; ++j) {
+        const auto& s = c.r.parameters[j];
+        auto& p = out.parameters[j];
+        p.ranks.assign(s.ranks, s.ranks + s.rank_count);
+        p.histogram.assign(s.histogram, s.histogram + s.bins);
+        p.chi_squared = s.chi_squared;
+        p.chi_squared_p_value = s.chi_squared_p_value;
+        p.ecdf_max_deviation = s.ecdf_max_deviation;
+        p.ecdf_p_value = s.ecdf_p_value;
+        p.mean_rank_fraction = s.mean_rank_fraction;
     }
     return out;
 }
 
 EcdfBand uniform_ecdf_band(std::size_t n, std::size_t points, double alpha, std::size_t simulations, std::uint64_t seed) {
-    if (n == 0) throw std::invalid_argument("uniform_ecdf_band: need at least one value");
-    if (!(alpha > 0 && alpha < 1)) throw std::invalid_argument("uniform_ecdf_band: alpha must be in (0, 1)");
-    if (simulations < 10) throw std::invalid_argument("uniform_ecdf_band: need at least 10 simulations");
-    const std::size_t k = points == 0 ? std::min<std::size_t>(n, 100) : points;
+    BandOwner c;
+    base::check(datamunge_bayes_uniform_ecdf_band(n, points, alpha, simulations, seed, &c.b));
     EcdfBand band;
-    for (std::size_t i = 1; i <= k; ++i) band.z.push_back(static_cast<double>(i) / static_cast<double>(k + 1));
-    const auto tail = [&](std::size_t count, double z) {
-        const double below = random::binomial_cdf(count, n, z);
-        const double above = count == 0 ? 1.0 : 1.0 - random::binomial_cdf(count - 1, n, z);
-        return std::min(1.0, 2 * std::min(below, above));
-    };
-    random::SplitMix64 rng(seed);
-    std::vector<double> gammas;
-    std::vector<double> u(n);
-    for (std::size_t m = 0; m < simulations; ++m) {
-        for (double& v : u) v = rng.uniform01();
-        std::ranges::sort(u);
-        double g = 1.0;
-        std::size_t c = 0;
-        for (double z : band.z) {
-            while (c < n && u[c] <= z) ++c;
-            g = std::min(g, tail(c, z));
-        }
-        gammas.push_back(g);
-    }
-    std::ranges::sort(gammas);
-    band.gamma = gammas[std::min(gammas.size() - 1, static_cast<std::size_t>(alpha * static_cast<double>(gammas.size())))];
-    for (double z : band.z) {
-        band.lower.push_back(random::binomial_quantile(band.gamma / 2, n, z) / static_cast<double>(n) - z);
-        band.upper.push_back(random::binomial_quantile(1 - band.gamma / 2, n, z) / static_cast<double>(n) - z);
-    }
+    band.z.assign(c.b.z, c.b.z + c.b.count);
+    band.lower.assign(c.b.lower, c.b.lower + c.b.count);
+    band.upper.assign(c.b.upper, c.b.upper + c.b.count);
+    band.gamma = c.b.gamma;
     return band;
 }
 

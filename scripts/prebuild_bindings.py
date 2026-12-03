@@ -19,6 +19,7 @@ Haskell from src/datamungehaskell/rosetta."""
 import argparse
 import os
 import subprocess
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -80,7 +81,7 @@ def sync_directory(generated, destination, pattern):
 def generate_rosetta(header, policy, module, stem, parts, include_dirs=("include",), r_interface=None, lua_meta=None,
                      lisp_dir=None, julia_dir=None, csharp_dir=None, cobol_dir=None, js_types=None,
                      fortran_dir=None, ruby_lib=None, octave_dir=None, tcl_dir=None, guile_dir=None, java_dir=None,
-                     go_dir=None, ocaml_dir=None, apl_dir=None, generic=None):
+                     go_dir=None, ocaml_dir=None, apl_dir=None, generic=None, go_module_path=None, go_pkg_config=None):
     """Generate src/<stem>*.cpp with Rosetta: the Python extension `module`, with
     r_interface (a path) the R package `module` and its R6 classes at that path, or with
     lua_meta (a path) the Lua module `module` and its LuaCATS stub at that path, or with
@@ -174,8 +175,10 @@ def generate_rosetta(header, policy, module, stem, parts, include_dirs=("include
             # module) with godoc comments; cgo links the shared library libmodule_go built from the parts
             # (libmodule is the C++ library itself).
             language = ["--language", "go", "--go-api", "full", "--go-package", module,
-                        "--go-module-path", module, "--go-library", module + "_go",
+                        "--go-module-path", go_module_path or module, "--go-library", module + "_go",
                         "--go-output", str(Path(tmp) / "go" / (module + ".go"))]
+            if go_pkg_config:
+                language += ["--go-pkg-config", go_pkg_config]
         if ocaml_dir is not None:
             # ocaml_dir is the findlib package directory: module.ml (externals into the stubs
             # dllmodule_stubs/libmodule_stubs built from the parts), module.mli (odoc) and META.
@@ -271,6 +274,25 @@ def generate_rosetta(header, policy, module, stem, parts, include_dirs=("include
         if generic is not None:
             for source, destination, pattern in generic[1]:
                 sync_directory(Path(tmp) / source, ROOT / destination, pattern)
+    apply_packaging_overlay(ROOT / Path(header).parent.parent)
+
+
+def apply_packaging_overlay(binding_dir):
+    """Copy the handwritten package files under binding_dir/packaging over the generated binding:
+    binding_dir/packaging/<path> becomes binding_dir/<path>. Rosetta's manifests (Cargo.toml,
+    build.rs, *.csproj, ...) assume a binding library built beforehand by CMake; the overlay makes
+    each package build its native part itself through the ecosystem's installer (see
+    plans/native-packaging.md). Applied after every regeneration, so the result stays deterministic."""
+    overlay = binding_dir / "packaging"
+    if not overlay.is_dir():
+        return
+    for source in sorted(overlay.rglob("*")):
+        if source.is_file():
+            destination = binding_dir / source.relative_to(overlay)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if not destination.exists() or source.read_bytes() != destination.read_bytes():
+                shutil.copyfile(source, destination)
+                shutil.copymode(source, destination)
 
 
 def prebuild_python():
@@ -403,6 +425,12 @@ def prebuild_julia():
     bindings = Path("src/datamungejulia/rosetta")
     generate_rosetta(bindings / "bindings.hpp", bindings / "policy.json", "datamunge", "datamunge_julia_wrap", JULIA_PARTS,
                      julia_dir="src/datamungejulia")
+    # Pkg installs only the package's subdirectory, so the parts live in it (native/), where
+    # deps/build.jl (Pkg.build) and CMakeLists.txt compile them.
+    relocate_parts("datamunge_julia_wrap", ROOT / "src/datamungejulia/native", ROOT / bindings.parent)
+    core_module = ROOT / "src/datamungejulia/cmake/DatamungeBindingCore.cmake"
+    core_module.parent.mkdir(exist_ok=True)
+    install_if_changed_copy(ROOT / "cmake/DatamungeBindingCore.cmake", core_module)
 
 
 def prebuild_csharp():
@@ -497,8 +525,37 @@ def prebuild_go():
     data/ and internal/rosetta): structs with Close and godoc comments carrying the C++
     documentation (go doc, mep's Go server through a go.mod replace)."""
     bindings = Path("src/datamungego/rosetta")
+    go_dir = Path("src/datamungego/go/datamunge")
     generate_rosetta(bindings / "bindings.hpp", bindings / "policy.json", "datamunge", "datamunge_go_wrap", GO_PARTS,
-                     go_dir="src/datamungego/go/datamunge")
+                     go_dir=str(go_dir), go_module_path=GO_MODULE_PATH, go_pkg_config="datamunge")
+    # `go get` fetches only the module directory, so cgo compiles the C ABI parts from
+    # internal/rosetta (with the header they include) and finds the core through pkg-config.
+    relocate_parts("datamunge_go_wrap", ROOT / go_dir / "internal" / "rosetta", ROOT / bindings.parent)
+
+
+# The Go module path: `go get` resolves it to the module directory in the repository.
+GO_MODULE_PATH = "github.com/jordanschupbach/datamunge/src/datamungego/go/datamunge"
+
+
+def relocate_parts(stem, destination, binding_dir):
+    """Move the generated parts src/<stem>*.cpp into destination, with the headers they include
+    (<binding>/rosetta/*.hpp, relative to the parts), for packages whose registry ships only the
+    package directory (Go modules, Julia subdirectory packages). The binding's CMakeLists.txt
+    finds them there."""
+    destination.mkdir(parents=True, exist_ok=True)
+    for old in destination.glob(stem + "*.cpp"):
+        old.unlink()
+    for part in sorted((ROOT / "src").glob(stem + "*.cpp")):
+        part.replace(destination / part.name)
+    for header in sorted((binding_dir / "rosetta").glob("*.hpp")):
+        target = destination / binding_dir.name / "rosetta" / header.name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        install_if_changed_copy(header, target)
+
+
+def install_if_changed_copy(source, destination):
+    if not destination.exists() or source.read_bytes() != destination.read_bytes():
+        shutil.copyfile(source, destination)
 
 
 def prebuild_ocaml():

@@ -1,102 +1,87 @@
 /// @file rc4.cpp
-/// @brief Shared classic RC4 schedule/step producer and actual deterministic bias-study generator.
+/// @brief C++ wrappers over the C RC4 schedule/step producer and bias-study generator (rc4.h).
 #include <datamunge/algorithms/rc4.hpp>
-#include <limits>
-#include <stdexcept>
-#include <unordered_set>
-#include <utility>
+#include <datamunge/base/bridge.hpp>
+
+#include <algorithm>
+#include <cstring>
+#include <iterator>
 /// @brief Canonical historical byte-cipher implementation.
 namespace datamunge::algorithms {
+namespace {
+Rc4KsaStep from_c(const datamunge_algorithms_Rc4KsaStep& r) {
+  return {r.i, r.j_before, r.j_after, r.key_byte, r.left_before, r.right_before};
+}
+Rc4Step from_c(const datamunge_algorithms_Rc4Step& r) {
+  return {r.i_before, r.j_before, r.i_after, r.j_after, r.left_before, r.right_before, r.output_index, r.output};
+}
+Rc4State from_c(const datamunge_algorithms_Rc4State& r) {
+  Rc4State s;
+  std::memcpy(s.permutation.data(), r.permutation, 256);
+  s.i = r.i;
+  s.j = r.j;
+  return s;
+}
+} // namespace
 Rc4::Rc4(const std::string& key, std::vector<Rc4KsaStep>* scheduling) {
-  if (key.empty())
-    throw std::invalid_argument("RC4: key must be nonempty");
-  for (std::size_t k = 0; k < 256; ++k)
-    s_[k] = static_cast<std::uint8_t>(k);
-  std::uint8_t j = 0;
-  for (std::size_t k = 0; k < 256; ++k) {
-    const auto before = j, key_byte = static_cast<std::uint8_t>(key[k % key.size()]);
-    j = static_cast<std::uint8_t>(j + s_[k] + key_byte);
-    const Rc4KsaStep record{k, before, j, key_byte, s_[k], s_[j]};
-    std::swap(s_[k], s_[j]);
-    if (scheduling)
-      scheduling->push_back(record);
-  }
+  datamunge_algorithms_Rc4KsaStep records[256];
+  base::check(datamunge_algorithms_Rc4_init(&c_, base::text(key), scheduling ? records : nullptr));
+  if (scheduling)
+    for (const auto& r : records)
+      scheduling->push_back(from_c(r));
 }
 Rc4Step Rc4::next_step() {
-  Rc4Step step;
-  step.i_before     = i_;
-  step.j_before     = j_;
-  i_                = static_cast<std::uint8_t>(i_ + 1);
-  j_                = static_cast<std::uint8_t>(j_ + s_[i_]);
-  step.i_after      = i_;
-  step.j_after      = j_;
-  step.left_before  = s_[i_];
-  step.right_before = s_[j_];
-  std::swap(s_[i_], s_[j_]);
-  step.output_index = static_cast<std::uint8_t>(s_[i_] + s_[j_]);
-  step.output       = s_[step.output_index];
-  return step;
+  return from_c(datamunge_algorithms_Rc4_next_step(&c_));
 }
 std::uint8_t Rc4::next() {
-  return next_step().output;
+  return datamunge_algorithms_Rc4_next(&c_);
 }
 Rc4State Rc4::state() const {
-  return {s_, i_, j_};
+  return from_c(datamunge_algorithms_Rc4_state(&c_));
 }
 Rc4Trace rc4_trace(const std::string& key, std::size_t n, const Rc4Options& o) {
-  if (key.empty())
-    throw std::invalid_argument("RC4: key must be nonempty");
-  if ((o.max_bytes && n > o.max_bytes) || n > std::numeric_limits<std::size_t>::max() - 772 ||
-      (o.max_trace_entries && n + 772 > o.max_trace_entries))
-    throw std::length_error("RC4: output/history policy");
+  datamunge_algorithms_Rc4Trace c{};
+  base::check(datamunge_algorithms_rc4_trace(base::text(key), n, {o.max_bytes, o.max_trace_entries}, &c));
+  struct Free {
+    datamunge_algorithms_Rc4Trace* t;
+    ~Free() { datamunge_algorithms_Rc4Trace_free(t); }
+  } guard{&c};
   Rc4Trace t;
-  Rc4      stream(key, &t.scheduling);
-  t.scheduled = stream.state();
-  t.steps.reserve(n);
-  t.bytes.reserve(n);
-  for (std::size_t i = 0; i < n; ++i) {
-    auto step = stream.next_step();
-    t.bytes.push_back(step.output);
-    t.steps.push_back(step);
-  }
-  t.final = stream.state();
+  t.scheduled = from_c(c.scheduled);
+  t.final     = from_c(c.final_state);
+  t.scheduling.reserve(256);
+  for (const auto& r : c.scheduling)
+    t.scheduling.push_back(from_c(r));
+  t.steps.reserve(c.size);
+  for (std::size_t i = 0; i < c.size; ++i)
+    t.steps.push_back(from_c(c.steps[i]));
+  t.bytes.assign(c.bytes, c.bytes + c.size);
   return t;
 }
 std::vector<std::uint8_t> rc4_keystream(const std::string& key, std::size_t n) {
-  Rc4 stream(key);
-  if (n > 1000000)
-    throw std::length_error("RC4: default output policy");
+  if (key.empty() || n > 1000000) {
+    base::check(datamunge_algorithms_rc4_keystream(base::text(key), n, nullptr));
+  }
   std::vector<std::uint8_t> out(n);
-  for (auto& x : out)
-    x = stream.next();
+  base::check(datamunge_algorithms_rc4_keystream(base::text(key), n, out.data()));
   return out;
 }
 std::string rc4_encrypt(const std::string& key, const std::string& data) {
-  Rc4 stream(key);
-  if (data.size() > 1000000)
-    throw std::length_error("RC4: default output policy");
-  std::string out = data;
-  for (char& x : out)
-    x = static_cast<char>(static_cast<std::uint8_t>(x) ^ stream.next());
+  if (key.empty() || data.size() > 1000000) {
+    base::check(datamunge_algorithms_rc4_encrypt(base::text(key), base::text(data), nullptr));
+  }
+  std::string out(data.size(), '\0');
+  base::check(datamunge_algorithms_rc4_encrypt(base::text(key), base::text(data), out.data()));
   return out;
 }
 Rc4BiasStudy rc4_second_byte_study(std::size_t count, std::size_t max_keys) {
-  if (count > std::numeric_limits<std::uint32_t>::max() || (max_keys && count > max_keys))
-    throw std::length_error("RC4 bias: key policy");
+  datamunge_algorithms_Rc4BiasStudy c;
+  base::check(datamunge_algorithms_rc4_second_byte_study(count, max_keys, &c));
   Rc4BiasStudy out;
-  out.keys = count;
-  std::unordered_set<std::string> distinct;
-  for (std::size_t k = 0; k < count; ++k) {
-    const auto raw = static_cast<std::uint32_t>(k) * std::uint32_t{2654435761U};
-    const auto key = "k" + std::to_string(raw % 1000000U);
-    distinct.insert(key);
-    Rc4 stream(key);
-    stream.next();
-    const auto byte = stream.next();
-    ++out.counts[byte];
-    ++out.groups[byte >> 4];
-  }
-  out.unique_keys = distinct.size();
+  std::copy(std::begin(c.counts), std::end(c.counts), out.counts.begin());
+  std::copy(std::begin(c.groups), std::end(c.groups), out.groups.begin());
+  out.keys        = c.keys;
+  out.unique_keys = c.unique_keys;
   return out;
 }
 } // namespace datamunge::algorithms

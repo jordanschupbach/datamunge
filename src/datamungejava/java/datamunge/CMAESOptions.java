@@ -36,7 +36,7 @@ public class CMAESOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public CMAESOptions() {
         super(RAW);
-        Rosetta.construct(this, CMAESOptions.class, false, 1356);
+        Rosetta.construct(this, CMAESOptions.class, false, 1664);
     }
 
     /**
@@ -45,7 +45,7 @@ public class CMAESOptions extends NativeObject {
      * @return the value of the C++ field {@code population_size}
      */
     public long getPopulationSize() {
-        return Rosetta.asLong(Rosetta.call(1346, this));
+        return Rosetta.asLong(Rosetta.call(1654, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class CMAESOptions extends NativeObject {
      * @param value the new value
      */
     public void setPopulationSize(long value) {
-        Rosetta.call(1347, this, value);
+        Rosetta.call(1655, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class CMAESOptions extends NativeObject {
      * @return the value of the C++ field {@code initial_step_size}
      */
     public double getInitialStepSize() {
-        return Rosetta.asDouble(Rosetta.call(1348, this));
+        return Rosetta.asDouble(Rosetta.call(1656, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class CMAESOptions extends NativeObject {
      * @param value the new value
      */
     public void setInitialStepSize(double value) {
-        Rosetta.call(1349, this, value);
+        Rosetta.call(1657, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class CMAESOptions extends NativeObject {
      * @return the value of the C++ field {@code max_generations}
      */
     public long getMaxGenerations() {
-        return Rosetta.asLong(Rosetta.call(1350, this));
+        return Rosetta.asLong(Rosetta.call(1658, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class CMAESOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxGenerations(long value) {
-        Rosetta.call(1351, this, value);
+        Rosetta.call(1659, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class CMAESOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1352, this));
+        return Rosetta.asDouble(Rosetta.call(1660, this));
     }
 
     /**
@@ -108,7 +108,7 @@ public class CMAESOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1353, this, value);
+        Rosetta.call(1661, this, value);
     }
 
     /**
@@ -117,7 +117,7 @@ public class CMAESOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1354, this));
+        return Rosetta.asLong(Rosetta.call(1662, this));
     }
 
     /**
@@ -126,6 +126,6 @@ public class CMAESOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1355, this, value);
+        Rosetta.call(1663, this, value);
     }
 }

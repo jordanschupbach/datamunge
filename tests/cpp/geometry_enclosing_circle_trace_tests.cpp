@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <datamunge/geometry/min_enclosing_circle.hpp>
+#include <datamunge/random/random.h>
 #include <limits>
 #include <numeric>
 #include <random>
@@ -49,8 +50,15 @@ TEST(EnclosingCircleTrace, EverySmallGridSubsetAgainstIndependentBoundaryEnumera
     EXPECT_EQ(ordinary.center, t.result.center);
     std::vector<std::size_t> order(p.size());
     std::iota(order.begin(), order.end(), 0);
-    std::mt19937_64 rng(42);
-    std::shuffle(order.begin(), order.end(), rng);
+    // Library Fisher-Yates over MT19937-64 (C port: draws changed from std::shuffle).
+    datamunge_random_MersenneTwister64 rng;
+    datamunge_random_MersenneTwister64_seed(&rng, 42);
+    auto source = datamunge_random_MersenneTwister64_source(&rng);
+    for (std::size_t i = order.size(); i > 1; --i) {
+      std::uint64_t pick = 0;
+      datamunge_random_uniform_u64(&source, 0, i - 1, &pick);
+      std::swap(order[i - 1], order[pick]);
+    }
     EXPECT_EQ(t.permutation, order);
     auto previous = t.initial;
     for (auto& e : t.events) {

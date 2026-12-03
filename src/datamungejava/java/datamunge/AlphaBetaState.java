@@ -25,7 +25,7 @@ public class AlphaBetaState extends NativeObject {
     @SuppressWarnings("this-escape")
     public AlphaBetaState() {
         super(RAW);
-        Rosetta.construct(this, AlphaBetaState.class, false, 762);
+        Rosetta.construct(this, AlphaBetaState.class, false, 1032);
     }
 
     /**
@@ -34,7 +34,7 @@ public class AlphaBetaState extends NativeObject {
      * @return the value of the C++ field {@code position}
      */
     public double getPosition() {
-        return Rosetta.asDouble(Rosetta.call(758, this));
+        return Rosetta.asDouble(Rosetta.call(1028, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class AlphaBetaState extends NativeObject {
      * @param value the new value
      */
     public void setPosition(double value) {
-        Rosetta.call(759, this, value);
+        Rosetta.call(1029, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class AlphaBetaState extends NativeObject {
      * @return the value of the C++ field {@code velocity}
      */
     public double getVelocity() {
-        return Rosetta.asDouble(Rosetta.call(760, this));
+        return Rosetta.asDouble(Rosetta.call(1030, this));
     }
 
     /**
@@ -61,6 +61,6 @@ public class AlphaBetaState extends NativeObject {
      * @param value the new value
      */
     public void setVelocity(double value) {
-        Rosetta.call(761, this, value);
+        Rosetta.call(1031, this, value);
     }
 }

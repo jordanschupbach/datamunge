@@ -36,7 +36,7 @@ public class NesterovAcceleratedGradientOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public NesterovAcceleratedGradientOptions() {
         super(RAW);
-        Rosetta.construct(this, NesterovAcceleratedGradientOptions.class, false, 1636);
+        Rosetta.construct(this, NesterovAcceleratedGradientOptions.class, false, 1991);
     }
 
     /**
@@ -45,7 +45,7 @@ public class NesterovAcceleratedGradientOptions extends NativeObject {
      * @return the value of the C++ field {@code step_size}
      */
     public double getStepSize() {
-        return Rosetta.asDouble(Rosetta.call(1628, this));
+        return Rosetta.asDouble(Rosetta.call(1983, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class NesterovAcceleratedGradientOptions extends NativeObject {
      * @param value the new value
      */
     public void setStepSize(double value) {
-        Rosetta.call(1629, this, value);
+        Rosetta.call(1984, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class NesterovAcceleratedGradientOptions extends NativeObject {
      * @return the value of the C++ field {@code momentum}
      */
     public double getMomentum() {
-        return Rosetta.asDouble(Rosetta.call(1630, this));
+        return Rosetta.asDouble(Rosetta.call(1985, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class NesterovAcceleratedGradientOptions extends NativeObject {
      * @param value the new value
      */
     public void setMomentum(double value) {
-        Rosetta.call(1631, this, value);
+        Rosetta.call(1986, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class NesterovAcceleratedGradientOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1632, this));
+        return Rosetta.asLong(Rosetta.call(1987, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class NesterovAcceleratedGradientOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1633, this, value);
+        Rosetta.call(1988, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class NesterovAcceleratedGradientOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1634, this));
+        return Rosetta.asDouble(Rosetta.call(1989, this));
     }
 
     /**
@@ -108,6 +108,6 @@ public class NesterovAcceleratedGradientOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1635, this, value);
+        Rosetta.call(1990, this, value);
     }
 }

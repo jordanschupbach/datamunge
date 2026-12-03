@@ -29,7 +29,7 @@ public class SeparableFunction extends ArbitraryFunction {
     @SuppressWarnings("this-escape")
     protected SeparableFunction() {
         super(RAW);
-        Rosetta.construct(this, SeparableFunction.class, true, 360);
+        Rosetta.construct(this, SeparableFunction.class, true, 381);
     }
 
     /**
@@ -40,7 +40,7 @@ public class SeparableFunction extends ArbitraryFunction {
      * @return the result
      */
     public long numFunctions() {
-        return Rosetta.asLong(Rosetta.call(357, this));
+        return Rosetta.asLong(Rosetta.call(378, this));
     }
 
     /**
@@ -53,7 +53,7 @@ public class SeparableFunction extends ArbitraryFunction {
      * @return the result
      */
     public double evaluateTerm(double[] coordinates, long i) {
-        return Rosetta.asDouble(Rosetta.call(358, this, coordinates, i));
+        return Rosetta.asDouble(Rosetta.call(379, this, coordinates, i));
     }
 
     /**
@@ -66,6 +66,6 @@ public class SeparableFunction extends ArbitraryFunction {
      */
     @Override
     public double evaluate(double[] coordinates) {
-        return Rosetta.asDouble(Rosetta.call(359, this, coordinates));
+        return Rosetta.asDouble(Rosetta.call(380, this, coordinates));
     }
 }

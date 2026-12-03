@@ -3,9 +3,10 @@
 #include <algorithm>
 #include <cmath>
 #include <datamunge/bayes/inla_diagnostics.hpp>
-#include <datamunge/linalg/cholesky.hpp>
 #include <datamunge/stats/detail/mixed_model_formula.hpp>
+#include <datamunge/stats/inla_mixed_model.h>
 #include <datamunge/stats/inla_mixed_model.hpp>
+#include <datamunge/base/bridge.hpp>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -15,16 +16,12 @@
 
 namespace datamunge::stats {
 
-/// @brief Mixed-model precision and likelihood validation helpers.
+/// @brief Conversions between the C core (inla_mixed_model.h) and the C++ model.
 namespace {
 
-/// @brief Reused linalg CholeskyDecomposition primitive.
-using linalg::CholeskyDecomposition;
 /// @brief Reused linalg DenseMatrix primitive.
 using linalg::DenseMatrix;
 
-/// @brief Reused detail build_lambda primitive.
-using detail::build_lambda;
 /// @brief Reused detail find_random_effect_span primitive.
 using detail::find_random_effect_span;
 /// @brief Reused detail mixed_model_trim primitive.
@@ -34,47 +31,77 @@ using detail::parse_random_effect_rhs;
 /// @brief Reused detail RandomEffectSpec primitive.
 using detail::RandomEffectSpec;
 
-/// @brief Back-transform one finite fitted linear predictor.
-/// @param family Supported observation family.
-/// @param eta Linear predictor at the approximate posterior mean.
-/// @return Identity, logistic probability or exponential rate.
-double inverse_link(const INLAMixedModelFamily family, const double eta) {
-  switch (family) {
-    case INLAMixedModelFamily::Gaussian:
-      return eta;
-    case INLAMixedModelFamily::Binomial:
-      return 1.0 / (1.0 + std::exp(-eta));
-    case INLAMixedModelFamily::Poisson:
-      return std::exp(eta);
-  }
-  return 0.0;
+/// @brief The C controls matching @p o.
+/// @param o C++ controls.
+/// @return The same controls as a C struct.
+datamunge_stats_INLAMixedModelOptions to_c(const INLAMixedModelOptions& o) noexcept {
+  datamunge_stats_INLAMixedModelOptions c;
+  c.family                  = static_cast<int>(o.family);
+  c.strategy                = static_cast<int>(o.strategy);
+  c.fixed_effect_prior_sd   = o.fixed_effect_prior_sd;
+  c.lambda_diag_epsilon     = o.lambda_diag_epsilon;
+  c.lambda_bound            = o.lambda_bound;
+  c.log_sigma_search_radius = o.log_sigma_search_radius;
+  c.grid_points_per_dim     = o.grid_points_per_dim;
+  c.grid_span               = o.grid_span;
+  c.mode_population_size    = o.mode_population_size;
+  c.mode_max_generations    = o.mode_max_generations;
+  c.seed                    = o.seed;
+  return c;
 }
 
-/// @brief Enforce finite Gaussian, binary Bernoulli or integer Poisson outcomes.
-/// @param family Observation family.
-/// @param y Complete responses.
-/// @throws std::invalid_argument Invalid family-specific response value.
-void validate_response(const INLAMixedModelFamily family, const std::vector<double>& y) {
-  for (double v : y) {
-    if (!std::isfinite(v))
-      throw std::invalid_argument("INLAMixedModel: nonfinite response");
-    if (family == INLAMixedModelFamily::Binomial && v != 0 && v != 1)
-      throw std::invalid_argument("INLAMixedModel: Bernoulli outcome must be zero or one");
-    if (family == INLAMixedModelFamily::Poisson && (v < 0 || v != std::trunc(v)))
-      throw std::invalid_argument("INLAMixedModel: Poisson outcome must be a nonnegative integer");
-  }
+/// @brief Read-only C view of a row-major DenseMatrix.
+/// @param m The matrix.
+/// @return The view.
+datamunge_cmat_f64 cview(const DenseMatrix<double>& m) noexcept {
+  return {m.data().data(), m.rows(), m.cols(), static_cast<std::ptrdiff_t>(m.cols()), 1};
 }
 
-/// @brief Invert Lambda*Lambda' using its positive lower-triangular factor.
-/// @param lambda Finite lower-triangular covariance factor.
-/// @return Owned precision of the group's random effects.
-/// @throws std::domain_error Nonpositive factor diagonal.
-DenseMatrix<double> precision_from_lambda(const DenseMatrix<double>& lambda) {
-  for (std::size_t i = 0; i < lambda.rows(); ++i)
-    if (lambda(i, i) <= 0)
-      throw std::domain_error("precision_from_lambda: Lambda diagonal is non-positive");
-  const CholeskyDecomposition<double> as_chol{lambda, true};
-  return as_chol.solve(DenseMatrix<double>::identity(lambda.rows()));
+/// @brief Frees a C INLA result on scope exit.
+struct ResultGuard {
+  datamunge_bayes_INLAResult* r; ///< Borrowed result.
+  ~ResultGuard() { datamunge_bayes_INLAResult_free(r); }
+};
+
+/// @brief Copies a C INLA result into the C++ result type (as bayes::INLA::fit() does).
+/// @param r The C result.
+/// @return The same values in owned C++ containers.
+bayes::INLAResult to_cpp(const datamunge_bayes_INLAResult& r) {
+  const std::size_t p = r.latent_dim, d = r.theta_dim, K = r.grid_size;
+  bayes::INLAResult out;
+  out.latent_mean.assign(r.latent_mean, r.latent_mean + p);
+  out.latent_sd.assign(r.latent_sd, r.latent_sd + p);
+  out.theta_mean.assign(r.theta_mean, r.theta_mean + d);
+  out.theta_sd.assign(r.theta_sd, r.theta_sd + d);
+  out.log_marginal_likelihood = r.log_marginal_likelihood;
+  out.theta_dim               = d;
+  out.theta_grid.assign(r.theta_grid, r.theta_grid + K * d);
+  out.theta_grid_weights.assign(r.theta_grid_weights, r.theta_grid_weights + K);
+  out.theta_mode.assign(r.theta_mode, r.theta_mode + d);
+  out.log_posterior_at_mode = r.log_posterior_at_mode;
+  out.theta_log_posterior.assign(r.theta_log_posterior, r.theta_log_posterior + K);
+  out.conditional_means.reserve(K);
+  out.conditional_covariances.reserve(K);
+  for (std::size_t k = 0; k < K; ++k) {
+    out.conditional_means.emplace_back(r.conditional_means + k * p, r.conditional_means + (k + 1) * p);
+    out.conditional_covariances.emplace_back(
+        p, p,
+        std::vector<double>(r.conditional_covariances + k * p * p,
+                            r.conditional_covariances + (k + 1) * p * p));
+  }
+  out.conditional_iterations.assign(r.conditional_iterations, r.conditional_iterations + K);
+  out.conditional_gradient_inf.assign(r.conditional_gradient_inf, r.conditional_gradient_inf + K);
+  out.latent_covariance =
+      DenseMatrix<double>(p, p, std::vector<double>(r.latent_covariance, r.latent_covariance + p * p));
+  out.latent_within_variance.assign(r.latent_within_variance, r.latent_within_variance + p);
+  out.latent_between_variance.assign(r.latent_between_variance, r.latent_between_variance + p);
+  out.grid_cell_volume = r.grid_cell_volume;
+  out.theta_grid_cell_volumes.assign(r.theta_grid_cell_volumes, r.theta_grid_cell_volumes + K);
+  out.grid_covariance_fallback = r.grid_covariance_fallback != 0;
+  out.grid_edge_mass           = r.grid_edge_mass;
+  out.grid_requested_points    = r.grid_requested_points;
+  out.grid_skipped_points      = r.grid_skipped_points;
+  return out;
 }
 
 } // namespace
@@ -84,18 +111,8 @@ INLAMixedModel::INLAMixedModel(
     const std::string&        formula,
     INLAMixedModelOptions     options)
     : formula_text_(formula), fixed_formula_("y ~ 1"), options_(options) {
-  if (options_.family != INLAMixedModelFamily::Gaussian &&
-      options_.family != INLAMixedModelFamily::Binomial &&
-      options_.family != INLAMixedModelFamily::Poisson)
-    throw std::invalid_argument("INLAMixedModel: invalid family");
-  if (!std::isfinite(options_.fixed_effect_prior_sd) || options_.fixed_effect_prior_sd <= 0 ||
-      !std::isfinite(options_.fixed_effect_prior_sd * options_.fixed_effect_prior_sd) ||
-      !std::isfinite(1 / (options_.fixed_effect_prior_sd * options_.fixed_effect_prior_sd)) ||
-      !std::isfinite(options_.lambda_diag_epsilon) || options_.lambda_diag_epsilon <= 0 ||
-      !std::isfinite(options_.lambda_bound) ||
-      options_.lambda_bound <= options_.lambda_diag_epsilon ||
-      !std::isfinite(options_.log_sigma_search_radius) || options_.log_sigma_search_radius <= 0)
-    throw std::invalid_argument("INLAMixedModel: invalid prior/bound controls");
+  const auto c_options = to_c(options_);
+  base::check(datamunge_stats_INLAMixedModelOptions_validate(&c_options));
   fit(data);
 }
 
@@ -188,7 +205,7 @@ void INLAMixedModel::fit(const dstruct::DataFrame& data) {
       X(i, j) = design_data.X(final_positions[i], j);
     y[i] = design_data.y[final_positions[i]];
   }
-  validate_response(options_.family, y);
+  base::check(datamunge_stats_inla_mixed_model_validate_response(static_cast<int>(options_.family), y.data(), y.size()));
 
   const std::size_t q = (random_intercept_ ? 1 : 0) + random_slope_vars_.size();
   random_effect_names_.clear();
@@ -200,7 +217,7 @@ void INLAMixedModel::fit(const dstruct::DataFrame& data) {
   const bool group_is_numeric =
       data.column_type(group_variable_) == dstruct::DataFrame::ColumnType::Numeric;
   group_is_numeric_ = group_is_numeric;
-  DenseMatrix<double> Z(n, q, 0.0);
+  std::vector<double> Z(n * q, 0.0); // row-major n x q
   group_index_.assign(n, 0);
   group_labels_.clear();
   std::unordered_map<std::string, std::size_t> group_lookup;
@@ -231,9 +248,9 @@ void INLAMixedModel::fit(const dstruct::DataFrame& data) {
 
     std::size_t col = 0;
     if (random_intercept_)
-      Z(i, col++) = 1.0;
+      Z[i * q + col++] = 1.0;
     for (const auto& v : random_slope_vars_)
-      Z(i, col++) = data.double_at(v, row);
+      Z[i * q + col++] = data.double_at(v, row);
   }
 
   if (group_labels_.size() < 2)
@@ -250,117 +267,17 @@ void INLAMixedModel::fit(const dstruct::DataFrame& data) {
   const std::size_t q_total    = q * num_groups;
   const std::size_t n_latent   = p + q_total;
 
-  // Latent-field design D = [X | block-placed Z]: row i's random-effect entries land in
-  // its group's q-wide block of the q_total random-effect columns, zero elsewhere.
-  DenseMatrix<double> D(n, n_latent, 0.0);
-  for (std::size_t i = 0; i < n; ++i) {
-    for (std::size_t j = 0; j < p; ++j)
-      D(i, j) = X(i, j);
-    const std::size_t offset = p + group_index_[i] * q;
-    for (std::size_t k = 0; k < q; ++k)
-      D(i, offset + k) = Z(i, k);
-  }
-
-  lambda_free_count_          = q * (q + 1) / 2;
-  const bool        has_sigma = (options_.family == INLAMixedModelFamily::Gaussian);
-  const std::size_t theta_dim = lambda_free_count_ + (has_sigma ? 1 : 0);
-
-  std::vector<double> theta_lower(theta_dim), theta_upper(theta_dim), theta_init(theta_dim);
-  {
-    std::size_t idx = 0;
-    for (std::size_t i = 0; i < q; ++i) {
-      for (std::size_t j = 0; j <= i; ++j) {
-        if (i == j) {
-          theta_lower[idx] = options_.lambda_diag_epsilon;
-          theta_upper[idx] = options_.lambda_bound;
-          theta_init[idx]  = std::clamp(1.0, theta_lower[idx], theta_upper[idx]);
-        } else {
-          theta_lower[idx] = -options_.lambda_bound;
-          theta_upper[idx] = options_.lambda_bound;
-          theta_init[idx]  = 0.0;
-        }
-        ++idx;
-      }
-    }
-  }
-  double response_log_sd = 0.0;
-  if (has_sigma) {
-    double mean_y = 0.0;
-    for (const double v : y)
-      mean_y += v;
-    mean_y /= static_cast<double>(n);
-    double ss = 0.0;
-    for (const double v : y)
-      ss += (v - mean_y) * (v - mean_y);
-    const double sd = std::sqrt(std::max(1e-6, ss / static_cast<double>(n > 1 ? n - 1 : 1)));
-    response_log_sd = std::log(sd);
-    theta_lower[lambda_free_count_] = response_log_sd - options_.log_sigma_search_radius;
-    theta_upper[lambda_free_count_] = response_log_sd + options_.log_sigma_search_radius;
-    theta_init[lambda_free_count_]  = response_log_sd;
-  }
-
-  const double      tau0 = 1.0 / (options_.fixed_effect_prior_sd * options_.fixed_effect_prior_sd);
-  const std::size_t lambda_free_count = lambda_free_count_;
-
-  // Build an owned precision from independent fixed effects and repeated group blocks.
-  const bayes::INLAPrecisionFn precision =
-      [p, q, num_groups, n_latent, tau0, lambda_free_count](const std::vector<double>& theta) {
-        DenseMatrix<double> Q(n_latent, n_latent, 0.0);
-        for (std::size_t j = 0; j < p; ++j)
-          Q(j, j) = tau0;
-
-        const std::vector<double> lambda_theta(
-            theta.begin(), theta.begin() + static_cast<long>(lambda_free_count));
-        const DenseMatrix<double> lambda = build_lambda(lambda_theta, q);
-        const DenseMatrix<double> block  = precision_from_lambda(lambda);
-        for (std::size_t g = 0; g < num_groups; ++g) {
-          const std::size_t offset = p + g * q;
-          for (std::size_t a = 0; a < q; ++a)
-            for (std::size_t b = 0; b < q; ++b)
-              Q(offset + a, offset + b) = block(a, b);
-        }
-        return Q;
-      };
-
-  bayes::INLALikelihoodFn likelihood;
-  switch (options_.family) {
-    case INLAMixedModelFamily::Gaussian:
-      likelihood =
-          bayes::inla_gaussian_likelihood([lambda_free_count](const std::vector<double>& theta) {
-            return std::exp(theta[lambda_free_count]);
-          });
-      break;
-    case INLAMixedModelFamily::Binomial:
-      likelihood = bayes::inla_binomial_logit_likelihood();
-      break;
-    case INLAMixedModelFamily::Poisson:
-      likelihood = bayes::inla_poisson_log_likelihood();
-      break;
-  }
-
-  // Proper uniform density on the packed-factor/log-sigma box, on exactly that scale.
-  double log_normalizer = 0;
-  for (std::size_t d = 0; d < theta_dim; ++d)
-    log_normalizer += std::log(theta_upper[d] - theta_lower[d]);
-  const bayes::INLALogPriorFn log_prior =
-      [theta_lower, theta_upper, log_normalizer](const std::vector<double>& theta) {
-        for (std::size_t d = 0; d < theta.size(); ++d)
-          if (theta[d] < theta_lower[d] || theta[d] > theta_upper[d])
-            return -std::numeric_limits<double>::infinity();
-        return -log_normalizer;
-      };
-
-  bayes::INLAOptions inla_options;
-  inla_options.strategy             = options_.strategy;
-  inla_options.grid_points_per_dim  = options_.grid_points_per_dim;
-  inla_options.grid_span            = options_.grid_span;
-  inla_options.mode_population_size = options_.mode_population_size;
-  inla_options.mode_max_generations = options_.mode_max_generations;
-  inla_options.seed                 = options_.seed;
-  const bayes::INLA inla(inla_options);
-
-  posterior_ =
-      inla.fit(D, y, likelihood, precision, log_prior, theta_lower, theta_upper, theta_init);
+  // Latent-field design D = [X | block-placed Z], priors, precision and the INLA fit run in C.
+  DenseMatrix<double>     D(n, n_latent, 0.0);
+  const auto              c_options = to_c(options_);
+  const datamunge_cmat_f64 z_view{Z.data(), n, q, static_cast<std::ptrdiff_t>(q), 1};
+  const datamunge_mat_f64  d_view{D.data().data(), n, n_latent, static_cast<std::ptrdiff_t>(n_latent), 1};
+  lambda_free_count_ = datamunge_stats_inla_mixed_model_lambda_count(q);
+  datamunge_bayes_INLAResult c_result{};
+  const ResultGuard          free_result{&c_result};
+  base::check(datamunge_stats_inla_mixed_model_fit(&c_options, cview(X), y.data(), z_view, group_index_.data(),
+                                                   num_groups, d_view, &c_result));
+  posterior_ = to_cpp(c_result);
   const auto& result = posterior_;
   used_rows_         = final_rows;
   latent_design_     = D;
@@ -385,25 +302,18 @@ void INLAMixedModel::fit(const dstruct::DataFrame& data) {
 }
 
 std::vector<double> INLAMixedModel::random_effect_std_devs() const {
-  const std::size_t         q = random_effect_names_.size();
-  const std::vector<double> lambda_theta(
-      theta_mean_.begin(), theta_mean_.begin() + static_cast<long>(lambda_free_count_));
-  const DenseMatrix<double> lambda = build_lambda(lambda_theta, q);
-  std::vector<double>       sd(q);
-  for (std::size_t i = 0; i < q; ++i) {
-    double s = 0.0;
-    for (std::size_t k = 0; k < q; ++k)
-      s += lambda(i, k) * lambda(i, k);
-    sd[i] = std::sqrt(s);
-  }
+  std::vector<double> sd(random_effect_names_.size());
+  base::check(datamunge_stats_inla_mixed_model_std_devs(theta_mean_.data(), theta_mean_.size(), sd.size(),
+                                                        sd.data()));
   return sd;
 }
 
 double INLAMixedModel::residual_std_dev() const {
-  if (options_.family != INLAMixedModelFamily::Gaussian)
-    throw std::logic_error(
-        "INLAMixedModel::residual_std_dev: only defined for the Gaussian family");
-  return std::exp(theta_mean_[lambda_free_count_]);
+  double sd = 0;
+  base::check(datamunge_stats_inla_mixed_model_residual_std_dev(static_cast<int>(options_.family),
+                                                                theta_mean_.data(), theta_mean_.size(),
+                                                                random_effect_names_.size(), &sd));
+  return sd;
 }
 
 std::string INLAMixedModel::summary() const {
@@ -505,7 +415,7 @@ std::vector<double> INLAMixedModel::predict(const dstruct::DataFrame& newdata) c
         }
       }
     }
-    preds[row] = inverse_link(options_.family, eta);
+    preds[row] = datamunge_stats_inla_mixed_model_inverse_link(static_cast<int>(options_.family), eta);
   }
   return preds;
 }
@@ -559,36 +469,15 @@ dstruct::DataFrame INLAMixedModel::variance_components_frame() const {
   const auto q    = random_effect_names_.size(),
              dims = q + (options_.family == INLAMixedModelFamily::Gaussian ? 1 : 0),
              k    = posterior_.theta_grid_weights.size();
-  std::vector<std::vector<double>> values(k, std::vector<double>(dims));
-  for (std::size_t i = 0; i < k; ++i) {
-    std::vector<double> theta(
-        posterior_.theta_grid.begin() + i * posterior_.theta_dim,
-        posterior_.theta_grid.begin() + (i + 1) * posterior_.theta_dim);
-    const auto lambda =
-        build_lambda(std::vector<double>(theta.begin(), theta.begin() + lambda_free_count_), q);
-    for (std::size_t j = 0; j < q; ++j) {
-      double v = 0;
-      for (std::size_t l = 0; l <= j; ++l)
-        v += lambda(j, l) * lambda(j, l);
-      values[i][j] = std::sqrt(v);
-    }
-    if (dims > q)
-      values[i][q] = std::exp(theta[lambda_free_count_]);
-  }
+  std::vector<double> mean(dims, 0), sd(dims, 0);
+  base::check(datamunge_stats_inla_mixed_model_variance_components(
+      posterior_.theta_grid.data(), posterior_.theta_grid_weights.data(), k, posterior_.theta_dim, q, dims > q ? 1 : 0,
+      mean.data(), sd.data()));
   auto names   = random_effect_names_;
   auto at_mean = random_effect_std_devs();
   if (dims > q) {
     names.push_back("residual");
     at_mean.push_back(residual_std_dev());
-  }
-  std::vector<double> mean(dims, 0), sd(dims, 0);
-  for (std::size_t j = 0; j < dims; ++j) {
-    for (std::size_t i = 0; i < k; ++i)
-      mean[j] += posterior_.theta_grid_weights[i] * values[i][j];
-    for (std::size_t i = 0; i < k; ++i)
-      sd[j] +=
-          posterior_.theta_grid_weights[i] * (values[i][j] - mean[j]) * (values[i][j] - mean[j]);
-    sd[j] = std::sqrt(sd[j]);
   }
   dstruct::DataFrame out;
   out.add_column("component", names);

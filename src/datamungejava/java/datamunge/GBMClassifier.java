@@ -31,7 +31,7 @@ public class GBMClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public GBMClassifier(DataFrame data, String formula) {
         super(RAW);
-        Rosetta.construct(this, GBMClassifier.class, false, 2648, data, formula);
+        Rosetta.construct(this, GBMClassifier.class, false, 3076, data, formula);
     }
 
     /**
@@ -48,7 +48,7 @@ public class GBMClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public GBMClassifier(DataFrame data, String formula, long nTrees) {
         super(RAW);
-        Rosetta.construct(this, GBMClassifier.class, false, 2648, data, formula, nTrees);
+        Rosetta.construct(this, GBMClassifier.class, false, 3076, data, formula, nTrees);
     }
 
     /**
@@ -66,7 +66,7 @@ public class GBMClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public GBMClassifier(DataFrame data, String formula, long nTrees, double learningRate) {
         super(RAW);
-        Rosetta.construct(this, GBMClassifier.class, false, 2648, data, formula, nTrees, learningRate);
+        Rosetta.construct(this, GBMClassifier.class, false, 3076, data, formula, nTrees, learningRate);
     }
 
     /**
@@ -85,7 +85,7 @@ public class GBMClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public GBMClassifier(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth) {
         super(RAW);
-        Rosetta.construct(this, GBMClassifier.class, false, 2648, data, formula, nTrees, learningRate, maxDepth);
+        Rosetta.construct(this, GBMClassifier.class, false, 3076, data, formula, nTrees, learningRate, maxDepth);
     }
 
     /**
@@ -105,7 +105,7 @@ public class GBMClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public GBMClassifier(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, long minSamplesSplit) {
         super(RAW);
-        Rosetta.construct(this, GBMClassifier.class, false, 2648, data, formula, nTrees, learningRate, maxDepth, minSamplesSplit);
+        Rosetta.construct(this, GBMClassifier.class, false, 3076, data, formula, nTrees, learningRate, maxDepth, minSamplesSplit);
     }
 
     /**
@@ -126,7 +126,7 @@ public class GBMClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public GBMClassifier(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, long minSamplesSplit, long minSamplesLeaf) {
         super(RAW);
-        Rosetta.construct(this, GBMClassifier.class, false, 2648, data, formula, nTrees, learningRate, maxDepth, minSamplesSplit, minSamplesLeaf);
+        Rosetta.construct(this, GBMClassifier.class, false, 3076, data, formula, nTrees, learningRate, maxDepth, minSamplesSplit, minSamplesLeaf);
     }
 
     /**
@@ -148,7 +148,7 @@ public class GBMClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public GBMClassifier(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, long minSamplesSplit, long minSamplesLeaf, double subsample) {
         super(RAW);
-        Rosetta.construct(this, GBMClassifier.class, false, 2648, data, formula, nTrees, learningRate, maxDepth, minSamplesSplit, minSamplesLeaf, subsample);
+        Rosetta.construct(this, GBMClassifier.class, false, 3076, data, formula, nTrees, learningRate, maxDepth, minSamplesSplit, minSamplesLeaf, subsample);
     }
 
     /**
@@ -169,7 +169,7 @@ public class GBMClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public GBMClassifier(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, long minSamplesSplit, long minSamplesLeaf, double subsample, long seed) {
         super(RAW);
-        Rosetta.construct(this, GBMClassifier.class, false, 2648, data, formula, nTrees, learningRate, maxDepth, minSamplesSplit, minSamplesLeaf, subsample, seed);
+        Rosetta.construct(this, GBMClassifier.class, false, 3076, data, formula, nTrees, learningRate, maxDepth, minSamplesSplit, minSamplesLeaf, subsample, seed);
     }
 
     /**
@@ -180,7 +180,7 @@ public class GBMClassifier extends NativeObject {
      * @return the result
      */
     public List<String> classes() {
-        return Rosetta.asList(Rosetta.call(2633, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(3059, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -191,7 +191,7 @@ public class GBMClassifier extends NativeObject {
      * @return the result
      */
     public List<String> predictorNames() {
-        return Rosetta.asList(Rosetta.call(2634, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(3060, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -202,7 +202,7 @@ public class GBMClassifier extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2635, this));
+        return Rosetta.asLong(Rosetta.call(3061, this));
     }
 
     /**
@@ -213,7 +213,7 @@ public class GBMClassifier extends NativeObject {
      * @return the result
      */
     public long nTrees() {
-        return Rosetta.asLong(Rosetta.call(2636, this));
+        return Rosetta.asLong(Rosetta.call(3062, this));
     }
 
     /**
@@ -224,7 +224,7 @@ public class GBMClassifier extends NativeObject {
      * @return the result
      */
     public double[] featureImportance() {
-        return Rosetta.asDoubles(Rosetta.call(2637, this));
+        return Rosetta.asDoubles(Rosetta.call(3063, this));
     }
 
     /**
@@ -235,7 +235,7 @@ public class GBMClassifier extends NativeObject {
      * @return the result
      */
     public double trainingAccuracy() {
-        return Rosetta.asDouble(Rosetta.call(2638, this));
+        return Rosetta.asDouble(Rosetta.call(3064, this));
     }
 
     /**
@@ -246,7 +246,7 @@ public class GBMClassifier extends NativeObject {
      * @return the result
      */
     public DataFrame confusionMatrix() {
-        return Rosetta.asObject(Rosetta.call(2639, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(3065, this), DataFrame.class);
     }
 
     /**
@@ -257,7 +257,7 @@ public class GBMClassifier extends NativeObject {
      * @return the result
      */
     public double[] trainingDeviance() {
-        return Rosetta.asDoubles(Rosetta.call(2640, this));
+        return Rosetta.asDoubles(Rosetta.call(3066, this));
     }
 
     /**
@@ -268,7 +268,7 @@ public class GBMClassifier extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2641, this));
+        return Rosetta.asString(Rosetta.call(3067, this));
     }
 
     /**
@@ -277,7 +277,7 @@ public class GBMClassifier extends NativeObject {
      * <p>C++: {@code void datamunge::GBMClassifier::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2642, this);
+        Rosetta.call(3068, this);
     }
 
     /**
@@ -289,7 +289,7 @@ public class GBMClassifier extends NativeObject {
      * @return the result
      */
     public List<String> predict(DataFrame newdata) {
-        return Rosetta.asList(Rosetta.call(2643, this, newdata), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(3069, this, newdata), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -301,7 +301,7 @@ public class GBMClassifier extends NativeObject {
      * @return the result
      */
     public DataFrame predictFrame(DataFrame newdata) {
-        return Rosetta.asObject(Rosetta.call(2644, this, newdata), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(3070, this, newdata), DataFrame.class);
     }
 
     /**
@@ -315,7 +315,7 @@ public class GBMClassifier extends NativeObject {
      * @return the result
      */
     public RPlot plotClassification(DataFrame data, String xFeature, String yFeature) {
-        return Rosetta.asObject(Rosetta.call(2645, this, data, xFeature, yFeature), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3071, this, data, xFeature, yFeature), RPlot.class);
     }
 
     /**
@@ -330,7 +330,7 @@ public class GBMClassifier extends NativeObject {
      * @return the result
      */
     public RPlot plotDecisionRegions(String xFeature, String yFeature) {
-        return Rosetta.asObject(Rosetta.call(2646, this, xFeature, yFeature), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3072, this, xFeature, yFeature), RPlot.class);
     }
 
     /**
@@ -344,7 +344,7 @@ public class GBMClassifier extends NativeObject {
      * @return the result
      */
     public RPlot plotDecisionRegions(String xFeature, String yFeature, long gridResolution) {
-        return Rosetta.asObject(Rosetta.call(2646, this, xFeature, yFeature, gridResolution), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3072, this, xFeature, yFeature, gridResolution), RPlot.class);
     }
 
     /**
@@ -355,6 +355,43 @@ public class GBMClassifier extends NativeObject {
      * @return the result
      */
     public RPlot plotTrainingDeviance() {
-        return Rosetta.asObject(Rosetta.call(2647, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3073, this), RPlot.class);
+    }
+
+    /**
+     * The model's standard diagnostic panel: the training confusion matrix and the
+     * model's other standard figures (see the core model's plot_diagnostics()).
+     *
+     * <p>C++: {@code datamunge::graphics::RLayout datamunge::GBMClassifier::plot_diagnostics() const}
+     *
+     * @return The layout.
+     */
+    public RLayout plotDiagnostics() {
+        return Rosetta.asObject(Rosetta.call(3074, this), RLayout.class);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * <p>Uses the C++ default for {@code top = 0}.
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::GBMClassifier::plot_importance(std::size_t top = 0) const}
+     *
+     * @return The plot.
+     */
+    public RPlot plotImportance() {
+        return Rosetta.asObject(Rosetta.call(3075, this), RPlot.class);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::GBMClassifier::plot_importance(std::size_t top = 0) const}
+     *
+     * @param top Draw only the {@code top} most important predictors; 0 draws all.
+     * @return The plot.
+     */
+    public RPlot plotImportance(long top) {
+        return Rosetta.asObject(Rosetta.call(3075, this, top), RPlot.class);
     }
 }

@@ -1,52 +1,29 @@
 /// @file shoelace.cpp
-/// @brief One anchored compensated area producer with actual optional edge terms.
-#include <cmath>
+/// @brief Shoelace polygon area (wrapper over datamunge/geometry/shoelace.h).
 #include <datamunge/geometry/shoelace.hpp>
-#include <limits>
-#include <numbers>
-#include <stdexcept>
+
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/geometry/shoelace.h>
+
 /// @brief Canonical checked native producers and owned algorithm values.
 namespace datamunge::geometry {
-/// @brief Private invocation-local checked helpers.
 namespace {
-/// @brief Evaluate actual compensated terms.
-/// @param v Borrowed vertices.
-/// @param o Policies.
-/// @param capture Retain terms.
-/// @return Owned actual area/work/history.
+/// @brief Run the C producer and convert its result.
 ShoelaceRun run(const std::vector<Point2D>& v, const ShoelaceOptions& o, bool capture) {
-  const auto n = v.size();
-  if (o.max_vertices && n > o.max_vertices)
-    throw std::length_error("shoelace: vertices");
-  for (const auto& p : v)
-    if (!std::isfinite(p.x) || !std::isfinite(p.y))
-      throw std::invalid_argument("shoelace: finite coordinates");
+  std::vector<datamunge_geometry_Point2D> cv;
+  cv.reserve(v.size());
+  for (const auto& p : v) cv.push_back({p.x, p.y});
+  const datamunge_geometry_ShoelaceOptions co{o.max_vertices, o.max_records};
+  datamunge_geometry_ShoelaceRun c{};
+  base::check(datamunge_geometry_shoelace_run(cv.data(), cv.size(), &co, capture ? 1 : 0, &c));
+  base::CBuffer<datamunge_geometry_ShoelaceEdge> owned(c.edges);
   ShoelaceRun r;
-  if (n < 3)
-    return r;
-  if (capture && o.max_records && n > o.max_records)
-    throw std::length_error("shoelace: history");
-  long double       sum = 0, correction = 0;
-  const long double ax = v.front().x, ay = v.front().y;
-  for (std::size_t i = 0, j = n - 1; i < n; j = i++) {
-    const long double xj   = static_cast<long double>(v[j].x) - ax,
-                      yj   = static_cast<long double>(v[j].y) - ay,
-                      xi   = static_cast<long double>(v[i].x) - ax,
-                      yi   = static_cast<long double>(v[i].y) - ay;
-    const long double term = xj * yi - xi * yj, next = sum + term;
-    if (!std::isfinite(term) || !std::isfinite(next))
-      throw std::overflow_error("shoelace: intermediate");
-    correction += std::abs(sum) >= std::abs(term) ? (sum - next) + term : (term - next) + sum;
-    sum = next;
-    ++r.edge_terms;
-    if (capture)
-      r.edges.push_back({j, i, term, (sum + correction) / 2});
-  }
-  const long double area = (sum + correction) / 2;
-  if (!std::isfinite(area) || std::abs(area) > std::numeric_limits<double>::max())
-    throw std::overflow_error("shoelace: area range");
-  r.signed_area = static_cast<double>(area);
-  r.area        = std::abs(r.signed_area);
+  r.signed_area = c.signed_area;
+  r.area        = c.area;
+  r.edge_terms  = c.edge_terms;
+  r.edges.reserve(c.edge_count);
+  for (std::size_t i = 0; i < c.edge_count; ++i)
+    r.edges.push_back({c.edges[i].from, c.edges[i].to, c.edges[i].determinant, c.edges[i].signed_partial_area});
   return r;
 }
 } // namespace
@@ -63,16 +40,12 @@ double polygon_area(const std::vector<Point2D>& v) {
   return shoelace_run(v).area;
 }
 std::vector<Point2D> shoelace_regular_polygon(std::size_t n) {
-  if (n < 3)
-    throw std::invalid_argument("shoelace: regular n");
-  if (n > 1000000)
-    throw std::length_error("shoelace: regular vertices");
+  datamunge_geometry_Point2D* c = nullptr;
+  base::check(datamunge_geometry_shoelace_regular_polygon(n, &c));
+  base::CBuffer<datamunge_geometry_Point2D> owned(c);
   std::vector<Point2D> v;
   v.reserve(n);
-  for (std::size_t i = 0; i < n; ++i) {
-    const double angle = 2 * std::numbers::pi * static_cast<double>(i) / static_cast<double>(n);
-    v.push_back({std::cos(angle), std::sin(angle)});
-  }
+  for (std::size_t i = 0; i < n; ++i) v.push_back({c[i].x, c[i].y});
   return v;
 }
 } // namespace datamunge::geometry

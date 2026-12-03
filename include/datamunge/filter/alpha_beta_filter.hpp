@@ -1,5 +1,8 @@
 #pragma once
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/filter/alpha_beta_filter.h>
+
 #include <stdexcept>
 #include <vector>
 
@@ -21,46 +24,37 @@ struct AlphaBetaState {
 ///        filter does.
 class AlphaBetaFilter {
   public:
-    AlphaBetaFilter(double alpha, double beta, double dt, double x0 = 0.0, double v0 = 0.0) : alpha_(alpha), beta_(beta), dt_(dt), x_(x0), v_(v0) {
-        if (alpha <= 0.0 || alpha >= 1.0) throw std::invalid_argument("AlphaBetaFilter: alpha must be in (0, 1)");
-        if (beta <= 0.0) throw std::invalid_argument("AlphaBetaFilter: beta must be positive");
-        if (dt <= 0.0) throw std::invalid_argument("AlphaBetaFilter: dt must be positive");
+    AlphaBetaFilter(double alpha, double beta, double dt, double x0 = 0.0, double v0 = 0.0) {
+        base::check(datamunge_filter_AlphaBetaFilter_init(&s_, alpha, beta, dt, x0, v0));
     }
 
     /// @brief Predicts one step ahead, then corrects toward measurement @p z: x_pred = x +
     ///        v*dt; residual = z - x_pred; x = x_pred + alpha*residual; v += (beta/dt)*residual.
-    void update(double z) {
-        const double x_pred = x_ + v_ * dt_;
-        const double residual = z - x_pred;
-        x_ = x_pred + alpha_ * residual;
-        v_ = v_ + (beta_ / dt_) * residual;
-    }
+    void update(double z) { datamunge_filter_AlphaBetaFilter_update(&s_, z); }
 
-    [[nodiscard]] double position() const { return x_; }
-    [[nodiscard]] double velocity() const { return v_; }
+    [[nodiscard]] double position() const { return s_.x; }
+    [[nodiscard]] double velocity() const { return s_.v; }
     /// @brief The position-correction gain alpha.
     /// @return The value passed to the constructor.
-    [[nodiscard]] double alpha() const noexcept { return alpha_; }
+    [[nodiscard]] double alpha() const noexcept { return s_.alpha; }
     /// @brief The velocity-correction gain beta.
     /// @return The value passed to the constructor.
-    [[nodiscard]] double beta() const noexcept { return beta_; }
+    [[nodiscard]] double beta() const noexcept { return s_.beta; }
     /// @brief The time step between measurements.
     /// @return The value passed to the constructor.
-    [[nodiscard]] double dt() const noexcept { return dt_; }
+    [[nodiscard]] double dt() const noexcept { return s_.dt; }
 
     [[nodiscard]] std::vector<AlphaBetaState> filter(const std::vector<double>& measurements) {
+        std::vector<datamunge_filter_AlphaBetaState> states(measurements.size());
+        datamunge_filter_AlphaBetaFilter_filter(&s_, measurements.data(), measurements.size(), states.data());
         std::vector<AlphaBetaState> result;
-        result.reserve(measurements.size());
-        for (const double z : measurements) {
-            update(z);
-            result.push_back(AlphaBetaState{x_, v_});
-        }
+        result.reserve(states.size());
+        for (const auto& st : states) result.push_back(AlphaBetaState{st.position, st.velocity});
         return result;
     }
 
   private:
-    double alpha_, beta_, dt_;
-    double x_, v_;
+    datamunge_filter_AlphaBetaFilter s_{};
 };
 
 /// @brief The position/velocity/acceleration estimate returned by AlphaBetaGammaFilter.
@@ -76,52 +70,39 @@ struct AlphaBetaGammaState {
 ///        AlphaBetaFilter, one derivative order higher.
 class AlphaBetaGammaFilter {
   public:
-    AlphaBetaGammaFilter(double alpha, double beta, double gamma, double dt, double x0 = 0.0, double v0 = 0.0, double a0 = 0.0)
-        : alpha_(alpha), beta_(beta), gamma_(gamma), dt_(dt), x_(x0), v_(v0), a_(a0) {
-        if (alpha <= 0.0 || alpha >= 1.0) throw std::invalid_argument("AlphaBetaGammaFilter: alpha must be in (0, 1)");
-        if (beta <= 0.0) throw std::invalid_argument("AlphaBetaGammaFilter: beta must be positive");
-        if (gamma <= 0.0) throw std::invalid_argument("AlphaBetaGammaFilter: gamma must be positive");
-        if (dt <= 0.0) throw std::invalid_argument("AlphaBetaGammaFilter: dt must be positive");
+    AlphaBetaGammaFilter(double alpha, double beta, double gamma, double dt, double x0 = 0.0, double v0 = 0.0, double a0 = 0.0) {
+        base::check(datamunge_filter_AlphaBetaGammaFilter_init(&s_, alpha, beta, gamma, dt, x0, v0, a0));
     }
 
-    void update(double z) {
-        const double x_pred = x_ + v_ * dt_ + 0.5 * a_ * dt_ * dt_;
-        const double v_pred = v_ + a_ * dt_;
-        const double residual = z - x_pred;
-        x_ = x_pred + alpha_ * residual;
-        v_ = v_pred + (beta_ / dt_) * residual;
-        a_ = a_ + (2.0 * gamma_ / (dt_ * dt_)) * residual;
-    }
+    void update(double z) { datamunge_filter_AlphaBetaGammaFilter_update(&s_, z); }
 
-    [[nodiscard]] double position() const { return x_; }
-    [[nodiscard]] double velocity() const { return v_; }
-    [[nodiscard]] double acceleration() const { return a_; }
+    [[nodiscard]] double position() const { return s_.x; }
+    [[nodiscard]] double velocity() const { return s_.v; }
+    [[nodiscard]] double acceleration() const { return s_.a; }
     /// @brief The position-correction gain alpha.
     /// @return The value passed to the constructor.
-    [[nodiscard]] double alpha() const noexcept { return alpha_; }
+    [[nodiscard]] double alpha() const noexcept { return s_.alpha; }
     /// @brief The velocity-correction gain beta.
     /// @return The value passed to the constructor.
-    [[nodiscard]] double beta() const noexcept { return beta_; }
+    [[nodiscard]] double beta() const noexcept { return s_.beta; }
     /// @brief The acceleration-correction gain gamma.
     /// @return The value passed to the constructor.
-    [[nodiscard]] double gamma() const noexcept { return gamma_; }
+    [[nodiscard]] double gamma() const noexcept { return s_.gamma; }
     /// @brief The time step between measurements.
     /// @return The value passed to the constructor.
-    [[nodiscard]] double dt() const noexcept { return dt_; }
+    [[nodiscard]] double dt() const noexcept { return s_.dt; }
 
     [[nodiscard]] std::vector<AlphaBetaGammaState> filter(const std::vector<double>& measurements) {
+        std::vector<datamunge_filter_AlphaBetaGammaState> states(measurements.size());
+        datamunge_filter_AlphaBetaGammaFilter_filter(&s_, measurements.data(), measurements.size(), states.data());
         std::vector<AlphaBetaGammaState> result;
-        result.reserve(measurements.size());
-        for (const double z : measurements) {
-            update(z);
-            result.push_back(AlphaBetaGammaState{x_, v_, a_});
-        }
+        result.reserve(states.size());
+        for (const auto& st : states) result.push_back(AlphaBetaGammaState{st.position, st.velocity, st.acceleration});
         return result;
     }
 
   private:
-    double alpha_, beta_, gamma_, dt_;
-    double x_, v_, a_;
+    datamunge_filter_AlphaBetaGammaFilter s_{};
 };
 
 } // namespace datamunge::filter

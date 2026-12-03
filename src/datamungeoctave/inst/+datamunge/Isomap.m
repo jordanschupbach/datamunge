@@ -44,7 +44,7 @@ classdef Isomap < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2526, false, varargin{:});
+      __datamunge__(-2, obj, 2952, false, varargin{:});
     end
     function r = feature_names (obj)
       % feature_names  C++ datamunge::Isomap::feature_names.
@@ -55,7 +55,7 @@ classdef Isomap < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::Isomap::feature_names() const
-      r = __datamunge__(2514, obj);
+      r = __datamunge__(2940, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::Isomap::observations.
@@ -66,7 +66,7 @@ classdef Isomap < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::Isomap::observations() const
-      r = __datamunge__(2515, obj);
+      r = __datamunge__(2941, obj);
     end
     function r = n_components (obj)
       % n_components  C++ datamunge::Isomap::n_components.
@@ -77,7 +77,7 @@ classdef Isomap < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::Isomap::n_components() const
-      r = __datamunge__(2516, obj);
+      r = __datamunge__(2942, obj);
     end
     function r = kept_row_indices (obj)
       % kept_row_indices  C++ datamunge::Isomap::kept_row_indices.
@@ -88,7 +88,7 @@ classdef Isomap < datamunge.NativeObject
       %     r  integer vector
       %
       %   C++: std::vector<std::size_t> datamunge::Isomap::kept_row_indices() const
-      r = __datamunge__(2517, obj);
+      r = __datamunge__(2943, obj);
     end
     function r = eigenvalues (obj)
       % eigenvalues  C++ datamunge::Isomap::eigenvalues.
@@ -99,7 +99,7 @@ classdef Isomap < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::Isomap::eigenvalues() const
-      r = __datamunge__(2518, obj);
+      r = __datamunge__(2944, obj);
     end
     function r = goodness_of_fit (obj)
       % goodness_of_fit  C++ datamunge::Isomap::goodness_of_fit.
@@ -110,7 +110,7 @@ classdef Isomap < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::Isomap::goodness_of_fit() const
-      r = __datamunge__(2519, obj);
+      r = __datamunge__(2945, obj);
     end
     function r = dimension (obj, index)
       % dimension  C++ datamunge::Isomap::dimension.
@@ -124,7 +124,7 @@ classdef Isomap < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::Isomap::dimension(std::size_t index) const
-      r = __datamunge__(2520, obj, index);
+      r = __datamunge__(2946, obj, index);
     end
     function r = embedding_frame (obj)
       % embedding_frame  The fitted embedding as a DataFrame ("Dim1", "Dim2", ... columns), one row per kept observation -- ready to bind_cols()/plot with the rest of the DataFrame API.
@@ -135,7 +135,7 @@ classdef Isomap < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::Isomap::embedding_frame() const
-      r = __datamunge__(2521, obj);
+      r = __datamunge__(2947, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::Isomap::summary.
@@ -146,7 +146,7 @@ classdef Isomap < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::Isomap::summary() const
-      r = __datamunge__(2522, obj);
+      r = __datamunge__(2948, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::Isomap::print_summary.
@@ -154,7 +154,7 @@ classdef Isomap < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::Isomap::print_summary() const
-      __datamunge__(2523, obj);
+      __datamunge__(2949, obj);
     end
     function r = plot_embedding (obj, varargin)
       % plot_embedding  C++ datamunge::Isomap::plot_embedding.
@@ -171,7 +171,7 @@ classdef Isomap < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::Isomap::plot_embedding(std::size_t dimension_x = 0, std::size_t dimension_y = 1) const
-      r = __datamunge__(2524, obj, varargin{:});
+      r = __datamunge__(2950, obj, varargin{:});
     end
     function r = plot_embedding_grouped (obj, varargin)
       % plot_embedding_grouped  C++ datamunge::Isomap::plot_embedding_grouped.
@@ -189,7 +189,7 @@ classdef Isomap < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::Isomap::plot_embedding_grouped(const std::vector<std::string> & group_labels, std::size_t dimension_x = 0, std::size_t dimension_y = 1) const
-      r = __datamunge__(2525, obj, varargin{:});
+      r = __datamunge__(2951, obj, varargin{:});
     end
   end
 end

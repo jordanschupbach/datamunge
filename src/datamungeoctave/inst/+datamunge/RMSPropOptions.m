@@ -35,37 +35,37 @@ classdef RMSPropOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1750, false, varargin{:});
+      __datamunge__(-2, obj, 2127, false, varargin{:});
     end
     function v = get.step_size (obj)
-      v = __datamunge__(1740, obj);
+      v = __datamunge__(2117, obj);
     end
     function set.step_size (obj, v)
-      __datamunge__(1741, obj, v);
+      __datamunge__(2118, obj, v);
     end
     function v = get.decay_rate (obj)
-      v = __datamunge__(1742, obj);
+      v = __datamunge__(2119, obj);
     end
     function set.decay_rate (obj, v)
-      __datamunge__(1743, obj, v);
+      __datamunge__(2120, obj, v);
     end
     function v = get.epsilon (obj)
-      v = __datamunge__(1744, obj);
+      v = __datamunge__(2121, obj);
     end
     function set.epsilon (obj, v)
-      __datamunge__(1745, obj, v);
+      __datamunge__(2122, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1746, obj);
+      v = __datamunge__(2123, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1747, obj, v);
+      __datamunge__(2124, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1748, obj);
+      v = __datamunge__(2125, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1749, obj, v);
+      __datamunge__(2126, obj, v);
     end
   end
 end

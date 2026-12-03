@@ -31,7 +31,7 @@ public class RandomForestRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public RandomForestRegressor(DataFrame data, String formula) {
         super(RAW);
-        Rosetta.construct(this, RandomForestRegressor.class, false, 2378, data, formula);
+        Rosetta.construct(this, RandomForestRegressor.class, false, 2795, data, formula);
     }
 
     /**
@@ -48,7 +48,7 @@ public class RandomForestRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public RandomForestRegressor(DataFrame data, String formula, long nTrees) {
         super(RAW);
-        Rosetta.construct(this, RandomForestRegressor.class, false, 2378, data, formula, nTrees);
+        Rosetta.construct(this, RandomForestRegressor.class, false, 2795, data, formula, nTrees);
     }
 
     /**
@@ -66,7 +66,7 @@ public class RandomForestRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public RandomForestRegressor(DataFrame data, String formula, long nTrees, long maxDepth) {
         super(RAW);
-        Rosetta.construct(this, RandomForestRegressor.class, false, 2378, data, formula, nTrees, maxDepth);
+        Rosetta.construct(this, RandomForestRegressor.class, false, 2795, data, formula, nTrees, maxDepth);
     }
 
     /**
@@ -85,7 +85,7 @@ public class RandomForestRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public RandomForestRegressor(DataFrame data, String formula, long nTrees, long maxDepth, long minSamplesSplit) {
         super(RAW);
-        Rosetta.construct(this, RandomForestRegressor.class, false, 2378, data, formula, nTrees, maxDepth, minSamplesSplit);
+        Rosetta.construct(this, RandomForestRegressor.class, false, 2795, data, formula, nTrees, maxDepth, minSamplesSplit);
     }
 
     /**
@@ -105,7 +105,7 @@ public class RandomForestRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public RandomForestRegressor(DataFrame data, String formula, long nTrees, long maxDepth, long minSamplesSplit, long minSamplesLeaf) {
         super(RAW);
-        Rosetta.construct(this, RandomForestRegressor.class, false, 2378, data, formula, nTrees, maxDepth, minSamplesSplit, minSamplesLeaf);
+        Rosetta.construct(this, RandomForestRegressor.class, false, 2795, data, formula, nTrees, maxDepth, minSamplesSplit, minSamplesLeaf);
     }
 
     /**
@@ -126,7 +126,7 @@ public class RandomForestRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public RandomForestRegressor(DataFrame data, String formula, long nTrees, long maxDepth, long minSamplesSplit, long minSamplesLeaf, long maxFeatures) {
         super(RAW);
-        Rosetta.construct(this, RandomForestRegressor.class, false, 2378, data, formula, nTrees, maxDepth, minSamplesSplit, minSamplesLeaf, maxFeatures);
+        Rosetta.construct(this, RandomForestRegressor.class, false, 2795, data, formula, nTrees, maxDepth, minSamplesSplit, minSamplesLeaf, maxFeatures);
     }
 
     /**
@@ -148,7 +148,7 @@ public class RandomForestRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public RandomForestRegressor(DataFrame data, String formula, long nTrees, long maxDepth, long minSamplesSplit, long minSamplesLeaf, long maxFeatures, boolean bootstrap) {
         super(RAW);
-        Rosetta.construct(this, RandomForestRegressor.class, false, 2378, data, formula, nTrees, maxDepth, minSamplesSplit, minSamplesLeaf, maxFeatures, bootstrap);
+        Rosetta.construct(this, RandomForestRegressor.class, false, 2795, data, formula, nTrees, maxDepth, minSamplesSplit, minSamplesLeaf, maxFeatures, bootstrap);
     }
 
     /**
@@ -171,7 +171,7 @@ public class RandomForestRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public RandomForestRegressor(DataFrame data, String formula, long nTrees, long maxDepth, long minSamplesSplit, long minSamplesLeaf, long maxFeatures, boolean bootstrap, double sampleFraction) {
         super(RAW);
-        Rosetta.construct(this, RandomForestRegressor.class, false, 2378, data, formula, nTrees, maxDepth, minSamplesSplit, minSamplesLeaf, maxFeatures, bootstrap, sampleFraction);
+        Rosetta.construct(this, RandomForestRegressor.class, false, 2795, data, formula, nTrees, maxDepth, minSamplesSplit, minSamplesLeaf, maxFeatures, bootstrap, sampleFraction);
     }
 
     /**
@@ -193,7 +193,7 @@ public class RandomForestRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public RandomForestRegressor(DataFrame data, String formula, long nTrees, long maxDepth, long minSamplesSplit, long minSamplesLeaf, long maxFeatures, boolean bootstrap, double sampleFraction, long seed) {
         super(RAW);
-        Rosetta.construct(this, RandomForestRegressor.class, false, 2378, data, formula, nTrees, maxDepth, minSamplesSplit, minSamplesLeaf, maxFeatures, bootstrap, sampleFraction, seed);
+        Rosetta.construct(this, RandomForestRegressor.class, false, 2795, data, formula, nTrees, maxDepth, minSamplesSplit, minSamplesLeaf, maxFeatures, bootstrap, sampleFraction, seed);
     }
 
     /**
@@ -204,7 +204,7 @@ public class RandomForestRegressor extends NativeObject {
      * @return the result
      */
     public List<String> predictorNames() {
-        return Rosetta.asList(Rosetta.call(2363, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2777, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -215,7 +215,7 @@ public class RandomForestRegressor extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2364, this));
+        return Rosetta.asLong(Rosetta.call(2778, this));
     }
 
     /**
@@ -226,7 +226,7 @@ public class RandomForestRegressor extends NativeObject {
      * @return the result
      */
     public long nTrees() {
-        return Rosetta.asLong(Rosetta.call(2365, this));
+        return Rosetta.asLong(Rosetta.call(2779, this));
     }
 
     /**
@@ -237,7 +237,7 @@ public class RandomForestRegressor extends NativeObject {
      * @return the result
      */
     public long maxFeaturesUsed() {
-        return Rosetta.asLong(Rosetta.call(2366, this));
+        return Rosetta.asLong(Rosetta.call(2780, this));
     }
 
     /**
@@ -248,7 +248,7 @@ public class RandomForestRegressor extends NativeObject {
      * @return the result
      */
     public double[] featureImportance() {
-        return Rosetta.asDoubles(Rosetta.call(2367, this));
+        return Rosetta.asDoubles(Rosetta.call(2781, this));
     }
 
     /**
@@ -259,7 +259,7 @@ public class RandomForestRegressor extends NativeObject {
      * @return the result
      */
     public double[] fittedValues() {
-        return Rosetta.asDoubles(Rosetta.call(2368, this));
+        return Rosetta.asDoubles(Rosetta.call(2782, this));
     }
 
     /**
@@ -270,7 +270,7 @@ public class RandomForestRegressor extends NativeObject {
      * @return the result
      */
     public double rSquared() {
-        return Rosetta.asDouble(Rosetta.call(2369, this));
+        return Rosetta.asDouble(Rosetta.call(2783, this));
     }
 
     /**
@@ -281,7 +281,7 @@ public class RandomForestRegressor extends NativeObject {
      * @return the result
      */
     public double rmse() {
-        return Rosetta.asDouble(Rosetta.call(2370, this));
+        return Rosetta.asDouble(Rosetta.call(2784, this));
     }
 
     /**
@@ -292,7 +292,7 @@ public class RandomForestRegressor extends NativeObject {
      * @return the result
      */
     public double oobRSquared() {
-        return Rosetta.asDouble(Rosetta.call(2371, this));
+        return Rosetta.asDouble(Rosetta.call(2785, this));
     }
 
     /**
@@ -303,7 +303,7 @@ public class RandomForestRegressor extends NativeObject {
      * @return the result
      */
     public double oobRmse() {
-        return Rosetta.asDouble(Rosetta.call(2372, this));
+        return Rosetta.asDouble(Rosetta.call(2786, this));
     }
 
     /**
@@ -314,7 +314,7 @@ public class RandomForestRegressor extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2373, this));
+        return Rosetta.asString(Rosetta.call(2787, this));
     }
 
     /**
@@ -323,7 +323,7 @@ public class RandomForestRegressor extends NativeObject {
      * <p>C++: {@code void datamunge::RandomForestRegressor::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2374, this);
+        Rosetta.call(2788, this);
     }
 
     /**
@@ -335,7 +335,7 @@ public class RandomForestRegressor extends NativeObject {
      * @return the result
      */
     public double[] predict(DataFrame newdata) {
-        return Rosetta.asDoubles(Rosetta.call(2375, this, newdata));
+        return Rosetta.asDoubles(Rosetta.call(2789, this, newdata));
     }
 
     /**
@@ -346,7 +346,7 @@ public class RandomForestRegressor extends NativeObject {
      * @return the result
      */
     public RPlot plotPredictedVsActual() {
-        return Rosetta.asObject(Rosetta.call(2376, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2790, this), RPlot.class);
     }
 
     /**
@@ -357,6 +357,53 @@ public class RandomForestRegressor extends NativeObject {
      * @return the result
      */
     public RPlot plotResidualsVsFitted() {
-        return Rosetta.asObject(Rosetta.call(2377, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2791, this), RPlot.class);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::RandomForestRegressor::plot_residuals() const}
+     *
+     * @return The plot.
+     */
+    public RPlot plotResiduals() {
+        return Rosetta.asObject(Rosetta.call(2792, this), RPlot.class);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * <p>C++: {@code datamunge::graphics::RLayout datamunge::RandomForestRegressor::plot_diagnostics() const}
+     *
+     * @return The layout of the standard figures.
+     */
+    public RLayout plotDiagnostics() {
+        return Rosetta.asObject(Rosetta.call(2793, this), RLayout.class);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * <p>Uses the C++ default for {@code top = 0}.
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::RandomForestRegressor::plot_importance(std::size_t top = 0) const}
+     *
+     * @return The plot.
+     */
+    public RPlot plotImportance() {
+        return Rosetta.asObject(Rosetta.call(2794, this), RPlot.class);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::RandomForestRegressor::plot_importance(std::size_t top = 0) const}
+     *
+     * @param top Draw only the {@code top} most important predictors; 0 draws all.
+     * @return The plot.
+     */
+    public RPlot plotImportance(long top) {
+        return Rosetta.asObject(Rosetta.call(2794, this, top), RPlot.class);
     }
 }

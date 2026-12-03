@@ -55,7 +55,7 @@ public class LinalgMatrix extends NativeObject {
     @SuppressWarnings("this-escape")
     public LinalgMatrix(double[] values, long rows, long cols) {
         super(RAW);
-        Rosetta.construct(this, LinalgMatrix.class, false, 1171, values, rows, cols);
+        Rosetta.construct(this, LinalgMatrix.class, false, 1417, values, rows, cols);
     }
 
     /**
@@ -79,7 +79,7 @@ public class LinalgMatrix extends NativeObject {
     @SuppressWarnings("this-escape")
     public LinalgMatrix(double[] values, long rows, long cols, boolean sparse) {
         super(RAW);
-        Rosetta.construct(this, LinalgMatrix.class, false, 1171, values, rows, cols, sparse);
+        Rosetta.construct(this, LinalgMatrix.class, false, 1417, values, rows, cols, sparse);
     }
 
     /**
@@ -90,7 +90,7 @@ public class LinalgMatrix extends NativeObject {
      * @return Number of rows.
      */
     public long rows() {
-        return Rosetta.asLong(Rosetta.call(1161, this));
+        return Rosetta.asLong(Rosetta.call(1407, this));
     }
 
     /**
@@ -101,7 +101,7 @@ public class LinalgMatrix extends NativeObject {
      * @return Number of columns.
      */
     public long cols() {
-        return Rosetta.asLong(Rosetta.call(1162, this));
+        return Rosetta.asLong(Rosetta.call(1408, this));
     }
 
     /**
@@ -112,7 +112,7 @@ public class LinalgMatrix extends NativeObject {
      * @return True for CSR results; inverse actions and solves return dense results.
      */
     public boolean isSparse() {
-        return Rosetta.asBoolean(Rosetta.call(1163, this));
+        return Rosetta.asBoolean(Rosetta.call(1409, this));
     }
 
     /**
@@ -130,7 +130,7 @@ public class LinalgMatrix extends NativeObject {
      * @return Deferred transpose handle.
      */
     public LinalgMatrix transpose() {
-        return Rosetta.asObject(Rosetta.call(1164, this), LinalgMatrix.class);
+        return Rosetta.asObject(Rosetta.call(1410, this), LinalgMatrix.class);
     }
 
     /**
@@ -151,7 +151,7 @@ public class LinalgMatrix extends NativeObject {
      * @throws NativeError.InvalidArgument If inner dimensions differ. (C++ {@code std::invalid_argument})
      */
     public LinalgMatrix multiply(LinalgMatrix other) {
-        return Rosetta.asObject(Rosetta.call(1165, this, other), LinalgMatrix.class);
+        return Rosetta.asObject(Rosetta.call(1411, this, other), LinalgMatrix.class);
     }
 
     /**
@@ -171,7 +171,7 @@ public class LinalgMatrix extends NativeObject {
      * @throws NativeError.InvalidArgument If this matrix is not square. (C++ {@code std::invalid_argument})
      */
     public LinalgMatrix inverseAction() {
-        return Rosetta.asObject(Rosetta.call(1166, this), LinalgMatrix.class);
+        return Rosetta.asObject(Rosetta.call(1412, this), LinalgMatrix.class);
     }
 
     /**
@@ -192,7 +192,7 @@ public class LinalgMatrix extends NativeObject {
      * @throws NativeException For singular or rank-deficient systems. (C++ {@code std::runtime_error})
      */
     public LinalgMatrix solve(LinalgMatrix rhs) {
-        return Rosetta.asObject(Rosetta.call(1167, this, rhs), LinalgMatrix.class);
+        return Rosetta.asObject(Rosetta.call(1413, this, rhs), LinalgMatrix.class);
     }
 
     /**
@@ -213,7 +213,7 @@ public class LinalgMatrix extends NativeObject {
      * @throws NativeException For singular or rank-deficient systems. (C++ {@code std::runtime_error})
      */
     public LinalgMatrix eval() {
-        return Rosetta.asObject(Rosetta.call(1168, this), LinalgMatrix.class);
+        return Rosetta.asObject(Rosetta.call(1414, this), LinalgMatrix.class);
     }
 
     /**
@@ -233,7 +233,7 @@ public class LinalgMatrix extends NativeObject {
      * @throws NativeException For singular or rank-deficient systems. (C++ {@code std::runtime_error})
      */
     public double[] values() {
-        return Rosetta.asDoubles(Rosetta.call(1169, this));
+        return Rosetta.asDoubles(Rosetta.call(1415, this));
     }
 
     /**
@@ -256,6 +256,6 @@ public class LinalgMatrix extends NativeObject {
      * @throws NativeException For singular or rank-deficient systems. (C++ {@code std::runtime_error})
      */
     public String text() {
-        return Rosetta.asString(Rosetta.call(1170, this));
+        return Rosetta.asString(Rosetta.call(1416, this));
     }
 }

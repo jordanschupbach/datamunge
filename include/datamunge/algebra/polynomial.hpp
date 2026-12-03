@@ -1,6 +1,9 @@
 #pragma once
 
+#include <datamunge/algebra/polynomial.h>
 #include <datamunge/algebra/tex.hpp>
+#include <datamunge/base/alloc.h>
+#include <datamunge/base/bridge.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -43,96 +46,77 @@ class Polynomial {
 
     /// @brief Evaluates the polynomial at x via Horner's method.
     [[nodiscard]] double evaluate(double x) const {
-        double result = 0.0;
-        for (auto it = coeffs_.rbegin(); it != coeffs_.rend(); ++it) result = result * x + *it;
-        return result;
+        return datamunge_algebra_polynomial_evaluate(coeffs_.data(), coeffs_.size(), x);
     }
 
     [[nodiscard]] Polynomial derivative() const {
-        if (degree() <= 0) return Polynomial(0.0);
-        std::vector<double> d(coeffs_.size() - 1);
-        for (std::size_t i = 1; i < coeffs_.size(); ++i) d[i - 1] = coeffs_[i] * static_cast<double>(i);
+        std::vector<double> d(std::max<std::size_t>(coeffs_.size() - 1, 1));
+        d.resize(datamunge_algebra_polynomial_derivative(coeffs_.data(), coeffs_.size(), d.data()));
         return Polynomial(std::move(d));
     }
 
     /// @brief The antiderivative with zero constant term (i.e. integral from 0 to x, as a
     ///        polynomial in x).
     [[nodiscard]] Polynomial antiderivative() const {
-        std::vector<double> a(coeffs_.size() + 1, 0.0);
-        for (std::size_t i = 0; i < coeffs_.size(); ++i) a[i + 1] = coeffs_[i] / static_cast<double>(i + 1);
+        std::vector<double> a(coeffs_.size() + 1);
+        a.resize(datamunge_algebra_polynomial_antiderivative(coeffs_.data(), coeffs_.size(), a.data()));
         return Polynomial(std::move(a));
     }
 
     [[nodiscard]] Polynomial add(const Polynomial& other) const {
-        std::vector<double> r(std::max(coeffs_.size(), other.coeffs_.size()), 0.0);
-        for (std::size_t i = 0; i < coeffs_.size(); ++i) r[i] += coeffs_[i];
-        for (std::size_t i = 0; i < other.coeffs_.size(); ++i) r[i] += other.coeffs_[i];
+        std::vector<double> r(std::max(coeffs_.size(), other.coeffs_.size()));
+        r.resize(datamunge_algebra_polynomial_add(coeffs_.data(), coeffs_.size(), other.coeffs_.data(),
+                                                  other.coeffs_.size(), false, r.data()));
         return Polynomial(std::move(r));
     }
 
     [[nodiscard]] Polynomial subtract(const Polynomial& other) const {
-        std::vector<double> r(std::max(coeffs_.size(), other.coeffs_.size()), 0.0);
-        for (std::size_t i = 0; i < coeffs_.size(); ++i) r[i] += coeffs_[i];
-        for (std::size_t i = 0; i < other.coeffs_.size(); ++i) r[i] -= other.coeffs_[i];
+        std::vector<double> r(std::max(coeffs_.size(), other.coeffs_.size()));
+        r.resize(datamunge_algebra_polynomial_add(coeffs_.data(), coeffs_.size(), other.coeffs_.data(),
+                                                  other.coeffs_.size(), true, r.data()));
         return Polynomial(std::move(r));
     }
 
     [[nodiscard]] Polynomial multiply(const Polynomial& other) const {
-        if (is_zero() || other.is_zero()) return Polynomial(0.0);
-        std::vector<double> r(coeffs_.size() + other.coeffs_.size() - 1, 0.0);
-        for (std::size_t i = 0; i < coeffs_.size(); ++i)
-            for (std::size_t j = 0; j < other.coeffs_.size(); ++j) r[i + j] += coeffs_[i] * other.coeffs_[j];
+        std::vector<double> r(coeffs_.size() + other.coeffs_.size() - 1);
+        r.resize(datamunge_algebra_polynomial_multiply(coeffs_.data(), coeffs_.size(), other.coeffs_.data(),
+                                                       other.coeffs_.size(), r.data()));
         return Polynomial(std::move(r));
     }
 
     [[nodiscard]] Polynomial scale(double factor) const {
-        std::vector<double> r = coeffs_;
-        for (auto& c : r) c *= factor;
+        std::vector<double> r(coeffs_.size());
+        r.resize(datamunge_algebra_polynomial_scale(coeffs_.data(), coeffs_.size(), factor, r.data()));
         return Polynomial(std::move(r));
     }
 
-    [[nodiscard]] Polynomial negate() const { return scale(-1.0); }
+    [[nodiscard]] Polynomial negate() const {
+        std::vector<double> r(coeffs_.size());
+        r.resize(datamunge_algebra_polynomial_negate(coeffs_.data(), coeffs_.size(), r.data()));
+        return Polynomial(std::move(r));
+    }
 
     /// @brief Polynomial long division: returns {quotient, remainder} such that
     ///        `*this == quotient.multiply(divisor).add(remainder)` and
     ///        `remainder.degree() < divisor.degree()` (or remainder is zero).
     /// @throws std::invalid_argument if divisor is the zero polynomial.
     [[nodiscard]] std::pair<Polynomial, Polynomial> divmod(const Polynomial& divisor) const {
-        if (divisor.is_zero()) throw std::invalid_argument("division by the zero polynomial");
-        const int dividend_degree = degree();
-        const int divisor_degree = divisor.degree();
-        if (is_zero() || dividend_degree < divisor_degree) return {Polynomial(0.0), *this};
-
-        std::vector<double> remainder = coeffs_;
-        std::vector<double> quotient(static_cast<std::size_t>(dividend_degree - divisor_degree + 1), 0.0);
-        const double lead = divisor.coeffs_.back();
-        for (int k = dividend_degree - divisor_degree; k >= 0; --k) {
-            const double coef = remainder[static_cast<std::size_t>(k + divisor_degree)] / lead;
-            quotient[static_cast<std::size_t>(k)] = coef;
-            for (int j = 0; j <= divisor_degree; ++j) {
-                remainder[static_cast<std::size_t>(k + j)] -= coef * divisor.coeffs_[static_cast<std::size_t>(j)];
-            }
-        }
+        std::vector<double> quotient(coeffs_.size()), remainder(coeffs_.size());
+        std::size_t qn = 0, rn = 0;
+        base::check(datamunge_algebra_polynomial_divmod(coeffs_.data(), coeffs_.size(), divisor.coeffs_.data(),
+                                                        divisor.coeffs_.size(), quotient.data(), &qn,
+                                                        remainder.data(), &rn));
+        quotient.resize(qn);
+        remainder.resize(rn);
         return {Polynomial(std::move(quotient)), Polynomial(std::move(remainder))};
     }
 
     [[nodiscard]] std::string to_string() const {
-        std::ostringstream out;
-        bool first = true;
-        for (int i = degree(); i >= 0; --i) {
-            const double c = coefficient(i);
-            if (c == 0.0 && !(first && i == 0)) continue;
-            if (!first) out << (c < 0 ? " - " : " + ");
-            else if (c < 0) out << "-";
-            const double mag = std::fabs(c);
-            if (i == 0 || mag != 1.0) out << mag;
-            if (i > 0) {
-                out << "x";
-                if (i > 1) out << "^" << i;
-            }
-            first = false;
-        }
-        return out.str();
+        char* text = nullptr;
+        base::check(datamunge_algebra_polynomial_to_string(coeffs_.data(), coeffs_.size(), &text));
+        std::string out(text);
+        datamunge_free(text);
+        return out;
     }
 
 #ifndef SWIG
@@ -171,7 +155,7 @@ class Polynomial {
 
  private:
     void trim() {
-        while (coeffs_.size() > 1 && coeffs_.back() == 0.0) coeffs_.pop_back();
+        coeffs_.resize(datamunge_algebra_polynomial_trim(coeffs_.data(), coeffs_.size()));
     }
 
     std::vector<double> coeffs_;

@@ -61,7 +61,7 @@ pkgs.stdenv.mkDerivation rec {
     {
       "name": "datamunged",
       "description": "D (SWIG) bindings for the datamunge library.",
-      "license": "Unlicense",
+      "license": "MIT",
       "version": "0.0.1",
       "targetType": "library",
       "sourcePaths": ["source"],
@@ -96,7 +96,7 @@ pkgs.stdenv.mkDerivation rec {
 
   meta = with pkgs.lib; {
     description = "D (SWIG) bindings for the datamunge library.";
-    license = licenses.unlicense;
+    license = licenses.mit;
     platforms = platforms.unix;
   };
 }

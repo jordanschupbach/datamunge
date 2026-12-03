@@ -4,7 +4,7 @@
 \alias{definite_integral}
 \title{The definite integral of f (with every other name in f bound as usual by evaluate()) from a to b with respect to var, via adaptive Simpson's rule -- a numeric fallback/ complement to Expr::integrate() for cases outside that method's supported symbolic forms (e.g.}
 \usage{
-definite_integral(f, var, a, b, tolerance = 1.0000000000000001E-9, max_depth = 50)
+definite_integral(f, var, a, b, tolerance = 1e-09, max_depth = 50)
 }
 \arguments{
 \item{f}{\code{Expr}}

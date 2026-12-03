@@ -1,46 +1,53 @@
 /// @file pca.cpp
-/// @brief Checked preprocessing, normalized Gram PCA and direct projection-error diagnostics.
+/// @brief C++ wrapper over the C PCA (datamunge/stats/pca.h); DataFrame schema checks, result
+///        frames and summaries stay C++.
+#include <datamunge/stats/pca.hpp>
+
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/stats/pca.h>
+
+#include "../plot/detail/builder.hpp"
+
 #include <algorithm>
 #include <cmath>
-#include <datamunge/linalg/eigen.hpp>
-#include <datamunge/plot/palette.hpp>
-#include <datamunge/stats/pca.hpp>
+#include <cstdint>
 #include <iomanip>
 #include <iostream>
-#include <limits>
-#include <numeric>
 #include <set>
 #include <sstream>
 #include <stdexcept>
 
 namespace datamunge::stats {
 
-/// @brief Private plotting helpers and checked extended-precision conversions.
+/// @brief Private conversions between DataFrame/DenseMatrix and the C API.
 namespace {
-/// @brief Converts an intermediate to finite double, permitting underflow to zero.
-/// @param value Extended arithmetic result.
-/// @return Finite double result.
-/// @throws std::invalid_argument Nonfinite or unrepresentable result.
-double finite_value(long double value) {
-  const double result = static_cast<double>(value);
-  if (!std::isfinite(result))
-    throw std::invalid_argument("PCA: nonfinite or unrepresentable arithmetic");
-  return result;
+/// @brief Read-only C view of a row-major matrix.
+datamunge_cmat_f64 cview(const linalg::DenseMatrix<double>& m) {
+  return datamunge_cmat_f64{m.data().data(), m.rows(), m.cols(), static_cast<std::ptrdiff_t>(m.cols()), 1};
 }
-
-/// @brief Six plotting colours, recycled in external-group lexical order.
-const std::vector<graphics::RGBA>& kSeriesColors = graphics::class_palette();
-
-/// @brief Copies distinct external group strings in lexical order.
-/// @param labels Borrowed fitted-row labels.
-/// @return Owned sorted unique strings.
-std::vector<std::string> unique_sorted(const std::vector<std::string>& labels) {
-  std::vector<std::string> result(labels.begin(), labels.end());
-  std::sort(result.begin(), result.end());
-  result.erase(std::unique(result.begin(), result.end()), result.end());
-  return result;
+/// @brief Writable C view of a row-major matrix.
+datamunge_mat_f64 view(linalg::DenseMatrix<double>& m) {
+  return datamunge_mat_f64{m.data().data(), m.rows(), m.cols(), static_cast<std::ptrdiff_t>(m.cols()), 1};
 }
-
+/// @brief Copies a rows x cols row-major C array into a matrix.
+linalg::DenseMatrix<double> matrix(const double* data, std::size_t rows, std::size_t cols) {
+  linalg::DenseMatrix<double> m(rows, cols);
+  std::copy(data, data + rows * cols, m.data().begin());
+  return m;
+}
+/// @brief Value and validity arrays of the selected numeric columns.
+struct Columns {
+  std::vector<const double*>       values; ///< One value array per feature.
+  std::vector<const std::uint8_t*> valid;  ///< One validity mask per feature.
+  /// @brief Borrows the columns @p names of @p data (already checked to be numeric).
+  Columns(const dstruct::DataFrame& data, const std::vector<std::string>& names) {
+    for (const auto& col : names) {
+      const auto& c = data.get_column(col);
+      values.push_back(c.values().data());
+      valid.push_back(c.validity().data());
+    }
+  }
+};
 } // namespace
 
 PCA::PCA(
@@ -59,93 +66,35 @@ void PCA::fit(const dstruct::DataFrame& data) {
     if (!seen.insert(col).second || !data.has_column(col) ||
         data.column_type(col) != dstruct::DataFrame::ColumnType::Numeric)
       throw std::invalid_argument("PCA: distinct existing numeric features required");
-  for (std::size_t i = 0; i < data.nrows(); ++i) {
-    bool complete = true;
-    for (const auto& col : feature_columns_)
-      if (data.is_null(col, i)) {
-        complete = false;
-        break;
-      }
-    if (complete)
-      kept_row_indices_.push_back(i);
-  }
-  const auto n = kept_row_indices_.size(), p = feature_columns_.size();
-  if (n < 2)
-    throw std::invalid_argument("PCA: fewer than two complete rows");
-  linalg::DenseMatrix<double> x(n, p);
-  for (std::size_t i = 0; i < n; ++i)
-    for (std::size_t j = 0; j < p; ++j)
-      x(i, j) = finite_value(data.double_at(feature_columns_[j], kept_row_indices_[i]));
-  mean_.assign(p, 0);
-  scale_.assign(p, 1);
-  for (std::size_t j = 0; j < p; ++j) {
-    if (options_.center) {
-      long double sum = 0;
-      for (std::size_t i = 0; i < n; ++i)
-        sum += x(i, j);
-      mean_[j] = finite_value(sum / n);
-    }
-    long double square = 0;
-    for (std::size_t i = 0; i < n; ++i) {
-      x(i, j) = finite_value(static_cast<long double>(x(i, j)) - mean_[j]);
-      square += static_cast<long double>(x(i, j)) * x(i, j);
-    }
-    if (options_.scale) {
-      const auto sd = finite_value(std::sqrt(square / (n - 1)));
-      scale_[j]     = sd > 0 ? sd : 1;
-      for (std::size_t i = 0; i < n; ++i)
-        x(i, j) = finite_value(static_cast<long double>(x(i, j)) / scale_[j]);
-    }
-  }
-  covariance_ = linalg::DenseMatrix<double>(p, p);
-  double norm = 0;
-  for (std::size_t j = 0; j < p; ++j)
-    for (std::size_t k = j; k < p; ++k) {
-      long double sum = 0;
-      for (std::size_t i = 0; i < n; ++i)
-        sum += static_cast<long double>(x(i, j)) * x(i, k);
-      const double value = finite_value(sum / (n - 1));
-      covariance_(j, k) = covariance_(k, j) = value;
-      norm                                  = std::max(norm, std::abs(value));
-    }
-  auto normalized = covariance_;
-  if (norm > 0)
-    for (std::size_t j = 0; j < p; ++j)
-      for (std::size_t k = 0; k < p; ++k)
-        normalized(j, k) /= norm;
-  const auto eig = linalg::jacobi_eigen(normalized);
-  loadings_      = eig.eigenvectors;
-  for (double value : eig.eigenvalues)
-    explained_variance_.push_back(
-        std::max(0., finite_value(static_cast<long double>(value) * norm)));
-  const long double threshold =
-      64.L * std::max(n, p) * std::numeric_limits<double>::epsilon() * explained_variance_[0];
-  for (double value : explained_variance_)
-    if (value > threshold)
-      ++rank_;
-  scores_       = project(x);
+  const Columns columns(data, feature_columns_);
+  const datamunge_stats_PCAOptions o{options_.center, options_.scale};
+  struct Guard {
+    datamunge_stats_PCAResult r{};
+    ~Guard() { datamunge_stats_PCAResult_free(&r); }
+  } g;
+  base::check(datamunge_stats_pca_fit(columns.values.data(), columns.valid.data(), feature_columns_.size(),
+                                      data.nrows(), &o, &g.r));
+  const std::size_t n = g.r.observations, p = g.r.features;
+  kept_row_indices_.assign(g.r.kept_rows, g.r.kept_rows + n);
+  mean_.assign(g.r.means, g.r.means + p);
+  scale_.assign(g.r.scales, g.r.scales + p);
+  explained_variance_.assign(g.r.explained_variance, g.r.explained_variance + p);
+  covariance_ = matrix(g.r.covariance, p, p);
+  loadings_ = matrix(g.r.loadings, p, p);
+  scores_ = matrix(g.r.scores, n, p);
+  rank_ = g.r.rank;
   observations_ = n;
 }
 
 std::vector<double> PCA::explained_variance_ratio() const {
-  long double total = 0;
-  for (double value : explained_variance_)
-    total += value;
   std::vector<double> ratios(explained_variance_.size(), 0.0);
-  if (total <= 0.0)
-    return ratios;
-  for (std::size_t i = 0; i < explained_variance_.size(); ++i)
-    ratios[i] = static_cast<double>(explained_variance_[i] / total);
+  datamunge_stats_pca_variance_ratio(explained_variance_.data(), explained_variance_.size(), ratios.data());
   return ratios;
 }
 
 std::vector<double> PCA::cumulative_explained_variance_ratio() const {
-  auto   ratios  = explained_variance_ratio();
-  double running = 0.0;
-  for (auto& v : ratios) {
-    running += v;
-    v = running;
-  }
+  std::vector<double> ratios(explained_variance_.size(), 0.0);
+  datamunge_stats_pca_cumulative_variance_ratio(explained_variance_.data(), explained_variance_.size(), ratios.data());
   return ratios;
 }
 
@@ -165,25 +114,15 @@ linalg::DenseMatrix<double> PCA::preprocess(const dstruct::DataFrame& data) cons
   for (const auto& col : feature_columns_)
     if (!data.has_column(col) || data.column_type(col) != dstruct::DataFrame::ColumnType::Numeric)
       throw std::invalid_argument("PCA: numeric query features required");
+  const Columns columns(data, feature_columns_);
   linalg::DenseMatrix<double> z(data.nrows(), feature_columns_.size());
-  for (std::size_t i = 0; i < z.rows(); ++i)
-    for (std::size_t j = 0; j < z.cols(); ++j) {
-      if (data.is_null(feature_columns_[j], i))
-        throw std::invalid_argument("PCA: null query feature");
-      const auto value = finite_value(data.double_at(feature_columns_[j], i));
-      z(i, j)          = finite_value((static_cast<long double>(value) - mean_[j]) / scale_[j]);
-    }
+  base::check(datamunge_stats_pca_preprocess(columns.values.data(), columns.valid.data(), feature_columns_.size(),
+                                             data.nrows(), mean_.data(), scale_.data(), z.data().data()));
   return z;
 }
 linalg::DenseMatrix<double> PCA::project(const linalg::DenseMatrix<double>& z) const {
   linalg::DenseMatrix<double> out(z.rows(), num_components());
-  for (std::size_t i = 0; i < z.rows(); ++i)
-    for (std::size_t c = 0; c < num_components(); ++c) {
-      long double sum = 0;
-      for (std::size_t j = 0; j < z.cols(); ++j)
-        sum += static_cast<long double>(z(i, j)) * loadings_(j, c);
-      out(i, c) = finite_value(sum);
-    }
+  base::check(datamunge_stats_pca_project(cview(z), cview(loadings_), view(out)));
   return out;
 }
 linalg::DenseMatrix<double> PCA::transform(const dstruct::DataFrame& newdata) const {
@@ -196,38 +135,18 @@ linalg::DenseMatrix<double> PCA::reconstruct(
     throw std::invalid_argument("PCA: invalid component prefix");
   const auto                  t = transform(newdata);
   linalg::DenseMatrix<double> out(t.rows(), num_components());
-  for (std::size_t i = 0; i < t.rows(); ++i)
-    for (std::size_t j = 0; j < num_components(); ++j) {
-      long double value = 0;
-      for (std::size_t c = 0; c < components; ++c)
-        value += static_cast<long double>(t(i, c)) * loadings_(j, c);
-      out(i, j) = finite_value(mean_[j] + value * scale_[j]);
-    }
+  base::check(datamunge_stats_pca_reconstruct(cview(t), cview(loadings_), mean_.data(), scale_.data(), components,
+                                              view(out)));
   return out;
 }
 dstruct::DataFrame PCA::reconstruction_curve(const dstruct::DataFrame& newdata) const {
-  const auto z = preprocess(newdata);
-  if (z.rows() == 0)
-    throw std::invalid_argument("PCA: reconstruction curve requires query rows");
-  const auto                       t = project(z);
-  linalg::DenseMatrix<long double> approximate(z.rows(), z.cols(), 0);
-  std::vector<double>              prefix, sse, rmse, original;
-  for (std::size_t k = 0; k <= num_components(); ++k) {
-    long double error = 0, raw_error = 0;
-    for (std::size_t i = 0; i < z.rows(); ++i)
-      for (std::size_t j = 0; j < z.cols(); ++j) {
-        if (k)
-          approximate(i, j) += static_cast<long double>(t(i, k - 1)) * loadings_(j, k - 1);
-        const long double d = static_cast<long double>(z(i, j)) - approximate(i, j);
-        error += d * d;
-        raw_error += d * d * scale_[j] * scale_[j];
-      }
-    const long double entries = static_cast<long double>(z.rows()) * z.cols();
-    prefix.push_back(k);
-    sse.push_back(finite_value(error));
-    rmse.push_back(finite_value(std::sqrt(error / entries)));
-    original.push_back(finite_value(std::sqrt(raw_error / entries)));
-  }
+  const auto          z = preprocess(newdata);
+  const std::size_t   count = num_components() + 1;
+  std::vector<double> prefix(count), sse(count), rmse(count), original(count);
+  base::check(datamunge_stats_pca_reconstruction_curve(cview(z), cview(loadings_), scale_.data(), sse.data(),
+                                                       rmse.data(), original.data()));
+  for (std::size_t k = 0; k < count; ++k)
+    prefix[k] = static_cast<double>(k);
   dstruct::DataFrame out;
   out.add_column("components", prefix);
   out.add_column("preprocessed_sse", sse);
@@ -237,13 +156,8 @@ dstruct::DataFrame PCA::reconstruction_curve(const dstruct::DataFrame& newdata) 
 }
 dstruct::DataFrame PCA::spectrum() const {
   const auto share = explained_variance_ratio(), cumulative = cumulative_explained_variance_ratio();
-  std::vector<double> component, tail;
-  long double         remaining = 0;
-  tail.resize(num_components());
-  for (std::size_t c = num_components(); c-- > 0;) {
-    tail[c] = finite_value(remaining * (observations_ - 1));
-    remaining += explained_variance_[c];
-  }
+  std::vector<double> component, tail(num_components());
+  base::check(datamunge_stats_pca_tail_sse(explained_variance_.data(), num_components(), observations_, tail.data()));
   for (std::size_t c = 0; c < num_components(); ++c)
     component.push_back(c + 1);
   dstruct::DataFrame out;
@@ -296,18 +210,10 @@ void PCA::print_summary(std::ostream& os) const {
 
 graphics::RPlot PCA::plot_scores(const std::size_t component_x, const std::size_t component_y)
     const {
-  if (component_x >= num_components() || component_y >= num_components())
-    throw std::out_of_range("PCA::plot_scores component index out of range");
-
-  auto plot = graphics::RPlot::create();
-  plot.points(scores_.col(component_x), scores_.col(component_y), "", kSeriesColors[0]);
-  const auto         ratio = explained_variance_ratio();
-  std::ostringstream x_label, y_label;
-  x_label << "PC" << (component_x + 1) << " (" << std::fixed << std::setprecision(1)
-          << ratio[component_x] * 100.0 << "%)";
-  y_label << "PC" << (component_y + 1) << " (" << std::fixed << std::setprecision(1)
-          << ratio[component_y] * 100.0 << "%)";
-  plot.title("Principal Component Analysis").x_label(x_label.str()).y_label(y_label.str());
+  graphics::RPlot plot;
+  graphics::detail::Builder b(plot);
+  base::check(datamunge_stats_pca_plot_scores(b.c(), cview(scores_), explained_variance_.data(), component_x,
+                                              component_y, nullptr, 0));
   return plot;
 }
 
@@ -315,46 +221,18 @@ graphics::RPlot PCA::plot_scores(
     const std::vector<std::string>& group_labels,
     const std::size_t               component_x,
     const std::size_t               component_y) const {
-  if (component_x >= num_components() || component_y >= num_components())
-    throw std::out_of_range("PCA::plot_scores component index out of range");
-  if (group_labels.size() != observations_)
-    throw std::invalid_argument(
-        "PCA::plot_scores: group_labels must have one entry per fitted observation");
-
-  auto       plot   = graphics::RPlot::create();
-  const auto groups = unique_sorted(group_labels);
-  for (std::size_t g = 0; g < groups.size(); ++g) {
-    std::vector<double> xs, ys;
-    for (std::size_t i = 0; i < observations_; ++i) {
-      if (group_labels[i] != groups[g])
-        continue;
-      xs.push_back(scores_(i, component_x));
-      ys.push_back(scores_(i, component_y));
-    }
-    plot.points(
-        xs, ys, groups[g], graphics::class_color(g));
-  }
-
-  const auto         ratio = explained_variance_ratio();
-  std::ostringstream x_label, y_label;
-  x_label << "PC" << (component_x + 1) << " (" << std::fixed << std::setprecision(1)
-          << ratio[component_x] * 100.0 << "%)";
-  y_label << "PC" << (component_y + 1) << " (" << std::fixed << std::setprecision(1)
-          << ratio[component_y] * 100.0 << "%)";
-  plot.title("Principal Component Analysis").x_label(x_label.str()).y_label(y_label.str());
+  const graphics::detail::TextArray labels(group_labels);
+  graphics::RPlot plot;
+  graphics::detail::Builder b(plot);
+  base::check(datamunge_stats_pca_plot_scores(b.c(), cview(scores_), explained_variance_.data(), component_x,
+                                              component_y, labels.data(), labels.size()));
   return plot;
 }
 
 graphics::RPlot PCA::plot_scree() const {
-  const auto               ratio = explained_variance_ratio();
-  std::vector<double>      percentages;
-  std::vector<std::string> names;
-  for (std::size_t c = 0; c < ratio.size(); ++c) {
-    percentages.push_back(ratio[c] * 100.0);
-    names.push_back("PC" + std::to_string(c + 1));
-  }
-  auto plot = graphics::RPlot::barplot(percentages, names, "", kSeriesColors[0]);
-  plot.title("Scree Plot").x_label("Component").y_label("% Variance Explained");
+  graphics::RPlot plot;
+  graphics::detail::Builder b(plot);
+  base::check(datamunge_stats_pca_plot_scree(b.c(), explained_variance_.data(), explained_variance_.size()));
   return plot;
 }
 

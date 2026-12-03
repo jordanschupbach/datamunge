@@ -11,7 +11,7 @@ classdef Splom < datamunge.NativeObject
   %   - numeric vs numeric above the diagonal: the points with a local linear smooth of the mean and
   %     a 95% prediction band, one per group; point colors follow set_col() or group_by();
   %   - numeric vs numeric below the diagonal: bivariate kernel density contours, one set per group;
-  %   - string vs numeric: one violin per level with the median and interquartile range marked;
+  %   - string vs numeric: one raincloud per level (half violin, box plot, and jittered points);
   %   - string vs string: a mosaic shaded by chi-squared Pearson residuals, with its p-value.
   %
   %   Values are copied at construction, so the frame need not outlive the matrix. Rows with a
@@ -35,7 +35,7 @@ classdef Splom < datamunge.NativeObject
   %     color  Uses one color for all points and clears any grouping.
   %     group_by  Splits every numeric panel by the groups of string column `column` (GGally's `ggpairs(aes(colour = group))`); an empty palette uses the default level palette.
   %     point_colors  Sets one color per data row for the points (recycled); clears group_by().
-  %     level_palette  Sets the fills cycled over categorical levels in violins and stacked bars.
+  %     level_palette  Sets the fills cycled over categorical levels in rainclouds and stacked bars.
   %     marker_size  Sets the point radius in pixels (default 2.5).
   %     diagonal_names  Shows only the variable names on the diagonal, like R's `pairs()`.
   %     diagonal_density  Shows kernel densities, one per group (numeric), or a stacked bar (string) on the diagonal (the default).
@@ -43,7 +43,7 @@ classdef Splom < datamunge.NativeObject
   %     span  Sets the fraction of each group's points used in each local fit of the smooths above the diagonal (R's `loess(span =)`, default 0.75).
   %     prediction_level  Sets the coverage of the prediction bands above the diagonal (default 0.95).
   %     bins  Sets the histogram bin count used by diagonal_histogram() (default 10).
-  %     show_grid  Toggles the light background grid of the scatter and violin panels (default on).
+  %     show_grid  Toggles the light background grid of the scatter and raincloud panels (default on).
   %     variables  Variable names in panel order.
   %     groups  Sorted group labels set by group_by(), in palette order; empty without grouping.
   %     title_text  The figure title set by set_title() or title().
@@ -79,7 +79,7 @@ classdef Splom < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2177, false, varargin{:});
+      __datamunge__(-2, obj, 2582, false, varargin{:});
     end
     function r = set_col (obj, color)
       % set_col  Sets one color for every scatter point; same as color().
@@ -96,7 +96,7 @@ classdef Splom < datamunge.NativeObject
       %     r  datamunge.Splom: This matrix, for chaining.
       %
       %   C++: Splom & datamunge::Splom::set_col(datamunge::graphics::RGB color)
-      r = __datamunge__(2151, obj, color);
+      r = __datamunge__(2556, obj, color);
     end
     function r = set_title (obj, value_)
       % set_title  Same as title(), matching the `set_*` style of dm::Plot.
@@ -113,7 +113,7 @@ classdef Splom < datamunge.NativeObject
       %     r  datamunge.Splom: This matrix, for chaining.
       %
       %   C++: Splom & datamunge::Splom::set_title(const std::string & value)
-      r = __datamunge__(2152, obj, value_);
+      r = __datamunge__(2557, obj, value_);
     end
     function r = title (obj, value_)
       % title  Sets the heading above the grid; "" removes it.
@@ -132,7 +132,7 @@ classdef Splom < datamunge.NativeObject
       %   C++: Splom & datamunge::Splom::title(const std::string & value)
       %
       %   See also: datamunge.set_title()
-      r = __datamunge__(2153, obj, value_);
+      r = __datamunge__(2558, obj, value_);
     end
     function r = size_ (obj, width, height)
       % size_  Sets the figure size in pixels (default 960 by 960); panels share it equally.
@@ -154,7 +154,7 @@ classdef Splom < datamunge.NativeObject
       %     datamunge:invalid_argument  If either dimension is zero. (C++ std::invalid_argument)
       %
       %   C++: Splom & datamunge::Splom::size(std::size_t width, std::size_t height)
-      r = __datamunge__(2154, obj, width, height);
+      r = __datamunge__(2559, obj, width, height);
     end
     function r = color (obj, value_)
       % color  Uses one color for all points and clears any grouping.
@@ -172,7 +172,7 @@ classdef Splom < datamunge.NativeObject
       %   C++: Splom & datamunge::Splom::color(datamunge::graphics::RGB value)
       %
       %   See also: datamunge.RGB)
-      r = __datamunge__(2155, obj, value_);
+      r = __datamunge__(2560, obj, value_);
     end
     function r = group_by (obj, varargin)
       % group_by  Splits every numeric panel by the groups of string column `column` (GGally's `ggpairs(aes(colour = group))`); an empty palette uses the default level palette.
@@ -184,7 +184,7 @@ classdef Splom < datamunge.NativeObject
       %   frame. Groups are its sorted distinct non-missing values, and group k takes
       %   `palette[k % palette.size()]`. Each group gets its own points, diagonal density, smooth
       %   and prediction band, and density contours; rows with a missing group are left out of
-      %   those panels. When the column is also a panel variable its violins, bars, and mosaic axis
+      %   those panels. When the column is also a panel variable its rainclouds, bars, and mosaic axis
       %   share the colors. Pass "" to clear the grouping. Clears point_colors().
       %
       %   Example:
@@ -204,7 +204,7 @@ classdef Splom < datamunge.NativeObject
       %   C++: Splom & datamunge::Splom::group_by(const std::string & column, const std::vector<datamunge::graphics::RGB> & palette = {})
       %
       %   See also: datamunge.groups(), datamunge.set_col()
-      r = __datamunge__(2156, obj, varargin{:});
+      r = __datamunge__(2561, obj, varargin{:});
     end
     function r = point_colors (obj, colors)
       % point_colors  Sets one color per data row for the points (recycled); clears group_by().
@@ -225,10 +225,10 @@ classdef Splom < datamunge.NativeObject
       %     r  datamunge.Splom: This matrix, for chaining.
       %
       %   C++: Splom & datamunge::Splom::point_colors(const std::vector<datamunge::graphics::RGB> & colors)
-      r = __datamunge__(2157, obj, colors);
+      r = __datamunge__(2562, obj, colors);
     end
     function r = level_palette (obj, colors)
-      % level_palette  Sets the fills cycled over categorical levels in violins and stacked bars.
+      % level_palette  Sets the fills cycled over categorical levels in rainclouds and stacked bars.
       %
       %   r = obj.level_palette (colors)
       %
@@ -242,7 +242,7 @@ classdef Splom < datamunge.NativeObject
       %     r  datamunge.Splom: This matrix, for chaining.
       %
       %   C++: Splom & datamunge::Splom::level_palette(const std::vector<datamunge::graphics::RGB> & colors)
-      r = __datamunge__(2158, obj, colors);
+      r = __datamunge__(2563, obj, colors);
     end
     function r = marker_size (obj, value_)
       % marker_size  Sets the point radius in pixels (default 2.5).
@@ -259,7 +259,7 @@ classdef Splom < datamunge.NativeObject
       %     datamunge:invalid_argument  If `value` is not positive. (C++ std::invalid_argument)
       %
       %   C++: Splom & datamunge::Splom::marker_size(double value)
-      r = __datamunge__(2159, obj, value_);
+      r = __datamunge__(2564, obj, value_);
     end
     function r = diagonal_names (obj)
       % diagonal_names  Shows only the variable names on the diagonal, like R's `pairs()`.
@@ -272,7 +272,7 @@ classdef Splom < datamunge.NativeObject
       %   C++: Splom & datamunge::Splom::diagonal_names()
       %
       %   See also: datamunge.diagonal_density(), datamunge.diagonal_histogram()
-      r = __datamunge__(2160, obj);
+      r = __datamunge__(2565, obj);
     end
     function r = diagonal_density (obj)
       % diagonal_density  Shows kernel densities, one per group (numeric), or a stacked bar (string) on the diagonal (the default).
@@ -285,7 +285,7 @@ classdef Splom < datamunge.NativeObject
       %   C++: Splom & datamunge::Splom::diagonal_density()
       %
       %   See also: datamunge.diagonal_histogram(), datamunge.diagonal_names()
-      r = __datamunge__(2161, obj);
+      r = __datamunge__(2566, obj);
     end
     function r = diagonal_histogram (obj)
       % diagonal_histogram  Shows a histogram (numeric) or stacked bar (string) on the diagonal.
@@ -298,7 +298,7 @@ classdef Splom < datamunge.NativeObject
       %   C++: Splom & datamunge::Splom::diagonal_histogram()
       %
       %   See also: datamunge.diagonal_density(), datamunge.bins()
-      r = __datamunge__(2162, obj);
+      r = __datamunge__(2567, obj);
     end
     function r = span (obj, value_)
       % span  Sets the fraction of each group's points used in each local fit of the smooths above the diagonal (R's `loess(span =)`, default 0.75).
@@ -318,7 +318,7 @@ classdef Splom < datamunge.NativeObject
       %     datamunge:invalid_argument  If `value` is not in (0, 1]. (C++ std::invalid_argument)
       %
       %   C++: Splom & datamunge::Splom::span(double value)
-      r = __datamunge__(2163, obj, value_);
+      r = __datamunge__(2568, obj, value_);
     end
     function r = prediction_level (obj, value_)
       % prediction_level  Sets the coverage of the prediction bands above the diagonal (default 0.95).
@@ -337,7 +337,7 @@ classdef Splom < datamunge.NativeObject
       %   C++: Splom & datamunge::Splom::prediction_level(double value)
       %
       %   See also: datamunge.span()
-      r = __datamunge__(2164, obj, value_);
+      r = __datamunge__(2569, obj, value_);
     end
     function r = bins (obj, value_)
       % bins  Sets the histogram bin count used by diagonal_histogram() (default 10).
@@ -354,10 +354,10 @@ classdef Splom < datamunge.NativeObject
       %     datamunge:invalid_argument  If `value` is zero. (C++ std::invalid_argument)
       %
       %   C++: Splom & datamunge::Splom::bins(std::size_t value)
-      r = __datamunge__(2165, obj, value_);
+      r = __datamunge__(2570, obj, value_);
     end
     function r = show_grid (obj, varargin)
-      % show_grid  Toggles the light background grid of the scatter and violin panels (default on).
+      % show_grid  Toggles the light background grid of the scatter and raincloud panels (default on).
       %
       %   r = obj.show_grid ()
       %   r = obj.show_grid (enabled)
@@ -375,7 +375,7 @@ classdef Splom < datamunge.NativeObject
       %     r  datamunge.Splom: This matrix, for chaining.
       %
       %   C++: Splom & datamunge::Splom::show_grid(bool enabled = true)
-      r = __datamunge__(2166, obj, varargin{:});
+      r = __datamunge__(2571, obj, varargin{:});
     end
     function r = variables (obj)
       % variables  Variable names in panel order.
@@ -386,7 +386,7 @@ classdef Splom < datamunge.NativeObject
       %     r  cell array of char: A copy of the selected column names.
       %
       %   C++: std::vector<std::string> datamunge::Splom::variables() const
-      r = __datamunge__(2167, obj);
+      r = __datamunge__(2572, obj);
     end
     function r = groups (obj)
       % groups  Sorted group labels set by group_by(), in palette order; empty without grouping.
@@ -397,7 +397,7 @@ classdef Splom < datamunge.NativeObject
       %     r  cell array of char: A copy of the group labels; also empty after the factor form of set_col().
       %
       %   C++: std::vector<std::string> datamunge::Splom::groups() const
-      r = __datamunge__(2168, obj);
+      r = __datamunge__(2573, obj);
     end
     function r = title_text (obj)
       % title_text  The figure title set by set_title() or title().
@@ -408,7 +408,7 @@ classdef Splom < datamunge.NativeObject
       %     r  char row: The title; empty when unset.
       %
       %   C++: std::string datamunge::Splom::title_text() const
-      r = __datamunge__(2169, obj);
+      r = __datamunge__(2574, obj);
     end
     function r = width (obj)
       % width  Figure width in pixels.
@@ -419,7 +419,7 @@ classdef Splom < datamunge.NativeObject
       %     r  integer: The width (960 by default).
       %
       %   C++: int datamunge::Splom::width() const
-      r = __datamunge__(2170, obj);
+      r = __datamunge__(2575, obj);
     end
     function r = height (obj)
       % height  Figure height in pixels.
@@ -430,7 +430,7 @@ classdef Splom < datamunge.NativeObject
       %     r  integer: The height (960 by default).
       %
       %   C++: int datamunge::Splom::height() const
-      r = __datamunge__(2171, obj);
+      r = __datamunge__(2576, obj);
     end
     function r = panel (obj, row, col)
       % panel  Builds the panel with variable `col` on x and variable `row` on y.
@@ -456,7 +456,7 @@ classdef Splom < datamunge.NativeObject
       %     datamunge:invalid_argument  If the panel has no complete rows to draw. (C++ std::invalid_argument)
       %
       %   C++: datamunge::graphics::RPlot datamunge::Splom::panel(std::size_t row, std::size_t col) const
-      r = __datamunge__(2172, obj, row, col);
+      r = __datamunge__(2577, obj, row, col);
     end
     function r = to_svg (obj)
       % to_svg  Renders the matrix as a standalone SVG document and returns it as a string.
@@ -471,7 +471,7 @@ classdef Splom < datamunge.NativeObject
       %     r  char row: The complete SVG text of the full grid, including the title band.
       %
       %   C++: std::string datamunge::Splom::to_svg() const
-      r = __datamunge__(2173, obj);
+      r = __datamunge__(2578, obj);
     end
     function save (obj, path)
       % save  Writes the matrix to `path`, choosing the format from the extension.
@@ -494,7 +494,7 @@ classdef Splom < datamunge.NativeObject
       %     datamunge:native  If the file cannot be written. (C++ std::runtime_error)
       %
       %   C++: void datamunge::Splom::save(const std::string & path) const
-      __datamunge__(2174, obj, path);
+      __datamunge__(2579, obj, path);
     end
     function save_svg (obj, path)
       % save_svg  Writes to_svg() to `path` regardless of its extension.
@@ -508,7 +508,7 @@ classdef Splom < datamunge.NativeObject
       %     datamunge:native  If the file cannot be opened for writing. (C++ std::runtime_error)
       %
       %   C++: void datamunge::Splom::save_svg(const std::string & path) const
-      __datamunge__(2175, obj, path);
+      __datamunge__(2580, obj, path);
     end
     function show (obj, varargin)
       % show  Opens the matrix in the interactive X11 viewer and blocks until the window closes.
@@ -529,7 +529,7 @@ classdef Splom < datamunge.NativeObject
       %     datamunge:native  If X11 is unavailable or the display cannot be opened. (C++ std::runtime_error)
       %
       %   C++: void datamunge::Splom::show(const std::string & title_hint = "") const
-      __datamunge__(2176, obj, varargin{:});
+      __datamunge__(2581, obj, varargin{:});
     end
   end
 end

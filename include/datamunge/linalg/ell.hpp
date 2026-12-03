@@ -48,6 +48,12 @@ struct SparseELL {
 
     // y = A * x
     void spmv(const std::vector<T>& x, std::vector<T>& y) const {
+        if constexpr (sparse_detail::has_c<T>) {
+            if (y.size() == nrows && &x != &y && &values != &y) {
+                sparse_detail::spmv(c_view(), x.data(), y.data());
+                return;
+            }
+        }
         std::fill(y.begin(), y.end(), T{0});
         for (std::size_t i = 0; i < nrows; ++i) {
             const std::size_t base = i * max_nnz_per_row;
@@ -64,6 +70,11 @@ struct SparseELL {
         spmv(x, y);
         return y;
     }
+    /// @brief C view (double and float only).
+    /// @return The view; valid while the vectors are unchanged.
+    auto c_view() const {
+        return typename sparse_detail::views<T>::ell{nrows, ncols, max_nnz_per_row, col_idx.data(), values.data()};
+    }
 };
 
 // ============================================================
@@ -75,7 +86,19 @@ template <typename T>
 SparseELL<T> to_ell(const SparseCOO<T>& coo) {
     assert(coo.is_compressed() && "to_ell: call compress() first");
     const std::size_t rows = coo.rows();
-
+    if constexpr (sparse_detail::has_c<T>) {
+        std::size_t width = 0;
+        base::check(datamunge_linalg_ell_width_from_coo(coo.row_indices().data(), coo.nnz(), rows, &width));
+        SparseELL<T> out;
+        out.nrows           = rows;
+        out.ncols           = coo.cols();
+        out.max_nnz_per_row = width;
+        out.nnz_            = coo.nnz();
+        out.col_idx.resize(rows * width);
+        out.values.resize(rows * width);
+        base::check(sparse_detail::to_ell(coo.c_view(), width, out.col_idx.data(), out.values.data()));
+        return out;
+    }
     std::vector<std::size_t> row_counts(rows, 0);
     for (auto r : coo.row_indices()) ++row_counts[r];
     const std::size_t max_per_row =
@@ -104,6 +127,17 @@ SparseELL<T> to_ell(const SparseCOO<T>& coo) {
 template <typename T>
 SparseCOO<T> to_coo(const SparseELL<T>& ell) {
     SparseCOO<T> out(ell.nrows, ell.ncols, ell.nnz());
+    if constexpr (sparse_detail::has_c<T>) {
+        const std::size_t room = ell.nnz_padded();
+        std::vector<std::size_t> r(room), c(room);
+        std::vector<T> v(room);
+        std::size_t used = 0;
+        sparse_detail::to_coo(ell.c_view(), r.data(), c.data(), v.data(), &used);
+        r.resize(used); c.resize(used); v.resize(used);
+        out.set_batch(r, c, v);
+        out.compress();
+        return out;
+    }
     for (std::size_t i = 0; i < ell.nrows; ++i) {
         const std::size_t base = i * ell.max_nnz_per_row;
         for (std::size_t p = 0; p < ell.max_nnz_per_row; ++p) {

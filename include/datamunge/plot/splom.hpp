@@ -277,7 +277,7 @@ namespace datamunge {
 /// @brief R's `pairs(df, col = df$group)` as one call: builds the pairs plot over the columns of
 ///        @p data (or the named @p columns), opens it in the interactive viewer, and returns it so
 ///        it can also be saved. Pass a string column as @p group_by to split every panel by group.
-///        Showing requires X11 support; see graphics::Splom for a non-interactive API.
+///        Showing needs libX11 at run time and a display; see graphics::Splom for a non-interactive API.
 /// @throws std::invalid_argument For missing columns or fewer than two variables;
 ///         std::runtime_error if the viewer cannot be opened.
 graphics::Splom splom(const dstruct::DataFrame& data,

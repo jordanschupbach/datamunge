@@ -31,6 +31,8 @@ classdef Lasso < datamunge.NativeObject
   %     plot_cv_curve  C++ datamunge::Lasso::plot_cv_curve.
   %     plot_predicted_vs_actual  C++ datamunge::Lasso::plot_predicted_vs_actual.
   %     plot_residuals_vs_fitted  C++ datamunge::Lasso::plot_residuals_vs_fitted.
+  %     plot_residuals  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  %     plot_diagnostics  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
   %
   %   C++: class datamunge::Lasso
   methods
@@ -58,7 +60,7 @@ classdef Lasso < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2447, false, varargin{:});
+      __datamunge__(-2, obj, 2870, false, varargin{:});
     end
     function r = formula_text (obj)
       % formula_text  C++ datamunge::Lasso::formula_text.
@@ -69,7 +71,7 @@ classdef Lasso < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::Lasso::formula_text() const
-      r = __datamunge__(2425, obj);
+      r = __datamunge__(2846, obj);
     end
     function r = has_intercept (obj)
       % has_intercept  C++ datamunge::Lasso::has_intercept.
@@ -80,7 +82,7 @@ classdef Lasso < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::Lasso::has_intercept() const
-      r = __datamunge__(2426, obj);
+      r = __datamunge__(2847, obj);
     end
     function r = predictor_names (obj)
       % predictor_names  C++ datamunge::Lasso::predictor_names.
@@ -91,7 +93,7 @@ classdef Lasso < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::Lasso::predictor_names() const
-      r = __datamunge__(2427, obj);
+      r = __datamunge__(2848, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::Lasso::observations.
@@ -102,7 +104,7 @@ classdef Lasso < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::Lasso::observations() const
-      r = __datamunge__(2428, obj);
+      r = __datamunge__(2849, obj);
     end
     function r = lambda (obj)
       % lambda  C++ datamunge::Lasso::lambda.
@@ -113,7 +115,7 @@ classdef Lasso < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::Lasso::lambda() const
-      r = __datamunge__(2429, obj);
+      r = __datamunge__(2850, obj);
     end
     function r = lambda_was_selected (obj)
       % lambda_was_selected  C++ datamunge::Lasso::lambda_was_selected.
@@ -124,7 +126,7 @@ classdef Lasso < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::Lasso::lambda_was_selected() const
-      r = __datamunge__(2430, obj);
+      r = __datamunge__(2851, obj);
     end
     function r = lambda_path (obj)
       % lambda_path  C++ datamunge::Lasso::lambda_path.
@@ -135,7 +137,7 @@ classdef Lasso < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::Lasso::lambda_path() const
-      r = __datamunge__(2431, obj);
+      r = __datamunge__(2852, obj);
     end
     function r = cv_mean_squared_error (obj)
       % cv_mean_squared_error  C++ datamunge::Lasso::cv_mean_squared_error.
@@ -146,7 +148,7 @@ classdef Lasso < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::Lasso::cv_mean_squared_error() const
-      r = __datamunge__(2432, obj);
+      r = __datamunge__(2853, obj);
     end
     function r = coefficients (obj)
       % coefficients  C++ datamunge::Lasso::coefficients.
@@ -157,7 +159,7 @@ classdef Lasso < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::Lasso::coefficients() const
-      r = __datamunge__(2433, obj);
+      r = __datamunge__(2854, obj);
     end
     function r = intercept (obj)
       % intercept  C++ datamunge::Lasso::intercept.
@@ -168,7 +170,7 @@ classdef Lasso < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::Lasso::intercept() const
-      r = __datamunge__(2434, obj);
+      r = __datamunge__(2855, obj);
     end
     function r = non_zero_coefficients (obj)
       % non_zero_coefficients  C++ datamunge::Lasso::non_zero_coefficients.
@@ -179,7 +181,7 @@ classdef Lasso < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::Lasso::non_zero_coefficients() const
-      r = __datamunge__(2435, obj);
+      r = __datamunge__(2856, obj);
     end
     function r = fitted_values (obj)
       % fitted_values  C++ datamunge::Lasso::fitted_values.
@@ -190,7 +192,7 @@ classdef Lasso < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::Lasso::fitted_values() const
-      r = __datamunge__(2436, obj);
+      r = __datamunge__(2857, obj);
     end
     function r = residuals (obj)
       % residuals  C++ datamunge::Lasso::residuals.
@@ -201,7 +203,7 @@ classdef Lasso < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::Lasso::residuals() const
-      r = __datamunge__(2437, obj);
+      r = __datamunge__(2858, obj);
     end
     function r = r_squared (obj)
       % r_squared  C++ datamunge::Lasso::r_squared.
@@ -212,7 +214,7 @@ classdef Lasso < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::Lasso::r_squared() const
-      r = __datamunge__(2438, obj);
+      r = __datamunge__(2859, obj);
     end
     function r = rmse (obj)
       % rmse  C++ datamunge::Lasso::rmse.
@@ -223,7 +225,7 @@ classdef Lasso < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::Lasso::rmse() const
-      r = __datamunge__(2439, obj);
+      r = __datamunge__(2860, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::Lasso::summary.
@@ -234,7 +236,7 @@ classdef Lasso < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::Lasso::summary() const
-      r = __datamunge__(2440, obj);
+      r = __datamunge__(2861, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::Lasso::print_summary.
@@ -242,7 +244,7 @@ classdef Lasso < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::Lasso::print_summary() const
-      __datamunge__(2441, obj);
+      __datamunge__(2862, obj);
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::Lasso::predict.
@@ -256,7 +258,7 @@ classdef Lasso < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::Lasso::predict(const DataFrame & newdata) const
-      r = __datamunge__(2442, obj, newdata);
+      r = __datamunge__(2863, obj, newdata);
     end
     function r = plot_coefficient_path (obj)
       % plot_coefficient_path  C++ datamunge::Lasso::plot_coefficient_path.
@@ -267,7 +269,7 @@ classdef Lasso < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::Lasso::plot_coefficient_path() const
-      r = __datamunge__(2443, obj);
+      r = __datamunge__(2864, obj);
     end
     function r = plot_cv_curve (obj)
       % plot_cv_curve  C++ datamunge::Lasso::plot_cv_curve.
@@ -278,7 +280,7 @@ classdef Lasso < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::Lasso::plot_cv_curve() const
-      r = __datamunge__(2444, obj);
+      r = __datamunge__(2865, obj);
     end
     function r = plot_predicted_vs_actual (obj)
       % plot_predicted_vs_actual  C++ datamunge::Lasso::plot_predicted_vs_actual.
@@ -289,7 +291,7 @@ classdef Lasso < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::Lasso::plot_predicted_vs_actual() const
-      r = __datamunge__(2445, obj);
+      r = __datamunge__(2866, obj);
     end
     function r = plot_residuals_vs_fitted (obj)
       % plot_residuals_vs_fitted  C++ datamunge::Lasso::plot_residuals_vs_fitted.
@@ -300,7 +302,29 @@ classdef Lasso < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::Lasso::plot_residuals_vs_fitted() const
-      r = __datamunge__(2446, obj);
+      r = __datamunge__(2867, obj);
+    end
+    function r = plot_residuals (obj)
+      % plot_residuals  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+      %
+      %   r = obj.plot_residuals ()
+      %
+      %   Output:
+      %     r  datamunge.RPlot: The plot.
+      %
+      %   C++: datamunge::graphics::RPlot datamunge::Lasso::plot_residuals() const
+      r = __datamunge__(2868, obj);
+    end
+    function r = plot_diagnostics (obj)
+      % plot_diagnostics  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+      %
+      %   r = obj.plot_diagnostics ()
+      %
+      %   Output:
+      %     r  datamunge.RLayout: The layout of the standard figures.
+      %
+      %   C++: datamunge::graphics::RLayout datamunge::Lasso::plot_diagnostics() const
+      r = __datamunge__(2869, obj);
     end
   end
 end

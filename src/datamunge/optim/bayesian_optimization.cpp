@@ -1,90 +1,124 @@
 /// @file bayesian_optimization.cpp
-/// @brief The BayesianOptimization loop: random initial design, surrogate refits, random
-///        candidates polished by compass search on the acquisition surface.
+/// @brief BayesianOptimization wrapper over the C implementation (bayesian_optimization.h).
+#include <datamunge/optim/bayesian_optimization.h>
 
 #include <datamunge/optim/bayesian_optimization.hpp>
-
-#include <algorithm>
-#include <random>
-#include <stdexcept>
+#include <datamunge/optim/detail/function_bridge.hpp>
 
 namespace datamunge::optim {
+/// @brief Surrogate adapter for the C loop.
+namespace {
 
-BayesianOptimization::BayesianOptimization(BayesianOptimizationOptions options) : options_(options) {}
+/// @brief Exposes a BayesianSurrogate as C callbacks, mirroring the observation history.
+class SurrogateBridge {
+ public:
+  /// @brief Borrows @p surrogate for one run.
+  explicit SurrogateBridge(BayesianSurrogate& surrogate) : surrogate_(surrogate) {}
+  /// @brief The C callback table.
+  datamunge_optim_BayesianSurrogate table() noexcept { return {this, &fit, &acquisition}; }
 
-BayesianOptimizationResult BayesianOptimization::run(ArbitraryFunction& function, const std::vector<double>& lower,
-                                                     const std::vector<double>& upper,
-                                                     BayesianSurrogate& surrogate) const {
-    const std::size_t d = lower.size();
-    if (d == 0 || upper.size() != d) throw std::invalid_argument("BayesianOptimization: bounds must be non-empty and match");
-    for (std::size_t j = 0; j < d; ++j)
-        if (!(lower[j] < upper[j])) throw std::invalid_argument("BayesianOptimization: invalid bounds");
+ private:
+  static datamunge_status fit(
+      void*         self,
+      const double* points,
+      std::size_t   count,
+      std::size_t   dimension,
+      const double* values) {
+    auto& b = *static_cast<SurrogateBridge*>(self);
+    return base::guard([&] {
+      // The C loop only appends observations: extend the mirrored history.
+      if (b.points_.size() > count)
+        b.points_.clear();
+      for (std::size_t i = b.points_.size(); i < count; ++i)
+        b.points_.emplace_back(points + i * dimension, points + (i + 1) * dimension);
+      b.values_.assign(values, values + count);
+      b.surrogate_.fit(b.points_, b.values_);
+    });
+  }
+  static datamunge_status acquisition(
+      void*         self,
+      const double* point,
+      std::size_t   dimension,
+      double        incumbent,
+      double*       value) {
+    auto& b = *static_cast<SurrogateBridge*>(self);
+    return base::guard([&] {
+      b.point_.assign(point, point + dimension);
+      *value = b.surrogate_.acquisition(b.point_, incumbent);
+    });
+  }
 
-    std::mt19937_64                        rng(options_.seed);
-    std::uniform_real_distribution<double> unit(0.0, 1.0);
-    auto draw = [&] {
-        std::vector<double> q(d);
-        for (std::size_t j = 0; j < d; ++j) q[j] = lower[j] + unit(rng) * (upper[j] - lower[j]);
-        return q;
-    };
+  BayesianSurrogate&               surrogate_; ///< Borrowed model.
+  std::vector<std::vector<double>> points_;    ///< Observed points so far.
+  std::vector<double>              values_;    ///< Observed values so far.
+  std::vector<double>              point_;     ///< Candidate passed to acquisition().
+};
 
-    BayesianOptimizationResult r;
-    auto record = [&](std::vector<double> q) {
-        const double v = function.evaluate(q);
-        r.points.push_back(std::move(q));
-        r.values.push_back(v);
-        r.best_values.push_back(r.best_values.empty() ? v : std::min(r.best_values.back(), v));
-    };
-    for (std::size_t i = 0; i < std::max<std::size_t>(1, options_.initial_samples); ++i) record(draw());
-
-    for (std::size_t it = 0; it < options_.max_iterations; ++it) {
-        surrogate.fit(r.points, r.values);
-        const double        incumbent = r.best_values.back();
-        std::vector<double> best_q;
-        double              best_score = 0.0;
-        for (std::size_t k = 0; k < std::max<std::size_t>(1, options_.candidates); ++k) {
-            auto         q = draw();
-            const double a = surrogate.acquisition(q, incumbent);
-            if (best_q.empty() || a > best_score) best_score = a, best_q = std::move(q);
-        }
-        // Compass search on the acquisition, starting from the best candidate.
-        std::vector<double> step(d);
-        for (std::size_t j = 0; j < d; ++j) step[j] = 0.1 * (upper[j] - lower[j]);
-        for (std::size_t h = 0; h < options_.refine_iterations; ++h) {
-            bool moved = true;
-            while (moved) {
-                moved = false;
-                for (std::size_t j = 0; j < d && !moved; ++j)
-                    for (const double sign : {1.0, -1.0}) {
-                        auto q = best_q;
-                        q[j]   = std::clamp(q[j] + sign * step[j], lower[j], upper[j]);
-                        if (q[j] == best_q[j]) continue;
-                        const double a = surrogate.acquisition(q, incumbent);
-                        if (a > best_score) {
-                            best_score = a, best_q = std::move(q), moved = true;
-                            break;
-                        }
-                    }
-            }
-            for (double& s : step) s *= 0.5;
-        }
-        r.acquisition_values.push_back(best_score);
-        record(std::move(best_q));
-    }
-    const auto i = static_cast<std::size_t>(std::min_element(r.values.begin(), r.values.end()) - r.values.begin());
-    r.best_point = r.points[i];
-    r.best_value = r.values[i];
-    return r;
+/// @brief C settings from the C++ ones.
+datamunge_optim_BayesianOptimizationOptions c_options(
+    const BayesianOptimizationOptions& o) noexcept {
+  return {o.initial_samples, o.max_iterations, o.seed, o.candidates, o.refine_iterations};
 }
 
-double BayesianOptimization::optimize(ArbitraryFunction& function, std::vector<double>& coordinates,
-                                      const std::vector<double>& lower, const std::vector<double>& upper,
-                                      BayesianSurrogate& surrogate) const {
-    if (lower.size() != coordinates.size())
-        throw std::invalid_argument("BayesianOptimization: bounds must match coordinates");
-    auto r      = run(function, lower, upper, surrogate);
-    coordinates = std::move(r.best_point);
-    return r.best_value;
+} // namespace
+
+BayesianOptimization::BayesianOptimization(BayesianOptimizationOptions options)
+    : options_(options) {}
+
+BayesianOptimizationResult BayesianOptimization::run(
+    ArbitraryFunction&         function,
+    const std::vector<double>& lower,
+    const std::vector<double>& upper,
+    BayesianSurrogate&         surrogate) const {
+  const auto                                 options = c_options(options_);
+  detail::FunctionBridge                     bridge;
+  const auto                                 table = bridge.arbitrary(function);
+  SurrogateBridge                            model(surrogate);
+  const auto                                 model_table = model.table();
+  datamunge_optim_BayesianOptimizationResult c{};
+  base::check(datamunge_optim_BayesianOptimization_run(
+      &options, &table, lower.data(), lower.size(), upper.data(), upper.size(), &model_table, &c));
+  struct Release {
+    datamunge_optim_BayesianOptimizationResult* r;
+    ~Release() { datamunge_optim_BayesianOptimizationResult_free(r); }
+  } release{&c};
+  const std::size_t          d = c.dimension;
+  BayesianOptimizationResult r;
+  r.best_point.assign(c.best_point, c.best_point + d);
+  r.best_value = c.best_value;
+  r.points.reserve(c.count);
+  for (std::size_t i = 0; i < c.count; ++i)
+    r.points.emplace_back(c.points + i * d, c.points + (i + 1) * d);
+  r.values.assign(c.values, c.values + c.count);
+  r.best_values.assign(c.best_values, c.best_values + c.count);
+  r.acquisition_values.assign(c.acquisition_values, c.acquisition_values + c.acquisition_count);
+  return r;
+}
+
+double BayesianOptimization::optimize(
+    ArbitraryFunction&         function,
+    std::vector<double>&       coordinates,
+    const std::vector<double>& lower,
+    const std::vector<double>& upper,
+    BayesianSurrogate&         surrogate) const {
+  const auto             options = c_options(options_);
+  detail::FunctionBridge bridge;
+  const auto             table = bridge.arbitrary(function);
+  SurrogateBridge        model(surrogate);
+  const auto             model_table = model.table();
+  double                 value       = 0.0;
+  base::check(datamunge_optim_BayesianOptimization_optimize(
+      &options,
+      &table,
+      coordinates.data(),
+      coordinates.size(),
+      lower.data(),
+      lower.size(),
+      upper.data(),
+      upper.size(),
+      &model_table,
+      &value));
+  return value;
 }
 
 } // namespace datamunge::optim

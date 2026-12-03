@@ -25,7 +25,7 @@ public class ImportanceSamplingResult extends NativeObject {
     @SuppressWarnings("this-escape")
     public ImportanceSamplingResult() {
         super(RAW);
-        Rosetta.construct(this, ImportanceSamplingResult.class, false, 437);
+        Rosetta.construct(this, ImportanceSamplingResult.class, false, 742);
     }
 
     /**
@@ -34,7 +34,7 @@ public class ImportanceSamplingResult extends NativeObject {
      * @return the value of the C++ field {@code samples}
      */
     public List<double[]> getSamples() {
-        return Rosetta.asList(Rosetta.call(429, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+        return Rosetta.asList(Rosetta.call(734, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
     }
 
     /**
@@ -43,7 +43,7 @@ public class ImportanceSamplingResult extends NativeObject {
      * @param value the new value
      */
     public void setSamples(List<double[]> value) {
-        Rosetta.call(430, this, value);
+        Rosetta.call(735, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class ImportanceSamplingResult extends NativeObject {
      * @return the value of the C++ field {@code normalized_weights}
      */
     public double[] getNormalizedWeights() {
-        return Rosetta.asDoubles(Rosetta.call(431, this));
+        return Rosetta.asDoubles(Rosetta.call(736, this));
     }
 
     /**
@@ -61,7 +61,7 @@ public class ImportanceSamplingResult extends NativeObject {
      * @param value the new value
      */
     public void setNormalizedWeights(double[] value) {
-        Rosetta.call(432, this, value);
+        Rosetta.call(737, this, value);
     }
 
     /**
@@ -72,7 +72,7 @@ public class ImportanceSamplingResult extends NativeObject {
      * @return the value of the C++ field {@code effective_sample_size}
      */
     public double getEffectiveSampleSize() {
-        return Rosetta.asDouble(Rosetta.call(433, this));
+        return Rosetta.asDouble(Rosetta.call(738, this));
     }
 
     /**
@@ -83,7 +83,7 @@ public class ImportanceSamplingResult extends NativeObject {
      * @param value the new value
      */
     public void setEffectiveSampleSize(double value) {
-        Rosetta.call(434, this, value);
+        Rosetta.call(739, this, value);
     }
 
     /**
@@ -94,7 +94,7 @@ public class ImportanceSamplingResult extends NativeObject {
      * @return the value of the C++ field {@code log_evidence}
      */
     public double getLogEvidence() {
-        return Rosetta.asDouble(Rosetta.call(435, this));
+        return Rosetta.asDouble(Rosetta.call(740, this));
     }
 
     /**
@@ -105,6 +105,6 @@ public class ImportanceSamplingResult extends NativeObject {
      * @param value the new value
      */
     public void setLogEvidence(double value) {
-        Rosetta.call(436, this, value);
+        Rosetta.call(741, this, value);
     }
 }

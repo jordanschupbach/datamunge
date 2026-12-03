@@ -8,7 +8,7 @@ SWIG-friendly facade for datamunge::stats::XGBoostRegressor — regularized, sec
 }
 \section{Constructor}{
 
-\code{XGBoostRegressor$new(data, formula, n_trees = 100, learning_rate = 0.29999999999999999, max_depth = 6, lambda = 1.0, alpha = 0.0, gamma = 0.0, min_child_weight = 1.0, min_samples_leaf = 1, subsample = 1.0, colsample_bytree = 1.0, seed = 42)}
+\code{XGBoostRegressor$new(data, formula, n_trees = 100, learning_rate = 0.3, max_depth = 6, lambda = 1.0, alpha = 0.0, gamma = 0.0, min_child_weight = 1.0, min_samples_leaf = 1, subsample = 1.0, colsample_bytree = 1.0, seed = 42)}
 \itemize{
 \item \code{data} (\code{DataFrame})
 \item \code{formula} (\code{character})
@@ -43,6 +43,25 @@ SWIG-friendly facade for datamunge::stats::XGBoostRegressor — regularized, sec
 \item \verb{$plot_predicted_vs_actual()} -> \code{RPlot}
 \item \verb{$plot_residuals_vs_fitted()} -> \code{RPlot}
 \item \verb{$plot_training_deviance()} -> \code{RPlot}
+\item \verb{$plot_residuals()} -> \code{RPlot}
+
+The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+\itemize{
+\item Returns: The plot.
+}
+\item \verb{$plot_diagnostics()} -> \code{RLayout}
+
+The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+\itemize{
+\item Returns: The layout of the standard figures.
+}
+\item \verb{$plot_importance(top = 0)} -> \code{RPlot}
+
+Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+\itemize{
+\item \code{top}: Draw only the \code{top} most important predictors; 0 draws all.
+\item Returns: The plot.
+}
 }
 }
 

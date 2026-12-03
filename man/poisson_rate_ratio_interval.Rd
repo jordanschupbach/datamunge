@@ -4,7 +4,8 @@
 \alias{poisson_rate_ratio_interval}
 \title{Computes an exact conditional interval for a ratio of two independent Poisson rates.}
 \usage{
-poisson_rate_ratio_interval(events1, exposure1, events2, exposure2, confidence_level = 0.94999999999999996)
+poisson_rate_ratio_interval(events1, exposure1, events2, exposure2,
+  confidence_level = 0.95)
 }
 \arguments{
 \item{events1}{\code{integer}. Number of events from the first exposure.}

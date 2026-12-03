@@ -54,7 +54,7 @@ classdef Expr < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 264, false, varargin{:});
+      __datamunge__(-2, obj, 285, false, varargin{:});
     end
     function r = add (obj, other)
       % add  C++ datamunge::algebra::Expr::add.
@@ -68,7 +68,7 @@ classdef Expr < datamunge.NativeObject
       %     r  datamunge.Expr
       %
       %   C++: Expr datamunge::algebra::Expr::add(const Expr & other) const
-      r = __datamunge__(248, obj, other);
+      r = __datamunge__(269, obj, other);
     end
     function r = subtract (obj, other)
       % subtract  C++ datamunge::algebra::Expr::subtract.
@@ -82,7 +82,7 @@ classdef Expr < datamunge.NativeObject
       %     r  datamunge.Expr
       %
       %   C++: Expr datamunge::algebra::Expr::subtract(const Expr & other) const
-      r = __datamunge__(249, obj, other);
+      r = __datamunge__(270, obj, other);
     end
     function r = multiply (obj, other)
       % multiply  C++ datamunge::algebra::Expr::multiply.
@@ -96,7 +96,7 @@ classdef Expr < datamunge.NativeObject
       %     r  datamunge.Expr
       %
       %   C++: Expr datamunge::algebra::Expr::multiply(const Expr & other) const
-      r = __datamunge__(250, obj, other);
+      r = __datamunge__(271, obj, other);
     end
     function r = divide (obj, other)
       % divide  C++ datamunge::algebra::Expr::divide.
@@ -110,7 +110,7 @@ classdef Expr < datamunge.NativeObject
       %     r  datamunge.Expr
       %
       %   C++: Expr datamunge::algebra::Expr::divide(const Expr & other) const
-      r = __datamunge__(251, obj, other);
+      r = __datamunge__(272, obj, other);
     end
     function r = power_ (obj, exponent)
       % power_  C++ datamunge::algebra::Expr::power.
@@ -124,7 +124,7 @@ classdef Expr < datamunge.NativeObject
       %     r  datamunge.Expr
       %
       %   C++: Expr datamunge::algebra::Expr::power(const Expr & exponent) const
-      r = __datamunge__(252, obj, exponent);
+      r = __datamunge__(273, obj, exponent);
     end
     function r = negate (obj)
       % negate  C++ datamunge::algebra::Expr::negate.
@@ -135,7 +135,7 @@ classdef Expr < datamunge.NativeObject
       %     r  datamunge.Expr
       %
       %   C++: Expr datamunge::algebra::Expr::negate() const
-      r = __datamunge__(253, obj);
+      r = __datamunge__(274, obj);
     end
     function r = sin (obj)
       % sin  C++ datamunge::algebra::Expr::sin.
@@ -146,7 +146,7 @@ classdef Expr < datamunge.NativeObject
       %     r  datamunge.Expr
       %
       %   C++: Expr datamunge::algebra::Expr::sin() const
-      r = __datamunge__(254, obj);
+      r = __datamunge__(275, obj);
     end
     function r = cos (obj)
       % cos  C++ datamunge::algebra::Expr::cos.
@@ -157,7 +157,7 @@ classdef Expr < datamunge.NativeObject
       %     r  datamunge.Expr
       %
       %   C++: Expr datamunge::algebra::Expr::cos() const
-      r = __datamunge__(255, obj);
+      r = __datamunge__(276, obj);
     end
     function r = exp (obj)
       % exp  C++ datamunge::algebra::Expr::exp.
@@ -168,7 +168,7 @@ classdef Expr < datamunge.NativeObject
       %     r  datamunge.Expr
       %
       %   C++: Expr datamunge::algebra::Expr::exp() const
-      r = __datamunge__(256, obj);
+      r = __datamunge__(277, obj);
     end
     function r = log (obj)
       % log  C++ datamunge::algebra::Expr::log.
@@ -179,7 +179,7 @@ classdef Expr < datamunge.NativeObject
       %     r  datamunge.Expr
       %
       %   C++: Expr datamunge::algebra::Expr::log() const
-      r = __datamunge__(257, obj);
+      r = __datamunge__(278, obj);
     end
     function r = differentiate (obj, var)
       % differentiate  The symbolic derivative with respect to `var` (any other variable name is treated as a constant).
@@ -196,7 +196,7 @@ classdef Expr < datamunge.NativeObject
       %     datamunge:invalid_argument  if the expression contains `base ^ exponent` where `exponent` is not a constant (only the constant-exponent power rule is supported). (C++ std::invalid_argument)
       %
       %   C++: Expr datamunge::algebra::Expr::differentiate(const std::string & var) const
-      r = __datamunge__(258, obj, var);
+      r = __datamunge__(279, obj, var);
     end
     function r = integrate (obj, var)
       % integrate  The symbolic antiderivative with respect to `var` (any other variable name is treated as a constant, matching differentiate()). Supports: the sum/difference and constant-multiple rules; the power rule x^c (any real c != -1) and its log special case (c == -1); sin/cos/exp/log of any expression that is affine (a*var + b) in var, via the standard substitution result for each; a constant divided by an affine expression (reduces to the log rule); and, for a product of two var-dependent factors, generic tabular integration by parts -- reusing differentiate() to peel one factor down to the constant 0 across at most 15 repeated derivatives (terminates for any genuine polynomial factor), paired with repeated antiderivatives of the other factor. Not a full computer-algebra integrator: general rational functions (a non-constant denominator that isn't affine), a variable exponent, and products/quotients outside the forms above (e.g. sin(x)*cos(x), which never reduces to zero under repeated differentiation) are not attempted.
@@ -213,7 +213,7 @@ classdef Expr < datamunge.NativeObject
       %     datamunge:invalid_argument  when no rule above applies. (C++ std::invalid_argument)
       %
       %   C++: Expr datamunge::algebra::Expr::integrate(const std::string & var) const
-      r = __datamunge__(259, obj, var);
+      r = __datamunge__(280, obj, var);
     end
     function r = simplify (obj)
       % simplify  Basic algebraic simplification: constant folding, plus identities like x+0, x*1, x*0, x/1, x^0, x^1. Not a full computer-algebra simplifier (no factoring, collecting like terms, or trig identities).
@@ -224,7 +224,7 @@ classdef Expr < datamunge.NativeObject
       %     r  datamunge.Expr
       %
       %   C++: Expr datamunge::algebra::Expr::simplify() const
-      r = __datamunge__(260, obj);
+      r = __datamunge__(281, obj);
     end
     function r = evaluate (obj, names, values)
       % evaluate  Evaluates the expression, binding each entry of `names` to the corresponding entry of `values` (parallel arrays, must be the same length).
@@ -242,7 +242,7 @@ classdef Expr < datamunge.NativeObject
       %     datamunge:invalid_argument  if names/values sizes disagree or a variable in the expression has no binding. (C++ std::invalid_argument)
       %
       %   C++: double datamunge::algebra::Expr::evaluate(const std::vector<std::string> & names, const std::vector<double> & values) const
-      r = __datamunge__(261, obj, names, values);
+      r = __datamunge__(282, obj, names, values);
     end
     function r = to_string (obj)
       % to_string  C++ datamunge::algebra::Expr::to_string.
@@ -253,7 +253,7 @@ classdef Expr < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::algebra::Expr::to_string() const
-      r = __datamunge__(262, obj);
+      r = __datamunge__(283, obj);
     end
     function r = to_tex (obj, varargin)
       % to_tex  Render the expression using native grouping and precision; return raw TeX without math delimiters.
@@ -268,7 +268,7 @@ classdef Expr < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::octave_bindings::expr_to_tex(const datamunge::algebra::Expr & self, int precision = 7)
-      r = __datamunge__(263, obj, varargin{:});
+      r = __datamunge__(284, obj, varargin{:});
     end
   end
   methods (Static)
@@ -284,7 +284,7 @@ classdef Expr < datamunge.NativeObject
       %     r  datamunge.Expr
       %
       %   C++: Expr datamunge::algebra::Expr::constant(double value)
-      r = __datamunge__(246, value_);
+      r = __datamunge__(267, value_);
     end
     function r = variable (name)
       % variable  C++ datamunge::algebra::Expr::variable.
@@ -298,7 +298,7 @@ classdef Expr < datamunge.NativeObject
       %     r  datamunge.Expr
       %
       %   C++: Expr datamunge::algebra::Expr::variable(const std::string & name)
-      r = __datamunge__(247, name);
+      r = __datamunge__(268, name);
     end
   end
 end

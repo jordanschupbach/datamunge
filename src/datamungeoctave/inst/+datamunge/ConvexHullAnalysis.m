@@ -31,25 +31,25 @@ classdef ConvexHullAnalysis < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 899, false, varargin{:});
+      __datamunge__(-2, obj, 1174, false, varargin{:});
     end
     function v = get.hull (obj)
-      v = __datamunge__(893, obj);
+      v = __datamunge__(1168, obj);
     end
     function set.hull (obj, v)
-      __datamunge__(894, obj, v);
+      __datamunge__(1169, obj, v);
     end
     function v = get.input_indices (obj)
-      v = __datamunge__(895, obj);
+      v = __datamunge__(1170, obj);
     end
     function set.input_indices (obj, v)
-      __datamunge__(896, obj, v);
+      __datamunge__(1171, obj, v);
     end
     function v = get.work (obj)
-      v = __datamunge__(897, obj);
+      v = __datamunge__(1172, obj);
     end
     function set.work (obj, v)
-      __datamunge__(898, obj, v);
+      __datamunge__(1173, obj, v);
     end
   end
 end

@@ -1,111 +1,121 @@
 /// @file almeida_pineda.cpp
-/// @brief Forward and adjoint relaxations, gradients and training for Almeida-Pineda networks.
+/// @brief C++ API over the C implementation (datamunge/algorithms/almeida_pineda.h).
 
+#include <datamunge/algorithms/almeida_pineda.h>
 #include <datamunge/algorithms/almeida_pineda.hpp>
+#include <datamunge/base/bridge.hpp>
 
-#include <algorithm>
-#include <cmath>
-#include <random>
 #include <stdexcept>
 
 namespace datamunge::algorithms {
+namespace {
+
+using CNet = datamunge_algorithms_AlmeidaPinedaNetwork;
+
+/// @brief A C view of a C++ network (flattened weights; the output list is borrowed).
+struct NetView {
+    std::vector<double> W;
+    CNet c{};
+    explicit NetView(const AlmeidaPinedaNetwork& net) {
+        const std::size_t n = net.num_units;
+        W.assign(n * n, 0.0);
+        for (std::size_t i = 0; i < n && i < net.W.size(); ++i) {
+            const auto& row = net.W[i];
+            if (i >= net.num_inputs && row.size() < n)
+                throw std::invalid_argument("almeida_pineda: W must be num_units x num_units");
+            for (std::size_t j = 0; j < n && j < row.size(); ++j) W[i * n + j] = row[j];
+        }
+        if (net.W.size() < n && net.num_inputs < n)
+            throw std::invalid_argument("almeida_pineda: W must be num_units x num_units");
+        c.num_units = n;
+        c.num_inputs = net.num_inputs;
+        c.output_units = const_cast<std::size_t*>(net.output_units.data());
+        c.output_count = net.output_units.size();
+        c.W = W.data();
+    }
+};
+
+datamunge_algorithms_AlmeidaPinedaSettleOptions c_options(const AlmeidaPinedaSettleOptions& o) {
+    return {o.max_iterations, o.tolerance, o.relax};
+}
+
+std::vector<std::vector<double>> square(const double* data, std::size_t n) {
+    std::vector<std::vector<double>> out(n, std::vector<double>(n));
+    for (std::size_t i = 0; i < n; ++i)
+        for (std::size_t j = 0; j < n; ++j) out[i][j] = data[i * n + j];
+    return out;
+}
+
+AlmeidaPinedaNetwork from_c(const CNet& c) {
+    AlmeidaPinedaNetwork net;
+    net.num_units = c.num_units;
+    net.num_inputs = c.num_inputs;
+    net.output_units.assign(c.output_units, c.output_units + c.output_count);
+    net.W = square(c.W, c.num_units);
+    return net;
+}
+
+AlmeidaPinedaState from_c(const datamunge_algorithms_AlmeidaPinedaState& c) {
+    AlmeidaPinedaState s;
+    s.x.assign(c.x, c.x + c.num_units);
+    s.a.assign(c.a, c.a + c.num_units);
+    s.iterations = c.iterations;
+    s.residuals.assign(c.residuals, c.residuals + c.iterations);
+    s.converged = c.converged;
+    return s;
+}
+
+} // namespace
 
 AlmeidaPinedaNetwork almeida_pineda_network(std::size_t num_units, std::size_t num_inputs,
                                             std::vector<std::size_t> output_units, double init_sd, std::uint64_t seed) {
-    if (num_inputs >= num_units) throw std::invalid_argument("almeida_pineda_network: need at least one free unit");
-    for (const std::size_t u : output_units)
-        if (u < num_inputs || u >= num_units)
-            throw std::invalid_argument("almeida_pineda_network: output units must be free units");
-    AlmeidaPinedaNetwork net;
-    net.num_units = num_units;
-    net.num_inputs = num_inputs;
-    net.output_units = std::move(output_units);
-    net.W.assign(num_units, std::vector<double>(num_units, 0.0));
-    std::mt19937_64 rng(seed);
-    std::normal_distribution<double> init(0.0, init_sd);
-    for (std::size_t i = num_inputs; i < num_units; ++i)
-        for (std::size_t j = 0; j < num_units; ++j)
-            if (i != j) net.W[i][j] = init(rng);  // no self-loops
-    return net;
+    struct Owner {
+        CNet c{};
+        ~Owner() { datamunge_algorithms_AlmeidaPinedaNetwork_free(&c); }
+    } owner;
+    base::check(datamunge_algorithms_almeida_pineda_network(num_units, num_inputs, output_units.data(),
+                                                            output_units.size(), init_sd, seed, &owner.c));
+    return from_c(owner.c);
 }
 
 AlmeidaPinedaState almeida_pineda_settle(const AlmeidaPinedaNetwork& net, const std::vector<double>& input,
                                          const AlmeidaPinedaSettleOptions& options) {
-    const std::size_t n = net.num_units, m = net.num_inputs;
-    if (input.size() < m) throw std::invalid_argument("almeida_pineda_settle: input shorter than num_inputs");
-    AlmeidaPinedaState s;
-    s.x.assign(n, 0.0);
-    std::copy_n(input.begin(), m, s.x.begin());
-    s.a.assign(n, 0.0);
-    std::vector<double> next(n);
-    for (s.iterations = 0; s.iterations < options.max_iterations;) {
-        double change = 0.0;
-        for (std::size_t i = m; i < n; ++i) {
-            double sum = 0.0;
-            for (std::size_t j = 0; j < n; ++j) sum += net.W[i][j] * s.x[j];
-            next[i] = (1.0 - options.relax) * s.x[i] + options.relax * std::tanh(sum);
-            change = std::max(change, std::abs(next[i] - s.x[i]));
-        }
-        std::copy(next.begin() + static_cast<std::ptrdiff_t>(m), next.end(), s.x.begin() + static_cast<std::ptrdiff_t>(m));
-        ++s.iterations;
-        s.residuals.push_back(change);
-        if (change < options.tolerance) {
-            s.converged = true;
-            break;
-        }
-    }
-    for (std::size_t i = m; i < n; ++i) {
-        double sum = 0.0;
-        for (std::size_t j = 0; j < n; ++j) sum += net.W[i][j] * s.x[j];
-        s.a[i] = sum;
-    }
-    return s;
+    if (input.size() < net.num_inputs)
+        throw std::invalid_argument("almeida_pineda_settle: input shorter than num_inputs");
+    const NetView view(net);
+    const auto o = c_options(options);
+    struct Owner {
+        datamunge_algorithms_AlmeidaPinedaState c{};
+        ~Owner() { datamunge_algorithms_AlmeidaPinedaState_free(&c); }
+    } owner;
+    base::check(datamunge_algorithms_almeida_pineda_settle(&view.c, input.data(), input.size(), &o, &owner.c));
+    return from_c(owner.c);
 }
 
 AlmeidaPinedaGradient almeida_pineda_gradient(const AlmeidaPinedaNetwork& net, const std::vector<double>& input,
                                               const std::vector<double>& target,
                                               const AlmeidaPinedaSettleOptions& options) {
-    const std::size_t n = net.num_units, m = net.num_inputs;
     if (target.size() != net.output_units.size())
         throw std::invalid_argument("almeida_pineda_gradient: one target per output unit is needed");
+    if (input.size() < net.num_inputs)
+        throw std::invalid_argument("almeida_pineda_settle: input shorter than num_inputs");
+    const NetView view(net);
+    const auto o = c_options(options);
+    struct Owner {
+        datamunge_algorithms_AlmeidaPinedaGradient c{};
+        ~Owner() { datamunge_algorithms_AlmeidaPinedaGradient_free(&c); }
+    } owner;
+    base::check(datamunge_algorithms_almeida_pineda_gradient(&view.c, input.data(), input.size(), target.data(),
+                                                             target.size(), &o, &owner.c));
+    const auto& c = owner.c;
     AlmeidaPinedaGradient g;
-    g.forward = almeida_pineda_settle(net, input, options);
-    const auto& x = g.forward.x;
-    std::vector<double> e(n, 0.0), fp(n, 0.0);
-    for (std::size_t k = 0; k < net.output_units.size(); ++k) {
-        const std::size_t u = net.output_units[k];
-        e[u] = x[u] - target[k];
-        g.error += 0.5 * e[u] * e[u];
-    }
-    for (std::size_t i = m; i < n; ++i) {
-        const double t = std::tanh(g.forward.a[i]);
-        fp[i] = 1.0 - t * t;
-    }
-    // Adjoint relaxation y <- (1 - rho) y + rho D (W^T y + e), synchronous like the forward pass.
-    g.y.assign(n, 0.0);
-    std::vector<double> next(n, 0.0);
-    bool adjoint_converged = false;
-    for (g.adjoint_iterations = 0; g.adjoint_iterations < options.max_iterations;) {
-        double change = 0.0;
-        for (std::size_t i = m; i < n; ++i) {
-            double sum = 0.0;
-            for (std::size_t j = m; j < n; ++j) sum += net.W[j][i] * g.y[j];
-            next[i] = (1.0 - options.relax) * g.y[i] + options.relax * fp[i] * (sum + e[i]);
-            change = std::max(change, std::abs(next[i] - g.y[i]));
-        }
-        std::copy(next.begin() + static_cast<std::ptrdiff_t>(m), next.end(), g.y.begin() + static_cast<std::ptrdiff_t>(m));
-        ++g.adjoint_iterations;
-        g.adjoint_residuals.push_back(change);
-        if (change < options.tolerance) {
-            adjoint_converged = true;
-            break;
-        }
-    }
-    g.converged = g.forward.converged && adjoint_converged;
-    g.dW.assign(n, std::vector<double>(n, 0.0));
-    for (std::size_t i = m; i < n; ++i)
-        for (std::size_t j = 0; j < n; ++j)
-            if (i != j) g.dW[i][j] = g.y[i] * x[j];
+    g.error = c.error;
+    g.dW = square(c.dW, net.num_units);
+    g.forward = from_c(c.forward);
+    g.y.assign(c.y, c.y + net.num_units);
+    g.adjoint_iterations = c.adjoint_iterations;
+    g.adjoint_residuals.assign(c.adjoint_residuals, c.adjoint_residuals + c.adjoint_iterations);
+    g.converged = c.converged;
     return g;
 }
 
@@ -114,30 +124,38 @@ AlmeidaPinedaResult almeida_pineda_train(const std::vector<std::vector<double>>&
                                          std::size_t num_inputs, const std::vector<std::size_t>& output_units,
                                          std::size_t epochs, double learning_rate, std::uint64_t seed,
                                          std::size_t settle_iters, double relax) {
-    AlmeidaPinedaResult res;
-    res.net = almeida_pineda_network(num_units, num_inputs, output_units, 0.3, seed);
-    const AlmeidaPinedaSettleOptions options{settle_iters, 0.0, relax};
-    for (std::size_t ep = 0; ep < epochs; ++ep) {
-        std::vector<std::vector<double>> grad(num_units, std::vector<double>(num_units, 0.0));
-        double total = 0.0;
-        for (std::size_t p = 0; p < inputs.size(); ++p) {
-            const auto g = almeida_pineda_gradient(res.net, inputs[p], targets[p], options);
-            total += 2.0 * g.error;
-            for (std::size_t i = num_inputs; i < num_units; ++i)
-                for (std::size_t j = 0; j < num_units; ++j) grad[i][j] += g.dW[i][j];
-        }
-        for (std::size_t i = num_inputs; i < num_units; ++i)
-            for (std::size_t j = 0; j < num_units; ++j) res.net.W[i][j] -= learning_rate * grad[i][j];
-        res.error_history.push_back(total / static_cast<double>(inputs.size() * output_units.size()));
+    std::vector<const double*> in_rows, tg_rows;
+    std::vector<std::size_t>   in_sizes, tg_sizes;
+    for (const auto& r : inputs) {
+        in_rows.push_back(r.data());
+        in_sizes.push_back(r.size());
     }
+    for (const auto& r : targets) {
+        tg_rows.push_back(r.data());
+        tg_sizes.push_back(r.size());
+    }
+    struct Owner {
+        datamunge_algorithms_AlmeidaPinedaResult c{};
+        ~Owner() { datamunge_algorithms_AlmeidaPinedaResult_free(&c); }
+    } owner;
+    base::check(datamunge_algorithms_almeida_pineda_train(
+        in_rows.data(), in_sizes.data(), inputs.size(), tg_rows.data(), tg_sizes.data(), targets.size(), num_units,
+        num_inputs, output_units.data(), output_units.size(), epochs, learning_rate, seed, settle_iters, relax,
+        &owner.c));
+    AlmeidaPinedaResult res;
+    res.net = from_c(owner.c.net);
+    res.error_history.assign(owner.c.error_history, owner.c.error_history + owner.c.epochs);
     return res;
 }
 
 std::vector<double> almeida_pineda_predict(const AlmeidaPinedaNetwork& net, const std::vector<double>& input,
                                            std::size_t settle_iters, double relax) {
-    const auto s = almeida_pineda_settle(net, input, {settle_iters, 0.0, relax});
-    std::vector<double> out;
-    for (const std::size_t u : net.output_units) out.push_back(s.x[u]);
+    if (input.size() < net.num_inputs)
+        throw std::invalid_argument("almeida_pineda_settle: input shorter than num_inputs");
+    const NetView view(net);
+    std::vector<double> out(net.output_units.size());
+    base::check(datamunge_algorithms_almeida_pineda_predict(&view.c, input.data(), input.size(), settle_iters, relax,
+                                                            out.data()));
     return out;
 }
 

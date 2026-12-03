@@ -39,7 +39,7 @@ public class GibbsSampler extends NativeObject {
     @SuppressWarnings("this-escape")
     public GibbsSampler() {
         super(RAW);
-        Rosetta.construct(this, GibbsSampler.class, false, 400);
+        Rosetta.construct(this, GibbsSampler.class, false, 698);
     }
 
     /**
@@ -52,7 +52,7 @@ public class GibbsSampler extends NativeObject {
     @SuppressWarnings("this-escape")
     public GibbsSampler(GibbsOptions options) {
         super(RAW);
-        Rosetta.construct(this, GibbsSampler.class, false, 400, options);
+        Rosetta.construct(this, GibbsSampler.class, false, 698, options);
     }
 
     /**
@@ -65,7 +65,7 @@ public class GibbsSampler extends NativeObject {
      * @return Draws, per-coordinate acceptance rates and step sizes.
      */
     public GibbsResult sample(ArbitraryFunction logPosterior, double[] initialParams) {
-        return Rosetta.asObject(Rosetta.call(398, this, logPosterior, initialParams), GibbsResult.class);
+        return Rosetta.asObject(Rosetta.call(696, this, logPosterior, initialParams), GibbsResult.class);
     }
 
     /**
@@ -76,6 +76,6 @@ public class GibbsSampler extends NativeObject {
      * @return The stored options.
      */
     public GibbsOptions options() {
-        return Rosetta.asObject(Rosetta.call(399, this), GibbsOptions.class);
+        return Rosetta.asObject(Rosetta.call(697, this), GibbsOptions.class);
     }
 }

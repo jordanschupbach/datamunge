@@ -58,7 +58,7 @@ public class LevenbergMarquardt extends NativeObject {
     @SuppressWarnings("this-escape")
     public LevenbergMarquardt() {
         super(RAW);
-        Rosetta.construct(this, LevenbergMarquardt.class, false, 1609);
+        Rosetta.construct(this, LevenbergMarquardt.class, false, 1964);
     }
 
     /**
@@ -79,7 +79,7 @@ public class LevenbergMarquardt extends NativeObject {
     @SuppressWarnings("this-escape")
     public LevenbergMarquardt(LevenbergMarquardtOptions options) {
         super(RAW);
-        Rosetta.construct(this, LevenbergMarquardt.class, false, 1609, options);
+        Rosetta.construct(this, LevenbergMarquardt.class, false, 1964, options);
     }
 
     /**
@@ -107,7 +107,7 @@ public class LevenbergMarquardt extends NativeObject {
      * @see LevenbergMarquardtOptions
      */
     public double optimize(ResidualFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1607, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(1962, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -120,6 +120,6 @@ public class LevenbergMarquardt extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public LevenbergMarquardtOptions options() {
-        return Rosetta.asObject(Rosetta.call(1608, this), LevenbergMarquardtOptions.class);
+        return Rosetta.asObject(Rosetta.call(1963, this), LevenbergMarquardtOptions.class);
     }
 }

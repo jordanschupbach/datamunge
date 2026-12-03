@@ -104,7 +104,7 @@ classdef Tensor < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2859, false, varargin{:});
+      __datamunge__(-2, obj, 3302, false, varargin{:});
     end
     function r = ndim (obj)
       % ndim  C++ datamunge::Tensor::ndim.
@@ -115,7 +115,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::Tensor::ndim() const
-      r = __datamunge__(2788, obj);
+      r = __datamunge__(3231, obj);
     end
     function r = shape (obj)
       % shape  C++ datamunge::Tensor::shape.
@@ -126,7 +126,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  integer vector
       %
       %   C++: std::vector<std::size_t> datamunge::Tensor::shape() const
-      r = __datamunge__(2789, obj);
+      r = __datamunge__(3232, obj);
     end
     function r = size_ (obj)
       % size_  C++ datamunge::Tensor::size.
@@ -137,7 +137,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::Tensor::size() const
-      r = __datamunge__(2790, obj);
+      r = __datamunge__(3233, obj);
     end
     function r = dtype_name (obj)
       % dtype_name  C++ datamunge::Tensor::dtype_name.
@@ -148,7 +148,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::Tensor::dtype_name() const
-      r = __datamunge__(2791, obj);
+      r = __datamunge__(3234, obj);
     end
     function r = at (obj, index)
       % at  C++ datamunge::Tensor::at.
@@ -162,7 +162,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::Tensor::at(const std::vector<std::size_t> & index) const
-      r = __datamunge__(2792, obj, index);
+      r = __datamunge__(3235, obj, index);
     end
     function set (obj, index, value_)
       % set  C++ datamunge::Tensor::set.
@@ -174,7 +174,7 @@ classdef Tensor < datamunge.NativeObject
       %     value_  double
       %
       %   C++: void datamunge::Tensor::set(const std::vector<std::size_t> & index, double value)
-      __datamunge__(2793, obj, index, value_);
+      __datamunge__(3236, obj, index, value_);
     end
     function r = string_at (obj, index)
       % string_at  C++ datamunge::Tensor::string_at.
@@ -188,7 +188,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::Tensor::string_at(const std::vector<std::size_t> & index) const
-      r = __datamunge__(2794, obj, index);
+      r = __datamunge__(3237, obj, index);
     end
     function set_string (obj, index, value_)
       % set_string  C++ datamunge::Tensor::set_string.
@@ -200,7 +200,7 @@ classdef Tensor < datamunge.NativeObject
       %     value_  char row
       %
       %   C++: void datamunge::Tensor::set_string(const std::vector<std::size_t> & index, const std::string & value)
-      __datamunge__(2795, obj, index, value_);
+      __datamunge__(3238, obj, index, value_);
     end
     function r = at_flat (obj, i)
       % at_flat  C++ datamunge::Tensor::at_flat.
@@ -214,7 +214,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::Tensor::at_flat(std::size_t i) const
-      r = __datamunge__(2796, obj, i);
+      r = __datamunge__(3239, obj, i);
     end
     function set_flat (obj, i, value_)
       % set_flat  C++ datamunge::Tensor::set_flat.
@@ -226,7 +226,7 @@ classdef Tensor < datamunge.NativeObject
       %     value_  double
       %
       %   C++: void datamunge::Tensor::set_flat(std::size_t i, double value)
-      __datamunge__(2797, obj, i, value_);
+      __datamunge__(3240, obj, i, value_);
     end
     function r = string_at_flat (obj, i)
       % string_at_flat  C++ datamunge::Tensor::string_at_flat.
@@ -240,7 +240,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::Tensor::string_at_flat(std::size_t i) const
-      r = __datamunge__(2798, obj, i);
+      r = __datamunge__(3241, obj, i);
     end
     function set_string_flat (obj, i, value_)
       % set_string_flat  C++ datamunge::Tensor::set_string_flat.
@@ -252,7 +252,7 @@ classdef Tensor < datamunge.NativeObject
       %     value_  char row
       %
       %   C++: void datamunge::Tensor::set_string_flat(std::size_t i, const std::string & value)
-      __datamunge__(2799, obj, i, value_);
+      __datamunge__(3242, obj, i, value_);
     end
     function r = reshape (obj, new_shape)
       % reshape  C++ datamunge::Tensor::reshape.
@@ -266,7 +266,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::reshape(const std::vector<std::size_t> & new_shape) const
-      r = __datamunge__(2800, obj, new_shape);
+      r = __datamunge__(3243, obj, new_shape);
     end
     function r = flatten (obj)
       % flatten  C++ datamunge::Tensor::flatten.
@@ -277,7 +277,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::flatten() const
-      r = __datamunge__(2801, obj);
+      r = __datamunge__(3244, obj);
     end
     function r = transpose_ (obj, varargin)
       % transpose_  C++ datamunge::Tensor::transpose.
@@ -292,7 +292,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::transpose(const std::vector<std::size_t> & permutation = {}) const
-      r = __datamunge__(2802, obj, varargin{:});
+      r = __datamunge__(3245, obj, varargin{:});
     end
     function r = squeeze (obj)
       % squeeze  C++ datamunge::Tensor::squeeze.
@@ -303,7 +303,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::squeeze() const
-      r = __datamunge__(2803, obj);
+      r = __datamunge__(3246, obj);
     end
     function r = squeeze_axis (obj, axis)
       % squeeze_axis  C++ datamunge::Tensor::squeeze_axis.
@@ -317,7 +317,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::squeeze_axis(std::size_t axis) const
-      r = __datamunge__(2804, obj, axis);
+      r = __datamunge__(3247, obj, axis);
     end
     function r = expand_dims (obj, axis)
       % expand_dims  C++ datamunge::Tensor::expand_dims.
@@ -331,7 +331,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::expand_dims(std::size_t axis) const
-      r = __datamunge__(2805, obj, axis);
+      r = __datamunge__(3248, obj, axis);
     end
     function r = slice (obj, varargin)
       % slice  C++ datamunge::Tensor::slice.
@@ -349,7 +349,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::slice(std::size_t axis, std::size_t start, std::size_t stop, std::size_t step = 1) const
-      r = __datamunge__(2806, obj, varargin{:});
+      r = __datamunge__(3249, obj, varargin{:});
     end
     function r = index_select (obj, axis, indices)
       % index_select  C++ datamunge::Tensor::index_select.
@@ -364,7 +364,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::index_select(std::size_t axis, const std::vector<std::size_t> & indices) const
-      r = __datamunge__(2807, obj, axis, indices);
+      r = __datamunge__(3250, obj, axis, indices);
     end
     function r = add (obj, other)
       % add  C++ datamunge::Tensor::add.
@@ -378,7 +378,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::add(const Tensor & other) const
-      r = __datamunge__(2810, obj, other);
+      r = __datamunge__(3253, obj, other);
     end
     function r = subtract (obj, other)
       % subtract  C++ datamunge::Tensor::subtract.
@@ -392,7 +392,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::subtract(const Tensor & other) const
-      r = __datamunge__(2811, obj, other);
+      r = __datamunge__(3254, obj, other);
     end
     function r = multiply (obj, other)
       % multiply  C++ datamunge::Tensor::multiply.
@@ -406,7 +406,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::multiply(const Tensor & other) const
-      r = __datamunge__(2812, obj, other);
+      r = __datamunge__(3255, obj, other);
     end
     function r = divide (obj, other)
       % divide  C++ datamunge::Tensor::divide.
@@ -420,7 +420,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::divide(const Tensor & other) const
-      r = __datamunge__(2813, obj, other);
+      r = __datamunge__(3256, obj, other);
     end
     function r = power_ (obj, other)
       % power_  C++ datamunge::Tensor::power.
@@ -434,7 +434,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::power(const Tensor & other) const
-      r = __datamunge__(2814, obj, other);
+      r = __datamunge__(3257, obj, other);
     end
     function r = add_scalar (obj, scalar)
       % add_scalar  C++ datamunge::Tensor::add_scalar.
@@ -448,7 +448,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::add_scalar(double scalar) const
-      r = __datamunge__(2815, obj, scalar);
+      r = __datamunge__(3258, obj, scalar);
     end
     function r = subtract_scalar (obj, scalar)
       % subtract_scalar  C++ datamunge::Tensor::subtract_scalar.
@@ -462,7 +462,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::subtract_scalar(double scalar) const
-      r = __datamunge__(2816, obj, scalar);
+      r = __datamunge__(3259, obj, scalar);
     end
     function r = multiply_scalar (obj, scalar)
       % multiply_scalar  C++ datamunge::Tensor::multiply_scalar.
@@ -476,7 +476,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::multiply_scalar(double scalar) const
-      r = __datamunge__(2817, obj, scalar);
+      r = __datamunge__(3260, obj, scalar);
     end
     function r = divide_scalar (obj, scalar)
       % divide_scalar  C++ datamunge::Tensor::divide_scalar.
@@ -490,7 +490,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::divide_scalar(double scalar) const
-      r = __datamunge__(2818, obj, scalar);
+      r = __datamunge__(3261, obj, scalar);
     end
     function r = power_scalar (obj, exponent)
       % power_scalar  C++ datamunge::Tensor::power_scalar.
@@ -504,7 +504,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::power_scalar(double exponent) const
-      r = __datamunge__(2819, obj, exponent);
+      r = __datamunge__(3262, obj, exponent);
     end
     function r = negate (obj)
       % negate  C++ datamunge::Tensor::negate.
@@ -515,7 +515,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::negate() const
-      r = __datamunge__(2820, obj);
+      r = __datamunge__(3263, obj);
     end
     function r = abs (obj)
       % abs  C++ datamunge::Tensor::abs.
@@ -526,7 +526,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::abs() const
-      r = __datamunge__(2821, obj);
+      r = __datamunge__(3264, obj);
     end
     function r = sqrt (obj)
       % sqrt  C++ datamunge::Tensor::sqrt.
@@ -537,7 +537,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::sqrt() const
-      r = __datamunge__(2822, obj);
+      r = __datamunge__(3265, obj);
     end
     function r = exp (obj)
       % exp  C++ datamunge::Tensor::exp.
@@ -548,7 +548,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::exp() const
-      r = __datamunge__(2823, obj);
+      r = __datamunge__(3266, obj);
     end
     function r = log (obj)
       % log  C++ datamunge::Tensor::log.
@@ -559,7 +559,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::log() const
-      r = __datamunge__(2824, obj);
+      r = __datamunge__(3267, obj);
     end
     function r = apply (obj, callback)
       % apply  Applies a user-supplied Callback elementwise. Requires a numeric dtype; result is float64.
@@ -573,7 +573,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::apply(Callback * callback) const
-      r = __datamunge__(2825, obj, callback);
+      r = __datamunge__(3268, obj, callback);
     end
     function r = equal (obj, other)
       % equal  C++ datamunge::Tensor::equal.
@@ -587,7 +587,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::equal(const Tensor & other) const
-      r = __datamunge__(2826, obj, other);
+      r = __datamunge__(3269, obj, other);
     end
     function r = not_equal (obj, other)
       % not_equal  C++ datamunge::Tensor::not_equal.
@@ -601,7 +601,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::not_equal(const Tensor & other) const
-      r = __datamunge__(2827, obj, other);
+      r = __datamunge__(3270, obj, other);
     end
     function r = less (obj, other)
       % less  C++ datamunge::Tensor::less.
@@ -615,7 +615,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::less(const Tensor & other) const
-      r = __datamunge__(2828, obj, other);
+      r = __datamunge__(3271, obj, other);
     end
     function r = less_equal (obj, other)
       % less_equal  C++ datamunge::Tensor::less_equal.
@@ -629,7 +629,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::less_equal(const Tensor & other) const
-      r = __datamunge__(2829, obj, other);
+      r = __datamunge__(3272, obj, other);
     end
     function r = greater (obj, other)
       % greater  C++ datamunge::Tensor::greater.
@@ -643,7 +643,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::greater(const Tensor & other) const
-      r = __datamunge__(2830, obj, other);
+      r = __datamunge__(3273, obj, other);
     end
     function r = greater_equal (obj, other)
       % greater_equal  C++ datamunge::Tensor::greater_equal.
@@ -657,7 +657,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::greater_equal(const Tensor & other) const
-      r = __datamunge__(2831, obj, other);
+      r = __datamunge__(3274, obj, other);
     end
     function r = sum (obj)
       % sum  C++ datamunge::Tensor::sum.
@@ -668,7 +668,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::Tensor::sum() const
-      r = __datamunge__(2832, obj);
+      r = __datamunge__(3275, obj);
     end
     function r = mean (obj)
       % mean  C++ datamunge::Tensor::mean.
@@ -679,7 +679,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::Tensor::mean() const
-      r = __datamunge__(2833, obj);
+      r = __datamunge__(3276, obj);
     end
     function r = max (obj)
       % max  C++ datamunge::Tensor::max.
@@ -690,7 +690,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::Tensor::max() const
-      r = __datamunge__(2834, obj);
+      r = __datamunge__(3277, obj);
     end
     function r = min (obj)
       % min  C++ datamunge::Tensor::min.
@@ -701,7 +701,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::Tensor::min() const
-      r = __datamunge__(2835, obj);
+      r = __datamunge__(3278, obj);
     end
     function r = prod (obj)
       % prod  C++ datamunge::Tensor::prod.
@@ -712,7 +712,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::Tensor::prod() const
-      r = __datamunge__(2836, obj);
+      r = __datamunge__(3279, obj);
     end
     function r = argmax (obj)
       % argmax  C++ datamunge::Tensor::argmax.
@@ -723,7 +723,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::Tensor::argmax() const
-      r = __datamunge__(2837, obj);
+      r = __datamunge__(3280, obj);
     end
     function r = argmin (obj)
       % argmin  C++ datamunge::Tensor::argmin.
@@ -734,7 +734,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::Tensor::argmin() const
-      r = __datamunge__(2838, obj);
+      r = __datamunge__(3281, obj);
     end
     function r = all (obj)
       % all  C++ datamunge::Tensor::all.
@@ -745,7 +745,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::Tensor::all() const
-      r = __datamunge__(2839, obj);
+      r = __datamunge__(3282, obj);
     end
     function r = any (obj)
       % any  C++ datamunge::Tensor::any.
@@ -756,7 +756,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::Tensor::any() const
-      r = __datamunge__(2840, obj);
+      r = __datamunge__(3283, obj);
     end
     function r = sum_axis (obj, varargin)
       % sum_axis  C++ datamunge::Tensor::sum_axis.
@@ -772,7 +772,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::sum_axis(std::size_t axis, bool keepdims = false) const
-      r = __datamunge__(2841, obj, varargin{:});
+      r = __datamunge__(3284, obj, varargin{:});
     end
     function r = mean_axis (obj, varargin)
       % mean_axis  C++ datamunge::Tensor::mean_axis.
@@ -788,7 +788,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::mean_axis(std::size_t axis, bool keepdims = false) const
-      r = __datamunge__(2842, obj, varargin{:});
+      r = __datamunge__(3285, obj, varargin{:});
     end
     function r = max_axis (obj, varargin)
       % max_axis  C++ datamunge::Tensor::max_axis.
@@ -804,7 +804,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::max_axis(std::size_t axis, bool keepdims = false) const
-      r = __datamunge__(2843, obj, varargin{:});
+      r = __datamunge__(3286, obj, varargin{:});
     end
     function r = min_axis (obj, varargin)
       % min_axis  C++ datamunge::Tensor::min_axis.
@@ -820,7 +820,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::min_axis(std::size_t axis, bool keepdims = false) const
-      r = __datamunge__(2844, obj, varargin{:});
+      r = __datamunge__(3287, obj, varargin{:});
     end
     function r = prod_axis (obj, varargin)
       % prod_axis  C++ datamunge::Tensor::prod_axis.
@@ -836,7 +836,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::prod_axis(std::size_t axis, bool keepdims = false) const
-      r = __datamunge__(2845, obj, varargin{:});
+      r = __datamunge__(3288, obj, varargin{:});
     end
     function r = argmax_axis (obj, varargin)
       % argmax_axis  C++ datamunge::Tensor::argmax_axis.
@@ -852,7 +852,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::argmax_axis(std::size_t axis, bool keepdims = false) const
-      r = __datamunge__(2846, obj, varargin{:});
+      r = __datamunge__(3289, obj, varargin{:});
     end
     function r = argmin_axis (obj, varargin)
       % argmin_axis  C++ datamunge::Tensor::argmin_axis.
@@ -868,7 +868,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::argmin_axis(std::size_t axis, bool keepdims = false) const
-      r = __datamunge__(2847, obj, varargin{:});
+      r = __datamunge__(3290, obj, varargin{:});
     end
     function r = matmul (obj, other)
       % matmul  C++ datamunge::Tensor::matmul.
@@ -882,7 +882,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::matmul(const Tensor & other) const
-      r = __datamunge__(2848, obj, other);
+      r = __datamunge__(3291, obj, other);
     end
     function r = dot (obj, other)
       % dot  C++ datamunge::Tensor::dot.
@@ -896,7 +896,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::Tensor::dot(const Tensor & other) const
-      r = __datamunge__(2849, obj, other);
+      r = __datamunge__(3292, obj, other);
     end
     function r = outer (obj, other)
       % outer  C++ datamunge::Tensor::outer.
@@ -910,7 +910,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::outer(const Tensor & other) const
-      r = __datamunge__(2850, obj, other);
+      r = __datamunge__(3293, obj, other);
     end
     function r = max_pool2d (obj, varargin)
       % max_pool2d  C++ datamunge::Tensor::max_pool2d.
@@ -926,7 +926,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::max_pool2d(int pool_size, int stride = -1) const
-      r = __datamunge__(2853, obj, varargin{:});
+      r = __datamunge__(3296, obj, varargin{:});
     end
     function r = avg_pool2d (obj, varargin)
       % avg_pool2d  C++ datamunge::Tensor::avg_pool2d.
@@ -942,7 +942,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::avg_pool2d(int pool_size, int stride = -1) const
-      r = __datamunge__(2854, obj, varargin{:});
+      r = __datamunge__(3297, obj, varargin{:});
     end
     function r = relu (obj)
       % relu  C++ datamunge::Tensor::relu.
@@ -953,7 +953,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::relu() const
-      r = __datamunge__(2855, obj);
+      r = __datamunge__(3298, obj);
     end
     function r = sigmoid (obj)
       % sigmoid  C++ datamunge::Tensor::sigmoid.
@@ -964,7 +964,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::sigmoid() const
-      r = __datamunge__(2856, obj);
+      r = __datamunge__(3299, obj);
     end
     function r = softmax (obj)
       % softmax  C++ datamunge::Tensor::softmax.
@@ -975,7 +975,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::softmax() const
-      r = __datamunge__(2857, obj);
+      r = __datamunge__(3300, obj);
     end
     function r = to_string (obj, varargin)
       % to_string  C++ datamunge::Tensor::to_string.
@@ -990,7 +990,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::Tensor::to_string(std::size_t max_elements = 100) const
-      r = __datamunge__(2858, obj, varargin{:});
+      r = __datamunge__(3301, obj, varargin{:});
     end
   end
   methods (Static)
@@ -1006,7 +1006,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::zeros(const std::vector<std::size_t> & shape)
-      r = __datamunge__(2780, shape);
+      r = __datamunge__(3223, shape);
     end
     function r = ones (shape)
       % ones  C++ datamunge::Tensor::ones.
@@ -1020,7 +1020,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::ones(const std::vector<std::size_t> & shape)
-      r = __datamunge__(2781, shape);
+      r = __datamunge__(3224, shape);
     end
     function r = full (shape, value_)
       % full  C++ datamunge::Tensor::full.
@@ -1035,7 +1035,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::full(const std::vector<std::size_t> & shape, double value)
-      r = __datamunge__(2782, shape, value_);
+      r = __datamunge__(3225, shape, value_);
     end
     function r = from_values (shape, values)
       % from_values  C++ datamunge::Tensor::from_values.
@@ -1050,7 +1050,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::from_values(const std::vector<std::size_t> & shape, const std::vector<double> & values)
-      r = __datamunge__(2783, shape, values);
+      r = __datamunge__(3226, shape, values);
     end
     function r = from_bool_values (shape, values)
       % from_bool_values  C++ datamunge::Tensor::from_bool_values.
@@ -1065,7 +1065,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::from_bool_values(const std::vector<std::size_t> & shape, const std::vector<int> & values)
-      r = __datamunge__(2784, shape, values);
+      r = __datamunge__(3227, shape, values);
     end
     function r = from_string_values (shape, values)
       % from_string_values  C++ datamunge::Tensor::from_string_values.
@@ -1080,7 +1080,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::from_string_values(const std::vector<std::size_t> & shape, const std::vector<std::string> & values)
-      r = __datamunge__(2785, shape, values);
+      r = __datamunge__(3228, shape, values);
     end
     function r = arange (varargin)
       % arange  C++ datamunge::Tensor::arange.
@@ -1097,7 +1097,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::arange(double start, double stop, double step = 1.0)
-      r = __datamunge__(2786, varargin{:});
+      r = __datamunge__(3229, varargin{:});
     end
     function r = eye (n)
       % eye  C++ datamunge::Tensor::eye.
@@ -1111,7 +1111,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::eye(std::size_t n)
-      r = __datamunge__(2787, n);
+      r = __datamunge__(3230, n);
     end
     function r = concatenate2 (a, b, axis)
       % concatenate2  Concatenates two tensors along an existing axis (shapes must match on every other axis).
@@ -1127,7 +1127,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::concatenate2(const Tensor & a, const Tensor & b, std::size_t axis)
-      r = __datamunge__(2808, a, b, axis);
+      r = __datamunge__(3251, a, b, axis);
     end
     function r = stack2 (a, b, axis)
       % stack2  Stacks two same-shaped tensors along a new axis inserted at position `axis`.
@@ -1143,7 +1143,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::stack2(const Tensor & a, const Tensor & b, std::size_t axis)
-      r = __datamunge__(2809, a, b, axis);
+      r = __datamunge__(3252, a, b, axis);
     end
     function r = from_image (img)
       % from_image  The Tensor's own image_to_tensor() bridge: `img` (already directly SWIG-bindable, no facade needed) as a [channels, height, width] tensor normalized to [0, 1].
@@ -1157,7 +1157,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::from_image(const datamunge::image::Image & img)
-      r = __datamunge__(2851, img);
+      r = __datamunge__(3294, img);
     end
     function r = conv2d (varargin)
       % conv2d  Basic (inference-only) neural-network building blocks -- see datamunge::cv::conv2d/max_pool2d/avg_pool2d/relu/sigmoid/softmax for the underlying implementation and full documentation of shapes/semantics.
@@ -1177,7 +1177,7 @@ classdef Tensor < datamunge.NativeObject
       %     r  datamunge.Tensor or []
       %
       %   C++: Tensor * datamunge::Tensor::conv2d(const Tensor & input, const Tensor & kernel, const Tensor & bias, int stride = 1, int padding = 0)
-      r = __datamunge__(2852, varargin{:});
+      r = __datamunge__(3295, varargin{:});
     end
   end
 end

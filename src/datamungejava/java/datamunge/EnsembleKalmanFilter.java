@@ -44,7 +44,7 @@ public class EnsembleKalmanFilter extends NativeObject {
     @SuppressWarnings("this-escape")
     public EnsembleKalmanFilter(VectorFunction f, VectorFunction h, List<double[]> q, List<double[]> r, double[] x0, List<double[]> p0) {
         super(RAW);
-        Rosetta.construct(this, EnsembleKalmanFilter.class, false, 812, f, h, q, r, x0, p0);
+        Rosetta.construct(this, EnsembleKalmanFilter.class, false, 1082, f, h, q, r, x0, p0);
     }
 
     /**
@@ -65,7 +65,7 @@ public class EnsembleKalmanFilter extends NativeObject {
     @SuppressWarnings("this-escape")
     public EnsembleKalmanFilter(VectorFunction f, VectorFunction h, List<double[]> q, List<double[]> r, double[] x0, List<double[]> p0, int ensembleSize) {
         super(RAW);
-        Rosetta.construct(this, EnsembleKalmanFilter.class, false, 812, f, h, q, r, x0, p0, ensembleSize);
+        Rosetta.construct(this, EnsembleKalmanFilter.class, false, 1082, f, h, q, r, x0, p0, ensembleSize);
     }
 
     /**
@@ -85,7 +85,7 @@ public class EnsembleKalmanFilter extends NativeObject {
     @SuppressWarnings("this-escape")
     public EnsembleKalmanFilter(VectorFunction f, VectorFunction h, List<double[]> q, List<double[]> r, double[] x0, List<double[]> p0, int ensembleSize, long seed) {
         super(RAW);
-        Rosetta.construct(this, EnsembleKalmanFilter.class, false, 812, f, h, q, r, x0, p0, ensembleSize, seed);
+        Rosetta.construct(this, EnsembleKalmanFilter.class, false, 1082, f, h, q, r, x0, p0, ensembleSize, seed);
     }
 
     /**
@@ -95,7 +95,7 @@ public class EnsembleKalmanFilter extends NativeObject {
      * <p>C++: {@code void datamunge::filter::EnsembleKalmanFilter::predict()}
      */
     public void predict() {
-        Rosetta.call(807, this);
+        Rosetta.call(1077, this);
     }
 
     /**
@@ -112,7 +112,7 @@ public class EnsembleKalmanFilter extends NativeObject {
      * @param z the C++ argument {@code z}
      */
     public void update(double[] z) {
-        Rosetta.call(808, this, z);
+        Rosetta.call(1078, this, z);
     }
 
     /**
@@ -123,7 +123,7 @@ public class EnsembleKalmanFilter extends NativeObject {
      * @return the result
      */
     public double[] state() {
-        return Rosetta.asDoubles(Rosetta.call(809, this));
+        return Rosetta.asDoubles(Rosetta.call(1079, this));
     }
 
     /**
@@ -134,7 +134,7 @@ public class EnsembleKalmanFilter extends NativeObject {
      * @return the result
      */
     public List<double[]> covariance() {
-        return Rosetta.asList(Rosetta.call(810, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+        return Rosetta.asList(Rosetta.call(1080, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
     }
 
     /**
@@ -146,6 +146,6 @@ public class EnsembleKalmanFilter extends NativeObject {
      * @return the result
      */
     public List<KalmanState> filter(List<double[]> measurements) {
-        return Rosetta.asList(Rosetta.call(811, this, measurements), rosettaV0 -> Rosetta.asObject(rosettaV0, KalmanState.class));
+        return Rosetta.asList(Rosetta.call(1081, this, measurements), rosettaV0 -> Rosetta.asObject(rosettaV0, KalmanState.class));
     }
 }

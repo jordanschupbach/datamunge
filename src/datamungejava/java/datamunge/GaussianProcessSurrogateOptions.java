@@ -30,7 +30,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public GaussianProcessSurrogateOptions() {
         super(RAW);
-        Rosetta.construct(this, GaussianProcessSurrogateOptions.class, false, 1781);
+        Rosetta.construct(this, GaussianProcessSurrogateOptions.class, false, 1924);
     }
 
     /**
@@ -41,7 +41,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @return the value of the C++ field {@code length_scale}
      */
     public double getLengthScale() {
-        return Rosetta.asDouble(Rosetta.call(1759, this));
+        return Rosetta.asDouble(Rosetta.call(1902, this));
     }
 
     /**
@@ -52,7 +52,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @param value the new value
      */
     public void setLengthScale(double value) {
-        Rosetta.call(1760, this, value);
+        Rosetta.call(1903, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @return the value of the C++ field {@code signal_variance}
      */
     public double getSignalVariance() {
-        return Rosetta.asDouble(Rosetta.call(1761, this));
+        return Rosetta.asDouble(Rosetta.call(1904, this));
     }
 
     /**
@@ -74,7 +74,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @param value the new value
      */
     public void setSignalVariance(double value) {
-        Rosetta.call(1762, this, value);
+        Rosetta.call(1905, this, value);
     }
 
     /**
@@ -84,7 +84,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @return the value of the C++ field {@code noise}
      */
     public double getNoise() {
-        return Rosetta.asDouble(Rosetta.call(1763, this));
+        return Rosetta.asDouble(Rosetta.call(1906, this));
     }
 
     /**
@@ -94,7 +94,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @param value the new value
      */
     public void setNoise(double value) {
-        Rosetta.call(1764, this, value);
+        Rosetta.call(1907, this, value);
     }
 
     /**
@@ -103,7 +103,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @return the value of the C++ field {@code normalize_values}
      */
     public boolean getNormalizeValues() {
-        return Rosetta.asBoolean(Rosetta.call(1765, this));
+        return Rosetta.asBoolean(Rosetta.call(1908, this));
     }
 
     /**
@@ -112,7 +112,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @param value the new value
      */
     public void setNormalizeValues(boolean value) {
-        Rosetta.call(1766, this, value);
+        Rosetta.call(1909, this, value);
     }
 
     /**
@@ -123,7 +123,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @return the value of the C++ field {@code fit_hyperparameters}
      */
     public boolean getFitHyperparameters() {
-        return Rosetta.asBoolean(Rosetta.call(1767, this));
+        return Rosetta.asBoolean(Rosetta.call(1910, this));
     }
 
     /**
@@ -134,7 +134,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @param value the new value
      */
     public void setFitHyperparameters(boolean value) {
-        Rosetta.call(1768, this, value);
+        Rosetta.call(1911, this, value);
     }
 
     /**
@@ -145,7 +145,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @return the value of the C++ field {@code fit_noise}
      */
     public boolean getFitNoise() {
-        return Rosetta.asBoolean(Rosetta.call(1769, this));
+        return Rosetta.asBoolean(Rosetta.call(1912, this));
     }
 
     /**
@@ -156,7 +156,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @param value the new value
      */
     public void setFitNoise(boolean value) {
-        Rosetta.call(1770, this, value);
+        Rosetta.call(1913, this, value);
     }
 
     /**
@@ -165,7 +165,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @return the value of the C++ field {@code min_length_scale}
      */
     public double getMinLengthScale() {
-        return Rosetta.asDouble(Rosetta.call(1771, this));
+        return Rosetta.asDouble(Rosetta.call(1914, this));
     }
 
     /**
@@ -174,7 +174,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @param value the new value
      */
     public void setMinLengthScale(double value) {
-        Rosetta.call(1772, this, value);
+        Rosetta.call(1915, this, value);
     }
 
     /**
@@ -183,7 +183,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @return the value of the C++ field {@code max_length_scale}
      */
     public double getMaxLengthScale() {
-        return Rosetta.asDouble(Rosetta.call(1773, this));
+        return Rosetta.asDouble(Rosetta.call(1916, this));
     }
 
     /**
@@ -192,7 +192,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxLengthScale(double value) {
-        Rosetta.call(1774, this, value);
+        Rosetta.call(1917, this, value);
     }
 
     /**
@@ -201,7 +201,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @return the value of the C++ field {@code acquisition}
      */
     public Acquisition getAcquisition() {
-        return Rosetta.asEnum(Rosetta.call(1775, this), Acquisition.class);
+        return Rosetta.asEnum(Rosetta.call(1918, this), Acquisition.class);
     }
 
     /**
@@ -210,7 +210,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @param value the new value
      */
     public void setAcquisition(Acquisition value) {
-        Rosetta.call(1776, this, value);
+        Rosetta.call(1919, this, value);
     }
 
     /**
@@ -221,7 +221,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @return the value of the C++ field {@code exploration}
      */
     public double getExploration() {
-        return Rosetta.asDouble(Rosetta.call(1777, this));
+        return Rosetta.asDouble(Rosetta.call(1920, this));
     }
 
     /**
@@ -232,7 +232,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @param value the new value
      */
     public void setExploration(double value) {
-        Rosetta.call(1778, this, value);
+        Rosetta.call(1921, this, value);
     }
 
     /**
@@ -243,7 +243,7 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @return the value of the C++ field {@code kappa}
      */
     public double getKappa() {
-        return Rosetta.asDouble(Rosetta.call(1779, this));
+        return Rosetta.asDouble(Rosetta.call(1922, this));
     }
 
     /**
@@ -254,6 +254,6 @@ public class GaussianProcessSurrogateOptions extends NativeObject {
      * @param value the new value
      */
     public void setKappa(double value) {
-        Rosetta.call(1780, this, value);
+        Rosetta.call(1923, this, value);
     }
 }

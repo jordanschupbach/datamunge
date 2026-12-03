@@ -38,49 +38,49 @@ classdef KendallTau < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1977, false, varargin{:});
+      __datamunge__(-2, obj, 2352, false, varargin{:});
     end
     function v = get.concordant (obj)
-      v = __datamunge__(1963, obj);
+      v = __datamunge__(2338, obj);
     end
     function set.concordant (obj, v)
-      __datamunge__(1964, obj, v);
+      __datamunge__(2339, obj, v);
     end
     function v = get.discordant (obj)
-      v = __datamunge__(1965, obj);
+      v = __datamunge__(2340, obj);
     end
     function set.discordant (obj, v)
-      __datamunge__(1966, obj, v);
+      __datamunge__(2341, obj, v);
     end
     function v = get.ties_x (obj)
-      v = __datamunge__(1967, obj);
+      v = __datamunge__(2342, obj);
     end
     function set.ties_x (obj, v)
-      __datamunge__(1968, obj, v);
+      __datamunge__(2343, obj, v);
     end
     function v = get.ties_y (obj)
-      v = __datamunge__(1969, obj);
+      v = __datamunge__(2344, obj);
     end
     function set.ties_y (obj, v)
-      __datamunge__(1970, obj, v);
+      __datamunge__(2345, obj, v);
     end
     function v = get.ties_xy (obj)
-      v = __datamunge__(1971, obj);
+      v = __datamunge__(2346, obj);
     end
     function set.ties_xy (obj, v)
-      __datamunge__(1972, obj, v);
+      __datamunge__(2347, obj, v);
     end
     function v = get.tau_a (obj)
-      v = __datamunge__(1973, obj);
+      v = __datamunge__(2348, obj);
     end
     function set.tau_a (obj, v)
-      __datamunge__(1974, obj, v);
+      __datamunge__(2349, obj, v);
     end
     function v = get.tau_b (obj)
-      v = __datamunge__(1975, obj);
+      v = __datamunge__(2350, obj);
     end
     function set.tau_b (obj, v)
-      __datamunge__(1976, obj, v);
+      __datamunge__(2351, obj, v);
     end
   end
 end

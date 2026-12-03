@@ -36,7 +36,7 @@ classdef EnsembleKalmanFilter < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 812, false, varargin{:});
+      __datamunge__(-2, obj, 1082, false, varargin{:});
     end
     function predict (obj)
       % predict  Propagates every ensemble member through the nonlinear f, each perturbed by an independently-sampled draw from N(0, Q).
@@ -44,7 +44,7 @@ classdef EnsembleKalmanFilter < datamunge.NativeObject
       %   obj.predict ()
       %
       %   C++: void datamunge::filter::EnsembleKalmanFilter::predict()
-      __datamunge__(807, obj);
+      __datamunge__(1077, obj);
     end
     function update (obj, z)
       % update  The stochastic EnKF update (Evensen/Burgers): estimates the state-observation cross-covariance and innovation covariance from the ensemble's own sample statistics, then updates each member with an INDEPENDENTLY perturbed copy of `z` (adding a fresh N(0, R) draw to each member's correction) -- perturbing the observation per member, rather than applying one shared correction to all of them, is what keeps the ensemble's spread statistically consistent after the update instead of collapsing it.
@@ -55,7 +55,7 @@ classdef EnsembleKalmanFilter < datamunge.NativeObject
       %     z  double vector
       %
       %   C++: void datamunge::filter::EnsembleKalmanFilter::update(const std::vector<double> & z)
-      __datamunge__(808, obj, z);
+      __datamunge__(1078, obj, z);
     end
     function r = state (obj)
       % state  C++ datamunge::filter::EnsembleKalmanFilter::state.
@@ -66,7 +66,7 @@ classdef EnsembleKalmanFilter < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::filter::EnsembleKalmanFilter::state() const
-      r = __datamunge__(809, obj);
+      r = __datamunge__(1079, obj);
     end
     function r = covariance (obj)
       % covariance  C++ datamunge::filter::EnsembleKalmanFilter::covariance.
@@ -77,7 +77,7 @@ classdef EnsembleKalmanFilter < datamunge.NativeObject
       %     r  double matrix (rows)
       %
       %   C++: std::vector<std::vector<double>> datamunge::filter::EnsembleKalmanFilter::covariance() const
-      r = __datamunge__(810, obj);
+      r = __datamunge__(1080, obj);
     end
     function r = filter (obj, measurements)
       % filter  C++ datamunge::filter::EnsembleKalmanFilter::filter.
@@ -91,7 +91,7 @@ classdef EnsembleKalmanFilter < datamunge.NativeObject
       %     r  cell array of datamunge.KalmanState
       %
       %   C++: std::vector<KalmanState> datamunge::filter::EnsembleKalmanFilter::filter(const std::vector<std::vector<double>> & measurements)
-      r = __datamunge__(811, obj, measurements);
+      r = __datamunge__(1081, obj, measurements);
     end
   end
 end

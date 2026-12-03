@@ -51,7 +51,7 @@ classdef KernelPCA < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2586, false, varargin{:});
+      __datamunge__(-2, obj, 3012, false, varargin{:});
     end
     function r = feature_names (obj)
       % feature_names  C++ datamunge::KernelPCA::feature_names.
@@ -62,7 +62,7 @@ classdef KernelPCA < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::KernelPCA::feature_names() const
-      r = __datamunge__(2575, obj);
+      r = __datamunge__(3001, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::KernelPCA::observations.
@@ -73,7 +73,7 @@ classdef KernelPCA < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::KernelPCA::observations() const
-      r = __datamunge__(2576, obj);
+      r = __datamunge__(3002, obj);
     end
     function r = n_components (obj)
       % n_components  C++ datamunge::KernelPCA::n_components.
@@ -84,7 +84,7 @@ classdef KernelPCA < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::KernelPCA::n_components() const
-      r = __datamunge__(2577, obj);
+      r = __datamunge__(3003, obj);
     end
     function r = kept_row_indices (obj)
       % kept_row_indices  C++ datamunge::KernelPCA::kept_row_indices.
@@ -95,7 +95,7 @@ classdef KernelPCA < datamunge.NativeObject
       %     r  integer vector
       %
       %   C++: std::vector<std::size_t> datamunge::KernelPCA::kept_row_indices() const
-      r = __datamunge__(2578, obj);
+      r = __datamunge__(3004, obj);
     end
     function r = eigenvalues (obj)
       % eigenvalues  C++ datamunge::KernelPCA::eigenvalues.
@@ -106,7 +106,7 @@ classdef KernelPCA < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::KernelPCA::eigenvalues() const
-      r = __datamunge__(2579, obj);
+      r = __datamunge__(3005, obj);
     end
     function r = dimension (obj, index)
       % dimension  C++ datamunge::KernelPCA::dimension.
@@ -120,7 +120,7 @@ classdef KernelPCA < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::KernelPCA::dimension(std::size_t index) const
-      r = __datamunge__(2580, obj, index);
+      r = __datamunge__(3006, obj, index);
     end
     function r = embedding_frame (obj)
       % embedding_frame  C++ datamunge::KernelPCA::embedding_frame.
@@ -131,7 +131,7 @@ classdef KernelPCA < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::KernelPCA::embedding_frame() const
-      r = __datamunge__(2581, obj);
+      r = __datamunge__(3007, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::KernelPCA::summary.
@@ -142,7 +142,7 @@ classdef KernelPCA < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::KernelPCA::summary() const
-      r = __datamunge__(2582, obj);
+      r = __datamunge__(3008, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::KernelPCA::print_summary.
@@ -150,7 +150,7 @@ classdef KernelPCA < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::KernelPCA::print_summary() const
-      __datamunge__(2583, obj);
+      __datamunge__(3009, obj);
     end
     function r = plot_embedding (obj, varargin)
       % plot_embedding  C++ datamunge::KernelPCA::plot_embedding.
@@ -167,7 +167,7 @@ classdef KernelPCA < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::KernelPCA::plot_embedding(std::size_t dimension_x = 0, std::size_t dimension_y = 1) const
-      r = __datamunge__(2584, obj, varargin{:});
+      r = __datamunge__(3010, obj, varargin{:});
     end
     function r = plot_embedding_grouped (obj, varargin)
       % plot_embedding_grouped  C++ datamunge::KernelPCA::plot_embedding_grouped.
@@ -185,7 +185,7 @@ classdef KernelPCA < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::KernelPCA::plot_embedding_grouped(const std::vector<std::string> & group_labels, std::size_t dimension_x = 0, std::size_t dimension_y = 1) const
-      r = __datamunge__(2585, obj, varargin{:});
+      r = __datamunge__(3011, obj, varargin{:});
     end
   end
 end

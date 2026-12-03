@@ -2,6 +2,7 @@
 /// @file crc32.hpp
 /// @brief Reflected IEEE CRC-32 with actual byte folds and complete single-bit corruption scans.
 #include <array>
+#include <datamunge/algorithms/crc32.h>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -106,15 +107,11 @@ inline constexpr auto crc32_table=[] {
 /// @throws std::length_error If an event container exceeds capacity.
 /// @throws std::bad_alloc If an event append requires unavailable storage.
 inline std::uint32_t crc32_fold(std::uint32_t raw,std::string_view data,std::vector<Crc32ByteStep>* events=nullptr) {
-  std::size_t index=0;
-  for(const unsigned char byte:data) {
-    const auto before=raw;
-    const auto address=static_cast<std::uint8_t>((raw^byte)&0xFFu);
-    const auto value=crc32_table[address];
-    raw=(raw>>8)^value;
-    if(events) events->push_back({index,byte,before,address,value,raw});
-    ++index;
-  }
+  if(!events) return datamunge_algorithms_crc32_fold(raw,{data.data(),data.size()},nullptr);
+  std::vector<datamunge_algorithms_Crc32ByteStep> steps(data.size());
+  raw=datamunge_algorithms_crc32_fold(raw,{data.data(),data.size()},steps.data());
+  events->reserve(events->size()+steps.size());
+  for(const auto& e:steps) events->push_back({e.index,e.byte,e.raw_before,e.lookup_index,e.table_value,e.raw_after});
   return raw;
 }
 } // namespace detail
@@ -135,7 +132,7 @@ inline std::uint32_t crc32_fold(std::uint32_t raw,std::string_view data,std::vec
 /// - PNG specification, CRC algorithm: https://www.w3.org/TR/png/
 /// @see crc32_trace(), crc32_flip_scan()
 [[nodiscard]] inline std::uint32_t crc32(std::string_view data) {
-  return detail::crc32_fold(0xFFFFFFFFu,data)^0xFFFFFFFFu;
+  return datamunge_algorithms_crc32({data.data(),data.size()});
 }
 
 /// @brief Retain every actual lookup and raw register from the production CRC kernel.

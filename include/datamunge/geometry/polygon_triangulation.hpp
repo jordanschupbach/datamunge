@@ -5,6 +5,7 @@
 #include <datamunge/geometry/delaunay.hpp>
 #include <datamunge/geometry/point2d.hpp>
 #include <datamunge/geometry/polygon.hpp>
+#include <datamunge/geometry/polygon_triangulation.h>
 #include <vector>
 namespace datamunge::geometry {
 /// @brief Legacy floating helper retained for source compatibility; the producer uses exact predicates.
@@ -17,12 +18,7 @@ namespace detail {
 /// @return Original rounded-sign closed-triangle test, without finite or degeneracy guarantees.
 inline bool
 point_in_triangle(const Point2D& p, const Point2D& a, const Point2D& b, const Point2D& c) {
-  const double d1      = cross(a, b, p);
-  const double d2      = cross(b, c, p);
-  const double d3      = cross(c, a, p);
-  const bool   has_neg = (d1 < 0.0) || (d2 < 0.0) || (d3 < 0.0);
-  const bool   has_pos = (d1 > 0.0) || (d2 > 0.0) || (d3 > 0.0);
-  return !(has_neg && has_pos);
+  return datamunge_geometry_point_in_triangle({p.x, p.y}, {a.x, a.y}, {b.x, b.y}, {c.x, c.y}) != 0;
 }
 } // namespace detail
 

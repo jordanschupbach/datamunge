@@ -1,45 +1,26 @@
 /// @file tree_sort.cpp
-/// @brief Canonical producing kernels and native report diagnostics.
+/// @brief C++ wrapper over the C tree sort (tree_sort.h).
+#include <datamunge/algorithms/tree_sort.h>
 #include <datamunge/algorithms/tree_sort.hpp>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
 /// @brief Implement the checked canonical tree_sort_work producer; contracts are declared in the matching header.
 TreeSortWork tree_sort_work(const std::vector<int>& input, std::size_t cap) {
-  if (input.size() > 1000000)
-    throw std::length_error("tree_sort: key limit");
-  TreeSortWork r;
-  r.values = input;
-  r.left.assign(input.size(), -1);
-  r.right = r.left;
-  r.depth.resize(input.size());
-  for (std::size_t i = 1; i < input.size(); ++i) {
-    std::size_t u = 0;
-    for (;;) {
-      if (r.comparisons == cap)
-        throw std::length_error("tree_sort: comparison limit");
-      ++r.comparisons;
-      bool left  = input[i] < input[u];
-      int  child = left ? r.left[u] : r.right[u];
-      if (child < 0) {
-        (left ? r.left[u] : r.right[u]) = static_cast<int>(i);
-        r.depth[i]                      = r.depth[u] + 1;
-        break;
-      }
-      u = child;
-    }
-  }
-  std::vector<int> stack;
-  int              u = input.empty() ? -1 : 0;
-  while (u >= 0 || !stack.empty()) {
-    while (u >= 0) {
-      stack.push_back(u);
-      u = r.left[u];
-    }
-    u = stack.back();
-    stack.pop_back();
-    r.inorder.push_back(u);
-    r.sorted.push_back(r.values[u]);
-    u = r.right[u];
-  }
+  datamunge_algorithms_TreeSortWork c{};
+  base::check(datamunge_algorithms_tree_sort_work(input.data(), input.size(), cap, &c));
+  struct Free {
+    datamunge_algorithms_TreeSortWork* p;
+    ~Free() { datamunge_algorithms_TreeSortWork_free(p); }
+  } guard{&c};
+  const std::size_t n = c.size;
+  TreeSortWork      r;
+  r.values.assign(c.values, c.values + n);
+  r.left.assign(c.left, c.left + n);
+  r.right.assign(c.right, c.right + n);
+  r.depth.assign(c.depth, c.depth + n);
+  r.inorder.assign(c.inorder, c.inorder + n);
+  r.sorted.assign(c.sorted, c.sorted + n);
+  r.comparisons = c.comparisons;
   return r;
 }
 /// @brief Implement the checked canonical tree_sort producer; contracts are declared in the matching header.

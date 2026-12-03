@@ -36,7 +36,7 @@ public class DEOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public DEOptions() {
         super(RAW);
-        Rosetta.construct(this, DEOptions.class, false, 1428);
+        Rosetta.construct(this, DEOptions.class, false, 1736);
     }
 
     /**
@@ -45,7 +45,7 @@ public class DEOptions extends NativeObject {
      * @return the value of the C++ field {@code population_size}
      */
     public long getPopulationSize() {
-        return Rosetta.asLong(Rosetta.call(1412, this));
+        return Rosetta.asLong(Rosetta.call(1720, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class DEOptions extends NativeObject {
      * @param value the new value
      */
     public void setPopulationSize(long value) {
-        Rosetta.call(1413, this, value);
+        Rosetta.call(1721, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class DEOptions extends NativeObject {
      * @return the value of the C++ field {@code max_generations}
      */
     public long getMaxGenerations() {
-        return Rosetta.asLong(Rosetta.call(1414, this));
+        return Rosetta.asLong(Rosetta.call(1722, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class DEOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxGenerations(long value) {
-        Rosetta.call(1415, this, value);
+        Rosetta.call(1723, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class DEOptions extends NativeObject {
      * @return the value of the C++ field {@code differential_weight}
      */
     public double getDifferentialWeight() {
-        return Rosetta.asDouble(Rosetta.call(1416, this));
+        return Rosetta.asDouble(Rosetta.call(1724, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class DEOptions extends NativeObject {
      * @param value the new value
      */
     public void setDifferentialWeight(double value) {
-        Rosetta.call(1417, this, value);
+        Rosetta.call(1725, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class DEOptions extends NativeObject {
      * @return the value of the C++ field {@code crossover_rate}
      */
     public double getCrossoverRate() {
-        return Rosetta.asDouble(Rosetta.call(1418, this));
+        return Rosetta.asDouble(Rosetta.call(1726, this));
     }
 
     /**
@@ -108,7 +108,7 @@ public class DEOptions extends NativeObject {
      * @param value the new value
      */
     public void setCrossoverRate(double value) {
-        Rosetta.call(1419, this, value);
+        Rosetta.call(1727, this, value);
     }
 
     /**
@@ -117,7 +117,7 @@ public class DEOptions extends NativeObject {
      * @return the value of the C++ field {@code mutation_strategy}
      */
     public String getMutationStrategy() {
-        return Rosetta.asString(Rosetta.call(1420, this));
+        return Rosetta.asString(Rosetta.call(1728, this));
     }
 
     /**
@@ -126,7 +126,7 @@ public class DEOptions extends NativeObject {
      * @param value the new value
      */
     public void setMutationStrategy(String value) {
-        Rosetta.call(1421, this, value);
+        Rosetta.call(1729, this, value);
     }
 
     /**
@@ -135,7 +135,7 @@ public class DEOptions extends NativeObject {
      * @return the value of the C++ field {@code crossover_strategy}
      */
     public String getCrossoverStrategy() {
-        return Rosetta.asString(Rosetta.call(1422, this));
+        return Rosetta.asString(Rosetta.call(1730, this));
     }
 
     /**
@@ -144,7 +144,7 @@ public class DEOptions extends NativeObject {
      * @param value the new value
      */
     public void setCrossoverStrategy(String value) {
-        Rosetta.call(1423, this, value);
+        Rosetta.call(1731, this, value);
     }
 
     /**
@@ -153,7 +153,7 @@ public class DEOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1424, this));
+        return Rosetta.asDouble(Rosetta.call(1732, this));
     }
 
     /**
@@ -162,7 +162,7 @@ public class DEOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1425, this, value);
+        Rosetta.call(1733, this, value);
     }
 
     /**
@@ -171,7 +171,7 @@ public class DEOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1426, this));
+        return Rosetta.asLong(Rosetta.call(1734, this));
     }
 
     /**
@@ -180,6 +180,6 @@ public class DEOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1427, this, value);
+        Rosetta.call(1735, this, value);
     }
 }

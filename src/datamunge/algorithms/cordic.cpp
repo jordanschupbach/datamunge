@@ -1,126 +1,86 @@
 /// @file cordic.cpp
-/// @brief One floating circular CORDIC kernel, actual state recording and bounded diagnostics.
+/// @brief C++ wrappers over the C circular CORDIC API (cordic.h), including cordic_sincos()
+///        declared in pi_and_cordic.hpp.
+#include <datamunge/algorithms/cordic.h>
 #include <datamunge/algorithms/cordic.hpp>
-#include <algorithm>
-#include <array>
-#include <cmath>
-#include <limits>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Immutable stage data and checked shared recurrence helpers.
+static_assert(cordic_rotation_limit == DATAMUNGE_ALGORITHMS_CORDIC_ROTATION_LIMIT);
 namespace {
-constexpr double kCordicPi=3.14159265358979323846; ///< Original rounded double pi constant.
-using Constants=std::array<CordicConstant,cordic_rotation_limit>; ///< All nonzero binary64 stages.
-static_assert(std::numeric_limits<double>::is_iec559 && std::numeric_limits<double>::digits==53 &&
-    std::numeric_limits<double>::min_exponent==-1021,"CORDIC stage limit requires binary64");
-/// @brief Validate the finite angle independently of work/record limits.
-/// @param theta Angle to inspect.
-/// @throws std::invalid_argument Nonfinite input.
-void validate_angle(double theta) {
-    if (!std::isfinite(theta)) throw std::invalid_argument("CORDIC: angle must be finite");
+/// @brief C++ reduction from the C record.
+CordicReduction from_c(const datamunge_algorithms_CordicReduction& r) {
+  return {r.theta, r.period, r.principal, r.reduced, r.flipped};
 }
-/// @brief Validate the complete nonzero-scale iteration domain.
-/// @param iterations Stage count.
-/// @throws std::invalid_argument Count outside [0,1075].
-void validate_count(int iterations) {
-    if (iterations<0 || iterations>cordic_rotation_limit) throw std::invalid_argument("CORDIC: iterations must be in [0,1075]");
+/// @brief C++ stage constant from the C record.
+CordicConstant from_c(const datamunge_algorithms_CordicConstant& c) {
+  return {c.index, c.shift, c.angle, c.inverse_gain_step};
 }
-/// @brief Build constants using the original scale, atan and compensation expressions.
-/// @return Owned immutable-table contents for all nonzero binary64 scales.
-Constants make_constants() {
-    Constants out{};double scale=1;
-    for (int i=0;i<cordic_rotation_limit;++i) {
-        out[static_cast<std::size_t>(i)]={i,scale,std::atan(scale),1.0/std::sqrt(1.0+scale*scale)};
-        scale*=.5;
-    }
-    return out;
-}
-/// @brief Return the thread-safe lazy immutable stage table.
-/// @return Shared read-only table; initialization performs libm work once.
-const Constants& constants() {
-    /// @brief Immutable constants, initialized once under the ordinary floating environment.
-    static const Constants value=make_constants();
-    return value;
-}
-/// @brief Apply the original rounded-period reduction to an already finite input.
-/// @param theta Validated finite angle.
-/// @return Actual remainder, folded angle and sign-restoration decision.
-CordicReduction reduce_finite(double theta) {
-    const double period=2*kCordicPi,principal=std::remainder(theta,period);
-    double reduced=principal;bool flip=false;
-    if (reduced>kCordicPi/2) {reduced-=kCordicPi;flip=true;}
-    else if (reduced<-kCordicPi/2) {reduced+=kCordicPi;flip=true;}
-    return {theta,period,principal,reduced,flip};
-}
-/// @brief Execute the single producing recurrence, optionally retaining actual steps.
-/// @tparam Record Keep before/after records and extra unit-direction diagnostics.
-/// @param theta Original angle, fully validated here.
-/// @param iterations Completed-stage request, fully validated here.
-/// @param max_steps Optional positive complete trace cap; ignored when not recording.
-/// @return Owned actual result/work and optional producing records.
-/// @throws std::invalid_argument Nonfinite angle or invalid stage count.
-/// @throws std::length_error Positive complete trace cap exceeded.
-template<bool Record>
-CordicTrace run(double theta,int iterations,std::size_t max_steps) {
-    validate_angle(theta);validate_count(iterations);
-    if constexpr (Record) {
-        if (max_steps && static_cast<std::size_t>(iterations)>max_steps) throw std::length_error("CORDIC: complete trace cap");
-    }
-    CordicTrace out;auto& a=out.analysis;
-    a.reduction=reduce_finite(theta);a.residual=a.reduction.reduced;a.iterations=iterations;a.work.range_reductions=1;
-    if constexpr (Record) out.steps.reserve(static_cast<std::size_t>(iterations));
-    const Constants* table=iterations?&constants():nullptr;
-    for (int i=0;i<iterations;++i) {
-        const auto& c=(*table)[static_cast<std::size_t>(i)];
-        const double direction=a.residual>=0?1.0:-1.0;
-        CordicStep step;
-        if constexpr (Record) {
-            step.constant=c;step.direction=static_cast<int>(direction);
-            step.x_before=a.raw_x;step.y_before=a.raw_y;step.z_before=a.residual;step.gain_before=a.inverse_gain;
-        }
-        const double nx=a.raw_x-direction*a.raw_y*c.shift,ny=a.raw_y+direction*a.raw_x*c.shift;
-        a.raw_x=nx;a.raw_y=ny;a.residual-=direction*c.angle;a.inverse_gain*=c.inverse_gain_step;
-        ++a.work.rotations;++a.work.constant_lookups;++a.work.inverse_gain_products;
-        if constexpr (Record) {
-            step.x=a.raw_x;step.y=a.raw_y;step.z=a.residual;step.inverse_gain=a.inverse_gain;
-            const double norm=std::hypot(a.raw_x,a.raw_y);step.unit_x=a.raw_x/norm;step.unit_y=a.raw_y/norm;
-            ++a.work.normalizations;out.steps.push_back(step);
-        }
-    }
-    a.result={a.raw_y*a.inverse_gain,a.raw_x*a.inverse_gain};a.work.final_products=2;
-    if (a.reduction.flipped) {a.result.sin=-a.result.sin;a.result.cos=-a.result.cos;}
-    return out;
+/// @brief C++ analysis from the C record.
+CordicAnalysis from_c(const datamunge_algorithms_CordicAnalysis& c) {
+  CordicAnalysis a;
+  a.result       = {c.result.sin, c.result.cos};
+  a.reduction    = from_c(c.reduction);
+  a.iterations   = c.iterations;
+  a.raw_x        = c.raw_x;
+  a.raw_y        = c.raw_y;
+  a.residual     = c.residual;
+  a.inverse_gain = c.inverse_gain;
+  a.work         = {c.work.range_reductions,      c.work.rotations,      c.work.constant_lookups,
+                    c.work.inverse_gain_products, c.work.final_products, c.work.normalizations};
+  return a;
 }
 } // namespace
-CordicReduction cordic_reduce(double theta) {validate_angle(theta);return reduce_finite(theta);}
-std::vector<CordicConstant> cordic_stage_constants(int iterations) {
-    validate_count(iterations);if (!iterations) return {};
-    const auto& table=constants();return {table.begin(),table.begin()+iterations};
+CordicReduction cordic_reduce(double theta) {
+  datamunge_algorithms_CordicReduction out;
+  base::check(datamunge_algorithms_cordic_reduce(theta, &out));
+  return from_c(out);
 }
-CordicAnalysis cordic_sincos_analyze(double theta,int iterations) {return run<false>(theta,iterations,0).analysis;}
-CordicTrace cordic_sincos_trace(double theta,int iterations,std::size_t max_steps) {return run<true>(theta,iterations,max_steps);}
-SinCos cordic_sincos(double theta,int iterations) {return run<false>(theta,iterations,0).analysis.result;}
-std::vector<CordicErrorRow> cordic_error_sweep(const std::vector<double>& angles,
-    const std::vector<int>& counts,std::size_t max_evaluations) {
-    for (double angle:angles) validate_angle(angle);
-    for (int count:counts) validate_count(count);
-    if (!counts.empty() && angles.size()>std::numeric_limits<std::size_t>::max()/counts.size()) throw std::length_error("CORDIC sweep: evaluation overflow");
-    if (max_evaluations && angles.size()*counts.size()>max_evaluations) throw std::length_error("CORDIC sweep: complete evaluation cap");
-    if (counts.empty()) return {};
-    std::vector<SinCos> reference;reference.reserve(angles.size());
-    for (double theta:angles) reference.push_back({std::sin(theta),std::cos(theta)});
-    std::vector<CordicErrorRow> out;out.reserve(counts.size());
-    for (int count:counts) {
-        CordicErrorRow row;row.iterations=count;row.samples=angles.size();row.has_samples=!angles.empty();
-        for (std::size_t i=0;i<angles.size();++i) {
-            const auto value=cordic_sincos(angles[i],count);
-            const double se=std::abs(value.sin-reference[i].sin),ce=std::abs(value.cos-reference[i].cos),score=std::max(se,ce);
-            row.max_sin_error=std::max(row.max_sin_error,se);row.max_cos_error=std::max(row.max_cos_error,ce);
-            row.max_norm_error=std::max(row.max_norm_error,std::abs(std::hypot(value.sin,value.cos)-1));
-            if (!i || score>row.max_component_error) {row.max_component_error=score;row.worst_angle=angles[i];}
-        }
-        out.push_back(row);
-    }
-    return out;
+std::vector<CordicConstant> cordic_stage_constants(int iterations) {
+  std::vector<datamunge_algorithms_CordicConstant> c(
+      iterations > 0 && iterations <= cordic_rotation_limit ? static_cast<std::size_t>(iterations) : 0);
+  base::check(datamunge_algorithms_cordic_stage_constants(iterations, c.data()));
+  std::vector<CordicConstant> out;
+  out.reserve(c.size());
+  for (const auto& k : c) out.push_back(from_c(k));
+  return out;
+}
+CordicAnalysis cordic_sincos_analyze(double theta, int iterations) {
+  datamunge_algorithms_CordicAnalysis out;
+  base::check(datamunge_algorithms_cordic_sincos_analyze(theta, iterations, &out));
+  return from_c(out);
+}
+CordicTrace cordic_sincos_trace(double theta, int iterations, std::size_t max_steps) {
+  datamunge_algorithms_CordicTrace c{};
+  base::check(datamunge_algorithms_cordic_sincos_trace(theta, iterations, max_steps, &c));
+  struct Release {
+    datamunge_algorithms_CordicTrace* c;
+    ~Release() { datamunge_algorithms_CordicTrace_free(c); }
+  } release{&c};
+  CordicTrace t;
+  t.analysis = from_c(c.analysis);
+  t.steps.reserve(c.step_count);
+  for (std::size_t i = 0; i < c.step_count; ++i) {
+    const auto& s = c.steps[i];
+    t.steps.push_back({from_c(s.constant), s.direction, s.x_before, s.y_before, s.z_before, s.gain_before, s.x, s.y,
+                       s.z, s.inverse_gain, s.unit_x, s.unit_y});
+  }
+  return t;
+}
+SinCos cordic_sincos(double theta, int iterations) {
+  datamunge_algorithms_SinCos out;
+  base::check(datamunge_algorithms_cordic_sincos(theta, iterations, &out));
+  return {out.sin, out.cos};
+}
+std::vector<CordicErrorRow> cordic_error_sweep(const std::vector<double>& angles, const std::vector<int>& counts,
+                                               std::size_t max_evaluations) {
+  std::vector<datamunge_algorithms_CordicErrorRow> rows(counts.size());
+  base::check(datamunge_algorithms_cordic_error_sweep(angles.data(), angles.size(), counts.data(), counts.size(),
+                                                      max_evaluations, rows.data()));
+  std::vector<CordicErrorRow> out;
+  out.reserve(rows.size());
+  for (const auto& r : rows)
+    out.push_back({r.iterations, r.samples, r.has_samples, r.max_sin_error, r.max_cos_error, r.max_component_error,
+                   r.max_norm_error, r.worst_angle});
+  return out;
 }
 } // namespace datamunge::algorithms

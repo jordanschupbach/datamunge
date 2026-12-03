@@ -40,7 +40,7 @@ public class Point2D extends NativeObject {
     @SuppressWarnings("this-escape")
     public Point2D() {
         super(RAW);
-        Rosetta.construct(this, Point2D.class, false, 676);
+        Rosetta.construct(this, Point2D.class, false, 946);
     }
 
     /**
@@ -55,7 +55,7 @@ public class Point2D extends NativeObject {
     public boolean equals(Object other) {
         if (other == this) return true;
         if (other == null || isClosed()) return false;
-        return Rosetta.equal(670, this, other);
+        return Rosetta.equal(940, this, other);
     }
 
     /**
@@ -84,7 +84,7 @@ public class Point2D extends NativeObject {
      * @see "operator=="
      */
     public boolean notEquals(Point2D other) {
-        return Rosetta.asBoolean(Rosetta.call(671, this, other));
+        return Rosetta.asBoolean(Rosetta.call(941, this, other));
     }
 
     /**
@@ -93,7 +93,7 @@ public class Point2D extends NativeObject {
      * @return the value of the C++ field {@code x}
      */
     public double getX() {
-        return Rosetta.asDouble(Rosetta.call(672, this));
+        return Rosetta.asDouble(Rosetta.call(942, this));
     }
 
     /**
@@ -102,7 +102,7 @@ public class Point2D extends NativeObject {
      * @param value the new value
      */
     public void setX(double value) {
-        Rosetta.call(673, this, value);
+        Rosetta.call(943, this, value);
     }
 
     /**
@@ -111,7 +111,7 @@ public class Point2D extends NativeObject {
      * @return the value of the C++ field {@code y}
      */
     public double getY() {
-        return Rosetta.asDouble(Rosetta.call(674, this));
+        return Rosetta.asDouble(Rosetta.call(944, this));
     }
 
     /**
@@ -120,6 +120,6 @@ public class Point2D extends NativeObject {
      * @param value the new value
      */
     public void setY(double value) {
-        Rosetta.call(675, this, value);
+        Rosetta.call(945, this, value);
     }
 }

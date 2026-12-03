@@ -35,7 +35,7 @@ classdef AlphaBetaFilter < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 770, false, varargin{:});
+      __datamunge__(-2, obj, 1040, false, varargin{:});
     end
     function update (obj, z)
       % update  Predicts one step ahead, then corrects toward measurement `z`: x_pred = x + v*dt; residual = z - x_pred; x = x_pred + alpha*residual; v += (beta/dt)*residual.
@@ -46,7 +46,7 @@ classdef AlphaBetaFilter < datamunge.NativeObject
       %     z  double
       %
       %   C++: void datamunge::filter::AlphaBetaFilter::update(double z)
-      __datamunge__(763, obj, z);
+      __datamunge__(1033, obj, z);
     end
     function r = position (obj)
       % position  C++ datamunge::filter::AlphaBetaFilter::position.
@@ -57,7 +57,7 @@ classdef AlphaBetaFilter < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::filter::AlphaBetaFilter::position() const
-      r = __datamunge__(764, obj);
+      r = __datamunge__(1034, obj);
     end
     function r = velocity (obj)
       % velocity  C++ datamunge::filter::AlphaBetaFilter::velocity.
@@ -68,7 +68,7 @@ classdef AlphaBetaFilter < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::filter::AlphaBetaFilter::velocity() const
-      r = __datamunge__(765, obj);
+      r = __datamunge__(1035, obj);
     end
     function r = alpha (obj)
       % alpha  The position-correction gain alpha.
@@ -79,7 +79,7 @@ classdef AlphaBetaFilter < datamunge.NativeObject
       %     r  double: The value passed to the constructor.
       %
       %   C++: double datamunge::filter::AlphaBetaFilter::alpha() const
-      r = __datamunge__(766, obj);
+      r = __datamunge__(1036, obj);
     end
     function r = beta (obj)
       % beta  The velocity-correction gain beta.
@@ -90,7 +90,7 @@ classdef AlphaBetaFilter < datamunge.NativeObject
       %     r  double: The value passed to the constructor.
       %
       %   C++: double datamunge::filter::AlphaBetaFilter::beta() const
-      r = __datamunge__(767, obj);
+      r = __datamunge__(1037, obj);
     end
     function r = dt (obj)
       % dt  The time step between measurements.
@@ -101,7 +101,7 @@ classdef AlphaBetaFilter < datamunge.NativeObject
       %     r  double: The value passed to the constructor.
       %
       %   C++: double datamunge::filter::AlphaBetaFilter::dt() const
-      r = __datamunge__(768, obj);
+      r = __datamunge__(1038, obj);
     end
     function r = filter (obj, measurements)
       % filter  C++ datamunge::filter::AlphaBetaFilter::filter.
@@ -115,7 +115,7 @@ classdef AlphaBetaFilter < datamunge.NativeObject
       %     r  cell array of datamunge.AlphaBetaState
       %
       %   C++: std::vector<AlphaBetaState> datamunge::filter::AlphaBetaFilter::filter(const std::vector<double> & measurements)
-      r = __datamunge__(769, obj, measurements);
+      r = __datamunge__(1039, obj, measurements);
     end
   end
 end

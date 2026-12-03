@@ -39,7 +39,7 @@ classdef NesterovAcceleratedGradient < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1639, false, varargin{:});
+      __datamunge__(-2, obj, 1994, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run NesterovAcceleratedGradient from the supplied point using the configured finite budget. Evaluates the gradient at coordinates+momentum*velocity, then updates velocity and coordinates. Tests that look-ahead gradient after the update. Fixed momentum and rate do not implement every strongly-convex acceleration schedule. O(p) reset local state.
@@ -67,7 +67,7 @@ classdef NesterovAcceleratedGradient < datamunge.NativeObject
       %   C++: double datamunge::optim::NesterovAcceleratedGradient::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.NesterovAcceleratedGradientOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1637, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(1992, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -78,7 +78,7 @@ classdef NesterovAcceleratedGradient < datamunge.NativeObject
       %     r  datamunge.NesterovAcceleratedGradientOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const NesterovAcceleratedGradientOptions & datamunge::optim::NesterovAcceleratedGradient::options() const
-      r = __datamunge__(1638, obj);
+      r = __datamunge__(1993, obj);
     end
   end
 end

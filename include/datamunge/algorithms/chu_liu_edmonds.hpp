@@ -2,6 +2,7 @@
 /// @file chu_liu_edmonds.hpp
 /// @brief Checked minimum rooted directed arborescences with original-edge recovery and actual contractions.
 #include <datamunge/algorithms/mst_result.hpp>
+#include <datamunge/algorithms/chu_liu_edmonds.h>
 #include <limits>
 namespace datamunge::algorithms {
 /// @brief No incoming edge for the root or for a missing phase choice.

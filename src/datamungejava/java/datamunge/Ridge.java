@@ -31,7 +31,7 @@ public class Ridge extends NativeObject {
     @SuppressWarnings("this-escape")
     public Ridge(DataFrame data, String formula) {
         super(RAW);
-        Rosetta.construct(this, Ridge.class, false, 2424, data, formula);
+        Rosetta.construct(this, Ridge.class, false, 2845, data, formula);
     }
 
     /**
@@ -48,7 +48,7 @@ public class Ridge extends NativeObject {
     @SuppressWarnings("this-escape")
     public Ridge(DataFrame data, String formula, double lambda) {
         super(RAW);
-        Rosetta.construct(this, Ridge.class, false, 2424, data, formula, lambda);
+        Rosetta.construct(this, Ridge.class, false, 2845, data, formula, lambda);
     }
 
     /**
@@ -66,7 +66,7 @@ public class Ridge extends NativeObject {
     @SuppressWarnings("this-escape")
     public Ridge(DataFrame data, String formula, double lambda, long nLambda) {
         super(RAW);
-        Rosetta.construct(this, Ridge.class, false, 2424, data, formula, lambda, nLambda);
+        Rosetta.construct(this, Ridge.class, false, 2845, data, formula, lambda, nLambda);
     }
 
     /**
@@ -85,7 +85,7 @@ public class Ridge extends NativeObject {
     @SuppressWarnings("this-escape")
     public Ridge(DataFrame data, String formula, double lambda, long nLambda, long cvFolds) {
         super(RAW);
-        Rosetta.construct(this, Ridge.class, false, 2424, data, formula, lambda, nLambda, cvFolds);
+        Rosetta.construct(this, Ridge.class, false, 2845, data, formula, lambda, nLambda, cvFolds);
     }
 
     /**
@@ -105,7 +105,7 @@ public class Ridge extends NativeObject {
     @SuppressWarnings("this-escape")
     public Ridge(DataFrame data, String formula, double lambda, long nLambda, long cvFolds, boolean standardize) {
         super(RAW);
-        Rosetta.construct(this, Ridge.class, false, 2424, data, formula, lambda, nLambda, cvFolds, standardize);
+        Rosetta.construct(this, Ridge.class, false, 2845, data, formula, lambda, nLambda, cvFolds, standardize);
     }
 
     /**
@@ -124,7 +124,7 @@ public class Ridge extends NativeObject {
     @SuppressWarnings("this-escape")
     public Ridge(DataFrame data, String formula, double lambda, long nLambda, long cvFolds, boolean standardize, long seed) {
         super(RAW);
-        Rosetta.construct(this, Ridge.class, false, 2424, data, formula, lambda, nLambda, cvFolds, standardize, seed);
+        Rosetta.construct(this, Ridge.class, false, 2845, data, formula, lambda, nLambda, cvFolds, standardize, seed);
     }
 
     /**
@@ -135,7 +135,7 @@ public class Ridge extends NativeObject {
      * @return the result
      */
     public String formulaText() {
-        return Rosetta.asString(Rosetta.call(2403, this));
+        return Rosetta.asString(Rosetta.call(2822, this));
     }
 
     /**
@@ -146,7 +146,7 @@ public class Ridge extends NativeObject {
      * @return the result
      */
     public boolean hasIntercept() {
-        return Rosetta.asBoolean(Rosetta.call(2404, this));
+        return Rosetta.asBoolean(Rosetta.call(2823, this));
     }
 
     /**
@@ -157,7 +157,7 @@ public class Ridge extends NativeObject {
      * @return the result
      */
     public List<String> predictorNames() {
-        return Rosetta.asList(Rosetta.call(2405, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2824, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -168,7 +168,7 @@ public class Ridge extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2406, this));
+        return Rosetta.asLong(Rosetta.call(2825, this));
     }
 
     /**
@@ -179,7 +179,7 @@ public class Ridge extends NativeObject {
      * @return the result
      */
     public double lambda() {
-        return Rosetta.asDouble(Rosetta.call(2407, this));
+        return Rosetta.asDouble(Rosetta.call(2826, this));
     }
 
     /**
@@ -190,7 +190,7 @@ public class Ridge extends NativeObject {
      * @return the result
      */
     public boolean lambdaWasSelected() {
-        return Rosetta.asBoolean(Rosetta.call(2408, this));
+        return Rosetta.asBoolean(Rosetta.call(2827, this));
     }
 
     /**
@@ -201,7 +201,7 @@ public class Ridge extends NativeObject {
      * @return the result
      */
     public double[] lambdaPath() {
-        return Rosetta.asDoubles(Rosetta.call(2409, this));
+        return Rosetta.asDoubles(Rosetta.call(2828, this));
     }
 
     /**
@@ -212,7 +212,7 @@ public class Ridge extends NativeObject {
      * @return the result
      */
     public double[] cvMeanSquaredError() {
-        return Rosetta.asDoubles(Rosetta.call(2410, this));
+        return Rosetta.asDoubles(Rosetta.call(2829, this));
     }
 
     /**
@@ -223,7 +223,7 @@ public class Ridge extends NativeObject {
      * @return the result
      */
     public double[] coefficients() {
-        return Rosetta.asDoubles(Rosetta.call(2411, this));
+        return Rosetta.asDoubles(Rosetta.call(2830, this));
     }
 
     /**
@@ -234,7 +234,7 @@ public class Ridge extends NativeObject {
      * @return the result
      */
     public double intercept() {
-        return Rosetta.asDouble(Rosetta.call(2412, this));
+        return Rosetta.asDouble(Rosetta.call(2831, this));
     }
 
     /**
@@ -245,7 +245,7 @@ public class Ridge extends NativeObject {
      * @return the result
      */
     public double[] fittedValues() {
-        return Rosetta.asDoubles(Rosetta.call(2413, this));
+        return Rosetta.asDoubles(Rosetta.call(2832, this));
     }
 
     /**
@@ -256,7 +256,7 @@ public class Ridge extends NativeObject {
      * @return the result
      */
     public double[] residuals() {
-        return Rosetta.asDoubles(Rosetta.call(2414, this));
+        return Rosetta.asDoubles(Rosetta.call(2833, this));
     }
 
     /**
@@ -267,7 +267,7 @@ public class Ridge extends NativeObject {
      * @return the result
      */
     public double rSquared() {
-        return Rosetta.asDouble(Rosetta.call(2415, this));
+        return Rosetta.asDouble(Rosetta.call(2834, this));
     }
 
     /**
@@ -278,7 +278,7 @@ public class Ridge extends NativeObject {
      * @return the result
      */
     public double rmse() {
-        return Rosetta.asDouble(Rosetta.call(2416, this));
+        return Rosetta.asDouble(Rosetta.call(2835, this));
     }
 
     /**
@@ -289,7 +289,7 @@ public class Ridge extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2417, this));
+        return Rosetta.asString(Rosetta.call(2836, this));
     }
 
     /**
@@ -298,7 +298,7 @@ public class Ridge extends NativeObject {
      * <p>C++: {@code void datamunge::Ridge::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2418, this);
+        Rosetta.call(2837, this);
     }
 
     /**
@@ -310,7 +310,7 @@ public class Ridge extends NativeObject {
      * @return the result
      */
     public double[] predict(DataFrame newdata) {
-        return Rosetta.asDoubles(Rosetta.call(2419, this, newdata));
+        return Rosetta.asDoubles(Rosetta.call(2838, this, newdata));
     }
 
     /**
@@ -321,7 +321,7 @@ public class Ridge extends NativeObject {
      * @return the result
      */
     public RPlot plotCoefficientPath() {
-        return Rosetta.asObject(Rosetta.call(2420, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2839, this), RPlot.class);
     }
 
     /**
@@ -332,7 +332,7 @@ public class Ridge extends NativeObject {
      * @return the result
      */
     public RPlot plotCvCurve() {
-        return Rosetta.asObject(Rosetta.call(2421, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2840, this), RPlot.class);
     }
 
     /**
@@ -343,7 +343,7 @@ public class Ridge extends NativeObject {
      * @return the result
      */
     public RPlot plotPredictedVsActual() {
-        return Rosetta.asObject(Rosetta.call(2422, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2841, this), RPlot.class);
     }
 
     /**
@@ -354,6 +354,28 @@ public class Ridge extends NativeObject {
      * @return the result
      */
     public RPlot plotResidualsVsFitted() {
-        return Rosetta.asObject(Rosetta.call(2423, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2842, this), RPlot.class);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::Ridge::plot_residuals() const}
+     *
+     * @return The plot.
+     */
+    public RPlot plotResiduals() {
+        return Rosetta.asObject(Rosetta.call(2843, this), RPlot.class);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * <p>C++: {@code datamunge::graphics::RLayout datamunge::Ridge::plot_diagnostics() const}
+     *
+     * @return The layout of the standard figures.
+     */
+    public RLayout plotDiagnostics() {
+        return Rosetta.asObject(Rosetta.call(2844, this), RLayout.class);
     }
 }

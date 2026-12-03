@@ -33,7 +33,7 @@ public class LaplacianEigenmaps extends NativeObject {
     @SuppressWarnings("this-escape")
     public LaplacianEigenmaps(DataFrame data, List<String> featureColumns) {
         super(RAW);
-        Rosetta.construct(this, LaplacianEigenmaps.class, false, 2562, data, featureColumns);
+        Rosetta.construct(this, LaplacianEigenmaps.class, false, 2988, data, featureColumns);
     }
 
     /**
@@ -50,7 +50,7 @@ public class LaplacianEigenmaps extends NativeObject {
     @SuppressWarnings("this-escape")
     public LaplacianEigenmaps(DataFrame data, List<String> featureColumns, long nComponents) {
         super(RAW);
-        Rosetta.construct(this, LaplacianEigenmaps.class, false, 2562, data, featureColumns, nComponents);
+        Rosetta.construct(this, LaplacianEigenmaps.class, false, 2988, data, featureColumns, nComponents);
     }
 
     /**
@@ -68,7 +68,7 @@ public class LaplacianEigenmaps extends NativeObject {
     @SuppressWarnings("this-escape")
     public LaplacianEigenmaps(DataFrame data, List<String> featureColumns, long nComponents, long nNeighbors) {
         super(RAW);
-        Rosetta.construct(this, LaplacianEigenmaps.class, false, 2562, data, featureColumns, nComponents, nNeighbors);
+        Rosetta.construct(this, LaplacianEigenmaps.class, false, 2988, data, featureColumns, nComponents, nNeighbors);
     }
 
     /**
@@ -85,7 +85,7 @@ public class LaplacianEigenmaps extends NativeObject {
     @SuppressWarnings("this-escape")
     public LaplacianEigenmaps(DataFrame data, List<String> featureColumns, long nComponents, long nNeighbors, double heatKernelT) {
         super(RAW);
-        Rosetta.construct(this, LaplacianEigenmaps.class, false, 2562, data, featureColumns, nComponents, nNeighbors, heatKernelT);
+        Rosetta.construct(this, LaplacianEigenmaps.class, false, 2988, data, featureColumns, nComponents, nNeighbors, heatKernelT);
     }
 
     /**
@@ -102,7 +102,7 @@ public class LaplacianEigenmaps extends NativeObject {
     @SuppressWarnings("this-escape")
     public LaplacianEigenmaps(DataFrame data, String encodedFeatureColumns) {
         super(RAW);
-        Rosetta.construct(this, LaplacianEigenmaps.class, false, 2562, data, encodedFeatureColumns);
+        Rosetta.construct(this, LaplacianEigenmaps.class, false, 2988, data, encodedFeatureColumns);
     }
 
     /**
@@ -120,7 +120,7 @@ public class LaplacianEigenmaps extends NativeObject {
     @SuppressWarnings("this-escape")
     public LaplacianEigenmaps(DataFrame data, String encodedFeatureColumns, long nComponents) {
         super(RAW);
-        Rosetta.construct(this, LaplacianEigenmaps.class, false, 2562, data, encodedFeatureColumns, nComponents);
+        Rosetta.construct(this, LaplacianEigenmaps.class, false, 2988, data, encodedFeatureColumns, nComponents);
     }
 
     /**
@@ -139,7 +139,7 @@ public class LaplacianEigenmaps extends NativeObject {
     @SuppressWarnings("this-escape")
     public LaplacianEigenmaps(DataFrame data, String encodedFeatureColumns, long nComponents, long nNeighbors) {
         super(RAW);
-        Rosetta.construct(this, LaplacianEigenmaps.class, false, 2562, data, encodedFeatureColumns, nComponents, nNeighbors);
+        Rosetta.construct(this, LaplacianEigenmaps.class, false, 2988, data, encodedFeatureColumns, nComponents, nNeighbors);
     }
 
     /**
@@ -157,7 +157,7 @@ public class LaplacianEigenmaps extends NativeObject {
     @SuppressWarnings("this-escape")
     public LaplacianEigenmaps(DataFrame data, String encodedFeatureColumns, long nComponents, long nNeighbors, double heatKernelT) {
         super(RAW);
-        Rosetta.construct(this, LaplacianEigenmaps.class, false, 2562, data, encodedFeatureColumns, nComponents, nNeighbors, heatKernelT);
+        Rosetta.construct(this, LaplacianEigenmaps.class, false, 2988, data, encodedFeatureColumns, nComponents, nNeighbors, heatKernelT);
     }
 
     /**
@@ -168,7 +168,7 @@ public class LaplacianEigenmaps extends NativeObject {
      * @return the result
      */
     public List<String> featureNames() {
-        return Rosetta.asList(Rosetta.call(2551, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2977, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -179,7 +179,7 @@ public class LaplacianEigenmaps extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2552, this));
+        return Rosetta.asLong(Rosetta.call(2978, this));
     }
 
     /**
@@ -190,7 +190,7 @@ public class LaplacianEigenmaps extends NativeObject {
      * @return the result
      */
     public long nComponents() {
-        return Rosetta.asLong(Rosetta.call(2553, this));
+        return Rosetta.asLong(Rosetta.call(2979, this));
     }
 
     /**
@@ -201,7 +201,7 @@ public class LaplacianEigenmaps extends NativeObject {
      * @return the result
      */
     public long[] keptRowIndices() {
-        return Rosetta.asLongs(Rosetta.call(2554, this));
+        return Rosetta.asLongs(Rosetta.call(2980, this));
     }
 
     /**
@@ -212,7 +212,7 @@ public class LaplacianEigenmaps extends NativeObject {
      * @return the result
      */
     public double[] eigenvalues() {
-        return Rosetta.asDoubles(Rosetta.call(2555, this));
+        return Rosetta.asDoubles(Rosetta.call(2981, this));
     }
 
     /**
@@ -224,7 +224,7 @@ public class LaplacianEigenmaps extends NativeObject {
      * @return the result
      */
     public double[] dimension(long index) {
-        return Rosetta.asDoubles(Rosetta.call(2556, this, index));
+        return Rosetta.asDoubles(Rosetta.call(2982, this, index));
     }
 
     /**
@@ -235,7 +235,7 @@ public class LaplacianEigenmaps extends NativeObject {
      * @return the result
      */
     public DataFrame embeddingFrame() {
-        return Rosetta.asObject(Rosetta.call(2557, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2983, this), DataFrame.class);
     }
 
     /**
@@ -246,7 +246,7 @@ public class LaplacianEigenmaps extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2558, this));
+        return Rosetta.asString(Rosetta.call(2984, this));
     }
 
     /**
@@ -255,7 +255,7 @@ public class LaplacianEigenmaps extends NativeObject {
      * <p>C++: {@code void datamunge::LaplacianEigenmaps::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2559, this);
+        Rosetta.call(2985, this);
     }
 
     /**
@@ -268,7 +268,7 @@ public class LaplacianEigenmaps extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding() {
-        return Rosetta.asObject(Rosetta.call(2560, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2986, this), RPlot.class);
     }
 
     /**
@@ -282,7 +282,7 @@ public class LaplacianEigenmaps extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding(long dimensionX) {
-        return Rosetta.asObject(Rosetta.call(2560, this, dimensionX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2986, this, dimensionX), RPlot.class);
     }
 
     /**
@@ -295,7 +295,7 @@ public class LaplacianEigenmaps extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding(long dimensionX, long dimensionY) {
-        return Rosetta.asObject(Rosetta.call(2560, this, dimensionX, dimensionY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2986, this, dimensionX, dimensionY), RPlot.class);
     }
 
     /**
@@ -309,7 +309,7 @@ public class LaplacianEigenmaps extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels) {
-        return Rosetta.asObject(Rosetta.call(2561, this, groupLabels), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2987, this, groupLabels), RPlot.class);
     }
 
     /**
@@ -324,7 +324,7 @@ public class LaplacianEigenmaps extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels, long dimensionX) {
-        return Rosetta.asObject(Rosetta.call(2561, this, groupLabels, dimensionX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2987, this, groupLabels, dimensionX), RPlot.class);
     }
 
     /**
@@ -338,6 +338,6 @@ public class LaplacianEigenmaps extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels, long dimensionX, long dimensionY) {
-        return Rosetta.asObject(Rosetta.call(2561, this, groupLabels, dimensionX, dimensionY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2987, this, groupLabels, dimensionX, dimensionY), RPlot.class);
     }
 }

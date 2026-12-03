@@ -1,48 +1,36 @@
 #pragma once
 /// @file gamma_sampling.hpp
-/// @brief Internal gamma sampling for normalized weights and matrix laws.
+/// @brief Internal Marsaglia–Tsang gamma draws on the log scale (C++ names for kernels.h).
 
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/random/distributions.hpp>
 #include <datamunge/random/random.hpp>
-#include <cmath>
+#include "kernels.h"
 
 namespace datamunge::random::detail {
 
-/// @brief Samples a uniform value strictly between zero and one.
-/// @param rng Engine supplying 53-bit uniform values.
-/// @return An open-interval uniform variate.
+/// @brief A uniform01 draw that is never zero.
 inline long double positive_uniform(RandomGenerator& rng) {
-  double sample;
-  do {
-    sample = rng.uniform01();
-  } while (sample == 0);
-  return sample;
+  long double value = 0;
+  datamunge_status status;
+  {
+    RandomSource source(rng);
+    status = datamunge_random_positive_uniform(source.get(), &value);
+  }
+  base::check(status);
+  return value;
 }
 
-/// @brief Uses the Marsaglia–Tsang sampler for the logarithm of a unit-scale gamma draw.
-/// @param rng Engine supplying uniform and normal draws.
-/// @param shape Positive gamma shape.
-/// @param log_scale Factor applied to the log draw to prevent overflow at tiny shapes.
-/// @return Scaled log gamma variate.
+/// @brief log_scale * log(Gamma(shape) draw), boosted below shape 1.
 inline long double gamma_draw_log(RandomGenerator& rng, long double shape, long double log_scale) {
-  if (shape < 1) {
-    const auto boosted = gamma_draw_log(rng, 1 + shape, log_scale);
-    return boosted + (log_scale / shape) * std::log(positive_uniform(rng));
+  long double value = 0;
+  datamunge_status status;
+  {
+    RandomSource source(rng);
+    status = datamunge_random_gamma_draw_log(source.get(), shape, log_scale, &value);
   }
-  const auto d = shape - 1.L / 3;
-  const auto c = (1.L / 3) / std::sqrt(d);
-  for (;;) {
-    const long double z = rng.normal();
-    const auto w = c * z;
-    if (w <= -1)
-      continue;
-    const auto u = rng.uniform01();
-    const auto square = z * z;
-    const auto delta = w * (3 + w * (3 + w));
-    if (u < 1 - .0331L * square * square ||
-        std::log(u) < square / 2 - d * gamma_divergence(delta))
-      return log_scale * (std::log(d) + 3 * std::log1p(w));
-  }
+  base::check(status);
+  return value;
 }
 
 } // namespace datamunge::random::detail

@@ -8,7 +8,8 @@
  * implement {@link datamunge.NativeError}.
  *
  * <p>The JNI library is the file named by the system property {@code datamunge.library} or the environment
- * variable {@code DATAMUNGE_JAVA_LIBRARY}; otherwise {@code System.loadLibrary("datamunge_java")} loads
+ * variable {@code DATAMUNGE_JAVA_LIBRARY}; otherwise the jar resource {@code /datamunge/native/<os>-<arch>/libdatamunge_java.so}
+ * (a Maven/Gradle package carrying it), else {@code System.loadLibrary("datamunge_java")} loads
  * {@code libdatamunge_java.so} ({@code .dylib}, {@code datamunge_java.dll}) from {@code java.library.path}.
  */
 package datamunge;

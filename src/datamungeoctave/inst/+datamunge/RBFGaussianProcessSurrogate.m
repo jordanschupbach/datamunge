@@ -37,6 +37,7 @@ classdef RBFGaussianProcessSurrogate < datamunge.BayesianSurrogate
   %     fit  Fits the GP to the observations (refitting hyperparameters when configured).
   %     acquisition  The configured acquisition at `point`.
   %     predict  Posterior mean and standard deviation at `point`.
+  %     joint_posterior  Return the joint noise-free posterior over ordered query points. Observation noise conditions the training fit and is excluded from query covariance. Identical queries have the same latent variable. An empty query list after fitting gives an empty posterior.
   %     log_marginal_likelihood  Log marginal likelihood of the values at the hyperparameters in use.
   %     length_scale  The length scale in use (fitted, after fit(), when fitting is on).
   %     noise  The noise variance in use, in normalised units when normalising.
@@ -73,7 +74,7 @@ classdef RBFGaussianProcessSurrogate < datamunge.BayesianSurrogate
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1794, ~strcmp (class (obj), 'datamunge.RBFGaussianProcessSurrogate'), varargin{:});
+      __datamunge__(-2, obj, 1938, ~strcmp (class (obj), 'datamunge.RBFGaussianProcessSurrogate'), varargin{:});
     end
     function r = options (obj)
       % options  The options this surrogate was built with.
@@ -84,7 +85,7 @@ classdef RBFGaussianProcessSurrogate < datamunge.BayesianSurrogate
       %     r  datamunge.GaussianProcessSurrogateOptions: The stored options.
       %
       %   C++: const GaussianProcessSurrogateOptions & datamunge::optim::RBFGaussianProcessSurrogate::options() const
-      r = __datamunge__(1782, obj);
+      r = __datamunge__(1925, obj);
     end
     function fit (obj, points, values)
       % fit  Fits the GP to the observations (refitting hyperparameters when configured).
@@ -99,7 +100,7 @@ classdef RBFGaussianProcessSurrogate < datamunge.BayesianSurrogate
       %     datamunge:invalid_argument  If the data are empty, mismatched or of mixed dimension. (C++ std::invalid_argument)
       %
       %   C++: void datamunge::optim::RBFGaussianProcessSurrogate::fit(const std::vector<std::vector<double>> & points, const std::vector<double> & values)
-      __datamunge__(1783, obj, points, values);
+      __datamunge__(1926, obj, points, values);
     end
     function r = acquisition (obj, point, incumbent)
       % acquisition  The configured acquisition at `point`.
@@ -117,7 +118,7 @@ classdef RBFGaussianProcessSurrogate < datamunge.BayesianSurrogate
       %     datamunge:invalid_argument  If `point` has the wrong dimension. (C++ std::invalid_argument)
       %
       %   C++: double datamunge::optim::RBFGaussianProcessSurrogate::acquisition(const std::vector<double> & point, double incumbent)
-      r = __datamunge__(1784, obj, point, incumbent);
+      r = __datamunge__(1927, obj, point, incumbent);
     end
     function r = predict (obj, point)
       % predict  Posterior mean and standard deviation at `point`.
@@ -135,7 +136,34 @@ classdef RBFGaussianProcessSurrogate < datamunge.BayesianSurrogate
       %     datamunge:invalid_argument  If `point` has the wrong dimension. (C++ std::invalid_argument)
       %
       %   C++: SurrogatePrediction datamunge::optim::RBFGaussianProcessSurrogate::predict(const std::vector<double> & point) const
-      r = __datamunge__(1785, obj, point);
+      r = __datamunge__(1928, obj, point);
+    end
+    function r = joint_posterior (obj, queries)
+      % joint_posterior  Return the joint noise-free posterior over ordered query points. Observation noise conditions the training fit and is excluded from query covariance. Identical queries have the same latent variable. An empty query list after fitting gives an empty posterior.
+      %
+      %   r = obj.joint_posterior (queries)
+      %
+      %   Example:
+      %     dm::optim::RBFGaussianProcessSurrogate gp(1.0, 0.1);
+      %     gp.fit({{0.0}}, {1.0});
+      %     const auto joint = gp.joint_posterior({{0.2}, {0.4}});
+      %     std::print("{}\n", joint.covariance.size()); // 4
+      %
+      %   Inputs:
+      %     queries  double matrix (rows): Finite coordinates matching the training dimension.
+      %
+      %   Output:
+      %     r  datamunge.GaussianJointPosterior: Owned means and square row-major covariance.
+      %
+      %   Errors:
+      %     datamunge:native  The model has yet to be fitted. (C++ std::logic_error)
+      %     datamunge:invalid_argument  A query has nonfinite coordinates or the wrong shape. (C++ std::invalid_argument)
+      %     datamunge:length_error  Posterior matrix size exceeds representable range. (C++ std::length_error)
+      %
+      %   C++: GaussianJointPosterior datamunge::optim::RBFGaussianProcessSurrogate::joint_posterior(const std::vector<std::vector<double>> & queries) const
+      %
+      %   See also: datamunge.predict(), datamunge.joint_bayesian_search()
+      r = __datamunge__(1929, obj, queries);
     end
     function r = log_marginal_likelihood (obj)
       % log_marginal_likelihood  Log marginal likelihood of the values at the hyperparameters in use.
@@ -151,7 +179,7 @@ classdef RBFGaussianProcessSurrogate < datamunge.BayesianSurrogate
       %     r  double
       %
       %   C++: double datamunge::optim::RBFGaussianProcessSurrogate::log_marginal_likelihood() const
-      r = __datamunge__(1786, obj);
+      r = __datamunge__(1930, obj);
     end
     function r = length_scale (obj)
       % length_scale  The length scale in use (fitted, after fit(), when fitting is on).
@@ -164,7 +192,7 @@ classdef RBFGaussianProcessSurrogate < datamunge.BayesianSurrogate
       %     r  double
       %
       %   C++: double datamunge::optim::RBFGaussianProcessSurrogate::length_scale() const
-      r = __datamunge__(1787, obj);
+      r = __datamunge__(1931, obj);
     end
     function r = noise (obj)
       % noise  The noise variance in use, in normalised units when normalising.
@@ -177,7 +205,7 @@ classdef RBFGaussianProcessSurrogate < datamunge.BayesianSurrogate
       %     r  double
       %
       %   C++: double datamunge::optim::RBFGaussianProcessSurrogate::noise() const
-      r = __datamunge__(1788, obj);
+      r = __datamunge__(1932, obj);
     end
     function r = signal_variance (obj)
       % signal_variance  The signal variance in use, in normalised units when normalising.
@@ -190,7 +218,7 @@ classdef RBFGaussianProcessSurrogate < datamunge.BayesianSurrogate
       %     r  double
       %
       %   C++: double datamunge::optim::RBFGaussianProcessSurrogate::signal_variance() const
-      r = __datamunge__(1789, obj);
+      r = __datamunge__(1933, obj);
     end
     function r = prior_mean (obj)
       % prior_mean  The prior mean: the mean of the values when normalising, else 0.
@@ -203,7 +231,7 @@ classdef RBFGaussianProcessSurrogate < datamunge.BayesianSurrogate
       %     r  double
       %
       %   C++: double datamunge::optim::RBFGaussianProcessSurrogate::prior_mean() const
-      r = __datamunge__(1790, obj);
+      r = __datamunge__(1934, obj);
     end
     function r = value_scale (obj)
       % value_scale  The value scale: the standard deviation of the values when normalising, else 1.
@@ -214,7 +242,7 @@ classdef RBFGaussianProcessSurrogate < datamunge.BayesianSurrogate
       %     r  double: The scale.
       %
       %   C++: double datamunge::optim::RBFGaussianProcessSurrogate::value_scale() const
-      r = __datamunge__(1791, obj);
+      r = __datamunge__(1935, obj);
     end
     function r = points (obj)
       % points  The training points from the last fit() (empty before fitting).
@@ -225,7 +253,7 @@ classdef RBFGaussianProcessSurrogate < datamunge.BayesianSurrogate
       %     r  double matrix (rows): The stored training points.
       %
       %   C++: const std::vector<std::vector<double>> & datamunge::optim::RBFGaussianProcessSurrogate::points() const
-      r = __datamunge__(1792, obj);
+      r = __datamunge__(1936, obj);
     end
     function r = values (obj)
       % values  The training values from the last fit() (empty before fitting).
@@ -236,7 +264,7 @@ classdef RBFGaussianProcessSurrogate < datamunge.BayesianSurrogate
       %     r  double vector: The stored training values.
       %
       %   C++: const std::vector<double> & datamunge::optim::RBFGaussianProcessSurrogate::values() const
-      r = __datamunge__(1793, obj);
+      r = __datamunge__(1937, obj);
     end
   end
 end

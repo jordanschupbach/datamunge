@@ -23,7 +23,7 @@ classdef VectorFunction < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 806, ~strcmp (class (obj), 'datamunge.VectorFunction'), varargin{:});
+      __datamunge__(-2, obj, 1076, ~strcmp (class (obj), 'datamunge.VectorFunction'), varargin{:});
     end
     function r = evaluate (obj, x)
       % evaluate  Evaluates the function at `x`.
@@ -37,7 +37,7 @@ classdef VectorFunction < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::filter::VectorFunction::evaluate(const std::vector<double> & x)
-      r = __datamunge__(805, obj, x);
+      r = __datamunge__(1075, obj, x);
     end
   end
 end

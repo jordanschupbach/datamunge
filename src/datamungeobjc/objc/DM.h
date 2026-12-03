@@ -275,6 +275,8 @@ NS_ASSUME_NONNULL_BEGIN
 @class DMNewtonOptions;
 @class DMNewton;
 @class DMParallelTemperingOptions;
+@class DMSwapAttempt;
+@class DMTemperingHistory;
 @class DMParallelTempering;
 @class DMPsoOptions;
 @class DMPso;
@@ -287,6 +289,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class DMSgdOptions;
 @class DMSgd;
 @class DMSimulatedAnnealingOptions;
+@class DMAnnealingHistory;
 @class DMSimulatedAnnealing;
 @class DMSagaOptions;
 @class DMSaga;
@@ -306,6 +309,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class DMArima;
 @class DMKendallTau;
 @class DMExponentialSmoothingOptions;
+@class DMExponentialSmoothingComponents;
 @class DMExponentialSmoothing;
 @class DMProportionDifferenceInterval;
 @class DMRiskRatioInterval;
@@ -628,6 +632,54 @@ typedef NS_ENUM(int64_t, DMDataSeriesKind) {
     DMDataSeriesKindText = 5LL,
     /// C++ `datamunge::graphics::DataSeries::Kind::Segment`.
     DMDataSeriesKindSegment = 6LL,
+};
+
+/// One drawn layer of a plot (points, a line, bars, a box, a polygon, a label, or
+/// segments), as stored by RPlot's layer verbs and read back through Plot::series().
+/// Marker drawn at each point of a scatter layer. Shapes give a second, colour-free cue for
+/// groups (redundant encoding), so figures stay readable in greyscale and for colour-blind
+/// readers.
+///
+/// The C++ enumeration `datamunge::graphics::MarkerShape`.
+///
+/// A plain aggregate holding data coordinates and styling. Which fields matter depends on
+/// kind; each Kind value documents how it reads x, y, and the other fields. Layers are drawn
+/// in insertion order, after the reference lines, and every layer's coordinates widen the
+/// automatic axis ranges (bars also pull the y range down or up to 0). A nonempty label puts
+/// the layer in the automatic legend unless it is a Text layer. User code normally creates
+/// layers through RPlot verbs (points(), lines(), bars(), ...) and only reads this struct.
+///
+/// Example
+///
+/// @code
+/// auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0), "pts");
+/// const dm::graphics::DataSeries& s = plt.series()[0];
+/// std::print("{} {} {} {}\n", s.kind == dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
+///            s.label, s.marker_size);  // true 2 pts 4
+/// @endcode
+///
+/// Example
+///
+/// @code
+/// auto p = dm::graphics::RPlot::create();
+/// p.points({1, 2}, {1, 2}, "a").marker(dm::graphics::MarkerShape::Triangle);
+/// std::println("{}", p.to_svg().find("<polygon") != std::string::npos); // true
+/// @endcode
+///
+/// Other values of the C++ type are values of the enum too.
+/// @see RPlot::marker()
+/// @see class_marker()
+typedef NS_ENUM(int64_t, DMMarkerShape) {
+    /// C++ `datamunge::graphics::MarkerShape::Circle`.
+    DMMarkerShapeCircle = 0LL,
+    /// C++ `datamunge::graphics::MarkerShape::Square`.
+    DMMarkerShapeSquare = 1LL,
+    /// C++ `datamunge::graphics::MarkerShape::Triangle`.
+    DMMarkerShapeTriangle = 2LL,
+    /// C++ `datamunge::graphics::MarkerShape::Diamond`.
+    DMMarkerShapeDiamond = 3LL,
+    /// C++ `datamunge::graphics::MarkerShape::Cross`.
+    DMMarkerShapeCross = 4LL,
 };
 
 /// The number of stored bytes per pixel doubles as the mode's own value (1/2/3/4), so
@@ -1633,6 +1685,21 @@ typedef NS_ENUM(int64_t, DMTrendType) {
 
 /// Per post-warmup draw: the Hamiltonian.
 @property (nonatomic) NSArray<NSNumber *> *energy;
+
+/// Per post-warmup draw: the acceptance statistic (mean Metropolis acceptance probability over the trajectory's leaves), the quantity step-size adaptation targets..
+@property (nonatomic) NSArray<NSNumber *> *acceptStat;
+
+/// Warmup draws, one per warmup iteration (for trace plots with warmup shown)..
+@property (nonatomic) NSArray<NSArray<NSNumber *> *> *warmupSamples;
+
+/// Step size used in each warmup iteration (the dual-averaging path)..
+@property (nonatomic) NSArray<NSNumber *> *warmupStepSize;
+
+/// Acceptance statistic of each warmup iteration..
+@property (nonatomic) NSArray<NSNumber *> *warmupAcceptStat;
+
+/// Tree depth of each warmup iteration..
+@property (nonatomic) NSArray<NSNumber *> *warmupTreeDepth;
 @end
 
 /// The No-U-Turn Sampler (Hoffman & Gelman 2014, the efficient slice-sampling
@@ -1819,27 +1886,7 @@ typedef NS_ENUM(int64_t, DMTrendType) {
 @property (nonatomic) double alpha;
 @end
 
-/// One drawn layer of a plot (points, a line, bars, a box, a polygon, a label, or
-/// segments), as stored by RPlot's layer verbs and read back through Plot::series().
-///
 /// Wraps the C++ class `datamunge::graphics::DataSeries`.
-///
-/// A plain aggregate holding data coordinates and styling. Which fields matter depends on
-/// kind; each Kind value documents how it reads x, y, and the other fields. Layers are drawn
-/// in insertion order, after the reference lines, and every layer's coordinates widen the
-/// automatic axis ranges (bars also pull the y range down or up to 0). A nonempty label puts
-/// the layer in the automatic legend unless it is a Text layer. User code normally creates
-/// layers through RPlot verbs (points(), lines(), bars(), ...) and only reads this struct.
-///
-/// Example
-///
-/// @code
-/// auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0), "pts");
-/// const dm::graphics::DataSeries& s = plt.series()[0];
-/// std::print("{} {} {} {}\n", s.kind == dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
-///            s.label, s.marker_size);  // true 2 pts 4
-/// @endcode
-///
 /// @see Plot::series()
 /// @see RPlot::points()
 /// @see RPlot::lines()
@@ -1876,8 +1923,14 @@ typedef NS_ENUM(int64_t, DMTrendType) {
 /// Polygon only: true fills it, false draws its outline (default false)..
 @property (nonatomic) BOOL filled;
 
+/// Text only: 0 starts the text at x, 0.5 centres it, 1 ends it at x (R's `adj`)..
+@property (nonatomic) double textHjust;
+
 /// Optional scatter palette, recycled in input order; empty uses color for every point..
 @property (nonatomic) NSArray<DMRgb *> *pointColors;
+
+/// Scatter only: the marker drawn at each point..
+@property (nonatomic) DMMarkerShape markerShape;
 @end
 
 /// A straight reference line across the whole plotting area, as drawn by R's
@@ -2141,6 +2194,24 @@ typedef NS_ENUM(int64_t, DMTrendType) {
 /// @throws DMError of kind DMErrorKindInvalidArgument (C++ `std::invalid_argument`): Unless `max_y > min_y` (NaN fails); the plot is unchanged.
 /// @see RPlot::y_limits()
 - (DMPlot *)yLimits:(double)minY maxY:(double)maxY;
+
+/// Base-class form of RPlot::aspect(): fixes the ratio of the length of one y unit to
+/// one x unit.
+///
+/// Calls the C++ method `datamunge::graphics::Plot::aspect`.
+///
+/// @param ratio Positive ratio, or zero to fill the plotting area (the default).
+/// @return This plot, for chaining.
+/// @throws DMError of kind DMErrorKindInvalidArgument (C++ `std::invalid_argument`): If `ratio` is negative or not finite; the plot is unchanged.
+/// @see RPlot::aspect()
+- (DMPlot *)aspect:(double)ratio;
+
+/// Returns the ratio set by aspect(), or zero when the axes are scaled independently.
+///
+/// Calls the C++ method `datamunge::graphics::Plot::aspect_ratio`.
+///
+/// @return The stored ratio.
+- (double)aspectRatio;
 
 /// Base-class form of RPlot::hide_axes(): hides or restores axes, ticks, grid, and axis labels.
 ///
@@ -3112,6 +3183,32 @@ typedef NS_ENUM(int64_t, DMTrendType) {
 /// @throws DMError of kind DMErrorKindInvalidArgument (C++ `std::invalid_argument`): Unless `max_x > min_x` (NaN fails); the plot is unchanged.
 /// @see y_limits()
 - (DMRPlot *)xLimits:(double)minX maxX:(double)maxX;
+
+/// Fixes the ratio of the length of one y unit to one x unit, like R's `asp`.
+///
+/// Calls the C++ method `datamunge::graphics::RPlot::aspect`.
+///
+/// When the plot is drawn, the axis whose units would be too long is widened symmetrically
+/// about the centre of its range (including any limits set with x_limits() or y_limits()), so
+/// the requested ratio holds for the final plotting area. `aspect(1)` makes circles round.
+///
+/// Example
+///
+/// @code
+/// auto plt = dm::Plot(dm::c(-1.0, 1.0), dm::c(-1.0, 1.0)).aspect(1.0);
+/// std::print("{}\n", plt.aspect_ratio());  // 1
+/// @endcode
+///
+/// References
+///
+/// - R `plot.window()` (`asp`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.window.html
+///
+/// @param ratio Positive ratio, or zero to scale the axes independently (the default).
+/// @return This plot, for chaining.
+/// @throws DMError of kind DMErrorKindInvalidArgument (C++ `std::invalid_argument`): If `ratio` is negative or not finite; the plot is unchanged.
+/// @see x_limits()
+/// @see y_limits()
+- (DMRPlot *)aspect:(double)ratio;
 
 /// Fixes the visible y range, like R's `ylim = c(min_y, max_y)`.
 ///
@@ -4805,6 +4902,21 @@ typedef NS_ENUM(int64_t, DMTrendType) {
 /// @see plot()
 - (DMRPlot *)lines:(NSArray<NSNumber *> *)x y:(NSArray<NSNumber *> *)y label:(NSString *)label color:(DMRgb *)color strokeWidth:(double)strokeWidth;
 
+/// Sets the marker shape of the most recently added scatter layer.
+///
+/// Calls the C++ method `datamunge::graphics::RPlot::marker`.
+///
+/// Example
+///
+/// See MarkerShape.
+///
+/// @param shape The shape to draw.
+/// @return This plot, for chaining.
+/// @throws DMError of kind DMErrorKindNative (C++ `std::logic_error`): If the last layer is not a scatter layer.
+/// @see MarkerShape
+/// @see graphics::class_marker()
+- (DMRPlot *)marker:(DMMarkerShape)shape;
+
 /// Adds vertical bars centered at arbitrary x positions, the low-level form behind
 /// barplot() and hist() (R's `rect()` from 0 to each height).
 ///
@@ -5486,8 +5598,10 @@ typedef NS_ENUM(int64_t, DMTrendType) {
 ///
 /// Calls the C++ method `datamunge::graphics::RPlot::text`.
 ///
-/// The text is centered both horizontally and vertically on the point, like R's default
-/// `adj`. The point counts toward the automatic axis ranges, but the text's extent does not,
+/// The text is centered vertically on the point and, by default, horizontally too, like R's
+/// default `adj`; `hjust` 0 starts the text at the point and 1 ends it there (values in
+/// between round to the nearest of the three). The point counts toward the automatic axis
+/// ranges, but the text's extent does not,
 /// so long labels near the edge can overflow. Text layers never appear in the legend, and
 /// set_col() recolors them along with the data.
 ///
@@ -5509,6 +5623,7 @@ typedef NS_ENUM(int64_t, DMTrendType) {
 /// @param y Vertical position, in data units.
 /// @param label The text to draw (XML-escaped in SVG output).
 /// @return This plot, for chaining.
+/// @throws DMError of kind DMErrorKindInvalidArgument (C++ `std::invalid_argument`): If `hjust` is outside [0, 1].
 /// @see pie()
 /// @see legend()
 - (DMRPlot *)text:(double)x y:(double)y label:(NSString *)label;
@@ -5518,8 +5633,10 @@ typedef NS_ENUM(int64_t, DMTrendType) {
 ///
 /// Calls the C++ method `datamunge::graphics::RPlot::text`.
 ///
-/// The text is centered both horizontally and vertically on the point, like R's default
-/// `adj`. The point counts toward the automatic axis ranges, but the text's extent does not,
+/// The text is centered vertically on the point and, by default, horizontally too, like R's
+/// default `adj`; `hjust` 0 starts the text at the point and 1 ends it there (values in
+/// between round to the nearest of the three). The point counts toward the automatic axis
+/// ranges, but the text's extent does not,
 /// so long labels near the edge can overflow. Text layers never appear in the legend, and
 /// set_col() recolors them along with the data.
 ///
@@ -5542,6 +5659,7 @@ typedef NS_ENUM(int64_t, DMTrendType) {
 /// @param label The text to draw (XML-escaped in SVG output).
 /// @param color Text color (default near-black `{17, 24, 39}`).
 /// @return This plot, for chaining.
+/// @throws DMError of kind DMErrorKindInvalidArgument (C++ `std::invalid_argument`): If `hjust` is outside [0, 1].
 /// @see pie()
 /// @see legend()
 - (DMRPlot *)text:(double)x y:(double)y label:(NSString *)label color:(DMRgb *)color;
@@ -5551,8 +5669,47 @@ typedef NS_ENUM(int64_t, DMTrendType) {
 ///
 /// Calls the C++ method `datamunge::graphics::RPlot::text`.
 ///
-/// The text is centered both horizontally and vertically on the point, like R's default
-/// `adj`. The point counts toward the automatic axis ranges, but the text's extent does not,
+/// The text is centered vertically on the point and, by default, horizontally too, like R's
+/// default `adj`; `hjust` 0 starts the text at the point and 1 ends it there (values in
+/// between round to the nearest of the three). The point counts toward the automatic axis
+/// ranges, but the text's extent does not,
+/// so long labels near the edge can overflow. Text layers never appear in the legend, and
+/// set_col() recolors them along with the data.
+///
+/// Example
+///
+/// @code
+/// auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 2.0))
+///                .text(2.0, 4.4, "peak", dm::RGB{220, 38, 38}, 16.0);
+/// std::print("{} {}\n", plt.series()[1].label, plt.series()[1].marker_size);  // peak 16
+/// @endcode
+///
+/// References
+///
+/// - R `text()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/text.html
+///
+/// C++ applies the default arguments of the parameters after the first 5.
+///
+/// @param x Horizontal position, in data units.
+/// @param y Vertical position, in data units.
+/// @param label The text to draw (XML-escaped in SVG output).
+/// @param color Text color (default near-black `{17, 24, 39}`).
+/// @param fontSize Font size in pixels (default 14).
+/// @return This plot, for chaining.
+/// @throws DMError of kind DMErrorKindInvalidArgument (C++ `std::invalid_argument`): If `hjust` is outside [0, 1].
+/// @see pie()
+/// @see legend()
+- (DMRPlot *)text:(double)x y:(double)y label:(NSString *)label color:(DMRgb *)color fontSize:(double)fontSize;
+
+/// Draws `label` centered on the data point (`x`, `y`), like R's
+/// `text(x, y, labels = label)`.
+///
+/// Calls the C++ method `datamunge::graphics::RPlot::text`.
+///
+/// The text is centered vertically on the point and, by default, horizontally too, like R's
+/// default `adj`; `hjust` 0 starts the text at the point and 1 ends it there (values in
+/// between round to the nearest of the three). The point counts toward the automatic axis
+/// ranges, but the text's extent does not,
 /// so long labels near the edge can overflow. Text layers never appear in the legend, and
 /// set_col() recolors them along with the data.
 ///
@@ -5573,10 +5730,12 @@ typedef NS_ENUM(int64_t, DMTrendType) {
 /// @param label The text to draw (XML-escaped in SVG output).
 /// @param color Text color (default near-black `{17, 24, 39}`).
 /// @param fontSize Font size in pixels (default 14).
+/// @param hjust Horizontal justification: 0 left, 0.5 centred (default), 1 right.
 /// @return This plot, for chaining.
+/// @throws DMError of kind DMErrorKindInvalidArgument (C++ `std::invalid_argument`): If `hjust` is outside [0, 1].
 /// @see pie()
 /// @see legend()
-- (DMRPlot *)text:(double)x y:(double)y label:(NSString *)label color:(DMRgb *)color fontSize:(double)fontSize;
+- (DMRPlot *)text:(double)x y:(double)y label:(NSString *)label color:(DMRgb *)color fontSize:(double)fontSize hjust:(double)hjust;
 
 /// Draws the closed polygon through the vertices (x[i], y[i]), like R's
 /// `polygon(x, y, col = color)`.
@@ -5684,8 +5843,9 @@ typedef NS_ENUM(int64_t, DMTrendType) {
 ///
 /// Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
 /// beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
-/// scale from `z_min` to `z_max`; NaN cells are left empty. Each cell is added as a filled
-/// polygon, so the grid should have at most tens of thousands of cells.
+/// scale from `z_min` to `z_max`; NaN cells are left empty. Each run of vertically adjacent
+/// cells with the same palette colour in one column is added as a single filled polygon, so a
+/// short palette keeps large grids (e.g. spectrograms) small.
 ///
 /// Example
 ///
@@ -5715,8 +5875,9 @@ typedef NS_ENUM(int64_t, DMTrendType) {
 ///
 /// Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
 /// beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
-/// scale from `z_min` to `z_max`; NaN cells are left empty. Each cell is added as a filled
-/// polygon, so the grid should have at most tens of thousands of cells.
+/// scale from `z_min` to `z_max`; NaN cells are left empty. Each run of vertically adjacent
+/// cells with the same palette colour in one column is added as a single filled polygon, so a
+/// short palette keeps large grids (e.g. spectrograms) small.
 ///
 /// Example
 ///
@@ -5747,8 +5908,9 @@ typedef NS_ENUM(int64_t, DMTrendType) {
 ///
 /// Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
 /// beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
-/// scale from `z_min` to `z_max`; NaN cells are left empty. Each cell is added as a filled
-/// polygon, so the grid should have at most tens of thousands of cells.
+/// scale from `z_min` to `z_max`; NaN cells are left empty. Each run of vertically adjacent
+/// cells with the same palette colour in one column is added as a single filled polygon, so a
+/// short palette keeps large grids (e.g. spectrograms) small.
 ///
 /// Example
 ///
@@ -5780,8 +5942,9 @@ typedef NS_ENUM(int64_t, DMTrendType) {
 ///
 /// Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
 /// beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
-/// scale from `z_min` to `z_max`; NaN cells are left empty. Each cell is added as a filled
-/// polygon, so the grid should have at most tens of thousands of cells.
+/// scale from `z_min` to `z_max`; NaN cells are left empty. Each run of vertically adjacent
+/// cells with the same palette colour in one column is added as a single filled polygon, so a
+/// short palette keeps large grids (e.g. spectrograms) small.
 ///
 /// Example
 ///
@@ -11493,6 +11656,65 @@ __attribute__((objc_subclassing_restricted))
 ///
 /// Calls the C++ method `datamunge::filter::ParticleFilter::update`.
 - (void)update:(NSArray<NSNumber *> *)z;
+
+/// The current particles (after the last resampling, or the initial draw).
+///
+/// Calls the C++ method `datamunge::filter::ParticleFilter::particles`.
+///
+/// Example
+///
+/// @code
+/// struct Id : dm::filter::VectorFunction { std::vector<double> evaluate(const std::vector<double>& x) override { return x; } } f, h;
+/// dm::filter::ParticleFilter pf(f, h, {{1}}, {{1}}, {0}, {{1}}, 50);
+/// pf.predict(); pf.update({0.5});
+/// std::println("{} {}", pf.particles().size(), pf.effective_sample_size() <= 50); // 50 true
+/// @endcode
+///
+/// @return One state vector per particle.
+/// @see weights()
+/// @see weighted_particles()
+- (NSArray<NSArray<NSNumber *> *> *)particles;
+
+/// The current normalized weights (uniform after resampling).
+///
+/// Calls the C++ method `datamunge::filter::ParticleFilter::weights`.
+///
+/// @return One weight per particle.
+/// @see particles()
+- (NSArray<NSNumber *> *)weights;
+
+/// The particles of the last update() as they were weighted, before resampling. Empty
+/// before the first update().
+///
+/// Calls the C++ method `datamunge::filter::ParticleFilter::weighted_particles`.
+///
+/// @return One state vector per particle.
+/// @see weighted_weights()
+/// @see effective_sample_size()
+- (NSArray<NSArray<NSNumber *> *> *)weightedParticles;
+
+/// The normalized weights of the last update() before resampling. Empty before the
+/// first update().
+///
+/// Calls the C++ method `datamunge::filter::ParticleFilter::weighted_weights`.
+///
+/// @return One weight per particle, summing to 1.
+/// @see weighted_particles()
+/// @see effective_sample_size()
+- (NSArray<NSNumber *> *)weightedWeights;
+
+/// Effective sample size 1 / Σ wᵢ² of the last update's weights (the particle count
+/// before the first update).
+///
+/// Calls the C++ method `datamunge::filter::ParticleFilter::effective_sample_size`.
+///
+/// References
+///
+/// - A. Kong, J. S. Liu and W. H. Wong (1994). Sequential imputations and Bayesian missing data problems. JASA 89, 278–288.
+///
+/// @return A value between 1 and the particle count.
+/// @see weighted_weights()
+- (double)effectiveSampleSize;
 
 /// Calls the C++ method `datamunge::filter::ParticleFilter::state`.
 - (NSArray<NSNumber *> *)state;
@@ -17231,6 +17453,70 @@ __attribute__((objc_subclassing_restricted))
 @property (nonatomic) uint64_t seed;
 @end
 
+/// One attempted exchange between adjacent ladder slots in a ParallelTempering run.
+///
+/// Wraps the C++ class `datamunge::optim::SwapAttempt`.
+///
+/// Example
+///
+/// @code
+/// dm::optim::SwapAttempt s{.sweep = 9, .slot = 0, .probability = 0.5, .accepted = true};
+/// std::print("{}\n", s.slot); // 0
+/// @endcode
+@interface DMSwapAttempt : DMObject
+
+/// Calls the C++ constructor of `datamunge::optim::SwapAttempt`.
+- (instancetype)init;
++ (instancetype)new;
+
+/// Zero-based sweep after which the exchange was attempted..
+@property (nonatomic) size_t sweep;
+
+/// Lower slot of the pair (slots slot and slot + 1; slot 0 is the hottest)..
+@property (nonatomic) size_t slot;
+
+/// Metropolis acceptance probability of the exchange..
+@property (nonatomic) double probability;
+
+/// Whether the states were exchanged..
+@property (nonatomic) BOOL accepted;
+@end
+
+/// Sweep-by-sweep record of a ParallelTempering run (see the recording optimize()).
+///
+/// Wraps the C++ class `datamunge::optim::TemperingHistory`.
+///
+/// Example
+///
+/// @code
+/// dm::optim::TemperingHistory h;
+/// std::print("{}\n", h.swaps.size()); // 0
+/// @endcode
+@interface DMTemperingHistory : DMObject
+
+/// Calls the C++ constructor of `datamunge::optim::TemperingHistory`.
+- (instancetype)init;
++ (instancetype)new;
+
+/// Ladder, slot 0 hottest..
+@property (nonatomic) NSArray<NSNumber *> *temperatures;
+
+/// accepted[sweep][slot]: 1 when that slot's proposal was accepted..
+@property (nonatomic) NSArray<NSArray<NSNumber *> *> *accepted;
+
+/// value[sweep][slot]: objective of the slot's state after the sweep (and any exchange)..
+@property (nonatomic) NSArray<NSArray<NSNumber *> *> *value;
+
+/// replica[sweep][slot]: identity of the walker in the slot (walkers start in slot = identity)..
+@property (nonatomic) NSArray<NSArray<NSNumber *> *> *replica;
+
+/// Every attempted exchange, in order..
+@property (nonatomic) NSArray<DMSwapAttempt *> *swaps;
+
+/// Best objective seen after each sweep..
+@property (nonatomic) NSArray<NSNumber *> *bestValue;
+@end
+
 /// Parallel tempering (replica exchange Monte Carlo): the population-based generalization
 /// of SimulatedAnnealing. Runs num_replicas Metropolis chains simultaneously, each held at
 /// its own fixed temperature on a geometric ladder, and periodically proposes swapping
@@ -17254,6 +17540,30 @@ __attribute__((objc_subclassing_restricted))
 ///
 /// @param coordinates (C++ writes it back)
 - (double)optimize:(DMArbitraryFunction *)function coordinates:(NSArray<NSNumber *> * _Nonnull * _Nonnull)coordinates;
+
+/// optimize() that also records every sweep and exchange. The run is identical to
+/// optimize() with the same options.
+///
+/// Calls the C++ method `datamunge::optim::ParallelTempering::optimize`.
+///
+/// Example
+///
+/// @code
+/// dm::optim::QuadraticObjective f({1},{0});
+/// dm::optim::ParallelTemperingOptions o; o.num_replicas = 3; o.max_sweeps = 20; o.swap_interval = 5;
+/// std::vector<double> x{1}; dm::optim::TemperingHistory h;
+/// (void)dm::optim::ParallelTempering(o).optimize(f, x, h);
+/// std::print("{} {}\n", h.accepted.size(), h.swaps.size()); // 20 8
+/// @endcode
+///
+/// @param function Objective.
+/// @param coordinates Start for every replica; overwritten with the best visited point. (C++ writes it back)
+/// @param history Cleared, then filled.
+/// @return The best objective.
+/// @throws DMError of kind DMErrorKindInvalidArgument (C++ `std::invalid_argument`): As optimize().
+/// @see TemperingHistory
+/// @see plot_tempering()
+- (double)optimize:(DMArbitraryFunction *)function coordinates:(NSArray<NSNumber *> * _Nonnull * _Nonnull)coordinates history:(DMTemperingHistory *)history;
 
 /// The options this ParallelTempering was configured with.
 ///
@@ -17945,6 +18255,38 @@ __attribute__((objc_subclassing_restricted))
 @property (nonatomic) uint64_t seed;
 @end
 
+/// Iteration-by-iteration record of a SimulatedAnnealing run (see the recording optimize()).
+///
+/// Wraps the C++ class `datamunge::optim::AnnealingHistory`.
+///
+/// Example
+///
+/// @code
+/// dm::optim::AnnealingHistory h;
+/// std::print("{}\n",h.temperature.size()); // 0
+/// @endcode
+@interface DMAnnealingHistory : DMObject
+
+/// Calls the C++ constructor of `datamunge::optim::AnnealingHistory`.
+- (instancetype)init;
++ (instancetype)new;
+
+/// Temperature used for each proposal..
+@property (nonatomic) NSArray<NSNumber *> *temperature;
+
+/// Objective at each proposal..
+@property (nonatomic) NSArray<NSNumber *> *proposalValue;
+
+/// Objective of the current state after each iteration..
+@property (nonatomic) NSArray<NSNumber *> *currentValue;
+
+/// Best objective seen after each iteration..
+@property (nonatomic) NSArray<NSNumber *> *bestValue;
+
+/// 1 when the proposal was accepted..
+@property (nonatomic) NSArray<NSNumber *> *accepted;
+@end
+
 /// SimulatedAnnealing on the ArbitraryFunction callback interface.
 /// Gaussian random-walk proposals with geometrically decaying temperature and Metropolis acceptance of worse values. Returns the best visited point, not the last accepted state. A finite cooling schedule does not certify a global optimum; O(p) storage.
 /// The caller supplies finite, dimensionally consistent callbacks. Inputs are borrowed;
@@ -18023,6 +18365,30 @@ __attribute__((objc_subclassing_restricted))
 /// @see trace_optimize()
 /// @see SimulatedAnnealingOptions
 - (double)optimize:(DMArbitraryFunction *)function coordinates:(NSArray<NSNumber *> * _Nonnull * _Nonnull)coordinates;
+
+/// optimize() that also records every iteration. The run is identical to optimize()
+/// with the same options (same proposals, decisions and result).
+///
+/// Calls the C++ method `datamunge::optim::SimulatedAnnealing::optimize`.
+///
+/// Example
+///
+/// @code
+/// dm::optim::QuadraticObjective f({1},{0});
+/// dm::optim::SimulatedAnnealingOptions controls;controls.max_iterations=5;
+/// std::vector<double> x{1};dm::optim::AnnealingHistory h;
+/// (void)dm::optim::SimulatedAnnealing(controls).optimize(f,x,h);
+/// std::print("{}\n",h.accepted.size()); // 5
+/// @endcode
+///
+/// @param function Borrowed ArbitraryFunction with matching finite output shapes.
+/// @param coordinates Finite start; overwritten with the best visited point. (C++ writes it back)
+/// @param history Cleared, then filled with one entry per iteration.
+/// @return Objective at the returned coordinates.
+/// @throws DMError of kind DMErrorKindNative (C++ `std::exception`): Exceptions from supplied callbacks propagate.
+/// @see AnnealingHistory
+/// @see plot_annealing()
+- (double)optimize:(DMArbitraryFunction *)function coordinates:(NSArray<NSNumber *> * _Nonnull * _Nonnull)coordinates history:(DMAnnealingHistory *)history;
 
 /// Borrow this optimizer's stored configuration.
 ///
@@ -19100,13 +19466,43 @@ __attribute__((objc_subclassing_restricted))
 /// Holt-Winters (additive or multiplicative), unified under one class the way R's
 /// HoltWinters() and statsmodels' ExponentialSmoothing() are -- which components are
 /// active is controlled entirely by ExponentialSmoothingOptions::trend/seasonal.
+/// Smoothed states of an exponential smoothing fit after each observation.
 ///
-/// Wraps the C++ class `datamunge::stats::ExponentialSmoothing`.
+/// Wraps the C++ class `datamunge::stats::ExponentialSmoothingComponents`.
 ///
 /// Initial level/trend/seasonal-index states are set once from a simple classical
 /// decomposition of the first one or two seasonal cycles and then held fixed; only
 /// the smoothing parameters (alpha, beta, gamma, phi) are fit, by minimizing
 /// one-step-ahead sum of squared errors with DifferentialEvolution.
+///
+/// Entry t holds the state after observation t has been used: the level `\ell_t`, the trend
+/// `b_t` (0 without a trend) and the seasonal term `s_t` updated at t, for the season of
+/// observation t (0 without seasonality; a ratio for multiplicative seasonality). Entries in
+/// the warm-up prefix that sets the initial states are NaN.
+///
+/// Example
+///
+/// @code
+/// const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6}, {.alpha = 0.5});
+/// std::println("{:.4f}", fit.components().level.back()); // 5.0312
+/// @endcode
+@interface DMExponentialSmoothingComponents : DMObject
+
+/// Calls the C++ constructor of `datamunge::stats::ExponentialSmoothingComponents`.
+- (instancetype)init;
++ (instancetype)new;
+
+/// `\ell_t`.
+@property (nonatomic) NSArray<NSNumber *> *level;
+
+/// `b_t`.
+@property (nonatomic) NSArray<NSNumber *> *trend;
+
+/// `s_t`.
+@property (nonatomic) NSArray<NSNumber *> *season;
+@end
+
+/// Wraps the C++ class `datamunge::stats::ExponentialSmoothing`.
 @interface DMExponentialSmoothing : DMObject
 
 /// Calls the C++ constructor of `datamunge::stats::ExponentialSmoothing`.
@@ -19164,6 +19560,50 @@ __attribute__((objc_subclassing_restricted))
 ///
 /// Calls the C++ method `datamunge::stats::ExponentialSmoothing::forecast`.
 - (NSArray<NSNumber *> *)forecast:(size_t)horizon;
+
+/// Smoothed level, trend and seasonal states after each observation.
+///
+/// Calls the C++ method `datamunge::stats::ExponentialSmoothing::components`.
+///
+/// Example
+///
+/// @code
+/// const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6}, {.alpha = 0.5});
+/// std::println("{}", fit.components().level.size()); // 6
+/// @endcode
+///
+/// @return The states, aligned to the input series.
+- (DMExponentialSmoothingComponents *)components;
+
+/// Standard errors of the point forecasts for an additive model.
+///
+/// Calls the C++ method `datamunge::stats::ExponentialSmoothing::forecast_standard_errors`.
+///
+/// Written in innovations state-space form, an additive model (no multiplicative season)
+/// has h-step forecast variance `\sigma^2\{1+\sum_{j=1}^{h-1}c_j^2\}` with
+/// `c_j=\alpha+\beta^*\phi_j+\gamma^*d_{j}`, where `\beta^*=\alpha\beta` and
+/// `\gamma^*=\gamma(1-\alpha)` convert this class's error-correction parameters,
+/// `\phi_j=\sum_{i=1}^j\phi^i` (j without damping, 0 without a trend), and `d_j` is 1
+/// when j is a multiple of the period (Hyndman et al. 2008, table 6.1, class 1).
+///
+/// Example
+///
+/// @code
+/// const dm::stats::ExponentialSmoothing fit({1, 3, 2, 4, 3, 5}, {.alpha = 0.5});
+/// const auto se = fit.forecast_standard_errors(2);
+/// std::println("{:.4f}", se[1] * se[1] / (se[0] * se[0])); // 1.2500
+/// @endcode
+///
+/// References
+///
+/// - R. J. Hyndman, A. B. Koehler, J. K. Ord and R. D. Snyder (2008). *Forecasting with
+/// Exponential Smoothing: The State Space Approach*, chapter 6. Springer.
+/// doi:10.1007/978-3-540-71918-2
+///
+/// @param horizon Number of steps.
+/// @return One standard error per step.
+/// @throws DMError of kind DMErrorKindInvalidArgument (C++ `std::invalid_argument`): For multiplicative seasonality, which has no closed form.
+- (NSArray<NSNumber *> *)forecastStandardErrors:(size_t)horizon;
 @end
 
 /// Confidence bounds for a difference of two independent binomial proportions.
@@ -21143,6 +21583,20 @@ __attribute__((objc_subclassing_restricted))
 /// Calls the C++ method `datamunge::LM::plot_residuals_vs_leverage`.
 - (DMRPlot *)plotResidualsVsLeverage;
 
+/// The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+///
+/// Calls the C++ method `datamunge::LM::plot_residuals`.
+///
+/// @return The plot.
+- (DMRPlot *)plotResiduals;
+
+/// The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+///
+/// Calls the C++ method `datamunge::LM::plot_diagnostics`.
+///
+/// @return The layout of the standard figures.
+- (DMRLayout *)plotDiagnostics;
+
 /// Saves all four diagnostic plots as "<path_prefix>_<name>.svg".
 ///
 /// Calls the C++ method `datamunge::LM::save_diagnostic_plots`.
@@ -21836,6 +22290,31 @@ __attribute__((objc_subclassing_restricted))
 ///
 /// Calls the C++ method `datamunge::DecisionTreeClassifier::plot_decision_regions`.
 - (DMRPlot *)plotDecisionRegions:(NSString *)xFeature yFeature:(NSString *)yFeature gridResolution:(size_t)gridResolution;
+
+/// The model's standard diagnostic panel: the training confusion matrix and the
+/// model's other standard figures (see the core model's plot_diagnostics()).
+///
+/// Calls the C++ method `datamunge::DecisionTreeClassifier::plot_diagnostics`.
+///
+/// @return The layout.
+- (DMRLayout *)plotDiagnostics;
+
+/// Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+///
+/// Calls the C++ method `datamunge::DecisionTreeClassifier::plot_importance`.
+///
+/// C++ applies the default arguments of the parameters after the first 0.
+///
+/// @return The plot.
+- (DMRPlot *)plotImportance;
+
+/// Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+///
+/// Calls the C++ method `datamunge::DecisionTreeClassifier::plot_importance`.
+///
+/// @param top Draw only the `top` most important predictors; 0 draws all.
+/// @return The plot.
+- (DMRPlot *)plotImportance:(size_t)top;
 @end
 
 /// SWIG-friendly facade for datamunge::stats::DecisionTreeRegressor — a CART-style regression tree.
@@ -21902,6 +22381,37 @@ __attribute__((objc_subclassing_restricted))
 
 /// Calls the C++ method `datamunge::DecisionTreeRegressor::plot_residuals_vs_fitted`.
 - (DMRPlot *)plotResidualsVsFitted;
+
+/// The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+///
+/// Calls the C++ method `datamunge::DecisionTreeRegressor::plot_residuals`.
+///
+/// @return The plot.
+- (DMRPlot *)plotResiduals;
+
+/// The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+///
+/// Calls the C++ method `datamunge::DecisionTreeRegressor::plot_diagnostics`.
+///
+/// @return The layout of the standard figures.
+- (DMRLayout *)plotDiagnostics;
+
+/// Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+///
+/// Calls the C++ method `datamunge::DecisionTreeRegressor::plot_importance`.
+///
+/// C++ applies the default arguments of the parameters after the first 0.
+///
+/// @return The plot.
+- (DMRPlot *)plotImportance;
+
+/// Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+///
+/// Calls the C++ method `datamunge::DecisionTreeRegressor::plot_importance`.
+///
+/// @param top Draw only the `top` most important predictors; 0 draws all.
+/// @return The plot.
+- (DMRPlot *)plotImportance:(size_t)top;
 @end
 
 /// SWIG-friendly facade for datamunge::stats::RandomForestClassifier — a bagged ensemble of CART trees,
@@ -22036,6 +22546,31 @@ __attribute__((objc_subclassing_restricted))
 ///
 /// Calls the C++ method `datamunge::RandomForestClassifier::plot_decision_regions`.
 - (DMRPlot *)plotDecisionRegions:(NSString *)xFeature yFeature:(NSString *)yFeature gridResolution:(size_t)gridResolution;
+
+/// The model's standard diagnostic panel: the training confusion matrix and the
+/// model's other standard figures (see the core model's plot_diagnostics()).
+///
+/// Calls the C++ method `datamunge::RandomForestClassifier::plot_diagnostics`.
+///
+/// @return The layout.
+- (DMRLayout *)plotDiagnostics;
+
+/// Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+///
+/// Calls the C++ method `datamunge::RandomForestClassifier::plot_importance`.
+///
+/// C++ applies the default arguments of the parameters after the first 0.
+///
+/// @return The plot.
+- (DMRPlot *)plotImportance;
+
+/// Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+///
+/// Calls the C++ method `datamunge::RandomForestClassifier::plot_importance`.
+///
+/// @param top Draw only the `top` most important predictors; 0 draws all.
+/// @return The plot.
+- (DMRPlot *)plotImportance:(size_t)top;
 @end
 
 /// SWIG-friendly facade for datamunge::stats::RandomForestRegressor — a bagged ensemble of CART regression
@@ -22139,6 +22674,37 @@ __attribute__((objc_subclassing_restricted))
 
 /// Calls the C++ method `datamunge::RandomForestRegressor::plot_residuals_vs_fitted`.
 - (DMRPlot *)plotResidualsVsFitted;
+
+/// The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+///
+/// Calls the C++ method `datamunge::RandomForestRegressor::plot_residuals`.
+///
+/// @return The plot.
+- (DMRPlot *)plotResiduals;
+
+/// The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+///
+/// Calls the C++ method `datamunge::RandomForestRegressor::plot_diagnostics`.
+///
+/// @return The layout of the standard figures.
+- (DMRLayout *)plotDiagnostics;
+
+/// Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+///
+/// Calls the C++ method `datamunge::RandomForestRegressor::plot_importance`.
+///
+/// C++ applies the default arguments of the parameters after the first 0.
+///
+/// @return The plot.
+- (DMRPlot *)plotImportance;
+
+/// Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+///
+/// Calls the C++ method `datamunge::RandomForestRegressor::plot_importance`.
+///
+/// @param top Draw only the `top` most important predictors; 0 draws all.
+/// @return The plot.
+- (DMRPlot *)plotImportance:(size_t)top;
 @end
 
 /// SWIG-friendly facade for datamunge::stats::ElasticNet — regularized linear regression fit by
@@ -22275,6 +22841,20 @@ __attribute__((objc_subclassing_restricted))
 
 /// Calls the C++ method `datamunge::ElasticNet::plot_residuals_vs_fitted`.
 - (DMRPlot *)plotResidualsVsFitted;
+
+/// The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+///
+/// Calls the C++ method `datamunge::ElasticNet::plot_residuals`.
+///
+/// @return The plot.
+- (DMRPlot *)plotResiduals;
+
+/// The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+///
+/// Calls the C++ method `datamunge::ElasticNet::plot_diagnostics`.
+///
+/// @return The layout of the standard figures.
+- (DMRLayout *)plotDiagnostics;
 @end
 
 /// SWIG-friendly facade for datamunge::stats::Ridge — pure L2-penalized ("ridge") regression, a special
@@ -22373,6 +22953,20 @@ __attribute__((objc_subclassing_restricted))
 
 /// Calls the C++ method `datamunge::Ridge::plot_residuals_vs_fitted`.
 - (DMRPlot *)plotResidualsVsFitted;
+
+/// The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+///
+/// Calls the C++ method `datamunge::Ridge::plot_residuals`.
+///
+/// @return The plot.
+- (DMRPlot *)plotResiduals;
+
+/// The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+///
+/// Calls the C++ method `datamunge::Ridge::plot_diagnostics`.
+///
+/// @return The layout of the standard figures.
+- (DMRLayout *)plotDiagnostics;
 @end
 
 /// SWIG-friendly facade for datamunge::stats::Lasso — pure L1-penalized ("lasso") regression, a special
@@ -22475,6 +23069,20 @@ __attribute__((objc_subclassing_restricted))
 
 /// Calls the C++ method `datamunge::Lasso::plot_residuals_vs_fitted`.
 - (DMRPlot *)plotResidualsVsFitted;
+
+/// The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+///
+/// Calls the C++ method `datamunge::Lasso::plot_residuals`.
+///
+/// @return The plot.
+- (DMRPlot *)plotResiduals;
+
+/// The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+///
+/// Calls the C++ method `datamunge::Lasso::plot_diagnostics`.
+///
+/// @return The layout of the standard figures.
+- (DMRLayout *)plotDiagnostics;
 @end
 
 /// SWIG-friendly facade for datamunge::stats::KNNClassifier — k-nearest-neighbors classification.
@@ -22564,6 +23172,14 @@ __attribute__((objc_subclassing_restricted))
 ///
 /// Calls the C++ method `datamunge::KNNClassifier::plot_decision_regions`.
 - (DMRPlot *)plotDecisionRegions:(NSString *)xFeature yFeature:(NSString *)yFeature gridResolution:(size_t)gridResolution;
+
+/// The model's standard diagnostic panel: the training confusion matrix and the
+/// model's other standard figures (see the core model's plot_diagnostics()).
+///
+/// Calls the C++ method `datamunge::KNNClassifier::plot_diagnostics`.
+///
+/// @return The layout.
+- (DMRLayout *)plotDiagnostics;
 @end
 
 /// SWIG-friendly facade for datamunge::stats::KNNRegressor — k-nearest-neighbors regression. As with
@@ -22633,6 +23249,20 @@ __attribute__((objc_subclassing_restricted))
 
 /// Calls the C++ method `datamunge::KNNRegressor::plot_residuals_vs_fitted`.
 - (DMRPlot *)plotResidualsVsFitted;
+
+/// The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+///
+/// Calls the C++ method `datamunge::KNNRegressor::plot_residuals`.
+///
+/// @return The plot.
+- (DMRPlot *)plotResiduals;
+
+/// The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+///
+/// Calls the C++ method `datamunge::KNNRegressor::plot_diagnostics`.
+///
+/// @return The layout of the standard figures.
+- (DMRLayout *)plotDiagnostics;
 @end
 
 /// SWIG-friendly facade for datamunge::stats::KMeans — k-means clustering (Lloyd's
@@ -24397,6 +25027,31 @@ __attribute__((objc_subclassing_restricted))
 
 /// Calls the C++ method `datamunge::GBMClassifier::plot_training_deviance`.
 - (DMRPlot *)plotTrainingDeviance;
+
+/// The model's standard diagnostic panel: the training confusion matrix and the
+/// model's other standard figures (see the core model's plot_diagnostics()).
+///
+/// Calls the C++ method `datamunge::GBMClassifier::plot_diagnostics`.
+///
+/// @return The layout.
+- (DMRLayout *)plotDiagnostics;
+
+/// Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+///
+/// Calls the C++ method `datamunge::GBMClassifier::plot_importance`.
+///
+/// C++ applies the default arguments of the parameters after the first 0.
+///
+/// @return The plot.
+- (DMRPlot *)plotImportance;
+
+/// Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+///
+/// Calls the C++ method `datamunge::GBMClassifier::plot_importance`.
+///
+/// @param top Draw only the `top` most important predictors; 0 draws all.
+/// @return The plot.
+- (DMRPlot *)plotImportance:(size_t)top;
 @end
 
 /// SWIG-friendly facade for datamunge::stats::GBMRegressor — a sequence of shallow regression trees,
@@ -24486,6 +25141,37 @@ __attribute__((objc_subclassing_restricted))
 
 /// Calls the C++ method `datamunge::GBMRegressor::plot_training_deviance`.
 - (DMRPlot *)plotTrainingDeviance;
+
+/// The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+///
+/// Calls the C++ method `datamunge::GBMRegressor::plot_residuals`.
+///
+/// @return The plot.
+- (DMRPlot *)plotResiduals;
+
+/// The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+///
+/// Calls the C++ method `datamunge::GBMRegressor::plot_diagnostics`.
+///
+/// @return The layout of the standard figures.
+- (DMRLayout *)plotDiagnostics;
+
+/// Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+///
+/// Calls the C++ method `datamunge::GBMRegressor::plot_importance`.
+///
+/// C++ applies the default arguments of the parameters after the first 0.
+///
+/// @return The plot.
+- (DMRPlot *)plotImportance;
+
+/// Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+///
+/// Calls the C++ method `datamunge::GBMRegressor::plot_importance`.
+///
+/// @param top Draw only the `top` most important predictors; 0 draws all.
+/// @return The plot.
+- (DMRPlot *)plotImportance:(size_t)top;
 @end
 
 /// SWIG-friendly facade for datamunge::stats::XGBoostClassifier — regularized, second-order (gradient +
@@ -24610,6 +25296,31 @@ __attribute__((objc_subclassing_restricted))
 
 /// Calls the C++ method `datamunge::XGBoostClassifier::plot_training_deviance`.
 - (DMRPlot *)plotTrainingDeviance;
+
+/// The model's standard diagnostic panel: the training confusion matrix and the
+/// model's other standard figures (see the core model's plot_diagnostics()).
+///
+/// Calls the C++ method `datamunge::XGBoostClassifier::plot_diagnostics`.
+///
+/// @return The layout.
+- (DMRLayout *)plotDiagnostics;
+
+/// Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+///
+/// Calls the C++ method `datamunge::XGBoostClassifier::plot_importance`.
+///
+/// C++ applies the default arguments of the parameters after the first 0.
+///
+/// @return The plot.
+- (DMRPlot *)plotImportance;
+
+/// Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+///
+/// Calls the C++ method `datamunge::XGBoostClassifier::plot_importance`.
+///
+/// @param top Draw only the `top` most important predictors; 0 draws all.
+/// @return The plot.
+- (DMRPlot *)plotImportance:(size_t)top;
 @end
 
 /// SWIG-friendly facade for datamunge::stats::XGBoostRegressor — regularized, second-order gradient
@@ -24717,6 +25428,37 @@ __attribute__((objc_subclassing_restricted))
 
 /// Calls the C++ method `datamunge::XGBoostRegressor::plot_training_deviance`.
 - (DMRPlot *)plotTrainingDeviance;
+
+/// The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+///
+/// Calls the C++ method `datamunge::XGBoostRegressor::plot_residuals`.
+///
+/// @return The plot.
+- (DMRPlot *)plotResiduals;
+
+/// The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+///
+/// Calls the C++ method `datamunge::XGBoostRegressor::plot_diagnostics`.
+///
+/// @return The layout of the standard figures.
+- (DMRLayout *)plotDiagnostics;
+
+/// Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+///
+/// Calls the C++ method `datamunge::XGBoostRegressor::plot_importance`.
+///
+/// C++ applies the default arguments of the parameters after the first 0.
+///
+/// @return The plot.
+- (DMRPlot *)plotImportance;
+
+/// Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+///
+/// Calls the C++ method `datamunge::XGBoostRegressor::plot_importance`.
+///
+/// @param top Draw only the `top` most important predictors; 0 draws all.
+/// @return The plot.
+- (DMRPlot *)plotImportance:(size_t)top;
 @end
 
 /// SWIG-friendly facade for datamunge::stats::KernelRegression — Nadaraya-Watson kernel regression, a
@@ -24817,6 +25559,20 @@ __attribute__((objc_subclassing_restricted))
 
 /// Calls the C++ method `datamunge::KernelRegression::plot_cv_curve`.
 - (DMRPlot *)plotCvCurve;
+
+/// The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+///
+/// Calls the C++ method `datamunge::KernelRegression::plot_residuals`.
+///
+/// @return The plot.
+- (DMRPlot *)plotResiduals;
+
+/// The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+///
+/// Calls the C++ method `datamunge::KernelRegression::plot_diagnostics`.
+///
+/// @return The layout of the standard figures.
+- (DMRLayout *)plotDiagnostics;
 @end
 
 /// SWIG-friendly facade for datamunge::stats::GaussianProcessRegression — exact Gaussian process
@@ -24954,6 +25710,20 @@ __attribute__((objc_subclassing_restricted))
 
 /// Calls the C++ method `datamunge::GaussianProcessRegression::plot_length_scale_profile`.
 - (DMRPlot *)plotLengthScaleProfile;
+
+/// The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+///
+/// Calls the C++ method `datamunge::GaussianProcessRegression::plot_residuals`.
+///
+/// @return The plot.
+- (DMRPlot *)plotResiduals;
+
+/// The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+///
+/// Calls the C++ method `datamunge::GaussianProcessRegression::plot_diagnostics`.
+///
+/// @return The layout of the standard figures.
+- (DMRLayout *)plotDiagnostics;
 @end
 
 /// SWIG-friendly facade for datamunge::stats::NaiveBayesClassifier — a Naive Bayes classifier that
@@ -25025,6 +25795,14 @@ __attribute__((objc_subclassing_restricted))
 ///
 /// Calls the C++ method `datamunge::NaiveBayesClassifier::plot_decision_regions`.
 - (DMRPlot *)plotDecisionRegions:(NSString *)xFeature yFeature:(NSString *)yFeature gridResolution:(size_t)gridResolution;
+
+/// The model's standard diagnostic panel: the training confusion matrix and the
+/// model's other standard figures (see the core model's plot_diagnostics()).
+///
+/// Calls the C++ method `datamunge::NaiveBayesClassifier::plot_diagnostics`.
+///
+/// @return The layout.
+- (DMRLayout *)plotDiagnostics;
 @end
 
 /// SWIG-friendly facade for datamunge::stats::GLM — a generalized linear model (gaussian, binomial,
@@ -25186,6 +25964,20 @@ __attribute__((objc_subclassing_restricted))
 
 /// Calls the C++ method `datamunge::GLM::plot_residuals_vs_leverage`.
 - (DMRPlot *)plotResidualsVsLeverage;
+
+/// The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+///
+/// Calls the C++ method `datamunge::GLM::plot_residuals`.
+///
+/// @return The plot.
+- (DMRPlot *)plotResiduals;
+
+/// The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+///
+/// Calls the C++ method `datamunge::GLM::plot_diagnostics`.
+///
+/// @return The layout of the standard figures.
+- (DMRLayout *)plotDiagnostics;
 
 /// Calls the C++ method `datamunge::GLM::save_diagnostic_plots`.
 - (void)saveDiagnosticPlots:(NSString *)pathPrefix;

@@ -36,7 +36,7 @@ classdef MultivariatePolynomial < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 335, false, varargin{:});
+      __datamunge__(-2, obj, 356, false, varargin{:});
     end
     function r = num_variables (obj)
       % num_variables  C++ datamunge::algebra::MultivariatePolynomial::num_variables.
@@ -47,7 +47,7 @@ classdef MultivariatePolynomial < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::algebra::MultivariatePolynomial::num_variables() const
-      r = __datamunge__(322, obj);
+      r = __datamunge__(343, obj);
     end
     function r = num_terms (obj)
       % num_terms  C++ datamunge::algebra::MultivariatePolynomial::num_terms.
@@ -58,7 +58,7 @@ classdef MultivariatePolynomial < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::algebra::MultivariatePolynomial::num_terms() const
-      r = __datamunge__(323, obj);
+      r = __datamunge__(344, obj);
     end
     function r = is_zero (obj)
       % is_zero  C++ datamunge::algebra::MultivariatePolynomial::is_zero.
@@ -69,7 +69,7 @@ classdef MultivariatePolynomial < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::algebra::MultivariatePolynomial::is_zero() const
-      r = __datamunge__(324, obj);
+      r = __datamunge__(345, obj);
     end
     function r = exponents (obj)
       % exponents  C++ datamunge::algebra::MultivariatePolynomial::exponents.
@@ -80,7 +80,7 @@ classdef MultivariatePolynomial < datamunge.NativeObject
       %     r  cell array of integer vector
       %
       %   C++: std::vector<std::vector<int>> datamunge::algebra::MultivariatePolynomial::exponents() const
-      r = __datamunge__(325, obj);
+      r = __datamunge__(346, obj);
     end
     function r = coefficients (obj)
       % coefficients  C++ datamunge::algebra::MultivariatePolynomial::coefficients.
@@ -91,7 +91,7 @@ classdef MultivariatePolynomial < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::algebra::MultivariatePolynomial::coefficients() const
-      r = __datamunge__(326, obj);
+      r = __datamunge__(347, obj);
     end
     function r = evaluate (obj, point)
       % evaluate  C++ datamunge::algebra::MultivariatePolynomial::evaluate.
@@ -105,7 +105,7 @@ classdef MultivariatePolynomial < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::algebra::MultivariatePolynomial::evaluate(const std::vector<double> & point) const
-      r = __datamunge__(327, obj, point);
+      r = __datamunge__(348, obj, point);
     end
     function r = add (obj, other)
       % add  C++ datamunge::algebra::MultivariatePolynomial::add.
@@ -119,7 +119,7 @@ classdef MultivariatePolynomial < datamunge.NativeObject
       %     r  datamunge.MultivariatePolynomial
       %
       %   C++: MultivariatePolynomial datamunge::algebra::MultivariatePolynomial::add(const MultivariatePolynomial & other) const
-      r = __datamunge__(328, obj, other);
+      r = __datamunge__(349, obj, other);
     end
     function r = subtract (obj, other)
       % subtract  C++ datamunge::algebra::MultivariatePolynomial::subtract.
@@ -133,7 +133,7 @@ classdef MultivariatePolynomial < datamunge.NativeObject
       %     r  datamunge.MultivariatePolynomial
       %
       %   C++: MultivariatePolynomial datamunge::algebra::MultivariatePolynomial::subtract(const MultivariatePolynomial & other) const
-      r = __datamunge__(329, obj, other);
+      r = __datamunge__(350, obj, other);
     end
     function r = multiply (obj, other)
       % multiply  C++ datamunge::algebra::MultivariatePolynomial::multiply.
@@ -147,7 +147,7 @@ classdef MultivariatePolynomial < datamunge.NativeObject
       %     r  datamunge.MultivariatePolynomial
       %
       %   C++: MultivariatePolynomial datamunge::algebra::MultivariatePolynomial::multiply(const MultivariatePolynomial & other) const
-      r = __datamunge__(330, obj, other);
+      r = __datamunge__(351, obj, other);
     end
     function r = scale (obj, factor)
       % scale  C++ datamunge::algebra::MultivariatePolynomial::scale.
@@ -161,7 +161,7 @@ classdef MultivariatePolynomial < datamunge.NativeObject
       %     r  datamunge.MultivariatePolynomial
       %
       %   C++: MultivariatePolynomial datamunge::algebra::MultivariatePolynomial::scale(double factor) const
-      r = __datamunge__(331, obj, factor);
+      r = __datamunge__(352, obj, factor);
     end
     function r = leading_exponent (obj, order)
       % leading_exponent  C++ datamunge::algebra::MultivariatePolynomial::leading_exponent.
@@ -178,7 +178,7 @@ classdef MultivariatePolynomial < datamunge.NativeObject
       %     datamunge:invalid_argument  if this is the zero polynomial. (C++ std::invalid_argument)
       %
       %   C++: std::vector<int> datamunge::algebra::MultivariatePolynomial::leading_exponent(MonomialOrder order) const
-      r = __datamunge__(332, obj, order);
+      r = __datamunge__(353, obj, order);
     end
     function r = leading_coefficient (obj, order)
       % leading_coefficient  C++ datamunge::algebra::MultivariatePolynomial::leading_coefficient.
@@ -192,7 +192,7 @@ classdef MultivariatePolynomial < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::algebra::MultivariatePolynomial::leading_coefficient(MonomialOrder order) const
-      r = __datamunge__(333, obj, order);
+      r = __datamunge__(354, obj, order);
     end
     function r = to_string (obj)
       % to_string  C++ datamunge::algebra::MultivariatePolynomial::to_string.
@@ -203,7 +203,7 @@ classdef MultivariatePolynomial < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::algebra::MultivariatePolynomial::to_string() const
-      r = __datamunge__(334, obj);
+      r = __datamunge__(355, obj);
     end
   end
 end

@@ -33,7 +33,7 @@ public class DiffusionMaps extends NativeObject {
     @SuppressWarnings("this-escape")
     public DiffusionMaps(DataFrame data, List<String> featureColumns) {
         super(RAW);
-        Rosetta.construct(this, DiffusionMaps.class, false, 2574, data, featureColumns);
+        Rosetta.construct(this, DiffusionMaps.class, false, 3000, data, featureColumns);
     }
 
     /**
@@ -50,7 +50,7 @@ public class DiffusionMaps extends NativeObject {
     @SuppressWarnings("this-escape")
     public DiffusionMaps(DataFrame data, List<String> featureColumns, long nComponents) {
         super(RAW);
-        Rosetta.construct(this, DiffusionMaps.class, false, 2574, data, featureColumns, nComponents);
+        Rosetta.construct(this, DiffusionMaps.class, false, 3000, data, featureColumns, nComponents);
     }
 
     /**
@@ -68,7 +68,7 @@ public class DiffusionMaps extends NativeObject {
     @SuppressWarnings("this-escape")
     public DiffusionMaps(DataFrame data, List<String> featureColumns, long nComponents, double heatKernelEpsilon) {
         super(RAW);
-        Rosetta.construct(this, DiffusionMaps.class, false, 2574, data, featureColumns, nComponents, heatKernelEpsilon);
+        Rosetta.construct(this, DiffusionMaps.class, false, 3000, data, featureColumns, nComponents, heatKernelEpsilon);
     }
 
     /**
@@ -87,7 +87,7 @@ public class DiffusionMaps extends NativeObject {
     @SuppressWarnings("this-escape")
     public DiffusionMaps(DataFrame data, List<String> featureColumns, long nComponents, double heatKernelEpsilon, double alpha) {
         super(RAW);
-        Rosetta.construct(this, DiffusionMaps.class, false, 2574, data, featureColumns, nComponents, heatKernelEpsilon, alpha);
+        Rosetta.construct(this, DiffusionMaps.class, false, 3000, data, featureColumns, nComponents, heatKernelEpsilon, alpha);
     }
 
     /**
@@ -105,7 +105,7 @@ public class DiffusionMaps extends NativeObject {
     @SuppressWarnings("this-escape")
     public DiffusionMaps(DataFrame data, List<String> featureColumns, long nComponents, double heatKernelEpsilon, double alpha, double diffusionTime) {
         super(RAW);
-        Rosetta.construct(this, DiffusionMaps.class, false, 2574, data, featureColumns, nComponents, heatKernelEpsilon, alpha, diffusionTime);
+        Rosetta.construct(this, DiffusionMaps.class, false, 3000, data, featureColumns, nComponents, heatKernelEpsilon, alpha, diffusionTime);
     }
 
     /**
@@ -122,7 +122,7 @@ public class DiffusionMaps extends NativeObject {
     @SuppressWarnings("this-escape")
     public DiffusionMaps(DataFrame data, String encodedFeatureColumns) {
         super(RAW);
-        Rosetta.construct(this, DiffusionMaps.class, false, 2574, data, encodedFeatureColumns);
+        Rosetta.construct(this, DiffusionMaps.class, false, 3000, data, encodedFeatureColumns);
     }
 
     /**
@@ -140,7 +140,7 @@ public class DiffusionMaps extends NativeObject {
     @SuppressWarnings("this-escape")
     public DiffusionMaps(DataFrame data, String encodedFeatureColumns, long nComponents) {
         super(RAW);
-        Rosetta.construct(this, DiffusionMaps.class, false, 2574, data, encodedFeatureColumns, nComponents);
+        Rosetta.construct(this, DiffusionMaps.class, false, 3000, data, encodedFeatureColumns, nComponents);
     }
 
     /**
@@ -159,7 +159,7 @@ public class DiffusionMaps extends NativeObject {
     @SuppressWarnings("this-escape")
     public DiffusionMaps(DataFrame data, String encodedFeatureColumns, long nComponents, double heatKernelEpsilon) {
         super(RAW);
-        Rosetta.construct(this, DiffusionMaps.class, false, 2574, data, encodedFeatureColumns, nComponents, heatKernelEpsilon);
+        Rosetta.construct(this, DiffusionMaps.class, false, 3000, data, encodedFeatureColumns, nComponents, heatKernelEpsilon);
     }
 
     /**
@@ -179,7 +179,7 @@ public class DiffusionMaps extends NativeObject {
     @SuppressWarnings("this-escape")
     public DiffusionMaps(DataFrame data, String encodedFeatureColumns, long nComponents, double heatKernelEpsilon, double alpha) {
         super(RAW);
-        Rosetta.construct(this, DiffusionMaps.class, false, 2574, data, encodedFeatureColumns, nComponents, heatKernelEpsilon, alpha);
+        Rosetta.construct(this, DiffusionMaps.class, false, 3000, data, encodedFeatureColumns, nComponents, heatKernelEpsilon, alpha);
     }
 
     /**
@@ -198,7 +198,7 @@ public class DiffusionMaps extends NativeObject {
     @SuppressWarnings("this-escape")
     public DiffusionMaps(DataFrame data, String encodedFeatureColumns, long nComponents, double heatKernelEpsilon, double alpha, double diffusionTime) {
         super(RAW);
-        Rosetta.construct(this, DiffusionMaps.class, false, 2574, data, encodedFeatureColumns, nComponents, heatKernelEpsilon, alpha, diffusionTime);
+        Rosetta.construct(this, DiffusionMaps.class, false, 3000, data, encodedFeatureColumns, nComponents, heatKernelEpsilon, alpha, diffusionTime);
     }
 
     /**
@@ -209,7 +209,7 @@ public class DiffusionMaps extends NativeObject {
      * @return the result
      */
     public List<String> featureNames() {
-        return Rosetta.asList(Rosetta.call(2563, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2989, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -220,7 +220,7 @@ public class DiffusionMaps extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2564, this));
+        return Rosetta.asLong(Rosetta.call(2990, this));
     }
 
     /**
@@ -231,7 +231,7 @@ public class DiffusionMaps extends NativeObject {
      * @return the result
      */
     public long nComponents() {
-        return Rosetta.asLong(Rosetta.call(2565, this));
+        return Rosetta.asLong(Rosetta.call(2991, this));
     }
 
     /**
@@ -242,7 +242,7 @@ public class DiffusionMaps extends NativeObject {
      * @return the result
      */
     public long[] keptRowIndices() {
-        return Rosetta.asLongs(Rosetta.call(2566, this));
+        return Rosetta.asLongs(Rosetta.call(2992, this));
     }
 
     /**
@@ -253,7 +253,7 @@ public class DiffusionMaps extends NativeObject {
      * @return the result
      */
     public double[] eigenvalues() {
-        return Rosetta.asDoubles(Rosetta.call(2567, this));
+        return Rosetta.asDoubles(Rosetta.call(2993, this));
     }
 
     /**
@@ -265,7 +265,7 @@ public class DiffusionMaps extends NativeObject {
      * @return the result
      */
     public double[] dimension(long index) {
-        return Rosetta.asDoubles(Rosetta.call(2568, this, index));
+        return Rosetta.asDoubles(Rosetta.call(2994, this, index));
     }
 
     /**
@@ -276,7 +276,7 @@ public class DiffusionMaps extends NativeObject {
      * @return the result
      */
     public DataFrame embeddingFrame() {
-        return Rosetta.asObject(Rosetta.call(2569, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2995, this), DataFrame.class);
     }
 
     /**
@@ -287,7 +287,7 @@ public class DiffusionMaps extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2570, this));
+        return Rosetta.asString(Rosetta.call(2996, this));
     }
 
     /**
@@ -296,7 +296,7 @@ public class DiffusionMaps extends NativeObject {
      * <p>C++: {@code void datamunge::DiffusionMaps::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2571, this);
+        Rosetta.call(2997, this);
     }
 
     /**
@@ -309,7 +309,7 @@ public class DiffusionMaps extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding() {
-        return Rosetta.asObject(Rosetta.call(2572, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2998, this), RPlot.class);
     }
 
     /**
@@ -323,7 +323,7 @@ public class DiffusionMaps extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding(long dimensionX) {
-        return Rosetta.asObject(Rosetta.call(2572, this, dimensionX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2998, this, dimensionX), RPlot.class);
     }
 
     /**
@@ -336,7 +336,7 @@ public class DiffusionMaps extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding(long dimensionX, long dimensionY) {
-        return Rosetta.asObject(Rosetta.call(2572, this, dimensionX, dimensionY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2998, this, dimensionX, dimensionY), RPlot.class);
     }
 
     /**
@@ -350,7 +350,7 @@ public class DiffusionMaps extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels) {
-        return Rosetta.asObject(Rosetta.call(2573, this, groupLabels), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2999, this, groupLabels), RPlot.class);
     }
 
     /**
@@ -365,7 +365,7 @@ public class DiffusionMaps extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels, long dimensionX) {
-        return Rosetta.asObject(Rosetta.call(2573, this, groupLabels, dimensionX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2999, this, groupLabels, dimensionX), RPlot.class);
     }
 
     /**
@@ -379,6 +379,6 @@ public class DiffusionMaps extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels, long dimensionX, long dimensionY) {
-        return Rosetta.asObject(Rosetta.call(2573, this, groupLabels, dimensionX, dimensionY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2999, this, groupLabels, dimensionX, dimensionY), RPlot.class);
     }
 }

@@ -31,25 +31,25 @@ classdef ProximalGradientOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1716, false, varargin{:});
+      __datamunge__(-2, obj, 2093, false, varargin{:});
     end
     function v = get.step_size (obj)
-      v = __datamunge__(1710, obj);
+      v = __datamunge__(2087, obj);
     end
     function set.step_size (obj, v)
-      __datamunge__(1711, obj, v);
+      __datamunge__(2088, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1712, obj);
+      v = __datamunge__(2089, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1713, obj, v);
+      __datamunge__(2090, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1714, obj);
+      v = __datamunge__(2091, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1715, obj, v);
+      __datamunge__(2092, obj, v);
     end
   end
 end

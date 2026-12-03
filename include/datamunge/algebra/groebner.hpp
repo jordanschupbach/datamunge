@@ -1,6 +1,8 @@
 #pragma once
 
+#include <datamunge/algebra/groebner.h>
 #include <datamunge/algebra/monomial_order.hpp>
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/algebra/multivariate_polynomial.hpp>
 
 #include <algorithm>
@@ -9,6 +11,44 @@
 #include <vector>
 
 namespace datamunge::algebra {
+
+/// @brief Private C views of C++ multivariate polynomials for the C Groebner kernel.
+namespace groebner_detail {
+/// @brief Owned flat copy of one polynomial plus its borrowed C view.
+struct View {
+    std::vector<int> exponents;      ///< Flattened exponent rows.
+    std::vector<double> coefficients; ///< Coefficients.
+    datamunge_algebra_MultivariatePolynomial c{}; ///< C view of the members above.
+    /// @brief Builds the view.  @param p The polynomial.
+    explicit View(const MultivariatePolynomial& p) : coefficients(p.coefficients()) {
+        for (const auto& row : p.exponents()) exponents.insert(exponents.end(), row.begin(), row.end());
+        c = {p.num_variables(), coefficients.size(), exponents.data(), coefficients.data()};
+    }
+};
+/// @brief Views of a polynomial list.
+struct Views {
+    std::vector<View> owned;                                ///< Per-polynomial copies.
+    std::vector<datamunge_algebra_MultivariatePolynomial> c; ///< Their C views.
+    /// @brief Builds the views.  @param list The polynomials.
+    explicit Views(const std::vector<MultivariatePolynomial>& list) {
+        owned.reserve(list.size());
+        for (const auto& p : list) owned.emplace_back(p);
+        for (const auto& v : owned) c.push_back(v.c);
+    }
+};
+/// @brief Converts (and releases) a library-allocated C polynomial.
+/// @param c The polynomial; zeroed afterwards.  @return The C++ polynomial.
+[[nodiscard]] inline MultivariatePolynomial adopt(datamunge_algebra_MultivariatePolynomial& c) {
+    struct Guard {
+        datamunge_algebra_MultivariatePolynomial* p;
+        ~Guard() { datamunge_algebra_MultivariatePolynomial_free(p); }
+    } guard{&c};
+    const auto width = static_cast<std::size_t>(c.num_variables);
+    std::vector<std::vector<int>> exponents(c.num_terms);
+    for (std::size_t t = 0; t < c.num_terms; ++t) exponents[t].assign(c.exponents + t * width, c.exponents + (t + 1) * width);
+    return MultivariatePolynomial(c.num_variables, exponents, std::vector<double>(c.coefficients, c.coefficients + c.num_terms));
+}
+} // namespace groebner_detail
 
 namespace detail {
 
@@ -27,54 +67,21 @@ namespace detail {
 /// @brief S-polynomial of f and g: the combination that cancels their leading terms via the
 ///        LCM of their leading monomials -- Buchberger's algorithm's basic building block.
 [[nodiscard]] inline MultivariatePolynomial s_polynomial(const MultivariatePolynomial& f, const MultivariatePolynomial& g, MonomialOrder order) {
-    const auto lf = f.leading_exponent(order);
-    const auto lg = g.leading_exponent(order);
-    const auto lcm = lcm_exponent(lf, lg);
-    const int n = f.num_variables();
-
-    std::vector<int> exp_f(static_cast<std::size_t>(n)), exp_g(static_cast<std::size_t>(n));
-    for (int i = 0; i < n; ++i) {
-        const std::size_t si = static_cast<std::size_t>(i);
-        exp_f[si] = lcm[si] - lf[si];
-        exp_g[si] = lcm[si] - lg[si];
-    }
-
-    const MultivariatePolynomial mono_f(n, {exp_f}, {1.0 / f.leading_coefficient(order)});
-    const MultivariatePolynomial mono_g(n, {exp_g}, {1.0 / g.leading_coefficient(order)});
-    return f.multiply(mono_f).subtract(g.multiply(mono_g));
+    const groebner_detail::View vf(f), vg(g);
+    datamunge_algebra_MultivariatePolynomial c{};
+    base::check(datamunge_algebra_groebner_s_polynomial(&vf.c, &vg.c, static_cast<datamunge_algebra_MonomialOrder>(order), &c));
+    return groebner_detail::adopt(c);
 }
 
 /// @brief Reduces p modulo `basis` (repeated division: subtract a multiple of whichever basis
 ///        element's leading term divides p's current leading term, moving undivided leading
 ///        terms into the remainder) until nothing is left, returning the remainder.
 [[nodiscard]] inline MultivariatePolynomial reduce(MultivariatePolynomial p, const std::vector<MultivariatePolynomial>& basis, MonomialOrder order) {
-    MultivariatePolynomial remainder(p.num_variables());
-    while (!p.is_zero()) {
-        const auto lp = p.leading_exponent(order);
-        bool divided = false;
-        for (const auto& g : basis) {
-            if (g.is_zero()) continue;
-            const auto lg = g.leading_exponent(order);
-            if (!monomial_divides(lg, lp)) continue;
-
-            const int n = p.num_variables();
-            std::vector<int> exp(static_cast<std::size_t>(n));
-            for (int i = 0; i < n; ++i) {
-                const std::size_t si = static_cast<std::size_t>(i);
-                exp[si] = lp[si] - lg[si];
-            }
-            const MultivariatePolynomial factor(n, {exp}, {p.leading_coefficient(order) / g.leading_coefficient(order)});
-            p = p.subtract(g.multiply(factor));
-            divided = true;
-            break;
-        }
-        if (!divided) {
-            const MultivariatePolynomial lead_term(p.num_variables(), {lp}, {p.leading_coefficient(order)});
-            remainder = remainder.add(lead_term);
-            p = p.subtract(lead_term);
-        }
-    }
-    return remainder;
+    const groebner_detail::View vp(p);
+    const groebner_detail::Views vb(basis);
+    datamunge_algebra_MultivariatePolynomial c{};
+    base::check(datamunge_algebra_multivariate_reduce(&vp.c, vb.c.data(), vb.c.size(), static_cast<datamunge_algebra_MonomialOrder>(order), &c));
+    return groebner_detail::adopt(c);
 }
 
 } // namespace detail
@@ -92,25 +99,17 @@ namespace detail {
 ///        elsewhere) -- reduces every S-polynomial against the CURRENT basis and appends any
 ///        nonzero remainder until no pair produces one.
 [[nodiscard]] inline std::vector<MultivariatePolynomial> groebner_basis(std::vector<MultivariatePolynomial> generators, MonomialOrder order) {
+    const groebner_detail::Views vg(generators);
+    datamunge_algebra_MultivariatePolynomial* out = nullptr;
+    std::size_t count = 0;
+    base::check(datamunge_algebra_groebner_basis(vg.c.data(), vg.c.size(), static_cast<datamunge_algebra_MonomialOrder>(order), &out, &count));
+    struct Guard {
+        datamunge_algebra_MultivariatePolynomial* p; std::size_t n;
+        ~Guard() { datamunge_algebra_groebner_basis_free(p, n); }
+    } guard{out, count};
     std::vector<MultivariatePolynomial> basis;
-    for (auto& g : generators)
-        if (!g.is_zero()) basis.push_back(std::move(g));
-
-    std::vector<std::pair<std::size_t, std::size_t>> pairs;
-    for (std::size_t i = 0; i < basis.size(); ++i)
-        for (std::size_t j = i + 1; j < basis.size(); ++j) pairs.emplace_back(i, j);
-
-    while (!pairs.empty()) {
-        const auto [i, j] = pairs.back();
-        pairs.pop_back();
-
-        const MultivariatePolynomial s = detail::s_polynomial(basis[i], basis[j], order);
-        const MultivariatePolynomial r = detail::reduce(s, basis, order);
-        if (!r.is_zero()) {
-            for (std::size_t k = 0; k < basis.size(); ++k) pairs.emplace_back(k, basis.size());
-            basis.push_back(r);
-        }
-    }
+    basis.reserve(count);
+    for (std::size_t i = 0; i < count; ++i) basis.push_back(groebner_detail::adopt(out[i]));
     return basis;
 }
 

@@ -20,6 +20,7 @@ Store a copy of the controls without running the objective.
 
 \itemize{
 \item \verb{$optimize(}function\verb{, coordinates)} -> \code{numeric}
+\verb{$optimize(}function\verb{, coordinates, history)} -> \code{numeric}
 
 Run SimulatedAnnealing from the supplied point using the configured finite budget.
 Gaussian random-walk proposals with geometrically decaying temperature and Metropolis acceptance of worse values. Returns the best visited point, not the last accepted state. A finite cooling schedule does not certify a global optimum; O(p) storage.
@@ -27,6 +28,15 @@ Gaussian random-walk proposals with geometrically decaying temperature and Metro
 \item \code{function}: Borrowed ArbitraryFunction with matching finite output shapes.
 \item \code{coordinates}: Owned-by-caller finite start; overwritten with the native returned point.
 \item Returns: Objective at the native returned coordinates; not a stop-status code.
+}
+
+optimize() that also records every iteration. The run is identical to optimize()
+with the same options (same proposals, decisions and result).
+\itemize{
+\item \code{function}: Borrowed ArbitraryFunction with matching finite output shapes.
+\item \code{coordinates}: Finite start; overwritten with the best visited point.
+\item \code{history}: Cleared, then filled with one entry per iteration.
+\item Returns: Objective at the returned coordinates.
 }
 \item \verb{$options()} -> \code{SimulatedAnnealingOptions}
 

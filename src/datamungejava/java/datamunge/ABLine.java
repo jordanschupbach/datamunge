@@ -49,7 +49,7 @@ public class ABLine extends NativeObject {
     @SuppressWarnings("this-escape")
     public ABLine() {
         super(RAW);
-        Rosetta.construct(this, ABLine.class, false, 953);
+        Rosetta.construct(this, ABLine.class, false, 492);
     }
 
     /**
@@ -58,7 +58,7 @@ public class ABLine extends NativeObject {
      * @return the value of the C++ field {@code vertical}
      */
     public boolean getVertical() {
-        return Rosetta.asBoolean(Rosetta.call(943, this));
+        return Rosetta.asBoolean(Rosetta.call(482, this));
     }
 
     /**
@@ -67,7 +67,7 @@ public class ABLine extends NativeObject {
      * @param value the new value
      */
     public void setVertical(boolean value) {
-        Rosetta.call(944, this, value);
+        Rosetta.call(483, this, value);
     }
 
     /**
@@ -76,7 +76,7 @@ public class ABLine extends NativeObject {
      * @return the value of the C++ field {@code value}
      */
     public double getValue() {
-        return Rosetta.asDouble(Rosetta.call(945, this));
+        return Rosetta.asDouble(Rosetta.call(484, this));
     }
 
     /**
@@ -85,7 +85,7 @@ public class ABLine extends NativeObject {
      * @param value the new value
      */
     public void setValue(double value) {
-        Rosetta.call(946, this, value);
+        Rosetta.call(485, this, value);
     }
 
     /**
@@ -94,7 +94,7 @@ public class ABLine extends NativeObject {
      * @return the value of the C++ field {@code slope}
      */
     public double getSlope() {
-        return Rosetta.asDouble(Rosetta.call(947, this));
+        return Rosetta.asDouble(Rosetta.call(486, this));
     }
 
     /**
@@ -103,7 +103,7 @@ public class ABLine extends NativeObject {
      * @param value the new value
      */
     public void setSlope(double value) {
-        Rosetta.call(948, this, value);
+        Rosetta.call(487, this, value);
     }
 
     /**
@@ -112,7 +112,7 @@ public class ABLine extends NativeObject {
      * @return the value of the C++ field {@code color}
      */
     public RGB getColor() {
-        return Rosetta.asObject(Rosetta.call(949, this), RGB.class);
+        return Rosetta.asObject(Rosetta.call(488, this), RGB.class);
     }
 
     /**
@@ -121,7 +121,7 @@ public class ABLine extends NativeObject {
      * @param value the new value
      */
     public void setColor(RGB value) {
-        Rosetta.call(950, this, value);
+        Rosetta.call(489, this, value);
     }
 
     /**
@@ -130,7 +130,7 @@ public class ABLine extends NativeObject {
      * @return the value of the C++ field {@code stroke_width}
      */
     public double getStrokeWidth() {
-        return Rosetta.asDouble(Rosetta.call(951, this));
+        return Rosetta.asDouble(Rosetta.call(490, this));
     }
 
     /**
@@ -139,6 +139,6 @@ public class ABLine extends NativeObject {
      * @param value the new value
      */
     public void setStrokeWidth(double value) {
-        Rosetta.call(952, this, value);
+        Rosetta.call(491, this, value);
     }
 }

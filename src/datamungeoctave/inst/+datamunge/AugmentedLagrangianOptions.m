@@ -35,37 +35,37 @@ classdef AugmentedLagrangianOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1297, false, varargin{:});
+      __datamunge__(-2, obj, 1605, false, varargin{:});
     end
     function v = get.step_size (obj)
-      v = __datamunge__(1287, obj);
+      v = __datamunge__(1595, obj);
     end
     function set.step_size (obj, v)
-      __datamunge__(1288, obj, v);
+      __datamunge__(1596, obj, v);
     end
     function v = get.initial_penalty (obj)
-      v = __datamunge__(1289, obj);
+      v = __datamunge__(1597, obj);
     end
     function set.initial_penalty (obj, v)
-      __datamunge__(1290, obj, v);
+      __datamunge__(1598, obj, v);
     end
     function v = get.max_outer_iterations (obj)
-      v = __datamunge__(1291, obj);
+      v = __datamunge__(1599, obj);
     end
     function set.max_outer_iterations (obj, v)
-      __datamunge__(1292, obj, v);
+      __datamunge__(1600, obj, v);
     end
     function v = get.inner_iterations (obj)
-      v = __datamunge__(1293, obj);
+      v = __datamunge__(1601, obj);
     end
     function set.inner_iterations (obj, v)
-      __datamunge__(1294, obj, v);
+      __datamunge__(1602, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1295, obj);
+      v = __datamunge__(1603, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1296, obj, v);
+      __datamunge__(1604, obj, v);
     end
   end
 end

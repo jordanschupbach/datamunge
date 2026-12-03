@@ -26,7 +26,7 @@ classdef EqualityConstrainedFunction < datamunge.DifferentiableFunction
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 373, ~strcmp (class (obj), 'datamunge.EqualityConstrainedFunction'), varargin{:});
+      __datamunge__(-2, obj, 394, ~strcmp (class (obj), 'datamunge.EqualityConstrainedFunction'), varargin{:});
     end
     function r = constraints (obj, coordinates)
       % constraints  C++ datamunge::optim::EqualityConstrainedFunction::constraints.
@@ -40,7 +40,7 @@ classdef EqualityConstrainedFunction < datamunge.DifferentiableFunction
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::optim::EqualityConstrainedFunction::constraints(const std::vector<double> & coordinates)
-      r = __datamunge__(371, obj, coordinates);
+      r = __datamunge__(392, obj, coordinates);
     end
     function r = constraint_jacobian (obj, coordinates)
       % constraint_jacobian  C++ datamunge::optim::EqualityConstrainedFunction::constraint_jacobian.
@@ -54,7 +54,7 @@ classdef EqualityConstrainedFunction < datamunge.DifferentiableFunction
       %     r  double matrix (rows)
       %
       %   C++: std::vector<std::vector<double>> datamunge::optim::EqualityConstrainedFunction::constraint_jacobian(const std::vector<double> & coordinates)
-      r = __datamunge__(372, obj, coordinates);
+      r = __datamunge__(393, obj, coordinates);
     end
   end
 end

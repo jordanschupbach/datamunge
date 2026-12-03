@@ -30,7 +30,7 @@ public class DecisionTreeClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public DecisionTreeClassifier(DataFrame data, String formula) {
         super(RAW);
-        Rosetta.construct(this, DecisionTreeClassifier.class, false, 2331, data, formula);
+        Rosetta.construct(this, DecisionTreeClassifier.class, false, 2740, data, formula);
     }
 
     /**
@@ -47,7 +47,7 @@ public class DecisionTreeClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public DecisionTreeClassifier(DataFrame data, String formula, long maxDepth) {
         super(RAW);
-        Rosetta.construct(this, DecisionTreeClassifier.class, false, 2331, data, formula, maxDepth);
+        Rosetta.construct(this, DecisionTreeClassifier.class, false, 2740, data, formula, maxDepth);
     }
 
     /**
@@ -65,7 +65,7 @@ public class DecisionTreeClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public DecisionTreeClassifier(DataFrame data, String formula, long maxDepth, long minSamplesSplit) {
         super(RAW);
-        Rosetta.construct(this, DecisionTreeClassifier.class, false, 2331, data, formula, maxDepth, minSamplesSplit);
+        Rosetta.construct(this, DecisionTreeClassifier.class, false, 2740, data, formula, maxDepth, minSamplesSplit);
     }
 
     /**
@@ -84,7 +84,7 @@ public class DecisionTreeClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public DecisionTreeClassifier(DataFrame data, String formula, long maxDepth, long minSamplesSplit, long minSamplesLeaf) {
         super(RAW);
-        Rosetta.construct(this, DecisionTreeClassifier.class, false, 2331, data, formula, maxDepth, minSamplesSplit, minSamplesLeaf);
+        Rosetta.construct(this, DecisionTreeClassifier.class, false, 2740, data, formula, maxDepth, minSamplesSplit, minSamplesLeaf);
     }
 
     /**
@@ -102,7 +102,7 @@ public class DecisionTreeClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public DecisionTreeClassifier(DataFrame data, String formula, long maxDepth, long minSamplesSplit, long minSamplesLeaf, String criterion) {
         super(RAW);
-        Rosetta.construct(this, DecisionTreeClassifier.class, false, 2331, data, formula, maxDepth, minSamplesSplit, minSamplesLeaf, criterion);
+        Rosetta.construct(this, DecisionTreeClassifier.class, false, 2740, data, formula, maxDepth, minSamplesSplit, minSamplesLeaf, criterion);
     }
 
     /**
@@ -113,7 +113,7 @@ public class DecisionTreeClassifier extends NativeObject {
      * @return the result
      */
     public List<String> classes() {
-        return Rosetta.asList(Rosetta.call(2316, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2723, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -124,7 +124,7 @@ public class DecisionTreeClassifier extends NativeObject {
      * @return the result
      */
     public List<String> predictorNames() {
-        return Rosetta.asList(Rosetta.call(2317, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2724, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -135,7 +135,7 @@ public class DecisionTreeClassifier extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2318, this));
+        return Rosetta.asLong(Rosetta.call(2725, this));
     }
 
     /**
@@ -146,7 +146,7 @@ public class DecisionTreeClassifier extends NativeObject {
      * @return the result
      */
     public long nodeCount() {
-        return Rosetta.asLong(Rosetta.call(2319, this));
+        return Rosetta.asLong(Rosetta.call(2726, this));
     }
 
     /**
@@ -157,7 +157,7 @@ public class DecisionTreeClassifier extends NativeObject {
      * @return the result
      */
     public long leafCount() {
-        return Rosetta.asLong(Rosetta.call(2320, this));
+        return Rosetta.asLong(Rosetta.call(2727, this));
     }
 
     /**
@@ -168,7 +168,7 @@ public class DecisionTreeClassifier extends NativeObject {
      * @return the result
      */
     public long depth() {
-        return Rosetta.asLong(Rosetta.call(2321, this));
+        return Rosetta.asLong(Rosetta.call(2728, this));
     }
 
     /**
@@ -179,7 +179,7 @@ public class DecisionTreeClassifier extends NativeObject {
      * @return the result
      */
     public double[] featureImportance() {
-        return Rosetta.asDoubles(Rosetta.call(2322, this));
+        return Rosetta.asDoubles(Rosetta.call(2729, this));
     }
 
     /**
@@ -190,7 +190,7 @@ public class DecisionTreeClassifier extends NativeObject {
      * @return the result
      */
     public double trainingAccuracy() {
-        return Rosetta.asDouble(Rosetta.call(2323, this));
+        return Rosetta.asDouble(Rosetta.call(2730, this));
     }
 
     /**
@@ -201,7 +201,7 @@ public class DecisionTreeClassifier extends NativeObject {
      * @return the result
      */
     public DataFrame confusionMatrix() {
-        return Rosetta.asObject(Rosetta.call(2324, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2731, this), DataFrame.class);
     }
 
     /**
@@ -212,7 +212,7 @@ public class DecisionTreeClassifier extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2325, this));
+        return Rosetta.asString(Rosetta.call(2732, this));
     }
 
     /**
@@ -221,7 +221,7 @@ public class DecisionTreeClassifier extends NativeObject {
      * <p>C++: {@code void datamunge::DecisionTreeClassifier::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2326, this);
+        Rosetta.call(2733, this);
     }
 
     /**
@@ -233,7 +233,7 @@ public class DecisionTreeClassifier extends NativeObject {
      * @return the result
      */
     public List<String> predict(DataFrame newdata) {
-        return Rosetta.asList(Rosetta.call(2327, this, newdata), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2734, this, newdata), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -245,7 +245,7 @@ public class DecisionTreeClassifier extends NativeObject {
      * @return the result
      */
     public DataFrame predictFrame(DataFrame newdata) {
-        return Rosetta.asObject(Rosetta.call(2328, this, newdata), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2735, this, newdata), DataFrame.class);
     }
 
     /**
@@ -260,7 +260,7 @@ public class DecisionTreeClassifier extends NativeObject {
      * @return the result
      */
     public RPlot plotClassification(DataFrame data, String xFeature, String yFeature) {
-        return Rosetta.asObject(Rosetta.call(2329, this, data, xFeature, yFeature), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2736, this, data, xFeature, yFeature), RPlot.class);
     }
 
     /**
@@ -275,7 +275,7 @@ public class DecisionTreeClassifier extends NativeObject {
      * @return the result
      */
     public RPlot plotDecisionRegions(String xFeature, String yFeature) {
-        return Rosetta.asObject(Rosetta.call(2330, this, xFeature, yFeature), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2737, this, xFeature, yFeature), RPlot.class);
     }
 
     /**
@@ -289,6 +289,43 @@ public class DecisionTreeClassifier extends NativeObject {
      * @return the result
      */
     public RPlot plotDecisionRegions(String xFeature, String yFeature, long gridResolution) {
-        return Rosetta.asObject(Rosetta.call(2330, this, xFeature, yFeature, gridResolution), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2737, this, xFeature, yFeature, gridResolution), RPlot.class);
+    }
+
+    /**
+     * The model's standard diagnostic panel: the training confusion matrix and the
+     * model's other standard figures (see the core model's plot_diagnostics()).
+     *
+     * <p>C++: {@code datamunge::graphics::RLayout datamunge::DecisionTreeClassifier::plot_diagnostics() const}
+     *
+     * @return The layout.
+     */
+    public RLayout plotDiagnostics() {
+        return Rosetta.asObject(Rosetta.call(2738, this), RLayout.class);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * <p>Uses the C++ default for {@code top = 0}.
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::DecisionTreeClassifier::plot_importance(std::size_t top = 0) const}
+     *
+     * @return The plot.
+     */
+    public RPlot plotImportance() {
+        return Rosetta.asObject(Rosetta.call(2739, this), RPlot.class);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::DecisionTreeClassifier::plot_importance(std::size_t top = 0) const}
+     *
+     * @param top Draw only the {@code top} most important predictors; 0 draws all.
+     * @return The plot.
+     */
+    public RPlot plotImportance(long top) {
+        return Rosetta.asObject(Rosetta.call(2739, this, top), RPlot.class);
     }
 }

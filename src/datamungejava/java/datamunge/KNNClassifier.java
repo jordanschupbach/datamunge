@@ -32,7 +32,7 @@ public class KNNClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public KNNClassifier(DataFrame data, String formula) {
         super(RAW);
-        Rosetta.construct(this, KNNClassifier.class, false, 2460, data, formula);
+        Rosetta.construct(this, KNNClassifier.class, false, 2884, data, formula);
     }
 
     /**
@@ -49,7 +49,7 @@ public class KNNClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public KNNClassifier(DataFrame data, String formula, long k) {
         super(RAW);
-        Rosetta.construct(this, KNNClassifier.class, false, 2460, data, formula, k);
+        Rosetta.construct(this, KNNClassifier.class, false, 2884, data, formula, k);
     }
 
     /**
@@ -67,7 +67,7 @@ public class KNNClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public KNNClassifier(DataFrame data, String formula, long k, String metric) {
         super(RAW);
-        Rosetta.construct(this, KNNClassifier.class, false, 2460, data, formula, k, metric);
+        Rosetta.construct(this, KNNClassifier.class, false, 2884, data, formula, k, metric);
     }
 
     /**
@@ -86,7 +86,7 @@ public class KNNClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public KNNClassifier(DataFrame data, String formula, long k, String metric, boolean weighted) {
         super(RAW);
-        Rosetta.construct(this, KNNClassifier.class, false, 2460, data, formula, k, metric, weighted);
+        Rosetta.construct(this, KNNClassifier.class, false, 2884, data, formula, k, metric, weighted);
     }
 
     /**
@@ -104,7 +104,7 @@ public class KNNClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public KNNClassifier(DataFrame data, String formula, long k, String metric, boolean weighted, boolean standardize) {
         super(RAW);
-        Rosetta.construct(this, KNNClassifier.class, false, 2460, data, formula, k, metric, weighted, standardize);
+        Rosetta.construct(this, KNNClassifier.class, false, 2884, data, formula, k, metric, weighted, standardize);
     }
 
     /**
@@ -115,7 +115,7 @@ public class KNNClassifier extends NativeObject {
      * @return the result
      */
     public List<String> classes() {
-        return Rosetta.asList(Rosetta.call(2448, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2871, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -126,7 +126,7 @@ public class KNNClassifier extends NativeObject {
      * @return the result
      */
     public List<String> predictorNames() {
-        return Rosetta.asList(Rosetta.call(2449, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2872, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -137,7 +137,7 @@ public class KNNClassifier extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2450, this));
+        return Rosetta.asLong(Rosetta.call(2873, this));
     }
 
     /**
@@ -148,7 +148,7 @@ public class KNNClassifier extends NativeObject {
      * @return the result
      */
     public long k() {
-        return Rosetta.asLong(Rosetta.call(2451, this));
+        return Rosetta.asLong(Rosetta.call(2874, this));
     }
 
     /**
@@ -159,7 +159,7 @@ public class KNNClassifier extends NativeObject {
      * @return the result
      */
     public double trainingAccuracy() {
-        return Rosetta.asDouble(Rosetta.call(2452, this));
+        return Rosetta.asDouble(Rosetta.call(2875, this));
     }
 
     /**
@@ -170,7 +170,7 @@ public class KNNClassifier extends NativeObject {
      * @return the result
      */
     public DataFrame confusionMatrix() {
-        return Rosetta.asObject(Rosetta.call(2453, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2876, this), DataFrame.class);
     }
 
     /**
@@ -181,7 +181,7 @@ public class KNNClassifier extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2454, this));
+        return Rosetta.asString(Rosetta.call(2877, this));
     }
 
     /**
@@ -190,7 +190,7 @@ public class KNNClassifier extends NativeObject {
      * <p>C++: {@code void datamunge::KNNClassifier::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2455, this);
+        Rosetta.call(2878, this);
     }
 
     /**
@@ -202,7 +202,7 @@ public class KNNClassifier extends NativeObject {
      * @return the result
      */
     public List<String> predict(DataFrame newdata) {
-        return Rosetta.asList(Rosetta.call(2456, this, newdata), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2879, this, newdata), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -214,7 +214,7 @@ public class KNNClassifier extends NativeObject {
      * @return the result
      */
     public DataFrame predictFrame(DataFrame newdata) {
-        return Rosetta.asObject(Rosetta.call(2457, this, newdata), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2880, this, newdata), DataFrame.class);
     }
 
     /**
@@ -229,7 +229,7 @@ public class KNNClassifier extends NativeObject {
      * @return the result
      */
     public RPlot plotClassification(DataFrame data, String xFeature, String yFeature) {
-        return Rosetta.asObject(Rosetta.call(2458, this, data, xFeature, yFeature), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2881, this, data, xFeature, yFeature), RPlot.class);
     }
 
     /**
@@ -244,7 +244,7 @@ public class KNNClassifier extends NativeObject {
      * @return the result
      */
     public RPlot plotDecisionRegions(String xFeature, String yFeature) {
-        return Rosetta.asObject(Rosetta.call(2459, this, xFeature, yFeature), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2882, this, xFeature, yFeature), RPlot.class);
     }
 
     /**
@@ -258,6 +258,18 @@ public class KNNClassifier extends NativeObject {
      * @return the result
      */
     public RPlot plotDecisionRegions(String xFeature, String yFeature, long gridResolution) {
-        return Rosetta.asObject(Rosetta.call(2459, this, xFeature, yFeature, gridResolution), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2882, this, xFeature, yFeature, gridResolution), RPlot.class);
+    }
+
+    /**
+     * The model's standard diagnostic panel: the training confusion matrix and the
+     * model's other standard figures (see the core model's plot_diagnostics()).
+     *
+     * <p>C++: {@code datamunge::graphics::RLayout datamunge::KNNClassifier::plot_diagnostics() const}
+     *
+     * @return The layout.
+     */
+    public RLayout plotDiagnostics() {
+        return Rosetta.asObject(Rosetta.call(2883, this), RLayout.class);
     }
 }

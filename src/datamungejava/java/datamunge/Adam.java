@@ -58,7 +58,7 @@ public class Adam extends NativeObject {
     @SuppressWarnings("this-escape")
     public Adam() {
         super(RAW);
-        Rosetta.construct(this, Adam.class, false, 1232);
+        Rosetta.construct(this, Adam.class, false, 1540);
     }
 
     /**
@@ -79,7 +79,7 @@ public class Adam extends NativeObject {
     @SuppressWarnings("this-escape")
     public Adam(AdamOptions options) {
         super(RAW);
-        Rosetta.construct(this, Adam.class, false, 1232, options);
+        Rosetta.construct(this, Adam.class, false, 1540, options);
     }
 
     /**
@@ -106,7 +106,7 @@ public class Adam extends NativeObject {
      * @see AdamOptions
      */
     public double optimize(DifferentiableFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1230, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(1538, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -119,6 +119,6 @@ public class Adam extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public AdamOptions options() {
-        return Rosetta.asObject(Rosetta.call(1231, this), AdamOptions.class);
+        return Rosetta.asObject(Rosetta.call(1539, this), AdamOptions.class);
     }
 }

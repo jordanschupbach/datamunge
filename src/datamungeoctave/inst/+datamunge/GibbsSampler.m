@@ -26,7 +26,7 @@ classdef GibbsSampler < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 400, false, varargin{:});
+      __datamunge__(-2, obj, 698, false, varargin{:});
     end
     function r = sample (obj, log_posterior, initial_params)
       % sample  Runs warmup sweeps (adapting each coordinate's step), then num_samples sweeps.
@@ -41,7 +41,7 @@ classdef GibbsSampler < datamunge.NativeObject
       %     r  datamunge.GibbsResult: Draws, per-coordinate acceptance rates and step sizes.
       %
       %   C++: GibbsResult datamunge::bayes::GibbsSampler::sample(optim::ArbitraryFunction & log_posterior, const std::vector<double> & initial_params) const
-      r = __datamunge__(398, obj, log_posterior, initial_params);
+      r = __datamunge__(696, obj, log_posterior, initial_params);
     end
     function r = options (obj)
       % options  The options this GibbsSampler was configured with.
@@ -52,7 +52,7 @@ classdef GibbsSampler < datamunge.NativeObject
       %     r  datamunge.GibbsOptions: The stored options.
       %
       %   C++: const GibbsOptions & datamunge::bayes::GibbsSampler::options() const
-      r = __datamunge__(399, obj);
+      r = __datamunge__(697, obj);
     end
   end
 end

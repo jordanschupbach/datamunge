@@ -20,7 +20,8 @@ namespace datamunge::rl::environments {
 /// Every frame displays the pull index and immediate reward. The selected arm
 /// is green when its reward reaches the supplied threshold and red otherwise.
 /// The function reads the caller's trace without drawing more random numbers.
-/// Requires ffmpeg with libx264 on PATH.
+/// MP4 output needs ffmpeg with libx264 on PATH; a .png/.apng destination uses the
+/// built-in animated PNG encoder instead (see cad::VideoWriter).
 /// @param arms Number of arms, from 1 to 20.
 /// @param pulls Nonempty chronological pairs of zero-based arm and finite reward.
 /// @param destination MP4 path with an existing parent directory.

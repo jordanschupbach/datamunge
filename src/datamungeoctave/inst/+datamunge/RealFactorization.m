@@ -25,13 +25,13 @@ classdef RealFactorization < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 321, false, varargin{:});
+      __datamunge__(-2, obj, 342, false, varargin{:});
     end
     function v = get.leading_coefficient (obj)
-      v = __datamunge__(319, obj);
+      v = __datamunge__(340, obj);
     end
     function set.leading_coefficient (obj, v)
-      __datamunge__(320, obj, v);
+      __datamunge__(341, obj, v);
     end
     function r = num_factors (obj)
       % num_factors  C++ datamunge::algebra::RealFactorization::num_factors.
@@ -42,7 +42,7 @@ classdef RealFactorization < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::algebra::RealFactorization::num_factors() const
-      r = __datamunge__(317, obj);
+      r = __datamunge__(338, obj);
     end
     function r = factor_at (obj, index)
       % factor_at  C++ datamunge::algebra::RealFactorization::factor_at.
@@ -56,7 +56,7 @@ classdef RealFactorization < datamunge.NativeObject
       %     r  datamunge.RealFactor
       %
       %   C++: const RealFactor & datamunge::algebra::RealFactorization::factor_at(std::size_t index) const
-      r = __datamunge__(318, obj, index);
+      r = __datamunge__(339, obj, index);
     end
   end
 end

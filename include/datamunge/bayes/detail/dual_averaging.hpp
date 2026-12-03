@@ -1,5 +1,7 @@
 #pragma once
 
+#include <datamunge/bayes/detail/dual_averaging.h>
+
 #include <cmath>
 #include <cstddef>
 
@@ -11,35 +13,19 @@ namespace datamunge::bayes::detail {
 ///        Shared by HMC and NUTS warmup.
 class DualAveraging {
 public:
-    DualAveraging(const double initial_step_size, const double target_accept_rate)
-        : mu_(std::log(10.0 * initial_step_size)), target_accept_rate_(target_accept_rate), step_size_(initial_step_size) {}
-
-    /// @brief Call once per warmup iteration with that iteration's observed acceptance probability.
-    void update(const double accept_prob) {
-        ++count_;
-        const double m = static_cast<double>(count_);
-        h_bar_ = (1.0 - 1.0 / (m + t0_)) * h_bar_ + (1.0 / (m + t0_)) * (target_accept_rate_ - accept_prob);
-        const double log_eps = mu_ - std::sqrt(m) / gamma_ * h_bar_;
-        const double eta_m = std::pow(m, -kappa_);
-        log_step_size_bar_ = eta_m * log_eps + (1.0 - eta_m) * log_step_size_bar_;
-        step_size_ = std::exp(log_eps);
+    DualAveraging(const double initial_step_size, const double target_accept_rate) {
+        datamunge_bayes_DualAveraging_init(&s_, initial_step_size, target_accept_rate);
     }
 
-    [[nodiscard]] double step_size() const { return step_size_; }
+    /// @brief Call once per warmup iteration with that iteration's observed acceptance probability.
+    void update(const double accept_prob) { datamunge_bayes_DualAveraging_update(&s_, accept_prob); }
+
+    [[nodiscard]] double step_size() const { return s_.step_size; }
     /// @brief The Cesaro-averaged step size; use this (not step_size()) once warmup ends.
-    [[nodiscard]] double finalized_step_size() const { return std::exp(log_step_size_bar_); }
+    [[nodiscard]] double finalized_step_size() const { return datamunge_bayes_DualAveraging_finalized_step_size(&s_); }
 
 private:
-    static constexpr double gamma_ = 0.05;
-    static constexpr double t0_ = 10.0;
-    static constexpr double kappa_ = 0.75;
-
-    double mu_;
-    double target_accept_rate_;
-    double step_size_;
-    double h_bar_{0.0};
-    double log_step_size_bar_{0.0};
-    std::size_t count_{0};
+    datamunge_bayes_DualAveraging s_{};
 };
 
 } // namespace datamunge::bayes::detail

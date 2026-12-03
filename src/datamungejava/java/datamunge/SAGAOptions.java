@@ -36,7 +36,7 @@ public class SAGAOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public SAGAOptions() {
         super(RAW);
-        Rosetta.construct(this, SAGAOptions.class, false, 1833);
+        Rosetta.construct(this, SAGAOptions.class, false, 2180);
     }
 
     /**
@@ -45,7 +45,7 @@ public class SAGAOptions extends NativeObject {
      * @return the value of the C++ field {@code step_size}
      */
     public double getStepSize() {
-        return Rosetta.asDouble(Rosetta.call(1825, this));
+        return Rosetta.asDouble(Rosetta.call(2172, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class SAGAOptions extends NativeObject {
      * @param value the new value
      */
     public void setStepSize(double value) {
-        Rosetta.call(1826, this, value);
+        Rosetta.call(2173, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class SAGAOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1827, this));
+        return Rosetta.asLong(Rosetta.call(2174, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class SAGAOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1828, this, value);
+        Rosetta.call(2175, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class SAGAOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1829, this));
+        return Rosetta.asDouble(Rosetta.call(2176, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class SAGAOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1830, this, value);
+        Rosetta.call(2177, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class SAGAOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1831, this));
+        return Rosetta.asLong(Rosetta.call(2178, this));
     }
 
     /**
@@ -108,6 +108,6 @@ public class SAGAOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1832, this, value);
+        Rosetta.call(2179, this, value);
     }
 }

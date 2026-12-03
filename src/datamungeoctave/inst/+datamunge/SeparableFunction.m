@@ -27,7 +27,7 @@ classdef SeparableFunction < datamunge.ArbitraryFunction
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 360, ~strcmp (class (obj), 'datamunge.SeparableFunction'), varargin{:});
+      __datamunge__(-2, obj, 381, ~strcmp (class (obj), 'datamunge.SeparableFunction'), varargin{:});
     end
     function r = num_functions (obj)
       % num_functions  The number of additive terms the objective decomposes into.
@@ -38,7 +38,7 @@ classdef SeparableFunction < datamunge.ArbitraryFunction
       %     r  integer
       %
       %   C++: std::size_t datamunge::optim::SeparableFunction::num_functions() const
-      r = __datamunge__(357, obj);
+      r = __datamunge__(378, obj);
     end
     function r = evaluate_term (obj, coordinates, i)
       % evaluate_term  Evaluates just term `i` of the objective at `coordinates`.
@@ -53,7 +53,7 @@ classdef SeparableFunction < datamunge.ArbitraryFunction
       %     r  double
       %
       %   C++: double datamunge::optim::SeparableFunction::evaluate_term(const std::vector<double> & coordinates, std::size_t i)
-      r = __datamunge__(358, obj, coordinates, i);
+      r = __datamunge__(379, obj, coordinates, i);
     end
     function r = evaluate (obj, coordinates)
       % evaluate  C++ datamunge::optim::SeparableFunction::evaluate.
@@ -67,7 +67,7 @@ classdef SeparableFunction < datamunge.ArbitraryFunction
       %     r  double
       %
       %   C++: double datamunge::optim::SeparableFunction::evaluate(const std::vector<double> & coordinates)
-      r = __datamunge__(359, obj, coordinates);
+      r = __datamunge__(380, obj, coordinates);
     end
   end
 end

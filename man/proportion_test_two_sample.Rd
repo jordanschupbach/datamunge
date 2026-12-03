@@ -4,7 +4,8 @@
 \alias{proportion_test_two_sample}
 \title{Pooled score test for two proportions, with an unpooled difference interval.}
 \usage{
-proportion_test_two_sample(successes1, n1, successes2, n2, alternative = "TwoSided", correct = TRUE, conf_level = 0.94999999999999996)
+proportion_test_two_sample(successes1, n1, successes2, n2, alternative = "TwoSided",
+  correct = TRUE, conf_level = 0.95)
 }
 \arguments{
 \item{successes1}{\code{integer}. First success count in [0,n1].}

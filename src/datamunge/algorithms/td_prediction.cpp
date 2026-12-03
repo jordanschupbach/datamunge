@@ -1,114 +1,91 @@
 /// @file td_prediction.cpp
-/// @brief Actual checked fixed-policy TD update kernel and original random-walk environment.
-#include <cmath>
+/// @brief C++ API over the C implementation (datamunge/algorithms/td_prediction.h).
+#include <datamunge/algorithms/td_prediction.h>
 #include <datamunge/algorithms/td_prediction.hpp>
-#include <limits>
+#include <datamunge/base/bridge.hpp>
 #include <memory>
-#include <random>
-#include <stdexcept>
 namespace datamunge::algorithms {
-/// @brief Private finite checks and per-invocation producer.
+/// @brief Helpers for td_prediction.cpp.
 namespace {
-/// @brief Reject actual nonfinite learning arithmetic.
-double finite(double x) {
-  if (!std::isfinite(x))
-    throw std::overflow_error("TD arithmetic");
-  return x;
+/// @brief Calls the borrowed reset callback from C.
+/// @param state Receives the initial state.
+/// @param user The TabularEnvironment.
+/// @return The callback status.
+datamunge_status reset(std::size_t* state, void* user) {
+  return base::guard([&] { *state = static_cast<const TabularEnvironment*>(user)->reset(); });
 }
-/// @brief Execute validated fixed-policy callbacks and actual bootstrap updates.
+/// @brief Calls the borrowed step callback from C.
+/// @param s Current state.
+/// @param a Action.
+/// @param out Receives the transition.
+/// @param user The TabularEnvironment.
+/// @return The callback status.
+datamunge_status step(std::size_t s, std::size_t a, datamunge_algorithms_StepResult* out, void* user) {
+  return base::guard([&] {
+    const auto r = static_cast<const TabularEnvironment*>(user)->step(s, a);
+    *out         = {r.next_state, r.reward, r.terminal};
+  });
+}
+/// @brief Runs the C kernel and converts (and releases) its run.
+/// @param env Borrowed environment.
+/// @param policy Action per state.
+/// @param p Controls.
+/// @param o Caps.
+/// @param capture Whether to record.
+/// @return Owned C++ run.
 TDPredictionRun execute(
     const TabularEnvironment&       env,
     const std::vector<std::size_t>& policy,
     const RLParameters&             p,
     const TDPredictionOptions&      o,
     bool                            capture) {
-  if (!env.num_states || !env.num_actions || !env.reset || !env.step ||
-      policy.size() != env.num_states || !std::isfinite(p.learning_rate) || p.learning_rate <= 0 ||
-      p.learning_rate > 1 || !std::isfinite(p.discount) || p.discount < 0 || p.discount > 1)
-    throw std::invalid_argument("TD geometry/controls");
-  for (auto a : policy)
-    if (a >= env.num_actions)
-      throw std::invalid_argument("TD policy action");
-  if ((o.max_states && env.num_states > o.max_states) ||
-      (o.max_episodes && p.episodes > o.max_episodes) ||
-      p.episodes == std::numeric_limits<std::size_t>::max())
-    throw std::length_error("TD complete geometry");
+  const datamunge_algorithms_TabularEnvironment ce{
+      env.num_states,
+      env.num_actions,
+      env.reset ? reset : nullptr,
+      env.step ? step : nullptr,
+      const_cast<void*>(static_cast<const void*>(&env))};
+  const datamunge_algorithms_RLParameters cp{
+      p.learning_rate, p.discount, p.epsilon, p.episodes, p.max_steps, p.seed};
+  const datamunge_algorithms_TDPredictionOptions co{
+      o.max_states, o.max_episodes, o.max_transitions, o.max_history_values};
+  struct Owner {
+    datamunge_algorithms_TDPredictionRun c{};
+    ~Owner() { datamunge_algorithms_TDPredictionRun_free(&c); }
+  } owner;
+  base::check((capture ? datamunge_algorithms_td_prediction_trace : datamunge_algorithms_td_prediction_run)(
+      &ce, policy.data(), policy.size(), cp, co, &owner.c));
+  const auto&     c = owner.c;
   TDPredictionRun r;
-  r.result.value.assign(env.num_states, 0);
-  r.result.episode_returns.reserve(p.episodes);
-  std::size_t retained = 0;
-  /// @brief Bound actual captured value units before copying one history object.
-  auto retain = [&](std::size_t n) {
-    auto cap = std::numeric_limits<std::size_t>::max();
-    if (retained > cap - n || (o.max_history_values && (retained > o.max_history_values ||
-                                                        n > o.max_history_values - retained)))
-      throw std::length_error("TD history");
-    retained += n;
-  };
-  if (capture) {
-    if (env.num_states == std::numeric_limits<std::size_t>::max())
-      throw std::length_error("TD initial history");
-    retain(env.num_states + 1);
-    r.episodes.push_back({0, 0, 0, false, false, r.result.value});
+  r.result.value.assign(c.value, c.value + c.num_states);
+  r.result.episode_returns.assign(c.episode_returns, c.episode_returns + c.episode_count);
+  r.resets      = c.resets;
+  r.transitions = c.transitions;
+  r.terminated  = c.terminated;
+  r.truncated   = c.truncated;
+  r.steps.reserve(c.step_count);
+  for (std::size_t k = 0; k < c.step_count; ++k) {
+    const auto& s = c.steps[k];
+    r.steps.push_back(
+        {s.episode,
+         s.step,
+         s.state,
+         s.action,
+         s.next_state,
+         s.reward,
+         s.terminal,
+         s.before,
+         s.successor,
+         s.target,
+         s.error,
+         s.after});
   }
-  for (std::size_t ep = 0; ep < p.episodes; ++ep) {
-    auto state = env.reset();
-    ++r.resets;
-    if (state >= env.num_states)
-      throw std::out_of_range("TD reset state");
-    double      total    = 0;
-    bool        terminal = false;
-    std::size_t taken    = 0;
-    for (std::size_t t = 0; t < p.max_steps; ++t) {
-      if (r.transitions == std::numeric_limits<std::size_t>::max() ||
-          (o.max_transitions && r.transitions >= o.max_transitions))
-        throw std::length_error("TD transitions");
-      auto action = policy[state];
-      auto sr     = env.step(state, action);
-      ++r.transitions;
-      if (sr.next_state >= env.num_states)
-        throw std::out_of_range("TD successor state");
-      if (!std::isfinite(sr.reward))
-        throw std::domain_error("TD finite reward");
-      total                 = finite(total + sr.reward);
-      double before         = r.result.value[state],
-             successor      = sr.terminal ? 0 : r.result.value[sr.next_state],
-             target         = finite(sr.reward + finite(p.discount * successor)),
-             error          = finite(target - before),
-             after          = finite(before + finite(p.learning_rate * error));
-      r.result.value[state] = after;
-      ++taken;
-      if (capture) {
-        retain(1);
-        r.steps.push_back(
-            {ep,
-             t,
-             state,
-             action,
-             sr.next_state,
-             sr.reward,
-             sr.terminal,
-             before,
-             successor,
-             target,
-             error,
-             after});
-      }
-      state = sr.next_state;
-      if (sr.terminal) {
-        terminal = true;
-        break;
-      }
-    }
-    r.result.episode_returns.push_back(total);
-    if (terminal)
-      ++r.terminated;
-    else
-      ++r.truncated;
-    if (capture) {
-      retain(env.num_states + 1);
-      r.episodes.push_back({ep + 1, taken, total, terminal, !terminal, r.result.value});
-    }
+  r.episodes.reserve(c.snapshot_count);
+  for (std::size_t k = 0; k < c.snapshot_count; ++k) {
+    const auto&   e = c.episodes[k];
+    const double* v = c.episode_values + k * c.num_states;
+    r.episodes.push_back(
+        {e.episode, e.transitions, e.return_value, e.terminated, e.truncated, std::vector<double>(v, v + c.num_states)});
   }
   return r;
 }
@@ -134,31 +111,27 @@ TDPredictionResult td_prediction(
   return td_prediction_run(env, policy, params).result;
 }
 TabularEnvironment td_random_walk_environment(std::uint64_t seed) {
-  auto rng = std::make_shared<std::mt19937_64>(seed);
+  auto walk = std::make_shared<datamunge_algorithms_TDRandomWalk>();
+  datamunge_algorithms_TDRandomWalk_init(walk.get(), seed);
   return {
       7,
       1,
       [] { return std::size_t{3}; },
-      [rng](std::size_t s, std::size_t a) {
-        if (s < 1 || s > 5 || a != 0)
-          throw std::out_of_range("random walk active state/action");
-        std::uniform_int_distribution<int> coin(0, 1);
-        auto                               next = coin(*rng) ? s + 1 : s - 1;
-        return StepResult{next, next == 6 ? 1. : 0., next == 0 || next == 6};
+      [walk](std::size_t s, std::size_t a) {
+        const auto env = datamunge_algorithms_td_random_walk_environment(walk.get());
+        datamunge_algorithms_StepResult out{};
+        base::check(env.step(s, a, &out, env.user));
+        return StepResult{out.next_state, out.reward, out.terminal};
       }};
 }
 std::vector<double> td_random_walk_truth() {
-  return {0, 1. / 6, 2. / 6, 3. / 6, 4. / 6, 5. / 6, 0};
+  std::vector<double> out(7);
+  datamunge_algorithms_td_random_walk_truth(out.data());
+  return out;
 }
 double td_random_walk_rmse(const std::vector<double>& values) {
-  if (values.size() != 7)
-    throw std::invalid_argument("walk RMSE geometry");
-  for (double x : values)
-    if (!std::isfinite(x))
-      throw std::invalid_argument("walk RMSE finite values");
-  double norm = 0;
-  for (std::size_t i = 1; i <= 5; ++i)
-    norm = finite(std::hypot(norm, values[i] - double(i) / 6));
-  return norm / std::sqrt(5.);
+  double out = 0;
+  base::check(datamunge_algorithms_td_random_walk_rmse(values.data(), values.size(), &out));
+  return out;
 }
 } // namespace datamunge::algorithms

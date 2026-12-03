@@ -36,7 +36,7 @@ public class FISTAOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public FISTAOptions() {
         super(RAW);
-        Rosetta.construct(this, FISTAOptions.class, false, 1494);
+        Rosetta.construct(this, FISTAOptions.class, false, 1802);
     }
 
     /**
@@ -45,7 +45,7 @@ public class FISTAOptions extends NativeObject {
      * @return the value of the C++ field {@code step_size}
      */
     public double getStepSize() {
-        return Rosetta.asDouble(Rosetta.call(1488, this));
+        return Rosetta.asDouble(Rosetta.call(1796, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class FISTAOptions extends NativeObject {
      * @param value the new value
      */
     public void setStepSize(double value) {
-        Rosetta.call(1489, this, value);
+        Rosetta.call(1797, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class FISTAOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1490, this));
+        return Rosetta.asLong(Rosetta.call(1798, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class FISTAOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1491, this, value);
+        Rosetta.call(1799, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class FISTAOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1492, this));
+        return Rosetta.asDouble(Rosetta.call(1800, this));
     }
 
     /**
@@ -90,6 +90,6 @@ public class FISTAOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1493, this, value);
+        Rosetta.call(1801, this, value);
     }
 }

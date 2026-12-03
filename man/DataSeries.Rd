@@ -2,14 +2,9 @@
 % Please edit documentation in R/datamunger.R
 \name{DataSeries}
 \alias{DataSeries}
-\title{One drawn layer of a plot (points, a line, bars, a box, a polygon, a label, or segments), as stored by RPlot's layer verbs and read back through Plot::series().}
+\title{C++ class \verb{datamunge::graphics::DataSeries}}
 \description{
-A plain aggregate holding data coordinates and styling. Which fields matter depends on
-kind; each Kind value documents how it reads x, y, and the other fields. Layers are drawn
-in insertion order, after the reference lines, and every layer's coordinates widen the
-automatic axis ranges (bars also pull the y range down or up to 0). A nonempty label puts
-the layer in the automatic legend unless it is a Text layer. User code normally creates
-layers through RPlot verbs (points(), lines(), bars(), ...) and only reads this struct.
+C++ class \verb{datamunge::graphics::DataSeries}
 }
 \section{Constructor}{
 
@@ -28,18 +23,10 @@ layers through RPlot verbs (points(), lines(), bars(), ...) and only reads this 
 \item \verb{$marker_size} (\code{numeric}): Scatter marker radius, or Text font size, in pixels (default 4).
 \item \verb{$bar_width} (\code{numeric}): Bar or Box width in data units (default 0.8).
 \item \verb{$filled} (\code{logical}): Polygon only: true fills it, false draws its outline (default false).
+\item \verb{$text_hjust} (\code{numeric}): Text only: 0 starts the text at x, 0.5 centres it, 1 ends it at x (R's \code{adj}).
 \item \verb{$point_colors} (\verb{list of RGB}): Optional scatter palette, recycled in input order; empty uses color for every point.
+\item \verb{$marker_shape} (\code{character (MarkerShape)}): Scatter only: the marker drawn at each point.
 }
-}
-
-\section{Examples (C++)}{
-
-
-\if{html}{\out{<div class="sourceCode cpp">}}\preformatted{auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0), "pts");
-const dm::graphics::DataSeries& s = plt.series()[0];
-std::print("\{\} \{\} \{\} \{\}\\n", s.kind == dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
-           s.label, s.marker_size);  // true 2 pts 4
-}\if{html}{\out{</div>}}
 }
 
 \seealso{

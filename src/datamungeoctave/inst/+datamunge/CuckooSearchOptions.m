@@ -33,49 +33,49 @@ classdef CuckooSearchOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1408, false, varargin{:});
+      __datamunge__(-2, obj, 1716, false, varargin{:});
     end
     function v = get.population_size (obj)
-      v = __datamunge__(1394, obj);
+      v = __datamunge__(1702, obj);
     end
     function set.population_size (obj, v)
-      __datamunge__(1395, obj, v);
+      __datamunge__(1703, obj, v);
     end
     function v = get.discovery_rate (obj)
-      v = __datamunge__(1396, obj);
+      v = __datamunge__(1704, obj);
     end
     function set.discovery_rate (obj, v)
-      __datamunge__(1397, obj, v);
+      __datamunge__(1705, obj, v);
     end
     function v = get.levy_beta (obj)
-      v = __datamunge__(1398, obj);
+      v = __datamunge__(1706, obj);
     end
     function set.levy_beta (obj, v)
-      __datamunge__(1399, obj, v);
+      __datamunge__(1707, obj, v);
     end
     function v = get.step_scale (obj)
-      v = __datamunge__(1400, obj);
+      v = __datamunge__(1708, obj);
     end
     function set.step_scale (obj, v)
-      __datamunge__(1401, obj, v);
+      __datamunge__(1709, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1402, obj);
+      v = __datamunge__(1710, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1403, obj, v);
+      __datamunge__(1711, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1404, obj);
+      v = __datamunge__(1712, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1405, obj, v);
+      __datamunge__(1713, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1406, obj);
+      v = __datamunge__(1714, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1407, obj, v);
+      __datamunge__(1715, obj, v);
     end
   end
 end

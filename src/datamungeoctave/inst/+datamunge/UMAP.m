@@ -64,7 +64,7 @@ classdef UMAP < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2612, false, varargin{:});
+      __datamunge__(-2, obj, 3038, false, varargin{:});
     end
     function r = feature_names (obj)
       % feature_names  C++ datamunge::UMAP::feature_names.
@@ -75,7 +75,7 @@ classdef UMAP < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::UMAP::feature_names() const
-      r = __datamunge__(2600, obj);
+      r = __datamunge__(3026, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::UMAP::observations.
@@ -86,7 +86,7 @@ classdef UMAP < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::UMAP::observations() const
-      r = __datamunge__(2601, obj);
+      r = __datamunge__(3027, obj);
     end
     function r = n_components (obj)
       % n_components  C++ datamunge::UMAP::n_components.
@@ -97,7 +97,7 @@ classdef UMAP < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::UMAP::n_components() const
-      r = __datamunge__(2602, obj);
+      r = __datamunge__(3028, obj);
     end
     function r = kept_row_indices (obj)
       % kept_row_indices  C++ datamunge::UMAP::kept_row_indices.
@@ -108,7 +108,7 @@ classdef UMAP < datamunge.NativeObject
       %     r  integer vector
       %
       %   C++: std::vector<std::size_t> datamunge::UMAP::kept_row_indices() const
-      r = __datamunge__(2603, obj);
+      r = __datamunge__(3029, obj);
     end
     function r = dimension (obj, index)
       % dimension  C++ datamunge::UMAP::dimension.
@@ -122,7 +122,7 @@ classdef UMAP < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::UMAP::dimension(std::size_t index) const
-      r = __datamunge__(2604, obj, index);
+      r = __datamunge__(3030, obj, index);
     end
     function r = embedding_frame (obj)
       % embedding_frame  C++ datamunge::UMAP::embedding_frame.
@@ -133,7 +133,7 @@ classdef UMAP < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::UMAP::embedding_frame() const
-      r = __datamunge__(2605, obj);
+      r = __datamunge__(3031, obj);
     end
     function r = sigmas (obj)
       % sigmas  Per-point sigma_i / rho_i from the smooth k-NN calibration -- mainly for diagnostics.
@@ -144,7 +144,7 @@ classdef UMAP < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::UMAP::sigmas() const
-      r = __datamunge__(2606, obj);
+      r = __datamunge__(3032, obj);
     end
     function r = rhos (obj)
       % rhos  C++ datamunge::UMAP::rhos.
@@ -155,7 +155,7 @@ classdef UMAP < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::UMAP::rhos() const
-      r = __datamunge__(2607, obj);
+      r = __datamunge__(3033, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::UMAP::summary.
@@ -166,7 +166,7 @@ classdef UMAP < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::UMAP::summary() const
-      r = __datamunge__(2608, obj);
+      r = __datamunge__(3034, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::UMAP::print_summary.
@@ -174,7 +174,7 @@ classdef UMAP < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::UMAP::print_summary() const
-      __datamunge__(2609, obj);
+      __datamunge__(3035, obj);
     end
     function r = plot_embedding (obj, varargin)
       % plot_embedding  C++ datamunge::UMAP::plot_embedding.
@@ -191,7 +191,7 @@ classdef UMAP < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::UMAP::plot_embedding(std::size_t dimension_x = 0, std::size_t dimension_y = 1) const
-      r = __datamunge__(2610, obj, varargin{:});
+      r = __datamunge__(3036, obj, varargin{:});
     end
     function r = plot_embedding_grouped (obj, varargin)
       % plot_embedding_grouped  C++ datamunge::UMAP::plot_embedding_grouped.
@@ -209,7 +209,7 @@ classdef UMAP < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::UMAP::plot_embedding_grouped(const std::vector<std::string> & group_labels, std::size_t dimension_x = 0, std::size_t dimension_y = 1) const
-      r = __datamunge__(2611, obj, varargin{:});
+      r = __datamunge__(3037, obj, varargin{:});
     end
   end
 end

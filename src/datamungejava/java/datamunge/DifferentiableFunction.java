@@ -29,7 +29,7 @@ public class DifferentiableFunction extends ArbitraryFunction {
     @SuppressWarnings("this-escape")
     protected DifferentiableFunction() {
         super(RAW);
-        Rosetta.construct(this, DifferentiableFunction.class, true, 356);
+        Rosetta.construct(this, DifferentiableFunction.class, true, 377);
     }
 
     /**
@@ -41,6 +41,6 @@ public class DifferentiableFunction extends ArbitraryFunction {
      * @return the result
      */
     public double[] gradient(double[] coordinates) {
-        return Rosetta.asDoubles(Rosetta.call(355, this, coordinates));
+        return Rosetta.asDoubles(Rosetta.call(376, this, coordinates));
     }
 }

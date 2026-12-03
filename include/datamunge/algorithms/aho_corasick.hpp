@@ -4,10 +4,12 @@
 /// @brief Aho-Corasick dictionary matching: a reusable automaton (AhoCorasick) with its states,
 ///        per-pattern counts and scan statistics, plus the one-shot aho_corasick_search().
 
+#include <datamunge/algorithms/aho_corasick.h>
 #include <datamunge/dstruct/dataframe.hpp>
 
 #include <cstddef>
 #include <map>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -57,7 +59,7 @@ public:
     /// @brief The dictionary, in the order given; match pattern indices refer to it.
     [[nodiscard]] const std::vector<std::string>& patterns() const noexcept { return patterns_; }
     /// @brief Number of automaton states, including the root (at most 1 + total pattern length).
-    [[nodiscard]] std::size_t state_count() const noexcept { return nodes_.size(); }
+    [[nodiscard]] std::size_t state_count() const noexcept;
 
     /// @brief Every occurrence of every pattern in @p text, ordered by end position and, at one end
     ///        position, from the longest pattern down its suffix chain.
@@ -76,25 +78,8 @@ public:
     [[nodiscard]] dstruct::DataFrame automaton() const;
 
 private:
-    /// @brief One state: trie edges, failure and dictionary links, and the patterns ending here.
-    struct Node {
-        std::map<char, std::size_t> next; ///< Goto edges, by byte.
-        std::size_t fail{0};              ///< Failure link.
-        std::size_t dict{0};              ///< Dictionary link (0 when none).
-        std::size_t depth{0};             ///< Length of the state's prefix.
-        std::size_t parent{0};            ///< Trie parent, for rebuilding the prefix.
-        char label{0};                    ///< Edge label from the parent.
-        std::vector<std::size_t> output;  ///< Patterns ending exactly here.
-    };
-    /// @brief One transition on @p ch from @p state (failure links, then a goto edge), counting
-    ///        the steps into @p stats when it is not null.
-    [[nodiscard]] std::size_t step(std::size_t state, char ch, AhoCorasickScanStats* stats) const;
-    /// @brief The prefix a state stands for.
-    [[nodiscard]] std::string prefix(std::size_t state) const;
-
-    std::vector<std::string> patterns_;   ///< The dictionary.
-    std::vector<Node> nodes_;             ///< States; 0 is the root.
-    std::vector<std::size_t> bfs_order_;  ///< States in breadth-first order.
+    std::vector<std::string> patterns_;                   ///< The dictionary.
+    std::shared_ptr<datamunge_algorithms_AhoCorasick> c_; ///< The C automaton.
 };
 
 /// @brief The Aho-Corasick multi-pattern string-matching algorithm (Aho & Corasick 1975). Given a

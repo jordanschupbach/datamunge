@@ -30,6 +30,8 @@ classdef XGBoostClassifier < datamunge.NativeObject
   %     plot_classification  C++ datamunge::XGBoostClassifier::plot_classification.
   %     plot_decision_regions  C++ datamunge::XGBoostClassifier::plot_decision_regions.
   %     plot_training_deviance  C++ datamunge::XGBoostClassifier::plot_training_deviance.
+  %     plot_diagnostics  The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+  %     plot_importance  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
   %
   %   C++: class datamunge::XGBoostClassifier
   methods
@@ -69,7 +71,7 @@ classdef XGBoostClassifier < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2679, false, varargin{:});
+      __datamunge__(-2, obj, 3112, false, varargin{:});
     end
     function r = classes (obj)
       % classes  C++ datamunge::XGBoostClassifier::classes.
@@ -80,7 +82,7 @@ classdef XGBoostClassifier < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::XGBoostClassifier::classes() const
-      r = __datamunge__(2664, obj);
+      r = __datamunge__(3095, obj);
     end
     function r = predictor_names (obj)
       % predictor_names  C++ datamunge::XGBoostClassifier::predictor_names.
@@ -91,7 +93,7 @@ classdef XGBoostClassifier < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::XGBoostClassifier::predictor_names() const
-      r = __datamunge__(2665, obj);
+      r = __datamunge__(3096, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::XGBoostClassifier::observations.
@@ -102,7 +104,7 @@ classdef XGBoostClassifier < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::XGBoostClassifier::observations() const
-      r = __datamunge__(2666, obj);
+      r = __datamunge__(3097, obj);
     end
     function r = n_trees (obj)
       % n_trees  C++ datamunge::XGBoostClassifier::n_trees.
@@ -113,7 +115,7 @@ classdef XGBoostClassifier < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::XGBoostClassifier::n_trees() const
-      r = __datamunge__(2667, obj);
+      r = __datamunge__(3098, obj);
     end
     function r = feature_importance (obj)
       % feature_importance  Gain-based importance (XGBoost's default "gain" metric), normalized to sum to 1.
@@ -124,7 +126,7 @@ classdef XGBoostClassifier < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::XGBoostClassifier::feature_importance() const
-      r = __datamunge__(2668, obj);
+      r = __datamunge__(3099, obj);
     end
     function r = training_accuracy (obj)
       % training_accuracy  C++ datamunge::XGBoostClassifier::training_accuracy.
@@ -135,7 +137,7 @@ classdef XGBoostClassifier < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::XGBoostClassifier::training_accuracy() const
-      r = __datamunge__(2669, obj);
+      r = __datamunge__(3100, obj);
     end
     function r = confusion_matrix (obj)
       % confusion_matrix  "actual" column plus one numeric column per class (counts), both ordered as classes().
@@ -146,7 +148,7 @@ classdef XGBoostClassifier < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::XGBoostClassifier::confusion_matrix() const
-      r = __datamunge__(2670, obj);
+      r = __datamunge__(3101, obj);
     end
     function r = training_deviance (obj)
       % training_deviance  Multinomial deviance on the training set after each boosting round (length n_trees()).
@@ -157,7 +159,7 @@ classdef XGBoostClassifier < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::XGBoostClassifier::training_deviance() const
-      r = __datamunge__(2671, obj);
+      r = __datamunge__(3102, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::XGBoostClassifier::summary.
@@ -168,7 +170,7 @@ classdef XGBoostClassifier < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::XGBoostClassifier::summary() const
-      r = __datamunge__(2672, obj);
+      r = __datamunge__(3103, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::XGBoostClassifier::print_summary.
@@ -176,7 +178,7 @@ classdef XGBoostClassifier < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::XGBoostClassifier::print_summary() const
-      __datamunge__(2673, obj);
+      __datamunge__(3104, obj);
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::XGBoostClassifier::predict.
@@ -190,7 +192,7 @@ classdef XGBoostClassifier < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::XGBoostClassifier::predict(const DataFrame & newdata) const
-      r = __datamunge__(2674, obj, newdata);
+      r = __datamunge__(3105, obj, newdata);
     end
     function r = predict_frame (obj, newdata)
       % predict_frame  "class" column plus one numeric probability column per class (prob_<class>).
@@ -204,7 +206,7 @@ classdef XGBoostClassifier < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::XGBoostClassifier::predict_frame(const DataFrame & newdata) const
-      r = __datamunge__(2675, obj, newdata);
+      r = __datamunge__(3106, obj, newdata);
     end
     function r = plot_classification (obj, data, x_feature, y_feature)
       % plot_classification  C++ datamunge::XGBoostClassifier::plot_classification.
@@ -220,7 +222,7 @@ classdef XGBoostClassifier < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::XGBoostClassifier::plot_classification(const DataFrame & data, const std::string & x_feature, const std::string & y_feature) const
-      r = __datamunge__(2676, obj, data, x_feature, y_feature);
+      r = __datamunge__(3107, obj, data, x_feature, y_feature);
     end
     function r = plot_decision_regions (obj, varargin)
       % plot_decision_regions  C++ datamunge::XGBoostClassifier::plot_decision_regions.
@@ -237,7 +239,7 @@ classdef XGBoostClassifier < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::XGBoostClassifier::plot_decision_regions(const std::string & x_feature, const std::string & y_feature, std::size_t grid_resolution = 60) const
-      r = __datamunge__(2677, obj, varargin{:});
+      r = __datamunge__(3108, obj, varargin{:});
     end
     function r = plot_training_deviance (obj)
       % plot_training_deviance  C++ datamunge::XGBoostClassifier::plot_training_deviance.
@@ -248,7 +250,33 @@ classdef XGBoostClassifier < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::XGBoostClassifier::plot_training_deviance() const
-      r = __datamunge__(2678, obj);
+      r = __datamunge__(3109, obj);
+    end
+    function r = plot_diagnostics (obj)
+      % plot_diagnostics  The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+      %
+      %   r = obj.plot_diagnostics ()
+      %
+      %   Output:
+      %     r  datamunge.RLayout: The layout.
+      %
+      %   C++: datamunge::graphics::RLayout datamunge::XGBoostClassifier::plot_diagnostics() const
+      r = __datamunge__(3110, obj);
+    end
+    function r = plot_importance (obj, varargin)
+      % plot_importance  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+      %
+      %   r = obj.plot_importance ()
+      %   r = obj.plot_importance (top)
+      %
+      %   Inputs:
+      %     top  integer, default 0: Draw only the `top` most important predictors; 0 draws all.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: The plot.
+      %
+      %   C++: datamunge::graphics::RPlot datamunge::XGBoostClassifier::plot_importance(std::size_t top = 0) const
+      r = __datamunge__(3111, obj, varargin{:});
     end
   end
 end

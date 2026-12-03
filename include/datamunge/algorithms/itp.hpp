@@ -3,6 +3,7 @@
 /// @brief Checked interpolate-truncate-project root search with actual candidate histories.
 #include <cstddef>
 #include <datamunge/algorithms/root_result.hpp>
+#include <datamunge/algorithms/itp.h>
 #include <functional>
 #include <limits>
 #include <string_view>

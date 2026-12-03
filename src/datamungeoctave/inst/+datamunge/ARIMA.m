@@ -56,7 +56,7 @@ classdef ARIMA < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1962, false, varargin{:});
+      __datamunge__(-2, obj, 2337, false, varargin{:});
     end
     function r = options (obj)
       % options  The options the model was fit with.
@@ -67,7 +67,7 @@ classdef ARIMA < datamunge.NativeObject
       %     r  datamunge.ARIMAOptions: The stored ARIMAOptions.
       %
       %   C++: const ARIMAOptions & datamunge::stats::ARIMA::options() const
-      r = __datamunge__(1943, obj);
+      r = __datamunge__(2318, obj);
     end
     function r = ar_coefficients (obj)
       % ar_coefficients  Fitted non-seasonal AR coefficients
@@ -82,7 +82,7 @@ classdef ARIMA < datamunge.NativeObject
       %     r  double vector: A vector of length p; the AR polynomial is
       %
       %   C++: const std::vector<double> & datamunge::stats::ARIMA::ar_coefficients() const
-      r = __datamunge__(1944, obj);
+      r = __datamunge__(2319, obj);
     end
     function r = ma_coefficients (obj)
       % ma_coefficients  Fitted non-seasonal MA coefficients
@@ -97,7 +97,7 @@ classdef ARIMA < datamunge.NativeObject
       %     r  double vector: A vector of length q; the MA polynomial is
       %
       %   C++: const std::vector<double> & datamunge::stats::ARIMA::ma_coefficients() const
-      r = __datamunge__(1945, obj);
+      r = __datamunge__(2320, obj);
     end
     function r = seasonal_ar_coefficients (obj)
       % seasonal_ar_coefficients  Fitted seasonal AR coefficients
@@ -112,7 +112,7 @@ classdef ARIMA < datamunge.NativeObject
       %     r  double vector: A vector of length P; the polynomial is
       %
       %   C++: const std::vector<double> & datamunge::stats::ARIMA::seasonal_ar_coefficients() const
-      r = __datamunge__(1946, obj);
+      r = __datamunge__(2321, obj);
     end
     function r = seasonal_ma_coefficients (obj)
       % seasonal_ma_coefficients  Fitted seasonal MA coefficients
@@ -127,7 +127,7 @@ classdef ARIMA < datamunge.NativeObject
       %     r  double vector: A vector of length Q; the polynomial is
       %
       %   C++: const std::vector<double> & datamunge::stats::ARIMA::seasonal_ma_coefficients() const
-      r = __datamunge__(1947, obj);
+      r = __datamunge__(2322, obj);
     end
     function r = mean (obj)
       % mean  Fitted mean of the differenced series.
@@ -138,7 +138,7 @@ classdef ARIMA < datamunge.NativeObject
       %     r  double: The mean, or 0 when no mean term was fit (include_mean is false, or d or D is nonzero).
       %
       %   C++: double datamunge::stats::ARIMA::mean() const
-      r = __datamunge__(1948, obj);
+      r = __datamunge__(2323, obj);
     end
     function r = observations (obj)
       % observations  Length of the input series.
@@ -149,7 +149,7 @@ classdef ARIMA < datamunge.NativeObject
       %     r  integer: The number of observations passed to the constructor.
       %
       %   C++: std::size_t datamunge::stats::ARIMA::observations() const
-      r = __datamunge__(1949, obj);
+      r = __datamunge__(2324, obj);
     end
     function r = n_used (obj)
       % n_used  Number of residuals that enter the sum of squares.
@@ -162,7 +162,7 @@ classdef ARIMA < datamunge.NativeObject
       %     r  integer: The differenced series length minus
       %
       %   C++: std::size_t datamunge::stats::ARIMA::n_used() const
-      r = __datamunge__(1950, obj);
+      r = __datamunge__(2325, obj);
     end
     function r = sigma2 (obj)
       % sigma2  Innovation variance estimate.
@@ -173,7 +173,7 @@ classdef ARIMA < datamunge.NativeObject
       %     r  double: The CSS residual sum of squares divided by n_used().
       %
       %   C++: double datamunge::stats::ARIMA::sigma2() const
-      r = __datamunge__(1951, obj);
+      r = __datamunge__(2326, obj);
     end
     function r = log_likelihood (obj)
       % log_likelihood  Gaussian log-likelihood at the CSS estimate, over n_used() residuals.
@@ -186,7 +186,7 @@ classdef ARIMA < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::stats::ARIMA::log_likelihood() const
-      r = __datamunge__(1952, obj);
+      r = __datamunge__(2327, obj);
     end
     function r = aic (obj)
       % aic  Akaike information criterion.
@@ -199,7 +199,7 @@ classdef ARIMA < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::stats::ARIMA::aic() const
-      r = __datamunge__(1953, obj);
+      r = __datamunge__(2328, obj);
     end
     function r = bic (obj)
       % bic  Bayesian information criterion.
@@ -212,7 +212,7 @@ classdef ARIMA < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::stats::ARIMA::bic() const
-      r = __datamunge__(1954, obj);
+      r = __datamunge__(2329, obj);
     end
     function r = fitted_values (obj)
       % fitted_values  One-step-ahead fitted values on the original scale, aligned to the input series (the first `observations() - n_used()` entries -- the presample points conditioned on by CSS -- are copies of the observed value, matching a residual of exactly zero there rather than an undefined value).
@@ -223,7 +223,7 @@ classdef ARIMA < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: const std::vector<double> & datamunge::stats::ARIMA::fitted_values() const
-      r = __datamunge__(1955, obj);
+      r = __datamunge__(2330, obj);
     end
     function r = residuals (obj)
       % residuals  One-step-ahead residuals on the original scale (zero for the presample points).
@@ -234,7 +234,7 @@ classdef ARIMA < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: const std::vector<double> & datamunge::stats::ARIMA::residuals() const
-      r = __datamunge__(1956, obj);
+      r = __datamunge__(2331, obj);
     end
     function r = forecast (obj, horizon)
       % forecast  Point forecasts for the next `horizon` periods, on the original scale.
@@ -248,7 +248,7 @@ classdef ARIMA < datamunge.NativeObject
       %     r  double vector: A vector of length `horizon` (empty when `horizon` is 0).
       %
       %   C++: std::vector<double> datamunge::stats::ARIMA::forecast(std::size_t horizon) const
-      r = __datamunge__(1957, obj, horizon);
+      r = __datamunge__(2332, obj, horizon);
     end
     function r = expanded_ar_coefficients (obj)
       % expanded_ar_coefficients  AR coefficients of the stationary (differenced) model after multiplying the regular and seasonal polynomials,
@@ -263,7 +263,7 @@ classdef ARIMA < datamunge.NativeObject
       %     r  double vector: The
       %
       %   C++: const std::vector<double> & datamunge::stats::ARIMA::expanded_ar_coefficients() const
-      r = __datamunge__(1958, obj);
+      r = __datamunge__(2333, obj);
     end
     function r = expanded_ma_coefficients (obj)
       % expanded_ma_coefficients  MA coefficients
@@ -279,7 +279,7 @@ classdef ARIMA < datamunge.NativeObject
       %     r  double vector: The
       %
       %   C++: const std::vector<double> & datamunge::stats::ARIMA::expanded_ma_coefficients() const
-      r = __datamunge__(1959, obj);
+      r = __datamunge__(2334, obj);
     end
     function r = psi_weights (obj, count)
       % psi_weights  The first `count`
@@ -301,7 +301,7 @@ classdef ARIMA < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::stats::ARIMA::psi_weights(std::size_t count) const
-      r = __datamunge__(1960, obj, count);
+      r = __datamunge__(2335, obj, count);
     end
     function r = forecast_with_intervals (obj, horizon)
       % forecast_with_intervals  Point forecasts and their standard errors (from the psi-weight / MA(infinity) expansion of the full, non-stationary AR/MA representation of y), on the original scale.
@@ -315,7 +315,7 @@ classdef ARIMA < datamunge.NativeObject
       %     r  cell {double vector, double vector}: A pair (point forecasts, standard errors), each of length `horizon`.
       %
       %   C++: std::pair<std::vector<double>, std::vector<double>> datamunge::stats::ARIMA::forecast_with_intervals(std::size_t horizon) const
-      r = __datamunge__(1961, obj, horizon);
+      r = __datamunge__(2336, obj, horizon);
     end
   end
 end

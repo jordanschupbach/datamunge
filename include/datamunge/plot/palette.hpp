@@ -10,6 +10,7 @@
 /// class_color(); LDA keeps the Tableau10 palette of its pairs plot.
 /// @see class_palette(), ColorScale, viridis_colors(), diverging_colors()
 
+#include <datamunge/plot/palette.h>
 #include <datamunge/plot/plot.hpp>
 
 #include <cstddef>
@@ -30,8 +31,14 @@ namespace datamunge::graphics {
 /// std::println("{} {}", dm::graphics::class_palette().size(), dm::graphics::class_palette()[1].r); // 6 220
 /// @endcode
 inline const std::vector<RGBA>& class_palette() {
-  static const std::vector<RGBA> p{{37, 99, 235}, {220, 38, 38}, {22, 163, 74},
-                                   {217, 119, 6}, {219, 39, 119}, {8, 145, 178}};
+  static const std::vector<RGBA> p = [] {
+    const datamunge_plot_RGB* c = nullptr;
+    const std::size_t n = datamunge_plot_class_palette(&c);
+    std::vector<RGBA> out;
+    out.reserve(n);
+    for (std::size_t i = 0; i < n; ++i) out.emplace_back(c[i].r, c[i].g, c[i].b, c[i].alpha);
+    return out;
+  }();
   return p;
 }
 
@@ -42,7 +49,10 @@ inline const std::vector<RGBA>& class_palette() {
 /// @code
 /// std::println("{}", dm::graphics::class_color(6).b); // 235
 /// @endcode
-inline RGBA class_color(std::size_t k) { return class_palette()[k % class_palette().size()]; }
+inline RGBA class_color(std::size_t k) {
+  const datamunge_plot_RGB c = datamunge_plot_class_color(k);
+  return RGBA(c.r, c.g, c.b, c.alpha);
+}
 
 /// @brief Marker radii by class (larger for later classes), an older redundant encoding; prefer
 ///        class_marker().
@@ -52,7 +62,7 @@ inline RGBA class_color(std::size_t k) { return class_palette()[k % class_palett
 /// @code
 /// std::println("{}", dm::graphics::class_marker_size(1)); // 4.5
 /// @endcode
-inline double class_marker_size(std::size_t k) { return 3.5 + static_cast<double>(k % 3); }
+inline double class_marker_size(std::size_t k) { return datamunge_plot_class_marker_size(k); }
 
 /// @brief Marker shape of class @p k, so that groups differ in shape as well as colour: circle,
 ///        triangle, square, diamond, cross, cycling.
@@ -63,10 +73,6 @@ inline double class_marker_size(std::size_t k) { return 3.5 + static_cast<double
 /// std::println("{}", dm::graphics::class_marker(1) == dm::graphics::MarkerShape::Triangle); // true
 /// @endcode
 /// @see class_color(), RPlot::marker()
-inline MarkerShape class_marker(std::size_t k) {
-  static constexpr MarkerShape shapes[]{MarkerShape::Circle, MarkerShape::Triangle, MarkerShape::Square,
-                                        MarkerShape::Diamond, MarkerShape::Cross};
-  return shapes[k % 5];
-}
+inline MarkerShape class_marker(std::size_t k) { return static_cast<MarkerShape>(datamunge_plot_class_marker(k)); }
 
 } // namespace datamunge::graphics

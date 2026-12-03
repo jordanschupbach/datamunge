@@ -27,31 +27,31 @@ classdef LabelMap < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 591, false, varargin{:});
+      __datamunge__(-2, obj, 861, false, varargin{:});
     end
     function v = get.labels (obj)
-      v = __datamunge__(583, obj);
+      v = __datamunge__(853, obj);
     end
     function set.labels (obj, v)
-      __datamunge__(584, obj, v);
+      __datamunge__(854, obj, v);
     end
     function v = get.width (obj)
-      v = __datamunge__(585, obj);
+      v = __datamunge__(855, obj);
     end
     function set.width (obj, v)
-      __datamunge__(586, obj, v);
+      __datamunge__(856, obj, v);
     end
     function v = get.height (obj)
-      v = __datamunge__(587, obj);
+      v = __datamunge__(857, obj);
     end
     function set.height (obj, v)
-      __datamunge__(588, obj, v);
+      __datamunge__(858, obj, v);
     end
     function v = get.count (obj)
-      v = __datamunge__(589, obj);
+      v = __datamunge__(859, obj);
     end
     function set.count (obj, v)
-      __datamunge__(590, obj, v);
+      __datamunge__(860, obj, v);
     end
   end
 end

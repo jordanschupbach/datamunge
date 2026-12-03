@@ -12,6 +12,8 @@
 /// Everything is exact (no sampling) so the algorithm reports can print deterministic
 /// amplitudes and probabilities.
 
+#include <datamunge/algorithms/quantum_sim.h>
+
 #include <cmath>
 #include <complex>
 #include <cstddef>
@@ -25,88 +27,75 @@ using Complex      = std::complex<double>;
 /// An n-qubit state: 2^n amplitudes, basis index bit q = qubit q.
 using QuantumState = std::vector<Complex>;
 
+/// \brief C views of std::complex<double> amplitudes (layout-compatible {re, im} pairs).
+namespace quantum_detail {
+static_assert(sizeof(Complex) == sizeof(datamunge_algorithms_c128));
+/// \brief Mutable C view of the amplitudes.
+inline datamunge_algorithms_c128* c(QuantumState& s) noexcept {
+    return reinterpret_cast<datamunge_algorithms_c128*>(s.data());
+}
+/// \brief Read-only C view of the amplitudes.
+inline const datamunge_algorithms_c128* c(const QuantumState& s) noexcept {
+    return reinterpret_cast<const datamunge_algorithms_c128*>(s.data());
+}
+/// \brief One C complex value.
+inline datamunge_algorithms_c128 c(Complex z) noexcept { return {z.real(), z.imag()}; }
+}  // namespace quantum_detail
+
 /// \brief The \f$n\f$-qubit ground state \f$|0\cdots0\rangle\f$.
 inline QuantumState qstate_zero(int n) {
-    QuantumState s(std::size_t{1} << n, Complex{0.0, 0.0});
-    s[0] = Complex{1.0, 0.0};
+    QuantumState s(std::size_t{1} << n);
+    datamunge_algorithms_qstate_zero(quantum_detail::c(s), s.size());
     return s;
 }
 
 /// \brief Apply an arbitrary single-qubit gate [[m00,m01],[m10,m11]] to qubit \c q.
 inline void apply_single(QuantumState& s, int q, Complex m00, Complex m01, Complex m10, Complex m11) {
-    const std::size_t step = std::size_t{1} << q;
-    for (std::size_t i = 0; i < s.size(); ++i)
-        if ((i & step) == 0) {
-            Complex a = s[i], b = s[i | step];
-            s[i]        = m00 * a + m01 * b;
-            s[i | step] = m10 * a + m11 * b;
-        }
+    using quantum_detail::c;
+    datamunge_algorithms_apply_single(c(s), s.size(), q, c(m00), c(m01), c(m10), c(m11));
 }
 
 /// \brief Hadamard gate on qubit \c q.
-inline void h_gate(QuantumState& s, int q) {
-    const double r = 1.0 / std::sqrt(2.0);
-    apply_single(s, q, r, r, r, -r);
-}
+inline void h_gate(QuantumState& s, int q) { datamunge_algorithms_h_gate(quantum_detail::c(s), s.size(), q); }
 
 /// \brief Pauli-X (bit flip) on qubit \c q.
-inline void x_gate(QuantumState& s, int q) {
-    apply_single(s, q, Complex{0, 0}, Complex{1, 0}, Complex{1, 0}, Complex{0, 0});
-}
+inline void x_gate(QuantumState& s, int q) { datamunge_algorithms_x_gate(quantum_detail::c(s), s.size(), q); }
 
 /// \brief Phase gate: multiply the \f$|1\rangle\f$ component of qubit \c q by \f$e^{i\theta}\f$.
 inline void phase_gate(QuantumState& s, int q, double theta) {
-    apply_single(s, q, Complex{1, 0}, Complex{0, 0}, Complex{0, 0}, std::polar(1.0, theta));
+    datamunge_algorithms_phase_gate(quantum_detail::c(s), s.size(), q, theta);
 }
 
 /// \brief Controlled-NOT: flip \c target when \c control is \f$|1\rangle\f$.
 inline void cnot(QuantumState& s, int control, int target) {
-    const std::size_t cs = std::size_t{1} << control, ts = std::size_t{1} << target;
-    for (std::size_t i = 0; i < s.size(); ++i)
-        if ((i & cs) && !(i & ts)) std::swap(s[i], s[i | ts]);
+    datamunge_algorithms_cnot(quantum_detail::c(s), s.size(), control, target);
 }
 
 /// \brief Controlled-phase: multiply by \f$e^{i\theta}\f$ when both qubits are \f$|1\rangle\f$.
 inline void controlled_phase(QuantumState& s, int control, int target, double theta) {
-    const std::size_t cs = std::size_t{1} << control, ts = std::size_t{1} << target;
-    const Complex     p  = std::polar(1.0, theta);
-    for (std::size_t i = 0; i < s.size(); ++i)
-        if ((i & cs) && (i & ts)) s[i] *= p;
+    datamunge_algorithms_controlled_phase(quantum_detail::c(s), s.size(), control, target, theta);
 }
 
 /// \brief Swap two qubits (used e.g. for the QFT's bit reversal).
 inline void swap_qubits(QuantumState& s, int a, int b) {
-    if (a == b) return;
-    cnot(s, a, b);
-    cnot(s, b, a);
-    cnot(s, a, b);
+    datamunge_algorithms_swap_qubits(quantum_detail::c(s), s.size(), a, b);
 }
 
 /// \brief Probability of measuring qubit \c q as \f$|1\rangle\f$.
 inline double prob_one(const QuantumState& s, int q) {
-    const std::size_t step = std::size_t{1} << q;
-    double            p    = 0.0;
-    for (std::size_t i = 0; i < s.size(); ++i)
-        if (i & step) p += std::norm(s[i]);
-    return p;
+    return datamunge_algorithms_prob_one(quantum_detail::c(s), s.size(), q);
 }
 
 /// \brief Full measurement distribution: \f$|amp_i|^2\f$ over all basis states.
 inline std::vector<double> probabilities(const QuantumState& s) {
     std::vector<double> p(s.size());
-    for (std::size_t i = 0; i < s.size(); ++i) p[i] = std::norm(s[i]);
+    datamunge_algorithms_probabilities(quantum_detail::c(s), s.size(), p.data());
     return p;
 }
 
 /// \brief Index of the most probable basis state (argmax of \f$|amp_i|^2\f$).
 inline std::size_t most_probable(const QuantumState& s) {
-    std::size_t best = 0;
-    double      bp   = -1.0;
-    for (std::size_t i = 0; i < s.size(); ++i) {
-        double p = std::norm(s[i]);
-        if (p > bp) { bp = p; best = i; }
-    }
-    return best;
+    return datamunge_algorithms_most_probable(quantum_detail::c(s), s.size());
 }
 
 }  // namespace datamunge::algorithms

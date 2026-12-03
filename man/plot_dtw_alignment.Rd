@@ -4,7 +4,7 @@
 \alias{plot_dtw_alignment}
 \title{Draw two scalar series and their validated DTW correspondence segments natively.}
 \usage{
-plot_dtw_alignment(a, b, result, offset = 1.6000000000000001, max_pairs = 4096)
+plot_dtw_alignment(a, b, result, offset = 1.6, max_pairs = 4096)
 }
 \arguments{
 \item{a}{\verb{numeric vector}. Nonempty finite first sequence.}

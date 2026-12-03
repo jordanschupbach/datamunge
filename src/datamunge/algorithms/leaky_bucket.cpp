@@ -1,86 +1,78 @@
 /// @file leaky_bucket.cpp
-/// @brief Shared actual lazy meter transitions and complete checked event capture.
-#include <algorithm>
-#include <cmath>
+/// @brief C++ API over the C leaky-bucket meter (datamunge/algorithms/leaky_bucket.h).
+#include <datamunge/algorithms/leaky_bucket.h>
 #include <datamunge/algorithms/leaky_bucket.hpp>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Private complete event contract validation.
-namespace leaky_detail {
-/// @brief Validate one proposed event before any mutation.
-/// @param now Proposed finite nonnegative timestamp.
-/// @param amount Proposed finite nonnegative amount.
-/// @param last Last committed finite timestamp.
-/// @throws std::invalid_argument On backward/negative/nonfinite values.
-void event(double now, double amount, double last) {
-  if (!std::isfinite(now) || now < last || !std::isfinite(amount) || amount < 0)
-    throw std::invalid_argument("leaky bucket requires ordered finite nonnegative events");
+namespace {
+/// @brief Converts a C event.
+/// @param e The C event.
+/// @return The C++ event.
+LeakyBucketEvent convert(const datamunge_algorithms_LeakyBucketEvent& e) {
+  LeakyBucketEvent out;
+  out.time          = e.time;
+  out.amount        = e.amount;
+  out.previous_time = e.previous_time;
+  out.before        = e.before;
+  out.leaked_level  = e.leaked_level;
+  out.after         = e.after;
+  out.accepted      = e.accepted;
+  out.widened       = e.widened;
+  return out;
 }
-} // namespace leaky_detail
+} // namespace
 LeakyBucket::LeakyBucket(double capacity, double leak_rate)
     : capacity_(capacity), leak_rate_(leak_rate) {
-  if (!std::isfinite(capacity) || capacity <= 0 || !std::isfinite(leak_rate) || leak_rate < 0)
-    throw std::invalid_argument("leaky bucket capacity/rate");
+  datamunge_algorithms_LeakyBucket c{};
+  base::check(datamunge_algorithms_LeakyBucket_init(&c, capacity, leak_rate));
 }
 double LeakyBucket::leak_value(double now, bool& widened) const {
-  const double elapsed = now - last_, drain = elapsed * leak_rate_, value = level_ - drain;
-  if (std::isfinite(drain) && std::isfinite(value))
-    return std::max(0., value);
-  widened = true;
-  return static_cast<double>(std::max(
-      0.L,
-      static_cast<long double>(level_) - (static_cast<long double>(now) - last_) * leak_rate_));
+  const datamunge_algorithms_LeakyBucket c{capacity_, leak_rate_, level_, last_};
+  return datamunge_algorithms_LeakyBucket_leak_value(&c, now, &widened);
 }
 LeakyBucketEvent LeakyBucket::add_detail(double now, double amount) {
-  leaky_detail::event(now, amount, last_);
-  LeakyBucketEvent e;
-  e.time                 = now;
-  e.amount               = amount;
-  e.previous_time        = last_;
-  e.before               = level_;
-  e.leaked_level         = leak_value(now, e.widened);
-  const double candidate = e.leaked_level + amount;
-  e.accepted             = std::isfinite(candidate) && candidate <= capacity_;
-  e.after                = e.accepted ? candidate : e.leaked_level;
-  level_                 = e.after;
-  last_                  = now;
-  return e;
+  datamunge_algorithms_LeakyBucket      c{capacity_, leak_rate_, level_, last_};
+  datamunge_algorithms_LeakyBucketEvent e{};
+  base::check(datamunge_algorithms_LeakyBucket_add(&c, now, amount, &e));
+  level_ = c.level;
+  last_  = c.last;
+  return convert(e);
 }
 bool LeakyBucket::add(double now, double amount) {
   return add_detail(now, amount).accepted;
 }
 double LeakyBucket::level(double now) {
-  leaky_detail::event(now, 0, last_);
-  bool         widened = false;
-  const double value   = leak_value(now, widened);
-  level_               = value;
-  last_                = now;
-  return level_;
+  datamunge_algorithms_LeakyBucket c{capacity_, leak_rate_, level_, last_};
+  double                           out = 0;
+  base::check(datamunge_algorithms_LeakyBucket_level(&c, now, &out));
+  level_ = c.level;
+  last_  = c.last;
+  return out;
 }
 LeakyBucketTrace leaky_bucket_trace(
     double                                 capacity,
     double                                 rate,
     const std::vector<LeakyBucketArrival>& arrivals,
     std::size_t                            max_entries) {
-  LeakyBucket bucket(capacity, rate);
-  if ((max_entries && arrivals.size() > max_entries) ||
-      arrivals.size() > std::vector<LeakyBucketEvent>{}.max_size())
-    throw std::length_error("leaky bucket complete capture quota");
-  double last = 0;
-  for (auto& a : arrivals) {
-    leaky_detail::event(a.time, a.amount, last);
-    last = a.time;
-  }
+  std::vector<datamunge_algorithms_LeakyBucketArrival> in;
+  in.reserve(arrivals.size());
+  for (const auto& a : arrivals)
+    in.push_back({a.time, a.amount});
+  datamunge_algorithms_LeakyBucketTrace t{};
+  base::check(datamunge_algorithms_leaky_bucket_trace(capacity, rate, in.data(), in.size(), max_entries, &t));
+  struct Owner {
+    datamunge_algorithms_LeakyBucketTrace* p;
+    ~Owner() { datamunge_algorithms_LeakyBucketTrace_free(p); }
+  } owner{&t};
   LeakyBucketTrace out;
-  out.capacity = capacity;
-  out.rate     = rate;
-  out.events.reserve(arrivals.size());
-  for (auto& a : arrivals) {
-    auto e = bucket.add_detail(a.time, a.amount);
-    e.accepted ? ++out.accepted : ++out.rejected;
-    out.events.push_back(e);
-  }
-  out.captured_entries = out.events.size();
+  out.capacity = t.capacity;
+  out.rate     = t.rate;
+  out.events.reserve(t.event_count);
+  for (std::size_t i = 0; i < t.event_count; ++i)
+    out.events.push_back(convert(t.events[i]));
+  out.accepted         = t.accepted;
+  out.rejected         = t.rejected;
+  out.captured_entries = t.captured_entries;
   return out;
 }
 } // namespace datamunge::algorithms

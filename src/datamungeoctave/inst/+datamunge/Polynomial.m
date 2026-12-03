@@ -39,7 +39,7 @@ classdef Polynomial < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 281, false, varargin{:});
+      __datamunge__(-2, obj, 302, false, varargin{:});
     end
     function r = degree (obj)
       % degree  Degree of the polynomial; the zero polynomial has degree 0 (there is no universally-agreed convention for its "true" degree of -infinity, and 0 keeps every coefficient()/loop bound in this module well-defined).
@@ -50,7 +50,7 @@ classdef Polynomial < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::algebra::Polynomial::degree() const
-      r = __datamunge__(265, obj);
+      r = __datamunge__(286, obj);
     end
     function r = is_zero (obj)
       % is_zero  C++ datamunge::algebra::Polynomial::is_zero.
@@ -61,7 +61,7 @@ classdef Polynomial < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::algebra::Polynomial::is_zero() const
-      r = __datamunge__(266, obj);
+      r = __datamunge__(287, obj);
     end
     function r = coefficient (obj, i)
       % coefficient  Coefficient of x^i; 0.0 for any i outside [0, degree()] (including negative i).
@@ -75,7 +75,7 @@ classdef Polynomial < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::algebra::Polynomial::coefficient(int i) const
-      r = __datamunge__(267, obj, i);
+      r = __datamunge__(288, obj, i);
     end
     function r = coefficients (obj)
       % coefficients  C++ datamunge::algebra::Polynomial::coefficients.
@@ -86,7 +86,7 @@ classdef Polynomial < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: const std::vector<double> & datamunge::algebra::Polynomial::coefficients() const
-      r = __datamunge__(268, obj);
+      r = __datamunge__(289, obj);
     end
     function r = evaluate (obj, x)
       % evaluate  Evaluates the polynomial at x via Horner's method.
@@ -100,7 +100,7 @@ classdef Polynomial < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::algebra::Polynomial::evaluate(double x) const
-      r = __datamunge__(269, obj, x);
+      r = __datamunge__(290, obj, x);
     end
     function r = derivative (obj)
       % derivative  C++ datamunge::algebra::Polynomial::derivative.
@@ -111,7 +111,7 @@ classdef Polynomial < datamunge.NativeObject
       %     r  datamunge.Polynomial
       %
       %   C++: Polynomial datamunge::algebra::Polynomial::derivative() const
-      r = __datamunge__(270, obj);
+      r = __datamunge__(291, obj);
     end
     function r = antiderivative (obj)
       % antiderivative  The antiderivative with zero constant term (i.e. integral from 0 to x, as a polynomial in x).
@@ -122,7 +122,7 @@ classdef Polynomial < datamunge.NativeObject
       %     r  datamunge.Polynomial
       %
       %   C++: Polynomial datamunge::algebra::Polynomial::antiderivative() const
-      r = __datamunge__(271, obj);
+      r = __datamunge__(292, obj);
     end
     function r = add (obj, other)
       % add  C++ datamunge::algebra::Polynomial::add.
@@ -136,7 +136,7 @@ classdef Polynomial < datamunge.NativeObject
       %     r  datamunge.Polynomial
       %
       %   C++: Polynomial datamunge::algebra::Polynomial::add(const Polynomial & other) const
-      r = __datamunge__(272, obj, other);
+      r = __datamunge__(293, obj, other);
     end
     function r = subtract (obj, other)
       % subtract  C++ datamunge::algebra::Polynomial::subtract.
@@ -150,7 +150,7 @@ classdef Polynomial < datamunge.NativeObject
       %     r  datamunge.Polynomial
       %
       %   C++: Polynomial datamunge::algebra::Polynomial::subtract(const Polynomial & other) const
-      r = __datamunge__(273, obj, other);
+      r = __datamunge__(294, obj, other);
     end
     function r = multiply (obj, other)
       % multiply  C++ datamunge::algebra::Polynomial::multiply.
@@ -164,7 +164,7 @@ classdef Polynomial < datamunge.NativeObject
       %     r  datamunge.Polynomial
       %
       %   C++: Polynomial datamunge::algebra::Polynomial::multiply(const Polynomial & other) const
-      r = __datamunge__(274, obj, other);
+      r = __datamunge__(295, obj, other);
     end
     function r = scale (obj, factor)
       % scale  C++ datamunge::algebra::Polynomial::scale.
@@ -178,7 +178,7 @@ classdef Polynomial < datamunge.NativeObject
       %     r  datamunge.Polynomial
       %
       %   C++: Polynomial datamunge::algebra::Polynomial::scale(double factor) const
-      r = __datamunge__(275, obj, factor);
+      r = __datamunge__(296, obj, factor);
     end
     function r = negate (obj)
       % negate  C++ datamunge::algebra::Polynomial::negate.
@@ -189,7 +189,7 @@ classdef Polynomial < datamunge.NativeObject
       %     r  datamunge.Polynomial
       %
       %   C++: Polynomial datamunge::algebra::Polynomial::negate() const
-      r = __datamunge__(276, obj);
+      r = __datamunge__(297, obj);
     end
     function r = to_string (obj)
       % to_string  C++ datamunge::algebra::Polynomial::to_string.
@@ -200,7 +200,7 @@ classdef Polynomial < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::algebra::Polynomial::to_string() const
-      r = __datamunge__(277, obj);
+      r = __datamunge__(298, obj);
     end
     function r = to_tex (obj, varargin)
       % to_tex  Render descending powers using a raw TeX symbol and 1-17 significant digits; return raw TeX.
@@ -217,12 +217,12 @@ classdef Polynomial < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::octave_bindings::polynomial_to_tex(const datamunge::algebra::Polynomial & self, const std::string & variable = "x", int precision = 7)
-      r = __datamunge__(278, obj, varargin{:});
+      r = __datamunge__(299, obj, varargin{:});
     end
     function r = eq (a, b)
       % eq  C++ operator == on datamunge.Polynomial.
       if isa (a, 'datamunge.Polynomial')
-        r = __datamunge__(279, a, b);
+        r = __datamunge__(300, a, b);
       else
         error ('datamunge:binding', 'operator == is not defined for %s and %s', class (a), class (b));
       end
@@ -230,7 +230,7 @@ classdef Polynomial < datamunge.NativeObject
     function r = ne (a, b)
       % ne  C++ operator ~= on datamunge.Polynomial.
       if isa (a, 'datamunge.Polynomial')
-        r = __datamunge__(280, a, b);
+        r = __datamunge__(301, a, b);
       else
         error ('datamunge:binding', 'operator ~= is not defined for %s and %s', class (a), class (b));
       end

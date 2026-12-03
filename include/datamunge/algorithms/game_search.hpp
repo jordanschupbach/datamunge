@@ -70,6 +70,8 @@ GameResult alpha_beta(const GameNode& root, bool maximizing, double alpha, doubl
 
 /// @brief A complete game tree with @p branching children per internal node and independent
 ///        Uniform(0,1) leaf values at depth @p depth (the model of Knuth-Moore and Pearl).
+///        Leaf values are drawn depth-first with the library sampler (datamunge_random_uniform over
+///        MT19937-64 seeded with @p seed).
 /// @param depth number of plies; 0 gives a single leaf.
 /// @param branching children per internal node (at least 1).
 /// @param seed random seed for the leaf values.

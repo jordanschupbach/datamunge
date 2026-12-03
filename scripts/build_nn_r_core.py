@@ -15,6 +15,15 @@ def copy_changed(source, destination):
     return str(destination)
 
 
+C_CORE_RULES = r'''# The C core (plans/c-port.md): x.c builds to x_c.o, since a ported unit also has x.cpp (x.o).
+# Explicit rules: make's implicit .c rule would otherwise also match x.o.
+$(CXX_OBJECTS): %.o: %.cpp
+	$(CXX) $(ALL_CPPFLAGS) $(ALL_CXXFLAGS) -c $< -o $@
+%_c.o: %.c
+	$(CC) $(ALL_CPPFLAGS) $(ALL_CFLAGS) -c $< -o $@
+'''
+
+
 def main():
     reference_examples = os.environ.get('DATAMUNGE_BUILD_NN_EXAMPLES') == '1'
     wrapper = generate('r', reference_examples)
@@ -44,15 +53,19 @@ def main():
             namespace.write('export(nn_example_run)\nexport(nn_example_names)\n')
 
     sources = sorted(str(p.relative_to(stage / 'src').with_suffix('.o')) for p in (stage / 'src').rglob('*.cpp'))
+    c_sources = sorted(str(p.relative_to(stage / 'src').with_suffix('')) + '_c.o' for p in (stage / 'src').rglob('*.c'))
     common = 'CXX_STD = CXX23\nPKG_CPPFLAGS = -I../inst/include -I../inst/bindings -I../inst/examples\nPKG_LIBS = -pthread\n'
     darwin = '''ifeq ($(shell uname -s),Darwin)
 PKG_CPPFLAGS += -DDATAMUNGE_HAVE_CBLAS=1 -DDATAMUNGE_HAVE_LAPACK=1 -DACCELERATE_NEW_LAPACK=1
 PKG_LIBS += -framework Accelerate
 endif
 '''
-    objects = 'OBJECTS = ' + ' '.join(sources) + '\nall: $(SHLIB)\nHEADERS := $(shell find ../inst -name "*.hpp")\n$(OBJECTS): $(HEADERS)\n'
+    objects = ('CXX_OBJECTS = ' + ' '.join(sources) + '\nOBJECTS = $(CXX_OBJECTS) ' + ' '.join(c_sources)
+               + '\nall: $(SHLIB)\nHEADERS := $(shell find ../inst -name "*.hpp" -o -name "*.h")\n$(OBJECTS): $(HEADERS)\n'
+               + C_CORE_RULES)
     write_changed(stage / 'src/Makevars', common + darwin + objects)
-    write_changed(stage / 'src/Makevars.win', common + objects)
+    # advapi32: the C core's OS entropy (RtlGenRandom).
+    write_changed(stage / 'src/Makevars.win', common + 'PKG_LIBS += -ladvapi32\n' + objects)
     write_changed(stage / '.Rbuildignore', r'\.(o|so|dll|dylib)$' + '\n')
     library = ROOT / 'build/r/library'
     library.mkdir(parents=True, exist_ok=True)

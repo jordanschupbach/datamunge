@@ -1,7 +1,14 @@
 /// @file linear_model_plots.cpp
 /// @brief Figures for linear models, robust, quantile, nonlinear and isotonic fits, and designed experiments.
+///
+/// The numeric kernels and single-panel figures listed in linear_model_plots.h are C wrappers;
+/// DataFrame/formula marshalling, LM-based figures and the RLayout figures stay C++.
 
+#include <datamunge/stats/linear_model_plots.h>
 #include <datamunge/stats/linear_model_plots.hpp>
+
+#include "../plot/detail/builder.hpp"
+#include <datamunge/base/bridge.hpp>
 
 #include "model_plot_helpers.hpp"
 
@@ -28,6 +35,30 @@ namespace datamunge::stats {
 namespace {
 
 using namespace plot_detail;
+
+static_assert(sizeof(IsotonicBlock) == sizeof(datamunge_stats_IsotonicBlock) &&
+                  offsetof(IsotonicBlock, first_x) == offsetof(datamunge_stats_IsotonicBlock, first_x) &&
+                  offsetof(IsotonicBlock, last_x) == offsetof(datamunge_stats_IsotonicBlock, last_x) &&
+                  offsetof(IsotonicBlock, level) == offsetof(datamunge_stats_IsotonicBlock, level) &&
+                  offsetof(IsotonicBlock, observations) == offsetof(datamunge_stats_IsotonicBlock, observations),
+              "IsotonicBlock is passed to C by pointer");
+static_assert(static_cast<int>(DesignModel::first_order) == DATAMUNGE_STATS_DESIGN_FIRST_ORDER &&
+              static_cast<int>(DesignModel::interaction) == DATAMUNGE_STATS_DESIGN_INTERACTION &&
+              static_cast<int>(DesignModel::second_order) == DATAMUNGE_STATS_DESIGN_SECOND_ORDER);
+
+/// @brief Builds into a fresh plot through @p draw.
+template <class F>
+RPlot build_plot(F&& draw) {
+  auto p = RPlot::create();
+  graphics::detail::Builder b(p);
+  base::check(draw(b.c()));
+  return p;
+}
+
+/// @brief Read-only row-major view of a dense matrix.
+datamunge_cmat_f64 cview(const linalg::DenseMatrix<double>& m) {
+  return {m.data().data(), m.rows(), m.cols(), static_cast<std::ptrdiff_t>(m.cols()), 1};
+}
 
 /// @brief Averages a linear model over a reference grid, one pointwise interval per setting.
 std::vector<MarginalEstimate> grid_means(const LM& fit, const dstruct::DataFrame& data, const DesignInfo& info,
@@ -89,34 +120,15 @@ CoefficientSet coefficient_set(const LM& fit, std::string model, double level, b
 }
 
 RPlot plot_coefficients(const std::vector<CoefficientSet>& models) {
-  std::vector<std::string> terms;
-  for (const auto& m : models)
-    for (const auto& t : m.terms)
-      if (std::ranges::find(terms, t.term) == terms.end()) terms.push_back(t.term);
-  if (terms.empty()) throw std::invalid_argument("plot_coefficients: no coefficients");
-  auto plot = RPlot::create();
-  const double k = static_cast<double>(models.size());
-  std::vector<std::string> labels;
-  std::vector<RGBA> colors;
+  std::vector<std::vector<datamunge_stats_CoefficientEstimateView>> terms(models.size());
+  std::vector<datamunge_stats_CoefficientSetView> sets(models.size());
   for (std::size_t m = 0; m < models.size(); ++m) {
-    const double offset = k > 1 ? 0.5 * ((static_cast<double>(m) / (k - 1)) - 0.5) : 0.0;
-    const RGBA col = models.size() > 1 ? graphics::class_color(m) : kBlue;
-    std::vector<double> x, y, x0, x1, yy;
-    for (const auto& t : models[m].terms) {
-      const auto row = static_cast<double>(terms.size() - 1 - (std::ranges::find(terms, t.term) - terms.begin()));
-      x.push_back(t.estimate), y.push_back(row - offset), x0.push_back(t.lower), x1.push_back(t.upper);
-    }
-    plot.segments(x0, y, x1, y, col, 2.0);
-    plot.points(x, y, col, 6.0);
-    labels.push_back(models[m].model), colors.push_back(col);
+    for (const auto& t : models[m].terms) terms[m].push_back({base::text(t.term), t.estimate, t.lower, t.upper});
+    sets[m] = {base::text(models[m].model), terms[m].data(), terms[m].size()};
   }
-  plot.abline_v(0.0, kGrey, 1.0);
-  std::vector<std::string> rev(terms.rbegin(), terms.rend());
-  label_rows(plot, rev);
-  if (models.size() > 1) plot.legend(labels, colors);
-  plot.title("Coefficient estimates").x_label("Estimate with confidence interval").y_label("");
-  fit_row_labels(plot, terms, false);
-  return plot;
+  return build_plot([&](datamunge_plot_PlotBuilder* b) {
+    return datamunge_stats_plot_coefficients(b, sets.data(), sets.size());
+  });
 }
 
 // ---------------------------------------------------------------- design-based diagnostics
@@ -221,33 +233,20 @@ RLayout plot_component_residuals(const LM& fit, const dstruct::DataFrame& data) 
 InfluenceMeasures influence_measures(const LM& fit, const dstruct::DataFrame& data, std::vector<std::string> labels) {
   const auto d = model_design(fit, data);
   const std::size_t n = d.rows.size(), p = d.names.size();
-  if (n <= p + 1) throw std::invalid_argument("influence_measures: too few residual degrees of freedom");
-  if (!labels.empty() && labels.size() != n) throw std::invalid_argument("influence_measures: one label per fitted row");
+  const auto rows = graphics::detail::rows(d.rows);
+  datamunge_stats_InfluenceMeasures c{};
+  base::check(datamunge_stats_influence_measures(rows.data(), n, p, fit.residuals().data(), labels.size(), &c));
+  const base::Handle<datamunge_stats_InfluenceMeasures, datamunge_stats_InfluenceMeasures_clear> guard(&c);
   if (labels.empty())
     for (std::size_t i = 0; i < n; ++i) labels.push_back(std::to_string(i + 1));
-  const auto a = inverse(crossprod(d.rows), "influence_measures");
-  const auto& e = fit.residuals();
-  double rss = 0;
-  for (double v : e) rss += v * v;
-  const double s2 = rss / static_cast<double>(n - p);
   InfluenceMeasures m;
   m.names = d.names, m.labels = std::move(labels);
-  for (std::size_t i = 0; i < n; ++i) {
-    const auto& x = d.rows[i];
-    const double h = quad(a, x), ei = e[i];
-    const double s2i = ((n - p) * s2 - ei * ei / (1 - h)) / static_cast<double>(n - p - 1);
-    const double t = ei / std::sqrt(s2i * (1 - h));
-    m.leverage.push_back(h), m.studentized.push_back(t);
-    m.cooks.push_back(ei * ei * h / (static_cast<double>(p) * s2 * (1 - h) * (1 - h)));
-    m.dffits.push_back(t * std::sqrt(h / (1 - h)));
-    std::vector<double> db(p);
-    for (std::size_t j = 0; j < p; ++j) {
-      double ax = 0;
-      for (std::size_t k = 0; k < p; ++k) ax += a[j][k] * x[k];
-      db[j] = ax * ei / (1 - h) / (std::sqrt(s2i) * std::sqrt(a[j][j]));
-    }
-    m.dfbetas.push_back(std::move(db));
-  }
+  m.leverage.assign(c.leverage, c.leverage + n);
+  m.studentized.assign(c.studentized, c.studentized + n);
+  m.cooks.assign(c.cooks, c.cooks + n);
+  m.dffits.assign(c.dffits, c.dffits + n);
+  m.dfbetas.reserve(n);
+  for (std::size_t i = 0; i < n; ++i) m.dfbetas.emplace_back(c.dfbetas + i * p, c.dfbetas + (i + 1) * p);
   return m;
 }
 
@@ -292,28 +291,14 @@ RLayout plot_influence_index(const InfluenceMeasures& m) {
 }
 
 RPlot plot_influence_bubble(const InfluenceMeasures& m) {
-  const std::size_t n = m.leverage.size(), p = m.names.size();
-  if (n == 0) throw std::invalid_argument("plot_influence_bubble: no cases");
-  const double cmax = std::max(*std::ranges::max_element(m.cooks), 1e-12);
-  auto plot = RPlot::create();
-  for (std::size_t i = 0; i < n; ++i)
-    plot.points({m.leverage[i]}, {m.studentized[i]}, RGBA{37, 99, 235, 0.45}, 3.0 + 22.0 * std::sqrt(m.cooks[i] / cmax));
-  const double nn = static_cast<double>(n), pp = static_cast<double>(p);
-  plot.abline_h(2.0, kRed, 1.0).abline_h(-2.0, kRed, 1.0).abline_h(0.0, kGrey, 0.8);
-  plot.abline_v(2 * pp / nn, kGrey, 1.0).abline_v(3 * pp / nn, kRed, 1.0);
-  const double dx = label_offset(m.leverage);
-  std::set<std::size_t> marked;
-  for (const auto* v : {&m.cooks, &m.leverage, &m.studentized}) {
-    std::vector<std::size_t> idx(n);
-    std::iota(idx.begin(), idx.end(), 0);
-    std::ranges::sort(idx, [&](auto a, auto b) { return std::abs((*v)[a]) > std::abs((*v)[b]); });
-    for (std::size_t k = 0; k < std::min<std::size_t>(3, n); ++k) marked.insert(idx[k]);
-  }
-  for (auto i : marked) plot.text(m.leverage[i] + dx, m.studentized[i], m.labels[i], kInk, 10);
-  plot.title("Influence plot").subtitle("area ∝ Cook's distance; top 3 per measure labelled")
-      .x_label("Leverage (hat value)")
-      .y_label("Studentized residual");
-  return plot;
+  const std::size_t n = m.leverage.size();
+  if (n && (m.studentized.size() < n || m.cooks.size() < n))
+    throw std::invalid_argument("plot_influence_bubble: one value per case in every measure");
+  const graphics::detail::TextArray labels(m.labels);
+  return build_plot([&](datamunge_plot_PlotBuilder* b) {
+    return datamunge_stats_plot_influence_bubble(b, m.leverage.data(), m.studentized.data(), m.cooks.data(), n,
+                                                 m.names.size(), labels.data(), labels.size());
+  });
 }
 
 // ---------------------------------------------------------------- effects and means
@@ -343,16 +328,12 @@ EffectCurve effect(const LM& fit, const dstruct::DataFrame& data, const std::str
 }
 
 RPlot plot_effect(const EffectCurve& e) {
-  if (e.x.empty()) throw std::invalid_argument("plot_effect: empty effect");
-  auto plot = RPlot::create();
-  if (e.categorical) {
-    plot.error_bars(e.x, e.lower, e.upper, 0.15, kBlue, 2.0).points(e.x, e.estimate, kBlue, 7.0);
-    plot.x_ticks(e.x, e.levels).x_limits(-0.5, static_cast<double>(e.x.size()) - 0.5);
-  } else {
-    plot.ribbon(e.x, e.lower, e.upper, RGBA{37, 99, 235, 0.2}).lines(e.x, e.estimate, kBlue, 2.5);
-  }
-  plot.title("Effect of " + e.term).x_label(e.term).y_label(e.response.empty() ? "Fitted mean" : e.response);
-  return plot;
+  const graphics::detail::TextArray levels(e.levels);
+  const datamunge_stats_EffectCurveView v{base::text(e.term), e.categorical ? 1 : 0, e.x.data(), e.x.size(),
+                                          levels.data(), levels.size(), e.estimate.data(), e.estimate.size(),
+                                          e.lower.data(), e.lower.size(), e.upper.data(), e.upper.size(),
+                                          base::text(e.response)};
+  return build_plot([&](datamunge_plot_PlotBuilder* b) { return datamunge_stats_plot_effect(b, &v); });
 }
 
 RLayout plot_effects(const LM& fit, const dstruct::DataFrame& data, double level) {
@@ -468,139 +449,67 @@ MarginalMeansComparison marginal_means_comparison(const LM& fit, const dstruct::
 }
 
 RPlot plot_marginal_means(const MarginalMeansComparison& c) {
-  if (c.levels.empty()) throw std::invalid_argument("plot_marginal_means: no levels");
-  auto plot = RPlot::create();
-  std::vector<double> y(c.levels.size());
-  std::iota(y.begin(), y.end(), 0.0);
-  for (std::size_t i = 0; i < y.size(); ++i)
-    plot.polygon({c.lower[i], c.upper[i], c.upper[i], c.lower[i]}, {y[i] - 0.2, y[i] - 0.2, y[i] + 0.2, y[i] + 0.2},
-                 RGBA{37, 99, 235, 0.35}, true);
-  std::vector<double> a0, a1;
-  for (std::size_t i = 0; i < y.size(); ++i) a0.push_back(c.estimate[i] - c.arrow[i]), a1.push_back(c.estimate[i] + c.arrow[i]);
-  plot.segments(a0, y, a1, y, kRed, 2.5);
-  plot.points(a0, y, kRed, 4.0).points(a1, y, kRed, 4.0);
-  plot.points(c.estimate, y, kInk, 6.0);
-  label_rows(plot, c.levels);
-  plot.legend({std::format("{:.0f}% confidence interval", 100 * c.level), "comparison arrow"}, {RGBA{37, 99, 235, 0.6}, kRed});
-  std::string sub = "Bonferroni p:";
-  for (std::size_t i = 0; i < c.levels.size(); ++i)
-    for (std::size_t j = i + 1; j < c.levels.size(); ++j)
-      sub += std::format(" {}–{} {}", c.levels[i], c.levels[j],
-                         c.p_values[i][j] < 1e-4 ? std::string("<0.0001") : std::format("{:.4f}", c.p_values[i][j]));
-  plot.title("Estimated marginal means of " + c.factor).subtitle(sub).x_label("Marginal mean").y_label("");
-  fit_row_labels(plot, c.levels, true);
-  return plot;
+  const std::size_t k = c.levels.size();
+  if (k && (c.estimate.size() < k || c.lower.size() < k || c.upper.size() < k || c.arrow.size() < k ||
+            c.p_values.size() < k || std::ranges::any_of(c.p_values, [&](const auto& r) { return r.size() < k; })))
+    throw std::invalid_argument("plot_marginal_means: one value per level");
+  std::vector<double> p_values;
+  p_values.reserve(k * k);
+  for (std::size_t i = 0; i < k; ++i) p_values.insert(p_values.end(), c.p_values[i].begin(), c.p_values[i].begin() + k);
+  const graphics::detail::TextArray levels(c.levels);
+  const datamunge_stats_MarginalMeansView v{base::text(c.factor), levels.data(), k, c.estimate.data(), c.lower.data(),
+                                            c.upper.data(), c.arrow.data(), p_values.data(), c.level};
+  return build_plot([&](datamunge_plot_PlotBuilder* b) { return datamunge_stats_plot_marginal_means(b, &v); });
 }
 
 // ---------------------------------------------------------------- transformations and residual structure
 
 BoxCoxProfile box_cox_profile(const LM& fit, const dstruct::DataFrame& data, double low, double high,
                               std::size_t points, double level) {
-  if (!(high > low) || points < 3) throw std::invalid_argument("box_cox_profile: invalid grid");
+  base::check(datamunge_stats_box_cox_check_grid(low, high, points));
   const auto d = model_design(fit, data);
-  double sum_log = 0;
-  for (double v : d.response) {
-    if (!(v > 0)) throw std::invalid_argument("box_cox_profile: the response must be positive");
-    sum_log += std::log(v);
-  }
-  const double n = static_cast<double>(d.response.size());
-  const auto ll = [&](double lam) {
-    std::vector<double> z;
-    for (double v : d.response) z.push_back(std::abs(lam) < 1e-10 ? std::log(v) : (std::pow(v, lam) - 1) / lam);
-    double rss = 0;
-    for (double r : least_squares(d.rows, z).second) rss += r * r;
-    return -n / 2 * std::log(rss / n) + (lam - 1) * sum_log;
-  };
+  const auto rows = graphics::detail::rows(d.rows);
+  datamunge_stats_BoxCoxProfile c{};
+  base::check(datamunge_stats_box_cox_profile(rows.data(), rows.size(), d.response.data(), low, high, points, level, &c));
+  const base::Handle<datamunge_stats_BoxCoxProfile, datamunge_stats_BoxCoxProfile_clear> guard(&c);
   BoxCoxProfile b;
-  b.lambda = linspace(low, high, points);
-  for (double l : b.lambda) b.log_likelihood.push_back(ll(l));
-  const auto best = static_cast<std::size_t>(std::ranges::max_element(b.log_likelihood) - b.log_likelihood.begin());
-  b.estimate = b.lambda[best];
-  double top = b.log_likelihood[best];
-  if (best > 0 && best + 1 < points) {
-    const double h = b.lambda[1] - b.lambda[0], f0 = b.log_likelihood[best - 1], f1 = top, f2 = b.log_likelihood[best + 1];
-    const double den = f0 - 2 * f1 + f2;
-    if (den < 0) b.estimate += h * 0.5 * (f0 - f2) / den, top = ll(b.estimate);
-  }
-  b.cutoff = random::chi_squared_quantile(level, 1) / 2;
-  const double target = top - b.cutoff;
-  b.lower = b.upper = kNaN;
-  for (std::size_t i = best; i > 0; --i)
-    if (b.log_likelihood[i - 1] < target) {
-      const double t = (target - b.log_likelihood[i - 1]) / (b.log_likelihood[i] - b.log_likelihood[i - 1]);
-      b.lower = b.lambda[i - 1] + t * (b.lambda[i] - b.lambda[i - 1]);
-      break;
-    }
-  for (std::size_t i = best; i + 1 < points; ++i)
-    if (b.log_likelihood[i + 1] < target) {
-      const double t = (b.log_likelihood[i] - target) / (b.log_likelihood[i] - b.log_likelihood[i + 1]);
-      b.upper = b.lambda[i] + t * (b.lambda[i + 1] - b.lambda[i]);
-      break;
-    }
+  b.lambda.assign(c.lambda, c.lambda + c.count);
+  b.log_likelihood.assign(c.log_likelihood, c.log_likelihood + c.count);
+  b.estimate = c.estimate, b.lower = c.lower, b.upper = c.upper, b.cutoff = c.cutoff;
   return b;
 }
 
 RPlot plot_box_cox(const BoxCoxProfile& b) {
-  if (b.lambda.empty()) throw std::invalid_argument("plot_box_cox: empty profile");
-  auto plot = RPlot::create();
-  plot.lines(b.lambda, b.log_likelihood, kBlue, 2.5);
-  const double top = *std::ranges::max_element(b.log_likelihood);
-  plot.abline_h(top - b.cutoff, kGrey, 1.0).abline_v(b.estimate, kRed, 1.5);
-  if (std::isfinite(b.lower)) plot.abline_v(b.lower, kGrey, 1.0);
-  if (std::isfinite(b.upper)) plot.abline_v(b.upper, kGrey, 1.0);
-  const auto fmt = [](double v) { return std::isfinite(v) ? std::format("{:.2f}", v) : std::string("outside grid"); };
-  plot.title("Box–Cox profile").subtitle(std::format("maximum at λ = {:.2f}; interval [{}, {}]", b.estimate, fmt(b.lower), fmt(b.upper)))
-      .x_label("λ").y_label("Profile log-likelihood");
-  return plot;
+  return build_plot([&](datamunge_plot_PlotBuilder* p) {
+    return datamunge_stats_plot_box_cox(p, b.lambda.data(), b.lambda.size(), b.log_likelihood.data(),
+                                        b.log_likelihood.size(), b.estimate, b.lower, b.upper, b.cutoff);
+  });
 }
 
 SpreadLevel spread_level(const LM& fit) {
-  SpreadLevel s{};
   const auto& f = fit.fitted_values();
   const auto& r = fit.studentized_residuals();
-  for (std::size_t i = 0; i < f.size(); ++i)
-    if (f[i] > 0 && std::abs(r[i]) > 0 && std::isfinite(r[i]))
-      s.log_fitted.push_back(std::log(f[i])), s.log_abs_residual.push_back(std::log(std::abs(r[i])));
-  if (s.log_fitted.size() < 3) throw std::invalid_argument("spread_level: fewer than three usable cases");
-  const double mx = finite_mean(s.log_fitted), my = finite_mean(s.log_abs_residual);
-  double sxy = 0, sxx = 0;
-  for (std::size_t i = 0; i < s.log_fitted.size(); ++i)
-    sxy += (s.log_fitted[i] - mx) * (s.log_abs_residual[i] - my), sxx += (s.log_fitted[i] - mx) * (s.log_fitted[i] - mx);
-  s.slope = sxx > 0 ? sxy / sxx : 0.0;
-  s.intercept = my - s.slope * mx;
-  s.power = 1 - s.slope;
+  datamunge_stats_SpreadLevel c{};
+  base::check(datamunge_stats_spread_level(f.data(), r.data(), f.size(), &c));
+  const base::Handle<datamunge_stats_SpreadLevel, datamunge_stats_SpreadLevel_clear> guard(&c);
+  SpreadLevel s{};
+  s.log_fitted.assign(c.log_fitted, c.log_fitted + c.count);
+  s.log_abs_residual.assign(c.log_abs_residual, c.log_abs_residual + c.count);
+  s.intercept = c.intercept, s.slope = c.slope, s.power = c.power;
   return s;
 }
 
 RPlot plot_spread_level(const SpreadLevel& s) {
-  auto plot = RPlot::create();
-  plot.points(s.log_fitted, s.log_abs_residual, kPoint, 4.0).abline(s.intercept, s.slope, kRed, 2.0);
-  plot.title("Spread–level plot").subtitle(std::format("slope {:.3f}, suggested power transformation {:.2f}", s.slope, s.power))
-      .x_label("log fitted value").y_label("log |studentized residual|");
-  return plot;
+  return build_plot([&](datamunge_plot_PlotBuilder* p) {
+    return datamunge_stats_plot_spread_level(p, s.log_fitted.data(), s.log_fitted.size(), s.log_abs_residual.data(),
+                                             s.log_abs_residual.size(), s.intercept, s.slope, s.power);
+  });
 }
 
 RPlot plot_residual_acf(const std::vector<double>& residuals, std::size_t max_lag, double durbin_watson_p) {
-  const std::size_t n = residuals.size();
-  if (n < 3) throw std::invalid_argument("plot_residual_acf: need at least three residuals");
-  if (max_lag == 0) max_lag = std::min<std::size_t>(n - 1, static_cast<std::size_t>(10 * std::log10(static_cast<double>(n))));
-  max_lag = std::clamp<std::size_t>(max_lag, 1, n - 1);
-  const auto r = acf(residuals, max_lag);
-  std::vector<double> lag, val;
-  for (std::size_t k = 1; k <= max_lag; ++k) lag.push_back(static_cast<double>(k)), val.push_back(r[k]);
-  double num = 0, den = 0;
-  for (std::size_t t = 0; t < n; ++t) {
-    den += residuals[t] * residuals[t];
-    if (t) num += (residuals[t] - residuals[t - 1]) * (residuals[t] - residuals[t - 1]);
-  }
-  const double bound = 1.959963984540054 / std::sqrt(static_cast<double>(n));
-  auto plot = RPlot::create();
-  plot.segments(lag, std::vector<double>(lag.size(), 0.0), lag, val, kBlue, 3.0);
-  plot.abline_h(0.0, kGrey, 1.0).abline_h(bound, kRed, 1.0).abline_h(-bound, kRed, 1.0);
-  std::string sub = std::format("Durbin–Watson d = {:.3f}", den > 0 ? num / den : kNaN);
-  if (std::isfinite(durbin_watson_p)) sub += std::format(", p = {:.4f}", durbin_watson_p);
-  plot.title("Residual autocorrelation").subtitle(sub).x_label("Lag").y_label("ACF");
-  return plot;
+  return build_plot([&](datamunge_plot_PlotBuilder* p) {
+    return datamunge_stats_plot_residual_acf(p, residuals.data(), residuals.size(), max_lag, durbin_watson_p);
+  });
 }
 
 // ---------------------------------------------------------------- robust regression
@@ -912,95 +821,28 @@ RLayout plot_nls_profile(const NlsProfile& pr) {
 }
 
 RPlot plot_isotonic(const std::vector<double>& x, const std::vector<double>& y, const IsotonicModel& fit) {
-  if (x.size() != y.size() || x.empty()) throw std::invalid_argument("plot_isotonic: one response per predictor value");
-  auto plot = RPlot::create();
-  const auto [ylo, yhi] = std::ranges::minmax(y);
   const auto& blocks = fit.blocks();
-  for (std::size_t b = 0; b < blocks.size(); ++b)
-    if (blocks[b].observations > 1)
-      plot.polygon({blocks[b].first_x, blocks[b].last_x, blocks[b].last_x, blocks[b].first_x}, {ylo, ylo, yhi, yhi},
-                   b % 2 ? RGBA{37, 99, 235, 0.08} : RGBA{37, 99, 235, 0.16}, true);
-  plot.points(x, y, kInk, 4.0);
-  std::vector<double> sx, sy;
-  for (const auto& b : blocks) sx.push_back(b.first_x), sy.push_back(b.level);
-  if (blocks.back().last_x > sx.back()) sx.push_back(blocks.back().last_x), sy.push_back(blocks.back().level);
-  if (sx.size() >= 2) plot.steps(sx, sy, "isotonic fit", kRed, 2.5);
-  std::vector<double> x0, x1, yy;
-  for (const auto& b : blocks) x0.push_back(b.first_x), x1.push_back(b.last_x), yy.push_back(b.level);
-  plot.segments(x0, yy, x1, yy, kRed, 4.0);
-  std::size_t pooled = 0;
-  for (const auto& b : blocks) pooled += b.observations > 1;
-  plot.title("Isotonic regression").subtitle(std::format("{} blocks from {} points ({} pooled)", blocks.size(), x.size(), pooled))
-      .x_label("x").y_label("y");
-  return plot;
+  return build_plot([&](datamunge_plot_PlotBuilder* p) {
+    return datamunge_stats_plot_isotonic(p, x.data(), x.size(), y.data(), y.size(),
+                                         reinterpret_cast<const datamunge_stats_IsotonicBlock*>(blocks.data()),
+                                         blocks.size());
+  });
 }
 
 // ---------------------------------------------------------------- method comparison
 
 LineCoefficients passing_bablok_regression(const std::vector<double>& x, const std::vector<double>& y) {
-  if (x.size() != y.size()) throw std::invalid_argument("passing_bablok_regression: sizes differ");
-  std::vector<double> s;
-  std::size_t below = 0;
-  for (std::size_t i = 0; i < x.size(); ++i)
-    for (std::size_t j = i + 1; j < x.size(); ++j) {
-      const double dx = x[j] - x[i], dy = y[j] - y[i];
-      if (dx == 0) {
-        if (dy != 0) s.push_back(dy > 0 ? INFINITY : -INFINITY), below += dy < 0;
-        continue;
-      }
-      const double v = dy / dx;
-      if (v == -1) continue;
-      s.push_back(v);
-      below += v < -1;
-    }
-  if (std::ranges::none_of(s, [](double v) { return std::isfinite(v); }))
-    throw std::invalid_argument("passing_bablok_regression: no pair with distinct x");
-  std::ranges::sort(s);
-  const std::size_t n = s.size();
-  double slope;
-  if (n % 2) {
-    slope = s[std::min(n - 1, (n - 1) / 2 + below)];
-  } else {
-    const std::size_t a = std::min(n - 1, n / 2 - 1 + below), b = std::min(n - 1, n / 2 + below);
-    slope = (s[a] + s[b]) / 2;
-  }
-  std::vector<double> r;
-  for (std::size_t i = 0; i < x.size(); ++i) r.push_back(y[i] - slope * x[i]);
-  std::ranges::sort(r);
-  const std::size_t m = r.size();
-  return {m % 2 ? r[m / 2] : (r[m / 2 - 1] + r[m / 2]) / 2, slope};
+  datamunge_stats_LineCoefficients out{};
+  base::check(datamunge_stats_passing_bablok_regression(x.data(), x.size(), y.data(), y.size(), &out));
+  return {out.intercept, out.slope};
 }
 
 RPlot plot_line_fits(const std::vector<double>& x, const std::vector<double>& y, const std::string& x_label,
                      const std::string& y_label, double variance_ratio) {
-  if (x.size() != y.size() || x.size() < 3) throw std::invalid_argument("plot_line_fits: need three or more pairs");
-  const double mx = finite_mean(x), my = finite_mean(y);
-  double sxy = 0, sxx = 0;
-  for (std::size_t i = 0; i < x.size(); ++i) sxy += (x[i] - mx) * (y[i] - my), sxx += (x[i] - mx) * (x[i] - mx);
-  const LineCoefficients ols{my - sxy / sxx * mx, sxy / sxx};
-  const auto dem = deming_regression(x, y, variance_ratio);
-  const auto pb = passing_bablok_regression(x, y);
-  const auto ts = theil_sen_regression(x, y);
-  const auto [xl, xh] = std::ranges::minmax(x);
-  const auto [yl, yh] = std::ranges::minmax(y);
-  const double lo = std::min(xl, yl), hi = std::max(xh, yh);
-  auto plot = RPlot::create();
-  plot.points(x, y, RGBA{107, 114, 128, 0.7}, 4.0);
-  plot.lines({lo, hi}, {lo, hi}, RGBA{17, 24, 39, 0.5}, 1.0);
-  std::vector<std::string> labels{"identity"};
-  std::vector<RGBA> colors{RGBA{17, 24, 39, 0.5}};
-  const auto add = [&](const std::string& name, const LineCoefficients& l, std::size_t k) {
-    const RGBA c = graphics::class_color(k);
-    plot.lines({lo, hi}, {l.intercept + l.slope * lo, l.intercept + l.slope * hi}, c, 2.0);
-    labels.push_back(std::format("{}: {} + {}x", name, graphics::format_value(l.intercept, 3), graphics::format_value(l.slope, 3)));
-    colors.push_back(c);
-  };
-  add("OLS", ols, 0);
-  if (dem.coefficients) add("Deming", *dem.coefficients, 1);
-  add("Passing–Bablok", pb, 2);
-  add("Theil–Sen", ts, 3);
-  plot.legend(labels, colors).title("Method comparison").x_label(x_label).y_label(y_label);
-  return plot;
+  return build_plot([&](datamunge_plot_PlotBuilder* p) {
+    return datamunge_stats_plot_line_fits(p, x.data(), x.size(), y.data(), y.size(), base::text(x_label),
+                                          base::text(y_label), variance_ratio);
+  });
 }
 
 RLayout plot_anova_decomposition(const LM& fit, const dstruct::DataFrame& data, const std::string& factor, double level) {
@@ -1098,66 +940,14 @@ RPlot plot_response_surface(const QuadraticSurface& s, const linalg::DenseMatrix
 
 FactorialEffects factorial_effects(const linalg::DenseMatrix<double>& runs, const std::vector<double>& y,
                                    std::vector<std::string> names, std::size_t max_order) {
-  const std::size_t n = runs.rows(), k = runs.cols();
-  if (n != y.size() || n < 2 || k == 0 || k > 20) throw std::invalid_argument("factorial_effects: design shape");
-  for (std::size_t r = 0; r < n; ++r)
-    for (std::size_t c = 0; c < k; ++c)
-      if (runs(r, c) != 1 && runs(r, c) != -1) throw std::invalid_argument("factorial_effects: entries must be ±1");
-  if (names.size() != k) {
-    names.clear();
-    for (std::size_t c = 0; c < k; ++c) names.push_back(std::string(1, static_cast<char>('A' + c)));
-  }
-  const bool single = std::ranges::all_of(names, [](const auto& s) { return s.size() == 1; });
-  if (max_order == 0) max_order = k;
+  const graphics::detail::TextArray n(names);
+  datamunge_stats_FactorialEffects c{};
+  base::check(datamunge_stats_factorial_effects(cview(runs), y.data(), y.size(), n.data(), n.size(), max_order, &c));
+  const base::Handle<datamunge_stats_FactorialEffects, datamunge_stats_FactorialEffects_clear> guard(&c);
   FactorialEffects e{};
-  // Visit masks by order, then Yates order, so each alias set keeps its lowest-order member.
-  std::vector<std::size_t> masks;
-  for (std::size_t mask = 1; mask < (std::size_t{1} << k); ++mask)
-    if (static_cast<std::size_t>(std::popcount(mask)) <= max_order) masks.push_back(mask);
-  std::ranges::stable_sort(masks, [](std::size_t a, std::size_t b) { return std::popcount(a) < std::popcount(b); });
-  std::vector<std::vector<double>> seen;
-  std::vector<std::pair<std::size_t, std::pair<std::string, double>>> kept;
-  for (const std::size_t mask : masks) {
-    std::vector<double> col(n, 1.0);
-    for (std::size_t r = 0; r < n; ++r)
-      for (std::size_t c = 0; c < k; ++c)
-        if (mask >> c & 1) col[r] *= runs(r, c);
-    const auto neg = [&] {
-      auto v = col;
-      for (double& x : v) x = -x;
-      return v;
-    }();
-    if (std::ranges::any_of(seen, [&](const auto& v) { return v == col || v == neg; })) continue;
-    seen.push_back(col);
-    double plus = 0, minus = 0;
-    std::size_t np = 0, nm = 0;
-    for (std::size_t r = 0; r < n; ++r) {
-      (col[r] > 0 ? plus : minus) += y[r];
-      (col[r] > 0 ? np : nm) += 1;
-    }
-    if (!np || !nm) continue;
-    std::string label;
-    for (std::size_t c = 0; c < k; ++c)
-      if (mask >> c & 1) label += (label.empty() || single ? "" : ":") + names[c];
-    kept.push_back({mask, {label, plus / np - minus / nm}});
-  }
-  std::ranges::sort(kept, {}, &decltype(kept)::value_type::first);
-  for (const auto& [mask, le] : kept) e.labels.push_back(le.first), e.effects.push_back(le.second);
-  const auto median = [](std::vector<double> v) {
-    std::ranges::sort(v);
-    const std::size_t m = v.size();
-    return m == 0 ? 0.0 : m % 2 ? v[m / 2] : (v[m / 2 - 1] + v[m / 2]) / 2;
-  };
-  std::vector<double> abs;
-  for (double v : e.effects) abs.push_back(std::abs(v));
-  const double s0 = 1.5 * median(abs);
-  std::vector<double> trimmed;
-  for (double v : abs)
-    if (v < 2.5 * s0) trimmed.push_back(v);
-  e.pse = 1.5 * median(trimmed);
-  const double m = static_cast<double>(e.effects.size()), d = m / 3;
-  e.margin = random::student_t_quantile(0.975, d) * e.pse;
-  e.simultaneous_margin = random::student_t_quantile((1 + std::pow(0.95, 1 / m)) / 2, d) * e.pse;
+  e.labels.assign(c.labels, c.labels + c.count);
+  e.effects.assign(c.effects, c.effects + c.count);
+  e.pse = c.pse, e.margin = c.margin, e.simultaneous_margin = c.simultaneous_margin;
   return e;
 }
 
@@ -1244,9 +1034,10 @@ RLayout plot_factorial(const linalg::DenseMatrix<double>& runs, const std::vecto
 }
 
 double scaled_prediction_variance(const linalg::DenseMatrix<double>& runs, DesignModel model, const std::vector<double>& point) {
-  if (point.size() != runs.cols()) throw std::invalid_argument("scaled_prediction_variance: one coordinate per factor");
-  const auto inv = design_information_inverse(runs, model);
-  return static_cast<double>(runs.rows()) * quad(inv, expand(point, model));
+  double out = 0;
+  base::check(datamunge_stats_scaled_prediction_variance(cview(runs), static_cast<datamunge_stats_DesignModel>(model),
+                                                         point.data(), point.size(), &out));
+  return out;
 }
 
 RLayout plot_design_variance(const std::vector<NamedDesign>& designs, DesignModel model, double radius) {

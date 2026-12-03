@@ -12,6 +12,7 @@
 /// solver for the moderate sizes used in statistics (up to a few hundred columns).
 
 #include <datamunge/linalg/dense_matrix.hpp>
+#include <datamunge/linalg/decompositions_detail.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -54,6 +55,10 @@ struct SVDDecomposition {
     /// @param rcond  Relative cut-off; a negative value selects default_rcond().
     /// @return The rank (0 for a zero matrix).
     [[nodiscard]] std::size_t rank(T rcond = T{-1}) const {
+        if constexpr (decomp_detail::has_c<T>) {
+            using K = decomp_detail::C<T>;
+            return K::svd_rank(s.data(), s.size(), U.rows(), V.rows(), rcond);
+        }
         if (s.empty() || s[0] == T{}) return 0;
         const T cut = (rcond < T{} ? default_rcond() : rcond) * s[0];
         return static_cast<std::size_t>(std::count_if(s.begin(), s.end(), [&](T v) { return v > cut; }));
@@ -66,6 +71,10 @@ struct SVDDecomposition {
     /// @brief The 2-norm condition number \f$\kappa_2(A) = s_1/s_k\f$.
     /// @return The ratio of the extreme singular values; infinity when the smallest is zero.
     [[nodiscard]] T condition_number() const {
+        if constexpr (decomp_detail::has_c<T>) {
+            using K = decomp_detail::C<T>;
+            return K::svd_condition_number(s.data(), s.size());
+        }
         if (s.empty()) return T{};
         if (s.back() == T{}) return std::numeric_limits<T>::infinity();
         return s.front() / s.back();
@@ -82,6 +91,12 @@ struct SVDDecomposition {
     /// @return The solution of length n.
     /// @throws std::invalid_argument  If `b.size() != m`.
     [[nodiscard]] std::vector<T> solve(const std::vector<T>& b, T rcond = T{-1}) const {
+        if constexpr (decomp_detail::has_c<T>) {
+            using K = decomp_detail::C<T>;
+            std::vector<T> x(V.rows());
+            base::check(K::svd_solve(decomp_detail::cview(U), s.data(), decomp_detail::cview(V), rcond, decomp_detail::cview(b), decomp_detail::view(x)));
+            return x;
+        }
         if (b.size() != U.rows()) throw std::invalid_argument("SVDDecomposition::solve: b.size() != rows");
         const std::size_t r = rank(rcond);
         std::vector<T>    x(V.rows(), T{});
@@ -98,6 +113,12 @@ struct SVDDecomposition {
     /// @param rcond  Relative cut-off; a negative value selects default_rcond().
     /// @return The n x m pseudo-inverse.
     [[nodiscard]] DenseMatrix<T> pseudo_inverse(T rcond = T{-1}) const {
+        if constexpr (decomp_detail::has_c<T>) {
+            using K = decomp_detail::C<T>;
+            DenseMatrix<T> P(V.rows(), U.rows());
+            base::check(K::svd_pseudo_inverse(decomp_detail::cview(U), s.data(), decomp_detail::cview(V), rcond, decomp_detail::view(P)));
+            return P;
+        }
         const std::size_t r = rank(rcond);
         DenseMatrix<T>    P(V.rows(), U.rows(), T{});
         for (std::size_t j = 0; j < r; ++j)
@@ -117,6 +138,12 @@ struct SVDDecomposition {
     /// @param k  Number of singular triplets to keep (clamped to the number available).
     /// @return The m x n matrix \f$A_k\f$.
     [[nodiscard]] DenseMatrix<T> reconstruct(std::size_t k) const {
+        if constexpr (decomp_detail::has_c<T>) {
+            using K = decomp_detail::C<T>;
+            DenseMatrix<T> A(U.rows(), V.rows());
+            base::check(K::svd_reconstruct(decomp_detail::cview(U), s.data(), decomp_detail::cview(V), k, decomp_detail::view(A)));
+            return A;
+        }
         k = std::min(k, s.size());
         DenseMatrix<T> A(U.rows(), V.rows(), T{});
         for (std::size_t j = 0; j < k; ++j)
@@ -165,6 +192,20 @@ struct SVDDecomposition {
 /// @see SVDDecomposition, jacobi_eigen(), qr()
 template <typename T>
 SVDDecomposition<T> svd(const DenseMatrix<T>& A, T tol = T{}, std::size_t max_sweeps = 60) {
+    if constexpr (decomp_detail::has_c<T>) {
+        using K = decomp_detail::C<T>;
+        const std::size_t k = std::min(A.rows(), A.cols());
+        SVDDecomposition<T> f;
+        f.U = DenseMatrix<T>(A.rows(), k);
+        f.s.resize(k);
+        f.V = DenseMatrix<T>(A.cols(), k);
+        datamunge_linalg_SVDInfo info{};
+        base::check(K::svd(decomp_detail::cview(A), tol, max_sweeps, decomp_detail::view(f.U), f.s.data(), decomp_detail::view(f.V), &info));
+        f.sweeps    = info.sweeps;
+        f.rotations = info.rotations;
+        f.converged = info.converged != 0;
+        return f;
+    }
     if (A.rows() < A.cols()) {
         auto f = svd(A.transpose(), tol, max_sweeps);
         std::swap(f.U, f.V);

@@ -38,6 +38,39 @@ resulting weighted distribution (multinomial resampling, done unconditionally
 every step -- simpler than the adaptive "resample only when the effective sample
 size drops" scheme real-time systems often use, at the cost of extra Monte Carlo
 noise from resampling more often than strictly necessary).
+\item \verb{$particles()} -> \verb{list of numeric vector}
+
+The current particles (after the last resampling, or the initial draw).
+\itemize{
+\item Returns: One state vector per particle.
+}
+\item \verb{$weights()} -> \verb{numeric vector}
+
+The current normalized weights (uniform after resampling).
+\itemize{
+\item Returns: One weight per particle.
+}
+\item \verb{$weighted_particles()} -> \verb{list of numeric vector}
+
+The particles of the last update() as they were weighted, before resampling. Empty
+before the first update().
+\itemize{
+\item Returns: One state vector per particle.
+}
+\item \verb{$weighted_weights()} -> \verb{numeric vector}
+
+The normalized weights of the last update() before resampling. Empty before the
+first update().
+\itemize{
+\item Returns: One weight per particle, summing to 1.
+}
+\item \verb{$effective_sample_size()} -> \code{numeric}
+
+Effective sample size 1 / Σ wᵢ² of the last update's weights (the particle count
+before the first update).
+\itemize{
+\item Returns: A value between 1 and the particle count.
+}
 \item \verb{$state()} -> \verb{numeric vector}
 \item \verb{$covariance()} -> \verb{list of numeric vector}
 \item \verb{$filter(measurements)} -> \verb{list of KalmanState}

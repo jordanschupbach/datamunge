@@ -33,7 +33,7 @@ public class ImportanceSampling extends NativeObject {
     @SuppressWarnings("this-escape")
     public ImportanceSampling() {
         super(RAW);
-        Rosetta.construct(this, ImportanceSampling.class, false, 440);
+        Rosetta.construct(this, ImportanceSampling.class, false, 745);
     }
 
     /**
@@ -46,7 +46,7 @@ public class ImportanceSampling extends NativeObject {
     @SuppressWarnings("this-escape")
     public ImportanceSampling(ImportanceSamplingOptions options) {
         super(RAW);
-        Rosetta.construct(this, ImportanceSampling.class, false, 440, options);
+        Rosetta.construct(this, ImportanceSampling.class, false, 745, options);
     }
 
     /**
@@ -64,7 +64,7 @@ public class ImportanceSampling extends NativeObject {
      * @return the result
      */
     public ImportanceSamplingResult sample(ArbitraryFunction logTarget, double[] proposalMean, List<double[]> proposalCovariance) {
-        return Rosetta.asObject(Rosetta.call(438, this, logTarget, proposalMean, proposalCovariance), ImportanceSamplingResult.class);
+        return Rosetta.asObject(Rosetta.call(743, this, logTarget, proposalMean, proposalCovariance), ImportanceSamplingResult.class);
     }
 
     /**
@@ -75,6 +75,6 @@ public class ImportanceSampling extends NativeObject {
      * @return The stored options.
      */
     public ImportanceSamplingOptions options() {
-        return Rosetta.asObject(Rosetta.call(439, this), ImportanceSamplingOptions.class);
+        return Rosetta.asObject(Rosetta.call(744, this), ImportanceSamplingOptions.class);
     }
 }

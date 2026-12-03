@@ -24,6 +24,8 @@ classdef KernelRegression < datamunge.NativeObject
   %     plot_predicted_vs_actual  C++ datamunge::KernelRegression::plot_predicted_vs_actual.
   %     plot_residuals_vs_fitted  C++ datamunge::KernelRegression::plot_residuals_vs_fitted.
   %     plot_cv_curve  C++ datamunge::KernelRegression::plot_cv_curve.
+  %     plot_residuals  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  %     plot_diagnostics  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
   %
   %   C++: class datamunge::KernelRegression
   methods
@@ -49,7 +51,7 @@ classdef KernelRegression < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2711, false, varargin{:});
+      __datamunge__(-2, obj, 3149, false, varargin{:});
     end
     function r = predictor_names (obj)
       % predictor_names  C++ datamunge::KernelRegression::predictor_names.
@@ -60,7 +62,7 @@ classdef KernelRegression < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::KernelRegression::predictor_names() const
-      r = __datamunge__(2695, obj);
+      r = __datamunge__(3131, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::KernelRegression::observations.
@@ -71,7 +73,7 @@ classdef KernelRegression < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::KernelRegression::observations() const
-      r = __datamunge__(2696, obj);
+      r = __datamunge__(3132, obj);
     end
     function r = bandwidth (obj)
       % bandwidth  The bandwidth actually used -- either the caller-supplied value or the cross-validation-selected one.
@@ -82,7 +84,7 @@ classdef KernelRegression < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::KernelRegression::bandwidth() const
-      r = __datamunge__(2697, obj);
+      r = __datamunge__(3133, obj);
     end
     function r = bandwidth_was_selected (obj)
       % bandwidth_was_selected  C++ datamunge::KernelRegression::bandwidth_was_selected.
@@ -93,7 +95,7 @@ classdef KernelRegression < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::KernelRegression::bandwidth_was_selected() const
-      r = __datamunge__(2698, obj);
+      r = __datamunge__(3134, obj);
     end
     function r = bandwidth_grid (obj)
       % bandwidth_grid  C++ datamunge::KernelRegression::bandwidth_grid.
@@ -104,7 +106,7 @@ classdef KernelRegression < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::KernelRegression::bandwidth_grid() const
-      r = __datamunge__(2699, obj);
+      r = __datamunge__(3135, obj);
     end
     function r = cv_mean_squared_error (obj)
       % cv_mean_squared_error  C++ datamunge::KernelRegression::cv_mean_squared_error.
@@ -115,7 +117,7 @@ classdef KernelRegression < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::KernelRegression::cv_mean_squared_error() const
-      r = __datamunge__(2700, obj);
+      r = __datamunge__(3136, obj);
     end
     function r = fitted_values (obj)
       % fitted_values  C++ datamunge::KernelRegression::fitted_values.
@@ -126,7 +128,7 @@ classdef KernelRegression < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::KernelRegression::fitted_values() const
-      r = __datamunge__(2701, obj);
+      r = __datamunge__(3137, obj);
     end
     function r = r_squared (obj)
       % r_squared  C++ datamunge::KernelRegression::r_squared.
@@ -137,7 +139,7 @@ classdef KernelRegression < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::KernelRegression::r_squared() const
-      r = __datamunge__(2702, obj);
+      r = __datamunge__(3138, obj);
     end
     function r = rmse (obj)
       % rmse  C++ datamunge::KernelRegression::rmse.
@@ -148,7 +150,7 @@ classdef KernelRegression < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::KernelRegression::rmse() const
-      r = __datamunge__(2703, obj);
+      r = __datamunge__(3139, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::KernelRegression::summary.
@@ -159,7 +161,7 @@ classdef KernelRegression < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::KernelRegression::summary() const
-      r = __datamunge__(2704, obj);
+      r = __datamunge__(3140, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::KernelRegression::print_summary.
@@ -167,7 +169,7 @@ classdef KernelRegression < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::KernelRegression::print_summary() const
-      __datamunge__(2705, obj);
+      __datamunge__(3141, obj);
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::KernelRegression::predict.
@@ -181,7 +183,7 @@ classdef KernelRegression < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::KernelRegression::predict(const DataFrame & newdata) const
-      r = __datamunge__(2706, obj, newdata);
+      r = __datamunge__(3142, obj, newdata);
     end
     function r = plot_fit (obj, varargin)
       % plot_fit  Scatter of `data` plus the fitted kernel-regression curve; only valid for a single-predictor model.
@@ -197,7 +199,7 @@ classdef KernelRegression < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::KernelRegression::plot_fit(const DataFrame & data, std::size_t grid_resolution = 200) const
-      r = __datamunge__(2707, obj, varargin{:});
+      r = __datamunge__(3143, obj, varargin{:});
     end
     function r = plot_predicted_vs_actual (obj)
       % plot_predicted_vs_actual  C++ datamunge::KernelRegression::plot_predicted_vs_actual.
@@ -208,7 +210,7 @@ classdef KernelRegression < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::KernelRegression::plot_predicted_vs_actual() const
-      r = __datamunge__(2708, obj);
+      r = __datamunge__(3144, obj);
     end
     function r = plot_residuals_vs_fitted (obj)
       % plot_residuals_vs_fitted  C++ datamunge::KernelRegression::plot_residuals_vs_fitted.
@@ -219,7 +221,7 @@ classdef KernelRegression < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::KernelRegression::plot_residuals_vs_fitted() const
-      r = __datamunge__(2709, obj);
+      r = __datamunge__(3145, obj);
     end
     function r = plot_cv_curve (obj)
       % plot_cv_curve  C++ datamunge::KernelRegression::plot_cv_curve.
@@ -230,7 +232,29 @@ classdef KernelRegression < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::KernelRegression::plot_cv_curve() const
-      r = __datamunge__(2710, obj);
+      r = __datamunge__(3146, obj);
+    end
+    function r = plot_residuals (obj)
+      % plot_residuals  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+      %
+      %   r = obj.plot_residuals ()
+      %
+      %   Output:
+      %     r  datamunge.RPlot: The plot.
+      %
+      %   C++: datamunge::graphics::RPlot datamunge::KernelRegression::plot_residuals() const
+      r = __datamunge__(3147, obj);
+    end
+    function r = plot_diagnostics (obj)
+      % plot_diagnostics  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+      %
+      %   r = obj.plot_diagnostics ()
+      %
+      %   Output:
+      %     r  datamunge.RLayout: The layout of the standard figures.
+      %
+      %   C++: datamunge::graphics::RLayout datamunge::KernelRegression::plot_diagnostics() const
+      r = __datamunge__(3148, obj);
     end
   end
 end

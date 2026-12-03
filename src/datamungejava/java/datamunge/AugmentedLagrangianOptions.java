@@ -36,7 +36,7 @@ public class AugmentedLagrangianOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public AugmentedLagrangianOptions() {
         super(RAW);
-        Rosetta.construct(this, AugmentedLagrangianOptions.class, false, 1297);
+        Rosetta.construct(this, AugmentedLagrangianOptions.class, false, 1605);
     }
 
     /**
@@ -45,7 +45,7 @@ public class AugmentedLagrangianOptions extends NativeObject {
      * @return the value of the C++ field {@code step_size}
      */
     public double getStepSize() {
-        return Rosetta.asDouble(Rosetta.call(1287, this));
+        return Rosetta.asDouble(Rosetta.call(1595, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class AugmentedLagrangianOptions extends NativeObject {
      * @param value the new value
      */
     public void setStepSize(double value) {
-        Rosetta.call(1288, this, value);
+        Rosetta.call(1596, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class AugmentedLagrangianOptions extends NativeObject {
      * @return the value of the C++ field {@code initial_penalty}
      */
     public double getInitialPenalty() {
-        return Rosetta.asDouble(Rosetta.call(1289, this));
+        return Rosetta.asDouble(Rosetta.call(1597, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class AugmentedLagrangianOptions extends NativeObject {
      * @param value the new value
      */
     public void setInitialPenalty(double value) {
-        Rosetta.call(1290, this, value);
+        Rosetta.call(1598, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class AugmentedLagrangianOptions extends NativeObject {
      * @return the value of the C++ field {@code max_outer_iterations}
      */
     public long getMaxOuterIterations() {
-        return Rosetta.asLong(Rosetta.call(1291, this));
+        return Rosetta.asLong(Rosetta.call(1599, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class AugmentedLagrangianOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxOuterIterations(long value) {
-        Rosetta.call(1292, this, value);
+        Rosetta.call(1600, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class AugmentedLagrangianOptions extends NativeObject {
      * @return the value of the C++ field {@code inner_iterations}
      */
     public long getInnerIterations() {
-        return Rosetta.asLong(Rosetta.call(1293, this));
+        return Rosetta.asLong(Rosetta.call(1601, this));
     }
 
     /**
@@ -108,7 +108,7 @@ public class AugmentedLagrangianOptions extends NativeObject {
      * @param value the new value
      */
     public void setInnerIterations(long value) {
-        Rosetta.call(1294, this, value);
+        Rosetta.call(1602, this, value);
     }
 
     /**
@@ -117,7 +117,7 @@ public class AugmentedLagrangianOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1295, this));
+        return Rosetta.asDouble(Rosetta.call(1603, this));
     }
 
     /**
@@ -126,6 +126,6 @@ public class AugmentedLagrangianOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1296, this, value);
+        Rosetta.call(1604, this, value);
     }
 }

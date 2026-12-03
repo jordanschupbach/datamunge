@@ -1,10 +1,9 @@
 /// @file pairwise_test.cpp
-/// @brief Pairwise t-tests over every pair of groups, with p-value adjustment.
-#include <algorithm>
-#include <cmath>
-#include <datamunge/stats/detail/test_common.hpp>
+/// @brief C++ wrappers over the C pairwise t tests (datamunge/stats/pairwise_test.h); grouping
+///        by label and the result DataFrame stay here.
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/stats/pairwise_test.h>
 #include <datamunge/stats/pairwise_test.hpp>
-#include <datamunge/stats/t_test.hpp>
 #include <map>
 #include <stdexcept>
 
@@ -19,62 +18,30 @@ namespace {
 /// @param alternative Tail for group1 - group2.
 /// @return The result frame documented on pairwise_t_test().
 /// @throws std::invalid_argument As pairwise_t_test().
-dstruct::DataFrame pairwise_t_test_groups(std::map<std::string, std::vector<double>> by, PAdjustMethod method,
-                                          bool pool_sd, Alternative alternative) {
-  detail::check_alternative(alternative);
-  if (by.size() < 2) throw std::invalid_argument("pairwise_t_test: need at least two groups");
-  std::size_t total = 0;
+dstruct::DataFrame pairwise_t_test_groups(const std::map<std::string, std::vector<double>>& by,
+                                          PAdjustMethod method, bool pool_sd, Alternative alternative) {
+  std::vector<std::string>   names;
+  std::vector<const double*> samples;
+  std::vector<std::size_t>   sizes;
   for (const auto& [name, sample] : by) {
-    detail::check_sample(sample);
-    total += sample.size();
-  }
-
-  std::vector<std::string>         names;
-  std::vector<std::vector<double>> samples;
-  for (auto& [name, sample] : by) {
     names.push_back(name);
-    samples.push_back(std::move(sample));
+    samples.push_back(sample.data());
+    sizes.push_back(sample.size());
   }
-  const std::size_t k = samples.size();
-
-  // Group means, plus the pooled within-group variance over all k groups when pooling.
-  std::vector<long double> means(k);
-  long double              within_ss = 0;
-  for (std::size_t g = 0; g < k; ++g) {
-    for (double v : samples[g]) means[g] += static_cast<long double>(v) / samples[g].size();
-    for (double v : samples[g]) within_ss += (v - means[g]) * (v - means[g]);
-  }
-  const double pooled_df  = static_cast<double>(total) - static_cast<double>(k);
-  double       pooled_var = 0;
-  if (pool_sd) {
-    if (!(pooled_df > 0)) throw std::invalid_argument("pairwise_t_test: no residual degrees of freedom");
-    pooled_var = static_cast<double>(within_ss / pooled_df);
-    if (!(pooled_var > 0) || !std::isfinite(pooled_var))
-      throw std::invalid_argument("pairwise_t_test: pooled variance must be positive and finite");
-  }
-
-  std::vector<std::string> group1, group2;
-  std::vector<double>      estimate, statistic, df, p_value;
+  const std::size_t k    = samples.size();
+  const std::size_t rows = k < 2 ? 0 : k * (k - 1) / 2;
+  std::vector<double> estimate(rows), statistic(rows), df(rows), p_value(rows), adjusted(rows);
+  const datamunge_stats_PairwiseTTestColumns columns{estimate.data(), statistic.data(), df.data(), p_value.data(),
+                                                     adjusted.data()};
+  base::check(datamunge_stats_pairwise_t_test_groups(samples.data(), sizes.data(), k,
+                                                     static_cast<datamunge_stats_PAdjustMethod>(method), pool_sd,
+                                                     static_cast<datamunge_stats_Alternative>(alternative), &columns));
   // R's order and sign: for levels a < b < c the rows are b-a, c-a, c-b.
+  std::vector<std::string> group1, group2;
   for (std::size_t i = 0; i < k; ++i)
     for (std::size_t j = i + 1; j < k; ++j) {
       group1.push_back(names[j]);
       group2.push_back(names[i]);
-      if (pool_sd) {
-        const double diff = static_cast<double>(means[j] - means[i]);
-        const double se   = std::sqrt(pooled_var * (1.0 / samples[i].size() + 1.0 / samples[j].size()));
-        const double t    = diff / se;
-        estimate.push_back(diff);
-        statistic.push_back(t);
-        df.push_back(pooled_df);
-        p_value.push_back(detail::student_test_p(t, pooled_df, alternative));
-      } else {
-        const auto r = t_test_two_sample(samples[j], samples[i], false, alternative);
-        estimate.push_back(r.estimate1 - r.estimate2);
-        statistic.push_back(r.statistic);
-        df.push_back(r.parameter1);
-        p_value.push_back(r.p_value);
-      }
     }
 
   dstruct::DataFrame out;
@@ -83,7 +50,6 @@ dstruct::DataFrame pairwise_t_test_groups(std::map<std::string, std::vector<doub
   out.add_column("estimate", estimate);
   out.add_column("statistic", statistic);
   out.add_column("df", df);
-  const auto adjusted = p_adjust(p_value, method);
   out.add_column("p_value", p_value);
   out.add_column("p_adjusted", adjusted);
   return out;
@@ -102,7 +68,7 @@ dstruct::DataFrame pairwise_t_test(
   // std::map orders the levels lexicographically, like R's factor().
   std::map<std::string, std::vector<double>> by;
   for (std::size_t i = 0; i < values.size(); ++i) by[groups[i]].push_back(values[i]);
-  return pairwise_t_test_groups(std::move(by), method, pool_sd, alternative);
+  return pairwise_t_test_groups(by, method, pool_sd, alternative);
 }
 
 dstruct::DataFrame pairwise_t_test(

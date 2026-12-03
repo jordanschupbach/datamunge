@@ -3,6 +3,7 @@
 /// @brief Checked directed all-pairs paths with actual potential and lazy-heap histories.
 #include <cstddef>
 #include <datamunge/algorithms/mst_result.hpp>
+#include <datamunge/algorithms/johnson.h>
 #include <vector>
 namespace datamunge::algorithms {
 /// @brief Legacy aggregate of owned all-pairs distances and global negative-cycle status.

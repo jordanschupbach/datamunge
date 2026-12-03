@@ -25,25 +25,25 @@ classdef MAPOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 447, false, varargin{:});
+      __datamunge__(-2, obj, 752, false, varargin{:});
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(441, obj);
+      v = __datamunge__(746, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(442, obj, v);
+      __datamunge__(747, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(443, obj);
+      v = __datamunge__(748, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(444, obj, v);
+      __datamunge__(749, obj, v);
     end
     function v = get.history_size (obj)
-      v = __datamunge__(445, obj);
+      v = __datamunge__(750, obj);
     end
     function set.history_size (obj, v)
-      __datamunge__(446, obj, v);
+      __datamunge__(751, obj, v);
     end
   end
 end

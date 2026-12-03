@@ -27,7 +27,7 @@ public class LabelMap extends NativeObject {
     @SuppressWarnings("this-escape")
     public LabelMap() {
         super(RAW);
-        Rosetta.construct(this, LabelMap.class, false, 591);
+        Rosetta.construct(this, LabelMap.class, false, 861);
     }
 
     /**
@@ -36,7 +36,7 @@ public class LabelMap extends NativeObject {
      * @return the value of the C++ field {@code labels}
      */
     public int[] getLabels() {
-        return Rosetta.asInts(Rosetta.call(583, this));
+        return Rosetta.asInts(Rosetta.call(853, this));
     }
 
     /**
@@ -45,7 +45,7 @@ public class LabelMap extends NativeObject {
      * @param value the new value
      */
     public void setLabels(int[] value) {
-        Rosetta.call(584, this, value);
+        Rosetta.call(854, this, value);
     }
 
     /**
@@ -54,7 +54,7 @@ public class LabelMap extends NativeObject {
      * @return the value of the C++ field {@code width}
      */
     public int getWidth() {
-        return Rosetta.asInt(Rosetta.call(585, this));
+        return Rosetta.asInt(Rosetta.call(855, this));
     }
 
     /**
@@ -63,7 +63,7 @@ public class LabelMap extends NativeObject {
      * @param value the new value
      */
     public void setWidth(int value) {
-        Rosetta.call(586, this, value);
+        Rosetta.call(856, this, value);
     }
 
     /**
@@ -72,7 +72,7 @@ public class LabelMap extends NativeObject {
      * @return the value of the C++ field {@code height}
      */
     public int getHeight() {
-        return Rosetta.asInt(Rosetta.call(587, this));
+        return Rosetta.asInt(Rosetta.call(857, this));
     }
 
     /**
@@ -81,7 +81,7 @@ public class LabelMap extends NativeObject {
      * @param value the new value
      */
     public void setHeight(int value) {
-        Rosetta.call(588, this, value);
+        Rosetta.call(858, this, value);
     }
 
     /**
@@ -90,7 +90,7 @@ public class LabelMap extends NativeObject {
      * @return the value of the C++ field {@code count}
      */
     public int getCount() {
-        return Rosetta.asInt(Rosetta.call(589, this));
+        return Rosetta.asInt(Rosetta.call(859, this));
     }
 
     /**
@@ -99,6 +99,6 @@ public class LabelMap extends NativeObject {
      * @param value the new value
      */
     public void setCount(int value) {
-        Rosetta.call(590, this, value);
+        Rosetta.call(860, this, value);
     }
 }

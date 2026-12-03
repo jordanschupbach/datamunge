@@ -1,111 +1,107 @@
 /// @file zobrist_hashing.cpp
-/// @brief Categorical DataFrame adapters and Zobrist update/collision diagnostics.
+/// @brief C++ wrappers over the C Zobrist API (datamunge/algorithms/zobrist_hashing.h);
+///        DataFrame assembly stays here.
+#include <datamunge/algorithms/zobrist_hashing.h>
 #include <datamunge/algorithms/zobrist_hashing.hpp>
+#include <datamunge/base/bridge.hpp>
 
-#include <algorithm>
-#include <cmath>
-#include <iomanip>
-#include <limits>
-#include <set>
-#include <sstream>
-#include <unordered_map>
+#include <string>
 
 namespace datamunge::algorithms {
-/// @brief Private rendering helpers for exact 64-bit diagnostics.
 namespace {
-/// @brief Format a hash without losing integer precision in a numeric column.
-/// @param value Unsigned hash.
-/// @return Sixteen hexadecimal digits with a 0x prefix.
+/// @brief Borrowed C view of a nested-vector key table (row pointers and sizes owned here).
+struct TableView {
+  std::vector<const std::uint64_t*>   rows;  ///< Row pointers.
+  std::vector<std::size_t>            sizes; ///< Row sizes.
+  datamunge_algorithms_ZobristTable   view{}; ///< The C view.
+  /// @brief Views @p t.
+  explicit TableView(const ZobristTable& t) {
+    rows.reserve(t.keys.size());
+    sizes.reserve(t.keys.size());
+    for (const auto& row : t.keys) {
+      rows.push_back(row.data());
+      sizes.push_back(row.size());
+    }
+    view = {t.num_cells, t.num_pieces, rows.data(), sizes.data(), rows.size()};
+  }
+};
+/// @brief Hexadecimal rendering through the C formatter.
 std::string hash_hex(std::uint64_t value) {
-    std::ostringstream out;
-    out << "0x" << std::hex << std::setw(16) << std::setfill('0') << value;
-    return out.str();
+  char buf[DATAMUNGE_ALGORITHMS_ZOBRIST_HEX_SIZE];
+  datamunge_algorithms_zobrist_hash_hex(value, buf);
+  return buf;
 }
-/// @brief Count changed hash bits with Kernighan's recurrence.
-/// @param value XOR of two hashes.
-/// @return Number of set bits, in [0,64].
-int changed_bits(std::uint64_t value) {
-    int n = 0;
-    while (value) { value &= value - 1; ++n; }
-    return n;
-}
-}
+} // namespace
 
 std::vector<std::vector<int>> zobrist_boards(const dstruct::DataFrame& frame, std::size_t num_pieces) {
-    if (num_pieces == 0 || num_pieces > static_cast<std::size_t>(std::numeric_limits<int>::max()))
-        throw std::invalid_argument("zobrist_boards: invalid category count");
-    std::vector<std::vector<int>> boards(frame.nrows(), std::vector<int>(frame.ncols()));
-    const auto names = frame.columns();
-    for (std::size_t c = 0; c < names.size(); ++c) {
-        const auto& column = frame.get_column(names[c]); // validates numeric type, including empty columns
-        for (std::size_t r = 0; r < frame.nrows(); ++r) {
-            const double value = column.at(r);
-            if (!std::isfinite(value) || value < 0 || value >= num_pieces || value != std::floor(value))
-                throw std::invalid_argument("zobrist_boards: expected finite integer category");
-            boards[r][c] = static_cast<int>(value);
-        }
-    }
-    return boards;
+  const auto        names = frame.columns();
+  const std::size_t nrows = frame.nrows();
+  std::vector<const double*>        cols;
+  std::vector<const std::uint8_t*>  valid;
+  std::size_t                       k = 0; // numeric prefix; get_column() rejects the next one
+  for (; k < names.size(); ++k) {
+    if (frame.column_type(names[k]) != dstruct::DataFrame::ColumnType::Numeric) break;
+    const auto& column = frame.get_column(names[k]);
+    cols.push_back(column.values().data());
+    valid.push_back(column.validity().data());
+  }
+  std::vector<int> flat(nrows * k);
+  base::check(datamunge_algorithms_zobrist_boards(cols.data(), valid.data(), k, nrows, num_pieces, flat.data()));
+  if (k < names.size()) (void)frame.get_column(names[k]); // throws the column-type error
+  std::vector<std::vector<int>> boards(nrows, std::vector<int>(names.size()));
+  for (std::size_t r = 0; r < nrows; ++r)
+    for (std::size_t c = 0; c < k; ++c) boards[r][c] = flat[r * k + c];
+  return boards;
 }
 
 dstruct::DataFrame zobrist_transition(const ZobristTable& t, const std::vector<int>& before,
                                       const std::vector<int>& after) {
-    auto board = before;
-    auto hash = zobrist_hash(t, before);
-    (void)zobrist_hash(t, after); // validate all target cells before producing a trace
-    std::vector<double> cells, old_values, new_values, flips, verified;
-    std::vector<std::string> hashes, full_hashes;
-    for (std::size_t c = 0; c < before.size(); ++c) {
-        if (before[c] == after[c]) continue;
-        const auto next = zobrist_update(t, hash, c, before[c], after[c]);
-        board[c] = after[c];
-        const auto full = zobrist_hash(t, board);
-        cells.push_back(static_cast<double>(c));
-        old_values.push_back(before[c]); new_values.push_back(after[c]);
-        flips.push_back(changed_bits(hash ^ next)); verified.push_back(next == full ? 1 : 0);
-        hashes.push_back(hash_hex(next)); full_hashes.push_back(hash_hex(full));
-        hash = next;
-    }
-    dstruct::DataFrame out;
-    out.add_column("cell", cells); out.add_column("old_piece", old_values);
-    out.add_column("new_piece", new_values); out.add_column("flipped_bits", flips);
-    out.add_column("verified", verified); out.add_column("incremental", hashes);
-    out.add_column("full", full_hashes);
-    return out;
+  const TableView                   tv(t);
+  datamunge_algorithms_ZobristStep* raw   = nullptr;
+  std::size_t                       count = 0;
+  base::check(datamunge_algorithms_zobrist_transition(&tv.view, before.data(), before.size(), after.data(),
+                                                      after.size(), &raw, &count));
+  const base::CBuffer<datamunge_algorithms_ZobristStep> steps(raw);
+  std::vector<double>      cells, old_values, new_values, flips, verified;
+  std::vector<std::string> hashes, full_hashes;
+  for (std::size_t i = 0; i < count; ++i) {
+    const auto& s = raw[i];
+    cells.push_back(static_cast<double>(s.cell));
+    old_values.push_back(s.old_piece); new_values.push_back(s.new_piece);
+    flips.push_back(s.flipped_bits); verified.push_back(s.verified);
+    hashes.push_back(hash_hex(s.incremental)); full_hashes.push_back(hash_hex(s.full));
+  }
+  dstruct::DataFrame out;
+  out.add_column("cell", cells); out.add_column("old_piece", old_values);
+  out.add_column("new_piece", new_values); out.add_column("flipped_bits", flips);
+  out.add_column("verified", verified); out.add_column("incremental", hashes);
+  out.add_column("full", full_hashes);
+  return out;
 }
 
 dstruct::DataFrame zobrist_collision_profile(const std::vector<std::vector<int>>& boards,
                                              std::size_t num_pieces, const std::vector<int>& widths,
                                              std::size_t repetitions, std::uint64_t seed) {
-    if (repetitions == 0 || num_pieces == 0)
-        throw std::invalid_argument("zobrist_collision_profile: counts must be positive");
-    for (int b : widths)
-        if (b < 1 || b > 64) throw std::invalid_argument("zobrist_collision_profile: width outside [1,64]");
-    const std::set<std::vector<int>> distinct(boards.begin(), boards.end());
-    const std::size_t cells = boards.empty() ? 0 : boards.front().size();
-    std::vector<double> bits, total(widths.size(), 0), minimum(widths.size(), std::numeric_limits<double>::infinity()),
-                        maximum(widths.size(), 0), expected;
-    for (std::size_t rep = 0; rep < repetitions; ++rep) {
-        const auto table = zobrist_init(cells, num_pieces, seed + rep);
-        std::vector<std::uint64_t> hashes;
-        for (const auto& board : distinct) hashes.push_back(zobrist_hash(table, board));
-        for (std::size_t j = 0; j < widths.size(); ++j) {
-            const auto mask = widths[j] == 64 ? ~std::uint64_t{0} : (std::uint64_t{1} << widths[j]) - 1;
-            std::unordered_map<std::uint64_t, std::uint64_t> counts;
-            double pairs = 0;
-            for (auto h : hashes) pairs += static_cast<double>(counts[h & mask]++);
-            total[j] += pairs; minimum[j] = std::min(minimum[j], pairs); maximum[j] = std::max(maximum[j], pairs);
-        }
-    }
-    const double n = static_cast<double>(distinct.size());
-    for (std::size_t j = 0; j < widths.size(); ++j) {
-        bits.push_back(widths[j]); total[j] /= static_cast<double>(repetitions);
-        expected.push_back(std::ldexp(n * (n - 1) / 2, -widths[j]));
-    }
-    dstruct::DataFrame out;
-    out.add_column("bits", bits); out.add_column("mean_pairs", total);
-    out.add_column("min_pairs", minimum); out.add_column("max_pairs", maximum);
-    out.add_column("expected_pairs", expected);
-    return out;
+  std::vector<const int*>  ptrs;
+  std::vector<std::size_t> sizes;
+  ptrs.reserve(boards.size());
+  sizes.reserve(boards.size());
+  for (const auto& b : boards) {
+    ptrs.push_back(b.data());
+    sizes.push_back(b.size());
+  }
+  const std::size_t   nw = widths.size();
+  std::vector<double> buf(DATAMUNGE_ALGORITHMS_ZOBRIST_PROFILE_COLUMNS * nw);
+  base::check(datamunge_algorithms_zobrist_collision_profile(ptrs.data(), sizes.data(), boards.size(), num_pieces,
+                                                             widths.data(), nw, repetitions, seed, buf.data()));
+  const auto column = [&](std::size_t k) {
+    return std::vector<double>(buf.begin() + static_cast<std::ptrdiff_t>(k * nw),
+                               buf.begin() + static_cast<std::ptrdiff_t>((k + 1) * nw));
+  };
+  dstruct::DataFrame out;
+  out.add_column("bits", column(0)); out.add_column("mean_pairs", column(1));
+  out.add_column("min_pairs", column(2)); out.add_column("max_pairs", column(3));
+  out.add_column("expected_pairs", column(4));
+  return out;
 }
 } // namespace datamunge::algorithms

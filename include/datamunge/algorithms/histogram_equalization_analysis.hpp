@@ -2,6 +2,8 @@
 /// @file histogram_equalization_analysis.hpp
 /// @brief Bounded original equalization fixture, exact16-bin summaries and native grayscale views.
 #include <datamunge/algorithms/histogram_equalization.hpp>
+#include <datamunge/algorithms/histogram_equalization_analysis.h>
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/plot/plot.hpp>
 #include <string>
 #include <cstdint>
@@ -28,10 +30,13 @@ inline EqualizationImage equalization_pattern(
     EqualizationOptions options = {}) {
   (void)equalization_detail::dimensions(rows, columns, options);
   if (rows == 0) return {};
-  EqualizationImage out(rows, std::vector<int>(columns));
-  for (std::size_t i = 0; i < rows; ++i)
-    for (std::size_t j = 0; j < columns; ++j)
-      out[i][j] = 96 + int(((i % 64) * 7 + (j % 64) * 5) % 64);
+  EqualizationImage   out(rows, std::vector<int>(columns));
+  std::vector<int*>   pointers;
+  pointers.reserve(rows);
+  for (auto& row : out)
+    pointers.push_back(row.data());
+  base::check(datamunge_algorithms_equalization_pattern(
+      rows, columns, {options.max_rows, options.max_pixels}, pointers.data()));
   return out;
 }
 /// @brief Sum256 supplied level counts into16 exact contiguous16-level bins.
@@ -49,12 +54,7 @@ inline EqualizationImage equalization_pattern(
 inline std::array<std::size_t, 16> equalization_hist16(
     const std::array<std::size_t, 256>& histogram) {
   std::array<std::size_t, 16> out{};
-  for (std::size_t i = 0; i < 256; ++i) {
-    auto& n = out[i / 16];
-    if (histogram[i] > std::numeric_limits<std::size_t>::max() - n)
-      throw std::length_error("equalization grouped count overflow");
-    n += histogram[i];
-  }
+  base::check(datamunge_algorithms_equalization_hist16(histogram.data(), out.data()));
   return out;
 }
 /// @brief Build a native grayscale grid view with a shared fixed0..255 palette scale.
@@ -77,28 +77,8 @@ inline std::array<std::size_t, 16> equalization_hist16(
 /// std::print("{}\n",p.series().size()); // 4
 /// @endcode
 /// @see graphics::RPlot::image(), equalization_pattern()
-inline graphics::RPlot equalization_image_plot(
+graphics::RPlot equalization_image_plot(
     const EqualizationImage& image,
     std::string              title,
-    std::size_t              max_pixels = 16384) {
-  (void)equalization_detail::geometry(image, {0, max_pixels});
-  const auto rows = image.size(), columns = rows ? image.front().size() : 0;
-  if (rows < 2 || columns < 2)
-    throw std::invalid_argument("equalization image view needs at least2x2");
-  std::vector<double> x(columns), y(rows);
-  for (std::size_t j = 0; j < columns; ++j)
-    x[j] = j;
-  for (std::size_t i = 0; i < rows; ++i)
-    y[i] = i;
-  std::vector<std::vector<double>> z(columns, std::vector<double>(rows));
-  for (std::size_t i = 0; i < rows; ++i)
-    for (std::size_t j = 0; j < columns; ++j)
-      z[j][rows - 1 - i] = std::clamp(image[i][j], 0, 255);
-  std::vector<graphics::RGBA> palette;
-  for (int i = 0; i < 256; ++i)
-    palette.push_back({std::uint8_t(i), std::uint8_t(i), std::uint8_t(i), 255});
-  auto p = graphics::RPlot::create();
-  p.image(x, y, z, palette, 0, 255).title(title).hide_axes(true);
-  return p;
-}
+    std::size_t              max_pixels = 16384);
 } // namespace datamunge::algorithms

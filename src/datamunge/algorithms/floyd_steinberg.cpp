@@ -1,241 +1,164 @@
 /// @file floyd_steinberg.cpp
-/// @brief Shared validated raster quantization, actual updates and signed boundary accounting.
-#include <algorithm>
-#include <cmath>
+/// @brief C++ API over the C implementation (datamunge/algorithms/floyd_steinberg.h).
+#include <datamunge/algorithms/floyd_steinberg.h>
 #include <datamunge/algorithms/floyd_steinberg.hpp>
-#include <limits>
-#include <stdexcept>
-#include <utility>
+#include <datamunge/base/bridge.hpp>
+
 namespace datamunge::algorithms {
-/// @brief Private checked shapes, finite sums and shared raster kernel.
 namespace {
-/// @brief Validate a product before unsigned multiplication.
-/// @param a First quantity.
-/// @param b Second quantity.
-/// @return Representable product.
-/// @throws std::length_error Product exceeds size_t.
-std::size_t product(std::size_t a, std::size_t b) {
-  if (b && a > std::numeric_limits<std::size_t>::max() / b)
-    throw std::length_error("dither: product overflow");
-  return a * b;
-}
-/// @brief Add two entry quantities without unsigned wrap.
-/// @param a First quantity.
-/// @param b Second quantity.
-/// @return Representable sum.
-/// @throws std::length_error Sum exceeds size_t.
-std::size_t add(std::size_t a, std::size_t b) {
-  if (b > std::numeric_limits<std::size_t>::max() - a)
-    throw std::length_error("dither: entry sum overflow");
-  return a + b;
-}
-/// @brief Accumulate one diagnostic term and reject nonfinite sums.
-/// @param sum Mutable long-double accumulator.
-/// @param value Term to add.
-/// @throws std::overflow_error Result is nonfinite.
-void accumulate(long double& sum, long double value) {
-  sum += value;
-  if (!std::isfinite(sum))
-    throw std::overflow_error("dither: nonfinite diagnostic");
-}
-/// @brief Validate all row widths, then every source value, and prepare owned scalars.
-/// @param image Borrowed rectangular finite source.
-/// @return Dimensions, checked slot count and original intensity sum.
-/// @throws std::invalid_argument Ragged rows or any nonfinite source.
-/// @throws std::length_error Cell or slot product exceeds size_t.
-/// @throws std::overflow_error Original intensity sum becomes nonfinite.
-FloydSteinbergWork prepare(const std::vector<std::vector<double>>& image) {
-  FloydSteinbergWork w;
-  w.rows = image.size();
-  w.cols = image.empty() ? 0 : image[0].size();
-  for (const auto& row : image)
-    if (row.size() != w.cols)
-      throw std::invalid_argument("dither: ragged rows");
-  w.pixels         = product(w.rows, w.cols);
-  w.neighbor_slots = product(4, w.pixels);
-  for (const auto& row : image)
-    for (double value : row) {
-      if (!std::isfinite(value))
-        throw std::invalid_argument("dither: nonfinite input");
+namespace b = datamunge::base;
+
+/// @brief Row pointers and widths of a nested image (no copy of the values).
+template <class T>
+struct Rows {
+  std::vector<const T*>    data;
+  std::vector<std::size_t> widths;
+  explicit Rows(const std::vector<std::vector<T>>& image) {
+    data.reserve(image.size());
+    widths.reserve(image.size());
+    for (const auto& row : image) {
+      data.push_back(row.data());
+      widths.push_back(row.size());
     }
-  for (const auto& row : image)
-    for (double value : row)
-      accumulate(w.input_sum, static_cast<long double>(value));
-  return w;
+  }
+};
+
+template <class T>
+std::vector<std::vector<T>> nested(const T* data, std::size_t rows, std::size_t cols) {
+  std::vector<std::vector<T>> out;
+  out.reserve(rows);
+  for (std::size_t i = 0; i < rows; ++i) {
+    if (cols) out.emplace_back(data + i * cols, data + (i + 1) * cols);
+    else out.emplace_back();
+  }
+  return out;
 }
-/// @brief Run the original arithmetic once on an owned scratch grid.
-/// @param image Owned finite rectangular scratch, consumed without another input copy.
-/// @param w Prepared scalars, updated with actual work.
-/// @param trace Optional separate owned history, null for ordinary/work calls.
-/// @return Owned integer binary output.
-/// @throws std::overflow_error Actual transfer/update or diagnostic becomes nonfinite.
-/// @throws std::length_error Output/history container capacity exhausted.
-/// @throws std::bad_alloc Output/history allocation fails.
-std::vector<std::vector<int>>
-run(std::vector<std::vector<double>> image, FloydSteinbergWork& w, FloydSteinbergTrace* trace) {
-  std::vector<std::vector<int>> output(w.rows, std::vector<int>(w.cols));
-  for (std::size_t r = 0; r < w.rows; ++r)
-    for (std::size_t c = 0; c < w.cols; ++c) {
-      const double value = image[r][c];
-      const int    q     = value < floyd_steinberg_threshold ? 0 : 255;
-      const double error = value - q;
-      if (!std::isfinite(error))
-        throw std::overflow_error("dither: nonfinite quantization error");
-      output[r][c] = q;
-      if (q)
-        ++w.white;
-      else
-        ++w.black;
-      accumulate(w.output_sum, q);
-      if (r == 0 && c == 0)
-        w.working_min = w.working_max = value;
-      else {
-        w.working_min = std::min(w.working_min, value);
-        w.working_max = std::max(w.working_max, value);
-      }
-      FloydSteinbergStep step;
-      step.row           = r;
-      step.col           = c;
-      step.value_before  = value;
-      step.quantized     = q;
-      step.error         = error;
-      step.update_begin  = trace ? trace->updates.size() : 0;
-      const auto stencil = floyd_steinberg_stencil(w.rows, w.cols, r, c);
-      for (const auto& n : stencil.candidates) {
-        if (!n.in_bounds) {
-          ++w.discarded_slots;
-          step.discarded_numerator += n.numerator;
-          continue;
-        }
-        const double before   = image[n.row][n.col],
-                     transfer = error * static_cast<double>(n.numerator) / 16.0,
-                     after    = before + transfer;
-        if (!std::isfinite(transfer) || !std::isfinite(after))
-          throw std::overflow_error("dither: nonfinite diffusion update");
-        image[n.row][n.col] = after;
-        ++w.updates;
-        if (trace)
-          trace->updates.push_back({n.direction, n.row, n.col, before, transfer, after});
-      }
-      step.boundary_loss = static_cast<long double>(error) * step.discarded_numerator / 16.L;
-      accumulate(w.boundary_loss, step.boundary_loss);
-      if (trace) {
-        step.update_end = trace->updates.size();
-        trace->steps.push_back(step);
-      }
-    }
-  w.balance_residual = w.input_sum - w.output_sum - w.boundary_loss;
-  if (!std::isfinite(w.balance_residual))
-    throw std::overflow_error("dither: nonfinite balance residual");
-  return output;
+
+FloydSteinbergNeighbor convert(const datamunge_algorithms_FloydSteinbergNeighbor& n) {
+  return {n.direction, n.numerator, n.in_bounds, n.row, n.col};
 }
+
+FloydSteinbergWork convert(const datamunge_algorithms_FloydSteinbergWork& w) {
+  FloydSteinbergWork out;
+  out.rows             = w.rows;
+  out.cols             = w.cols;
+  out.pixels           = w.pixels;
+  out.white            = w.white;
+  out.black            = w.black;
+  out.neighbor_slots   = w.neighbor_slots;
+  out.updates          = w.updates;
+  out.discarded_slots  = w.discarded_slots;
+  out.input_sum        = w.input_sum;
+  out.output_sum       = w.output_sum;
+  out.boundary_loss    = w.boundary_loss;
+  out.balance_residual = w.balance_residual;
+  out.working_min      = w.working_min;
+  out.working_max      = w.working_max;
+  return out;
+}
+
+/// @brief Owns a C trace for the duration of the conversion.
+struct TraceOwner {
+  datamunge_algorithms_FloydSteinbergTrace t{};
+  ~TraceOwner() { datamunge_algorithms_FloydSteinbergTrace_free(&t); }
+};
 } // namespace
+
 FloydSteinbergStencil floyd_steinberg_stencil(
     std::size_t rows,
     std::size_t cols,
     std::size_t row,
     std::size_t col) noexcept {
+  const auto            c = datamunge_algorithms_floyd_steinberg_stencil(rows, cols, row, col);
   FloydSteinbergStencil s;
-  if (row >= rows || col >= cols)
-    return s;
-  s.count      = 4;
-  s.candidates = {
-      FloydSteinbergNeighbor{0, 7, false, 0, 0},
-      {1, 3, false, 0, 0},
-      {2, 5, false, 0, 0},
-      {3, 1, false, 0, 0}};
-  if (col < cols - 1)
-    s.candidates[0] = {0, 7, true, row, col + 1};
-  if (row < rows - 1) {
-    if (col > 0)
-      s.candidates[1] = {1, 3, true, row + 1, col - 1};
-    s.candidates[2] = {2, 5, true, row + 1, col};
-    if (col < cols - 1)
-      s.candidates[3] = {3, 1, true, row + 1, col + 1};
-  }
+  s.count = c.count;
+  for (std::size_t k = 0; k < c.count; ++k) s.candidates[k] = convert(c.candidates[k]);
   return s;
 }
+
 std::vector<std::vector<int>> floyd_steinberg_dither(std::vector<std::vector<double>> image) {
-  auto w = prepare(image);
-  return run(std::move(image), w, nullptr);
+  return floyd_steinberg_work(image).output;
 }
+
 FloydSteinbergResult floyd_steinberg_work(const std::vector<std::vector<double>>& image) {
+  const Rows<double>                      rows(image);
+  int*                                    output = nullptr;
+  datamunge_algorithms_FloydSteinbergWork w{};
+  b::check(datamunge_algorithms_floyd_steinberg_work(rows.data.data(), rows.widths.data(), image.size(), &output, &w));
+  b::CBuffer<int>      owned(output);
   FloydSteinbergResult r;
-  r.work   = prepare(image);
-  r.output = run(image, r.work, nullptr);
+  r.work   = convert(w);
+  r.output = nested<int>(output, w.rows, w.cols);
   return r;
 }
+
 FloydSteinbergTrace floyd_steinberg_trace(
     const std::vector<std::vector<double>>& image,
     std::size_t                             cap) {
-  auto       w     = prepare(image);
-  const auto bound = add(product(2, w.rows), product(7, w.pixels));
-  if ((cap && bound > cap) || w.pixels > std::vector<FloydSteinbergStep>().max_size() ||
-      w.neighbor_slots > std::vector<FloydSteinbergUpdate>().max_size())
-    throw std::length_error("dither: complete trace entry cap or container limit");
-  FloydSteinbergTrace t;
-  t.work   = w;
-  t.input  = image;
-  t.output = run(image, t.work, &t);
-  return t;
+  const Rows<double> rows(image);
+  TraceOwner         o;
+  b::check(datamunge_algorithms_floyd_steinberg_trace(rows.data.data(), rows.widths.data(), image.size(), cap, &o.t));
+  const auto&         t = o.t;
+  FloydSteinbergTrace out;
+  out.work   = convert(t.work);
+  out.input  = nested<double>(t.input, t.work.rows, t.work.cols);
+  out.output = nested<int>(t.output, t.work.rows, t.work.cols);
+  out.steps.reserve(t.step_count);
+  for (std::size_t i = 0; i < t.step_count; ++i) {
+    const auto&        s = t.steps[i];
+    FloydSteinbergStep step;
+    step.row                 = s.row;
+    step.col                 = s.col;
+    step.value_before        = s.value_before;
+    step.quantized           = s.quantized;
+    step.error               = s.error;
+    step.discarded_numerator = s.discarded_numerator;
+    step.boundary_loss       = s.boundary_loss;
+    step.update_begin        = s.update_begin;
+    step.update_end          = s.update_end;
+    out.steps.push_back(step);
+  }
+  out.updates.reserve(t.update_count);
+  for (std::size_t i = 0; i < t.update_count; ++i) {
+    const auto& u = t.updates[i];
+    out.updates.push_back({u.direction, u.row, u.col, u.value_before, u.transfer, u.value_after});
+  }
+  return out;
 }
+
 std::vector<std::vector<int>> threshold_dither(const std::vector<std::vector<double>>& image) {
-  const auto                    w = prepare(image);
-  std::vector<std::vector<int>> out(w.rows, std::vector<int>(w.cols));
-  for (std::size_t r = 0; r < w.rows; ++r)
-    for (std::size_t c = 0; c < w.cols; ++c)
-      out[r][c] = image[r][c] < floyd_steinberg_threshold ? 0 : 255;
-  return out;
+  const Rows<double> rows(image);
+  int*               output = nullptr;
+  b::check(datamunge_algorithms_threshold_dither(rows.data.data(), rows.widths.data(), image.size(), &output));
+  b::CBuffer<int> owned(output);
+  return nested<int>(output, image.size(), image.empty() ? 0 : image.front().size());
 }
-std::vector<std::vector<double>>
-dither_gradient(std::size_t rows, std::size_t cols, std::size_t cap) {
-  if (!rows || !cols)
-    throw std::invalid_argument("dither gradient: dimensions must be positive");
-  const auto n = product(rows, cols);
-  if (cap && n > cap)
-    throw std::length_error("dither gradient: complete pixel cap");
-  std::vector<std::vector<double>> out(rows, std::vector<double>(cols));
-  if (cols > 1)
-    for (auto& row : out)
-      for (std::size_t c = 0; c < cols; ++c)
-        row[c] = 255.0 * c / (cols - 1);
-  return out;
+
+std::vector<std::vector<double>> dither_gradient(std::size_t rows, std::size_t cols, std::size_t cap) {
+  double* out = nullptr;
+  b::check(datamunge_algorithms_dither_gradient(rows, cols, cap, &out));
+  b::CBuffer<double> owned(out);
+  return nested<double>(out, rows, cols);
 }
+
 DitherRegionStats dither_region_stats(
     const std::vector<std::vector<double>>& input,
     const std::vector<std::vector<int>>&    output,
     std::size_t                             first,
     std::size_t                             last) {
-  const auto w = prepare(input);
-  if (output.size() != w.rows)
-    throw std::invalid_argument("dither stats: output shape mismatch");
-  for (const auto& row : output)
-    if (row.size() != w.cols)
-      throw std::invalid_argument("dither stats: output shape mismatch");
-  for (const auto& row : output)
-    for (int value : row)
-      if (value != 0 && value != 255)
-        throw std::invalid_argument("dither stats: nonbinary output");
-  if (first > last || last > w.cols)
-    throw std::invalid_argument("dither stats: invalid column range");
-  DitherRegionStats s;
-  long double       original = 0, quantized = 0;
-  for (std::size_t r = 0; r < w.rows; ++r)
-    for (std::size_t c = first; c < last; ++c) {
-      ++s.pixels;
-      if (output[r][c])
-        ++s.white;
-      else
-        ++s.black;
-      accumulate(original, input[r][c]);
-      accumulate(quantized, output[r][c]);
-    }
-  if (s.pixels) {
-    s.input_mean     = original / s.pixels;
-    s.output_mean    = quantized / s.pixels;
-    s.white_fraction = static_cast<long double>(s.white) / s.pixels;
-    s.mean_error     = s.output_mean - s.input_mean;
-  }
-  return s;
+  const Rows<double>                     in(input);
+  const Rows<int>                        outr(output);
+  datamunge_algorithms_DitherRegionStats s{};
+  b::check(datamunge_algorithms_dither_region_stats(in.data.data(), in.widths.data(), input.size(), outr.data.data(),
+                                                    outr.widths.data(), output.size(), first, last, &s));
+  DitherRegionStats r;
+  r.pixels         = s.pixels;
+  r.white          = s.white;
+  r.black          = s.black;
+  r.input_mean     = s.input_mean;
+  r.output_mean    = s.output_mean;
+  r.white_fraction = s.white_fraction;
+  r.mean_error     = s.mean_error;
+  return r;
 }
 } // namespace datamunge::algorithms

@@ -84,7 +84,7 @@ public class PSplineRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public PSplineRegression(double[] x, double[] y, long nBasis) {
         super(RAW);
-        Rosetta.construct(this, PSplineRegression.class, false, 2039, x, y, nBasis);
+        Rosetta.construct(this, PSplineRegression.class, false, 2444, x, y, nBasis);
     }
 
     /**
@@ -112,7 +112,7 @@ public class PSplineRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public PSplineRegression(double[] x, double[] y, long nBasis, double lambda) {
         super(RAW);
-        Rosetta.construct(this, PSplineRegression.class, false, 2039, x, y, nBasis, lambda);
+        Rosetta.construct(this, PSplineRegression.class, false, 2444, x, y, nBasis, lambda);
     }
 
     /**
@@ -141,7 +141,7 @@ public class PSplineRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public PSplineRegression(double[] x, double[] y, long nBasis, double lambda, long degree) {
         super(RAW);
-        Rosetta.construct(this, PSplineRegression.class, false, 2039, x, y, nBasis, lambda, degree);
+        Rosetta.construct(this, PSplineRegression.class, false, 2444, x, y, nBasis, lambda, degree);
     }
 
     /**
@@ -169,7 +169,7 @@ public class PSplineRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public PSplineRegression(double[] x, double[] y, long nBasis, double lambda, long degree, long penaltyOrder) {
         super(RAW);
-        Rosetta.construct(this, PSplineRegression.class, false, 2039, x, y, nBasis, lambda, degree, penaltyOrder);
+        Rosetta.construct(this, PSplineRegression.class, false, 2444, x, y, nBasis, lambda, degree, penaltyOrder);
     }
 
     /**
@@ -199,7 +199,7 @@ public class PSplineRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public PSplineRegression(double[] x, double[] y, double[] knots) {
         super(RAW);
-        Rosetta.construct(this, PSplineRegression.class, false, 2039, x, y, knots);
+        Rosetta.construct(this, PSplineRegression.class, false, 2444, x, y, knots);
     }
 
     /**
@@ -231,7 +231,7 @@ public class PSplineRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public PSplineRegression(double[] x, double[] y, double[] knots, double lambda) {
         super(RAW);
-        Rosetta.construct(this, PSplineRegression.class, false, 2039, x, y, knots, lambda);
+        Rosetta.construct(this, PSplineRegression.class, false, 2444, x, y, knots, lambda);
     }
 
     /**
@@ -264,7 +264,7 @@ public class PSplineRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public PSplineRegression(double[] x, double[] y, double[] knots, double lambda, long degree) {
         super(RAW);
-        Rosetta.construct(this, PSplineRegression.class, false, 2039, x, y, knots, lambda, degree);
+        Rosetta.construct(this, PSplineRegression.class, false, 2444, x, y, knots, lambda, degree);
     }
 
     /**
@@ -296,7 +296,7 @@ public class PSplineRegression extends NativeObject {
     @SuppressWarnings("this-escape")
     public PSplineRegression(double[] x, double[] y, double[] knots, double lambda, long degree, long penaltyOrder) {
         super(RAW);
-        Rosetta.construct(this, PSplineRegression.class, false, 2039, x, y, knots, lambda, degree, penaltyOrder);
+        Rosetta.construct(this, PSplineRegression.class, false, 2444, x, y, knots, lambda, degree, penaltyOrder);
     }
 
     /**
@@ -319,7 +319,7 @@ public class PSplineRegression extends NativeObject {
      * @see "domain"
      */
     public double[] predict(double[] x) {
-        return Rosetta.asDoubles(Rosetta.call(2025, this, x));
+        return Rosetta.asDoubles(Rosetta.call(2430, this, x));
     }
 
     /**
@@ -330,7 +330,7 @@ public class PSplineRegression extends NativeObject {
      * @return Owned K-vector.
      */
     public double[] coefficients() {
-        return Rosetta.asDoubles(Rosetta.call(2026, this));
+        return Rosetta.asDoubles(Rosetta.call(2431, this));
     }
 
     /**
@@ -341,7 +341,7 @@ public class PSplineRegression extends NativeObject {
      * @return Owned n-vector in training order.
      */
     public double[] fitted() {
-        return Rosetta.asDoubles(Rosetta.call(2027, this));
+        return Rosetta.asDoubles(Rosetta.call(2432, this));
     }
 
     /**
@@ -352,7 +352,7 @@ public class PSplineRegression extends NativeObject {
      * @return Owned n-vector in training order.
      */
     public double[] residuals() {
-        return Rosetta.asDoubles(Rosetta.call(2028, this));
+        return Rosetta.asDoubles(Rosetta.call(2433, this));
     }
 
     /**
@@ -363,7 +363,7 @@ public class PSplineRegression extends NativeObject {
      * @return Scalar R squared.
      */
     public double rSquared() {
-        return Rosetta.asDouble(Rosetta.call(2029, this));
+        return Rosetta.asDouble(Rosetta.call(2434, this));
     }
 
     /**
@@ -374,7 +374,7 @@ public class PSplineRegression extends NativeObject {
      * @return Finite nonnegative multiplier used in the fit.
      */
     public double lambda() {
-        return Rosetta.asDouble(Rosetta.call(2030, this));
+        return Rosetta.asDouble(Rosetta.call(2435, this));
     }
 
     /**
@@ -385,7 +385,7 @@ public class PSplineRegression extends NativeObject {
      * @return Positive difference order, independent of spline degree.
      */
     public long penaltyOrder() {
-        return Rosetta.asLong(Rosetta.call(2031, this));
+        return Rosetta.asLong(Rosetta.call(2436, this));
     }
 
     /**
@@ -396,7 +396,7 @@ public class PSplineRegression extends NativeObject {
      * @return Fixed-lambda smoother trace, the sum of training leverages.
      */
     public double effectiveDf() {
-        return Rosetta.asDouble(Rosetta.call(2032, this));
+        return Rosetta.asDouble(Rosetta.call(2437, this));
     }
 
     /**
@@ -409,7 +409,7 @@ public class PSplineRegression extends NativeObject {
      * @see PSplineRegression
      */
     public double gcv() {
-        return Rosetta.asDouble(Rosetta.call(2033, this));
+        return Rosetta.asDouble(Rosetta.call(2438, this));
     }
 
     /**
@@ -420,7 +420,7 @@ public class PSplineRegression extends NativeObject {
      * @return Basis dimension K.
      */
     public long basisSize() {
-        return Rosetta.asLong(Rosetta.call(2034, this));
+        return Rosetta.asLong(Rosetta.call(2439, this));
     }
 
     /**
@@ -431,7 +431,7 @@ public class PSplineRegression extends NativeObject {
      * @return Degree p, independent of penalty order.
      */
     public long degree() {
-        return Rosetta.asLong(Rosetta.call(2035, this));
+        return Rosetta.asLong(Rosetta.call(2440, this));
     }
 
     /**
@@ -442,7 +442,7 @@ public class PSplineRegression extends NativeObject {
      * @return Owned sequence of K+degree+1 knots.
      */
     public double[] knots() {
-        return Rosetta.asDoubles(Rosetta.call(2036, this));
+        return Rosetta.asDoubles(Rosetta.call(2441, this));
     }
 
     /**
@@ -453,7 +453,7 @@ public class PSplineRegression extends NativeObject {
      * @return Closed interval endpoints (minimum,maximum).
      */
     public Pair<Double, Double> domain() {
-        return Rosetta.tuple(Rosetta.call(2037, this), 2, rosettaT0 -> new Pair<Double, Double>(Rosetta.asDouble(rosettaT0.get(0)), Rosetta.asDouble(rosettaT0.get(1))));
+        return Rosetta.tuple(Rosetta.call(2442, this), 2, rosettaT0 -> new Pair<Double, Double>(Rosetta.asDouble(rosettaT0.get(0)), Rosetta.asDouble(rosettaT0.get(1))));
     }
 
     /**
@@ -473,6 +473,6 @@ public class PSplineRegression extends NativeObject {
      * @see "fda::pspline_difference_matrix"
      */
     public double[] coefficientDifferences() {
-        return Rosetta.asDoubles(Rosetta.call(2038, this));
+        return Rosetta.asDoubles(Rosetta.call(2443, this));
     }
 }

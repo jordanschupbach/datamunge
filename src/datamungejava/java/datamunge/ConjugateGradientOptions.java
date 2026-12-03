@@ -36,7 +36,7 @@ public class ConjugateGradientOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public ConjugateGradientOptions() {
         super(RAW);
-        Rosetta.construct(this, ConjugateGradientOptions.class, false, 1342);
+        Rosetta.construct(this, ConjugateGradientOptions.class, false, 1650);
     }
 
     /**
@@ -45,7 +45,7 @@ public class ConjugateGradientOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1332, this));
+        return Rosetta.asLong(Rosetta.call(1640, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class ConjugateGradientOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1333, this, value);
+        Rosetta.call(1641, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class ConjugateGradientOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1334, this));
+        return Rosetta.asDouble(Rosetta.call(1642, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class ConjugateGradientOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1335, this, value);
+        Rosetta.call(1643, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class ConjugateGradientOptions extends NativeObject {
      * @return the value of the C++ field {@code armijo_c1}
      */
     public double getArmijoC1() {
-        return Rosetta.asDouble(Rosetta.call(1336, this));
+        return Rosetta.asDouble(Rosetta.call(1644, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class ConjugateGradientOptions extends NativeObject {
      * @param value the new value
      */
     public void setArmijoC1(double value) {
-        Rosetta.call(1337, this, value);
+        Rosetta.call(1645, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class ConjugateGradientOptions extends NativeObject {
      * @return the value of the C++ field {@code backtracking_factor}
      */
     public double getBacktrackingFactor() {
-        return Rosetta.asDouble(Rosetta.call(1338, this));
+        return Rosetta.asDouble(Rosetta.call(1646, this));
     }
 
     /**
@@ -108,7 +108,7 @@ public class ConjugateGradientOptions extends NativeObject {
      * @param value the new value
      */
     public void setBacktrackingFactor(double value) {
-        Rosetta.call(1339, this, value);
+        Rosetta.call(1647, this, value);
     }
 
     /**
@@ -117,7 +117,7 @@ public class ConjugateGradientOptions extends NativeObject {
      * @return the value of the C++ field {@code max_line_search_trials}
      */
     public long getMaxLineSearchTrials() {
-        return Rosetta.asLong(Rosetta.call(1340, this));
+        return Rosetta.asLong(Rosetta.call(1648, this));
     }
 
     /**
@@ -126,6 +126,6 @@ public class ConjugateGradientOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxLineSearchTrials(long value) {
-        Rosetta.call(1341, this, value);
+        Rosetta.call(1649, this, value);
     }
 }

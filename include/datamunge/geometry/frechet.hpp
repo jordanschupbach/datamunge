@@ -1,5 +1,7 @@
 #pragma once
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/geometry/frechet.h>
 #include <datamunge/geometry/point2d.hpp>
 
 #include <algorithm>
@@ -19,24 +21,14 @@ namespace datamunge::geometry {
 ///        (cumulative cost) where Fréchet takes a max (bottleneck cost) -- Fréchet cares about
 ///        the worst single moment of divergence, DTW about total accumulated divergence.
 [[nodiscard]] inline double discrete_frechet_distance(const std::vector<Point2D>& p, const std::vector<Point2D>& q) {
-    const std::size_t n = p.size();
-    const std::size_t m = q.size();
-    if (n == 0 || m == 0) {
-        throw std::invalid_argument("discrete_frechet_distance: both curves must be non-empty");
-    }
-
-    std::vector<std::vector<double>> ca(n, std::vector<double>(m, -1.0));
-    ca[0][0] = distance(p[0], q[0]);
-    for (std::size_t i = 1; i < n; ++i) ca[i][0] = std::max(ca[i - 1][0], distance(p[i], q[0]));
-    for (std::size_t j = 1; j < m; ++j) ca[0][j] = std::max(ca[0][j - 1], distance(p[0], q[j]));
-    for (std::size_t i = 1; i < n; ++i) {
-        for (std::size_t j = 1; j < m; ++j) {
-            const double prev_min = std::min({ca[i - 1][j], ca[i][j - 1], ca[i - 1][j - 1]});
-            ca[i][j] = std::max(prev_min, distance(p[i], q[j]));
-        }
-    }
-
-    return ca[n - 1][m - 1];
+    std::vector<datamunge_geometry_Point2D> cp, cq;
+    cp.reserve(p.size());
+    cq.reserve(q.size());
+    for (const auto& v : p) cp.push_back({v.x, v.y});
+    for (const auto& v : q) cq.push_back({v.x, v.y});
+    double out = 0;
+    base::check(datamunge_geometry_discrete_frechet_distance(cp.data(), cp.size(), cq.data(), cq.size(), &out));
+    return out;
 }
 
 } // namespace datamunge::geometry

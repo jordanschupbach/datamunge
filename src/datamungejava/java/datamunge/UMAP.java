@@ -34,7 +34,7 @@ public class UMAP extends NativeObject {
     @SuppressWarnings("this-escape")
     public UMAP(DataFrame data, List<String> featureColumns) {
         super(RAW);
-        Rosetta.construct(this, UMAP.class, false, 2612, data, featureColumns);
+        Rosetta.construct(this, UMAP.class, false, 3038, data, featureColumns);
     }
 
     /**
@@ -51,7 +51,7 @@ public class UMAP extends NativeObject {
     @SuppressWarnings("this-escape")
     public UMAP(DataFrame data, List<String> featureColumns, long nComponents) {
         super(RAW);
-        Rosetta.construct(this, UMAP.class, false, 2612, data, featureColumns, nComponents);
+        Rosetta.construct(this, UMAP.class, false, 3038, data, featureColumns, nComponents);
     }
 
     /**
@@ -69,7 +69,7 @@ public class UMAP extends NativeObject {
     @SuppressWarnings("this-escape")
     public UMAP(DataFrame data, List<String> featureColumns, long nComponents, long nNeighbors) {
         super(RAW);
-        Rosetta.construct(this, UMAP.class, false, 2612, data, featureColumns, nComponents, nNeighbors);
+        Rosetta.construct(this, UMAP.class, false, 3038, data, featureColumns, nComponents, nNeighbors);
     }
 
     /**
@@ -88,7 +88,7 @@ public class UMAP extends NativeObject {
     @SuppressWarnings("this-escape")
     public UMAP(DataFrame data, List<String> featureColumns, long nComponents, long nNeighbors, double minDist) {
         super(RAW);
-        Rosetta.construct(this, UMAP.class, false, 2612, data, featureColumns, nComponents, nNeighbors, minDist);
+        Rosetta.construct(this, UMAP.class, false, 3038, data, featureColumns, nComponents, nNeighbors, minDist);
     }
 
     /**
@@ -108,7 +108,7 @@ public class UMAP extends NativeObject {
     @SuppressWarnings("this-escape")
     public UMAP(DataFrame data, List<String> featureColumns, long nComponents, long nNeighbors, double minDist, long maxIterations) {
         super(RAW);
-        Rosetta.construct(this, UMAP.class, false, 2612, data, featureColumns, nComponents, nNeighbors, minDist, maxIterations);
+        Rosetta.construct(this, UMAP.class, false, 3038, data, featureColumns, nComponents, nNeighbors, minDist, maxIterations);
     }
 
     /**
@@ -129,7 +129,7 @@ public class UMAP extends NativeObject {
     @SuppressWarnings("this-escape")
     public UMAP(DataFrame data, List<String> featureColumns, long nComponents, long nNeighbors, double minDist, long maxIterations, double learningRate) {
         super(RAW);
-        Rosetta.construct(this, UMAP.class, false, 2612, data, featureColumns, nComponents, nNeighbors, minDist, maxIterations, learningRate);
+        Rosetta.construct(this, UMAP.class, false, 3038, data, featureColumns, nComponents, nNeighbors, minDist, maxIterations, learningRate);
     }
 
     /**
@@ -151,7 +151,7 @@ public class UMAP extends NativeObject {
     @SuppressWarnings("this-escape")
     public UMAP(DataFrame data, List<String> featureColumns, long nComponents, long nNeighbors, double minDist, long maxIterations, double learningRate, double negativeSampleRate) {
         super(RAW);
-        Rosetta.construct(this, UMAP.class, false, 2612, data, featureColumns, nComponents, nNeighbors, minDist, maxIterations, learningRate, negativeSampleRate);
+        Rosetta.construct(this, UMAP.class, false, 3038, data, featureColumns, nComponents, nNeighbors, minDist, maxIterations, learningRate, negativeSampleRate);
     }
 
     /**
@@ -174,7 +174,7 @@ public class UMAP extends NativeObject {
     @SuppressWarnings("this-escape")
     public UMAP(DataFrame data, List<String> featureColumns, long nComponents, long nNeighbors, double minDist, long maxIterations, double learningRate, double negativeSampleRate, String metric) {
         super(RAW);
-        Rosetta.construct(this, UMAP.class, false, 2612, data, featureColumns, nComponents, nNeighbors, minDist, maxIterations, learningRate, negativeSampleRate, metric);
+        Rosetta.construct(this, UMAP.class, false, 3038, data, featureColumns, nComponents, nNeighbors, minDist, maxIterations, learningRate, negativeSampleRate, metric);
     }
 
     /**
@@ -196,7 +196,7 @@ public class UMAP extends NativeObject {
     @SuppressWarnings("this-escape")
     public UMAP(DataFrame data, List<String> featureColumns, long nComponents, long nNeighbors, double minDist, long maxIterations, double learningRate, double negativeSampleRate, String metric, long seed) {
         super(RAW);
-        Rosetta.construct(this, UMAP.class, false, 2612, data, featureColumns, nComponents, nNeighbors, minDist, maxIterations, learningRate, negativeSampleRate, metric, seed);
+        Rosetta.construct(this, UMAP.class, false, 3038, data, featureColumns, nComponents, nNeighbors, minDist, maxIterations, learningRate, negativeSampleRate, metric, seed);
     }
 
     /**
@@ -213,7 +213,7 @@ public class UMAP extends NativeObject {
     @SuppressWarnings("this-escape")
     public UMAP(DataFrame data, String encodedFeatureColumns) {
         super(RAW);
-        Rosetta.construct(this, UMAP.class, false, 2612, data, encodedFeatureColumns);
+        Rosetta.construct(this, UMAP.class, false, 3038, data, encodedFeatureColumns);
     }
 
     /**
@@ -231,7 +231,7 @@ public class UMAP extends NativeObject {
     @SuppressWarnings("this-escape")
     public UMAP(DataFrame data, String encodedFeatureColumns, long nComponents) {
         super(RAW);
-        Rosetta.construct(this, UMAP.class, false, 2612, data, encodedFeatureColumns, nComponents);
+        Rosetta.construct(this, UMAP.class, false, 3038, data, encodedFeatureColumns, nComponents);
     }
 
     /**
@@ -250,7 +250,7 @@ public class UMAP extends NativeObject {
     @SuppressWarnings("this-escape")
     public UMAP(DataFrame data, String encodedFeatureColumns, long nComponents, long nNeighbors) {
         super(RAW);
-        Rosetta.construct(this, UMAP.class, false, 2612, data, encodedFeatureColumns, nComponents, nNeighbors);
+        Rosetta.construct(this, UMAP.class, false, 3038, data, encodedFeatureColumns, nComponents, nNeighbors);
     }
 
     /**
@@ -270,7 +270,7 @@ public class UMAP extends NativeObject {
     @SuppressWarnings("this-escape")
     public UMAP(DataFrame data, String encodedFeatureColumns, long nComponents, long nNeighbors, double minDist) {
         super(RAW);
-        Rosetta.construct(this, UMAP.class, false, 2612, data, encodedFeatureColumns, nComponents, nNeighbors, minDist);
+        Rosetta.construct(this, UMAP.class, false, 3038, data, encodedFeatureColumns, nComponents, nNeighbors, minDist);
     }
 
     /**
@@ -291,7 +291,7 @@ public class UMAP extends NativeObject {
     @SuppressWarnings("this-escape")
     public UMAP(DataFrame data, String encodedFeatureColumns, long nComponents, long nNeighbors, double minDist, long maxIterations) {
         super(RAW);
-        Rosetta.construct(this, UMAP.class, false, 2612, data, encodedFeatureColumns, nComponents, nNeighbors, minDist, maxIterations);
+        Rosetta.construct(this, UMAP.class, false, 3038, data, encodedFeatureColumns, nComponents, nNeighbors, minDist, maxIterations);
     }
 
     /**
@@ -313,7 +313,7 @@ public class UMAP extends NativeObject {
     @SuppressWarnings("this-escape")
     public UMAP(DataFrame data, String encodedFeatureColumns, long nComponents, long nNeighbors, double minDist, long maxIterations, double learningRate) {
         super(RAW);
-        Rosetta.construct(this, UMAP.class, false, 2612, data, encodedFeatureColumns, nComponents, nNeighbors, minDist, maxIterations, learningRate);
+        Rosetta.construct(this, UMAP.class, false, 3038, data, encodedFeatureColumns, nComponents, nNeighbors, minDist, maxIterations, learningRate);
     }
 
     /**
@@ -336,7 +336,7 @@ public class UMAP extends NativeObject {
     @SuppressWarnings("this-escape")
     public UMAP(DataFrame data, String encodedFeatureColumns, long nComponents, long nNeighbors, double minDist, long maxIterations, double learningRate, double negativeSampleRate) {
         super(RAW);
-        Rosetta.construct(this, UMAP.class, false, 2612, data, encodedFeatureColumns, nComponents, nNeighbors, minDist, maxIterations, learningRate, negativeSampleRate);
+        Rosetta.construct(this, UMAP.class, false, 3038, data, encodedFeatureColumns, nComponents, nNeighbors, minDist, maxIterations, learningRate, negativeSampleRate);
     }
 
     /**
@@ -360,7 +360,7 @@ public class UMAP extends NativeObject {
     @SuppressWarnings("this-escape")
     public UMAP(DataFrame data, String encodedFeatureColumns, long nComponents, long nNeighbors, double minDist, long maxIterations, double learningRate, double negativeSampleRate, String metric) {
         super(RAW);
-        Rosetta.construct(this, UMAP.class, false, 2612, data, encodedFeatureColumns, nComponents, nNeighbors, minDist, maxIterations, learningRate, negativeSampleRate, metric);
+        Rosetta.construct(this, UMAP.class, false, 3038, data, encodedFeatureColumns, nComponents, nNeighbors, minDist, maxIterations, learningRate, negativeSampleRate, metric);
     }
 
     /**
@@ -383,7 +383,7 @@ public class UMAP extends NativeObject {
     @SuppressWarnings("this-escape")
     public UMAP(DataFrame data, String encodedFeatureColumns, long nComponents, long nNeighbors, double minDist, long maxIterations, double learningRate, double negativeSampleRate, String metric, long seed) {
         super(RAW);
-        Rosetta.construct(this, UMAP.class, false, 2612, data, encodedFeatureColumns, nComponents, nNeighbors, minDist, maxIterations, learningRate, negativeSampleRate, metric, seed);
+        Rosetta.construct(this, UMAP.class, false, 3038, data, encodedFeatureColumns, nComponents, nNeighbors, minDist, maxIterations, learningRate, negativeSampleRate, metric, seed);
     }
 
     /**
@@ -394,7 +394,7 @@ public class UMAP extends NativeObject {
      * @return the result
      */
     public List<String> featureNames() {
-        return Rosetta.asList(Rosetta.call(2600, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(3026, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -405,7 +405,7 @@ public class UMAP extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2601, this));
+        return Rosetta.asLong(Rosetta.call(3027, this));
     }
 
     /**
@@ -416,7 +416,7 @@ public class UMAP extends NativeObject {
      * @return the result
      */
     public long nComponents() {
-        return Rosetta.asLong(Rosetta.call(2602, this));
+        return Rosetta.asLong(Rosetta.call(3028, this));
     }
 
     /**
@@ -427,7 +427,7 @@ public class UMAP extends NativeObject {
      * @return the result
      */
     public long[] keptRowIndices() {
-        return Rosetta.asLongs(Rosetta.call(2603, this));
+        return Rosetta.asLongs(Rosetta.call(3029, this));
     }
 
     /**
@@ -439,7 +439,7 @@ public class UMAP extends NativeObject {
      * @return the result
      */
     public double[] dimension(long index) {
-        return Rosetta.asDoubles(Rosetta.call(2604, this, index));
+        return Rosetta.asDoubles(Rosetta.call(3030, this, index));
     }
 
     /**
@@ -450,7 +450,7 @@ public class UMAP extends NativeObject {
      * @return the result
      */
     public DataFrame embeddingFrame() {
-        return Rosetta.asObject(Rosetta.call(2605, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(3031, this), DataFrame.class);
     }
 
     /**
@@ -461,7 +461,7 @@ public class UMAP extends NativeObject {
      * @return the result
      */
     public double[] sigmas() {
-        return Rosetta.asDoubles(Rosetta.call(2606, this));
+        return Rosetta.asDoubles(Rosetta.call(3032, this));
     }
 
     /**
@@ -472,7 +472,7 @@ public class UMAP extends NativeObject {
      * @return the result
      */
     public double[] rhos() {
-        return Rosetta.asDoubles(Rosetta.call(2607, this));
+        return Rosetta.asDoubles(Rosetta.call(3033, this));
     }
 
     /**
@@ -483,7 +483,7 @@ public class UMAP extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2608, this));
+        return Rosetta.asString(Rosetta.call(3034, this));
     }
 
     /**
@@ -492,7 +492,7 @@ public class UMAP extends NativeObject {
      * <p>C++: {@code void datamunge::UMAP::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2609, this);
+        Rosetta.call(3035, this);
     }
 
     /**
@@ -505,7 +505,7 @@ public class UMAP extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding() {
-        return Rosetta.asObject(Rosetta.call(2610, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3036, this), RPlot.class);
     }
 
     /**
@@ -519,7 +519,7 @@ public class UMAP extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding(long dimensionX) {
-        return Rosetta.asObject(Rosetta.call(2610, this, dimensionX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3036, this, dimensionX), RPlot.class);
     }
 
     /**
@@ -532,7 +532,7 @@ public class UMAP extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding(long dimensionX, long dimensionY) {
-        return Rosetta.asObject(Rosetta.call(2610, this, dimensionX, dimensionY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3036, this, dimensionX, dimensionY), RPlot.class);
     }
 
     /**
@@ -546,7 +546,7 @@ public class UMAP extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels) {
-        return Rosetta.asObject(Rosetta.call(2611, this, groupLabels), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3037, this, groupLabels), RPlot.class);
     }
 
     /**
@@ -561,7 +561,7 @@ public class UMAP extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels, long dimensionX) {
-        return Rosetta.asObject(Rosetta.call(2611, this, groupLabels, dimensionX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3037, this, groupLabels, dimensionX), RPlot.class);
     }
 
     /**
@@ -575,6 +575,6 @@ public class UMAP extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels, long dimensionX, long dimensionY) {
-        return Rosetta.asObject(Rosetta.call(2611, this, groupLabels, dimensionX, dimensionY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3037, this, groupLabels, dimensionX, dimensionY), RPlot.class);
     }
 }

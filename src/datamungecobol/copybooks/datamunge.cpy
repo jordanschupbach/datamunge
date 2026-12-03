@@ -261,6 +261,60 @@
        78 DM-DATA-SERIES-KIND-TEXT VALUE 5.
        78 DM-DATA-SERIES-KIND-SEGMENT VALUE 6.
 
+      *>> C++ enum datamunge::graphics::MarkerShape (MARKER-SHAPE
+      *>>   fields).
+      *>>
+      *>> One drawn layer of a plot (points, a line, bars, a box, a
+      *>>   polygon, a label, or
+      *>> segments), as stored by RPlot's layer verbs and read back
+      *>>   through Plot::series().
+      *>> Marker drawn at each point of a scatter layer. Shapes give a
+      *>>   second, colour-free cue for
+      *>> groups (redundant encoding), so figures stay readable in
+      *>>   greyscale and for colour-blind
+      *>> readers.
+      *>>
+      *>> A plain aggregate holding data coordinates and styling. Which
+      *>>   fields matter depends on
+      *>> kind; each Kind value documents how it reads x, y, and the
+      *>>   other fields. Layers are drawn
+      *>> in insertion order, after the reference lines, and every
+      *>>   layer's coordinates widen the
+      *>> automatic axis ranges (bars also pull the y range down or up
+      *>>   to 0). A nonempty label puts
+      *>> the layer in the automatic legend unless it is a Text layer.
+      *>>   User code normally creates
+      *>> layers through RPlot verbs (points(), lines(), bars(), ...)
+      *>>   and only reads this struct.
+      *>>
+      *>> **Example**
+      *>>
+      *>> ```cpp
+      *>> auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0),
+      *>>   "pts");
+      *>> const dm::graphics::DataSeries& s = plt.series()[0];
+      *>> std::print("{} {} {} {}\n", s.kind ==
+      *>>   dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
+      *>>            s.label, s.marker_size); // true 2 pts 4
+      *>> ```
+      *>>
+      *>> **Example**
+      *>>
+      *>> ```cpp
+      *>> auto p = dm::graphics::RPlot::create();
+      *>> p.points({1, 2}, {1, 2},
+      *>>   "a").marker(dm::graphics::MarkerShape::Triangle);
+      *>> std::println("{}", p.to_svg().find("<polygon") !=
+      *>>   std::string::npos); // true
+      *>> ```
+      *>>
+      *>> See also: RPlot::marker(), class_marker()
+       78 DM-MARKER-SHAPE-CIRCLE VALUE 0.
+       78 DM-MARKER-SHAPE-SQUARE VALUE 1.
+       78 DM-MARKER-SHAPE-TRIANGLE VALUE 2.
+       78 DM-MARKER-SHAPE-DIAMOND VALUE 3.
+       78 DM-MARKER-SHAPE-CROSS VALUE 4.
+
       *>> C++ enum datamunge::image::ImageMode (IMAGE-MODE fields).
       *>>
       *>> The number of stored bytes per pixel doubles as the mode's own
@@ -2979,6 +3033,95 @@
       *>>   into its owner, which it keeps alive).
           05 DM-NUTS-RESULT-ENERGY-VALUE USAGE BINARY-DOUBLE UNSIGNED.
 
+      *>> std::vector<double> datamunge::bayes::NUTSResult::accept_stat
+      *>> CALL "dm_nuts_result_accept_stat_get" USING
+      *>>   DM-NUTS-RESULT-ACCEPT-STAT DM-STATUS (reads -VALUE)
+      *>> CALL "dm_nuts_result_accept_stat_set" USING
+      *>>   DM-NUTS-RESULT-ACCEPT-STAT DM-STATUS (writes -VALUE)
+      *>>
+      *>> Per post-warmup draw: the acceptance statistic (mean
+      *>>   Metropolis acceptance
+      *>> probability over the trajectory's leaves), the quantity
+      *>>   step-size adaptation targets.
+       01 DM-NUTS-RESULT-ACCEPT-STAT.
+      *>> Self: the NUTS-RESULT handle.
+          05 DM-NUTS-RESULT-ACCEPT-STAT-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Value (std::vector<double>): VECTOR-DOUBLE handle (new; refers
+      *>>   into its owner, which it keeps alive).
+          05 DM-NUTS-RESULT-ACCEPT-STAT-VALUE USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *>> std::vector<std::vector<double>>
+      *>>   datamunge::bayes::NUTSResult::warmup_samples
+      *>> CALL "dm_nuts_result_warmup_samples_get" USING
+      *>>   DM-NUTS-RESULT-WARMUP-SAMPLES DM-STATUS (reads -VALUE)
+      *>> CALL "dm_nuts_result_warmup_samples_set" USING
+      *>>   DM-NUTS-RESULT-WARMUP-SAMPLES DM-STATUS (writes -VALUE)
+      *>>
+      *>> Warmup draws, one per warmup iteration (for trace plots with
+      *>>   warmup shown).
+       01 DM-NUTS-RESULT-WARMUP-SAMPLES.
+      *>> Self: the NUTS-RESULT handle.
+          05 DM-NUTS-RESULT-WARMUP-SAMPLES-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Value (std::vector<std::vector<double>>): VECTOR-VECTOR-DOUBLE
+      *>>   handle (new; refers into its owner, which it keeps alive).
+          05 DM-NUTS-RESULT-WARMUP-SAMPLES-VALUE USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *>> std::vector<double>
+      *>>   datamunge::bayes::NUTSResult::warmup_step_size
+      *>> CALL "dm_nuts_result_warmup_step_size_get" USING
+      *>>   DM-NUTS-RESULT-WARMUP-STEP-SIZE DM-STATUS (reads -VALUE)
+      *>> CALL "dm_nuts_result_warmup_step_size_set" USING
+      *>>   DM-NUTS-RESULT-WARMUP-STEP-SIZE DM-STATUS (writes -VALUE)
+      *>>
+      *>> Step size used in each warmup iteration (the dual-averaging
+      *>>   path).
+       01 DM-NUTS-RESULT-WARMUP-STEP-SIZE.
+      *>> Self: the NUTS-RESULT handle.
+          05 DM-NUTS-RESULT-WARMUP-STEP-SIZE-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Value (std::vector<double>): VECTOR-DOUBLE handle (new; refers
+      *>>   into its owner, which it keeps alive).
+          05 DM-NUTS-RESULT-WARMUP-STEP-SIZE-VALUE USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *>> std::vector<double>
+      *>>   datamunge::bayes::NUTSResult::warmup_accept_stat
+      *>> CALL "dm_nuts_result_warmup_accept_stat_get" USING
+      *>>   DM-NUTS-RESULT-WARMUP-ACCEPT-STAT DM-STATUS (reads -VALUE)
+      *>> CALL "dm_nuts_result_warmup_accept_stat_set" USING
+      *>>   DM-NUTS-RESULT-WARMUP-ACCEPT-STAT DM-STATUS (writes -VALUE)
+      *>>
+      *>> Acceptance statistic of each warmup iteration.
+       01 DM-NUTS-RESULT-WARMUP-ACCEPT-STAT.
+      *>> Self: the NUTS-RESULT handle.
+          05 DM-NUTS-RESULT-WARMUP-ACCEPT-STAT-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Value (std::vector<double>): VECTOR-DOUBLE handle (new; refers
+      *>>   into its owner, which it keeps alive).
+          05 DM-NUTS-RESULT-WARMUP-ACCEPT-STAT-VALUE USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *>> std::vector<int>
+      *>>   datamunge::bayes::NUTSResult::warmup_tree_depth
+      *>> CALL "dm_nuts_result_warmup_tree_depth_get" USING
+      *>>   DM-NUTS-RESULT-WARMUP-TREE-DEPTH DM-STATUS (reads -VALUE)
+      *>> CALL "dm_nuts_result_warmup_tree_depth_set" USING
+      *>>   DM-NUTS-RESULT-WARMUP-TREE-DEPTH DM-STATUS (writes -VALUE)
+      *>>
+      *>> Tree depth of each warmup iteration.
+       01 DM-NUTS-RESULT-WARMUP-TREE-DEPTH.
+      *>> Self: the NUTS-RESULT handle.
+          05 DM-NUTS-RESULT-WARMUP-TREE-DEPTH-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Value (std::vector<int>): VECTOR-INT handle (new; refers into
+      *>>   its owner, which it keeps alive).
+          05 DM-NUTS-RESULT-WARMUP-TREE-DEPTH-VALUE USAGE BINARY-DOUBLE
+              UNSIGNED.
+
       *> ----------------------------------------------------------------
       *>   NUTS
 
@@ -3586,35 +3729,6 @@
       *>> C++ class datamunge::graphics::DataSeries. Close the handle
       *>>   with CALL "dm_close".
       *>>
-      *>> One drawn layer of a plot (points, a line, bars, a box, a
-      *>>   polygon, a label, or
-      *>> segments), as stored by RPlot's layer verbs and read back
-      *>>   through Plot::series().
-      *>>
-      *>> A plain aggregate holding data coordinates and styling. Which
-      *>>   fields matter depends on
-      *>> kind; each Kind value documents how it reads x, y, and the
-      *>>   other fields. Layers are drawn
-      *>> in insertion order, after the reference lines, and every
-      *>>   layer's coordinates widen the
-      *>> automatic axis ranges (bars also pull the y range down or up
-      *>>   to 0). A nonempty label puts
-      *>> the layer in the automatic legend unless it is a Text layer.
-      *>>   User code normally creates
-      *>> layers through RPlot verbs (points(), lines(), bars(), ...)
-      *>>   and only reads this struct.
-      *>>
-      *>> **Example**
-      *>>
-      *>> ```cpp
-      *>> auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0),
-      *>>   "pts");
-      *>> const dm::graphics::DataSeries& s = plt.series()[0];
-      *>> std::print("{} {} {} {}\n", s.kind ==
-      *>>   dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
-      *>>            s.label, s.marker_size); // true 2 pts 4
-      *>> ```
-      *>>
       *>> See also: Plot::series(), RPlot::points(), RPlot::lines()
        01 DM-DATA-SERIES-NEW.
       *>> Result: DATA-SERIES handle (new; close it).
@@ -3756,6 +3870,21 @@
       *>> Value (bool): 0 or 1.
           05 DM-DATA-SERIES-FILLED-VALUE USAGE BINARY-CHAR UNSIGNED.
 
+      *>> double datamunge::graphics::DataSeries::text_hjust
+      *>> CALL "dm_data_series_text_hjust_get" USING
+      *>>   DM-DATA-SERIES-TEXT-HJUST DM-STATUS (reads -VALUE)
+      *>> CALL "dm_data_series_text_hjust_set" USING
+      *>>   DM-DATA-SERIES-TEXT-HJUST DM-STATUS (writes -VALUE)
+      *>>
+      *>> Text only: 0 starts the text at x, 0.5 centres it, 1 ends it
+      *>>   at x (R's `adj`).
+       01 DM-DATA-SERIES-TEXT-HJUST.
+      *>> Self: the DATA-SERIES handle.
+          05 DM-DATA-SERIES-TEXT-HJUST-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Value (double): double.
+          05 DM-DATA-SERIES-TEXT-HJUST-VALUE USAGE COMP-2.
+
       *>> std::vector<RGBA>
       *>>   datamunge::graphics::DataSeries::point_colors
       *>> CALL "dm_data_series_point_colors_get" USING
@@ -3773,6 +3902,25 @@
       *>>   its owner, which it keeps alive).
           05 DM-DATA-SERIES-POINT-COLORS-VALUE USAGE BINARY-DOUBLE
               UNSIGNED.
+
+      *>> MarkerShape datamunge::graphics::DataSeries::marker_shape
+      *>> CALL "dm_data_series_marker_shape_get" USING
+      *>>   DM-DATA-SERIES-MARKER-SHAPE DM-STATUS (reads -VALUE)
+      *>> CALL "dm_data_series_marker_shape_set" USING
+      *>>   DM-DATA-SERIES-MARKER-SHAPE DM-STATUS (writes -VALUE)
+      *>>
+      *>> Scatter only: the marker drawn at each point.
+       01 DM-DATA-SERIES-MARKER-SHAPE.
+      *>> Self: the DATA-SERIES handle.
+          05 DM-DATA-SERIES-MARKER-SHAPE-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Value (MarkerShape): MARKER-SHAPE value (see the 88 levels).
+          05 DM-DATA-SERIES-MARKER-SHAPE-VALUE USAGE BINARY-LONG SIGNED.
+             88 DM-DATA-SERIES-MARKER-SHAPE-VALUE-CIRCLE VALUE 0.
+             88 DM-DATA-SERIES-MARKER-SHAPE-VALUE-SQUARE VALUE 1.
+             88 DM-DATA-SERIES-MARKER-SHAPE-VALUE-TRIANGLE VALUE 2.
+             88 DM-DATA-SERIES-MARKER-SHAPE-VALUE-DIAMOND VALUE 3.
+             88 DM-DATA-SERIES-MARKER-SHAPE-VALUE-CROSS VALUE 4.
 
       *> ----------------------------------------------------------------
       *>   AB-LINE
@@ -4276,6 +4424,40 @@
       *>> Result (Plot &): PLOT handle (new; refers into its owner,
       *>>   which it keeps alive). This plot, for chaining.
           05 DM-PLOT-Y-LIMITS-RESULT USAGE BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::graphics::Plot::aspect(double ratio) -> Plot &
+      *>> CALL "dm_plot_aspect" USING DM-PLOT-ASPECT DM-STATUS
+      *>>
+      *>> Base-class form of RPlot::aspect(): fixes the ratio of the
+      *>>   length of one y unit to
+      *>> one x unit.
+      *>>
+      *>> Errors (a non-zero status):
+      *>> - std::invalid_argument: If `ratio` is negative or not finite;
+      *>>   the plot is unchanged.
+      *>>
+      *>> See also: RPlot::aspect()
+       01 DM-PLOT-ASPECT.
+      *>> Self: the PLOT handle.
+          05 DM-PLOT-ASPECT-SELF USAGE BINARY-DOUBLE UNSIGNED.
+      *>> ratio (double): double. Positive ratio, or zero to fill the
+      *>>   plotting area (the default).
+          05 DM-PLOT-ASPECT-RATIO USAGE COMP-2.
+      *>> Result (Plot &): PLOT handle (new; refers into its owner,
+      *>>   which it keeps alive). This plot, for chaining.
+          05 DM-PLOT-ASPECT-RESULT USAGE BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::graphics::Plot::aspect_ratio() const -> double
+      *>> CALL "dm_plot_aspect_ratio_2" USING DM-PLOT-ASPECT-RATIO-2
+      *>>   DM-STATUS
+      *>>
+      *>> Returns the ratio set by aspect(), or zero when the axes are
+      *>>   scaled independently.
+       01 DM-PLOT-ASPECT-RATIO-2.
+      *>> Self: the PLOT handle.
+          05 DM-PLOT-ASPECT-RATIO-2-SELF USAGE BINARY-DOUBLE UNSIGNED.
+      *>> Result (double): double. The stored ratio.
+          05 DM-PLOT-ASPECT-RATIO-2-RESULT USAGE COMP-2.
 
       *>> datamunge::graphics::Plot::hide_axes(bool enabled = true) ->
       *>>   Plot &
@@ -5939,6 +6121,47 @@
       *>>   which it keeps alive). This plot, for chaining.
           05 DM-R-PLOT-X-LIMITS-RESULT USAGE BINARY-DOUBLE UNSIGNED.
 
+      *>> datamunge::graphics::RPlot::aspect(double ratio) -> RPlot &
+      *>> CALL "dm_r_plot_aspect" USING DM-R-PLOT-ASPECT DM-STATUS
+      *>>
+      *>> Fixes the ratio of the length of one y unit to one x unit,
+      *>>   like R's `asp`.
+      *>>
+      *>> When the plot is drawn, the axis whose units would be too long
+      *>>   is widened symmetrically
+      *>> about the centre of its range (including any limits set with
+      *>>   x_limits() or y_limits()), so
+      *>> the requested ratio holds for the final plotting area.
+      *>>   `aspect(1)` makes circles round.
+      *>>
+      *>> **Example**
+      *>>
+      *>> ```cpp
+      *>> auto plt = dm::Plot(dm::c(-1.0, 1.0), dm::c(-1.0,
+      *>>   1.0)).aspect(1.0);
+      *>> std::print("{}\n", plt.aspect_ratio()); // 1
+      *>> ```
+      *>>
+      *>> **References**
+      *>>
+      *>> - R `plot.window()` (`asp`):
+      *>>   https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.window.html
+      *>>
+      *>> Errors (a non-zero status):
+      *>> - std::invalid_argument: If `ratio` is negative or not finite;
+      *>>   the plot is unchanged.
+      *>>
+      *>> See also: x_limits(), y_limits()
+       01 DM-R-PLOT-ASPECT.
+      *>> Self: the R-PLOT handle.
+          05 DM-R-PLOT-ASPECT-SELF USAGE BINARY-DOUBLE UNSIGNED.
+      *>> ratio (double): double. Positive ratio, or zero to scale the
+      *>>   axes independently (the default).
+          05 DM-R-PLOT-ASPECT-RATIO USAGE COMP-2.
+      *>> Result (RPlot &): R-PLOT handle (new; refers into its owner,
+      *>>   which it keeps alive). This plot, for chaining.
+          05 DM-R-PLOT-ASPECT-RESULT USAGE BINARY-DOUBLE UNSIGNED.
+
       *>> datamunge::graphics::RPlot::y_limits(double min_y, double
       *>>   max_y) -> RPlot &
       *>> CALL "dm_r_plot_y_limits" USING DM-R-PLOT-Y-LIMITS DM-STATUS
@@ -7217,6 +7440,36 @@
           05 DM-R-PLT-PNTS-VCTR-DBL-VECTOR-DOUBLE-RGB-DOUBLE-RESULT
               USAGE BINARY-DOUBLE UNSIGNED.
 
+      *>> datamunge::graphics::RPlot::marker(MarkerShape shape) -> RPlot
+      *>>   &
+      *>> CALL "dm_r_plot_marker" USING DM-R-PLOT-MARKER DM-STATUS
+      *>>
+      *>> Sets the marker shape of the most recently added scatter
+      *>>   layer.
+      *>>
+      *>> **Example**
+      *>>
+      *>> See MarkerShape.
+      *>>
+      *>> Errors (a non-zero status):
+      *>> - std::logic_error: If the last layer is not a scatter layer.
+      *>>
+      *>> See also: MarkerShape, graphics::class_marker()
+       01 DM-R-PLOT-MARKER.
+      *>> Self: the R-PLOT handle.
+          05 DM-R-PLOT-MARKER-SELF USAGE BINARY-DOUBLE UNSIGNED.
+      *>> shape (MarkerShape): MARKER-SHAPE value (see the 88 levels).
+      *>>   The shape to draw.
+          05 DM-R-PLOT-MARKER-SHAPE USAGE BINARY-LONG SIGNED.
+             88 DM-R-PLOT-MARKER-SHAPE-CIRCLE VALUE 0.
+             88 DM-R-PLOT-MARKER-SHAPE-SQUARE VALUE 1.
+             88 DM-R-PLOT-MARKER-SHAPE-TRIANGLE VALUE 2.
+             88 DM-R-PLOT-MARKER-SHAPE-DIAMOND VALUE 3.
+             88 DM-R-PLOT-MARKER-SHAPE-CROSS VALUE 4.
+      *>> Result (RPlot &): R-PLOT handle (new; refers into its owner,
+      *>>   which it keeps alive). This plot, for chaining.
+          05 DM-R-PLOT-MARKER-RESULT USAGE BINARY-DOUBLE UNSIGNED.
+
       *>> datamunge::graphics::RPlot::points(std::vector<double> x,
       *>>   std::vector<double> y, const char * label) -> RPlot &
       *>> CALL "dm_r_plot_points" USING DM-R-PLOT-POINTS DM-STATUS
@@ -7730,16 +7983,19 @@
 
       *>> datamunge::graphics::RPlot::text(double x, double y,
       *>>   std::string label, RGBA color = ..., double font_size =
-      *>>   14.0) -> RPlot &
+      *>>   14.0, double hjust = 0.5) -> RPlot &
       *>> CALL "dm_r_plot_text" USING DM-R-PLOT-TEXT DM-STATUS
       *>>
       *>> Draws `label` centered on the data point (`x`, `y`), like R's
       *>> `text(x, y, labels = label)`.
       *>>
-      *>> The text is centered both horizontally and vertically on the
-      *>>   point, like R's default
-      *>> `adj`. The point counts toward the automatic axis ranges, but
-      *>>   the text's extent does not,
+      *>> The text is centered vertically on the point and, by default,
+      *>>   horizontally too, like R's
+      *>> default `adj`; `hjust` 0 starts the text at the point and 1
+      *>>   ends it there (values in
+      *>> between round to the nearest of the three). The point counts
+      *>>   toward the automatic axis
+      *>> ranges, but the text's extent does not,
       *>> so long labels near the edge can overflow. Text layers never
       *>>   appear in the legend, and
       *>> set_col() recolors them along with the data.
@@ -7760,11 +8016,14 @@
       *>> - R `text()`:
       *>>   https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/text.html
       *>>
+      *>> Errors (a non-zero status):
+      *>> - std::invalid_argument: If `hjust` is outside [0, 1].
+      *>>
       *>> See also: pie(), legend()
        01 DM-R-PLOT-TEXT.
       *>> Self: the R-PLOT handle.
           05 DM-R-PLOT-TEXT-SELF USAGE BINARY-DOUBLE UNSIGNED.
-      *>> Arguments to send: 3 to 5 (C++ defaults fill the rest);
+      *>> Arguments to send: 3 to 6 (C++ defaults fill the rest);
       *>>   initially 3.
           05 DM-R-PLOT-TEXT-GIVEN USAGE BINARY-LONG SIGNED VALUE 3.
       *>> x (double): double. Horizontal position, in data units.
@@ -7783,6 +8042,9 @@
       *>> font_size (double = 14.0): double. Font size in pixels
       *>>   (default 14).
           05 DM-R-PLOT-TEXT-FONT-SIZE USAGE COMP-2.
+      *>> hjust (double = 0.5): double. Horizontal justification: 0
+      *>>   left, 0.5 centred (default), 1 right.
+          05 DM-R-PLOT-TEXT-HJUST USAGE COMP-2.
       *>> Result (RPlot &): R-PLOT handle (new; refers into its owner,
       *>>   which it keeps alive). This plot, for chaining.
           05 DM-R-PLOT-TEXT-RESULT USAGE BINARY-DOUBLE UNSIGNED.
@@ -7863,9 +8125,10 @@
       *>> beyond the outermost centres). Its colour is the palette entry
       *>>   for z[i][j] on a linear
       *>> scale from `z_min` to `z_max`; NaN cells are left empty. Each
-      *>>   cell is added as a filled
-      *>> polygon, so the grid should have at most tens of thousands of
-      *>>   cells.
+      *>>   run of vertically adjacent
+      *>> cells with the same palette colour in one column is added as a
+      *>>   single filled polygon, so a
+      *>> short palette keeps large grids (e.g. spectrograms) small.
       *>>
       *>> **Example**
       *>>
@@ -16254,6 +16517,119 @@
               UNSIGNED.
       *>> z (const std::vector<double> &): VECTOR-DOUBLE handle.
           05 DM-PARTICLE-FILTER-UPDATE-Z USAGE BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::filter::ParticleFilter::particles() const -> const
+      *>>   std::vector<std::vector<double>> &
+      *>> CALL "dm_particle_filter_particles" USING
+      *>>   DM-PARTICLE-FILTER-PARTICLES DM-STATUS
+      *>>
+      *>> The current particles (after the last resampling, or the
+      *>>   initial draw).
+      *>>
+      *>> **Example**
+      *>>
+      *>> ```cpp
+      *>> struct Id : dm::filter::VectorFunction { std::vector<double>
+      *>>   evaluate(const std::vector<double>& x) override { return x;
+      *>>   } } f, h;
+      *>> dm::filter::ParticleFilter pf(f, h, {{1}}, {{1}}, {0}, {{1}},
+      *>>   50);
+      *>> pf.predict(); pf.update({0.5});
+      *>> std::println("{} {}", pf.particles().size(),
+      *>>   pf.effective_sample_size() <= 50); // 50 true
+      *>> ```
+      *>>
+      *>> See also: weights(), weighted_particles()
+       01 DM-PARTICLE-FILTER-PARTICLES.
+      *>> Self: the PARTICLE-FILTER handle.
+          05 DM-PARTICLE-FILTER-PARTICLES-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Result (const std::vector<std::vector<double>> &):
+      *>>   VECTOR-VECTOR-DOUBLE handle (new; close it). One state
+      *>>   vector per particle.
+          05 DM-PARTICLE-FILTER-PARTICLES-RESULT USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *>> datamunge::filter::ParticleFilter::weights() const -> const
+      *>>   std::vector<double> &
+      *>> CALL "dm_particle_filter_weights" USING
+      *>>   DM-PARTICLE-FILTER-WEIGHTS DM-STATUS
+      *>>
+      *>> The current normalized weights (uniform after resampling).
+      *>>
+      *>> See also: particles()
+       01 DM-PARTICLE-FILTER-WEIGHTS.
+      *>> Self: the PARTICLE-FILTER handle.
+          05 DM-PARTICLE-FILTER-WEIGHTS-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Result (const std::vector<double> &): VECTOR-DOUBLE handle
+      *>>   (new; close it). One weight per particle.
+          05 DM-PARTICLE-FILTER-WEIGHTS-RESULT USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *>> datamunge::filter::ParticleFilter::weighted_particles() const
+      *>>   -> const std::vector<std::vector<double>> &
+      *>> CALL "dm_particle_filter_weighted_particles" USING
+      *>>   DM-PARTICLE-FILTER-WEIGHTED-PARTICLES DM-STATUS
+      *>>
+      *>> The particles of the last update() as they were weighted,
+      *>>   before resampling. Empty
+      *>> before the first update().
+      *>>
+      *>> See also: weighted_weights(), effective_sample_size()
+       01 DM-PARTICLE-FILTER-WEIGHTED-PARTICLES.
+      *>> Self: the PARTICLE-FILTER handle.
+          05 DM-PARTICLE-FILTER-WEIGHTED-PARTICLES-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (const std::vector<std::vector<double>> &):
+      *>>   VECTOR-VECTOR-DOUBLE handle (new; close it). One state
+      *>>   vector per particle.
+          05 DM-PARTICLE-FILTER-WEIGHTED-PARTICLES-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::filter::ParticleFilter::weighted_weights() const ->
+      *>>   const std::vector<double> &
+      *>> CALL "dm_particle_filter_weighted_weights" USING
+      *>>   DM-PARTICLE-FILTER-WEIGHTED-WEIGHTS DM-STATUS
+      *>>
+      *>> The normalized weights of the last update() before resampling.
+      *>>   Empty before the
+      *>> first update().
+      *>>
+      *>> See also: weighted_particles(), effective_sample_size()
+       01 DM-PARTICLE-FILTER-WEIGHTED-WEIGHTS.
+      *>> Self: the PARTICLE-FILTER handle.
+          05 DM-PARTICLE-FILTER-WEIGHTED-WEIGHTS-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (const std::vector<double> &): VECTOR-DOUBLE handle
+      *>>   (new; close it). One weight per particle, summing to 1.
+          05 DM-PARTICLE-FILTER-WEIGHTED-WEIGHTS-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::filter::ParticleFilter::effective_sample_size()
+      *>>   const -> double
+      *>> CALL "dm_particle_filter_effective_sample_size" USING
+      *>>   DM-PARTICLE-FILTER-EFFECTIVE-SAMPLE-SIZE DM-STATUS
+      *>>
+      *>> Effective sample size 1 / Σ wᵢ² of the last update's
+      *>>   weights (the particle count
+      *>> before the first update).
+      *>>
+      *>> **References**
+      *>>
+      *>> - A. Kong, J. S. Liu and W. H. Wong (1994). Sequential
+      *>>   imputations and Bayesian missing data problems. JASA 89,
+      *>>   278–288.
+      *>>
+      *>> See also: weighted_weights()
+       01 DM-PARTICLE-FILTER-EFFECTIVE-SAMPLE-SIZE.
+      *>> Self: the PARTICLE-FILTER handle.
+          05 DM-PARTICLE-FILTER-EFFECTIVE-SAMPLE-SIZE-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (double): double. A value between 1 and the particle
+      *>>   count.
+          05 DM-PARTICLE-FILTER-EFFECTIVE-SAMPLE-SIZE-RESULT USAGE
+              COMP-2.
 
       *>> datamunge::filter::ParticleFilter::state() const ->
       *>>   std::vector<double>
@@ -29794,6 +30170,215 @@
               BINARY-DOUBLE UNSIGNED.
 
       *> ----------------------------------------------------------------
+      *>   SWAP-ATTEMPT
+
+      *>> datamunge::optim::SwapAttempt::SwapAttempt() -> SWAP-ATTEMPT
+      *>>   handle
+      *>> CALL "dm_swap_attempt_new" USING DM-SWAP-ATTEMPT-NEW DM-STATUS
+      *>>
+      *>> C++ class datamunge::optim::SwapAttempt. Close the handle with
+      *>>   CALL "dm_close".
+      *>>
+      *>> One attempted exchange between adjacent ladder slots in a
+      *>>   ParallelTempering run.
+      *>>
+      *>> **Example**
+      *>>
+      *>> ```cpp
+      *>> dm::optim::SwapAttempt s{.sweep = 9, .slot = 0, .probability =
+      *>>   0.5, .accepted = true};
+      *>> std::print("{}\n", s.slot); // 0
+      *>> ```
+       01 DM-SWAP-ATTEMPT-NEW.
+      *>> Result: SWAP-ATTEMPT handle (new; close it).
+          05 DM-SWAP-ATTEMPT-NEW-RESULT USAGE BINARY-DOUBLE UNSIGNED.
+
+      *>> std::size_t datamunge::optim::SwapAttempt::sweep
+      *>> CALL "dm_swap_attempt_sweep_get" USING DM-SWAP-ATTEMPT-SWEEP
+      *>>   DM-STATUS (reads -VALUE)
+      *>> CALL "dm_swap_attempt_sweep_set" USING DM-SWAP-ATTEMPT-SWEEP
+      *>>   DM-STATUS (writes -VALUE)
+      *>>
+      *>> Zero-based sweep after which the exchange was attempted.
+       01 DM-SWAP-ATTEMPT-SWEEP.
+      *>> Self: the SWAP-ATTEMPT handle.
+          05 DM-SWAP-ATTEMPT-SWEEP-SELF USAGE BINARY-DOUBLE UNSIGNED.
+      *>> Value (std::size_t): unsigned long.
+          05 DM-SWAP-ATTEMPT-SWEEP-VALUE USAGE BINARY-DOUBLE UNSIGNED.
+
+      *>> std::size_t datamunge::optim::SwapAttempt::slot
+      *>> CALL "dm_swap_attempt_slot_get" USING DM-SWAP-ATTEMPT-SLOT
+      *>>   DM-STATUS (reads -VALUE)
+      *>> CALL "dm_swap_attempt_slot_set" USING DM-SWAP-ATTEMPT-SLOT
+      *>>   DM-STATUS (writes -VALUE)
+      *>>
+      *>> Lower slot of the pair (slots slot and slot + 1; slot 0 is the
+      *>>   hottest).
+       01 DM-SWAP-ATTEMPT-SLOT.
+      *>> Self: the SWAP-ATTEMPT handle.
+          05 DM-SWAP-ATTEMPT-SLOT-SELF USAGE BINARY-DOUBLE UNSIGNED.
+      *>> Value (std::size_t): unsigned long.
+          05 DM-SWAP-ATTEMPT-SLOT-VALUE USAGE BINARY-DOUBLE UNSIGNED.
+
+      *>> double datamunge::optim::SwapAttempt::probability
+      *>> CALL "dm_swap_attempt_probability_get" USING
+      *>>   DM-SWAP-ATTEMPT-PROBABILITY DM-STATUS (reads -VALUE)
+      *>> CALL "dm_swap_attempt_probability_set" USING
+      *>>   DM-SWAP-ATTEMPT-PROBABILITY DM-STATUS (writes -VALUE)
+      *>>
+      *>> Metropolis acceptance probability of the exchange.
+       01 DM-SWAP-ATTEMPT-PROBABILITY.
+      *>> Self: the SWAP-ATTEMPT handle.
+          05 DM-SWAP-ATTEMPT-PROBABILITY-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Value (double): double.
+          05 DM-SWAP-ATTEMPT-PROBABILITY-VALUE USAGE COMP-2.
+
+      *>> bool datamunge::optim::SwapAttempt::accepted
+      *>> CALL "dm_swap_attempt_accepted_get" USING
+      *>>   DM-SWAP-ATTEMPT-ACCEPTED DM-STATUS (reads -VALUE)
+      *>> CALL "dm_swap_attempt_accepted_set" USING
+      *>>   DM-SWAP-ATTEMPT-ACCEPTED DM-STATUS (writes -VALUE)
+      *>>
+      *>> Whether the states were exchanged.
+       01 DM-SWAP-ATTEMPT-ACCEPTED.
+      *>> Self: the SWAP-ATTEMPT handle.
+          05 DM-SWAP-ATTEMPT-ACCEPTED-SELF USAGE BINARY-DOUBLE UNSIGNED.
+      *>> Value (bool): 0 or 1.
+          05 DM-SWAP-ATTEMPT-ACCEPTED-VALUE USAGE BINARY-CHAR UNSIGNED.
+
+      *> ----------------------------------------------------------------
+      *>   TEMPERING-HISTORY
+
+      *>> datamunge::optim::TemperingHistory::TemperingHistory() ->
+      *>>   TEMPERING-HISTORY handle
+      *>> CALL "dm_tempering_history_new" USING DM-TEMPERING-HISTORY-NEW
+      *>>   DM-STATUS
+      *>>
+      *>> C++ class datamunge::optim::TemperingHistory. Close the handle
+      *>>   with CALL "dm_close".
+      *>>
+      *>> Sweep-by-sweep record of a ParallelTempering run (see the
+      *>>   recording optimize()).
+      *>>
+      *>> **Example**
+      *>>
+      *>> ```cpp
+      *>> dm::optim::TemperingHistory h;
+      *>> std::print("{}\n", h.swaps.size()); // 0
+      *>> ```
+       01 DM-TEMPERING-HISTORY-NEW.
+      *>> Result: TEMPERING-HISTORY handle (new; close it).
+          05 DM-TEMPERING-HISTORY-NEW-RESULT USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *>> std::vector<double>
+      *>>   datamunge::optim::TemperingHistory::temperatures
+      *>> CALL "dm_tempering_history_temperatures_get" USING
+      *>>   DM-TEMPERING-HISTORY-TEMPERATURES DM-STATUS (reads -VALUE)
+      *>> CALL "dm_tempering_history_temperatures_set" USING
+      *>>   DM-TEMPERING-HISTORY-TEMPERATURES DM-STATUS (writes -VALUE)
+      *>>
+      *>> Ladder, slot 0 hottest.
+       01 DM-TEMPERING-HISTORY-TEMPERATURES.
+      *>> Self: the TEMPERING-HISTORY handle.
+          05 DM-TEMPERING-HISTORY-TEMPERATURES-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Value (std::vector<double>): VECTOR-DOUBLE handle (new; refers
+      *>>   into its owner, which it keeps alive).
+          05 DM-TEMPERING-HISTORY-TEMPERATURES-VALUE USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *>> std::vector<std::vector<char>>
+      *>>   datamunge::optim::TemperingHistory::accepted
+      *>> CALL "dm_tempering_history_accepted_get" USING
+      *>>   DM-TEMPERING-HISTORY-ACCEPTED DM-STATUS (reads -VALUE)
+      *>> CALL "dm_tempering_history_accepted_set" USING
+      *>>   DM-TEMPERING-HISTORY-ACCEPTED DM-STATUS (writes -VALUE)
+      *>>
+      *>> accepted[sweep][slot]: 1 when that slot's proposal was
+      *>>   accepted.
+       01 DM-TEMPERING-HISTORY-ACCEPTED.
+      *>> Self: the TEMPERING-HISTORY handle.
+          05 DM-TEMPERING-HISTORY-ACCEPTED-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Value (std::vector<std::vector<char>>): VECTOR-VECTOR-CHAR
+      *>>   handle (new; refers into its owner, which it keeps alive).
+          05 DM-TEMPERING-HISTORY-ACCEPTED-VALUE USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *>> std::vector<std::vector<double>>
+      *>>   datamunge::optim::TemperingHistory::value
+      *>> CALL "dm_tempering_history_value_get" USING
+      *>>   DM-TEMPERING-HISTORY-VALUE DM-STATUS (reads -VALUE)
+      *>> CALL "dm_tempering_history_value_set" USING
+      *>>   DM-TEMPERING-HISTORY-VALUE DM-STATUS (writes -VALUE)
+      *>>
+      *>> value[sweep][slot]: objective of the slot's state after the
+      *>>   sweep (and any exchange).
+       01 DM-TEMPERING-HISTORY-VALUE.
+      *>> Self: the TEMPERING-HISTORY handle.
+          05 DM-TEMPERING-HISTORY-VALUE-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Value (std::vector<std::vector<double>>): VECTOR-VECTOR-DOUBLE
+      *>>   handle (new; refers into its owner, which it keeps alive).
+          05 DM-TEMPERING-HISTORY-VALUE-VALUE USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *>> std::vector<std::vector<std::size_t>>
+      *>>   datamunge::optim::TemperingHistory::replica
+      *>> CALL "dm_tempering_history_replica_get" USING
+      *>>   DM-TEMPERING-HISTORY-REPLICA DM-STATUS (reads -VALUE)
+      *>> CALL "dm_tempering_history_replica_set" USING
+      *>>   DM-TEMPERING-HISTORY-REPLICA DM-STATUS (writes -VALUE)
+      *>>
+      *>> replica[sweep][slot]: identity of the walker in the slot
+      *>>   (walkers start in slot = identity).
+       01 DM-TEMPERING-HISTORY-REPLICA.
+      *>> Self: the TEMPERING-HISTORY handle.
+          05 DM-TEMPERING-HISTORY-REPLICA-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Value (std::vector<std::vector<std::size_t>>):
+      *>>   VECTOR-VECTOR-ULONG handle (new; refers into its owner,
+      *>>   which it keeps alive).
+          05 DM-TEMPERING-HISTORY-REPLICA-VALUE USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *>> std::vector<SwapAttempt>
+      *>>   datamunge::optim::TemperingHistory::swaps
+      *>> CALL "dm_tempering_history_swaps_get" USING
+      *>>   DM-TEMPERING-HISTORY-SWAPS DM-STATUS (reads -VALUE)
+      *>> CALL "dm_tempering_history_swaps_set" USING
+      *>>   DM-TEMPERING-HISTORY-SWAPS DM-STATUS (writes -VALUE)
+      *>>
+      *>> Every attempted exchange, in order.
+       01 DM-TEMPERING-HISTORY-SWAPS.
+      *>> Self: the TEMPERING-HISTORY handle.
+          05 DM-TEMPERING-HISTORY-SWAPS-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Value (std::vector<SwapAttempt>): VECTOR-SWAP-ATTEMPT handle
+      *>>   (new; refers into its owner, which it keeps alive).
+          05 DM-TEMPERING-HISTORY-SWAPS-VALUE USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *>> std::vector<double>
+      *>>   datamunge::optim::TemperingHistory::best_value
+      *>> CALL "dm_tempering_history_best_value_get" USING
+      *>>   DM-TEMPERING-HISTORY-BEST-VALUE DM-STATUS (reads -VALUE)
+      *>> CALL "dm_tempering_history_best_value_set" USING
+      *>>   DM-TEMPERING-HISTORY-BEST-VALUE DM-STATUS (writes -VALUE)
+      *>>
+      *>> Best objective seen after each sweep.
+       01 DM-TEMPERING-HISTORY-BEST-VALUE.
+      *>> Self: the TEMPERING-HISTORY handle.
+          05 DM-TEMPERING-HISTORY-BEST-VALUE-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Value (std::vector<double>): VECTOR-DOUBLE handle (new; refers
+      *>>   into its owner, which it keeps alive).
+          05 DM-TEMPERING-HISTORY-BEST-VALUE-VALUE USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *> ----------------------------------------------------------------
       *>   PARALLEL-TEMPERING
 
       *>> datamunge::optim::ParallelTempering::ParallelTempering(ParallelTemperingOptions
@@ -29846,6 +30431,55 @@
               BINARY-DOUBLE UNSIGNED.
       *>> Result (double): double.
           05 DM-PARALLEL-TEMPERING-OPTIMIZE-RESULT USAGE COMP-2.
+
+      *>> datamunge::optim::ParallelTempering::optimize(ArbitraryFunction
+      *>>   & function, std::vector<double> & coordinates,
+      *>>   TemperingHistory & history) const -> double
+      *>> CALL "dm_prl_tmprng_optmz_arbtrry_fnctn_vctr_dbl_tmprng_hstry"
+      *>>   USING
+      *>>   DM-PRL-TMPRNG-OPTMZ-ARBTRRY-FNCTN-VCTR-DBL-TMPRNG-HSTRY
+      *>>   DM-STATUS
+      *>>
+      *>> optimize() that also records every sweep and exchange. The run
+      *>>   is identical to
+      *>> optimize() with the same options.
+      *>>
+      *>> **Example**
+      *>>
+      *>> ```cpp
+      *>> dm::optim::QuadraticObjective f({1},{0});
+      *>> dm::optim::ParallelTemperingOptions o; o.num_replicas = 3;
+      *>>   o.max_sweeps = 20; o.swap_interval = 5;
+      *>> std::vector<double> x{1}; dm::optim::TemperingHistory h;
+      *>> (void)dm::optim::ParallelTempering(o).optimize(f, x, h);
+      *>> std::print("{} {}\n", h.accepted.size(), h.swaps.size()); //
+      *>>   20 8
+      *>> ```
+      *>>
+      *>> Errors (a non-zero status):
+      *>> - std::invalid_argument: As optimize().
+      *>>
+      *>> See also: TemperingHistory, plot_tempering()
+       01 DM-PRL-TMPRNG-OPTMZ-ARBTRRY-FNCTN-VCTR-DBL-TMPRNG-HSTRY.
+      *>> Self: the PARALLEL-TEMPERING handle.
+          05 DM-PRL-TMP-OPTM-ARBTRRY-FNCTN-VCTR-DBL-TMPRNG-HSTRY-SLF
+              USAGE BINARY-DOUBLE UNSIGNED.
+      *>> function (ArbitraryFunction &): ARBITRARY-FUNCTION handle.
+      *>>   Objective.
+          05 DM-PRL-TMP-OPT-ARBTRR-FNCTN-VCTR-DBL-TMPRNG-HSTRY-FNCTN
+              USAGE BINARY-DOUBLE UNSIGNED.
+      *>> coordinates (std::vector<double> &): VECTOR-DOUBLE handle.
+      *>>   Start for every replica; overwritten with the best visited
+      *>>   point.
+          05 DM-PRL-TMP-OPT-ARBTR-FNCTN-VCTR-DBL-TMPRNG-HSTRY-CRDNTS
+              USAGE BINARY-DOUBLE UNSIGNED.
+      *>> history (TemperingHistory &): TEMPERING-HISTORY handle.
+      *>>   Cleared, then filled.
+          05 DM-PRL-TMP-OPT-ARBTRR-FNCTN-VCTR-DBL-TMPRNG-HSTRY-HSTRY
+              USAGE BINARY-DOUBLE UNSIGNED.
+      *>> Result (double): double. The best objective.
+          05 DM-PRL-TMP-OPT-ARBTRRY-FNCTN-VCTR-DBL-TMPRNG-HSTRY-RSLT
+              USAGE COMP-2.
 
       *>> datamunge::optim::ParallelTempering::options() const -> const
       *>>   ParallelTemperingOptions &
@@ -31349,6 +31983,116 @@
               BINARY-DOUBLE UNSIGNED.
 
       *> ----------------------------------------------------------------
+      *>   ANNEALING-HISTORY
+
+      *>> datamunge::optim::AnnealingHistory::AnnealingHistory() ->
+      *>>   ANNEALING-HISTORY handle
+      *>> CALL "dm_annealing_history_new" USING DM-ANNEALING-HISTORY-NEW
+      *>>   DM-STATUS
+      *>>
+      *>> C++ class datamunge::optim::AnnealingHistory. Close the handle
+      *>>   with CALL "dm_close".
+      *>>
+      *>> Iteration-by-iteration record of a SimulatedAnnealing run (see
+      *>>   the recording optimize()).
+      *>>
+      *>> **Example**
+      *>>
+      *>> ```cpp
+      *>> dm::optim::AnnealingHistory h;
+      *>> std::print("{}\n",h.temperature.size()); // 0
+      *>> ```
+       01 DM-ANNEALING-HISTORY-NEW.
+      *>> Result: ANNEALING-HISTORY handle (new; close it).
+          05 DM-ANNEALING-HISTORY-NEW-RESULT USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *>> std::vector<double>
+      *>>   datamunge::optim::AnnealingHistory::temperature
+      *>> CALL "dm_annealing_history_temperature_get" USING
+      *>>   DM-ANNEALING-HISTORY-TEMPERATURE DM-STATUS (reads -VALUE)
+      *>> CALL "dm_annealing_history_temperature_set" USING
+      *>>   DM-ANNEALING-HISTORY-TEMPERATURE DM-STATUS (writes -VALUE)
+      *>>
+      *>> Temperature used for each proposal.
+       01 DM-ANNEALING-HISTORY-TEMPERATURE.
+      *>> Self: the ANNEALING-HISTORY handle.
+          05 DM-ANNEALING-HISTORY-TEMPERATURE-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Value (std::vector<double>): VECTOR-DOUBLE handle (new; refers
+      *>>   into its owner, which it keeps alive).
+          05 DM-ANNEALING-HISTORY-TEMPERATURE-VALUE USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *>> std::vector<double>
+      *>>   datamunge::optim::AnnealingHistory::proposal_value
+      *>> CALL "dm_annealing_history_proposal_value_get" USING
+      *>>   DM-ANNEALING-HISTORY-PROPOSAL-VALUE DM-STATUS (reads -VALUE)
+      *>> CALL "dm_annealing_history_proposal_value_set" USING
+      *>>   DM-ANNEALING-HISTORY-PROPOSAL-VALUE DM-STATUS (writes
+      *>>   -VALUE)
+      *>>
+      *>> Objective at each proposal.
+       01 DM-ANNEALING-HISTORY-PROPOSAL-VALUE.
+      *>> Self: the ANNEALING-HISTORY handle.
+          05 DM-ANNEALING-HISTORY-PROPOSAL-VALUE-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Value (std::vector<double>): VECTOR-DOUBLE handle (new; refers
+      *>>   into its owner, which it keeps alive).
+          05 DM-ANNEALING-HISTORY-PROPOSAL-VALUE-VALUE USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> std::vector<double>
+      *>>   datamunge::optim::AnnealingHistory::current_value
+      *>> CALL "dm_annealing_history_current_value_get" USING
+      *>>   DM-ANNEALING-HISTORY-CURRENT-VALUE DM-STATUS (reads -VALUE)
+      *>> CALL "dm_annealing_history_current_value_set" USING
+      *>>   DM-ANNEALING-HISTORY-CURRENT-VALUE DM-STATUS (writes -VALUE)
+      *>>
+      *>> Objective of the current state after each iteration.
+       01 DM-ANNEALING-HISTORY-CURRENT-VALUE.
+      *>> Self: the ANNEALING-HISTORY handle.
+          05 DM-ANNEALING-HISTORY-CURRENT-VALUE-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Value (std::vector<double>): VECTOR-DOUBLE handle (new; refers
+      *>>   into its owner, which it keeps alive).
+          05 DM-ANNEALING-HISTORY-CURRENT-VALUE-VALUE USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> std::vector<double>
+      *>>   datamunge::optim::AnnealingHistory::best_value
+      *>> CALL "dm_annealing_history_best_value_get" USING
+      *>>   DM-ANNEALING-HISTORY-BEST-VALUE DM-STATUS (reads -VALUE)
+      *>> CALL "dm_annealing_history_best_value_set" USING
+      *>>   DM-ANNEALING-HISTORY-BEST-VALUE DM-STATUS (writes -VALUE)
+      *>>
+      *>> Best objective seen after each iteration.
+       01 DM-ANNEALING-HISTORY-BEST-VALUE.
+      *>> Self: the ANNEALING-HISTORY handle.
+          05 DM-ANNEALING-HISTORY-BEST-VALUE-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Value (std::vector<double>): VECTOR-DOUBLE handle (new; refers
+      *>>   into its owner, which it keeps alive).
+          05 DM-ANNEALING-HISTORY-BEST-VALUE-VALUE USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *>> std::vector<char> datamunge::optim::AnnealingHistory::accepted
+      *>> CALL "dm_annealing_history_accepted_get" USING
+      *>>   DM-ANNEALING-HISTORY-ACCEPTED DM-STATUS (reads -VALUE)
+      *>> CALL "dm_annealing_history_accepted_set" USING
+      *>>   DM-ANNEALING-HISTORY-ACCEPTED DM-STATUS (writes -VALUE)
+      *>>
+      *>> 1 when the proposal was accepted.
+       01 DM-ANNEALING-HISTORY-ACCEPTED.
+      *>> Self: the ANNEALING-HISTORY handle.
+          05 DM-ANNEALING-HISTORY-ACCEPTED-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Value (std::vector<char>): VECTOR-CHAR handle (new; refers
+      *>>   into its owner, which it keeps alive).
+          05 DM-ANNEALING-HISTORY-ACCEPTED-VALUE USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *> ----------------------------------------------------------------
       *>   SIMULATED-ANNEALING
 
       *>> datamunge::optim::SimulatedAnnealing::SimulatedAnnealing(SimulatedAnnealingOptions
@@ -31467,6 +32211,56 @@
       *>> Result (double): double. Objective at the native returned
       *>>   coordinates; not a stop-status code.
           05 DM-SIMULATED-ANNEALING-OPTIMIZE-RESULT USAGE COMP-2.
+
+      *>> datamunge::optim::SimulatedAnnealing::optimize(ArbitraryFunction
+      *>>   & function, std::vector<double> & coordinates,
+      *>>   AnnealingHistory & history) const -> double
+      *>> CALL "dm_sml_annlng_optmz_arbtrry_fnctn_vctr_dbl_annlng_hstry"
+      *>>   USING
+      *>>   DM-SML-ANNLNG-OPTMZ-ARBTRRY-FNCTN-VCTR-DBL-ANNLNG-HSTRY
+      *>>   DM-STATUS
+      *>>
+      *>> optimize() that also records every iteration. The run is
+      *>>   identical to optimize()
+      *>> with the same options (same proposals, decisions and result).
+      *>>
+      *>> **Example**
+      *>>
+      *>> ```cpp
+      *>> dm::optim::QuadraticObjective f({1},{0});
+      *>> dm::optim::SimulatedAnnealingOptions
+      *>>   controls;controls.max_iterations=5;
+      *>> std::vector<double> x{1};dm::optim::AnnealingHistory h;
+      *>> (void)dm::optim::SimulatedAnnealing(controls).optimize(f,x,h);
+      *>> std::print("{}\n",h.accepted.size()); // 5
+      *>> ```
+      *>>
+      *>> Errors (a non-zero status):
+      *>> - std::exception: Exceptions from supplied callbacks
+      *>>   propagate.
+      *>>
+      *>> See also: AnnealingHistory, plot_annealing()
+       01 DM-SML-ANNLNG-OPTMZ-ARBTRRY-FNCTN-VCTR-DBL-ANNLNG-HSTRY.
+      *>> Self: the SIMULATED-ANNEALING handle.
+          05 DM-SML-ANN-OPTM-ARBTRRY-FNCTN-VCTR-DBL-ANNLNG-HSTRY-SLF
+              USAGE BINARY-DOUBLE UNSIGNED.
+      *>> function (ArbitraryFunction &): ARBITRARY-FUNCTION handle.
+      *>>   Borrowed ArbitraryFunction with matching finite output
+      *>>   shapes.
+          05 DM-SML-ANN-OPT-ARBTRR-FNCTN-VCTR-DBL-ANNLNG-HSTRY-FNCTN
+              USAGE BINARY-DOUBLE UNSIGNED.
+      *>> coordinates (std::vector<double> &): VECTOR-DOUBLE handle.
+      *>>   Finite start; overwritten with the best visited point.
+          05 DM-SML-ANN-OPT-ARBTR-FNCTN-VCTR-DBL-ANNLNG-HSTRY-CRDNTS
+              USAGE BINARY-DOUBLE UNSIGNED.
+      *>> history (AnnealingHistory &): ANNEALING-HISTORY handle.
+      *>>   Cleared, then filled with one entry per iteration.
+          05 DM-SML-ANN-OPT-ARBTRR-FNCTN-VCTR-DBL-ANNLNG-HSTRY-HSTRY
+              USAGE BINARY-DOUBLE UNSIGNED.
+      *>> Result (double): double. Objective at the returned
+      *>>   coordinates.
+          05 DM-SML-ANN-OPT-ARBTRRY-FNCTN-VCTR-DBL-ANNLNG-HSTRY-RSLT
+              USAGE COMP-2.
 
       *>> datamunge::optim::SimulatedAnnealing::options() const -> const
       *>>   SimulatedAnnealingOptions &
@@ -34022,16 +34816,15 @@
               BINARY-DOUBLE UNSIGNED.
 
       *> ----------------------------------------------------------------
-      *>   EXPONENTIAL-SMOOTHING
+      *>   EXPONENTIAL-SMOOTHING-COMPONENTS
 
-      *>> datamunge::stats::ExponentialSmoothing::ExponentialSmoothing(const
-      *>>   std::vector<double> & y, ExponentialSmoothingOptions options
-      *>>   = {}) -> EXPONENTIAL-SMOOTHING handle
-      *>> CALL "dm_exponential_smoothing_new" USING
-      *>>   DM-EXPONENTIAL-SMOOTHING-NEW DM-STATUS
+      *>> datamunge::stats::ExponentialSmoothingComponents::ExponentialSmoothingComponents()
+      *>>   -> EXPONENTIAL-SMOOTHING-COMPONENTS handle
+      *>> CALL "dm_exponential_smoothing_components_new" USING
+      *>>   DM-EXPONENTIAL-SMOOTHING-COMPONENTS-NEW DM-STATUS
       *>>
-      *>> C++ class datamunge::stats::ExponentialSmoothing. Close the
-      *>>   handle with CALL "dm_close".
+      *>> C++ class datamunge::stats::ExponentialSmoothingComponents.
+      *>>   Close the handle with CALL "dm_close".
       *>>
       *>> Exponential smoothing (Holt-Winters family): simple
       *>>   exponential smoothing (no
@@ -34043,6 +34836,8 @@
       *>>   which components are
       *>> active is controlled entirely by
       *>>   ExponentialSmoothingOptions::trend/seasonal.
+      *>> Smoothed states of an exponential smoothing fit after each
+      *>>   observation.
       *>>
       *>> Initial level/trend/seasonal-index states are set once from a
       *>>   simple classical
@@ -34052,6 +34847,103 @@
       *>>   minimizing
       *>> one-step-ahead sum of squared errors with
       *>>   DifferentialEvolution.
+      *>>
+      *>> Entry t holds the state after observation t has been used: the
+      *>>   level `\ell_t`, the trend
+      *>> `b_t` (0 without a trend) and the seasonal term `s_t` updated
+      *>>   at t, for the season of
+      *>> observation t (0 without seasonality; a ratio for
+      *>>   multiplicative seasonality). Entries in
+      *>> the warm-up prefix that sets the initial states are NaN.
+      *>>
+      *>> **Example**
+      *>>
+      *>> ```cpp
+      *>> const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6},
+      *>>   {.alpha = 0.5});
+      *>> std::println("{:.4f}", fit.components().level.back()); //
+      *>>   5.0312
+      *>> ```
+       01 DM-EXPONENTIAL-SMOOTHING-COMPONENTS-NEW.
+      *>> Result: EXPONENTIAL-SMOOTHING-COMPONENTS handle (new; close
+      *>>   it).
+          05 DM-EXPONENTIAL-SMOOTHING-COMPONENTS-NEW-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> std::vector<double>
+      *>>   datamunge::stats::ExponentialSmoothingComponents::level
+      *>> CALL "dm_exponential_smoothing_components_level_get" USING
+      *>>   DM-EXPONENTIAL-SMOOTHING-COMPONENTS-LEVEL DM-STATUS (reads
+      *>>   -VALUE)
+      *>> CALL "dm_exponential_smoothing_components_level_set" USING
+      *>>   DM-EXPONENTIAL-SMOOTHING-COMPONENTS-LEVEL DM-STATUS (writes
+      *>>   -VALUE)
+      *>>
+      *>> `\ell_t`
+      *>>
+      *>> .
+       01 DM-EXPONENTIAL-SMOOTHING-COMPONENTS-LEVEL.
+      *>> Self: the EXPONENTIAL-SMOOTHING-COMPONENTS handle.
+          05 DM-EXPONENTIAL-SMOOTHING-COMPONENTS-LEVEL-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Value (std::vector<double>): VECTOR-DOUBLE handle (new; refers
+      *>>   into its owner, which it keeps alive).
+          05 DM-EXPONENTIAL-SMOOTHING-COMPONENTS-LEVEL-VALUE USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> std::vector<double>
+      *>>   datamunge::stats::ExponentialSmoothingComponents::trend
+      *>> CALL "dm_exponential_smoothing_components_trend_get" USING
+      *>>   DM-EXPONENTIAL-SMOOTHING-COMPONENTS-TREND DM-STATUS (reads
+      *>>   -VALUE)
+      *>> CALL "dm_exponential_smoothing_components_trend_set" USING
+      *>>   DM-EXPONENTIAL-SMOOTHING-COMPONENTS-TREND DM-STATUS (writes
+      *>>   -VALUE)
+      *>>
+      *>> `b_t`
+      *>>
+      *>> .
+       01 DM-EXPONENTIAL-SMOOTHING-COMPONENTS-TREND.
+      *>> Self: the EXPONENTIAL-SMOOTHING-COMPONENTS handle.
+          05 DM-EXPONENTIAL-SMOOTHING-COMPONENTS-TREND-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Value (std::vector<double>): VECTOR-DOUBLE handle (new; refers
+      *>>   into its owner, which it keeps alive).
+          05 DM-EXPONENTIAL-SMOOTHING-COMPONENTS-TREND-VALUE USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> std::vector<double>
+      *>>   datamunge::stats::ExponentialSmoothingComponents::season
+      *>> CALL "dm_exponential_smoothing_components_season_get" USING
+      *>>   DM-EXPONENTIAL-SMOOTHING-COMPONENTS-SEASON DM-STATUS (reads
+      *>>   -VALUE)
+      *>> CALL "dm_exponential_smoothing_components_season_set" USING
+      *>>   DM-EXPONENTIAL-SMOOTHING-COMPONENTS-SEASON DM-STATUS (writes
+      *>>   -VALUE)
+      *>>
+      *>> `s_t`
+      *>>
+      *>> .
+       01 DM-EXPONENTIAL-SMOOTHING-COMPONENTS-SEASON.
+      *>> Self: the EXPONENTIAL-SMOOTHING-COMPONENTS handle.
+          05 DM-EXPONENTIAL-SMOOTHING-COMPONENTS-SEASON-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Value (std::vector<double>): VECTOR-DOUBLE handle (new; refers
+      *>>   into its owner, which it keeps alive).
+          05 DM-EXPONENTIAL-SMOOTHING-COMPONENTS-SEASON-VALUE USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *> ----------------------------------------------------------------
+      *>   EXPONENTIAL-SMOOTHING
+
+      *>> datamunge::stats::ExponentialSmoothing::ExponentialSmoothing(const
+      *>>   std::vector<double> & y, ExponentialSmoothingOptions options
+      *>>   = {}) -> EXPONENTIAL-SMOOTHING handle
+      *>> CALL "dm_exponential_smoothing_new" USING
+      *>>   DM-EXPONENTIAL-SMOOTHING-NEW DM-STATUS
+      *>>
+      *>> C++ class datamunge::stats::ExponentialSmoothing. Close the
+      *>>   handle with CALL "dm_close".
        01 DM-EXPONENTIAL-SMOOTHING-NEW.
       *>> Arguments to send: 1 to 2 (C++ defaults fill the rest);
       *>>   initially 1.
@@ -34237,6 +35129,85 @@
       *>> Result (std::vector<double>): VECTOR-DOUBLE handle (new; close
       *>>   it).
           05 DM-EXPONENTIAL-SMOOTHING-FORECAST-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::stats::ExponentialSmoothing::components() const ->
+      *>>   const ExponentialSmoothingComponents &
+      *>> CALL "dm_exponential_smoothing_components" USING
+      *>>   DM-EXPONENTIAL-SMOOTHING-COMPONENTS DM-STATUS
+      *>>
+      *>> Smoothed level, trend and seasonal states after each
+      *>>   observation.
+      *>>
+      *>> **Example**
+      *>>
+      *>> ```cpp
+      *>> const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6},
+      *>>   {.alpha = 0.5});
+      *>> std::println("{}", fit.components().level.size()); // 6
+      *>> ```
+       01 DM-EXPONENTIAL-SMOOTHING-COMPONENTS.
+      *>> Self: the EXPONENTIAL-SMOOTHING handle.
+          05 DM-EXPONENTIAL-SMOOTHING-COMPONENTS-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (const ExponentialSmoothingComponents &):
+      *>>   EXPONENTIAL-SMOOTHING-COMPONENTS handle (new; refers into
+      *>>   its owner, which it keeps alive). The states, aligned to the
+      *>>   input series.
+          05 DM-EXPONENTIAL-SMOOTHING-COMPONENTS-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::stats::ExponentialSmoothing::forecast_standard_errors(std::size_t
+      *>>   horizon) const -> std::vector<double>
+      *>> CALL "dm_exponential_smoothing_forecast_standard_errors" USING
+      *>>   DM-EXPONENTIAL-SMOOTHING-FORECAST-STANDARD-ERRORS DM-STATUS
+      *>>
+      *>> Standard errors of the point forecasts for an additive model.
+      *>>
+      *>> Written in innovations state-space form, an additive model (no
+      *>>   multiplicative season)
+      *>> has h-step forecast variance
+      *>>   `\sigma^2\{1+\sum_{j=1}^{h-1}c_j^2\}` with
+      *>> `c_j=\alpha+\beta^*\phi_j+\gamma^*d_{j}`, where
+      *>>   `\beta^*=\alpha\beta` and
+      *>> `\gamma^*=\gamma(1-\alpha)` convert this class's
+      *>>   error-correction parameters,
+      *>> `\phi_j=\sum_{i=1}^j\phi^i` (j without damping, 0 without a
+      *>>   trend), and `d_j` is 1
+      *>> when j is a multiple of the period (Hyndman et al. 2008, table
+      *>>   6.1, class 1).
+      *>>
+      *>> **Example**
+      *>>
+      *>> ```cpp
+      *>> const dm::stats::ExponentialSmoothing fit({1, 3, 2, 4, 3, 5},
+      *>>   {.alpha = 0.5});
+      *>> const auto se = fit.forecast_standard_errors(2);
+      *>> std::println("{:.4f}", se[1] * se[1] / (se[0] * se[0])); //
+      *>>   1.2500
+      *>> ```
+      *>>
+      *>> **References**
+      *>>
+      *>> - R. J. Hyndman, A. B. Koehler, J. K. Ord and R. D. Snyder
+      *>>   (2008). *Forecasting with
+      *>>   Exponential Smoothing: The State Space Approach*, chapter 6.
+      *>>     Springer.
+      *>>   doi:10.1007/978-3-540-71918-2
+      *>>
+      *>> Errors (a non-zero status):
+      *>> - std::invalid_argument: For multiplicative seasonality, which
+      *>>   has no closed form.
+       01 DM-EXPONENTIAL-SMOOTHING-FORECAST-STANDARD-ERRORS.
+      *>> Self: the EXPONENTIAL-SMOOTHING handle.
+          05 DM-EXPONENTIAL-SMOOTHING-FORECAST-STANDARD-ERRORS-SELF
+              USAGE BINARY-DOUBLE UNSIGNED.
+      *>> horizon (std::size_t): unsigned long. Number of steps.
+          05 DM-EXPNNTL-SMOOTHING-FORECAST-STANDARD-ERRORS-HORIZON USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (std::vector<double>): VECTOR-DOUBLE handle (new; close
+      *>>   it). One standard error per step.
+          05 DM-EXPNNTL-SMOOTHING-FORECAST-STANDARD-ERRORS-RESULT USAGE
               BINARY-DOUBLE UNSIGNED.
 
       *> ----------------------------------------------------------------
@@ -38721,6 +39692,34 @@
           05 DM-LM-PLOT-RESIDUALS-VS-LEVERAGE-RESULT USAGE BINARY-DOUBLE
               UNSIGNED.
 
+      *>> datamunge::LM::plot_residuals() const ->
+      *>>   datamunge::graphics::RPlot
+      *>> CALL "dm_lm_plot_residuals" USING DM-LM-PLOT-RESIDUALS
+      *>>   DM-STATUS
+      *>>
+      *>> The uniform name for plot_residuals_vs_fitted(): residuals
+      *>>   against fitted values.
+       01 DM-LM-PLOT-RESIDUALS.
+      *>> Self: the LM handle.
+          05 DM-LM-PLOT-RESIDUALS-SELF USAGE BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
+      *>>   it). The plot.
+          05 DM-LM-PLOT-RESIDUALS-RESULT USAGE BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::LM::plot_diagnostics() const ->
+      *>>   datamunge::graphics::RLayout
+      *>> CALL "dm_lm_plot_diagnostics" USING DM-LM-PLOT-DIAGNOSTICS
+      *>>   DM-STATUS
+      *>>
+      *>> The model's standard diagnostic panel (see the core model's
+      *>>   plot_diagnostics()).
+       01 DM-LM-PLOT-DIAGNOSTICS.
+      *>> Self: the LM handle.
+          05 DM-LM-PLOT-DIAGNOSTICS-SELF USAGE BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RLayout): R-LAYOUT handle (new;
+      *>>   close it). The layout of the standard figures.
+          05 DM-LM-PLOT-DIAGNOSTICS-RESULT USAGE BINARY-DOUBLE UNSIGNED.
+
       *>> datamunge::LM::save_diagnostic_plots(const std::string &
       *>>   path_prefix) const -> void
       *>> CALL "dm_lm_save_diagnostic_plots" USING
@@ -40407,6 +41406,48 @@
           05 DM-DCSN-TREE-CLASSIFIER-PLOT-DECISION-REGIONS-RESULT USAGE
               BINARY-DOUBLE UNSIGNED.
 
+      *>> datamunge::DecisionTreeClassifier::plot_diagnostics() const ->
+      *>>   datamunge::graphics::RLayout
+      *>> CALL "dm_decision_tree_classifier_plot_diagnostics" USING
+      *>>   DM-DECISION-TREE-CLASSIFIER-PLOT-DIAGNOSTICS DM-STATUS
+      *>>
+      *>> The model's standard diagnostic panel: the training confusion
+      *>>   matrix and the
+      *>> model's other standard figures (see the core model's
+      *>>   plot_diagnostics()).
+       01 DM-DECISION-TREE-CLASSIFIER-PLOT-DIAGNOSTICS.
+      *>> Self: the DECISION-TREE-CLASSIFIER handle.
+          05 DM-DECISION-TREE-CLASSIFIER-PLOT-DIAGNOSTICS-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RLayout): R-LAYOUT handle (new;
+      *>>   close it). The layout.
+          05 DM-DECISION-TREE-CLASSIFIER-PLOT-DIAGNOSTICS-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::DecisionTreeClassifier::plot_importance(std::size_t
+      *>>   top = 0) const -> datamunge::graphics::RPlot
+      *>> CALL "dm_decision_tree_classifier_plot_importance" USING
+      *>>   DM-DECISION-TREE-CLASSIFIER-PLOT-IMPORTANCE DM-STATUS
+      *>>
+      *>> Predictor importance as a bar chart (the uniform name for
+      *>>   plot_feature_importance()).
+       01 DM-DECISION-TREE-CLASSIFIER-PLOT-IMPORTANCE.
+      *>> Self: the DECISION-TREE-CLASSIFIER handle.
+          05 DM-DECISION-TREE-CLASSIFIER-PLOT-IMPORTANCE-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Arguments to send: 0 to 1 (C++ defaults fill the rest);
+      *>>   initially 0.
+          05 DM-DECISION-TREE-CLASSIFIER-PLOT-IMPORTANCE-GIVEN USAGE
+              BINARY-LONG SIGNED VALUE 0.
+      *>> top (std::size_t = 0): unsigned long. Draw only the `top` most
+      *>>   important predictors; 0 draws all.
+          05 DM-DECISION-TREE-CLASSIFIER-PLOT-IMPORTANCE-TOP USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
+      *>>   it). The plot.
+          05 DM-DECISION-TREE-CLASSIFIER-PLOT-IMPORTANCE-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
       *> ----------------------------------------------------------------
       *>   DECISION-TREE-REGRESSOR
 
@@ -40622,6 +41663,62 @@
       *>>   it).
           05 DM-DCSN-TREE-REGRESSOR-PLOT-RESIDUALS-VS-FITTED-RESULT
               USAGE BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::DecisionTreeRegressor::plot_residuals() const ->
+      *>>   datamunge::graphics::RPlot
+      *>> CALL "dm_decision_tree_regressor_plot_residuals" USING
+      *>>   DM-DECISION-TREE-REGRESSOR-PLOT-RESIDUALS DM-STATUS
+      *>>
+      *>> The uniform name for plot_residuals_vs_fitted(): residuals
+      *>>   against fitted values.
+       01 DM-DECISION-TREE-REGRESSOR-PLOT-RESIDUALS.
+      *>> Self: the DECISION-TREE-REGRESSOR handle.
+          05 DM-DECISION-TREE-REGRESSOR-PLOT-RESIDUALS-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
+      *>>   it). The plot.
+          05 DM-DECISION-TREE-REGRESSOR-PLOT-RESIDUALS-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::DecisionTreeRegressor::plot_diagnostics() const ->
+      *>>   datamunge::graphics::RLayout
+      *>> CALL "dm_decision_tree_regressor_plot_diagnostics" USING
+      *>>   DM-DECISION-TREE-REGRESSOR-PLOT-DIAGNOSTICS DM-STATUS
+      *>>
+      *>> The model's standard diagnostic panel (see the core model's
+      *>>   plot_diagnostics()).
+       01 DM-DECISION-TREE-REGRESSOR-PLOT-DIAGNOSTICS.
+      *>> Self: the DECISION-TREE-REGRESSOR handle.
+          05 DM-DECISION-TREE-REGRESSOR-PLOT-DIAGNOSTICS-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RLayout): R-LAYOUT handle (new;
+      *>>   close it). The layout of the standard figures.
+          05 DM-DECISION-TREE-REGRESSOR-PLOT-DIAGNOSTICS-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::DecisionTreeRegressor::plot_importance(std::size_t
+      *>>   top = 0) const -> datamunge::graphics::RPlot
+      *>> CALL "dm_decision_tree_regressor_plot_importance" USING
+      *>>   DM-DECISION-TREE-REGRESSOR-PLOT-IMPORTANCE DM-STATUS
+      *>>
+      *>> Predictor importance as a bar chart (the uniform name for
+      *>>   plot_feature_importance()).
+       01 DM-DECISION-TREE-REGRESSOR-PLOT-IMPORTANCE.
+      *>> Self: the DECISION-TREE-REGRESSOR handle.
+          05 DM-DECISION-TREE-REGRESSOR-PLOT-IMPORTANCE-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Arguments to send: 0 to 1 (C++ defaults fill the rest);
+      *>>   initially 0.
+          05 DM-DECISION-TREE-REGRESSOR-PLOT-IMPORTANCE-GIVEN USAGE
+              BINARY-LONG SIGNED VALUE 0.
+      *>> top (std::size_t = 0): unsigned long. Draw only the `top` most
+      *>>   important predictors; 0 draws all.
+          05 DM-DECISION-TREE-REGRESSOR-PLOT-IMPORTANCE-TOP USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
+      *>>   it). The plot.
+          05 DM-DECISION-TREE-REGRESSOR-PLOT-IMPORTANCE-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
 
       *> ----------------------------------------------------------------
       *>   RANDOM-FOREST-CLASSIFIER
@@ -40940,6 +42037,48 @@
           05 DM-RNDM-FOREST-CLASSIFIER-PLOT-DECISION-REGIONS-RESULT
               USAGE BINARY-DOUBLE UNSIGNED.
 
+      *>> datamunge::RandomForestClassifier::plot_diagnostics() const ->
+      *>>   datamunge::graphics::RLayout
+      *>> CALL "dm_random_forest_classifier_plot_diagnostics" USING
+      *>>   DM-RANDOM-FOREST-CLASSIFIER-PLOT-DIAGNOSTICS DM-STATUS
+      *>>
+      *>> The model's standard diagnostic panel: the training confusion
+      *>>   matrix and the
+      *>> model's other standard figures (see the core model's
+      *>>   plot_diagnostics()).
+       01 DM-RANDOM-FOREST-CLASSIFIER-PLOT-DIAGNOSTICS.
+      *>> Self: the RANDOM-FOREST-CLASSIFIER handle.
+          05 DM-RANDOM-FOREST-CLASSIFIER-PLOT-DIAGNOSTICS-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RLayout): R-LAYOUT handle (new;
+      *>>   close it). The layout.
+          05 DM-RANDOM-FOREST-CLASSIFIER-PLOT-DIAGNOSTICS-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::RandomForestClassifier::plot_importance(std::size_t
+      *>>   top = 0) const -> datamunge::graphics::RPlot
+      *>> CALL "dm_random_forest_classifier_plot_importance" USING
+      *>>   DM-RANDOM-FOREST-CLASSIFIER-PLOT-IMPORTANCE DM-STATUS
+      *>>
+      *>> Predictor importance as a bar chart (the uniform name for
+      *>>   plot_feature_importance()).
+       01 DM-RANDOM-FOREST-CLASSIFIER-PLOT-IMPORTANCE.
+      *>> Self: the RANDOM-FOREST-CLASSIFIER handle.
+          05 DM-RANDOM-FOREST-CLASSIFIER-PLOT-IMPORTANCE-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Arguments to send: 0 to 1 (C++ defaults fill the rest);
+      *>>   initially 0.
+          05 DM-RANDOM-FOREST-CLASSIFIER-PLOT-IMPORTANCE-GIVEN USAGE
+              BINARY-LONG SIGNED VALUE 0.
+      *>> top (std::size_t = 0): unsigned long. Draw only the `top` most
+      *>>   important predictors; 0 draws all.
+          05 DM-RANDOM-FOREST-CLASSIFIER-PLOT-IMPORTANCE-TOP USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
+      *>>   it). The plot.
+          05 DM-RANDOM-FOREST-CLASSIFIER-PLOT-IMPORTANCE-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
       *> ----------------------------------------------------------------
       *>   RANDOM-FOREST-REGRESSOR
 
@@ -41186,6 +42325,62 @@
       *>>   it).
           05 DM-RNDM-FRST-REGRESSOR-PLOT-RESIDUALS-VS-FITTED-RESULT
               USAGE BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::RandomForestRegressor::plot_residuals() const ->
+      *>>   datamunge::graphics::RPlot
+      *>> CALL "dm_random_forest_regressor_plot_residuals" USING
+      *>>   DM-RANDOM-FOREST-REGRESSOR-PLOT-RESIDUALS DM-STATUS
+      *>>
+      *>> The uniform name for plot_residuals_vs_fitted(): residuals
+      *>>   against fitted values.
+       01 DM-RANDOM-FOREST-REGRESSOR-PLOT-RESIDUALS.
+      *>> Self: the RANDOM-FOREST-REGRESSOR handle.
+          05 DM-RANDOM-FOREST-REGRESSOR-PLOT-RESIDUALS-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
+      *>>   it). The plot.
+          05 DM-RANDOM-FOREST-REGRESSOR-PLOT-RESIDUALS-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::RandomForestRegressor::plot_diagnostics() const ->
+      *>>   datamunge::graphics::RLayout
+      *>> CALL "dm_random_forest_regressor_plot_diagnostics" USING
+      *>>   DM-RANDOM-FOREST-REGRESSOR-PLOT-DIAGNOSTICS DM-STATUS
+      *>>
+      *>> The model's standard diagnostic panel (see the core model's
+      *>>   plot_diagnostics()).
+       01 DM-RANDOM-FOREST-REGRESSOR-PLOT-DIAGNOSTICS.
+      *>> Self: the RANDOM-FOREST-REGRESSOR handle.
+          05 DM-RANDOM-FOREST-REGRESSOR-PLOT-DIAGNOSTICS-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RLayout): R-LAYOUT handle (new;
+      *>>   close it). The layout of the standard figures.
+          05 DM-RANDOM-FOREST-REGRESSOR-PLOT-DIAGNOSTICS-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::RandomForestRegressor::plot_importance(std::size_t
+      *>>   top = 0) const -> datamunge::graphics::RPlot
+      *>> CALL "dm_random_forest_regressor_plot_importance" USING
+      *>>   DM-RANDOM-FOREST-REGRESSOR-PLOT-IMPORTANCE DM-STATUS
+      *>>
+      *>> Predictor importance as a bar chart (the uniform name for
+      *>>   plot_feature_importance()).
+       01 DM-RANDOM-FOREST-REGRESSOR-PLOT-IMPORTANCE.
+      *>> Self: the RANDOM-FOREST-REGRESSOR handle.
+          05 DM-RANDOM-FOREST-REGRESSOR-PLOT-IMPORTANCE-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Arguments to send: 0 to 1 (C++ defaults fill the rest);
+      *>>   initially 0.
+          05 DM-RANDOM-FOREST-REGRESSOR-PLOT-IMPORTANCE-GIVEN USAGE
+              BINARY-LONG SIGNED VALUE 0.
+      *>> top (std::size_t = 0): unsigned long. Draw only the `top` most
+      *>>   important predictors; 0 draws all.
+          05 DM-RANDOM-FOREST-REGRESSOR-PLOT-IMPORTANCE-TOP USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
+      *>>   it). The plot.
+          05 DM-RANDOM-FOREST-REGRESSOR-PLOT-IMPORTANCE-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
 
       *> ----------------------------------------------------------------
       *>   ELASTIC-NET
@@ -41511,6 +42706,38 @@
           05 DM-ELASTIC-NET-PLOT-RESIDUALS-VS-FITTED-RESULT USAGE
               BINARY-DOUBLE UNSIGNED.
 
+      *>> datamunge::ElasticNet::plot_residuals() const ->
+      *>>   datamunge::graphics::RPlot
+      *>> CALL "dm_elastic_net_plot_residuals" USING
+      *>>   DM-ELASTIC-NET-PLOT-RESIDUALS DM-STATUS
+      *>>
+      *>> The uniform name for plot_residuals_vs_fitted(): residuals
+      *>>   against fitted values.
+       01 DM-ELASTIC-NET-PLOT-RESIDUALS.
+      *>> Self: the ELASTIC-NET handle.
+          05 DM-ELASTIC-NET-PLOT-RESIDUALS-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
+      *>>   it). The plot.
+          05 DM-ELASTIC-NET-PLOT-RESIDUALS-RESULT USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *>> datamunge::ElasticNet::plot_diagnostics() const ->
+      *>>   datamunge::graphics::RLayout
+      *>> CALL "dm_elastic_net_plot_diagnostics" USING
+      *>>   DM-ELASTIC-NET-PLOT-DIAGNOSTICS DM-STATUS
+      *>>
+      *>> The model's standard diagnostic panel (see the core model's
+      *>>   plot_diagnostics()).
+       01 DM-ELASTIC-NET-PLOT-DIAGNOSTICS.
+      *>> Self: the ELASTIC-NET handle.
+          05 DM-ELASTIC-NET-PLOT-DIAGNOSTICS-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Result (datamunge::graphics::RLayout): R-LAYOUT handle (new;
+      *>>   close it). The layout of the standard figures.
+          05 DM-ELASTIC-NET-PLOT-DIAGNOSTICS-RESULT USAGE BINARY-DOUBLE
+              UNSIGNED.
+
       *> ----------------------------------------------------------------
       *>   RIDGE
 
@@ -41767,6 +42994,37 @@
       *>>   it).
           05 DM-RIDGE-PLOT-RESIDUALS-VS-FITTED-RESULT USAGE
               BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::Ridge::plot_residuals() const ->
+      *>>   datamunge::graphics::RPlot
+      *>> CALL "dm_ridge_plot_residuals" USING DM-RIDGE-PLOT-RESIDUALS
+      *>>   DM-STATUS
+      *>>
+      *>> The uniform name for plot_residuals_vs_fitted(): residuals
+      *>>   against fitted values.
+       01 DM-RIDGE-PLOT-RESIDUALS.
+      *>> Self: the RIDGE handle.
+          05 DM-RIDGE-PLOT-RESIDUALS-SELF USAGE BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
+      *>>   it). The plot.
+          05 DM-RIDGE-PLOT-RESIDUALS-RESULT USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *>> datamunge::Ridge::plot_diagnostics() const ->
+      *>>   datamunge::graphics::RLayout
+      *>> CALL "dm_ridge_plot_diagnostics" USING
+      *>>   DM-RIDGE-PLOT-DIAGNOSTICS DM-STATUS
+      *>>
+      *>> The model's standard diagnostic panel (see the core model's
+      *>>   plot_diagnostics()).
+       01 DM-RIDGE-PLOT-DIAGNOSTICS.
+      *>> Self: the RIDGE handle.
+          05 DM-RIDGE-PLOT-DIAGNOSTICS-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Result (datamunge::graphics::RLayout): R-LAYOUT handle (new;
+      *>>   close it). The layout of the standard figures.
+          05 DM-RIDGE-PLOT-DIAGNOSTICS-RESULT USAGE BINARY-DOUBLE
+              UNSIGNED.
 
       *> ----------------------------------------------------------------
       *>   LASSO
@@ -42037,6 +43295,37 @@
           05 DM-LASSO-PLOT-RESIDUALS-VS-FITTED-RESULT USAGE
               BINARY-DOUBLE UNSIGNED.
 
+      *>> datamunge::Lasso::plot_residuals() const ->
+      *>>   datamunge::graphics::RPlot
+      *>> CALL "dm_lasso_plot_residuals" USING DM-LASSO-PLOT-RESIDUALS
+      *>>   DM-STATUS
+      *>>
+      *>> The uniform name for plot_residuals_vs_fitted(): residuals
+      *>>   against fitted values.
+       01 DM-LASSO-PLOT-RESIDUALS.
+      *>> Self: the LASSO handle.
+          05 DM-LASSO-PLOT-RESIDUALS-SELF USAGE BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
+      *>>   it). The plot.
+          05 DM-LASSO-PLOT-RESIDUALS-RESULT USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *>> datamunge::Lasso::plot_diagnostics() const ->
+      *>>   datamunge::graphics::RLayout
+      *>> CALL "dm_lasso_plot_diagnostics" USING
+      *>>   DM-LASSO-PLOT-DIAGNOSTICS DM-STATUS
+      *>>
+      *>> The model's standard diagnostic panel (see the core model's
+      *>>   plot_diagnostics()).
+       01 DM-LASSO-PLOT-DIAGNOSTICS.
+      *>> Self: the LASSO handle.
+          05 DM-LASSO-PLOT-DIAGNOSTICS-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Result (datamunge::graphics::RLayout): R-LAYOUT handle (new;
+      *>>   close it). The layout of the standard figures.
+          05 DM-LASSO-PLOT-DIAGNOSTICS-RESULT USAGE BINARY-DOUBLE
+              UNSIGNED.
+
       *> ----------------------------------------------------------------
       *>   KNN-CLASSIFIER
 
@@ -42279,6 +43568,24 @@
           05 DM-KNN-CLASSIFIER-PLOT-DECISION-REGIONS-RESULT USAGE
               BINARY-DOUBLE UNSIGNED.
 
+      *>> datamunge::KNNClassifier::plot_diagnostics() const ->
+      *>>   datamunge::graphics::RLayout
+      *>> CALL "dm_knn_classifier_plot_diagnostics" USING
+      *>>   DM-KNN-CLASSIFIER-PLOT-DIAGNOSTICS DM-STATUS
+      *>>
+      *>> The model's standard diagnostic panel: the training confusion
+      *>>   matrix and the
+      *>> model's other standard figures (see the core model's
+      *>>   plot_diagnostics()).
+       01 DM-KNN-CLASSIFIER-PLOT-DIAGNOSTICS.
+      *>> Self: the KNN-CLASSIFIER handle.
+          05 DM-KNN-CLASSIFIER-PLOT-DIAGNOSTICS-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Result (datamunge::graphics::RLayout): R-LAYOUT handle (new;
+      *>>   close it). The layout.
+          05 DM-KNN-CLASSIFIER-PLOT-DIAGNOSTICS-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
       *> ----------------------------------------------------------------
       *>   KNN-REGRESSOR
 
@@ -42447,6 +43754,38 @@
       *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
       *>>   it).
           05 DM-KNN-REGRESSOR-PLOT-RESIDUALS-VS-FITTED-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::KNNRegressor::plot_residuals() const ->
+      *>>   datamunge::graphics::RPlot
+      *>> CALL "dm_knn_regressor_plot_residuals" USING
+      *>>   DM-KNN-REGRESSOR-PLOT-RESIDUALS DM-STATUS
+      *>>
+      *>> The uniform name for plot_residuals_vs_fitted(): residuals
+      *>>   against fitted values.
+       01 DM-KNN-REGRESSOR-PLOT-RESIDUALS.
+      *>> Self: the KNN-REGRESSOR handle.
+          05 DM-KNN-REGRESSOR-PLOT-RESIDUALS-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
+      *>>   it). The plot.
+          05 DM-KNN-REGRESSOR-PLOT-RESIDUALS-RESULT USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *>> datamunge::KNNRegressor::plot_diagnostics() const ->
+      *>>   datamunge::graphics::RLayout
+      *>> CALL "dm_knn_regressor_plot_diagnostics" USING
+      *>>   DM-KNN-REGRESSOR-PLOT-DIAGNOSTICS DM-STATUS
+      *>>
+      *>> The model's standard diagnostic panel (see the core model's
+      *>>   plot_diagnostics()).
+       01 DM-KNN-REGRESSOR-PLOT-DIAGNOSTICS.
+      *>> Self: the KNN-REGRESSOR handle.
+          05 DM-KNN-REGRESSOR-PLOT-DIAGNOSTICS-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Result (datamunge::graphics::RLayout): R-LAYOUT handle (new;
+      *>>   close it). The layout of the standard figures.
+          05 DM-KNN-REGRESSOR-PLOT-DIAGNOSTICS-RESULT USAGE
               BINARY-DOUBLE UNSIGNED.
 
       *> ----------------------------------------------------------------
@@ -46073,6 +47412,48 @@
           05 DM-GBM-CLASSIFIER-PLOT-TRAINING-DEVIANCE-RESULT USAGE
               BINARY-DOUBLE UNSIGNED.
 
+      *>> datamunge::GBMClassifier::plot_diagnostics() const ->
+      *>>   datamunge::graphics::RLayout
+      *>> CALL "dm_gbm_classifier_plot_diagnostics" USING
+      *>>   DM-GBM-CLASSIFIER-PLOT-DIAGNOSTICS DM-STATUS
+      *>>
+      *>> The model's standard diagnostic panel: the training confusion
+      *>>   matrix and the
+      *>> model's other standard figures (see the core model's
+      *>>   plot_diagnostics()).
+       01 DM-GBM-CLASSIFIER-PLOT-DIAGNOSTICS.
+      *>> Self: the GBM-CLASSIFIER handle.
+          05 DM-GBM-CLASSIFIER-PLOT-DIAGNOSTICS-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Result (datamunge::graphics::RLayout): R-LAYOUT handle (new;
+      *>>   close it). The layout.
+          05 DM-GBM-CLASSIFIER-PLOT-DIAGNOSTICS-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::GBMClassifier::plot_importance(std::size_t top = 0)
+      *>>   const -> datamunge::graphics::RPlot
+      *>> CALL "dm_gbm_classifier_plot_importance" USING
+      *>>   DM-GBM-CLASSIFIER-PLOT-IMPORTANCE DM-STATUS
+      *>>
+      *>> Predictor importance as a bar chart (the uniform name for
+      *>>   plot_feature_importance()).
+       01 DM-GBM-CLASSIFIER-PLOT-IMPORTANCE.
+      *>> Self: the GBM-CLASSIFIER handle.
+          05 DM-GBM-CLASSIFIER-PLOT-IMPORTANCE-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Arguments to send: 0 to 1 (C++ defaults fill the rest);
+      *>>   initially 0.
+          05 DM-GBM-CLASSIFIER-PLOT-IMPORTANCE-GIVEN USAGE BINARY-LONG
+              SIGNED VALUE 0.
+      *>> top (std::size_t = 0): unsigned long. Draw only the `top` most
+      *>>   important predictors; 0 draws all.
+          05 DM-GBM-CLASSIFIER-PLOT-IMPORTANCE-TOP USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
+      *>>   it). The plot.
+          05 DM-GBM-CLASSIFIER-PLOT-IMPORTANCE-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
       *> ----------------------------------------------------------------
       *>   GBM-REGRESSOR
 
@@ -46292,6 +47673,62 @@
       *>>   it).
           05 DM-GBM-REGRESSOR-PLOT-TRAINING-DEVIANCE-RESULT USAGE
               BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::GBMRegressor::plot_residuals() const ->
+      *>>   datamunge::graphics::RPlot
+      *>> CALL "dm_gbm_regressor_plot_residuals" USING
+      *>>   DM-GBM-REGRESSOR-PLOT-RESIDUALS DM-STATUS
+      *>>
+      *>> The uniform name for plot_residuals_vs_fitted(): residuals
+      *>>   against fitted values.
+       01 DM-GBM-REGRESSOR-PLOT-RESIDUALS.
+      *>> Self: the GBM-REGRESSOR handle.
+          05 DM-GBM-REGRESSOR-PLOT-RESIDUALS-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
+      *>>   it). The plot.
+          05 DM-GBM-REGRESSOR-PLOT-RESIDUALS-RESULT USAGE BINARY-DOUBLE
+              UNSIGNED.
+
+      *>> datamunge::GBMRegressor::plot_diagnostics() const ->
+      *>>   datamunge::graphics::RLayout
+      *>> CALL "dm_gbm_regressor_plot_diagnostics" USING
+      *>>   DM-GBM-REGRESSOR-PLOT-DIAGNOSTICS DM-STATUS
+      *>>
+      *>> The model's standard diagnostic panel (see the core model's
+      *>>   plot_diagnostics()).
+       01 DM-GBM-REGRESSOR-PLOT-DIAGNOSTICS.
+      *>> Self: the GBM-REGRESSOR handle.
+          05 DM-GBM-REGRESSOR-PLOT-DIAGNOSTICS-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Result (datamunge::graphics::RLayout): R-LAYOUT handle (new;
+      *>>   close it). The layout of the standard figures.
+          05 DM-GBM-REGRESSOR-PLOT-DIAGNOSTICS-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::GBMRegressor::plot_importance(std::size_t top = 0)
+      *>>   const -> datamunge::graphics::RPlot
+      *>> CALL "dm_gbm_regressor_plot_importance" USING
+      *>>   DM-GBM-REGRESSOR-PLOT-IMPORTANCE DM-STATUS
+      *>>
+      *>> Predictor importance as a bar chart (the uniform name for
+      *>>   plot_feature_importance()).
+       01 DM-GBM-REGRESSOR-PLOT-IMPORTANCE.
+      *>> Self: the GBM-REGRESSOR handle.
+          05 DM-GBM-REGRESSOR-PLOT-IMPORTANCE-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Arguments to send: 0 to 1 (C++ defaults fill the rest);
+      *>>   initially 0.
+          05 DM-GBM-REGRESSOR-PLOT-IMPORTANCE-GIVEN USAGE BINARY-LONG
+              SIGNED VALUE 0.
+      *>> top (std::size_t = 0): unsigned long. Draw only the `top` most
+      *>>   important predictors; 0 draws all.
+          05 DM-GBM-REGRESSOR-PLOT-IMPORTANCE-TOP USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
+      *>>   it). The plot.
+          05 DM-GBM-REGRESSOR-PLOT-IMPORTANCE-RESULT USAGE BINARY-DOUBLE
+              UNSIGNED.
 
       *> ----------------------------------------------------------------
       *>   XG-BOOST-CLASSIFIER
@@ -46600,6 +48037,48 @@
           05 DM-XG-BOOST-CLASSIFIER-PLOT-TRAINING-DEVIANCE-RESULT USAGE
               BINARY-DOUBLE UNSIGNED.
 
+      *>> datamunge::XGBoostClassifier::plot_diagnostics() const ->
+      *>>   datamunge::graphics::RLayout
+      *>> CALL "dm_xg_boost_classifier_plot_diagnostics" USING
+      *>>   DM-XG-BOOST-CLASSIFIER-PLOT-DIAGNOSTICS DM-STATUS
+      *>>
+      *>> The model's standard diagnostic panel: the training confusion
+      *>>   matrix and the
+      *>> model's other standard figures (see the core model's
+      *>>   plot_diagnostics()).
+       01 DM-XG-BOOST-CLASSIFIER-PLOT-DIAGNOSTICS.
+      *>> Self: the XG-BOOST-CLASSIFIER handle.
+          05 DM-XG-BOOST-CLASSIFIER-PLOT-DIAGNOSTICS-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RLayout): R-LAYOUT handle (new;
+      *>>   close it). The layout.
+          05 DM-XG-BOOST-CLASSIFIER-PLOT-DIAGNOSTICS-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::XGBoostClassifier::plot_importance(std::size_t top
+      *>>   = 0) const -> datamunge::graphics::RPlot
+      *>> CALL "dm_xg_boost_classifier_plot_importance" USING
+      *>>   DM-XG-BOOST-CLASSIFIER-PLOT-IMPORTANCE DM-STATUS
+      *>>
+      *>> Predictor importance as a bar chart (the uniform name for
+      *>>   plot_feature_importance()).
+       01 DM-XG-BOOST-CLASSIFIER-PLOT-IMPORTANCE.
+      *>> Self: the XG-BOOST-CLASSIFIER handle.
+          05 DM-XG-BOOST-CLASSIFIER-PLOT-IMPORTANCE-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Arguments to send: 0 to 1 (C++ defaults fill the rest);
+      *>>   initially 0.
+          05 DM-XG-BOOST-CLASSIFIER-PLOT-IMPORTANCE-GIVEN USAGE
+              BINARY-LONG SIGNED VALUE 0.
+      *>> top (std::size_t = 0): unsigned long. Draw only the `top` most
+      *>>   important predictors; 0 draws all.
+          05 DM-XG-BOOST-CLASSIFIER-PLOT-IMPORTANCE-TOP USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
+      *>>   it). The plot.
+          05 DM-XG-BOOST-CLASSIFIER-PLOT-IMPORTANCE-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
       *> ----------------------------------------------------------------
       *>   XG-BOOST-REGRESSOR
 
@@ -46833,6 +48312,62 @@
       *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
       *>>   it).
           05 DM-XG-BOOST-REGRESSOR-PLOT-TRAINING-DEVIANCE-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::XGBoostRegressor::plot_residuals() const ->
+      *>>   datamunge::graphics::RPlot
+      *>> CALL "dm_xg_boost_regressor_plot_residuals" USING
+      *>>   DM-XG-BOOST-REGRESSOR-PLOT-RESIDUALS DM-STATUS
+      *>>
+      *>> The uniform name for plot_residuals_vs_fitted(): residuals
+      *>>   against fitted values.
+       01 DM-XG-BOOST-REGRESSOR-PLOT-RESIDUALS.
+      *>> Self: the XG-BOOST-REGRESSOR handle.
+          05 DM-XG-BOOST-REGRESSOR-PLOT-RESIDUALS-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
+      *>>   it). The plot.
+          05 DM-XG-BOOST-REGRESSOR-PLOT-RESIDUALS-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::XGBoostRegressor::plot_diagnostics() const ->
+      *>>   datamunge::graphics::RLayout
+      *>> CALL "dm_xg_boost_regressor_plot_diagnostics" USING
+      *>>   DM-XG-BOOST-REGRESSOR-PLOT-DIAGNOSTICS DM-STATUS
+      *>>
+      *>> The model's standard diagnostic panel (see the core model's
+      *>>   plot_diagnostics()).
+       01 DM-XG-BOOST-REGRESSOR-PLOT-DIAGNOSTICS.
+      *>> Self: the XG-BOOST-REGRESSOR handle.
+          05 DM-XG-BOOST-REGRESSOR-PLOT-DIAGNOSTICS-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RLayout): R-LAYOUT handle (new;
+      *>>   close it). The layout of the standard figures.
+          05 DM-XG-BOOST-REGRESSOR-PLOT-DIAGNOSTICS-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::XGBoostRegressor::plot_importance(std::size_t top =
+      *>>   0) const -> datamunge::graphics::RPlot
+      *>> CALL "dm_xg_boost_regressor_plot_importance" USING
+      *>>   DM-XG-BOOST-REGRESSOR-PLOT-IMPORTANCE DM-STATUS
+      *>>
+      *>> Predictor importance as a bar chart (the uniform name for
+      *>>   plot_feature_importance()).
+       01 DM-XG-BOOST-REGRESSOR-PLOT-IMPORTANCE.
+      *>> Self: the XG-BOOST-REGRESSOR handle.
+          05 DM-XG-BOOST-REGRESSOR-PLOT-IMPORTANCE-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Arguments to send: 0 to 1 (C++ defaults fill the rest);
+      *>>   initially 0.
+          05 DM-XG-BOOST-REGRESSOR-PLOT-IMPORTANCE-GIVEN USAGE
+              BINARY-LONG SIGNED VALUE 0.
+      *>> top (std::size_t = 0): unsigned long. Draw only the `top` most
+      *>>   important predictors; 0 draws all.
+          05 DM-XG-BOOST-REGRESSOR-PLOT-IMPORTANCE-TOP USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
+      *>>   it). The plot.
+          05 DM-XG-BOOST-REGRESSOR-PLOT-IMPORTANCE-RESULT USAGE
               BINARY-DOUBLE UNSIGNED.
 
       *> ----------------------------------------------------------------
@@ -47096,6 +48631,38 @@
       *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
       *>>   it).
           05 DM-KERNEL-REGRESSION-PLOT-CV-CURVE-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::KernelRegression::plot_residuals() const ->
+      *>>   datamunge::graphics::RPlot
+      *>> CALL "dm_kernel_regression_plot_residuals" USING
+      *>>   DM-KERNEL-REGRESSION-PLOT-RESIDUALS DM-STATUS
+      *>>
+      *>> The uniform name for plot_residuals_vs_fitted(): residuals
+      *>>   against fitted values.
+       01 DM-KERNEL-REGRESSION-PLOT-RESIDUALS.
+      *>> Self: the KERNEL-REGRESSION handle.
+          05 DM-KERNEL-REGRESSION-PLOT-RESIDUALS-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
+      *>>   it). The plot.
+          05 DM-KERNEL-REGRESSION-PLOT-RESIDUALS-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::KernelRegression::plot_diagnostics() const ->
+      *>>   datamunge::graphics::RLayout
+      *>> CALL "dm_kernel_regression_plot_diagnostics" USING
+      *>>   DM-KERNEL-REGRESSION-PLOT-DIAGNOSTICS DM-STATUS
+      *>>
+      *>> The model's standard diagnostic panel (see the core model's
+      *>>   plot_diagnostics()).
+       01 DM-KERNEL-REGRESSION-PLOT-DIAGNOSTICS.
+      *>> Self: the KERNEL-REGRESSION handle.
+          05 DM-KERNEL-REGRESSION-PLOT-DIAGNOSTICS-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RLayout): R-LAYOUT handle (new;
+      *>>   close it). The layout of the standard figures.
+          05 DM-KERNEL-REGRESSION-PLOT-DIAGNOSTICS-RESULT USAGE
               BINARY-DOUBLE UNSIGNED.
 
       *> ----------------------------------------------------------------
@@ -47464,6 +49031,38 @@
           05 DM-GSSN-PRCSS-RGRSSN-PLOT-LENGTH-SCALE-PROFILE-RESULT USAGE
               BINARY-DOUBLE UNSIGNED.
 
+      *>> datamunge::GaussianProcessRegression::plot_residuals() const
+      *>>   -> datamunge::graphics::RPlot
+      *>> CALL "dm_gaussian_process_regression_plot_residuals" USING
+      *>>   DM-GAUSSIAN-PROCESS-REGRESSION-PLOT-RESIDUALS DM-STATUS
+      *>>
+      *>> The uniform name for plot_residuals_vs_fitted(): residuals
+      *>>   against fitted values.
+       01 DM-GAUSSIAN-PROCESS-REGRESSION-PLOT-RESIDUALS.
+      *>> Self: the GAUSSIAN-PROCESS-REGRESSION handle.
+          05 DM-GAUSSIAN-PROCESS-REGRESSION-PLOT-RESIDUALS-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
+      *>>   it). The plot.
+          05 DM-GAUSSIAN-PROCESS-REGRESSION-PLOT-RESIDUALS-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::GaussianProcessRegression::plot_diagnostics() const
+      *>>   -> datamunge::graphics::RLayout
+      *>> CALL "dm_gaussian_process_regression_plot_diagnostics" USING
+      *>>   DM-GAUSSIAN-PROCESS-REGRESSION-PLOT-DIAGNOSTICS DM-STATUS
+      *>>
+      *>> The model's standard diagnostic panel (see the core model's
+      *>>   plot_diagnostics()).
+       01 DM-GAUSSIAN-PROCESS-REGRESSION-PLOT-DIAGNOSTICS.
+      *>> Self: the GAUSSIAN-PROCESS-REGRESSION handle.
+          05 DM-GAUSSIAN-PROCESS-REGRESSION-PLOT-DIAGNOSTICS-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RLayout): R-LAYOUT handle (new;
+      *>>   close it). The layout of the standard figures.
+          05 DM-GAUSSIAN-PROCESS-REGRESSION-PLOT-DIAGNOSTICS-RESULT
+              USAGE BINARY-DOUBLE UNSIGNED.
+
       *> ----------------------------------------------------------------
       *>   NAIVE-BAYES-CLASSIFIER
 
@@ -47708,6 +49307,24 @@
       *>>   it).
           05 DM-NAIVE-BAYES-CLASSIFIER-PLOT-DECISION-REGIONS-RESULT
               USAGE BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::NaiveBayesClassifier::plot_diagnostics() const ->
+      *>>   datamunge::graphics::RLayout
+      *>> CALL "dm_naive_bayes_classifier_plot_diagnostics" USING
+      *>>   DM-NAIVE-BAYES-CLASSIFIER-PLOT-DIAGNOSTICS DM-STATUS
+      *>>
+      *>> The model's standard diagnostic panel: the training confusion
+      *>>   matrix and the
+      *>> model's other standard figures (see the core model's
+      *>>   plot_diagnostics()).
+       01 DM-NAIVE-BAYES-CLASSIFIER-PLOT-DIAGNOSTICS.
+      *>> Self: the NAIVE-BAYES-CLASSIFIER handle.
+          05 DM-NAIVE-BAYES-CLASSIFIER-PLOT-DIAGNOSTICS-SELF USAGE
+              BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RLayout): R-LAYOUT handle (new;
+      *>>   close it). The layout.
+          05 DM-NAIVE-BAYES-CLASSIFIER-PLOT-DIAGNOSTICS-RESULT USAGE
+              BINARY-DOUBLE UNSIGNED.
 
       *> ----------------------------------------------------------------
       *>   GLM
@@ -48109,6 +49726,35 @@
       *>>   it).
           05 DM-GLM-PLOT-RESIDUALS-VS-LEVERAGE-RESULT USAGE
               BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::GLM::plot_residuals() const ->
+      *>>   datamunge::graphics::RPlot
+      *>> CALL "dm_glm_plot_residuals" USING DM-GLM-PLOT-RESIDUALS
+      *>>   DM-STATUS
+      *>>
+      *>> The uniform name for plot_residuals_vs_fitted(): residuals
+      *>>   against fitted values.
+       01 DM-GLM-PLOT-RESIDUALS.
+      *>> Self: the GLM handle.
+          05 DM-GLM-PLOT-RESIDUALS-SELF USAGE BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RPlot): R-PLOT handle (new; close
+      *>>   it). The plot.
+          05 DM-GLM-PLOT-RESIDUALS-RESULT USAGE BINARY-DOUBLE UNSIGNED.
+
+      *>> datamunge::GLM::plot_diagnostics() const ->
+      *>>   datamunge::graphics::RLayout
+      *>> CALL "dm_glm_plot_diagnostics" USING DM-GLM-PLOT-DIAGNOSTICS
+      *>>   DM-STATUS
+      *>>
+      *>> The model's standard diagnostic panel (see the core model's
+      *>>   plot_diagnostics()).
+       01 DM-GLM-PLOT-DIAGNOSTICS.
+      *>> Self: the GLM handle.
+          05 DM-GLM-PLOT-DIAGNOSTICS-SELF USAGE BINARY-DOUBLE UNSIGNED.
+      *>> Result (datamunge::graphics::RLayout): R-LAYOUT handle (new;
+      *>>   close it). The layout of the standard figures.
+          05 DM-GLM-PLOT-DIAGNOSTICS-RESULT USAGE BINARY-DOUBLE
+              UNSIGNED.
 
       *>> datamunge::GLM::save_diagnostic_plots(const std::string &
       *>>   path_prefix) const -> void
@@ -67254,6 +68900,217 @@
               DEPENDING ON DM-VECTOR-ODE-ATTEMPT-TABLE-COUNT.
       *>> An element: ODE-ATTEMPT handle.
             10 DM-VECTOR-ODE-ATTEMPT-TABLE-ITEM USAGE BINARY-DOUBLE
+                UNSIGNED.
+
+      *>> C++ std::vector<char> (VECTOR-CHAR handles).
+      *>> CALL "dm_vector_char_new" USING DM-VECTOR-CHAR DM-STATUS (sets
+      *>>   -SELF to a new, empty one)
+      *>> CALL "dm_vector_char_size" USING DM-VECTOR-CHAR DM-STATUS
+      *>>   (sets -SIZE)
+      *>> CALL "dm_vector_char_get" USING DM-VECTOR-CHAR DM-STATUS
+      *>>   (reads -VALUE at -INDEX)
+      *>> CALL "dm_vector_char_set" USING DM-VECTOR-CHAR DM-STATUS
+      *>>   (writes -VALUE at -INDEX)
+      *>> CALL "dm_vector_char_push" USING DM-VECTOR-CHAR DM-STATUS
+      *>>   (appends -VALUE)
+      *>> CALL "dm_vector_char_clear" USING DM-VECTOR-CHAR DM-STATUS
+      *>>   (removes every element)
+       01 DM-VECTOR-CHAR.
+      *>> The VECTOR-CHAR handle (new sets it).
+          05 DM-VECTOR-CHAR-SELF USAGE BINARY-DOUBLE UNSIGNED.
+      *>> 1-based position for get and set.
+          05 DM-VECTOR-CHAR-INDEX USAGE BINARY-DOUBLE SIGNED VALUE 1.
+      *>> The element count (size sets it).
+          05 DM-VECTOR-CHAR-SIZE USAGE BINARY-DOUBLE UNSIGNED.
+      *>> The element for get, set and push: a character.
+          05 DM-VECTOR-CHAR-VALUE PIC X.
+
+      *>> Copies VECTOR-CHAR elements to or from a COBOL table of up to
+      *>>   1000 entries.
+      *>> CALL "dm_vector_char_from_table" USING DM-VECTOR-CHAR-TABLE
+      *>>   DM-STATUS (sets -SELF to a new one holding the -COUNT items)
+      *>> CALL "dm_vector_char_append_table" USING DM-VECTOR-CHAR-TABLE
+      *>>   DM-STATUS (adds the -COUNT items to -SELF)
+      *>> CALL "dm_vector_char_to_table" USING DM-VECTOR-CHAR-TABLE
+      *>>   DM-STATUS (copies elements from -START, as many as fit, and
+      *>>   sets -COUNT)
+       01 DM-VECTOR-CHAR-TABLE.
+      *>> The VECTOR-CHAR handle (from_table sets it).
+          05 DM-VECTOR-CHAR-TABLE-SELF USAGE BINARY-DOUBLE UNSIGNED.
+      *>> to_table: the 1-based position of the first element to copy.
+          05 DM-VECTOR-CHAR-TABLE-START USAGE BINARY-DOUBLE SIGNED VALUE
+              1.
+      *>> The number of -ITEM entries used (to_table sets it).
+          05 DM-VECTOR-CHAR-TABLE-COUNT USAGE BINARY-LONG SIGNED VALUE
+              0.
+          05 DM-VECTOR-CHAR-TABLE-ITEMS OCCURS 0 TO 1000 TIMES DEPENDING
+              ON DM-VECTOR-CHAR-TABLE-COUNT.
+      *>> An element: a character.
+            10 DM-VECTOR-CHAR-TABLE-ITEM PIC X.
+
+      *>> C++ std::vector<std::vector<char>> (VECTOR-VECTOR-CHAR
+      *>>   handles).
+      *>> CALL "dm_vector_vector_char_new" USING DM-VECTOR-VECTOR-CHAR
+      *>>   DM-STATUS (sets -SELF to a new, empty one)
+      *>> CALL "dm_vector_vector_char_size" USING DM-VECTOR-VECTOR-CHAR
+      *>>   DM-STATUS (sets -SIZE)
+      *>> CALL "dm_vector_vector_char_get" USING DM-VECTOR-VECTOR-CHAR
+      *>>   DM-STATUS (reads -VALUE at -INDEX)
+      *>> CALL "dm_vector_vector_char_set" USING DM-VECTOR-VECTOR-CHAR
+      *>>   DM-STATUS (writes -VALUE at -INDEX)
+      *>> CALL "dm_vector_vector_char_push" USING DM-VECTOR-VECTOR-CHAR
+      *>>   DM-STATUS (appends -VALUE)
+      *>> CALL "dm_vector_vector_char_clear" USING DM-VECTOR-VECTOR-CHAR
+      *>>   DM-STATUS (removes every element)
+      *>>
+      *>> Element handles from get are copies: close them; set copies
+      *>>   the element's object.
+       01 DM-VECTOR-VECTOR-CHAR.
+      *>> The VECTOR-VECTOR-CHAR handle (new sets it).
+          05 DM-VECTOR-VECTOR-CHAR-SELF USAGE BINARY-DOUBLE UNSIGNED.
+      *>> 1-based position for get and set.
+          05 DM-VECTOR-VECTOR-CHAR-INDEX USAGE BINARY-DOUBLE SIGNED
+              VALUE 1.
+      *>> The element count (size sets it).
+          05 DM-VECTOR-VECTOR-CHAR-SIZE USAGE BINARY-DOUBLE UNSIGNED.
+      *>> The element for get, set and push: VECTOR-CHAR handle.
+          05 DM-VECTOR-VECTOR-CHAR-VALUE USAGE BINARY-DOUBLE UNSIGNED.
+
+      *>> Copies VECTOR-VECTOR-CHAR elements to or from a COBOL table of
+      *>>   up to 1000 entries.
+      *>> CALL "dm_vector_vector_char_from_table" USING
+      *>>   DM-VECTOR-VECTOR-CHAR-TABLE DM-STATUS (sets -SELF to a new
+      *>>   one holding the -COUNT items)
+      *>> CALL "dm_vector_vector_char_append_table" USING
+      *>>   DM-VECTOR-VECTOR-CHAR-TABLE DM-STATUS (adds the -COUNT items
+      *>>   to -SELF)
+      *>> CALL "dm_vector_vector_char_to_table" USING
+      *>>   DM-VECTOR-VECTOR-CHAR-TABLE DM-STATUS (copies elements from
+      *>>   -START, as many as fit, and sets -COUNT)
+       01 DM-VECTOR-VECTOR-CHAR-TABLE.
+      *>> The VECTOR-VECTOR-CHAR handle (from_table sets it).
+          05 DM-VECTOR-VECTOR-CHAR-TABLE-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> to_table: the 1-based position of the first element to copy.
+          05 DM-VECTOR-VECTOR-CHAR-TABLE-START USAGE BINARY-DOUBLE
+              SIGNED VALUE 1.
+      *>> The number of -ITEM entries used (to_table sets it).
+          05 DM-VECTOR-VECTOR-CHAR-TABLE-COUNT USAGE BINARY-LONG SIGNED
+              VALUE 0.
+          05 DM-VECTOR-VECTOR-CHAR-TABLE-ITEMS OCCURS 0 TO 1000 TIMES
+              DEPENDING ON DM-VECTOR-VECTOR-CHAR-TABLE-COUNT.
+      *>> An element: VECTOR-CHAR handle.
+            10 DM-VECTOR-VECTOR-CHAR-TABLE-ITEM USAGE BINARY-DOUBLE
+                UNSIGNED.
+
+      *>> C++ std::vector<std::vector<unsigned long>>
+      *>>   (VECTOR-VECTOR-ULONG handles).
+      *>> CALL "dm_vector_vector_ulong_new" USING DM-VECTOR-VECTOR-ULONG
+      *>>   DM-STATUS (sets -SELF to a new, empty one)
+      *>> CALL "dm_vector_vector_ulong_size" USING
+      *>>   DM-VECTOR-VECTOR-ULONG DM-STATUS (sets -SIZE)
+      *>> CALL "dm_vector_vector_ulong_get" USING DM-VECTOR-VECTOR-ULONG
+      *>>   DM-STATUS (reads -VALUE at -INDEX)
+      *>> CALL "dm_vector_vector_ulong_set" USING DM-VECTOR-VECTOR-ULONG
+      *>>   DM-STATUS (writes -VALUE at -INDEX)
+      *>> CALL "dm_vector_vector_ulong_push" USING
+      *>>   DM-VECTOR-VECTOR-ULONG DM-STATUS (appends -VALUE)
+      *>> CALL "dm_vector_vector_ulong_clear" USING
+      *>>   DM-VECTOR-VECTOR-ULONG DM-STATUS (removes every element)
+      *>>
+      *>> Element handles from get are copies: close them; set copies
+      *>>   the element's object.
+       01 DM-VECTOR-VECTOR-ULONG.
+      *>> The VECTOR-VECTOR-ULONG handle (new sets it).
+          05 DM-VECTOR-VECTOR-ULONG-SELF USAGE BINARY-DOUBLE UNSIGNED.
+      *>> 1-based position for get and set.
+          05 DM-VECTOR-VECTOR-ULONG-INDEX USAGE BINARY-DOUBLE SIGNED
+              VALUE 1.
+      *>> The element count (size sets it).
+          05 DM-VECTOR-VECTOR-ULONG-SIZE USAGE BINARY-DOUBLE UNSIGNED.
+      *>> The element for get, set and push: VECTOR-ULONG handle.
+          05 DM-VECTOR-VECTOR-ULONG-VALUE USAGE BINARY-DOUBLE UNSIGNED.
+
+      *>> Copies VECTOR-VECTOR-ULONG elements to or from a COBOL table
+      *>>   of up to 1000 entries.
+      *>> CALL "dm_vector_vector_ulong_from_table" USING
+      *>>   DM-VECTOR-VECTOR-ULONG-TABLE DM-STATUS (sets -SELF to a new
+      *>>   one holding the -COUNT items)
+      *>> CALL "dm_vector_vector_ulong_append_table" USING
+      *>>   DM-VECTOR-VECTOR-ULONG-TABLE DM-STATUS (adds the -COUNT
+      *>>   items to -SELF)
+      *>> CALL "dm_vector_vector_ulong_to_table" USING
+      *>>   DM-VECTOR-VECTOR-ULONG-TABLE DM-STATUS (copies elements from
+      *>>   -START, as many as fit, and sets -COUNT)
+       01 DM-VECTOR-VECTOR-ULONG-TABLE.
+      *>> The VECTOR-VECTOR-ULONG handle (from_table sets it).
+          05 DM-VECTOR-VECTOR-ULONG-TABLE-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> to_table: the 1-based position of the first element to copy.
+          05 DM-VECTOR-VECTOR-ULONG-TABLE-START USAGE BINARY-DOUBLE
+              SIGNED VALUE 1.
+      *>> The number of -ITEM entries used (to_table sets it).
+          05 DM-VECTOR-VECTOR-ULONG-TABLE-COUNT USAGE BINARY-LONG SIGNED
+              VALUE 0.
+          05 DM-VECTOR-VECTOR-ULONG-TABLE-ITEMS OCCURS 0 TO 1000 TIMES
+              DEPENDING ON DM-VECTOR-VECTOR-ULONG-TABLE-COUNT.
+      *>> An element: VECTOR-ULONG handle.
+            10 DM-VECTOR-VECTOR-ULONG-TABLE-ITEM USAGE BINARY-DOUBLE
+                UNSIGNED.
+
+      *>> C++ std::vector<datamunge::optim::SwapAttempt>
+      *>>   (VECTOR-SWAP-ATTEMPT handles).
+      *>> CALL "dm_vector_swap_attempt_new" USING DM-VECTOR-SWAP-ATTEMPT
+      *>>   DM-STATUS (sets -SELF to a new, empty one)
+      *>> CALL "dm_vector_swap_attempt_size" USING
+      *>>   DM-VECTOR-SWAP-ATTEMPT DM-STATUS (sets -SIZE)
+      *>> CALL "dm_vector_swap_attempt_get" USING DM-VECTOR-SWAP-ATTEMPT
+      *>>   DM-STATUS (reads -VALUE at -INDEX)
+      *>> CALL "dm_vector_swap_attempt_set" USING DM-VECTOR-SWAP-ATTEMPT
+      *>>   DM-STATUS (writes -VALUE at -INDEX)
+      *>> CALL "dm_vector_swap_attempt_push" USING
+      *>>   DM-VECTOR-SWAP-ATTEMPT DM-STATUS (appends -VALUE)
+      *>> CALL "dm_vector_swap_attempt_clear" USING
+      *>>   DM-VECTOR-SWAP-ATTEMPT DM-STATUS (removes every element)
+      *>>
+      *>> Element handles from get are copies: close them; set copies
+      *>>   the element's object.
+       01 DM-VECTOR-SWAP-ATTEMPT.
+      *>> The VECTOR-SWAP-ATTEMPT handle (new sets it).
+          05 DM-VECTOR-SWAP-ATTEMPT-SELF USAGE BINARY-DOUBLE UNSIGNED.
+      *>> 1-based position for get and set.
+          05 DM-VECTOR-SWAP-ATTEMPT-INDEX USAGE BINARY-DOUBLE SIGNED
+              VALUE 1.
+      *>> The element count (size sets it).
+          05 DM-VECTOR-SWAP-ATTEMPT-SIZE USAGE BINARY-DOUBLE UNSIGNED.
+      *>> The element for get, set and push: SWAP-ATTEMPT handle.
+          05 DM-VECTOR-SWAP-ATTEMPT-VALUE USAGE BINARY-DOUBLE UNSIGNED.
+
+      *>> Copies VECTOR-SWAP-ATTEMPT elements to or from a COBOL table
+      *>>   of up to 1000 entries.
+      *>> CALL "dm_vector_swap_attempt_from_table" USING
+      *>>   DM-VECTOR-SWAP-ATTEMPT-TABLE DM-STATUS (sets -SELF to a new
+      *>>   one holding the -COUNT items)
+      *>> CALL "dm_vector_swap_attempt_append_table" USING
+      *>>   DM-VECTOR-SWAP-ATTEMPT-TABLE DM-STATUS (adds the -COUNT
+      *>>   items to -SELF)
+      *>> CALL "dm_vector_swap_attempt_to_table" USING
+      *>>   DM-VECTOR-SWAP-ATTEMPT-TABLE DM-STATUS (copies elements from
+      *>>   -START, as many as fit, and sets -COUNT)
+       01 DM-VECTOR-SWAP-ATTEMPT-TABLE.
+      *>> The VECTOR-SWAP-ATTEMPT handle (from_table sets it).
+          05 DM-VECTOR-SWAP-ATTEMPT-TABLE-SELF USAGE BINARY-DOUBLE
+              UNSIGNED.
+      *>> to_table: the 1-based position of the first element to copy.
+          05 DM-VECTOR-SWAP-ATTEMPT-TABLE-START USAGE BINARY-DOUBLE
+              SIGNED VALUE 1.
+      *>> The number of -ITEM entries used (to_table sets it).
+          05 DM-VECTOR-SWAP-ATTEMPT-TABLE-COUNT USAGE BINARY-LONG SIGNED
+              VALUE 0.
+          05 DM-VECTOR-SWAP-ATTEMPT-TABLE-ITEMS OCCURS 0 TO 1000 TIMES
+              DEPENDING ON DM-VECTOR-SWAP-ATTEMPT-TABLE-COUNT.
+      *>> An element: SWAP-ATTEMPT handle.
+            10 DM-VECTOR-SWAP-ATTEMPT-TABLE-ITEM USAGE BINARY-DOUBLE
                 UNSIGNED.
 
       *>> C++ std::vector<datamunge::fda::BSplineBasis>

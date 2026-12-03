@@ -6,8 +6,8 @@
 package main
 
 import (
-	"datamunge"
-	"datamunge/data"
+	"github.com/jordanschupbach/datamunge/src/datamungego/go/datamunge"
+	"github.com/jordanschupbach/datamunge/src/datamungego/go/datamunge/data"
 	"fmt"
 	"math"
 	"math/rand"

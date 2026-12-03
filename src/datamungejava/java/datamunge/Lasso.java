@@ -32,7 +32,7 @@ public class Lasso extends NativeObject {
     @SuppressWarnings("this-escape")
     public Lasso(DataFrame data, String formula) {
         super(RAW);
-        Rosetta.construct(this, Lasso.class, false, 2447, data, formula);
+        Rosetta.construct(this, Lasso.class, false, 2870, data, formula);
     }
 
     /**
@@ -49,7 +49,7 @@ public class Lasso extends NativeObject {
     @SuppressWarnings("this-escape")
     public Lasso(DataFrame data, String formula, double lambda) {
         super(RAW);
-        Rosetta.construct(this, Lasso.class, false, 2447, data, formula, lambda);
+        Rosetta.construct(this, Lasso.class, false, 2870, data, formula, lambda);
     }
 
     /**
@@ -67,7 +67,7 @@ public class Lasso extends NativeObject {
     @SuppressWarnings("this-escape")
     public Lasso(DataFrame data, String formula, double lambda, long nLambda) {
         super(RAW);
-        Rosetta.construct(this, Lasso.class, false, 2447, data, formula, lambda, nLambda);
+        Rosetta.construct(this, Lasso.class, false, 2870, data, formula, lambda, nLambda);
     }
 
     /**
@@ -86,7 +86,7 @@ public class Lasso extends NativeObject {
     @SuppressWarnings("this-escape")
     public Lasso(DataFrame data, String formula, double lambda, long nLambda, long cvFolds) {
         super(RAW);
-        Rosetta.construct(this, Lasso.class, false, 2447, data, formula, lambda, nLambda, cvFolds);
+        Rosetta.construct(this, Lasso.class, false, 2870, data, formula, lambda, nLambda, cvFolds);
     }
 
     /**
@@ -106,7 +106,7 @@ public class Lasso extends NativeObject {
     @SuppressWarnings("this-escape")
     public Lasso(DataFrame data, String formula, double lambda, long nLambda, long cvFolds, boolean standardize) {
         super(RAW);
-        Rosetta.construct(this, Lasso.class, false, 2447, data, formula, lambda, nLambda, cvFolds, standardize);
+        Rosetta.construct(this, Lasso.class, false, 2870, data, formula, lambda, nLambda, cvFolds, standardize);
     }
 
     /**
@@ -125,7 +125,7 @@ public class Lasso extends NativeObject {
     @SuppressWarnings("this-escape")
     public Lasso(DataFrame data, String formula, double lambda, long nLambda, long cvFolds, boolean standardize, long seed) {
         super(RAW);
-        Rosetta.construct(this, Lasso.class, false, 2447, data, formula, lambda, nLambda, cvFolds, standardize, seed);
+        Rosetta.construct(this, Lasso.class, false, 2870, data, formula, lambda, nLambda, cvFolds, standardize, seed);
     }
 
     /**
@@ -136,7 +136,7 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public String formulaText() {
-        return Rosetta.asString(Rosetta.call(2425, this));
+        return Rosetta.asString(Rosetta.call(2846, this));
     }
 
     /**
@@ -147,7 +147,7 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public boolean hasIntercept() {
-        return Rosetta.asBoolean(Rosetta.call(2426, this));
+        return Rosetta.asBoolean(Rosetta.call(2847, this));
     }
 
     /**
@@ -158,7 +158,7 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public List<String> predictorNames() {
-        return Rosetta.asList(Rosetta.call(2427, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2848, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -169,7 +169,7 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2428, this));
+        return Rosetta.asLong(Rosetta.call(2849, this));
     }
 
     /**
@@ -180,7 +180,7 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public double lambda() {
-        return Rosetta.asDouble(Rosetta.call(2429, this));
+        return Rosetta.asDouble(Rosetta.call(2850, this));
     }
 
     /**
@@ -191,7 +191,7 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public boolean lambdaWasSelected() {
-        return Rosetta.asBoolean(Rosetta.call(2430, this));
+        return Rosetta.asBoolean(Rosetta.call(2851, this));
     }
 
     /**
@@ -202,7 +202,7 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public double[] lambdaPath() {
-        return Rosetta.asDoubles(Rosetta.call(2431, this));
+        return Rosetta.asDoubles(Rosetta.call(2852, this));
     }
 
     /**
@@ -213,7 +213,7 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public double[] cvMeanSquaredError() {
-        return Rosetta.asDoubles(Rosetta.call(2432, this));
+        return Rosetta.asDoubles(Rosetta.call(2853, this));
     }
 
     /**
@@ -224,7 +224,7 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public double[] coefficients() {
-        return Rosetta.asDoubles(Rosetta.call(2433, this));
+        return Rosetta.asDoubles(Rosetta.call(2854, this));
     }
 
     /**
@@ -235,7 +235,7 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public double intercept() {
-        return Rosetta.asDouble(Rosetta.call(2434, this));
+        return Rosetta.asDouble(Rosetta.call(2855, this));
     }
 
     /**
@@ -246,7 +246,7 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public long nonZeroCoefficients() {
-        return Rosetta.asLong(Rosetta.call(2435, this));
+        return Rosetta.asLong(Rosetta.call(2856, this));
     }
 
     /**
@@ -257,7 +257,7 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public double[] fittedValues() {
-        return Rosetta.asDoubles(Rosetta.call(2436, this));
+        return Rosetta.asDoubles(Rosetta.call(2857, this));
     }
 
     /**
@@ -268,7 +268,7 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public double[] residuals() {
-        return Rosetta.asDoubles(Rosetta.call(2437, this));
+        return Rosetta.asDoubles(Rosetta.call(2858, this));
     }
 
     /**
@@ -279,7 +279,7 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public double rSquared() {
-        return Rosetta.asDouble(Rosetta.call(2438, this));
+        return Rosetta.asDouble(Rosetta.call(2859, this));
     }
 
     /**
@@ -290,7 +290,7 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public double rmse() {
-        return Rosetta.asDouble(Rosetta.call(2439, this));
+        return Rosetta.asDouble(Rosetta.call(2860, this));
     }
 
     /**
@@ -301,7 +301,7 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2440, this));
+        return Rosetta.asString(Rosetta.call(2861, this));
     }
 
     /**
@@ -310,7 +310,7 @@ public class Lasso extends NativeObject {
      * <p>C++: {@code void datamunge::Lasso::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2441, this);
+        Rosetta.call(2862, this);
     }
 
     /**
@@ -322,7 +322,7 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public double[] predict(DataFrame newdata) {
-        return Rosetta.asDoubles(Rosetta.call(2442, this, newdata));
+        return Rosetta.asDoubles(Rosetta.call(2863, this, newdata));
     }
 
     /**
@@ -333,7 +333,7 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public RPlot plotCoefficientPath() {
-        return Rosetta.asObject(Rosetta.call(2443, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2864, this), RPlot.class);
     }
 
     /**
@@ -344,7 +344,7 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public RPlot plotCvCurve() {
-        return Rosetta.asObject(Rosetta.call(2444, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2865, this), RPlot.class);
     }
 
     /**
@@ -355,7 +355,7 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public RPlot plotPredictedVsActual() {
-        return Rosetta.asObject(Rosetta.call(2445, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2866, this), RPlot.class);
     }
 
     /**
@@ -366,6 +366,28 @@ public class Lasso extends NativeObject {
      * @return the result
      */
     public RPlot plotResidualsVsFitted() {
-        return Rosetta.asObject(Rosetta.call(2446, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2867, this), RPlot.class);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::Lasso::plot_residuals() const}
+     *
+     * @return The plot.
+     */
+    public RPlot plotResiduals() {
+        return Rosetta.asObject(Rosetta.call(2868, this), RPlot.class);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * <p>C++: {@code datamunge::graphics::RLayout datamunge::Lasso::plot_diagnostics() const}
+     *
+     * @return The layout of the standard figures.
+     */
+    public RLayout plotDiagnostics() {
+        return Rosetta.asObject(Rosetta.call(2869, this), RLayout.class);
     }
 }

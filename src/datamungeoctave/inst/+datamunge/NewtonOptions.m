@@ -31,25 +31,25 @@ classdef NewtonOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1662, false, varargin{:});
+      __datamunge__(-2, obj, 2017, false, varargin{:});
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1656, obj);
+      v = __datamunge__(2011, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1657, obj, v);
+      __datamunge__(2012, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1658, obj);
+      v = __datamunge__(2013, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1659, obj, v);
+      __datamunge__(2014, obj, v);
     end
     function v = get.damping (obj)
-      v = __datamunge__(1660, obj);
+      v = __datamunge__(2015, obj);
     end
     function set.damping (obj, v)
-      __datamunge__(1661, obj, v);
+      __datamunge__(2016, obj, v);
     end
   end
 end

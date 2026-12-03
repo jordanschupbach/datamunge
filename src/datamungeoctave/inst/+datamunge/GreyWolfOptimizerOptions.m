@@ -27,31 +27,31 @@ classdef GreyWolfOptimizerOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1548, false, varargin{:});
+      __datamunge__(-2, obj, 1856, false, varargin{:});
     end
     function v = get.population_size (obj)
-      v = __datamunge__(1540, obj);
+      v = __datamunge__(1848, obj);
     end
     function set.population_size (obj, v)
-      __datamunge__(1541, obj, v);
+      __datamunge__(1849, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1542, obj);
+      v = __datamunge__(1850, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1543, obj, v);
+      __datamunge__(1851, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1544, obj);
+      v = __datamunge__(1852, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1545, obj, v);
+      __datamunge__(1853, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1546, obj);
+      v = __datamunge__(1854, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1547, obj, v);
+      __datamunge__(1855, obj, v);
     end
   end
 end

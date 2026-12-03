@@ -25,7 +25,7 @@ public class HoughCircle extends NativeObject {
     @SuppressWarnings("this-escape")
     public HoughCircle() {
         super(RAW);
-        Rosetta.construct(this, HoughCircle.class, false, 575);
+        Rosetta.construct(this, HoughCircle.class, false, 845);
     }
 
     /**
@@ -34,7 +34,7 @@ public class HoughCircle extends NativeObject {
      * @return the value of the C++ field {@code cx}
      */
     public int getCx() {
-        return Rosetta.asInt(Rosetta.call(567, this));
+        return Rosetta.asInt(Rosetta.call(837, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class HoughCircle extends NativeObject {
      * @param value the new value
      */
     public void setCx(int value) {
-        Rosetta.call(568, this, value);
+        Rosetta.call(838, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class HoughCircle extends NativeObject {
      * @return the value of the C++ field {@code cy}
      */
     public int getCy() {
-        return Rosetta.asInt(Rosetta.call(569, this));
+        return Rosetta.asInt(Rosetta.call(839, this));
     }
 
     /**
@@ -61,7 +61,7 @@ public class HoughCircle extends NativeObject {
      * @param value the new value
      */
     public void setCy(int value) {
-        Rosetta.call(570, this, value);
+        Rosetta.call(840, this, value);
     }
 
     /**
@@ -70,7 +70,7 @@ public class HoughCircle extends NativeObject {
      * @return the value of the C++ field {@code radius}
      */
     public int getRadius() {
-        return Rosetta.asInt(Rosetta.call(571, this));
+        return Rosetta.asInt(Rosetta.call(841, this));
     }
 
     /**
@@ -79,7 +79,7 @@ public class HoughCircle extends NativeObject {
      * @param value the new value
      */
     public void setRadius(int value) {
-        Rosetta.call(572, this, value);
+        Rosetta.call(842, this, value);
     }
 
     /**
@@ -88,7 +88,7 @@ public class HoughCircle extends NativeObject {
      * @return the value of the C++ field {@code votes}
      */
     public int getVotes() {
-        return Rosetta.asInt(Rosetta.call(573, this));
+        return Rosetta.asInt(Rosetta.call(843, this));
     }
 
     /**
@@ -97,6 +97,6 @@ public class HoughCircle extends NativeObject {
      * @param value the new value
      */
     public void setVotes(int value) {
-        Rosetta.call(574, this, value);
+        Rosetta.call(844, this, value);
     }
 }

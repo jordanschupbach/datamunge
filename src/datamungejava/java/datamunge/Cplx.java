@@ -25,7 +25,7 @@ public class Cplx extends NativeObject {
     @SuppressWarnings("this-escape")
     public Cplx() {
         super(RAW);
-        Rosetta.construct(this, Cplx.class, false, 306);
+        Rosetta.construct(this, Cplx.class, false, 327);
     }
 
     /**
@@ -34,7 +34,7 @@ public class Cplx extends NativeObject {
      * @return the value of the C++ field {@code re}
      */
     public double getRe() {
-        return Rosetta.asDouble(Rosetta.call(302, this));
+        return Rosetta.asDouble(Rosetta.call(323, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class Cplx extends NativeObject {
      * @param value the new value
      */
     public void setRe(double value) {
-        Rosetta.call(303, this, value);
+        Rosetta.call(324, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class Cplx extends NativeObject {
      * @return the value of the C++ field {@code im}
      */
     public double getIm() {
-        return Rosetta.asDouble(Rosetta.call(304, this));
+        return Rosetta.asDouble(Rosetta.call(325, this));
     }
 
     /**
@@ -61,6 +61,6 @@ public class Cplx extends NativeObject {
      * @param value the new value
      */
     public void setIm(double value) {
-        Rosetta.call(305, this, value);
+        Rosetta.call(326, this, value);
     }
 }

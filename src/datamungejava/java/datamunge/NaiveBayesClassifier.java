@@ -33,7 +33,7 @@ public class NaiveBayesClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public NaiveBayesClassifier(DataFrame data, String formula) {
         super(RAW);
-        Rosetta.construct(this, NaiveBayesClassifier.class, false, 2746, data, formula);
+        Rosetta.construct(this, NaiveBayesClassifier.class, false, 3187, data, formula);
     }
 
     /**
@@ -50,7 +50,7 @@ public class NaiveBayesClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public NaiveBayesClassifier(DataFrame data, String formula, double laplaceSmoothing) {
         super(RAW);
-        Rosetta.construct(this, NaiveBayesClassifier.class, false, 2746, data, formula, laplaceSmoothing);
+        Rosetta.construct(this, NaiveBayesClassifier.class, false, 3187, data, formula, laplaceSmoothing);
     }
 
     /**
@@ -66,7 +66,7 @@ public class NaiveBayesClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public NaiveBayesClassifier(DataFrame data, String formula, double laplaceSmoothing, double varSmoothing) {
         super(RAW);
-        Rosetta.construct(this, NaiveBayesClassifier.class, false, 2746, data, formula, laplaceSmoothing, varSmoothing);
+        Rosetta.construct(this, NaiveBayesClassifier.class, false, 3187, data, formula, laplaceSmoothing, varSmoothing);
     }
 
     /**
@@ -77,7 +77,7 @@ public class NaiveBayesClassifier extends NativeObject {
      * @return the result
      */
     public List<String> classes() {
-        return Rosetta.asList(Rosetta.call(2734, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(3174, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -88,7 +88,7 @@ public class NaiveBayesClassifier extends NativeObject {
      * @return the result
      */
     public List<String> predictorNames() {
-        return Rosetta.asList(Rosetta.call(2735, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(3175, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -99,7 +99,7 @@ public class NaiveBayesClassifier extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2736, this));
+        return Rosetta.asLong(Rosetta.call(3176, this));
     }
 
     /**
@@ -110,7 +110,7 @@ public class NaiveBayesClassifier extends NativeObject {
      * @return the result
      */
     public double[] classPriors() {
-        return Rosetta.asDoubles(Rosetta.call(2737, this));
+        return Rosetta.asDoubles(Rosetta.call(3177, this));
     }
 
     /**
@@ -121,7 +121,7 @@ public class NaiveBayesClassifier extends NativeObject {
      * @return the result
      */
     public double trainingAccuracy() {
-        return Rosetta.asDouble(Rosetta.call(2738, this));
+        return Rosetta.asDouble(Rosetta.call(3178, this));
     }
 
     /**
@@ -132,7 +132,7 @@ public class NaiveBayesClassifier extends NativeObject {
      * @return the result
      */
     public DataFrame confusionMatrix() {
-        return Rosetta.asObject(Rosetta.call(2739, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(3179, this), DataFrame.class);
     }
 
     /**
@@ -143,7 +143,7 @@ public class NaiveBayesClassifier extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2740, this));
+        return Rosetta.asString(Rosetta.call(3180, this));
     }
 
     /**
@@ -152,7 +152,7 @@ public class NaiveBayesClassifier extends NativeObject {
      * <p>C++: {@code void datamunge::NaiveBayesClassifier::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2741, this);
+        Rosetta.call(3181, this);
     }
 
     /**
@@ -164,7 +164,7 @@ public class NaiveBayesClassifier extends NativeObject {
      * @return the result
      */
     public List<String> predict(DataFrame newdata) {
-        return Rosetta.asList(Rosetta.call(2742, this, newdata), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(3182, this, newdata), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -176,7 +176,7 @@ public class NaiveBayesClassifier extends NativeObject {
      * @return the result
      */
     public DataFrame predictFrame(DataFrame newdata) {
-        return Rosetta.asObject(Rosetta.call(2743, this, newdata), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(3183, this, newdata), DataFrame.class);
     }
 
     /**
@@ -190,7 +190,7 @@ public class NaiveBayesClassifier extends NativeObject {
      * @return the result
      */
     public RPlot plotClassification(DataFrame data, String xFeature, String yFeature) {
-        return Rosetta.asObject(Rosetta.call(2744, this, data, xFeature, yFeature), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3184, this, data, xFeature, yFeature), RPlot.class);
     }
 
     /**
@@ -205,7 +205,7 @@ public class NaiveBayesClassifier extends NativeObject {
      * @return the result
      */
     public RPlot plotDecisionRegions(String xFeature, String yFeature) {
-        return Rosetta.asObject(Rosetta.call(2745, this, xFeature, yFeature), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3185, this, xFeature, yFeature), RPlot.class);
     }
 
     /**
@@ -219,6 +219,18 @@ public class NaiveBayesClassifier extends NativeObject {
      * @return the result
      */
     public RPlot plotDecisionRegions(String xFeature, String yFeature, long gridResolution) {
-        return Rosetta.asObject(Rosetta.call(2745, this, xFeature, yFeature, gridResolution), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3185, this, xFeature, yFeature, gridResolution), RPlot.class);
+    }
+
+    /**
+     * The model's standard diagnostic panel: the training confusion matrix and the
+     * model's other standard figures (see the core model's plot_diagnostics()).
+     *
+     * <p>C++: {@code datamunge::graphics::RLayout datamunge::NaiveBayesClassifier::plot_diagnostics() const}
+     *
+     * @return The layout.
+     */
+    public RLayout plotDiagnostics() {
+        return Rosetta.asObject(Rosetta.call(3186, this), RLayout.class);
     }
 }

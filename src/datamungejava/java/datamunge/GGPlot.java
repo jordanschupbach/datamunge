@@ -32,7 +32,7 @@ public class GGPlot extends NativeObject {
     @SuppressWarnings("this-escape")
     public GGPlot(DataFrame data, String xColumn) {
         super(RAW);
-        Rosetta.construct(this, GGPlot.class, false, 2150, data, xColumn);
+        Rosetta.construct(this, GGPlot.class, false, 2555, data, xColumn);
     }
 
     /**
@@ -49,7 +49,7 @@ public class GGPlot extends NativeObject {
     @SuppressWarnings("this-escape")
     public GGPlot(DataFrame data, String xColumn, String yColumn) {
         super(RAW);
-        Rosetta.construct(this, GGPlot.class, false, 2150, data, xColumn, yColumn);
+        Rosetta.construct(this, GGPlot.class, false, 2555, data, xColumn, yColumn);
     }
 
     /**
@@ -67,7 +67,7 @@ public class GGPlot extends NativeObject {
     @SuppressWarnings("this-escape")
     public GGPlot(DataFrame data, String xColumn, String yColumn, String colorColumn) {
         super(RAW);
-        Rosetta.construct(this, GGPlot.class, false, 2150, data, xColumn, yColumn, colorColumn);
+        Rosetta.construct(this, GGPlot.class, false, 2555, data, xColumn, yColumn, colorColumn);
     }
 
     /**
@@ -86,7 +86,7 @@ public class GGPlot extends NativeObject {
     @SuppressWarnings("this-escape")
     public GGPlot(DataFrame data, String xColumn, String yColumn, String colorColumn, String fillColumn) {
         super(RAW);
-        Rosetta.construct(this, GGPlot.class, false, 2150, data, xColumn, yColumn, colorColumn, fillColumn);
+        Rosetta.construct(this, GGPlot.class, false, 2555, data, xColumn, yColumn, colorColumn, fillColumn);
     }
 
     /**
@@ -104,7 +104,7 @@ public class GGPlot extends NativeObject {
     @SuppressWarnings("this-escape")
     public GGPlot(DataFrame data, String xColumn, String yColumn, String colorColumn, String fillColumn, String groupColumn) {
         super(RAW);
-        Rosetta.construct(this, GGPlot.class, false, 2150, data, xColumn, yColumn, colorColumn, fillColumn, groupColumn);
+        Rosetta.construct(this, GGPlot.class, false, 2555, data, xColumn, yColumn, colorColumn, fillColumn, groupColumn);
     }
 
     /**
@@ -117,7 +117,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomPoint() {
-        return Rosetta.asObject(Rosetta.call(2119, this), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2524, this), GGPlot.class);
     }
 
     /**
@@ -131,7 +131,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomPoint(RGB color) {
-        return Rosetta.asObject(Rosetta.call(2119, this, color), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2524, this, color), GGPlot.class);
     }
 
     /**
@@ -144,7 +144,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomPoint(RGB color, double size) {
-        return Rosetta.asObject(Rosetta.call(2119, this, color, size), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2524, this, color, size), GGPlot.class);
     }
 
     /**
@@ -157,7 +157,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomLine() {
-        return Rosetta.asObject(Rosetta.call(2120, this), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2525, this), GGPlot.class);
     }
 
     /**
@@ -171,7 +171,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomLine(RGB color) {
-        return Rosetta.asObject(Rosetta.call(2120, this, color), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2525, this, color), GGPlot.class);
     }
 
     /**
@@ -184,7 +184,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomLine(RGB color, double width) {
-        return Rosetta.asObject(Rosetta.call(2120, this, color, width), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2525, this, color, width), GGPlot.class);
     }
 
     /**
@@ -197,7 +197,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomBar() {
-        return Rosetta.asObject(Rosetta.call(2121, this), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2526, this), GGPlot.class);
     }
 
     /**
@@ -209,7 +209,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomBar(RGB color) {
-        return Rosetta.asObject(Rosetta.call(2121, this, color), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2526, this, color), GGPlot.class);
     }
 
     /**
@@ -222,7 +222,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomCol() {
-        return Rosetta.asObject(Rosetta.call(2122, this), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2527, this), GGPlot.class);
     }
 
     /**
@@ -234,7 +234,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomCol(RGB color) {
-        return Rosetta.asObject(Rosetta.call(2122, this, color), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2527, this, color), GGPlot.class);
     }
 
     /**
@@ -247,7 +247,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomHistogram() {
-        return Rosetta.asObject(Rosetta.call(2123, this), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2528, this), GGPlot.class);
     }
 
     /**
@@ -261,7 +261,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomHistogram(long bins) {
-        return Rosetta.asObject(Rosetta.call(2123, this, bins), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2528, this, bins), GGPlot.class);
     }
 
     /**
@@ -274,7 +274,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomHistogram(long bins, RGB color) {
-        return Rosetta.asObject(Rosetta.call(2123, this, bins, color), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2528, this, bins, color), GGPlot.class);
     }
 
     /**
@@ -287,7 +287,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomBoxplot() {
-        return Rosetta.asObject(Rosetta.call(2124, this), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2529, this), GGPlot.class);
     }
 
     /**
@@ -299,7 +299,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomBoxplot(RGB color) {
-        return Rosetta.asObject(Rosetta.call(2124, this, color), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2529, this, color), GGPlot.class);
     }
 
     /**
@@ -312,7 +312,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomSmooth() {
-        return Rosetta.asObject(Rosetta.call(2125, this), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2530, this), GGPlot.class);
     }
 
     /**
@@ -324,7 +324,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomSmooth(RGB color) {
-        return Rosetta.asObject(Rosetta.call(2125, this, color), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2530, this, color), GGPlot.class);
     }
 
     /**
@@ -337,7 +337,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomArea() {
-        return Rosetta.asObject(Rosetta.call(2126, this), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2531, this), GGPlot.class);
     }
 
     /**
@@ -349,7 +349,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomArea(RGB color) {
-        return Rosetta.asObject(Rosetta.call(2126, this, color), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2531, this, color), GGPlot.class);
     }
 
     /**
@@ -364,7 +364,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomRibbon(String yminColumn, String ymaxColumn) {
-        return Rosetta.asObject(Rosetta.call(2127, this, yminColumn, ymaxColumn), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2532, this, yminColumn, ymaxColumn), GGPlot.class);
     }
 
     /**
@@ -378,7 +378,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomRibbon(String yminColumn, String ymaxColumn, RGB color) {
-        return Rosetta.asObject(Rosetta.call(2127, this, yminColumn, ymaxColumn, color), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2532, this, yminColumn, ymaxColumn, color), GGPlot.class);
     }
 
     /**
@@ -391,7 +391,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomDensity() {
-        return Rosetta.asObject(Rosetta.call(2128, this), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2533, this), GGPlot.class);
     }
 
     /**
@@ -403,7 +403,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot geomDensity(RGB color) {
-        return Rosetta.asObject(Rosetta.call(2128, this, color), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2533, this, color), GGPlot.class);
     }
 
     /**
@@ -417,7 +417,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot facetWrap(String column) {
-        return Rosetta.asObject(Rosetta.call(2129, this, column), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2534, this, column), GGPlot.class);
     }
 
     /**
@@ -430,7 +430,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot facetWrap(String column, long ncol) {
-        return Rosetta.asObject(Rosetta.call(2129, this, column, ncol), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2534, this, column, ncol), GGPlot.class);
     }
 
     /**
@@ -441,7 +441,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot themeMinimal() {
-        return Rosetta.asObject(Rosetta.call(2130, this), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2535, this), GGPlot.class);
     }
 
     /**
@@ -452,7 +452,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot themeBw() {
-        return Rosetta.asObject(Rosetta.call(2131, this), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2536, this), GGPlot.class);
     }
 
     /**
@@ -463,7 +463,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot themeClassic() {
-        return Rosetta.asObject(Rosetta.call(2132, this), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2537, this), GGPlot.class);
     }
 
     /**
@@ -475,7 +475,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot scaleColorManual(List<? extends RGB> values) {
-        return Rosetta.asObject(Rosetta.call(2133, this, values), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2538, this, values), GGPlot.class);
     }
 
     /**
@@ -488,7 +488,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot labs() {
-        return Rosetta.asObject(Rosetta.call(2134, this), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2539, this), GGPlot.class);
     }
 
     /**
@@ -502,7 +502,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot labs(String title) {
-        return Rosetta.asObject(Rosetta.call(2134, this, title), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2539, this, title), GGPlot.class);
     }
 
     /**
@@ -517,7 +517,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot labs(String title, String x) {
-        return Rosetta.asObject(Rosetta.call(2134, this, title, x), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2539, this, title, x), GGPlot.class);
     }
 
     /**
@@ -531,7 +531,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public GGPlot labs(String title, String x, String y) {
-        return Rosetta.asObject(Rosetta.call(2134, this, title, x, y), GGPlot.class);
+        return Rosetta.asObject(Rosetta.call(2539, this, title, x, y), GGPlot.class);
     }
 
     /**
@@ -542,7 +542,7 @@ public class GGPlot extends NativeObject {
      * @return the result
      */
     public String toSvg() {
-        return Rosetta.asString(Rosetta.call(2135, this));
+        return Rosetta.asString(Rosetta.call(2540, this));
     }
 
     /**
@@ -553,7 +553,7 @@ public class GGPlot extends NativeObject {
      * @param path the C++ argument {@code path}
      */
     public void save(String path) {
-        Rosetta.call(2136, this, path);
+        Rosetta.call(2541, this, path);
     }
 
     /**
@@ -564,7 +564,7 @@ public class GGPlot extends NativeObject {
      * @param path the C++ argument {@code path}
      */
     public void saveSvg(String path) {
-        Rosetta.call(2137, this, path);
+        Rosetta.call(2542, this, path);
     }
 
     /**
@@ -575,7 +575,7 @@ public class GGPlot extends NativeObject {
      * <p>C++: {@code void datamunge::GGPlot::show(const std::string & title_hint = "") const}
      */
     public void show() {
-        Rosetta.call(2138, this);
+        Rosetta.call(2543, this);
     }
 
     /**
@@ -586,7 +586,7 @@ public class GGPlot extends NativeObject {
      * @param titleHint the C++ argument {@code title_hint}
      */
     public void show(String titleHint) {
-        Rosetta.call(2138, this, titleHint);
+        Rosetta.call(2543, this, titleHint);
     }
 
     /**
@@ -597,7 +597,7 @@ public class GGPlot extends NativeObject {
      * @return The row count of the frame passed to the constructor.
      */
     public int rows() {
-        return Rosetta.asInt(Rosetta.call(2139, this));
+        return Rosetta.asInt(Rosetta.call(2544, this));
     }
 
     /**
@@ -608,7 +608,7 @@ public class GGPlot extends NativeObject {
      * @return The x column name.
      */
     public String xColumn() {
-        return Rosetta.asString(Rosetta.call(2140, this));
+        return Rosetta.asString(Rosetta.call(2545, this));
     }
 
     /**
@@ -619,7 +619,7 @@ public class GGPlot extends NativeObject {
      * @return The y column name; empty when unmapped.
      */
     public String yColumn() {
-        return Rosetta.asString(Rosetta.call(2141, this));
+        return Rosetta.asString(Rosetta.call(2546, this));
     }
 
     /**
@@ -630,7 +630,7 @@ public class GGPlot extends NativeObject {
      * @return The color column name; empty when unmapped.
      */
     public String colorColumn() {
-        return Rosetta.asString(Rosetta.call(2142, this));
+        return Rosetta.asString(Rosetta.call(2547, this));
     }
 
     /**
@@ -641,7 +641,7 @@ public class GGPlot extends NativeObject {
      * @return The layer count.
      */
     public int layerCount() {
-        return Rosetta.asInt(Rosetta.call(2143, this));
+        return Rosetta.asInt(Rosetta.call(2548, this));
     }
 
     /**
@@ -652,7 +652,7 @@ public class GGPlot extends NativeObject {
      * @return One name per layer.
      */
     public List<String> layerKinds() {
-        return Rosetta.asList(Rosetta.call(2144, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2549, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -663,7 +663,7 @@ public class GGPlot extends NativeObject {
      * @return "gray" (the default), "minimal", "bw" or "classic".
      */
     public String themeName() {
-        return Rosetta.asString(Rosetta.call(2145, this));
+        return Rosetta.asString(Rosetta.call(2550, this));
     }
 
     /**
@@ -674,7 +674,7 @@ public class GGPlot extends NativeObject {
      * @return The column name; empty when not faceted.
      */
     public String facetColumn() {
-        return Rosetta.asString(Rosetta.call(2146, this));
+        return Rosetta.asString(Rosetta.call(2551, this));
     }
 
     /**
@@ -685,7 +685,7 @@ public class GGPlot extends NativeObject {
      * @return The title; empty when unset.
      */
     public String titleText() {
-        return Rosetta.asString(Rosetta.call(2147, this));
+        return Rosetta.asString(Rosetta.call(2552, this));
     }
 
     /**
@@ -696,7 +696,7 @@ public class GGPlot extends NativeObject {
      * @return The label; empty when unset.
      */
     public String xLabel() {
-        return Rosetta.asString(Rosetta.call(2148, this));
+        return Rosetta.asString(Rosetta.call(2553, this));
     }
 
     /**
@@ -707,6 +707,6 @@ public class GGPlot extends NativeObject {
      * @return The label; empty when unset.
      */
     public String yLabel() {
-        return Rosetta.asString(Rosetta.call(2149, this));
+        return Rosetta.asString(Rosetta.call(2554, this));
     }
 }

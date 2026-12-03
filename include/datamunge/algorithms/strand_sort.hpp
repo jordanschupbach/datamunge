@@ -4,6 +4,9 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
+#include <datamunge/algorithms/strand_sort.h>
+#include <datamunge/base/bridge.hpp>
 #include <limits>
 #include <stdexcept>
 #include <type_traits>
@@ -60,14 +63,14 @@ struct StrandSortRun {
 };
 /// @brief Invocation-local generic strand extraction and stable-merge kernels.
 namespace strand_detail {
-/// @brief Produce actual extracted strands and merges.
+/// @brief Generic C++ kernel for key types without a C kernel: actual extracted strands and merges.
 /// @tparam T Copyable strict-weak-order key type.
 /// @param input Owned remaining keys.
 /// @param o Policies.
 /// @param capture Retain actual pass states.
 /// @return Actual owned result.
 template<class T>
-StrandSortRun<T> run(std::vector<T> input, const StrandSortOptions& o, bool capture) {
+StrandSortRun<T> generic_run(std::vector<T> input, const StrandSortOptions& o, bool capture) {
   if (o.max_keys && input.size() > o.max_keys)
     throw std::length_error("strand: keys");
   if constexpr (std::is_floating_point_v<T>)
@@ -120,6 +123,64 @@ StrandSortRun<T> run(std::vector<T> input, const StrandSortOptions& o, bool capt
     input    = std::move(remaining);
   }
   return r;
+}
+/// @brief Element types with a C kernel (strand_sort.h); other types use generic_run().
+template<class T>
+inline constexpr bool has_c =
+    std::is_same_v<T, int> || std::is_same_v<T, std::int64_t> || std::is_same_v<T, unsigned> ||
+    std::is_same_v<T, std::uint64_t> || std::is_same_v<T, float> || std::is_same_v<T, double>;
+/// @brief C function table for one covered element type.
+template<class T>
+struct CApi;
+#define DATAMUNGE_STRAND_CAPI(CT, S)                                                                   \
+  template<>                                                                                          \
+  struct CApi<CT> {                                                                                   \
+    using Run = datamunge_algorithms_StrandSortRun_##S;                                               \
+    static datamunge_status run(CT* v, std::size_t n, const datamunge_algorithms_StrandSortOptions* o, \
+                                int c, Run* out) {                                                    \
+      return datamunge_algorithms_strand_sort_run_##S(v, n, o, c, out);                               \
+    }                                                                                                 \
+    static void release(Run* r) { datamunge_algorithms_StrandSortRun_##S##_free(r); }                \
+  };
+DATAMUNGE_STRAND_CAPI(int, i32)
+DATAMUNGE_STRAND_CAPI(std::int64_t, i64)
+DATAMUNGE_STRAND_CAPI(unsigned, u32)
+DATAMUNGE_STRAND_CAPI(std::uint64_t, u64)
+DATAMUNGE_STRAND_CAPI(float, f32)
+DATAMUNGE_STRAND_CAPI(double, f64)
+#undef DATAMUNGE_STRAND_CAPI
+/// @brief Produce actual extracted strands and merges (C kernel for covered key types).
+/// @tparam T Copyable strict-weak-order key type.
+/// @param input Owned remaining keys.
+/// @param o Policies.
+/// @param capture Retain actual pass states.
+/// @return Actual owned result.
+template<class T>
+StrandSortRun<T> run(std::vector<T> input, const StrandSortOptions& o, bool capture) {
+  if constexpr (has_c<T>) {
+    const datamunge_algorithms_StrandSortOptions opts{o.max_keys, o.max_comparisons, o.max_history_values};
+    typename CApi<T>::Run c{};
+    base::check(CApi<T>::run(input.data(), input.size(), &opts, capture ? 1 : 0, &c));
+    struct Free {
+      typename CApi<T>::Run* r;
+      ~Free() { CApi<T>::release(r); }
+    } guard{&c};
+    StrandSortRun<T> r;
+    r.strands                = c.strands;
+    r.extraction_comparisons = c.extraction_comparisons;
+    r.merge_comparisons      = c.merge_comparisons;
+    r.steps.reserve(c.step_count);
+    for (std::size_t k = 0; k < c.step_count; ++k) {
+      const auto& s = c.steps[k];
+      r.steps.push_back({std::vector<T>(s.strand, s.strand + s.strand_size),
+                         std::vector<T>(s.remaining, s.remaining + s.remaining_size),
+                         std::vector<T>(s.merged, s.merged + s.merged_size)});
+    }
+    r.values = std::move(input);
+    return r;
+  } else {
+    return generic_run(std::move(input), o, capture);
+  }
 }
 } // namespace strand_detail
 /// @brief Sort owned keys by actual greedy strands and stable merges.

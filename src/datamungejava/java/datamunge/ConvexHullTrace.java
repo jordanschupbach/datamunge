@@ -38,7 +38,7 @@ public class ConvexHullTrace extends NativeObject {
     @SuppressWarnings("this-escape")
     public ConvexHullTrace() {
         super(RAW);
-        Rosetta.construct(this, ConvexHullTrace.class, false, 910);
+        Rosetta.construct(this, ConvexHullTrace.class, false, 1185);
     }
 
     /**
@@ -47,7 +47,7 @@ public class ConvexHullTrace extends NativeObject {
      * @return the value of the C++ field {@code analysis}
      */
     public ConvexHullAnalysis getAnalysis() {
-        return Rosetta.asObject(Rosetta.call(900, this), ConvexHullAnalysis.class);
+        return Rosetta.asObject(Rosetta.call(1175, this), ConvexHullAnalysis.class);
     }
 
     /**
@@ -56,7 +56,7 @@ public class ConvexHullTrace extends NativeObject {
      * @param value the new value
      */
     public void setAnalysis(ConvexHullAnalysis value) {
-        Rosetta.call(901, this, value);
+        Rosetta.call(1176, this, value);
     }
 
     /**
@@ -65,7 +65,7 @@ public class ConvexHullTrace extends NativeObject {
      * @return the value of the C++ field {@code sorted}
      */
     public List<HullIndexedPoint> getSorted() {
-        return Rosetta.asList(Rosetta.call(902, this), rosettaV0 -> Rosetta.asObject(rosettaV0, HullIndexedPoint.class));
+        return Rosetta.asList(Rosetta.call(1177, this), rosettaV0 -> Rosetta.asObject(rosettaV0, HullIndexedPoint.class));
     }
 
     /**
@@ -74,7 +74,7 @@ public class ConvexHullTrace extends NativeObject {
      * @param value the new value
      */
     public void setSorted(List<? extends HullIndexedPoint> value) {
-        Rosetta.call(903, this, value);
+        Rosetta.call(1178, this, value);
     }
 
     /**
@@ -83,7 +83,7 @@ public class ConvexHullTrace extends NativeObject {
      * @return the value of the C++ field {@code events}
      */
     public List<HullEvent> getEvents() {
-        return Rosetta.asList(Rosetta.call(904, this), rosettaV0 -> Rosetta.asObject(rosettaV0, HullEvent.class));
+        return Rosetta.asList(Rosetta.call(1179, this), rosettaV0 -> Rosetta.asObject(rosettaV0, HullEvent.class));
     }
 
     /**
@@ -92,7 +92,7 @@ public class ConvexHullTrace extends NativeObject {
      * @param value the new value
      */
     public void setEvents(List<? extends HullEvent> value) {
-        Rosetta.call(905, this, value);
+        Rosetta.call(1180, this, value);
     }
 
     /**
@@ -101,7 +101,7 @@ public class ConvexHullTrace extends NativeObject {
      * @return the value of the C++ field {@code lower}
      */
     public long[] getLower() {
-        return Rosetta.asLongs(Rosetta.call(906, this));
+        return Rosetta.asLongs(Rosetta.call(1181, this));
     }
 
     /**
@@ -110,7 +110,7 @@ public class ConvexHullTrace extends NativeObject {
      * @param value the new value
      */
     public void setLower(long[] value) {
-        Rosetta.call(907, this, value);
+        Rosetta.call(1182, this, value);
     }
 
     /**
@@ -119,7 +119,7 @@ public class ConvexHullTrace extends NativeObject {
      * @return the value of the C++ field {@code upper}
      */
     public long[] getUpper() {
-        return Rosetta.asLongs(Rosetta.call(908, this));
+        return Rosetta.asLongs(Rosetta.call(1183, this));
     }
 
     /**
@@ -128,6 +128,6 @@ public class ConvexHullTrace extends NativeObject {
      * @param value the new value
      */
     public void setUpper(long[] value) {
-        Rosetta.call(909, this, value);
+        Rosetta.call(1184, this, value);
     }
 }

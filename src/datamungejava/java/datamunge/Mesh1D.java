@@ -31,7 +31,7 @@ public class Mesh1D extends NativeObject {
     @SuppressWarnings("this-escape")
     public Mesh1D() {
         super(RAW);
-        Rosetta.construct(this, Mesh1D.class, false, 643);
+        Rosetta.construct(this, Mesh1D.class, false, 913);
     }
 
     /**
@@ -42,7 +42,7 @@ public class Mesh1D extends NativeObject {
      * @return the result
      */
     public long numNodes() {
-        return Rosetta.asLong(Rosetta.call(639, this));
+        return Rosetta.asLong(Rosetta.call(909, this));
     }
 
     /**
@@ -53,7 +53,7 @@ public class Mesh1D extends NativeObject {
      * @return the result
      */
     public long numElements() {
-        return Rosetta.asLong(Rosetta.call(640, this));
+        return Rosetta.asLong(Rosetta.call(910, this));
     }
 
     /**
@@ -65,7 +65,7 @@ public class Mesh1D extends NativeObject {
      * @return the result
      */
     public double nodeAt(long index) {
-        return Rosetta.asDouble(Rosetta.call(641, this, index));
+        return Rosetta.asDouble(Rosetta.call(911, this, index));
     }
 
     /**
@@ -77,6 +77,6 @@ public class Mesh1D extends NativeObject {
      * @return the result
      */
     public double elementLength(long elementIndex) {
-        return Rosetta.asDouble(Rosetta.call(642, this, elementIndex));
+        return Rosetta.asDouble(Rosetta.call(912, this, elementIndex));
     }
 }

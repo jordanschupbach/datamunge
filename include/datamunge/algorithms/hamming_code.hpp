@@ -1,6 +1,9 @@
 #pragma once
 /// @file hamming_code.hpp
 /// @brief Checked binary Hamming(7,4) encoding, bounded-distance decoding and actual parity traces.
+#include <datamunge/algorithms/hamming_code.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <array>
 #include <cstddef>
 #include <stdexcept>
@@ -86,28 +89,18 @@ inline void validate(const std::array<int, N>& bits) {
 /// @param trace Optional borrowed output record.
 /// @return Weighted syndrome0..7.
 inline int syndrome(const std::array<int, 7>& c, Hamming74Trace* trace) {
-  constexpr std::array<std::array<int, 4>, 3> rows{{{1, 3, 5, 7}, {2, 3, 6, 7}, {4, 5, 6, 7}}};
-  int                                         s = 0;
-  for (int r = 0; r < 3; ++r) {
-    int parity = 0;
-    for (int j = 0; j < 4; ++j) {
-      const int bit = c[rows[r][j] - 1];
-      if (j)
-        parity ^= bit;
-      else
-        parity = bit;
-      if (trace) {
-        trace->checks[r].positions[j] = rows[r][j];
-        trace->checks[r].bits[j]      = bit;
-        trace->checks[r].prefix[j]    = parity;
-      }
-    }
-    s += parity * (1 << r);
-  }
+  datamunge_algorithms_Hamming74Trace t{};
+  const int s = datamunge_algorithms_hamming74_raw_syndrome(c.data(), trace ? &t : nullptr);
   if (trace) {
-    trace->work.parity_bit_visits = 12;
-    trace->work.parity_xors       = 9;
-    trace->syndrome               = s;
+    for (int r = 0; r < 3; ++r)
+      for (int j = 0; j < 4; ++j) {
+        trace->checks[r].positions[j] = t.checks[r].positions[j];
+        trace->checks[r].bits[j]      = t.checks[r].bits[j];
+        trace->checks[r].prefix[j]    = t.checks[r].prefix[j];
+      }
+    trace->work.parity_bit_visits = t.work.parity_bit_visits;
+    trace->work.parity_xors       = t.work.parity_xors;
+    trace->syndrome               = t.syndrome;
   }
   return s;
 }
@@ -117,20 +110,32 @@ inline int syndrome(const std::array<int, 7>& c, Hamming74Trace* trace) {
 /// @return Owned historical result, with applied-flip semantics.
 /// @throws std::invalid_argument On nonbinary input before indexing.
 inline Hamming74Decoded decode(std::array<int, 7> c, Hamming74Trace* trace) {
-  validate(c);
-  if (trace)
-    trace->received = c;
-  const int s = syndrome(c, trace);
-  if (s)
-    c[s - 1] ^= 1;
-  Hamming74Decoded out{{c[2], c[4], c[5], c[6]}, s, s != 0};
-  if (trace) {
-    trace->corrected_word  = c;
-    trace->decoded         = out;
-    trace->work.flips      = s != 0;
-    trace->work.data_reads = 4;
+  if (!trace) {
+    datamunge_algorithms_Hamming74Decoded d{};
+    base::check(datamunge_algorithms_hamming74_decode(c.data(), &d));
+    return {{d.data[0], d.data[1], d.data[2], d.data[3]}, d.error_position, d.corrected != 0};
   }
-  return out;
+  datamunge_algorithms_Hamming74Trace t{};
+  base::check(datamunge_algorithms_hamming74_decode_trace(c.data(), &t));
+  for (int i = 0; i < 7; ++i) {
+    trace->received[i]       = t.received[i];
+    trace->corrected_word[i] = t.corrected_word[i];
+  }
+  for (int r = 0; r < 3; ++r)
+    for (int j = 0; j < 4; ++j) {
+      trace->checks[r].positions[j] = t.checks[r].positions[j];
+      trace->checks[r].bits[j]      = t.checks[r].bits[j];
+      trace->checks[r].prefix[j]    = t.checks[r].prefix[j];
+    }
+  trace->syndrome               = t.syndrome;
+  trace->decoded                = {{t.decoded.data[0], t.decoded.data[1], t.decoded.data[2], t.decoded.data[3]},
+                                   t.decoded.error_position,
+                                   t.decoded.corrected != 0};
+  trace->work.parity_bit_visits = t.work.parity_bit_visits;
+  trace->work.parity_xors       = t.work.parity_xors;
+  trace->work.flips             = t.work.flips;
+  trace->work.data_reads        = t.work.data_reads;
+  return trace->decoded;
 }
 } // namespace hamming74_detail
 /// @brief Encode four binary data values in even-parity positions1..7.
@@ -150,15 +155,8 @@ inline Hamming74Decoded decode(std::array<int, 7> c, Hamming74Trace* trace) {
 ///   Technical Journal29,147–160, https://doi.org/10.1002/j.1538-7305.1950.tb00463.x .
 /// @see hamming74_decode(), hamming74_syndrome()
 inline std::array<int, 7> hamming74_encode(const std::array<int, 4>& d) {
-  hamming74_detail::validate(d);
   std::array<int, 7> c{};
-  c[2] = d[0];
-  c[4] = d[1];
-  c[5] = d[2];
-  c[6] = d[3];
-  c[0] = c[2] ^ c[4] ^ c[6];
-  c[1] = c[2] ^ c[5] ^ c[6];
-  c[3] = c[4] ^ c[5] ^ c[6];
+  base::check(datamunge_algorithms_hamming74_encode(d.data(), c.data()));
   return c;
 }
 /// @brief Apply the syndrome flip and extract data, assuming at most one channel error for recovery.
@@ -195,8 +193,9 @@ inline Hamming74Decoded hamming74_decode(std::array<int, 7> c) {
 /// @endcode
 /// @see hamming74_decode(), Hamming74Parity
 inline int hamming74_syndrome(const std::array<int, 7>& c) {
-  hamming74_detail::validate(c);
-  return hamming74_detail::syndrome(c, nullptr);
+  int s = 0;
+  base::check(datamunge_algorithms_hamming74_syndrome(c.data(), &s));
+  return s;
 }
 /// @brief Capture actual parity prefixes and the applied flip from the shared decoder execution.
 /// Same binary domain and correction limits as hamming74_decode(). Fixed-size

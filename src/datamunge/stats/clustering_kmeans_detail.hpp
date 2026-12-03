@@ -3,7 +3,10 @@
 /// @file clustering_kmeans_detail.hpp
 /// @brief Translation and common-scale normalization for matrix k-means callers.
 
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/stats/kmeans.hpp>
+
+#include "clustering_kmeans_detail.h"
 
 #include <algorithm>
 #include <cmath>
@@ -25,45 +28,23 @@ struct ScaledData {
 inline ScaledData scale_clustering_data(const linalg::DenseMatrix<double>& data) {
     const auto n = data.rows(), d = data.cols();
     ScaledData result{linalg::DenseMatrix<long double>(n,d),0};
-    for (std::size_t i = 0; i < n; ++i)
-        for (std::size_t j = 0; j < d; ++j) {
-            const auto delta = static_cast<long double>(data(i,j))-data(0,j);
-            result.values(i,j) = delta;
-            result.scale = std::max(result.scale,std::abs(delta));
-        }
-    if (!std::isfinite(result.scale)) {
-        // On platforms with a double-width long double, an opposite-sign
-        // coordinate difference can exceed the available exponent range.
-        result.scale = std::abs(*std::ranges::max_element(data.data(),{},
-            [](double x) { return std::abs(x); }));
-        for (std::size_t i = 0; i < n; ++i)
-            for (std::size_t j = 0; j < d; ++j)
-                result.values(i,j) = data(i,j)/result.scale-data(0,j)/result.scale;
-    } else if (result.scale > 0) {
-        for (auto& coordinate : result.values.data())
-            coordinate /= result.scale;
-    }
+    datamunge_stats_detail_scale_clustering_data(data.data().data(), n, d, result.values.data().data(),
+                                                 &result.scale);
     return result;
 }
 
 /// @brief Partitions normalized observations using the existing DataFrame k-means solver.
 inline std::vector<std::size_t> matrix_kmeans(const ScaledData& scaled, std::size_t k,
     KMeansOptions controls) {
-    dstruct::DataFrame frame;
-    std::vector<std::string> columns;
-    for (std::size_t j = 0; j < scaled.values.cols(); ++j) {
-        columns.push_back("feature_"+std::to_string(j));
-        std::vector<double> values(scaled.values.rows());
-        for (std::size_t i = 0; i < scaled.values.rows(); ++i)
-            values[i] = static_cast<double>(scaled.values(i,j));
-        frame.add_column(columns.back(),std::move(values));
-    }
-    controls.n_clusters = k;
-    if (scaled.scale > 0)
-        controls.tolerance = static_cast<double>(std::min(
-            static_cast<long double>(controls.tolerance)/scaled.scale,
-            static_cast<long double>(std::numeric_limits<double>::max())));
-    return KMeans(frame,columns,controls).labels();
+    const datamunge_stats_KMeansOptions c{controls.n_clusters, controls.max_iterations, controls.n_init,
+                                          controls.tolerance, controls.seed};
+    std::size_t* labels = nullptr;
+    std::size_t count = 0;
+    const auto st = datamunge_stats_detail_matrix_kmeans(scaled.values.data().data(), scaled.values.rows(),
+                                                         scaled.values.cols(), scaled.scale, k, c, &labels, &count);
+    base::CBuffer<std::size_t> owned(labels);
+    base::check(st);
+    return std::vector<std::size_t>(labels, labels + count);
 }
 
 } // namespace datamunge::stats::clustering_detail

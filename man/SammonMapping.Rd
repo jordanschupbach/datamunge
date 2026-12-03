@@ -8,9 +8,9 @@ SWIG-friendly facade for datamunge::stats::SammonMapping — iteratively minimiz
 }
 \section{Constructor}{
 
-\code{SammonMapping$new(data, feature_columns, n_components = 2, learning_rate = 0.29999999999999999, max_iterations = 500, tolerance = 1.0000000000000001E-9, metric = "euclidean", seed = 42)}
+\code{SammonMapping$new(data, feature_columns, n_components = 2, learning_rate = 0.3, max_iterations = 500, tolerance = 1e-09, metric = "euclidean", seed = 42)}
 
-\code{SammonMapping$new(data, encoded_feature_columns, n_components = 2, learning_rate = 0.29999999999999999, max_iterations = 500, tolerance = 1.0000000000000001E-9, metric = "euclidean", seed = 42)}
+\code{SammonMapping$new(data, encoded_feature_columns, n_components = 2, learning_rate = 0.3, max_iterations = 500, tolerance = 1e-09, metric = "euclidean", seed = 42)}
 
 Same as the vector\if{html}{\out{<string>}} constructor, but feature_columns is a single "\if{html}{\out{<count>}}
 col1..."-encoded string -- see KMeans's encoded constructor for why.

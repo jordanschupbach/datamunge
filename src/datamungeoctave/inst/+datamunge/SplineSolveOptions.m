@@ -33,31 +33,31 @@ classdef SplineSolveOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2983, false, varargin{:});
+      __datamunge__(-2, obj, 3426, false, varargin{:});
     end
     function v = get.method (obj)
-      v = __datamunge__(2975, obj);
+      v = __datamunge__(3418, obj);
     end
     function set.method (obj, v)
-      __datamunge__(2976, obj, v);
+      __datamunge__(3419, obj, v);
     end
     function v = get.direct_limit (obj)
-      v = __datamunge__(2977, obj);
+      v = __datamunge__(3420, obj);
     end
     function set.direct_limit (obj, v)
-      __datamunge__(2978, obj, v);
+      __datamunge__(3421, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(2979, obj);
+      v = __datamunge__(3422, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(2980, obj, v);
+      __datamunge__(3423, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(2981, obj);
+      v = __datamunge__(3424, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(2982, obj, v);
+      __datamunge__(3425, obj, v);
     end
   end
 end

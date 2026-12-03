@@ -29,37 +29,37 @@ classdef ArtificialBeeColonyOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1283, false, varargin{:});
+      __datamunge__(-2, obj, 1591, false, varargin{:});
     end
     function v = get.population_size (obj)
-      v = __datamunge__(1273, obj);
+      v = __datamunge__(1581, obj);
     end
     function set.population_size (obj, v)
-      __datamunge__(1274, obj, v);
+      __datamunge__(1582, obj, v);
     end
     function v = get.abandonment_limit (obj)
-      v = __datamunge__(1275, obj);
+      v = __datamunge__(1583, obj);
     end
     function set.abandonment_limit (obj, v)
-      __datamunge__(1276, obj, v);
+      __datamunge__(1584, obj, v);
     end
     function v = get.max_generations (obj)
-      v = __datamunge__(1277, obj);
+      v = __datamunge__(1585, obj);
     end
     function set.max_generations (obj, v)
-      __datamunge__(1278, obj, v);
+      __datamunge__(1586, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1279, obj);
+      v = __datamunge__(1587, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1280, obj, v);
+      __datamunge__(1588, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1281, obj);
+      v = __datamunge__(1589, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1282, obj, v);
+      __datamunge__(1590, obj, v);
     end
   end
 end

@@ -574,6 +574,79 @@ dm⍙load
  Z←6
 ∇
 
+∇Z←dm∆MarkerShape
+⍝ One drawn layer of a plot (points, a line, bars, a box, a polygon, a label, or segments), as stored by RPlot's layer verbs and read back through Plot::series(). Marker drawn at each point of a scatter layer. Shapes give a second, colour-free cue for groups (redundant encoding), so figures stay readable in greyscale and for colour-blind readers.
+⍝
+⍝ A plain aggregate holding data coordinates and styling. Which fields matter depends on
+⍝ kind; each Kind value documents how it reads x, y, and the other fields. Layers are drawn
+⍝ in insertion order, after the reference lines, and every layer's coordinates widen the
+⍝ automatic axis ranges (bars also pull the y range down or up to 0). A nonempty label puts
+⍝ the layer in the automatic legend unless it is a Text layer. User code normally creates
+⍝ layers through RPlot verbs (points(), lines(), bars(), ...) and only reads this struct.
+⍝
+⍝ **Example**
+⍝ ```
+⍝ auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0), "pts");
+⍝ const dm::graphics::DataSeries& s = plt.series()[0];
+⍝ std::print("{} {} {} {}\n", s.kind == dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
+⍝            s.label, s.marker_size);  // true 2 pts 4
+⍝ ```
+⍝
+⍝ **Example**
+⍝ ```
+⍝ auto p = dm::graphics::RPlot::create();
+⍝ p.points({1, 2}, {1, 2}, "a").marker(dm::graphics::MarkerShape::Triangle);
+⍝ std::println("{}", p.to_svg().find("<polygon") != std::string::npos); // true
+⍝ ```
+⍝
+⍝ **Usage:** `Z←dm∆MarkerShape` (a 2-column matrix: names, values). Each enumerator is a niladic function:
+⍝ - `dm∆MarkerShape∆Circle` = 0
+⍝ - `dm∆MarkerShape∆Square` = 1
+⍝ - `dm∆MarkerShape∆Triangle` = 2
+⍝ - `dm∆MarkerShape∆Diamond` = 3
+⍝ - `dm∆MarkerShape∆Cross` = 4
+⍝
+⍝ Enumerators are numbers; functions also accept their names as character vectors.
+⍝
+⍝ - C++: `enum class datamunge::graphics::MarkerShape`
+ Z←5 2⍴(,'Circle') 0 (,'Square') 1 (,'Triangle') 2 (,'Diamond') 3 (,'Cross') 4
+∇
+
+∇Z←dm∆MarkerShape∆Circle
+⍝ Enumerator `datamunge::graphics::MarkerShape::Circle` = 0.
+⍝
+⍝ **Usage:** `Z←dm∆MarkerShape∆Circle`
+ Z←0
+∇
+
+∇Z←dm∆MarkerShape∆Square
+⍝ Enumerator `datamunge::graphics::MarkerShape::Square` = 1.
+⍝
+⍝ **Usage:** `Z←dm∆MarkerShape∆Square`
+ Z←1
+∇
+
+∇Z←dm∆MarkerShape∆Triangle
+⍝ Enumerator `datamunge::graphics::MarkerShape::Triangle` = 2.
+⍝
+⍝ **Usage:** `Z←dm∆MarkerShape∆Triangle`
+ Z←2
+∇
+
+∇Z←dm∆MarkerShape∆Diamond
+⍝ Enumerator `datamunge::graphics::MarkerShape::Diamond` = 3.
+⍝
+⍝ **Usage:** `Z←dm∆MarkerShape∆Diamond`
+ Z←3
+∇
+
+∇Z←dm∆MarkerShape∆Cross
+⍝ Enumerator `datamunge::graphics::MarkerShape::Cross` = 4.
+⍝
+⍝ **Usage:** `Z←dm∆MarkerShape∆Cross`
+ Z←4
+∇
+
 ∇Z←dm∆ImageMode
 ⍝ The number of stored bytes per pixel doubles as the mode's own value (1/2/3/4), so `channels()` never needs a separate lookup table.
 ⍝
@@ -3666,7 +3739,7 @@ dm⍙load
 ∇Z←dm∆NUTSResult∆new B;⍙M;⍙E
 ⍝ Output of NUTS::sample().
 ⍝
-⍝ **Members:** `dm∆NUTSResult∆samples` (field), `dm∆NUTSResult∆accept_rate` (field), `dm∆NUTSResult∆final_step_size` (field), `dm∆NUTSResult∆num_divergences` (field), `dm∆NUTSResult∆divergent` (field), `dm∆NUTSResult∆tree_depth` (field), `dm∆NUTSResult∆n_leapfrog` (field), `dm∆NUTSResult∆energy` (field).
+⍝ **Members:** `dm∆NUTSResult∆samples` (field), `dm∆NUTSResult∆accept_rate` (field), `dm∆NUTSResult∆final_step_size` (field), `dm∆NUTSResult∆num_divergences` (field), `dm∆NUTSResult∆divergent` (field), `dm∆NUTSResult∆tree_depth` (field), `dm∆NUTSResult∆n_leapfrog` (field), `dm∆NUTSResult∆energy` (field), `dm∆NUTSResult∆accept_stat` (field), `dm∆NUTSResult∆warmup_samples` (field), `dm∆NUTSResult∆warmup_step_size` (field), `dm∆NUTSResult∆warmup_accept_stat` (field), `dm∆NUTSResult∆warmup_tree_depth` (field).
 ⍝
 ⍝ Handles are `('NUTSResult' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -3678,7 +3751,7 @@ dm⍙load
 ⍝ **Result:** NUTSResult handle
 ⍝
 ⍝ - C++: `datamunge::bayes::NUTSResult::NUTSResult()`
- (⍙M ⍙E Z)←(¯2 2 432) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 442) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -3885,6 +3958,131 @@ dm⍙load
  ⍙M ⎕ES ⍙E
 ∇
 
+∇Z←dm∆NUTSResult∆accept_stat H;⍙M;⍙E
+⍝ Per post-warmup draw: the acceptance statistic (mean Metropolis acceptance probability over the trajectory's leaves), the quantity step-size adaptation targets.
+⍝
+⍝ **Usage:** `Z←dm∆NUTSResult∆accept_stat obj`; set it with `obj dm∆NUTSResult∆accept_stat∆set value`
+⍝
+⍝ **Result:** numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::bayes::NUTSResult::accept_stat`
+ (⍙M ⍙E Z)←(432 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆NUTSResult∆accept_stat∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `accept_stat` of NUTSResult.
+⍝
+⍝ **Usage:** `obj dm∆NUTSResult∆accept_stat∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::bayes::NUTSResult::accept_stat`
+ (⍙M ⍙E ⍙Z)←(433 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆NUTSResult∆warmup_samples H;⍙M;⍙E
+⍝ Warmup draws, one per warmup iteration (for trace plots with warmup shown).
+⍝
+⍝ **Usage:** `Z←dm∆NUTSResult∆warmup_samples obj`; set it with `obj dm∆NUTSResult∆warmup_samples∆set value`
+⍝
+⍝ **Result:** numeric matrix (one row per element)
+⍝
+⍝ - C++: `std::vector<std::vector<double>> datamunge::bayes::NUTSResult::warmup_samples`
+ (⍙M ⍙E Z)←(434 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆NUTSResult∆warmup_samples∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `warmup_samples` of NUTSResult.
+⍝
+⍝ **Usage:** `obj dm∆NUTSResult∆warmup_samples∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` numeric matrix (one row per element)
+⍝
+⍝ - C++: `std::vector<std::vector<double>> datamunge::bayes::NUTSResult::warmup_samples`
+ (⍙M ⍙E ⍙Z)←(435 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆NUTSResult∆warmup_step_size H;⍙M;⍙E
+⍝ Step size used in each warmup iteration (the dual-averaging path).
+⍝
+⍝ **Usage:** `Z←dm∆NUTSResult∆warmup_step_size obj`; set it with `obj dm∆NUTSResult∆warmup_step_size∆set value`
+⍝
+⍝ **Result:** numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::bayes::NUTSResult::warmup_step_size`
+ (⍙M ⍙E Z)←(436 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆NUTSResult∆warmup_step_size∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `warmup_step_size` of NUTSResult.
+⍝
+⍝ **Usage:** `obj dm∆NUTSResult∆warmup_step_size∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::bayes::NUTSResult::warmup_step_size`
+ (⍙M ⍙E ⍙Z)←(437 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆NUTSResult∆warmup_accept_stat H;⍙M;⍙E
+⍝ Acceptance statistic of each warmup iteration.
+⍝
+⍝ **Usage:** `Z←dm∆NUTSResult∆warmup_accept_stat obj`; set it with `obj dm∆NUTSResult∆warmup_accept_stat∆set value`
+⍝
+⍝ **Result:** numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::bayes::NUTSResult::warmup_accept_stat`
+ (⍙M ⍙E Z)←(438 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆NUTSResult∆warmup_accept_stat∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `warmup_accept_stat` of NUTSResult.
+⍝
+⍝ **Usage:** `obj dm∆NUTSResult∆warmup_accept_stat∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::bayes::NUTSResult::warmup_accept_stat`
+ (⍙M ⍙E ⍙Z)←(439 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆NUTSResult∆warmup_tree_depth H;⍙M;⍙E
+⍝ Tree depth of each warmup iteration.
+⍝
+⍝ **Usage:** `Z←dm∆NUTSResult∆warmup_tree_depth obj`; set it with `obj dm∆NUTSResult∆warmup_tree_depth∆set value`
+⍝
+⍝ **Result:** integer vector
+⍝
+⍝ - C++: `std::vector<int> datamunge::bayes::NUTSResult::warmup_tree_depth`
+ (⍙M ⍙E Z)←(440 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆NUTSResult∆warmup_tree_depth∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `warmup_tree_depth` of NUTSResult.
+⍝
+⍝ **Usage:** `obj dm∆NUTSResult∆warmup_tree_depth∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` integer vector
+⍝
+⍝ - C++: `std::vector<int> datamunge::bayes::NUTSResult::warmup_tree_depth`
+ (⍙M ⍙E ⍙Z)←(441 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
 ∇Z←dm∆NUTS∆new B;⍙M;⍙E
 ⍝ The No-U-Turn Sampler (Hoffman & Gelman 2014, the efficient slice-sampling variant, Algorithm 3): Hamiltonian Monte Carlo with an automatically chosen trajectory length -- the leapfrog trajectory is grown by repeated doubling until it would start turning back on itself (a "U-turn"), removing the need to hand-tune a fixed number of leapfrog steps. Step size is still adapted via the same dual-averaging scheme as HMC. Uses an identity mass matrix.
 ⍝
@@ -3907,7 +4105,7 @@ dm⍙load
 ⍝ **Result:** NUTS handle
 ⍝
 ⍝ - C++: `datamunge::bayes::NUTS::NUTS(NUTSOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 435) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 445) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -3927,7 +4125,7 @@ dm⍙load
 ⍝ **Result:** NUTSResult handle: Draws plus acceptance, step size and per-draw diagnostics.
 ⍝
 ⍝ - C++: `NUTSResult datamunge::bayes::NUTS::sample(optim::DifferentiableFunction & log_posterior, const std::vector<double> & initial_params) const`
- (⍙M ⍙E Z)←(433 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(443 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -3942,7 +4140,7 @@ dm⍙load
 ⍝ **Result:** NUTSOptions handle: The stored options.
 ⍝
 ⍝ - C++: `const NUTSOptions & datamunge::bayes::NUTS::options() const`
- (⍙M ⍙E Z)←(434 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(444 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -3964,7 +4162,7 @@ dm⍙load
 ⍝ **Result:** Callback handle
 ⍝
 ⍝ - C++: `datamunge::Callback::Callback()`
- (⍙M ⍙E Z)←(¯2 2 437) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 447) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -3983,7 +4181,7 @@ dm⍙load
 ⍝ - `call` — C++ `double datamunge::Callback::call(double x)`
 ⍝
 ⍝ The object lives until `dm∆Delete obj`, or while C++ owns it.
- (⍙M ⍙E Z)←(¯2 2 437 P) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 447 P) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4001,7 +4199,7 @@ dm⍙load
 ⍝ **Result:** number: Transformed value; the default implementation returns `x` unchanged.
 ⍝
 ⍝ - C++: `double datamunge::Callback::call(double x)`
- (⍙M ⍙E Z)←(436 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(446 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4054,7 +4252,7 @@ dm⍙load
 ⍝ - C++: `datamunge::graphics::RGB::RGB(int red, int green)`
 ⍝ - C++: `datamunge::graphics::RGB::RGB(const std::string & color)`
 ⍝ - C++: `datamunge::graphics::RGB::RGB(const char * color)`
- (⍙M ⍙E Z)←(¯2 1 446) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 456) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4066,7 +4264,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::graphics::RGB::r`
- (⍙M ⍙E Z)←(438 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(448 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4079,7 +4277,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `int datamunge::graphics::RGB::r`
- (⍙M ⍙E ⍙Z)←(439 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(449 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4091,7 +4289,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::graphics::RGB::g`
- (⍙M ⍙E Z)←(440 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(450 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4104,7 +4302,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `int datamunge::graphics::RGB::g`
- (⍙M ⍙E ⍙Z)←(441 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(451 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4116,7 +4314,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::graphics::RGB::b`
- (⍙M ⍙E Z)←(442 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(452 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4129,7 +4327,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `int datamunge::graphics::RGB::b`
- (⍙M ⍙E ⍙Z)←(443 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(453 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4141,7 +4339,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::graphics::RGB::alpha`
- (⍙M ⍙E Z)←(444 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(454 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4154,29 +4352,14 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::graphics::RGB::alpha`
- (⍙M ⍙E ⍙Z)←(445 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(455 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←dm∆DataSeries∆new B;⍙M;⍙E
-⍝ One drawn layer of a plot (points, a line, bars, a box, a polygon, a label, or segments), as stored by RPlot's layer verbs and read back through Plot::series().
+⍝ C++ class `datamunge::graphics::DataSeries`.
 ⍝
-⍝ A plain aggregate holding data coordinates and styling. Which fields matter depends on
-⍝ kind; each Kind value documents how it reads x, y, and the other fields. Layers are drawn
-⍝ in insertion order, after the reference lines, and every layer's coordinates widen the
-⍝ automatic axis ranges (bars also pull the y range down or up to 0). A nonempty label puts
-⍝ the layer in the automatic legend unless it is a Text layer. User code normally creates
-⍝ layers through RPlot verbs (points(), lines(), bars(), ...) and only reads this struct.
-⍝
-⍝ **Example**
-⍝ ```
-⍝ auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0), "pts");
-⍝ const dm::graphics::DataSeries& s = plt.series()[0];
-⍝ std::print("{} {} {} {}\n", s.kind == dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
-⍝            s.label, s.marker_size);  // true 2 pts 4
-⍝ ```
-⍝
-⍝ **Members:** `dm∆DataSeries∆kind` (field), `dm∆DataSeries∆x` (field), `dm∆DataSeries∆y` (field), `dm∆DataSeries∆label` (field), `dm∆DataSeries∆color` (field), `dm∆DataSeries∆stroke_width` (field), `dm∆DataSeries∆marker_size` (field), `dm∆DataSeries∆bar_width` (field), `dm∆DataSeries∆filled` (field), `dm∆DataSeries∆point_colors` (field).
+⍝ **Members:** `dm∆DataSeries∆kind` (field), `dm∆DataSeries∆x` (field), `dm∆DataSeries∆y` (field), `dm∆DataSeries∆label` (field), `dm∆DataSeries∆color` (field), `dm∆DataSeries∆stroke_width` (field), `dm∆DataSeries∆marker_size` (field), `dm∆DataSeries∆bar_width` (field), `dm∆DataSeries∆filled` (field), `dm∆DataSeries∆text_hjust` (field), `dm∆DataSeries∆point_colors` (field), `dm∆DataSeries∆marker_shape` (field).
 ⍝
 ⍝ Handles are `('DataSeries' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -4188,7 +4371,7 @@ dm⍙load
 ⍝ **Result:** DataSeries handle
 ⍝
 ⍝ - C++: `datamunge::graphics::DataSeries::DataSeries()`
- (⍙M ⍙E Z)←(¯2 2 467) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 481) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4200,7 +4383,7 @@ dm⍙load
 ⍝ **Result:** integer (dm∆DataSeries_Kind∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `Kind datamunge::graphics::DataSeries::kind`
- (⍙M ⍙E Z)←(447 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(457 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4213,7 +4396,7 @@ dm⍙load
 ⍝ - `value` integer (dm∆DataSeries_Kind∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `Kind datamunge::graphics::DataSeries::kind`
- (⍙M ⍙E ⍙Z)←(448 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(458 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4225,7 +4408,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::graphics::DataSeries::x`
- (⍙M ⍙E Z)←(449 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(459 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4238,7 +4421,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::graphics::DataSeries::x`
- (⍙M ⍙E ⍙Z)←(450 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(460 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4250,7 +4433,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::graphics::DataSeries::y`
- (⍙M ⍙E Z)←(451 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(461 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4263,7 +4446,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::graphics::DataSeries::y`
- (⍙M ⍙E ⍙Z)←(452 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(462 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4275,7 +4458,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::graphics::DataSeries::label`
- (⍙M ⍙E Z)←(453 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(463 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4288,7 +4471,7 @@ dm⍙load
 ⍝ - `value` character vector
 ⍝
 ⍝ - C++: `std::string datamunge::graphics::DataSeries::label`
- (⍙M ⍙E ⍙Z)←(454 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(464 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4300,7 +4483,7 @@ dm⍙load
 ⍝ **Result:** RGB handle
 ⍝
 ⍝ - C++: `RGBA datamunge::graphics::DataSeries::color`
- (⍙M ⍙E Z)←(455 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(465 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4313,7 +4496,7 @@ dm⍙load
 ⍝ - `value` RGB handle
 ⍝
 ⍝ - C++: `RGBA datamunge::graphics::DataSeries::color`
- (⍙M ⍙E ⍙Z)←(456 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(466 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4325,7 +4508,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::graphics::DataSeries::stroke_width`
- (⍙M ⍙E Z)←(457 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(467 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4338,7 +4521,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::graphics::DataSeries::stroke_width`
- (⍙M ⍙E ⍙Z)←(458 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(468 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4350,7 +4533,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::graphics::DataSeries::marker_size`
- (⍙M ⍙E Z)←(459 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(469 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4363,7 +4546,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::graphics::DataSeries::marker_size`
- (⍙M ⍙E ⍙Z)←(460 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(470 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4375,7 +4558,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::graphics::DataSeries::bar_width`
- (⍙M ⍙E Z)←(461 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(471 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4388,7 +4571,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::graphics::DataSeries::bar_width`
- (⍙M ⍙E ⍙Z)←(462 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(472 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4400,7 +4583,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::graphics::DataSeries::filled`
- (⍙M ⍙E Z)←(463 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(473 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4413,7 +4596,32 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::graphics::DataSeries::filled`
- (⍙M ⍙E ⍙Z)←(464 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(474 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆DataSeries∆text_hjust H;⍙M;⍙E
+⍝ Text only: 0 starts the text at x, 0.5 centres it, 1 ends it at x (R's `adj`).
+⍝
+⍝ **Usage:** `Z←dm∆DataSeries∆text_hjust obj`; set it with `obj dm∆DataSeries∆text_hjust∆set value`
+⍝
+⍝ **Result:** number
+⍝
+⍝ - C++: `double datamunge::graphics::DataSeries::text_hjust`
+ (⍙M ⍙E Z)←(475 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆DataSeries∆text_hjust∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `text_hjust` of DataSeries.
+⍝
+⍝ **Usage:** `obj dm∆DataSeries∆text_hjust∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` number
+⍝
+⍝ - C++: `double datamunge::graphics::DataSeries::text_hjust`
+ (⍙M ⍙E ⍙Z)←(476 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4425,7 +4633,7 @@ dm⍙load
 ⍝ **Result:** vector of (RGB handle)
 ⍝
 ⍝ - C++: `std::vector<RGBA> datamunge::graphics::DataSeries::point_colors`
- (⍙M ⍙E Z)←(465 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(477 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4438,7 +4646,32 @@ dm⍙load
 ⍝ - `value` vector of (RGB handle)
 ⍝
 ⍝ - C++: `std::vector<RGBA> datamunge::graphics::DataSeries::point_colors`
- (⍙M ⍙E ⍙Z)←(466 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(478 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆DataSeries∆marker_shape H;⍙M;⍙E
+⍝ Scatter only: the marker drawn at each point.
+⍝
+⍝ **Usage:** `Z←dm∆DataSeries∆marker_shape obj`; set it with `obj dm∆DataSeries∆marker_shape∆set value`
+⍝
+⍝ **Result:** integer (dm∆MarkerShape∆…, or the enumerator's name)
+⍝
+⍝ - C++: `MarkerShape datamunge::graphics::DataSeries::marker_shape`
+ (⍙M ⍙E Z)←(479 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆DataSeries∆marker_shape∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `marker_shape` of DataSeries.
+⍝
+⍝ **Usage:** `obj dm∆DataSeries∆marker_shape∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` integer (dm∆MarkerShape∆…, or the enumerator's name)
+⍝
+⍝ - C++: `MarkerShape datamunge::graphics::DataSeries::marker_shape`
+ (⍙M ⍙E ⍙Z)←(480 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4473,7 +4706,7 @@ dm⍙load
 ⍝ **Result:** ABLine handle
 ⍝
 ⍝ - C++: `datamunge::graphics::ABLine::ABLine()`
- (⍙M ⍙E Z)←(¯2 2 478) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 492) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4485,7 +4718,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::graphics::ABLine::vertical`
- (⍙M ⍙E Z)←(468 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(482 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4498,7 +4731,7 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::graphics::ABLine::vertical`
- (⍙M ⍙E ⍙Z)←(469 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(483 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4510,7 +4743,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::graphics::ABLine::value`
- (⍙M ⍙E Z)←(470 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(484 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4523,7 +4756,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::graphics::ABLine::value`
- (⍙M ⍙E ⍙Z)←(471 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(485 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4535,7 +4768,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::graphics::ABLine::slope`
- (⍙M ⍙E Z)←(472 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(486 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4548,7 +4781,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::graphics::ABLine::slope`
- (⍙M ⍙E ⍙Z)←(473 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(487 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4560,7 +4793,7 @@ dm⍙load
 ⍝ **Result:** RGB handle
 ⍝
 ⍝ - C++: `RGBA datamunge::graphics::ABLine::color`
- (⍙M ⍙E Z)←(474 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(488 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4573,7 +4806,7 @@ dm⍙load
 ⍝ - `value` RGB handle
 ⍝
 ⍝ - C++: `RGBA datamunge::graphics::ABLine::color`
- (⍙M ⍙E ⍙Z)←(475 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(489 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4585,7 +4818,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::graphics::ABLine::stroke_width`
- (⍙M ⍙E Z)←(476 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(490 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4598,7 +4831,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::graphics::ABLine::stroke_width`
- (⍙M ⍙E ⍙Z)←(477 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(491 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4630,7 +4863,7 @@ dm⍙load
 ⍝ **Result:** LegendEntry handle
 ⍝
 ⍝ - C++: `datamunge::graphics::LegendEntry::LegendEntry()`
- (⍙M ⍙E Z)←(¯2 2 483) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 497) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4642,7 +4875,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::graphics::LegendEntry::label`
- (⍙M ⍙E Z)←(479 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(493 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4655,7 +4888,7 @@ dm⍙load
 ⍝ - `value` character vector
 ⍝
 ⍝ - C++: `std::string datamunge::graphics::LegendEntry::label`
- (⍙M ⍙E ⍙Z)←(480 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(494 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4667,7 +4900,7 @@ dm⍙load
 ⍝ **Result:** RGB handle
 ⍝
 ⍝ - C++: `RGBA datamunge::graphics::LegendEntry::color`
- (⍙M ⍙E Z)←(481 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(495 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4680,7 +4913,7 @@ dm⍙load
 ⍝ - `value` RGB handle
 ⍝
 ⍝ - C++: `RGBA datamunge::graphics::LegendEntry::color`
- (⍙M ⍙E ⍙Z)←(482 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(496 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4704,7 +4937,7 @@ dm⍙load
 ⍝ std::print("{} {}x{}\n", base.title_text(), base.width(), base.height());  // Base 960x640
 ⍝ ```
 ⍝
-⍝ **Members:** `dm∆Plot∆size`, `dm∆Plot∆dpi`, `dm∆Plot∆title`, `dm∆Plot∆subtitle`, `dm∆Plot∆x_label`, `dm∆Plot∆y_label`, `dm∆Plot∆background`, `dm∆Plot∆axis_color`, `dm∆Plot∆grid_color`, `dm∆Plot∆show_grid`, `dm∆Plot∆x_limits`, `dm∆Plot∆y_limits`, `dm∆Plot∆hide_axes`, `dm∆Plot∆x_tick_labels`, `dm∆Plot∆x_ticks`, `dm∆Plot∆y_tick_labels`, `dm∆Plot∆y_ticks`, `dm∆Plot∆margins`, `dm∆Plot∆tick_font_size`, `dm∆Plot∆pretty_ticks`, `dm∆Plot∆width`, `dm∆Plot∆height`, `dm∆Plot∆title_text`, `dm∆Plot∆subtitle_text`, `dm∆Plot∆x_label_text`, `dm∆Plot∆y_label_text`, `dm∆Plot∆series`, `dm∆Plot∆background_color`, `dm∆Plot∆axes_color`, `dm∆Plot∆major_grid_color`, `dm∆Plot∆grid_visible`, `dm∆Plot∆has_x_limits`, `dm∆Plot∆has_y_limits`, `dm∆Plot∆x_min`, `dm∆Plot∆x_max`, `dm∆Plot∆y_min`, `dm∆Plot∆y_max`, `dm∆Plot∆axes_hidden`, `dm∆Plot∆x_tick_label_list`, `dm∆Plot∆x_tick_position_list`, `dm∆Plot∆y_tick_label_list`, `dm∆Plot∆y_tick_position_list`, `dm∆Plot∆reference_lines`, `dm∆Plot∆legend_entries`, `dm∆Plot∆has_custom_margins`, `dm∆Plot∆margin_left`, `dm∆Plot∆margin_right`, `dm∆Plot∆margin_top`, `dm∆Plot∆margin_bottom`, `dm∆Plot∆tick_font_px`, `dm∆Plot∆pretty_ticks_enabled`, `dm∆Plot∆to_svg`, `dm∆Plot∆save`, `dm∆Plot∆save_svg`, `dm∆Plot∆to_png`, `dm∆Plot∆to_pdf`, `dm∆Plot∆save_png`, `dm∆Plot∆save_pdf`, `dm∆Plot∆view`, `dm∆Plot∆show`.
+⍝ **Members:** `dm∆Plot∆size`, `dm∆Plot∆dpi`, `dm∆Plot∆title`, `dm∆Plot∆subtitle`, `dm∆Plot∆x_label`, `dm∆Plot∆y_label`, `dm∆Plot∆background`, `dm∆Plot∆axis_color`, `dm∆Plot∆grid_color`, `dm∆Plot∆show_grid`, `dm∆Plot∆x_limits`, `dm∆Plot∆y_limits`, `dm∆Plot∆aspect`, `dm∆Plot∆aspect_ratio`, `dm∆Plot∆hide_axes`, `dm∆Plot∆x_tick_labels`, `dm∆Plot∆x_ticks`, `dm∆Plot∆y_tick_labels`, `dm∆Plot∆y_ticks`, `dm∆Plot∆margins`, `dm∆Plot∆tick_font_size`, `dm∆Plot∆pretty_ticks`, `dm∆Plot∆width`, `dm∆Plot∆height`, `dm∆Plot∆title_text`, `dm∆Plot∆subtitle_text`, `dm∆Plot∆x_label_text`, `dm∆Plot∆y_label_text`, `dm∆Plot∆series`, `dm∆Plot∆background_color`, `dm∆Plot∆axes_color`, `dm∆Plot∆major_grid_color`, `dm∆Plot∆grid_visible`, `dm∆Plot∆has_x_limits`, `dm∆Plot∆has_y_limits`, `dm∆Plot∆x_min`, `dm∆Plot∆x_max`, `dm∆Plot∆y_min`, `dm∆Plot∆y_max`, `dm∆Plot∆axes_hidden`, `dm∆Plot∆x_tick_label_list`, `dm∆Plot∆x_tick_position_list`, `dm∆Plot∆y_tick_label_list`, `dm∆Plot∆y_tick_position_list`, `dm∆Plot∆reference_lines`, `dm∆Plot∆legend_entries`, `dm∆Plot∆has_custom_margins`, `dm∆Plot∆margin_left`, `dm∆Plot∆margin_right`, `dm∆Plot∆margin_top`, `dm∆Plot∆margin_bottom`, `dm∆Plot∆tick_font_px`, `dm∆Plot∆pretty_ticks_enabled`, `dm∆Plot∆to_svg`, `dm∆Plot∆save`, `dm∆Plot∆save_svg`, `dm∆Plot∆to_png`, `dm∆Plot∆to_pdf`, `dm∆Plot∆save_png`, `dm∆Plot∆save_pdf`, `dm∆Plot∆view`, `dm∆Plot∆show`.
 ⍝
 ⍝ Handles are `('Plot' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -4716,7 +4949,7 @@ dm⍙load
 ⍝ **Result:** Plot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::Plot::Plot()`
- (⍙M ⍙E Z)←(¯2 2 544) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 560) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4738,7 +4971,7 @@ dm⍙load
 ⍝ - C++: `Plot & datamunge::graphics::Plot::size(std::size_t width, std::size_t height)`
 ⍝
 ⍝ **See also:** `dm∆size()`
- (⍙M ⍙E Z)←(484 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(498 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4778,7 +5011,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::graphics::Plot::dpi() const`
 ⍝
 ⍝ **See also:** `dm∆Length)`, `dm∆Length)`, `dm∆save()`
- (⍙M ⍙E Z)←(485 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(499 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4798,7 +5031,7 @@ dm⍙load
 ⍝ - C++: `Plot & datamunge::graphics::Plot::title(std::string value)`
 ⍝
 ⍝ **See also:** `dm∆set_title()`
- (⍙M ⍙E Z)←(486 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(500 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4818,7 +5051,7 @@ dm⍙load
 ⍝ - C++: `Plot & datamunge::graphics::Plot::subtitle(std::string value)`
 ⍝
 ⍝ **See also:** `dm∆set_subtitle()`
- (⍙M ⍙E Z)←(487 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(501 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4838,7 +5071,7 @@ dm⍙load
 ⍝ - C++: `Plot & datamunge::graphics::Plot::x_label(std::string value)`
 ⍝
 ⍝ **See also:** `dm∆set_xlab()`
- (⍙M ⍙E Z)←(488 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(502 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4858,7 +5091,7 @@ dm⍙load
 ⍝ - C++: `Plot & datamunge::graphics::Plot::y_label(std::string value)`
 ⍝
 ⍝ **See also:** `dm∆set_ylab()`
- (⍙M ⍙E Z)←(489 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(503 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4878,7 +5111,7 @@ dm⍙load
 ⍝ - C++: `Plot & datamunge::graphics::Plot::background(RGBA color)`
 ⍝
 ⍝ **See also:** `dm∆background()`
- (⍙M ⍙E Z)←(490 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(504 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4898,7 +5131,7 @@ dm⍙load
 ⍝ - C++: `Plot & datamunge::graphics::Plot::axis_color(RGBA color)`
 ⍝
 ⍝ **See also:** `dm∆axis_color()`
- (⍙M ⍙E Z)←(491 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(505 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4918,7 +5151,7 @@ dm⍙load
 ⍝ - C++: `Plot & datamunge::graphics::Plot::grid_color(RGBA color)`
 ⍝
 ⍝ **See also:** `dm∆grid_color()`
- (⍙M ⍙E Z)←(492 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(506 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4940,7 +5173,7 @@ dm⍙load
 ⍝ - C++: `Plot & datamunge::graphics::Plot::show_grid(bool enabled = true)`
 ⍝
 ⍝ **See also:** `dm∆show_grid()`
- (⍙M ⍙E Z)←(493 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(507 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4965,7 +5198,7 @@ dm⍙load
 ⍝ - C++: `Plot & datamunge::graphics::Plot::x_limits(double min_x, double max_x)`
 ⍝
 ⍝ **See also:** `dm∆x_limits()`
- (⍙M ⍙E Z)←(494 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(508 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -4990,7 +5223,45 @@ dm⍙load
 ⍝ - C++: `Plot & datamunge::graphics::Plot::y_limits(double min_y, double max_y)`
 ⍝
 ⍝ **See also:** `dm∆y_limits()`
- (⍙M ⍙E Z)←(495 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(509 1 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←H dm∆Plot∆aspect B;⍙M;⍙E
+⍝ Base-class form of RPlot::aspect(): fixes the ratio of the length of one y unit to one x unit.
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←obj dm∆Plot∆aspect ratio
+⍝ ```
+⍝
+⍝ **Arguments:**
+⍝ - `ratio` number: Positive ratio, or zero to fill the plotting area (the default).
+⍝
+⍝ **Result:** Plot handle: This plot, for chaining.
+⍝
+⍝ **Errors:**
+⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If `ratio` is negative or not finite; the plot is unchanged. (C++ `std::invalid_argument`)
+⍝
+⍝ - C++: `Plot & datamunge::graphics::Plot::aspect(double ratio)`
+⍝
+⍝ **See also:** `dm∆aspect()`
+ (⍙M ⍙E Z)←(510 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆Plot∆aspect_ratio H;⍙M;⍙E
+⍝ Returns the ratio set by aspect(), or zero when the axes are scaled independently.
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆Plot∆aspect_ratio obj
+⍝ ```
+⍝
+⍝ **Result:** number: The stored ratio.
+⍝
+⍝ - C++: `double datamunge::graphics::Plot::aspect_ratio() const`
+ (⍙M ⍙E Z)←(511 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5012,7 +5283,7 @@ dm⍙load
 ⍝ - C++: `Plot & datamunge::graphics::Plot::hide_axes(bool enabled = true)`
 ⍝
 ⍝ **See also:** `dm∆hide_axes()`
- (⍙M ⍙E Z)←(496 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(512 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5032,7 +5303,7 @@ dm⍙load
 ⍝ - C++: `Plot & datamunge::graphics::Plot::x_tick_labels(std::vector<std::string> labels)`
 ⍝
 ⍝ **See also:** `dm∆x_tick_labels()`
- (⍙M ⍙E Z)←(497 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(513 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5057,7 +5328,7 @@ dm⍙load
 ⍝ - C++: `Plot & datamunge::graphics::Plot::x_ticks(std::vector<double> positions, std::vector<std::string> labels)`
 ⍝
 ⍝ **See also:** `dm∆x_ticks()`
- (⍙M ⍙E Z)←(498 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(514 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5077,7 +5348,7 @@ dm⍙load
 ⍝ - C++: `Plot & datamunge::graphics::Plot::y_tick_labels(std::vector<std::string> labels)`
 ⍝
 ⍝ **See also:** `dm∆y_tick_labels()`
- (⍙M ⍙E Z)←(499 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(515 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5102,7 +5373,7 @@ dm⍙load
 ⍝ - C++: `Plot & datamunge::graphics::Plot::y_ticks(std::vector<double> positions, std::vector<std::string> labels)`
 ⍝
 ⍝ **See also:** `dm∆y_ticks()`
- (⍙M ⍙E Z)←(500 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(516 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5129,7 +5400,7 @@ dm⍙load
 ⍝ - C++: `Plot & datamunge::graphics::Plot::margins(double left, double right, double top, double bottom)`
 ⍝
 ⍝ **See also:** `dm∆margins()`
- (⍙M ⍙E Z)←(501 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(517 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5152,7 +5423,7 @@ dm⍙load
 ⍝ - C++: `Plot & datamunge::graphics::Plot::tick_font_size(double pixels)`
 ⍝
 ⍝ **See also:** `dm∆tick_font_size()`
- (⍙M ⍙E Z)←(502 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(518 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5174,7 +5445,7 @@ dm⍙load
 ⍝ - C++: `Plot & datamunge::graphics::Plot::pretty_ticks(bool enabled = true)`
 ⍝
 ⍝ **See also:** `dm∆pretty_ticks()`
- (⍙M ⍙E Z)←(503 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(519 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5189,7 +5460,7 @@ dm⍙load
 ⍝ **Result:** integer: Width set by size().
 ⍝
 ⍝ - C++: `std::size_t datamunge::graphics::Plot::width() const`
- (⍙M ⍙E Z)←(504 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(520 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5204,7 +5475,7 @@ dm⍙load
 ⍝ **Result:** integer: Height set by size().
 ⍝
 ⍝ - C++: `std::size_t datamunge::graphics::Plot::height() const`
- (⍙M ⍙E Z)←(505 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(521 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5219,7 +5490,7 @@ dm⍙load
 ⍝ **Result:** character vector: The current title; empty when the heading was cleared.
 ⍝
 ⍝ - C++: `const std::string & datamunge::graphics::Plot::title_text() const`
- (⍙M ⍙E Z)←(506 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(522 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5234,7 +5505,7 @@ dm⍙load
 ⍝ **Result:** character vector: The current subtitle; empty (the default) when none is drawn.
 ⍝
 ⍝ - C++: `const std::string & datamunge::graphics::Plot::subtitle_text() const`
- (⍙M ⍙E Z)←(507 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(523 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5249,7 +5520,7 @@ dm⍙load
 ⍝ **Result:** character vector: The current x-axis label.
 ⍝
 ⍝ - C++: `const std::string & datamunge::graphics::Plot::x_label_text() const`
- (⍙M ⍙E Z)←(508 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(524 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5264,7 +5535,7 @@ dm⍙load
 ⍝ **Result:** character vector: The current y-axis label.
 ⍝
 ⍝ - C++: `const std::string & datamunge::graphics::Plot::y_label_text() const`
- (⍙M ⍙E Z)←(509 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(525 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5279,7 +5550,7 @@ dm⍙load
 ⍝ **Result:** vector of (DataSeries handle): The series list; references are invalidated by adding another layer.
 ⍝
 ⍝ - C++: `const std::vector<DataSeries> & datamunge::graphics::Plot::series() const`
- (⍙M ⍙E Z)←(510 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(526 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5294,7 +5565,7 @@ dm⍙load
 ⍝ **Result:** RGB handle: The background color (default white `{255, 255, 255}`).
 ⍝
 ⍝ - C++: `RGBA datamunge::graphics::Plot::background_color() const`
- (⍙M ⍙E Z)←(511 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(527 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5309,7 +5580,7 @@ dm⍙load
 ⍝ **Result:** RGB handle: The axis color (default gray `{55, 65, 81}`).
 ⍝
 ⍝ - C++: `RGBA datamunge::graphics::Plot::axes_color() const`
- (⍙M ⍙E Z)←(512 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(528 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5324,7 +5595,7 @@ dm⍙load
 ⍝ **Result:** RGB handle: The grid color (default light gray `{229, 231, 235}`).
 ⍝
 ⍝ - C++: `RGBA datamunge::graphics::Plot::major_grid_color() const`
- (⍙M ⍙E Z)←(513 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(529 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5339,7 +5610,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1): True (the default) when the grid is drawn.
 ⍝
 ⍝ - C++: `bool datamunge::graphics::Plot::grid_visible() const`
- (⍙M ⍙E Z)←(514 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(530 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5354,7 +5625,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1): False (the default) while the x range is fitted to the data.
 ⍝
 ⍝ - C++: `bool datamunge::graphics::Plot::has_x_limits() const`
- (⍙M ⍙E Z)←(515 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(531 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5369,7 +5640,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1): False (the default) while the y range is fitted to the data.
 ⍝
 ⍝ - C++: `bool datamunge::graphics::Plot::has_y_limits() const`
- (⍙M ⍙E Z)←(516 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(532 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5384,7 +5655,7 @@ dm⍙load
 ⍝ **Result:** number: The stored lower x limit (0 until x_limits() is called).
 ⍝
 ⍝ - C++: `double datamunge::graphics::Plot::x_min() const`
- (⍙M ⍙E Z)←(517 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(533 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5399,7 +5670,7 @@ dm⍙load
 ⍝ **Result:** number: The stored upper x limit (1 until x_limits() is called).
 ⍝
 ⍝ - C++: `double datamunge::graphics::Plot::x_max() const`
- (⍙M ⍙E Z)←(518 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(534 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5414,7 +5685,7 @@ dm⍙load
 ⍝ **Result:** number: The stored lower y limit (0 until y_limits() is called).
 ⍝
 ⍝ - C++: `double datamunge::graphics::Plot::y_min() const`
- (⍙M ⍙E Z)←(519 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(535 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5429,7 +5700,7 @@ dm⍙load
 ⍝ **Result:** number: The stored upper y limit (1 until y_limits() is called).
 ⍝
 ⍝ - C++: `double datamunge::graphics::Plot::y_max() const`
- (⍙M ⍙E Z)←(520 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(536 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5444,7 +5715,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1): False (the default) when axes are drawn.
 ⍝
 ⍝ - C++: `bool datamunge::graphics::Plot::axes_hidden() const`
- (⍙M ⍙E Z)←(521 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(537 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5459,7 +5730,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors: Labels set by x_tick_labels() or x_ticks().
 ⍝
 ⍝ - C++: `const std::vector<std::string> & datamunge::graphics::Plot::x_tick_label_list() const`
- (⍙M ⍙E Z)←(522 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(538 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5474,7 +5745,7 @@ dm⍙load
 ⍝ **Result:** numeric vector: Positions set by x_ticks(); cleared by x_tick_labels().
 ⍝
 ⍝ - C++: `const std::vector<double> & datamunge::graphics::Plot::x_tick_position_list() const`
- (⍙M ⍙E Z)←(523 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(539 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5489,7 +5760,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors: Labels set by y_tick_labels() or y_ticks().
 ⍝
 ⍝ - C++: `const std::vector<std::string> & datamunge::graphics::Plot::y_tick_label_list() const`
- (⍙M ⍙E Z)←(524 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(540 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5504,7 +5775,7 @@ dm⍙load
 ⍝ **Result:** numeric vector: Positions set by y_ticks(); cleared by y_tick_labels().
 ⍝
 ⍝ - C++: `const std::vector<double> & datamunge::graphics::Plot::y_tick_position_list() const`
- (⍙M ⍙E Z)←(525 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(541 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5519,7 +5790,7 @@ dm⍙load
 ⍝ **Result:** vector of (ABLine handle): Lines in insertion order; references are invalidated by adding another line.
 ⍝
 ⍝ - C++: `const std::vector<ABLine> & datamunge::graphics::Plot::reference_lines() const`
- (⍙M ⍙E Z)←(526 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(542 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5534,7 +5805,7 @@ dm⍙load
 ⍝ **Result:** vector of (LegendEntry handle): Manual entries in insertion order.
 ⍝
 ⍝ - C++: `const std::vector<LegendEntry> & datamunge::graphics::Plot::legend_entries() const`
- (⍙M ⍙E Z)←(527 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(543 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5549,7 +5820,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1): False (the default) while the automatic margins apply.
 ⍝
 ⍝ - C++: `bool datamunge::graphics::Plot::has_custom_margins() const`
- (⍙M ⍙E Z)←(528 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(544 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5564,7 +5835,7 @@ dm⍙load
 ⍝ **Result:** number: The stored left margin (default 90).
 ⍝
 ⍝ - C++: `double datamunge::graphics::Plot::margin_left() const`
- (⍙M ⍙E Z)←(529 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(545 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5579,7 +5850,7 @@ dm⍙load
 ⍝ **Result:** number: The stored right margin (default 24).
 ⍝
 ⍝ - C++: `double datamunge::graphics::Plot::margin_right() const`
- (⍙M ⍙E Z)←(530 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(546 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5594,7 +5865,7 @@ dm⍙load
 ⍝ **Result:** number: The stored top margin (default 72).
 ⍝
 ⍝ - C++: `double datamunge::graphics::Plot::margin_top() const`
- (⍙M ⍙E Z)←(531 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(547 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5609,7 +5880,7 @@ dm⍙load
 ⍝ **Result:** number: The stored bottom margin (default 84).
 ⍝
 ⍝ - C++: `double datamunge::graphics::Plot::margin_bottom() const`
- (⍙M ⍙E Z)←(532 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(548 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5624,7 +5895,7 @@ dm⍙load
 ⍝ **Result:** number: Font size in pixels (default 12).
 ⍝
 ⍝ - C++: `double datamunge::graphics::Plot::tick_font_px() const`
- (⍙M ⍙E Z)←(533 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(549 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5639,7 +5910,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1): False (the default) for six evenly spaced numeric ticks.
 ⍝
 ⍝ - C++: `bool datamunge::graphics::Plot::pretty_ticks_enabled() const`
- (⍙M ⍙E Z)←(534 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(550 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5669,7 +5940,7 @@ dm⍙load
 ⍝ - C++: `std::string datamunge::graphics::Plot::to_svg() const`
 ⍝
 ⍝ **See also:** `dm∆save()`, `dm∆show()`
- (⍙M ⍙E Z)←(535 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(551 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5703,7 +5974,7 @@ dm⍙load
 ⍝ - C++: `void datamunge::graphics::Plot::save(const std::string & path) const`
 ⍝
 ⍝ **See also:** `dm∆save_svg()`, `dm∆to_svg()`, `dm∆show()`
- (⍙M ⍙E ⍙Z)←(536 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(552 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5729,7 +6000,7 @@ dm⍙load
 ⍝ - C++: `void datamunge::graphics::Plot::save_svg(const std::string & path) const`
 ⍝
 ⍝ **See also:** `dm∆save()`
- (⍙M ⍙E ⍙Z)←(537 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(553 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5755,7 +6026,7 @@ dm⍙load
 ⍝ - C++: `std::vector<std::uint8_t> datamunge::graphics::Plot::to_png() const`
 ⍝
 ⍝ **See also:** `dm∆save_png()`, `dm∆to_pdf()`, `dm∆to_svg()`
- (⍙M ⍙E Z)←(538 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(554 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5775,7 +6046,7 @@ dm⍙load
 ⍝ - C++: `std::vector<std::uint8_t> datamunge::graphics::Plot::to_pdf() const`
 ⍝
 ⍝ **See also:** `dm∆save_pdf()`, `dm∆to_png()`
- (⍙M ⍙E Z)←(539 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(555 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5796,7 +6067,7 @@ dm⍙load
 ⍝ - C++: `void datamunge::graphics::Plot::save_png(const std::string & path) const`
 ⍝
 ⍝ **See also:** `dm∆save()`, `dm∆to_png()`
- (⍙M ⍙E ⍙Z)←(540 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(556 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5817,7 +6088,7 @@ dm⍙load
 ⍝ - C++: `void datamunge::graphics::Plot::save_pdf(const std::string & path) const`
 ⍝
 ⍝ **See also:** `dm∆save()`, `dm∆to_pdf()`
- (⍙M ⍙E ⍙Z)←(541 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(557 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5840,7 +6111,7 @@ dm⍙load
 ⍝ - C++: `void datamunge::graphics::Plot::view(const std::string & title_hint = "") const`
 ⍝
 ⍝ **See also:** `dm∆show()`
- (⍙M ⍙E ⍙Z)←(542 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(558 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5875,7 +6146,7 @@ dm⍙load
 ⍝ - C++: `void datamunge::graphics::Plot::show(const std::string & title_hint = "") const`
 ⍝
 ⍝ **See also:** `dm∆save()`, `dm∆to_svg()`
- (⍙M ⍙E ⍙Z)←(543 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(559 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5907,7 +6178,7 @@ dm⍙load
 ⍝
 ⍝ Derives from `dm∆Plot`: their functions accept RPlot handles.
 ⍝
-⍝ **Members:** `dm∆RPlot∆create` (static), `dm∆RPlot∆size`, `dm∆RPlot∆dpi`, `dm∆RPlot∆title`, `dm∆RPlot∆subtitle`, `dm∆RPlot∆x_label`, `dm∆RPlot∆y_label`, `dm∆RPlot∆xlab`, `dm∆RPlot∆ylab`, `dm∆RPlot∆set_title`, `dm∆RPlot∆set_subtitle`, `dm∆RPlot∆set_xlab`, `dm∆RPlot∆set_ylab`, `dm∆RPlot∆set_col`, `dm∆RPlot∆background`, `dm∆RPlot∆axis_color`, `dm∆RPlot∆grid_color`, `dm∆RPlot∆show_grid`, `dm∆RPlot∆x_limits`, `dm∆RPlot∆y_limits`, `dm∆RPlot∆xlim`, `dm∆RPlot∆ylim`, `dm∆RPlot∆hide_axes`, `dm∆RPlot∆x_tick_labels`, `dm∆RPlot∆x_ticks`, `dm∆RPlot∆y_tick_labels`, `dm∆RPlot∆y_ticks`, `dm∆RPlot∆margins`, `dm∆RPlot∆tick_font_size`, `dm∆RPlot∆pretty_ticks`, `dm∆RPlot∆plot` (static), `dm∆RPlot∆hist` (static), `dm∆RPlot∆barplot` (static), `dm∆RPlot∆boxplot` (static), `dm∆RPlot∆pie` (static), `dm∆RPlot∆curve` (static), `dm∆RPlot∆qqnorm` (static), `dm∆RPlot∆points`, `dm∆RPlot∆points_colored`, `dm∆RPlot∆line`, `dm∆RPlot∆lines`, `dm∆RPlot∆bars`, `dm∆RPlot∆box`, `dm∆RPlot∆abline`, `dm∆RPlot∆abline_h`, `dm∆RPlot∆abline_v`, `dm∆RPlot∆qqline`, `dm∆RPlot∆legend`, `dm∆RPlot∆text`, `dm∆RPlot∆polygon`, `dm∆RPlot∆image`, `dm∆RPlot∆segments`, `dm∆RPlot∆steps`, `dm∆RPlot∆stems`, `dm∆RPlot∆lollipop`, `dm∆RPlot∆area`, `dm∆RPlot∆ribbon`, `dm∆RPlot∆error_bars`, `dm∆RPlot∆rectangles`, `dm∆RPlot∆horizontal_bars`, `dm∆RPlot∆grouped_bars`, `dm∆RPlot∆stacked_bars`, `dm∆RPlot∆waterfall`, `dm∆RPlot∆ecdf`, `dm∆RPlot∆rug`, `dm∆RPlot∆density`, `dm∆RPlot∆violin`, `dm∆RPlot∆bubbles`, `dm∆RPlot∆arrows`, `dm∆RPlot∆contour`, `dm∆RPlot∆candlesticks`, `dm∆RPlot∆ohlc`, `dm∆RPlot∆dumbbell`, `dm∆RPlot∆dot_stack`, `dm∆RPlot∆population_pyramid`, `dm∆RPlot∆frequency_polygon`, `dm∆RPlot∆qqplot`, `dm∆RPlot∆bland_altman`, `dm∆RPlot∆autocorrelation`, `dm∆RPlot∆forest`, `dm∆RPlot∆pareto`, `dm∆RPlot∆stacked_area`, `dm∆RPlot∆parallel_coordinates`, `dm∆RPlot∆ternary`, `dm∆RPlot∆wireframe`, `dm∆RPlot∆treemap`, `dm∆RPlot∆arc_diagram`, `dm∆RPlot∆choropleth`, `dm∆RPlot∆radar`.
+⍝ **Members:** `dm∆RPlot∆create` (static), `dm∆RPlot∆size`, `dm∆RPlot∆dpi`, `dm∆RPlot∆title`, `dm∆RPlot∆subtitle`, `dm∆RPlot∆x_label`, `dm∆RPlot∆y_label`, `dm∆RPlot∆xlab`, `dm∆RPlot∆ylab`, `dm∆RPlot∆set_title`, `dm∆RPlot∆set_subtitle`, `dm∆RPlot∆set_xlab`, `dm∆RPlot∆set_ylab`, `dm∆RPlot∆set_col`, `dm∆RPlot∆background`, `dm∆RPlot∆axis_color`, `dm∆RPlot∆grid_color`, `dm∆RPlot∆show_grid`, `dm∆RPlot∆x_limits`, `dm∆RPlot∆aspect`, `dm∆RPlot∆y_limits`, `dm∆RPlot∆xlim`, `dm∆RPlot∆ylim`, `dm∆RPlot∆hide_axes`, `dm∆RPlot∆x_tick_labels`, `dm∆RPlot∆x_ticks`, `dm∆RPlot∆y_tick_labels`, `dm∆RPlot∆y_ticks`, `dm∆RPlot∆margins`, `dm∆RPlot∆tick_font_size`, `dm∆RPlot∆pretty_ticks`, `dm∆RPlot∆plot` (static), `dm∆RPlot∆hist` (static), `dm∆RPlot∆barplot` (static), `dm∆RPlot∆boxplot` (static), `dm∆RPlot∆pie` (static), `dm∆RPlot∆curve` (static), `dm∆RPlot∆qqnorm` (static), `dm∆RPlot∆points`, `dm∆RPlot∆points_colored`, `dm∆RPlot∆line`, `dm∆RPlot∆lines`, `dm∆RPlot∆marker`, `dm∆RPlot∆bars`, `dm∆RPlot∆box`, `dm∆RPlot∆abline`, `dm∆RPlot∆abline_h`, `dm∆RPlot∆abline_v`, `dm∆RPlot∆qqline`, `dm∆RPlot∆legend`, `dm∆RPlot∆text`, `dm∆RPlot∆polygon`, `dm∆RPlot∆image`, `dm∆RPlot∆segments`, `dm∆RPlot∆steps`, `dm∆RPlot∆stems`, `dm∆RPlot∆lollipop`, `dm∆RPlot∆area`, `dm∆RPlot∆ribbon`, `dm∆RPlot∆error_bars`, `dm∆RPlot∆rectangles`, `dm∆RPlot∆horizontal_bars`, `dm∆RPlot∆grouped_bars`, `dm∆RPlot∆stacked_bars`, `dm∆RPlot∆waterfall`, `dm∆RPlot∆ecdf`, `dm∆RPlot∆rug`, `dm∆RPlot∆density`, `dm∆RPlot∆violin`, `dm∆RPlot∆bubbles`, `dm∆RPlot∆arrows`, `dm∆RPlot∆contour`, `dm∆RPlot∆candlesticks`, `dm∆RPlot∆ohlc`, `dm∆RPlot∆dumbbell`, `dm∆RPlot∆dot_stack`, `dm∆RPlot∆population_pyramid`, `dm∆RPlot∆frequency_polygon`, `dm∆RPlot∆qqplot`, `dm∆RPlot∆bland_altman`, `dm∆RPlot∆autocorrelation`, `dm∆RPlot∆forest`, `dm∆RPlot∆pareto`, `dm∆RPlot∆stacked_area`, `dm∆RPlot∆parallel_coordinates`, `dm∆RPlot∆ternary`, `dm∆RPlot∆wireframe`, `dm∆RPlot∆treemap`, `dm∆RPlot∆arc_diagram`, `dm∆RPlot∆choropleth`, `dm∆RPlot∆radar`.
 ⍝
 ⍝ Handles are `('RPlot' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -5924,7 +6195,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot::RPlot()`
 ⍝ - C++: `datamunge::graphics::RPlot::RPlot(std::vector<double> x, std::vector<double> y)`
- (⍙M ⍙E Z)←(¯2 1 634) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 652) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5949,7 +6220,7 @@ dm⍙load
 ⍝ - C++: `RPlot datamunge::graphics::RPlot::create()`
 ⍝
 ⍝ **See also:** `dm∆RPlot()`
- (⍙M ⍙E Z)←(545 2) dm⍙native ⍬
+ (⍙M ⍙E Z)←(561 2) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -5980,7 +6251,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::size(std::size_t width, std::size_t height)`
 ⍝
 ⍝ **See also:** `dm∆margins()`
- (⍙M ⍙E Z)←(546 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(562 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6019,7 +6290,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::dpi(double value)`
 ⍝
 ⍝ **See also:** `dm∆Length)`, `dm∆Length)`, `dm∆save()`
- (⍙M ⍙E Z)←(547 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(563 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6039,7 +6310,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::title(std::string value)`
 ⍝
 ⍝ **See also:** `dm∆set_title()`
- (⍙M ⍙E Z)←(548 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(564 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6059,7 +6330,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::subtitle(std::string value)`
 ⍝
 ⍝ **See also:** `dm∆set_subtitle()`
- (⍙M ⍙E Z)←(549 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(565 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6079,7 +6350,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::x_label(std::string value)`
 ⍝
 ⍝ **See also:** `dm∆set_xlab()`
- (⍙M ⍙E Z)←(550 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(566 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6099,7 +6370,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::y_label(std::string value)`
 ⍝
 ⍝ **See also:** `dm∆set_ylab()`
- (⍙M ⍙E Z)←(551 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(567 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6119,7 +6390,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::xlab(std::string value)`
 ⍝
 ⍝ **See also:** `dm∆set_xlab()`
- (⍙M ⍙E Z)←(552 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(568 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6139,7 +6410,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::ylab(std::string value)`
 ⍝
 ⍝ **See also:** `dm∆set_ylab()`
- (⍙M ⍙E Z)←(553 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(569 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6173,7 +6444,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::set_title(std::string value)`
 ⍝
 ⍝ **See also:** `dm∆set_subtitle()`, `dm∆set_xlab()`, `dm∆set_ylab()`, `dm∆title()`
- (⍙M ⍙E Z)←(554 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(570 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6202,7 +6473,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::set_subtitle(std::string value)`
 ⍝
 ⍝ **See also:** `dm∆set_title()`, `dm∆subtitle()`
- (⍙M ⍙E Z)←(555 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(571 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6231,7 +6502,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::set_xlab(std::string value)`
 ⍝
 ⍝ **See also:** `dm∆set_ylab()`, `dm∆xlab()`
- (⍙M ⍙E Z)←(556 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(572 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6260,7 +6531,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::set_ylab(std::string value)`
 ⍝
 ⍝ **See also:** `dm∆set_xlab()`, `dm∆ylab()`
- (⍙M ⍙E Z)←(557 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(573 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6292,7 +6563,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::set_col(const char * color)`
 ⍝
 ⍝ **See also:** `dm∆string)`, `dm∆points()`
- (⍙M ⍙E Z)←(558 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(574 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6327,7 +6598,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::background(RGBA color)`
 ⍝
 ⍝ **See also:** `dm∆axis_color()`, `dm∆grid_color()`
- (⍙M ⍙E Z)←(559 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(575 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6356,7 +6627,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::axis_color(RGBA color)`
 ⍝
 ⍝ **See also:** `dm∆background()`, `dm∆grid_color()`
- (⍙M ⍙E Z)←(560 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(576 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6381,7 +6652,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::grid_color(RGBA color)`
 ⍝
 ⍝ **See also:** `dm∆show_grid()`, `dm∆background()`
- (⍙M ⍙E Z)←(561 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(577 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6416,7 +6687,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::show_grid(bool enabled = true)`
 ⍝
 ⍝ **See also:** `dm∆grid_color()`, `dm∆hide_axes()`
- (⍙M ⍙E Z)←(562 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(578 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6457,7 +6728,43 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::x_limits(double min_x, double max_x)`
 ⍝
 ⍝ **See also:** `dm∆y_limits()`
- (⍙M ⍙E Z)←(563 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(579 1 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←H dm∆RPlot∆aspect B;⍙M;⍙E
+⍝ Fixes the ratio of the length of one y unit to one x unit, like R's `asp`.
+⍝
+⍝ When the plot is drawn, the axis whose units would be too long is widened symmetrically
+⍝ about the centre of its range (including any limits set with x_limits() or y_limits()), so
+⍝ the requested ratio holds for the final plotting area. `aspect(1)` makes circles round.
+⍝
+⍝ **Example**
+⍝ ```
+⍝ auto plt = dm::Plot(dm::c(-1.0, 1.0), dm::c(-1.0, 1.0)).aspect(1.0);
+⍝ std::print("{}\n", plt.aspect_ratio());  // 1
+⍝ ```
+⍝
+⍝ **References**
+⍝ - R `plot.window()` (`asp`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.window.html
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←obj dm∆RPlot∆aspect ratio
+⍝ ```
+⍝
+⍝ **Arguments:**
+⍝ - `ratio` number: Positive ratio, or zero to scale the axes independently (the default).
+⍝
+⍝ **Result:** RPlot handle: This plot, for chaining.
+⍝
+⍝ **Errors:**
+⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If `ratio` is negative or not finite; the plot is unchanged. (C++ `std::invalid_argument`)
+⍝
+⍝ - C++: `RPlot & datamunge::graphics::RPlot::aspect(double ratio)`
+⍝
+⍝ **See also:** `dm∆x_limits()`, `dm∆y_limits()`
+ (⍙M ⍙E Z)←(580 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6492,7 +6799,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::y_limits(double min_y, double max_y)`
 ⍝
 ⍝ **See also:** `dm∆x_limits()`
- (⍙M ⍙E Z)←(564 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(581 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6523,7 +6830,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::xlim(double min_x, double max_x)`
 ⍝
 ⍝ **See also:** `dm∆x_limits()`, `dm∆ylim()`
- (⍙M ⍙E Z)←(565 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(582 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6551,7 +6858,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::ylim(double min_y, double max_y)`
 ⍝
 ⍝ **See also:** `dm∆y_limits()`, `dm∆xlim()`
- (⍙M ⍙E Z)←(566 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(583 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6585,7 +6892,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::hide_axes(bool enabled = true)`
 ⍝
 ⍝ **See also:** `dm∆show_grid()`, `dm∆margins()`
- (⍙M ⍙E Z)←(567 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(584 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6618,7 +6925,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::x_tick_labels(std::vector<std::string> labels)`
 ⍝
 ⍝ **See also:** `dm∆x_ticks()`, `dm∆y_tick_labels()`
- (⍙M ⍙E Z)←(568 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(585 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6658,7 +6965,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::x_ticks(std::vector<double> positions, std::vector<std::string> labels)`
 ⍝
 ⍝ **See also:** `dm∆x_tick_labels()`, `dm∆y_ticks()`
- (⍙M ⍙E Z)←(569 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(586 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6689,7 +6996,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::y_tick_labels(std::vector<std::string> labels)`
 ⍝
 ⍝ **See also:** `dm∆y_ticks()`, `dm∆x_tick_labels()`
- (⍙M ⍙E Z)←(570 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(587 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6722,7 +7029,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::y_ticks(std::vector<double> positions, std::vector<std::string> labels)`
 ⍝
 ⍝ **See also:** `dm∆y_tick_labels()`, `dm∆x_ticks()`
- (⍙M ⍙E Z)←(571 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(588 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6767,7 +7074,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::margins(double left, double right, double top, double bottom)`
 ⍝
 ⍝ **See also:** `dm∆size()`, `dm∆tick_font_size()`, `dm∆RLayout`
- (⍙M ⍙E Z)←(572 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(589 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6799,7 +7106,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::tick_font_size(double pixels)`
 ⍝
 ⍝ **See also:** `dm∆margins()`
- (⍙M ⍙E Z)←(573 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(590 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6838,7 +7145,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::pretty_ticks(bool enabled = true)`
 ⍝
 ⍝ **See also:** `dm∆x_ticks()`, `dm∆show_grid()`
- (⍙M ⍙E Z)←(574 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(591 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6884,7 +7191,7 @@ dm⍙load
 ⍝ - C++: `RPlot datamunge::graphics::RPlot::plot(std::vector<double> x, std::vector<double> y, std::string type = "p", std::string label = "", RGBA color = ...)`
 ⍝
 ⍝ **See also:** `dm∆vector<double>`, `dm∆vector<double>)`, `dm∆points()`, `dm∆lines()`
- (⍙M ⍙E Z)←(575 1) dm⍙native B
+ (⍙M ⍙E Z)←(592 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6932,7 +7239,7 @@ dm⍙load
 ⍝ - C++: `RPlot datamunge::graphics::RPlot::hist(std::vector<double> data, std::size_t bins = 10, std::string label = "", RGBA color = ...)`
 ⍝
 ⍝ **See also:** `dm∆Histogram`, `dm∆bars()`
- (⍙M ⍙E Z)←(576 1) dm⍙native B
+ (⍙M ⍙E Z)←(593 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -6976,7 +7283,7 @@ dm⍙load
 ⍝ - C++: `RPlot datamunge::graphics::RPlot::barplot(std::vector<double> heights, std::vector<std::string> names = {}, std::string label = "", RGBA color = ...)`
 ⍝
 ⍝ **See also:** `dm∆bars()`, `dm∆x_tick_labels()`
- (⍙M ⍙E Z)←(577 1) dm⍙native B
+ (⍙M ⍙E Z)←(594 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7028,7 +7335,7 @@ dm⍙load
 ⍝ - C++: `RPlot datamunge::graphics::RPlot::boxplot(std::vector<std::vector<double>> groups, std::vector<std::string> names, std::vector<RGBA> colors)`
 ⍝
 ⍝ **See also:** `dm∆box()`, `dm∆x_tick_labels()`
- (⍙M ⍙E Z)←(578 1) dm⍙native B
+ (⍙M ⍙E Z)←(595 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7076,7 +7383,7 @@ dm⍙load
 ⍝ - C++: `RPlot datamunge::graphics::RPlot::pie(std::vector<double> values, std::vector<std::string> names = {}, std::vector<RGBA> colors = {})`
 ⍝
 ⍝ **See also:** `dm∆polygon()`, `dm∆text()`
- (⍙M ⍙E Z)←(579 1) dm⍙native B
+ (⍙M ⍙E Z)←(596 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7125,7 +7432,7 @@ dm⍙load
 ⍝ - C++: `RPlot datamunge::graphics::RPlot::curve(datamunge::Callback & f, double from, double to, std::size_t n = 101, std::string label = "", RGBA color = ...)`
 ⍝
 ⍝ **See also:** `dm∆lines()`
- (⍙M ⍙E Z)←(580 1) dm⍙native B
+ (⍙M ⍙E Z)←(597 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7173,7 +7480,7 @@ dm⍙load
 ⍝ - C++: `RPlot datamunge::graphics::RPlot::qqnorm(std::vector<double> data, std::string label = "sample", RGBA color = ...)`
 ⍝
 ⍝ **See also:** `dm∆qqline()`
- (⍙M ⍙E Z)←(581 1) dm⍙native B
+ (⍙M ⍙E Z)←(598 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7218,7 +7525,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::points(std::vector<double> x, std::vector<double> y, const char * label)`
 ⍝
 ⍝ **See also:** `dm∆points_colored()`, `dm∆points()`, `dm∆set_col()`
- (⍙M ⍙E Z)←(582 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(599 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7256,7 +7563,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::points_colored(std::vector<double> x, std::vector<double> y, std::vector<RGBA> colors, double marker_size = 4.0)`
 ⍝
 ⍝ **See also:** `dm∆set_col()`, `dm∆the pipe-friendly form of this call.`
- (⍙M ⍙E Z)←(583 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(600 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7297,7 +7604,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::line(std::vector<double> x, std::vector<double> y, std::string label = "", RGBA color = ..., double stroke_width = 2.0)`
 ⍝
 ⍝ **See also:** `dm∆lines()`, `dm∆plot()`
- (⍙M ⍙E Z)←(584 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(601 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7341,7 +7648,33 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::lines(std::vector<double> x, std::vector<double> y, const char * label)`
 ⍝
 ⍝ **See also:** `dm∆line()`, `dm∆vector<double>`, `dm∆vector<double>`, `dm∆RGB`, `dm∆double)`, `dm∆plot()`
- (⍙M ⍙E Z)←(585 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(602 1 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←H dm∆RPlot∆marker B;⍙M;⍙E
+⍝ Sets the marker shape of the most recently added scatter layer.
+⍝
+⍝ **Example**
+⍝ See MarkerShape.
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←obj dm∆RPlot∆marker shape
+⍝ ```
+⍝
+⍝ **Arguments:**
+⍝ - `shape` integer (dm∆MarkerShape∆…, or the enumerator's name): The shape to draw.
+⍝
+⍝ **Result:** RPlot handle: This plot, for chaining.
+⍝
+⍝ **Errors:**
+⍝ - DOMAIN ERROR `dm: native: …`: If the last layer is not a scatter layer. (C++ `std::logic_error`)
+⍝
+⍝ - C++: `RPlot & datamunge::graphics::RPlot::marker(MarkerShape shape)`
+⍝
+⍝ **See also:** `dm∆MarkerShape`, `dm∆class_marker()`
+ (⍙M ⍙E Z)←(603 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7386,7 +7719,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::bars(std::vector<double> x, std::vector<double> y, std::string label = "", RGBA color = ..., double bar_width = 0.80000000000000004)`
 ⍝
 ⍝ **See also:** `dm∆barplot()`, `dm∆hist()`
- (⍙M ⍙E Z)←(586 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(604 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7432,7 +7765,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::box(double position, double whisker_lo, double q1, double median, double q3, double whisker_hi, std::vector<double> outliers = {}, RGBA color = ..., double width = 0.59999999999999998)`
 ⍝
 ⍝ **See also:** `dm∆boxplot()`
- (⍙M ⍙E Z)←(587 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(605 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7478,7 +7811,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::abline(double intercept, double slope, RGBA color = ..., double stroke_width = 1.0)`
 ⍝
 ⍝ **See also:** `dm∆abline_h()`, `dm∆abline_v()`, `dm∆qqline()`, `dm∆ABLine`
- (⍙M ⍙E Z)←(588 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(606 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7514,7 +7847,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::abline_h(double y_value, RGBA color = ..., double stroke_width = 1.0)`
 ⍝
 ⍝ **See also:** `dm∆abline()`, `dm∆abline_v()`
- (⍙M ⍙E Z)←(589 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(607 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7550,7 +7883,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::abline_v(double x_value, RGBA color = ..., double stroke_width = 1.0)`
 ⍝
 ⍝ **See also:** `dm∆abline()`, `dm∆abline_h()`
- (⍙M ⍙E Z)←(590 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(608 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7599,7 +7932,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::qqline(std::vector<double> data, RGBA color = ..., double stroke_width = 1.5)`
 ⍝
 ⍝ **See also:** `dm∆qqnorm()`, `dm∆abline()`
- (⍙M ⍙E Z)←(591 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(609 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7643,15 +7976,17 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::legend(std::vector<std::string> labels, std::vector<RGBA> colors)`
 ⍝
 ⍝ **See also:** `dm∆legend() for the recycling`, `dm∆pipe-friendly layer.`
- (⍙M ⍙E Z)←(592 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(610 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←H dm∆RPlot∆text B;⍙M;⍙E
 ⍝ Draws `label` centered on the data point (`x`, `y`), like R's `text(x, y, labels = label)`.
 ⍝
-⍝ The text is centered both horizontally and vertically on the point, like R's default
-⍝ `adj`. The point counts toward the automatic axis ranges, but the text's extent does not,
+⍝ The text is centered vertically on the point and, by default, horizontally too, like R's
+⍝ default `adj`; `hjust` 0 starts the text at the point and 1 ends it there (values in
+⍝ between round to the nearest of the three). The point counts toward the automatic axis
+⍝ ranges, but the text's extent does not,
 ⍝ so long labels near the edge can overflow. Text layers never appear in the legend, and
 ⍝ set_col() recolors them along with the data.
 ⍝
@@ -7670,6 +8005,7 @@ dm⍙load
 ⍝ Z←obj dm∆RPlot∆text x y label
 ⍝ Z←obj dm∆RPlot∆text x y label color
 ⍝ Z←obj dm∆RPlot∆text x y label color font_size
+⍝ Z←obj dm∆RPlot∆text x y label color font_size hjust
 ⍝ ```
 ⍝ The right argument is the vector of arguments (one argument may be given alone; ⍬ for none).
 ⍝
@@ -7679,13 +8015,17 @@ dm⍙load
 ⍝ - `label` character vector: The text to draw (XML-escaped in SVG output).
 ⍝ - `color` RGB handle, default the C++ default: Text color (default near-black `{17, 24, 39}`).
 ⍝ - `font_size` number, default 14.0: Font size in pixels (default 14).
+⍝ - `hjust` number, default 0.5: Horizontal justification: 0 left, 0.5 centred (default), 1 right.
 ⍝
 ⍝ **Result:** RPlot handle: This plot, for chaining.
 ⍝
-⍝ - C++: `RPlot & datamunge::graphics::RPlot::text(double x, double y, std::string label, RGBA color = ..., double font_size = 14.0)`
+⍝ **Errors:**
+⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If `hjust` is outside [0, 1]. (C++ `std::invalid_argument`)
+⍝
+⍝ - C++: `RPlot & datamunge::graphics::RPlot::text(double x, double y, std::string label, RGBA color = ..., double font_size = 14.0, double hjust = 0.5)`
 ⍝
 ⍝ **See also:** `dm∆pie()`, `dm∆legend()`
- (⍙M ⍙E Z)←(593 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(611 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7730,7 +8070,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::polygon(std::vector<double> x, std::vector<double> y, RGBA color = ..., bool filled = true)`
 ⍝
 ⍝ **See also:** `dm∆pie()`, `dm∆segments()`
- (⍙M ⍙E Z)←(594 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(612 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7739,8 +8079,9 @@ dm⍙load
 ⍝
 ⍝ Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
 ⍝ beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
-⍝ scale from `z_min` to `z_max`; NaN cells are left empty. Each cell is added as a filled
-⍝ polygon, so the grid should have at most tens of thousands of cells.
+⍝ scale from `z_min` to `z_max`; NaN cells are left empty. Each run of vertically adjacent
+⍝ cells with the same palette colour in one column is added as a single filled polygon, so a
+⍝ short palette keeps large grids (e.g. spectrograms) small.
 ⍝
 ⍝ **Example**
 ⍝ ```
@@ -7776,7 +8117,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::image(const std::vector<double> & x, const std::vector<double> & y, const std::vector<std::vector<double>> & z, std::vector<RGBA> palette = {}, double z_min = ..., double z_max = ...)`
 ⍝
 ⍝ **See also:** `dm∆terrain_colors()`, `dm∆polygon()`
- (⍙M ⍙E Z)←(595 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(613 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7822,7 +8163,7 @@ dm⍙load
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::segments(std::vector<double> x0, std::vector<double> y0, std::vector<double> x1, std::vector<double> y1, RGBA color = ..., double stroke_width = 1.0)`
 ⍝
 ⍝ **See also:** `dm∆abline()`, `dm∆polygon()`
- (⍙M ⍙E Z)←(596 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(614 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7862,7 +8203,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: For empty, nonfinite, mismatched or invalid inputs. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::steps(const std::vector<double> & x, const std::vector<double> & y, std::string label = "", RGBA color = ..., double stroke_width = 2.0)`
- (⍙M ⍙E Z)←(597 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(615 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7899,7 +8240,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: For empty, nonfinite, mismatched or invalid inputs. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::stems(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ..., double stroke_width = 2.0)`
- (⍙M ⍙E Z)←(598 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(616 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7936,7 +8277,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: For empty, nonfinite, mismatched or invalid inputs. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::lollipop(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ..., double marker_size = 4.0)`
- (⍙M ⍙E Z)←(599 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(617 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -7974,7 +8315,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: For empty, nonfinite, mismatched or invalid inputs. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::area(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ...)`
- (⍙M ⍙E Z)←(600 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(618 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8011,7 +8352,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: For empty, nonfinite, mismatched or invalid inputs. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::ribbon(const std::vector<double> & x, const std::vector<double> & lower, const std::vector<double> & upper, RGBA color = ...)`
- (⍙M ⍙E Z)←(601 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(619 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8052,7 +8393,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: For empty, nonfinite, mismatched or invalid inputs. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::error_bars(const std::vector<double> & x, const std::vector<double> & lower, const std::vector<double> & upper, double cap_width = 0.12, RGBA color = ..., double stroke_width = 2.0)`
- (⍙M ⍙E Z)←(602 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(620 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8092,7 +8433,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: For empty, nonfinite, mismatched or invalid inputs. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::rectangles(const std::vector<double> & left, const std::vector<double> & bottom, const std::vector<double> & right, const std::vector<double> & top, std::string label = "", RGBA color = ...)`
- (⍙M ⍙E Z)←(603 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(621 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8129,7 +8470,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: For empty, nonfinite, mismatched or invalid inputs. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::horizontal_bars(const std::vector<double> & positions, const std::vector<double> & values, std::string label = "", RGBA color = ..., double bar_height = 0.80000000000000004)`
- (⍙M ⍙E Z)←(604 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(622 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8170,7 +8511,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: For empty, nonfinite, mismatched or invalid inputs. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::grouped_bars(const std::vector<double> & x, const std::vector<std::vector<double>> & values, const std::vector<std::string> & labels = {}, const std::vector<RGBA> & colors = {}, double group_width = 0.80000000000000004)`
- (⍙M ⍙E Z)←(605 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(623 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8211,7 +8552,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: For empty, nonfinite, mismatched or invalid inputs. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::stacked_bars(const std::vector<double> & x, const std::vector<std::vector<double>> & values, const std::vector<std::string> & labels = {}, const std::vector<RGBA> & colors = {}, double bar_width = 0.80000000000000004)`
- (⍙M ⍙E Z)←(606 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(624 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8249,7 +8590,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: For empty, nonfinite, mismatched or invalid inputs. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::waterfall(const std::vector<double> & x, const std::vector<double> & changes, double bar_width = 0.80000000000000004, RGBA increase = ..., RGBA decrease = ...)`
- (⍙M ⍙E Z)←(607 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(625 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8289,7 +8630,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: For empty, nonfinite, mismatched or invalid inputs. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::ecdf(std::vector<double> sample, std::string label = "", RGBA color = ..., double stroke_width = 2.0)`
- (⍙M ⍙E Z)←(608 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(626 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8328,7 +8669,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: For empty, nonfinite, mismatched or invalid inputs. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::rug(const std::vector<double> & x, double bottom = 0.0, double top = 0.050000000000000003, RGBA color = ...)`
- (⍙M ⍙E Z)←(609 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(627 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8366,7 +8707,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: For empty, nonfinite, mismatched or invalid inputs. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::density(const std::vector<double> & sample, std::string label = "", RGBA color = ...)`
- (⍙M ⍙E Z)←(610 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(628 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8405,7 +8746,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: For empty, nonfinite, mismatched or invalid inputs. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::violin(double position, const std::vector<double> & sample, double width = 0.80000000000000004, RGBA color = ...)`
- (⍙M ⍙E Z)←(611 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(629 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8441,7 +8782,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: For empty, nonfinite, mismatched or invalid inputs. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::bubbles(const std::vector<double> & x, const std::vector<double> & y, const std::vector<double> & radii, std::string label = "", RGBA color = ...)`
- (⍙M ⍙E Z)←(612 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(630 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8484,7 +8825,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: For empty, nonfinite, mismatched or invalid inputs. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::arrows(const std::vector<double> & x, const std::vector<double> & y, const std::vector<double> & dx, const std::vector<double> & dy, double head_fraction = 0.22, RGBA color = ..., double stroke_width = 2.0)`
- (⍙M ⍙E Z)←(613 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(631 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8526,7 +8867,7 @@ dm⍙load
 ⍝ - LENGTH ERROR `dm: length_error: …`: If the grid geometry is unrepresentable. (C++ `std::length_error`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::contour(const std::vector<double> & x, const std::vector<double> & y, const std::vector<std::vector<double>> & z, double level, RGBA color = ..., double stroke_width = 2.0)`
- (⍙M ⍙E Z)←(614 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(632 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8569,7 +8910,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If data or geometry is empty, mismatched, nonfinite or invalid. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::candlesticks(const std::vector<double> & x, const std::vector<double> & open, const std::vector<double> & high, const std::vector<double> & low, const std::vector<double> & close, double width = 0.59999999999999998, RGBA rising = ..., RGBA falling = ...)`
- (⍙M ⍙E Z)←(615 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(633 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8612,7 +8953,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If data or geometry is empty, mismatched, nonfinite or invalid. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::ohlc(const std::vector<double> & x, const std::vector<double> & open, const std::vector<double> & high, const std::vector<double> & low, const std::vector<double> & close, double width = 0.59999999999999998, RGBA rising = ..., RGBA falling = ...)`
- (⍙M ⍙E Z)←(616 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(634 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8648,7 +8989,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If data or geometry is empty, mismatched, nonfinite or invalid. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::dumbbell(const std::vector<double> & positions, const std::vector<double> & start, const std::vector<double> & end, RGBA first = ..., RGBA second = ...)`
- (⍙M ⍙E Z)←(617 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(635 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8682,7 +9023,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If data or geometry is empty, mismatched, nonfinite or invalid. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::dot_stack(std::vector<double> sample, RGBA color = ..., double marker_size = 4.0)`
- (⍙M ⍙E Z)←(618 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(636 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8720,7 +9061,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If data or geometry is empty, mismatched, nonfinite or invalid. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::population_pyramid(const std::vector<double> & positions, const std::vector<double> & left, const std::vector<double> & right, std::string left_label = "", std::string right_label = "", double bar_height = 0.80000000000000004)`
- (⍙M ⍙E Z)←(619 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(637 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8757,7 +9098,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On empty, mismatched, nonfinite or invalid input. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::frequency_polygon(const std::vector<double> & sample, std::size_t bins = 10, RGBA color = ...)`
- (⍙M ⍙E Z)←(620 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(638 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8793,7 +9134,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On empty, mismatched, nonfinite or invalid input. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::qqplot(std::vector<double> x, std::vector<double> y, RGBA color = ...)`
- (⍙M ⍙E Z)←(621 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(639 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8829,7 +9170,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On empty, mismatched, nonfinite or invalid input. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::bland_altman(const std::vector<double> & first, const std::vector<double> & second, RGBA color = ...)`
- (⍙M ⍙E Z)←(622 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(640 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8867,7 +9208,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On empty, mismatched, nonfinite or invalid input. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::autocorrelation(const std::vector<double> & sample, std::size_t max_lag, bool partial = false, RGBA color = ...)`
- (⍙M ⍙E Z)←(623 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(641 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8902,7 +9243,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On empty, mismatched, nonfinite or invalid input. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::forest(const std::vector<double> & positions, const std::vector<double> & estimate, const std::vector<double> & lower, const std::vector<double> & upper, RGBA color = ...)`
- (⍙M ⍙E Z)←(624 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(642 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8936,7 +9277,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On empty, mismatched, nonfinite or invalid input. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::pareto(const std::vector<double> & counts, const std::vector<std::string> & labels = {}, RGBA color = ...)`
- (⍙M ⍙E Z)←(625 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(643 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -8972,7 +9313,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On empty, mismatched, nonfinite or invalid input. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::stacked_area(const std::vector<double> & x, const std::vector<std::vector<double>> & values, const std::vector<RGBA> & colors = {})`
- (⍙M ⍙E Z)←(626 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(644 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9006,7 +9347,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On empty, mismatched, nonfinite or invalid input. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::parallel_coordinates(const std::vector<std::vector<double>> & rows, const std::vector<std::string> & labels = {}, RGBA color = ...)`
- (⍙M ⍙E Z)←(627 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(645 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9040,7 +9381,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On empty, mismatched, nonfinite or invalid input. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::ternary(const std::vector<std::vector<double>> & values, const std::vector<std::string> & labels = {}, RGBA color = ...)`
- (⍙M ⍙E Z)←(628 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(646 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9074,7 +9415,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On empty, mismatched, nonfinite or invalid input. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::wireframe(const std::vector<double> & x, const std::vector<double> & y, const std::vector<std::vector<double>> & z, RGBA color = ...)`
- (⍙M ⍙E Z)←(629 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(647 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9108,7 +9449,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On empty, mismatched, nonfinite or invalid input. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::treemap(const std::vector<double> & weights, const std::vector<std::string> & labels = {}, const std::vector<RGBA> & colors = {})`
- (⍙M ⍙E Z)←(630 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(648 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9142,7 +9483,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On empty, mismatched, nonfinite or invalid input. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::arc_diagram(const std::vector<double> & positions, const std::vector<std::size_t> & from, const std::vector<std::size_t> & to, RGBA color = ...)`
- (⍙M ⍙E Z)←(631 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(649 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9176,7 +9517,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On empty, mismatched, nonfinite or invalid input. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::choropleth(const std::vector<std::vector<double>> & x, const std::vector<std::vector<double>> & y, const std::vector<double> & values, std::vector<RGBA> palette = {})`
- (⍙M ⍙E Z)←(632 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(650 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9210,7 +9551,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On empty, mismatched, nonfinite or invalid input. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `RPlot & datamunge::graphics::RPlot::radar(const std::vector<double> & values, const std::vector<std::string> & labels = {}, RGBA color = ...)`
- (⍙M ⍙E Z)←(633 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(651 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9252,7 +9593,7 @@ dm⍙load
 ⍝ **Result:** RLayout handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RLayout::RLayout()`
- (⍙M ⍙E Z)←(¯2 2 659) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 677) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9264,7 +9605,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `datamunge::graphics::RLayout::title_band_px`
- (⍙M ⍙E Z)←(657 2) dm⍙native ⍬
+ (⍙M ⍙E Z)←(675 2) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9276,7 +9617,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `datamunge::graphics::RLayout::min_panel_px`
- (⍙M ⍙E Z)←(658 2) dm⍙native ⍬
+ (⍙M ⍙E Z)←(676 2) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9309,7 +9650,7 @@ dm⍙load
 ⍝ - C++: `RLayout datamunge::graphics::RLayout::create(std::size_t rows, std::size_t cols)`
 ⍝
 ⍝ **See also:** `dm∆add()`
- (⍙M ⍙E Z)←(635 1) dm⍙native B
+ (⍙M ⍙E Z)←(653 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9346,7 +9687,7 @@ dm⍙load
 ⍝ - C++: `RLayout & datamunge::graphics::RLayout::add(const Plot & panel)`
 ⍝
 ⍝ **See also:** `dm∆panel()`, `dm∆panel_count()`
- (⍙M ⍙E Z)←(636 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(654 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9374,7 +9715,7 @@ dm⍙load
 ⍝ - C++: `RLayout & datamunge::graphics::RLayout::size(std::size_t width, std::size_t height)`
 ⍝
 ⍝ **See also:** `dm∆title()`
- (⍙M ⍙E Z)←(637 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(655 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9414,7 +9755,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::graphics::RLayout::dpi() const`
 ⍝
 ⍝ **See also:** `dm∆Length)`, `dm∆Length)`, `dm∆save()`
- (⍙M ⍙E Z)←(638 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(656 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9440,7 +9781,7 @@ dm⍙load
 ⍝ - C++: `RLayout & datamunge::graphics::RLayout::title(std::string value)`
 ⍝
 ⍝ **See also:** `dm∆title_text()`
- (⍙M ⍙E Z)←(639 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(657 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9455,7 +9796,7 @@ dm⍙load
 ⍝ **Result:** integer: Row count (at least 1).
 ⍝
 ⍝ - C++: `std::size_t datamunge::graphics::RLayout::rows() const`
- (⍙M ⍙E Z)←(640 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(658 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9470,7 +9811,7 @@ dm⍙load
 ⍝ **Result:** integer: Column count (at least 1).
 ⍝
 ⍝ - C++: `std::size_t datamunge::graphics::RLayout::cols() const`
- (⍙M ⍙E Z)←(641 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(659 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9485,7 +9826,7 @@ dm⍙load
 ⍝ **Result:** integer: Width set by size() (default 960).
 ⍝
 ⍝ - C++: `std::size_t datamunge::graphics::RLayout::width() const`
- (⍙M ⍙E Z)←(642 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(660 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9500,7 +9841,7 @@ dm⍙load
 ⍝ **Result:** integer: Height set by size() (default 640).
 ⍝
 ⍝ - C++: `std::size_t datamunge::graphics::RLayout::height() const`
- (⍙M ⍙E Z)←(643 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(661 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9515,7 +9856,7 @@ dm⍙load
 ⍝ **Result:** integer: Panel count, at most rows() * cols().
 ⍝
 ⍝ - C++: `std::size_t datamunge::graphics::RLayout::panel_count() const`
- (⍙M ⍙E Z)←(644 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(662 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9530,7 +9871,7 @@ dm⍙load
 ⍝ **Result:** character vector: The title; empty (the default) when none is drawn.
 ⍝
 ⍝ - C++: `const std::string & datamunge::graphics::RLayout::title_text() const`
- (⍙M ⍙E Z)←(645 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(663 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9557,7 +9898,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: If `index` is not below panel_count(). (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `const Plot & datamunge::graphics::RLayout::panel(std::size_t index) const`
- (⍙M ⍙E Z)←(646 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(664 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9583,7 +9924,7 @@ dm⍙load
 ⍝ - C++: `std::string datamunge::graphics::RLayout::to_svg() const`
 ⍝
 ⍝ **See also:** `dm∆save()`
- (⍙M ⍙E Z)←(647 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(665 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9611,7 +9952,7 @@ dm⍙load
 ⍝ - C++: `void datamunge::graphics::RLayout::save(const std::string & path) const`
 ⍝
 ⍝ **See also:** `dm∆save_svg()`, `dm∆to_svg()`, `dm∆show()`
- (⍙M ⍙E ⍙Z)←(648 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(666 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9632,7 +9973,7 @@ dm⍙load
 ⍝ - C++: `void datamunge::graphics::RLayout::save_svg(const std::string & path) const`
 ⍝
 ⍝ **See also:** `dm∆save()`
- (⍙M ⍙E ⍙Z)←(649 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(667 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9652,7 +9993,7 @@ dm⍙load
 ⍝ - C++: `std::vector<std::uint8_t> datamunge::graphics::RLayout::to_png() const`
 ⍝
 ⍝ **See also:** `dm∆save_png()`, `dm∆to_svg()`
- (⍙M ⍙E Z)←(650 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(668 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9672,7 +10013,7 @@ dm⍙load
 ⍝ - C++: `std::vector<std::uint8_t> datamunge::graphics::RLayout::to_pdf() const`
 ⍝
 ⍝ **See also:** `dm∆save_pdf()`, `dm∆to_png()`
- (⍙M ⍙E Z)←(651 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(669 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9691,7 +10032,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: If the file cannot be written or a panel cannot be rendered. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `void datamunge::graphics::RLayout::save_png(const std::string & path) const`
- (⍙M ⍙E ⍙Z)←(652 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(670 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9710,7 +10051,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: If the file cannot be written or a panel cannot be rendered. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `void datamunge::graphics::RLayout::save_pdf(const std::string & path) const`
- (⍙M ⍙E ⍙Z)←(653 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(671 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9742,7 +10083,7 @@ dm⍙load
 ⍝ - C++: `RLayout & datamunge::graphics::RLayout::fit_panels()`
 ⍝
 ⍝ **See also:** `dm∆size()`
- (⍙M ⍙E Z)←(654 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(672 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9777,7 +10118,7 @@ dm⍙load
 ⍝ - C++: `void datamunge::graphics::RLayout::show(const std::string & title_hint = "") const`
 ⍝
 ⍝ **See also:** `dm∆save()`, `dm∆show()`
- (⍙M ⍙E ⍙Z)←(655 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(673 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9801,7 +10142,7 @@ dm⍙load
 ⍝ - C++: `void datamunge::graphics::RLayout::view(const std::string & title_hint = "") const`
 ⍝
 ⍝ **See also:** `dm∆show()`
- (⍙M ⍙E ⍙Z)←(656 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(674 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9820,7 +10161,7 @@ dm⍙load
 ⍝ **Result:** GibbsOptions handle
 ⍝
 ⍝ - C++: `datamunge::bayes::GibbsOptions::GibbsOptions()`
- (⍙M ⍙E Z)←(¯2 2 670) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 688) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9832,7 +10173,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::bayes::GibbsOptions::num_samples`
- (⍙M ⍙E Z)←(660 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(678 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9845,7 +10186,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::bayes::GibbsOptions::num_samples`
- (⍙M ⍙E ⍙Z)←(661 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(679 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9857,7 +10198,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::bayes::GibbsOptions::num_warmup`
- (⍙M ⍙E Z)←(662 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(680 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9870,7 +10211,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::bayes::GibbsOptions::num_warmup`
- (⍙M ⍙E ⍙Z)←(663 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(681 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9882,7 +10223,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::bayes::GibbsOptions::initial_step_sizes`
- (⍙M ⍙E Z)←(664 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(682 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9895,7 +10236,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::bayes::GibbsOptions::initial_step_sizes`
- (⍙M ⍙E ⍙Z)←(665 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(683 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9907,7 +10248,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::bayes::GibbsOptions::target_accept_rate`
- (⍙M ⍙E Z)←(666 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(684 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9920,7 +10261,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::bayes::GibbsOptions::target_accept_rate`
- (⍙M ⍙E ⍙Z)←(667 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(685 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9932,7 +10273,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::bayes::GibbsOptions::seed`
- (⍙M ⍙E Z)←(668 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(686 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9945,7 +10286,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::bayes::GibbsOptions::seed`
- (⍙M ⍙E ⍙Z)←(669 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(687 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9964,7 +10305,7 @@ dm⍙load
 ⍝ **Result:** GibbsResult handle
 ⍝
 ⍝ - C++: `datamunge::bayes::GibbsResult::GibbsResult()`
- (⍙M ⍙E Z)←(¯2 2 677) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 695) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9976,7 +10317,7 @@ dm⍙load
 ⍝ **Result:** numeric matrix (one row per element)
 ⍝
 ⍝ - C++: `std::vector<std::vector<double>> datamunge::bayes::GibbsResult::samples`
- (⍙M ⍙E Z)←(671 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(689 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -9989,7 +10330,7 @@ dm⍙load
 ⍝ - `value` numeric matrix (one row per element)
 ⍝
 ⍝ - C++: `std::vector<std::vector<double>> datamunge::bayes::GibbsResult::samples`
- (⍙M ⍙E ⍙Z)←(672 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(690 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10001,7 +10342,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::bayes::GibbsResult::accept_rates`
- (⍙M ⍙E Z)←(673 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(691 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10014,7 +10355,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::bayes::GibbsResult::accept_rates`
- (⍙M ⍙E ⍙Z)←(674 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(692 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10026,7 +10367,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::bayes::GibbsResult::final_step_sizes`
- (⍙M ⍙E Z)←(675 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(693 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10039,7 +10380,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::bayes::GibbsResult::final_step_sizes`
- (⍙M ⍙E ⍙Z)←(676 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(694 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10065,7 +10406,7 @@ dm⍙load
 ⍝ **Result:** GibbsSampler handle
 ⍝
 ⍝ - C++: `datamunge::bayes::GibbsSampler::GibbsSampler(GibbsOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 680) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 698) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10085,7 +10426,7 @@ dm⍙load
 ⍝ **Result:** GibbsResult handle: Draws, per-coordinate acceptance rates and step sizes.
 ⍝
 ⍝ - C++: `GibbsResult datamunge::bayes::GibbsSampler::sample(optim::ArbitraryFunction & log_posterior, const std::vector<double> & initial_params) const`
- (⍙M ⍙E Z)←(678 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(696 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10100,7 +10441,7 @@ dm⍙load
 ⍝ **Result:** GibbsOptions handle: The stored options.
 ⍝
 ⍝ - C++: `const GibbsOptions & datamunge::bayes::GibbsSampler::options() const`
- (⍙M ⍙E Z)←(679 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(697 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10119,7 +10460,7 @@ dm⍙load
 ⍝ **Result:** HMCOptions handle
 ⍝
 ⍝ - C++: `datamunge::bayes::HMCOptions::HMCOptions()`
- (⍙M ⍙E Z)←(¯2 2 693) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 711) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10131,7 +10472,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::bayes::HMCOptions::num_samples`
- (⍙M ⍙E Z)←(681 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(699 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10144,7 +10485,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::bayes::HMCOptions::num_samples`
- (⍙M ⍙E ⍙Z)←(682 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(700 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10156,7 +10497,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::bayes::HMCOptions::num_warmup`
- (⍙M ⍙E Z)←(683 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(701 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10169,7 +10510,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::bayes::HMCOptions::num_warmup`
- (⍙M ⍙E ⍙Z)←(684 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(702 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10181,7 +10522,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::bayes::HMCOptions::num_leapfrog_steps`
- (⍙M ⍙E Z)←(685 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(703 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10194,7 +10535,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::bayes::HMCOptions::num_leapfrog_steps`
- (⍙M ⍙E ⍙Z)←(686 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(704 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10206,7 +10547,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::bayes::HMCOptions::initial_step_size`
- (⍙M ⍙E Z)←(687 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(705 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10219,7 +10560,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::bayes::HMCOptions::initial_step_size`
- (⍙M ⍙E ⍙Z)←(688 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(706 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10231,7 +10572,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::bayes::HMCOptions::target_accept_rate`
- (⍙M ⍙E Z)←(689 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(707 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10244,7 +10585,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::bayes::HMCOptions::target_accept_rate`
- (⍙M ⍙E ⍙Z)←(690 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(708 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10256,7 +10597,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::bayes::HMCOptions::seed`
- (⍙M ⍙E Z)←(691 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(709 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10269,7 +10610,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::bayes::HMCOptions::seed`
- (⍙M ⍙E ⍙Z)←(692 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(710 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10288,7 +10629,7 @@ dm⍙load
 ⍝ **Result:** HMCResult handle
 ⍝
 ⍝ - C++: `datamunge::bayes::HMCResult::HMCResult()`
- (⍙M ⍙E Z)←(¯2 2 700) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 718) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10300,7 +10641,7 @@ dm⍙load
 ⍝ **Result:** numeric matrix (one row per element)
 ⍝
 ⍝ - C++: `std::vector<std::vector<double>> datamunge::bayes::HMCResult::samples`
- (⍙M ⍙E Z)←(694 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(712 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10313,7 +10654,7 @@ dm⍙load
 ⍝ - `value` numeric matrix (one row per element)
 ⍝
 ⍝ - C++: `std::vector<std::vector<double>> datamunge::bayes::HMCResult::samples`
- (⍙M ⍙E ⍙Z)←(695 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(713 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10325,7 +10666,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::bayes::HMCResult::accept_rate`
- (⍙M ⍙E Z)←(696 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(714 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10338,7 +10679,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::bayes::HMCResult::accept_rate`
- (⍙M ⍙E ⍙Z)←(697 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(715 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10350,7 +10691,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::bayes::HMCResult::final_step_size`
- (⍙M ⍙E Z)←(698 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(716 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10363,7 +10704,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::bayes::HMCResult::final_step_size`
- (⍙M ⍙E ⍙Z)←(699 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(717 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10389,7 +10730,7 @@ dm⍙load
 ⍝ **Result:** HMC handle
 ⍝
 ⍝ - C++: `datamunge::bayes::HMC::HMC(HMCOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 703) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 721) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10409,7 +10750,7 @@ dm⍙load
 ⍝ **Result:** HMCResult handle: Draws, acceptance rate and final step size.
 ⍝
 ⍝ - C++: `HMCResult datamunge::bayes::HMC::sample(optim::DifferentiableFunction & log_posterior, const std::vector<double> & initial_params) const`
- (⍙M ⍙E Z)←(701 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(719 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10424,7 +10765,7 @@ dm⍙load
 ⍝ **Result:** HMCOptions handle: The stored options.
 ⍝
 ⍝ - C++: `const HMCOptions & datamunge::bayes::HMC::options() const`
- (⍙M ⍙E Z)←(702 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(720 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10443,7 +10784,7 @@ dm⍙load
 ⍝ **Result:** HMCProposal handle
 ⍝
 ⍝ - C++: `datamunge::bayes::HMCProposal::HMCProposal()`
- (⍙M ⍙E Z)←(¯2 2 710) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 728) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10455,7 +10796,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::bayes::HMCProposal::position`
- (⍙M ⍙E Z)←(704 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(722 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10468,7 +10809,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::bayes::HMCProposal::position`
- (⍙M ⍙E ⍙Z)←(705 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(723 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10480,7 +10821,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::bayes::HMCProposal::momentum`
- (⍙M ⍙E Z)←(706 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(724 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10493,7 +10834,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::bayes::HMCProposal::momentum`
- (⍙M ⍙E ⍙Z)←(707 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(725 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10505,7 +10846,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::bayes::HMCProposal::energy_change`
- (⍙M ⍙E Z)←(708 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(726 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10518,7 +10859,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::bayes::HMCProposal::energy_change`
- (⍙M ⍙E ⍙Z)←(709 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(727 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10537,7 +10878,7 @@ dm⍙load
 ⍝ **Result:** ImportanceSamplingOptions handle
 ⍝
 ⍝ - C++: `datamunge::bayes::ImportanceSamplingOptions::ImportanceSamplingOptions()`
- (⍙M ⍙E Z)←(¯2 2 715) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 733) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10549,7 +10890,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::bayes::ImportanceSamplingOptions::num_samples`
- (⍙M ⍙E Z)←(711 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(729 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10562,7 +10903,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::bayes::ImportanceSamplingOptions::num_samples`
- (⍙M ⍙E ⍙Z)←(712 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(730 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10574,7 +10915,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::bayes::ImportanceSamplingOptions::seed`
- (⍙M ⍙E Z)←(713 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(731 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10587,7 +10928,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::bayes::ImportanceSamplingOptions::seed`
- (⍙M ⍙E ⍙Z)←(714 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(732 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10606,7 +10947,7 @@ dm⍙load
 ⍝ **Result:** ImportanceSamplingResult handle
 ⍝
 ⍝ - C++: `datamunge::bayes::ImportanceSamplingResult::ImportanceSamplingResult()`
- (⍙M ⍙E Z)←(¯2 2 724) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 742) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10618,7 +10959,7 @@ dm⍙load
 ⍝ **Result:** numeric matrix (one row per element)
 ⍝
 ⍝ - C++: `std::vector<std::vector<double>> datamunge::bayes::ImportanceSamplingResult::samples`
- (⍙M ⍙E Z)←(716 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(734 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10631,7 +10972,7 @@ dm⍙load
 ⍝ - `value` numeric matrix (one row per element)
 ⍝
 ⍝ - C++: `std::vector<std::vector<double>> datamunge::bayes::ImportanceSamplingResult::samples`
- (⍙M ⍙E ⍙Z)←(717 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(735 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10643,7 +10984,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::bayes::ImportanceSamplingResult::normalized_weights`
- (⍙M ⍙E Z)←(718 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(736 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10656,7 +10997,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::bayes::ImportanceSamplingResult::normalized_weights`
- (⍙M ⍙E ⍙Z)←(719 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(737 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10668,7 +11009,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::bayes::ImportanceSamplingResult::effective_sample_size`
- (⍙M ⍙E Z)←(720 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(738 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10681,7 +11022,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::bayes::ImportanceSamplingResult::effective_sample_size`
- (⍙M ⍙E ⍙Z)←(721 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(739 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10693,7 +11034,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::bayes::ImportanceSamplingResult::log_evidence`
- (⍙M ⍙E Z)←(722 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(740 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10706,7 +11047,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::bayes::ImportanceSamplingResult::log_evidence`
- (⍙M ⍙E ⍙Z)←(723 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(741 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10732,7 +11073,7 @@ dm⍙load
 ⍝ **Result:** ImportanceSampling handle
 ⍝
 ⍝ - C++: `datamunge::bayes::ImportanceSampling::ImportanceSampling(ImportanceSamplingOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 727) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 745) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10753,7 +11094,7 @@ dm⍙load
 ⍝ **Result:** ImportanceSamplingResult handle
 ⍝
 ⍝ - C++: `ImportanceSamplingResult datamunge::bayes::ImportanceSampling::sample(optim::ArbitraryFunction & log_target, const std::vector<double> & proposal_mean, const std::vector<std::vector<double>> & proposal_covariance) const`
- (⍙M ⍙E Z)←(725 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(743 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10768,7 +11109,7 @@ dm⍙load
 ⍝ **Result:** ImportanceSamplingOptions handle: The stored options.
 ⍝
 ⍝ - C++: `const ImportanceSamplingOptions & datamunge::bayes::ImportanceSampling::options() const`
- (⍙M ⍙E Z)←(726 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(744 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10787,7 +11128,7 @@ dm⍙load
 ⍝ **Result:** MAPOptions handle
 ⍝
 ⍝ - C++: `datamunge::bayes::MAPOptions::MAPOptions()`
- (⍙M ⍙E Z)←(¯2 2 734) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 752) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10799,7 +11140,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::bayes::MAPOptions::max_iterations`
- (⍙M ⍙E Z)←(728 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(746 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10812,7 +11153,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::bayes::MAPOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(729 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(747 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10824,7 +11165,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::bayes::MAPOptions::tolerance`
- (⍙M ⍙E Z)←(730 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(748 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10837,7 +11178,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::bayes::MAPOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(731 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(749 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10849,7 +11190,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::bayes::MAPOptions::history_size`
- (⍙M ⍙E Z)←(732 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(750 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10862,7 +11203,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::bayes::MAPOptions::history_size`
- (⍙M ⍙E ⍙Z)←(733 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(751 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10886,7 +11227,7 @@ dm⍙load
 ⍝ **Result:** MAP handle
 ⍝
 ⍝ - C++: `datamunge::bayes::MAP::MAP(MAPOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 737) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 755) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10906,7 +11247,7 @@ dm⍙load
 ⍝ **Result:** the result, then the updated arguments (one value alone, several as a vector)
 ⍝
 ⍝ - C++: `double datamunge::bayes::MAP::optimize(optim::DifferentiableFunction & log_posterior, std::vector<double> & coordinates) const`
- (⍙M ⍙E Z)←(735 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(753 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10921,7 +11262,7 @@ dm⍙load
 ⍝ **Result:** MAPOptions handle: The stored options.
 ⍝
 ⍝ - C++: `const MAPOptions & datamunge::bayes::MAP::options() const`
- (⍙M ⍙E Z)←(736 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(754 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10940,7 +11281,7 @@ dm⍙load
 ⍝ **Result:** RWMOptions handle
 ⍝
 ⍝ - C++: `datamunge::bayes::RWMOptions::RWMOptions()`
- (⍙M ⍙E Z)←(¯2 2 750) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 768) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10952,7 +11293,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::bayes::RWMOptions::num_samples`
- (⍙M ⍙E Z)←(738 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(756 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10965,7 +11306,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::bayes::RWMOptions::num_samples`
- (⍙M ⍙E ⍙Z)←(739 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(757 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10977,7 +11318,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::bayes::RWMOptions::num_warmup`
- (⍙M ⍙E Z)←(740 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(758 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -10990,7 +11331,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::bayes::RWMOptions::num_warmup`
- (⍙M ⍙E ⍙Z)←(741 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(759 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11002,7 +11343,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::bayes::RWMOptions::initial_step_size`
- (⍙M ⍙E Z)←(742 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(760 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11015,7 +11356,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::bayes::RWMOptions::initial_step_size`
- (⍙M ⍙E ⍙Z)←(743 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(761 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11027,7 +11368,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::bayes::RWMOptions::target_accept_rate`
- (⍙M ⍙E Z)←(744 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(762 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11040,7 +11381,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::bayes::RWMOptions::target_accept_rate`
- (⍙M ⍙E ⍙Z)←(745 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(763 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11052,7 +11393,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::bayes::RWMOptions::seed`
- (⍙M ⍙E Z)←(746 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(764 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11065,7 +11406,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::bayes::RWMOptions::seed`
- (⍙M ⍙E ⍙Z)←(747 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(765 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11082,7 +11423,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::bayes::RWMOptions::adapt_covariance`
- (⍙M ⍙E Z)←(748 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(766 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11095,7 +11436,7 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::bayes::RWMOptions::adapt_covariance`
- (⍙M ⍙E ⍙Z)←(749 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(767 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11114,7 +11455,7 @@ dm⍙load
 ⍝ **Result:** RWMResult handle
 ⍝
 ⍝ - C++: `datamunge::bayes::RWMResult::RWMResult()`
- (⍙M ⍙E Z)←(¯2 2 759) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 777) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11126,7 +11467,7 @@ dm⍙load
 ⍝ **Result:** numeric matrix (one row per element)
 ⍝
 ⍝ - C++: `std::vector<std::vector<double>> datamunge::bayes::RWMResult::samples`
- (⍙M ⍙E Z)←(751 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(769 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11139,7 +11480,7 @@ dm⍙load
 ⍝ - `value` numeric matrix (one row per element)
 ⍝
 ⍝ - C++: `std::vector<std::vector<double>> datamunge::bayes::RWMResult::samples`
- (⍙M ⍙E ⍙Z)←(752 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(770 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11151,7 +11492,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::bayes::RWMResult::accept_rate`
- (⍙M ⍙E Z)←(753 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(771 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11164,7 +11505,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::bayes::RWMResult::accept_rate`
- (⍙M ⍙E ⍙Z)←(754 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(772 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11176,7 +11517,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::bayes::RWMResult::final_step_size`
- (⍙M ⍙E Z)←(755 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(773 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11189,7 +11530,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::bayes::RWMResult::final_step_size`
- (⍙M ⍙E ⍙Z)←(756 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(774 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11204,7 +11545,7 @@ dm⍙load
 ⍝ **Result:** numeric matrix (one row per element)
 ⍝
 ⍝ - C++: `std::vector<std::vector<double>> datamunge::bayes::RWMResult::proposal_covariance`
- (⍙M ⍙E Z)←(757 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(775 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11217,7 +11558,7 @@ dm⍙load
 ⍝ - `value` numeric matrix (one row per element)
 ⍝
 ⍝ - C++: `std::vector<std::vector<double>> datamunge::bayes::RWMResult::proposal_covariance`
- (⍙M ⍙E ⍙Z)←(758 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(776 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11243,7 +11584,7 @@ dm⍙load
 ⍝ **Result:** RandomWalkMetropolis handle
 ⍝
 ⍝ - C++: `datamunge::bayes::RandomWalkMetropolis::RandomWalkMetropolis(RWMOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 762) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 780) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11263,7 +11604,7 @@ dm⍙load
 ⍝ **Result:** RWMResult handle: Draws, acceptance rate, final step size and learned covariance.
 ⍝
 ⍝ - C++: `RWMResult datamunge::bayes::RandomWalkMetropolis::sample(optim::ArbitraryFunction & log_posterior, const std::vector<double> & initial_params) const`
- (⍙M ⍙E Z)←(760 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(778 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11278,7 +11619,7 @@ dm⍙load
 ⍝ **Result:** RWMOptions handle: The stored options.
 ⍝
 ⍝ - C++: `const RWMOptions & datamunge::bayes::RandomWalkMetropolis::options() const`
- (⍙M ⍙E Z)←(761 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(779 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11297,7 +11638,7 @@ dm⍙load
 ⍝ **Result:** Pixel handle
 ⍝
 ⍝ - C++: `datamunge::image::Pixel::Pixel()`
- (⍙M ⍙E Z)←(¯2 2 771) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 789) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11309,7 +11650,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint8_t datamunge::image::Pixel::r`
- (⍙M ⍙E Z)←(763 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(781 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11322,7 +11663,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint8_t datamunge::image::Pixel::r`
- (⍙M ⍙E ⍙Z)←(764 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(782 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11334,7 +11675,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint8_t datamunge::image::Pixel::g`
- (⍙M ⍙E Z)←(765 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(783 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11347,7 +11688,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint8_t datamunge::image::Pixel::g`
- (⍙M ⍙E ⍙Z)←(766 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(784 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11359,7 +11700,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint8_t datamunge::image::Pixel::b`
- (⍙M ⍙E Z)←(767 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(785 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11372,7 +11713,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint8_t datamunge::image::Pixel::b`
- (⍙M ⍙E ⍙Z)←(768 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(786 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11384,7 +11725,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint8_t datamunge::image::Pixel::a`
- (⍙M ⍙E Z)←(769 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(787 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11397,7 +11738,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint8_t datamunge::image::Pixel::a`
- (⍙M ⍙E ⍙Z)←(770 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(788 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11422,7 +11763,7 @@ dm⍙load
 ⍝ - C++: `datamunge::image::Image::Image()`
 ⍝ - C++: `datamunge::image::Image::Image(int width, int height, ImageMode mode = RGB)`
 ⍝ - C++: `datamunge::image::Image::Image(int width, int height, ImageMode mode, const Pixel & fill_color)`
- (⍙M ⍙E Z)←(¯2 1 781) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 799) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11437,7 +11778,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::image::Image::width() const`
- (⍙M ⍙E Z)←(772 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(790 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11452,7 +11793,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::image::Image::height() const`
- (⍙M ⍙E Z)←(773 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(791 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11467,7 +11808,7 @@ dm⍙load
 ⍝ **Result:** integer (dm∆ImageMode∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `ImageMode datamunge::image::Image::mode() const`
- (⍙M ⍙E Z)←(774 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(792 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11482,7 +11823,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::image::Image::channels() const`
- (⍙M ⍙E Z)←(775 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(793 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11499,7 +11840,7 @@ dm⍙load
 ⍝ Overloads are chosen at run time from the arguments:
 ⍝ - C++: `const std::vector<std::uint8_t> & datamunge::image::Image::data() const`
 ⍝ - C++: `std::vector<std::uint8_t> & datamunge::image::Image::data()`
- (⍙M ⍙E Z)←(776 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(794 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11519,7 +11860,7 @@ dm⍙load
 ⍝ **Result:** Pixel handle
 ⍝
 ⍝ - C++: `Pixel datamunge::image::Image::get_pixel(int x, int y) const`
- (⍙M ⍙E Z)←(777 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(795 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11538,7 +11879,7 @@ dm⍙load
 ⍝ - `p` Pixel handle
 ⍝
 ⍝ - C++: `void datamunge::image::Image::set_pixel(int x, int y, const Pixel & p)`
- (⍙M ⍙E ⍙Z)←(778 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(796 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11554,7 +11895,7 @@ dm⍙load
 ⍝ - `p` Pixel handle
 ⍝
 ⍝ - C++: `void datamunge::image::Image::fill(const Pixel & p)`
- (⍙M ⍙E ⍙Z)←(779 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(797 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11572,7 +11913,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::image::Image::channel_count(ImageMode mode)`
- (⍙M ⍙E Z)←(780 0) dm⍙native B
+ (⍙M ⍙E Z)←(798 0) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11591,7 +11932,7 @@ dm⍙load
 ⍝ **Result:** HSV handle
 ⍝
 ⍝ - C++: `datamunge::image::HSV::HSV()`
- (⍙M ⍙E Z)←(¯2 2 788) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 806) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11603,7 +11944,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::image::HSV::h`
- (⍙M ⍙E Z)←(782 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(800 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11616,7 +11957,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::image::HSV::h`
- (⍙M ⍙E ⍙Z)←(783 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(801 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11628,7 +11969,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::image::HSV::s`
- (⍙M ⍙E Z)←(784 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(802 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11641,7 +11982,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::image::HSV::s`
- (⍙M ⍙E ⍙Z)←(785 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(803 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11653,7 +11994,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::image::HSV::v`
- (⍙M ⍙E Z)←(786 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(804 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11666,7 +12007,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::image::HSV::v`
- (⍙M ⍙E ⍙Z)←(787 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(805 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11685,7 +12026,7 @@ dm⍙load
 ⍝ **Result:** KeyPoint handle
 ⍝
 ⍝ - C++: `datamunge::cv::KeyPoint::KeyPoint()`
- (⍙M ⍙E Z)←(¯2 2 797) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 815) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11697,7 +12038,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::cv::KeyPoint::x`
- (⍙M ⍙E Z)←(789 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(807 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11710,7 +12051,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `int datamunge::cv::KeyPoint::x`
- (⍙M ⍙E ⍙Z)←(790 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(808 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11722,7 +12063,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::cv::KeyPoint::y`
- (⍙M ⍙E Z)←(791 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(809 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11735,7 +12076,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `int datamunge::cv::KeyPoint::y`
- (⍙M ⍙E ⍙Z)←(792 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(810 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11747,7 +12088,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::cv::KeyPoint::scale`
- (⍙M ⍙E Z)←(793 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(811 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11760,7 +12101,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::cv::KeyPoint::scale`
- (⍙M ⍙E ⍙Z)←(794 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(812 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11772,7 +12113,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::cv::KeyPoint::response`
- (⍙M ⍙E Z)←(795 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(813 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11785,7 +12126,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::cv::KeyPoint::response`
- (⍙M ⍙E ⍙Z)←(796 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(814 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11804,7 +12145,7 @@ dm⍙load
 ⍝ **Result:** Corner handle
 ⍝
 ⍝ - C++: `datamunge::cv::Corner::Corner()`
- (⍙M ⍙E Z)←(¯2 2 804) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 822) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11816,7 +12157,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::cv::Corner::x`
- (⍙M ⍙E Z)←(798 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(816 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11829,7 +12170,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `int datamunge::cv::Corner::x`
- (⍙M ⍙E ⍙Z)←(799 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(817 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11841,7 +12182,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::cv::Corner::y`
- (⍙M ⍙E Z)←(800 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(818 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11854,7 +12195,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `int datamunge::cv::Corner::y`
- (⍙M ⍙E ⍙Z)←(801 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(819 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11866,7 +12207,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::cv::Corner::response`
- (⍙M ⍙E Z)←(802 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(820 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11879,7 +12220,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::cv::Corner::response`
- (⍙M ⍙E ⍙Z)←(803 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(821 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11898,7 +12239,7 @@ dm⍙load
 ⍝ **Result:** StructureTensorField handle
 ⍝
 ⍝ - C++: `datamunge::cv::detail::StructureTensorField::StructureTensorField()`
- (⍙M ⍙E Z)←(¯2 2 811) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 829) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11910,7 +12251,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::cv::detail::StructureTensorField::sxx`
- (⍙M ⍙E Z)←(805 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(823 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11923,7 +12264,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::cv::detail::StructureTensorField::sxx`
- (⍙M ⍙E ⍙Z)←(806 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(824 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11935,7 +12276,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::cv::detail::StructureTensorField::syy`
- (⍙M ⍙E Z)←(807 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(825 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11948,7 +12289,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::cv::detail::StructureTensorField::syy`
- (⍙M ⍙E ⍙Z)←(808 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(826 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11960,7 +12301,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::cv::detail::StructureTensorField::sxy`
- (⍙M ⍙E Z)←(809 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(827 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11973,7 +12314,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::cv::detail::StructureTensorField::sxy`
- (⍙M ⍙E ⍙Z)←(810 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(828 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -11992,7 +12333,7 @@ dm⍙load
 ⍝ **Result:** HoughLine handle
 ⍝
 ⍝ - C++: `datamunge::cv::HoughLine::HoughLine()`
- (⍙M ⍙E Z)←(¯2 2 818) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 836) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12004,7 +12345,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::cv::HoughLine::rho`
- (⍙M ⍙E Z)←(812 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(830 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12017,7 +12358,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::cv::HoughLine::rho`
- (⍙M ⍙E ⍙Z)←(813 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(831 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12029,7 +12370,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::cv::HoughLine::theta`
- (⍙M ⍙E Z)←(814 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(832 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12042,7 +12383,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::cv::HoughLine::theta`
- (⍙M ⍙E ⍙Z)←(815 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(833 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12054,7 +12395,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::cv::HoughLine::votes`
- (⍙M ⍙E Z)←(816 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(834 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12067,7 +12408,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `int datamunge::cv::HoughLine::votes`
- (⍙M ⍙E ⍙Z)←(817 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(835 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12086,7 +12427,7 @@ dm⍙load
 ⍝ **Result:** HoughCircle handle
 ⍝
 ⍝ - C++: `datamunge::cv::HoughCircle::HoughCircle()`
- (⍙M ⍙E Z)←(¯2 2 827) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 845) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12098,7 +12439,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::cv::HoughCircle::cx`
- (⍙M ⍙E Z)←(819 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(837 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12111,7 +12452,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `int datamunge::cv::HoughCircle::cx`
- (⍙M ⍙E ⍙Z)←(820 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(838 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12123,7 +12464,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::cv::HoughCircle::cy`
- (⍙M ⍙E Z)←(821 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(839 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12136,7 +12477,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `int datamunge::cv::HoughCircle::cy`
- (⍙M ⍙E ⍙Z)←(822 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(840 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12148,7 +12489,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::cv::HoughCircle::radius`
- (⍙M ⍙E Z)←(823 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(841 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12161,7 +12502,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `int datamunge::cv::HoughCircle::radius`
- (⍙M ⍙E ⍙Z)←(824 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(842 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12173,7 +12514,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::cv::HoughCircle::votes`
- (⍙M ⍙E Z)←(825 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(843 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12186,7 +12527,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `int datamunge::cv::HoughCircle::votes`
- (⍙M ⍙E ⍙Z)←(826 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(844 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12205,7 +12546,7 @@ dm⍙load
 ⍝ **Result:** FlowVector handle
 ⍝
 ⍝ - C++: `datamunge::cv::FlowVector::FlowVector()`
- (⍙M ⍙E Z)←(¯2 2 834) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 852) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12217,7 +12558,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::cv::FlowVector::dx`
- (⍙M ⍙E Z)←(828 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(846 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12230,7 +12571,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::cv::FlowVector::dx`
- (⍙M ⍙E ⍙Z)←(829 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(847 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12242,7 +12583,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::cv::FlowVector::dy`
- (⍙M ⍙E Z)←(830 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(848 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12255,7 +12596,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::cv::FlowVector::dy`
- (⍙M ⍙E ⍙Z)←(831 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(849 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12267,7 +12608,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::cv::FlowVector::valid`
- (⍙M ⍙E Z)←(832 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(850 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12280,7 +12621,7 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::cv::FlowVector::valid`
- (⍙M ⍙E ⍙Z)←(833 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(851 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12299,7 +12640,7 @@ dm⍙load
 ⍝ **Result:** LabelMap handle
 ⍝
 ⍝ - C++: `datamunge::cv::LabelMap::LabelMap()`
- (⍙M ⍙E Z)←(¯2 2 843) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 861) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12311,7 +12652,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::cv::LabelMap::labels`
- (⍙M ⍙E Z)←(835 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(853 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12324,7 +12665,7 @@ dm⍙load
 ⍝ - `value` integer vector
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::cv::LabelMap::labels`
- (⍙M ⍙E ⍙Z)←(836 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(854 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12336,7 +12677,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::cv::LabelMap::width`
- (⍙M ⍙E Z)←(837 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(855 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12349,7 +12690,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `int datamunge::cv::LabelMap::width`
- (⍙M ⍙E ⍙Z)←(838 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(856 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12361,7 +12702,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::cv::LabelMap::height`
- (⍙M ⍙E Z)←(839 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(857 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12374,7 +12715,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `int datamunge::cv::LabelMap::height`
- (⍙M ⍙E ⍙Z)←(840 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(858 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12386,7 +12727,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::cv::LabelMap::count`
- (⍙M ⍙E Z)←(841 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(859 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12399,7 +12740,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `int datamunge::cv::LabelMap::count`
- (⍙M ⍙E ⍙Z)←(842 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(860 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12423,7 +12764,7 @@ dm⍙load
 ⍝ **Result:** ImageBatch handle
 ⍝
 ⍝ - C++: `datamunge::datasets::ImageBatch::ImageBatch()`
- (⍙M ⍙E Z)←(¯2 2 855) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 873) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12435,7 +12776,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::datasets::ImageBatch::pixels`
- (⍙M ⍙E Z)←(847 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(865 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12448,7 +12789,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::datasets::ImageBatch::pixels`
- (⍙M ⍙E ⍙Z)←(848 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(866 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12460,7 +12801,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::datasets::ImageBatch::labels`
- (⍙M ⍙E Z)←(849 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(867 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12473,7 +12814,7 @@ dm⍙load
 ⍝ - `value` integer vector
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::datasets::ImageBatch::labels`
- (⍙M ⍙E ⍙Z)←(850 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(868 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12485,7 +12826,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::datasets::ImageBatch::indices`
- (⍙M ⍙E Z)←(851 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(869 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12498,7 +12839,7 @@ dm⍙load
 ⍝ - `value` integer vector
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::datasets::ImageBatch::indices`
- (⍙M ⍙E ⍙Z)←(852 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(870 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12510,7 +12851,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::datasets::ImageBatch::shape`
- (⍙M ⍙E Z)←(853 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(871 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12523,7 +12864,7 @@ dm⍙load
 ⍝ - `value` integer vector
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::datasets::ImageBatch::shape`
- (⍙M ⍙E ⍙Z)←(854 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(872 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12538,7 +12879,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::datasets::ImageBatch::size() const`
- (⍙M ⍙E Z)←(844 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(862 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12553,7 +12894,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::datasets::ImageBatch::features() const`
- (⍙M ⍙E Z)←(845 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(863 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12574,7 +12915,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: if `i` is not in [0, size()). (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::datasets::ImageBatch::image(int i) const`
- (⍙M ⍙E Z)←(846 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(864 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12626,7 +12967,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: if the files are missing and cannot be downloaded, or are not valid files of that dataset. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `datamunge::datasets::ImageLoader::ImageLoader(const std::string & dataset, const std::string & split = "train", const std::string & directory = "")`
- (⍙M ⍙E Z)←(¯2 1 890) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 908) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12647,7 +12988,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: if `size` is not positive. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `ImageLoader & datamunge::datasets::ImageLoader::set_batch_size(int size)`
- (⍙M ⍙E Z)←(856 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(874 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12665,7 +13006,7 @@ dm⍙load
 ⍝ **Result:** ImageLoader handle
 ⍝
 ⍝ - C++: `ImageLoader & datamunge::datasets::ImageLoader::set_shuffle(bool shuffle)`
- (⍙M ⍙E Z)←(857 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(875 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12683,7 +13024,7 @@ dm⍙load
 ⍝ **Result:** ImageLoader handle
 ⍝
 ⍝ - C++: `ImageLoader & datamunge::datasets::ImageLoader::set_seed(int seed)`
- (⍙M ⍙E Z)←(858 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(876 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12701,7 +13042,7 @@ dm⍙load
 ⍝ **Result:** ImageLoader handle
 ⍝
 ⍝ - C++: `ImageLoader & datamunge::datasets::ImageLoader::set_drop_last(bool drop_last)`
- (⍙M ⍙E Z)←(859 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(877 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12719,7 +13060,7 @@ dm⍙load
 ⍝ **Result:** ImageLoader handle
 ⍝
 ⍝ - C++: `ImageLoader & datamunge::datasets::ImageLoader::set_normalize(bool normalize)`
- (⍙M ⍙E Z)←(860 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(878 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12740,7 +13081,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: for any other value. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `ImageLoader & datamunge::datasets::ImageLoader::set_layout(const std::string & layout)`
- (⍙M ⍙E Z)←(861 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(879 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12761,7 +13102,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: if `count` is negative. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `ImageLoader & datamunge::datasets::ImageLoader::set_limit(int count)`
- (⍙M ⍙E Z)←(862 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(880 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12779,7 +13120,7 @@ dm⍙load
 ⍝ **Result:** ImageLoader handle
 ⍝
 ⍝ - C++: `ImageLoader & datamunge::datasets::ImageLoader::set_coarse_labels(bool coarse)`
- (⍙M ⍙E Z)←(863 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(881 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12794,7 +13135,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `const std::string & datamunge::datasets::ImageLoader::dataset() const`
- (⍙M ⍙E Z)←(864 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(882 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12809,7 +13150,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `const std::string & datamunge::datasets::ImageLoader::split() const`
- (⍙M ⍙E Z)←(865 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(883 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12824,7 +13165,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `const std::string & datamunge::datasets::ImageLoader::directory() const`
- (⍙M ⍙E Z)←(866 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(884 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12839,7 +13180,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::datasets::ImageLoader::batch_size() const`
- (⍙M ⍙E Z)←(867 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(885 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12854,7 +13195,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::datasets::ImageLoader::shuffle() const`
- (⍙M ⍙E Z)←(868 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(886 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12869,7 +13210,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::datasets::ImageLoader::seed() const`
- (⍙M ⍙E Z)←(869 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(887 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12884,7 +13225,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::datasets::ImageLoader::drop_last() const`
- (⍙M ⍙E Z)←(870 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(888 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12899,7 +13240,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::datasets::ImageLoader::normalize() const`
- (⍙M ⍙E Z)←(871 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(889 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12914,7 +13255,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `const std::string & datamunge::datasets::ImageLoader::layout() const`
- (⍙M ⍙E Z)←(872 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(890 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12929,7 +13270,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::datasets::ImageLoader::coarse_labels() const`
- (⍙M ⍙E Z)←(873 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(891 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12944,7 +13285,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::datasets::ImageLoader::size() const`
- (⍙M ⍙E Z)←(874 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(892 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12959,7 +13300,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::datasets::ImageLoader::split_size() const`
- (⍙M ⍙E Z)←(875 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(893 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12974,7 +13315,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::datasets::ImageLoader::num_batches() const`
- (⍙M ⍙E Z)←(876 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(894 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -12989,7 +13330,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::datasets::ImageLoader::height() const`
- (⍙M ⍙E Z)←(877 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(895 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13004,7 +13345,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::datasets::ImageLoader::width() const`
- (⍙M ⍙E Z)←(878 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(896 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13019,7 +13360,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::datasets::ImageLoader::channels() const`
- (⍙M ⍙E Z)←(879 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(897 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13034,7 +13375,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::datasets::ImageLoader::num_classes() const`
- (⍙M ⍙E Z)←(880 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(898 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13049,7 +13390,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::datasets::ImageLoader::class_names() const`
- (⍙M ⍙E Z)←(881 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(899 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13064,7 +13405,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::datasets::ImageLoader::epoch() const`
- (⍙M ⍙E Z)←(882 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(900 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13079,7 +13420,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::datasets::ImageLoader::position() const`
- (⍙M ⍙E Z)←(883 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(901 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13094,7 +13435,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::datasets::ImageLoader::has_next() const`
- (⍙M ⍙E Z)←(884 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(902 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13112,7 +13453,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: when the epoch is finished (call reset() for the next one). (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `ImageBatch datamunge::datasets::ImageLoader::next()`
- (⍙M ⍙E Z)←(885 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(903 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13125,7 +13466,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::datasets::ImageLoader::reset()`
- (⍙M ⍙E ⍙Z)←(886 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(904 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13146,7 +13487,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: if `index` is not in [0, num_batches()). (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `ImageBatch datamunge::datasets::ImageLoader::batch(int index) const`
- (⍙M ⍙E Z)←(887 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(905 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13167,7 +13508,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: if an index is not in [0, size()). (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `ImageBatch datamunge::datasets::ImageLoader::take(const std::vector<int> & indices) const`
- (⍙M ⍙E Z)←(888 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(906 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13182,7 +13523,7 @@ dm⍙load
 ⍝ **Result:** ImageBatch handle
 ⍝
 ⍝ - C++: `ImageBatch datamunge::datasets::ImageLoader::load_all() const`
- (⍙M ⍙E Z)←(889 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(907 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13201,7 +13542,7 @@ dm⍙load
 ⍝ **Result:** Mesh1D handle
 ⍝
 ⍝ - C++: `datamunge::fem::Mesh1D::Mesh1D()`
- (⍙M ⍙E Z)←(¯2 2 895) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 913) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13216,7 +13557,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::fem::Mesh1D::num_nodes() const`
- (⍙M ⍙E Z)←(891 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(909 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13231,7 +13572,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::fem::Mesh1D::num_elements() const`
- (⍙M ⍙E Z)←(892 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(910 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13249,7 +13590,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::fem::Mesh1D::node_at(std::size_t index) const`
- (⍙M ⍙E Z)←(893 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(911 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13267,7 +13608,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::fem::Mesh1D::element_length(std::size_t element_index) const`
- (⍙M ⍙E Z)←(894 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(912 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13288,7 +13629,7 @@ dm⍙load
 ⍝ **Result:** ScalarField1D handle
 ⍝
 ⍝ - C++: `datamunge::fem::ScalarField1D::ScalarField1D()`
- (⍙M ⍙E Z)←(¯2 2 897) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 915) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13307,7 +13648,7 @@ dm⍙load
 ⍝ - `evaluate` (abstract: required) — C++ `double datamunge::fem::ScalarField1D::evaluate(double x)`
 ⍝
 ⍝ The object lives until `dm∆Delete obj`, or while C++ owns it.
- (⍙M ⍙E Z)←(¯2 2 897 P) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 915 P) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13325,7 +13666,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::fem::ScalarField1D::evaluate(double x)`
- (⍙M ⍙E Z)←(896 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(914 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13346,7 +13687,7 @@ dm⍙load
 ⍝ **Result:** ScalarField2D handle
 ⍝
 ⍝ - C++: `datamunge::fem::ScalarField2D::ScalarField2D()`
- (⍙M ⍙E Z)←(¯2 2 899) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 917) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13365,7 +13706,7 @@ dm⍙load
 ⍝ - `evaluate` (abstract: required) — C++ `double datamunge::fem::ScalarField2D::evaluate(double x, double y)`
 ⍝
 ⍝ The object lives until `dm∆Delete obj`, or while C++ owns it.
- (⍙M ⍙E Z)←(¯2 2 899 P) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 917 P) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13385,7 +13726,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::fem::ScalarField2D::evaluate(double x, double y)`
- (⍙M ⍙E Z)←(898 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(916 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13410,7 +13751,7 @@ dm⍙load
 ⍝ **Result:** BoundaryCondition1D handle
 ⍝
 ⍝ - C++: `datamunge::fem::BoundaryCondition1D::BoundaryCondition1D()`
- (⍙M ⍙E Z)←(¯2 2 906) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 924) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13422,7 +13763,7 @@ dm⍙load
 ⍝ **Result:** integer (dm∆BCType∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `BCType datamunge::fem::BoundaryCondition1D::type`
- (⍙M ⍙E Z)←(900 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(918 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13435,7 +13776,7 @@ dm⍙load
 ⍝ - `value` integer (dm∆BCType∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `BCType datamunge::fem::BoundaryCondition1D::type`
- (⍙M ⍙E ⍙Z)←(901 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(919 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13447,7 +13788,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::fem::BoundaryCondition1D::value`
- (⍙M ⍙E Z)←(902 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(920 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13460,7 +13801,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::fem::BoundaryCondition1D::value`
- (⍙M ⍙E ⍙Z)←(903 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(921 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13472,7 +13813,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::fem::BoundaryCondition1D::robin_coefficient`
- (⍙M ⍙E Z)←(904 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(922 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13485,7 +13826,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::fem::BoundaryCondition1D::robin_coefficient`
- (⍙M ⍙E ⍙Z)←(905 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(923 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13510,7 +13851,7 @@ dm⍙load
 ⍝ **Result:** FEM1DResult handle
 ⍝
 ⍝ - C++: `datamunge::fem::FEM1DResult::FEM1DResult()`
- (⍙M ⍙E Z)←(¯2 2 910) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 928) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13525,7 +13866,7 @@ dm⍙load
 ⍝ **Result:** integer: Actual u.size(); no allocation or shared mutation.
 ⍝
 ⍝ - C++: `std::size_t datamunge::fem::FEM1DResult::size() const`
- (⍙M ⍙E Z)←(907 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(925 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13546,7 +13887,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: If index is outside nodes. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `double datamunge::fem::FEM1DResult::node_at(std::size_t index) const`
- (⍙M ⍙E Z)←(908 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(926 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13567,7 +13908,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: If index is outside u. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `double datamunge::fem::FEM1DResult::value_at(std::size_t index) const`
- (⍙M ⍙E Z)←(909 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(927 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13592,7 +13933,7 @@ dm⍙load
 ⍝ **Result:** FEM1DTimeSeries handle
 ⍝
 ⍝ - C++: `datamunge::fem::FEM1DTimeSeries::FEM1DTimeSeries()`
- (⍙M ⍙E Z)←(¯2 2 916) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 934) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13607,7 +13948,7 @@ dm⍙load
 ⍝ **Result:** integer: Actual times.size(), rather than the number of time advances.
 ⍝
 ⍝ - C++: `std::size_t datamunge::fem::FEM1DTimeSeries::num_steps() const`
- (⍙M ⍙E Z)←(911 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(929 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13622,7 +13963,7 @@ dm⍙load
 ⍝ **Result:** integer: Actual nodes.size(); no allocation or shared mutation.
 ⍝
 ⍝ - C++: `std::size_t datamunge::fem::FEM1DTimeSeries::num_nodes() const`
- (⍙M ⍙E Z)←(912 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(930 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13643,7 +13984,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: If index is outside nodes. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `double datamunge::fem::FEM1DTimeSeries::node_at(std::size_t index) const`
- (⍙M ⍙E Z)←(913 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(931 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13664,7 +14005,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: If step is outside times. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `double datamunge::fem::FEM1DTimeSeries::time_at(std::size_t step) const`
- (⍙M ⍙E Z)←(914 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(932 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13687,7 +14028,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: If either index is outside the actual stored vectors. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `double datamunge::fem::FEM1DTimeSeries::value_at(std::size_t step, std::size_t node_index) const`
- (⍙M ⍙E Z)←(915 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(933 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13716,7 +14057,7 @@ dm⍙load
 ⍝ **Result:** FEM1D handle
 ⍝
 ⍝ - C++: `datamunge::fem::FEM1D::FEM1D()`
- (⍙M ⍙E Z)←(¯2 2 921) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 939) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13756,7 +14097,7 @@ dm⍙load
 ⍝ - C++: `FEM1DResult datamunge::fem::FEM1D::solve(const Mesh1D & mesh, const std::vector<double> & p, const std::vector<double> & q, ScalarField1D & f, const BoundaryCondition1D & left, const BoundaryCondition1D & right)`
 ⍝
 ⍝ **See also:** `dm∆solve_builtin()`, `dm∆solve_transient()`
- (⍙M ⍙E Z)←(917 1) dm⍙native B
+ (⍙M ⍙E Z)←(935 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13796,7 +14137,7 @@ dm⍙load
 ⍝ - C++: `FEM1DResult datamunge::fem::FEM1D::solve_builtin(const Mesh1D & mesh, const std::vector<double> & p, const std::vector<double> & q, const std::string & source, const std::vector<double> & source_params, const BoundaryCondition1D & left, const BoundaryCondition1D & right)`
 ⍝
 ⍝ **See also:** `dm∆solve()`, `dm∆solve_transient_builtin()`
- (⍙M ⍙E Z)←(918 1) dm⍙native B
+ (⍙M ⍙E Z)←(936 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13843,7 +14184,7 @@ dm⍙load
 ⍝ - C++: `FEM1DTimeSeries datamunge::fem::FEM1D::solve_transient(const Mesh1D & mesh, const std::vector<double> & p, const std::vector<double> & q, ScalarField1D & f, const BoundaryCondition1D & left, const BoundaryCondition1D & right, const std::vector<double> & u0, double t_end, double dt)`
 ⍝
 ⍝ **See also:** `dm∆solve_transient_builtin()`, `dm∆FEM1DTimeSeries`
- (⍙M ⍙E Z)←(919 1) dm⍙native B
+ (⍙M ⍙E Z)←(937 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13888,7 +14229,7 @@ dm⍙load
 ⍝ - C++: `FEM1DTimeSeries datamunge::fem::FEM1D::solve_transient_builtin(const Mesh1D & mesh, const std::vector<double> & p, const std::vector<double> & q, const std::string & source, const std::vector<double> & source_params, const BoundaryCondition1D & left, const BoundaryCondition1D & right, const std::vector<double> & u0, double t_end, double dt)`
 ⍝
 ⍝ **See also:** `dm∆solve_builtin()`, `dm∆solve_transient()`
- (⍙M ⍙E Z)←(920 1) dm⍙native B
+ (⍙M ⍙E Z)←(938 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13913,7 +14254,7 @@ dm⍙load
 ⍝ **Result:** Point2D handle
 ⍝
 ⍝ - C++: `datamunge::geometry::Point2D::Point2D()`
- (⍙M ⍙E Z)←(¯2 2 928) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 946) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13925,7 +14266,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::geometry::Point2D::x`
- (⍙M ⍙E Z)←(924 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(942 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13938,7 +14279,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::geometry::Point2D::x`
- (⍙M ⍙E ⍙Z)←(925 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(943 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13950,7 +14291,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::geometry::Point2D::y`
- (⍙M ⍙E Z)←(926 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(944 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13963,7 +14304,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::geometry::Point2D::y`
- (⍙M ⍙E ⍙Z)←(927 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(945 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -13988,7 +14329,7 @@ dm⍙load
 ⍝ - C++: `bool datamunge::geometry::Point2D::operator==(const Point2D & other) const`
 ⍝
 ⍝ **See also:** `dm∆operator!=()`
- (⍙M ⍙E Z)←(922 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(940 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14013,7 +14354,7 @@ dm⍙load
 ⍝ - C++: `bool datamunge::geometry::Point2D::operator!=(const Point2D & other) const`
 ⍝
 ⍝ **See also:** `dm∆operator==()`
- (⍙M ⍙E Z)←(923 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(941 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14037,7 +14378,7 @@ dm⍙load
 ⍝ **Result:** Triangle handle
 ⍝
 ⍝ - C++: `datamunge::geometry::Triangle::Triangle()`
- (⍙M ⍙E Z)←(¯2 2 935) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 953) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14049,7 +14390,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::Triangle::a`
- (⍙M ⍙E Z)←(929 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(947 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14062,7 +14403,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::Triangle::a`
- (⍙M ⍙E ⍙Z)←(930 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(948 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14074,7 +14415,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::Triangle::b`
- (⍙M ⍙E Z)←(931 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(949 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14087,7 +14428,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::Triangle::b`
- (⍙M ⍙E ⍙Z)←(932 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(950 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14099,7 +14440,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::Triangle::c`
- (⍙M ⍙E Z)←(933 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(951 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14112,7 +14453,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::Triangle::c`
- (⍙M ⍙E ⍙Z)←(934 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(952 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14137,7 +14478,7 @@ dm⍙load
 ⍝ **Result:** DelaunayWork handle
 ⍝
 ⍝ - C++: `datamunge::geometry::DelaunayWork::DelaunayWork()`
- (⍙M ⍙E Z)←(¯2 2 950) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 968) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14149,7 +14490,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayWork::seed_orientation_tests`
- (⍙M ⍙E Z)←(936 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(954 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14162,7 +14503,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayWork::seed_orientation_tests`
- (⍙M ⍙E ⍙Z)←(937 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(955 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14174,7 +14515,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayWork::insertions`
- (⍙M ⍙E Z)←(938 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(956 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14187,7 +14528,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayWork::insertions`
- (⍙M ⍙E ⍙Z)←(939 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(957 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14199,7 +14540,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayWork::incircle_tests`
- (⍙M ⍙E Z)←(940 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(958 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14212,7 +14553,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayWork::incircle_tests`
- (⍙M ⍙E ⍙Z)←(941 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(959 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14224,7 +14565,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayWork::hull_side_tests`
- (⍙M ⍙E Z)←(942 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(960 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14237,7 +14578,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayWork::hull_side_tests`
- (⍙M ⍙E ⍙Z)←(943 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(961 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14249,7 +14590,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayWork::removed_faces`
- (⍙M ⍙E Z)←(944 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(962 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14262,7 +14603,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayWork::removed_faces`
- (⍙M ⍙E ⍙Z)←(945 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(963 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14274,7 +14615,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayWork::boundary_edges`
- (⍙M ⍙E Z)←(946 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(964 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14287,7 +14628,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayWork::boundary_edges`
- (⍙M ⍙E ⍙Z)←(947 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(965 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14299,7 +14640,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayWork::created_faces`
- (⍙M ⍙E Z)←(948 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(966 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14312,7 +14653,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayWork::created_faces`
- (⍙M ⍙E ⍙Z)←(949 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(967 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14337,7 +14678,7 @@ dm⍙load
 ⍝ **Result:** DelaunayInsertion handle
 ⍝
 ⍝ - C++: `datamunge::geometry::DelaunayInsertion::DelaunayInsertion()`
- (⍙M ⍙E Z)←(¯2 2 963) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 981) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14349,7 +14690,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayInsertion::input_index`
- (⍙M ⍙E Z)←(951 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(969 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14362,7 +14703,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayInsertion::input_index`
- (⍙M ⍙E ⍙Z)←(952 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(970 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14374,7 +14715,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayInsertion::faces_before`
- (⍙M ⍙E Z)←(953 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(971 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14387,7 +14728,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayInsertion::faces_before`
- (⍙M ⍙E ⍙Z)←(954 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(972 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14399,7 +14740,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayInsertion::faces_after`
- (⍙M ⍙E Z)←(955 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(973 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14412,7 +14753,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayInsertion::faces_after`
- (⍙M ⍙E ⍙Z)←(956 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(974 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14424,7 +14765,7 @@ dm⍙load
 ⍝ **Result:** vector of (Triangle handle)
 ⍝
 ⍝ - C++: `std::vector<Triangle> datamunge::geometry::DelaunayInsertion::removed`
- (⍙M ⍙E Z)←(957 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(975 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14437,7 +14778,7 @@ dm⍙load
 ⍝ - `value` vector of (Triangle handle)
 ⍝
 ⍝ - C++: `std::vector<Triangle> datamunge::geometry::DelaunayInsertion::removed`
- (⍙M ⍙E ⍙Z)←(958 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(976 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14449,7 +14790,7 @@ dm⍙load
 ⍝ **Result:** vector of (vector (integer; integer))
 ⍝
 ⍝ - C++: `std::vector<std::pair<std::size_t, std::size_t>> datamunge::geometry::DelaunayInsertion::boundary`
- (⍙M ⍙E Z)←(959 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(977 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14462,7 +14803,7 @@ dm⍙load
 ⍝ - `value` vector of (vector (integer; integer))
 ⍝
 ⍝ - C++: `std::vector<std::pair<std::size_t, std::size_t>> datamunge::geometry::DelaunayInsertion::boundary`
- (⍙M ⍙E ⍙Z)←(960 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(978 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14474,7 +14815,7 @@ dm⍙load
 ⍝ **Result:** vector of (Triangle handle)
 ⍝
 ⍝ - C++: `std::vector<Triangle> datamunge::geometry::DelaunayInsertion::added`
- (⍙M ⍙E Z)←(961 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(979 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14487,7 +14828,7 @@ dm⍙load
 ⍝ - `value` vector of (Triangle handle)
 ⍝
 ⍝ - C++: `std::vector<Triangle> datamunge::geometry::DelaunayInsertion::added`
- (⍙M ⍙E ⍙Z)←(962 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(980 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14512,7 +14853,7 @@ dm⍙load
 ⍝ **Result:** DelaunayTrace handle
 ⍝
 ⍝ - C++: `datamunge::geometry::DelaunayTrace::DelaunayTrace()`
- (⍙M ⍙E Z)←(¯2 2 980) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 998) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14524,7 +14865,7 @@ dm⍙load
 ⍝ **Result:** vector of (Point2D handle)
 ⍝
 ⍝ - C++: `std::vector<Point2D> datamunge::geometry::DelaunayTrace::points`
- (⍙M ⍙E Z)←(964 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(982 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14537,7 +14878,7 @@ dm⍙load
 ⍝ - `value` vector of (Point2D handle)
 ⍝
 ⍝ - C++: `std::vector<Point2D> datamunge::geometry::DelaunayTrace::points`
- (⍙M ⍙E ⍙Z)←(965 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(983 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14549,7 +14890,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::geometry::DelaunayTrace::representatives`
- (⍙M ⍙E Z)←(966 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(984 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14562,7 +14903,7 @@ dm⍙load
 ⍝ - `value` integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::geometry::DelaunayTrace::representatives`
- (⍙M ⍙E ⍙Z)←(967 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(985 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14574,7 +14915,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::geometry::DelaunayTrace::representative_for_input`
- (⍙M ⍙E Z)←(968 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(986 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14587,7 +14928,7 @@ dm⍙load
 ⍝ - `value` integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::geometry::DelaunayTrace::representative_for_input`
- (⍙M ⍙E ⍙Z)←(969 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(987 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14599,7 +14940,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::geometry::DelaunayTrace::has_seed`
- (⍙M ⍙E Z)←(970 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(988 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14612,7 +14953,7 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::geometry::DelaunayTrace::has_seed`
- (⍙M ⍙E ⍙Z)←(971 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(989 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14624,7 +14965,7 @@ dm⍙load
 ⍝ **Result:** Triangle handle
 ⍝
 ⍝ - C++: `Triangle datamunge::geometry::DelaunayTrace::seed`
- (⍙M ⍙E Z)←(972 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(990 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14637,7 +14978,7 @@ dm⍙load
 ⍝ - `value` Triangle handle
 ⍝
 ⍝ - C++: `Triangle datamunge::geometry::DelaunayTrace::seed`
- (⍙M ⍙E ⍙Z)←(973 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(991 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14649,7 +14990,7 @@ dm⍙load
 ⍝ **Result:** vector of (Triangle handle)
 ⍝
 ⍝ - C++: `std::vector<Triangle> datamunge::geometry::DelaunayTrace::triangles`
- (⍙M ⍙E Z)←(974 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(992 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14662,7 +15003,7 @@ dm⍙load
 ⍝ - `value` vector of (Triangle handle)
 ⍝
 ⍝ - C++: `std::vector<Triangle> datamunge::geometry::DelaunayTrace::triangles`
- (⍙M ⍙E ⍙Z)←(975 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(993 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14674,7 +15015,7 @@ dm⍙load
 ⍝ **Result:** vector of (DelaunayInsertion handle)
 ⍝
 ⍝ - C++: `std::vector<DelaunayInsertion> datamunge::geometry::DelaunayTrace::steps`
- (⍙M ⍙E Z)←(976 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(994 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14687,7 +15028,7 @@ dm⍙load
 ⍝ - `value` vector of (DelaunayInsertion handle)
 ⍝
 ⍝ - C++: `std::vector<DelaunayInsertion> datamunge::geometry::DelaunayTrace::steps`
- (⍙M ⍙E ⍙Z)←(977 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(995 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14699,7 +15040,7 @@ dm⍙load
 ⍝ **Result:** DelaunayWork handle
 ⍝
 ⍝ - C++: `DelaunayWork datamunge::geometry::DelaunayTrace::work`
- (⍙M ⍙E Z)←(978 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(996 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14712,7 +15053,7 @@ dm⍙load
 ⍝ - `value` DelaunayWork handle
 ⍝
 ⍝ - C++: `DelaunayWork datamunge::geometry::DelaunayTrace::work`
- (⍙M ⍙E ⍙Z)←(979 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(997 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14738,7 +15079,7 @@ dm⍙load
 ⍝ **Result:** DelaunayAnalysis handle
 ⍝
 ⍝ - C++: `datamunge::geometry::DelaunayAnalysis::DelaunayAnalysis()`
- (⍙M ⍙E Z)←(¯2 2 997) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1015) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14750,7 +15091,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayAnalysis::distinct_points`
- (⍙M ⍙E Z)←(981 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(999 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14763,7 +15104,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayAnalysis::distinct_points`
- (⍙M ⍙E ⍙Z)←(982 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1000 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14775,7 +15116,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayAnalysis::used_points`
- (⍙M ⍙E Z)←(983 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1001 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14788,7 +15129,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayAnalysis::used_points`
- (⍙M ⍙E ⍙Z)←(984 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1002 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14800,7 +15141,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayAnalysis::triangles`
- (⍙M ⍙E Z)←(985 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1003 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14813,7 +15154,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayAnalysis::triangles`
- (⍙M ⍙E ⍙Z)←(986 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1004 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14825,7 +15166,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayAnalysis::edges`
- (⍙M ⍙E Z)←(987 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1005 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14838,7 +15179,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayAnalysis::edges`
- (⍙M ⍙E ⍙Z)←(988 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1006 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14850,7 +15191,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayAnalysis::boundary_edges`
- (⍙M ⍙E Z)←(989 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1007 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14863,7 +15204,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayAnalysis::boundary_edges`
- (⍙M ⍙E ⍙Z)←(990 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1008 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14875,7 +15216,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayAnalysis::circle_tests`
- (⍙M ⍙E Z)←(991 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1009 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14888,7 +15229,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayAnalysis::circle_tests`
- (⍙M ⍙E ⍙Z)←(992 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1010 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14900,7 +15241,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayAnalysis::interior_violations`
- (⍙M ⍙E Z)←(993 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1011 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14913,7 +15254,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DelaunayAnalysis::interior_violations`
- (⍙M ⍙E ⍙Z)←(994 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1012 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14925,7 +15266,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::geometry::DelaunayAnalysis::minimum_angle_degrees`
- (⍙M ⍙E Z)←(995 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1013 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14938,7 +15279,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::geometry::DelaunayAnalysis::minimum_angle_degrees`
- (⍙M ⍙E ⍙Z)←(996 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1014 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14957,7 +15298,7 @@ dm⍙load
 ⍝ **Result:** Mesh2D handle
 ⍝
 ⍝ - C++: `datamunge::fem::Mesh2D::Mesh2D()`
- (⍙M ⍙E Z)←(¯2 2 1002) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1020) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14972,7 +15313,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::fem::Mesh2D::num_nodes() const`
- (⍙M ⍙E Z)←(998 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1016 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -14987,7 +15328,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::fem::Mesh2D::num_triangles() const`
- (⍙M ⍙E Z)←(999 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1017 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15005,7 +15346,7 @@ dm⍙load
 ⍝ **Result:** Point2D handle
 ⍝
 ⍝ - C++: `datamunge::geometry::Point2D datamunge::fem::Mesh2D::node_at(std::size_t index) const`
- (⍙M ⍙E Z)←(1000 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1018 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15023,7 +15364,7 @@ dm⍙load
 ⍝ **Result:** Triangle handle
 ⍝
 ⍝ - C++: `datamunge::geometry::Triangle datamunge::fem::Mesh2D::triangle_at(std::size_t index) const`
- (⍙M ⍙E Z)←(1001 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1019 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15042,7 +15383,7 @@ dm⍙load
 ⍝ **Result:** FEM2DResult handle
 ⍝
 ⍝ - C++: `datamunge::fem::FEM2DResult::FEM2DResult()`
- (⍙M ⍙E Z)←(¯2 2 1006) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1024) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15057,7 +15398,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::fem::FEM2DResult::size() const`
- (⍙M ⍙E Z)←(1003 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1021 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15075,7 +15416,7 @@ dm⍙load
 ⍝ **Result:** Point2D handle
 ⍝
 ⍝ - C++: `datamunge::geometry::Point2D datamunge::fem::FEM2DResult::node_at(std::size_t index) const`
- (⍙M ⍙E Z)←(1004 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1022 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15093,7 +15434,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::fem::FEM2DResult::value_at(std::size_t index) const`
- (⍙M ⍙E Z)←(1005 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1023 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15112,7 +15453,7 @@ dm⍙load
 ⍝ **Result:** FEM2D handle
 ⍝
 ⍝ - C++: `datamunge::fem::FEM2D::FEM2D()`
- (⍙M ⍙E Z)←(¯2 2 1009) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1027) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15135,7 +15476,7 @@ dm⍙load
 ⍝ **Result:** FEM2DResult handle
 ⍝
 ⍝ - C++: `FEM2DResult datamunge::fem::FEM2D::solve(const Mesh2D & mesh, double k, ScalarField2D & f, const std::vector<int> & dirichlet_nodes, const std::vector<double> & dirichlet_values)`
- (⍙M ⍙E Z)←(1007 1) dm⍙native B
+ (⍙M ⍙E Z)←(1025 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15159,7 +15500,7 @@ dm⍙load
 ⍝ **Result:** FEM2DResult handle
 ⍝
 ⍝ - C++: `FEM2DResult datamunge::fem::FEM2D::solve_builtin(const Mesh2D & mesh, double k, const std::string & source, const std::vector<double> & source_params, const std::vector<int> & dirichlet_nodes, const std::vector<double> & dirichlet_values)`
- (⍙M ⍙E Z)←(1008 1) dm⍙native B
+ (⍙M ⍙E Z)←(1026 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15178,7 +15519,7 @@ dm⍙load
 ⍝ **Result:** AlphaBetaState handle
 ⍝
 ⍝ - C++: `datamunge::filter::AlphaBetaState::AlphaBetaState()`
- (⍙M ⍙E Z)←(¯2 2 1014) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1032) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15190,7 +15531,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaState::position`
- (⍙M ⍙E Z)←(1010 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1028 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15203,7 +15544,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaState::position`
- (⍙M ⍙E ⍙Z)←(1011 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1029 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15215,7 +15556,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaState::velocity`
- (⍙M ⍙E Z)←(1012 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1030 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15228,7 +15569,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaState::velocity`
- (⍙M ⍙E ⍙Z)←(1013 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1031 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15257,7 +15598,7 @@ dm⍙load
 ⍝ **Result:** AlphaBetaFilter handle
 ⍝
 ⍝ - C++: `datamunge::filter::AlphaBetaFilter::AlphaBetaFilter(double alpha, double beta, double dt, double x0 = 0.0, double v0 = 0.0)`
- (⍙M ⍙E Z)←(¯2 1 1022) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1040) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15273,7 +15614,7 @@ dm⍙load
 ⍝ - `z` number
 ⍝
 ⍝ - C++: `void datamunge::filter::AlphaBetaFilter::update(double z)`
- (⍙M ⍙E ⍙Z)←(1015 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1033 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15288,7 +15629,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaFilter::position() const`
- (⍙M ⍙E Z)←(1016 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1034 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15303,7 +15644,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaFilter::velocity() const`
- (⍙M ⍙E Z)←(1017 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1035 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15318,7 +15659,7 @@ dm⍙load
 ⍝ **Result:** number: The value passed to the constructor.
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaFilter::alpha() const`
- (⍙M ⍙E Z)←(1018 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1036 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15333,7 +15674,7 @@ dm⍙load
 ⍝ **Result:** number: The value passed to the constructor.
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaFilter::beta() const`
- (⍙M ⍙E Z)←(1019 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1037 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15348,7 +15689,7 @@ dm⍙load
 ⍝ **Result:** number: The value passed to the constructor.
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaFilter::dt() const`
- (⍙M ⍙E Z)←(1020 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1038 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15366,7 +15707,7 @@ dm⍙load
 ⍝ **Result:** vector of (AlphaBetaState handle)
 ⍝
 ⍝ - C++: `std::vector<AlphaBetaState> datamunge::filter::AlphaBetaFilter::filter(const std::vector<double> & measurements)`
- (⍙M ⍙E Z)←(1021 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1039 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15385,7 +15726,7 @@ dm⍙load
 ⍝ **Result:** AlphaBetaGammaState handle
 ⍝
 ⍝ - C++: `datamunge::filter::AlphaBetaGammaState::AlphaBetaGammaState()`
- (⍙M ⍙E Z)←(¯2 2 1029) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1047) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15397,7 +15738,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaGammaState::position`
- (⍙M ⍙E Z)←(1023 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1041 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15410,7 +15751,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaGammaState::position`
- (⍙M ⍙E ⍙Z)←(1024 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1042 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15422,7 +15763,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaGammaState::velocity`
- (⍙M ⍙E Z)←(1025 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1043 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15435,7 +15776,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaGammaState::velocity`
- (⍙M ⍙E ⍙Z)←(1026 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1044 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15447,7 +15788,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaGammaState::acceleration`
- (⍙M ⍙E Z)←(1027 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1045 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15460,7 +15801,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaGammaState::acceleration`
- (⍙M ⍙E ⍙Z)←(1028 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1046 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15492,7 +15833,7 @@ dm⍙load
 ⍝ **Result:** AlphaBetaGammaFilter handle
 ⍝
 ⍝ - C++: `datamunge::filter::AlphaBetaGammaFilter::AlphaBetaGammaFilter(double alpha, double beta, double gamma, double dt, double x0 = 0.0, double v0 = 0.0, double a0 = 0.0)`
- (⍙M ⍙E Z)←(¯2 1 1039) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1057) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15508,7 +15849,7 @@ dm⍙load
 ⍝ - `z` number
 ⍝
 ⍝ - C++: `void datamunge::filter::AlphaBetaGammaFilter::update(double z)`
- (⍙M ⍙E ⍙Z)←(1030 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1048 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15523,7 +15864,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaGammaFilter::position() const`
- (⍙M ⍙E Z)←(1031 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1049 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15538,7 +15879,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaGammaFilter::velocity() const`
- (⍙M ⍙E Z)←(1032 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1050 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15553,7 +15894,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaGammaFilter::acceleration() const`
- (⍙M ⍙E Z)←(1033 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1051 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15568,7 +15909,7 @@ dm⍙load
 ⍝ **Result:** number: The value passed to the constructor.
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaGammaFilter::alpha() const`
- (⍙M ⍙E Z)←(1034 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1052 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15583,7 +15924,7 @@ dm⍙load
 ⍝ **Result:** number: The value passed to the constructor.
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaGammaFilter::beta() const`
- (⍙M ⍙E Z)←(1035 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1053 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15598,7 +15939,7 @@ dm⍙load
 ⍝ **Result:** number: The value passed to the constructor.
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaGammaFilter::gamma() const`
- (⍙M ⍙E Z)←(1036 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1054 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15613,7 +15954,7 @@ dm⍙load
 ⍝ **Result:** number: The value passed to the constructor.
 ⍝
 ⍝ - C++: `double datamunge::filter::AlphaBetaGammaFilter::dt() const`
- (⍙M ⍙E Z)←(1037 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1055 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15631,7 +15972,7 @@ dm⍙load
 ⍝ **Result:** vector of (AlphaBetaGammaState handle)
 ⍝
 ⍝ - C++: `std::vector<AlphaBetaGammaState> datamunge::filter::AlphaBetaGammaFilter::filter(const std::vector<double> & measurements)`
- (⍙M ⍙E Z)←(1038 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1056 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15655,7 +15996,7 @@ dm⍙load
 ⍝ **Result:** KalmanState handle
 ⍝
 ⍝ - C++: `datamunge::filter::KalmanState::KalmanState()`
- (⍙M ⍙E Z)←(¯2 2 1044) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1062) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15667,7 +16008,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::filter::KalmanState::x`
- (⍙M ⍙E Z)←(1040 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1058 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15680,7 +16021,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::filter::KalmanState::x`
- (⍙M ⍙E ⍙Z)←(1041 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1059 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15692,7 +16033,7 @@ dm⍙load
 ⍝ **Result:** numeric matrix (one row per element)
 ⍝
 ⍝ - C++: `std::vector<std::vector<double>> datamunge::filter::KalmanState::P`
- (⍙M ⍙E Z)←(1042 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1060 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15705,7 +16046,7 @@ dm⍙load
 ⍝ - `value` numeric matrix (one row per element)
 ⍝
 ⍝ - C++: `std::vector<std::vector<double>> datamunge::filter::KalmanState::P`
- (⍙M ⍙E ⍙Z)←(1043 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1061 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15730,7 +16071,7 @@ dm⍙load
 ⍝ **Result:** SmoothResult handle
 ⍝
 ⍝ - C++: `datamunge::filter::SmoothResult::SmoothResult()`
- (⍙M ⍙E Z)←(¯2 2 1049) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1067) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15742,7 +16083,7 @@ dm⍙load
 ⍝ **Result:** vector of (KalmanState handle)
 ⍝
 ⍝ - C++: `std::vector<KalmanState> datamunge::filter::SmoothResult::filtered`
- (⍙M ⍙E Z)←(1045 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1063 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15755,7 +16096,7 @@ dm⍙load
 ⍝ - `value` vector of (KalmanState handle)
 ⍝
 ⍝ - C++: `std::vector<KalmanState> datamunge::filter::SmoothResult::filtered`
- (⍙M ⍙E ⍙Z)←(1046 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1064 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15767,7 +16108,7 @@ dm⍙load
 ⍝ **Result:** vector of (KalmanState handle)
 ⍝
 ⍝ - C++: `std::vector<KalmanState> datamunge::filter::SmoothResult::smoothed`
- (⍙M ⍙E Z)←(1047 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1065 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15780,7 +16121,7 @@ dm⍙load
 ⍝ - `value` vector of (KalmanState handle)
 ⍝
 ⍝ - C++: `std::vector<KalmanState> datamunge::filter::SmoothResult::smoothed`
- (⍙M ⍙E ⍙Z)←(1048 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1066 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15826,7 +16167,7 @@ dm⍙load
 ⍝ - WS FULL `dm: allocation: …`: On model/state allocation failure. (C++ `std::bad_alloc`)
 ⍝
 ⍝ - C++: `datamunge::filter::KalmanFilter::KalmanFilter(std::vector<std::vector<double>> F, std::vector<std::vector<double>> H, std::vector<std::vector<double>> Q, std::vector<std::vector<double>> R, std::vector<double> x0, std::vector<std::vector<double>> P0)`
- (⍙M ⍙E Z)←(¯2 1 1056) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1074) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15850,7 +16191,7 @@ dm⍙load
 ⍝ - C++: `void datamunge::filter::KalmanFilter::predict()`
 ⍝
 ⍝ **See also:** `dm∆update()`
- (⍙M ⍙E ⍙Z)←(1050 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(1068 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15879,7 +16220,7 @@ dm⍙load
 ⍝ - C++: `void datamunge::filter::KalmanFilter::update(const std::vector<double> & z)`
 ⍝
 ⍝ **See also:** `dm∆predict()`
- (⍙M ⍙E ⍙Z)←(1051 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1069 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15897,7 +16238,7 @@ dm⍙load
 ⍝ - WS FULL `dm: allocation: …`: On copy allocation failure. (C++ `std::bad_alloc`)
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::filter::KalmanFilter::state() const`
- (⍙M ⍙E Z)←(1052 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1070 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15915,7 +16256,7 @@ dm⍙load
 ⍝ - WS FULL `dm: allocation: …`: On copy allocation failure. (C++ `std::bad_alloc`)
 ⍝
 ⍝ - C++: `std::vector<std::vector<double>> datamunge::filter::KalmanFilter::covariance() const`
- (⍙M ⍙E Z)←(1053 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1071 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15946,7 +16287,7 @@ dm⍙load
 ⍝ - C++: `std::vector<KalmanState> datamunge::filter::KalmanFilter::filter(const std::vector<std::vector<double>> & measurements)`
 ⍝
 ⍝ **See also:** `dm∆smooth()`
- (⍙M ⍙E Z)←(1054 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1072 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -15980,7 +16321,7 @@ dm⍙load
 ⍝ - C++: `SmoothResult datamunge::filter::KalmanFilter::smooth(const std::vector<std::vector<double>> & measurements)`
 ⍝
 ⍝ **See also:** `dm∆filter()`, `dm∆SmoothResult`
- (⍙M ⍙E Z)←(1055 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1073 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16001,7 +16342,7 @@ dm⍙load
 ⍝ **Result:** VectorFunction handle
 ⍝
 ⍝ - C++: `datamunge::filter::VectorFunction::VectorFunction()`
- (⍙M ⍙E Z)←(¯2 2 1058) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1076) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16020,7 +16361,7 @@ dm⍙load
 ⍝ - `evaluate` (abstract: required) — C++ `std::vector<double> datamunge::filter::VectorFunction::evaluate(const std::vector<double> & x)`
 ⍝
 ⍝ The object lives until `dm∆Delete obj`, or while C++ owns it.
- (⍙M ⍙E Z)←(¯2 2 1058 P) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1076 P) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16038,7 +16379,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::filter::VectorFunction::evaluate(const std::vector<double> & x)`
- (⍙M ⍙E Z)←(1057 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1075 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16070,7 +16411,7 @@ dm⍙load
 ⍝ **Result:** EnsembleKalmanFilter handle
 ⍝
 ⍝ - C++: `datamunge::filter::EnsembleKalmanFilter::EnsembleKalmanFilter(VectorFunction & f, VectorFunction & h, std::vector<std::vector<double>> Q, std::vector<std::vector<double>> R, std::vector<double> x0, std::vector<std::vector<double>> P0, int ensemble_size = 100, unsigned int seed = 42)`
- (⍙M ⍙E Z)←(¯2 1 1064) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1082) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16083,7 +16424,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::filter::EnsembleKalmanFilter::predict()`
- (⍙M ⍙E ⍙Z)←(1059 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(1077 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16099,7 +16440,7 @@ dm⍙load
 ⍝ - `z` numeric vector
 ⍝
 ⍝ - C++: `void datamunge::filter::EnsembleKalmanFilter::update(const std::vector<double> & z)`
- (⍙M ⍙E ⍙Z)←(1060 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1078 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16114,7 +16455,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::filter::EnsembleKalmanFilter::state() const`
- (⍙M ⍙E Z)←(1061 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1079 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16129,7 +16470,7 @@ dm⍙load
 ⍝ **Result:** numeric matrix (one row per element)
 ⍝
 ⍝ - C++: `std::vector<std::vector<double>> datamunge::filter::EnsembleKalmanFilter::covariance() const`
- (⍙M ⍙E Z)←(1062 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1080 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16147,7 +16488,7 @@ dm⍙load
 ⍝ **Result:** vector of (KalmanState handle)
 ⍝
 ⍝ - C++: `std::vector<KalmanState> datamunge::filter::EnsembleKalmanFilter::filter(const std::vector<std::vector<double>> & measurements)`
- (⍙M ⍙E Z)←(1063 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1081 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16177,7 +16518,7 @@ dm⍙load
 ⍝ **Result:** ExtendedKalmanFilter handle
 ⍝
 ⍝ - C++: `datamunge::filter::ExtendedKalmanFilter::ExtendedKalmanFilter(VectorFunction & f, VectorFunction & h, std::vector<std::vector<double>> Q, std::vector<std::vector<double>> R, std::vector<double> x0, std::vector<std::vector<double>> P0, double jacobian_step = 1.0000000000000001E-5)`
- (⍙M ⍙E Z)←(¯2 1 1070) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1088) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16190,7 +16531,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::filter::ExtendedKalmanFilter::predict()`
- (⍙M ⍙E ⍙Z)←(1065 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(1083 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16206,7 +16547,7 @@ dm⍙load
 ⍝ - `z` numeric vector
 ⍝
 ⍝ - C++: `void datamunge::filter::ExtendedKalmanFilter::update(const std::vector<double> & z)`
- (⍙M ⍙E ⍙Z)←(1066 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1084 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16221,7 +16562,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::filter::ExtendedKalmanFilter::state() const`
- (⍙M ⍙E Z)←(1067 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1085 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16236,7 +16577,7 @@ dm⍙load
 ⍝ **Result:** numeric matrix (one row per element)
 ⍝
 ⍝ - C++: `std::vector<std::vector<double>> datamunge::filter::ExtendedKalmanFilter::covariance() const`
- (⍙M ⍙E Z)←(1068 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1086 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16254,7 +16595,7 @@ dm⍙load
 ⍝ **Result:** vector of (KalmanState handle)
 ⍝
 ⍝ - C++: `std::vector<KalmanState> datamunge::filter::ExtendedKalmanFilter::filter(const std::vector<std::vector<double>> & measurements)`
- (⍙M ⍙E Z)←(1069 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1087 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16282,7 +16623,7 @@ dm⍙load
 ⍝ **Result:** InformationFilter handle
 ⍝
 ⍝ - C++: `datamunge::filter::InformationFilter::InformationFilter(std::vector<std::vector<double>> F, std::vector<std::vector<double>> H, std::vector<std::vector<double>> Q, std::vector<std::vector<double>> R, std::vector<double> x0, std::vector<std::vector<double>> P0)`
- (⍙M ⍙E Z)←(¯2 1 1076) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1094) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16295,7 +16636,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::filter::InformationFilter::predict()`
- (⍙M ⍙E ⍙Z)←(1071 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(1089 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16311,7 +16652,7 @@ dm⍙load
 ⍝ - `z` numeric vector
 ⍝
 ⍝ - C++: `void datamunge::filter::InformationFilter::update(const std::vector<double> & z)`
- (⍙M ⍙E ⍙Z)←(1072 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1090 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16326,7 +16667,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::filter::InformationFilter::state() const`
- (⍙M ⍙E Z)←(1073 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1091 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16341,7 +16682,7 @@ dm⍙load
 ⍝ **Result:** numeric matrix (one row per element)
 ⍝
 ⍝ - C++: `std::vector<std::vector<double>> datamunge::filter::InformationFilter::covariance() const`
- (⍙M ⍙E Z)←(1074 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1092 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16359,14 +16700,14 @@ dm⍙load
 ⍝ **Result:** vector of (KalmanState handle)
 ⍝
 ⍝ - C++: `std::vector<KalmanState> datamunge::filter::InformationFilter::filter(const std::vector<std::vector<double>> & measurements)`
- (⍙M ⍙E Z)←(1075 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1093 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←dm∆ParticleFilter∆new B;⍙M;⍙E
 ⍝ A bootstrap particle filter (Sequential Importance Resampling): the fully general, non-Gaussian generalization of the Kalman family -- represents the state's entire posterior distribution as a weighted swarm of sample points rather than assuming any particular family of distribution (Gaussian, etc.), so it remains correct even for strongly non-Gaussian or multimodal posteriors where every other filter in this module (which all assume approximately-Gaussian beliefs) can fail. Costs scale with particle count and can need many particles in high dimensions ("the curse of dimensionality" for particle filters) -- EnsembleKalmanFilter is usually preferred for high-dimensional problems where the Gaussian assumption is acceptable.
 ⍝
-⍝ **Members:** `dm∆ParticleFilter∆predict`, `dm∆ParticleFilter∆update`, `dm∆ParticleFilter∆state`, `dm∆ParticleFilter∆covariance`, `dm∆ParticleFilter∆filter`.
+⍝ **Members:** `dm∆ParticleFilter∆predict`, `dm∆ParticleFilter∆update`, `dm∆ParticleFilter∆particles`, `dm∆ParticleFilter∆weights`, `dm∆ParticleFilter∆weighted_particles`, `dm∆ParticleFilter∆weighted_weights`, `dm∆ParticleFilter∆effective_sample_size`, `dm∆ParticleFilter∆state`, `dm∆ParticleFilter∆covariance`, `dm∆ParticleFilter∆filter`.
 ⍝
 ⍝ Handles are `('ParticleFilter' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -16391,7 +16732,7 @@ dm⍙load
 ⍝ **Result:** ParticleFilter handle
 ⍝
 ⍝ - C++: `datamunge::filter::ParticleFilter::ParticleFilter(VectorFunction & f, VectorFunction & h, std::vector<std::vector<double>> Q, std::vector<std::vector<double>> R, std::vector<double> x0, std::vector<std::vector<double>> P0, int num_particles = 200, unsigned int seed = 42)`
- (⍙M ⍙E Z)←(¯2 1 1082) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1105) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16404,7 +16745,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::filter::ParticleFilter::predict()`
- (⍙M ⍙E ⍙Z)←(1077 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(1095 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16420,7 +16761,103 @@ dm⍙load
 ⍝ - `z` numeric vector
 ⍝
 ⍝ - C++: `void datamunge::filter::ParticleFilter::update(const std::vector<double> & z)`
- (⍙M ⍙E ⍙Z)←(1078 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1096 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆ParticleFilter∆particles H;⍙M;⍙E
+⍝ The current particles (after the last resampling, or the initial draw).
+⍝
+⍝ **Example**
+⍝ ```
+⍝ struct Id : dm::filter::VectorFunction { std::vector<double> evaluate(const std::vector<double>& x) override { return x; } } f, h;
+⍝ dm::filter::ParticleFilter pf(f, h, {{1}}, {{1}}, {0}, {{1}}, 50);
+⍝ pf.predict(); pf.update({0.5});
+⍝ std::println("{} {}", pf.particles().size(), pf.effective_sample_size() <= 50); // 50 true
+⍝ ```
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆ParticleFilter∆particles obj
+⍝ ```
+⍝
+⍝ **Result:** numeric matrix (one row per element): One state vector per particle.
+⍝
+⍝ - C++: `const std::vector<std::vector<double>> & datamunge::filter::ParticleFilter::particles() const`
+⍝
+⍝ **See also:** `dm∆weights()`, `dm∆weighted_particles()`
+ (⍙M ⍙E Z)←(1097 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆ParticleFilter∆weights H;⍙M;⍙E
+⍝ The current normalized weights (uniform after resampling).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆ParticleFilter∆weights obj
+⍝ ```
+⍝
+⍝ **Result:** numeric vector: One weight per particle.
+⍝
+⍝ - C++: `const std::vector<double> & datamunge::filter::ParticleFilter::weights() const`
+⍝
+⍝ **See also:** `dm∆particles()`
+ (⍙M ⍙E Z)←(1098 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆ParticleFilter∆weighted_particles H;⍙M;⍙E
+⍝ The particles of the last update() as they were weighted, before resampling. Empty before the first update().
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆ParticleFilter∆weighted_particles obj
+⍝ ```
+⍝
+⍝ **Result:** numeric matrix (one row per element): One state vector per particle.
+⍝
+⍝ - C++: `const std::vector<std::vector<double>> & datamunge::filter::ParticleFilter::weighted_particles() const`
+⍝
+⍝ **See also:** `dm∆weighted_weights()`, `dm∆effective_sample_size()`
+ (⍙M ⍙E Z)←(1099 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆ParticleFilter∆weighted_weights H;⍙M;⍙E
+⍝ The normalized weights of the last update() before resampling. Empty before the first update().
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆ParticleFilter∆weighted_weights obj
+⍝ ```
+⍝
+⍝ **Result:** numeric vector: One weight per particle, summing to 1.
+⍝
+⍝ - C++: `const std::vector<double> & datamunge::filter::ParticleFilter::weighted_weights() const`
+⍝
+⍝ **See also:** `dm∆weighted_particles()`, `dm∆effective_sample_size()`
+ (⍙M ⍙E Z)←(1100 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆ParticleFilter∆effective_sample_size H;⍙M;⍙E
+⍝ Effective sample size 1 / Σ wᵢ² of the last update's weights (the particle count before the first update).
+⍝
+⍝ **References**
+⍝ - A. Kong, J. S. Liu and W. H. Wong (1994). Sequential imputations and Bayesian missing data problems. JASA 89, 278–288.
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆ParticleFilter∆effective_sample_size obj
+⍝ ```
+⍝
+⍝ **Result:** number: A value between 1 and the particle count.
+⍝
+⍝ - C++: `double datamunge::filter::ParticleFilter::effective_sample_size() const`
+⍝
+⍝ **See also:** `dm∆weighted_weights()`
+ (⍙M ⍙E Z)←(1101 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16435,7 +16872,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::filter::ParticleFilter::state() const`
- (⍙M ⍙E Z)←(1079 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1102 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16450,7 +16887,7 @@ dm⍙load
 ⍝ **Result:** numeric matrix (one row per element)
 ⍝
 ⍝ - C++: `std::vector<std::vector<double>> datamunge::filter::ParticleFilter::covariance() const`
- (⍙M ⍙E Z)←(1080 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1103 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16468,7 +16905,7 @@ dm⍙load
 ⍝ **Result:** vector of (KalmanState handle)
 ⍝
 ⍝ - C++: `std::vector<KalmanState> datamunge::filter::ParticleFilter::filter(const std::vector<std::vector<double>> & measurements)`
- (⍙M ⍙E Z)←(1081 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1104 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16502,7 +16939,7 @@ dm⍙load
 ⍝ **Result:** UnscentedKalmanFilter handle
 ⍝
 ⍝ - C++: `datamunge::filter::UnscentedKalmanFilter::UnscentedKalmanFilter(VectorFunction & f, VectorFunction & h, std::vector<std::vector<double>> Q, std::vector<std::vector<double>> R, std::vector<double> x0, std::vector<std::vector<double>> P0, double alpha = 0.001, double beta = 2.0, double kappa = 0.0)`
- (⍙M ⍙E Z)←(¯2 1 1088) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1111) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16515,7 +16952,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::filter::UnscentedKalmanFilter::predict()`
- (⍙M ⍙E ⍙Z)←(1083 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(1106 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16531,7 +16968,7 @@ dm⍙load
 ⍝ - `z` numeric vector
 ⍝
 ⍝ - C++: `void datamunge::filter::UnscentedKalmanFilter::update(const std::vector<double> & z)`
- (⍙M ⍙E ⍙Z)←(1084 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1107 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16546,7 +16983,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::filter::UnscentedKalmanFilter::state() const`
- (⍙M ⍙E Z)←(1085 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1108 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16561,7 +16998,7 @@ dm⍙load
 ⍝ **Result:** numeric matrix (one row per element)
 ⍝
 ⍝ - C++: `std::vector<std::vector<double>> datamunge::filter::UnscentedKalmanFilter::covariance() const`
- (⍙M ⍙E Z)←(1086 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1109 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16579,7 +17016,7 @@ dm⍙load
 ⍝ **Result:** vector of (KalmanState handle)
 ⍝
 ⍝ - C++: `std::vector<KalmanState> datamunge::filter::UnscentedKalmanFilter::filter(const std::vector<std::vector<double>> & measurements)`
- (⍙M ⍙E Z)←(1087 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1110 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16598,7 +17035,7 @@ dm⍙load
 ⍝ **Result:** BoundingBox handle
 ⍝
 ⍝ - C++: `datamunge::geometry::BoundingBox::BoundingBox()`
- (⍙M ⍙E Z)←(¯2 2 1093) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1116) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16610,7 +17047,7 @@ dm⍙load
 ⍝ **Result:** Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::BoundingBox::min`
- (⍙M ⍙E Z)←(1089 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1112 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16623,7 +17060,7 @@ dm⍙load
 ⍝ - `value` Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::BoundingBox::min`
- (⍙M ⍙E ⍙Z)←(1090 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1113 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16635,7 +17072,7 @@ dm⍙load
 ⍝ **Result:** Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::BoundingBox::max`
- (⍙M ⍙E Z)←(1091 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1114 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16648,7 +17085,7 @@ dm⍙load
 ⍝ - `value` Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::BoundingBox::max`
- (⍙M ⍙E ⍙Z)←(1092 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1115 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16673,7 +17110,7 @@ dm⍙load
 ⍝ **Result:** ClosestPairResult handle
 ⍝
 ⍝ - C++: `datamunge::geometry::ClosestPairResult::ClosestPairResult()`
- (⍙M ⍙E Z)←(¯2 2 1100) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1123) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16685,7 +17122,7 @@ dm⍙load
 ⍝ **Result:** Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::ClosestPairResult::a`
- (⍙M ⍙E Z)←(1094 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1117 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16698,7 +17135,7 @@ dm⍙load
 ⍝ - `value` Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::ClosestPairResult::a`
- (⍙M ⍙E ⍙Z)←(1095 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1118 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16710,7 +17147,7 @@ dm⍙load
 ⍝ **Result:** Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::ClosestPairResult::b`
- (⍙M ⍙E Z)←(1096 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1119 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16723,7 +17160,7 @@ dm⍙load
 ⍝ - `value` Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::ClosestPairResult::b`
- (⍙M ⍙E ⍙Z)←(1097 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1120 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16735,7 +17172,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::geometry::ClosestPairResult::distance`
- (⍙M ⍙E Z)←(1098 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1121 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16748,7 +17185,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::geometry::ClosestPairResult::distance`
- (⍙M ⍙E ⍙Z)←(1099 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1122 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16773,7 +17210,7 @@ dm⍙load
 ⍝ **Result:** ConvexHullOptions handle
 ⍝
 ⍝ - C++: `datamunge::geometry::ConvexHullOptions::ConvexHullOptions()`
- (⍙M ⍙E Z)←(¯2 2 1105) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1128) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16785,7 +17222,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::ConvexHullOptions::max_points`
- (⍙M ⍙E Z)←(1101 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1124 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16798,7 +17235,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::ConvexHullOptions::max_points`
- (⍙M ⍙E ⍙Z)←(1102 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1125 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16810,7 +17247,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::ConvexHullOptions::max_events`
- (⍙M ⍙E Z)←(1103 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1126 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16823,7 +17260,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::ConvexHullOptions::max_events`
- (⍙M ⍙E ⍙Z)←(1104 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1127 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16848,7 +17285,7 @@ dm⍙load
 ⍝ **Result:** HullIndexedPoint handle
 ⍝
 ⍝ - C++: `datamunge::geometry::HullIndexedPoint::HullIndexedPoint()`
- (⍙M ⍙E Z)←(¯2 2 1110) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1133) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16860,7 +17297,7 @@ dm⍙load
 ⍝ **Result:** Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::HullIndexedPoint::point`
- (⍙M ⍙E Z)←(1106 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1129 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16873,7 +17310,7 @@ dm⍙load
 ⍝ - `value` Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::HullIndexedPoint::point`
- (⍙M ⍙E ⍙Z)←(1107 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1130 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16885,7 +17322,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::HullIndexedPoint::input_index`
- (⍙M ⍙E Z)←(1108 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1131 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16898,7 +17335,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::HullIndexedPoint::input_index`
- (⍙M ⍙E ⍙Z)←(1109 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1132 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16923,7 +17360,7 @@ dm⍙load
 ⍝ **Result:** ConvexHullWork handle
 ⍝
 ⍝ - C++: `datamunge::geometry::ConvexHullWork::ConvexHullWork()`
- (⍙M ⍙E Z)←(¯2 2 1127) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1150) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16935,7 +17372,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::ConvexHullWork::input_points`
- (⍙M ⍙E Z)←(1111 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1134 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16948,7 +17385,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::ConvexHullWork::input_points`
- (⍙M ⍙E ⍙Z)←(1112 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1135 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16960,7 +17397,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::ConvexHullWork::distinct_points`
- (⍙M ⍙E Z)←(1113 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1136 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16973,7 +17410,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::ConvexHullWork::distinct_points`
- (⍙M ⍙E ⍙Z)←(1114 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1137 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16985,7 +17422,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::ConvexHullWork::sort_comparisons`
- (⍙M ⍙E Z)←(1115 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1138 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -16998,7 +17435,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::ConvexHullWork::sort_comparisons`
- (⍙M ⍙E ⍙Z)←(1116 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1139 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17010,7 +17447,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::ConvexHullWork::duplicate_comparisons`
- (⍙M ⍙E Z)←(1117 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1140 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17023,7 +17460,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::ConvexHullWork::duplicate_comparisons`
- (⍙M ⍙E ⍙Z)←(1118 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1141 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17035,7 +17472,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::ConvexHullWork::orientation_tests`
- (⍙M ⍙E Z)←(1119 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1142 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17048,7 +17485,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::ConvexHullWork::orientation_tests`
- (⍙M ⍙E ⍙Z)←(1120 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1143 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17060,7 +17497,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::ConvexHullWork::pushes`
- (⍙M ⍙E Z)←(1121 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1144 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17073,7 +17510,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::ConvexHullWork::pushes`
- (⍙M ⍙E ⍙Z)←(1122 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1145 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17085,7 +17522,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::ConvexHullWork::pops`
- (⍙M ⍙E Z)←(1123 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1146 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17098,7 +17535,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::ConvexHullWork::pops`
- (⍙M ⍙E ⍙Z)←(1124 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1147 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17110,7 +17547,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::ConvexHullWork::max_stack`
- (⍙M ⍙E Z)←(1125 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1148 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17123,7 +17560,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::ConvexHullWork::max_stack`
- (⍙M ⍙E ⍙Z)←(1126 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1149 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17148,7 +17585,7 @@ dm⍙load
 ⍝ **Result:** HullEvent handle
 ⍝
 ⍝ - C++: `datamunge::geometry::HullEvent::HullEvent()`
- (⍙M ⍙E Z)←(¯2 2 1144) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1167) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17160,7 +17597,7 @@ dm⍙load
 ⍝ **Result:** integer (dm∆HullPass∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `HullPass datamunge::geometry::HullEvent::pass`
- (⍙M ⍙E Z)←(1128 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1151 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17173,7 +17610,7 @@ dm⍙load
 ⍝ - `value` integer (dm∆HullPass∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `HullPass datamunge::geometry::HullEvent::pass`
- (⍙M ⍙E ⍙Z)←(1129 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1152 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17185,7 +17622,7 @@ dm⍙load
 ⍝ **Result:** integer (dm∆HullAction∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `HullAction datamunge::geometry::HullEvent::action`
- (⍙M ⍙E Z)←(1130 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1153 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17198,7 +17635,7 @@ dm⍙load
 ⍝ - `value` integer (dm∆HullAction∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `HullAction datamunge::geometry::HullEvent::action`
- (⍙M ⍙E ⍙Z)←(1131 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1154 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17210,7 +17647,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::HullEvent::candidate`
- (⍙M ⍙E Z)←(1132 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1155 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17223,7 +17660,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::HullEvent::candidate`
- (⍙M ⍙E ⍙Z)←(1133 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1156 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17235,7 +17672,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::HullEvent::point`
- (⍙M ⍙E Z)←(1134 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1157 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17248,7 +17685,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::HullEvent::point`
- (⍙M ⍙E ⍙Z)←(1135 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1158 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17260,7 +17697,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::HullEvent::a`
- (⍙M ⍙E Z)←(1136 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1159 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17273,7 +17710,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::HullEvent::a`
- (⍙M ⍙E ⍙Z)←(1137 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1160 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17285,7 +17722,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::HullEvent::b`
- (⍙M ⍙E Z)←(1138 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1161 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17298,7 +17735,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::HullEvent::b`
- (⍙M ⍙E ⍙Z)←(1139 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1162 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17310,7 +17747,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::geometry::HullEvent::turn`
- (⍙M ⍙E Z)←(1140 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1163 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17323,7 +17760,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `int datamunge::geometry::HullEvent::turn`
- (⍙M ⍙E ⍙Z)←(1141 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1164 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17335,7 +17772,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::HullEvent::stack_size`
- (⍙M ⍙E Z)←(1142 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1165 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17348,7 +17785,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::HullEvent::stack_size`
- (⍙M ⍙E ⍙Z)←(1143 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1166 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17373,7 +17810,7 @@ dm⍙load
 ⍝ **Result:** ConvexHullAnalysis handle
 ⍝
 ⍝ - C++: `datamunge::geometry::ConvexHullAnalysis::ConvexHullAnalysis()`
- (⍙M ⍙E Z)←(¯2 2 1151) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1174) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17385,7 +17822,7 @@ dm⍙load
 ⍝ **Result:** vector of (Point2D handle)
 ⍝
 ⍝ - C++: `std::vector<Point2D> datamunge::geometry::ConvexHullAnalysis::hull`
- (⍙M ⍙E Z)←(1145 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1168 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17398,7 +17835,7 @@ dm⍙load
 ⍝ - `value` vector of (Point2D handle)
 ⍝
 ⍝ - C++: `std::vector<Point2D> datamunge::geometry::ConvexHullAnalysis::hull`
- (⍙M ⍙E ⍙Z)←(1146 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1169 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17410,7 +17847,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::geometry::ConvexHullAnalysis::input_indices`
- (⍙M ⍙E Z)←(1147 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1170 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17423,7 +17860,7 @@ dm⍙load
 ⍝ - `value` integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::geometry::ConvexHullAnalysis::input_indices`
- (⍙M ⍙E ⍙Z)←(1148 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1171 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17435,7 +17872,7 @@ dm⍙load
 ⍝ **Result:** ConvexHullWork handle
 ⍝
 ⍝ - C++: `ConvexHullWork datamunge::geometry::ConvexHullAnalysis::work`
- (⍙M ⍙E Z)←(1149 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1172 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17448,7 +17885,7 @@ dm⍙load
 ⍝ - `value` ConvexHullWork handle
 ⍝
 ⍝ - C++: `ConvexHullWork datamunge::geometry::ConvexHullAnalysis::work`
- (⍙M ⍙E ⍙Z)←(1150 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1173 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17473,7 +17910,7 @@ dm⍙load
 ⍝ **Result:** ConvexHullTrace handle
 ⍝
 ⍝ - C++: `datamunge::geometry::ConvexHullTrace::ConvexHullTrace()`
- (⍙M ⍙E Z)←(¯2 2 1162) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1185) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17485,7 +17922,7 @@ dm⍙load
 ⍝ **Result:** ConvexHullAnalysis handle
 ⍝
 ⍝ - C++: `ConvexHullAnalysis datamunge::geometry::ConvexHullTrace::analysis`
- (⍙M ⍙E Z)←(1152 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1175 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17498,7 +17935,7 @@ dm⍙load
 ⍝ - `value` ConvexHullAnalysis handle
 ⍝
 ⍝ - C++: `ConvexHullAnalysis datamunge::geometry::ConvexHullTrace::analysis`
- (⍙M ⍙E ⍙Z)←(1153 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1176 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17510,7 +17947,7 @@ dm⍙load
 ⍝ **Result:** vector of (HullIndexedPoint handle)
 ⍝
 ⍝ - C++: `std::vector<HullIndexedPoint> datamunge::geometry::ConvexHullTrace::sorted`
- (⍙M ⍙E Z)←(1154 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1177 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17523,7 +17960,7 @@ dm⍙load
 ⍝ - `value` vector of (HullIndexedPoint handle)
 ⍝
 ⍝ - C++: `std::vector<HullIndexedPoint> datamunge::geometry::ConvexHullTrace::sorted`
- (⍙M ⍙E ⍙Z)←(1155 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1178 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17535,7 +17972,7 @@ dm⍙load
 ⍝ **Result:** vector of (HullEvent handle)
 ⍝
 ⍝ - C++: `std::vector<HullEvent> datamunge::geometry::ConvexHullTrace::events`
- (⍙M ⍙E Z)←(1156 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1179 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17548,7 +17985,7 @@ dm⍙load
 ⍝ - `value` vector of (HullEvent handle)
 ⍝
 ⍝ - C++: `std::vector<HullEvent> datamunge::geometry::ConvexHullTrace::events`
- (⍙M ⍙E ⍙Z)←(1157 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1180 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17560,7 +17997,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::geometry::ConvexHullTrace::lower`
- (⍙M ⍙E Z)←(1158 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1181 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17573,7 +18010,7 @@ dm⍙load
 ⍝ - `value` integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::geometry::ConvexHullTrace::lower`
- (⍙M ⍙E ⍙Z)←(1159 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1182 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17585,7 +18022,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::geometry::ConvexHullTrace::upper`
- (⍙M ⍙E Z)←(1160 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1183 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17598,7 +18035,7 @@ dm⍙load
 ⍝ - `value` integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::geometry::ConvexHullTrace::upper`
- (⍙M ⍙E ⍙Z)←(1161 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1184 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17623,7 +18060,7 @@ dm⍙load
 ⍝ **Result:** DTWResult handle
 ⍝
 ⍝ - C++: `datamunge::geometry::DTWResult::DTWResult()`
- (⍙M ⍙E Z)←(¯2 2 1169) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1192) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17635,7 +18072,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::geometry::DTWResult::distance`
- (⍙M ⍙E Z)←(1163 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1186 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17648,7 +18085,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::geometry::DTWResult::distance`
- (⍙M ⍙E ⍙Z)←(1164 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1187 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17660,7 +18097,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::geometry::DTWResult::path_a`
- (⍙M ⍙E Z)←(1165 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1188 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17673,7 +18110,7 @@ dm⍙load
 ⍝ - `value` integer vector
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::geometry::DTWResult::path_a`
- (⍙M ⍙E ⍙Z)←(1166 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1189 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17685,7 +18122,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::geometry::DTWResult::path_b`
- (⍙M ⍙E Z)←(1167 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1190 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17698,7 +18135,7 @@ dm⍙load
 ⍝ - `value` integer vector
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::geometry::DTWResult::path_b`
- (⍙M ⍙E ⍙Z)←(1168 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1191 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17723,7 +18160,7 @@ dm⍙load
 ⍝ **Result:** DTWWork handle
 ⍝
 ⍝ - C++: `datamunge::geometry::DTWWork::DTWWork()`
- (⍙M ⍙E Z)←(¯2 2 1176) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1199) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17735,7 +18172,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::geometry::DTWWork::cells`
- (⍙M ⍙E Z)←(1170 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1193 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17748,7 +18185,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::geometry::DTWWork::cells`
- (⍙M ⍙E ⍙Z)←(1171 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1194 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17760,7 +18197,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::geometry::DTWWork::predecessor_reads`
- (⍙M ⍙E Z)←(1172 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1195 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17773,7 +18210,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::geometry::DTWWork::predecessor_reads`
- (⍙M ⍙E ⍙Z)←(1173 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1196 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17785,7 +18222,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::geometry::DTWWork::traceback_steps`
- (⍙M ⍙E Z)←(1174 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1197 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17798,7 +18235,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::geometry::DTWWork::traceback_steps`
- (⍙M ⍙E ⍙Z)←(1175 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1198 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17823,7 +18260,7 @@ dm⍙load
 ⍝ **Result:** DTWComputation handle
 ⍝
 ⍝ - C++: `datamunge::geometry::DTWComputation::DTWComputation()`
- (⍙M ⍙E Z)←(¯2 2 1181) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1204) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17835,7 +18272,7 @@ dm⍙load
 ⍝ **Result:** DTWResult handle
 ⍝
 ⍝ - C++: `DTWResult datamunge::geometry::DTWComputation::result`
- (⍙M ⍙E Z)←(1177 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1200 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17848,7 +18285,7 @@ dm⍙load
 ⍝ - `value` DTWResult handle
 ⍝
 ⍝ - C++: `DTWResult datamunge::geometry::DTWComputation::result`
- (⍙M ⍙E ⍙Z)←(1178 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1201 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17860,7 +18297,7 @@ dm⍙load
 ⍝ **Result:** DTWWork handle
 ⍝
 ⍝ - C++: `DTWWork datamunge::geometry::DTWComputation::work`
- (⍙M ⍙E Z)←(1179 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1202 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17873,7 +18310,7 @@ dm⍙load
 ⍝ - `value` DTWWork handle
 ⍝
 ⍝ - C++: `DTWWork datamunge::geometry::DTWComputation::work`
- (⍙M ⍙E ⍙Z)←(1180 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1203 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17898,7 +18335,7 @@ dm⍙load
 ⍝ **Result:** DTWTrace handle
 ⍝
 ⍝ - C++: `datamunge::geometry::DTWTrace::DTWTrace()`
- (⍙M ⍙E Z)←(¯2 2 1196) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1219) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17910,7 +18347,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::geometry::DTWTrace::a`
- (⍙M ⍙E Z)←(1182 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1205 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17923,7 +18360,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::geometry::DTWTrace::a`
- (⍙M ⍙E ⍙Z)←(1183 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1206 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17935,7 +18372,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::geometry::DTWTrace::b`
- (⍙M ⍙E Z)←(1184 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1207 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17948,7 +18385,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::geometry::DTWTrace::b`
- (⍙M ⍙E ⍙Z)←(1185 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1208 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17960,7 +18397,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::geometry::DTWTrace::cumulative`
- (⍙M ⍙E Z)←(1186 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1209 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17973,7 +18410,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::geometry::DTWTrace::cumulative`
- (⍙M ⍙E ⍙Z)←(1187 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1210 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17985,7 +18422,7 @@ dm⍙load
 ⍝ **Result:** vector of (integer (dm∆DTWPredecessor∆…, or the enumerator's name))
 ⍝
 ⍝ - C++: `std::vector<DTWPredecessor> datamunge::geometry::DTWTrace::predecessors`
- (⍙M ⍙E Z)←(1188 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1211 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -17998,7 +18435,7 @@ dm⍙load
 ⍝ - `value` vector of (integer (dm∆DTWPredecessor∆…, or the enumerator's name))
 ⍝
 ⍝ - C++: `std::vector<DTWPredecessor> datamunge::geometry::DTWTrace::predecessors`
- (⍙M ⍙E ⍙Z)←(1189 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1212 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18010,7 +18447,7 @@ dm⍙load
 ⍝ **Result:** DTWResult handle
 ⍝
 ⍝ - C++: `DTWResult datamunge::geometry::DTWTrace::result`
- (⍙M ⍙E Z)←(1190 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1213 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18023,7 +18460,7 @@ dm⍙load
 ⍝ - `value` DTWResult handle
 ⍝
 ⍝ - C++: `DTWResult datamunge::geometry::DTWTrace::result`
- (⍙M ⍙E ⍙Z)←(1191 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1214 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18035,7 +18472,7 @@ dm⍙load
 ⍝ **Result:** DTWWork handle
 ⍝
 ⍝ - C++: `DTWWork datamunge::geometry::DTWTrace::work`
- (⍙M ⍙E Z)←(1192 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1215 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18048,7 +18485,7 @@ dm⍙load
 ⍝ - `value` DTWWork handle
 ⍝
 ⍝ - C++: `DTWWork datamunge::geometry::DTWTrace::work`
- (⍙M ⍙E ⍙Z)←(1193 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1216 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18060,7 +18497,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DTWTrace::captured_entries`
- (⍙M ⍙E Z)←(1194 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1217 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18073,7 +18510,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DTWTrace::captured_entries`
- (⍙M ⍙E ⍙Z)←(1195 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1218 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18098,7 +18535,7 @@ dm⍙load
 ⍝ **Result:** KDNearestProbe handle
 ⍝
 ⍝ - C++: `datamunge::geometry::KDNearestProbe::KDNearestProbe()`
- (⍙M ⍙E Z)←(¯2 2 1211) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1234) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18110,7 +18547,7 @@ dm⍙load
 ⍝ **Result:** integer (dm∆KDProbeAction∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `KDProbeAction datamunge::geometry::KDNearestProbe::action`
- (⍙M ⍙E Z)←(1197 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1220 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18123,7 +18560,7 @@ dm⍙load
 ⍝ - `value` integer (dm∆KDProbeAction∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `KDProbeAction datamunge::geometry::KDNearestProbe::action`
- (⍙M ⍙E ⍙Z)←(1198 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1221 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18135,7 +18572,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::KDNearestProbe::original_index`
- (⍙M ⍙E Z)←(1199 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1222 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18148,7 +18585,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::KDNearestProbe::original_index`
- (⍙M ⍙E ⍙Z)←(1200 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1223 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18160,7 +18597,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::KDNearestProbe::child_index`
- (⍙M ⍙E Z)←(1201 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1224 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18173,7 +18610,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::KDNearestProbe::child_index`
- (⍙M ⍙E ⍙Z)←(1202 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1225 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18185,7 +18622,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::geometry::KDNearestProbe::axis`
- (⍙M ⍙E Z)←(1203 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1226 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18198,7 +18635,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `int datamunge::geometry::KDNearestProbe::axis`
- (⍙M ⍙E ⍙Z)←(1204 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1227 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18210,7 +18647,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::KDNearestProbe::best_index_before`
- (⍙M ⍙E Z)←(1205 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1228 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18223,7 +18660,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::KDNearestProbe::best_index_before`
- (⍙M ⍙E ⍙Z)←(1206 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1229 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18235,7 +18672,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::KDNearestProbe::best_index_after`
- (⍙M ⍙E Z)←(1207 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1230 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18248,7 +18685,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::KDNearestProbe::best_index_after`
- (⍙M ⍙E ⍙Z)←(1208 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1231 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18260,7 +18697,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::geometry::KDNearestProbe::explore_far`
- (⍙M ⍙E Z)←(1209 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1232 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18273,7 +18710,7 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::geometry::KDNearestProbe::explore_far`
- (⍙M ⍙E ⍙Z)←(1210 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1233 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18297,7 +18734,7 @@ dm⍙load
 ⍝ **Result:** KDSearchWork handle
 ⍝
 ⍝ - C++: `datamunge::geometry::KDSearchWork::KDSearchWork()`
- (⍙M ⍙E Z)←(¯2 2 1218) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1241) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18309,7 +18746,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::KDSearchWork::visited_nodes`
- (⍙M ⍙E Z)←(1212 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1235 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18322,7 +18759,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::KDSearchWork::visited_nodes`
- (⍙M ⍙E ⍙Z)←(1213 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1236 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18334,7 +18771,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::KDSearchWork::plane_tests`
- (⍙M ⍙E Z)←(1214 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1237 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18347,7 +18784,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::KDSearchWork::plane_tests`
- (⍙M ⍙E ⍙Z)←(1215 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1238 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18359,7 +18796,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::KDSearchWork::pruned_subtrees`
- (⍙M ⍙E Z)←(1216 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1239 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18372,7 +18809,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::KDSearchWork::pruned_subtrees`
- (⍙M ⍙E ⍙Z)←(1217 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1240 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18397,7 +18834,7 @@ dm⍙load
 ⍝ **Result:** KDNearestTrace handle
 ⍝
 ⍝ - C++: `datamunge::geometry::KDNearestTrace::KDNearestTrace()`
- (⍙M ⍙E Z)←(¯2 2 1231) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1254) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18409,7 +18846,7 @@ dm⍙load
 ⍝ **Result:** Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::KDNearestTrace::query`
- (⍙M ⍙E Z)←(1219 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1242 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18422,7 +18859,7 @@ dm⍙load
 ⍝ - `value` Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::KDNearestTrace::query`
- (⍙M ⍙E ⍙Z)←(1220 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1243 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18434,7 +18871,7 @@ dm⍙load
 ⍝ **Result:** Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::KDNearestTrace::point`
- (⍙M ⍙E Z)←(1221 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1244 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18447,7 +18884,7 @@ dm⍙load
 ⍝ - `value` Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::KDNearestTrace::point`
- (⍙M ⍙E ⍙Z)←(1222 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1245 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18459,7 +18896,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::KDNearestTrace::original_index`
- (⍙M ⍙E Z)←(1223 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1246 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18472,7 +18909,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::KDNearestTrace::original_index`
- (⍙M ⍙E ⍙Z)←(1224 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1247 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18484,7 +18921,7 @@ dm⍙load
 ⍝ **Result:** vector of (Point2D handle)
 ⍝
 ⍝ - C++: `std::vector<Point2D> datamunge::geometry::KDNearestTrace::points`
- (⍙M ⍙E Z)←(1225 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1248 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18497,7 +18934,7 @@ dm⍙load
 ⍝ - `value` vector of (Point2D handle)
 ⍝
 ⍝ - C++: `std::vector<Point2D> datamunge::geometry::KDNearestTrace::points`
- (⍙M ⍙E ⍙Z)←(1226 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1249 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18509,7 +18946,7 @@ dm⍙load
 ⍝ **Result:** KDSearchWork handle
 ⍝
 ⍝ - C++: `KDSearchWork datamunge::geometry::KDNearestTrace::work`
- (⍙M ⍙E Z)←(1227 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1250 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18522,7 +18959,7 @@ dm⍙load
 ⍝ - `value` KDSearchWork handle
 ⍝
 ⍝ - C++: `KDSearchWork datamunge::geometry::KDNearestTrace::work`
- (⍙M ⍙E ⍙Z)←(1228 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1251 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18534,7 +18971,7 @@ dm⍙load
 ⍝ **Result:** vector of (KDNearestProbe handle)
 ⍝
 ⍝ - C++: `std::vector<KDNearestProbe> datamunge::geometry::KDNearestTrace::probes`
- (⍙M ⍙E Z)←(1229 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1252 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18547,7 +18984,7 @@ dm⍙load
 ⍝ - `value` vector of (KDNearestProbe handle)
 ⍝
 ⍝ - C++: `std::vector<KDNearestProbe> datamunge::geometry::KDNearestTrace::probes`
- (⍙M ⍙E ⍙Z)←(1230 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1253 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18588,7 +19025,7 @@ dm⍙load
 ⍝ - WS FULL `dm: allocation: …`: On allocation failure. (C++ `std::bad_alloc`)
 ⍝
 ⍝ - C++: `datamunge::geometry::KDTree2D::KDTree2D(std::vector<Point2D> points, std::size_t max_points = 1000000)`
- (⍙M ⍙E Z)←(¯2 1 1238) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1261) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18603,7 +19040,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1): True exactly for zero stored points.
 ⍝
 ⍝ - C++: `bool datamunge::geometry::KDTree2D::empty() const`
- (⍙M ⍙E Z)←(1232 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1255 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18618,7 +19055,7 @@ dm⍙load
 ⍝ **Result:** integer: Original owned point count.
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::KDTree2D::size() const`
- (⍙M ⍙E Z)←(1233 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1256 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18648,7 +19085,7 @@ dm⍙load
 ⍝ - C++: `Point2D datamunge::geometry::KDTree2D::nearest(const Point2D & query) const`
 ⍝
 ⍝ **See also:** `dm∆nearest_trace()`
- (⍙M ⍙E Z)←(1234 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1257 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18680,7 +19117,7 @@ dm⍙load
 ⍝ - C++: `std::vector<Point2D> datamunge::geometry::KDTree2D::k_nearest(const Point2D & query, std::size_t k) const`
 ⍝
 ⍝ **See also:** `dm∆nearest()`, `dm∆points_in_radius()`
- (⍙M ⍙E Z)←(1235 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1258 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18712,7 +19149,7 @@ dm⍙load
 ⍝ - C++: `std::vector<Point2D> datamunge::geometry::KDTree2D::points_in_radius(const Point2D & query, double radius) const`
 ⍝
 ⍝ **See also:** `dm∆k_nearest()`
- (⍙M ⍙E Z)←(1236 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1259 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18747,7 +19184,7 @@ dm⍙load
 ⍝ - C++: `KDNearestTrace datamunge::geometry::KDTree2D::nearest_trace(const Point2D & query, std::size_t max_entries = 1000000) const`
 ⍝
 ⍝ **See also:** `dm∆KDNearestProbe`
- (⍙M ⍙E Z)←(1237 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1260 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18772,7 +19209,7 @@ dm⍙load
 ⍝ **Result:** Circle handle
 ⍝
 ⍝ - C++: `datamunge::geometry::Circle::Circle()`
- (⍙M ⍙E Z)←(¯2 2 1243) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1266) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18784,7 +19221,7 @@ dm⍙load
 ⍝ **Result:** Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::Circle::center`
- (⍙M ⍙E Z)←(1239 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1262 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18797,7 +19234,7 @@ dm⍙load
 ⍝ - `value` Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::Circle::center`
- (⍙M ⍙E ⍙Z)←(1240 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1263 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18809,7 +19246,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::geometry::Circle::radius`
- (⍙M ⍙E Z)←(1241 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1264 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18822,7 +19259,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::geometry::Circle::radius`
- (⍙M ⍙E ⍙Z)←(1242 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1265 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18847,7 +19284,7 @@ dm⍙load
 ⍝ **Result:** EnclosingCircleEvent handle
 ⍝
 ⍝ - C++: `datamunge::geometry::EnclosingCircleEvent::EnclosingCircleEvent()`
- (⍙M ⍙E Z)←(¯2 2 1254) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1277) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18859,7 +19296,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `unsigned int datamunge::geometry::EnclosingCircleEvent::depth`
- (⍙M ⍙E Z)←(1244 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1267 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18872,7 +19309,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `unsigned int datamunge::geometry::EnclosingCircleEvent::depth`
- (⍙M ⍙E ⍙Z)←(1245 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1268 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18884,7 +19321,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::EnclosingCircleEvent::input_index`
- (⍙M ⍙E Z)←(1246 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1269 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18897,7 +19334,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::EnclosingCircleEvent::input_index`
- (⍙M ⍙E ⍙Z)←(1247 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1270 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18909,7 +19346,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::geometry::EnclosingCircleEvent::contained`
- (⍙M ⍙E Z)←(1248 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1271 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18922,7 +19359,7 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::geometry::EnclosingCircleEvent::contained`
- (⍙M ⍙E ⍙Z)←(1249 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1272 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18934,7 +19371,7 @@ dm⍙load
 ⍝ **Result:** Circle handle
 ⍝
 ⍝ - C++: `Circle datamunge::geometry::EnclosingCircleEvent::before`
- (⍙M ⍙E Z)←(1250 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1273 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18947,7 +19384,7 @@ dm⍙load
 ⍝ - `value` Circle handle
 ⍝
 ⍝ - C++: `Circle datamunge::geometry::EnclosingCircleEvent::before`
- (⍙M ⍙E ⍙Z)←(1251 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1274 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18959,7 +19396,7 @@ dm⍙load
 ⍝ **Result:** Circle handle
 ⍝
 ⍝ - C++: `Circle datamunge::geometry::EnclosingCircleEvent::after`
- (⍙M ⍙E Z)←(1252 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1275 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18972,7 +19409,7 @@ dm⍙load
 ⍝ - `value` Circle handle
 ⍝
 ⍝ - C++: `Circle datamunge::geometry::EnclosingCircleEvent::after`
- (⍙M ⍙E ⍙Z)←(1253 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1276 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -18997,7 +19434,7 @@ dm⍙load
 ⍝ **Result:** EnclosingCircleTrace handle
 ⍝
 ⍝ - C++: `datamunge::geometry::EnclosingCircleTrace::EnclosingCircleTrace()`
- (⍙M ⍙E Z)←(¯2 2 1269) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1292) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19009,7 +19446,7 @@ dm⍙load
 ⍝ **Result:** vector of (Point2D handle)
 ⍝
 ⍝ - C++: `std::vector<Point2D> datamunge::geometry::EnclosingCircleTrace::input`
- (⍙M ⍙E Z)←(1255 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1278 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19022,7 +19459,7 @@ dm⍙load
 ⍝ - `value` vector of (Point2D handle)
 ⍝
 ⍝ - C++: `std::vector<Point2D> datamunge::geometry::EnclosingCircleTrace::input`
- (⍙M ⍙E ⍙Z)←(1256 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1279 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19034,7 +19471,7 @@ dm⍙load
 ⍝ **Result:** vector of (Point2D handle)
 ⍝
 ⍝ - C++: `std::vector<Point2D> datamunge::geometry::EnclosingCircleTrace::shuffled`
- (⍙M ⍙E Z)←(1257 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1280 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19047,7 +19484,7 @@ dm⍙load
 ⍝ - `value` vector of (Point2D handle)
 ⍝
 ⍝ - C++: `std::vector<Point2D> datamunge::geometry::EnclosingCircleTrace::shuffled`
- (⍙M ⍙E ⍙Z)←(1258 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1281 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19059,7 +19496,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::geometry::EnclosingCircleTrace::permutation`
- (⍙M ⍙E Z)←(1259 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1282 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19072,7 +19509,7 @@ dm⍙load
 ⍝ - `value` integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::geometry::EnclosingCircleTrace::permutation`
- (⍙M ⍙E ⍙Z)←(1260 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1283 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19084,7 +19521,7 @@ dm⍙load
 ⍝ **Result:** Circle handle
 ⍝
 ⍝ - C++: `Circle datamunge::geometry::EnclosingCircleTrace::initial`
- (⍙M ⍙E Z)←(1261 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1284 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19097,7 +19534,7 @@ dm⍙load
 ⍝ - `value` Circle handle
 ⍝
 ⍝ - C++: `Circle datamunge::geometry::EnclosingCircleTrace::initial`
- (⍙M ⍙E ⍙Z)←(1262 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1285 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19109,7 +19546,7 @@ dm⍙load
 ⍝ **Result:** Circle handle
 ⍝
 ⍝ - C++: `Circle datamunge::geometry::EnclosingCircleTrace::result`
- (⍙M ⍙E Z)←(1263 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1286 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19122,7 +19559,7 @@ dm⍙load
 ⍝ - `value` Circle handle
 ⍝
 ⍝ - C++: `Circle datamunge::geometry::EnclosingCircleTrace::result`
- (⍙M ⍙E ⍙Z)←(1264 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1287 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19134,7 +19571,7 @@ dm⍙load
 ⍝ **Result:** vector of (EnclosingCircleEvent handle)
 ⍝
 ⍝ - C++: `std::vector<EnclosingCircleEvent> datamunge::geometry::EnclosingCircleTrace::events`
- (⍙M ⍙E Z)←(1265 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1288 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19147,7 +19584,7 @@ dm⍙load
 ⍝ - `value` vector of (EnclosingCircleEvent handle)
 ⍝
 ⍝ - C++: `std::vector<EnclosingCircleEvent> datamunge::geometry::EnclosingCircleTrace::events`
- (⍙M ⍙E ⍙Z)←(1266 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1289 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19159,7 +19596,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::EnclosingCircleTrace::captured_entries`
- (⍙M ⍙E Z)←(1267 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1290 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19172,7 +19609,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::EnclosingCircleTrace::captured_entries`
- (⍙M ⍙E ⍙Z)←(1268 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1291 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19197,7 +19634,7 @@ dm⍙load
 ⍝ **Result:** EnclosingCircleCheck handle
 ⍝
 ⍝ - C++: `datamunge::geometry::EnclosingCircleCheck::EnclosingCircleCheck()`
- (⍙M ⍙E Z)←(¯2 2 1276) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1299) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19209,7 +19646,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::geometry::EnclosingCircleCheck::residuals`
- (⍙M ⍙E Z)←(1270 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1293 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19222,7 +19659,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::geometry::EnclosingCircleCheck::residuals`
- (⍙M ⍙E ⍙Z)←(1271 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1294 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19234,7 +19671,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::EnclosingCircleCheck::outside`
- (⍙M ⍙E Z)←(1272 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1295 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19247,7 +19684,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::EnclosingCircleCheck::outside`
- (⍙M ⍙E ⍙Z)←(1273 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1296 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19259,7 +19696,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::EnclosingCircleCheck::near_boundary`
- (⍙M ⍙E Z)←(1274 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1297 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19272,7 +19709,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::EnclosingCircleCheck::near_boundary`
- (⍙M ⍙E ⍙Z)←(1275 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1298 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19297,7 +19734,7 @@ dm⍙load
 ⍝ **Result:** SegmentIntersectionRun handle
 ⍝
 ⍝ - C++: `datamunge::geometry::SegmentIntersectionRun::SegmentIntersectionRun()`
- (⍙M ⍙E Z)←(¯2 2 1291) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1314) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19309,7 +19746,7 @@ dm⍙load
 ⍝ **Result:** integer (dm∆SegmentContact∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `SegmentContact datamunge::geometry::SegmentIntersectionRun::contact`
- (⍙M ⍙E Z)←(1277 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1300 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19322,7 +19759,7 @@ dm⍙load
 ⍝ - `value` integer (dm∆SegmentContact∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `SegmentContact datamunge::geometry::SegmentIntersectionRun::contact`
- (⍙M ⍙E ⍙Z)←(1278 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1301 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19334,7 +19771,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::array<int, 4> datamunge::geometry::SegmentIntersectionRun::orientations`
- (⍙M ⍙E Z)←(1279 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1302 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19347,7 +19784,7 @@ dm⍙load
 ⍝ - `value` integer vector
 ⍝
 ⍝ - C++: `std::array<int, 4> datamunge::geometry::SegmentIntersectionRun::orientations`
- (⍙M ⍙E ⍙Z)←(1280 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1303 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19359,7 +19796,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::SegmentIntersectionRun::orientation_tests`
- (⍙M ⍙E Z)←(1281 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1304 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19372,7 +19809,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::SegmentIntersectionRun::orientation_tests`
- (⍙M ⍙E ⍙Z)←(1282 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1305 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19384,7 +19821,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::SegmentIntersectionRun::bounding_tests`
- (⍙M ⍙E Z)←(1283 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1306 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19397,7 +19834,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::SegmentIntersectionRun::bounding_tests`
- (⍙M ⍙E ⍙Z)←(1284 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1307 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19409,7 +19846,7 @@ dm⍙load
 ⍝ **Result:** Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::SegmentIntersectionRun::first`
- (⍙M ⍙E Z)←(1285 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1308 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19422,7 +19859,7 @@ dm⍙load
 ⍝ - `value` Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::SegmentIntersectionRun::first`
- (⍙M ⍙E ⍙Z)←(1286 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1309 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19434,7 +19871,7 @@ dm⍙load
 ⍝ **Result:** Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::SegmentIntersectionRun::second`
- (⍙M ⍙E Z)←(1287 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1310 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19447,7 +19884,7 @@ dm⍙load
 ⍝ - `value` Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::SegmentIntersectionRun::second`
- (⍙M ⍙E ⍙Z)←(1288 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1311 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19459,7 +19896,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::geometry::SegmentIntersectionRun::point_constructed`
- (⍙M ⍙E Z)←(1289 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1312 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19472,7 +19909,7 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::geometry::SegmentIntersectionRun::point_constructed`
- (⍙M ⍙E ⍙Z)←(1290 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1313 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19496,7 +19933,7 @@ dm⍙load
 ⍝ **Result:** PolygonEarCandidate handle
 ⍝
 ⍝ - C++: `datamunge::geometry::PolygonEarCandidate::PolygonEarCandidate()`
- (⍙M ⍙E Z)←(¯2 2 1306) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1329) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19508,7 +19945,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::PolygonEarCandidate::ring_size`
- (⍙M ⍙E Z)←(1292 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1315 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19521,7 +19958,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::PolygonEarCandidate::ring_size`
- (⍙M ⍙E ⍙Z)←(1293 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1316 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19533,7 +19970,7 @@ dm⍙load
 ⍝ **Result:** Triangle handle
 ⍝
 ⍝ - C++: `Triangle datamunge::geometry::PolygonEarCandidate::triangle`
- (⍙M ⍙E Z)←(1294 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1317 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19546,7 +19983,7 @@ dm⍙load
 ⍝ - `value` Triangle handle
 ⍝
 ⍝ - C++: `Triangle datamunge::geometry::PolygonEarCandidate::triangle`
- (⍙M ⍙E ⍙Z)←(1295 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1318 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19558,7 +19995,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::geometry::PolygonEarCandidate::orientation`
- (⍙M ⍙E Z)←(1296 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1319 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19571,7 +20008,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `int datamunge::geometry::PolygonEarCandidate::orientation`
- (⍙M ⍙E ⍙Z)←(1297 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1320 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19583,7 +20020,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::PolygonEarCandidate::containment_tests`
- (⍙M ⍙E Z)←(1298 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1321 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19596,7 +20033,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::PolygonEarCandidate::containment_tests`
- (⍙M ⍙E ⍙Z)←(1299 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1322 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19608,7 +20045,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::geometry::PolygonEarCandidate::has_blocker`
- (⍙M ⍙E Z)←(1300 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1323 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19621,7 +20058,7 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::geometry::PolygonEarCandidate::has_blocker`
- (⍙M ⍙E ⍙Z)←(1301 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1324 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19633,7 +20070,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::PolygonEarCandidate::blocker`
- (⍙M ⍙E Z)←(1302 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1325 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19646,7 +20083,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::PolygonEarCandidate::blocker`
- (⍙M ⍙E ⍙Z)←(1303 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1326 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19658,7 +20095,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::geometry::PolygonEarCandidate::clipped`
- (⍙M ⍙E Z)←(1304 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1327 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19671,7 +20108,7 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::geometry::PolygonEarCandidate::clipped`
- (⍙M ⍙E ⍙Z)←(1305 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1328 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19695,7 +20132,7 @@ dm⍙load
 ⍝ **Result:** PolygonEarClip handle
 ⍝
 ⍝ - C++: `datamunge::geometry::PolygonEarClip::PolygonEarClip()`
- (⍙M ⍙E Z)←(¯2 2 1311) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1334) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19707,7 +20144,7 @@ dm⍙load
 ⍝ **Result:** Triangle handle
 ⍝
 ⍝ - C++: `Triangle datamunge::geometry::PolygonEarClip::triangle`
- (⍙M ⍙E Z)←(1307 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1330 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19720,7 +20157,7 @@ dm⍙load
 ⍝ - `value` Triangle handle
 ⍝
 ⍝ - C++: `Triangle datamunge::geometry::PolygonEarClip::triangle`
- (⍙M ⍙E ⍙Z)←(1308 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1331 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19732,7 +20169,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::geometry::PolygonEarClip::remaining`
- (⍙M ⍙E Z)←(1309 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1332 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19745,7 +20182,7 @@ dm⍙load
 ⍝ - `value` integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::geometry::PolygonEarClip::remaining`
- (⍙M ⍙E ⍙Z)←(1310 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1333 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19769,7 +20206,7 @@ dm⍙load
 ⍝ **Result:** PolygonTriangulationOptions handle
 ⍝
 ⍝ - C++: `datamunge::geometry::PolygonTriangulationOptions::PolygonTriangulationOptions()`
- (⍙M ⍙E Z)←(¯2 2 1316) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1339) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19781,7 +20218,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::PolygonTriangulationOptions::max_predicates`
- (⍙M ⍙E Z)←(1312 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1335 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19794,7 +20231,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::PolygonTriangulationOptions::max_predicates`
- (⍙M ⍙E ⍙Z)←(1313 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1336 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19806,7 +20243,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::PolygonTriangulationOptions::max_trace_entries`
- (⍙M ⍙E Z)←(1314 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1337 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19819,7 +20256,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::PolygonTriangulationOptions::max_trace_entries`
- (⍙M ⍙E ⍙Z)←(1315 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1338 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19843,7 +20280,7 @@ dm⍙load
 ⍝ **Result:** PolygonTriangulationRun handle
 ⍝
 ⍝ - C++: `datamunge::geometry::PolygonTriangulationRun::PolygonTriangulationRun()`
- (⍙M ⍙E Z)←(¯2 2 1327) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1350) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19855,7 +20292,7 @@ dm⍙load
 ⍝ **Result:** vector of (Triangle handle)
 ⍝
 ⍝ - C++: `std::vector<Triangle> datamunge::geometry::PolygonTriangulationRun::triangles`
- (⍙M ⍙E Z)←(1317 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1340 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19868,7 +20305,7 @@ dm⍙load
 ⍝ - `value` vector of (Triangle handle)
 ⍝
 ⍝ - C++: `std::vector<Triangle> datamunge::geometry::PolygonTriangulationRun::triangles`
- (⍙M ⍙E ⍙Z)←(1318 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1341 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19880,7 +20317,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::geometry::PolygonTriangulationRun::reversed`
- (⍙M ⍙E Z)←(1319 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1342 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19893,7 +20330,7 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::geometry::PolygonTriangulationRun::reversed`
- (⍙M ⍙E ⍙Z)←(1320 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1343 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19905,7 +20342,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::PolygonTriangulationRun::orientations`
- (⍙M ⍙E Z)←(1321 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1344 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19918,7 +20355,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::PolygonTriangulationRun::orientations`
- (⍙M ⍙E ⍙Z)←(1322 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1345 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19930,7 +20367,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::PolygonTriangulationRun::candidates`
- (⍙M ⍙E Z)←(1323 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1346 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19943,7 +20380,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::PolygonTriangulationRun::candidates`
- (⍙M ⍙E ⍙Z)←(1324 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1347 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19955,7 +20392,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::PolygonTriangulationRun::containment_tests`
- (⍙M ⍙E Z)←(1325 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1348 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19968,7 +20405,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::PolygonTriangulationRun::containment_tests`
- (⍙M ⍙E ⍙Z)←(1326 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1349 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -19992,7 +20429,7 @@ dm⍙load
 ⍝ **Result:** PolygonTriangulationTrace handle
 ⍝
 ⍝ - C++: `datamunge::geometry::PolygonTriangulationTrace::PolygonTriangulationTrace()`
- (⍙M ⍙E Z)←(¯2 2 1336) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1359) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20004,7 +20441,7 @@ dm⍙load
 ⍝ **Result:** PolygonTriangulationRun handle
 ⍝
 ⍝ - C++: `PolygonTriangulationRun datamunge::geometry::PolygonTriangulationTrace::run`
- (⍙M ⍙E Z)←(1328 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1351 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20017,7 +20454,7 @@ dm⍙load
 ⍝ - `value` PolygonTriangulationRun handle
 ⍝
 ⍝ - C++: `PolygonTriangulationRun datamunge::geometry::PolygonTriangulationTrace::run`
- (⍙M ⍙E ⍙Z)←(1329 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1352 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20029,7 +20466,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::geometry::PolygonTriangulationTrace::initial_ring`
- (⍙M ⍙E Z)←(1330 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1353 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20042,7 +20479,7 @@ dm⍙load
 ⍝ - `value` integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::geometry::PolygonTriangulationTrace::initial_ring`
- (⍙M ⍙E ⍙Z)←(1331 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1354 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20054,7 +20491,7 @@ dm⍙load
 ⍝ **Result:** vector of (PolygonEarCandidate handle)
 ⍝
 ⍝ - C++: `std::vector<PolygonEarCandidate> datamunge::geometry::PolygonTriangulationTrace::candidates`
- (⍙M ⍙E Z)←(1332 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1355 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20067,7 +20504,7 @@ dm⍙load
 ⍝ - `value` vector of (PolygonEarCandidate handle)
 ⍝
 ⍝ - C++: `std::vector<PolygonEarCandidate> datamunge::geometry::PolygonTriangulationTrace::candidates`
- (⍙M ⍙E ⍙Z)←(1333 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1356 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20079,7 +20516,7 @@ dm⍙load
 ⍝ **Result:** vector of (PolygonEarClip handle)
 ⍝
 ⍝ - C++: `std::vector<PolygonEarClip> datamunge::geometry::PolygonTriangulationTrace::clips`
- (⍙M ⍙E Z)←(1334 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1357 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20092,7 +20529,7 @@ dm⍙load
 ⍝ - `value` vector of (PolygonEarClip handle)
 ⍝
 ⍝ - C++: `std::vector<PolygonEarClip> datamunge::geometry::PolygonTriangulationTrace::clips`
- (⍙M ⍙E ⍙Z)←(1335 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1358 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20117,7 +20554,7 @@ dm⍙load
 ⍝ **Result:** DiameterResult handle
 ⍝
 ⍝ - C++: `datamunge::geometry::DiameterResult::DiameterResult()`
- (⍙M ⍙E Z)←(¯2 2 1343) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1366) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20129,7 +20566,7 @@ dm⍙load
 ⍝ **Result:** Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::DiameterResult::a`
- (⍙M ⍙E Z)←(1337 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1360 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20142,7 +20579,7 @@ dm⍙load
 ⍝ - `value` Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::DiameterResult::a`
- (⍙M ⍙E ⍙Z)←(1338 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1361 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20154,7 +20591,7 @@ dm⍙load
 ⍝ **Result:** Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::DiameterResult::b`
- (⍙M ⍙E Z)←(1339 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1362 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20167,7 +20604,7 @@ dm⍙load
 ⍝ - `value` Point2D handle
 ⍝
 ⍝ - C++: `Point2D datamunge::geometry::DiameterResult::b`
- (⍙M ⍙E ⍙Z)←(1340 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1363 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20179,7 +20616,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::geometry::DiameterResult::distance`
- (⍙M ⍙E Z)←(1341 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1364 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20192,7 +20629,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::geometry::DiameterResult::distance`
- (⍙M ⍙E ⍙Z)←(1342 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1365 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20217,7 +20654,7 @@ dm⍙load
 ⍝ **Result:** DiameterOptions handle
 ⍝
 ⍝ - C++: `datamunge::geometry::DiameterOptions::DiameterOptions()`
- (⍙M ⍙E Z)←(¯2 2 1350) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1373) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20229,7 +20666,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DiameterOptions::max_points`
- (⍙M ⍙E Z)←(1344 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1367 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20242,7 +20679,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DiameterOptions::max_points`
- (⍙M ⍙E ⍙Z)←(1345 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1368 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20254,7 +20691,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DiameterOptions::max_events`
- (⍙M ⍙E Z)←(1346 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1369 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20267,7 +20704,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DiameterOptions::max_events`
- (⍙M ⍙E ⍙Z)←(1347 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1370 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20279,7 +20716,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DiameterOptions::max_trace_entries`
- (⍙M ⍙E Z)←(1348 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1371 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20292,7 +20729,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DiameterOptions::max_trace_entries`
- (⍙M ⍙E ⍙Z)←(1349 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1372 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20317,7 +20754,7 @@ dm⍙load
 ⍝ **Result:** CaliperEvent handle
 ⍝
 ⍝ - C++: `datamunge::geometry::CaliperEvent::CaliperEvent()`
- (⍙M ⍙E Z)←(¯2 2 1365) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1388) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20329,7 +20766,7 @@ dm⍙load
 ⍝ **Result:** integer (dm∆CaliperEventKind∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `CaliperEventKind datamunge::geometry::CaliperEvent::kind`
- (⍙M ⍙E Z)←(1351 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1374 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20342,7 +20779,7 @@ dm⍙load
 ⍝ - `value` integer (dm∆CaliperEventKind∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `CaliperEventKind datamunge::geometry::CaliperEvent::kind`
- (⍙M ⍙E ⍙Z)←(1352 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1375 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20354,7 +20791,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::CaliperEvent::first`
- (⍙M ⍙E Z)←(1353 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1376 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20367,7 +20804,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::CaliperEvent::first`
- (⍙M ⍙E ⍙Z)←(1354 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1377 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20379,7 +20816,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::CaliperEvent::second`
- (⍙M ⍙E Z)←(1355 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1378 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20392,7 +20829,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::CaliperEvent::second`
- (⍙M ⍙E ⍙Z)←(1356 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1379 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20404,7 +20841,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::CaliperEvent::next`
- (⍙M ⍙E Z)←(1357 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1380 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20417,7 +20854,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::CaliperEvent::next`
- (⍙M ⍙E ⍙Z)←(1358 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1381 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20429,7 +20866,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::geometry::CaliperEvent::area_sign`
- (⍙M ⍙E Z)←(1359 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1382 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20442,7 +20879,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `int datamunge::geometry::CaliperEvent::area_sign`
- (⍙M ⍙E ⍙Z)←(1360 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1383 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20454,7 +20891,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::geometry::CaliperEvent::distance`
- (⍙M ⍙E Z)←(1361 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1384 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20467,7 +20904,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::geometry::CaliperEvent::distance`
- (⍙M ⍙E ⍙Z)←(1362 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1385 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20479,7 +20916,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::geometry::CaliperEvent::improved`
- (⍙M ⍙E Z)←(1363 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1386 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20492,7 +20929,7 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::geometry::CaliperEvent::improved`
- (⍙M ⍙E ⍙Z)←(1364 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1387 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20517,7 +20954,7 @@ dm⍙load
 ⍝ **Result:** DiameterRun handle
 ⍝
 ⍝ - C++: `datamunge::geometry::DiameterRun::DiameterRun()`
- (⍙M ⍙E Z)←(¯2 2 1378) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1401) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20529,7 +20966,7 @@ dm⍙load
 ⍝ **Result:** DiameterResult handle
 ⍝
 ⍝ - C++: `DiameterResult datamunge::geometry::DiameterRun::result`
- (⍙M ⍙E Z)←(1366 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1389 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20542,7 +20979,7 @@ dm⍙load
 ⍝ - `value` DiameterResult handle
 ⍝
 ⍝ - C++: `DiameterResult datamunge::geometry::DiameterRun::result`
- (⍙M ⍙E ⍙Z)←(1367 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1390 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20554,7 +20991,7 @@ dm⍙load
 ⍝ **Result:** vector of (Point2D handle)
 ⍝
 ⍝ - C++: `std::vector<Point2D> datamunge::geometry::DiameterRun::hull`
- (⍙M ⍙E Z)←(1368 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1391 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20567,7 +21004,7 @@ dm⍙load
 ⍝ - `value` vector of (Point2D handle)
 ⍝
 ⍝ - C++: `std::vector<Point2D> datamunge::geometry::DiameterRun::hull`
- (⍙M ⍙E ⍙Z)←(1369 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1392 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20579,7 +21016,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DiameterRun::area_tests`
- (⍙M ⍙E Z)←(1370 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1393 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20592,7 +21029,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DiameterRun::area_tests`
- (⍙M ⍙E ⍙Z)←(1371 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1394 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20604,7 +21041,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DiameterRun::pair_tests`
- (⍙M ⍙E Z)←(1372 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1395 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20617,7 +21054,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DiameterRun::pair_tests`
- (⍙M ⍙E ⍙Z)←(1373 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1396 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20629,7 +21066,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DiameterRun::pointer_advances`
- (⍙M ⍙E Z)←(1374 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1397 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20642,7 +21079,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::geometry::DiameterRun::pointer_advances`
- (⍙M ⍙E ⍙Z)←(1375 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1398 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20654,7 +21091,7 @@ dm⍙load
 ⍝ **Result:** vector of (CaliperEvent handle)
 ⍝
 ⍝ - C++: `std::vector<CaliperEvent> datamunge::geometry::DiameterRun::events`
- (⍙M ⍙E Z)←(1376 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1399 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20667,7 +21104,7 @@ dm⍙load
 ⍝ - `value` vector of (CaliperEvent handle)
 ⍝
 ⍝ - C++: `std::vector<CaliperEvent> datamunge::geometry::DiameterRun::events`
- (⍙M ⍙E ⍙Z)←(1377 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1400 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20686,7 +21123,7 @@ dm⍙load
 ⍝ **Result:** VoronoiDiagram handle
 ⍝
 ⍝ - C++: `datamunge::geometry::VoronoiDiagram::VoronoiDiagram()`
- (⍙M ⍙E Z)←(¯2 2 1383) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1406) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20698,7 +21135,7 @@ dm⍙load
 ⍝ **Result:** vector of (Point2D handle)
 ⍝
 ⍝ - C++: `std::vector<Point2D> datamunge::geometry::VoronoiDiagram::vertices`
- (⍙M ⍙E Z)←(1379 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1402 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20711,7 +21148,7 @@ dm⍙load
 ⍝ - `value` vector of (Point2D handle)
 ⍝
 ⍝ - C++: `std::vector<Point2D> datamunge::geometry::VoronoiDiagram::vertices`
- (⍙M ⍙E ⍙Z)←(1380 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1403 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20723,7 +21160,7 @@ dm⍙load
 ⍝ **Result:** vector of (vector of (Point2D handle))
 ⍝
 ⍝ - C++: `std::vector<std::vector<Point2D>> datamunge::geometry::VoronoiDiagram::cells`
- (⍙M ⍙E Z)←(1381 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1404 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20736,7 +21173,7 @@ dm⍙load
 ⍝ - `value` vector of (vector of (Point2D handle))
 ⍝
 ⍝ - C++: `std::vector<std::vector<Point2D>> datamunge::geometry::VoronoiDiagram::cells`
- (⍙M ⍙E ⍙Z)←(1382 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1405 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20775,7 +21212,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If dimensions overflow or do not match values. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `datamunge::LinalgMatrix::LinalgMatrix(const std::vector<double> & values, std::size_t rows, std::size_t cols, bool sparse = false)`
- (⍙M ⍙E Z)←(¯2 1 1394) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1417) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20790,7 +21227,7 @@ dm⍙load
 ⍝ **Result:** integer: Number of rows.
 ⍝
 ⍝ - C++: `std::size_t datamunge::LinalgMatrix::rows() const`
- (⍙M ⍙E Z)←(1384 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1407 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20805,7 +21242,7 @@ dm⍙load
 ⍝ **Result:** integer: Number of columns.
 ⍝
 ⍝ - C++: `std::size_t datamunge::LinalgMatrix::cols() const`
- (⍙M ⍙E Z)←(1385 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1408 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20820,7 +21257,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1): True for CSR results; inverse actions and solves return dense results.
 ⍝
 ⍝ - C++: `bool datamunge::LinalgMatrix::is_sparse() const`
- (⍙M ⍙E Z)←(1386 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1409 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20841,7 +21278,7 @@ dm⍙load
 ⍝ **Result:** LinalgMatrix handle: Deferred transpose handle.
 ⍝
 ⍝ - C++: `LinalgMatrix datamunge::LinalgMatrix::transpose() const`
- (⍙M ⍙E Z)←(1387 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1410 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20868,7 +21305,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If inner dimensions differ. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `LinalgMatrix datamunge::LinalgMatrix::multiply(const LinalgMatrix & other) const`
- (⍙M ⍙E Z)←(1388 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1411 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20892,7 +21329,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If this matrix is not square. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `LinalgMatrix datamunge::LinalgMatrix::inverse_action() const`
- (⍙M ⍙E Z)←(1389 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1412 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20920,7 +21357,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: For singular or rank-deficient systems. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `LinalgMatrix datamunge::LinalgMatrix::solve(const LinalgMatrix & rhs) const`
- (⍙M ⍙E Z)←(1390 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1413 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20946,7 +21383,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: For singular or rank-deficient systems. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `LinalgMatrix datamunge::LinalgMatrix::eval() const`
- (⍙M ⍙E Z)←(1391 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1414 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20971,7 +21408,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: For singular or rank-deficient systems. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LinalgMatrix::values() const`
- (⍙M ⍙E Z)←(1392 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1415 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -20999,7 +21436,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: For singular or rank-deficient systems. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `std::string datamunge::LinalgMatrix::text() const`
- (⍙M ⍙E Z)←(1393 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1416 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21025,7 +21462,7 @@ dm⍙load
 ⍝ **Result:** RHS handle
 ⍝
 ⍝ - C++: `datamunge::ode::RHS::RHS()`
- (⍙M ⍙E Z)←(¯2 2 1396) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1419) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21044,7 +21481,7 @@ dm⍙load
 ⍝ - `evaluate` (abstract: required) — C++ `std::vector<double> datamunge::ode::RHS::evaluate(double t, const std::vector<double> & y)`
 ⍝
 ⍝ The object lives until `dm∆Delete obj`, or while C++ owns it.
- (⍙M ⍙E Z)←(¯2 2 1396 P) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1419 P) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21071,7 +21508,7 @@ dm⍙load
 ⍝ - C++: `std::vector<double> datamunge::ode::RHS::evaluate(double t, const std::vector<double> & y)`
 ⍝
 ⍝ **See also:** `dm∆solve()`
- (⍙M ⍙E Z)←(1395 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1418 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21095,7 +21532,7 @@ dm⍙load
 ⍝ **Result:** ODEOptions handle
 ⍝
 ⍝ - C++: `datamunge::ode::ODEOptions::ODEOptions()`
- (⍙M ⍙E Z)←(¯2 2 1409) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1432) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21107,7 +21544,7 @@ dm⍙load
 ⍝ **Result:** integer (dm∆StepMethod∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `StepMethod datamunge::ode::ODEOptions::method`
- (⍙M ⍙E Z)←(1397 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1420 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21120,7 +21557,7 @@ dm⍙load
 ⍝ - `value` integer (dm∆StepMethod∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `StepMethod datamunge::ode::ODEOptions::method`
- (⍙M ⍙E ⍙Z)←(1398 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1421 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21132,7 +21569,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ode::ODEOptions::multistep_order`
- (⍙M ⍙E Z)←(1399 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1422 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21145,7 +21582,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ode::ODEOptions::multistep_order`
- (⍙M ⍙E ⍙Z)←(1400 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1423 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21157,7 +21594,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODEOptions::step_size`
- (⍙M ⍙E Z)←(1401 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1424 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21170,7 +21607,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODEOptions::step_size`
- (⍙M ⍙E ⍙Z)←(1402 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1425 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21182,7 +21619,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODEOptions::abs_tol`
- (⍙M ⍙E Z)←(1403 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1426 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21195,7 +21632,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODEOptions::abs_tol`
- (⍙M ⍙E ⍙Z)←(1404 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1427 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21207,7 +21644,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODEOptions::rel_tol`
- (⍙M ⍙E Z)←(1405 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1428 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21220,7 +21657,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODEOptions::rel_tol`
- (⍙M ⍙E ⍙Z)←(1406 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1429 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21232,7 +21669,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODEOptions::max_step`
- (⍙M ⍙E Z)←(1407 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1430 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21245,7 +21682,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODEOptions::max_step`
- (⍙M ⍙E ⍙Z)←(1408 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1431 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21269,7 +21706,7 @@ dm⍙load
 ⍝ **Result:** ODEExecutionLimits handle
 ⍝
 ⍝ - C++: `datamunge::ode::ODEExecutionLimits::ODEExecutionLimits()`
- (⍙M ⍙E Z)←(¯2 2 1418) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1441) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21281,7 +21718,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ode::ODEExecutionLimits::max_attempts`
- (⍙M ⍙E Z)←(1410 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1433 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21294,7 +21731,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ode::ODEExecutionLimits::max_attempts`
- (⍙M ⍙E ⍙Z)←(1411 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1434 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21306,7 +21743,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ode::ODEExecutionLimits::max_evaluations`
- (⍙M ⍙E Z)←(1412 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1435 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21319,7 +21756,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ode::ODEExecutionLimits::max_evaluations`
- (⍙M ⍙E ⍙Z)←(1413 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1436 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21331,7 +21768,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ode::ODEExecutionLimits::max_solution_entries`
- (⍙M ⍙E Z)←(1414 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1437 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21344,7 +21781,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ode::ODEExecutionLimits::max_solution_entries`
- (⍙M ⍙E ⍙Z)←(1415 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1438 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21356,7 +21793,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ode::ODEExecutionLimits::max_trace_entries`
- (⍙M ⍙E Z)←(1416 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1439 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21369,7 +21806,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ode::ODEExecutionLimits::max_trace_entries`
- (⍙M ⍙E ⍙Z)←(1417 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1440 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21393,7 +21830,7 @@ dm⍙load
 ⍝ **Result:** ODESolution handle
 ⍝
 ⍝ - C++: `datamunge::ode::ODESolution::ODESolution()`
- (⍙M ⍙E Z)←(¯2 2 1426) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1449) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21405,7 +21842,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ode::ODESolution::steps_taken`
- (⍙M ⍙E Z)←(1422 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1445 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21418,7 +21855,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ode::ODESolution::steps_taken`
- (⍙M ⍙E ⍙Z)←(1423 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1446 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21430,7 +21867,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ode::ODESolution::function_evaluations`
- (⍙M ⍙E Z)←(1424 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1447 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21443,7 +21880,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ode::ODESolution::function_evaluations`
- (⍙M ⍙E ⍙Z)←(1425 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1448 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21465,7 +21902,7 @@ dm⍙load
 ⍝ - C++: `std::size_t datamunge::ode::ODESolution::size() const`
 ⍝
 ⍝ **See also:** `dm∆time_at()`, `dm∆state_at()`
- (⍙M ⍙E Z)←(1419 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1442 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21493,7 +21930,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::ode::ODESolution::time_at(std::size_t index) const`
 ⍝
 ⍝ **See also:** `dm∆state_at()`
- (⍙M ⍙E Z)←(1420 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1443 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21521,7 +21958,7 @@ dm⍙load
 ⍝ - C++: `const std::vector<double> & datamunge::ode::ODESolution::state_at(std::size_t index) const`
 ⍝
 ⍝ **See also:** `dm∆time_at()`
- (⍙M ⍙E Z)←(1421 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1444 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21545,7 +21982,7 @@ dm⍙load
 ⍝ **Result:** ODEEvaluation handle
 ⍝
 ⍝ - C++: `datamunge::ode::ODEEvaluation::ODEEvaluation()`
- (⍙M ⍙E Z)←(¯2 2 1433) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1456) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21557,7 +21994,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODEEvaluation::time`
- (⍙M ⍙E Z)←(1427 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1450 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21570,7 +22007,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODEEvaluation::time`
- (⍙M ⍙E ⍙Z)←(1428 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1451 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21582,7 +22019,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ode::ODEEvaluation::state`
- (⍙M ⍙E Z)←(1429 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1452 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21595,7 +22032,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ode::ODEEvaluation::state`
- (⍙M ⍙E ⍙Z)←(1430 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1453 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21607,7 +22044,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ode::ODEEvaluation::derivative`
- (⍙M ⍙E Z)←(1431 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1454 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21620,7 +22057,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ode::ODEEvaluation::derivative`
- (⍙M ⍙E ⍙Z)←(1432 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1455 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21644,7 +22081,7 @@ dm⍙load
 ⍝ **Result:** ODEAttempt handle
 ⍝
 ⍝ - C++: `datamunge::ode::ODEAttempt::ODEAttempt()`
- (⍙M ⍙E Z)←(¯2 2 1456) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1479) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21656,7 +22093,7 @@ dm⍙load
 ⍝ **Result:** integer (dm∆ODEAttemptKind∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `ODEAttemptKind datamunge::ode::ODEAttempt::kind`
- (⍙M ⍙E Z)←(1434 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1457 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21669,7 +22106,7 @@ dm⍙load
 ⍝ - `value` integer (dm∆ODEAttemptKind∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `ODEAttemptKind datamunge::ode::ODEAttempt::kind`
- (⍙M ⍙E ⍙Z)←(1435 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1458 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21681,7 +22118,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODEAttempt::time_before`
- (⍙M ⍙E Z)←(1436 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1459 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21694,7 +22131,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODEAttempt::time_before`
- (⍙M ⍙E ⍙Z)←(1437 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1460 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21706,7 +22143,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODEAttempt::step`
- (⍙M ⍙E Z)←(1438 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1461 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21719,7 +22156,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODEAttempt::step`
- (⍙M ⍙E ⍙Z)←(1439 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1462 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21731,7 +22168,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ode::ODEAttempt::before`
- (⍙M ⍙E Z)←(1440 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1463 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21744,7 +22181,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ode::ODEAttempt::before`
- (⍙M ⍙E ⍙Z)←(1441 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1464 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21756,7 +22193,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ode::ODEAttempt::proposed`
- (⍙M ⍙E Z)←(1442 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1465 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21769,7 +22206,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ode::ODEAttempt::proposed`
- (⍙M ⍙E ⍙Z)←(1443 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1466 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21781,7 +22218,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODEAttempt::time_after`
- (⍙M ⍙E Z)←(1444 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1467 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21794,7 +22231,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODEAttempt::time_after`
- (⍙M ⍙E ⍙Z)←(1445 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1468 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21806,7 +22243,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODEAttempt::error_norm`
- (⍙M ⍙E Z)←(1446 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1469 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21819,7 +22256,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODEAttempt::error_norm`
- (⍙M ⍙E ⍙Z)←(1447 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1470 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21831,7 +22268,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::ode::ODEAttempt::error_widened`
- (⍙M ⍙E Z)←(1448 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1471 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21844,7 +22281,7 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::ode::ODEAttempt::error_widened`
- (⍙M ⍙E ⍙Z)←(1449 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1472 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21856,7 +22293,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::ode::ODEAttempt::accepted`
- (⍙M ⍙E Z)←(1450 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1473 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21869,7 +22306,7 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::ode::ODEAttempt::accepted`
- (⍙M ⍙E ⍙Z)←(1451 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1474 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21881,7 +22318,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ode::ODEAttempt::evaluation_begin`
- (⍙M ⍙E Z)←(1452 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1475 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21894,7 +22331,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ode::ODEAttempt::evaluation_begin`
- (⍙M ⍙E ⍙Z)←(1453 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1476 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21906,7 +22343,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ode::ODEAttempt::evaluation_end`
- (⍙M ⍙E Z)←(1454 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1477 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21919,7 +22356,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ode::ODEAttempt::evaluation_end`
- (⍙M ⍙E ⍙Z)←(1455 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1478 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21943,7 +22380,7 @@ dm⍙load
 ⍝ **Result:** ODETrace handle
 ⍝
 ⍝ - C++: `datamunge::ode::ODETrace::ODETrace()`
- (⍙M ⍙E Z)←(¯2 2 1475) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1498) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21955,7 +22392,7 @@ dm⍙load
 ⍝ **Result:** ODEOptions handle
 ⍝
 ⍝ - C++: `ODEOptions datamunge::ode::ODETrace::options`
- (⍙M ⍙E Z)←(1457 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1480 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21968,7 +22405,7 @@ dm⍙load
 ⍝ - `value` ODEOptions handle
 ⍝
 ⍝ - C++: `ODEOptions datamunge::ode::ODETrace::options`
- (⍙M ⍙E ⍙Z)←(1458 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1481 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21980,7 +22417,7 @@ dm⍙load
 ⍝ **Result:** ODEExecutionLimits handle
 ⍝
 ⍝ - C++: `ODEExecutionLimits datamunge::ode::ODETrace::limits`
- (⍙M ⍙E Z)←(1459 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1482 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -21993,7 +22430,7 @@ dm⍙load
 ⍝ - `value` ODEExecutionLimits handle
 ⍝
 ⍝ - C++: `ODEExecutionLimits datamunge::ode::ODETrace::limits`
- (⍙M ⍙E ⍙Z)←(1460 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1483 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22005,7 +22442,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ode::ODETrace::initial_state`
- (⍙M ⍙E Z)←(1461 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1484 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22018,7 +22455,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ode::ODETrace::initial_state`
- (⍙M ⍙E ⍙Z)←(1462 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1485 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22030,7 +22467,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODETrace::start`
- (⍙M ⍙E Z)←(1463 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1486 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22043,7 +22480,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODETrace::start`
- (⍙M ⍙E ⍙Z)←(1464 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1487 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22055,7 +22492,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODETrace::end`
- (⍙M ⍙E Z)←(1465 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1488 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22068,7 +22505,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::ode::ODETrace::end`
- (⍙M ⍙E ⍙Z)←(1466 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1489 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22080,7 +22517,7 @@ dm⍙load
 ⍝ **Result:** ODESolution handle
 ⍝
 ⍝ - C++: `ODESolution datamunge::ode::ODETrace::solution`
- (⍙M ⍙E Z)←(1467 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1490 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22093,7 +22530,7 @@ dm⍙load
 ⍝ - `value` ODESolution handle
 ⍝
 ⍝ - C++: `ODESolution datamunge::ode::ODETrace::solution`
- (⍙M ⍙E ⍙Z)←(1468 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1491 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22105,7 +22542,7 @@ dm⍙load
 ⍝ **Result:** vector of (ODEEvaluation handle)
 ⍝
 ⍝ - C++: `std::vector<ODEEvaluation> datamunge::ode::ODETrace::evaluations`
- (⍙M ⍙E Z)←(1469 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1492 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22118,7 +22555,7 @@ dm⍙load
 ⍝ - `value` vector of (ODEEvaluation handle)
 ⍝
 ⍝ - C++: `std::vector<ODEEvaluation> datamunge::ode::ODETrace::evaluations`
- (⍙M ⍙E ⍙Z)←(1470 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1493 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22130,7 +22567,7 @@ dm⍙load
 ⍝ **Result:** vector of (ODEAttempt handle)
 ⍝
 ⍝ - C++: `std::vector<ODEAttempt> datamunge::ode::ODETrace::attempts`
- (⍙M ⍙E Z)←(1471 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1494 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22143,7 +22580,7 @@ dm⍙load
 ⍝ - `value` vector of (ODEAttempt handle)
 ⍝
 ⍝ - C++: `std::vector<ODEAttempt> datamunge::ode::ODETrace::attempts`
- (⍙M ⍙E ⍙Z)←(1472 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1495 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22155,7 +22592,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ode::ODETrace::captured_entries`
- (⍙M ⍙E Z)←(1473 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1496 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22168,7 +22605,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ode::ODETrace::captured_entries`
- (⍙M ⍙E ⍙Z)←(1474 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1497 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22206,7 +22643,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If any complete method/numerical control fails. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `datamunge::ode::ODESolver::ODESolver(ODEOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1483) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1506) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22245,7 +22682,7 @@ dm⍙load
 ⍝ - C++: `ODESolution datamunge::ode::ODESolver::solve(RHS & rhs, const std::vector<double> & y0, double t_start, double t_end) const`
 ⍝
 ⍝ **See also:** `dm∆ODEAttempt`, `dm∆ODEEvaluation`
- (⍙M ⍙E Z)←(1476 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1499 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22286,7 +22723,7 @@ dm⍙load
 ⍝ - C++: `ODESolution datamunge::ode::ODESolver::solve_with_limits(RHS & rhs, const std::vector<double> & y0, double t_start, double t_end, ODEExecutionLimits limits = {}) const`
 ⍝
 ⍝ **See also:** `dm∆ODEAttempt`, `dm∆ODEEvaluation`
- (⍙M ⍙E Z)←(1477 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1500 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22327,7 +22764,7 @@ dm⍙load
 ⍝ - C++: `ODETrace datamunge::ode::ODESolver::trace(RHS & rhs, const std::vector<double> & y0, double t_start, double t_end, ODEExecutionLimits limits = {}) const`
 ⍝
 ⍝ **See also:** `dm∆ODEAttempt`, `dm∆ODEEvaluation`
- (⍙M ⍙E Z)←(1478 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1501 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22367,7 +22804,7 @@ dm⍙load
 ⍝ - C++: `ODESolution datamunge::ode::ODESolver::solve_builtin(const std::string & system, const std::vector<double> & params, const std::vector<double> & y0, double t_start, double t_end) const`
 ⍝
 ⍝ **See also:** `dm∆ODEAttempt`, `dm∆ODEEvaluation`
- (⍙M ⍙E Z)←(1479 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1502 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22409,7 +22846,7 @@ dm⍙load
 ⍝ - C++: `ODESolution datamunge::ode::ODESolver::solve_builtin_with_limits(const std::string & system, const std::vector<double> & params, const std::vector<double> & y0, double t_start, double t_end, ODEExecutionLimits limits = {}) const`
 ⍝
 ⍝ **See also:** `dm∆ODEAttempt`, `dm∆ODEEvaluation`
- (⍙M ⍙E Z)←(1480 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1503 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22451,7 +22888,7 @@ dm⍙load
 ⍝ - C++: `ODETrace datamunge::ode::ODESolver::trace_builtin(const std::string & system, const std::vector<double> & params, const std::vector<double> & y0, double t_start, double t_end, ODEExecutionLimits limits = {}) const`
 ⍝
 ⍝ **See also:** `dm∆ODEAttempt`, `dm∆ODEEvaluation`
- (⍙M ⍙E Z)←(1481 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1504 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22473,7 +22910,7 @@ dm⍙load
 ⍝ - C++: `const ODEOptions & datamunge::ode::ODESolver::options() const`
 ⍝
 ⍝ **See also:** `dm∆ODEOptions`
- (⍙M ⍙E Z)←(1482 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1505 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22492,7 +22929,7 @@ dm⍙load
 ⍝ **Result:** ACOROptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::ACOROptions::ACOROptions()`
- (⍙M ⍙E Z)←(¯2 2 1498) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1521) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22504,7 +22941,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ACOROptions::archive_size`
- (⍙M ⍙E Z)←(1484 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1507 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22517,7 +22954,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ACOROptions::archive_size`
- (⍙M ⍙E ⍙Z)←(1485 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1508 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22529,7 +22966,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ACOROptions::samples_per_iteration`
- (⍙M ⍙E Z)←(1486 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1509 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22542,7 +22979,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ACOROptions::samples_per_iteration`
- (⍙M ⍙E ⍙Z)←(1487 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1510 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22554,7 +22991,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::ACOROptions::locality`
- (⍙M ⍙E Z)←(1488 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1511 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22567,7 +23004,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::ACOROptions::locality`
- (⍙M ⍙E ⍙Z)←(1489 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1512 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22579,7 +23016,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::ACOROptions::convergence_speed`
- (⍙M ⍙E Z)←(1490 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1513 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22592,7 +23029,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::ACOROptions::convergence_speed`
- (⍙M ⍙E ⍙Z)←(1491 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1514 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22604,7 +23041,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ACOROptions::max_iterations`
- (⍙M ⍙E Z)←(1492 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1515 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22617,7 +23054,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ACOROptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1493 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1516 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22629,7 +23066,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::ACOROptions::tolerance`
- (⍙M ⍙E Z)←(1494 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1517 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22642,7 +23079,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::ACOROptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1495 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1518 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22654,7 +23091,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::ACOROptions::seed`
- (⍙M ⍙E Z)←(1496 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1519 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22667,7 +23104,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::ACOROptions::seed`
- (⍙M ⍙E ⍙Z)←(1497 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1520 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22691,7 +23128,7 @@ dm⍙load
 ⍝ **Result:** ACOR handle
 ⍝
 ⍝ - C++: `datamunge::optim::ACOR::ACOR(ACOROptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1501) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1524) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22713,7 +23150,7 @@ dm⍙load
 ⍝ **Result:** the result, then the updated arguments (one value alone, several as a vector)
 ⍝
 ⍝ - C++: `double datamunge::optim::ACOR::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const`
- (⍙M ⍙E Z)←(1499 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1522 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22728,7 +23165,7 @@ dm⍙load
 ⍝ **Result:** ACOROptions handle: The stored options.
 ⍝
 ⍝ - C++: `const ACOROptions & datamunge::optim::ACOR::options() const`
- (⍙M ⍙E Z)←(1500 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1523 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22753,7 +23190,7 @@ dm⍙load
 ⍝ **Result:** AdamOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::AdamOptions::AdamOptions()`
- (⍙M ⍙E Z)←(¯2 2 1514) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1537) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22765,7 +23202,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdamOptions::step_size`
- (⍙M ⍙E Z)←(1502 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1525 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22778,7 +23215,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdamOptions::step_size`
- (⍙M ⍙E ⍙Z)←(1503 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1526 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22790,7 +23227,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdamOptions::beta1`
- (⍙M ⍙E Z)←(1504 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1527 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22803,7 +23240,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdamOptions::beta1`
- (⍙M ⍙E ⍙Z)←(1505 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1528 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22815,7 +23252,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdamOptions::beta2`
- (⍙M ⍙E Z)←(1506 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1529 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22828,7 +23265,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdamOptions::beta2`
- (⍙M ⍙E ⍙Z)←(1507 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1530 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22840,7 +23277,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdamOptions::epsilon`
- (⍙M ⍙E Z)←(1508 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1531 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22853,7 +23290,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdamOptions::epsilon`
- (⍙M ⍙E ⍙Z)←(1509 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1532 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22865,7 +23302,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::AdamOptions::max_iterations`
- (⍙M ⍙E Z)←(1510 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1533 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22878,7 +23315,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::AdamOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1511 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1534 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22890,7 +23327,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdamOptions::tolerance`
- (⍙M ⍙E Z)←(1512 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1535 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22903,7 +23340,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdamOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1513 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1536 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22938,7 +23375,7 @@ dm⍙load
 ⍝ **Result:** Adam handle
 ⍝
 ⍝ - C++: `datamunge::optim::Adam::Adam(AdamOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1517) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1540) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22972,7 +23409,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::Adam::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆AdamOptions`
- (⍙M ⍙E Z)←(1515 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1538 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -22987,7 +23424,7 @@ dm⍙load
 ⍝ **Result:** AdamOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const AdamOptions & datamunge::optim::Adam::options() const`
- (⍙M ⍙E Z)←(1516 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1539 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23012,7 +23449,7 @@ dm⍙load
 ⍝ **Result:** AdaGradOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::AdaGradOptions::AdaGradOptions()`
- (⍙M ⍙E Z)←(¯2 2 1526) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1549) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23024,7 +23461,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdaGradOptions::step_size`
- (⍙M ⍙E Z)←(1518 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1541 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23037,7 +23474,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdaGradOptions::step_size`
- (⍙M ⍙E ⍙Z)←(1519 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1542 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23049,7 +23486,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdaGradOptions::epsilon`
- (⍙M ⍙E Z)←(1520 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1543 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23062,7 +23499,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdaGradOptions::epsilon`
- (⍙M ⍙E ⍙Z)←(1521 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1544 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23074,7 +23511,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::AdaGradOptions::max_iterations`
- (⍙M ⍙E Z)←(1522 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1545 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23087,7 +23524,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::AdaGradOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1523 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1546 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23099,7 +23536,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdaGradOptions::tolerance`
- (⍙M ⍙E Z)←(1524 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1547 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23112,7 +23549,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdaGradOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1525 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1548 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23147,7 +23584,7 @@ dm⍙load
 ⍝ **Result:** AdaGrad handle
 ⍝
 ⍝ - C++: `datamunge::optim::AdaGrad::AdaGrad(AdaGradOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1529) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1552) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23182,7 +23619,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::AdaGrad::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆AdaGradOptions`
- (⍙M ⍙E Z)←(1527 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1550 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23197,7 +23634,7 @@ dm⍙load
 ⍝ **Result:** AdaGradOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const AdaGradOptions & datamunge::optim::AdaGrad::options() const`
- (⍙M ⍙E Z)←(1528 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1551 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23222,7 +23659,7 @@ dm⍙load
 ⍝ **Result:** AdaDeltaOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::AdaDeltaOptions::AdaDeltaOptions()`
- (⍙M ⍙E Z)←(¯2 2 1538) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1561) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23234,7 +23671,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdaDeltaOptions::decay_rate`
- (⍙M ⍙E Z)←(1530 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1553 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23247,7 +23684,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdaDeltaOptions::decay_rate`
- (⍙M ⍙E ⍙Z)←(1531 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1554 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23259,7 +23696,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdaDeltaOptions::epsilon`
- (⍙M ⍙E Z)←(1532 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1555 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23272,7 +23709,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdaDeltaOptions::epsilon`
- (⍙M ⍙E ⍙Z)←(1533 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1556 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23284,7 +23721,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::AdaDeltaOptions::max_iterations`
- (⍙M ⍙E Z)←(1534 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1557 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23297,7 +23734,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::AdaDeltaOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1535 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1558 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23309,7 +23746,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdaDeltaOptions::tolerance`
- (⍙M ⍙E Z)←(1536 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1559 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23322,7 +23759,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::AdaDeltaOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1537 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1560 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23357,7 +23794,7 @@ dm⍙load
 ⍝ **Result:** AdaDelta handle
 ⍝
 ⍝ - C++: `datamunge::optim::AdaDelta::AdaDelta(AdaDeltaOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1541) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1564) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23392,7 +23829,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::AdaDelta::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆AdaDeltaOptions`
- (⍙M ⍙E Z)←(1539 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1562 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23407,7 +23844,7 @@ dm⍙load
 ⍝ **Result:** AdaDeltaOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const AdaDeltaOptions & datamunge::optim::AdaDelta::options() const`
- (⍙M ⍙E Z)←(1540 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1563 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23432,7 +23869,7 @@ dm⍙load
 ⍝ **Result:** AMSGradOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::AMSGradOptions::AMSGradOptions()`
- (⍙M ⍙E Z)←(¯2 2 1554) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1577) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23444,7 +23881,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::AMSGradOptions::step_size`
- (⍙M ⍙E Z)←(1542 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1565 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23457,7 +23894,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::AMSGradOptions::step_size`
- (⍙M ⍙E ⍙Z)←(1543 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1566 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23469,7 +23906,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::AMSGradOptions::beta1`
- (⍙M ⍙E Z)←(1544 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1567 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23482,7 +23919,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::AMSGradOptions::beta1`
- (⍙M ⍙E ⍙Z)←(1545 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1568 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23494,7 +23931,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::AMSGradOptions::beta2`
- (⍙M ⍙E Z)←(1546 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1569 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23507,7 +23944,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::AMSGradOptions::beta2`
- (⍙M ⍙E ⍙Z)←(1547 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1570 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23519,7 +23956,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::AMSGradOptions::epsilon`
- (⍙M ⍙E Z)←(1548 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1571 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23532,7 +23969,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::AMSGradOptions::epsilon`
- (⍙M ⍙E ⍙Z)←(1549 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1572 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23544,7 +23981,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::AMSGradOptions::max_iterations`
- (⍙M ⍙E Z)←(1550 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1573 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23557,7 +23994,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::AMSGradOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1551 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1574 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23569,7 +24006,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::AMSGradOptions::tolerance`
- (⍙M ⍙E Z)←(1552 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1575 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23582,7 +24019,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::AMSGradOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1553 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1576 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23617,7 +24054,7 @@ dm⍙load
 ⍝ **Result:** AMSGrad handle
 ⍝
 ⍝ - C++: `datamunge::optim::AMSGrad::AMSGrad(AMSGradOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1557) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1580) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23652,7 +24089,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::AMSGrad::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆AMSGradOptions`
- (⍙M ⍙E Z)←(1555 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1578 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23667,7 +24104,7 @@ dm⍙load
 ⍝ **Result:** AMSGradOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const AMSGradOptions & datamunge::optim::AMSGrad::options() const`
- (⍙M ⍙E Z)←(1556 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1579 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23686,7 +24123,7 @@ dm⍙load
 ⍝ **Result:** ArtificialBeeColonyOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::ArtificialBeeColonyOptions::ArtificialBeeColonyOptions()`
- (⍙M ⍙E Z)←(¯2 2 1568) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1591) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23698,7 +24135,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ArtificialBeeColonyOptions::population_size`
- (⍙M ⍙E Z)←(1558 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1581 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23711,7 +24148,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ArtificialBeeColonyOptions::population_size`
- (⍙M ⍙E ⍙Z)←(1559 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1582 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23723,7 +24160,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ArtificialBeeColonyOptions::abandonment_limit`
- (⍙M ⍙E Z)←(1560 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1583 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23736,7 +24173,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ArtificialBeeColonyOptions::abandonment_limit`
- (⍙M ⍙E ⍙Z)←(1561 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1584 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23748,7 +24185,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ArtificialBeeColonyOptions::max_generations`
- (⍙M ⍙E Z)←(1562 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1585 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23761,7 +24198,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ArtificialBeeColonyOptions::max_generations`
- (⍙M ⍙E ⍙Z)←(1563 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1586 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23773,7 +24210,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::ArtificialBeeColonyOptions::tolerance`
- (⍙M ⍙E Z)←(1564 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1587 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23786,7 +24223,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::ArtificialBeeColonyOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1565 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1588 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23798,7 +24235,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::ArtificialBeeColonyOptions::seed`
- (⍙M ⍙E Z)←(1566 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1589 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23811,7 +24248,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::ArtificialBeeColonyOptions::seed`
- (⍙M ⍙E ⍙Z)←(1567 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1590 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23835,7 +24272,7 @@ dm⍙load
 ⍝ **Result:** ArtificialBeeColony handle
 ⍝
 ⍝ - C++: `datamunge::optim::ArtificialBeeColony::ArtificialBeeColony(ArtificialBeeColonyOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1571) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1594) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23857,7 +24294,7 @@ dm⍙load
 ⍝ **Result:** the result, then the updated arguments (one value alone, several as a vector)
 ⍝
 ⍝ - C++: `double datamunge::optim::ArtificialBeeColony::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const`
- (⍙M ⍙E Z)←(1569 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1592 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23872,7 +24309,7 @@ dm⍙load
 ⍝ **Result:** ArtificialBeeColonyOptions handle: The stored options.
 ⍝
 ⍝ - C++: `const ArtificialBeeColonyOptions & datamunge::optim::ArtificialBeeColony::options() const`
- (⍙M ⍙E Z)←(1570 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1593 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23897,7 +24334,7 @@ dm⍙load
 ⍝ **Result:** AugmentedLagrangianOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::AugmentedLagrangianOptions::AugmentedLagrangianOptions()`
- (⍙M ⍙E Z)←(¯2 2 1582) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1605) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23909,7 +24346,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::AugmentedLagrangianOptions::step_size`
- (⍙M ⍙E Z)←(1572 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1595 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23922,7 +24359,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::AugmentedLagrangianOptions::step_size`
- (⍙M ⍙E ⍙Z)←(1573 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1596 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23934,7 +24371,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::AugmentedLagrangianOptions::initial_penalty`
- (⍙M ⍙E Z)←(1574 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1597 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23947,7 +24384,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::AugmentedLagrangianOptions::initial_penalty`
- (⍙M ⍙E ⍙Z)←(1575 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1598 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23959,7 +24396,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::AugmentedLagrangianOptions::max_outer_iterations`
- (⍙M ⍙E Z)←(1576 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1599 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23972,7 +24409,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::AugmentedLagrangianOptions::max_outer_iterations`
- (⍙M ⍙E ⍙Z)←(1577 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1600 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23984,7 +24421,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::AugmentedLagrangianOptions::inner_iterations`
- (⍙M ⍙E Z)←(1578 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1601 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -23997,7 +24434,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::AugmentedLagrangianOptions::inner_iterations`
- (⍙M ⍙E ⍙Z)←(1579 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1602 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24009,7 +24446,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::AugmentedLagrangianOptions::tolerance`
- (⍙M ⍙E Z)←(1580 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1603 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24022,7 +24459,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::AugmentedLagrangianOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1581 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1604 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24057,7 +24494,7 @@ dm⍙load
 ⍝ **Result:** AugmentedLagrangian handle
 ⍝
 ⍝ - C++: `datamunge::optim::AugmentedLagrangian::AugmentedLagrangian(AugmentedLagrangianOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1585) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1608) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24092,7 +24529,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::AugmentedLagrangian::optimize(EqualityConstrainedFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆AugmentedLagrangianOptions`
- (⍙M ⍙E Z)←(1583 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1606 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24107,7 +24544,7 @@ dm⍙load
 ⍝ **Result:** AugmentedLagrangianOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const AugmentedLagrangianOptions & datamunge::optim::AugmentedLagrangian::options() const`
- (⍙M ⍙E Z)←(1584 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1607 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24132,7 +24569,7 @@ dm⍙load
 ⍝ **Result:** BayesianSurrogate handle
 ⍝
 ⍝ - C++: `datamunge::optim::BayesianSurrogate::BayesianSurrogate()`
- (⍙M ⍙E Z)←(¯2 2 1588) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1611) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24152,7 +24589,7 @@ dm⍙load
 ⍝ - `acquisition` (abstract: required) — C++ `double datamunge::optim::BayesianSurrogate::acquisition(const std::vector<double> & point, double incumbent)`
 ⍝
 ⍝ The object lives until `dm∆Delete obj`, or while C++ owns it.
- (⍙M ⍙E Z)←(¯2 2 1588 P) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1611 P) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24170,7 +24607,7 @@ dm⍙load
 ⍝ - `values` numeric vector: Objective values at `points`.
 ⍝
 ⍝ - C++: `void datamunge::optim::BayesianSurrogate::fit(const std::vector<std::vector<double>> & points, const std::vector<double> & values)`
- (⍙M ⍙E ⍙Z)←(1586 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1609 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24190,7 +24627,7 @@ dm⍙load
 ⍝ **Result:** number: The acquisition value.
 ⍝
 ⍝ - C++: `double datamunge::optim::BayesianSurrogate::acquisition(const std::vector<double> & point, double incumbent)`
- (⍙M ⍙E Z)←(1587 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1610 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24209,7 +24646,7 @@ dm⍙load
 ⍝ **Result:** BayesianOptimizationOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::BayesianOptimizationOptions::BayesianOptimizationOptions()`
- (⍙M ⍙E Z)←(¯2 2 1599) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1622) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24221,7 +24658,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::BayesianOptimizationOptions::initial_samples`
- (⍙M ⍙E Z)←(1589 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1612 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24234,7 +24671,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::BayesianOptimizationOptions::initial_samples`
- (⍙M ⍙E ⍙Z)←(1590 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1613 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24246,7 +24683,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::BayesianOptimizationOptions::max_iterations`
- (⍙M ⍙E Z)←(1591 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1614 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24259,7 +24696,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::BayesianOptimizationOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1592 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1615 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24271,7 +24708,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::BayesianOptimizationOptions::seed`
- (⍙M ⍙E Z)←(1593 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1616 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24284,7 +24721,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::BayesianOptimizationOptions::seed`
- (⍙M ⍙E ⍙Z)←(1594 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1617 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24296,7 +24733,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::BayesianOptimizationOptions::candidates`
- (⍙M ⍙E Z)←(1595 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1618 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24309,7 +24746,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::BayesianOptimizationOptions::candidates`
- (⍙M ⍙E ⍙Z)←(1596 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1619 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24321,7 +24758,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::BayesianOptimizationOptions::refine_iterations`
- (⍙M ⍙E Z)←(1597 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1620 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24334,7 +24771,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::BayesianOptimizationOptions::refine_iterations`
- (⍙M ⍙E ⍙Z)←(1598 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1621 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24353,7 +24790,7 @@ dm⍙load
 ⍝ **Result:** BayesianOptimizationResult handle
 ⍝
 ⍝ - C++: `datamunge::optim::BayesianOptimizationResult::BayesianOptimizationResult()`
- (⍙M ⍙E Z)←(¯2 2 1612) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1635) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24365,7 +24802,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::optim::BayesianOptimizationResult::best_point`
- (⍙M ⍙E Z)←(1600 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1623 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24378,7 +24815,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::optim::BayesianOptimizationResult::best_point`
- (⍙M ⍙E ⍙Z)←(1601 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1624 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24390,7 +24827,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::BayesianOptimizationResult::best_value`
- (⍙M ⍙E Z)←(1602 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1625 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24403,7 +24840,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::BayesianOptimizationResult::best_value`
- (⍙M ⍙E ⍙Z)←(1603 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1626 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24415,7 +24852,7 @@ dm⍙load
 ⍝ **Result:** numeric matrix (one row per element)
 ⍝
 ⍝ - C++: `std::vector<std::vector<double>> datamunge::optim::BayesianOptimizationResult::points`
- (⍙M ⍙E Z)←(1604 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1627 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24428,7 +24865,7 @@ dm⍙load
 ⍝ - `value` numeric matrix (one row per element)
 ⍝
 ⍝ - C++: `std::vector<std::vector<double>> datamunge::optim::BayesianOptimizationResult::points`
- (⍙M ⍙E ⍙Z)←(1605 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1628 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24440,7 +24877,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::optim::BayesianOptimizationResult::values`
- (⍙M ⍙E Z)←(1606 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1629 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24453,7 +24890,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::optim::BayesianOptimizationResult::values`
- (⍙M ⍙E ⍙Z)←(1607 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1630 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24465,7 +24902,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::optim::BayesianOptimizationResult::best_values`
- (⍙M ⍙E Z)←(1608 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1631 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24478,7 +24915,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::optim::BayesianOptimizationResult::best_values`
- (⍙M ⍙E ⍙Z)←(1609 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1632 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24490,7 +24927,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::optim::BayesianOptimizationResult::acquisition_values`
- (⍙M ⍙E Z)←(1610 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1633 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24503,7 +24940,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::optim::BayesianOptimizationResult::acquisition_values`
- (⍙M ⍙E ⍙Z)←(1611 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1634 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24558,7 +24995,7 @@ dm⍙load
 ⍝ **Result:** BayesianOptimization handle
 ⍝
 ⍝ - C++: `datamunge::optim::BayesianOptimization::BayesianOptimization(BayesianOptimizationOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1616) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1639) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24583,7 +25020,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If the bounds are empty, differ in length or are not increasing. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `BayesianOptimizationResult datamunge::optim::BayesianOptimization::run(ArbitraryFunction & function, const std::vector<double> & lower, const std::vector<double> & upper, BayesianSurrogate & surrogate) const`
- (⍙M ⍙E Z)←(1613 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1636 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24609,7 +25046,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If the bounds do not match `coordinates` or are not increasing. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `double datamunge::optim::BayesianOptimization::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower, const std::vector<double> & upper, BayesianSurrogate & surrogate) const`
- (⍙M ⍙E Z)←(1614 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1637 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24624,7 +25061,7 @@ dm⍙load
 ⍝ **Result:** BayesianOptimizationOptions handle: The stored options.
 ⍝
 ⍝ - C++: `const BayesianOptimizationOptions & datamunge::optim::BayesianOptimization::options() const`
- (⍙M ⍙E Z)←(1615 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1638 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24649,7 +25086,7 @@ dm⍙load
 ⍝ **Result:** ConjugateGradientOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::ConjugateGradientOptions::ConjugateGradientOptions()`
- (⍙M ⍙E Z)←(¯2 2 1627) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1650) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24661,7 +25098,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ConjugateGradientOptions::max_iterations`
- (⍙M ⍙E Z)←(1617 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1640 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24674,7 +25111,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ConjugateGradientOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1618 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1641 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24686,7 +25123,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::ConjugateGradientOptions::tolerance`
- (⍙M ⍙E Z)←(1619 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1642 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24699,7 +25136,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::ConjugateGradientOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1620 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1643 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24711,7 +25148,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::ConjugateGradientOptions::armijo_c1`
- (⍙M ⍙E Z)←(1621 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1644 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24724,7 +25161,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::ConjugateGradientOptions::armijo_c1`
- (⍙M ⍙E ⍙Z)←(1622 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1645 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24736,7 +25173,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::ConjugateGradientOptions::backtracking_factor`
- (⍙M ⍙E Z)←(1623 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1646 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24749,7 +25186,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::ConjugateGradientOptions::backtracking_factor`
- (⍙M ⍙E ⍙Z)←(1624 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1647 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24761,7 +25198,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ConjugateGradientOptions::max_line_search_trials`
- (⍙M ⍙E Z)←(1625 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1648 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24774,7 +25211,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ConjugateGradientOptions::max_line_search_trials`
- (⍙M ⍙E ⍙Z)←(1626 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1649 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24809,7 +25246,7 @@ dm⍙load
 ⍝ **Result:** ConjugateGradient handle
 ⍝
 ⍝ - C++: `datamunge::optim::ConjugateGradient::ConjugateGradient(ConjugateGradientOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1630) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1653) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24844,7 +25281,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::ConjugateGradient::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆ConjugateGradientOptions`
- (⍙M ⍙E Z)←(1628 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1651 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24859,7 +25296,7 @@ dm⍙load
 ⍝ **Result:** ConjugateGradientOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const ConjugateGradientOptions & datamunge::optim::ConjugateGradient::options() const`
- (⍙M ⍙E Z)←(1629 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1652 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24884,7 +25321,7 @@ dm⍙load
 ⍝ **Result:** CMAESOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::CMAESOptions::CMAESOptions()`
- (⍙M ⍙E Z)←(¯2 2 1641) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1664) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24896,7 +25333,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::CMAESOptions::population_size`
- (⍙M ⍙E Z)←(1631 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1654 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24909,7 +25346,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::CMAESOptions::population_size`
- (⍙M ⍙E ⍙Z)←(1632 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1655 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24921,7 +25358,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::CMAESOptions::initial_step_size`
- (⍙M ⍙E Z)←(1633 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1656 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24934,7 +25371,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::CMAESOptions::initial_step_size`
- (⍙M ⍙E ⍙Z)←(1634 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1657 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24946,7 +25383,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::CMAESOptions::max_generations`
- (⍙M ⍙E Z)←(1635 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1658 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24959,7 +25396,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::CMAESOptions::max_generations`
- (⍙M ⍙E ⍙Z)←(1636 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1659 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24971,7 +25408,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::CMAESOptions::tolerance`
- (⍙M ⍙E Z)←(1637 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1660 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24984,7 +25421,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::CMAESOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1638 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1661 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -24996,7 +25433,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::CMAESOptions::seed`
- (⍙M ⍙E Z)←(1639 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1662 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25009,7 +25446,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::CMAESOptions::seed`
- (⍙M ⍙E ⍙Z)←(1640 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1663 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25044,7 +25481,7 @@ dm⍙load
 ⍝ **Result:** CMAES handle
 ⍝
 ⍝ - C++: `datamunge::optim::CMAES::CMAES(CMAESOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1644) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1667) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25079,7 +25516,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::CMAES::optimize(ArbitraryFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆CMAESOptions`
- (⍙M ⍙E Z)←(1642 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1665 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25094,7 +25531,7 @@ dm⍙load
 ⍝ **Result:** CMAESOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const CMAESOptions & datamunge::optim::CMAES::options() const`
- (⍙M ⍙E Z)←(1643 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1666 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25119,7 +25556,7 @@ dm⍙load
 ⍝ **Result:** CoordinateDescentOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::CoordinateDescentOptions::CoordinateDescentOptions()`
- (⍙M ⍙E Z)←(¯2 2 1657) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1680) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25131,7 +25568,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::CoordinateDescentOptions::step_size`
- (⍙M ⍙E Z)←(1645 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1668 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25144,7 +25581,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::CoordinateDescentOptions::step_size`
- (⍙M ⍙E ⍙Z)←(1646 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1669 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25156,7 +25593,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::CoordinateDescentOptions::max_iterations`
- (⍙M ⍙E Z)←(1647 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1670 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25169,7 +25606,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::CoordinateDescentOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1648 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1671 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25181,7 +25618,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::CoordinateDescentOptions::tolerance`
- (⍙M ⍙E Z)←(1649 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1672 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25194,7 +25631,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::CoordinateDescentOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1650 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1673 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25206,7 +25643,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::CoordinateDescentOptions::armijo_c1`
- (⍙M ⍙E Z)←(1651 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1674 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25219,7 +25656,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::CoordinateDescentOptions::armijo_c1`
- (⍙M ⍙E ⍙Z)←(1652 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1675 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25231,7 +25668,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::CoordinateDescentOptions::backtracking_factor`
- (⍙M ⍙E Z)←(1653 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1676 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25244,7 +25681,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::CoordinateDescentOptions::backtracking_factor`
- (⍙M ⍙E ⍙Z)←(1654 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1677 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25256,7 +25693,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::CoordinateDescentOptions::max_line_search_trials`
- (⍙M ⍙E Z)←(1655 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1678 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25269,7 +25706,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::CoordinateDescentOptions::max_line_search_trials`
- (⍙M ⍙E ⍙Z)←(1656 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1679 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25304,7 +25741,7 @@ dm⍙load
 ⍝ **Result:** CoordinateDescent handle
 ⍝
 ⍝ - C++: `datamunge::optim::CoordinateDescent::CoordinateDescent(CoordinateDescentOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1660) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1683) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25339,7 +25776,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::CoordinateDescent::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆CoordinateDescentOptions`
- (⍙M ⍙E Z)←(1658 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1681 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25354,7 +25791,7 @@ dm⍙load
 ⍝ **Result:** CoordinateDescentOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const CoordinateDescentOptions & datamunge::optim::CoordinateDescent::options() const`
- (⍙M ⍙E Z)←(1659 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1682 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25373,7 +25810,7 @@ dm⍙load
 ⍝ **Result:** CrossEntropyMethodOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::CrossEntropyMethodOptions::CrossEntropyMethodOptions()`
- (⍙M ⍙E Z)←(¯2 2 1675) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1698) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25385,7 +25822,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::CrossEntropyMethodOptions::population_size`
- (⍙M ⍙E Z)←(1661 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1684 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25398,7 +25835,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::CrossEntropyMethodOptions::population_size`
- (⍙M ⍙E ⍙Z)←(1662 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1685 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25410,7 +25847,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::CrossEntropyMethodOptions::elite_ratio`
- (⍙M ⍙E Z)←(1663 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1686 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25423,7 +25860,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::CrossEntropyMethodOptions::elite_ratio`
- (⍙M ⍙E ⍙Z)←(1664 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1687 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25435,7 +25872,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::CrossEntropyMethodOptions::initial_std_dev`
- (⍙M ⍙E Z)←(1665 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1688 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25448,7 +25885,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::CrossEntropyMethodOptions::initial_std_dev`
- (⍙M ⍙E ⍙Z)←(1666 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1689 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25460,7 +25897,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::CrossEntropyMethodOptions::smoothing`
- (⍙M ⍙E Z)←(1667 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1690 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25473,7 +25910,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::CrossEntropyMethodOptions::smoothing`
- (⍙M ⍙E ⍙Z)←(1668 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1691 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25485,7 +25922,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::CrossEntropyMethodOptions::max_iterations`
- (⍙M ⍙E Z)←(1669 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1692 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25498,7 +25935,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::CrossEntropyMethodOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1670 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1693 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25510,7 +25947,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::CrossEntropyMethodOptions::tolerance`
- (⍙M ⍙E Z)←(1671 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1694 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25523,7 +25960,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::CrossEntropyMethodOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1672 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1695 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25535,7 +25972,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::CrossEntropyMethodOptions::seed`
- (⍙M ⍙E Z)←(1673 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1696 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25548,7 +25985,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::CrossEntropyMethodOptions::seed`
- (⍙M ⍙E ⍙Z)←(1674 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1697 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25572,7 +26009,7 @@ dm⍙load
 ⍝ **Result:** CrossEntropyMethod handle
 ⍝
 ⍝ - C++: `datamunge::optim::CrossEntropyMethod::CrossEntropyMethod(CrossEntropyMethodOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1678) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1701) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25594,7 +26031,7 @@ dm⍙load
 ⍝ **Result:** the result, then the updated arguments (one value alone, several as a vector)
 ⍝
 ⍝ - C++: `double datamunge::optim::CrossEntropyMethod::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const`
- (⍙M ⍙E Z)←(1676 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1699 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25609,7 +26046,7 @@ dm⍙load
 ⍝ **Result:** CrossEntropyMethodOptions handle: The stored options.
 ⍝
 ⍝ - C++: `const CrossEntropyMethodOptions & datamunge::optim::CrossEntropyMethod::options() const`
- (⍙M ⍙E Z)←(1677 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1700 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25628,7 +26065,7 @@ dm⍙load
 ⍝ **Result:** CuckooSearchOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::CuckooSearchOptions::CuckooSearchOptions()`
- (⍙M ⍙E Z)←(¯2 2 1693) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1716) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25640,7 +26077,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::CuckooSearchOptions::population_size`
- (⍙M ⍙E Z)←(1679 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1702 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25653,7 +26090,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::CuckooSearchOptions::population_size`
- (⍙M ⍙E ⍙Z)←(1680 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1703 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25665,7 +26102,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::CuckooSearchOptions::discovery_rate`
- (⍙M ⍙E Z)←(1681 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1704 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25678,7 +26115,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::CuckooSearchOptions::discovery_rate`
- (⍙M ⍙E ⍙Z)←(1682 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1705 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25690,7 +26127,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::CuckooSearchOptions::levy_beta`
- (⍙M ⍙E Z)←(1683 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1706 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25703,7 +26140,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::CuckooSearchOptions::levy_beta`
- (⍙M ⍙E ⍙Z)←(1684 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1707 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25715,7 +26152,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::CuckooSearchOptions::step_scale`
- (⍙M ⍙E Z)←(1685 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1708 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25728,7 +26165,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::CuckooSearchOptions::step_scale`
- (⍙M ⍙E ⍙Z)←(1686 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1709 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25740,7 +26177,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::CuckooSearchOptions::max_iterations`
- (⍙M ⍙E Z)←(1687 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1710 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25753,7 +26190,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::CuckooSearchOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1688 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1711 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25765,7 +26202,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::CuckooSearchOptions::tolerance`
- (⍙M ⍙E Z)←(1689 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1712 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25778,7 +26215,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::CuckooSearchOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1690 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1713 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25790,7 +26227,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::CuckooSearchOptions::seed`
- (⍙M ⍙E Z)←(1691 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1714 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25803,7 +26240,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::CuckooSearchOptions::seed`
- (⍙M ⍙E ⍙Z)←(1692 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1715 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25827,7 +26264,7 @@ dm⍙load
 ⍝ **Result:** CuckooSearch handle
 ⍝
 ⍝ - C++: `datamunge::optim::CuckooSearch::CuckooSearch(CuckooSearchOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1696) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1719) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25849,7 +26286,7 @@ dm⍙load
 ⍝ **Result:** the result, then the updated arguments (one value alone, several as a vector)
 ⍝
 ⍝ - C++: `double datamunge::optim::CuckooSearch::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const`
- (⍙M ⍙E Z)←(1694 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1717 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25864,7 +26301,7 @@ dm⍙load
 ⍝ **Result:** CuckooSearchOptions handle: The stored options.
 ⍝
 ⍝ - C++: `const CuckooSearchOptions & datamunge::optim::CuckooSearch::options() const`
- (⍙M ⍙E Z)←(1695 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1718 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25889,7 +26326,7 @@ dm⍙load
 ⍝ **Result:** DEOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::DEOptions::DEOptions()`
- (⍙M ⍙E Z)←(¯2 2 1713) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1736) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25901,7 +26338,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::DEOptions::population_size`
- (⍙M ⍙E Z)←(1697 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1720 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25914,7 +26351,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::DEOptions::population_size`
- (⍙M ⍙E ⍙Z)←(1698 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1721 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25926,7 +26363,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::DEOptions::max_generations`
- (⍙M ⍙E Z)←(1699 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1722 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25939,7 +26376,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::DEOptions::max_generations`
- (⍙M ⍙E ⍙Z)←(1700 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1723 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25951,7 +26388,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::DEOptions::differential_weight`
- (⍙M ⍙E Z)←(1701 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1724 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25964,7 +26401,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::DEOptions::differential_weight`
- (⍙M ⍙E ⍙Z)←(1702 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1725 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25976,7 +26413,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::DEOptions::crossover_rate`
- (⍙M ⍙E Z)←(1703 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1726 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -25989,7 +26426,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::DEOptions::crossover_rate`
- (⍙M ⍙E ⍙Z)←(1704 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1727 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26001,7 +26438,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::optim::DEOptions::mutation_strategy`
- (⍙M ⍙E Z)←(1705 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1728 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26014,7 +26451,7 @@ dm⍙load
 ⍝ - `value` character vector
 ⍝
 ⍝ - C++: `std::string datamunge::optim::DEOptions::mutation_strategy`
- (⍙M ⍙E ⍙Z)←(1706 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1729 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26026,7 +26463,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::optim::DEOptions::crossover_strategy`
- (⍙M ⍙E Z)←(1707 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1730 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26039,7 +26476,7 @@ dm⍙load
 ⍝ - `value` character vector
 ⍝
 ⍝ - C++: `std::string datamunge::optim::DEOptions::crossover_strategy`
- (⍙M ⍙E ⍙Z)←(1708 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1731 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26051,7 +26488,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::DEOptions::tolerance`
- (⍙M ⍙E Z)←(1709 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1732 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26064,7 +26501,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::DEOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1710 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1733 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26076,7 +26513,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::DEOptions::seed`
- (⍙M ⍙E Z)←(1711 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1734 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26089,7 +26526,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::DEOptions::seed`
- (⍙M ⍙E ⍙Z)←(1712 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1735 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26124,7 +26561,7 @@ dm⍙load
 ⍝ **Result:** DifferentialEvolution handle
 ⍝
 ⍝ - C++: `datamunge::optim::DifferentialEvolution::DifferentialEvolution(DEOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1716) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1739) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26161,7 +26598,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::DifferentialEvolution::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆DEOptions`
- (⍙M ⍙E Z)←(1714 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1737 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26176,7 +26613,7 @@ dm⍙load
 ⍝ **Result:** DEOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const DEOptions & datamunge::optim::DifferentialEvolution::options() const`
- (⍙M ⍙E Z)←(1715 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1738 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26195,7 +26632,7 @@ dm⍙load
 ⍝ **Result:** EstimationOfDistributionOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::EstimationOfDistributionOptions::EstimationOfDistributionOptions()`
- (⍙M ⍙E Z)←(¯2 2 1731) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1754) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26207,7 +26644,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::EstimationOfDistributionOptions::population_size`
- (⍙M ⍙E Z)←(1717 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1740 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26220,7 +26657,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::EstimationOfDistributionOptions::population_size`
- (⍙M ⍙E ⍙Z)←(1718 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1741 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26232,7 +26669,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::EstimationOfDistributionOptions::selection_ratio`
- (⍙M ⍙E Z)←(1719 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1742 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26245,7 +26682,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::EstimationOfDistributionOptions::selection_ratio`
- (⍙M ⍙E ⍙Z)←(1720 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1743 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26257,7 +26694,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::EstimationOfDistributionOptions::initial_std_dev`
- (⍙M ⍙E Z)←(1721 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1744 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26270,7 +26707,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::EstimationOfDistributionOptions::initial_std_dev`
- (⍙M ⍙E ⍙Z)←(1722 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1745 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26282,7 +26719,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::EstimationOfDistributionOptions::covariance_regularization`
- (⍙M ⍙E Z)←(1723 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1746 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26295,7 +26732,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::EstimationOfDistributionOptions::covariance_regularization`
- (⍙M ⍙E ⍙Z)←(1724 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1747 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26307,7 +26744,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::EstimationOfDistributionOptions::max_generations`
- (⍙M ⍙E Z)←(1725 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1748 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26320,7 +26757,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::EstimationOfDistributionOptions::max_generations`
- (⍙M ⍙E ⍙Z)←(1726 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1749 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26332,7 +26769,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::EstimationOfDistributionOptions::tolerance`
- (⍙M ⍙E Z)←(1727 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1750 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26345,7 +26782,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::EstimationOfDistributionOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1728 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1751 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26357,7 +26794,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::EstimationOfDistributionOptions::seed`
- (⍙M ⍙E Z)←(1729 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1752 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26370,7 +26807,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::EstimationOfDistributionOptions::seed`
- (⍙M ⍙E ⍙Z)←(1730 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1753 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26394,7 +26831,7 @@ dm⍙load
 ⍝ **Result:** EstimationOfDistribution handle
 ⍝
 ⍝ - C++: `datamunge::optim::EstimationOfDistribution::EstimationOfDistribution(EstimationOfDistributionOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1734) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1757) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26416,7 +26853,7 @@ dm⍙load
 ⍝ **Result:** the result, then the updated arguments (one value alone, several as a vector)
 ⍝
 ⍝ - C++: `double datamunge::optim::EstimationOfDistribution::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const`
- (⍙M ⍙E Z)←(1732 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1755 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26431,7 +26868,7 @@ dm⍙load
 ⍝ **Result:** EstimationOfDistributionOptions handle: The stored options.
 ⍝
 ⍝ - C++: `const EstimationOfDistributionOptions & datamunge::optim::EstimationOfDistribution::options() const`
- (⍙M ⍙E Z)←(1733 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1756 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26450,7 +26887,7 @@ dm⍙load
 ⍝ **Result:** EvolutionStrategyOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::EvolutionStrategyOptions::EvolutionStrategyOptions()`
- (⍙M ⍙E Z)←(¯2 2 1749) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1772) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26462,7 +26899,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::EvolutionStrategyOptions::mu`
- (⍙M ⍙E Z)←(1735 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1758 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26475,7 +26912,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::EvolutionStrategyOptions::mu`
- (⍙M ⍙E ⍙Z)←(1736 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1759 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26487,7 +26924,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::EvolutionStrategyOptions::offspring_size`
- (⍙M ⍙E Z)←(1737 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1760 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26500,7 +26937,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::EvolutionStrategyOptions::offspring_size`
- (⍙M ⍙E ⍙Z)←(1738 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1761 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26512,7 +26949,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::optim::EvolutionStrategyOptions::strategy`
- (⍙M ⍙E Z)←(1739 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1762 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26525,7 +26962,7 @@ dm⍙load
 ⍝ - `value` character vector
 ⍝
 ⍝ - C++: `std::string datamunge::optim::EvolutionStrategyOptions::strategy`
- (⍙M ⍙E ⍙Z)←(1740 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1763 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26537,7 +26974,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::EvolutionStrategyOptions::initial_step_size`
- (⍙M ⍙E Z)←(1741 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1764 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26550,7 +26987,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::EvolutionStrategyOptions::initial_step_size`
- (⍙M ⍙E ⍙Z)←(1742 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1765 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26562,7 +26999,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::EvolutionStrategyOptions::max_generations`
- (⍙M ⍙E Z)←(1743 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1766 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26575,7 +27012,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::EvolutionStrategyOptions::max_generations`
- (⍙M ⍙E ⍙Z)←(1744 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1767 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26587,7 +27024,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::EvolutionStrategyOptions::tolerance`
- (⍙M ⍙E Z)←(1745 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1768 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26600,7 +27037,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::EvolutionStrategyOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1746 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1769 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26612,7 +27049,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::EvolutionStrategyOptions::seed`
- (⍙M ⍙E Z)←(1747 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1770 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26625,7 +27062,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::EvolutionStrategyOptions::seed`
- (⍙M ⍙E ⍙Z)←(1748 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1771 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26649,7 +27086,7 @@ dm⍙load
 ⍝ **Result:** EvolutionStrategy handle
 ⍝
 ⍝ - C++: `datamunge::optim::EvolutionStrategy::EvolutionStrategy(EvolutionStrategyOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1752) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1775) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26671,7 +27108,7 @@ dm⍙load
 ⍝ **Result:** the result, then the updated arguments (one value alone, several as a vector)
 ⍝
 ⍝ - C++: `double datamunge::optim::EvolutionStrategy::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const`
- (⍙M ⍙E Z)←(1750 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1773 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26686,7 +27123,7 @@ dm⍙load
 ⍝ **Result:** EvolutionStrategyOptions handle: The stored options.
 ⍝
 ⍝ - C++: `const EvolutionStrategyOptions & datamunge::optim::EvolutionStrategy::options() const`
- (⍙M ⍙E Z)←(1751 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1774 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26705,7 +27142,7 @@ dm⍙load
 ⍝ **Result:** FireflyAlgorithmOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::FireflyAlgorithmOptions::FireflyAlgorithmOptions()`
- (⍙M ⍙E Z)←(¯2 2 1769) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1792) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26717,7 +27154,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::FireflyAlgorithmOptions::population_size`
- (⍙M ⍙E Z)←(1753 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1776 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26730,7 +27167,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::FireflyAlgorithmOptions::population_size`
- (⍙M ⍙E ⍙Z)←(1754 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1777 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26742,7 +27179,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::FireflyAlgorithmOptions::attractiveness_at_zero`
- (⍙M ⍙E Z)←(1755 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1778 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26755,7 +27192,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::FireflyAlgorithmOptions::attractiveness_at_zero`
- (⍙M ⍙E ⍙Z)←(1756 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1779 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26767,7 +27204,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::FireflyAlgorithmOptions::light_absorption`
- (⍙M ⍙E Z)←(1757 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1780 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26780,7 +27217,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::FireflyAlgorithmOptions::light_absorption`
- (⍙M ⍙E ⍙Z)←(1758 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1781 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26792,7 +27229,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::FireflyAlgorithmOptions::randomization_step`
- (⍙M ⍙E Z)←(1759 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1782 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26805,7 +27242,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::FireflyAlgorithmOptions::randomization_step`
- (⍙M ⍙E ⍙Z)←(1760 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1783 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26817,7 +27254,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::FireflyAlgorithmOptions::randomization_decay`
- (⍙M ⍙E Z)←(1761 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1784 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26830,7 +27267,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::FireflyAlgorithmOptions::randomization_decay`
- (⍙M ⍙E ⍙Z)←(1762 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1785 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26842,7 +27279,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::FireflyAlgorithmOptions::max_iterations`
- (⍙M ⍙E Z)←(1763 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1786 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26855,7 +27292,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::FireflyAlgorithmOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1764 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1787 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26867,7 +27304,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::FireflyAlgorithmOptions::tolerance`
- (⍙M ⍙E Z)←(1765 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1788 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26880,7 +27317,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::FireflyAlgorithmOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1766 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1789 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26892,7 +27329,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::FireflyAlgorithmOptions::seed`
- (⍙M ⍙E Z)←(1767 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1790 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26905,7 +27342,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::FireflyAlgorithmOptions::seed`
- (⍙M ⍙E ⍙Z)←(1768 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1791 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26929,7 +27366,7 @@ dm⍙load
 ⍝ **Result:** FireflyAlgorithm handle
 ⍝
 ⍝ - C++: `datamunge::optim::FireflyAlgorithm::FireflyAlgorithm(FireflyAlgorithmOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1772) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1795) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26951,7 +27388,7 @@ dm⍙load
 ⍝ **Result:** the result, then the updated arguments (one value alone, several as a vector)
 ⍝
 ⍝ - C++: `double datamunge::optim::FireflyAlgorithm::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const`
- (⍙M ⍙E Z)←(1770 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1793 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26966,7 +27403,7 @@ dm⍙load
 ⍝ **Result:** FireflyAlgorithmOptions handle: The stored options.
 ⍝
 ⍝ - C++: `const FireflyAlgorithmOptions & datamunge::optim::FireflyAlgorithm::options() const`
- (⍙M ⍙E Z)←(1771 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1794 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -26991,7 +27428,7 @@ dm⍙load
 ⍝ **Result:** FISTAOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::FISTAOptions::FISTAOptions()`
- (⍙M ⍙E Z)←(¯2 2 1779) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1802) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27003,7 +27440,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::FISTAOptions::step_size`
- (⍙M ⍙E Z)←(1773 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1796 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27016,7 +27453,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::FISTAOptions::step_size`
- (⍙M ⍙E ⍙Z)←(1774 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1797 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27028,7 +27465,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::FISTAOptions::max_iterations`
- (⍙M ⍙E Z)←(1775 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1798 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27041,7 +27478,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::FISTAOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1776 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1799 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27053,7 +27490,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::FISTAOptions::tolerance`
- (⍙M ⍙E Z)←(1777 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1800 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27066,7 +27503,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::FISTAOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1778 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1801 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27101,7 +27538,7 @@ dm⍙load
 ⍝ **Result:** FISTA handle
 ⍝
 ⍝ - C++: `datamunge::optim::FISTA::FISTA(FISTAOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1782) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1805) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27136,7 +27573,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::FISTA::optimize(ProximalFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆FISTAOptions`
- (⍙M ⍙E Z)←(1780 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1803 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27151,7 +27588,7 @@ dm⍙load
 ⍝ **Result:** FISTAOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const FISTAOptions & datamunge::optim::FISTA::options() const`
- (⍙M ⍙E Z)←(1781 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1804 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27176,7 +27613,7 @@ dm⍙load
 ⍝ **Result:** GAOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::GAOptions::GAOptions()`
- (⍙M ⍙E Z)←(¯2 2 1809) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1832) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27188,7 +27625,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::GAOptions::population_size`
- (⍙M ⍙E Z)←(1783 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1806 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27201,7 +27638,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::GAOptions::population_size`
- (⍙M ⍙E ⍙Z)←(1784 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1807 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27213,7 +27650,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::GAOptions::max_generations`
- (⍙M ⍙E Z)←(1785 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1808 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27226,7 +27663,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::GAOptions::max_generations`
- (⍙M ⍙E ⍙Z)←(1786 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1809 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27238,7 +27675,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::GAOptions::crossover_rate`
- (⍙M ⍙E Z)←(1787 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1810 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27251,7 +27688,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::GAOptions::crossover_rate`
- (⍙M ⍙E ⍙Z)←(1788 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1811 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27263,7 +27700,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::GAOptions::mutation_rate`
- (⍙M ⍙E Z)←(1789 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1812 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27276,7 +27713,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::GAOptions::mutation_rate`
- (⍙M ⍙E ⍙Z)←(1790 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1813 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27288,7 +27725,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::GAOptions::mutation_std_dev`
- (⍙M ⍙E Z)←(1791 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1814 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27301,7 +27738,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::GAOptions::mutation_std_dev`
- (⍙M ⍙E ⍙Z)←(1792 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1815 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27313,7 +27750,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::optim::GAOptions::selection_strategy`
- (⍙M ⍙E Z)←(1793 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1816 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27326,7 +27763,7 @@ dm⍙load
 ⍝ - `value` character vector
 ⍝
 ⍝ - C++: `std::string datamunge::optim::GAOptions::selection_strategy`
- (⍙M ⍙E ⍙Z)←(1794 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1817 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27338,7 +27775,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::GAOptions::tournament_size`
- (⍙M ⍙E Z)←(1795 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1818 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27351,7 +27788,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::GAOptions::tournament_size`
- (⍙M ⍙E ⍙Z)←(1796 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1819 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27363,7 +27800,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::optim::GAOptions::crossover_strategy`
- (⍙M ⍙E Z)←(1797 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1820 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27376,7 +27813,7 @@ dm⍙load
 ⍝ - `value` character vector
 ⍝
 ⍝ - C++: `std::string datamunge::optim::GAOptions::crossover_strategy`
- (⍙M ⍙E ⍙Z)←(1798 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1821 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27388,7 +27825,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::GAOptions::blend_alpha`
- (⍙M ⍙E Z)←(1799 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1822 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27401,7 +27838,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::GAOptions::blend_alpha`
- (⍙M ⍙E ⍙Z)←(1800 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1823 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27413,7 +27850,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::optim::GAOptions::elitism`
- (⍙M ⍙E Z)←(1801 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1824 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27426,7 +27863,7 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::optim::GAOptions::elitism`
- (⍙M ⍙E ⍙Z)←(1802 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1825 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27438,7 +27875,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::GAOptions::elite_count`
- (⍙M ⍙E Z)←(1803 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1826 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27451,7 +27888,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::GAOptions::elite_count`
- (⍙M ⍙E ⍙Z)←(1804 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1827 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27463,7 +27900,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::GAOptions::tolerance`
- (⍙M ⍙E Z)←(1805 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1828 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27476,7 +27913,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::GAOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1806 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1829 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27488,7 +27925,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::GAOptions::seed`
- (⍙M ⍙E Z)←(1807 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1830 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27501,7 +27938,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::GAOptions::seed`
- (⍙M ⍙E ⍙Z)←(1808 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1831 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27536,7 +27973,7 @@ dm⍙load
 ⍝ **Result:** GeneticAlgorithm handle
 ⍝
 ⍝ - C++: `datamunge::optim::GeneticAlgorithm::GeneticAlgorithm(GAOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1812) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1835) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27573,7 +28010,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::GeneticAlgorithm::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆GAOptions`
- (⍙M ⍙E Z)←(1810 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1833 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27588,7 +28025,7 @@ dm⍙load
 ⍝ **Result:** GAOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const GAOptions & datamunge::optim::GeneticAlgorithm::options() const`
- (⍙M ⍙E Z)←(1811 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1834 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27613,7 +28050,7 @@ dm⍙load
 ⍝ **Result:** GradientDescentOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::GradientDescentOptions::GradientDescentOptions()`
- (⍙M ⍙E Z)←(¯2 2 1821) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1844) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27625,7 +28062,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::GradientDescentOptions::step_size`
- (⍙M ⍙E Z)←(1813 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1836 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27638,7 +28075,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::GradientDescentOptions::step_size`
- (⍙M ⍙E ⍙Z)←(1814 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1837 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27650,7 +28087,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::GradientDescentOptions::momentum`
- (⍙M ⍙E Z)←(1815 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1838 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27663,7 +28100,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::GradientDescentOptions::momentum`
- (⍙M ⍙E ⍙Z)←(1816 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1839 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27675,7 +28112,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::GradientDescentOptions::max_iterations`
- (⍙M ⍙E Z)←(1817 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1840 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27688,7 +28125,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::GradientDescentOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1818 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1841 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27700,7 +28137,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::GradientDescentOptions::tolerance`
- (⍙M ⍙E Z)←(1819 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1842 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27713,7 +28150,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::GradientDescentOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1820 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1843 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27748,7 +28185,7 @@ dm⍙load
 ⍝ **Result:** GradientDescent handle
 ⍝
 ⍝ - C++: `datamunge::optim::GradientDescent::GradientDescent(GradientDescentOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1824) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1847) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27782,7 +28219,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::GradientDescent::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆GradientDescentOptions`
- (⍙M ⍙E Z)←(1822 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1845 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27797,7 +28234,7 @@ dm⍙load
 ⍝ **Result:** GradientDescentOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const GradientDescentOptions & datamunge::optim::GradientDescent::options() const`
- (⍙M ⍙E Z)←(1823 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1846 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27816,7 +28253,7 @@ dm⍙load
 ⍝ **Result:** GreyWolfOptimizerOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::GreyWolfOptimizerOptions::GreyWolfOptimizerOptions()`
- (⍙M ⍙E Z)←(¯2 2 1833) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1856) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27828,7 +28265,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::GreyWolfOptimizerOptions::population_size`
- (⍙M ⍙E Z)←(1825 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1848 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27841,7 +28278,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::GreyWolfOptimizerOptions::population_size`
- (⍙M ⍙E ⍙Z)←(1826 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1849 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27853,7 +28290,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::GreyWolfOptimizerOptions::max_iterations`
- (⍙M ⍙E Z)←(1827 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1850 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27866,7 +28303,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::GreyWolfOptimizerOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1828 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1851 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27878,7 +28315,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::GreyWolfOptimizerOptions::tolerance`
- (⍙M ⍙E Z)←(1829 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1852 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27891,7 +28328,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::GreyWolfOptimizerOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1830 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1853 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27903,7 +28340,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::GreyWolfOptimizerOptions::seed`
- (⍙M ⍙E Z)←(1831 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1854 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27916,7 +28353,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::GreyWolfOptimizerOptions::seed`
- (⍙M ⍙E ⍙Z)←(1832 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1855 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27940,7 +28377,7 @@ dm⍙load
 ⍝ **Result:** GreyWolfOptimizer handle
 ⍝
 ⍝ - C++: `datamunge::optim::GreyWolfOptimizer::GreyWolfOptimizer(GreyWolfOptimizerOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1836) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1859) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27962,7 +28399,7 @@ dm⍙load
 ⍝ **Result:** the result, then the updated arguments (one value alone, several as a vector)
 ⍝
 ⍝ - C++: `double datamunge::optim::GreyWolfOptimizer::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const`
- (⍙M ⍙E Z)←(1834 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1857 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27977,7 +28414,7 @@ dm⍙load
 ⍝ **Result:** GreyWolfOptimizerOptions handle: The stored options.
 ⍝
 ⍝ - C++: `const GreyWolfOptimizerOptions & datamunge::optim::GreyWolfOptimizer::options() const`
- (⍙M ⍙E Z)←(1835 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1858 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -27996,7 +28433,7 @@ dm⍙load
 ⍝ **Result:** HarmonySearchOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::HarmonySearchOptions::HarmonySearchOptions()`
- (⍙M ⍙E Z)←(¯2 2 1851) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1874) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28008,7 +28445,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::HarmonySearchOptions::population_size`
- (⍙M ⍙E Z)←(1837 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1860 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28021,7 +28458,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::HarmonySearchOptions::population_size`
- (⍙M ⍙E ⍙Z)←(1838 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1861 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28033,7 +28470,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::HarmonySearchOptions::memory_consideration_rate`
- (⍙M ⍙E Z)←(1839 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1862 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28046,7 +28483,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::HarmonySearchOptions::memory_consideration_rate`
- (⍙M ⍙E ⍙Z)←(1840 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1863 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28058,7 +28495,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::HarmonySearchOptions::pitch_adjustment_rate`
- (⍙M ⍙E Z)←(1841 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1864 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28071,7 +28508,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::HarmonySearchOptions::pitch_adjustment_rate`
- (⍙M ⍙E ⍙Z)←(1842 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1865 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28083,7 +28520,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::HarmonySearchOptions::bandwidth_fraction`
- (⍙M ⍙E Z)←(1843 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1866 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28096,7 +28533,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::HarmonySearchOptions::bandwidth_fraction`
- (⍙M ⍙E ⍙Z)←(1844 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1867 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28108,7 +28545,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::HarmonySearchOptions::max_iterations`
- (⍙M ⍙E Z)←(1845 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1868 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28121,7 +28558,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::HarmonySearchOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1846 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1869 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28133,7 +28570,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::HarmonySearchOptions::tolerance`
- (⍙M ⍙E Z)←(1847 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1870 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28146,7 +28583,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::HarmonySearchOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1848 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1871 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28158,7 +28595,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::HarmonySearchOptions::seed`
- (⍙M ⍙E Z)←(1849 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1872 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28171,7 +28608,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::HarmonySearchOptions::seed`
- (⍙M ⍙E ⍙Z)←(1850 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1873 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28195,7 +28632,7 @@ dm⍙load
 ⍝ **Result:** HarmonySearch handle
 ⍝
 ⍝ - C++: `datamunge::optim::HarmonySearch::HarmonySearch(HarmonySearchOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1854) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1877) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28217,7 +28654,7 @@ dm⍙load
 ⍝ **Result:** the result, then the updated arguments (one value alone, several as a vector)
 ⍝
 ⍝ - C++: `double datamunge::optim::HarmonySearch::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const`
- (⍙M ⍙E Z)←(1852 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1875 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28232,7 +28669,7 @@ dm⍙load
 ⍝ **Result:** HarmonySearchOptions handle: The stored options.
 ⍝
 ⍝ - C++: `const HarmonySearchOptions & datamunge::optim::HarmonySearch::options() const`
- (⍙M ⍙E Z)←(1853 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1876 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28257,7 +28694,7 @@ dm⍙load
 ⍝ **Result:** InteriorPointOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::InteriorPointOptions::InteriorPointOptions()`
- (⍙M ⍙E Z)←(¯2 2 1865) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1888) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28269,7 +28706,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::InteriorPointOptions::step_size`
- (⍙M ⍙E Z)←(1855 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1878 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28282,7 +28719,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::InteriorPointOptions::step_size`
- (⍙M ⍙E ⍙Z)←(1856 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1879 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28294,7 +28731,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::InteriorPointOptions::initial_barrier`
- (⍙M ⍙E Z)←(1857 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1880 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28307,7 +28744,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::InteriorPointOptions::initial_barrier`
- (⍙M ⍙E ⍙Z)←(1858 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1881 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28319,7 +28756,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::InteriorPointOptions::barrier_decay`
- (⍙M ⍙E Z)←(1859 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1882 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28332,7 +28769,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::InteriorPointOptions::barrier_decay`
- (⍙M ⍙E ⍙Z)←(1860 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1883 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28344,7 +28781,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::InteriorPointOptions::max_outer_iterations`
- (⍙M ⍙E Z)←(1861 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1884 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28357,7 +28794,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::InteriorPointOptions::max_outer_iterations`
- (⍙M ⍙E ⍙Z)←(1862 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1885 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28369,7 +28806,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::InteriorPointOptions::inner_iterations`
- (⍙M ⍙E Z)←(1863 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1886 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28382,7 +28819,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::InteriorPointOptions::inner_iterations`
- (⍙M ⍙E ⍙Z)←(1864 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1887 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28417,7 +28854,7 @@ dm⍙load
 ⍝ **Result:** InteriorPoint handle
 ⍝
 ⍝ - C++: `datamunge::optim::InteriorPoint::InteriorPoint(InteriorPointOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1868) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1891) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28453,7 +28890,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::InteriorPoint::optimize(InequalityConstrainedFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆InteriorPointOptions`
- (⍙M ⍙E Z)←(1866 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1889 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28468,7 +28905,7 @@ dm⍙load
 ⍝ **Result:** InteriorPointOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const InteriorPointOptions & datamunge::optim::InteriorPoint::options() const`
- (⍙M ⍙E Z)←(1867 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1890 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28487,7 +28924,7 @@ dm⍙load
 ⍝ **Result:** SurrogatePrediction handle
 ⍝
 ⍝ - C++: `datamunge::optim::SurrogatePrediction::SurrogatePrediction()`
- (⍙M ⍙E Z)←(¯2 2 1873) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1896) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28499,7 +28936,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::SurrogatePrediction::mean`
- (⍙M ⍙E Z)←(1869 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1892 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28512,7 +28949,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::SurrogatePrediction::mean`
- (⍙M ⍙E ⍙Z)←(1870 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1893 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28524,7 +28961,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::SurrogatePrediction::sd`
- (⍙M ⍙E Z)←(1871 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1894 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28537,7 +28974,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::SurrogatePrediction::sd`
- (⍙M ⍙E ⍙Z)←(1872 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1895 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28562,7 +28999,7 @@ dm⍙load
 ⍝ **Result:** GaussianJointPosterior handle
 ⍝
 ⍝ - C++: `datamunge::optim::GaussianJointPosterior::GaussianJointPosterior()`
- (⍙M ⍙E Z)←(¯2 2 1878) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1901) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28574,7 +29011,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::optim::GaussianJointPosterior::mean`
- (⍙M ⍙E Z)←(1874 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1897 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28587,7 +29024,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::optim::GaussianJointPosterior::mean`
- (⍙M ⍙E ⍙Z)←(1875 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1898 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28599,7 +29036,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::optim::GaussianJointPosterior::covariance`
- (⍙M ⍙E Z)←(1876 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1899 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28612,7 +29049,7 @@ dm⍙load
 ⍝ - `value` numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::optim::GaussianJointPosterior::covariance`
- (⍙M ⍙E ⍙Z)←(1877 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1900 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28636,7 +29073,7 @@ dm⍙load
 ⍝ **Result:** GaussianProcessSurrogateOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::GaussianProcessSurrogateOptions::GaussianProcessSurrogateOptions()`
- (⍙M ⍙E Z)←(¯2 2 1901) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1924) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28650,7 +29087,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::GaussianProcessSurrogateOptions::length_scale`
- (⍙M ⍙E Z)←(1879 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1902 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28663,7 +29100,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::GaussianProcessSurrogateOptions::length_scale`
- (⍙M ⍙E ⍙Z)←(1880 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1903 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28677,7 +29114,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::GaussianProcessSurrogateOptions::signal_variance`
- (⍙M ⍙E Z)←(1881 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1904 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28690,7 +29127,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::GaussianProcessSurrogateOptions::signal_variance`
- (⍙M ⍙E ⍙Z)←(1882 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1905 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28702,7 +29139,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::GaussianProcessSurrogateOptions::noise`
- (⍙M ⍙E Z)←(1883 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1906 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28715,7 +29152,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::GaussianProcessSurrogateOptions::noise`
- (⍙M ⍙E ⍙Z)←(1884 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1907 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28727,7 +29164,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::optim::GaussianProcessSurrogateOptions::normalize_values`
- (⍙M ⍙E Z)←(1885 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1908 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28740,7 +29177,7 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::optim::GaussianProcessSurrogateOptions::normalize_values`
- (⍙M ⍙E ⍙Z)←(1886 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1909 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28754,7 +29191,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::optim::GaussianProcessSurrogateOptions::fit_hyperparameters`
- (⍙M ⍙E Z)←(1887 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1910 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28767,7 +29204,7 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::optim::GaussianProcessSurrogateOptions::fit_hyperparameters`
- (⍙M ⍙E ⍙Z)←(1888 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1911 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28781,7 +29218,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::optim::GaussianProcessSurrogateOptions::fit_noise`
- (⍙M ⍙E Z)←(1889 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1912 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28794,7 +29231,7 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::optim::GaussianProcessSurrogateOptions::fit_noise`
- (⍙M ⍙E ⍙Z)←(1890 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1913 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28806,7 +29243,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::GaussianProcessSurrogateOptions::min_length_scale`
- (⍙M ⍙E Z)←(1891 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1914 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28819,7 +29256,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::GaussianProcessSurrogateOptions::min_length_scale`
- (⍙M ⍙E ⍙Z)←(1892 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1915 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28831,7 +29268,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::GaussianProcessSurrogateOptions::max_length_scale`
- (⍙M ⍙E Z)←(1893 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1916 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28844,7 +29281,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::GaussianProcessSurrogateOptions::max_length_scale`
- (⍙M ⍙E ⍙Z)←(1894 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1917 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28856,7 +29293,7 @@ dm⍙load
 ⍝ **Result:** integer (dm∆Acquisition∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `Acquisition datamunge::optim::GaussianProcessSurrogateOptions::acquisition`
- (⍙M ⍙E Z)←(1895 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1918 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28869,7 +29306,7 @@ dm⍙load
 ⍝ - `value` integer (dm∆Acquisition∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `Acquisition datamunge::optim::GaussianProcessSurrogateOptions::acquisition`
- (⍙M ⍙E ⍙Z)←(1896 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1919 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28883,7 +29320,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::GaussianProcessSurrogateOptions::exploration`
- (⍙M ⍙E Z)←(1897 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1920 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28896,7 +29333,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::GaussianProcessSurrogateOptions::exploration`
- (⍙M ⍙E ⍙Z)←(1898 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1921 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28910,7 +29347,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::GaussianProcessSurrogateOptions::kappa`
- (⍙M ⍙E Z)←(1899 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1922 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28923,7 +29360,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::GaussianProcessSurrogateOptions::kappa`
- (⍙M ⍙E ⍙Z)←(1900 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1923 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -28977,7 +29414,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::optim::RBFGaussianProcessSurrogate::RBFGaussianProcessSurrogate(double length_scale = 1.0, double noise = 9.9999999999999995E-7)`
 ⍝ - C++: `datamunge::optim::RBFGaussianProcessSurrogate::RBFGaussianProcessSurrogate(const GaussianProcessSurrogateOptions & options)`
- (⍙M ⍙E Z)←(¯2 1 1915) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1938) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29000,7 +29437,7 @@ dm⍙load
 ⍝ - `acquisition` — C++ `double datamunge::optim::RBFGaussianProcessSurrogate::acquisition(const std::vector<double> & point, double incumbent)`
 ⍝
 ⍝ The object lives until `dm∆Delete obj`, or while C++ owns it.
- (⍙M ⍙E Z)←(¯2 1 1915 P) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1938 P) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29015,7 +29452,7 @@ dm⍙load
 ⍝ **Result:** GaussianProcessSurrogateOptions handle: The stored options.
 ⍝
 ⍝ - C++: `const GaussianProcessSurrogateOptions & datamunge::optim::RBFGaussianProcessSurrogate::options() const`
- (⍙M ⍙E Z)←(1902 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1925 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29036,7 +29473,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If the data are empty, mismatched or of mixed dimension. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `void datamunge::optim::RBFGaussianProcessSurrogate::fit(const std::vector<std::vector<double>> & points, const std::vector<double> & values)`
- (⍙M ⍙E ⍙Z)←(1903 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1926 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29059,7 +29496,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If `point` has the wrong dimension. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `double datamunge::optim::RBFGaussianProcessSurrogate::acquisition(const std::vector<double> & point, double incumbent)`
- (⍙M ⍙E Z)←(1904 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1927 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29081,7 +29518,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If `point` has the wrong dimension. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `SurrogatePrediction datamunge::optim::RBFGaussianProcessSurrogate::predict(const std::vector<double> & point) const`
- (⍙M ⍙E Z)←(1905 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1928 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29114,7 +29551,7 @@ dm⍙load
 ⍝ - C++: `GaussianJointPosterior datamunge::optim::RBFGaussianProcessSurrogate::joint_posterior(const std::vector<std::vector<double>> & queries) const`
 ⍝
 ⍝ **See also:** `dm∆predict()`, `dm∆joint_bayesian_search()`
- (⍙M ⍙E Z)←(1906 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(1929 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29134,7 +29571,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::RBFGaussianProcessSurrogate::log_marginal_likelihood() const`
- (⍙M ⍙E Z)←(1907 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1930 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29151,7 +29588,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::RBFGaussianProcessSurrogate::length_scale() const`
- (⍙M ⍙E Z)←(1908 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1931 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29168,7 +29605,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::RBFGaussianProcessSurrogate::noise() const`
- (⍙M ⍙E Z)←(1909 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1932 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29185,7 +29622,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::RBFGaussianProcessSurrogate::signal_variance() const`
- (⍙M ⍙E Z)←(1910 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1933 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29202,7 +29639,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::RBFGaussianProcessSurrogate::prior_mean() const`
- (⍙M ⍙E Z)←(1911 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1934 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29217,7 +29654,7 @@ dm⍙load
 ⍝ **Result:** number: The scale.
 ⍝
 ⍝ - C++: `double datamunge::optim::RBFGaussianProcessSurrogate::value_scale() const`
- (⍙M ⍙E Z)←(1912 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1935 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29232,7 +29669,7 @@ dm⍙load
 ⍝ **Result:** numeric matrix (one row per element): The stored training points.
 ⍝
 ⍝ - C++: `const std::vector<std::vector<double>> & datamunge::optim::RBFGaussianProcessSurrogate::points() const`
- (⍙M ⍙E Z)←(1913 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1936 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29247,7 +29684,7 @@ dm⍙load
 ⍝ **Result:** numeric vector: The stored training values.
 ⍝
 ⍝ - C++: `const std::vector<double> & datamunge::optim::RBFGaussianProcessSurrogate::values() const`
- (⍙M ⍙E Z)←(1914 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1937 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29272,7 +29709,7 @@ dm⍙load
 ⍝ **Result:** LBFGSOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::LBFGSOptions::LBFGSOptions()`
- (⍙M ⍙E Z)←(¯2 2 1928) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1951) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29284,7 +29721,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::LBFGSOptions::max_iterations`
- (⍙M ⍙E Z)←(1916 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1939 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29297,7 +29734,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::LBFGSOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1917 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1940 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29309,7 +29746,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::LBFGSOptions::tolerance`
- (⍙M ⍙E Z)←(1918 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1941 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29322,7 +29759,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::LBFGSOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1919 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1942 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29334,7 +29771,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::LBFGSOptions::history_size`
- (⍙M ⍙E Z)←(1920 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1943 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29347,7 +29784,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::LBFGSOptions::history_size`
- (⍙M ⍙E ⍙Z)←(1921 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1944 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29359,7 +29796,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::LBFGSOptions::armijo_c1`
- (⍙M ⍙E Z)←(1922 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1945 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29372,7 +29809,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::LBFGSOptions::armijo_c1`
- (⍙M ⍙E ⍙Z)←(1923 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1946 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29384,7 +29821,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::LBFGSOptions::wolfe_c2`
- (⍙M ⍙E Z)←(1924 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1947 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29397,7 +29834,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::LBFGSOptions::wolfe_c2`
- (⍙M ⍙E ⍙Z)←(1925 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1948 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29409,7 +29846,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::LBFGSOptions::max_line_search_trials`
- (⍙M ⍙E Z)←(1926 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1949 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29422,7 +29859,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::LBFGSOptions::max_line_search_trials`
- (⍙M ⍙E ⍙Z)←(1927 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1950 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29457,7 +29894,7 @@ dm⍙load
 ⍝ **Result:** LBFGS handle
 ⍝
 ⍝ - C++: `datamunge::optim::LBFGS::LBFGS(LBFGSOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1931) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1954) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29491,7 +29928,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::LBFGS::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆LBFGSOptions`
- (⍙M ⍙E Z)←(1929 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1952 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29506,7 +29943,7 @@ dm⍙load
 ⍝ **Result:** LBFGSOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const LBFGSOptions & datamunge::optim::LBFGS::options() const`
- (⍙M ⍙E Z)←(1930 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1953 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29531,7 +29968,7 @@ dm⍙load
 ⍝ **Result:** LevenbergMarquardtOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::LevenbergMarquardtOptions::LevenbergMarquardtOptions()`
- (⍙M ⍙E Z)←(¯2 2 1938) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1961) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29543,7 +29980,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::LevenbergMarquardtOptions::initial_damping`
- (⍙M ⍙E Z)←(1932 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1955 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29556,7 +29993,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::LevenbergMarquardtOptions::initial_damping`
- (⍙M ⍙E ⍙Z)←(1933 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1956 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29568,7 +30005,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::LevenbergMarquardtOptions::max_iterations`
- (⍙M ⍙E Z)←(1934 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1957 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29581,7 +30018,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::LevenbergMarquardtOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1935 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1958 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29593,7 +30030,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::LevenbergMarquardtOptions::tolerance`
- (⍙M ⍙E Z)←(1936 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1959 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29606,7 +30043,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::LevenbergMarquardtOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1937 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1960 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29641,7 +30078,7 @@ dm⍙load
 ⍝ **Result:** LevenbergMarquardt handle
 ⍝
 ⍝ - C++: `datamunge::optim::LevenbergMarquardt::LevenbergMarquardt(LevenbergMarquardtOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1941) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1964) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29676,7 +30113,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::LevenbergMarquardt::optimize(ResidualFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆LevenbergMarquardtOptions`
- (⍙M ⍙E Z)←(1939 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1962 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29691,7 +30128,7 @@ dm⍙load
 ⍝ **Result:** LevenbergMarquardtOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const LevenbergMarquardtOptions & datamunge::optim::LevenbergMarquardt::options() const`
- (⍙M ⍙E Z)←(1940 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1963 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29716,7 +30153,7 @@ dm⍙load
 ⍝ **Result:** NelderMeadOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::NelderMeadOptions::NelderMeadOptions()`
- (⍙M ⍙E Z)←(¯2 2 1956) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1979) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29728,7 +30165,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::NelderMeadOptions::initial_simplex_scale`
- (⍙M ⍙E Z)←(1942 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1965 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29741,7 +30178,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::NelderMeadOptions::initial_simplex_scale`
- (⍙M ⍙E ⍙Z)←(1943 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1966 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29753,7 +30190,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::NelderMeadOptions::reflection`
- (⍙M ⍙E Z)←(1944 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1967 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29766,7 +30203,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::NelderMeadOptions::reflection`
- (⍙M ⍙E ⍙Z)←(1945 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1968 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29778,7 +30215,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::NelderMeadOptions::expansion`
- (⍙M ⍙E Z)←(1946 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1969 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29791,7 +30228,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::NelderMeadOptions::expansion`
- (⍙M ⍙E ⍙Z)←(1947 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1970 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29803,7 +30240,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::NelderMeadOptions::contraction`
- (⍙M ⍙E Z)←(1948 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1971 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29816,7 +30253,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::NelderMeadOptions::contraction`
- (⍙M ⍙E ⍙Z)←(1949 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1972 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29828,7 +30265,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::NelderMeadOptions::shrink`
- (⍙M ⍙E Z)←(1950 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1973 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29841,7 +30278,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::NelderMeadOptions::shrink`
- (⍙M ⍙E ⍙Z)←(1951 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1974 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29853,7 +30290,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::NelderMeadOptions::max_iterations`
- (⍙M ⍙E Z)←(1952 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1975 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29866,7 +30303,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::NelderMeadOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1953 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1976 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29878,7 +30315,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::NelderMeadOptions::tolerance`
- (⍙M ⍙E Z)←(1954 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1977 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29891,7 +30328,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::NelderMeadOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1955 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1978 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29926,7 +30363,7 @@ dm⍙load
 ⍝ **Result:** NelderMead handle
 ⍝
 ⍝ - C++: `datamunge::optim::NelderMead::NelderMead(NelderMeadOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1959) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1982) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29961,7 +30398,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::NelderMead::optimize(ArbitraryFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆NelderMeadOptions`
- (⍙M ⍙E Z)←(1957 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1980 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -29976,7 +30413,7 @@ dm⍙load
 ⍝ **Result:** NelderMeadOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const NelderMeadOptions & datamunge::optim::NelderMead::options() const`
- (⍙M ⍙E Z)←(1958 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1981 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30001,7 +30438,7 @@ dm⍙load
 ⍝ **Result:** NesterovAcceleratedGradientOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::NesterovAcceleratedGradientOptions::NesterovAcceleratedGradientOptions()`
- (⍙M ⍙E Z)←(¯2 2 1968) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 1991) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30013,7 +30450,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::NesterovAcceleratedGradientOptions::step_size`
- (⍙M ⍙E Z)←(1960 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1983 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30026,7 +30463,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::NesterovAcceleratedGradientOptions::step_size`
- (⍙M ⍙E ⍙Z)←(1961 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1984 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30038,7 +30475,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::NesterovAcceleratedGradientOptions::momentum`
- (⍙M ⍙E Z)←(1962 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1985 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30051,7 +30488,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::NesterovAcceleratedGradientOptions::momentum`
- (⍙M ⍙E ⍙Z)←(1963 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1986 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30063,7 +30500,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::NesterovAcceleratedGradientOptions::max_iterations`
- (⍙M ⍙E Z)←(1964 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1987 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30076,7 +30513,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::NesterovAcceleratedGradientOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1965 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1988 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30088,7 +30525,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::NesterovAcceleratedGradientOptions::tolerance`
- (⍙M ⍙E Z)←(1966 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1989 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30101,7 +30538,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::NesterovAcceleratedGradientOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1967 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1990 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30136,7 +30573,7 @@ dm⍙load
 ⍝ **Result:** NesterovAcceleratedGradient handle
 ⍝
 ⍝ - C++: `datamunge::optim::NesterovAcceleratedGradient::NesterovAcceleratedGradient(NesterovAcceleratedGradientOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1971) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 1994) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30171,7 +30608,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::NesterovAcceleratedGradient::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆NesterovAcceleratedGradientOptions`
- (⍙M ⍙E Z)←(1969 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(1992 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30186,7 +30623,7 @@ dm⍙load
 ⍝ **Result:** NesterovAcceleratedGradientOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const NesterovAcceleratedGradientOptions & datamunge::optim::NesterovAcceleratedGradient::options() const`
- (⍙M ⍙E Z)←(1970 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1993 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30211,7 +30648,7 @@ dm⍙load
 ⍝ **Result:** NadamOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::NadamOptions::NadamOptions()`
- (⍙M ⍙E Z)←(¯2 2 1984) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2007) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30223,7 +30660,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::NadamOptions::step_size`
- (⍙M ⍙E Z)←(1972 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1995 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30236,7 +30673,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::NadamOptions::step_size`
- (⍙M ⍙E ⍙Z)←(1973 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1996 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30248,7 +30685,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::NadamOptions::beta1`
- (⍙M ⍙E Z)←(1974 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1997 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30261,7 +30698,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::NadamOptions::beta1`
- (⍙M ⍙E ⍙Z)←(1975 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(1998 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30273,7 +30710,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::NadamOptions::beta2`
- (⍙M ⍙E Z)←(1976 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(1999 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30286,7 +30723,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::NadamOptions::beta2`
- (⍙M ⍙E ⍙Z)←(1977 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2000 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30298,7 +30735,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::NadamOptions::epsilon`
- (⍙M ⍙E Z)←(1978 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2001 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30311,7 +30748,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::NadamOptions::epsilon`
- (⍙M ⍙E ⍙Z)←(1979 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2002 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30323,7 +30760,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::NadamOptions::max_iterations`
- (⍙M ⍙E Z)←(1980 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2003 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30336,7 +30773,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::NadamOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1981 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2004 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30348,7 +30785,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::NadamOptions::tolerance`
- (⍙M ⍙E Z)←(1982 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2005 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30361,7 +30798,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::NadamOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1983 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2006 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30396,7 +30833,7 @@ dm⍙load
 ⍝ **Result:** Nadam handle
 ⍝
 ⍝ - C++: `datamunge::optim::Nadam::Nadam(NadamOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1987) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2010) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30431,7 +30868,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::Nadam::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆NadamOptions`
- (⍙M ⍙E Z)←(1985 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2008 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30446,7 +30883,7 @@ dm⍙load
 ⍝ **Result:** NadamOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const NadamOptions & datamunge::optim::Nadam::options() const`
- (⍙M ⍙E Z)←(1986 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2009 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30471,7 +30908,7 @@ dm⍙load
 ⍝ **Result:** NewtonOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::NewtonOptions::NewtonOptions()`
- (⍙M ⍙E Z)←(¯2 2 1994) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2017) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30483,7 +30920,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::NewtonOptions::max_iterations`
- (⍙M ⍙E Z)←(1988 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2011 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30496,7 +30933,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::NewtonOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(1989 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2012 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30508,7 +30945,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::NewtonOptions::tolerance`
- (⍙M ⍙E Z)←(1990 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2013 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30521,7 +30958,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::NewtonOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(1991 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2014 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30533,7 +30970,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::NewtonOptions::damping`
- (⍙M ⍙E Z)←(1992 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2015 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30546,7 +30983,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::NewtonOptions::damping`
- (⍙M ⍙E ⍙Z)←(1993 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2016 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30581,7 +31018,7 @@ dm⍙load
 ⍝ **Result:** Newton handle
 ⍝
 ⍝ - C++: `datamunge::optim::Newton::Newton(NewtonOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 1997) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2020) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30616,7 +31053,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::Newton::optimize(HessianFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆NewtonOptions`
- (⍙M ⍙E Z)←(1995 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2018 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30631,7 +31068,7 @@ dm⍙load
 ⍝ **Result:** NewtonOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const NewtonOptions & datamunge::optim::Newton::options() const`
- (⍙M ⍙E Z)←(1996 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2019 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30650,7 +31087,7 @@ dm⍙load
 ⍝ **Result:** ParallelTemperingOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::ParallelTemperingOptions::ParallelTemperingOptions()`
- (⍙M ⍙E Z)←(¯2 2 2012) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2035) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30662,7 +31099,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ParallelTemperingOptions::num_replicas`
- (⍙M ⍙E Z)←(1998 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2021 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30675,7 +31112,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ParallelTemperingOptions::num_replicas`
- (⍙M ⍙E ⍙Z)←(1999 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2022 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30687,7 +31124,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::ParallelTemperingOptions::initial_temperature`
- (⍙M ⍙E Z)←(2000 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2023 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30700,7 +31137,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::ParallelTemperingOptions::initial_temperature`
- (⍙M ⍙E ⍙Z)←(2001 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2024 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30712,7 +31149,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::ParallelTemperingOptions::final_temperature`
- (⍙M ⍙E Z)←(2002 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2025 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30725,7 +31162,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::ParallelTemperingOptions::final_temperature`
- (⍙M ⍙E ⍙Z)←(2003 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2026 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30737,7 +31174,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::ParallelTemperingOptions::step_std_dev`
- (⍙M ⍙E Z)←(2004 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2027 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30750,7 +31187,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::ParallelTemperingOptions::step_std_dev`
- (⍙M ⍙E ⍙Z)←(2005 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2028 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30762,7 +31199,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ParallelTemperingOptions::swap_interval`
- (⍙M ⍙E Z)←(2006 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2029 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30775,7 +31212,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ParallelTemperingOptions::swap_interval`
- (⍙M ⍙E ⍙Z)←(2007 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2030 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30787,7 +31224,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ParallelTemperingOptions::max_sweeps`
- (⍙M ⍙E Z)←(2008 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2031 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30800,7 +31237,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ParallelTemperingOptions::max_sweeps`
- (⍙M ⍙E ⍙Z)←(2009 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2032 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30812,7 +31249,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::ParallelTemperingOptions::seed`
- (⍙M ⍙E Z)←(2010 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2033 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30825,7 +31262,307 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::ParallelTemperingOptions::seed`
- (⍙M ⍙E ⍙Z)←(2011 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2034 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆SwapAttempt∆new B;⍙M;⍙E
+⍝ One attempted exchange between adjacent ladder slots in a ParallelTempering run.
+⍝
+⍝ **Example**
+⍝ ```
+⍝ dm::optim::SwapAttempt s{.sweep = 9, .slot = 0, .probability = 0.5, .accepted = true};
+⍝ std::print("{}\n", s.slot); // 0
+⍝ ```
+⍝
+⍝ **Members:** `dm∆SwapAttempt∆sweep` (field), `dm∆SwapAttempt∆slot` (field), `dm∆SwapAttempt∆probability` (field), `dm∆SwapAttempt∆accepted` (field).
+⍝
+⍝ Handles are `('SwapAttempt' id)`; release them with `dm∆Delete obj`.
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ obj←dm∆SwapAttempt∆new
+⍝ ```
+⍝
+⍝ **Result:** SwapAttempt handle
+⍝
+⍝ - C++: `datamunge::optim::SwapAttempt::SwapAttempt()`
+ (⍙M ⍙E Z)←(¯2 2 2044) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆SwapAttempt∆sweep H;⍙M;⍙E
+⍝ Zero-based sweep after which the exchange was attempted.
+⍝
+⍝ **Usage:** `Z←dm∆SwapAttempt∆sweep obj`; set it with `obj dm∆SwapAttempt∆sweep∆set value`
+⍝
+⍝ **Result:** integer
+⍝
+⍝ - C++: `std::size_t datamunge::optim::SwapAttempt::sweep`
+ (⍙M ⍙E Z)←(2036 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆SwapAttempt∆sweep∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `sweep` of SwapAttempt.
+⍝
+⍝ **Usage:** `obj dm∆SwapAttempt∆sweep∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` integer
+⍝
+⍝ - C++: `std::size_t datamunge::optim::SwapAttempt::sweep`
+ (⍙M ⍙E ⍙Z)←(2037 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆SwapAttempt∆slot H;⍙M;⍙E
+⍝ Lower slot of the pair (slots slot and slot + 1; slot 0 is the hottest).
+⍝
+⍝ **Usage:** `Z←dm∆SwapAttempt∆slot obj`; set it with `obj dm∆SwapAttempt∆slot∆set value`
+⍝
+⍝ **Result:** integer
+⍝
+⍝ - C++: `std::size_t datamunge::optim::SwapAttempt::slot`
+ (⍙M ⍙E Z)←(2038 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆SwapAttempt∆slot∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `slot` of SwapAttempt.
+⍝
+⍝ **Usage:** `obj dm∆SwapAttempt∆slot∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` integer
+⍝
+⍝ - C++: `std::size_t datamunge::optim::SwapAttempt::slot`
+ (⍙M ⍙E ⍙Z)←(2039 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆SwapAttempt∆probability H;⍙M;⍙E
+⍝ Metropolis acceptance probability of the exchange.
+⍝
+⍝ **Usage:** `Z←dm∆SwapAttempt∆probability obj`; set it with `obj dm∆SwapAttempt∆probability∆set value`
+⍝
+⍝ **Result:** number
+⍝
+⍝ - C++: `double datamunge::optim::SwapAttempt::probability`
+ (⍙M ⍙E Z)←(2040 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆SwapAttempt∆probability∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `probability` of SwapAttempt.
+⍝
+⍝ **Usage:** `obj dm∆SwapAttempt∆probability∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` number
+⍝
+⍝ - C++: `double datamunge::optim::SwapAttempt::probability`
+ (⍙M ⍙E ⍙Z)←(2041 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆SwapAttempt∆accepted H;⍙M;⍙E
+⍝ Whether the states were exchanged.
+⍝
+⍝ **Usage:** `Z←dm∆SwapAttempt∆accepted obj`; set it with `obj dm∆SwapAttempt∆accepted∆set value`
+⍝
+⍝ **Result:** boolean (0 or 1)
+⍝
+⍝ - C++: `bool datamunge::optim::SwapAttempt::accepted`
+ (⍙M ⍙E Z)←(2042 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆SwapAttempt∆accepted∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `accepted` of SwapAttempt.
+⍝
+⍝ **Usage:** `obj dm∆SwapAttempt∆accepted∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` boolean (0 or 1)
+⍝
+⍝ - C++: `bool datamunge::optim::SwapAttempt::accepted`
+ (⍙M ⍙E ⍙Z)←(2043 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆TemperingHistory∆new B;⍙M;⍙E
+⍝ Sweep-by-sweep record of a ParallelTempering run (see the recording optimize()).
+⍝
+⍝ **Example**
+⍝ ```
+⍝ dm::optim::TemperingHistory h;
+⍝ std::print("{}\n", h.swaps.size()); // 0
+⍝ ```
+⍝
+⍝ **Members:** `dm∆TemperingHistory∆temperatures` (field), `dm∆TemperingHistory∆accepted` (field), `dm∆TemperingHistory∆value` (field), `dm∆TemperingHistory∆replica` (field), `dm∆TemperingHistory∆swaps` (field), `dm∆TemperingHistory∆best_value` (field).
+⍝
+⍝ Handles are `('TemperingHistory' id)`; release them with `dm∆Delete obj`.
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ obj←dm∆TemperingHistory∆new
+⍝ ```
+⍝
+⍝ **Result:** TemperingHistory handle
+⍝
+⍝ - C++: `datamunge::optim::TemperingHistory::TemperingHistory()`
+ (⍙M ⍙E Z)←(¯2 2 2057) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆TemperingHistory∆temperatures H;⍙M;⍙E
+⍝ Ladder, slot 0 hottest.
+⍝
+⍝ **Usage:** `Z←dm∆TemperingHistory∆temperatures obj`; set it with `obj dm∆TemperingHistory∆temperatures∆set value`
+⍝
+⍝ **Result:** numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::optim::TemperingHistory::temperatures`
+ (⍙M ⍙E Z)←(2045 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆TemperingHistory∆temperatures∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `temperatures` of TemperingHistory.
+⍝
+⍝ **Usage:** `obj dm∆TemperingHistory∆temperatures∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::optim::TemperingHistory::temperatures`
+ (⍙M ⍙E ⍙Z)←(2046 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆TemperingHistory∆accepted H;⍙M;⍙E
+⍝ accepted[sweep][slot]: 1 when that slot's proposal was accepted.
+⍝
+⍝ **Usage:** `Z←dm∆TemperingHistory∆accepted obj`; set it with `obj dm∆TemperingHistory∆accepted∆set value`
+⍝
+⍝ **Result:** vector of (vector of (character))
+⍝
+⍝ - C++: `std::vector<std::vector<char>> datamunge::optim::TemperingHistory::accepted`
+ (⍙M ⍙E Z)←(2047 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆TemperingHistory∆accepted∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `accepted` of TemperingHistory.
+⍝
+⍝ **Usage:** `obj dm∆TemperingHistory∆accepted∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` vector of (vector of (character))
+⍝
+⍝ - C++: `std::vector<std::vector<char>> datamunge::optim::TemperingHistory::accepted`
+ (⍙M ⍙E ⍙Z)←(2048 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆TemperingHistory∆value H;⍙M;⍙E
+⍝ value[sweep][slot]: objective of the slot's state after the sweep (and any exchange).
+⍝
+⍝ **Usage:** `Z←dm∆TemperingHistory∆value obj`; set it with `obj dm∆TemperingHistory∆value∆set value`
+⍝
+⍝ **Result:** numeric matrix (one row per element)
+⍝
+⍝ - C++: `std::vector<std::vector<double>> datamunge::optim::TemperingHistory::value`
+ (⍙M ⍙E Z)←(2049 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆TemperingHistory∆value∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `value` of TemperingHistory.
+⍝
+⍝ **Usage:** `obj dm∆TemperingHistory∆value∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` numeric matrix (one row per element)
+⍝
+⍝ - C++: `std::vector<std::vector<double>> datamunge::optim::TemperingHistory::value`
+ (⍙M ⍙E ⍙Z)←(2050 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆TemperingHistory∆replica H;⍙M;⍙E
+⍝ replica[sweep][slot]: identity of the walker in the slot (walkers start in slot = identity).
+⍝
+⍝ **Usage:** `Z←dm∆TemperingHistory∆replica obj`; set it with `obj dm∆TemperingHistory∆replica∆set value`
+⍝
+⍝ **Result:** vector of (integer vector)
+⍝
+⍝ - C++: `std::vector<std::vector<std::size_t>> datamunge::optim::TemperingHistory::replica`
+ (⍙M ⍙E Z)←(2051 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆TemperingHistory∆replica∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `replica` of TemperingHistory.
+⍝
+⍝ **Usage:** `obj dm∆TemperingHistory∆replica∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` vector of (integer vector)
+⍝
+⍝ - C++: `std::vector<std::vector<std::size_t>> datamunge::optim::TemperingHistory::replica`
+ (⍙M ⍙E ⍙Z)←(2052 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆TemperingHistory∆swaps H;⍙M;⍙E
+⍝ Every attempted exchange, in order.
+⍝
+⍝ **Usage:** `Z←dm∆TemperingHistory∆swaps obj`; set it with `obj dm∆TemperingHistory∆swaps∆set value`
+⍝
+⍝ **Result:** vector of (SwapAttempt handle)
+⍝
+⍝ - C++: `std::vector<SwapAttempt> datamunge::optim::TemperingHistory::swaps`
+ (⍙M ⍙E Z)←(2053 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆TemperingHistory∆swaps∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `swaps` of TemperingHistory.
+⍝
+⍝ **Usage:** `obj dm∆TemperingHistory∆swaps∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` vector of (SwapAttempt handle)
+⍝
+⍝ - C++: `std::vector<SwapAttempt> datamunge::optim::TemperingHistory::swaps`
+ (⍙M ⍙E ⍙Z)←(2054 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆TemperingHistory∆best_value H;⍙M;⍙E
+⍝ Best objective seen after each sweep.
+⍝
+⍝ **Usage:** `Z←dm∆TemperingHistory∆best_value obj`; set it with `obj dm∆TemperingHistory∆best_value∆set value`
+⍝
+⍝ **Result:** numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::optim::TemperingHistory::best_value`
+ (⍙M ⍙E Z)←(2055 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆TemperingHistory∆best_value∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `best_value` of TemperingHistory.
+⍝
+⍝ **Usage:** `obj dm∆TemperingHistory∆best_value∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::optim::TemperingHistory::best_value`
+ (⍙M ⍙E ⍙Z)←(2056 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30849,27 +31586,40 @@ dm⍙load
 ⍝ **Result:** ParallelTempering handle
 ⍝
 ⍝ - C++: `datamunge::optim::ParallelTempering::ParallelTempering(ParallelTemperingOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 2015) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2060) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←H dm∆ParallelTempering∆optimize B;⍙M;⍙E
-⍝ Method optimize of ParallelTempering (C++ `datamunge::optim::ParallelTempering::optimize`).
+⍝ optimize() that also records every sweep and exchange. The run is identical to optimize() with the same options.
+⍝
+⍝ **Example**
+⍝ ```
+⍝ dm::optim::QuadraticObjective f({1},{0});
+⍝ dm::optim::ParallelTemperingOptions o; o.num_replicas = 3; o.max_sweeps = 20; o.swap_interval = 5;
+⍝ std::vector<double> x{1}; dm::optim::TemperingHistory h;
+⍝ (void)dm::optim::ParallelTempering(o).optimize(f, x, h);
+⍝ std::print("{} {}\n", h.accepted.size(), h.swaps.size()); // 20 8
+⍝ ```
 ⍝
 ⍝ **Usage:**
 ⍝ ```apl
 ⍝ Z←obj dm∆ParallelTempering∆optimize function coordinates
+⍝ Z←obj dm∆ParallelTempering∆optimize function coordinates history
 ⍝ ```
 ⍝ The right argument is the vector of arguments (one argument may be given alone; ⍬ for none).
 ⍝
-⍝ **Arguments:**
-⍝ - `function` ArbitraryFunction handle
-⍝ - `coordinates` numeric vector (updated: returned in Z)
-⍝
 ⍝ **Result:** the result, then the updated arguments (one value alone, several as a vector)
 ⍝
+⍝ **Errors:**
+⍝ - DOMAIN ERROR `dm: invalid_argument: …`: As optimize(). (C++ `std::invalid_argument`)
+⍝
+⍝ Overloads are chosen at run time from the arguments:
 ⍝ - C++: `double datamunge::optim::ParallelTempering::optimize(ArbitraryFunction & function, std::vector<double> & coordinates) const`
- (⍙M ⍙E Z)←(2013 1 H) dm⍙native B
+⍝ - C++: `double datamunge::optim::ParallelTempering::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, TemperingHistory & history) const`
+⍝
+⍝ **See also:** `dm∆TemperingHistory`, `dm∆plot_tempering()`
+ (⍙M ⍙E Z)←(2058 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30884,7 +31634,7 @@ dm⍙load
 ⍝ **Result:** ParallelTemperingOptions handle: The stored options.
 ⍝
 ⍝ - C++: `const ParallelTemperingOptions & datamunge::optim::ParallelTempering::options() const`
- (⍙M ⍙E Z)←(2014 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2059 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30909,7 +31659,7 @@ dm⍙load
 ⍝ **Result:** PSOOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::PSOOptions::PSOOptions()`
- (⍙M ⍙E Z)←(¯2 2 2038) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2083) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30921,7 +31671,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::PSOOptions::population_size`
- (⍙M ⍙E Z)←(2016 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2061 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30934,7 +31684,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::PSOOptions::population_size`
- (⍙M ⍙E ⍙Z)←(2017 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2062 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30946,7 +31696,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::PSOOptions::max_iterations`
- (⍙M ⍙E Z)←(2018 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2063 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30959,7 +31709,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::PSOOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(2019 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2064 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30971,7 +31721,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::PSOOptions::inertia_weight`
- (⍙M ⍙E Z)←(2020 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2065 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30984,7 +31734,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::PSOOptions::inertia_weight`
- (⍙M ⍙E ⍙Z)←(2021 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2066 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -30996,7 +31746,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::PSOOptions::cognitive_coefficient`
- (⍙M ⍙E Z)←(2022 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2067 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31009,7 +31759,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::PSOOptions::cognitive_coefficient`
- (⍙M ⍙E ⍙Z)←(2023 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2068 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31021,7 +31771,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::PSOOptions::social_coefficient`
- (⍙M ⍙E Z)←(2024 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2069 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31034,7 +31784,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::PSOOptions::social_coefficient`
- (⍙M ⍙E ⍙Z)←(2025 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2070 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31046,7 +31796,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::optim::PSOOptions::topology`
- (⍙M ⍙E Z)←(2026 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2071 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31059,7 +31809,7 @@ dm⍙load
 ⍝ - `value` character vector
 ⍝
 ⍝ - C++: `std::string datamunge::optim::PSOOptions::topology`
- (⍙M ⍙E ⍙Z)←(2027 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2072 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31071,7 +31821,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::PSOOptions::ring_neighbors`
- (⍙M ⍙E Z)←(2028 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2073 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31084,7 +31834,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::PSOOptions::ring_neighbors`
- (⍙M ⍙E ⍙Z)←(2029 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2074 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31096,7 +31846,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::optim::PSOOptions::inertia_strategy`
- (⍙M ⍙E Z)←(2030 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2075 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31109,7 +31859,7 @@ dm⍙load
 ⍝ - `value` character vector
 ⍝
 ⍝ - C++: `std::string datamunge::optim::PSOOptions::inertia_strategy`
- (⍙M ⍙E ⍙Z)←(2031 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2076 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31121,7 +31871,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::PSOOptions::final_inertia_weight`
- (⍙M ⍙E Z)←(2032 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2077 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31134,7 +31884,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::PSOOptions::final_inertia_weight`
- (⍙M ⍙E ⍙Z)←(2033 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2078 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31146,7 +31896,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::PSOOptions::tolerance`
- (⍙M ⍙E Z)←(2034 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2079 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31159,7 +31909,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::PSOOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(2035 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2080 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31171,7 +31921,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::PSOOptions::seed`
- (⍙M ⍙E Z)←(2036 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2081 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31184,7 +31934,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::PSOOptions::seed`
- (⍙M ⍙E ⍙Z)←(2037 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2082 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31219,7 +31969,7 @@ dm⍙load
 ⍝ **Result:** PSO handle
 ⍝
 ⍝ - C++: `datamunge::optim::PSO::PSO(PSOOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 2041) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2086) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31256,7 +32006,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::PSO::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆PSOOptions`
- (⍙M ⍙E Z)←(2039 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2084 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31271,7 +32021,7 @@ dm⍙load
 ⍝ **Result:** PSOOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const PSOOptions & datamunge::optim::PSO::options() const`
- (⍙M ⍙E Z)←(2040 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2085 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31296,7 +32046,7 @@ dm⍙load
 ⍝ **Result:** ProximalGradientOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::ProximalGradientOptions::ProximalGradientOptions()`
- (⍙M ⍙E Z)←(¯2 2 2048) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2093) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31308,7 +32058,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::ProximalGradientOptions::step_size`
- (⍙M ⍙E Z)←(2042 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2087 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31321,7 +32071,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::ProximalGradientOptions::step_size`
- (⍙M ⍙E ⍙Z)←(2043 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2088 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31333,7 +32083,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ProximalGradientOptions::max_iterations`
- (⍙M ⍙E Z)←(2044 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2089 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31346,7 +32096,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::ProximalGradientOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(2045 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2090 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31358,7 +32108,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::ProximalGradientOptions::tolerance`
- (⍙M ⍙E Z)←(2046 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2091 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31371,7 +32121,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::ProximalGradientOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(2047 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2092 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31406,7 +32156,7 @@ dm⍙load
 ⍝ **Result:** ProximalGradient handle
 ⍝
 ⍝ - C++: `datamunge::optim::ProximalGradient::ProximalGradient(ProximalGradientOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 2051) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2096) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31441,7 +32191,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::ProximalGradient::optimize(ProximalFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆ProximalGradientOptions`
- (⍙M ⍙E Z)←(2049 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2094 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31456,7 +32206,7 @@ dm⍙load
 ⍝ **Result:** ProximalGradientOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const ProximalGradientOptions & datamunge::optim::ProximalGradient::options() const`
- (⍙M ⍙E Z)←(2050 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2095 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31481,7 +32231,7 @@ dm⍙load
 ⍝ **Result:** RandomizedBlockCoordinateDescentOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::RandomizedBlockCoordinateDescentOptions::RandomizedBlockCoordinateDescentOptions()`
- (⍙M ⍙E Z)←(¯2 2 2068) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2113) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31493,7 +32243,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::RandomizedBlockCoordinateDescentOptions::block_size`
- (⍙M ⍙E Z)←(2052 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2097 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31506,7 +32256,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::RandomizedBlockCoordinateDescentOptions::block_size`
- (⍙M ⍙E ⍙Z)←(2053 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2098 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31518,7 +32268,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::RandomizedBlockCoordinateDescentOptions::step_size`
- (⍙M ⍙E Z)←(2054 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2099 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31531,7 +32281,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::RandomizedBlockCoordinateDescentOptions::step_size`
- (⍙M ⍙E ⍙Z)←(2055 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2100 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31543,7 +32293,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::RandomizedBlockCoordinateDescentOptions::max_iterations`
- (⍙M ⍙E Z)←(2056 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2101 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31556,7 +32306,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::RandomizedBlockCoordinateDescentOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(2057 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2102 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31568,7 +32318,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::RandomizedBlockCoordinateDescentOptions::tolerance`
- (⍙M ⍙E Z)←(2058 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2103 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31581,7 +32331,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::RandomizedBlockCoordinateDescentOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(2059 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2104 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31593,7 +32343,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::RandomizedBlockCoordinateDescentOptions::armijo_c1`
- (⍙M ⍙E Z)←(2060 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2105 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31606,7 +32356,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::RandomizedBlockCoordinateDescentOptions::armijo_c1`
- (⍙M ⍙E ⍙Z)←(2061 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2106 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31618,7 +32368,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::RandomizedBlockCoordinateDescentOptions::backtracking_factor`
- (⍙M ⍙E Z)←(2062 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2107 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31631,7 +32381,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::RandomizedBlockCoordinateDescentOptions::backtracking_factor`
- (⍙M ⍙E ⍙Z)←(2063 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2108 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31643,7 +32393,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::RandomizedBlockCoordinateDescentOptions::max_line_search_trials`
- (⍙M ⍙E Z)←(2064 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2109 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31656,7 +32406,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::RandomizedBlockCoordinateDescentOptions::max_line_search_trials`
- (⍙M ⍙E ⍙Z)←(2065 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2110 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31668,7 +32418,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::RandomizedBlockCoordinateDescentOptions::seed`
- (⍙M ⍙E Z)←(2066 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2111 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31681,7 +32431,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::RandomizedBlockCoordinateDescentOptions::seed`
- (⍙M ⍙E ⍙Z)←(2067 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2112 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31716,7 +32466,7 @@ dm⍙load
 ⍝ **Result:** RandomizedBlockCoordinateDescent handle
 ⍝
 ⍝ - C++: `datamunge::optim::RandomizedBlockCoordinateDescent::RandomizedBlockCoordinateDescent(RandomizedBlockCoordinateDescentOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 2071) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2116) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31751,7 +32501,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::RandomizedBlockCoordinateDescent::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆RandomizedBlockCoordinateDescentOptions`
- (⍙M ⍙E Z)←(2069 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2114 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31766,7 +32516,7 @@ dm⍙load
 ⍝ **Result:** RandomizedBlockCoordinateDescentOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const RandomizedBlockCoordinateDescentOptions & datamunge::optim::RandomizedBlockCoordinateDescent::options() const`
- (⍙M ⍙E Z)←(2070 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2115 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31791,7 +32541,7 @@ dm⍙load
 ⍝ **Result:** RMSPropOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::RMSPropOptions::RMSPropOptions()`
- (⍙M ⍙E Z)←(¯2 2 2082) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2127) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31803,7 +32553,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::RMSPropOptions::step_size`
- (⍙M ⍙E Z)←(2072 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2117 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31816,7 +32566,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::RMSPropOptions::step_size`
- (⍙M ⍙E ⍙Z)←(2073 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2118 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31828,7 +32578,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::RMSPropOptions::decay_rate`
- (⍙M ⍙E Z)←(2074 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2119 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31841,7 +32591,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::RMSPropOptions::decay_rate`
- (⍙M ⍙E ⍙Z)←(2075 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2120 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31853,7 +32603,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::RMSPropOptions::epsilon`
- (⍙M ⍙E Z)←(2076 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2121 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31866,7 +32616,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::RMSPropOptions::epsilon`
- (⍙M ⍙E ⍙Z)←(2077 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2122 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31878,7 +32628,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::RMSPropOptions::max_iterations`
- (⍙M ⍙E Z)←(2078 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2123 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31891,7 +32641,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::RMSPropOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(2079 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2124 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31903,7 +32653,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::RMSPropOptions::tolerance`
- (⍙M ⍙E Z)←(2080 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2125 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31916,7 +32666,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::RMSPropOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(2081 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2126 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31951,7 +32701,7 @@ dm⍙load
 ⍝ **Result:** RMSProp handle
 ⍝
 ⍝ - C++: `datamunge::optim::RMSProp::RMSProp(RMSPropOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 2085) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2130) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -31986,7 +32736,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::RMSProp::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆RMSPropOptions`
- (⍙M ⍙E Z)←(2083 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2128 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32001,7 +32751,7 @@ dm⍙load
 ⍝ **Result:** RMSPropOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const RMSPropOptions & datamunge::optim::RMSProp::options() const`
- (⍙M ⍙E Z)←(2084 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2129 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32026,7 +32776,7 @@ dm⍙load
 ⍝ **Result:** SGDOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::SGDOptions::SGDOptions()`
- (⍙M ⍙E Z)←(¯2 2 2098) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2143) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32038,7 +32788,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::SGDOptions::step_size`
- (⍙M ⍙E Z)←(2086 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2131 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32051,7 +32801,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::SGDOptions::step_size`
- (⍙M ⍙E ⍙Z)←(2087 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2132 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32063,7 +32813,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::SGDOptions::max_epochs`
- (⍙M ⍙E Z)←(2088 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2133 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32076,7 +32826,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::SGDOptions::max_epochs`
- (⍙M ⍙E ⍙Z)←(2089 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2134 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32088,7 +32838,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::SGDOptions::batch_size`
- (⍙M ⍙E Z)←(2090 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2135 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32101,7 +32851,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::SGDOptions::batch_size`
- (⍙M ⍙E ⍙Z)←(2091 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2136 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32113,7 +32863,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::SGDOptions::tolerance`
- (⍙M ⍙E Z)←(2092 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2137 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32126,7 +32876,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::SGDOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(2093 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2138 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32138,7 +32888,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::optim::SGDOptions::shuffle`
- (⍙M ⍙E Z)←(2094 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2139 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32151,7 +32901,7 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::optim::SGDOptions::shuffle`
- (⍙M ⍙E ⍙Z)←(2095 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2140 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32163,7 +32913,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::SGDOptions::seed`
- (⍙M ⍙E Z)←(2096 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2141 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32176,7 +32926,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::SGDOptions::seed`
- (⍙M ⍙E ⍙Z)←(2097 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2142 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32211,7 +32961,7 @@ dm⍙load
 ⍝ **Result:** SGD handle
 ⍝
 ⍝ - C++: `datamunge::optim::SGD::SGD(SGDOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 2101) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2146) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32246,7 +32996,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::SGD::optimize(DifferentiableSeparableFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆SGDOptions`
- (⍙M ⍙E Z)←(2099 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2144 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32261,7 +33011,7 @@ dm⍙load
 ⍝ **Result:** SGDOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const SGDOptions & datamunge::optim::SGD::options() const`
- (⍙M ⍙E Z)←(2100 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2145 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32286,7 +33036,7 @@ dm⍙load
 ⍝ **Result:** SimulatedAnnealingOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::SimulatedAnnealingOptions::SimulatedAnnealingOptions()`
- (⍙M ⍙E Z)←(¯2 2 2112) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2157) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32298,7 +33048,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::SimulatedAnnealingOptions::initial_temperature`
- (⍙M ⍙E Z)←(2102 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2147 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32311,7 +33061,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::SimulatedAnnealingOptions::initial_temperature`
- (⍙M ⍙E ⍙Z)←(2103 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2148 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32323,7 +33073,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::SimulatedAnnealingOptions::cooling_rate`
- (⍙M ⍙E Z)←(2104 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2149 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32336,7 +33086,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::SimulatedAnnealingOptions::cooling_rate`
- (⍙M ⍙E ⍙Z)←(2105 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2150 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32348,7 +33098,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::SimulatedAnnealingOptions::max_iterations`
- (⍙M ⍙E Z)←(2106 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2151 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32361,7 +33111,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::SimulatedAnnealingOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(2107 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2152 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32373,7 +33123,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::SimulatedAnnealingOptions::step_std_dev`
- (⍙M ⍙E Z)←(2108 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2153 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32386,7 +33136,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::SimulatedAnnealingOptions::step_std_dev`
- (⍙M ⍙E ⍙Z)←(2109 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2154 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32398,7 +33148,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::SimulatedAnnealingOptions::seed`
- (⍙M ⍙E Z)←(2110 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2155 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32411,7 +33161,157 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::SimulatedAnnealingOptions::seed`
- (⍙M ⍙E ⍙Z)←(2111 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2156 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆AnnealingHistory∆new B;⍙M;⍙E
+⍝ Iteration-by-iteration record of a SimulatedAnnealing run (see the recording optimize()).
+⍝
+⍝ **Example**
+⍝ ```
+⍝ dm::optim::AnnealingHistory h;
+⍝ std::print("{}\n",h.temperature.size()); // 0
+⍝ ```
+⍝
+⍝ **Members:** `dm∆AnnealingHistory∆temperature` (field), `dm∆AnnealingHistory∆proposal_value` (field), `dm∆AnnealingHistory∆current_value` (field), `dm∆AnnealingHistory∆best_value` (field), `dm∆AnnealingHistory∆accepted` (field).
+⍝
+⍝ Handles are `('AnnealingHistory' id)`; release them with `dm∆Delete obj`.
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ obj←dm∆AnnealingHistory∆new
+⍝ ```
+⍝
+⍝ **Result:** AnnealingHistory handle
+⍝
+⍝ - C++: `datamunge::optim::AnnealingHistory::AnnealingHistory()`
+ (⍙M ⍙E Z)←(¯2 2 2168) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆AnnealingHistory∆temperature H;⍙M;⍙E
+⍝ Temperature used for each proposal.
+⍝
+⍝ **Usage:** `Z←dm∆AnnealingHistory∆temperature obj`; set it with `obj dm∆AnnealingHistory∆temperature∆set value`
+⍝
+⍝ **Result:** numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::optim::AnnealingHistory::temperature`
+ (⍙M ⍙E Z)←(2158 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆AnnealingHistory∆temperature∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `temperature` of AnnealingHistory.
+⍝
+⍝ **Usage:** `obj dm∆AnnealingHistory∆temperature∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::optim::AnnealingHistory::temperature`
+ (⍙M ⍙E ⍙Z)←(2159 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆AnnealingHistory∆proposal_value H;⍙M;⍙E
+⍝ Objective at each proposal.
+⍝
+⍝ **Usage:** `Z←dm∆AnnealingHistory∆proposal_value obj`; set it with `obj dm∆AnnealingHistory∆proposal_value∆set value`
+⍝
+⍝ **Result:** numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::optim::AnnealingHistory::proposal_value`
+ (⍙M ⍙E Z)←(2160 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆AnnealingHistory∆proposal_value∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `proposal_value` of AnnealingHistory.
+⍝
+⍝ **Usage:** `obj dm∆AnnealingHistory∆proposal_value∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::optim::AnnealingHistory::proposal_value`
+ (⍙M ⍙E ⍙Z)←(2161 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆AnnealingHistory∆current_value H;⍙M;⍙E
+⍝ Objective of the current state after each iteration.
+⍝
+⍝ **Usage:** `Z←dm∆AnnealingHistory∆current_value obj`; set it with `obj dm∆AnnealingHistory∆current_value∆set value`
+⍝
+⍝ **Result:** numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::optim::AnnealingHistory::current_value`
+ (⍙M ⍙E Z)←(2162 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆AnnealingHistory∆current_value∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `current_value` of AnnealingHistory.
+⍝
+⍝ **Usage:** `obj dm∆AnnealingHistory∆current_value∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::optim::AnnealingHistory::current_value`
+ (⍙M ⍙E ⍙Z)←(2163 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆AnnealingHistory∆best_value H;⍙M;⍙E
+⍝ Best objective seen after each iteration.
+⍝
+⍝ **Usage:** `Z←dm∆AnnealingHistory∆best_value obj`; set it with `obj dm∆AnnealingHistory∆best_value∆set value`
+⍝
+⍝ **Result:** numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::optim::AnnealingHistory::best_value`
+ (⍙M ⍙E Z)←(2164 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆AnnealingHistory∆best_value∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `best_value` of AnnealingHistory.
+⍝
+⍝ **Usage:** `obj dm∆AnnealingHistory∆best_value∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::optim::AnnealingHistory::best_value`
+ (⍙M ⍙E ⍙Z)←(2165 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆AnnealingHistory∆accepted H;⍙M;⍙E
+⍝ 1 when the proposal was accepted.
+⍝
+⍝ **Usage:** `Z←dm∆AnnealingHistory∆accepted obj`; set it with `obj dm∆AnnealingHistory∆accepted∆set value`
+⍝
+⍝ **Result:** vector of (character)
+⍝
+⍝ - C++: `std::vector<char> datamunge::optim::AnnealingHistory::accepted`
+ (⍙M ⍙E Z)←(2166 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆AnnealingHistory∆accepted∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `accepted` of AnnealingHistory.
+⍝
+⍝ **Usage:** `obj dm∆AnnealingHistory∆accepted∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` vector of (character)
+⍝
+⍝ - C++: `std::vector<char> datamunge::optim::AnnealingHistory::accepted`
+ (⍙M ⍙E ⍙Z)←(2167 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32446,7 +33346,7 @@ dm⍙load
 ⍝ **Result:** SimulatedAnnealing handle
 ⍝
 ⍝ - C++: `datamunge::optim::SimulatedAnnealing::SimulatedAnnealing(SimulatedAnnealingOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 2115) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2171) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32465,22 +33365,21 @@ dm⍙load
 ⍝ **Usage:**
 ⍝ ```apl
 ⍝ Z←obj dm∆SimulatedAnnealing∆optimize function coordinates
+⍝ Z←obj dm∆SimulatedAnnealing∆optimize function coordinates history
 ⍝ ```
 ⍝ The right argument is the vector of arguments (one argument may be given alone; ⍬ for none).
 ⍝
-⍝ **Arguments:**
-⍝ - `function` ArbitraryFunction handle: Borrowed ArbitraryFunction with matching finite output shapes.
-⍝ - `coordinates` numeric vector (updated: returned in Z): Owned-by-caller finite start; overwritten with the native returned point.
-⍝
-⍝ **Result:** the result, then the updated arguments (one value alone, several as a vector): Objective at the native returned coordinates; not a stop-status code.
+⍝ **Result:** the result, then the updated arguments (one value alone, several as a vector)
 ⍝
 ⍝ **Errors:**
 ⍝ - DOMAIN ERROR `dm: native: …`: Exceptions from supplied callbacks propagate. Raw solvers do not uniformly reject nonfinite inputs. (C++ `std::exception`)
 ⍝
+⍝ Overloads are chosen at run time from the arguments:
 ⍝ - C++: `double datamunge::optim::SimulatedAnnealing::optimize(ArbitraryFunction & function, std::vector<double> & coordinates) const`
+⍝ - C++: `double datamunge::optim::SimulatedAnnealing::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, AnnealingHistory & history) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆SimulatedAnnealingOptions`
- (⍙M ⍙E Z)←(2113 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2169 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32495,7 +33394,7 @@ dm⍙load
 ⍝ **Result:** SimulatedAnnealingOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const SimulatedAnnealingOptions & datamunge::optim::SimulatedAnnealing::options() const`
- (⍙M ⍙E Z)←(2114 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2170 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32520,7 +33419,7 @@ dm⍙load
 ⍝ **Result:** SAGAOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::SAGAOptions::SAGAOptions()`
- (⍙M ⍙E Z)←(¯2 2 2124) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2180) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32532,7 +33431,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::SAGAOptions::step_size`
- (⍙M ⍙E Z)←(2116 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2172 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32545,7 +33444,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::SAGAOptions::step_size`
- (⍙M ⍙E ⍙Z)←(2117 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2173 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32557,7 +33456,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::SAGAOptions::max_iterations`
- (⍙M ⍙E Z)←(2118 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2174 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32570,7 +33469,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::SAGAOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(2119 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2175 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32582,7 +33481,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::SAGAOptions::tolerance`
- (⍙M ⍙E Z)←(2120 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2176 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32595,7 +33494,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::SAGAOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(2121 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2177 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32607,7 +33506,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::SAGAOptions::seed`
- (⍙M ⍙E Z)←(2122 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2178 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32620,7 +33519,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::SAGAOptions::seed`
- (⍙M ⍙E ⍙Z)←(2123 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2179 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32655,7 +33554,7 @@ dm⍙load
 ⍝ **Result:** SAGA handle
 ⍝
 ⍝ - C++: `datamunge::optim::SAGA::SAGA(SAGAOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 2127) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2183) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32690,7 +33589,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::SAGA::optimize(DifferentiableSeparableFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆SAGAOptions`
- (⍙M ⍙E Z)←(2125 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2181 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32705,7 +33604,7 @@ dm⍙load
 ⍝ **Result:** SAGAOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const SAGAOptions & datamunge::optim::SAGA::options() const`
- (⍙M ⍙E Z)←(2126 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2182 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32730,7 +33629,7 @@ dm⍙load
 ⍝ **Result:** SVRGOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::SVRGOptions::SVRGOptions()`
- (⍙M ⍙E Z)←(¯2 2 2138) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2194) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32742,7 +33641,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::SVRGOptions::step_size`
- (⍙M ⍙E Z)←(2128 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2184 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32755,7 +33654,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::SVRGOptions::step_size`
- (⍙M ⍙E ⍙Z)←(2129 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2185 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32767,7 +33666,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::SVRGOptions::max_epochs`
- (⍙M ⍙E Z)←(2130 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2186 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32780,7 +33679,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::SVRGOptions::max_epochs`
- (⍙M ⍙E ⍙Z)←(2131 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2187 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32792,7 +33691,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::SVRGOptions::inner_iterations`
- (⍙M ⍙E Z)←(2132 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2188 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32805,7 +33704,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::SVRGOptions::inner_iterations`
- (⍙M ⍙E ⍙Z)←(2133 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2189 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32817,7 +33716,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::SVRGOptions::tolerance`
- (⍙M ⍙E Z)←(2134 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2190 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32830,7 +33729,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::SVRGOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(2135 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2191 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32842,7 +33741,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::SVRGOptions::seed`
- (⍙M ⍙E Z)←(2136 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2192 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32855,7 +33754,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::SVRGOptions::seed`
- (⍙M ⍙E ⍙Z)←(2137 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2193 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32890,7 +33789,7 @@ dm⍙load
 ⍝ **Result:** SVRG handle
 ⍝
 ⍝ - C++: `datamunge::optim::SVRG::SVRG(SVRGOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 2141) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2197) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32925,7 +33824,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::SVRG::optimize(DifferentiableSeparableFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆SVRGOptions`
- (⍙M ⍙E Z)←(2139 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2195 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32940,7 +33839,7 @@ dm⍙load
 ⍝ **Result:** SVRGOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const SVRGOptions & datamunge::optim::SVRG::options() const`
- (⍙M ⍙E Z)←(2140 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2196 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32965,7 +33864,7 @@ dm⍙load
 ⍝ **Result:** SQPOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::SQPOptions::SQPOptions()`
- (⍙M ⍙E Z)←(¯2 2 2150) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2206) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32977,7 +33876,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::SQPOptions::step_size`
- (⍙M ⍙E Z)←(2142 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2198 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -32990,7 +33889,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::SQPOptions::step_size`
- (⍙M ⍙E ⍙Z)←(2143 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2199 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33002,7 +33901,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::SQPOptions::regularization`
- (⍙M ⍙E Z)←(2144 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2200 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33015,7 +33914,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::SQPOptions::regularization`
- (⍙M ⍙E ⍙Z)←(2145 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2201 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33027,7 +33926,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::SQPOptions::max_iterations`
- (⍙M ⍙E Z)←(2146 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2202 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33040,7 +33939,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::SQPOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(2147 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2203 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33052,7 +33951,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::SQPOptions::tolerance`
- (⍙M ⍙E Z)←(2148 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2204 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33065,7 +33964,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::SQPOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(2149 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2205 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33100,7 +33999,7 @@ dm⍙load
 ⍝ **Result:** SQP handle
 ⍝
 ⍝ - C++: `datamunge::optim::SQP::SQP(SQPOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 2153) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2209) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33134,7 +34033,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::SQP::optimize(EqualityConstrainedFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆SQPOptions`
- (⍙M ⍙E Z)←(2151 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2207 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33149,7 +34048,7 @@ dm⍙load
 ⍝ **Result:** SQPOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const SQPOptions & datamunge::optim::SQP::options() const`
- (⍙M ⍙E Z)←(2152 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2208 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33174,7 +34073,7 @@ dm⍙load
 ⍝ **Result:** TrustRegionNewtonOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::TrustRegionNewtonOptions::TrustRegionNewtonOptions()`
- (⍙M ⍙E Z)←(¯2 2 2162) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2218) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33186,7 +34085,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::TrustRegionNewtonOptions::initial_radius`
- (⍙M ⍙E Z)←(2154 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2210 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33199,7 +34098,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::TrustRegionNewtonOptions::initial_radius`
- (⍙M ⍙E ⍙Z)←(2155 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2211 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33211,7 +34110,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::TrustRegionNewtonOptions::max_radius`
- (⍙M ⍙E Z)←(2156 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2212 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33224,7 +34123,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::TrustRegionNewtonOptions::max_radius`
- (⍙M ⍙E ⍙Z)←(2157 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2213 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33236,7 +34135,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::TrustRegionNewtonOptions::max_iterations`
- (⍙M ⍙E Z)←(2158 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2214 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33249,7 +34148,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::TrustRegionNewtonOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(2159 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2215 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33261,7 +34160,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::TrustRegionNewtonOptions::tolerance`
- (⍙M ⍙E Z)←(2160 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2216 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33274,7 +34173,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::TrustRegionNewtonOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(2161 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2217 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33309,7 +34208,7 @@ dm⍙load
 ⍝ **Result:** TrustRegionNewton handle
 ⍝
 ⍝ - C++: `datamunge::optim::TrustRegionNewton::TrustRegionNewton(TrustRegionNewtonOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 2165) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2221) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33344,7 +34243,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::optim::TrustRegionNewton::optimize(HessianFunction & function, std::vector<double> & coordinates) const`
 ⍝
 ⍝ **See also:** `dm∆trace_optimize()`, `dm∆TrustRegionNewtonOptions`
- (⍙M ⍙E Z)←(2163 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2219 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33359,7 +34258,7 @@ dm⍙load
 ⍝ **Result:** TrustRegionNewtonOptions handle: Const option reference, valid during this object's lifetime; no mutation.
 ⍝
 ⍝ - C++: `const TrustRegionNewtonOptions & datamunge::optim::TrustRegionNewton::options() const`
- (⍙M ⍙E Z)←(2164 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2220 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33378,7 +34277,7 @@ dm⍙load
 ⍝ **Result:** WhaleOptimizationOptions handle
 ⍝
 ⍝ - C++: `datamunge::optim::WhaleOptimizationOptions::WhaleOptimizationOptions()`
- (⍙M ⍙E Z)←(¯2 2 2176) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2232) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33390,7 +34289,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::WhaleOptimizationOptions::population_size`
- (⍙M ⍙E Z)←(2166 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2222 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33403,7 +34302,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::WhaleOptimizationOptions::population_size`
- (⍙M ⍙E ⍙Z)←(2167 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2223 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33415,7 +34314,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::WhaleOptimizationOptions::spiral_constant`
- (⍙M ⍙E Z)←(2168 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2224 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33428,7 +34327,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::WhaleOptimizationOptions::spiral_constant`
- (⍙M ⍙E ⍙Z)←(2169 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2225 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33440,7 +34339,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::WhaleOptimizationOptions::max_iterations`
- (⍙M ⍙E Z)←(2170 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2226 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33453,7 +34352,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::optim::WhaleOptimizationOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(2171 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2227 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33465,7 +34364,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::optim::WhaleOptimizationOptions::tolerance`
- (⍙M ⍙E Z)←(2172 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2228 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33478,7 +34377,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::optim::WhaleOptimizationOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(2173 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2229 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33490,7 +34389,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::WhaleOptimizationOptions::seed`
- (⍙M ⍙E Z)←(2174 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2230 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33503,7 +34402,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::optim::WhaleOptimizationOptions::seed`
- (⍙M ⍙E ⍙Z)←(2175 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2231 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33527,7 +34426,7 @@ dm⍙load
 ⍝ **Result:** WhaleOptimization handle
 ⍝
 ⍝ - C++: `datamunge::optim::WhaleOptimization::WhaleOptimization(WhaleOptimizationOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 2179) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2235) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33549,7 +34448,7 @@ dm⍙load
 ⍝ **Result:** the result, then the updated arguments (one value alone, several as a vector)
 ⍝
 ⍝ - C++: `double datamunge::optim::WhaleOptimization::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const`
- (⍙M ⍙E Z)←(2177 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2233 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33564,7 +34463,7 @@ dm⍙load
 ⍝ **Result:** WhaleOptimizationOptions handle: The stored options.
 ⍝
 ⍝ - C++: `const WhaleOptimizationOptions & datamunge::optim::WhaleOptimization::options() const`
- (⍙M ⍙E Z)←(2178 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2234 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33592,7 +34491,7 @@ dm⍙load
 ⍝ **Result:** HypothesisTestResult handle
 ⍝
 ⍝ - C++: `datamunge::stats::HypothesisTestResult::HypothesisTestResult()`
- (⍙M ⍙E Z)←(¯2 2 2202) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2258) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33604,7 +34503,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::HypothesisTestResult::statistic`
- (⍙M ⍙E Z)←(2180 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2236 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33617,7 +34516,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::HypothesisTestResult::statistic`
- (⍙M ⍙E ⍙Z)←(2181 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2237 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33629,7 +34528,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::HypothesisTestResult::parameter1`
- (⍙M ⍙E Z)←(2182 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2238 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33642,7 +34541,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::HypothesisTestResult::parameter1`
- (⍙M ⍙E ⍙Z)←(2183 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2239 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33654,7 +34553,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::HypothesisTestResult::parameter2`
- (⍙M ⍙E Z)←(2184 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2240 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33667,7 +34566,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::HypothesisTestResult::parameter2`
- (⍙M ⍙E ⍙Z)←(2185 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2241 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33679,7 +34578,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::HypothesisTestResult::p_value`
- (⍙M ⍙E Z)←(2186 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2242 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33692,7 +34591,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::HypothesisTestResult::p_value`
- (⍙M ⍙E ⍙Z)←(2187 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2243 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33704,7 +34603,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::HypothesisTestResult::estimate1`
- (⍙M ⍙E Z)←(2188 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2244 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33717,7 +34616,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::HypothesisTestResult::estimate1`
- (⍙M ⍙E ⍙Z)←(2189 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2245 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33729,7 +34628,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::HypothesisTestResult::estimate2`
- (⍙M ⍙E Z)←(2190 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2246 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33742,7 +34641,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::HypothesisTestResult::estimate2`
- (⍙M ⍙E ⍙Z)←(2191 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2247 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33754,7 +34653,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::HypothesisTestResult::conf_int_lower`
- (⍙M ⍙E Z)←(2192 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2248 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33767,7 +34666,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::HypothesisTestResult::conf_int_lower`
- (⍙M ⍙E ⍙Z)←(2193 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2249 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33779,7 +34678,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::HypothesisTestResult::conf_int_upper`
- (⍙M ⍙E Z)←(2194 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2250 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33792,7 +34691,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::HypothesisTestResult::conf_int_upper`
- (⍙M ⍙E ⍙Z)←(2195 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2251 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33804,7 +34703,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::stats::HypothesisTestResult::has_conf_int`
- (⍙M ⍙E Z)←(2196 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2252 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33817,7 +34716,7 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::stats::HypothesisTestResult::has_conf_int`
- (⍙M ⍙E ⍙Z)←(2197 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2253 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33829,7 +34728,7 @@ dm⍙load
 ⍝ **Result:** integer (dm∆Alternative∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `Alternative datamunge::stats::HypothesisTestResult::alternative`
- (⍙M ⍙E Z)←(2198 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2254 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33842,7 +34741,7 @@ dm⍙load
 ⍝ - `value` integer (dm∆Alternative∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `Alternative datamunge::stats::HypothesisTestResult::alternative`
- (⍙M ⍙E ⍙Z)←(2199 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2255 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33854,7 +34753,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::stats::HypothesisTestResult::method`
- (⍙M ⍙E Z)←(2200 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2256 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33867,7 +34766,7 @@ dm⍙load
 ⍝ - `value` character vector
 ⍝
 ⍝ - C++: `std::string datamunge::stats::HypothesisTestResult::method`
- (⍙M ⍙E ⍙Z)←(2201 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2257 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33891,7 +34790,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::fda::BSplineBasis::BSplineBasis()`
 ⍝ - C++: `datamunge::fda::BSplineBasis::BSplineBasis(std::size_t degree, std::vector<double> knots)`
- (⍙M ⍙E Z)←(¯2 1 2208) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2264) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33915,7 +34814,7 @@ dm⍙load
 ⍝ **Result:** BSplineBasis handle
 ⍝
 ⍝ - C++: `BSplineBasis datamunge::fda::BSplineBasis::open_uniform(std::size_t degree, std::size_t basis_size, double min_x = 0.0, double max_x = 1.0)`
- (⍙M ⍙E Z)←(2203 1) dm⍙native B
+ (⍙M ⍙E Z)←(2259 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33930,7 +34829,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::fda::BSplineBasis::degree() const`
- (⍙M ⍙E Z)←(2204 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2260 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33945,7 +34844,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::fda::BSplineBasis::basis_size() const`
- (⍙M ⍙E Z)←(2205 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2261 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33960,7 +34859,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `const std::vector<double> & datamunge::fda::BSplineBasis::knots() const`
- (⍙M ⍙E Z)←(2206 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2262 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -33975,7 +34874,7 @@ dm⍙load
 ⍝ **Result:** vector (number; number)
 ⍝
 ⍝ - C++: `std::pair<double, double> datamunge::fda::BSplineBasis::domain() const`
- (⍙M ⍙E Z)←(2207 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2263 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34000,7 +34899,7 @@ dm⍙load
 ⍝ **Result:** GamesHowellComparison handle
 ⍝
 ⍝ - C++: `datamunge::stats::GamesHowellComparison::GamesHowellComparison()`
- (⍙M ⍙E Z)←(¯2 2 2223) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2279) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34012,7 +34911,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::GamesHowellComparison::group1`
- (⍙M ⍙E Z)←(2209 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2265 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34025,7 +34924,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::GamesHowellComparison::group1`
- (⍙M ⍙E ⍙Z)←(2210 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2266 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34037,7 +34936,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::GamesHowellComparison::group2`
- (⍙M ⍙E Z)←(2211 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2267 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34050,7 +34949,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::GamesHowellComparison::group2`
- (⍙M ⍙E ⍙Z)←(2212 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2268 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34062,7 +34961,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::GamesHowellComparison::difference`
- (⍙M ⍙E Z)←(2213 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2269 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34075,7 +34974,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::GamesHowellComparison::difference`
- (⍙M ⍙E ⍙Z)←(2214 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2270 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34087,7 +34986,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::GamesHowellComparison::degrees_of_freedom`
- (⍙M ⍙E Z)←(2215 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2271 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34100,7 +34999,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::GamesHowellComparison::degrees_of_freedom`
- (⍙M ⍙E ⍙Z)←(2216 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2272 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34112,7 +35011,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::GamesHowellComparison::lower`
- (⍙M ⍙E Z)←(2217 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2273 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34125,7 +35024,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::GamesHowellComparison::lower`
- (⍙M ⍙E ⍙Z)←(2218 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2274 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34137,7 +35036,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::GamesHowellComparison::upper`
- (⍙M ⍙E Z)←(2219 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2275 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34150,7 +35049,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::GamesHowellComparison::upper`
- (⍙M ⍙E ⍙Z)←(2220 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2276 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34162,7 +35061,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::GamesHowellComparison::p_adjusted`
- (⍙M ⍙E Z)←(2221 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2277 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34175,7 +35074,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::GamesHowellComparison::p_adjusted`
- (⍙M ⍙E ⍙Z)←(2222 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2278 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34200,7 +35099,7 @@ dm⍙load
 ⍝ **Result:** DunnComparison handle
 ⍝
 ⍝ - C++: `datamunge::stats::DunnComparison::DunnComparison()`
- (⍙M ⍙E Z)←(¯2 2 2236) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2292) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34212,7 +35111,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::DunnComparison::group1`
- (⍙M ⍙E Z)←(2224 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2280 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34225,7 +35124,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::DunnComparison::group1`
- (⍙M ⍙E ⍙Z)←(2225 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2281 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34237,7 +35136,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::DunnComparison::group2`
- (⍙M ⍙E Z)←(2226 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2282 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34250,7 +35149,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::DunnComparison::group2`
- (⍙M ⍙E ⍙Z)←(2227 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2283 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34262,7 +35161,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::DunnComparison::rank_difference`
- (⍙M ⍙E Z)←(2228 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2284 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34275,7 +35174,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::DunnComparison::rank_difference`
- (⍙M ⍙E ⍙Z)←(2229 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2285 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34287,7 +35186,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::DunnComparison::statistic`
- (⍙M ⍙E Z)←(2230 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2286 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34300,7 +35199,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::DunnComparison::statistic`
- (⍙M ⍙E ⍙Z)←(2231 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2287 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34312,7 +35211,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::DunnComparison::p_value`
- (⍙M ⍙E Z)←(2232 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2288 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34325,7 +35224,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::DunnComparison::p_value`
- (⍙M ⍙E ⍙Z)←(2233 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2289 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34337,7 +35236,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::DunnComparison::p_adjusted`
- (⍙M ⍙E Z)←(2234 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2290 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34350,7 +35249,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::DunnComparison::p_adjusted`
- (⍙M ⍙E ⍙Z)←(2235 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2291 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34372,7 +35271,7 @@ dm⍙load
 ⍝ **Result:** ARIMAOptions handle
 ⍝
 ⍝ - C++: `datamunge::stats::ARIMAOptions::ARIMAOptions()`
- (⍙M ⍙E Z)←(¯2 2 2261) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2317) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34384,7 +35283,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ARIMAOptions::p`
- (⍙M ⍙E Z)←(2237 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2293 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34397,7 +35296,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ARIMAOptions::p`
- (⍙M ⍙E ⍙Z)←(2238 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2294 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34409,7 +35308,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ARIMAOptions::d`
- (⍙M ⍙E Z)←(2239 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2295 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34422,7 +35321,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ARIMAOptions::d`
- (⍙M ⍙E ⍙Z)←(2240 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2296 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34434,7 +35333,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ARIMAOptions::q`
- (⍙M ⍙E Z)←(2241 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2297 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34447,7 +35346,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ARIMAOptions::q`
- (⍙M ⍙E ⍙Z)←(2242 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2298 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34459,7 +35358,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ARIMAOptions::seasonal_p`
- (⍙M ⍙E Z)←(2243 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2299 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34472,7 +35371,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ARIMAOptions::seasonal_p`
- (⍙M ⍙E ⍙Z)←(2244 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2300 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34484,7 +35383,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ARIMAOptions::seasonal_d`
- (⍙M ⍙E Z)←(2245 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2301 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34497,7 +35396,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ARIMAOptions::seasonal_d`
- (⍙M ⍙E ⍙Z)←(2246 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2302 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34509,7 +35408,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ARIMAOptions::seasonal_q`
- (⍙M ⍙E Z)←(2247 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2303 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34522,7 +35421,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ARIMAOptions::seasonal_q`
- (⍙M ⍙E ⍙Z)←(2248 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2304 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34534,7 +35433,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ARIMAOptions::seasonal_period`
- (⍙M ⍙E Z)←(2249 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2305 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34547,7 +35446,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ARIMAOptions::seasonal_period`
- (⍙M ⍙E ⍙Z)←(2250 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2306 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34559,7 +35458,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::stats::ARIMAOptions::include_mean`
- (⍙M ⍙E Z)←(2251 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2307 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34572,7 +35471,7 @@ dm⍙load
 ⍝ - `value` boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::stats::ARIMAOptions::include_mean`
- (⍙M ⍙E ⍙Z)←(2252 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2308 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34584,7 +35483,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ARIMAOptions::de_population_size`
- (⍙M ⍙E Z)←(2253 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2309 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34597,7 +35496,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ARIMAOptions::de_population_size`
- (⍙M ⍙E ⍙Z)←(2254 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2310 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34609,7 +35508,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ARIMAOptions::de_max_generations`
- (⍙M ⍙E Z)←(2255 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2311 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34622,7 +35521,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ARIMAOptions::de_max_generations`
- (⍙M ⍙E ⍙Z)←(2256 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2312 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34634,7 +35533,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::ARIMAOptions::coefficient_bound`
- (⍙M ⍙E Z)←(2257 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2313 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34647,7 +35546,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::ARIMAOptions::coefficient_bound`
- (⍙M ⍙E ⍙Z)←(2258 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2314 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34659,7 +35558,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::stats::ARIMAOptions::seed`
- (⍙M ⍙E Z)←(2259 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2315 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34672,7 +35571,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::stats::ARIMAOptions::seed`
- (⍙M ⍙E ⍙Z)←(2260 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2316 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34711,7 +35610,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If a seasonal order is set while seasonal_period is zero, or if the series is too short for the requested differencing or AR order. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `datamunge::stats::ARIMA::ARIMA(const std::vector<double> & y, ARIMAOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 2281) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2337) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34726,7 +35625,7 @@ dm⍙load
 ⍝ **Result:** ARIMAOptions handle: The stored ARIMAOptions.
 ⍝
 ⍝ - C++: `const ARIMAOptions & datamunge::stats::ARIMA::options() const`
- (⍙M ⍙E Z)←(2262 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2318 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34745,7 +35644,7 @@ dm⍙load
 ⍝ **Result:** numeric vector: A vector of length p; the AR polynomial is
 ⍝
 ⍝ - C++: `const std::vector<double> & datamunge::stats::ARIMA::ar_coefficients() const`
- (⍙M ⍙E Z)←(2263 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2319 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34764,7 +35663,7 @@ dm⍙load
 ⍝ **Result:** numeric vector: A vector of length q; the MA polynomial is
 ⍝
 ⍝ - C++: `const std::vector<double> & datamunge::stats::ARIMA::ma_coefficients() const`
- (⍙M ⍙E Z)←(2264 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2320 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34783,7 +35682,7 @@ dm⍙load
 ⍝ **Result:** numeric vector: A vector of length P; the polynomial is
 ⍝
 ⍝ - C++: `const std::vector<double> & datamunge::stats::ARIMA::seasonal_ar_coefficients() const`
- (⍙M ⍙E Z)←(2265 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2321 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34802,7 +35701,7 @@ dm⍙load
 ⍝ **Result:** numeric vector: A vector of length Q; the polynomial is
 ⍝
 ⍝ - C++: `const std::vector<double> & datamunge::stats::ARIMA::seasonal_ma_coefficients() const`
- (⍙M ⍙E Z)←(2266 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2322 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34817,7 +35716,7 @@ dm⍙load
 ⍝ **Result:** number: The mean, or 0 when no mean term was fit (include_mean is false, or d or D is nonzero).
 ⍝
 ⍝ - C++: `double datamunge::stats::ARIMA::mean() const`
- (⍙M ⍙E Z)←(2267 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2323 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34832,7 +35731,7 @@ dm⍙load
 ⍝ **Result:** integer: The number of observations passed to the constructor.
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ARIMA::observations() const`
- (⍙M ⍙E Z)←(2268 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2324 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34849,7 +35748,7 @@ dm⍙load
 ⍝ **Result:** integer: The differenced series length minus
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ARIMA::n_used() const`
- (⍙M ⍙E Z)←(2269 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2325 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34864,7 +35763,7 @@ dm⍙load
 ⍝ **Result:** number: The CSS residual sum of squares divided by n_used().
 ⍝
 ⍝ - C++: `double datamunge::stats::ARIMA::sigma2() const`
- (⍙M ⍙E Z)←(2270 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2326 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34881,7 +35780,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::ARIMA::log_likelihood() const`
- (⍙M ⍙E Z)←(2271 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2327 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34898,7 +35797,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::ARIMA::aic() const`
- (⍙M ⍙E Z)←(2272 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2328 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34915,7 +35814,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::ARIMA::bic() const`
- (⍙M ⍙E Z)←(2273 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2329 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34930,7 +35829,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `const std::vector<double> & datamunge::stats::ARIMA::fitted_values() const`
- (⍙M ⍙E Z)←(2274 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2330 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34945,7 +35844,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `const std::vector<double> & datamunge::stats::ARIMA::residuals() const`
- (⍙M ⍙E Z)←(2275 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2331 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34963,7 +35862,7 @@ dm⍙load
 ⍝ **Result:** numeric vector: A vector of length `horizon` (empty when `horizon` is 0).
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::stats::ARIMA::forecast(std::size_t horizon) const`
- (⍙M ⍙E Z)←(2276 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2332 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -34982,7 +35881,7 @@ dm⍙load
 ⍝ **Result:** numeric vector: The
 ⍝
 ⍝ - C++: `const std::vector<double> & datamunge::stats::ARIMA::expanded_ar_coefficients() const`
- (⍙M ⍙E Z)←(2277 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2333 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35002,7 +35901,7 @@ dm⍙load
 ⍝ **Result:** numeric vector: The
 ⍝
 ⍝ - C++: `const std::vector<double> & datamunge::stats::ARIMA::expanded_ma_coefficients() const`
- (⍙M ⍙E Z)←(2278 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2334 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35028,7 +35927,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::stats::ARIMA::psi_weights(std::size_t count) const`
- (⍙M ⍙E Z)←(2279 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2335 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35046,7 +35945,7 @@ dm⍙load
 ⍝ **Result:** vector (numeric vector; numeric vector): A pair (point forecasts, standard errors), each of length `horizon`.
 ⍝
 ⍝ - C++: `std::pair<std::vector<double>, std::vector<double>> datamunge::stats::ARIMA::forecast_with_intervals(std::size_t horizon) const`
- (⍙M ⍙E Z)←(2280 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2336 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35068,7 +35967,7 @@ dm⍙load
 ⍝ **Result:** KendallTau handle
 ⍝
 ⍝ - C++: `datamunge::stats::KendallTau::KendallTau()`
- (⍙M ⍙E Z)←(¯2 2 2296) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2352) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35080,7 +35979,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `long long datamunge::stats::KendallTau::concordant`
- (⍙M ⍙E Z)←(2282 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2338 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35093,7 +35992,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `long long datamunge::stats::KendallTau::concordant`
- (⍙M ⍙E ⍙Z)←(2283 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2339 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35105,7 +36004,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `long long datamunge::stats::KendallTau::discordant`
- (⍙M ⍙E Z)←(2284 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2340 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35118,7 +36017,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `long long datamunge::stats::KendallTau::discordant`
- (⍙M ⍙E ⍙Z)←(2285 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2341 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35130,7 +36029,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `long long datamunge::stats::KendallTau::ties_x`
- (⍙M ⍙E Z)←(2286 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2342 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35143,7 +36042,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `long long datamunge::stats::KendallTau::ties_x`
- (⍙M ⍙E ⍙Z)←(2287 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2343 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35155,7 +36054,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `long long datamunge::stats::KendallTau::ties_y`
- (⍙M ⍙E Z)←(2288 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2344 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35168,7 +36067,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `long long datamunge::stats::KendallTau::ties_y`
- (⍙M ⍙E ⍙Z)←(2289 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2345 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35180,7 +36079,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `long long datamunge::stats::KendallTau::ties_xy`
- (⍙M ⍙E Z)←(2290 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2346 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35193,7 +36092,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `long long datamunge::stats::KendallTau::ties_xy`
- (⍙M ⍙E ⍙Z)←(2291 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2347 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35207,7 +36106,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::KendallTau::tau_a`
- (⍙M ⍙E Z)←(2292 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2348 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35220,7 +36119,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::KendallTau::tau_a`
- (⍙M ⍙E ⍙Z)←(2293 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2349 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35232,7 +36131,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::KendallTau::tau_b`
- (⍙M ⍙E Z)←(2294 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2350 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35245,7 +36144,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::KendallTau::tau_b`
- (⍙M ⍙E ⍙Z)←(2295 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2351 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35264,7 +36163,7 @@ dm⍙load
 ⍝ **Result:** ExponentialSmoothingOptions handle
 ⍝
 ⍝ - C++: `datamunge::stats::ExponentialSmoothingOptions::ExponentialSmoothingOptions()`
- (⍙M ⍙E Z)←(¯2 2 2317) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2373) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35276,7 +36175,7 @@ dm⍙load
 ⍝ **Result:** integer (dm∆TrendType∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `TrendType datamunge::stats::ExponentialSmoothingOptions::trend`
- (⍙M ⍙E Z)←(2297 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2353 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35289,7 +36188,7 @@ dm⍙load
 ⍝ - `value` integer (dm∆TrendType∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `TrendType datamunge::stats::ExponentialSmoothingOptions::trend`
- (⍙M ⍙E ⍙Z)←(2298 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2354 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35301,7 +36200,7 @@ dm⍙load
 ⍝ **Result:** integer (dm∆SeasonalType∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `SeasonalType datamunge::stats::ExponentialSmoothingOptions::seasonal`
- (⍙M ⍙E Z)←(2299 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2355 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35314,7 +36213,7 @@ dm⍙load
 ⍝ - `value` integer (dm∆SeasonalType∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `SeasonalType datamunge::stats::ExponentialSmoothingOptions::seasonal`
- (⍙M ⍙E ⍙Z)←(2300 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2356 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35326,7 +36225,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ExponentialSmoothingOptions::seasonal_period`
- (⍙M ⍙E Z)←(2301 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2357 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35339,7 +36238,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ExponentialSmoothingOptions::seasonal_period`
- (⍙M ⍙E ⍙Z)←(2302 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2358 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35351,7 +36250,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::ExponentialSmoothingOptions::alpha`
- (⍙M ⍙E Z)←(2303 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2359 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35364,7 +36263,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::ExponentialSmoothingOptions::alpha`
- (⍙M ⍙E ⍙Z)←(2304 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2360 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35376,7 +36275,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::ExponentialSmoothingOptions::beta`
- (⍙M ⍙E Z)←(2305 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2361 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35389,7 +36288,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::ExponentialSmoothingOptions::beta`
- (⍙M ⍙E ⍙Z)←(2306 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2362 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35401,7 +36300,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::ExponentialSmoothingOptions::gamma`
- (⍙M ⍙E Z)←(2307 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2363 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35414,7 +36313,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::ExponentialSmoothingOptions::gamma`
- (⍙M ⍙E ⍙Z)←(2308 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2364 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35426,7 +36325,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::ExponentialSmoothingOptions::phi`
- (⍙M ⍙E Z)←(2309 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2365 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35439,7 +36338,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::ExponentialSmoothingOptions::phi`
- (⍙M ⍙E ⍙Z)←(2310 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2366 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35451,7 +36350,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ExponentialSmoothingOptions::de_population_size`
- (⍙M ⍙E Z)←(2311 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2367 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35464,7 +36363,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ExponentialSmoothingOptions::de_population_size`
- (⍙M ⍙E ⍙Z)←(2312 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2368 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35476,7 +36375,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ExponentialSmoothingOptions::de_max_generations`
- (⍙M ⍙E Z)←(2313 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2369 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35489,7 +36388,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ExponentialSmoothingOptions::de_max_generations`
- (⍙M ⍙E ⍙Z)←(2314 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2370 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35501,7 +36400,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::stats::ExponentialSmoothingOptions::seed`
- (⍙M ⍙E Z)←(2315 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2371 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35514,19 +36413,130 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::uint64_t datamunge::stats::ExponentialSmoothingOptions::seed`
- (⍙M ⍙E ⍙Z)←(2316 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2372 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
-∇Z←dm∆ExponentialSmoothing∆new B;⍙M;⍙E
-⍝ Exponential smoothing (Holt-Winters family): simple exponential smoothing (no trend, no seasonality), Holt linear trend (with optional damping), and seasonal Holt-Winters (additive or multiplicative), unified under one class the way R's HoltWinters() and statsmodels' ExponentialSmoothing() are -- which components are active is controlled entirely by ExponentialSmoothingOptions::trend/seasonal.
+∇Z←dm∆ExponentialSmoothingComponents∆new B;⍙M;⍙E
+⍝ Exponential smoothing (Holt-Winters family): simple exponential smoothing (no trend, no seasonality), Holt linear trend (with optional damping), and seasonal Holt-Winters (additive or multiplicative), unified under one class the way R's HoltWinters() and statsmodels' ExponentialSmoothing() are -- which components are active is controlled entirely by ExponentialSmoothingOptions::trend/seasonal. Smoothed states of an exponential smoothing fit after each observation.
 ⍝
 ⍝ Initial level/trend/seasonal-index states are set once from a simple classical
 ⍝ decomposition of the first one or two seasonal cycles and then held fixed; only
 ⍝ the smoothing parameters (alpha, beta, gamma, phi) are fit, by minimizing
 ⍝ one-step-ahead sum of squared errors with DifferentialEvolution.
 ⍝
-⍝ **Members:** `dm∆ExponentialSmoothing∆options`, `dm∆ExponentialSmoothing∆alpha`, `dm∆ExponentialSmoothing∆beta`, `dm∆ExponentialSmoothing∆gamma`, `dm∆ExponentialSmoothing∆phi`, `dm∆ExponentialSmoothing∆observations`, `dm∆ExponentialSmoothing∆sse`, `dm∆ExponentialSmoothing∆sigma2`, `dm∆ExponentialSmoothing∆log_likelihood`, `dm∆ExponentialSmoothing∆aic`, `dm∆ExponentialSmoothing∆bic`, `dm∆ExponentialSmoothing∆fitted_values`, `dm∆ExponentialSmoothing∆residuals`, `dm∆ExponentialSmoothing∆forecast`.
+⍝ Entry t holds the state after observation t has been used: the level `\ell_t`, the trend
+⍝ `b_t` (0 without a trend) and the seasonal term `s_t` updated at t, for the season of
+⍝ observation t (0 without seasonality; a ratio for multiplicative seasonality). Entries in
+⍝ the warm-up prefix that sets the initial states are NaN.
+⍝
+⍝ **Example**
+⍝ ```
+⍝ const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6}, {.alpha = 0.5});
+⍝ std::println("{:.4f}", fit.components().level.back()); // 5.0312
+⍝ ```
+⍝
+⍝ **Members:** `dm∆ExponentialSmoothingComponents∆level` (field), `dm∆ExponentialSmoothingComponents∆trend` (field), `dm∆ExponentialSmoothingComponents∆season` (field).
+⍝
+⍝ Handles are `('ExponentialSmoothingComponents' id)`; release them with `dm∆Delete obj`.
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ obj←dm∆ExponentialSmoothingComponents∆new
+⍝ ```
+⍝
+⍝ **Result:** ExponentialSmoothingComponents handle
+⍝
+⍝ - C++: `datamunge::stats::ExponentialSmoothingComponents::ExponentialSmoothingComponents()`
+ (⍙M ⍙E Z)←(¯2 2 2380) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆ExponentialSmoothingComponents∆level H;⍙M;⍙E
+⍝ `\ell_t`
+⍝
+⍝ .
+⍝
+⍝ **Usage:** `Z←dm∆ExponentialSmoothingComponents∆level obj`; set it with `obj dm∆ExponentialSmoothingComponents∆level∆set value`
+⍝
+⍝ **Result:** numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::stats::ExponentialSmoothingComponents::level`
+ (⍙M ⍙E Z)←(2374 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆ExponentialSmoothingComponents∆level∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `level` of ExponentialSmoothingComponents.
+⍝
+⍝ **Usage:** `obj dm∆ExponentialSmoothingComponents∆level∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::stats::ExponentialSmoothingComponents::level`
+ (⍙M ⍙E ⍙Z)←(2375 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆ExponentialSmoothingComponents∆trend H;⍙M;⍙E
+⍝ `b_t`
+⍝
+⍝ .
+⍝
+⍝ **Usage:** `Z←dm∆ExponentialSmoothingComponents∆trend obj`; set it with `obj dm∆ExponentialSmoothingComponents∆trend∆set value`
+⍝
+⍝ **Result:** numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::stats::ExponentialSmoothingComponents::trend`
+ (⍙M ⍙E Z)←(2376 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆ExponentialSmoothingComponents∆trend∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `trend` of ExponentialSmoothingComponents.
+⍝
+⍝ **Usage:** `obj dm∆ExponentialSmoothingComponents∆trend∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::stats::ExponentialSmoothingComponents::trend`
+ (⍙M ⍙E ⍙Z)←(2377 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆ExponentialSmoothingComponents∆season H;⍙M;⍙E
+⍝ `s_t`
+⍝
+⍝ .
+⍝
+⍝ **Usage:** `Z←dm∆ExponentialSmoothingComponents∆season obj`; set it with `obj dm∆ExponentialSmoothingComponents∆season∆set value`
+⍝
+⍝ **Result:** numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::stats::ExponentialSmoothingComponents::season`
+ (⍙M ⍙E Z)←(2378 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇H dm∆ExponentialSmoothingComponents∆season∆set B;⍙M;⍙E;⍙Z
+⍝ Sets field `season` of ExponentialSmoothingComponents.
+⍝
+⍝ **Usage:** `obj dm∆ExponentialSmoothingComponents∆season∆set value`
+⍝
+⍝ **Arguments:**
+⍝ - `value` numeric vector
+⍝
+⍝ - C++: `std::vector<double> datamunge::stats::ExponentialSmoothingComponents::season`
+ (⍙M ⍙E ⍙Z)←(2379 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆ExponentialSmoothing∆new B;⍙M;⍙E
+⍝ C++ class `datamunge::stats::ExponentialSmoothing`.
+⍝
+⍝ **Members:** `dm∆ExponentialSmoothing∆options`, `dm∆ExponentialSmoothing∆alpha`, `dm∆ExponentialSmoothing∆beta`, `dm∆ExponentialSmoothing∆gamma`, `dm∆ExponentialSmoothing∆phi`, `dm∆ExponentialSmoothing∆observations`, `dm∆ExponentialSmoothing∆sse`, `dm∆ExponentialSmoothing∆sigma2`, `dm∆ExponentialSmoothing∆log_likelihood`, `dm∆ExponentialSmoothing∆aic`, `dm∆ExponentialSmoothing∆bic`, `dm∆ExponentialSmoothing∆fitted_values`, `dm∆ExponentialSmoothing∆residuals`, `dm∆ExponentialSmoothing∆forecast`, `dm∆ExponentialSmoothing∆components`, `dm∆ExponentialSmoothing∆forecast_standard_errors`.
 ⍝
 ⍝ Handles are `('ExponentialSmoothing' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -35544,7 +36554,7 @@ dm⍙load
 ⍝ **Result:** ExponentialSmoothing handle
 ⍝
 ⍝ - C++: `datamunge::stats::ExponentialSmoothing::ExponentialSmoothing(const std::vector<double> & y, ExponentialSmoothingOptions options = {})`
- (⍙M ⍙E Z)←(¯2 1 2332) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2397) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35559,7 +36569,7 @@ dm⍙load
 ⍝ **Result:** ExponentialSmoothingOptions handle
 ⍝
 ⍝ - C++: `const ExponentialSmoothingOptions & datamunge::stats::ExponentialSmoothing::options() const`
- (⍙M ⍙E Z)←(2318 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2381 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35574,7 +36584,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::ExponentialSmoothing::alpha() const`
- (⍙M ⍙E Z)←(2319 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2382 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35589,7 +36599,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::ExponentialSmoothing::beta() const`
- (⍙M ⍙E Z)←(2320 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2383 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35604,7 +36614,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::ExponentialSmoothing::gamma() const`
- (⍙M ⍙E Z)←(2321 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2384 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35619,7 +36629,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::ExponentialSmoothing::phi() const`
- (⍙M ⍙E Z)←(2322 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2385 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35634,7 +36644,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::stats::ExponentialSmoothing::observations() const`
- (⍙M ⍙E Z)←(2323 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2386 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35649,7 +36659,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::ExponentialSmoothing::sse() const`
- (⍙M ⍙E Z)←(2324 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2387 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35664,7 +36674,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::ExponentialSmoothing::sigma2() const`
- (⍙M ⍙E Z)←(2325 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2388 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35679,7 +36689,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::ExponentialSmoothing::log_likelihood() const`
- (⍙M ⍙E Z)←(2326 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2389 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35694,7 +36704,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::ExponentialSmoothing::aic() const`
- (⍙M ⍙E Z)←(2327 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2390 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35709,7 +36719,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::ExponentialSmoothing::bic() const`
- (⍙M ⍙E Z)←(2328 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2391 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35724,7 +36734,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `const std::vector<double> & datamunge::stats::ExponentialSmoothing::fitted_values() const`
- (⍙M ⍙E Z)←(2329 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2392 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35739,7 +36749,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `const std::vector<double> & datamunge::stats::ExponentialSmoothing::residuals() const`
- (⍙M ⍙E Z)←(2330 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2393 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35757,7 +36767,68 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::stats::ExponentialSmoothing::forecast(std::size_t horizon) const`
- (⍙M ⍙E Z)←(2331 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2394 0 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆ExponentialSmoothing∆components H;⍙M;⍙E
+⍝ Smoothed level, trend and seasonal states after each observation.
+⍝
+⍝ **Example**
+⍝ ```
+⍝ const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6}, {.alpha = 0.5});
+⍝ std::println("{}", fit.components().level.size()); // 6
+⍝ ```
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆ExponentialSmoothing∆components obj
+⍝ ```
+⍝
+⍝ **Result:** ExponentialSmoothingComponents handle: The states, aligned to the input series.
+⍝
+⍝ - C++: `const ExponentialSmoothingComponents & datamunge::stats::ExponentialSmoothing::components() const`
+ (⍙M ⍙E Z)←(2395 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←H dm∆ExponentialSmoothing∆forecast_standard_errors B;⍙M;⍙E
+⍝ Standard errors of the point forecasts for an additive model.
+⍝
+⍝ Written in innovations state-space form, an additive model (no multiplicative season)
+⍝ has h-step forecast variance `\sigma^2\{1+\sum_{j=1}^{h-1}c_j^2\}` with
+⍝ `c_j=\alpha+\beta^*\phi_j+\gamma^*d_{j}`, where `\beta^*=\alpha\beta` and
+⍝ `\gamma^*=\gamma(1-\alpha)` convert this class's error-correction parameters,
+⍝ `\phi_j=\sum_{i=1}^j\phi^i` (j without damping, 0 without a trend), and `d_j` is 1
+⍝ when j is a multiple of the period (Hyndman et al. 2008, table 6.1, class 1).
+⍝
+⍝ **Example**
+⍝ ```
+⍝ const dm::stats::ExponentialSmoothing fit({1, 3, 2, 4, 3, 5}, {.alpha = 0.5});
+⍝ const auto se = fit.forecast_standard_errors(2);
+⍝ std::println("{:.4f}", se[1] * se[1] / (se[0] * se[0])); // 1.2500
+⍝ ```
+⍝
+⍝ **References**
+⍝ - R. J. Hyndman, A. B. Koehler, J. K. Ord and R. D. Snyder (2008). *Forecasting with
+⍝   Exponential Smoothing: The State Space Approach*, chapter 6. Springer.
+⍝   doi:10.1007/978-3-540-71918-2
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←obj dm∆ExponentialSmoothing∆forecast_standard_errors horizon
+⍝ ```
+⍝
+⍝ **Arguments:**
+⍝ - `horizon` integer: Number of steps.
+⍝
+⍝ **Result:** numeric vector: One standard error per step.
+⍝
+⍝ **Errors:**
+⍝ - DOMAIN ERROR `dm: invalid_argument: …`: For multiplicative seasonality, which has no closed form. (C++ `std::invalid_argument`)
+⍝
+⍝ - C++: `std::vector<double> datamunge::stats::ExponentialSmoothing::forecast_standard_errors(std::size_t horizon) const`
+ (⍙M ⍙E Z)←(2396 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35782,7 +36853,7 @@ dm⍙load
 ⍝ **Result:** ProportionDifferenceInterval handle
 ⍝
 ⍝ - C++: `datamunge::stats::ProportionDifferenceInterval::ProportionDifferenceInterval()`
- (⍙M ⍙E Z)←(¯2 2 2339) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2404) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35794,7 +36865,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::ProportionDifferenceInterval::difference`
- (⍙M ⍙E Z)←(2333 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2398 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35807,7 +36878,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::ProportionDifferenceInterval::difference`
- (⍙M ⍙E ⍙Z)←(2334 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2399 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35819,7 +36890,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::ProportionDifferenceInterval::lower`
- (⍙M ⍙E Z)←(2335 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2400 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35832,7 +36903,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::ProportionDifferenceInterval::lower`
- (⍙M ⍙E ⍙Z)←(2336 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2401 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35844,7 +36915,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::ProportionDifferenceInterval::upper`
- (⍙M ⍙E Z)←(2337 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2402 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35857,7 +36928,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::ProportionDifferenceInterval::upper`
- (⍙M ⍙E ⍙Z)←(2338 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2403 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35885,7 +36956,7 @@ dm⍙load
 ⍝ **Result:** RiskRatioInterval handle
 ⍝
 ⍝ - C++: `datamunge::stats::RiskRatioInterval::RiskRatioInterval()`
- (⍙M ⍙E Z)←(¯2 2 2346) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2411) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35897,7 +36968,7 @@ dm⍙load
 ⍝ **Result:** number, or ⍬ for none
 ⍝
 ⍝ - C++: `std::optional<double> datamunge::stats::RiskRatioInterval::estimate`
- (⍙M ⍙E Z)←(2340 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2405 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35910,7 +36981,7 @@ dm⍙load
 ⍝ - `value` number, or ⍬ for none
 ⍝
 ⍝ - C++: `std::optional<double> datamunge::stats::RiskRatioInterval::estimate`
- (⍙M ⍙E ⍙Z)←(2341 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2406 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35922,7 +36993,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::RiskRatioInterval::lower`
- (⍙M ⍙E Z)←(2342 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2407 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35935,7 +37006,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::RiskRatioInterval::lower`
- (⍙M ⍙E ⍙Z)←(2343 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2408 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35947,7 +37018,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::RiskRatioInterval::upper`
- (⍙M ⍙E Z)←(2344 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2409 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35960,7 +37031,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::RiskRatioInterval::upper`
- (⍙M ⍙E ⍙Z)←(2345 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2410 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35985,7 +37056,7 @@ dm⍙load
 ⍝ **Result:** PoissonRateInterval handle
 ⍝
 ⍝ - C++: `datamunge::stats::PoissonRateInterval::PoissonRateInterval()`
- (⍙M ⍙E Z)←(¯2 2 2353) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 2418) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -35997,7 +37068,7 @@ dm⍙load
 ⍝ **Result:** number, or ⍬ for none
 ⍝
 ⍝ - C++: `std::optional<double> datamunge::stats::PoissonRateInterval::estimate`
- (⍙M ⍙E Z)←(2347 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2412 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36010,7 +37081,7 @@ dm⍙load
 ⍝ - `value` number, or ⍬ for none
 ⍝
 ⍝ - C++: `std::optional<double> datamunge::stats::PoissonRateInterval::estimate`
- (⍙M ⍙E ⍙Z)←(2348 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2413 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36022,7 +37093,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::PoissonRateInterval::lower`
- (⍙M ⍙E Z)←(2349 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2414 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36035,7 +37106,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::PoissonRateInterval::lower`
- (⍙M ⍙E ⍙Z)←(2350 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2415 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36047,7 +37118,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::stats::PoissonRateInterval::upper`
- (⍙M ⍙E Z)←(2351 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2416 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36060,7 +37131,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::stats::PoissonRateInterval::upper`
- (⍙M ⍙E ⍙Z)←(2352 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2417 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36103,7 +37174,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: For invalid boundaries/knots or overflowing degree. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `datamunge::Bspline::Bspline(double lower, double upper, const std::vector<double> & knots, std::size_t degree = 3, bool intercept = false)`
- (⍙M ⍙E Z)←(¯2 1 2354) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2419) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36134,7 +37205,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::BSplineRegression::BSplineRegression(const Vector<> & x, const Vector<> & y, std::size_t n_basis, std::size_t degree = 3)`
 ⍝ - C++: `datamunge::BSplineRegression::BSplineRegression(const Vector<> & x, const Vector<> & y, const Vector<> & knots, std::size_t degree = 3)`
- (⍙M ⍙E Z)←(¯2 1 2364) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2429) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36152,7 +37223,7 @@ dm⍙load
 ⍝ **Result:** value convertible to std::vector<double>
 ⍝
 ⍝ - C++: `Vector<> datamunge::BSplineRegression::predict(const Vector<> & x) const`
- (⍙M ⍙E Z)←(2355 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2420 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36167,7 +37238,7 @@ dm⍙load
 ⍝ **Result:** value convertible to std::vector<double>
 ⍝
 ⍝ - C++: `Vector<> datamunge::BSplineRegression::coefficients() const`
- (⍙M ⍙E Z)←(2356 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2421 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36182,7 +37253,7 @@ dm⍙load
 ⍝ **Result:** value convertible to std::vector<double>
 ⍝
 ⍝ - C++: `Vector<> datamunge::BSplineRegression::fitted() const`
- (⍙M ⍙E Z)←(2357 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2422 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36197,7 +37268,7 @@ dm⍙load
 ⍝ **Result:** value convertible to std::vector<double>
 ⍝
 ⍝ - C++: `Vector<> datamunge::BSplineRegression::residuals() const`
- (⍙M ⍙E Z)←(2358 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2423 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36212,7 +37283,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::BSplineRegression::r_squared() const`
- (⍙M ⍙E Z)←(2359 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2424 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36227,7 +37298,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::BSplineRegression::basis_size() const`
- (⍙M ⍙E Z)←(2360 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2425 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36242,7 +37313,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::BSplineRegression::degree() const`
- (⍙M ⍙E Z)←(2361 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2426 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36257,7 +37328,7 @@ dm⍙load
 ⍝ **Result:** value convertible to std::vector<double>
 ⍝
 ⍝ - C++: `Vector<> datamunge::BSplineRegression::knots() const`
- (⍙M ⍙E Z)←(2362 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2427 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36272,7 +37343,7 @@ dm⍙load
 ⍝ **Result:** vector (number; number)
 ⍝
 ⍝ - C++: `std::pair<double, double> datamunge::BSplineRegression::domain() const`
- (⍙M ⍙E Z)←(2363 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2428 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36332,7 +37403,7 @@ dm⍙load
 ⍝ - C++: `datamunge::PSplineRegression::PSplineRegression(const Vector<> & x, const Vector<> & y, std::size_t n_basis, double lambda, std::size_t degree = 3, std::size_t penalty_order = 2)`
 ⍝ - C++: `datamunge::PSplineRegression::PSplineRegression(const Vector<> & x, const Vector<> & y, const Vector<> & knots)`
 ⍝ - C++: `datamunge::PSplineRegression::PSplineRegression(const Vector<> & x, const Vector<> & y, const Vector<> & knots, double lambda, std::size_t degree = 3, std::size_t penalty_order = 2)`
- (⍙M ⍙E Z)←(¯2 1 2379) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2444) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36361,7 +37432,7 @@ dm⍙load
 ⍝ - C++: `Vector<> datamunge::PSplineRegression::predict(const Vector<> & x) const`
 ⍝
 ⍝ **See also:** `dm∆basis_matrix()`, `dm∆domain()`
- (⍙M ⍙E Z)←(2365 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2430 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36376,7 +37447,7 @@ dm⍙load
 ⍝ **Result:** value convertible to std::vector<double>: Owned K-vector.
 ⍝
 ⍝ - C++: `Vector<> datamunge::PSplineRegression::coefficients() const`
- (⍙M ⍙E Z)←(2366 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2431 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36391,7 +37462,7 @@ dm⍙load
 ⍝ **Result:** value convertible to std::vector<double>: Owned n-vector in training order.
 ⍝
 ⍝ - C++: `Vector<> datamunge::PSplineRegression::fitted() const`
- (⍙M ⍙E Z)←(2367 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2432 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36406,7 +37477,7 @@ dm⍙load
 ⍝ **Result:** value convertible to std::vector<double>: Owned n-vector in training order.
 ⍝
 ⍝ - C++: `Vector<> datamunge::PSplineRegression::residuals() const`
- (⍙M ⍙E Z)←(2368 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2433 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36421,7 +37492,7 @@ dm⍙load
 ⍝ **Result:** number: Scalar R squared.
 ⍝
 ⍝ - C++: `double datamunge::PSplineRegression::r_squared() const`
- (⍙M ⍙E Z)←(2369 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2434 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36436,7 +37507,7 @@ dm⍙load
 ⍝ **Result:** number: Finite nonnegative multiplier used in the fit.
 ⍝
 ⍝ - C++: `double datamunge::PSplineRegression::lambda() const`
- (⍙M ⍙E Z)←(2370 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2435 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36451,7 +37522,7 @@ dm⍙load
 ⍝ **Result:** integer: Positive difference order, independent of spline degree.
 ⍝
 ⍝ - C++: `std::size_t datamunge::PSplineRegression::penalty_order() const`
- (⍙M ⍙E Z)←(2371 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2436 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36466,7 +37537,7 @@ dm⍙load
 ⍝ **Result:** number: Fixed-lambda smoother trace, the sum of training leverages.
 ⍝
 ⍝ - C++: `double datamunge::PSplineRegression::effective_df() const`
- (⍙M ⍙E Z)←(2372 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2437 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36483,7 +37554,7 @@ dm⍙load
 ⍝ - C++: `double datamunge::PSplineRegression::gcv() const`
 ⍝
 ⍝ **See also:** `dm∆gcv()`, `dm∆PSplineRegression`
- (⍙M ⍙E Z)←(2373 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2438 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36498,7 +37569,7 @@ dm⍙load
 ⍝ **Result:** integer: Basis dimension K.
 ⍝
 ⍝ - C++: `std::size_t datamunge::PSplineRegression::basis_size() const`
- (⍙M ⍙E Z)←(2374 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2439 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36513,7 +37584,7 @@ dm⍙load
 ⍝ **Result:** integer: Degree p, independent of penalty order.
 ⍝
 ⍝ - C++: `std::size_t datamunge::PSplineRegression::degree() const`
- (⍙M ⍙E Z)←(2375 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2440 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36528,7 +37599,7 @@ dm⍙load
 ⍝ **Result:** value convertible to std::vector<double>: Owned sequence of K+degree+1 knots.
 ⍝
 ⍝ - C++: `Vector<> datamunge::PSplineRegression::knots() const`
- (⍙M ⍙E Z)←(2376 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2441 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36543,7 +37614,7 @@ dm⍙load
 ⍝ **Result:** vector (number; number): Closed interval endpoints (minimum,maximum).
 ⍝
 ⍝ - C++: `std::pair<double, double> datamunge::PSplineRegression::domain() const`
- (⍙M ⍙E Z)←(2377 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2442 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36566,7 +37637,7 @@ dm⍙load
 ⍝ - C++: `Vector<> datamunge::PSplineRegression::coefficient_differences() const`
 ⍝
 ⍝ **See also:** `dm∆summary()`, `dm∆pspline_difference_matrix()`
- (⍙M ⍙E Z)←(2378 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2443 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36593,7 +37664,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::DataFrame::DataFrame()`
 ⍝ - C++: `datamunge::DataFrame::DataFrame(const std::vector<double> & values, const std::vector<std::string> & names)`
- (⍙M ⍙E Z)←(¯2 1 2438) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2503) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36608,7 +37679,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::empty()`
- (⍙M ⍙E Z)←(2380 2) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2445 2) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36623,7 +37694,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::DataFrame::nrows() const`
- (⍙M ⍙E Z)←(2381 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2446 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36638,7 +37709,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::DataFrame::ncols() const`
- (⍙M ⍙E Z)←(2382 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2447 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36653,7 +37724,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::DataFrame::shape() const`
- (⍙M ⍙E Z)←(2383 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2448 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36668,7 +37739,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::DataFrame::columns() const`
- (⍙M ⍙E Z)←(2384 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2449 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36688,7 +37759,7 @@ dm⍙load
 ⍝ - `valid_mask` integer vector, default the C++ default
 ⍝
 ⍝ - C++: `void datamunge::DataFrame::add_numeric_column(const std::string & column_name, const std::vector<double> & values, const std::vector<int> & valid_mask = {})`
- (⍙M ⍙E ⍙Z)←(2385 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2450 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36708,7 +37779,7 @@ dm⍙load
 ⍝ - `valid_mask` integer vector, default the C++ default
 ⍝
 ⍝ - C++: `void datamunge::DataFrame::add_string_column(const std::string & column_name, const std::vector<std::string> & values, const std::vector<int> & valid_mask = {})`
- (⍙M ⍙E ⍙Z)←(2386 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2451 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36728,7 +37799,7 @@ dm⍙load
 ⍝ - `valid_mask` integer vector, default the C++ default
 ⍝
 ⍝ - C++: `void datamunge::DataFrame::add_string_column_encoded(const std::string & column_name, const std::string & encoded_values, const std::vector<int> & valid_mask = {})`
- (⍙M ⍙E ⍙Z)←(2387 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2452 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36746,7 +37817,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `void datamunge::DataFrame::fill_null_numeric(const std::string & column_name, double value)`
- (⍙M ⍙E ⍙Z)←(2388 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2453 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36764,7 +37835,7 @@ dm⍙load
 ⍝ - `value` character vector
 ⍝
 ⍝ - C++: `void datamunge::DataFrame::fill_null_string(const std::string & column_name, const std::string & value)`
- (⍙M ⍙E ⍙Z)←(2389 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2454 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36786,7 +37857,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::mutate_numeric(const std::string & column_name, const std::vector<double> & values, const std::vector<int> & valid_mask = {}) const`
- (⍙M ⍙E Z)←(2390 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2455 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36808,7 +37879,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::mutate_string(const std::string & column_name, const std::vector<std::string> & values, const std::vector<int> & valid_mask = {}) const`
- (⍙M ⍙E Z)←(2391 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2456 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36830,7 +37901,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::mutate_string_encoded(const std::string & column_name, const std::string & encoded_values, const std::vector<int> & valid_mask = {}) const`
- (⍙M ⍙E Z)←(2392 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2457 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36850,7 +37921,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::rename(const std::string & old_name, const std::string & new_name) const`
- (⍙M ⍙E Z)←(2393 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2458 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36868,7 +37939,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::select(const std::vector<std::string> & selected_columns) const`
- (⍙M ⍙E Z)←(2394 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2459 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36886,7 +37957,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::select_encoded(const std::string & encoded_columns) const`
- (⍙M ⍙E Z)←(2395 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2460 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36907,7 +37978,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::relocate(const std::vector<std::string> & columns, const std::string & after = "") const`
- (⍙M ⍙E Z)←(2396 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2461 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36928,7 +37999,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::relocate_encoded(const std::string & encoded_columns, const std::string & after = "") const`
- (⍙M ⍙E Z)←(2397 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2462 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36949,7 +38020,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::sort_by(const std::string & column_name, bool ascending = true) const`
- (⍙M ⍙E Z)←(2398 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2463 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36970,7 +38041,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::arrange(const std::vector<std::string> & columns, const std::vector<int> & ascending = {}) const`
- (⍙M ⍙E Z)←(2399 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2464 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -36991,7 +38062,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::arrange_encoded(const std::string & encoded_columns, const std::vector<int> & ascending = {}) const`
- (⍙M ⍙E Z)←(2400 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2465 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37011,7 +38082,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::drop_duplicates(const std::vector<std::string> & subset = {}) const`
- (⍙M ⍙E Z)←(2401 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2466 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37029,7 +38100,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::drop_duplicates_encoded(const std::string & encoded_subset) const`
- (⍙M ⍙E Z)←(2402 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2467 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37049,7 +38120,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::distinct(const std::vector<std::string> & subset = {}) const`
- (⍙M ⍙E Z)←(2403 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2468 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37067,7 +38138,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::distinct_encoded(const std::string & encoded_subset) const`
- (⍙M ⍙E Z)←(2404 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2469 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37085,7 +38156,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::DataFrame::pull_numeric(const std::string & column_name) const`
- (⍙M ⍙E Z)←(2405 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2470 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37103,7 +38174,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::DataFrame::pull_numeric_valid(const std::string & column_name) const`
- (⍙M ⍙E Z)←(2406 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2471 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37121,7 +38192,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::DataFrame::pull_string(const std::string & column_name) const`
- (⍙M ⍙E Z)←(2407 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2472 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37139,7 +38210,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::DataFrame::pull_string_valid(const std::string & column_name) const`
- (⍙M ⍙E Z)←(2408 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2473 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37157,7 +38228,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::DataFrame::n_distinct(const std::string & column_name) const`
- (⍙M ⍙E Z)←(2409 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2474 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37177,7 +38248,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::group_by_sum(const std::vector<std::string> & key_columns, const std::vector<std::string> & value_columns) const`
- (⍙M ⍙E Z)←(2410 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2475 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37197,7 +38268,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::group_by_sum_encoded(const std::string & encoded_key_columns, const std::string & encoded_value_columns) const`
- (⍙M ⍙E Z)←(2411 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2476 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37218,7 +38289,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::count(const std::vector<std::string> & key_columns, const std::string & count_column_name = "n") const`
- (⍙M ⍙E Z)←(2412 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2477 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37239,7 +38310,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::count_encoded(const std::string & encoded_key_columns, const std::string & count_column_name = "n") const`
- (⍙M ⍙E Z)←(2413 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2478 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37261,7 +38332,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::summarise(const std::vector<std::string> & key_columns, const std::vector<std::string> & agg_columns, const std::vector<std::string> & agg_funcs, const std::vector<std::string> & result_names) const`
- (⍙M ⍙E Z)←(2414 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2479 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37283,7 +38354,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::summarise_encoded(const std::string & encoded_key_columns, const std::string & encoded_agg_columns, const std::string & encoded_agg_funcs, const std::string & encoded_result_names) const`
- (⍙M ⍙E Z)←(2415 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2480 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37306,7 +38377,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::pivot_longer(const std::vector<std::string> & value_columns, const std::string & names_to = "name", const std::string & values_to = "value") const`
- (⍙M ⍙E Z)←(2416 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2481 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37329,7 +38400,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::pivot_longer_encoded(const std::string & encoded_value_columns, const std::string & names_to = "name", const std::string & values_to = "value") const`
- (⍙M ⍙E Z)←(2417 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2482 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37351,7 +38422,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::pivot_wider(const std::string & names_from, const std::string & values_from, const std::vector<std::string> & id_columns = {}) const`
- (⍙M ⍙E Z)←(2418 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2483 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37372,7 +38443,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::pivot_wider_encoded(const std::string & names_from, const std::string & values_from, const std::string & encoded_id_columns) const`
- (⍙M ⍙E Z)←(2419 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2484 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37390,7 +38461,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::bind_rows(const DataFrame & other) const`
- (⍙M ⍙E Z)←(2420 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2485 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37408,7 +38479,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::bind_cols(const DataFrame & other) const`
- (⍙M ⍙E Z)←(2421 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2486 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37435,7 +38506,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::join(const DataFrame & right, const std::string & left_key, const std::string & right_key, const std::string & join_type = "inner", const std::string & left_suffix = "_x", const std::string & right_suffix = "_y") const`
- (⍙M ⍙E Z)←(2422 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2487 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37453,7 +38524,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::DataFrame::numeric_count(const std::string & column_name) const`
- (⍙M ⍙E Z)←(2423 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2488 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37471,7 +38542,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::DataFrame::numeric_null_count(const std::string & column_name) const`
- (⍙M ⍙E Z)←(2424 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2489 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37489,7 +38560,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::DataFrame::numeric_sum(const std::string & column_name) const`
- (⍙M ⍙E Z)←(2425 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2490 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37507,7 +38578,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::DataFrame::numeric_mean(const std::string & column_name) const`
- (⍙M ⍙E Z)←(2426 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2491 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37525,7 +38596,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::DataFrame::numeric_min(const std::string & column_name) const`
- (⍙M ⍙E Z)←(2427 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2492 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37543,7 +38614,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::DataFrame::numeric_max(const std::string & column_name) const`
- (⍙M ⍙E Z)←(2428 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2493 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37563,7 +38634,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::DataFrame::to_string(std::size_t max_rows = 10) const`
- (⍙M ⍙E Z)←(2429 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2494 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37583,7 +38654,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::DataFrame::to_md(int digits = 3) const`
- (⍙M ⍙E Z)←(2430 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2495 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37601,7 +38672,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::DataFrame::is_numeric_column(const std::string & column_name) const`
- (⍙M ⍙E Z)←(2431 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2496 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37621,7 +38692,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::DataFrame::is_null(const std::string & column_name, std::size_t row_index) const`
- (⍙M ⍙E Z)←(2432 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2497 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37641,7 +38712,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::DataFrame::numeric_at(const std::string & column_name, std::size_t row_index) const`
- (⍙M ⍙E Z)←(2433 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2498 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37661,7 +38732,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::DataFrame::string_at(const std::string & column_name, std::size_t row_index) const`
- (⍙M ⍙E Z)←(2434 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2499 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37685,7 +38756,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: if the file cannot be read or is malformed. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::read_csv(const std::string & path, char delimiter = ',')`
- (⍙M ⍙E Z)←(2435 1) dm⍙native B
+ (⍙M ⍙E Z)←(2500 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37709,7 +38780,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: if the text is malformed. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::parse_csv(const std::string & text, char delimiter = ',')`
- (⍙M ⍙E Z)←(2436 1) dm⍙native B
+ (⍙M ⍙E Z)←(2501 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37727,7 +38798,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DataFrame::from_image_batch(const datamunge::datasets::ImageBatch & batch)`
- (⍙M ⍙E Z)←(2437 0) dm⍙native B
+ (⍙M ⍙E Z)←(2502 0) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37771,7 +38842,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: if the file cannot be opened or is malformed. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `datamunge::CsvReader::CsvReader(const std::string & path, int batch_size = 1000, char delimiter = ',')`
- (⍙M ⍙E Z)←(¯2 1 2446) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2511) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37786,7 +38857,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::CsvReader::has_next()`
- (⍙M ⍙E Z)←(2439 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2504 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37804,7 +38875,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: when no rows remain. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `DataFrame * datamunge::CsvReader::next()`
- (⍙M ⍙E Z)←(2440 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2505 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37817,7 +38888,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::CsvReader::reset()`
- (⍙M ⍙E ⍙Z)←(2441 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2506 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37832,7 +38903,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::CsvReader::batch_size() const`
- (⍙M ⍙E Z)←(2442 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2507 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37851,7 +38922,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: if `rows` is not positive. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `void datamunge::CsvReader::set_batch_size(int rows)`
- (⍙M ⍙E ⍙Z)←(2443 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2508 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37866,7 +38937,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::CsvReader::column_names() const`
- (⍙M ⍙E Z)←(2444 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2509 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37881,7 +38952,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::CsvReader::rows_read() const`
- (⍙M ⍙E Z)←(2445 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2510 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37915,7 +38986,7 @@ dm⍙load
 ⍝ **Result:** ShapeLayer handle, or ⍬
 ⍝
 ⍝ - C++: `ShapeLayer * datamunge::ShapeLayer::read(const std::string & path)`
- (⍙M ⍙E Z)←(2447 0) dm⍙native B
+ (⍙M ⍙E Z)←(2512 0) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37930,7 +39001,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ShapeLayer::size() const`
- (⍙M ⍙E Z)←(2448 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2513 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37945,7 +39016,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::ShapeLayer::shape_type() const`
- (⍙M ⍙E Z)←(2449 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2514 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37960,7 +39031,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ShapeLayer::bounds() const`
- (⍙M ⍙E Z)←(2450 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2515 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37975,7 +39046,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::ShapeLayer::attributes() const`
- (⍙M ⍙E Z)←(2451 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2516 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -37993,7 +39064,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::ShapeLayer::shape_kind(std::size_t shape_index) const`
- (⍙M ⍙E Z)←(2452 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2517 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38011,7 +39082,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ShapeLayer::num_parts(std::size_t shape_index) const`
- (⍙M ⍙E Z)←(2453 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2518 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38031,7 +39102,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ShapeLayer::part_x(std::size_t shape_index, std::size_t part_index) const`
- (⍙M ⍙E Z)←(2454 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2519 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38051,7 +39122,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ShapeLayer::part_y(std::size_t shape_index, std::size_t part_index) const`
- (⍙M ⍙E Z)←(2455 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2520 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38069,7 +39140,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ShapeLayer::point_x(std::size_t shape_index) const`
- (⍙M ⍙E Z)←(2456 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2521 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38087,7 +39158,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ShapeLayer::point_y(std::size_t shape_index) const`
- (⍙M ⍙E Z)←(2457 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2522 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38113,7 +39184,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::ShapeLayer::plot(datamunge::graphics::RGB fill_color = ..., datamunge::graphics::RGB border_color = ..., std::size_t width = 800, std::size_t height = 800) const`
- (⍙M ⍙E Z)←(2458 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2523 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38145,7 +39216,7 @@ dm⍙load
 ⍝ **Result:** GGPlot handle
 ⍝
 ⍝ - C++: `datamunge::GGPlot::GGPlot(const DataFrame & data, const std::string & x_column, const std::string & y_column = "", const std::string & color_column = "", const std::string & fill_column = "", const std::string & group_column = "")`
- (⍙M ⍙E Z)←(¯2 1 2490) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2555) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38167,7 +39238,7 @@ dm⍙load
 ⍝ **Result:** GGPlot handle
 ⍝
 ⍝ - C++: `GGPlot & datamunge::GGPlot::geom_point(datamunge::graphics::RGB color = ..., double size = 3.0)`
- (⍙M ⍙E Z)←(2459 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2524 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38189,7 +39260,7 @@ dm⍙load
 ⍝ **Result:** GGPlot handle
 ⍝
 ⍝ - C++: `GGPlot & datamunge::GGPlot::geom_line(datamunge::graphics::RGB color = ..., double width = 1.5)`
- (⍙M ⍙E Z)←(2460 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2525 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38209,7 +39280,7 @@ dm⍙load
 ⍝ **Result:** GGPlot handle
 ⍝
 ⍝ - C++: `GGPlot & datamunge::GGPlot::geom_bar(datamunge::graphics::RGB color = ...)`
- (⍙M ⍙E Z)←(2461 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2526 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38229,7 +39300,7 @@ dm⍙load
 ⍝ **Result:** GGPlot handle
 ⍝
 ⍝ - C++: `GGPlot & datamunge::GGPlot::geom_col(datamunge::graphics::RGB color = ...)`
- (⍙M ⍙E Z)←(2462 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2527 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38251,7 +39322,7 @@ dm⍙load
 ⍝ **Result:** GGPlot handle
 ⍝
 ⍝ - C++: `GGPlot & datamunge::GGPlot::geom_histogram(std::size_t bins = 30, datamunge::graphics::RGB color = ...)`
- (⍙M ⍙E Z)←(2463 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2528 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38271,7 +39342,7 @@ dm⍙load
 ⍝ **Result:** GGPlot handle
 ⍝
 ⍝ - C++: `GGPlot & datamunge::GGPlot::geom_boxplot(datamunge::graphics::RGB color = ...)`
- (⍙M ⍙E Z)←(2464 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2529 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38291,7 +39362,7 @@ dm⍙load
 ⍝ **Result:** GGPlot handle
 ⍝
 ⍝ - C++: `GGPlot & datamunge::GGPlot::geom_smooth(datamunge::graphics::RGB color = ...)`
- (⍙M ⍙E Z)←(2465 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2530 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38311,7 +39382,7 @@ dm⍙load
 ⍝ **Result:** GGPlot handle
 ⍝
 ⍝ - C++: `GGPlot & datamunge::GGPlot::geom_area(datamunge::graphics::RGB color = ...)`
- (⍙M ⍙E Z)←(2466 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2531 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38333,7 +39404,7 @@ dm⍙load
 ⍝ **Result:** GGPlot handle
 ⍝
 ⍝ - C++: `GGPlot & datamunge::GGPlot::geom_ribbon(const std::string & ymin_column, const std::string & ymax_column, datamunge::graphics::RGB color = ...)`
- (⍙M ⍙E Z)←(2467 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2532 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38353,7 +39424,7 @@ dm⍙load
 ⍝ **Result:** GGPlot handle
 ⍝
 ⍝ - C++: `GGPlot & datamunge::GGPlot::geom_density(datamunge::graphics::RGB color = ...)`
- (⍙M ⍙E Z)←(2468 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2533 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38374,7 +39445,7 @@ dm⍙load
 ⍝ **Result:** GGPlot handle
 ⍝
 ⍝ - C++: `GGPlot & datamunge::GGPlot::facet_wrap(const std::string & column, std::size_t ncol = 0)`
- (⍙M ⍙E Z)←(2469 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2534 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38389,7 +39460,7 @@ dm⍙load
 ⍝ **Result:** GGPlot handle
 ⍝
 ⍝ - C++: `GGPlot & datamunge::GGPlot::theme_minimal()`
- (⍙M ⍙E Z)←(2470 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2535 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38404,7 +39475,7 @@ dm⍙load
 ⍝ **Result:** GGPlot handle
 ⍝
 ⍝ - C++: `GGPlot & datamunge::GGPlot::theme_bw()`
- (⍙M ⍙E Z)←(2471 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2536 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38419,7 +39490,7 @@ dm⍙load
 ⍝ **Result:** GGPlot handle
 ⍝
 ⍝ - C++: `GGPlot & datamunge::GGPlot::theme_classic()`
- (⍙M ⍙E Z)←(2472 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2537 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38437,7 +39508,7 @@ dm⍙load
 ⍝ **Result:** GGPlot handle
 ⍝
 ⍝ - C++: `GGPlot & datamunge::GGPlot::scale_color_manual(const std::vector<datamunge::graphics::RGB> & values)`
- (⍙M ⍙E Z)←(2473 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2538 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38461,7 +39532,7 @@ dm⍙load
 ⍝ **Result:** GGPlot handle
 ⍝
 ⍝ - C++: `GGPlot & datamunge::GGPlot::labs(const std::string & title = "", const std::string & x = "", const std::string & y = "")`
- (⍙M ⍙E Z)←(2474 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2539 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38476,7 +39547,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::GGPlot::to_svg() const`
- (⍙M ⍙E Z)←(2475 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2540 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38492,7 +39563,7 @@ dm⍙load
 ⍝ - `path` character vector
 ⍝
 ⍝ - C++: `void datamunge::GGPlot::save(const std::string & path) const`
- (⍙M ⍙E ⍙Z)←(2476 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2541 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38508,7 +39579,7 @@ dm⍙load
 ⍝ - `path` character vector
 ⍝
 ⍝ - C++: `void datamunge::GGPlot::save_svg(const std::string & path) const`
- (⍙M ⍙E ⍙Z)←(2477 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2542 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38526,7 +39597,7 @@ dm⍙load
 ⍝ - `title_hint` character vector, default ''
 ⍝
 ⍝ - C++: `void datamunge::GGPlot::show(const std::string & title_hint = "") const`
- (⍙M ⍙E ⍙Z)←(2478 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2543 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38541,7 +39612,7 @@ dm⍙load
 ⍝ **Result:** integer: The row count of the frame passed to the constructor.
 ⍝
 ⍝ - C++: `int datamunge::GGPlot::rows() const`
- (⍙M ⍙E Z)←(2479 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2544 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38556,7 +39627,7 @@ dm⍙load
 ⍝ **Result:** character vector: The x column name.
 ⍝
 ⍝ - C++: `std::string datamunge::GGPlot::x_column() const`
- (⍙M ⍙E Z)←(2480 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2545 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38571,7 +39642,7 @@ dm⍙load
 ⍝ **Result:** character vector: The y column name; empty when unmapped.
 ⍝
 ⍝ - C++: `std::string datamunge::GGPlot::y_column() const`
- (⍙M ⍙E Z)←(2481 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2546 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38586,7 +39657,7 @@ dm⍙load
 ⍝ **Result:** character vector: The color column name; empty when unmapped.
 ⍝
 ⍝ - C++: `std::string datamunge::GGPlot::color_column() const`
- (⍙M ⍙E Z)←(2482 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2547 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38601,7 +39672,7 @@ dm⍙load
 ⍝ **Result:** integer: The layer count.
 ⍝
 ⍝ - C++: `int datamunge::GGPlot::layer_count() const`
- (⍙M ⍙E Z)←(2483 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2548 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38616,7 +39687,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors: One name per layer.
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::GGPlot::layer_kinds() const`
- (⍙M ⍙E Z)←(2484 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2549 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38631,7 +39702,7 @@ dm⍙load
 ⍝ **Result:** character vector: "gray" (the default), "minimal", "bw" or "classic".
 ⍝
 ⍝ - C++: `std::string datamunge::GGPlot::theme_name() const`
- (⍙M ⍙E Z)←(2485 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2550 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38646,7 +39717,7 @@ dm⍙load
 ⍝ **Result:** character vector: The column name; empty when not faceted.
 ⍝
 ⍝ - C++: `std::string datamunge::GGPlot::facet_column() const`
- (⍙M ⍙E Z)←(2486 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2551 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38661,7 +39732,7 @@ dm⍙load
 ⍝ **Result:** character vector: The title; empty when unset.
 ⍝
 ⍝ - C++: `std::string datamunge::GGPlot::title_text() const`
- (⍙M ⍙E Z)←(2487 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2552 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38676,7 +39747,7 @@ dm⍙load
 ⍝ **Result:** character vector: The label; empty when unset.
 ⍝
 ⍝ - C++: `std::string datamunge::GGPlot::x_label() const`
- (⍙M ⍙E Z)←(2488 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2553 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38691,7 +39762,7 @@ dm⍙load
 ⍝ **Result:** character vector: The label; empty when unset.
 ⍝
 ⍝ - C++: `std::string datamunge::GGPlot::y_label() const`
- (⍙M ⍙E Z)←(2489 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2554 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38746,7 +39817,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: For a missing column, or fewer than two variables. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `datamunge::Splom::Splom(const DataFrame & data, const std::vector<std::string> & columns = {})`
- (⍙M ⍙E Z)←(¯2 1 2517) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2582) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38769,7 +39840,7 @@ dm⍙load
 ⍝ **Result:** Splom handle: This matrix, for chaining.
 ⍝
 ⍝ - C++: `Splom & datamunge::Splom::set_col(datamunge::graphics::RGB color)`
- (⍙M ⍙E Z)←(2491 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2556 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38792,7 +39863,7 @@ dm⍙load
 ⍝ **Result:** Splom handle: This matrix, for chaining.
 ⍝
 ⍝ - C++: `Splom & datamunge::Splom::set_title(const std::string & value)`
- (⍙M ⍙E Z)←(2492 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2557 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38815,7 +39886,7 @@ dm⍙load
 ⍝ - C++: `Splom & datamunge::Splom::title(const std::string & value)`
 ⍝
 ⍝ **See also:** `dm∆set_title()`
- (⍙M ⍙E Z)←(2493 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2558 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38844,7 +39915,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If either dimension is zero. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `Splom & datamunge::Splom::size(std::size_t width, std::size_t height)`
- (⍙M ⍙E Z)←(2494 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2559 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38866,7 +39937,7 @@ dm⍙load
 ⍝ - C++: `Splom & datamunge::Splom::color(datamunge::graphics::RGB value)`
 ⍝
 ⍝ **See also:** `dm∆RGB)`
- (⍙M ⍙E Z)←(2495 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2560 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38905,7 +39976,7 @@ dm⍙load
 ⍝ - C++: `Splom & datamunge::Splom::group_by(const std::string & column, const std::vector<datamunge::graphics::RGB> & palette = {})`
 ⍝
 ⍝ **See also:** `dm∆groups()`, `dm∆set_col()`
- (⍙M ⍙E Z)←(2496 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2561 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38932,7 +40003,7 @@ dm⍙load
 ⍝ **Result:** Splom handle: This matrix, for chaining.
 ⍝
 ⍝ - C++: `Splom & datamunge::Splom::point_colors(const std::vector<datamunge::graphics::RGB> & colors)`
- (⍙M ⍙E Z)←(2497 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2562 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38953,7 +40024,7 @@ dm⍙load
 ⍝ **Result:** Splom handle: This matrix, for chaining.
 ⍝
 ⍝ - C++: `Splom & datamunge::Splom::level_palette(const std::vector<datamunge::graphics::RGB> & colors)`
- (⍙M ⍙E Z)←(2498 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2563 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38974,7 +40045,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If `value` is not positive. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `Splom & datamunge::Splom::marker_size(double value)`
- (⍙M ⍙E Z)←(2499 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2564 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -38991,7 +40062,7 @@ dm⍙load
 ⍝ - C++: `Splom & datamunge::Splom::diagonal_names()`
 ⍝
 ⍝ **See also:** `dm∆diagonal_density()`, `dm∆diagonal_histogram()`
- (⍙M ⍙E Z)←(2500 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2565 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39008,7 +40079,7 @@ dm⍙load
 ⍝ - C++: `Splom & datamunge::Splom::diagonal_density()`
 ⍝
 ⍝ **See also:** `dm∆diagonal_histogram()`, `dm∆diagonal_names()`
- (⍙M ⍙E Z)←(2501 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2566 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39025,7 +40096,7 @@ dm⍙load
 ⍝ - C++: `Splom & datamunge::Splom::diagonal_histogram()`
 ⍝
 ⍝ **See also:** `dm∆diagonal_density()`, `dm∆bins()`
- (⍙M ⍙E Z)←(2502 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2567 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39051,7 +40122,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If `value` is not in (0, 1]. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `Splom & datamunge::Splom::span(double value)`
- (⍙M ⍙E Z)←(2503 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2568 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39074,7 +40145,7 @@ dm⍙load
 ⍝ - C++: `Splom & datamunge::Splom::prediction_level(double value)`
 ⍝
 ⍝ **See also:** `dm∆span()`
- (⍙M ⍙E Z)←(2504 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2569 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39095,7 +40166,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If `value` is zero. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `Splom & datamunge::Splom::bins(std::size_t value)`
- (⍙M ⍙E Z)←(2505 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2570 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39123,7 +40194,7 @@ dm⍙load
 ⍝ **Result:** Splom handle: This matrix, for chaining.
 ⍝
 ⍝ - C++: `Splom & datamunge::Splom::show_grid(bool enabled = true)`
- (⍙M ⍙E Z)←(2506 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2571 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39138,7 +40209,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors: A copy of the selected column names.
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::Splom::variables() const`
- (⍙M ⍙E Z)←(2507 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2572 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39153,7 +40224,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors: A copy of the group labels; also empty after the factor form of set_col().
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::Splom::groups() const`
- (⍙M ⍙E Z)←(2508 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2573 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39168,7 +40239,7 @@ dm⍙load
 ⍝ **Result:** character vector: The title; empty when unset.
 ⍝
 ⍝ - C++: `std::string datamunge::Splom::title_text() const`
- (⍙M ⍙E Z)←(2509 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2574 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39183,7 +40254,7 @@ dm⍙load
 ⍝ **Result:** integer: The width (960 by default).
 ⍝
 ⍝ - C++: `int datamunge::Splom::width() const`
- (⍙M ⍙E Z)←(2510 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2575 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39198,7 +40269,7 @@ dm⍙load
 ⍝ **Result:** integer: The height (960 by default).
 ⍝
 ⍝ - C++: `int datamunge::Splom::height() const`
- (⍙M ⍙E Z)←(2511 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2576 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39231,7 +40302,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If the panel has no complete rows to draw. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::Splom::panel(std::size_t row, std::size_t col) const`
- (⍙M ⍙E Z)←(2512 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2577 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39252,7 +40323,7 @@ dm⍙load
 ⍝ **Result:** character vector: The complete SVG text of the full grid, including the title band.
 ⍝
 ⍝ - C++: `std::string datamunge::Splom::to_svg() const`
- (⍙M ⍙E Z)←(2513 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2578 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39282,7 +40353,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: If the file cannot be written. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `void datamunge::Splom::save(const std::string & path) const`
- (⍙M ⍙E ⍙Z)←(2514 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2579 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39301,7 +40372,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: If the file cannot be opened for writing. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `void datamunge::Splom::save_svg(const std::string & path) const`
- (⍙M ⍙E ⍙Z)←(2515 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2580 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39330,14 +40401,14 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: If X11 is unavailable or the display cannot be opened. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `void datamunge::Splom::show(const std::string & title_hint = "") const`
- (⍙M ⍙E ⍙Z)←(2516 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2581 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←dm∆LM∆new B;⍙M;⍙E
 ⍝ SWIG-friendly facade for datamunge::stats::LM — R-`lm()`-style linear models fit from a DataFrame.
 ⍝
-⍝ **Members:** `dm∆LM∆formula_text`, `dm∆LM∆has_intercept`, `dm∆LM∆observations`, `dm∆LM∆rank`, `dm∆LM∆degrees_of_freedom`, `dm∆LM∆coefficients`, `dm∆LM∆coefficient_names`, `dm∆LM∆fitted_values`, `dm∆LM∆residuals`, `dm∆LM∆standard_errors`, `dm∆LM∆t_values`, `dm∆LM∆p_values`, `dm∆LM∆r_squared`, `dm∆LM∆adjusted_r_squared`, `dm∆LM∆sigma`, `dm∆LM∆f_statistic`, `dm∆LM∆f_p_value`, `dm∆LM∆confidence_interval_lower`, `dm∆LM∆confidence_interval_upper`, `dm∆LM∆leverage`, `dm∆LM∆standardized_residuals`, `dm∆LM∆studentized_residuals`, `dm∆LM∆cooks_distance`, `dm∆LM∆summary`, `dm∆LM∆print_summary`, `dm∆LM∆predict`, `dm∆LM∆predict_frame`, `dm∆LM∆anova`, `dm∆LM∆plot_residuals_vs_fitted`, `dm∆LM∆plot_normal_qq`, `dm∆LM∆plot_scale_location`, `dm∆LM∆plot_residuals_vs_leverage`, `dm∆LM∆save_diagnostic_plots`.
+⍝ **Members:** `dm∆LM∆formula_text`, `dm∆LM∆has_intercept`, `dm∆LM∆observations`, `dm∆LM∆rank`, `dm∆LM∆degrees_of_freedom`, `dm∆LM∆coefficients`, `dm∆LM∆coefficient_names`, `dm∆LM∆fitted_values`, `dm∆LM∆residuals`, `dm∆LM∆standard_errors`, `dm∆LM∆t_values`, `dm∆LM∆p_values`, `dm∆LM∆r_squared`, `dm∆LM∆adjusted_r_squared`, `dm∆LM∆sigma`, `dm∆LM∆f_statistic`, `dm∆LM∆f_p_value`, `dm∆LM∆confidence_interval_lower`, `dm∆LM∆confidence_interval_upper`, `dm∆LM∆leverage`, `dm∆LM∆standardized_residuals`, `dm∆LM∆studentized_residuals`, `dm∆LM∆cooks_distance`, `dm∆LM∆summary`, `dm∆LM∆print_summary`, `dm∆LM∆predict`, `dm∆LM∆predict_frame`, `dm∆LM∆anova`, `dm∆LM∆plot_residuals_vs_fitted`, `dm∆LM∆plot_normal_qq`, `dm∆LM∆plot_scale_location`, `dm∆LM∆plot_residuals_vs_leverage`, `dm∆LM∆plot_residuals`, `dm∆LM∆plot_diagnostics`, `dm∆LM∆save_diagnostic_plots`.
 ⍝
 ⍝ Handles are `('LM' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -39356,7 +40427,7 @@ dm⍙load
 ⍝ **Result:** LM handle
 ⍝
 ⍝ - C++: `datamunge::LM::LM(const DataFrame & data, const std::string & formula, const std::string & weights_column = "")`
- (⍙M ⍙E Z)←(¯2 1 2551) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2618) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39371,7 +40442,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::LM::formula_text() const`
- (⍙M ⍙E Z)←(2518 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2583 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39386,7 +40457,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::LM::has_intercept() const`
- (⍙M ⍙E Z)←(2519 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2584 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39401,7 +40472,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::LM::observations() const`
- (⍙M ⍙E Z)←(2520 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2585 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39416,7 +40487,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::LM::rank() const`
- (⍙M ⍙E Z)←(2521 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2586 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39431,7 +40502,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::LM::degrees_of_freedom() const`
- (⍙M ⍙E Z)←(2522 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2587 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39446,7 +40517,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LM::coefficients() const`
- (⍙M ⍙E Z)←(2523 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2588 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39461,7 +40532,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::LM::coefficient_names() const`
- (⍙M ⍙E Z)←(2524 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2589 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39476,7 +40547,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LM::fitted_values() const`
- (⍙M ⍙E Z)←(2525 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2590 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39491,7 +40562,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LM::residuals() const`
- (⍙M ⍙E Z)←(2526 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2591 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39506,7 +40577,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LM::standard_errors() const`
- (⍙M ⍙E Z)←(2527 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2592 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39521,7 +40592,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LM::t_values() const`
- (⍙M ⍙E Z)←(2528 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2593 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39536,7 +40607,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LM::p_values() const`
- (⍙M ⍙E Z)←(2529 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2594 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39551,7 +40622,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::LM::r_squared() const`
- (⍙M ⍙E Z)←(2530 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2595 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39566,7 +40637,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::LM::adjusted_r_squared() const`
- (⍙M ⍙E Z)←(2531 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2596 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39581,7 +40652,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::LM::sigma() const`
- (⍙M ⍙E Z)←(2532 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2597 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39596,7 +40667,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::LM::f_statistic() const`
- (⍙M ⍙E Z)←(2533 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2598 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39611,7 +40682,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::LM::f_p_value() const`
- (⍙M ⍙E Z)←(2534 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2599 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39631,7 +40702,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LM::confidence_interval_lower(double level = 0.94999999999999996) const`
- (⍙M ⍙E Z)←(2535 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2600 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39651,7 +40722,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LM::confidence_interval_upper(double level = 0.94999999999999996) const`
- (⍙M ⍙E Z)←(2536 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2601 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39666,7 +40737,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LM::leverage() const`
- (⍙M ⍙E Z)←(2537 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2602 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39681,7 +40752,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LM::standardized_residuals() const`
- (⍙M ⍙E Z)←(2538 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2603 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39696,7 +40767,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LM::studentized_residuals() const`
- (⍙M ⍙E Z)←(2539 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2604 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39711,7 +40782,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LM::cooks_distance() const`
- (⍙M ⍙E Z)←(2540 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2605 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39726,7 +40797,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::LM::summary() const`
- (⍙M ⍙E Z)←(2541 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2606 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39739,7 +40810,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::LM::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2542 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2607 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39757,7 +40828,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LM::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2543 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2608 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39780,7 +40851,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::LM::predict_frame(const DataFrame & newdata, const std::string & interval_kind = "none", double level = 0.94999999999999996) const`
- (⍙M ⍙E Z)←(2544 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2609 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39795,7 +40866,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::LM::anova() const`
- (⍙M ⍙E Z)←(2545 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2610 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39810,7 +40881,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::LM::plot_residuals_vs_fitted() const`
- (⍙M ⍙E Z)←(2546 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2611 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39825,7 +40896,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::LM::plot_normal_qq() const`
- (⍙M ⍙E Z)←(2547 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2612 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39840,7 +40911,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::LM::plot_scale_location() const`
- (⍙M ⍙E Z)←(2548 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2613 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39855,7 +40926,37 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::LM::plot_residuals_vs_leverage() const`
- (⍙M ⍙E Z)←(2549 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2614 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆LM∆plot_residuals H;⍙M;⍙E
+⍝ The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆LM∆plot_residuals obj
+⍝ ```
+⍝
+⍝ **Result:** RPlot handle: The plot.
+⍝
+⍝ - C++: `datamunge::graphics::RPlot datamunge::LM::plot_residuals() const`
+ (⍙M ⍙E Z)←(2615 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆LM∆plot_diagnostics H;⍙M;⍙E
+⍝ The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆LM∆plot_diagnostics obj
+⍝ ```
+⍝
+⍝ **Result:** RLayout handle: The layout of the standard figures.
+⍝
+⍝ - C++: `datamunge::graphics::RLayout datamunge::LM::plot_diagnostics() const`
+ (⍙M ⍙E Z)←(2616 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39871,7 +40972,7 @@ dm⍙load
 ⍝ - `path_prefix` character vector
 ⍝
 ⍝ - C++: `void datamunge::LM::save_diagnostic_plots(const std::string & path_prefix) const`
- (⍙M ⍙E ⍙Z)←(2550 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2617 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39905,7 +41006,7 @@ dm⍙load
 ⍝ **Result:** LMM handle
 ⍝
 ⍝ - C++: `datamunge::LMM::LMM(const DataFrame & data, const std::string & formula, bool reml = true, std::size_t de_population_size = 40, std::size_t de_max_generations = 300, double theta_bound = 5.0, std::size_t seed = 42)`
- (⍙M ⍙E Z)←(¯2 1 2580) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2647) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39920,7 +41021,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::LMM::formula_text() const`
- (⍙M ⍙E Z)←(2552 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2619 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39935,7 +41036,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::LMM::group_variable() const`
- (⍙M ⍙E Z)←(2553 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2620 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39950,7 +41051,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::LMM::has_random_intercept() const`
- (⍙M ⍙E Z)←(2554 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2621 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39965,7 +41066,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::LMM::random_effect_names() const`
- (⍙M ⍙E Z)←(2555 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2622 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39980,7 +41081,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::LMM::is_reml() const`
- (⍙M ⍙E Z)←(2556 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2623 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -39995,7 +41096,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::LMM::observations() const`
- (⍙M ⍙E Z)←(2557 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2624 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40010,7 +41111,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::LMM::num_groups() const`
- (⍙M ⍙E Z)←(2558 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2625 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40025,7 +41126,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::LMM::rank() const`
- (⍙M ⍙E Z)←(2559 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2626 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40040,7 +41141,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LMM::coefficients() const`
- (⍙M ⍙E Z)←(2560 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2627 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40055,7 +41156,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::LMM::coefficient_names() const`
- (⍙M ⍙E Z)←(2561 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2628 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40070,7 +41171,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LMM::standard_errors() const`
- (⍙M ⍙E Z)←(2562 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2629 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40085,7 +41186,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LMM::z_values() const`
- (⍙M ⍙E Z)←(2563 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2630 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40100,7 +41201,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LMM::p_values() const`
- (⍙M ⍙E Z)←(2564 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2631 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40115,7 +41216,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LMM::fitted_values() const`
- (⍙M ⍙E Z)←(2565 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2632 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40130,7 +41231,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LMM::residuals() const`
- (⍙M ⍙E Z)←(2566 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2633 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40145,7 +41246,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::LMM::residual_variance() const`
- (⍙M ⍙E Z)←(2567 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2634 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40160,7 +41261,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::LMM::residual_std_dev() const`
- (⍙M ⍙E Z)←(2568 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2635 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40175,7 +41276,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LMM::random_effect_std_devs() const`
- (⍙M ⍙E Z)←(2569 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2636 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40195,7 +41296,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::LMM::random_effect_correlation(std::size_t i, std::size_t j) const`
- (⍙M ⍙E Z)←(2570 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2637 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40210,7 +41311,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::LMM::group_labels() const`
- (⍙M ⍙E Z)←(2571 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2638 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40228,7 +41329,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LMM::random_effects_for_group(std::size_t group_index) const`
- (⍙M ⍙E Z)←(2572 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2639 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40243,7 +41344,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::LMM::log_likelihood() const`
- (⍙M ⍙E Z)←(2573 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2640 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40258,7 +41359,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::LMM::deviance() const`
- (⍙M ⍙E Z)←(2574 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2641 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40273,7 +41374,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::LMM::aic() const`
- (⍙M ⍙E Z)←(2575 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2642 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40288,7 +41389,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::LMM::bic() const`
- (⍙M ⍙E Z)←(2576 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2643 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40303,7 +41404,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::LMM::summary() const`
- (⍙M ⍙E Z)←(2577 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2644 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40316,7 +41417,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::LMM::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2578 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2645 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40334,7 +41435,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LMM::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2579 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2646 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40372,7 +41473,7 @@ dm⍙load
 ⍝ **Result:** GLMM handle
 ⍝
 ⍝ - C++: `datamunge::GLMM::GLMM(const DataFrame & data, const std::string & formula, const std::string & family = "binomial", std::size_t max_iterations = 20, double tol = 9.9999999999999995E-7, std::size_t de_population_size = 30, std::size_t de_max_generations = 150, double theta_bound = 5.0, std::size_t seed = 42)`
- (⍙M ⍙E Z)←(¯2 1 2606) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2673) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40387,7 +41488,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::GLMM::formula_text() const`
- (⍙M ⍙E Z)←(2581 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2648 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40402,7 +41503,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::GLMM::family() const`
- (⍙M ⍙E Z)←(2582 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2649 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40417,7 +41518,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::GLMM::group_variable() const`
- (⍙M ⍙E Z)←(2583 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2650 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40432,7 +41533,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::GLMM::has_random_intercept() const`
- (⍙M ⍙E Z)←(2584 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2651 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40447,7 +41548,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::GLMM::random_effect_names() const`
- (⍙M ⍙E Z)←(2585 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2652 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40462,7 +41563,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::GLMM::observations() const`
- (⍙M ⍙E Z)←(2586 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2653 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40477,7 +41578,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::GLMM::num_groups() const`
- (⍙M ⍙E Z)←(2587 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2654 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40492,7 +41593,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::GLMM::rank() const`
- (⍙M ⍙E Z)←(2588 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2655 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40507,7 +41608,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::GLMM::iterations() const`
- (⍙M ⍙E Z)←(2589 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2656 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40522,7 +41623,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLMM::coefficients() const`
- (⍙M ⍙E Z)←(2590 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2657 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40537,7 +41638,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::GLMM::coefficient_names() const`
- (⍙M ⍙E Z)←(2591 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2658 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40552,7 +41653,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLMM::standard_errors() const`
- (⍙M ⍙E Z)←(2592 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2659 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40567,7 +41668,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLMM::z_values() const`
- (⍙M ⍙E Z)←(2593 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2660 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40582,7 +41683,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLMM::p_values() const`
- (⍙M ⍙E Z)←(2594 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2661 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40597,7 +41698,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLMM::fitted_values() const`
- (⍙M ⍙E Z)←(2595 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2662 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40612,7 +41713,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLMM::random_effect_std_devs() const`
- (⍙M ⍙E Z)←(2596 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2663 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40632,7 +41733,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::GLMM::random_effect_correlation(std::size_t i, std::size_t j) const`
- (⍙M ⍙E Z)←(2597 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2664 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40647,7 +41748,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::GLMM::group_labels() const`
- (⍙M ⍙E Z)←(2598 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2665 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40665,7 +41766,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLMM::random_effects_for_group(std::size_t group_index) const`
- (⍙M ⍙E Z)←(2599 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2666 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40680,7 +41781,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::GLMM::deviance() const`
- (⍙M ⍙E Z)←(2600 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2667 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40695,7 +41796,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::GLMM::aic() const`
- (⍙M ⍙E Z)←(2601 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2668 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40710,7 +41811,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::GLMM::bic() const`
- (⍙M ⍙E Z)←(2602 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2669 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40725,7 +41826,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::GLMM::summary() const`
- (⍙M ⍙E Z)←(2603 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2670 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40738,7 +41839,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::GLMM::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2604 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2671 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40756,7 +41857,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLMM::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2605 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2672 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40796,7 +41897,7 @@ dm⍙load
 ⍝ **Result:** INLAMixedModel handle
 ⍝
 ⍝ - C++: `datamunge::INLAMixedModel::INLAMixedModel(const DataFrame & data, const std::string & formula, const std::string & family = "gaussian", const std::string & strategy = "grid", double fixed_effect_prior_sd = 1000.0, std::size_t grid_points_per_dim = 7, double grid_span = 4.0, std::size_t mode_population_size = 40, std::size_t mode_max_generations = 200, std::size_t seed = 42)`
- (⍙M ⍙E Z)←(¯2 1 2625) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2692) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40811,7 +41912,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::INLAMixedModel::formula_text() const`
- (⍙M ⍙E Z)←(2607 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2674 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40826,7 +41927,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::INLAMixedModel::family() const`
- (⍙M ⍙E Z)←(2608 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2675 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40841,7 +41942,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::INLAMixedModel::group_variable() const`
- (⍙M ⍙E Z)←(2609 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2676 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40856,7 +41957,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::INLAMixedModel::random_effect_names() const`
- (⍙M ⍙E Z)←(2610 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2677 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40871,7 +41972,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::INLAMixedModel::observations() const`
- (⍙M ⍙E Z)←(2611 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2678 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40886,7 +41987,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::INLAMixedModel::num_groups() const`
- (⍙M ⍙E Z)←(2612 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2679 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40901,7 +42002,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::INLAMixedModel::fixed_effects_mean() const`
- (⍙M ⍙E Z)←(2613 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2680 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40916,7 +42017,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::INLAMixedModel::fixed_effects_sd() const`
- (⍙M ⍙E Z)←(2614 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2681 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40931,7 +42032,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::INLAMixedModel::coefficient_names() const`
- (⍙M ⍙E Z)←(2615 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2682 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40946,7 +42047,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::INLAMixedModel::random_effect_std_devs() const`
- (⍙M ⍙E Z)←(2616 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2683 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40961,7 +42062,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::INLAMixedModel::residual_std_dev() const`
- (⍙M ⍙E Z)←(2617 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2684 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40976,7 +42077,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::INLAMixedModel::group_labels() const`
- (⍙M ⍙E Z)←(2618 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2685 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -40994,7 +42095,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::INLAMixedModel::random_effects_mean_for_group(std::size_t group_index) const`
- (⍙M ⍙E Z)←(2619 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2686 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41012,7 +42113,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::INLAMixedModel::random_effects_sd_for_group(std::size_t group_index) const`
- (⍙M ⍙E Z)←(2620 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2687 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41027,7 +42128,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::INLAMixedModel::log_marginal_likelihood() const`
- (⍙M ⍙E Z)←(2621 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2688 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41042,7 +42143,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::INLAMixedModel::summary() const`
- (⍙M ⍙E Z)←(2622 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2689 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41055,7 +42156,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::INLAMixedModel::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2623 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2690 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41073,7 +42174,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::INLAMixedModel::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2624 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2691 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41099,7 +42200,7 @@ dm⍙load
 ⍝ **Result:** LDA handle
 ⍝
 ⍝ - C++: `datamunge::LDA::LDA(const DataFrame & data, const std::string & formula, const std::vector<double> & priors = {})`
- (⍙M ⍙E Z)←(¯2 1 2644) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2711) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41114,7 +42215,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::LDA::classes() const`
- (⍙M ⍙E Z)←(2626 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2693 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41129,7 +42230,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::LDA::predictor_names() const`
- (⍙M ⍙E Z)←(2627 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2694 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41144,7 +42245,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::LDA::observations() const`
- (⍙M ⍙E Z)←(2628 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2695 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41159,7 +42260,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::LDA::num_discriminants() const`
- (⍙M ⍙E Z)←(2629 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2696 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41174,7 +42275,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LDA::priors() const`
- (⍙M ⍙E Z)←(2630 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2697 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41189,7 +42290,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::LDA::group_means() const`
- (⍙M ⍙E Z)←(2631 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2698 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41204,7 +42305,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::LDA::scaling() const`
- (⍙M ⍙E Z)←(2632 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2699 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41219,7 +42320,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LDA::proportion_of_trace() const`
- (⍙M ⍙E Z)←(2633 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2700 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41234,7 +42335,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::LDA::training_accuracy() const`
- (⍙M ⍙E Z)←(2634 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2701 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41249,7 +42350,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::LDA::confusion_matrix() const`
- (⍙M ⍙E Z)←(2635 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2702 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41264,7 +42365,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::LDA::summary() const`
- (⍙M ⍙E Z)←(2636 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2703 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41277,7 +42378,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::LDA::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2637 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2704 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41297,7 +42398,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::LDA::to_md(int digits = 4) const`
- (⍙M ⍙E Z)←(2638 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2705 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41315,7 +42416,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::LDA::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2639 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2706 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41333,7 +42434,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::LDA::predict_frame(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2640 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2707 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41353,7 +42454,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::LDA::plot_discriminants(bool decision_regions = true) const`
- (⍙M ⍙E Z)←(2641 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2708 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41369,7 +42470,7 @@ dm⍙load
 ⍝ - `path` character vector
 ⍝
 ⍝ - C++: `void datamunge::LDA::save_discriminant_plot(const std::string & path) const`
- (⍙M ⍙E ⍙Z)←(2642 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(2709 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41384,7 +42485,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::LDA::plot_decision_regions() const`
- (⍙M ⍙E Z)←(2643 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2710 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41420,7 +42521,7 @@ dm⍙load
 ⍝ **Result:** SVM handle
 ⍝
 ⍝ - C++: `datamunge::SVM::SVM(const DataFrame & data, const std::string & formula, const std::string & kernel = "radial", double cost = 1.0, double gamma = -1.0, double coef0 = 0.0, int degree = 3, bool scale = true)`
- (⍙M ⍙E Z)←(¯2 1 2655) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2722) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41435,7 +42536,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::SVM::classes() const`
- (⍙M ⍙E Z)←(2645 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2712 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41450,7 +42551,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::SVM::predictor_names() const`
- (⍙M ⍙E Z)←(2646 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2713 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41465,7 +42566,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::SVM::observations() const`
- (⍙M ⍙E Z)←(2647 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2714 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41480,7 +42581,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::SVM::num_support_vectors() const`
- (⍙M ⍙E Z)←(2648 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2715 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41495,7 +42596,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::SVM::training_accuracy() const`
- (⍙M ⍙E Z)←(2649 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2716 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41510,7 +42611,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::SVM::confusion_matrix() const`
- (⍙M ⍙E Z)←(2650 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2717 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41525,7 +42626,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::SVM::summary() const`
- (⍙M ⍙E Z)←(2651 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2718 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41538,7 +42639,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::SVM::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2652 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2719 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41556,7 +42657,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::SVM::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2653 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2720 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41574,14 +42675,14 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::SVM::predict_frame(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2654 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2721 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←dm∆DecisionTreeClassifier∆new B;⍙M;⍙E
 ⍝ SWIG-friendly facade for datamunge::stats::DecisionTreeClassifier — a CART-style classification tree.
 ⍝
-⍝ **Members:** `dm∆DecisionTreeClassifier∆classes`, `dm∆DecisionTreeClassifier∆predictor_names`, `dm∆DecisionTreeClassifier∆observations`, `dm∆DecisionTreeClassifier∆node_count`, `dm∆DecisionTreeClassifier∆leaf_count`, `dm∆DecisionTreeClassifier∆depth`, `dm∆DecisionTreeClassifier∆feature_importance`, `dm∆DecisionTreeClassifier∆training_accuracy`, `dm∆DecisionTreeClassifier∆confusion_matrix`, `dm∆DecisionTreeClassifier∆summary`, `dm∆DecisionTreeClassifier∆print_summary`, `dm∆DecisionTreeClassifier∆predict`, `dm∆DecisionTreeClassifier∆predict_frame`, `dm∆DecisionTreeClassifier∆plot_classification`, `dm∆DecisionTreeClassifier∆plot_decision_regions`.
+⍝ **Members:** `dm∆DecisionTreeClassifier∆classes`, `dm∆DecisionTreeClassifier∆predictor_names`, `dm∆DecisionTreeClassifier∆observations`, `dm∆DecisionTreeClassifier∆node_count`, `dm∆DecisionTreeClassifier∆leaf_count`, `dm∆DecisionTreeClassifier∆depth`, `dm∆DecisionTreeClassifier∆feature_importance`, `dm∆DecisionTreeClassifier∆training_accuracy`, `dm∆DecisionTreeClassifier∆confusion_matrix`, `dm∆DecisionTreeClassifier∆summary`, `dm∆DecisionTreeClassifier∆print_summary`, `dm∆DecisionTreeClassifier∆predict`, `dm∆DecisionTreeClassifier∆predict_frame`, `dm∆DecisionTreeClassifier∆plot_classification`, `dm∆DecisionTreeClassifier∆plot_decision_regions`, `dm∆DecisionTreeClassifier∆plot_diagnostics`, `dm∆DecisionTreeClassifier∆plot_importance`.
 ⍝
 ⍝ Handles are `('DecisionTreeClassifier' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -41606,7 +42707,7 @@ dm⍙load
 ⍝ **Result:** DecisionTreeClassifier handle
 ⍝
 ⍝ - C++: `datamunge::DecisionTreeClassifier::DecisionTreeClassifier(const DataFrame & data, const std::string & formula, std::size_t max_depth = 5, std::size_t min_samples_split = 2, std::size_t min_samples_leaf = 1, const std::string & criterion = "gini")`
- (⍙M ⍙E Z)←(¯2 1 2671) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2740) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41621,7 +42722,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::DecisionTreeClassifier::classes() const`
- (⍙M ⍙E Z)←(2656 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2723 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41636,7 +42737,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::DecisionTreeClassifier::predictor_names() const`
- (⍙M ⍙E Z)←(2657 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2724 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41651,7 +42752,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::DecisionTreeClassifier::observations() const`
- (⍙M ⍙E Z)←(2658 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2725 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41666,7 +42767,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::DecisionTreeClassifier::node_count() const`
- (⍙M ⍙E Z)←(2659 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2726 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41681,7 +42782,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::DecisionTreeClassifier::leaf_count() const`
- (⍙M ⍙E Z)←(2660 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2727 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41696,7 +42797,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::DecisionTreeClassifier::depth() const`
- (⍙M ⍙E Z)←(2661 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2728 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41711,7 +42812,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::DecisionTreeClassifier::feature_importance() const`
- (⍙M ⍙E Z)←(2662 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2729 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41726,7 +42827,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::DecisionTreeClassifier::training_accuracy() const`
- (⍙M ⍙E Z)←(2663 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2730 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41741,7 +42842,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DecisionTreeClassifier::confusion_matrix() const`
- (⍙M ⍙E Z)←(2664 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2731 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41756,7 +42857,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::DecisionTreeClassifier::summary() const`
- (⍙M ⍙E Z)←(2665 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2732 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41769,7 +42870,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::DecisionTreeClassifier::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2666 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2733 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41787,7 +42888,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::DecisionTreeClassifier::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2667 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2734 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41805,7 +42906,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DecisionTreeClassifier::predict_frame(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2668 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2735 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41826,7 +42927,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::DecisionTreeClassifier::plot_classification(const DataFrame & data, const std::string & x_feature, const std::string & y_feature) const`
- (⍙M ⍙E Z)←(2669 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2736 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41848,14 +42949,49 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::DecisionTreeClassifier::plot_decision_regions(const std::string & x_feature, const std::string & y_feature, std::size_t grid_resolution = 60) const`
- (⍙M ⍙E Z)←(2670 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2737 1 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆DecisionTreeClassifier∆plot_diagnostics H;⍙M;⍙E
+⍝ The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆DecisionTreeClassifier∆plot_diagnostics obj
+⍝ ```
+⍝
+⍝ **Result:** RLayout handle: The layout.
+⍝
+⍝ - C++: `datamunge::graphics::RLayout datamunge::DecisionTreeClassifier::plot_diagnostics() const`
+ (⍙M ⍙E Z)←(2738 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←H dm∆DecisionTreeClassifier∆plot_importance B;⍙M;⍙E
+⍝ Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←obj dm∆DecisionTreeClassifier∆plot_importance ⍬
+⍝ Z←obj dm∆DecisionTreeClassifier∆plot_importance top
+⍝ ```
+⍝ The right argument is the vector of arguments (one argument may be given alone; ⍬ for none).
+⍝
+⍝ **Arguments:**
+⍝ - `top` integer, default 0: Draw only the `top` most important predictors; 0 draws all.
+⍝
+⍝ **Result:** RPlot handle: The plot.
+⍝
+⍝ - C++: `datamunge::graphics::RPlot datamunge::DecisionTreeClassifier::plot_importance(std::size_t top = 0) const`
+ (⍙M ⍙E Z)←(2739 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←dm∆DecisionTreeRegressor∆new B;⍙M;⍙E
 ⍝ SWIG-friendly facade for datamunge::stats::DecisionTreeRegressor — a CART-style regression tree.
 ⍝
-⍝ **Members:** `dm∆DecisionTreeRegressor∆predictor_names`, `dm∆DecisionTreeRegressor∆observations`, `dm∆DecisionTreeRegressor∆node_count`, `dm∆DecisionTreeRegressor∆leaf_count`, `dm∆DecisionTreeRegressor∆depth`, `dm∆DecisionTreeRegressor∆feature_importance`, `dm∆DecisionTreeRegressor∆fitted_values`, `dm∆DecisionTreeRegressor∆r_squared`, `dm∆DecisionTreeRegressor∆rmse`, `dm∆DecisionTreeRegressor∆summary`, `dm∆DecisionTreeRegressor∆print_summary`, `dm∆DecisionTreeRegressor∆predict`, `dm∆DecisionTreeRegressor∆plot_predicted_vs_actual`, `dm∆DecisionTreeRegressor∆plot_residuals_vs_fitted`.
+⍝ **Members:** `dm∆DecisionTreeRegressor∆predictor_names`, `dm∆DecisionTreeRegressor∆observations`, `dm∆DecisionTreeRegressor∆node_count`, `dm∆DecisionTreeRegressor∆leaf_count`, `dm∆DecisionTreeRegressor∆depth`, `dm∆DecisionTreeRegressor∆feature_importance`, `dm∆DecisionTreeRegressor∆fitted_values`, `dm∆DecisionTreeRegressor∆r_squared`, `dm∆DecisionTreeRegressor∆rmse`, `dm∆DecisionTreeRegressor∆summary`, `dm∆DecisionTreeRegressor∆print_summary`, `dm∆DecisionTreeRegressor∆predict`, `dm∆DecisionTreeRegressor∆plot_predicted_vs_actual`, `dm∆DecisionTreeRegressor∆plot_residuals_vs_fitted`, `dm∆DecisionTreeRegressor∆plot_residuals`, `dm∆DecisionTreeRegressor∆plot_diagnostics`, `dm∆DecisionTreeRegressor∆plot_importance`.
 ⍝
 ⍝ Handles are `('DecisionTreeRegressor' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -41878,7 +43014,7 @@ dm⍙load
 ⍝ **Result:** DecisionTreeRegressor handle
 ⍝
 ⍝ - C++: `datamunge::DecisionTreeRegressor::DecisionTreeRegressor(const DataFrame & data, const std::string & formula, std::size_t max_depth = 5, std::size_t min_samples_split = 2, std::size_t min_samples_leaf = 1)`
- (⍙M ⍙E Z)←(¯2 1 2686) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2758) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41893,7 +43029,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::DecisionTreeRegressor::predictor_names() const`
- (⍙M ⍙E Z)←(2672 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2741 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41908,7 +43044,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::DecisionTreeRegressor::observations() const`
- (⍙M ⍙E Z)←(2673 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2742 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41923,7 +43059,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::DecisionTreeRegressor::node_count() const`
- (⍙M ⍙E Z)←(2674 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2743 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41938,7 +43074,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::DecisionTreeRegressor::leaf_count() const`
- (⍙M ⍙E Z)←(2675 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2744 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41953,7 +43089,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::DecisionTreeRegressor::depth() const`
- (⍙M ⍙E Z)←(2676 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2745 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41968,7 +43104,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::DecisionTreeRegressor::feature_importance() const`
- (⍙M ⍙E Z)←(2677 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2746 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41983,7 +43119,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::DecisionTreeRegressor::fitted_values() const`
- (⍙M ⍙E Z)←(2678 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2747 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -41998,7 +43134,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::DecisionTreeRegressor::r_squared() const`
- (⍙M ⍙E Z)←(2679 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2748 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42013,7 +43149,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::DecisionTreeRegressor::rmse() const`
- (⍙M ⍙E Z)←(2680 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2749 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42028,7 +43164,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::DecisionTreeRegressor::summary() const`
- (⍙M ⍙E Z)←(2681 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2750 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42041,7 +43177,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::DecisionTreeRegressor::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2682 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2751 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42059,7 +43195,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::DecisionTreeRegressor::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2683 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2752 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42074,7 +43210,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::DecisionTreeRegressor::plot_predicted_vs_actual() const`
- (⍙M ⍙E Z)←(2684 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2753 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42089,14 +43225,64 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::DecisionTreeRegressor::plot_residuals_vs_fitted() const`
- (⍙M ⍙E Z)←(2685 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2754 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆DecisionTreeRegressor∆plot_residuals H;⍙M;⍙E
+⍝ The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆DecisionTreeRegressor∆plot_residuals obj
+⍝ ```
+⍝
+⍝ **Result:** RPlot handle: The plot.
+⍝
+⍝ - C++: `datamunge::graphics::RPlot datamunge::DecisionTreeRegressor::plot_residuals() const`
+ (⍙M ⍙E Z)←(2755 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆DecisionTreeRegressor∆plot_diagnostics H;⍙M;⍙E
+⍝ The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆DecisionTreeRegressor∆plot_diagnostics obj
+⍝ ```
+⍝
+⍝ **Result:** RLayout handle: The layout of the standard figures.
+⍝
+⍝ - C++: `datamunge::graphics::RLayout datamunge::DecisionTreeRegressor::plot_diagnostics() const`
+ (⍙M ⍙E Z)←(2756 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←H dm∆DecisionTreeRegressor∆plot_importance B;⍙M;⍙E
+⍝ Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←obj dm∆DecisionTreeRegressor∆plot_importance ⍬
+⍝ Z←obj dm∆DecisionTreeRegressor∆plot_importance top
+⍝ ```
+⍝ The right argument is the vector of arguments (one argument may be given alone; ⍬ for none).
+⍝
+⍝ **Arguments:**
+⍝ - `top` integer, default 0: Draw only the `top` most important predictors; 0 draws all.
+⍝
+⍝ **Result:** RPlot handle: The plot.
+⍝
+⍝ - C++: `datamunge::graphics::RPlot datamunge::DecisionTreeRegressor::plot_importance(std::size_t top = 0) const`
+ (⍙M ⍙E Z)←(2757 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←dm∆RandomForestClassifier∆new B;⍙M;⍙E
 ⍝ SWIG-friendly facade for datamunge::stats::RandomForestClassifier — a bagged ensemble of CART trees, each fit on a bootstrap sample with a random subset of predictors considered at every split.
 ⍝
-⍝ **Members:** `dm∆RandomForestClassifier∆classes`, `dm∆RandomForestClassifier∆predictor_names`, `dm∆RandomForestClassifier∆observations`, `dm∆RandomForestClassifier∆n_trees`, `dm∆RandomForestClassifier∆max_features_used`, `dm∆RandomForestClassifier∆feature_importance`, `dm∆RandomForestClassifier∆training_accuracy`, `dm∆RandomForestClassifier∆oob_accuracy`, `dm∆RandomForestClassifier∆confusion_matrix`, `dm∆RandomForestClassifier∆summary`, `dm∆RandomForestClassifier∆print_summary`, `dm∆RandomForestClassifier∆predict`, `dm∆RandomForestClassifier∆predict_frame`, `dm∆RandomForestClassifier∆plot_classification`, `dm∆RandomForestClassifier∆plot_decision_regions`.
+⍝ **Members:** `dm∆RandomForestClassifier∆classes`, `dm∆RandomForestClassifier∆predictor_names`, `dm∆RandomForestClassifier∆observations`, `dm∆RandomForestClassifier∆n_trees`, `dm∆RandomForestClassifier∆max_features_used`, `dm∆RandomForestClassifier∆feature_importance`, `dm∆RandomForestClassifier∆training_accuracy`, `dm∆RandomForestClassifier∆oob_accuracy`, `dm∆RandomForestClassifier∆confusion_matrix`, `dm∆RandomForestClassifier∆summary`, `dm∆RandomForestClassifier∆print_summary`, `dm∆RandomForestClassifier∆predict`, `dm∆RandomForestClassifier∆predict_frame`, `dm∆RandomForestClassifier∆plot_classification`, `dm∆RandomForestClassifier∆plot_decision_regions`, `dm∆RandomForestClassifier∆plot_diagnostics`, `dm∆RandomForestClassifier∆plot_importance`.
 ⍝
 ⍝ Handles are `('RandomForestClassifier' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -42131,7 +43317,7 @@ dm⍙load
 ⍝ **Result:** RandomForestClassifier handle
 ⍝
 ⍝ - C++: `datamunge::RandomForestClassifier::RandomForestClassifier(const DataFrame & data, const std::string & formula, std::size_t n_trees = 100, std::size_t max_depth = 10, std::size_t min_samples_split = 2, std::size_t min_samples_leaf = 1, std::size_t max_features = 0, const std::string & criterion = "gini", bool bootstrap = true, double sample_fraction = 1.0, std::uint64_t seed = 42)`
- (⍙M ⍙E Z)←(¯2 1 2702) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2776) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42146,7 +43332,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::RandomForestClassifier::classes() const`
- (⍙M ⍙E Z)←(2687 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2759 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42161,7 +43347,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::RandomForestClassifier::predictor_names() const`
- (⍙M ⍙E Z)←(2688 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2760 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42176,7 +43362,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::RandomForestClassifier::observations() const`
- (⍙M ⍙E Z)←(2689 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2761 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42191,7 +43377,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::RandomForestClassifier::n_trees() const`
- (⍙M ⍙E Z)←(2690 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2762 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42206,7 +43392,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::RandomForestClassifier::max_features_used() const`
- (⍙M ⍙E Z)←(2691 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2763 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42221,7 +43407,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::RandomForestClassifier::feature_importance() const`
- (⍙M ⍙E Z)←(2692 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2764 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42236,7 +43422,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::RandomForestClassifier::training_accuracy() const`
- (⍙M ⍙E Z)←(2693 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2765 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42251,7 +43437,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::RandomForestClassifier::oob_accuracy() const`
- (⍙M ⍙E Z)←(2694 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2766 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42266,7 +43452,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::RandomForestClassifier::confusion_matrix() const`
- (⍙M ⍙E Z)←(2695 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2767 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42281,7 +43467,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::RandomForestClassifier::summary() const`
- (⍙M ⍙E Z)←(2696 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2768 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42294,7 +43480,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::RandomForestClassifier::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2697 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2769 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42312,7 +43498,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::RandomForestClassifier::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2698 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2770 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42330,7 +43516,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::RandomForestClassifier::predict_frame(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2699 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2771 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42351,7 +43537,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::RandomForestClassifier::plot_classification(const DataFrame & data, const std::string & x_feature, const std::string & y_feature) const`
- (⍙M ⍙E Z)←(2700 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2772 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42373,14 +43559,49 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::RandomForestClassifier::plot_decision_regions(const std::string & x_feature, const std::string & y_feature, std::size_t grid_resolution = 60) const`
- (⍙M ⍙E Z)←(2701 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2773 1 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆RandomForestClassifier∆plot_diagnostics H;⍙M;⍙E
+⍝ The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆RandomForestClassifier∆plot_diagnostics obj
+⍝ ```
+⍝
+⍝ **Result:** RLayout handle: The layout.
+⍝
+⍝ - C++: `datamunge::graphics::RLayout datamunge::RandomForestClassifier::plot_diagnostics() const`
+ (⍙M ⍙E Z)←(2774 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←H dm∆RandomForestClassifier∆plot_importance B;⍙M;⍙E
+⍝ Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←obj dm∆RandomForestClassifier∆plot_importance ⍬
+⍝ Z←obj dm∆RandomForestClassifier∆plot_importance top
+⍝ ```
+⍝ The right argument is the vector of arguments (one argument may be given alone; ⍬ for none).
+⍝
+⍝ **Arguments:**
+⍝ - `top` integer, default 0: Draw only the `top` most important predictors; 0 draws all.
+⍝
+⍝ **Result:** RPlot handle: The plot.
+⍝
+⍝ - C++: `datamunge::graphics::RPlot datamunge::RandomForestClassifier::plot_importance(std::size_t top = 0) const`
+ (⍙M ⍙E Z)←(2775 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←dm∆RandomForestRegressor∆new B;⍙M;⍙E
 ⍝ SWIG-friendly facade for datamunge::stats::RandomForestRegressor — a bagged ensemble of CART regression trees, each fit on a bootstrap sample with a random subset of predictors considered at every split.
 ⍝
-⍝ **Members:** `dm∆RandomForestRegressor∆predictor_names`, `dm∆RandomForestRegressor∆observations`, `dm∆RandomForestRegressor∆n_trees`, `dm∆RandomForestRegressor∆max_features_used`, `dm∆RandomForestRegressor∆feature_importance`, `dm∆RandomForestRegressor∆fitted_values`, `dm∆RandomForestRegressor∆r_squared`, `dm∆RandomForestRegressor∆rmse`, `dm∆RandomForestRegressor∆oob_r_squared`, `dm∆RandomForestRegressor∆oob_rmse`, `dm∆RandomForestRegressor∆summary`, `dm∆RandomForestRegressor∆print_summary`, `dm∆RandomForestRegressor∆predict`, `dm∆RandomForestRegressor∆plot_predicted_vs_actual`, `dm∆RandomForestRegressor∆plot_residuals_vs_fitted`.
+⍝ **Members:** `dm∆RandomForestRegressor∆predictor_names`, `dm∆RandomForestRegressor∆observations`, `dm∆RandomForestRegressor∆n_trees`, `dm∆RandomForestRegressor∆max_features_used`, `dm∆RandomForestRegressor∆feature_importance`, `dm∆RandomForestRegressor∆fitted_values`, `dm∆RandomForestRegressor∆r_squared`, `dm∆RandomForestRegressor∆rmse`, `dm∆RandomForestRegressor∆oob_r_squared`, `dm∆RandomForestRegressor∆oob_rmse`, `dm∆RandomForestRegressor∆summary`, `dm∆RandomForestRegressor∆print_summary`, `dm∆RandomForestRegressor∆predict`, `dm∆RandomForestRegressor∆plot_predicted_vs_actual`, `dm∆RandomForestRegressor∆plot_residuals_vs_fitted`, `dm∆RandomForestRegressor∆plot_residuals`, `dm∆RandomForestRegressor∆plot_diagnostics`, `dm∆RandomForestRegressor∆plot_importance`.
 ⍝
 ⍝ Handles are `('RandomForestRegressor' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -42413,7 +43634,7 @@ dm⍙load
 ⍝ **Result:** RandomForestRegressor handle
 ⍝
 ⍝ - C++: `datamunge::RandomForestRegressor::RandomForestRegressor(const DataFrame & data, const std::string & formula, std::size_t n_trees = 100, std::size_t max_depth = 10, std::size_t min_samples_split = 2, std::size_t min_samples_leaf = 1, std::size_t max_features = 0, bool bootstrap = true, double sample_fraction = 1.0, std::uint64_t seed = 42)`
- (⍙M ⍙E Z)←(¯2 1 2718) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2795) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42428,7 +43649,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::RandomForestRegressor::predictor_names() const`
- (⍙M ⍙E Z)←(2703 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2777 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42443,7 +43664,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::RandomForestRegressor::observations() const`
- (⍙M ⍙E Z)←(2704 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2778 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42458,7 +43679,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::RandomForestRegressor::n_trees() const`
- (⍙M ⍙E Z)←(2705 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2779 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42473,7 +43694,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::RandomForestRegressor::max_features_used() const`
- (⍙M ⍙E Z)←(2706 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2780 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42488,7 +43709,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::RandomForestRegressor::feature_importance() const`
- (⍙M ⍙E Z)←(2707 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2781 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42503,7 +43724,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::RandomForestRegressor::fitted_values() const`
- (⍙M ⍙E Z)←(2708 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2782 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42518,7 +43739,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::RandomForestRegressor::r_squared() const`
- (⍙M ⍙E Z)←(2709 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2783 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42533,7 +43754,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::RandomForestRegressor::rmse() const`
- (⍙M ⍙E Z)←(2710 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2784 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42548,7 +43769,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::RandomForestRegressor::oob_r_squared() const`
- (⍙M ⍙E Z)←(2711 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2785 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42563,7 +43784,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::RandomForestRegressor::oob_rmse() const`
- (⍙M ⍙E Z)←(2712 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2786 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42578,7 +43799,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::RandomForestRegressor::summary() const`
- (⍙M ⍙E Z)←(2713 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2787 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42591,7 +43812,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::RandomForestRegressor::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2714 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2788 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42609,7 +43830,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::RandomForestRegressor::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2715 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2789 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42624,7 +43845,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::RandomForestRegressor::plot_predicted_vs_actual() const`
- (⍙M ⍙E Z)←(2716 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2790 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42639,14 +43860,64 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::RandomForestRegressor::plot_residuals_vs_fitted() const`
- (⍙M ⍙E Z)←(2717 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2791 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆RandomForestRegressor∆plot_residuals H;⍙M;⍙E
+⍝ The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆RandomForestRegressor∆plot_residuals obj
+⍝ ```
+⍝
+⍝ **Result:** RPlot handle: The plot.
+⍝
+⍝ - C++: `datamunge::graphics::RPlot datamunge::RandomForestRegressor::plot_residuals() const`
+ (⍙M ⍙E Z)←(2792 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆RandomForestRegressor∆plot_diagnostics H;⍙M;⍙E
+⍝ The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆RandomForestRegressor∆plot_diagnostics obj
+⍝ ```
+⍝
+⍝ **Result:** RLayout handle: The layout of the standard figures.
+⍝
+⍝ - C++: `datamunge::graphics::RLayout datamunge::RandomForestRegressor::plot_diagnostics() const`
+ (⍙M ⍙E Z)←(2793 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←H dm∆RandomForestRegressor∆plot_importance B;⍙M;⍙E
+⍝ Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←obj dm∆RandomForestRegressor∆plot_importance ⍬
+⍝ Z←obj dm∆RandomForestRegressor∆plot_importance top
+⍝ ```
+⍝ The right argument is the vector of arguments (one argument may be given alone; ⍬ for none).
+⍝
+⍝ **Arguments:**
+⍝ - `top` integer, default 0: Draw only the `top` most important predictors; 0 draws all.
+⍝
+⍝ **Result:** RPlot handle: The plot.
+⍝
+⍝ - C++: `datamunge::graphics::RPlot datamunge::RandomForestRegressor::plot_importance(std::size_t top = 0) const`
+ (⍙M ⍙E Z)←(2794 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←dm∆ElasticNet∆new B;⍙M;⍙E
 ⍝ SWIG-friendly facade for datamunge::stats::ElasticNet — regularized linear regression fit by coordinate descent (alpha=0 is ridge, alpha=1 is lasso); see also the Ridge and Lasso convenience facades below.
 ⍝
-⍝ **Members:** `dm∆ElasticNet∆formula_text`, `dm∆ElasticNet∆has_intercept`, `dm∆ElasticNet∆predictor_names`, `dm∆ElasticNet∆observations`, `dm∆ElasticNet∆alpha`, `dm∆ElasticNet∆lambda`, `dm∆ElasticNet∆lambda_was_selected`, `dm∆ElasticNet∆lambda_path`, `dm∆ElasticNet∆cv_mean_squared_error`, `dm∆ElasticNet∆coefficients`, `dm∆ElasticNet∆intercept`, `dm∆ElasticNet∆non_zero_coefficients`, `dm∆ElasticNet∆fitted_values`, `dm∆ElasticNet∆residuals`, `dm∆ElasticNet∆r_squared`, `dm∆ElasticNet∆rmse`, `dm∆ElasticNet∆summary`, `dm∆ElasticNet∆print_summary`, `dm∆ElasticNet∆predict`, `dm∆ElasticNet∆plot_coefficient_path`, `dm∆ElasticNet∆plot_cv_curve`, `dm∆ElasticNet∆plot_predicted_vs_actual`, `dm∆ElasticNet∆plot_residuals_vs_fitted`.
+⍝ **Members:** `dm∆ElasticNet∆formula_text`, `dm∆ElasticNet∆has_intercept`, `dm∆ElasticNet∆predictor_names`, `dm∆ElasticNet∆observations`, `dm∆ElasticNet∆alpha`, `dm∆ElasticNet∆lambda`, `dm∆ElasticNet∆lambda_was_selected`, `dm∆ElasticNet∆lambda_path`, `dm∆ElasticNet∆cv_mean_squared_error`, `dm∆ElasticNet∆coefficients`, `dm∆ElasticNet∆intercept`, `dm∆ElasticNet∆non_zero_coefficients`, `dm∆ElasticNet∆fitted_values`, `dm∆ElasticNet∆residuals`, `dm∆ElasticNet∆r_squared`, `dm∆ElasticNet∆rmse`, `dm∆ElasticNet∆summary`, `dm∆ElasticNet∆print_summary`, `dm∆ElasticNet∆predict`, `dm∆ElasticNet∆plot_coefficient_path`, `dm∆ElasticNet∆plot_cv_curve`, `dm∆ElasticNet∆plot_predicted_vs_actual`, `dm∆ElasticNet∆plot_residuals_vs_fitted`, `dm∆ElasticNet∆plot_residuals`, `dm∆ElasticNet∆plot_diagnostics`.
 ⍝
 ⍝ Handles are `('ElasticNet' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -42675,7 +43946,7 @@ dm⍙load
 ⍝ **Result:** ElasticNet handle
 ⍝
 ⍝ - C++: `datamunge::ElasticNet::ElasticNet(const DataFrame & data, const std::string & formula, double alpha = 0.5, double lambda = -1.0, std::size_t n_lambda = 100, std::size_t cv_folds = 5, bool standardize = true, std::uint64_t seed = 42)`
- (⍙M ⍙E Z)←(¯2 1 2742) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2821) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42690,7 +43961,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::ElasticNet::formula_text() const`
- (⍙M ⍙E Z)←(2719 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2796 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42705,7 +43976,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::ElasticNet::has_intercept() const`
- (⍙M ⍙E Z)←(2720 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2797 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42720,7 +43991,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::ElasticNet::predictor_names() const`
- (⍙M ⍙E Z)←(2721 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2798 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42735,7 +44006,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ElasticNet::observations() const`
- (⍙M ⍙E Z)←(2722 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2799 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42750,7 +44021,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::ElasticNet::alpha() const`
- (⍙M ⍙E Z)←(2723 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2800 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42765,7 +44036,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::ElasticNet::lambda() const`
- (⍙M ⍙E Z)←(2724 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2801 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42780,7 +44051,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::ElasticNet::lambda_was_selected() const`
- (⍙M ⍙E Z)←(2725 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2802 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42795,7 +44066,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ElasticNet::lambda_path() const`
- (⍙M ⍙E Z)←(2726 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2803 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42810,7 +44081,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ElasticNet::cv_mean_squared_error() const`
- (⍙M ⍙E Z)←(2727 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2804 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42825,7 +44096,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ElasticNet::coefficients() const`
- (⍙M ⍙E Z)←(2728 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2805 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42840,7 +44111,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::ElasticNet::intercept() const`
- (⍙M ⍙E Z)←(2729 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2806 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42855,7 +44126,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::ElasticNet::non_zero_coefficients() const`
- (⍙M ⍙E Z)←(2730 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2807 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42870,7 +44141,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ElasticNet::fitted_values() const`
- (⍙M ⍙E Z)←(2731 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2808 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42885,7 +44156,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ElasticNet::residuals() const`
- (⍙M ⍙E Z)←(2732 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2809 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42900,7 +44171,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::ElasticNet::r_squared() const`
- (⍙M ⍙E Z)←(2733 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2810 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42915,7 +44186,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::ElasticNet::rmse() const`
- (⍙M ⍙E Z)←(2734 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2811 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42930,7 +44201,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::ElasticNet::summary() const`
- (⍙M ⍙E Z)←(2735 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2812 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42943,7 +44214,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::ElasticNet::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2736 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2813 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42961,7 +44232,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::ElasticNet::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2737 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2814 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42976,7 +44247,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::ElasticNet::plot_coefficient_path() const`
- (⍙M ⍙E Z)←(2738 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2815 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -42991,7 +44262,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::ElasticNet::plot_cv_curve() const`
- (⍙M ⍙E Z)←(2739 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2816 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43006,7 +44277,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::ElasticNet::plot_predicted_vs_actual() const`
- (⍙M ⍙E Z)←(2740 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2817 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43021,14 +44292,44 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::ElasticNet::plot_residuals_vs_fitted() const`
- (⍙M ⍙E Z)←(2741 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2818 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆ElasticNet∆plot_residuals H;⍙M;⍙E
+⍝ The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆ElasticNet∆plot_residuals obj
+⍝ ```
+⍝
+⍝ **Result:** RPlot handle: The plot.
+⍝
+⍝ - C++: `datamunge::graphics::RPlot datamunge::ElasticNet::plot_residuals() const`
+ (⍙M ⍙E Z)←(2819 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆ElasticNet∆plot_diagnostics H;⍙M;⍙E
+⍝ The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆ElasticNet∆plot_diagnostics obj
+⍝ ```
+⍝
+⍝ **Result:** RLayout handle: The layout of the standard figures.
+⍝
+⍝ - C++: `datamunge::graphics::RLayout datamunge::ElasticNet::plot_diagnostics() const`
+ (⍙M ⍙E Z)←(2820 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←dm∆Ridge∆new B;⍙M;⍙E
 ⍝ SWIG-friendly facade for datamunge::stats::Ridge — pure L2-penalized ("ridge") regression, a special case of ElasticNet with alpha fixed to 0. Shrinks coefficients toward zero without ever zeroing them.
 ⍝
-⍝ **Members:** `dm∆Ridge∆formula_text`, `dm∆Ridge∆has_intercept`, `dm∆Ridge∆predictor_names`, `dm∆Ridge∆observations`, `dm∆Ridge∆lambda`, `dm∆Ridge∆lambda_was_selected`, `dm∆Ridge∆lambda_path`, `dm∆Ridge∆cv_mean_squared_error`, `dm∆Ridge∆coefficients`, `dm∆Ridge∆intercept`, `dm∆Ridge∆fitted_values`, `dm∆Ridge∆residuals`, `dm∆Ridge∆r_squared`, `dm∆Ridge∆rmse`, `dm∆Ridge∆summary`, `dm∆Ridge∆print_summary`, `dm∆Ridge∆predict`, `dm∆Ridge∆plot_coefficient_path`, `dm∆Ridge∆plot_cv_curve`, `dm∆Ridge∆plot_predicted_vs_actual`, `dm∆Ridge∆plot_residuals_vs_fitted`.
+⍝ **Members:** `dm∆Ridge∆formula_text`, `dm∆Ridge∆has_intercept`, `dm∆Ridge∆predictor_names`, `dm∆Ridge∆observations`, `dm∆Ridge∆lambda`, `dm∆Ridge∆lambda_was_selected`, `dm∆Ridge∆lambda_path`, `dm∆Ridge∆cv_mean_squared_error`, `dm∆Ridge∆coefficients`, `dm∆Ridge∆intercept`, `dm∆Ridge∆fitted_values`, `dm∆Ridge∆residuals`, `dm∆Ridge∆r_squared`, `dm∆Ridge∆rmse`, `dm∆Ridge∆summary`, `dm∆Ridge∆print_summary`, `dm∆Ridge∆predict`, `dm∆Ridge∆plot_coefficient_path`, `dm∆Ridge∆plot_cv_curve`, `dm∆Ridge∆plot_predicted_vs_actual`, `dm∆Ridge∆plot_residuals_vs_fitted`, `dm∆Ridge∆plot_residuals`, `dm∆Ridge∆plot_diagnostics`.
 ⍝
 ⍝ Handles are `('Ridge' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -43055,7 +44356,7 @@ dm⍙load
 ⍝ **Result:** Ridge handle
 ⍝
 ⍝ - C++: `datamunge::Ridge::Ridge(const DataFrame & data, const std::string & formula, double lambda = -1.0, std::size_t n_lambda = 100, std::size_t cv_folds = 5, bool standardize = true, std::uint64_t seed = 42)`
- (⍙M ⍙E Z)←(¯2 1 2764) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2845) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43070,7 +44371,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::Ridge::formula_text() const`
- (⍙M ⍙E Z)←(2743 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2822 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43085,7 +44386,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::Ridge::has_intercept() const`
- (⍙M ⍙E Z)←(2744 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2823 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43100,7 +44401,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::Ridge::predictor_names() const`
- (⍙M ⍙E Z)←(2745 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2824 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43115,7 +44416,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::Ridge::observations() const`
- (⍙M ⍙E Z)←(2746 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2825 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43130,7 +44431,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::Ridge::lambda() const`
- (⍙M ⍙E Z)←(2747 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2826 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43145,7 +44446,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::Ridge::lambda_was_selected() const`
- (⍙M ⍙E Z)←(2748 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2827 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43160,7 +44461,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::Ridge::lambda_path() const`
- (⍙M ⍙E Z)←(2749 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2828 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43175,7 +44476,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::Ridge::cv_mean_squared_error() const`
- (⍙M ⍙E Z)←(2750 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2829 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43190,7 +44491,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::Ridge::coefficients() const`
- (⍙M ⍙E Z)←(2751 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2830 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43205,7 +44506,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::Ridge::intercept() const`
- (⍙M ⍙E Z)←(2752 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2831 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43220,7 +44521,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::Ridge::fitted_values() const`
- (⍙M ⍙E Z)←(2753 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2832 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43235,7 +44536,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::Ridge::residuals() const`
- (⍙M ⍙E Z)←(2754 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2833 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43250,7 +44551,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::Ridge::r_squared() const`
- (⍙M ⍙E Z)←(2755 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2834 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43265,7 +44566,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::Ridge::rmse() const`
- (⍙M ⍙E Z)←(2756 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2835 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43280,7 +44581,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::Ridge::summary() const`
- (⍙M ⍙E Z)←(2757 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2836 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43293,7 +44594,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::Ridge::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2758 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2837 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43311,7 +44612,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::Ridge::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2759 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2838 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43326,7 +44627,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::Ridge::plot_coefficient_path() const`
- (⍙M ⍙E Z)←(2760 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2839 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43341,7 +44642,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::Ridge::plot_cv_curve() const`
- (⍙M ⍙E Z)←(2761 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2840 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43356,7 +44657,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::Ridge::plot_predicted_vs_actual() const`
- (⍙M ⍙E Z)←(2762 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2841 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43371,14 +44672,44 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::Ridge::plot_residuals_vs_fitted() const`
- (⍙M ⍙E Z)←(2763 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2842 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆Ridge∆plot_residuals H;⍙M;⍙E
+⍝ The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆Ridge∆plot_residuals obj
+⍝ ```
+⍝
+⍝ **Result:** RPlot handle: The plot.
+⍝
+⍝ - C++: `datamunge::graphics::RPlot datamunge::Ridge::plot_residuals() const`
+ (⍙M ⍙E Z)←(2843 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆Ridge∆plot_diagnostics H;⍙M;⍙E
+⍝ The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆Ridge∆plot_diagnostics obj
+⍝ ```
+⍝
+⍝ **Result:** RLayout handle: The layout of the standard figures.
+⍝
+⍝ - C++: `datamunge::graphics::RLayout datamunge::Ridge::plot_diagnostics() const`
+ (⍙M ⍙E Z)←(2844 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←dm∆Lasso∆new B;⍙M;⍙E
 ⍝ SWIG-friendly facade for datamunge::stats::Lasso — pure L1-penalized ("lasso") regression, a special case of ElasticNet with alpha fixed to 1. Can shrink coefficients exactly to zero, performing variable selection.
 ⍝
-⍝ **Members:** `dm∆Lasso∆formula_text`, `dm∆Lasso∆has_intercept`, `dm∆Lasso∆predictor_names`, `dm∆Lasso∆observations`, `dm∆Lasso∆lambda`, `dm∆Lasso∆lambda_was_selected`, `dm∆Lasso∆lambda_path`, `dm∆Lasso∆cv_mean_squared_error`, `dm∆Lasso∆coefficients`, `dm∆Lasso∆intercept`, `dm∆Lasso∆non_zero_coefficients`, `dm∆Lasso∆fitted_values`, `dm∆Lasso∆residuals`, `dm∆Lasso∆r_squared`, `dm∆Lasso∆rmse`, `dm∆Lasso∆summary`, `dm∆Lasso∆print_summary`, `dm∆Lasso∆predict`, `dm∆Lasso∆plot_coefficient_path`, `dm∆Lasso∆plot_cv_curve`, `dm∆Lasso∆plot_predicted_vs_actual`, `dm∆Lasso∆plot_residuals_vs_fitted`.
+⍝ **Members:** `dm∆Lasso∆formula_text`, `dm∆Lasso∆has_intercept`, `dm∆Lasso∆predictor_names`, `dm∆Lasso∆observations`, `dm∆Lasso∆lambda`, `dm∆Lasso∆lambda_was_selected`, `dm∆Lasso∆lambda_path`, `dm∆Lasso∆cv_mean_squared_error`, `dm∆Lasso∆coefficients`, `dm∆Lasso∆intercept`, `dm∆Lasso∆non_zero_coefficients`, `dm∆Lasso∆fitted_values`, `dm∆Lasso∆residuals`, `dm∆Lasso∆r_squared`, `dm∆Lasso∆rmse`, `dm∆Lasso∆summary`, `dm∆Lasso∆print_summary`, `dm∆Lasso∆predict`, `dm∆Lasso∆plot_coefficient_path`, `dm∆Lasso∆plot_cv_curve`, `dm∆Lasso∆plot_predicted_vs_actual`, `dm∆Lasso∆plot_residuals_vs_fitted`, `dm∆Lasso∆plot_residuals`, `dm∆Lasso∆plot_diagnostics`.
 ⍝
 ⍝ Handles are `('Lasso' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -43405,7 +44736,7 @@ dm⍙load
 ⍝ **Result:** Lasso handle
 ⍝
 ⍝ - C++: `datamunge::Lasso::Lasso(const DataFrame & data, const std::string & formula, double lambda = -1.0, std::size_t n_lambda = 100, std::size_t cv_folds = 5, bool standardize = true, std::uint64_t seed = 42)`
- (⍙M ⍙E Z)←(¯2 1 2787) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2870) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43420,7 +44751,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::Lasso::formula_text() const`
- (⍙M ⍙E Z)←(2765 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2846 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43435,7 +44766,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::Lasso::has_intercept() const`
- (⍙M ⍙E Z)←(2766 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2847 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43450,7 +44781,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::Lasso::predictor_names() const`
- (⍙M ⍙E Z)←(2767 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2848 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43465,7 +44796,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::Lasso::observations() const`
- (⍙M ⍙E Z)←(2768 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2849 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43480,7 +44811,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::Lasso::lambda() const`
- (⍙M ⍙E Z)←(2769 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2850 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43495,7 +44826,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::Lasso::lambda_was_selected() const`
- (⍙M ⍙E Z)←(2770 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2851 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43510,7 +44841,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::Lasso::lambda_path() const`
- (⍙M ⍙E Z)←(2771 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2852 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43525,7 +44856,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::Lasso::cv_mean_squared_error() const`
- (⍙M ⍙E Z)←(2772 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2853 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43540,7 +44871,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::Lasso::coefficients() const`
- (⍙M ⍙E Z)←(2773 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2854 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43555,7 +44886,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::Lasso::intercept() const`
- (⍙M ⍙E Z)←(2774 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2855 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43570,7 +44901,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::Lasso::non_zero_coefficients() const`
- (⍙M ⍙E Z)←(2775 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2856 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43585,7 +44916,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::Lasso::fitted_values() const`
- (⍙M ⍙E Z)←(2776 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2857 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43600,7 +44931,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::Lasso::residuals() const`
- (⍙M ⍙E Z)←(2777 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2858 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43615,7 +44946,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::Lasso::r_squared() const`
- (⍙M ⍙E Z)←(2778 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2859 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43630,7 +44961,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::Lasso::rmse() const`
- (⍙M ⍙E Z)←(2779 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2860 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43645,7 +44976,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::Lasso::summary() const`
- (⍙M ⍙E Z)←(2780 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2861 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43658,7 +44989,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::Lasso::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2781 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2862 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43676,7 +45007,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::Lasso::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2782 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2863 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43691,7 +45022,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::Lasso::plot_coefficient_path() const`
- (⍙M ⍙E Z)←(2783 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2864 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43706,7 +45037,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::Lasso::plot_cv_curve() const`
- (⍙M ⍙E Z)←(2784 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2865 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43721,7 +45052,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::Lasso::plot_predicted_vs_actual() const`
- (⍙M ⍙E Z)←(2785 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2866 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43736,14 +45067,44 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::Lasso::plot_residuals_vs_fitted() const`
- (⍙M ⍙E Z)←(2786 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2867 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆Lasso∆plot_residuals H;⍙M;⍙E
+⍝ The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆Lasso∆plot_residuals obj
+⍝ ```
+⍝
+⍝ **Result:** RPlot handle: The plot.
+⍝
+⍝ - C++: `datamunge::graphics::RPlot datamunge::Lasso::plot_residuals() const`
+ (⍙M ⍙E Z)←(2868 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆Lasso∆plot_diagnostics H;⍙M;⍙E
+⍝ The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆Lasso∆plot_diagnostics obj
+⍝ ```
+⍝
+⍝ **Result:** RLayout handle: The layout of the standard figures.
+⍝
+⍝ - C++: `datamunge::graphics::RLayout datamunge::Lasso::plot_diagnostics() const`
+ (⍙M ⍙E Z)←(2869 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←dm∆KNNClassifier∆new B;⍙M;⍙E
 ⍝ SWIG-friendly facade for datamunge::stats::KNNClassifier — k-nearest-neighbors classification. Since a training point's nearest neighbor is always itself, training_accuracy()/confusion_matrix() report leave-one-out performance rather than a trivial resubstitution fit.
 ⍝
-⍝ **Members:** `dm∆KNNClassifier∆classes`, `dm∆KNNClassifier∆predictor_names`, `dm∆KNNClassifier∆observations`, `dm∆KNNClassifier∆k`, `dm∆KNNClassifier∆training_accuracy`, `dm∆KNNClassifier∆confusion_matrix`, `dm∆KNNClassifier∆summary`, `dm∆KNNClassifier∆print_summary`, `dm∆KNNClassifier∆predict`, `dm∆KNNClassifier∆predict_frame`, `dm∆KNNClassifier∆plot_classification`, `dm∆KNNClassifier∆plot_decision_regions`.
+⍝ **Members:** `dm∆KNNClassifier∆classes`, `dm∆KNNClassifier∆predictor_names`, `dm∆KNNClassifier∆observations`, `dm∆KNNClassifier∆k`, `dm∆KNNClassifier∆training_accuracy`, `dm∆KNNClassifier∆confusion_matrix`, `dm∆KNNClassifier∆summary`, `dm∆KNNClassifier∆print_summary`, `dm∆KNNClassifier∆predict`, `dm∆KNNClassifier∆predict_frame`, `dm∆KNNClassifier∆plot_classification`, `dm∆KNNClassifier∆plot_decision_regions`, `dm∆KNNClassifier∆plot_diagnostics`.
 ⍝
 ⍝ Handles are `('KNNClassifier' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -43768,7 +45129,7 @@ dm⍙load
 ⍝ **Result:** KNNClassifier handle
 ⍝
 ⍝ - C++: `datamunge::KNNClassifier::KNNClassifier(const DataFrame & data, const std::string & formula, std::size_t k = 5, const std::string & metric = "euclidean", bool weighted = false, bool standardize = true)`
- (⍙M ⍙E Z)←(¯2 1 2800) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2884) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43783,7 +45144,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::KNNClassifier::classes() const`
- (⍙M ⍙E Z)←(2788 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2871 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43798,7 +45159,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::KNNClassifier::predictor_names() const`
- (⍙M ⍙E Z)←(2789 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2872 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43813,7 +45174,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::KNNClassifier::observations() const`
- (⍙M ⍙E Z)←(2790 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2873 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43828,7 +45189,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::KNNClassifier::k() const`
- (⍙M ⍙E Z)←(2791 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2874 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43843,7 +45204,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::KNNClassifier::training_accuracy() const`
- (⍙M ⍙E Z)←(2792 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2875 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43858,7 +45219,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::KNNClassifier::confusion_matrix() const`
- (⍙M ⍙E Z)←(2793 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2876 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43873,7 +45234,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::KNNClassifier::summary() const`
- (⍙M ⍙E Z)←(2794 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2877 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43886,7 +45247,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::KNNClassifier::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2795 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2878 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43904,7 +45265,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::KNNClassifier::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2796 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2879 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43922,7 +45283,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::KNNClassifier::predict_frame(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2797 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2880 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43943,7 +45304,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::KNNClassifier::plot_classification(const DataFrame & data, const std::string & x_feature, const std::string & y_feature) const`
- (⍙M ⍙E Z)←(2798 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2881 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -43965,14 +45326,29 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::KNNClassifier::plot_decision_regions(const std::string & x_feature, const std::string & y_feature, std::size_t grid_resolution = 60) const`
- (⍙M ⍙E Z)←(2799 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2882 1 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆KNNClassifier∆plot_diagnostics H;⍙M;⍙E
+⍝ The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆KNNClassifier∆plot_diagnostics obj
+⍝ ```
+⍝
+⍝ **Result:** RLayout handle: The layout.
+⍝
+⍝ - C++: `datamunge::graphics::RLayout datamunge::KNNClassifier::plot_diagnostics() const`
+ (⍙M ⍙E Z)←(2883 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←dm∆KNNRegressor∆new B;⍙M;⍙E
 ⍝ SWIG-friendly facade for datamunge::stats::KNNRegressor — k-nearest-neighbors regression. As with KNNClassifier, fitted_values()/r_squared()/rmse() report leave-one-out performance.
 ⍝
-⍝ **Members:** `dm∆KNNRegressor∆predictor_names`, `dm∆KNNRegressor∆observations`, `dm∆KNNRegressor∆k`, `dm∆KNNRegressor∆fitted_values`, `dm∆KNNRegressor∆r_squared`, `dm∆KNNRegressor∆rmse`, `dm∆KNNRegressor∆summary`, `dm∆KNNRegressor∆print_summary`, `dm∆KNNRegressor∆predict`, `dm∆KNNRegressor∆plot_predicted_vs_actual`, `dm∆KNNRegressor∆plot_residuals_vs_fitted`.
+⍝ **Members:** `dm∆KNNRegressor∆predictor_names`, `dm∆KNNRegressor∆observations`, `dm∆KNNRegressor∆k`, `dm∆KNNRegressor∆fitted_values`, `dm∆KNNRegressor∆r_squared`, `dm∆KNNRegressor∆rmse`, `dm∆KNNRegressor∆summary`, `dm∆KNNRegressor∆print_summary`, `dm∆KNNRegressor∆predict`, `dm∆KNNRegressor∆plot_predicted_vs_actual`, `dm∆KNNRegressor∆plot_residuals_vs_fitted`, `dm∆KNNRegressor∆plot_residuals`, `dm∆KNNRegressor∆plot_diagnostics`.
 ⍝
 ⍝ Handles are `('KNNRegressor' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -43997,7 +45373,7 @@ dm⍙load
 ⍝ **Result:** KNNRegressor handle
 ⍝
 ⍝ - C++: `datamunge::KNNRegressor::KNNRegressor(const DataFrame & data, const std::string & formula, std::size_t k = 5, const std::string & metric = "euclidean", bool weighted = false, bool standardize = true)`
- (⍙M ⍙E Z)←(¯2 1 2812) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2898) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44012,7 +45388,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::KNNRegressor::predictor_names() const`
- (⍙M ⍙E Z)←(2801 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2885 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44027,7 +45403,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::KNNRegressor::observations() const`
- (⍙M ⍙E Z)←(2802 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2886 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44042,7 +45418,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::KNNRegressor::k() const`
- (⍙M ⍙E Z)←(2803 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2887 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44057,7 +45433,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::KNNRegressor::fitted_values() const`
- (⍙M ⍙E Z)←(2804 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2888 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44072,7 +45448,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::KNNRegressor::r_squared() const`
- (⍙M ⍙E Z)←(2805 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2889 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44087,7 +45463,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::KNNRegressor::rmse() const`
- (⍙M ⍙E Z)←(2806 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2890 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44102,7 +45478,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::KNNRegressor::summary() const`
- (⍙M ⍙E Z)←(2807 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2891 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44115,7 +45491,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::KNNRegressor::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2808 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2892 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44133,7 +45509,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::KNNRegressor::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2809 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2893 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44148,7 +45524,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::KNNRegressor::plot_predicted_vs_actual() const`
- (⍙M ⍙E Z)←(2810 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2894 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44163,7 +45539,37 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::KNNRegressor::plot_residuals_vs_fitted() const`
- (⍙M ⍙E Z)←(2811 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2895 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆KNNRegressor∆plot_residuals H;⍙M;⍙E
+⍝ The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆KNNRegressor∆plot_residuals obj
+⍝ ```
+⍝
+⍝ **Result:** RPlot handle: The plot.
+⍝
+⍝ - C++: `datamunge::graphics::RPlot datamunge::KNNRegressor::plot_residuals() const`
+ (⍙M ⍙E Z)←(2896 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆KNNRegressor∆plot_diagnostics H;⍙M;⍙E
+⍝ The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆KNNRegressor∆plot_diagnostics obj
+⍝ ```
+⍝
+⍝ **Result:** RLayout handle: The layout of the standard figures.
+⍝
+⍝ - C++: `datamunge::graphics::RLayout datamunge::KNNRegressor::plot_diagnostics() const`
+ (⍙M ⍙E Z)←(2897 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44197,7 +45603,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::KMeans::KMeans(const DataFrame & data, const std::vector<std::string> & feature_columns, std::size_t n_clusters = 8, std::size_t max_iterations = 300, std::size_t n_init = 10, double tolerance = 1.0E-4, std::size_t seed = 42)`
 ⍝ - C++: `datamunge::KMeans::KMeans(const DataFrame & data, const std::string & encoded_feature_columns, std::size_t n_clusters = 8, std::size_t max_iterations = 300, std::size_t n_init = 10, double tolerance = 1.0E-4, std::size_t seed = 42)`
- (⍙M ⍙E Z)←(¯2 1 2823) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2909) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44212,7 +45618,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::KMeans::feature_names() const`
- (⍙M ⍙E Z)←(2813 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2899 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44227,7 +45633,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::KMeans::n_clusters() const`
- (⍙M ⍙E Z)←(2814 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2900 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44242,7 +45648,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::KMeans::observations() const`
- (⍙M ⍙E Z)←(2815 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2901 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44257,7 +45663,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::KMeans::iterations_used() const`
- (⍙M ⍙E Z)←(2816 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2902 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44272,7 +45678,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::KMeans::labels() const`
- (⍙M ⍙E Z)←(2817 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2903 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44287,7 +45693,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::KMeans::inertia() const`
- (⍙M ⍙E Z)←(2818 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2904 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44305,7 +45711,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::KMeans::cluster_center(std::size_t cluster_index) const`
- (⍙M ⍙E Z)←(2819 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2905 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44323,7 +45729,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::KMeans::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2820 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2906 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44338,7 +45744,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::KMeans::summary() const`
- (⍙M ⍙E Z)←(2821 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2907 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44351,7 +45757,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::KMeans::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2822 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2908 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44377,7 +45783,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::PCA::PCA(const DataFrame & data, const std::vector<std::string> & feature_columns, bool center = true, bool scale = true)`
 ⍝ - C++: `datamunge::PCA::PCA(const DataFrame & data, const std::string & encoded_feature_columns, bool center = true, bool scale = true)`
- (⍙M ⍙E Z)←(¯2 1 2840) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2926) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44392,7 +45798,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::PCA::feature_names() const`
- (⍙M ⍙E Z)←(2824 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2910 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44407,7 +45813,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::PCA::observations() const`
- (⍙M ⍙E Z)←(2825 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2911 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44422,7 +45828,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::PCA::num_components() const`
- (⍙M ⍙E Z)←(2826 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2912 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44437,7 +45843,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::PCA::kept_row_indices() const`
- (⍙M ⍙E Z)←(2827 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2913 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44452,7 +45858,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::PCA::explained_variance() const`
- (⍙M ⍙E Z)←(2828 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2914 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44467,7 +45873,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::PCA::explained_variance_ratio() const`
- (⍙M ⍙E Z)←(2829 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2915 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44482,7 +45888,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::PCA::cumulative_explained_variance_ratio() const`
- (⍙M ⍙E Z)←(2830 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2916 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44500,7 +45906,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::PCA::component_loadings(std::size_t component_index) const`
- (⍙M ⍙E Z)←(2831 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2917 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44518,7 +45924,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::PCA::component_scores(std::size_t component_index) const`
- (⍙M ⍙E Z)←(2832 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2918 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44533,7 +45939,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::PCA::scores_frame() const`
- (⍙M ⍙E Z)←(2833 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2919 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44551,7 +45957,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::PCA::transform(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2834 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2920 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44566,7 +45972,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::PCA::summary() const`
- (⍙M ⍙E Z)←(2835 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2921 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44579,7 +45985,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::PCA::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2836 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2922 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44601,7 +46007,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::PCA::plot_scores(std::size_t component_x = 0, std::size_t component_y = 1) const`
- (⍙M ⍙E Z)←(2837 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2923 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44624,7 +46030,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::PCA::plot_scores_grouped(const std::vector<std::string> & group_labels, std::size_t component_x = 0, std::size_t component_y = 1) const`
- (⍙M ⍙E Z)←(2838 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2924 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44639,7 +46045,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::PCA::plot_scree() const`
- (⍙M ⍙E Z)←(2839 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2925 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44665,7 +46071,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::MDS::MDS(const DataFrame & data, const std::vector<std::string> & feature_columns, std::size_t n_components = 2, const std::string & metric = "euclidean")`
 ⍝ - C++: `datamunge::MDS::MDS(const DataFrame & data, const std::string & encoded_feature_columns, std::size_t n_components = 2, const std::string & metric = "euclidean")`
- (⍙M ⍙E Z)←(¯2 1 2853) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2939) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44680,7 +46086,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::MDS::feature_names() const`
- (⍙M ⍙E Z)←(2841 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2927 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44695,7 +46101,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::MDS::observations() const`
- (⍙M ⍙E Z)←(2842 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2928 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44710,7 +46116,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::MDS::n_components() const`
- (⍙M ⍙E Z)←(2843 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2929 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44725,7 +46131,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::MDS::kept_row_indices() const`
- (⍙M ⍙E Z)←(2844 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2930 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44740,7 +46146,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::MDS::eigenvalues() const`
- (⍙M ⍙E Z)←(2845 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2931 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44755,7 +46161,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::MDS::goodness_of_fit() const`
- (⍙M ⍙E Z)←(2846 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2932 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44773,7 +46179,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::MDS::dimension(std::size_t index) const`
- (⍙M ⍙E Z)←(2847 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2933 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44788,7 +46194,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::MDS::embedding_frame() const`
- (⍙M ⍙E Z)←(2848 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2934 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44803,7 +46209,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::MDS::summary() const`
- (⍙M ⍙E Z)←(2849 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2935 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44816,7 +46222,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::MDS::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2850 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2936 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44838,7 +46244,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::MDS::plot_embedding(std::size_t dimension_x = 0, std::size_t dimension_y = 1) const`
- (⍙M ⍙E Z)←(2851 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2937 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44861,7 +46267,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::MDS::plot_embedding_grouped(const std::vector<std::string> & group_labels, std::size_t dimension_x = 0, std::size_t dimension_y = 1) const`
- (⍙M ⍙E Z)←(2852 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2938 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44889,7 +46295,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::Isomap::Isomap(const DataFrame & data, const std::vector<std::string> & feature_columns, std::size_t n_components = 2, std::size_t n_neighbors = 10, const std::string & metric = "euclidean")`
 ⍝ - C++: `datamunge::Isomap::Isomap(const DataFrame & data, const std::string & encoded_feature_columns, std::size_t n_components = 2, std::size_t n_neighbors = 10, const std::string & metric = "euclidean")`
- (⍙M ⍙E Z)←(¯2 1 2866) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2952) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44904,7 +46310,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::Isomap::feature_names() const`
- (⍙M ⍙E Z)←(2854 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2940 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44919,7 +46325,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::Isomap::observations() const`
- (⍙M ⍙E Z)←(2855 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2941 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44934,7 +46340,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::Isomap::n_components() const`
- (⍙M ⍙E Z)←(2856 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2942 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44949,7 +46355,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::Isomap::kept_row_indices() const`
- (⍙M ⍙E Z)←(2857 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2943 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44964,7 +46370,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::Isomap::eigenvalues() const`
- (⍙M ⍙E Z)←(2858 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2944 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44979,7 +46385,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::Isomap::goodness_of_fit() const`
- (⍙M ⍙E Z)←(2859 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2945 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -44997,7 +46403,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::Isomap::dimension(std::size_t index) const`
- (⍙M ⍙E Z)←(2860 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2946 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45012,7 +46418,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::Isomap::embedding_frame() const`
- (⍙M ⍙E Z)←(2861 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2947 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45027,7 +46433,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::Isomap::summary() const`
- (⍙M ⍙E Z)←(2862 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2948 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45040,7 +46446,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::Isomap::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2863 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2949 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45062,7 +46468,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::Isomap::plot_embedding(std::size_t dimension_x = 0, std::size_t dimension_y = 1) const`
- (⍙M ⍙E Z)←(2864 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2950 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45085,7 +46491,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::Isomap::plot_embedding_grouped(const std::vector<std::string> & group_labels, std::size_t dimension_x = 0, std::size_t dimension_y = 1) const`
- (⍙M ⍙E Z)←(2865 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2951 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45115,7 +46521,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::LLE::LLE(const DataFrame & data, const std::vector<std::string> & feature_columns, std::size_t n_components = 2, std::size_t n_neighbors = 10, double regularization = 0.001, const std::string & metric = "euclidean")`
 ⍝ - C++: `datamunge::LLE::LLE(const DataFrame & data, const std::string & encoded_feature_columns, std::size_t n_components = 2, std::size_t n_neighbors = 10, double regularization = 0.001, const std::string & metric = "euclidean")`
- (⍙M ⍙E Z)←(¯2 1 2878) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2964) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45130,7 +46536,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::LLE::feature_names() const`
- (⍙M ⍙E Z)←(2867 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2953 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45145,7 +46551,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::LLE::observations() const`
- (⍙M ⍙E Z)←(2868 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2954 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45160,7 +46566,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::LLE::n_components() const`
- (⍙M ⍙E Z)←(2869 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2955 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45175,7 +46581,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::LLE::kept_row_indices() const`
- (⍙M ⍙E Z)←(2870 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2956 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45190,7 +46596,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LLE::eigenvalues() const`
- (⍙M ⍙E Z)←(2871 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2957 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45208,7 +46614,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LLE::dimension(std::size_t index) const`
- (⍙M ⍙E Z)←(2872 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2958 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45223,7 +46629,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::LLE::embedding_frame() const`
- (⍙M ⍙E Z)←(2873 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2959 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45238,7 +46644,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::LLE::summary() const`
- (⍙M ⍙E Z)←(2874 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2960 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45251,7 +46657,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::LLE::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2875 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2961 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45273,7 +46679,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::LLE::plot_embedding(std::size_t dimension_x = 0, std::size_t dimension_y = 1) const`
- (⍙M ⍙E Z)←(2876 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2962 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45296,7 +46702,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::LLE::plot_embedding_grouped(const std::vector<std::string> & group_labels, std::size_t dimension_x = 0, std::size_t dimension_y = 1) const`
- (⍙M ⍙E Z)←(2877 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2963 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45340,7 +46746,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::TSNE::TSNE(const DataFrame & data, const std::vector<std::string> & feature_columns, std::size_t n_components = 2, double perplexity = 30.0, std::size_t max_iterations = 1000, double learning_rate = 200.0, double early_exaggeration = 12.0, std::size_t early_exaggeration_iterations = 250, double initial_momentum = 0.5, double final_momentum = 0.80000000000000004, std::size_t momentum_switch_iteration = 250, const std::string & metric = "euclidean", std::uint64_t seed = 42)`
 ⍝ - C++: `datamunge::TSNE::TSNE(const DataFrame & data, const std::string & encoded_feature_columns, std::size_t n_components = 2, double perplexity = 30.0, std::size_t max_iterations = 1000, double learning_rate = 200.0, double early_exaggeration = 12.0, std::size_t early_exaggeration_iterations = 250, double initial_momentum = 0.5, double final_momentum = 0.80000000000000004, std::size_t momentum_switch_iteration = 250, const std::string & metric = "euclidean", std::uint64_t seed = 42)`
- (⍙M ⍙E Z)←(¯2 1 2890) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2976) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45355,7 +46761,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::TSNE::feature_names() const`
- (⍙M ⍙E Z)←(2879 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2965 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45370,7 +46776,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::TSNE::observations() const`
- (⍙M ⍙E Z)←(2880 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2966 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45385,7 +46791,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::TSNE::n_components() const`
- (⍙M ⍙E Z)←(2881 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2967 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45400,7 +46806,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::TSNE::kept_row_indices() const`
- (⍙M ⍙E Z)←(2882 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2968 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45415,7 +46821,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::TSNE::achieved_perplexity() const`
- (⍙M ⍙E Z)←(2883 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2969 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45433,7 +46839,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::TSNE::dimension(std::size_t index) const`
- (⍙M ⍙E Z)←(2884 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2970 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45448,7 +46854,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::TSNE::embedding_frame() const`
- (⍙M ⍙E Z)←(2885 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2971 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45463,7 +46869,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::TSNE::summary() const`
- (⍙M ⍙E Z)←(2886 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2972 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45476,7 +46882,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::TSNE::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2887 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2973 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45498,7 +46904,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::TSNE::plot_embedding(std::size_t dimension_x = 0, std::size_t dimension_y = 1) const`
- (⍙M ⍙E Z)←(2888 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2974 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45521,7 +46927,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::TSNE::plot_embedding_grouped(const std::vector<std::string> & group_labels, std::size_t dimension_x = 0, std::size_t dimension_y = 1) const`
- (⍙M ⍙E Z)←(2889 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2975 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45551,7 +46957,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::LaplacianEigenmaps::LaplacianEigenmaps(const DataFrame & data, const std::vector<std::string> & feature_columns, std::size_t n_components = 2, std::size_t n_neighbors = 10, double heat_kernel_t = 1.0)`
 ⍝ - C++: `datamunge::LaplacianEigenmaps::LaplacianEigenmaps(const DataFrame & data, const std::string & encoded_feature_columns, std::size_t n_components = 2, std::size_t n_neighbors = 10, double heat_kernel_t = 1.0)`
- (⍙M ⍙E Z)←(¯2 1 2902) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 2988) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45566,7 +46972,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::LaplacianEigenmaps::feature_names() const`
- (⍙M ⍙E Z)←(2891 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2977 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45581,7 +46987,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::LaplacianEigenmaps::observations() const`
- (⍙M ⍙E Z)←(2892 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2978 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45596,7 +47002,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::LaplacianEigenmaps::n_components() const`
- (⍙M ⍙E Z)←(2893 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2979 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45611,7 +47017,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::LaplacianEigenmaps::kept_row_indices() const`
- (⍙M ⍙E Z)←(2894 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2980 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45626,7 +47032,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LaplacianEigenmaps::eigenvalues() const`
- (⍙M ⍙E Z)←(2895 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2981 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45644,7 +47050,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::LaplacianEigenmaps::dimension(std::size_t index) const`
- (⍙M ⍙E Z)←(2896 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2982 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45659,7 +47065,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::LaplacianEigenmaps::embedding_frame() const`
- (⍙M ⍙E Z)←(2897 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2983 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45674,7 +47080,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::LaplacianEigenmaps::summary() const`
- (⍙M ⍙E Z)←(2898 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2984 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45687,7 +47093,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::LaplacianEigenmaps::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2899 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2985 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45709,7 +47115,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::LaplacianEigenmaps::plot_embedding(std::size_t dimension_x = 0, std::size_t dimension_y = 1) const`
- (⍙M ⍙E Z)←(2900 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2986 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45732,7 +47138,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::LaplacianEigenmaps::plot_embedding_grouped(const std::vector<std::string> & group_labels, std::size_t dimension_x = 0, std::size_t dimension_y = 1) const`
- (⍙M ⍙E Z)←(2901 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2987 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45764,7 +47170,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::DiffusionMaps::DiffusionMaps(const DataFrame & data, const std::vector<std::string> & feature_columns, std::size_t n_components = 2, double heat_kernel_epsilon = 1.0, double alpha = 0.5, double diffusion_time = 1.0)`
 ⍝ - C++: `datamunge::DiffusionMaps::DiffusionMaps(const DataFrame & data, const std::string & encoded_feature_columns, std::size_t n_components = 2, double heat_kernel_epsilon = 1.0, double alpha = 0.5, double diffusion_time = 1.0)`
- (⍙M ⍙E Z)←(¯2 1 2914) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3000) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45779,7 +47185,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::DiffusionMaps::feature_names() const`
- (⍙M ⍙E Z)←(2903 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2989 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45794,7 +47200,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::DiffusionMaps::observations() const`
- (⍙M ⍙E Z)←(2904 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2990 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45809,7 +47215,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::DiffusionMaps::n_components() const`
- (⍙M ⍙E Z)←(2905 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2991 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45824,7 +47230,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::DiffusionMaps::kept_row_indices() const`
- (⍙M ⍙E Z)←(2906 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2992 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45839,7 +47245,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::DiffusionMaps::eigenvalues() const`
- (⍙M ⍙E Z)←(2907 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2993 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45857,7 +47263,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::DiffusionMaps::dimension(std::size_t index) const`
- (⍙M ⍙E Z)←(2908 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(2994 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45872,7 +47278,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::DiffusionMaps::embedding_frame() const`
- (⍙M ⍙E Z)←(2909 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2995 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45887,7 +47293,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::DiffusionMaps::summary() const`
- (⍙M ⍙E Z)←(2910 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(2996 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45900,7 +47306,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::DiffusionMaps::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2911 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(2997 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45922,7 +47328,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::DiffusionMaps::plot_embedding(std::size_t dimension_x = 0, std::size_t dimension_y = 1) const`
- (⍙M ⍙E Z)←(2912 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2998 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45945,7 +47351,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::DiffusionMaps::plot_embedding_grouped(const std::vector<std::string> & group_labels, std::size_t dimension_x = 0, std::size_t dimension_y = 1) const`
- (⍙M ⍙E Z)←(2913 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(2999 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45977,7 +47383,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::KernelPCA::KernelPCA(const DataFrame & data, const std::vector<std::string> & feature_columns, std::size_t n_components = 2, const std::string & kernel = "rbf", double gamma = 1.0, double degree = 3.0, double coef0 = 1.0)`
 ⍝ - C++: `datamunge::KernelPCA::KernelPCA(const DataFrame & data, const std::string & encoded_feature_columns, std::size_t n_components = 2, const std::string & kernel = "rbf", double gamma = 1.0, double degree = 3.0, double coef0 = 1.0)`
- (⍙M ⍙E Z)←(¯2 1 2926) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3012) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -45992,7 +47398,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::KernelPCA::feature_names() const`
- (⍙M ⍙E Z)←(2915 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3001 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46007,7 +47413,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::KernelPCA::observations() const`
- (⍙M ⍙E Z)←(2916 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3002 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46022,7 +47428,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::KernelPCA::n_components() const`
- (⍙M ⍙E Z)←(2917 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3003 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46037,7 +47443,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::KernelPCA::kept_row_indices() const`
- (⍙M ⍙E Z)←(2918 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3004 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46052,7 +47458,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::KernelPCA::eigenvalues() const`
- (⍙M ⍙E Z)←(2919 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3005 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46070,7 +47476,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::KernelPCA::dimension(std::size_t index) const`
- (⍙M ⍙E Z)←(2920 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3006 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46085,7 +47491,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::KernelPCA::embedding_frame() const`
- (⍙M ⍙E Z)←(2921 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3007 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46100,7 +47506,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::KernelPCA::summary() const`
- (⍙M ⍙E Z)←(2922 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3008 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46113,7 +47519,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::KernelPCA::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2923 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3009 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46135,7 +47541,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::KernelPCA::plot_embedding(std::size_t dimension_x = 0, std::size_t dimension_y = 1) const`
- (⍙M ⍙E Z)←(2924 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3010 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46158,7 +47564,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::KernelPCA::plot_embedding_grouped(const std::vector<std::string> & group_labels, std::size_t dimension_x = 0, std::size_t dimension_y = 1) const`
- (⍙M ⍙E Z)←(2925 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3011 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46192,7 +47598,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::SammonMapping::SammonMapping(const DataFrame & data, const std::vector<std::string> & feature_columns, std::size_t n_components = 2, double learning_rate = 0.29999999999999999, std::size_t max_iterations = 500, double tolerance = 1.0000000000000001E-9, const std::string & metric = "euclidean", std::uint64_t seed = 42)`
 ⍝ - C++: `datamunge::SammonMapping::SammonMapping(const DataFrame & data, const std::string & encoded_feature_columns, std::size_t n_components = 2, double learning_rate = 0.29999999999999999, std::size_t max_iterations = 500, double tolerance = 1.0000000000000001E-9, const std::string & metric = "euclidean", std::uint64_t seed = 42)`
- (⍙M ⍙E Z)←(¯2 1 2939) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3025) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46207,7 +47613,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::SammonMapping::feature_names() const`
- (⍙M ⍙E Z)←(2927 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3013 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46222,7 +47628,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::SammonMapping::observations() const`
- (⍙M ⍙E Z)←(2928 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3014 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46237,7 +47643,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::SammonMapping::n_components() const`
- (⍙M ⍙E Z)←(2929 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3015 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46252,7 +47658,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::SammonMapping::kept_row_indices() const`
- (⍙M ⍙E Z)←(2930 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3016 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46270,7 +47676,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::SammonMapping::dimension(std::size_t index) const`
- (⍙M ⍙E Z)←(2931 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3017 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46285,7 +47691,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::SammonMapping::embedding_frame() const`
- (⍙M ⍙E Z)←(2932 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3018 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46300,7 +47706,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::SammonMapping::stress() const`
- (⍙M ⍙E Z)←(2933 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3019 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46315,7 +47721,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::SammonMapping::iterations_run() const`
- (⍙M ⍙E Z)←(2934 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3020 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46330,7 +47736,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::SammonMapping::summary() const`
- (⍙M ⍙E Z)←(2935 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3021 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46343,7 +47749,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::SammonMapping::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2936 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3022 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46365,7 +47771,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::SammonMapping::plot_embedding(std::size_t dimension_x = 0, std::size_t dimension_y = 1) const`
- (⍙M ⍙E Z)←(2937 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3023 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46388,7 +47794,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::SammonMapping::plot_embedding_grouped(const std::vector<std::string> & group_labels, std::size_t dimension_x = 0, std::size_t dimension_y = 1) const`
- (⍙M ⍙E Z)←(2938 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3024 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46426,7 +47832,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::UMAP::UMAP(const DataFrame & data, const std::vector<std::string> & feature_columns, std::size_t n_components = 2, std::size_t n_neighbors = 15, double min_dist = 0.10000000000000001, std::size_t max_iterations = 500, double learning_rate = 1.0, double negative_sample_rate = 5.0, const std::string & metric = "euclidean", std::uint64_t seed = 42)`
 ⍝ - C++: `datamunge::UMAP::UMAP(const DataFrame & data, const std::string & encoded_feature_columns, std::size_t n_components = 2, std::size_t n_neighbors = 15, double min_dist = 0.10000000000000001, std::size_t max_iterations = 500, double learning_rate = 1.0, double negative_sample_rate = 5.0, const std::string & metric = "euclidean", std::uint64_t seed = 42)`
- (⍙M ⍙E Z)←(¯2 1 2952) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3038) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46441,7 +47847,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::UMAP::feature_names() const`
- (⍙M ⍙E Z)←(2940 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3026 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46456,7 +47862,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::UMAP::observations() const`
- (⍙M ⍙E Z)←(2941 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3027 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46471,7 +47877,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::UMAP::n_components() const`
- (⍙M ⍙E Z)←(2942 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3028 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46486,7 +47892,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::UMAP::kept_row_indices() const`
- (⍙M ⍙E Z)←(2943 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3029 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46504,7 +47910,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::UMAP::dimension(std::size_t index) const`
- (⍙M ⍙E Z)←(2944 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3030 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46519,7 +47925,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::UMAP::embedding_frame() const`
- (⍙M ⍙E Z)←(2945 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3031 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46534,7 +47940,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::UMAP::sigmas() const`
- (⍙M ⍙E Z)←(2946 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3032 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46549,7 +47955,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::UMAP::rhos() const`
- (⍙M ⍙E Z)←(2947 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3033 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46564,7 +47970,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::UMAP::summary() const`
- (⍙M ⍙E Z)←(2948 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3034 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46577,7 +47983,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::UMAP::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2949 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3035 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46599,7 +48005,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::UMAP::plot_embedding(std::size_t dimension_x = 0, std::size_t dimension_y = 1) const`
- (⍙M ⍙E Z)←(2950 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3036 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46622,7 +48028,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::UMAP::plot_embedding_grouped(const std::vector<std::string> & group_labels, std::size_t dimension_x = 0, std::size_t dimension_y = 1) const`
- (⍙M ⍙E Z)←(2951 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3037 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46650,7 +48056,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::AgglomerativeClustering::AgglomerativeClustering(const DataFrame & data, const std::vector<std::string> & feature_columns, std::size_t n_clusters = 2, const std::string & linkage = "ward", const std::string & metric = "euclidean")`
 ⍝ - C++: `datamunge::AgglomerativeClustering::AgglomerativeClustering(const DataFrame & data, const std::string & encoded_feature_columns, std::size_t n_clusters = 2, const std::string & linkage = "ward", const std::string & metric = "euclidean")`
- (⍙M ⍙E Z)←(¯2 1 2964) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3050) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46665,7 +48071,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::AgglomerativeClustering::feature_names() const`
- (⍙M ⍙E Z)←(2953 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3039 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46680,7 +48086,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::AgglomerativeClustering::observations() const`
- (⍙M ⍙E Z)←(2954 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3040 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46695,7 +48101,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::AgglomerativeClustering::labels() const`
- (⍙M ⍙E Z)←(2955 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3041 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46713,7 +48119,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::AgglomerativeClustering::cut(std::size_t n_clusters) const`
- (⍙M ⍙E Z)←(2956 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3042 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46728,7 +48134,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::AgglomerativeClustering::num_merges() const`
- (⍙M ⍙E Z)←(2957 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3043 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46746,7 +48152,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::AgglomerativeClustering::merge_cluster_a(std::size_t merge_index) const`
- (⍙M ⍙E Z)←(2958 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3044 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46764,7 +48170,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::AgglomerativeClustering::merge_cluster_b(std::size_t merge_index) const`
- (⍙M ⍙E Z)←(2959 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3045 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46782,7 +48188,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::AgglomerativeClustering::merge_distance(std::size_t merge_index) const`
- (⍙M ⍙E Z)←(2960 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3046 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46800,7 +48206,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::AgglomerativeClustering::merge_size(std::size_t merge_index) const`
- (⍙M ⍙E Z)←(2961 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3047 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46815,7 +48221,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::AgglomerativeClustering::summary() const`
- (⍙M ⍙E Z)←(2962 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3048 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46828,7 +48234,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::AgglomerativeClustering::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2963 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3049 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46856,7 +48262,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::DBSCAN::DBSCAN(const DataFrame & data, const std::vector<std::string> & feature_columns, double eps = 0.5, std::size_t min_samples = 5, const std::string & metric = "euclidean")`
 ⍝ - C++: `datamunge::DBSCAN::DBSCAN(const DataFrame & data, const std::string & encoded_feature_columns, double eps = 0.5, std::size_t min_samples = 5, const std::string & metric = "euclidean")`
- (⍙M ⍙E Z)←(¯2 1 2972) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3058) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46871,7 +48277,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::DBSCAN::feature_names() const`
- (⍙M ⍙E Z)←(2965 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3051 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46886,7 +48292,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::DBSCAN::observations() const`
- (⍙M ⍙E Z)←(2966 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3052 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46901,7 +48307,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::DBSCAN::n_clusters() const`
- (⍙M ⍙E Z)←(2967 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3053 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46916,7 +48322,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::DBSCAN::n_noise() const`
- (⍙M ⍙E Z)←(2968 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3054 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46931,7 +48337,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::DBSCAN::labels() const`
- (⍙M ⍙E Z)←(2969 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3055 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46946,7 +48352,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::DBSCAN::summary() const`
- (⍙M ⍙E Z)←(2970 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3056 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -46959,14 +48365,14 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::DBSCAN::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2971 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3057 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←dm∆GBMClassifier∆new B;⍙M;⍙E
 ⍝ SWIG-friendly facade for datamunge::stats::GBMClassifier — multiclass gradient boosting (a sequence of shallow trees, one per class per round, fit to the current multinomial-deviance gradient).
 ⍝
-⍝ **Members:** `dm∆GBMClassifier∆classes`, `dm∆GBMClassifier∆predictor_names`, `dm∆GBMClassifier∆observations`, `dm∆GBMClassifier∆n_trees`, `dm∆GBMClassifier∆feature_importance`, `dm∆GBMClassifier∆training_accuracy`, `dm∆GBMClassifier∆confusion_matrix`, `dm∆GBMClassifier∆training_deviance`, `dm∆GBMClassifier∆summary`, `dm∆GBMClassifier∆print_summary`, `dm∆GBMClassifier∆predict`, `dm∆GBMClassifier∆predict_frame`, `dm∆GBMClassifier∆plot_classification`, `dm∆GBMClassifier∆plot_decision_regions`, `dm∆GBMClassifier∆plot_training_deviance`.
+⍝ **Members:** `dm∆GBMClassifier∆classes`, `dm∆GBMClassifier∆predictor_names`, `dm∆GBMClassifier∆observations`, `dm∆GBMClassifier∆n_trees`, `dm∆GBMClassifier∆feature_importance`, `dm∆GBMClassifier∆training_accuracy`, `dm∆GBMClassifier∆confusion_matrix`, `dm∆GBMClassifier∆training_deviance`, `dm∆GBMClassifier∆summary`, `dm∆GBMClassifier∆print_summary`, `dm∆GBMClassifier∆predict`, `dm∆GBMClassifier∆predict_frame`, `dm∆GBMClassifier∆plot_classification`, `dm∆GBMClassifier∆plot_decision_regions`, `dm∆GBMClassifier∆plot_training_deviance`, `dm∆GBMClassifier∆plot_diagnostics`, `dm∆GBMClassifier∆plot_importance`.
 ⍝
 ⍝ Handles are `('GBMClassifier' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -46997,7 +48403,7 @@ dm⍙load
 ⍝ **Result:** GBMClassifier handle
 ⍝
 ⍝ - C++: `datamunge::GBMClassifier::GBMClassifier(const DataFrame & data, const std::string & formula, std::size_t n_trees = 100, double learning_rate = 0.10000000000000001, std::size_t max_depth = 3, std::size_t min_samples_split = 2, std::size_t min_samples_leaf = 1, double subsample = 1.0, std::uint64_t seed = 42)`
- (⍙M ⍙E Z)←(¯2 1 2988) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3076) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47012,7 +48418,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::GBMClassifier::classes() const`
- (⍙M ⍙E Z)←(2973 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3059 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47027,7 +48433,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::GBMClassifier::predictor_names() const`
- (⍙M ⍙E Z)←(2974 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3060 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47042,7 +48448,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::GBMClassifier::observations() const`
- (⍙M ⍙E Z)←(2975 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3061 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47057,7 +48463,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::GBMClassifier::n_trees() const`
- (⍙M ⍙E Z)←(2976 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3062 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47072,7 +48478,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GBMClassifier::feature_importance() const`
- (⍙M ⍙E Z)←(2977 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3063 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47087,7 +48493,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::GBMClassifier::training_accuracy() const`
- (⍙M ⍙E Z)←(2978 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3064 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47102,7 +48508,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::GBMClassifier::confusion_matrix() const`
- (⍙M ⍙E Z)←(2979 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3065 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47117,7 +48523,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GBMClassifier::training_deviance() const`
- (⍙M ⍙E Z)←(2980 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3066 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47132,7 +48538,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::GBMClassifier::summary() const`
- (⍙M ⍙E Z)←(2981 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3067 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47145,7 +48551,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::GBMClassifier::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2982 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3068 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47163,7 +48569,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::GBMClassifier::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2983 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3069 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47181,7 +48587,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::GBMClassifier::predict_frame(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2984 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3070 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47202,7 +48608,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::GBMClassifier::plot_classification(const DataFrame & data, const std::string & x_feature, const std::string & y_feature) const`
- (⍙M ⍙E Z)←(2985 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3071 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47224,7 +48630,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::GBMClassifier::plot_decision_regions(const std::string & x_feature, const std::string & y_feature, std::size_t grid_resolution = 60) const`
- (⍙M ⍙E Z)←(2986 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3072 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47239,14 +48645,49 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::GBMClassifier::plot_training_deviance() const`
- (⍙M ⍙E Z)←(2987 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3073 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆GBMClassifier∆plot_diagnostics H;⍙M;⍙E
+⍝ The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆GBMClassifier∆plot_diagnostics obj
+⍝ ```
+⍝
+⍝ **Result:** RLayout handle: The layout.
+⍝
+⍝ - C++: `datamunge::graphics::RLayout datamunge::GBMClassifier::plot_diagnostics() const`
+ (⍙M ⍙E Z)←(3074 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←H dm∆GBMClassifier∆plot_importance B;⍙M;⍙E
+⍝ Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←obj dm∆GBMClassifier∆plot_importance ⍬
+⍝ Z←obj dm∆GBMClassifier∆plot_importance top
+⍝ ```
+⍝ The right argument is the vector of arguments (one argument may be given alone; ⍬ for none).
+⍝
+⍝ **Arguments:**
+⍝ - `top` integer, default 0: Draw only the `top` most important predictors; 0 draws all.
+⍝
+⍝ **Result:** RPlot handle: The plot.
+⍝
+⍝ - C++: `datamunge::graphics::RPlot datamunge::GBMClassifier::plot_importance(std::size_t top = 0) const`
+ (⍙M ⍙E Z)←(3075 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←dm∆GBMRegressor∆new B;⍙M;⍙E
 ⍝ SWIG-friendly facade for datamunge::stats::GBMRegressor — a sequence of shallow regression trees, each fit to the residuals of the current ensemble (gradient boosting on squared error).
 ⍝
-⍝ **Members:** `dm∆GBMRegressor∆predictor_names`, `dm∆GBMRegressor∆observations`, `dm∆GBMRegressor∆n_trees`, `dm∆GBMRegressor∆feature_importance`, `dm∆GBMRegressor∆fitted_values`, `dm∆GBMRegressor∆r_squared`, `dm∆GBMRegressor∆rmse`, `dm∆GBMRegressor∆training_deviance`, `dm∆GBMRegressor∆summary`, `dm∆GBMRegressor∆print_summary`, `dm∆GBMRegressor∆predict`, `dm∆GBMRegressor∆plot_predicted_vs_actual`, `dm∆GBMRegressor∆plot_residuals_vs_fitted`, `dm∆GBMRegressor∆plot_training_deviance`.
+⍝ **Members:** `dm∆GBMRegressor∆predictor_names`, `dm∆GBMRegressor∆observations`, `dm∆GBMRegressor∆n_trees`, `dm∆GBMRegressor∆feature_importance`, `dm∆GBMRegressor∆fitted_values`, `dm∆GBMRegressor∆r_squared`, `dm∆GBMRegressor∆rmse`, `dm∆GBMRegressor∆training_deviance`, `dm∆GBMRegressor∆summary`, `dm∆GBMRegressor∆print_summary`, `dm∆GBMRegressor∆predict`, `dm∆GBMRegressor∆plot_predicted_vs_actual`, `dm∆GBMRegressor∆plot_residuals_vs_fitted`, `dm∆GBMRegressor∆plot_training_deviance`, `dm∆GBMRegressor∆plot_residuals`, `dm∆GBMRegressor∆plot_diagnostics`, `dm∆GBMRegressor∆plot_importance`.
 ⍝
 ⍝ Handles are `('GBMRegressor' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -47277,7 +48718,7 @@ dm⍙load
 ⍝ **Result:** GBMRegressor handle
 ⍝
 ⍝ - C++: `datamunge::GBMRegressor::GBMRegressor(const DataFrame & data, const std::string & formula, std::size_t n_trees = 100, double learning_rate = 0.10000000000000001, std::size_t max_depth = 3, std::size_t min_samples_split = 2, std::size_t min_samples_leaf = 1, double subsample = 1.0, std::uint64_t seed = 42)`
- (⍙M ⍙E Z)←(¯2 1 3003) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3094) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47292,7 +48733,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::GBMRegressor::predictor_names() const`
- (⍙M ⍙E Z)←(2989 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3077 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47307,7 +48748,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::GBMRegressor::observations() const`
- (⍙M ⍙E Z)←(2990 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3078 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47322,7 +48763,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::GBMRegressor::n_trees() const`
- (⍙M ⍙E Z)←(2991 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3079 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47337,7 +48778,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GBMRegressor::feature_importance() const`
- (⍙M ⍙E Z)←(2992 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3080 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47352,7 +48793,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GBMRegressor::fitted_values() const`
- (⍙M ⍙E Z)←(2993 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3081 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47367,7 +48808,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::GBMRegressor::r_squared() const`
- (⍙M ⍙E Z)←(2994 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3082 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47382,7 +48823,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::GBMRegressor::rmse() const`
- (⍙M ⍙E Z)←(2995 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3083 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47397,7 +48838,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GBMRegressor::training_deviance() const`
- (⍙M ⍙E Z)←(2996 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3084 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47412,7 +48853,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::GBMRegressor::summary() const`
- (⍙M ⍙E Z)←(2997 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3085 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47425,7 +48866,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::GBMRegressor::print_summary() const`
- (⍙M ⍙E ⍙Z)←(2998 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3086 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47443,7 +48884,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GBMRegressor::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(2999 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3087 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47458,7 +48899,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::GBMRegressor::plot_predicted_vs_actual() const`
- (⍙M ⍙E Z)←(3000 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3088 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47473,7 +48914,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::GBMRegressor::plot_residuals_vs_fitted() const`
- (⍙M ⍙E Z)←(3001 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3089 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47488,14 +48929,64 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::GBMRegressor::plot_training_deviance() const`
- (⍙M ⍙E Z)←(3002 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3090 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆GBMRegressor∆plot_residuals H;⍙M;⍙E
+⍝ The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆GBMRegressor∆plot_residuals obj
+⍝ ```
+⍝
+⍝ **Result:** RPlot handle: The plot.
+⍝
+⍝ - C++: `datamunge::graphics::RPlot datamunge::GBMRegressor::plot_residuals() const`
+ (⍙M ⍙E Z)←(3091 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆GBMRegressor∆plot_diagnostics H;⍙M;⍙E
+⍝ The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆GBMRegressor∆plot_diagnostics obj
+⍝ ```
+⍝
+⍝ **Result:** RLayout handle: The layout of the standard figures.
+⍝
+⍝ - C++: `datamunge::graphics::RLayout datamunge::GBMRegressor::plot_diagnostics() const`
+ (⍙M ⍙E Z)←(3092 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←H dm∆GBMRegressor∆plot_importance B;⍙M;⍙E
+⍝ Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←obj dm∆GBMRegressor∆plot_importance ⍬
+⍝ Z←obj dm∆GBMRegressor∆plot_importance top
+⍝ ```
+⍝ The right argument is the vector of arguments (one argument may be given alone; ⍬ for none).
+⍝
+⍝ **Arguments:**
+⍝ - `top` integer, default 0: Draw only the `top` most important predictors; 0 draws all.
+⍝
+⍝ **Result:** RPlot handle: The plot.
+⍝
+⍝ - C++: `datamunge::graphics::RPlot datamunge::GBMRegressor::plot_importance(std::size_t top = 0) const`
+ (⍙M ⍙E Z)←(3093 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←dm∆XGBoostClassifier∆new B;⍙M;⍙E
 ⍝ SWIG-friendly facade for datamunge::stats::XGBoostClassifier — regularized, second-order (gradient + Hessian) multiclass gradient boosting, using the same regularized-gain tree-growing objective as the XGBoost algorithm (L1/L2 leaf regularization plus a per-split complexity penalty).
 ⍝
-⍝ **Members:** `dm∆XGBoostClassifier∆classes`, `dm∆XGBoostClassifier∆predictor_names`, `dm∆XGBoostClassifier∆observations`, `dm∆XGBoostClassifier∆n_trees`, `dm∆XGBoostClassifier∆feature_importance`, `dm∆XGBoostClassifier∆training_accuracy`, `dm∆XGBoostClassifier∆confusion_matrix`, `dm∆XGBoostClassifier∆training_deviance`, `dm∆XGBoostClassifier∆summary`, `dm∆XGBoostClassifier∆print_summary`, `dm∆XGBoostClassifier∆predict`, `dm∆XGBoostClassifier∆predict_frame`, `dm∆XGBoostClassifier∆plot_classification`, `dm∆XGBoostClassifier∆plot_decision_regions`, `dm∆XGBoostClassifier∆plot_training_deviance`.
+⍝ **Members:** `dm∆XGBoostClassifier∆classes`, `dm∆XGBoostClassifier∆predictor_names`, `dm∆XGBoostClassifier∆observations`, `dm∆XGBoostClassifier∆n_trees`, `dm∆XGBoostClassifier∆feature_importance`, `dm∆XGBoostClassifier∆training_accuracy`, `dm∆XGBoostClassifier∆confusion_matrix`, `dm∆XGBoostClassifier∆training_deviance`, `dm∆XGBoostClassifier∆summary`, `dm∆XGBoostClassifier∆print_summary`, `dm∆XGBoostClassifier∆predict`, `dm∆XGBoostClassifier∆predict_frame`, `dm∆XGBoostClassifier∆plot_classification`, `dm∆XGBoostClassifier∆plot_decision_regions`, `dm∆XGBoostClassifier∆plot_training_deviance`, `dm∆XGBoostClassifier∆plot_diagnostics`, `dm∆XGBoostClassifier∆plot_importance`.
 ⍝
 ⍝ Handles are `('XGBoostClassifier' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -47534,7 +49025,7 @@ dm⍙load
 ⍝ **Result:** XGBoostClassifier handle
 ⍝
 ⍝ - C++: `datamunge::XGBoostClassifier::XGBoostClassifier(const DataFrame & data, const std::string & formula, std::size_t n_trees = 100, double learning_rate = 0.29999999999999999, std::size_t max_depth = 6, double lambda = 1.0, double alpha = 0.0, double gamma = 0.0, double min_child_weight = 1.0, std::size_t min_samples_leaf = 1, double subsample = 1.0, double colsample_bytree = 1.0, std::uint64_t seed = 42)`
- (⍙M ⍙E Z)←(¯2 1 3019) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3112) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47549,7 +49040,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::XGBoostClassifier::classes() const`
- (⍙M ⍙E Z)←(3004 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3095 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47564,7 +49055,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::XGBoostClassifier::predictor_names() const`
- (⍙M ⍙E Z)←(3005 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3096 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47579,7 +49070,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::XGBoostClassifier::observations() const`
- (⍙M ⍙E Z)←(3006 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3097 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47594,7 +49085,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::XGBoostClassifier::n_trees() const`
- (⍙M ⍙E Z)←(3007 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3098 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47609,7 +49100,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::XGBoostClassifier::feature_importance() const`
- (⍙M ⍙E Z)←(3008 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3099 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47624,7 +49115,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::XGBoostClassifier::training_accuracy() const`
- (⍙M ⍙E Z)←(3009 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3100 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47639,7 +49130,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::XGBoostClassifier::confusion_matrix() const`
- (⍙M ⍙E Z)←(3010 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3101 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47654,7 +49145,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::XGBoostClassifier::training_deviance() const`
- (⍙M ⍙E Z)←(3011 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3102 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47669,7 +49160,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::XGBoostClassifier::summary() const`
- (⍙M ⍙E Z)←(3012 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3103 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47682,7 +49173,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::XGBoostClassifier::print_summary() const`
- (⍙M ⍙E ⍙Z)←(3013 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3104 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47700,7 +49191,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::XGBoostClassifier::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(3014 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3105 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47718,7 +49209,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::XGBoostClassifier::predict_frame(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(3015 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3106 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47739,7 +49230,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::XGBoostClassifier::plot_classification(const DataFrame & data, const std::string & x_feature, const std::string & y_feature) const`
- (⍙M ⍙E Z)←(3016 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3107 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47761,7 +49252,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::XGBoostClassifier::plot_decision_regions(const std::string & x_feature, const std::string & y_feature, std::size_t grid_resolution = 60) const`
- (⍙M ⍙E Z)←(3017 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3108 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47776,14 +49267,49 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::XGBoostClassifier::plot_training_deviance() const`
- (⍙M ⍙E Z)←(3018 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3109 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆XGBoostClassifier∆plot_diagnostics H;⍙M;⍙E
+⍝ The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆XGBoostClassifier∆plot_diagnostics obj
+⍝ ```
+⍝
+⍝ **Result:** RLayout handle: The layout.
+⍝
+⍝ - C++: `datamunge::graphics::RLayout datamunge::XGBoostClassifier::plot_diagnostics() const`
+ (⍙M ⍙E Z)←(3110 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←H dm∆XGBoostClassifier∆plot_importance B;⍙M;⍙E
+⍝ Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←obj dm∆XGBoostClassifier∆plot_importance ⍬
+⍝ Z←obj dm∆XGBoostClassifier∆plot_importance top
+⍝ ```
+⍝ The right argument is the vector of arguments (one argument may be given alone; ⍬ for none).
+⍝
+⍝ **Arguments:**
+⍝ - `top` integer, default 0: Draw only the `top` most important predictors; 0 draws all.
+⍝
+⍝ **Result:** RPlot handle: The plot.
+⍝
+⍝ - C++: `datamunge::graphics::RPlot datamunge::XGBoostClassifier::plot_importance(std::size_t top = 0) const`
+ (⍙M ⍙E Z)←(3111 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←dm∆XGBoostRegressor∆new B;⍙M;⍙E
 ⍝ SWIG-friendly facade for datamunge::stats::XGBoostRegressor — regularized, second-order gradient boosting regression with the same tree-growing objective as the XGBoost algorithm.
 ⍝
-⍝ **Members:** `dm∆XGBoostRegressor∆predictor_names`, `dm∆XGBoostRegressor∆observations`, `dm∆XGBoostRegressor∆n_trees`, `dm∆XGBoostRegressor∆feature_importance`, `dm∆XGBoostRegressor∆fitted_values`, `dm∆XGBoostRegressor∆r_squared`, `dm∆XGBoostRegressor∆rmse`, `dm∆XGBoostRegressor∆training_deviance`, `dm∆XGBoostRegressor∆summary`, `dm∆XGBoostRegressor∆print_summary`, `dm∆XGBoostRegressor∆predict`, `dm∆XGBoostRegressor∆plot_predicted_vs_actual`, `dm∆XGBoostRegressor∆plot_residuals_vs_fitted`, `dm∆XGBoostRegressor∆plot_training_deviance`.
+⍝ **Members:** `dm∆XGBoostRegressor∆predictor_names`, `dm∆XGBoostRegressor∆observations`, `dm∆XGBoostRegressor∆n_trees`, `dm∆XGBoostRegressor∆feature_importance`, `dm∆XGBoostRegressor∆fitted_values`, `dm∆XGBoostRegressor∆r_squared`, `dm∆XGBoostRegressor∆rmse`, `dm∆XGBoostRegressor∆training_deviance`, `dm∆XGBoostRegressor∆summary`, `dm∆XGBoostRegressor∆print_summary`, `dm∆XGBoostRegressor∆predict`, `dm∆XGBoostRegressor∆plot_predicted_vs_actual`, `dm∆XGBoostRegressor∆plot_residuals_vs_fitted`, `dm∆XGBoostRegressor∆plot_training_deviance`, `dm∆XGBoostRegressor∆plot_residuals`, `dm∆XGBoostRegressor∆plot_diagnostics`, `dm∆XGBoostRegressor∆plot_importance`.
 ⍝
 ⍝ Handles are `('XGBoostRegressor' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -47822,7 +49348,7 @@ dm⍙load
 ⍝ **Result:** XGBoostRegressor handle
 ⍝
 ⍝ - C++: `datamunge::XGBoostRegressor::XGBoostRegressor(const DataFrame & data, const std::string & formula, std::size_t n_trees = 100, double learning_rate = 0.29999999999999999, std::size_t max_depth = 6, double lambda = 1.0, double alpha = 0.0, double gamma = 0.0, double min_child_weight = 1.0, std::size_t min_samples_leaf = 1, double subsample = 1.0, double colsample_bytree = 1.0, std::uint64_t seed = 42)`
- (⍙M ⍙E Z)←(¯2 1 3034) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3130) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47837,7 +49363,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::XGBoostRegressor::predictor_names() const`
- (⍙M ⍙E Z)←(3020 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3113 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47852,7 +49378,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::XGBoostRegressor::observations() const`
- (⍙M ⍙E Z)←(3021 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3114 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47867,7 +49393,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::XGBoostRegressor::n_trees() const`
- (⍙M ⍙E Z)←(3022 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3115 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47882,7 +49408,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::XGBoostRegressor::feature_importance() const`
- (⍙M ⍙E Z)←(3023 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3116 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47897,7 +49423,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::XGBoostRegressor::fitted_values() const`
- (⍙M ⍙E Z)←(3024 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3117 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47912,7 +49438,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::XGBoostRegressor::r_squared() const`
- (⍙M ⍙E Z)←(3025 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3118 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47927,7 +49453,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::XGBoostRegressor::rmse() const`
- (⍙M ⍙E Z)←(3026 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3119 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47942,7 +49468,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::XGBoostRegressor::training_deviance() const`
- (⍙M ⍙E Z)←(3027 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3120 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47957,7 +49483,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::XGBoostRegressor::summary() const`
- (⍙M ⍙E Z)←(3028 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3121 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47970,7 +49496,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::XGBoostRegressor::print_summary() const`
- (⍙M ⍙E ⍙Z)←(3029 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3122 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -47988,7 +49514,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::XGBoostRegressor::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(3030 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3123 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48003,7 +49529,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::XGBoostRegressor::plot_predicted_vs_actual() const`
- (⍙M ⍙E Z)←(3031 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3124 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48018,7 +49544,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::XGBoostRegressor::plot_residuals_vs_fitted() const`
- (⍙M ⍙E Z)←(3032 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3125 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48033,14 +49559,64 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::XGBoostRegressor::plot_training_deviance() const`
- (⍙M ⍙E Z)←(3033 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3126 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆XGBoostRegressor∆plot_residuals H;⍙M;⍙E
+⍝ The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆XGBoostRegressor∆plot_residuals obj
+⍝ ```
+⍝
+⍝ **Result:** RPlot handle: The plot.
+⍝
+⍝ - C++: `datamunge::graphics::RPlot datamunge::XGBoostRegressor::plot_residuals() const`
+ (⍙M ⍙E Z)←(3127 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆XGBoostRegressor∆plot_diagnostics H;⍙M;⍙E
+⍝ The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆XGBoostRegressor∆plot_diagnostics obj
+⍝ ```
+⍝
+⍝ **Result:** RLayout handle: The layout of the standard figures.
+⍝
+⍝ - C++: `datamunge::graphics::RLayout datamunge::XGBoostRegressor::plot_diagnostics() const`
+ (⍙M ⍙E Z)←(3128 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←H dm∆XGBoostRegressor∆plot_importance B;⍙M;⍙E
+⍝ Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←obj dm∆XGBoostRegressor∆plot_importance ⍬
+⍝ Z←obj dm∆XGBoostRegressor∆plot_importance top
+⍝ ```
+⍝ The right argument is the vector of arguments (one argument may be given alone; ⍬ for none).
+⍝
+⍝ **Arguments:**
+⍝ - `top` integer, default 0: Draw only the `top` most important predictors; 0 draws all.
+⍝
+⍝ **Result:** RPlot handle: The plot.
+⍝
+⍝ - C++: `datamunge::graphics::RPlot datamunge::XGBoostRegressor::plot_importance(std::size_t top = 0) const`
+ (⍙M ⍙E Z)←(3129 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←dm∆KernelRegression∆new B;⍙M;⍙E
 ⍝ SWIG-friendly facade for datamunge::stats::KernelRegression — Nadaraya-Watson kernel regression, a nonparametric fit where each prediction is a kernel-weighted average of training responses.
 ⍝
-⍝ **Members:** `dm∆KernelRegression∆predictor_names`, `dm∆KernelRegression∆observations`, `dm∆KernelRegression∆bandwidth`, `dm∆KernelRegression∆bandwidth_was_selected`, `dm∆KernelRegression∆bandwidth_grid`, `dm∆KernelRegression∆cv_mean_squared_error`, `dm∆KernelRegression∆fitted_values`, `dm∆KernelRegression∆r_squared`, `dm∆KernelRegression∆rmse`, `dm∆KernelRegression∆summary`, `dm∆KernelRegression∆print_summary`, `dm∆KernelRegression∆predict`, `dm∆KernelRegression∆plot_fit`, `dm∆KernelRegression∆plot_predicted_vs_actual`, `dm∆KernelRegression∆plot_residuals_vs_fitted`, `dm∆KernelRegression∆plot_cv_curve`.
+⍝ **Members:** `dm∆KernelRegression∆predictor_names`, `dm∆KernelRegression∆observations`, `dm∆KernelRegression∆bandwidth`, `dm∆KernelRegression∆bandwidth_was_selected`, `dm∆KernelRegression∆bandwidth_grid`, `dm∆KernelRegression∆cv_mean_squared_error`, `dm∆KernelRegression∆fitted_values`, `dm∆KernelRegression∆r_squared`, `dm∆KernelRegression∆rmse`, `dm∆KernelRegression∆summary`, `dm∆KernelRegression∆print_summary`, `dm∆KernelRegression∆predict`, `dm∆KernelRegression∆plot_fit`, `dm∆KernelRegression∆plot_predicted_vs_actual`, `dm∆KernelRegression∆plot_residuals_vs_fitted`, `dm∆KernelRegression∆plot_cv_curve`, `dm∆KernelRegression∆plot_residuals`, `dm∆KernelRegression∆plot_diagnostics`.
 ⍝
 ⍝ Handles are `('KernelRegression' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -48065,7 +49641,7 @@ dm⍙load
 ⍝ **Result:** KernelRegression handle
 ⍝
 ⍝ - C++: `datamunge::KernelRegression::KernelRegression(const DataFrame & data, const std::string & formula, const std::string & kernel = "gaussian", double bandwidth = -1.0, std::size_t n_bandwidth = 50, bool standardize = true)`
- (⍙M ⍙E Z)←(¯2 1 3051) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3149) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48080,7 +49656,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::KernelRegression::predictor_names() const`
- (⍙M ⍙E Z)←(3035 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3131 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48095,7 +49671,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::KernelRegression::observations() const`
- (⍙M ⍙E Z)←(3036 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3132 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48110,7 +49686,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::KernelRegression::bandwidth() const`
- (⍙M ⍙E Z)←(3037 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3133 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48125,7 +49701,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::KernelRegression::bandwidth_was_selected() const`
- (⍙M ⍙E Z)←(3038 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3134 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48140,7 +49716,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::KernelRegression::bandwidth_grid() const`
- (⍙M ⍙E Z)←(3039 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3135 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48155,7 +49731,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::KernelRegression::cv_mean_squared_error() const`
- (⍙M ⍙E Z)←(3040 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3136 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48170,7 +49746,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::KernelRegression::fitted_values() const`
- (⍙M ⍙E Z)←(3041 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3137 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48185,7 +49761,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::KernelRegression::r_squared() const`
- (⍙M ⍙E Z)←(3042 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3138 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48200,7 +49776,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::KernelRegression::rmse() const`
- (⍙M ⍙E Z)←(3043 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3139 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48215,7 +49791,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::KernelRegression::summary() const`
- (⍙M ⍙E Z)←(3044 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3140 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48228,7 +49804,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::KernelRegression::print_summary() const`
- (⍙M ⍙E ⍙Z)←(3045 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3141 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48246,7 +49822,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::KernelRegression::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(3046 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3142 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48267,7 +49843,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::KernelRegression::plot_fit(const DataFrame & data, std::size_t grid_resolution = 200) const`
- (⍙M ⍙E Z)←(3047 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3143 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48282,7 +49858,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::KernelRegression::plot_predicted_vs_actual() const`
- (⍙M ⍙E Z)←(3048 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3144 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48297,7 +49873,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::KernelRegression::plot_residuals_vs_fitted() const`
- (⍙M ⍙E Z)←(3049 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3145 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48312,14 +49888,44 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::KernelRegression::plot_cv_curve() const`
- (⍙M ⍙E Z)←(3050 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3146 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆KernelRegression∆plot_residuals H;⍙M;⍙E
+⍝ The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆KernelRegression∆plot_residuals obj
+⍝ ```
+⍝
+⍝ **Result:** RPlot handle: The plot.
+⍝
+⍝ - C++: `datamunge::graphics::RPlot datamunge::KernelRegression::plot_residuals() const`
+ (⍙M ⍙E Z)←(3147 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆KernelRegression∆plot_diagnostics H;⍙M;⍙E
+⍝ The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆KernelRegression∆plot_diagnostics obj
+⍝ ```
+⍝
+⍝ **Result:** RLayout handle: The layout of the standard figures.
+⍝
+⍝ - C++: `datamunge::graphics::RLayout datamunge::KernelRegression::plot_diagnostics() const`
+ (⍙M ⍙E Z)←(3148 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←dm∆GaussianProcessRegression∆new B;⍙M;⍙E
 ⍝ SWIG-friendly facade for datamunge::stats::GaussianProcessRegression — exact Gaussian process regression with an RBF kernel, fit via Cholesky decomposition. Unlike every other regressor here, predictions come with a principled posterior confidence interval; see predict_frame().
 ⍝
-⍝ **Members:** `dm∆GaussianProcessRegression∆predictor_names`, `dm∆GaussianProcessRegression∆observations`, `dm∆GaussianProcessRegression∆length_scale`, `dm∆GaussianProcessRegression∆signal_variance`, `dm∆GaussianProcessRegression∆noise_variance`, `dm∆GaussianProcessRegression∆log_marginal_likelihood`, `dm∆GaussianProcessRegression∆length_scale_was_selected`, `dm∆GaussianProcessRegression∆noise_ratio_was_selected`, `dm∆GaussianProcessRegression∆length_scale_grid`, `dm∆GaussianProcessRegression∆length_scale_profile_log_likelihood`, `dm∆GaussianProcessRegression∆fitted_values`, `dm∆GaussianProcessRegression∆r_squared`, `dm∆GaussianProcessRegression∆rmse`, `dm∆GaussianProcessRegression∆summary`, `dm∆GaussianProcessRegression∆print_summary`, `dm∆GaussianProcessRegression∆predict`, `dm∆GaussianProcessRegression∆predict_frame`, `dm∆GaussianProcessRegression∆plot_fit`, `dm∆GaussianProcessRegression∆plot_predicted_vs_actual`, `dm∆GaussianProcessRegression∆plot_residuals_vs_fitted`, `dm∆GaussianProcessRegression∆plot_length_scale_profile`.
+⍝ **Members:** `dm∆GaussianProcessRegression∆predictor_names`, `dm∆GaussianProcessRegression∆observations`, `dm∆GaussianProcessRegression∆length_scale`, `dm∆GaussianProcessRegression∆signal_variance`, `dm∆GaussianProcessRegression∆noise_variance`, `dm∆GaussianProcessRegression∆log_marginal_likelihood`, `dm∆GaussianProcessRegression∆length_scale_was_selected`, `dm∆GaussianProcessRegression∆noise_ratio_was_selected`, `dm∆GaussianProcessRegression∆length_scale_grid`, `dm∆GaussianProcessRegression∆length_scale_profile_log_likelihood`, `dm∆GaussianProcessRegression∆fitted_values`, `dm∆GaussianProcessRegression∆r_squared`, `dm∆GaussianProcessRegression∆rmse`, `dm∆GaussianProcessRegression∆summary`, `dm∆GaussianProcessRegression∆print_summary`, `dm∆GaussianProcessRegression∆predict`, `dm∆GaussianProcessRegression∆predict_frame`, `dm∆GaussianProcessRegression∆plot_fit`, `dm∆GaussianProcessRegression∆plot_predicted_vs_actual`, `dm∆GaussianProcessRegression∆plot_residuals_vs_fitted`, `dm∆GaussianProcessRegression∆plot_length_scale_profile`, `dm∆GaussianProcessRegression∆plot_residuals`, `dm∆GaussianProcessRegression∆plot_diagnostics`.
 ⍝
 ⍝ Handles are `('GaussianProcessRegression' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -48346,7 +49952,7 @@ dm⍙load
 ⍝ **Result:** GaussianProcessRegression handle
 ⍝
 ⍝ - C++: `datamunge::GaussianProcessRegression::GaussianProcessRegression(const DataFrame & data, const std::string & formula, double length_scale = -1.0, double noise_ratio = -1.0, std::size_t n_length_scale_grid = 20, std::size_t n_noise_grid = 15, bool standardize = true)`
- (⍙M ⍙E Z)←(¯2 1 3073) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3173) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48361,7 +49967,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::GaussianProcessRegression::predictor_names() const`
- (⍙M ⍙E Z)←(3052 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3150 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48376,7 +49982,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::GaussianProcessRegression::observations() const`
- (⍙M ⍙E Z)←(3053 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3151 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48391,7 +49997,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::GaussianProcessRegression::length_scale() const`
- (⍙M ⍙E Z)←(3054 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3152 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48406,7 +50012,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::GaussianProcessRegression::signal_variance() const`
- (⍙M ⍙E Z)←(3055 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3153 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48421,7 +50027,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::GaussianProcessRegression::noise_variance() const`
- (⍙M ⍙E Z)←(3056 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3154 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48436,7 +50042,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::GaussianProcessRegression::log_marginal_likelihood() const`
- (⍙M ⍙E Z)←(3057 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3155 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48451,7 +50057,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::GaussianProcessRegression::length_scale_was_selected() const`
- (⍙M ⍙E Z)←(3058 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3156 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48466,7 +50072,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::GaussianProcessRegression::noise_ratio_was_selected() const`
- (⍙M ⍙E Z)←(3059 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3157 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48481,7 +50087,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GaussianProcessRegression::length_scale_grid() const`
- (⍙M ⍙E Z)←(3060 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3158 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48496,7 +50102,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GaussianProcessRegression::length_scale_profile_log_likelihood() const`
- (⍙M ⍙E Z)←(3061 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3159 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48511,7 +50117,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GaussianProcessRegression::fitted_values() const`
- (⍙M ⍙E Z)←(3062 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3160 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48526,7 +50132,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::GaussianProcessRegression::r_squared() const`
- (⍙M ⍙E Z)←(3063 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3161 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48541,7 +50147,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::GaussianProcessRegression::rmse() const`
- (⍙M ⍙E Z)←(3064 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3162 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48556,7 +50162,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::GaussianProcessRegression::summary() const`
- (⍙M ⍙E Z)←(3065 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3163 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48569,7 +50175,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::GaussianProcessRegression::print_summary() const`
- (⍙M ⍙E ⍙Z)←(3066 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3164 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48587,7 +50193,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GaussianProcessRegression::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(3067 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3165 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48610,7 +50216,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::GaussianProcessRegression::predict_frame(const DataFrame & newdata, const std::string & interval_kind = "none", double level = 0.94999999999999996) const`
- (⍙M ⍙E Z)←(3068 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3166 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48633,7 +50239,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::GaussianProcessRegression::plot_fit(const DataFrame & data, std::size_t grid_resolution = 200, double level = 0.94999999999999996) const`
- (⍙M ⍙E Z)←(3069 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3167 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48648,7 +50254,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::GaussianProcessRegression::plot_predicted_vs_actual() const`
- (⍙M ⍙E Z)←(3070 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3168 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48663,7 +50269,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::GaussianProcessRegression::plot_residuals_vs_fitted() const`
- (⍙M ⍙E Z)←(3071 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3169 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48678,14 +50284,44 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::GaussianProcessRegression::plot_length_scale_profile() const`
- (⍙M ⍙E Z)←(3072 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3170 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆GaussianProcessRegression∆plot_residuals H;⍙M;⍙E
+⍝ The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆GaussianProcessRegression∆plot_residuals obj
+⍝ ```
+⍝
+⍝ **Result:** RPlot handle: The plot.
+⍝
+⍝ - C++: `datamunge::graphics::RPlot datamunge::GaussianProcessRegression::plot_residuals() const`
+ (⍙M ⍙E Z)←(3171 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆GaussianProcessRegression∆plot_diagnostics H;⍙M;⍙E
+⍝ The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆GaussianProcessRegression∆plot_diagnostics obj
+⍝ ```
+⍝
+⍝ **Result:** RLayout handle: The layout of the standard figures.
+⍝
+⍝ - C++: `datamunge::graphics::RLayout datamunge::GaussianProcessRegression::plot_diagnostics() const`
+ (⍙M ⍙E Z)←(3172 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←dm∆NaiveBayesClassifier∆new B;⍙M;⍙E
 ⍝ SWIG-friendly facade for datamunge::stats::NaiveBayesClassifier — a Naive Bayes classifier that models numeric predictors with per-class Gaussians and categorical predictors with per-class frequency tables (each categorical predictor's levels modeled jointly as one variable, not as separate independent dummy features).
 ⍝
-⍝ **Members:** `dm∆NaiveBayesClassifier∆classes`, `dm∆NaiveBayesClassifier∆predictor_names`, `dm∆NaiveBayesClassifier∆observations`, `dm∆NaiveBayesClassifier∆class_priors`, `dm∆NaiveBayesClassifier∆training_accuracy`, `dm∆NaiveBayesClassifier∆confusion_matrix`, `dm∆NaiveBayesClassifier∆summary`, `dm∆NaiveBayesClassifier∆print_summary`, `dm∆NaiveBayesClassifier∆predict`, `dm∆NaiveBayesClassifier∆predict_frame`, `dm∆NaiveBayesClassifier∆plot_classification`, `dm∆NaiveBayesClassifier∆plot_decision_regions`.
+⍝ **Members:** `dm∆NaiveBayesClassifier∆classes`, `dm∆NaiveBayesClassifier∆predictor_names`, `dm∆NaiveBayesClassifier∆observations`, `dm∆NaiveBayesClassifier∆class_priors`, `dm∆NaiveBayesClassifier∆training_accuracy`, `dm∆NaiveBayesClassifier∆confusion_matrix`, `dm∆NaiveBayesClassifier∆summary`, `dm∆NaiveBayesClassifier∆print_summary`, `dm∆NaiveBayesClassifier∆predict`, `dm∆NaiveBayesClassifier∆predict_frame`, `dm∆NaiveBayesClassifier∆plot_classification`, `dm∆NaiveBayesClassifier∆plot_decision_regions`, `dm∆NaiveBayesClassifier∆plot_diagnostics`.
 ⍝
 ⍝ Handles are `('NaiveBayesClassifier' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -48706,7 +50342,7 @@ dm⍙load
 ⍝ **Result:** NaiveBayesClassifier handle
 ⍝
 ⍝ - C++: `datamunge::NaiveBayesClassifier::NaiveBayesClassifier(const DataFrame & data, const std::string & formula, double laplace_smoothing = 1.0, double var_smoothing = 1.0000000000000001E-9)`
- (⍙M ⍙E Z)←(¯2 1 3086) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3187) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48721,7 +50357,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::NaiveBayesClassifier::classes() const`
- (⍙M ⍙E Z)←(3074 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3174 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48736,7 +50372,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::NaiveBayesClassifier::predictor_names() const`
- (⍙M ⍙E Z)←(3075 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3175 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48751,7 +50387,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::NaiveBayesClassifier::observations() const`
- (⍙M ⍙E Z)←(3076 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3176 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48766,7 +50402,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::NaiveBayesClassifier::class_priors() const`
- (⍙M ⍙E Z)←(3077 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3177 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48781,7 +50417,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::NaiveBayesClassifier::training_accuracy() const`
- (⍙M ⍙E Z)←(3078 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3178 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48796,7 +50432,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::NaiveBayesClassifier::confusion_matrix() const`
- (⍙M ⍙E Z)←(3079 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3179 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48811,7 +50447,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::NaiveBayesClassifier::summary() const`
- (⍙M ⍙E Z)←(3080 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3180 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48824,7 +50460,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::NaiveBayesClassifier::print_summary() const`
- (⍙M ⍙E ⍙Z)←(3081 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3181 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48842,7 +50478,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::NaiveBayesClassifier::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(3082 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3182 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48860,7 +50496,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::NaiveBayesClassifier::predict_frame(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(3083 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3183 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48881,7 +50517,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::NaiveBayesClassifier::plot_classification(const DataFrame & data, const std::string & x_feature, const std::string & y_feature) const`
- (⍙M ⍙E Z)←(3084 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3184 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48903,14 +50539,29 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::NaiveBayesClassifier::plot_decision_regions(const std::string & x_feature, const std::string & y_feature, std::size_t grid_resolution = 60) const`
- (⍙M ⍙E Z)←(3085 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3185 1 H) dm⍙native B
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆NaiveBayesClassifier∆plot_diagnostics H;⍙M;⍙E
+⍝ The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆NaiveBayesClassifier∆plot_diagnostics obj
+⍝ ```
+⍝
+⍝ **Result:** RLayout handle: The layout.
+⍝
+⍝ - C++: `datamunge::graphics::RLayout datamunge::NaiveBayesClassifier::plot_diagnostics() const`
+ (⍙M ⍙E Z)←(3186 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
 ∇Z←dm∆GLM∆new B;⍙M;⍙E
 ⍝ SWIG-friendly facade for datamunge::stats::GLM — a generalized linear model (gaussian, binomial, poisson, or Gamma family with its canonical link, matching R's glm() defaults) fit by iteratively reweighted least squares.
 ⍝
-⍝ **Members:** `dm∆GLM∆formula_text`, `dm∆GLM∆family`, `dm∆GLM∆has_intercept`, `dm∆GLM∆observations`, `dm∆GLM∆rank`, `dm∆GLM∆degrees_of_freedom`, `dm∆GLM∆coefficients`, `dm∆GLM∆coefficient_names`, `dm∆GLM∆fitted_values`, `dm∆GLM∆linear_predictors`, `dm∆GLM∆residuals`, `dm∆GLM∆pearson_residuals`, `dm∆GLM∆standardized_residuals`, `dm∆GLM∆leverage`, `dm∆GLM∆standard_errors`, `dm∆GLM∆test_statistics`, `dm∆GLM∆p_values`, `dm∆GLM∆deviance`, `dm∆GLM∆null_deviance`, `dm∆GLM∆dispersion`, `dm∆GLM∆aic`, `dm∆GLM∆confidence_interval_lower`, `dm∆GLM∆confidence_interval_upper`, `dm∆GLM∆summary`, `dm∆GLM∆print_summary`, `dm∆GLM∆predict`, `dm∆GLM∆predict_frame`, `dm∆GLM∆plot_residuals_vs_fitted`, `dm∆GLM∆plot_normal_qq`, `dm∆GLM∆plot_scale_location`, `dm∆GLM∆plot_residuals_vs_leverage`, `dm∆GLM∆save_diagnostic_plots`.
+⍝ **Members:** `dm∆GLM∆formula_text`, `dm∆GLM∆family`, `dm∆GLM∆has_intercept`, `dm∆GLM∆observations`, `dm∆GLM∆rank`, `dm∆GLM∆degrees_of_freedom`, `dm∆GLM∆coefficients`, `dm∆GLM∆coefficient_names`, `dm∆GLM∆fitted_values`, `dm∆GLM∆linear_predictors`, `dm∆GLM∆residuals`, `dm∆GLM∆pearson_residuals`, `dm∆GLM∆standardized_residuals`, `dm∆GLM∆leverage`, `dm∆GLM∆standard_errors`, `dm∆GLM∆test_statistics`, `dm∆GLM∆p_values`, `dm∆GLM∆deviance`, `dm∆GLM∆null_deviance`, `dm∆GLM∆dispersion`, `dm∆GLM∆aic`, `dm∆GLM∆confidence_interval_lower`, `dm∆GLM∆confidence_interval_upper`, `dm∆GLM∆summary`, `dm∆GLM∆print_summary`, `dm∆GLM∆predict`, `dm∆GLM∆predict_frame`, `dm∆GLM∆plot_residuals_vs_fitted`, `dm∆GLM∆plot_normal_qq`, `dm∆GLM∆plot_scale_location`, `dm∆GLM∆plot_residuals_vs_leverage`, `dm∆GLM∆plot_residuals`, `dm∆GLM∆plot_diagnostics`, `dm∆GLM∆save_diagnostic_plots`.
 ⍝
 ⍝ Handles are `('GLM' id)`; release them with `dm∆Delete obj`.
 ⍝
@@ -48935,7 +50586,7 @@ dm⍙load
 ⍝ **Result:** GLM handle
 ⍝
 ⍝ - C++: `datamunge::GLM::GLM(const DataFrame & data, const std::string & formula, const std::string & family = "gaussian", const std::string & weights_column = "", std::size_t max_iter = 25, double tol = 1.0E-8)`
- (⍙M ⍙E Z)←(¯2 1 3119) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3222) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48950,7 +50601,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::GLM::formula_text() const`
- (⍙M ⍙E Z)←(3087 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3188 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48965,7 +50616,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::GLM::family() const`
- (⍙M ⍙E Z)←(3088 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3189 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48980,7 +50631,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::GLM::has_intercept() const`
- (⍙M ⍙E Z)←(3089 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3190 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -48995,7 +50646,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::GLM::observations() const`
- (⍙M ⍙E Z)←(3090 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3191 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49010,7 +50661,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::GLM::rank() const`
- (⍙M ⍙E Z)←(3091 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3192 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49025,7 +50676,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::GLM::degrees_of_freedom() const`
- (⍙M ⍙E Z)←(3092 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3193 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49040,7 +50691,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLM::coefficients() const`
- (⍙M ⍙E Z)←(3093 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3194 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49055,7 +50706,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::GLM::coefficient_names() const`
- (⍙M ⍙E Z)←(3094 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3195 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49070,7 +50721,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLM::fitted_values() const`
- (⍙M ⍙E Z)←(3095 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3196 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49085,7 +50736,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLM::linear_predictors() const`
- (⍙M ⍙E Z)←(3096 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3197 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49100,7 +50751,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLM::residuals() const`
- (⍙M ⍙E Z)←(3097 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3198 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49115,7 +50766,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLM::pearson_residuals() const`
- (⍙M ⍙E Z)←(3098 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3199 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49130,7 +50781,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLM::standardized_residuals() const`
- (⍙M ⍙E Z)←(3099 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3200 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49145,7 +50796,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLM::leverage() const`
- (⍙M ⍙E Z)←(3100 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3201 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49160,7 +50811,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLM::standard_errors() const`
- (⍙M ⍙E Z)←(3101 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3202 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49175,7 +50826,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLM::test_statistics() const`
- (⍙M ⍙E Z)←(3102 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3203 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49190,7 +50841,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLM::p_values() const`
- (⍙M ⍙E Z)←(3103 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3204 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49205,7 +50856,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::GLM::deviance() const`
- (⍙M ⍙E Z)←(3104 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3205 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49220,7 +50871,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::GLM::null_deviance() const`
- (⍙M ⍙E Z)←(3105 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3206 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49235,7 +50886,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::GLM::dispersion() const`
- (⍙M ⍙E Z)←(3106 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3207 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49250,7 +50901,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::GLM::aic() const`
- (⍙M ⍙E Z)←(3107 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3208 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49270,7 +50921,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLM::confidence_interval_lower(double level = 0.94999999999999996) const`
- (⍙M ⍙E Z)←(3108 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3209 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49290,7 +50941,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLM::confidence_interval_upper(double level = 0.94999999999999996) const`
- (⍙M ⍙E Z)←(3109 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3210 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49305,7 +50956,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::GLM::summary() const`
- (⍙M ⍙E Z)←(3110 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3211 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49318,7 +50969,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::GLM::print_summary() const`
- (⍙M ⍙E ⍙Z)←(3111 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3212 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49336,7 +50987,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::GLM::predict(const DataFrame & newdata) const`
- (⍙M ⍙E Z)←(3112 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3213 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49359,7 +51010,7 @@ dm⍙load
 ⍝ **Result:** DataFrame handle, or ⍬
 ⍝
 ⍝ - C++: `DataFrame * datamunge::GLM::predict_frame(const DataFrame & newdata, const std::string & interval_kind = "none", double level = 0.94999999999999996) const`
- (⍙M ⍙E Z)←(3113 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3214 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49374,7 +51025,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::GLM::plot_residuals_vs_fitted() const`
- (⍙M ⍙E Z)←(3114 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3215 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49389,7 +51040,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::GLM::plot_normal_qq() const`
- (⍙M ⍙E Z)←(3115 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3216 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49404,7 +51055,7 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::GLM::plot_scale_location() const`
- (⍙M ⍙E Z)←(3116 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3217 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49419,7 +51070,37 @@ dm⍙load
 ⍝ **Result:** RPlot handle
 ⍝
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::GLM::plot_residuals_vs_leverage() const`
- (⍙M ⍙E Z)←(3117 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3218 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆GLM∆plot_residuals H;⍙M;⍙E
+⍝ The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆GLM∆plot_residuals obj
+⍝ ```
+⍝
+⍝ **Result:** RPlot handle: The plot.
+⍝
+⍝ - C++: `datamunge::graphics::RPlot datamunge::GLM::plot_residuals() const`
+ (⍙M ⍙E Z)←(3219 2 H) dm⍙native ⍬
+ ⍙M ⎕ES ⍙E
+∇
+
+∇Z←dm∆GLM∆plot_diagnostics H;⍙M;⍙E
+⍝ The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+⍝
+⍝ **Usage:**
+⍝ ```apl
+⍝ Z←dm∆GLM∆plot_diagnostics obj
+⍝ ```
+⍝
+⍝ **Result:** RLayout handle: The layout of the standard figures.
+⍝
+⍝ - C++: `datamunge::graphics::RLayout datamunge::GLM::plot_diagnostics() const`
+ (⍙M ⍙E Z)←(3220 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49435,7 +51116,7 @@ dm⍙load
 ⍝ - `path_prefix` character vector
 ⍝
 ⍝ - C++: `void datamunge::GLM::save_diagnostic_plots(const std::string & path_prefix) const`
- (⍙M ⍙E ⍙Z)←(3118 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3221 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49460,7 +51141,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle
 ⍝
 ⍝ - C++: `datamunge::Tensor::Tensor(const std::vector<std::size_t> & shape, const std::string & dtype = "float64")`
- (⍙M ⍙E Z)←(¯2 1 3199) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3302) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49478,7 +51159,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::zeros(const std::vector<std::size_t> & shape)`
- (⍙M ⍙E Z)←(3120 0) dm⍙native B
+ (⍙M ⍙E Z)←(3223 0) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49496,7 +51177,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::ones(const std::vector<std::size_t> & shape)`
- (⍙M ⍙E Z)←(3121 0) dm⍙native B
+ (⍙M ⍙E Z)←(3224 0) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49516,7 +51197,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::full(const std::vector<std::size_t> & shape, double value)`
- (⍙M ⍙E Z)←(3122 1) dm⍙native B
+ (⍙M ⍙E Z)←(3225 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49536,7 +51217,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::from_values(const std::vector<std::size_t> & shape, const std::vector<double> & values)`
- (⍙M ⍙E Z)←(3123 1) dm⍙native B
+ (⍙M ⍙E Z)←(3226 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49556,7 +51237,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::from_bool_values(const std::vector<std::size_t> & shape, const std::vector<int> & values)`
- (⍙M ⍙E Z)←(3124 1) dm⍙native B
+ (⍙M ⍙E Z)←(3227 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49576,7 +51257,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::from_string_values(const std::vector<std::size_t> & shape, const std::vector<std::string> & values)`
- (⍙M ⍙E Z)←(3125 1) dm⍙native B
+ (⍙M ⍙E Z)←(3228 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49598,7 +51279,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::arange(double start, double stop, double step = 1.0)`
- (⍙M ⍙E Z)←(3126 1) dm⍙native B
+ (⍙M ⍙E Z)←(3229 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49616,7 +51297,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::eye(std::size_t n)`
- (⍙M ⍙E Z)←(3127 0) dm⍙native B
+ (⍙M ⍙E Z)←(3230 0) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49631,7 +51312,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::Tensor::ndim() const`
- (⍙M ⍙E Z)←(3128 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3231 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49646,7 +51327,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::size_t> datamunge::Tensor::shape() const`
- (⍙M ⍙E Z)←(3129 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3232 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49661,7 +51342,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::Tensor::size() const`
- (⍙M ⍙E Z)←(3130 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3233 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49676,7 +51357,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::Tensor::dtype_name() const`
- (⍙M ⍙E Z)←(3131 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3234 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49694,7 +51375,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::Tensor::at(const std::vector<std::size_t> & index) const`
- (⍙M ⍙E Z)←(3132 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3235 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49712,7 +51393,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `void datamunge::Tensor::set(const std::vector<std::size_t> & index, double value)`
- (⍙M ⍙E ⍙Z)←(3133 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3236 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49730,7 +51411,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::Tensor::string_at(const std::vector<std::size_t> & index) const`
- (⍙M ⍙E Z)←(3134 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3237 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49748,7 +51429,7 @@ dm⍙load
 ⍝ - `value` character vector
 ⍝
 ⍝ - C++: `void datamunge::Tensor::set_string(const std::vector<std::size_t> & index, const std::string & value)`
- (⍙M ⍙E ⍙Z)←(3135 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3238 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49766,7 +51447,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::Tensor::at_flat(std::size_t i) const`
- (⍙M ⍙E Z)←(3136 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3239 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49784,7 +51465,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `void datamunge::Tensor::set_flat(std::size_t i, double value)`
- (⍙M ⍙E ⍙Z)←(3137 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3240 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49802,7 +51483,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::Tensor::string_at_flat(std::size_t i) const`
- (⍙M ⍙E Z)←(3138 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3241 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49820,7 +51501,7 @@ dm⍙load
 ⍝ - `value` character vector
 ⍝
 ⍝ - C++: `void datamunge::Tensor::set_string_flat(std::size_t i, const std::string & value)`
- (⍙M ⍙E ⍙Z)←(3139 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3242 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49838,7 +51519,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::reshape(const std::vector<std::size_t> & new_shape) const`
- (⍙M ⍙E Z)←(3140 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3243 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49853,7 +51534,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::flatten() const`
- (⍙M ⍙E Z)←(3141 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3244 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49873,7 +51554,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::transpose(const std::vector<std::size_t> & permutation = {}) const`
- (⍙M ⍙E Z)←(3142 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3245 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49888,7 +51569,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::squeeze() const`
- (⍙M ⍙E Z)←(3143 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3246 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49906,7 +51587,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::squeeze_axis(std::size_t axis) const`
- (⍙M ⍙E Z)←(3144 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3247 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49924,7 +51605,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::expand_dims(std::size_t axis) const`
- (⍙M ⍙E Z)←(3145 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3248 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49947,7 +51628,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::slice(std::size_t axis, std::size_t start, std::size_t stop, std::size_t step = 1) const`
- (⍙M ⍙E Z)←(3146 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3249 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49967,7 +51648,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::index_select(std::size_t axis, const std::vector<std::size_t> & indices) const`
- (⍙M ⍙E Z)←(3147 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3250 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -49988,7 +51669,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::concatenate2(const Tensor & a, const Tensor & b, std::size_t axis)`
- (⍙M ⍙E Z)←(3148 1) dm⍙native B
+ (⍙M ⍙E Z)←(3251 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50009,7 +51690,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::stack2(const Tensor & a, const Tensor & b, std::size_t axis)`
- (⍙M ⍙E Z)←(3149 1) dm⍙native B
+ (⍙M ⍙E Z)←(3252 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50027,7 +51708,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::add(const Tensor & other) const`
- (⍙M ⍙E Z)←(3150 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3253 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50045,7 +51726,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::subtract(const Tensor & other) const`
- (⍙M ⍙E Z)←(3151 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3254 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50063,7 +51744,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::multiply(const Tensor & other) const`
- (⍙M ⍙E Z)←(3152 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3255 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50081,7 +51762,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::divide(const Tensor & other) const`
- (⍙M ⍙E Z)←(3153 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3256 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50099,7 +51780,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::power(const Tensor & other) const`
- (⍙M ⍙E Z)←(3154 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3257 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50117,7 +51798,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::add_scalar(double scalar) const`
- (⍙M ⍙E Z)←(3155 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3258 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50135,7 +51816,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::subtract_scalar(double scalar) const`
- (⍙M ⍙E Z)←(3156 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3259 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50153,7 +51834,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::multiply_scalar(double scalar) const`
- (⍙M ⍙E Z)←(3157 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3260 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50171,7 +51852,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::divide_scalar(double scalar) const`
- (⍙M ⍙E Z)←(3158 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3261 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50189,7 +51870,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::power_scalar(double exponent) const`
- (⍙M ⍙E Z)←(3159 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3262 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50204,7 +51885,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::negate() const`
- (⍙M ⍙E Z)←(3160 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3263 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50219,7 +51900,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::abs() const`
- (⍙M ⍙E Z)←(3161 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3264 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50234,7 +51915,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::sqrt() const`
- (⍙M ⍙E Z)←(3162 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3265 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50249,7 +51930,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::exp() const`
- (⍙M ⍙E Z)←(3163 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3266 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50264,7 +51945,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::log() const`
- (⍙M ⍙E Z)←(3164 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3267 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50282,7 +51963,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::apply(Callback * callback) const`
- (⍙M ⍙E Z)←(3165 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3268 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50300,7 +51981,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::equal(const Tensor & other) const`
- (⍙M ⍙E Z)←(3166 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3269 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50318,7 +51999,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::not_equal(const Tensor & other) const`
- (⍙M ⍙E Z)←(3167 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3270 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50336,7 +52017,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::less(const Tensor & other) const`
- (⍙M ⍙E Z)←(3168 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3271 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50354,7 +52035,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::less_equal(const Tensor & other) const`
- (⍙M ⍙E Z)←(3169 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3272 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50372,7 +52053,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::greater(const Tensor & other) const`
- (⍙M ⍙E Z)←(3170 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3273 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50390,7 +52071,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::greater_equal(const Tensor & other) const`
- (⍙M ⍙E Z)←(3171 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3274 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50405,7 +52086,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::Tensor::sum() const`
- (⍙M ⍙E Z)←(3172 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3275 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50420,7 +52101,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::Tensor::mean() const`
- (⍙M ⍙E Z)←(3173 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3276 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50435,7 +52116,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::Tensor::max() const`
- (⍙M ⍙E Z)←(3174 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3277 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50450,7 +52131,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::Tensor::min() const`
- (⍙M ⍙E Z)←(3175 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3278 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50465,7 +52146,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::Tensor::prod() const`
- (⍙M ⍙E Z)←(3176 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3279 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50480,7 +52161,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::Tensor::argmax() const`
- (⍙M ⍙E Z)←(3177 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3280 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50495,7 +52176,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::Tensor::argmin() const`
- (⍙M ⍙E Z)←(3178 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3281 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50510,7 +52191,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::Tensor::all() const`
- (⍙M ⍙E Z)←(3179 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3282 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50525,7 +52206,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::Tensor::any() const`
- (⍙M ⍙E Z)←(3180 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3283 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50546,7 +52227,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::sum_axis(std::size_t axis, bool keepdims = false) const`
- (⍙M ⍙E Z)←(3181 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3284 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50567,7 +52248,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::mean_axis(std::size_t axis, bool keepdims = false) const`
- (⍙M ⍙E Z)←(3182 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3285 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50588,7 +52269,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::max_axis(std::size_t axis, bool keepdims = false) const`
- (⍙M ⍙E Z)←(3183 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3286 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50609,7 +52290,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::min_axis(std::size_t axis, bool keepdims = false) const`
- (⍙M ⍙E Z)←(3184 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3287 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50630,7 +52311,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::prod_axis(std::size_t axis, bool keepdims = false) const`
- (⍙M ⍙E Z)←(3185 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3288 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50651,7 +52332,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::argmax_axis(std::size_t axis, bool keepdims = false) const`
- (⍙M ⍙E Z)←(3186 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3289 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50672,7 +52353,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::argmin_axis(std::size_t axis, bool keepdims = false) const`
- (⍙M ⍙E Z)←(3187 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3290 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50690,7 +52371,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::matmul(const Tensor & other) const`
- (⍙M ⍙E Z)←(3188 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3291 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50708,7 +52389,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::Tensor::dot(const Tensor & other) const`
- (⍙M ⍙E Z)←(3189 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3292 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50726,7 +52407,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::outer(const Tensor & other) const`
- (⍙M ⍙E Z)←(3190 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3293 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50744,7 +52425,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::from_image(const datamunge::image::Image & img)`
- (⍙M ⍙E Z)←(3191 0) dm⍙native B
+ (⍙M ⍙E Z)←(3294 0) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50769,7 +52450,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::conv2d(const Tensor & input, const Tensor & kernel, const Tensor & bias, int stride = 1, int padding = 0)`
- (⍙M ⍙E Z)←(3192 1) dm⍙native B
+ (⍙M ⍙E Z)←(3295 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50790,7 +52471,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::max_pool2d(int pool_size, int stride = -1) const`
- (⍙M ⍙E Z)←(3193 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3296 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50811,7 +52492,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::avg_pool2d(int pool_size, int stride = -1) const`
- (⍙M ⍙E Z)←(3194 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3297 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50826,7 +52507,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::relu() const`
- (⍙M ⍙E Z)←(3195 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3298 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50841,7 +52522,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::sigmoid() const`
- (⍙M ⍙E Z)←(3196 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3299 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50856,7 +52537,7 @@ dm⍙load
 ⍝ **Result:** Tensor handle, or ⍬
 ⍝
 ⍝ - C++: `Tensor * datamunge::Tensor::softmax() const`
- (⍙M ⍙E Z)←(3197 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3300 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50876,7 +52557,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::Tensor::to_string(std::size_t max_elements = 100) const`
- (⍙M ⍙E Z)←(3198 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3301 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50903,7 +52584,7 @@ dm⍙load
 ⍝ **Result:** Dual handle
 ⍝
 ⍝ - C++: `datamunge::Dual::Dual(double value, double derivative = 0.0)`
- (⍙M ⍙E Z)←(¯2 1 3220) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3323) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50918,7 +52599,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::Dual::value() const`
- (⍙M ⍙E Z)←(3200 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3303 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50933,7 +52614,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::Dual::derivative() const`
- (⍙M ⍙E Z)←(3201 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3304 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50951,7 +52632,7 @@ dm⍙load
 ⍝ **Result:** Dual handle: A new Dual; neither operand changes.
 ⍝
 ⍝ - C++: `Dual datamunge::Dual::add(const Dual & other) const`
- (⍙M ⍙E Z)←(3202 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3305 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50969,7 +52650,7 @@ dm⍙load
 ⍝ **Result:** Dual handle: A new Dual; neither operand changes.
 ⍝
 ⍝ - C++: `Dual datamunge::Dual::subtract(const Dual & other) const`
- (⍙M ⍙E Z)←(3203 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3306 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -50987,7 +52668,7 @@ dm⍙load
 ⍝ **Result:** Dual handle: A new Dual; neither operand changes.
 ⍝
 ⍝ - C++: `Dual datamunge::Dual::multiply(const Dual & other) const`
- (⍙M ⍙E Z)←(3204 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3307 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51005,7 +52686,7 @@ dm⍙load
 ⍝ **Result:** Dual handle: A new Dual; neither operand changes.
 ⍝
 ⍝ - C++: `Dual datamunge::Dual::divide(const Dual & other) const`
- (⍙M ⍙E Z)←(3205 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3308 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51020,7 +52701,7 @@ dm⍙load
 ⍝ **Result:** Dual handle: A new Dual.
 ⍝
 ⍝ - C++: `Dual datamunge::Dual::negate() const`
- (⍙M ⍙E Z)←(3206 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3309 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51038,7 +52719,7 @@ dm⍙load
 ⍝ **Result:** Dual handle: A new Dual.
 ⍝
 ⍝ - C++: `Dual datamunge::Dual::add_scalar(double scalar) const`
- (⍙M ⍙E Z)←(3207 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3310 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51056,7 +52737,7 @@ dm⍙load
 ⍝ **Result:** Dual handle: A new Dual.
 ⍝
 ⍝ - C++: `Dual datamunge::Dual::subtract_scalar(double scalar) const`
- (⍙M ⍙E Z)←(3208 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3311 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51074,7 +52755,7 @@ dm⍙load
 ⍝ **Result:** Dual handle: A new Dual.
 ⍝
 ⍝ - C++: `Dual datamunge::Dual::multiply_scalar(double scalar) const`
- (⍙M ⍙E Z)←(3209 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3312 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51092,7 +52773,7 @@ dm⍙load
 ⍝ **Result:** Dual handle: A new Dual.
 ⍝
 ⍝ - C++: `Dual datamunge::Dual::divide_scalar(double scalar) const`
- (⍙M ⍙E Z)←(3210 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3313 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51110,7 +52791,7 @@ dm⍙load
 ⍝ **Result:** Dual handle: A new Dual.
 ⍝
 ⍝ - C++: `Dual datamunge::Dual::pow(double exponent) const`
- (⍙M ⍙E Z)←(3211 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3314 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51125,7 +52806,7 @@ dm⍙load
 ⍝ **Result:** Dual handle: A new Dual.
 ⍝
 ⍝ - C++: `Dual datamunge::Dual::exp() const`
- (⍙M ⍙E Z)←(3212 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3315 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51140,7 +52821,7 @@ dm⍙load
 ⍝ **Result:** Dual handle: A new Dual.
 ⍝
 ⍝ - C++: `Dual datamunge::Dual::log() const`
- (⍙M ⍙E Z)←(3213 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3316 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51155,7 +52836,7 @@ dm⍙load
 ⍝ **Result:** Dual handle: A new Dual.
 ⍝
 ⍝ - C++: `Dual datamunge::Dual::sqrt() const`
- (⍙M ⍙E Z)←(3214 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3317 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51170,7 +52851,7 @@ dm⍙load
 ⍝ **Result:** Dual handle: A new Dual.
 ⍝
 ⍝ - C++: `Dual datamunge::Dual::sin() const`
- (⍙M ⍙E Z)←(3215 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3318 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51185,7 +52866,7 @@ dm⍙load
 ⍝ **Result:** Dual handle: A new Dual.
 ⍝
 ⍝ - C++: `Dual datamunge::Dual::cos() const`
- (⍙M ⍙E Z)←(3216 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3319 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51200,7 +52881,7 @@ dm⍙load
 ⍝ **Result:** Dual handle: A new Dual.
 ⍝
 ⍝ - C++: `Dual datamunge::Dual::tan() const`
- (⍙M ⍙E Z)←(3217 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3320 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51215,7 +52896,7 @@ dm⍙load
 ⍝ **Result:** Dual handle: A new Dual.
 ⍝
 ⍝ - C++: `Dual datamunge::Dual::tanh() const`
- (⍙M ⍙E Z)←(3218 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3321 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51230,7 +52911,7 @@ dm⍙load
 ⍝ **Result:** Dual handle: A new Dual.
 ⍝
 ⍝ - C++: `Dual datamunge::Dual::abs() const`
- (⍙M ⍙E Z)←(3219 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3322 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51261,7 +52942,7 @@ dm⍙load
 ⍝ **Result:** HyperDual handle
 ⍝
 ⍝ - C++: `datamunge::HyperDual::HyperDual(double value, double eps1 = 0.0, double eps2 = 0.0, double eps1eps2 = 0.0)`
- (⍙M ⍙E Z)←(¯2 1 3242) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3345) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51276,7 +52957,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::HyperDual::value() const`
- (⍙M ⍙E Z)←(3221 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3324 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51291,7 +52972,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::HyperDual::eps1() const`
- (⍙M ⍙E Z)←(3222 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3325 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51306,7 +52987,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::HyperDual::eps2() const`
- (⍙M ⍙E Z)←(3223 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3326 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51321,7 +53002,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::HyperDual::eps1eps2() const`
- (⍙M ⍙E Z)←(3224 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3327 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51339,7 +53020,7 @@ dm⍙load
 ⍝ **Result:** HyperDual handle: A new HyperDual; neither operand changes.
 ⍝
 ⍝ - C++: `HyperDual datamunge::HyperDual::add(const HyperDual & other) const`
- (⍙M ⍙E Z)←(3225 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3328 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51357,7 +53038,7 @@ dm⍙load
 ⍝ **Result:** HyperDual handle: A new HyperDual; neither operand changes.
 ⍝
 ⍝ - C++: `HyperDual datamunge::HyperDual::subtract(const HyperDual & other) const`
- (⍙M ⍙E Z)←(3226 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3329 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51375,7 +53056,7 @@ dm⍙load
 ⍝ **Result:** HyperDual handle: A new HyperDual; neither operand changes.
 ⍝
 ⍝ - C++: `HyperDual datamunge::HyperDual::multiply(const HyperDual & other) const`
- (⍙M ⍙E Z)←(3227 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3330 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51393,7 +53074,7 @@ dm⍙load
 ⍝ **Result:** HyperDual handle: A new HyperDual; neither operand changes.
 ⍝
 ⍝ - C++: `HyperDual datamunge::HyperDual::divide(const HyperDual & other) const`
- (⍙M ⍙E Z)←(3228 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3331 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51408,7 +53089,7 @@ dm⍙load
 ⍝ **Result:** HyperDual handle: A new HyperDual.
 ⍝
 ⍝ - C++: `HyperDual datamunge::HyperDual::negate() const`
- (⍙M ⍙E Z)←(3229 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3332 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51426,7 +53107,7 @@ dm⍙load
 ⍝ **Result:** HyperDual handle: A new HyperDual.
 ⍝
 ⍝ - C++: `HyperDual datamunge::HyperDual::add_scalar(double scalar) const`
- (⍙M ⍙E Z)←(3230 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3333 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51444,7 +53125,7 @@ dm⍙load
 ⍝ **Result:** HyperDual handle: A new HyperDual.
 ⍝
 ⍝ - C++: `HyperDual datamunge::HyperDual::subtract_scalar(double scalar) const`
- (⍙M ⍙E Z)←(3231 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3334 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51462,7 +53143,7 @@ dm⍙load
 ⍝ **Result:** HyperDual handle: A new HyperDual.
 ⍝
 ⍝ - C++: `HyperDual datamunge::HyperDual::multiply_scalar(double scalar) const`
- (⍙M ⍙E Z)←(3232 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3335 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51480,7 +53161,7 @@ dm⍙load
 ⍝ **Result:** HyperDual handle: A new HyperDual.
 ⍝
 ⍝ - C++: `HyperDual datamunge::HyperDual::divide_scalar(double scalar) const`
- (⍙M ⍙E Z)←(3233 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3336 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51498,7 +53179,7 @@ dm⍙load
 ⍝ **Result:** HyperDual handle: A new HyperDual.
 ⍝
 ⍝ - C++: `HyperDual datamunge::HyperDual::pow(double exponent) const`
- (⍙M ⍙E Z)←(3234 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3337 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51513,7 +53194,7 @@ dm⍙load
 ⍝ **Result:** HyperDual handle: A new HyperDual.
 ⍝
 ⍝ - C++: `HyperDual datamunge::HyperDual::exp() const`
- (⍙M ⍙E Z)←(3235 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3338 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51528,7 +53209,7 @@ dm⍙load
 ⍝ **Result:** HyperDual handle: A new HyperDual.
 ⍝
 ⍝ - C++: `HyperDual datamunge::HyperDual::log() const`
- (⍙M ⍙E Z)←(3236 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3339 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51543,7 +53224,7 @@ dm⍙load
 ⍝ **Result:** HyperDual handle: A new HyperDual.
 ⍝
 ⍝ - C++: `HyperDual datamunge::HyperDual::sqrt() const`
- (⍙M ⍙E Z)←(3237 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3340 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51558,7 +53239,7 @@ dm⍙load
 ⍝ **Result:** HyperDual handle: A new HyperDual.
 ⍝
 ⍝ - C++: `HyperDual datamunge::HyperDual::sin() const`
- (⍙M ⍙E Z)←(3238 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3341 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51573,7 +53254,7 @@ dm⍙load
 ⍝ **Result:** HyperDual handle: A new HyperDual.
 ⍝
 ⍝ - C++: `HyperDual datamunge::HyperDual::cos() const`
- (⍙M ⍙E Z)←(3239 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3342 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51588,7 +53269,7 @@ dm⍙load
 ⍝ **Result:** HyperDual handle: A new HyperDual.
 ⍝
 ⍝ - C++: `HyperDual datamunge::HyperDual::tan() const`
- (⍙M ⍙E Z)←(3240 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3343 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51603,7 +53284,7 @@ dm⍙load
 ⍝ **Result:** HyperDual handle: A new HyperDual.
 ⍝
 ⍝ - C++: `HyperDual datamunge::HyperDual::tanh() const`
- (⍙M ⍙E Z)←(3241 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3344 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51629,7 +53310,7 @@ dm⍙load
 ⍝ **Result:** Var handle
 ⍝
 ⍝ - C++: `datamunge::Var::Var(Tape & tape, double value)`
- (⍙M ⍙E Z)←(¯2 1 3263) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3366) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51644,7 +53325,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::Var::value() const`
- (⍙M ⍙E Z)←(3243 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3346 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51659,7 +53340,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::Var::index() const`
- (⍙M ⍙E Z)←(3244 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3347 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51677,7 +53358,7 @@ dm⍙load
 ⍝ **Result:** Var handle: A new Var; neither operand changes.
 ⍝
 ⍝ - C++: `Var datamunge::Var::add(const Var & other) const`
- (⍙M ⍙E Z)←(3245 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3348 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51695,7 +53376,7 @@ dm⍙load
 ⍝ **Result:** Var handle: A new Var; neither operand changes.
 ⍝
 ⍝ - C++: `Var datamunge::Var::subtract(const Var & other) const`
- (⍙M ⍙E Z)←(3246 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3349 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51713,7 +53394,7 @@ dm⍙load
 ⍝ **Result:** Var handle: A new Var; neither operand changes.
 ⍝
 ⍝ - C++: `Var datamunge::Var::multiply(const Var & other) const`
- (⍙M ⍙E Z)←(3247 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3350 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51731,7 +53412,7 @@ dm⍙load
 ⍝ **Result:** Var handle: A new Var; neither operand changes.
 ⍝
 ⍝ - C++: `Var datamunge::Var::divide(const Var & other) const`
- (⍙M ⍙E Z)←(3248 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3351 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51746,7 +53427,7 @@ dm⍙load
 ⍝ **Result:** Var handle: A new Var.
 ⍝
 ⍝ - C++: `Var datamunge::Var::negate() const`
- (⍙M ⍙E Z)←(3249 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3352 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51764,7 +53445,7 @@ dm⍙load
 ⍝ **Result:** Var handle: A new Var.
 ⍝
 ⍝ - C++: `Var datamunge::Var::add_scalar(double scalar) const`
- (⍙M ⍙E Z)←(3250 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3353 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51782,7 +53463,7 @@ dm⍙load
 ⍝ **Result:** Var handle: A new Var.
 ⍝
 ⍝ - C++: `Var datamunge::Var::subtract_scalar(double scalar) const`
- (⍙M ⍙E Z)←(3251 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3354 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51800,7 +53481,7 @@ dm⍙load
 ⍝ **Result:** Var handle: A new Var.
 ⍝
 ⍝ - C++: `Var datamunge::Var::multiply_scalar(double scalar) const`
- (⍙M ⍙E Z)←(3252 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3355 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51818,7 +53499,7 @@ dm⍙load
 ⍝ **Result:** Var handle: A new Var.
 ⍝
 ⍝ - C++: `Var datamunge::Var::divide_scalar(double scalar) const`
- (⍙M ⍙E Z)←(3253 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3356 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51836,7 +53517,7 @@ dm⍙load
 ⍝ **Result:** Var handle: A new Var.
 ⍝
 ⍝ - C++: `Var datamunge::Var::pow(double exponent) const`
- (⍙M ⍙E Z)←(3254 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3357 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51851,7 +53532,7 @@ dm⍙load
 ⍝ **Result:** Var handle: A new Var.
 ⍝
 ⍝ - C++: `Var datamunge::Var::exp() const`
- (⍙M ⍙E Z)←(3255 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3358 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51866,7 +53547,7 @@ dm⍙load
 ⍝ **Result:** Var handle: A new Var.
 ⍝
 ⍝ - C++: `Var datamunge::Var::log() const`
- (⍙M ⍙E Z)←(3256 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3359 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51881,7 +53562,7 @@ dm⍙load
 ⍝ **Result:** Var handle: A new Var.
 ⍝
 ⍝ - C++: `Var datamunge::Var::sqrt() const`
- (⍙M ⍙E Z)←(3257 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3360 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51896,7 +53577,7 @@ dm⍙load
 ⍝ **Result:** Var handle: A new Var.
 ⍝
 ⍝ - C++: `Var datamunge::Var::sin() const`
- (⍙M ⍙E Z)←(3258 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3361 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51911,7 +53592,7 @@ dm⍙load
 ⍝ **Result:** Var handle: A new Var.
 ⍝
 ⍝ - C++: `Var datamunge::Var::cos() const`
- (⍙M ⍙E Z)←(3259 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3362 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51926,7 +53607,7 @@ dm⍙load
 ⍝ **Result:** Var handle: A new Var.
 ⍝
 ⍝ - C++: `Var datamunge::Var::tan() const`
- (⍙M ⍙E Z)←(3260 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3363 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51941,7 +53622,7 @@ dm⍙load
 ⍝ **Result:** Var handle: A new Var.
 ⍝
 ⍝ - C++: `Var datamunge::Var::tanh() const`
- (⍙M ⍙E Z)←(3261 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3364 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51956,7 +53637,7 @@ dm⍙load
 ⍝ **Result:** Var handle: A new Var.
 ⍝
 ⍝ - C++: `Var datamunge::Var::abs() const`
- (⍙M ⍙E Z)←(3262 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3365 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51977,7 +53658,7 @@ dm⍙load
 ⍝ **Result:** Tape handle
 ⍝
 ⍝ - C++: `datamunge::Tape::Tape()`
- (⍙M ⍙E Z)←(¯2 2 3267) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 3370) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -51992,7 +53673,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::Tape::size() const`
- (⍙M ⍙E Z)←(3264 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3367 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52013,7 +53694,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: When `index` >= size(). (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `double datamunge::Tape::value_at(std::size_t index) const`
- (⍙M ⍙E Z)←(3265 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3368 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52044,7 +53725,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: When `output` is not a node of this tape. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::Tape::backward(const Var & output) const`
- (⍙M ⍙E Z)←(3266 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3369 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52117,7 +53798,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: If fitting or scoring fails to produce finite probabilities. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `datamunge::MLPClassifierSearch::MLPClassifierSearch(const DataFrame & data, const std::string & response, const std::string & x_feature, const std::string & y_feature, std::size_t min_hidden = 2, std::size_t max_hidden = 24, std::size_t initial_samples = 4, std::size_t iterations = 8, std::size_t epochs = 400, std::uint64_t seed = 42)`
- (⍙M ⍙E Z)←(¯2 1 3278) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3381) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52132,7 +53813,7 @@ dm⍙load
 ⍝ **Result:** integer: A value in the requested inclusive search range.
 ⍝
 ⍝ - C++: `std::size_t datamunge::MLPClassifierSearch::best_hidden_nodes() const`
- (⍙M ⍙E Z)←(3268 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3371 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52147,7 +53828,7 @@ dm⍙load
 ⍝ **Result:** number: Finite nonnegative loss of the selected candidate before refitting.
 ⍝
 ⍝ - C++: `double datamunge::MLPClassifierSearch::validation_log_loss() const`
- (⍙M ⍙E Z)←(3269 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3372 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52162,7 +53843,7 @@ dm⍙load
 ⍝ **Result:** number: Fraction correctly classified in [0,1]; test rows were never used for selection.
 ⍝
 ⍝ - C++: `double datamunge::MLPClassifierSearch::test_accuracy() const`
- (⍙M ⍙E Z)←(3270 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3373 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52177,7 +53858,7 @@ dm⍙load
 ⍝ **Result:** integer: Fitting partition size, excluding validation and test.
 ⍝
 ⍝ - C++: `std::size_t datamunge::MLPClassifierSearch::training_rows() const`
- (⍙M ⍙E Z)←(3271 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3374 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52192,7 +53873,7 @@ dm⍙load
 ⍝ **Result:** integer: Validation partition size.
 ⍝
 ⍝ - C++: `std::size_t datamunge::MLPClassifierSearch::validation_rows() const`
- (⍙M ⍙E Z)←(3272 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3375 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52207,7 +53888,7 @@ dm⍙load
 ⍝ **Result:** integer: Test partition size.
 ⍝
 ⍝ - C++: `std::size_t datamunge::MLPClassifierSearch::test_rows() const`
- (⍙M ⍙E Z)←(3273 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3376 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52231,7 +53912,7 @@ dm⍙load
 ⍝ - C++: `std::string datamunge::MLPClassifierSearch::summary() const`
 ⍝
 ⍝ **See also:** `dm∆trials()`
- (⍙M ⍙E Z)←(3274 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3377 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52256,7 +53937,7 @@ dm⍙load
 ⍝ - C++: `DataFrame * datamunge::MLPClassifierSearch::trials() const`
 ⍝
 ⍝ **See also:** `dm∆summary()`
- (⍙M ⍙E Z)←(3275 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3378 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52287,7 +53968,7 @@ dm⍙load
 ⍝ - C++: `std::vector<std::string> datamunge::MLPClassifierSearch::predict(const DataFrame & newdata) const`
 ⍝
 ⍝ **See also:** `dm∆predict()`
- (⍙M ⍙E Z)←(3276 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3379 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52325,7 +54006,7 @@ dm⍙load
 ⍝ - C++: `datamunge::graphics::RPlot datamunge::MLPClassifierSearch::plot_decision_regions(std::size_t grid_resolution = 120) const`
 ⍝
 ⍝ **See also:** `dm∆add_class_regions()`, `dm∆predict()`
- (⍙M ⍙E Z)←(3277 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3380 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52376,7 +54057,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: Nonpositive/nonfinite size. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `Solid datamunge::cad::Solid::box(double width, double depth, double height)`
- (⍙M ⍙E Z)←(3279 1) dm⍙native B
+ (⍙M ⍙E Z)←(3382 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52402,7 +54083,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: Invalid dimensions. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `Solid datamunge::cad::Solid::cylinder(double radius, double height)`
- (⍙M ⍙E Z)←(3280 1) dm⍙native B
+ (⍙M ⍙E Z)←(3383 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52428,7 +54109,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: Invalid radius. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `Solid datamunge::cad::Solid::sphere(double radius)`
- (⍙M ⍙E Z)←(3281 0) dm⍙native B
+ (⍙M ⍙E Z)←(3384 0) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52456,7 +54137,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: Invalid radii. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `Solid datamunge::cad::Solid::torus(double major_radius, double minor_radius)`
- (⍙M ⍙E Z)←(3282 1) dm⍙native B
+ (⍙M ⍙E Z)←(3385 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52484,7 +54165,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: Kernel failure. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `Solid datamunge::cad::Solid::united(const Solid & other) const`
- (⍙M ⍙E Z)←(3283 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3386 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52508,7 +54189,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: Kernel failure or empty result. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `Solid datamunge::cad::Solid::subtracted(const Solid & other) const`
- (⍙M ⍙E Z)←(3284 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3387 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52535,7 +54216,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: Kernel failure or empty result. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `Solid datamunge::cad::Solid::intersected(const Solid & other) const`
- (⍙M ⍙E Z)←(3285 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3388 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52563,7 +54244,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: Transform failure. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `Solid datamunge::cad::Solid::translated(double x, double y, double z) const`
- (⍙M ⍙E Z)←(3286 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3389 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52594,7 +54275,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: Kernel failure. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `Solid datamunge::cad::Solid::rotated(double x, double y, double z, double radians) const`
- (⍙M ⍙E Z)←(3287 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3390 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52624,7 +54305,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: Unsupported edge/blend geometry. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `Solid datamunge::cad::Solid::filleted(const std::vector<int> & edges, double radius) const`
- (⍙M ⍙E Z)←(3288 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3391 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52654,7 +54335,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: Kernel failure. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `Solid datamunge::cad::Solid::chamfered(const std::vector<int> & edges, double setback) const`
- (⍙M ⍙E Z)←(3289 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3392 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52684,7 +54365,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: Kernel failure. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `Solid datamunge::cad::Solid::shelled(double thickness, const std::vector<int> & open_faces = {}) const`
- (⍙M ⍙E Z)←(3290 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3393 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52713,7 +54394,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: Tessellation failure. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `double datamunge::cad::Solid::volume(double chord = 0.01) const`
- (⍙M ⍙E Z)←(3291 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3394 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52733,7 +54414,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1): True when the kernel validation report has no errors.
 ⍝
 ⍝ - C++: `bool datamunge::cad::Solid::valid() const`
- (⍙M ⍙E Z)←(3292 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3395 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52748,7 +54429,7 @@ dm⍙load
 ⍝ **Result:** integer vector: Owned vector of unique edge IDs.
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::cad::Solid::edges() const`
- (⍙M ⍙E Z)←(3293 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3396 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52763,7 +54444,7 @@ dm⍙load
 ⍝ **Result:** integer vector: Owned vector of face IDs.
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::cad::Solid::faces() const`
- (⍙M ⍙E Z)←(3294 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3397 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52789,7 +54470,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: Export or file I/O failure. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `void datamunge::cad::Solid::save(const std::string & path, double chord = 0.01) const`
- (⍙M ⍙E ⍙Z)←(3295 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3398 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52817,7 +54498,7 @@ dm⍙load
 ⍝ **Result:** CadScene handle
 ⍝
 ⍝ - C++: `datamunge::cad::View::View()`
- (⍙M ⍙E Z)←(¯2 2 3314) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 3417) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52845,7 +54526,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: Import/I/O failure. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `View datamunge::cad::View::from_file(const std::string & path)`
- (⍙M ⍙E Z)←(3296 0) dm⍙native B
+ (⍙M ⍙E Z)←(3399 0) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52873,7 +54554,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: Import failure. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `View datamunge::cad::View::from_urdf(const std::string & path)`
- (⍙M ⍙E Z)←(3297 0) dm⍙native B
+ (⍙M ⍙E Z)←(3400 0) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52897,7 +54578,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: View has no robot or joint value is invalid. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `void datamunge::cad::View::set_joint(const std::string & name, double value)`
- (⍙M ⍙E ⍙Z)←(3298 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3401 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52912,7 +54593,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors: Owned names; empty for ordinary scenes.
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::cad::View::joint_names() const`
- (⍙M ⍙E Z)←(3299 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3402 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52942,7 +54623,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: Tessellation failure. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `int datamunge::cad::View::add(const Solid & solid, const std::string & color = "#4080d9", const std::string & name = "Solid")`
- (⍙M ⍙E Z)←(3300 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3403 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52968,7 +54649,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: Unknown kind. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `int datamunge::cad::View::primitive(const std::string & kind)`
- (⍙M ⍙E Z)←(3301 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3404 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -52992,7 +54673,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: Invalid dimensions. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `void datamunge::cad::View::size(int width, int height)`
- (⍙M ⍙E ⍙Z)←(3302 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3405 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53016,7 +54697,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: Invalid count. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `void datamunge::cad::View::samples(int count)`
- (⍙M ⍙E ⍙Z)←(3303 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3406 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53040,7 +54721,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: Unknown style. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `void datamunge::cad::View::style(const std::string & name)`
- (⍙M ⍙E ⍙Z)←(3304 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3407 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53061,7 +54742,7 @@ dm⍙load
 ⍝ - `enabled` boolean (0 or 1): True enables triangle-ray shadow tests.
 ⍝
 ⍝ - C++: `void datamunge::cad::View::shadows(bool enabled)`
- (⍙M ⍙E ⍙Z)←(3305 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3408 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53091,7 +54772,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: Invalid camera. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `void datamunge::cad::View::camera(double x, double y, double z, double target_x, double target_y, double target_z)`
- (⍙M ⍙E ⍙Z)←(3306 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3409 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53109,7 +54790,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::cad::View::fit()`
- (⍙M ⍙E ⍙Z)←(3307 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3410 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53142,7 +54823,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: Invalid direction, color or intensity. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `int datamunge::cad::View::light(double x, double y, double z, const std::string & color = "#ffffff", double intensity = 1.0)`
- (⍙M ⍙E Z)←(3308 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3411 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53165,7 +54846,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: File I/O failure. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `void datamunge::cad::View::render(const std::string & path) const`
- (⍙M ⍙E ⍙Z)←(3309 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3412 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53189,7 +54870,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: Export/I/O failure. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `void datamunge::cad::View::save_gltf(const std::string & path) const`
- (⍙M ⍙E ⍙Z)←(3310 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3413 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53217,7 +54898,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: Invalid ray or geometry. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `int datamunge::cad::View::pick_object(double x, double y) const`
- (⍙M ⍙E Z)←(3311 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3414 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53232,7 +54913,7 @@ dm⍙load
 ⍝ **Result:** integer: Object count.
 ⍝
 ⍝ - C++: `int datamunge::cad::View::object_count() const`
- (⍙M ⍙E Z)←(3312 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3415 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53247,7 +54928,7 @@ dm⍙load
 ⍝ **Result:** integer: Triangle count.
 ⍝
 ⍝ - C++: `int datamunge::cad::View::triangle_count() const`
- (⍙M ⍙E Z)←(3313 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3416 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53272,7 +54953,7 @@ dm⍙load
 ⍝ **Result:** SplineSolveOptions handle
 ⍝
 ⍝ - C++: `datamunge::fda::SplineSolveOptions::SplineSolveOptions()`
- (⍙M ⍙E Z)←(¯2 2 3323) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 3426) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53284,7 +54965,7 @@ dm⍙load
 ⍝ **Result:** integer (dm∆SplineSolver∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `SplineSolver datamunge::fda::SplineSolveOptions::method`
- (⍙M ⍙E Z)←(3315 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3418 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53297,7 +54978,7 @@ dm⍙load
 ⍝ - `value` integer (dm∆SplineSolver∆…, or the enumerator's name)
 ⍝
 ⍝ - C++: `SplineSolver datamunge::fda::SplineSolveOptions::method`
- (⍙M ⍙E ⍙Z)←(3316 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3419 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53309,7 +54990,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::fda::SplineSolveOptions::direct_limit`
- (⍙M ⍙E Z)←(3317 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3420 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53322,7 +55003,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::fda::SplineSolveOptions::direct_limit`
- (⍙M ⍙E ⍙Z)←(3318 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3421 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53334,7 +55015,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::fda::SplineSolveOptions::tolerance`
- (⍙M ⍙E Z)←(3319 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3422 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53347,7 +55028,7 @@ dm⍙load
 ⍝ - `value` number
 ⍝
 ⍝ - C++: `double datamunge::fda::SplineSolveOptions::tolerance`
- (⍙M ⍙E ⍙Z)←(3320 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3423 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53359,7 +55040,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::fda::SplineSolveOptions::max_iterations`
- (⍙M ⍙E Z)←(3321 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3424 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53372,7 +55053,7 @@ dm⍙load
 ⍝ - `value` integer
 ⍝
 ⍝ - C++: `std::size_t datamunge::fda::SplineSolveOptions::max_iterations`
- (⍙M ⍙E ⍙Z)←(3322 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3425 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53401,7 +55082,7 @@ dm⍙load
 ⍝ **Result:** BSplineRefinement handle
 ⍝
 ⍝ - C++: `datamunge::fda::BSplineRefinement::BSplineRefinement()`
- (⍙M ⍙E Z)←(¯2 2 3327) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 3430) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53413,7 +55094,7 @@ dm⍙load
 ⍝ **Result:** BSplineBasis handle
 ⍝
 ⍝ - C++: `BSplineBasis datamunge::fda::BSplineRefinement::basis`
- (⍙M ⍙E Z)←(3325 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3428 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53426,7 +55107,7 @@ dm⍙load
 ⍝ - `value` BSplineBasis handle
 ⍝
 ⍝ - C++: `BSplineBasis datamunge::fda::BSplineRefinement::basis`
- (⍙M ⍙E ⍙Z)←(3326 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3429 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53453,7 +55134,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If `coefficients` does not match the coarse basis size. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::fda::BSplineRefinement::apply(const std::vector<double> & coefficients) const`
- (⍙M ⍙E Z)←(3324 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3427 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53497,7 +55178,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::fda::TensorBSpline::TensorBSpline(BSplineBasis basis, std::vector<double> coefficients)`
 ⍝ - C++: `datamunge::fda::TensorBSpline::TensorBSpline(std::vector<BSplineBasis> bases, std::vector<double> coefficients)`
- (⍙M ⍙E Z)←(¯2 1 3341) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3444) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53512,7 +55193,7 @@ dm⍙load
 ⍝ **Result:** integer: bases().size().
 ⍝
 ⍝ - C++: `std::size_t datamunge::fda::TensorBSpline::dimensions() const`
- (⍙M ⍙E Z)←(3328 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3431 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53527,7 +55208,7 @@ dm⍙load
 ⍝ **Result:** vector of (BSplineBasis handle): Reference valid for the lifetime of this object.
 ⍝
 ⍝ - C++: `const std::vector<BSplineBasis> & datamunge::fda::TensorBSpline::bases() const`
- (⍙M ⍙E Z)←(3329 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3432 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53542,7 +55223,7 @@ dm⍙load
 ⍝ **Result:** integer vector: d sizes in axis order.
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::fda::TensorBSpline::shape() const`
- (⍙M ⍙E Z)←(3330 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3433 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53557,7 +55238,7 @@ dm⍙load
 ⍝ **Result:** integer: Coefficient count.
 ⍝
 ⍝ - C++: `std::size_t datamunge::fda::TensorBSpline::coefficient_count() const`
- (⍙M ⍙E Z)←(3331 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3434 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53572,7 +55253,7 @@ dm⍙load
 ⍝ **Result:** numeric vector: Reference valid until the next mutation of this object.
 ⍝
 ⍝ - C++: `const std::vector<double> & datamunge::fda::TensorBSpline::coefficients() const`
- (⍙M ⍙E Z)←(3332 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3435 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53587,7 +55268,7 @@ dm⍙load
 ⍝ **Result:** numeric vector: d coordinates.
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::fda::TensorBSpline::domain_min() const`
- (⍙M ⍙E Z)←(3333 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3436 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53602,7 +55283,7 @@ dm⍙load
 ⍝ **Result:** numeric vector: d coordinates.
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::fda::TensorBSpline::domain_max() const`
- (⍙M ⍙E Z)←(3334 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3437 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53631,7 +55312,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: If a component is out of range. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `double datamunge::fda::TensorBSpline::coefficient(const std::vector<int> & index) const`
- (⍙M ⍙E Z)←(3335 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3438 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53660,7 +55341,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: If a component is out of range. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `void datamunge::fda::TensorBSpline::set_coefficient(const std::vector<int> & index, double value)`
- (⍙M ⍙E ⍙Z)←(3336 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3439 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53687,7 +55368,7 @@ dm⍙load
 ⍝ Overloads are chosen at run time from the arguments:
 ⍝ - C++: `double datamunge::fda::TensorBSpline::evaluate(double x) const`
 ⍝ - C++: `double datamunge::fda::TensorBSpline::evaluate(const std::vector<double> & point) const`
- (⍙M ⍙E Z)←(3337 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3440 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53714,7 +55395,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: As for evaluate(const std::vector<double>&). (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::fda::TensorBSpline::evaluate_points(const std::vector<std::vector<double>> & points) const`
- (⍙M ⍙E Z)←(3338 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3441 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53742,7 +55423,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If axes.size() != dimensions() or an axis is empty. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::fda::TensorBSpline::evaluate_grid(const std::vector<std::vector<double>> & axes) const`
- (⍙M ⍙E Z)←(3339 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3442 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53769,7 +55450,7 @@ dm⍙load
 ⍝ - C++: `TensorBSpline datamunge::fda::TensorBSpline::dyadic_refine() const`
 ⍝
 ⍝ **See also:** `dm∆dyadic_refine(const BSplineBasis&)`
- (⍙M ⍙E Z)←(3340 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3443 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53801,7 +55482,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On empty/mismatched/non-finite bounds, lo >= hi, or more than 20 dimensions. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `datamunge::fda::detail::OrthantCellTree::OrthantCellTree(std::vector<double> lo, std::vector<double> hi)`
- (⍙M ⍙E Z)←(¯2 1 3362) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3465) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53816,7 +55497,7 @@ dm⍙load
 ⍝ **Result:** integer: d.
 ⍝
 ⍝ - C++: `std::size_t datamunge::fda::detail::OrthantCellTree::dimensions() const`
- (⍙M ⍙E Z)←(3342 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3445 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53831,7 +55512,7 @@ dm⍙load
 ⍝ **Result:** integer: 2^d.
 ⍝
 ⍝ - C++: `int datamunge::fda::detail::OrthantCellTree::arity() const`
- (⍙M ⍙E Z)←(3343 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3446 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53846,7 +55527,7 @@ dm⍙load
 ⍝ **Result:** integer: Cell count.
 ⍝
 ⍝ - C++: `int datamunge::fda::detail::OrthantCellTree::size() const`
- (⍙M ⍙E Z)←(3344 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3447 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53861,7 +55542,7 @@ dm⍙load
 ⍝ **Result:** integer: Maximum depth (root is 0).
 ⍝
 ⍝ - C++: `int datamunge::fda::detail::OrthantCellTree::max_depth() const`
- (⍙M ⍙E Z)←(3345 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3448 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53877,7 +55558,7 @@ dm⍙load
 ⍝ - `cell` integer: Cell id.
 ⍝
 ⍝ - C++: `void datamunge::fda::detail::OrthantCellTree::check(int cell) const`
- (⍙M ⍙E ⍙Z)←(3346 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3449 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53893,7 +55574,7 @@ dm⍙load
 ⍝ - `slot` integer: Child slot.
 ⍝
 ⍝ - C++: `void datamunge::fda::detail::OrthantCellTree::check_slot(int slot) const`
- (⍙M ⍙E ⍙Z)←(3347 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3450 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53911,7 +55592,7 @@ dm⍙load
 ⍝ **Result:** numeric vector: d coordinates.
 ⍝
 ⍝ - C++: `const std::vector<double> & datamunge::fda::detail::OrthantCellTree::lo(int cell) const`
- (⍙M ⍙E Z)←(3348 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3451 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53929,7 +55610,7 @@ dm⍙load
 ⍝ **Result:** numeric vector: d coordinates.
 ⍝
 ⍝ - C++: `const std::vector<double> & datamunge::fda::detail::OrthantCellTree::hi(int cell) const`
- (⍙M ⍙E Z)←(3349 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3452 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53947,7 +55628,7 @@ dm⍙load
 ⍝ **Result:** integer: Depth (root 0).
 ⍝
 ⍝ - C++: `int datamunge::fda::detail::OrthantCellTree::depth(int cell) const`
- (⍙M ⍙E Z)←(3350 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3453 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53965,7 +55646,7 @@ dm⍙load
 ⍝ **Result:** integer: Parent id, or -1 for the root.
 ⍝
 ⍝ - C++: `int datamunge::fda::detail::OrthantCellTree::parent(int cell) const`
- (⍙M ⍙E Z)←(3351 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3454 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -53985,7 +55666,7 @@ dm⍙load
 ⍝ **Result:** integer: Id or -1 if absent.
 ⍝
 ⍝ - C++: `int datamunge::fda::detail::OrthantCellTree::child(int cell, int slot) const`
- (⍙M ⍙E Z)←(3352 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3455 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54003,7 +55684,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1): Leaf flag.
 ⍝
 ⍝ - C++: `bool datamunge::fda::detail::OrthantCellTree::is_leaf(int cell) const`
- (⍙M ⍙E Z)←(3353 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3456 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54023,7 +55704,7 @@ dm⍙load
 ⍝ **Result:** integer: Child id.
 ⍝
 ⍝ - C++: `int datamunge::fda::detail::OrthantCellTree::ensure_child(int cell, int slot)`
- (⍙M ⍙E Z)←(3354 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3457 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54043,7 +55724,7 @@ dm⍙load
 ⍝ **Result:** vector (numeric vector; numeric vector): Pair (lo, hi) of the child box.
 ⍝
 ⍝ - C++: `std::pair<std::vector<double>, std::vector<double>> datamunge::fda::detail::OrthantCellTree::child_box(int cell, int slot) const`
- (⍙M ⍙E Z)←(3355 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3458 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54063,7 +55744,7 @@ dm⍙load
 ⍝ **Result:** integer: Child slot.
 ⍝
 ⍝ - C++: `int datamunge::fda::detail::OrthantCellTree::slot_for(int cell, const std::vector<double> & point) const`
- (⍙M ⍙E Z)←(3356 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3459 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54083,7 +55764,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1): Containment flag.
 ⍝
 ⍝ - C++: `bool datamunge::fda::detail::OrthantCellTree::contains(int cell, const std::vector<double> & point) const`
- (⍙M ⍙E Z)←(3357 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3460 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54101,7 +55782,7 @@ dm⍙load
 ⍝ **Result:** integer: Cell id, or -1 outside the root box.
 ⍝
 ⍝ - C++: `int datamunge::fda::detail::OrthantCellTree::locate(const std::vector<double> & point) const`
- (⍙M ⍙E Z)←(3358 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3461 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54119,7 +55800,7 @@ dm⍙load
 ⍝ **Result:** integer vector: Ids in creation order.
 ⍝
 ⍝ - C++: `const std::vector<int> & datamunge::fda::detail::OrthantCellTree::cells_at_depth(int depth) const`
- (⍙M ⍙E Z)←(3359 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3462 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54141,7 +55822,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1): True when the interiors overlap.
 ⍝
 ⍝ - C++: `bool datamunge::fda::detail::OrthantCellTree::overlaps(const std::vector<double> & lo, const std::vector<double> & hi, const std::vector<double> & blo, const std::vector<double> & bhi)`
- (⍙M ⍙E Z)←(3360 1) dm⍙native B
+ (⍙M ⍙E Z)←(3463 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54162,7 +55843,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1): Coverage flag.
 ⍝
 ⍝ - C++: `bool datamunge::fda::detail::OrthantCellTree::covered_to_depth(int target_depth, const std::vector<double> & blo, const std::vector<double> & bhi) const`
- (⍙M ⍙E Z)←(3361 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3464 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54181,7 +55862,7 @@ dm⍙load
 ⍝ **Result:** AxisRefinement handle
 ⍝
 ⍝ - C++: `datamunge::fda::detail::AxisRefinement::AxisRefinement()`
- (⍙M ⍙E Z)←(¯2 2 3367) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 3470) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54193,7 +55874,7 @@ dm⍙load
 ⍝ **Result:** vector of (vector of (vector (integer; number)))
 ⍝
 ⍝ - C++: `RefinementRows datamunge::fda::detail::AxisRefinement::rows`
- (⍙M ⍙E Z)←(3363 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3466 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54206,7 +55887,7 @@ dm⍙load
 ⍝ - `value` vector of (vector of (vector (integer; number)))
 ⍝
 ⍝ - C++: `RefinementRows datamunge::fda::detail::AxisRefinement::rows`
- (⍙M ⍙E ⍙Z)←(3364 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3467 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54218,7 +55899,7 @@ dm⍙load
 ⍝ **Result:** vector of (vector of (vector (integer; number)))
 ⍝
 ⍝ - C++: `RefinementRows datamunge::fda::detail::AxisRefinement::cols`
- (⍙M ⍙E Z)←(3365 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3468 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54231,7 +55912,7 @@ dm⍙load
 ⍝ - `value` vector of (vector of (vector (integer; number)))
 ⍝
 ⍝ - C++: `RefinementRows datamunge::fda::detail::AxisRefinement::cols`
- (⍙M ⍙E ⍙Z)←(3366 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3469 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54279,7 +55960,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On empty, mismatched or non-finite bounds, min >= max, or more than 20 dimensions. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `datamunge::fda::HierarchicalBSpline::HierarchicalBSpline(std::vector<double> domain_min, std::vector<double> domain_max)`
- (⍙M ⍙E Z)←(¯2 1 3389) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3492) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54294,7 +55975,7 @@ dm⍙load
 ⍝ **Result:** integer: d.
 ⍝
 ⍝ - C++: `std::size_t datamunge::fda::HierarchicalBSpline::dimensions() const`
- (⍙M ⍙E Z)←(3368 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3471 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54309,7 +55990,7 @@ dm⍙load
 ⍝ **Result:** integer: Cell count.
 ⍝
 ⍝ - C++: `int datamunge::fda::HierarchicalBSpline::cell_count() const`
- (⍙M ⍙E Z)←(3369 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3472 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54324,7 +56005,7 @@ dm⍙load
 ⍝ **Result:** integer: Always 0.
 ⍝
 ⍝ - C++: `int datamunge::fda::HierarchicalBSpline::root() const`
- (⍙M ⍙E Z)←(3370 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3473 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54345,7 +56026,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: For an invalid id. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `int datamunge::fda::HierarchicalBSpline::parent(int cell) const`
- (⍙M ⍙E Z)←(3371 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3474 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54368,7 +56049,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: For invalid ids/slots. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `int datamunge::fda::HierarchicalBSpline::child(int cell, int slot) const`
- (⍙M ⍙E Z)←(3372 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3475 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54389,7 +56070,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: For an invalid id. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `int datamunge::fda::HierarchicalBSpline::depth(int cell) const`
- (⍙M ⍙E Z)←(3373 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3476 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54410,7 +56091,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: For an invalid id. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::fda::HierarchicalBSpline::cell_min(int cell) const`
- (⍙M ⍙E Z)←(3374 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3477 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54431,7 +56112,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: For an invalid id. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::fda::HierarchicalBSpline::cell_max(int cell) const`
- (⍙M ⍙E Z)←(3375 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3478 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54459,7 +56140,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If point.size() != dimensions(). (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `int datamunge::fda::HierarchicalBSpline::locate(const std::vector<double> & point) const`
- (⍙M ⍙E Z)←(3376 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3479 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54480,7 +56161,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: For an invalid id. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `bool datamunge::fda::HierarchicalBSpline::has_spline(int cell) const`
- (⍙M ⍙E Z)←(3377 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3480 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54502,7 +56183,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If no patch. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `const TensorBSpline & datamunge::fda::HierarchicalBSpline::spline(int cell) const`
- (⍙M ⍙E Z)←(3378 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3481 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54524,7 +56205,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If the patch dimension differs from dimensions(). (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `void datamunge::fda::HierarchicalBSpline::set_spline(int cell, TensorBSpline spline)`
- (⍙M ⍙E ⍙Z)←(3379 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3482 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54543,7 +56224,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: For an invalid id. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `void datamunge::fda::HierarchicalBSpline::clear_spline(int cell)`
- (⍙M ⍙E ⍙Z)←(3380 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3483 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54570,7 +56251,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: For an invalid id. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::fda::HierarchicalBSpline::subdivide(int cell)`
- (⍙M ⍙E Z)←(3381 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3484 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54599,7 +56280,7 @@ dm⍙load
 ⍝ Overloads are chosen at run time from the arguments:
 ⍝ - C++: `int datamunge::fda::HierarchicalBSpline::refine(int cell, int slot)`
 ⍝ - C++: `int datamunge::fda::HierarchicalBSpline::refine(int cell, int slot, TensorBSpline spline)`
- (⍙M ⍙E Z)←(3382 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3485 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54626,7 +56307,7 @@ dm⍙load
 ⍝ Overloads are chosen at run time from the arguments:
 ⍝ - C++: `void datamunge::fda::HierarchicalBSpline::refine_region(const std::vector<double> & region_min, const std::vector<double> & region_max, int depth)`
 ⍝ - C++: `void datamunge::fda::HierarchicalBSpline::refine_region(const std::vector<double> & region_min, const std::vector<double> & region_max, int depth, const SplineFactory & factory)`
- (⍙M ⍙E ⍙Z)←(3383 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3486 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54665,7 +56346,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: If the local normal equations are singular. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `void datamunge::fda::HierarchicalBSpline::fit_cell(int cell, std::vector<BSplineBasis> bases, const std::vector<std::vector<double>> & points, const std::vector<double> & values, const SplineSolveOptions & options = {})`
- (⍙M ⍙E ⍙Z)←(3384 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3487 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54703,7 +56384,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: If the penalized normal equations are singular. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `void datamunge::fda::HierarchicalBSpline::fit_cell_penalized(int cell, std::vector<BSplineBasis> bases, const std::vector<std::vector<double>> & points, const std::vector<double> & values, const std::vector<double> & lambdas, int order = 2, const SplineSolveOptions & options = {})`
- (⍙M ⍙E ⍙Z)←(3385 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3488 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54727,7 +56408,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On a size mismatch or a point outside the domain. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `double datamunge::fda::HierarchicalBSpline::evaluate(const std::vector<double> & point) const`
- (⍙M ⍙E Z)←(3386 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3489 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54754,7 +56435,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: As for evaluate(). (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::fda::HierarchicalBSpline::evaluate_points(const std::vector<std::vector<double>> & points) const`
- (⍙M ⍙E Z)←(3387 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3490 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54781,7 +56462,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On a dimension mismatch, empty axis, or outside point. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::fda::HierarchicalBSpline::evaluate_grid(const std::vector<std::vector<double>> & axes) const`
- (⍙M ⍙E Z)←(3388 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3491 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54838,7 +56519,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If an axis basis is not clamped or d > 20. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `datamunge::fda::TruncatedHierarchicalBSpline::TruncatedHierarchicalBSpline(TensorBSpline base)`
- (⍙M ⍙E Z)←(¯2 0 3419) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 0 3522) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54853,7 +56534,7 @@ dm⍙load
 ⍝ **Result:** integer: d.
 ⍝
 ⍝ - C++: `std::size_t datamunge::fda::TruncatedHierarchicalBSpline::dimensions() const`
- (⍙M ⍙E Z)←(3390 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3493 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54868,7 +56549,7 @@ dm⍙load
 ⍝ **Result:** integer: Level count.
 ⍝
 ⍝ - C++: `int datamunge::fda::TruncatedHierarchicalBSpline::level_count() const`
- (⍙M ⍙E Z)←(3391 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3494 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54889,7 +56570,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: For an invalid level. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `const TensorBSpline & datamunge::fda::TruncatedHierarchicalBSpline::level(int level) const`
- (⍙M ⍙E Z)←(3392 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3495 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54904,7 +56585,7 @@ dm⍙load
 ⍝ **Result:** integer: Cell count.
 ⍝
 ⍝ - C++: `int datamunge::fda::TruncatedHierarchicalBSpline::cell_count() const`
- (⍙M ⍙E Z)←(3393 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3496 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54919,7 +56600,7 @@ dm⍙load
 ⍝ **Result:** integer: Always 0.
 ⍝
 ⍝ - C++: `int datamunge::fda::TruncatedHierarchicalBSpline::root() const`
- (⍙M ⍙E Z)←(3394 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3497 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54940,7 +56621,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: For an invalid id. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `int datamunge::fda::TruncatedHierarchicalBSpline::parent(int cell) const`
- (⍙M ⍙E Z)←(3395 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3498 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54963,7 +56644,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: For invalid ids/slots. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `int datamunge::fda::TruncatedHierarchicalBSpline::child(int cell, int slot) const`
- (⍙M ⍙E Z)←(3396 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3499 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -54984,7 +56665,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: For an invalid id. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `int datamunge::fda::TruncatedHierarchicalBSpline::depth(int cell) const`
- (⍙M ⍙E Z)←(3397 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3500 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55005,7 +56686,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: For an invalid id. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::fda::TruncatedHierarchicalBSpline::cell_min(int cell) const`
- (⍙M ⍙E Z)←(3398 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3501 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55026,7 +56707,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: For an invalid id. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::fda::TruncatedHierarchicalBSpline::cell_max(int cell) const`
- (⍙M ⍙E Z)←(3399 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3502 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55047,7 +56728,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: If point.size() != dimensions(). (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `int datamunge::fda::TruncatedHierarchicalBSpline::locate(const std::vector<double> & point) const`
- (⍙M ⍙E Z)←(3400 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3503 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55078,7 +56759,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: For an invalid id or slot. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `int datamunge::fda::TruncatedHierarchicalBSpline::refine(int cell, int slot)`
- (⍙M ⍙E Z)←(3401 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3504 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55102,7 +56783,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: For an invalid id. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::fda::TruncatedHierarchicalBSpline::subdivide(int cell)`
- (⍙M ⍙E Z)←(3402 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3505 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55127,7 +56808,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On mismatched sizes or min >= max. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `void datamunge::fda::TruncatedHierarchicalBSpline::refine_region(const std::vector<double> & region_min, const std::vector<double> & region_max, int depth)`
- (⍙M ⍙E ⍙Z)←(3403 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3506 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55151,7 +56832,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On a dimension mismatch. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::fda::TruncatedHierarchicalBSpline::support_min(int level, const std::vector<int> & index) const`
- (⍙M ⍙E Z)←(3404 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3507 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55175,7 +56856,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On a dimension mismatch. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::fda::TruncatedHierarchicalBSpline::support_max(int level, const std::vector<int> & index) const`
- (⍙M ⍙E Z)←(3405 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3508 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55207,7 +56888,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On a dimension mismatch. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `bool datamunge::fda::TruncatedHierarchicalBSpline::is_active(int level, const std::vector<int> & index) const`
- (⍙M ⍙E Z)←(3406 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3509 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55235,7 +56916,7 @@ dm⍙load
 ⍝ - INDEX ERROR `dm: out_of_range: …`: For an invalid level. (C++ `std::out_of_range`)
 ⍝
 ⍝ - C++: `std::vector<std::vector<int>> datamunge::fda::TruncatedHierarchicalBSpline::active_indices(int level) const`
- (⍙M ⍙E Z)←(3407 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3510 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55258,7 +56939,7 @@ dm⍙load
 ⍝ **Result:** integer: Count.
 ⍝
 ⍝ - C++: `std::size_t datamunge::fda::TruncatedHierarchicalBSpline::basis_size() const`
- (⍙M ⍙E Z)←(3408 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3511 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55282,7 +56963,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On a dimension mismatch. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `double datamunge::fda::TruncatedHierarchicalBSpline::coefficient(int level, const std::vector<int> & index) const`
- (⍙M ⍙E Z)←(3409 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3512 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55313,7 +56994,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On a dimension mismatch or an inactive index. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `void datamunge::fda::TruncatedHierarchicalBSpline::set_coefficient(int level, const std::vector<int> & index, double value)`
- (⍙M ⍙E ⍙Z)←(3410 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3513 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55345,7 +57026,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On a size mismatch or a point outside the domain. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `double datamunge::fda::TruncatedHierarchicalBSpline::truncated_basis(int level, const std::vector<int> & index, const std::vector<double> & point) const`
- (⍙M ⍙E Z)←(3411 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3514 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55385,7 +57066,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: If the normal equations are singular. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `void datamunge::fda::TruncatedHierarchicalBSpline::fit_level(int level, const std::vector<std::vector<double>> & points, const std::vector<double> & values, const SplineSolveOptions & options = {})`
- (⍙M ⍙E ⍙Z)←(3412 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3515 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55422,7 +57103,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: If the normal equations are singular. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `void datamunge::fda::TruncatedHierarchicalBSpline::fit_level_penalized(int level, const std::vector<std::vector<double>> & points, const std::vector<double> & values, const std::vector<double> & lambdas, int order = 2, const SplineSolveOptions & options = {})`
- (⍙M ⍙E ⍙Z)←(3413 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3516 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55455,7 +57136,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: If some active function has too little data (singular). (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `void datamunge::fda::TruncatedHierarchicalBSpline::fit(const std::vector<std::vector<double>> & points, const std::vector<double> & values, const SplineSolveOptions & options = {})`
- (⍙M ⍙E ⍙Z)←(3414 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3517 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55495,7 +57176,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: If the normal equations are singular. (C++ `std::runtime_error`)
 ⍝
 ⍝ - C++: `void datamunge::fda::TruncatedHierarchicalBSpline::fit_penalized(const std::vector<std::vector<double>> & points, const std::vector<double> & values, const std::vector<double> & lambdas, int order = 2, const SplineSolveOptions & options = {})`
- (⍙M ⍙E ⍙Z)←(3415 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3518 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55519,7 +57200,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On a size mismatch or a point outside the domain. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `double datamunge::fda::TruncatedHierarchicalBSpline::evaluate(const std::vector<double> & point) const`
- (⍙M ⍙E Z)←(3416 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3519 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55547,7 +57228,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: As for evaluate(). (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::fda::TruncatedHierarchicalBSpline::evaluate_points(const std::vector<std::vector<double>> & points) const`
- (⍙M ⍙E Z)←(3417 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3520 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55575,7 +57256,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: On a dimension mismatch, empty axis, or outside point. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::fda::TruncatedHierarchicalBSpline::evaluate_grid(const std::vector<std::vector<double>> & axes) const`
- (⍙M ⍙E Z)←(3418 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3521 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55600,7 +57281,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::nn::NnTensor::NnTensor()`
 ⍝ - C++: `datamunge::nn::NnTensor::NnTensor(const std::vector<double> & values, const std::vector<int> & shape, const std::string & dtype = "float32")`
- (⍙M ⍙E Z)←(¯2 1 3474) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3577) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55621,7 +57302,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::zeros(const std::vector<int> & shape, const std::string & dtype = "float32")`
- (⍙M ⍙E Z)←(3420 1) dm⍙native B
+ (⍙M ⍙E Z)←(3523 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55642,7 +57323,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::ones(const std::vector<int> & shape, const std::string & dtype = "float32")`
- (⍙M ⍙E Z)←(3421 1) dm⍙native B
+ (⍙M ⍙E Z)←(3524 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55664,7 +57345,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::full(const std::vector<int> & shape, double value, const std::string & dtype = "float32")`
- (⍙M ⍙E Z)←(3422 1) dm⍙native B
+ (⍙M ⍙E Z)←(3525 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55688,7 +57369,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::arange(double start, double stop, double step = 1.0, const std::string & dtype = "float32")`
- (⍙M ⍙E Z)←(3423 1) dm⍙native B
+ (⍙M ⍙E Z)←(3526 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55714,7 +57395,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::randn(const std::vector<int> & shape, unsigned int seed, double mean = 0.0, double std = 1.0, const std::string & dtype = "float32")`
- (⍙M ⍙E Z)←(3424 1) dm⍙native B
+ (⍙M ⍙E Z)←(3527 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55740,7 +57421,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::uniform(const std::vector<int> & shape, unsigned int seed, double low = 0.0, double high = 1.0, const std::string & dtype = "float32")`
- (⍙M ⍙E Z)←(3425 1) dm⍙native B
+ (⍙M ⍙E Z)←(3528 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55758,7 +57439,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::load_npy(const std::string & path)`
- (⍙M ⍙E Z)←(3426 0) dm⍙native B
+ (⍙M ⍙E Z)←(3529 0) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55774,7 +57455,7 @@ dm⍙load
 ⍝ - `path` character vector
 ⍝
 ⍝ - C++: `void datamunge::nn::NnTensor::save_npy(const std::string & path) const`
- (⍙M ⍙E ⍙Z)←(3427 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3530 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55789,7 +57470,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::nn::NnTensor::defined() const`
- (⍙M ⍙E Z)←(3428 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3531 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55804,7 +57485,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::nn::NnTensor::values() const`
- (⍙M ⍙E Z)←(3429 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3532 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55819,7 +57500,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<int> datamunge::nn::NnTensor::shape() const`
- (⍙M ⍙E Z)←(3430 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3533 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55834,7 +57515,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::nn::NnTensor::dtype() const`
- (⍙M ⍙E Z)←(3431 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3534 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55849,7 +57530,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::nn::NnTensor::ndim() const`
- (⍙M ⍙E Z)←(3432 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3535 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55864,7 +57545,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::nn::NnTensor::numel() const`
- (⍙M ⍙E Z)←(3433 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3536 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55879,7 +57560,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::nn::NnTensor::item() const`
- (⍙M ⍙E Z)←(3434 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3537 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55897,7 +57578,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::nn::NnTensor::at(const std::vector<int> & index) const`
- (⍙M ⍙E Z)←(3435 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3538 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55912,7 +57593,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::nn::NnTensor::str() const`
- (⍙M ⍙E Z)←(3436 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3539 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55930,7 +57611,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::astype(const std::string & dtype) const`
- (⍙M ⍙E Z)←(3437 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3540 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55948,7 +57629,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::reshape(const std::vector<int> & shape) const`
- (⍙M ⍙E Z)←(3438 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3541 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55968,7 +57649,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::transpose(const std::vector<int> & perm = {}) const`
- (⍙M ⍙E Z)←(3439 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3542 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -55989,7 +57670,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::slice(int axis, int start, int stop) const`
- (⍙M ⍙E Z)←(3440 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3543 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56009,7 +57690,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::concat(const NnTensor & other, int axis) const`
- (⍙M ⍙E Z)←(3441 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3544 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56027,7 +57708,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::add(const NnTensor & other) const`
- (⍙M ⍙E Z)←(3442 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3545 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56045,7 +57726,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::sub(const NnTensor & other) const`
- (⍙M ⍙E Z)←(3443 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3546 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56063,7 +57744,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::mul(const NnTensor & other) const`
- (⍙M ⍙E Z)←(3444 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3547 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56081,7 +57762,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::div(const NnTensor & other) const`
- (⍙M ⍙E Z)←(3445 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3548 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56099,7 +57780,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::add_scalar(double value) const`
- (⍙M ⍙E Z)←(3446 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3549 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56117,7 +57798,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::mul_scalar(double value) const`
- (⍙M ⍙E Z)←(3447 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3550 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56135,7 +57816,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::pow(double exponent) const`
- (⍙M ⍙E Z)←(3448 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3551 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56150,7 +57831,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::neg() const`
- (⍙M ⍙E Z)←(3449 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3552 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56173,7 +57854,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::matmul(const NnTensor & other, bool transpose_a = false, bool transpose_b = false) const`
- (⍙M ⍙E Z)←(3450 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3553 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56188,7 +57869,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::exp() const`
- (⍙M ⍙E Z)←(3451 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3554 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56203,7 +57884,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::log() const`
- (⍙M ⍙E Z)←(3452 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3555 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56218,7 +57899,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::sqrt() const`
- (⍙M ⍙E Z)←(3453 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3556 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56233,7 +57914,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::abs() const`
- (⍙M ⍙E Z)←(3454 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3557 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56248,7 +57929,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::square() const`
- (⍙M ⍙E Z)←(3455 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3558 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56263,7 +57944,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::tanh() const`
- (⍙M ⍙E Z)←(3456 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3559 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56278,7 +57959,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::sigmoid() const`
- (⍙M ⍙E Z)←(3457 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3560 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56293,7 +57974,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::relu() const`
- (⍙M ⍙E Z)←(3458 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3561 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56311,7 +57992,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::activate(const std::string & activation) const`
- (⍙M ⍙E Z)←(3459 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3562 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56331,7 +58012,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::softmax(int axis = -1) const`
- (⍙M ⍙E Z)←(3460 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3563 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56351,7 +58032,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::log_softmax(int axis = -1) const`
- (⍙M ⍙E Z)←(3461 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3564 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56373,7 +58054,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::sum(const std::vector<int> & axes = {}, bool keepdims = false) const`
- (⍙M ⍙E Z)←(3462 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3565 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56395,7 +58076,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::mean(const std::vector<int> & axes = {}, bool keepdims = false) const`
- (⍙M ⍙E Z)←(3463 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3566 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56417,7 +58098,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::max(const std::vector<int> & axes = {}, bool keepdims = false) const`
- (⍙M ⍙E Z)←(3464 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3567 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56439,7 +58120,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::min(const std::vector<int> & axes = {}, bool keepdims = false) const`
- (⍙M ⍙E Z)←(3465 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3568 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56459,7 +58140,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::argmax(int axis = -1) const`
- (⍙M ⍙E Z)←(3466 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3569 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56477,7 +58158,7 @@ dm⍙load
 ⍝ - `requires_grad` boolean (0 or 1), default 1
 ⍝
 ⍝ - C++: `void datamunge::nn::NnTensor::set_requires_grad(bool requires_grad = true)`
- (⍙M ⍙E ⍙Z)←(3467 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3570 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56492,7 +58173,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::nn::NnTensor::requires_grad() const`
- (⍙M ⍙E Z)←(3468 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3571 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56505,7 +58186,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::nn::NnTensor::backward()`
- (⍙M ⍙E ⍙Z)←(3469 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3572 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56520,7 +58201,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::grad() const`
- (⍙M ⍙E Z)←(3470 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3573 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56533,7 +58214,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::nn::NnTensor::zero_grad()`
- (⍙M ⍙E ⍙Z)←(3471 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3574 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56548,7 +58229,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnTensor::detach() const`
- (⍙M ⍙E Z)←(3472 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3575 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56563,7 +58244,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::apl_bindings::nn_tensor_repr(const datamunge::nn::NnTensor & self)`
- (⍙M ⍙E Z)←(3473 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3576 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56587,7 +58268,7 @@ dm⍙load
 ⍝ **Result:** NnModel handle
 ⍝
 ⍝ - C++: `datamunge::nn::NnModel::NnModel(unsigned int seed = 0)`
- (⍙M ⍙E Z)←(¯2 1 3501) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3604) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56606,7 +58287,7 @@ dm⍙load
 ⍝ - `activation` character vector, default 'none'
 ⍝
 ⍝ - C++: `void datamunge::nn::NnModel::add_dense(int units, const std::string & activation = "none")`
- (⍙M ⍙E ⍙Z)←(3475 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3578 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56630,7 +58311,7 @@ dm⍙load
 ⍝ - `activation` character vector, default 'none'
 ⍝
 ⍝ - C++: `void datamunge::nn::NnModel::add_conv2d(int filters, int kernel, int stride = 1, const std::string & padding = "same", const std::string & activation = "none")`
- (⍙M ⍙E ⍙Z)←(3476 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3579 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56650,7 +58331,7 @@ dm⍙load
 ⍝ - `padding` character vector, default 'valid'
 ⍝
 ⍝ - C++: `void datamunge::nn::NnModel::add_max_pool2d(int window, int stride, const std::string & padding = "valid")`
- (⍙M ⍙E ⍙Z)←(3477 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3580 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56670,7 +58351,7 @@ dm⍙load
 ⍝ - `padding` character vector, default 'valid'
 ⍝
 ⍝ - C++: `void datamunge::nn::NnModel::add_avg_pool2d(int window, int stride, const std::string & padding = "valid")`
- (⍙M ⍙E ⍙Z)←(3478 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3581 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56683,7 +58364,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::nn::NnModel::add_global_avg_pool2d()`
- (⍙M ⍙E ⍙Z)←(3479 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3582 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56703,7 +58384,7 @@ dm⍙load
 ⍝ - `eps` number, default 0.001
 ⍝
 ⍝ - C++: `void datamunge::nn::NnModel::add_batch_norm(double momentum = 0.98999999999999999, double eps = 0.001)`
- (⍙M ⍙E ⍙Z)←(3480 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3583 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56721,7 +58402,7 @@ dm⍙load
 ⍝ - `eps` number, default 1.0000000000000001E¯5
 ⍝
 ⍝ - C++: `void datamunge::nn::NnModel::add_layer_norm(double eps = 1.0000000000000001E-5)`
- (⍙M ⍙E ⍙Z)←(3481 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3584 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56737,7 +58418,7 @@ dm⍙load
 ⍝ - `rate` number
 ⍝
 ⍝ - C++: `void datamunge::nn::NnModel::add_dropout(double rate)`
- (⍙M ⍙E ⍙Z)←(3482 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3585 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56753,7 +58434,7 @@ dm⍙load
 ⍝ - `activation` character vector
 ⍝
 ⍝ - C++: `void datamunge::nn::NnModel::add_activation(const std::string & activation)`
- (⍙M ⍙E ⍙Z)←(3483 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3586 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56766,7 +58447,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::nn::NnModel::add_flatten()`
- (⍙M ⍙E ⍙Z)←(3484 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3587 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56782,7 +58463,7 @@ dm⍙load
 ⍝ - `shape` integer vector
 ⍝
 ⍝ - C++: `void datamunge::nn::NnModel::add_reshape(const std::vector<int> & shape)`
- (⍙M ⍙E ⍙Z)←(3485 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3588 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56797,7 +58478,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::nn::NnModel::num_layers() const`
- (⍙M ⍙E Z)←(3486 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3589 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56812,7 +58493,7 @@ dm⍙load
 ⍝ **Result:** character vector
 ⍝
 ⍝ - C++: `std::string datamunge::nn::NnModel::summary() const`
- (⍙M ⍙E Z)←(3487 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3590 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56833,7 +58514,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnModel::forward(const NnTensor & x, bool training = false)`
- (⍙M ⍙E Z)←(3488 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3591 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56851,7 +58532,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnModel::predict(const NnTensor & x)`
- (⍙M ⍙E Z)←(3489 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3592 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56875,7 +58556,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::nn::NnModel::loss(const NnTensor & x, const NnTensor & y, const std::string & loss = "mse", bool training = false)`
- (⍙M ⍙E Z)←(3490 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3593 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56897,7 +58578,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::nn::NnModel::compute_gradients(const NnTensor & x, const NnTensor & y, const std::string & loss = "mse")`
- (⍙M ⍙E Z)←(3491 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3594 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56915,7 +58596,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnModel::gradient(const std::string & name) const`
- (⍙M ⍙E Z)←(3492 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3595 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56935,7 +58616,7 @@ dm⍙load
 ⍝ - `learning_rate` number, default 0.001
 ⍝
 ⍝ - C++: `void datamunge::nn::NnModel::set_optimizer(const std::string & kind = "adam", double learning_rate = 0.001)`
- (⍙M ⍙E ⍙Z)←(3493 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3596 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56957,7 +58638,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::nn::NnModel::train_step(const NnTensor & x, const NnTensor & y, const std::string & loss = "mse")`
- (⍙M ⍙E Z)←(3494 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3597 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56972,7 +58653,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::string> datamunge::nn::NnModel::parameter_names() const`
- (⍙M ⍙E Z)←(3495 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3598 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -56990,7 +58671,7 @@ dm⍙load
 ⍝ **Result:** NnTensor handle
 ⍝
 ⍝ - C++: `NnTensor datamunge::nn::NnModel::parameter(const std::string & name) const`
- (⍙M ⍙E Z)←(3496 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3599 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57008,7 +58689,7 @@ dm⍙load
 ⍝ - `value` NnTensor handle
 ⍝
 ⍝ - C++: `void datamunge::nn::NnModel::set_parameter(const std::string & name, const NnTensor & value)`
- (⍙M ⍙E ⍙Z)←(3497 1 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3600 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57023,7 +58704,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `int datamunge::nn::NnModel::parameter_count() const`
- (⍙M ⍙E Z)←(3498 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3601 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57039,7 +58720,7 @@ dm⍙load
 ⍝ - `path` character vector
 ⍝
 ⍝ - C++: `void datamunge::nn::NnModel::save(const std::string & path) const`
- (⍙M ⍙E ⍙Z)←(3499 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3602 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57055,7 +58736,7 @@ dm⍙load
 ⍝ - `path` character vector
 ⍝
 ⍝ - C++: `void datamunge::nn::NnModel::load(const std::string & path)`
- (⍙M ⍙E ⍙Z)←(3500 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3603 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57080,7 +58761,7 @@ dm⍙load
 ⍝ **Result:** TaskOutput handle
 ⍝
 ⍝ - C++: `datamunge::sim::TaskOutput::TaskOutput()`
- (⍙M ⍙E Z)←(¯2 2 3514) dm⍙native ⍬
+ (⍙M ⍙E Z)←(¯2 2 3617) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57092,7 +58773,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::sim::TaskOutput::observations`
- (⍙M ⍙E Z)←(3502 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3605 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57104,7 +58785,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::sim::TaskOutput::rewards`
- (⍙M ⍙E Z)←(3504 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3607 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57116,7 +58797,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::uint8_t> datamunge::sim::TaskOutput::terminated`
- (⍙M ⍙E Z)←(3506 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3609 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57128,7 +58809,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::uint8_t> datamunge::sim::TaskOutput::truncated`
- (⍙M ⍙E Z)←(3508 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3611 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57140,7 +58821,7 @@ dm⍙load
 ⍝ **Result:** numeric vector
 ⍝
 ⍝ - C++: `std::vector<double> datamunge::sim::TaskOutput::final_observations`
- (⍙M ⍙E Z)←(3510 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3613 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57152,7 +58833,7 @@ dm⍙load
 ⍝ **Result:** integer vector
 ⍝
 ⍝ - C++: `std::vector<std::uint8_t> datamunge::sim::TaskOutput::final_valid`
- (⍙M ⍙E Z)←(3512 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3615 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57189,7 +58870,7 @@ dm⍙load
 ⍝ **Result:** integer: Positive environment count.
 ⍝
 ⍝ - C++: `std::size_t datamunge::sim::TaskBatch::size() const`
- (⍙M ⍙E Z)←(3515 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3618 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57204,7 +58885,7 @@ dm⍙load
 ⍝ **Result:** integer: Four for InvertedPendulum or eleven for Hopper.
 ⍝
 ⍝ - C++: `std::size_t datamunge::sim::TaskBatch::observation_size() const`
- (⍙M ⍙E Z)←(3516 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3619 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57219,7 +58900,7 @@ dm⍙load
 ⍝ **Result:** integer: One for InvertedPendulum or three for Hopper.
 ⍝
 ⍝ - C++: `std::size_t datamunge::sim::TaskBatch::action_size() const`
- (⍙M ⍙E Z)←(3517 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3620 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57234,7 +58915,7 @@ dm⍙load
 ⍝ **Result:** TaskOutput handle: Internal reusable arrays, valid until destruction and modified by step/reset.
 ⍝
 ⍝ - C++: `const TaskOutput & datamunge::sim::TaskBatch::output() const`
- (⍙M ⍙E Z)←(3518 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3621 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57266,7 +58947,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: native: …`: Physics failure; explicit reset is required before retrying. (C++ `std::exception`)
 ⍝
 ⍝ - C++: `const TaskOutput & datamunge::sim::TaskBatch::step(const std::vector<double> & actions, const std::vector<std::uint8_t> & mask = {})`
- (⍙M ⍙E Z)←(3519 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3622 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57294,7 +58975,7 @@ dm⍙load
 ⍝ - DOMAIN ERROR `dm: invalid_argument: …`: Invalid mask. (C++ `std::invalid_argument`)
 ⍝
 ⍝ - C++: `const TaskOutput & datamunge::sim::TaskBatch::reset(const std::vector<std::uint8_t> & mask = {})`
- (⍙M ⍙E Z)←(3520 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3623 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57315,7 +58996,7 @@ dm⍙load
 ⍝ - `seed` integer: New batch random seed.
 ⍝
 ⍝ - C++: `void datamunge::sim::TaskBatch::seed(std::uint64_t seed)`
- (⍙M ⍙E ⍙Z)←(3521 0 H) dm⍙native B
+ (⍙M ⍙E ⍙Z)←(3624 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57341,7 +59022,7 @@ dm⍙load
 ⍝ **Result:** TaskBatch handle, or ⍬
 ⍝
 ⍝ - C++: `datamunge::sim::TaskBatch * datamunge::apl_bindings::task_batch_create(datamunge::sim::Task task, std::size_t count, std::size_t workers = 1, std::uint64_t seed = 0, std::uint64_t time_limit = 1000)`
- (⍙M ⍙E Z)←(3522 1) dm⍙native B
+ (⍙M ⍙E Z)←(3625 1) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57363,7 +59044,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::dstruct::DirectedGraph<std::string>::DirectedGraph()`
 ⍝ - C++: `datamunge::dstruct::DirectedGraph<std::string>::DirectedGraph(const std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>> & vertices)`
- (⍙M ⍙E Z)←(¯2 1 3543) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3646) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57378,7 +59059,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::DirectedGraph<std::string>::empty() const`
- (⍙M ⍙E Z)←(3523 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3626 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57393,7 +59074,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `size_type datamunge::dstruct::DirectedGraph<std::string>::vertex_count() const`
- (⍙M ⍙E Z)←(3524 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3627 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57408,7 +59089,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `size_type datamunge::dstruct::DirectedGraph<std::string>::edge_count() const`
- (⍙M ⍙E Z)←(3525 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3628 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57421,7 +59102,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::dstruct::DirectedGraph<std::string>::clear()`
- (⍙M ⍙E ⍙Z)←(3526 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3629 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57438,7 +59119,7 @@ dm⍙load
 ⍝ Overloads are chosen at run time from the arguments:
 ⍝ - C++: `bool datamunge::dstruct::DirectedGraph<std::string>::add_vertex(const std::basic_string<char> & vertex)`
 ⍝ - C++: `bool datamunge::dstruct::DirectedGraph<std::string>::add_vertex(std::basic_string<char> && vertex)`
- (⍙M ⍙E Z)←(3527 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3630 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57456,7 +59137,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::DirectedGraph<std::string>::remove_vertex(const std::basic_string<char> & vertex)`
- (⍙M ⍙E Z)←(3528 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3631 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57474,7 +59155,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::DirectedGraph<std::string>::has_vertex(const std::basic_string<char> & vertex) const`
- (⍙M ⍙E Z)←(3529 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3632 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57494,7 +59175,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::DirectedGraph<std::string>::add_edge(const std::basic_string<char> & src, const std::basic_string<char> & dst)`
- (⍙M ⍙E Z)←(3530 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3633 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57514,7 +59195,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::DirectedGraph<std::string>::remove_edge(const std::basic_string<char> & src, const std::basic_string<char> & dst)`
- (⍙M ⍙E Z)←(3531 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3634 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57534,7 +59215,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::DirectedGraph<std::string>::has_edge(const std::basic_string<char> & src, const std::basic_string<char> & dst) const`
- (⍙M ⍙E Z)←(3532 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3635 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57549,7 +59230,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>> datamunge::dstruct::DirectedGraph<std::string>::vertices() const`
- (⍙M ⍙E Z)←(3533 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3636 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57567,7 +59248,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>> datamunge::dstruct::DirectedGraph<std::string>::outgoing_neighbors(const std::basic_string<char> & vertex) const`
- (⍙M ⍙E Z)←(3534 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3637 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57585,7 +59266,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>> datamunge::dstruct::DirectedGraph<std::string>::incoming_neighbors(const std::basic_string<char> & vertex) const`
- (⍙M ⍙E Z)←(3535 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3638 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57603,7 +59284,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `size_type datamunge::dstruct::DirectedGraph<std::string>::out_degree(const std::basic_string<char> & vertex) const`
- (⍙M ⍙E Z)←(3536 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3639 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57621,7 +59302,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `size_type datamunge::dstruct::DirectedGraph<std::string>::in_degree(const std::basic_string<char> & vertex) const`
- (⍙M ⍙E Z)←(3537 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3640 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57639,7 +59320,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>> datamunge::dstruct::DirectedGraph<std::string>::bfs(const std::basic_string<char> & start) const`
- (⍙M ⍙E Z)←(3538 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3641 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57657,7 +59338,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>> datamunge::dstruct::DirectedGraph<std::string>::dfs(const std::basic_string<char> & start) const`
- (⍙M ⍙E Z)←(3539 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3642 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57677,7 +59358,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::DirectedGraph<std::string>::contains_path(const std::basic_string<char> & src, const std::basic_string<char> & dst) const`
- (⍙M ⍙E Z)←(3540 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3643 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57692,7 +59373,7 @@ dm⍙load
 ⍝ **Result:** DirectedGraph handle
 ⍝
 ⍝ - C++: `DirectedGraph<std::string> datamunge::dstruct::DirectedGraph<std::string>::transpose() const`
- (⍙M ⍙E Z)←(3541 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3644 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57707,7 +59388,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>> datamunge::dstruct::DirectedGraph<std::string>::topological_sort() const`
- (⍙M ⍙E Z)←(3542 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3645 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57729,7 +59410,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::dstruct::UndirectedGraph<std::string>::UndirectedGraph()`
 ⍝ - C++: `datamunge::dstruct::UndirectedGraph<std::string>::UndirectedGraph(const std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>> & vertices)`
- (⍙M ⍙E Z)←(¯2 1 3562) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3665) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57744,7 +59425,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::UndirectedGraph<std::string>::empty() const`
- (⍙M ⍙E Z)←(3544 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3647 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57759,7 +59440,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `size_type datamunge::dstruct::UndirectedGraph<std::string>::vertex_count() const`
- (⍙M ⍙E Z)←(3545 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3648 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57774,7 +59455,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `size_type datamunge::dstruct::UndirectedGraph<std::string>::edge_count() const`
- (⍙M ⍙E Z)←(3546 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3649 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57787,7 +59468,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::dstruct::UndirectedGraph<std::string>::clear()`
- (⍙M ⍙E ⍙Z)←(3547 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3650 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57804,7 +59485,7 @@ dm⍙load
 ⍝ Overloads are chosen at run time from the arguments:
 ⍝ - C++: `bool datamunge::dstruct::UndirectedGraph<std::string>::add_vertex(const std::basic_string<char> & vertex)`
 ⍝ - C++: `bool datamunge::dstruct::UndirectedGraph<std::string>::add_vertex(std::basic_string<char> && vertex)`
- (⍙M ⍙E Z)←(3548 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3651 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57822,7 +59503,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::UndirectedGraph<std::string>::remove_vertex(const std::basic_string<char> & vertex)`
- (⍙M ⍙E Z)←(3549 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3652 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57840,7 +59521,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::UndirectedGraph<std::string>::has_vertex(const std::basic_string<char> & vertex) const`
- (⍙M ⍙E Z)←(3550 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3653 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57860,7 +59541,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::UndirectedGraph<std::string>::add_edge(const std::basic_string<char> & a, const std::basic_string<char> & b)`
- (⍙M ⍙E Z)←(3551 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3654 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57880,7 +59561,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::UndirectedGraph<std::string>::remove_edge(const std::basic_string<char> & a, const std::basic_string<char> & b)`
- (⍙M ⍙E Z)←(3552 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3655 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57900,7 +59581,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::UndirectedGraph<std::string>::has_edge(const std::basic_string<char> & a, const std::basic_string<char> & b) const`
- (⍙M ⍙E Z)←(3553 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3656 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57915,7 +59596,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>> datamunge::dstruct::UndirectedGraph<std::string>::vertices() const`
- (⍙M ⍙E Z)←(3554 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3657 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57933,7 +59614,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>> datamunge::dstruct::UndirectedGraph<std::string>::neighbors(const std::basic_string<char> & vertex) const`
- (⍙M ⍙E Z)←(3555 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3658 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57951,7 +59632,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `size_type datamunge::dstruct::UndirectedGraph<std::string>::degree(const std::basic_string<char> & vertex) const`
- (⍙M ⍙E Z)←(3556 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3659 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57969,7 +59650,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>> datamunge::dstruct::UndirectedGraph<std::string>::bfs(const std::basic_string<char> & start) const`
- (⍙M ⍙E Z)←(3557 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3660 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -57987,7 +59668,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>> datamunge::dstruct::UndirectedGraph<std::string>::dfs(const std::basic_string<char> & start) const`
- (⍙M ⍙E Z)←(3558 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3661 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58007,7 +59688,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::UndirectedGraph<std::string>::contains_path(const std::basic_string<char> & src, const std::basic_string<char> & dst) const`
- (⍙M ⍙E Z)←(3559 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3662 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58022,7 +59703,7 @@ dm⍙load
 ⍝ **Result:** vector of (vector of character vectors)
 ⍝
 ⍝ - C++: `std::vector<std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>>> datamunge::dstruct::UndirectedGraph<std::string>::connected_components() const`
- (⍙M ⍙E Z)←(3560 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3663 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58037,7 +59718,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::UndirectedGraph<std::string>::has_cycle() const`
- (⍙M ⍙E Z)←(3561 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3664 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58059,7 +59740,7 @@ dm⍙load
 ⍝
 ⍝ - C++: `datamunge::dstruct::WeightedGraph<std::string, double>::WeightedGraph(bool directed)`
 ⍝ - C++: `datamunge::dstruct::WeightedGraph<std::string, double>::WeightedGraph(const std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>> & vertices, bool directed)`
- (⍙M ⍙E Z)←(¯2 1 3584) dm⍙native B
+ (⍙M ⍙E Z)←(¯2 1 3687) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58074,7 +59755,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::WeightedGraph<std::string, double>::directed() const`
- (⍙M ⍙E Z)←(3563 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3666 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58089,7 +59770,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::WeightedGraph<std::string, double>::empty() const`
- (⍙M ⍙E Z)←(3564 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3667 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58104,7 +59785,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `size_type datamunge::dstruct::WeightedGraph<std::string, double>::vertex_count() const`
- (⍙M ⍙E Z)←(3565 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3668 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58119,7 +59800,7 @@ dm⍙load
 ⍝ **Result:** integer
 ⍝
 ⍝ - C++: `size_type datamunge::dstruct::WeightedGraph<std::string, double>::edge_count() const`
- (⍙M ⍙E Z)←(3566 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3669 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58132,7 +59813,7 @@ dm⍙load
 ⍝ ```
 ⍝
 ⍝ - C++: `void datamunge::dstruct::WeightedGraph<std::string, double>::clear()`
- (⍙M ⍙E ⍙Z)←(3567 2 H) dm⍙native ⍬
+ (⍙M ⍙E ⍙Z)←(3670 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58150,7 +59831,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::WeightedGraph<std::string, double>::add_vertex(const std::basic_string<char> & vertex)`
- (⍙M ⍙E Z)←(3568 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3671 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58168,7 +59849,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::WeightedGraph<std::string, double>::remove_vertex(const std::basic_string<char> & vertex)`
- (⍙M ⍙E Z)←(3569 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3672 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58186,7 +59867,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::WeightedGraph<std::string, double>::has_vertex(const std::basic_string<char> & vertex) const`
- (⍙M ⍙E Z)←(3570 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3673 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58207,7 +59888,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::WeightedGraph<std::string, double>::add_edge(const std::basic_string<char> & src, const std::basic_string<char> & dst, const double & weight)`
- (⍙M ⍙E Z)←(3571 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3674 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58227,7 +59908,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::WeightedGraph<std::string, double>::remove_edge(const std::basic_string<char> & src, const std::basic_string<char> & dst)`
- (⍙M ⍙E Z)←(3572 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3675 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58247,7 +59928,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::WeightedGraph<std::string, double>::has_edge(const std::basic_string<char> & src, const std::basic_string<char> & dst) const`
- (⍙M ⍙E Z)←(3573 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3676 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58267,7 +59948,7 @@ dm⍙load
 ⍝ **Result:** number
 ⍝
 ⍝ - C++: `double datamunge::dstruct::WeightedGraph<std::string, double>::edge_weight(const std::basic_string<char> & src, const std::basic_string<char> & dst) const`
- (⍙M ⍙E Z)←(3574 1 H) dm⍙native B
+ (⍙M ⍙E Z)←(3677 1 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58282,7 +59963,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>> datamunge::dstruct::WeightedGraph<std::string, double>::vertices() const`
- (⍙M ⍙E Z)←(3575 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3678 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58300,7 +59981,7 @@ dm⍙load
 ⍝ **Result:** vector of character vectors
 ⍝
 ⍝ - C++: `std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>> datamunge::dstruct::WeightedGraph<std::string, double>::neighbors(const std::basic_string<char> & vertex) const`
- (⍙M ⍙E Z)←(3576 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3679 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58318,7 +59999,7 @@ dm⍙load
 ⍝ **Result:** vector of (vector (character vector; number))
 ⍝
 ⍝ - C++: `std::vector<std::pair<std::basic_string<char, std::char_traits<char>, std::allocator<char>>, double>> datamunge::dstruct::WeightedGraph<std::string, double>::dijkstra_distances(const std::basic_string<char> & source) const`
- (⍙M ⍙E Z)←(3577 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3680 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58336,7 +60017,7 @@ dm⍙load
 ⍝ **Result:** vector of (vector (character vector; number))
 ⍝
 ⍝ - C++: `std::vector<std::pair<std::basic_string<char, std::char_traits<char>, std::allocator<char>>, double>> datamunge::dstruct::WeightedGraph<std::string, double>::bellman_ford_distances(const std::basic_string<char> & source) const`
- (⍙M ⍙E Z)←(3578 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3681 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58354,7 +60035,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::WeightedGraph<std::string, double>::bellman_ford_has_negative_cycle(const std::basic_string<char> & source) const`
- (⍙M ⍙E Z)←(3579 0 H) dm⍙native B
+ (⍙M ⍙E Z)←(3682 0 H) dm⍙native B
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58369,7 +60050,7 @@ dm⍙load
 ⍝ **Result:** WeightedGraph handle
 ⍝
 ⍝ - C++: `WeightedGraph<std::string, double> datamunge::dstruct::WeightedGraph<std::string, double>::minimum_spanning_tree() const`
- (⍙M ⍙E Z)←(3580 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3683 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58384,7 +60065,7 @@ dm⍙load
 ⍝ **Result:** vector of (vector of character vectors)
 ⍝
 ⍝ - C++: `std::vector<std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>>> datamunge::dstruct::WeightedGraph<std::string, double>::connected_components() const`
- (⍙M ⍙E Z)←(3581 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3684 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58399,7 +60080,7 @@ dm⍙load
 ⍝ **Result:** vector of (vector of character vectors)
 ⍝
 ⍝ - C++: `std::vector<std::vector<std::basic_string<char, std::char_traits<char>, std::allocator<char>>>> datamunge::dstruct::WeightedGraph<std::string, double>::strongly_connected_components() const`
- (⍙M ⍙E Z)←(3582 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3685 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 
@@ -58414,7 +60095,7 @@ dm⍙load
 ⍝ **Result:** boolean (0 or 1)
 ⍝
 ⍝ - C++: `bool datamunge::dstruct::WeightedGraph<std::string, double>::has_cycle() const`
- (⍙M ⍙E Z)←(3583 2 H) dm⍙native ⍬
+ (⍙M ⍙E Z)←(3686 2 H) dm⍙native ⍬
  ⍙M ⎕ES ⍙E
 ∇
 

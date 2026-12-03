@@ -1,7 +1,9 @@
 #pragma once
 
+#include <datamunge/algebra/calculus.h>
 #include <datamunge/algebra/expression.hpp>
 #include <datamunge/algebra/polynomial.hpp>
+#include <datamunge/base/bridge.hpp>
 
 #include <cmath>
 #include <stdexcept>
@@ -13,10 +15,16 @@ namespace datamunge::algebra {
 namespace detail {
 
 [[nodiscard]] inline double simpson_estimate(const Expr& f, const std::string& var, double a, double b) {
-    const double fa = f.evaluate({var}, {a});
-    const double fb = f.evaluate({var}, {b});
-    const double fm = f.evaluate({var}, {(a + b) / 2.0});
-    return (b - a) / 6.0 * (fa + 4.0 * fm + fb);
+    double out = 0.0;
+    const datamunge_algebra_ExprNode* unbound = nullptr;
+    const datamunge_status status =
+        datamunge_algebra_simpson_estimate(expr_c_node(f), base::text(var), a, b, &out, &unbound);
+    if (unbound) {
+        const datamunge_text name = datamunge_algebra_ExprNode_name(unbound);
+        throw std::invalid_argument("no binding provided for variable '" + std::string(name.data, name.size) + "'");
+    }
+    base::check(status);
+    return out;
 }
 
 // Classical adaptive Simpson's rule (McKeeman 1962): compares the whole-interval estimate
@@ -26,13 +34,16 @@ namespace detail {
 // `tol`, concentrating work on the parts of [a, b] where f actually varies quickly.
 [[nodiscard]] inline double adaptive_simpson_recurse(const Expr& f, const std::string& var, double a, double b,
                                                       double whole, double tol, int depth) {
-    const double m = (a + b) / 2.0;
-    const double left = simpson_estimate(f, var, a, m);
-    const double right = simpson_estimate(f, var, m, b);
-    const double delta = left + right - whole;
-    if (depth <= 0 || std::fabs(delta) <= 15.0 * tol) return left + right + delta / 15.0;
-    return adaptive_simpson_recurse(f, var, a, m, left, tol / 2.0, depth - 1) +
-           adaptive_simpson_recurse(f, var, m, b, right, tol / 2.0, depth - 1);
+    double out = 0.0;
+    const datamunge_algebra_ExprNode* unbound = nullptr;
+    const datamunge_status status = datamunge_algebra_adaptive_simpson_recurse(
+        expr_c_node(f), base::text(var), a, b, whole, tol, depth, &out, &unbound);
+    if (unbound) {
+        const datamunge_text name = datamunge_algebra_ExprNode_name(unbound);
+        throw std::invalid_argument("no binding provided for variable '" + std::string(name.data, name.size) + "'");
+    }
+    base::check(status);
+    return out;
 }
 
 } // namespace detail
@@ -48,10 +59,16 @@ namespace detail {
 /// @param max_depth Hard cap on recursive bisection depth, bounding worst-case cost.
 [[nodiscard]] inline double definite_integral(const Expr& f, const std::string& var, double a, double b,
                                                double tolerance = 1e-9, int max_depth = 50) {
-    if (a == b) return 0.0;
-    if (a > b) return -definite_integral(f, var, b, a, tolerance, max_depth);
-    const double whole = detail::simpson_estimate(f, var, a, b);
-    return detail::adaptive_simpson_recurse(f, var, a, b, whole, tolerance, max_depth);
+    double out = 0.0;
+    const datamunge_algebra_ExprNode* unbound = nullptr;
+    const datamunge_status status = datamunge_algebra_definite_integral(
+        expr_c_node(f), base::text(var), a, b, tolerance, max_depth, &out, &unbound);
+    if (unbound) {
+        const datamunge_text name = datamunge_algebra_ExprNode_name(unbound);
+        throw std::invalid_argument("no binding provided for variable '" + std::string(name.data, name.size) + "'");
+    }
+    base::check(status);
+    return out;
 }
 
 /// @brief The degree-`order` Taylor polynomial of f around var = center, built from `order`
@@ -63,18 +80,15 @@ namespace detail {
 /// @throws std::invalid_argument if order is negative, or std::invalid_argument propagated from
 ///         Expr::differentiate() if f contains a non-constant exponent.
 [[nodiscard]] inline Polynomial taylor_series(const Expr& f, const std::string& var, double center, int order) {
-    if (order < 0) throw std::invalid_argument("taylor_series: order must be nonnegative");
-
-    std::vector<double> coeffs(static_cast<std::size_t>(order) + 1);
-    Expr current = f;
-    double factorial = 1.0;
-    for (int k = 0; k <= order; ++k) {
-        coeffs[static_cast<std::size_t>(k)] = current.evaluate({var}, {center}) / factorial;
-        if (k < order) {
-            current = current.differentiate(var).simplify();
-            factorial *= static_cast<double>(k + 1);
-        }
+    std::vector<double> coeffs(order >= 0 ? static_cast<std::size_t>(order) + 1 : 0);
+    const datamunge_algebra_ExprNode* unbound = nullptr;
+    const datamunge_status status =
+        datamunge_algebra_taylor_series(expr_c_node(f), base::text(var), center, order, coeffs.data(), &unbound);
+    if (unbound) {
+        const datamunge_text name = datamunge_algebra_ExprNode_name(unbound);
+        throw std::invalid_argument("no binding provided for variable '" + std::string(name.data, name.size) + "'");
     }
+    base::check(status);
     return Polynomial(std::move(coeffs));
 }
 

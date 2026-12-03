@@ -125,7 +125,7 @@ DiameterRun polygon_diameter_trace(
 /// @see polygon_diameter_run()
 DiameterResult polygon_diameter(const std::vector<Point2D>& points);
 /// @brief Generate the original fifty-point Gaussian diameter fixture in the canonical library.
-/// Uses mt19937(seed31337), one standard-normal distribution, then x=3*next and y=2*next in original order. Distribution realization follows the C++ standard-library implementation; it is a controlled synthetic input, not a real-data sample.
+/// Uses MersenneTwister32 (the mt19937 stream, seed31337) and the library normal sampler (datamunge_random_normal), then x=3*next and y=2*next in original order; the draws are identical on every platform. It is a controlled synthetic input, not a real-data sample.
 /// @param seed MT seed, default31337.
 /// @return Owned original50 planar observations.
 /// @par Example

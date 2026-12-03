@@ -1,7 +1,7 @@
 {
   "name": "datamunged-tests",
   "description": "Binding smoke tests for datamunged.",
-  "license": "Unlicense",
+  "license": "MIT",
   "dependencies": {
     "datamunged": {
       "path": "../../src/datamunged"

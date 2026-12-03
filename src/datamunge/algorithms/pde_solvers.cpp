@@ -1,123 +1,47 @@
-/// @file
-/// @brief Checked uniform Poisson assembly and existing advection/ODE kernels.
-#include <algorithm>
-#include <climits>
-#include <cmath>
-#include <cstddef>
-#include <datamunge/algorithms/linear_solvers.hpp>
+/// @file pde_solvers.cpp
+/// @brief C++ wrappers over the C uniform Poisson solver (pde_solvers.h).
+#include <datamunge/algorithms/pde_solvers.h>
 #include <datamunge/algorithms/pde_solvers.hpp>
-#include <functional>
-#include <limits>
-#include <stdexcept>
-#include <utility>
-#include <vector>
+#include <datamunge/base/bridge.hpp>
 
-/// @brief Canonical numerical algorithms and their owned results.
 namespace datamunge::algorithms {
-/// @brief Internal Poisson validation and single-pass assembly.
 namespace {
-/// @brief Require a representable finite scalar before storing numerical output.
-/// @param x Candidate scalar.
-/// @return x unchanged when finite.
-/// @throws std::overflow_error If x is nonfinite.
-double poisson_finite(double x) {
-  if (!std::isfinite(x))
-    throw std::overflow_error("Poisson arithmetic is nonfinite");
-  return x;
+/// @brief Calls the C++ source; exceptions are carried across the C layer.
+datamunge_status source(void* user, double x, double* out) {
+  return base::guard([&] { *out = (*static_cast<const std::function<double(double)>*>(user))(x); });
 }
-
-/// @brief Shared checked assembly and canonical solve, with optional owned diagnostics.
-/// @param f Interior source callback, invoked exactly n times on success.
-/// @param alpha Left boundary value.
-/// @param beta Right boundary value.
-/// @param n Positive interior count with signed n+2 representable.
-/// @param capture Optional diagnostics destination; not exposed on failure.
-/// @return Owned nodal solution including both boundaries.
-/// @throws std::invalid_argument For invalid controls or nonfinite callback samples.
-/// @throws std::length_error For signed-grid or vector capacity overflow.
-/// @throws std::overflow_error For nonfinite assembly, solve or stored diagnostics.
-/// @throws std::bad_alloc If numeric storage cannot be allocated.
-std::vector<double> poisson_kernel(
-    const std::function<double(double)>& f,
-    double                               alpha,
-    double                               beta,
-    int                                  n,
-    FiniteDifferencePoissonResult*       capture) {
-  if (n <= 0 || !f || !std::isfinite(alpha) || !std::isfinite(beta))
-    throw std::invalid_argument("Poisson requires positive n, a source and finite boundaries");
-  if (n > INT_MAX - 2)
-    throw std::length_error("Poisson signed grid count overflow");
-  const auto count = static_cast<std::size_t>(n);
-  if (count > std::vector<double>{}.max_size() - 2)
-    throw std::length_error("Poisson vector capacity");
-  const double        h = 1.0 / (n + 1), h2 = h * h;
-  const double        diagonal = 2.0 / h2, off = -1.0 / h2;
-  const double        left = poisson_finite(alpha / h2), right = poisson_finite(beta / h2);
-  std::vector<double> a(count, off), b(count, diagonal), c(count, off), d(count);
-  for (std::size_t i = 0; i < count; ++i) {
-    d[i] = f((i + 1) * h);
-    if (!std::isfinite(d[i]))
-      throw std::invalid_argument("Poisson source sample is nonfinite");
-  }
-  if (capture) {
-    capture->h            = h;
-    capture->diagonal     = diagonal;
-    capture->off_diagonal = off;
-    capture->source       = d;
-  }
-  d[0]         = poisson_finite(d[0] + left);
-  d[count - 1] = poisson_finite(d[count - 1] + right);
-  if (capture)
-    capture->rhs = d;
-  const auto          u = thomas_solve(std::move(a), std::move(b), std::move(c), std::move(d));
-  std::vector<double> out(count + 2);
-  out[0]         = alpha;
-  out[count + 1] = beta;
-  for (std::size_t i = 0; i < count; ++i)
-    out[i + 1] = poisson_finite(u[i]);
-  if (capture) {
-    capture->x.resize(count + 2);
-    capture->x[0]         = 0;
-    capture->x[count + 1] = 1;
-    for (std::size_t i = 0; i < count; ++i)
-      capture->x[i + 1] = (i + 1) * h;
-    capture->residual.resize(count);
-    for (std::size_t i = 0; i < count; ++i) {
-      long double value = static_cast<long double>(diagonal) * u[i];
-      if (i > 0)
-        value += static_cast<long double>(off) * u[i - 1];
-      if (i + 1 < count)
-        value += static_cast<long double>(off) * u[i + 1];
-      value -= capture->rhs[i];
-      if (!std::isfinite(value) || std::abs(value) > std::numeric_limits<double>::max())
-        throw std::overflow_error("Poisson residual does not fit double");
-      capture->residual[i] = static_cast<double>(value);
-      capture->max_abs_residual =
-          std::max(capture->max_abs_residual, std::abs(capture->residual[i]));
-    }
-  }
-  return out;
+/// @brief Runs the C solver, returning the owned C result.
+datamunge_algorithms_PoissonResult run(
+    const std::function<double(double)>& f, double alpha, double beta, int n, bool diagnostics) {
+  datamunge_algorithms_PoissonResult c{};
+  base::check(datamunge_algorithms_finite_difference_poisson(
+      f ? source : nullptr, const_cast<std::function<double(double)>*>(&f), alpha, beta, n, diagnostics, &c));
+  return c;
 }
 } // namespace
 
 std::vector<double> finite_difference_poisson(
-    const std::function<double(double)>& f,
-    double                               alpha,
-    double                               beta,
-    int                                  n) {
-  return poisson_kernel(f, alpha, beta, n, nullptr);
+    const std::function<double(double)>& f, double alpha, double beta, int n) {
+  auto c = run(f, alpha, beta, n, false);
+  base::Handle<datamunge_algorithms_PoissonResult, datamunge_algorithms_PoissonResult_free> owned(&c);
+  return std::vector<double>(c.u, c.u + c.n + 2);
 }
 
 FiniteDifferencePoissonResult finite_difference_poisson_solve(
-    const std::function<double(double)>& f,
-    double                               alpha,
-    double                               beta,
-    int                                  n) {
-  FiniteDifferencePoissonResult result;
-  result.u = poisson_kernel(f, alpha, beta, n, &result);
-  return result;
+    const std::function<double(double)>& f, double alpha, double beta, int n) {
+  auto c = run(f, alpha, beta, n, true);
+  base::Handle<datamunge_algorithms_PoissonResult, datamunge_algorithms_PoissonResult_free> owned(&c);
+  FiniteDifferencePoissonResult r;
+  r.h            = c.h;
+  r.diagonal     = c.diagonal;
+  r.off_diagonal = c.off_diagonal;
+  r.x.assign(c.x, c.x + c.n + 2);
+  r.source.assign(c.source, c.source + c.n);
+  r.rhs.assign(c.rhs, c.rhs + c.n);
+  r.u.assign(c.u, c.u + c.n + 2);
+  r.residual.assign(c.residual, c.residual + c.n);
+  r.max_abs_residual = c.max_abs_residual;
+  return r;
 }
-
-
 
 } // namespace datamunge::algorithms

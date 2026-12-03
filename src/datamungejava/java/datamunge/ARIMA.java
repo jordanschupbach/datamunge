@@ -45,7 +45,7 @@ public class ARIMA extends NativeObject {
     @SuppressWarnings("this-escape")
     public ARIMA(double[] y) {
         super(RAW);
-        Rosetta.construct(this, ARIMA.class, false, 1962, y);
+        Rosetta.construct(this, ARIMA.class, false, 2337, y);
     }
 
     /**
@@ -60,7 +60,7 @@ public class ARIMA extends NativeObject {
     @SuppressWarnings("this-escape")
     public ARIMA(double[] y, ARIMAOptions options) {
         super(RAW);
-        Rosetta.construct(this, ARIMA.class, false, 1962, y, options);
+        Rosetta.construct(this, ARIMA.class, false, 2337, y, options);
     }
 
     /**
@@ -71,7 +71,7 @@ public class ARIMA extends NativeObject {
      * @return The stored ARIMAOptions.
      */
     public ARIMAOptions options() {
-        return Rosetta.asObject(Rosetta.call(1943, this), ARIMAOptions.class);
+        return Rosetta.asObject(Rosetta.call(2318, this), ARIMAOptions.class);
     }
 
     /**
@@ -86,7 +86,7 @@ public class ARIMA extends NativeObject {
      * @return A vector of length p; the AR polynomial is
      */
     public double[] arCoefficients() {
-        return Rosetta.asDoubles(Rosetta.call(1944, this));
+        return Rosetta.asDoubles(Rosetta.call(2319, this));
     }
 
     /**
@@ -101,7 +101,7 @@ public class ARIMA extends NativeObject {
      * @return A vector of length q; the MA polynomial is
      */
     public double[] maCoefficients() {
-        return Rosetta.asDoubles(Rosetta.call(1945, this));
+        return Rosetta.asDoubles(Rosetta.call(2320, this));
     }
 
     /**
@@ -116,7 +116,7 @@ public class ARIMA extends NativeObject {
      * @return A vector of length P; the polynomial is
      */
     public double[] seasonalArCoefficients() {
-        return Rosetta.asDoubles(Rosetta.call(1946, this));
+        return Rosetta.asDoubles(Rosetta.call(2321, this));
     }
 
     /**
@@ -131,7 +131,7 @@ public class ARIMA extends NativeObject {
      * @return A vector of length Q; the polynomial is
      */
     public double[] seasonalMaCoefficients() {
-        return Rosetta.asDoubles(Rosetta.call(1947, this));
+        return Rosetta.asDoubles(Rosetta.call(2322, this));
     }
 
     /**
@@ -142,7 +142,7 @@ public class ARIMA extends NativeObject {
      * @return The mean, or 0 when no mean term was fit (include_mean is false, or d or D is nonzero).
      */
     public double mean() {
-        return Rosetta.asDouble(Rosetta.call(1948, this));
+        return Rosetta.asDouble(Rosetta.call(2323, this));
     }
 
     /**
@@ -153,7 +153,7 @@ public class ARIMA extends NativeObject {
      * @return The number of observations passed to the constructor.
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(1949, this));
+        return Rosetta.asLong(Rosetta.call(2324, this));
     }
 
     /**
@@ -166,7 +166,7 @@ public class ARIMA extends NativeObject {
      * @return The differenced series length minus
      */
     public long nUsed() {
-        return Rosetta.asLong(Rosetta.call(1950, this));
+        return Rosetta.asLong(Rosetta.call(2325, this));
     }
 
     /**
@@ -177,7 +177,7 @@ public class ARIMA extends NativeObject {
      * @return The CSS residual sum of squares divided by n_used().
      */
     public double sigma2() {
-        return Rosetta.asDouble(Rosetta.call(1951, this));
+        return Rosetta.asDouble(Rosetta.call(2326, this));
     }
 
     /**
@@ -190,7 +190,7 @@ public class ARIMA extends NativeObject {
      * @return the result
      */
     public double logLikelihood() {
-        return Rosetta.asDouble(Rosetta.call(1952, this));
+        return Rosetta.asDouble(Rosetta.call(2327, this));
     }
 
     /**
@@ -203,7 +203,7 @@ public class ARIMA extends NativeObject {
      * @return the result
      */
     public double aic() {
-        return Rosetta.asDouble(Rosetta.call(1953, this));
+        return Rosetta.asDouble(Rosetta.call(2328, this));
     }
 
     /**
@@ -216,7 +216,7 @@ public class ARIMA extends NativeObject {
      * @return the result
      */
     public double bic() {
-        return Rosetta.asDouble(Rosetta.call(1954, this));
+        return Rosetta.asDouble(Rosetta.call(2329, this));
     }
 
     /**
@@ -230,7 +230,7 @@ public class ARIMA extends NativeObject {
      * @return the result
      */
     public double[] fittedValues() {
-        return Rosetta.asDoubles(Rosetta.call(1955, this));
+        return Rosetta.asDoubles(Rosetta.call(2330, this));
     }
 
     /**
@@ -241,7 +241,7 @@ public class ARIMA extends NativeObject {
      * @return the result
      */
     public double[] residuals() {
-        return Rosetta.asDoubles(Rosetta.call(1956, this));
+        return Rosetta.asDoubles(Rosetta.call(2331, this));
     }
 
     /**
@@ -253,7 +253,7 @@ public class ARIMA extends NativeObject {
      * @return A vector of length {@code horizon} (empty when {@code horizon} is 0).
      */
     public double[] forecast(long horizon) {
-        return Rosetta.asDoubles(Rosetta.call(1957, this, horizon));
+        return Rosetta.asDoubles(Rosetta.call(2332, this, horizon));
     }
 
     /**
@@ -269,7 +269,7 @@ public class ARIMA extends NativeObject {
      * @return The
      */
     public double[] expandedArCoefficients() {
-        return Rosetta.asDoubles(Rosetta.call(1958, this));
+        return Rosetta.asDoubles(Rosetta.call(2333, this));
     }
 
     /**
@@ -285,7 +285,7 @@ public class ARIMA extends NativeObject {
      * @return The
      */
     public double[] expandedMaCoefficients() {
-        return Rosetta.asDoubles(Rosetta.call(1959, this));
+        return Rosetta.asDoubles(Rosetta.call(2334, this));
     }
 
     /**
@@ -305,7 +305,7 @@ public class ARIMA extends NativeObject {
      * @return the result
      */
     public double[] psiWeights(long count) {
-        return Rosetta.asDoubles(Rosetta.call(1960, this, count));
+        return Rosetta.asDoubles(Rosetta.call(2335, this, count));
     }
 
     /**
@@ -319,6 +319,6 @@ public class ARIMA extends NativeObject {
      * @return A pair (point forecasts, standard errors), each of length {@code horizon}.
      */
     public Pair<double[], double[]> forecastWithIntervals(long horizon) {
-        return Rosetta.tuple(Rosetta.call(1961, this, horizon), 2, rosettaT0 -> new Pair<double[], double[]>(Rosetta.asDoubles(rosettaT0.get(0)), Rosetta.asDoubles(rosettaT0.get(1))));
+        return Rosetta.tuple(Rosetta.call(2336, this, horizon), 2, rosettaT0 -> new Pair<double[], double[]>(Rosetta.asDoubles(rosettaT0.get(0)), Rosetta.asDoubles(rosettaT0.get(1))));
     }
 }

@@ -25,7 +25,7 @@ public class HarmonySearchOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public HarmonySearchOptions() {
         super(RAW);
-        Rosetta.construct(this, HarmonySearchOptions.class, false, 1566);
+        Rosetta.construct(this, HarmonySearchOptions.class, false, 1874);
     }
 
     /**
@@ -34,7 +34,7 @@ public class HarmonySearchOptions extends NativeObject {
      * @return the value of the C++ field {@code population_size}
      */
     public long getPopulationSize() {
-        return Rosetta.asLong(Rosetta.call(1552, this));
+        return Rosetta.asLong(Rosetta.call(1860, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class HarmonySearchOptions extends NativeObject {
      * @param value the new value
      */
     public void setPopulationSize(long value) {
-        Rosetta.call(1553, this, value);
+        Rosetta.call(1861, this, value);
     }
 
     /**
@@ -53,7 +53,7 @@ public class HarmonySearchOptions extends NativeObject {
      * @return the value of the C++ field {@code memory_consideration_rate}
      */
     public double getMemoryConsiderationRate() {
-        return Rosetta.asDouble(Rosetta.call(1554, this));
+        return Rosetta.asDouble(Rosetta.call(1862, this));
     }
 
     /**
@@ -63,7 +63,7 @@ public class HarmonySearchOptions extends NativeObject {
      * @param value the new value
      */
     public void setMemoryConsiderationRate(double value) {
-        Rosetta.call(1555, this, value);
+        Rosetta.call(1863, this, value);
     }
 
     /**
@@ -72,7 +72,7 @@ public class HarmonySearchOptions extends NativeObject {
      * @return the value of the C++ field {@code pitch_adjustment_rate}
      */
     public double getPitchAdjustmentRate() {
-        return Rosetta.asDouble(Rosetta.call(1556, this));
+        return Rosetta.asDouble(Rosetta.call(1864, this));
     }
 
     /**
@@ -81,7 +81,7 @@ public class HarmonySearchOptions extends NativeObject {
      * @param value the new value
      */
     public void setPitchAdjustmentRate(double value) {
-        Rosetta.call(1557, this, value);
+        Rosetta.call(1865, this, value);
     }
 
     /**
@@ -90,7 +90,7 @@ public class HarmonySearchOptions extends NativeObject {
      * @return the value of the C++ field {@code bandwidth_fraction}
      */
     public double getBandwidthFraction() {
-        return Rosetta.asDouble(Rosetta.call(1558, this));
+        return Rosetta.asDouble(Rosetta.call(1866, this));
     }
 
     /**
@@ -99,7 +99,7 @@ public class HarmonySearchOptions extends NativeObject {
      * @param value the new value
      */
     public void setBandwidthFraction(double value) {
-        Rosetta.call(1559, this, value);
+        Rosetta.call(1867, this, value);
     }
 
     /**
@@ -110,7 +110,7 @@ public class HarmonySearchOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1560, this));
+        return Rosetta.asLong(Rosetta.call(1868, this));
     }
 
     /**
@@ -121,7 +121,7 @@ public class HarmonySearchOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1561, this, value);
+        Rosetta.call(1869, this, value);
     }
 
     /**
@@ -131,7 +131,7 @@ public class HarmonySearchOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1562, this));
+        return Rosetta.asDouble(Rosetta.call(1870, this));
     }
 
     /**
@@ -141,7 +141,7 @@ public class HarmonySearchOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1563, this, value);
+        Rosetta.call(1871, this, value);
     }
 
     /**
@@ -150,7 +150,7 @@ public class HarmonySearchOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1564, this));
+        return Rosetta.asLong(Rosetta.call(1872, this));
     }
 
     /**
@@ -159,6 +159,6 @@ public class HarmonySearchOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1565, this, value);
+        Rosetta.call(1873, this, value);
     }
 }

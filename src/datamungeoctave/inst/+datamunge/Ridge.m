@@ -30,6 +30,8 @@ classdef Ridge < datamunge.NativeObject
   %     plot_cv_curve  C++ datamunge::Ridge::plot_cv_curve.
   %     plot_predicted_vs_actual  C++ datamunge::Ridge::plot_predicted_vs_actual.
   %     plot_residuals_vs_fitted  C++ datamunge::Ridge::plot_residuals_vs_fitted.
+  %     plot_residuals  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  %     plot_diagnostics  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
   %
   %   C++: class datamunge::Ridge
   methods
@@ -57,7 +59,7 @@ classdef Ridge < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2424, false, varargin{:});
+      __datamunge__(-2, obj, 2845, false, varargin{:});
     end
     function r = formula_text (obj)
       % formula_text  C++ datamunge::Ridge::formula_text.
@@ -68,7 +70,7 @@ classdef Ridge < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::Ridge::formula_text() const
-      r = __datamunge__(2403, obj);
+      r = __datamunge__(2822, obj);
     end
     function r = has_intercept (obj)
       % has_intercept  C++ datamunge::Ridge::has_intercept.
@@ -79,7 +81,7 @@ classdef Ridge < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::Ridge::has_intercept() const
-      r = __datamunge__(2404, obj);
+      r = __datamunge__(2823, obj);
     end
     function r = predictor_names (obj)
       % predictor_names  C++ datamunge::Ridge::predictor_names.
@@ -90,7 +92,7 @@ classdef Ridge < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::Ridge::predictor_names() const
-      r = __datamunge__(2405, obj);
+      r = __datamunge__(2824, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::Ridge::observations.
@@ -101,7 +103,7 @@ classdef Ridge < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::Ridge::observations() const
-      r = __datamunge__(2406, obj);
+      r = __datamunge__(2825, obj);
     end
     function r = lambda (obj)
       % lambda  C++ datamunge::Ridge::lambda.
@@ -112,7 +114,7 @@ classdef Ridge < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::Ridge::lambda() const
-      r = __datamunge__(2407, obj);
+      r = __datamunge__(2826, obj);
     end
     function r = lambda_was_selected (obj)
       % lambda_was_selected  C++ datamunge::Ridge::lambda_was_selected.
@@ -123,7 +125,7 @@ classdef Ridge < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::Ridge::lambda_was_selected() const
-      r = __datamunge__(2408, obj);
+      r = __datamunge__(2827, obj);
     end
     function r = lambda_path (obj)
       % lambda_path  C++ datamunge::Ridge::lambda_path.
@@ -134,7 +136,7 @@ classdef Ridge < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::Ridge::lambda_path() const
-      r = __datamunge__(2409, obj);
+      r = __datamunge__(2828, obj);
     end
     function r = cv_mean_squared_error (obj)
       % cv_mean_squared_error  C++ datamunge::Ridge::cv_mean_squared_error.
@@ -145,7 +147,7 @@ classdef Ridge < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::Ridge::cv_mean_squared_error() const
-      r = __datamunge__(2410, obj);
+      r = __datamunge__(2829, obj);
     end
     function r = coefficients (obj)
       % coefficients  C++ datamunge::Ridge::coefficients.
@@ -156,7 +158,7 @@ classdef Ridge < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::Ridge::coefficients() const
-      r = __datamunge__(2411, obj);
+      r = __datamunge__(2830, obj);
     end
     function r = intercept (obj)
       % intercept  C++ datamunge::Ridge::intercept.
@@ -167,7 +169,7 @@ classdef Ridge < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::Ridge::intercept() const
-      r = __datamunge__(2412, obj);
+      r = __datamunge__(2831, obj);
     end
     function r = fitted_values (obj)
       % fitted_values  C++ datamunge::Ridge::fitted_values.
@@ -178,7 +180,7 @@ classdef Ridge < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::Ridge::fitted_values() const
-      r = __datamunge__(2413, obj);
+      r = __datamunge__(2832, obj);
     end
     function r = residuals (obj)
       % residuals  C++ datamunge::Ridge::residuals.
@@ -189,7 +191,7 @@ classdef Ridge < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::Ridge::residuals() const
-      r = __datamunge__(2414, obj);
+      r = __datamunge__(2833, obj);
     end
     function r = r_squared (obj)
       % r_squared  C++ datamunge::Ridge::r_squared.
@@ -200,7 +202,7 @@ classdef Ridge < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::Ridge::r_squared() const
-      r = __datamunge__(2415, obj);
+      r = __datamunge__(2834, obj);
     end
     function r = rmse (obj)
       % rmse  C++ datamunge::Ridge::rmse.
@@ -211,7 +213,7 @@ classdef Ridge < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::Ridge::rmse() const
-      r = __datamunge__(2416, obj);
+      r = __datamunge__(2835, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::Ridge::summary.
@@ -222,7 +224,7 @@ classdef Ridge < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::Ridge::summary() const
-      r = __datamunge__(2417, obj);
+      r = __datamunge__(2836, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::Ridge::print_summary.
@@ -230,7 +232,7 @@ classdef Ridge < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::Ridge::print_summary() const
-      __datamunge__(2418, obj);
+      __datamunge__(2837, obj);
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::Ridge::predict.
@@ -244,7 +246,7 @@ classdef Ridge < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::Ridge::predict(const DataFrame & newdata) const
-      r = __datamunge__(2419, obj, newdata);
+      r = __datamunge__(2838, obj, newdata);
     end
     function r = plot_coefficient_path (obj)
       % plot_coefficient_path  C++ datamunge::Ridge::plot_coefficient_path.
@@ -255,7 +257,7 @@ classdef Ridge < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::Ridge::plot_coefficient_path() const
-      r = __datamunge__(2420, obj);
+      r = __datamunge__(2839, obj);
     end
     function r = plot_cv_curve (obj)
       % plot_cv_curve  C++ datamunge::Ridge::plot_cv_curve.
@@ -266,7 +268,7 @@ classdef Ridge < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::Ridge::plot_cv_curve() const
-      r = __datamunge__(2421, obj);
+      r = __datamunge__(2840, obj);
     end
     function r = plot_predicted_vs_actual (obj)
       % plot_predicted_vs_actual  C++ datamunge::Ridge::plot_predicted_vs_actual.
@@ -277,7 +279,7 @@ classdef Ridge < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::Ridge::plot_predicted_vs_actual() const
-      r = __datamunge__(2422, obj);
+      r = __datamunge__(2841, obj);
     end
     function r = plot_residuals_vs_fitted (obj)
       % plot_residuals_vs_fitted  C++ datamunge::Ridge::plot_residuals_vs_fitted.
@@ -288,7 +290,29 @@ classdef Ridge < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::Ridge::plot_residuals_vs_fitted() const
-      r = __datamunge__(2423, obj);
+      r = __datamunge__(2842, obj);
+    end
+    function r = plot_residuals (obj)
+      % plot_residuals  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+      %
+      %   r = obj.plot_residuals ()
+      %
+      %   Output:
+      %     r  datamunge.RPlot: The plot.
+      %
+      %   C++: datamunge::graphics::RPlot datamunge::Ridge::plot_residuals() const
+      r = __datamunge__(2843, obj);
+    end
+    function r = plot_diagnostics (obj)
+      % plot_diagnostics  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+      %
+      %   r = obj.plot_diagnostics ()
+      %
+      %   Output:
+      %     r  datamunge.RLayout: The layout of the standard figures.
+      %
+      %   C++: datamunge::graphics::RLayout datamunge::Ridge::plot_diagnostics() const
+      r = __datamunge__(2844, obj);
     end
   end
 end

@@ -2,10 +2,7 @@
 /// @file powerset_construction.hpp
 /// @brief Validated reachable-subset determinisation, optional completion and actual subset provenance.
 #include <datamunge/algorithms/automaton.hpp>
-#include <algorithm>
-#include <limits>
-#include <map>
-#include <utility>
+#include <datamunge/algorithms/powerset_construction.h>
 #include <vector>
 namespace datamunge::algorithms {
 /// @brief Owned determinised DFA and the actual NFA subset represented by each state.
@@ -30,63 +27,30 @@ struct PowersetTrace {
     bool complete{false}; ///< Requested explicit-empty-trap policy.
 };
 
-/// @brief Private checked subset interning and the single determinisation kernel.
+/// @brief Private C-to-C++ conversion over datamunge_algorithms_powerset_construction().
 namespace powerset_detail {
-/// @brief Intern a sorted/unique actual subset, or retain a partial missing move.
-/// @param subset Candidate destination set, owned for sorting/deduplication.
-/// @param index Mutable map from canonical subsets to discovery ids.
-/// @param trace Mutable owned DFA/provenance result.
+/// @brief Run the C determinisation and convert its owned result.
+/// @param nfa Borrowed NFA (validated by the C producer).
+/// @param complete Retain an explicit empty trap.
 /// @param max_states Optional cap on created output subsets, zero meaning unlimited.
-/// @return Existing/new nonnegative subset id, or -1 for a partial empty move.
-/// @throws std::runtime_error Before creating a subset beyond a positive cap.
-/// @throws std::overflow_error If the output count would exceed int; allocation failures propagate.
-inline int intern(std::vector<int> subset,std::map<std::vector<int>,int>& index,
-                  PowersetTrace& trace,std::size_t max_states) {
-    std::sort(subset.begin(),subset.end());subset.erase(std::unique(subset.begin(),subset.end()),subset.end());
-    if (subset.empty() && !trace.complete) return -1;
-    const auto found=index.find(subset);if (found!=index.end()) return found->second;
-    if (max_states && trace.subsets.size()>=max_states) throw std::runtime_error("powerset state budget exhausted");
-    if (trace.subsets.size()>=static_cast<std::size_t>(std::numeric_limits<int>::max()))
-        throw std::overflow_error("powerset state count exceeds int");
-    const auto id=static_cast<int>(trace.subsets.size());
-    trace.max_subset_size=std::max(trace.max_subset_size,subset.size());
-    index.emplace(subset,id);trace.subsets.push_back(std::move(subset));return id;
-}
-/// @brief Count one actual union or scanned NFA arc without wrapping size_t.
-/// @param value Counter to increment.
-/// @throws std::overflow_error If another increment cannot fit.
-inline void increment(std::size_t& value) {
-    if (value==std::numeric_limits<std::size_t>::max()) throw std::overflow_error("powerset work count exceeds size_t");
-    ++value;
-}
-/// @brief Build reachable canonical subsets using the ordinary construction's discovery order.
-/// @param nfa Borrowed epsilon-free machine, validated before output allocation.
-/// @param complete Whether to retain the empty subset as an explicit trap.
-/// @param max_states Optional output-state cap, zero meaning unlimited.
-/// @return Owned output and actual provenance/work counters.
-/// @throws std::invalid_argument If nfa is malformed.
-/// @throws std::runtime_error If a positive state cap is exceeded.
-/// @throws std::overflow_error Before state/counter overflow; allocation failures propagate.
+/// @return Owned DFA plus subset provenance.
+/// @throws std::invalid_argument, std::runtime_error, std::overflow_error, std::bad_alloc As the C status.
 inline PowersetTrace construct(const NFA& nfa,bool complete,std::size_t max_states) {
-    validate_nfa(nfa);
-    PowersetTrace trace;trace.complete=complete;trace.dfa.num_symbols=nfa.num_symbols;
-    std::map<std::vector<int>,int> index;
-    trace.dfa.start=intern(nfa.start_states,index,trace,max_states);
-    for (std::size_t current=0;current<trace.subsets.size();++current) {
-        trace.dfa.delta.emplace_back(nfa.num_symbols,-1);
-        for (int symbol=0;symbol<nfa.num_symbols;++symbol) {
-            increment(trace.transition_unions);
-            std::vector<int> next;
-            for (int state:trace.subsets[current]) for (int target:nfa.delta[state][symbol]) {
-                increment(trace.nfa_arcs_examined);next.push_back(target);
-            }
-            trace.dfa.delta[current][symbol]=intern(std::move(next),index,trace,max_states);
-        }
+    const detail::NfaView view(nfa);
+    datamunge_algorithms_PowersetTrace c{};
+    base::check(datamunge_algorithms_powerset_construction(&view.c,complete,max_states,&c));
+    base::Handle<datamunge_algorithms_PowersetTrace,datamunge_algorithms_PowersetTrace_free> owned(&c);
+    PowersetTrace trace;
+    const auto states=static_cast<std::size_t>(c.num_states),symbols=static_cast<std::size_t>(c.num_symbols);
+    trace.dfa.num_states=c.num_states;trace.dfa.num_symbols=c.num_symbols;trace.dfa.start=c.start;
+    trace.dfa.delta.reserve(states);trace.subsets.reserve(states);
+    for (std::size_t i=0;i<states;++i) {
+        trace.dfa.delta.emplace_back(c.delta+i*symbols,c.delta+(i+1)*symbols);
+        trace.subsets.emplace_back(c.subset_states+c.subset_offsets[i],c.subset_states+c.subset_offsets[i+1]);
     }
-    trace.dfa.num_states=static_cast<int>(trace.subsets.size());
-    trace.dfa.accept.assign(trace.subsets.size(),0);
-    for (std::size_t i=0;i<trace.subsets.size();++i) for (int state:trace.subsets[i])
-        if (nfa.accept[state]) {trace.dfa.accept[i]=1;break;}
+    trace.dfa.accept.assign(c.accept,c.accept+states);
+    trace.transition_unions=c.transition_unions;trace.nfa_arcs_examined=c.nfa_arcs_examined;
+    trace.max_subset_size=c.max_subset_size;trace.complete=c.complete;
     return trace;
 }
 } // namespace powerset_detail

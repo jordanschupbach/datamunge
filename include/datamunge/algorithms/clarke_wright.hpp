@@ -144,7 +144,7 @@ struct ClarkeWrightWork {
   std::size_t validated_points{0}; ///< Actual complete point/demand validation visits, depot included.
   std::size_t savings_pairs{0}; ///< Actual customer-pair savings constructed.
   std::size_t distance_evaluations{0}; ///< Actual widened Euclidean distance evaluations.
-  std::size_t sort_comparisons{0}; ///< Actual comparisons made by std::sort.
+  std::size_t sort_comparisons{0}; ///< Actual comparisons made by the savings merge sort (implementation-specific).
   std::size_t endpoint_slot_visits{0}; ///< Actual route-slot inspections over all candidate decisions.
   std::size_t decisions{0}; ///< Actual sorted savings pairs processed, including rejected and zero-saving pairs.
   std::size_t merges{0}; ///< Actual successful route concatenations.

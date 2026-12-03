@@ -52,13 +52,13 @@ public class RLayout extends NativeObject {
     /**
      * Height in pixels of the heading band reserved above the panels when a title is set.
      */
-    public static final long TITLE_BAND_PX = Rosetta.asLong(Rosetta.call(1092));
+    public static final long TITLE_BAND_PX = Rosetta.asLong(Rosetta.call(675));
 
     /**
      * Smallest canvas side fit_panels() gives a panel; smaller cells get a larger canvas
      * with the cell's aspect ratio, scaled down when drawn, so the margins still fit.
      */
-    public static final long MIN_PANEL_PX = Rosetta.asLong(Rosetta.call(1093));
+    public static final long MIN_PANEL_PX = Rosetta.asLong(Rosetta.call(676));
 
     /**
      * C++ {@code datamunge::graphics::RLayout::RLayout}.
@@ -68,7 +68,7 @@ public class RLayout extends NativeObject {
     @SuppressWarnings("this-escape")
     public RLayout() {
         super(RAW);
-        Rosetta.construct(this, RLayout.class, false, 1094);
+        Rosetta.construct(this, RLayout.class, false, 677);
     }
 
     /**
@@ -96,7 +96,7 @@ public class RLayout extends NativeObject {
      * @see "add"
      */
     public static RLayout create(long rows, long cols) {
-        return Rosetta.asObject(Rosetta.call(1071, rows, cols), RLayout.class);
+        return Rosetta.asObject(Rosetta.call(653, rows, cols), RLayout.class);
     }
 
     /**
@@ -126,7 +126,7 @@ public class RLayout extends NativeObject {
      * @see "panel_count"
      */
     public RLayout add(Plot panel) {
-        return Rosetta.asObject(Rosetta.call(1072, this, panel), RLayout.class);
+        return Rosetta.asObject(Rosetta.call(654, this, panel), RLayout.class);
     }
 
     /**
@@ -147,7 +147,55 @@ public class RLayout extends NativeObject {
      * @see "title"
      */
     public RLayout size(long width, long height) {
-        return Rosetta.asObject(Rosetta.call(1073, this, width, height), RLayout.class);
+        return Rosetta.asObject(Rosetta.call(655, this, width, height), RLayout.class);
+    }
+
+    /**
+     * Sets the resolution PNG and PDF output is rasterized at, like R's
+     * {@code png(res = )} and ggsave()'s {@code dpi =} (default 96).
+     *
+     * <p>The layout, text and line widths keep their size relative to the layout; only the pixel
+     * count changes: a layout of width(units::inch{8}) saves as a 768-pixel-wide PNG at 96 dpi
+     * and a 2400-pixel-wide one at 300 dpi. A PNG records the resolution (its pHYs chunk) so
+     * other programs show it at its physical size; a PDF keeps its page size and gains detail.
+     * SVG output is vector and is unaffected.
+     *
+     * <p><b>Example</b>
+     *
+     * <pre>{@code
+     * auto grid = dm::graphics::RLayout::create(1, 2).width(dm::units::inch{6}).dpi(300);
+     * std::print("{} {}\n", grid.width(), grid.dpi());   // 576 300
+     * }</pre>
+     *
+     * <p><b>References</b>
+     *
+     * <ul>
+     * <li>R png() {@code res} argument: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/png.html</li>
+     * <li>ggplot2 ggsave() {@code dpi} argument: https://ggplot2.tidyverse.org/reference/ggsave.html</li>
+     * </ul>
+     *
+     * <p>C++: {@code RLayout & datamunge::graphics::RLayout::dpi(double value)}
+     *
+     * @param value Dots per inch; finite and positive.
+     * @return This layout, for chaining.
+     * @throws NativeError.InvalidArgument If {@code value} is not finite and positive. (C++ {@code std::invalid_argument})
+     * @see "width(units::Length)"
+     * @see "height(units::Length)"
+     * @see "save"
+     */
+    public RLayout dpi(double value) {
+        return Rosetta.asObject(Rosetta.call(656, this, value), RLayout.class);
+    }
+
+    /**
+     * The resolution PNG and PDF output is rasterized at (default 96).
+     *
+     * <p>C++: {@code double datamunge::graphics::RLayout::dpi() const}
+     *
+     * @return Dots per inch.
+     */
+    public double dpi() {
+        return Rosetta.asDouble(Rosetta.call(656, this));
     }
 
     /**
@@ -171,7 +219,7 @@ public class RLayout extends NativeObject {
      * @see "title_text"
      */
     public RLayout title(String value) {
-        return Rosetta.asObject(Rosetta.call(1074, this, value), RLayout.class);
+        return Rosetta.asObject(Rosetta.call(657, this, value), RLayout.class);
     }
 
     /**
@@ -182,7 +230,7 @@ public class RLayout extends NativeObject {
      * @return Row count (at least 1).
      */
     public long rows() {
-        return Rosetta.asLong(Rosetta.call(1075, this));
+        return Rosetta.asLong(Rosetta.call(658, this));
     }
 
     /**
@@ -193,7 +241,7 @@ public class RLayout extends NativeObject {
      * @return Column count (at least 1).
      */
     public long cols() {
-        return Rosetta.asLong(Rosetta.call(1076, this));
+        return Rosetta.asLong(Rosetta.call(659, this));
     }
 
     /**
@@ -204,7 +252,7 @@ public class RLayout extends NativeObject {
      * @return Width set by size() (default 960).
      */
     public long width() {
-        return Rosetta.asLong(Rosetta.call(1077, this));
+        return Rosetta.asLong(Rosetta.call(660, this));
     }
 
     /**
@@ -215,7 +263,7 @@ public class RLayout extends NativeObject {
      * @return Height set by size() (default 640).
      */
     public long height() {
-        return Rosetta.asLong(Rosetta.call(1078, this));
+        return Rosetta.asLong(Rosetta.call(661, this));
     }
 
     /**
@@ -226,7 +274,7 @@ public class RLayout extends NativeObject {
      * @return Panel count, at most rows() * cols().
      */
     public long panelCount() {
-        return Rosetta.asLong(Rosetta.call(1079, this));
+        return Rosetta.asLong(Rosetta.call(662, this));
     }
 
     /**
@@ -237,7 +285,7 @@ public class RLayout extends NativeObject {
      * @return The title; empty (the default) when none is drawn.
      */
     public String titleText() {
-        return Rosetta.asString(Rosetta.call(1080, this));
+        return Rosetta.asString(Rosetta.call(663, this));
     }
 
     /**
@@ -257,7 +305,7 @@ public class RLayout extends NativeObject {
      * @throws NativeError.OutOfRange If {@code index} is not below panel_count(). (C++ {@code std::out_of_range})
      */
     public Plot panel(long index) {
-        return Rosetta.asObject(Rosetta.call(1081, this, index), Plot.class);
+        return Rosetta.asObject(Rosetta.call(664, this, index), Plot.class);
     }
 
     /**
@@ -279,7 +327,7 @@ public class RLayout extends NativeObject {
      * @see "save"
      */
     public String toSvg() {
-        return Rosetta.asString(Rosetta.call(1082, this));
+        return Rosetta.asString(Rosetta.call(665, this));
     }
 
     /**
@@ -303,7 +351,7 @@ public class RLayout extends NativeObject {
      * @see "show"
      */
     public void save(String path) {
-        Rosetta.call(1083, this, path);
+        Rosetta.call(666, this, path);
     }
 
     /**
@@ -316,7 +364,7 @@ public class RLayout extends NativeObject {
      * @see "save"
      */
     public void saveSvg(String path) {
-        Rosetta.call(1084, this, path);
+        Rosetta.call(667, this, path);
     }
 
     /**
@@ -330,7 +378,7 @@ public class RLayout extends NativeObject {
      * @see "to_svg"
      */
     public byte[] toPng() {
-        return Rosetta.asBytes(Rosetta.call(1085, this));
+        return Rosetta.asBytes(Rosetta.call(668, this));
     }
 
     /**
@@ -344,7 +392,7 @@ public class RLayout extends NativeObject {
      * @see "to_png"
      */
     public byte[] toPdf() {
-        return Rosetta.asBytes(Rosetta.call(1086, this));
+        return Rosetta.asBytes(Rosetta.call(669, this));
     }
 
     /**
@@ -356,7 +404,7 @@ public class RLayout extends NativeObject {
      * @throws NativeException If the file cannot be written or a panel cannot be rendered. (C++ {@code std::runtime_error})
      */
     public void savePng(String path) {
-        Rosetta.call(1087, this, path);
+        Rosetta.call(670, this, path);
     }
 
     /**
@@ -368,7 +416,7 @@ public class RLayout extends NativeObject {
      * @throws NativeException If the file cannot be written or a panel cannot be rendered. (C++ {@code std::runtime_error})
      */
     public void savePdf(String path) {
-        Rosetta.call(1088, this, path);
+        Rosetta.call(671, this, path);
     }
 
     /**
@@ -397,7 +445,7 @@ public class RLayout extends NativeObject {
      * @see "size"
      */
     public RLayout fitPanels() {
-        return Rosetta.asObject(Rosetta.call(1089, this), RLayout.class);
+        return Rosetta.asObject(Rosetta.call(672, this), RLayout.class);
     }
 
     /**
@@ -426,7 +474,7 @@ public class RLayout extends NativeObject {
      * @see "Plot::show"
      */
     public void show() {
-        Rosetta.call(1090, this);
+        Rosetta.call(673, this);
     }
 
     /**
@@ -454,7 +502,7 @@ public class RLayout extends NativeObject {
      * @see "Plot::show"
      */
     public void show(String titleHint) {
-        Rosetta.call(1090, this, titleHint);
+        Rosetta.call(673, this, titleHint);
     }
 
     /**
@@ -469,7 +517,7 @@ public class RLayout extends NativeObject {
      * @see "show"
      */
     public void view() {
-        Rosetta.call(1091, this);
+        Rosetta.call(674, this);
     }
 
     /**
@@ -483,6 +531,6 @@ public class RLayout extends NativeObject {
      * @see "show"
      */
     public void view(String titleHint) {
-        Rosetta.call(1091, this, titleHint);
+        Rosetta.call(674, this, titleHint);
     }
 }

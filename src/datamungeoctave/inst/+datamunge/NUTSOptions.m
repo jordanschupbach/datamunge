@@ -33,49 +33,49 @@ classdef NUTSOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 465, false, varargin{:});
+      __datamunge__(-2, obj, 415, false, varargin{:});
     end
     function v = get.num_samples (obj)
-      v = __datamunge__(451, obj);
+      v = __datamunge__(401, obj);
     end
     function set.num_samples (obj, v)
-      __datamunge__(452, obj, v);
+      __datamunge__(402, obj, v);
     end
     function v = get.num_warmup (obj)
-      v = __datamunge__(453, obj);
+      v = __datamunge__(403, obj);
     end
     function set.num_warmup (obj, v)
-      __datamunge__(454, obj, v);
+      __datamunge__(404, obj, v);
     end
     function v = get.max_tree_depth (obj)
-      v = __datamunge__(455, obj);
+      v = __datamunge__(405, obj);
     end
     function set.max_tree_depth (obj, v)
-      __datamunge__(456, obj, v);
+      __datamunge__(406, obj, v);
     end
     function v = get.initial_step_size (obj)
-      v = __datamunge__(457, obj);
+      v = __datamunge__(407, obj);
     end
     function set.initial_step_size (obj, v)
-      __datamunge__(458, obj, v);
+      __datamunge__(408, obj, v);
     end
     function v = get.target_accept_rate (obj)
-      v = __datamunge__(459, obj);
+      v = __datamunge__(409, obj);
     end
     function set.target_accept_rate (obj, v)
-      __datamunge__(460, obj, v);
+      __datamunge__(410, obj, v);
     end
     function v = get.max_delta_error (obj)
-      v = __datamunge__(461, obj);
+      v = __datamunge__(411, obj);
     end
     function set.max_delta_error (obj, v)
-      __datamunge__(462, obj, v);
+      __datamunge__(412, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(463, obj);
+      v = __datamunge__(413, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(464, obj, v);
+      __datamunge__(414, obj, v);
     end
   end
 end

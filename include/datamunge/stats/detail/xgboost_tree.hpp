@@ -1,6 +1,8 @@
 #pragma once
 
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/linalg/dense_matrix.hpp>
+#include <datamunge/stats/detail/xgboost_tree.h>
 #include <datamunge/stats/tree_structure.hpp>
 
 #include <cstddef>
@@ -44,6 +46,14 @@ struct XGBoostTreeOptions {
 // step minimizing the node's regularized quadratic loss approximation).
 class XGBoostTree {
  public:
+    XGBoostTree() = default;
+    /// @brief Copies the fitted nodes of @p other.
+    XGBoostTree(const XGBoostTree& other);
+    /// @brief Copies the fitted nodes of @p other.
+    XGBoostTree& operator=(const XGBoostTree& other);
+    XGBoostTree(XGBoostTree&&) noexcept = default;
+    XGBoostTree& operator=(XGBoostTree&&) noexcept = default;
+
     void fit(const linalg::DenseMatrix<double>& X, const std::vector<double>& gradient,
             const std::vector<double>& hessian, XGBoostTreeOptions options);
 
@@ -59,27 +69,8 @@ class XGBoostTree {
     [[nodiscard]] std::vector<double> feature_cover(std::size_t p) const;
 
  private:
-    struct Node {
-        bool        is_leaf{true};
-        std::size_t feature_index{0};
-        double      threshold{0.0};
-        std::size_t left{0};
-        std::size_t right{0};
-        double      weight{0.0};
-        double      gain{0.0}; // gain of the split at this node (0 for leaves)
-        double      cover{0.0}; // sum of the hessians of the node's rows
-        std::size_t samples{0}; // training rows reaching the node
-    };
-
-    std::size_t build_node(const linalg::DenseMatrix<double>& X, const std::vector<double>& gradient,
-                           const std::vector<double>& hessian, const std::vector<std::size_t>& active_columns,
-                           std::vector<std::size_t> rows, std::size_t depth, double lower, double upper,
-                           std::vector<std::size_t> path);
-    [[nodiscard]] bool interaction_allowed(std::size_t feature, const std::vector<std::size_t>& path) const;
-    std::size_t leaf_for(const linalg::DenseMatrix<double>& X, std::size_t row) const;
-
-    XGBoostTreeOptions options_;
-    std::vector<Node>  nodes_;
+    /// @brief The C tree (empty until fit()).
+    base::Handle<datamunge_stats_XGBoostTree, datamunge_stats_XGBoostTree_free> handle_;
 };
 
 } // namespace datamunge::stats::detail

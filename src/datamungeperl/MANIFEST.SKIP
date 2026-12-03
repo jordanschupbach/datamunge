@@ -1,0 +1,10 @@
+# Build products and generated metadata (MakeMaker writes META.* into the dist itself).
+^Makefile$
+^Makefile\.old$
+^MYMETA\.
+^pm_to_blib$
+^blib/
+^_native/
+^Datamunge-[\d.]+
+\.tar\.gz$
+^MANIFEST\.bak$

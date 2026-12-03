@@ -3,7 +3,15 @@
 /// @file
 /// @brief Budgeted guided local search with feature penalties.
 
+#include <datamunge/optim/guided_local_search.h>
 #include <datamunge/optim/variable_neighborhood_search.hpp>
+
+#include <datamunge/base/alloc.h>
+
+#include <cstddef>
+#include <new>
+#include <ranges>
+#include <vector>
 
 namespace datamunge::optim {
 
@@ -31,6 +39,35 @@ struct GuidedLocalResult {
   NeighborhoodResult<State> search; ///< Best state under the original objective and work counts.
   std::vector<std::size_t> penalties; ///< Integer penalty count for each feature.
 };
+
+namespace detail {
+
+/// @brief C features callback over a typed callable returning a range of feature indices (borrowed).
+template <class State, class Features>
+struct GuidedLocalFeaturesBridge {
+  /// @brief Copies the active feature indices of a state into a datamunge_alloc() array.
+  static datamunge_status active(void* user, const void* state, std::size_t** indices, std::size_t* count) {
+    *indices = nullptr;
+    *count = 0;
+    return base::guard([&] {
+      const auto found = std::invoke(*static_cast<Features*>(user), *static_cast<const State*>(state));
+      const std::size_t n = static_cast<std::size_t>(std::ranges::size(found));
+      if (n == 0) return;
+      auto* out = static_cast<std::size_t*>(datamunge_alloc(n * sizeof(std::size_t)));
+      if (!out) throw std::bad_alloc();
+      std::size_t i = 0;
+      for (const auto& index : found) out[i++] = static_cast<std::size_t>(index);
+      *indices = out;
+      *count = n;
+    });
+  }
+  /// @brief The C features callback over @p fn.
+  static datamunge_optim_GuidedLocalFeatures make(Features& fn) {
+    return {&active, const_cast<void*>(static_cast<const void*>(std::addressof(fn)))};
+  }
+};
+
+} // namespace detail
 
 /// @brief Escape discrete local optima using penalties on costly active features.
 ///
@@ -73,69 +110,24 @@ template <class State, class Score, class Features, class Enumerate, class Apply
 GuidedLocalResult<State> guided_local_search(
     State initial, Score&& score, const std::vector<double>& costs, Features&& features,
     Enumerate&& enumerate, Apply&& apply, const GuidedLocalOptions& options = {}) {
-  if (options.evaluations == 0 || costs.empty() ||
-      !(std::isfinite(options.penalty_strength) && options.penalty_strength > 0) ||
-      !std::ranges::all_of(costs, [](double value) { return std::isfinite(value) && value >= 0; })) {
-    throw std::invalid_argument("Invalid guided local search controls or feature costs");
-  }
-  /// Validate active features from one feasible state.
-  const auto active = [&](const State& point) {
-    auto indices = std::invoke(features, point);
-    std::ranges::sort(indices);
-    if ((!indices.empty() && indices.back() >= costs.size()) ||
-        std::adjacent_find(indices.begin(), indices.end()) != indices.end()) {
-      throw std::invalid_argument("Active features must contain unique valid indices");
-    }
-    return indices;
-  };
-  std::vector<std::size_t> penalties(costs.size());
-  /// Compute the augmented loss for one set of active features.
-  const auto augmented = [&](double value, const std::vector<std::size_t>& indices) {
-    long double sum = 0;
-    for (const auto index : indices) sum += penalties[index];
-    return value + static_cast<long double>(options.penalty_strength) * sum;
-  };
-  /// Feature utility after its current penalty.
-  const auto utility = [&](std::size_t index) {
-    return costs[index] / (1 + static_cast<long double>(penalties[index]));
-  };
-
-  detail::NeighborhoodBudget<State, std::remove_reference_t<Score>> budget{
-      score, options.evaluations,
-      {initial, std::numeric_limits<double>::infinity(), 0, 0, NeighborhoodStop::budget}};
-  auto features_here = active(initial);
-  auto value = budget.evaluate(initial);
+  using Scan = detail::NeighborhoodScanBridge<State, std::remove_reference_t<Enumerate>,
+                                              std::remove_reference_t<Apply>, false>; ///< Ordered moves.
+  using Active = detail::GuidedLocalFeaturesBridge<State, std::remove_reference_t<Features>>; ///< Features.
   std::mt19937_64 rng(options.seed);
-  while (budget.result.evaluations < budget.cap) {
-    const auto old_augmented = augmented(value, features_here);
-    const auto before = budget.result.evaluations;
-    bool accepted = false;
-    for (const auto& move : std::invoke(enumerate, std::as_const(initial), rng)) {
-      if (budget.result.evaluations == budget.cap) break;
-      State trial = initial;
-      std::invoke(apply, trial, move);
-      auto trial_features = active(trial);
-      const auto trial_value = budget.evaluate(trial);
-      if (augmented(trial_value, trial_features) < old_augmented) {
-        initial = std::move(trial);
-        features_here = std::move(trial_features);
-        value = trial_value;
-        ++budget.result.accepted;
-        accepted = true;
-        break;
-      }
-    }
-    if (accepted) continue;
-    if (before == budget.result.evaluations) break;
-    long double maximum = 0;
-    for (const auto index : features_here) maximum = std::max(maximum, utility(index));
-    if (maximum == 0) break;
-    for (const auto index : features_here) {
-      if (utility(index) == maximum) ++penalties[index];
-    }
-  }
-  if (budget.result.evaluations < budget.cap) budget.result.stop = NeighborhoodStop::no_move;
-  return {std::move(budget.result), std::move(penalties)};
+  Scan scan{enumerate, apply, rng};
+  const auto type = detail::neighborhood_type<State>();
+  const auto objective = detail::NeighborhoodObjectiveBridge<State, std::remove_reference_t<Score>>::make(score);
+  const auto c_scan = scan.c();
+  const auto c_features = Active::make(features);
+  const datamunge_optim_GuidedLocalOptions c_options{options.evaluations, options.seed, options.penalty_strength};
+  std::vector<std::size_t> penalties(costs.size());
+  datamunge_random_Source source = datamunge_random_source(&detail::neighborhood_engine_next, &rng);
+  datamunge_optim_NeighborhoodResult c{};
+  const detail::NeighborhoodGuard<datamunge_optim_NeighborhoodResult, &datamunge_optim_NeighborhoodResult_free> guard{&c};
+  base::check(datamunge_optim_guided_local_search(&type, &initial, &objective, costs.data(), costs.size(),
+                                                  &c_features, &c_scan, &c_options, &source, &c,
+                                                  penalties.data()));
+  return {detail::neighborhood_take<State>(c), std::move(penalties)};
 }
 
 } // namespace datamunge::optim

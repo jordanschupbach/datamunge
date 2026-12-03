@@ -476,3 +476,28 @@ TEST(DataFrame, PivotWiderWithoutIdColumnsGivesOneRow) {
   EXPECT_DOUBLE_EQ(wide.double_at("a", 0), 1);
   EXPECT_DOUBLE_EQ(wide.double_at("b", 0), 2);
 }
+
+TEST(DataFrame, SortPlacesNaNAfterNumbersAndBeforeNullsInBothDirections) {
+  DataFrame frame;
+  frame.add_column("x", std::vector<std::optional<double>>{2.0, std::nullopt, std::nan(""), -1.0, 5.0});
+  const auto up = frame.sort_by("x");
+  EXPECT_EQ(up.double_at("x", 0), -1.0);
+  EXPECT_EQ(up.double_at("x", 2), 5.0);
+  EXPECT_TRUE(std::isnan(up.double_at("x", 3)));
+  EXPECT_TRUE(up.is_null("x", 4));
+  const auto down = frame.arrange({"x"}, {false});
+  EXPECT_EQ(down.double_at("x", 0), 5.0);
+  EXPECT_TRUE(std::isnan(down.double_at("x", 3)));
+  EXPECT_TRUE(down.is_null("x", 4));
+}
+
+TEST(DataFrame, GroupsTreatNegativeZeroAsZeroAndNaNAsOneKey) {
+  DataFrame frame;
+  frame.add_column("k", std::vector<double>{0.0, -0.0, std::nan(""), std::nan(""), 1.0});
+  frame.add_column("v", std::vector<double>{1, 2, 3, 4, 5});
+  const auto counts = frame.group_by_count({"k"});
+  ASSERT_EQ(counts.nrows(), 3u);
+  EXPECT_EQ(counts.double_at("count", 0), 2.0);
+  EXPECT_EQ(counts.double_at("count", 1), 2.0);
+  EXPECT_EQ(frame.n_distinct("k"), 3u);
+}

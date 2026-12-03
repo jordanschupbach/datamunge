@@ -36,19 +36,19 @@ classdef LegendEntry < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 958, false, varargin{:});
+      __datamunge__(-2, obj, 497, false, varargin{:});
     end
     function v = get.label (obj)
-      v = __datamunge__(954, obj);
+      v = __datamunge__(493, obj);
     end
     function set.label (obj, v)
-      __datamunge__(955, obj, v);
+      __datamunge__(494, obj, v);
     end
     function v = get.color (obj)
-      v = __datamunge__(956, obj);
+      v = __datamunge__(495, obj);
     end
     function set.color (obj, v)
-      __datamunge__(957, obj, v);
+      __datamunge__(496, obj, v);
     end
   end
 end

@@ -58,7 +58,7 @@ public class RandomizedBlockCoordinateDescent extends NativeObject {
     @SuppressWarnings("this-escape")
     public RandomizedBlockCoordinateDescent() {
         super(RAW);
-        Rosetta.construct(this, RandomizedBlockCoordinateDescent.class, false, 1739);
+        Rosetta.construct(this, RandomizedBlockCoordinateDescent.class, false, 2116);
     }
 
     /**
@@ -79,7 +79,7 @@ public class RandomizedBlockCoordinateDescent extends NativeObject {
     @SuppressWarnings("this-escape")
     public RandomizedBlockCoordinateDescent(RandomizedBlockCoordinateDescentOptions options) {
         super(RAW);
-        Rosetta.construct(this, RandomizedBlockCoordinateDescent.class, false, 1739, options);
+        Rosetta.construct(this, RandomizedBlockCoordinateDescent.class, false, 2116, options);
     }
 
     /**
@@ -107,7 +107,7 @@ public class RandomizedBlockCoordinateDescent extends NativeObject {
      * @see RandomizedBlockCoordinateDescentOptions
      */
     public double optimize(DifferentiableFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1737, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(2114, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -120,6 +120,6 @@ public class RandomizedBlockCoordinateDescent extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public RandomizedBlockCoordinateDescentOptions options() {
-        return Rosetta.asObject(Rosetta.call(1738, this), RandomizedBlockCoordinateDescentOptions.class);
+        return Rosetta.asObject(Rosetta.call(2115, this), RandomizedBlockCoordinateDescentOptions.class);
     }
 }

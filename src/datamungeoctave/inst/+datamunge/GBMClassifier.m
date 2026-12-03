@@ -26,6 +26,8 @@ classdef GBMClassifier < datamunge.NativeObject
   %     plot_classification  C++ datamunge::GBMClassifier::plot_classification.
   %     plot_decision_regions  C++ datamunge::GBMClassifier::plot_decision_regions.
   %     plot_training_deviance  C++ datamunge::GBMClassifier::plot_training_deviance.
+  %     plot_diagnostics  The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+  %     plot_importance  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
   %
   %   C++: class datamunge::GBMClassifier
   methods
@@ -57,7 +59,7 @@ classdef GBMClassifier < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2648, false, varargin{:});
+      __datamunge__(-2, obj, 3076, false, varargin{:});
     end
     function r = classes (obj)
       % classes  C++ datamunge::GBMClassifier::classes.
@@ -68,7 +70,7 @@ classdef GBMClassifier < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::GBMClassifier::classes() const
-      r = __datamunge__(2633, obj);
+      r = __datamunge__(3059, obj);
     end
     function r = predictor_names (obj)
       % predictor_names  C++ datamunge::GBMClassifier::predictor_names.
@@ -79,7 +81,7 @@ classdef GBMClassifier < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::GBMClassifier::predictor_names() const
-      r = __datamunge__(2634, obj);
+      r = __datamunge__(3060, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::GBMClassifier::observations.
@@ -90,7 +92,7 @@ classdef GBMClassifier < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::GBMClassifier::observations() const
-      r = __datamunge__(2635, obj);
+      r = __datamunge__(3061, obj);
     end
     function r = n_trees (obj)
       % n_trees  C++ datamunge::GBMClassifier::n_trees.
@@ -101,7 +103,7 @@ classdef GBMClassifier < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::GBMClassifier::n_trees() const
-      r = __datamunge__(2636, obj);
+      r = __datamunge__(3062, obj);
     end
     function r = feature_importance (obj)
       % feature_importance  C++ datamunge::GBMClassifier::feature_importance.
@@ -112,7 +114,7 @@ classdef GBMClassifier < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::GBMClassifier::feature_importance() const
-      r = __datamunge__(2637, obj);
+      r = __datamunge__(3063, obj);
     end
     function r = training_accuracy (obj)
       % training_accuracy  C++ datamunge::GBMClassifier::training_accuracy.
@@ -123,7 +125,7 @@ classdef GBMClassifier < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::GBMClassifier::training_accuracy() const
-      r = __datamunge__(2638, obj);
+      r = __datamunge__(3064, obj);
     end
     function r = confusion_matrix (obj)
       % confusion_matrix  "actual" column plus one numeric column per class (counts), both ordered as classes().
@@ -134,7 +136,7 @@ classdef GBMClassifier < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::GBMClassifier::confusion_matrix() const
-      r = __datamunge__(2639, obj);
+      r = __datamunge__(3065, obj);
     end
     function r = training_deviance (obj)
       % training_deviance  Multinomial deviance on the training set after each boosting round (length n_trees()).
@@ -145,7 +147,7 @@ classdef GBMClassifier < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::GBMClassifier::training_deviance() const
-      r = __datamunge__(2640, obj);
+      r = __datamunge__(3066, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::GBMClassifier::summary.
@@ -156,7 +158,7 @@ classdef GBMClassifier < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::GBMClassifier::summary() const
-      r = __datamunge__(2641, obj);
+      r = __datamunge__(3067, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::GBMClassifier::print_summary.
@@ -164,7 +166,7 @@ classdef GBMClassifier < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::GBMClassifier::print_summary() const
-      __datamunge__(2642, obj);
+      __datamunge__(3068, obj);
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::GBMClassifier::predict.
@@ -178,7 +180,7 @@ classdef GBMClassifier < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::GBMClassifier::predict(const DataFrame & newdata) const
-      r = __datamunge__(2643, obj, newdata);
+      r = __datamunge__(3069, obj, newdata);
     end
     function r = predict_frame (obj, newdata)
       % predict_frame  "class" column plus one numeric probability column per class (prob_<class>).
@@ -192,7 +194,7 @@ classdef GBMClassifier < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::GBMClassifier::predict_frame(const DataFrame & newdata) const
-      r = __datamunge__(2644, obj, newdata);
+      r = __datamunge__(3070, obj, newdata);
     end
     function r = plot_classification (obj, data, x_feature, y_feature)
       % plot_classification  C++ datamunge::GBMClassifier::plot_classification.
@@ -208,7 +210,7 @@ classdef GBMClassifier < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::GBMClassifier::plot_classification(const DataFrame & data, const std::string & x_feature, const std::string & y_feature) const
-      r = __datamunge__(2645, obj, data, x_feature, y_feature);
+      r = __datamunge__(3071, obj, data, x_feature, y_feature);
     end
     function r = plot_decision_regions (obj, varargin)
       % plot_decision_regions  C++ datamunge::GBMClassifier::plot_decision_regions.
@@ -225,7 +227,7 @@ classdef GBMClassifier < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::GBMClassifier::plot_decision_regions(const std::string & x_feature, const std::string & y_feature, std::size_t grid_resolution = 60) const
-      r = __datamunge__(2646, obj, varargin{:});
+      r = __datamunge__(3072, obj, varargin{:});
     end
     function r = plot_training_deviance (obj)
       % plot_training_deviance  C++ datamunge::GBMClassifier::plot_training_deviance.
@@ -236,7 +238,33 @@ classdef GBMClassifier < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::GBMClassifier::plot_training_deviance() const
-      r = __datamunge__(2647, obj);
+      r = __datamunge__(3073, obj);
+    end
+    function r = plot_diagnostics (obj)
+      % plot_diagnostics  The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+      %
+      %   r = obj.plot_diagnostics ()
+      %
+      %   Output:
+      %     r  datamunge.RLayout: The layout.
+      %
+      %   C++: datamunge::graphics::RLayout datamunge::GBMClassifier::plot_diagnostics() const
+      r = __datamunge__(3074, obj);
+    end
+    function r = plot_importance (obj, varargin)
+      % plot_importance  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+      %
+      %   r = obj.plot_importance ()
+      %   r = obj.plot_importance (top)
+      %
+      %   Inputs:
+      %     top  integer, default 0: Draw only the `top` most important predictors; 0 draws all.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: The plot.
+      %
+      %   C++: datamunge::graphics::RPlot datamunge::GBMClassifier::plot_importance(std::size_t top = 0) const
+      r = __datamunge__(3075, obj, varargin{:});
     end
   end
 end

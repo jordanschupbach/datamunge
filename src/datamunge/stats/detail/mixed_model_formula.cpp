@@ -1,78 +1,41 @@
-#include <datamunge/stats/detail/mixed_model_formula.hpp>
+/// @file mixed_model_formula.cpp
+/// @brief Random-effects grammar wrappers over the C implementation (mixed_model_formula.h).
+#include <datamunge/stats/detail/mixed_model_formula.h>
 
-#include <cctype>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/stats/detail/mixed_model_formula.hpp>
 
 namespace datamunge::stats::detail {
 
 std::string mixed_model_trim(const std::string& s) {
-    std::size_t begin = 0;
-    while (begin < s.size() && std::isspace(static_cast<unsigned char>(s[begin]))) ++begin;
-    std::size_t end = s.size();
-    while (end > begin && std::isspace(static_cast<unsigned char>(s[end - 1]))) --end;
-    return s.substr(begin, end - begin);
+    const datamunge_text t = datamunge_stats_detail_mixed_model_trim(base::text(s));
+    return std::string(t.data, t.size);
 }
 
 std::optional<RandomTermSpan> find_random_effect_span(const std::string& text) {
-    std::vector<std::size_t> stack;
-    std::optional<RandomTermSpan> found;
-    for (std::size_t i = 0; i < text.size(); ++i) {
-        if (text[i] == '(') {
-            stack.push_back(i);
-        } else if (text[i] == ')') {
-            if (stack.empty()) throw std::invalid_argument("mixed model: unbalanced parentheses in formula '" + text + "'");
-            const std::size_t start = stack.back();
-            stack.pop_back();
-            if (stack.empty()) { // a top-level paren group
-                const std::string content = text.substr(start + 1, i - start - 1);
-                if (content.find('|') != std::string::npos) {
-                    if (found.has_value())
-                        throw std::invalid_argument(
-                            "mixed model: only a single random-effects term '(... | group)' is supported");
-                    found = RandomTermSpan{start, i, content};
-                }
-            }
-        }
-    }
-    if (!stack.empty()) throw std::invalid_argument("mixed model: unbalanced parentheses in formula '" + text + "'");
-    return found;
+    int found = 0;
+    datamunge_stats_RandomTermSpan span{};
+    base::check(datamunge_stats_detail_find_random_effect_span(base::text(text), &found, &span));
+    if (!found) return std::nullopt;
+    return RandomTermSpan{span.start, span.end, text.substr(span.start + 1, span.end - span.start - 1)};
 }
 
 RandomEffectSpec parse_random_effect_rhs(const std::string& rhs) {
-    std::vector<std::string> terms;
-    std::string cur;
-    for (const char c : rhs) {
-        if (c == '+') {
-            terms.push_back(cur);
-            cur.clear();
-        } else {
-            cur.push_back(c);
-        }
-    }
-    terms.push_back(cur);
-
+    datamunge_stats_RandomEffectSpec c_spec{};
+    base::check(datamunge_stats_detail_parse_random_effect_rhs(base::text(rhs), &c_spec));
+    const base::CBuffer<datamunge_text> owned(c_spec.slope_vars);
     RandomEffectSpec spec;
-    bool suppress_intercept = false;
-    for (auto& raw : terms) {
-        const std::string t = mixed_model_trim(raw);
-        if (t.empty()) continue;
-        if (t == "0" || t == "-1") {
-            suppress_intercept = true;
-        } else if (t == "1") {
-            // explicit intercept marker; already the default
-        } else {
-            spec.slope_vars.push_back(t);
-        }
-    }
-    spec.intercept = !suppress_intercept;
+    spec.intercept = c_spec.intercept != 0;
+    spec.slope_vars.reserve(c_spec.count);
+    for (std::size_t i = 0; i < c_spec.count; ++i)
+        spec.slope_vars.emplace_back(c_spec.slope_vars[i].data, c_spec.slope_vars[i].size);
     return spec;
 }
 
 linalg::DenseMatrix<double> build_lambda(const std::vector<double>& theta, const std::size_t q) {
     linalg::DenseMatrix<double> lambda(q, q, 0.0);
-    std::size_t idx = 0;
-    for (std::size_t i = 0; i < q; ++i)
-        for (std::size_t j = 0; j <= i; ++j) lambda(i, j) = theta[idx++];
+    base::check(datamunge_stats_detail_build_lambda(theta.data(), theta.size(), q,
+                                                    datamunge_mat_f64_of(lambda.data().data(), q, q)));
     return lambda;
 }
 

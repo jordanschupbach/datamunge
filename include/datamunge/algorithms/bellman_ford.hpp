@@ -9,6 +9,7 @@
 #include <vector>
 
 #include <datamunge/algorithms/path_common.hpp>
+#include <datamunge/algorithms/bellman_ford.h>
 
 namespace datamunge::algorithms {
 

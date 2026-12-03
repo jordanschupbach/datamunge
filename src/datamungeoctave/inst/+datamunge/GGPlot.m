@@ -64,7 +64,7 @@ classdef GGPlot < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2150, false, varargin{:});
+      __datamunge__(-2, obj, 2555, false, varargin{:});
     end
     function r = geom_point (obj, varargin)
       % geom_point  C++ datamunge::GGPlot::geom_point.
@@ -81,7 +81,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  datamunge.GGPlot
       %
       %   C++: GGPlot & datamunge::GGPlot::geom_point(datamunge::graphics::RGB color = ..., double size = 3.0)
-      r = __datamunge__(2119, obj, varargin{:});
+      r = __datamunge__(2524, obj, varargin{:});
     end
     function r = geom_line (obj, varargin)
       % geom_line  C++ datamunge::GGPlot::geom_line.
@@ -98,7 +98,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  datamunge.GGPlot
       %
       %   C++: GGPlot & datamunge::GGPlot::geom_line(datamunge::graphics::RGB color = ..., double width = 1.5)
-      r = __datamunge__(2120, obj, varargin{:});
+      r = __datamunge__(2525, obj, varargin{:});
     end
     function r = geom_bar (obj, varargin)
       % geom_bar  C++ datamunge::GGPlot::geom_bar.
@@ -113,7 +113,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  datamunge.GGPlot
       %
       %   C++: GGPlot & datamunge::GGPlot::geom_bar(datamunge::graphics::RGB color = ...)
-      r = __datamunge__(2121, obj, varargin{:});
+      r = __datamunge__(2526, obj, varargin{:});
     end
     function r = geom_col (obj, varargin)
       % geom_col  C++ datamunge::GGPlot::geom_col.
@@ -128,7 +128,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  datamunge.GGPlot
       %
       %   C++: GGPlot & datamunge::GGPlot::geom_col(datamunge::graphics::RGB color = ...)
-      r = __datamunge__(2122, obj, varargin{:});
+      r = __datamunge__(2527, obj, varargin{:});
     end
     function r = geom_histogram (obj, varargin)
       % geom_histogram  C++ datamunge::GGPlot::geom_histogram.
@@ -145,7 +145,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  datamunge.GGPlot
       %
       %   C++: GGPlot & datamunge::GGPlot::geom_histogram(std::size_t bins = 30, datamunge::graphics::RGB color = ...)
-      r = __datamunge__(2123, obj, varargin{:});
+      r = __datamunge__(2528, obj, varargin{:});
     end
     function r = geom_boxplot (obj, varargin)
       % geom_boxplot  C++ datamunge::GGPlot::geom_boxplot.
@@ -160,7 +160,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  datamunge.GGPlot
       %
       %   C++: GGPlot & datamunge::GGPlot::geom_boxplot(datamunge::graphics::RGB color = ...)
-      r = __datamunge__(2124, obj, varargin{:});
+      r = __datamunge__(2529, obj, varargin{:});
     end
     function r = geom_smooth (obj, varargin)
       % geom_smooth  C++ datamunge::GGPlot::geom_smooth.
@@ -175,7 +175,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  datamunge.GGPlot
       %
       %   C++: GGPlot & datamunge::GGPlot::geom_smooth(datamunge::graphics::RGB color = ...)
-      r = __datamunge__(2125, obj, varargin{:});
+      r = __datamunge__(2530, obj, varargin{:});
     end
     function r = geom_area (obj, varargin)
       % geom_area  C++ datamunge::GGPlot::geom_area.
@@ -190,7 +190,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  datamunge.GGPlot
       %
       %   C++: GGPlot & datamunge::GGPlot::geom_area(datamunge::graphics::RGB color = ...)
-      r = __datamunge__(2126, obj, varargin{:});
+      r = __datamunge__(2531, obj, varargin{:});
     end
     function r = geom_ribbon (obj, varargin)
       % geom_ribbon  C++ datamunge::GGPlot::geom_ribbon.
@@ -207,7 +207,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  datamunge.GGPlot
       %
       %   C++: GGPlot & datamunge::GGPlot::geom_ribbon(const std::string & ymin_column, const std::string & ymax_column, datamunge::graphics::RGB color = ...)
-      r = __datamunge__(2127, obj, varargin{:});
+      r = __datamunge__(2532, obj, varargin{:});
     end
     function r = geom_density (obj, varargin)
       % geom_density  C++ datamunge::GGPlot::geom_density.
@@ -222,7 +222,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  datamunge.GGPlot
       %
       %   C++: GGPlot & datamunge::GGPlot::geom_density(datamunge::graphics::RGB color = ...)
-      r = __datamunge__(2128, obj, varargin{:});
+      r = __datamunge__(2533, obj, varargin{:});
     end
     function r = facet_wrap (obj, varargin)
       % facet_wrap  C++ datamunge::GGPlot::facet_wrap.
@@ -238,7 +238,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  datamunge.GGPlot
       %
       %   C++: GGPlot & datamunge::GGPlot::facet_wrap(const std::string & column, std::size_t ncol = 0)
-      r = __datamunge__(2129, obj, varargin{:});
+      r = __datamunge__(2534, obj, varargin{:});
     end
     function r = theme_minimal (obj)
       % theme_minimal  C++ datamunge::GGPlot::theme_minimal.
@@ -249,7 +249,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  datamunge.GGPlot
       %
       %   C++: GGPlot & datamunge::GGPlot::theme_minimal()
-      r = __datamunge__(2130, obj);
+      r = __datamunge__(2535, obj);
     end
     function r = theme_bw (obj)
       % theme_bw  C++ datamunge::GGPlot::theme_bw.
@@ -260,7 +260,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  datamunge.GGPlot
       %
       %   C++: GGPlot & datamunge::GGPlot::theme_bw()
-      r = __datamunge__(2131, obj);
+      r = __datamunge__(2536, obj);
     end
     function r = theme_classic (obj)
       % theme_classic  C++ datamunge::GGPlot::theme_classic.
@@ -271,7 +271,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  datamunge.GGPlot
       %
       %   C++: GGPlot & datamunge::GGPlot::theme_classic()
-      r = __datamunge__(2132, obj);
+      r = __datamunge__(2537, obj);
     end
     function r = scale_color_manual (obj, values)
       % scale_color_manual  C++ datamunge::GGPlot::scale_color_manual.
@@ -285,7 +285,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  datamunge.GGPlot
       %
       %   C++: GGPlot & datamunge::GGPlot::scale_color_manual(const std::vector<datamunge::graphics::RGB> & values)
-      r = __datamunge__(2133, obj, values);
+      r = __datamunge__(2538, obj, values);
     end
     function r = labs (obj, varargin)
       % labs  C++ datamunge::GGPlot::labs.
@@ -304,7 +304,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  datamunge.GGPlot
       %
       %   C++: GGPlot & datamunge::GGPlot::labs(const std::string & title = "", const std::string & x = "", const std::string & y = "")
-      r = __datamunge__(2134, obj, varargin{:});
+      r = __datamunge__(2539, obj, varargin{:});
     end
     function r = to_svg (obj)
       % to_svg  Renders the plot as a standalone SVG document and returns it as a string.
@@ -315,7 +315,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::GGPlot::to_svg() const
-      r = __datamunge__(2135, obj);
+      r = __datamunge__(2540, obj);
     end
     function save (obj, path)
       % save  C++ datamunge::GGPlot::save.
@@ -326,7 +326,7 @@ classdef GGPlot < datamunge.NativeObject
       %     path  char row
       %
       %   C++: void datamunge::GGPlot::save(const std::string & path) const
-      __datamunge__(2136, obj, path);
+      __datamunge__(2541, obj, path);
     end
     function save_svg (obj, path)
       % save_svg  C++ datamunge::GGPlot::save_svg.
@@ -337,7 +337,7 @@ classdef GGPlot < datamunge.NativeObject
       %     path  char row
       %
       %   C++: void datamunge::GGPlot::save_svg(const std::string & path) const
-      __datamunge__(2137, obj, path);
+      __datamunge__(2542, obj, path);
     end
     function show (obj, varargin)
       % show  C++ datamunge::GGPlot::show.
@@ -349,7 +349,7 @@ classdef GGPlot < datamunge.NativeObject
       %     title_hint  char row, default ''
       %
       %   C++: void datamunge::GGPlot::show(const std::string & title_hint = "") const
-      __datamunge__(2138, obj, varargin{:});
+      __datamunge__(2543, obj, varargin{:});
     end
     function r = rows (obj)
       % rows  Number of data rows being plotted.
@@ -360,7 +360,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  integer: The row count of the frame passed to the constructor.
       %
       %   C++: int datamunge::GGPlot::rows() const
-      r = __datamunge__(2139, obj);
+      r = __datamunge__(2544, obj);
     end
     function r = x_column (obj)
       % x_column  The column mapped to x.
@@ -371,7 +371,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  char row: The x column name.
       %
       %   C++: std::string datamunge::GGPlot::x_column() const
-      r = __datamunge__(2140, obj);
+      r = __datamunge__(2545, obj);
     end
     function r = y_column (obj)
       % y_column  The column mapped to y.
@@ -382,7 +382,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  char row: The y column name; empty when unmapped.
       %
       %   C++: std::string datamunge::GGPlot::y_column() const
-      r = __datamunge__(2141, obj);
+      r = __datamunge__(2546, obj);
     end
     function r = color_column (obj)
       % color_column  The discrete color grouping column.
@@ -393,7 +393,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  char row: The color column name; empty when unmapped.
       %
       %   C++: std::string datamunge::GGPlot::color_column() const
-      r = __datamunge__(2142, obj);
+      r = __datamunge__(2547, obj);
     end
     function r = layer_count (obj)
       % layer_count  Number of geom layers added so far.
@@ -404,7 +404,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  integer: The layer count.
       %
       %   C++: int datamunge::GGPlot::layer_count() const
-      r = __datamunge__(2143, obj);
+      r = __datamunge__(2548, obj);
     end
     function r = layer_kinds (obj)
       % layer_kinds  The geom of each layer in drawing order ("point", "line", "smooth", ...).
@@ -415,7 +415,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  cell array of char: One name per layer.
       %
       %   C++: std::vector<std::string> datamunge::GGPlot::layer_kinds() const
-      r = __datamunge__(2144, obj);
+      r = __datamunge__(2549, obj);
     end
     function r = theme_name (obj)
       % theme_name  The selected theme's name.
@@ -426,7 +426,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  char row: "gray" (the default), "minimal", "bw" or "classic".
       %
       %   C++: std::string datamunge::GGPlot::theme_name() const
-      r = __datamunge__(2145, obj);
+      r = __datamunge__(2550, obj);
     end
     function r = facet_column (obj)
       % facet_column  The facet_wrap() column.
@@ -437,7 +437,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  char row: The column name; empty when not faceted.
       %
       %   C++: std::string datamunge::GGPlot::facet_column() const
-      r = __datamunge__(2146, obj);
+      r = __datamunge__(2551, obj);
     end
     function r = title_text (obj)
       % title_text  The title set by labs().
@@ -448,7 +448,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  char row: The title; empty when unset.
       %
       %   C++: std::string datamunge::GGPlot::title_text() const
-      r = __datamunge__(2147, obj);
+      r = __datamunge__(2552, obj);
     end
     function r = x_label (obj)
       % x_label  The x-axis label set by labs().
@@ -459,7 +459,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  char row: The label; empty when unset.
       %
       %   C++: std::string datamunge::GGPlot::x_label() const
-      r = __datamunge__(2148, obj);
+      r = __datamunge__(2553, obj);
     end
     function r = y_label (obj)
       % y_label  The y-axis label set by labs().
@@ -470,7 +470,7 @@ classdef GGPlot < datamunge.NativeObject
       %     r  char row: The label; empty when unset.
       %
       %   C++: std::string datamunge::GGPlot::y_label() const
-      r = __datamunge__(2149, obj);
+      r = __datamunge__(2554, obj);
     end
   end
 end

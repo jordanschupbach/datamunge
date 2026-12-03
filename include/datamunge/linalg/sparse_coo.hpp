@@ -1,13 +1,99 @@
 #pragma once
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/linalg/sparse.h>
+
 #include <algorithm>
 #include <cassert>
 #include <cstddef>
 #include <numeric>
+#include <type_traits>
 #include <vector>
 
 namespace datamunge {
 namespace linalg {
+
+/// @brief Overloads binding the sparse C kernels (datamunge/linalg/sparse.h) to C++ types.
+namespace sparse_detail {
+
+/// @brief True when the C kernels cover element type T (double and float).
+/// @tparam T  Element type.
+template <typename T>
+inline constexpr bool has_c = std::is_same_v<T, double> || std::is_same_v<T, float>;
+
+// clang-format off
+/// @brief Defines the overloads for one element type.
+#define DATAMUNGE_SPARSE_OVERLOADS(TYPE, S)                                                                  \
+    using coo_t_##S = datamunge_linalg_SparseCOO_##S;                                                       \
+    inline coo_t_##S coo_view(std::size_t r, std::size_t c, const std::vector<std::size_t>& ri,             \
+                              const std::vector<std::size_t>& ci, const std::vector<TYPE>& v) {             \
+        return {r, c, v.size(), ri.data(), ci.data(), v.data()};                                            \
+    }                                                                                                        \
+    inline datamunge_status compress(std::size_t* r, std::size_t* c, TYPE* v, std::size_t n, std::size_t* k) { \
+        return datamunge_linalg_coo_compress_##S(r, c, v, n, k);                                            \
+    }                                                                                                        \
+    inline void spmv(coo_t_##S a, const TYPE* x, TYPE* y) { datamunge_linalg_SparseCOO_spmv_##S(a, x, y); } \
+    inline void spmv_tiled(coo_t_##S a, const TYPE* x, TYPE* y, std::size_t b) {                           \
+        datamunge_linalg_SparseCOO_spmv_tiled_##S(a, x, y, b);                                              \
+    }                                                                                                        \
+    inline void spmv(datamunge_linalg_SparseCSR_##S a, const TYPE* x, TYPE* y) { datamunge_linalg_SparseCSR_spmv_##S(a, x, y); } \
+    inline void spmv(datamunge_linalg_SparseCSC_##S a, const TYPE* x, TYPE* y) { datamunge_linalg_SparseCSC_spmv_##S(a, x, y); } \
+    inline void spmv(datamunge_linalg_SparseELL_##S a, const TYPE* x, TYPE* y) { datamunge_linalg_SparseELL_spmv_##S(a, x, y); } \
+    inline void spmv(datamunge_linalg_SparseDIA_##S a, const TYPE* x, TYPE* y) { datamunge_linalg_SparseDIA_spmv_##S(a, x, y); } \
+    inline datamunge_status to_csc(coo_t_##S a, std::size_t* p, std::size_t* r, TYPE* v) {                 \
+        return datamunge_linalg_coo_to_csc_##S(a, p, r, v);                                                 \
+    }                                                                                                        \
+    inline datamunge_status to_ell(coo_t_##S a, std::size_t w, std::size_t* c, TYPE* v) {                  \
+        return datamunge_linalg_coo_to_ell_##S(a, w, c, v);                                                 \
+    }                                                                                                        \
+    inline void to_dia(coo_t_##S a, const std::ptrdiff_t* o, std::size_t n, TYPE* d) {                     \
+        datamunge_linalg_coo_to_dia_##S(a, o, n, d);                                                        \
+    }                                                                                                        \
+    inline void to_coo(datamunge_linalg_SparseCSR_##S a, std::size_t* r, std::size_t* c, TYPE* v) {        \
+        datamunge_linalg_SparseCSR_to_coo_##S(a, r, c, v);                                                  \
+    }                                                                                                        \
+    inline void to_coo(datamunge_linalg_SparseCSC_##S a, std::size_t* r, std::size_t* c, TYPE* v) {        \
+        datamunge_linalg_SparseCSC_to_coo_##S(a, r, c, v);                                                  \
+    }                                                                                                        \
+    inline void to_coo(datamunge_linalg_SparseELL_##S a, std::size_t* r, std::size_t* c, TYPE* v, std::size_t* n) { \
+        datamunge_linalg_SparseELL_to_coo_##S(a, r, c, v, n);                                               \
+    }                                                                                                        \
+    inline void to_coo(datamunge_linalg_SparseDIA_##S a, std::size_t* r, std::size_t* c, TYPE* v, std::size_t* n) { \
+        datamunge_linalg_SparseDIA_to_coo_##S(a, r, c, v, n);                                               \
+    }                                                                                                        \
+    inline void diagonal(coo_t_##S a, TYPE* d) { datamunge_linalg_SparseCOO_diagonal_##S(a, d); }            \
+    inline void diagonal(datamunge_linalg_SparseCSR_##S a, TYPE* d) { datamunge_linalg_SparseCSR_diagonal_##S(a, d); } \
+    inline void diagonal(datamunge_linalg_SparseCSC_##S a, TYPE* d) { datamunge_linalg_SparseCSC_diagonal_##S(a, d); } \
+    inline void diagonal(datamunge_linalg_SparseELL_##S a, TYPE* d) { datamunge_linalg_SparseELL_diagonal_##S(a, d); } \
+    inline void diagonal(datamunge_linalg_SparseDIA_##S a, TYPE* d) { datamunge_linalg_SparseDIA_diagonal_##S(a, d); } \
+    inline void jacobi_inverse(const TYPE* d, std::size_t n, TYPE* inv) { datamunge_linalg_jacobi_inverse_##S(d, n, inv); } \
+    inline void jacobi_apply(const TYPE* inv, const TYPE* r, TYPE* z, std::size_t n) {                     \
+        datamunge_linalg_jacobi_apply_##S(inv, r, z, n);                                                    \
+    }
+DATAMUNGE_SPARSE_OVERLOADS(double, f64)
+DATAMUNGE_SPARSE_OVERLOADS(float, f32)
+#undef DATAMUNGE_SPARSE_OVERLOADS
+// clang-format on
+
+/// @brief The C view type of the CSR/CSC/ELL/DIA struct for T (double or float).
+/// @tparam T  Element type.
+template <typename T> struct views;
+/// @brief Views for double.
+template <> struct views<double> {
+    using csr = datamunge_linalg_SparseCSR_f64; ///< CSR view.
+    using csc = datamunge_linalg_SparseCSC_f64; ///< CSC view.
+    using ell = datamunge_linalg_SparseELL_f64; ///< ELL view.
+    using dia = datamunge_linalg_SparseDIA_f64; ///< DIA view.
+};
+/// @brief Views for float.
+template <> struct views<float> {
+    using csr = datamunge_linalg_SparseCSR_f32; ///< CSR view.
+    using csc = datamunge_linalg_SparseCSC_f32; ///< CSC view.
+    using ell = datamunge_linalg_SparseELL_f32; ///< ELL view.
+    using dia = datamunge_linalg_SparseDIA_f32; ///< DIA view.
+};
+
+} // namespace sparse_detail
 
 template <typename T>
 class SparseCOO;
@@ -187,6 +273,16 @@ public:
             return;
         }
 
+        if constexpr (sparse_detail::has_c<T>) {
+            std::size_t kept = 0;
+            base::check(sparse_detail::compress(row_idx_.data(), col_idx_.data(), vals_.data(), n, &kept));
+            row_idx_.resize(kept);
+            col_idx_.resize(kept);
+            vals_.resize(kept);
+            compressed_ = true;
+            return;
+        }
+
         if (compress_sorted_if_possible(n)) return;
 
         std::vector<std::size_t> order(n);
@@ -242,6 +338,12 @@ public:
     /// y = A * x — writes into a caller-provided buffer (must have size rows()).
     /// Zeroes y before accumulating so the buffer can be reused across calls.
     void spmv(const std::vector<T>& x, std::vector<T>& y) const {
+        if constexpr (sparse_detail::has_c<T>) {
+            if (y.size() == rows_ && &x != &y) {
+                sparse_detail::spmv(c_view(), x.data(), y.data());
+                return;
+            }
+        }
         std::fill(y.begin(), y.end(), T{0});
         for (std::size_t k = 0; k < vals_.size(); ++k)
             y[row_idx_[k]] += vals_[k] * x[col_idx_[k]];
@@ -258,6 +360,12 @@ public:
     void spmv_tiled(const std::vector<T>& x, std::vector<T>& y,
                     std::size_t block_rows = default_block_rows) const {
         assert(compressed_ && "spmv_tiled requires compress() to have been called first");
+        if constexpr (sparse_detail::has_c<T>) {
+            if (y.size() == rows_ && &x != &y && block_rows > 0) {
+                sparse_detail::spmv_tiled(c_view(), x.data(), y.data(), block_rows);
+                return;
+            }
+        }
         std::fill(y.begin(), y.end(), T{0});
 
         const std::size_t n = vals_.size();
@@ -280,6 +388,12 @@ public:
         std::vector<T> y(rows_, T{0});
         spmv_tiled(x, y, block_rows);
         return y;
+    }
+
+    /// @brief C view of the entries (double and float only).
+    /// @return The view; valid until the next mutation.
+    auto c_view() const {
+        return sparse_detail::coo_view(rows_, cols_, row_idx_, col_idx_, vals_);
     }
 
 private:

@@ -58,7 +58,7 @@ public class CMAES extends NativeObject {
     @SuppressWarnings("this-escape")
     public CMAES() {
         super(RAW);
-        Rosetta.construct(this, CMAES.class, false, 1359);
+        Rosetta.construct(this, CMAES.class, false, 1667);
     }
 
     /**
@@ -79,7 +79,7 @@ public class CMAES extends NativeObject {
     @SuppressWarnings("this-escape")
     public CMAES(CMAESOptions options) {
         super(RAW);
-        Rosetta.construct(this, CMAES.class, false, 1359, options);
+        Rosetta.construct(this, CMAES.class, false, 1667, options);
     }
 
     /**
@@ -107,7 +107,7 @@ public class CMAES extends NativeObject {
      * @see CMAESOptions
      */
     public double optimize(ArbitraryFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1357, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(1665, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -120,6 +120,6 @@ public class CMAES extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public CMAESOptions options() {
-        return Rosetta.asObject(Rosetta.call(1358, this), CMAESOptions.class);
+        return Rosetta.asObject(Rosetta.call(1666, this), CMAESOptions.class);
     }
 }

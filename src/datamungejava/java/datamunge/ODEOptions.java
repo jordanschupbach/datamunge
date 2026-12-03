@@ -5,9 +5,17 @@ import java.util.*;
 import java.util.function.*;
 
 /**
- * C++ class {@code datamunge::ode::ODEOptions}.
+ * Original-order numerical controls for all native forward methods.
+ *
+ * <p><b>Example</b>
+ *
+ * <pre>{@code
+ * dm::ode::ODEOptions o;std::print("{}\n",o.step_size); // 0.01
+ * }</pre>
  *
  * <p>C++: {@code datamunge::ode::ODEOptions}
+ *
+ * @see ODESolver
  */
 public class ODEOptions extends NativeObject {
     /**
@@ -25,81 +33,79 @@ public class ODEOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public ODEOptions() {
         super(RAW);
-        Rosetta.construct(this, ODEOptions.class, false, 1186);
+        Rosetta.construct(this, ODEOptions.class, false, 1432);
     }
 
     /**
-     * C++ field {@code datamunge::ode::ODEOptions::method}.
+     * Original selected known method.
      *
      * @return the value of the C++ field {@code method}
      */
     public StepMethod getMethod() {
-        return Rosetta.asEnum(Rosetta.call(1174, this), StepMethod.class);
+        return Rosetta.asEnum(Rosetta.call(1420, this), StepMethod.class);
     }
 
     /**
-     * Sets: C++ field {@code datamunge::ode::ODEOptions::method}.
+     * Sets: Original selected known method.
      *
      * @param value the new value
      */
     public void setMethod(StepMethod value) {
-        Rosetta.call(1175, this, value);
+        Rosetta.call(1421, this, value);
     }
 
     /**
-     * Order (2-4) for AdamsBashforth/AdamsMoulton; ignored by every other method.
+     * Adams order clamped to2..4, ignored by one-step methods.
      *
      * @return the value of the C++ field {@code multistep_order}
      */
     public long getMultistepOrder() {
-        return Rosetta.asLong(Rosetta.call(1176, this));
+        return Rosetta.asLong(Rosetta.call(1422, this));
     }
 
     /**
-     * Sets: Order (2-4) for AdamsBashforth/AdamsMoulton; ignored by every other method.
+     * Sets: Adams order clamped to2..4, ignored by one-step methods.
      *
      * @param value the new value
      */
     public void setMultistepOrder(long value) {
-        Rosetta.call(1177, this, value);
+        Rosetta.call(1423, this, value);
     }
 
     /**
-     * Fixed step size for every method except RK45, where it is only the <i>initial</i> step
-     * (subsequent steps are chosen adaptively).
+     * Finite positive fixed step or initial RK45 trial step.
      *
      * @return the value of the C++ field {@code step_size}
      */
     public double getStepSize() {
-        return Rosetta.asDouble(Rosetta.call(1178, this));
+        return Rosetta.asDouble(Rosetta.call(1424, this));
     }
 
     /**
-     * Sets: Fixed step size for every method except RK45, where it is only the <i>initial</i> step
-     * (subsequent steps are chosen adaptively).
+     * Sets: Finite positive fixed step or initial RK45 trial step.
      *
      * @param value the new value
      */
     public void setStepSize(double value) {
-        Rosetta.call(1179, this, value);
+        Rosetta.call(1425, this, value);
     }
 
     /**
-     * RK45-only: local error tolerances driving adaptive step-size control.
+     * C++ field {@code datamunge::ode::ODEOptions::abs_tol}.
      *
      * @return the value of the C++ field {@code abs_tol}
      */
     public double getAbsTol() {
-        return Rosetta.asDouble(Rosetta.call(1180, this));
+        return Rosetta.asDouble(Rosetta.call(1426, this));
     }
 
     /**
-     * Sets: RK45-only: local error tolerances driving adaptive step-size control.
+     * Sets: C++ field {@code datamunge::ode::ODEOptions::abs_tol}.
      *
      * @param value the new value
      */
     public void setAbsTol(double value) {
-        Rosetta.call(1181, this, value);
+        Rosetta.call(1427, this, value);
     }
 
     /**
@@ -108,7 +114,7 @@ public class ODEOptions extends NativeObject {
      * @return the value of the C++ field {@code rel_tol}
      */
     public double getRelTol() {
-        return Rosetta.asDouble(Rosetta.call(1182, this));
+        return Rosetta.asDouble(Rosetta.call(1428, this));
     }
 
     /**
@@ -117,24 +123,24 @@ public class ODEOptions extends NativeObject {
      * @param value the new value
      */
     public void setRelTol(double value) {
-        Rosetta.call(1183, this, value);
+        Rosetta.call(1429, this, value);
     }
 
     /**
-     * RK45-only: hard cap on step size; 0 means unbounded (capped only by t_end - t_start).
+     * C++ field {@code datamunge::ode::ODEOptions::max_step}.
      *
      * @return the value of the C++ field {@code max_step}
      */
     public double getMaxStep() {
-        return Rosetta.asDouble(Rosetta.call(1184, this));
+        return Rosetta.asDouble(Rosetta.call(1430, this));
     }
 
     /**
-     * Sets: RK45-only: hard cap on step size; 0 means unbounded (capped only by t_end - t_start).
+     * Sets: C++ field {@code datamunge::ode::ODEOptions::max_step}.
      *
      * @param value the new value
      */
     public void setMaxStep(double value) {
-        Rosetta.call(1185, this, value);
+        Rosetta.call(1431, this, value);
     }
 }

@@ -35,37 +35,37 @@ classdef ConvexHullTrace < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 910, false, varargin{:});
+      __datamunge__(-2, obj, 1185, false, varargin{:});
     end
     function v = get.analysis (obj)
-      v = __datamunge__(900, obj);
+      v = __datamunge__(1175, obj);
     end
     function set.analysis (obj, v)
-      __datamunge__(901, obj, v);
+      __datamunge__(1176, obj, v);
     end
     function v = get.sorted (obj)
-      v = __datamunge__(902, obj);
+      v = __datamunge__(1177, obj);
     end
     function set.sorted (obj, v)
-      __datamunge__(903, obj, v);
+      __datamunge__(1178, obj, v);
     end
     function v = get.events_ (obj)
-      v = __datamunge__(904, obj);
+      v = __datamunge__(1179, obj);
     end
     function set.events_ (obj, v)
-      __datamunge__(905, obj, v);
+      __datamunge__(1180, obj, v);
     end
     function v = get.lower (obj)
-      v = __datamunge__(906, obj);
+      v = __datamunge__(1181, obj);
     end
     function set.lower (obj, v)
-      __datamunge__(907, obj, v);
+      __datamunge__(1182, obj, v);
     end
     function v = get.upper (obj)
-      v = __datamunge__(908, obj);
+      v = __datamunge__(1183, obj);
     end
     function set.upper (obj, v)
-      __datamunge__(909, obj, v);
+      __datamunge__(1184, obj, v);
     end
   end
 end

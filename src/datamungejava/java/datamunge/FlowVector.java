@@ -29,7 +29,7 @@ public class FlowVector extends NativeObject {
     @SuppressWarnings("this-escape")
     public FlowVector() {
         super(RAW);
-        Rosetta.construct(this, FlowVector.class, false, 582);
+        Rosetta.construct(this, FlowVector.class, false, 852);
     }
 
     /**
@@ -38,7 +38,7 @@ public class FlowVector extends NativeObject {
      * @return the value of the C++ field {@code dx}
      */
     public double getDx() {
-        return Rosetta.asDouble(Rosetta.call(576, this));
+        return Rosetta.asDouble(Rosetta.call(846, this));
     }
 
     /**
@@ -47,7 +47,7 @@ public class FlowVector extends NativeObject {
      * @param value the new value
      */
     public void setDx(double value) {
-        Rosetta.call(577, this, value);
+        Rosetta.call(847, this, value);
     }
 
     /**
@@ -56,7 +56,7 @@ public class FlowVector extends NativeObject {
      * @return the value of the C++ field {@code dy}
      */
     public double getDy() {
-        return Rosetta.asDouble(Rosetta.call(578, this));
+        return Rosetta.asDouble(Rosetta.call(848, this));
     }
 
     /**
@@ -65,7 +65,7 @@ public class FlowVector extends NativeObject {
      * @param value the new value
      */
     public void setDy(double value) {
-        Rosetta.call(579, this, value);
+        Rosetta.call(849, this, value);
     }
 
     /**
@@ -74,7 +74,7 @@ public class FlowVector extends NativeObject {
      * @return the value of the C++ field {@code valid}
      */
     public boolean getValid() {
-        return Rosetta.asBoolean(Rosetta.call(580, this));
+        return Rosetta.asBoolean(Rosetta.call(850, this));
     }
 
     /**
@@ -83,6 +83,6 @@ public class FlowVector extends NativeObject {
      * @param value the new value
      */
     public void setValid(boolean value) {
-        Rosetta.call(581, this, value);
+        Rosetta.call(851, this, value);
     }
 }

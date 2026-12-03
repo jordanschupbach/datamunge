@@ -8,7 +8,7 @@ Exactly reproduces KalmanFilter's result when \code{f} and \code{h} happen to be
 }
 \section{Constructor}{
 
-\code{ExtendedKalmanFilter$new(f, h, Q, R, x0, P0, jacobian_step = 1.0000000000000001E-5)}
+\code{ExtendedKalmanFilter$new(f, h, Q, R, x0, P0, jacobian_step = 1e-05)}
 \itemize{
 \item \code{f} (\code{VectorFunction})
 \item \code{h} (\code{VectorFunction})

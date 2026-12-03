@@ -1,10 +1,15 @@
 #pragma once
 /// @file golomb_coding.hpp
 /// @brief Checked Golomb/Rice bit-vector coding and actual owned codeword spans.
+#include <datamunge/algorithms/golomb_coding.h>
+#include <datamunge/base/alloc.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -44,26 +49,40 @@ struct GolombTrace {
   std::size_t unary_bits{0};     ///< Actual unary positions emitted/consumed, including zeros.
   std::size_t remainder_bits{0}; ///< Actual binary payload positions emitted/consumed.
 };
+/// @brief C-record conversion used by the Golomb wrappers.
+namespace golomb_detail_c {
+/// @brief Appends a C trace's codewords and counters to a C++ trace.
+/// @param trace Destination trace.
+/// @param c Source C trace.
+inline void append(GolombTrace& trace, const datamunge_algorithms_GolombTrace& c) {
+  trace.words.reserve(trace.words.size() + c.word_count);
+  for (std::size_t i = 0; i < c.word_count; ++i) {
+    const auto& w = c.words[i];
+    trace.words.push_back({w.value, w.quotient, w.remainder, w.begin, w.remainder_begin, w.end});
+  }
+  trace.unary_bits += c.unary_bits;
+  trace.remainder_bits += c.remainder_bits;
+}
+} // namespace golomb_detail_c
 /// @brief Private checked parameter geometry and shared emit/parse kernels.
 namespace golomb_detail {
 /// @brief Validate the positive signed-int Golomb parameter before division or shifts.
 /// @param M Common parameter, including on empty inputs.
 /// @throws std::invalid_argument If M is not positive.
 inline void parameter(int M) {
-  if (M <= 0)
-    throw std::invalid_argument("Golomb M must be positive");
+  base::check(datamunge_algorithms_golomb_parameter(M));
 }
 /// @brief Smallest bit width whose unsigned power of two covers M.
 /// @param M Valid positive signed-int parameter.
 /// @return Width in [0,31] on a 32-bit-int platform.
 inline unsigned width(int M) {
-  return std::bit_width(static_cast<unsigned>(M) - 1);
+  return datamunge_algorithms_golomb_width(M);
 }
 /// @brief Truncated-binary threshold without signed left shifts.
 /// @param M Valid positive parameter.
 /// @return 2^ceil(log2(M))-M, representable in uint64.
 inline std::uint64_t cutoff(int M) {
-  return (std::uint64_t{1} << width(M)) - static_cast<unsigned>(M);
+  return datamunge_algorithms_golomb_cutoff(M);
 }
 /// @brief Checked addition of logical bit counts.
 /// @param a Existing count.
@@ -80,8 +99,7 @@ inline std::size_t add(std::size_t a, std::size_t b) {
 /// @param M Valid positive parameter.
 /// @return Remainder width, including zero when M=1.
 inline unsigned payload(std::uint64_t n, int M) {
-  auto b = width(M);
-  return n % M < cutoff(M) ? b - 1 : b;
+  return datamunge_algorithms_golomb_payload(n, M);
 }
 /// @brief Complete mathematical word size, checked before allocation or mutation.
 /// @param n Nonnegative value.
@@ -89,10 +107,9 @@ inline unsigned payload(std::uint64_t n, int M) {
 /// @return Bit count representable by size_t.
 /// @throws std::length_error On logical overflow.
 inline std::size_t length(std::uint64_t n, int M) {
-  const auto q = n / M;
-  if (q > SIZE_MAX)
-    throw std::length_error("Golomb quotient size overflow");
-  return add(add(static_cast<std::size_t>(q), 1), payload(n, M));
+  std::size_t out = 0;
+  base::check(datamunge_algorithms_golomb_length(n, M, &out));
+  return out;
 }
 /// @brief Preflight total emitted size before any output mutation.
 /// @param values Borrowed values.
@@ -100,12 +117,9 @@ inline std::size_t length(std::uint64_t n, int M) {
 /// @return Complete bit count within bit-container limits.
 /// @throws std::length_error On arithmetic or container limits.
 inline std::size_t total(const std::vector<std::uint64_t>& values, int M) {
-  std::size_t n = 0;
-  for (auto x : values)
-    n = add(n, length(x, M));
-  if (n > std::vector<bool>{}.max_size())
-    throw std::length_error("Golomb bit capacity");
-  return n;
+  std::size_t out = 0;
+  base::check(datamunge_algorithms_golomb_total(values.data(), values.size(), M, &out));
+  return out;
 }
 /// @brief Admit a next whole word before its bit operations.
 /// @param words Current history, borrowed only for this check.
@@ -121,18 +135,14 @@ inline void admit(const std::vector<GolombWord>& words, std::size_t cap) {
 /// @param out Borrowed output with enough reserved capacity.
 /// @return Actual complete word geometry.
 inline GolombWord emit(std::uint64_t n, int M, std::vector<bool>& out) {
-  const auto begin = out.size();
-  const auto q = n / M, r = n % M;
-  for (std::uint64_t j = 0; j < q; ++j)
-    out.push_back(true);
-  out.push_back(false);
-  const auto start = out.size();
-  const auto c     = cutoff(M);
-  const auto b     = payload(n, M);
-  const auto v     = r < c ? r : r + c;
-  for (unsigned j = b; j > 0; --j)
-    out.push_back((v >> (j - 1)) & 1);
-  return {n, q, r, begin, start, out.size()};
+  unsigned char*                  bits  = nullptr;
+  std::size_t                     count = 0;
+  datamunge_algorithms_GolombWord w{};
+  base::check(datamunge_algorithms_golomb_encode_value(n, M, out.size(), &bits, &count, &w));
+  std::unique_ptr<unsigned char, void (*)(void*)> owned(bits, datamunge_free);
+  for (std::size_t i = 0; i < count; ++i)
+    out.push_back(bits[i] != 0);
+  return {w.value, w.quotient, w.remainder, w.begin, w.remainder_begin, w.end};
 }
 /// @brief Retain a complete native word and update selected visit counters.
 /// @param trace Owned capture under construction.
@@ -154,20 +164,18 @@ inline void record(GolombTrace& trace, const GolombWord& word) {
 /// @throws std::bad_alloc For allocation failure.
 inline std::vector<bool>
 encode(const std::vector<std::uint64_t>& values, int M, GolombTrace* trace, std::size_t cap) {
-  parameter(M);
-  const auto n = total(values, M);
-  if (trace && ((cap && values.size() > cap) || values.size() > trace->words.max_size()))
-    throw std::length_error("Golomb word quota");
-  std::vector<bool> out;
-  out.reserve(n);
-  if (trace)
-    trace->words.reserve(values.size());
-  for (auto x : values) {
-    auto w = emit(x, M, out);
-    if (trace)
-      record(*trace, w);
+  if (!trace) {
+    unsigned char* bits  = nullptr;
+    std::size_t    count = 0;
+    base::check(datamunge_algorithms_golomb_encode(values.data(), values.size(), M, &bits, &count));
+    std::unique_ptr<unsigned char, void (*)(void*)> owned(bits, datamunge_free);
+    return std::vector<bool>(bits, bits + count);
   }
-  return out;
+  datamunge_algorithms_GolombTrace c{};
+  base::check(datamunge_algorithms_golomb_encode_trace(values.data(), values.size(), M, cap, &c));
+  base::Handle<datamunge_algorithms_GolombTrace, datamunge_algorithms_GolombTrace_free> owned(&c);
+  golomb_detail_c::append(*trace, c);
+  return std::vector<bool>(c.bits, c.bits + c.bit_count);
 }
 /// @brief Read one checked input position, advancing only a local parser cursor.
 /// @param bits Borrowed input.
@@ -186,10 +194,9 @@ inline bool read(const std::vector<bool>& bits, std::size_t& pos) {
 /// @return Exact uint64 value when representable.
 /// @throws std::overflow_error For an unrepresentable value.
 inline std::uint64_t reconstruct(std::uint64_t q, std::uint64_t r, int M) {
-  const auto m = static_cast<unsigned>(M);
-  if (q > UINT64_MAX / m || r > UINT64_MAX - q * m)
-    throw std::overflow_error("Golomb value overflow");
-  return q * m + r;
+  std::uint64_t out = 0;
+  base::check(datamunge_algorithms_golomb_reconstruct(q, r, M, &out));
+  return out;
 }
 /// @brief Shared prefix parser with checked value reconstruction and optional actual capture.
 /// @param bits Borrowed input; unread tails are not validated.
@@ -204,38 +211,23 @@ inline std::uint64_t reconstruct(std::uint64_t q, std::uint64_t r, int M) {
 /// @throws std::bad_alloc On allocation failure.
 inline std::vector<std::uint64_t>
 decode(const std::vector<bool>& bits, int M, int count, GolombTrace* trace, std::size_t cap) {
-  parameter(M);
-  if (count < 0)
-    throw std::invalid_argument("Golomb count must be nonnegative");
-  std::vector<std::uint64_t> out;
-  std::size_t                pos = 0;
-  const auto                 b   = width(M);
-  const auto                 c   = cutoff(M);
-  for (int i = 0; i < count && pos < bits.size(); ++i) {
-    if (trace)
-      admit(trace->words, cap);
-    const auto    begin = pos;
-    std::uint64_t q     = 0;
-    while (read(bits, pos)) {
-      if (q == UINT64_MAX / static_cast<unsigned>(M))
-        throw std::overflow_error("Golomb quotient overflow");
-      ++q;
-    }
-    const auto    start = pos;
-    std::uint64_t r     = 0;
-    if (b) {
-      for (unsigned j = 0; j < b - 1; ++j)
-        r = (r << 1) | read(bits, pos);
-      if (r >= c)
-        r = ((r << 1) | read(bits, pos)) - c;
-    }
-    const auto value = reconstruct(q, r, M);
-    out.push_back(value);
-    if (trace)
-      record(*trace, {value, q, r, begin, start, pos});
+  const std::vector<unsigned char> in(bits.begin(), bits.end());
+  if (!trace) {
+    std::uint64_t* values = nullptr;
+    std::size_t    n      = 0;
+    base::check(datamunge_algorithms_golomb_decode(in.data(), in.size(), M, count, &values, &n));
+    std::unique_ptr<std::uint64_t, void (*)(void*)> owned(values, datamunge_free);
+    return std::vector<std::uint64_t>(values, values + n);
   }
-  if (trace)
-    trace->bits.assign(bits.begin(), bits.begin() + static_cast<std::ptrdiff_t>(pos));
+  datamunge_algorithms_GolombTrace c{};
+  base::check(datamunge_algorithms_golomb_decode_trace(in.data(), in.size(), M, count, cap, &c));
+  base::Handle<datamunge_algorithms_GolombTrace, datamunge_algorithms_GolombTrace_free> owned(&c);
+  golomb_detail_c::append(*trace, c);
+  trace->bits.assign(c.bits, c.bits + c.bit_count);
+  std::vector<std::uint64_t> out;
+  out.reserve(c.word_count);
+  for (std::size_t i = 0; i < c.word_count; ++i)
+    out.push_back(c.words[i].value);
   return out;
 }
 /// @brief Validate Rice order before forming a signed-int-compatible Golomb parameter.
@@ -243,9 +235,9 @@ decode(const std::vector<bool>& bits, int M, int count, GolombTrace* trace, std:
 /// @return Positive 2^k representable by int.
 /// @throws std::invalid_argument If k is negative or exceeds int value width minus one.
 inline int rice_parameter(int k) {
-  if (k < 0 || k >= std::numeric_limits<int>::digits)
-    throw std::invalid_argument("Rice order outside int parameter range");
-  return static_cast<int>(unsigned{1} << k);
+  int out = 0;
+  base::check(datamunge_algorithms_golomb_rice_parameter(k, &out));
+  return out;
 }
 } // namespace golomb_detail
 
@@ -264,8 +256,9 @@ inline int rice_parameter(int k) {
 /// - S. W. Golomb (1966), Run-Length Encodings, doi:10.1109/TIT.1966.1053907.
 /// @see golomb_encode_value()
 inline std::size_t golomb_code_length(std::uint64_t n, int M) {
-  golomb_detail::parameter(M);
-  return golomb_detail::length(n, M);
+  std::size_t out = 0;
+  base::check(datamunge_algorithms_golomb_code_length(n, M, &out));
+  return out;
 }
 
 /// @brief Append an actual Golomb word after complete size/capacity preflight.
@@ -288,11 +281,12 @@ inline std::size_t golomb_code_length(std::uint64_t n, int M) {
 /// - S. W. Golomb (1966), Run-Length Encodings, doi:10.1109/TIT.1966.1053907.
 /// @see golomb_encode(), golomb_code_length()
 inline void golomb_encode_value(std::uint64_t n, int M, std::vector<bool>& out) {
-  auto total = golomb_detail::add(out.size(), golomb_code_length(n, M));
-  if (total > out.max_size())
-    throw std::length_error("Golomb bit capacity");
-  out.reserve(total);
-  golomb_detail::emit(n, M, out);
+  unsigned char* bits  = nullptr;
+  std::size_t    count = 0;
+  base::check(datamunge_algorithms_golomb_encode_value(n, M, out.size(), &bits, &count, nullptr));
+  std::unique_ptr<unsigned char, void (*)(void*)> owned(bits, datamunge_free);
+  out.reserve(out.size() + count);
+  out.insert(out.end(), bits, bits + count);
 }
 /// @brief Encode a sequence with checked complete sizing and no retained word history.
 /// Same bit convention as golomb_encode_value(). Empty input returns empty after

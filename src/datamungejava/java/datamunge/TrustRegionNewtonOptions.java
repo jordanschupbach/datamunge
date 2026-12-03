@@ -36,7 +36,7 @@ public class TrustRegionNewtonOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public TrustRegionNewtonOptions() {
         super(RAW);
-        Rosetta.construct(this, TrustRegionNewtonOptions.class, false, 1871);
+        Rosetta.construct(this, TrustRegionNewtonOptions.class, false, 2218);
     }
 
     /**
@@ -45,7 +45,7 @@ public class TrustRegionNewtonOptions extends NativeObject {
      * @return the value of the C++ field {@code initial_radius}
      */
     public double getInitialRadius() {
-        return Rosetta.asDouble(Rosetta.call(1863, this));
+        return Rosetta.asDouble(Rosetta.call(2210, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class TrustRegionNewtonOptions extends NativeObject {
      * @param value the new value
      */
     public void setInitialRadius(double value) {
-        Rosetta.call(1864, this, value);
+        Rosetta.call(2211, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class TrustRegionNewtonOptions extends NativeObject {
      * @return the value of the C++ field {@code max_radius}
      */
     public double getMaxRadius() {
-        return Rosetta.asDouble(Rosetta.call(1865, this));
+        return Rosetta.asDouble(Rosetta.call(2212, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class TrustRegionNewtonOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxRadius(double value) {
-        Rosetta.call(1866, this, value);
+        Rosetta.call(2213, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class TrustRegionNewtonOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1867, this));
+        return Rosetta.asLong(Rosetta.call(2214, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class TrustRegionNewtonOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1868, this, value);
+        Rosetta.call(2215, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class TrustRegionNewtonOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1869, this));
+        return Rosetta.asDouble(Rosetta.call(2216, this));
     }
 
     /**
@@ -108,6 +108,6 @@ public class TrustRegionNewtonOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1870, this, value);
+        Rosetta.call(2217, this, value);
     }
 }

@@ -4,6 +4,8 @@
 #include <cmath>
 #include <cstddef>
 #include <datamunge/algorithms/bicubic_interpolation.hpp>
+#include <datamunge/algorithms/tricubic_interpolation.h>
+#include <datamunge/base/bridge.hpp>
 #include <stdexcept>
 #include <vector>
 namespace datamunge::algorithms {
@@ -48,65 +50,12 @@ inline TricubicWork tricubic_work(
     double                     x,
     double                     y,
     double                     z) {
-  if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z))
-    throw std::invalid_argument("tricubic: nonfinite query");
-  std::size_t cells = 1;
-  for (const auto* axis : {&xs, &ys, &zs}) {
-    if (axis->size() < 2 || axis->size() > 1000000)
-      throw std::invalid_argument("tricubic: axis size");
-    if (cells > 1000000 / axis->size())
-      throw std::length_error("tricubic: volume limit");
-    cells *= axis->size();
-    double h = (*axis)[1] - (*axis)[0];
-    if (!std::isfinite(h) || h <= 0)
-      throw std::invalid_argument("tricubic: spacing");
-    for (std::size_t i = 0; i < axis->size(); ++i)
-      if (!std::isfinite((*axis)[i]) ||
-          (i && (!((*axis)[i] > (*axis)[i - 1]) ||
-                 std::abs(((*axis)[i] - (*axis)[i - 1]) - h) > 1e-10 * h)))
-        throw std::invalid_argument("tricubic: nonuniform axis");
-  }
-  if (v.size() != cells)
-    throw std::invalid_argument("tricubic: volume shape");
-  for (double q : v)
-    if (!std::isfinite(q))
-      throw std::invalid_argument("tricubic: nonfinite volume");
-  if (x < xs.front() || x > xs.back() || y < ys.front() || y > ys.back() || z < zs.front() ||
-      z > zs.back())
-    throw std::invalid_argument("tricubic: query outside volume");
-  TricubicWork      work;
-  const std::size_t nx = xs.size(), ny = ys.size(), nz = zs.size();
-  const double      hx = xs[1] - xs[0], hy = ys[1] - ys[0], hz = zs[1] - zs[0];
-
-  const double fx = (x - xs[0]) / hx, fy = (y - ys[0]) / hy, fz = (z - zs[0]) / hz;
-  const long   ix = static_cast<long>(std::floor(fx)), iy = static_cast<long>(std::floor(fy)),
-             iz   = static_cast<long>(std::floor(fz));
-  const double tx = fx - ix, ty = fy - iy, tz = fz - iz;
-
-  double result = 0.0;
-  for (int l = -1; l <= 2; ++l) {
-    const double      wx = detail::bicubic_kernel(tx - l);
-    const std::size_t gi = detail::bicubic_clamp(ix + l, nx);
-    double            sy = 0.0;
-    for (int m = -1; m <= 2; ++m) {
-      const double      wy = detail::bicubic_kernel(ty - m);
-      const std::size_t gj = detail::bicubic_clamp(iy + m, ny);
-      double            sz = 0.0;
-      for (int n = -1; n <= 2; ++n) {
-        const double      wz    = detail::bicubic_kernel(tz - n);
-        const std::size_t gk    = detail::bicubic_clamp(iz + n, nz);
-        auto              index = (gi * ny + gj) * nz + gk;
-        work.indices.push_back(index);
-        work.weights.push_back(wx * wy * wz);
-        sz += wz * v[index];
-      }
-      sy += wy * sz;
-    }
-    result += wx * sy;
-  }
-  if (!std::isfinite(result))
-    throw std::overflow_error("tricubic: result overflow");
-  work.value = result;
+  TricubicWork work;
+  work.indices.resize(DATAMUNGE_ALGORITHMS_TRICUBIC_SAMPLES);
+  work.weights.resize(DATAMUNGE_ALGORITHMS_TRICUBIC_SAMPLES);
+  base::check(datamunge_algorithms_tricubic_work(xs.data(), xs.size(), ys.data(), ys.size(), zs.data(), zs.size(),
+                                                 v.data(), v.size(), x, y, z, work.indices.data(),
+                                                 work.weights.data(), &work.value));
   return work;
 }
 

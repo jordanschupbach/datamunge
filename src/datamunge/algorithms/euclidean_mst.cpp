@@ -1,70 +1,71 @@
 /// @file euclidean_mst.cpp
-/// @brief Checked complete planar pair generation feeding the canonical stable Kruskal kernel.
+/// @brief C++ API over the C Euclidean MST (datamunge/algorithms/euclidean_mst.h).
+#include <datamunge/algorithms/euclidean_mst.h>
 #include <datamunge/algorithms/euclidean_mst.hpp>
-#include <cmath>
-#include <limits>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Complete-pair input validation, arithmetic and graph preparation.
-namespace euclidean_mst_detail {
-/// @brief Add logical record counts without wrapping.
-/// @param a Existing count.
-/// @param b Additional count.
-/// @return Checked total.
-/// @throws std::length_error On size_t overflow.
-std::size_t add(std::size_t a,std::size_t b){
-    if(b>std::numeric_limits<std::size_t>::max()-a)throw std::length_error("Euclidean MST capture geometry overflow");
-    return a+b;
+namespace {
+/// @brief Copies the input points into C points.
+/// @param points The points.
+/// @return C copies.
+std::vector<datamunge_algorithms_Point2D> to_c(const std::vector<Point2D>& points){
+    std::vector<datamunge_algorithms_Point2D> c;c.reserve(points.size());
+    for(const auto& p:points)c.push_back({p.x,p.y});
+    return c;
 }
-/// @brief Validate all coordinates even when no pair will be generated.
-/// @param points Borrowed input vertices.
-/// @throws std::invalid_argument On any nonfinite coordinate.
-void validate(const std::vector<Point2D>& points){
-    for(const auto& p:points)if(!std::isfinite(p.x)||!std::isfinite(p.y))throw std::invalid_argument("Euclidean MST requires finite coordinates");
+/// @brief Converts C edges.
+/// @param e Edges.
+/// @param n Count.
+/// @return Edge tuples.
+std::vector<WeightedEdge> edges_of(const datamunge_algorithms_WeightedEdge* e,std::size_t n){
+    std::vector<WeightedEdge> r;r.reserve(n);
+    for(std::size_t i=0;i<n;++i)r.emplace_back(e[i].u,e[i].v,e[i].weight);
+    return r;
 }
-/// @brief Build every actual hypot-weighted pair in original lexicographic order.
-/// @param points Validated finite vertices.
-/// @param pairs Checked complete edge count.
-/// @return Owned complete graph.
-/// @throws std::overflow_error On a nonfinite difference/distance.
-/// @throws std::bad_alloc If required graph storage is unavailable.
-std::vector<WeightedEdge> graph(const std::vector<Point2D>& points,std::size_t pairs){
-    std::vector<WeightedEdge> edges;edges.reserve(pairs);
-    for(std::size_t i=0;i<points.size();++i)for(std::size_t j=i+1;j<points.size();++j){
-        const double dx=points[i].x-points[j].x,dy=points[i].y-points[j].y;
-        if(!std::isfinite(dx)||!std::isfinite(dy))throw std::overflow_error("Euclidean MST coordinate difference overflow");
-        const double distance=std::hypot(dx,dy);
-        if(!std::isfinite(distance))throw std::overflow_error("Euclidean MST distance overflow");
-        edges.emplace_back(i,j,distance);
-    }
-    return edges;
+/// @brief Converts a C tree.
+/// @param t The tree.
+/// @return The C++ tree.
+MinimumSpanningTree tree_of(const datamunge_algorithms_MinimumSpanningTree& t){
+    MinimumSpanningTree r;r.edges=edges_of(t.edges,t.edge_count);r.total_weight=t.total_weight;r.is_connected=t.is_connected;
+    return r;
 }
-} // namespace euclidean_mst_detail
+/// @brief Converts C Kruskal counters.
+/// @param w The counters.
+/// @return The C++ counters.
+KruskalWork work_of(const datamunge_algorithms_KruskalWork& w){
+    return {w.input_edges,w.scanned_edges,w.accepted_edges,w.cycle_rejections,w.find_calls};
+}
+} // namespace
 std::size_t euclidean_mst_pair_count(std::size_t point_count){
-    if(point_count>std::vector<Point2D>{}.max_size()||point_count>std::vector<std::size_t>{}.max_size())
-        throw std::length_error("Euclidean MST vertex container geometry exceeded");
-    if(point_count<2)return 0;
-    std::size_t a=point_count,b=point_count-1;if(a%2==0)a/=2;else b/=2;
-    if(a&&b>std::numeric_limits<std::size_t>::max()/a)throw std::length_error("Euclidean MST pair count overflow");
-    const auto pairs=a*b;
-    if(pairs>std::vector<WeightedEdge>{}.max_size()||pairs>std::vector<std::size_t>{}.max_size())
-        throw std::length_error("Euclidean MST edge container geometry exceeded");
-    return pairs;
+    std::size_t out=0;
+    base::check(datamunge_algorithms_euclidean_mst_pair_count(point_count,&out));
+    return out;
 }
 EuclideanMstOutcome euclidean_minimum_spanning_tree_work(const std::vector<Point2D>& points){
-    const auto pairs=euclidean_mst_pair_count(points.size());euclidean_mst_detail::validate(points);
-    const auto edges=euclidean_mst_detail::graph(points,pairs);auto tree=kruskal_work(points.size(),edges);
-    return {std::move(tree.result),{pairs,tree.work}};
+    const auto c=to_c(points);
+    datamunge_algorithms_EuclideanMstOutcome o{};
+    base::check(datamunge_algorithms_euclidean_minimum_spanning_tree_work(c.data(),c.size(),&o));
+    struct Guard{datamunge_algorithms_EuclideanMstOutcome* p;~Guard(){datamunge_algorithms_EuclideanMstOutcome_free(p);}}guard{&o};
+    return {tree_of(o.result),{o.work.distance_evaluations,work_of(o.work.kruskal)}};
 }
 MinimumSpanningTree euclidean_minimum_spanning_tree(const std::vector<Point2D>& points){return euclidean_minimum_spanning_tree_work(points).result;}
 EuclideanMstTrace euclidean_minimum_spanning_tree_trace(const std::vector<Point2D>& points,std::size_t max_entries){
-    const auto pairs=euclidean_mst_pair_count(points.size());euclidean_mst_detail::validate(points);
-    const auto base=euclidean_mst_detail::add(points.size(),pairs);
-    if(max_entries&&base>max_entries)throw std::length_error("Euclidean MST initial capture limit exceeded");
-    const auto edges=euclidean_mst_detail::graph(points,pairs);EuclideanMstTrace trace;
-    trace.points=points;trace.distance_evaluations=pairs;
-    const auto nested_cap=max_entries?max_entries-points.size():0;
-    trace.kruskal=kruskal_trace(points.size(),edges,nested_cap);
-    trace.captured_entries=euclidean_mst_detail::add(points.size(),trace.kruskal.captured_entries);return trace;
+    const auto c=to_c(points);
+    datamunge_algorithms_EuclideanMstTrace t{};
+    base::check(datamunge_algorithms_euclidean_minimum_spanning_tree_trace(c.data(),c.size(),max_entries,&t));
+    struct Guard{datamunge_algorithms_EuclideanMstTrace* p;~Guard(){datamunge_algorithms_EuclideanMstTrace_free(p);}}guard{&t};
+    EuclideanMstTrace trace;
+    trace.points=points;
+    trace.kruskal.input_edges=edges_of(t.kruskal.input_edges,t.kruskal.input_count);
+    trace.kruskal.steps.reserve(t.kruskal.step_count);
+    for(std::size_t i=0;i<t.kruskal.step_count;++i){
+        const auto& s=t.kruskal.steps[i];
+        trace.kruskal.steps.push_back({s.input_index,s.root_u,s.root_v,s.accepted,s.components_after});
+    }
+    trace.kruskal.outcome={tree_of(t.kruskal.outcome.result),work_of(t.kruskal.outcome.work)};
+    trace.kruskal.captured_entries=t.kruskal.captured_entries;
+    trace.distance_evaluations=t.distance_evaluations;
+    trace.captured_entries=t.captured_entries;
+    return trace;
 }
 } // namespace datamunge::algorithms

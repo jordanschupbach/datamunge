@@ -2,7 +2,9 @@
 /// @file kalman_filter.hpp
 /// @brief Linear covariance-form filtering and actual forward/RTS smoothing states.
 
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/filter/detail/matrix_convert.hpp>
+#include <datamunge/filter/kalman_filter.h>
 #include <datamunge/linalg/dense_matrix.hpp>
 #include <datamunge/linalg/lu.hpp>
 #include <stdexcept>
@@ -93,17 +95,9 @@ class KalmanFilter {
         R_(detail::to_dense(R)),
         x_(std::move(x0)),
         P_(detail::to_dense(P0)) {
-    const std::size_t n = x_.size();
-    if (F_.rows() != n || F_.cols() != n)
-      throw std::invalid_argument("KalmanFilter: F must be n x n where n = x0.size()");
-    if (Q_.rows() != n || Q_.cols() != n)
-      throw std::invalid_argument("KalmanFilter: Q must be n x n");
-    if (P_.rows() != n || P_.cols() != n)
-      throw std::invalid_argument("KalmanFilter: P0 must be n x n");
-    if (H_.cols() != n)
-      throw std::invalid_argument("KalmanFilter: H must have n columns");
-    if (R_.rows() != H_.rows() || R_.cols() != H_.rows())
-      throw std::invalid_argument("KalmanFilter: R must be m x m where m = H.rows()");
+    base::check(datamunge_filter_kalman_check_shapes(
+        x_.size(), F_.rows(), F_.cols(), H_.rows(), H_.cols(), Q_.rows(), Q_.cols(), R_.rows(),
+        R_.cols(), P_.rows(), P_.cols()));
   }
 
   /// @brief Predict x=F*x and P=F*P*F^T+Q once, mutating the current state.
@@ -117,8 +111,8 @@ class KalmanFilter {
   /// @endcode
   /// @see update()
   void predict() {
-    x_ = matvec(F_, x_);
-    P_ = F_ * P_ * F_.transpose() + Q_;
+    const auto m = model();
+    base::check(datamunge_filter_kalman_predict(&m, x_.data(), P_.data().data()));
   }
 
   /// @brief Correct from z using innovation covariance, LU gain and simplified posterior covariance.
@@ -137,14 +131,8 @@ class KalmanFilter {
   /// @endcode
   /// @see predict()
   void update(const std::vector<double>& z) {
-    if (z.size() != H_.rows())
-      throw std::invalid_argument("KalmanFilter::update: z size must match H.rows()");
-    const std::vector<double>         y = subtract(z, matvec(H_, x_));
-    const linalg::DenseMatrix<double> S = H_ * P_ * H_.transpose() + R_;
-    const linalg::DenseMatrix<double> K = P_ * H_.transpose() * linalg::lu(S).inverse();
-    x_                                  = add(x_, matvec(K, y));
-    const linalg::DenseMatrix<double> I = linalg::DenseMatrix<double>::identity(x_.size());
-    P_                                  = (I - K * H_) * P_;
+    const auto m = model();
+    base::check(datamunge_filter_kalman_update(&m, z.data(), z.size(), x_.data(), P_.data().data()));
   }
 
   /// @brief Copy the current state mean without another filter update.
@@ -177,13 +165,23 @@ class KalmanFilter {
   /// @see smooth()
   [[nodiscard]] std::vector<KalmanState> filter(
       const std::vector<std::vector<double>>& measurements) {
+    const std::size_t        count = measurements.size(), n = x_.size();
     std::vector<KalmanState> result;
-    result.reserve(measurements.size());
-    for (const auto& z : measurements) {
-      predict();
-      update(z);
-      result.push_back(KalmanState{x_, detail::to_vector2d(P_)});
+    result.reserve(count);
+    std::vector<const double*> z;
+    std::vector<std::size_t>   sizes;
+    z.reserve(count);
+    sizes.reserve(count);
+    for (const auto& m : measurements) {
+      z.push_back(m.data());
+      sizes.push_back(m.size());
     }
+    std::vector<double> xs(count * n), Ps(count * n * n);
+    const auto          m = model();
+    base::check(datamunge_filter_kalman_filter(
+        &m, z.data(), sizes.data(), count, x_.data(), P_.data().data(), xs.data(), Ps.data()));
+    for (std::size_t k = 0; k < count; ++k)
+      result.push_back(state_at(xs, Ps, k, n));
     return result;
   }
 
@@ -208,72 +206,54 @@ class KalmanFilter {
   /// - Rauch,Tung,Striebel(1965), https://doi.org/10.2514/3.3166.
   /// @see filter(), SmoothResult
   [[nodiscard]] SmoothResult smooth(const std::vector<std::vector<double>>& measurements) {
-    const std::size_t n = measurements.size();
-    if (n == 0) {
+    const std::size_t count = measurements.size(), n = x_.size();
+    if (count == 0) {
       return {};
     }
-
-    std::vector<std::vector<double>>         x_pred(n), x_filt(n);
-    std::vector<linalg::DenseMatrix<double>> P_pred(n), P_filt(n);
-    for (std::size_t k = 0; k < n; ++k) {
-      predict();
-      x_pred[k] = x_;
-      P_pred[k] = P_;
-      update(measurements[k]);
-      x_filt[k] = x_;
-      P_filt[k] = P_;
+    std::vector<const double*> z;
+    std::vector<std::size_t>   sizes;
+    z.reserve(count);
+    sizes.reserve(count);
+    for (const auto& m : measurements) {
+      z.push_back(m.data());
+      sizes.push_back(m.size());
     }
-
-    std::vector<std::vector<double>>         x_smooth(n);
-    std::vector<linalg::DenseMatrix<double>> P_smooth(n);
-    x_smooth[n - 1] = x_filt[n - 1];
-    P_smooth[n - 1] = P_filt[n - 1];
-    for (std::size_t i = n - 1; i-- > 0;) {
-      const linalg::DenseMatrix<double> C =
-          P_filt[i] * F_.transpose() * linalg::lu(P_pred[i + 1]).inverse();
-      x_smooth[i] = add(x_filt[i], matvec(C, subtract(x_smooth[i + 1], x_pred[i + 1])));
-      P_smooth[i] = P_filt[i] + C * (P_smooth[i + 1] - P_pred[i + 1]) * C.transpose();
-    }
-
+    std::vector<double> xf(count * n), Pf(count * n * n), xs(count * n), Ps(count * n * n);
+    const auto          m = model();
+    base::check(datamunge_filter_kalman_smooth(
+        &m, z.data(), sizes.data(), count, x_.data(), P_.data().data(), xf.data(), Pf.data(),
+        xs.data(), Ps.data()));
     SmoothResult out;
-    out.filtered.reserve(n);
-    out.smoothed.reserve(n);
-    for (std::size_t k = 0; k < n; ++k) {
-      out.filtered.push_back(KalmanState{x_filt[k], detail::to_vector2d(P_filt[k])});
-      out.smoothed.push_back(KalmanState{x_smooth[k], detail::to_vector2d(P_smooth[k])});
+    out.filtered.reserve(count);
+    out.smoothed.reserve(count);
+    for (std::size_t k = 0; k < count; ++k) {
+      out.filtered.push_back(state_at(xf, Pf, k, n));
+      out.smoothed.push_back(state_at(xs, Ps, k, n));
     }
     return out;
   }
 
  private:
-  /// @brief Multiply a dense matrix by a compatible state vector.
-  /// @param m Borrowed dense matrix.
-  /// @param v Borrowed compatible vector.
-  /// @return Owned product vector.
-  static std::vector<double> matvec(
-      const linalg::DenseMatrix<double>& m,
-      const std::vector<double>&         v) {
-    return detail::to_vector(m * detail::to_column(v));
+  /// @brief Borrowed C view of the model matrices.
+  [[nodiscard]] datamunge_filter_KalmanModel model() const noexcept {
+    return {F_.data().data(), H_.data().data(), Q_.data().data(), R_.data().data(), x_.size(),
+            H_.rows()};
   }
-  /// @brief Add two equally shaped state vectors elementwise.
-  /// @param a Borrowed first vector.
-  /// @param b Borrowed equally sized second vector.
-  /// @return Owned elementwise sum.
-  static std::vector<double> add(const std::vector<double>& a, const std::vector<double>& b) {
-    std::vector<double> out(a.size());
-    for (std::size_t i = 0; i < a.size(); ++i)
-      out[i] = a[i] + b[i];
-    return out;
-  }
-  /// @brief Subtract equally shaped state vectors elementwise.
-  /// @param a Borrowed minuend.
-  /// @param b Borrowed equally sized subtrahend.
-  /// @return Owned elementwise difference.
-  static std::vector<double> subtract(const std::vector<double>& a, const std::vector<double>& b) {
-    std::vector<double> out(a.size());
-    for (std::size_t i = 0; i < a.size(); ++i)
-      out[i] = a[i] - b[i];
-    return out;
+  /// @brief State @p k of row-major sequence buffers.
+  static KalmanState state_at(
+      const std::vector<double>& xs,
+      const std::vector<double>& Ps,
+      std::size_t                k,
+      std::size_t                n) {
+    KalmanState s;
+    s.x.assign(
+        xs.begin() + static_cast<std::ptrdiff_t>(k * n),
+        xs.begin() + static_cast<std::ptrdiff_t>((k + 1) * n));
+    s.P.assign(n, std::vector<double>(n));
+    for (std::size_t i = 0; i < n; ++i)
+      for (std::size_t j = 0; j < n; ++j)
+        s.P[i][j] = Ps[k * n * n + i * n + j];
+    return s;
   }
 
   linalg::DenseMatrix<double> F_; ///< Owned fixed transition n-by-n.

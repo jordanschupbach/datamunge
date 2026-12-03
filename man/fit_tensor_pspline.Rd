@@ -4,7 +4,8 @@
 \alias{fit_tensor_pspline}
 \title{Fits a tensor-product P-spline: least squares plus an anisotropic difference penalty, solving (B^T B + P) c = B^T y with P from tensor_difference_penalty().}
 \usage{
-fit_tensor_pspline(bases, points, values, lambdas, order = 2, options = SplineSolveOptions$new())
+fit_tensor_pspline(bases, points, values, lambdas, order = 2,
+  options = SplineSolveOptions$new())
 }
 \arguments{
 \item{bases}{\verb{list of BSplineBasis}. One basis per dimension.}

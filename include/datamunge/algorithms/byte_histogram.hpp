@@ -1,6 +1,9 @@
 #pragma once
 /// @file byte_histogram.hpp
 /// @brief Checked counts of binary byte values in equal-width groups.
+#include <datamunge/algorithms/byte_histogram.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <cstddef>
 #include <stdexcept>
 #include <string_view>
@@ -22,9 +25,8 @@ namespace datamunge::algorithms {
 /// @endcode
 /// @see to_hex()
 inline std::vector<std::size_t> byte_histogram(std::string_view bytes,std::size_t bins=256) {
-  if(!bins || bins>256 || 256%bins)throw std::invalid_argument("byte_histogram: bins must divide 256");
-  std::vector<std::size_t> counts(bins,0);const auto width=256/bins;
-  for(unsigned char byte:bytes)++counts[byte/width];
+  std::vector<std::size_t> counts(bins<=256?bins:0,0);
+  base::check(datamunge_algorithms_byte_histogram(base::text(bytes),bins,counts.data()));
   return counts;
 }
 } // namespace datamunge::algorithms

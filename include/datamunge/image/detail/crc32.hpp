@@ -1,5 +1,7 @@
 #pragma once
 
+#include <datamunge/image/detail/crc32.h>
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -12,13 +14,8 @@ namespace datamunge::image::detail {
 [[nodiscard]] inline const std::array<std::uint32_t, 256>& crc32_table() {
     static const std::array<std::uint32_t, 256> table = [] {
         std::array<std::uint32_t, 256> t{};
-        for (std::uint32_t n = 0; n < 256; ++n) {
-            std::uint32_t c = n;
-            for (int k = 0; k < 8; ++k) {
-                c = (c & 1) ? (0xEDB88320u ^ (c >> 1)) : (c >> 1);
-            }
-            t[n] = c;
-        }
+        const std::uint32_t* c = datamunge_image_crc32_table();
+        for (std::size_t n = 0; n < 256; ++n) t[n] = c[n];
         return t;
     }();
     return table;
@@ -28,12 +25,7 @@ namespace datamunge::image::detail {
 ///        start a new checksum) -- the incremental-update form needed to checksum a PNG
 ///        chunk's type and data as two separate calls without concatenating them first.
 [[nodiscard]] inline std::uint32_t crc32_update(std::uint32_t crc, const unsigned char* data, std::size_t length) {
-    const auto& table = crc32_table();
-    std::uint32_t c = crc ^ 0xFFFFFFFFu;
-    for (std::size_t i = 0; i < length; ++i) {
-        c = table[(c ^ data[i]) & 0xFFu] ^ (c >> 8);
-    }
-    return c ^ 0xFFFFFFFFu;
+    return datamunge_image_crc32_update(crc, data, length);
 }
 
 } // namespace datamunge::image::detail

@@ -31,8 +31,11 @@
 #include <cmath>
 #include <cstddef>
 #include <datamunge/algorithms/forward_backward.hpp>
+#include <datamunge/algorithms/hmm.h>
+#include <datamunge/base/bridge.hpp>
 #include <limits>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 namespace datamunge::algorithms {
@@ -78,78 +81,35 @@ inline BaumWelchResult baum_welch(
     HiddenMarkovModel                            initial_model,
     std::size_t                                  max_iterations = 100,
     double                                       tolerance      = 1e-6) {
-  const std::size_t n = initial_model.num_states();
-  const std::size_t m = initial_model.num_symbols();
-  BaumWelchResult   out;
-  out.model = initial_model;
-  if (n == 0 || m == 0 || sequences.empty())
-    return out;
-
-  double prev_ll = -std::numeric_limits<double>::infinity();
-  for (std::size_t iter = 0; iter < max_iterations; ++iter) {
-    std::vector<double>              pi_acc(n, 0.0);
-    std::vector<std::vector<double>> a_num(n, std::vector<double>(n, 0.0));
-    std::vector<double>              a_den(n, 0.0);
-    std::vector<std::vector<double>> b_num(n, std::vector<double>(m, 0.0));
-    std::vector<double>              b_den(n, 0.0);
-    double                           total_ll = 0.0;
-    std::size_t                      used     = 0;
-
-    for (const auto& obs : sequences) {
-      const std::size_t t = obs.size();
-      if (t == 0)
-        continue;
-      ++used;
-      const ForwardBackwardResult fb = forward_backward(out.model, obs);
-      total_ll += fb.log_likelihood;
-
-      for (std::size_t i = 0; i < n; ++i)
-        pi_acc[i] += fb.gamma[0][i];
-
-      for (std::size_t step = 0; step + 1 < t; ++step) {
-        // xi_t(i,j) proportional to alpha_t(i) A_ij B_{j,o_{t+1}} beta_{t+1}(j); normalize over (i,j).
-        double                           norm = 0.0;
-        std::vector<std::vector<double>> xi(n, std::vector<double>(n, 0.0));
-        for (std::size_t i = 0; i < n; ++i)
-          for (std::size_t j = 0; j < n; ++j) {
-            xi[i][j] = fb.alpha[step][i] * out.model.transition[i][j] *
-                       out.model.emission[j][obs[step + 1]] * fb.beta[step + 1][j];
-            norm += xi[i][j];
-          }
-        if (norm > 0.0)
-          for (std::size_t i = 0; i < n; ++i)
-            for (std::size_t j = 0; j < n; ++j) {
-              const double v = xi[i][j] / norm;
-              a_num[i][j] += v;
-              a_den[i] += v;
-            }
-      }
-      for (std::size_t step = 0; step < t; ++step)
-        for (std::size_t i = 0; i < n; ++i) {
-          b_num[i][obs[step]] += fb.gamma[step][i];
-          b_den[i] += fb.gamma[step][i];
-        }
-    }
-
-    // M-step.
-    if (used > 0)
-      for (std::size_t i = 0; i < n; ++i)
-        out.model.initial[i] = pi_acc[i] / static_cast<double>(used);
-    for (std::size_t i = 0; i < n; ++i) {
-      if (a_den[i] > 0.0)
-        for (std::size_t j = 0; j < n; ++j)
-          out.model.transition[i][j] = a_num[i][j] / a_den[i];
-      if (b_den[i] > 0.0)
-        for (std::size_t k = 0; k < m; ++k)
-          out.model.emission[i][k] = b_num[i][k] / b_den[i];
-    }
-
-    out.log_likelihood_history.push_back(total_ll);
-    out.iterations = iter + 1;
-    if (total_ll - prev_ll < tolerance && iter > 0)
-      break;
-    prev_ll = total_ll;
+  BaumWelchResult out;
+  out.model = std::move(initial_model);
+  auto& h   = out.model;
+  std::vector<double*>     transition, emission;
+  std::vector<std::size_t> transition_widths, emission_widths;
+  for (auto& row : h.transition) {
+    transition.push_back(row.data());
+    transition_widths.push_back(row.size());
   }
+  for (auto& row : h.emission) {
+    emission.push_back(row.data());
+    emission_widths.push_back(row.size());
+  }
+  datamunge_algorithms_BaumWelchModel model{h.initial.data(),    h.initial.size(),         transition.data(),
+                                            transition_widths.data(), transition.size(), emission.data(),
+                                            emission_widths.data(),   emission.size()};
+  std::vector<const std::size_t*> seq;
+  std::vector<std::size_t>        len;
+  seq.reserve(sequences.size());
+  len.reserve(sequences.size());
+  for (const auto& obs : sequences) {
+    seq.push_back(obs.data());
+    len.push_back(obs.size());
+  }
+  datamunge_algorithms_BaumWelchRun c{};
+  base::check(datamunge_algorithms_baum_welch(seq.data(), len.data(), seq.size(), &model, max_iterations, tolerance, &c));
+  base::Handle<datamunge_algorithms_BaumWelchRun, datamunge_algorithms_BaumWelchRun_free> owned(&c);
+  out.log_likelihood_history.assign(c.log_likelihood_history, c.log_likelihood_history + c.history_count);
+  out.iterations = c.iterations;
   return out;
 }
 

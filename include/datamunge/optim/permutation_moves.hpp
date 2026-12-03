@@ -3,15 +3,27 @@
 /// @file
 /// @brief Feasible 2-opt and 3-opt moves for symmetric permutation tours.
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/optim/permutation_moves.h>
+
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <random>
 #include <stdexcept>
 #include <vector>
 
 namespace datamunge::optim {
+
+namespace detail {
+/// @brief Raw-word callback drawing from a borrowed std::mt19937_64 (a datamunge_random_NextU64).
+inline datamunge_status permutation_moves_mt64_next(void* engine, std::uint64_t* out) {
+  *out = (*static_cast<std::mt19937_64*>(engine))();
+  return DATAMUNGE_OK;
+}
+} // namespace detail
 
 /// @brief Half-open reversal of one segment in a symmetric cycle.
 /// @par Example
@@ -38,13 +50,12 @@ struct TwoOptMove {
 /// - Croes (1958). https://doi.org/10.1287/opre.6.6.791
 /// @see apply_two_opt(), neighborhood_search()
 inline std::optional<TwoOptMove> sample_two_opt(std::size_t size, std::mt19937_64& rng) {
-  if (size < 4) return {};
-  std::uniform_int_distribution<std::size_t> cut(1, size);
-  for (;;) {
-    auto first = cut(rng), last = cut(rng);
-    if (first > last) std::swap(first, last);
-    if (last - first >= 2 && last - first <= size - 2) return TwoOptMove{first, last};
-  }
+  datamunge_random_Source source = datamunge_random_source(detail::permutation_moves_mt64_next, &rng);
+  int found = 0;
+  datamunge_optim_TwoOptMove move{};
+  base::check(datamunge_optim_sample_two_opt(size, &source, &found, &move));
+  if (!found) return {};
+  return TwoOptMove{move.first, move.last};
 }
 
 /// @brief Reverse the selected segment, preserving the city at index zero.
@@ -59,11 +70,7 @@ inline std::optional<TwoOptMove> sample_two_opt(std::size_t size, std::mt19937_6
 /// @endcode
 /// @see sample_two_opt()
 inline void apply_two_opt(std::vector<std::size_t>& tour, const TwoOptMove& move) {
-  if (tour.size() < 4 || move.first == 0 || move.last > tour.size() ||
-      move.first >= move.last || move.last - move.first < 2 || move.last - move.first > tour.size() - 2) {
-    throw std::invalid_argument("2-opt requires two nonadjacent edges");
-  }
-  std::reverse(tour.begin() + move.first, tour.begin() + move.last);
+  base::check(datamunge_optim_apply_two_opt(tour.data(), tour.size(), {move.first, move.last}));
 }
 
 /// @brief Reconnection of two adjacent interior segments after three edge cuts.
@@ -106,16 +113,12 @@ struct ThreeOptMove {
 /// - Lin (1965). https://doi.org/10.1002/j.1538-7305.1965.tb04146.x
 /// @see apply_three_opt(), neighborhood_search()
 inline std::optional<ThreeOptMove> sample_three_opt(std::size_t size, std::mt19937_64& rng) {
-  if (size < 6) return {};
-  std::uniform_int_distribution<std::size_t> cut(1, size);
-  for (;;) {
-    std::array cuts{cut(rng), cut(rng), cut(rng)};
-    std::ranges::sort(cuts);
-    if (cuts[1] - cuts[0] >= 2 && cuts[2] - cuts[1] >= 2 && cuts[2] - cuts[0] <= size - 2) {
-      const auto pattern = std::uniform_int_distribution<int>(0, 3)(rng);
-      return ThreeOptMove{cuts[0], cuts[1], cuts[2], static_cast<ThreeOptPattern>(pattern)};
-    }
-  }
+  datamunge_random_Source source = datamunge_random_source(detail::permutation_moves_mt64_next, &rng);
+  int found = 0;
+  datamunge_optim_ThreeOptMove move{};
+  base::check(datamunge_optim_sample_three_opt(size, &source, &found, &move));
+  if (!found) return {};
+  return ThreeOptMove{move.first, move.middle, move.last, static_cast<ThreeOptPattern>(move.pattern)};
 }
 
 /// @brief Apply one reconnection, preserving the city at index zero.
@@ -130,31 +133,8 @@ inline std::optional<ThreeOptMove> sample_three_opt(std::size_t size, std::mt199
 /// @endcode
 /// @see sample_three_opt()
 inline void apply_three_opt(std::vector<std::size_t>& tour, const ThreeOptMove& move) {
-  if (tour.size() < 6 || move.first == 0 || move.last > tour.size() ||
-      move.first >= move.middle || move.middle >= move.last ||
-      move.middle - move.first < 2 || move.last - move.middle < 2 || move.last - move.first > tour.size() - 2) {
-    throw std::invalid_argument("3-opt requires three pairwise nonadjacent edges");
-  }
-  const auto first = tour.begin() + move.first;
-  const auto middle = tour.begin() + move.middle;
-  const auto last = tour.begin() + move.last;
-  switch (move.pattern) {
-    case ThreeOptPattern::reverse_both:
-      std::reverse(first, middle);
-      std::reverse(middle, last);
-      return;
-    case ThreeOptPattern::exchange:
-      break;
-    case ThreeOptPattern::exchange_first:
-      std::reverse(first, middle);
-      break;
-    case ThreeOptPattern::exchange_second:
-      std::reverse(middle, last);
-      break;
-    default:
-      throw std::invalid_argument("Unknown 3-opt reconnection");
-  }
-  std::rotate(first, middle, last);
+  base::check(datamunge_optim_apply_three_opt(tour.data(), tour.size(),
+                                              {move.first, move.middle, move.last, static_cast<int>(move.pattern)}));
 }
 
 } // namespace datamunge::optim

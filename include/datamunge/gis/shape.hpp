@@ -2,6 +2,7 @@
 
 #include <datamunge/geometry/bounding_box.hpp>
 #include <datamunge/geometry/point2d.hpp>
+#include <datamunge/gis/shape.h>
 
 #include <cstddef>
 #include <vector>
@@ -16,19 +17,14 @@ using geometry::Point2D;
 ///        see shapefile.hpp's read_shp() for how they're handled while reading.
 enum class ShapeType { Null, Point, PolyLine, Polygon, MultiPoint };
 
+static_assert(static_cast<int>(ShapeType::Null) == DATAMUNGE_GIS_SHAPE_NULL &&
+              static_cast<int>(ShapeType::Point) == DATAMUNGE_GIS_SHAPE_POINT &&
+              static_cast<int>(ShapeType::PolyLine) == DATAMUNGE_GIS_SHAPE_POLYLINE &&
+              static_cast<int>(ShapeType::Polygon) == DATAMUNGE_GIS_SHAPE_POLYGON &&
+              static_cast<int>(ShapeType::MultiPoint) == DATAMUNGE_GIS_SHAPE_MULTIPOINT);
+
 [[nodiscard]] inline const char* to_string(const ShapeType type) {
-  switch (type) {
-    case ShapeType::Point:
-      return "point";
-    case ShapeType::PolyLine:
-      return "polyline";
-    case ShapeType::Polygon:
-      return "polygon";
-    case ShapeType::MultiPoint:
-      return "multipoint";
-    default:
-      return "null";
-  }
+  return datamunge_gis_ShapeType_to_string(static_cast<datamunge_gis_ShapeType>(type));
 }
 
 /// @brief One shapefile record's geometry.

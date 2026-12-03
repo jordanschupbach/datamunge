@@ -1,6 +1,10 @@
 #pragma once
 /// @file bkm.hpp
 /// @brief Checked real positive-digit BKM-style shift/add logarithms, exponentials and traces.
+#include <datamunge/algorithms/bkm.h>
+#include <datamunge/base/bridge.hpp>
+
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <stdexcept>
@@ -63,10 +67,11 @@ namespace detail {
 /// @brief Lazily initialise the 53 positive log1p(2^-k) entries once, thread-safely.
 /// @return Process-lifetime read-only table, independent of calls and input values.
 inline const std::array<double,53>& bkm_table() {
-    /// @brief Runtime-generated double table; initialisation calls the platform log1p.
+    /// @brief Copy of the C library's once-initialised table.
     static const std::array<double,53> table=[] {
         std::array<double,53> values{};
-        for (int k=0;k<53;++k) values[k]=std::log1p(std::ldexp(1.,-k));
+        const double* c=datamunge_algorithms_bkm_table();
+        std::copy(c,c+53,values.begin());
         return values;
     }();
     return table;
@@ -86,17 +91,8 @@ inline const std::array<double,53>& bkm_table() {
 /// @endcode
 /// @see BkmDomain, bkm_ln(), bkm_exp()
 inline BkmDomain bkm_domain() {
-    /// @brief All-factors endpoint computed with the same additions as evaluation.
-    static const BkmDomain domain=[] {
-        BkmDomain result;
-        const auto& table=detail::bkm_table();
-        for (int k=0;k<result.terms;++k) {
-            result.max_argument+=std::ldexp(result.max_argument,-k);
-            result.max_exponent+=table[k];
-        }
-        return result;
-    }();
-    return domain;
+    const auto d=datamunge_algorithms_bkm_domain();
+    return {d.terms,d.max_argument,d.max_exponent};
 }
 
 namespace detail {
@@ -111,19 +107,12 @@ namespace detail {
 /// @throws std::domain_error If input is nonfinite or outside the selected domain.
 template<class Observe>
 std::pair<double,double> bkm_run(double input,bool logarithm,int terms,Observe observe) {
-    const auto domain=bkm_domain();
-    if (terms<1 || terms>domain.terms) throw std::invalid_argument("BKM terms must be in [1,53]");
-    if (!std::isfinite(input) || input<(logarithm?1.:0.) ||
-        input>(logarithm?domain.max_argument:domain.max_exponent))
-        throw std::domain_error("BKM input outside the unreduced positive-digit domain");
-    const auto& table=bkm_table();
+    datamunge_algorithms_BkmStep steps[DATAMUNGE_ALGORITHMS_BKM_TERMS];
     double product=1,log_sum=0;
+    base::check(datamunge_algorithms_bkm_run(input,logarithm,terms,steps,&product,&log_sum));
     for (int k=0;k<terms;++k) {
-        const double candidate_product=product+std::ldexp(product,-k);
-        const double candidate_log=log_sum+table[k];
-        const bool accepted=logarithm?candidate_product<=input:candidate_log<=input;
-        if (accepted) {product=candidate_product;log_sum=candidate_log;}
-        observe(BkmStep{k,candidate_product,candidate_log,accepted,product,log_sum});
+        const auto& c=steps[k];
+        observe(BkmStep{c.shift,c.candidate_product,c.candidate_log,c.accepted,c.product,c.log_sum});
     }
     return {product,log_sum};
 }
@@ -148,7 +137,9 @@ std::pair<double,double> bkm_run(double input,bool logarithm,int terms,Observe o
 ///   955-963, doi:10.1109/12.295857. This is a restricted real {0,1}-digit variant.
 /// @see bkm_ln_trace(), bkm_exp(), bkm_domain()
 inline double bkm_ln(double v) {
-    return detail::bkm_run(v,true,53,[](const BkmStep&){}).second;
+    double out=0;
+    base::check(datamunge_algorithms_bkm_ln(v,&out));
+    return out;
 }
 
 /// @brief Approximate exp(y) with 53 checked positive-digit shift/add attempts.
@@ -168,7 +159,9 @@ inline double bkm_ln(double v) {
 ///   for Complex Elementary Functions, doi:10.1109/12.295857; restricted real variant here.
 /// @see bkm_exp_trace(), bkm_ln(), bkm_domain()
 inline double bkm_exp(double y) {
-    return detail::bkm_run(y,false,53,[](const BkmStep&){}).first;
+    double out=0;
+    base::check(datamunge_algorithms_bkm_exp(y,&out));
+    return out;
 }
 
 /// @brief Record the canonical product-constrained logarithm iteration.

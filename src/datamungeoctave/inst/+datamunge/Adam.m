@@ -39,7 +39,7 @@ classdef Adam < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1232, false, varargin{:});
+      __datamunge__(-2, obj, 1540, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run Adam from the supplied point using the configured finite budget. Bias-corrected full-batch first and second moments, denominator sqrt(vhat)+epsilon. Tests the pre-update gradient norm after applying its update. No line search or general nonconvex convergence guarantee; O(p) reset local state.
@@ -66,7 +66,7 @@ classdef Adam < datamunge.NativeObject
       %   C++: double datamunge::optim::Adam::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.AdamOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1230, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(1538, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -77,7 +77,7 @@ classdef Adam < datamunge.NativeObject
       %     r  datamunge.AdamOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const AdamOptions & datamunge::optim::Adam::options() const
-      r = __datamunge__(1231, obj);
+      r = __datamunge__(1539, obj);
     end
   end
 end

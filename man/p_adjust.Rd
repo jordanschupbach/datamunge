@@ -4,13 +4,20 @@
 \alias{p_adjust}
 \title{Adjust a vector of p-values for multiple comparisons, matching R's p.adjust().}
 \usage{
-p_adjust(p, method = "BH")
-p_adjust(p, method)
+p_adjust(...)
 }
 \arguments{
-\item{p}{\verb{numeric vector}. p-values in [0, 1].}
+\item{...}{Arguments, by position, for one of the signatures:
+\itemize{
+\item \code{p_adjust(p, method = "BH")}
+\item \code{p_adjust(p, method)}
+}
 
-\item{method}{\code{character (PAdjustMethod)} or \code{character}. Method name, e.g. "bonferroni", "holm", "BH".}
+The arguments:
+\itemize{
+\item \code{p}: \verb{numeric vector}. p-values in [0, 1].
+\item \code{method}: \code{character (PAdjustMethod)} or \code{character}. Method name, e.g. "bonferroni", "holm", "BH".
+}}
 }
 \value{
 \verb{numeric vector}

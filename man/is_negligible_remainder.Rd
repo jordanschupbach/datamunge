@@ -4,7 +4,7 @@
 \alias{is_negligible_remainder}
 \title{True when every coefficient of \code{r} is negligible relative to \code{scale_reference}'s largest-magnitude coefficient.}
 \usage{
-is_negligible_remainder(r, scale_reference, relative_tolerance = 1.0000000000000001E-9)
+is_negligible_remainder(r, scale_reference, relative_tolerance = 1e-09)
 }
 \arguments{
 \item{r}{\code{Polynomial}}

@@ -1,13 +1,25 @@
 #pragma once
 
 /// @file
-/// @brief Shared sampling primitives for differential evolution.
+/// @brief Shared sampling primitives for differential evolution (wrapper over
+///        differential_evolution_detail.h).
+
+#include "differential_evolution_detail.h"
+
+#include <datamunge/base/bridge.hpp>
 
 #include <algorithm>
 #include <array>
+#include <cstdint>
 #include <random>
 
 namespace datamunge::optim::detail {
+
+/// @brief Raw words of a caller's std::mt19937_64 for the C samplers.
+inline datamunge_status mt19937_64_next(void* engine, std::uint64_t* out) {
+    *out = (*static_cast<std::mt19937_64*>(engine))();
+    return DATAMUNGE_OK;
+}
 
 /// @brief Rejection-sample distinct population indices, excluding the target.
 /// @param rng Caller-owned local engine; advanced in place.
@@ -17,15 +29,9 @@ namespace datamunge::optim::detail {
 /// @return Fixed-size array with count distinct valid indices; unused entries remain zero.
 inline std::array<std::size_t, 5> random_distinct_indices(std::mt19937_64& rng, const std::size_t population_size,
                                                    const std::size_t exclude, const std::size_t count) {
-    std::uniform_int_distribution<std::size_t> dist(0, population_size - 1);
+    datamunge_random_Source source = datamunge_random_source(mt19937_64_next, &rng);
     std::array<std::size_t, 5> result{};
-    std::size_t used = 0;
-    while (used < count) {
-        const std::size_t r = dist(rng);
-        if (r == exclude) continue;
-        if (std::find(result.begin(), result.begin() + used, r) != result.begin() + used) continue;
-        result[used++] = r;
-    }
+    base::check(datamunge_optim_random_distinct_indices(&source, population_size, exclude, count, result.data()));
     return result;
 }
 

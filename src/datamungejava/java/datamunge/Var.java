@@ -28,7 +28,7 @@ public class Var extends NativeObject {
     @SuppressWarnings("this-escape")
     public Var(Tape tape, double value) {
         super(RAW);
-        Rosetta.construct(this, Var.class, false, 2923, tape, value);
+        Rosetta.construct(this, Var.class, false, 3366, tape, value);
     }
 
     /**
@@ -39,7 +39,7 @@ public class Var extends NativeObject {
      * @return the result
      */
     public double value() {
-        return Rosetta.asDouble(Rosetta.call(2903, this));
+        return Rosetta.asDouble(Rosetta.call(3346, this));
     }
 
     /**
@@ -50,7 +50,7 @@ public class Var extends NativeObject {
      * @return the result
      */
     public long index() {
-        return Rosetta.asLong(Rosetta.call(2904, this));
+        return Rosetta.asLong(Rosetta.call(3347, this));
     }
 
     /**
@@ -62,7 +62,7 @@ public class Var extends NativeObject {
      * @return A new Var; neither operand changes.
      */
     public Var add(Var other) {
-        return Rosetta.asObject(Rosetta.call(2905, this, other), Var.class);
+        return Rosetta.asObject(Rosetta.call(3348, this, other), Var.class);
     }
 
     /**
@@ -74,7 +74,7 @@ public class Var extends NativeObject {
      * @return A new Var; neither operand changes.
      */
     public Var subtract(Var other) {
-        return Rosetta.asObject(Rosetta.call(2906, this, other), Var.class);
+        return Rosetta.asObject(Rosetta.call(3349, this, other), Var.class);
     }
 
     /**
@@ -86,7 +86,7 @@ public class Var extends NativeObject {
      * @return A new Var; neither operand changes.
      */
     public Var multiply(Var other) {
-        return Rosetta.asObject(Rosetta.call(2907, this, other), Var.class);
+        return Rosetta.asObject(Rosetta.call(3350, this, other), Var.class);
     }
 
     /**
@@ -98,7 +98,7 @@ public class Var extends NativeObject {
      * @return A new Var; neither operand changes.
      */
     public Var divide(Var other) {
-        return Rosetta.asObject(Rosetta.call(2908, this, other), Var.class);
+        return Rosetta.asObject(Rosetta.call(3351, this, other), Var.class);
     }
 
     /**
@@ -109,7 +109,7 @@ public class Var extends NativeObject {
      * @return A new Var.
      */
     public Var negate() {
-        return Rosetta.asObject(Rosetta.call(2909, this), Var.class);
+        return Rosetta.asObject(Rosetta.call(3352, this), Var.class);
     }
 
     /**
@@ -121,7 +121,7 @@ public class Var extends NativeObject {
      * @return A new Var.
      */
     public Var addScalar(double scalar) {
-        return Rosetta.asObject(Rosetta.call(2910, this, scalar), Var.class);
+        return Rosetta.asObject(Rosetta.call(3353, this, scalar), Var.class);
     }
 
     /**
@@ -133,7 +133,7 @@ public class Var extends NativeObject {
      * @return A new Var.
      */
     public Var subtractScalar(double scalar) {
-        return Rosetta.asObject(Rosetta.call(2911, this, scalar), Var.class);
+        return Rosetta.asObject(Rosetta.call(3354, this, scalar), Var.class);
     }
 
     /**
@@ -145,7 +145,7 @@ public class Var extends NativeObject {
      * @return A new Var.
      */
     public Var multiplyScalar(double scalar) {
-        return Rosetta.asObject(Rosetta.call(2912, this, scalar), Var.class);
+        return Rosetta.asObject(Rosetta.call(3355, this, scalar), Var.class);
     }
 
     /**
@@ -157,7 +157,7 @@ public class Var extends NativeObject {
      * @return A new Var.
      */
     public Var divideScalar(double scalar) {
-        return Rosetta.asObject(Rosetta.call(2913, this, scalar), Var.class);
+        return Rosetta.asObject(Rosetta.call(3356, this, scalar), Var.class);
     }
 
     /**
@@ -169,7 +169,7 @@ public class Var extends NativeObject {
      * @return A new Var.
      */
     public Var pow(double exponent) {
-        return Rosetta.asObject(Rosetta.call(2914, this, exponent), Var.class);
+        return Rosetta.asObject(Rosetta.call(3357, this, exponent), Var.class);
     }
 
     /**
@@ -180,7 +180,7 @@ public class Var extends NativeObject {
      * @return A new Var.
      */
     public Var exp() {
-        return Rosetta.asObject(Rosetta.call(2915, this), Var.class);
+        return Rosetta.asObject(Rosetta.call(3358, this), Var.class);
     }
 
     /**
@@ -191,7 +191,7 @@ public class Var extends NativeObject {
      * @return A new Var.
      */
     public Var log() {
-        return Rosetta.asObject(Rosetta.call(2916, this), Var.class);
+        return Rosetta.asObject(Rosetta.call(3359, this), Var.class);
     }
 
     /**
@@ -202,7 +202,7 @@ public class Var extends NativeObject {
      * @return A new Var.
      */
     public Var sqrt() {
-        return Rosetta.asObject(Rosetta.call(2917, this), Var.class);
+        return Rosetta.asObject(Rosetta.call(3360, this), Var.class);
     }
 
     /**
@@ -213,7 +213,7 @@ public class Var extends NativeObject {
      * @return A new Var.
      */
     public Var sin() {
-        return Rosetta.asObject(Rosetta.call(2918, this), Var.class);
+        return Rosetta.asObject(Rosetta.call(3361, this), Var.class);
     }
 
     /**
@@ -224,7 +224,7 @@ public class Var extends NativeObject {
      * @return A new Var.
      */
     public Var cos() {
-        return Rosetta.asObject(Rosetta.call(2919, this), Var.class);
+        return Rosetta.asObject(Rosetta.call(3362, this), Var.class);
     }
 
     /**
@@ -235,7 +235,7 @@ public class Var extends NativeObject {
      * @return A new Var.
      */
     public Var tan() {
-        return Rosetta.asObject(Rosetta.call(2920, this), Var.class);
+        return Rosetta.asObject(Rosetta.call(3363, this), Var.class);
     }
 
     /**
@@ -246,7 +246,7 @@ public class Var extends NativeObject {
      * @return A new Var.
      */
     public Var tanh() {
-        return Rosetta.asObject(Rosetta.call(2921, this), Var.class);
+        return Rosetta.asObject(Rosetta.call(3364, this), Var.class);
     }
 
     /**
@@ -257,6 +257,6 @@ public class Var extends NativeObject {
      * @return A new Var.
      */
     public Var abs() {
-        return Rosetta.asObject(Rosetta.call(2922, this), Var.class);
+        return Rosetta.asObject(Rosetta.call(3365, this), Var.class);
     }
 }

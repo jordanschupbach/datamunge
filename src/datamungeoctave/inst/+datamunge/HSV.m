@@ -25,25 +25,25 @@ classdef HSV < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 536, false, varargin{:});
+      __datamunge__(-2, obj, 806, false, varargin{:});
     end
     function v = get.h (obj)
-      v = __datamunge__(530, obj);
+      v = __datamunge__(800, obj);
     end
     function set.h (obj, v)
-      __datamunge__(531, obj, v);
+      __datamunge__(801, obj, v);
     end
     function v = get.s (obj)
-      v = __datamunge__(532, obj);
+      v = __datamunge__(802, obj);
     end
     function set.s (obj, v)
-      __datamunge__(533, obj, v);
+      __datamunge__(803, obj, v);
     end
     function v = get.v (obj)
-      v = __datamunge__(534, obj);
+      v = __datamunge__(804, obj);
     end
     function set.v (obj, v)
-      __datamunge__(535, obj, v);
+      __datamunge__(805, obj, v);
     end
   end
 end

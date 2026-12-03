@@ -472,9 +472,10 @@ class GLMM {
 /// @param intercept Conditional fixed intercept on the link scale, finite.
 /// @param slope Finite fixed slope; x spans [-1,1] evenly within every group.
 /// @param random_intercept_sd Finite nonnegative generating link-scale SD.
-/// @param seed Standard-library mt19937_64 seed; draws all group effects before responses.
+/// @param seed MT19937-64 seed; draws all group effects before responses.
 /// @return Owned group/x/y/true_effect/true_mean frame; groups are named g1, g2, ... .
-/// Standard distribution implementations may differ across C++ standard libraries.
+/// Draws use the library's own normal, uniform and Poisson samplers, so they are the same on every
+/// platform and standard library.
 /// @throws std::invalid_argument Invalid dimensions/parameters or a nonfinite Poisson rate above
 /// 1e6.
 /// @par Example

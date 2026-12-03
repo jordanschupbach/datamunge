@@ -164,3 +164,15 @@ pubspec.lock
 
 # GNU APL session history (written to the working directory by just run-apl/repl-apl)
 .apl.history
+
+# Julia package build products (deps/build.jl)
+src/datamungejulia/deps/build/
+src/datamungejulia/deps/datamunge.*
+src/datamunged/lib/
+src/datamungeada/build/
+src/datamungeada/alire/
+src/datamungepascal/build/
+src/datamungepascal/fpmake
+src/datamungepascal/units/
+src/datamungeobjc/build/
+src/datamungeobjc/obj/

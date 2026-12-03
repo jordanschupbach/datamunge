@@ -1,310 +1,94 @@
 /// @file recursive_descent_parser.cpp
-/// @brief Shared guarded grammar producer and actual completed syntax-tree records.
-#include <algorithm>
-#include <cctype>
-#include <charconv>
-#include <cmath>
+/// @brief Recursive-descent evaluation and syntax-tree diagram (wrapper over the C API in
+///        recursive_descent_parser.h).
+#include <datamunge/algorithms/recursive_descent_parser.h>
 #include <datamunge/algorithms/recursive_descent_parser.hpp>
-#include <stdexcept>
-#include <utility>
+#include <datamunge/base/bridge.hpp>
+
+#include "../plot/detail/diagram.hpp"
+
+#include <cstddef>
+#include <type_traits>
+
 /// @brief Canonical arithmetic parsing implementation.
 namespace datamunge::algorithms {
-/// @brief Private grammar parser and actual-value cursor.
+/// @brief Private conversions between the C and C++ records.
 namespace {
-/// @brief Actual completed value, node id and source byte span passed between nonterminals.
-struct Value {
-  double      value; ///< Actual finite scalar.
-  std::size_t node;  ///< Actual captured node, or SIZE_MAX without capture.
-  std::size_t begin; ///< Inclusive source byte beginning.
-  std::size_t end;   ///< Exclusive source byte ending.
+
+static_assert(static_cast<int>(RecursiveNodeKind::Number) == DATAMUNGE_ALGORITHMS_RECURSIVE_NODE_NUMBER);
+static_assert(static_cast<int>(RecursiveNodeKind::Unary) == DATAMUNGE_ALGORITHMS_RECURSIVE_NODE_UNARY);
+static_assert(static_cast<int>(RecursiveNodeKind::Binary) == DATAMUNGE_ALGORITHMS_RECURSIVE_NODE_BINARY);
+static_assert(static_cast<int>(RecursiveNodeKind::Group) == DATAMUNGE_ALGORITHMS_RECURSIVE_NODE_GROUP);
+
+/// @brief Owns a C result until it is converted.
+struct CResult {
+  datamunge_algorithms_RecursiveDescentResult r{}; ///< The C result.
+  /// @brief Releases the C arrays.
+  ~CResult() { datamunge_algorithms_RecursiveDescentResult_free(&r); }
 };
-/// @brief Per-call guarded recursive-descent parser with no shared state.
-class Parser {
- public:
-  /// @brief Bind one complete source and its per-call policy.
-  /// @param text Complete borrowed source, outliving this parser call.
-  /// @param options Borrowed execution policies.
-  /// @param capture Retain actual completed syntax nodes.
-  Parser(const std::string& text, const RecursiveDescentOptions& options, bool capture)
-      : text_(text), o_(options), capture_(capture) {}
-  /// @brief Validate and consume the complete expression once.
-  /// @return Owned actual value, source, work and optional tree.
-  RecursiveDescentResult run() {
-    if (o_.max_bytes && text_.size() > o_.max_bytes)
-      throw std::length_error("recursive descent: byte policy");
-    if (text_.find(char{0}) != std::string::npos)
-      throw std::runtime_error("recursive descent: embedded NUL");
-    const auto value = expr();
-    skip();
-    if (pos_ != text_.size())
-      throw std::runtime_error("recursive descent: trailing source");
-    result_.value      = value.value;
-    result_.root       = value.node;
-    result_.expression = text_;
-    return std::move(result_);
-  }
 
- private:
-  const std::string&             text_;    ///< Borrowed complete source for this synchronous call.
-  const RecursiveDescentOptions& o_;       ///< Borrowed per-call execution policies.
-  bool                           capture_; ///< Retain actual syntax nodes.
-  std::size_t                    pos_{};   ///< Actual next unread source byte.
-  std::size_t                    depth_{}; ///< Actual simultaneous grammar frames.
-  RecursiveDescentResult         result_;  ///< Owned actual accumulated values/work/tree.
+/// @brief C options of C++ options.
+/// @param o The options.
+/// @return The C record.
+datamunge_algorithms_RecursiveDescentOptions c_options(const RecursiveDescentOptions& o) noexcept {
+  return {o.max_bytes, o.max_depth, o.max_calls, o.max_nodes};
+}
 
-  /// @brief Admit/count one actual grammar frame and restore depth on every exit.
-  struct Frame {
-    Parser& parser; ///< Borrowed enclosing parser, outliving this scoped guard.
+/// @brief Runs the C producer and converts its result.
+/// @param text Source.
+/// @param o Policies.
+/// @param capture Retain the syntax tree.
+/// @return The C++ result.
+RecursiveDescentResult produce(const std::string& text, const RecursiveDescentOptions& o, bool capture) {
+  const auto co = c_options(o);
+  CResult c;
+  base::check(capture ? datamunge_algorithms_recursive_descent_trace(base::text(text), &co, &c.r)
+                      : datamunge_algorithms_recursive_descent_run(base::text(text), &co, &c.r));
+  RecursiveDescentResult out;
+  out.value = c.r.value;
+  out.expression.assign(c.r.expression, c.r.expression_size);
+  out.nodes.reserve(c.r.n_nodes);
+  for (std::size_t i = 0; i < c.r.n_nodes; ++i) {
+    const auto& n = c.r.nodes[i];
+    out.nodes.push_back({static_cast<RecursiveNodeKind>(n.kind), n.operation, n.begin, n.end, n.left, n.right, n.value});
+  }
+  out.root = c.r.root;
+  out.calls = c.r.calls;
+  out.max_depth = c.r.max_depth;
+  out.numbers = c.r.numbers;
+  out.unary_operations = c.r.unary_operations;
+  out.binary_operations = c.r.binary_operations;
+  out.groups = c.r.groups;
+  return out;
+}
 
-    /// @brief Admit actual grammar depth/call count before entering its body.
-    /// @param p Enclosing parser.
-    explicit Frame(Parser& p) : parser(p) {
-      if (p.result_.calls == std::numeric_limits<std::size_t>::max() ||
-          (p.o_.max_calls && p.result_.calls >= p.o_.max_calls) ||
-          (p.o_.max_depth && p.depth_ >= p.o_.max_depth))
-        throw std::length_error("recursive descent: call/depth policy");
-      ++p.result_.calls;
-      ++p.depth_;
-      p.result_.max_depth = std::max(p.result_.max_depth, p.depth_);
-    }
-    /// @brief Restore actual simultaneous depth during ordinary or exceptional exit.
-    ~Frame() { --parser.depth_; }
-  };
-  /// @brief Consume actual whitespace bytes without interpreting embedded NUL as EOF.
-  void skip() {
-    while (pos_ < text_.size() && std::isspace(static_cast<unsigned char>(text_[pos_])))
-      ++pos_;
-  }
-  /// @brief Inspect the next nonspace byte without consuming it.
-  /// @return Actual byte or zero only at the validated end of input.
-  char peek() {
-    skip();
-    return pos_ == text_.size() ? char{0} : text_[pos_];
-  }
-  /// @brief Check/store one actual completed scalar syntax operation.
-  /// @param kind Actual node kind.
-  /// @param operation Actual operator byte, zero for Number.
-  /// @param left Actual first child or SIZE_MAX.
-  /// @param right Actual second child or SIZE_MAX.
-  /// @param begin Actual inclusive source start.
-  /// @param end Actual exclusive source end.
-  /// @param value Actual arithmetic result to check before retaining.
-  /// @return Completed finite value and actual node/source provenance.
-  Value store(
-      RecursiveNodeKind kind,
-      char              operation,
-      std::size_t       left,
-      std::size_t       right,
-      std::size_t       begin,
-      std::size_t       end,
-      double            value) {
-    if (!std::isfinite(value))
-      throw std::overflow_error("recursive descent: nonfinite arithmetic");
-    auto node = std::numeric_limits<std::size_t>::max();
-    if (capture_) {
-      if (o_.max_nodes && result_.nodes.size() >= o_.max_nodes)
-        throw std::length_error("recursive descent: node policy");
-      node = result_.nodes.size();
-      result_.nodes.push_back({kind, operation, begin, end, left, right, value});
-    }
-    return {value, node, begin, end};
-  }
-  /// @brief Parse actual additive left-associative operations.
-  /// @return Actual completed expression value/node.
-  Value expr() {
-    Frame frame(*this);
-    auto  left = term();
-    for (;;) {
-      const char op = peek();
-      if (op != '+' && op != '-')
-        return left;
-      ++pos_;
-      const auto right = term();
-      ++result_.binary_operations;
-      left = store(
-          RecursiveNodeKind::Binary,
-          op,
-          left.node,
-          right.node,
-          left.begin,
-          right.end,
-          op == '+' ? left.value + right.value : left.value - right.value);
-    }
-  }
-  /// @brief Parse actual multiplicative left-associative operations.
-  /// @return Actual completed term value/node.
-  Value term() {
-    Frame frame(*this);
-    auto  left = factor();
-    for (;;) {
-      const char op = peek();
-      if (op != '*' && op != '/')
-        return left;
-      ++pos_;
-      const auto right = factor();
-      ++result_.binary_operations;
-      left = store(
-          RecursiveNodeKind::Binary,
-          op,
-          left.node,
-          right.node,
-          left.begin,
-          right.end,
-          op == '*' ? left.value * right.value : left.value / right.value);
-    }
-  }
-  /// @brief Parse actual prefix signs, groups or decimal atoms.
-  /// @return Actual completed factor value/node.
-  Value factor() {
-    Frame      frame(*this);
-    const char op    = peek();
-    const auto begin = pos_;
-    if (op == '+' || op == '-') {
-      ++pos_;
-      const auto child = factor();
-      ++result_.unary_operations;
-      return store(
-          RecursiveNodeKind::Unary,
-          op,
-          child.node,
-          std::numeric_limits<std::size_t>::max(),
-          begin,
-          child.end,
-          op == '-' ? -child.value : child.value);
-    }
-    if (op == '(') {
-      ++pos_;
-      const auto child = expr();
-      if (peek() != ')')
-        throw std::runtime_error("recursive descent: expected closing parenthesis");
-      ++pos_;
-      ++result_.groups;
-      return store(
-          RecursiveNodeKind::Group,
-          '(',
-          child.node,
-          std::numeric_limits<std::size_t>::max(),
-          begin,
-          pos_,
-          child.value);
-    }
-    return number();
-  }
-  /// @brief Scan and fully convert one actual decimal token using locale-independent from_chars.
-  /// @return Actual finite number value/node.
-  Value number() {
-    Frame frame(*this);
-    skip();
-    const auto begin = pos_;
-    bool       point = false, digit = false;
-    while (pos_ < text_.size()) {
-      const auto c = text_[pos_];
-      if (c >= '0' && c <= '9') {
-        digit = true;
-        ++pos_;
-      } else if (c == '.' && !point) {
-        point = true;
-        ++pos_;
-      } else
-        break;
-    }
-    if (!digit)
-      throw std::runtime_error("recursive descent: expected decimal number");
-    double     value = 0;
-    const auto converted =
-        std::from_chars(text_.data() + begin, text_.data() + pos_, value, std::chars_format::fixed);
-    if (converted.ec == std::errc::result_out_of_range)
-      throw std::overflow_error("recursive descent: decimal outside finite double range");
-    if (converted.ec != std::errc{} || converted.ptr != text_.data() + pos_)
-      throw std::runtime_error("recursive descent: incomplete decimal token");
-    ++result_.numbers;
-    return store(
-        RecursiveNodeKind::Number,
-        char{0},
-        std::numeric_limits<std::size_t>::max(),
-        std::numeric_limits<std::size_t>::max(),
-        begin,
-        pos_,
-        value);
-  }
-};
 } // namespace
 RecursiveDescentResult recursive_descent_run(
     const std::string&             text,
     const RecursiveDescentOptions& o) {
-  return Parser(text, o, false).run();
+  return produce(text, o, false);
 }
 RecursiveDescentResult recursive_descent_trace(
     const std::string&             text,
     const RecursiveDescentOptions& o) {
-  return Parser(text, o, true).run();
+  return produce(text, o, true);
 }
 double recursive_descent_eval(const std::string& text) {
-  return recursive_descent_run(text).value;
+  double v = 0;
+  base::check(datamunge_algorithms_recursive_descent_eval(base::text(text), &v));
+  return v;
 }
 graphics::Diagram recursive_descent_diagram(
     const RecursiveDescentResult& t,
     std::size_t                   max_nodes) {
-  const auto n = t.nodes.size(), none = std::numeric_limits<std::size_t>::max();
-  if (!n || t.root >= n)
-    throw std::invalid_argument("recursive descent diagram: no captured tree");
-  if (max_nodes && n > max_nodes)
-    throw std::length_error("recursive descent diagram: node policy");
-  std::vector<std::size_t> parents(n, none);
-  std::vector<std::string> labels;
-  labels.reserve(n);
-  for (std::size_t i = 0; i < n; ++i) {
-    const auto& node = t.nodes[i];
-    if (node.begin > node.end || node.end > t.expression.size() || !std::isfinite(node.value))
-      throw std::invalid_argument("recursive descent diagram: span/value");
-    std::string name;
-    if (node.kind == RecursiveNodeKind::Number) {
-      if (node.left != none || node.right != none)
-        throw std::invalid_argument("recursive descent diagram: number children");
-      name = t.expression.substr(node.begin, node.end - node.begin);
-    } else if (
-        node.kind == RecursiveNodeKind::Unary || node.kind == RecursiveNodeKind::Binary ||
-        node.kind == RecursiveNodeKind::Group) {
-      name = node.kind == RecursiveNodeKind::Group ? "group" : std::string(1, node.operation);
-      if (node.left == none || (node.kind == RecursiveNodeKind::Binary && node.right == none) ||
-          (node.kind != RecursiveNodeKind::Binary && node.right != none))
-        throw std::invalid_argument("recursive descent diagram: child shape");
-      for (auto child : {node.left, node.right})
-        if (child != none) {
-          if (child >= i || parents[child] != none)
-            throw std::invalid_argument("recursive descent diagram: child ordering/ownership");
-          parents[child] = i;
-        }
-    } else
-      throw std::invalid_argument("recursive descent diagram: node kind");
-    labels.push_back(name + "\nvalue " + std::to_string(node.value));
-  }
-  if (t.root != n - 1 || parents[t.root] != none)
-    throw std::invalid_argument("recursive descent diagram: root parent");
-  // Preserve operand order while adapting parser postorder to root-first display ids.
-  std::vector<std::size_t> order, stack{t.root}, display_id(n);
-  order.reserve(n);
-  while (!stack.empty()) {
-    const auto id = stack.back();
-    stack.pop_back();
-    display_id[id] = order.size();
-    order.push_back(id);
-    const auto& node = t.nodes[id];
-    if (node.right != none)
-      stack.push_back(node.right);
-    if (node.left != none)
-      stack.push_back(node.left);
-  }
-  if (order.size() != n)
-    throw std::invalid_argument("recursive descent diagram: disconnected node");
-  std::vector<std::size_t> display_parents(n, none);
-  std::vector<std::string> display_labels(n);
-  for (std::size_t display = 0; display < n; ++display) {
-    const auto id            = order[display];
-    display_parents[display] = parents[id] == none ? none : display_id[parents[id]];
-    display_labels[display]  = std::move(labels[id]);
-  }
-  return graphics::Diagram::rooted_tree(
-      display_parents, display_labels, "Actual producing arithmetic syntax tree", max_nodes);
+  std::vector<datamunge_algorithms_RecursiveNode> nodes;
+  nodes.reserve(t.nodes.size());
+  for (const auto& n : t.nodes)
+    nodes.push_back({static_cast<datamunge_algorithms_RecursiveNodeKind>(n.kind), n.operation, n.begin, n.end, n.left,
+                     n.right, n.value});
+  datamunge_plot_Diagram* d = nullptr;
+  base::check(datamunge_algorithms_recursive_descent_diagram(base::text(t.expression), nodes.data(), nodes.size(), t.root,
+                                                             max_nodes, &d));
+  return graphics::DiagramAccess::adopt(d);
 }
 } // namespace datamunge::algorithms

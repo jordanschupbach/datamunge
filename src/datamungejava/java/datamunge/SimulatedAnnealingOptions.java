@@ -36,7 +36,7 @@ public class SimulatedAnnealingOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public SimulatedAnnealingOptions() {
         super(RAW);
-        Rosetta.construct(this, SimulatedAnnealingOptions.class, false, 1821);
+        Rosetta.construct(this, SimulatedAnnealingOptions.class, false, 2157);
     }
 
     /**
@@ -45,7 +45,7 @@ public class SimulatedAnnealingOptions extends NativeObject {
      * @return the value of the C++ field {@code initial_temperature}
      */
     public double getInitialTemperature() {
-        return Rosetta.asDouble(Rosetta.call(1811, this));
+        return Rosetta.asDouble(Rosetta.call(2147, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class SimulatedAnnealingOptions extends NativeObject {
      * @param value the new value
      */
     public void setInitialTemperature(double value) {
-        Rosetta.call(1812, this, value);
+        Rosetta.call(2148, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class SimulatedAnnealingOptions extends NativeObject {
      * @return the value of the C++ field {@code cooling_rate}
      */
     public double getCoolingRate() {
-        return Rosetta.asDouble(Rosetta.call(1813, this));
+        return Rosetta.asDouble(Rosetta.call(2149, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class SimulatedAnnealingOptions extends NativeObject {
      * @param value the new value
      */
     public void setCoolingRate(double value) {
-        Rosetta.call(1814, this, value);
+        Rosetta.call(2150, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class SimulatedAnnealingOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1815, this));
+        return Rosetta.asLong(Rosetta.call(2151, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class SimulatedAnnealingOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1816, this, value);
+        Rosetta.call(2152, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class SimulatedAnnealingOptions extends NativeObject {
      * @return the value of the C++ field {@code step_std_dev}
      */
     public double getStepStdDev() {
-        return Rosetta.asDouble(Rosetta.call(1817, this));
+        return Rosetta.asDouble(Rosetta.call(2153, this));
     }
 
     /**
@@ -108,7 +108,7 @@ public class SimulatedAnnealingOptions extends NativeObject {
      * @param value the new value
      */
     public void setStepStdDev(double value) {
-        Rosetta.call(1818, this, value);
+        Rosetta.call(2154, this, value);
     }
 
     /**
@@ -117,7 +117,7 @@ public class SimulatedAnnealingOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1819, this));
+        return Rosetta.asLong(Rosetta.call(2155, this));
     }
 
     /**
@@ -126,6 +126,6 @@ public class SimulatedAnnealingOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1820, this, value);
+        Rosetta.call(2156, this, value);
     }
 }

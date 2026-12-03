@@ -39,7 +39,7 @@ classdef AMSGrad < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1272, false, varargin{:});
+      __datamunge__(-2, obj, 1580, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run AMSGrad from the supplied point using the configured finite budget. Bias-corrected AMSGrad variant: maximises uncorrected second moments, then divides that maximum by 1-beta2^t. The corrected denominator need not be monotone, so the original uncorrected theorem is not automatically inherited. Tests the gradient used after updating; O(p) reset state.
@@ -67,7 +67,7 @@ classdef AMSGrad < datamunge.NativeObject
       %   C++: double datamunge::optim::AMSGrad::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.AMSGradOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1270, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(1578, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -78,7 +78,7 @@ classdef AMSGrad < datamunge.NativeObject
       %     r  datamunge.AMSGradOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const AMSGradOptions & datamunge::optim::AMSGrad::options() const
-      r = __datamunge__(1271, obj);
+      r = __datamunge__(1579, obj);
     end
   end
 end

@@ -151,6 +151,40 @@ module BCType : sig
   val all : t list
 end
 
+(** Kind of one actual antipodal support decision.
+
+    {b Example:}
+
+    {@cpp[
+    const auto kind=dm::geometry::CaliperEventKind::AreaAdvance;
+    std::print("{}\n",static_cast<int>(kind)); // 0
+    ]}
+
+    Values cross to C++ by enumerator name; [to_int] and [of_int] give the C++ values. *)
+module CaliperEventKind : sig
+  type t =
+    | AreaAdvance  (** C++ [AreaAdvance] (0). *)
+    | AreaStop  (** C++ [AreaStop] (1). *)
+    | PairTest  (** C++ [PairTest] (2). *)
+
+  (** The C++ value of an enumerator. *)
+  val to_int : t -> int
+
+  (** The enumerator with C++ value [v] (the first, for aliases).
+      @raise Invalid_argument if no enumerator has it. *)
+  val of_int : int -> t
+
+  (** The C++ name of an enumerator. *)
+  val to_string : t -> string
+
+  (** The enumerator with C++ name [s].
+      @raise Invalid_argument if there is none. *)
+  val of_string : string -> t
+
+  (** Every enumerator, in declaration order. *)
+  val all : t list
+end
+
 (** Selected predecessor of an actual positive DTW cell. advance_a changes the first coordinate,
     advance_b the second. Finite ties prefer diagonal, then advance_a, then advance_b.
     Unrepresentable accumulated costs have no finite predecessor witness; successful traceback
@@ -261,7 +295,49 @@ module HullPass : sig
   val all : t list
 end
 
-(** C++ enumeration [datamunge::geometry::Orientation].
+(** Actual nearest-query phase: visited point or post-near-subtree far-plane decision.
+
+    {b Example:}
+
+    {@cpp[
+    const auto t=dm::geometry::KDTree2D({{0,0}}).nearest_trace({1,1});
+    std::print("{}\n",t.probes[0].action==dm::geometry::KDProbeAction::Visit); // true
+    ]}
+
+    Values cross to C++ by enumerator name; [to_int] and [of_int] give the C++ values.
+
+    @see "KDNearestProbe" C++ [KDNearestProbe] *)
+module KDProbeAction : sig
+  type t =
+    | Visit  (** C++ [Visit] (0). *)
+    | FarPlane  (** C++ [FarPlane] (1). *)
+
+  (** The C++ value of an enumerator. *)
+  val to_int : t -> int
+
+  (** The enumerator with C++ value [v] (the first, for aliases).
+      @raise Invalid_argument if no enumerator has it. *)
+  val of_int : int -> t
+
+  (** The C++ name of an enumerator. *)
+  val to_string : t -> string
+
+  (** The enumerator with C++ name [s].
+      @raise Invalid_argument if there is none. *)
+  val of_string : string -> t
+
+  (** Every enumerator, in declaration order. *)
+  val all : t list
+end
+
+(** Exact orientation of three stored finite binary64 points.
+
+    {b Example:}
+
+    {@cpp[
+    const auto value=dm::geometry::Orientation::Collinear;
+    std::print("{}\n",static_cast<int>(value)); // 0
+    ]}
 
     Values cross to C++ by enumerator name; [to_int] and [of_int] give the C++ values. *)
 module Orientation : sig
@@ -269,6 +345,40 @@ module Orientation : sig
     | Collinear  (** C++ [Collinear] (0). *)
     | Clockwise  (** C++ [Clockwise] (1). *)
     | CounterClockwise  (** C++ [CounterClockwise] (2). *)
+
+  (** The C++ value of an enumerator. *)
+  val to_int : t -> int
+
+  (** The enumerator with C++ value [v] (the first, for aliases).
+      @raise Invalid_argument if no enumerator has it. *)
+  val of_int : int -> t
+
+  (** The C++ name of an enumerator. *)
+  val to_string : t -> string
+
+  (** The enumerator with C++ name [s].
+      @raise Invalid_argument if there is none. *)
+  val of_string : string -> t
+
+  (** Every enumerator, in declaration order. *)
+  val all : t list
+end
+
+(** Exact intersection-set type for two closed finite segments.
+
+    {b Example:}
+
+    {@cpp[
+    const auto value=dm::geometry::SegmentContact::None;
+    std::print("{}\n",static_cast<int>(value)); // 0
+    ]}
+
+    Values cross to C++ by enumerator name; [to_int] and [of_int] give the C++ values. *)
+module SegmentContact : sig
+  type t =
+    | None  (** C++ [None] (0). *)
+    | Point  (** C++ [Point] (1). *)
+    | Overlap  (** C++ [Overlap] (2). *)
 
   (** The C++ value of an enumerator. *)
   val to_int : t -> int
@@ -300,6 +410,65 @@ module DataSeries_Kind : sig
     | Polygon  (** C++ [Polygon] (4). *)
     | Text  (** C++ [Text] (5). *)
     | Segment  (** C++ [Segment] (6). *)
+
+  (** The C++ value of an enumerator. *)
+  val to_int : t -> int
+
+  (** The enumerator with C++ value [v] (the first, for aliases).
+      @raise Invalid_argument if no enumerator has it. *)
+  val of_int : int -> t
+
+  (** The C++ name of an enumerator. *)
+  val to_string : t -> string
+
+  (** The enumerator with C++ name [s].
+      @raise Invalid_argument if there is none. *)
+  val of_string : string -> t
+
+  (** Every enumerator, in declaration order. *)
+  val all : t list
+end
+
+(** One drawn layer of a plot (points, a line, bars, a box, a polygon, a label, or segments), as
+    stored by RPlot's layer verbs and read back through Plot::series(). Marker drawn at each
+    point of a scatter layer. Shapes give a second, colour-free cue for groups (redundant
+    encoding), so figures stay readable in greyscale and for colour-blind readers.
+
+    A plain aggregate holding data coordinates and styling. Which fields matter depends on kind;
+    each Kind value documents how it reads x, y, and the other fields. Layers are drawn in
+    insertion order, after the reference lines, and every layer's coordinates widen the
+    automatic axis ranges (bars also pull the y range down or up to 0). A nonempty label puts
+    the layer in the automatic legend unless it is a Text layer. User code normally creates
+    layers through RPlot verbs (points(), lines(), bars(), ...) and only reads this struct.
+
+    {b Example:}
+
+    {@cpp[
+    auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0), "pts");
+    const dm::graphics::DataSeries& s = plt.series()[0];
+    std::print("{} {} {} {}\n", s.kind == dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
+               s.label, s.marker_size);  // true 2 pts 4
+    ]}
+
+    {b Example:}
+
+    {@cpp[
+    auto p = dm::graphics::RPlot::create();
+    p.points({1, 2}, {1, 2}, "a").marker(dm::graphics::MarkerShape::Triangle);
+    std::println("{}", p.to_svg().find("<polygon") != std::string::npos); // true
+    ]}
+
+    Values cross to C++ by enumerator name; [to_int] and [of_int] give the C++ values.
+
+    @see "RPlot::marker()" C++ [RPlot::marker()]
+    @see "class_marker()" C++ [class_marker()] *)
+module MarkerShape : sig
+  type t =
+    | Circle  (** C++ [Circle] (0). *)
+    | Square  (** C++ [Square] (1). *)
+    | Triangle  (** C++ [Triangle] (2). *)
+    | Diamond  (** C++ [Diamond] (3). *)
+    | Cross  (** C++ [Cross] (4). *)
 
   (** The C++ value of an enumerator. *)
   val to_int : t -> int
@@ -374,9 +543,55 @@ module ResampleFilter : sig
   val all : t list
 end
 
-(** C++ enumeration [datamunge::ode::StepMethod].
+(** Actual selected step kernel, distinguishing startup/shortened Adams tails.
 
-    Values cross to C++ by enumerator name; [to_int] and [of_int] give the C++ values. *)
+    {b Example:}
+
+    {@cpp[
+    std::print("{}\n",dm::ode::ODEAttemptKind::rk4_tail==dm::ode::ODEAttemptKind::rk4_tail); // true
+    ]}
+
+    Values cross to C++ by enumerator name; [to_int] and [of_int] give the C++ values.
+
+    @see "ODEAttempt" C++ [ODEAttempt] *)
+module ODEAttemptKind : sig
+  type t =
+    | Fixed_step  (** C++ [fixed_step] (0). *)
+    | Rk45_trial  (** C++ [rk45_trial] (1). *)
+    | Rk4_startup  (** C++ [rk4_startup] (2). *)
+    | Adams_bashforth  (** C++ [adams_bashforth] (3). *)
+    | Adams_pece  (** C++ [adams_pece] (4). *)
+    | Rk4_tail  (** C++ [rk4_tail] (5). *)
+
+  (** The C++ value of an enumerator. *)
+  val to_int : t -> int
+
+  (** The enumerator with C++ value [v] (the first, for aliases).
+      @raise Invalid_argument if no enumerator has it. *)
+  val of_int : int -> t
+
+  (** The C++ name of an enumerator. *)
+  val to_string : t -> string
+
+  (** The enumerator with C++ name [s].
+      @raise Invalid_argument if there is none. *)
+  val of_string : string -> t
+
+  (** Every enumerator, in declaration order. *)
+  val all : t list
+end
+
+(** Original native explicit/adaptive/PECE method selectors.
+
+    {b Example:}
+
+    {@cpp[
+    dm::ode::ODEOptions o;std::print("{}\n",o.method==dm::ode::StepMethod::RK4); // true
+    ]}
+
+    Values cross to C++ by enumerator name; [to_int] and [of_int] give the C++ values.
+
+    @see "ODESolver" C++ [ODESolver] *)
 module StepMethod : sig
   type t =
     | Euler  (** C++ [Euler] (0). *)
@@ -660,6 +875,39 @@ type inequality_constrained_function = [ `InequalityConstrainedFunction | `Diffe
 (** Objects of class {!ResidualFunction} (or derived). *)
 type residual_function = [ `ResidualFunction ] obj
 
+(** Objects of class {!NUTSOptions} (or derived). *)
+type nuts_options = [ `NUTSOptions ] obj
+
+(** Objects of class {!NUTSResult} (or derived). *)
+type nuts_result = [ `NUTSResult ] obj
+
+(** Objects of class {!NUTS} (or derived). *)
+type nuts = [ `NUTS ] obj
+
+(** Objects of class {!Callback} (or derived). *)
+type callback = [ `Callback ] obj
+
+(** Objects of class {!RGB} (or derived). *)
+type rgb = [ `RGB ] obj
+
+(** Objects of class {!DataSeries} (or derived). *)
+type data_series = [ `DataSeries ] obj
+
+(** Objects of class {!ABLine} (or derived). *)
+type ab_line = [ `ABLine ] obj
+
+(** Objects of class {!LegendEntry} (or derived). *)
+type legend_entry = [ `LegendEntry ] obj
+
+(** Objects of class {!Plot} (or derived). *)
+type plot = [ `Plot ] obj
+
+(** Objects of class {!RPlot} (or derived). *)
+type r_plot = [ `RPlot | `Plot ] obj
+
+(** Objects of class {!RLayout} (or derived). *)
+type r_layout = [ `RLayout ] obj
+
 (** Objects of class {!GibbsOptions} (or derived). *)
 type gibbs_options = [ `GibbsOptions ] obj
 
@@ -678,6 +926,9 @@ type hmc_result = [ `HMCResult ] obj
 (** Objects of class {!HMC} (or derived). *)
 type hmc = [ `HMC ] obj
 
+(** Objects of class {!HMCProposal} (or derived). *)
+type hmc_proposal = [ `HMCProposal ] obj
+
 (** Objects of class {!ImportanceSamplingOptions} (or derived). *)
 type importance_sampling_options = [ `ImportanceSamplingOptions ] obj
 
@@ -692,15 +943,6 @@ type map_options = [ `MAPOptions ] obj
 
 (** Objects of class {!MAP} (or derived). *)
 type map = [ `MAP ] obj
-
-(** Objects of class {!NUTSOptions} (or derived). *)
-type nuts_options = [ `NUTSOptions ] obj
-
-(** Objects of class {!NUTSResult} (or derived). *)
-type nuts_result = [ `NUTSResult ] obj
-
-(** Objects of class {!NUTS} (or derived). *)
-type nuts = [ `NUTS ] obj
 
 (** Objects of class {!RWMOptions} (or derived). *)
 type rwm_options = [ `RWMOptions ] obj
@@ -858,30 +1100,6 @@ type convex_hull_analysis = [ `ConvexHullAnalysis ] obj
 (** Objects of class {!ConvexHullTrace} (or derived). *)
 type convex_hull_trace = [ `ConvexHullTrace ] obj
 
-(** Objects of class {!Callback} (or derived). *)
-type callback = [ `Callback ] obj
-
-(** Objects of class {!RGB} (or derived). *)
-type rgb = [ `RGB ] obj
-
-(** Objects of class {!DataSeries} (or derived). *)
-type data_series = [ `DataSeries ] obj
-
-(** Objects of class {!ABLine} (or derived). *)
-type ab_line = [ `ABLine ] obj
-
-(** Objects of class {!LegendEntry} (or derived). *)
-type legend_entry = [ `LegendEntry ] obj
-
-(** Objects of class {!Plot} (or derived). *)
-type plot = [ `Plot ] obj
-
-(** Objects of class {!RPlot} (or derived). *)
-type r_plot = [ `RPlot | `Plot ] obj
-
-(** Objects of class {!RLayout} (or derived). *)
-type r_layout = [ `RLayout ] obj
-
 (** Objects of class {!DTWResult} (or derived). *)
 type dtw_result = [ `DTWResult ] obj
 
@@ -894,17 +1112,59 @@ type dtw_computation = [ `DTWComputation ] obj
 (** Objects of class {!DTWTrace} (or derived). *)
 type dtw_trace = [ `DTWTrace ] obj
 
+(** Objects of class {!KDNearestProbe} (or derived). *)
+type kd_nearest_probe = [ `KDNearestProbe ] obj
+
+(** Objects of class {!KDSearchWork} (or derived). *)
+type kd_search_work = [ `KDSearchWork ] obj
+
+(** Objects of class {!KDNearestTrace} (or derived). *)
+type kd_nearest_trace = [ `KDNearestTrace ] obj
+
 (** Objects of class {!KDTree2D} (or derived). *)
 type kd_tree2_d = [ `KDTree2D ] obj
 
 (** Objects of class {!Circle} (or derived). *)
 type circle = [ `Circle ] obj
 
+(** Objects of class {!EnclosingCircleEvent} (or derived). *)
+type enclosing_circle_event = [ `EnclosingCircleEvent ] obj
+
+(** Objects of class {!EnclosingCircleTrace} (or derived). *)
+type enclosing_circle_trace = [ `EnclosingCircleTrace ] obj
+
+(** Objects of class {!EnclosingCircleCheck} (or derived). *)
+type enclosing_circle_check = [ `EnclosingCircleCheck ] obj
+
+(** Objects of class {!SegmentIntersectionRun} (or derived). *)
+type segment_intersection_run = [ `SegmentIntersectionRun ] obj
+
+(** Objects of class {!PolygonEarCandidate} (or derived). *)
+type polygon_ear_candidate = [ `PolygonEarCandidate ] obj
+
+(** Objects of class {!PolygonEarClip} (or derived). *)
+type polygon_ear_clip = [ `PolygonEarClip ] obj
+
+(** Objects of class {!PolygonTriangulationOptions} (or derived). *)
+type polygon_triangulation_options = [ `PolygonTriangulationOptions ] obj
+
+(** Objects of class {!PolygonTriangulationRun} (or derived). *)
+type polygon_triangulation_run = [ `PolygonTriangulationRun ] obj
+
+(** Objects of class {!PolygonTriangulationTrace} (or derived). *)
+type polygon_triangulation_trace = [ `PolygonTriangulationTrace ] obj
+
 (** Objects of class {!DiameterResult} (or derived). *)
 type diameter_result = [ `DiameterResult ] obj
 
-(** Objects of class {!MinimumBoundingRectangle} (or derived). *)
-type minimum_bounding_rectangle = [ `MinimumBoundingRectangle ] obj
+(** Objects of class {!DiameterOptions} (or derived). *)
+type diameter_options = [ `DiameterOptions ] obj
+
+(** Objects of class {!CaliperEvent} (or derived). *)
+type caliper_event = [ `CaliperEvent ] obj
+
+(** Objects of class {!DiameterRun} (or derived). *)
+type diameter_run = [ `DiameterRun ] obj
 
 (** Objects of class {!VoronoiDiagram} (or derived). *)
 type voronoi_diagram = [ `VoronoiDiagram ] obj
@@ -918,8 +1178,20 @@ type rhs = [ `RHS ] obj
 (** Objects of class {!ODEOptions} (or derived). *)
 type ode_options = [ `ODEOptions ] obj
 
+(** Objects of class {!ODEExecutionLimits} (or derived). *)
+type ode_execution_limits = [ `ODEExecutionLimits ] obj
+
 (** Objects of class {!ODESolution} (or derived). *)
 type ode_solution = [ `ODESolution ] obj
+
+(** Objects of class {!ODEEvaluation} (or derived). *)
+type ode_evaluation = [ `ODEEvaluation ] obj
+
+(** Objects of class {!ODEAttempt} (or derived). *)
+type ode_attempt = [ `ODEAttempt ] obj
+
+(** Objects of class {!ODETrace} (or derived). *)
+type ode_trace = [ `ODETrace ] obj
 
 (** Objects of class {!ODESolver} (or derived). *)
 type ode_solver = [ `ODESolver ] obj
@@ -1068,6 +1340,18 @@ type interior_point_options = [ `InteriorPointOptions ] obj
 (** Objects of class {!InteriorPoint} (or derived). *)
 type interior_point = [ `InteriorPoint ] obj
 
+(** Objects of class {!SurrogatePrediction} (or derived). *)
+type surrogate_prediction = [ `SurrogatePrediction ] obj
+
+(** Objects of class {!GaussianJointPosterior} (or derived). *)
+type gaussian_joint_posterior = [ `GaussianJointPosterior ] obj
+
+(** Objects of class {!GaussianProcessSurrogateOptions} (or derived). *)
+type gaussian_process_surrogate_options = [ `GaussianProcessSurrogateOptions ] obj
+
+(** Objects of class {!RBFGaussianProcessSurrogate} (or derived). *)
+type rbf_gaussian_process_surrogate = [ `RBFGaussianProcessSurrogate | `BayesianSurrogate ] obj
+
 (** Objects of class {!LBFGSOptions} (or derived). *)
 type lbfgs_options = [ `LBFGSOptions ] obj
 
@@ -1107,6 +1391,12 @@ type newton = [ `Newton ] obj
 (** Objects of class {!ParallelTemperingOptions} (or derived). *)
 type parallel_tempering_options = [ `ParallelTemperingOptions ] obj
 
+(** Objects of class {!SwapAttempt} (or derived). *)
+type swap_attempt = [ `SwapAttempt ] obj
+
+(** Objects of class {!TemperingHistory} (or derived). *)
+type tempering_history = [ `TemperingHistory ] obj
+
 (** Objects of class {!ParallelTempering} (or derived). *)
 type parallel_tempering = [ `ParallelTempering ] obj
 
@@ -1134,15 +1424,6 @@ type rms_prop_options = [ `RMSPropOptions ] obj
 (** Objects of class {!RMSProp} (or derived). *)
 type rms_prop = [ `RMSProp ] obj
 
-(** Objects of class {!SurrogatePrediction} (or derived). *)
-type surrogate_prediction = [ `SurrogatePrediction ] obj
-
-(** Objects of class {!GaussianProcessSurrogateOptions} (or derived). *)
-type gaussian_process_surrogate_options = [ `GaussianProcessSurrogateOptions ] obj
-
-(** Objects of class {!RBFGaussianProcessSurrogate} (or derived). *)
-type rbf_gaussian_process_surrogate = [ `RBFGaussianProcessSurrogate | `BayesianSurrogate ] obj
-
 (** Objects of class {!SGDOptions} (or derived). *)
 type sgd_options = [ `SGDOptions ] obj
 
@@ -1151,6 +1432,9 @@ type sgd = [ `SGD ] obj
 
 (** Objects of class {!SimulatedAnnealingOptions} (or derived). *)
 type simulated_annealing_options = [ `SimulatedAnnealingOptions ] obj
+
+(** Objects of class {!AnnealingHistory} (or derived). *)
+type annealing_history = [ `AnnealingHistory ] obj
 
 (** Objects of class {!SimulatedAnnealing} (or derived). *)
 type simulated_annealing = [ `SimulatedAnnealing ] obj
@@ -1185,11 +1469,17 @@ type whale_optimization_options = [ `WhaleOptimizationOptions ] obj
 (** Objects of class {!WhaleOptimization} (or derived). *)
 type whale_optimization = [ `WhaleOptimization ] obj
 
+(** Objects of class {!HypothesisTestResult} (or derived). *)
+type hypothesis_test_result = [ `HypothesisTestResult ] obj
+
 (** Objects of class {!BSplineBasis} (or derived). *)
 type b_spline_basis = [ `BSplineBasis ] obj
 
-(** Objects of class {!HypothesisTestResult} (or derived). *)
-type hypothesis_test_result = [ `HypothesisTestResult ] obj
+(** Objects of class {!GamesHowellComparison} (or derived). *)
+type games_howell_comparison = [ `GamesHowellComparison ] obj
+
+(** Objects of class {!DunnComparison} (or derived). *)
+type dunn_comparison = [ `DunnComparison ] obj
 
 (** Objects of class {!ARIMAOptions} (or derived). *)
 type arima_options = [ `ARIMAOptions ] obj
@@ -1203,8 +1493,20 @@ type kendall_tau = [ `KendallTau ] obj
 (** Objects of class {!ExponentialSmoothingOptions} (or derived). *)
 type exponential_smoothing_options = [ `ExponentialSmoothingOptions ] obj
 
+(** Objects of class {!ExponentialSmoothingComponents} (or derived). *)
+type exponential_smoothing_components = [ `ExponentialSmoothingComponents ] obj
+
 (** Objects of class {!ExponentialSmoothing} (or derived). *)
 type exponential_smoothing = [ `ExponentialSmoothing ] obj
+
+(** Objects of class {!ProportionDifferenceInterval} (or derived). *)
+type proportion_difference_interval = [ `ProportionDifferenceInterval ] obj
+
+(** Objects of class {!RiskRatioInterval} (or derived). *)
+type risk_ratio_interval = [ `RiskRatioInterval ] obj
+
+(** Objects of class {!PoissonRateInterval} (or derived). *)
+type poisson_rate_interval = [ `PoissonRateInterval ] obj
 
 (** Objects of class {!Bspline} (or derived). *)
 type bspline = [ `Bspline ] obj
@@ -3273,6 +3575,4971 @@ module ResidualFunction : sig
   val is_closed : [> `ResidualFunction ] obj -> bool
 end
 
+(** Settings for NUTS.
+
+    C++ class [datamunge::bayes::NUTSOptions]. *)
+module NUTSOptions : sig
+  (** A native [datamunge::bayes::NUTSOptions]: freed when collected, or by {!close}. *)
+  type t = nuts_options
+
+  (** A new [NUTSOptions] (C++ constructor).
+
+      C++: [datamunge::bayes::NUTSOptions::NUTSOptions()] *)
+  val create : unit -> t
+
+  (** Number of post-warmup draws. *)
+  val num_samples : [> `NUTSOptions ] obj -> int
+
+  (** Sets the C++ field [datamunge::bayes::NUTSOptions::num_samples]. *)
+  val set_num_samples : [> `NUTSOptions ] obj -> int -> unit
+
+  (** Number of warmup iterations (step-size adaptation). *)
+  val num_warmup : [> `NUTSOptions ] obj -> int
+
+  (** Sets the C++ field [datamunge::bayes::NUTSOptions::num_warmup]. *)
+  val set_num_warmup : [> `NUTSOptions ] obj -> int -> unit
+
+  (** Caps the recursive trajectory-doubling at 2^max_tree_depth leapfrog steps per iteration. *)
+  val max_tree_depth : [> `NUTSOptions ] obj -> int
+
+  (** Sets the C++ field [datamunge::bayes::NUTSOptions::max_tree_depth]. *)
+  val set_max_tree_depth : [> `NUTSOptions ] obj -> int -> unit
+
+  (** Leapfrog step size at the start of warmup. *)
+  val initial_step_size : [> `NUTSOptions ] obj -> float
+
+  (** Sets the C++ field [datamunge::bayes::NUTSOptions::initial_step_size]. *)
+  val set_initial_step_size : [> `NUTSOptions ] obj -> float -> unit
+
+  (** Mean acceptance statistic the dual-averaging adaptation aims for. *)
+  val target_accept_rate : [> `NUTSOptions ] obj -> float
+
+  (** Sets the C++ field [datamunge::bayes::NUTSOptions::target_accept_rate]. *)
+  val set_target_accept_rate : [> `NUTSOptions ] obj -> float -> unit
+
+  (** A trajectory is flagged as diverging once the Hamiltonian drifts by more than this from its
+      initial value (Stan's default of 1000). *)
+  val max_delta_error : [> `NUTSOptions ] obj -> float
+
+  (** Sets the C++ field [datamunge::bayes::NUTSOptions::max_delta_error]. *)
+  val set_max_delta_error : [> `NUTSOptions ] obj -> float -> unit
+
+  (** Random seed (chain k of sample_chains() uses seed + k). *)
+  val seed : [> `NUTSOptions ] obj -> int
+
+  (** Sets the C++ field [datamunge::bayes::NUTSOptions::seed]. *)
+  val set_seed : [> `NUTSOptions ] obj -> int -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::bayes::NUTSOptions] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [NUTSOptions] (an upcast: no check is needed). *)
+  val upcast : [> `NUTSOptions ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `NUTSOptions ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `NUTSOptions ] obj -> bool
+end
+
+(** Output of NUTS::sample().
+
+    C++ class [datamunge::bayes::NUTSResult]. *)
+module NUTSResult : sig
+  (** A native [datamunge::bayes::NUTSResult]: freed when collected, or by {!close}. *)
+  type t = nuts_result
+
+  (** A new [NUTSResult] (C++ constructor).
+
+      C++: [datamunge::bayes::NUTSResult::NUTSResult()] *)
+  val create : unit -> t
+
+  (** Post-warmup draws, one vector<double> per sample. *)
+  val samples : [> `NUTSResult ] obj -> float array list
+
+  (** Sets the C++ field [datamunge::bayes::NUTSResult::samples]. *)
+  val set_samples : [> `NUTSResult ] obj -> float array list -> unit
+
+  (** Mean Metropolis acceptance statistic across all iterations (the same quantity the step-size
+      adaptation targets). *)
+  val accept_rate : [> `NUTSResult ] obj -> float
+
+  (** Sets the C++ field [datamunge::bayes::NUTSResult::accept_rate]. *)
+  val set_accept_rate : [> `NUTSResult ] obj -> float -> unit
+
+  (** Step size used after warmup. *)
+  val final_step_size : [> `NUTSResult ] obj -> float
+
+  (** Sets the C++ field [datamunge::bayes::NUTSResult::final_step_size]. *)
+  val set_final_step_size : [> `NUTSResult ] obj -> float -> unit
+
+  (** Number of iterations, warmup included, whose trajectory diverged. *)
+  val num_divergences : [> `NUTSResult ] obj -> int
+
+  (** Sets the C++ field [datamunge::bayes::NUTSResult::num_divergences]. *)
+  val set_num_divergences : [> `NUTSResult ] obj -> int -> unit
+
+  (** Per post-warmup draw: 1 if that iteration's trajectory diverged, else 0. *)
+  val divergent : [> `NUTSResult ] obj -> int list
+
+  (** Sets the C++ field [datamunge::bayes::NUTSResult::divergent]. *)
+  val set_divergent : [> `NUTSResult ] obj -> int list -> unit
+
+  (** Per post-warmup draw: number of trajectory doublings performed (tree depth). *)
+  val tree_depth : [> `NUTSResult ] obj -> int list
+
+  (** Sets the C++ field [datamunge::bayes::NUTSResult::tree_depth]. *)
+  val set_tree_depth : [> `NUTSResult ] obj -> int list -> unit
+
+  (** Per post-warmup draw: number of leapfrog steps (gradient evaluations) used. *)
+  val n_leapfrog : [> `NUTSResult ] obj -> int list
+
+  (** Sets the C++ field [datamunge::bayes::NUTSResult::n_leapfrog]. *)
+  val set_n_leapfrog : [> `NUTSResult ] obj -> int list -> unit
+
+  (** Per post-warmup draw: the Hamiltonian
+
+      [H=-\log p(q)+\tfrac12|r|^2] at the start of the iteration, after momentum resampling (input
+      to energy_bfmi()). *)
+  val energy : [> `NUTSResult ] obj -> float array
+
+  (** Sets the C++ field [datamunge::bayes::NUTSResult::energy]. *)
+  val set_energy : [> `NUTSResult ] obj -> float array -> unit
+
+  (** Per post-warmup draw: the acceptance statistic (mean Metropolis acceptance probability over
+      the trajectory's leaves), the quantity step-size adaptation targets. *)
+  val accept_stat : [> `NUTSResult ] obj -> float array
+
+  (** Sets the C++ field [datamunge::bayes::NUTSResult::accept_stat]. *)
+  val set_accept_stat : [> `NUTSResult ] obj -> float array -> unit
+
+  (** Warmup draws, one per warmup iteration (for trace plots with warmup shown). *)
+  val warmup_samples : [> `NUTSResult ] obj -> float array list
+
+  (** Sets the C++ field [datamunge::bayes::NUTSResult::warmup_samples]. *)
+  val set_warmup_samples : [> `NUTSResult ] obj -> float array list -> unit
+
+  (** Step size used in each warmup iteration (the dual-averaging path). *)
+  val warmup_step_size : [> `NUTSResult ] obj -> float array
+
+  (** Sets the C++ field [datamunge::bayes::NUTSResult::warmup_step_size]. *)
+  val set_warmup_step_size : [> `NUTSResult ] obj -> float array -> unit
+
+  (** Acceptance statistic of each warmup iteration. *)
+  val warmup_accept_stat : [> `NUTSResult ] obj -> float array
+
+  (** Sets the C++ field [datamunge::bayes::NUTSResult::warmup_accept_stat]. *)
+  val set_warmup_accept_stat : [> `NUTSResult ] obj -> float array -> unit
+
+  (** Tree depth of each warmup iteration. *)
+  val warmup_tree_depth : [> `NUTSResult ] obj -> int list
+
+  (** Sets the C++ field [datamunge::bayes::NUTSResult::warmup_tree_depth]. *)
+  val set_warmup_tree_depth : [> `NUTSResult ] obj -> int list -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::bayes::NUTSResult] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [NUTSResult] (an upcast: no check is needed). *)
+  val upcast : [> `NUTSResult ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `NUTSResult ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `NUTSResult ] obj -> bool
+end
+
+(** The No-U-Turn Sampler (Hoffman & Gelman 2014, the efficient slice-sampling variant,
+    Algorithm 3): Hamiltonian Monte Carlo with an automatically chosen trajectory length -- the
+    leapfrog trajectory is grown by repeated doubling until it would start turning back on
+    itself (a "U-turn"), removing the need to hand-tune a fixed number of leapfrog steps. Step
+    size is still adapted via the same dual-averaging scheme as HMC. Uses an identity mass
+    matrix.
+
+    C++ class [datamunge::bayes::NUTS]. *)
+module NUTS : sig
+  (** A native [datamunge::bayes::NUTS]: freed when collected, or by {!close}. *)
+  type t = nuts
+
+  (** Stores the sampler settings.
+
+      C++: [datamunge::bayes::NUTS::NUTS(NUTSOptions options = {})]
+
+      @param options Sampler settings. (optional; C++ default [{}]) *)
+  val create : ?options:[> `NUTSOptions ] obj -> unit -> t
+
+  (** Runs one chain: warmup with step-size adaptation, then num_samples draws.
+
+      C++:
+      [NUTSResult datamunge::bayes::NUTS::sample(optim::DifferentiableFunction & log_posterior, const std::vector<double> & initial_params) const]
+
+      @param log_posterior Log density (up to a constant) and its gradient.
+      @param initial_params Starting point on the unconstrained scale.
+      @return Draws plus acceptance, step size and per-draw diagnostics. *)
+  val sample : [> `NUTS ] obj -> [> `DifferentiableFunction ] obj -> float array -> nuts_result
+
+  (** The options this NUTS was configured with.
+
+      C++: [const NUTSOptions & datamunge::bayes::NUTS::options() const]
+
+      @return The stored options. *)
+  val options : [> `NUTS ] obj -> nuts_options
+
+  (** [Some x] when the object is (in C++) a [datamunge::bayes::NUTS] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [NUTS] (an upcast: no check is needed). *)
+  val upcast : [> `NUTS ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `NUTS ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `NUTS ] obj -> bool
+end
+
+(** Base class for user-defined callbacks invoked by datamunge functions.
+
+    Derive from this class and override [call()] to supply custom behavior wherever a
+    [Callback*] is accepted.
+
+    C++ class [datamunge::Callback].
+
+    [extend] makes OCaml subclass instances whose closures override its virtual methods, also
+    when C++ calls them. *)
+module Callback : sig
+  (** A native [datamunge::Callback]: freed when collected, or by {!close}. *)
+  type t = callback
+
+  (** A new [Callback] (C++ constructor).
+
+      C++: [datamunge::Callback::Callback()] *)
+  val create : unit -> t
+
+  (** An OCaml subclass instance [Callback] (C++ constructor).
+
+      Each optional closure overrides a C++ virtual method, also when C++ calls it; its first
+      argument is the object itself. Without one the C++ implementation runs (a pure virtual
+      method then raises [Error (`Binding, _)]).
+
+      C++: [datamunge::Callback::Callback()]
+
+      @param call overrides virtual [double datamunge::Callback::call(double x)] (default: the C++
+        implementation) *)
+  val extend : ?call:(t -> float -> float) -> unit -> t
+
+  (** The C++ implementations of the virtual methods, for overrides to call (a pure virtual
+      method raises [Error (`Binding, _)]). *)
+  module Base : sig
+    (** Applies the callback to a single value.
+
+        C++: [double datamunge::Callback::call(double x)]
+
+        @param x Input value.
+        @return Transformed value; the default implementation returns [x] unchanged. *)
+    val call : [> `Callback ] obj -> float -> float
+  end
+
+  (** Applies the callback to a single value.
+
+      Virtual: on an OCaml subclass instance (made with [extend]) it runs the OCaml override;
+      [Base.call] runs the C++ implementation.
+
+      C++: [double datamunge::Callback::call(double x)]
+
+      @param x Input value.
+      @return Transformed value; the default implementation returns [x] unchanged. *)
+  val call : [> `Callback ] obj -> float -> float
+
+  (** [Some x] when the object is (in C++) a [datamunge::Callback] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [Callback] (an upcast: no check is needed). *)
+  val upcast : [> `Callback ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `Callback ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `Callback ] obj -> bool
+end
+
+(** A plotting color: 8-bit red, green, and blue channels plus an alpha opacity, the C++
+    counterpart of R's [rgb(r, g, b, alpha, maxColorValue = 255)].
+
+    Brace-initialize numeric channels: [dm::RGB{255, 0, 0}] is opaque red and
+    [dm::RGB{255, 0, 0, 0.5}] is half-transparent red. A default-constructed RGB is the
+    library's dark-slate ink [{31, 41, 55}], fully opaque. Channels are not validated: keep them
+    in \[0, 255\] (both the raster and SVG renderers clamp out-of-range channels), and keep
+    alpha in \[0, 1\] (both renderers clamp it). Every plotting API takes RGBA (the same type as
+    RGB) by value, and [dm::c(...)] of several RGBs builds a palette usable with [select()] and
+    set_col(). Color strings convert implicitly: names are case-insensitive black, white, red,
+    green, blue, yellow, cyan, magenta, gray/grey and transparent; hex accepts #RRGGBB and
+    #RRGGBBAA, with alpha last and scaled to \[0, 1\]. Malformed text throws before a plot is
+    changed. RGB and RGBA remain the same type, preserving existing palettes and the binary
+    layout of numeric colors. Parsing owns no reference to the string.
+
+    {b Example:}
+
+    {@cpp[
+    const auto gold = dm::RGB{255, 215, 0};
+    const auto glass = dm::RGBA{37, 99, 235, 0.3};  // translucent blue
+    const dm::RGB ink;                              // {31, 41, 55}, opaque
+    std::print("{} {} {}\n", gold.r, glass.alpha, ink.r);  // 255 0.3 31
+    const auto palette = dm::c(gold, glass);       // a dm::Vector<dm::RGB>
+    ]}
+
+    C++ class [datamunge::graphics::RGB].
+
+    @see "dm::RGBA" C++ [dm::RGBA]
+    @see "dm::Plot::set_col()" C++ [dm::Plot::set_col()]
+    @see "dm::points()" C++ [dm::points()] *)
+module RGB : sig
+  (** A native [datamunge::graphics::RGB]: freed when collected, or by {!close}. *)
+  type t = rgb
+
+  (** Construct the default opaque dark-slate ink color.
+
+      {b Example:}
+
+      See the RGB class example.
+
+      C++: [datamunge::graphics::RGB::RGB()] *)
+  val create : unit -> t
+
+  (** Construct numeric RGB channels and an optional normalized alpha. Channels and alpha are
+      retained; renderers clamp them when drawing.
+
+      {b Example:}
+
+      See the RGB class example; RGB\{255, 0, 0\} and RGBA\{255, 0, 0, 0.5\} mix freely.
+
+      C++: [datamunge::graphics::RGB::RGB(int red, int green, int blue, double opacity = 1.0)]
+
+      @param red Red channel, conventionally 0-255.
+      @param green Green channel, conventionally 0-255.
+      @param blue Blue channel, conventionally 0-255.
+      @param opacity Alpha in \[0, 1\], default 1 (opaque). (optional; C++ default [1.0]) *)
+  val create_int_int_int_float : ?opacity:float -> int -> int -> int -> t
+
+  (** Preserve direct initialization with a red channel and default remaining channels. Explicit
+      so a number cannot accidentally become a color argument.
+
+      {b Example:}
+
+      See the numeric constructor; RGB\{255\} keeps the other default channels.
+
+      C++: [datamunge::graphics::RGB::RGB(int red)]
+
+      @param red Red channel; green remains 41, blue 55 and alpha 1. *)
+  val create_int : int -> t
+
+  (** Preserve direct initialization with red/green and default blue/alpha.
+
+      {b Example:}
+
+      See the numeric constructor; RGB\{255, 0\} keeps the other default channels.
+
+      C++: [datamunge::graphics::RGB::RGB(int red, int green)]
+
+      @param red Red channel, conventionally 0-255.
+      @param green Green channel, conventionally 0-255; blue remains 55 and alpha 1. *)
+  val create_int_int : int -> int -> t
+
+  (** Implicitly parse a color name, #RRGGBB or #RRGGBBAA string. Names and hexadecimal digits are
+      case-insensitive. Hex alpha is the final byte divided by 255; omitted alpha is 1. Whitespace
+      is not stripped. Named green is (0, 128, 0); transparent is black with alpha zero. The input
+      is copied while parsing and is never borrowed by a plot or palette.
+
+      {b Example:}
+
+      {@cpp[
+      const dm::RGBA glass = std::string("#ff44ff55");
+      const auto plt = dm::plot(dm::c(0, 1), dm::c(1, 2), "data", "#ff44ff55");
+      std::print("{} {}\n", glass.r, dm::round(glass.alpha, 3)); // 255 0.333
+      ]}
+
+      C++: [datamunge::graphics::RGB::RGB(const std::string & color)]
+
+      @param color Color text; supported names are listed in the class description.
+      @raise Invalid_argument For empty text, unknown names or malformed hex. (C++
+        [std::invalid_argument]) *)
+  val create_string : string -> t
+
+  (** Accept a string literal with the same parsing rules as the string constructor.
+
+      {b Example:}
+
+      See the string constructor, whose plot call accepts a literal directly.
+
+      C++: [datamunge::graphics::RGB::RGB(const char * color)]
+
+      @param color Null-terminated color text; must be non-null.
+      @raise Invalid_argument For null, empty or malformed text. (C++ [std::invalid_argument]) *)
+  val create_string_ : string -> t
+
+  (** Red channel, 0-255 (default 31). *)
+  val r : [> `RGB ] obj -> int
+
+  (** Sets the C++ field [datamunge::graphics::RGB::r]. *)
+  val set_r : [> `RGB ] obj -> int -> unit
+
+  (** Green channel, 0-255 (default 41). *)
+  val g : [> `RGB ] obj -> int
+
+  (** Sets the C++ field [datamunge::graphics::RGB::g]. *)
+  val set_g : [> `RGB ] obj -> int -> unit
+
+  (** Blue channel, 0-255 (default 55). *)
+  val b : [> `RGB ] obj -> int
+
+  (** Sets the C++ field [datamunge::graphics::RGB::b]. *)
+  val set_b : [> `RGB ] obj -> int -> unit
+
+  (** Opacity in \[0, 1\]; 1 (the default) is opaque, 0 is invisible. *)
+  val alpha : [> `RGB ] obj -> float
+
+  (** Sets the C++ field [datamunge::graphics::RGB::alpha]. *)
+  val set_alpha : [> `RGB ] obj -> float -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::graphics::RGB] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [RGB] (an upcast: no check is needed). *)
+  val upcast : [> `RGB ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `RGB ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `RGB ] obj -> bool
+end
+
+(** C++ class [datamunge::graphics::DataSeries].
+
+    @see "Plot::series()" C++ [Plot::series()]
+    @see "RPlot::points()" C++ [RPlot::points()]
+    @see "RPlot::lines()" C++ [RPlot::lines()] *)
+module DataSeries : sig
+  (** A native [datamunge::graphics::DataSeries]: freed when collected, or by {!close}. *)
+  type t = data_series
+
+  (** A new [DataSeries] (C++ constructor).
+
+      C++: [datamunge::graphics::DataSeries::DataSeries()] *)
+  val create : unit -> t
+
+  (** How the layer is drawn (default Line). *)
+  val kind : [> `DataSeries ] obj -> DataSeries_Kind.t
+
+  (** Sets the C++ field [datamunge::graphics::DataSeries::kind]. *)
+  val set_kind : [> `DataSeries ] obj -> DataSeries_Kind.t -> unit
+
+  (** Horizontal data coordinates; meaning depends on kind. *)
+  val x : [> `DataSeries ] obj -> float array
+
+  (** Sets the C++ field [datamunge::graphics::DataSeries::x]. *)
+  val set_x : [> `DataSeries ] obj -> float array -> unit
+
+  (** Vertical data coordinates; meaning depends on kind. *)
+  val y : [> `DataSeries ] obj -> float array
+
+  (** Sets the C++ field [datamunge::graphics::DataSeries::y]. *)
+  val set_y : [> `DataSeries ] obj -> float array -> unit
+
+  (** Legend text (or the drawn text for Kind::Text); empty omits it. *)
+  val label : [> `DataSeries ] obj -> string
+
+  (** Sets the C++ field [datamunge::graphics::DataSeries::label]. *)
+  val set_label : [> `DataSeries ] obj -> string -> unit
+
+  (** Layer color, including alpha (default RGBA\{\}, dark slate). *)
+  val color : [> `DataSeries ] obj -> rgb
+
+  (** Sets the C++ field [datamunge::graphics::DataSeries::color]. *)
+  val set_color : [> `DataSeries ] obj -> [> `RGB ] obj -> unit
+
+  (** Line, Segment, and outline-Polygon width in pixels (default 2). *)
+  val stroke_width : [> `DataSeries ] obj -> float
+
+  (** Sets the C++ field [datamunge::graphics::DataSeries::stroke_width]. *)
+  val set_stroke_width : [> `DataSeries ] obj -> float -> unit
+
+  (** Scatter marker radius, or Text font size, in pixels (default 4). *)
+  val marker_size : [> `DataSeries ] obj -> float
+
+  (** Sets the C++ field [datamunge::graphics::DataSeries::marker_size]. *)
+  val set_marker_size : [> `DataSeries ] obj -> float -> unit
+
+  (** Bar or Box width in data units (default 0.8). *)
+  val bar_width : [> `DataSeries ] obj -> float
+
+  (** Sets the C++ field [datamunge::graphics::DataSeries::bar_width]. *)
+  val set_bar_width : [> `DataSeries ] obj -> float -> unit
+
+  (** Polygon only: true fills it, false draws its outline (default false). *)
+  val filled : [> `DataSeries ] obj -> bool
+
+  (** Sets the C++ field [datamunge::graphics::DataSeries::filled]. *)
+  val set_filled : [> `DataSeries ] obj -> bool -> unit
+
+  (** Text only: 0 starts the text at x, 0.5 centres it, 1 ends it at x (R's [adj]). *)
+  val text_hjust : [> `DataSeries ] obj -> float
+
+  (** Sets the C++ field [datamunge::graphics::DataSeries::text_hjust]. *)
+  val set_text_hjust : [> `DataSeries ] obj -> float -> unit
+
+  (** Optional scatter palette, recycled in input order; empty uses color for every point. *)
+  val point_colors : [> `DataSeries ] obj -> rgb list
+
+  (** Sets the C++ field [datamunge::graphics::DataSeries::point_colors]. *)
+  val set_point_colors : [> `DataSeries ] obj -> [> `RGB ] obj list -> unit
+
+  (** Scatter only: the marker drawn at each point. *)
+  val marker_shape : [> `DataSeries ] obj -> MarkerShape.t
+
+  (** Sets the C++ field [datamunge::graphics::DataSeries::marker_shape]. *)
+  val set_marker_shape : [> `DataSeries ] obj -> MarkerShape.t -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::graphics::DataSeries] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [DataSeries] (an upcast: no check is needed). *)
+  val upcast : [> `DataSeries ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `DataSeries ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `DataSeries ] obj -> bool
+end
+
+(** A straight reference line across the whole plotting area, as drawn by R's [abline(a, b)],
+    [abline(h =)] and [abline(v =)].
+
+    A sloped or horizontal line is y = value + slope * x evaluated at both ends of the visible x
+    range; a vertical line sits at x = value and ignores slope. Reference lines are drawn
+    beneath every DataSeries. Vertical lines widen the automatic x range to include them; sloped
+    and horizontal lines never change the axis ranges. Created by RPlot::abline(), abline_h(),
+    abline_v(), and qqline(); read back through Plot::reference_lines().
+
+    {b Example:}
+
+    {@cpp[
+    auto plt = dm::Plot(dm::c(0.0, 1.0), dm::c(0.0, 2.0)).abline(0.5, 2.0).abline_v(0.25);
+    const auto& lines = plt.reference_lines();
+    std::print("{} {} {}\n", lines[0].slope, lines[1].vertical, lines[1].value);  // 2 true 0.25
+    ]}
+
+    {b References:}
+
+    {ul
+    {- R [abline()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html}}
+
+    C++ class [datamunge::graphics::ABLine].
+
+    @see "RPlot::abline()" C++ [RPlot::abline()]
+    @see "Plot::reference_lines()" C++ [Plot::reference_lines()] *)
+module ABLine : sig
+  (** A native [datamunge::graphics::ABLine]: freed when collected, or by {!close}. *)
+  type t = ab_line
+
+  (** A new [ABLine] (C++ constructor).
+
+      C++: [datamunge::graphics::ABLine::ABLine()] *)
+  val create : unit -> t
+
+  (** True for a vertical line at x = value (default false). *)
+  val vertical : [> `ABLine ] obj -> bool
+
+  (** Sets the C++ field [datamunge::graphics::ABLine::vertical]. *)
+  val set_vertical : [> `ABLine ] obj -> bool -> unit
+
+  (** y-intercept for a sloped/horizontal line; x-position for a vertical line *)
+  val value : [> `ABLine ] obj -> float
+
+  (** Sets the C++ field [datamunge::graphics::ABLine::value]. *)
+  val set_value : [> `ABLine ] obj -> float -> unit
+
+  (** Change in y per unit x; ignored when vertical (default 0). *)
+  val slope : [> `ABLine ] obj -> float
+
+  (** Sets the C++ field [datamunge::graphics::ABLine::slope]. *)
+  val set_slope : [> `ABLine ] obj -> float -> unit
+
+  (** Line color (default opaque black). *)
+  val color : [> `ABLine ] obj -> rgb
+
+  (** Sets the C++ field [datamunge::graphics::ABLine::color]. *)
+  val set_color : [> `ABLine ] obj -> [> `RGB ] obj -> unit
+
+  (** Line width in pixels (default 1). *)
+  val stroke_width : [> `ABLine ] obj -> float
+
+  (** Sets the C++ field [datamunge::graphics::ABLine::stroke_width]. *)
+  val set_stroke_width : [> `ABLine ] obj -> float -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::graphics::ABLine] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [ABLine] (an upcast: no check is needed). *)
+  val upcast : [> `ABLine ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `ABLine ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `ABLine ] obj -> bool
+end
+
+(** One manually specified legend row, as drawn by R's [legend()].
+
+    When a plot has any manual entries, they replace the default auto-generated
+    (one-row-per-labeled-series) legend. Each row is a color swatch followed by the label,
+    stacked from the top-right corner of the plotting area in insertion order.
+
+    {b Example:}
+
+    {@cpp[
+    auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).legend({"data"}, {dm::RGB{0, 0, 255}});
+    std::print("{} {}\n", plt.legend_entries()[0].label, plt.legend_entries()[0].color.b);  // data 255
+    ]}
+
+    {b References:}
+
+    {ul
+    {- R [legend()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/legend.html}}
+
+    C++ class [datamunge::graphics::LegendEntry].
+
+    @see "RPlot::legend()" C++ [RPlot::legend()]
+    @see "dm::legend()" C++ [dm::legend()]
+    @see "Plot::legend_entries()" C++ [Plot::legend_entries()] *)
+module LegendEntry : sig
+  (** A native [datamunge::graphics::LegendEntry]: freed when collected, or by {!close}. *)
+  type t = legend_entry
+
+  (** A new [LegendEntry] (C++ constructor).
+
+      C++: [datamunge::graphics::LegendEntry::LegendEntry()] *)
+  val create : unit -> t
+
+  (** Row text. *)
+  val label : [> `LegendEntry ] obj -> string
+
+  (** Sets the C++ field [datamunge::graphics::LegendEntry::label]. *)
+  val set_label : [> `LegendEntry ] obj -> string -> unit
+
+  (** Swatch color, including alpha (default opaque black). *)
+  val color : [> `LegendEntry ] obj -> rgb
+
+  (** Sets the C++ field [datamunge::graphics::LegendEntry::color]. *)
+  val set_color : [> `LegendEntry ] obj -> [> `RGB ] obj -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::graphics::LegendEntry] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [LegendEntry] (an upcast: no check is needed). *)
+  val upcast : [> `LegendEntry ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `LegendEntry ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `LegendEntry ] obj -> bool
+end
+
+(** Renderer-facing state shared by every 2-D plot: canvas, labels, axes, and series.
+
+    User code works with the derived RPlot (spelled [dm::Plot]), whose setters return [RPlot&];
+    this base holds the data, the read-only accessors, and the output functions to_svg(),
+    save(), and show(). The base-class setters below return [Plot&] and are what RPlot's
+    same-named setters forward to; call the RPlot forms in user code so chains keep the RPlot
+    type. A [const Plot&] is also what RLayout::add() accepts and RLayout::panel() returns.
+
+    Every output function renders from the stored state, so it throws std::runtime_error for a
+    plot with no data series (reference lines and legend rows alone are not enough) or a canvas
+    too small for its margins. Plots are copyable values with no shared state; distinct plots
+    may be used from different threads, but one plot must not be mutated while it is rendered.
+
+    {b Example:}
+
+    {@cpp[
+    const dm::graphics::Plot& base = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 4.0)).set_title("Base");
+    std::print("{} {}x{}\n", base.title_text(), base.width(), base.height());  // Base 960x640
+    ]}
+
+    C++ class [datamunge::graphics::Plot].
+
+    @see "RPlot" C++ [RPlot]
+    @see "RLayout" C++ [RLayout] *)
+module Plot : sig
+  (** A native [datamunge::graphics::Plot]: freed when collected, or by {!close}. *)
+  type t = plot
+
+  (** A new [Plot] (C++ constructor).
+
+      C++: [datamunge::graphics::Plot::Plot()] *)
+  val create : unit -> t
+
+  (** Base-class form of RPlot::size(): sets the canvas size in pixels (default 960x640).
+
+      C++: [Plot & datamunge::graphics::Plot::size(std::size_t width, std::size_t height)]
+
+      @param width Canvas width in pixels.
+      @param height Canvas height in pixels.
+      @return This plot, for chaining.
+      @see "RPlot::size()" C++ [RPlot::size()] *)
+  val size : [> `Plot ] obj -> int -> int -> plot
+
+  (** Sets the resolution PNG and PDF output is rasterized at, like R's [png(res = )] and
+      ggsave()'s [dpi =] (default 96).
+
+      The layout, text and line widths keep their size relative to the plot; only the pixel count
+      changes: a plot of width(units::inch\{8\}) saves as a 768-pixel-wide PNG at 96 dpi and a
+      2400-pixel-wide one at 300 dpi. A PNG records the resolution (its pHYs chunk) so other
+      programs show it at its physical size; a PDF keeps its page size and gains detail. SVG
+      output is vector and is unaffected.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).width(dm::units::inch{2}).dpi(300);
+      std::print("{} {}\n", plt.width(), plt.dpi());   // 192 300
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R png() [res] argument: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/png.html}
+      {- ggplot2 ggsave() [dpi] argument: https://ggplot2.tidyverse.org/reference/ggsave.html}}
+
+      C++: [Plot & datamunge::graphics::Plot::dpi(double value)]
+
+      @param value Dots per inch; finite and positive.
+      @return This plot, for chaining.
+      @raise Invalid_argument If [value] is not finite and positive. (C++ [std::invalid_argument])
+      @see "width(units::Length)" C++ [width(units::Length)]
+      @see "height(units::Length)" C++ [height(units::Length)]
+      @see "save()" C++ [save()] *)
+  val dpi : [> `Plot ] obj -> float -> plot
+
+  (** The resolution PNG and PDF output is rasterized at (default 96).
+
+      C++: [double datamunge::graphics::Plot::dpi() const]
+
+      @return Dots per inch. *)
+  val dpi_unit : [> `Plot ] obj -> float
+
+  (** Base-class form of RPlot::title(): sets the main heading; empty removes it.
+
+      C++: [Plot & datamunge::graphics::Plot::title(std::string value)]
+
+      @param value Heading text (moved into the plot).
+      @return This plot, for chaining.
+      @see "RPlot::set_title()" C++ [RPlot::set_title()] *)
+  val title : [> `Plot ] obj -> string -> plot
+
+  (** Sets an optional subtitle displayed beneath the title; owns the supplied text.
+
+      C++: [Plot & datamunge::graphics::Plot::subtitle(std::string value)]
+
+      @param value Subtitle text; empty removes it.
+      @return This plot, for chaining.
+      @see "RPlot::set_subtitle()" C++ [RPlot::set_subtitle()] *)
+  val subtitle : [> `Plot ] obj -> string -> plot
+
+  (** Base-class form of RPlot::x_label(): sets the horizontal-axis label.
+
+      C++: [Plot & datamunge::graphics::Plot::x_label(std::string value)]
+
+      @param value Label text (moved into the plot).
+      @return This plot, for chaining.
+      @see "RPlot::set_xlab()" C++ [RPlot::set_xlab()] *)
+  val x_label : [> `Plot ] obj -> string -> plot
+
+  (** Base-class form of RPlot::y_label(): sets the vertical-axis label.
+
+      C++: [Plot & datamunge::graphics::Plot::y_label(std::string value)]
+
+      @param value Label text (moved into the plot).
+      @return This plot, for chaining.
+      @see "RPlot::set_ylab()" C++ [RPlot::set_ylab()] *)
+  val y_label : [> `Plot ] obj -> string -> plot
+
+  (** Base-class form of RPlot::background(): sets the canvas fill color.
+
+      C++: [Plot & datamunge::graphics::Plot::background(RGBA color)]
+
+      @param color Fill for the whole canvas (default white).
+      @return This plot, for chaining.
+      @see "RPlot::background()" C++ [RPlot::background()] *)
+  val background : [> `Plot ] obj -> [> `RGB ] obj -> plot
+
+  (** Base-class form of RPlot::axis_color(): sets the axis-line and text color.
+
+      C++: [Plot & datamunge::graphics::Plot::axis_color(RGBA color)]
+
+      @param color Color for axis lines, ticks, axis labels, title, and subtitle.
+      @return This plot, for chaining.
+      @see "RPlot::axis_color()" C++ [RPlot::axis_color()] *)
+  val axis_color : [> `Plot ] obj -> [> `RGB ] obj -> plot
+
+  (** Base-class form of RPlot::grid_color(): sets the grid-line color.
+
+      C++: [Plot & datamunge::graphics::Plot::grid_color(RGBA color)]
+
+      @param color Grid-line color (default light gray [{229, 231, 235}]).
+      @return This plot, for chaining.
+      @see "RPlot::grid_color()" C++ [RPlot::grid_color()] *)
+  val grid_color : [> `Plot ] obj -> [> `RGB ] obj -> plot
+
+  (** Base-class form of RPlot::show_grid(): turns the background grid on or off.
+
+      C++: [Plot & datamunge::graphics::Plot::show_grid(bool enabled = true)]
+
+      @param enabled True (the default) draws the grid. (optional; C++ default [true])
+      @return This plot, for chaining.
+      @see "RPlot::show_grid()" C++ [RPlot::show_grid()] *)
+  val show_grid : ?enabled:bool -> [> `Plot ] obj -> plot
+
+  (** Base-class form of RPlot::x_limits(): fixes the visible x range.
+
+      C++: [Plot & datamunge::graphics::Plot::x_limits(double min_x, double max_x)]
+
+      @param min_x Left edge of the plotting area, in data units.
+      @param max_x Right edge; must be greater than [min_x].
+      @return This plot, for chaining.
+      @raise Invalid_argument Unless [max_x > min_x] (NaN fails); the plot is unchanged. (C++
+        [std::invalid_argument])
+      @see "RPlot::x_limits()" C++ [RPlot::x_limits()] *)
+  val x_limits : [> `Plot ] obj -> float -> float -> plot
+
+  (** Base-class form of RPlot::y_limits(): fixes the visible y range.
+
+      C++: [Plot & datamunge::graphics::Plot::y_limits(double min_y, double max_y)]
+
+      @param min_y Bottom edge of the plotting area, in data units.
+      @param max_y Top edge; must be greater than [min_y].
+      @return This plot, for chaining.
+      @raise Invalid_argument Unless [max_y > min_y] (NaN fails); the plot is unchanged. (C++
+        [std::invalid_argument])
+      @see "RPlot::y_limits()" C++ [RPlot::y_limits()] *)
+  val y_limits : [> `Plot ] obj -> float -> float -> plot
+
+  (** Base-class form of RPlot::aspect(): fixes the ratio of the length of one y unit to one x
+      unit.
+
+      C++: [Plot & datamunge::graphics::Plot::aspect(double ratio)]
+
+      @param ratio Positive ratio, or zero to fill the plotting area (the default).
+      @return This plot, for chaining.
+      @raise Invalid_argument If [ratio] is negative or not finite; the plot is unchanged. (C++
+        [std::invalid_argument])
+      @see "RPlot::aspect()" C++ [RPlot::aspect()] *)
+  val aspect : [> `Plot ] obj -> float -> plot
+
+  (** Returns the ratio set by aspect(), or zero when the axes are scaled independently.
+
+      C++: [double datamunge::graphics::Plot::aspect_ratio() const]
+
+      @return The stored ratio. *)
+  val aspect_ratio : [> `Plot ] obj -> float
+
+  (** Base-class form of RPlot::hide_axes(): hides or restores axes, ticks, grid, and axis labels.
+
+      C++: [Plot & datamunge::graphics::Plot::hide_axes(bool enabled = true)]
+
+      @param enabled True (the default) hides them. (optional; C++ default [true])
+      @return This plot, for chaining.
+      @see "RPlot::hide_axes()" C++ [RPlot::hide_axes()] *)
+  val hide_axes : ?enabled:bool -> [> `Plot ] obj -> plot
+
+  (** Base-class form of RPlot::x_tick_labels(): labels the x axis at 0, 1, 2, ...
+
+      C++: [Plot & datamunge::graphics::Plot::x_tick_labels(std::vector<std::string> labels)]
+
+      @param labels Tick texts; empty restores the numeric ticks.
+      @return This plot, for chaining.
+      @see "RPlot::x_tick_labels()" C++ [RPlot::x_tick_labels()] *)
+  val x_tick_labels : [> `Plot ] obj -> string list -> plot
+
+  (** Replaces the numeric x ticks with [labels] drawn at data positions [positions].
+
+      C++:
+      [Plot & datamunge::graphics::Plot::x_ticks(std::vector<double> positions, std::vector<std::string> labels)]
+
+      @param positions x data coordinates of the ticks.
+      @param labels Tick texts, one per position.
+      @return This plot, for chaining.
+      @raise Invalid_argument If the two vectors differ in length. (C++ [std::invalid_argument])
+      @see "RPlot::x_ticks()" C++ [RPlot::x_ticks()] *)
+  val x_ticks : [> `Plot ] obj -> float array -> string list -> plot
+
+  (** Replaces the numeric y ticks with [labels] drawn at y = 0, 1, 2, ...
+
+      C++: [Plot & datamunge::graphics::Plot::y_tick_labels(std::vector<std::string> labels)]
+
+      @param labels Tick texts; empty restores the numeric ticks.
+      @return This plot, for chaining.
+      @see "RPlot::y_tick_labels()" C++ [RPlot::y_tick_labels()] *)
+  val y_tick_labels : [> `Plot ] obj -> string list -> plot
+
+  (** Replaces the numeric y ticks with [labels] drawn at data positions [positions].
+
+      C++:
+      [Plot & datamunge::graphics::Plot::y_ticks(std::vector<double> positions, std::vector<std::string> labels)]
+
+      @param positions y data coordinates of the ticks.
+      @param labels Tick texts, one per position.
+      @return This plot, for chaining.
+      @raise Invalid_argument If the two vectors differ in length. (C++ [std::invalid_argument])
+      @see "RPlot::y_ticks()" C++ [RPlot::y_ticks()] *)
+  val y_ticks : [> `Plot ] obj -> float array -> string list -> plot
+
+  (** Overrides the automatic outer margins (in pixels) around the plotting area, e.g. for small
+      multi-panel tiles. The defaults leave room for a title, axis labels, and ticks; tight
+      margins suit panels whose title and axis labels are empty.
+
+      C++:
+      [Plot & datamunge::graphics::Plot::margins(double left, double right, double top, double bottom)]
+
+      @param left Left margin in pixels (default 90).
+      @param right Right margin in pixels (default 24).
+      @param top Top margin in pixels (default 72, plus 24 when a subtitle is set).
+      @param bottom Bottom margin in pixels (default 84).
+      @return This plot, for chaining.
+      @raise Invalid_argument If any margin is negative or non-finite. (C++
+        [std::invalid_argument])
+      @see "RPlot::margins()" C++ [RPlot::margins()] *)
+  val margins : [> `Plot ] obj -> float -> float -> float -> float -> plot
+
+  (** Sets the tick-label font size in pixels (default 12); the raster viewer draws ticks at
+      half-size glyphs when this is below 12.
+
+      C++: [Plot & datamunge::graphics::Plot::tick_font_size(double pixels)]
+
+      @param pixels Font size in pixels.
+      @return This plot, for chaining.
+      @raise Invalid_argument If [pixels] is not positive and finite. (C++
+        [std::invalid_argument])
+      @see "RPlot::tick_font_size()" C++ [RPlot::tick_font_size()] *)
+  val tick_font_size : [> `Plot ] obj -> float -> plot
+
+  (** Places numeric ticks at round values (steps of 1, 2 or 5 times a power of ten, like R's
+      [pretty()]) instead of six evenly spaced ticks across the range (default on).
+
+      C++: [Plot & datamunge::graphics::Plot::pretty_ticks(bool enabled = true)]
+
+      @param enabled True turns round ticks on; false restores six even ticks. (optional; C++
+        default [true])
+      @return This plot, for chaining.
+      @see "RPlot::pretty_ticks()" C++ [RPlot::pretty_ticks()] *)
+  val pretty_ticks : ?enabled:bool -> [> `Plot ] obj -> plot
+
+  (** Returns the canvas width in pixels (default 960).
+
+      C++: [std::size_t datamunge::graphics::Plot::width() const]
+
+      @return Width set by size(). *)
+  val width : [> `Plot ] obj -> int
+
+  (** Returns the canvas height in pixels (default 640).
+
+      C++: [std::size_t datamunge::graphics::Plot::height() const]
+
+      @return Height set by size(). *)
+  val height : [> `Plot ] obj -> int
+
+  (** Borrows the main heading ("datamunge plot" until set) for the lifetime of this plot.
+
+      C++: [const std::string & datamunge::graphics::Plot::title_text() const]
+
+      @return The current title; empty when the heading was cleared. *)
+  val title_text : [> `Plot ] obj -> string
+
+  (** Borrows the subtitle for the lifetime of this plot.
+
+      C++: [const std::string & datamunge::graphics::Plot::subtitle_text() const]
+
+      @return The current subtitle; empty (the default) when none is drawn. *)
+  val subtitle_text : [> `Plot ] obj -> string
+
+  (** Borrows the horizontal-axis label ("x" until set) for the lifetime of this plot.
+
+      C++: [const std::string & datamunge::graphics::Plot::x_label_text() const]
+
+      @return The current x-axis label. *)
+  val x_label_text : [> `Plot ] obj -> string
+
+  (** Borrows the vertical-axis label ("y" until set) for the lifetime of this plot.
+
+      C++: [const std::string & datamunge::graphics::Plot::y_label_text() const]
+
+      @return The current y-axis label. *)
+  val y_label_text : [> `Plot ] obj -> string
+
+  (** Borrows the drawn layers (points, lines, bars, ...) in the order they were added.
+
+      C++: [const std::vector<DataSeries> & datamunge::graphics::Plot::series() const]
+
+      @return The series list; references are invalidated by adding another layer. *)
+  val series : [> `Plot ] obj -> data_series list
+
+  (** Returns the canvas fill color set by background().
+
+      C++: [RGBA datamunge::graphics::Plot::background_color() const]
+
+      @return The background color (default white [{255, 255, 255}]). *)
+  val background_color : [> `Plot ] obj -> rgb
+
+  (** Returns the axis and text color set by axis_color().
+
+      C++: [RGBA datamunge::graphics::Plot::axes_color() const]
+
+      @return The axis color (default gray [{55, 65, 81}]). *)
+  val axes_color : [> `Plot ] obj -> rgb
+
+  (** Returns the grid-line color set by grid_color().
+
+      C++: [RGBA datamunge::graphics::Plot::major_grid_color() const]
+
+      @return The grid color (default light gray [{229, 231, 235}]). *)
+  val major_grid_color : [> `Plot ] obj -> rgb
+
+  (** Reports whether the background grid is drawn (see show_grid()).
+
+      C++: [bool datamunge::graphics::Plot::grid_visible() const]
+
+      @return True (the default) when the grid is drawn. *)
+  val grid_visible : [> `Plot ] obj -> bool
+
+  (** Reports whether x_limits() fixed the x range.
+
+      C++: [bool datamunge::graphics::Plot::has_x_limits() const]
+
+      @return False (the default) while the x range is fitted to the data. *)
+  val has_x_limits : [> `Plot ] obj -> bool
+
+  (** Reports whether y_limits() fixed the y range.
+
+      C++: [bool datamunge::graphics::Plot::has_y_limits() const]
+
+      @return False (the default) while the y range is fitted to the data. *)
+  val has_y_limits : [> `Plot ] obj -> bool
+
+  (** Returns the fixed left x limit; meaningful only when has_x_limits() is true.
+
+      C++: [double datamunge::graphics::Plot::x_min() const]
+
+      @return The stored lower x limit (0 until x_limits() is called). *)
+  val x_min : [> `Plot ] obj -> float
+
+  (** Returns the fixed right x limit; meaningful only when has_x_limits() is true.
+
+      C++: [double datamunge::graphics::Plot::x_max() const]
+
+      @return The stored upper x limit (1 until x_limits() is called). *)
+  val x_max : [> `Plot ] obj -> float
+
+  (** Returns the fixed bottom y limit; meaningful only when has_y_limits() is true.
+
+      C++: [double datamunge::graphics::Plot::y_min() const]
+
+      @return The stored lower y limit (0 until y_limits() is called). *)
+  val y_min : [> `Plot ] obj -> float
+
+  (** Returns the fixed top y limit; meaningful only when has_y_limits() is true.
+
+      C++: [double datamunge::graphics::Plot::y_max() const]
+
+      @return The stored upper y limit (1 until y_limits() is called). *)
+  val y_max : [> `Plot ] obj -> float
+
+  (** Reports whether hide_axes() suppressed axes, ticks, grid, and axis labels.
+
+      C++: [bool datamunge::graphics::Plot::axes_hidden() const]
+
+      @return False (the default) when axes are drawn. *)
+  val axes_hidden : [> `Plot ] obj -> bool
+
+  (** Borrows the custom x tick texts; empty means numeric ticks.
+
+      C++: [const std::vector<std::string> & datamunge::graphics::Plot::x_tick_label_list() const]
+
+      @return Labels set by x_tick_labels() or x_ticks(). *)
+  val x_tick_label_list : [> `Plot ] obj -> string list
+
+  (** Data positions of x_tick_label_list(); empty means 0, 1, 2, ...
+
+      C++: [const std::vector<double> & datamunge::graphics::Plot::x_tick_position_list() const]
+
+      @return Positions set by x_ticks(); cleared by x_tick_labels(). *)
+  val x_tick_position_list : [> `Plot ] obj -> float array
+
+  (** Borrows the custom y tick texts; empty means numeric ticks.
+
+      C++: [const std::vector<std::string> & datamunge::graphics::Plot::y_tick_label_list() const]
+
+      @return Labels set by y_tick_labels() or y_ticks(). *)
+  val y_tick_label_list : [> `Plot ] obj -> string list
+
+  (** Data positions of y_tick_label_list(); empty means 0, 1, 2, ...
+
+      C++: [const std::vector<double> & datamunge::graphics::Plot::y_tick_position_list() const]
+
+      @return Positions set by y_ticks(); cleared by y_tick_labels(). *)
+  val y_tick_position_list : [> `Plot ] obj -> float array
+
+  (** Borrows the reference lines added by abline(), abline_h(), abline_v(), and qqline().
+
+      C++: [const std::vector<ABLine> & datamunge::graphics::Plot::reference_lines() const]
+
+      @return Lines in insertion order; references are invalidated by adding another line. *)
+  val reference_lines : [> `Plot ] obj -> ab_line list
+
+  (** Borrows the manual legend rows added by legend(); empty means an automatic legend.
+
+      C++: [const std::vector<LegendEntry> & datamunge::graphics::Plot::legend_entries() const]
+
+      @return Manual entries in insertion order. *)
+  val legend_entries : [> `Plot ] obj -> legend_entry list
+
+  (** True once margins() has been called; the renderer then uses the explicit margins.
+
+      C++: [bool datamunge::graphics::Plot::has_custom_margins() const]
+
+      @return False (the default) while the automatic margins apply. *)
+  val has_custom_margins : [> `Plot ] obj -> bool
+
+  (** Returns the left margin in pixels; used only when has_custom_margins() is true.
+
+      C++: [double datamunge::graphics::Plot::margin_left() const]
+
+      @return The stored left margin (default 90). *)
+  val margin_left : [> `Plot ] obj -> float
+
+  (** Returns the right margin in pixels; used only when has_custom_margins() is true.
+
+      C++: [double datamunge::graphics::Plot::margin_right() const]
+
+      @return The stored right margin (default 24). *)
+  val margin_right : [> `Plot ] obj -> float
+
+  (** Returns the top margin in pixels; used only when has_custom_margins() is true.
+
+      C++: [double datamunge::graphics::Plot::margin_top() const]
+
+      @return The stored top margin (default 72). *)
+  val margin_top : [> `Plot ] obj -> float
+
+  (** Returns the bottom margin in pixels; used only when has_custom_margins() is true.
+
+      C++: [double datamunge::graphics::Plot::margin_bottom() const]
+
+      @return The stored bottom margin (default 84). *)
+  val margin_bottom : [> `Plot ] obj -> float
+
+  (** Returns the tick-label font size set by tick_font_size().
+
+      C++: [double datamunge::graphics::Plot::tick_font_px() const]
+
+      @return Font size in pixels (default 12). *)
+  val tick_font_px : [> `Plot ] obj -> float
+
+  (** Reports whether pretty_ticks() is on.
+
+      C++: [bool datamunge::graphics::Plot::pretty_ticks_enabled() const]
+
+      @return False (the default) for six evenly spaced numeric ticks. *)
+  val pretty_ticks_enabled : [> `Plot ] obj -> bool
+
+  (** Renders the plot as a standalone SVG document and returns it as a string.
+
+      The document starts with an XML declaration and draws text as embedded Computer Modern glyph
+      outlines, so it displays identically in any SVG viewer, with or without web fonts. The plot
+      is not modified, and no file or display is used.
+
+      {b Example:}
+
+      {@cpp[
+      const auto svg = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)).set_title("Tiny").to_svg();
+      std::print("{}\n", svg.starts_with("<?xml"));  // true
+      std::print("{}\n", svg.contains("Tiny"));      // true
+      ]}
+
+      C++: [std::string datamunge::graphics::Plot::to_svg() const]
+
+      @return The complete SVG text.
+      @raise Failure If the plot has no data series, or the canvas is smaller than its margins.
+        (C++ [std::runtime_error])
+      @see "save()" C++ [save()]
+      @see "show()" C++ [show()] *)
+  val to_svg : [> `Plot ] obj -> string
+
+  (** Writes the plot to [path], choosing the format from the file extension (R's
+      [svg()]/[png()]/[pdf()] devices followed by [dev.off()], in one call).
+
+      [.svg] or no extension writes the same text as to_svg(); [.png] writes the raster image the
+      X11 viewer displays; [.pdf] wraps that raster in a single-page PDF. The extension is
+      case-sensitive. An existing file is overwritten. Needs no display.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0)).set_title("Squares");
+      plt.save("squares.svg");  // vector
+      plt.save("squares.png");  // raster
+      plt.save("squares.pdf");  // raster in a one-page PDF
+      ]}
+
+      C++: [void datamunge::graphics::Plot::save(const std::string & path) const]
+
+      @param path Destination file; relative paths resolve against the working directory.
+      @raise Invalid_argument For any other extension (e.g. [.jpg]). (C++ [std::invalid_argument])
+      @raise Failure If the file cannot be opened for writing, the plot has no data series, or the
+        canvas is smaller than its margins. (C++ [std::runtime_error])
+      @see "save_svg()" C++ [save_svg()]
+      @see "to_svg()" C++ [to_svg()]
+      @see "show()" C++ [show()] *)
+  val save : [> `Plot ] obj -> string -> unit
+
+  (** Writes to_svg() to [path] regardless of its extension.
+
+      {b Example:}
+
+      {@cpp[
+      dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).save_svg("diagonal.txt");  // SVG text
+      ]}
+
+      C++: [void datamunge::graphics::Plot::save_svg(const std::string & path) const]
+
+      @param path Destination file; an existing file is overwritten.
+      @raise Failure If the file cannot be opened for writing, or rendering fails as described for
+        to_svg(). (C++ [std::runtime_error])
+      @see "save()" C++ [save()] *)
+  val save_svg : [> `Plot ] obj -> string -> unit
+
+  (** Renders the plot as PNG image bytes (the same raster save() writes for [.png]).
+
+      {b Example:}
+
+      {@cpp[
+      const auto png = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)).to_png();
+      std::print("{}\n", png[1] == 'P');  // true: PNG signature
+      ]}
+
+      C++: [std::vector<std::uint8_t> datamunge::graphics::Plot::to_png() const]
+
+      @return The complete PNG file contents.
+      @raise Failure If rendering fails as described for to_svg(). (C++ [std::runtime_error])
+      @see "save_png()" C++ [save_png()]
+      @see "to_pdf()" C++ [to_pdf()]
+      @see "to_svg()" C++ [to_svg()] *)
+  val to_png : [> `Plot ] obj -> bytes
+
+  (** Renders the plot as a one-page PDF holding the raster image.
+
+      C++: [std::vector<std::uint8_t> datamunge::graphics::Plot::to_pdf() const]
+
+      @return The complete PDF file contents.
+      @raise Failure If rendering fails as described for to_svg(). (C++ [std::runtime_error])
+      @see "save_pdf()" C++ [save_pdf()]
+      @see "to_png()" C++ [to_png()] *)
+  val to_pdf : [> `Plot ] obj -> bytes
+
+  (** Writes to_png() to [path] regardless of its extension.
+
+      C++: [void datamunge::graphics::Plot::save_png(const std::string & path) const]
+
+      @param path Destination file; an existing file is overwritten.
+      @raise Failure If the file cannot be written or rendering fails. (C++ [std::runtime_error])
+      @see "save()" C++ [save()]
+      @see "to_png()" C++ [to_png()] *)
+  val save_png : [> `Plot ] obj -> string -> unit
+
+  (** Writes to_pdf() to [path] regardless of its extension.
+
+      C++: [void datamunge::graphics::Plot::save_pdf(const std::string & path) const]
+
+      @param path Destination file; an existing file is overwritten.
+      @raise Failure If the file cannot be written or rendering fails. (C++ [std::runtime_error])
+      @see "save()" C++ [save()]
+      @see "to_pdf()" C++ [to_pdf()] *)
+  val save_pdf : [> `Plot ] obj -> string -> unit
+
+  (** Same as show(); kept as an alias for older code.
+
+      C++: [void datamunge::graphics::Plot::view(const std::string & title_hint = "") const]
+
+      @param title_hint Window title; empty uses the plot's title. (optional; C++ default [""])
+      @raise Failure As for show(). (C++ [std::runtime_error])
+      @see "show()" C++ [show()] *)
+  val view : ?title_hint:string -> [> `Plot ] obj -> unit
+
+  (** Opens the plot in an interactive X11 window and blocks until it is closed (like printing a
+      plot in an interactive R session).
+
+      The window has toolbar and keyboard zoom/pan (it re-renders from data bounds) and closes on
+      q or Escape; the function returns only then. The window title is [title_hint], or the plot's
+      title (title_text()) when the hint is empty. Requires a build with X11 support and a
+      reachable [DISPLAY]; use save() in headless code such as tests and CI.
+
+      {b Example:}
+
+      {@cpp[
+      const auto x = dm::runif(0, 1, 1000);
+      const auto y = dm::sin(20 / (x + 0.25)) + dm::rnorm(0, 0.2, 1000);
+      dm::Plot(x, y).set_title("Doppler").set_col("blue").show("Doppler signal");
+      ]}
+
+      C++: [void datamunge::graphics::Plot::show(const std::string & title_hint = "") const]
+
+      @param title_hint Window title; empty (the default) uses the plot's title. (optional; C++
+        default [""])
+      @raise Failure If X11 support was not compiled in, the display cannot be opened, its visual
+        is unsupported, or the plot has no data series. (C++ [std::runtime_error])
+      @see "save()" C++ [save()]
+      @see "to_svg()" C++ [to_svg()] *)
+  val show : ?title_hint:string -> [> `Plot ] obj -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::graphics::Plot] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [Plot] (an upcast: no check is needed). *)
+  val upcast : [> `Plot ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `Plot ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `Plot ] obj -> bool
+end
+
+(** A single R-base-graphics-style plot, spelled [dm::Plot] in user code.
+
+    Covers R's high-level plotting calls ([plot()], [hist()], [barplot()], [boxplot()], [pie()],
+    [curve()], [qqnorm()], ...) as constructors and static factories, plus the "add to the
+    current plot" verbs R exposes as separate functions ([points()], [lines()], [abline()],
+    [legend()], [text()], ...) as chainable member functions. A plot is an ordinary value: it
+    owns copies of its data, copies cheaply enough to pass around, and draws nothing until it is
+    rendered with to_svg(), save(), or show().
+
+    Two composition styles mix freely. Setters such as set_title() and verbs such as points()
+    mutate the plot and return [RPlot&] for chaining; the pipe [plot | dm::points(...)] (see
+    compose.hpp) appends a reusable layer to a copy. A fresh plot has the title "datamunge
+    plot", axis labels "x" and "y", a 960x640 canvas, and a light grid.
+
+    {b Example:}
+
+    {@cpp[
+    const auto x = dm::seql(-2.0, 2.0, 9);
+    auto plt = dm::Plot(x, x * x)
+                   .set_title("Parabola")
+                   .set_xlab("x")
+                   .set_ylab("x squared");
+    plt.lines(x, x * x, dm::RGB{220, 38, 38}).abline_h(0.0);
+    plt.save("parabola.svg");
+    ]}
+
+    C++ class [datamunge::graphics::RPlot].
+
+    Derives from {!Plot}: it passes wherever those are expected, and [(x :> plot)] or
+    [Plot.upcast x] upcasts it explicitly. Inherited functions are repeated here.
+
+    @see "dm::points()" C++ [dm::points()]
+    @see "dm::legend()" C++ [dm::legend()]
+    @see "dm::Histogram" C++ [dm::Histogram]
+    @see "dm::Splom" C++ [dm::Splom]
+    @see "RLayout" C++ [RLayout] *)
+module RPlot : sig
+  (** A native [datamunge::graphics::RPlot]: freed when collected, or by {!close}. *)
+  type t = r_plot
+
+  (** Constructs an empty plot with default labels and styling, ready for layers.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot();
+      std::print("{} | {} | {}\n", plt.title_text(), plt.x_label_text(), plt.y_label_text());
+      // datamunge plot | x | y
+      ]}
+
+      C++: [datamunge::graphics::RPlot::RPlot()] *)
+  val create : unit -> t
+
+  (** Constructs a scatter plot of [y] against [x], like R's [plot(x, y)].
+
+      Equivalent to [RPlot::plot(x, y)]: one unlabeled scatter series drawn in blue
+      [{37, 99, 235}] with 4-pixel markers; axis ranges fit the data. The coordinates are copied
+      (or moved from rvalues); [dm::Vector<double>] converts implicitly. Restyle the points
+      afterwards with set_col().
+
+      {b Example:}
+
+      {@cpp[
+      const auto iris = dm::datasets::iris();
+      auto plt = dm::Plot(iris.get_column("Petal.Length").values(),
+                          iris.get_column("Petal.Width").values())
+                     .set_col("blue");
+      plt.save("petals.svg");
+      ]}
+
+      C++: [datamunge::graphics::RPlot::RPlot(std::vector<double> x, std::vector<double> y)]
+
+      @param x Horizontal coordinates, one per point.
+      @param y Vertical coordinates, paired with [x] by position.
+      @raise Invalid_argument If the coordinates are empty or have different lengths. (C++
+        [std::invalid_argument])
+      @see "points()" C++ [points()]
+      @see "set_col()" C++ [set_col()]
+      @see "plot()" C++ [plot()] *)
+  val create_float_array_float_array : float array -> float array -> t
+
+  (** Returns a fresh empty plot; same as the default constructor [dm::Plot()].
+
+      Kept for language bindings, where a named factory reads better than a constructor.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot::create();
+      std::print("{}\n", plt.series().size());  // 0
+      ]}
+
+      C++: [RPlot datamunge::graphics::RPlot::create()]
+
+      @return An empty plot with default labels and styling.
+      @see "RPlot()" C++ [RPlot()] *)
+  val create_ : unit -> r_plot
+
+  (** Sets the canvas size in pixels (default 960 by 640), like the [width]/[height] of R's
+      [png()] or [svg()] device.
+
+      Not validated here: rendering throws std::runtime_error when the canvas leaves no room
+      inside the margins (by default the canvas must exceed 114 by 156 pixels).
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).size(400, 300);
+      std::print("{}x{}\n", plt.width(), plt.height());  // 400x300
+      ]}
+
+      C++: [RPlot & datamunge::graphics::RPlot::size(std::size_t width, std::size_t height)]
+
+      @param width Canvas width in pixels.
+      @param height Canvas height in pixels.
+      @return This plot, for chaining.
+      @see "margins()" C++ [margins()] *)
+  val size : [> `RPlot ] obj -> int -> int -> r_plot
+
+  (** Sets the resolution PNG and PDF output is rasterized at, like R's [png(res = )] and
+      ggsave()'s [dpi =] (default 96).
+
+      The layout, text and line widths keep their size relative to the plot; only the pixel count
+      changes: a plot of width(units::inch\{8\}) saves as a 768-pixel-wide PNG at 96 dpi and a
+      2400-pixel-wide one at 300 dpi. A PNG records the resolution (its pHYs chunk) so other
+      programs show it at its physical size; a PDF keeps its page size and gains detail. SVG
+      output is vector and is unaffected.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).width(dm::units::inch{2}).dpi(300);
+      std::print("{} {}\n", plt.width(), plt.dpi());   // 192 300
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R png() [res] argument: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/png.html}
+      {- ggplot2 ggsave() [dpi] argument: https://ggplot2.tidyverse.org/reference/ggsave.html}}
+
+      C++: [RPlot & datamunge::graphics::RPlot::dpi(double value)]
+
+      @param value Dots per inch; finite and positive.
+      @return This plot, for chaining.
+      @raise Invalid_argument If [value] is not finite and positive. (C++ [std::invalid_argument])
+      @see "width(units::Length)" C++ [width(units::Length)]
+      @see "height(units::Length)" C++ [height(units::Length)]
+      @see "save()" C++ [save()] *)
+  val dpi : [> `RPlot ] obj -> float -> r_plot
+
+  (** Sets the main heading, like R's [main =]; an empty string removes it.
+
+      C++: [RPlot & datamunge::graphics::RPlot::title(std::string value)]
+
+      @param value Heading text (copied).
+      @return This plot, for chaining.
+      @see "set_title()" C++ [set_title()] *)
+  val title : [> `RPlot ] obj -> string -> r_plot
+
+  (** Sets the subtitle and returns this plot for chaining RPlot verbs; same as set_subtitle().
+
+      C++: [RPlot & datamunge::graphics::RPlot::subtitle(std::string value)]
+
+      @param value Subtitle text drawn under the title; empty removes it.
+      @return This plot, for chaining.
+      @see "set_subtitle()" C++ [set_subtitle()] *)
+  val subtitle : [> `RPlot ] obj -> string -> r_plot
+
+  (** Sets the horizontal-axis label; same as xlab() and set_xlab().
+
+      C++: [RPlot & datamunge::graphics::RPlot::x_label(std::string value)]
+
+      @param value Label text (copied).
+      @return This plot, for chaining.
+      @see "set_xlab()" C++ [set_xlab()] *)
+  val x_label : [> `RPlot ] obj -> string -> r_plot
+
+  (** Sets the vertical-axis label; same as ylab() and set_ylab().
+
+      C++: [RPlot & datamunge::graphics::RPlot::y_label(std::string value)]
+
+      @param value Label text (copied).
+      @return This plot, for chaining.
+      @see "set_ylab()" C++ [set_ylab()] *)
+  val y_label : [> `RPlot ] obj -> string -> r_plot
+
+  (** R-style alias for x_label(), like R's [xlab =].
+
+      C++: [RPlot & datamunge::graphics::RPlot::xlab(std::string value)]
+
+      @param value Label text (copied).
+      @return This plot, for chaining.
+      @see "set_xlab()" C++ [set_xlab()] *)
+  val xlab : [> `RPlot ] obj -> string -> r_plot
+
+  (** R-style alias for y_label(), like R's [ylab =].
+
+      C++: [RPlot & datamunge::graphics::RPlot::ylab(std::string value)]
+
+      @param value Label text (copied).
+      @return This plot, for chaining.
+      @see "set_ylab()" C++ [set_ylab()] *)
+  val ylab : [> `RPlot ] obj -> string -> r_plot
+
+  (** Sets the main heading drawn above the plotting area (R's [main =]).
+
+      The plot owns a copy of the text. An empty string clears the heading; a fresh plot shows
+      "datamunge plot" until this is called. Same as title().
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(2.0, 4.0, 8.0))
+                     .set_title("Growth")
+                     .set_subtitle("Doubling every step")
+                     .set_xlab("Step")
+                     .set_ylab("Count");
+      std::print("{} / {}\n", plt.title_text(), plt.subtitle_text());
+      // Growth / Doubling every step
+      ]}
+
+      C++: [RPlot & datamunge::graphics::RPlot::set_title(std::string value)]
+
+      @param value Heading text.
+      @return This plot, for chaining.
+      @see "set_subtitle()" C++ [set_subtitle()]
+      @see "set_xlab()" C++ [set_xlab()]
+      @see "set_ylab()" C++ [set_ylab()]
+      @see "dm::title()" C++ [dm::title()] *)
+  val set_title : [> `RPlot ] obj -> string -> r_plot
+
+  (** Sets the smaller second heading drawn beneath the title (unlike R's [sub =], which sits
+      below the x axis).
+
+      The plot owns a copy of the text. Empty (the default) draws no subtitle and reserves no
+      extra top margin. Same as subtitle().
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot().set_title("Iris Dataset").set_subtitle("Sepal Width vs Length");
+      plt.set_subtitle("");  // remove it again
+      ]}
+
+      C++: [RPlot & datamunge::graphics::RPlot::set_subtitle(std::string value)]
+
+      @param value Subtitle text.
+      @return This plot, for chaining.
+      @see "set_title()" C++ [set_title()]
+      @see "dm::subtitle()" C++ [dm::subtitle()] *)
+  val set_subtitle : [> `RPlot ] obj -> string -> r_plot
+
+  (** Sets the horizontal-axis label (R's [xlab =]).
+
+      The plot owns a copy of the text; the default is "x" and an empty string hides the label.
+      Same as xlab() and x_label().
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(3.0, 4.0)).set_xlab("Sepal Width");
+      std::print("{}\n", plt.x_label_text());  // Sepal Width
+      ]}
+
+      C++: [RPlot & datamunge::graphics::RPlot::set_xlab(std::string value)]
+
+      @param value Axis label text.
+      @return This plot, for chaining.
+      @see "set_ylab()" C++ [set_ylab()]
+      @see "dm::xlab()" C++ [dm::xlab()] *)
+  val set_xlab : [> `RPlot ] obj -> string -> r_plot
+
+  (** Sets the vertical-axis label (R's [ylab =]).
+
+      The plot owns a copy of the text; the default is "y" and an empty string hides the label.
+      Same as ylab() and y_label().
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(3.0, 4.0)).set_ylab("Sepal Length");
+      std::print("{}\n", plt.y_label_text());  // Sepal Length
+      ]}
+
+      C++: [RPlot & datamunge::graphics::RPlot::set_ylab(std::string value)]
+
+      @param value Axis label text.
+      @return This plot, for chaining.
+      @see "set_xlab()" C++ [set_xlab()]
+      @see "dm::ylab()" C++ [dm::ylab()] *)
+  val set_ylab : [> `RPlot ] obj -> string -> r_plot
+
+  (** Recolors every data series already on the plot (R's [col =] applied after the fact).
+
+      Every existing series (points, lines, bars, ...) takes [color], and per-point palettes from
+      dm::points(...).set_col() or points_colored() are cleared, so the whole plot becomes one
+      color. Only layers present now are affected: points added later keep their own colors.
+      Reference lines (abline) and manual legend entries keep their explicit colors.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(3.0, 1.0, 2.0))
+                     .set_col(dm::RGB{220, 100, 255});
+      std::print("{}\n", plt.series()[0].color.r);  // 220
+      ]}
+
+      C++: [RPlot & datamunge::graphics::RPlot::set_col(RGBA color)]
+
+      @param color New color, including its alpha.
+      @return This plot, for chaining.
+      @see "set_col(std::string)" C++ [set_col(std::string)]
+      @see "dm::points()" C++ [dm::points()] *)
+  val set_col : [> `RPlot ] obj -> [> `RGB ] obj -> r_plot
+
+  (** Same as set_col(RGB) but takes a color name or hex string, like R's [col = "blue"].
+
+      Matching is case-insensitive. Names are black, white, red, green, blue, yellow, cyan,
+      magenta, gray/grey, and transparent (a much smaller set than R's [colors()]). Green is
+      RGB(0,128,0) as in CSS, and transparent is black with zero alpha. Hex strings are [#RRGGBB]
+      or [#RRGGBBAA], where AA is an alpha byte ([80] is about 0.5).
+
+      {b Example:}
+
+      {@cpp[
+      const auto x = dm::runif(0, 1, 100);
+      auto plt = dm::Plot(x, dm::rnorm(0, 1, 100)).set_col("blue");
+      plt.set_col("#FF000080");  // half-transparent red
+      const auto& col = plt.series()[0].color;
+      std::print("{} {:.2f}\n", col.r, col.alpha);  // 255 0.50
+      ]}
+
+      C++: [RPlot & datamunge::graphics::RPlot::set_col(std::string color)]
+
+      @param color Color name or hex string.
+      @return This plot, for chaining.
+      @raise Invalid_argument For unknown names or malformed hex; the plot is unchanged. (C++
+        [std::invalid_argument])
+      @see "set_col(RGB)" C++ [set_col(RGB)] *)
+  val set_col_string : [> `RPlot ] obj -> string -> r_plot
+
+  (** Parse a literal color without ambiguity between the string and RGBA overloads.
+
+      {b Example:}
+
+      See set_col(std::string), which accepts literals with this overload.
+
+      C++: [RPlot & datamunge::graphics::RPlot::set_col(const char * color)]
+
+      @param color Null-terminated color name or hex text; must be non-null.
+      @return This plot, for chaining.
+      @raise Invalid_argument For null, empty or malformed color text; leaves the plot unchanged.
+        (C++ [std::invalid_argument]) *)
+  val set_col_string_ : [> `RPlot ] obj -> string -> r_plot
+
+  (** Sets the fill color of the whole canvas, like R's [par(bg =)].
+
+      The default is white [{255, 255, 255}]. The color fills the margins as well as the plotting
+      area. Its alpha is ignored: the background is always drawn opaque.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0))
+                     .background(dm::RGB{17, 24, 39})
+                     .axis_color(dm::RGB{229, 231, 235})
+                     .grid_color(dm::RGB{55, 65, 81});  // a dark theme
+      std::print("{} {}\n", plt.background_color().r, plt.axes_color().r);  // 17 229
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [par()] ([bg]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html}}
+
+      C++: [RPlot & datamunge::graphics::RPlot::background(RGBA color)]
+
+      @param color Canvas fill color.
+      @return This plot, for chaining.
+      @see "axis_color()" C++ [axis_color()]
+      @see "grid_color()" C++ [grid_color()] *)
+  val background : [> `RPlot ] obj -> [> `RGB ] obj -> r_plot
+
+  (** Sets the color of the axis lines and of all plot-level text: tick labels, axis labels,
+      title, and subtitle (R's [col.axis], [col.lab], and [col.main] in one).
+
+      The default is slate gray [{55, 65, 81}]. Legend text follows it too; text() labels and data
+      layers keep their own colors.
+
+      {b Example:}
+
+      See background(), which builds a dark theme with all three color setters.
+
+      {b References:}
+
+      {ul
+      {- R [par()] ([col.axis], [col.lab], [col.main]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html}}
+
+      C++: [RPlot & datamunge::graphics::RPlot::axis_color(RGBA color)]
+
+      @param color Axis and text color.
+      @return This plot, for chaining.
+      @see "background()" C++ [background()]
+      @see "grid_color()" C++ [grid_color()] *)
+  val axis_color : [> `RPlot ] obj -> [> `RGB ] obj -> r_plot
+
+  (** Sets the color of the background grid lines (default light gray [{229, 231, 235}]).
+
+      Has no visible effect while the grid is off (show_grid(false)) or the axes are hidden.
+
+      {b Example:}
+
+      See background(), which builds a dark theme with all three color setters.
+
+      C++: [RPlot & datamunge::graphics::RPlot::grid_color(RGBA color)]
+
+      @param color Grid-line color.
+      @return This plot, for chaining.
+      @see "show_grid()" C++ [show_grid()]
+      @see "background()" C++ [background()] *)
+  val grid_color : [> `RPlot ] obj -> [> `RGB ] obj -> r_plot
+
+  (** Turns the light background grid on or off (on by default), like adding or omitting R's
+      [grid()].
+
+      One vertical line per x tick and one horizontal line per y tick, so the grid always lines up
+      with the tick labels (round values, evenly spaced ticks, or custom tick positions). Hidden
+      axes hide the grid too.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).show_grid(false);
+      std::print("{}\n", plt.grid_visible());  // false
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [grid()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/grid.html}}
+
+      C++: [RPlot & datamunge::graphics::RPlot::show_grid(bool enabled = true)]
+
+      @param enabled True (the default) draws the grid; false omits it. (optional; C++ default
+        [true])
+      @return This plot, for chaining.
+      @see "grid_color()" C++ [grid_color()]
+      @see "hide_axes()" C++ [hide_axes()] *)
+  val show_grid : ?enabled:bool -> [> `RPlot ] obj -> r_plot
+
+  (** Fixes the visible x range, like R's [xlim = c(min_x, max_x)].
+
+      Without limits the x range is fitted to every layer (and vertical reference line), plus 5%
+      padding on each side. With limits, the plotting area spans exactly \[[min_x], [max_x]\] with
+      no padding (R pads [xlim] by 4% unless [xaxs = "i"]). Data outside the range is not clipped
+      and may be drawn over the margins.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0))
+                     .x_limits(0.0, 4.0)
+                     .y_limits(0.0, 10.0);
+      std::print("{} {} {}\n", plt.has_x_limits(), plt.x_max(), plt.y_max());  // true 4 10
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [plot.default()] ([xlim], [ylim]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html}}
+
+      C++: [RPlot & datamunge::graphics::RPlot::x_limits(double min_x, double max_x)]
+
+      @param min_x Left edge of the plotting area, in data units.
+      @param max_x Right edge; must be greater than [min_x].
+      @return This plot, for chaining.
+      @raise Invalid_argument Unless [max_x > min_x] (NaN fails); the plot is unchanged. (C++
+        [std::invalid_argument])
+      @see "y_limits()" C++ [y_limits()] *)
+  val x_limits : [> `RPlot ] obj -> float -> float -> r_plot
+
+  (** Fixes the ratio of the length of one y unit to one x unit, like R's [asp].
+
+      When the plot is drawn, the axis whose units would be too long is widened symmetrically
+      about the centre of its range (including any limits set with x_limits() or y_limits()), so
+      the requested ratio holds for the final plotting area. [aspect(1)] makes circles round.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot(dm::c(-1.0, 1.0), dm::c(-1.0, 1.0)).aspect(1.0);
+      std::print("{}\n", plt.aspect_ratio());  // 1
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [plot.window()] ([asp]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.window.html}}
+
+      C++: [RPlot & datamunge::graphics::RPlot::aspect(double ratio)]
+
+      @param ratio Positive ratio, or zero to scale the axes independently (the default).
+      @return This plot, for chaining.
+      @raise Invalid_argument If [ratio] is negative or not finite; the plot is unchanged. (C++
+        [std::invalid_argument])
+      @see "x_limits()" C++ [x_limits()]
+      @see "y_limits()" C++ [y_limits()] *)
+  val aspect : [> `RPlot ] obj -> float -> r_plot
+
+  (** Fixes the visible y range, like R's [ylim = c(min_y, max_y)].
+
+      Without limits the y range is fitted to every layer, plus 10% padding at each end (bar
+      layers also include y = 0). With limits, the plotting area spans exactly
+      \[[min_y], [max_y]\]. Data outside the range is not clipped.
+
+      {b Example:}
+
+      See x_limits(), which sets both ranges.
+
+      {b References:}
+
+      {ul
+      {- R [plot.default()] ([xlim], [ylim]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html}}
+
+      C++: [RPlot & datamunge::graphics::RPlot::y_limits(double min_y, double max_y)]
+
+      @param min_y Bottom edge of the plotting area, in data units.
+      @param max_y Top edge; must be greater than [min_y].
+      @return This plot, for chaining.
+      @raise Invalid_argument Unless [max_y > min_y] (NaN fails); the plot is unchanged. (C++
+        [std::invalid_argument])
+      @see "x_limits()" C++ [x_limits()] *)
+  val y_limits : [> `RPlot ] obj -> float -> float -> r_plot
+
+  (** Short spelling of x_limits(), matching R's xlim plot argument. Fixes the horizontal plotting
+      range without automatic padding. Data outside the range follows x_limits() rendering
+      behavior; this does not filter layers.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::plot().points(dm::c(0, 1), dm::c(1, 2)).xlim(0, 1).ylim(-4, 4);
+      std::print("{} {}\n", plt.x_max(), plt.y_min()); // 1 -4
+      ]}
+
+      C++: [RPlot & datamunge::graphics::RPlot::xlim(double min_x, double max_x)]
+
+      @param min_x Left edge in data units.
+      @param max_x Right edge; must be greater than min_x.
+      @return This plot, for chaining.
+      @raise Invalid_argument Unless max_x > min_x (NaN fails); the plot is unchanged. (C++
+        [std::invalid_argument])
+      @see "x_limits()" C++ [x_limits()]
+      @see "ylim()" C++ [ylim()] *)
+  val xlim : [> `RPlot ] obj -> float -> float -> r_plot
+
+  (** Short spelling of y_limits(), matching R's ylim plot argument. Fixes the vertical plotting
+      range without automatic padding; layers are retained.
+
+      {b Example:}
+
+      See xlim(), whose example uses both aliases.
+
+      C++: [RPlot & datamunge::graphics::RPlot::ylim(double min_y, double max_y)]
+
+      @param min_y Bottom edge in data units.
+      @param max_y Top edge; must be greater than min_y.
+      @return This plot, for chaining.
+      @raise Invalid_argument Unless max_y > min_y (NaN fails); the plot is unchanged. (C++
+        [std::invalid_argument])
+      @see "y_limits()" C++ [y_limits()]
+      @see "xlim()" C++ [xlim()] *)
+  val ylim : [> `RPlot ] obj -> float -> float -> r_plot
+
+  (** Hides the axis lines, tick labels, grid, and axis labels, like R's
+      [axes = FALSE, ann = FALSE] (the title and subtitle are still drawn).
+
+      pie() turns this on. Margins are unchanged, so call margins() as well to let the data use
+      the freed space.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).hide_axes();
+      std::print("{}\n", plt.axes_hidden());  // true
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [plot.default()] ([axes], [ann]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html}}
+
+      C++: [RPlot & datamunge::graphics::RPlot::hide_axes(bool enabled = true)]
+
+      @param enabled True (the default) hides them; false shows them again. (optional; C++ default
+        [true])
+      @return This plot, for chaining.
+      @see "show_grid()" C++ [show_grid()]
+      @see "margins()" C++ [margins()] *)
+  val hide_axes : ?enabled:bool -> [> `RPlot ] obj -> r_plot
+
+  (** Replaces the numeric x ticks with [labels] at x = 0, 1, 2, ..., like R's
+      [axis(1, at = 0:(n - 1), labels = labels)].
+
+      Matches the bar positions of barplot() and boxplot(). Clears any positions set by x_ticks();
+      an empty vector restores the numeric ticks.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot(dm::c(0.0, 1.0, 2.0), dm::c(5.0, 3.0, 4.0))
+                     .x_tick_labels({"low", "mid", "high"});
+      std::print("{}\n", plt.x_tick_label_list()[2]);  // high
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [axis()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html}}
+
+      C++: [RPlot & datamunge::graphics::RPlot::x_tick_labels(std::vector<std::string> labels)]
+
+      @param labels Tick texts, in order.
+      @return This plot, for chaining.
+      @see "x_ticks()" C++ [x_ticks()]
+      @see "y_tick_labels()" C++ [y_tick_labels()] *)
+  val x_tick_labels : [> `RPlot ] obj -> string list -> r_plot
+
+  (** Replaces the numeric x ticks with [labels] drawn at data positions [positions], like R's
+      [axis(1, at = positions, labels = labels)].
+
+      Positions need not be sorted or inside the visible range. Two empty vectors restore the
+      numeric ticks.
+
+      {b Example:}
+
+      {@cpp[
+      const auto x = dm::seql(0.0, 6.283, 50);
+      auto plt = dm::Plot(x, dm::sin(x))
+                     .x_ticks({0.0, 3.1416, 6.2832}, {"0", "pi", "2 pi"})
+                     .y_ticks({-1.0, 0.0, 1.0}, {"min", "0", "max"});
+      std::print("{}\n", plt.x_tick_position_list()[1]);  // 3.1416
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [axis()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::x_ticks(std::vector<double> positions, std::vector<std::string> labels)]
+
+      @param positions x data coordinates of the ticks.
+      @param labels Tick texts, one per position.
+      @return This plot, for chaining.
+      @raise Invalid_argument If the two vectors differ in length; the plot is unchanged. (C++
+        [std::invalid_argument])
+      @see "x_tick_labels()" C++ [x_tick_labels()]
+      @see "y_ticks()" C++ [y_ticks()] *)
+  val x_ticks : [> `RPlot ] obj -> float array -> string list -> r_plot
+
+  (** Replaces the numeric y ticks with [labels] at y = 0, 1, 2, ..., like R's
+      [axis(2, at = 0:(n - 1), labels = labels)].
+
+      Clears any positions set by y_ticks(); an empty vector restores the numeric ticks.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot(dm::c(3.0, 5.0), dm::c(0.0, 1.0)).y_tick_labels({"no", "yes"});
+      std::print("{}\n", plt.y_tick_label_list().size());  // 2
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [axis()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html}}
+
+      C++: [RPlot & datamunge::graphics::RPlot::y_tick_labels(std::vector<std::string> labels)]
+
+      @param labels Tick texts, in order.
+      @return This plot, for chaining.
+      @see "y_ticks()" C++ [y_ticks()]
+      @see "x_tick_labels()" C++ [x_tick_labels()] *)
+  val y_tick_labels : [> `RPlot ] obj -> string list -> r_plot
+
+  (** Replaces the numeric y ticks with [labels] drawn at data positions [positions], like R's
+      [axis(2, at = positions, labels = labels)].
+
+      Two empty vectors restore the numeric ticks.
+
+      {b Example:}
+
+      See x_ticks(), which sets both axes.
+
+      {b References:}
+
+      {ul
+      {- R [axis()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::y_ticks(std::vector<double> positions, std::vector<std::string> labels)]
+
+      @param positions y data coordinates of the ticks.
+      @param labels Tick texts, one per position.
+      @return This plot, for chaining.
+      @raise Invalid_argument If the two vectors differ in length; the plot is unchanged. (C++
+        [std::invalid_argument])
+      @see "y_tick_labels()" C++ [y_tick_labels()]
+      @see "x_ticks()" C++ [x_ticks()] *)
+  val y_ticks : [> `RPlot ] obj -> float array -> string list -> r_plot
+
+  (** Overrides the automatic outer margins around the plotting area, in pixels, like R's
+      [par(mai =)] (which uses inches and orders bottom, left, top, right).
+
+      The automatic margins are left 90, right 24, top 72 (96 when a subtitle is set), and bottom
+      84; they leave room for the title, axis labels, and ticks. Explicit margins are used as
+      given, with no extra room for a subtitle. Tight margins suit small multi-panel tiles whose
+      title and axis labels are empty. Rendering throws std::runtime_error if the margins leave no
+      plotting area.
+
+      {b Example:}
+
+      {@cpp[
+      auto tile = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0))
+                      .set_title("").set_xlab("").set_ylab("")
+                      .margins(30, 10, 10, 20)
+                      .tick_font_size(9);
+      std::print("{} {}\n", tile.has_custom_margins(), tile.margin_left());  // true 30
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [par()] ([mai], [mar]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::margins(double left, double right, double top, double bottom)]
+
+      @param left Left margin in pixels.
+      @param right Right margin in pixels.
+      @param top Top margin in pixels.
+      @param bottom Bottom margin in pixels.
+      @return This plot, for chaining.
+      @raise Invalid_argument If any margin is negative or non-finite; the plot is unchanged. (C++
+        [std::invalid_argument])
+      @see "size()" C++ [size()]
+      @see "tick_font_size()" C++ [tick_font_size()]
+      @see "RLayout" C++ [RLayout] *)
+  val margins : [> `RPlot ] obj -> float -> float -> float -> float -> r_plot
+
+  (** Sets the tick-label font size in pixels (default 12), like R's [cex.axis].
+
+      In SVG output the size is used as given. The raster outputs (PNG, PDF, show()) draw tick
+      labels with half-size glyphs when the size is below 12.
+
+      {b Example:}
+
+      See margins(), which shrinks the ticks for a small tile.
+
+      {b References:}
+
+      {ul
+      {- R [par()] ([cex.axis]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html}}
+
+      C++: [RPlot & datamunge::graphics::RPlot::tick_font_size(double pixels)]
+
+      @param pixels Font size in pixels.
+      @return This plot, for chaining.
+      @raise Invalid_argument If [pixels] is not positive and finite; the plot is unchanged. (C++
+        [std::invalid_argument])
+      @see "margins()" C++ [margins()] *)
+  val tick_font_size : [> `RPlot ] obj -> float -> r_plot
+
+  (** Places numeric ticks at round values (default on) instead of six evenly spaced ticks across
+      the range, in the spirit of R's [pretty()].
+
+      The step is 1, 2, or 5 times a power of ten, chosen as the "nice number" nearest a fifth of
+      the visible range (Heckbert's rule), and ticks are its multiples inside the range. That
+      gives about four to seven ticks, close to R's [pretty()]: a padded range of -0.365 to 7.665
+      gets ticks at 0, 2, 4 and 6. Custom tick labels take precedence. The background grid follows
+      the ticks.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot(dm::c(0.0, 100.0), dm::c(0.0, 1.0)).pretty_ticks();
+      std::print("{}\n", plt.to_svg().contains(">40</text>"));  // true: ticks 0, 20, ..., 100
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [pretty()]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/pretty.html}
+      {- P. S. Heckbert (1990). "Nice Numbers for Graph Labels". In Graphics Gems, 61-63. Academic Press. doi:10.1016/B978-0-08-050753-8.50020-8}}
+
+      C++: [RPlot & datamunge::graphics::RPlot::pretty_ticks(bool enabled = true)]
+
+      @param enabled True turns round ticks on; false restores six even ticks. (optional; C++
+        default [true])
+      @return This plot, for chaining.
+      @see "x_ticks()" C++ [x_ticks()]
+      @see "show_grid()" C++ [show_grid()] *)
+  val pretty_ticks : ?enabled:bool -> [> `RPlot ] obj -> r_plot
+
+  (** Builds a scatter, line, or line-plus-points plot of [y] against [x], like R's
+      [plot(x, y, type = "p" | "l" | "b")].
+
+      ["p"] (the default) adds one scatter series with 4-pixel markers; ["l"] adds one 2-pixel
+      line joining the points in input order; ["b"] adds the line and then unlabeled points on top
+      (R's ["b"] leaves gaps in the line around each point; this draws it through them). The title
+      and axis labels keep their defaults. [RPlot(x, y)] is [plot(x, y)].
+
+      {b Example:}
+
+      {@cpp[
+      const auto x = dm::seql(0.0, 4.0, 5);
+      auto plt = dm::Plot::plot(x, x * x, "b", "x squared");
+      std::print("{} series\n", plt.series().size());  // 2 series
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [plot.default()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html}}
+
+      C++:
+      [RPlot datamunge::graphics::RPlot::plot(std::vector<double> x, std::vector<double> y, std::string type = "p", std::string label = "", RGBA color = ...)]
+
+      @param x Horizontal coordinates, one per point.
+      @param y Vertical coordinates, paired with [x] by position.
+      @param type_ ["p"] (default), ["l"], or ["b"]; case-sensitive. (optional; C++ default ["p"])
+      @param label Legend text; empty (the default) keeps the plot out of the automatic legend.
+        With ["b"] only the line carries it. (optional; C++ default [""])
+      @param color Color of the points and line (default blue [{37, 99, 235}]). (optional: C++
+        default)
+      @return A new plot holding the series.
+      @raise Invalid_argument If the coordinates are empty or differ in length, or [type] is not
+        one of the three codes. (C++ [std::invalid_argument])
+      @see "RPlot(std::vector<double>" C++ [RPlot(std::vector<double>]
+      @see "std::vector<double>)" C++ [std::vector<double>)]
+      @see "points()" C++ [points()]
+      @see "lines()" C++ [lines()] *)
+  val plot : ?type_:string -> ?label:string -> ?color:[> `RGB ] obj -> float array -> float array -> r_plot
+
+  (** Builds a frequency histogram of [data] with [bins] equal-width bins, like R's
+      [hist(x, breaks = bins)].
+
+      The bins split \[min, max\] of the data into equal widths (R instead treats [breaks] as a
+      suggestion and uses [pretty()] boundaries). Bins include their left edge and exclude their
+      right edge, except that the maximum goes in the final bin; R's default ([right = TRUE]) is
+      the opposite, so a value on an inner boundary is counted one bin higher here. Constant data
+      uses the range \[value, value + 1\]. Each bin is one bar of height equal to its count,
+      centered on the bin with width equal to the bin width. The title is "Histogram", the x label
+      "x", and the y label "Frequency". The data is consumed; the plot keeps only counts.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot::hist({1.0, 2.0, 2.0, 3.0, 3.0, 3.0, 4.0}, 3);
+      const auto& bars = plt.series()[0];  // bins [1,2) [2,3) [3,4]
+      std::print("{} {} {}\n", bars.y[0], bars.y[1], bars.y[2]);  // 1 2 4
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [hist()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/hist.html}}
+
+      C++:
+      [RPlot datamunge::graphics::RPlot::hist(std::vector<double> data, std::size_t bins = 10, std::string label = "", RGBA color = ...)]
+
+      @param data Observations; all must be finite.
+      @param bins Number of bins (default 10). (optional; C++ default [10])
+      @param label Legend text; empty (the default) shows no legend. (optional; C++ default [""])
+      @param color Bar color (default light blue [{96, 165, 250}]). (optional: C++ default)
+      @return A new plot holding one Bar series.
+      @raise Invalid_argument For empty/non-finite data, zero bins, or a range/bin width that
+        cannot be represented as a finite positive double. (C++ [std::invalid_argument])
+      @see "dm::Histogram" C++ [dm::Histogram]
+      @see "bars()" C++ [bars()] *)
+  val hist : ?bins:int -> ?label:string -> ?color:[> `RGB ] obj -> float array -> r_plot
+
+  (** Builds a bar chart with one bar per height, like R's [barplot(heights, names.arg = names)].
+
+      Bar i is centered at x = i (0, 1, 2, ...) and is 0.8 units wide (R puts default bars at 0.7,
+      1.9, 3.1, ...). Bars rise from 0, so negative heights point down, and the y range always
+      includes 0. Nonempty [names] become x tick labels under the bars. The title and axis labels
+      keep their defaults.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot::barplot({3.0, 5.0, 2.0}, {"a", "b", "c"}).set_title("Counts");
+      std::print("{} {}\n", plt.series()[0].x[2], plt.x_tick_label_list()[2]);  // 2 c
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [barplot()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html}}
+
+      C++:
+      [RPlot datamunge::graphics::RPlot::barplot(std::vector<double> heights, std::vector<std::string> names = {}, std::string label = "", RGBA color = ...)]
+
+      @param heights Bar heights, in display order.
+      @param names Tick labels, one per bar; empty (the default) keeps numeric ticks. (optional;
+        C++ default [{}])
+      @param label Legend text; empty (the default) shows no legend. (optional; C++ default [""])
+      @param color Bar color (default green [{22, 163, 74}]). (optional: C++ default)
+      @return A new plot holding one Bar series.
+      @raise Invalid_argument If [heights] is empty or [names] is nonempty with a different
+        length. (C++ [std::invalid_argument])
+      @see "bars()" C++ [bars()]
+      @see "x_tick_labels()" C++ [x_tick_labels()] *)
+  val barplot : ?names:string list -> ?label:string -> ?color:[> `RGB ] obj -> float array -> r_plot
+
+  (** Builds side-by-side box-and-whisker plots, one per group, like R's
+      [boxplot(list(...), names = names)].
+
+      Group g is drawn at x = g (0, 1, 2, ...) as a 0.6-unit-wide box from the first to the third
+      quartile with a line at the median. Quartiles are R's default "type 7" sample quantiles.
+      Whiskers reach the most extreme values within 1.5 IQR of the box (Tukey's rule), and values
+      beyond are drawn as outlier points. R's [boxplot()] instead uses Tukey's hinges
+      ([fivenum()]), so for some sample sizes the box edges and the fences differ slightly from R:
+      for 1, ..., 9, 40 this gives quartiles 3.25 and 7.75 where R draws hinges at 3 and 8. All
+      boxes share [color]; the title and axis labels keep their defaults.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot::boxplot({{1, 2, 3, 4, 5, 6, 7, 8, 9, 40}, {2, 4, 6}}, {"a", "b"});
+      const auto& y = plt.series()[0].y;  // whisker_lo, q1, median, q3, whisker_hi, outliers...
+      std::print("{} {} {} {} {} | {}\n", y[0], y[1], y[2], y[3], y[4], y[5]);
+      // 1 3.25 5.5 7.75 9 | 40
+      plt.save("boxes.svg");
+      ]}
+
+      {b References:}
+
+      {ul
+      {- J. W. Tukey (1977). Exploratory Data Analysis. Addison-Wesley. (Box plot and the 1.5 IQR fences.)}
+      {- R. McGill, J. W. Tukey, W. A. Larsen (1978). "Variations of Box Plots". The American Statistician 32(1), 12-16. doi:10.1080/00031305.1978.10479236}
+      {- R. J. Hyndman, Y. Fan (1996). "Sample Quantiles in Statistical Packages". The American Statistician 50(4), 361-365. doi:10.1080/00031305.1996.10473566 (quantile type 7.)}
+      {- R [boxplot()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/boxplot.html}
+      {- R [boxplot.stats()]: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/boxplot.stats.html}}
+
+      C++:
+      [RPlot datamunge::graphics::RPlot::boxplot(std::vector<std::vector<double>> groups, std::vector<std::string> names = {}, RGBA color = ...)]
+
+      @param groups One vector of observations per box; each must be nonempty.
+      @param names Tick labels under the boxes; empty (the default) keeps numeric ticks.
+        (optional; C++ default [{}])
+      @param color Box, whisker, and outlier color (default light blue [{96, 165, 250}]).
+        (optional: C++ default)
+      @return A new plot holding one Box series per group (see DataSeries::Kind::Box for its
+        layout).
+      @raise Invalid_argument If [groups] or any group is empty, or [names] is nonempty with a
+        different length. (C++ [std::invalid_argument])
+      @see "box()" C++ [box()]
+      @see "x_tick_labels()" C++ [x_tick_labels()] *)
+  val boxplot : ?names:string list -> ?color:[> `RGB ] obj -> float array list -> r_plot
+
+  (** boxplot() with one color per box, like R's [boxplot(..., col = colors)].
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::graphics::RPlot::boxplot({{1, 2, 3}, {2, 4, 6}}, {"a", "b"},
+                                          std::vector<dm::RGB>{{78, 121, 167}, {242, 142, 43}});
+      ]}
+
+      C++:
+      [RPlot datamunge::graphics::RPlot::boxplot(std::vector<std::vector<double>> groups, std::vector<std::string> names, std::vector<RGBA> colors)]
+
+      @param groups One vector of observations per box; each must be nonempty.
+      @param names Tick labels under the boxes; empty keeps numeric ticks.
+      @param colors Box colors, recycled when shorter than [groups]; must be nonempty.
+      @return A new plot holding one Box series per group.
+      @raise Invalid_argument As boxplot(), or if [colors] is empty. (C++ [std::invalid_argument])
+      @see "boxplot(std::vector<std::vector<double>>" C++
+        [boxplot(std::vector<std::vector<double>>]
+      @see "std::vector<std::string>" C++ [std::vector<std::string>]
+      @see "RGB)" C++ [RGB)] *)
+  val boxplot_float_array_list_string_list_rgb_list : float array list -> string list -> [> `RGB ] obj list -> r_plot
+
+  (** Builds a pie chart with one wedge per value, like R's
+      [pie(x, labels = names, col = colors, clockwise = TRUE)].
+
+      Wedge i spans the fraction values\[i\] / sum(values) of the circle. Wedges start at 12
+      o'clock and run clockwise (R's default starts at 3 o'clock and runs counter-clockwise). Each
+      wedge is a filled unit-radius polygon with 24 arc segments. Names, when given, are drawn at
+      radius 1.15 beside the middle of each wedge's arc and also label the wedges, so the
+      automatic legend lists them. Colors are recycled; empty uses an 8-color built-in palette
+      starting blue, red, green. The axes and grid are hidden and both ranges are fixed at
+      \[-1.4, 1.4\]. The pie is drawn in data units, so it is round only when the plotting area is
+      square, e.g. [.size(598, 640)] with the default margins; the default 960x640 canvas draws an
+      ellipse.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot::pie({3.0, 2.0, 1.0}, {"rent", "food", "fun"}).size(598, 640);
+      std::print("{}\n", plt.series().size());  // 6
+      plt.save("budget.svg");
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [pie()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/pie.html}}
+
+      C++:
+      [RPlot datamunge::graphics::RPlot::pie(std::vector<double> values, std::vector<std::string> names = {}, std::vector<RGBA> colors = {})]
+
+      @param values Wedge sizes; nonnegative, with a positive sum.
+      @param names Wedge labels; empty (the default) draws none. (optional; C++ default [{}])
+      @param colors Wedge colors, recycled; empty (the default) uses the built-in palette.
+        (optional; C++ default [{}])
+      @return A new plot holding one Polygon series per wedge plus one Text series per name.
+      @raise Invalid_argument If [values] is empty, has a negative entry, or sums to 0, or [names]
+        is nonempty with a different length. (C++ [std::invalid_argument])
+      @see "polygon()" C++ [polygon()]
+      @see "text()" C++ [text()] *)
+  val pie : ?names:string list -> ?colors:[> `RGB ] obj list -> float array -> r_plot
+
+  (** Plots a function over \[[from], [to]\] as a line, like R's [curve(expr, from, to, n)].
+
+      Evaluates [f.call(x)] at [n] evenly spaced points including both ends, in increasing order,
+      and joins them with a 2-pixel line. [f] is used only during this call and is not retained.
+      Non-finite results are stored as-is. Exceptions thrown by [f.call()] propagate.
+
+      {b Example:}
+
+      {@cpp[
+      struct Square : dm::Callback {
+        double call(double x) override { return x * x; }
+      };
+      Square square;
+      auto plt = dm::Plot::curve(square, -1.0, 1.0, 5);
+      std::print("{}\n", plt.series()[0].y);  // [1, 0.25, 0, 0.25, 1]
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [curve()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/curve.html}}
+
+      C++:
+      [RPlot datamunge::graphics::RPlot::curve(datamunge::Callback & f, double from, double to, std::size_t n = 101, std::string label = "", RGBA color = ...)]
+
+      @param f The function to draw: a dm::Callback subclass overriding [call(double)].
+      @param from Left end of the range.
+      @param to_ Right end; must be greater than [from].
+      @param n Number of sample points, at least 2 (default 101, as in R). (optional; C++ default
+        [101])
+      @param label Legend text; empty (the default) shows no legend. (optional; C++ default [""])
+      @param color Line color (default red [{220, 38, 38}]). (optional: C++ default)
+      @return A new plot holding one Line series.
+      @raise Invalid_argument If [n] is below 2 or [to] is not greater than [from]. (C++
+        [std::invalid_argument])
+      @see "lines()" C++ [lines()] *)
+  val curve : ?n:int -> ?label:string -> ?color:[> `RGB ] obj -> [> `Callback ] obj -> float -> float -> r_plot
+
+  (** Builds a normal Q-Q plot: the sorted [data] against standard-normal quantiles, like R's
+      [qqnorm(y)].
+
+      The i-th smallest value (i = 1..n) is plotted against the normal quantile of the plotting
+      position (i - 0.5) / n. R's [ppoints()] uses that rule only for n > 10 and (i - 3/8) / (n +
+      1/4) for n <= 10, so the x coordinates differ from R for small samples. Points that fall on
+      a straight line indicate normally distributed data; add the reference line with qqline().
+      The title is "Normal Q-Q", the axis labels "Theoretical Quantiles" and "Sample Quantiles".
+
+      {b Example:}
+
+      {@cpp[
+      const std::vector<double> sample{3.0, 1.0, 2.0, 5.0, 4.0};
+      auto plt = dm::Plot::qqnorm(sample).qqline(sample);
+      std::print("{:.4f}\n", plt.series()[0].x[0]);  // -1.2816
+      ]}
+
+      {b References:}
+
+      {ul
+      {- M. B. Wilk, R. Gnanadesikan (1968). "Probability plotting methods for the analysis of data". Biometrika 55(1), 1-17. doi:10.1093/biomet/55.1.1}
+      {- R [qqnorm()]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html}
+      {- R [ppoints()]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ppoints.html}}
+
+      C++:
+      [RPlot datamunge::graphics::RPlot::qqnorm(std::vector<double> data, std::string label = "sample", RGBA color = ...)]
+
+      @param data The sample; at least two values. Consumed (sorted in place).
+      @param label Legend text (default "sample", so the automatic legend shows one row; pass ""
+        to hide it). (optional; C++ default ["sample"])
+      @param color Point color (default blue [{37, 99, 235}]). (optional: C++ default)
+      @return A new plot holding one Scatter series.
+      @raise Invalid_argument If [data] has fewer than two values. (C++ [std::invalid_argument])
+      @see "qqline()" C++ [qqline()] *)
+  val qqnorm : ?label:string -> ?color:[> `RGB ] obj -> float array -> r_plot
+
+  (** Adds a scatter series to this plot, like R's [points(x, y, col = color)].
+
+      The coordinates are copied (or moved from rvalues) into a new series drawn above the
+      existing ones; axis ranges grow to include it. A nonempty [label] adds a row to the
+      automatic legend (shown only while no manual legend() entries exist).
+
+      {b Example:}
+
+      {@cpp[
+      const auto x = dm::seql(0.0, 6.0, 13);
+      auto plt = dm::Plot().set_title("sin and cos");
+      plt.points(x, dm::sin(x), "sin", dm::RGB{37, 99, 235})
+         .points(x, dm::cos(x), "cos", dm::RGB{220, 38, 38}, 6.0);
+      plt.save("trig.svg");  // automatic legend lists "sin" and "cos"
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [points()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/points.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::points(std::vector<double> x, std::vector<double> y, std::string label = "", RGBA color = ..., double marker_size = 4.0)]
+
+      @param x Horizontal coordinates, one per point.
+      @param y Vertical coordinates, paired with [x] by position.
+      @param label Legend text for this series; empty (the default) keeps it out of the legend.
+        (optional; C++ default [""])
+      @param color Marker color for every point (default blue [{37, 99, 235}]). (optional: C++
+        default)
+      @param marker_size Marker radius in pixels (default 4). (optional; C++ default [4.0])
+      @return This plot, for chaining.
+      @raise Invalid_argument If the coordinates are empty or have different lengths. (C++
+        [std::invalid_argument])
+      @see "points_colored()" C++ [points_colored()]
+      @see "dm::points()" C++ [dm::points()]
+      @see "set_col()" C++ [set_col()] *)
+  val points : ?label:string -> ?color:[> `RGB ] obj -> ?marker_size:float -> [> `RPlot ] obj -> float array -> float array -> r_plot
+
+  (** Same as points(x, y, label, color, marker_size) with an empty label, so the series stays out
+      of the automatic legend.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot();
+      plt.points(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0), dm::RGB{22, 163, 74}, 3.0);
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::points(std::vector<double> x, std::vector<double> y, RGBA color, double marker_size = 4.0)]
+
+      @param x Horizontal coordinates.
+      @param y Vertical coordinates, paired with [x].
+      @param color Marker color for every point.
+      @param marker_size Marker radius in pixels (default 4). (optional; C++ default [4.0])
+      @return This plot, for chaining.
+      @raise Invalid_argument If the coordinates are empty or have different lengths. (C++
+        [std::invalid_argument])
+      @see "points()" C++ [points()] *)
+  val points_float_array_float_array_rgb_float : ?marker_size:float -> [> `RPlot ] obj -> float array -> float array -> [> `RGB ] obj -> r_plot
+
+  (** Preserve a three-argument literal label when colors also accept string literals.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot().points(dm::c(0, 1), dm::c(1, 2), "red");
+      std::print("{}\n", plt.series()[0].label); // red
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::points(std::vector<double> x, std::vector<double> y, const char * label)]
+
+      @param x Horizontal coordinates.
+      @param y Vertical coordinates, paired with x.
+      @param label Legend label, including text that resembles a color; null means empty.
+      @return This plot, for chaining.
+      @raise Invalid_argument For empty or mismatched coordinate vectors. (C++
+        [std::invalid_argument]) *)
+  val points_float_array_float_array_string : [> `RPlot ] obj -> float array -> float array -> string -> r_plot
+
+  (** Appends scatter points with a recycled per-point RGB(A) palette. Coordinates must have equal
+      nonzero lengths; colors must not be empty. A partial palette cycle is allowed without a
+      warning. Colors retain their own alpha. The series is unlabeled, so it never appears in the
+      automatic legend.
+
+      {b Example:}
+
+      {@cpp[
+      const auto palette = dm::c(dm::RGB{255, 0, 0}, dm::RGB{0, 0, 255});
+      auto plt = dm::Plot().points_colored(dm::c(1.0, 2.0, 3.0), dm::c(3.0, 2.0, 1.0), palette);
+      std::print("{}\n", plt.series()[0].point_colors.size());  // 2 (red, blue, red)
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [points()] (vector [col]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/points.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::points_colored(std::vector<double> x, std::vector<double> y, std::vector<RGBA> colors, double marker_size = 4.0)]
+
+      @param x Horizontal coordinates.
+      @param y Vertical coordinates, paired with [x].
+      @param colors Palette; point i uses [colors[i % colors.size()]].
+      @param marker_size Marker radius in pixels (default 4). (optional; C++ default [4.0])
+      @return This plot, for chaining.
+      @raise Invalid_argument If the coordinate lengths or palette are invalid. (C++
+        [std::invalid_argument])
+      @see "dm::points() and Points::set_col()" C++ [dm::points() and Points::set_col()]
+      @see "the pipe-friendly form of this call" C++ [the pipe-friendly form of this call] *)
+  val points_colored : ?marker_size:float -> [> `RPlot ] obj -> float array -> float array -> [> `RGB ] obj list -> r_plot
+
+  (** Adds a line joining the points in input order, like R's
+      [lines(x, y, col = color, lwd = stroke_width)]; same as lines().
+
+      The points are not sorted, so unsorted x draws a zigzag. The coordinates are copied (or
+      moved from rvalues) into a new Line series drawn above existing layers; axis ranges grow to
+      include it. A nonempty [label] adds a row to the automatic legend.
+
+      {b Example:}
+
+      See lines().
+
+      {b References:}
+
+      {ul
+      {- R [lines()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/lines.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::line(std::vector<double> x, std::vector<double> y, std::string label = "", RGBA color = ..., double stroke_width = 2.0)]
+
+      @param x Horizontal coordinates, one per vertex.
+      @param y Vertical coordinates, paired with [x] by position.
+      @param label Legend text; empty (the default) keeps it out of the legend. (optional; C++
+        default [""])
+      @param color Line color (default red [{220, 38, 38}]). (optional: C++ default)
+      @param stroke_width Line width in pixels (default 2). (optional; C++ default [2.0])
+      @return This plot, for chaining.
+      @raise Invalid_argument If the coordinates are empty or have different lengths. (C++
+        [std::invalid_argument])
+      @see "lines()" C++ [lines()]
+      @see "plot()" C++ [plot()] *)
+  val line : ?label:string -> ?color:[> `RGB ] obj -> ?stroke_width:float -> [> `RPlot ] obj -> float array -> float array -> r_plot
+
+  (** Adds a line joining the points in input order, like R's
+      [lines(x, y, col = color, lwd = stroke_width)].
+
+      Same as line(). The points are not sorted, so unsorted x draws a zigzag. The coordinates are
+      copied (or moved from rvalues) into a new Line series drawn above existing layers; axis
+      ranges grow to include it. A nonempty [label] adds a row to the automatic legend.
+
+      {b Example:}
+
+      {@cpp[
+      const auto x = dm::seql(0.0, 6.0, 25);
+      auto plt = dm::Plot(x, dm::sin(x) + dm::rnorm(0, 0.1, 25));
+      plt.lines(x, dm::sin(x), "sin(x)", dm::RGB{220, 38, 38}, 3.0);
+      std::print("{}\n", plt.series()[1].stroke_width);  // 3
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [lines()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/lines.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::lines(std::vector<double> x, std::vector<double> y, std::string label = "", RGBA color = ..., double stroke_width = 2.0)]
+
+      @param x Horizontal coordinates, one per vertex.
+      @param y Vertical coordinates, paired with [x] by position.
+      @param label Legend text; empty (the default) keeps it out of the legend. (optional; C++
+        default [""])
+      @param color Line color (default red [{220, 38, 38}]). (optional: C++ default)
+      @param stroke_width Line width in pixels (default 2). (optional; C++ default [2.0])
+      @return This plot, for chaining.
+      @raise Invalid_argument If the coordinates are empty or have different lengths. (C++
+        [std::invalid_argument])
+      @see "line()" C++ [line()]
+      @see "lines(std::vector<double>" C++ [lines(std::vector<double>]
+      @see "std::vector<double>" C++ [std::vector<double>]
+      @see "RGB" C++ [RGB]
+      @see "double)" C++ [double)]
+      @see "plot()" C++ [plot()] *)
+  val lines : ?label:string -> ?color:[> `RGB ] obj -> ?stroke_width:float -> [> `RPlot ] obj -> float array -> float array -> r_plot
+
+  (** Unlabeled line shorthand: [lines(x, y, {r, g, b}, width)].
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot().lines(dm::c(0.0, 1.0, 2.0), dm::c(0.0, 1.0, 0.0), dm::RGB{0, 0, 0}, 1.0);
+      std::print("{}\n", plt.series()[0].label.empty());  // true
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::lines(std::vector<double> x, std::vector<double> y, RGBA color, double stroke_width = 2.0)]
+
+      @param x Horizontal coordinates.
+      @param y Vertical coordinates, paired with [x].
+      @param color Line color.
+      @param stroke_width Line width in pixels (default 2). (optional; C++ default [2.0])
+      @return This plot, for chaining.
+      @raise Invalid_argument If the coordinates are empty or have different lengths. (C++
+        [std::invalid_argument])
+      @see "lines()" C++ [lines()] *)
+  val lines_float_array_float_array_rgb_float : ?stroke_width:float -> [> `RPlot ] obj -> float array -> float array -> [> `RGB ] obj -> r_plot
+
+  (** Preserve a three-argument literal label when colors also accept string literals.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot().lines(dm::c(0, 1), dm::c(1, 2), "red");
+      std::print("{}\n", plt.series()[0].label); // red
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::lines(std::vector<double> x, std::vector<double> y, const char * label)]
+
+      @param x Horizontal coordinates.
+      @param y Vertical coordinates, paired with x.
+      @param label Legend label, including text that resembles a color; null means empty.
+      @return This plot, for chaining.
+      @raise Invalid_argument For empty or mismatched coordinate vectors. (C++
+        [std::invalid_argument]) *)
+  val lines_float_array_float_array_string : [> `RPlot ] obj -> float array -> float array -> string -> r_plot
+
+  (** Sets the marker shape of the most recently added scatter layer.
+
+      {b Example:}
+
+      See MarkerShape.
+
+      C++: [RPlot & datamunge::graphics::RPlot::marker(MarkerShape shape)]
+
+      @param shape The shape to draw.
+      @return This plot, for chaining.
+      @raise Failure If the last layer is not a scatter layer. (C++ [std::logic_error])
+      @see "MarkerShape" C++ [MarkerShape]
+      @see "graphics::class_marker()" C++ [graphics::class_marker()] *)
+  val marker : [> `RPlot ] obj -> MarkerShape.t -> r_plot
+
+  (** Adds vertical bars centered at arbitrary x positions, the low-level form behind barplot()
+      and hist() (R's [rect()] from 0 to each height).
+
+      Bar i spans x\[i\] +/- bar_width / 2 and rises from 0 to y\[i\] (negative heights point
+      down); the y range always includes 0. Bars are drawn 85% opaque in SVG output. A nonempty
+      [label] adds a row to the automatic legend.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot().bars(dm::c(1.0, 2.5, 4.0), dm::c(3.0, -1.0, 2.0), "net",
+                                 dm::RGB{22, 163, 74}, 1.0);
+      std::print("{}\n", plt.series()[0].bar_width);  // 1
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [rect()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rect.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::bars(std::vector<double> x, std::vector<double> y, std::string label = "", RGBA color = ..., double bar_width = 0.80000000000000004)]
+
+      @param x Bar centers, in data units.
+      @param y Bar heights, paired with [x] by position.
+      @param label Legend text; empty (the default) keeps it out of the legend. (optional; C++
+        default [""])
+      @param color Bar color (default green [{22, 163, 74}]). (optional: C++ default)
+      @param bar_width Bar width in data units (default 0.8). (optional; C++ default
+        [0.80000000000000004])
+      @return This plot, for chaining.
+      @raise Invalid_argument If the coordinates are empty or have different lengths. (C++
+        [std::invalid_argument])
+      @see "barplot()" C++ [barplot()]
+      @see "hist()" C++ [hist()] *)
+  val bars : ?label:string -> ?color:[> `RGB ] obj -> ?bar_width:float -> [> `RPlot ] obj -> float array -> float array -> r_plot
+
+  (** Adds one box-and-whisker from precomputed statistics at an arbitrary x position, the
+      low-level form behind boxplot() (R's [bxp()]).
+
+      Draws a box from [q1] to [q3] with a thicker line at [median], whiskers out to [whisker_lo]
+      and [whisker_hi] with end caps, and one dot per outlier. The values are not checked for
+      order or finiteness. In SVG the box is filled at 35% opacity.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot().box(0.0, 1.0, 2.0, 3.0, 4.0, 5.0, {8.0}).box(1.0, 2.0, 3.0, 3.5, 4.0, 6.0);
+      std::print("{} {}\n", plt.series().size(), plt.series()[0].y.size());  // 2 6
+      ]}
+
+      {b References:}
+
+      {ul
+      {- J. W. Tukey (1977). Exploratory Data Analysis. Addison-Wesley.}
+      {- R [bxp()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/bxp.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::box(double position, double whisker_lo, double q1, double median, double q3, double whisker_hi, std::vector<double> outliers = {}, RGBA color = ..., double width = 0.59999999999999998)]
+
+      @param position Box center, in x data units.
+      @param whisker_lo Lower whisker end.
+      @param q1 Lower box edge (first quartile).
+      @param median Median line.
+      @param q3 Upper box edge (third quartile).
+      @param whisker_hi Upper whisker end.
+      @param outliers Values drawn as individual points (default none). (optional; C++ default
+        [{}])
+      @param color Box, whisker, and outlier color (default light blue [{96, 165, 250}]).
+        (optional: C++ default)
+      @param width Box width in data units (default 0.6). (optional; C++ default
+        [0.59999999999999998])
+      @return This plot, for chaining.
+      @see "boxplot()" C++ [boxplot()] *)
+  val box : ?outliers:float array -> ?color:[> `RGB ] obj -> ?width:float -> [> `RPlot ] obj -> float -> float -> float -> float -> float -> float -> r_plot
+
+  (** Adds the reference line y = intercept + slope * x across the plotting area, like R's
+      [abline(a = intercept, b = slope)].
+
+      The line runs between the left and right edges of the visible x range and is drawn beneath
+      every data layer. It does not change the axis ranges, and it is not clipped to the plotting
+      area, so a steep line can extend into the margins. Stored as an ABLine.
+
+      {b Example:}
+
+      {@cpp[
+      const auto x = dm::c(1.0, 2.0, 3.0, 4.0);
+      auto plt = dm::Plot(x, dm::c(2.1, 3.9, 6.2, 7.8))
+                     .abline(0.0, 2.0, dm::RGB{220, 38, 38})  // y = 2x
+                     .abline_h(5.0)
+                     .abline_v(2.5, dm::RGB{37, 99, 235}, 2.0);
+      std::print("{}\n", plt.reference_lines().size());  // 3
+      plt.save("ablines.svg");
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [abline()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html}}
+
+      {b Warning:} Only to_svg() and [.svg] saves draw reference lines. The raster outputs
+      ([.png], [.pdf], and show()) currently omit them.
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::abline(double intercept, double slope, RGBA color = ..., double stroke_width = 1.0)]
+
+      @param intercept y value at x = 0.
+      @param slope Change in y per unit x.
+      @param color Line color (default opaque black). (optional: C++ default)
+      @param stroke_width Line width in pixels (default 1). (optional; C++ default [1.0])
+      @return This plot, for chaining.
+      @see "abline_h()" C++ [abline_h()]
+      @see "abline_v()" C++ [abline_v()]
+      @see "qqline()" C++ [qqline()]
+      @see "ABLine" C++ [ABLine] *)
+  val abline : ?color:[> `RGB ] obj -> ?stroke_width:float -> [> `RPlot ] obj -> float -> float -> r_plot
+
+  (** Adds a horizontal reference line at y = [y_value], like R's [abline(h = y_value)].
+
+      Same as [abline(y_value, 0.0, color, stroke_width)]: drawn beneath the data and not included
+      in the axis ranges, so a value outside the visible y range is off the plot.
+
+      {b Example:}
+
+      See abline().
+
+      {b References:}
+
+      {ul
+      {- R [abline()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html}}
+
+      {b Warning:} Only to_svg() and [.svg] saves draw reference lines. The raster outputs
+      ([.png], [.pdf], and show()) currently omit them.
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::abline_h(double y_value, RGBA color = ..., double stroke_width = 1.0)]
+
+      @param y_value Height of the line, in data units.
+      @param color Line color (default opaque black). (optional: C++ default)
+      @param stroke_width Line width in pixels (default 1). (optional; C++ default [1.0])
+      @return This plot, for chaining.
+      @see "abline()" C++ [abline()]
+      @see "abline_v()" C++ [abline_v()] *)
+  val abline_h : ?color:[> `RGB ] obj -> ?stroke_width:float -> [> `RPlot ] obj -> float -> r_plot
+
+  (** Adds a vertical reference line at x = [x_value], like R's [abline(v = x_value)].
+
+      Spans the full height of the plotting area beneath the data. Unlike horizontal and sloped
+      lines, it widens the automatic x range to include [x_value].
+
+      {b Example:}
+
+      See abline().
+
+      {b References:}
+
+      {ul
+      {- R [abline()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html}}
+
+      {b Warning:} Only to_svg() and [.svg] saves draw reference lines. The raster outputs
+      ([.png], [.pdf], and show()) currently omit them.
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::abline_v(double x_value, RGBA color = ..., double stroke_width = 1.0)]
+
+      @param x_value Horizontal position of the line, in data units.
+      @param color Line color (default opaque black). (optional: C++ default)
+      @param stroke_width Line width in pixels (default 1). (optional; C++ default [1.0])
+      @return This plot, for chaining.
+      @see "abline()" C++ [abline()]
+      @see "abline_h()" C++ [abline_h()] *)
+  val abline_v : ?color:[> `RGB ] obj -> ?stroke_width:float -> [> `RPlot ] obj -> float -> r_plot
+
+  (** Adds the reference line of a normal Q-Q plot, like R's [qqline(y)]: the line through the
+      first and third quartiles of [data] and of the standard normal.
+
+      Pass the same data given to qqnorm(). The sample quartiles are R's default "type 7"
+      quantiles, as in R's [qqline()] defaults ([probs = c(0.25, 0.75)], [qtype = 7]). The slope
+      is the sample IQR divided by the normal IQR (about 1.349), so for normal data it estimates
+      the standard deviation and the intercept estimates the mean. Added through abline().
+
+      {b Example:}
+
+      {@cpp[
+      const std::vector<double> sample{3.0, 1.0, 2.0, 5.0, 4.0};
+      auto plt = dm::Plot::qqnorm(sample).qqline(sample);
+      const auto& line = plt.reference_lines()[0];
+      std::print("{:.4f} {:.4f}\n", line.value, line.slope);  // 3.0000 1.4826
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [qqline()]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html}
+      {- R. J. Hyndman, Y. Fan (1996). "Sample Quantiles in Statistical Packages". The American Statistician 50(4), 361-365. doi:10.1080/00031305.1996.10473566}}
+
+      {b Warning:} Only to_svg() and [.svg] saves draw reference lines. The raster outputs
+      ([.png], [.pdf], and show()) currently omit them.
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::qqline(std::vector<double> data, RGBA color = ..., double stroke_width = 1.5)]
+
+      @param data The sample; at least two values. Taken by value, so the caller's data is
+        unchanged.
+      @param color Line color (default red [{220, 38, 38}]). (optional: C++ default)
+      @param stroke_width Line width in pixels (default 1.5). (optional; C++ default [1.5])
+      @return This plot, for chaining.
+      @raise Invalid_argument If [data] has fewer than two values. (C++ [std::invalid_argument])
+      @see "qqnorm()" C++ [qqnorm()]
+      @see "abline()" C++ [abline()] *)
+  val qqline : ?color:[> `RGB ] obj -> ?stroke_width:float -> [> `RPlot ] obj -> float array -> r_plot
+
+  (** Adds manual legend rows, like R's [legend(legend = labels, col = colors)].
+
+      Each label is paired with the color at the same position and drawn as a swatch row in the
+      legend box. Once any manual row exists, it replaces the automatic legend built from labeled
+      series. Calling again appends more rows. Unlike dm::legend(), colors are not recycled here:
+      the vectors must match in length. Empty vectors add nothing.
+
+      {b Example:}
+
+      {@cpp[
+      const auto up = dm::RGB{37, 99, 235};
+      const auto down = dm::RGB{220, 38, 38};
+      auto plt = dm::Plot();
+      plt.points(dm::c(1.0, 2.0), dm::c(1.0, 2.0), up)
+         .points(dm::c(1.0, 2.0), dm::c(2.0, 1.0), down)
+         .legend({"rising", "falling"}, {up, down});
+      std::print("{}\n", plt.legend_entries().size());  // 2
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [legend()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/legend.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::legend(std::vector<std::string> labels, std::vector<RGBA> colors)]
+
+      @param labels Row texts, in display order.
+      @param colors Swatch colors, one per label.
+      @return This plot, for chaining.
+      @raise Invalid_argument If [labels] and [colors] differ in length. (C++
+        [std::invalid_argument])
+      @see "dm::legend() for the recycling" C++ [dm::legend() for the recycling]
+      @see "pipe-friendly layer" C++ [pipe-friendly layer] *)
+  val legend : [> `RPlot ] obj -> string list -> [> `RGB ] obj list -> r_plot
+
+  (** Draws [label] centered on the data point ([x], [y]), like R's [text(x, y, labels = label)].
+
+      The text is centered vertically on the point and, by default, horizontally too, like R's
+      default [adj]; [hjust] 0 starts the text at the point and 1 ends it there (values in between
+      round to the nearest of the three). The point counts toward the automatic axis ranges, but
+      the text's extent does not, so long labels near the edge can overflow. Text layers never
+      appear in the legend, and set_col() recolors them along with the data.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 2.0))
+                     .text(2.0, 4.4, "peak", dm::RGB{220, 38, 38}, 16.0);
+      std::print("{} {}\n", plt.series()[1].label, plt.series()[1].marker_size);  // peak 16
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [text()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/text.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::text(double x, double y, std::string label, RGBA color = ..., double font_size = 14.0, double hjust = 0.5)]
+
+      @param x Horizontal position, in data units.
+      @param y Vertical position, in data units.
+      @param label The text to draw (XML-escaped in SVG output).
+      @param color Text color (default near-black [{17, 24, 39}]). (optional: C++ default)
+      @param font_size Font size in pixels (default 14). (optional; C++ default [14.0])
+      @param hjust Horizontal justification: 0 left, 0.5 centred (default), 1 right. (optional;
+        C++ default [0.5])
+      @return This plot, for chaining.
+      @raise Invalid_argument If [hjust] is outside \[0, 1\]. (C++ [std::invalid_argument])
+      @see "pie()" C++ [pie()]
+      @see "legend()" C++ [legend()] *)
+  val text : ?color:[> `RGB ] obj -> ?font_size:float -> ?hjust:float -> [> `RPlot ] obj -> float -> float -> string -> r_plot
+
+  (** Draws the closed polygon through the vertices (x\[i\], y\[i\]), like R's
+      [polygon(x, y, col = color)].
+
+      The last vertex joins the first automatically. Filled polygons (the default) are painted
+      with [color] (plus a 1-pixel outline in SVG; the raster fill uses the even-odd rule);
+      unfilled ones draw a 2-pixel outline only (R's default is unfilled). Translucent colors work
+      well for shaded regions such as confidence bands. Vertices count toward the axis ranges.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot()
+                     .polygon({0.0, 1.0, 0.5}, {0.0, 0.0, 1.0}, dm::RGBA{37, 99, 235, 0.4})
+                     .polygon({0.2, 0.8, 0.8, 0.2}, {0.1, 0.1, 0.4, 0.4}, dm::RGB{0, 0, 0}, false);
+      std::print("{}\n", plt.series()[1].filled);  // false
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [polygon()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/polygon.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::polygon(std::vector<double> x, std::vector<double> y, RGBA color = ..., bool filled = true)]
+
+      @param x Vertex x coordinates, in order around the polygon.
+      @param y Vertex y coordinates, paired with [x].
+      @param color Fill (and outline) color (default blue [{37, 99, 235}]). (optional: C++
+        default)
+      @param filled True (the default) fills; false draws the outline only. (optional; C++ default
+        [true])
+      @return This plot, for chaining.
+      @raise Invalid_argument If the coordinates are empty or have different lengths. (C++
+        [std::invalid_argument])
+      @see "pie()" C++ [pie()]
+      @see "segments()" C++ [segments()] *)
+  val polygon : ?color:[> `RGB ] obj -> ?filled:bool -> [> `RPlot ] obj -> float array -> float array -> r_plot
+
+  (** Draws a grid of coloured rectangles, one per value of [z], like R's [image(x, y, z)].
+
+      Cell (i, j) is centred on (x\[i\], y\[j\]) and reaches halfway to its neighbours (a half
+      step beyond the outermost centres). Its colour is the palette entry for z\[i\]\[j\] on a
+      linear scale from [z_min] to [z_max]; NaN cells are left empty. Each run of vertically
+      adjacent cells with the same palette colour in one column is added as a single filled
+      polygon, so a short palette keeps large grids (e.g. spectrograms) small.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::graphics::RPlot::create().image({0.0, 1.0}, {0.0, 1.0, 2.0}, {{1, 2, 3}, {4, 5, 6}});
+      std::print("{}\n", plt.series().size());  // 6
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [image()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/image.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::image(const std::vector<double> & x, const std::vector<double> & y, const std::vector<std::vector<double>> & z, std::vector<RGBA> palette = {}, double z_min = ..., double z_max = ...)]
+
+      @param x Cell centres along x, increasing (at least 2).
+      @param y Cell centres along y, increasing (at least 2).
+      @param z Values, z\[i\]\[j\] at (x\[i\], y\[j\]); z.size() == x.size() and each row has
+        y.size() entries.
+      @param palette Colours from low to high (default terrain_colors(12)). (optional; C++ default
+        [{}])
+      @param z_min Value mapped to the first colour; NaN (the default) uses the smallest z.
+        (optional: C++ default)
+      @param z_max Value mapped to the last colour; NaN (the default) uses the largest z.
+        (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument If the sizes do not match, x or y is not increasing, or the palette
+        is empty. (C++ [std::invalid_argument])
+      @see "terrain_colors()" C++ [terrain_colors()]
+      @see "polygon()" C++ [polygon()] *)
+  val image : ?palette:[> `RGB ] obj list -> ?z_min:float -> ?z_max:float -> [> `RPlot ] obj -> float array -> float array -> float array list -> r_plot
+
+  (** Draws one straight segment from (x0\[i\], y0\[i\]) to (x1\[i\], y1\[i\]) for each i, like
+      R's [segments(x0, y0, x1, y1)].
+
+      All segments share [color] and [stroke_width] and form one Segment layer; their end points
+      count toward the axis ranges. Useful for error bars, residual sticks, and dendrograms.
+
+      {b Example:}
+
+      {@cpp[
+      const auto x = dm::c(1.0, 2.0, 3.0);
+      const auto y = dm::c(2.0, 3.5, 3.0);
+      auto plt = dm::Plot(x, y).segments(x, y - 0.5, x, y + 0.5);  // +/- 0.5 error bars
+      std::print("{}\n", plt.series()[1].x.size());  // 6 (start, end, start, end, ...)
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R [segments()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/segments.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::segments(std::vector<double> x0, std::vector<double> y0, std::vector<double> x1, std::vector<double> y1, RGBA color = ..., double stroke_width = 1.0)]
+
+      @param x0 Start x coordinates.
+      @param y0 Start y coordinates.
+      @param x1 End x coordinates.
+      @param y1 End y coordinates.
+      @param color Segment color (default opaque black). (optional: C++ default)
+      @param stroke_width Segment width in pixels (default 1). (optional; C++ default [1.0])
+      @return This plot, for chaining.
+      @raise Invalid_argument If the four vectors differ in length or are empty. (C++
+        [std::invalid_argument])
+      @see "abline()" C++ [abline()]
+      @see "polygon()" C++ [polygon()] *)
+  val segments : ?color:[> `RGB ] obj -> ?stroke_width:float -> [> `RPlot ] obj -> float array -> float array -> float array -> float array -> r_plot
+
+  (** Adds a right-continuous step line.
+
+      Each interval holds its left value until the next x. Requires strictly increasing x.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().steps({0, 1}, {2, 4});
+      std::print("{}\n", plot.series().size());  // 1
+      ]}
+
+      {b References:}
+
+      {ul
+      {- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::steps(const std::vector<double> & x, const std::vector<double> & y, std::string label = "", RGBA color = ..., double stroke_width = 2.0)]
+
+      @param x Horizontal coordinates.
+      @param y Vertical coordinates.
+      @param label Optional legend label. (optional; C++ default [""])
+      @param color Mark color. (optional: C++ default)
+      @param stroke_width Stroke width in pixels. (optional; C++ default [2.0])
+      @return This plot, for chaining.
+      @raise Invalid_argument For empty, nonfinite, mismatched or invalid inputs. (C++
+        [std::invalid_argument]) *)
+  val steps : ?label:string -> ?color:[> `RGB ] obj -> ?stroke_width:float -> [> `RPlot ] obj -> float array -> float array -> r_plot
+
+  (** Adds vertical sticks from a baseline.
+
+      One stick per (x, y) pair. Negative excursions are drawn below the baseline.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().stems({0, 1}, {-2, 4});
+      std::print("{}\n", plot.series().size());  // 1
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::stems(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ..., double stroke_width = 2.0)]
+
+      @param x Horizontal coordinates.
+      @param y Vertical coordinates.
+      @param baseline Baseline in y data units. (optional; C++ default [0.0])
+      @param color Mark color. (optional: C++ default)
+      @param stroke_width Stroke width in pixels. (optional; C++ default [2.0])
+      @return This plot, for chaining.
+      @raise Invalid_argument For empty, nonfinite, mismatched or invalid inputs. (C++
+        [std::invalid_argument]) *)
+  val stems : ?baseline:float -> ?color:[> `RGB ] obj -> ?stroke_width:float -> [> `RPlot ] obj -> float array -> float array -> r_plot
+
+  (** Adds a stem and marker per observation.
+
+      Markers sit at the observations and share the stem color.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().lollipop({0, 1}, {2, 4});
+      std::print("{}\n", plot.series().size());  // 2
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::lollipop(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ..., double marker_size = 4.0)]
+
+      @param x Horizontal coordinates.
+      @param y Vertical coordinates.
+      @param baseline Baseline in y data units. (optional; C++ default [0.0])
+      @param color Mark color. (optional: C++ default)
+      @param marker_size Marker radius in pixels. (optional; C++ default [4.0])
+      @return This plot, for chaining.
+      @raise Invalid_argument For empty, nonfinite, mismatched or invalid inputs. (C++
+        [std::invalid_argument]) *)
+  val lollipop : ?baseline:float -> ?color:[> `RGB ] obj -> ?marker_size:float -> [> `RPlot ] obj -> float array -> float array -> r_plot
+
+  (** Fills the area between a curve and a baseline.
+
+      Requires strictly increasing x and at least two samples. Supports excursions above and below
+      the baseline.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().area({0, 1}, {2, 4});
+      std::print("{}\n", plot.series().size());  // 1
+      ]}
+
+      {b References:}
+
+      {ul
+      {- https://ggplot2.tidyverse.org/reference/geom_ribbon.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::area(const std::vector<double> & x, const std::vector<double> & y, double baseline = 0.0, RGBA color = ...)]
+
+      @param x Horizontal coordinates.
+      @param y Vertical coordinates.
+      @param baseline Baseline in y data units. (optional; C++ default [0.0])
+      @param color Fill color, including opacity. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument For empty, nonfinite, mismatched or invalid inputs. (C++
+        [std::invalid_argument]) *)
+  val area : ?baseline:float -> ?color:[> `RGB ] obj -> [> `RPlot ] obj -> float array -> float array -> r_plot
+
+  (** Fills the band between lower and upper curves.
+
+      Requires at least two strictly increasing x coordinates and lower <= upper at each x.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().ribbon({0, 1}, {1, 2}, {3, 4});
+      std::print("{}\n", plot.series().size());  // 1
+      ]}
+
+      {b References:}
+
+      {ul
+      {- https://ggplot2.tidyverse.org/reference/geom_ribbon.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::ribbon(const std::vector<double> & x, const std::vector<double> & lower, const std::vector<double> & upper, RGBA color = ...)]
+
+      @param x Horizontal coordinates.
+      @param lower Lower endpoint at each x.
+      @param upper Upper endpoint at each x.
+      @param color Fill color, including opacity. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument For empty, nonfinite, mismatched or invalid inputs. (C++
+        [std::invalid_argument]) *)
+  val ribbon : ?color:[> `RGB ] obj -> [> `RPlot ] obj -> float array -> float array -> float array -> r_plot
+
+  (** Adds vertical intervals with horizontal end caps.
+
+      A zero cap width draws plain intervals. Lower endpoints must be <= upper endpoints.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().error_bars({1}, {2}, {4});
+      std::print("{}\n", plot.series().size());  // 1
+      ]}
+
+      {b References:}
+
+      {ul
+      {- https://ggplot2.tidyverse.org/reference/geom_linerange.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::error_bars(const std::vector<double> & x, const std::vector<double> & lower, const std::vector<double> & upper, double cap_width = 0.12, RGBA color = ..., double stroke_width = 2.0)]
+
+      @param x Horizontal coordinates.
+      @param lower Lower endpoint at each x.
+      @param upper Upper endpoint at each x.
+      @param cap_width Full cap width in x data units. (optional; C++ default [0.12])
+      @param color Mark color. (optional: C++ default)
+      @param stroke_width Stroke width in pixels. (optional; C++ default [2.0])
+      @return This plot, for chaining.
+      @raise Invalid_argument For empty, nonfinite, mismatched or invalid inputs. (C++
+        [std::invalid_argument]) *)
+  val error_bars : ?cap_width:float -> ?color:[> `RGB ] obj -> ?stroke_width:float -> [> `RPlot ] obj -> float array -> float array -> float array -> r_plot
+
+  (** Adds filled rectangles defined by data-space bounds.
+
+      One rectangle per matched row. Lower bounds must be <= corresponding upper bounds.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().rectangles({0}, {1}, {2}, {3});
+      std::print("{}\n", plot.series().size());  // 1
+      ]}
+
+      {b References:}
+
+      {ul
+      {- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rect.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::rectangles(const std::vector<double> & left, const std::vector<double> & bottom, const std::vector<double> & right, const std::vector<double> & top, std::string label = "", RGBA color = ...)]
+
+      @param left Left x bounds.
+      @param bottom Lower y bounds.
+      @param right Right x bounds.
+      @param top Upper y bounds.
+      @param label Optional legend label. (optional; C++ default [""])
+      @param color Fill color, including opacity. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument For empty, nonfinite, mismatched or invalid inputs. (C++
+        [std::invalid_argument]) *)
+  val rectangles : ?label:string -> ?color:[> `RGB ] obj -> [> `RPlot ] obj -> float array -> float array -> float array -> float array -> r_plot
+
+  (** Adds horizontal bars anchored at x = 0.
+
+      Positions are y centers. Negative values extend left of zero.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().horizontal_bars({0, 1}, {2, -4});
+      std::print("{}\n", plot.series().size());  // 2
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::horizontal_bars(const std::vector<double> & positions, const std::vector<double> & values, std::string label = "", RGBA color = ..., double bar_height = 0.80000000000000004)]
+
+      @param positions Bar centers along y.
+      @param values Bar ends along x.
+      @param label Optional legend label. (optional; C++ default [""])
+      @param color Mark color. (optional: C++ default)
+      @param bar_height Bar height in y data units. (optional; C++ default [0.80000000000000004])
+      @return This plot, for chaining.
+      @raise Invalid_argument For empty, nonfinite, mismatched or invalid inputs. (C++
+        [std::invalid_argument]) *)
+  val horizontal_bars : ?label:string -> ?color:[> `RGB ] obj -> ?bar_height:float -> [> `RPlot ] obj -> float array -> float array -> r_plot
+
+  (** Adds adjacent bars for multiple series at each category.
+
+      Uses equal subdivisions of the group width. All rows must match the category count. Labels,
+      if supplied, must match the series count. An empty palette uses default colors.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().grouped_bars({0, 1}, {{1, 2}, {3, 4}});
+      std::print("{}\n", plot.series().size());  // 2
+      ]}
+
+      {b References:}
+
+      {ul
+      {- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::grouped_bars(const std::vector<double> & x, const std::vector<std::vector<double>> & values, const std::vector<std::string> & labels = {}, const std::vector<RGBA> & colors = {}, double group_width = 0.80000000000000004)]
+
+      @param x Horizontal coordinates.
+      @param values One row per series, one column per category.
+      @param labels Optional series labels. (optional; C++ default [{}])
+      @param colors Optional palette, recycled across series. (optional; C++ default [{}])
+      @param group_width Total group width in x data units. (optional; C++ default
+        [0.80000000000000004])
+      @return This plot, for chaining.
+      @raise Invalid_argument For empty, nonfinite, mismatched or invalid inputs. (C++
+        [std::invalid_argument]) *)
+  val grouped_bars : ?labels:string list -> ?colors:[> `RGB ] obj list -> ?group_width:float -> [> `RPlot ] obj -> float array -> float array list -> r_plot
+
+  (** Stacks positive and negative values separately from zero.
+
+      All rows must match the category count. Labels, if supplied, must match the series count. An
+      empty palette uses default colors.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().stacked_bars({0}, {{2}, {-1}});
+      std::print("{}\n", plot.series().size());  // 2
+      ]}
+
+      {b References:}
+
+      {ul
+      {- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::stacked_bars(const std::vector<double> & x, const std::vector<std::vector<double>> & values, const std::vector<std::string> & labels = {}, const std::vector<RGBA> & colors = {}, double bar_width = 0.80000000000000004)]
+
+      @param x Horizontal coordinates.
+      @param values One row per series, one column per category.
+      @param labels Optional series labels. (optional; C++ default [{}])
+      @param colors Optional palette, recycled across series. (optional; C++ default [{}])
+      @param bar_width Stack width in x data units. (optional; C++ default [0.80000000000000004])
+      @return This plot, for chaining.
+      @raise Invalid_argument For empty, nonfinite, mismatched or invalid inputs. (C++
+        [std::invalid_argument]) *)
+  val stacked_bars : ?labels:string list -> ?colors:[> `RGB ] obj list -> ?bar_width:float -> [> `RPlot ] obj -> float array -> float array list -> r_plot
+
+  (** Adds floating bars for cumulative changes.
+
+      Bars span the previous and next total in input order, starting at zero. Requires strictly
+      increasing x.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().waterfall({0, 1}, {4, -2});
+      std::print("{}\n", plot.series().size());  // 2
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::waterfall(const std::vector<double> & x, const std::vector<double> & changes, double bar_width = 0.80000000000000004, RGBA increase = ..., RGBA decrease = ...)]
+
+      @param x Horizontal coordinates.
+      @param changes Signed increments, in order.
+      @param bar_width Bar width in x data units. (optional; C++ default [0.80000000000000004])
+      @param increase Fill for nonnegative changes. (optional: C++ default)
+      @param decrease Fill for negative changes. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument For empty, nonfinite, mismatched or invalid inputs. (C++
+        [std::invalid_argument]) *)
+  val waterfall : ?bar_width:float -> ?increase:[> `RGB ] obj -> ?decrease:[> `RGB ] obj -> [> `RPlot ] obj -> float array -> float array -> r_plot
+
+  (** Adds an empirical cumulative distribution step line.
+
+      Sorts the sample and combines ties into one jump. The curve spans the sample extrema. Its
+      value after each jump is the fraction of observations at or below that sample value.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().ecdf({1, 1, 2});
+      std::print("{}\n", plot.series().size());  // 1
+      ]}
+
+      {b References:}
+
+      {ul
+      {- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ecdf.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::ecdf(std::vector<double> sample, std::string label = "", RGBA color = ..., double stroke_width = 2.0)]
+
+      @param sample Finite observations, in any order.
+      @param label Optional legend label. (optional; C++ default [""])
+      @param color Mark color. (optional: C++ default)
+      @param stroke_width Stroke width in pixels. (optional; C++ default [2.0])
+      @return This plot, for chaining.
+      @raise Invalid_argument For empty, nonfinite, mismatched or invalid inputs. (C++
+        [std::invalid_argument]) *)
+  val ecdf : ?label:string -> ?color:[> `RGB ] obj -> ?stroke_width:float -> [> `RPlot ] obj -> float array -> r_plot
+
+  (** Adds short vertical ticks at observed x values.
+
+      Tick endpoints are in data coordinates and contribute to automatic limits.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().rug({1, 2});
+      std::print("{}\n", plot.series().size());  // 1
+      ]}
+
+      {b References:}
+
+      {ul
+      {- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rug.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::rug(const std::vector<double> & x, double bottom = 0.0, double top = 0.050000000000000003, RGBA color = ...)]
+
+      @param x Horizontal coordinates.
+      @param bottom Starting y coordinate. (optional; C++ default [0.0])
+      @param top Ending y coordinate, which must differ from bottom. (optional; C++ default
+        [0.050000000000000003])
+      @param color Mark color. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument For empty, nonfinite, mismatched or invalid inputs. (C++
+        [std::invalid_argument]) *)
+  val rug : ?bottom:float -> ?top:float -> ?color:[> `RGB ] obj -> [> `RPlot ] obj -> float array -> r_plot
+
+  (** Adds a Gaussian kernel density estimate.
+
+      Uses the GGPlot density bandwidth rule and 200 equally spaced evaluation points. Requires at
+      least two observations.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().density({1, 2, 3});
+      std::print("{}\n", plot.series().size());  // 1
+      ]}
+
+      {b References:}
+
+      {ul
+      {- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/density.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::density(const std::vector<double> & sample, std::string label = "", RGBA color = ...)]
+
+      @param sample Finite observations, in any order.
+      @param label Optional legend label. (optional; C++ default [""])
+      @param color Mark color. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument For empty, nonfinite, mismatched or invalid inputs. (C++
+        [std::invalid_argument]) *)
+  val density : ?label:string -> ?color:[> `RGB ] obj -> [> `RPlot ] obj -> float array -> r_plot
+
+  (** Adds a vertical mirrored kernel density for one sample.
+
+      Uses the same estimator as density(). Each violin is scaled to its own peak. Requires at
+      least two observations.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().violin(0, {1, 2, 3});
+      std::print("{}\n", plot.series().size());  // 1
+      ]}
+
+      {b References:}
+
+      {ul
+      {- https://ggplot2.tidyverse.org/reference/geom_violin.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::violin(double position, const std::vector<double> & sample, double width = 0.80000000000000004, RGBA color = ...)]
+
+      @param position Center in x data units.
+      @param sample Finite observations, in any order.
+      @param width Full width at peak density, in x data units. (optional; C++ default
+        [0.80000000000000004])
+      @param color Fill color, including opacity. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument For empty, nonfinite, mismatched or invalid inputs. (C++
+        [std::invalid_argument]) *)
+  val violin : ?width:float -> ?color:[> `RGB ] obj -> [> `RPlot ] obj -> float -> float array -> r_plot
+
+  (** Adds markers with independently specified radii.
+
+      Marker areas grow with radius squared. A radius of zero omits the observation.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().bubbles({1, 2}, {3, 4}, {5, 9});
+      std::print("{}\n", plot.series().size());  // 2
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::bubbles(const std::vector<double> & x, const std::vector<double> & y, const std::vector<double> & radii, std::string label = "", RGBA color = ...)]
+
+      @param x Horizontal coordinates.
+      @param y Vertical coordinates.
+      @param radii Nonnegative marker radii in pixels.
+      @param label Optional legend label. (optional; C++ default [""])
+      @param color Fill color, including opacity. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument For empty, nonfinite, mismatched or invalid inputs. (C++
+        [std::invalid_argument]) *)
+  val bubbles : ?label:string -> ?color:[> `RGB ] obj -> [> `RPlot ] obj -> float array -> float array -> float array -> r_plot
+
+  (** Adds one arrow for each data-space displacement vector.
+
+      The two head strokes are computed in data coordinates, so axis scaling affects their
+      displayed angles. Zero-length arrows are omitted.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().arrows({0}, {0}, {1}, {2});
+      std::print("{}\n", plot.series().size());  // 1
+      ]}
+
+      {b References:}
+
+      {ul
+      {- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/arrows.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::arrows(const std::vector<double> & x, const std::vector<double> & y, const std::vector<double> & dx, const std::vector<double> & dy, double head_fraction = 0.22, RGBA color = ..., double stroke_width = 2.0)]
+
+      @param x Horizontal coordinates.
+      @param y Vertical coordinates.
+      @param dx Horizontal displacements.
+      @param dy Vertical displacements.
+      @param head_fraction Backward head length as a fraction of the shaft, in \[0, 1\].
+        (optional; C++ default [0.22])
+      @param color Mark color. (optional: C++ default)
+      @param stroke_width Stroke width in pixels. (optional; C++ default [2.0])
+      @return This plot, for chaining.
+      @raise Invalid_argument For empty, nonfinite, mismatched or invalid inputs. (C++
+        [std::invalid_argument]) *)
+  val arrows : ?head_fraction:float -> ?color:[> `RGB ] obj -> ?stroke_width:float -> [> `RPlot ] obj -> float array -> float array -> float array -> float array -> r_plot
+
+  (** Adds the contour of a sampled scalar field at a given level.
+
+      Uses marching squares, mapping tile intersections to the supplied coordinates. A level with
+      no intersections adds no marks. Requires two increasing coordinates per axis.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().contour({0, 1}, {0, 1}, {{0, 1}, {0, 1}}, 0.5);
+      std::print("{}\n", plot.series().size());  // 1
+      ]}
+
+      {b References:}
+
+      {ul
+      {- https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/contour.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::contour(const std::vector<double> & x, const std::vector<double> & y, const std::vector<std::vector<double>> & z, double level, RGBA color = ..., double stroke_width = 2.0)]
+
+      @param x Horizontal coordinates.
+      @param y Vertical coordinates.
+      @param z Finite grid indexed as z\[y index\]\[x index\].
+      @param level Scalar contour level.
+      @param color Mark color. (optional: C++ default)
+      @param stroke_width Stroke width in pixels. (optional; C++ default [2.0])
+      @return This plot, for chaining.
+      @raise Invalid_argument For empty, nonfinite, mismatched or invalid inputs. (C++
+        [std::invalid_argument])
+      @raise Error [(`Length_error, _)] If the grid geometry is unrepresentable. (C++
+        [std::length_error]) *)
+  val contour : ?color:[> `RGB ] obj -> ?stroke_width:float -> [> `RPlot ] obj -> float array -> float array -> float array list -> float -> r_plot
+
+  (** Draws open-to-close bodies with low-to-high wicks.
+
+      Positions must strictly increase. If open equals close, draws a horizontal doji mark.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().candlesticks({0}, {2}, {4}, {1}, {3});
+      std::print("{}\n", plot.series().size());  // 2
+      ]}
+
+      {b References:}
+
+      {ul
+      {- https://plotly.com/python/candlestick-charts/}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::candlesticks(const std::vector<double> & x, const std::vector<double> & open, const std::vector<double> & high, const std::vector<double> & low, const std::vector<double> & close, double width = 0.59999999999999998, RGBA rising = ..., RGBA falling = ...)]
+
+      @param x Positions in x data units.
+      @param open_ Opening values.
+      @param high Upper endpoints.
+      @param low Lower endpoints.
+      @param close Closing values.
+      @param width Full body or tick span in x data units. (optional; C++ default
+        [0.59999999999999998])
+      @param rising Color when close is at or above open. (optional: C++ default)
+      @param falling Color when close is below open. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument If data or geometry is empty, mismatched, nonfinite or invalid. (C++
+        [std::invalid_argument]) *)
+  val candlesticks : ?width:float -> ?rising:[> `RGB ] obj -> ?falling:[> `RGB ] obj -> [> `RPlot ] obj -> float array -> float array -> float array -> float array -> float array -> r_plot
+
+  (** Draws low-to-high bars with a left opening tick and a right closing tick.
+
+      Positions must strictly increase.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().ohlc({0}, {2}, {4}, {1}, {3});
+      std::print("{}\n", plot.series().size());  // 1
+      ]}
+
+      {b References:}
+
+      {ul
+      {- https://plotly.com/python/ohlc-charts/}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::ohlc(const std::vector<double> & x, const std::vector<double> & open, const std::vector<double> & high, const std::vector<double> & low, const std::vector<double> & close, double width = 0.59999999999999998, RGBA rising = ..., RGBA falling = ...)]
+
+      @param x Positions in x data units.
+      @param open_ Opening values.
+      @param high Upper endpoints.
+      @param low Lower endpoints.
+      @param close Closing values.
+      @param width Full body or tick span in x data units. (optional; C++ default
+        [0.59999999999999998])
+      @param rising Color when close is at or above open. (optional: C++ default)
+      @param falling Color when close is below open. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument If data or geometry is empty, mismatched, nonfinite or invalid. (C++
+        [std::invalid_argument]) *)
+  val ohlc : ?width:float -> ?rising:[> `RGB ] obj -> ?falling:[> `RGB ] obj -> [> `RPlot ] obj -> float array -> float array -> float array -> float array -> float array -> r_plot
+
+  (** Connects two observations along each horizontal category row.
+
+      Start and end may appear in either order. Both endpoints are retained when they coincide.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().dumbbell({0}, {2}, {4});
+      std::print("{}\n", plot.series().size());  // 3
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::dumbbell(const std::vector<double> & positions, const std::vector<double> & start, const std::vector<double> & end, RGBA first = ..., RGBA second = ...)]
+
+      @param positions Category centers on y.
+      @param start First observations on x.
+      @param end_ Second observations on x.
+      @param first First marker color. (optional: C++ default)
+      @param second Second marker color. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument If data or geometry is empty, mismatched, nonfinite or invalid. (C++
+        [std::invalid_argument]) *)
+  val dumbbell : ?first:[> `RGB ] obj -> ?second:[> `RGB ] obj -> [> `RPlot ] obj -> float array -> float array -> float array -> r_plot
+
+  (** Stacks one dot per observation at each distinct sample value.
+
+      Exact ties stack vertically at integer heights starting at one. The sample is sorted
+      internally.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().dot_stack({1, 1, 2});
+      std::print("{}\n", plot.series().size());  // 1
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::dot_stack(std::vector<double> sample, RGBA color = ..., double marker_size = 4.0)]
+
+      @param sample Finite observations.
+      @param color Marker color. (optional: C++ default)
+      @param marker_size Marker radius in pixels. (optional; C++ default [4.0])
+      @return This plot, for chaining.
+      @raise Invalid_argument If data or geometry is empty, mismatched, nonfinite or invalid. (C++
+        [std::invalid_argument]) *)
+  val dot_stack : ?color:[> `RGB ] obj -> ?marker_size:float -> [> `RPlot ] obj -> float array -> r_plot
+
+  (** Draws two nonnegative populations on opposite sides of zero.
+
+      The first group extends left and the second group extends right. Set y tick labels for age
+      bands.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().population_pyramid({0}, {3}, {4});
+      std::print("{}\n", plot.series().size());  // 2
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::population_pyramid(const std::vector<double> & positions, const std::vector<double> & left, const std::vector<double> & right, std::string left_label = "", std::string right_label = "", double bar_height = 0.80000000000000004)]
+
+      @param positions Category centers on y.
+      @param left Nonnegative first group magnitudes.
+      @param right Nonnegative second group magnitudes.
+      @param left_label Optional first group legend label. (optional; C++ default [""])
+      @param right_label Optional second group legend label. (optional; C++ default [""])
+      @param bar_height Bar height in y data units. (optional; C++ default [0.80000000000000004])
+      @return This plot, for chaining.
+      @raise Invalid_argument If data or geometry is empty, mismatched, nonfinite or invalid. (C++
+        [std::invalid_argument]) *)
+  val population_pyramid : ?left_label:string -> ?right_label:string -> ?bar_height:float -> [> `RPlot ] obj -> float array -> float array -> float array -> r_plot
+
+  (** Connects the centers of equal-width histogram bins.
+
+      Uses the same counts and boundary convention as hist(). Adds zero-count endpoints one bin
+      outside the first and last centers.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().frequency_polygon({0, 1, 2}, 2);
+      std::print("{}\n", plot.series().size());  // 1
+      ]}
+
+      {b References:}
+
+      {ul
+      {- https://ggplot2.tidyverse.org/reference/geom_histogram.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::frequency_polygon(const std::vector<double> & sample, std::size_t bins = 10, RGBA color = ...)]
+
+      @param sample Finite sample.
+      @param bins Positive bin count. (optional; C++ default [10])
+      @param color Layer color. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument On empty, mismatched, nonfinite or invalid input. (C++
+        [std::invalid_argument]) *)
+  val frequency_polygon : ?bins:int -> ?color:[> `RGB ] obj -> [> `RPlot ] obj -> float array -> r_plot
+
+  (** Plots the empirical quantiles of two samples.
+
+      Uses the shorter sample size as the number of equally spaced probabilities including 0 and
+      1. Interpolates between ordered values. Each sample must have at least two observations.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().qqplot({1, 2, 3}, {2, 4});
+      std::print("{}\n", plot.series().size());  // 1
+      ]}
+
+      {b References:}
+
+      {ul
+      {- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::qqplot(std::vector<double> x, std::vector<double> y, RGBA color = ...)]
+
+      @param x Sample for the horizontal axis.
+      @param y Sample for the vertical axis.
+      @param color Layer color. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument On empty, mismatched, nonfinite or invalid input. (C++
+        [std::invalid_argument]) *)
+  val qqplot : ?color:[> `RGB ] obj -> [> `RPlot ] obj -> float array -> float array -> r_plot
+
+  (** Plots paired differences against paired means.
+
+      Adds the mean difference and limits at mean difference ± 1.96 sample standard deviations.
+      Requires two or more pairs.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().bland_altman({1, 2}, {1, 3});
+      std::print("{}\n", plot.series().size());  // 1
+      ]}
+
+      {b References:}
+
+      {ul
+      {- https://doi.org/10.1016/S0140-6736(86)90837-8}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::bland_altman(const std::vector<double> & first, const std::vector<double> & second, RGBA color = ...)]
+
+      @param first First measurements.
+      @param second Second measurements, subtracted from the first.
+      @param color Layer color. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument On empty, mismatched, nonfinite or invalid input. (C++
+        [std::invalid_argument]) *)
+  val bland_altman : ?color:[> `RGB ] obj -> [> `RPlot ] obj -> float array -> float array -> r_plot
+
+  (** Plots sample autocorrelations as vertical stems.
+
+      Full autocorrelation starts at lag zero. Partial autocorrelation starts at lag one. Uses the
+      core time-series estimators.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().autocorrelation({1, 4, 2, 1}, 2);
+      std::print("{}\n", plot.series().size());  // 1
+      ]}
+
+      {b References:}
+
+      {ul
+      {- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/acf.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::autocorrelation(const std::vector<double> & sample, std::size_t max_lag, bool partial = false, RGBA color = ...)]
+
+      @param sample Finite, nonconstant series with at least two samples.
+      @param max_lag Largest lag, less than the series length.
+      @param partial Draw the partial autocorrelation when true. (optional; C++ default [false])
+      @param color Layer color. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument On empty, mismatched, nonfinite or invalid input. (C++
+        [std::invalid_argument]) *)
+  val autocorrelation : ?partial:bool -> ?color:[> `RGB ] obj -> [> `RPlot ] obj -> float array -> int -> r_plot
+
+  (** Plots point estimates with horizontal intervals.
+
+      Requires lower <= estimate <= upper for each row. Labels can be added with y_ticks() and a
+      reference value with abline_v().
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().forest({0}, {1}, {0.5}, {2});
+      std::print("{}\n", plot.series().size());  // 2
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::forest(const std::vector<double> & positions, const std::vector<double> & estimate, const std::vector<double> & lower, const std::vector<double> & upper, RGBA color = ...)]
+
+      @param positions Row positions along y.
+      @param estimate Point estimates.
+      @param lower Lower interval ends.
+      @param upper Upper interval ends.
+      @param color Layer color. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument On empty, mismatched, nonfinite or invalid input. (C++
+        [std::invalid_argument]) *)
+  val forest : ?color:[> `RGB ] obj -> [> `RPlot ] obj -> float array -> float array -> float array -> float array -> r_plot
+
+  (** Draws descending category shares and their cumulative share.
+
+      Bars and cumulative line share a 0–100 percent scale. Stable sorting preserves input order
+      among ties.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().pareto({1, 2, 3});
+      std::print("{}\n", plot.series().size());  // 2
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::pareto(const std::vector<double> & counts, const std::vector<std::string> & labels = {}, RGBA color = ...)]
+
+      @param counts Nonnegative finite weights, with a positive finite total.
+      @param labels Optional category labels in input order. (optional; C++ default [{}])
+      @param color Layer color. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument On empty, mismatched, nonfinite or invalid input. (C++
+        [std::invalid_argument]) *)
+  val pareto : ?labels:string list -> ?color:[> `RGB ] obj -> [> `RPlot ] obj -> float array -> r_plot
+
+  (** Fills cumulative bands above a common zero baseline.
+
+      Rows are series, and corresponding columns share x positions. Requires at least two strictly
+      increasing x values and finite nonnegative heights.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().stacked_area({0, 1}, {{1, 2}, {3, 4}});
+      std::print("{}\n", plot.series().size());  // 2
+      ]}
+
+      {b References:}
+
+      {ul
+      {- https://ggplot2.tidyverse.org/reference/geom_ribbon.html}}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::stacked_area(const std::vector<double> & x, const std::vector<std::vector<double>> & values, const std::vector<RGBA> & colors = {})]
+
+      @param x Ordered horizontal coordinates.
+      @param values One row of heights per series.
+      @param colors Optional palette, recycled. An empty palette uses built-in categorical colors.
+        (optional; C++ default [{}])
+      @return This plot, for chaining.
+      @raise Invalid_argument On empty, mismatched, nonfinite or invalid input. (C++
+        [std::invalid_argument]) *)
+  val stacked_area : ?colors:[> `RGB ] obj list -> [> `RPlot ] obj -> float array -> float array list -> r_plot
+
+  (** Connects one normalized observation across parallel axes.
+
+      Draws a \[0, 1\] vertical scale for each column. Caller chooses the normalization (for
+      example per-column min–max).
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().parallel_coordinates({{0.1, 0.8}, {0.4, 0.9}});
+      std::print("{}\n", plot.series().size());  // 3
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::parallel_coordinates(const std::vector<std::vector<double>> & rows, const std::vector<std::string> & labels = {}, RGBA color = ...)]
+
+      @param rows Observation rows, each with the same two or more values in \[0, 1\].
+      @param labels Optional axis labels, one per column. (optional; C++ default [{}])
+      @param color Observation-line color. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument On empty, mismatched, nonfinite or invalid input. (C++
+        [std::invalid_argument]) *)
+  val parallel_coordinates : ?labels:string list -> ?color:[> `RGB ] obj -> [> `RPlot ] obj -> float array list -> r_plot
+
+  (** Plots nonnegative triples using barycentric coordinates.
+
+      Each row is divided by its positive total. Components map to the left, right and top vertex
+      in that order. Uses Cartesian axes hidden by the caller for a clean diagram.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().ternary({{1, 2, 3}});
+      std::print("{}\n", plot.series().size());  // 2
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::ternary(const std::vector<std::vector<double>> & values, const std::vector<std::string> & labels = {}, RGBA color = ...)]
+
+      @param values One triple of finite nonnegative values per point.
+      @param labels Optional labels for the three vertices. (optional; C++ default [{}])
+      @param color Layer color. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument On empty, mismatched, nonfinite or invalid input. (C++
+        [std::invalid_argument]) *)
+  val ternary : ?labels:string list -> ?color:[> `RGB ] obj -> [> `RPlot ] obj -> float array list -> r_plot
+
+  (** Projects the rows and columns of a sampled height field.
+
+      Uses an oblique projection (x − 0.5 y, z + 0.5 y). Draws all edges without hidden-line
+      removal. Requires at least two strictly increasing coordinates per axis.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().wireframe({0, 1}, {0, 1}, {{0, 1}, {1, 0}});
+      std::print("{}\n", plot.series().size());  // 1
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::wireframe(const std::vector<double> & x, const std::vector<double> & y, const std::vector<std::vector<double>> & z, RGBA color = ...)]
+
+      @param x Column coordinates.
+      @param y Row coordinates.
+      @param z Finite grid indexed as z\[row\]\[column\].
+      @param color Layer color. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument On empty, mismatched, nonfinite or invalid input. (C++
+        [std::invalid_argument]) *)
+  val wireframe : ?color:[> `RGB ] obj -> [> `RPlot ] obj -> float array -> float array -> float array list -> r_plot
+
+  (** Partitions a rectangle into area-proportional tiles.
+
+      Recursively splits the longer side, keeping input order and choosing the split nearest half
+      the weight. Tiles occupy \[0, 1\] on both axes.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().treemap({1, 3});
+      std::print("{}\n", plot.series().size());  // 2
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::treemap(const std::vector<double> & weights, const std::vector<std::string> & labels = {}, const std::vector<RGBA> & colors = {})]
+
+      @param weights Strictly positive finite weights, with a finite sum.
+      @param labels Optional centered labels in input order. (optional; C++ default [{}])
+      @param colors Optional palette, recycled. An empty palette uses built-in categorical colors.
+        (optional; C++ default [{}])
+      @return This plot, for chaining.
+      @raise Invalid_argument On empty, mismatched, nonfinite or invalid input. (C++
+        [std::invalid_argument]) *)
+  val treemap : ?labels:string list -> ?colors:[> `RGB ] obj list -> [> `RPlot ] obj -> float array -> r_plot
+
+  (** Connects nodes on a single horizontal baseline with semicircular arcs.
+
+      Positions must strictly increase. Edges are pairs of zero-based indices. Self-loops are
+      invalid.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().arc_diagram({0, 1}, {0}, {1});
+      std::print("{}\n", plot.series().size());  // 2
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::arc_diagram(const std::vector<double> & positions, const std::vector<std::size_t> & from, const std::vector<std::size_t> & to, RGBA color = ...)]
+
+      @param positions Node positions.
+      @param from First endpoint index per edge.
+      @param to_ Second endpoint index per edge.
+      @param color Layer color. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument On empty, mismatched, nonfinite or invalid input. (C++
+        [std::invalid_argument]) *)
+  val arc_diagram : ?color:[> `RGB ] obj -> [> `RPlot ] obj -> float array -> int list -> int list -> r_plot
+
+  (** Colors region polygons on one shared numeric scale.
+
+      Coordinates are supplied in the desired projection. Each polygon is an outer ring. Provide
+      separate rings with the same value for disconnected parts of a region.
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().choropleth({{0, 1, 0}}, {{0, 0, 1}}, {2});
+      std::print("{}\n", plot.series().size());  // 1
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::choropleth(const std::vector<std::vector<double>> & x, const std::vector<std::vector<double>> & y, const std::vector<double> & values, std::vector<RGBA> palette = {})]
+
+      @param x One horizontal coordinate vector per ring.
+      @param y One vertical coordinate vector per ring.
+      @param values One finite numeric value per ring.
+      @param palette Optional low-to-high palette; empty uses viridis. (optional; C++ default
+        [{}])
+      @return This plot, for chaining.
+      @raise Invalid_argument On empty, mismatched, nonfinite or invalid input. (C++
+        [std::invalid_argument]) *)
+  val choropleth : ?palette:[> `RGB ] obj list -> [> `RPlot ] obj -> float array list -> float array list -> float array -> r_plot
+
+  (** Connects normalized values on evenly spaced radial spokes.
+
+      The first spoke points up and the remaining spokes proceed clockwise. Draws a unit frame and
+      quarter-scale guides. Values must be in \[0, 1\].
+
+      {b Example:}
+
+      {@cpp[
+      auto plot = dm::Plot().radar({0.2, 0.5, 0.8});
+      std::print("{}\n", plot.series().size());  // 6
+      ]}
+
+      C++:
+      [RPlot & datamunge::graphics::RPlot::radar(const std::vector<double> & values, const std::vector<std::string> & labels = {}, RGBA color = ...)]
+
+      @param values At least three normalized values.
+      @param labels Optional labels, one per spoke. (optional; C++ default [{}])
+      @param color Layer color. (optional: C++ default)
+      @return This plot, for chaining.
+      @raise Invalid_argument On empty, mismatched, nonfinite or invalid input. (C++
+        [std::invalid_argument]) *)
+  val radar : ?labels:string list -> ?color:[> `RGB ] obj -> [> `RPlot ] obj -> float array -> r_plot
+
+  (** Returns the ratio set by aspect(), or zero when the axes are scaled independently.
+
+      Inherited from {!Plot}.
+
+      C++: [double datamunge::graphics::Plot::aspect_ratio() const]
+
+      @return The stored ratio. *)
+  val aspect_ratio : [> `Plot ] obj -> float
+
+  (** Returns the canvas width in pixels (default 960).
+
+      Inherited from {!Plot}.
+
+      C++: [std::size_t datamunge::graphics::Plot::width() const]
+
+      @return Width set by size(). *)
+  val width : [> `Plot ] obj -> int
+
+  (** Returns the canvas height in pixels (default 640).
+
+      Inherited from {!Plot}.
+
+      C++: [std::size_t datamunge::graphics::Plot::height() const]
+
+      @return Height set by size(). *)
+  val height : [> `Plot ] obj -> int
+
+  (** Borrows the main heading ("datamunge plot" until set) for the lifetime of this plot.
+
+      Inherited from {!Plot}.
+
+      C++: [const std::string & datamunge::graphics::Plot::title_text() const]
+
+      @return The current title; empty when the heading was cleared. *)
+  val title_text : [> `Plot ] obj -> string
+
+  (** Borrows the subtitle for the lifetime of this plot.
+
+      Inherited from {!Plot}.
+
+      C++: [const std::string & datamunge::graphics::Plot::subtitle_text() const]
+
+      @return The current subtitle; empty (the default) when none is drawn. *)
+  val subtitle_text : [> `Plot ] obj -> string
+
+  (** Borrows the horizontal-axis label ("x" until set) for the lifetime of this plot.
+
+      Inherited from {!Plot}.
+
+      C++: [const std::string & datamunge::graphics::Plot::x_label_text() const]
+
+      @return The current x-axis label. *)
+  val x_label_text : [> `Plot ] obj -> string
+
+  (** Borrows the vertical-axis label ("y" until set) for the lifetime of this plot.
+
+      Inherited from {!Plot}.
+
+      C++: [const std::string & datamunge::graphics::Plot::y_label_text() const]
+
+      @return The current y-axis label. *)
+  val y_label_text : [> `Plot ] obj -> string
+
+  (** Borrows the drawn layers (points, lines, bars, ...) in the order they were added.
+
+      Inherited from {!Plot}.
+
+      C++: [const std::vector<DataSeries> & datamunge::graphics::Plot::series() const]
+
+      @return The series list; references are invalidated by adding another layer. *)
+  val series : [> `Plot ] obj -> data_series list
+
+  (** Returns the canvas fill color set by background().
+
+      Inherited from {!Plot}.
+
+      C++: [RGBA datamunge::graphics::Plot::background_color() const]
+
+      @return The background color (default white [{255, 255, 255}]). *)
+  val background_color : [> `Plot ] obj -> rgb
+
+  (** Returns the axis and text color set by axis_color().
+
+      Inherited from {!Plot}.
+
+      C++: [RGBA datamunge::graphics::Plot::axes_color() const]
+
+      @return The axis color (default gray [{55, 65, 81}]). *)
+  val axes_color : [> `Plot ] obj -> rgb
+
+  (** Returns the grid-line color set by grid_color().
+
+      Inherited from {!Plot}.
+
+      C++: [RGBA datamunge::graphics::Plot::major_grid_color() const]
+
+      @return The grid color (default light gray [{229, 231, 235}]). *)
+  val major_grid_color : [> `Plot ] obj -> rgb
+
+  (** Reports whether the background grid is drawn (see show_grid()).
+
+      Inherited from {!Plot}.
+
+      C++: [bool datamunge::graphics::Plot::grid_visible() const]
+
+      @return True (the default) when the grid is drawn. *)
+  val grid_visible : [> `Plot ] obj -> bool
+
+  (** Reports whether x_limits() fixed the x range.
+
+      Inherited from {!Plot}.
+
+      C++: [bool datamunge::graphics::Plot::has_x_limits() const]
+
+      @return False (the default) while the x range is fitted to the data. *)
+  val has_x_limits : [> `Plot ] obj -> bool
+
+  (** Reports whether y_limits() fixed the y range.
+
+      Inherited from {!Plot}.
+
+      C++: [bool datamunge::graphics::Plot::has_y_limits() const]
+
+      @return False (the default) while the y range is fitted to the data. *)
+  val has_y_limits : [> `Plot ] obj -> bool
+
+  (** Returns the fixed left x limit; meaningful only when has_x_limits() is true.
+
+      Inherited from {!Plot}.
+
+      C++: [double datamunge::graphics::Plot::x_min() const]
+
+      @return The stored lower x limit (0 until x_limits() is called). *)
+  val x_min : [> `Plot ] obj -> float
+
+  (** Returns the fixed right x limit; meaningful only when has_x_limits() is true.
+
+      Inherited from {!Plot}.
+
+      C++: [double datamunge::graphics::Plot::x_max() const]
+
+      @return The stored upper x limit (1 until x_limits() is called). *)
+  val x_max : [> `Plot ] obj -> float
+
+  (** Returns the fixed bottom y limit; meaningful only when has_y_limits() is true.
+
+      Inherited from {!Plot}.
+
+      C++: [double datamunge::graphics::Plot::y_min() const]
+
+      @return The stored lower y limit (0 until y_limits() is called). *)
+  val y_min : [> `Plot ] obj -> float
+
+  (** Returns the fixed top y limit; meaningful only when has_y_limits() is true.
+
+      Inherited from {!Plot}.
+
+      C++: [double datamunge::graphics::Plot::y_max() const]
+
+      @return The stored upper y limit (1 until y_limits() is called). *)
+  val y_max : [> `Plot ] obj -> float
+
+  (** Reports whether hide_axes() suppressed axes, ticks, grid, and axis labels.
+
+      Inherited from {!Plot}.
+
+      C++: [bool datamunge::graphics::Plot::axes_hidden() const]
+
+      @return False (the default) when axes are drawn. *)
+  val axes_hidden : [> `Plot ] obj -> bool
+
+  (** Borrows the custom x tick texts; empty means numeric ticks.
+
+      Inherited from {!Plot}.
+
+      C++: [const std::vector<std::string> & datamunge::graphics::Plot::x_tick_label_list() const]
+
+      @return Labels set by x_tick_labels() or x_ticks(). *)
+  val x_tick_label_list : [> `Plot ] obj -> string list
+
+  (** Data positions of x_tick_label_list(); empty means 0, 1, 2, ...
+
+      Inherited from {!Plot}.
+
+      C++: [const std::vector<double> & datamunge::graphics::Plot::x_tick_position_list() const]
+
+      @return Positions set by x_ticks(); cleared by x_tick_labels(). *)
+  val x_tick_position_list : [> `Plot ] obj -> float array
+
+  (** Borrows the custom y tick texts; empty means numeric ticks.
+
+      Inherited from {!Plot}.
+
+      C++: [const std::vector<std::string> & datamunge::graphics::Plot::y_tick_label_list() const]
+
+      @return Labels set by y_tick_labels() or y_ticks(). *)
+  val y_tick_label_list : [> `Plot ] obj -> string list
+
+  (** Data positions of y_tick_label_list(); empty means 0, 1, 2, ...
+
+      Inherited from {!Plot}.
+
+      C++: [const std::vector<double> & datamunge::graphics::Plot::y_tick_position_list() const]
+
+      @return Positions set by y_ticks(); cleared by y_tick_labels(). *)
+  val y_tick_position_list : [> `Plot ] obj -> float array
+
+  (** Borrows the reference lines added by abline(), abline_h(), abline_v(), and qqline().
+
+      Inherited from {!Plot}.
+
+      C++: [const std::vector<ABLine> & datamunge::graphics::Plot::reference_lines() const]
+
+      @return Lines in insertion order; references are invalidated by adding another line. *)
+  val reference_lines : [> `Plot ] obj -> ab_line list
+
+  (** Borrows the manual legend rows added by legend(); empty means an automatic legend.
+
+      Inherited from {!Plot}.
+
+      C++: [const std::vector<LegendEntry> & datamunge::graphics::Plot::legend_entries() const]
+
+      @return Manual entries in insertion order. *)
+  val legend_entries : [> `Plot ] obj -> legend_entry list
+
+  (** True once margins() has been called; the renderer then uses the explicit margins.
+
+      Inherited from {!Plot}.
+
+      C++: [bool datamunge::graphics::Plot::has_custom_margins() const]
+
+      @return False (the default) while the automatic margins apply. *)
+  val has_custom_margins : [> `Plot ] obj -> bool
+
+  (** Returns the left margin in pixels; used only when has_custom_margins() is true.
+
+      Inherited from {!Plot}.
+
+      C++: [double datamunge::graphics::Plot::margin_left() const]
+
+      @return The stored left margin (default 90). *)
+  val margin_left : [> `Plot ] obj -> float
+
+  (** Returns the right margin in pixels; used only when has_custom_margins() is true.
+
+      Inherited from {!Plot}.
+
+      C++: [double datamunge::graphics::Plot::margin_right() const]
+
+      @return The stored right margin (default 24). *)
+  val margin_right : [> `Plot ] obj -> float
+
+  (** Returns the top margin in pixels; used only when has_custom_margins() is true.
+
+      Inherited from {!Plot}.
+
+      C++: [double datamunge::graphics::Plot::margin_top() const]
+
+      @return The stored top margin (default 72). *)
+  val margin_top : [> `Plot ] obj -> float
+
+  (** Returns the bottom margin in pixels; used only when has_custom_margins() is true.
+
+      Inherited from {!Plot}.
+
+      C++: [double datamunge::graphics::Plot::margin_bottom() const]
+
+      @return The stored bottom margin (default 84). *)
+  val margin_bottom : [> `Plot ] obj -> float
+
+  (** Returns the tick-label font size set by tick_font_size().
+
+      Inherited from {!Plot}.
+
+      C++: [double datamunge::graphics::Plot::tick_font_px() const]
+
+      @return Font size in pixels (default 12). *)
+  val tick_font_px : [> `Plot ] obj -> float
+
+  (** Reports whether pretty_ticks() is on.
+
+      Inherited from {!Plot}.
+
+      C++: [bool datamunge::graphics::Plot::pretty_ticks_enabled() const]
+
+      @return False (the default) for six evenly spaced numeric ticks. *)
+  val pretty_ticks_enabled : [> `Plot ] obj -> bool
+
+  (** Renders the plot as a standalone SVG document and returns it as a string.
+
+      The document starts with an XML declaration and draws text as embedded Computer Modern glyph
+      outlines, so it displays identically in any SVG viewer, with or without web fonts. The plot
+      is not modified, and no file or display is used.
+
+      {b Example:}
+
+      {@cpp[
+      const auto svg = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)).set_title("Tiny").to_svg();
+      std::print("{}\n", svg.starts_with("<?xml"));  // true
+      std::print("{}\n", svg.contains("Tiny"));      // true
+      ]}
+
+      Inherited from {!Plot}.
+
+      C++: [std::string datamunge::graphics::Plot::to_svg() const]
+
+      @return The complete SVG text.
+      @raise Failure If the plot has no data series, or the canvas is smaller than its margins.
+        (C++ [std::runtime_error])
+      @see "save()" C++ [save()]
+      @see "show()" C++ [show()] *)
+  val to_svg : [> `Plot ] obj -> string
+
+  (** Writes the plot to [path], choosing the format from the file extension (R's
+      [svg()]/[png()]/[pdf()] devices followed by [dev.off()], in one call).
+
+      [.svg] or no extension writes the same text as to_svg(); [.png] writes the raster image the
+      X11 viewer displays; [.pdf] wraps that raster in a single-page PDF. The extension is
+      case-sensitive. An existing file is overwritten. Needs no display.
+
+      {b Example:}
+
+      {@cpp[
+      auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0)).set_title("Squares");
+      plt.save("squares.svg");  // vector
+      plt.save("squares.png");  // raster
+      plt.save("squares.pdf");  // raster in a one-page PDF
+      ]}
+
+      Inherited from {!Plot}.
+
+      C++: [void datamunge::graphics::Plot::save(const std::string & path) const]
+
+      @param path Destination file; relative paths resolve against the working directory.
+      @raise Invalid_argument For any other extension (e.g. [.jpg]). (C++ [std::invalid_argument])
+      @raise Failure If the file cannot be opened for writing, the plot has no data series, or the
+        canvas is smaller than its margins. (C++ [std::runtime_error])
+      @see "save_svg()" C++ [save_svg()]
+      @see "to_svg()" C++ [to_svg()]
+      @see "show()" C++ [show()] *)
+  val save : [> `Plot ] obj -> string -> unit
+
+  (** Writes to_svg() to [path] regardless of its extension.
+
+      {b Example:}
+
+      {@cpp[
+      dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).save_svg("diagonal.txt");  // SVG text
+      ]}
+
+      Inherited from {!Plot}.
+
+      C++: [void datamunge::graphics::Plot::save_svg(const std::string & path) const]
+
+      @param path Destination file; an existing file is overwritten.
+      @raise Failure If the file cannot be opened for writing, or rendering fails as described for
+        to_svg(). (C++ [std::runtime_error])
+      @see "save()" C++ [save()] *)
+  val save_svg : [> `Plot ] obj -> string -> unit
+
+  (** Renders the plot as PNG image bytes (the same raster save() writes for [.png]).
+
+      {b Example:}
+
+      {@cpp[
+      const auto png = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)).to_png();
+      std::print("{}\n", png[1] == 'P');  // true: PNG signature
+      ]}
+
+      Inherited from {!Plot}.
+
+      C++: [std::vector<std::uint8_t> datamunge::graphics::Plot::to_png() const]
+
+      @return The complete PNG file contents.
+      @raise Failure If rendering fails as described for to_svg(). (C++ [std::runtime_error])
+      @see "save_png()" C++ [save_png()]
+      @see "to_pdf()" C++ [to_pdf()]
+      @see "to_svg()" C++ [to_svg()] *)
+  val to_png : [> `Plot ] obj -> bytes
+
+  (** Renders the plot as a one-page PDF holding the raster image.
+
+      Inherited from {!Plot}.
+
+      C++: [std::vector<std::uint8_t> datamunge::graphics::Plot::to_pdf() const]
+
+      @return The complete PDF file contents.
+      @raise Failure If rendering fails as described for to_svg(). (C++ [std::runtime_error])
+      @see "save_pdf()" C++ [save_pdf()]
+      @see "to_png()" C++ [to_png()] *)
+  val to_pdf : [> `Plot ] obj -> bytes
+
+  (** Writes to_png() to [path] regardless of its extension.
+
+      Inherited from {!Plot}.
+
+      C++: [void datamunge::graphics::Plot::save_png(const std::string & path) const]
+
+      @param path Destination file; an existing file is overwritten.
+      @raise Failure If the file cannot be written or rendering fails. (C++ [std::runtime_error])
+      @see "save()" C++ [save()]
+      @see "to_png()" C++ [to_png()] *)
+  val save_png : [> `Plot ] obj -> string -> unit
+
+  (** Writes to_pdf() to [path] regardless of its extension.
+
+      Inherited from {!Plot}.
+
+      C++: [void datamunge::graphics::Plot::save_pdf(const std::string & path) const]
+
+      @param path Destination file; an existing file is overwritten.
+      @raise Failure If the file cannot be written or rendering fails. (C++ [std::runtime_error])
+      @see "save()" C++ [save()]
+      @see "to_pdf()" C++ [to_pdf()] *)
+  val save_pdf : [> `Plot ] obj -> string -> unit
+
+  (** Same as show(); kept as an alias for older code.
+
+      Inherited from {!Plot}.
+
+      C++: [void datamunge::graphics::Plot::view(const std::string & title_hint = "") const]
+
+      @param title_hint Window title; empty uses the plot's title. (optional; C++ default [""])
+      @raise Failure As for show(). (C++ [std::runtime_error])
+      @see "show()" C++ [show()] *)
+  val view : ?title_hint:string -> [> `Plot ] obj -> unit
+
+  (** Opens the plot in an interactive X11 window and blocks until it is closed (like printing a
+      plot in an interactive R session).
+
+      The window has toolbar and keyboard zoom/pan (it re-renders from data bounds) and closes on
+      q or Escape; the function returns only then. The window title is [title_hint], or the plot's
+      title (title_text()) when the hint is empty. Requires a build with X11 support and a
+      reachable [DISPLAY]; use save() in headless code such as tests and CI.
+
+      {b Example:}
+
+      {@cpp[
+      const auto x = dm::runif(0, 1, 1000);
+      const auto y = dm::sin(20 / (x + 0.25)) + dm::rnorm(0, 0.2, 1000);
+      dm::Plot(x, y).set_title("Doppler").set_col("blue").show("Doppler signal");
+      ]}
+
+      Inherited from {!Plot}.
+
+      C++: [void datamunge::graphics::Plot::show(const std::string & title_hint = "") const]
+
+      @param title_hint Window title; empty (the default) uses the plot's title. (optional; C++
+        default [""])
+      @raise Failure If X11 support was not compiled in, the display cannot be opened, its visual
+        is unsupported, or the plot has no data series. (C++ [std::runtime_error])
+      @see "save()" C++ [save()]
+      @see "to_svg()" C++ [to_svg()] *)
+  val show : ?title_hint:string -> [> `Plot ] obj -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::graphics::RPlot] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [RPlot] (an upcast: no check is needed). *)
+  val upcast : [> `RPlot ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `RPlot ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `RPlot ] obj -> bool
+end
+
+(** Tiles independently built plots into one multi-panel figure, like R's
+    [par(mfrow = c(rows, cols))] followed by one plot per panel.
+
+    Create it with create(rows, cols), then add() up to rows * cols panels; they fill the grid
+    row by row. Each panel is copied (and its SVG rendered) at add() time, so later changes to
+    the original plot do not show and panels need not outlive the layout. Each cell is
+    [width / cols] by [(height - band) / rows] pixels, where band is title_band_px when a figure
+    title is set and 0 otherwise; every panel is scaled from its own canvas size into its cell.
+    The figure background is white. Unused cells stay empty.
+
+    {b Example:}
+
+    {@cpp[
+    const auto x = dm::seql(0.0, 6.0, 30);
+    auto fig = dm::graphics::RLayout::create(1, 2)
+                   .size(1200, 500)
+                   .title("Two views")
+                   .add(dm::Plot(x, dm::sin(x)).set_title("sin"))
+                   .add(dm::Plot(x, dm::cos(x)).set_title("cos"));
+    std::print("{} panels in {}x{}\n", fig.panel_count(), fig.rows(), fig.cols());
+    // 2 panels in 1x2
+    fig.save("two_views.svg");
+    ]}
+
+    {b References:}
+
+    {ul
+    {- R [par()] ([mfrow]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html}}
+
+    C++ class [datamunge::graphics::RLayout].
+
+    @see "RPlot" C++ [RPlot]
+    @see "RPlot::margins()" C++ [RPlot::margins()]
+    @see "dm::Splom" C++ [dm::Splom] *)
+module RLayout : sig
+  (** A native [datamunge::graphics::RLayout]: freed when collected, or by {!close}. *)
+  type t = r_layout
+
+  (** A new [RLayout] (C++ constructor).
+
+      C++: [datamunge::graphics::RLayout::RLayout()] *)
+  val create : unit -> t
+
+  (** Creates an empty layout with [rows] by [cols] cells, like R's [par(mfrow = c(rows, cols))].
+
+      The figure starts at 960 by 640 pixels with no title.
+
+      {b Example:}
+
+      See RLayout.
+
+      {b References:}
+
+      {ul
+      {- R [par()] ([mfrow]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html}}
+
+      C++: [RLayout datamunge::graphics::RLayout::create(std::size_t rows, std::size_t cols)]
+
+      @param rows Number of panel rows; must be positive.
+      @param cols Number of panel columns; must be positive.
+      @return The empty layout.
+      @raise Invalid_argument If [rows] or [cols] is 0. (C++ [std::invalid_argument])
+      @see "add()" C++ [add()] *)
+  val create_ : int -> int -> r_layout
+
+  (** Copies [panel] into the next free cell, filling rows left to right, top to bottom.
+
+      The panel's SVG is rendered immediately and stored with the copy, so rendering errors
+      surface here and later edits to the original plot have no effect on the layout.
+
+      {b Example:}
+
+      {@cpp[
+      auto fig = dm::graphics::RLayout::create(1, 1).add(dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)));
+      try {
+        fig.add(dm::Plot(dm::c(1.0), dm::c(1.0)));
+      } catch (const std::invalid_argument& e) {
+        std::print("{}\n", e.what());  // RLayout::add: layout is already full
+      }
+      ]}
+
+      C++: [RLayout & datamunge::graphics::RLayout::add(const Plot & panel)]
+
+      @param panel The plot to add; any RPlot (or other Plot) converts.
+      @return This layout, for chaining.
+      @raise Invalid_argument If all rows * cols cells are already filled. (C++
+        [std::invalid_argument])
+      @raise Failure If [panel] has no data series or its canvas is smaller than its margins. (C++
+        [std::runtime_error])
+      @see "panel()" C++ [panel()]
+      @see "panel_count()" C++ [panel_count()] *)
+  val add : [> `RLayout ] obj -> [> `Plot ] obj -> r_layout
+
+  (** Sets the size of the whole figure in pixels (default 960 by 640).
+
+      Panels keep their own canvas sizes and are scaled into their cells, so text in a panel
+      shrinks or grows with it; give panels a size close to their cell for readable labels.
+
+      {b Example:}
+
+      See RLayout.
+
+      C++: [RLayout & datamunge::graphics::RLayout::size(std::size_t width, std::size_t height)]
+
+      @param width Figure width in pixels.
+      @param height Figure height in pixels, including the title band.
+      @return This layout, for chaining.
+      @see "title()" C++ [title()] *)
+  val size : [> `RLayout ] obj -> int -> int -> r_layout
+
+  (** Sets the resolution PNG and PDF output is rasterized at, like R's [png(res = )] and
+      ggsave()'s [dpi =] (default 96).
+
+      The layout, text and line widths keep their size relative to the layout; only the pixel
+      count changes: a layout of width(units::inch\{8\}) saves as a 768-pixel-wide PNG at 96 dpi
+      and a 2400-pixel-wide one at 300 dpi. A PNG records the resolution (its pHYs chunk) so other
+      programs show it at its physical size; a PDF keeps its page size and gains detail. SVG
+      output is vector and is unaffected.
+
+      {b Example:}
+
+      {@cpp[
+      auto grid = dm::graphics::RLayout::create(1, 2).width(dm::units::inch{6}).dpi(300);
+      std::print("{} {}\n", grid.width(), grid.dpi());   // 576 300
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R png() [res] argument: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/png.html}
+      {- ggplot2 ggsave() [dpi] argument: https://ggplot2.tidyverse.org/reference/ggsave.html}}
+
+      C++: [RLayout & datamunge::graphics::RLayout::dpi(double value)]
+
+      @param value Dots per inch; finite and positive.
+      @return This layout, for chaining.
+      @raise Invalid_argument If [value] is not finite and positive. (C++ [std::invalid_argument])
+      @see "width(units::Length)" C++ [width(units::Length)]
+      @see "height(units::Length)" C++ [height(units::Length)]
+      @see "save()" C++ [save()] *)
+  val dpi : [> `RLayout ] obj -> float -> r_layout
+
+  (** The resolution PNG and PDF output is rasterized at (default 96).
+
+      C++: [double datamunge::graphics::RLayout::dpi() const]
+
+      @return Dots per inch. *)
+  val dpi_unit : [> `RLayout ] obj -> float
+
+  (** Sets an optional figure-level heading drawn in a band above the panels, like R's
+      [mtext(main, outer = TRUE)]; an empty string (the default) reserves no band.
+
+      {b Example:}
+
+      See RLayout.
+
+      {b References:}
+
+      {ul
+      {- R [mtext()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/mtext.html}}
+
+      C++: [RLayout & datamunge::graphics::RLayout::title(std::string value)]
+
+      @param value Heading text; the band is title_band_px pixels tall.
+      @return This layout, for chaining.
+      @see "title_text()" C++ [title_text()] *)
+  val title : [> `RLayout ] obj -> string -> r_layout
+
+  (** Returns the number of panel rows given to create().
+
+      C++: [std::size_t datamunge::graphics::RLayout::rows() const]
+
+      @return Row count (at least 1). *)
+  val rows : [> `RLayout ] obj -> int
+
+  (** Returns the number of panel columns given to create().
+
+      C++: [std::size_t datamunge::graphics::RLayout::cols() const]
+
+      @return Column count (at least 1). *)
+  val cols : [> `RLayout ] obj -> int
+
+  (** Returns the figure width in pixels.
+
+      C++: [std::size_t datamunge::graphics::RLayout::width() const]
+
+      @return Width set by size() (default 960). *)
+  val width : [> `RLayout ] obj -> int
+
+  (** Returns the figure height in pixels.
+
+      C++: [std::size_t datamunge::graphics::RLayout::height() const]
+
+      @return Height set by size() (default 640). *)
+  val height : [> `RLayout ] obj -> int
+
+  (** Returns how many panels have been added.
+
+      C++: [std::size_t datamunge::graphics::RLayout::panel_count() const]
+
+      @return Panel count, at most rows() * cols(). *)
+  val panel_count : [> `RLayout ] obj -> int
+
+  (** Borrows the figure-level heading for the lifetime of this layout.
+
+      C++: [const std::string & datamunge::graphics::RLayout::title_text() const]
+
+      @return The title; empty (the default) when none is drawn. *)
+  val title_text : [> `RLayout ] obj -> string
+
+  (** Borrows the copy of the [index-th] added panel.
+
+      {b Example:}
+
+      {@cpp[
+      auto fig = dm::graphics::RLayout::create(1, 2).add(dm::Plot(dm::c(1.0), dm::c(1.0)).set_title("A"));
+      std::print("{}\n", fig.panel(0).title_text());  // A
+      ]}
+
+      C++: [const Plot & datamunge::graphics::RLayout::panel(std::size_t index) const]
+
+      @param index Zero-based panel index, in the order panels were added.
+      @return The stored copy, valid until the next add() or the layout's destruction.
+      @raise Error [(`Out_of_range, _)] If [index] is not below panel_count(). (C++
+        [std::out_of_range]) *)
+  val panel : [> `RLayout ] obj -> int -> plot
+
+  (** Renders the multi-panel figure as a standalone SVG document and returns it as a string.
+
+      Each panel becomes a nested [<svg>] scaled into its cell. A layout with no panels renders as
+      an empty white figure. The layout is not modified.
+
+      {b Example:}
+
+      {@cpp[
+      auto fig = dm::graphics::RLayout::create(2, 1).add(dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)));
+      std::print("{}\n", fig.to_svg().starts_with("<?xml"));  // true
+      ]}
+
+      C++: [std::string datamunge::graphics::RLayout::to_svg() const]
+
+      @return The complete SVG text.
+      @see "save()" C++ [save()] *)
+  val to_svg : [> `RLayout ] obj -> string
+
+  (** Saves the figure, choosing the format from the extension: [.svg] (or none) writes SVG,
+      [.png] / [.pdf] write the same tiled raster the X11 viewer shows.
+
+      The extension is case-sensitive and an existing file is overwritten. Raster panels are
+      re-rendered from the stored copies and scaled into their cells.
+
+      {b Example:}
+
+      See RLayout.
+
+      C++: [void datamunge::graphics::RLayout::save(const std::string & path) const]
+
+      @param path Destination file.
+      @raise Invalid_argument For any other extension. (C++ [std::invalid_argument])
+      @raise Failure If the file cannot be written. (C++ [std::runtime_error])
+      @see "save_svg()" C++ [save_svg()]
+      @see "to_svg()" C++ [to_svg()]
+      @see "show()" C++ [show()] *)
+  val save : [> `RLayout ] obj -> string -> unit
+
+  (** Writes to_svg() to [path] regardless of its extension.
+
+      C++: [void datamunge::graphics::RLayout::save_svg(const std::string & path) const]
+
+      @param path Destination file; an existing file is overwritten.
+      @raise Failure If the file cannot be opened for writing. (C++ [std::runtime_error])
+      @see "save()" C++ [save()] *)
+  val save_svg : [> `RLayout ] obj -> string -> unit
+
+  (** Renders the tiled figure as PNG image bytes (the raster save() writes for [.png]).
+
+      C++: [std::vector<std::uint8_t> datamunge::graphics::RLayout::to_png() const]
+
+      @return The complete PNG file contents.
+      @raise Failure If a panel cannot be rendered. (C++ [std::runtime_error])
+      @see "save_png()" C++ [save_png()]
+      @see "to_svg()" C++ [to_svg()] *)
+  val to_png : [> `RLayout ] obj -> bytes
+
+  (** Renders the tiled figure as a one-page PDF holding the raster image.
+
+      C++: [std::vector<std::uint8_t> datamunge::graphics::RLayout::to_pdf() const]
+
+      @return The complete PDF file contents.
+      @raise Failure If a panel cannot be rendered. (C++ [std::runtime_error])
+      @see "save_pdf()" C++ [save_pdf()]
+      @see "to_png()" C++ [to_png()] *)
+  val to_pdf : [> `RLayout ] obj -> bytes
+
+  (** Writes to_png() to [path] regardless of its extension.
+
+      C++: [void datamunge::graphics::RLayout::save_png(const std::string & path) const]
+
+      @param path Destination file; an existing file is overwritten.
+      @raise Failure If the file cannot be written or a panel cannot be rendered. (C++
+        [std::runtime_error]) *)
+  val save_png : [> `RLayout ] obj -> string -> unit
+
+  (** Writes to_pdf() to [path] regardless of its extension.
+
+      C++: [void datamunge::graphics::RLayout::save_pdf(const std::string & path) const]
+
+      @param path Destination file; an existing file is overwritten.
+      @raise Failure If the file cannot be written or a panel cannot be rendered. (C++
+        [std::runtime_error]) *)
+  val save_pdf : [> `RLayout ] obj -> string -> unit
+
+  (** Resizes every stored panel's canvas to its cell, so text keeps its pixel size instead of
+      being scaled with the panel.
+
+      Call it after size() and title() (the title band changes the cell height). Panels added
+      later keep their own size until fit_panels() is called again. A cell whose shorter side is
+      under min_panel_px gets a canvas scaled up to that side (same aspect ratio), so its text is
+      drawn proportionally smaller instead of the margins overflowing the panel.
+
+      {b Example:}
+
+      {@cpp[
+      auto fig = dm::graphics::RLayout::create(1, 2)
+                     .add(dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)))
+                     .add(dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)))
+                     .size(1000, 400)
+                     .fit_panels();
+      std::print("{}x{}\n", fig.panel(0).width(), fig.panel(0).height());  // 500x400
+      ]}
+
+      C++: [RLayout & datamunge::graphics::RLayout::fit_panels()]
+
+      @return This layout, for chaining.
+      @see "size()" C++ [size()] *)
+  val fit_panels : [> `RLayout ] obj -> r_layout
+
+  (** Opens the tiled figure in the interactive X11 viewer; the toolbar zoom/pan buttons act on
+      every panel's data bounds at once, keyboard zoom/pan scales the whole image.
+
+      Blocks until the window is closed (q or Escape). Use save() in headless code.
+
+      {b Example:}
+
+      {@cpp[
+      const auto x = dm::seql(0.0, 6.0, 30);
+      dm::graphics::RLayout::create(1, 2)
+          .add(dm::Plot(x, dm::sin(x)))
+          .add(dm::Plot(x, dm::cos(x)))
+          .show("Trig");
+      ]}
+
+      C++: [void datamunge::graphics::RLayout::show(const std::string & title_hint = "") const]
+
+      @param title_hint Window title; empty (the default) uses title_text(). (optional; C++
+        default [""])
+      @raise Failure If X11 support was not enabled at build time or no display is available. (C++
+        [std::runtime_error])
+      @raise Invalid_argument If no panel was added. (C++ [std::invalid_argument])
+      @see "save()" C++ [save()]
+      @see "Plot::show()" C++ [Plot::show()] *)
+  val show : ?title_hint:string -> [> `RLayout ] obj -> unit
+
+  (** Same as show(); kept as an alias for older code.
+
+      C++: [void datamunge::graphics::RLayout::view(const std::string & title_hint = "") const]
+
+      @param title_hint Window title; empty (the default) uses title_text(). (optional; C++
+        default [""])
+      @raise Failure As for show(). (C++ [std::runtime_error])
+      @raise Invalid_argument If no panel was added. (C++ [std::invalid_argument])
+      @see "show()" C++ [show()] *)
+  val view : ?title_hint:string -> [> `RLayout ] obj -> unit
+
+  (** Height in pixels of the heading band reserved above the panels when a title is set. *)
+  val title_band_px : int
+
+  (** Smallest canvas side fit_panels() gives a panel; smaller cells get a larger canvas with the
+      cell's aspect ratio, scaled down when drawn, so the margins still fit. *)
+  val min_panel_px : int
+
+  (** [Some x] when the object is (in C++) a [datamunge::graphics::RLayout] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [RLayout] (an upcast: no check is needed). *)
+  val upcast : [> `RLayout ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `RLayout ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `RLayout ] obj -> bool
+end
+
 (** Settings for GibbsSampler.
 
     C++ class [datamunge::bayes::GibbsOptions]. *)
@@ -3587,6 +8854,50 @@ module HMC : sig
   val is_closed : [> `HMC ] obj -> bool
 end
 
+(** A fixed HMC proposal and its log acceptance diagnostic.
+
+    C++ class [datamunge::bayes::HMCProposal]. *)
+module HMCProposal : sig
+  (** A native [datamunge::bayes::HMCProposal]: freed when collected, or by {!close}. *)
+  type t = hmc_proposal
+
+  (** A new [HMCProposal] (C++ constructor).
+
+      C++: [datamunge::bayes::HMCProposal::HMCProposal()] *)
+  val create : unit -> t
+
+  (** End of the leapfrog trajectory. *)
+  val position : [> `HMCProposal ] obj -> float array
+
+  (** Sets the C++ field [datamunge::bayes::HMCProposal::position]. *)
+  val set_position : [> `HMCProposal ] obj -> float array -> unit
+
+  (** Momentum at the end of the trajectory, before any flip. *)
+  val momentum : [> `HMCProposal ] obj -> float array
+
+  (** Sets the C++ field [datamunge::bayes::HMCProposal::momentum]. *)
+  val set_momentum : [> `HMCProposal ] obj -> float array -> unit
+
+  (** Final minus initial Hamiltonian energy. *)
+  val energy_change : [> `HMCProposal ] obj -> float
+
+  (** Sets the C++ field [datamunge::bayes::HMCProposal::energy_change]. *)
+  val set_energy_change : [> `HMCProposal ] obj -> float -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::bayes::HMCProposal] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [HMCProposal] (an upcast: no check is needed). *)
+  val upcast : [> `HMCProposal ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `HMCProposal ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `HMCProposal ] obj -> bool
+end
+
 (** Settings for ImportanceSampling.
 
     C++ class [datamunge::bayes::ImportanceSamplingOptions]. *)
@@ -3821,203 +9132,6 @@ module MAP : sig
 
   (** Whether {!close} was called on the object. *)
   val is_closed : [> `MAP ] obj -> bool
-end
-
-(** Settings for NUTS.
-
-    C++ class [datamunge::bayes::NUTSOptions]. *)
-module NUTSOptions : sig
-  (** A native [datamunge::bayes::NUTSOptions]: freed when collected, or by {!close}. *)
-  type t = nuts_options
-
-  (** A new [NUTSOptions] (C++ constructor).
-
-      C++: [datamunge::bayes::NUTSOptions::NUTSOptions()] *)
-  val create : unit -> t
-
-  (** Number of post-warmup draws. *)
-  val num_samples : [> `NUTSOptions ] obj -> int
-
-  (** Sets the C++ field [datamunge::bayes::NUTSOptions::num_samples]. *)
-  val set_num_samples : [> `NUTSOptions ] obj -> int -> unit
-
-  (** Number of warmup iterations (step-size adaptation). *)
-  val num_warmup : [> `NUTSOptions ] obj -> int
-
-  (** Sets the C++ field [datamunge::bayes::NUTSOptions::num_warmup]. *)
-  val set_num_warmup : [> `NUTSOptions ] obj -> int -> unit
-
-  (** Caps the recursive trajectory-doubling at 2^max_tree_depth leapfrog steps per iteration. *)
-  val max_tree_depth : [> `NUTSOptions ] obj -> int
-
-  (** Sets the C++ field [datamunge::bayes::NUTSOptions::max_tree_depth]. *)
-  val set_max_tree_depth : [> `NUTSOptions ] obj -> int -> unit
-
-  (** Leapfrog step size at the start of warmup. *)
-  val initial_step_size : [> `NUTSOptions ] obj -> float
-
-  (** Sets the C++ field [datamunge::bayes::NUTSOptions::initial_step_size]. *)
-  val set_initial_step_size : [> `NUTSOptions ] obj -> float -> unit
-
-  (** Mean acceptance statistic the dual-averaging adaptation aims for. *)
-  val target_accept_rate : [> `NUTSOptions ] obj -> float
-
-  (** Sets the C++ field [datamunge::bayes::NUTSOptions::target_accept_rate]. *)
-  val set_target_accept_rate : [> `NUTSOptions ] obj -> float -> unit
-
-  (** A trajectory is flagged as diverging once the Hamiltonian drifts by more than this from its
-      initial value (Stan's default of 1000). *)
-  val max_delta_error : [> `NUTSOptions ] obj -> float
-
-  (** Sets the C++ field [datamunge::bayes::NUTSOptions::max_delta_error]. *)
-  val set_max_delta_error : [> `NUTSOptions ] obj -> float -> unit
-
-  (** Random seed (chain k of sample_chains() uses seed + k). *)
-  val seed : [> `NUTSOptions ] obj -> int
-
-  (** Sets the C++ field [datamunge::bayes::NUTSOptions::seed]. *)
-  val set_seed : [> `NUTSOptions ] obj -> int -> unit
-
-  (** [Some x] when the object is (in C++) a [datamunge::bayes::NUTSOptions] or derives from it, [None] otherwise. *)
-  val cast : 'a obj -> t option
-
-  (** The object as a [NUTSOptions] (an upcast: no check is needed). *)
-  val upcast : [> `NUTSOptions ] obj -> t
-
-  (** Frees the native object now (when OCaml owns it). Later calls on it raise
-      [Error (`Binding, _)]; closing twice does nothing. *)
-  val close : [> `NUTSOptions ] obj -> unit
-
-  (** Whether {!close} was called on the object. *)
-  val is_closed : [> `NUTSOptions ] obj -> bool
-end
-
-(** Output of NUTS::sample().
-
-    C++ class [datamunge::bayes::NUTSResult]. *)
-module NUTSResult : sig
-  (** A native [datamunge::bayes::NUTSResult]: freed when collected, or by {!close}. *)
-  type t = nuts_result
-
-  (** A new [NUTSResult] (C++ constructor).
-
-      C++: [datamunge::bayes::NUTSResult::NUTSResult()] *)
-  val create : unit -> t
-
-  (** Post-warmup draws, one vector<double> per sample. *)
-  val samples : [> `NUTSResult ] obj -> float array list
-
-  (** Sets the C++ field [datamunge::bayes::NUTSResult::samples]. *)
-  val set_samples : [> `NUTSResult ] obj -> float array list -> unit
-
-  (** Mean Metropolis acceptance statistic across all iterations (the same quantity the step-size
-      adaptation targets). *)
-  val accept_rate : [> `NUTSResult ] obj -> float
-
-  (** Sets the C++ field [datamunge::bayes::NUTSResult::accept_rate]. *)
-  val set_accept_rate : [> `NUTSResult ] obj -> float -> unit
-
-  (** Step size used after warmup. *)
-  val final_step_size : [> `NUTSResult ] obj -> float
-
-  (** Sets the C++ field [datamunge::bayes::NUTSResult::final_step_size]. *)
-  val set_final_step_size : [> `NUTSResult ] obj -> float -> unit
-
-  (** Number of iterations, warmup included, whose trajectory diverged. *)
-  val num_divergences : [> `NUTSResult ] obj -> int
-
-  (** Sets the C++ field [datamunge::bayes::NUTSResult::num_divergences]. *)
-  val set_num_divergences : [> `NUTSResult ] obj -> int -> unit
-
-  (** Per post-warmup draw: 1 if that iteration's trajectory diverged, else 0. *)
-  val divergent : [> `NUTSResult ] obj -> int list
-
-  (** Sets the C++ field [datamunge::bayes::NUTSResult::divergent]. *)
-  val set_divergent : [> `NUTSResult ] obj -> int list -> unit
-
-  (** Per post-warmup draw: number of trajectory doublings performed (tree depth). *)
-  val tree_depth : [> `NUTSResult ] obj -> int list
-
-  (** Sets the C++ field [datamunge::bayes::NUTSResult::tree_depth]. *)
-  val set_tree_depth : [> `NUTSResult ] obj -> int list -> unit
-
-  (** Per post-warmup draw: number of leapfrog steps (gradient evaluations) used. *)
-  val n_leapfrog : [> `NUTSResult ] obj -> int list
-
-  (** Sets the C++ field [datamunge::bayes::NUTSResult::n_leapfrog]. *)
-  val set_n_leapfrog : [> `NUTSResult ] obj -> int list -> unit
-
-  (** Per post-warmup draw: the Hamiltonian
-
-      [H=-\log p(q)+\tfrac12|r|^2] at the start of the iteration, after momentum resampling (input
-      to energy_bfmi()). *)
-  val energy : [> `NUTSResult ] obj -> float array
-
-  (** Sets the C++ field [datamunge::bayes::NUTSResult::energy]. *)
-  val set_energy : [> `NUTSResult ] obj -> float array -> unit
-
-  (** [Some x] when the object is (in C++) a [datamunge::bayes::NUTSResult] or derives from it, [None] otherwise. *)
-  val cast : 'a obj -> t option
-
-  (** The object as a [NUTSResult] (an upcast: no check is needed). *)
-  val upcast : [> `NUTSResult ] obj -> t
-
-  (** Frees the native object now (when OCaml owns it). Later calls on it raise
-      [Error (`Binding, _)]; closing twice does nothing. *)
-  val close : [> `NUTSResult ] obj -> unit
-
-  (** Whether {!close} was called on the object. *)
-  val is_closed : [> `NUTSResult ] obj -> bool
-end
-
-(** The No-U-Turn Sampler (Hoffman & Gelman 2014, the efficient slice-sampling variant,
-    Algorithm 3): Hamiltonian Monte Carlo with an automatically chosen trajectory length -- the
-    leapfrog trajectory is grown by repeated doubling until it would start turning back on
-    itself (a "U-turn"), removing the need to hand-tune a fixed number of leapfrog steps. Step
-    size is still adapted via the same dual-averaging scheme as HMC. Uses an identity mass
-    matrix.
-
-    C++ class [datamunge::bayes::NUTS]. *)
-module NUTS : sig
-  (** A native [datamunge::bayes::NUTS]: freed when collected, or by {!close}. *)
-  type t = nuts
-
-  (** Stores the sampler settings.
-
-      C++: [datamunge::bayes::NUTS::NUTS(NUTSOptions options = {})]
-
-      @param options Sampler settings. (optional; C++ default [{}]) *)
-  val create : ?options:[> `NUTSOptions ] obj -> unit -> t
-
-  (** Runs one chain: warmup with step-size adaptation, then num_samples draws.
-
-      C++:
-      [NUTSResult datamunge::bayes::NUTS::sample(optim::DifferentiableFunction & log_posterior, const std::vector<double> & initial_params) const]
-
-      @param log_posterior Log density (up to a constant) and its gradient.
-      @param initial_params Starting point on the unconstrained scale.
-      @return Draws plus acceptance, step size and per-draw diagnostics. *)
-  val sample : [> `NUTS ] obj -> [> `DifferentiableFunction ] obj -> float array -> nuts_result
-
-  (** The options this NUTS was configured with.
-
-      C++: [const NUTSOptions & datamunge::bayes::NUTS::options() const]
-
-      @return The stored options. *)
-  val options : [> `NUTS ] obj -> nuts_options
-
-  (** [Some x] when the object is (in C++) a [datamunge::bayes::NUTS] or derives from it, [None] otherwise. *)
-  val cast : 'a obj -> t option
-
-  (** The object as a [NUTS] (an upcast: no check is needed). *)
-  val upcast : [> `NUTS ] obj -> t
-
-  (** Frees the native object now (when OCaml owns it). Later calls on it raise
-      [Error (`Binding, _)]; closing twice does nothing. *)
-  val close : [> `NUTS ] obj -> unit
-
-  (** Whether {!close} was called on the object. *)
-  val is_closed : [> `NUTS ] obj -> bool
 end
 
 (** Settings for RandomWalkMetropolis.
@@ -6591,11 +11705,19 @@ module AlphaBetaGammaFilter : sig
   val is_closed : [> `AlphaBetaGammaFilter ] obj -> bool
 end
 
-(** One state estimate + its covariance -- the common return shape for every "give me the state
-    at every timestep" result in this module (filtered sequences, smoothed sequences,
-    ensemble-filter output, ...).
+(** Owned state mean and covariance, shared by the native filter-family outputs. Units follow
+    the model; covariance is state-unit products. No input references. Public edits are
+    unchecked and do not mutate the producing filter.
 
-    C++ class [datamunge::filter::KalmanState]. *)
+    {b Example:}
+
+    {@cpp[
+    const dm::filter::KalmanState s{{1},{{2}}};std::print("{} {}\n",s.x[0],s.P[0][0]); // 1 2
+    ]}
+
+    C++ class [datamunge::filter::KalmanState].
+
+    @see "KalmanFilter" C++ [KalmanFilter] *)
 module KalmanState : sig
   (** A native [datamunge::filter::KalmanState]: freed when collected, or by {!close}. *)
   type t = kalman_state
@@ -6605,13 +11727,13 @@ module KalmanState : sig
       C++: [datamunge::filter::KalmanState::KalmanState()] *)
   val create : unit -> t
 
-  (** The C++ field [datamunge::filter::KalmanState::x]. *)
+  (** Owned state mean, length n. *)
   val x : [> `KalmanState ] obj -> float array
 
   (** Sets the C++ field [datamunge::filter::KalmanState::x]. *)
   val set_x : [> `KalmanState ] obj -> float array -> unit
 
-  (** The C++ field [datamunge::filter::KalmanState::P]. *)
+  (** Owned n-by-n covariance, no exact PSD certificate under rounding. *)
   val p : [> `KalmanState ] obj -> float array list
 
   (** Sets the C++ field [datamunge::filter::KalmanState::P]. *)
@@ -6631,13 +11753,22 @@ module KalmanState : sig
   val is_closed : [> `KalmanState ] obj -> bool
 end
 
-(** The result of KalmanFilter::smooth(): the forward-pass (filtered, causal) estimates
-    alongside the RTS backward-pass (smoothed, uses the whole sequence) estimates.
-    smoothed.back() always exactly equals filtered.back() (the smoother has no future data at
-    the final step); every earlier smoothed covariance is <= the corresponding filtered
-    covariance (in the positive-semidefinite order) since it incorporates more information.
+(** Owned actual forward-filter and RTS backward-smoothed trajectories. Equal lengths follow the
+    input sequence. Final smoothed state/covariance equal final filtered values because no
+    future data remain. In an exact valid linear Gaussian model, smoothing reduces conditional
+    covariance; it need not reduce realized error at every time or on every observed sequence.
+    Rounding can impair symmetry/PSD. No retained input views or prefix replay.
 
-    C++ class [datamunge::filter::SmoothResult]. *)
+    {b Example:}
+
+    {@cpp[
+    dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{1}},{0},{{1}});
+    std::print("{}\n",k.smooth({{1},{2}}).smoothed.size()); // 2
+    ]}
+
+    C++ class [datamunge::filter::SmoothResult].
+
+    @see "KalmanFilter::smooth()" C++ [KalmanFilter::smooth()] *)
 module SmoothResult : sig
   (** A native [datamunge::filter::SmoothResult]: freed when collected, or by {!close}. *)
   type t = smooth_result
@@ -6647,13 +11778,13 @@ module SmoothResult : sig
       C++: [datamunge::filter::SmoothResult::SmoothResult()] *)
   val create : unit -> t
 
-  (** The C++ field [datamunge::filter::SmoothResult::filtered]. *)
+  (** Actual causal posterior states from the forward pass. *)
   val filtered : [> `SmoothResult ] obj -> kalman_state list
 
   (** Sets the C++ field [datamunge::filter::SmoothResult::filtered]. *)
   val set_filtered : [> `SmoothResult ] obj -> [> `KalmanState ] obj list -> unit
 
-  (** The C++ field [datamunge::filter::SmoothResult::smoothed]. *)
+  (** Actual RTS states using the complete sequence. *)
   val smoothed : [> `SmoothResult ] obj -> kalman_state list
 
   (** Sets the C++ field [datamunge::filter::SmoothResult::smoothed]. *)
@@ -6673,74 +11804,170 @@ module SmoothResult : sig
   val is_closed : [> `SmoothResult ] obj -> bool
 end
 
-(** The standard discrete-time linear Kalman filter: x_k = F x_\{k-1\} + w_k, z_k = H x_k + v_k,
-    w_k ~ N(0, Q), v_k ~ N(0, R) -- the minimum-mean-squared-error linear estimator for exactly
-    this model. Stateful: holds the current (x, P) estimate, mutated in place by
-    predict()/update(); F, H, Q, R are fixed for the filter's lifetime (construct a new filter
-    if they change over time).
+(** Owned fixed-model linear covariance Kalman filter with optional full RTS smoothing. Models
+    x_k=F{i x_(k-1)+w and z_k=H}x_k+v with caller-supplied Q/R covariance. Inputs are copied;
+    predict/update mutate this instance, independent copies evolve separately. Concurrent
+    mutation requires synchronization. Shape checks do not establish finite values, covariance
+    PSD, noise independence or valid probability assumptions: those remain caller preconditions.
+    Uses explicit LU inverses and simplified covariance updates, not a Joseph/square-root
+    method. Under a valid linear Gaussian model the mean is conditional MMSE; floating output is
+    approximate. No universal realized-error or numerical PSD guarantee.
 
-    C++ class [datamunge::filter::KalmanFilter]. *)
+    {b Example:}
+
+    {@cpp[
+    dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{3}},{0},{{4}});
+    k.predict();k.update({2});std::print("{}\n",k.state()[0]); // 1.25
+    ]}
+
+    {b References:}
+
+    {ul
+    {- Kalman(1960), A New Approach to Linear Filtering and Prediction Problems, https://doi.org/10.1115/1.3662552.}
+    {- Rauch,Tung,Striebel(1965), Maximum likelihood estimates of linear dynamic systems, https://doi.org/10.2514/3.3166.}}
+
+    C++ class [datamunge::filter::KalmanFilter].
+
+    @see "filter()" C++ [filter()]
+    @see "smooth()" C++ [smooth()]
+    @see "KalmanState" C++ [KalmanState] *)
 module KalmanFilter : sig
   (** A native [datamunge::filter::KalmanFilter]: freed when collected, or by {!close}. *)
   type t = kalman_filter
 
-  (** A new [KalmanFilter] (C++ constructor).
+  (** Copy a fixed linear model and initial state, validating matrix dimensions. No
+      finite/covariance-definiteness checks are added; the caller supplies statistically valid
+      finite matrices and invertible required innovation/prediction covariances. O(n{i n+m}n+m*m)
+      copied model/state storage for n state and m observation dimensions.
+
+      {b Example:}
+
+      {@cpp[
+      const dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{1}},{0},{{2}});
+      std::print("{}\n",k.covariance()[0][0]); // 2
+      ]}
 
       C++:
       [datamunge::filter::KalmanFilter::KalmanFilter(std::vector<std::vector<double>> F, std::vector<std::vector<double>> H, std::vector<std::vector<double>> Q, std::vector<std::vector<double>> R, std::vector<double> x0, std::vector<std::vector<double>> P0)]
 
-      @param f the C++ argument [F]
-      @param h the C++ argument [H]
-      @param q the C++ argument [Q]
-      @param r the C++ argument [R]
-      @param x0 the C++ argument [x0]
-      @param p0 the C++ argument [P0] *)
+      @param f Owned n-by-n transition matrix.
+      @param h Owned m-by-n observation matrix.
+      @param q Owned n-by-n process covariance.
+      @param r Owned m-by-m observation covariance.
+      @param x0 Owned initial length-n state mean.
+      @param p0 Owned initial n-by-n state covariance.
+      @raise Invalid_argument On ragged/incompatible matrix shapes. (C++ [std::invalid_argument])
+      @raise Out_of_memory On model/state allocation failure. (C++ [std::bad_alloc]) *)
   val create : float array list -> float array list -> float array list -> float array list -> float array -> float array list -> t
 
-  (** The time-update (prediction) step: x = F x, P = F P F^T + Q.
+  (** Predict x=F{i x and P=F}P*F^T+Q once, mutating the current state. Matrix arithmetic is
+      ordinary floating point; nonfinite results propagate. O(n^3) dense work/O(n^2) temporaries;
+      no rollback guarantee on exceptions.
 
-      C++: [void datamunge::filter::KalmanFilter::predict()] *)
+      {b Example:}
+
+      {@cpp[
+      dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{1}},{2},{{4}});k.predict();
+      std::print("{}\n",k.covariance()[0][0]); // 5
+      ]}
+
+      C++: [void datamunge::filter::KalmanFilter::predict()]
+
+      @raise Out_of_memory On temporary allocation failure. (C++ [std::bad_alloc])
+      @see "update()" C++ [update()] *)
   val predict : [> `KalmanFilter ] obj -> unit
 
-  (** The measurement-update (correction) step given observation [z]: the standard
-      innovation-covariance / Kalman-gain form (S = H P H^T + R, K = P H^T S^-1, x += K(z - Hx), P
-      = (I - KH) P) -- not the numerically-hardened Joseph form, matching this codebase's general
-      preference for the textbook formula over a more robust but more complex alternative.
+  (** Correct from z using innovation covariance, LU gain and simplified posterior covariance.
+      Computes y=z-H{i x,S=H}P{i H^T+R,K=P}H^T{i S^-1, then x+=K}y and P=(I-K{i H)}P. Requires
+      finite statistically valid inputs/invertible S; shape validation alone does not ensure those
+      properties. Rounding may lose symmetry/PSD; not Joseph form. Mutates state without rollback
+      guarantee.
+
+      {b Example:}
+
+      {@cpp[
+      dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{3}},{0},{{5}});k.update({2});
+      std::print("{}\n",k.state()[0]); // 1.25
+      ]}
 
       C++: [void datamunge::filter::KalmanFilter::update(const std::vector<double> & z)]
 
-      @param z the C++ argument [z] *)
+      @param z Borrowed length-m observation, unchanged by this call.
+      @raise Invalid_argument On observation dimension mismatch. (C++ [std::invalid_argument])
+      @raise Failure On LU failure under its implementation contract. (C++ [std::runtime_error])
+      @raise Out_of_memory On temporary allocation failure. (C++ [std::bad_alloc])
+      @see "predict()" C++ [predict()] *)
   val update : [> `KalmanFilter ] obj -> float array -> unit
 
-  (** C++ [datamunge::filter::KalmanFilter::state].
+  (** Copy the current state mean without another filter update.
 
-      C++: [std::vector<double> datamunge::filter::KalmanFilter::state() const] *)
+      C++: [std::vector<double> datamunge::filter::KalmanFilter::state() const]
+
+      @return Owned length-n current mean.
+      @raise Out_of_memory On copy allocation failure. (C++ [std::bad_alloc]) *)
   val state : [> `KalmanFilter ] obj -> float array
 
-  (** C++ [datamunge::filter::KalmanFilter::covariance].
+  (** Copy the current covariance without recomputing a filter update.
 
-      C++: [std::vector<std::vector<double>> datamunge::filter::KalmanFilter::covariance() const] *)
+      C++: [std::vector<std::vector<double>> datamunge::filter::KalmanFilter::covariance() const]
+
+      @return Owned n-by-n current covariance.
+      @raise Out_of_memory On copy allocation failure. (C++ [std::bad_alloc]) *)
   val covariance : [> `KalmanFilter ] obj -> float array list
 
-  (** Runs predict() then update(z) for every z in [measurements], in order, mutating this
-      filter's running state -- the ordinary causal (online) filtered estimate at every timestep.
+  (** Predict then correct every observation in order, owning actual posterior states. Empty input
+      returns empty and leaves state unchanged. Ends at the final posterior, so repeated calls
+      continue this instance rather than restarting. O(T) dense filter steps plus O(T*n^2) owned
+      output; input remains unchanged. A later invalid measurement can follow already committed
+      predictions/updates; failure does not roll the whole sequence back.
+
+      {b Example:}
+
+      {@cpp[
+      dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{1}},{0},{{1}});
+      std::print("{}\n",k.filter({{1},{2}}).size()); // 2
+      ]}
 
       C++:
       [std::vector<KalmanState> datamunge::filter::KalmanFilter::filter(const std::vector<std::vector<double>> & measurements)]
 
-      @param measurements the C++ argument [measurements] *)
+      @param measurements Borrowed ordered length-m observations.
+      @return Owned actual causal mean/covariance at every completed step.
+      @raise Invalid_argument On a measurement dimension mismatch. (C++ [std::invalid_argument])
+      @raise Failure On underlying LU failure. (C++ [std::runtime_error])
+      @raise Out_of_memory On temporary/output allocation failure. (C++ [std::bad_alloc])
+      @see "smooth()" C++ [smooth()] *)
   val filter : [> `KalmanFilter ] obj -> float array list -> kalman_state list
 
-  (** filter() followed by an RTS (Rauch-Tung-Striebel) backward smoothing pass, which uses the
-      ENTIRE sequence (not just data up to each point) to refine every estimate -- always at least
-      as accurate as the filtered estimate, at the cost of needing the full sequence in advance
-      (not usable online). Leaves this filter's running (x, P) at its post-filter state, same as
-      filter() would.
+  (** Execute one actual forward pass and an RTS backward pass on the full sequence. Owns actual
+      prediction/posterior arrays during execution, then returns causal and smoothed
+      means/covariances. No repeated-prefix runs. Leaves this filter at its final forward
+      posterior. Empty input returns empty unchanged. Exact-model conditional covariance reduces;
+      realized error need not decrease on every sequence. Ordinary matrix arithmetic can lose
+      symmetry/PSD. O(T) dense steps/backward solves, O(T*n^2) intermediate/output storage.
+
+      {b Example:}
+
+      {@cpp[
+      dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{1}},{0},{{1}});
+      const auto r=k.smooth({{1},{2}});std::print("{}\n",r.filtered.back().x==r.smoothed.back().x); // true
+      ]}
+
+      {b References:}
+
+      {ul
+      {- Rauch,Tung,Striebel(1965), https://doi.org/10.2514/3.3166.}}
 
       C++:
       [SmoothResult datamunge::filter::KalmanFilter::smooth(const std::vector<std::vector<double>> & measurements)]
 
-      @param measurements the C++ argument [measurements] *)
+      @param measurements Borrowed full ordered length-m sequence.
+      @return Owned actual forward and full-sequence smoothed trajectories.
+      @raise Invalid_argument On measurement dimension mismatch. (C++ [std::invalid_argument])
+      @raise Failure On underlying innovation/prediction LU failure. (C++ [std::runtime_error])
+      @raise Out_of_memory On intermediate/output allocation failure. (C++ [std::bad_alloc])
+      @see "filter()" C++ [filter()]
+      @see "SmoothResult" C++ [SmoothResult] *)
   val smooth : [> `KalmanFilter ] obj -> float array list -> smooth_result
 
   (** [Some x] when the object is (in C++) a [datamunge::filter::KalmanFilter] or derives from it, [None] otherwise. *)
@@ -7096,6 +12323,69 @@ module ParticleFilter : sig
 
       @param z the C++ argument [z] *)
   val update : [> `ParticleFilter ] obj -> float array -> unit
+
+  (** The current particles (after the last resampling, or the initial draw).
+
+      {b Example:}
+
+      {@cpp[
+      struct Id : dm::filter::VectorFunction { std::vector<double> evaluate(const std::vector<double>& x) override { return x; } } f, h;
+      dm::filter::ParticleFilter pf(f, h, {{1}}, {{1}}, {0}, {{1}}, 50);
+      pf.predict(); pf.update({0.5});
+      std::println("{} {}", pf.particles().size(), pf.effective_sample_size() <= 50); // 50 true
+      ]}
+
+      C++:
+      [const std::vector<std::vector<double>> & datamunge::filter::ParticleFilter::particles() const]
+
+      @return One state vector per particle.
+      @see "weights()" C++ [weights()]
+      @see "weighted_particles()" C++ [weighted_particles()] *)
+  val particles : [> `ParticleFilter ] obj -> float array list
+
+  (** The current normalized weights (uniform after resampling).
+
+      C++: [const std::vector<double> & datamunge::filter::ParticleFilter::weights() const]
+
+      @return One weight per particle.
+      @see "particles()" C++ [particles()] *)
+  val weights : [> `ParticleFilter ] obj -> float array
+
+  (** The particles of the last update() as they were weighted, before resampling. Empty before
+      the first update().
+
+      C++:
+      [const std::vector<std::vector<double>> & datamunge::filter::ParticleFilter::weighted_particles() const]
+
+      @return One state vector per particle.
+      @see "weighted_weights()" C++ [weighted_weights()]
+      @see "effective_sample_size()" C++ [effective_sample_size()] *)
+  val weighted_particles : [> `ParticleFilter ] obj -> float array list
+
+  (** The normalized weights of the last update() before resampling. Empty before the first
+      update().
+
+      C++:
+      [const std::vector<double> & datamunge::filter::ParticleFilter::weighted_weights() const]
+
+      @return One weight per particle, summing to 1.
+      @see "weighted_particles()" C++ [weighted_particles()]
+      @see "effective_sample_size()" C++ [effective_sample_size()] *)
+  val weighted_weights : [> `ParticleFilter ] obj -> float array
+
+  (** Effective sample size 1 / Σ wᵢ² of the last update's weights (the particle count before
+      the first update).
+
+      {b References:}
+
+      {ul
+      {- A. Kong, J. S. Liu and W. H. Wong (1994). Sequential imputations and Bayesian missing data problems. JASA 89, 278–288.}}
+
+      C++: [double datamunge::filter::ParticleFilter::effective_sample_size() const]
+
+      @return A value between 1 and the particle count.
+      @see "weighted_weights()" C++ [weighted_weights()] *)
+  val effective_sample_size : [> `ParticleFilter ] obj -> float
 
   (** C++ [datamunge::filter::ParticleFilter::state].
 
@@ -7698,3559 +12988,6 @@ module ConvexHullTrace : sig
   val is_closed : [> `ConvexHullTrace ] obj -> bool
 end
 
-(** Base class for user-defined callbacks invoked by datamunge functions.
-
-    Derive from this class and override [call()] to supply custom behavior wherever a
-    [Callback*] is accepted.
-
-    C++ class [datamunge::Callback].
-
-    [extend] makes OCaml subclass instances whose closures override its virtual methods, also
-    when C++ calls them. *)
-module Callback : sig
-  (** A native [datamunge::Callback]: freed when collected, or by {!close}. *)
-  type t = callback
-
-  (** A new [Callback] (C++ constructor).
-
-      C++: [datamunge::Callback::Callback()] *)
-  val create : unit -> t
-
-  (** An OCaml subclass instance [Callback] (C++ constructor).
-
-      Each optional closure overrides a C++ virtual method, also when C++ calls it; its first
-      argument is the object itself. Without one the C++ implementation runs (a pure virtual
-      method then raises [Error (`Binding, _)]).
-
-      C++: [datamunge::Callback::Callback()]
-
-      @param call overrides virtual [double datamunge::Callback::call(double x)] (default: the C++
-        implementation) *)
-  val extend : ?call:(t -> float -> float) -> unit -> t
-
-  (** The C++ implementations of the virtual methods, for overrides to call (a pure virtual
-      method raises [Error (`Binding, _)]). *)
-  module Base : sig
-    (** Applies the callback to a single value.
-
-        C++: [double datamunge::Callback::call(double x)]
-
-        @param x Input value.
-        @return Transformed value; the default implementation returns [x] unchanged. *)
-    val call : [> `Callback ] obj -> float -> float
-  end
-
-  (** Applies the callback to a single value.
-
-      Virtual: on an OCaml subclass instance (made with [extend]) it runs the OCaml override;
-      [Base.call] runs the C++ implementation.
-
-      C++: [double datamunge::Callback::call(double x)]
-
-      @param x Input value.
-      @return Transformed value; the default implementation returns [x] unchanged. *)
-  val call : [> `Callback ] obj -> float -> float
-
-  (** [Some x] when the object is (in C++) a [datamunge::Callback] or derives from it, [None] otherwise. *)
-  val cast : 'a obj -> t option
-
-  (** The object as a [Callback] (an upcast: no check is needed). *)
-  val upcast : [> `Callback ] obj -> t
-
-  (** Frees the native object now (when OCaml owns it). Later calls on it raise
-      [Error (`Binding, _)]; closing twice does nothing. *)
-  val close : [> `Callback ] obj -> unit
-
-  (** Whether {!close} was called on the object. *)
-  val is_closed : [> `Callback ] obj -> bool
-end
-
-(** A plotting color: 8-bit red, green, and blue channels plus an alpha opacity, the C++
-    counterpart of R's [rgb(r, g, b, alpha, maxColorValue = 255)].
-
-    Brace-initialize numeric channels: [dm::RGB{255, 0, 0}] is opaque red and
-    [dm::RGB{255, 0, 0, 0.5}] is half-transparent red. A default-constructed RGB is the
-    library's dark-slate ink [{31, 41, 55}], fully opaque. Channels are not validated: keep them
-    in \[0, 255\] (both the raster and SVG renderers clamp out-of-range channels), and keep
-    alpha in \[0, 1\] (both renderers clamp it). Every plotting API takes RGBA (the same type as
-    RGB) by value, and [dm::c(...)] of several RGBs builds a palette usable with [select()] and
-    set_col(). Color strings convert implicitly: names are case-insensitive black, white, red,
-    green, blue, yellow, cyan, magenta, gray/grey and transparent; hex accepts #RRGGBB and
-    #RRGGBBAA, with alpha last and scaled to \[0, 1\]. Malformed text throws before a plot is
-    changed. RGB and RGBA remain the same type, preserving existing palettes and the binary
-    layout of numeric colors. Parsing owns no reference to the string.
-
-    {b Example:}
-
-    {@cpp[
-    const auto gold = dm::RGB{255, 215, 0};
-    const auto glass = dm::RGBA{37, 99, 235, 0.3};  // translucent blue
-    const dm::RGB ink;                              // {31, 41, 55}, opaque
-    std::print("{} {} {}\n", gold.r, glass.alpha, ink.r);  // 255 0.3 31
-    const auto palette = dm::c(gold, glass);       // a dm::Vector<dm::RGB>
-    ]}
-
-    C++ class [datamunge::graphics::RGB].
-
-    @see "dm::RGBA" C++ [dm::RGBA]
-    @see "dm::Plot::set_col()" C++ [dm::Plot::set_col()]
-    @see "dm::points()" C++ [dm::points()] *)
-module RGB : sig
-  (** A native [datamunge::graphics::RGB]: freed when collected, or by {!close}. *)
-  type t = rgb
-
-  (** Construct the default opaque dark-slate ink color.
-
-      {b Example:}
-
-      See the RGB class example.
-
-      C++: [datamunge::graphics::RGB::RGB()] *)
-  val create : unit -> t
-
-  (** Construct numeric RGB channels and an optional normalized alpha. Channels and alpha are
-      retained; renderers clamp them when drawing.
-
-      {b Example:}
-
-      See the RGB class example; RGB\{255, 0, 0\} and RGBA\{255, 0, 0, 0.5\} mix freely.
-
-      C++: [datamunge::graphics::RGB::RGB(int red, int green, int blue, double opacity = 1.0)]
-
-      @param red Red channel, conventionally 0-255.
-      @param green Green channel, conventionally 0-255.
-      @param blue Blue channel, conventionally 0-255.
-      @param opacity Alpha in \[0, 1\], default 1 (opaque). (optional; C++ default [1.0]) *)
-  val create_int_int_int_float : ?opacity:float -> int -> int -> int -> t
-
-  (** Preserve direct initialization with a red channel and default remaining channels. Explicit
-      so a number cannot accidentally become a color argument.
-
-      {b Example:}
-
-      See the numeric constructor; RGB\{255\} keeps the other default channels.
-
-      C++: [datamunge::graphics::RGB::RGB(int red)]
-
-      @param red Red channel; green remains 41, blue 55 and alpha 1. *)
-  val create_int : int -> t
-
-  (** Preserve direct initialization with red/green and default blue/alpha.
-
-      {b Example:}
-
-      See the numeric constructor; RGB\{255, 0\} keeps the other default channels.
-
-      C++: [datamunge::graphics::RGB::RGB(int red, int green)]
-
-      @param red Red channel, conventionally 0-255.
-      @param green Green channel, conventionally 0-255; blue remains 55 and alpha 1. *)
-  val create_int_int : int -> int -> t
-
-  (** Implicitly parse a color name, #RRGGBB or #RRGGBBAA string. Names and hexadecimal digits are
-      case-insensitive. Hex alpha is the final byte divided by 255; omitted alpha is 1. Whitespace
-      is not stripped. Named green is (0, 128, 0); transparent is black with alpha zero. The input
-      is copied while parsing and is never borrowed by a plot or palette.
-
-      {b Example:}
-
-      {@cpp[
-      const dm::RGBA glass = std::string("#ff44ff55");
-      const auto plt = dm::plot(dm::c(0, 1), dm::c(1, 2), "data", "#ff44ff55");
-      std::print("{} {}\n", glass.r, dm::round(glass.alpha, 3)); // 255 0.333
-      ]}
-
-      C++: [datamunge::graphics::RGB::RGB(const std::string & color)]
-
-      @param color Color text; supported names are listed in the class description.
-      @raise Invalid_argument For empty text, unknown names or malformed hex. (C++
-        [std::invalid_argument]) *)
-  val create_string : string -> t
-
-  (** Accept a string literal with the same parsing rules as the string constructor.
-
-      {b Example:}
-
-      See the string constructor, whose plot call accepts a literal directly.
-
-      C++: [datamunge::graphics::RGB::RGB(const char * color)]
-
-      @param color Null-terminated color text; must be non-null.
-      @raise Invalid_argument For null, empty or malformed text. (C++ [std::invalid_argument]) *)
-  val create_string_ : string -> t
-
-  (** Red channel, 0-255 (default 31). *)
-  val r : [> `RGB ] obj -> int
-
-  (** Sets the C++ field [datamunge::graphics::RGB::r]. *)
-  val set_r : [> `RGB ] obj -> int -> unit
-
-  (** Green channel, 0-255 (default 41). *)
-  val g : [> `RGB ] obj -> int
-
-  (** Sets the C++ field [datamunge::graphics::RGB::g]. *)
-  val set_g : [> `RGB ] obj -> int -> unit
-
-  (** Blue channel, 0-255 (default 55). *)
-  val b : [> `RGB ] obj -> int
-
-  (** Sets the C++ field [datamunge::graphics::RGB::b]. *)
-  val set_b : [> `RGB ] obj -> int -> unit
-
-  (** Opacity in \[0, 1\]; 1 (the default) is opaque, 0 is invisible. *)
-  val alpha : [> `RGB ] obj -> float
-
-  (** Sets the C++ field [datamunge::graphics::RGB::alpha]. *)
-  val set_alpha : [> `RGB ] obj -> float -> unit
-
-  (** [Some x] when the object is (in C++) a [datamunge::graphics::RGB] or derives from it, [None] otherwise. *)
-  val cast : 'a obj -> t option
-
-  (** The object as a [RGB] (an upcast: no check is needed). *)
-  val upcast : [> `RGB ] obj -> t
-
-  (** Frees the native object now (when OCaml owns it). Later calls on it raise
-      [Error (`Binding, _)]; closing twice does nothing. *)
-  val close : [> `RGB ] obj -> unit
-
-  (** Whether {!close} was called on the object. *)
-  val is_closed : [> `RGB ] obj -> bool
-end
-
-(** One drawn layer of a plot (points, a line, bars, a box, a polygon, a label, or segments), as
-    stored by RPlot's layer verbs and read back through Plot::series().
-
-    A plain aggregate holding data coordinates and styling. Which fields matter depends on kind;
-    each Kind value documents how it reads x, y, and the other fields. Layers are drawn in
-    insertion order, after the reference lines, and every layer's coordinates widen the
-    automatic axis ranges (bars also pull the y range down or up to 0). A nonempty label puts
-    the layer in the automatic legend unless it is a Text layer. User code normally creates
-    layers through RPlot verbs (points(), lines(), bars(), ...) and only reads this struct.
-
-    {b Example:}
-
-    {@cpp[
-    auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0), "pts");
-    const dm::graphics::DataSeries& s = plt.series()[0];
-    std::print("{} {} {} {}\n", s.kind == dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
-               s.label, s.marker_size);  // true 2 pts 4
-    ]}
-
-    C++ class [datamunge::graphics::DataSeries].
-
-    @see "Plot::series()" C++ [Plot::series()]
-    @see "RPlot::points()" C++ [RPlot::points()]
-    @see "RPlot::lines()" C++ [RPlot::lines()] *)
-module DataSeries : sig
-  (** A native [datamunge::graphics::DataSeries]: freed when collected, or by {!close}. *)
-  type t = data_series
-
-  (** A new [DataSeries] (C++ constructor).
-
-      C++: [datamunge::graphics::DataSeries::DataSeries()] *)
-  val create : unit -> t
-
-  (** How the layer is drawn (default Line). *)
-  val kind : [> `DataSeries ] obj -> DataSeries_Kind.t
-
-  (** Sets the C++ field [datamunge::graphics::DataSeries::kind]. *)
-  val set_kind : [> `DataSeries ] obj -> DataSeries_Kind.t -> unit
-
-  (** Horizontal data coordinates; meaning depends on kind. *)
-  val x : [> `DataSeries ] obj -> float array
-
-  (** Sets the C++ field [datamunge::graphics::DataSeries::x]. *)
-  val set_x : [> `DataSeries ] obj -> float array -> unit
-
-  (** Vertical data coordinates; meaning depends on kind. *)
-  val y : [> `DataSeries ] obj -> float array
-
-  (** Sets the C++ field [datamunge::graphics::DataSeries::y]. *)
-  val set_y : [> `DataSeries ] obj -> float array -> unit
-
-  (** Legend text (or the drawn text for Kind::Text); empty omits it. *)
-  val label : [> `DataSeries ] obj -> string
-
-  (** Sets the C++ field [datamunge::graphics::DataSeries::label]. *)
-  val set_label : [> `DataSeries ] obj -> string -> unit
-
-  (** Layer color, including alpha (default RGBA\{\}, dark slate). *)
-  val color : [> `DataSeries ] obj -> rgb
-
-  (** Sets the C++ field [datamunge::graphics::DataSeries::color]. *)
-  val set_color : [> `DataSeries ] obj -> [> `RGB ] obj -> unit
-
-  (** Line, Segment, and outline-Polygon width in pixels (default 2). *)
-  val stroke_width : [> `DataSeries ] obj -> float
-
-  (** Sets the C++ field [datamunge::graphics::DataSeries::stroke_width]. *)
-  val set_stroke_width : [> `DataSeries ] obj -> float -> unit
-
-  (** Scatter marker radius, or Text font size, in pixels (default 4). *)
-  val marker_size : [> `DataSeries ] obj -> float
-
-  (** Sets the C++ field [datamunge::graphics::DataSeries::marker_size]. *)
-  val set_marker_size : [> `DataSeries ] obj -> float -> unit
-
-  (** Bar or Box width in data units (default 0.8). *)
-  val bar_width : [> `DataSeries ] obj -> float
-
-  (** Sets the C++ field [datamunge::graphics::DataSeries::bar_width]. *)
-  val set_bar_width : [> `DataSeries ] obj -> float -> unit
-
-  (** Polygon only: true fills it, false draws its outline (default false). *)
-  val filled : [> `DataSeries ] obj -> bool
-
-  (** Sets the C++ field [datamunge::graphics::DataSeries::filled]. *)
-  val set_filled : [> `DataSeries ] obj -> bool -> unit
-
-  (** Optional scatter palette, recycled in input order; empty uses color for every point. *)
-  val point_colors : [> `DataSeries ] obj -> rgb list
-
-  (** Sets the C++ field [datamunge::graphics::DataSeries::point_colors]. *)
-  val set_point_colors : [> `DataSeries ] obj -> [> `RGB ] obj list -> unit
-
-  (** [Some x] when the object is (in C++) a [datamunge::graphics::DataSeries] or derives from it, [None] otherwise. *)
-  val cast : 'a obj -> t option
-
-  (** The object as a [DataSeries] (an upcast: no check is needed). *)
-  val upcast : [> `DataSeries ] obj -> t
-
-  (** Frees the native object now (when OCaml owns it). Later calls on it raise
-      [Error (`Binding, _)]; closing twice does nothing. *)
-  val close : [> `DataSeries ] obj -> unit
-
-  (** Whether {!close} was called on the object. *)
-  val is_closed : [> `DataSeries ] obj -> bool
-end
-
-(** A straight reference line across the whole plotting area, as drawn by R's [abline(a, b)],
-    [abline(h =)] and [abline(v =)].
-
-    A sloped or horizontal line is y = value + slope * x evaluated at both ends of the visible x
-    range; a vertical line sits at x = value and ignores slope. Reference lines are drawn
-    beneath every DataSeries. Vertical lines widen the automatic x range to include them; sloped
-    and horizontal lines never change the axis ranges. Created by RPlot::abline(), abline_h(),
-    abline_v(), and qqline(); read back through Plot::reference_lines().
-
-    {b Example:}
-
-    {@cpp[
-    auto plt = dm::Plot(dm::c(0.0, 1.0), dm::c(0.0, 2.0)).abline(0.5, 2.0).abline_v(0.25);
-    const auto& lines = plt.reference_lines();
-    std::print("{} {} {}\n", lines[0].slope, lines[1].vertical, lines[1].value);  // 2 true 0.25
-    ]}
-
-    {b References:}
-
-    {ul
-    {- R [abline()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html}}
-
-    C++ class [datamunge::graphics::ABLine].
-
-    @see "RPlot::abline()" C++ [RPlot::abline()]
-    @see "Plot::reference_lines()" C++ [Plot::reference_lines()] *)
-module ABLine : sig
-  (** A native [datamunge::graphics::ABLine]: freed when collected, or by {!close}. *)
-  type t = ab_line
-
-  (** A new [ABLine] (C++ constructor).
-
-      C++: [datamunge::graphics::ABLine::ABLine()] *)
-  val create : unit -> t
-
-  (** True for a vertical line at x = value (default false). *)
-  val vertical : [> `ABLine ] obj -> bool
-
-  (** Sets the C++ field [datamunge::graphics::ABLine::vertical]. *)
-  val set_vertical : [> `ABLine ] obj -> bool -> unit
-
-  (** y-intercept for a sloped/horizontal line; x-position for a vertical line *)
-  val value : [> `ABLine ] obj -> float
-
-  (** Sets the C++ field [datamunge::graphics::ABLine::value]. *)
-  val set_value : [> `ABLine ] obj -> float -> unit
-
-  (** Change in y per unit x; ignored when vertical (default 0). *)
-  val slope : [> `ABLine ] obj -> float
-
-  (** Sets the C++ field [datamunge::graphics::ABLine::slope]. *)
-  val set_slope : [> `ABLine ] obj -> float -> unit
-
-  (** Line color (default opaque black). *)
-  val color : [> `ABLine ] obj -> rgb
-
-  (** Sets the C++ field [datamunge::graphics::ABLine::color]. *)
-  val set_color : [> `ABLine ] obj -> [> `RGB ] obj -> unit
-
-  (** Line width in pixels (default 1). *)
-  val stroke_width : [> `ABLine ] obj -> float
-
-  (** Sets the C++ field [datamunge::graphics::ABLine::stroke_width]. *)
-  val set_stroke_width : [> `ABLine ] obj -> float -> unit
-
-  (** [Some x] when the object is (in C++) a [datamunge::graphics::ABLine] or derives from it, [None] otherwise. *)
-  val cast : 'a obj -> t option
-
-  (** The object as a [ABLine] (an upcast: no check is needed). *)
-  val upcast : [> `ABLine ] obj -> t
-
-  (** Frees the native object now (when OCaml owns it). Later calls on it raise
-      [Error (`Binding, _)]; closing twice does nothing. *)
-  val close : [> `ABLine ] obj -> unit
-
-  (** Whether {!close} was called on the object. *)
-  val is_closed : [> `ABLine ] obj -> bool
-end
-
-(** One manually specified legend row, as drawn by R's [legend()].
-
-    When a plot has any manual entries, they replace the default auto-generated
-    (one-row-per-labeled-series) legend. Each row is a color swatch followed by the label,
-    stacked from the top-right corner of the plotting area in insertion order.
-
-    {b Example:}
-
-    {@cpp[
-    auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).legend({"data"}, {dm::RGB{0, 0, 255}});
-    std::print("{} {}\n", plt.legend_entries()[0].label, plt.legend_entries()[0].color.b);  // data 255
-    ]}
-
-    {b References:}
-
-    {ul
-    {- R [legend()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/legend.html}}
-
-    C++ class [datamunge::graphics::LegendEntry].
-
-    @see "RPlot::legend()" C++ [RPlot::legend()]
-    @see "dm::legend()" C++ [dm::legend()]
-    @see "Plot::legend_entries()" C++ [Plot::legend_entries()] *)
-module LegendEntry : sig
-  (** A native [datamunge::graphics::LegendEntry]: freed when collected, or by {!close}. *)
-  type t = legend_entry
-
-  (** A new [LegendEntry] (C++ constructor).
-
-      C++: [datamunge::graphics::LegendEntry::LegendEntry()] *)
-  val create : unit -> t
-
-  (** Row text. *)
-  val label : [> `LegendEntry ] obj -> string
-
-  (** Sets the C++ field [datamunge::graphics::LegendEntry::label]. *)
-  val set_label : [> `LegendEntry ] obj -> string -> unit
-
-  (** Swatch color, including alpha (default opaque black). *)
-  val color : [> `LegendEntry ] obj -> rgb
-
-  (** Sets the C++ field [datamunge::graphics::LegendEntry::color]. *)
-  val set_color : [> `LegendEntry ] obj -> [> `RGB ] obj -> unit
-
-  (** [Some x] when the object is (in C++) a [datamunge::graphics::LegendEntry] or derives from it, [None] otherwise. *)
-  val cast : 'a obj -> t option
-
-  (** The object as a [LegendEntry] (an upcast: no check is needed). *)
-  val upcast : [> `LegendEntry ] obj -> t
-
-  (** Frees the native object now (when OCaml owns it). Later calls on it raise
-      [Error (`Binding, _)]; closing twice does nothing. *)
-  val close : [> `LegendEntry ] obj -> unit
-
-  (** Whether {!close} was called on the object. *)
-  val is_closed : [> `LegendEntry ] obj -> bool
-end
-
-(** Renderer-facing state shared by every 2-D plot: canvas, labels, axes, and series.
-
-    User code works with the derived RPlot (spelled [dm::Plot]), whose setters return [RPlot&];
-    this base holds the data, the read-only accessors, and the output functions to_svg(),
-    save(), and show(). The base-class setters below return [Plot&] and are what RPlot's
-    same-named setters forward to; call the RPlot forms in user code so chains keep the RPlot
-    type. A [const Plot&] is also what RLayout::add() accepts and RLayout::panel() returns.
-
-    Every output function renders from the stored state, so it throws std::runtime_error for a
-    plot with no data series (reference lines and legend rows alone are not enough) or a canvas
-    too small for its margins. Plots are copyable values with no shared state; distinct plots
-    may be used from different threads, but one plot must not be mutated while it is rendered.
-
-    {b Example:}
-
-    {@cpp[
-    const dm::graphics::Plot& base = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 4.0)).set_title("Base");
-    std::print("{} {}x{}\n", base.title_text(), base.width(), base.height());  // Base 960x640
-    ]}
-
-    C++ class [datamunge::graphics::Plot].
-
-    @see "RPlot" C++ [RPlot]
-    @see "RLayout" C++ [RLayout] *)
-module Plot : sig
-  (** A native [datamunge::graphics::Plot]: freed when collected, or by {!close}. *)
-  type t = plot
-
-  (** A new [Plot] (C++ constructor).
-
-      C++: [datamunge::graphics::Plot::Plot()] *)
-  val create : unit -> t
-
-  (** Base-class form of RPlot::size(): sets the canvas size in pixels (default 960x640).
-
-      C++: [Plot & datamunge::graphics::Plot::size(std::size_t width, std::size_t height)]
-
-      @param width Canvas width in pixels.
-      @param height Canvas height in pixels.
-      @return This plot, for chaining.
-      @see "RPlot::size()" C++ [RPlot::size()] *)
-  val size : [> `Plot ] obj -> int -> int -> plot
-
-  (** Base-class form of RPlot::title(): sets the main heading; empty removes it.
-
-      C++: [Plot & datamunge::graphics::Plot::title(std::string value)]
-
-      @param value Heading text (moved into the plot).
-      @return This plot, for chaining.
-      @see "RPlot::set_title()" C++ [RPlot::set_title()] *)
-  val title : [> `Plot ] obj -> string -> plot
-
-  (** Sets an optional subtitle displayed beneath the title; owns the supplied text.
-
-      C++: [Plot & datamunge::graphics::Plot::subtitle(std::string value)]
-
-      @param value Subtitle text; empty removes it.
-      @return This plot, for chaining.
-      @see "RPlot::set_subtitle()" C++ [RPlot::set_subtitle()] *)
-  val subtitle : [> `Plot ] obj -> string -> plot
-
-  (** Base-class form of RPlot::x_label(): sets the horizontal-axis label.
-
-      C++: [Plot & datamunge::graphics::Plot::x_label(std::string value)]
-
-      @param value Label text (moved into the plot).
-      @return This plot, for chaining.
-      @see "RPlot::set_xlab()" C++ [RPlot::set_xlab()] *)
-  val x_label : [> `Plot ] obj -> string -> plot
-
-  (** Base-class form of RPlot::y_label(): sets the vertical-axis label.
-
-      C++: [Plot & datamunge::graphics::Plot::y_label(std::string value)]
-
-      @param value Label text (moved into the plot).
-      @return This plot, for chaining.
-      @see "RPlot::set_ylab()" C++ [RPlot::set_ylab()] *)
-  val y_label : [> `Plot ] obj -> string -> plot
-
-  (** Base-class form of RPlot::background(): sets the canvas fill color.
-
-      C++: [Plot & datamunge::graphics::Plot::background(RGBA color)]
-
-      @param color Fill for the whole canvas (default white).
-      @return This plot, for chaining.
-      @see "RPlot::background()" C++ [RPlot::background()] *)
-  val background : [> `Plot ] obj -> [> `RGB ] obj -> plot
-
-  (** Base-class form of RPlot::axis_color(): sets the axis-line and text color.
-
-      C++: [Plot & datamunge::graphics::Plot::axis_color(RGBA color)]
-
-      @param color Color for axis lines, ticks, axis labels, title, and subtitle.
-      @return This plot, for chaining.
-      @see "RPlot::axis_color()" C++ [RPlot::axis_color()] *)
-  val axis_color : [> `Plot ] obj -> [> `RGB ] obj -> plot
-
-  (** Base-class form of RPlot::grid_color(): sets the grid-line color.
-
-      C++: [Plot & datamunge::graphics::Plot::grid_color(RGBA color)]
-
-      @param color Grid-line color (default light gray [{229, 231, 235}]).
-      @return This plot, for chaining.
-      @see "RPlot::grid_color()" C++ [RPlot::grid_color()] *)
-  val grid_color : [> `Plot ] obj -> [> `RGB ] obj -> plot
-
-  (** Base-class form of RPlot::show_grid(): turns the background grid on or off.
-
-      C++: [Plot & datamunge::graphics::Plot::show_grid(bool enabled = true)]
-
-      @param enabled True (the default) draws the grid. (optional; C++ default [true])
-      @return This plot, for chaining.
-      @see "RPlot::show_grid()" C++ [RPlot::show_grid()] *)
-  val show_grid : ?enabled:bool -> [> `Plot ] obj -> plot
-
-  (** Base-class form of RPlot::x_limits(): fixes the visible x range.
-
-      C++: [Plot & datamunge::graphics::Plot::x_limits(double min_x, double max_x)]
-
-      @param min_x Left edge of the plotting area, in data units.
-      @param max_x Right edge; must be greater than [min_x].
-      @return This plot, for chaining.
-      @raise Invalid_argument Unless [max_x > min_x] (NaN fails); the plot is unchanged. (C++
-        [std::invalid_argument])
-      @see "RPlot::x_limits()" C++ [RPlot::x_limits()] *)
-  val x_limits : [> `Plot ] obj -> float -> float -> plot
-
-  (** Base-class form of RPlot::y_limits(): fixes the visible y range.
-
-      C++: [Plot & datamunge::graphics::Plot::y_limits(double min_y, double max_y)]
-
-      @param min_y Bottom edge of the plotting area, in data units.
-      @param max_y Top edge; must be greater than [min_y].
-      @return This plot, for chaining.
-      @raise Invalid_argument Unless [max_y > min_y] (NaN fails); the plot is unchanged. (C++
-        [std::invalid_argument])
-      @see "RPlot::y_limits()" C++ [RPlot::y_limits()] *)
-  val y_limits : [> `Plot ] obj -> float -> float -> plot
-
-  (** Base-class form of RPlot::hide_axes(): hides or restores axes, ticks, grid, and axis labels.
-
-      C++: [Plot & datamunge::graphics::Plot::hide_axes(bool enabled = true)]
-
-      @param enabled True (the default) hides them. (optional; C++ default [true])
-      @return This plot, for chaining.
-      @see "RPlot::hide_axes()" C++ [RPlot::hide_axes()] *)
-  val hide_axes : ?enabled:bool -> [> `Plot ] obj -> plot
-
-  (** Base-class form of RPlot::x_tick_labels(): labels the x axis at 0, 1, 2, ...
-
-      C++: [Plot & datamunge::graphics::Plot::x_tick_labels(std::vector<std::string> labels)]
-
-      @param labels Tick texts; empty restores the numeric ticks.
-      @return This plot, for chaining.
-      @see "RPlot::x_tick_labels()" C++ [RPlot::x_tick_labels()] *)
-  val x_tick_labels : [> `Plot ] obj -> string list -> plot
-
-  (** Replaces the numeric x ticks with [labels] drawn at data positions [positions].
-
-      C++:
-      [Plot & datamunge::graphics::Plot::x_ticks(std::vector<double> positions, std::vector<std::string> labels)]
-
-      @param positions x data coordinates of the ticks.
-      @param labels Tick texts, one per position.
-      @return This plot, for chaining.
-      @raise Invalid_argument If the two vectors differ in length. (C++ [std::invalid_argument])
-      @see "RPlot::x_ticks()" C++ [RPlot::x_ticks()] *)
-  val x_ticks : [> `Plot ] obj -> float array -> string list -> plot
-
-  (** Replaces the numeric y ticks with [labels] drawn at y = 0, 1, 2, ...
-
-      C++: [Plot & datamunge::graphics::Plot::y_tick_labels(std::vector<std::string> labels)]
-
-      @param labels Tick texts; empty restores the numeric ticks.
-      @return This plot, for chaining.
-      @see "RPlot::y_tick_labels()" C++ [RPlot::y_tick_labels()] *)
-  val y_tick_labels : [> `Plot ] obj -> string list -> plot
-
-  (** Replaces the numeric y ticks with [labels] drawn at data positions [positions].
-
-      C++:
-      [Plot & datamunge::graphics::Plot::y_ticks(std::vector<double> positions, std::vector<std::string> labels)]
-
-      @param positions y data coordinates of the ticks.
-      @param labels Tick texts, one per position.
-      @return This plot, for chaining.
-      @raise Invalid_argument If the two vectors differ in length. (C++ [std::invalid_argument])
-      @see "RPlot::y_ticks()" C++ [RPlot::y_ticks()] *)
-  val y_ticks : [> `Plot ] obj -> float array -> string list -> plot
-
-  (** Overrides the automatic outer margins (in pixels) around the plotting area, e.g. for small
-      multi-panel tiles. The defaults leave room for a title, axis labels, and ticks; tight
-      margins suit panels whose title and axis labels are empty.
-
-      C++:
-      [Plot & datamunge::graphics::Plot::margins(double left, double right, double top, double bottom)]
-
-      @param left Left margin in pixels (default 90).
-      @param right Right margin in pixels (default 24).
-      @param top Top margin in pixels (default 72, plus 24 when a subtitle is set).
-      @param bottom Bottom margin in pixels (default 84).
-      @return This plot, for chaining.
-      @raise Invalid_argument If any margin is negative or non-finite. (C++
-        [std::invalid_argument])
-      @see "RPlot::margins()" C++ [RPlot::margins()] *)
-  val margins : [> `Plot ] obj -> float -> float -> float -> float -> plot
-
-  (** Sets the tick-label font size in pixels (default 12); the raster viewer draws ticks at
-      half-size glyphs when this is below 12.
-
-      C++: [Plot & datamunge::graphics::Plot::tick_font_size(double pixels)]
-
-      @param pixels Font size in pixels.
-      @return This plot, for chaining.
-      @raise Invalid_argument If [pixels] is not positive and finite. (C++
-        [std::invalid_argument])
-      @see "RPlot::tick_font_size()" C++ [RPlot::tick_font_size()] *)
-  val tick_font_size : [> `Plot ] obj -> float -> plot
-
-  (** Places numeric ticks at round values (steps of 1, 2 or 5 times a power of ten, like R's
-      [pretty()]) instead of six evenly spaced ticks across the range (default on).
-
-      C++: [Plot & datamunge::graphics::Plot::pretty_ticks(bool enabled = true)]
-
-      @param enabled True turns round ticks on; false restores six even ticks. (optional; C++
-        default [true])
-      @return This plot, for chaining.
-      @see "RPlot::pretty_ticks()" C++ [RPlot::pretty_ticks()] *)
-  val pretty_ticks : ?enabled:bool -> [> `Plot ] obj -> plot
-
-  (** Returns the canvas width in pixels (default 960).
-
-      C++: [std::size_t datamunge::graphics::Plot::width() const]
-
-      @return Width set by size(). *)
-  val width : [> `Plot ] obj -> int
-
-  (** Returns the canvas height in pixels (default 640).
-
-      C++: [std::size_t datamunge::graphics::Plot::height() const]
-
-      @return Height set by size(). *)
-  val height : [> `Plot ] obj -> int
-
-  (** Borrows the main heading ("datamunge plot" until set) for the lifetime of this plot.
-
-      C++: [const std::string & datamunge::graphics::Plot::title_text() const]
-
-      @return The current title; empty when the heading was cleared. *)
-  val title_text : [> `Plot ] obj -> string
-
-  (** Borrows the subtitle for the lifetime of this plot.
-
-      C++: [const std::string & datamunge::graphics::Plot::subtitle_text() const]
-
-      @return The current subtitle; empty (the default) when none is drawn. *)
-  val subtitle_text : [> `Plot ] obj -> string
-
-  (** Borrows the horizontal-axis label ("x" until set) for the lifetime of this plot.
-
-      C++: [const std::string & datamunge::graphics::Plot::x_label_text() const]
-
-      @return The current x-axis label. *)
-  val x_label_text : [> `Plot ] obj -> string
-
-  (** Borrows the vertical-axis label ("y" until set) for the lifetime of this plot.
-
-      C++: [const std::string & datamunge::graphics::Plot::y_label_text() const]
-
-      @return The current y-axis label. *)
-  val y_label_text : [> `Plot ] obj -> string
-
-  (** Borrows the drawn layers (points, lines, bars, ...) in the order they were added.
-
-      C++: [const std::vector<DataSeries> & datamunge::graphics::Plot::series() const]
-
-      @return The series list; references are invalidated by adding another layer. *)
-  val series : [> `Plot ] obj -> data_series list
-
-  (** Returns the canvas fill color set by background().
-
-      C++: [RGBA datamunge::graphics::Plot::background_color() const]
-
-      @return The background color (default white [{255, 255, 255}]). *)
-  val background_color : [> `Plot ] obj -> rgb
-
-  (** Returns the axis and text color set by axis_color().
-
-      C++: [RGBA datamunge::graphics::Plot::axes_color() const]
-
-      @return The axis color (default gray [{55, 65, 81}]). *)
-  val axes_color : [> `Plot ] obj -> rgb
-
-  (** Returns the grid-line color set by grid_color().
-
-      C++: [RGBA datamunge::graphics::Plot::major_grid_color() const]
-
-      @return The grid color (default light gray [{229, 231, 235}]). *)
-  val major_grid_color : [> `Plot ] obj -> rgb
-
-  (** Reports whether the background grid is drawn (see show_grid()).
-
-      C++: [bool datamunge::graphics::Plot::grid_visible() const]
-
-      @return True (the default) when the grid is drawn. *)
-  val grid_visible : [> `Plot ] obj -> bool
-
-  (** Reports whether x_limits() fixed the x range.
-
-      C++: [bool datamunge::graphics::Plot::has_x_limits() const]
-
-      @return False (the default) while the x range is fitted to the data. *)
-  val has_x_limits : [> `Plot ] obj -> bool
-
-  (** Reports whether y_limits() fixed the y range.
-
-      C++: [bool datamunge::graphics::Plot::has_y_limits() const]
-
-      @return False (the default) while the y range is fitted to the data. *)
-  val has_y_limits : [> `Plot ] obj -> bool
-
-  (** Returns the fixed left x limit; meaningful only when has_x_limits() is true.
-
-      C++: [double datamunge::graphics::Plot::x_min() const]
-
-      @return The stored lower x limit (0 until x_limits() is called). *)
-  val x_min : [> `Plot ] obj -> float
-
-  (** Returns the fixed right x limit; meaningful only when has_x_limits() is true.
-
-      C++: [double datamunge::graphics::Plot::x_max() const]
-
-      @return The stored upper x limit (1 until x_limits() is called). *)
-  val x_max : [> `Plot ] obj -> float
-
-  (** Returns the fixed bottom y limit; meaningful only when has_y_limits() is true.
-
-      C++: [double datamunge::graphics::Plot::y_min() const]
-
-      @return The stored lower y limit (0 until y_limits() is called). *)
-  val y_min : [> `Plot ] obj -> float
-
-  (** Returns the fixed top y limit; meaningful only when has_y_limits() is true.
-
-      C++: [double datamunge::graphics::Plot::y_max() const]
-
-      @return The stored upper y limit (1 until y_limits() is called). *)
-  val y_max : [> `Plot ] obj -> float
-
-  (** Reports whether hide_axes() suppressed axes, ticks, grid, and axis labels.
-
-      C++: [bool datamunge::graphics::Plot::axes_hidden() const]
-
-      @return False (the default) when axes are drawn. *)
-  val axes_hidden : [> `Plot ] obj -> bool
-
-  (** Borrows the custom x tick texts; empty means numeric ticks.
-
-      C++: [const std::vector<std::string> & datamunge::graphics::Plot::x_tick_label_list() const]
-
-      @return Labels set by x_tick_labels() or x_ticks(). *)
-  val x_tick_label_list : [> `Plot ] obj -> string list
-
-  (** Data positions of x_tick_label_list(); empty means 0, 1, 2, ...
-
-      C++: [const std::vector<double> & datamunge::graphics::Plot::x_tick_position_list() const]
-
-      @return Positions set by x_ticks(); cleared by x_tick_labels(). *)
-  val x_tick_position_list : [> `Plot ] obj -> float array
-
-  (** Borrows the custom y tick texts; empty means numeric ticks.
-
-      C++: [const std::vector<std::string> & datamunge::graphics::Plot::y_tick_label_list() const]
-
-      @return Labels set by y_tick_labels() or y_ticks(). *)
-  val y_tick_label_list : [> `Plot ] obj -> string list
-
-  (** Data positions of y_tick_label_list(); empty means 0, 1, 2, ...
-
-      C++: [const std::vector<double> & datamunge::graphics::Plot::y_tick_position_list() const]
-
-      @return Positions set by y_ticks(); cleared by y_tick_labels(). *)
-  val y_tick_position_list : [> `Plot ] obj -> float array
-
-  (** Borrows the reference lines added by abline(), abline_h(), abline_v(), and qqline().
-
-      C++: [const std::vector<ABLine> & datamunge::graphics::Plot::reference_lines() const]
-
-      @return Lines in insertion order; references are invalidated by adding another line. *)
-  val reference_lines : [> `Plot ] obj -> ab_line list
-
-  (** Borrows the manual legend rows added by legend(); empty means an automatic legend.
-
-      C++: [const std::vector<LegendEntry> & datamunge::graphics::Plot::legend_entries() const]
-
-      @return Manual entries in insertion order. *)
-  val legend_entries : [> `Plot ] obj -> legend_entry list
-
-  (** True once margins() has been called; the renderer then uses the explicit margins.
-
-      C++: [bool datamunge::graphics::Plot::has_custom_margins() const]
-
-      @return False (the default) while the automatic margins apply. *)
-  val has_custom_margins : [> `Plot ] obj -> bool
-
-  (** Returns the left margin in pixels; used only when has_custom_margins() is true.
-
-      C++: [double datamunge::graphics::Plot::margin_left() const]
-
-      @return The stored left margin (default 90). *)
-  val margin_left : [> `Plot ] obj -> float
-
-  (** Returns the right margin in pixels; used only when has_custom_margins() is true.
-
-      C++: [double datamunge::graphics::Plot::margin_right() const]
-
-      @return The stored right margin (default 24). *)
-  val margin_right : [> `Plot ] obj -> float
-
-  (** Returns the top margin in pixels; used only when has_custom_margins() is true.
-
-      C++: [double datamunge::graphics::Plot::margin_top() const]
-
-      @return The stored top margin (default 72). *)
-  val margin_top : [> `Plot ] obj -> float
-
-  (** Returns the bottom margin in pixels; used only when has_custom_margins() is true.
-
-      C++: [double datamunge::graphics::Plot::margin_bottom() const]
-
-      @return The stored bottom margin (default 84). *)
-  val margin_bottom : [> `Plot ] obj -> float
-
-  (** Returns the tick-label font size set by tick_font_size().
-
-      C++: [double datamunge::graphics::Plot::tick_font_px() const]
-
-      @return Font size in pixels (default 12). *)
-  val tick_font_px : [> `Plot ] obj -> float
-
-  (** Reports whether pretty_ticks() is on.
-
-      C++: [bool datamunge::graphics::Plot::pretty_ticks_enabled() const]
-
-      @return False (the default) for six evenly spaced numeric ticks. *)
-  val pretty_ticks_enabled : [> `Plot ] obj -> bool
-
-  (** Renders the plot as a standalone SVG document and returns it as a string.
-
-      The document starts with an XML declaration and draws text as embedded Computer Modern glyph
-      outlines, so it displays identically in any SVG viewer, with or without web fonts. The plot
-      is not modified, and no file or display is used.
-
-      {b Example:}
-
-      {@cpp[
-      const auto svg = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)).set_title("Tiny").to_svg();
-      std::print("{}\n", svg.starts_with("<?xml"));  // true
-      std::print("{}\n", svg.contains("Tiny"));      // true
-      ]}
-
-      C++: [std::string datamunge::graphics::Plot::to_svg() const]
-
-      @return The complete SVG text.
-      @raise Failure If the plot has no data series, or the canvas is smaller than its margins.
-        (C++ [std::runtime_error])
-      @see "save()" C++ [save()]
-      @see "show()" C++ [show()] *)
-  val to_svg : [> `Plot ] obj -> string
-
-  (** Writes the plot to [path], choosing the format from the file extension (R's
-      [svg()]/[png()]/[pdf()] devices followed by [dev.off()], in one call).
-
-      [.svg] or no extension writes the same text as to_svg(); [.png] writes the raster image the
-      X11 viewer displays; [.pdf] wraps that raster in a single-page PDF. The extension is
-      case-sensitive. An existing file is overwritten. Needs no display.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0)).set_title("Squares");
-      plt.save("squares.svg");  // vector
-      plt.save("squares.png");  // raster
-      plt.save("squares.pdf");  // raster in a one-page PDF
-      ]}
-
-      C++: [void datamunge::graphics::Plot::save(const std::string & path) const]
-
-      @param path Destination file; relative paths resolve against the working directory.
-      @raise Invalid_argument For any other extension (e.g. [.jpg]). (C++ [std::invalid_argument])
-      @raise Failure If the file cannot be opened for writing, the plot has no data series, or the
-        canvas is smaller than its margins. (C++ [std::runtime_error])
-      @see "save_svg()" C++ [save_svg()]
-      @see "to_svg()" C++ [to_svg()]
-      @see "show()" C++ [show()] *)
-  val save : [> `Plot ] obj -> string -> unit
-
-  (** Writes to_svg() to [path] regardless of its extension.
-
-      {b Example:}
-
-      {@cpp[
-      dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).save_svg("diagonal.txt");  // SVG text
-      ]}
-
-      C++: [void datamunge::graphics::Plot::save_svg(const std::string & path) const]
-
-      @param path Destination file; an existing file is overwritten.
-      @raise Failure If the file cannot be opened for writing, or rendering fails as described for
-        to_svg(). (C++ [std::runtime_error])
-      @see "save()" C++ [save()] *)
-  val save_svg : [> `Plot ] obj -> string -> unit
-
-  (** Renders the plot as PNG image bytes (the same raster save() writes for [.png]).
-
-      {b Example:}
-
-      {@cpp[
-      const auto png = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)).to_png();
-      std::print("{}\n", png[1] == 'P');  // true: PNG signature
-      ]}
-
-      C++: [std::vector<std::uint8_t> datamunge::graphics::Plot::to_png() const]
-
-      @return The complete PNG file contents.
-      @raise Failure If rendering fails as described for to_svg(). (C++ [std::runtime_error])
-      @see "save_png()" C++ [save_png()]
-      @see "to_pdf()" C++ [to_pdf()]
-      @see "to_svg()" C++ [to_svg()] *)
-  val to_png : [> `Plot ] obj -> bytes
-
-  (** Renders the plot as a one-page PDF holding the raster image.
-
-      C++: [std::vector<std::uint8_t> datamunge::graphics::Plot::to_pdf() const]
-
-      @return The complete PDF file contents.
-      @raise Failure If rendering fails as described for to_svg(). (C++ [std::runtime_error])
-      @see "save_pdf()" C++ [save_pdf()]
-      @see "to_png()" C++ [to_png()] *)
-  val to_pdf : [> `Plot ] obj -> bytes
-
-  (** Writes to_png() to [path] regardless of its extension.
-
-      C++: [void datamunge::graphics::Plot::save_png(const std::string & path) const]
-
-      @param path Destination file; an existing file is overwritten.
-      @raise Failure If the file cannot be written or rendering fails. (C++ [std::runtime_error])
-      @see "save()" C++ [save()]
-      @see "to_png()" C++ [to_png()] *)
-  val save_png : [> `Plot ] obj -> string -> unit
-
-  (** Writes to_pdf() to [path] regardless of its extension.
-
-      C++: [void datamunge::graphics::Plot::save_pdf(const std::string & path) const]
-
-      @param path Destination file; an existing file is overwritten.
-      @raise Failure If the file cannot be written or rendering fails. (C++ [std::runtime_error])
-      @see "save()" C++ [save()]
-      @see "to_pdf()" C++ [to_pdf()] *)
-  val save_pdf : [> `Plot ] obj -> string -> unit
-
-  (** Same as show(); kept as an alias for older code.
-
-      C++: [void datamunge::graphics::Plot::view(const std::string & title_hint = "") const]
-
-      @param title_hint Window title; empty uses the plot's title. (optional; C++ default [""])
-      @raise Failure As for show(). (C++ [std::runtime_error])
-      @see "show()" C++ [show()] *)
-  val view : ?title_hint:string -> [> `Plot ] obj -> unit
-
-  (** Opens the plot in an interactive X11 window and blocks until it is closed (like printing a
-      plot in an interactive R session).
-
-      The window has toolbar and keyboard zoom/pan (it re-renders from data bounds) and closes on
-      q or Escape; the function returns only then. The window title is [title_hint], or the plot's
-      title (title_text()) when the hint is empty. Requires a build with X11 support and a
-      reachable [DISPLAY]; use save() in headless code such as tests and CI.
-
-      {b Example:}
-
-      {@cpp[
-      const auto x = dm::runif(0, 1, 1000);
-      const auto y = dm::sin(20 / (x + 0.25)) + dm::rnorm(0, 0.2, 1000);
-      dm::Plot(x, y).set_title("Doppler").set_col("blue").show("Doppler signal");
-      ]}
-
-      C++: [void datamunge::graphics::Plot::show(const std::string & title_hint = "") const]
-
-      @param title_hint Window title; empty (the default) uses the plot's title. (optional; C++
-        default [""])
-      @raise Failure If X11 support was not compiled in, the display cannot be opened, its visual
-        is unsupported, or the plot has no data series. (C++ [std::runtime_error])
-      @see "save()" C++ [save()]
-      @see "to_svg()" C++ [to_svg()] *)
-  val show : ?title_hint:string -> [> `Plot ] obj -> unit
-
-  (** [Some x] when the object is (in C++) a [datamunge::graphics::Plot] or derives from it, [None] otherwise. *)
-  val cast : 'a obj -> t option
-
-  (** The object as a [Plot] (an upcast: no check is needed). *)
-  val upcast : [> `Plot ] obj -> t
-
-  (** Frees the native object now (when OCaml owns it). Later calls on it raise
-      [Error (`Binding, _)]; closing twice does nothing. *)
-  val close : [> `Plot ] obj -> unit
-
-  (** Whether {!close} was called on the object. *)
-  val is_closed : [> `Plot ] obj -> bool
-end
-
-(** A single R-base-graphics-style plot, spelled [dm::Plot] in user code.
-
-    Covers R's high-level plotting calls ([plot()], [hist()], [barplot()], [boxplot()], [pie()],
-    [curve()], [qqnorm()], ...) as constructors and static factories, plus the "add to the
-    current plot" verbs R exposes as separate functions ([points()], [lines()], [abline()],
-    [legend()], [text()], ...) as chainable member functions. A plot is an ordinary value: it
-    owns copies of its data, copies cheaply enough to pass around, and draws nothing until it is
-    rendered with to_svg(), save(), or show().
-
-    Two composition styles mix freely. Setters such as set_title() and verbs such as points()
-    mutate the plot and return [RPlot&] for chaining; the pipe [plot | dm::points(...)] (see
-    compose.hpp) appends a reusable layer to a copy. A fresh plot has the title "datamunge
-    plot", axis labels "x" and "y", a 960x640 canvas, and a light grid.
-
-    {b Example:}
-
-    {@cpp[
-    const auto x = dm::seql(-2.0, 2.0, 9);
-    auto plt = dm::Plot(x, x * x)
-                   .set_title("Parabola")
-                   .set_xlab("x")
-                   .set_ylab("x squared");
-    plt.lines(x, x * x, dm::RGB{220, 38, 38}).abline_h(0.0);
-    plt.save("parabola.svg");
-    ]}
-
-    C++ class [datamunge::graphics::RPlot].
-
-    Derives from {!Plot}: it passes wherever those are expected, and [(x :> plot)] or
-    [Plot.upcast x] upcasts it explicitly. Inherited functions are repeated here.
-
-    @see "dm::points()" C++ [dm::points()]
-    @see "dm::legend()" C++ [dm::legend()]
-    @see "dm::Histogram" C++ [dm::Histogram]
-    @see "dm::Splom" C++ [dm::Splom]
-    @see "RLayout" C++ [RLayout] *)
-module RPlot : sig
-  (** A native [datamunge::graphics::RPlot]: freed when collected, or by {!close}. *)
-  type t = r_plot
-
-  (** Constructs an empty plot with default labels and styling, ready for layers.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot();
-      std::print("{} | {} | {}\n", plt.title_text(), plt.x_label_text(), plt.y_label_text());
-      // datamunge plot | x | y
-      ]}
-
-      C++: [datamunge::graphics::RPlot::RPlot()] *)
-  val create : unit -> t
-
-  (** Constructs a scatter plot of [y] against [x], like R's [plot(x, y)].
-
-      Equivalent to [RPlot::plot(x, y)]: one unlabeled scatter series drawn in blue
-      [{37, 99, 235}] with 4-pixel markers; axis ranges fit the data. The coordinates are copied
-      (or moved from rvalues); [dm::Vector<double>] converts implicitly. Restyle the points
-      afterwards with set_col().
-
-      {b Example:}
-
-      {@cpp[
-      const auto iris = dm::datasets::iris();
-      auto plt = dm::Plot(iris.get_column("Petal.Length").values(),
-                          iris.get_column("Petal.Width").values())
-                     .set_col("blue");
-      plt.save("petals.svg");
-      ]}
-
-      C++: [datamunge::graphics::RPlot::RPlot(std::vector<double> x, std::vector<double> y)]
-
-      @param x Horizontal coordinates, one per point.
-      @param y Vertical coordinates, paired with [x] by position.
-      @raise Invalid_argument If the coordinates are empty or have different lengths. (C++
-        [std::invalid_argument])
-      @see "points()" C++ [points()]
-      @see "set_col()" C++ [set_col()]
-      @see "plot()" C++ [plot()] *)
-  val create_float_array_float_array : float array -> float array -> t
-
-  (** Returns a fresh empty plot; same as the default constructor [dm::Plot()].
-
-      Kept for language bindings, where a named factory reads better than a constructor.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot::create();
-      std::print("{}\n", plt.series().size());  // 0
-      ]}
-
-      C++: [RPlot datamunge::graphics::RPlot::create()]
-
-      @return An empty plot with default labels and styling.
-      @see "RPlot()" C++ [RPlot()] *)
-  val create_ : unit -> r_plot
-
-  (** Sets the canvas size in pixels (default 960 by 640), like the [width]/[height] of R's
-      [png()] or [svg()] device.
-
-      Not validated here: rendering throws std::runtime_error when the canvas leaves no room
-      inside the margins (by default the canvas must exceed 114 by 156 pixels).
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).size(400, 300);
-      std::print("{}x{}\n", plt.width(), plt.height());  // 400x300
-      ]}
-
-      C++: [RPlot & datamunge::graphics::RPlot::size(std::size_t width, std::size_t height)]
-
-      @param width Canvas width in pixels.
-      @param height Canvas height in pixels.
-      @return This plot, for chaining.
-      @see "margins()" C++ [margins()] *)
-  val size : [> `RPlot ] obj -> int -> int -> r_plot
-
-  (** Sets the main heading, like R's [main =]; an empty string removes it.
-
-      C++: [RPlot & datamunge::graphics::RPlot::title(std::string value)]
-
-      @param value Heading text (copied).
-      @return This plot, for chaining.
-      @see "set_title()" C++ [set_title()] *)
-  val title : [> `RPlot ] obj -> string -> r_plot
-
-  (** Sets the subtitle and returns this plot for chaining RPlot verbs; same as set_subtitle().
-
-      C++: [RPlot & datamunge::graphics::RPlot::subtitle(std::string value)]
-
-      @param value Subtitle text drawn under the title; empty removes it.
-      @return This plot, for chaining.
-      @see "set_subtitle()" C++ [set_subtitle()] *)
-  val subtitle : [> `RPlot ] obj -> string -> r_plot
-
-  (** Sets the horizontal-axis label; same as xlab() and set_xlab().
-
-      C++: [RPlot & datamunge::graphics::RPlot::x_label(std::string value)]
-
-      @param value Label text (copied).
-      @return This plot, for chaining.
-      @see "set_xlab()" C++ [set_xlab()] *)
-  val x_label : [> `RPlot ] obj -> string -> r_plot
-
-  (** Sets the vertical-axis label; same as ylab() and set_ylab().
-
-      C++: [RPlot & datamunge::graphics::RPlot::y_label(std::string value)]
-
-      @param value Label text (copied).
-      @return This plot, for chaining.
-      @see "set_ylab()" C++ [set_ylab()] *)
-  val y_label : [> `RPlot ] obj -> string -> r_plot
-
-  (** R-style alias for x_label(), like R's [xlab =].
-
-      C++: [RPlot & datamunge::graphics::RPlot::xlab(std::string value)]
-
-      @param value Label text (copied).
-      @return This plot, for chaining.
-      @see "set_xlab()" C++ [set_xlab()] *)
-  val xlab : [> `RPlot ] obj -> string -> r_plot
-
-  (** R-style alias for y_label(), like R's [ylab =].
-
-      C++: [RPlot & datamunge::graphics::RPlot::ylab(std::string value)]
-
-      @param value Label text (copied).
-      @return This plot, for chaining.
-      @see "set_ylab()" C++ [set_ylab()] *)
-  val ylab : [> `RPlot ] obj -> string -> r_plot
-
-  (** Sets the main heading drawn above the plotting area (R's [main =]).
-
-      The plot owns a copy of the text. An empty string clears the heading; a fresh plot shows
-      "datamunge plot" until this is called. Same as title().
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(2.0, 4.0, 8.0))
-                     .set_title("Growth")
-                     .set_subtitle("Doubling every step")
-                     .set_xlab("Step")
-                     .set_ylab("Count");
-      std::print("{} / {}\n", plt.title_text(), plt.subtitle_text());
-      // Growth / Doubling every step
-      ]}
-
-      C++: [RPlot & datamunge::graphics::RPlot::set_title(std::string value)]
-
-      @param value Heading text.
-      @return This plot, for chaining.
-      @see "set_subtitle()" C++ [set_subtitle()]
-      @see "set_xlab()" C++ [set_xlab()]
-      @see "set_ylab()" C++ [set_ylab()]
-      @see "dm::title()" C++ [dm::title()] *)
-  val set_title : [> `RPlot ] obj -> string -> r_plot
-
-  (** Sets the smaller second heading drawn beneath the title (unlike R's [sub =], which sits
-      below the x axis).
-
-      The plot owns a copy of the text. Empty (the default) draws no subtitle and reserves no
-      extra top margin. Same as subtitle().
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot().set_title("Iris Dataset").set_subtitle("Sepal Width vs Length");
-      plt.set_subtitle("");  // remove it again
-      ]}
-
-      C++: [RPlot & datamunge::graphics::RPlot::set_subtitle(std::string value)]
-
-      @param value Subtitle text.
-      @return This plot, for chaining.
-      @see "set_title()" C++ [set_title()]
-      @see "dm::subtitle()" C++ [dm::subtitle()] *)
-  val set_subtitle : [> `RPlot ] obj -> string -> r_plot
-
-  (** Sets the horizontal-axis label (R's [xlab =]).
-
-      The plot owns a copy of the text; the default is "x" and an empty string hides the label.
-      Same as xlab() and x_label().
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(3.0, 4.0)).set_xlab("Sepal Width");
-      std::print("{}\n", plt.x_label_text());  // Sepal Width
-      ]}
-
-      C++: [RPlot & datamunge::graphics::RPlot::set_xlab(std::string value)]
-
-      @param value Axis label text.
-      @return This plot, for chaining.
-      @see "set_ylab()" C++ [set_ylab()]
-      @see "dm::xlab()" C++ [dm::xlab()] *)
-  val set_xlab : [> `RPlot ] obj -> string -> r_plot
-
-  (** Sets the vertical-axis label (R's [ylab =]).
-
-      The plot owns a copy of the text; the default is "y" and an empty string hides the label.
-      Same as ylab() and y_label().
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(3.0, 4.0)).set_ylab("Sepal Length");
-      std::print("{}\n", plt.y_label_text());  // Sepal Length
-      ]}
-
-      C++: [RPlot & datamunge::graphics::RPlot::set_ylab(std::string value)]
-
-      @param value Axis label text.
-      @return This plot, for chaining.
-      @see "set_xlab()" C++ [set_xlab()]
-      @see "dm::ylab()" C++ [dm::ylab()] *)
-  val set_ylab : [> `RPlot ] obj -> string -> r_plot
-
-  (** Recolors every data series already on the plot (R's [col =] applied after the fact).
-
-      Every existing series (points, lines, bars, ...) takes [color], and per-point palettes from
-      dm::points(...).set_col() or points_colored() are cleared, so the whole plot becomes one
-      color. Only layers present now are affected: points added later keep their own colors.
-      Reference lines (abline) and manual legend entries keep their explicit colors.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(3.0, 1.0, 2.0))
-                     .set_col(dm::RGB{220, 100, 255});
-      std::print("{}\n", plt.series()[0].color.r);  // 220
-      ]}
-
-      C++: [RPlot & datamunge::graphics::RPlot::set_col(RGBA color)]
-
-      @param color New color, including its alpha.
-      @return This plot, for chaining.
-      @see "set_col(std::string)" C++ [set_col(std::string)]
-      @see "dm::points()" C++ [dm::points()] *)
-  val set_col : [> `RPlot ] obj -> [> `RGB ] obj -> r_plot
-
-  (** Same as set_col(RGB) but takes a color name or hex string, like R's [col = "blue"].
-
-      Matching is case-insensitive. Names are black, white, red, green, blue, yellow, cyan,
-      magenta, gray/grey, and transparent (a much smaller set than R's [colors()]). Green is
-      RGB(0,128,0) as in CSS, and transparent is black with zero alpha. Hex strings are [#RRGGBB]
-      or [#RRGGBBAA], where AA is an alpha byte ([80] is about 0.5).
-
-      {b Example:}
-
-      {@cpp[
-      const auto x = dm::runif(0, 1, 100);
-      auto plt = dm::Plot(x, dm::rnorm(0, 1, 100)).set_col("blue");
-      plt.set_col("#FF000080");  // half-transparent red
-      const auto& col = plt.series()[0].color;
-      std::print("{} {:.2f}\n", col.r, col.alpha);  // 255 0.50
-      ]}
-
-      C++: [RPlot & datamunge::graphics::RPlot::set_col(std::string color)]
-
-      @param color Color name or hex string.
-      @return This plot, for chaining.
-      @raise Invalid_argument For unknown names or malformed hex; the plot is unchanged. (C++
-        [std::invalid_argument])
-      @see "set_col(RGB)" C++ [set_col(RGB)] *)
-  val set_col_string : [> `RPlot ] obj -> string -> r_plot
-
-  (** Parse a literal color without ambiguity between the string and RGBA overloads.
-
-      {b Example:}
-
-      See set_col(std::string), which accepts literals with this overload.
-
-      C++: [RPlot & datamunge::graphics::RPlot::set_col(const char * color)]
-
-      @param color Null-terminated color name or hex text; must be non-null.
-      @return This plot, for chaining.
-      @raise Invalid_argument For null, empty or malformed color text; leaves the plot unchanged.
-        (C++ [std::invalid_argument]) *)
-  val set_col_string_ : [> `RPlot ] obj -> string -> r_plot
-
-  (** Sets the fill color of the whole canvas, like R's [par(bg =)].
-
-      The default is white [{255, 255, 255}]. The color fills the margins as well as the plotting
-      area. Its alpha is ignored: the background is always drawn opaque.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0))
-                     .background(dm::RGB{17, 24, 39})
-                     .axis_color(dm::RGB{229, 231, 235})
-                     .grid_color(dm::RGB{55, 65, 81});  // a dark theme
-      std::print("{} {}\n", plt.background_color().r, plt.axes_color().r);  // 17 229
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [par()] ([bg]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html}}
-
-      C++: [RPlot & datamunge::graphics::RPlot::background(RGBA color)]
-
-      @param color Canvas fill color.
-      @return This plot, for chaining.
-      @see "axis_color()" C++ [axis_color()]
-      @see "grid_color()" C++ [grid_color()] *)
-  val background : [> `RPlot ] obj -> [> `RGB ] obj -> r_plot
-
-  (** Sets the color of the axis lines and of all plot-level text: tick labels, axis labels,
-      title, and subtitle (R's [col.axis], [col.lab], and [col.main] in one).
-
-      The default is slate gray [{55, 65, 81}]. Legend text follows it too; text() labels and data
-      layers keep their own colors.
-
-      {b Example:}
-
-      See background(), which builds a dark theme with all three color setters.
-
-      {b References:}
-
-      {ul
-      {- R [par()] ([col.axis], [col.lab], [col.main]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html}}
-
-      C++: [RPlot & datamunge::graphics::RPlot::axis_color(RGBA color)]
-
-      @param color Axis and text color.
-      @return This plot, for chaining.
-      @see "background()" C++ [background()]
-      @see "grid_color()" C++ [grid_color()] *)
-  val axis_color : [> `RPlot ] obj -> [> `RGB ] obj -> r_plot
-
-  (** Sets the color of the background grid lines (default light gray [{229, 231, 235}]).
-
-      Has no visible effect while the grid is off (show_grid(false)) or the axes are hidden.
-
-      {b Example:}
-
-      See background(), which builds a dark theme with all three color setters.
-
-      C++: [RPlot & datamunge::graphics::RPlot::grid_color(RGBA color)]
-
-      @param color Grid-line color.
-      @return This plot, for chaining.
-      @see "show_grid()" C++ [show_grid()]
-      @see "background()" C++ [background()] *)
-  val grid_color : [> `RPlot ] obj -> [> `RGB ] obj -> r_plot
-
-  (** Turns the light background grid on or off (on by default), like adding or omitting R's
-      [grid()].
-
-      One vertical line per x tick and one horizontal line per y tick, so the grid always lines up
-      with the tick labels (round values, evenly spaced ticks, or custom tick positions). Hidden
-      axes hide the grid too.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).show_grid(false);
-      std::print("{}\n", plt.grid_visible());  // false
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [grid()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/grid.html}}
-
-      C++: [RPlot & datamunge::graphics::RPlot::show_grid(bool enabled = true)]
-
-      @param enabled True (the default) draws the grid; false omits it. (optional; C++ default
-        [true])
-      @return This plot, for chaining.
-      @see "grid_color()" C++ [grid_color()]
-      @see "hide_axes()" C++ [hide_axes()] *)
-  val show_grid : ?enabled:bool -> [> `RPlot ] obj -> r_plot
-
-  (** Fixes the visible x range, like R's [xlim = c(min_x, max_x)].
-
-      Without limits the x range is fitted to every layer (and vertical reference line), plus 5%
-      padding on each side. With limits, the plotting area spans exactly \[[min_x], [max_x]\] with
-      no padding (R pads [xlim] by 4% unless [xaxs = "i"]). Data outside the range is not clipped
-      and may be drawn over the margins.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0))
-                     .x_limits(0.0, 4.0)
-                     .y_limits(0.0, 10.0);
-      std::print("{} {} {}\n", plt.has_x_limits(), plt.x_max(), plt.y_max());  // true 4 10
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [plot.default()] ([xlim], [ylim]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html}}
-
-      C++: [RPlot & datamunge::graphics::RPlot::x_limits(double min_x, double max_x)]
-
-      @param min_x Left edge of the plotting area, in data units.
-      @param max_x Right edge; must be greater than [min_x].
-      @return This plot, for chaining.
-      @raise Invalid_argument Unless [max_x > min_x] (NaN fails); the plot is unchanged. (C++
-        [std::invalid_argument])
-      @see "y_limits()" C++ [y_limits()] *)
-  val x_limits : [> `RPlot ] obj -> float -> float -> r_plot
-
-  (** Fixes the visible y range, like R's [ylim = c(min_y, max_y)].
-
-      Without limits the y range is fitted to every layer, plus 10% padding at each end (bar
-      layers also include y = 0). With limits, the plotting area spans exactly
-      \[[min_y], [max_y]\]. Data outside the range is not clipped.
-
-      {b Example:}
-
-      See x_limits(), which sets both ranges.
-
-      {b References:}
-
-      {ul
-      {- R [plot.default()] ([xlim], [ylim]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html}}
-
-      C++: [RPlot & datamunge::graphics::RPlot::y_limits(double min_y, double max_y)]
-
-      @param min_y Bottom edge of the plotting area, in data units.
-      @param max_y Top edge; must be greater than [min_y].
-      @return This plot, for chaining.
-      @raise Invalid_argument Unless [max_y > min_y] (NaN fails); the plot is unchanged. (C++
-        [std::invalid_argument])
-      @see "x_limits()" C++ [x_limits()] *)
-  val y_limits : [> `RPlot ] obj -> float -> float -> r_plot
-
-  (** Short spelling of x_limits(), matching R's xlim plot argument. Fixes the horizontal plotting
-      range without automatic padding. Data outside the range follows x_limits() rendering
-      behavior; this does not filter layers.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::plot().points(dm::c(0, 1), dm::c(1, 2)).xlim(0, 1).ylim(-4, 4);
-      std::print("{} {}\n", plt.x_max(), plt.y_min()); // 1 -4
-      ]}
-
-      C++: [RPlot & datamunge::graphics::RPlot::xlim(double min_x, double max_x)]
-
-      @param min_x Left edge in data units.
-      @param max_x Right edge; must be greater than min_x.
-      @return This plot, for chaining.
-      @raise Invalid_argument Unless max_x > min_x (NaN fails); the plot is unchanged. (C++
-        [std::invalid_argument])
-      @see "x_limits()" C++ [x_limits()]
-      @see "ylim()" C++ [ylim()] *)
-  val xlim : [> `RPlot ] obj -> float -> float -> r_plot
-
-  (** Short spelling of y_limits(), matching R's ylim plot argument. Fixes the vertical plotting
-      range without automatic padding; layers are retained.
-
-      {b Example:}
-
-      See xlim(), whose example uses both aliases.
-
-      C++: [RPlot & datamunge::graphics::RPlot::ylim(double min_y, double max_y)]
-
-      @param min_y Bottom edge in data units.
-      @param max_y Top edge; must be greater than min_y.
-      @return This plot, for chaining.
-      @raise Invalid_argument Unless max_y > min_y (NaN fails); the plot is unchanged. (C++
-        [std::invalid_argument])
-      @see "y_limits()" C++ [y_limits()]
-      @see "xlim()" C++ [xlim()] *)
-  val ylim : [> `RPlot ] obj -> float -> float -> r_plot
-
-  (** Hides the axis lines, tick labels, grid, and axis labels, like R's
-      [axes = FALSE, ann = FALSE] (the title and subtitle are still drawn).
-
-      pie() turns this on. Margins are unchanged, so call margins() as well to let the data use
-      the freed space.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).hide_axes();
-      std::print("{}\n", plt.axes_hidden());  // true
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [plot.default()] ([axes], [ann]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html}}
-
-      C++: [RPlot & datamunge::graphics::RPlot::hide_axes(bool enabled = true)]
-
-      @param enabled True (the default) hides them; false shows them again. (optional; C++ default
-        [true])
-      @return This plot, for chaining.
-      @see "show_grid()" C++ [show_grid()]
-      @see "margins()" C++ [margins()] *)
-  val hide_axes : ?enabled:bool -> [> `RPlot ] obj -> r_plot
-
-  (** Replaces the numeric x ticks with [labels] at x = 0, 1, 2, ..., like R's
-      [axis(1, at = 0:(n - 1), labels = labels)].
-
-      Matches the bar positions of barplot() and boxplot(). Clears any positions set by x_ticks();
-      an empty vector restores the numeric ticks.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot(dm::c(0.0, 1.0, 2.0), dm::c(5.0, 3.0, 4.0))
-                     .x_tick_labels({"low", "mid", "high"});
-      std::print("{}\n", plt.x_tick_label_list()[2]);  // high
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [axis()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html}}
-
-      C++: [RPlot & datamunge::graphics::RPlot::x_tick_labels(std::vector<std::string> labels)]
-
-      @param labels Tick texts, in order.
-      @return This plot, for chaining.
-      @see "x_ticks()" C++ [x_ticks()]
-      @see "y_tick_labels()" C++ [y_tick_labels()] *)
-  val x_tick_labels : [> `RPlot ] obj -> string list -> r_plot
-
-  (** Replaces the numeric x ticks with [labels] drawn at data positions [positions], like R's
-      [axis(1, at = positions, labels = labels)].
-
-      Positions need not be sorted or inside the visible range. Two empty vectors restore the
-      numeric ticks.
-
-      {b Example:}
-
-      {@cpp[
-      const auto x = dm::seql(0.0, 6.283, 50);
-      auto plt = dm::Plot(x, dm::sin(x))
-                     .x_ticks({0.0, 3.1416, 6.2832}, {"0", "pi", "2 pi"})
-                     .y_ticks({-1.0, 0.0, 1.0}, {"min", "0", "max"});
-      std::print("{}\n", plt.x_tick_position_list()[1]);  // 3.1416
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [axis()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html}}
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::x_ticks(std::vector<double> positions, std::vector<std::string> labels)]
-
-      @param positions x data coordinates of the ticks.
-      @param labels Tick texts, one per position.
-      @return This plot, for chaining.
-      @raise Invalid_argument If the two vectors differ in length; the plot is unchanged. (C++
-        [std::invalid_argument])
-      @see "x_tick_labels()" C++ [x_tick_labels()]
-      @see "y_ticks()" C++ [y_ticks()] *)
-  val x_ticks : [> `RPlot ] obj -> float array -> string list -> r_plot
-
-  (** Replaces the numeric y ticks with [labels] at y = 0, 1, 2, ..., like R's
-      [axis(2, at = 0:(n - 1), labels = labels)].
-
-      Clears any positions set by y_ticks(); an empty vector restores the numeric ticks.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot(dm::c(3.0, 5.0), dm::c(0.0, 1.0)).y_tick_labels({"no", "yes"});
-      std::print("{}\n", plt.y_tick_label_list().size());  // 2
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [axis()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html}}
-
-      C++: [RPlot & datamunge::graphics::RPlot::y_tick_labels(std::vector<std::string> labels)]
-
-      @param labels Tick texts, in order.
-      @return This plot, for chaining.
-      @see "y_ticks()" C++ [y_ticks()]
-      @see "x_tick_labels()" C++ [x_tick_labels()] *)
-  val y_tick_labels : [> `RPlot ] obj -> string list -> r_plot
-
-  (** Replaces the numeric y ticks with [labels] drawn at data positions [positions], like R's
-      [axis(2, at = positions, labels = labels)].
-
-      Two empty vectors restore the numeric ticks.
-
-      {b Example:}
-
-      See x_ticks(), which sets both axes.
-
-      {b References:}
-
-      {ul
-      {- R [axis()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html}}
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::y_ticks(std::vector<double> positions, std::vector<std::string> labels)]
-
-      @param positions y data coordinates of the ticks.
-      @param labels Tick texts, one per position.
-      @return This plot, for chaining.
-      @raise Invalid_argument If the two vectors differ in length; the plot is unchanged. (C++
-        [std::invalid_argument])
-      @see "y_tick_labels()" C++ [y_tick_labels()]
-      @see "x_ticks()" C++ [x_ticks()] *)
-  val y_ticks : [> `RPlot ] obj -> float array -> string list -> r_plot
-
-  (** Overrides the automatic outer margins around the plotting area, in pixels, like R's
-      [par(mai =)] (which uses inches and orders bottom, left, top, right).
-
-      The automatic margins are left 90, right 24, top 72 (96 when a subtitle is set), and bottom
-      84; they leave room for the title, axis labels, and ticks. Explicit margins are used as
-      given, with no extra room for a subtitle. Tight margins suit small multi-panel tiles whose
-      title and axis labels are empty. Rendering throws std::runtime_error if the margins leave no
-      plotting area.
-
-      {b Example:}
-
-      {@cpp[
-      auto tile = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0))
-                      .set_title("").set_xlab("").set_ylab("")
-                      .margins(30, 10, 10, 20)
-                      .tick_font_size(9);
-      std::print("{} {}\n", tile.has_custom_margins(), tile.margin_left());  // true 30
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [par()] ([mai], [mar]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html}}
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::margins(double left, double right, double top, double bottom)]
-
-      @param left Left margin in pixels.
-      @param right Right margin in pixels.
-      @param top Top margin in pixels.
-      @param bottom Bottom margin in pixels.
-      @return This plot, for chaining.
-      @raise Invalid_argument If any margin is negative or non-finite; the plot is unchanged. (C++
-        [std::invalid_argument])
-      @see "size()" C++ [size()]
-      @see "tick_font_size()" C++ [tick_font_size()]
-      @see "RLayout" C++ [RLayout] *)
-  val margins : [> `RPlot ] obj -> float -> float -> float -> float -> r_plot
-
-  (** Sets the tick-label font size in pixels (default 12), like R's [cex.axis].
-
-      In SVG output the size is used as given. The raster outputs (PNG, PDF, show()) draw tick
-      labels with half-size glyphs when the size is below 12.
-
-      {b Example:}
-
-      See margins(), which shrinks the ticks for a small tile.
-
-      {b References:}
-
-      {ul
-      {- R [par()] ([cex.axis]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html}}
-
-      C++: [RPlot & datamunge::graphics::RPlot::tick_font_size(double pixels)]
-
-      @param pixels Font size in pixels.
-      @return This plot, for chaining.
-      @raise Invalid_argument If [pixels] is not positive and finite; the plot is unchanged. (C++
-        [std::invalid_argument])
-      @see "margins()" C++ [margins()] *)
-  val tick_font_size : [> `RPlot ] obj -> float -> r_plot
-
-  (** Places numeric ticks at round values (default on) instead of six evenly spaced ticks across
-      the range, in the spirit of R's [pretty()].
-
-      The step is 1, 2, or 5 times a power of ten, chosen as the "nice number" nearest a fifth of
-      the visible range (Heckbert's rule), and ticks are its multiples inside the range. That
-      gives about four to seven ticks, close to R's [pretty()]: a padded range of -0.365 to 7.665
-      gets ticks at 0, 2, 4 and 6. Custom tick labels take precedence. The background grid follows
-      the ticks.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot(dm::c(0.0, 100.0), dm::c(0.0, 1.0)).pretty_ticks();
-      std::print("{}\n", plt.to_svg().contains(">40</text>"));  // true: ticks 0, 20, ..., 100
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [pretty()]: https://stat.ethz.ch/R-manual/R-devel/library/base/html/pretty.html}
-      {- P. S. Heckbert (1990). "Nice Numbers for Graph Labels". In Graphics Gems, 61-63. Academic Press. doi:10.1016/B978-0-08-050753-8.50020-8}}
-
-      C++: [RPlot & datamunge::graphics::RPlot::pretty_ticks(bool enabled = true)]
-
-      @param enabled True turns round ticks on; false restores six even ticks. (optional; C++
-        default [true])
-      @return This plot, for chaining.
-      @see "x_ticks()" C++ [x_ticks()]
-      @see "show_grid()" C++ [show_grid()] *)
-  val pretty_ticks : ?enabled:bool -> [> `RPlot ] obj -> r_plot
-
-  (** Builds a scatter, line, or line-plus-points plot of [y] against [x], like R's
-      [plot(x, y, type = "p" | "l" | "b")].
-
-      ["p"] (the default) adds one scatter series with 4-pixel markers; ["l"] adds one 2-pixel
-      line joining the points in input order; ["b"] adds the line and then unlabeled points on top
-      (R's ["b"] leaves gaps in the line around each point; this draws it through them). The title
-      and axis labels keep their defaults. [RPlot(x, y)] is [plot(x, y)].
-
-      {b Example:}
-
-      {@cpp[
-      const auto x = dm::seql(0.0, 4.0, 5);
-      auto plt = dm::Plot::plot(x, x * x, "b", "x squared");
-      std::print("{} series\n", plt.series().size());  // 2 series
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [plot.default()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html}}
-
-      C++:
-      [RPlot datamunge::graphics::RPlot::plot(std::vector<double> x, std::vector<double> y, std::string type = "p", std::string label = "", RGBA color = ...)]
-
-      @param x Horizontal coordinates, one per point.
-      @param y Vertical coordinates, paired with [x] by position.
-      @param type_ ["p"] (default), ["l"], or ["b"]; case-sensitive. (optional; C++ default ["p"])
-      @param label Legend text; empty (the default) keeps the plot out of the automatic legend.
-        With ["b"] only the line carries it. (optional; C++ default [""])
-      @param color Color of the points and line (default blue [{37, 99, 235}]). (optional: C++
-        default)
-      @return A new plot holding the series.
-      @raise Invalid_argument If the coordinates are empty or differ in length, or [type] is not
-        one of the three codes. (C++ [std::invalid_argument])
-      @see "RPlot(std::vector<double>" C++ [RPlot(std::vector<double>]
-      @see "std::vector<double>)" C++ [std::vector<double>)]
-      @see "points()" C++ [points()]
-      @see "lines()" C++ [lines()] *)
-  val plot : ?type_:string -> ?label:string -> ?color:[> `RGB ] obj -> float array -> float array -> r_plot
-
-  (** Builds a frequency histogram of [data] with [bins] equal-width bins, like R's
-      [hist(x, breaks = bins)].
-
-      The bins split \[min, max\] of the data into equal widths (R instead treats [breaks] as a
-      suggestion and uses [pretty()] boundaries). Bins include their left edge and exclude their
-      right edge, except that the maximum goes in the final bin; R's default ([right = TRUE]) is
-      the opposite, so a value on an inner boundary is counted one bin higher here. Constant data
-      uses the range \[value, value + 1\]. Each bin is one bar of height equal to its count,
-      centered on the bin with width equal to the bin width. The title is "Histogram", the x label
-      "x", and the y label "Frequency". The data is consumed; the plot keeps only counts.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot::hist({1.0, 2.0, 2.0, 3.0, 3.0, 3.0, 4.0}, 3);
-      const auto& bars = plt.series()[0];  // bins [1,2) [2,3) [3,4]
-      std::print("{} {} {}\n", bars.y[0], bars.y[1], bars.y[2]);  // 1 2 4
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [hist()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/hist.html}}
-
-      C++:
-      [RPlot datamunge::graphics::RPlot::hist(std::vector<double> data, std::size_t bins = 10, std::string label = "", RGBA color = ...)]
-
-      @param data Observations; all must be finite.
-      @param bins Number of bins (default 10). (optional; C++ default [10])
-      @param label Legend text; empty (the default) shows no legend. (optional; C++ default [""])
-      @param color Bar color (default light blue [{96, 165, 250}]). (optional: C++ default)
-      @return A new plot holding one Bar series.
-      @raise Invalid_argument For empty/non-finite data, zero bins, or a range/bin width that
-        cannot be represented as a finite positive double. (C++ [std::invalid_argument])
-      @see "dm::Histogram" C++ [dm::Histogram]
-      @see "bars()" C++ [bars()] *)
-  val hist : ?bins:int -> ?label:string -> ?color:[> `RGB ] obj -> float array -> r_plot
-
-  (** Builds a bar chart with one bar per height, like R's [barplot(heights, names.arg = names)].
-
-      Bar i is centered at x = i (0, 1, 2, ...) and is 0.8 units wide (R puts default bars at 0.7,
-      1.9, 3.1, ...). Bars rise from 0, so negative heights point down, and the y range always
-      includes 0. Nonempty [names] become x tick labels under the bars. The title and axis labels
-      keep their defaults.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot::barplot({3.0, 5.0, 2.0}, {"a", "b", "c"}).set_title("Counts");
-      std::print("{} {}\n", plt.series()[0].x[2], plt.x_tick_label_list()[2]);  // 2 c
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [barplot()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html}}
-
-      C++:
-      [RPlot datamunge::graphics::RPlot::barplot(std::vector<double> heights, std::vector<std::string> names = {}, std::string label = "", RGBA color = ...)]
-
-      @param heights Bar heights, in display order.
-      @param names Tick labels, one per bar; empty (the default) keeps numeric ticks. (optional;
-        C++ default [{}])
-      @param label Legend text; empty (the default) shows no legend. (optional; C++ default [""])
-      @param color Bar color (default green [{22, 163, 74}]). (optional: C++ default)
-      @return A new plot holding one Bar series.
-      @raise Invalid_argument If [heights] is empty or [names] is nonempty with a different
-        length. (C++ [std::invalid_argument])
-      @see "bars()" C++ [bars()]
-      @see "x_tick_labels()" C++ [x_tick_labels()] *)
-  val barplot : ?names:string list -> ?label:string -> ?color:[> `RGB ] obj -> float array -> r_plot
-
-  (** Builds side-by-side box-and-whisker plots, one per group, like R's
-      [boxplot(list(...), names = names)].
-
-      Group g is drawn at x = g (0, 1, 2, ...) as a 0.6-unit-wide box from the first to the third
-      quartile with a line at the median. Quartiles are R's default "type 7" sample quantiles.
-      Whiskers reach the most extreme values within 1.5 IQR of the box (Tukey's rule), and values
-      beyond are drawn as outlier points. R's [boxplot()] instead uses Tukey's hinges
-      ([fivenum()]), so for some sample sizes the box edges and the fences differ slightly from R:
-      for 1, ..., 9, 40 this gives quartiles 3.25 and 7.75 where R draws hinges at 3 and 8. All
-      boxes share [color]; the title and axis labels keep their defaults.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot::boxplot({{1, 2, 3, 4, 5, 6, 7, 8, 9, 40}, {2, 4, 6}}, {"a", "b"});
-      const auto& y = plt.series()[0].y;  // whisker_lo, q1, median, q3, whisker_hi, outliers...
-      std::print("{} {} {} {} {} | {}\n", y[0], y[1], y[2], y[3], y[4], y[5]);
-      // 1 3.25 5.5 7.75 9 | 40
-      plt.save("boxes.svg");
-      ]}
-
-      {b References:}
-
-      {ul
-      {- J. W. Tukey (1977). Exploratory Data Analysis. Addison-Wesley. (Box plot and the 1.5 IQR fences.)}
-      {- R. McGill, J. W. Tukey, W. A. Larsen (1978). "Variations of Box Plots". The American Statistician 32(1), 12-16. doi:10.1080/00031305.1978.10479236}
-      {- R. J. Hyndman, Y. Fan (1996). "Sample Quantiles in Statistical Packages". The American Statistician 50(4), 361-365. doi:10.1080/00031305.1996.10473566 (quantile type 7.)}
-      {- R [boxplot()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/boxplot.html}
-      {- R [boxplot.stats()]: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/boxplot.stats.html}}
-
-      C++:
-      [RPlot datamunge::graphics::RPlot::boxplot(std::vector<std::vector<double>> groups, std::vector<std::string> names = {}, RGBA color = ...)]
-
-      @param groups One vector of observations per box; each must be nonempty.
-      @param names Tick labels under the boxes; empty (the default) keeps numeric ticks.
-        (optional; C++ default [{}])
-      @param color Box, whisker, and outlier color (default light blue [{96, 165, 250}]).
-        (optional: C++ default)
-      @return A new plot holding one Box series per group (see DataSeries::Kind::Box for its
-        layout).
-      @raise Invalid_argument If [groups] or any group is empty, or [names] is nonempty with a
-        different length. (C++ [std::invalid_argument])
-      @see "box()" C++ [box()]
-      @see "x_tick_labels()" C++ [x_tick_labels()] *)
-  val boxplot : ?names:string list -> ?color:[> `RGB ] obj -> float array list -> r_plot
-
-  (** boxplot() with one color per box, like R's [boxplot(..., col = colors)].
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::graphics::RPlot::boxplot({{1, 2, 3}, {2, 4, 6}}, {"a", "b"},
-                                          std::vector<dm::RGB>{{78, 121, 167}, {242, 142, 43}});
-      ]}
-
-      C++:
-      [RPlot datamunge::graphics::RPlot::boxplot(std::vector<std::vector<double>> groups, std::vector<std::string> names, std::vector<RGBA> colors)]
-
-      @param groups One vector of observations per box; each must be nonempty.
-      @param names Tick labels under the boxes; empty keeps numeric ticks.
-      @param colors Box colors, recycled when shorter than [groups]; must be nonempty.
-      @return A new plot holding one Box series per group.
-      @raise Invalid_argument As boxplot(), or if [colors] is empty. (C++ [std::invalid_argument])
-      @see "boxplot(std::vector<std::vector<double>>" C++
-        [boxplot(std::vector<std::vector<double>>]
-      @see "std::vector<std::string>" C++ [std::vector<std::string>]
-      @see "RGB)" C++ [RGB)] *)
-  val boxplot_float_array_list_string_list_rgb_list : float array list -> string list -> [> `RGB ] obj list -> r_plot
-
-  (** Builds a pie chart with one wedge per value, like R's
-      [pie(x, labels = names, col = colors, clockwise = TRUE)].
-
-      Wedge i spans the fraction values\[i\] / sum(values) of the circle. Wedges start at 12
-      o'clock and run clockwise (R's default starts at 3 o'clock and runs counter-clockwise). Each
-      wedge is a filled unit-radius polygon with 24 arc segments. Names, when given, are drawn at
-      radius 1.15 beside the middle of each wedge's arc and also label the wedges, so the
-      automatic legend lists them. Colors are recycled; empty uses an 8-color built-in palette
-      starting blue, red, green. The axes and grid are hidden and both ranges are fixed at
-      \[-1.4, 1.4\]. The pie is drawn in data units, so it is round only when the plotting area is
-      square, e.g. [.size(598, 640)] with the default margins; the default 960x640 canvas draws an
-      ellipse.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot::pie({3.0, 2.0, 1.0}, {"rent", "food", "fun"}).size(598, 640);
-      std::print("{}\n", plt.series().size());  // 6
-      plt.save("budget.svg");
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [pie()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/pie.html}}
-
-      C++:
-      [RPlot datamunge::graphics::RPlot::pie(std::vector<double> values, std::vector<std::string> names = {}, std::vector<RGBA> colors = {})]
-
-      @param values Wedge sizes; nonnegative, with a positive sum.
-      @param names Wedge labels; empty (the default) draws none. (optional; C++ default [{}])
-      @param colors Wedge colors, recycled; empty (the default) uses the built-in palette.
-        (optional; C++ default [{}])
-      @return A new plot holding one Polygon series per wedge plus one Text series per name.
-      @raise Invalid_argument If [values] is empty, has a negative entry, or sums to 0, or [names]
-        is nonempty with a different length. (C++ [std::invalid_argument])
-      @see "polygon()" C++ [polygon()]
-      @see "text()" C++ [text()] *)
-  val pie : ?names:string list -> ?colors:[> `RGB ] obj list -> float array -> r_plot
-
-  (** Plots a function over \[[from], [to]\] as a line, like R's [curve(expr, from, to, n)].
-
-      Evaluates [f.call(x)] at [n] evenly spaced points including both ends, in increasing order,
-      and joins them with a 2-pixel line. [f] is used only during this call and is not retained.
-      Non-finite results are stored as-is. Exceptions thrown by [f.call()] propagate.
-
-      {b Example:}
-
-      {@cpp[
-      struct Square : dm::Callback {
-        double call(double x) override { return x * x; }
-      };
-      Square square;
-      auto plt = dm::Plot::curve(square, -1.0, 1.0, 5);
-      std::print("{}\n", plt.series()[0].y);  // [1, 0.25, 0, 0.25, 1]
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [curve()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/curve.html}}
-
-      C++:
-      [RPlot datamunge::graphics::RPlot::curve(datamunge::Callback & f, double from, double to, std::size_t n = 101, std::string label = "", RGBA color = ...)]
-
-      @param f The function to draw: a dm::Callback subclass overriding [call(double)].
-      @param from Left end of the range.
-      @param to_ Right end; must be greater than [from].
-      @param n Number of sample points, at least 2 (default 101, as in R). (optional; C++ default
-        [101])
-      @param label Legend text; empty (the default) shows no legend. (optional; C++ default [""])
-      @param color Line color (default red [{220, 38, 38}]). (optional: C++ default)
-      @return A new plot holding one Line series.
-      @raise Invalid_argument If [n] is below 2 or [to] is not greater than [from]. (C++
-        [std::invalid_argument])
-      @see "lines()" C++ [lines()] *)
-  val curve : ?n:int -> ?label:string -> ?color:[> `RGB ] obj -> [> `Callback ] obj -> float -> float -> r_plot
-
-  (** Builds a normal Q-Q plot: the sorted [data] against standard-normal quantiles, like R's
-      [qqnorm(y)].
-
-      The i-th smallest value (i = 1..n) is plotted against the normal quantile of the plotting
-      position (i - 0.5) / n. R's [ppoints()] uses that rule only for n > 10 and (i - 3/8) / (n +
-      1/4) for n <= 10, so the x coordinates differ from R for small samples. Points that fall on
-      a straight line indicate normally distributed data; add the reference line with qqline().
-      The title is "Normal Q-Q", the axis labels "Theoretical Quantiles" and "Sample Quantiles".
-
-      {b Example:}
-
-      {@cpp[
-      const std::vector<double> sample{3.0, 1.0, 2.0, 5.0, 4.0};
-      auto plt = dm::Plot::qqnorm(sample).qqline(sample);
-      std::print("{:.4f}\n", plt.series()[0].x[0]);  // -1.2816
-      ]}
-
-      {b References:}
-
-      {ul
-      {- M. B. Wilk, R. Gnanadesikan (1968). "Probability plotting methods for the analysis of data". Biometrika 55(1), 1-17. doi:10.1093/biomet/55.1.1}
-      {- R [qqnorm()]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html}
-      {- R [ppoints()]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ppoints.html}}
-
-      C++:
-      [RPlot datamunge::graphics::RPlot::qqnorm(std::vector<double> data, std::string label = "sample", RGBA color = ...)]
-
-      @param data The sample; at least two values. Consumed (sorted in place).
-      @param label Legend text (default "sample", so the automatic legend shows one row; pass ""
-        to hide it). (optional; C++ default ["sample"])
-      @param color Point color (default blue [{37, 99, 235}]). (optional: C++ default)
-      @return A new plot holding one Scatter series.
-      @raise Invalid_argument If [data] has fewer than two values. (C++ [std::invalid_argument])
-      @see "qqline()" C++ [qqline()] *)
-  val qqnorm : ?label:string -> ?color:[> `RGB ] obj -> float array -> r_plot
-
-  (** Adds a scatter series to this plot, like R's [points(x, y, col = color)].
-
-      The coordinates are copied (or moved from rvalues) into a new series drawn above the
-      existing ones; axis ranges grow to include it. A nonempty [label] adds a row to the
-      automatic legend (shown only while no manual legend() entries exist).
-
-      {b Example:}
-
-      {@cpp[
-      const auto x = dm::seql(0.0, 6.0, 13);
-      auto plt = dm::Plot().set_title("sin and cos");
-      plt.points(x, dm::sin(x), "sin", dm::RGB{37, 99, 235})
-         .points(x, dm::cos(x), "cos", dm::RGB{220, 38, 38}, 6.0);
-      plt.save("trig.svg");  // automatic legend lists "sin" and "cos"
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [points()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/points.html}}
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::points(std::vector<double> x, std::vector<double> y, std::string label = "", RGBA color = ..., double marker_size = 4.0)]
-
-      @param x Horizontal coordinates, one per point.
-      @param y Vertical coordinates, paired with [x] by position.
-      @param label Legend text for this series; empty (the default) keeps it out of the legend.
-        (optional; C++ default [""])
-      @param color Marker color for every point (default blue [{37, 99, 235}]). (optional: C++
-        default)
-      @param marker_size Marker radius in pixels (default 4). (optional; C++ default [4.0])
-      @return This plot, for chaining.
-      @raise Invalid_argument If the coordinates are empty or have different lengths. (C++
-        [std::invalid_argument])
-      @see "points_colored()" C++ [points_colored()]
-      @see "dm::points()" C++ [dm::points()]
-      @see "set_col()" C++ [set_col()] *)
-  val points : ?label:string -> ?color:[> `RGB ] obj -> ?marker_size:float -> [> `RPlot ] obj -> float array -> float array -> r_plot
-
-  (** Same as points(x, y, label, color, marker_size) with an empty label, so the series stays out
-      of the automatic legend.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot();
-      plt.points(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0), dm::RGB{22, 163, 74}, 3.0);
-      ]}
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::points(std::vector<double> x, std::vector<double> y, RGBA color, double marker_size = 4.0)]
-
-      @param x Horizontal coordinates.
-      @param y Vertical coordinates, paired with [x].
-      @param color Marker color for every point.
-      @param marker_size Marker radius in pixels (default 4). (optional; C++ default [4.0])
-      @return This plot, for chaining.
-      @raise Invalid_argument If the coordinates are empty or have different lengths. (C++
-        [std::invalid_argument])
-      @see "points()" C++ [points()] *)
-  val points_float_array_float_array_rgb_float : ?marker_size:float -> [> `RPlot ] obj -> float array -> float array -> [> `RGB ] obj -> r_plot
-
-  (** Preserve a three-argument literal label when colors also accept string literals.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot().points(dm::c(0, 1), dm::c(1, 2), "red");
-      std::print("{}\n", plt.series()[0].label); // red
-      ]}
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::points(std::vector<double> x, std::vector<double> y, const char * label)]
-
-      @param x Horizontal coordinates.
-      @param y Vertical coordinates, paired with x.
-      @param label Legend label, including text that resembles a color; null means empty.
-      @return This plot, for chaining.
-      @raise Invalid_argument For empty or mismatched coordinate vectors. (C++
-        [std::invalid_argument]) *)
-  val points_float_array_float_array_string : [> `RPlot ] obj -> float array -> float array -> string -> r_plot
-
-  (** Appends scatter points with a recycled per-point RGB(A) palette. Coordinates must have equal
-      nonzero lengths; colors must not be empty. A partial palette cycle is allowed without a
-      warning. Colors retain their own alpha. The series is unlabeled, so it never appears in the
-      automatic legend.
-
-      {b Example:}
-
-      {@cpp[
-      const auto palette = dm::c(dm::RGB{255, 0, 0}, dm::RGB{0, 0, 255});
-      auto plt = dm::Plot().points_colored(dm::c(1.0, 2.0, 3.0), dm::c(3.0, 2.0, 1.0), palette);
-      std::print("{}\n", plt.series()[0].point_colors.size());  // 2 (red, blue, red)
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [points()] (vector [col]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/points.html}}
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::points_colored(std::vector<double> x, std::vector<double> y, std::vector<RGBA> colors, double marker_size = 4.0)]
-
-      @param x Horizontal coordinates.
-      @param y Vertical coordinates, paired with [x].
-      @param colors Palette; point i uses [colors[i % colors.size()]].
-      @param marker_size Marker radius in pixels (default 4). (optional; C++ default [4.0])
-      @return This plot, for chaining.
-      @raise Invalid_argument If the coordinate lengths or palette are invalid. (C++
-        [std::invalid_argument])
-      @see "dm::points() and Points::set_col()" C++ [dm::points() and Points::set_col()]
-      @see "the pipe-friendly form of this call" C++ [the pipe-friendly form of this call] *)
-  val points_colored : ?marker_size:float -> [> `RPlot ] obj -> float array -> float array -> [> `RGB ] obj list -> r_plot
-
-  (** Adds a line joining the points in input order, like R's
-      [lines(x, y, col = color, lwd = stroke_width)]; same as lines().
-
-      The points are not sorted, so unsorted x draws a zigzag. The coordinates are copied (or
-      moved from rvalues) into a new Line series drawn above existing layers; axis ranges grow to
-      include it. A nonempty [label] adds a row to the automatic legend.
-
-      {b Example:}
-
-      See lines().
-
-      {b References:}
-
-      {ul
-      {- R [lines()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/lines.html}}
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::line(std::vector<double> x, std::vector<double> y, std::string label = "", RGBA color = ..., double stroke_width = 2.0)]
-
-      @param x Horizontal coordinates, one per vertex.
-      @param y Vertical coordinates, paired with [x] by position.
-      @param label Legend text; empty (the default) keeps it out of the legend. (optional; C++
-        default [""])
-      @param color Line color (default red [{220, 38, 38}]). (optional: C++ default)
-      @param stroke_width Line width in pixels (default 2). (optional; C++ default [2.0])
-      @return This plot, for chaining.
-      @raise Invalid_argument If the coordinates are empty or have different lengths. (C++
-        [std::invalid_argument])
-      @see "lines()" C++ [lines()]
-      @see "plot()" C++ [plot()] *)
-  val line : ?label:string -> ?color:[> `RGB ] obj -> ?stroke_width:float -> [> `RPlot ] obj -> float array -> float array -> r_plot
-
-  (** Adds a line joining the points in input order, like R's
-      [lines(x, y, col = color, lwd = stroke_width)].
-
-      Same as line(). The points are not sorted, so unsorted x draws a zigzag. The coordinates are
-      copied (or moved from rvalues) into a new Line series drawn above existing layers; axis
-      ranges grow to include it. A nonempty [label] adds a row to the automatic legend.
-
-      {b Example:}
-
-      {@cpp[
-      const auto x = dm::seql(0.0, 6.0, 25);
-      auto plt = dm::Plot(x, dm::sin(x) + dm::rnorm(0, 0.1, 25));
-      plt.lines(x, dm::sin(x), "sin(x)", dm::RGB{220, 38, 38}, 3.0);
-      std::print("{}\n", plt.series()[1].stroke_width);  // 3
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [lines()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/lines.html}}
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::lines(std::vector<double> x, std::vector<double> y, std::string label = "", RGBA color = ..., double stroke_width = 2.0)]
-
-      @param x Horizontal coordinates, one per vertex.
-      @param y Vertical coordinates, paired with [x] by position.
-      @param label Legend text; empty (the default) keeps it out of the legend. (optional; C++
-        default [""])
-      @param color Line color (default red [{220, 38, 38}]). (optional: C++ default)
-      @param stroke_width Line width in pixels (default 2). (optional; C++ default [2.0])
-      @return This plot, for chaining.
-      @raise Invalid_argument If the coordinates are empty or have different lengths. (C++
-        [std::invalid_argument])
-      @see "line()" C++ [line()]
-      @see "lines(std::vector<double>" C++ [lines(std::vector<double>]
-      @see "std::vector<double>" C++ [std::vector<double>]
-      @see "RGB" C++ [RGB]
-      @see "double)" C++ [double)]
-      @see "plot()" C++ [plot()] *)
-  val lines : ?label:string -> ?color:[> `RGB ] obj -> ?stroke_width:float -> [> `RPlot ] obj -> float array -> float array -> r_plot
-
-  (** Unlabeled line shorthand: [lines(x, y, {r, g, b}, width)].
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot().lines(dm::c(0.0, 1.0, 2.0), dm::c(0.0, 1.0, 0.0), dm::RGB{0, 0, 0}, 1.0);
-      std::print("{}\n", plt.series()[0].label.empty());  // true
-      ]}
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::lines(std::vector<double> x, std::vector<double> y, RGBA color, double stroke_width = 2.0)]
-
-      @param x Horizontal coordinates.
-      @param y Vertical coordinates, paired with [x].
-      @param color Line color.
-      @param stroke_width Line width in pixels (default 2). (optional; C++ default [2.0])
-      @return This plot, for chaining.
-      @raise Invalid_argument If the coordinates are empty or have different lengths. (C++
-        [std::invalid_argument])
-      @see "lines()" C++ [lines()] *)
-  val lines_float_array_float_array_rgb_float : ?stroke_width:float -> [> `RPlot ] obj -> float array -> float array -> [> `RGB ] obj -> r_plot
-
-  (** Preserve a three-argument literal label when colors also accept string literals.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot().lines(dm::c(0, 1), dm::c(1, 2), "red");
-      std::print("{}\n", plt.series()[0].label); // red
-      ]}
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::lines(std::vector<double> x, std::vector<double> y, const char * label)]
-
-      @param x Horizontal coordinates.
-      @param y Vertical coordinates, paired with x.
-      @param label Legend label, including text that resembles a color; null means empty.
-      @return This plot, for chaining.
-      @raise Invalid_argument For empty or mismatched coordinate vectors. (C++
-        [std::invalid_argument]) *)
-  val lines_float_array_float_array_string : [> `RPlot ] obj -> float array -> float array -> string -> r_plot
-
-  (** Adds vertical bars centered at arbitrary x positions, the low-level form behind barplot()
-      and hist() (R's [rect()] from 0 to each height).
-
-      Bar i spans x\[i\] +/- bar_width / 2 and rises from 0 to y\[i\] (negative heights point
-      down); the y range always includes 0. Bars are drawn 85% opaque in SVG output. A nonempty
-      [label] adds a row to the automatic legend.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot().bars(dm::c(1.0, 2.5, 4.0), dm::c(3.0, -1.0, 2.0), "net",
-                                 dm::RGB{22, 163, 74}, 1.0);
-      std::print("{}\n", plt.series()[0].bar_width);  // 1
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [rect()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rect.html}}
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::bars(std::vector<double> x, std::vector<double> y, std::string label = "", RGBA color = ..., double bar_width = 0.80000000000000004)]
-
-      @param x Bar centers, in data units.
-      @param y Bar heights, paired with [x] by position.
-      @param label Legend text; empty (the default) keeps it out of the legend. (optional; C++
-        default [""])
-      @param color Bar color (default green [{22, 163, 74}]). (optional: C++ default)
-      @param bar_width Bar width in data units (default 0.8). (optional; C++ default
-        [0.80000000000000004])
-      @return This plot, for chaining.
-      @raise Invalid_argument If the coordinates are empty or have different lengths. (C++
-        [std::invalid_argument])
-      @see "barplot()" C++ [barplot()]
-      @see "hist()" C++ [hist()] *)
-  val bars : ?label:string -> ?color:[> `RGB ] obj -> ?bar_width:float -> [> `RPlot ] obj -> float array -> float array -> r_plot
-
-  (** Adds one box-and-whisker from precomputed statistics at an arbitrary x position, the
-      low-level form behind boxplot() (R's [bxp()]).
-
-      Draws a box from [q1] to [q3] with a thicker line at [median], whiskers out to [whisker_lo]
-      and [whisker_hi] with end caps, and one dot per outlier. The values are not checked for
-      order or finiteness. In SVG the box is filled at 35% opacity.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot().box(0.0, 1.0, 2.0, 3.0, 4.0, 5.0, {8.0}).box(1.0, 2.0, 3.0, 3.5, 4.0, 6.0);
-      std::print("{} {}\n", plt.series().size(), plt.series()[0].y.size());  // 2 6
-      ]}
-
-      {b References:}
-
-      {ul
-      {- J. W. Tukey (1977). Exploratory Data Analysis. Addison-Wesley.}
-      {- R [bxp()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/bxp.html}}
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::box(double position, double whisker_lo, double q1, double median, double q3, double whisker_hi, std::vector<double> outliers = {}, RGBA color = ..., double width = 0.59999999999999998)]
-
-      @param position Box center, in x data units.
-      @param whisker_lo Lower whisker end.
-      @param q1 Lower box edge (first quartile).
-      @param median Median line.
-      @param q3 Upper box edge (third quartile).
-      @param whisker_hi Upper whisker end.
-      @param outliers Values drawn as individual points (default none). (optional; C++ default
-        [{}])
-      @param color Box, whisker, and outlier color (default light blue [{96, 165, 250}]).
-        (optional: C++ default)
-      @param width Box width in data units (default 0.6). (optional; C++ default
-        [0.59999999999999998])
-      @return This plot, for chaining.
-      @see "boxplot()" C++ [boxplot()] *)
-  val box : ?outliers:float array -> ?color:[> `RGB ] obj -> ?width:float -> [> `RPlot ] obj -> float -> float -> float -> float -> float -> float -> r_plot
-
-  (** Adds the reference line y = intercept + slope * x across the plotting area, like R's
-      [abline(a = intercept, b = slope)].
-
-      The line runs between the left and right edges of the visible x range and is drawn beneath
-      every data layer. It does not change the axis ranges, and it is not clipped to the plotting
-      area, so a steep line can extend into the margins. Stored as an ABLine.
-
-      {b Example:}
-
-      {@cpp[
-      const auto x = dm::c(1.0, 2.0, 3.0, 4.0);
-      auto plt = dm::Plot(x, dm::c(2.1, 3.9, 6.2, 7.8))
-                     .abline(0.0, 2.0, dm::RGB{220, 38, 38})  // y = 2x
-                     .abline_h(5.0)
-                     .abline_v(2.5, dm::RGB{37, 99, 235}, 2.0);
-      std::print("{}\n", plt.reference_lines().size());  // 3
-      plt.save("ablines.svg");
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [abline()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html}}
-
-      {b Warning:} Only to_svg() and [.svg] saves draw reference lines. The raster outputs
-      ([.png], [.pdf], and show()) currently omit them.
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::abline(double intercept, double slope, RGBA color = ..., double stroke_width = 1.0)]
-
-      @param intercept y value at x = 0.
-      @param slope Change in y per unit x.
-      @param color Line color (default opaque black). (optional: C++ default)
-      @param stroke_width Line width in pixels (default 1). (optional; C++ default [1.0])
-      @return This plot, for chaining.
-      @see "abline_h()" C++ [abline_h()]
-      @see "abline_v()" C++ [abline_v()]
-      @see "qqline()" C++ [qqline()]
-      @see "ABLine" C++ [ABLine] *)
-  val abline : ?color:[> `RGB ] obj -> ?stroke_width:float -> [> `RPlot ] obj -> float -> float -> r_plot
-
-  (** Adds a horizontal reference line at y = [y_value], like R's [abline(h = y_value)].
-
-      Same as [abline(y_value, 0.0, color, stroke_width)]: drawn beneath the data and not included
-      in the axis ranges, so a value outside the visible y range is off the plot.
-
-      {b Example:}
-
-      See abline().
-
-      {b References:}
-
-      {ul
-      {- R [abline()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html}}
-
-      {b Warning:} Only to_svg() and [.svg] saves draw reference lines. The raster outputs
-      ([.png], [.pdf], and show()) currently omit them.
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::abline_h(double y_value, RGBA color = ..., double stroke_width = 1.0)]
-
-      @param y_value Height of the line, in data units.
-      @param color Line color (default opaque black). (optional: C++ default)
-      @param stroke_width Line width in pixels (default 1). (optional; C++ default [1.0])
-      @return This plot, for chaining.
-      @see "abline()" C++ [abline()]
-      @see "abline_v()" C++ [abline_v()] *)
-  val abline_h : ?color:[> `RGB ] obj -> ?stroke_width:float -> [> `RPlot ] obj -> float -> r_plot
-
-  (** Adds a vertical reference line at x = [x_value], like R's [abline(v = x_value)].
-
-      Spans the full height of the plotting area beneath the data. Unlike horizontal and sloped
-      lines, it widens the automatic x range to include [x_value].
-
-      {b Example:}
-
-      See abline().
-
-      {b References:}
-
-      {ul
-      {- R [abline()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html}}
-
-      {b Warning:} Only to_svg() and [.svg] saves draw reference lines. The raster outputs
-      ([.png], [.pdf], and show()) currently omit them.
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::abline_v(double x_value, RGBA color = ..., double stroke_width = 1.0)]
-
-      @param x_value Horizontal position of the line, in data units.
-      @param color Line color (default opaque black). (optional: C++ default)
-      @param stroke_width Line width in pixels (default 1). (optional; C++ default [1.0])
-      @return This plot, for chaining.
-      @see "abline()" C++ [abline()]
-      @see "abline_h()" C++ [abline_h()] *)
-  val abline_v : ?color:[> `RGB ] obj -> ?stroke_width:float -> [> `RPlot ] obj -> float -> r_plot
-
-  (** Adds the reference line of a normal Q-Q plot, like R's [qqline(y)]: the line through the
-      first and third quartiles of [data] and of the standard normal.
-
-      Pass the same data given to qqnorm(). The sample quartiles are R's default "type 7"
-      quantiles, as in R's [qqline()] defaults ([probs = c(0.25, 0.75)], [qtype = 7]). The slope
-      is the sample IQR divided by the normal IQR (about 1.349), so for normal data it estimates
-      the standard deviation and the intercept estimates the mean. Added through abline().
-
-      {b Example:}
-
-      {@cpp[
-      const std::vector<double> sample{3.0, 1.0, 2.0, 5.0, 4.0};
-      auto plt = dm::Plot::qqnorm(sample).qqline(sample);
-      const auto& line = plt.reference_lines()[0];
-      std::print("{:.4f} {:.4f}\n", line.value, line.slope);  // 3.0000 1.4826
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [qqline()]: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html}
-      {- R. J. Hyndman, Y. Fan (1996). "Sample Quantiles in Statistical Packages". The American Statistician 50(4), 361-365. doi:10.1080/00031305.1996.10473566}}
-
-      {b Warning:} Only to_svg() and [.svg] saves draw reference lines. The raster outputs
-      ([.png], [.pdf], and show()) currently omit them.
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::qqline(std::vector<double> data, RGBA color = ..., double stroke_width = 1.5)]
-
-      @param data The sample; at least two values. Taken by value, so the caller's data is
-        unchanged.
-      @param color Line color (default red [{220, 38, 38}]). (optional: C++ default)
-      @param stroke_width Line width in pixels (default 1.5). (optional; C++ default [1.5])
-      @return This plot, for chaining.
-      @raise Invalid_argument If [data] has fewer than two values. (C++ [std::invalid_argument])
-      @see "qqnorm()" C++ [qqnorm()]
-      @see "abline()" C++ [abline()] *)
-  val qqline : ?color:[> `RGB ] obj -> ?stroke_width:float -> [> `RPlot ] obj -> float array -> r_plot
-
-  (** Adds manual legend rows, like R's [legend(legend = labels, col = colors)].
-
-      Each label is paired with the color at the same position and drawn as a swatch row in the
-      legend box. Once any manual row exists, it replaces the automatic legend built from labeled
-      series. Calling again appends more rows. Unlike dm::legend(), colors are not recycled here:
-      the vectors must match in length. Empty vectors add nothing.
-
-      {b Example:}
-
-      {@cpp[
-      const auto up = dm::RGB{37, 99, 235};
-      const auto down = dm::RGB{220, 38, 38};
-      auto plt = dm::Plot();
-      plt.points(dm::c(1.0, 2.0), dm::c(1.0, 2.0), up)
-         .points(dm::c(1.0, 2.0), dm::c(2.0, 1.0), down)
-         .legend({"rising", "falling"}, {up, down});
-      std::print("{}\n", plt.legend_entries().size());  // 2
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [legend()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/legend.html}}
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::legend(std::vector<std::string> labels, std::vector<RGBA> colors)]
-
-      @param labels Row texts, in display order.
-      @param colors Swatch colors, one per label.
-      @return This plot, for chaining.
-      @raise Invalid_argument If [labels] and [colors] differ in length. (C++
-        [std::invalid_argument])
-      @see "dm::legend() for the recycling" C++ [dm::legend() for the recycling]
-      @see "pipe-friendly layer" C++ [pipe-friendly layer] *)
-  val legend : [> `RPlot ] obj -> string list -> [> `RGB ] obj list -> r_plot
-
-  (** Draws [label] centered on the data point ([x], [y]), like R's [text(x, y, labels = label)].
-
-      The text is centered both horizontally and vertically on the point, like R's default [adj].
-      The point counts toward the automatic axis ranges, but the text's extent does not, so long
-      labels near the edge can overflow. Text layers never appear in the legend, and set_col()
-      recolors them along with the data.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 2.0))
-                     .text(2.0, 4.4, "peak", dm::RGB{220, 38, 38}, 16.0);
-      std::print("{} {}\n", plt.series()[1].label, plt.series()[1].marker_size);  // peak 16
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [text()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/text.html}}
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::text(double x, double y, std::string label, RGBA color = ..., double font_size = 14.0)]
-
-      @param x Horizontal position, in data units.
-      @param y Vertical position, in data units.
-      @param label The text to draw (XML-escaped in SVG output).
-      @param color Text color (default near-black [{17, 24, 39}]). (optional: C++ default)
-      @param font_size Font size in pixels (default 14). (optional; C++ default [14.0])
-      @return This plot, for chaining.
-      @see "pie()" C++ [pie()]
-      @see "legend()" C++ [legend()] *)
-  val text : ?color:[> `RGB ] obj -> ?font_size:float -> [> `RPlot ] obj -> float -> float -> string -> r_plot
-
-  (** Draws the closed polygon through the vertices (x\[i\], y\[i\]), like R's
-      [polygon(x, y, col = color)].
-
-      The last vertex joins the first automatically. Filled polygons (the default) are painted
-      with [color] (plus a 1-pixel outline in SVG; the raster fill uses the even-odd rule);
-      unfilled ones draw a 2-pixel outline only (R's default is unfilled). Translucent colors work
-      well for shaded regions such as confidence bands. Vertices count toward the axis ranges.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot()
-                     .polygon({0.0, 1.0, 0.5}, {0.0, 0.0, 1.0}, dm::RGBA{37, 99, 235, 0.4})
-                     .polygon({0.2, 0.8, 0.8, 0.2}, {0.1, 0.1, 0.4, 0.4}, dm::RGB{0, 0, 0}, false);
-      std::print("{}\n", plt.series()[1].filled);  // false
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [polygon()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/polygon.html}}
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::polygon(std::vector<double> x, std::vector<double> y, RGBA color = ..., bool filled = true)]
-
-      @param x Vertex x coordinates, in order around the polygon.
-      @param y Vertex y coordinates, paired with [x].
-      @param color Fill (and outline) color (default blue [{37, 99, 235}]). (optional: C++
-        default)
-      @param filled True (the default) fills; false draws the outline only. (optional; C++ default
-        [true])
-      @return This plot, for chaining.
-      @raise Invalid_argument If the coordinates are empty or have different lengths. (C++
-        [std::invalid_argument])
-      @see "pie()" C++ [pie()]
-      @see "segments()" C++ [segments()] *)
-  val polygon : ?color:[> `RGB ] obj -> ?filled:bool -> [> `RPlot ] obj -> float array -> float array -> r_plot
-
-  (** Draws a grid of coloured rectangles, one per value of [z], like R's [image(x, y, z)].
-
-      Cell (i, j) is centred on (x\[i\], y\[j\]) and reaches halfway to its neighbours (a half
-      step beyond the outermost centres). Its colour is the palette entry for z\[i\]\[j\] on a
-      linear scale from [z_min] to [z_max]; NaN cells are left empty. Each cell is added as a
-      filled polygon, so the grid should have at most tens of thousands of cells.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::graphics::RPlot::create().image({0.0, 1.0}, {0.0, 1.0, 2.0}, {{1, 2, 3}, {4, 5, 6}});
-      std::print("{}\n", plt.series().size());  // 6
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [image()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/image.html}}
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::image(const std::vector<double> & x, const std::vector<double> & y, const std::vector<std::vector<double>> & z, std::vector<RGBA> palette = {}, double z_min = ..., double z_max = ...)]
-
-      @param x Cell centres along x, increasing (at least 2).
-      @param y Cell centres along y, increasing (at least 2).
-      @param z Values, z\[i\]\[j\] at (x\[i\], y\[j\]); z.size() == x.size() and each row has
-        y.size() entries.
-      @param palette Colours from low to high (default terrain_colors(12)). (optional; C++ default
-        [{}])
-      @param z_min Value mapped to the first colour; NaN (the default) uses the smallest z.
-        (optional: C++ default)
-      @param z_max Value mapped to the last colour; NaN (the default) uses the largest z.
-        (optional: C++ default)
-      @return This plot, for chaining.
-      @raise Invalid_argument If the sizes do not match, x or y is not increasing, or the palette
-        is empty. (C++ [std::invalid_argument])
-      @see "terrain_colors()" C++ [terrain_colors()]
-      @see "polygon()" C++ [polygon()] *)
-  val image : ?palette:[> `RGB ] obj list -> ?z_min:float -> ?z_max:float -> [> `RPlot ] obj -> float array -> float array -> float array list -> r_plot
-
-  (** Draws one straight segment from (x0\[i\], y0\[i\]) to (x1\[i\], y1\[i\]) for each i, like
-      R's [segments(x0, y0, x1, y1)].
-
-      All segments share [color] and [stroke_width] and form one Segment layer; their end points
-      count toward the axis ranges. Useful for error bars, residual sticks, and dendrograms.
-
-      {b Example:}
-
-      {@cpp[
-      const auto x = dm::c(1.0, 2.0, 3.0);
-      const auto y = dm::c(2.0, 3.5, 3.0);
-      auto plt = dm::Plot(x, y).segments(x, y - 0.5, x, y + 0.5);  // +/- 0.5 error bars
-      std::print("{}\n", plt.series()[1].x.size());  // 6 (start, end, start, end, ...)
-      ]}
-
-      {b References:}
-
-      {ul
-      {- R [segments()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/segments.html}}
-
-      C++:
-      [RPlot & datamunge::graphics::RPlot::segments(std::vector<double> x0, std::vector<double> y0, std::vector<double> x1, std::vector<double> y1, RGBA color = ..., double stroke_width = 1.0)]
-
-      @param x0 Start x coordinates.
-      @param y0 Start y coordinates.
-      @param x1 End x coordinates.
-      @param y1 End y coordinates.
-      @param color Segment color (default opaque black). (optional: C++ default)
-      @param stroke_width Segment width in pixels (default 1). (optional; C++ default [1.0])
-      @return This plot, for chaining.
-      @raise Invalid_argument If the four vectors differ in length or are empty. (C++
-        [std::invalid_argument])
-      @see "abline()" C++ [abline()]
-      @see "polygon()" C++ [polygon()] *)
-  val segments : ?color:[> `RGB ] obj -> ?stroke_width:float -> [> `RPlot ] obj -> float array -> float array -> float array -> float array -> r_plot
-
-  (** Returns the canvas width in pixels (default 960).
-
-      Inherited from {!Plot}.
-
-      C++: [std::size_t datamunge::graphics::Plot::width() const]
-
-      @return Width set by size(). *)
-  val width : [> `Plot ] obj -> int
-
-  (** Returns the canvas height in pixels (default 640).
-
-      Inherited from {!Plot}.
-
-      C++: [std::size_t datamunge::graphics::Plot::height() const]
-
-      @return Height set by size(). *)
-  val height : [> `Plot ] obj -> int
-
-  (** Borrows the main heading ("datamunge plot" until set) for the lifetime of this plot.
-
-      Inherited from {!Plot}.
-
-      C++: [const std::string & datamunge::graphics::Plot::title_text() const]
-
-      @return The current title; empty when the heading was cleared. *)
-  val title_text : [> `Plot ] obj -> string
-
-  (** Borrows the subtitle for the lifetime of this plot.
-
-      Inherited from {!Plot}.
-
-      C++: [const std::string & datamunge::graphics::Plot::subtitle_text() const]
-
-      @return The current subtitle; empty (the default) when none is drawn. *)
-  val subtitle_text : [> `Plot ] obj -> string
-
-  (** Borrows the horizontal-axis label ("x" until set) for the lifetime of this plot.
-
-      Inherited from {!Plot}.
-
-      C++: [const std::string & datamunge::graphics::Plot::x_label_text() const]
-
-      @return The current x-axis label. *)
-  val x_label_text : [> `Plot ] obj -> string
-
-  (** Borrows the vertical-axis label ("y" until set) for the lifetime of this plot.
-
-      Inherited from {!Plot}.
-
-      C++: [const std::string & datamunge::graphics::Plot::y_label_text() const]
-
-      @return The current y-axis label. *)
-  val y_label_text : [> `Plot ] obj -> string
-
-  (** Borrows the drawn layers (points, lines, bars, ...) in the order they were added.
-
-      Inherited from {!Plot}.
-
-      C++: [const std::vector<DataSeries> & datamunge::graphics::Plot::series() const]
-
-      @return The series list; references are invalidated by adding another layer. *)
-  val series : [> `Plot ] obj -> data_series list
-
-  (** Returns the canvas fill color set by background().
-
-      Inherited from {!Plot}.
-
-      C++: [RGBA datamunge::graphics::Plot::background_color() const]
-
-      @return The background color (default white [{255, 255, 255}]). *)
-  val background_color : [> `Plot ] obj -> rgb
-
-  (** Returns the axis and text color set by axis_color().
-
-      Inherited from {!Plot}.
-
-      C++: [RGBA datamunge::graphics::Plot::axes_color() const]
-
-      @return The axis color (default gray [{55, 65, 81}]). *)
-  val axes_color : [> `Plot ] obj -> rgb
-
-  (** Returns the grid-line color set by grid_color().
-
-      Inherited from {!Plot}.
-
-      C++: [RGBA datamunge::graphics::Plot::major_grid_color() const]
-
-      @return The grid color (default light gray [{229, 231, 235}]). *)
-  val major_grid_color : [> `Plot ] obj -> rgb
-
-  (** Reports whether the background grid is drawn (see show_grid()).
-
-      Inherited from {!Plot}.
-
-      C++: [bool datamunge::graphics::Plot::grid_visible() const]
-
-      @return True (the default) when the grid is drawn. *)
-  val grid_visible : [> `Plot ] obj -> bool
-
-  (** Reports whether x_limits() fixed the x range.
-
-      Inherited from {!Plot}.
-
-      C++: [bool datamunge::graphics::Plot::has_x_limits() const]
-
-      @return False (the default) while the x range is fitted to the data. *)
-  val has_x_limits : [> `Plot ] obj -> bool
-
-  (** Reports whether y_limits() fixed the y range.
-
-      Inherited from {!Plot}.
-
-      C++: [bool datamunge::graphics::Plot::has_y_limits() const]
-
-      @return False (the default) while the y range is fitted to the data. *)
-  val has_y_limits : [> `Plot ] obj -> bool
-
-  (** Returns the fixed left x limit; meaningful only when has_x_limits() is true.
-
-      Inherited from {!Plot}.
-
-      C++: [double datamunge::graphics::Plot::x_min() const]
-
-      @return The stored lower x limit (0 until x_limits() is called). *)
-  val x_min : [> `Plot ] obj -> float
-
-  (** Returns the fixed right x limit; meaningful only when has_x_limits() is true.
-
-      Inherited from {!Plot}.
-
-      C++: [double datamunge::graphics::Plot::x_max() const]
-
-      @return The stored upper x limit (1 until x_limits() is called). *)
-  val x_max : [> `Plot ] obj -> float
-
-  (** Returns the fixed bottom y limit; meaningful only when has_y_limits() is true.
-
-      Inherited from {!Plot}.
-
-      C++: [double datamunge::graphics::Plot::y_min() const]
-
-      @return The stored lower y limit (0 until y_limits() is called). *)
-  val y_min : [> `Plot ] obj -> float
-
-  (** Returns the fixed top y limit; meaningful only when has_y_limits() is true.
-
-      Inherited from {!Plot}.
-
-      C++: [double datamunge::graphics::Plot::y_max() const]
-
-      @return The stored upper y limit (1 until y_limits() is called). *)
-  val y_max : [> `Plot ] obj -> float
-
-  (** Reports whether hide_axes() suppressed axes, ticks, grid, and axis labels.
-
-      Inherited from {!Plot}.
-
-      C++: [bool datamunge::graphics::Plot::axes_hidden() const]
-
-      @return False (the default) when axes are drawn. *)
-  val axes_hidden : [> `Plot ] obj -> bool
-
-  (** Borrows the custom x tick texts; empty means numeric ticks.
-
-      Inherited from {!Plot}.
-
-      C++: [const std::vector<std::string> & datamunge::graphics::Plot::x_tick_label_list() const]
-
-      @return Labels set by x_tick_labels() or x_ticks(). *)
-  val x_tick_label_list : [> `Plot ] obj -> string list
-
-  (** Data positions of x_tick_label_list(); empty means 0, 1, 2, ...
-
-      Inherited from {!Plot}.
-
-      C++: [const std::vector<double> & datamunge::graphics::Plot::x_tick_position_list() const]
-
-      @return Positions set by x_ticks(); cleared by x_tick_labels(). *)
-  val x_tick_position_list : [> `Plot ] obj -> float array
-
-  (** Borrows the custom y tick texts; empty means numeric ticks.
-
-      Inherited from {!Plot}.
-
-      C++: [const std::vector<std::string> & datamunge::graphics::Plot::y_tick_label_list() const]
-
-      @return Labels set by y_tick_labels() or y_ticks(). *)
-  val y_tick_label_list : [> `Plot ] obj -> string list
-
-  (** Data positions of y_tick_label_list(); empty means 0, 1, 2, ...
-
-      Inherited from {!Plot}.
-
-      C++: [const std::vector<double> & datamunge::graphics::Plot::y_tick_position_list() const]
-
-      @return Positions set by y_ticks(); cleared by y_tick_labels(). *)
-  val y_tick_position_list : [> `Plot ] obj -> float array
-
-  (** Borrows the reference lines added by abline(), abline_h(), abline_v(), and qqline().
-
-      Inherited from {!Plot}.
-
-      C++: [const std::vector<ABLine> & datamunge::graphics::Plot::reference_lines() const]
-
-      @return Lines in insertion order; references are invalidated by adding another line. *)
-  val reference_lines : [> `Plot ] obj -> ab_line list
-
-  (** Borrows the manual legend rows added by legend(); empty means an automatic legend.
-
-      Inherited from {!Plot}.
-
-      C++: [const std::vector<LegendEntry> & datamunge::graphics::Plot::legend_entries() const]
-
-      @return Manual entries in insertion order. *)
-  val legend_entries : [> `Plot ] obj -> legend_entry list
-
-  (** True once margins() has been called; the renderer then uses the explicit margins.
-
-      Inherited from {!Plot}.
-
-      C++: [bool datamunge::graphics::Plot::has_custom_margins() const]
-
-      @return False (the default) while the automatic margins apply. *)
-  val has_custom_margins : [> `Plot ] obj -> bool
-
-  (** Returns the left margin in pixels; used only when has_custom_margins() is true.
-
-      Inherited from {!Plot}.
-
-      C++: [double datamunge::graphics::Plot::margin_left() const]
-
-      @return The stored left margin (default 90). *)
-  val margin_left : [> `Plot ] obj -> float
-
-  (** Returns the right margin in pixels; used only when has_custom_margins() is true.
-
-      Inherited from {!Plot}.
-
-      C++: [double datamunge::graphics::Plot::margin_right() const]
-
-      @return The stored right margin (default 24). *)
-  val margin_right : [> `Plot ] obj -> float
-
-  (** Returns the top margin in pixels; used only when has_custom_margins() is true.
-
-      Inherited from {!Plot}.
-
-      C++: [double datamunge::graphics::Plot::margin_top() const]
-
-      @return The stored top margin (default 72). *)
-  val margin_top : [> `Plot ] obj -> float
-
-  (** Returns the bottom margin in pixels; used only when has_custom_margins() is true.
-
-      Inherited from {!Plot}.
-
-      C++: [double datamunge::graphics::Plot::margin_bottom() const]
-
-      @return The stored bottom margin (default 84). *)
-  val margin_bottom : [> `Plot ] obj -> float
-
-  (** Returns the tick-label font size set by tick_font_size().
-
-      Inherited from {!Plot}.
-
-      C++: [double datamunge::graphics::Plot::tick_font_px() const]
-
-      @return Font size in pixels (default 12). *)
-  val tick_font_px : [> `Plot ] obj -> float
-
-  (** Reports whether pretty_ticks() is on.
-
-      Inherited from {!Plot}.
-
-      C++: [bool datamunge::graphics::Plot::pretty_ticks_enabled() const]
-
-      @return False (the default) for six evenly spaced numeric ticks. *)
-  val pretty_ticks_enabled : [> `Plot ] obj -> bool
-
-  (** Renders the plot as a standalone SVG document and returns it as a string.
-
-      The document starts with an XML declaration and draws text as embedded Computer Modern glyph
-      outlines, so it displays identically in any SVG viewer, with or without web fonts. The plot
-      is not modified, and no file or display is used.
-
-      {b Example:}
-
-      {@cpp[
-      const auto svg = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)).set_title("Tiny").to_svg();
-      std::print("{}\n", svg.starts_with("<?xml"));  // true
-      std::print("{}\n", svg.contains("Tiny"));      // true
-      ]}
-
-      Inherited from {!Plot}.
-
-      C++: [std::string datamunge::graphics::Plot::to_svg() const]
-
-      @return The complete SVG text.
-      @raise Failure If the plot has no data series, or the canvas is smaller than its margins.
-        (C++ [std::runtime_error])
-      @see "save()" C++ [save()]
-      @see "show()" C++ [show()] *)
-  val to_svg : [> `Plot ] obj -> string
-
-  (** Writes the plot to [path], choosing the format from the file extension (R's
-      [svg()]/[png()]/[pdf()] devices followed by [dev.off()], in one call).
-
-      [.svg] or no extension writes the same text as to_svg(); [.png] writes the raster image the
-      X11 viewer displays; [.pdf] wraps that raster in a single-page PDF. The extension is
-      case-sensitive. An existing file is overwritten. Needs no display.
-
-      {b Example:}
-
-      {@cpp[
-      auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0)).set_title("Squares");
-      plt.save("squares.svg");  // vector
-      plt.save("squares.png");  // raster
-      plt.save("squares.pdf");  // raster in a one-page PDF
-      ]}
-
-      Inherited from {!Plot}.
-
-      C++: [void datamunge::graphics::Plot::save(const std::string & path) const]
-
-      @param path Destination file; relative paths resolve against the working directory.
-      @raise Invalid_argument For any other extension (e.g. [.jpg]). (C++ [std::invalid_argument])
-      @raise Failure If the file cannot be opened for writing, the plot has no data series, or the
-        canvas is smaller than its margins. (C++ [std::runtime_error])
-      @see "save_svg()" C++ [save_svg()]
-      @see "to_svg()" C++ [to_svg()]
-      @see "show()" C++ [show()] *)
-  val save : [> `Plot ] obj -> string -> unit
-
-  (** Writes to_svg() to [path] regardless of its extension.
-
-      {b Example:}
-
-      {@cpp[
-      dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).save_svg("diagonal.txt");  // SVG text
-      ]}
-
-      Inherited from {!Plot}.
-
-      C++: [void datamunge::graphics::Plot::save_svg(const std::string & path) const]
-
-      @param path Destination file; an existing file is overwritten.
-      @raise Failure If the file cannot be opened for writing, or rendering fails as described for
-        to_svg(). (C++ [std::runtime_error])
-      @see "save()" C++ [save()] *)
-  val save_svg : [> `Plot ] obj -> string -> unit
-
-  (** Renders the plot as PNG image bytes (the same raster save() writes for [.png]).
-
-      {b Example:}
-
-      {@cpp[
-      const auto png = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)).to_png();
-      std::print("{}\n", png[1] == 'P');  // true: PNG signature
-      ]}
-
-      Inherited from {!Plot}.
-
-      C++: [std::vector<std::uint8_t> datamunge::graphics::Plot::to_png() const]
-
-      @return The complete PNG file contents.
-      @raise Failure If rendering fails as described for to_svg(). (C++ [std::runtime_error])
-      @see "save_png()" C++ [save_png()]
-      @see "to_pdf()" C++ [to_pdf()]
-      @see "to_svg()" C++ [to_svg()] *)
-  val to_png : [> `Plot ] obj -> bytes
-
-  (** Renders the plot as a one-page PDF holding the raster image.
-
-      Inherited from {!Plot}.
-
-      C++: [std::vector<std::uint8_t> datamunge::graphics::Plot::to_pdf() const]
-
-      @return The complete PDF file contents.
-      @raise Failure If rendering fails as described for to_svg(). (C++ [std::runtime_error])
-      @see "save_pdf()" C++ [save_pdf()]
-      @see "to_png()" C++ [to_png()] *)
-  val to_pdf : [> `Plot ] obj -> bytes
-
-  (** Writes to_png() to [path] regardless of its extension.
-
-      Inherited from {!Plot}.
-
-      C++: [void datamunge::graphics::Plot::save_png(const std::string & path) const]
-
-      @param path Destination file; an existing file is overwritten.
-      @raise Failure If the file cannot be written or rendering fails. (C++ [std::runtime_error])
-      @see "save()" C++ [save()]
-      @see "to_png()" C++ [to_png()] *)
-  val save_png : [> `Plot ] obj -> string -> unit
-
-  (** Writes to_pdf() to [path] regardless of its extension.
-
-      Inherited from {!Plot}.
-
-      C++: [void datamunge::graphics::Plot::save_pdf(const std::string & path) const]
-
-      @param path Destination file; an existing file is overwritten.
-      @raise Failure If the file cannot be written or rendering fails. (C++ [std::runtime_error])
-      @see "save()" C++ [save()]
-      @see "to_pdf()" C++ [to_pdf()] *)
-  val save_pdf : [> `Plot ] obj -> string -> unit
-
-  (** Same as show(); kept as an alias for older code.
-
-      Inherited from {!Plot}.
-
-      C++: [void datamunge::graphics::Plot::view(const std::string & title_hint = "") const]
-
-      @param title_hint Window title; empty uses the plot's title. (optional; C++ default [""])
-      @raise Failure As for show(). (C++ [std::runtime_error])
-      @see "show()" C++ [show()] *)
-  val view : ?title_hint:string -> [> `Plot ] obj -> unit
-
-  (** Opens the plot in an interactive X11 window and blocks until it is closed (like printing a
-      plot in an interactive R session).
-
-      The window has toolbar and keyboard zoom/pan (it re-renders from data bounds) and closes on
-      q or Escape; the function returns only then. The window title is [title_hint], or the plot's
-      title (title_text()) when the hint is empty. Requires a build with X11 support and a
-      reachable [DISPLAY]; use save() in headless code such as tests and CI.
-
-      {b Example:}
-
-      {@cpp[
-      const auto x = dm::runif(0, 1, 1000);
-      const auto y = dm::sin(20 / (x + 0.25)) + dm::rnorm(0, 0.2, 1000);
-      dm::Plot(x, y).set_title("Doppler").set_col("blue").show("Doppler signal");
-      ]}
-
-      Inherited from {!Plot}.
-
-      C++: [void datamunge::graphics::Plot::show(const std::string & title_hint = "") const]
-
-      @param title_hint Window title; empty (the default) uses the plot's title. (optional; C++
-        default [""])
-      @raise Failure If X11 support was not compiled in, the display cannot be opened, its visual
-        is unsupported, or the plot has no data series. (C++ [std::runtime_error])
-      @see "save()" C++ [save()]
-      @see "to_svg()" C++ [to_svg()] *)
-  val show : ?title_hint:string -> [> `Plot ] obj -> unit
-
-  (** [Some x] when the object is (in C++) a [datamunge::graphics::RPlot] or derives from it, [None] otherwise. *)
-  val cast : 'a obj -> t option
-
-  (** The object as a [RPlot] (an upcast: no check is needed). *)
-  val upcast : [> `RPlot ] obj -> t
-
-  (** Frees the native object now (when OCaml owns it). Later calls on it raise
-      [Error (`Binding, _)]; closing twice does nothing. *)
-  val close : [> `RPlot ] obj -> unit
-
-  (** Whether {!close} was called on the object. *)
-  val is_closed : [> `RPlot ] obj -> bool
-end
-
-(** Tiles independently built plots into one multi-panel figure, like R's
-    [par(mfrow = c(rows, cols))] followed by one plot per panel.
-
-    Create it with create(rows, cols), then add() up to rows * cols panels; they fill the grid
-    row by row. Each panel is copied (and its SVG rendered) at add() time, so later changes to
-    the original plot do not show and panels need not outlive the layout. Each cell is
-    [width / cols] by [(height - band) / rows] pixels, where band is title_band_px when a figure
-    title is set and 0 otherwise; every panel is scaled from its own canvas size into its cell.
-    The figure background is white. Unused cells stay empty.
-
-    {b Example:}
-
-    {@cpp[
-    const auto x = dm::seql(0.0, 6.0, 30);
-    auto fig = dm::graphics::RLayout::create(1, 2)
-                   .size(1200, 500)
-                   .title("Two views")
-                   .add(dm::Plot(x, dm::sin(x)).set_title("sin"))
-                   .add(dm::Plot(x, dm::cos(x)).set_title("cos"));
-    std::print("{} panels in {}x{}\n", fig.panel_count(), fig.rows(), fig.cols());
-    // 2 panels in 1x2
-    fig.save("two_views.svg");
-    ]}
-
-    {b References:}
-
-    {ul
-    {- R [par()] ([mfrow]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html}}
-
-    C++ class [datamunge::graphics::RLayout].
-
-    @see "RPlot" C++ [RPlot]
-    @see "RPlot::margins()" C++ [RPlot::margins()]
-    @see "dm::Splom" C++ [dm::Splom] *)
-module RLayout : sig
-  (** A native [datamunge::graphics::RLayout]: freed when collected, or by {!close}. *)
-  type t = r_layout
-
-  (** A new [RLayout] (C++ constructor).
-
-      C++: [datamunge::graphics::RLayout::RLayout()] *)
-  val create : unit -> t
-
-  (** Creates an empty layout with [rows] by [cols] cells, like R's [par(mfrow = c(rows, cols))].
-
-      The figure starts at 960 by 640 pixels with no title.
-
-      {b Example:}
-
-      See RLayout.
-
-      {b References:}
-
-      {ul
-      {- R [par()] ([mfrow]): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html}}
-
-      C++: [RLayout datamunge::graphics::RLayout::create(std::size_t rows, std::size_t cols)]
-
-      @param rows Number of panel rows; must be positive.
-      @param cols Number of panel columns; must be positive.
-      @return The empty layout.
-      @raise Invalid_argument If [rows] or [cols] is 0. (C++ [std::invalid_argument])
-      @see "add()" C++ [add()] *)
-  val create_ : int -> int -> r_layout
-
-  (** Copies [panel] into the next free cell, filling rows left to right, top to bottom.
-
-      The panel's SVG is rendered immediately and stored with the copy, so rendering errors
-      surface here and later edits to the original plot have no effect on the layout.
-
-      {b Example:}
-
-      {@cpp[
-      auto fig = dm::graphics::RLayout::create(1, 1).add(dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)));
-      try {
-        fig.add(dm::Plot(dm::c(1.0), dm::c(1.0)));
-      } catch (const std::invalid_argument& e) {
-        std::print("{}\n", e.what());  // RLayout::add: layout is already full
-      }
-      ]}
-
-      C++: [RLayout & datamunge::graphics::RLayout::add(const Plot & panel)]
-
-      @param panel The plot to add; any RPlot (or other Plot) converts.
-      @return This layout, for chaining.
-      @raise Invalid_argument If all rows * cols cells are already filled. (C++
-        [std::invalid_argument])
-      @raise Failure If [panel] has no data series or its canvas is smaller than its margins. (C++
-        [std::runtime_error])
-      @see "panel()" C++ [panel()]
-      @see "panel_count()" C++ [panel_count()] *)
-  val add : [> `RLayout ] obj -> [> `Plot ] obj -> r_layout
-
-  (** Sets the size of the whole figure in pixels (default 960 by 640).
-
-      Panels keep their own canvas sizes and are scaled into their cells, so text in a panel
-      shrinks or grows with it; give panels a size close to their cell for readable labels.
-
-      {b Example:}
-
-      See RLayout.
-
-      C++: [RLayout & datamunge::graphics::RLayout::size(std::size_t width, std::size_t height)]
-
-      @param width Figure width in pixels.
-      @param height Figure height in pixels, including the title band.
-      @return This layout, for chaining.
-      @see "title()" C++ [title()] *)
-  val size : [> `RLayout ] obj -> int -> int -> r_layout
-
-  (** Sets an optional figure-level heading drawn in a band above the panels, like R's
-      [mtext(main, outer = TRUE)]; an empty string (the default) reserves no band.
-
-      {b Example:}
-
-      See RLayout.
-
-      {b References:}
-
-      {ul
-      {- R [mtext()]: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/mtext.html}}
-
-      C++: [RLayout & datamunge::graphics::RLayout::title(std::string value)]
-
-      @param value Heading text; the band is title_band_px pixels tall.
-      @return This layout, for chaining.
-      @see "title_text()" C++ [title_text()] *)
-  val title : [> `RLayout ] obj -> string -> r_layout
-
-  (** Returns the number of panel rows given to create().
-
-      C++: [std::size_t datamunge::graphics::RLayout::rows() const]
-
-      @return Row count (at least 1). *)
-  val rows : [> `RLayout ] obj -> int
-
-  (** Returns the number of panel columns given to create().
-
-      C++: [std::size_t datamunge::graphics::RLayout::cols() const]
-
-      @return Column count (at least 1). *)
-  val cols : [> `RLayout ] obj -> int
-
-  (** Returns the figure width in pixels.
-
-      C++: [std::size_t datamunge::graphics::RLayout::width() const]
-
-      @return Width set by size() (default 960). *)
-  val width : [> `RLayout ] obj -> int
-
-  (** Returns the figure height in pixels.
-
-      C++: [std::size_t datamunge::graphics::RLayout::height() const]
-
-      @return Height set by size() (default 640). *)
-  val height : [> `RLayout ] obj -> int
-
-  (** Returns how many panels have been added.
-
-      C++: [std::size_t datamunge::graphics::RLayout::panel_count() const]
-
-      @return Panel count, at most rows() * cols(). *)
-  val panel_count : [> `RLayout ] obj -> int
-
-  (** Borrows the figure-level heading for the lifetime of this layout.
-
-      C++: [const std::string & datamunge::graphics::RLayout::title_text() const]
-
-      @return The title; empty (the default) when none is drawn. *)
-  val title_text : [> `RLayout ] obj -> string
-
-  (** Borrows the copy of the [index-th] added panel.
-
-      {b Example:}
-
-      {@cpp[
-      auto fig = dm::graphics::RLayout::create(1, 2).add(dm::Plot(dm::c(1.0), dm::c(1.0)).set_title("A"));
-      std::print("{}\n", fig.panel(0).title_text());  // A
-      ]}
-
-      C++: [const Plot & datamunge::graphics::RLayout::panel(std::size_t index) const]
-
-      @param index Zero-based panel index, in the order panels were added.
-      @return The stored copy, valid until the next add() or the layout's destruction.
-      @raise Error [(`Out_of_range, _)] If [index] is not below panel_count(). (C++
-        [std::out_of_range]) *)
-  val panel : [> `RLayout ] obj -> int -> plot
-
-  (** Renders the multi-panel figure as a standalone SVG document and returns it as a string.
-
-      Each panel becomes a nested [<svg>] scaled into its cell. A layout with no panels renders as
-      an empty white figure. The layout is not modified.
-
-      {b Example:}
-
-      {@cpp[
-      auto fig = dm::graphics::RLayout::create(2, 1).add(dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)));
-      std::print("{}\n", fig.to_svg().starts_with("<?xml"));  // true
-      ]}
-
-      C++: [std::string datamunge::graphics::RLayout::to_svg() const]
-
-      @return The complete SVG text.
-      @see "save()" C++ [save()] *)
-  val to_svg : [> `RLayout ] obj -> string
-
-  (** Saves the figure, choosing the format from the extension: [.svg] (or none) writes SVG,
-      [.png] / [.pdf] write the same tiled raster the X11 viewer shows.
-
-      The extension is case-sensitive and an existing file is overwritten. Raster panels are
-      re-rendered from the stored copies and scaled into their cells.
-
-      {b Example:}
-
-      See RLayout.
-
-      C++: [void datamunge::graphics::RLayout::save(const std::string & path) const]
-
-      @param path Destination file.
-      @raise Invalid_argument For any other extension. (C++ [std::invalid_argument])
-      @raise Failure If the file cannot be written. (C++ [std::runtime_error])
-      @see "save_svg()" C++ [save_svg()]
-      @see "to_svg()" C++ [to_svg()]
-      @see "show()" C++ [show()] *)
-  val save : [> `RLayout ] obj -> string -> unit
-
-  (** Writes to_svg() to [path] regardless of its extension.
-
-      C++: [void datamunge::graphics::RLayout::save_svg(const std::string & path) const]
-
-      @param path Destination file; an existing file is overwritten.
-      @raise Failure If the file cannot be opened for writing. (C++ [std::runtime_error])
-      @see "save()" C++ [save()] *)
-  val save_svg : [> `RLayout ] obj -> string -> unit
-
-  (** Renders the tiled figure as PNG image bytes (the raster save() writes for [.png]).
-
-      C++: [std::vector<std::uint8_t> datamunge::graphics::RLayout::to_png() const]
-
-      @return The complete PNG file contents.
-      @raise Failure If a panel cannot be rendered. (C++ [std::runtime_error])
-      @see "save_png()" C++ [save_png()]
-      @see "to_svg()" C++ [to_svg()] *)
-  val to_png : [> `RLayout ] obj -> bytes
-
-  (** Renders the tiled figure as a one-page PDF holding the raster image.
-
-      C++: [std::vector<std::uint8_t> datamunge::graphics::RLayout::to_pdf() const]
-
-      @return The complete PDF file contents.
-      @raise Failure If a panel cannot be rendered. (C++ [std::runtime_error])
-      @see "save_pdf()" C++ [save_pdf()]
-      @see "to_png()" C++ [to_png()] *)
-  val to_pdf : [> `RLayout ] obj -> bytes
-
-  (** Writes to_png() to [path] regardless of its extension.
-
-      C++: [void datamunge::graphics::RLayout::save_png(const std::string & path) const]
-
-      @param path Destination file; an existing file is overwritten.
-      @raise Failure If the file cannot be written or a panel cannot be rendered. (C++
-        [std::runtime_error]) *)
-  val save_png : [> `RLayout ] obj -> string -> unit
-
-  (** Writes to_pdf() to [path] regardless of its extension.
-
-      C++: [void datamunge::graphics::RLayout::save_pdf(const std::string & path) const]
-
-      @param path Destination file; an existing file is overwritten.
-      @raise Failure If the file cannot be written or a panel cannot be rendered. (C++
-        [std::runtime_error]) *)
-  val save_pdf : [> `RLayout ] obj -> string -> unit
-
-  (** Resizes every stored panel's canvas to its cell, so text keeps its pixel size instead of
-      being scaled with the panel.
-
-      Call it after size() and title() (the title band changes the cell height). Panels added
-      later keep their own size until fit_panels() is called again. A cell whose shorter side is
-      under min_panel_px gets a canvas scaled up to that side (same aspect ratio), so its text is
-      drawn proportionally smaller instead of the margins overflowing the panel.
-
-      {b Example:}
-
-      {@cpp[
-      auto fig = dm::graphics::RLayout::create(1, 2)
-                     .add(dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)))
-                     .add(dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)))
-                     .size(1000, 400)
-                     .fit_panels();
-      std::print("{}x{}\n", fig.panel(0).width(), fig.panel(0).height());  // 500x400
-      ]}
-
-      C++: [RLayout & datamunge::graphics::RLayout::fit_panels()]
-
-      @return This layout, for chaining.
-      @see "size()" C++ [size()] *)
-  val fit_panels : [> `RLayout ] obj -> r_layout
-
-  (** Opens the tiled figure in the interactive X11 viewer; the toolbar zoom/pan buttons act on
-      every panel's data bounds at once, keyboard zoom/pan scales the whole image.
-
-      Blocks until the window is closed (q or Escape). Use save() in headless code.
-
-      {b Example:}
-
-      {@cpp[
-      const auto x = dm::seql(0.0, 6.0, 30);
-      dm::graphics::RLayout::create(1, 2)
-          .add(dm::Plot(x, dm::sin(x)))
-          .add(dm::Plot(x, dm::cos(x)))
-          .show("Trig");
-      ]}
-
-      C++: [void datamunge::graphics::RLayout::show(const std::string & title_hint = "") const]
-
-      @param title_hint Window title; empty (the default) uses title_text(). (optional; C++
-        default [""])
-      @raise Failure If X11 support was not enabled at build time or no display is available. (C++
-        [std::runtime_error])
-      @raise Invalid_argument If no panel was added. (C++ [std::invalid_argument])
-      @see "save()" C++ [save()]
-      @see "Plot::show()" C++ [Plot::show()] *)
-  val show : ?title_hint:string -> [> `RLayout ] obj -> unit
-
-  (** Same as show(); kept as an alias for older code.
-
-      C++: [void datamunge::graphics::RLayout::view(const std::string & title_hint = "") const]
-
-      @param title_hint Window title; empty (the default) uses title_text(). (optional; C++
-        default [""])
-      @raise Failure As for show(). (C++ [std::runtime_error])
-      @raise Invalid_argument If no panel was added. (C++ [std::invalid_argument])
-      @see "show()" C++ [show()] *)
-  val view : ?title_hint:string -> [> `RLayout ] obj -> unit
-
-  (** Height in pixels of the heading band reserved above the panels when a title is set. *)
-  val title_band_px : int
-
-  (** Smallest canvas side fit_panels() gives a panel; smaller cells get a larger canvas with the
-      cell's aspect ratio, scaled down when drawn, so the margins still fit. *)
-  val min_panel_px : int
-
-  (** [Some x] when the object is (in C++) a [datamunge::graphics::RLayout] or derives from it, [None] otherwise. *)
-  val cast : 'a obj -> t option
-
-  (** The object as a [RLayout] (an upcast: no check is needed). *)
-  val upcast : [> `RLayout ] obj -> t
-
-  (** Frees the native object now (when OCaml owns it). Later calls on it raise
-      [Error (`Binding, _)]; closing twice does nothing. *)
-  val close : [> `RLayout ] obj -> unit
-
-  (** Whether {!close} was called on the object. *)
-  val is_closed : [> `RLayout ] obj -> bool
-end
-
 (** Owned unrestricted scalar DTW result, preserving the original three-field layout. Distance
     is the unnormalized sum of absolute differences along the returned inclusive path. Default
     construction is an uncomputed placeholder. Copies own independent buffers. Positive lengths
@@ -11496,57 +13233,380 @@ module DTWTrace : sig
   val is_closed : [> `DTWTrace ] obj -> bool
 end
 
-(** A 2D k-d tree for nearest-neighbor / range queries over a fixed point set, built once (via a
-    median-splitting, alternating-axis partition) at construction -- doesn't support incremental
-    insertion/removal after that.
+(** Owned actual point or branch decision from the producing nearest traversal. Visit.measure is
+    point distance; FarPlane.measure is absolute split-coordinate difference. Only FarPlane has
+    a meaningful child index/explore_far flag. best indices use size_t max before any candidate;
+    best distance initially infinity.
 
-    C++ class [datamunge::geometry::KDTree2D]. *)
+    {b Example:}
+
+    {@cpp[
+    const auto t=dm::geometry::KDTree2D({{0,0}}).nearest_trace({1,0});
+    std::print("{} {}\n",t.probes[0].original_index,t.probes[0].best_index_after); // 0 0
+    ]}
+
+    C++ class [datamunge::geometry::KDNearestProbe].
+
+    @see "KDNearestTrace" C++ [KDNearestTrace] *)
+module KDNearestProbe : sig
+  (** A native [datamunge::geometry::KDNearestProbe]: freed when collected, or by {!close}. *)
+  type t = kd_nearest_probe
+
+  (** A new [KDNearestProbe] (C++ constructor).
+
+      C++: [datamunge::geometry::KDNearestProbe::KDNearestProbe()] *)
+  val create : unit -> t
+
+  (** Actual operation kind. *)
+  val action : [> `KDNearestProbe ] obj -> KDProbeAction.t
+
+  (** Sets the C++ field [datamunge::geometry::KDNearestProbe::action]. *)
+  val set_action : [> `KDNearestProbe ] obj -> KDProbeAction.t -> unit
+
+  (** Current node's original input identity. *)
+  val original_index : [> `KDNearestProbe ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::KDNearestProbe::original_index]. *)
+  val set_original_index : [> `KDNearestProbe ] obj -> int -> unit
+
+  (** Actual far-child input identity, size_t max on Visit. *)
+  val child_index : [> `KDNearestProbe ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::KDNearestProbe::child_index]. *)
+  val set_child_index : [> `KDNearestProbe ] obj -> int -> unit
+
+  (** Actual split axis0:x,1:y. *)
+  val axis : [> `KDNearestProbe ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::KDNearestProbe::axis]. *)
+  val set_axis : [> `KDNearestProbe ] obj -> int -> unit
+
+  (** The C++ field [datamunge::geometry::KDNearestProbe::best_index_before]. *)
+  val best_index_before : [> `KDNearestProbe ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::KDNearestProbe::best_index_before]. *)
+  val set_best_index_before : [> `KDNearestProbe ] obj -> int -> unit
+
+  (** Actual incumbent id after operation. *)
+  val best_index_after : [> `KDNearestProbe ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::KDNearestProbe::best_index_after]. *)
+  val set_best_index_after : [> `KDNearestProbe ] obj -> int -> unit
+
+  (** Actual nonnull far-child traversal decision, false on Visit. *)
+  val explore_far : [> `KDNearestProbe ] obj -> bool
+
+  (** Sets the C++ field [datamunge::geometry::KDNearestProbe::explore_far]. *)
+  val set_explore_far : [> `KDNearestProbe ] obj -> bool -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::geometry::KDNearestProbe] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [KDNearestProbe] (an upcast: no check is needed). *)
+  val upcast : [> `KDNearestProbe ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `KDNearestProbe ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `KDNearestProbe ] obj -> bool
+end
+
+(** Selected actual nearest-query work, not input copying, comparisons or elapsed time. One
+    point-distance computation per visited node; plane tests only for nonnull far children.
+    Pruned subtrees need not contain only one point.
+
+    {b Example:}
+
+    {@cpp[
+    std::print("{}\n",dm::geometry::KDTree2D({{0,0}}).nearest_trace({1,0}).work.visited_nodes); // 1
+    ]}
+
+    C++ class [datamunge::geometry::KDSearchWork].
+
+    @see "KDNearestTrace" C++ [KDNearestTrace] *)
+module KDSearchWork : sig
+  (** A native [datamunge::geometry::KDSearchWork]: freed when collected, or by {!close}. *)
+  type t = kd_search_work
+
+  (** A new [KDSearchWork] (C++ constructor).
+
+      C++: [datamunge::geometry::KDSearchWork::KDSearchWork()] *)
+  val create : unit -> t
+
+  (** Actual entered nodes/point-distance computations. *)
+  val visited_nodes : [> `KDSearchWork ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::KDSearchWork::visited_nodes]. *)
+  val set_visited_nodes : [> `KDSearchWork ] obj -> int -> unit
+
+  (** Actual nonnull far-child lower-bound decisions. *)
+  val plane_tests : [> `KDSearchWork ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::KDSearchWork::plane_tests]. *)
+  val set_plane_tests : [> `KDSearchWork ] obj -> int -> unit
+
+  (** Actual nonnull far children excluded by plane bound. *)
+  val pruned_subtrees : [> `KDSearchWork ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::KDSearchWork::pruned_subtrees]. *)
+  val set_pruned_subtrees : [> `KDSearchWork ] obj -> int -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::geometry::KDSearchWork] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [KDSearchWork] (an upcast: no check is needed). *)
+  val upcast : [> `KDSearchWork ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `KDSearchWork ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `KDSearchWork ] obj -> bool
+end
+
+(** Owned original points, actual answer and chronological nearest-query operations. Trace
+    copies original points in input order and captures actual visits/far decisions, without
+    replay. Adds O(n+records) copy/storage beyond query work; no tree/input references survive.
+    Long-double distances are rounded metrics, not exact-real nearest oracles for arbitrarily
+    close inputs.
+
+    {b Example:}
+
+    {@cpp[
+    const auto t=dm::geometry::KDTree2D({{0,0},{3,4}}).nearest_trace({1,0});
+    std::print("{} {}\n",t.original_index,t.distance); // 0 1
+    ]}
+
+    C++ class [datamunge::geometry::KDNearestTrace].
+
+    @see "KDTree2D::nearest_trace()" C++ [KDTree2D::nearest_trace()] *)
+module KDNearestTrace : sig
+  (** A native [datamunge::geometry::KDNearestTrace]: freed when collected, or by {!close}. *)
+  type t = kd_nearest_trace
+
+  (** A new [KDNearestTrace] (C++ constructor).
+
+      C++: [datamunge::geometry::KDNearestTrace::KDNearestTrace()] *)
+  val create : unit -> t
+
+  (** Owned finite query. *)
+  val query : [> `KDNearestTrace ] obj -> point2_d
+
+  (** Sets the C++ field [datamunge::geometry::KDNearestTrace::query]. *)
+  val set_query : [> `KDNearestTrace ] obj -> [> `Point2D ] obj -> unit
+
+  (** Owned actual selected stored point. *)
+  val point : [> `KDNearestTrace ] obj -> point2_d
+
+  (** Sets the C++ field [datamunge::geometry::KDNearestTrace::point]. *)
+  val set_point : [> `KDNearestTrace ] obj -> [> `Point2D ] obj -> unit
+
+  (** Actual selected original identity, including duplicate points. *)
+  val original_index : [> `KDNearestTrace ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::KDNearestTrace::original_index]. *)
+  val set_original_index : [> `KDNearestTrace ] obj -> int -> unit
+
+  (** Owned complete original points, input order. *)
+  val points : [> `KDNearestTrace ] obj -> point2_d list
+
+  (** Sets the C++ field [datamunge::geometry::KDNearestTrace::points]. *)
+  val set_points : [> `KDNearestTrace ] obj -> [> `Point2D ] obj list -> unit
+
+  (** Actual selected query work, excluding copies/validation. *)
+  val work : [> `KDNearestTrace ] obj -> kd_search_work
+
+  (** Sets the C++ field [datamunge::geometry::KDNearestTrace::work]. *)
+  val set_work : [> `KDNearestTrace ] obj -> [> `KDSearchWork ] obj -> unit
+
+  (** Actual chronological point/plane decisions. *)
+  val probes : [> `KDNearestTrace ] obj -> kd_nearest_probe list
+
+  (** Sets the C++ field [datamunge::geometry::KDNearestTrace::probes]. *)
+  val set_probes : [> `KDNearestTrace ] obj -> [> `KDNearestProbe ] obj list -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::geometry::KDNearestTrace] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [KDNearestTrace] (an upcast: no check is needed). *)
+  val upcast : [> `KDNearestTrace ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `KDNearestTrace ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `KDNearestTrace ] obj -> bool
+end
+
+(** Own a balanced alternating-axis median tree for planar nearest/k/radius queries. Finite
+    points required. Stable deterministic build ties use other coordinate, then original input
+    index; each node retains original identity. Nearest and k-nearest equal computed distances
+    prefer earliest input index, including duplicates. Distances use widened coordinate
+    subtraction and hypot, avoiding the old double square overflow/underflow; they remain
+    rounded machine values. Construction expected O(n log(n+1)) work/O(n) owned storage; tree
+    height O(log n). Queries can visit every node: no universal average O(log n) guarantee
+    without distribution assumptions. No insertion/removal. Const queries use local state and
+    share no mutable state; original caller data are not retained.
+
+    {b Example:}
+
+    {@cpp[
+    const dm::geometry::KDTree2D tree({{0,0},{3,4}});
+    std::print("{}\n",tree.nearest({1,0}).x); // 0
+    ]}
+
+    {b References:}
+
+    {ul
+    {- Bentley(1975), Multidimensional binary search trees used for associative searching, https://doi.org/10.1145/361002.361007.}}
+
+    C++ class [datamunge::geometry::KDTree2D].
+
+    @see "nearest_trace()" C++ [nearest_trace()]
+    @see "k_nearest()" C++ [k_nearest()]
+    @see "points_in_radius()" C++ [points_in_radius()] *)
 module KDTree2D : sig
   (** A native [datamunge::geometry::KDTree2D]: freed when collected, or by {!close}. *)
   type t = kd_tree2_d
 
-  (** A new [KDTree2D] (C++ constructor).
+  (** Validate/admit points and build the owned balanced median tree. The legacy by-value
+      parameter copy occurs before validation; finite/input admission precedes internal
+      indexed-record/node allocation. Complete point cap counts records, excluding call-boundary
+      copy/capacity/byte/RAM overhead.
 
-      C++: [datamunge::geometry::KDTree2D::KDTree2D(std::vector<Point2D> points)]
+      {b Example:}
 
-      @param points the C++ argument [points] *)
-  val create : [> `Point2D ] obj list -> t
+      {@cpp[
+      std::print("{}\n",dm::geometry::KDTree2D({{0,0}},1).size()); // 1
+      ]}
 
-  (** C++ [datamunge::geometry::KDTree2D::empty].
+      C++:
+      [datamunge::geometry::KDTree2D::KDTree2D(std::vector<Point2D> points, std::size_t max_points = 1000000)]
 
-      C++: [bool datamunge::geometry::KDTree2D::empty() const] *)
+      @param points Owned value argument, possibly empty; duplicates allowed.
+      @param max_points Complete optional point ceiling, default million, zero off. (optional; C++
+        default [1000000])
+      @raise Invalid_argument On a nonfinite coordinate. (C++ [std::invalid_argument])
+      @raise Error [(`Length_error, _)] On signed-length/container/optional point limits. (C++
+        [std::length_error])
+      @raise Out_of_memory On allocation failure. (C++ [std::bad_alloc]) *)
+  val create : ?max_points:int -> [> `Point2D ] obj list -> t
+
+  (** Report whether the original point set is empty.
+
+      C++: [bool datamunge::geometry::KDTree2D::empty() const]
+
+      @return True exactly for zero stored points. *)
   val empty : [> `KDTree2D ] obj -> bool
 
-  (** C++ [datamunge::geometry::KDTree2D::size].
+  (** Count stored points, including distinct identities at equal coordinates.
 
-      C++: [std::size_t datamunge::geometry::KDTree2D::size() const] *)
+      C++: [std::size_t datamunge::geometry::KDTree2D::size() const]
+
+      @return Original owned point count. *)
   val size : [> `KDTree2D ] obj -> int
 
-  (** The closest point to [query]. Throws std::logic_error if the tree is empty.
+  (** Return a nearest stored point under widened rounded hypot distance. Equal computed distances
+      prefer the earliest original input. O(n) worst visited work/O(log n) recursion storage; no
+      allocation/history/input copying.
+
+      {b Example:}
+
+      {@cpp[
+      std::print("{}\n",dm::geometry::KDTree2D({{0,0},{2,0}}).nearest({1,0}).x); // 0
+      ]}
 
       C++: [Point2D datamunge::geometry::KDTree2D::nearest(const Point2D & query) const]
 
-      @param query the C++ argument [query] *)
+      @param query Borrowed finite query, unchanged.
+      @return Owned selected original coordinate, not a reference.
+      @raise Invalid_argument On nonfinite query, even for an empty tree. (C++
+        [std::invalid_argument])
+      @raise Failure On empty tree. (C++ [std::logic_error])
+      @raise Error [(`Arithmetic, _)] If widened distance is nonfinite on this platform. (C++
+        [std::overflow_error])
+      @see "nearest_trace()" C++ [nearest_trace()] *)
   val nearest : [> `KDTree2D ] obj -> [> `Point2D ] obj -> point2_d
 
-  (** The [k] closest points to [query], nearest first. Returns fewer than [k] points if the tree
-      itself has fewer than [k].
+  (** Return up to k closest coordinates, ordered by widened distance then original id. Duplicate
+      coordinates retain multiplicity. k=0/empty returns empty after finite query validation. O(n
+      log(min(k,n)+1)) worst work, O(k+log n) working storage.
+
+      {b Example:}
+
+      {@cpp[
+      std::print("{}\n",dm::geometry::KDTree2D({{0,0},{2,0}}).k_nearest({1,0},5).size()); // 2
+      ]}
 
       C++:
       [std::vector<Point2D> datamunge::geometry::KDTree2D::k_nearest(const Point2D & query, std::size_t k) const]
 
-      @param query the C++ argument [query]
-      @param k the C++ argument [k] *)
+      @param query Borrowed finite query.
+      @param k Requested result count, clamped to tree size before heap use.
+      @return Owned nearest-first coordinates, possibly fewer than k.
+      @raise Invalid_argument On nonfinite query. (C++ [std::invalid_argument])
+      @raise Error [(`Arithmetic, _)] On nonfinite widened distance. (C++ [std::overflow_error])
+      @raise Out_of_memory On heap/result allocation failure. (C++ [std::bad_alloc])
+      @see "nearest()" C++ [nearest()]
+      @see "points_in_radius()" C++ [points_in_radius()] *)
   val k_nearest : [> `KDTree2D ] obj -> [> `Point2D ] obj -> int -> point2_d list
 
-  (** All points within [radius] (inclusive) of [query], in no particular order.
+  (** Return all stored coordinates with widened distance<=radius, in tree traversal order.
+      Inclusive boundary, duplicate multiplicity. Negative/NaN radius rejects; positive infinity
+      includes every point without requiring a finite norm. O(n) worst work, O(log n) recursion
+      plus O(results) owned output.
+
+      {b Example:}
+
+      {@cpp[
+      std::print("{}\n",dm::geometry::KDTree2D({{0,0},{2,0}}).points_in_radius({1,0},1).size()); // 2
+      ]}
 
       C++:
       [std::vector<Point2D> datamunge::geometry::KDTree2D::points_in_radius(const Point2D & query, double radius) const]
 
-      @param query the C++ argument [query]
-      @param radius the C++ argument [radius] *)
+      @param query Borrowed finite query, validated even for empty tree.
+      @param radius Nonnegative radius in coordinate units, positive infinity allowed.
+      @return Owned matching coordinates, no guaranteed distance sorting.
+      @raise Invalid_argument On nonfinite query or negative/NaN radius. (C++
+        [std::invalid_argument])
+      @raise Error [(`Arithmetic, _)] On nonfinite widened distance for a finite-radius query.
+        (C++ [std::overflow_error])
+      @raise Out_of_memory On result allocation failure. (C++ [std::bad_alloc])
+      @see "k_nearest()" C++ [k_nearest()] *)
   val points_in_radius : [> `KDTree2D ] obj -> [> `Point2D ] obj -> float -> point2_d list
+
+  (** Own the original cloud and record actual nearest traversal operations once. Same
+      answer/arithmetic/ties as nearest(). Complete point copies add O(n); each point/plane record
+      is admitted before its distance/decision. Default million-record cap, zero off; excludes
+      vector capacity/byte/RAM overhead. Failed call exposes no partial trace and never mutates
+      the tree.
+
+      {b Example:}
+
+      {@cpp[
+      std::print("{}\n",dm::geometry::KDTree2D({{0,0}}).nearest_trace({1,0}).work.visited_nodes); // 1
+      ]}
+
+      C++:
+      [KDNearestTrace datamunge::geometry::KDTree2D::nearest_trace(const Point2D & query, std::size_t max_entries = 1000000) const]
+
+      @param query Borrowed finite query.
+      @param max_entries Actual point/plane record ceiling, default million, zero off. (optional;
+        C++ default [1000000])
+      @return Owned original cloud, actual nearest answer/work/chronology.
+      @raise Invalid_argument On nonfinite query. (C++ [std::invalid_argument])
+      @raise Failure On empty tree. (C++ [std::logic_error])
+      @raise Error [(`Length_error, _)] On enabled history ceiling/container/work overflow. (C++
+        [std::length_error])
+      @raise Error [(`Arithmetic, _)] On nonfinite widened distance. (C++ [std::overflow_error])
+      @raise Out_of_memory On capture allocation failure. (C++ [std::bad_alloc])
+      @see "KDNearestProbe" C++ [KDNearestProbe] *)
+  val nearest_trace : ?max_entries:int -> [> `KDTree2D ] obj -> [> `Point2D ] obj -> kd_nearest_trace
 
   (** [Some x] when the object is (in C++) a [datamunge::geometry::KDTree2D] or derives from it, [None] otherwise. *)
   val cast : 'a obj -> t option
@@ -11562,7 +13622,19 @@ module KDTree2D : sig
   val is_closed : [> `KDTree2D ] obj -> bool
 end
 
-(** C++ class [datamunge::geometry::Circle]. *)
+(** Owned planar center and nonnegative radius in coordinate units. Storage alone does not
+    validate geometry; checked producers require finiteness.
+
+    {b Example:}
+
+    {@cpp[
+    auto c=dm::geometry::min_enclosing_circle({{0,0},{2,0}});
+    std::print("{} {}\n",c.center.x,c.radius); // 1 1
+    ]}
+
+    C++ class [datamunge::geometry::Circle].
+
+    @see "min_enclosing_circle()" C++ [min_enclosing_circle()] *)
 module Circle : sig
   (** A native [datamunge::geometry::Circle]: freed when collected, or by {!close}. *)
   type t = circle
@@ -11572,13 +13644,13 @@ module Circle : sig
       C++: [datamunge::geometry::Circle::Circle()] *)
   val create : unit -> t
 
-  (** The C++ field [datamunge::geometry::Circle::center]. *)
+  (** Owned circle center. *)
   val center : [> `Circle ] obj -> point2_d
 
   (** Sets the C++ field [datamunge::geometry::Circle::center]. *)
   val set_center : [> `Circle ] obj -> [> `Point2D ] obj -> unit
 
-  (** The C++ field [datamunge::geometry::Circle::radius]. *)
+  (** Nonnegative radius for valid native results. *)
   val radius : [> `Circle ] obj -> float
 
   (** Sets the C++ field [datamunge::geometry::Circle::radius]. *)
@@ -11598,7 +13670,574 @@ module Circle : sig
   val is_closed : [> `Circle ] obj -> bool
 end
 
-(** C++ class [datamunge::geometry::DiameterResult]. *)
+(** Actual containment test and optional immediate boundary rebuild. Depth0 tests the next outer
+    point,1 tests a preceding point under one fixed boundary point,2 tests under two. A failed
+    test immediately rebuilds from one/two/three points respectively. Later nested events can
+    rebuild again.
+
+    {b Example:}
+
+    {@cpp[
+    auto t=dm::geometry::min_enclosing_circle_trace({{0,0},{2,0}});
+    std::print("{}\n",t.events.size()); // 2
+    ]}
+
+    C++ class [datamunge::geometry::EnclosingCircleEvent].
+
+    @see "EnclosingCircleTrace" C++ [EnclosingCircleTrace] *)
+module EnclosingCircleEvent : sig
+  (** A native [datamunge::geometry::EnclosingCircleEvent]: freed when collected, or by {!close}. *)
+  type t = enclosing_circle_event
+
+  (** A new [EnclosingCircleEvent] (C++ constructor).
+
+      C++: [datamunge::geometry::EnclosingCircleEvent::EnclosingCircleEvent()] *)
+  val create : unit -> t
+
+  (** Actual nested-loop depth,0 through2. *)
+  val depth : [> `EnclosingCircleEvent ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::EnclosingCircleEvent::depth]. *)
+  val set_depth : [> `EnclosingCircleEvent ] obj -> int -> unit
+
+  (** Original identity of the tested point. *)
+  val input_index : [> `EnclosingCircleEvent ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::EnclosingCircleEvent::input_index]. *)
+  val set_input_index : [> `EnclosingCircleEvent ] obj -> int -> unit
+
+  (** Actual tolerance-aware containment result. *)
+  val contained : [> `EnclosingCircleEvent ] obj -> bool
+
+  (** Sets the C++ field [datamunge::geometry::EnclosingCircleEvent::contained]. *)
+  val set_contained : [> `EnclosingCircleEvent ] obj -> bool -> unit
+
+  (** Actual circle before this test. *)
+  val before : [> `EnclosingCircleEvent ] obj -> circle
+
+  (** Sets the C++ field [datamunge::geometry::EnclosingCircleEvent::before]. *)
+  val set_before : [> `EnclosingCircleEvent ] obj -> [> `Circle ] obj -> unit
+
+  (** Circle immediately after this test/rebuild. *)
+  val after : [> `EnclosingCircleEvent ] obj -> circle
+
+  (** Sets the C++ field [datamunge::geometry::EnclosingCircleEvent::after]. *)
+  val set_after : [> `EnclosingCircleEvent ] obj -> [> `Circle ] obj -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::geometry::EnclosingCircleEvent] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [EnclosingCircleEvent] (an upcast: no check is needed). *)
+  val upcast : [> `EnclosingCircleEvent ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `EnclosingCircleEvent ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `EnclosingCircleEvent ] obj -> bool
+end
+
+(** Owned original/order data and actual seeded incremental history. Capture units count
+    original points, shuffled point copies, permutation IDs and event records. Scalar
+    final/initial circle fields are not additional units.
+
+    {b Example:}
+
+    {@cpp[
+    auto t=dm::geometry::min_enclosing_circle_trace({{0,0},{2,0}});
+    std::print("{}\n",t.result.radius); // 1
+    ]}
+
+    C++ class [datamunge::geometry::EnclosingCircleTrace].
+
+    @see "min_enclosing_circle_trace()" C++ [min_enclosing_circle_trace()] *)
+module EnclosingCircleTrace : sig
+  (** A native [datamunge::geometry::EnclosingCircleTrace]: freed when collected, or by {!close}. *)
+  type t = enclosing_circle_trace
+
+  (** A new [EnclosingCircleTrace] (C++ constructor).
+
+      C++: [datamunge::geometry::EnclosingCircleTrace::EnclosingCircleTrace()] *)
+  val create : unit -> t
+
+  (** Owned original finite coordinates. *)
+  val input : [> `EnclosingCircleTrace ] obj -> point2_d list
+
+  (** Sets the C++ field [datamunge::geometry::EnclosingCircleTrace::input]. *)
+  val set_input : [> `EnclosingCircleTrace ] obj -> [> `Point2D ] obj list -> unit
+
+  (** Actual MT19937-64 seed42 processing order. *)
+  val shuffled : [> `EnclosingCircleTrace ] obj -> point2_d list
+
+  (** Sets the C++ field [datamunge::geometry::EnclosingCircleTrace::shuffled]. *)
+  val set_shuffled : [> `EnclosingCircleTrace ] obj -> [> `Point2D ] obj list -> unit
+
+  (** Original identity at every shuffled position. *)
+  val permutation : [> `EnclosingCircleTrace ] obj -> int list
+
+  (** Sets the C++ field [datamunge::geometry::EnclosingCircleTrace::permutation]. *)
+  val set_permutation : [> `EnclosingCircleTrace ] obj -> int list -> unit
+
+  (** Singleton circle at the first shuffled point. *)
+  val initial : [> `EnclosingCircleTrace ] obj -> circle
+
+  (** Sets the C++ field [datamunge::geometry::EnclosingCircleTrace::initial]. *)
+  val set_initial : [> `EnclosingCircleTrace ] obj -> [> `Circle ] obj -> unit
+
+  (** Actual final tolerance-aware enclosing circle. *)
+  val result : [> `EnclosingCircleTrace ] obj -> circle
+
+  (** Sets the C++ field [datamunge::geometry::EnclosingCircleTrace::result]. *)
+  val set_result : [> `EnclosingCircleTrace ] obj -> [> `Circle ] obj -> unit
+
+  (** Actual tests and immediate rebuilds. *)
+  val events : [> `EnclosingCircleTrace ] obj -> enclosing_circle_event list
+
+  (** Sets the C++ field [datamunge::geometry::EnclosingCircleTrace::events]. *)
+  val set_events : [> `EnclosingCircleTrace ] obj -> [> `EnclosingCircleEvent ] obj list -> unit
+
+  (** Actual admitted capture units. *)
+  val captured_entries : [> `EnclosingCircleTrace ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::EnclosingCircleTrace::captured_entries]. *)
+  val set_captured_entries : [> `EnclosingCircleTrace ] obj -> int -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::geometry::EnclosingCircleTrace] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [EnclosingCircleTrace] (an upcast: no check is needed). *)
+  val upcast : [> `EnclosingCircleTrace ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `EnclosingCircleTrace ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `EnclosingCircleTrace ] obj -> bool
+end
+
+(** Tolerance-aware distances and containment diagnostics for a supplied circle. Residual is
+    hypot(point-center)-radius. A point passes when residual is at most1e-9*max(1,radius).
+    Counts describe tolerance, not exact support identities.
+
+    {b Example:}
+
+    {@cpp[
+    auto a=dm::geometry::enclosing_circle_check({{1,0},1},{{0,0},{2,0}});
+    std::print("{} {}\n",a.outside,a.near_boundary); // 0 2
+    ]}
+
+    C++ class [datamunge::geometry::EnclosingCircleCheck].
+
+    @see "enclosing_circle_check()" C++ [enclosing_circle_check()] *)
+module EnclosingCircleCheck : sig
+  (** A native [datamunge::geometry::EnclosingCircleCheck]: freed when collected, or by {!close}. *)
+  type t = enclosing_circle_check
+
+  (** A new [EnclosingCircleCheck] (C++ constructor).
+
+      C++: [datamunge::geometry::EnclosingCircleCheck::EnclosingCircleCheck()] *)
+  val create : unit -> t
+
+  (** Owned signed radial residuals, original input order. *)
+  val residuals : [> `EnclosingCircleCheck ] obj -> float array
+
+  (** Sets the C++ field [datamunge::geometry::EnclosingCircleCheck::residuals]. *)
+  val set_residuals : [> `EnclosingCircleCheck ] obj -> float array -> unit
+
+  (** Residuals greater than the same containment tolerance. *)
+  val outside : [> `EnclosingCircleCheck ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::EnclosingCircleCheck::outside]. *)
+  val set_outside : [> `EnclosingCircleCheck ] obj -> int -> unit
+
+  (** The C++ field [datamunge::geometry::EnclosingCircleCheck::near_boundary]. *)
+  val near_boundary : [> `EnclosingCircleCheck ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::EnclosingCircleCheck::near_boundary]. *)
+  val set_near_boundary : [> `EnclosingCircleCheck ] obj -> int -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::geometry::EnclosingCircleCheck] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [EnclosingCircleCheck] (an upcast: no check is needed). *)
+  val upcast : [> `EnclosingCircleCheck ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `EnclosingCircleCheck ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `EnclosingCircleCheck ] obj -> bool
+end
+
+(** Owned actual exact predicates and optional approximate unique point.
+
+    {b Example:}
+
+    {@cpp[
+    const dm::geometry::SegmentIntersectionRun value{};
+    std::print("{}\n",value.orientation_tests); // 0
+    ]}
+
+    C++ class [datamunge::geometry::SegmentIntersectionRun]. *)
+module SegmentIntersectionRun : sig
+  (** A native [datamunge::geometry::SegmentIntersectionRun]: freed when collected, or by {!close}. *)
+  type t = segment_intersection_run
+
+  (** A new [SegmentIntersectionRun] (C++ constructor).
+
+      C++: [datamunge::geometry::SegmentIntersectionRun::SegmentIntersectionRun()] *)
+  val create : unit -> t
+
+  (** The C++ field [datamunge::geometry::SegmentIntersectionRun::contact]. *)
+  val contact : [> `SegmentIntersectionRun ] obj -> SegmentContact.t
+
+  (** Sets the C++ field [datamunge::geometry::SegmentIntersectionRun::contact]. *)
+  val set_contact : [> `SegmentIntersectionRun ] obj -> SegmentContact.t -> unit
+
+  (** Actual exact signs for p-q-r, p-q-s, r-s-p, r-s-q. *)
+  val orientations : [> `SegmentIntersectionRun ] obj -> int list
+
+  (** Sets the C++ field [datamunge::geometry::SegmentIntersectionRun::orientations]. *)
+  val set_orientations : [> `SegmentIntersectionRun ] obj -> int list -> unit
+
+  (** Actual sign calls, exactly four. *)
+  val orientation_tests : [> `SegmentIntersectionRun ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::SegmentIntersectionRun::orientation_tests]. *)
+  val set_orientation_tests : [> `SegmentIntersectionRun ] obj -> int -> unit
+
+  (** Actual closed bounding-box checks for zero-orientation candidates. *)
+  val bounding_tests : [> `SegmentIntersectionRun ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::SegmentIntersectionRun::bounding_tests]. *)
+  val set_bounding_tests : [> `SegmentIntersectionRun ] obj -> int -> unit
+
+  (** Point or lexicographically lower overlap endpoint; zero sentinel for None/unconstructed
+      proper contact. *)
+  val first : [> `SegmentIntersectionRun ] obj -> point2_d
+
+  (** Sets the C++ field [datamunge::geometry::SegmentIntersectionRun::first]. *)
+  val set_first : [> `SegmentIntersectionRun ] obj -> [> `Point2D ] obj -> unit
+
+  (** Same unique point or lexicographically upper overlap endpoint. *)
+  val second : [> `SegmentIntersectionRun ] obj -> point2_d
+
+  (** Sets the C++ field [datamunge::geometry::SegmentIntersectionRun::second]. *)
+  val set_second : [> `SegmentIntersectionRun ] obj -> [> `Point2D ] obj -> unit
+
+  (** Actual point/overlap coordinates populated. *)
+  val point_constructed : [> `SegmentIntersectionRun ] obj -> bool
+
+  (** Sets the C++ field [datamunge::geometry::SegmentIntersectionRun::point_constructed]. *)
+  val set_point_constructed : [> `SegmentIntersectionRun ] obj -> bool -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::geometry::SegmentIntersectionRun] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [SegmentIntersectionRun] (an upcast: no check is needed). *)
+  val upcast : [> `SegmentIntersectionRun ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `SegmentIntersectionRun ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `SegmentIntersectionRun ] obj -> bool
+end
+
+(** Actual candidate-ear decision at one stage of the remaining ring.
+
+    {b Example:}
+
+    {@cpp[
+    std::print("{}\n",dm::geometry::triangulate_polygon_trace({{0,0},{2,0},{2,2},{0,2}}).candidates[0].clipped); // true
+    ]}
+
+    C++ class [datamunge::geometry::PolygonEarCandidate]. *)
+module PolygonEarCandidate : sig
+  (** A native [datamunge::geometry::PolygonEarCandidate]: freed when collected, or by {!close}. *)
+  type t = polygon_ear_candidate
+
+  (** A new [PolygonEarCandidate] (C++ constructor).
+
+      C++: [datamunge::geometry::PolygonEarCandidate::PolygonEarCandidate()] *)
+  val create : unit -> t
+
+  (** Remaining vertices before this candidate. *)
+  val ring_size : [> `PolygonEarCandidate ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::PolygonEarCandidate::ring_size]. *)
+  val set_ring_size : [> `PolygonEarCandidate ] obj -> int -> unit
+
+  (** Original previous/current/next vertex ids. *)
+  val triangle : [> `PolygonEarCandidate ] obj -> triangle
+
+  (** Sets the C++ field [datamunge::geometry::PolygonEarCandidate::triangle]. *)
+  val set_triangle : [> `PolygonEarCandidate ] obj -> [> `Triangle ] obj -> unit
+
+  (** Exact local orientation in normalized CCW ring. *)
+  val orientation : [> `PolygonEarCandidate ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::PolygonEarCandidate::orientation]. *)
+  val set_orientation : [> `PolygonEarCandidate ] obj -> int -> unit
+
+  (** Actual other-vertex containment queries before the first blocker. *)
+  val containment_tests : [> `PolygonEarCandidate ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::PolygonEarCandidate::containment_tests]. *)
+  val set_containment_tests : [> `PolygonEarCandidate ] obj -> int -> unit
+
+  (** True when another remaining vertex lies on or inside the candidate triangle. *)
+  val has_blocker : [> `PolygonEarCandidate ] obj -> bool
+
+  (** Sets the C++ field [datamunge::geometry::PolygonEarCandidate::has_blocker]. *)
+  val set_has_blocker : [> `PolygonEarCandidate ] obj -> bool -> unit
+
+  (** First actual blocking original id, meaningful only when has_blocker. *)
+  val blocker : [> `PolygonEarCandidate ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::PolygonEarCandidate::blocker]. *)
+  val set_blocker : [> `PolygonEarCandidate ] obj -> int -> unit
+
+  (** True when this actual candidate is removed and emitted. *)
+  val clipped : [> `PolygonEarCandidate ] obj -> bool
+
+  (** Sets the C++ field [datamunge::geometry::PolygonEarCandidate::clipped]. *)
+  val set_clipped : [> `PolygonEarCandidate ] obj -> bool -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::geometry::PolygonEarCandidate] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [PolygonEarCandidate] (an upcast: no check is needed). *)
+  val upcast : [> `PolygonEarCandidate ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `PolygonEarCandidate ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `PolygonEarCandidate ] obj -> bool
+end
+
+(** One actual emitted ear and its resulting remaining original ids.
+
+    {b Example:}
+
+    {@cpp[
+    std::print("{}\n",dm::geometry::triangulate_polygon_trace({{0,0},{2,0},{2,2},{0,2}}).clips[0].remaining.size()); // 3
+    ]}
+
+    C++ class [datamunge::geometry::PolygonEarClip]. *)
+module PolygonEarClip : sig
+  (** A native [datamunge::geometry::PolygonEarClip]: freed when collected, or by {!close}. *)
+  type t = polygon_ear_clip
+
+  (** A new [PolygonEarClip] (C++ constructor).
+
+      C++: [datamunge::geometry::PolygonEarClip::PolygonEarClip()] *)
+  val create : unit -> t
+
+  (** Actual emitted original-index triangle. *)
+  val triangle : [> `PolygonEarClip ] obj -> triangle
+
+  (** Sets the C++ field [datamunge::geometry::PolygonEarClip::triangle]. *)
+  val set_triangle : [> `PolygonEarClip ] obj -> [> `Triangle ] obj -> unit
+
+  (** Actual ring after erasing that ear's center vertex. *)
+  val remaining : [> `PolygonEarClip ] obj -> int list
+
+  (** Sets the C++ field [datamunge::geometry::PolygonEarClip::remaining]. *)
+  val set_remaining : [> `PolygonEarClip ] obj -> int list -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::geometry::PolygonEarClip] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [PolygonEarClip] (an upcast: no check is needed). *)
+  val upcast : [> `PolygonEarClip ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `PolygonEarClip ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `PolygonEarClip ] obj -> bool
+end
+
+(** Predicate-work and retained-history policies, independently disabled by zero.
+
+    {b Example:}
+
+    {@cpp[
+    const dm::geometry::PolygonTriangulationOptions o;std::print("{}\n",o.max_predicates); // 1000000
+    ]}
+
+    C++ class [datamunge::geometry::PolygonTriangulationOptions]. *)
+module PolygonTriangulationOptions : sig
+  (** A native [datamunge::geometry::PolygonTriangulationOptions]: freed when collected, or by {!close}. *)
+  type t = polygon_triangulation_options
+
+  (** A new [PolygonTriangulationOptions] (C++ constructor).
+
+      C++: [datamunge::geometry::PolygonTriangulationOptions::PolygonTriangulationOptions()] *)
+  val create : unit -> t
+
+  (** The C++ field [datamunge::geometry::PolygonTriangulationOptions::max_predicates]. *)
+  val max_predicates : [> `PolygonTriangulationOptions ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::PolygonTriangulationOptions::max_predicates]. *)
+  val set_max_predicates : [> `PolygonTriangulationOptions ] obj -> int -> unit
+
+  (** The C++ field [datamunge::geometry::PolygonTriangulationOptions::max_trace_entries]. *)
+  val max_trace_entries : [> `PolygonTriangulationOptions ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::PolygonTriangulationOptions::max_trace_entries]. *)
+  val set_max_trace_entries : [> `PolygonTriangulationOptions ] obj -> int -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::geometry::PolygonTriangulationOptions] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [PolygonTriangulationOptions] (an upcast: no check is needed). *)
+  val upcast : [> `PolygonTriangulationOptions ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `PolygonTriangulationOptions ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `PolygonTriangulationOptions ] obj -> bool
+end
+
+(** Owned triangulation and selected actual predicate/candidate counts.
+
+    {b Example:}
+
+    {@cpp[
+    std::print("{}\n",dm::geometry::triangulate_polygon_run({{0,0},{2,0},{2,2},{0,2}}).triangles.size()); // 2
+    ]}
+
+    C++ class [datamunge::geometry::PolygonTriangulationRun]. *)
+module PolygonTriangulationRun : sig
+  (** A native [datamunge::geometry::PolygonTriangulationRun]: freed when collected, or by {!close}. *)
+  type t = polygon_triangulation_run
+
+  (** A new [PolygonTriangulationRun] (C++ constructor).
+
+      C++: [datamunge::geometry::PolygonTriangulationRun::PolygonTriangulationRun()] *)
+  val create : unit -> t
+
+  (** Original vertex ids; n-2 nondegenerate triangles for valid n>=3. *)
+  val triangles : [> `PolygonTriangulationRun ] obj -> triangle list
+
+  (** Sets the C++ field [datamunge::geometry::PolygonTriangulationRun::triangles]. *)
+  val set_triangles : [> `PolygonTriangulationRun ] obj -> [> `Triangle ] obj list -> unit
+
+  (** True if an n>3 clockwise ring was actually reversed. *)
+  val reversed : [> `PolygonTriangulationRun ] obj -> bool
+
+  (** Sets the C++ field [datamunge::geometry::PolygonTriangulationRun::reversed]. *)
+  val set_reversed : [> `PolygonTriangulationRun ] obj -> bool -> unit
+
+  (** Actual exact orientation calls, including input validation. *)
+  val orientations : [> `PolygonTriangulationRun ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::PolygonTriangulationRun::orientations]. *)
+  val set_orientations : [> `PolygonTriangulationRun ] obj -> int -> unit
+
+  (** Actual candidate centers inspected during clipping. *)
+  val candidates : [> `PolygonTriangulationRun ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::PolygonTriangulationRun::candidates]. *)
+  val set_candidates : [> `PolygonTriangulationRun ] obj -> int -> unit
+
+  (** Actual other-point closed-triangle queries. *)
+  val containment_tests : [> `PolygonTriangulationRun ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::PolygonTriangulationRun::containment_tests]. *)
+  val set_containment_tests : [> `PolygonTriangulationRun ] obj -> int -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::geometry::PolygonTriangulationRun] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [PolygonTriangulationRun] (an upcast: no check is needed). *)
+  val upcast : [> `PolygonTriangulationRun ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `PolygonTriangulationRun ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `PolygonTriangulationRun ] obj -> bool
+end
+
+(** Owned actual ear decisions and post-erasure ring histories.
+
+    {b Example:}
+
+    {@cpp[
+    std::print("{}\n",dm::geometry::triangulate_polygon_trace({{0,0},{2,0},{2,2},{0,2}}).initial_ring.size()); // 4
+    ]}
+
+    C++ class [datamunge::geometry::PolygonTriangulationTrace]. *)
+module PolygonTriangulationTrace : sig
+  (** A native [datamunge::geometry::PolygonTriangulationTrace]: freed when collected, or by {!close}. *)
+  type t = polygon_triangulation_trace
+
+  (** A new [PolygonTriangulationTrace] (C++ constructor).
+
+      C++: [datamunge::geometry::PolygonTriangulationTrace::PolygonTriangulationTrace()] *)
+  val create : unit -> t
+
+  (** Output and counts from the producing run. *)
+  val run : [> `PolygonTriangulationTrace ] obj -> polygon_triangulation_run
+
+  (** Sets the C++ field [datamunge::geometry::PolygonTriangulationTrace::run]. *)
+  val set_run : [> `PolygonTriangulationTrace ] obj -> [> `PolygonTriangulationRun ] obj -> unit
+
+  (** Actual initial original-index ring after optional reversal. *)
+  val initial_ring : [> `PolygonTriangulationTrace ] obj -> int list
+
+  (** Sets the C++ field [datamunge::geometry::PolygonTriangulationTrace::initial_ring]. *)
+  val set_initial_ring : [> `PolygonTriangulationTrace ] obj -> int list -> unit
+
+  (** Actual tests, including rejected reflex/blocked vertices. *)
+  val candidates : [> `PolygonTriangulationTrace ] obj -> polygon_ear_candidate list
+
+  (** Sets the C++ field [datamunge::geometry::PolygonTriangulationTrace::candidates]. *)
+  val set_candidates : [> `PolygonTriangulationTrace ] obj -> [> `PolygonEarCandidate ] obj list -> unit
+
+  (** Actual emitted ears and post-erasure rings; final triangle is in run.triangles. *)
+  val clips : [> `PolygonTriangulationTrace ] obj -> polygon_ear_clip list
+
+  (** Sets the C++ field [datamunge::geometry::PolygonTriangulationTrace::clips]. *)
+  val set_clips : [> `PolygonTriangulationTrace ] obj -> [> `PolygonEarClip ] obj list -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::geometry::PolygonTriangulationTrace] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [PolygonTriangulationTrace] (an upcast: no check is needed). *)
+  val upcast : [> `PolygonTriangulationTrace ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `PolygonTriangulationTrace ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `PolygonTriangulationTrace ] obj -> bool
+end
+
+(** Owned actual farthest endpoints and finite Euclidean separation.
+
+    {b Example:}
+
+    {@cpp[
+    const dm::geometry::DiameterResult value{};
+    std::print("{}\n",value.distance); // 0
+    ]}
+
+    C++ class [datamunge::geometry::DiameterResult]. *)
 module DiameterResult : sig
   (** A native [datamunge::geometry::DiameterResult]: freed when collected, or by {!close}. *)
   type t = diameter_result
@@ -11608,19 +14247,19 @@ module DiameterResult : sig
       C++: [datamunge::geometry::DiameterResult::DiameterResult()] *)
   val create : unit -> t
 
-  (** The C++ field [datamunge::geometry::DiameterResult::a]. *)
+  (** First actual canonical hull endpoint. *)
   val a : [> `DiameterResult ] obj -> point2_d
 
   (** Sets the C++ field [datamunge::geometry::DiameterResult::a]. *)
   val set_a : [> `DiameterResult ] obj -> [> `Point2D ] obj -> unit
 
-  (** The C++ field [datamunge::geometry::DiameterResult::b]. *)
+  (** Second actual canonical hull endpoint. *)
   val b : [> `DiameterResult ] obj -> point2_d
 
   (** Sets the C++ field [datamunge::geometry::DiameterResult::b]. *)
   val set_b : [> `DiameterResult ] obj -> [> `Point2D ] obj -> unit
 
-  (** The C++ field [datamunge::geometry::DiameterResult::distance]. *)
+  (** Finite Euclidean separation in coordinate units. *)
   val distance : [> `DiameterResult ] obj -> float
 
   (** Sets the C++ field [datamunge::geometry::DiameterResult::distance]. *)
@@ -11640,53 +14279,199 @@ module DiameterResult : sig
   val is_closed : [> `DiameterResult ] obj -> bool
 end
 
-(** C++ class [datamunge::geometry::MinimumBoundingRectangle]. *)
-module MinimumBoundingRectangle : sig
-  (** A native [datamunge::geometry::MinimumBoundingRectangle]: freed when collected, or by {!close}. *)
-  type t = minimum_bounding_rectangle
+(** Complete input, actual-event and retained-event policies; zero disables a cap.
 
-  (** A new [MinimumBoundingRectangle] (C++ constructor).
+    {b Example:}
 
-      C++: [datamunge::geometry::MinimumBoundingRectangle::MinimumBoundingRectangle()] *)
+    {@cpp[
+    const dm::geometry::DiameterOptions value{};
+    std::print("{}\n",value.max_points); // 1000000
+    ]}
+
+    C++ class [datamunge::geometry::DiameterOptions]. *)
+module DiameterOptions : sig
+  (** A native [datamunge::geometry::DiameterOptions]: freed when collected, or by {!close}. *)
+  type t = diameter_options
+
+  (** A new [DiameterOptions] (C++ constructor).
+
+      C++: [datamunge::geometry::DiameterOptions::DiameterOptions()] *)
   val create : unit -> t
 
-  (** The four corners, in order (so consecutive corners are adjacent, matching this module's
-      polygon convention elsewhere). *)
-  val corners : [> `MinimumBoundingRectangle ] obj -> point2_d list
+  (** Complete original point count. *)
+  val max_points : [> `DiameterOptions ] obj -> int
 
-  (** Sets the C++ field [datamunge::geometry::MinimumBoundingRectangle::corners]. *)
-  val set_corners : [> `MinimumBoundingRectangle ] obj -> [> `Point2D ] obj list -> unit
+  (** Sets the C++ field [datamunge::geometry::DiameterOptions::max_points]. *)
+  val set_max_points : [> `DiameterOptions ] obj -> int -> unit
 
-  (** The C++ field [datamunge::geometry::MinimumBoundingRectangle::width]. *)
-  val width : [> `MinimumBoundingRectangle ] obj -> float
+  (** Actual area comparisons plus farthest-pair tests. *)
+  val max_events : [> `DiameterOptions ] obj -> int
 
-  (** Sets the C++ field [datamunge::geometry::MinimumBoundingRectangle::width]. *)
-  val set_width : [> `MinimumBoundingRectangle ] obj -> float -> unit
+  (** Sets the C++ field [datamunge::geometry::DiameterOptions::max_events]. *)
+  val set_max_events : [> `DiameterOptions ] obj -> int -> unit
 
-  (** The C++ field [datamunge::geometry::MinimumBoundingRectangle::height]. *)
-  val height : [> `MinimumBoundingRectangle ] obj -> float
+  (** Actual retained area/pair events. *)
+  val max_trace_entries : [> `DiameterOptions ] obj -> int
 
-  (** Sets the C++ field [datamunge::geometry::MinimumBoundingRectangle::height]. *)
-  val set_height : [> `MinimumBoundingRectangle ] obj -> float -> unit
+  (** Sets the C++ field [datamunge::geometry::DiameterOptions::max_trace_entries]. *)
+  val set_max_trace_entries : [> `DiameterOptions ] obj -> int -> unit
 
-  (** The C++ field [datamunge::geometry::MinimumBoundingRectangle::area]. *)
-  val area : [> `MinimumBoundingRectangle ] obj -> float
-
-  (** Sets the C++ field [datamunge::geometry::MinimumBoundingRectangle::area]. *)
-  val set_area : [> `MinimumBoundingRectangle ] obj -> float -> unit
-
-  (** [Some x] when the object is (in C++) a [datamunge::geometry::MinimumBoundingRectangle] or derives from it, [None] otherwise. *)
+  (** [Some x] when the object is (in C++) a [datamunge::geometry::DiameterOptions] or derives from it, [None] otherwise. *)
   val cast : 'a obj -> t option
 
-  (** The object as a [MinimumBoundingRectangle] (an upcast: no check is needed). *)
-  val upcast : [> `MinimumBoundingRectangle ] obj -> t
+  (** The object as a [DiameterOptions] (an upcast: no check is needed). *)
+  val upcast : [> `DiameterOptions ] obj -> t
 
   (** Frees the native object now (when OCaml owns it). Later calls on it raise
       [Error (`Binding, _)]; closing twice does nothing. *)
-  val close : [> `MinimumBoundingRectangle ] obj -> unit
+  val close : [> `DiameterOptions ] obj -> unit
 
   (** Whether {!close} was called on the object. *)
-  val is_closed : [> `MinimumBoundingRectangle ] obj -> bool
+  val is_closed : [> `DiameterOptions ] obj -> bool
+end
+
+(** One actual support-pointer decision or farthest-pair test.
+
+    {b Example:}
+
+    {@cpp[
+    const dm::geometry::CaliperEvent value{};
+    std::print("{}\n",value.area_sign); // 0
+    ]}
+
+    C++ class [datamunge::geometry::CaliperEvent]. *)
+module CaliperEvent : sig
+  (** A native [datamunge::geometry::CaliperEvent]: freed when collected, or by {!close}. *)
+  type t = caliper_event
+
+  (** A new [CaliperEvent] (C++ constructor).
+
+      C++: [datamunge::geometry::CaliperEvent::CaliperEvent()] *)
+  val create : unit -> t
+
+  (** Actual producing branch. *)
+  val kind : [> `CaliperEvent ] obj -> CaliperEventKind.t
+
+  (** Sets the C++ field [datamunge::geometry::CaliperEvent::kind]. *)
+  val set_kind : [> `CaliperEvent ] obj -> CaliperEventKind.t -> unit
+
+  (** Edge start for area tests, first candidate endpoint for pair tests. *)
+  val first : [> `CaliperEvent ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::CaliperEvent::first]. *)
+  val set_first : [> `CaliperEvent ] obj -> int -> unit
+
+  (** Current antipode or second actual candidate endpoint. *)
+  val second : [> `CaliperEvent ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::CaliperEvent::second]. *)
+  val set_second : [> `CaliperEvent ] obj -> int -> unit
+
+  (** Next proposed antipode; zero outside area tests. *)
+  val next : [> `CaliperEvent ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::CaliperEvent::next]. *)
+  val set_next : [> `CaliperEvent ] obj -> int -> unit
+
+  (** Exact sign of next minus current baseline area; zero for pair tests. *)
+  val area_sign : [> `CaliperEvent ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::CaliperEvent::area_sign]. *)
+  val set_area_sign : [> `CaliperEvent ] obj -> int -> unit
+
+  (** Actual tested pair distance; zero outside pair tests. *)
+  val distance : [> `CaliperEvent ] obj -> float
+
+  (** Sets the C++ field [datamunge::geometry::CaliperEvent::distance]. *)
+  val set_distance : [> `CaliperEvent ] obj -> float -> unit
+
+  (** Whether this actual candidate became the strictly larger best distance. *)
+  val improved : [> `CaliperEvent ] obj -> bool
+
+  (** Sets the C++ field [datamunge::geometry::CaliperEvent::improved]. *)
+  val set_improved : [> `CaliperEvent ] obj -> bool -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::geometry::CaliperEvent] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [CaliperEvent] (an upcast: no check is needed). *)
+  val upcast : [> `CaliperEvent ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `CaliperEvent ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `CaliperEvent ] obj -> bool
+end
+
+(** Owned actual hull/diameter and selected rotating-pointer work.
+
+    {b Example:}
+
+    {@cpp[
+    const dm::geometry::DiameterRun value{};
+    std::print("{}\n",value.pointer_advances); // 0
+    ]}
+
+    C++ class [datamunge::geometry::DiameterRun]. *)
+module DiameterRun : sig
+  (** A native [datamunge::geometry::DiameterRun]: freed when collected, or by {!close}. *)
+  type t = diameter_run
+
+  (** A new [DiameterRun] (C++ constructor).
+
+      C++: [datamunge::geometry::DiameterRun::DiameterRun()] *)
+  val create : unit -> t
+
+  (** Actual winning pair, first encountered wins equal represented distances. *)
+  val result : [> `DiameterRun ] obj -> diameter_result
+
+  (** Sets the C++ field [datamunge::geometry::DiameterRun::result]. *)
+  val set_result : [> `DiameterRun ] obj -> [> `DiameterResult ] obj -> unit
+
+  (** Owned canonical CCW hull used by this execution. *)
+  val hull : [> `DiameterRun ] obj -> point2_d list
+
+  (** Sets the C++ field [datamunge::geometry::DiameterRun::hull]. *)
+  val set_hull : [> `DiameterRun ] obj -> [> `Point2D ] obj list -> unit
+
+  (** Actual exact baseline-area comparisons. *)
+  val area_tests : [> `DiameterRun ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::DiameterRun::area_tests]. *)
+  val set_area_tests : [> `DiameterRun ] obj -> int -> unit
+
+  (** Actual widened Euclidean candidate tests. *)
+  val pair_tests : [> `DiameterRun ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::DiameterRun::pair_tests]. *)
+  val set_pair_tests : [> `DiameterRun ] obj -> int -> unit
+
+  (** Actual committed forward antipode changes. *)
+  val pointer_advances : [> `DiameterRun ] obj -> int
+
+  (** Sets the C++ field [datamunge::geometry::DiameterRun::pointer_advances]. *)
+  val set_pointer_advances : [> `DiameterRun ] obj -> int -> unit
+
+  (** Actual optional chronological support/pair events. *)
+  val events : [> `DiameterRun ] obj -> caliper_event list
+
+  (** Sets the C++ field [datamunge::geometry::DiameterRun::events]. *)
+  val set_events : [> `DiameterRun ] obj -> [> `CaliperEvent ] obj list -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::geometry::DiameterRun] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [DiameterRun] (an upcast: no check is needed). *)
+  val upcast : [> `DiameterRun ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `DiameterRun ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `DiameterRun ] obj -> bool
 end
 
 (** C++ class [datamunge::geometry::VoronoiDiagram]. *)
@@ -11928,18 +14713,24 @@ module LinalgMatrix : sig
   val is_closed : [> `LinalgMatrix ] obj -> bool
 end
 
-(** Right-hand side of a first-order ODE system dy/dt = f(t, y): R x R^n -> R^n.
-    Director-enabled only in the Python binding, matching datamunge::filter::VectorFunction (the
-    closest existing precedent -- a vector<double>-returning pure-virtual director): every other
-    SWIG backend either has no director support at all, or -- confirmed by a real compile
-    failure while wiring this class up in R -- cannot generate a working director wrapper for a
-    virtual method that returns std::vector<double>. Every other binding can only use
-    ODESolver::solve_builtin()'s fixed set of named systems, since a live user-supplied RHS
-    requires exactly that subclassing.
+(** Caller-defined derivative callback dy/dt=f(t,y), without retained solver-owned references.
+    The solver requires finite matching-dimensional returns and guards stages/call budgets
+    before invoking it. User callback exceptions/effects propagate and are not rolled back.
+    Thread safety belongs to the callback implementation. Configured SWIG director support is
+    backend-specific; named builtin systems remain available independently of subclassing
+    support. No all-binding claim.
+
+    {b Example:}
+
+    {v
+    struct F:dm::ode::RHS{std::vector<double>evaluate(double,const std::vector<double>&y)override{return {-y[0]};}};F f;std::print("{}\n",f.evaluate(0,{1})[0]); // -1
+     v}
 
     C++ class [datamunge::ode::RHS].
 
-    Abstract in C++: make instances with [extend], overriding its pure virtual methods. *)
+    Abstract in C++: make instances with [extend], overriding its pure virtual methods.
+
+    @see "ODESolver" C++ [ODESolver] *)
 module RHS : sig
   (** A native [datamunge::ode::RHS]: freed when collected, or by {!close}. *)
   type t = rhs
@@ -11959,17 +14750,31 @@ module RHS : sig
   (** The C++ implementations of the virtual methods, for overrides to call (a pure virtual
       method raises [Error (`Binding, _)]). *)
   module Base : sig
-    (** C++ [datamunge::ode::RHS::evaluate].
+    (** Evaluate a complete derivative vector at one actual time/state.
+
+        {b Example:}
+
+        {v
+        struct F:dm::ode::RHS{std::vector<double>evaluate(double,const std::vector<double>&y)override{return {-y[0]};}};F f;std::print("{}\n",f.evaluate(0,{2})[0]); // -2
+         v}
 
         C++:
         [std::vector<double> datamunge::ode::RHS::evaluate(double t, const std::vector<double> & y)]
 
-        @param t the C++ argument [t]
-        @param y the C++ argument [y] *)
+        @param t Actual finite stage time supplied by solver.
+        @param y Actual finite fixed-dimensional stage,borrowed only for this call.
+        @return Owned finite derivative vector with the same dimension as y.
+        @see "ODESolver::solve()" C++ [ODESolver::solve()] *)
     val evaluate : [> `RHS ] obj -> float -> float array -> float array
   end
 
-  (** C++ [datamunge::ode::RHS::evaluate].
+  (** Evaluate a complete derivative vector at one actual time/state.
+
+      {b Example:}
+
+      {v
+      struct F:dm::ode::RHS{std::vector<double>evaluate(double,const std::vector<double>&y)override{return {-y[0]};}};F f;std::print("{}\n",f.evaluate(0,{2})[0]); // -2
+       v}
 
       Virtual: on an OCaml subclass instance (made with [extend]) it runs the OCaml override;
       [Base.evaluate] runs the C++ implementation.
@@ -11977,8 +14782,10 @@ module RHS : sig
       C++:
       [std::vector<double> datamunge::ode::RHS::evaluate(double t, const std::vector<double> & y)]
 
-      @param t the C++ argument [t]
-      @param y the C++ argument [y] *)
+      @param t Actual finite stage time supplied by solver.
+      @param y Actual finite fixed-dimensional stage,borrowed only for this call.
+      @return Owned finite derivative vector with the same dimension as y.
+      @see "ODESolver::solve()" C++ [ODESolver::solve()] *)
   val evaluate : [> `RHS ] obj -> float -> float array -> float array
 
   (** [Some x] when the object is (in C++) a [datamunge::ode::RHS] or derives from it, [None] otherwise. *)
@@ -11995,7 +14802,17 @@ module RHS : sig
   val is_closed : [> `RHS ] obj -> bool
 end
 
-(** C++ class [datamunge::ode::ODEOptions]. *)
+(** Original-order numerical controls for all native forward methods.
+
+    {b Example:}
+
+    {@cpp[
+    dm::ode::ODEOptions o;std::print("{}\n",o.step_size); // 0.01
+    ]}
+
+    C++ class [datamunge::ode::ODEOptions].
+
+    @see "ODESolver" C++ [ODESolver] *)
 module ODEOptions : sig
   (** A native [datamunge::ode::ODEOptions]: freed when collected, or by {!close}. *)
   type t = ode_options
@@ -12005,26 +14822,25 @@ module ODEOptions : sig
       C++: [datamunge::ode::ODEOptions::ODEOptions()] *)
   val create : unit -> t
 
-  (** The C++ field [datamunge::ode::ODEOptions::method]. *)
+  (** Original selected known method. *)
   val method_ : [> `ODEOptions ] obj -> StepMethod.t
 
   (** Sets the C++ field [datamunge::ode::ODEOptions::method]. *)
   val set_method_ : [> `ODEOptions ] obj -> StepMethod.t -> unit
 
-  (** Order (2-4) for AdamsBashforth/AdamsMoulton; ignored by every other method. *)
+  (** Adams order clamped to2..4, ignored by one-step methods. *)
   val multistep_order : [> `ODEOptions ] obj -> int
 
   (** Sets the C++ field [datamunge::ode::ODEOptions::multistep_order]. *)
   val set_multistep_order : [> `ODEOptions ] obj -> int -> unit
 
-  (** Fixed step size for every method except RK45, where it is only the {i initial} step
-      (subsequent steps are chosen adaptively). *)
+  (** Finite positive fixed step or initial RK45 trial step. *)
   val step_size : [> `ODEOptions ] obj -> float
 
   (** Sets the C++ field [datamunge::ode::ODEOptions::step_size]. *)
   val set_step_size : [> `ODEOptions ] obj -> float -> unit
 
-  (** RK45-only: local error tolerances driving adaptive step-size control. *)
+  (** The C++ field [datamunge::ode::ODEOptions::abs_tol]. *)
   val abs_tol : [> `ODEOptions ] obj -> float
 
   (** Sets the C++ field [datamunge::ode::ODEOptions::abs_tol]. *)
@@ -12036,7 +14852,7 @@ module ODEOptions : sig
   (** Sets the C++ field [datamunge::ode::ODEOptions::rel_tol]. *)
   val set_rel_tol : [> `ODEOptions ] obj -> float -> unit
 
-  (** RK45-only: hard cap on step size; 0 means unbounded (capped only by t_end - t_start). *)
+  (** The C++ field [datamunge::ode::ODEOptions::max_step]. *)
   val max_step : [> `ODEOptions ] obj -> float
 
   (** Sets the C++ field [datamunge::ode::ODEOptions::max_step]. *)
@@ -12056,15 +14872,77 @@ module ODEOptions : sig
   val is_closed : [> `ODEOptions ] obj -> bool
 end
 
-(** One numerically integrated trajectory: t\[i\] paired with y\[i\] (the full state vector at
-    that time), in increasing-time order, always including both endpoints. [t] and [y] are
-    public fields for direct C++ use, but are not exposed to language bindings (a
-    container-typed struct {i field getter} -- even a plain vector<double>, not just a nested
-    vector<vector<double>> -- hits a swig-jse R-backend codegen bug that a same-shaped plain
-    {i method} return does not) -- time_at()/state_at()/size() are the cross-language-safe way
-    to read it.
+(** Optional actual work, retained solution and trace policies, all0values disable their quota.
 
-    C++ class [datamunge::ode::ODESolution]. *)
+    {b Example:}
+
+    {@cpp[
+    dm::ode::ODEExecutionLimits l;std::print("{}\n",l.max_attempts); // 1000000
+    ]}
+
+    C++ class [datamunge::ode::ODEExecutionLimits].
+
+    @see "ODESolver" C++ [ODESolver] *)
+module ODEExecutionLimits : sig
+  (** A native [datamunge::ode::ODEExecutionLimits]: freed when collected, or by {!close}. *)
+  type t = ode_execution_limits
+
+  (** A new [ODEExecutionLimits] (C++ constructor).
+
+      C++: [datamunge::ode::ODEExecutionLimits::ODEExecutionLimits()] *)
+  val create : unit -> t
+
+  (** The C++ field [datamunge::ode::ODEExecutionLimits::max_attempts]. *)
+  val max_attempts : [> `ODEExecutionLimits ] obj -> int
+
+  (** Sets the C++ field [datamunge::ode::ODEExecutionLimits::max_attempts]. *)
+  val set_max_attempts : [> `ODEExecutionLimits ] obj -> int -> unit
+
+  (** The C++ field [datamunge::ode::ODEExecutionLimits::max_evaluations]. *)
+  val max_evaluations : [> `ODEExecutionLimits ] obj -> int
+
+  (** Sets the C++ field [datamunge::ode::ODEExecutionLimits::max_evaluations]. *)
+  val set_max_evaluations : [> `ODEExecutionLimits ] obj -> int -> unit
+
+  (** The C++ field [datamunge::ode::ODEExecutionLimits::max_solution_entries]. *)
+  val max_solution_entries : [> `ODEExecutionLimits ] obj -> int
+
+  (** Sets the C++ field [datamunge::ode::ODEExecutionLimits::max_solution_entries]. *)
+  val set_max_solution_entries : [> `ODEExecutionLimits ] obj -> int -> unit
+
+  (** The C++ field [datamunge::ode::ODEExecutionLimits::max_trace_entries]. *)
+  val max_trace_entries : [> `ODEExecutionLimits ] obj -> int
+
+  (** Sets the C++ field [datamunge::ode::ODEExecutionLimits::max_trace_entries]. *)
+  val set_max_trace_entries : [> `ODEExecutionLimits ] obj -> int -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::ode::ODEExecutionLimits] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [ODEExecutionLimits] (an upcast: no check is needed). *)
+  val upcast : [> `ODEExecutionLimits ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `ODEExecutionLimits ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `ODEExecutionLimits ] obj -> bool
+end
+
+(** Owned actual forward trajectory including initial and exact requested final time. Public
+    vectors are mutable by C++ callers; accessors retain the original cross-language-friendly
+    shape without promising every binding installation.
+
+    {b Example:}
+
+    {@cpp[
+    dm::ode::ODESolution s;std::print("{}\n",s.size()); // 0
+    ]}
+
+    C++ class [datamunge::ode::ODESolution].
+
+    @see "ODESolver" C++ [ODESolver] *)
 module ODESolution : sig
   (** A native [datamunge::ode::ODESolution]: freed when collected, or by {!close}. *)
   type t = ode_solution
@@ -12074,27 +14952,55 @@ module ODESolution : sig
       C++: [datamunge::ode::ODESolution::ODESolution()] *)
   val create : unit -> t
 
-  (** C++ [datamunge::ode::ODESolution::size].
+  (** Read actual retained time/state sample count.
 
-      C++: [std::size_t datamunge::ode::ODESolution::size() const] *)
+      {b Example:}
+
+      {@cpp[
+      dm::ode::ODESolution s;std::print("{}\n",s.size()); // 0
+      ]}
+
+      C++: [std::size_t datamunge::ode::ODESolution::size() const]
+
+      @return t.size(), without mutation.
+      @see "time_at()" C++ [time_at()]
+      @see "state_at()" C++ [state_at()] *)
   val size : [> `ODESolution ] obj -> int
 
-  (** C++ [datamunge::ode::ODESolution::time_at].
+  (** Copy one actual retained sample time, checking its index.
+
+      {b Example:}
+
+      {@cpp[
+      dm::ode::ODESolution s;s.t={0};std::print("{}\n",s.time_at(0)); // 0
+      ]}
 
       C++: [double datamunge::ode::ODESolution::time_at(std::size_t index) const]
 
-      @param index the C++ argument [index] *)
+      @param index Original retained sample position.
+      @return Actual time value, without mutation.
+      @raise Error [(`Out_of_range, _)] If index is outside t. (C++ [std::out_of_range])
+      @see "state_at()" C++ [state_at()] *)
   val time_at : [> `ODESolution ] obj -> int -> float
 
-  (** The full state vector at t\[index\].
+  (** Borrow one actual retained full state, checking its index.
+
+      {b Example:}
+
+      {@cpp[
+      dm::ode::ODESolution s;s.y={{1}};std::print("{}\n",s.state_at(0)); // [1]
+      ]}
 
       C++:
       [const std::vector<double> & datamunge::ode::ODESolution::state_at(std::size_t index) const]
 
-      @param index the C++ argument [index] *)
+      @param index Original retained sample position.
+      @return Read-only state reference, valid until this solution is mutated/destroyed.
+      @raise Error [(`Out_of_range, _)] If index is outside y. (C++ [std::out_of_range])
+      @see "time_at()" C++ [time_at()] *)
   val state_at : [> `ODESolution ] obj -> int -> float array
 
-  (** The C++ field [datamunge::ode::ODESolution::steps_taken]. *)
+  (** Actual accepted complete updates, excluding rejected RK45 trials. *)
   val steps_taken : [> `ODESolution ] obj -> int
 
   (** Sets the C++ field [datamunge::ode::ODESolution::steps_taken]. *)
@@ -12120,64 +15026,613 @@ module ODESolution : sig
   val is_closed : [> `ODESolution ] obj -> bool
 end
 
-(** Numerically integrates dy/dt = f(t, y) forward from t_start to t_end (t_end must be greater
-    than t_start; this project's "basic" ODE support does not handle backward integration) given
-    an initial state y0, via one of: explicit Euler, the explicit midpoint rule (RK2), classical
-    Runge-Kutta (RK4), adaptive Dormand-Prince Runge-Kutta 4(5) (RK45), explicit Adams-Bashforth
-    (order 2-4), or Adams-Bashforth-Moulton predictor-corrector (order 2-4 -- the "implicit"
-    linear multistep option; this project uses a PECE predictor-corrector rather than a full
-    Newton-iteration implicit solve, avoiding the need for a Jacobian). Every multistep method
-    self-starts using classical RK4 for its first few steps.
+(** Actual finite RHS input state/time and returned derivative, copied from the executing
+    callback.
 
-    C++ class [datamunge::ode::ODESolver]. *)
+    {b Example:}
+
+    {@cpp[
+    dm::ode::ODEEvaluation e;std::print("{}\n",e.time); // 0
+    ]}
+
+    C++ class [datamunge::ode::ODEEvaluation].
+
+    @see "ODESolver" C++ [ODESolver] *)
+module ODEEvaluation : sig
+  (** A native [datamunge::ode::ODEEvaluation]: freed when collected, or by {!close}. *)
+  type t = ode_evaluation
+
+  (** A new [ODEEvaluation] (C++ constructor).
+
+      C++: [datamunge::ode::ODEEvaluation::ODEEvaluation()] *)
+  val create : unit -> t
+
+  (** Actual finite callback evaluation time. *)
+  val time : [> `ODEEvaluation ] obj -> float
+
+  (** Sets the C++ field [datamunge::ode::ODEEvaluation::time]. *)
+  val set_time : [> `ODEEvaluation ] obj -> float -> unit
+
+  (** Owned actual finite input state. *)
+  val state : [> `ODEEvaluation ] obj -> float array
+
+  (** Sets the C++ field [datamunge::ode::ODEEvaluation::state]. *)
+  val set_state : [> `ODEEvaluation ] obj -> float array -> unit
+
+  (** Owned actual returned finite matching-dimensional derivative. *)
+  val derivative : [> `ODEEvaluation ] obj -> float array
+
+  (** Sets the C++ field [datamunge::ode::ODEEvaluation::derivative]. *)
+  val set_derivative : [> `ODEEvaluation ] obj -> float array -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::ode::ODEEvaluation] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [ODEEvaluation] (an upcast: no check is needed). *)
+  val upcast : [> `ODEEvaluation ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `ODEEvaluation ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `ODEEvaluation ] obj -> bool
+end
+
+(** Actual step proposal, acceptance and callback range, not a replay.
+
+    {b Example:}
+
+    {@cpp[
+    dm::ode::ODEAttempt a;std::print("{}\n",a.accepted); // false
+    ]}
+
+    C++ class [datamunge::ode::ODEAttempt].
+
+    @see "ODESolver" C++ [ODESolver] *)
+module ODEAttempt : sig
+  (** A native [datamunge::ode::ODEAttempt]: freed when collected, or by {!close}. *)
+  type t = ode_attempt
+
+  (** A new [ODEAttempt] (C++ constructor).
+
+      C++: [datamunge::ode::ODEAttempt::ODEAttempt()] *)
+  val create : unit -> t
+
+  (** Actual kernel used for this trial. *)
+  val kind : [> `ODEAttempt ] obj -> ODEAttemptKind.t
+
+  (** Sets the C++ field [datamunge::ode::ODEAttempt::kind]. *)
+  val set_kind : [> `ODEAttempt ] obj -> ODEAttemptKind.t -> unit
+
+  (** Actual accepted time before the attempt. *)
+  val time_before : [> `ODEAttempt ] obj -> float
+
+  (** Sets the C++ field [datamunge::ode::ODEAttempt::time_before]. *)
+  val set_time_before : [> `ODEAttempt ] obj -> float -> unit
+
+  (** Actual finite positive selected step. *)
+  val step : [> `ODEAttempt ] obj -> float
+
+  (** Sets the C++ field [datamunge::ode::ODEAttempt::step]. *)
+  val set_step : [> `ODEAttempt ] obj -> float -> unit
+
+  (** Owned actual unchanged old state. *)
+  val before : [> `ODEAttempt ] obj -> float array
+
+  (** Sets the C++ field [datamunge::ode::ODEAttempt::before]. *)
+  val set_before : [> `ODEAttempt ] obj -> float array -> unit
+
+  (** Owned actual finite proposed new state, including rejected RK45 proposals. *)
+  val proposed : [> `ODEAttempt ] obj -> float array
+
+  (** Sets the C++ field [datamunge::ode::ODEAttempt::proposed]. *)
+  val set_proposed : [> `ODEAttempt ] obj -> float array -> unit
+
+  (** Actual committed time when accepted, old time when rejected. *)
+  val time_after : [> `ODEAttempt ] obj -> float
+
+  (** Sets the C++ field [datamunge::ode::ODEAttempt::time_after]. *)
+  val set_time_after : [> `ODEAttempt ] obj -> float -> unit
+
+  (** The C++ field [datamunge::ode::ODEAttempt::error_norm]. *)
+  val error_norm : [> `ODEAttempt ] obj -> float
+
+  (** Sets the C++ field [datamunge::ode::ODEAttempt::error_norm]. *)
+  val set_error_norm : [> `ODEAttempt ] obj -> float -> unit
+
+  (** Actual widened error normalization fallback. *)
+  val error_widened : [> `ODEAttempt ] obj -> bool
+
+  (** Sets the C++ field [datamunge::ode::ODEAttempt::error_widened]. *)
+  val set_error_widened : [> `ODEAttempt ] obj -> bool -> unit
+
+  (** The C++ field [datamunge::ode::ODEAttempt::accepted]. *)
+  val accepted : [> `ODEAttempt ] obj -> bool
+
+  (** Sets the C++ field [datamunge::ode::ODEAttempt::accepted]. *)
+  val set_accepted : [> `ODEAttempt ] obj -> bool -> unit
+
+  (** Inclusive actual callback index before the attempt. *)
+  val evaluation_begin : [> `ODEAttempt ] obj -> int
+
+  (** Sets the C++ field [datamunge::ode::ODEAttempt::evaluation_begin]. *)
+  val set_evaluation_begin : [> `ODEAttempt ] obj -> int -> unit
+
+  (** The C++ field [datamunge::ode::ODEAttempt::evaluation_end]. *)
+  val evaluation_end : [> `ODEAttempt ] obj -> int
+
+  (** Sets the C++ field [datamunge::ode::ODEAttempt::evaluation_end]. *)
+  val set_evaluation_end : [> `ODEAttempt ] obj -> int -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::ode::ODEAttempt] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [ODEAttempt] (an upcast: no check is needed). *)
+  val upcast : [> `ODEAttempt ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `ODEAttempt ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `ODEAttempt ] obj -> bool
+end
+
+(** Owned original controls/state and actual callback/attempt/accepted-solution histories.
+
+    {b Example:}
+
+    {@cpp[
+    dm::ode::ODETrace t;std::print("{}\n",t.evaluations.size()); // 0
+    ]}
+
+    C++ class [datamunge::ode::ODETrace].
+
+    @see "ODESolver" C++ [ODESolver] *)
+module ODETrace : sig
+  (** A native [datamunge::ode::ODETrace]: freed when collected, or by {!close}. *)
+  type t = ode_trace
+
+  (** A new [ODETrace] (C++ constructor).
+
+      C++: [datamunge::ode::ODETrace::ODETrace()] *)
+  val create : unit -> t
+
+  (** Original numerical controls. *)
+  val options : [> `ODETrace ] obj -> ode_options
+
+  (** Sets the C++ field [datamunge::ode::ODETrace::options]. *)
+  val set_options : [> `ODETrace ] obj -> [> `ODEOptions ] obj -> unit
+
+  (** Original selected policies, excluded from logical scalar quota. *)
+  val limits : [> `ODETrace ] obj -> ode_execution_limits
+
+  (** Sets the C++ field [datamunge::ode::ODETrace::limits]. *)
+  val set_limits : [> `ODETrace ] obj -> [> `ODEExecutionLimits ] obj -> unit
+
+  (** Owned original finite initial state. *)
+  val initial_state : [> `ODETrace ] obj -> float array
+
+  (** Sets the C++ field [datamunge::ode::ODETrace::initial_state]. *)
+  val set_initial_state : [> `ODETrace ] obj -> float array -> unit
+
+  (** Original finite start time. *)
+  val start : [> `ODETrace ] obj -> float
+
+  (** Sets the C++ field [datamunge::ode::ODETrace::start]. *)
+  val set_start : [> `ODETrace ] obj -> float -> unit
+
+  (** Original finite strictly later end time. *)
+  val end_ : [> `ODETrace ] obj -> float
+
+  (** Sets the C++ field [datamunge::ode::ODETrace::end]. *)
+  val set_end_ : [> `ODETrace ] obj -> float -> unit
+
+  (** Actual complete accepted trajectory. *)
+  val solution : [> `ODETrace ] obj -> ode_solution
+
+  (** Sets the C++ field [datamunge::ode::ODETrace::solution]. *)
+  val set_solution : [> `ODETrace ] obj -> [> `ODESolution ] obj -> unit
+
+  (** Every actual successful finite callback, including rejected trials/history initialization. *)
+  val evaluations : [> `ODETrace ] obj -> ode_evaluation list
+
+  (** Sets the C++ field [datamunge::ode::ODETrace::evaluations]. *)
+  val set_evaluations : [> `ODETrace ] obj -> [> `ODEEvaluation ] obj list -> unit
+
+  (** Every actual fixed/startup/Adams/adaptive proposal and decision. *)
+  val attempts : [> `ODETrace ] obj -> ode_attempt list
+
+  (** Sets the C++ field [datamunge::ode::ODETrace::attempts]. *)
+  val set_attempts : [> `ODETrace ] obj -> [> `ODEAttempt ] obj list -> unit
+
+  (** The C++ field [datamunge::ode::ODETrace::captured_entries]. *)
+  val captured_entries : [> `ODETrace ] obj -> int
+
+  (** Sets the C++ field [datamunge::ode::ODETrace::captured_entries]. *)
+  val set_captured_entries : [> `ODETrace ] obj -> int -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::ode::ODETrace] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [ODETrace] (an upcast: no check is needed). *)
+  val upcast : [> `ODETrace ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `ODETrace ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `ODETrace ] obj -> bool
+end
+
+(** Owned-options forward solver with canonical one-step/adaptive/PECE paths. Different solver
+    objects own their options; concurrency also depends on the caller's RHS thread safety.
+    Methods use local work buffers and no global state.
+
+    {b Example:}
+
+    {@cpp[
+    dm::ode::ODESolver s;auto r=s.solve_builtin("exponential_decay",{1.},{1.},0.,.01);std::print("{}\n",r.t.back()); // 0.01
+    ]}
+
+    {b References:}
+
+    {ul
+    {- NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.}
+    {- J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.}}
+
+    C++ class [datamunge::ode::ODESolver].
+
+    @see "RHS" C++ [RHS]
+    @see "ODETrace" C++ [ODETrace] *)
 module ODESolver : sig
   (** A native [datamunge::ode::ODESolver]: freed when collected, or by {!close}. *)
   type t = ode_solver
 
-  (** A new [ODESolver] (C++ constructor).
+  (** Own and validate the complete original numerical options.
+
+      {b Example:}
+
+      {@cpp[
+      dm::ode::ODESolver s;std::print("{}\n",s.options().step_size); // 0.01
+      ]}
+
+      {b References:}
+
+      {ul
+      {- NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.}
+      {- J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.}}
 
       C++: [datamunge::ode::ODESolver::ODESolver(ODEOptions options = {})]
 
-      @param options the C++ argument [options] (optional; C++ default [{}]) *)
+      @param options Known method and finite admissible controls, defaults RK4/h.01. (optional;
+        C++ default [{}])
+      @raise Invalid_argument If any complete method/numerical control fails. (C++
+        [std::invalid_argument])
+      @see "options()" C++ [options()] *)
   val create : ?options:[> `ODEOptions ] obj -> unit -> t
 
-  (** C++ [datamunge::ode::ODESolver::solve].
+  (** Integrate one complete checked forward initial-value problem. Complete finite nonempty y0
+      and finite forward span t_end>t_start with representable difference are checked before
+      callbacks. Known method, finite positive step/abs_tol, finite rel_tol>=0 and max_step>=0 are
+      validated, including inactive numeric controls. Each callback receives a finite
+      fixed-dimensional stage and must return finite matching dimension; exceptions propagate.
+      Steps must advance representable time; tiny/nonadvancing steps throw rather than loop. No
+      absolute1e-14 endpoint skip; successful output reaches t_end. Adams uses original RK4
+      startup and clamped order2..4; a shortened final step uses RK4 instead of applying
+      constant-grid coefficients to unequal spacing. RK45 does not reuse FSAL and accepts only
+      scaled error<=1, not a tiny-step bypass. Local error control is not a certified global
+      error, stability or energy bound. State/control/input references are not retained. Callback
+      effects before a later error/quota failure persist; no partial solution/trace is returned.
+      Default work policies:1000000 attempts,7000000 RHS calls,1000000 retained solution scalar
+      entries; limits overloads allow0 to disable each policy.
+
+      {b Example:}
+
+      {v
+      struct F:dm::ode::RHS{std::vector<double>evaluate(double,const std::vector<double>&y)override{return {-y[0]};}};F f;dm::ode::ODESolver s({dm::ode::StepMethod::Euler,4,.25});std::print("{}\n",s.solve(f,{1.},0.,.25).y.back()[0]); // 0.75
+       v}
+
+      {b References:}
+
+      {ul
+      {- NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.}
+      {- J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.}}
 
       C++:
       [ODESolution datamunge::ode::ODESolver::solve(RHS & rhs, const std::vector<double> & y0, double t_start, double t_end) const]
 
-      @param rhs the C++ argument [rhs]
-      @param y0 the C++ argument [y0]
-      @param t_start the C++ argument [t_start]
-      @param t_end the C++ argument [t_end] *)
+      @param rhs Live derivative callback, finite matching-dimensional outputs required.
+      @param y0 Original finite nonempty fixed-dimensional state.
+      @param t_start Original finite initial time.
+      @param t_end Original finite strictly later terminal time.
+      @return Owned actual ODESolution, including both requested endpoint times on success.
+      @raise Invalid_argument If complete controls/state/builtin or callback dimension fails. (C++
+        [std::invalid_argument])
+      @raise Error [(`Length_error, _)] If complete/actual count geometry or selected policies
+        fail. (C++ [std::length_error])
+      @raise Error [(`Arithmetic, _)] If a stage/derivative/proposal or advancing time is not
+        representable. (C++ [std::overflow_error])
+      @raise Out_of_memory If owned storage allocation fails. (C++ [std::bad_alloc])
+      @see "ODEAttempt" C++ [ODEAttempt]
+      @see "ODEEvaluation" C++ [ODEEvaluation] *)
   val solve : [> `ODESolver ] obj -> [> `RHS ] obj -> float array -> float -> float -> ode_solution
 
-  (** Same as solve(), but the RHS is one of a fixed set of named systems instead of a live
-      user-supplied one -- the only way every language binding (not just the ones with SWIG
-      director support) can use this solver. [params] is interpreted positionally per system
-      (missing entries fall back to the defaults below): - "exponential_decay": dy/dt = -k y.
-      params = \{k=1\}, y0 size 1. - "logistic_growth": dy/dt = r y (1 - y/K). params =
-      \{r=1, K=1\}, y0 size 1. - "harmonic_oscillator": (x,v), dx/dt=v, dv/dt=-omega^2 x. params =
-      \{omega=1\}, y0 size 2. - "van_der_pol": (x,v), dx/dt=v, dv/dt=mu(1-x^2)v-x. params =
-      \{mu=1\}, y0 size 2. - "lorenz": (x,y,z), the classic chaotic system. params =
-      \{sigma=10, rho=28, beta=8/3\}, y0 size 3. Throws std::invalid_argument for an unknown
-      system name.
+  (** Integrate one complete checked forward initial-value problem. Complete finite nonempty y0
+      and finite forward span t_end>t_start with representable difference are checked before
+      callbacks. Known method, finite positive step/abs_tol, finite rel_tol>=0 and max_step>=0 are
+      validated, including inactive numeric controls. Each callback receives a finite
+      fixed-dimensional stage and must return finite matching dimension; exceptions propagate.
+      Steps must advance representable time; tiny/nonadvancing steps throw rather than loop. No
+      absolute1e-14 endpoint skip; successful output reaches t_end. Adams uses original RK4
+      startup and clamped order2..4; a shortened final step uses RK4 instead of applying
+      constant-grid coefficients to unequal spacing. RK45 does not reuse FSAL and accepts only
+      scaled error<=1, not a tiny-step bypass. Local error control is not a certified global
+      error, stability or energy bound. State/control/input references are not retained. Callback
+      effects before a later error/quota failure persist; no partial solution/trace is returned.
+      Default work policies:1000000 attempts,7000000 RHS calls,1000000 retained solution scalar
+      entries; limits overloads allow0 to disable each policy.
+
+      {b Example:}
+
+      {v
+      struct F:dm::ode::RHS{std::vector<double>evaluate(double,const std::vector<double>&y)override{return {-y[0]};}};F f;dm::ode::ODESolver s;std::print("{}\n",s.solve_with_limits(f,{1.},0.,.01,{}).t.back()); // 0.01
+       v}
+
+      {b References:}
+
+      {ul
+      {- NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.}
+      {- J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.}}
+
+      C++:
+      [ODESolution datamunge::ode::ODESolver::solve_with_limits(RHS & rhs, const std::vector<double> & y0, double t_start, double t_end, ODEExecutionLimits limits = {}) const]
+
+      @param rhs Live derivative callback, finite matching-dimensional outputs required.
+      @param y0 Original finite nonempty fixed-dimensional state.
+      @param t_start Original finite initial time.
+      @param t_end Original finite strictly later terminal time.
+      @param limits Actual work/output/history policies, defaults documented above;0 disables
+        each. (optional; C++ default [{}])
+      @return Owned actual ODESolution, including both requested endpoint times on success.
+      @raise Invalid_argument If complete controls/state/builtin or callback dimension fails. (C++
+        [std::invalid_argument])
+      @raise Error [(`Length_error, _)] If complete/actual count geometry or selected policies
+        fail. (C++ [std::length_error])
+      @raise Error [(`Arithmetic, _)] If a stage/derivative/proposal or advancing time is not
+        representable. (C++ [std::overflow_error])
+      @raise Out_of_memory If owned storage allocation fails. (C++ [std::bad_alloc])
+      @see "ODEAttempt" C++ [ODEAttempt]
+      @see "ODEEvaluation" C++ [ODEEvaluation] *)
+  val solve_with_limits : ?limits:[> `ODEExecutionLimits ] obj -> [> `ODESolver ] obj -> [> `RHS ] obj -> float array -> float -> float -> ode_solution
+
+  (** Capture actual canonical forward ODE callback and step histories. Complete finite nonempty
+      y0 and finite forward span t_end>t_start with representable difference are checked before
+      callbacks. Known method, finite positive step/abs_tol, finite rel_tol>=0 and max_step>=0 are
+      validated, including inactive numeric controls. Each callback receives a finite
+      fixed-dimensional stage and must return finite matching dimension; exceptions propagate.
+      Steps must advance representable time; tiny/nonadvancing steps throw rather than loop. No
+      absolute1e-14 endpoint skip; successful output reaches t_end. Adams uses original RK4
+      startup and clamped order2..4; a shortened final step uses RK4 instead of applying
+      constant-grid coefficients to unequal spacing. RK45 does not reuse FSAL and accepts only
+      scaled error<=1, not a tiny-step bypass. Local error control is not a certified global
+      error, stability or energy bound. State/control/input references are not retained. Callback
+      effects before a later error/quota failure persist; no partial solution/trace is returned.
+      Default work policies:1000000 attempts,7000000 RHS calls,1000000 retained solution scalar
+      entries; limits overloads allow0 to disable each policy. Trace units
+      root8+D(options6,times2,initialD), each accepted solution sample1+D, each callback2+2D, each
+      actual attempt1+2D. Default1000000, 0 disables; admission precedes each retained
+      copy/append. This is not RAM.
+
+      {b Example:}
+
+      {v
+      struct F:dm::ode::RHS{std::vector<double>evaluate(double,const std::vector<double>&y)override{return {-y[0]};}};F f;dm::ode::ODESolver s;std::print("{}\n",s.trace(f,{1.},0.,.01).evaluations.size()); // 4
+       v}
+
+      {b References:}
+
+      {ul
+      {- NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.}
+      {- J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.}}
+
+      C++:
+      [ODETrace datamunge::ode::ODESolver::trace(RHS & rhs, const std::vector<double> & y0, double t_start, double t_end, ODEExecutionLimits limits = {}) const]
+
+      @param rhs Live derivative callback, finite matching-dimensional outputs required.
+      @param y0 Original finite nonempty fixed-dimensional state.
+      @param t_start Original finite initial time.
+      @param t_end Original finite strictly later terminal time.
+      @param limits Actual work/output/history policies, defaults documented above;0 disables
+        each. (optional; C++ default [{}])
+      @return Owned actual ODETrace, including both requested endpoint times on success.
+      @raise Invalid_argument If complete controls/state/builtin or callback dimension fails. (C++
+        [std::invalid_argument])
+      @raise Error [(`Length_error, _)] If complete/actual count geometry or selected policies
+        fail. (C++ [std::length_error])
+      @raise Error [(`Arithmetic, _)] If a stage/derivative/proposal or advancing time is not
+        representable. (C++ [std::overflow_error])
+      @raise Out_of_memory If owned storage allocation fails. (C++ [std::bad_alloc])
+      @see "ODEAttempt" C++ [ODEAttempt]
+      @see "ODEEvaluation" C++ [ODEEvaluation] *)
+  val trace : ?limits:[> `ODEExecutionLimits ] obj -> [> `ODESolver ] obj -> [> `RHS ] obj -> float array -> float -> float -> ode_trace
+
+  (** Integrate one complete checked forward initial-value problem. Complete finite nonempty y0
+      and finite forward span t_end>t_start with representable difference are checked before
+      callbacks. Known method, finite positive step/abs_tol, finite rel_tol>=0 and max_step>=0 are
+      validated, including inactive numeric controls. Each callback receives a finite
+      fixed-dimensional stage and must return finite matching dimension; exceptions propagate.
+      Steps must advance representable time; tiny/nonadvancing steps throw rather than loop. No
+      absolute1e-14 endpoint skip; successful output reaches t_end. Adams uses original RK4
+      startup and clamped order2..4; a shortened final step uses RK4 instead of applying
+      constant-grid coefficients to unequal spacing. RK45 does not reuse FSAL and accepts only
+      scaled error<=1, not a tiny-step bypass. Local error control is not a certified global
+      error, stability or energy bound. State/control/input references are not retained. Callback
+      effects before a later error/quota failure persist; no partial solution/trace is returned.
+      Builtins:exponential_decay(k=1,dim1),logistic_growth(r=1,K=1,dim1),
+      harmonic_oscillator(omega=1,dim2),van_der_pol(mu=1,dim2),
+      lorenz(sigma=10,rho=28,beta=8/3,dim3).Missing parameters use defaults; finite extras
+      ignored. All supplied parameters finite, logistic K>0, finite omega squared required. Exact
+      state dimension is checked before integration. Default work policies:1000000
+      attempts,7000000 RHS calls,1000000 retained solution scalar entries; limits overloads allow0
+      to disable each policy.
+
+      {b Example:}
+
+      {@cpp[
+      dm::ode::ODESolver s;std::print("{}\n",s.solve_builtin("exponential_decay",{1.},{1.},0.,.01).function_evaluations); // 4
+      ]}
+
+      {b References:}
+
+      {ul
+      {- NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.}
+      {- J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.}}
 
       C++:
       [ODESolution datamunge::ode::ODESolver::solve_builtin(const std::string & system, const std::vector<double> & params, const std::vector<double> & y0, double t_start, double t_end) const]
 
-      @param system the C++ argument [system]
-      @param params the C++ argument [params]
-      @param y0 the C++ argument [y0]
-      @param t_start the C++ argument [t_start]
-      @param t_end the C++ argument [t_end] *)
+      @param system Existing builtin identifier, exact spellings above.
+      @param params Complete finite positional parameters, missing entries defaulted.
+      @param y0 Original finite nonempty fixed-dimensional state.
+      @param t_start Original finite initial time.
+      @param t_end Original finite strictly later terminal time.
+      @return Owned actual ODESolution, including both requested endpoint times on success.
+      @raise Invalid_argument If complete controls/state/builtin or callback dimension fails. (C++
+        [std::invalid_argument])
+      @raise Error [(`Length_error, _)] If complete/actual count geometry or selected policies
+        fail. (C++ [std::length_error])
+      @raise Error [(`Arithmetic, _)] If a stage/derivative/proposal or advancing time is not
+        representable. (C++ [std::overflow_error])
+      @raise Out_of_memory If owned storage allocation fails. (C++ [std::bad_alloc])
+      @see "ODEAttempt" C++ [ODEAttempt]
+      @see "ODEEvaluation" C++ [ODEEvaluation] *)
   val solve_builtin : [> `ODESolver ] obj -> string -> float array -> float array -> float -> float -> ode_solution
 
-  (** The options this ODESolver was configured with.
+  (** Integrate one complete checked forward initial-value problem. Complete finite nonempty y0
+      and finite forward span t_end>t_start with representable difference are checked before
+      callbacks. Known method, finite positive step/abs_tol, finite rel_tol>=0 and max_step>=0 are
+      validated, including inactive numeric controls. Each callback receives a finite
+      fixed-dimensional stage and must return finite matching dimension; exceptions propagate.
+      Steps must advance representable time; tiny/nonadvancing steps throw rather than loop. No
+      absolute1e-14 endpoint skip; successful output reaches t_end. Adams uses original RK4
+      startup and clamped order2..4; a shortened final step uses RK4 instead of applying
+      constant-grid coefficients to unequal spacing. RK45 does not reuse FSAL and accepts only
+      scaled error<=1, not a tiny-step bypass. Local error control is not a certified global
+      error, stability or energy bound. State/control/input references are not retained. Callback
+      effects before a later error/quota failure persist; no partial solution/trace is returned.
+      Builtins:exponential_decay(k=1,dim1),logistic_growth(r=1,K=1,dim1),
+      harmonic_oscillator(omega=1,dim2),van_der_pol(mu=1,dim2),
+      lorenz(sigma=10,rho=28,beta=8/3,dim3).Missing parameters use defaults; finite extras
+      ignored. All supplied parameters finite, logistic K>0, finite omega squared required. Exact
+      state dimension is checked before integration. Default work policies:1000000
+      attempts,7000000 RHS calls,1000000 retained solution scalar entries; limits overloads allow0
+      to disable each policy.
+
+      {b Example:}
+
+      {@cpp[
+      dm::ode::ODESolver s;std::print("{}\n",s.solve_builtin_with_limits("exponential_decay",{1.},{1.},0.,.01,{}).size()); // 2
+      ]}
+
+      {b References:}
+
+      {ul
+      {- NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.}
+      {- J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.}}
+
+      C++:
+      [ODESolution datamunge::ode::ODESolver::solve_builtin_with_limits(const std::string & system, const std::vector<double> & params, const std::vector<double> & y0, double t_start, double t_end, ODEExecutionLimits limits = {}) const]
+
+      @param system Existing builtin identifier, exact spellings above.
+      @param params Complete finite positional parameters, missing entries defaulted.
+      @param y0 Original finite nonempty fixed-dimensional state.
+      @param t_start Original finite initial time.
+      @param t_end Original finite strictly later terminal time.
+      @param limits Actual work/output/history policies, defaults documented above;0 disables
+        each. (optional; C++ default [{}])
+      @return Owned actual ODESolution, including both requested endpoint times on success.
+      @raise Invalid_argument If complete controls/state/builtin or callback dimension fails. (C++
+        [std::invalid_argument])
+      @raise Error [(`Length_error, _)] If complete/actual count geometry or selected policies
+        fail. (C++ [std::length_error])
+      @raise Error [(`Arithmetic, _)] If a stage/derivative/proposal or advancing time is not
+        representable. (C++ [std::overflow_error])
+      @raise Out_of_memory If owned storage allocation fails. (C++ [std::bad_alloc])
+      @see "ODEAttempt" C++ [ODEAttempt]
+      @see "ODEEvaluation" C++ [ODEEvaluation] *)
+  val solve_builtin_with_limits : ?limits:[> `ODEExecutionLimits ] obj -> [> `ODESolver ] obj -> string -> float array -> float array -> float -> float -> ode_solution
+
+  (** Capture actual canonical forward ODE callback and step histories. Complete finite nonempty
+      y0 and finite forward span t_end>t_start with representable difference are checked before
+      callbacks. Known method, finite positive step/abs_tol, finite rel_tol>=0 and max_step>=0 are
+      validated, including inactive numeric controls. Each callback receives a finite
+      fixed-dimensional stage and must return finite matching dimension; exceptions propagate.
+      Steps must advance representable time; tiny/nonadvancing steps throw rather than loop. No
+      absolute1e-14 endpoint skip; successful output reaches t_end. Adams uses original RK4
+      startup and clamped order2..4; a shortened final step uses RK4 instead of applying
+      constant-grid coefficients to unequal spacing. RK45 does not reuse FSAL and accepts only
+      scaled error<=1, not a tiny-step bypass. Local error control is not a certified global
+      error, stability or energy bound. State/control/input references are not retained. Callback
+      effects before a later error/quota failure persist; no partial solution/trace is returned.
+      Builtins:exponential_decay(k=1,dim1),logistic_growth(r=1,K=1,dim1),
+      harmonic_oscillator(omega=1,dim2),van_der_pol(mu=1,dim2),
+      lorenz(sigma=10,rho=28,beta=8/3,dim3).Missing parameters use defaults; finite extras
+      ignored. All supplied parameters finite, logistic K>0, finite omega squared required. Exact
+      state dimension is checked before integration. Default work policies:1000000
+      attempts,7000000 RHS calls,1000000 retained solution scalar entries; limits overloads allow0
+      to disable each policy. Trace units root8+D(options6,times2,initialD), each accepted
+      solution sample1+D, each callback2+2D, each actual attempt1+2D. Default1000000, 0 disables;
+      admission precedes each retained copy/append. This is not RAM.
+
+      {b Example:}
+
+      {@cpp[
+      dm::ode::ODESolver s;std::print("{}\n",s.trace_builtin("exponential_decay",{1.},{1.},0.,.01).attempts.size()); // 1
+      ]}
+
+      {b References:}
+
+      {ul
+      {- NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.}
+      {- J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.}}
+
+      C++:
+      [ODETrace datamunge::ode::ODESolver::trace_builtin(const std::string & system, const std::vector<double> & params, const std::vector<double> & y0, double t_start, double t_end, ODEExecutionLimits limits = {}) const]
+
+      @param system Existing builtin identifier, exact spellings above.
+      @param params Complete finite positional parameters, missing entries defaulted.
+      @param y0 Original finite nonempty fixed-dimensional state.
+      @param t_start Original finite initial time.
+      @param t_end Original finite strictly later terminal time.
+      @param limits Actual work/output/history policies, defaults documented above;0 disables
+        each. (optional; C++ default [{}])
+      @return Owned actual ODETrace, including both requested endpoint times on success.
+      @raise Invalid_argument If complete controls/state/builtin or callback dimension fails. (C++
+        [std::invalid_argument])
+      @raise Error [(`Length_error, _)] If complete/actual count geometry or selected policies
+        fail. (C++ [std::length_error])
+      @raise Error [(`Arithmetic, _)] If a stage/derivative/proposal or advancing time is not
+        representable. (C++ [std::overflow_error])
+      @raise Out_of_memory If owned storage allocation fails. (C++ [std::bad_alloc])
+      @see "ODEAttempt" C++ [ODEAttempt]
+      @see "ODEEvaluation" C++ [ODEEvaluation] *)
+  val trace_builtin : ?limits:[> `ODEExecutionLimits ] obj -> [> `ODESolver ] obj -> string -> float array -> float array -> float -> float -> ode_trace
+
+  (** Borrow the owned validated numerical options without mutation.
+
+      {b Example:}
+
+      {@cpp[
+      dm::ode::ODESolver s;std::print("{}\n",s.options().multistep_order); // 4
+      ]}
 
       C++: [const ODEOptions & datamunge::ode::ODESolver::options() const]
 
-      @return The stored options. *)
+      @return Read-only reference valid until this solver is destroyed.
+      @see "ODEOptions" C++ [ODEOptions] *)
   val options : [> `ODESolver ] obj -> ode_options
 
   (** [Some x] when the object is (in C++) a [datamunge::ode::ODESolver] or derives from it, [None] otherwise. *)
@@ -15148,12 +18603,13 @@ end
 
 (** GeneticAlgorithm on the ArbitraryFunction callback interface. Real-valued box-constrained
     selection, crossover, Gaussian mutation and optional elitism. Initial coordinates seed a
-    clamped population member. Returns the best visited point and can stop after more than
-    twenty small-best-improvement generations. O(population_size*p) storage; strategy/rate
-    choices affect results, with no global certificate. The caller supplies finite,
-    dimensionally consistent callbacks. Inputs are borrowed; coordinates mutate in place and can
-    retain a partial state if a callback throws. Calls use local optimizer state and propagate
-    callback exceptions; sharing a mutable objective across threads requires external
+    clamped population member. Returns the best member of the final population. Retaining at
+    least one elite ensures that this member ties the best visited loss. The solver can stop
+    after more than twenty small-best-improvement generations. O(population_size*p) storage;
+    strategy/rate choices affect results, with no global certificate. The caller supplies
+    finite, dimensionally consistent callbacks. Inputs are borrowed; coordinates mutate in place
+    and can retain a partial state if a callback throws. Calls use local optimizer state and
+    propagate callback exceptions; sharing a mutable objective across threads requires external
     synchronisation. Normal return alone is not a uniform convergence certificate.
 
     {b Example:}
@@ -15194,9 +18650,11 @@ module GeneticAlgorithm : sig
 
   (** Run GeneticAlgorithm from the supplied point using the configured finite budget. Real-valued
       box-constrained selection, crossover, Gaussian mutation and optional elitism. Initial
-      coordinates seed a clamped population member. Returns the best visited point and can stop
-      after more than twenty small-best-improvement generations. O(population_size*p) storage;
-      strategy/rate choices affect results, with no global certificate.
+      coordinates seed a clamped population member. Returns the best member of the final
+      population. Retaining at least one elite ensures that this member ties the best visited
+      loss. The solver can stop after more than twenty small-best-improvement generations.
+      O(population_size*p) storage; strategy/rate choices affect results, with no global
+      certificate.
 
       {b Example:}
 
@@ -15790,6 +19248,491 @@ module InteriorPoint : sig
 
   (** Whether {!close} was called on the object. *)
   val is_closed : [> `InteriorPoint ] obj -> bool
+end
+
+(** The Gaussian-process posterior of the objective at one point.
+
+    C++ class [datamunge::optim::SurrogatePrediction]. *)
+module SurrogatePrediction : sig
+  (** A native [datamunge::optim::SurrogatePrediction]: freed when collected, or by {!close}. *)
+  type t = surrogate_prediction
+
+  (** A new [SurrogatePrediction] (C++ constructor).
+
+      C++: [datamunge::optim::SurrogatePrediction::SurrogatePrediction()] *)
+  val create : unit -> t
+
+  (** Posterior mean, in the units of the objective. *)
+  val mean : [> `SurrogatePrediction ] obj -> float
+
+  (** Sets the C++ field [datamunge::optim::SurrogatePrediction::mean]. *)
+  val set_mean : [> `SurrogatePrediction ] obj -> float -> unit
+
+  (** Posterior standard deviation of the noise-free objective. *)
+  val sd : [> `SurrogatePrediction ] obj -> float
+
+  (** Sets the C++ field [datamunge::optim::SurrogatePrediction::sd]. *)
+  val set_sd : [> `SurrogatePrediction ] obj -> float -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::optim::SurrogatePrediction] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [SurrogatePrediction] (an upcast: no check is needed). *)
+  val upcast : [> `SurrogatePrediction ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `SurrogatePrediction ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `SurrogatePrediction ] obj -> bool
+end
+
+(** Joint noise-free Gaussian process posterior for an ordered set of queries.
+
+    {b Example:}
+
+    {@cpp[
+    const dm::optim::GaussianJointPosterior posterior;
+    std::print("{}\n", posterior.mean.size()); // 0
+    ]}
+
+    C++ class [datamunge::optim::GaussianJointPosterior].
+
+    @see "RBFGaussianProcessSurrogate::joint_posterior()" C++
+      [RBFGaussianProcessSurrogate::joint_posterior()] *)
+module GaussianJointPosterior : sig
+  (** A native [datamunge::optim::GaussianJointPosterior]: freed when collected, or by {!close}. *)
+  type t = gaussian_joint_posterior
+
+  (** A new [GaussianJointPosterior] (C++ constructor).
+
+      C++: [datamunge::optim::GaussianJointPosterior::GaussianJointPosterior()] *)
+  val create : unit -> t
+
+  (** Latent means in objective units, in query order. *)
+  val mean : [> `GaussianJointPosterior ] obj -> float array
+
+  (** Sets the C++ field [datamunge::optim::GaussianJointPosterior::mean]. *)
+  val set_mean : [> `GaussianJointPosterior ] obj -> float array -> unit
+
+  (** Row-major latent covariance in squared objective units. *)
+  val covariance : [> `GaussianJointPosterior ] obj -> float array
+
+  (** Sets the C++ field [datamunge::optim::GaussianJointPosterior::covariance]. *)
+  val set_covariance : [> `GaussianJointPosterior ] obj -> float array -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::optim::GaussianJointPosterior] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [GaussianJointPosterior] (an upcast: no check is needed). *)
+  val upcast : [> `GaussianJointPosterior ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `GaussianJointPosterior ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `GaussianJointPosterior ] obj -> bool
+end
+
+(** Settings of an RBFGaussianProcessSurrogate built from options.
+
+    With [normalize_values], the values are centred at their mean (the prior mean) and divided
+    by their standard deviation before fitting, so the kernel hyperparameters are on a fixed
+    scale whatever the objective's units. With [fit_hyperparameters], the length scale (and the
+    signal variance, in closed form) maximise the marginal likelihood at every fit().
+
+    C++ class [datamunge::optim::GaussianProcessSurrogateOptions]. *)
+module GaussianProcessSurrogateOptions : sig
+  (** A native [datamunge::optim::GaussianProcessSurrogateOptions]: freed when collected, or by {!close}. *)
+  type t = gaussian_process_surrogate_options
+
+  (** A new [GaussianProcessSurrogateOptions] (C++ constructor).
+
+      C++: [datamunge::optim::GaussianProcessSurrogateOptions::GaussianProcessSurrogateOptions()] *)
+  val create : unit -> t
+
+  (** Kernel length scale
+
+      [\ell] (the starting point is ignored when fitting). *)
+  val length_scale : [> `GaussianProcessSurrogateOptions ] obj -> float
+
+  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::length_scale]. *)
+  val set_length_scale : [> `GaussianProcessSurrogateOptions ] obj -> float -> unit
+
+  (** Prior variance
+
+      [s] of the (normalised) objective. *)
+  val signal_variance : [> `GaussianProcessSurrogateOptions ] obj -> float
+
+  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::signal_variance]. *)
+  val set_signal_variance : [> `GaussianProcessSurrogateOptions ] obj -> float -> unit
+
+  (** Observation-noise variance added to the kernel diagonal. When fitting, the ratio noise /
+      signal_variance (the nugget) is what stays fixed. *)
+  val noise : [> `GaussianProcessSurrogateOptions ] obj -> float
+
+  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::noise]. *)
+  val set_noise : [> `GaussianProcessSurrogateOptions ] obj -> float -> unit
+
+  (** Centre and scale the values before fitting. *)
+  val normalize_values : [> `GaussianProcessSurrogateOptions ] obj -> bool
+
+  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::normalize_values]. *)
+  val set_normalize_values : [> `GaussianProcessSurrogateOptions ] obj -> bool -> unit
+
+  (** Maximise the marginal likelihood over
+
+      [\ell] (and [s]) at every fit(). *)
+  val fit_hyperparameters : [> `GaussianProcessSurrogateOptions ] obj -> bool
+
+  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::fit_hyperparameters]. *)
+  val set_fit_hyperparameters : [> `GaussianProcessSurrogateOptions ] obj -> bool -> unit
+
+  (** Also maximise over the nugget ratio, from
+
+      [10^{-8}] to 1 (for noisy objectives). *)
+  val fit_noise : [> `GaussianProcessSurrogateOptions ] obj -> bool
+
+  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::fit_noise]. *)
+  val set_fit_noise : [> `GaussianProcessSurrogateOptions ] obj -> bool -> unit
+
+  (** Smallest length scale searched; 0 means 0.01 times the widest coordinate range of the data. *)
+  val min_length_scale : [> `GaussianProcessSurrogateOptions ] obj -> float
+
+  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::min_length_scale]. *)
+  val set_min_length_scale : [> `GaussianProcessSurrogateOptions ] obj -> float -> unit
+
+  (** Largest length scale searched; 0 means 10 times the widest coordinate range of the data. *)
+  val max_length_scale : [> `GaussianProcessSurrogateOptions ] obj -> float
+
+  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::max_length_scale]. *)
+  val set_max_length_scale : [> `GaussianProcessSurrogateOptions ] obj -> float -> unit
+
+  (** Acquisition function. *)
+  val acquisition : [> `GaussianProcessSurrogateOptions ] obj -> Acquisition.t
+
+  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::acquisition]. *)
+  val set_acquisition : [> `GaussianProcessSurrogateOptions ] obj -> Acquisition.t -> unit
+
+  (** Margin
+
+      [\xi] for expected or probability of improvement, in objective units. *)
+  val exploration : [> `GaussianProcessSurrogateOptions ] obj -> float
+
+  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::exploration]. *)
+  val set_exploration : [> `GaussianProcessSurrogateOptions ] obj -> float -> unit
+
+  (** Width
+
+      [\kappa] of the lower confidence bound. *)
+  val kappa : [> `GaussianProcessSurrogateOptions ] obj -> float
+
+  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::kappa]. *)
+  val set_kappa : [> `GaussianProcessSurrogateOptions ] obj -> float -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::optim::GaussianProcessSurrogateOptions] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [GaussianProcessSurrogateOptions] (an upcast: no check is needed). *)
+  val upcast : [> `GaussianProcessSurrogateOptions ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `GaussianProcessSurrogateOptions ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `GaussianProcessSurrogateOptions ] obj -> bool
+end
+
+(** Exact Gaussian-process regression surrogate with the squared-exponential kernel
+
+    [s\exp(-\lVert x-x'\rVert^2/2\ell^2)].
+
+    fit() Cholesky-factors [K+\sigma_n^2I=LL^\top] once and solves for
+    [\alpha=(K+\sigma_n^2I)^{-1}(y-m)]; predict() then needs one forward substitution per point:
+    mean [m+k_*^\top\alpha] and variance [s-\lVert L^{-1}k_*\rVert^2].
+
+    The two-argument constructor keeps the original fixed setup: zero prior mean, unit signal
+    variance, no normalisation or fitting, expected improvement. The options constructor adds
+    value normalisation, marginal-likelihood fitting of the hyperparameters and other
+    acquisitions. The kernel is isotropic, so the inputs should be on comparable scales.
+
+    {b Example:}
+
+    {@cpp[
+    dm::optim::RBFGaussianProcessSurrogate gp(1.0, 0.0);
+    gp.fit({{0.0}, {2.0}}, {1.0, -1.0});
+    const auto p = gp.predict({1.0});
+    std::print("{:.4f} {:.4f}\n", p.mean, p.sd);  // 0.0000 0.5933
+    ]}
+
+    {b References:}
+
+    {ul
+    {- C. E. Rasmussen and C. K. I. Williams (2006). {i Gaussian Processes for Machine Learning}, chapters 2 and 5. MIT Press.}}
+
+    C++ class [datamunge::optim::RBFGaussianProcessSurrogate].
+
+    Derives from {!BayesianSurrogate}: it passes wherever those are expected, and
+    [(x :> bayesian_surrogate)] or [BayesianSurrogate.upcast x] upcasts it explicitly. Inherited
+    functions are repeated here.
+
+    [extend] makes OCaml subclass instances whose closures override its virtual methods, also
+    when C++ calls them.
+
+    @see "BayesianOptimization" C++ [BayesianOptimization]
+    @see "expected_improvement()" C++ [expected_improvement()] *)
+module RBFGaussianProcessSurrogate : sig
+  (** A native [datamunge::optim::RBFGaussianProcessSurrogate]: freed when collected, or by {!close}. *)
+  type t = rbf_gaussian_process_surrogate
+
+  (** Fixed-hyperparameter surrogate with expected improvement.
+
+      [\ell>0].
+
+      [\ge0]).
+
+      C++:
+      [datamunge::optim::RBFGaussianProcessSurrogate::RBFGaussianProcessSurrogate(double length_scale = 1.0, double noise = 9.9999999999999995E-7)]
+
+      @param length_scale Kernel length scale (optional; C++ default [1.0])
+      @param noise Noise variance added to the diagonal ( (optional; C++ default
+        [9.9999999999999995E-7])
+      @raise Invalid_argument If [length_scale] is not positive or [noise] is negative. (C++
+        [std::invalid_argument]) *)
+  val create : ?length_scale:float -> ?noise:float -> unit -> t
+
+  (** Fixed-hyperparameter surrogate with expected improvement.
+
+      [\ell>0].
+
+      [\ge0]).
+
+      Each optional closure overrides a C++ virtual method, also when C++ calls it; its first
+      argument is the object itself. Without one the C++ implementation runs (a pure virtual
+      method then raises [Error (`Binding, _)]).
+
+      C++:
+      [datamunge::optim::RBFGaussianProcessSurrogate::RBFGaussianProcessSurrogate(double length_scale = 1.0, double noise = 9.9999999999999995E-7)]
+
+      @param fit overrides virtual
+        [void datamunge::optim::RBFGaussianProcessSurrogate::fit(const std::vector<std::vector<double>> & points, const std::vector<double> & values)]
+        (default: the C++ implementation)
+      @param acquisition overrides virtual
+        [double datamunge::optim::RBFGaussianProcessSurrogate::acquisition(const std::vector<double> & point, double incumbent)]
+        (default: the C++ implementation)
+      @param length_scale Kernel length scale (optional; C++ default [1.0])
+      @param noise Noise variance added to the diagonal ( (optional; C++ default
+        [9.9999999999999995E-7])
+      @raise Invalid_argument If [length_scale] is not positive or [noise] is negative. (C++
+        [std::invalid_argument]) *)
+  val extend : ?fit:(t -> float array list -> float array -> unit) -> ?acquisition:(t -> float array -> float -> float) -> ?length_scale:float -> ?noise:float -> unit -> t
+
+  (** Surrogate configured by options.
+
+      C++:
+      [datamunge::optim::RBFGaussianProcessSurrogate::RBFGaussianProcessSurrogate(const GaussianProcessSurrogateOptions & options)]
+
+      @param options Hyperparameters, normalisation, fitting and acquisition.
+      @raise Invalid_argument If a hyperparameter or length-scale bound is out of range. (C++
+        [std::invalid_argument]) *)
+  val create_gaussian_process_surrogate_options : [> `GaussianProcessSurrogateOptions ] obj -> t
+
+  (** Surrogate configured by options.
+
+      Each optional closure overrides a C++ virtual method, also when C++ calls it; its first
+      argument is the object itself. Without one the C++ implementation runs (a pure virtual
+      method then raises [Error (`Binding, _)]).
+
+      C++:
+      [datamunge::optim::RBFGaussianProcessSurrogate::RBFGaussianProcessSurrogate(const GaussianProcessSurrogateOptions & options)]
+
+      @param fit overrides virtual
+        [void datamunge::optim::RBFGaussianProcessSurrogate::fit(const std::vector<std::vector<double>> & points, const std::vector<double> & values)]
+        (default: the C++ implementation)
+      @param acquisition overrides virtual
+        [double datamunge::optim::RBFGaussianProcessSurrogate::acquisition(const std::vector<double> & point, double incumbent)]
+        (default: the C++ implementation)
+      @param options Hyperparameters, normalisation, fitting and acquisition.
+      @raise Invalid_argument If a hyperparameter or length-scale bound is out of range. (C++
+        [std::invalid_argument]) *)
+  val extend_gaussian_process_surrogate_options : ?fit:(t -> float array list -> float array -> unit) -> ?acquisition:(t -> float array -> float -> float) -> [> `GaussianProcessSurrogateOptions ] obj -> t
+
+  (** The C++ implementations of the virtual methods, for overrides to call (a pure virtual
+      method raises [Error (`Binding, _)]). *)
+  module Base : sig
+    (** Fits the GP to the observations (refitting hyperparameters when configured).
+
+        C++:
+        [void datamunge::optim::RBFGaussianProcessSurrogate::fit(const std::vector<std::vector<double>> & points, const std::vector<double> & values)]
+
+        @param points Training points, all of one dimension.
+        @param values Objective values.
+        @raise Invalid_argument If the data are empty, mismatched or of mixed dimension. (C++
+          [std::invalid_argument]) *)
+    val fit : [> `RBFGaussianProcessSurrogate ] obj -> float array list -> float array -> unit
+
+    (** The configured acquisition at [point].
+
+        C++:
+        [double datamunge::optim::RBFGaussianProcessSurrogate::acquisition(const std::vector<double> & point, double incumbent)]
+
+        @param point Candidate point.
+        @param incumbent Smallest observed value.
+        @return The acquisition value (0 before fitting).
+        @raise Invalid_argument If [point] has the wrong dimension. (C++ [std::invalid_argument]) *)
+    val acquisition : [> `RBFGaussianProcessSurrogate ] obj -> float array -> float -> float
+  end
+
+  (** The options this surrogate was built with.
+
+      C++:
+      [const GaussianProcessSurrogateOptions & datamunge::optim::RBFGaussianProcessSurrogate::options() const]
+
+      @return The stored options. *)
+  val options : [> `RBFGaussianProcessSurrogate ] obj -> gaussian_process_surrogate_options
+
+  (** Fits the GP to the observations (refitting hyperparameters when configured).
+
+      Virtual: on an OCaml subclass instance (made with [extend]) it runs the OCaml override;
+      [Base.fit] runs the C++ implementation.
+
+      C++:
+      [void datamunge::optim::RBFGaussianProcessSurrogate::fit(const std::vector<std::vector<double>> & points, const std::vector<double> & values)]
+
+      @param points Training points, all of one dimension.
+      @param values Objective values.
+      @raise Invalid_argument If the data are empty, mismatched or of mixed dimension. (C++
+        [std::invalid_argument]) *)
+  val fit : [> `RBFGaussianProcessSurrogate ] obj -> float array list -> float array -> unit
+
+  (** The configured acquisition at [point].
+
+      Virtual: on an OCaml subclass instance (made with [extend]) it runs the OCaml override;
+      [Base.acquisition] runs the C++ implementation.
+
+      C++:
+      [double datamunge::optim::RBFGaussianProcessSurrogate::acquisition(const std::vector<double> & point, double incumbent)]
+
+      @param point Candidate point.
+      @param incumbent Smallest observed value.
+      @return The acquisition value (0 before fitting).
+      @raise Invalid_argument If [point] has the wrong dimension. (C++ [std::invalid_argument]) *)
+  val acquisition : [> `RBFGaussianProcessSurrogate ] obj -> float array -> float -> float
+
+  (** Posterior mean and standard deviation at [point].
+
+      C++:
+      [SurrogatePrediction datamunge::optim::RBFGaussianProcessSurrogate::predict(const std::vector<double> & point) const]
+
+      @param point Query point.
+      @return The prediction, in the objective's units.
+      @raise Failure Before fit(). (C++ [std::logic_error])
+      @raise Invalid_argument If [point] has the wrong dimension. (C++ [std::invalid_argument]) *)
+  val predict : [> `RBFGaussianProcessSurrogate ] obj -> float array -> surrogate_prediction
+
+  (** Return the joint noise-free posterior over ordered query points. Observation noise
+      conditions the training fit and is excluded from query covariance. Identical queries have
+      the same latent variable. An empty query list after fitting gives an empty posterior.
+
+      {b Example:}
+
+      {@cpp[
+      dm::optim::RBFGaussianProcessSurrogate gp(1.0, 0.1);
+      gp.fit({{0.0}}, {1.0});
+      const auto joint = gp.joint_posterior({{0.2}, {0.4}});
+      std::print("{}\n", joint.covariance.size()); // 4
+      ]}
+
+      C++:
+      [GaussianJointPosterior datamunge::optim::RBFGaussianProcessSurrogate::joint_posterior(const std::vector<std::vector<double>> & queries) const]
+
+      @param queries Finite coordinates matching the training dimension.
+      @return Owned means and square row-major covariance.
+      @raise Failure The model has yet to be fitted. (C++ [std::logic_error])
+      @raise Invalid_argument A query has nonfinite coordinates or the wrong shape. (C++
+        [std::invalid_argument])
+      @raise Error [(`Length_error, _)] Posterior matrix size exceeds representable range. (C++
+        [std::length_error])
+      @see "predict()" C++ [predict()]
+      @see "joint_bayesian_search()" C++ [joint_bayesian_search()] *)
+  val joint_posterior : [> `RBFGaussianProcessSurrogate ] obj -> float array list -> gaussian_joint_posterior
+
+  (** Log marginal likelihood of the values at the hyperparameters in use.
+
+      The density of the raw values under the GP with the prior mean (and scale, when normalising)
+      treated as known, so it includes the [-n\log(\text{scale})] Jacobian.
+
+      [\log p(y)]; 0 before fit().
+
+      C++: [double datamunge::optim::RBFGaussianProcessSurrogate::log_marginal_likelihood() const] *)
+  val log_marginal_likelihood : [> `RBFGaussianProcessSurrogate ] obj -> float
+
+  (** The length scale in use (fitted, after fit(), when fitting is on).
+
+      [\ell].
+
+      C++: [double datamunge::optim::RBFGaussianProcessSurrogate::length_scale() const] *)
+  val length_scale : [> `RBFGaussianProcessSurrogate ] obj -> float
+
+  (** The noise variance in use, in normalised units when normalising.
+
+      [\sigma_n^2].
+
+      C++: [double datamunge::optim::RBFGaussianProcessSurrogate::noise() const] *)
+  val noise : [> `RBFGaussianProcessSurrogate ] obj -> float
+
+  (** The signal variance in use, in normalised units when normalising.
+
+      [s].
+
+      C++: [double datamunge::optim::RBFGaussianProcessSurrogate::signal_variance() const] *)
+  val signal_variance : [> `RBFGaussianProcessSurrogate ] obj -> float
+
+  (** The prior mean: the mean of the values when normalising, else 0.
+
+      [m].
+
+      C++: [double datamunge::optim::RBFGaussianProcessSurrogate::prior_mean() const] *)
+  val prior_mean : [> `RBFGaussianProcessSurrogate ] obj -> float
+
+  (** The value scale: the standard deviation of the values when normalising, else 1.
+
+      C++: [double datamunge::optim::RBFGaussianProcessSurrogate::value_scale() const]
+
+      @return The scale. *)
+  val value_scale : [> `RBFGaussianProcessSurrogate ] obj -> float
+
+  (** The training points from the last fit() (empty before fitting).
+
+      C++:
+      [const std::vector<std::vector<double>> & datamunge::optim::RBFGaussianProcessSurrogate::points() const]
+
+      @return The stored training points. *)
+  val points : [> `RBFGaussianProcessSurrogate ] obj -> float array list
+
+  (** The training values from the last fit() (empty before fitting).
+
+      C++:
+      [const std::vector<double> & datamunge::optim::RBFGaussianProcessSurrogate::values() const]
+
+      @return The stored training values. *)
+  val values : [> `RBFGaussianProcessSurrogate ] obj -> float array
+
+  (** [Some x] when the object is (in C++) a [datamunge::optim::RBFGaussianProcessSurrogate] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [RBFGaussianProcessSurrogate] (an upcast: no check is needed). *)
+  val upcast : [> `RBFGaussianProcessSurrogate ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `RBFGaussianProcessSurrogate ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `RBFGaussianProcessSurrogate ] obj -> bool
 end
 
 (** Configuration for LBFGS; fields retain their documented native defaults. Supply finite
@@ -16853,6 +20796,133 @@ module ParallelTemperingOptions : sig
   val is_closed : [> `ParallelTemperingOptions ] obj -> bool
 end
 
+(** One attempted exchange between adjacent ladder slots in a ParallelTempering run.
+
+    {b Example:}
+
+    {@cpp[
+    dm::optim::SwapAttempt s{.sweep = 9, .slot = 0, .probability = 0.5, .accepted = true};
+    std::print("{}\n", s.slot); // 0
+    ]}
+
+    C++ class [datamunge::optim::SwapAttempt]. *)
+module SwapAttempt : sig
+  (** A native [datamunge::optim::SwapAttempt]: freed when collected, or by {!close}. *)
+  type t = swap_attempt
+
+  (** A new [SwapAttempt] (C++ constructor).
+
+      C++: [datamunge::optim::SwapAttempt::SwapAttempt()] *)
+  val create : unit -> t
+
+  (** Zero-based sweep after which the exchange was attempted. *)
+  val sweep : [> `SwapAttempt ] obj -> int
+
+  (** Sets the C++ field [datamunge::optim::SwapAttempt::sweep]. *)
+  val set_sweep : [> `SwapAttempt ] obj -> int -> unit
+
+  (** Lower slot of the pair (slots slot and slot + 1; slot 0 is the hottest). *)
+  val slot : [> `SwapAttempt ] obj -> int
+
+  (** Sets the C++ field [datamunge::optim::SwapAttempt::slot]. *)
+  val set_slot : [> `SwapAttempt ] obj -> int -> unit
+
+  (** Metropolis acceptance probability of the exchange. *)
+  val probability : [> `SwapAttempt ] obj -> float
+
+  (** Sets the C++ field [datamunge::optim::SwapAttempt::probability]. *)
+  val set_probability : [> `SwapAttempt ] obj -> float -> unit
+
+  (** Whether the states were exchanged. *)
+  val accepted : [> `SwapAttempt ] obj -> bool
+
+  (** Sets the C++ field [datamunge::optim::SwapAttempt::accepted]. *)
+  val set_accepted : [> `SwapAttempt ] obj -> bool -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::optim::SwapAttempt] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [SwapAttempt] (an upcast: no check is needed). *)
+  val upcast : [> `SwapAttempt ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `SwapAttempt ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `SwapAttempt ] obj -> bool
+end
+
+(** Sweep-by-sweep record of a ParallelTempering run (see the recording optimize()).
+
+    {b Example:}
+
+    {@cpp[
+    dm::optim::TemperingHistory h;
+    std::print("{}\n", h.swaps.size()); // 0
+    ]}
+
+    C++ class [datamunge::optim::TemperingHistory]. *)
+module TemperingHistory : sig
+  (** A native [datamunge::optim::TemperingHistory]: freed when collected, or by {!close}. *)
+  type t = tempering_history
+
+  (** A new [TemperingHistory] (C++ constructor).
+
+      C++: [datamunge::optim::TemperingHistory::TemperingHistory()] *)
+  val create : unit -> t
+
+  (** Ladder, slot 0 hottest. *)
+  val temperatures : [> `TemperingHistory ] obj -> float array
+
+  (** Sets the C++ field [datamunge::optim::TemperingHistory::temperatures]. *)
+  val set_temperatures : [> `TemperingHistory ] obj -> float array -> unit
+
+  (** accepted\[sweep\]\[slot\]: 1 when that slot's proposal was accepted. *)
+  val accepted : [> `TemperingHistory ] obj -> char list list
+
+  (** Sets the C++ field [datamunge::optim::TemperingHistory::accepted]. *)
+  val set_accepted : [> `TemperingHistory ] obj -> char list list -> unit
+
+  (** value\[sweep\]\[slot\]: objective of the slot's state after the sweep (and any exchange). *)
+  val value : [> `TemperingHistory ] obj -> float array list
+
+  (** Sets the C++ field [datamunge::optim::TemperingHistory::value]. *)
+  val set_value : [> `TemperingHistory ] obj -> float array list -> unit
+
+  (** replica\[sweep\]\[slot\]: identity of the walker in the slot (walkers start in slot =
+      identity). *)
+  val replica : [> `TemperingHistory ] obj -> int list list
+
+  (** Sets the C++ field [datamunge::optim::TemperingHistory::replica]. *)
+  val set_replica : [> `TemperingHistory ] obj -> int list list -> unit
+
+  (** Every attempted exchange, in order. *)
+  val swaps : [> `TemperingHistory ] obj -> swap_attempt list
+
+  (** Sets the C++ field [datamunge::optim::TemperingHistory::swaps]. *)
+  val set_swaps : [> `TemperingHistory ] obj -> [> `SwapAttempt ] obj list -> unit
+
+  (** Best objective seen after each sweep. *)
+  val best_value : [> `TemperingHistory ] obj -> float array
+
+  (** Sets the C++ field [datamunge::optim::TemperingHistory::best_value]. *)
+  val set_best_value : [> `TemperingHistory ] obj -> float array -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::optim::TemperingHistory] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [TemperingHistory] (an upcast: no check is needed). *)
+  val upcast : [> `TemperingHistory ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `TemperingHistory ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `TemperingHistory ] obj -> bool
+end
+
 (** Parallel tempering (replica exchange Monte Carlo): the population-based generalization of
     SimulatedAnnealing. Runs num_replicas Metropolis chains simultaneously, each held at its own
     fixed temperature on a geometric ladder, and periodically proposes swapping
@@ -16881,6 +20951,31 @@ module ParallelTempering : sig
       @param function_ the C++ argument [function]
       @param coordinates the C++ argument [coordinates] *)
   val optimize : [> `ParallelTempering ] obj -> [> `ArbitraryFunction ] obj -> float array ref -> float
+
+  (** optimize() that also records every sweep and exchange. The run is identical to optimize()
+      with the same options.
+
+      {b Example:}
+
+      {@cpp[
+      dm::optim::QuadraticObjective f({1},{0});
+      dm::optim::ParallelTemperingOptions o; o.num_replicas = 3; o.max_sweeps = 20; o.swap_interval = 5;
+      std::vector<double> x{1}; dm::optim::TemperingHistory h;
+      (void)dm::optim::ParallelTempering(o).optimize(f, x, h);
+      std::print("{} {}\n", h.accepted.size(), h.swaps.size()); // 20 8
+      ]}
+
+      C++:
+      [double datamunge::optim::ParallelTempering::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, TemperingHistory & history) const]
+
+      @param function_ Objective.
+      @param coordinates Start for every replica; overwritten with the best visited point.
+      @param history Cleared, then filled.
+      @return The best objective.
+      @raise Invalid_argument As optimize(). (C++ [std::invalid_argument])
+      @see "TemperingHistory" C++ [TemperingHistory]
+      @see "plot_tempering()" C++ [plot_tempering()] *)
+  val optimize_arbitrary_function_float_array_ref_tempering_history : [> `ParallelTempering ] obj -> [> `ArbitraryFunction ] obj -> float array ref -> [> `TemperingHistory ] obj -> float
 
   (** The options this ParallelTempering was configured with.
 
@@ -17622,416 +21717,6 @@ module RMSProp : sig
   val is_closed : [> `RMSProp ] obj -> bool
 end
 
-(** The Gaussian-process posterior of the objective at one point.
-
-    C++ class [datamunge::optim::SurrogatePrediction]. *)
-module SurrogatePrediction : sig
-  (** A native [datamunge::optim::SurrogatePrediction]: freed when collected, or by {!close}. *)
-  type t = surrogate_prediction
-
-  (** A new [SurrogatePrediction] (C++ constructor).
-
-      C++: [datamunge::optim::SurrogatePrediction::SurrogatePrediction()] *)
-  val create : unit -> t
-
-  (** Posterior mean, in the units of the objective. *)
-  val mean : [> `SurrogatePrediction ] obj -> float
-
-  (** Sets the C++ field [datamunge::optim::SurrogatePrediction::mean]. *)
-  val set_mean : [> `SurrogatePrediction ] obj -> float -> unit
-
-  (** Posterior standard deviation of the noise-free objective. *)
-  val sd : [> `SurrogatePrediction ] obj -> float
-
-  (** Sets the C++ field [datamunge::optim::SurrogatePrediction::sd]. *)
-  val set_sd : [> `SurrogatePrediction ] obj -> float -> unit
-
-  (** [Some x] when the object is (in C++) a [datamunge::optim::SurrogatePrediction] or derives from it, [None] otherwise. *)
-  val cast : 'a obj -> t option
-
-  (** The object as a [SurrogatePrediction] (an upcast: no check is needed). *)
-  val upcast : [> `SurrogatePrediction ] obj -> t
-
-  (** Frees the native object now (when OCaml owns it). Later calls on it raise
-      [Error (`Binding, _)]; closing twice does nothing. *)
-  val close : [> `SurrogatePrediction ] obj -> unit
-
-  (** Whether {!close} was called on the object. *)
-  val is_closed : [> `SurrogatePrediction ] obj -> bool
-end
-
-(** Settings of an RBFGaussianProcessSurrogate built from options.
-
-    With [normalize_values], the values are centred at their mean (the prior mean) and divided
-    by their standard deviation before fitting, so the kernel hyperparameters are on a fixed
-    scale whatever the objective's units. With [fit_hyperparameters], the length scale (and the
-    signal variance, in closed form) maximise the marginal likelihood at every fit().
-
-    C++ class [datamunge::optim::GaussianProcessSurrogateOptions]. *)
-module GaussianProcessSurrogateOptions : sig
-  (** A native [datamunge::optim::GaussianProcessSurrogateOptions]: freed when collected, or by {!close}. *)
-  type t = gaussian_process_surrogate_options
-
-  (** A new [GaussianProcessSurrogateOptions] (C++ constructor).
-
-      C++: [datamunge::optim::GaussianProcessSurrogateOptions::GaussianProcessSurrogateOptions()] *)
-  val create : unit -> t
-
-  (** Kernel length scale
-
-      [\ell] (the starting point is ignored when fitting). *)
-  val length_scale : [> `GaussianProcessSurrogateOptions ] obj -> float
-
-  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::length_scale]. *)
-  val set_length_scale : [> `GaussianProcessSurrogateOptions ] obj -> float -> unit
-
-  (** Prior variance
-
-      [s] of the (normalised) objective. *)
-  val signal_variance : [> `GaussianProcessSurrogateOptions ] obj -> float
-
-  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::signal_variance]. *)
-  val set_signal_variance : [> `GaussianProcessSurrogateOptions ] obj -> float -> unit
-
-  (** Observation-noise variance added to the kernel diagonal. When fitting, the ratio noise /
-      signal_variance (the nugget) is what stays fixed. *)
-  val noise : [> `GaussianProcessSurrogateOptions ] obj -> float
-
-  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::noise]. *)
-  val set_noise : [> `GaussianProcessSurrogateOptions ] obj -> float -> unit
-
-  (** Centre and scale the values before fitting. *)
-  val normalize_values : [> `GaussianProcessSurrogateOptions ] obj -> bool
-
-  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::normalize_values]. *)
-  val set_normalize_values : [> `GaussianProcessSurrogateOptions ] obj -> bool -> unit
-
-  (** Maximise the marginal likelihood over
-
-      [\ell] (and [s]) at every fit(). *)
-  val fit_hyperparameters : [> `GaussianProcessSurrogateOptions ] obj -> bool
-
-  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::fit_hyperparameters]. *)
-  val set_fit_hyperparameters : [> `GaussianProcessSurrogateOptions ] obj -> bool -> unit
-
-  (** Also maximise over the nugget ratio, from
-
-      [10^{-8}] to 1 (for noisy objectives). *)
-  val fit_noise : [> `GaussianProcessSurrogateOptions ] obj -> bool
-
-  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::fit_noise]. *)
-  val set_fit_noise : [> `GaussianProcessSurrogateOptions ] obj -> bool -> unit
-
-  (** Smallest length scale searched; 0 means 0.01 times the widest coordinate range of the data. *)
-  val min_length_scale : [> `GaussianProcessSurrogateOptions ] obj -> float
-
-  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::min_length_scale]. *)
-  val set_min_length_scale : [> `GaussianProcessSurrogateOptions ] obj -> float -> unit
-
-  (** Largest length scale searched; 0 means 10 times the widest coordinate range of the data. *)
-  val max_length_scale : [> `GaussianProcessSurrogateOptions ] obj -> float
-
-  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::max_length_scale]. *)
-  val set_max_length_scale : [> `GaussianProcessSurrogateOptions ] obj -> float -> unit
-
-  (** Acquisition function. *)
-  val acquisition : [> `GaussianProcessSurrogateOptions ] obj -> Acquisition.t
-
-  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::acquisition]. *)
-  val set_acquisition : [> `GaussianProcessSurrogateOptions ] obj -> Acquisition.t -> unit
-
-  (** Margin
-
-      [\xi] for expected or probability of improvement, in objective units. *)
-  val exploration : [> `GaussianProcessSurrogateOptions ] obj -> float
-
-  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::exploration]. *)
-  val set_exploration : [> `GaussianProcessSurrogateOptions ] obj -> float -> unit
-
-  (** Width
-
-      [\kappa] of the lower confidence bound. *)
-  val kappa : [> `GaussianProcessSurrogateOptions ] obj -> float
-
-  (** Sets the C++ field [datamunge::optim::GaussianProcessSurrogateOptions::kappa]. *)
-  val set_kappa : [> `GaussianProcessSurrogateOptions ] obj -> float -> unit
-
-  (** [Some x] when the object is (in C++) a [datamunge::optim::GaussianProcessSurrogateOptions] or derives from it, [None] otherwise. *)
-  val cast : 'a obj -> t option
-
-  (** The object as a [GaussianProcessSurrogateOptions] (an upcast: no check is needed). *)
-  val upcast : [> `GaussianProcessSurrogateOptions ] obj -> t
-
-  (** Frees the native object now (when OCaml owns it). Later calls on it raise
-      [Error (`Binding, _)]; closing twice does nothing. *)
-  val close : [> `GaussianProcessSurrogateOptions ] obj -> unit
-
-  (** Whether {!close} was called on the object. *)
-  val is_closed : [> `GaussianProcessSurrogateOptions ] obj -> bool
-end
-
-(** Exact Gaussian-process regression surrogate with the squared-exponential kernel
-
-    [s\exp(-\lVert x-x'\rVert^2/2\ell^2)].
-
-    fit() Cholesky-factors [K+\sigma_n^2I=LL^\top] once and solves for
-    [\alpha=(K+\sigma_n^2I)^{-1}(y-m)]; predict() then needs one forward substitution per point:
-    mean [m+k_*^\top\alpha] and variance [s-\lVert L^{-1}k_*\rVert^2].
-
-    The two-argument constructor keeps the original fixed setup: zero prior mean, unit signal
-    variance, no normalisation or fitting, expected improvement. The options constructor adds
-    value normalisation, marginal-likelihood fitting of the hyperparameters and other
-    acquisitions. The kernel is isotropic, so the inputs should be on comparable scales.
-
-    {b Example:}
-
-    {@cpp[
-    dm::optim::RBFGaussianProcessSurrogate gp(1.0, 0.0);
-    gp.fit({{0.0}, {2.0}}, {1.0, -1.0});
-    const auto p = gp.predict({1.0});
-    std::print("{:.4f} {:.4f}\n", p.mean, p.sd);  // 0.0000 0.5933
-    ]}
-
-    {b References:}
-
-    {ul
-    {- C. E. Rasmussen and C. K. I. Williams (2006). {i Gaussian Processes for Machine Learning}, chapters 2 and 5. MIT Press.}}
-
-    C++ class [datamunge::optim::RBFGaussianProcessSurrogate].
-
-    Derives from {!BayesianSurrogate}: it passes wherever those are expected, and
-    [(x :> bayesian_surrogate)] or [BayesianSurrogate.upcast x] upcasts it explicitly. Inherited
-    functions are repeated here.
-
-    [extend] makes OCaml subclass instances whose closures override its virtual methods, also
-    when C++ calls them.
-
-    @see "BayesianOptimization" C++ [BayesianOptimization]
-    @see "expected_improvement()" C++ [expected_improvement()] *)
-module RBFGaussianProcessSurrogate : sig
-  (** A native [datamunge::optim::RBFGaussianProcessSurrogate]: freed when collected, or by {!close}. *)
-  type t = rbf_gaussian_process_surrogate
-
-  (** Fixed-hyperparameter surrogate with expected improvement.
-
-      [\ell>0].
-
-      [\ge0]).
-
-      C++:
-      [datamunge::optim::RBFGaussianProcessSurrogate::RBFGaussianProcessSurrogate(double length_scale = 1.0, double noise = 9.9999999999999995E-7)]
-
-      @param length_scale Kernel length scale (optional; C++ default [1.0])
-      @param noise Noise variance added to the diagonal ( (optional; C++ default
-        [9.9999999999999995E-7])
-      @raise Invalid_argument If [length_scale] is not positive or [noise] is negative. (C++
-        [std::invalid_argument]) *)
-  val create : ?length_scale:float -> ?noise:float -> unit -> t
-
-  (** Fixed-hyperparameter surrogate with expected improvement.
-
-      [\ell>0].
-
-      [\ge0]).
-
-      Each optional closure overrides a C++ virtual method, also when C++ calls it; its first
-      argument is the object itself. Without one the C++ implementation runs (a pure virtual
-      method then raises [Error (`Binding, _)]).
-
-      C++:
-      [datamunge::optim::RBFGaussianProcessSurrogate::RBFGaussianProcessSurrogate(double length_scale = 1.0, double noise = 9.9999999999999995E-7)]
-
-      @param fit overrides virtual
-        [void datamunge::optim::RBFGaussianProcessSurrogate::fit(const std::vector<std::vector<double>> & points, const std::vector<double> & values)]
-        (default: the C++ implementation)
-      @param acquisition overrides virtual
-        [double datamunge::optim::RBFGaussianProcessSurrogate::acquisition(const std::vector<double> & point, double incumbent)]
-        (default: the C++ implementation)
-      @param length_scale Kernel length scale (optional; C++ default [1.0])
-      @param noise Noise variance added to the diagonal ( (optional; C++ default
-        [9.9999999999999995E-7])
-      @raise Invalid_argument If [length_scale] is not positive or [noise] is negative. (C++
-        [std::invalid_argument]) *)
-  val extend : ?fit:(t -> float array list -> float array -> unit) -> ?acquisition:(t -> float array -> float -> float) -> ?length_scale:float -> ?noise:float -> unit -> t
-
-  (** Surrogate configured by options.
-
-      C++:
-      [datamunge::optim::RBFGaussianProcessSurrogate::RBFGaussianProcessSurrogate(const GaussianProcessSurrogateOptions & options)]
-
-      @param options Hyperparameters, normalisation, fitting and acquisition.
-      @raise Invalid_argument If a hyperparameter or length-scale bound is out of range. (C++
-        [std::invalid_argument]) *)
-  val create_gaussian_process_surrogate_options : [> `GaussianProcessSurrogateOptions ] obj -> t
-
-  (** Surrogate configured by options.
-
-      Each optional closure overrides a C++ virtual method, also when C++ calls it; its first
-      argument is the object itself. Without one the C++ implementation runs (a pure virtual
-      method then raises [Error (`Binding, _)]).
-
-      C++:
-      [datamunge::optim::RBFGaussianProcessSurrogate::RBFGaussianProcessSurrogate(const GaussianProcessSurrogateOptions & options)]
-
-      @param fit overrides virtual
-        [void datamunge::optim::RBFGaussianProcessSurrogate::fit(const std::vector<std::vector<double>> & points, const std::vector<double> & values)]
-        (default: the C++ implementation)
-      @param acquisition overrides virtual
-        [double datamunge::optim::RBFGaussianProcessSurrogate::acquisition(const std::vector<double> & point, double incumbent)]
-        (default: the C++ implementation)
-      @param options Hyperparameters, normalisation, fitting and acquisition.
-      @raise Invalid_argument If a hyperparameter or length-scale bound is out of range. (C++
-        [std::invalid_argument]) *)
-  val extend_gaussian_process_surrogate_options : ?fit:(t -> float array list -> float array -> unit) -> ?acquisition:(t -> float array -> float -> float) -> [> `GaussianProcessSurrogateOptions ] obj -> t
-
-  (** The C++ implementations of the virtual methods, for overrides to call (a pure virtual
-      method raises [Error (`Binding, _)]). *)
-  module Base : sig
-    (** Fits the GP to the observations (refitting hyperparameters when configured).
-
-        C++:
-        [void datamunge::optim::RBFGaussianProcessSurrogate::fit(const std::vector<std::vector<double>> & points, const std::vector<double> & values)]
-
-        @param points Training points, all of one dimension.
-        @param values Objective values.
-        @raise Invalid_argument If the data are empty, mismatched or of mixed dimension. (C++
-          [std::invalid_argument]) *)
-    val fit : [> `RBFGaussianProcessSurrogate ] obj -> float array list -> float array -> unit
-
-    (** The configured acquisition at [point].
-
-        C++:
-        [double datamunge::optim::RBFGaussianProcessSurrogate::acquisition(const std::vector<double> & point, double incumbent)]
-
-        @param point Candidate point.
-        @param incumbent Smallest observed value.
-        @return The acquisition value (0 before fitting).
-        @raise Invalid_argument If [point] has the wrong dimension. (C++ [std::invalid_argument]) *)
-    val acquisition : [> `RBFGaussianProcessSurrogate ] obj -> float array -> float -> float
-  end
-
-  (** The options this surrogate was built with.
-
-      C++:
-      [const GaussianProcessSurrogateOptions & datamunge::optim::RBFGaussianProcessSurrogate::options() const]
-
-      @return The stored options. *)
-  val options : [> `RBFGaussianProcessSurrogate ] obj -> gaussian_process_surrogate_options
-
-  (** Fits the GP to the observations (refitting hyperparameters when configured).
-
-      Virtual: on an OCaml subclass instance (made with [extend]) it runs the OCaml override;
-      [Base.fit] runs the C++ implementation.
-
-      C++:
-      [void datamunge::optim::RBFGaussianProcessSurrogate::fit(const std::vector<std::vector<double>> & points, const std::vector<double> & values)]
-
-      @param points Training points, all of one dimension.
-      @param values Objective values.
-      @raise Invalid_argument If the data are empty, mismatched or of mixed dimension. (C++
-        [std::invalid_argument]) *)
-  val fit : [> `RBFGaussianProcessSurrogate ] obj -> float array list -> float array -> unit
-
-  (** The configured acquisition at [point].
-
-      Virtual: on an OCaml subclass instance (made with [extend]) it runs the OCaml override;
-      [Base.acquisition] runs the C++ implementation.
-
-      C++:
-      [double datamunge::optim::RBFGaussianProcessSurrogate::acquisition(const std::vector<double> & point, double incumbent)]
-
-      @param point Candidate point.
-      @param incumbent Smallest observed value.
-      @return The acquisition value (0 before fitting).
-      @raise Invalid_argument If [point] has the wrong dimension. (C++ [std::invalid_argument]) *)
-  val acquisition : [> `RBFGaussianProcessSurrogate ] obj -> float array -> float -> float
-
-  (** Posterior mean and standard deviation at [point].
-
-      C++:
-      [SurrogatePrediction datamunge::optim::RBFGaussianProcessSurrogate::predict(const std::vector<double> & point) const]
-
-      @param point Query point.
-      @return The prediction, in the objective's units.
-      @raise Failure Before fit(). (C++ [std::logic_error])
-      @raise Invalid_argument If [point] has the wrong dimension. (C++ [std::invalid_argument]) *)
-  val predict : [> `RBFGaussianProcessSurrogate ] obj -> float array -> surrogate_prediction
-
-  (** Log marginal likelihood of the values at the hyperparameters in use.
-
-      The density of the raw values under the GP with the prior mean (and scale, when normalising)
-      treated as known, so it includes the [-n\log(\text{scale})] Jacobian.
-
-      [\log p(y)]; 0 before fit().
-
-      C++: [double datamunge::optim::RBFGaussianProcessSurrogate::log_marginal_likelihood() const] *)
-  val log_marginal_likelihood : [> `RBFGaussianProcessSurrogate ] obj -> float
-
-  (** The length scale in use (fitted, after fit(), when fitting is on).
-
-      [\ell].
-
-      C++: [double datamunge::optim::RBFGaussianProcessSurrogate::length_scale() const] *)
-  val length_scale : [> `RBFGaussianProcessSurrogate ] obj -> float
-
-  (** The noise variance in use, in normalised units when normalising.
-
-      [\sigma_n^2].
-
-      C++: [double datamunge::optim::RBFGaussianProcessSurrogate::noise() const] *)
-  val noise : [> `RBFGaussianProcessSurrogate ] obj -> float
-
-  (** The signal variance in use, in normalised units when normalising.
-
-      [s].
-
-      C++: [double datamunge::optim::RBFGaussianProcessSurrogate::signal_variance() const] *)
-  val signal_variance : [> `RBFGaussianProcessSurrogate ] obj -> float
-
-  (** The prior mean: the mean of the values when normalising, else 0.
-
-      [m].
-
-      C++: [double datamunge::optim::RBFGaussianProcessSurrogate::prior_mean() const] *)
-  val prior_mean : [> `RBFGaussianProcessSurrogate ] obj -> float
-
-  (** The value scale: the standard deviation of the values when normalising, else 1.
-
-      C++: [double datamunge::optim::RBFGaussianProcessSurrogate::value_scale() const]
-
-      @return The scale. *)
-  val value_scale : [> `RBFGaussianProcessSurrogate ] obj -> float
-
-  (** The training points from the last fit() (empty before fitting).
-
-      C++:
-      [const std::vector<std::vector<double>> & datamunge::optim::RBFGaussianProcessSurrogate::points() const]
-
-      @return The stored training points. *)
-  val points : [> `RBFGaussianProcessSurrogate ] obj -> float array list
-
-  (** The training values from the last fit() (empty before fitting).
-
-      C++:
-      [const std::vector<double> & datamunge::optim::RBFGaussianProcessSurrogate::values() const]
-
-      @return The stored training values. *)
-  val values : [> `RBFGaussianProcessSurrogate ] obj -> float array
-
-  (** [Some x] when the object is (in C++) a [datamunge::optim::RBFGaussianProcessSurrogate] or derives from it, [None] otherwise. *)
-  val cast : 'a obj -> t option
-
-  (** The object as a [RBFGaussianProcessSurrogate] (an upcast: no check is needed). *)
-  val upcast : [> `RBFGaussianProcessSurrogate ] obj -> t
-
-  (** Frees the native object now (when OCaml owns it). Later calls on it raise
-      [Error (`Binding, _)]; closing twice does nothing. *)
-  val close : [> `RBFGaussianProcessSurrogate ] obj -> unit
-
-  (** Whether {!close} was called on the object. *)
-  val is_closed : [> `RBFGaussianProcessSurrogate ] obj -> bool
-end
-
 (** Configuration for SGD; fields retain their documented native defaults. Supply finite values
     in the supported ranges. Controls are copied at construction; validation, stopping and loss
     scaling belong to optimize().
@@ -18275,6 +21960,69 @@ module SimulatedAnnealingOptions : sig
   val is_closed : [> `SimulatedAnnealingOptions ] obj -> bool
 end
 
+(** Iteration-by-iteration record of a SimulatedAnnealing run (see the recording optimize()).
+
+    {b Example:}
+
+    {@cpp[
+    dm::optim::AnnealingHistory h;
+    std::print("{}\n",h.temperature.size()); // 0
+    ]}
+
+    C++ class [datamunge::optim::AnnealingHistory]. *)
+module AnnealingHistory : sig
+  (** A native [datamunge::optim::AnnealingHistory]: freed when collected, or by {!close}. *)
+  type t = annealing_history
+
+  (** A new [AnnealingHistory] (C++ constructor).
+
+      C++: [datamunge::optim::AnnealingHistory::AnnealingHistory()] *)
+  val create : unit -> t
+
+  (** Temperature used for each proposal. *)
+  val temperature : [> `AnnealingHistory ] obj -> float array
+
+  (** Sets the C++ field [datamunge::optim::AnnealingHistory::temperature]. *)
+  val set_temperature : [> `AnnealingHistory ] obj -> float array -> unit
+
+  (** Objective at each proposal. *)
+  val proposal_value : [> `AnnealingHistory ] obj -> float array
+
+  (** Sets the C++ field [datamunge::optim::AnnealingHistory::proposal_value]. *)
+  val set_proposal_value : [> `AnnealingHistory ] obj -> float array -> unit
+
+  (** Objective of the current state after each iteration. *)
+  val current_value : [> `AnnealingHistory ] obj -> float array
+
+  (** Sets the C++ field [datamunge::optim::AnnealingHistory::current_value]. *)
+  val set_current_value : [> `AnnealingHistory ] obj -> float array -> unit
+
+  (** Best objective seen after each iteration. *)
+  val best_value : [> `AnnealingHistory ] obj -> float array
+
+  (** Sets the C++ field [datamunge::optim::AnnealingHistory::best_value]. *)
+  val set_best_value : [> `AnnealingHistory ] obj -> float array -> unit
+
+  (** 1 when the proposal was accepted. *)
+  val accepted : [> `AnnealingHistory ] obj -> char list
+
+  (** Sets the C++ field [datamunge::optim::AnnealingHistory::accepted]. *)
+  val set_accepted : [> `AnnealingHistory ] obj -> char list -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::optim::AnnealingHistory] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [AnnealingHistory] (an upcast: no check is needed). *)
+  val upcast : [> `AnnealingHistory ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `AnnealingHistory ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `AnnealingHistory ] obj -> bool
+end
+
 (** SimulatedAnnealing on the ArbitraryFunction callback interface. Gaussian random-walk
     proposals with geometrically decaying temperature and Metropolis acceptance of worse values.
     Returns the best visited point, not the last accepted state. A finite cooling schedule does
@@ -18347,6 +22095,31 @@ module SimulatedAnnealing : sig
       @see "trace_optimize()" C++ [trace_optimize()]
       @see "SimulatedAnnealingOptions" C++ [SimulatedAnnealingOptions] *)
   val optimize : [> `SimulatedAnnealing ] obj -> [> `ArbitraryFunction ] obj -> float array ref -> float
+
+  (** optimize() that also records every iteration. The run is identical to optimize() with the
+      same options (same proposals, decisions and result).
+
+      {b Example:}
+
+      {@cpp[
+      dm::optim::QuadraticObjective f({1},{0});
+      dm::optim::SimulatedAnnealingOptions controls;controls.max_iterations=5;
+      std::vector<double> x{1};dm::optim::AnnealingHistory h;
+      (void)dm::optim::SimulatedAnnealing(controls).optimize(f,x,h);
+      std::print("{}\n",h.accepted.size()); // 5
+      ]}
+
+      C++:
+      [double datamunge::optim::SimulatedAnnealing::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, AnnealingHistory & history) const]
+
+      @param function_ Borrowed ArbitraryFunction with matching finite output shapes.
+      @param coordinates Finite start; overwritten with the best visited point.
+      @param history Cleared, then filled with one entry per iteration.
+      @return Objective at the returned coordinates.
+      @raise Failure Exceptions from supplied callbacks propagate. (C++ [std::exception])
+      @see "AnnealingHistory" C++ [AnnealingHistory]
+      @see "plot_annealing()" C++ [plot_annealing()] *)
+  val optimize_arbitrary_function_float_array_ref_annealing_history : [> `SimulatedAnnealing ] obj -> [> `ArbitraryFunction ] obj -> float array ref -> [> `AnnealingHistory ] obj -> float
 
   (** Borrow this optimizer's stored configuration.
 
@@ -19127,80 +22900,6 @@ module WhaleOptimization : sig
   val is_closed : [> `WhaleOptimization ] obj -> bool
 end
 
-(** C++ class [datamunge::fda::BSplineBasis]. *)
-module BSplineBasis : sig
-  (** A native [datamunge::fda::BSplineBasis]: freed when collected, or by {!close}. *)
-  type t = b_spline_basis
-
-  (** Degree-0 basis with knots \{0, 1\}: one constant function on \[0, 1\].
-
-      Exists so containers (and binding-generated vectors) of bases can be default constructed;
-      assign a real basis before use.
-
-      {b Example:}
-
-      {@cpp[
-      dm::fda::BSplineBasis b;
-      std::print("{} {}\n", b.degree(), b.basis_size()); // 0 1
-      ]}
-
-      C++: [datamunge::fda::BSplineBasis::BSplineBasis()] *)
-  val create : unit -> t
-
-  (** A new [BSplineBasis] (C++ constructor).
-
-      C++:
-      [datamunge::fda::BSplineBasis::BSplineBasis(std::size_t degree, std::vector<double> knots)]
-
-      @param degree the C++ argument [degree]
-      @param knots the C++ argument [knots] *)
-  val create_int_float_array : int -> float array -> t
-
-  (** C++ [datamunge::fda::BSplineBasis::open_uniform].
-
-      C++:
-      [BSplineBasis datamunge::fda::BSplineBasis::open_uniform(std::size_t degree, std::size_t basis_size, double min_x = 0.0, double max_x = 1.0)]
-
-      @param degree the C++ argument [degree]
-      @param basis_size the C++ argument [basis_size]
-      @param min_x the C++ argument [min_x] (optional; C++ default [0.0])
-      @param max_x the C++ argument [max_x] (optional; C++ default [1.0]) *)
-  val open_uniform : ?min_x:float -> ?max_x:float -> int -> int -> b_spline_basis
-
-  (** C++ [datamunge::fda::BSplineBasis::degree].
-
-      C++: [std::size_t datamunge::fda::BSplineBasis::degree() const] *)
-  val degree : [> `BSplineBasis ] obj -> int
-
-  (** C++ [datamunge::fda::BSplineBasis::basis_size].
-
-      C++: [std::size_t datamunge::fda::BSplineBasis::basis_size() const] *)
-  val basis_size : [> `BSplineBasis ] obj -> int
-
-  (** C++ [datamunge::fda::BSplineBasis::knots].
-
-      C++: [const std::vector<double> & datamunge::fda::BSplineBasis::knots() const] *)
-  val knots : [> `BSplineBasis ] obj -> float array
-
-  (** C++ [datamunge::fda::BSplineBasis::domain].
-
-      C++: [std::pair<double, double> datamunge::fda::BSplineBasis::domain() const] *)
-  val domain : [> `BSplineBasis ] obj -> (float * float)
-
-  (** [Some x] when the object is (in C++) a [datamunge::fda::BSplineBasis] or derives from it, [None] otherwise. *)
-  val cast : 'a obj -> t option
-
-  (** The object as a [BSplineBasis] (an upcast: no check is needed). *)
-  val upcast : [> `BSplineBasis ] obj -> t
-
-  (** Frees the native object now (when OCaml owns it). Later calls on it raise
-      [Error (`Binding, _)]; closing twice does nothing. *)
-  val close : [> `BSplineBasis ] obj -> unit
-
-  (** Whether {!close} was called on the object. *)
-  val is_closed : [> `BSplineBasis ] obj -> bool
-end
-
 (** Owned hypothesis-test result, analogous to R's htest list. Each test documents which fields
     it populates and what its interval estimates. Unused numeric fields retain zero; this
     default is storage, not a claim of zero effect. Read bounds only when has_conf_int is true;
@@ -19311,6 +23010,228 @@ module HypothesisTestResult : sig
 
   (** Whether {!close} was called on the object. *)
   val is_closed : [> `HypothesisTestResult ] obj -> bool
+end
+
+(** C++ class [datamunge::fda::BSplineBasis]. *)
+module BSplineBasis : sig
+  (** A native [datamunge::fda::BSplineBasis]: freed when collected, or by {!close}. *)
+  type t = b_spline_basis
+
+  (** Degree-0 basis with knots \{0, 1\}: one constant function on \[0, 1\].
+
+      Exists so containers (and binding-generated vectors) of bases can be default constructed;
+      assign a real basis before use.
+
+      {b Example:}
+
+      {@cpp[
+      dm::fda::BSplineBasis b;
+      std::print("{} {}\n", b.degree(), b.basis_size()); // 0 1
+      ]}
+
+      C++: [datamunge::fda::BSplineBasis::BSplineBasis()] *)
+  val create : unit -> t
+
+  (** A new [BSplineBasis] (C++ constructor).
+
+      C++:
+      [datamunge::fda::BSplineBasis::BSplineBasis(std::size_t degree, std::vector<double> knots)]
+
+      @param degree the C++ argument [degree]
+      @param knots the C++ argument [knots] *)
+  val create_int_float_array : int -> float array -> t
+
+  (** C++ [datamunge::fda::BSplineBasis::open_uniform].
+
+      C++:
+      [BSplineBasis datamunge::fda::BSplineBasis::open_uniform(std::size_t degree, std::size_t basis_size, double min_x = 0.0, double max_x = 1.0)]
+
+      @param degree the C++ argument [degree]
+      @param basis_size the C++ argument [basis_size]
+      @param min_x the C++ argument [min_x] (optional; C++ default [0.0])
+      @param max_x the C++ argument [max_x] (optional; C++ default [1.0]) *)
+  val open_uniform : ?min_x:float -> ?max_x:float -> int -> int -> b_spline_basis
+
+  (** C++ [datamunge::fda::BSplineBasis::degree].
+
+      C++: [std::size_t datamunge::fda::BSplineBasis::degree() const] *)
+  val degree : [> `BSplineBasis ] obj -> int
+
+  (** C++ [datamunge::fda::BSplineBasis::basis_size].
+
+      C++: [std::size_t datamunge::fda::BSplineBasis::basis_size() const] *)
+  val basis_size : [> `BSplineBasis ] obj -> int
+
+  (** C++ [datamunge::fda::BSplineBasis::knots].
+
+      C++: [const std::vector<double> & datamunge::fda::BSplineBasis::knots() const] *)
+  val knots : [> `BSplineBasis ] obj -> float array
+
+  (** C++ [datamunge::fda::BSplineBasis::domain].
+
+      C++: [std::pair<double, double> datamunge::fda::BSplineBasis::domain() const] *)
+  val domain : [> `BSplineBasis ] obj -> (float * float)
+
+  (** [Some x] when the object is (in C++) a [datamunge::fda::BSplineBasis] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [BSplineBasis] (an upcast: no check is needed). *)
+  val upcast : [> `BSplineBasis ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `BSplineBasis ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `BSplineBasis ] obj -> bool
+end
+
+(** One Games–Howell contrast between two independent groups.
+
+    {b Example:}
+
+    {@cpp[
+    const auto row = dm::stats::games_howell({1, 2, 3, 4}, {2, 2}).front();
+    std::print("{:.0f}\n", row.difference); // 2
+    ]}
+
+    C++ class [datamunge::stats::GamesHowellComparison].
+
+    @see "games_howell()" C++ [games_howell()] *)
+module GamesHowellComparison : sig
+  (** A native [datamunge::stats::GamesHowellComparison]: freed when collected, or by {!close}. *)
+  type t = games_howell_comparison
+
+  (** A new [GamesHowellComparison] (C++ constructor).
+
+      C++: [datamunge::stats::GamesHowellComparison::GamesHowellComparison()] *)
+  val create : unit -> t
+
+  (** Zero-based index of the later group in the input. *)
+  val group1 : [> `GamesHowellComparison ] obj -> int
+
+  (** Sets the C++ field [datamunge::stats::GamesHowellComparison::group1]. *)
+  val set_group1 : [> `GamesHowellComparison ] obj -> int -> unit
+
+  (** Zero-based index of the earlier group in the input. *)
+  val group2 : [> `GamesHowellComparison ] obj -> int
+
+  (** Sets the C++ field [datamunge::stats::GamesHowellComparison::group2]. *)
+  val set_group2 : [> `GamesHowellComparison ] obj -> int -> unit
+
+  (** Mean of group1 minus mean of group2, in observation units. *)
+  val difference : [> `GamesHowellComparison ] obj -> float
+
+  (** Sets the C++ field [datamunge::stats::GamesHowellComparison::difference]. *)
+  val set_difference : [> `GamesHowellComparison ] obj -> float -> unit
+
+  (** Pair-specific Welch–Satterthwaite degrees of freedom. *)
+  val degrees_of_freedom : [> `GamesHowellComparison ] obj -> float
+
+  (** Sets the C++ field [datamunge::stats::GamesHowellComparison::degrees_of_freedom]. *)
+  val set_degrees_of_freedom : [> `GamesHowellComparison ] obj -> float -> unit
+
+  (** Lower approximate simultaneous confidence bound. *)
+  val lower : [> `GamesHowellComparison ] obj -> float
+
+  (** Sets the C++ field [datamunge::stats::GamesHowellComparison::lower]. *)
+  val set_lower : [> `GamesHowellComparison ] obj -> float -> unit
+
+  (** Upper approximate simultaneous confidence bound. *)
+  val upper : [> `GamesHowellComparison ] obj -> float
+
+  (** Sets the C++ field [datamunge::stats::GamesHowellComparison::upper]. *)
+  val set_upper : [> `GamesHowellComparison ] obj -> float -> unit
+
+  (** Studentized-range upper tail for the pair within the whole family. *)
+  val p_adjusted : [> `GamesHowellComparison ] obj -> float
+
+  (** Sets the C++ field [datamunge::stats::GamesHowellComparison::p_adjusted]. *)
+  val set_p_adjusted : [> `GamesHowellComparison ] obj -> float -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::stats::GamesHowellComparison] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [GamesHowellComparison] (an upcast: no check is needed). *)
+  val upcast : [> `GamesHowellComparison ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `GamesHowellComparison ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `GamesHowellComparison ] obj -> bool
+end
+
+(** One pair in Dunn's multiple comparisons of pooled mean ranks.
+
+    {b Example:}
+
+    {@cpp[
+    const auto row = dm::stats::dunn_test({1, 2, 4, 5}, {2, 2}).front();
+    std::print("{:.0f}\n", row.rank_difference); // 2
+    ]}
+
+    C++ class [datamunge::stats::DunnComparison].
+
+    @see "dunn_test()" C++ [dunn_test()] *)
+module DunnComparison : sig
+  (** A native [datamunge::stats::DunnComparison]: freed when collected, or by {!close}. *)
+  type t = dunn_comparison
+
+  (** A new [DunnComparison] (C++ constructor).
+
+      C++: [datamunge::stats::DunnComparison::DunnComparison()] *)
+  val create : unit -> t
+
+  (** Zero-based index of the later group in the input. *)
+  val group1 : [> `DunnComparison ] obj -> int
+
+  (** Sets the C++ field [datamunge::stats::DunnComparison::group1]. *)
+  val set_group1 : [> `DunnComparison ] obj -> int -> unit
+
+  (** Zero-based index of the earlier group in the input. *)
+  val group2 : [> `DunnComparison ] obj -> int
+
+  (** Sets the C++ field [datamunge::stats::DunnComparison::group2]. *)
+  val set_group2 : [> `DunnComparison ] obj -> int -> unit
+
+  (** Pooled mean rank of group1 minus that of group2. *)
+  val rank_difference : [> `DunnComparison ] obj -> float
+
+  (** Sets the C++ field [datamunge::stats::DunnComparison::rank_difference]. *)
+  val set_rank_difference : [> `DunnComparison ] obj -> float -> unit
+
+  (** Signed normal z statistic. *)
+  val statistic : [> `DunnComparison ] obj -> float
+
+  (** Sets the C++ field [datamunge::stats::DunnComparison::statistic]. *)
+  val set_statistic : [> `DunnComparison ] obj -> float -> unit
+
+  (** Two-sided asymptotic p-value without adjustment. *)
+  val p_value : [> `DunnComparison ] obj -> float
+
+  (** Sets the C++ field [datamunge::stats::DunnComparison::p_value]. *)
+  val set_p_value : [> `DunnComparison ] obj -> float -> unit
+
+  (** p-value adjusted over the returned comparisons. *)
+  val p_adjusted : [> `DunnComparison ] obj -> float
+
+  (** Sets the C++ field [datamunge::stats::DunnComparison::p_adjusted]. *)
+  val set_p_adjusted : [> `DunnComparison ] obj -> float -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::stats::DunnComparison] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [DunnComparison] (an upcast: no check is needed). *)
+  val upcast : [> `DunnComparison ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `DunnComparison ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `DunnComparison ] obj -> bool
 end
 
 (** Model orders and optimizer settings for an ARIMA fit.
@@ -19800,14 +23721,75 @@ end
     seasonality), Holt linear trend (with optional damping), and seasonal Holt-Winters (additive
     or multiplicative), unified under one class the way R's HoltWinters() and statsmodels'
     ExponentialSmoothing() are -- which components are active is controlled entirely by
-    ExponentialSmoothingOptions::trend/seasonal.
+    ExponentialSmoothingOptions::trend/seasonal. Smoothed states of an exponential smoothing fit
+    after each observation.
 
     Initial level/trend/seasonal-index states are set once from a simple classical decomposition
     of the first one or two seasonal cycles and then held fixed; only the smoothing parameters
     (alpha, beta, gamma, phi) are fit, by minimizing one-step-ahead sum of squared errors with
     DifferentialEvolution.
 
-    C++ class [datamunge::stats::ExponentialSmoothing]. *)
+    Entry t holds the state after observation t has been used: the level [\ell_t], the trend
+    [b_t] (0 without a trend) and the seasonal term [s_t] updated at t, for the season of
+    observation t (0 without seasonality; a ratio for multiplicative seasonality). Entries in
+    the warm-up prefix that sets the initial states are NaN.
+
+    {b Example:}
+
+    {@cpp[
+    const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6}, {.alpha = 0.5});
+    std::println("{:.4f}", fit.components().level.back()); // 5.0312
+    ]}
+
+    C++ class [datamunge::stats::ExponentialSmoothingComponents]. *)
+module ExponentialSmoothingComponents : sig
+  (** A native [datamunge::stats::ExponentialSmoothingComponents]: freed when collected, or by {!close}. *)
+  type t = exponential_smoothing_components
+
+  (** A new [ExponentialSmoothingComponents] (C++ constructor).
+
+      C++: [datamunge::stats::ExponentialSmoothingComponents::ExponentialSmoothingComponents()] *)
+  val create : unit -> t
+
+  (** [\ell_t]
+
+      . *)
+  val level : [> `ExponentialSmoothingComponents ] obj -> float array
+
+  (** Sets the C++ field [datamunge::stats::ExponentialSmoothingComponents::level]. *)
+  val set_level : [> `ExponentialSmoothingComponents ] obj -> float array -> unit
+
+  (** [b_t]
+
+      . *)
+  val trend : [> `ExponentialSmoothingComponents ] obj -> float array
+
+  (** Sets the C++ field [datamunge::stats::ExponentialSmoothingComponents::trend]. *)
+  val set_trend : [> `ExponentialSmoothingComponents ] obj -> float array -> unit
+
+  (** [s_t]
+
+      . *)
+  val season : [> `ExponentialSmoothingComponents ] obj -> float array
+
+  (** Sets the C++ field [datamunge::stats::ExponentialSmoothingComponents::season]. *)
+  val set_season : [> `ExponentialSmoothingComponents ] obj -> float array -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::stats::ExponentialSmoothingComponents] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [ExponentialSmoothingComponents] (an upcast: no check is needed). *)
+  val upcast : [> `ExponentialSmoothingComponents ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `ExponentialSmoothingComponents ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `ExponentialSmoothingComponents ] obj -> bool
+end
+
+(** C++ class [datamunge::stats::ExponentialSmoothing]. *)
 module ExponentialSmoothing : sig
   (** A native [datamunge::stats::ExponentialSmoothing]: freed when collected, or by {!close}. *)
   type t = exponential_smoothing
@@ -19898,6 +23880,52 @@ module ExponentialSmoothing : sig
       @param horizon the C++ argument [horizon] *)
   val forecast : [> `ExponentialSmoothing ] obj -> int -> float array
 
+  (** Smoothed level, trend and seasonal states after each observation.
+
+      {b Example:}
+
+      {@cpp[
+      const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6}, {.alpha = 0.5});
+      std::println("{}", fit.components().level.size()); // 6
+      ]}
+
+      C++:
+      [const ExponentialSmoothingComponents & datamunge::stats::ExponentialSmoothing::components() const]
+
+      @return The states, aligned to the input series. *)
+  val components : [> `ExponentialSmoothing ] obj -> exponential_smoothing_components
+
+  (** Standard errors of the point forecasts for an additive model.
+
+      Written in innovations state-space form, an additive model (no multiplicative season) has
+      h-step forecast variance [\sigma^2\{1+\sum_{j=1}^{h-1}c_j^2\}] with
+      [c_j=\alpha+\beta^*\phi_j+\gamma^*d_{j}], where [\beta^*=\alpha\beta] and
+      [\gamma^*=\gamma(1-\alpha)] convert this class's error-correction parameters,
+      [\phi_j=\sum_{i=1}^j\phi^i] (j without damping, 0 without a trend), and [d_j] is 1 when j is
+      a multiple of the period (Hyndman et al. 2008, table 6.1, class 1).
+
+      {b Example:}
+
+      {@cpp[
+      const dm::stats::ExponentialSmoothing fit({1, 3, 2, 4, 3, 5}, {.alpha = 0.5});
+      const auto se = fit.forecast_standard_errors(2);
+      std::println("{:.4f}", se[1] * se[1] / (se[0] * se[0])); // 1.2500
+      ]}
+
+      {b References:}
+
+      {ul
+      {- R. J. Hyndman, A. B. Koehler, J. K. Ord and R. D. Snyder (2008). {i Forecasting with Exponential Smoothing: The State Space Approach}, chapter 6. Springer. doi:10.1007/978-3-540-71918-2}}
+
+      C++:
+      [std::vector<double> datamunge::stats::ExponentialSmoothing::forecast_standard_errors(std::size_t horizon) const]
+
+      @param horizon Number of steps.
+      @return One standard error per step.
+      @raise Invalid_argument For multiplicative seasonality, which has no closed form. (C++
+        [std::invalid_argument]) *)
+  val forecast_standard_errors : [> `ExponentialSmoothing ] obj -> int -> float array
+
   (** [Some x] when the object is (in C++) a [datamunge::stats::ExponentialSmoothing] or derives from it, [None] otherwise. *)
   val cast : 'a obj -> t option
 
@@ -19910,6 +23938,171 @@ module ExponentialSmoothing : sig
 
   (** Whether {!close} was called on the object. *)
   val is_closed : [> `ExponentialSmoothing ] obj -> bool
+end
+
+(** Confidence bounds for a difference of two independent binomial proportions.
+
+    {b Example:}
+
+    {@cpp[
+    const auto ci = dm::stats::newcombe_difference_interval(3, 10, 1, 10);
+    std::print("{:.1f}\n", ci.difference); // 0.2
+    ]}
+
+    C++ class [datamunge::stats::ProportionDifferenceInterval].
+
+    @see "newcombe_difference_interval()" C++ [newcombe_difference_interval()] *)
+module ProportionDifferenceInterval : sig
+  (** A native [datamunge::stats::ProportionDifferenceInterval]: freed when collected, or by {!close}. *)
+  type t = proportion_difference_interval
+
+  (** A new [ProportionDifferenceInterval] (C++ constructor).
+
+      C++: [datamunge::stats::ProportionDifferenceInterval::ProportionDifferenceInterval()] *)
+  val create : unit -> t
+
+  (** Observed first proportion minus second proportion. *)
+  val difference : [> `ProportionDifferenceInterval ] obj -> float
+
+  (** Sets the C++ field [datamunge::stats::ProportionDifferenceInterval::difference]. *)
+  val set_difference : [> `ProportionDifferenceInterval ] obj -> float -> unit
+
+  (** Lower Newcombe confidence bound. *)
+  val lower : [> `ProportionDifferenceInterval ] obj -> float
+
+  (** Sets the C++ field [datamunge::stats::ProportionDifferenceInterval::lower]. *)
+  val set_lower : [> `ProportionDifferenceInterval ] obj -> float -> unit
+
+  (** Upper Newcombe confidence bound. *)
+  val upper : [> `ProportionDifferenceInterval ] obj -> float
+
+  (** Sets the C++ field [datamunge::stats::ProportionDifferenceInterval::upper]. *)
+  val set_upper : [> `ProportionDifferenceInterval ] obj -> float -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::stats::ProportionDifferenceInterval] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [ProportionDifferenceInterval] (an upcast: no check is needed). *)
+  val upcast : [> `ProportionDifferenceInterval ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `ProportionDifferenceInterval ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `ProportionDifferenceInterval ] obj -> bool
+end
+
+(** Confidence bounds on the ratio of two independent binomial risks.
+
+    {b Example:}
+
+    {@cpp[
+    const auto ci = dm::stats::risk_ratio_score_interval(10, 20, 5, 20);
+    std::print("{}\n", *ci.estimate); // 2
+    ]}
+
+    {b References:}
+
+    {ul
+    {- P. A. R. Koopman (1984), https://doi.org/10.2307/2531405}}
+
+    C++ class [datamunge::stats::RiskRatioInterval].
+
+    @see "risk_ratio_score_interval()" C++ [risk_ratio_score_interval()] *)
+module RiskRatioInterval : sig
+  (** A native [datamunge::stats::RiskRatioInterval]: freed when collected, or by {!close}. *)
+  type t = risk_ratio_interval
+
+  (** A new [RiskRatioInterval] (C++ constructor).
+
+      C++: [datamunge::stats::RiskRatioInterval::RiskRatioInterval()] *)
+  val create : unit -> t
+
+  (** First observed proportion divided by the second, absent for two zero counts. *)
+  val estimate : [> `RiskRatioInterval ] obj -> float option
+
+  (** Sets the C++ field [datamunge::stats::RiskRatioInterval::estimate]. *)
+  val set_estimate : [> `RiskRatioInterval ] obj -> float option -> unit
+
+  (** Lower score bound, zero when the first count is zero. *)
+  val lower : [> `RiskRatioInterval ] obj -> float
+
+  (** Sets the C++ field [datamunge::stats::RiskRatioInterval::lower]. *)
+  val set_lower : [> `RiskRatioInterval ] obj -> float -> unit
+
+  (** Upper score bound, positive infinity when the second count is zero. *)
+  val upper : [> `RiskRatioInterval ] obj -> float
+
+  (** Sets the C++ field [datamunge::stats::RiskRatioInterval::upper]. *)
+  val set_upper : [> `RiskRatioInterval ] obj -> float -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::stats::RiskRatioInterval] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [RiskRatioInterval] (an upcast: no check is needed). *)
+  val upcast : [> `RiskRatioInterval ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `RiskRatioInterval ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `RiskRatioInterval ] obj -> bool
+end
+
+(** Exact Poisson rate or rate-ratio interval and its observed estimate.
+
+    {b Example:}
+
+    {@cpp[
+    const auto ci = dm::stats::poisson_rate_interval(5, 2);
+    std::print("{:.1f}\n", *ci.estimate); // 2.5
+    ]}
+
+    C++ class [datamunge::stats::PoissonRateInterval].
+
+    @see "poisson_rate_interval()" C++ [poisson_rate_interval()]
+    @see "poisson_rate_ratio_interval()" C++ [poisson_rate_ratio_interval()] *)
+module PoissonRateInterval : sig
+  (** A native [datamunge::stats::PoissonRateInterval]: freed when collected, or by {!close}. *)
+  type t = poisson_rate_interval
+
+  (** A new [PoissonRateInterval] (C++ constructor).
+
+      C++: [datamunge::stats::PoissonRateInterval::PoissonRateInterval()] *)
+  val create : unit -> t
+
+  (** Observed rate or ratio, absent for a ratio of two zero rates. *)
+  val estimate : [> `PoissonRateInterval ] obj -> float option
+
+  (** Sets the C++ field [datamunge::stats::PoissonRateInterval::estimate]. *)
+  val set_estimate : [> `PoissonRateInterval ] obj -> float option -> unit
+
+  (** Lower exact confidence bound. *)
+  val lower : [> `PoissonRateInterval ] obj -> float
+
+  (** Sets the C++ field [datamunge::stats::PoissonRateInterval::lower]. *)
+  val set_lower : [> `PoissonRateInterval ] obj -> float -> unit
+
+  (** Upper exact confidence bound, possibly positive infinity. *)
+  val upper : [> `PoissonRateInterval ] obj -> float
+
+  (** Sets the C++ field [datamunge::stats::PoissonRateInterval::upper]. *)
+  val set_upper : [> `PoissonRateInterval ] obj -> float -> unit
+
+  (** [Some x] when the object is (in C++) a [datamunge::stats::PoissonRateInterval] or derives from it, [None] otherwise. *)
+  val cast : 'a obj -> t option
+
+  (** The object as a [PoissonRateInterval] (an upcast: no check is needed). *)
+  val upcast : [> `PoissonRateInterval ] obj -> t
+
+  (** Frees the native object now (when OCaml owns it). Later calls on it raise
+      [Error (`Binding, _)]; closing twice does nothing. *)
+  val close : [> `PoissonRateInterval ] obj -> unit
+
+  (** Whether {!close} was called on the object. *)
+  val is_closed : [> `PoissonRateInterval ] obj -> bool
 end
 
 (** B-spline design factory, analogous to R's splines::bs(). Owns a clamped basis on fixed
@@ -21381,7 +25574,7 @@ end
     {- diagonal: kernel density curves, one per group_by() group (numeric), or a stacked bar of level counts (string), titled with the variable name;}
     {- numeric vs numeric above the diagonal: the points with a local linear smooth of the mean and a 95% prediction band, one per group; point colors follow set_col() or group_by();}
     {- numeric vs numeric below the diagonal: bivariate kernel density contours, one set per group;}
-    {- string vs numeric: one violin per level with the median and interquartile range marked;}
+    {- string vs numeric: one raincloud per level (half violin, box plot, and jittered points);}
     {- string vs string: a mosaic shaded by chi-squared Pearson residuals, with its p-value.}}
 
     Values are copied at construction, so the frame need not outlive the matrix. Rows with a
@@ -21499,7 +25692,7 @@ module Splom : sig
       Groups are its sorted distinct non-missing values, and group k takes
       [palette[k % palette.size()]]. Each group gets its own points, diagonal density, smooth and
       prediction band, and density contours; rows with a missing group are left out of those
-      panels. When the column is also a panel variable its violins, bars, and mosaic axis share
+      panels. When the column is also a panel variable its rainclouds, bars, and mosaic axis share
       the colors. Pass "" to clear the grouping. Clears point_colors().
 
       {b Example:}
@@ -21541,7 +25734,7 @@ module Splom : sig
       @return This matrix, for chaining. *)
   val point_colors : [> `Splom ] obj -> [> `RGB ] obj list -> splom
 
-  (** Sets the fills cycled over categorical levels in violins and stacked bars.
+  (** Sets the fills cycled over categorical levels in rainclouds and stacked bars.
 
       An empty vector restores the default palette. group_by() and the factor form of set_col()
       override it for their own column. Scatter points are unaffected.
@@ -21625,7 +25818,7 @@ module Splom : sig
       @raise Invalid_argument If [value] is zero. (C++ [std::invalid_argument]) *)
   val bins : [> `Splom ] obj -> int -> splom
 
-  (** Toggles the light background grid of the scatter and violin panels (default on).
+  (** Toggles the light background grid of the scatter and raincloud panels (default on).
 
       {b Example:}
 
@@ -21970,6 +26163,20 @@ module LM : sig
 
       C++: [datamunge::graphics::RPlot datamunge::LM::plot_residuals_vs_leverage() const] *)
   val plot_residuals_vs_leverage : [> `LM ] obj -> r_plot
+
+  (** The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+      C++: [datamunge::graphics::RPlot datamunge::LM::plot_residuals() const]
+
+      @return The plot. *)
+  val plot_residuals : [> `LM ] obj -> r_plot
+
+  (** The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+      C++: [datamunge::graphics::RLayout datamunge::LM::plot_diagnostics() const]
+
+      @return The layout of the standard figures. *)
+  val plot_diagnostics : [> `LM ] obj -> r_layout
 
   (** Saves all four diagnostic plots as "<path_prefix>_<name>.svg".
 
@@ -22845,6 +27052,25 @@ module DecisionTreeClassifier : sig
       @param grid_resolution the C++ argument [grid_resolution] (optional; C++ default [60]) *)
   val plot_decision_regions : ?grid_resolution:int -> [> `DecisionTreeClassifier ] obj -> string -> string -> r_plot
 
+  (** The model's standard diagnostic panel: the training confusion matrix and the model's other
+      standard figures (see the core model's plot_diagnostics()).
+
+      C++:
+      [datamunge::graphics::RLayout datamunge::DecisionTreeClassifier::plot_diagnostics() const]
+
+      @return The layout. *)
+  val plot_diagnostics : [> `DecisionTreeClassifier ] obj -> r_layout
+
+  (** Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+
+      C++:
+      [datamunge::graphics::RPlot datamunge::DecisionTreeClassifier::plot_importance(std::size_t top = 0) const]
+
+      @param top Draw only the [top] most important predictors; 0 draws all. (optional; C++
+        default [0])
+      @return The plot. *)
+  val plot_importance : ?top:int -> [> `DecisionTreeClassifier ] obj -> r_plot
+
   (** [Some x] when the object is (in C++) a [datamunge::DecisionTreeClassifier] or derives from it, [None] otherwise. *)
   val cast : 'a obj -> t option
 
@@ -22953,6 +27179,31 @@ module DecisionTreeRegressor : sig
       C++:
       [datamunge::graphics::RPlot datamunge::DecisionTreeRegressor::plot_residuals_vs_fitted() const] *)
   val plot_residuals_vs_fitted : [> `DecisionTreeRegressor ] obj -> r_plot
+
+  (** The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+      C++: [datamunge::graphics::RPlot datamunge::DecisionTreeRegressor::plot_residuals() const]
+
+      @return The plot. *)
+  val plot_residuals : [> `DecisionTreeRegressor ] obj -> r_plot
+
+  (** The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+      C++:
+      [datamunge::graphics::RLayout datamunge::DecisionTreeRegressor::plot_diagnostics() const]
+
+      @return The layout of the standard figures. *)
+  val plot_diagnostics : [> `DecisionTreeRegressor ] obj -> r_layout
+
+  (** Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+
+      C++:
+      [datamunge::graphics::RPlot datamunge::DecisionTreeRegressor::plot_importance(std::size_t top = 0) const]
+
+      @param top Draw only the [top] most important predictors; 0 draws all. (optional; C++
+        default [0])
+      @return The plot. *)
+  val plot_importance : ?top:int -> [> `DecisionTreeRegressor ] obj -> r_plot
 
   (** [Some x] when the object is (in C++) a [datamunge::DecisionTreeRegressor] or derives from it, [None] otherwise. *)
   val cast : 'a obj -> t option
@@ -23089,6 +27340,25 @@ module RandomForestClassifier : sig
       @param grid_resolution the C++ argument [grid_resolution] (optional; C++ default [60]) *)
   val plot_decision_regions : ?grid_resolution:int -> [> `RandomForestClassifier ] obj -> string -> string -> r_plot
 
+  (** The model's standard diagnostic panel: the training confusion matrix and the model's other
+      standard figures (see the core model's plot_diagnostics()).
+
+      C++:
+      [datamunge::graphics::RLayout datamunge::RandomForestClassifier::plot_diagnostics() const]
+
+      @return The layout. *)
+  val plot_diagnostics : [> `RandomForestClassifier ] obj -> r_layout
+
+  (** Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+
+      C++:
+      [datamunge::graphics::RPlot datamunge::RandomForestClassifier::plot_importance(std::size_t top = 0) const]
+
+      @param top Draw only the [top] most important predictors; 0 draws all. (optional; C++
+        default [0])
+      @return The plot. *)
+  val plot_importance : ?top:int -> [> `RandomForestClassifier ] obj -> r_plot
+
   (** [Some x] when the object is (in C++) a [datamunge::RandomForestClassifier] or derives from it, [None] otherwise. *)
   val cast : 'a obj -> t option
 
@@ -23208,6 +27478,31 @@ module RandomForestRegressor : sig
       C++:
       [datamunge::graphics::RPlot datamunge::RandomForestRegressor::plot_residuals_vs_fitted() const] *)
   val plot_residuals_vs_fitted : [> `RandomForestRegressor ] obj -> r_plot
+
+  (** The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+      C++: [datamunge::graphics::RPlot datamunge::RandomForestRegressor::plot_residuals() const]
+
+      @return The plot. *)
+  val plot_residuals : [> `RandomForestRegressor ] obj -> r_plot
+
+  (** The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+      C++:
+      [datamunge::graphics::RLayout datamunge::RandomForestRegressor::plot_diagnostics() const]
+
+      @return The layout of the standard figures. *)
+  val plot_diagnostics : [> `RandomForestRegressor ] obj -> r_layout
+
+  (** Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+
+      C++:
+      [datamunge::graphics::RPlot datamunge::RandomForestRegressor::plot_importance(std::size_t top = 0) const]
+
+      @param top Draw only the [top] most important predictors; 0 draws all. (optional; C++
+        default [0])
+      @return The plot. *)
+  val plot_importance : ?top:int -> [> `RandomForestRegressor ] obj -> r_plot
 
   (** [Some x] when the object is (in C++) a [datamunge::RandomForestRegressor] or derives from it, [None] otherwise. *)
   val cast : 'a obj -> t option
@@ -23369,6 +27664,20 @@ module ElasticNet : sig
       C++: [datamunge::graphics::RPlot datamunge::ElasticNet::plot_residuals_vs_fitted() const] *)
   val plot_residuals_vs_fitted : [> `ElasticNet ] obj -> r_plot
 
+  (** The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+      C++: [datamunge::graphics::RPlot datamunge::ElasticNet::plot_residuals() const]
+
+      @return The plot. *)
+  val plot_residuals : [> `ElasticNet ] obj -> r_plot
+
+  (** The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+      C++: [datamunge::graphics::RLayout datamunge::ElasticNet::plot_diagnostics() const]
+
+      @return The layout of the standard figures. *)
+  val plot_diagnostics : [> `ElasticNet ] obj -> r_layout
+
   (** [Some x] when the object is (in C++) a [datamunge::ElasticNet] or derives from it, [None] otherwise. *)
   val cast : 'a obj -> t option
 
@@ -23512,6 +27821,20 @@ module Ridge : sig
 
       C++: [datamunge::graphics::RPlot datamunge::Ridge::plot_residuals_vs_fitted() const] *)
   val plot_residuals_vs_fitted : [> `Ridge ] obj -> r_plot
+
+  (** The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+      C++: [datamunge::graphics::RPlot datamunge::Ridge::plot_residuals() const]
+
+      @return The plot. *)
+  val plot_residuals : [> `Ridge ] obj -> r_plot
+
+  (** The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+      C++: [datamunge::graphics::RLayout datamunge::Ridge::plot_diagnostics() const]
+
+      @return The layout of the standard figures. *)
+  val plot_diagnostics : [> `Ridge ] obj -> r_layout
 
   (** [Some x] when the object is (in C++) a [datamunge::Ridge] or derives from it, [None] otherwise. *)
   val cast : 'a obj -> t option
@@ -23662,6 +27985,20 @@ module Lasso : sig
       C++: [datamunge::graphics::RPlot datamunge::Lasso::plot_residuals_vs_fitted() const] *)
   val plot_residuals_vs_fitted : [> `Lasso ] obj -> r_plot
 
+  (** The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+      C++: [datamunge::graphics::RPlot datamunge::Lasso::plot_residuals() const]
+
+      @return The plot. *)
+  val plot_residuals : [> `Lasso ] obj -> r_plot
+
+  (** The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+      C++: [datamunge::graphics::RLayout datamunge::Lasso::plot_diagnostics() const]
+
+      @return The layout of the standard figures. *)
+  val plot_diagnostics : [> `Lasso ] obj -> r_layout
+
   (** [Some x] when the object is (in C++) a [datamunge::Lasso] or derives from it, [None] otherwise. *)
   val cast : 'a obj -> t option
 
@@ -23777,6 +28114,14 @@ module KNNClassifier : sig
       @param grid_resolution the C++ argument [grid_resolution] (optional; C++ default [60]) *)
   val plot_decision_regions : ?grid_resolution:int -> [> `KNNClassifier ] obj -> string -> string -> r_plot
 
+  (** The model's standard diagnostic panel: the training confusion matrix and the model's other
+      standard figures (see the core model's plot_diagnostics()).
+
+      C++: [datamunge::graphics::RLayout datamunge::KNNClassifier::plot_diagnostics() const]
+
+      @return The layout. *)
+  val plot_diagnostics : [> `KNNClassifier ] obj -> r_layout
+
   (** [Some x] when the object is (in C++) a [datamunge::KNNClassifier] or derives from it, [None] otherwise. *)
   val cast : 'a obj -> t option
 
@@ -23868,6 +28213,20 @@ module KNNRegressor : sig
 
       C++: [datamunge::graphics::RPlot datamunge::KNNRegressor::plot_residuals_vs_fitted() const] *)
   val plot_residuals_vs_fitted : [> `KNNRegressor ] obj -> r_plot
+
+  (** The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+      C++: [datamunge::graphics::RPlot datamunge::KNNRegressor::plot_residuals() const]
+
+      @return The plot. *)
+  val plot_residuals : [> `KNNRegressor ] obj -> r_plot
+
+  (** The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+      C++: [datamunge::graphics::RLayout datamunge::KNNRegressor::plot_diagnostics() const]
+
+      @return The layout of the standard figures. *)
+  val plot_diagnostics : [> `KNNRegressor ] obj -> r_layout
 
   (** [Some x] when the object is (in C++) a [datamunge::KNNRegressor] or derives from it, [None] otherwise. *)
   val cast : 'a obj -> t option
@@ -25575,6 +29934,24 @@ module GBMClassifier : sig
       C++: [datamunge::graphics::RPlot datamunge::GBMClassifier::plot_training_deviance() const] *)
   val plot_training_deviance : [> `GBMClassifier ] obj -> r_plot
 
+  (** The model's standard diagnostic panel: the training confusion matrix and the model's other
+      standard figures (see the core model's plot_diagnostics()).
+
+      C++: [datamunge::graphics::RLayout datamunge::GBMClassifier::plot_diagnostics() const]
+
+      @return The layout. *)
+  val plot_diagnostics : [> `GBMClassifier ] obj -> r_layout
+
+  (** Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+
+      C++:
+      [datamunge::graphics::RPlot datamunge::GBMClassifier::plot_importance(std::size_t top = 0) const]
+
+      @param top Draw only the [top] most important predictors; 0 draws all. (optional; C++
+        default [0])
+      @return The plot. *)
+  val plot_importance : ?top:int -> [> `GBMClassifier ] obj -> r_plot
+
   (** [Some x] when the object is (in C++) a [datamunge::GBMClassifier] or derives from it, [None] otherwise. *)
   val cast : 'a obj -> t option
 
@@ -25686,6 +30063,30 @@ module GBMRegressor : sig
 
       C++: [datamunge::graphics::RPlot datamunge::GBMRegressor::plot_training_deviance() const] *)
   val plot_training_deviance : [> `GBMRegressor ] obj -> r_plot
+
+  (** The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+      C++: [datamunge::graphics::RPlot datamunge::GBMRegressor::plot_residuals() const]
+
+      @return The plot. *)
+  val plot_residuals : [> `GBMRegressor ] obj -> r_plot
+
+  (** The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+      C++: [datamunge::graphics::RLayout datamunge::GBMRegressor::plot_diagnostics() const]
+
+      @return The layout of the standard figures. *)
+  val plot_diagnostics : [> `GBMRegressor ] obj -> r_layout
+
+  (** Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+
+      C++:
+      [datamunge::graphics::RPlot datamunge::GBMRegressor::plot_importance(std::size_t top = 0) const]
+
+      @param top Draw only the [top] most important predictors; 0 draws all. (optional; C++
+        default [0])
+      @return The plot. *)
+  val plot_importance : ?top:int -> [> `GBMRegressor ] obj -> r_plot
 
   (** [Some x] when the object is (in C++) a [datamunge::GBMRegressor] or derives from it, [None] otherwise. *)
   val cast : 'a obj -> t option
@@ -25824,6 +30225,24 @@ module XGBoostClassifier : sig
       [datamunge::graphics::RPlot datamunge::XGBoostClassifier::plot_training_deviance() const] *)
   val plot_training_deviance : [> `XGBoostClassifier ] obj -> r_plot
 
+  (** The model's standard diagnostic panel: the training confusion matrix and the model's other
+      standard figures (see the core model's plot_diagnostics()).
+
+      C++: [datamunge::graphics::RLayout datamunge::XGBoostClassifier::plot_diagnostics() const]
+
+      @return The layout. *)
+  val plot_diagnostics : [> `XGBoostClassifier ] obj -> r_layout
+
+  (** Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+
+      C++:
+      [datamunge::graphics::RPlot datamunge::XGBoostClassifier::plot_importance(std::size_t top = 0) const]
+
+      @param top Draw only the [top] most important predictors; 0 draws all. (optional; C++
+        default [0])
+      @return The plot. *)
+  val plot_importance : ?top:int -> [> `XGBoostClassifier ] obj -> r_plot
+
   (** [Some x] when the object is (in C++) a [datamunge::XGBoostClassifier] or derives from it, [None] otherwise. *)
   val cast : 'a obj -> t option
 
@@ -25942,6 +30361,30 @@ module XGBoostRegressor : sig
       C++:
       [datamunge::graphics::RPlot datamunge::XGBoostRegressor::plot_training_deviance() const] *)
   val plot_training_deviance : [> `XGBoostRegressor ] obj -> r_plot
+
+  (** The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+      C++: [datamunge::graphics::RPlot datamunge::XGBoostRegressor::plot_residuals() const]
+
+      @return The plot. *)
+  val plot_residuals : [> `XGBoostRegressor ] obj -> r_plot
+
+  (** The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+      C++: [datamunge::graphics::RLayout datamunge::XGBoostRegressor::plot_diagnostics() const]
+
+      @return The layout of the standard figures. *)
+  val plot_diagnostics : [> `XGBoostRegressor ] obj -> r_layout
+
+  (** Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+
+      C++:
+      [datamunge::graphics::RPlot datamunge::XGBoostRegressor::plot_importance(std::size_t top = 0) const]
+
+      @param top Draw only the [top] most important predictors; 0 draws all. (optional; C++
+        default [0])
+      @return The plot. *)
+  val plot_importance : ?top:int -> [> `XGBoostRegressor ] obj -> r_plot
 
   (** [Some x] when the object is (in C++) a [datamunge::XGBoostRegressor] or derives from it, [None] otherwise. *)
   val cast : 'a obj -> t option
@@ -26072,6 +30515,20 @@ module KernelRegression : sig
 
       C++: [datamunge::graphics::RPlot datamunge::KernelRegression::plot_cv_curve() const] *)
   val plot_cv_curve : [> `KernelRegression ] obj -> r_plot
+
+  (** The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+      C++: [datamunge::graphics::RPlot datamunge::KernelRegression::plot_residuals() const]
+
+      @return The plot. *)
+  val plot_residuals : [> `KernelRegression ] obj -> r_plot
+
+  (** The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+      C++: [datamunge::graphics::RLayout datamunge::KernelRegression::plot_diagnostics() const]
+
+      @return The layout of the standard figures. *)
+  val plot_diagnostics : [> `KernelRegression ] obj -> r_layout
 
   (** [Some x] when the object is (in C++) a [datamunge::KernelRegression] or derives from it, [None] otherwise. *)
   val cast : 'a obj -> t option
@@ -26240,6 +30697,22 @@ module GaussianProcessRegression : sig
       [datamunge::graphics::RPlot datamunge::GaussianProcessRegression::plot_length_scale_profile() const] *)
   val plot_length_scale_profile : [> `GaussianProcessRegression ] obj -> r_plot
 
+  (** The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+      C++:
+      [datamunge::graphics::RPlot datamunge::GaussianProcessRegression::plot_residuals() const]
+
+      @return The plot. *)
+  val plot_residuals : [> `GaussianProcessRegression ] obj -> r_plot
+
+  (** The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+      C++:
+      [datamunge::graphics::RLayout datamunge::GaussianProcessRegression::plot_diagnostics() const]
+
+      @return The layout of the standard figures. *)
+  val plot_diagnostics : [> `GaussianProcessRegression ] obj -> r_layout
+
   (** [Some x] when the object is (in C++) a [datamunge::GaussianProcessRegression] or derives from it, [None] otherwise. *)
   val cast : 'a obj -> t option
 
@@ -26351,6 +30824,15 @@ module NaiveBayesClassifier : sig
       @param y_feature the C++ argument [y_feature]
       @param grid_resolution the C++ argument [grid_resolution] (optional; C++ default [60]) *)
   val plot_decision_regions : ?grid_resolution:int -> [> `NaiveBayesClassifier ] obj -> string -> string -> r_plot
+
+  (** The model's standard diagnostic panel: the training confusion matrix and the model's other
+      standard figures (see the core model's plot_diagnostics()).
+
+      C++:
+      [datamunge::graphics::RLayout datamunge::NaiveBayesClassifier::plot_diagnostics() const]
+
+      @return The layout. *)
+  val plot_diagnostics : [> `NaiveBayesClassifier ] obj -> r_layout
 
   (** [Some x] when the object is (in C++) a [datamunge::NaiveBayesClassifier] or derives from it, [None] otherwise. *)
   val cast : 'a obj -> t option
@@ -26558,6 +31040,20 @@ module GLM : sig
 
       C++: [datamunge::graphics::RPlot datamunge::GLM::plot_residuals_vs_leverage() const] *)
   val plot_residuals_vs_leverage : [> `GLM ] obj -> r_plot
+
+  (** The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+
+      C++: [datamunge::graphics::RPlot datamunge::GLM::plot_residuals() const]
+
+      @return The plot. *)
+  val plot_residuals : [> `GLM ] obj -> r_plot
+
+  (** The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+
+      C++: [datamunge::graphics::RLayout datamunge::GLM::plot_diagnostics() const]
+
+      @return The layout of the standard figures. *)
+  val plot_diagnostics : [> `GLM ] obj -> r_layout
 
   (** C++ [datamunge::GLM::save_diagnostic_plots].
 
@@ -32157,6 +36653,126 @@ val resultant : [> `Polynomial ] obj -> [> `Polynomial ] obj -> float
     @param p the C++ argument [p] *)
 val discriminant : [> `Polynomial ] obj -> float
 
+(** [n] colours from green through yellow and brown to near-white, as R's [terrain.colors(n)].
+
+    C++: [std::vector<RGBA> datamunge::graphics::terrain_colors(std::size_t n)]
+
+    @param n Number of colours (at least 1).
+    @return The palette, low to high.
+    @raise Invalid_argument If [n] is 0. (C++ [std::invalid_argument]) *)
+val terrain_colors : int -> rgb list
+
+(** [n] colours from dark blue through white to dark red, a diverging palette for signed values
+    such as correlations (ColorBrewer's RdBu, reversed so that low is blue).
+
+    Interpolates linearly between the seven RdBu anchor colours; an odd [n] puts pure near-white
+    (247, 247, 247) in the middle, so with [z_min = -z_max] in RPlot::image() zero maps to
+    white.
+
+    {b Example:}
+
+    {@cpp[
+    const auto pal = dm::graphics::diverging_colors(3);
+    std::print("{} {} {}\n", pal[0].r, pal[1].g, pal[2].r);  // 33 247 178
+    ]}
+
+    {b References:}
+
+    {ul
+    {- C. Brewer, ColorBrewer 2.0 (RdBu scheme): https://colorbrewer2.org}}
+
+    C++: [std::vector<RGBA> datamunge::graphics::diverging_colors(std::size_t n)]
+
+    @param n Number of colours (at least 1; 1 gives the white midpoint).
+    @return The palette, low (blue) to high (red).
+    @raise Invalid_argument If [n] is 0. (C++ [std::invalid_argument])
+    @see "terrain_colors()" C++ [terrain_colors()]
+    @see "RPlot::image()" C++ [RPlot::image()] *)
+val diverging_colors : int -> rgb list
+
+(** [n] colours of the viridis scale, from dark purple through blue and green to yellow,
+    matching R's [viridisLite::viridis(n)] at n = 10.
+
+    Viridis is perceptually uniform, so equal steps in value look like equal steps in colour,
+    and it stays readable in greyscale and for the common forms of colour blindness. Colours are
+    interpolated linearly between viridis(10)'s ten anchors.
+
+    {b Example:}
+
+    {@cpp[
+    const auto pal = dm::graphics::viridis_colors(10);
+    std::print("{} {} {}\n", pal[0].r, pal[5].g, pal[9].b);  // 68 158 37
+    ]}
+
+    {b References:}
+
+    {ul
+    {- S. van der Walt and N. Smith (2015). "mpl colourmaps" (viridis): https://bids.github.io/colormap/}
+    {- viridisLite: https://sjmgarnier.github.io/viridisLite/}}
+
+    C++: [std::vector<RGBA> datamunge::graphics::viridis_colors(std::size_t n)]
+
+    @param n Number of colours (at least 1).
+    @return The palette, low (purple) to high (yellow).
+    @raise Invalid_argument If [n] is 0. (C++ [std::invalid_argument])
+    @see "value_colors()" C++ [value_colors()]
+    @see "terrain_colors()" C++ [terrain_colors()] *)
+val viridis_colors : int -> rgb list
+
+(** One colour per value on a continuous scale, for colouring scatter points by a numeric
+    variable (ggplot2's [scale_colour_viridis_c()]).
+
+    Each value is mapped linearly from \[[z_min], [z_max]\] to the palette and rounded to the
+    nearest entry; values outside are clamped, NaN values get grey (190, 190, 190), and a zero
+    range maps everything to the middle colour. Pass the result to RPlot::points_colored().
+
+    {b Example:}
+
+    {@cpp[
+    const auto cols = dm::graphics::value_colors({0.0, 0.5, 1.0}, dm::graphics::viridis_colors(3));
+    std::print("{} {} {}\n", cols[0].r, cols[1].r, cols[2].r);  // 68 35 253
+    ]}
+
+    C++:
+    [std::vector<RGBA> datamunge::graphics::value_colors(const std::vector<double> & values, std::vector<RGBA> palette = {}, double z_min = ..., double z_max = ...)]
+
+    @param values Values to colour.
+    @param palette Colours from low to high (default viridis_colors(256)). (optional; C++
+      default [{}])
+    @param z_min Value of the first colour; NaN (the default) uses the smallest value.
+      (optional: C++ default)
+    @param z_max Value of the last colour; NaN (the default) uses the largest value. (optional:
+      C++ default)
+    @return One colour per value.
+    @see "viridis_colors()" C++ [viridis_colors()]
+    @see "RPlot::points_colored()" C++ [RPlot::points_colored()] *)
+val value_colors : ?palette:[> `RGB ] obj list -> ?z_min:float -> ?z_max:float -> float array -> rgb list
+
+(** Integrate one HMC proposal with fixed step size and caller-provided momentum. The mass
+    matrix is the identity. The caller can apply the Metropolis correction by accepting when
+    log(uniform) is less than -energy_change.
+
+    {@cpp[
+    dm::bayes::AutodiffModel density([](auto&, const auto& q) { return -.5 * q[0] * q[0]; });
+    auto proposal = dm::bayes::hmc_proposal(density, {1.0}, {0.0}, .1, 10);
+    ]}
+
+    C++:
+    [HMCProposal datamunge::bayes::hmc_proposal(optim::DifferentiableFunction & log_posterior, const std::vector<double> & position, const std::vector<double> & momentum, double step_size, std::size_t num_steps)]
+
+    @param log_posterior Differentiable log density, up to an additive constant.
+    @param position Finite initial position on the unconstrained scale.
+    @param momentum Finite initial momentum with the same dimension.
+    @param step_size Positive finite leapfrog step size.
+    @param num_steps Positive number of leapfrog steps.
+    @return Proposed position and momentum and their signed energy change. Nonfinite proposed
+      energy is reported as computed for divergence diagnostics.
+    @raise Invalid_argument Invalid dimensions, inputs or step size. (C++
+      [std::invalid_argument])
+    @see "HMC" C++ [HMC]
+    @see "leapfrog_gaussian_acceptance()" C++ [leapfrog_gaussian_acceptance()] *)
+val hmc_proposal : [> `DifferentiableFunction ] obj -> float array -> float array -> float -> int -> hmc_proposal
+
 (** Exact expected Metropolis acceptance of one HMC proposal (fixed step size and number of
     leapfrog steps, unit mass) on a one-dimensional
 
@@ -32775,8 +37391,9 @@ val kmeans_segment : ?max_iterations:int -> ?seed:int -> [> `Image ] obj -> int 
     @see "fetch()" C++ [fetch()] *)
 val data_home : unit -> string
 
-(** The names fetch() accepts, sorted: "california_housing", "cifar10", "cifar100", "diamonds",
-    "fashion_mnist", "karate_club", "mnist", "rebot_devarm", "sudoku".
+(** Sorted canonical names accepted by fetch(), including audited UCI tables.
+
+    UCI aliases are listed by datasets::uci_catalog().
 
     {b Example:}
 
@@ -32784,26 +37401,29 @@ val data_home : unit -> string
     for (const auto& name : dm::datasets::downloadable()) std::print("{}\n", name);
     ]}
 
-    C++: [std::vector<std::string> datamunge::datasets::downloadable()] *)
+    C++: [std::vector<std::string> datamunge::datasets::downloadable()]
+
+    @return An owned list of names, with no network or filesystem access. *)
 val downloadable : unit -> string list
 
 (** Makes sure a downloadable dataset is on disk and returns where it is.
 
-    For the tabular datasets ("diamonds", "california_housing") this is the CSV file. For the
-    image datasets it is a directory: "mnist" and "fashion_mnist" hold the four uncompressed IDX
-    files ([train-images-idx3-ubyte], ...); "cifar10" holds [data_batch_1..5.bin] and
-    [test_batch.bin]; "cifar100" holds [train.bin] and [test.bin] (the binary versions);
-    "sudoku" holds Norvig's [easy50.txt], [top95.txt] and [hardest.txt]. "karate_club" holds
-    the970-byte original ZIP, GML topology and source README; every cached archive/member is
-    checksum-verified. karate_club() reads34nodes/78edges. "rebot_devarm" holds 38 pinned Seeed
-    DevArm CAD/URDF/STL files and the CERN-OHL-W-2.0 source license in their upstream relative
-    directory layout. DevArm verifies the size and SHA-256 of every cached file on every call;
-    changed files throw without replacement. Missing files are staged and verified before
-    publication. It uses the same offline/mirror/cache controls, and works without the optional
-    native data-preparation dependencies. Hashing uses memory proportional to the largest source
-    file (about 35 MB). Approximate download sizes: diamonds 2.7 MB, california_housing 1.4 MB,
-    MNIST 11 MB, Fashion-MNIST 30 MB, CIFAR-10 163 MB, CIFAR-100 161 MB, sudoku 14 KB, DevArm 56
-    MB.
+    For tabular datasets this is the CSV file. UCI names such as "uci_53" and "uci_iris" point
+    to the same cache. UCI verifies size and SHA-256 on every access and stages complete bytes
+    before publishing them. For the image datasets it is a directory: "mnist" and
+    "fashion_mnist" hold the four uncompressed IDX files ([train-images-idx3-ubyte], ...);
+    "cifar10" holds [data_batch_1..5.bin] and [test_batch.bin]; "cifar100" holds [train.bin] and
+    [test.bin] (the binary versions); "sudoku" holds Norvig's [easy50.txt], [top95.txt] and
+    [hardest.txt]. "karate_club" holds the970-byte original ZIP, GML topology and source README;
+    every cached archive/member is checksum-verified. karate_club() reads34nodes/78edges.
+    "rebot_devarm" holds 38 pinned Seeed DevArm CAD/URDF/STL files and the CERN-OHL-W-2.0 source
+    license in their upstream relative directory layout. DevArm verifies the size and SHA-256 of
+    every cached file on every call; changed files throw without replacement. Missing files are
+    staged and verified before publication. It uses the same offline/mirror/cache controls, and
+    works without the optional native data-preparation dependencies. Hashing uses memory
+    proportional to the largest source file (about 35 MB). Approximate download sizes: diamonds
+    2.7 MB, california_housing 1.4 MB, MNIST 11 MB, Fashion-MNIST 30 MB, CIFAR-10 163 MB,
+    CIFAR-100 161 MB, sudoku 14 KB, DevArm 56 MB.
 
     {b Example:}
 
@@ -32821,9 +37441,9 @@ val downloadable : unit -> string list
     C++:
     [std::string datamunge::datasets::fetch(const std::string & name, const std::string & directory = "")]
 
-    @param name One of downloadable().
+    @param name One of downloadable() or a registered UCI alias.
     @param directory Where the files live; empty means [data_home() + "/" + name]. Files already
-      present there are used as they are, except DevArm and karate_club's verified files.
+      present there are used as they are, except UCI, DevArm and karate_club's verified files.
       (optional; C++ default [""])
     @return The local path of the CSV file or the dataset directory.
     @raise Invalid_argument for an unknown name. (C++ [std::invalid_argument])
@@ -33276,101 +37896,6 @@ val convex_hull_trace : ?options:[> `ConvexHullOptions ] obj -> [> `Point2D ] ob
     @see "random_point_cloud()" C++ [random_point_cloud()] *)
 val sample_gaussian_points : ?count:int -> ?seed:int -> ?max_points:int -> unit -> point2_d list
 
-(** [n] colours from green through yellow and brown to near-white, as R's [terrain.colors(n)].
-
-    C++: [std::vector<RGBA> datamunge::graphics::terrain_colors(std::size_t n)]
-
-    @param n Number of colours (at least 1).
-    @return The palette, low to high.
-    @raise Invalid_argument If [n] is 0. (C++ [std::invalid_argument]) *)
-val terrain_colors : int -> rgb list
-
-(** [n] colours from dark blue through white to dark red, a diverging palette for signed values
-    such as correlations (ColorBrewer's RdBu, reversed so that low is blue).
-
-    Interpolates linearly between the seven RdBu anchor colours; an odd [n] puts pure near-white
-    (247, 247, 247) in the middle, so with [z_min = -z_max] in RPlot::image() zero maps to
-    white.
-
-    {b Example:}
-
-    {@cpp[
-    const auto pal = dm::graphics::diverging_colors(3);
-    std::print("{} {} {}\n", pal[0].r, pal[1].g, pal[2].r);  // 33 247 178
-    ]}
-
-    {b References:}
-
-    {ul
-    {- C. Brewer, ColorBrewer 2.0 (RdBu scheme): https://colorbrewer2.org}}
-
-    C++: [std::vector<RGBA> datamunge::graphics::diverging_colors(std::size_t n)]
-
-    @param n Number of colours (at least 1; 1 gives the white midpoint).
-    @return The palette, low (blue) to high (red).
-    @raise Invalid_argument If [n] is 0. (C++ [std::invalid_argument])
-    @see "terrain_colors()" C++ [terrain_colors()]
-    @see "RPlot::image()" C++ [RPlot::image()] *)
-val diverging_colors : int -> rgb list
-
-(** [n] colours of the viridis scale, from dark purple through blue and green to yellow,
-    matching R's [viridisLite::viridis(n)] at n = 10.
-
-    Viridis is perceptually uniform, so equal steps in value look like equal steps in colour,
-    and it stays readable in greyscale and for the common forms of colour blindness. Colours are
-    interpolated linearly between viridis(10)'s ten anchors.
-
-    {b Example:}
-
-    {@cpp[
-    const auto pal = dm::graphics::viridis_colors(10);
-    std::print("{} {} {}\n", pal[0].r, pal[5].g, pal[9].b);  // 68 158 37
-    ]}
-
-    {b References:}
-
-    {ul
-    {- S. van der Walt and N. Smith (2015). "mpl colourmaps" (viridis): https://bids.github.io/colormap/}
-    {- viridisLite: https://sjmgarnier.github.io/viridisLite/}}
-
-    C++: [std::vector<RGBA> datamunge::graphics::viridis_colors(std::size_t n)]
-
-    @param n Number of colours (at least 1).
-    @return The palette, low (purple) to high (yellow).
-    @raise Invalid_argument If [n] is 0. (C++ [std::invalid_argument])
-    @see "value_colors()" C++ [value_colors()]
-    @see "terrain_colors()" C++ [terrain_colors()] *)
-val viridis_colors : int -> rgb list
-
-(** One colour per value on a continuous scale, for colouring scatter points by a numeric
-    variable (ggplot2's [scale_colour_viridis_c()]).
-
-    Each value is mapped linearly from \[[z_min], [z_max]\] to the palette and rounded to the
-    nearest entry; values outside are clamped, NaN values get grey (190, 190, 190), and a zero
-    range maps everything to the middle colour. Pass the result to RPlot::points_colored().
-
-    {b Example:}
-
-    {@cpp[
-    const auto cols = dm::graphics::value_colors({0.0, 0.5, 1.0}, dm::graphics::viridis_colors(3));
-    std::print("{} {} {}\n", cols[0].r, cols[1].r, cols[2].r);  // 68 35 253
-    ]}
-
-    C++:
-    [std::vector<RGBA> datamunge::graphics::value_colors(const std::vector<double> & values, std::vector<RGBA> palette = {}, double z_min = ..., double z_max = ...)]
-
-    @param values Values to colour.
-    @param palette Colours from low to high (default viridis_colors(256)). (optional; C++
-      default [{}])
-    @param z_min Value of the first colour; NaN (the default) uses the smallest value.
-      (optional: C++ default)
-    @param z_max Value of the last colour; NaN (the default) uses the largest value. (optional:
-      C++ default)
-    @return One colour per value.
-    @see "viridis_colors()" C++ [viridis_colors()]
-    @see "RPlot::points_colored()" C++ [RPlot::points_colored()] *)
-val value_colors : ?palette:[> `RGB ] obj list -> ?z_min:float -> ?z_max:float -> float array -> rgb list
-
 (** Compute the complete logical capture size without allocating a DTW matrix. Checks positive
     lengths, int path-index representability and size_t geometry. A representable count does not
     promise that the corresponding buffers fit memory.
@@ -33575,83 +38100,200 @@ val plot_dtw_alignment : ?offset:float -> ?max_pairs:int -> float array -> float
     @param q the C++ argument [q] *)
 val discrete_frechet_distance : [> `Point2D ] obj list -> [> `Point2D ] obj list -> float
 
-(** C++ [datamunge::geometry::detail::circle_from_one_point].
+(** Compute a seeded incremental enclosing circle using three nested loops. Fixed MT19937-64
+    seed42 and std::shuffle preserve ordinary processing order on the same standard library.
+    One/two/three-point boundary rebuilds use translated long-double geometry, exact orientation
+    for collinearity, and overflow checks. Collinear triples use the farthest-pair diameter.
+    Containment tolerance is1e-9*max(1,radius), so the returned circle is a numerical
+    approximation, not an exact enclosure/minimality certificate. O(n^3) worst-case tests, O(n)
+    copied driver storage. No expected-linear guarantee for this particular loop implementation
+    or timing claim.
+
+    {b Example:}
+
+    {@cpp[
+    auto c=dm::geometry::min_enclosing_circle({{0,0},{2,0},{1,0}});
+    std::print("{} {}\n",c.center.x,c.radius); // 1 1
+    ]}
+
+    {b References:}
+
+    {ul
+    {- E. Welzl (1991), Smallest enclosing disks (balls and ellipsoids), LNCS555,359–370, doi:10.1007/BFb0038202 (boundary-set framework; explicit nested-loop variant here).}}
+
+    C++: [Circle datamunge::geometry::min_enclosing_circle(std::vector<Point2D> points)]
+
+    @param points Nonempty finite points; duplicates and collinearity allowed.
+    @return Owned finite center/radius.
+    @raise Invalid_argument If input is empty or nonfinite. (C++ [std::invalid_argument])
+    @raise Error [(`Arithmetic, _)] If rebuilt center/radius is unrepresentable. (C++
+      [std::overflow_error])
+    @see "min_enclosing_circle_trace()" C++ [min_enclosing_circle_trace()]
+    @see "enclosing_circle_check()" C++ [enclosing_circle_check()] *)
+val min_enclosing_circle : [> `Point2D ] obj list -> circle
+
+(** Capture actual containment/rebuild events of the ordinary producer. No replay. Three
+    copies/identity units per input are pre-admitted, then one per actual test. No partial trace
+    escapes a quota failure. History storage is proportional to admitted entries; zero disables
+    the optional cap.
+
+    {b Example:}
+
+    {@cpp[
+    auto t=dm::geometry::min_enclosing_circle_trace({{0,0},{2,0}});
+    std::print("{}\n",t.captured_entries); // 8
+    ]}
+
+    C++:
+    [EnclosingCircleTrace datamunge::geometry::min_enclosing_circle_trace(std::vector<Point2D> points, std::size_t max_entries = 1000000)]
+
+    @param points Nonempty finite points, retained by value in original order.
+    @param max_entries Capture cap, default1000000; zero disables. (optional; C++ default
+      [1000000])
+    @return Owned actual order, events and final circle.
+    @raise Invalid_argument If input is empty or nonfinite. (C++ [std::invalid_argument])
+    @raise Error [(`Arithmetic, _)] If circle geometry is unrepresentable. (C++
+      [std::overflow_error])
+    @raise Error [(`Length_error, _)] If quota/count geometry exceeds its limit. (C++
+      [std::length_error])
+    @raise Out_of_memory If allocation fails. (C++ [std::bad_alloc])
+    @see "EnclosingCircleTrace" C++ [EnclosingCircleTrace] *)
+val min_enclosing_circle_trace : ?max_entries:int -> [> `Point2D ] obj list -> enclosing_circle_trace
+
+(** Check supplied points using the producer's radial containment tolerance. O(n) work/storage.
+    No mutation, fitting or exact support/minimality assertion.
+
+    {b Example:}
+
+    {@cpp[
+    std::print("{}\n",dm::geometry::enclosing_circle_check({{1,0},1},{{0,0},{2,0}}).outside); // 0
+    ]}
+
+    C++:
+    [EnclosingCircleCheck datamunge::geometry::enclosing_circle_check(Circle circle, const std::vector<Point2D> & points)]
+
+    @param circle Finite center and finite nonnegative radius.
+    @param points Finite points, empty allowed.
+    @return Owned original-order residuals and tolerance-aware counts.
+    @raise Invalid_argument If any geometry is invalid/nonfinite. (C++ [std::invalid_argument])
+    @raise Error [(`Arithmetic, _)] If a residual cannot be represented as double. (C++
+      [std::overflow_error])
+    @see "min_enclosing_circle()" C++ [min_enclosing_circle()] *)
+val enclosing_circle_check : [> `Circle ] obj -> [> `Point2D ] obj list -> enclosing_circle_check
+
+(** Generate the original eighty-point normal cloud. Uses std::mt19937 seed2718281 and
+    normal_distribution(0,2), drawing x then y. Distribution implementation can differ across
+    standard libraries.
+
+    {b Example:}
+
+    {@cpp[
+    std::print("{}\n",dm::geometry::enclosing_circle_demo().size()); // 80
+    ]}
+
+    C++: [std::vector<Point2D> datamunge::geometry::enclosing_circle_demo()]
+
+    @return Owned original80 finite coordinates.
+    @see "min_enclosing_circle()" C++ [min_enclosing_circle()] *)
+val enclosing_circle_demo : unit -> point2_d list
+
+(** Sample a supplied circle's boundary for plotting, with a closing duplicate.
+
+    {b Example:}
+
+    {@cpp[
+    std::print("{}\n",dm::geometry::circle_boundary({{0,0},1},4).size()); // 5
+    ]}
+
+    C++:
+    [std::vector<Point2D> datamunge::geometry::circle_boundary(Circle circle, std::size_t segments = 100)]
+
+    @param circle Finite center/nonnegative finite radius.
+    @param segments Positive segment count, default100, at most1000000. (optional; C++ default
+      [100])
+    @return Owned segments+1 points, last equal to first.
+    @raise Invalid_argument If circle is invalid or segment count is zero. (C++
+      [std::invalid_argument])
+    @raise Error [(`Length_error, _)] If segment count exceeds1000000. (C++ [std::length_error])
+    @raise Error [(`Arithmetic, _)] If a boundary coordinate is unrepresentable. (C++
+      [std::overflow_error])
+    @see "Circle" C++ [Circle] *)
+val circle_boundary : ?segments:int -> [> `Circle ] obj -> point2_d list
+
+(** Construct a singleton zero-radius circle with finite-point validation.
+
+    {b Example:}
+
+    {@cpp[
+    std::print("{}\n",dm::geometry::detail::circle_from_one_point({1,2}).radius); // 0
+    ]}
 
     C++: [Circle datamunge::geometry::detail::circle_from_one_point(const Point2D & p)]
 
-    @param p the C++ argument [p] *)
+    @param p Finite point.
+    @return Owned singleton circle.
+    @raise Invalid_argument If p is nonfinite. (C++ [std::invalid_argument])
+    @see "min_enclosing_circle()" C++ [min_enclosing_circle()] *)
 val circle_from_one_point : [> `Point2D ] obj -> circle
 
-(** C++ [datamunge::geometry::detail::circle_from_two_points].
+(** Construct a two-point diameter circle using checked wide midpoint arithmetic.
+
+    {b Example:}
+
+    {@cpp[
+    std::print("{}\n",dm::geometry::detail::circle_from_two_points({0,0},{2,0}).radius); // 1
+    ]}
 
     C++:
     [Circle datamunge::geometry::detail::circle_from_two_points(const Point2D & a, const Point2D & b)]
 
-    @param a the C++ argument [a]
-    @param b the C++ argument [b] *)
+    @param a First finite endpoint.
+    @param b Second finite endpoint.
+    @return Owned midpoint circle; duplicates give zero radius.
+    @raise Invalid_argument If a coordinate is nonfinite. (C++ [std::invalid_argument])
+    @raise Error [(`Arithmetic, _)] If radius/center is unrepresentable. (C++
+      [std::overflow_error])
+    @see "min_enclosing_circle()" C++ [min_enclosing_circle()] *)
 val circle_from_two_points : [> `Point2D ] obj -> [> `Point2D ] obj -> circle
 
-(** C++ [datamunge::geometry::detail::circle_from_three_points].
+(** Construct a translated circumcircle or a farthest-pair collinear diameter.
+
+    {b Example:}
+
+    {@cpp[
+    std::print("{}\n",dm::geometry::detail::circle_from_three_points({0,0},{4,0},{0,3}).radius); // 2.5
+    ]}
 
     C++:
     [Circle datamunge::geometry::detail::circle_from_three_points(const Point2D & a, const Point2D & b, const Point2D & c)]
 
-    @param a the C++ argument [a]
-    @param b the C++ argument [b]
-    @param c the C++ argument [c] *)
+    @param a First finite boundary point.
+    @param b Second finite boundary point.
+    @param c Third finite boundary point.
+    @return Owned checked circle through noncollinear boundary points, or collinear diameter.
+    @raise Invalid_argument If a coordinate is nonfinite. (C++ [std::invalid_argument])
+    @raise Error [(`Arithmetic, _)] If circle arithmetic is unrepresentable. (C++
+      [std::overflow_error])
+    @see "min_enclosing_circle()" C++ [min_enclosing_circle()] *)
 val circle_from_three_points : [> `Point2D ] obj -> [> `Point2D ] obj -> [> `Point2D ] obj -> circle
 
-(** C++ [datamunge::geometry::detail::circle_contains].
+(** Test a point with the same tolerance used by the incremental producer.
+
+    {b Example:}
+
+    {@cpp[
+    std::print("{}\n",dm::geometry::detail::circle_contains({{0,0},1},{1,0})); // true
+    ]}
 
     C++:
     [bool datamunge::geometry::detail::circle_contains(const Circle & circle, const Point2D & p)]
 
-    @param circle the C++ argument [circle]
-    @param p the C++ argument [p] *)
+    @param circle Finite center and finite nonnegative radius.
+    @param p Finite query point.
+    @return Distance<=radius+1e-9*max(1,radius).
+    @raise Invalid_argument If circle or point is invalid. (C++ [std::invalid_argument])
+    @see "enclosing_circle_check()" C++ [enclosing_circle_check()] *)
 val circle_contains : [> `Circle ] obj -> [> `Point2D ] obj -> bool
-
-(** The smallest circle enclosing every point in [points] (Welzl's algorithm, the classical
-    "incremental with boundary point sets" formulation: a point violating the current circle
-    must lie on the boundary of the true minimal circle, so it's fixed in place and the problem
-    re-solved for the remaining points). Points are shuffled first (fixed seed, for determinism)
-    since the algorithm's expected running time depends on processing order; this implementation
-    skips the further "move-to-front" optimization real Welzl uses for guaranteed
-    expected-linear time; O(n^3) worst case here is still polynomial and far simpler to get
-    right, matching this module's usual complexity/simplicity tradeoff. Throws
-    std::invalid_argument for an empty input.
-
-    C++: [Circle datamunge::geometry::min_enclosing_circle(std::vector<Point2D> points)]
-
-    @param points the C++ argument [points] *)
-val min_enclosing_circle : [> `Point2D ] obj list -> circle
-
-(** True if [point] lies strictly inside the simple polygon [vertices] (given in either winding
-    order), via the standard even-odd ray-casting rule (Franklin's PNPOLY). Behavior for a point
-    exactly on an edge is unspecified (as it is for every ray-casting implementation) -- it may
-    be reported as inside or outside depending on which edge and floating-point rounding.
-
-    C++:
-    [bool datamunge::geometry::point_in_polygon(const Point2D & point, const std::vector<Point2D> & vertices)]
-
-    @param point the C++ argument [point]
-    @param vertices the C++ argument [vertices] *)
-val point_in_polygon : [> `Point2D ] obj -> [> `Point2D ] obj list -> bool
-
-(** The polygon's signed area via the shoelace formula: positive for counterclockwise-ordered
-    vertices, negative for clockwise.
-
-    C++:
-    [double datamunge::geometry::signed_polygon_area(const std::vector<Point2D> & vertices)]
-
-    @param vertices the C++ argument [vertices] *)
-val signed_polygon_area : [> `Point2D ] obj list -> float
-
-(** The polygon's (unsigned) area, regardless of vertex winding order.
-
-    C++: [double datamunge::geometry::polygon_area(const std::vector<Point2D> & vertices)]
-
-    @param vertices the C++ argument [vertices] *)
-val polygon_area : [> `Point2D ] obj list -> float
 
 (** The centroid (center of mass, assuming uniform density) of the polygon's ENCLOSED AREA --
     not the average of its vertex coordinates, which is a different point for any non-regular
@@ -33672,67 +38314,203 @@ val polygon_centroid : [> `Point2D ] obj list -> point2_d
     @param vertices the C++ argument [vertices] *)
 val is_convex_polygon : [> `Point2D ] obj list -> bool
 
-(** C++ [datamunge::geometry::orientation].
+(** Return the exact orientation enum of three stored finite binary64 points. Delegates to the
+    canonical bounded dyadic integer predicate, without epsilon or overflow-prone floating
+    products. Constant bounded work/storage; inputs unchanged.
+
+    {b Example:}
+
+    {@cpp[
+    std::print("{}\n",int(dm::geometry::orientation({0,0},{1,0},{0,1}))); // 2
+    ]}
+
+    {b References:}
+
+    {ul
+    {- Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.}}
 
     C++:
     [Orientation datamunge::geometry::orientation(const Point2D & a, const Point2D & b, const Point2D & c)]
 
-    @param a the C++ argument [a]
-    @param b the C++ argument [b]
-    @param c the C++ argument [c] *)
+    @param a First finite point.
+    @param b Second finite point.
+    @param c Third finite point.
+    @return Exact collinear, clockwise or counterclockwise enum.
+    @raise Invalid_argument Nonfinite coordinate. (C++ [std::invalid_argument])
+    @see "orientation_sign()" C++ [orientation_sign()] *)
 val orientation : [> `Point2D ] obj -> [> `Point2D ] obj -> [> `Point2D ] obj -> Orientation.t
 
-(** C++ [datamunge::geometry::detail::on_segment].
+(** Classify exact closed-segment contact and construct its unique point or overlap bounds.
+    Evaluates four canonical exact orientation signs. Opposite nonzero signs on both baselines
+    identify a proper crossing; zero signs use closed coordinate bounds. Collinear
+    endpoint/point-segment cases return Point; nonzero interval overlaps return Overlap with
+    lexicographically ordered endpoint bounds. Proper crossing coordinates use a widened
+    quotient of exactly accumulated determinants, then convex interpolation and final double
+    narrowing. The contact decision is exact for represented finite coordinates; a constructed
+    interior point is approximate, not a correctly rounded rational certificate. Trace and run
+    use the same fixed-size producing record, with no replay or dynamic history. Constant
+    bounded work/storage, no shared state; borrowed inputs unchanged.
+
+    {b Example:}
+
+    {@cpp[
+    auto t=dm::geometry::segment_intersection_run({0,0},{2,2},{0,2},{2,0});
+    std::print("{} {} {}\n",int(t.contact),t.first.x,t.first.y); // 1 1 1
+    ]}
+
+    {b References:}
+
+    {ul
+    {- Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.}}
 
     C++:
-    [bool datamunge::geometry::detail::on_segment(const Point2D & p, const Point2D & q, const Point2D & r)]
+    [SegmentIntersectionRun datamunge::geometry::segment_intersection_run(const Point2D & p, const Point2D & q, const Point2D & r, const Point2D & s)]
 
-    @param p the C++ argument [p]
-    @param q the C++ argument [q]
-    @param r the C++ argument [r] *)
-val on_segment : [> `Point2D ] obj -> [> `Point2D ] obj -> [> `Point2D ] obj -> bool
+    @param p First segment start.
+    @param q First segment end.
+    @param r Second segment start.
+    @param s Second segment end.
+    @return Owned exact contact, actual predicates, and approximate point/exact overlap endpoint
+      coordinates.
+    @raise Invalid_argument Nonfinite coordinate. (C++ [std::invalid_argument])
+    @raise Error [(`Arithmetic, _)] A nonzero construction quotient or final point is outside
+      the finite represented range. (C++ [std::overflow_error])
+    @see "segments_intersect()" C++ [segments_intersect()]
+    @see "cross_difference_ratio()" C++ [cross_difference_ratio()] *)
+val segment_intersection_run : [> `Point2D ] obj -> [> `Point2D ] obj -> [> `Point2D ] obj -> [> `Point2D ] obj -> segment_intersection_run
 
-(** True if segments p1-q1 and p2-q2 intersect (including touching at an endpoint, or
-    overlapping collinear segments) -- the standard CLRS-style orientation-based test.
+(** Classify exact closed-segment contact and construct its unique point or overlap bounds.
+    Evaluates four canonical exact orientation signs. Opposite nonzero signs on both baselines
+    identify a proper crossing; zero signs use closed coordinate bounds. Collinear
+    endpoint/point-segment cases return Point; nonzero interval overlaps return Overlap with
+    lexicographically ordered endpoint bounds. Proper crossing coordinates use a widened
+    quotient of exactly accumulated determinants, then convex interpolation and final double
+    narrowing. The contact decision is exact for represented finite coordinates; a constructed
+    interior point is approximate, not a correctly rounded rational certificate. Trace and run
+    use the same fixed-size producing record, with no replay or dynamic history. Constant
+    bounded work/storage, no shared state; borrowed inputs unchanged.
+
+    {b Example:}
+
+    {@cpp[
+    auto t=dm::geometry::segment_intersection_trace({0,0},{2,2},{0,2},{2,0});
+    std::print("{} {} {}\n",int(t.contact),t.first.x,t.first.y); // 1 1 1
+    ]}
+
+    {b References:}
+
+    {ul
+    {- Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.}}
+
+    C++:
+    [SegmentIntersectionRun datamunge::geometry::segment_intersection_trace(const Point2D & p, const Point2D & q, const Point2D & r, const Point2D & s)]
+
+    @param p First segment start.
+    @param q First segment end.
+    @param r Second segment start.
+    @param s Second segment end.
+    @return Owned exact contact, actual predicates, and approximate point/exact overlap endpoint
+      coordinates.
+    @raise Invalid_argument Nonfinite coordinate. (C++ [std::invalid_argument])
+    @raise Error [(`Arithmetic, _)] A nonzero construction quotient or final point is outside
+      the finite represented range. (C++ [std::overflow_error])
+    @see "segments_intersect()" C++ [segments_intersect()]
+    @see "cross_difference_ratio()" C++ [cross_difference_ratio()] *)
+val segment_intersection_trace : [> `Point2D ] obj -> [> `Point2D ] obj -> [> `Point2D ] obj -> [> `Point2D ] obj -> segment_intersection_run
+
+(** Decide exact nonempty closed-segment contact through the preserved signature. Uses the same
+    four-sign classifier without constructing any approximate coordinates; endpoint touching,
+    collinear overlap and zero-length-segment contact are included. Constant bounded
+    work/storage; no epsilon.
+
+    {b Example:}
+
+    {@cpp[
+    std::print("{}\n",dm::geometry::segments_intersect({0,0},{2,0},{2,0},{3,0})); // true
+    ]}
+
+    {b References:}
+
+    {ul
+    {- Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.}}
 
     C++:
     [bool datamunge::geometry::segments_intersect(const Point2D & p1, const Point2D & q1, const Point2D & p2, const Point2D & q2)]
 
-    @param p1 the C++ argument [p1]
-    @param q1 the C++ argument [q1]
-    @param p2 the C++ argument [p2]
-    @param q2 the C++ argument [q2] *)
+    @param p1 First segment start.
+    @param q1 First segment end.
+    @param p2 Second segment start.
+    @param q2 Second segment end.
+    @return True exactly when the represented closed segments have nonempty intersection.
+    @raise Invalid_argument Any nonfinite coordinate. (C++ [std::invalid_argument])
+    @see "segment_intersection_run()" C++ [segment_intersection_run()] *)
 val segments_intersect : [> `Point2D ] obj -> [> `Point2D ] obj -> [> `Point2D ] obj -> [> `Point2D ] obj -> bool
 
-(** The intersection point of INFINITE lines through (p1, p2) and through (p3, p4), if one
-    exists (writes it to [out] and returns true) -- false for parallel or (exactly) coincident
-    lines. Unlike segments_intersect(), this treats both inputs as unbounded lines, not
-    segments.
+(** Construct the approximate unique intersection of two infinite supporting lines. Uses exact
+    determinant parallelism and a widened exact-determinant quotient before final coordinate
+    construction. Returns false for parallel, coincident or degenerate supporting lines, even
+    when finite segments overlap. Does not restrict line parameters to \[0,1\]. On false/error
+    leaves out unchanged. Constructed coordinates are approximate and must be finite doubles;
+    classification is exact for represented inputs. Constant bounded work/storage.
+
+    {b Example:}
+
+    {@cpp[
+    dm::geometry::Point2D out;bool ok=dm::geometry::line_intersection_point({0,0},{2,2},{0,2},{2,0},out);
+    std::print("{} {}\n",ok,out.x); // true 1
+    ]}
+
+    {b References:}
+
+    {ul
+    {- Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.}}
 
     C++:
     [bool datamunge::geometry::line_intersection_point(const Point2D & p1, const Point2D & p2, const Point2D & p3, const Point2D & p4, Point2D & out)]
 
-    @param p1 the C++ argument [p1]
-    @param p2 the C++ argument [p2]
-    @param p3 the C++ argument [p3]
-    @param p4 the C++ argument [p4]
-    @param out the C++ argument [out] *)
+    @param p1 First line first point.
+    @param p2 First line second point.
+    @param p3 Second line first point.
+    @param p4 Second line second point.
+    @param out Borrowed output, assigned only on successful construction.
+    @return True when a finite approximate unique intersection was constructed.
+    @raise Invalid_argument Nonfinite coordinate. (C++ [std::invalid_argument])
+    @raise Error [(`Arithmetic, _)] Nonzero quotient or final coordinate exceeds finite
+      represented range. (C++ [std::overflow_error])
+    @see "segment_intersection_point()" C++ [segment_intersection_point()] *)
 val line_intersection_point : [> `Point2D ] obj -> [> `Point2D ] obj -> [> `Point2D ] obj -> [> `Point2D ] obj -> [> `Point2D ] obj -> bool
 
-(** The (single) intersection point of segments p1-q1 and p2-q2, if one exists (writes it to
-    [out] and returns true). Returns false whenever segments_intersect() would (non-intersecting
-    segments) AND for the collinear-overlapping case that segments_intersect() reports as true --
-    there, infinitely many points satisfy the intersection, so no single Point2D can represent
-    it.
+(** Construct the unique point of closed-segment contact through the preserved signature.
+    Returns false for disjoint or nonzero-overlap intersections and leaves out unchanged.
+    Correctly returns true for a single collinear endpoint or zero-length contact, fixing the
+    historical determinant-zero shortcut. Proper crossing construction is approximate after
+    exact classification. Constant bounded work/storage.
+
+    {b Example:}
+
+    {@cpp[
+    dm::geometry::Point2D out;bool ok=dm::geometry::segment_intersection_point({0,0},{2,0},{2,0},{3,0},out);
+    std::print("{} {}\n",ok,out.x); // true 2
+    ]}
+
+    {b References:}
+
+    {ul
+    {- Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.}}
 
     C++:
     [bool datamunge::geometry::segment_intersection_point(const Point2D & p1, const Point2D & q1, const Point2D & p2, const Point2D & q2, Point2D & out)]
 
-    @param p1 the C++ argument [p1]
-    @param q1 the C++ argument [q1]
-    @param p2 the C++ argument [p2]
-    @param q2 the C++ argument [q2]
-    @param out the C++ argument [out] *)
+    @param p1 First segment start.
+    @param q1 First segment end.
+    @param p2 Second segment start.
+    @param q2 Second segment end.
+    @param out Borrowed output, assigned only for unique-point success.
+    @return True exactly for a successfully constructed unique-point contact.
+    @raise Invalid_argument Nonfinite coordinate. (C++ [std::invalid_argument])
+    @raise Error [(`Arithmetic, _)] Construction quotient or final point outside finite
+      represented range. (C++ [std::overflow_error])
+    @see "segment_intersection_run()" C++ [segment_intersection_run()] *)
 val segment_intersection_point : [> `Point2D ] obj -> [> `Point2D ] obj -> [> `Point2D ] obj -> [> `Point2D ] obj -> [> `Point2D ] obj -> bool
 
 (** C++ [datamunge::geometry::detail::inside_clip_edge].
@@ -33759,63 +38537,222 @@ val inside_clip_edge : [> `Point2D ] obj -> [> `Point2D ] obj -> [> `Point2D ] o
     @param clip the C++ argument [clip] *)
 val clip_polygon : [> `Point2D ] obj list -> [> `Point2D ] obj list -> point2_d list
 
-(** C++ [datamunge::geometry::detail::point_in_triangle].
+(** Legacy unvalidated double-sign triangle containment primitive; robust triangulation uses
+    exact signs.
 
     C++:
     [bool datamunge::geometry::detail::point_in_triangle(const Point2D & p, const Point2D & a, const Point2D & b, const Point2D & c)]
 
-    @param p the C++ argument [p]
-    @param a the C++ argument [a]
-    @param b the C++ argument [b]
-    @param c the C++ argument [c] *)
+    @param p Query point.
+    @param a First triangle vertex.
+    @param b Second triangle vertex.
+    @param c Third triangle vertex.
+    @return Original rounded-sign closed-triangle test, without finite or degeneracy guarantees. *)
 val point_in_triangle : [> `Point2D ] obj -> [> `Point2D ] obj -> [> `Point2D ] obj -> [> `Point2D ] obj -> bool
 
-(** Triangulates a SIMPLE polygon (convex or not, but not self-intersecting) by ear clipping:
-    repeatedly finds a "ear" -- a convex vertex whose neighbor-triangle contains no other
-    polygon vertex -- clips it off as one output triangle, and repeats on the remaining
-    (n-1)-vertex polygon. O(n^3) worst case (each of the O(n) clipped ears requires an O(n) scan
-    to verify, each vertex check O(1)) -- unlike delaunay_triangulation() (which only sees an
-    unordered point SET), this respects the polygon's actual boundary, so it correctly handles
-    concave (non-convex) shapes. Every triangle's vertices are indices into [polygon]. Works for
-    any winding order (detects and internally corrects clockwise input). Returns empty for fewer
-    than 3 vertices; a triangle input returns itself unchanged.
+(** Triangulate a finite simple polygon using exact orientation-based ear decisions. Rejects
+    duplicate vertices, zero area, overlapping adjacent edges and every nonadjacent edge
+    intersection/touch. A repeated closing vertex is a duplicate. Collinear forward boundary
+    vertices are allowed. Uses the exact turn at the lexicographically least vertex for
+    simple-polygon winding, avoiding area cancellation. O(n^2) validation and O(n^3) worst-case
+    ear search, O(n) working storage. n<3 returns empty after finite validation. For n=3 the
+    historical vertex order is retained; larger clockwise rings are reversed internally. Input
+    is borrowed unchanged; no references or mutable global state survive.
+
+    {b Example:}
+
+    {@cpp[
+    std::print("{}\n",dm::geometry::triangulate_polygon({{0,0},{2,0},{2,2},{0,2}}).size()); // 2
+    ]}
+
+    {b References:}
+
+    {ul
+    {- D. Eberly, Triangulation by Ear Clipping, https://www.geometrictools.com/Documentation/TriangulationByEarClipping.pdf . This implementation uses exact finite-binary64 orientation predicates.}}
 
     C++:
     [std::vector<Triangle> datamunge::geometry::triangulate_polygon(const std::vector<Point2D> & polygon)]
 
-    @param polygon the C++ argument [polygon] *)
+    @param polygon Finite simple boundary in either winding, without duplicate closing vertex.
+    @return Owned original-index triangles; valid n>=3 produces exactly n-2.
+    @raise Invalid_argument If coordinates or polygon geometry are invalid. (C++
+      [std::invalid_argument])
+    @raise Error [(`Length_error, _)] If default predicate policy or representable storage is
+      exceeded. (C++ [std::length_error])
+    @raise Failure If exact ear search cannot finish a validated polygon. (C++
+      [std::runtime_error]) *)
 val triangulate_polygon : [> `Point2D ] obj list -> triangle list
 
-(** The diameter of a point set: the farthest pair of points, by Euclidean distance. The
-    farthest pair is always a pair of convex hull vertices, so this computes the hull first
-    (convex_hull()) and then searches only among its (typically far fewer) vertices --
-    brute-force O(h^2) over the hull rather than the classical O(h) two-pointer
-    rotating-calipers walk, the same "correct and simple over asymptotically optimal" tradeoff
-    this module already makes for closest_pair(). Throws std::invalid_argument for fewer than 2
-    distinct points.
+(** Execute checked ear clipping and return selected actual operation counts.
+
+    {b Example:}
+
+    {@cpp[
+    std::print("{}\n",dm::geometry::triangulate_polygon_run({{0,0},{1,0},{0,1}}).triangles.size()); // 1
+    ]}
+
+    C++:
+    [PolygonTriangulationRun datamunge::geometry::triangulate_polygon_run(const std::vector<Point2D> & polygon, PolygonTriangulationOptions options = {})]
+
+    @param polygon Complete finite simple boundary, unchanged.
+    @param options Predicate/history policies; history cap is unused without capture. (optional;
+      C++ default [{}])
+    @return Owned triangles and actual predicate/candidate counts.
+    @raise Invalid_argument If coordinates or geometry are invalid. (C++
+      [std::invalid_argument])
+    @raise Error [(`Length_error, _)] If predicate policy or storage is exceeded. (C++
+      [std::length_error])
+    @raise Failure If validated ear search cannot finish. (C++ [std::runtime_error]) *)
+val triangulate_polygon_run : ?options:[> `PolygonTriangulationOptions ] obj -> [> `Point2D ] obj list -> polygon_triangulation_run
+
+(** Observe actual ear tests and post-erasure rings from the shared producer. History can grow
+    quadratically in candidate records plus ring copies; limits count logical records/ids, not
+    allocator overhead or peak bytes.
+
+    {b Example:}
+
+    {@cpp[
+    std::print("{}\n",dm::geometry::triangulate_polygon_trace({{0,0},{2,0},{2,2},{0,2}}).clips.size()); // 1
+    ]}
+
+    C++:
+    [PolygonTriangulationTrace datamunge::geometry::triangulate_polygon_trace(const std::vector<Point2D> & polygon, PolygonTriangulationOptions options = {})]
+
+    @param polygon Complete finite simple boundary, unchanged.
+    @param options Predicate and retained-entry policies, checked at actual call/copy sites.
+      (optional; C++ default [{}])
+    @return Owned output, actual candidates and actual post-clip rings.
+    @raise Invalid_argument If coordinates or geometry are invalid. (C++
+      [std::invalid_argument])
+    @raise Error [(`Length_error, _)] If predicate/history policy or storage is exceeded. (C++
+      [std::length_error])
+    @raise Failure If validated ear search cannot finish. (C++ [std::runtime_error]) *)
+val triangulate_polygon_trace : ?options:[> `PolygonTriangulationOptions ] obj -> [> `Point2D ] obj list -> polygon_triangulation_trace
+
+(** Find the farthest hull pair using actual rotating antipodes. Computes the canonical
+    exact-orientation convex hull first, then advances a CCW antipodal pointer while the next
+    point has strictly greater baseline area, using cross_difference_sign() without rounded
+    cross-product subtraction. Tests both edge endpoints against the current antipode; equal
+    areas also test the next antipode. Two-point/collinear hulls need one pair test. Distance
+    uses widened hypot and narrows only the final finite scalar. Ties retain the first
+    encountered represented distance, so an equally far pair can differ from the historical
+    exhaustive scan. Hull O(N log N), caliper walk O(H) area/pair tests plus the exact predicate
+    constant; working/output O(N+H), optional O(H) events. Complete finite inputs required; at
+    least two distinct points. Inputs unchanged and results owned. Counters exclude hull
+    construction/validation and predicate internal arithmetic.
+
+    {b Example:}
+
+    {@cpp[
+    auto r=dm::geometry::polygon_diameter_run({{0,0},{3,0},{3,4},{0,4}});
+    std::print("{}\n",r.result.distance); // 5
+    ]}
+
+    {b References:}
+
+    {ul
+    {- Toussaint (1983), Solving geometric problems with the rotating calipers, https://www-cgrl.cs.mcgill.ca/~godfried/publications/calipers.pdf.}}
+
+    C++:
+    [DiameterRun datamunge::geometry::polygon_diameter_run(const std::vector<Point2D> & points, const DiameterOptions & options = {})]
+
+    @param points Complete finite planar points; duplicate/interior points allowed.
+    @param options Input, actual-event and retained-event bounds. (optional; C++ default [{}])
+    @return Owned canonical hull, actual farthest pair and selected pointer work.
+    @raise Invalid_argument Nonfinite or fewer than two distinct points. (C++
+      [std::invalid_argument])
+    @raise Error [(`Length_error, _)] Input, actual event, history or capacity policy exceeded.
+      (C++ [std::length_error])
+    @raise Error [(`Arithmetic, _)] Farthest distance cannot be represented as finite double.
+      (C++ [std::overflow_error])
+    @see "polygon_diameter()" C++ [polygon_diameter()]
+    @see "cross_difference_sign()" C++ [cross_difference_sign()] *)
+val polygon_diameter_run : ?options:[> `DiameterOptions ] obj -> [> `Point2D ] obj list -> diameter_run
+
+(** Find the farthest hull pair using actual rotating antipodes and retain their events.
+    Computes the canonical exact-orientation convex hull first, then advances a CCW antipodal
+    pointer while the next point has strictly greater baseline area, using
+    cross_difference_sign() without rounded cross-product subtraction. Tests both edge endpoints
+    against the current antipode; equal areas also test the next antipode. Two-point/collinear
+    hulls need one pair test. Distance uses widened hypot and narrows only the final finite
+    scalar. Ties retain the first encountered represented distance, so an equally far pair can
+    differ from the historical exhaustive scan. Hull O(N log N), caliper walk O(H) area/pair
+    tests plus the exact predicate constant; working/output O(N+H), optional O(H) events.
+    Complete finite inputs required; at least two distinct points. Inputs unchanged and results
+    owned. Counters exclude hull construction/validation and predicate internal arithmetic.
+
+    {b Example:}
+
+    {@cpp[
+    auto r=dm::geometry::polygon_diameter_trace({{0,0},{3,0},{3,4},{0,4}});
+    std::print("{}\n",r.result.distance); // 5
+    ]}
+
+    {b References:}
+
+    {ul
+    {- Toussaint (1983), Solving geometric problems with the rotating calipers, https://www-cgrl.cs.mcgill.ca/~godfried/publications/calipers.pdf.}}
+
+    C++:
+    [DiameterRun datamunge::geometry::polygon_diameter_trace(const std::vector<Point2D> & points, const DiameterOptions & options = {})]
+
+    @param points Complete finite planar points; duplicate/interior points allowed.
+    @param options Input, actual-event and retained-event bounds. (optional; C++ default [{}])
+    @return Owned canonical hull, actual farthest pair and selected pointer work.
+    @raise Invalid_argument Nonfinite or fewer than two distinct points. (C++
+      [std::invalid_argument])
+    @raise Error [(`Length_error, _)] Input, actual event, history or capacity policy exceeded.
+      (C++ [std::length_error])
+    @raise Error [(`Arithmetic, _)] Farthest distance cannot be represented as finite double.
+      (C++ [std::overflow_error])
+    @see "polygon_diameter()" C++ [polygon_diameter()]
+    @see "cross_difference_sign()" C++ [cross_difference_sign()] *)
+val polygon_diameter_trace : ?options:[> `DiameterOptions ] obj -> [> `Point2D ] obj list -> diameter_run
+
+(** Return the actual farthest pair through the preserved diameter signature. Uses the shared
+    checked O(H) rotating antipodes instead of the former O(H^2) exhaustive pair scan. Retains
+    any valid farthest pair; default execution policies apply.
+
+    {b Example:}
+
+    {@cpp[
+    std::print("{}\n",dm::geometry::polygon_diameter({{0,0},{3,4}}).distance); // 5
+    ]}
+
+    {b References:}
+
+    {ul
+    {- Toussaint (1983), Solving geometric problems with the rotating calipers, https://www-cgrl.cs.mcgill.ca/~godfried/publications/calipers.pdf.}}
 
     C++:
     [DiameterResult datamunge::geometry::polygon_diameter(const std::vector<Point2D> & points)]
 
-    @param points the C++ argument [points] *)
+    @param points Complete finite points with at least two distinct locations.
+    @return Owned endpoints and finite Euclidean diameter.
+    @raise Invalid_argument Invalid/degenerate input. (C++ [std::invalid_argument])
+    @raise Error [(`Length_error, _)] Default policy exceeded. (C++ [std::length_error])
+    @raise Error [(`Arithmetic, _)] Unrepresentable distance. (C++ [std::overflow_error])
+    @see "polygon_diameter_run()" C++ [polygon_diameter_run()] *)
 val polygon_diameter : [> `Point2D ] obj list -> diameter_result
 
-(** The minimum-AREA bounding rectangle of a point set (not necessarily axis-aligned). By a
-    classical theorem, the optimal rectangle always has one side collinear with a convex hull
-    edge -- so this computes the hull, then for each hull edge, measures the bounding rectangle
-    aligned with that edge's direction (projecting every hull point onto the edge direction and
-    its perpendicular), keeping the smallest-area result. O(h^2) (h = hull size): the classical
-    rotating-calipers formulation does this in O(h) via incrementally-advanced support points,
-    but re-projecting from scratch for every edge is far simpler to get right and, again, this
-    module's established complexity/simplicity tradeoff. Throws std::invalid_argument if the
-    hull has fewer than 3 vertices (no well-defined minimum-area rectangle for a degenerate
-    point set).
+(** Generate the original fifty-point Gaussian diameter fixture in the canonical library. Uses
+    mt19937(seed31337), one standard-normal distribution, then x=3{i next and y=2}next in
+    original order. Distribution realization follows the C++ standard-library implementation; it
+    is a controlled synthetic input, not a real-data sample.
+
+    {b Example:}
+
+    {@cpp[
+    std::print("{}\n",dm::geometry::diameter_example_cloud().size()); // 50
+    ]}
 
     C++:
-    [MinimumBoundingRectangle datamunge::geometry::minimum_bounding_rectangle(const std::vector<Point2D> & points)]
+    [std::vector<Point2D> datamunge::geometry::diameter_example_cloud(unsigned int seed = 31337)]
 
-    @param points the C++ argument [points] *)
-val minimum_bounding_rectangle : [> `Point2D ] obj list -> minimum_bounding_rectangle
+    @param seed MT seed, default31337. (optional; C++ default [31337])
+    @return Owned original50 planar observations.
+    @see "polygon_diameter_trace()" C++ [polygon_diameter_trace()] *)
+val diameter_example_cloud : ?seed:int -> unit -> point2_d list
 
 (** C++ [datamunge::geometry::detail::point_to_line_distance].
 
@@ -34091,6 +39028,129 @@ val expected_improvement : ?exploration:float -> float -> float -> float -> floa
     @param exploration Margin (optional; C++ default [0.0]) *)
 val probability_of_improvement : ?exploration:float -> float -> float -> float -> float
 
+(** Adjust a vector of p-values for multiple comparisons, matching R's p.adjust().
+
+    {ul
+    {- Bonferroni: p\[i\] * n, capped at 1 -- simplest and most conservative FWER control.}
+    {- Holm: step-down Bonferroni (Holm-Bonferroni) -- uniformly more powerful than plain Bonferroni while still controlling FWER, no extra assumptions.}
+    {- Hochberg: step-up FWER control -- more powerful than Holm, but assumes the test statistics are independent (or positively dependent).}
+    {- Hommel: step-up FWER control, uniformly more powerful than Hochberg under the same independence assumption; the most expensive to compute (O(n^2)). For n == 2 this degenerates to (and is computed as) Hochberg, matching R.}
+    {- BH (Benjamini-Hochberg, aka "fdr" in R): controls the false discovery rate under independence or positive regression dependence -- the standard choice for large- scale testing (e.g. genomics, many simultaneous hypothesis tests).}
+    {- BY (Benjamini-Yekutieli): controls the FDR under arbitrary dependence; more conservative than BH.}
+    {- None: returns the input p-values unchanged.}}
+
+    As in R, a single p-value (n <= 1) is always returned unchanged regardless of [method].
+
+    C++:
+    [std::vector<double> datamunge::stats::p_adjust(const std::vector<double> & p, PAdjustMethod method = BH)]
+
+    @param p the C++ argument [p]
+    @param method_ the C++ argument [method] (optional; C++ default [BH]) *)
+val p_adjust : ?method_:PAdjustMethod.t -> float array -> float array
+
+(** p_adjust() with the method given by name, like R's [p.adjust(p, method = "holm")].
+
+    Equivalent to [p_adjust(p, p_adjust_method(method))]; see p_adjust_method() for the accepted
+    names. The input is unchanged and the result keeps its order.
+
+    {b Example:}
+
+    {@cpp[
+    const auto adj = dm::stats::p_adjust({0.01, 0.02, 0.04}, "bonferroni");
+    std::print("{:.2f} {:.2f} {:.2f}\n", adj[0], adj[1], adj[2]);   // 0.03 0.06 0.12
+    ]}
+
+    {b References:}
+
+    {ul
+    {- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html}}
+
+    C++:
+    [std::vector<double> datamunge::stats::p_adjust(const std::vector<double> & p, std::string_view method)]
+
+    @param p p-values in \[0, 1\].
+    @param method_ Method name, e.g. "bonferroni", "holm", "BH".
+    @return The adjusted p-values, in input order.
+    @raise Invalid_argument An unknown method name. (C++ [std::invalid_argument])
+    @see "p_adjust(const std::vector<double>&" C++ [p_adjust(const std::vector<double>&]
+    @see "PAdjustMethod)" C++ [PAdjustMethod)]
+    @see "p_adjust_method()" C++ [p_adjust_method()] *)
+val p_adjust_float_array_string : float array -> string -> float array
+
+(** Parses an adjustment method name, like R's p.adjust.methods.
+
+    Case-insensitive. Accepts R's names "holm", "hochberg", "hommel", "bonferroni", "BH", "BY",
+    "fdr" (an alias of BH, as in R) and "none". Tukey's HSD is not a p-value adjustment (it
+    needs the group means, sizes and pooled variance), so it is not accepted here.
+
+    {b Example:}
+
+    {@cpp[
+    const bool holm = dm::stats::p_adjust_method("Holm") == dm::stats::PAdjustMethod::Holm;
+    std::print("{}\n", holm);   // true
+    ]}
+
+    {b References:}
+
+    {ul
+    {- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html}}
+
+    C++: [PAdjustMethod datamunge::stats::p_adjust_method(std::string_view name)]
+
+    @param name Method name.
+    @return The matching PAdjustMethod.
+    @raise Invalid_argument An unknown name; the message lists the accepted names. (C++
+      [std::invalid_argument])
+    @see "p_adjust()" C++ [p_adjust()] *)
+val p_adjust_method : string -> PAdjustMethod.t
+
+(** Westfall-Young single-step minP adjustment (Westfall & Young, 1993) -- a resampling- based
+    FWER correction that accounts for the actual dependence structure between tests (unlike the
+    analytic methods above, which either assume independence or make no assumption at all).
+
+    [resampled_p] is a B x m matrix: row b holds the m p-values recomputed on the b-th
+    permutation or bootstrap resample (generated by the caller -- this function is purely the
+    combinatorial engine, not the resampling scheme itself). [sorted_p] is the m original
+    p-values sorted ascending, and column k of every row in [resampled_p] must correspond to the
+    same hypothesis as sorted_p\[k\] (i.e. the caller sorts once and reorders both consistently
+    before calling).
+
+    Single-step: every hypothesis is compared against the same reference distribution -- the
+    per-resample minimum p-value taken over {i all} m hypotheses -- so adjusted p\[k\] =
+    (fraction of resamples whose overall minimum p-value <= sorted_p\[k\]). This is
+    automatically monotonic in sorted_p and valid under subset pivotality, but less powerful
+    than the step-down refinement below since it never narrows the comparison set as hypotheses
+    are resolved.
+
+    Returned in the same (ascending sorted_p) order as the input; the caller is responsible for
+    mapping back to original hypothesis order if needed.
+
+    C++:
+    [std::vector<double> datamunge::stats::westfall_young_adjust(const std::vector<std::vector<double>> & resampled_p, const std::vector<double> & sorted_p)]
+
+    @param resampled_p the C++ argument [resampled_p]
+    @param sorted_p the C++ argument [sorted_p] *)
+val westfall_young_adjust : float array list -> float array -> float array
+
+(** Romano-Wolf step-down resampling adjustment (Romano & Wolf, 2005) -- like
+    westfall_young_adjust, but more powerful: at each step k (in ascending sorted_p order), the
+    reference distribution is the per-resample minimum p-value taken only over the {i remaining}
+    hypotheses k..m-1, narrowing by one hypothesis at each step rather than always using all m.
+    This is the step-down generalization that controls FWER without requiring subset pivotality.
+    Monotonicity (adjusted p\[k\] >= adjusted p\[k-1\]) is enforced explicitly, since narrowing
+    the comparison set at each step means it isn't automatic the way it is for the single-step
+    procedure above.
+
+    Same input/output conventions as westfall_young_adjust: [resampled_p] is a B x m matrix with
+    column k aligned to sorted_p\[k\], and the result is returned in the same sorted order.
+
+    C++:
+    [std::vector<double> datamunge::stats::romano_wolf_adjust(const std::vector<std::vector<double>> & resampled_p, const std::vector<double> & sorted_p)]
+
+    @param resampled_p the C++ argument [resampled_p]
+    @param sorted_p the C++ argument [sorted_p] *)
+val romano_wolf_adjust : float array list -> float array -> float array
+
 (** Classical equal-variance one-way ANOVA, like R oneway.test(var.equal=TRUE).
 
     Tests equality of group means with between/within mean-square ratio. Independent normal
@@ -34123,6 +39183,156 @@ val probability_of_improvement : ?exploration:float -> float -> float -> float -
     @see "HypothesisTestResult" C++ [HypothesisTestResult] *)
 val one_way_anova : float array -> int list -> hypothesis_test_result
 
+(** Welch's one-way test of equal means in independent normal groups with unequal variances.
+
+    Weights means by inverse estimated sampling variances and uses an approximate F reference.
+    Inputs are unchanged. Work is linear in observations with O(k) storage for k groups.
+
+    {b Example:}
+
+    {@cpp[
+    const auto fit = dm::stats::welch_anova({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+    std::print("{:.4f}\n", fit.statistic); // 4.1238
+    ]}
+
+    {b References:}
+
+    {ul
+    {- Welch (1951), On the Comparison of Several Mean Values, doi:10.2307/2332579.}}
+
+    C++:
+    [HypothesisTestResult datamunge::stats::welch_anova(const std::vector<double> & values, const std::vector<std::size_t> & group_sizes)]
+
+    @param values Finite observations concatenated by group.
+    @param group_sizes At least two groups of size two or larger, each with positive variance.
+    @return F statistic, numerator and denominator degrees of freedom, and upper-tail p-value.
+    @raise Invalid_argument Invalid sizes, nonfinite observations, zero variance or overflow.
+      (C++ [std::invalid_argument])
+    @see "one_way_anova()" C++ [one_way_anova()]
+    @see "games_howell()" C++ [games_howell()] *)
+val welch_anova : float array -> int list -> hypothesis_test_result
+
+(** Compares all independent normal group means using Games–Howell intervals and p-values.
+
+    Allows unequal group sizes and variances. Uses a pair-specific variance and degrees of
+    freedom with a studentized range over all groups. Inputs are unchanged.
+
+    {b Example:}
+
+    {@cpp[
+    const auto rows = dm::stats::games_howell({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+    std::print("{:.5f}\n", rows.front().p_adjusted); // 0.07077
+    ]}
+
+    {b References:}
+
+    {ul
+    {- Games and Howell (1976), Pairwise Multiple Comparison Procedures with Unequal N's and/or Variances, doi:10.3102/10769986001002113.}}
+
+    C++:
+    [std::vector<GamesHowellComparison> datamunge::stats::games_howell(const std::vector<double> & values, const std::vector<std::size_t> & group_sizes, double confidence_level = 0.94999999999999996)]
+
+    @param values Finite observations concatenated by group.
+    @param group_sizes At least two groups of size two or larger, each with positive variance.
+    @param confidence_level Desired simultaneous coverage in (0,1), default 0.95. (optional; C++
+      default [0.94999999999999996])
+    @return Owned comparisons in order (1,0), (2,0), (2,1), and so on.
+    @raise Invalid_argument Invalid inputs, numerical overflow or an unresolved critical value.
+      (C++ [std::invalid_argument])
+    @see "welch_anova()" C++ [welch_anova()]
+    @see "studentized_range_cdf()" C++ [studentized_range_cdf()] *)
+val games_howell : ?confidence_level:float -> float array -> int list -> games_howell_comparison list
+
+(** Tests group scale with Levene's mean or Brown–Forsythe's median centering.
+
+    Runs one-way ANOVA on absolute within-group deviations. Independent observations and
+    comparable group distribution shapes support interpreting the result as a scale test.
+
+    {b Example:}
+
+    {@cpp[
+    const auto fit = dm::stats::levene_test({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+    std::print("{:.3f}\n", fit.statistic); // 3.550
+    ]}
+
+    {b References:}
+
+    {ul
+    {- Brown and Forsythe (1974), Robust Tests for the Equality of Variances, doi:10.1080/01621459.1974.10482955.}
+    {- https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.levene.html}}
+
+    C++:
+    [HypothesisTestResult datamunge::stats::levene_test(const std::vector<double> & values, const std::vector<std::size_t> & group_sizes, bool median_center = true)]
+
+    @param values Finite observations concatenated by group.
+    @param group_sizes At least two groups of size two or larger partitioning values.
+    @param median_center Use group medians when true (default), or group means when false.
+      (optional; C++ default [true])
+    @return F statistic, two degrees of freedom and an approximate upper-tail p-value.
+    @raise Invalid_argument Invalid inputs, zero residual deviation variance or overflow. (C++
+      [std::invalid_argument])
+    @see "bartlett_test()" C++ [bartlett_test()]
+    @see "fligner_killeen_test()" C++ [fligner_killeen_test()] *)
+val levene_test : ?median_center:bool -> float array -> int list -> hypothesis_test_result
+
+(** Bartlett's test of equal variances for independent normal groups.
+
+    Compares the pooled log variance with the weighted group log variances and applies
+    Bartlett's finite-sample correction. Inputs are unchanged.
+
+    {b Example:}
+
+    {@cpp[
+    const auto fit = dm::stats::bartlett_test({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+    std::print("{:.3f}\n", fit.statistic); // 6.496
+    ]}
+
+    {b References:}
+
+    {ul
+    {- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/bartlett.test.html}}
+
+    C++:
+    [HypothesisTestResult datamunge::stats::bartlett_test(const std::vector<double> & values, const std::vector<std::size_t> & group_sizes)]
+
+    @param values Finite observations concatenated by group.
+    @param group_sizes At least two groups of size two or larger, each with positive variance.
+    @return K-squared statistic, k-1 degrees of freedom and approximate chi-square upper tail.
+    @raise Invalid_argument Invalid inputs, zero group variance or overflow. (C++
+      [std::invalid_argument])
+    @see "levene_test()" C++ [levene_test()]
+    @see "fligner_killeen_test()" C++ [fligner_killeen_test()] *)
+val bartlett_test : float array -> int list -> hypothesis_test_result
+
+(** Fligner–Killeen scale test using normal scores of median-centered absolute deviations.
+
+    Ranks the pooled deviations with midranks for ties. The chi-square reference assumes
+    independent groups and is asymptotic.
+
+    {b Example:}
+
+    {@cpp[
+    const auto fit = dm::stats::fligner_killeen_test({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+    std::print("{:.3f}\n", fit.statistic); // 4.128
+    ]}
+
+    {b References:}
+
+    {ul
+    {- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/fligner.test.html}}
+
+    C++:
+    [HypothesisTestResult datamunge::stats::fligner_killeen_test(const std::vector<double> & values, const std::vector<std::size_t> & group_sizes)]
+
+    @param values Finite observations concatenated by group.
+    @param group_sizes At least two groups of size two or larger partitioning values.
+    @return Chi-square statistic, k-1 degrees of freedom and the approximate upper-tail p-value.
+    @raise Invalid_argument Invalid inputs, zero variation in scores or overflow. (C++
+      [std::invalid_argument])
+    @see "levene_test()" C++ [levene_test()]
+    @see "bartlett_test()" C++ [bartlett_test()] *)
+val fligner_killeen_test : float array -> int list -> hypothesis_test_result
+
 (** Tie-corrected Kruskal-Wallis rank test, like R kruskal.test().
 
     Ranks the pooled observations with average ties and uses the chi-square(k-1) approximation.
@@ -34154,6 +39364,39 @@ val one_way_anova : float array -> int list -> hypothesis_test_result
     @see "HypothesisTestResult" C++ [HypothesisTestResult] *)
 val kruskal_wallis_test : float array -> int list -> hypothesis_test_result
 
+(** Performs Dunn pairwise comparisons on ranks pooled across all groups.
+
+    Tied observations get average ranks, and their reduced pooled rank variance enters the
+    normal approximation. The standard interpretation assumes independent groups. A location
+    interpretation uses a common-shape shift model.
+
+    {b Example:}
+
+    {@cpp[
+    const auto rows = dm::stats::dunn_test({1, 2, 4, 5, 7, 8}, {2, 2, 2});
+    std::print("{}\n", rows.size()); // 3
+    ]}
+
+    {b References:}
+
+    {ul
+    {- Dunn (1964), Multiple Comparisons Using Rank Sums, doi:10.2307/1266041.}
+    {- https://cran.r-project.org/web/packages/dunn.test/index.html}}
+
+    C++:
+    [std::vector<DunnComparison> datamunge::stats::dunn_test(const std::vector<double> & values, const std::vector<std::size_t> & group_sizes, PAdjustMethod adjustment = Holm)]
+
+    @param values Finite observations, concatenated by group.
+    @param group_sizes At least two positive counts that partition values.
+    @param adjustment Multiplicity method for the whole pairwise family, Holm by default.
+      (optional; C++ default [Holm])
+    @return Owned comparisons in order (1,0), (2,0), (2,1), and so on.
+    @raise Invalid_argument Invalid groups or zero pooled rank variation. (C++
+      [std::invalid_argument])
+    @see "kruskal_wallis_test()" C++ [kruskal_wallis_test()]
+    @see "p_adjust()" C++ [p_adjust()] *)
+val dunn_test : ?adjustment:PAdjustMethod.t -> float array -> int list -> dunn_comparison list
+
 (** Pearson chi-square test of specified category probabilities, like R chisq.test().
 
     Uses sum((observed-expected)^2/expected) and chi-square(k-1); the probabilities are fixed,
@@ -34184,6 +39427,39 @@ val kruskal_wallis_test : float array -> int list -> hypothesis_test_result
       [std::invalid_argument])
     @see "HypothesisTestResult" C++ [HypothesisTestResult] *)
 val chi_squared_goodness_of_fit : ?expected_probabilities:float array -> float array -> hypothesis_test_result
+
+(** Cressie–Read power-divergence goodness-of-fit test for specified probabilities.
+
+    Power 1 gives Pearson's statistic, 0 the likelihood-ratio G statistic, and -1 its reverse. A
+    zero observed count is treated by continuity and yields an infinite divergence when power is
+    at most -1. Uses an asymptotic chi-square reference.
+
+    {b Example:}
+
+    {@cpp[
+    const auto fit = dm::stats::power_divergence_test({25, 15}, {.5, .5}, 1);
+    std::print("{:.1f}\n", fit.statistic); // 2.5
+    ]}
+
+    {b References:}
+
+    {ul
+    {- https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.power_divergence.html}}
+
+    C++:
+    [HypothesisTestResult datamunge::stats::power_divergence_test(const std::vector<double> & observed, const std::vector<double> & expected_probabilities = {}, double power = 0.0, std::size_t estimated_parameters = 0)]
+
+    @param observed At least two finite nonnegative counts with positive finite total.
+    @param expected_probabilities Positive finite probabilities summing to one, or empty for
+      uniform. (optional; C++ default [{}])
+    @param power Finite divergence power, default 0. (optional; C++ default [0.0])
+    @param estimated_parameters Degrees of freedom to subtract from k-1, default zero.
+      (optional; C++ default [0])
+    @return Divergence statistic, degrees of freedom and upper-tail p-value.
+    @raise Invalid_argument Invalid counts, probabilities, power or degrees of freedom. (C++
+      [std::invalid_argument])
+    @see "chi_squared_goodness_of_fit()" C++ [chi_squared_goodness_of_fit()] *)
+val power_divergence_test : ?expected_probabilities:float array -> ?power:float -> ?estimated_parameters:int -> float array -> hypothesis_test_result
 
 (** Pearson chi-square test for a contingency table, like R chisq.test().
 
@@ -34351,6 +39627,39 @@ val kendall_tau : float array -> float array -> kendall_tau
     @see "HypothesisTestResult" C++ [HypothesisTestResult] *)
 val fisher_exact_test_2x2 : ?alternative:Alternative.t -> int -> int -> int -> int -> hypothesis_test_result
 
+(** One-sample Kolmogorov–Smirnov test against a supplied continuous CDF.
+
+    Uses the same asymptotic reference as the normal and uniform convenience tests. The CDF must
+    be fully specified independently of the observations. Values are checked for range and
+    monotonicity only at the sorted sample points.
+
+    {b Example:}
+
+    {@cpp[
+    const auto d = dm::stats::ks_test_one_sample({0.2, 0.6}, [](double x) { return x; });
+    ]}
+
+    {b References:}
+
+    {ul
+    {- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ks.test.html}}
+
+    C++:
+    [HypothesisTestResult datamunge::stats::ks_test_one_sample(const std::vector<double> & sample, const std::function<double (double)> & cdf, Alternative alternative = TwoSided)]
+
+    @param sample At least two finite observations.
+    @param cdf Nonempty continuous-null CDF callable, returning values in \[0,1\].
+    @param alternative TwoSided (default), Less if the empirical CDF is below the reference, or
+      Greater if above. (optional; C++ default [TwoSided])
+    @return KS discrepancy, sample size in parameter1, and approximate p-value. Exceptions from
+      the CDF propagate.
+    @raise Invalid_argument If inputs violate the stated constraints. (C++
+      [std::invalid_argument])
+    @raise Out_of_memory If allocation fails. (C++ [std::bad_alloc])
+    @see "ks_test_one_sample_normal()" C++ [ks_test_one_sample_normal()]
+    @see "ks_test_two_sample()" C++ [ks_test_two_sample()] *)
+val ks_test_one_sample : ?alternative:Alternative.t -> float array -> (float -> float) -> hypothesis_test_result
+
 (** One-sample KS test against a fully specified continuous normal CDF.
 
     Two-sided p-values use the Stephens corrected asymptotic Kolmogorov reference; one-sided
@@ -34477,73 +39786,6 @@ val ks_test_two_sample : ?alternative:Alternative.t -> float array -> float arra
     @see "HypothesisTestResult" C++ [HypothesisTestResult] *)
 val shapiro_francia_test : float array -> hypothesis_test_result
 
-(** Adjust a vector of p-values for multiple comparisons, matching R's p.adjust().
-
-    {ul
-    {- Bonferroni: p\[i\] * n, capped at 1 -- simplest and most conservative FWER control.}
-    {- Holm: step-down Bonferroni (Holm-Bonferroni) -- uniformly more powerful than plain Bonferroni while still controlling FWER, no extra assumptions.}
-    {- Hochberg: step-up FWER control -- more powerful than Holm, but assumes the test statistics are independent (or positively dependent).}
-    {- Hommel: step-up FWER control, uniformly more powerful than Hochberg under the same independence assumption; the most expensive to compute (O(n^2)). For n == 2 this degenerates to (and is computed as) Hochberg, matching R.}
-    {- BH (Benjamini-Hochberg, aka "fdr" in R): controls the false discovery rate under independence or positive regression dependence -- the standard choice for large- scale testing (e.g. genomics, many simultaneous hypothesis tests).}
-    {- BY (Benjamini-Yekutieli): controls the FDR under arbitrary dependence; more conservative than BH.}
-    {- None: returns the input p-values unchanged.}}
-
-    As in R, a single p-value (n <= 1) is always returned unchanged regardless of [method].
-
-    C++:
-    [std::vector<double> datamunge::stats::p_adjust(const std::vector<double> & p, PAdjustMethod method = BH)]
-
-    @param p the C++ argument [p]
-    @param method_ the C++ argument [method] (optional; C++ default [BH]) *)
-val p_adjust : ?method_:PAdjustMethod.t -> float array -> float array
-
-(** Westfall-Young single-step minP adjustment (Westfall & Young, 1993) -- a resampling- based
-    FWER correction that accounts for the actual dependence structure between tests (unlike the
-    analytic methods above, which either assume independence or make no assumption at all).
-
-    [resampled_p] is a B x m matrix: row b holds the m p-values recomputed on the b-th
-    permutation or bootstrap resample (generated by the caller -- this function is purely the
-    combinatorial engine, not the resampling scheme itself). [sorted_p] is the m original
-    p-values sorted ascending, and column k of every row in [resampled_p] must correspond to the
-    same hypothesis as sorted_p\[k\] (i.e. the caller sorts once and reorders both consistently
-    before calling).
-
-    Single-step: every hypothesis is compared against the same reference distribution -- the
-    per-resample minimum p-value taken over {i all} m hypotheses -- so adjusted p\[k\] =
-    (fraction of resamples whose overall minimum p-value <= sorted_p\[k\]). This is
-    automatically monotonic in sorted_p and valid under subset pivotality, but less powerful
-    than the step-down refinement below since it never narrows the comparison set as hypotheses
-    are resolved.
-
-    Returned in the same (ascending sorted_p) order as the input; the caller is responsible for
-    mapping back to original hypothesis order if needed.
-
-    C++:
-    [std::vector<double> datamunge::stats::westfall_young_adjust(const std::vector<std::vector<double>> & resampled_p, const std::vector<double> & sorted_p)]
-
-    @param resampled_p the C++ argument [resampled_p]
-    @param sorted_p the C++ argument [sorted_p] *)
-val westfall_young_adjust : float array list -> float array -> float array
-
-(** Romano-Wolf step-down resampling adjustment (Romano & Wolf, 2005) -- like
-    westfall_young_adjust, but more powerful: at each step k (in ascending sorted_p order), the
-    reference distribution is the per-resample minimum p-value taken only over the {i remaining}
-    hypotheses k..m-1, narrowing by one hypothesis at each step rather than always using all m.
-    This is the step-down generalization that controls FWER without requiring subset pivotality.
-    Monotonicity (adjusted p\[k\] >= adjusted p\[k-1\]) is enforced explicitly, since narrowing
-    the comparison set at each step means it isn't automatic the way it is for the single-step
-    procedure above.
-
-    Same input/output conventions as westfall_young_adjust: [resampled_p] is a B x m matrix with
-    column k aligned to sorted_p\[k\], and the result is returned in the same sorted order.
-
-    C++:
-    [std::vector<double> datamunge::stats::romano_wolf_adjust(const std::vector<std::vector<double>> & resampled_p, const std::vector<double> & sorted_p)]
-
-    @param resampled_p the C++ argument [resampled_p]
-    @param sorted_p the C++ argument [sorted_p] *)
-val romano_wolf_adjust : float array list -> float array -> float array
-
 (** One-proportion score test with an uncorrected Wilson confidence interval.
 
     Tests a fixed Bernoulli success probability using the signed null-standard-error z
@@ -34659,6 +39901,160 @@ val proportion_test_two_sample : ?alternative:Alternative.t -> ?correct:bool -> 
       [std::invalid_argument])
     @see "HypothesisTestResult" C++ [HypothesisTestResult] *)
 val binomial_test : ?p:float -> ?alternative:Alternative.t -> ?conf_level:float -> int -> int -> hypothesis_test_result
+
+(** Combines separate Wilson score intervals to estimate a difference in proportions.
+
+    Implements Newcombe's uncorrected method 10 for two independent binomial samples.
+
+    {b Example:}
+
+    {@cpp[
+    const auto ci = dm::stats::newcombe_difference_interval(0, 10, 0, 10);
+    std::print("{:.4f} {:.4f}\n", ci.lower, ci.upper); // -0.2775 0.2775
+    ]}
+
+    {b References:}
+
+    {ul
+    {- Newcombe (1998), Interval estimation for the difference between independent proportions, https://pubmed.ncbi.nlm.nih.gov/9595617/.}}
+
+    C++:
+    [ProportionDifferenceInterval datamunge::stats::newcombe_difference_interval(std::size_t successes1, std::size_t n1, std::size_t successes2, std::size_t n2, double confidence_level = 0.94999999999999996)]
+
+    @param successes1 Successes in the first sample, from zero to n1.
+    @param n1 Positive size of the first sample.
+    @param successes2 Successes in the second sample, from zero to n2.
+    @param n2 Positive size of the second sample.
+    @param confidence_level Two-sided nominal confidence level in (0,1), default .95. (optional;
+      C++ default [0.94999999999999996])
+    @return Difference and bounds on the probability scale.
+    @raise Invalid_argument Invalid counts or confidence level. (C++ [std::invalid_argument])
+    @see "proportion_test_two_sample()" C++ [proportion_test_two_sample()] *)
+val newcombe_difference_interval : ?confidence_level:float -> int -> int -> int -> int -> proportion_difference_interval
+
+(** Inverts the uncorrected Koopman two-binomial score test for a risk ratio.
+
+    At each candidate ratio, the binomial likelihood is maximized subject to that ratio. The
+    fitted risks determine the score variance. This is a two-sided, asymptotic interval. The
+    estimate is positive infinity when only the denominator risk is zero. When both counts are
+    zero, the estimate is absent and the interval is \[0, +infinity\].
+
+    {b Example:}
+
+    {@cpp[
+    const auto ci = dm::stats::risk_ratio_score_interval(0, 20, 4, 20);
+    std::print("{} {:.3f}\n", ci.lower, ci.upper); // 0 0.870
+    ]}
+
+    {b References:}
+
+    {ul
+    {- P. A. R. Koopman (1984), https://doi.org/10.2307/2531405}}
+
+    C++:
+    [RiskRatioInterval datamunge::stats::risk_ratio_score_interval(std::size_t successes1, std::size_t n1, std::size_t successes2, std::size_t n2, double confidence_level = 0.94999999999999996)]
+
+    @param successes1 Successes in the first sample, from zero to n1.
+    @param n1 Positive first sample size.
+    @param successes2 Successes in the second sample, from zero to n2.
+    @param n2 Positive second sample size.
+    @param confidence_level Two-sided nominal confidence level in (0,1), default .95. (optional;
+      C++ default [0.94999999999999996])
+    @return Risk ratio estimate and lower and upper score bounds.
+    @raise Invalid_argument Invalid counts or confidence level. (C++ [std::invalid_argument])
+    @see "newcombe_difference_interval()" C++ [newcombe_difference_interval()]
+    @see "RiskRatioInterval" C++ [RiskRatioInterval] *)
+val risk_ratio_score_interval : ?confidence_level:float -> int -> int -> int -> int -> risk_ratio_interval
+
+(** Inverts Poisson count tails for a Garwood interval on one event rate.
+
+    {b Example:}
+
+    {@cpp[
+    const auto ci = dm::stats::poisson_rate_interval(0, 5);
+    std::print("{:.3f}\n", ci.upper); // 0.738
+    ]}
+
+    {b References:}
+
+    {ul
+    {- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/poisson.test.html}}
+
+    C++:
+    [PoissonRateInterval datamunge::stats::poisson_rate_interval(std::size_t events, double exposure, double confidence_level = 0.94999999999999996)]
+
+    @param events Number of observed events, including zero.
+    @param exposure Positive finite exposure in caller-selected units.
+    @param confidence_level Two-sided nominal coverage in (0,1), default .95. (optional; C++
+      default [0.94999999999999996])
+    @return Observed rate and interval in events per unit of exposure.
+    @raise Invalid_argument Invalid exposure or confidence level. (C++ [std::invalid_argument])
+    @see "poisson_rate_ratio_interval()" C++ [poisson_rate_ratio_interval()] *)
+val poisson_rate_interval : ?confidence_level:float -> int -> float -> poisson_rate_interval
+
+(** Computes an exact conditional interval for a ratio of two independent Poisson rates.
+
+    Conditional on the combined count, the first count is binomial. Transforms its
+    Clopper–Pearson bounds to a rate ratio using the two exposures.
+
+    {b Example:}
+
+    {@cpp[
+    const auto ci = dm::stats::poisson_rate_ratio_interval(10, 20, 5, 20);
+    std::print("{:.0f}\n", *ci.estimate); // 2
+    ]}
+
+    {b References:}
+
+    {ul
+    {- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/poisson.test.html}}
+
+    C++:
+    [PoissonRateInterval datamunge::stats::poisson_rate_ratio_interval(std::size_t events1, double exposure1, std::size_t events2, double exposure2, double confidence_level = 0.94999999999999996)]
+
+    @param events1 Number of events from the first exposure.
+    @param exposure1 Positive finite first exposure.
+    @param events2 Number of events from the second exposure.
+    @param exposure2 Positive finite second exposure, in the same units.
+    @param confidence_level Two-sided nominal coverage in (0,1), default .95. (optional; C++
+      default [0.94999999999999996])
+    @return First rate divided by the second and its interval. Zero events in both exposures
+      give an absent estimate and the interval \[0,+infinity\].
+    @raise Invalid_argument Invalid exposure or confidence level. (C++ [std::invalid_argument])
+    @see "poisson_rate_interval()" C++ [poisson_rate_interval()] *)
+val poisson_rate_ratio_interval : ?confidence_level:float -> int -> float -> int -> float -> poisson_rate_interval
+
+(** Cochran–Armitage score test for a linear trend in independent binomial proportions.
+
+    A positive statistic indicates that success is associated with larger category scores. The
+    standard normal null reference is asymptotic.
+
+    {b Example:}
+
+    {@cpp[
+    const auto fit = dm::stats::cochran_armitage_test({2, 5, 8}, {10, 10, 10});
+    std::print("{:.3f}\n", fit.statistic); // 2.683
+    ]}
+
+    {b References:}
+
+    {ul
+    {- https://stat.ethz.ch/R-manual/R-devel/library/stats/html/prop.trend.test.html}}
+
+    C++:
+    [HypothesisTestResult datamunge::stats::cochran_armitage_test(const std::vector<std::size_t> & successes, const std::vector<std::size_t> & trials, const std::vector<double> & scores = {}, Alternative alternative = TwoSided)]
+
+    @param successes One success count per category, at most the corresponding trial count.
+    @param trials Positive trial counts for at least two categories.
+    @param scores Finite numeric category scores, or empty to use 1, 2, ... in input order.
+      (optional; C++ default [{}])
+    @param alternative Tail of the signed statistic, two-sided by default. (optional; C++
+      default [TwoSided])
+    @return Signed z statistic and approximate p-value.
+    @raise Invalid_argument Invalid input, constant scores, or a constant outcome. (C++
+      [std::invalid_argument])
+    @see "proportion_test_two_sample()" C++ [proportion_test_two_sample()] *)
+val cochran_armitage_test : ?scores:float array -> ?alternative:Alternative.t -> int list -> int list -> hypothesis_test_result
 
 (** One-sample Student t-test of a population mean, like R t.test().
 

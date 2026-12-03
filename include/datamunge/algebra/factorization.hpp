@@ -1,8 +1,11 @@
 #pragma once
 
+#include <datamunge/algebra/factorization.h>
 #include <datamunge/algebra/polynomial.hpp>
 #include <datamunge/algebra/polynomial_roots.hpp>
 #include <datamunge/algebra/square_free.hpp>
+
+#include <datamunge/base/bridge.hpp>
 
 #include <cmath>
 #include <vector>
@@ -42,46 +45,18 @@ struct RealFactorization {
 ///        conjugate pair (matching real parts, opposite imaginary parts) when within this
 ///        tolerance of the corresponding exact relationship.
 [[nodiscard]] inline RealFactorization factor_over_reals(const Polynomial& p, double conjugate_tolerance = 1e-6) {
+    datamunge_algebra_RealFactor* factors = nullptr;
+    std::size_t count = 0;
+    double lead = 0.0;
+    base::check(datamunge_algebra_factor_over_reals(p.coefficients().data(), p.coefficients().size(),
+                                                    conjugate_tolerance, &factors, &count, &lead));
+    base::CBuffer<datamunge_algebra_RealFactor> owned(factors);
     RealFactorization result;
-    if (p.is_zero() || p.degree() <= 0) {
-        result.leading_coefficient = p.is_zero() ? 0.0 : p.coefficient(0);
-        return result;
-    }
-    result.leading_coefficient = p.coefficient(p.degree());
-
-    for (const auto& sf : square_free_factorization(p)) {
-        auto roots = complex_roots(sf.factor);
-        std::vector<bool> used(roots.size(), false);
-
-        for (std::size_t i = 0; i < roots.size(); ++i) {
-            if (used[i]) continue;
-            used[i] = true;
-
-            if (std::fabs(roots[i].im) <= conjugate_tolerance) {
-                result.factors.push_back({Polynomial({-roots[i].re, 1.0}), sf.multiplicity});
-                continue;
-            }
-
-            bool paired = false;
-            for (std::size_t j = i + 1; j < roots.size(); ++j) {
-                if (used[j]) continue;
-                if (std::fabs(roots[j].re - roots[i].re) <= conjugate_tolerance &&
-                    std::fabs(roots[j].im + roots[i].im) <= conjugate_tolerance) {
-                    used[j] = true;
-                    const double b = -2.0 * roots[i].re;
-                    const double c = roots[i].re * roots[i].re + roots[i].im * roots[i].im;
-                    result.factors.push_back({Polynomial({c, b, 1.0}), sf.multiplicity});
-                    paired = true;
-                    break;
-                }
-            }
-            // A real-coefficient polynomial's non-real roots always come in conjugate pairs;
-            // an unpaired one here only happens from numerical noise right at the tolerance
-            // boundary, so fall back to treating it as (near-)real rather than dropping it.
-            if (!paired) result.factors.push_back({Polynomial({-roots[i].re, 1.0}), sf.multiplicity});
-        }
-    }
-
+    result.leading_coefficient = lead;
+    result.factors.reserve(count);
+    for (std::size_t k = 0; k < count; ++k)
+        result.factors.push_back({Polynomial(std::vector<double>(factors[k].factor, factors[k].factor + factors[k].factor_size)),
+                                  factors[k].multiplicity});
     return result;
 }
 

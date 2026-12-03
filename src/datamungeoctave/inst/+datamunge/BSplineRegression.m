@@ -40,7 +40,7 @@ classdef BSplineRegression < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2024, false, varargin{:});
+      __datamunge__(-2, obj, 2429, false, varargin{:});
     end
     function r = predict (obj, x)
       % predict  Evaluates the fitted curve at `x`. Points outside the fitted domain take the value at the nearest boundary, i.e. constant extrapolation.
@@ -54,7 +54,7 @@ classdef BSplineRegression < datamunge.NativeObject
       %     r  value convertible to std::vector<double>
       %
       %   C++: Vector<> datamunge::BSplineRegression::predict(const Vector<> & x) const
-      r = __datamunge__(2015, obj, x);
+      r = __datamunge__(2420, obj, x);
     end
     function r = coefficients (obj)
       % coefficients  C++ datamunge::BSplineRegression::coefficients.
@@ -65,7 +65,7 @@ classdef BSplineRegression < datamunge.NativeObject
       %     r  value convertible to std::vector<double>
       %
       %   C++: Vector<> datamunge::BSplineRegression::coefficients() const
-      r = __datamunge__(2016, obj);
+      r = __datamunge__(2421, obj);
     end
     function r = fitted (obj)
       % fitted  C++ datamunge::BSplineRegression::fitted.
@@ -76,7 +76,7 @@ classdef BSplineRegression < datamunge.NativeObject
       %     r  value convertible to std::vector<double>
       %
       %   C++: Vector<> datamunge::BSplineRegression::fitted() const
-      r = __datamunge__(2017, obj);
+      r = __datamunge__(2422, obj);
     end
     function r = residuals (obj)
       % residuals  C++ datamunge::BSplineRegression::residuals.
@@ -87,7 +87,7 @@ classdef BSplineRegression < datamunge.NativeObject
       %     r  value convertible to std::vector<double>
       %
       %   C++: Vector<> datamunge::BSplineRegression::residuals() const
-      r = __datamunge__(2018, obj);
+      r = __datamunge__(2423, obj);
     end
     function r = r_squared (obj)
       % r_squared  C++ datamunge::BSplineRegression::r_squared.
@@ -98,7 +98,7 @@ classdef BSplineRegression < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::BSplineRegression::r_squared() const
-      r = __datamunge__(2019, obj);
+      r = __datamunge__(2424, obj);
     end
     function r = basis_size (obj)
       % basis_size  C++ datamunge::BSplineRegression::basis_size.
@@ -109,7 +109,7 @@ classdef BSplineRegression < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::BSplineRegression::basis_size() const
-      r = __datamunge__(2020, obj);
+      r = __datamunge__(2425, obj);
     end
     function r = degree (obj)
       % degree  C++ datamunge::BSplineRegression::degree.
@@ -120,7 +120,7 @@ classdef BSplineRegression < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::BSplineRegression::degree() const
-      r = __datamunge__(2021, obj);
+      r = __datamunge__(2426, obj);
     end
     function r = knots (obj)
       % knots  The full knot sequence (boundary knots repeated degree + 1 times).
@@ -131,7 +131,7 @@ classdef BSplineRegression < datamunge.NativeObject
       %     r  value convertible to std::vector<double>
       %
       %   C++: Vector<> datamunge::BSplineRegression::knots() const
-      r = __datamunge__(2022, obj);
+      r = __datamunge__(2427, obj);
     end
     function r = domain (obj)
       % domain  The [min, max] interval the basis covers.
@@ -142,7 +142,7 @@ classdef BSplineRegression < datamunge.NativeObject
       %     r  cell {double, double}
       %
       %   C++: std::pair<double, double> datamunge::BSplineRegression::domain() const
-      r = __datamunge__(2023, obj);
+      r = __datamunge__(2428, obj);
     end
   end
 end

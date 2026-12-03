@@ -1,76 +1,57 @@
 /// @file goldschmidt_division.cpp
-/// @brief Shared scalar/work/online-history Goldschmidt execution in preserved arithmetic order.
-#include <cmath>
+/// @brief C++ API over the C implementation (datamunge/algorithms/goldschmidt_division.h).
+#include <datamunge/algorithms/goldschmidt_division.h>
 #include <datamunge/algorithms/goldschmidt_division.hpp>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 
 namespace datamunge::algorithms {
-/// @brief Private execution shared by scalar and recorded interfaces.
-namespace goldschmidt_detail {
-/// @brief Execute normalization, original ordered products and final sign handling once.
-/// @param numerator Finite dividend, checked before arithmetic.
-/// @param denominator Finite nonzero divisor, checked before arithmetic.
-/// @param max_updates Nonnegative update budget.
-/// @param steps Optional borrowed owned-history sink; null means no capture.
-/// @param max_records Optional whole-update quota; zero disables it.
-/// @return Actual output, normalization state, completed work and stop.
-/// @throws std::invalid_argument For invalid inputs/budget.
-/// @throws std::length_error Before an inadmissible next record's arithmetic.
-/// @throws std::bad_alloc If admitted storage allocation fails.
-GoldschmidtRun execute(
-    double                        numerator,
-    double                        denominator,
-    int                           max_updates,
-    std::vector<GoldschmidtStep>* steps,
-    std::size_t                   max_records) {
-  if (!std::isfinite(numerator) || !std::isfinite(denominator) || denominator == 0 ||
-      max_updates < 0)
-    throw std::invalid_argument(
-        "goldschmidt_division: finite operands, nonzero divisor and nonnegative budget required");
-  const double   s = denominator < 0.0 ? -1.0 : 1.0;
-  const double   d = std::fabs(denominator);
-  int            e = 0;
-  const double   m = std::frexp(d, &e);
-  double         N = std::ldexp(numerator, -e);
-  double         D = m;
-  GoldschmidtRun run;
-  run.sign     = s;
-  run.exponent = e;
-  run.initial  = {N, D};
-  for (int i = 0; i < max_updates; ++i) {
-    if (steps &&
-        ((max_records && steps->size() >= max_records) || steps->size() >= steps->max_size()))
-      throw std::length_error("goldschmidt_trace: complete update-record quota");
-    const GoldschmidtState before{N, D};
-    const double           f = 2.0 - D;
-    N *= f;
-    D *= f;
-    ++run.updates;
-    run.loop_multiplications += 2;
-    if (steps)
-      steps->push_back({run.updates, before, f, {N, D}});
-    if (std::fabs(D - 1.0) < 1e-16)
-      break;
-  }
-  run.quotient    = s * N;
-  run.final_state = {N, D};
-  run.stop =
-      std::fabs(D - 1.0) < 1e-16 ? GoldschmidtStop::tolerance : GoldschmidtStop::iteration_limit;
-  return run;
+namespace {
+namespace b = datamunge::base;
+
+GoldschmidtState convert(const datamunge_algorithms_GoldschmidtState& s) { return {s.numerator, s.denominator}; }
+
+GoldschmidtRun convert(const datamunge_algorithms_GoldschmidtRun& r) {
+  GoldschmidtRun out;
+  out.quotient             = r.quotient;
+  out.sign                 = r.sign;
+  out.exponent             = r.exponent;
+  out.initial              = convert(r.initial);
+  out.final_state          = convert(r.final_state);
+  out.updates              = r.updates;
+  out.loop_multiplications = r.loop_multiplications;
+  out.stop                 = static_cast<GoldschmidtStop>(r.stop);
+  return out;
 }
-} // namespace goldschmidt_detail
+} // namespace
 
 double goldschmidt_division(double numerator, double denominator) {
-  return goldschmidt_detail::execute(numerator, denominator, 60, nullptr, 0).quotient;
+  double out = 0;
+  b::check(datamunge_algorithms_goldschmidt_division(numerator, denominator, &out));
+  return out;
 }
+
 GoldschmidtRun goldschmidt_run(double numerator, double denominator, int max_updates) {
-  return goldschmidt_detail::execute(numerator, denominator, max_updates, nullptr, 0);
+  datamunge_algorithms_GoldschmidtRun r{};
+  b::check(datamunge_algorithms_goldschmidt_run(numerator, denominator, max_updates, &r));
+  return convert(r);
 }
-GoldschmidtTrace
-goldschmidt_trace(double numerator, double denominator, int max_updates, std::size_t max_records) {
-  GoldschmidtTrace trace;
-  trace.run =
-      goldschmidt_detail::execute(numerator, denominator, max_updates, &trace.steps, max_records);
-  return trace;
+
+GoldschmidtTrace goldschmidt_trace(double numerator, double denominator, int max_updates, std::size_t max_records) {
+  datamunge_algorithms_GoldschmidtTrace t{};
+  b::check(datamunge_algorithms_goldschmidt_trace(numerator, denominator, max_updates, max_records, &t));
+  GoldschmidtTrace out;
+  out.run = convert(t.run);
+  try {
+    out.steps.reserve(t.step_count);
+    for (std::size_t i = 0; i < t.step_count; ++i) {
+      const auto& s = t.steps[i];
+      out.steps.push_back({s.update, convert(s.before), s.factor, convert(s.after)});
+    }
+  } catch (...) {
+    datamunge_algorithms_GoldschmidtTrace_free(&t);
+    throw;
+  }
+  datamunge_algorithms_GoldschmidtTrace_free(&t);
+  return out;
 }
 } // namespace datamunge::algorithms

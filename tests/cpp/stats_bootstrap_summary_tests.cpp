@@ -86,9 +86,9 @@ TEST(BootstrapSummary, SingularBcaAdjustmentFallsBackToOrderedPercentiles) {
 TEST(BootstrapFinite, DefaultStreamPreservedAndNativeMedianCallable) {
   const std::vector<double> sample{1,2,4};
   const auto r=dm::stats::Bootstrap({200,.95,7}).run(sample,dm::median);
-  std::mt19937_64 engine(7);std::uniform_int_distribution<std::size_t> index(0,2);
+  dm::random::MersenneTwister64 engine(7); // the C default engine: MT19937-64 + uniform_u64
   for (double actual:r.replicates) {
-    std::vector<double> values(3);for (auto& value:values) value=sample[index(engine)];
+    std::vector<double> values(3);for (auto& value:values) value=sample[engine.uniform_u64(0,2)];
     EXPECT_EQ(actual,dm::median(values));
   }
   const auto again=dm::stats::Bootstrap({200,.95,7}).run(sample,dm::median);

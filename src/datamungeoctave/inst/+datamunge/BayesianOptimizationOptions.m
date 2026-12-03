@@ -29,37 +29,37 @@ classdef BayesianOptimizationOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1314, false, varargin{:});
+      __datamunge__(-2, obj, 1622, false, varargin{:});
     end
     function v = get.initial_samples (obj)
-      v = __datamunge__(1304, obj);
+      v = __datamunge__(1612, obj);
     end
     function set.initial_samples (obj, v)
-      __datamunge__(1305, obj, v);
+      __datamunge__(1613, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1306, obj);
+      v = __datamunge__(1614, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1307, obj, v);
+      __datamunge__(1615, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1308, obj);
+      v = __datamunge__(1616, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1309, obj, v);
+      __datamunge__(1617, obj, v);
     end
     function v = get.candidates (obj)
-      v = __datamunge__(1310, obj);
+      v = __datamunge__(1618, obj);
     end
     function set.candidates (obj, v)
-      __datamunge__(1311, obj, v);
+      __datamunge__(1619, obj, v);
     end
     function v = get.refine_iterations (obj)
-      v = __datamunge__(1312, obj);
+      v = __datamunge__(1620, obj);
     end
     function set.refine_iterations (obj, v)
-      __datamunge__(1313, obj, v);
+      __datamunge__(1621, obj, v);
     end
   end
 end

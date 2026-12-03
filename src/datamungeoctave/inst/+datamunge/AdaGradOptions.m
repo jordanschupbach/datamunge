@@ -33,31 +33,31 @@ classdef AdaGradOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1241, false, varargin{:});
+      __datamunge__(-2, obj, 1549, false, varargin{:});
     end
     function v = get.step_size (obj)
-      v = __datamunge__(1233, obj);
+      v = __datamunge__(1541, obj);
     end
     function set.step_size (obj, v)
-      __datamunge__(1234, obj, v);
+      __datamunge__(1542, obj, v);
     end
     function v = get.epsilon (obj)
-      v = __datamunge__(1235, obj);
+      v = __datamunge__(1543, obj);
     end
     function set.epsilon (obj, v)
-      __datamunge__(1236, obj, v);
+      __datamunge__(1544, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1237, obj);
+      v = __datamunge__(1545, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1238, obj, v);
+      __datamunge__(1546, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1239, obj);
+      v = __datamunge__(1547, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1240, obj, v);
+      __datamunge__(1548, obj, v);
     end
   end
 end

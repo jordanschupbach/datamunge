@@ -8,6 +8,15 @@ from pathlib import Path
 from prebuild_nn_examples import ROOT, GENERATED, generate, write_changed
 
 
+C_CORE_RULES = r'''# The C core (plans/c-port.md): x.c builds to x_c.o, since a ported unit also has x.cpp (x.o).
+# Explicit rules: make's implicit .c rule would otherwise also match x.o.
+$(CXX_OBJECTS): %.o: %.cpp
+	$(CXX) $(ALL_CPPFLAGS) $(ALL_CXXFLAGS) -c $< -o $@
+%_c.o: %.c
+	$(CC) $(ALL_CPPFLAGS) $(ALL_CFLAGS) -c $< -o $@
+'''
+
+
 def main():
     generate(False)
     stage = ROOT / "build/nn-r/source/datamungerNN"
@@ -51,19 +60,25 @@ def main():
             )
             write_changed(destination, text)
     sources = sorted(p.relative_to(stage / "src").as_posix() for p in (stage / "src").rglob("*.cpp"))
-    makevars = """CXX_STD = CXX23
+    c_sources = sorted(p.relative_to(stage / "src").as_posix() for p in (stage / "src").rglob("*.c"))
+    header = """CXX_STD = CXX23
 PKG_CPPFLAGS = -I../inst/include -I../inst/bindings -I../inst/examples
 PKG_LIBS = -pthread
-ifeq ($(shell uname -s),Darwin)
+"""
+    darwin = """ifeq ($(shell uname -s),Darwin)
 PKG_CPPFLAGS += -DDATAMUNGE_HAVE_CBLAS=1 -DDATAMUNGE_HAVE_LAPACK=1 -DACCELERATE_NEW_LAPACK=1
 PKG_LIBS += -framework Accelerate
 endif
-""" + "OBJECTS = " + " ".join(s[:-4] + ".o" for s in sources) + "\n"
-    makevars += "all: $(SHLIB)\n"
-    makevars += "HEADERS := $(shell find ../inst -type f -name '*.hpp')\n"
-    makevars += "$(OBJECTS): $(HEADERS)\n"
-    write_changed(stage / "src/Makevars", makevars)
-    write_changed(stage / "src/Makevars.win", makevars.split('ifeq')[0] + "OBJECTS = " + " ".join(s[:-4] + ".o" for s in sources) + "\n")
+"""
+    objects = "CXX_OBJECTS = " + " ".join(s[:-4] + ".o" for s in sources) + "\n"
+    objects += "OBJECTS = $(CXX_OBJECTS) " + " ".join(s[:-2] + "_c.o" for s in c_sources) + "\n"
+    objects += "all: $(SHLIB)\n"
+    objects += "HEADERS := $(shell find ../inst -type f \\( -name '*.hpp' -o -name '*.h' \\))\n"
+    objects += "$(OBJECTS): $(HEADERS)\n"
+    objects += C_CORE_RULES
+    write_changed(stage / "src/Makevars", header + darwin + objects)
+    # advapi32: the C core's OS entropy (RtlGenRandom).
+    write_changed(stage / "src/Makevars.win", header + "PKG_LIBS += -ladvapi32\n" + objects)
     for license_file in ROOT.glob("LICENSE*"):
         if license_file.is_file():
             copy(license_file, stage / license_file.name)

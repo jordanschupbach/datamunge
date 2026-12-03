@@ -25,7 +25,7 @@ public class NUTSResult extends NativeObject {
     @SuppressWarnings("this-escape")
     public NUTSResult() {
         super(RAW);
-        Rosetta.construct(this, NUTSResult.class, false, 482);
+        Rosetta.construct(this, NUTSResult.class, false, 442);
     }
 
     /**
@@ -34,7 +34,7 @@ public class NUTSResult extends NativeObject {
      * @return the value of the C++ field {@code samples}
      */
     public List<double[]> getSamples() {
-        return Rosetta.asList(Rosetta.call(466, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+        return Rosetta.asList(Rosetta.call(416, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
     }
 
     /**
@@ -43,7 +43,7 @@ public class NUTSResult extends NativeObject {
      * @param value the new value
      */
     public void setSamples(List<double[]> value) {
-        Rosetta.call(467, this, value);
+        Rosetta.call(417, this, value);
     }
 
     /**
@@ -53,7 +53,7 @@ public class NUTSResult extends NativeObject {
      * @return the value of the C++ field {@code accept_rate}
      */
     public double getAcceptRate() {
-        return Rosetta.asDouble(Rosetta.call(468, this));
+        return Rosetta.asDouble(Rosetta.call(418, this));
     }
 
     /**
@@ -63,7 +63,7 @@ public class NUTSResult extends NativeObject {
      * @param value the new value
      */
     public void setAcceptRate(double value) {
-        Rosetta.call(469, this, value);
+        Rosetta.call(419, this, value);
     }
 
     /**
@@ -72,7 +72,7 @@ public class NUTSResult extends NativeObject {
      * @return the value of the C++ field {@code final_step_size}
      */
     public double getFinalStepSize() {
-        return Rosetta.asDouble(Rosetta.call(470, this));
+        return Rosetta.asDouble(Rosetta.call(420, this));
     }
 
     /**
@@ -81,7 +81,7 @@ public class NUTSResult extends NativeObject {
      * @param value the new value
      */
     public void setFinalStepSize(double value) {
-        Rosetta.call(471, this, value);
+        Rosetta.call(421, this, value);
     }
 
     /**
@@ -90,7 +90,7 @@ public class NUTSResult extends NativeObject {
      * @return the value of the C++ field {@code num_divergences}
      */
     public long getNumDivergences() {
-        return Rosetta.asLong(Rosetta.call(472, this));
+        return Rosetta.asLong(Rosetta.call(422, this));
     }
 
     /**
@@ -99,7 +99,7 @@ public class NUTSResult extends NativeObject {
      * @param value the new value
      */
     public void setNumDivergences(long value) {
-        Rosetta.call(473, this, value);
+        Rosetta.call(423, this, value);
     }
 
     /**
@@ -108,7 +108,7 @@ public class NUTSResult extends NativeObject {
      * @return the value of the C++ field {@code divergent}
      */
     public int[] getDivergent() {
-        return Rosetta.asInts(Rosetta.call(474, this));
+        return Rosetta.asInts(Rosetta.call(424, this));
     }
 
     /**
@@ -117,7 +117,7 @@ public class NUTSResult extends NativeObject {
      * @param value the new value
      */
     public void setDivergent(int[] value) {
-        Rosetta.call(475, this, value);
+        Rosetta.call(425, this, value);
     }
 
     /**
@@ -126,7 +126,7 @@ public class NUTSResult extends NativeObject {
      * @return the value of the C++ field {@code tree_depth}
      */
     public int[] getTreeDepth() {
-        return Rosetta.asInts(Rosetta.call(476, this));
+        return Rosetta.asInts(Rosetta.call(426, this));
     }
 
     /**
@@ -135,7 +135,7 @@ public class NUTSResult extends NativeObject {
      * @param value the new value
      */
     public void setTreeDepth(int[] value) {
-        Rosetta.call(477, this, value);
+        Rosetta.call(427, this, value);
     }
 
     /**
@@ -144,7 +144,7 @@ public class NUTSResult extends NativeObject {
      * @return the value of the C++ field {@code n_leapfrog}
      */
     public int[] getNLeapfrog() {
-        return Rosetta.asInts(Rosetta.call(478, this));
+        return Rosetta.asInts(Rosetta.call(428, this));
     }
 
     /**
@@ -153,7 +153,7 @@ public class NUTSResult extends NativeObject {
      * @param value the new value
      */
     public void setNLeapfrog(int[] value) {
-        Rosetta.call(479, this, value);
+        Rosetta.call(429, this, value);
     }
 
     /**
@@ -165,7 +165,7 @@ public class NUTSResult extends NativeObject {
      * @return the value of the C++ field {@code energy}
      */
     public double[] getEnergy() {
-        return Rosetta.asDoubles(Rosetta.call(480, this));
+        return Rosetta.asDoubles(Rosetta.call(430, this));
     }
 
     /**
@@ -177,6 +177,98 @@ public class NUTSResult extends NativeObject {
      * @param value the new value
      */
     public void setEnergy(double[] value) {
-        Rosetta.call(481, this, value);
+        Rosetta.call(431, this, value);
+    }
+
+    /**
+     * Per post-warmup draw: the acceptance statistic (mean Metropolis acceptance
+     * probability over the trajectory's leaves), the quantity step-size adaptation targets.
+     *
+     * @return the value of the C++ field {@code accept_stat}
+     */
+    public double[] getAcceptStat() {
+        return Rosetta.asDoubles(Rosetta.call(432, this));
+    }
+
+    /**
+     * Sets: Per post-warmup draw: the acceptance statistic (mean Metropolis acceptance
+     * probability over the trajectory's leaves), the quantity step-size adaptation targets.
+     *
+     * @param value the new value
+     */
+    public void setAcceptStat(double[] value) {
+        Rosetta.call(433, this, value);
+    }
+
+    /**
+     * Warmup draws, one per warmup iteration (for trace plots with warmup shown).
+     *
+     * @return the value of the C++ field {@code warmup_samples}
+     */
+    public List<double[]> getWarmupSamples() {
+        return Rosetta.asList(Rosetta.call(434, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+    }
+
+    /**
+     * Sets: Warmup draws, one per warmup iteration (for trace plots with warmup shown).
+     *
+     * @param value the new value
+     */
+    public void setWarmupSamples(List<double[]> value) {
+        Rosetta.call(435, this, value);
+    }
+
+    /**
+     * Step size used in each warmup iteration (the dual-averaging path).
+     *
+     * @return the value of the C++ field {@code warmup_step_size}
+     */
+    public double[] getWarmupStepSize() {
+        return Rosetta.asDoubles(Rosetta.call(436, this));
+    }
+
+    /**
+     * Sets: Step size used in each warmup iteration (the dual-averaging path).
+     *
+     * @param value the new value
+     */
+    public void setWarmupStepSize(double[] value) {
+        Rosetta.call(437, this, value);
+    }
+
+    /**
+     * Acceptance statistic of each warmup iteration.
+     *
+     * @return the value of the C++ field {@code warmup_accept_stat}
+     */
+    public double[] getWarmupAcceptStat() {
+        return Rosetta.asDoubles(Rosetta.call(438, this));
+    }
+
+    /**
+     * Sets: Acceptance statistic of each warmup iteration.
+     *
+     * @param value the new value
+     */
+    public void setWarmupAcceptStat(double[] value) {
+        Rosetta.call(439, this, value);
+    }
+
+    /**
+     * Tree depth of each warmup iteration.
+     *
+     * @return the value of the C++ field {@code warmup_tree_depth}
+     */
+    public int[] getWarmupTreeDepth() {
+        return Rosetta.asInts(Rosetta.call(440, this));
+    }
+
+    /**
+     * Sets: Tree depth of each warmup iteration.
+     *
+     * @param value the new value
+     */
+    public void setWarmupTreeDepth(int[] value) {
+        Rosetta.call(441, this, value);
     }
 }

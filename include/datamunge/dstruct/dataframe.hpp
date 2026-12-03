@@ -53,6 +53,9 @@
 #include <utility>
 #include <variant>
 #include <vector>
+#include <datamunge/base/alloc.h>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/dstruct/dataframe.h>
 #include <datamunge/linalg/matrix.hpp>
 
 #ifdef DATAMUNGE_HAVE_ARROW
@@ -586,11 +589,9 @@ class DataFrame {
   ///
   /// @see as_string(), Cell::as_string()
   [[nodiscard]] static std::string format_number(double value) {
-    if (std::isnan(value)) return "NaN";
-    if (std::isinf(value)) return value > 0 ? "Inf" : "-Inf";
     char buffer[32];
-    const auto result = std::to_chars(buffer, buffer + sizeof(buffer), value);
-    return std::string(buffer, result.ptr);
+    const std::size_t length = datamunge_dstruct_frame_format_number(value, buffer, sizeof buffer);
+    return std::string(buffer, length);
   }
 
   /// @brief A value a Cell compares with: a number (not bool) or anything convertible to
@@ -2420,18 +2421,13 @@ class DataFrame {
       (void)column_data(column_name);
     }
 
-    std::unordered_map<group_key_type, size_type, GroupKeyHash, GroupKeyEqual> seen;
+    // The first row of every group, in order of first appearance (= ascending row order).
+    const auto groups = build_groups(inspected_columns);
     std::vector<size_type> kept_indices;
-    kept_indices.reserve(row_count_);
-
-    for (size_type row_index = 0; row_index < row_count_; ++row_index) {
-      auto key = group_key_for_row(inspected_columns, row_index);
-      if (seen.find(key) == seen.end()) {
-        seen.emplace(std::move(key), row_index);
-        kept_indices.push_back(row_index);
-      }
+    kept_indices.reserve(groups.rows.size());
+    for (const auto& rows : groups.rows) {
+      kept_indices.push_back(rows.front());
     }
-
     return take_rows_impl(kept_indices);
   }
 
@@ -2457,7 +2453,7 @@ class DataFrame {
   /// @see drop_duplicates(), n_distinct()
   [[nodiscard]] DataFrame distinct(const std::vector<std::string>& subset = {}) const { return drop_duplicates(subset); }
 
-  /// @brief Sorts rows by one column (pandas' `sort_values(by=col)`); nulls always go last.
+  /// @brief Sorts rows by one column (pandas' `sort_values(by=col)`); nulls always go last, NaN just before them.
   ///
   /// The sort is stable: ties keep their input order. Numbers compare by value, strings
   /// lexicographically (byte order). NaN values break the ordering (the comparison is not
@@ -2483,41 +2479,12 @@ class DataFrame {
   ///
   /// @see arrange(), dm::arrange()
   [[nodiscard]] DataFrame sort_by(const std::string& column_name, const bool ascending = true) const {
-    std::vector<size_type> indices(row_count_);
-    for (size_type i = 0; i < row_count_; ++i) {
-      indices[i] = i;
-    }
-
-    const auto& data = column_data(column_name);
-    std::visit(
-        [&](const auto& column) {
-          std::stable_sort(indices.begin(), indices.end(), [&](const size_type lhs, const size_type rhs) {
-            const bool lhs_null = column.is_null(lhs);
-            const bool rhs_null = column.is_null(rhs);
-            if (lhs_null != rhs_null) {
-              return rhs_null;
-            }
-            if (lhs_null) {
-              return false;
-            }
-            if (ascending) {
-              return column.at(lhs) < column.at(rhs);
-            }
-            return column.at(rhs) < column.at(lhs);
-          });
-        },
-        data);
-
-    DataFrame result = clone_schema();
-    for (const auto row_index : indices) {
-      result.append_row(row(row_index));
-    }
-    return result;
+    return take_rows_impl(sorted_rows({column_name}, {static_cast<unsigned char>(ascending ? 1 : 0)}));
   }
 
   /// @brief dplyr::arrange()-style multi-key sort. `ascending` defaults to all-true; when
   ///        provided it must have the same length as `columns`. Nulls always sort last,
-  ///        regardless of direction (matching sort_by()).
+  ///        regardless of direction (matching sort_by()), with NaN just before them.
   ///
   /// The sort is stable: rows tied on every key keep their input order. Numbers compare by
   /// value, strings lexicographically. dm::arrange() with dm::desc() is the pipe form.
@@ -2549,51 +2516,11 @@ class DataFrame {
     if (ascending.size() != columns.size()) {
       throw std::invalid_argument("DataFrame::arrange ascending flags must match column count");
     }
-    for (const auto& name : columns) {
-      (void)column_data(name);
+    std::vector<unsigned char> directions(columns.size());
+    for (size_type key_index = 0; key_index < columns.size(); ++key_index) {
+      directions[key_index] = ascending[key_index] ? 1 : 0;
     }
-
-    std::vector<size_type> indices(row_count_);
-    for (size_type i = 0; i < row_count_; ++i) {
-      indices[i] = i;
-    }
-
-    std::stable_sort(indices.begin(), indices.end(), [&](const size_type lhs, const size_type rhs) {
-      for (size_type key_index = 0; key_index < columns.size(); ++key_index) {
-        const auto& data = column_data(columns[key_index]);
-        const int cmp = std::visit(
-            [&](const auto& column) -> int {
-              const bool lhs_null = column.is_null(lhs);
-              const bool rhs_null = column.is_null(rhs);
-              if (lhs_null != rhs_null) {
-                return lhs_null ? 1 : -1;
-              }
-              if (lhs_null) {
-                return 0;
-              }
-              const auto& lhs_value = column.at(lhs);
-              const auto& rhs_value = column.at(rhs);
-              if (lhs_value < rhs_value) {
-                return ascending[key_index] ? -1 : 1;
-              }
-              if (rhs_value < lhs_value) {
-                return ascending[key_index] ? 1 : -1;
-              }
-              return 0;
-            },
-            data);
-        if (cmp != 0) {
-          return cmp < 0;
-        }
-      }
-      return false;
-    });
-
-    DataFrame result = clone_schema();
-    for (const auto row_index : indices) {
-      result.append_row(row(row_index));
-    }
-    return result;
+    return take_rows_impl(sorted_rows(columns, directions));
   }
 
   /// @brief Count, null count, sum, mean, min and max of a numeric column (a subset of
@@ -2621,39 +2548,17 @@ class DataFrame {
   ///
   /// @see NumericSummary, null_count(), dm::info()
   [[nodiscard]] NumericSummary describe_numeric(const std::string& column_name) const {
-    const auto& values = numeric_column(column_name);
+    (void)numeric_column(column_name);  // throws for a missing or string column
+    const auto view = make_view(column_data(column_name), column_name);
+    datamunge_dstruct_NumericSummary c{};
+    datamunge_dstruct_frame_describe(&view.view, &c);
     NumericSummary summary;
-    if (values.empty()) {
-      return summary;
-    }
-
-    summary.min = std::numeric_limits<double>::infinity();
-    summary.max = -std::numeric_limits<double>::infinity();
-
-    for (size_type index = 0; index < values.size(); ++index) {
-      const auto value = values.optional_at(index);
-      if (!value.has_value()) {
-        ++summary.null_count;
-        continue;
-      }
-
-      ++summary.count;
-      summary.sum += *value;
-      if (*value < summary.min) {
-        summary.min = *value;
-      }
-      if (*value > summary.max) {
-        summary.max = *value;
-      }
-    }
-
-    if (summary.count == 0) {
-      summary.min = 0.0;
-      summary.max = 0.0;
-      return summary;
-    }
-
-    summary.mean = summary.sum / static_cast<double>(summary.count);
+    summary.count = c.count;
+    summary.null_count = c.null_count;
+    summary.sum = c.sum;
+    summary.mean = c.mean;
+    summary.min = c.min;
+    summary.max = c.max;
     return summary;
   }
 
@@ -2785,31 +2690,7 @@ class DataFrame {
   ///
   /// @see distinct(), value_counts()
   [[nodiscard]] size_type n_distinct(const std::string& column_name) const {
-    const auto& data = column_data(column_name);
-    return std::visit(
-        [](const auto& column) -> size_type {
-          using column_type = std::decay_t<decltype(column)>;
-          using value_type = typename column_type::value_type;
-          std::unordered_set<value_type> seen;
-          bool has_null = false;
-          bool has_nan = false;  // NaN != NaN, so it is counted once here rather than in `seen`
-          for (size_type index = 0; index < column.size(); ++index) {
-            const auto value = column.optional_at(index);
-            if (!value.has_value()) {
-              has_null = true;
-            } else if constexpr (std::is_floating_point_v<value_type>) {
-              if (std::isnan(*value)) {
-                has_nan = true;
-              } else {
-                seen.insert(*value);
-              }
-            } else {
-              seen.insert(*value);
-            }
-          }
-          return seen.size() + (has_null ? 1 : 0) + (has_nan ? 1 : 0);
-        },
-        data);
+    return group_n_distinct(column_name, nullptr, row_count_);
   }
 
   /// @brief Number of rows in each distinct combination of `key_columns`, like
@@ -2854,9 +2735,10 @@ class DataFrame {
 
     std::vector<double> counts;
     counts.reserve(groups.order.size());
-    for (const auto& key : groups.order) {
+    for (size_type group_index = 0; group_index < groups.order.size(); ++group_index) {
+      const auto& key = groups.order[group_index];
       append_group_key_row(result, key_columns, key);
-      counts.push_back(static_cast<double>(groups.groups.at(key).size()));
+      counts.push_back(static_cast<double>(groups.rows[group_index].size()));
     }
     result.add_column(count_column_name, std::move(counts));
     return result;
@@ -2931,9 +2813,10 @@ class DataFrame {
       aggregated.at(column_name).reserve(groups.order.size());
     }
 
-    for (const auto& key : groups.order) {
+    for (size_type group_index = 0; group_index < groups.order.size(); ++group_index) {
+      const auto& key = groups.order[group_index];
       append_group_key_row(result, key_columns, key);
-      const auto& rows = groups.groups.at(key);
+      const auto& rows = groups.rows[group_index];
       for (const auto& column_name : value_columns) {
         double sum = 0.0;
         size_type present = 0;
@@ -2998,9 +2881,10 @@ class DataFrame {
       aggregated.at(column_name).reserve(groups.order.size());
     }
 
-    for (const auto& key : groups.order) {
+    for (size_type group_index = 0; group_index < groups.order.size(); ++group_index) {
+      const auto& key = groups.order[group_index];
       append_group_key_row(result, key_columns, key);
-      const auto& rows = groups.groups.at(key);
+      const auto& rows = groups.rows[group_index];
       for (const auto& column_name : value_columns) {
         double sum = 0.0;
         size_type present = 0;
@@ -3093,9 +2977,10 @@ class DataFrame {
     std::vector<std::vector<std::optional<double>>> numeric_cells(specs.size());
     std::vector<std::vector<std::optional<std::string>>> string_cells(specs.size());
 
-    for (const auto& key : groups.order) {
+    for (size_type group_index = 0; group_index < groups.order.size(); ++group_index) {
+      const auto& key = groups.order[group_index];
       append_group_key_row(result, key_columns, key);
-      const auto& rows = groups.groups.at(key);
+      const auto& rows = groups.rows[group_index];
 
       for (size_type spec_index = 0; spec_index < specs.size(); ++spec_index) {
         const auto& spec = specs[spec_index];
@@ -3192,9 +3077,10 @@ class DataFrame {
     }
 
     std::vector<std::vector<std::optional<double>>> cells(value_columns.size());
-    for (const auto& key : groups.order) {
+    for (size_type group_index = 0; group_index < groups.order.size(); ++group_index) {
+      const auto& key = groups.order[group_index];
       append_group_key_row(result, key_columns, key);
-      const auto& rows = groups.groups.at(key);
+      const auto& rows = groups.rows[group_index];
       for (size_type column_index = 0; column_index < value_columns.size(); ++column_index) {
         std::vector<double> values;
         values.reserve(rows.size());
@@ -3399,11 +3285,12 @@ class DataFrame {
     std::vector<std::vector<std::optional<double>>> numeric_cells(new_column_names.size());
     std::vector<std::vector<std::optional<std::string>>> string_cells(new_column_names.size());
 
-    for (const auto& key : groups.order) {
+    for (size_type group_index = 0; group_index < groups.order.size(); ++group_index) {
+      const auto& key = groups.order[group_index];
       // With no id columns there is a single group and no key cells to write; the result's
       // one row comes from the value columns added below.
       if (!ids.empty()) append_group_key_row(result, ids, key);
-      const auto& rows = groups.groups.at(key);
+      const auto& rows = groups.rows[group_index];
 
       std::unordered_map<std::string, size_type> row_for_name;
       for (const auto row_index : rows) {
@@ -3502,16 +3389,18 @@ class DataFrame {
       throw std::out_of_range("DataFrame::join missing right key: " + right_key);
     }
 
+    const auto left_view = make_view(column_data(left_key), left_key);
+    const auto right_view = right.make_view(right.column_data(right_key), right_key);
+    size_type* left_rows_raw = nullptr;
+    size_type* right_rows_raw = nullptr;
+    size_type pair_count = 0;
+    base::check(datamunge_dstruct_frame_join(&left_view.view, &right_view.view, 1,
+                                             static_cast<datamunge_dstruct_JoinType>(join_type), &left_rows_raw,
+                                             &right_rows_raw, &pair_count));
+    const base::Handle<size_type, &free_indices> left_rows(left_rows_raw), right_rows(right_rows_raw);
+
     if (join_type == JoinType::Semi || join_type == JoinType::Anti) {
-      const auto right_lookup = right.build_row_lookup(right_key);
-      std::vector<size_type> kept_indices;
-      for (size_type row_index = 0; row_index < row_count_; ++row_index) {
-        const bool matched = right_lookup.find(value(left_key, row_index)) != right_lookup.end();
-        if (matched == (join_type == JoinType::Semi)) {
-          kept_indices.push_back(row_index);
-        }
-      }
-      return take_rows_impl(kept_indices);
+      return take_rows_impl(std::vector<size_type>(left_rows.get(), left_rows.get() + pair_count));
     }
 
     const bool merged_key = left_key == right_key;
@@ -3525,30 +3414,12 @@ class DataFrame {
       append_schema_column(result, output_name, right.column_type(source_name));
     }
 
-    const auto right_lookup = right.build_row_lookup(right_key);
-    const bool include_unmatched_left = join_type == JoinType::Left || join_type == JoinType::Full;
-    std::vector<bool> right_matched(right.row_count_, false);
-
-    for (size_type left_row = 0; left_row < row_count_; ++left_row) {
-      const auto match_it = right_lookup.find(value(left_key, left_row));
-      if (match_it == right_lookup.end()) {
-        if (include_unmatched_left) {
-          append_join_row(result, left_plan, right_plan, this, left_row, nullptr, 0, merged_key, left_key, right_key);
-        }
-        continue;
-      }
-      for (const auto right_row : match_it->second) {
-        right_matched[right_row] = true;
-        append_join_row(result, left_plan, right_plan, this, left_row, &right, right_row, merged_key, left_key, right_key);
-      }
-    }
-
-    if (join_type == JoinType::Right || join_type == JoinType::Full) {
-      for (size_type right_row = 0; right_row < right.row_count_; ++right_row) {
-        if (!right_matched[right_row]) {
-          append_join_row(result, left_plan, right_plan, nullptr, 0, &right, right_row, merged_key, left_key, right_key);
-        }
-      }
+    for (size_type pair = 0; pair < pair_count; ++pair) {
+      const size_type left_row = left_rows.get()[pair];
+      const size_type right_row = right_rows.get()[pair];
+      append_join_row(result, left_plan, right_plan, left_row == SIZE_MAX ? nullptr : this,
+                      left_row == SIZE_MAX ? 0 : left_row, right_row == SIZE_MAX ? nullptr : &right,
+                      right_row == SIZE_MAX ? 0 : right_row, merged_key, left_key, right_key);
     }
 
     return result;
@@ -3921,100 +3792,17 @@ class DataFrame {
 #endif
 
  private:
-  /// @brief Hash for a cell variant, used by join lookups and group keys.
-  ///
-  /// Combines the variant index with the held value's std::hash (null hashes as 0), so a
-  /// numeric 1 and a string "1" hash differently.
-  struct CellHash {
-    /// @brief Hashes one cell.
-    /// @param value  Cell to hash.
-    /// @return  A hash consistent with CellEqual (every NaN hashes alike).
-    [[nodiscard]] std::size_t operator()(const cell_type& value) const {
-      const auto index_hash = std::hash<std::size_t>{}(value.index());
-      const auto value_hash = std::visit(
-          [](const auto& item) -> std::size_t {
-            using item_type = std::decay_t<decltype(item)>;
-            if constexpr (std::is_same_v<item_type, null_type>) {
-              return 0u;
-            } else if constexpr (std::is_floating_point_v<item_type>) {
-              // Every NaN (any sign or payload) hashes alike, matching CellEqual.
-              return std::isnan(item) ? std::size_t{0x7ff8000000000000ULL} : std::hash<item_type>{}(item);
-            } else {
-              return std::hash<item_type>{}(item);
-            }
-          },
-          value);
-      return index_hash ^ (value_hash + 0x9e3779b97f4a7c15ULL + (index_hash << 6U) + (index_hash >> 2U));
-    }
-  };
-
-  /// @brief Equality for cell variants: same alternative and equal value; null equals null,
-  ///        and NaN equals NaN.
-  ///
-  /// Treating NaN as one value is what keeps grouping, distinct() and joins well defined: with
-  /// plain `==` a NaN key would never find its own group. It matches R/dplyr, where all NaNs
-  /// form one group (separate from NA) and `na_matches = "na"` joins NaN to NaN.
-  struct CellEqual {
-    /// @brief Compares two cells.
-    /// @param lhs  First cell.
-    /// @param rhs  Second cell.
-    /// @return  true if both are null, both are NaN, or both hold equal values of the same type.
-    [[nodiscard]] bool operator()(const cell_type& lhs, const cell_type& rhs) const {
-      if (const auto* a = std::get_if<double>(&lhs)) {
-        if (const auto* b = std::get_if<double>(&rhs)) {
-          return *a == *b || (std::isnan(*a) && std::isnan(*b));
-        }
-      }
-      return lhs == rhs;
-    }
-  };
-
   /// @brief A group key: one cell per key column, in key-column order.
   using group_key_type = std::vector<cell_type>;
-
-  /// @brief Hash for a whole group key, combining each cell's CellHash (boost-style
-  ///        hash_combine).
-  struct GroupKeyHash {
-    /// @brief Hashes a group key.
-    /// @param key  Key cells.
-    /// @return  The combined hash; order-sensitive.
-    [[nodiscard]] std::size_t operator()(const group_key_type& key) const {
-      std::size_t seed = 0;
-      for (const auto& value : key) {
-        const auto value_hash = CellHash{}(value);
-        seed ^= value_hash + 0x9e3779b97f4a7c15ULL + (seed << 6U) + (seed >> 2U);
-      }
-      return seed;
-    }
-  };
-
-  /// @brief Equality for whole group keys: same length and CellEqual cell by cell (so NaN keys
-  ///        match each other).
-  struct GroupKeyEqual {
-    /// @brief Compares two group keys.
-    /// @param lhs  First key.
-    /// @param rhs  Second key.
-    /// @return  true if every cell pair is CellEqual.
-    [[nodiscard]] bool operator()(const group_key_type& lhs, const group_key_type& rhs) const {
-      if (lhs.size() != rhs.size()) return false;
-      for (size_type index = 0; index < lhs.size(); ++index) {
-        if (!CellEqual{}(lhs[index], rhs[index])) return false;
-      }
-      return true;
-    }
-  };
 
   /// @brief Result of build_groups(): the distinct keys and the rows belonging to each.
   struct GroupPlan {
     /// @brief Distinct keys in order of first appearance.
     std::vector<group_key_type> order;
 
-    /// @brief Row indices (ascending) of each key's group.
-    std::unordered_map<group_key_type, std::vector<size_type>, GroupKeyHash, GroupKeyEqual> groups;
+    /// @brief Row indices (ascending) of each group, parallel to order.
+    std::vector<std::vector<size_type>> rows;
   };
-
-  /// @brief Key cell to the ascending row indices holding it; see build_row_lookup().
-  using row_lookup_type = std::unordered_map<cell_type, std::vector<size_type>, CellHash, CellEqual>;
 
   /// @brief Join column plan: (source column name, output column name) pairs in output order.
   using join_plan_type = std::vector<std::pair<std::string, std::string>>;
@@ -4255,12 +4043,96 @@ class DataFrame {
   /// @return  A new frame with indices.size() rows and this frame's schema.
   /// @throws std::out_of_range  if an index is >= nrows().
   [[nodiscard]] DataFrame take_rows_impl(const std::vector<size_type>& indices) const {
-    DataFrame result = clone_schema();
     for (const auto row_index : indices) {
-      result.append_row(row(row_index));
+      if (row_index >= row_count_) {
+        throw std::out_of_range("DataFrame::row row index out of range");
+      }
     }
+    DataFrame result;
+    for (const auto& name : column_order_) {
+      std::visit(
+          [&](const auto& column) {
+            using column_type = std::decay_t<decltype(column)>;
+            column_type gathered;
+            const auto& values = column.values();
+            const auto& valid = column.validity();
+            for (const auto row_index : indices) {
+              if (valid[row_index]) {
+                gathered.push_back(values[row_index]);
+              } else {
+                gathered.push_null();
+              }
+            }
+            result.add_column(name, std::move(gathered));
+          },
+          column_data(name));
+    }
+    result.row_count_ = indices.size();
     return result;
   }
+
+  /// @brief Owns the C view of one column (string cells point into the column's strings).
+  struct ColumnViewHolder {
+    datamunge_dstruct_ColumnView view{};  ///< The C view.
+    std::vector<datamunge_text> texts;     ///< String cells of a string column.
+  };
+
+  /// @brief C views of several columns, in order.
+  struct ColumnViews {
+    std::vector<ColumnViewHolder> holders;            ///< Owners.
+    std::vector<datamunge_dstruct_ColumnView> views;  ///< The views, parallel to holders.
+  };
+
+  /// @brief The C view of a stored column (valid while the column is unchanged).
+  [[nodiscard]] static ColumnViewHolder make_view(const column_data_type& data, const std::string& /*name*/) {
+    ColumnViewHolder holder;
+    std::visit(
+        [&](const auto& column) {
+          using value_type = typename std::decay_t<decltype(column)>::value_type;
+          holder.view.size = column.size();
+          holder.view.valid = column.validity().data();
+          if constexpr (std::is_same_v<value_type, double>) {
+            holder.view.numbers = column.values().data();
+          } else {
+            holder.view.is_string = 1;
+            holder.texts.reserve(column.size());
+            for (const auto& text : column.values()) {
+              holder.texts.push_back(datamunge_text{text.data(), text.size()});
+            }
+          }
+        },
+        data);
+    holder.view.strings = holder.texts.data();
+    return holder;
+  }
+
+  /// @brief C views of the named columns.
+  /// @throws std::out_of_range  if a column does not exist.
+  [[nodiscard]] ColumnViews make_views(const std::vector<std::string>& names) const {
+    ColumnViews views;
+    views.holders.reserve(names.size());
+    for (const auto& name : names) {
+      views.holders.push_back(make_view(column_data(name), name));
+    }
+    for (const auto& holder : views.holders) {
+      views.views.push_back(holder.view);
+    }
+    return views;
+  }
+
+  /// @brief Stable arrange() order of all rows by @p columns with per-key directions.
+  /// @throws std::out_of_range  if a column does not exist.
+  [[nodiscard]] std::vector<size_type> sorted_rows(const std::vector<std::string>& columns,
+                                                   const std::vector<unsigned char>& ascending) const {
+    const auto views = make_views(columns);
+    std::vector<size_type> order(row_count_);
+    base::check(datamunge_dstruct_frame_order(views.views.data(), ascending.data(), views.views.size(), row_count_,
+                                              order.data()));
+    return order;
+  }
+
+  /// @brief Releases an index array allocated by the C kernels.
+  static void free_indices(size_type* indices) noexcept { datamunge_free(indices); }
 
   /// @brief Validates grouping keys for the group_by family.
   /// @param key_columns  Key column names.
@@ -4301,56 +4173,15 @@ class DataFrame {
   ///         column is a string column.
   [[nodiscard]] std::optional<double> aggregate_numeric(const std::string& column_name,
                                                          const std::vector<size_type>& rows, const AggFunc func) const {
-    std::vector<double> values;
-    values.reserve(rows.size());
-    for (const auto row_index : rows) {
-      const auto value = optional_double_at(column_name, row_index);
-      if (value.has_value()) {
-        values.push_back(*value);
-      }
-    }
-    if (values.empty()) {
-      return std::nullopt;
-    }
-
-    switch (func) {
-      case AggFunc::Sum: {
-        double sum = 0.0;
-        for (const auto v : values) sum += v;
-        return sum;
-      }
-      case AggFunc::Mean: {
-        double sum = 0.0;
-        for (const auto v : values) sum += v;
-        return sum / static_cast<double>(values.size());
-      }
-      case AggFunc::Min:
-        return *std::min_element(values.begin(), values.end());
-      case AggFunc::Max:
-        return *std::max_element(values.begin(), values.end());
-      case AggFunc::Median: {
-        std::sort(values.begin(), values.end());
-        const auto mid = values.size() / 2;
-        if (values.size() % 2 == 0) {
-          return (values[mid - 1] + values[mid]) / 2.0;
-        }
-        return values[mid];
-      }
-      case AggFunc::StdDev: {
-        if (values.size() < 2) {
-          return 0.0;
-        }
-        double mean = 0.0;
-        for (const auto v : values) mean += v;
-        mean /= static_cast<double>(values.size());
-        double variance = 0.0;
-        for (const auto v : values) variance += (v - mean) * (v - mean);
-        variance /= static_cast<double>(values.size() - 1);
-        return std::sqrt(variance);
-      }
-      default:
-        throw std::invalid_argument("DataFrame::summarise unsupported aggregation for numeric column");
-    }
+    (void)numeric_column(column_name);  // throws for a missing or string column
+    const auto view = make_view(column_data(column_name), column_name);
+    double value = 0.0;
+    int has_value = 0;
+    base::check(datamunge_dstruct_frame_aggregate(&view.view, rows.data(), rows.size(),
+                                                  static_cast<datamunge_dstruct_AggFunc>(func), &value, nullptr,
+                                                  &has_value));
+    if (!has_value) return std::nullopt;
+    return value;
   }
 
   /// @brief Applies Min or Max (lexicographic) to a group's non-null strings (summarise()
@@ -4363,26 +4194,16 @@ class DataFrame {
   /// @throws std::invalid_argument  if @p func is not Min or Max.
   [[nodiscard]] std::optional<std::string> aggregate_string(const std::string& column_name,
                                                              const std::vector<size_type>& rows, const AggFunc func) const {
-    std::vector<std::string> values;
-    values.reserve(rows.size());
-    for (const auto row_index : rows) {
-      const auto value = optional_string_at(column_name, row_index);
-      if (value.has_value()) {
-        values.push_back(*value);
-      }
-    }
-    if (values.empty()) {
-      return std::nullopt;
-    }
-
-    switch (func) {
-      case AggFunc::Min:
-        return *std::min_element(values.begin(), values.end());
-      case AggFunc::Max:
-        return *std::max_element(values.begin(), values.end());
-      default:
-        throw std::invalid_argument("DataFrame::summarise: aggregation not supported for string columns");
-    }
+    const auto& column = string_column(column_name);
+    const auto view = make_view(column_data(column_name), column_name);
+    double value = 0.0;
+    size_type index = 0;
+    int has_value = 0;
+    base::check(datamunge_dstruct_frame_aggregate(&view.view, rows.data(), rows.size(),
+                                                  static_cast<datamunge_dstruct_AggFunc>(func), &value, &index,
+                                                  &has_value));
+    if (!has_value) return std::nullopt;
+    return column.values()[index];
   }
 
   /// @brief n_distinct() restricted to one group's rows: distinct values, plus one if any
@@ -4392,31 +4213,18 @@ class DataFrame {
   /// @return  The distinct count.
   /// @throws std::out_of_range  if the column does not exist.
   [[nodiscard]] size_type group_n_distinct(const std::string& column_name, const std::vector<size_type>& rows) const {
-    const auto& data = column_data(column_name);
-    return std::visit(
-        [&](const auto& column) -> size_type {
-          using column_type = std::decay_t<decltype(column)>;
-          using value_type = typename column_type::value_type;
-          std::unordered_set<value_type> seen;
-          bool has_null = false;
-          bool has_nan = false;  // counted once, as in n_distinct()
-          for (const auto row_index : rows) {
-            const auto value = column.optional_at(row_index);
-            if (!value.has_value()) {
-              has_null = true;
-            } else if constexpr (std::is_floating_point_v<value_type>) {
-              if (std::isnan(*value)) {
-                has_nan = true;
-              } else {
-                seen.insert(*value);
-              }
-            } else {
-              seen.insert(*value);
-            }
-          }
-          return seen.size() + (has_null ? 1 : 0) + (has_nan ? 1 : 0);
-        },
-        data);
+    return group_n_distinct(column_name, rows.data(), rows.size());
+  }
+
+  /// @brief group_n_distinct() over @p count rows (@p rows NULL: rows 0..count-1).
+  [[nodiscard]] size_type group_n_distinct(const std::string& column_name, const size_type* rows,
+                                           const size_type count) const {
+    const auto view = make_view(column_data(column_name), column_name);
+    double value = 0.0;
+    int has_value = 0;
+    base::check(datamunge_dstruct_frame_aggregate(&view.view, rows, count, DATAMUNGE_DSTRUCT_AGG_NDISTINCT, &value,
+                                                  nullptr, &has_value));
+    return static_cast<size_type>(value);
   }
 
   /// @brief The key cells of one row.
@@ -4435,23 +4243,27 @@ class DataFrame {
 
   /// @brief Splits the rows into groups by key (the "split" of split-apply-combine).
   ///
-  /// One hash-table pass: expected O(rows x keys). Groups are ordered by first appearance
-  /// and each group's rows stay ascending. All NaN key cells belong to one group (see
-  /// CellEqual), separate from the null group.
+  /// One hash-table pass in C (datamunge_dstruct_frame_group): expected O(rows x keys). Groups
+  /// are ordered by first appearance and each group's rows stay ascending. All NaN key cells
+  /// belong to one group, separate from the null group, and 0.0 groups with -0.0.
   ///
   /// @param key_columns  Key column names (already validated).
   /// @return  The group plan.
   [[nodiscard]] GroupPlan build_groups(const std::vector<std::string>& key_columns) const {
+    const auto views = make_views(key_columns);
+    std::vector<size_type> group_of_row(row_count_ + 1);
+    size_type group_count = 0;
+    base::check(datamunge_dstruct_frame_group(views.views.data(), views.views.size(), row_count_,
+                                              group_of_row.data(), &group_count));
+    std::vector<size_type> offsets(group_count + 1), members(row_count_ + 1);
+    datamunge_dstruct_frame_group_rows(group_of_row.data(), row_count_, group_count, offsets.data(), members.data());
     GroupPlan plan;
-    for (size_type row_index = 0; row_index < row_count_; ++row_index) {
-      auto key = group_key_for_row(key_columns, row_index);
-      auto it = plan.groups.find(key);
-      if (it == plan.groups.end()) {
-        plan.order.push_back(key);
-        plan.groups.emplace(std::move(key), std::vector<size_type>{row_index});
-      } else {
-        it->second.push_back(row_index);
-      }
+    plan.order.reserve(group_count);
+    plan.rows.reserve(group_count);
+    for (size_type group = 0; group < group_count; ++group) {
+      plan.rows.emplace_back(members.begin() + static_cast<std::ptrdiff_t>(offsets[group]),
+                             members.begin() + static_cast<std::ptrdiff_t>(offsets[group + 1]));
+      plan.order.push_back(group_key_for_row(key_columns, plan.rows.back().front()));
     }
     return plan;
   }
@@ -4480,18 +4292,6 @@ class DataFrame {
       row.values.emplace(key_columns[index], key[index]);
     }
     result.append_row(row);
-  }
-
-  /// @brief Hash index from each key cell to the rows holding it, used by join().
-  /// @param key_column  Column to index (null cells are indexed too).
-  /// @return  The lookup; row lists are ascending.
-  /// @throws std::out_of_range  if the column does not exist.
-  [[nodiscard]] row_lookup_type build_row_lookup(const std::string& key_column) const {
-    row_lookup_type lookup;
-    for (size_type row_index = 0; row_index < row_count_; ++row_index) {
-      lookup[value(key_column, row_index)].push_back(row_index);
-    }
-    return lookup;
   }
 
   /// @brief Computes the output column-name plan for both sides of a join: any column name

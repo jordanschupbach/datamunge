@@ -1,84 +1,33 @@
 /// @file stochastic_universal_sampling.cpp
-/// @brief One checked actual widened-pointer selection producer.
-#include <algorithm>
-#include <cmath>
-#include <datamunge/algorithms/selection_rng.hpp>
+/// @brief Stochastic universal sampling (wrapper over datamunge/algorithms/stochastic_universal_sampling.h).
 #include <datamunge/algorithms/stochastic_universal_sampling.hpp>
-#include <limits>
-#include <stdexcept>
+
+#include <datamunge/algorithms/stochastic_universal_sampling.h>
+#include <datamunge/base/bridge.hpp>
+
 namespace datamunge::algorithms {
-/// @brief Translation-unit-private checked producing kernels; no shared mutable state.
 namespace {
-/// @brief Produce all pointers from exactly one actual local draw.
-/// @param fitness Complete weights.
-/// @param requested Pick count.
-/// @param seed Local seed.
-/// @param o Policies.
-/// @param capture Retain pointers.
-/// @return Owned actual outcomes.
-SUSRun run(
-    const std::vector<double>& fitness,
-    int                        requested,
-    std::uint64_t              seed,
-    const SUSOptions&          o,
-    bool                       capture) {
-  if (requested < 0)
-    throw std::invalid_argument("SUS: negative picks");
-  const auto n = static_cast<std::size_t>(requested), m = fitness.size();
-  if ((o.max_population && m > o.max_population) || (o.max_picks && n > o.max_picks) ||
-      (capture && o.max_records && n > o.max_records))
-    throw std::length_error("SUS: complete geometry");
-  double maximum = 0;
-  for (double w : fitness) {
-    if (!std::isfinite(w) || w < 0)
-      throw std::invalid_argument("SUS: finite nonnegative weights");
-    maximum = std::max(maximum, w);
-  }
-  if (n && maximum == 0)
-    throw std::invalid_argument("SUS: positive total");
+/// @brief Run the C producer and convert its result.
+SUSRun run(const std::vector<double>& fitness, int requested, std::uint64_t seed, const SUSOptions& o, bool capture) {
+  const datamunge_algorithms_SUSOptions co{o.max_population, o.max_picks, o.max_records};
+  datamunge_algorithms_SUSRun c{};
+  base::check(datamunge_algorithms_sus_run(fitness.data(), fitness.size(), requested, seed, &co, capture ? 1 : 0, &c));
+  struct Guard {
+    datamunge_algorithms_SUSRun* p;
+    ~Guard() { datamunge_algorithms_SUSRun_free(p); }
+  } guard{&c};
   SUSRun r;
-  r.counts.assign(m, 0);
-  r.expected.assign(m, 0);
-  r.cumulative.assign(m, 0);
-  if (!n)
-    return r;
-  std::vector<long double> scaled(m);
-  long double              total = 0;
-  for (std::size_t i = 0; i < m; ++i) {
-    scaled[i] = static_cast<long double>(fitness[i]) / maximum;
-    if (fitness[i] > 0 && scaled[i] == 0)
-      throw std::overflow_error("SUS: lost positive weight");
-    const auto next = total + scaled[i];
-    if (!std::isfinite(next) || (scaled[i] > 0 && next == total))
-      throw std::overflow_error("SUS: cumulative precision");
-    total           = next;
-    r.cumulative[i] = total;
-  }
-  r.spacing = total / n;
-  if (!std::isfinite(r.spacing) || r.spacing <= 0)
-    throw std::overflow_error("SUS: spacing");
-  for (std::size_t i = 0; i < m; ++i)
-    r.expected[i] = n * scaled[i] / total;
-  detail::SelRng rng(seed);
-  r.unit_offset  = rng.uniform();
-  r.random_words = 1;
-  r.indices.reserve(n);
-  std::size_t index = 0;
-  for (std::size_t k = 0; k < n; ++k) {
-    long double pointer = (static_cast<long double>(r.unit_offset) + k) * r.spacing;
-    if (pointer >= total)
-      pointer = std::nextafter(total, 0.L);
-    while (index + 1 < m && r.cumulative[index] <= pointer) {
-      ++index;
-      ++r.boundary_advances;
-    }
-    if (fitness[index] <= 0)
-      throw std::overflow_error("SUS: zero interval selected");
-    r.indices.push_back(index);
-    ++r.counts[index];
-    if (capture)
-      r.pointers.push_back({k, pointer, index});
-  }
+  r.indices.assign(c.indices, c.indices + c.pick_count);
+  r.counts.assign(c.counts, c.counts + c.population);
+  r.cumulative.assign(c.cumulative, c.cumulative + c.population);
+  r.expected.assign(c.expected, c.expected + c.population);
+  r.unit_offset       = c.unit_offset;
+  r.spacing           = c.spacing;
+  r.random_words      = c.random_words;
+  r.boundary_advances = c.boundary_advances;
+  r.pointers.reserve(c.pointer_count);
+  for (std::size_t i = 0; i < c.pointer_count; ++i)
+    r.pointers.push_back({c.pointers[i].pick, c.pointers[i].position, c.pointers[i].selected});
   return r;
 }
 } // namespace

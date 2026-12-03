@@ -1,6 +1,8 @@
 #pragma once
 /// @file rc4.hpp
 /// @brief Historical RC4 KSA/PRGA with actual permutation decisions and deterministic bias-study inputs.
+#include <datamunge/algorithms/rc4.h>
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -107,9 +109,7 @@ class Rc4 {
   Rc4State state() const;
 
  private:
-  std::array<std::uint8_t, 256> s_{};  ///< Owned raw KSA/PRGA permutation.
-  std::uint8_t                  i_{0}; ///< Actual PRGA i accumulator.
-  std::uint8_t                  j_{0}; ///< Actual PRGA j accumulator.
+  datamunge_algorithms_Rc4 c_{}; ///< Owned raw KSA/PRGA permutation and i/j accumulators (C state).
 };
 /// @brief Allocation and actual-record policies; zero disables an optional cap.
 /// @par Example

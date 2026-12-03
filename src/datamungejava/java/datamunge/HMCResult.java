@@ -25,7 +25,7 @@ public class HMCResult extends NativeObject {
     @SuppressWarnings("this-escape")
     public HMCResult() {
         super(RAW);
-        Rosetta.construct(this, HMCResult.class, false, 420);
+        Rosetta.construct(this, HMCResult.class, false, 718);
     }
 
     /**
@@ -34,7 +34,7 @@ public class HMCResult extends NativeObject {
      * @return the value of the C++ field {@code samples}
      */
     public List<double[]> getSamples() {
-        return Rosetta.asList(Rosetta.call(414, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+        return Rosetta.asList(Rosetta.call(712, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
     }
 
     /**
@@ -43,7 +43,7 @@ public class HMCResult extends NativeObject {
      * @param value the new value
      */
     public void setSamples(List<double[]> value) {
-        Rosetta.call(415, this, value);
+        Rosetta.call(713, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class HMCResult extends NativeObject {
      * @return the value of the C++ field {@code accept_rate}
      */
     public double getAcceptRate() {
-        return Rosetta.asDouble(Rosetta.call(416, this));
+        return Rosetta.asDouble(Rosetta.call(714, this));
     }
 
     /**
@@ -61,7 +61,7 @@ public class HMCResult extends NativeObject {
      * @param value the new value
      */
     public void setAcceptRate(double value) {
-        Rosetta.call(417, this, value);
+        Rosetta.call(715, this, value);
     }
 
     /**
@@ -70,7 +70,7 @@ public class HMCResult extends NativeObject {
      * @return the value of the C++ field {@code final_step_size}
      */
     public double getFinalStepSize() {
-        return Rosetta.asDouble(Rosetta.call(418, this));
+        return Rosetta.asDouble(Rosetta.call(716, this));
     }
 
     /**
@@ -79,6 +79,6 @@ public class HMCResult extends NativeObject {
      * @param value the new value
      */
     public void setFinalStepSize(double value) {
-        Rosetta.call(419, this, value);
+        Rosetta.call(717, this, value);
     }
 }

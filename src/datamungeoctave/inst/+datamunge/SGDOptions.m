@@ -37,43 +37,43 @@ classdef SGDOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1807, false, varargin{:});
+      __datamunge__(-2, obj, 2143, false, varargin{:});
     end
     function v = get.step_size (obj)
-      v = __datamunge__(1795, obj);
+      v = __datamunge__(2131, obj);
     end
     function set.step_size (obj, v)
-      __datamunge__(1796, obj, v);
+      __datamunge__(2132, obj, v);
     end
     function v = get.max_epochs (obj)
-      v = __datamunge__(1797, obj);
+      v = __datamunge__(2133, obj);
     end
     function set.max_epochs (obj, v)
-      __datamunge__(1798, obj, v);
+      __datamunge__(2134, obj, v);
     end
     function v = get.batch_size (obj)
-      v = __datamunge__(1799, obj);
+      v = __datamunge__(2135, obj);
     end
     function set.batch_size (obj, v)
-      __datamunge__(1800, obj, v);
+      __datamunge__(2136, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1801, obj);
+      v = __datamunge__(2137, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1802, obj, v);
+      __datamunge__(2138, obj, v);
     end
     function v = get.shuffle (obj)
-      v = __datamunge__(1803, obj);
+      v = __datamunge__(2139, obj);
     end
     function set.shuffle (obj, v)
-      __datamunge__(1804, obj, v);
+      __datamunge__(2140, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1805, obj);
+      v = __datamunge__(2141, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1806, obj, v);
+      __datamunge__(2142, obj, v);
     end
   end
 end

@@ -1,6 +1,7 @@
 /// @file vector_expression_allocations.cpp
 /// @brief Allocation regression for fused Doppler arithmetic, sine, noise addition and reductions.
 #include <datamunge/vector.hpp>
+#include <datamunge/base/alloc.h>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -29,10 +30,35 @@ void operator delete(void* value) noexcept { std::free(value); }
 /// @param size Unused size.
 void operator delete(void* value, std::size_t size) noexcept { (void)size; std::free(value); }
 
+namespace {
+/// @brief Record one measured allocation.
+/// @param size Allocation size.
+void record(std::size_t size) {
+  if (tracking) { ++calls; largest = std::max(largest, size); }
+}
+/// @brief C-core allocate hook (the C core allocates through datamunge_alloc(), not operator new).
+/// @param size Allocation size.
+/// @param userdata Unused.
+/// @return Owned allocation, or NULL.
+void* c_allocate(std::size_t size, void* userdata) { (void)userdata; record(size); return std::malloc(size ? size : 1); }
+/// @brief C-core reallocate hook.
+/// @param value Existing allocation or NULL.
+/// @param size New size.
+/// @param userdata Unused.
+/// @return Owned allocation, or NULL.
+void* c_reallocate(void* value, std::size_t size, void* userdata) { (void)userdata; record(size); return std::realloc(value, size ? size : 1); }
+/// @brief C-core release hook.
+/// @param value Owned memory.
+/// @param userdata Unused.
+void c_release(void* value, void* userdata) { (void)userdata; std::free(value); }
+}
+
 /// @brief Verify zero-allocation formation and one-allocation fused materialisation.
 /// @return Zero when values and budgets hold, otherwise one.
 int main() {
   namespace dm = datamunge;
+  const datamunge_allocator hooks{c_allocate, c_reallocate, c_release, nullptr};
+  datamunge_set_allocator(&hooks);
   constexpr std::size_t n = 100000;
   dm::set_seed(42);
   const auto x = dm::runif(0, 1, n);
@@ -49,7 +75,11 @@ int main() {
   calls = largest = 0; tracking = true;
   const dm::Vector<> snapshot = expression;
   tracking = false;
-  if (calls != 1 || largest != n * sizeof(double) || snapshot[0] != expected) return 1;
+  if (calls != 1 || largest != n * sizeof(double) || snapshot[0] != expected) {
+    std::printf("Fused evaluation failed: %zu allocations, largest %zu bytes, first %a (expected %a)\n", calls, largest,
+                snapshot[0], expected);
+    return 1;
+  }
   std::printf("Fused evaluation: %zu allocation, %zu bytes\n", calls, largest);
   calls = largest = 0; tracking = true;
   const std::vector<double> standard = expression;

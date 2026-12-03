@@ -33,31 +33,31 @@ classdef SQPOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1859, false, varargin{:});
+      __datamunge__(-2, obj, 2206, false, varargin{:});
     end
     function v = get.step_size (obj)
-      v = __datamunge__(1851, obj);
+      v = __datamunge__(2198, obj);
     end
     function set.step_size (obj, v)
-      __datamunge__(1852, obj, v);
+      __datamunge__(2199, obj, v);
     end
     function v = get.regularization (obj)
-      v = __datamunge__(1853, obj);
+      v = __datamunge__(2200, obj);
     end
     function set.regularization (obj, v)
-      __datamunge__(1854, obj, v);
+      __datamunge__(2201, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1855, obj);
+      v = __datamunge__(2202, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1856, obj, v);
+      __datamunge__(2203, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1857, obj);
+      v = __datamunge__(2204, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1858, obj, v);
+      __datamunge__(2205, obj, v);
     end
   end
 end

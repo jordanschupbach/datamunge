@@ -25,7 +25,7 @@ public class NUTSOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public NUTSOptions() {
         super(RAW);
-        Rosetta.construct(this, NUTSOptions.class, false, 465);
+        Rosetta.construct(this, NUTSOptions.class, false, 415);
     }
 
     /**
@@ -34,7 +34,7 @@ public class NUTSOptions extends NativeObject {
      * @return the value of the C++ field {@code num_samples}
      */
     public long getNumSamples() {
-        return Rosetta.asLong(Rosetta.call(451, this));
+        return Rosetta.asLong(Rosetta.call(401, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class NUTSOptions extends NativeObject {
      * @param value the new value
      */
     public void setNumSamples(long value) {
-        Rosetta.call(452, this, value);
+        Rosetta.call(402, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class NUTSOptions extends NativeObject {
      * @return the value of the C++ field {@code num_warmup}
      */
     public long getNumWarmup() {
-        return Rosetta.asLong(Rosetta.call(453, this));
+        return Rosetta.asLong(Rosetta.call(403, this));
     }
 
     /**
@@ -61,7 +61,7 @@ public class NUTSOptions extends NativeObject {
      * @param value the new value
      */
     public void setNumWarmup(long value) {
-        Rosetta.call(454, this, value);
+        Rosetta.call(404, this, value);
     }
 
     /**
@@ -70,7 +70,7 @@ public class NUTSOptions extends NativeObject {
      * @return the value of the C++ field {@code max_tree_depth}
      */
     public long getMaxTreeDepth() {
-        return Rosetta.asLong(Rosetta.call(455, this));
+        return Rosetta.asLong(Rosetta.call(405, this));
     }
 
     /**
@@ -79,7 +79,7 @@ public class NUTSOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxTreeDepth(long value) {
-        Rosetta.call(456, this, value);
+        Rosetta.call(406, this, value);
     }
 
     /**
@@ -88,7 +88,7 @@ public class NUTSOptions extends NativeObject {
      * @return the value of the C++ field {@code initial_step_size}
      */
     public double getInitialStepSize() {
-        return Rosetta.asDouble(Rosetta.call(457, this));
+        return Rosetta.asDouble(Rosetta.call(407, this));
     }
 
     /**
@@ -97,7 +97,7 @@ public class NUTSOptions extends NativeObject {
      * @param value the new value
      */
     public void setInitialStepSize(double value) {
-        Rosetta.call(458, this, value);
+        Rosetta.call(408, this, value);
     }
 
     /**
@@ -106,7 +106,7 @@ public class NUTSOptions extends NativeObject {
      * @return the value of the C++ field {@code target_accept_rate}
      */
     public double getTargetAcceptRate() {
-        return Rosetta.asDouble(Rosetta.call(459, this));
+        return Rosetta.asDouble(Rosetta.call(409, this));
     }
 
     /**
@@ -115,7 +115,7 @@ public class NUTSOptions extends NativeObject {
      * @param value the new value
      */
     public void setTargetAcceptRate(double value) {
-        Rosetta.call(460, this, value);
+        Rosetta.call(410, this, value);
     }
 
     /**
@@ -125,7 +125,7 @@ public class NUTSOptions extends NativeObject {
      * @return the value of the C++ field {@code max_delta_error}
      */
     public double getMaxDeltaError() {
-        return Rosetta.asDouble(Rosetta.call(461, this));
+        return Rosetta.asDouble(Rosetta.call(411, this));
     }
 
     /**
@@ -135,7 +135,7 @@ public class NUTSOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxDeltaError(double value) {
-        Rosetta.call(462, this, value);
+        Rosetta.call(412, this, value);
     }
 
     /**
@@ -144,7 +144,7 @@ public class NUTSOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(463, this));
+        return Rosetta.asLong(Rosetta.call(413, this));
     }
 
     /**
@@ -153,6 +153,6 @@ public class NUTSOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(464, this, value);
+        Rosetta.call(414, this, value);
     }
 }

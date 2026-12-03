@@ -4,7 +4,8 @@
 \alias{delaunay_trace}
 \title{Capture actual symbolic-boundary cavity transitions from the same solver.}
 \usage{
-delaunay_trace(points, max_points = 1000000, max_tests = 10000000, max_entries = 1000000)
+delaunay_trace(points, max_points = 1000000, max_tests = 10000000,
+  max_entries = 1000000)
 }
 \arguments{
 \item{points}{\verb{list of Point2D}. Finite original coordinates, unchanged.}

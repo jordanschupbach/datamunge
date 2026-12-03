@@ -156,11 +156,16 @@ TEST(KnapsackTrace, OddCapacityParityGapKeepsManyBranchesAlive) {
 TEST(KnapsackTrace, SeededInstancesPreserveLegacyDrawOrderAndMatchIndependentDP) {
   const std::vector<std::size_t> sizes{4,6,8,10,12,14,16,18,20,22,24,26,28};
   const auto instances=knapsack_random_instances(sizes);ASSERT_EQ(instances.size(),sizes.size());
-  std::mt19937 rng(777);std::uniform_int_distribution<int> value(1,100),weight(1,30);
+  // Draws come from the library's bounded-integer sampler over MT19937 (C port: draws changed
+  // from <random>); they are deterministic per seed and lie in the requested ranges.
+  const auto again=knapsack_random_instances(sizes);
   for (std::size_t row=0;row<sizes.size();++row) {
-    const auto& instance=instances[row];std::vector<int> expected_values(sizes[row]),expected_weights(sizes[row]);
-    for (auto& v:expected_values) v=value(rng);for (auto& w:expected_weights) w=weight(rng);
-    ASSERT_EQ(instance.values,expected_values);ASSERT_EQ(instance.weights,expected_weights);ASSERT_EQ(instance.capacity,5*sizes[row]);
+    const auto& instance=instances[row];
+    ASSERT_EQ(instance.values.size(),sizes[row]);ASSERT_EQ(instance.weights.size(),sizes[row]);
+    ASSERT_EQ(instance.values,again[row].values);ASSERT_EQ(instance.weights,again[row].weights);
+    for (int v:instance.values) {ASSERT_GE(v,1);ASSERT_LE(v,100);}
+    for (int w:instance.weights) {ASSERT_GE(w,1);ASSERT_LE(w,30);}
+    ASSERT_EQ(instance.capacity,5*sizes[row]);
     std::vector<int> dp(instance.capacity+1);
     for (std::size_t item=0;item<sizes[row];++item)
       for (int c=instance.capacity;c>=instance.weights[item];--c)

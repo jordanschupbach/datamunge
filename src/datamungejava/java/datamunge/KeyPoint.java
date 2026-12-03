@@ -27,7 +27,7 @@ public class KeyPoint extends NativeObject {
     @SuppressWarnings("this-escape")
     public KeyPoint() {
         super(RAW);
-        Rosetta.construct(this, KeyPoint.class, false, 545);
+        Rosetta.construct(this, KeyPoint.class, false, 815);
     }
 
     /**
@@ -36,7 +36,7 @@ public class KeyPoint extends NativeObject {
      * @return the value of the C++ field {@code x}
      */
     public int getX() {
-        return Rosetta.asInt(Rosetta.call(537, this));
+        return Rosetta.asInt(Rosetta.call(807, this));
     }
 
     /**
@@ -45,7 +45,7 @@ public class KeyPoint extends NativeObject {
      * @param value the new value
      */
     public void setX(int value) {
-        Rosetta.call(538, this, value);
+        Rosetta.call(808, this, value);
     }
 
     /**
@@ -54,7 +54,7 @@ public class KeyPoint extends NativeObject {
      * @return the value of the C++ field {@code y}
      */
     public int getY() {
-        return Rosetta.asInt(Rosetta.call(539, this));
+        return Rosetta.asInt(Rosetta.call(809, this));
     }
 
     /**
@@ -63,7 +63,7 @@ public class KeyPoint extends NativeObject {
      * @param value the new value
      */
     public void setY(int value) {
-        Rosetta.call(540, this, value);
+        Rosetta.call(810, this, value);
     }
 
     /**
@@ -72,7 +72,7 @@ public class KeyPoint extends NativeObject {
      * @return the value of the C++ field {@code scale}
      */
     public double getScale() {
-        return Rosetta.asDouble(Rosetta.call(541, this));
+        return Rosetta.asDouble(Rosetta.call(811, this));
     }
 
     /**
@@ -81,7 +81,7 @@ public class KeyPoint extends NativeObject {
      * @param value the new value
      */
     public void setScale(double value) {
-        Rosetta.call(542, this, value);
+        Rosetta.call(812, this, value);
     }
 
     /**
@@ -90,7 +90,7 @@ public class KeyPoint extends NativeObject {
      * @return the value of the C++ field {@code response}
      */
     public double getResponse() {
-        return Rosetta.asDouble(Rosetta.call(543, this));
+        return Rosetta.asDouble(Rosetta.call(813, this));
     }
 
     /**
@@ -99,6 +99,6 @@ public class KeyPoint extends NativeObject {
      * @param value the new value
      */
     public void setResponse(double value) {
-        Rosetta.call(544, this, value);
+        Rosetta.call(814, this, value);
     }
 }

@@ -3,6 +3,7 @@
 /// @file
 /// @brief Parallel tempering over typed discrete states and moves.
 
+#include <datamunge/optim/discrete_replica_exchange.h>
 #include <datamunge/optim/neighborhood_search.hpp>
 
 namespace datamunge::optim {
@@ -72,80 +73,24 @@ template <class State, class Score, class Propose, class Apply>
 DiscreteReplicaResult<State> discrete_replica_exchange(
     std::vector<State> initial, Score&& score, Propose&& propose, Apply&& apply,
     const DiscreteReplicaOptions& options = {}) {
-  const auto& temperatures = options.temperatures;
-  if (initial.size() < 2 || initial.size() != temperatures.size() || options.evaluations == 0) {
-    throw std::invalid_argument("Replica exchange requires a matching ladder and positive budget");
-  }
-  double previous = 0;
-  for (const double temperature : temperatures) {
-    if (!(std::isfinite(temperature) && temperature > previous)) {
-      throw std::invalid_argument("Replica temperatures must be positive and strictly increasing");
-    }
-    previous = temperature;
-  }
-  /// Require a finite loss from each evaluation.
-  const auto evaluate = [&](const State& state) {
-    const double value = std::invoke(score, state);
-    if (!std::isfinite(value)) throw std::domain_error("Replica loss must be finite");
-    return value;
-  };
-
-  DiscreteReplicaResult<State> result{
-      {initial.front(), evaluate(initial.front()), 1, 0, NeighborhoodStop::budget}, 0, 0};
-  const auto count = std::min(initial.size(), options.evaluations);
-  std::vector<double> losses(count);
-  losses[0] = result.search.value;
-  /// Record an evaluated replica or trial, keeping the earliest best point.
-  const auto observe = [&](const State& state, double value) {
-    ++result.search.evaluations;
-    if (value < result.search.value) {
-      result.search.best = state;
-      result.search.value = value;
-    }
-  };
-  for (std::size_t i = 1; i < count; ++i) {
-    losses[i] = evaluate(initial[i]);
-    observe(initial[i], losses[i]);
-  }
-
+  using Bridge = detail::NeighborhoodProposalBridge<State, std::remove_reference_t<Propose>,
+                                                    std::remove_reference_t<Apply>, false>; ///< Moves.
+  std::vector<const void*> states(initial.size());
+  for (std::size_t i = 0; i < initial.size(); ++i) states[i] = std::addressof(initial[i]);
   std::mt19937_64 rng(options.seed);
-  std::uniform_real_distribution<double> uniform;
-  std::size_t first_pair = 0;
-  while (result.search.evaluations < options.evaluations) {
-    const auto before = result.search.evaluations;
-    for (std::size_t i = 0; i < count && result.search.evaluations < options.evaluations; ++i) {
-      const auto move = std::invoke(propose, std::as_const(initial[i]), rng);
-      if (!move) continue;
-      State candidate = initial[i];
-      std::invoke(apply, candidate, *move);
-      const double value = evaluate(candidate);
-      observe(candidate, value);
-      if (value <= losses[i] || uniform(rng) < std::exp((losses[i] - value) / temperatures[i])) {
-        initial[i] = std::move(candidate);
-        losses[i] = value;
-        ++result.search.accepted;
-      }
-    }
-    if (result.search.evaluations == before) {
-      result.search.stop = NeighborhoodStop::no_move;
-      break;
-    }
-    if (result.search.evaluations == options.evaluations) break;
-    for (std::size_t i = first_pair; i + 1 < count; i += 2) {
-      const auto j = i + 1;
-      const long double inverse_gap =
-          (1 - static_cast<long double>(temperatures[i]) / temperatures[j]) / temperatures[i];
-      ++result.exchanges;
-      if (losses[j] <= losses[i] ||
-          uniform(rng) < std::exp(inverse_gap * (static_cast<long double>(losses[i]) - losses[j]))) {
-        std::swap(initial[i], initial[j]);
-        std::swap(losses[i], losses[j]);
-        ++result.accepted_exchanges;
-      }
-    }
-    if (count > 2) first_pair = 1 - first_pair;
-  }
-  return result;
+  Bridge bridge{propose, apply, rng};
+  const auto type = detail::neighborhood_type<State>();
+  const auto objective = detail::NeighborhoodObjectiveBridge<State, std::remove_reference_t<Score>>::make(score);
+  const auto proposal = bridge.c();
+  const datamunge_optim_DiscreteReplicaOptions c_options{options.evaluations, options.seed,
+                                                         options.temperatures.data(), options.temperatures.size()};
+  datamunge_random_Source source = datamunge_random_source(&detail::neighborhood_engine_next, &rng);
+  datamunge_optim_DiscreteReplicaResult c{};
+  const detail::NeighborhoodGuard<datamunge_optim_NeighborhoodResult, &datamunge_optim_NeighborhoodResult_free> guard{
+      &c.search};
+  base::check(datamunge_optim_discrete_replica_exchange(&type, states.data(), states.size(), &objective, &proposal,
+                                                        &c_options, &source, &c));
+  return DiscreteReplicaResult<State>{detail::neighborhood_take<State>(c.search), c.exchanges, c.accepted_exchanges};
 }
 
 } // namespace datamunge::optim

@@ -4,7 +4,7 @@
 \alias{t_test_paired}
 \title{Paired Student t-test on aligned differences, like R t.test(paired=TRUE).}
 \usage{
-t_test_paired(x, y, alternative = "TwoSided", conf_level = 0.94999999999999996)
+t_test_paired(x, y, alternative = "TwoSided", conf_level = 0.95)
 }
 \arguments{
 \item{x}{\verb{numeric vector}. At least two finite first measurements.}

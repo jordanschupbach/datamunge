@@ -1,6 +1,11 @@
 #pragma once
 /// @file decimal_uint.hpp
 /// @brief Private nonnegative arbitrary-precision arithmetic for exact decimal reports.
+/// C++ wrapper over the private C kernels in decimal_uint.h.
+#include "decimal_uint.h"
+
+#include <datamunge/base/alloc.h>
+#include <datamunge/base/bridge.hpp>
 #include <algorithm>
 #include <compare>
 #include <cstddef>
@@ -8,7 +13,9 @@
 #include <stdexcept>
 #include <string>
 #include <type_traits>
+#include <utility>
 #include <vector>
+
 /// @brief Invocation-local implementation-only decimal arithmetic; not an installed public API.
 namespace datamunge::algorithms::detail {
 /// @brief Owned nonnegative base-billion integer with exact schoolbook products/division.
@@ -18,67 +25,59 @@ namespace datamunge::algorithms::detail {
 /// has quadratic word work times log(base). No shared state or external dependency.
 class DecimalUInt {
   /// @brief Little-endian base-billion digits, normalized after every operation.
-  std::vector<std::uint32_t> words_;
-  /// @brief Radix chosen so each product/accumulation fits uint64.
-  static constexpr std::uint64_t base = 1000000000;
-  /// @brief Remove unused high zero words; zero becomes empty.
-  void normalize() {
-    while (!words_.empty() && !words_.back())
-      words_.pop_back();
-  }
+  datamunge_decimal_uint value_{};
 
  public:
   /// @brief Construct an owned exact unsigned64-bit integer, default zero.
   /// @param value Complete nonnegative input.
-  DecimalUInt(std::uint64_t value = 0) {
-    while (value) {
-      words_.push_back(static_cast<std::uint32_t>(value % base));
-      value /= base;
-    }
-  }
+  DecimalUInt(std::uint64_t value = 0) { base::check(datamunge_decimal_uint_set_u64(&value_, value)); }
   /// @brief Parse complete nonempty decimal digits, without octal interpretation.
   /// @param text Borrowed nonempty ASCII decimal string.
   /// @throws std::invalid_argument Empty or nondecimal input.
   explicit DecimalUInt(const std::string& text) {
-    if (text.empty())
-      throw std::invalid_argument("decimal uint: empty");
-    for (char c : text) {
-      if (c < '0' || c > '9')
-        throw std::invalid_argument("decimal uint: digit");
-      *this *= 10;
-      *this += DecimalUInt(static_cast<std::uint64_t>(c - '0'));
+    const auto s = datamunge_decimal_uint_set_text(&value_, text.data(), text.size());
+    if (s != DATAMUNGE_OK) {
+      datamunge_decimal_uint_free(&value_);
+      base::check(s);
     }
   }
+  /// @brief Deep copy.
+  /// @param other Source.
+  DecimalUInt(const DecimalUInt& other) { base::check(datamunge_decimal_uint_copy(&value_, &other.value_)); }
+  /// @brief Move.
+  /// @param other Source, left zero.
+  DecimalUInt(DecimalUInt&& other) noexcept : value_(std::exchange(other.value_, datamunge_decimal_uint{})) {}
+  /// @brief Deep copy assignment.
+  /// @param other Source.
+  /// @return This value.
+  DecimalUInt& operator=(const DecimalUInt& other) {
+    base::check(datamunge_decimal_uint_copy(&value_, &other.value_));
+    return *this;
+  }
+  /// @brief Move assignment.
+  /// @param other Source, left zero.
+  /// @return This value.
+  DecimalUInt& operator=(DecimalUInt&& other) noexcept {
+    std::swap(value_, other.value_);
+    return *this;
+  }
+  /// @brief Releases the words.
+  ~DecimalUInt() { datamunge_decimal_uint_free(&value_); }
   /// @brief Compare exact owned values.
   /// @param other Borrowed second value.
   /// @return Numeric ordering.
   std::strong_ordering operator<=>(const DecimalUInt& other) const {
-    if (words_.size() != other.words_.size())
-      return words_.size() <=> other.words_.size();
-    for (std::size_t i = words_.size(); i > 0; --i)
-      if (words_[i - 1] != other.words_[i - 1])
-        return words_[i - 1] <=> other.words_[i - 1];
-    return std::strong_ordering::equal;
+    return datamunge_decimal_uint_compare(&value_, &other.value_) <=> 0;
   }
   /// @brief Compare normalized exact values for equality.
   /// @param other Borrowed second value.
   /// @return Same integer value.
-  bool operator==(const DecimalUInt& other) const { return words_ == other.words_; }
+  bool operator==(const DecimalUInt& other) const { return datamunge_decimal_uint_compare(&value_, &other.value_) == 0; }
   /// @brief Add an exact nonnegative value in place.
   /// @param other Borrowed addend, aliasing this is permitted.
   /// @return Mutable receiver.
   DecimalUInt& operator+=(const DecimalUInt& other) {
-    const auto n = std::max(words_.size(), other.words_.size());
-    words_.resize(n);
-    std::uint64_t carry = 0;
-    for (std::size_t i = 0; i < n; ++i) {
-      const std::uint64_t value =
-          std::uint64_t(words_[i]) + (i < other.words_.size() ? other.words_[i] : 0) + carry;
-      words_[i] = static_cast<std::uint32_t>(value % base);
-      carry     = value / base;
-    }
-    if (carry)
-      words_.push_back(static_cast<std::uint32_t>(carry));
+    base::check(datamunge_decimal_uint_add(&value_, &other.value_));
     return *this;
   }
   /// @brief Subtract a no-larger exact value in place.
@@ -86,40 +85,14 @@ class DecimalUInt {
   /// @return Mutable receiver.
   /// @throws std::invalid_argument Subtrahend exceeds receiver.
   DecimalUInt& operator-=(const DecimalUInt& other) {
-    if (*this < other)
-      throw std::invalid_argument("decimal uint: negative subtraction");
-    std::uint64_t borrow = 0;
-    for (std::size_t i = 0; i < words_.size(); ++i) {
-      const std::uint64_t sub = (i < other.words_.size() ? other.words_[i] : 0) + borrow;
-      if (words_[i] < sub) {
-        words_[i] = static_cast<std::uint32_t>(base + words_[i] - sub);
-        borrow    = 1;
-      } else {
-        words_[i] = static_cast<std::uint32_t>(words_[i] - sub);
-        borrow    = 0;
-      }
-    }
-    normalize();
+    base::check(datamunge_decimal_uint_sub(&value_, &other.value_));
     return *this;
   }
   /// @brief Multiply in place by an exact uint32 factor.
   /// @param factor Nonnegative factor, all uint32 values are supported.
   /// @return Mutable receiver.
   DecimalUInt& operator*=(std::uint32_t factor) {
-    if (!factor) {
-      words_.clear();
-      return *this;
-    }
-    std::uint64_t carry = 0;
-    for (auto& word : words_) {
-      const std::uint64_t value = std::uint64_t(word) * factor + carry;
-      word                      = static_cast<std::uint32_t>(value % base);
-      carry                     = value / base;
-    }
-    while (carry) {
-      words_.push_back(static_cast<std::uint32_t>(carry % base));
-      carry /= base;
-    }
+    base::check(datamunge_decimal_uint_mul_small(&value_, factor));
     return *this;
   }
   /// @brief Add two owned exact values.
@@ -149,22 +122,7 @@ class DecimalUInt {
   /// @return Owned exact schoolbook product.
   friend DecimalUInt operator*(const DecimalUInt& a, const DecimalUInt& b) {
     DecimalUInt result;
-    if (a.words_.empty() || b.words_.empty())
-      return result;
-    if (a.words_.size() > result.words_.max_size() - b.words_.size())
-      throw std::length_error("decimal uint: product capacity");
-    result.words_.assign(a.words_.size() + b.words_.size(), 0);
-    for (std::size_t i = 0; i < a.words_.size(); ++i) {
-      std::uint64_t carry = 0;
-      for (std::size_t j = 0; j < b.words_.size(); ++j) {
-        const std::uint64_t value =
-            std::uint64_t(a.words_[i]) * b.words_[j] + result.words_[i + j] + carry;
-        result.words_[i + j] = static_cast<std::uint32_t>(value % base);
-        carry                = value / base;
-      }
-      result.words_[i + b.words_.size()] = static_cast<std::uint32_t>(carry);
-    }
-    result.normalize();
+    base::check(datamunge_decimal_uint_mul(&result.value_, &a.value_, &b.value_));
     return result;
   }
   /// @brief Divide exact nonnegative integers and return the floor quotient.
@@ -173,46 +131,18 @@ class DecimalUInt {
   /// @return Owned exact floor quotient.
   /// @throws std::invalid_argument Zero divisor.
   friend DecimalUInt operator/(const DecimalUInt& numerator, const DecimalUInt& denominator) {
-    if (denominator.words_.empty())
-      throw std::invalid_argument("decimal uint: zero division");
-    DecimalUInt quotient, remainder;
-    quotient.words_.assign(numerator.words_.size(), 0);
-    for (std::size_t i = numerator.words_.size(); i > 0; --i) {
-      remainder.words_.insert(remainder.words_.begin(), numerator.words_[i - 1]);
-      remainder.normalize();
-      std::uint32_t low = 0, high = static_cast<std::uint32_t>(base - 1), best = 0;
-      while (low <= high) {
-        const auto mid     = low + (high - low) / 2;
-        const auto product = denominator * mid;
-        if (product <= remainder) {
-          best = mid;
-          if (mid == base - 1)
-            break;
-          low = mid + 1;
-        } else {
-          if (mid == 0)
-            break;
-          high = mid - 1;
-        }
-      }
-      quotient.words_[i - 1] = best;
-      remainder -= denominator * best;
-    }
-    quotient.normalize();
+    DecimalUInt quotient;
+    base::check(datamunge_decimal_uint_div(&quotient.value_, &numerator.value_, &denominator.value_));
     return quotient;
   }
   /// @brief Format the exact integer as canonical decimal digits.
   /// @return Owned decimal string with no leading zeros except zero itself.
   std::string str() const {
-    if (words_.empty())
-      return "0";
-    std::string text = std::to_string(words_.back());
-    for (std::size_t i = words_.size() - 1; i > 0; --i) {
-      auto word = std::to_string(words_[i - 1]);
-      text.append(9 - word.size(), '0');
-      text += word;
-    }
-    return text;
+    char* text = nullptr;
+    std::size_t size = 0;
+    base::check(datamunge_decimal_uint_to_text(&value_, &text, &size));
+    base::CBuffer<char> owned(text);
+    return std::string(text, size);
   }
   /// @brief Return canonical decimal text through the internal conversion spelling.
   /// @tparam T Only std::string is supported.

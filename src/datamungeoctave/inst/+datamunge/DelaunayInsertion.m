@@ -37,43 +37,43 @@ classdef DelaunayInsertion < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 711, false, varargin{:});
+      __datamunge__(-2, obj, 981, false, varargin{:});
     end
     function v = get.input_index (obj)
-      v = __datamunge__(699, obj);
+      v = __datamunge__(969, obj);
     end
     function set.input_index (obj, v)
-      __datamunge__(700, obj, v);
+      __datamunge__(970, obj, v);
     end
     function v = get.faces_before (obj)
-      v = __datamunge__(701, obj);
+      v = __datamunge__(971, obj);
     end
     function set.faces_before (obj, v)
-      __datamunge__(702, obj, v);
+      __datamunge__(972, obj, v);
     end
     function v = get.faces_after (obj)
-      v = __datamunge__(703, obj);
+      v = __datamunge__(973, obj);
     end
     function set.faces_after (obj, v)
-      __datamunge__(704, obj, v);
+      __datamunge__(974, obj, v);
     end
     function v = get.removed (obj)
-      v = __datamunge__(705, obj);
+      v = __datamunge__(975, obj);
     end
     function set.removed (obj, v)
-      __datamunge__(706, obj, v);
+      __datamunge__(976, obj, v);
     end
     function v = get.boundary (obj)
-      v = __datamunge__(707, obj);
+      v = __datamunge__(977, obj);
     end
     function set.boundary (obj, v)
-      __datamunge__(708, obj, v);
+      __datamunge__(978, obj, v);
     end
     function v = get.added (obj)
-      v = __datamunge__(709, obj);
+      v = __datamunge__(979, obj);
     end
     function set.added (obj, v)
-      __datamunge__(710, obj, v);
+      __datamunge__(980, obj, v);
     end
   end
 end

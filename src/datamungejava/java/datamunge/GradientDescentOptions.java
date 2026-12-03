@@ -36,7 +36,7 @@ public class GradientDescentOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public GradientDescentOptions() {
         super(RAW);
-        Rosetta.construct(this, GradientDescentOptions.class, false, 1536);
+        Rosetta.construct(this, GradientDescentOptions.class, false, 1844);
     }
 
     /**
@@ -45,7 +45,7 @@ public class GradientDescentOptions extends NativeObject {
      * @return the value of the C++ field {@code step_size}
      */
     public double getStepSize() {
-        return Rosetta.asDouble(Rosetta.call(1528, this));
+        return Rosetta.asDouble(Rosetta.call(1836, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class GradientDescentOptions extends NativeObject {
      * @param value the new value
      */
     public void setStepSize(double value) {
-        Rosetta.call(1529, this, value);
+        Rosetta.call(1837, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class GradientDescentOptions extends NativeObject {
      * @return the value of the C++ field {@code momentum}
      */
     public double getMomentum() {
-        return Rosetta.asDouble(Rosetta.call(1530, this));
+        return Rosetta.asDouble(Rosetta.call(1838, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class GradientDescentOptions extends NativeObject {
      * @param value the new value
      */
     public void setMomentum(double value) {
-        Rosetta.call(1531, this, value);
+        Rosetta.call(1839, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class GradientDescentOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1532, this));
+        return Rosetta.asLong(Rosetta.call(1840, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class GradientDescentOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1533, this, value);
+        Rosetta.call(1841, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class GradientDescentOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1534, this));
+        return Rosetta.asDouble(Rosetta.call(1842, this));
     }
 
     /**
@@ -108,6 +108,6 @@ public class GradientDescentOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1535, this, value);
+        Rosetta.call(1843, this, value);
     }
 }

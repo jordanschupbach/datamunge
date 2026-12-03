@@ -1897,6 +1897,8 @@ template<> struct Bound<datamunge::optim::Nadam> : std::true_type {};
 template<> struct Bound<datamunge::optim::NewtonOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::Newton> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTemperingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::SwapAttempt> : std::true_type {};
+template<> struct Bound<datamunge::optim::TemperingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTempering> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSOOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSO> : std::true_type {};
@@ -1909,6 +1911,7 @@ template<> struct Bound<datamunge::optim::RMSProp> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGDOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGD> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::AnnealingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealing> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGAOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGA> : std::true_type {};
@@ -1928,6 +1931,7 @@ template<> struct Bound<datamunge::stats::ARIMAOptions> : std::true_type {};
 template<> struct Bound<datamunge::stats::ARIMA> : std::true_type {};
 template<> struct Bound<datamunge::stats::KendallTau> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothingOptions> : std::true_type {};
+template<> struct Bound<datamunge::stats::ExponentialSmoothingComponents> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothing> : std::true_type {};
 template<> struct Bound<datamunge::stats::ProportionDifferenceInterval> : std::true_type {};
 template<> struct Bound<datamunge::stats::RiskRatioInterval> : std::true_type {};
@@ -2007,7 +2011,58 @@ template<> struct Value<datamunge::Vector<double>> {
 };
 } }
 namespace ROSETTA_LISP_MODULE {
-void rosetta_perl_186(rosetta_lisp::Call& c) {
+void rosetta_perl_103(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 0;
+                if (c.args.size() >= 0 && n >= 1 && n <= 1) {
+                    if (n == 1) {
+                        rosetta_lisp::converting() = "argument 'src'";
+                        rosetta_lisp::Param<const datamunge::image::Image &> p0(c.args[0]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::image::flip_horizontal(p0.get()); }, -1, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "flip_horizontal(...)", "    flip_horizontal($src (Datamunge::Image)) returning Datamunge::Image\n", 0);
+}
+void rosetta_perl_114(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 0;
+                if (c.args.size() >= 0 && n >= 0 && n <= 0) {
+                    if (n == 0) {
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::datasets::downloadable(); }, -1, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "downloadable(...)", "    downloadable() returning array reference of string\n", 0);
+}
+void rosetta_perl_128(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 0;
+                if (c.args.size() >= 0 && n >= 1 && n <= 1) {
+                    if (n == 1) {
+                        rosetta_lisp::converting() = "argument 'points'";
+                        rosetta_lisp::Param<const std::vector<datamunge::geometry::Point2D> &> p0(c.args[0]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::geometry::bounding_box(p0.get()); }, -1, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "bounding_box(...)", "    bounding_box($points (array reference of Datamunge::Point2D)) returning Datamunge::BoundingBox\n", 0);
+}
+void rosetta_perl_182(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2017,45 +2072,45 @@ void rosetta_perl_186(rosetta_lisp::Call& c) {
                         rosetta_lisp::converting() = "argument 'path'";
                         rosetta_lisp::Param<const std::__cxx11::basic_string<char> &> p0(c.args[0]);
                         rosetta_lisp::converting() = nullptr;
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::image::read_png(p0.get()); }, -1, rosetta_lisp::Return::automatic);
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::image::read_pgm(p0.get()); }, -1, rosetta_lisp::Return::automatic);
                         return;
                     }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "read_png(...)", "    read_png($path (string)) returning Datamunge::Image\n", 0);
+    rosetta_lisp::no_overload(c, "read_pgm(...)", "    read_pgm($path (string)) returning Datamunge::Image\n", 0);
 }
-void rosetta_perl_250(rosetta_lisp::Call& c) {
+void rosetta_perl_252(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
                 const std::size_t n = c.args.size() - 0;
                 if (c.args.size() >= 0 && n >= 0 && n <= 0) {
                     if (n == 0) {
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::data::penguins(); }, -1, rosetta_lisp::Return::automatic);
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::data::wine(); }, -1, rosetta_lisp::Return::automatic);
                         return;
                     }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "penguins(...)", "    penguins() returning Datamunge::DataFrame or undef\n", 0);
+    rosetta_lisp::no_overload(c, "wine(...)", "    wine() returning Datamunge::DataFrame or undef\n", 0);
 }
-void rosetta_perl_260(rosetta_lisp::Call& c) {
+void rosetta_perl_255(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
                 const std::size_t n = c.args.size() - 0;
                 if (c.args.size() >= 0 && n >= 0 && n <= 0) {
                     if (n == 0) {
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::data::breast_cancer(); }, -1, rosetta_lisp::Return::automatic);
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::data::air_passengers(); }, -1, rosetta_lisp::Return::automatic);
                         return;
                     }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "breast_cancer(...)", "    breast_cancer() returning Datamunge::DataFrame or undef\n", 0);
+    rosetta_lisp::no_overload(c, "air_passengers(...)", "    air_passengers() returning Datamunge::DataFrame or undef\n", 0);
 }
-void rosetta_perl_545(rosetta_lisp::Call& c) {
+void rosetta_perl_561(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2070,7 +2125,7 @@ void rosetta_perl_545(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "create(...)", "    create() returning Datamunge::RPlot\n", 0);
 }
-void rosetta_perl_546(rosetta_lisp::Call& c) {
+void rosetta_perl_562(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2091,7 +2146,7 @@ void rosetta_perl_546(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "size(...)", "    size($width (integer), $height (integer)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_547(rosetta_lisp::Call& c) {
+void rosetta_perl_563(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2110,7 +2165,7 @@ void rosetta_perl_547(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "dpi(...)", "    dpi($value (number)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_548(rosetta_lisp::Call& c) {
+void rosetta_perl_564(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2129,7 +2184,7 @@ void rosetta_perl_548(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "title(...)", "    title($value (string)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_549(rosetta_lisp::Call& c) {
+void rosetta_perl_565(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2148,7 +2203,7 @@ void rosetta_perl_549(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "subtitle(...)", "    subtitle($value (string)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_550(rosetta_lisp::Call& c) {
+void rosetta_perl_566(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2167,7 +2222,7 @@ void rosetta_perl_550(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "x_label(...)", "    x_label($value (string)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_551(rosetta_lisp::Call& c) {
+void rosetta_perl_567(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2186,7 +2241,7 @@ void rosetta_perl_551(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "y_label(...)", "    y_label($value (string)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_552(rosetta_lisp::Call& c) {
+void rosetta_perl_568(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2205,7 +2260,7 @@ void rosetta_perl_552(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "xlab(...)", "    xlab($value (string)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_553(rosetta_lisp::Call& c) {
+void rosetta_perl_569(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2224,7 +2279,7 @@ void rosetta_perl_553(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ylab(...)", "    ylab($value (string)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_554(rosetta_lisp::Call& c) {
+void rosetta_perl_570(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2243,7 +2298,7 @@ void rosetta_perl_554(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_title(...)", "    set_title($value (string)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_555(rosetta_lisp::Call& c) {
+void rosetta_perl_571(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2262,7 +2317,7 @@ void rosetta_perl_555(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_subtitle(...)", "    set_subtitle($value (string)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_556(rosetta_lisp::Call& c) {
+void rosetta_perl_572(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2281,7 +2336,7 @@ void rosetta_perl_556(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_xlab(...)", "    set_xlab($value (string)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_557(rosetta_lisp::Call& c) {
+void rosetta_perl_573(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2300,7 +2355,7 @@ void rosetta_perl_557(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_ylab(...)", "    set_ylab($value (string)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_558(rosetta_lisp::Call& c) {
+void rosetta_perl_574(rosetta_lisp::Call& c) {
     for (int pass = 0; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2351,7 +2406,7 @@ void rosetta_perl_558(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_col(...)", "    set_col($color (Datamunge::Rgb)) returning Datamunge::RPlot\n    set_col($color (string)) returning Datamunge::RPlot\n    set_col($color (string or undef)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_559(rosetta_lisp::Call& c) {
+void rosetta_perl_575(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2370,7 +2425,7 @@ void rosetta_perl_559(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "background(...)", "    background($color (Datamunge::Rgb)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_560(rosetta_lisp::Call& c) {
+void rosetta_perl_576(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2389,7 +2444,7 @@ void rosetta_perl_560(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "axis_color(...)", "    axis_color($color (Datamunge::Rgb)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_561(rosetta_lisp::Call& c) {
+void rosetta_perl_577(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2408,7 +2463,7 @@ void rosetta_perl_561(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "grid_color(...)", "    grid_color($color (Datamunge::Rgb)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_562(rosetta_lisp::Call& c) {
+void rosetta_perl_578(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2431,7 +2486,7 @@ void rosetta_perl_562(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "show_grid(...)", "    show_grid($enabled (boolean) = true) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_563(rosetta_lisp::Call& c) {
+void rosetta_perl_579(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2452,7 +2507,26 @@ void rosetta_perl_563(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "x_limits(...)", "    x_limits($min_x (number), $max_x (number)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_564(rosetta_lisp::Call& c) {
+void rosetta_perl_580(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 1;
+                if (c.args.size() >= 1 && n >= 1 && n <= 1) {
+                    auto* native = rosetta_lisp::native<datamunge::graphics::RPlot>(c.args[0]);
+                    if (n == 1) {
+                        rosetta_lisp::converting() = "argument 'ratio'";
+                        rosetta_lisp::Param<double> p0(c.args[1]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return native->aspect(p0.get()); }, 0, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "aspect(...)", "    aspect($ratio (number)) returning Datamunge::RPlot\n", 1);
+}
+void rosetta_perl_581(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2473,7 +2547,7 @@ void rosetta_perl_564(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "y_limits(...)", "    y_limits($min_y (number), $max_y (number)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_565(rosetta_lisp::Call& c) {
+void rosetta_perl_582(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2494,7 +2568,7 @@ void rosetta_perl_565(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "xlim(...)", "    xlim($min_x (number), $max_x (number)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_566(rosetta_lisp::Call& c) {
+void rosetta_perl_583(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2515,7 +2589,7 @@ void rosetta_perl_566(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ylim(...)", "    ylim($min_y (number), $max_y (number)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_567(rosetta_lisp::Call& c) {
+void rosetta_perl_584(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2538,7 +2612,7 @@ void rosetta_perl_567(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "hide_axes(...)", "    hide_axes($enabled (boolean) = true) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_568(rosetta_lisp::Call& c) {
+void rosetta_perl_585(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2557,7 +2631,7 @@ void rosetta_perl_568(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "x_tick_labels(...)", "    x_tick_labels($labels (array reference of string)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_569(rosetta_lisp::Call& c) {
+void rosetta_perl_586(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2578,7 +2652,7 @@ void rosetta_perl_569(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "x_ticks(...)", "    x_ticks($positions (array reference of number), $labels (array reference of string)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_570(rosetta_lisp::Call& c) {
+void rosetta_perl_587(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2597,7 +2671,7 @@ void rosetta_perl_570(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "y_tick_labels(...)", "    y_tick_labels($labels (array reference of string)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_571(rosetta_lisp::Call& c) {
+void rosetta_perl_588(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2618,7 +2692,7 @@ void rosetta_perl_571(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "y_ticks(...)", "    y_ticks($positions (array reference of number), $labels (array reference of string)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_572(rosetta_lisp::Call& c) {
+void rosetta_perl_589(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2643,7 +2717,7 @@ void rosetta_perl_572(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "margins(...)", "    margins($left (number), $right (number), $top (number), $bottom (number)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_573(rosetta_lisp::Call& c) {
+void rosetta_perl_590(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2662,7 +2736,7 @@ void rosetta_perl_573(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "tick_font_size(...)", "    tick_font_size($pixels (number)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_574(rosetta_lisp::Call& c) {
+void rosetta_perl_591(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2685,7 +2759,7 @@ void rosetta_perl_574(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "pretty_ticks(...)", "    pretty_ticks($enabled (boolean) = true) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_575(rosetta_lisp::Call& c) {
+void rosetta_perl_592(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2744,7 +2818,7 @@ void rosetta_perl_575(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "plot(...)", "    plot($x (array reference of number), $y (array reference of number), $type (string) = 'p', $label (string) = '', $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 0);
 }
-void rosetta_perl_576(rosetta_lisp::Call& c) {
+void rosetta_perl_593(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2795,7 +2869,7 @@ void rosetta_perl_576(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "hist(...)", "    hist($data (array reference of number), $bins (integer) = 10, $label (string) = '', $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 0);
 }
-void rosetta_perl_577(rosetta_lisp::Call& c) {
+void rosetta_perl_594(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2846,7 +2920,7 @@ void rosetta_perl_577(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "barplot(...)", "    barplot($heights (array reference of number), $names (array reference of string) = C++ default, $label (string) = '', $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 0);
 }
-void rosetta_perl_578(rosetta_lisp::Call& c) {
+void rosetta_perl_595(rosetta_lisp::Call& c) {
     for (int pass = 0; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2906,7 +2980,7 @@ void rosetta_perl_578(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "boxplot(...)", "    boxplot($groups (array reference of array reference of number), $names (array reference of string) = C++ default, $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n    boxplot($groups (array reference of array reference of number), $names (array reference of string), $colors (array reference of Datamunge::Rgb)) returning Datamunge::RPlot\n", 0);
 }
-void rosetta_perl_579(rosetta_lisp::Call& c) {
+void rosetta_perl_596(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2944,7 +3018,7 @@ void rosetta_perl_579(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "pie(...)", "    pie($values (array reference of number), $names (array reference of string) = C++ default, $colors (array reference of Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 0);
 }
-void rosetta_perl_580(rosetta_lisp::Call& c) {
+void rosetta_perl_597(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3011,7 +3085,7 @@ void rosetta_perl_580(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "curve(...)", "    curve($f (Datamunge::Callback), $from (number), $to (number), $n (integer) = 101, $label (string) = '', $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 0);
 }
-void rosetta_perl_581(rosetta_lisp::Call& c) {
+void rosetta_perl_598(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3049,7 +3123,7 @@ void rosetta_perl_581(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "qqnorm(...)", "    qqnorm($data (array reference of number), $label (string) = 'sample', $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 0);
 }
-void rosetta_perl_582(rosetta_lisp::Call& c) {
+void rosetta_perl_599(rosetta_lisp::Call& c) {
     for (int pass = 0; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3171,7 +3245,7 @@ void rosetta_perl_582(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "points(...)", "    points($x (array reference of number), $y (array reference of number), $label (string) = '', $color (Datamunge::Rgb) = C++ default, $marker_size (number) = 4.0) returning Datamunge::RPlot\n    points($x (array reference of number), $y (array reference of number), $color (Datamunge::Rgb), $marker_size (number) = 4.0) returning Datamunge::RPlot\n    points($x (array reference of number), $y (array reference of number), $label (string or undef)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_583(rosetta_lisp::Call& c) {
+void rosetta_perl_600(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3207,7 +3281,7 @@ void rosetta_perl_583(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "points_colored(...)", "    points_colored($x (array reference of number), $y (array reference of number), $colors (array reference of Datamunge::Rgb), $marker_size (number) = 4.0) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_584(rosetta_lisp::Call& c) {
+void rosetta_perl_601(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3267,7 +3341,7 @@ void rosetta_perl_584(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "line(...)", "    line($x (array reference of number), $y (array reference of number), $label (string) = '', $color (Datamunge::Rgb) = C++ default, $stroke_width (number) = 2.0) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_585(rosetta_lisp::Call& c) {
+void rosetta_perl_602(rosetta_lisp::Call& c) {
     for (int pass = 0; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3389,7 +3463,26 @@ void rosetta_perl_585(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "lines(...)", "    lines($x (array reference of number), $y (array reference of number), $label (string) = '', $color (Datamunge::Rgb) = C++ default, $stroke_width (number) = 2.0) returning Datamunge::RPlot\n    lines($x (array reference of number), $y (array reference of number), $color (Datamunge::Rgb), $stroke_width (number) = 2.0) returning Datamunge::RPlot\n    lines($x (array reference of number), $y (array reference of number), $label (string or undef)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_586(rosetta_lisp::Call& c) {
+void rosetta_perl_603(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 1;
+                if (c.args.size() >= 1 && n >= 1 && n <= 1) {
+                    auto* native = rosetta_lisp::native<datamunge::graphics::RPlot>(c.args[0]);
+                    if (n == 1) {
+                        rosetta_lisp::converting() = "argument 'shape'";
+                        rosetta_lisp::Param<datamunge::graphics::MarkerShape> p0(c.args[1]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return native->marker(p0.get()); }, 0, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "marker(...)", "    marker($shape (Datamunge::MarkerShape constant)) returning Datamunge::RPlot\n", 1);
+}
+void rosetta_perl_604(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3449,7 +3542,7 @@ void rosetta_perl_586(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "bars(...)", "    bars($x (array reference of number), $y (array reference of number), $label (string) = '', $color (Datamunge::Rgb) = C++ default, $bar_width (number) = 0.8) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_587(rosetta_lisp::Call& c) {
+void rosetta_perl_605(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3541,7 +3634,7 @@ void rosetta_perl_587(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "box(...)", "    box($position (number), $whisker_lo (number), $q1 (number), $median (number), $q3 (number), $whisker_hi (number), $outliers (array reference of number) = C++ default, $color (Datamunge::Rgb) = C++ default, $width (number) = 0.6) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_588(rosetta_lisp::Call& c) {
+void rosetta_perl_606(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3586,7 +3679,7 @@ void rosetta_perl_588(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "abline(...)", "    abline($intercept (number), $slope (number), $color (Datamunge::Rgb) = C++ default, $stroke_width (number) = 1.0) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_589(rosetta_lisp::Call& c) {
+void rosetta_perl_607(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3625,7 +3718,7 @@ void rosetta_perl_589(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "abline_h(...)", "    abline_h($y_value (number), $color (Datamunge::Rgb) = C++ default, $stroke_width (number) = 1.0) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_590(rosetta_lisp::Call& c) {
+void rosetta_perl_608(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3664,7 +3757,7 @@ void rosetta_perl_590(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "abline_v(...)", "    abline_v($x_value (number), $color (Datamunge::Rgb) = C++ default, $stroke_width (number) = 1.0) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_591(rosetta_lisp::Call& c) {
+void rosetta_perl_609(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3703,7 +3796,7 @@ void rosetta_perl_591(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "qqline(...)", "    qqline($data (array reference of number), $color (Datamunge::Rgb) = C++ default, $stroke_width (number) = 1.5) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_592(rosetta_lisp::Call& c) {
+void rosetta_perl_610(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3724,12 +3817,12 @@ void rosetta_perl_592(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "legend(...)", "    legend($labels (array reference of string), $colors (array reference of Datamunge::Rgb)) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_593(rosetta_lisp::Call& c) {
+void rosetta_perl_611(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
                 const std::size_t n = c.args.size() - 1;
-                if (c.args.size() >= 1 && n >= 3 && n <= 5) {
+                if (c.args.size() >= 1 && n >= 3 && n <= 6) {
                     auto* native = rosetta_lisp::native<datamunge::graphics::RPlot>(c.args[0]);
                     if (n == 3) {
                         rosetta_lisp::converting() = "argument 'x'";
@@ -3770,12 +3863,29 @@ void rosetta_perl_593(rosetta_lisp::Call& c) {
                         rosetta_lisp::call(c, [&]() -> decltype(auto) { return native->text(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, 0, rosetta_lisp::Return::automatic);
                         return;
                     }
+                    if (n == 6) {
+                        rosetta_lisp::converting() = "argument 'x'";
+                        rosetta_lisp::Param<double> p0(c.args[1]);
+                        rosetta_lisp::converting() = "argument 'y'";
+                        rosetta_lisp::Param<double> p1(c.args[2]);
+                        rosetta_lisp::converting() = "argument 'label'";
+                        rosetta_lisp::Param<std::__cxx11::basic_string<char>> p2(c.args[3]);
+                        rosetta_lisp::converting() = "argument 'color'";
+                        rosetta_lisp::Param<datamunge::graphics::RGB> p3(c.args[4]);
+                        rosetta_lisp::converting() = "argument 'font_size'";
+                        rosetta_lisp::Param<double> p4(c.args[5]);
+                        rosetta_lisp::converting() = "argument 'hjust'";
+                        rosetta_lisp::Param<double> p5(c.args[6]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return native->text(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, 0, rosetta_lisp::Return::automatic);
+                        return;
+                    }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "text(...)", "    text($x (number), $y (number), $label (string), $color (Datamunge::Rgb) = C++ default, $font_size (number) = 14.0) returning Datamunge::RPlot\n", 1);
+    rosetta_lisp::no_overload(c, "text(...)", "    text($x (number), $y (number), $label (string), $color (Datamunge::Rgb) = C++ default, $font_size (number) = 14.0, $hjust (number) = 0.5) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_594(rosetta_lisp::Call& c) {
+void rosetta_perl_612(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3820,7 +3930,7 @@ void rosetta_perl_594(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "polygon(...)", "    polygon($x (array reference of number), $y (array reference of number), $color (Datamunge::Rgb) = C++ default, $filled (boolean) = true) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_595(rosetta_lisp::Call& c) {
+void rosetta_perl_613(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3888,7 +3998,7 @@ void rosetta_perl_595(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "image(...)", "    image($x (array reference of number), $y (array reference of number), $z (array reference of array reference of number), $palette (array reference of Datamunge::Rgb) = C++ default, $z_min (number) = C++ default, $z_max (number) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_596(rosetta_lisp::Call& c) {
+void rosetta_perl_614(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3945,7 +4055,7 @@ void rosetta_perl_596(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "segments(...)", "    segments($x0 (array reference of number), $y0 (array reference of number), $x1 (array reference of number), $y1 (array reference of number), $color (Datamunge::Rgb) = C++ default, $stroke_width (number) = 1.0) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_597(rosetta_lisp::Call& c) {
+void rosetta_perl_615(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4005,7 +4115,7 @@ void rosetta_perl_597(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "steps(...)", "    steps($x (array reference of number), $y (array reference of number), $label (string) = '', $color (Datamunge::Rgb) = C++ default, $stroke_width (number) = 2.0) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_598(rosetta_lisp::Call& c) {
+void rosetta_perl_616(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4065,7 +4175,7 @@ void rosetta_perl_598(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "stems(...)", "    stems($x (array reference of number), $y (array reference of number), $baseline (number) = 0.0, $color (Datamunge::Rgb) = C++ default, $stroke_width (number) = 2.0) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_599(rosetta_lisp::Call& c) {
+void rosetta_perl_617(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4125,7 +4235,7 @@ void rosetta_perl_599(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "lollipop(...)", "    lollipop($x (array reference of number), $y (array reference of number), $baseline (number) = 0.0, $color (Datamunge::Rgb) = C++ default, $marker_size (number) = 4.0) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_600(rosetta_lisp::Call& c) {
+void rosetta_perl_618(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4170,7 +4280,7 @@ void rosetta_perl_600(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "area(...)", "    area($x (array reference of number), $y (array reference of number), $baseline (number) = 0.0, $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_601(rosetta_lisp::Call& c) {
+void rosetta_perl_619(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4206,7 +4316,7 @@ void rosetta_perl_601(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ribbon(...)", "    ribbon($x (array reference of number), $lower (array reference of number), $upper (array reference of number), $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_602(rosetta_lisp::Call& c) {
+void rosetta_perl_620(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4274,7 +4384,7 @@ void rosetta_perl_602(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "error_bars(...)", "    error_bars($x (array reference of number), $lower (array reference of number), $upper (array reference of number), $cap_width (number) = 0.12, $color (Datamunge::Rgb) = C++ default, $stroke_width (number) = 2.0) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_603(rosetta_lisp::Call& c) {
+void rosetta_perl_621(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4331,7 +4441,7 @@ void rosetta_perl_603(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "rectangles(...)", "    rectangles($left (array reference of number), $bottom (array reference of number), $right (array reference of number), $top (array reference of number), $label (string) = '', $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_604(rosetta_lisp::Call& c) {
+void rosetta_perl_622(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4391,7 +4501,7 @@ void rosetta_perl_604(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "horizontal_bars(...)", "    horizontal_bars($positions (array reference of number), $values (array reference of number), $label (string) = '', $color (Datamunge::Rgb) = C++ default, $bar_height (number) = 0.8) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_605(rosetta_lisp::Call& c) {
+void rosetta_perl_623(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4451,7 +4561,7 @@ void rosetta_perl_605(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "grouped_bars(...)", "    grouped_bars($x (array reference of number), $values (array reference of array reference of number), $labels (array reference of string) = C++ default, $colors (array reference of Datamunge::Rgb) = C++ default, $group_width (number) = 0.8) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_606(rosetta_lisp::Call& c) {
+void rosetta_perl_624(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4511,7 +4621,7 @@ void rosetta_perl_606(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "stacked_bars(...)", "    stacked_bars($x (array reference of number), $values (array reference of array reference of number), $labels (array reference of string) = C++ default, $colors (array reference of Datamunge::Rgb) = C++ default, $bar_width (number) = 0.8) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_607(rosetta_lisp::Call& c) {
+void rosetta_perl_625(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4571,7 +4681,7 @@ void rosetta_perl_607(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "waterfall(...)", "    waterfall($x (array reference of number), $changes (array reference of number), $bar_width (number) = 0.8, $increase (Datamunge::Rgb) = C++ default, $decrease (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_608(rosetta_lisp::Call& c) {
+void rosetta_perl_626(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4623,7 +4733,7 @@ void rosetta_perl_608(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ecdf(...)", "    ecdf($sample (array reference of number), $label (string) = '', $color (Datamunge::Rgb) = C++ default, $stroke_width (number) = 2.0) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_609(rosetta_lisp::Call& c) {
+void rosetta_perl_627(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4675,7 +4785,7 @@ void rosetta_perl_609(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "rug(...)", "    rug($x (array reference of number), $bottom (number) = 0.0, $top (number) = 0.05, $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_610(rosetta_lisp::Call& c) {
+void rosetta_perl_628(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4714,7 +4824,7 @@ void rosetta_perl_610(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "density(...)", "    density($sample (array reference of number), $label (string) = '', $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_611(rosetta_lisp::Call& c) {
+void rosetta_perl_629(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4759,7 +4869,7 @@ void rosetta_perl_611(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "violin(...)", "    violin($position (number), $sample (array reference of number), $width (number) = 0.8, $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_612(rosetta_lisp::Call& c) {
+void rosetta_perl_630(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4810,7 +4920,7 @@ void rosetta_perl_612(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "bubbles(...)", "    bubbles($x (array reference of number), $y (array reference of number), $radii (array reference of number), $label (string) = '', $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_613(rosetta_lisp::Call& c) {
+void rosetta_perl_631(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4886,7 +4996,7 @@ void rosetta_perl_613(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "arrows(...)", "    arrows($x (array reference of number), $y (array reference of number), $dx (array reference of number), $dy (array reference of number), $head_fraction (number) = 0.22, $color (Datamunge::Rgb) = C++ default, $stroke_width (number) = 2.0) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_614(rosetta_lisp::Call& c) {
+void rosetta_perl_632(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4943,7 +5053,7 @@ void rosetta_perl_614(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "contour(...)", "    contour($x (array reference of number), $y (array reference of number), $z (array reference of array reference of number), $level (number), $color (Datamunge::Rgb) = C++ default, $stroke_width (number) = 2.0) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_615(rosetta_lisp::Call& c) {
+void rosetta_perl_633(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5027,7 +5137,7 @@ void rosetta_perl_615(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "candlesticks(...)", "    candlesticks($x (array reference of number), $open (array reference of number), $high (array reference of number), $low (array reference of number), $close (array reference of number), $width (number) = 0.6, $rising (Datamunge::Rgb) = C++ default, $falling (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_616(rosetta_lisp::Call& c) {
+void rosetta_perl_634(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5111,7 +5221,7 @@ void rosetta_perl_616(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ohlc(...)", "    ohlc($x (array reference of number), $open (array reference of number), $high (array reference of number), $low (array reference of number), $close (array reference of number), $width (number) = 0.6, $rising (Datamunge::Rgb) = C++ default, $falling (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_617(rosetta_lisp::Call& c) {
+void rosetta_perl_635(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5162,7 +5272,7 @@ void rosetta_perl_617(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "dumbbell(...)", "    dumbbell($positions (array reference of number), $start (array reference of number), $end (array reference of number), $first (Datamunge::Rgb) = C++ default, $second (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_618(rosetta_lisp::Call& c) {
+void rosetta_perl_636(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5201,7 +5311,7 @@ void rosetta_perl_618(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "dot_stack(...)", "    dot_stack($sample (array reference of number), $color (Datamunge::Rgb) = C++ default, $marker_size (number) = 4.0) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_619(rosetta_lisp::Call& c) {
+void rosetta_perl_637(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5269,7 +5379,7 @@ void rosetta_perl_619(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "population_pyramid(...)", "    population_pyramid($positions (array reference of number), $left (array reference of number), $right (array reference of number), $left_label (string) = '', $right_label (string) = '', $bar_height (number) = 0.8) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_620(rosetta_lisp::Call& c) {
+void rosetta_perl_638(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5308,7 +5418,7 @@ void rosetta_perl_620(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "frequency_polygon(...)", "    frequency_polygon($sample (array reference of number), $bins (integer) = 10, $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_621(rosetta_lisp::Call& c) {
+void rosetta_perl_639(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5340,7 +5450,7 @@ void rosetta_perl_621(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "qqplot(...)", "    qqplot($x (array reference of number), $y (array reference of number), $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_622(rosetta_lisp::Call& c) {
+void rosetta_perl_640(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5372,7 +5482,7 @@ void rosetta_perl_622(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "bland_altman(...)", "    bland_altman($first (array reference of number), $second (array reference of number), $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_623(rosetta_lisp::Call& c) {
+void rosetta_perl_641(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5417,7 +5527,7 @@ void rosetta_perl_623(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "autocorrelation(...)", "    autocorrelation($sample (array reference of number), $max_lag (integer), $partial (boolean) = false, $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_624(rosetta_lisp::Call& c) {
+void rosetta_perl_642(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5457,7 +5567,7 @@ void rosetta_perl_624(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "forest(...)", "    forest($positions (array reference of number), $estimate (array reference of number), $lower (array reference of number), $upper (array reference of number), $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_625(rosetta_lisp::Call& c) {
+void rosetta_perl_643(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5496,7 +5606,7 @@ void rosetta_perl_625(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "pareto(...)", "    pareto($counts (array reference of number), $labels (array reference of string) = C++ default, $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_626(rosetta_lisp::Call& c) {
+void rosetta_perl_644(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5528,7 +5638,7 @@ void rosetta_perl_626(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "stacked_area(...)", "    stacked_area($x (array reference of number), $values (array reference of array reference of number), $colors (array reference of Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_627(rosetta_lisp::Call& c) {
+void rosetta_perl_645(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5567,7 +5677,7 @@ void rosetta_perl_627(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "parallel_coordinates(...)", "    parallel_coordinates($rows (array reference of array reference of number), $labels (array reference of string) = C++ default, $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_628(rosetta_lisp::Call& c) {
+void rosetta_perl_646(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5606,7 +5716,7 @@ void rosetta_perl_628(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ternary(...)", "    ternary($values (array reference of array reference of number), $labels (array reference of string) = C++ default, $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_629(rosetta_lisp::Call& c) {
+void rosetta_perl_647(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5642,7 +5752,7 @@ void rosetta_perl_629(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "wireframe(...)", "    wireframe($x (array reference of number), $y (array reference of number), $z (array reference of array reference of number), $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_630(rosetta_lisp::Call& c) {
+void rosetta_perl_648(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5681,7 +5791,7 @@ void rosetta_perl_630(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "treemap(...)", "    treemap($weights (array reference of number), $labels (array reference of string) = C++ default, $colors (array reference of Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_631(rosetta_lisp::Call& c) {
+void rosetta_perl_649(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5717,7 +5827,7 @@ void rosetta_perl_631(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "arc_diagram(...)", "    arc_diagram($positions (array reference of number), $from (array reference of integer), $to (array reference of integer), $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_632(rosetta_lisp::Call& c) {
+void rosetta_perl_650(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5753,7 +5863,7 @@ void rosetta_perl_632(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "choropleth(...)", "    choropleth($x (array reference of array reference of number), $y (array reference of array reference of number), $values (array reference of number), $palette (array reference of Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_633(rosetta_lisp::Call& c) {
+void rosetta_perl_651(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5792,7 +5902,7 @@ void rosetta_perl_633(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "radar(...)", "    radar($values (array reference of number), $labels (array reference of string) = C++ default, $color (Datamunge::Rgb) = C++ default) returning Datamunge::RPlot\n", 1);
 }
-void rosetta_perl_634(rosetta_lisp::Call& c) {
+void rosetta_perl_652(rosetta_lisp::Call& c) {
     const unsigned long long subclass = c.args.empty() || c.args[0].kind != rosetta_lisp::tag_int ? 0 : static_cast<unsigned long long>(c.args[0].integer);
     (void)subclass;
     for (int pass = 0; pass < 2; ++pass) {

@@ -58,7 +58,7 @@ public class FISTA extends NativeObject {
     @SuppressWarnings("this-escape")
     public FISTA() {
         super(RAW);
-        Rosetta.construct(this, FISTA.class, false, 1497);
+        Rosetta.construct(this, FISTA.class, false, 1805);
     }
 
     /**
@@ -79,7 +79,7 @@ public class FISTA extends NativeObject {
     @SuppressWarnings("this-escape")
     public FISTA(FISTAOptions options) {
         super(RAW);
-        Rosetta.construct(this, FISTA.class, false, 1497, options);
+        Rosetta.construct(this, FISTA.class, false, 1805, options);
     }
 
     /**
@@ -107,7 +107,7 @@ public class FISTA extends NativeObject {
      * @see FISTAOptions
      */
     public double optimize(ProximalFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1495, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(1803, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -120,6 +120,6 @@ public class FISTA extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public FISTAOptions options() {
-        return Rosetta.asObject(Rosetta.call(1496, this), FISTAOptions.class);
+        return Rosetta.asObject(Rosetta.call(1804, this), FISTAOptions.class);
     }
 }

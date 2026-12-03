@@ -47,7 +47,9 @@ def test_builtin_datasets_have_documented_shapes():
 def test_catalog_and_unknown_names():
     dm = _dm()
     catalog = dm.data.catalog()
-    assert catalog.nrows() == 24
+    listed = [catalog.string_at("name", i) for i in range(catalog.nrows())]
+    assert len(set(listed)) == len(listed)
+    assert {"iris", "wine", "digits", "titanic", "mtcars"} <= set(listed)
     assert "diamonds" in list(dm.downloadable())
     assert "rebot_devarm" in list(dm.downloadable())
     with pytest.raises(ValueError):

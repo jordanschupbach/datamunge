@@ -36,7 +36,7 @@ public class InteriorPointOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public InteriorPointOptions() {
         super(RAW);
-        Rosetta.construct(this, InteriorPointOptions.class, false, 1580);
+        Rosetta.construct(this, InteriorPointOptions.class, false, 1888);
     }
 
     /**
@@ -45,7 +45,7 @@ public class InteriorPointOptions extends NativeObject {
      * @return the value of the C++ field {@code step_size}
      */
     public double getStepSize() {
-        return Rosetta.asDouble(Rosetta.call(1570, this));
+        return Rosetta.asDouble(Rosetta.call(1878, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class InteriorPointOptions extends NativeObject {
      * @param value the new value
      */
     public void setStepSize(double value) {
-        Rosetta.call(1571, this, value);
+        Rosetta.call(1879, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class InteriorPointOptions extends NativeObject {
      * @return the value of the C++ field {@code initial_barrier}
      */
     public double getInitialBarrier() {
-        return Rosetta.asDouble(Rosetta.call(1572, this));
+        return Rosetta.asDouble(Rosetta.call(1880, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class InteriorPointOptions extends NativeObject {
      * @param value the new value
      */
     public void setInitialBarrier(double value) {
-        Rosetta.call(1573, this, value);
+        Rosetta.call(1881, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class InteriorPointOptions extends NativeObject {
      * @return the value of the C++ field {@code barrier_decay}
      */
     public double getBarrierDecay() {
-        return Rosetta.asDouble(Rosetta.call(1574, this));
+        return Rosetta.asDouble(Rosetta.call(1882, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class InteriorPointOptions extends NativeObject {
      * @param value the new value
      */
     public void setBarrierDecay(double value) {
-        Rosetta.call(1575, this, value);
+        Rosetta.call(1883, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class InteriorPointOptions extends NativeObject {
      * @return the value of the C++ field {@code max_outer_iterations}
      */
     public long getMaxOuterIterations() {
-        return Rosetta.asLong(Rosetta.call(1576, this));
+        return Rosetta.asLong(Rosetta.call(1884, this));
     }
 
     /**
@@ -108,7 +108,7 @@ public class InteriorPointOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxOuterIterations(long value) {
-        Rosetta.call(1577, this, value);
+        Rosetta.call(1885, this, value);
     }
 
     /**
@@ -117,7 +117,7 @@ public class InteriorPointOptions extends NativeObject {
      * @return the value of the C++ field {@code inner_iterations}
      */
     public long getInnerIterations() {
-        return Rosetta.asLong(Rosetta.call(1578, this));
+        return Rosetta.asLong(Rosetta.call(1886, this));
     }
 
     /**
@@ -126,6 +126,6 @@ public class InteriorPointOptions extends NativeObject {
      * @param value the new value
      */
     public void setInnerIterations(long value) {
-        Rosetta.call(1579, this, value);
+        Rosetta.call(1887, this, value);
     }
 }

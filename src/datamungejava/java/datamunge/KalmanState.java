@@ -5,11 +5,19 @@ import java.util.*;
 import java.util.function.*;
 
 /**
- * One state estimate + its covariance -- the common return shape for every "give me
- * the state at every timestep" result in this module (filtered sequences, smoothed
- * sequences, ensemble-filter output, ...).
+ * Owned state mean and covariance, shared by the native filter-family outputs.
+ * Units follow the model; covariance is state-unit products. No input references.
+ * Public edits are unchecked and do not mutate the producing filter.
+ *
+ * <p><b>Example</b>
+ *
+ * <pre>{@code
+ * const dm::filter::KalmanState s{{1},{{2}}};std::print("{} {}\n",s.x[0],s.P[0][0]); // 1 2
+ * }</pre>
  *
  * <p>C++: {@code datamunge::filter::KalmanState}
+ *
+ * @see KalmanFilter
  */
 public class KalmanState extends NativeObject {
     /**
@@ -27,42 +35,42 @@ public class KalmanState extends NativeObject {
     @SuppressWarnings("this-escape")
     public KalmanState() {
         super(RAW);
-        Rosetta.construct(this, KalmanState.class, false, 792);
+        Rosetta.construct(this, KalmanState.class, false, 1062);
     }
 
     /**
-     * C++ field {@code datamunge::filter::KalmanState::x}.
+     * Owned state mean, length n.
      *
      * @return the value of the C++ field {@code x}
      */
     public double[] getX() {
-        return Rosetta.asDoubles(Rosetta.call(788, this));
+        return Rosetta.asDoubles(Rosetta.call(1058, this));
     }
 
     /**
-     * Sets: C++ field {@code datamunge::filter::KalmanState::x}.
+     * Sets: Owned state mean, length n.
      *
      * @param value the new value
      */
     public void setX(double[] value) {
-        Rosetta.call(789, this, value);
+        Rosetta.call(1059, this, value);
     }
 
     /**
-     * C++ field {@code datamunge::filter::KalmanState::P}.
+     * Owned n-by-n covariance, no exact PSD certificate under rounding.
      *
      * @return the value of the C++ field {@code P}
      */
     public List<double[]> getP() {
-        return Rosetta.asList(Rosetta.call(790, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
+        return Rosetta.asList(Rosetta.call(1060, this), rosettaV0 -> Rosetta.asDoubles(rosettaV0));
     }
 
     /**
-     * Sets: C++ field {@code datamunge::filter::KalmanState::P}.
+     * Sets: Owned n-by-n covariance, no exact PSD certificate under rounding.
      *
      * @param value the new value
      */
     public void setP(List<double[]> value) {
-        Rosetta.call(791, this, value);
+        Rosetta.call(1061, this, value);
     }
 }

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <datamunge/algebra/monomial_order.h>
+
 #include <cstddef>
 #include <vector>
 
@@ -16,36 +18,14 @@ enum class MonomialOrder { Lex, Grlex, Grevlex };
 namespace detail {
 
 [[nodiscard]] inline int total_degree(const std::vector<int>& exponents) {
-    int sum = 0;
-    for (int e : exponents) sum += e;
-    return sum;
+    return datamunge_algebra_total_degree(exponents.data(), exponents.size());
 }
 
 /// @brief Returns -1, 0, or 1 as monomial `a` is smaller, equal to, or larger than `b` under
 ///        `order`. `a` and `b` must have the same length.
 [[nodiscard]] inline int compare_monomials(const std::vector<int>& a, const std::vector<int>& b, MonomialOrder order) {
-    if (order == MonomialOrder::Lex) {
-        for (std::size_t i = 0; i < a.size(); ++i)
-            if (a[i] != b[i]) return a[i] < b[i] ? -1 : 1;
-        return 0;
-    }
-
-    const int da = total_degree(a);
-    const int db = total_degree(b);
-    if (da != db) return da < db ? -1 : 1;
-
-    if (order == MonomialOrder::Grlex) {
-        for (std::size_t i = 0; i < a.size(); ++i)
-            if (a[i] != b[i]) return a[i] < b[i] ? -1 : 1;
-        return 0;
-    }
-
-    // Grevlex: compare from the last variable backward; a LARGER trailing exponent means a
-    // SMALLER monomial under this tie-break.
-    for (std::size_t i = a.size(); i-- > 0;) {
-        if (a[i] != b[i]) return a[i] > b[i] ? -1 : 1;
-    }
-    return 0;
+    return datamunge_algebra_compare_monomials(a.data(), b.data(), a.size(),
+                                               static_cast<datamunge_algebra_MonomialOrder>(order));
 }
 
 } // namespace detail

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/cv/detail/gaussian_double.h>
 #include <datamunge/image/color.hpp>
 #include <datamunge/image/image.hpp>
 
@@ -16,13 +18,8 @@ namespace datamunge::cv::detail {
 ///        that range or go negative).
 [[nodiscard]] inline std::vector<double> to_double_luma(const image::Image& img) {
     std::vector<double> out(static_cast<std::size_t>(img.width()) * static_cast<std::size_t>(img.height()));
-    std::size_t i = 0;
-    for (int y = 0; y < img.height(); ++y) {
-        for (int x = 0; x < img.width(); ++x) {
-            const image::Pixel p = img.get_pixel(x, y);
-            out[i++] = image::rgb_to_gray(p.r, p.g, p.b);
-        }
-    }
+    base::check(datamunge_cv_to_double_luma(img.data().data(), img.width(), img.height(),
+                                            static_cast<int>(img.mode()), out.data()));
     return out;
 }
 
@@ -32,40 +29,8 @@ namespace datamunge::cv::detail {
 ///        specifically because callers here (structure-tensor smoothing, DoG scale space) need
 ///        values that routinely fall outside [0, 255] or go negative.
 [[nodiscard]] inline std::vector<double> smooth_doubles(const std::vector<double>& data, int width, int height, double sigma) {
-    const int radius = std::max(1, static_cast<int>(std::ceil(3.0 * sigma)));
-    const int size = 2 * radius + 1;
-    std::vector<double> kernel(static_cast<std::size_t>(size));
-    double sum = 0.0;
-    for (int i = -radius; i <= radius; ++i) {
-        const double v = std::exp(-(i * i) / (2.0 * sigma * sigma));
-        kernel[static_cast<std::size_t>(i + radius)] = v;
-        sum += v;
-    }
-    for (double& v : kernel) v /= sum;
-
-    std::vector<double> tmp(data.size());
-    for (int y = 0; y < height; ++y) {
-        for (int x = 0; x < width; ++x) {
-            double acc = 0.0;
-            for (int k = -radius; k <= radius; ++k) {
-                const int sx = std::clamp(x + k, 0, width - 1);
-                acc += kernel[static_cast<std::size_t>(k + radius)] * data[static_cast<std::size_t>(y) * width + static_cast<std::size_t>(sx)];
-            }
-            tmp[static_cast<std::size_t>(y) * width + static_cast<std::size_t>(x)] = acc;
-        }
-    }
-
     std::vector<double> out(data.size());
-    for (int y = 0; y < height; ++y) {
-        for (int x = 0; x < width; ++x) {
-            double acc = 0.0;
-            for (int k = -radius; k <= radius; ++k) {
-                const int sy = std::clamp(y + k, 0, height - 1);
-                acc += kernel[static_cast<std::size_t>(k + radius)] * tmp[static_cast<std::size_t>(sy) * width + static_cast<std::size_t>(x)];
-            }
-            out[static_cast<std::size_t>(y) * width + static_cast<std::size_t>(x)] = acc;
-        }
-    }
+    base::check(datamunge_cv_smooth_doubles(data.data(), data.size(), width, height, sigma, out.data()));
     return out;
 }
 

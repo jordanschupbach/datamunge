@@ -33,31 +33,31 @@ classdef GradientDescentOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1536, false, varargin{:});
+      __datamunge__(-2, obj, 1844, false, varargin{:});
     end
     function v = get.step_size (obj)
-      v = __datamunge__(1528, obj);
+      v = __datamunge__(1836, obj);
     end
     function set.step_size (obj, v)
-      __datamunge__(1529, obj, v);
+      __datamunge__(1837, obj, v);
     end
     function v = get.momentum (obj)
-      v = __datamunge__(1530, obj);
+      v = __datamunge__(1838, obj);
     end
     function set.momentum (obj, v)
-      __datamunge__(1531, obj, v);
+      __datamunge__(1839, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1532, obj);
+      v = __datamunge__(1840, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1533, obj, v);
+      __datamunge__(1841, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1534, obj);
+      v = __datamunge__(1842, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1535, obj, v);
+      __datamunge__(1843, obj, v);
     end
   end
 end

@@ -33,11 +33,8 @@ let
     buildInputs = [
       pkgs.clang
       pkgs.arrow-cpp
-      pkgs.libarchive
-      pkgs.openssl
       pkgs.nlohmann_json
       pkgs.hdf5-cpp
-      pkgs.xorg.libX11.dev
     ]
     # No BLAS/LAPACK: datamunge::nn ships its own GEMM/GEMV/level-1 kernels
     # (src/datamunge/nn/blas_kernels.hpp, AVX-512/AVX2/baseline chosen at run
@@ -52,6 +49,12 @@ let
       "-DCMAKE_INSTALL_LIBDIR=lib"
       "-DDATAMUNGE_ENABLE_CUDA=${if enableCuda then "ON" else "OFF"}"
       "-DDATAMUNGE_ENABLE_CUBLAS=${if enableCublas then "ON" else "OFF"}"
+      # Both default OFF in CMake (a bare host needs neither); the Nix package keeps them.
+      "-DDATAMUNGE_ENABLE_DATA_ASSETS=ON"
+      "-DDATAMUNGE_ENABLE_HDF5=ON"
+      "-DDATAMUNGE_ENABLE_ARROW=ON"
+      # Plot::show dlopens libX11; NixOS has no global library path, so name the store copy.
+      "-DDATAMUNGE_X11_LIBRARY=${pkgs.xorg.libX11}/lib/libX11.so.6"
     ]
     ++ pkgs.lib.optional enableCublas "-DCUDAToolkit_ROOT=${cudaToolkit}";
 

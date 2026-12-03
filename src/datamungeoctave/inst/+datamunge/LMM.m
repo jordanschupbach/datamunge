@@ -64,7 +64,7 @@ classdef LMM < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2240, false, varargin{:});
+      __datamunge__(-2, obj, 2647, false, varargin{:});
     end
     function r = formula_text (obj)
       % formula_text  C++ datamunge::LMM::formula_text.
@@ -75,7 +75,7 @@ classdef LMM < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::LMM::formula_text() const
-      r = __datamunge__(2212, obj);
+      r = __datamunge__(2619, obj);
     end
     function r = group_variable (obj)
       % group_variable  C++ datamunge::LMM::group_variable.
@@ -86,7 +86,7 @@ classdef LMM < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::LMM::group_variable() const
-      r = __datamunge__(2213, obj);
+      r = __datamunge__(2620, obj);
     end
     function r = has_random_intercept (obj)
       % has_random_intercept  C++ datamunge::LMM::has_random_intercept.
@@ -97,7 +97,7 @@ classdef LMM < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::LMM::has_random_intercept() const
-      r = __datamunge__(2214, obj);
+      r = __datamunge__(2621, obj);
     end
     function r = random_effect_names (obj)
       % random_effect_names  C++ datamunge::LMM::random_effect_names.
@@ -108,7 +108,7 @@ classdef LMM < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::LMM::random_effect_names() const
-      r = __datamunge__(2215, obj);
+      r = __datamunge__(2622, obj);
     end
     function r = is_reml (obj)
       % is_reml  C++ datamunge::LMM::is_reml.
@@ -119,7 +119,7 @@ classdef LMM < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::LMM::is_reml() const
-      r = __datamunge__(2216, obj);
+      r = __datamunge__(2623, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::LMM::observations.
@@ -130,7 +130,7 @@ classdef LMM < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::LMM::observations() const
-      r = __datamunge__(2217, obj);
+      r = __datamunge__(2624, obj);
     end
     function r = num_groups (obj)
       % num_groups  C++ datamunge::LMM::num_groups.
@@ -141,7 +141,7 @@ classdef LMM < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::LMM::num_groups() const
-      r = __datamunge__(2218, obj);
+      r = __datamunge__(2625, obj);
     end
     function r = rank (obj)
       % rank  C++ datamunge::LMM::rank.
@@ -152,7 +152,7 @@ classdef LMM < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::LMM::rank() const
-      r = __datamunge__(2219, obj);
+      r = __datamunge__(2626, obj);
     end
     function r = coefficients (obj)
       % coefficients  C++ datamunge::LMM::coefficients.
@@ -163,7 +163,7 @@ classdef LMM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LMM::coefficients() const
-      r = __datamunge__(2220, obj);
+      r = __datamunge__(2627, obj);
     end
     function r = coefficient_names (obj)
       % coefficient_names  C++ datamunge::LMM::coefficient_names.
@@ -174,7 +174,7 @@ classdef LMM < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::LMM::coefficient_names() const
-      r = __datamunge__(2221, obj);
+      r = __datamunge__(2628, obj);
     end
     function r = standard_errors (obj)
       % standard_errors  C++ datamunge::LMM::standard_errors.
@@ -185,7 +185,7 @@ classdef LMM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LMM::standard_errors() const
-      r = __datamunge__(2222, obj);
+      r = __datamunge__(2629, obj);
     end
     function r = z_values (obj)
       % z_values  C++ datamunge::LMM::z_values.
@@ -196,7 +196,7 @@ classdef LMM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LMM::z_values() const
-      r = __datamunge__(2223, obj);
+      r = __datamunge__(2630, obj);
     end
     function r = p_values (obj)
       % p_values  C++ datamunge::LMM::p_values.
@@ -207,7 +207,7 @@ classdef LMM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LMM::p_values() const
-      r = __datamunge__(2224, obj);
+      r = __datamunge__(2631, obj);
     end
     function r = fitted_values (obj)
       % fitted_values  C++ datamunge::LMM::fitted_values.
@@ -218,7 +218,7 @@ classdef LMM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LMM::fitted_values() const
-      r = __datamunge__(2225, obj);
+      r = __datamunge__(2632, obj);
     end
     function r = residuals (obj)
       % residuals  C++ datamunge::LMM::residuals.
@@ -229,7 +229,7 @@ classdef LMM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LMM::residuals() const
-      r = __datamunge__(2226, obj);
+      r = __datamunge__(2633, obj);
     end
     function r = residual_variance (obj)
       % residual_variance  C++ datamunge::LMM::residual_variance.
@@ -240,7 +240,7 @@ classdef LMM < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::LMM::residual_variance() const
-      r = __datamunge__(2227, obj);
+      r = __datamunge__(2634, obj);
     end
     function r = residual_std_dev (obj)
       % residual_std_dev  C++ datamunge::LMM::residual_std_dev.
@@ -251,7 +251,7 @@ classdef LMM < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::LMM::residual_std_dev() const
-      r = __datamunge__(2228, obj);
+      r = __datamunge__(2635, obj);
     end
     function r = random_effect_std_devs (obj)
       % random_effect_std_devs  C++ datamunge::LMM::random_effect_std_devs.
@@ -262,7 +262,7 @@ classdef LMM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LMM::random_effect_std_devs() const
-      r = __datamunge__(2229, obj);
+      r = __datamunge__(2636, obj);
     end
     function r = random_effect_correlation (obj, i, j)
       % random_effect_correlation  C++ datamunge::LMM::random_effect_correlation.
@@ -277,7 +277,7 @@ classdef LMM < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::LMM::random_effect_correlation(std::size_t i, std::size_t j) const
-      r = __datamunge__(2230, obj, i, j);
+      r = __datamunge__(2637, obj, i, j);
     end
     function r = group_labels (obj)
       % group_labels  C++ datamunge::LMM::group_labels.
@@ -288,7 +288,7 @@ classdef LMM < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::LMM::group_labels() const
-      r = __datamunge__(2231, obj);
+      r = __datamunge__(2638, obj);
     end
     function r = random_effects_for_group (obj, group_index)
       % random_effects_for_group  The BLUP random-effect vector for the group at `group_index` (see group_labels()), in the same order as random_effect_names().
@@ -302,7 +302,7 @@ classdef LMM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LMM::random_effects_for_group(std::size_t group_index) const
-      r = __datamunge__(2232, obj, group_index);
+      r = __datamunge__(2639, obj, group_index);
     end
     function r = log_likelihood (obj)
       % log_likelihood  C++ datamunge::LMM::log_likelihood.
@@ -313,7 +313,7 @@ classdef LMM < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::LMM::log_likelihood() const
-      r = __datamunge__(2233, obj);
+      r = __datamunge__(2640, obj);
     end
     function r = deviance (obj)
       % deviance  C++ datamunge::LMM::deviance.
@@ -324,7 +324,7 @@ classdef LMM < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::LMM::deviance() const
-      r = __datamunge__(2234, obj);
+      r = __datamunge__(2641, obj);
     end
     function r = aic (obj)
       % aic  C++ datamunge::LMM::aic.
@@ -335,7 +335,7 @@ classdef LMM < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::LMM::aic() const
-      r = __datamunge__(2235, obj);
+      r = __datamunge__(2642, obj);
     end
     function r = bic (obj)
       % bic  C++ datamunge::LMM::bic.
@@ -346,7 +346,7 @@ classdef LMM < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::LMM::bic() const
-      r = __datamunge__(2236, obj);
+      r = __datamunge__(2643, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::LMM::summary.
@@ -357,7 +357,7 @@ classdef LMM < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::LMM::summary() const
-      r = __datamunge__(2237, obj);
+      r = __datamunge__(2644, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::LMM::print_summary.
@@ -365,7 +365,7 @@ classdef LMM < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::LMM::print_summary() const
-      __datamunge__(2238, obj);
+      __datamunge__(2645, obj);
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::LMM::predict.
@@ -379,7 +379,7 @@ classdef LMM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LMM::predict(const DataFrame & newdata) const
-      r = __datamunge__(2239, obj, newdata);
+      r = __datamunge__(2646, obj, newdata);
     end
   end
 end

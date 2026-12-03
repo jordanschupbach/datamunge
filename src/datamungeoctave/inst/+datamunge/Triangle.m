@@ -30,25 +30,25 @@ classdef Triangle < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 683, false, varargin{:});
+      __datamunge__(-2, obj, 953, false, varargin{:});
     end
     function v = get.a (obj)
-      v = __datamunge__(677, obj);
+      v = __datamunge__(947, obj);
     end
     function set.a (obj, v)
-      __datamunge__(678, obj, v);
+      __datamunge__(948, obj, v);
     end
     function v = get.b (obj)
-      v = __datamunge__(679, obj);
+      v = __datamunge__(949, obj);
     end
     function set.b (obj, v)
-      __datamunge__(680, obj, v);
+      __datamunge__(950, obj, v);
     end
     function v = get.c (obj)
-      v = __datamunge__(681, obj);
+      v = __datamunge__(951, obj);
     end
     function set.c (obj, v)
-      __datamunge__(682, obj, v);
+      __datamunge__(952, obj, v);
     end
   end
 end

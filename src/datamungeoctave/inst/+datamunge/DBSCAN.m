@@ -39,7 +39,7 @@ classdef DBSCAN < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2632, false, varargin{:});
+      __datamunge__(-2, obj, 3058, false, varargin{:});
     end
     function r = feature_names (obj)
       % feature_names  C++ datamunge::DBSCAN::feature_names.
@@ -50,7 +50,7 @@ classdef DBSCAN < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::DBSCAN::feature_names() const
-      r = __datamunge__(2625, obj);
+      r = __datamunge__(3051, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::DBSCAN::observations.
@@ -61,7 +61,7 @@ classdef DBSCAN < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::DBSCAN::observations() const
-      r = __datamunge__(2626, obj);
+      r = __datamunge__(3052, obj);
     end
     function r = n_clusters (obj)
       % n_clusters  C++ datamunge::DBSCAN::n_clusters.
@@ -72,7 +72,7 @@ classdef DBSCAN < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::DBSCAN::n_clusters() const
-      r = __datamunge__(2627, obj);
+      r = __datamunge__(3053, obj);
     end
     function r = n_noise (obj)
       % n_noise  C++ datamunge::DBSCAN::n_noise.
@@ -83,7 +83,7 @@ classdef DBSCAN < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::DBSCAN::n_noise() const
-      r = __datamunge__(2628, obj);
+      r = __datamunge__(3054, obj);
     end
     function r = labels (obj)
       % labels  Cluster index (0-based) assigned to each fitted row, or -1 for noise.
@@ -94,7 +94,7 @@ classdef DBSCAN < datamunge.NativeObject
       %     r  integer vector
       %
       %   C++: std::vector<int> datamunge::DBSCAN::labels() const
-      r = __datamunge__(2629, obj);
+      r = __datamunge__(3055, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::DBSCAN::summary.
@@ -105,7 +105,7 @@ classdef DBSCAN < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::DBSCAN::summary() const
-      r = __datamunge__(2630, obj);
+      r = __datamunge__(3056, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::DBSCAN::print_summary.
@@ -113,7 +113,7 @@ classdef DBSCAN < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::DBSCAN::print_summary() const
-      __datamunge__(2631, obj);
+      __datamunge__(3057, obj);
     end
   end
 end

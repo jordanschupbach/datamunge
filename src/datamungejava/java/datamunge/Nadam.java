@@ -58,7 +58,7 @@ public class Nadam extends NativeObject {
     @SuppressWarnings("this-escape")
     public Nadam() {
         super(RAW);
-        Rosetta.construct(this, Nadam.class, false, 1655);
+        Rosetta.construct(this, Nadam.class, false, 2010);
     }
 
     /**
@@ -79,7 +79,7 @@ public class Nadam extends NativeObject {
     @SuppressWarnings("this-escape")
     public Nadam(NadamOptions options) {
         super(RAW);
-        Rosetta.construct(this, Nadam.class, false, 1655, options);
+        Rosetta.construct(this, Nadam.class, false, 2010, options);
     }
 
     /**
@@ -107,7 +107,7 @@ public class Nadam extends NativeObject {
      * @see NadamOptions
      */
     public double optimize(DifferentiableFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1653, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(2008, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -120,6 +120,6 @@ public class Nadam extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public NadamOptions options() {
-        return Rosetta.asObject(Rosetta.call(1654, this), NadamOptions.class);
+        return Rosetta.asObject(Rosetta.call(2009, this), NadamOptions.class);
     }
 }

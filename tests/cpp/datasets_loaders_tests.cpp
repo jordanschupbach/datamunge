@@ -360,10 +360,18 @@ TEST(DatasetsCsv, ReaderTypesFromLeadingRowsAndReportsLaterMismatches) {
 // ---------------------------------------------------------------------------- downloads
 
 TEST(DatasetsDownload, DownloadsVerifiesAndKeepsExistingFiles) {
-  if (std::system("curl --version > /dev/null 2>&1") != 0) GTEST_SKIP() << "curl is not installed";
+  // file:// URLs are copied in-process: no curl (or anything else) on PATH is needed.
+  EnvGuard no_programs("PATH", "");
   TempDir dir;
   write_text(dir.path / "source.txt", "hello datasets\n");
   const std::string url = "file://" + (dir.path / "source.txt").string();
+  write_text(dir.path / "with space.txt", "spaced\n");
+  ds::download_file("file://localhost" + (dir.path / "with%20space.txt").string(), (dir.path / "sp.txt").string(),
+                    datamunge::algorithms::md5_hex("spaced\n"));
+  EXPECT_EQ(read_text(dir.path / "sp.txt"), "spaced\n");
+  EXPECT_THROW(ds::download_file("file://" + (dir.path / "absent").string(), (dir.path / "a.txt").string()),
+               std::runtime_error);
+  EXPECT_THROW(ds::download_file("file://otherhost/x", (dir.path / "h.txt").string()), std::runtime_error);
   const std::string md5 = datamunge::algorithms::md5_hex("hello datasets\n");
 
   const auto target = dir.path / "sub" / "copy.txt";

@@ -2,6 +2,8 @@
 /// @file diagnostic_panels.hpp
 /// @brief Lays out a model family's standard figures as one panel, the shape behind every
 ///        `plot_diagnostics()` method.
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/plot/diagnostic_panels.h>
 #include <datamunge/plot/plot.hpp>
 
 #include <functional>
@@ -26,12 +28,12 @@ namespace datamunge::graphics {
 /// @endcode
 /// @see optional_panel()
 inline RLayout diagnostic_panels(const std::vector<RPlot>& panels, const std::string& title = "") {
-  if (panels.empty()) throw std::invalid_argument("diagnostic_panels: no panels");
-  const std::size_t n = panels.size(), cols = n == 4 ? 2 : std::min<std::size_t>(n, 3), rows = (n + cols - 1) / cols;
+  std::size_t rows = 0, cols = 0, width = 0, height = 0;
+  base::check(datamunge_plot_diagnostic_grid(panels.size(), !title.empty(), &rows, &cols, &width, &height));
   auto l = RLayout::create(rows, cols);
   for (const auto& p : panels) l.add(p);
   if (!title.empty()) l.title(title);
-  l.size(static_cast<int>(520 * cols), static_cast<int>(430 * rows + (title.empty() ? 0 : 40))).fit_panels();
+  l.size(width, height).fit_panels();
   return l;
 }
 

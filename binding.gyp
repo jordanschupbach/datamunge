@@ -1,32 +1,47 @@
-
+# The Node-API addon. Static: setup.js computes the machine-specific values at configure time
+# (system core through pkg-config with DATAMUNGE_USE_SYSTEM_LIB=1, else the bundled core sources).
 {
   'targets': [
     {
+      # The C core (static_library, or 'none' when linking the system library).
+      'target_name': 'datamunge_c',
+      'type': '<!(node setup.js c_target_type)',
+      'sources': [ '<!@(node setup.js c_sources)' ],
+      'include_dirs': [ 'include' ],
+      'defines': [ 'DATAMUNGE_C_BUILDING=1' ],
+      'cflags': [ '<!@(node setup.js cflags)' ],
+      'cflags_c': [ '-std=c17' ],
+      # Linked into the shared addon.
+      'conditions': [ [ 'OS!="win"', { 'cflags': [ '-fPIC' ] } ] ],
+      'xcode_settings': { 'GCC_C_LANGUAGE_STANDARD': 'c17', 'MACOSX_DEPLOYMENT_TARGET': '10.15' },
+      'msvs_settings': {
+        'VCCLCompilerTool': { 'AdditionalOptions': [ '/std:c17', '/experimental:c11atomics' ] },
+      },
+    },
+    {
       'target_name': 'datamungejs',
-      'sources': [ 'src/datamunge_js_wrap.cpp', 'src/datamunge_js_wrap_1.cpp', 'src/datamunge_js_wrap_10.cpp', 'src/datamunge_js_wrap_11.cpp', 'src/datamunge_js_wrap_12.cpp', 'src/datamunge_js_wrap_13.cpp', 'src/datamunge_js_wrap_14.cpp', 'src/datamunge_js_wrap_15.cpp', 'src/datamunge_js_wrap_2.cpp', 'src/datamunge_js_wrap_3.cpp', 'src/datamunge_js_wrap_4.cpp', 'src/datamunge_js_wrap_5.cpp', 'src/datamunge_js_wrap_6.cpp', 'src/datamunge_js_wrap_7.cpp', 'src/datamunge_js_wrap_8.cpp', 'src/datamunge_js_wrap_9.cpp' ],
-      'include_dirs': [
-        "/nix/store/0id48yjppygp83azmh5l509f35q39x2s-datamunge-0.0.1/include/datamunge-0.0.1",
-        '/nix/store/yl9p47yg3qzw1xf9b3pnfav0mgy1qik9-libxml2-2.15.1-dev/include/libxml2'
-      ],
-      'cflags': ['-std=c++23'],
-      'cflags!': [ '-fno-exceptions', '-fno-rtti'], # ,
-      'cflags_cc': ['-std=c++23'],
-      'cflags_cc!': [ '-fno-exceptions', '-fno-rtti'], # '-fno-rtti'
-      # 'GCC_ENABLE_CPP_RTTI': 'NO',              # -fno-rtti   ???
+      'dependencies': [ 'datamunge_c' ],
+      'sources': [ '<!@(node setup.js sources)' ],
+      'include_dirs': [ '<!@(node setup.js include_dirs)' ],
+      'libraries': [ '<!@(node setup.js libraries)' ],
+      'library_dirs': [ '<!@(node setup.js library_dirs)' ],
+      'ldflags': [ '<!@(node setup.js ldflags)' ],
+      'cflags': [ '<!@(node setup.js cflags)' ],
+      'cflags_cc': [ '-std=c++23', '<!@(node setup.js cflags)' ],
+      'cflags!': [ '-fno-exceptions', '-fno-rtti' ],
+      'cflags_cc!': [ '-fno-exceptions', '-fno-rtti', '-std=gnu++17', '-std=gnu++20' ],
       'xcode_settings': {
         'GCC_ENABLE_CPP_EXCEPTIONS': 'YES',
-        'CLANG_CXX_LIBRARY': 'libc++',
-        # std::filesystem (used in plot.cpp) is only available on macOS 10.15+.
-        'MACOSX_DEPLOYMENT_TARGET': '10.15',
         'GCC_ENABLE_CPP_RTTI': 'YES',
-        'OTHER_LDFLAGS': [ '-Wl,-rpath,/nix/store/0id48yjppygp83azmh5l509f35q39x2s-datamunge-0.0.1/lib/datamunge-0.0.1' ]
+        'CLANG_CXX_LIBRARY': 'libc++',
+        'CLANG_CXX_LANGUAGE_STANDARD': 'c++23',
+        # std::filesystem needs macOS 10.15+.
+        'MACOSX_DEPLOYMENT_TARGET': '10.15',
+        'OTHER_LDFLAGS': [ '<!@(node setup.js ldflags)' ],
       },
-      'ldflags': [ '-Wl,-rpath,/nix/store/0id48yjppygp83azmh5l509f35q39x2s-datamunge-0.0.1/lib/datamunge-0.0.1' ],
-      'libraries' : [ '-ldatamunge', '-lxml2' ], #   '-lblas', '-llapack', '-llapacke', '-lcblas'
-      'library_dirs' : [ '/nix/store/0id48yjppygp83azmh5l509f35q39x2s-datamunge-0.0.1/lib/datamunge-0.0.1', '/usr/lib' ],
       'msvs_settings': {
-        'VCCLCompilerTool': { 'ExceptionHandling': 1 },
-      }
-    }
-  ]
+        'VCCLCompilerTool': { 'ExceptionHandling': 1, 'AdditionalOptions': [ '/std:c++latest' ] },
+      },
+    },
+  ],
 }

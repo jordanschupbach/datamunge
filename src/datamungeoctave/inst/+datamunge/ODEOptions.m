@@ -1,24 +1,29 @@
 classdef ODEOptions < datamunge.NativeObject
-  % ODEOptions  C++ class datamunge::ode::ODEOptions.
+  % ODEOptions  Original-order numerical controls for all native forward methods.
   %
   %   obj = datamunge.ODEOptions ()
   %
+  %   Example:
+  %     dm::ode::ODEOptions o;std::print("{}\n",o.step_size); // 0.01
+  %
   %   Properties:
-  %     method  datamunge.StepMethod value
-  %     multistep_order  integer: Order (2-4) for AdamsBashforth/AdamsMoulton; ignored by every other method.
-  %     step_size  double: Fixed step size for every method except RK45, where it is only the *initial* step (subsequent steps are chosen adaptively).
-  %     abs_tol  double: RK45-only: local error tolerances driving adaptive step-size control.
+  %     method  datamunge.StepMethod value: Original selected known method.
+  %     multistep_order  integer: Adams order clamped to2..4, ignored by one-step methods.
+  %     step_size  double: Finite positive fixed step or initial RK45 trial step.
+  %     abs_tol  double
   %     rel_tol  double
-  %     max_step  double: RK45-only: hard cap on step size; 0 means unbounded (capped only by t_end - t_start).
+  %     max_step  double
   %
   %   C++: class datamunge::ode::ODEOptions
+  %
+  %   See also: datamunge.ODESolver
   properties (Dependent)
-    method  % datamunge.StepMethod value (C++ method)
-    multistep_order  % Order (2-4) for AdamsBashforth/AdamsMoulton; ignored by every other method.
-    step_size  % Fixed step size for every method except RK45, where it is only the *initial* step (subsequent steps are chosen adaptively).
-    abs_tol  % RK45-only: local error tolerances driving adaptive step-size control.
+    method  % Original selected known method.
+    multistep_order  % Adams order clamped to2..4, ignored by one-step methods.
+    step_size  % Finite positive fixed step or initial RK45 trial step.
+    abs_tol  % double (C++ abs_tol)
     rel_tol  % double (C++ rel_tol)
-    max_step  % RK45-only: hard cap on step size; 0 means unbounded (capped only by t_end - t_start).
+    max_step  % double (C++ max_step)
   end
   methods
     function obj = ODEOptions (varargin)
@@ -31,43 +36,43 @@ classdef ODEOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1186, false, varargin{:});
+      __datamunge__(-2, obj, 1432, false, varargin{:});
     end
     function v = get.method (obj)
-      v = __datamunge__(1174, obj);
+      v = __datamunge__(1420, obj);
     end
     function set.method (obj, v)
-      __datamunge__(1175, obj, v);
+      __datamunge__(1421, obj, v);
     end
     function v = get.multistep_order (obj)
-      v = __datamunge__(1176, obj);
+      v = __datamunge__(1422, obj);
     end
     function set.multistep_order (obj, v)
-      __datamunge__(1177, obj, v);
+      __datamunge__(1423, obj, v);
     end
     function v = get.step_size (obj)
-      v = __datamunge__(1178, obj);
+      v = __datamunge__(1424, obj);
     end
     function set.step_size (obj, v)
-      __datamunge__(1179, obj, v);
+      __datamunge__(1425, obj, v);
     end
     function v = get.abs_tol (obj)
-      v = __datamunge__(1180, obj);
+      v = __datamunge__(1426, obj);
     end
     function set.abs_tol (obj, v)
-      __datamunge__(1181, obj, v);
+      __datamunge__(1427, obj, v);
     end
     function v = get.rel_tol (obj)
-      v = __datamunge__(1182, obj);
+      v = __datamunge__(1428, obj);
     end
     function set.rel_tol (obj, v)
-      __datamunge__(1183, obj, v);
+      __datamunge__(1429, obj, v);
     end
     function v = get.max_step (obj)
-      v = __datamunge__(1184, obj);
+      v = __datamunge__(1430, obj);
     end
     function set.max_step (obj, v)
-      __datamunge__(1185, obj, v);
+      __datamunge__(1431, obj, v);
     end
   end
 end

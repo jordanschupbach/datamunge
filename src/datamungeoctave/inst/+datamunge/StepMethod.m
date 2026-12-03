@@ -1,5 +1,8 @@
 classdef StepMethod
-  % StepMethod  C++ enumeration datamunge::ode::StepMethod.
+  % StepMethod  Original native explicit/adaptive/PECE method selectors.
+  %
+  %   Example:
+  %     dm::ode::ODEOptions o;std::print("{}\n",o.method==dm::ode::StepMethod::RK4); // true
   %
   %   Constants (numbers; functions also accept the names as char rows):
   %     datamunge.StepMethod.Euler = 0

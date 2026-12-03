@@ -30,7 +30,7 @@ public class SVM extends NativeObject {
     @SuppressWarnings("this-escape")
     public SVM(DataFrame data, String formula) {
         super(RAW);
-        Rosetta.construct(this, SVM.class, false, 2315, data, formula);
+        Rosetta.construct(this, SVM.class, false, 2722, data, formula);
     }
 
     /**
@@ -47,7 +47,7 @@ public class SVM extends NativeObject {
     @SuppressWarnings("this-escape")
     public SVM(DataFrame data, String formula, String kernel) {
         super(RAW);
-        Rosetta.construct(this, SVM.class, false, 2315, data, formula, kernel);
+        Rosetta.construct(this, SVM.class, false, 2722, data, formula, kernel);
     }
 
     /**
@@ -65,7 +65,7 @@ public class SVM extends NativeObject {
     @SuppressWarnings("this-escape")
     public SVM(DataFrame data, String formula, String kernel, double cost) {
         super(RAW);
-        Rosetta.construct(this, SVM.class, false, 2315, data, formula, kernel, cost);
+        Rosetta.construct(this, SVM.class, false, 2722, data, formula, kernel, cost);
     }
 
     /**
@@ -84,7 +84,7 @@ public class SVM extends NativeObject {
     @SuppressWarnings("this-escape")
     public SVM(DataFrame data, String formula, String kernel, double cost, double gamma) {
         super(RAW);
-        Rosetta.construct(this, SVM.class, false, 2315, data, formula, kernel, cost, gamma);
+        Rosetta.construct(this, SVM.class, false, 2722, data, formula, kernel, cost, gamma);
     }
 
     /**
@@ -104,7 +104,7 @@ public class SVM extends NativeObject {
     @SuppressWarnings("this-escape")
     public SVM(DataFrame data, String formula, String kernel, double cost, double gamma, double coef0) {
         super(RAW);
-        Rosetta.construct(this, SVM.class, false, 2315, data, formula, kernel, cost, gamma, coef0);
+        Rosetta.construct(this, SVM.class, false, 2722, data, formula, kernel, cost, gamma, coef0);
     }
 
     /**
@@ -125,7 +125,7 @@ public class SVM extends NativeObject {
     @SuppressWarnings("this-escape")
     public SVM(DataFrame data, String formula, String kernel, double cost, double gamma, double coef0, int degree) {
         super(RAW);
-        Rosetta.construct(this, SVM.class, false, 2315, data, formula, kernel, cost, gamma, coef0, degree);
+        Rosetta.construct(this, SVM.class, false, 2722, data, formula, kernel, cost, gamma, coef0, degree);
     }
 
     /**
@@ -145,7 +145,7 @@ public class SVM extends NativeObject {
     @SuppressWarnings("this-escape")
     public SVM(DataFrame data, String formula, String kernel, double cost, double gamma, double coef0, int degree, boolean scale) {
         super(RAW);
-        Rosetta.construct(this, SVM.class, false, 2315, data, formula, kernel, cost, gamma, coef0, degree, scale);
+        Rosetta.construct(this, SVM.class, false, 2722, data, formula, kernel, cost, gamma, coef0, degree, scale);
     }
 
     /**
@@ -156,7 +156,7 @@ public class SVM extends NativeObject {
      * @return the result
      */
     public List<String> classes() {
-        return Rosetta.asList(Rosetta.call(2305, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2712, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -167,7 +167,7 @@ public class SVM extends NativeObject {
      * @return the result
      */
     public List<String> predictorNames() {
-        return Rosetta.asList(Rosetta.call(2306, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2713, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -178,7 +178,7 @@ public class SVM extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2307, this));
+        return Rosetta.asLong(Rosetta.call(2714, this));
     }
 
     /**
@@ -189,7 +189,7 @@ public class SVM extends NativeObject {
      * @return the result
      */
     public long numSupportVectors() {
-        return Rosetta.asLong(Rosetta.call(2308, this));
+        return Rosetta.asLong(Rosetta.call(2715, this));
     }
 
     /**
@@ -200,7 +200,7 @@ public class SVM extends NativeObject {
      * @return the result
      */
     public double trainingAccuracy() {
-        return Rosetta.asDouble(Rosetta.call(2309, this));
+        return Rosetta.asDouble(Rosetta.call(2716, this));
     }
 
     /**
@@ -211,7 +211,7 @@ public class SVM extends NativeObject {
      * @return the result
      */
     public DataFrame confusionMatrix() {
-        return Rosetta.asObject(Rosetta.call(2310, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2717, this), DataFrame.class);
     }
 
     /**
@@ -222,7 +222,7 @@ public class SVM extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2311, this));
+        return Rosetta.asString(Rosetta.call(2718, this));
     }
 
     /**
@@ -231,7 +231,7 @@ public class SVM extends NativeObject {
      * <p>C++: {@code void datamunge::SVM::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2312, this);
+        Rosetta.call(2719, this);
     }
 
     /**
@@ -243,7 +243,7 @@ public class SVM extends NativeObject {
      * @return the result
      */
     public List<String> predict(DataFrame newdata) {
-        return Rosetta.asList(Rosetta.call(2313, this, newdata), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2720, this, newdata), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -255,6 +255,6 @@ public class SVM extends NativeObject {
      * @return the result
      */
     public DataFrame predictFrame(DataFrame newdata) {
-        return Rosetta.asObject(Rosetta.call(2314, this, newdata), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2721, this, newdata), DataFrame.class);
     }
 }

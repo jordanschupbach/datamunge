@@ -4,6 +4,9 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
+#include <datamunge/algorithms/stooge_sort.h>
+#include <datamunge/base/bridge.hpp>
 #include <limits>
 #include <stdexcept>
 #include <type_traits>
@@ -106,7 +109,58 @@ void visit(
     r.steps.push_back({first, last, depth, swapped, r.values});
   }
 }
-/// @brief Validate and run one owned generic sort.
+/// @brief Element types with a C kernel (stooge_sort.h); other types use the generic C++ kernel.
+template<class T>
+inline constexpr bool has_c =
+    std::is_same_v<T, int> || std::is_same_v<T, std::int64_t> || std::is_same_v<T, unsigned> ||
+    std::is_same_v<T, std::uint64_t> || std::is_same_v<T, float> || std::is_same_v<T, double>;
+/// @brief C function table for one covered element type.
+template<class T>
+struct CApi;
+#define DATAMUNGE_STOOGE_CAPI(CT, S)                                                                   \
+  template<>                                                                                          \
+  struct CApi<CT> {                                                                                   \
+    using Run = datamunge_algorithms_StoogeSortRun_##S;                                               \
+    static datamunge_status run(CT* v, std::size_t n, const datamunge_algorithms_StoogeSortOptions* o, \
+                                int c, Run* out) {                                                    \
+      return datamunge_algorithms_stooge_sort_run_##S(v, n, o, c, out);                               \
+    }                                                                                                 \
+    static void release(Run* r) { datamunge_algorithms_StoogeSortRun_##S##_free(r); }                \
+  };
+DATAMUNGE_STOOGE_CAPI(int, i32)
+DATAMUNGE_STOOGE_CAPI(std::int64_t, i64)
+DATAMUNGE_STOOGE_CAPI(unsigned, u32)
+DATAMUNGE_STOOGE_CAPI(std::uint64_t, u64)
+DATAMUNGE_STOOGE_CAPI(float, f32)
+DATAMUNGE_STOOGE_CAPI(double, f64)
+#undef DATAMUNGE_STOOGE_CAPI
+/// @brief Sort through the C kernel and convert its counters and history.
+/// @param values Owned keys, sorted in place.
+/// @param o Policies.
+/// @param capture Retain postorder states.
+/// @return Owned actual result.
+template<class T>
+StoogeSortRun<T> c_run(std::vector<T> values, const StoogeSortOptions& o, bool capture) {
+  const datamunge_algorithms_StoogeSortOptions opts{o.max_keys, o.max_comparisons, o.max_history_values};
+  typename CApi<T>::Run c{};
+  base::check(CApi<T>::run(values.data(), values.size(), &opts, capture ? 1 : 0, &c));
+  struct Free {
+    typename CApi<T>::Run* r;
+    ~Free() { CApi<T>::release(r); }
+  } guard{&c};
+  StoogeSortRun<T> r;
+  r.comparisons = c.comparisons;
+  r.swaps       = c.swaps;
+  r.steps.reserve(c.step_count);
+  for (std::size_t k = 0; k < c.step_count; ++k) {
+    const auto& s = c.steps[k];
+    r.steps.push_back({s.first, s.last, s.depth, s.swapped,
+                       std::vector<T>(s.after, s.after + values.size())});
+  }
+  r.values = std::move(values);
+  return r;
+}
+/// @brief Validate and run one owned sort: C kernel for covered key types, generic C++ otherwise.
 /// @tparam T Copyable strict-weak-order key type.
 /// @param values Owned complete input.
 /// @param o Policies.
@@ -114,18 +168,22 @@ void visit(
 /// @return Actual owned sorted result/work.
 template<class T>
 StoogeSortRun<T> run(std::vector<T> values, const StoogeSortOptions& o, bool capture) {
-  if (o.max_keys && values.size() > o.max_keys)
-    throw std::length_error("stooge: keys");
-  if constexpr (std::is_floating_point_v<T>)
-    for (T x : values)
-      if (!std::isfinite(x))
-        throw std::invalid_argument("stooge: finite floating keys");
-  StoogeSortRun<T> r;
-  r.values             = std::move(values);
-  std::size_t retained = 0;
-  if (r.values.size() > 1)
-    visit(r, o, 0, r.values.size() - 1, 0, capture, retained);
-  return r;
+  if constexpr (has_c<T>) {
+    return c_run(std::move(values), o, capture);
+  } else {
+    if (o.max_keys && values.size() > o.max_keys)
+      throw std::length_error("stooge: keys");
+    if constexpr (std::is_floating_point_v<T>)
+      for (T x : values)
+        if (!std::isfinite(x))
+          throw std::invalid_argument("stooge: finite floating keys");
+    StoogeSortRun<T> r;
+    r.values             = std::move(values);
+    std::size_t retained = 0;
+    if (r.values.size() > 1)
+      visit(r, o, 0, r.values.size() - 1, 0, capture, retained);
+    return r;
+  }
 }
 } // namespace stooge_detail
 /// @brief Sort owned keys through actual overlapping stooge recursion.

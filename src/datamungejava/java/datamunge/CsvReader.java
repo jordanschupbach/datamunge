@@ -44,7 +44,7 @@ public class CsvReader extends NativeObject {
     @SuppressWarnings("this-escape")
     public CsvReader(String path) {
         super(RAW);
-        Rosetta.construct(this, CsvReader.class, false, 2106, path);
+        Rosetta.construct(this, CsvReader.class, false, 2511, path);
     }
 
     /**
@@ -62,7 +62,7 @@ public class CsvReader extends NativeObject {
     @SuppressWarnings("this-escape")
     public CsvReader(String path, int batchSize) {
         super(RAW);
-        Rosetta.construct(this, CsvReader.class, false, 2106, path, batchSize);
+        Rosetta.construct(this, CsvReader.class, false, 2511, path, batchSize);
     }
 
     /**
@@ -79,7 +79,7 @@ public class CsvReader extends NativeObject {
     @SuppressWarnings("this-escape")
     public CsvReader(String path, int batchSize, char delimiter) {
         super(RAW);
-        Rosetta.construct(this, CsvReader.class, false, 2106, path, batchSize, delimiter);
+        Rosetta.construct(this, CsvReader.class, false, 2511, path, batchSize, delimiter);
     }
 
     /**
@@ -90,7 +90,7 @@ public class CsvReader extends NativeObject {
      * @return the result
      */
     public boolean hasNext() {
-        return Rosetta.asBoolean(Rosetta.call(2099, this));
+        return Rosetta.asBoolean(Rosetta.call(2504, this));
     }
 
     /**
@@ -102,7 +102,7 @@ public class CsvReader extends NativeObject {
      * @throws NativeError.OutOfRange when no rows remain. (C++ {@code std::out_of_range})
      */
     public DataFrame next() {
-        return Rosetta.asObject(Rosetta.call(2100, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2505, this), DataFrame.class);
     }
 
     /**
@@ -111,7 +111,7 @@ public class CsvReader extends NativeObject {
      * <p>C++: {@code void datamunge::CsvReader::reset()}
      */
     public void reset() {
-        Rosetta.call(2101, this);
+        Rosetta.call(2506, this);
     }
 
     /**
@@ -122,7 +122,7 @@ public class CsvReader extends NativeObject {
      * @return the result
      */
     public int batchSize() {
-        return Rosetta.asInt(Rosetta.call(2102, this));
+        return Rosetta.asInt(Rosetta.call(2507, this));
     }
 
     /**
@@ -134,7 +134,7 @@ public class CsvReader extends NativeObject {
      * @throws NativeError.InvalidArgument if {@code rows} is not positive. (C++ {@code std::invalid_argument})
      */
     public void setBatchSize(int rows) {
-        Rosetta.call(2103, this, rows);
+        Rosetta.call(2508, this, rows);
     }
 
     /**
@@ -145,7 +145,7 @@ public class CsvReader extends NativeObject {
      * @return the result
      */
     public List<String> columnNames() {
-        return Rosetta.asList(Rosetta.call(2104, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2509, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -156,6 +156,6 @@ public class CsvReader extends NativeObject {
      * @return the result
      */
     public double rowsRead() {
-        return Rosetta.asDouble(Rosetta.call(2105, this));
+        return Rosetta.asDouble(Rosetta.call(2510, this));
     }
 }

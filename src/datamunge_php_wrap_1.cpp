@@ -1670,6 +1670,8 @@ inline int run(const Function* table, std::size_t size, unsigned index, const un
         writer.node(text_node(tag_symbol, "unknown"));
         writer.node(text_node(tag_string, "unknown C++ exception"));
     }
+    // What C++ printed before it threw comes before the caller's later output too.
+    if (status != 0) flush_output();
     --depth();
     converting() = outer_label;
     *out_size = writer.out.size();
@@ -1895,6 +1897,8 @@ template<> struct Bound<datamunge::optim::Nadam> : std::true_type {};
 template<> struct Bound<datamunge::optim::NewtonOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::Newton> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTemperingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::SwapAttempt> : std::true_type {};
+template<> struct Bound<datamunge::optim::TemperingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTempering> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSOOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSO> : std::true_type {};
@@ -1907,6 +1911,7 @@ template<> struct Bound<datamunge::optim::RMSProp> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGDOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGD> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::AnnealingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealing> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGAOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGA> : std::true_type {};
@@ -1926,6 +1931,7 @@ template<> struct Bound<datamunge::stats::ARIMAOptions> : std::true_type {};
 template<> struct Bound<datamunge::stats::ARIMA> : std::true_type {};
 template<> struct Bound<datamunge::stats::KendallTau> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothingOptions> : std::true_type {};
+template<> struct Bound<datamunge::stats::ExponentialSmoothingComponents> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothing> : std::true_type {};
 template<> struct Bound<datamunge::stats::ProportionDifferenceInterval> : std::true_type {};
 template<> struct Bound<datamunge::stats::RiskRatioInterval> : std::true_type {};
@@ -2005,7 +2011,7 @@ template<> struct Value<datamunge::Vector<double>> {
 };
 } }
 namespace ROSETTA_LISP_MODULE {
-void rosetta_php_7(rosetta_lisp::Call& c) {
+void rosetta_php_18(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2015,81 +2021,121 @@ void rosetta_php_7(rosetta_lisp::Call& c) {
                         rosetta_lisp::converting() = "argument 'p'";
                         rosetta_lisp::Param<const datamunge::algebra::Polynomial &> p0(c.args[0]);
                         rosetta_lisp::converting() = nullptr;
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::algebra::descartes_sign_changes(p0.get()); }, -1, rosetta_lisp::Return::automatic);
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::algebra::isolate_real_roots(p0.get()); }, -1, rosetta_lisp::Return::automatic);
                         return;
                     }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "descartes_sign_changes(...)", "    descartes_sign_changes(Polynomial $p): int\n", 0);
+    rosetta_lisp::no_overload(c, "isolate_real_roots(...)", "    isolate_real_roots(Polynomial $p): RealRootIntervals\n", 0);
 }
-void rosetta_php_58(rosetta_lisp::Call& c) {
+void rosetta_php_97(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
                 const std::size_t n = c.args.size() - 0;
-                if (c.args.size() >= 0 && n >= 1 && n <= 1) {
-                    if (n == 1) {
-                        rosetta_lisp::converting() = "argument 'n'";
-                        rosetta_lisp::Param<unsigned long> p0(c.args[0]);
-                        rosetta_lisp::converting() = nullptr;
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::graphics::terrain_colors(p0.get()); }, -1, rosetta_lisp::Return::automatic);
-                        return;
-                    }
-                }
-            }
-    }
-    rosetta_lisp::no_overload(c, "terrain_colors(...)", "    terrain_colors(int $n): list<Rgb>\n", 0);
-}
-void rosetta_php_111(rosetta_lisp::Call& c) {
-    for (int pass = 1; pass < 2; ++pass) {
-        const bool strict = pass == 0; (void)strict;
-            {
-                const std::size_t n = c.args.size() - 0;
-                if (c.args.size() >= 0 && n >= 1 && n <= 1) {
-                    if (n == 1) {
-                        rosetta_lisp::converting() = "argument 'img'";
+                if (c.args.size() >= 0 && n >= 2 && n <= 2) {
+                    if (n == 2) {
+                        rosetta_lisp::converting() = "argument 'src'";
                         rosetta_lisp::Param<const datamunge::image::Image &> p0(c.args[0]);
+                        rosetta_lisp::converting() = "argument 'factor'";
+                        rosetta_lisp::Param<double> p1(c.args[1]);
                         rosetta_lisp::converting() = nullptr;
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::cv::otsu_threshold(p0.get()); }, -1, rosetta_lisp::Return::automatic);
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::image::adjust_contrast(p0.get(), p1.get()); }, -1, rosetta_lisp::Return::automatic);
                         return;
                     }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "otsu_threshold(...)", "    otsu_threshold(Image $img): int\n", 0);
+    rosetta_lisp::no_overload(c, "adjust_contrast(...)", "    adjust_contrast(Image $src, float $factor): Image\n", 0);
 }
-void rosetta_php_114(rosetta_lisp::Call& c) {
+void rosetta_php_235(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 0;
+                if (c.args.size() >= 0 && n >= 2 && n <= 2) {
+                    if (n == 2) {
+                        rosetta_lisp::converting() = "argument 'a'";
+                        rosetta_lisp::Param<double> p0(c.args[0]);
+                        rosetta_lisp::converting() = "argument 'b'";
+                        rosetta_lisp::Param<double> p1(c.args[1]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::make_dpair(p0.get(), p1.get()); }, -1, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "make_dpair(...)", "    make_dpair(float $a, float $b): array{float, float}\n", 0);
+}
+void rosetta_php_236(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 0;
+                if (c.args.size() >= 0 && n >= 1 && n <= 1) {
+                    if (n == 1) {
+                        rosetta_lisp::converting() = "argument 'values'";
+                        rosetta_lisp::Param<const std::pair<double, double> &> p0(c.args[0]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::sum_dpair(p0.get()); }, -1, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "sum_dpair(...)", "    sum_dpair(array{float, float} $values): float\n", 0);
+}
+void rosetta_php_243(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 0;
+                if (c.args.size() >= 0 && n >= 1 && n <= 1) {
+                    if (n == 1) {
+                        rosetta_lisp::converting() = "argument 'threads'";
+                        rosetta_lisp::Param<int> p0(c.args[0]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::nn::nn_set_num_threads(p0.get()); }, -1, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "nn_set_num_threads(...)", "    nn_set_num_threads(int $threads): void\n", 0);
+}
+void rosetta_php_254(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
                 const std::size_t n = c.args.size() - 0;
                 if (c.args.size() >= 0 && n >= 0 && n <= 0) {
                     if (n == 0) {
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::datasets::downloadable(); }, -1, rosetta_lisp::Return::automatic);
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::data::eight_schools(); }, -1, rosetta_lisp::Return::automatic);
                         return;
                     }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "downloadable(...)", "    downloadable(): list<string>\n", 0);
+    rosetta_lisp::no_overload(c, "eight_schools(...)", "    eight_schools(): DataFrame|null\n", 0);
 }
-void rosetta_php_252(rosetta_lisp::Call& c) {
+void rosetta_php_262(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
                 const std::size_t n = c.args.size() - 0;
                 if (c.args.size() >= 0 && n >= 0 && n <= 0) {
                     if (n == 0) {
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::data::wine(); }, -1, rosetta_lisp::Return::automatic);
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::data::digits(); }, -1, rosetta_lisp::Return::automatic);
                         return;
                     }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "wine(...)", "    wine(): DataFrame|null\n", 0);
+    rosetta_lisp::no_overload(c, "digits(...)", "    digits(): DataFrame|null\n", 0);
 }
-void rosetta_php_545(rosetta_lisp::Call& c) {
+void rosetta_php_561(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2104,7 +2150,7 @@ void rosetta_php_545(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "create(...)", "    create(): RPlot\n", 0);
 }
-void rosetta_php_546(rosetta_lisp::Call& c) {
+void rosetta_php_562(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2125,7 +2171,7 @@ void rosetta_php_546(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "size(...)", "    size(int $width, int $height): RPlot\n", 1);
 }
-void rosetta_php_547(rosetta_lisp::Call& c) {
+void rosetta_php_563(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2144,7 +2190,7 @@ void rosetta_php_547(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "dpi(...)", "    dpi(float $value): RPlot\n", 1);
 }
-void rosetta_php_548(rosetta_lisp::Call& c) {
+void rosetta_php_564(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2163,7 +2209,7 @@ void rosetta_php_548(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "title(...)", "    title(string $value): RPlot\n", 1);
 }
-void rosetta_php_549(rosetta_lisp::Call& c) {
+void rosetta_php_565(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2182,7 +2228,7 @@ void rosetta_php_549(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "subtitle(...)", "    subtitle(string $value): RPlot\n", 1);
 }
-void rosetta_php_550(rosetta_lisp::Call& c) {
+void rosetta_php_566(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2201,7 +2247,7 @@ void rosetta_php_550(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "x_label(...)", "    x_label(string $value): RPlot\n", 1);
 }
-void rosetta_php_551(rosetta_lisp::Call& c) {
+void rosetta_php_567(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2220,7 +2266,7 @@ void rosetta_php_551(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "y_label(...)", "    y_label(string $value): RPlot\n", 1);
 }
-void rosetta_php_552(rosetta_lisp::Call& c) {
+void rosetta_php_568(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2239,7 +2285,7 @@ void rosetta_php_552(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "xlab(...)", "    xlab(string $value): RPlot\n", 1);
 }
-void rosetta_php_553(rosetta_lisp::Call& c) {
+void rosetta_php_569(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2258,7 +2304,7 @@ void rosetta_php_553(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ylab(...)", "    ylab(string $value): RPlot\n", 1);
 }
-void rosetta_php_554(rosetta_lisp::Call& c) {
+void rosetta_php_570(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2277,7 +2323,7 @@ void rosetta_php_554(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_title(...)", "    set_title(string $value): RPlot\n", 1);
 }
-void rosetta_php_555(rosetta_lisp::Call& c) {
+void rosetta_php_571(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2296,7 +2342,7 @@ void rosetta_php_555(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_subtitle(...)", "    set_subtitle(string $value): RPlot\n", 1);
 }
-void rosetta_php_556(rosetta_lisp::Call& c) {
+void rosetta_php_572(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2315,7 +2361,7 @@ void rosetta_php_556(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_xlab(...)", "    set_xlab(string $value): RPlot\n", 1);
 }
-void rosetta_php_557(rosetta_lisp::Call& c) {
+void rosetta_php_573(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2334,7 +2380,7 @@ void rosetta_php_557(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_ylab(...)", "    set_ylab(string $value): RPlot\n", 1);
 }
-void rosetta_php_558(rosetta_lisp::Call& c) {
+void rosetta_php_574(rosetta_lisp::Call& c) {
     for (int pass = 0; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2385,7 +2431,7 @@ void rosetta_php_558(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_col(...)", "    set_col(Rgb $color): RPlot\n    set_col(string $color): RPlot\n    set_col(string|null $color): RPlot\n", 1);
 }
-void rosetta_php_559(rosetta_lisp::Call& c) {
+void rosetta_php_575(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2404,7 +2450,7 @@ void rosetta_php_559(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "background(...)", "    background(Rgb $color): RPlot\n", 1);
 }
-void rosetta_php_560(rosetta_lisp::Call& c) {
+void rosetta_php_576(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2423,7 +2469,7 @@ void rosetta_php_560(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "axis_color(...)", "    axis_color(Rgb $color): RPlot\n", 1);
 }
-void rosetta_php_561(rosetta_lisp::Call& c) {
+void rosetta_php_577(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2442,7 +2488,7 @@ void rosetta_php_561(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "grid_color(...)", "    grid_color(Rgb $color): RPlot\n", 1);
 }
-void rosetta_php_562(rosetta_lisp::Call& c) {
+void rosetta_php_578(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2465,7 +2511,7 @@ void rosetta_php_562(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "show_grid(...)", "    show_grid(bool $enabled = true): RPlot\n", 1);
 }
-void rosetta_php_563(rosetta_lisp::Call& c) {
+void rosetta_php_579(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2486,7 +2532,26 @@ void rosetta_php_563(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "x_limits(...)", "    x_limits(float $minX, float $maxX): RPlot\n", 1);
 }
-void rosetta_php_564(rosetta_lisp::Call& c) {
+void rosetta_php_580(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 1;
+                if (c.args.size() >= 1 && n >= 1 && n <= 1) {
+                    auto* native = rosetta_lisp::native<datamunge::graphics::RPlot>(c.args[0]);
+                    if (n == 1) {
+                        rosetta_lisp::converting() = "argument 'ratio'";
+                        rosetta_lisp::Param<double> p0(c.args[1]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return native->aspect(p0.get()); }, 0, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "aspect(...)", "    aspect(float $ratio): RPlot\n", 1);
+}
+void rosetta_php_581(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2507,7 +2572,7 @@ void rosetta_php_564(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "y_limits(...)", "    y_limits(float $minY, float $maxY): RPlot\n", 1);
 }
-void rosetta_php_565(rosetta_lisp::Call& c) {
+void rosetta_php_582(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2528,7 +2593,7 @@ void rosetta_php_565(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "xlim(...)", "    xlim(float $minX, float $maxX): RPlot\n", 1);
 }
-void rosetta_php_566(rosetta_lisp::Call& c) {
+void rosetta_php_583(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2549,7 +2614,7 @@ void rosetta_php_566(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ylim(...)", "    ylim(float $minY, float $maxY): RPlot\n", 1);
 }
-void rosetta_php_567(rosetta_lisp::Call& c) {
+void rosetta_php_584(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2572,7 +2637,7 @@ void rosetta_php_567(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "hide_axes(...)", "    hide_axes(bool $enabled = true): RPlot\n", 1);
 }
-void rosetta_php_568(rosetta_lisp::Call& c) {
+void rosetta_php_585(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2591,7 +2656,7 @@ void rosetta_php_568(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "x_tick_labels(...)", "    x_tick_labels(list<string> $labels): RPlot\n", 1);
 }
-void rosetta_php_569(rosetta_lisp::Call& c) {
+void rosetta_php_586(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2612,7 +2677,7 @@ void rosetta_php_569(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "x_ticks(...)", "    x_ticks(list<float> $positions, list<string> $labels): RPlot\n", 1);
 }
-void rosetta_php_570(rosetta_lisp::Call& c) {
+void rosetta_php_587(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2631,7 +2696,7 @@ void rosetta_php_570(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "y_tick_labels(...)", "    y_tick_labels(list<string> $labels): RPlot\n", 1);
 }
-void rosetta_php_571(rosetta_lisp::Call& c) {
+void rosetta_php_588(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2652,7 +2717,7 @@ void rosetta_php_571(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "y_ticks(...)", "    y_ticks(list<float> $positions, list<string> $labels): RPlot\n", 1);
 }
-void rosetta_php_572(rosetta_lisp::Call& c) {
+void rosetta_php_589(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2677,7 +2742,7 @@ void rosetta_php_572(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "margins(...)", "    margins(float $left, float $right, float $top, float $bottom): RPlot\n", 1);
 }
-void rosetta_php_573(rosetta_lisp::Call& c) {
+void rosetta_php_590(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2696,7 +2761,7 @@ void rosetta_php_573(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "tick_font_size(...)", "    tick_font_size(float $pixels): RPlot\n", 1);
 }
-void rosetta_php_574(rosetta_lisp::Call& c) {
+void rosetta_php_591(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2719,7 +2784,7 @@ void rosetta_php_574(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "pretty_ticks(...)", "    pretty_ticks(bool $enabled = true): RPlot\n", 1);
 }
-void rosetta_php_575(rosetta_lisp::Call& c) {
+void rosetta_php_592(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2778,7 +2843,7 @@ void rosetta_php_575(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "plot(...)", "    plot(list<float> $x, list<float> $y, string $type = 'p', string $label = '', Rgb $color = <C++ default>): RPlot\n", 0);
 }
-void rosetta_php_576(rosetta_lisp::Call& c) {
+void rosetta_php_593(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2829,7 +2894,7 @@ void rosetta_php_576(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "hist(...)", "    hist(list<float> $data, int $bins = 10, string $label = '', Rgb $color = <C++ default>): RPlot\n", 0);
 }
-void rosetta_php_577(rosetta_lisp::Call& c) {
+void rosetta_php_594(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2880,7 +2945,7 @@ void rosetta_php_577(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "barplot(...)", "    barplot(list<float> $heights, list<string> $names = <C++ default>, string $label = '', Rgb $color = <C++ default>): RPlot\n", 0);
 }
-void rosetta_php_578(rosetta_lisp::Call& c) {
+void rosetta_php_595(rosetta_lisp::Call& c) {
     for (int pass = 0; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2940,7 +3005,7 @@ void rosetta_php_578(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "boxplot(...)", "    boxplot(list<list<float>> $groups, list<string> $names = <C++ default>, Rgb $color = <C++ default>): RPlot\n    boxplot(list<list<float>> $groups, list<string> $names, list<Rgb> $colors): RPlot\n", 0);
 }
-void rosetta_php_579(rosetta_lisp::Call& c) {
+void rosetta_php_596(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2978,7 +3043,7 @@ void rosetta_php_579(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "pie(...)", "    pie(list<float> $values, list<string> $names = <C++ default>, list<Rgb> $colors = <C++ default>): RPlot\n", 0);
 }
-void rosetta_php_580(rosetta_lisp::Call& c) {
+void rosetta_php_597(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3045,7 +3110,7 @@ void rosetta_php_580(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "curve(...)", "    curve(Callback $f, float $from, float $to, int $n = 101, string $label = '', Rgb $color = <C++ default>): RPlot\n", 0);
 }
-void rosetta_php_581(rosetta_lisp::Call& c) {
+void rosetta_php_598(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3083,7 +3148,7 @@ void rosetta_php_581(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "qqnorm(...)", "    qqnorm(list<float> $data, string $label = 'sample', Rgb $color = <C++ default>): RPlot\n", 0);
 }
-void rosetta_php_582(rosetta_lisp::Call& c) {
+void rosetta_php_599(rosetta_lisp::Call& c) {
     for (int pass = 0; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3205,7 +3270,7 @@ void rosetta_php_582(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "points(...)", "    points(list<float> $x, list<float> $y, string $label = '', Rgb $color = <C++ default>, float $markerSize = 4.0): RPlot\n    points(list<float> $x, list<float> $y, Rgb $color, float $markerSize = 4.0): RPlot\n    points(list<float> $x, list<float> $y, string|null $label): RPlot\n", 1);
 }
-void rosetta_php_583(rosetta_lisp::Call& c) {
+void rosetta_php_600(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3241,7 +3306,7 @@ void rosetta_php_583(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "points_colored(...)", "    points_colored(list<float> $x, list<float> $y, list<Rgb> $colors, float $markerSize = 4.0): RPlot\n", 1);
 }
-void rosetta_php_584(rosetta_lisp::Call& c) {
+void rosetta_php_601(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3301,7 +3366,7 @@ void rosetta_php_584(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "line(...)", "    line(list<float> $x, list<float> $y, string $label = '', Rgb $color = <C++ default>, float $strokeWidth = 2.0): RPlot\n", 1);
 }
-void rosetta_php_585(rosetta_lisp::Call& c) {
+void rosetta_php_602(rosetta_lisp::Call& c) {
     for (int pass = 0; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3423,7 +3488,26 @@ void rosetta_php_585(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "lines(...)", "    lines(list<float> $x, list<float> $y, string $label = '', Rgb $color = <C++ default>, float $strokeWidth = 2.0): RPlot\n    lines(list<float> $x, list<float> $y, Rgb $color, float $strokeWidth = 2.0): RPlot\n    lines(list<float> $x, list<float> $y, string|null $label): RPlot\n", 1);
 }
-void rosetta_php_586(rosetta_lisp::Call& c) {
+void rosetta_php_603(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 1;
+                if (c.args.size() >= 1 && n >= 1 && n <= 1) {
+                    auto* native = rosetta_lisp::native<datamunge::graphics::RPlot>(c.args[0]);
+                    if (n == 1) {
+                        rosetta_lisp::converting() = "argument 'shape'";
+                        rosetta_lisp::Param<datamunge::graphics::MarkerShape> p0(c.args[1]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return native->marker(p0.get()); }, 0, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "marker(...)", "    marker(MarkerShape|int $shape): RPlot\n", 1);
+}
+void rosetta_php_604(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3483,7 +3567,7 @@ void rosetta_php_586(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "bars(...)", "    bars(list<float> $x, list<float> $y, string $label = '', Rgb $color = <C++ default>, float $barWidth = 0.8): RPlot\n", 1);
 }
-void rosetta_php_587(rosetta_lisp::Call& c) {
+void rosetta_php_605(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3575,7 +3659,7 @@ void rosetta_php_587(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "box(...)", "    box(float $position, float $whiskerLo, float $q1, float $median, float $q3, float $whiskerHi, list<float> $outliers = <C++ default>, Rgb $color = <C++ default>, float $width = 0.6): RPlot\n", 1);
 }
-void rosetta_php_588(rosetta_lisp::Call& c) {
+void rosetta_php_606(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3620,7 +3704,7 @@ void rosetta_php_588(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "abline(...)", "    abline(float $intercept, float $slope, Rgb $color = <C++ default>, float $strokeWidth = 1.0): RPlot\n", 1);
 }
-void rosetta_php_589(rosetta_lisp::Call& c) {
+void rosetta_php_607(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3659,7 +3743,7 @@ void rosetta_php_589(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "abline_h(...)", "    abline_h(float $yValue, Rgb $color = <C++ default>, float $strokeWidth = 1.0): RPlot\n", 1);
 }
-void rosetta_php_590(rosetta_lisp::Call& c) {
+void rosetta_php_608(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3698,7 +3782,7 @@ void rosetta_php_590(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "abline_v(...)", "    abline_v(float $xValue, Rgb $color = <C++ default>, float $strokeWidth = 1.0): RPlot\n", 1);
 }
-void rosetta_php_591(rosetta_lisp::Call& c) {
+void rosetta_php_609(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3737,7 +3821,7 @@ void rosetta_php_591(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "qqline(...)", "    qqline(list<float> $data, Rgb $color = <C++ default>, float $strokeWidth = 1.5): RPlot\n", 1);
 }
-void rosetta_php_592(rosetta_lisp::Call& c) {
+void rosetta_php_610(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3758,12 +3842,12 @@ void rosetta_php_592(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "legend(...)", "    legend(list<string> $labels, list<Rgb> $colors): RPlot\n", 1);
 }
-void rosetta_php_593(rosetta_lisp::Call& c) {
+void rosetta_php_611(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
                 const std::size_t n = c.args.size() - 1;
-                if (c.args.size() >= 1 && n >= 3 && n <= 5) {
+                if (c.args.size() >= 1 && n >= 3 && n <= 6) {
                     auto* native = rosetta_lisp::native<datamunge::graphics::RPlot>(c.args[0]);
                     if (n == 3) {
                         rosetta_lisp::converting() = "argument 'x'";
@@ -3804,12 +3888,29 @@ void rosetta_php_593(rosetta_lisp::Call& c) {
                         rosetta_lisp::call(c, [&]() -> decltype(auto) { return native->text(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, 0, rosetta_lisp::Return::automatic);
                         return;
                     }
+                    if (n == 6) {
+                        rosetta_lisp::converting() = "argument 'x'";
+                        rosetta_lisp::Param<double> p0(c.args[1]);
+                        rosetta_lisp::converting() = "argument 'y'";
+                        rosetta_lisp::Param<double> p1(c.args[2]);
+                        rosetta_lisp::converting() = "argument 'label'";
+                        rosetta_lisp::Param<std::__cxx11::basic_string<char>> p2(c.args[3]);
+                        rosetta_lisp::converting() = "argument 'color'";
+                        rosetta_lisp::Param<datamunge::graphics::RGB> p3(c.args[4]);
+                        rosetta_lisp::converting() = "argument 'fontSize'";
+                        rosetta_lisp::Param<double> p4(c.args[5]);
+                        rosetta_lisp::converting() = "argument 'hjust'";
+                        rosetta_lisp::Param<double> p5(c.args[6]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return native->text(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, 0, rosetta_lisp::Return::automatic);
+                        return;
+                    }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "text(...)", "    text(float $x, float $y, string $label, Rgb $color = <C++ default>, float $fontSize = 14.0): RPlot\n", 1);
+    rosetta_lisp::no_overload(c, "text(...)", "    text(float $x, float $y, string $label, Rgb $color = <C++ default>, float $fontSize = 14.0, float $hjust = 0.5): RPlot\n", 1);
 }
-void rosetta_php_594(rosetta_lisp::Call& c) {
+void rosetta_php_612(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3854,7 +3955,7 @@ void rosetta_php_594(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "polygon(...)", "    polygon(list<float> $x, list<float> $y, Rgb $color = <C++ default>, bool $filled = true): RPlot\n", 1);
 }
-void rosetta_php_595(rosetta_lisp::Call& c) {
+void rosetta_php_613(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3922,7 +4023,7 @@ void rosetta_php_595(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "image(...)", "    image(list<float> $x, list<float> $y, list<list<float>> $z, list<Rgb> $palette = <C++ default>, float $zMin = <C++ default>, float $zMax = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_596(rosetta_lisp::Call& c) {
+void rosetta_php_614(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3979,7 +4080,7 @@ void rosetta_php_596(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "segments(...)", "    segments(list<float> $x0, list<float> $y0, list<float> $x1, list<float> $y1, Rgb $color = <C++ default>, float $strokeWidth = 1.0): RPlot\n", 1);
 }
-void rosetta_php_597(rosetta_lisp::Call& c) {
+void rosetta_php_615(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4039,7 +4140,7 @@ void rosetta_php_597(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "steps(...)", "    steps(list<float> $x, list<float> $y, string $label = '', Rgb $color = <C++ default>, float $strokeWidth = 2.0): RPlot\n", 1);
 }
-void rosetta_php_598(rosetta_lisp::Call& c) {
+void rosetta_php_616(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4099,7 +4200,7 @@ void rosetta_php_598(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "stems(...)", "    stems(list<float> $x, list<float> $y, float $baseline = 0.0, Rgb $color = <C++ default>, float $strokeWidth = 2.0): RPlot\n", 1);
 }
-void rosetta_php_599(rosetta_lisp::Call& c) {
+void rosetta_php_617(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4159,7 +4260,7 @@ void rosetta_php_599(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "lollipop(...)", "    lollipop(list<float> $x, list<float> $y, float $baseline = 0.0, Rgb $color = <C++ default>, float $markerSize = 4.0): RPlot\n", 1);
 }
-void rosetta_php_600(rosetta_lisp::Call& c) {
+void rosetta_php_618(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4204,7 +4305,7 @@ void rosetta_php_600(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "area(...)", "    area(list<float> $x, list<float> $y, float $baseline = 0.0, Rgb $color = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_601(rosetta_lisp::Call& c) {
+void rosetta_php_619(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4240,7 +4341,7 @@ void rosetta_php_601(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ribbon(...)", "    ribbon(list<float> $x, list<float> $lower, list<float> $upper, Rgb $color = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_602(rosetta_lisp::Call& c) {
+void rosetta_php_620(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4308,7 +4409,7 @@ void rosetta_php_602(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "error_bars(...)", "    error_bars(list<float> $x, list<float> $lower, list<float> $upper, float $capWidth = 0.12, Rgb $color = <C++ default>, float $strokeWidth = 2.0): RPlot\n", 1);
 }
-void rosetta_php_603(rosetta_lisp::Call& c) {
+void rosetta_php_621(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4365,7 +4466,7 @@ void rosetta_php_603(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "rectangles(...)", "    rectangles(list<float> $left, list<float> $bottom, list<float> $right, list<float> $top, string $label = '', Rgb $color = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_604(rosetta_lisp::Call& c) {
+void rosetta_php_622(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4425,7 +4526,7 @@ void rosetta_php_604(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "horizontal_bars(...)", "    horizontal_bars(list<float> $positions, list<float> $values, string $label = '', Rgb $color = <C++ default>, float $barHeight = 0.8): RPlot\n", 1);
 }
-void rosetta_php_605(rosetta_lisp::Call& c) {
+void rosetta_php_623(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4485,7 +4586,7 @@ void rosetta_php_605(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "grouped_bars(...)", "    grouped_bars(list<float> $x, list<list<float>> $values, list<string> $labels = <C++ default>, list<Rgb> $colors = <C++ default>, float $groupWidth = 0.8): RPlot\n", 1);
 }
-void rosetta_php_606(rosetta_lisp::Call& c) {
+void rosetta_php_624(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4545,7 +4646,7 @@ void rosetta_php_606(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "stacked_bars(...)", "    stacked_bars(list<float> $x, list<list<float>> $values, list<string> $labels = <C++ default>, list<Rgb> $colors = <C++ default>, float $barWidth = 0.8): RPlot\n", 1);
 }
-void rosetta_php_607(rosetta_lisp::Call& c) {
+void rosetta_php_625(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4605,7 +4706,7 @@ void rosetta_php_607(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "waterfall(...)", "    waterfall(list<float> $x, list<float> $changes, float $barWidth = 0.8, Rgb $increase = <C++ default>, Rgb $decrease = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_608(rosetta_lisp::Call& c) {
+void rosetta_php_626(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4657,7 +4758,7 @@ void rosetta_php_608(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ecdf(...)", "    ecdf(list<float> $sample, string $label = '', Rgb $color = <C++ default>, float $strokeWidth = 2.0): RPlot\n", 1);
 }
-void rosetta_php_609(rosetta_lisp::Call& c) {
+void rosetta_php_627(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4709,7 +4810,7 @@ void rosetta_php_609(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "rug(...)", "    rug(list<float> $x, float $bottom = 0.0, float $top = 0.05, Rgb $color = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_610(rosetta_lisp::Call& c) {
+void rosetta_php_628(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4748,7 +4849,7 @@ void rosetta_php_610(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "density(...)", "    density(list<float> $sample, string $label = '', Rgb $color = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_611(rosetta_lisp::Call& c) {
+void rosetta_php_629(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4793,7 +4894,7 @@ void rosetta_php_611(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "violin(...)", "    violin(float $position, list<float> $sample, float $width = 0.8, Rgb $color = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_612(rosetta_lisp::Call& c) {
+void rosetta_php_630(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4844,7 +4945,7 @@ void rosetta_php_612(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "bubbles(...)", "    bubbles(list<float> $x, list<float> $y, list<float> $radii, string $label = '', Rgb $color = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_613(rosetta_lisp::Call& c) {
+void rosetta_php_631(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4920,7 +5021,7 @@ void rosetta_php_613(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "arrows(...)", "    arrows(list<float> $x, list<float> $y, list<float> $dx, list<float> $dy, float $headFraction = 0.22, Rgb $color = <C++ default>, float $strokeWidth = 2.0): RPlot\n", 1);
 }
-void rosetta_php_614(rosetta_lisp::Call& c) {
+void rosetta_php_632(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4977,7 +5078,7 @@ void rosetta_php_614(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "contour(...)", "    contour(list<float> $x, list<float> $y, list<list<float>> $z, float $level, Rgb $color = <C++ default>, float $strokeWidth = 2.0): RPlot\n", 1);
 }
-void rosetta_php_615(rosetta_lisp::Call& c) {
+void rosetta_php_633(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5061,7 +5162,7 @@ void rosetta_php_615(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "candlesticks(...)", "    candlesticks(list<float> $x, list<float> $open, list<float> $high, list<float> $low, list<float> $close, float $width = 0.6, Rgb $rising = <C++ default>, Rgb $falling = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_616(rosetta_lisp::Call& c) {
+void rosetta_php_634(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5145,7 +5246,7 @@ void rosetta_php_616(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ohlc(...)", "    ohlc(list<float> $x, list<float> $open, list<float> $high, list<float> $low, list<float> $close, float $width = 0.6, Rgb $rising = <C++ default>, Rgb $falling = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_617(rosetta_lisp::Call& c) {
+void rosetta_php_635(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5196,7 +5297,7 @@ void rosetta_php_617(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "dumbbell(...)", "    dumbbell(list<float> $positions, list<float> $start, list<float> $end, Rgb $first = <C++ default>, Rgb $second = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_618(rosetta_lisp::Call& c) {
+void rosetta_php_636(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5235,7 +5336,7 @@ void rosetta_php_618(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "dot_stack(...)", "    dot_stack(list<float> $sample, Rgb $color = <C++ default>, float $markerSize = 4.0): RPlot\n", 1);
 }
-void rosetta_php_619(rosetta_lisp::Call& c) {
+void rosetta_php_637(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5303,7 +5404,7 @@ void rosetta_php_619(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "population_pyramid(...)", "    population_pyramid(list<float> $positions, list<float> $left, list<float> $right, string $leftLabel = '', string $rightLabel = '', float $barHeight = 0.8): RPlot\n", 1);
 }
-void rosetta_php_620(rosetta_lisp::Call& c) {
+void rosetta_php_638(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5342,7 +5443,7 @@ void rosetta_php_620(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "frequency_polygon(...)", "    frequency_polygon(list<float> $sample, int $bins = 10, Rgb $color = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_621(rosetta_lisp::Call& c) {
+void rosetta_php_639(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5374,7 +5475,7 @@ void rosetta_php_621(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "qqplot(...)", "    qqplot(list<float> $x, list<float> $y, Rgb $color = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_622(rosetta_lisp::Call& c) {
+void rosetta_php_640(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5406,7 +5507,7 @@ void rosetta_php_622(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "bland_altman(...)", "    bland_altman(list<float> $first, list<float> $second, Rgb $color = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_623(rosetta_lisp::Call& c) {
+void rosetta_php_641(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5451,7 +5552,7 @@ void rosetta_php_623(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "autocorrelation(...)", "    autocorrelation(list<float> $sample, int $maxLag, bool $partial = false, Rgb $color = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_624(rosetta_lisp::Call& c) {
+void rosetta_php_642(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5491,7 +5592,7 @@ void rosetta_php_624(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "forest(...)", "    forest(list<float> $positions, list<float> $estimate, list<float> $lower, list<float> $upper, Rgb $color = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_625(rosetta_lisp::Call& c) {
+void rosetta_php_643(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5530,7 +5631,7 @@ void rosetta_php_625(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "pareto(...)", "    pareto(list<float> $counts, list<string> $labels = <C++ default>, Rgb $color = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_626(rosetta_lisp::Call& c) {
+void rosetta_php_644(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5562,7 +5663,7 @@ void rosetta_php_626(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "stacked_area(...)", "    stacked_area(list<float> $x, list<list<float>> $values, list<Rgb> $colors = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_627(rosetta_lisp::Call& c) {
+void rosetta_php_645(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5601,7 +5702,7 @@ void rosetta_php_627(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "parallel_coordinates(...)", "    parallel_coordinates(list<list<float>> $rows, list<string> $labels = <C++ default>, Rgb $color = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_628(rosetta_lisp::Call& c) {
+void rosetta_php_646(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5640,7 +5741,7 @@ void rosetta_php_628(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ternary(...)", "    ternary(list<list<float>> $values, list<string> $labels = <C++ default>, Rgb $color = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_629(rosetta_lisp::Call& c) {
+void rosetta_php_647(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5676,7 +5777,7 @@ void rosetta_php_629(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "wireframe(...)", "    wireframe(list<float> $x, list<float> $y, list<list<float>> $z, Rgb $color = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_630(rosetta_lisp::Call& c) {
+void rosetta_php_648(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5715,7 +5816,7 @@ void rosetta_php_630(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "treemap(...)", "    treemap(list<float> $weights, list<string> $labels = <C++ default>, list<Rgb> $colors = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_631(rosetta_lisp::Call& c) {
+void rosetta_php_649(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5751,7 +5852,7 @@ void rosetta_php_631(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "arc_diagram(...)", "    arc_diagram(list<float> $positions, list<int> $from, list<int> $to, Rgb $color = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_632(rosetta_lisp::Call& c) {
+void rosetta_php_650(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5787,7 +5888,7 @@ void rosetta_php_632(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "choropleth(...)", "    choropleth(list<list<float>> $x, list<list<float>> $y, list<float> $values, list<Rgb> $palette = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_633(rosetta_lisp::Call& c) {
+void rosetta_php_651(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5826,7 +5927,7 @@ void rosetta_php_633(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "radar(...)", "    radar(list<float> $values, list<string> $labels = <C++ default>, Rgb $color = <C++ default>): RPlot\n", 1);
 }
-void rosetta_php_634(rosetta_lisp::Call& c) {
+void rosetta_php_652(rosetta_lisp::Call& c) {
     const unsigned long long subclass = c.args.empty() || c.args[0].kind != rosetta_lisp::tag_int ? 0 : static_cast<unsigned long long>(c.args[0].integer);
     (void)subclass;
     for (int pass = 0; pass < 2; ++pass) {

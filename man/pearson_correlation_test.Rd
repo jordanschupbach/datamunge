@@ -4,7 +4,7 @@
 \alias{pearson_correlation_test}
 \title{Pearson product-moment correlation test with Fisher-z confidence bounds.}
 \usage{
-pearson_correlation_test(x, y, alternative = "TwoSided", conf_level = 0.94999999999999996)
+pearson_correlation_test(x, y, alternative = "TwoSided", conf_level = 0.95)
 }
 \arguments{
 \item{x}{\verb{numeric vector}. At least three finite nonconstant first measurements.}

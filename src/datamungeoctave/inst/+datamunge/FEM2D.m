@@ -19,7 +19,7 @@ classdef FEM2D < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 757, false, varargin{:});
+      __datamunge__(-2, obj, 1027, false, varargin{:});
     end
   end
   methods (Static)
@@ -39,7 +39,7 @@ classdef FEM2D < datamunge.NativeObject
       %     r  datamunge.FEM2DResult
       %
       %   C++: FEM2DResult datamunge::fem::FEM2D::solve(const Mesh2D & mesh, double k, ScalarField2D & f, const std::vector<int> & dirichlet_nodes, const std::vector<double> & dirichlet_values)
-      r = __datamunge__(755, mesh, k, f, dirichlet_nodes, dirichlet_values);
+      r = __datamunge__(1025, mesh, k, f, dirichlet_nodes, dirichlet_values);
     end
     function r = solve_builtin (mesh, k, source, source_params, dirichlet_nodes, dirichlet_values)
       % solve_builtin  Same as solve(), but f is one of a fixed set of named source terms instead of a live user-supplied callback. source_params is interpreted positionally, with the listed defaults used for any parameter past the end of source_params: - "zero":     f(x, y) = 0.                                source_params unused. - "constant": f(x, y) = c.                                {c=1}. - "sine":     f(x, y) = amplitude*sin(fx*x)*sin(fy*y).    {amplitude=1, fx=1, fy=1}.   Throws std::invalid_argument for an unknown source name.
@@ -58,7 +58,7 @@ classdef FEM2D < datamunge.NativeObject
       %     r  datamunge.FEM2DResult
       %
       %   C++: FEM2DResult datamunge::fem::FEM2D::solve_builtin(const Mesh2D & mesh, double k, const std::string & source, const std::vector<double> & source_params, const std::vector<int> & dirichlet_nodes, const std::vector<double> & dirichlet_values)
-      r = __datamunge__(756, mesh, k, source, source_params, dirichlet_nodes, dirichlet_values);
+      r = __datamunge__(1026, mesh, k, source, source_params, dirichlet_nodes, dirichlet_values);
     end
   end
 end

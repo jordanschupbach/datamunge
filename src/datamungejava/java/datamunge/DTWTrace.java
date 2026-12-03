@@ -41,7 +41,7 @@ public class DTWTrace extends NativeObject {
     @SuppressWarnings("this-escape")
     public DTWTrace() {
         super(RAW);
-        Rosetta.construct(this, DTWTrace.class, false, 1128);
+        Rosetta.construct(this, DTWTrace.class, false, 1219);
     }
 
     /**
@@ -50,7 +50,7 @@ public class DTWTrace extends NativeObject {
      * @return the value of the C++ field {@code a}
      */
     public double[] getA() {
-        return Rosetta.asDoubles(Rosetta.call(1114, this));
+        return Rosetta.asDoubles(Rosetta.call(1205, this));
     }
 
     /**
@@ -59,7 +59,7 @@ public class DTWTrace extends NativeObject {
      * @param value the new value
      */
     public void setA(double[] value) {
-        Rosetta.call(1115, this, value);
+        Rosetta.call(1206, this, value);
     }
 
     /**
@@ -68,7 +68,7 @@ public class DTWTrace extends NativeObject {
      * @return the value of the C++ field {@code b}
      */
     public double[] getB() {
-        return Rosetta.asDoubles(Rosetta.call(1116, this));
+        return Rosetta.asDoubles(Rosetta.call(1207, this));
     }
 
     /**
@@ -77,7 +77,7 @@ public class DTWTrace extends NativeObject {
      * @param value the new value
      */
     public void setB(double[] value) {
-        Rosetta.call(1117, this, value);
+        Rosetta.call(1208, this, value);
     }
 
     /**
@@ -86,7 +86,7 @@ public class DTWTrace extends NativeObject {
      * @return the value of the C++ field {@code cumulative}
      */
     public double[] getCumulative() {
-        return Rosetta.asDoubles(Rosetta.call(1118, this));
+        return Rosetta.asDoubles(Rosetta.call(1209, this));
     }
 
     /**
@@ -95,7 +95,7 @@ public class DTWTrace extends NativeObject {
      * @param value the new value
      */
     public void setCumulative(double[] value) {
-        Rosetta.call(1119, this, value);
+        Rosetta.call(1210, this, value);
     }
 
     /**
@@ -104,7 +104,7 @@ public class DTWTrace extends NativeObject {
      * @return the value of the C++ field {@code predecessors}
      */
     public List<DTWPredecessor> getPredecessors() {
-        return Rosetta.asList(Rosetta.call(1120, this), rosettaV0 -> Rosetta.asEnum(rosettaV0, DTWPredecessor.class));
+        return Rosetta.asList(Rosetta.call(1211, this), rosettaV0 -> Rosetta.asEnum(rosettaV0, DTWPredecessor.class));
     }
 
     /**
@@ -113,7 +113,7 @@ public class DTWTrace extends NativeObject {
      * @param value the new value
      */
     public void setPredecessors(List<DTWPredecessor> value) {
-        Rosetta.call(1121, this, value);
+        Rosetta.call(1212, this, value);
     }
 
     /**
@@ -122,7 +122,7 @@ public class DTWTrace extends NativeObject {
      * @return the value of the C++ field {@code result}
      */
     public DTWResult getResult() {
-        return Rosetta.asObject(Rosetta.call(1122, this), DTWResult.class);
+        return Rosetta.asObject(Rosetta.call(1213, this), DTWResult.class);
     }
 
     /**
@@ -131,7 +131,7 @@ public class DTWTrace extends NativeObject {
      * @param value the new value
      */
     public void setResult(DTWResult value) {
-        Rosetta.call(1123, this, value);
+        Rosetta.call(1214, this, value);
     }
 
     /**
@@ -140,7 +140,7 @@ public class DTWTrace extends NativeObject {
      * @return the value of the C++ field {@code work}
      */
     public DTWWork getWork() {
-        return Rosetta.asObject(Rosetta.call(1124, this), DTWWork.class);
+        return Rosetta.asObject(Rosetta.call(1215, this), DTWWork.class);
     }
 
     /**
@@ -149,7 +149,7 @@ public class DTWTrace extends NativeObject {
      * @param value the new value
      */
     public void setWork(DTWWork value) {
-        Rosetta.call(1125, this, value);
+        Rosetta.call(1216, this, value);
     }
 
     /**
@@ -158,7 +158,7 @@ public class DTWTrace extends NativeObject {
      * @return the value of the C++ field {@code captured_entries}
      */
     public long getCapturedEntries() {
-        return Rosetta.asLong(Rosetta.call(1126, this));
+        return Rosetta.asLong(Rosetta.call(1217, this));
     }
 
     /**
@@ -167,6 +167,6 @@ public class DTWTrace extends NativeObject {
      * @param value the new value
      */
     public void setCapturedEntries(long value) {
-        Rosetta.call(1127, this, value);
+        Rosetta.call(1218, this, value);
     }
 }

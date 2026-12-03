@@ -33,7 +33,7 @@ public class EstimationOfDistribution extends NativeObject {
     @SuppressWarnings("this-escape")
     public EstimationOfDistribution() {
         super(RAW);
-        Rosetta.construct(this, EstimationOfDistribution.class, false, 1449);
+        Rosetta.construct(this, EstimationOfDistribution.class, false, 1757);
     }
 
     /**
@@ -46,7 +46,7 @@ public class EstimationOfDistribution extends NativeObject {
     @SuppressWarnings("this-escape")
     public EstimationOfDistribution(EstimationOfDistributionOptions options) {
         super(RAW);
-        Rosetta.construct(this, EstimationOfDistribution.class, false, 1449, options);
+        Rosetta.construct(this, EstimationOfDistribution.class, false, 1757, options);
     }
 
     /**
@@ -63,7 +63,7 @@ public class EstimationOfDistribution extends NativeObject {
      * @return the result
      */
     public double optimize(ArbitraryFunction function, Ref<double[]> coordinates, double[] lowerBound, double[] upperBound) {
-        final Object rosettaResult = Rosetta.call(1447, this, function, coordinates, lowerBound, upperBound);
+        final Object rosettaResult = Rosetta.call(1755, this, function, coordinates, lowerBound, upperBound);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -76,6 +76,6 @@ public class EstimationOfDistribution extends NativeObject {
      * @return The stored options.
      */
     public EstimationOfDistributionOptions options() {
-        return Rosetta.asObject(Rosetta.call(1448, this), EstimationOfDistributionOptions.class);
+        return Rosetta.asObject(Rosetta.call(1756, this), EstimationOfDistributionOptions.class);
     }
 }

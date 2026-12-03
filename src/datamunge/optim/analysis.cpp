@@ -1,280 +1,300 @@
 /// @file analysis.cpp
-/// @brief Pure optimizer fixtures, callback histories and explicit post-run plotting diagnostics.
-#include <algorithm>
-#include <datamunge/linalg/eigen.hpp>
+/// @brief Optimizer fixtures, callback histories and post-run diagnostics (wrapper over
+///        datamunge/optim/analysis.h).
 #include <datamunge/optim/analysis.hpp>
+
+#include "../plot/detail/builder.hpp"
+#include <algorithm>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/optim/detail/function_bridge.hpp>
 #include <datamunge/stats/formula.hpp>
-#include <format>
-#include <map>
-#include <numbers>
-#include <numeric>
-#include <random>
+#include <memory>
+#include <typeinfo>
 namespace datamunge::optim {
-/// @brief Internal dimension checks and stable scalar links.
+/// @brief Internal conversions between the C tables and DataFrames.
 namespace {
-/// @brief Require an exact finite vector shape.
-/// @param x Input vector, borrowed.
+/// @brief Owns a C trace table for the duration of a conversion.
+struct TableGuard {
+  datamunge_optim_TraceTable table{};  ///< The table.
+  ~TableGuard() { datamunge_optim_TraceTable_free(&table); }
+};
+/// @brief Copies one table column.
+/// @param p Column values (may be null when @p n is 0).
+/// @param n Row count.
+/// @return Owned column.
+std::vector<double> column(const double* p, std::size_t n) {
+  return n ? std::vector<double>(p, p + n) : std::vector<double>{};
+}
+/// @brief Appends x0,x1,... coordinate columns of a table with rows.
+/// @param out Frame being built.
+/// @param t Source table.
+void add_coordinates(dstruct::DataFrame& out, const datamunge_optim_TraceTable& t) {
+  if (!t.rows) return;
+  for (std::size_t j = 0; j < t.dimension; ++j)
+    out.add_column("x" + std::to_string(j), column(t.x + j * t.rows, t.rows));
+}
+/// @brief C text view of a string.
+/// @param s Borrowed string.
+/// @return View valid while @p s lives.
+datamunge_text ctext(const std::string& s) noexcept { return {s.data(), s.size()}; }
+/// @brief Fixture coordinate check (throws std::invalid_argument).
+/// @param x Coordinates.
 /// @param n Required positive length.
-/// @throws std::invalid_argument Shape mismatch or nonfinite entry.
 void check_point(const std::vector<double>& x, std::size_t n) {
-  if (x.size() != n || !n)
-    throw std::invalid_argument("optimization fixture: coordinate shape");
-  for (double v : x)
-    if (!std::isfinite(v))
-      throw std::invalid_argument(
-          "optimization fixture: nonfinite coordinates");
+  base::check(datamunge_optim_analysis_check_point(x.data(), x.size(), n));
 }
-/// @brief Numerically stable logistic inverse link.
-/// @param z Finite linear predictor.
-/// @return Probability in [0,1].
-double logistic(double z) {
-  return z >= 0 ? 1 / (1 + std::exp(-z)) : std::exp(z) / (1 + std::exp(z));
+/// @brief Compact six-significant-digit text of a value.
+/// @param v Value.
+/// @return Text as std::format("{:.6g}").
+std::string compact(double v) {
+  char buffer[64];
+  datamunge_optim_analysis_format_compact(v, buffer, sizeof buffer);
+  return buffer;
 }
+/// @brief Exposes a ResidualFunction as a C table for the post-fit diagnostics. A Jacobian
+/// whose rows do not all have one entry per coordinate is published with a column count
+/// different from the coordinate count, which the C checks report as a column mismatch.
+class ResidualBridge {
+ public:
+  /// @brief Borrow @p f for one diagnostic call.
+  /// @param f Residual interface.
+  explicit ResidualBridge(ResidualFunction& f) noexcept : f_(f) {}
+  /// @brief The C table.
+  /// @return Table whose self is this bridge.
+  datamunge_optim_ResidualFunction table() noexcept { return {this, &residuals, &jacobian}; }
+
+ private:
+  static datamunge_status residuals(void* p, const double* x, std::size_t n, const double** out,
+                                    std::size_t* size) {
+    auto& b = *static_cast<ResidualBridge*>(p);
+    return base::guard([&] {
+      b.point_.assign(x, x + n);
+      b.residuals_ = b.f_.residuals(b.point_);
+      *out = b.residuals_.data();
+      *size = b.residuals_.size();
+    });
+  }
+  static datamunge_status jacobian(void* p, const double* x, std::size_t n, const double** out,
+                                   std::size_t* rows, std::size_t* cols) {
+    auto& b = *static_cast<ResidualBridge*>(p);
+    return base::guard([&] {
+      b.point_.assign(x, x + n);
+      const auto m = b.f_.jacobian(b.point_);
+      std::size_t width = 0;
+      bool exact = true;
+      for (const auto& row : m) {
+        exact = exact && row.size() == n;
+        width = std::max(width, row.size());
+      }
+      if (!exact && width == n) ++width;
+      b.matrix_.assign(m.size() * width, 0.0);
+      for (std::size_t r = 0; r < m.size(); ++r)
+        std::copy(m[r].begin(), m[r].end(), b.matrix_.begin() + r * width);
+      *out = b.matrix_.data();
+      *rows = m.size();
+      *cols = width;
+    });
+  }
+  ResidualFunction& f_;             ///< Borrowed residual interface.
+  std::vector<double> point_;       ///< Reused coordinate copy.
+  std::vector<double> residuals_;   ///< Last residuals.
+  std::vector<double> matrix_;      ///< Last flattened Jacobian.
+};
 }  // namespace
 namespace detail {
+/// @brief Read access to a trace's C handle for the C plotting kernel.
+struct TraceAccess {
+  /// @brief The C trace of @p t.
+  /// @param t Trace.
+  /// @return Borrowed handle (null when empty).
+  static const datamunge_optim_OptimizationTrace* get(const OptimizationTrace& t) noexcept { return t.trace_.get(); }
+};
 double analysis_norm(const std::vector<double>& x) {
-  double n = 0;
-  for (double v : x) n = std::hypot(n, v);
-  return n;
+  return datamunge_optim_analysis_norm(x.data(), x.size());
 }
 double analysis_half_sse(const std::vector<double>& x) {
-  long double n = 0;
-  for (double v : x) n += .5L * v * v;
-  return static_cast<double>(n);
+  return datamunge_optim_analysis_half_sse(x.data(), x.size());
 }
 }  // namespace detail
+OptimizationTrace::OptimizationTrace(const OptimizationTrace& other) {
+  datamunge_optim_OptimizationTrace* copy = nullptr;
+  base::check(datamunge_optim_OptimizationTrace_clone(other.trace_.get(), &copy));
+  trace_.reset(copy);
+}
+OptimizationTrace& OptimizationTrace::operator=(const OptimizationTrace& other) {
+  if (this != &other) {
+    OptimizationTrace copy(other);
+    trace_ = std::move(copy.trace_);
+  }
+  return *this;
+}
 void OptimizationTrace::record(const std::string& kind,
                                const std::vector<double>& x, double value,
                                double norm, std::size_t terms,
                                double component) {
-  if (!points_.empty() && x.size() != points_[0].size())
-    throw std::invalid_argument("trace coordinate dimensions differ");
-  kinds_.push_back(kind);
-  points_.push_back(x);
-  values_.push_back(value);
-  norms_.push_back(norm);
-  components_.push_back(component);
-  term_cost_.push_back((term_cost_.empty() ? 0 : term_cost_.back()) + terms);
+  if (!trace_) {
+    datamunge_optim_OptimizationTrace* t = nullptr;
+    base::check(datamunge_optim_OptimizationTrace_create(&t));
+    trace_.reset(t);
+  }
+  base::check(datamunge_optim_OptimizationTrace_record(trace_.get(), ctext(kind), x.data(), x.size(), value, norm,
+                                                       terms, component));
 }
 dstruct::DataFrame OptimizationTrace::sample(ArbitraryFunction& f,
                                              const std::string& kind) const {
-  std::vector<double> events, values, norms, cost, components;
-  std::vector<std::vector<double>> points;
-  for (std::size_t i = 0; i < kinds_.size(); ++i)
-    if (kinds_[i] == kind) {
-      events.push_back(i + 1);
-      values.push_back(f.evaluate(points_[i]));
-      norms.push_back(norms_[i]);
-      cost.push_back(term_cost_[i]);
-      components.push_back(components_[i]);
-      points.push_back(points_[i]);
-    }
+  TableGuard g;
+  {
+    detail::FunctionBridge bridge;
+    base::check(datamunge_optim_OptimizationTrace_sample(trace_.get(), bridge.arbitrary(f), ctext(kind), &g.table));
+  }
+  const auto& t = g.table;
   dstruct::DataFrame out;
-  out.add_column("event", events);
-  out.add_column("value", values);
-  out.add_column("gradient_norm", norms);
-  out.add_column("term_gradients", cost);
-  out.add_column("component", components);
-  if (!points.empty())
-    for (std::size_t j = 0; j < points[0].size(); ++j) {
-      std::vector<double> v;
-      for (const auto& point : points) v.push_back(point[j]);
-      out.add_column("x" + std::to_string(j), v);
-    }
+  out.add_column("event", column(t.event, t.rows));
+  out.add_column("value", column(t.value, t.rows));
+  out.add_column("gradient_norm", column(t.gradient_norm, t.rows));
+  out.add_column("term_gradients", column(t.term_gradients, t.rows));
+  out.add_column("component", column(t.component, t.rows));
+  add_coordinates(out, t);
   return out;
 }
 dstruct::DataFrame OptimizationTrace::values() const {
-  std::vector<double> events, values, norms, cost;
-  std::vector<std::vector<double>> points;
-  for (std::size_t i = 0; i < kinds_.size(); ++i)
-    if (kinds_[i] == "value" || kinds_[i] == "residuals") {
-      events.push_back(i + 1);
-      values.push_back(values_[i]);
-      norms.push_back(norms_[i]);
-      cost.push_back(term_cost_[i]);
-      points.push_back(points_[i]);
-    }
+  TableGuard g;
+  base::check(datamunge_optim_OptimizationTrace_values(trace_.get(), &g.table));
+  const auto& t = g.table;
   dstruct::DataFrame out;
-  out.add_column("event", events);
-  out.add_column("value", values);
-  out.add_column("gradient_norm", norms);
-  out.add_column("term_gradients", cost);
-  if (!points.empty())
-    for (std::size_t j = 0; j < points[0].size(); ++j) {
-      std::vector<double> v;
-      for (const auto& point : points) v.push_back(point[j]);
-      out.add_column("x" + std::to_string(j), v);
-    }
+  out.add_column("event", column(t.event, t.rows));
+  out.add_column("value", column(t.value, t.rows));
+  out.add_column("gradient_norm", column(t.gradient_norm, t.rows));
+  out.add_column("term_gradients", column(t.term_gradients, t.rows));
+  add_coordinates(out, t);
   return out;
 }
 dstruct::DataFrame OptimizationTrace::requests() const {
+  TableGuard g;
+  base::check(datamunge_optim_OptimizationTrace_requests(trace_.get(), &g.table));
+  const auto& t = g.table;
+  std::vector<std::string> kinds;
+  kinds.reserve(t.rows);
+  for (std::size_t i = 0; i < t.rows; ++i) {
+    const auto k = datamunge_optim_OptimizationTrace_kind(trace_.get(), i);
+    kinds.emplace_back(k.data, k.size);
+  }
   dstruct::DataFrame out;
-  std::vector<double> events;
-  for (std::size_t i = 0; i < calls(); ++i) events.push_back(i + 1);
-  out.add_column("event", events);
-  out.add_column("kind", kinds_);
-  out.add_column("value", values_);
-  out.add_column("gradient_norm", norms_);
-  out.add_column("term_gradients", term_cost_);
-  out.add_column("component", components_);
-  if (!points_.empty())
-    for (std::size_t j = 0; j < points_[0].size(); ++j) {
-      std::vector<double> v;
-      for (const auto& point : points_)
-        v.push_back(j < point.size() ? point[j] : NAN);
-      out.add_column("x" + std::to_string(j), v);
-    }
+  out.add_column("event", column(t.event, t.rows));
+  out.add_column("kind", kinds);
+  out.add_column("value", column(t.value, t.rows));
+  out.add_column("gradient_norm", column(t.gradient_norm, t.rows));
+  out.add_column("term_gradients", column(t.term_gradients, t.rows));
+  out.add_column("component", column(t.component, t.rows));
+  add_coordinates(out, t);
   return out;
 }
 dstruct::DataFrame OptimizationTrace::counts() const {
-  std::map<std::string, double> counts;
-  for (const auto& kind : kinds_) ++counts[kind];
+  datamunge_text* kinds = nullptr;
+  double* calls = nullptr;
+  std::size_t n = 0;
+  base::check(datamunge_optim_OptimizationTrace_counts(trace_.get(), &kinds, &calls, &n));
+  base::CBuffer<datamunge_text> owned_kinds(kinds);
+  base::CBuffer<double> owned_calls(calls);
   std::vector<std::string> names;
-  std::vector<double> values;
-  for (const auto& [k, v] : counts) {
-    names.push_back(k);
-    values.push_back(v);
-  }
-  names.push_back("term_gradient_equivalents");
-  values.push_back(term_cost_.empty() ? 0 : term_cost_.back());
+  names.reserve(n);
+  for (std::size_t i = 0; i < n; ++i) names.emplace_back(kinds[i].data, kinds[i].size);
   dstruct::DataFrame out;
   out.add_column("kind", names);
-  out.add_column("calls", values);
+  out.add_column("calls", column(calls, n));
   return out;
 }
 dstruct::DataFrame OptimizationRun::summary() const {
   dstruct::DataFrame out;
-  out.add_column("value",
-                 std::vector<std::string>{std::format("{:.6g}", value)});
-  out.add_column("checked_value", std::vector<std::string>{
-                                      std::format("{:.6g}", checked_value)});
-  out.add_column("gradient_norm", std::vector<std::string>{
-                                      std::format("{:.6g}", gradient_norm)});
+  out.add_column("value", std::vector<std::string>{compact(value)});
+  out.add_column("checked_value", std::vector<std::string>{compact(checked_value)});
+  out.add_column("gradient_norm", std::vector<std::string>{compact(gradient_norm)});
   out.add_column("callbacks", std::vector<double>{double(trace.calls())});
   out.add_column("exception", std::vector<std::string>{exception});
   for (std::size_t j = 0; j < coordinates.size(); ++j)
-    out.add_column(
-        "x" + std::to_string(j),
-        std::vector<std::string>{std::format("{:.6g}", coordinates[j])});
+    out.add_column("x" + std::to_string(j), std::vector<std::string>{compact(coordinates[j])});
   return out;
 }
 QuadraticObjective::QuadraticObjective(std::vector<double> d,
                                        std::vector<double> centre,
                                        double coupling, double angle)
     : centre_(std::move(centre)) {
-  check_point(d, d.size());
-  check_point(centre_, d.size());
-  if (!std::isfinite(coupling) || coupling < 0 || !std::isfinite(angle))
-    throw std::invalid_argument("quadratic coupling/angle");
-  for (double v : d)
-    if (v <= 0)
-      throw std::invalid_argument("quadratic curvature must be positive");
-  const auto n = d.size();
-  matrix_.assign(n, std::vector<double>(n, coupling));
-  for (std::size_t i = 0; i < n; ++i) matrix_[i][i] += d[i];
-  if (n >= 2 && angle != 0) {
-    auto rotation = std::vector<std::vector<double>>(n, std::vector<double>(n));
-    for (std::size_t i = 0; i < n; ++i) rotation[i][i] = 1;
-    rotation[0][0] = rotation[1][1] = std::cos(angle);
-    rotation[0][1] = -std::sin(angle);
-    rotation[1][0] = std::sin(angle);
-    auto old = matrix_;
-    for (std::size_t i = 0; i < n; ++i)
-      for (std::size_t j = 0; j < n; ++j) {
-        long double v = 0;
-        for (std::size_t a = 0; a < n; ++a)
-          for (std::size_t b = 0; b < n; ++b)
-            v += rotation[i][a] * old[a][b] * rotation[j][b];
-        matrix_[i][j] = v;
-      }
-  }
+  std::vector<double> matrix(d.size() * d.size());
+  base::check(datamunge_optim_QuadraticObjective_build(d.data(), d.size(), centre_.data(), centre_.size(), coupling,
+                                                       angle, matrix.data()));
+  matrix_ = std::move(matrix);
 }
 double QuadraticObjective::evaluate(const std::vector<double>& x) {
-  const auto g = gradient(x);
-  long double v = 0;
-  for (std::size_t i = 0; i < x.size(); ++i)
-    v += .5L * (x[i] - centre_[i]) * g[i];
+  if (typeid(*this) != typeid(QuadraticObjective)) {
+    // A subclass may override gradient(): compose through it as before the port.
+    const auto g = gradient(x);
+    long double v = 0;
+    for (std::size_t i = 0; i < x.size(); ++i) v += .5L * (x[i] - centre_[i]) * g[i];
+    return v;
+  }
+  const datamunge_optim_QuadraticObjective f{centre_.size(), centre_.data(), matrix_.data()};
+  double v = 0;
+  base::check(datamunge_optim_QuadraticObjective_evaluate(&f, x.data(), x.size(), &v));
   return v;
 }
 std::vector<double> QuadraticObjective::gradient(const std::vector<double>& x) {
-  check_point(x, centre_.size());
-  std::vector<double> g(x.size());
-  for (std::size_t i = 0; i < x.size(); ++i) {
-    long double v = 0;
-    for (std::size_t j = 0; j < x.size(); ++j)
-      v += matrix_[i][j] * (static_cast<long double>(x[j]) - centre_[j]);
-    g[i] = v;
-  }
+  const datamunge_optim_QuadraticObjective f{centre_.size(), centre_.data(), matrix_.data()};
+  std::vector<double> g(centre_.size());
+  base::check(datamunge_optim_QuadraticObjective_gradient(&f, x.data(), x.size(), g.data()));
   return g;
 }
 std::vector<std::vector<double>> QuadraticObjective::hessian(
     const std::vector<double>& x) {
   check_point(x, centre_.size());
-  return matrix_;
+  const auto n = centre_.size();
+  std::vector<std::vector<double>> out(n);
+  for (std::size_t i = 0; i < n; ++i)
+    out[i].assign(matrix_.begin() + i * n, matrix_.begin() + (i + 1) * n);
+  return out;
 }
-SmoothBenchmark::SmoothBenchmark(std::string name) : name_(std::move(name)) {
-  if (name_ != "rosenbrock" && name_ != "rastrigin" && name_ != "bumpy")
-    throw std::invalid_argument("unknown smooth benchmark");
+SmoothBenchmark::SmoothBenchmark(std::string name) {
+  base::check(datamunge_optim_SmoothBenchmark_parse(ctext(name), &kind_));
 }
 double SmoothBenchmark::evaluate(const std::vector<double>& x) {
-  check_point(x, 2);
-  if (name_ == "bumpy")
-    return std::pow(x[0] - 3, 2) + std::pow(x[1] + 1, 2) +
-           5 * std::sin(x[0]) * std::cos(x[1]);
-  if (name_ == "rosenbrock")
-    return std::pow(1 - x[0], 2) + 100 * std::pow(x[1] - x[0] * x[0], 2);
-  return 20 + x[0] * x[0] + x[1] * x[1] -
-         10 * std::cos(2 * std::numbers::pi * x[0]) -
-         10 * std::cos(2 * std::numbers::pi * x[1]);
+  double v = 0;
+  base::check(datamunge_optim_SmoothBenchmark_evaluate(kind_, x.data(), x.size(), &v));
+  return v;
 }
 std::vector<double> SmoothBenchmark::gradient(const std::vector<double>& x) {
-  check_point(x, 2);
-  if (name_ == "bumpy")
-    return {2 * (x[0] - 3) + 5 * std::cos(x[0]) * std::cos(x[1]),
-            2 * (x[1] + 1) - 5 * std::sin(x[0]) * std::sin(x[1])};
-  if (name_ == "rosenbrock")
-    return {-2 * (1 - x[0]) - 400 * x[0] * (x[1] - x[0] * x[0]),
-            200 * (x[1] - x[0] * x[0])};
-  return {
-      2 * x[0] + 20 * std::numbers::pi * std::sin(2 * std::numbers::pi * x[0]),
-      2 * x[1] + 20 * std::numbers::pi * std::sin(2 * std::numbers::pi * x[1])};
+  std::vector<double> g(2);
+  base::check(datamunge_optim_SmoothBenchmark_gradient(kind_, x.data(), x.size(), g.data()));
+  return g;
 }
 std::vector<std::vector<double>> SmoothBenchmark::hessian(
     const std::vector<double>& x) {
-  check_point(x, 2);
-  if (name_ == "bumpy") {
-    double d = 2 - 5 * std::sin(x[0]) * std::cos(x[1]),
-           off = -5 * std::cos(x[0]) * std::sin(x[1]);
-    return {{d, off}, {off, d}};
-  }
-  if (name_ == "rosenbrock")
-    return {{2 - 400 * x[1] + 1200 * x[0] * x[0], -400 * x[0]},
-            {-400 * x[0], 200}};
-  return {{2 + 40 * std::numbers::pi * std::numbers::pi *
-                   std::cos(2 * std::numbers::pi * x[0]),
-           0},
-          {0, 2 + 40 * std::numbers::pi * std::numbers::pi *
-                      std::cos(2 * std::numbers::pi * x[1])}};
+  double h[4];
+  base::check(datamunge_optim_SmoothBenchmark_hessian(kind_, x.data(), x.size(), h));
+  return {{h[0], h[1]}, {h[2], h[3]}};
 }
 EqualityQuadratic::EqualityQuadratic(std::vector<double> target, double total)
     : target_(std::move(target)), total_(total) {
-  check_point(target_, target_.size());
-  if (!std::isfinite(total))
-    throw std::invalid_argument("nonfinite equality total");
+  const datamunge_optim_EqualityQuadratic f{target_.size(), target_.data(), total_};
+  base::check(datamunge_optim_EqualityQuadratic_validate(&f));
 }
 double EqualityQuadratic::evaluate(const std::vector<double>& x) {
-  return detail::analysis_half_sse(gradient(x));
+  if (typeid(*this) != typeid(EqualityQuadratic)) return detail::analysis_half_sse(gradient(x));  // subclass gradient()
+  const datamunge_optim_EqualityQuadratic f{target_.size(), target_.data(), total_};
+  double v = 0;
+  base::check(datamunge_optim_EqualityQuadratic_evaluate(&f, x.data(), x.size(), &v));
+  return v;
 }
 std::vector<double> EqualityQuadratic::gradient(const std::vector<double>& x) {
-  check_point(x, target_.size());
-  auto g = x;
-  for (std::size_t j = 0; j < x.size(); ++j) g[j] -= target_[j];
+  const datamunge_optim_EqualityQuadratic f{target_.size(), target_.data(), total_};
+  std::vector<double> g(target_.size());
+  base::check(datamunge_optim_EqualityQuadratic_gradient(&f, x.data(), x.size(), g.data()));
   return g;
 }
 std::vector<double> EqualityQuadratic::constraints(
     const std::vector<double>& x) {
-  check_point(x, target_.size());
-  return {std::accumulate(x.begin(), x.end(), 0.) - total_};
+  const datamunge_optim_EqualityQuadratic f{target_.size(), target_.data(), total_};
+  double v = 0;
+  base::check(datamunge_optim_EqualityQuadratic_constraint(&f, x.data(), x.size(), &v));
+  return {v};
 }
 std::vector<std::vector<double>> EqualityQuadratic::constraint_jacobian(
     const std::vector<double>& x) {
@@ -283,23 +303,28 @@ std::vector<std::vector<double>> EqualityQuadratic::constraint_jacobian(
 }
 NonnegativeQuadratic::NonnegativeQuadratic(std::vector<double> target)
     : target_(std::move(target)) {
-  check_point(target_, target_.size());
+  const datamunge_optim_NonnegativeQuadratic f{target_.size(), target_.data()};
+  base::check(datamunge_optim_NonnegativeQuadratic_validate(&f));
 }
 double NonnegativeQuadratic::evaluate(const std::vector<double>& x) {
-  return detail::analysis_half_sse(gradient(x));
+  if (typeid(*this) != typeid(NonnegativeQuadratic)) return detail::analysis_half_sse(gradient(x));  // subclass gradient()
+  const datamunge_optim_NonnegativeQuadratic f{target_.size(), target_.data()};
+  double v = 0;
+  base::check(datamunge_optim_NonnegativeQuadratic_evaluate(&f, x.data(), x.size(), &v));
+  return v;
 }
 std::vector<double> NonnegativeQuadratic::gradient(
     const std::vector<double>& x) {
-  check_point(x, target_.size());
-  auto g = x;
-  for (std::size_t j = 0; j < x.size(); ++j) g[j] -= target_[j];
+  const datamunge_optim_NonnegativeQuadratic f{target_.size(), target_.data()};
+  std::vector<double> g(target_.size());
+  base::check(datamunge_optim_NonnegativeQuadratic_gradient(&f, x.data(), x.size(), g.data()));
   return g;
 }
 std::vector<double> NonnegativeQuadratic::inequalities(
     const std::vector<double>& x) {
-  check_point(x, target_.size());
-  auto g = x;
-  for (auto& v : g) v = -v;
+  const datamunge_optim_NonnegativeQuadratic f{target_.size(), target_.data()};
+  std::vector<double> g(target_.size());
+  base::check(datamunge_optim_NonnegativeQuadratic_inequalities(&f, x.data(), x.size(), g.data()));
   return g;
 }
 std::vector<std::vector<double>> NonnegativeQuadratic::inequality_jacobian(
@@ -312,9 +337,42 @@ std::vector<std::vector<double>> NonnegativeQuadratic::inequality_jacobian(
 LeastSquaresObjective::LeastSquaresObjective(
     std::vector<std::vector<double>> design, std::vector<double> response)
     : design_(std::move(design)), response_(std::move(response)) {
-  check_point(response_, design_.size());
-  if (design_.empty()) throw std::invalid_argument("empty least squares data");
-  for (const auto& row : design_) check_point(row, design_[0].size());
+  std::vector<std::size_t> sizes;
+  sizes.reserve(design_.size());
+  rows_.reserve(design_.size());
+  for (const auto& row : design_) {
+    rows_.push_back(row.data());
+    sizes.push_back(row.size());
+  }
+  base::check(datamunge_optim_LeastSquaresObjective_validate(rows_.data(), sizes.data(), design_.size(),
+                                                             response_.data(), response_.size()));
+}
+LeastSquaresObjective::LeastSquaresObjective(const LeastSquaresObjective& other)
+    : DifferentiableSeparableFunction(other), design_(other.design_), response_(other.response_) {
+  rows_.reserve(design_.size());
+  for (const auto& row : design_) rows_.push_back(row.data());
+}
+LeastSquaresObjective::LeastSquaresObjective(LeastSquaresObjective&& other) noexcept
+    : DifferentiableSeparableFunction(std::move(other)),
+      design_(std::move(other.design_)),
+      response_(std::move(other.response_)),
+      rows_(std::move(other.rows_)) {}
+LeastSquaresObjective& LeastSquaresObjective::operator=(const LeastSquaresObjective& other) {
+  if (this != &other) {
+    LeastSquaresObjective copy(other);
+    *this = std::move(copy);
+  }
+  return *this;
+}
+LeastSquaresObjective& LeastSquaresObjective::operator=(LeastSquaresObjective&& other) noexcept {
+  if (this == &other) return *this;
+  design_ = std::move(other.design_);
+  response_ = std::move(other.response_);
+  rows_ = std::move(other.rows_);
+  return *this;
+}
+datamunge_optim_LeastSquaresObjective LeastSquaresObjective::view() const noexcept {
+  return {response_.size(), design_.empty() ? 0 : design_[0].size(), rows_.data(), response_.data()};
 }
 LeastSquaresObjective LeastSquaresObjective::from_data(
     const dstruct::DataFrame& data, const std::string& formula) {
@@ -327,57 +385,53 @@ LeastSquaresObjective LeastSquaresObjective::from_data(
   return LeastSquaresObjective(x, matrix.y);
 }
 double LeastSquaresObjective::evaluate(const std::vector<double>& x) {
-  long double v = 0;
-  for (std::size_t i = 0; i < response_.size(); ++i) v += evaluate_term(x, i);
+  if (typeid(*this) != typeid(LeastSquaresObjective)) {
+    // A subclass may override evaluate_term(): compose through it as before the port.
+    long double v = 0;
+    for (std::size_t i = 0; i < response_.size(); ++i) v += evaluate_term(x, i);
+    return v;
+  }
+  const auto f = view();
+  double v = 0;
+  base::check(datamunge_optim_LeastSquaresObjective_evaluate(&f, x.data(), x.size(), &v));
   return v;
 }
 std::vector<double> LeastSquaresObjective::gradient(
     const std::vector<double>& x) {
-  check_point(x, design_[0].size());
-  std::vector<double> g(x.size());
-  for (std::size_t i = 0; i < response_.size(); ++i) {
-    auto term = gradient_term(x, i);
-    for (std::size_t j = 0; j < x.size(); ++j) g[j] += term[j];
+  if (typeid(*this) != typeid(LeastSquaresObjective)) {
+    // A subclass may override gradient_term(): compose through it as before the port.
+    check_point(x, design_[0].size());
+    std::vector<double> g(x.size());
+    for (std::size_t i = 0; i < response_.size(); ++i) {
+      auto term = gradient_term(x, i);
+      for (std::size_t j = 0; j < x.size(); ++j) g[j] += term[j];
+    }
+    return g;
   }
+  const auto f = view();
+  std::vector<double> g(f.cols);
+  base::check(datamunge_optim_LeastSquaresObjective_gradient(&f, x.data(), x.size(), g.data()));
   return g;
 }
 double LeastSquaresObjective::evaluate_term(const std::vector<double>& x,
                                             std::size_t i) {
-  check_point(x, design_[0].size());
-  if (i >= response_.size())
-    throw std::invalid_argument("least squares component index");
-  long double r = -response_[i];
-  for (std::size_t j = 0; j < x.size(); ++j) r += design_[i][j] * x[j];
-  return .5 * r * r;
+  const auto f = view();
+  double v = 0;
+  base::check(datamunge_optim_LeastSquaresObjective_evaluate_term(&f, x.data(), x.size(), i, &v));
+  return v;
 }
 std::vector<double> LeastSquaresObjective::gradient_term(
     const std::vector<double>& x, std::size_t i) {
-  check_point(x, design_[0].size());
-  if (i >= response_.size())
-    throw std::invalid_argument("least squares component index");
-  long double r = -response_[i];
-  for (std::size_t j = 0; j < x.size(); ++j) r += design_[i][j] * x[j];
-  auto g = design_[i];
-  for (auto& v : g) v *= r;
+  const auto f = view();
+  std::vector<double> g(f.cols);
+  base::check(datamunge_optim_LeastSquaresObjective_gradient_term(&f, x.data(), x.size(), i, g.data()));
   return g;
 }
 double LeastSquaresObjective::mean_loss_lipschitz() const {
-  const auto p = design_[0].size();
-  linalg::DenseMatrix<double> gram(p, p, 0.);
-  for (std::size_t j = 0; j < p; ++j)
-    for (std::size_t k = j; k < p; ++k) {
-      long double v = 0;
-      for (const auto& row : design_)
-        v += static_cast<long double>(row[j]) * row[k];
-      const double entry = v / design_.size();
-      if (!std::isfinite(entry))
-        throw std::overflow_error("nonfinite mean-loss Gram matrix");
-      gram(j, k) = gram(k, j) = entry;
-    }
-  const double result = linalg::symmetric_eigen(gram).eigenvalues[0];
-  if (!std::isfinite(result))
-    throw std::overflow_error("nonfinite mean-loss Lipschitz constant");
-  return std::max(0., result);
+  const auto f = view();
+  double v = 0;
+  base::check(datamunge_optim_LeastSquaresObjective_mean_loss_lipschitz(&f, &v));
+  return v;
 }
 L1LeastSquaresObjective::L1LeastSquaresObjective(
     std::vector<std::vector<double>> x, std::vector<double> y, double lambda,
@@ -385,254 +439,188 @@ L1LeastSquaresObjective::L1LeastSquaresObjective(
     : least_squares_(std::move(x), std::move(y)),
       lambda_(lambda),
       penalize_first_(first) {
-  if (!std::isfinite(lambda) || lambda < 0)
-    throw std::invalid_argument("invalid L1 penalty");
+  base::check(datamunge_optim_L1LeastSquaresObjective_validate_lambda(lambda));
 }
 double L1LeastSquaresObjective::evaluate(const std::vector<double>& x) {
-  long double v = least_squares_.evaluate(x) / least_squares_.num_functions();
-  for (std::size_t j = penalize_first_ ? 0 : 1; j < x.size(); ++j)
-    v += lambda_ * std::abs(x[j]);
+  const datamunge_optim_L1LeastSquaresObjective f{least_squares_.view(), lambda_, penalize_first_};
+  double v = 0;
+  base::check(datamunge_optim_L1LeastSquaresObjective_evaluate(&f, x.data(), x.size(), &v));
   return v;
 }
 std::vector<double> L1LeastSquaresObjective::gradient(
     const std::vector<double>& x) {
-  auto g = least_squares_.gradient(x);
-  for (auto& v : g) v /= least_squares_.num_functions();
+  const datamunge_optim_L1LeastSquaresObjective f{least_squares_.view(), lambda_, penalize_first_};
+  std::vector<double> g(f.least_squares.cols);
+  base::check(datamunge_optim_L1LeastSquaresObjective_gradient(&f, x.data(), x.size(), g.data()));
   return g;
 }
 std::vector<double> L1LeastSquaresObjective::proximal(
     const std::vector<double>& x, double step) {
-  check_point(x, least_squares_.design()[0].size());
-  if (!std::isfinite(step) || step <= 0)
-    throw std::invalid_argument("positive finite proximal step required");
-  auto out = x;
-  for (std::size_t j = penalize_first_ ? 0 : 1; j < x.size(); ++j)
-    out[j] = std::copysign(std::max(0., std::abs(x[j]) - step * lambda_), x[j]);
+  const datamunge_optim_L1LeastSquaresObjective f{least_squares_.view(), lambda_, penalize_first_};
+  std::vector<double> out(f.least_squares.cols);
+  base::check(datamunge_optim_L1LeastSquaresObjective_proximal(&f, x.data(), x.size(), step, out.data()));
   return out;
 }
-CurveResidual::CurveResidual(const dstruct::DataFrame& data, std::string model)
-    : model_(std::move(model)) {
-  if (model_ != "exponential" && model_ != "exponential_offset" &&
-      model_ != "logistic")
-    throw std::invalid_argument("unknown curve family");
+CurveResidual::CurveResidual(const dstruct::DataFrame& data, std::string model) {
+  base::check(datamunge_optim_CurveModel_parse(ctext(model), "unknown curve family", &model_));
   for (std::size_t i = 0; i < data.nrows(); ++i) {
     if (data.is_null("x", i) || data.is_null("y", i))
       throw std::invalid_argument("missing curve data");
     x_.push_back(data.double_at("x", i));
     y_.push_back(data.double_at("y", i));
   }
-  check_point(x_, data.nrows());
-  check_point(y_, data.nrows());
+  const datamunge_optim_CurveResidual f{data.nrows(), x_.data(), y_.data(), model_};
+  base::check(datamunge_optim_CurveResidual_validate(&f));
 }
 std::vector<double> CurveResidual::predict(const std::vector<double>& x) {
-  check_point(x, model_ == "exponential" ? 2 : 3);
-  std::vector<double> out;
-  for (double t : x_)
-    out.push_back(model_ == "logistic"
-                      ? x[0] * logistic(x[1] * (t - x[2]))
-                      : x[0] * std::exp(-x[1] * t) +
-                            (model_ == "exponential_offset" ? x[2] : 0));
+  const datamunge_optim_CurveResidual f{x_.size(), x_.data(), y_.data(), model_};
+  std::vector<double> out(x_.size());
+  base::check(datamunge_optim_CurveResidual_predict(&f, x.data(), x.size(), out.data()));
   return out;
 }
 std::vector<double> CurveResidual::residuals(const std::vector<double>& x) {
-  auto r = predict(x);
-  for (std::size_t i = 0; i < r.size(); ++i) r[i] -= y_[i];
-  return r;
+  const datamunge_optim_CurveResidual f{x_.size(), x_.data(), y_.data(), model_};
+  std::vector<double> out(x_.size());
+  base::check(datamunge_optim_CurveResidual_residuals(&f, x.data(), x.size(), out.data()));
+  return out;
 }
 std::vector<std::vector<double>> CurveResidual::jacobian(
     const std::vector<double>& x) {
-  check_point(x, model_ == "exponential" ? 2 : 3);
-  std::vector<std::vector<double>> out;
-  for (double t : x_)
-    if (model_ != "logistic") {
-      const auto e = std::exp(-x[1] * t);
-      std::vector<double> row{e, -x[0] * t * e};
-      if (model_ == "exponential_offset") row.push_back(1);
-      out.push_back(row);
-    } else {
-      const auto p = logistic(x[1] * (t - x[2]));
-      out.push_back(
-          {p, x[0] * (t - x[2]) * p * (1 - p), -x[0] * x[1] * p * (1 - p)});
-    }
+  const datamunge_optim_CurveResidual f{x_.size(), x_.data(), y_.data(), model_};
+  const auto p = datamunge_optim_CurveModel_parameters(model_);
+  std::vector<double> flat(x_.size() * p);
+  base::check(datamunge_optim_CurveResidual_jacobian(&f, x.data(), x.size(), flat.data()));
+  std::vector<std::vector<double>> out(x_.size());
+  for (std::size_t i = 0; i < x_.size(); ++i) out[i].assign(flat.begin() + i * p, flat.begin() + (i + 1) * p);
   return out;
 }
 dstruct::DataFrame optimization_curve_data(const std::string& model,
                                            std::size_t n, std::uint64_t seed) {
-  if (n < 3 || (model != "exponential" && model != "exponential_offset" &&
-                model != "logistic"))
-    throw std::invalid_argument("invalid curve recipe");
-  std::mt19937_64 rng(seed);
-  std::normal_distribution<double> noise(
-      0, model == "exponential" ? .05
-                                : (model == "exponential_offset" ? .1 : .15));
-  std::vector<double> x, y, truth;
-  for (std::size_t i = 0; i < n; ++i) {
-    double t = model == "exponential"
-                   ? 5. * i / (n - 1)
-                   : i * (model == "exponential_offset" ? .25 : .2);
-    double m = model == "exponential" ? 2.5 * std::exp(-.7 * t)
-                                      : (model == "exponential_offset"
-                                             ? 5 * std::exp(-.7 * t) + 1
-                                             : 10 * logistic(1.5 * (t - 5)));
-    x.push_back(t);
-    truth.push_back(m);
-    y.push_back(m + noise(rng));
-  }
+  double* x = nullptr;
+  double* y = nullptr;
+  double* truth = nullptr;
+  base::check(datamunge_optim_optimization_curve_data(ctext(model), n, seed, &x, &y, &truth));
+  base::CBuffer<double> ox(x), oy(y), ot(truth);
   dstruct::DataFrame out;
-  out.add_column("x", x);
-  out.add_column("y", y);
-  out.add_column("truth", truth);
+  out.add_column("x", column(x, n));
+  out.add_column("y", column(y, n));
+  out.add_column("truth", column(truth, n));
   return out;
 }
 graphics::RPlot optimization_comparison(
     ArbitraryFunction& objective, const std::vector<OptimizationRun>& runs,
     const std::vector<std::string>& labels, const std::string& kind,
     double reference, bool best_observed, bool term_axis) {
-  if (runs.size() != labels.size())
-    throw std::invalid_argument("optimization labels mismatch");
-  const std::vector<graphics::RGB> colors{{40, 100, 190}, {190, 100, 35},
-                                          {70, 145, 90},  {140, 75, 160},
-                                          {70, 155, 170}, {170, 80, 90}};
+  std::vector<const datamunge_optim_OptimizationTrace*> traces;
+  traces.reserve(runs.size());
+  for (const auto& run : runs) traces.push_back(detail::TraceAccess::get(run.trace));
+  const graphics::detail::TextArray text(labels);
   auto plot = graphics::RPlot::create();
-  double lo = INFINITY, hi = -INFINITY;
-  bool any = false;
-  for (std::size_t i = 0; i < runs.size(); ++i) {
-    const auto data = runs[i].trace.sample(objective, kind);
-    std::vector<double> x, y;
-    double best = INFINITY;
-    for (std::size_t j = 0; j < data.nrows(); ++j) {
-      double v = data.double_at("value", j);
-      if (!std::isfinite(v)) continue;
-      best = std::min(best, v);
-      v = best_observed ? best : v;
-      double z = std::log10(std::max(1e-14, v - reference));
-      x.push_back(data.double_at(term_axis ? "term_gradients" : "event", j));
-      y.push_back(z);
-      lo = std::min(lo, z);
-      hi = std::max(hi, z);
-    }
-    if (!x.empty()) {
-      any = true;
-      plot.line(x, y, labels[i], colors[i % colors.size()]);
-    }
+  {
+    detail::FunctionBridge bridge;
+    graphics::detail::Builder b(plot);
+    base::check(datamunge_optim_optimization_comparison(b.c(), bridge.arbitrary(objective), traces.data(),
+                                                        traces.size(), text.data(), text.size(), ctext(kind),
+                                                        reference, best_observed, term_axis));
   }
-  if (!any) throw std::invalid_argument("no finite optimization samples");
-  std::vector<graphics::RGB> palette;
-  for (std::size_t i = 0; i < labels.size(); ++i)
-    palette.push_back(colors[i % colors.size()]);
-  plot.title(best_observed ? "Best evaluated trial"
-                           : "Objective at requested points")
-      .x_label(term_axis ? "nominal component gradients"
-                         : "callback request index")
-      .y_label("log10 objective gap (floor 1e-14)")
-      .y_limits(lo - .1, hi + std::max(1., .5 * (hi - lo)))
-      .legend(labels, palette);
   return plot;
 }
 
 std::vector<double> EqualityQuadratic::optimum() const {
-  const double excess =
-      (std::accumulate(target_.begin(), target_.end(), 0.) - total_) /
-      target_.size();
-  auto x = target_;
-  for (auto& v : x) v -= excess;
+  const datamunge_optim_EqualityQuadratic f{target_.size(), target_.data(), total_};
+  std::vector<double> x(target_.size());
+  datamunge_optim_EqualityQuadratic_optimum(&f, x.data());
   return x;
 }
 dstruct::DataFrame EqualityQuadratic::diagnostics(
     const std::vector<double>& x) {
-  auto g = gradient(x), truth = optimum();
-  const auto mu =
-      (std::accumulate(target_.begin(), target_.end(), 0.) - total_) /
-      target_.size();
-  std::vector<double> distance = x;
-  for (std::size_t j = 0; j < x.size(); ++j) {
-    g[j] += mu;
-    distance[j] -= truth[j];
+  if (typeid(*this) != typeid(EqualityQuadratic)) {
+    // A subclass may override gradient()/constraints(): compose through them as before the port.
+    auto g = gradient(x), truth = optimum();
+    double total = 0.;
+    for (double t : target_) total += t;
+    const auto mu = (total - total_) / target_.size();
+    std::vector<double> distance = x;
+    for (std::size_t j = 0; j < x.size(); ++j) {
+      g[j] += mu;
+      distance[j] -= truth[j];
+    }
+    dstruct::DataFrame out;
+    out.add_column("feasibility", std::vector<double>{std::abs(constraints(x)[0])});
+    out.add_column("stationarity", std::vector<double>{detail::analysis_norm(g)});
+    out.add_column("distance", std::vector<double>{detail::analysis_norm(distance)});
+    out.add_column("multiplier", std::vector<double>{mu});
+    return out;
   }
+  const datamunge_optim_EqualityQuadratic f{target_.size(), target_.data(), total_};
+  datamunge_optim_EqualityDiagnostics d{};
+  base::check(datamunge_optim_EqualityQuadratic_diagnostics(&f, x.data(), x.size(), &d));
   dstruct::DataFrame out;
-  out.add_column("feasibility",
-                 std::vector<double>{std::abs(constraints(x)[0])});
-  out.add_column("stationarity", std::vector<double>{detail::analysis_norm(g)});
-  out.add_column("distance",
-                 std::vector<double>{detail::analysis_norm(distance)});
-  out.add_column("multiplier", std::vector<double>{mu});
+  out.add_column("feasibility", std::vector<double>{d.feasibility});
+  out.add_column("stationarity", std::vector<double>{d.stationarity});
+  out.add_column("distance", std::vector<double>{d.distance});
+  out.add_column("multiplier", std::vector<double>{d.multiplier});
   return out;
 }
 std::vector<double> NonnegativeQuadratic::optimum() const {
-  auto x = target_;
-  for (auto& v : x) v = std::max(0., v);
+  const datamunge_optim_NonnegativeQuadratic f{target_.size(), target_.data()};
+  std::vector<double> x(target_.size());
+  datamunge_optim_NonnegativeQuadratic_optimum(&f, x.data());
   return x;
 }
 std::vector<double> NonnegativeQuadratic::barrier_optimum(double mu) const {
-  if (!std::isfinite(mu) || mu <= 0)
-    throw std::invalid_argument("invalid barrier weight");
-  auto x = target_;
-  for (auto& t : x) {
-    const double root = std::hypot(t, 2 * std::sqrt(mu));
-    t = t >= 0 ? .5 * t + .5 * root : 2 * mu / (root - t);
-  }
+  const datamunge_optim_NonnegativeQuadratic f{target_.size(), target_.data()};
+  std::vector<double> x(target_.size());
+  base::check(datamunge_optim_NonnegativeQuadratic_barrier_optimum(&f, mu, x.data()));
   return x;
 }
 dstruct::DataFrame NonnegativeQuadratic::diagnostics(
     const std::vector<double>& x) {
-  auto g = gradient(x), truth = optimum();
-  std::vector<double> stationarity = g, distance = x;
-  double feasibility = 0, complementarity = 0;
-  for (std::size_t j = 0; j < x.size(); ++j) {
-    double lambda = std::max(0., g[j]);
-    stationarity[j] -= lambda;
-    distance[j] -= truth[j];
-    feasibility = std::max(feasibility, -x[j]);
-    complementarity = std::max(complementarity, std::abs(lambda * x[j]));
+  if (typeid(*this) != typeid(NonnegativeQuadratic)) {
+    // A subclass may override gradient(): compose through it as before the port.
+    auto g = gradient(x), truth = optimum();
+    std::vector<double> stationarity = g, distance = x;
+    double feasibility = 0, complementarity = 0;
+    for (std::size_t j = 0; j < x.size(); ++j) {
+      double lambda = std::max(0., g[j]);
+      stationarity[j] -= lambda;
+      distance[j] -= truth[j];
+      feasibility = std::max(feasibility, -x[j]);
+      complementarity = std::max(complementarity, std::abs(lambda * x[j]));
+    }
+    dstruct::DataFrame out;
+    out.add_column("feasibility", std::vector<double>{feasibility});
+    out.add_column("stationarity", std::vector<double>{detail::analysis_norm(stationarity)});
+    out.add_column("complementarity", std::vector<double>{complementarity});
+    out.add_column("distance", std::vector<double>{detail::analysis_norm(distance)});
+    return out;
   }
+  const datamunge_optim_NonnegativeQuadratic f{target_.size(), target_.data()};
+  datamunge_optim_NonnegativeDiagnostics d{};
+  base::check(datamunge_optim_NonnegativeQuadratic_diagnostics(&f, x.data(), x.size(), &d));
   dstruct::DataFrame out;
-  out.add_column("feasibility", std::vector<double>{feasibility});
-  out.add_column("stationarity",
-                 std::vector<double>{detail::analysis_norm(stationarity)});
-  out.add_column("complementarity", std::vector<double>{complementarity});
-  out.add_column("distance",
-                 std::vector<double>{detail::analysis_norm(distance)});
+  out.add_column("feasibility", std::vector<double>{d.feasibility});
+  out.add_column("stationarity", std::vector<double>{d.stationarity});
+  out.add_column("complementarity", std::vector<double>{d.complementarity});
+  out.add_column("distance", std::vector<double>{d.distance});
   return out;
 }
 double proximal_mapping_norm(ProximalFunction& f, const std::vector<double>& x,
                              double step) {
-  if (!std::isfinite(step) || step <= 0)
-    throw std::invalid_argument("positive mapping step required");
-  auto g = f.gradient(x);
-  if (g.size() != x.size())
-    throw std::invalid_argument("mapping gradient dimension");
-  auto z = x;
-  for (std::size_t j = 0; j < x.size(); ++j) z[j] -= step * g[j];
-  auto p = f.proximal(z, step);
-  if (p.size() != x.size())
-    throw std::invalid_argument("mapping proximal dimension");
-  for (std::size_t j = 0; j < x.size(); ++j) p[j] = (x[j] - p[j]) / step;
-  return detail::analysis_norm(p);
+  detail::FunctionBridge bridge;
+  double v = 0;
+  base::check(datamunge_optim_proximal_mapping_norm(bridge.proximal(f), x.data(), x.size(), step, &v));
+  return v;
 }
 dstruct::DataFrame check_residual_jacobian(ResidualFunction& f,
                                            const std::vector<double>& x,
                                            double step) {
-  if (!std::isfinite(step) || step <= 0 || x.empty())
-    throw std::invalid_argument("invalid derivative check step");
-  auto j = f.jacobian(x);
-  std::vector<double> parameter, error;
-  for (std::size_t k = 0; k < x.size(); ++k) {
-    const double h = step * std::max(1., std::abs(x[k]));
-    auto a = x, b = x;
-    a[k] += h;
-    b[k] -= h;
-    auto ra = f.residuals(a), rb = f.residuals(b);
-    if (ra.size() != j.size() || rb.size() != j.size())
-      throw std::invalid_argument("residual Jacobian rows");
-    double e = 0;
-    for (std::size_t i = 0; i < j.size(); ++i) {
-      if (j[i].size() != x.size())
-        throw std::invalid_argument("residual Jacobian columns");
-      e = std::max(e, std::abs(j[i][k] - (ra[i] - rb[i]) / (2 * h)));
-    }
-    parameter.push_back(k);
-    error.push_back(e);
-  }
+  ResidualBridge bridge(f);
+  std::vector<double> error(x.size());
+  base::check(datamunge_optim_check_residual_jacobian(bridge.table(), x.data(), x.size(), step, error.data()));
+  std::vector<double> parameter;
+  parameter.reserve(x.size());
+  for (std::size_t k = 0; k < x.size(); ++k) parameter.push_back(k);
   dstruct::DataFrame out;
   out.add_column("parameter", parameter);
   out.add_column("max_absolute_error", error);
@@ -640,16 +628,9 @@ dstruct::DataFrame check_residual_jacobian(ResidualFunction& f,
 }
 double residual_gradient_norm(ResidualFunction& f,
                               const std::vector<double>& x) {
-  const auto r = f.residuals(x);
-  const auto j = f.jacobian(x);
-  if (j.size() != r.size())
-    throw std::invalid_argument("residual gradient rows");
-  std::vector<double> g(x.size());
-  for (std::size_t i = 0; i < r.size(); ++i) {
-    if (j[i].size() != x.size())
-      throw std::invalid_argument("residual gradient columns");
-    for (std::size_t k = 0; k < x.size(); ++k) g[k] += j[i][k] * r[i];
-  }
-  return detail::analysis_norm(g);
+  ResidualBridge bridge(f);
+  double v = 0;
+  base::check(datamunge_optim_residual_gradient_norm(bridge.table(), x.data(), x.size(), &v));
+  return v;
 }
 }  // namespace datamunge::optim

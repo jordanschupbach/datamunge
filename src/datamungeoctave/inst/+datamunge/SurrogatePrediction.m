@@ -23,19 +23,19 @@ classdef SurrogatePrediction < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1758, false, varargin{:});
+      __datamunge__(-2, obj, 1896, false, varargin{:});
     end
     function v = get.mean (obj)
-      v = __datamunge__(1754, obj);
+      v = __datamunge__(1892, obj);
     end
     function set.mean (obj, v)
-      __datamunge__(1755, obj, v);
+      __datamunge__(1893, obj, v);
     end
     function v = get.sd (obj)
-      v = __datamunge__(1756, obj);
+      v = __datamunge__(1894, obj);
     end
     function set.sd (obj, v)
-      __datamunge__(1757, obj, v);
+      __datamunge__(1895, obj, v);
     end
   end
 end

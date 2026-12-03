@@ -36,7 +36,7 @@ public class AdaGradOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public AdaGradOptions() {
         super(RAW);
-        Rosetta.construct(this, AdaGradOptions.class, false, 1241);
+        Rosetta.construct(this, AdaGradOptions.class, false, 1549);
     }
 
     /**
@@ -45,7 +45,7 @@ public class AdaGradOptions extends NativeObject {
      * @return the value of the C++ field {@code step_size}
      */
     public double getStepSize() {
-        return Rosetta.asDouble(Rosetta.call(1233, this));
+        return Rosetta.asDouble(Rosetta.call(1541, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class AdaGradOptions extends NativeObject {
      * @param value the new value
      */
     public void setStepSize(double value) {
-        Rosetta.call(1234, this, value);
+        Rosetta.call(1542, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class AdaGradOptions extends NativeObject {
      * @return the value of the C++ field {@code epsilon}
      */
     public double getEpsilon() {
-        return Rosetta.asDouble(Rosetta.call(1235, this));
+        return Rosetta.asDouble(Rosetta.call(1543, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class AdaGradOptions extends NativeObject {
      * @param value the new value
      */
     public void setEpsilon(double value) {
-        Rosetta.call(1236, this, value);
+        Rosetta.call(1544, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class AdaGradOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1237, this));
+        return Rosetta.asLong(Rosetta.call(1545, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class AdaGradOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1238, this, value);
+        Rosetta.call(1546, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class AdaGradOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1239, this));
+        return Rosetta.asDouble(Rosetta.call(1547, this));
     }
 
     /**
@@ -108,6 +108,6 @@ public class AdaGradOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1240, this, value);
+        Rosetta.call(1548, this, value);
     }
 }

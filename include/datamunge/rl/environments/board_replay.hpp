@@ -17,8 +17,9 @@ namespace datamunge::rl::environments {
 /// @brief Replay grid-game actions on a clone and encode the board as an H.264 movie.
 ///
 /// The initial board and every resulting board get one frame. Pieces have
-/// distinct colors and symbols. The input game is unchanged. Requires ffmpeg
-/// with libx264 on PATH.
+/// distinct colors and symbols. The input game is unchanged.
+/// MP4 output needs ffmpeg with libx264 on PATH; a .png/.apng destination uses the
+/// built-in animated PNG encoder instead (see cad::VideoWriter).
 /// @param initial Initial position of any grid game with at most 16 rows and columns.
 /// @param actions Chronological legal actions, including pass actions where applicable.
 /// @param destination MP4 path with an existing parent directory.

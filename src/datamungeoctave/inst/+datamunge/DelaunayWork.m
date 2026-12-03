@@ -39,49 +39,49 @@ classdef DelaunayWork < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 698, false, varargin{:});
+      __datamunge__(-2, obj, 968, false, varargin{:});
     end
     function v = get.seed_orientation_tests (obj)
-      v = __datamunge__(684, obj);
+      v = __datamunge__(954, obj);
     end
     function set.seed_orientation_tests (obj, v)
-      __datamunge__(685, obj, v);
+      __datamunge__(955, obj, v);
     end
     function v = get.insertions (obj)
-      v = __datamunge__(686, obj);
+      v = __datamunge__(956, obj);
     end
     function set.insertions (obj, v)
-      __datamunge__(687, obj, v);
+      __datamunge__(957, obj, v);
     end
     function v = get.incircle_tests (obj)
-      v = __datamunge__(688, obj);
+      v = __datamunge__(958, obj);
     end
     function set.incircle_tests (obj, v)
-      __datamunge__(689, obj, v);
+      __datamunge__(959, obj, v);
     end
     function v = get.hull_side_tests (obj)
-      v = __datamunge__(690, obj);
+      v = __datamunge__(960, obj);
     end
     function set.hull_side_tests (obj, v)
-      __datamunge__(691, obj, v);
+      __datamunge__(961, obj, v);
     end
     function v = get.removed_faces (obj)
-      v = __datamunge__(692, obj);
+      v = __datamunge__(962, obj);
     end
     function set.removed_faces (obj, v)
-      __datamunge__(693, obj, v);
+      __datamunge__(963, obj, v);
     end
     function v = get.boundary_edges (obj)
-      v = __datamunge__(694, obj);
+      v = __datamunge__(964, obj);
     end
     function set.boundary_edges (obj, v)
-      __datamunge__(695, obj, v);
+      __datamunge__(965, obj, v);
     end
     function v = get.created_faces (obj)
-      v = __datamunge__(696, obj);
+      v = __datamunge__(966, obj);
     end
     function set.created_faces (obj, v)
-      __datamunge__(697, obj, v);
+      __datamunge__(967, obj, v);
     end
   end
 end

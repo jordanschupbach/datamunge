@@ -38,7 +38,7 @@ public class DTWResult extends NativeObject {
     @SuppressWarnings("this-escape")
     public DTWResult() {
         super(RAW);
-        Rosetta.construct(this, DTWResult.class, false, 1101);
+        Rosetta.construct(this, DTWResult.class, false, 1192);
     }
 
     /**
@@ -47,7 +47,7 @@ public class DTWResult extends NativeObject {
      * @return the value of the C++ field {@code distance}
      */
     public double getDistance() {
-        return Rosetta.asDouble(Rosetta.call(1095, this));
+        return Rosetta.asDouble(Rosetta.call(1186, this));
     }
 
     /**
@@ -56,7 +56,7 @@ public class DTWResult extends NativeObject {
      * @param value the new value
      */
     public void setDistance(double value) {
-        Rosetta.call(1096, this, value);
+        Rosetta.call(1187, this, value);
     }
 
     /**
@@ -65,7 +65,7 @@ public class DTWResult extends NativeObject {
      * @return the value of the C++ field {@code path_a}
      */
     public int[] getPathA() {
-        return Rosetta.asInts(Rosetta.call(1097, this));
+        return Rosetta.asInts(Rosetta.call(1188, this));
     }
 
     /**
@@ -74,7 +74,7 @@ public class DTWResult extends NativeObject {
      * @param value the new value
      */
     public void setPathA(int[] value) {
-        Rosetta.call(1098, this, value);
+        Rosetta.call(1189, this, value);
     }
 
     /**
@@ -83,7 +83,7 @@ public class DTWResult extends NativeObject {
      * @return the value of the C++ field {@code path_b}
      */
     public int[] getPathB() {
-        return Rosetta.asInts(Rosetta.call(1099, this));
+        return Rosetta.asInts(Rosetta.call(1190, this));
     }
 
     /**
@@ -92,6 +92,6 @@ public class DTWResult extends NativeObject {
      * @param value the new value
      */
     public void setPathB(int[] value) {
-        Rosetta.call(1100, this, value);
+        Rosetta.call(1191, this, value);
     }
 }

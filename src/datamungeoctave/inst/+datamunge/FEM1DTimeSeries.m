@@ -28,7 +28,7 @@ classdef FEM1DTimeSeries < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 664, false, varargin{:});
+      __datamunge__(-2, obj, 934, false, varargin{:});
     end
     function r = num_steps (obj)
       % num_steps  Count stored time levels, including the initial state.
@@ -39,7 +39,7 @@ classdef FEM1DTimeSeries < datamunge.NativeObject
       %     r  integer: Actual times.size(), rather than the number of time advances.
       %
       %   C++: std::size_t datamunge::fem::FEM1DTimeSeries::num_steps() const
-      r = __datamunge__(659, obj);
+      r = __datamunge__(929, obj);
     end
     function r = num_nodes (obj)
       % num_nodes  Count stored spatial coordinates.
@@ -50,7 +50,7 @@ classdef FEM1DTimeSeries < datamunge.NativeObject
       %     r  integer: Actual nodes.size(); no allocation or shared mutation.
       %
       %   C++: std::size_t datamunge::fem::FEM1DTimeSeries::num_nodes() const
-      r = __datamunge__(660, obj);
+      r = __datamunge__(930, obj);
     end
     function r = node_at (obj, index)
       % node_at  Read a spatial coordinate with vector bounds checking.
@@ -67,7 +67,7 @@ classdef FEM1DTimeSeries < datamunge.NativeObject
       %     datamunge:out_of_range  If index is outside nodes. (C++ std::out_of_range)
       %
       %   C++: double datamunge::fem::FEM1DTimeSeries::node_at(std::size_t index) const
-      r = __datamunge__(661, obj, index);
+      r = __datamunge__(931, obj, index);
     end
     function r = time_at (obj, step)
       % time_at  Read an actual stored time level with bounds checking.
@@ -84,7 +84,7 @@ classdef FEM1DTimeSeries < datamunge.NativeObject
       %     datamunge:out_of_range  If step is outside times. (C++ std::out_of_range)
       %
       %   C++: double datamunge::fem::FEM1DTimeSeries::time_at(std::size_t step) const
-      r = __datamunge__(662, obj, step);
+      r = __datamunge__(932, obj, step);
     end
     function r = value_at (obj, step, node_index)
       % value_at  Read a stored nodal time-slice value with both vector bounds checked.
@@ -102,7 +102,7 @@ classdef FEM1DTimeSeries < datamunge.NativeObject
       %     datamunge:out_of_range  If either index is outside the actual stored vectors. (C++ std::out_of_range)
       %
       %   C++: double datamunge::fem::FEM1DTimeSeries::value_at(std::size_t step, std::size_t node_index) const
-      r = __datamunge__(663, obj, step, node_index);
+      r = __datamunge__(933, obj, step, node_index);
     end
   end
 end

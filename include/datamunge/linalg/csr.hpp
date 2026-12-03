@@ -36,6 +36,12 @@ struct SparseCSR {
 
     // y = A * x
     void spmv(const std::vector<T>& x, std::vector<T>& y) const {
+        if constexpr (sparse_detail::has_c<T>) {
+            if (y.size() == nrows && &x != &y && &values != &y) {
+                sparse_detail::spmv(c_view(), x.data(), y.data());
+                return;
+            }
+        }
         // Every ordinary output row is assigned below; aliased/oversized
         // buffers retain the original zero-and-accumulate behavior.
         if (y.size() != nrows || &x == &y || &values == &y ||
@@ -60,6 +66,11 @@ struct SparseCSR {
         spmv(x, y);
         return y;
     }
+    /// @brief C view (double and float only).
+    /// @return The view; valid while the vectors are unchanged.
+    auto c_view() const {
+        return typename sparse_detail::views<T>::csr{nrows, ncols, values.size(), row_ptr.data(), col_idx.data(), values.data()};
+    }
 };
 
 // ============================================================
@@ -77,9 +88,7 @@ SparseCSR<T> to_csr(const SparseCOO<T>& coo) {
     out.values  = coo.values();
 
     out.row_ptr.assign(coo.rows() + 1, 0);
-    for (auto r : coo.row_indices()) ++out.row_ptr[r + 1];
-    for (std::size_t i = 0; i < coo.rows(); ++i)
-        out.row_ptr[i + 1] += out.row_ptr[i];
+    datamunge_linalg_csr_row_ptr_from_coo(coo.row_indices().data(), coo.nnz(), coo.rows(), out.row_ptr.data());
 
     return out;
 }
@@ -88,6 +97,14 @@ SparseCSR<T> to_csr(const SparseCOO<T>& coo) {
 template <typename T>
 SparseCOO<T> to_coo(const SparseCSR<T>& csr) {
     SparseCOO<T> out(csr.nrows, csr.ncols, csr.nnz());
+    if constexpr (sparse_detail::has_c<T>) {
+        std::vector<std::size_t> r(csr.nnz()), c(csr.nnz());
+        std::vector<T> v(csr.nnz());
+        sparse_detail::to_coo(csr.c_view(), r.data(), c.data(), v.data());
+        out.set_batch(r, c, v);
+        out.compress();
+        return out;
+    }
     for (std::size_t i = 0; i < csr.nrows; ++i)
         for (std::size_t k = csr.row_ptr[i]; k < csr.row_ptr[i + 1]; ++k)
             out.set(i, csr.col_idx[k], csr.values[k]);

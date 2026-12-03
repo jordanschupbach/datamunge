@@ -4002,6 +4002,16 @@ class LM {
     return ret;
   }
 
+  public RPlot plot_residuals() const {
+    RPlot ret = new RPlot(datamunge_im.LM_plot_residuals(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RLayout plot_diagnostics() const {
+    RLayout ret = new RLayout(datamunge_im.LM_plot_diagnostics(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
   public void save_diagnostic_plots(string path_prefix) const {
     datamunge_im.LM_save_diagnostic_plots(cast(void*)swigCPtr, (path_prefix ? std.string.toStringz(path_prefix) : null));
     if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
@@ -5060,6 +5070,21 @@ class DecisionTreeClassifier {
     if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
     return ret;
   }
+
+  public RLayout plot_diagnostics() const {
+    RLayout ret = new RLayout(datamunge_im.DecisionTreeClassifier_plot_diagnostics(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RPlot plot_importance(size_t top) const {
+    RPlot ret = new RPlot(datamunge_im.DecisionTreeClassifier_plot_importance__SWIG_0(cast(void*)swigCPtr, top), true);
+    return ret;
+  }
+
+  public RPlot plot_importance() const {
+    RPlot ret = new RPlot(datamunge_im.DecisionTreeClassifier_plot_importance__SWIG_1(cast(void*)swigCPtr), true);
+    return ret;
+  }
 }
 
 class DecisionTreeRegressor {
@@ -5193,6 +5218,26 @@ class DecisionTreeRegressor {
 
   public RPlot plot_residuals_vs_fitted() const {
     RPlot ret = new RPlot(datamunge_im.DecisionTreeRegressor_plot_residuals_vs_fitted(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RPlot plot_residuals() const {
+    RPlot ret = new RPlot(datamunge_im.DecisionTreeRegressor_plot_residuals(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RLayout plot_diagnostics() const {
+    RLayout ret = new RLayout(datamunge_im.DecisionTreeRegressor_plot_diagnostics(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RPlot plot_importance(size_t top) const {
+    RPlot ret = new RPlot(datamunge_im.DecisionTreeRegressor_plot_importance__SWIG_0(cast(void*)swigCPtr, top), true);
+    return ret;
+  }
+
+  public RPlot plot_importance() const {
+    RPlot ret = new RPlot(datamunge_im.DecisionTreeRegressor_plot_importance__SWIG_1(cast(void*)swigCPtr), true);
     return ret;
   }
 }
@@ -5376,6 +5421,21 @@ class RandomForestClassifier {
     if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
     return ret;
   }
+
+  public RLayout plot_diagnostics() const {
+    RLayout ret = new RLayout(datamunge_im.RandomForestClassifier_plot_diagnostics(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RPlot plot_importance(size_t top) const {
+    RPlot ret = new RPlot(datamunge_im.RandomForestClassifier_plot_importance__SWIG_0(cast(void*)swigCPtr, top), true);
+    return ret;
+  }
+
+  public RPlot plot_importance() const {
+    RPlot ret = new RPlot(datamunge_im.RandomForestClassifier_plot_importance__SWIG_1(cast(void*)swigCPtr), true);
+    return ret;
+  }
 }
 
 class RandomForestRegressor {
@@ -5539,6 +5599,26 @@ class RandomForestRegressor {
 
   public RPlot plot_residuals_vs_fitted() const {
     RPlot ret = new RPlot(datamunge_im.RandomForestRegressor_plot_residuals_vs_fitted(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RPlot plot_residuals() const {
+    RPlot ret = new RPlot(datamunge_im.RandomForestRegressor_plot_residuals(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RLayout plot_diagnostics() const {
+    RLayout ret = new RLayout(datamunge_im.RandomForestRegressor_plot_diagnostics(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RPlot plot_importance(size_t top) const {
+    RPlot ret = new RPlot(datamunge_im.RandomForestRegressor_plot_importance__SWIG_0(cast(void*)swigCPtr, top), true);
+    return ret;
+  }
+
+  public RPlot plot_importance() const {
+    RPlot ret = new RPlot(datamunge_im.RandomForestRegressor_plot_importance__SWIG_1(cast(void*)swigCPtr), true);
     return ret;
   }
 }
@@ -5736,6 +5816,16 @@ class ElasticNet {
     RPlot ret = new RPlot(datamunge_im.ElasticNet_plot_residuals_vs_fitted(cast(void*)swigCPtr), true);
     return ret;
   }
+
+  public RPlot plot_residuals() const {
+    RPlot ret = new RPlot(datamunge_im.ElasticNet_plot_residuals(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RLayout plot_diagnostics() const {
+    RLayout ret = new RLayout(datamunge_im.ElasticNet_plot_diagnostics(cast(void*)swigCPtr), true);
+    return ret;
+  }
 }
 
 class Ridge {
@@ -5914,6 +6004,16 @@ class Ridge {
 
   public RPlot plot_residuals_vs_fitted() const {
     RPlot ret = new RPlot(datamunge_im.Ridge_plot_residuals_vs_fitted(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RPlot plot_residuals() const {
+    RPlot ret = new RPlot(datamunge_im.Ridge_plot_residuals(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RLayout plot_diagnostics() const {
+    RLayout ret = new RLayout(datamunge_im.Ridge_plot_diagnostics(cast(void*)swigCPtr), true);
     return ret;
   }
 }
@@ -6101,6 +6201,16 @@ class Lasso {
     RPlot ret = new RPlot(datamunge_im.Lasso_plot_residuals_vs_fitted(cast(void*)swigCPtr), true);
     return ret;
   }
+
+  public RPlot plot_residuals() const {
+    RPlot ret = new RPlot(datamunge_im.Lasso_plot_residuals(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RLayout plot_diagnostics() const {
+    RLayout ret = new RLayout(datamunge_im.Lasso_plot_diagnostics(cast(void*)swigCPtr), true);
+    return ret;
+  }
 }
 
 class KNNClassifier {
@@ -6242,6 +6352,11 @@ class KNNClassifier {
     if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
     return ret;
   }
+
+  public RLayout plot_diagnostics() const {
+    RLayout ret = new RLayout(datamunge_im.KNNClassifier_plot_diagnostics(cast(void*)swigCPtr), true);
+    return ret;
+  }
 }
 
 class KNNRegressor {
@@ -6365,6 +6480,16 @@ class KNNRegressor {
 
   public RPlot plot_residuals_vs_fitted() const {
     RPlot ret = new RPlot(datamunge_im.KNNRegressor_plot_residuals_vs_fitted(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RPlot plot_residuals() const {
+    RPlot ret = new RPlot(datamunge_im.KNNRegressor_plot_residuals(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RLayout plot_diagnostics() const {
+    RLayout ret = new RLayout(datamunge_im.KNNRegressor_plot_diagnostics(cast(void*)swigCPtr), true);
     return ret;
   }
 }
@@ -8808,6 +8933,21 @@ class GBMClassifier {
     RPlot ret = new RPlot(datamunge_im.GBMClassifier_plot_training_deviance(cast(void*)swigCPtr), true);
     return ret;
   }
+
+  public RLayout plot_diagnostics() const {
+    RLayout ret = new RLayout(datamunge_im.GBMClassifier_plot_diagnostics(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RPlot plot_importance(size_t top) const {
+    RPlot ret = new RPlot(datamunge_im.GBMClassifier_plot_importance__SWIG_0(cast(void*)swigCPtr, top), true);
+    return ret;
+  }
+
+  public RPlot plot_importance() const {
+    RPlot ret = new RPlot(datamunge_im.GBMClassifier_plot_importance__SWIG_1(cast(void*)swigCPtr), true);
+    return ret;
+  }
 }
 
 class GBMRegressor {
@@ -8961,6 +9101,26 @@ class GBMRegressor {
 
   public RPlot plot_training_deviance() const {
     RPlot ret = new RPlot(datamunge_im.GBMRegressor_plot_training_deviance(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RPlot plot_residuals() const {
+    RPlot ret = new RPlot(datamunge_im.GBMRegressor_plot_residuals(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RLayout plot_diagnostics() const {
+    RLayout ret = new RLayout(datamunge_im.GBMRegressor_plot_diagnostics(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RPlot plot_importance(size_t top) const {
+    RPlot ret = new RPlot(datamunge_im.GBMRegressor_plot_importance__SWIG_0(cast(void*)swigCPtr, top), true);
+    return ret;
+  }
+
+  public RPlot plot_importance() const {
+    RPlot ret = new RPlot(datamunge_im.GBMRegressor_plot_importance__SWIG_1(cast(void*)swigCPtr), true);
     return ret;
   }
 }
@@ -9154,6 +9314,21 @@ class XGBoostClassifier {
     RPlot ret = new RPlot(datamunge_im.XGBoostClassifier_plot_training_deviance(cast(void*)swigCPtr), true);
     return ret;
   }
+
+  public RLayout plot_diagnostics() const {
+    RLayout ret = new RLayout(datamunge_im.XGBoostClassifier_plot_diagnostics(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RPlot plot_importance(size_t top) const {
+    RPlot ret = new RPlot(datamunge_im.XGBoostClassifier_plot_importance__SWIG_0(cast(void*)swigCPtr, top), true);
+    return ret;
+  }
+
+  public RPlot plot_importance() const {
+    RPlot ret = new RPlot(datamunge_im.XGBoostClassifier_plot_importance__SWIG_1(cast(void*)swigCPtr), true);
+    return ret;
+  }
 }
 
 class XGBoostRegressor {
@@ -9329,6 +9504,26 @@ class XGBoostRegressor {
     RPlot ret = new RPlot(datamunge_im.XGBoostRegressor_plot_training_deviance(cast(void*)swigCPtr), true);
     return ret;
   }
+
+  public RPlot plot_residuals() const {
+    RPlot ret = new RPlot(datamunge_im.XGBoostRegressor_plot_residuals(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RLayout plot_diagnostics() const {
+    RLayout ret = new RLayout(datamunge_im.XGBoostRegressor_plot_diagnostics(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RPlot plot_importance(size_t top) const {
+    RPlot ret = new RPlot(datamunge_im.XGBoostRegressor_plot_importance__SWIG_0(cast(void*)swigCPtr, top), true);
+    return ret;
+  }
+
+  public RPlot plot_importance() const {
+    RPlot ret = new RPlot(datamunge_im.XGBoostRegressor_plot_importance__SWIG_1(cast(void*)swigCPtr), true);
+    return ret;
+  }
 }
 
 class KernelRegression {
@@ -9484,6 +9679,16 @@ class KernelRegression {
 
   public RPlot plot_cv_curve() const {
     RPlot ret = new RPlot(datamunge_im.KernelRegression_plot_cv_curve(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RPlot plot_residuals() const {
+    RPlot ret = new RPlot(datamunge_im.KernelRegression_plot_residuals(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RLayout plot_diagnostics() const {
+    RLayout ret = new RLayout(datamunge_im.KernelRegression_plot_diagnostics(cast(void*)swigCPtr), true);
     return ret;
   }
 }
@@ -9695,6 +9900,16 @@ class GaussianProcessRegression {
     RPlot ret = new RPlot(datamunge_im.GaussianProcessRegression_plot_length_scale_profile(cast(void*)swigCPtr), true);
     return ret;
   }
+
+  public RPlot plot_residuals() const {
+    RPlot ret = new RPlot(datamunge_im.GaussianProcessRegression_plot_residuals(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RLayout plot_diagnostics() const {
+    RLayout ret = new RLayout(datamunge_im.GaussianProcessRegression_plot_diagnostics(cast(void*)swigCPtr), true);
+    return ret;
+  }
 }
 
 class NaiveBayesClassifier {
@@ -9824,6 +10039,11 @@ class NaiveBayesClassifier {
   public RPlot plot_decision_regions(string x_feature, string y_feature) const {
     RPlot ret = new RPlot(datamunge_im.NaiveBayesClassifier_plot_decision_regions__SWIG_1(cast(void*)swigCPtr, (x_feature ? std.string.toStringz(x_feature) : null), (y_feature ? std.string.toStringz(y_feature) : null)), true);
     if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RLayout plot_diagnostics() const {
+    RLayout ret = new RLayout(datamunge_im.NaiveBayesClassifier_plot_diagnostics(cast(void*)swigCPtr), true);
     return ret;
   }
 }
@@ -10075,6 +10295,16 @@ class GLM {
 
   public RPlot plot_residuals_vs_leverage() const {
     RPlot ret = new RPlot(datamunge_im.GLM_plot_residuals_vs_leverage(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RPlot plot_residuals() const {
+    RPlot ret = new RPlot(datamunge_im.GLM_plot_residuals(cast(void*)swigCPtr), true);
+    return ret;
+  }
+
+  public RLayout plot_diagnostics() const {
+    RLayout ret = new RLayout(datamunge_im.GLM_plot_diagnostics(cast(void*)swigCPtr), true);
     return ret;
   }
 
@@ -11498,6 +11728,14 @@ class RGB {
   }
 }
 
+enum MarkerShape {
+  Circle,
+  Square,
+  Triangle,
+  Diamond,
+  Cross
+}
+
 class DataSeries {
   private void* swigCPtr;
   protected bool swigCMemOwn;
@@ -11638,6 +11876,15 @@ class DataSeries {
     return ret;
   }
 
+  public void text_hjust(double value) @property {
+    datamunge_im.DataSeries_text_hjust_set(cast(void*)swigCPtr, value);
+  }
+
+  public double text_hjust() @property const {
+    auto ret = datamunge_im.DataSeries_text_hjust_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
   public void point_colors(SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t value) @property {
     datamunge_im.DataSeries_point_colors_set(cast(void*)swigCPtr, SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t.swigGetCPtr(value));
   }
@@ -11645,6 +11892,15 @@ class DataSeries {
   public SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t point_colors() @property const {
     void* cPtr = datamunge_im.DataSeries_point_colors_get(cast(void*)swigCPtr);
     SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t ret = (cPtr is null) ? null : new SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t(cPtr, false);
+    return ret;
+  }
+
+  public void marker_shape(MarkerShape value) @property {
+    datamunge_im.DataSeries_marker_shape_set(cast(void*)swigCPtr, cast(int)value);
+  }
+
+  public MarkerShape marker_shape() @property const {
+    MarkerShape ret = cast(MarkerShape)datamunge_im.DataSeries_marker_shape_get(cast(void*)swigCPtr);
     return ret;
   }
 
@@ -11926,6 +12182,16 @@ class Plot {
 
   public Plot y_limits(double min_y, double max_y) {
     Plot ret = new Plot(datamunge_im.Plot_y_limits(cast(void*)swigCPtr, min_y, max_y), false);
+    return ret;
+  }
+
+  public Plot aspect(double ratio) {
+    Plot ret = new Plot(datamunge_im.Plot_aspect(cast(void*)swigCPtr, ratio), false);
+    return ret;
+  }
+
+  public double aspect_ratio() const {
+    auto ret = datamunge_im.Plot_aspect_ratio(cast(void*)swigCPtr);
     return ret;
   }
 
@@ -12384,6 +12650,13 @@ class RPlot : Plot {
 
   alias Plot.x_limits x_limits;
 
+  public override RPlot aspect(double ratio) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_aspect(cast(void*)swigCPtr, ratio), false);
+    return ret;
+  }
+
+  alias Plot.aspect aspect;
+
   public override RPlot y_limits(double min_y, double max_y) {
     RPlot ret = new RPlot(datamunge_im.RPlot_y_limits(cast(void*)swigCPtr, min_y, max_y), false);
     return ret;
@@ -12561,8 +12834,20 @@ class RPlot : Plot {
     return ret;
   }
 
+  public static RPlot boxplot(SWIGTYPE_p_datamunge__dstruct__DataFrame data, string value_column, string group_column, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_boxplot__SWIG_3(SWIGTYPE_p_datamunge__dstruct__DataFrame.swigGetCPtr(data), (value_column ? std.string.toStringz(value_column) : null), (group_column ? std.string.toStringz(group_column) : null), RGB.swigGetCPtr(color)), true);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public static RPlot boxplot(SWIGTYPE_p_datamunge__dstruct__DataFrame data, string value_column, string group_column) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_boxplot__SWIG_4(SWIGTYPE_p_datamunge__dstruct__DataFrame.swigGetCPtr(data), (value_column ? std.string.toStringz(value_column) : null), (group_column ? std.string.toStringz(group_column) : null)), true);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
   public static RPlot boxplot(DVectorVector groups, SVector names, SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t colors) {
-    RPlot ret = new RPlot(datamunge_im.RPlot_boxplot__SWIG_3(DVectorVector.swigGetCPtr(groups), SVector.swigGetCPtr(names), SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t.swigGetCPtr(colors)), true);
+    RPlot ret = new RPlot(datamunge_im.RPlot_boxplot__SWIG_5(DVectorVector.swigGetCPtr(groups), SVector.swigGetCPtr(names), SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t.swigGetCPtr(colors)), true);
     if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
     return ret;
   }
@@ -12723,6 +13008,11 @@ class RPlot : Plot {
     return ret;
   }
 
+  public RPlot marker(MarkerShape shape) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_marker(cast(void*)swigCPtr, cast(int)shape), false);
+    return ret;
+  }
+
   public RPlot lines(DVector x, DVector y, RGB color, double stroke_width) {
     RPlot ret = new RPlot(datamunge_im.RPlot_lines__SWIG_4(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), RGB.swigGetCPtr(color), stroke_width), false);
     if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
@@ -12857,20 +13147,26 @@ class RPlot : Plot {
     return ret;
   }
 
+  public RPlot text(double x, double y, string label, RGB color, double font_size, double hjust) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_text__SWIG_0(cast(void*)swigCPtr, x, y, (label ? std.string.toStringz(label) : null), RGB.swigGetCPtr(color), font_size, hjust), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
   public RPlot text(double x, double y, string label, RGB color, double font_size) {
-    RPlot ret = new RPlot(datamunge_im.RPlot_text__SWIG_0(cast(void*)swigCPtr, x, y, (label ? std.string.toStringz(label) : null), RGB.swigGetCPtr(color), font_size), false);
+    RPlot ret = new RPlot(datamunge_im.RPlot_text__SWIG_1(cast(void*)swigCPtr, x, y, (label ? std.string.toStringz(label) : null), RGB.swigGetCPtr(color), font_size), false);
     if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
     return ret;
   }
 
   public RPlot text(double x, double y, string label, RGB color) {
-    RPlot ret = new RPlot(datamunge_im.RPlot_text__SWIG_1(cast(void*)swigCPtr, x, y, (label ? std.string.toStringz(label) : null), RGB.swigGetCPtr(color)), false);
+    RPlot ret = new RPlot(datamunge_im.RPlot_text__SWIG_2(cast(void*)swigCPtr, x, y, (label ? std.string.toStringz(label) : null), RGB.swigGetCPtr(color)), false);
     if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
     return ret;
   }
 
   public RPlot text(double x, double y, string label) {
-    RPlot ret = new RPlot(datamunge_im.RPlot_text__SWIG_2(cast(void*)swigCPtr, x, y, (label ? std.string.toStringz(label) : null)), false);
+    RPlot ret = new RPlot(datamunge_im.RPlot_text__SWIG_3(cast(void*)swigCPtr, x, y, (label ? std.string.toStringz(label) : null)), false);
     if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
     return ret;
   }
@@ -12931,6 +13227,708 @@ class RPlot : Plot {
 
   public RPlot segments(DVector x0, DVector y0, DVector x1, DVector y1) {
     RPlot ret = new RPlot(datamunge_im.RPlot_segments__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(x0), DVector.swigGetCPtr(y0), DVector.swigGetCPtr(x1), DVector.swigGetCPtr(y1)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot steps(DVector x, DVector y, string label, RGB color, double stroke_width) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_steps__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), (label ? std.string.toStringz(label) : null), RGB.swigGetCPtr(color), stroke_width), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot steps(DVector x, DVector y, string label, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_steps__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), (label ? std.string.toStringz(label) : null), RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot steps(DVector x, DVector y, string label) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_steps__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), (label ? std.string.toStringz(label) : null)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot steps(DVector x, DVector y) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_steps__SWIG_3(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot stems(DVector x, DVector y, double baseline, RGB color, double stroke_width) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_stems__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), baseline, RGB.swigGetCPtr(color), stroke_width), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot stems(DVector x, DVector y, double baseline, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_stems__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), baseline, RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot stems(DVector x, DVector y, double baseline) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_stems__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), baseline), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot stems(DVector x, DVector y) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_stems__SWIG_3(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot lollipop(DVector x, DVector y, double baseline, RGB color, double marker_size) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_lollipop__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), baseline, RGB.swigGetCPtr(color), marker_size), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot lollipop(DVector x, DVector y, double baseline, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_lollipop__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), baseline, RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot lollipop(DVector x, DVector y, double baseline) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_lollipop__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), baseline), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot lollipop(DVector x, DVector y) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_lollipop__SWIG_3(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot area(DVector x, DVector y, double baseline, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_area__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), baseline, RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot area(DVector x, DVector y, double baseline) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_area__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), baseline), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot area(DVector x, DVector y) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_area__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot ribbon(DVector x, DVector lower, DVector upper, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_ribbon__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(lower), DVector.swigGetCPtr(upper), RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot ribbon(DVector x, DVector lower, DVector upper) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_ribbon__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(lower), DVector.swigGetCPtr(upper)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot error_bars(DVector x, DVector lower, DVector upper, double cap_width, RGB color, double stroke_width) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_error_bars__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(lower), DVector.swigGetCPtr(upper), cap_width, RGB.swigGetCPtr(color), stroke_width), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot error_bars(DVector x, DVector lower, DVector upper, double cap_width, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_error_bars__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(lower), DVector.swigGetCPtr(upper), cap_width, RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot error_bars(DVector x, DVector lower, DVector upper, double cap_width) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_error_bars__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(lower), DVector.swigGetCPtr(upper), cap_width), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot error_bars(DVector x, DVector lower, DVector upper) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_error_bars__SWIG_3(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(lower), DVector.swigGetCPtr(upper)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot rectangles(DVector left, DVector bottom, DVector right, DVector top, string label, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_rectangles__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(left), DVector.swigGetCPtr(bottom), DVector.swigGetCPtr(right), DVector.swigGetCPtr(top), (label ? std.string.toStringz(label) : null), RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot rectangles(DVector left, DVector bottom, DVector right, DVector top, string label) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_rectangles__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(left), DVector.swigGetCPtr(bottom), DVector.swigGetCPtr(right), DVector.swigGetCPtr(top), (label ? std.string.toStringz(label) : null)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot rectangles(DVector left, DVector bottom, DVector right, DVector top) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_rectangles__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(left), DVector.swigGetCPtr(bottom), DVector.swigGetCPtr(right), DVector.swigGetCPtr(top)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot horizontal_bars(DVector positions, DVector values, string label, RGB color, double bar_height) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_horizontal_bars__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(positions), DVector.swigGetCPtr(values), (label ? std.string.toStringz(label) : null), RGB.swigGetCPtr(color), bar_height), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot horizontal_bars(DVector positions, DVector values, string label, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_horizontal_bars__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(positions), DVector.swigGetCPtr(values), (label ? std.string.toStringz(label) : null), RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot horizontal_bars(DVector positions, DVector values, string label) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_horizontal_bars__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(positions), DVector.swigGetCPtr(values), (label ? std.string.toStringz(label) : null)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot horizontal_bars(DVector positions, DVector values) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_horizontal_bars__SWIG_3(cast(void*)swigCPtr, DVector.swigGetCPtr(positions), DVector.swigGetCPtr(values)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot grouped_bars(DVector x, DVectorVector values, SVector labels, SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t colors, double group_width) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_grouped_bars__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVectorVector.swigGetCPtr(values), SVector.swigGetCPtr(labels), SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t.swigGetCPtr(colors), group_width), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot grouped_bars(DVector x, DVectorVector values, SVector labels, SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t colors) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_grouped_bars__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVectorVector.swigGetCPtr(values), SVector.swigGetCPtr(labels), SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t.swigGetCPtr(colors)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot grouped_bars(DVector x, DVectorVector values, SVector labels) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_grouped_bars__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVectorVector.swigGetCPtr(values), SVector.swigGetCPtr(labels)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot grouped_bars(DVector x, DVectorVector values) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_grouped_bars__SWIG_3(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVectorVector.swigGetCPtr(values)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot stacked_bars(DVector x, DVectorVector values, SVector labels, SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t colors, double bar_width) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_stacked_bars__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVectorVector.swigGetCPtr(values), SVector.swigGetCPtr(labels), SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t.swigGetCPtr(colors), bar_width), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot stacked_bars(DVector x, DVectorVector values, SVector labels, SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t colors) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_stacked_bars__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVectorVector.swigGetCPtr(values), SVector.swigGetCPtr(labels), SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t.swigGetCPtr(colors)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot stacked_bars(DVector x, DVectorVector values, SVector labels) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_stacked_bars__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVectorVector.swigGetCPtr(values), SVector.swigGetCPtr(labels)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot stacked_bars(DVector x, DVectorVector values) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_stacked_bars__SWIG_3(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVectorVector.swigGetCPtr(values)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot waterfall(DVector x, DVector changes, double bar_width, RGB increase, RGB decrease) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_waterfall__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(changes), bar_width, RGB.swigGetCPtr(increase), RGB.swigGetCPtr(decrease)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot waterfall(DVector x, DVector changes, double bar_width, RGB increase) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_waterfall__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(changes), bar_width, RGB.swigGetCPtr(increase)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot waterfall(DVector x, DVector changes, double bar_width) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_waterfall__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(changes), bar_width), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot waterfall(DVector x, DVector changes) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_waterfall__SWIG_3(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(changes)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot ecdf(DVector sample, string label, RGB color, double stroke_width) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_ecdf__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(sample), (label ? std.string.toStringz(label) : null), RGB.swigGetCPtr(color), stroke_width), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot ecdf(DVector sample, string label, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_ecdf__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(sample), (label ? std.string.toStringz(label) : null), RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot ecdf(DVector sample, string label) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_ecdf__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(sample), (label ? std.string.toStringz(label) : null)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot ecdf(DVector sample) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_ecdf__SWIG_3(cast(void*)swigCPtr, DVector.swigGetCPtr(sample)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot rug(DVector x, double bottom, double top, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_rug__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(x), bottom, top, RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot rug(DVector x, double bottom, double top) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_rug__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(x), bottom, top), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot rug(DVector x, double bottom) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_rug__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(x), bottom), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot rug(DVector x) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_rug__SWIG_3(cast(void*)swigCPtr, DVector.swigGetCPtr(x)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot density(DVector sample, string label, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_density__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(sample), (label ? std.string.toStringz(label) : null), RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot density(DVector sample, string label) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_density__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(sample), (label ? std.string.toStringz(label) : null)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot density(DVector sample) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_density__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(sample)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot violin(double position, DVector sample, double width, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_violin__SWIG_0(cast(void*)swigCPtr, position, DVector.swigGetCPtr(sample), width, RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot violin(double position, DVector sample, double width) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_violin__SWIG_1(cast(void*)swigCPtr, position, DVector.swigGetCPtr(sample), width), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot violin(double position, DVector sample) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_violin__SWIG_2(cast(void*)swigCPtr, position, DVector.swigGetCPtr(sample)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot bubbles(DVector x, DVector y, DVector radii, string label, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_bubbles__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), DVector.swigGetCPtr(radii), (label ? std.string.toStringz(label) : null), RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot bubbles(DVector x, DVector y, DVector radii, string label) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_bubbles__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), DVector.swigGetCPtr(radii), (label ? std.string.toStringz(label) : null)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot bubbles(DVector x, DVector y, DVector radii) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_bubbles__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), DVector.swigGetCPtr(radii)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot arrows(DVector x, DVector y, DVector dx, DVector dy, double head_fraction, RGB color, double stroke_width) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_arrows__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), DVector.swigGetCPtr(dx), DVector.swigGetCPtr(dy), head_fraction, RGB.swigGetCPtr(color), stroke_width), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot arrows(DVector x, DVector y, DVector dx, DVector dy, double head_fraction, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_arrows__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), DVector.swigGetCPtr(dx), DVector.swigGetCPtr(dy), head_fraction, RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot arrows(DVector x, DVector y, DVector dx, DVector dy, double head_fraction) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_arrows__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), DVector.swigGetCPtr(dx), DVector.swigGetCPtr(dy), head_fraction), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot arrows(DVector x, DVector y, DVector dx, DVector dy) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_arrows__SWIG_3(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), DVector.swigGetCPtr(dx), DVector.swigGetCPtr(dy)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot contour(DVector x, DVector y, DVectorVector z, double level, RGB color, double stroke_width) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_contour__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), DVectorVector.swigGetCPtr(z), level, RGB.swigGetCPtr(color), stroke_width), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot contour(DVector x, DVector y, DVectorVector z, double level, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_contour__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), DVectorVector.swigGetCPtr(z), level, RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot contour(DVector x, DVector y, DVectorVector z, double level) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_contour__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), DVectorVector.swigGetCPtr(z), level), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot candlesticks(DVector x, DVector open, DVector high, DVector low, DVector close, double width, RGB rising, RGB falling) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_candlesticks__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(open), DVector.swigGetCPtr(high), DVector.swigGetCPtr(low), DVector.swigGetCPtr(close), width, RGB.swigGetCPtr(rising), RGB.swigGetCPtr(falling)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot candlesticks(DVector x, DVector open, DVector high, DVector low, DVector close, double width, RGB rising) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_candlesticks__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(open), DVector.swigGetCPtr(high), DVector.swigGetCPtr(low), DVector.swigGetCPtr(close), width, RGB.swigGetCPtr(rising)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot candlesticks(DVector x, DVector open, DVector high, DVector low, DVector close, double width) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_candlesticks__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(open), DVector.swigGetCPtr(high), DVector.swigGetCPtr(low), DVector.swigGetCPtr(close), width), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot candlesticks(DVector x, DVector open, DVector high, DVector low, DVector close) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_candlesticks__SWIG_3(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(open), DVector.swigGetCPtr(high), DVector.swigGetCPtr(low), DVector.swigGetCPtr(close)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot ohlc(DVector x, DVector open, DVector high, DVector low, DVector close, double width, RGB rising, RGB falling) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_ohlc__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(open), DVector.swigGetCPtr(high), DVector.swigGetCPtr(low), DVector.swigGetCPtr(close), width, RGB.swigGetCPtr(rising), RGB.swigGetCPtr(falling)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot ohlc(DVector x, DVector open, DVector high, DVector low, DVector close, double width, RGB rising) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_ohlc__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(open), DVector.swigGetCPtr(high), DVector.swigGetCPtr(low), DVector.swigGetCPtr(close), width, RGB.swigGetCPtr(rising)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot ohlc(DVector x, DVector open, DVector high, DVector low, DVector close, double width) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_ohlc__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(open), DVector.swigGetCPtr(high), DVector.swigGetCPtr(low), DVector.swigGetCPtr(close), width), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot ohlc(DVector x, DVector open, DVector high, DVector low, DVector close) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_ohlc__SWIG_3(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(open), DVector.swigGetCPtr(high), DVector.swigGetCPtr(low), DVector.swigGetCPtr(close)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot dumbbell(DVector positions, DVector start, DVector end, RGB first, RGB second) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_dumbbell__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(positions), DVector.swigGetCPtr(start), DVector.swigGetCPtr(end), RGB.swigGetCPtr(first), RGB.swigGetCPtr(second)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot dumbbell(DVector positions, DVector start, DVector end, RGB first) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_dumbbell__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(positions), DVector.swigGetCPtr(start), DVector.swigGetCPtr(end), RGB.swigGetCPtr(first)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot dumbbell(DVector positions, DVector start, DVector end) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_dumbbell__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(positions), DVector.swigGetCPtr(start), DVector.swigGetCPtr(end)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot dot_stack(DVector sample, RGB color, double marker_size) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_dot_stack__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(sample), RGB.swigGetCPtr(color), marker_size), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot dot_stack(DVector sample, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_dot_stack__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(sample), RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot dot_stack(DVector sample) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_dot_stack__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(sample)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot population_pyramid(DVector positions, DVector left, DVector right, string left_label, string right_label, double bar_height) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_population_pyramid__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(positions), DVector.swigGetCPtr(left), DVector.swigGetCPtr(right), (left_label ? std.string.toStringz(left_label) : null), (right_label ? std.string.toStringz(right_label) : null), bar_height), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot population_pyramid(DVector positions, DVector left, DVector right, string left_label, string right_label) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_population_pyramid__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(positions), DVector.swigGetCPtr(left), DVector.swigGetCPtr(right), (left_label ? std.string.toStringz(left_label) : null), (right_label ? std.string.toStringz(right_label) : null)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot population_pyramid(DVector positions, DVector left, DVector right, string left_label) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_population_pyramid__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(positions), DVector.swigGetCPtr(left), DVector.swigGetCPtr(right), (left_label ? std.string.toStringz(left_label) : null)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot population_pyramid(DVector positions, DVector left, DVector right) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_population_pyramid__SWIG_3(cast(void*)swigCPtr, DVector.swigGetCPtr(positions), DVector.swigGetCPtr(left), DVector.swigGetCPtr(right)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot frequency_polygon(DVector sample, size_t bins, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_frequency_polygon__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(sample), bins, RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot frequency_polygon(DVector sample, size_t bins) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_frequency_polygon__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(sample), bins), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot frequency_polygon(DVector sample) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_frequency_polygon__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(sample)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot qqplot(DVector x, DVector y, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_qqplot__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot qqplot(DVector x, DVector y) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_qqplot__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot bland_altman(DVector first, DVector second, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_bland_altman__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(first), DVector.swigGetCPtr(second), RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot bland_altman(DVector first, DVector second) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_bland_altman__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(first), DVector.swigGetCPtr(second)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot autocorrelation(DVector sample, size_t max_lag, bool partial, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_autocorrelation__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(sample), max_lag, partial, RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot autocorrelation(DVector sample, size_t max_lag, bool partial) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_autocorrelation__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(sample), max_lag, partial), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot autocorrelation(DVector sample, size_t max_lag) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_autocorrelation__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(sample), max_lag), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot forest(DVector positions, DVector estimate, DVector lower, DVector upper, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_forest__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(positions), DVector.swigGetCPtr(estimate), DVector.swigGetCPtr(lower), DVector.swigGetCPtr(upper), RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot forest(DVector positions, DVector estimate, DVector lower, DVector upper) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_forest__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(positions), DVector.swigGetCPtr(estimate), DVector.swigGetCPtr(lower), DVector.swigGetCPtr(upper)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot pareto(DVector counts, SVector labels, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_pareto__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(counts), SVector.swigGetCPtr(labels), RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot pareto(DVector counts, SVector labels) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_pareto__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(counts), SVector.swigGetCPtr(labels)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot pareto(DVector counts) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_pareto__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(counts)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot stacked_area(DVector x, DVectorVector values, SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t colors) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_stacked_area__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVectorVector.swigGetCPtr(values), SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t.swigGetCPtr(colors)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot stacked_area(DVector x, DVectorVector values) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_stacked_area__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVectorVector.swigGetCPtr(values)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot parallel_coordinates(DVectorVector rows, SVector labels, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_parallel_coordinates__SWIG_0(cast(void*)swigCPtr, DVectorVector.swigGetCPtr(rows), SVector.swigGetCPtr(labels), RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot parallel_coordinates(DVectorVector rows, SVector labels) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_parallel_coordinates__SWIG_1(cast(void*)swigCPtr, DVectorVector.swigGetCPtr(rows), SVector.swigGetCPtr(labels)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot parallel_coordinates(DVectorVector rows) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_parallel_coordinates__SWIG_2(cast(void*)swigCPtr, DVectorVector.swigGetCPtr(rows)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot ternary(DVectorVector values, SVector labels, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_ternary__SWIG_0(cast(void*)swigCPtr, DVectorVector.swigGetCPtr(values), SVector.swigGetCPtr(labels), RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot ternary(DVectorVector values, SVector labels) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_ternary__SWIG_1(cast(void*)swigCPtr, DVectorVector.swigGetCPtr(values), SVector.swigGetCPtr(labels)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot ternary(DVectorVector values) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_ternary__SWIG_2(cast(void*)swigCPtr, DVectorVector.swigGetCPtr(values)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot wireframe(DVector x, DVector y, DVectorVector z, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_wireframe__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), DVectorVector.swigGetCPtr(z), RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot wireframe(DVector x, DVector y, DVectorVector z) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_wireframe__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(x), DVector.swigGetCPtr(y), DVectorVector.swigGetCPtr(z)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot treemap(DVector weights, SVector labels, SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t colors) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_treemap__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(weights), SVector.swigGetCPtr(labels), SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t.swigGetCPtr(colors)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot treemap(DVector weights, SVector labels) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_treemap__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(weights), SVector.swigGetCPtr(labels)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot treemap(DVector weights) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_treemap__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(weights)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot arc_diagram(DVector positions, SizeVector from, SizeVector to, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_arc_diagram__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(positions), SizeVector.swigGetCPtr(from), SizeVector.swigGetCPtr(to), RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot arc_diagram(DVector positions, SizeVector from, SizeVector to) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_arc_diagram__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(positions), SizeVector.swigGetCPtr(from), SizeVector.swigGetCPtr(to)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot choropleth(DVectorVector x, DVectorVector y, DVector values, SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t palette) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_choropleth__SWIG_0(cast(void*)swigCPtr, DVectorVector.swigGetCPtr(x), DVectorVector.swigGetCPtr(y), DVector.swigGetCPtr(values), SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t.swigGetCPtr(palette)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot choropleth(DVectorVector x, DVectorVector y, DVector values) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_choropleth__SWIG_1(cast(void*)swigCPtr, DVectorVector.swigGetCPtr(x), DVectorVector.swigGetCPtr(y), DVector.swigGetCPtr(values)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot radar(DVector values, SVector labels, RGB color) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_radar__SWIG_0(cast(void*)swigCPtr, DVector.swigGetCPtr(values), SVector.swigGetCPtr(labels), RGB.swigGetCPtr(color)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot radar(DVector values, SVector labels) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_radar__SWIG_1(cast(void*)swigCPtr, DVector.swigGetCPtr(values), SVector.swigGetCPtr(labels)), false);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public RPlot radar(DVector values) {
+    RPlot ret = new RPlot(datamunge_im.RPlot_radar__SWIG_2(cast(void*)swigCPtr, DVector.swigGetCPtr(values)), false);
     if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
     return ret;
   }
@@ -13883,6 +14881,85 @@ class ExponentialSmoothingOptions {
   }
 }
 
+class ExponentialSmoothingComponents {
+  private void* swigCPtr;
+  protected bool swigCMemOwn;
+
+  public this(void* cObject, bool ownCObject) {
+    swigCPtr = cObject;
+    swigCMemOwn = ownCObject;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    if (obj !is null) {
+      if (!obj.swigCMemOwn)
+        throw new Exception("Cannot release ownership as memory is not owned");
+      void* ptr = obj.swigCPtr;
+      obj.swigCMemOwn = false;
+      obj.dispose();
+      return ptr;
+    } else {
+      return null;
+    }
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+
+  ~this() {
+    dispose();
+  }
+
+  public void dispose() {
+    synchronized(this) {
+      if (swigCPtr !is null) {
+        if (swigCMemOwn) {
+          swigCMemOwn = false;
+          datamunge_im.delete_ExponentialSmoothingComponents(cast(void*)swigCPtr);
+        }
+        swigCPtr = null;
+      }
+    }
+  }
+
+  public void level(DVector value) @property {
+    datamunge_im.ExponentialSmoothingComponents_level_set(cast(void*)swigCPtr, DVector.swigGetCPtr(value));
+  }
+
+  public DVector level() @property const {
+    void* cPtr = datamunge_im.ExponentialSmoothingComponents_level_get(cast(void*)swigCPtr);
+    DVector ret = (cPtr is null) ? null : new DVector(cPtr, false);
+    return ret;
+  }
+
+  public void trend(DVector value) @property {
+    datamunge_im.ExponentialSmoothingComponents_trend_set(cast(void*)swigCPtr, DVector.swigGetCPtr(value));
+  }
+
+  public DVector trend() @property const {
+    void* cPtr = datamunge_im.ExponentialSmoothingComponents_trend_get(cast(void*)swigCPtr);
+    DVector ret = (cPtr is null) ? null : new DVector(cPtr, false);
+    return ret;
+  }
+
+  public void season(DVector value) @property {
+    datamunge_im.ExponentialSmoothingComponents_season_set(cast(void*)swigCPtr, DVector.swigGetCPtr(value));
+  }
+
+  public DVector season() @property const {
+    void* cPtr = datamunge_im.ExponentialSmoothingComponents_season_get(cast(void*)swigCPtr);
+    DVector ret = (cPtr is null) ? null : new DVector(cPtr, false);
+    return ret;
+  }
+
+  public this() {
+    this(datamunge_im.new_ExponentialSmoothingComponents(), true);
+  }
+}
+
 class ExponentialSmoothing {
   private void* swigCPtr;
   protected bool swigCMemOwn;
@@ -14004,6 +15081,16 @@ class ExponentialSmoothing {
 
   public DVector forecast(size_t horizon) const {
     DVector ret = new DVector(datamunge_im.ExponentialSmoothing_forecast(cast(void*)swigCPtr, horizon), true);
+    return ret;
+  }
+
+  public ExponentialSmoothingComponents components() const {
+    ExponentialSmoothingComponents ret = new ExponentialSmoothingComponents(datamunge_im.ExponentialSmoothing_components(cast(void*)swigCPtr), false);
+    return ret;
+  }
+
+  public DVector forecast_standard_errors(size_t horizon) const {
+    DVector ret = new DVector(datamunge_im.ExponentialSmoothing_forecast_standard_errors(cast(void*)swigCPtr, horizon), true);
     return ret;
   }
 }
@@ -14260,6 +15347,18 @@ HypothesisTestResult wilcoxon_rank_sum_test(DVector x, DVector y) {
   return ret;
 }
 
+HypothesisTestResult ks_test_one_sample(DVector sample, SWIGTYPE_p_std__functionT_double_fdoubleF_t cdf, Alternative alternative) {
+  HypothesisTestResult ret = new HypothesisTestResult(datamunge_im.ks_test_one_sample__SWIG_0(DVector.swigGetCPtr(sample), SWIGTYPE_p_std__functionT_double_fdoubleF_t.swigGetCPtr(cdf), cast(int)alternative), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
+HypothesisTestResult ks_test_one_sample(DVector sample, SWIGTYPE_p_std__functionT_double_fdoubleF_t cdf) {
+  HypothesisTestResult ret = new HypothesisTestResult(datamunge_im.ks_test_one_sample__SWIG_1(DVector.swigGetCPtr(sample), SWIGTYPE_p_std__functionT_double_fdoubleF_t.swigGetCPtr(cdf)), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
 HypothesisTestResult ks_test_one_sample_normal(DVector x, double mean, double sd, Alternative alternative) {
   HypothesisTestResult ret = new HypothesisTestResult(datamunge_im.ks_test_one_sample_normal__SWIG_0(DVector.swigGetCPtr(x), mean, sd, cast(int)alternative), true);
   if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
@@ -14332,6 +15431,30 @@ HypothesisTestResult chi_squared_goodness_of_fit(DVector observed) {
   return ret;
 }
 
+HypothesisTestResult power_divergence_test(DVector observed, DVector expected_probabilities, double power, size_t estimated_parameters) {
+  HypothesisTestResult ret = new HypothesisTestResult(datamunge_im.power_divergence_test__SWIG_0(DVector.swigGetCPtr(observed), DVector.swigGetCPtr(expected_probabilities), power, estimated_parameters), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
+HypothesisTestResult power_divergence_test(DVector observed, DVector expected_probabilities, double power) {
+  HypothesisTestResult ret = new HypothesisTestResult(datamunge_im.power_divergence_test__SWIG_1(DVector.swigGetCPtr(observed), DVector.swigGetCPtr(expected_probabilities), power), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
+HypothesisTestResult power_divergence_test(DVector observed, DVector expected_probabilities) {
+  HypothesisTestResult ret = new HypothesisTestResult(datamunge_im.power_divergence_test__SWIG_2(DVector.swigGetCPtr(observed), DVector.swigGetCPtr(expected_probabilities)), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
+HypothesisTestResult power_divergence_test(DVector observed) {
+  HypothesisTestResult ret = new HypothesisTestResult(datamunge_im.power_divergence_test__SWIG_3(DVector.swigGetCPtr(observed)), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
 HypothesisTestResult chi_squared_test_independence(DVector table, size_t nrows, size_t ncols, bool correct) {
   HypothesisTestResult ret = new HypothesisTestResult(datamunge_im.chi_squared_test_independence__SWIG_0(DVector.swigGetCPtr(table), nrows, ncols, correct), true);
   if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
@@ -14344,14 +15467,329 @@ HypothesisTestResult chi_squared_test_independence(DVector table, size_t nrows, 
   return ret;
 }
 
+enum PAdjustMethod {
+  Bonferroni,
+  Holm,
+  Hochberg,
+  Hommel,
+  BH,
+  BY,
+  None
+}
+
+DVector p_adjust(DVector p, PAdjustMethod method) {
+  DVector ret = new DVector(datamunge_im.p_adjust__SWIG_0(DVector.swigGetCPtr(p), cast(int)method), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
+DVector p_adjust(DVector p) {
+  DVector ret = new DVector(datamunge_im.p_adjust__SWIG_1(DVector.swigGetCPtr(p)), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
+PAdjustMethod p_adjust_method(SWIGTYPE_p_std__string_view name) {
+  PAdjustMethod ret = cast(PAdjustMethod)datamunge_im.p_adjust_method(SWIGTYPE_p_std__string_view.swigGetCPtr(name));
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
+DVector p_adjust(DVector p, SWIGTYPE_p_std__string_view method) {
+  DVector ret = new DVector(datamunge_im.p_adjust__SWIG_2(DVector.swigGetCPtr(p), SWIGTYPE_p_std__string_view.swigGetCPtr(method)), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
+DVector westfall_young_adjust(DVectorVector resampled_p, DVector sorted_p) {
+  DVector ret = new DVector(datamunge_im.westfall_young_adjust(DVectorVector.swigGetCPtr(resampled_p), DVector.swigGetCPtr(sorted_p)), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
+DVector romano_wolf_adjust(DVectorVector resampled_p, DVector sorted_p) {
+  DVector ret = new DVector(datamunge_im.romano_wolf_adjust(DVectorVector.swigGetCPtr(resampled_p), DVector.swigGetCPtr(sorted_p)), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
 HypothesisTestResult one_way_anova(DVector values, SizeVector group_sizes) {
   HypothesisTestResult ret = new HypothesisTestResult(datamunge_im.one_way_anova(DVector.swigGetCPtr(values), SizeVector.swigGetCPtr(group_sizes)), true);
   if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
   return ret;
 }
 
+HypothesisTestResult welch_anova(DVector values, SizeVector group_sizes) {
+  HypothesisTestResult ret = new HypothesisTestResult(datamunge_im.welch_anova(DVector.swigGetCPtr(values), SizeVector.swigGetCPtr(group_sizes)), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
+class GamesHowellComparison {
+  private void* swigCPtr;
+  protected bool swigCMemOwn;
+
+  public this(void* cObject, bool ownCObject) {
+    swigCPtr = cObject;
+    swigCMemOwn = ownCObject;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    if (obj !is null) {
+      if (!obj.swigCMemOwn)
+        throw new Exception("Cannot release ownership as memory is not owned");
+      void* ptr = obj.swigCPtr;
+      obj.swigCMemOwn = false;
+      obj.dispose();
+      return ptr;
+    } else {
+      return null;
+    }
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+
+  ~this() {
+    dispose();
+  }
+
+  public void dispose() {
+    synchronized(this) {
+      if (swigCPtr !is null) {
+        if (swigCMemOwn) {
+          swigCMemOwn = false;
+          datamunge_im.delete_GamesHowellComparison(cast(void*)swigCPtr);
+        }
+        swigCPtr = null;
+      }
+    }
+  }
+
+  public void group1(size_t value) @property {
+    datamunge_im.GamesHowellComparison_group1_set(cast(void*)swigCPtr, value);
+  }
+
+  public size_t group1() @property const {
+    auto ret = datamunge_im.GamesHowellComparison_group1_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void group2(size_t value) @property {
+    datamunge_im.GamesHowellComparison_group2_set(cast(void*)swigCPtr, value);
+  }
+
+  public size_t group2() @property const {
+    auto ret = datamunge_im.GamesHowellComparison_group2_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void difference(double value) @property {
+    datamunge_im.GamesHowellComparison_difference_set(cast(void*)swigCPtr, value);
+  }
+
+  public double difference() @property const {
+    auto ret = datamunge_im.GamesHowellComparison_difference_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void degrees_of_freedom(double value) @property {
+    datamunge_im.GamesHowellComparison_degrees_of_freedom_set(cast(void*)swigCPtr, value);
+  }
+
+  public double degrees_of_freedom() @property const {
+    auto ret = datamunge_im.GamesHowellComparison_degrees_of_freedom_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void lower(double value) @property {
+    datamunge_im.GamesHowellComparison_lower_set(cast(void*)swigCPtr, value);
+  }
+
+  public double lower() @property const {
+    auto ret = datamunge_im.GamesHowellComparison_lower_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void upper(double value) @property {
+    datamunge_im.GamesHowellComparison_upper_set(cast(void*)swigCPtr, value);
+  }
+
+  public double upper() @property const {
+    auto ret = datamunge_im.GamesHowellComparison_upper_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void p_adjusted(double value) @property {
+    datamunge_im.GamesHowellComparison_p_adjusted_set(cast(void*)swigCPtr, value);
+  }
+
+  public double p_adjusted() @property const {
+    auto ret = datamunge_im.GamesHowellComparison_p_adjusted_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public this() {
+    this(datamunge_im.new_GamesHowellComparison(), true);
+  }
+}
+
+SWIGTYPE_p_std__vectorT_datamunge__stats__GamesHowellComparison_t games_howell(DVector values, SizeVector group_sizes, double confidence_level) {
+  SWIGTYPE_p_std__vectorT_datamunge__stats__GamesHowellComparison_t ret = new SWIGTYPE_p_std__vectorT_datamunge__stats__GamesHowellComparison_t(datamunge_im.games_howell__SWIG_0(DVector.swigGetCPtr(values), SizeVector.swigGetCPtr(group_sizes), confidence_level), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
+SWIGTYPE_p_std__vectorT_datamunge__stats__GamesHowellComparison_t games_howell(DVector values, SizeVector group_sizes) {
+  SWIGTYPE_p_std__vectorT_datamunge__stats__GamesHowellComparison_t ret = new SWIGTYPE_p_std__vectorT_datamunge__stats__GamesHowellComparison_t(datamunge_im.games_howell__SWIG_1(DVector.swigGetCPtr(values), SizeVector.swigGetCPtr(group_sizes)), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
+HypothesisTestResult levene_test(DVector values, SizeVector group_sizes, bool median_center) {
+  HypothesisTestResult ret = new HypothesisTestResult(datamunge_im.levene_test__SWIG_0(DVector.swigGetCPtr(values), SizeVector.swigGetCPtr(group_sizes), median_center), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
+HypothesisTestResult levene_test(DVector values, SizeVector group_sizes) {
+  HypothesisTestResult ret = new HypothesisTestResult(datamunge_im.levene_test__SWIG_1(DVector.swigGetCPtr(values), SizeVector.swigGetCPtr(group_sizes)), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
+HypothesisTestResult bartlett_test(DVector values, SizeVector group_sizes) {
+  HypothesisTestResult ret = new HypothesisTestResult(datamunge_im.bartlett_test(DVector.swigGetCPtr(values), SizeVector.swigGetCPtr(group_sizes)), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
+HypothesisTestResult fligner_killeen_test(DVector values, SizeVector group_sizes) {
+  HypothesisTestResult ret = new HypothesisTestResult(datamunge_im.fligner_killeen_test(DVector.swigGetCPtr(values), SizeVector.swigGetCPtr(group_sizes)), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
 HypothesisTestResult kruskal_wallis_test(DVector values, SizeVector group_sizes) {
   HypothesisTestResult ret = new HypothesisTestResult(datamunge_im.kruskal_wallis_test(DVector.swigGetCPtr(values), SizeVector.swigGetCPtr(group_sizes)), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
+class DunnComparison {
+  private void* swigCPtr;
+  protected bool swigCMemOwn;
+
+  public this(void* cObject, bool ownCObject) {
+    swigCPtr = cObject;
+    swigCMemOwn = ownCObject;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    if (obj !is null) {
+      if (!obj.swigCMemOwn)
+        throw new Exception("Cannot release ownership as memory is not owned");
+      void* ptr = obj.swigCPtr;
+      obj.swigCMemOwn = false;
+      obj.dispose();
+      return ptr;
+    } else {
+      return null;
+    }
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+
+  ~this() {
+    dispose();
+  }
+
+  public void dispose() {
+    synchronized(this) {
+      if (swigCPtr !is null) {
+        if (swigCMemOwn) {
+          swigCMemOwn = false;
+          datamunge_im.delete_DunnComparison(cast(void*)swigCPtr);
+        }
+        swigCPtr = null;
+      }
+    }
+  }
+
+  public void group1(size_t value) @property {
+    datamunge_im.DunnComparison_group1_set(cast(void*)swigCPtr, value);
+  }
+
+  public size_t group1() @property const {
+    auto ret = datamunge_im.DunnComparison_group1_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void group2(size_t value) @property {
+    datamunge_im.DunnComparison_group2_set(cast(void*)swigCPtr, value);
+  }
+
+  public size_t group2() @property const {
+    auto ret = datamunge_im.DunnComparison_group2_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void rank_difference(double value) @property {
+    datamunge_im.DunnComparison_rank_difference_set(cast(void*)swigCPtr, value);
+  }
+
+  public double rank_difference() @property const {
+    auto ret = datamunge_im.DunnComparison_rank_difference_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void statistic(double value) @property {
+    datamunge_im.DunnComparison_statistic_set(cast(void*)swigCPtr, value);
+  }
+
+  public double statistic() @property const {
+    auto ret = datamunge_im.DunnComparison_statistic_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void p_value(double value) @property {
+    datamunge_im.DunnComparison_p_value_set(cast(void*)swigCPtr, value);
+  }
+
+  public double p_value() @property const {
+    auto ret = datamunge_im.DunnComparison_p_value_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void p_adjusted(double value) @property {
+    datamunge_im.DunnComparison_p_adjusted_set(cast(void*)swigCPtr, value);
+  }
+
+  public double p_adjusted() @property const {
+    auto ret = datamunge_im.DunnComparison_p_adjusted_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public this() {
+    this(datamunge_im.new_DunnComparison(), true);
+  }
+}
+
+SWIGTYPE_p_std__vectorT_datamunge__stats__DunnComparison_t dunn_test(DVector values, SizeVector group_sizes, PAdjustMethod adjustment) {
+  SWIGTYPE_p_std__vectorT_datamunge__stats__DunnComparison_t ret = new SWIGTYPE_p_std__vectorT_datamunge__stats__DunnComparison_t(datamunge_im.dunn_test__SWIG_0(DVector.swigGetCPtr(values), SizeVector.swigGetCPtr(group_sizes), cast(int)adjustment), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
+SWIGTYPE_p_std__vectorT_datamunge__stats__DunnComparison_t dunn_test(DVector values, SizeVector group_sizes) {
+  SWIGTYPE_p_std__vectorT_datamunge__stats__DunnComparison_t ret = new SWIGTYPE_p_std__vectorT_datamunge__stats__DunnComparison_t(datamunge_im.dunn_test__SWIG_1(DVector.swigGetCPtr(values), SizeVector.swigGetCPtr(group_sizes)), true);
   if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
   return ret;
 }
@@ -14587,6 +16025,296 @@ HypothesisTestResult binomial_test(size_t successes, size_t n) {
   return ret;
 }
 
+class ProportionDifferenceInterval {
+  private void* swigCPtr;
+  protected bool swigCMemOwn;
+
+  public this(void* cObject, bool ownCObject) {
+    swigCPtr = cObject;
+    swigCMemOwn = ownCObject;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    if (obj !is null) {
+      if (!obj.swigCMemOwn)
+        throw new Exception("Cannot release ownership as memory is not owned");
+      void* ptr = obj.swigCPtr;
+      obj.swigCMemOwn = false;
+      obj.dispose();
+      return ptr;
+    } else {
+      return null;
+    }
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+
+  ~this() {
+    dispose();
+  }
+
+  public void dispose() {
+    synchronized(this) {
+      if (swigCPtr !is null) {
+        if (swigCMemOwn) {
+          swigCMemOwn = false;
+          datamunge_im.delete_ProportionDifferenceInterval(cast(void*)swigCPtr);
+        }
+        swigCPtr = null;
+      }
+    }
+  }
+
+  public void difference(double value) @property {
+    datamunge_im.ProportionDifferenceInterval_difference_set(cast(void*)swigCPtr, value);
+  }
+
+  public double difference() @property const {
+    auto ret = datamunge_im.ProportionDifferenceInterval_difference_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void lower(double value) @property {
+    datamunge_im.ProportionDifferenceInterval_lower_set(cast(void*)swigCPtr, value);
+  }
+
+  public double lower() @property const {
+    auto ret = datamunge_im.ProportionDifferenceInterval_lower_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void upper(double value) @property {
+    datamunge_im.ProportionDifferenceInterval_upper_set(cast(void*)swigCPtr, value);
+  }
+
+  public double upper() @property const {
+    auto ret = datamunge_im.ProportionDifferenceInterval_upper_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public this() {
+    this(datamunge_im.new_ProportionDifferenceInterval(), true);
+  }
+}
+
+ProportionDifferenceInterval newcombe_difference_interval(size_t successes1, size_t n1, size_t successes2, size_t n2, double confidence_level) {
+  ProportionDifferenceInterval ret = new ProportionDifferenceInterval(datamunge_im.newcombe_difference_interval__SWIG_0(successes1, n1, successes2, n2, confidence_level), true);
+  return ret;
+}
+
+ProportionDifferenceInterval newcombe_difference_interval(size_t successes1, size_t n1, size_t successes2, size_t n2) {
+  ProportionDifferenceInterval ret = new ProportionDifferenceInterval(datamunge_im.newcombe_difference_interval__SWIG_1(successes1, n1, successes2, n2), true);
+  return ret;
+}
+
+class RiskRatioInterval {
+  private void* swigCPtr;
+  protected bool swigCMemOwn;
+
+  public this(void* cObject, bool ownCObject) {
+    swigCPtr = cObject;
+    swigCMemOwn = ownCObject;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    if (obj !is null) {
+      if (!obj.swigCMemOwn)
+        throw new Exception("Cannot release ownership as memory is not owned");
+      void* ptr = obj.swigCPtr;
+      obj.swigCMemOwn = false;
+      obj.dispose();
+      return ptr;
+    } else {
+      return null;
+    }
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+
+  ~this() {
+    dispose();
+  }
+
+  public void dispose() {
+    synchronized(this) {
+      if (swigCPtr !is null) {
+        if (swigCMemOwn) {
+          swigCMemOwn = false;
+          datamunge_im.delete_RiskRatioInterval(cast(void*)swigCPtr);
+        }
+        swigCPtr = null;
+      }
+    }
+  }
+
+  public void estimate(SWIGTYPE_p_std__optionalT_double_t value) @property {
+    datamunge_im.RiskRatioInterval_estimate_set(cast(void*)swigCPtr, SWIGTYPE_p_std__optionalT_double_t.swigGetCPtr(value));
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  }
+
+  public SWIGTYPE_p_std__optionalT_double_t estimate() @property const {
+    SWIGTYPE_p_std__optionalT_double_t ret = new SWIGTYPE_p_std__optionalT_double_t(datamunge_im.RiskRatioInterval_estimate_get(cast(void*)swigCPtr), true);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public void lower(double value) @property {
+    datamunge_im.RiskRatioInterval_lower_set(cast(void*)swigCPtr, value);
+  }
+
+  public double lower() @property const {
+    auto ret = datamunge_im.RiskRatioInterval_lower_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void upper(double value) @property {
+    datamunge_im.RiskRatioInterval_upper_set(cast(void*)swigCPtr, value);
+  }
+
+  public double upper() @property const {
+    auto ret = datamunge_im.RiskRatioInterval_upper_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public this() {
+    this(datamunge_im.new_RiskRatioInterval(), true);
+  }
+}
+
+RiskRatioInterval risk_ratio_score_interval(size_t successes1, size_t n1, size_t successes2, size_t n2, double confidence_level) {
+  RiskRatioInterval ret = new RiskRatioInterval(datamunge_im.risk_ratio_score_interval__SWIG_0(successes1, n1, successes2, n2, confidence_level), true);
+  return ret;
+}
+
+RiskRatioInterval risk_ratio_score_interval(size_t successes1, size_t n1, size_t successes2, size_t n2) {
+  RiskRatioInterval ret = new RiskRatioInterval(datamunge_im.risk_ratio_score_interval__SWIG_1(successes1, n1, successes2, n2), true);
+  return ret;
+}
+
+class PoissonRateInterval {
+  private void* swigCPtr;
+  protected bool swigCMemOwn;
+
+  public this(void* cObject, bool ownCObject) {
+    swigCPtr = cObject;
+    swigCMemOwn = ownCObject;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    if (obj !is null) {
+      if (!obj.swigCMemOwn)
+        throw new Exception("Cannot release ownership as memory is not owned");
+      void* ptr = obj.swigCPtr;
+      obj.swigCMemOwn = false;
+      obj.dispose();
+      return ptr;
+    } else {
+      return null;
+    }
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+
+  ~this() {
+    dispose();
+  }
+
+  public void dispose() {
+    synchronized(this) {
+      if (swigCPtr !is null) {
+        if (swigCMemOwn) {
+          swigCMemOwn = false;
+          datamunge_im.delete_PoissonRateInterval(cast(void*)swigCPtr);
+        }
+        swigCPtr = null;
+      }
+    }
+  }
+
+  public void estimate(SWIGTYPE_p_std__optionalT_double_t value) @property {
+    datamunge_im.PoissonRateInterval_estimate_set(cast(void*)swigCPtr, SWIGTYPE_p_std__optionalT_double_t.swigGetCPtr(value));
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  }
+
+  public SWIGTYPE_p_std__optionalT_double_t estimate() @property const {
+    SWIGTYPE_p_std__optionalT_double_t ret = new SWIGTYPE_p_std__optionalT_double_t(datamunge_im.PoissonRateInterval_estimate_get(cast(void*)swigCPtr), true);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public void lower(double value) @property {
+    datamunge_im.PoissonRateInterval_lower_set(cast(void*)swigCPtr, value);
+  }
+
+  public double lower() @property const {
+    auto ret = datamunge_im.PoissonRateInterval_lower_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void upper(double value) @property {
+    datamunge_im.PoissonRateInterval_upper_set(cast(void*)swigCPtr, value);
+  }
+
+  public double upper() @property const {
+    auto ret = datamunge_im.PoissonRateInterval_upper_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public this() {
+    this(datamunge_im.new_PoissonRateInterval(), true);
+  }
+}
+
+PoissonRateInterval poisson_rate_interval(size_t events, double exposure, double confidence_level) {
+  PoissonRateInterval ret = new PoissonRateInterval(datamunge_im.poisson_rate_interval__SWIG_0(events, exposure, confidence_level), true);
+  return ret;
+}
+
+PoissonRateInterval poisson_rate_interval(size_t events, double exposure) {
+  PoissonRateInterval ret = new PoissonRateInterval(datamunge_im.poisson_rate_interval__SWIG_1(events, exposure), true);
+  return ret;
+}
+
+PoissonRateInterval poisson_rate_ratio_interval(size_t events1, double exposure1, size_t events2, double exposure2, double confidence_level) {
+  PoissonRateInterval ret = new PoissonRateInterval(datamunge_im.poisson_rate_ratio_interval__SWIG_0(events1, exposure1, events2, exposure2, confidence_level), true);
+  return ret;
+}
+
+PoissonRateInterval poisson_rate_ratio_interval(size_t events1, double exposure1, size_t events2, double exposure2) {
+  PoissonRateInterval ret = new PoissonRateInterval(datamunge_im.poisson_rate_ratio_interval__SWIG_1(events1, exposure1, events2, exposure2), true);
+  return ret;
+}
+
+HypothesisTestResult cochran_armitage_test(SizeVector successes, SizeVector trials, DVector scores, Alternative alternative) {
+  HypothesisTestResult ret = new HypothesisTestResult(datamunge_im.cochran_armitage_test__SWIG_0(SizeVector.swigGetCPtr(successes), SizeVector.swigGetCPtr(trials), DVector.swigGetCPtr(scores), cast(int)alternative), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
+HypothesisTestResult cochran_armitage_test(SizeVector successes, SizeVector trials, DVector scores) {
+  HypothesisTestResult ret = new HypothesisTestResult(datamunge_im.cochran_armitage_test__SWIG_1(SizeVector.swigGetCPtr(successes), SizeVector.swigGetCPtr(trials), DVector.swigGetCPtr(scores)), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
+HypothesisTestResult cochran_armitage_test(SizeVector successes, SizeVector trials) {
+  HypothesisTestResult ret = new HypothesisTestResult(datamunge_im.cochran_armitage_test__SWIG_2(SizeVector.swigGetCPtr(successes), SizeVector.swigGetCPtr(trials)), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
 HypothesisTestResult fisher_exact_test_2x2(size_t a, size_t b, size_t c, size_t d, Alternative alternative) {
   HypothesisTestResult ret = new HypothesisTestResult(datamunge_im.fisher_exact_test_2x2__SWIG_0(a, b, c, d, cast(int)alternative), true);
   return ret;
@@ -14599,40 +16327,6 @@ HypothesisTestResult fisher_exact_test_2x2(size_t a, size_t b, size_t c, size_t 
 
 HypothesisTestResult shapiro_francia_test(DVector x) {
   HypothesisTestResult ret = new HypothesisTestResult(datamunge_im.shapiro_francia_test(DVector.swigGetCPtr(x)), true);
-  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
-  return ret;
-}
-
-enum PAdjustMethod {
-  Bonferroni,
-  Holm,
-  Hochberg,
-  Hommel,
-  BH,
-  BY,
-  None
-}
-
-DVector p_adjust(DVector p, PAdjustMethod method) {
-  DVector ret = new DVector(datamunge_im.p_adjust__SWIG_0(DVector.swigGetCPtr(p), cast(int)method), true);
-  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
-  return ret;
-}
-
-DVector p_adjust(DVector p) {
-  DVector ret = new DVector(datamunge_im.p_adjust__SWIG_1(DVector.swigGetCPtr(p)), true);
-  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
-  return ret;
-}
-
-DVector westfall_young_adjust(DVectorVector resampled_p, DVector sorted_p) {
-  DVector ret = new DVector(datamunge_im.westfall_young_adjust(DVectorVector.swigGetCPtr(resampled_p), DVector.swigGetCPtr(sorted_p)), true);
-  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
-  return ret;
-}
-
-DVector romano_wolf_adjust(DVectorVector resampled_p, DVector sorted_p) {
-  DVector ret = new DVector(datamunge_im.romano_wolf_adjust(DVectorVector.swigGetCPtr(resampled_p), DVector.swigGetCPtr(sorted_p)), true);
   if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
   return ret;
 }
@@ -18440,6 +20134,105 @@ class SimulatedAnnealingOptions {
   }
 }
 
+class AnnealingHistory {
+  private void* swigCPtr;
+  protected bool swigCMemOwn;
+
+  public this(void* cObject, bool ownCObject) {
+    swigCPtr = cObject;
+    swigCMemOwn = ownCObject;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    if (obj !is null) {
+      if (!obj.swigCMemOwn)
+        throw new Exception("Cannot release ownership as memory is not owned");
+      void* ptr = obj.swigCPtr;
+      obj.swigCMemOwn = false;
+      obj.dispose();
+      return ptr;
+    } else {
+      return null;
+    }
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+
+  ~this() {
+    dispose();
+  }
+
+  public void dispose() {
+    synchronized(this) {
+      if (swigCPtr !is null) {
+        if (swigCMemOwn) {
+          swigCMemOwn = false;
+          datamunge_im.delete_AnnealingHistory(cast(void*)swigCPtr);
+        }
+        swigCPtr = null;
+      }
+    }
+  }
+
+  public void temperature(DVector value) @property {
+    datamunge_im.AnnealingHistory_temperature_set(cast(void*)swigCPtr, DVector.swigGetCPtr(value));
+  }
+
+  public DVector temperature() @property const {
+    void* cPtr = datamunge_im.AnnealingHistory_temperature_get(cast(void*)swigCPtr);
+    DVector ret = (cPtr is null) ? null : new DVector(cPtr, false);
+    return ret;
+  }
+
+  public void proposal_value(DVector value) @property {
+    datamunge_im.AnnealingHistory_proposal_value_set(cast(void*)swigCPtr, DVector.swigGetCPtr(value));
+  }
+
+  public DVector proposal_value() @property const {
+    void* cPtr = datamunge_im.AnnealingHistory_proposal_value_get(cast(void*)swigCPtr);
+    DVector ret = (cPtr is null) ? null : new DVector(cPtr, false);
+    return ret;
+  }
+
+  public void current_value(DVector value) @property {
+    datamunge_im.AnnealingHistory_current_value_set(cast(void*)swigCPtr, DVector.swigGetCPtr(value));
+  }
+
+  public DVector current_value() @property const {
+    void* cPtr = datamunge_im.AnnealingHistory_current_value_get(cast(void*)swigCPtr);
+    DVector ret = (cPtr is null) ? null : new DVector(cPtr, false);
+    return ret;
+  }
+
+  public void best_value(DVector value) @property {
+    datamunge_im.AnnealingHistory_best_value_set(cast(void*)swigCPtr, DVector.swigGetCPtr(value));
+  }
+
+  public DVector best_value() @property const {
+    void* cPtr = datamunge_im.AnnealingHistory_best_value_get(cast(void*)swigCPtr);
+    DVector ret = (cPtr is null) ? null : new DVector(cPtr, false);
+    return ret;
+  }
+
+  public void accepted(SWIGTYPE_p_std__vectorT_char_t value) @property {
+    datamunge_im.AnnealingHistory_accepted_set(cast(void*)swigCPtr, SWIGTYPE_p_std__vectorT_char_t.swigGetCPtr(value));
+  }
+
+  public SWIGTYPE_p_std__vectorT_char_t accepted() @property const {
+    void* cPtr = datamunge_im.AnnealingHistory_accepted_get(cast(void*)swigCPtr);
+    SWIGTYPE_p_std__vectorT_char_t ret = (cPtr is null) ? null : new SWIGTYPE_p_std__vectorT_char_t(cPtr, false);
+    return ret;
+  }
+
+  public this() {
+    this(datamunge_im.new_AnnealingHistory(), true);
+  }
+}
+
 class SimulatedAnnealing {
   private void* swigCPtr;
   protected bool swigCMemOwn;
@@ -18494,7 +20287,13 @@ class SimulatedAnnealing {
   }
 
   public double optimize(ArbitraryFunction _function, DVector coordinates) const {
-    auto ret = datamunge_im.SimulatedAnnealing_optimize(cast(void*)swigCPtr, ArbitraryFunction.swigGetCPtr(_function), DVector.swigGetCPtr(coordinates));
+    auto ret = datamunge_im.SimulatedAnnealing_optimize__SWIG_0(cast(void*)swigCPtr, ArbitraryFunction.swigGetCPtr(_function), DVector.swigGetCPtr(coordinates));
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public double optimize(ArbitraryFunction _function, DVector coordinates, AnnealingHistory history) const {
+    auto ret = datamunge_im.SimulatedAnnealing_optimize__SWIG_1(cast(void*)swigCPtr, ArbitraryFunction.swigGetCPtr(_function), DVector.swigGetCPtr(coordinates), AnnealingHistory.swigGetCPtr(history));
     if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
     return ret;
   }
@@ -20818,6 +22617,200 @@ class ParallelTemperingOptions {
   }
 }
 
+class SwapAttempt {
+  private void* swigCPtr;
+  protected bool swigCMemOwn;
+
+  public this(void* cObject, bool ownCObject) {
+    swigCPtr = cObject;
+    swigCMemOwn = ownCObject;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    if (obj !is null) {
+      if (!obj.swigCMemOwn)
+        throw new Exception("Cannot release ownership as memory is not owned");
+      void* ptr = obj.swigCPtr;
+      obj.swigCMemOwn = false;
+      obj.dispose();
+      return ptr;
+    } else {
+      return null;
+    }
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+
+  ~this() {
+    dispose();
+  }
+
+  public void dispose() {
+    synchronized(this) {
+      if (swigCPtr !is null) {
+        if (swigCMemOwn) {
+          swigCMemOwn = false;
+          datamunge_im.delete_SwapAttempt(cast(void*)swigCPtr);
+        }
+        swigCPtr = null;
+      }
+    }
+  }
+
+  public void sweep(size_t value) @property {
+    datamunge_im.SwapAttempt_sweep_set(cast(void*)swigCPtr, value);
+  }
+
+  public size_t sweep() @property const {
+    auto ret = datamunge_im.SwapAttempt_sweep_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void slot(size_t value) @property {
+    datamunge_im.SwapAttempt_slot_set(cast(void*)swigCPtr, value);
+  }
+
+  public size_t slot() @property const {
+    auto ret = datamunge_im.SwapAttempt_slot_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void probability(double value) @property {
+    datamunge_im.SwapAttempt_probability_set(cast(void*)swigCPtr, value);
+  }
+
+  public double probability() @property const {
+    auto ret = datamunge_im.SwapAttempt_probability_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void accepted(bool value) @property {
+    datamunge_im.SwapAttempt_accepted_set(cast(void*)swigCPtr, value);
+  }
+
+  public bool accepted() @property const {
+    bool ret = datamunge_im.SwapAttempt_accepted_get(cast(void*)swigCPtr) ? true : false;
+    return ret;
+  }
+
+  public this() {
+    this(datamunge_im.new_SwapAttempt(), true);
+  }
+}
+
+class TemperingHistory {
+  private void* swigCPtr;
+  protected bool swigCMemOwn;
+
+  public this(void* cObject, bool ownCObject) {
+    swigCPtr = cObject;
+    swigCMemOwn = ownCObject;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    if (obj !is null) {
+      if (!obj.swigCMemOwn)
+        throw new Exception("Cannot release ownership as memory is not owned");
+      void* ptr = obj.swigCPtr;
+      obj.swigCMemOwn = false;
+      obj.dispose();
+      return ptr;
+    } else {
+      return null;
+    }
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+
+  ~this() {
+    dispose();
+  }
+
+  public void dispose() {
+    synchronized(this) {
+      if (swigCPtr !is null) {
+        if (swigCMemOwn) {
+          swigCMemOwn = false;
+          datamunge_im.delete_TemperingHistory(cast(void*)swigCPtr);
+        }
+        swigCPtr = null;
+      }
+    }
+  }
+
+  public void temperatures(DVector value) @property {
+    datamunge_im.TemperingHistory_temperatures_set(cast(void*)swigCPtr, DVector.swigGetCPtr(value));
+  }
+
+  public DVector temperatures() @property const {
+    void* cPtr = datamunge_im.TemperingHistory_temperatures_get(cast(void*)swigCPtr);
+    DVector ret = (cPtr is null) ? null : new DVector(cPtr, false);
+    return ret;
+  }
+
+  public void accepted(SWIGTYPE_p_std__vectorT_std__vectorT_char_t_t value) @property {
+    datamunge_im.TemperingHistory_accepted_set(cast(void*)swigCPtr, SWIGTYPE_p_std__vectorT_std__vectorT_char_t_t.swigGetCPtr(value));
+  }
+
+  public SWIGTYPE_p_std__vectorT_std__vectorT_char_t_t accepted() @property const {
+    void* cPtr = datamunge_im.TemperingHistory_accepted_get(cast(void*)swigCPtr);
+    SWIGTYPE_p_std__vectorT_std__vectorT_char_t_t ret = (cPtr is null) ? null : new SWIGTYPE_p_std__vectorT_std__vectorT_char_t_t(cPtr, false);
+    return ret;
+  }
+
+  public void value(DVectorVector value) @property {
+    datamunge_im.TemperingHistory_value_set(cast(void*)swigCPtr, DVectorVector.swigGetCPtr(value));
+  }
+
+  public DVectorVector value() @property const {
+    void* cPtr = datamunge_im.TemperingHistory_value_get(cast(void*)swigCPtr);
+    DVectorVector ret = (cPtr is null) ? null : new DVectorVector(cPtr, false);
+    return ret;
+  }
+
+  public void replica(SWIGTYPE_p_std__vectorT_std__vectorT_std__size_t_t_t value) @property {
+    datamunge_im.TemperingHistory_replica_set(cast(void*)swigCPtr, SWIGTYPE_p_std__vectorT_std__vectorT_std__size_t_t_t.swigGetCPtr(value));
+  }
+
+  public SWIGTYPE_p_std__vectorT_std__vectorT_std__size_t_t_t replica() @property const {
+    void* cPtr = datamunge_im.TemperingHistory_replica_get(cast(void*)swigCPtr);
+    SWIGTYPE_p_std__vectorT_std__vectorT_std__size_t_t_t ret = (cPtr is null) ? null : new SWIGTYPE_p_std__vectorT_std__vectorT_std__size_t_t_t(cPtr, false);
+    return ret;
+  }
+
+  public void swaps(SWIGTYPE_p_std__vectorT_datamunge__optim__SwapAttempt_t value) @property {
+    datamunge_im.TemperingHistory_swaps_set(cast(void*)swigCPtr, SWIGTYPE_p_std__vectorT_datamunge__optim__SwapAttempt_t.swigGetCPtr(value));
+  }
+
+  public SWIGTYPE_p_std__vectorT_datamunge__optim__SwapAttempt_t swaps() @property const {
+    void* cPtr = datamunge_im.TemperingHistory_swaps_get(cast(void*)swigCPtr);
+    SWIGTYPE_p_std__vectorT_datamunge__optim__SwapAttempt_t ret = (cPtr is null) ? null : new SWIGTYPE_p_std__vectorT_datamunge__optim__SwapAttempt_t(cPtr, false);
+    return ret;
+  }
+
+  public void best_value(DVector value) @property {
+    datamunge_im.TemperingHistory_best_value_set(cast(void*)swigCPtr, DVector.swigGetCPtr(value));
+  }
+
+  public DVector best_value() @property const {
+    void* cPtr = datamunge_im.TemperingHistory_best_value_get(cast(void*)swigCPtr);
+    DVector ret = (cPtr is null) ? null : new DVector(cPtr, false);
+    return ret;
+  }
+
+  public this() {
+    this(datamunge_im.new_TemperingHistory(), true);
+  }
+}
+
 class ParallelTempering {
   private void* swigCPtr;
   protected bool swigCMemOwn;
@@ -20872,7 +22865,13 @@ class ParallelTempering {
   }
 
   public double optimize(ArbitraryFunction _function, DVector coordinates) const {
-    auto ret = datamunge_im.ParallelTempering_optimize(cast(void*)swigCPtr, ArbitraryFunction.swigGetCPtr(_function), DVector.swigGetCPtr(coordinates));
+    auto ret = datamunge_im.ParallelTempering_optimize__SWIG_0(cast(void*)swigCPtr, ArbitraryFunction.swigGetCPtr(_function), DVector.swigGetCPtr(coordinates));
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public double optimize(ArbitraryFunction _function, DVector coordinates, TemperingHistory history) const {
+    auto ret = datamunge_im.ParallelTempering_optimize__SWIG_1(cast(void*)swigCPtr, ArbitraryFunction.swigGetCPtr(_function), DVector.swigGetCPtr(coordinates), TemperingHistory.swigGetCPtr(history));
     if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
     return ret;
   }
@@ -23180,6 +25179,90 @@ class HMC {
   }
 }
 
+class HMCProposal {
+  private void* swigCPtr;
+  protected bool swigCMemOwn;
+
+  public this(void* cObject, bool ownCObject) {
+    swigCPtr = cObject;
+    swigCMemOwn = ownCObject;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    if (obj !is null) {
+      if (!obj.swigCMemOwn)
+        throw new Exception("Cannot release ownership as memory is not owned");
+      void* ptr = obj.swigCPtr;
+      obj.swigCMemOwn = false;
+      obj.dispose();
+      return ptr;
+    } else {
+      return null;
+    }
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+
+  ~this() {
+    dispose();
+  }
+
+  public void dispose() {
+    synchronized(this) {
+      if (swigCPtr !is null) {
+        if (swigCMemOwn) {
+          swigCMemOwn = false;
+          datamunge_im.delete_HMCProposal(cast(void*)swigCPtr);
+        }
+        swigCPtr = null;
+      }
+    }
+  }
+
+  public void position(DVector value) @property {
+    datamunge_im.HMCProposal_position_set(cast(void*)swigCPtr, DVector.swigGetCPtr(value));
+  }
+
+  public DVector position() @property const {
+    void* cPtr = datamunge_im.HMCProposal_position_get(cast(void*)swigCPtr);
+    DVector ret = (cPtr is null) ? null : new DVector(cPtr, false);
+    return ret;
+  }
+
+  public void momentum(DVector value) @property {
+    datamunge_im.HMCProposal_momentum_set(cast(void*)swigCPtr, DVector.swigGetCPtr(value));
+  }
+
+  public DVector momentum() @property const {
+    void* cPtr = datamunge_im.HMCProposal_momentum_get(cast(void*)swigCPtr);
+    DVector ret = (cPtr is null) ? null : new DVector(cPtr, false);
+    return ret;
+  }
+
+  public void energy_change(double value) @property {
+    datamunge_im.HMCProposal_energy_change_set(cast(void*)swigCPtr, value);
+  }
+
+  public double energy_change() @property const {
+    auto ret = datamunge_im.HMCProposal_energy_change_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public this() {
+    this(datamunge_im.new_HMCProposal(), true);
+  }
+}
+
+HMCProposal hmc_proposal(DifferentiableFunction log_posterior, DVector position, DVector momentum, double step_size, size_t num_steps) {
+  HMCProposal ret = new HMCProposal(datamunge_im.hmc_proposal(DifferentiableFunction.swigGetCPtr(log_posterior), DVector.swigGetCPtr(position), DVector.swigGetCPtr(momentum), step_size, num_steps), true);
+  if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+  return ret;
+}
+
 double leapfrog_gaussian_acceptance(double step_size, size_t num_steps, double sd, size_t angles) {
   auto ret = datamunge_im.leapfrog_gaussian_acceptance__SWIG_0(step_size, num_steps, sd, angles);
   return ret;
@@ -23420,6 +25503,56 @@ class NUTSResult {
   public DVector energy() @property const {
     void* cPtr = datamunge_im.NUTSResult_energy_get(cast(void*)swigCPtr);
     DVector ret = (cPtr is null) ? null : new DVector(cPtr, false);
+    return ret;
+  }
+
+  public void accept_stat(DVector value) @property {
+    datamunge_im.NUTSResult_accept_stat_set(cast(void*)swigCPtr, DVector.swigGetCPtr(value));
+  }
+
+  public DVector accept_stat() @property const {
+    void* cPtr = datamunge_im.NUTSResult_accept_stat_get(cast(void*)swigCPtr);
+    DVector ret = (cPtr is null) ? null : new DVector(cPtr, false);
+    return ret;
+  }
+
+  public void warmup_samples(DVectorVector value) @property {
+    datamunge_im.NUTSResult_warmup_samples_set(cast(void*)swigCPtr, DVectorVector.swigGetCPtr(value));
+  }
+
+  public DVectorVector warmup_samples() @property const {
+    void* cPtr = datamunge_im.NUTSResult_warmup_samples_get(cast(void*)swigCPtr);
+    DVectorVector ret = (cPtr is null) ? null : new DVectorVector(cPtr, false);
+    return ret;
+  }
+
+  public void warmup_step_size(DVector value) @property {
+    datamunge_im.NUTSResult_warmup_step_size_set(cast(void*)swigCPtr, DVector.swigGetCPtr(value));
+  }
+
+  public DVector warmup_step_size() @property const {
+    void* cPtr = datamunge_im.NUTSResult_warmup_step_size_get(cast(void*)swigCPtr);
+    DVector ret = (cPtr is null) ? null : new DVector(cPtr, false);
+    return ret;
+  }
+
+  public void warmup_accept_stat(DVector value) @property {
+    datamunge_im.NUTSResult_warmup_accept_stat_set(cast(void*)swigCPtr, DVector.swigGetCPtr(value));
+  }
+
+  public DVector warmup_accept_stat() @property const {
+    void* cPtr = datamunge_im.NUTSResult_warmup_accept_stat_get(cast(void*)swigCPtr);
+    DVector ret = (cPtr is null) ? null : new DVector(cPtr, false);
+    return ret;
+  }
+
+  public void warmup_tree_depth(IVector value) @property {
+    datamunge_im.NUTSResult_warmup_tree_depth_set(cast(void*)swigCPtr, IVector.swigGetCPtr(value));
+  }
+
+  public IVector warmup_tree_depth() @property const {
+    void* cPtr = datamunge_im.NUTSResult_warmup_tree_depth_get(cast(void*)swigCPtr);
+    IVector ret = (cPtr is null) ? null : new IVector(cPtr, false);
     return ret;
   }
 
@@ -24374,6 +26507,91 @@ class ODEOptions {
   }
 }
 
+class ODEExecutionLimits {
+  private void* swigCPtr;
+  protected bool swigCMemOwn;
+
+  public this(void* cObject, bool ownCObject) {
+    swigCPtr = cObject;
+    swigCMemOwn = ownCObject;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    if (obj !is null) {
+      if (!obj.swigCMemOwn)
+        throw new Exception("Cannot release ownership as memory is not owned");
+      void* ptr = obj.swigCPtr;
+      obj.swigCMemOwn = false;
+      obj.dispose();
+      return ptr;
+    } else {
+      return null;
+    }
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+
+  ~this() {
+    dispose();
+  }
+
+  public void dispose() {
+    synchronized(this) {
+      if (swigCPtr !is null) {
+        if (swigCMemOwn) {
+          swigCMemOwn = false;
+          datamunge_im.delete_ODEExecutionLimits(cast(void*)swigCPtr);
+        }
+        swigCPtr = null;
+      }
+    }
+  }
+
+  public void max_attempts(size_t value) @property {
+    datamunge_im.ODEExecutionLimits_max_attempts_set(cast(void*)swigCPtr, value);
+  }
+
+  public size_t max_attempts() @property const {
+    auto ret = datamunge_im.ODEExecutionLimits_max_attempts_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void max_evaluations(size_t value) @property {
+    datamunge_im.ODEExecutionLimits_max_evaluations_set(cast(void*)swigCPtr, value);
+  }
+
+  public size_t max_evaluations() @property const {
+    auto ret = datamunge_im.ODEExecutionLimits_max_evaluations_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void max_solution_entries(size_t value) @property {
+    datamunge_im.ODEExecutionLimits_max_solution_entries_set(cast(void*)swigCPtr, value);
+  }
+
+  public size_t max_solution_entries() @property const {
+    auto ret = datamunge_im.ODEExecutionLimits_max_solution_entries_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void max_trace_entries(size_t value) @property {
+    datamunge_im.ODEExecutionLimits_max_trace_entries_set(cast(void*)swigCPtr, value);
+  }
+
+  public size_t max_trace_entries() @property const {
+    auto ret = datamunge_im.ODEExecutionLimits_max_trace_entries_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public this() {
+    this(datamunge_im.new_ODEExecutionLimits(), true);
+  }
+}
+
 class ODESolution {
   private void* swigCPtr;
   protected bool swigCMemOwn;
@@ -24456,6 +26674,379 @@ class ODESolution {
   }
 }
 
+enum ODEAttemptKind {
+  fixed_step,
+  rk45_trial,
+  rk4_startup,
+  adams_bashforth,
+  adams_pece,
+  rk4_tail
+}
+
+class ODEEvaluation {
+  private void* swigCPtr;
+  protected bool swigCMemOwn;
+
+  public this(void* cObject, bool ownCObject) {
+    swigCPtr = cObject;
+    swigCMemOwn = ownCObject;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    if (obj !is null) {
+      if (!obj.swigCMemOwn)
+        throw new Exception("Cannot release ownership as memory is not owned");
+      void* ptr = obj.swigCPtr;
+      obj.swigCMemOwn = false;
+      obj.dispose();
+      return ptr;
+    } else {
+      return null;
+    }
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+
+  ~this() {
+    dispose();
+  }
+
+  public void dispose() {
+    synchronized(this) {
+      if (swigCPtr !is null) {
+        if (swigCMemOwn) {
+          swigCMemOwn = false;
+          datamunge_im.delete_ODEEvaluation(cast(void*)swigCPtr);
+        }
+        swigCPtr = null;
+      }
+    }
+  }
+
+  public void time(double value) @property {
+    datamunge_im.ODEEvaluation_time_set(cast(void*)swigCPtr, value);
+  }
+
+  public double time() @property const {
+    auto ret = datamunge_im.ODEEvaluation_time_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void state(DVector value) @property {
+    datamunge_im.ODEEvaluation_state_set(cast(void*)swigCPtr, DVector.swigGetCPtr(value));
+  }
+
+  public DVector state() @property const {
+    void* cPtr = datamunge_im.ODEEvaluation_state_get(cast(void*)swigCPtr);
+    DVector ret = (cPtr is null) ? null : new DVector(cPtr, false);
+    return ret;
+  }
+
+  public void derivative(DVector value) @property {
+    datamunge_im.ODEEvaluation_derivative_set(cast(void*)swigCPtr, DVector.swigGetCPtr(value));
+  }
+
+  public DVector derivative() @property const {
+    void* cPtr = datamunge_im.ODEEvaluation_derivative_get(cast(void*)swigCPtr);
+    DVector ret = (cPtr is null) ? null : new DVector(cPtr, false);
+    return ret;
+  }
+
+  public this() {
+    this(datamunge_im.new_ODEEvaluation(), true);
+  }
+}
+
+class ODEAttempt {
+  private void* swigCPtr;
+  protected bool swigCMemOwn;
+
+  public this(void* cObject, bool ownCObject) {
+    swigCPtr = cObject;
+    swigCMemOwn = ownCObject;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    if (obj !is null) {
+      if (!obj.swigCMemOwn)
+        throw new Exception("Cannot release ownership as memory is not owned");
+      void* ptr = obj.swigCPtr;
+      obj.swigCMemOwn = false;
+      obj.dispose();
+      return ptr;
+    } else {
+      return null;
+    }
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+
+  ~this() {
+    dispose();
+  }
+
+  public void dispose() {
+    synchronized(this) {
+      if (swigCPtr !is null) {
+        if (swigCMemOwn) {
+          swigCMemOwn = false;
+          datamunge_im.delete_ODEAttempt(cast(void*)swigCPtr);
+        }
+        swigCPtr = null;
+      }
+    }
+  }
+
+  public void kind(ODEAttemptKind value) @property {
+    datamunge_im.ODEAttempt_kind_set(cast(void*)swigCPtr, cast(int)value);
+  }
+
+  public ODEAttemptKind kind() @property const {
+    ODEAttemptKind ret = cast(ODEAttemptKind)datamunge_im.ODEAttempt_kind_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void time_before(double value) @property {
+    datamunge_im.ODEAttempt_time_before_set(cast(void*)swigCPtr, value);
+  }
+
+  public double time_before() @property const {
+    auto ret = datamunge_im.ODEAttempt_time_before_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void step(double value) @property {
+    datamunge_im.ODEAttempt_step_set(cast(void*)swigCPtr, value);
+  }
+
+  public double step() @property const {
+    auto ret = datamunge_im.ODEAttempt_step_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void before(DVector value) @property {
+    datamunge_im.ODEAttempt_before_set(cast(void*)swigCPtr, DVector.swigGetCPtr(value));
+  }
+
+  public DVector before() @property const {
+    void* cPtr = datamunge_im.ODEAttempt_before_get(cast(void*)swigCPtr);
+    DVector ret = (cPtr is null) ? null : new DVector(cPtr, false);
+    return ret;
+  }
+
+  public void proposed(DVector value) @property {
+    datamunge_im.ODEAttempt_proposed_set(cast(void*)swigCPtr, DVector.swigGetCPtr(value));
+  }
+
+  public DVector proposed() @property const {
+    void* cPtr = datamunge_im.ODEAttempt_proposed_get(cast(void*)swigCPtr);
+    DVector ret = (cPtr is null) ? null : new DVector(cPtr, false);
+    return ret;
+  }
+
+  public void time_after(double value) @property {
+    datamunge_im.ODEAttempt_time_after_set(cast(void*)swigCPtr, value);
+  }
+
+  public double time_after() @property const {
+    auto ret = datamunge_im.ODEAttempt_time_after_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void error_norm(double value) @property {
+    datamunge_im.ODEAttempt_error_norm_set(cast(void*)swigCPtr, value);
+  }
+
+  public double error_norm() @property const {
+    auto ret = datamunge_im.ODEAttempt_error_norm_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void error_widened(bool value) @property {
+    datamunge_im.ODEAttempt_error_widened_set(cast(void*)swigCPtr, value);
+  }
+
+  public bool error_widened() @property const {
+    bool ret = datamunge_im.ODEAttempt_error_widened_get(cast(void*)swigCPtr) ? true : false;
+    return ret;
+  }
+
+  public void accepted(bool value) @property {
+    datamunge_im.ODEAttempt_accepted_set(cast(void*)swigCPtr, value);
+  }
+
+  public bool accepted() @property const {
+    bool ret = datamunge_im.ODEAttempt_accepted_get(cast(void*)swigCPtr) ? true : false;
+    return ret;
+  }
+
+  public void evaluation_begin(size_t value) @property {
+    datamunge_im.ODEAttempt_evaluation_begin_set(cast(void*)swigCPtr, value);
+  }
+
+  public size_t evaluation_begin() @property const {
+    auto ret = datamunge_im.ODEAttempt_evaluation_begin_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void evaluation_end(size_t value) @property {
+    datamunge_im.ODEAttempt_evaluation_end_set(cast(void*)swigCPtr, value);
+  }
+
+  public size_t evaluation_end() @property const {
+    auto ret = datamunge_im.ODEAttempt_evaluation_end_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public this() {
+    this(datamunge_im.new_ODEAttempt(), true);
+  }
+}
+
+class ODETrace {
+  private void* swigCPtr;
+  protected bool swigCMemOwn;
+
+  public this(void* cObject, bool ownCObject) {
+    swigCPtr = cObject;
+    swigCMemOwn = ownCObject;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    if (obj !is null) {
+      if (!obj.swigCMemOwn)
+        throw new Exception("Cannot release ownership as memory is not owned");
+      void* ptr = obj.swigCPtr;
+      obj.swigCMemOwn = false;
+      obj.dispose();
+      return ptr;
+    } else {
+      return null;
+    }
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+
+  ~this() {
+    dispose();
+  }
+
+  public void dispose() {
+    synchronized(this) {
+      if (swigCPtr !is null) {
+        if (swigCMemOwn) {
+          swigCMemOwn = false;
+          datamunge_im.delete_ODETrace(cast(void*)swigCPtr);
+        }
+        swigCPtr = null;
+      }
+    }
+  }
+
+  public void options(ODEOptions value) @property {
+    datamunge_im.ODETrace_options_set(cast(void*)swigCPtr, ODEOptions.swigGetCPtr(value));
+  }
+
+  public ODEOptions options() @property const {
+    void* cPtr = datamunge_im.ODETrace_options_get(cast(void*)swigCPtr);
+    ODEOptions ret = (cPtr is null) ? null : new ODEOptions(cPtr, false);
+    return ret;
+  }
+
+  public void limits(ODEExecutionLimits value) @property {
+    datamunge_im.ODETrace_limits_set(cast(void*)swigCPtr, ODEExecutionLimits.swigGetCPtr(value));
+  }
+
+  public ODEExecutionLimits limits() @property const {
+    void* cPtr = datamunge_im.ODETrace_limits_get(cast(void*)swigCPtr);
+    ODEExecutionLimits ret = (cPtr is null) ? null : new ODEExecutionLimits(cPtr, false);
+    return ret;
+  }
+
+  public void initial_state(DVector value) @property {
+    datamunge_im.ODETrace_initial_state_set(cast(void*)swigCPtr, DVector.swigGetCPtr(value));
+  }
+
+  public DVector initial_state() @property const {
+    void* cPtr = datamunge_im.ODETrace_initial_state_get(cast(void*)swigCPtr);
+    DVector ret = (cPtr is null) ? null : new DVector(cPtr, false);
+    return ret;
+  }
+
+  public void start(double value) @property {
+    datamunge_im.ODETrace_start_set(cast(void*)swigCPtr, value);
+  }
+
+  public double start() @property const {
+    auto ret = datamunge_im.ODETrace_start_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void end(double value) @property {
+    datamunge_im.ODETrace_end_set(cast(void*)swigCPtr, value);
+  }
+
+  public double end() @property const {
+    auto ret = datamunge_im.ODETrace_end_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public void solution(ODESolution value) @property {
+    datamunge_im.ODETrace_solution_set(cast(void*)swigCPtr, ODESolution.swigGetCPtr(value));
+  }
+
+  public ODESolution solution() @property const {
+    void* cPtr = datamunge_im.ODETrace_solution_get(cast(void*)swigCPtr);
+    ODESolution ret = (cPtr is null) ? null : new ODESolution(cPtr, false);
+    return ret;
+  }
+
+  public void evaluations(SWIGTYPE_p_std__vectorT_datamunge__ode__ODEEvaluation_t value) @property {
+    datamunge_im.ODETrace_evaluations_set(cast(void*)swigCPtr, SWIGTYPE_p_std__vectorT_datamunge__ode__ODEEvaluation_t.swigGetCPtr(value));
+  }
+
+  public SWIGTYPE_p_std__vectorT_datamunge__ode__ODEEvaluation_t evaluations() @property const {
+    void* cPtr = datamunge_im.ODETrace_evaluations_get(cast(void*)swigCPtr);
+    SWIGTYPE_p_std__vectorT_datamunge__ode__ODEEvaluation_t ret = (cPtr is null) ? null : new SWIGTYPE_p_std__vectorT_datamunge__ode__ODEEvaluation_t(cPtr, false);
+    return ret;
+  }
+
+  public void attempts(SWIGTYPE_p_std__vectorT_datamunge__ode__ODEAttempt_t value) @property {
+    datamunge_im.ODETrace_attempts_set(cast(void*)swigCPtr, SWIGTYPE_p_std__vectorT_datamunge__ode__ODEAttempt_t.swigGetCPtr(value));
+  }
+
+  public SWIGTYPE_p_std__vectorT_datamunge__ode__ODEAttempt_t attempts() @property const {
+    void* cPtr = datamunge_im.ODETrace_attempts_get(cast(void*)swigCPtr);
+    SWIGTYPE_p_std__vectorT_datamunge__ode__ODEAttempt_t ret = (cPtr is null) ? null : new SWIGTYPE_p_std__vectorT_datamunge__ode__ODEAttempt_t(cPtr, false);
+    return ret;
+  }
+
+  public void captured_entries(size_t value) @property {
+    datamunge_im.ODETrace_captured_entries_set(cast(void*)swigCPtr, value);
+  }
+
+  public size_t captured_entries() @property const {
+    auto ret = datamunge_im.ODETrace_captured_entries_get(cast(void*)swigCPtr);
+    return ret;
+  }
+
+  public this() {
+    this(datamunge_im.new_ODETrace(), true);
+  }
+}
+
 class ODESolver {
   private void* swigCPtr;
   protected bool swigCMemOwn;
@@ -24515,8 +27106,56 @@ class ODESolver {
     return ret;
   }
 
+  public ODESolution solve_with_limits(RHS rhs, DVector y0, double t_start, double t_end, ODEExecutionLimits limits) const {
+    ODESolution ret = new ODESolution(datamunge_im.ODESolver_solve_with_limits__SWIG_0(cast(void*)swigCPtr, RHS.swigGetCPtr(rhs), DVector.swigGetCPtr(y0), t_start, t_end, ODEExecutionLimits.swigGetCPtr(limits)), true);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public ODESolution solve_with_limits(RHS rhs, DVector y0, double t_start, double t_end) const {
+    ODESolution ret = new ODESolution(datamunge_im.ODESolver_solve_with_limits__SWIG_1(cast(void*)swigCPtr, RHS.swigGetCPtr(rhs), DVector.swigGetCPtr(y0), t_start, t_end), true);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public ODETrace trace(RHS rhs, DVector y0, double t_start, double t_end, ODEExecutionLimits limits) const {
+    ODETrace ret = new ODETrace(datamunge_im.ODESolver_trace__SWIG_0(cast(void*)swigCPtr, RHS.swigGetCPtr(rhs), DVector.swigGetCPtr(y0), t_start, t_end, ODEExecutionLimits.swigGetCPtr(limits)), true);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public ODETrace trace(RHS rhs, DVector y0, double t_start, double t_end) const {
+    ODETrace ret = new ODETrace(datamunge_im.ODESolver_trace__SWIG_1(cast(void*)swigCPtr, RHS.swigGetCPtr(rhs), DVector.swigGetCPtr(y0), t_start, t_end), true);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
   public ODESolution solve_builtin(string system, DVector params, DVector y0, double t_start, double t_end) const {
     ODESolution ret = new ODESolution(datamunge_im.ODESolver_solve_builtin(cast(void*)swigCPtr, (system ? std.string.toStringz(system) : null), DVector.swigGetCPtr(params), DVector.swigGetCPtr(y0), t_start, t_end), true);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public ODESolution solve_builtin_with_limits(string system, DVector params, DVector y0, double t_start, double t_end, ODEExecutionLimits limits) const {
+    ODESolution ret = new ODESolution(datamunge_im.ODESolver_solve_builtin_with_limits__SWIG_0(cast(void*)swigCPtr, (system ? std.string.toStringz(system) : null), DVector.swigGetCPtr(params), DVector.swigGetCPtr(y0), t_start, t_end, ODEExecutionLimits.swigGetCPtr(limits)), true);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public ODESolution solve_builtin_with_limits(string system, DVector params, DVector y0, double t_start, double t_end) const {
+    ODESolution ret = new ODESolution(datamunge_im.ODESolver_solve_builtin_with_limits__SWIG_1(cast(void*)swigCPtr, (system ? std.string.toStringz(system) : null), DVector.swigGetCPtr(params), DVector.swigGetCPtr(y0), t_start, t_end), true);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public ODETrace trace_builtin(string system, DVector params, DVector y0, double t_start, double t_end, ODEExecutionLimits limits) const {
+    ODETrace ret = new ODETrace(datamunge_im.ODESolver_trace_builtin__SWIG_0(cast(void*)swigCPtr, (system ? std.string.toStringz(system) : null), DVector.swigGetCPtr(params), DVector.swigGetCPtr(y0), t_start, t_end, ODEExecutionLimits.swigGetCPtr(limits)), true);
+    if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
+    return ret;
+  }
+
+  public ODETrace trace_builtin(string system, DVector params, DVector y0, double t_start, double t_end) const {
+    ODETrace ret = new ODETrace(datamunge_im.ODESolver_trace_builtin__SWIG_1(cast(void*)swigCPtr, (system ? std.string.toStringz(system) : null), DVector.swigGetCPtr(params), DVector.swigGetCPtr(y0), t_start, t_end), true);
     if (datamunge_im.SwigPendingException.isPending) throw datamunge_im.SwigPendingException.retrieve();
     return ret;
   }
@@ -24527,7 +27166,7 @@ class ODESolver {
   }
 }
 
-class SWIGTYPE_p_datamunge__datasets__ImageBatch {
+class SWIGTYPE_p_datamunge__dstruct__DataFrame {
   private void* swigCPtr;
 
   public this(void* cObject, bool futureUse) {
@@ -24549,7 +27188,7 @@ class SWIGTYPE_p_datamunge__datasets__ImageBatch {
   mixin datamunge_im.SwigOperatorDefinitions;
 }
 
-class SWIGTYPE_p_datamunge__image__Image {
+class SWIGTYPE_p_std__vectorT_datamunge__stats__GamesHowellComparison_t {
   private void* swigCPtr;
 
   public this(void* cObject, bool futureUse) {
@@ -24571,7 +27210,7 @@ class SWIGTYPE_p_datamunge__image__Image {
   mixin datamunge_im.SwigOperatorDefinitions;
 }
 
-class SWIGTYPE_p_std__vectorT_datamunge__graphics__DataSeries_t {
+class SWIGTYPE_p_std__functionT_double_fdoubleF_t {
   private void* swigCPtr;
 
   public this(void* cObject, bool futureUse) {
@@ -24593,7 +27232,51 @@ class SWIGTYPE_p_std__vectorT_datamunge__graphics__DataSeries_t {
   mixin datamunge_im.SwigOperatorDefinitions;
 }
 
-class SWIGTYPE_p_std__vectorT_datamunge__graphics__LegendEntry_t {
+class SWIGTYPE_p_std__vectorT_datamunge__ode__ODEEvaluation_t {
+  private void* swigCPtr;
+
+  public this(void* cObject, bool futureUse) {
+    swigCPtr = cObject;
+  }
+
+  protected this() {
+    swigCPtr = null;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+}
+
+class SWIGTYPE_p_std__vectorT_datamunge__ode__ODEAttempt_t {
+  private void* swigCPtr;
+
+  public this(void* cObject, bool futureUse) {
+    swigCPtr = cObject;
+  }
+
+  protected this() {
+    swigCPtr = null;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+}
+
+class SWIGTYPE_p_std__optionalT_double_t {
   private void* swigCPtr;
 
   public this(void* cObject, bool futureUse) {
@@ -24637,7 +27320,7 @@ class SWIGTYPE_p_std__vectorT_datamunge__graphics__ABLine_t {
   mixin datamunge_im.SwigOperatorDefinitions;
 }
 
-class SWIGTYPE_p_std__vectorT_unsigned_char_t {
+class SWIGTYPE_p_std__vectorT_std__vectorT_char_t_t {
   private void* swigCPtr;
 
   public this(void* cObject, bool futureUse) {
@@ -24660,6 +27343,226 @@ class SWIGTYPE_p_std__vectorT_unsigned_char_t {
 }
 
 class SWIGTYPE_p_std__vectorT_datamunge__graphics__RGB_t {
+  private void* swigCPtr;
+
+  public this(void* cObject, bool futureUse) {
+    swigCPtr = cObject;
+  }
+
+  protected this() {
+    swigCPtr = null;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+}
+
+class SWIGTYPE_p_std__string_view {
+  private void* swigCPtr;
+
+  public this(void* cObject, bool futureUse) {
+    swigCPtr = cObject;
+  }
+
+  protected this() {
+    swigCPtr = null;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+}
+
+class SWIGTYPE_p_datamunge__image__Image {
+  private void* swigCPtr;
+
+  public this(void* cObject, bool futureUse) {
+    swigCPtr = cObject;
+  }
+
+  protected this() {
+    swigCPtr = null;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+}
+
+class SWIGTYPE_p_std__vectorT_datamunge__stats__DunnComparison_t {
+  private void* swigCPtr;
+
+  public this(void* cObject, bool futureUse) {
+    swigCPtr = cObject;
+  }
+
+  protected this() {
+    swigCPtr = null;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+}
+
+class SWIGTYPE_p_std__vectorT_std__vectorT_std__size_t_t_t {
+  private void* swigCPtr;
+
+  public this(void* cObject, bool futureUse) {
+    swigCPtr = cObject;
+  }
+
+  protected this() {
+    swigCPtr = null;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+}
+
+class SWIGTYPE_p_std__vectorT_unsigned_char_t {
+  private void* swigCPtr;
+
+  public this(void* cObject, bool futureUse) {
+    swigCPtr = cObject;
+  }
+
+  protected this() {
+    swigCPtr = null;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+}
+
+class SWIGTYPE_p_datamunge__datasets__ImageBatch {
+  private void* swigCPtr;
+
+  public this(void* cObject, bool futureUse) {
+    swigCPtr = cObject;
+  }
+
+  protected this() {
+    swigCPtr = null;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+}
+
+class SWIGTYPE_p_std__vectorT_datamunge__graphics__LegendEntry_t {
+  private void* swigCPtr;
+
+  public this(void* cObject, bool futureUse) {
+    swigCPtr = cObject;
+  }
+
+  protected this() {
+    swigCPtr = null;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+}
+
+class SWIGTYPE_p_std__vectorT_datamunge__optim__SwapAttempt_t {
+  private void* swigCPtr;
+
+  public this(void* cObject, bool futureUse) {
+    swigCPtr = cObject;
+  }
+
+  protected this() {
+    swigCPtr = null;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+}
+
+class SWIGTYPE_p_std__vectorT_char_t {
+  private void* swigCPtr;
+
+  public this(void* cObject, bool futureUse) {
+    swigCPtr = cObject;
+  }
+
+  protected this() {
+    swigCPtr = null;
+  }
+
+  public static void* swigGetCPtr(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  public static void* swigRelease(typeof(this) obj) {
+    return (obj is null) ? null : obj.swigCPtr;
+  }
+
+  mixin datamunge_im.SwigOperatorDefinitions;
+}
+
+class SWIGTYPE_p_std__vectorT_datamunge__graphics__DataSeries_t {
   private void* swigCPtr;
 
   public this(void* cObject, bool futureUse) {

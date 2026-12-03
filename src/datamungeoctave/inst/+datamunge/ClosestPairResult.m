@@ -31,25 +31,25 @@ classdef ClosestPairResult < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 848, false, varargin{:});
+      __datamunge__(-2, obj, 1123, false, varargin{:});
     end
     function v = get.a (obj)
-      v = __datamunge__(842, obj);
+      v = __datamunge__(1117, obj);
     end
     function set.a (obj, v)
-      __datamunge__(843, obj, v);
+      __datamunge__(1118, obj, v);
     end
     function v = get.b (obj)
-      v = __datamunge__(844, obj);
+      v = __datamunge__(1119, obj);
     end
     function set.b (obj, v)
-      __datamunge__(845, obj, v);
+      __datamunge__(1120, obj, v);
     end
     function v = get.distance (obj)
-      v = __datamunge__(846, obj);
+      v = __datamunge__(1121, obj);
     end
     function set.distance (obj, v)
-      __datamunge__(847, obj, v);
+      __datamunge__(1122, obj, v);
     end
   end
 end

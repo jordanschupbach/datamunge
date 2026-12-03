@@ -28,6 +28,8 @@ classdef RandomForestClassifier < datamunge.NativeObject
   %     predict_frame  "class" column plus one numeric vote-share column per class (votes_<class>).
   %     plot_classification  Scatter of `data` in the (x_feature, y_feature) plane, colored by true class, with misclassified points overlaid in a distinct marker.
   %     plot_decision_regions  Background grid of majority-vote predicted class regions plus training points; requires exactly 2 predictors.
+  %     plot_diagnostics  The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+  %     plot_importance  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
   %
   %   C++: class datamunge::RandomForestClassifier
   methods
@@ -63,7 +65,7 @@ classdef RandomForestClassifier < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2362, false, varargin{:});
+      __datamunge__(-2, obj, 2776, false, varargin{:});
     end
     function r = classes (obj)
       % classes  C++ datamunge::RandomForestClassifier::classes.
@@ -74,7 +76,7 @@ classdef RandomForestClassifier < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::RandomForestClassifier::classes() const
-      r = __datamunge__(2347, obj);
+      r = __datamunge__(2759, obj);
     end
     function r = predictor_names (obj)
       % predictor_names  C++ datamunge::RandomForestClassifier::predictor_names.
@@ -85,7 +87,7 @@ classdef RandomForestClassifier < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::RandomForestClassifier::predictor_names() const
-      r = __datamunge__(2348, obj);
+      r = __datamunge__(2760, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::RandomForestClassifier::observations.
@@ -96,7 +98,7 @@ classdef RandomForestClassifier < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::RandomForestClassifier::observations() const
-      r = __datamunge__(2349, obj);
+      r = __datamunge__(2761, obj);
     end
     function r = n_trees (obj)
       % n_trees  C++ datamunge::RandomForestClassifier::n_trees.
@@ -107,7 +109,7 @@ classdef RandomForestClassifier < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::RandomForestClassifier::n_trees() const
-      r = __datamunge__(2350, obj);
+      r = __datamunge__(2762, obj);
     end
     function r = max_features_used (obj)
       % max_features_used  C++ datamunge::RandomForestClassifier::max_features_used.
@@ -118,7 +120,7 @@ classdef RandomForestClassifier < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::RandomForestClassifier::max_features_used() const
-      r = __datamunge__(2351, obj);
+      r = __datamunge__(2763, obj);
     end
     function r = feature_importance (obj)
       % feature_importance  C++ datamunge::RandomForestClassifier::feature_importance.
@@ -129,7 +131,7 @@ classdef RandomForestClassifier < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::RandomForestClassifier::feature_importance() const
-      r = __datamunge__(2352, obj);
+      r = __datamunge__(2764, obj);
     end
     function r = training_accuracy (obj)
       % training_accuracy  C++ datamunge::RandomForestClassifier::training_accuracy.
@@ -140,7 +142,7 @@ classdef RandomForestClassifier < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::RandomForestClassifier::training_accuracy() const
-      r = __datamunge__(2353, obj);
+      r = __datamunge__(2765, obj);
     end
     function r = oob_accuracy (obj)
       % oob_accuracy  Out-of-bag accuracy estimate (majority vote among trees that did not train on each row).
@@ -151,7 +153,7 @@ classdef RandomForestClassifier < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::RandomForestClassifier::oob_accuracy() const
-      r = __datamunge__(2354, obj);
+      r = __datamunge__(2766, obj);
     end
     function r = confusion_matrix (obj)
       % confusion_matrix  "actual" column plus one numeric column per class (counts), both ordered as classes().
@@ -162,7 +164,7 @@ classdef RandomForestClassifier < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::RandomForestClassifier::confusion_matrix() const
-      r = __datamunge__(2355, obj);
+      r = __datamunge__(2767, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::RandomForestClassifier::summary.
@@ -173,7 +175,7 @@ classdef RandomForestClassifier < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::RandomForestClassifier::summary() const
-      r = __datamunge__(2356, obj);
+      r = __datamunge__(2768, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::RandomForestClassifier::print_summary.
@@ -181,7 +183,7 @@ classdef RandomForestClassifier < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::RandomForestClassifier::print_summary() const
-      __datamunge__(2357, obj);
+      __datamunge__(2769, obj);
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::RandomForestClassifier::predict.
@@ -195,7 +197,7 @@ classdef RandomForestClassifier < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::RandomForestClassifier::predict(const DataFrame & newdata) const
-      r = __datamunge__(2358, obj, newdata);
+      r = __datamunge__(2770, obj, newdata);
     end
     function r = predict_frame (obj, newdata)
       % predict_frame  "class" column plus one numeric vote-share column per class (votes_<class>).
@@ -209,7 +211,7 @@ classdef RandomForestClassifier < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::RandomForestClassifier::predict_frame(const DataFrame & newdata) const
-      r = __datamunge__(2359, obj, newdata);
+      r = __datamunge__(2771, obj, newdata);
     end
     function r = plot_classification (obj, data, x_feature, y_feature)
       % plot_classification  Scatter of `data` in the (x_feature, y_feature) plane, colored by true class, with misclassified points overlaid in a distinct marker.
@@ -225,7 +227,7 @@ classdef RandomForestClassifier < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::RandomForestClassifier::plot_classification(const DataFrame & data, const std::string & x_feature, const std::string & y_feature) const
-      r = __datamunge__(2360, obj, data, x_feature, y_feature);
+      r = __datamunge__(2772, obj, data, x_feature, y_feature);
     end
     function r = plot_decision_regions (obj, varargin)
       % plot_decision_regions  Background grid of majority-vote predicted class regions plus training points; requires exactly 2 predictors.
@@ -242,7 +244,33 @@ classdef RandomForestClassifier < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::RandomForestClassifier::plot_decision_regions(const std::string & x_feature, const std::string & y_feature, std::size_t grid_resolution = 60) const
-      r = __datamunge__(2361, obj, varargin{:});
+      r = __datamunge__(2773, obj, varargin{:});
+    end
+    function r = plot_diagnostics (obj)
+      % plot_diagnostics  The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+      %
+      %   r = obj.plot_diagnostics ()
+      %
+      %   Output:
+      %     r  datamunge.RLayout: The layout.
+      %
+      %   C++: datamunge::graphics::RLayout datamunge::RandomForestClassifier::plot_diagnostics() const
+      r = __datamunge__(2774, obj);
+    end
+    function r = plot_importance (obj, varargin)
+      % plot_importance  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+      %
+      %   r = obj.plot_importance ()
+      %   r = obj.plot_importance (top)
+      %
+      %   Inputs:
+      %     top  integer, default 0: Draw only the `top` most important predictors; 0 draws all.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: The plot.
+      %
+      %   C++: datamunge::graphics::RPlot datamunge::RandomForestClassifier::plot_importance(std::size_t top = 0) const
+      r = __datamunge__(2775, obj, varargin{:});
     end
   end
 end

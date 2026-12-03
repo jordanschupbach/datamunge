@@ -27,31 +27,31 @@ classdef ImportanceSamplingResult < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 437, false, varargin{:});
+      __datamunge__(-2, obj, 742, false, varargin{:});
     end
     function v = get.samples (obj)
-      v = __datamunge__(429, obj);
+      v = __datamunge__(734, obj);
     end
     function set.samples (obj, v)
-      __datamunge__(430, obj, v);
+      __datamunge__(735, obj, v);
     end
     function v = get.normalized_weights (obj)
-      v = __datamunge__(431, obj);
+      v = __datamunge__(736, obj);
     end
     function set.normalized_weights (obj, v)
-      __datamunge__(432, obj, v);
+      __datamunge__(737, obj, v);
     end
     function v = get.effective_sample_size (obj)
-      v = __datamunge__(433, obj);
+      v = __datamunge__(738, obj);
     end
     function set.effective_sample_size (obj, v)
-      __datamunge__(434, obj, v);
+      __datamunge__(739, obj, v);
     end
     function v = get.log_evidence (obj)
-      v = __datamunge__(435, obj);
+      v = __datamunge__(740, obj);
     end
     function set.log_evidence (obj, v)
-      __datamunge__(436, obj, v);
+      __datamunge__(741, obj, v);
     end
   end
 end

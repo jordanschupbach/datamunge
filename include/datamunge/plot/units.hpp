@@ -4,6 +4,9 @@
 /// @brief Physical lengths (inches, centimetres, points, ...) for plot sizes, converted to
 ///        pixels at the CSS/SVG reference resolution of 96 pixels per inch.
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/plot/units.h>
+
 #include <cmath>
 #include <cstddef>
 #include <stdexcept>
@@ -118,11 +121,9 @@ class Length {
   /// @throws std::invalid_argument  If the length is not finite or rounds to less than one
   ///         pixel.
   [[nodiscard]] std::size_t to_pixels() const {
-    if (!std::isfinite(pixels_) || std::lround(pixels_) < 1) {
-      throw std::invalid_argument("units::Length: a plot dimension must be at least one pixel, got " +
-                                  std::to_string(pixels_) + "px");
-    }
-    return static_cast<std::size_t>(std::lround(pixels_));
+    std::size_t out = 0;
+    base::check(datamunge_plot_length_to_pixels(pixels_, &out));
+    return out;
   }
 
  private:

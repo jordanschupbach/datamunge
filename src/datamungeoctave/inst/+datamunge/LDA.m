@@ -42,7 +42,7 @@ classdef LDA < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2304, false, varargin{:});
+      __datamunge__(-2, obj, 2711, false, varargin{:});
     end
     function r = classes (obj)
       % classes  C++ datamunge::LDA::classes.
@@ -53,7 +53,7 @@ classdef LDA < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::LDA::classes() const
-      r = __datamunge__(2286, obj);
+      r = __datamunge__(2693, obj);
     end
     function r = predictor_names (obj)
       % predictor_names  C++ datamunge::LDA::predictor_names.
@@ -64,7 +64,7 @@ classdef LDA < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::LDA::predictor_names() const
-      r = __datamunge__(2287, obj);
+      r = __datamunge__(2694, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::LDA::observations.
@@ -75,7 +75,7 @@ classdef LDA < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::LDA::observations() const
-      r = __datamunge__(2288, obj);
+      r = __datamunge__(2695, obj);
     end
     function r = num_discriminants (obj)
       % num_discriminants  C++ datamunge::LDA::num_discriminants.
@@ -86,7 +86,7 @@ classdef LDA < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::LDA::num_discriminants() const
-      r = __datamunge__(2289, obj);
+      r = __datamunge__(2696, obj);
     end
     function r = priors (obj)
       % priors  C++ datamunge::LDA::priors.
@@ -97,7 +97,7 @@ classdef LDA < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LDA::priors() const
-      r = __datamunge__(2290, obj);
+      r = __datamunge__(2697, obj);
     end
     function r = group_means (obj)
       % group_means  One row per class, one numeric column per predictor.
@@ -108,7 +108,7 @@ classdef LDA < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::LDA::group_means() const
-      r = __datamunge__(2291, obj);
+      r = __datamunge__(2698, obj);
     end
     function r = scaling (obj)
       % scaling  One row per predictor, one numeric column per linear discriminant (LD1, LD2, ...).
@@ -119,7 +119,7 @@ classdef LDA < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::LDA::scaling() const
-      r = __datamunge__(2292, obj);
+      r = __datamunge__(2699, obj);
     end
     function r = proportion_of_trace (obj)
       % proportion_of_trace  C++ datamunge::LDA::proportion_of_trace.
@@ -130,7 +130,7 @@ classdef LDA < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LDA::proportion_of_trace() const
-      r = __datamunge__(2293, obj);
+      r = __datamunge__(2700, obj);
     end
     function r = training_accuracy (obj)
       % training_accuracy  C++ datamunge::LDA::training_accuracy.
@@ -141,7 +141,7 @@ classdef LDA < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::LDA::training_accuracy() const
-      r = __datamunge__(2294, obj);
+      r = __datamunge__(2701, obj);
     end
     function r = confusion_matrix (obj)
       % confusion_matrix  "actual" column plus one numeric column per class (counts), both ordered as classes().
@@ -152,7 +152,7 @@ classdef LDA < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::LDA::confusion_matrix() const
-      r = __datamunge__(2295, obj);
+      r = __datamunge__(2702, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::LDA::summary.
@@ -163,7 +163,7 @@ classdef LDA < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::LDA::summary() const
-      r = __datamunge__(2296, obj);
+      r = __datamunge__(2703, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::LDA::print_summary.
@@ -171,7 +171,7 @@ classdef LDA < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::LDA::print_summary() const
-      __datamunge__(2297, obj);
+      __datamunge__(2704, obj);
     end
     function r = to_md (obj, varargin)
       % to_md  The fit as Markdown tables (priors, group means, coefficients, proportion of trace).
@@ -186,7 +186,7 @@ classdef LDA < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::LDA::to_md(int digits = 4) const
-      r = __datamunge__(2298, obj, varargin{:});
+      r = __datamunge__(2705, obj, varargin{:});
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::LDA::predict.
@@ -200,7 +200,7 @@ classdef LDA < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::LDA::predict(const DataFrame & newdata) const
-      r = __datamunge__(2299, obj, newdata);
+      r = __datamunge__(2706, obj, newdata);
     end
     function r = predict_frame (obj, newdata)
       % predict_frame  "class" column, LD1/LD2/... discriminant scores, and posterior_<class> probability columns.
@@ -214,7 +214,7 @@ classdef LDA < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::LDA::predict_frame(const DataFrame & newdata) const
-      r = __datamunge__(2300, obj, newdata);
+      r = __datamunge__(2707, obj, newdata);
     end
     function r = plot_discriminants (obj, varargin)
       % plot_discriminants  LD1/LD2 scatter; with `decision_regions`, class regions shaded and boundaries drawn.
@@ -229,7 +229,7 @@ classdef LDA < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::LDA::plot_discriminants(bool decision_regions = true) const
-      r = __datamunge__(2301, obj, varargin{:});
+      r = __datamunge__(2708, obj, varargin{:});
     end
     function save_discriminant_plot (obj, path)
       % save_discriminant_plot  C++ datamunge::LDA::save_discriminant_plot.
@@ -240,7 +240,7 @@ classdef LDA < datamunge.NativeObject
       %     path  char row
       %
       %   C++: void datamunge::LDA::save_discriminant_plot(const std::string & path) const
-      __datamunge__(2302, obj, path);
+      __datamunge__(2709, obj, path);
     end
     function r = plot_decision_regions (obj)
       % plot_decision_regions  Decision regions in predictor space, for a model with exactly two predictors.
@@ -251,7 +251,7 @@ classdef LDA < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::LDA::plot_decision_regions() const
-      r = __datamunge__(2303, obj);
+      r = __datamunge__(2710, obj);
     end
   end
 end

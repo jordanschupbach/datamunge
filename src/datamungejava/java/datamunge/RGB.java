@@ -56,7 +56,7 @@ public class RGB extends NativeObject {
     @SuppressWarnings("this-escape")
     public RGB() {
         super(RAW);
-        Rosetta.construct(this, RGB.class, false, 921);
+        Rosetta.construct(this, RGB.class, false, 456);
     }
 
     /**
@@ -78,7 +78,7 @@ public class RGB extends NativeObject {
     @SuppressWarnings("this-escape")
     public RGB(int red, int green, int blue) {
         super(RAW);
-        Rosetta.construct(this, RGB.class, false, 921, red, green, blue);
+        Rosetta.construct(this, RGB.class, false, 456, red, green, blue);
     }
 
     /**
@@ -99,7 +99,7 @@ public class RGB extends NativeObject {
     @SuppressWarnings("this-escape")
     public RGB(int red, int green, int blue, double opacity) {
         super(RAW);
-        Rosetta.construct(this, RGB.class, false, 921, red, green, blue, opacity);
+        Rosetta.construct(this, RGB.class, false, 456, red, green, blue, opacity);
     }
 
     /**
@@ -117,7 +117,7 @@ public class RGB extends NativeObject {
     @SuppressWarnings("this-escape")
     public RGB(int red) {
         super(RAW);
-        Rosetta.construct(this, RGB.class, false, 921, red);
+        Rosetta.construct(this, RGB.class, false, 456, red);
     }
 
     /**
@@ -135,7 +135,7 @@ public class RGB extends NativeObject {
     @SuppressWarnings("this-escape")
     public RGB(int red, int green) {
         super(RAW);
-        Rosetta.construct(this, RGB.class, false, 921, red, green);
+        Rosetta.construct(this, RGB.class, false, 456, red, green);
     }
 
     /**
@@ -161,7 +161,7 @@ public class RGB extends NativeObject {
     @SuppressWarnings("this-escape")
     public RGB(String color) {
         super(RAW);
-        Rosetta.construct(this, RGB.class, false, 921, color);
+        Rosetta.construct(this, RGB.class, false, 456, color);
     }
 
     /**
@@ -170,7 +170,7 @@ public class RGB extends NativeObject {
      * @return the value of the C++ field {@code r}
      */
     public int getR() {
-        return Rosetta.asInt(Rosetta.call(913, this));
+        return Rosetta.asInt(Rosetta.call(448, this));
     }
 
     /**
@@ -179,7 +179,7 @@ public class RGB extends NativeObject {
      * @param value the new value
      */
     public void setR(int value) {
-        Rosetta.call(914, this, value);
+        Rosetta.call(449, this, value);
     }
 
     /**
@@ -188,7 +188,7 @@ public class RGB extends NativeObject {
      * @return the value of the C++ field {@code g}
      */
     public int getG() {
-        return Rosetta.asInt(Rosetta.call(915, this));
+        return Rosetta.asInt(Rosetta.call(450, this));
     }
 
     /**
@@ -197,7 +197,7 @@ public class RGB extends NativeObject {
      * @param value the new value
      */
     public void setG(int value) {
-        Rosetta.call(916, this, value);
+        Rosetta.call(451, this, value);
     }
 
     /**
@@ -206,7 +206,7 @@ public class RGB extends NativeObject {
      * @return the value of the C++ field {@code b}
      */
     public int getB() {
-        return Rosetta.asInt(Rosetta.call(917, this));
+        return Rosetta.asInt(Rosetta.call(452, this));
     }
 
     /**
@@ -215,7 +215,7 @@ public class RGB extends NativeObject {
      * @param value the new value
      */
     public void setB(int value) {
-        Rosetta.call(918, this, value);
+        Rosetta.call(453, this, value);
     }
 
     /**
@@ -224,7 +224,7 @@ public class RGB extends NativeObject {
      * @return the value of the C++ field {@code alpha}
      */
     public double getAlpha() {
-        return Rosetta.asDouble(Rosetta.call(919, this));
+        return Rosetta.asDouble(Rosetta.call(454, this));
     }
 
     /**
@@ -233,6 +233,6 @@ public class RGB extends NativeObject {
      * @param value the new value
      */
     public void setAlpha(double value) {
-        Rosetta.call(920, this, value);
+        Rosetta.call(455, this, value);
     }
 }

@@ -2,6 +2,7 @@
 /// @file goldschmidt_division.hpp
 /// @brief Preserved multiplicative division with actual state, work and owned update records.
 #include <cstddef>
+#include <datamunge/algorithms/goldschmidt_division.h>
 #include <vector>
 
 namespace datamunge::algorithms {
@@ -40,13 +41,8 @@ enum class GoldschmidtStop {
 /// @endcode
 /// @see GoldschmidtStop
 inline const char* goldschmidt_stop_name(GoldschmidtStop stop) noexcept {
-  switch (stop) {
-    case GoldschmidtStop::tolerance:
-      return "tolerance";
-    case GoldschmidtStop::iteration_limit:
-      return "iteration_limit";
-  }
-  return "unknown";
+  return datamunge_algorithms_goldschmidt_stop_name(
+      static_cast<datamunge_algorithms_GoldschmidtStop>(stop));
 }
 
 /// @brief Owned scalar output, normalization states and selected loop-operation counts.

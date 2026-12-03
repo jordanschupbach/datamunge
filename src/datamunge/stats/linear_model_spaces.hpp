@@ -3,15 +3,15 @@
 /// @file linear_model_spaces.hpp
 /// @brief Column bases and nesting for full and reduced linear models.
 
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/linalg/svd.hpp>
 
-#include <algorithm>
-#include <cmath>
-#include <limits>
+#include "linear_model_spaces.h"
+
 #include <stdexcept>
 #include <string>
 #include <string_view>
-#include <utility>
+#include <vector>
 
 namespace datamunge::stats::detail {
 
@@ -24,37 +24,21 @@ inline WorkingDesignMatrix orthonormal_design(const linalg::DenseMatrix<double>&
         return WorkingDesignMatrix(design.rows(), 0);
     if (design.rows() > std::vector<long double>{}.max_size() / design.cols())
         throw std::length_error(std::string(method) + ": dense design exceeds storage capacity");
-    WorkingDesignMatrix scaled(design.rows(), design.cols());
-    for (std::size_t j = 0; j < scaled.cols(); ++j) {
-        long double peak = 0;
-        for (std::size_t i = 0; i < scaled.rows(); ++i)
-            peak = std::max(peak, std::abs(static_cast<long double>(design(i,j))));
-        if (peak == 0)
-            throw std::invalid_argument(std::string(method) + ": zero design column");
-        for (std::size_t i = 0; i < scaled.rows(); ++i)
-            scaled(i,j) = design(i,j) / peak;
-    }
-    auto factor = linalg::svd(scaled);
-    if (!factor.converged)
-        throw std::runtime_error(std::string(method) + ": design factorization failed");
-    if (factor.rank(scaled.rows() * std::numeric_limits<double>::epsilon()) != scaled.cols())
-        throw std::invalid_argument(std::string(method) + ": aliased design");
-    return std::move(factor.U);
+    WorkingDesignMatrix basis(design.rows(), design.cols());
+    base::check(datamunge_stats_orthonormal_design(
+        datamunge_cmat_f64_of(design.data().data(), design.rows(), design.cols()), base::text(method),
+        datamunge_mat_ld_of(basis.data().data(), basis.rows(), basis.cols())));
+    return basis;
 }
 
 /// @brief Returns coordinates of the reduced model in the full basis and rejects non-nested models.
 inline WorkingDesignMatrix nested_coordinates(const WorkingDesignMatrix& full, const WorkingDesignMatrix& reduced,
     std::string_view method) {
-    auto coordinates = full.transpose() * reduced;
-    if (reduced.cols()) {
-        const auto remainder = reduced - full * coordinates;
-        const auto tolerance = 64.0L * full.rows() * std::numeric_limits<double>::epsilon();
-        long double squared_error = 0;
-        for (const auto value : remainder.data())
-            squared_error += value * value;
-        if (squared_error > tolerance * tolerance * reduced.cols())
-            throw std::invalid_argument(std::string(method) + ": reduced design must be nested in the full design");
-    }
+    WorkingDesignMatrix coordinates(full.cols(), reduced.cols());
+    base::check(datamunge_stats_nested_coordinates(
+        datamunge_cmat_ld_of(full.data().data(), full.rows(), full.cols()),
+        datamunge_cmat_ld_of(reduced.data().data(), reduced.rows(), reduced.cols()), base::text(method),
+        datamunge_mat_ld_of(coordinates.data().data(), coordinates.rows(), coordinates.cols())));
     return coordinates;
 }
 

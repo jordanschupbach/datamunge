@@ -4,6 +4,9 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
+#include <datamunge/algorithms/timsort.h>
+#include <datamunge/base/bridge.hpp>
 #include <limits>
 #include <stdexcept>
 #include <string>
@@ -111,7 +114,7 @@ std::pair<std::size_t, bool> natural_end(const std::vector<T>& values, std::size
 /// @param capture Retain actual stack/key events.
 /// @return Owned actual result/work/states.
 template<class T>
-TimsortRun<T> execute(std::vector<T> values, const TimsortOptions& o, bool capture) {
+TimsortRun<T> generic_execute(std::vector<T> values, const TimsortOptions& o, bool capture) {
   auto n = values.size();
   if (n > std::size_t(std::numeric_limits<int>::max()) || (o.max_keys && n > o.max_keys))
     throw std::length_error("Timsort keys/index capacity");
@@ -248,6 +251,78 @@ TimsortRun<T> execute(std::vector<T> values, const TimsortOptions& o, bool captu
     merge(stack.size() - 2);
   return r;
 }
+/// @brief Element types with a C kernel (timsort.h); other types use generic_execute().
+template<class T>
+inline constexpr bool has_c =
+    std::is_same_v<T, int> || std::is_same_v<T, std::int64_t> || std::is_same_v<T, unsigned> ||
+    std::is_same_v<T, std::uint64_t> || std::is_same_v<T, float> || std::is_same_v<T, double>;
+/// @brief C function table for one covered element type.
+template<class T>
+struct CApi;
+#define DATAMUNGE_TIMSORT_CAPI(CT, S)                                                                  \
+  template<>                                                                                          \
+  struct CApi<CT> {                                                                                   \
+    using Run  = datamunge_algorithms_TimsortRun_##S;                                                 \
+    using Step = datamunge_algorithms_TimsortStep_##S;                                                \
+    static datamunge_status run(CT* v, std::size_t n, const datamunge_algorithms_TimsortOptions* o,   \
+                                int c, Run* out) {                                                    \
+      return datamunge_algorithms_timsort_run_##S(v, n, o, c, out);                                   \
+    }                                                                                                 \
+    static void release(Run* r) { datamunge_algorithms_TimsortRun_##S##_free(r); }                   \
+    static datamunge_status profile(const CT* v, std::size_t n,                                       \
+                                    const datamunge_algorithms_TimsortOptions* o,                     \
+                                    datamunge_algorithms_TimsortInputProfile* out) {                  \
+      return datamunge_algorithms_timsort_input_profile_##S(v, n, o, out);                            \
+    }                                                                                                 \
+  };
+DATAMUNGE_TIMSORT_CAPI(int, i32)
+DATAMUNGE_TIMSORT_CAPI(std::int64_t, i64)
+DATAMUNGE_TIMSORT_CAPI(unsigned, u32)
+DATAMUNGE_TIMSORT_CAPI(std::uint64_t, u64)
+DATAMUNGE_TIMSORT_CAPI(float, f32)
+DATAMUNGE_TIMSORT_CAPI(double, f64)
+#undef DATAMUNGE_TIMSORT_CAPI
+/// @brief Convert policies to the C layout.
+inline datamunge_algorithms_TimsortOptions c_options(const TimsortOptions& o) {
+  return {o.max_keys, o.max_comparisons, o.max_assignments, o.max_history_values};
+}
+/// @brief Produce the sort (C kernel for covered key types, else generic_execute()).
+/// @tparam T Copyable strict-weak-order keys.
+/// @param values Owned complete keys.
+/// @param o Complete and selected work/capture policies.
+/// @param capture Retain actual stack/key events.
+/// @return Owned actual result/work/states.
+template<class T>
+TimsortRun<T> execute(std::vector<T> values, const TimsortOptions& o, bool capture) {
+  if constexpr (has_c<T>) {
+    const auto            opts = c_options(o);
+    typename CApi<T>::Run c{};
+    base::check(CApi<T>::run(values.data(), values.size(), &opts, capture ? 1 : 0, &c));
+    struct Free {
+      typename CApi<T>::Run* r;
+      ~Free() { CApi<T>::release(r); }
+    } guard{&c};
+    TimsortRun<T> r;
+    r.minrun         = c.minrun;
+    r.natural_runs   = c.natural_runs;
+    r.reversed_swaps = c.reversed_swaps;
+    r.comparisons    = c.comparisons;
+    r.assignments    = c.assignments;
+    r.buffer_copies  = c.buffer_copies;
+    r.merges         = c.merges;
+    r.steps.reserve(c.step_count);
+    for (std::size_t k = 0; k < c.step_count; ++k) {
+      const auto& s = c.steps[k];
+      r.steps.push_back({s.action, s.base, s.left_length, s.right_length,
+                         std::vector<std::size_t>(s.stack_lengths, s.stack_lengths + s.stack_count),
+                         std::vector<T>(s.after, s.after + values.size())});
+    }
+    r.values = std::move(values);
+    return r;
+  } else {
+    return generic_execute(std::move(values), o, capture);
+  }
+}
 } // namespace timsort_detail
 /// @brief Sort through the actual checked stable natural-run producer.
 /// Copyable keys require strict weak operator<; built-in floating NaN/infinity reject. Detect nondecreasing or strictly descending runs; reverse only strict descent to preserve equal-key order. Extend short runs by stable upper-bound binary insertion and merge adjacent runs preferring the left on ties. Implements both top-three and next-deeper collapse checks; this repairs the old three-run-only stack policy. Galloping is omitted. Standard adaptive stable O(n log n) worst-case comparison behavior and linear scan on already sorted input, with linear scratch/output storage; actual work/capture policies can stop earlier. Owned copies, no shared state; compatibility in-place sort replaces caller vector only on success.
@@ -323,29 +398,44 @@ template<class T>
 TimsortInputProfile timsort_input_profile(
     const std::vector<T>& values,
     const TimsortOptions& options = {}) {
-  if (values.size() > std::size_t(std::numeric_limits<int>::max()) ||
-      (options.max_keys && values.size() > options.max_keys))
-    throw std::length_error("Timsort profile keys");
-  if constexpr (std::is_floating_point_v<T>)
-    for (T x : values)
-      if (!std::isfinite(x))
-        throw std::invalid_argument("Timsort profile finite keys");
-  TimsortInputProfile r;
-  /// @brief Count and execute one actual profile key comparison.
-  auto less = [&](const T& a, const T& b) {
-    if (r.comparisons == std::numeric_limits<std::size_t>::max() ||
-        (options.max_comparisons && r.comparisons >= options.max_comparisons))
-      throw std::length_error("Timsort profile comparisons");
-    ++r.comparisons;
-    return a < b;
-  };
-  for (std::size_t lo = 0; lo < values.size();) {
-    auto [end, descending] = timsort_detail::natural_end(values, lo, less);
-    r.lengths.push_back(end - lo);
-    r.descending.push_back(descending);
-    lo = end;
+  if constexpr (timsort_detail::has_c<T>) {
+    const auto                               opts = timsort_detail::c_options(options);
+    datamunge_algorithms_TimsortInputProfile c{};
+    base::check(timsort_detail::CApi<T>::profile(values.data(), values.size(), &opts, &c));
+    struct Free {
+      datamunge_algorithms_TimsortInputProfile* p;
+      ~Free() { datamunge_algorithms_TimsortInputProfile_free(p); }
+    } guard{&c};
+    TimsortInputProfile r;
+    r.lengths.assign(c.lengths, c.lengths + c.run_count);
+    r.descending.assign(c.descending, c.descending + c.run_count);
+    r.comparisons = c.comparisons;
+    return r;
+  } else {
+    if (values.size() > std::size_t(std::numeric_limits<int>::max()) ||
+        (options.max_keys && values.size() > options.max_keys))
+      throw std::length_error("Timsort profile keys");
+    if constexpr (std::is_floating_point_v<T>)
+      for (T x : values)
+        if (!std::isfinite(x))
+          throw std::invalid_argument("Timsort profile finite keys");
+    TimsortInputProfile r;
+    /// @brief Count and execute one actual profile key comparison.
+    auto less = [&](const T& a, const T& b) {
+      if (r.comparisons == std::numeric_limits<std::size_t>::max() ||
+          (options.max_comparisons && r.comparisons >= options.max_comparisons))
+        throw std::length_error("Timsort profile comparisons");
+      ++r.comparisons;
+      return a < b;
+    };
+    for (std::size_t lo = 0; lo < values.size();) {
+      auto [end, descending] = timsort_detail::natural_end(values, lo, less);
+      r.lengths.push_back(end - lo);
+      r.descending.push_back(descending);
+      lo = end;
+    }
+    return r;
   }
-  return r;
 }
 /// @brief Generate the retained eleven1000-key prefix-shuffle fixtures.
 /// Fresh ascending0..999 base for each0,10,...,100percent prefix shuffle. One local mt19937_64 seed9 consumed sequentially, preserving original cohort stream. Owned fixture arrays and no shared state.

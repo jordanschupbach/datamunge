@@ -4,7 +4,7 @@
 \alias{complex_roots}
 \title{All n = p.degree() complex roots of p (real roots included, with a negligible imaginary part), via the Durand-Kerner (Weierstrass) method: simultaneous fixed-point iteration z_k <- z_k - p(z_k) / prod_\{j != k\}(z_k - z_j), starting from n points evenly spaced (with a fixed angular offset to avoid real-axis symmetry, which would otherwise stall convergence to any non-real root of a real-coefficient polynomial) around a circle whose radius is a Cauchy bound on root magnitude.}
 \usage{
-complex_roots(p, max_iterations = 200, tolerance = 9.9999999999999998E-13)
+complex_roots(p, max_iterations = 200, tolerance = 1e-12)
 }
 \arguments{
 \item{p}{\code{Polynomial}}

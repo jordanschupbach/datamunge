@@ -1,6 +1,9 @@
 #pragma once
 /// @file automaton.hpp
 /// @brief Validated finite-automaton aggregates with integer symbols and an implicit rejecting sink.
+#include <datamunge/algorithms/automaton.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <cstddef>
 #include <stdexcept>
 #include <string>
@@ -50,6 +53,42 @@ struct DFA {
     std::vector<char> accept; ///< Owned flags; nonzero is accepting, with the implicit sink always rejecting.
 };
 
+/// @brief Implementation helpers: borrowed C views of the aggregates.
+namespace detail {
+/// @brief Flattened storage behind a datamunge_algorithms_NFA view.
+struct NfaView {
+    std::vector<std::size_t> row_widths, list_sizes;
+    std::vector<int>         targets;
+    datamunge_algorithms_NFA c{};
+    explicit NfaView(const NFA& nfa) {
+        for (const auto& row : nfa.delta) {
+            row_widths.push_back(row.size());
+            for (const auto& list : row) {
+                list_sizes.push_back(list.size());
+                targets.insert(targets.end(), list.begin(), list.end());
+            }
+        }
+        c = {nfa.num_states,        nfa.num_symbols,      nfa.delta.size(),       row_widths.data(),
+             list_sizes.data(),     targets.data(),       nfa.start_states.data(), nfa.start_states.size(),
+             nfa.accept.data(),     nfa.accept.size()};
+    }
+};
+/// @brief Flattened storage behind a datamunge_algorithms_DFA view.
+struct DfaView {
+    std::vector<std::size_t> row_widths;
+    std::vector<int>         targets;
+    datamunge_algorithms_DFA c{};
+    explicit DfaView(const DFA& dfa) {
+        for (const auto& row : dfa.delta) {
+            row_widths.push_back(row.size());
+            targets.insert(targets.end(), row.begin(), row.end());
+        }
+        c = {dfa.num_states, dfa.num_symbols, dfa.delta.size(), row_widths.data(),
+             targets.data(), dfa.start,       dfa.accept.data(), dfa.accept.size()};
+    }
+};
+} // namespace detail
+
 /// @brief Check the complete shape and every index of an epsilon-free NFA.
 /// Accepts duplicates, nonzero acceptance bytes, empty starts and zero symbols.
 /// Requires nonnegative counts, exact row/flag dimensions, and valid explicit
@@ -65,15 +104,8 @@ struct DFA {
 /// @endcode
 /// @see NFA, validate_dfa()
 inline void validate_nfa(const NFA& nfa) {
-    if (nfa.num_states<0 || nfa.num_symbols<0 || nfa.delta.size()!=static_cast<std::size_t>(nfa.num_states)
-        || nfa.accept.size()!=static_cast<std::size_t>(nfa.num_states)) throw std::invalid_argument("NFA: invalid counts or dimensions");
-    for (const auto& row:nfa.delta) {
-        if (row.size()!=static_cast<std::size_t>(nfa.num_symbols)) throw std::invalid_argument("NFA: invalid row width");
-        for (const auto& targets:row) for (int target:targets)
-            if (target<0 || target>=nfa.num_states) throw std::invalid_argument("NFA: invalid target");
-    }
-    for (int start:nfa.start_states)
-        if (start<0 || start>=nfa.num_states) throw std::invalid_argument("NFA: invalid start");
+    const detail::NfaView view(nfa);
+    base::check(datamunge_algorithms_validate_nfa(&view.c));
 }
 
 /// @brief Check the complete shape and every index of a possibly partial DFA.
@@ -91,13 +123,8 @@ inline void validate_nfa(const NFA& nfa) {
 /// @endcode
 /// @see DFA, validate_nfa(), dfa_accepts()
 inline void validate_dfa(const DFA& dfa) {
-    if (dfa.num_states<0 || dfa.num_symbols<0 || dfa.delta.size()!=static_cast<std::size_t>(dfa.num_states)
-        || dfa.accept.size()!=static_cast<std::size_t>(dfa.num_states)) throw std::invalid_argument("DFA: invalid counts or dimensions");
-    if (dfa.start < -1 || dfa.start>=dfa.num_states) throw std::invalid_argument("DFA: invalid start");
-    for (const auto& row:dfa.delta) {
-        if (row.size()!=static_cast<std::size_t>(dfa.num_symbols)) throw std::invalid_argument("DFA: invalid row width");
-        for (int target:row) if (target < -1 || target>=dfa.num_states) throw std::invalid_argument("DFA: invalid target");
-    }
+    const detail::DfaView view(dfa);
+    base::check(datamunge_algorithms_validate_dfa(&view.c));
 }
 
 /// @brief Run a validated DFA on integer symbols, treating -1 as a rejecting sink.
@@ -119,13 +146,9 @@ inline void validate_dfa(const DFA& dfa) {
 ///   doi:10.1147/rd.32.0114, finite-word acceptance model.
 /// @see validate_dfa(), powerset_construction()
 inline bool dfa_accepts(const DFA& d,const std::vector<int>& input) {
-    validate_dfa(d);
-    for (int symbol:input) if (symbol<0 || symbol>=d.num_symbols) throw std::invalid_argument("DFA: invalid input symbol");
-    int state=d.start;
-    for (int symbol:input) {
-        if (state<0) return false;
-        state=d.delta[state][symbol];
-    }
-    return state>=0 && d.accept[state]!=0;
+    const detail::DfaView view(d);
+    bool out = false;
+    base::check(datamunge_algorithms_dfa_accepts(&view.c, input.data(), input.size(), &out));
+    return out;
 }
 } // namespace datamunge::algorithms

@@ -4,7 +4,7 @@
 \alias{harris_corners}
 \title{Harris corner detection: response = det(M) - k\emph{trace(M)^2 of the structure tensor M at every pixel, thresholded at \code{threshold_ratio} * (the response map's own max, so callers don't have to guess an absolute scale) and non-max-suppressed within a (2}nms_radius+1)^2 window.}
 \usage{
-harris_corners(img, k = 0.040000000000000001, sigma = 1.0, threshold_ratio = 0.01, nms_radius = 3)
+harris_corners(img, k = 0.04, sigma = 1.0, threshold_ratio = 0.01, nms_radius = 3)
 }
 \arguments{
 \item{img}{\code{Image}}

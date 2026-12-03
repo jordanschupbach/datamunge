@@ -8,7 +8,7 @@ SWIG-friendly facade for datamunge::stats::GLMM — a generalized linear mixed m
 }
 \section{Constructor}{
 
-\code{GLMM$new(data, formula, family = "binomial", max_iterations = 20, tol = 9.9999999999999995E-7, de_population_size = 30, de_max_generations = 150, theta_bound = 5.0, seed = 42)}
+\code{GLMM$new(data, formula, family = "binomial", max_iterations = 20, tol = 1e-06, de_population_size = 30, de_max_generations = 150, theta_bound = 5.0, seed = 42)}
 \itemize{
 \item \code{data} (\code{DataFrame})
 \item \code{formula} (\code{character})

@@ -1,7 +1,7 @@
 {
   "name": "datamunged-example",
   "description": "Example usage of the datamunged bindings.",
-  "license": "Unlicense",
+  "license": "MIT",
   "dependencies": {
     "datamunged": { "path": "../../src/datamunged" }
   }

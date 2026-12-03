@@ -4,7 +4,7 @@
 \alias{poisson_rate_interval}
 \title{Inverts Poisson count tails for a Garwood interval on one event rate.}
 \usage{
-poisson_rate_interval(events, exposure, confidence_level = 0.94999999999999996)
+poisson_rate_interval(events, exposure, confidence_level = 0.95)
 }
 \arguments{
 \item{events}{\code{integer}. Number of observed events, including zero.}

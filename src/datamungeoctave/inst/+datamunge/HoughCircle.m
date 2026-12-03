@@ -27,31 +27,31 @@ classdef HoughCircle < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 575, false, varargin{:});
+      __datamunge__(-2, obj, 845, false, varargin{:});
     end
     function v = get.cx (obj)
-      v = __datamunge__(567, obj);
+      v = __datamunge__(837, obj);
     end
     function set.cx (obj, v)
-      __datamunge__(568, obj, v);
+      __datamunge__(838, obj, v);
     end
     function v = get.cy (obj)
-      v = __datamunge__(569, obj);
+      v = __datamunge__(839, obj);
     end
     function set.cy (obj, v)
-      __datamunge__(570, obj, v);
+      __datamunge__(840, obj, v);
     end
     function v = get.radius (obj)
-      v = __datamunge__(571, obj);
+      v = __datamunge__(841, obj);
     end
     function set.radius (obj, v)
-      __datamunge__(572, obj, v);
+      __datamunge__(842, obj, v);
     end
     function v = get.votes (obj)
-      v = __datamunge__(573, obj);
+      v = __datamunge__(843, obj);
     end
     function set.votes (obj, v)
-      __datamunge__(574, obj, v);
+      __datamunge__(844, obj, v);
     end
   end
 end

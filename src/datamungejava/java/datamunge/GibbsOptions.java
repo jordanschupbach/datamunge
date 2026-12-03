@@ -25,7 +25,7 @@ public class GibbsOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public GibbsOptions() {
         super(RAW);
-        Rosetta.construct(this, GibbsOptions.class, false, 390);
+        Rosetta.construct(this, GibbsOptions.class, false, 688);
     }
 
     /**
@@ -34,7 +34,7 @@ public class GibbsOptions extends NativeObject {
      * @return the value of the C++ field {@code num_samples}
      */
     public long getNumSamples() {
-        return Rosetta.asLong(Rosetta.call(380, this));
+        return Rosetta.asLong(Rosetta.call(678, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class GibbsOptions extends NativeObject {
      * @param value the new value
      */
     public void setNumSamples(long value) {
-        Rosetta.call(381, this, value);
+        Rosetta.call(679, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class GibbsOptions extends NativeObject {
      * @return the value of the C++ field {@code num_warmup}
      */
     public long getNumWarmup() {
-        return Rosetta.asLong(Rosetta.call(382, this));
+        return Rosetta.asLong(Rosetta.call(680, this));
     }
 
     /**
@@ -61,7 +61,7 @@ public class GibbsOptions extends NativeObject {
      * @param value the new value
      */
     public void setNumWarmup(long value) {
-        Rosetta.call(383, this, value);
+        Rosetta.call(681, this, value);
     }
 
     /**
@@ -72,7 +72,7 @@ public class GibbsOptions extends NativeObject {
      * @return the value of the C++ field {@code initial_step_sizes}
      */
     public double[] getInitialStepSizes() {
-        return Rosetta.asDoubles(Rosetta.call(384, this));
+        return Rosetta.asDoubles(Rosetta.call(682, this));
     }
 
     /**
@@ -83,7 +83,7 @@ public class GibbsOptions extends NativeObject {
      * @param value the new value
      */
     public void setInitialStepSizes(double[] value) {
-        Rosetta.call(385, this, value);
+        Rosetta.call(683, this, value);
     }
 
     /**
@@ -94,7 +94,7 @@ public class GibbsOptions extends NativeObject {
      * @return the value of the C++ field {@code target_accept_rate}
      */
     public double getTargetAcceptRate() {
-        return Rosetta.asDouble(Rosetta.call(386, this));
+        return Rosetta.asDouble(Rosetta.call(684, this));
     }
 
     /**
@@ -105,7 +105,7 @@ public class GibbsOptions extends NativeObject {
      * @param value the new value
      */
     public void setTargetAcceptRate(double value) {
-        Rosetta.call(387, this, value);
+        Rosetta.call(685, this, value);
     }
 
     /**
@@ -114,7 +114,7 @@ public class GibbsOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(388, this));
+        return Rosetta.asLong(Rosetta.call(686, this));
     }
 
     /**
@@ -123,6 +123,6 @@ public class GibbsOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(389, this, value);
+        Rosetta.call(687, this, value);
     }
 }

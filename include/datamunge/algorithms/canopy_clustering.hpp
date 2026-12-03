@@ -1,6 +1,9 @@
 #pragma once
 /// @file canopy_clustering.hpp
 /// @brief Checked deterministic Euclidean canopies, actual construction traces and pair coverage.
+#include <datamunge/algorithms/canopy_clustering.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -104,76 +107,47 @@ struct CanopyCoverage {
   std::size_t uncovered_points=0; ///< Points appearing in no canopy.
   std::size_t pair_visits=0; ///< Number of actually considered within-canopy unordered pairs.
 };
-/// @brief Shared private checked Euclidean norms and canopy construction.
-namespace detail {
-/// @brief Euclidean norm with hypot accumulation to avoid squared-distance overflow/underflow.
-/// Subtraction of extreme finite coordinates may overflow to infinity, meaning the
-/// distance exceeds every permitted finite radius. Last-bit norm rounding can still
-/// affect strict comparisons near a radius. No shared state, O(d) work, O(1) storage.
-/// @param a Borrowed finite coordinate row.
-/// @param b Borrowed finite row of exactly the same width.
-/// @return Rounded nonnegative distance, possibly infinity when unrepresentable.
-inline double canopy_dist(const std::vector<double>& a,const std::vector<double>& b) {
-  double distance=0;
-  for(std::size_t i=0;i<a.size();++i) distance=std::hypot(distance,a[i]-b[i]);
-  return distance;
-}
-/// @brief Add a nonnegative canopy work or coverage count without wrapping.
-/// @param value Counter to update, unchanged on overflow.
-/// @param amount Increment.
-/// @throws std::overflow_error Result exceeds size_t.
-inline void canopy_add(std::size_t& value,std::size_t amount) {
-  if(amount>std::numeric_limits<std::size_t>::max()-value) throw std::overflow_error("canopy: count overflow");
-  value+=amount;
-}
-/// @brief Build the legacy all-points membership variant with optional actual records.
-/// The lowest eligible index is the next seed. Selecting the seed consumes it even
-/// at zero tight radius; this preserves the original increasing-index scan's outputs.
-/// @tparam Record Whether to retain visits and seed-pool transitions.
-/// @param points Borrowed rectangular finite coordinates, zero-width/empty permitted.
-/// @param t1 Positive finite strict membership radius.
-/// @param t2 Finite strict removal radius in [0,t1].
-/// @param budget Whole-call distance cap; zero is unlimited.
-/// @return Owned result and checked counts; ordinary mode has empty provenance vectors.
-/// @throws std::invalid_argument Invalid radii, ragged rows or nonfinite coordinates.
-/// @throws std::length_error The next distance would exceed a positive budget.
-/// @throws std::overflow_error Actual work or membership counters exceed size_t.
-template<bool Record>
-inline CanopyTrace canopy_build(const std::vector<std::vector<double>>& points,double t1,double t2,std::size_t budget) {
-  if(!std::isfinite(t1) || !std::isfinite(t2) || t1<=0 || t2<0 || t2>t1)
-    throw std::invalid_argument("canopy: invalid radii");
-  const auto n=points.size(),dimension=points.empty()?0:points.front().size();
-  for(const auto& point:points) {
-    if(point.size()!=dimension) throw std::invalid_argument("canopy: ragged points");
-    for(double value:point) if(!std::isfinite(value)) throw std::invalid_argument("canopy: nonfinite coordinate");
+/// @brief Private conversions between C++ canopy values and the C API.
+namespace canopy_detail {
+/// @brief Owns a C trace until it has been copied.
+struct TraceOwner {
+  datamunge_algorithms_CanopyTrace t{}; ///< The C trace.
+  ~TraceOwner() {datamunge_algorithms_CanopyTrace_free(&t);}
+};
+
+/// @brief Borrowed row pointers and lengths of jagged points.
+struct Rows {
+  std::vector<const double*> data; ///< Row pointers.
+  std::vector<std::size_t> sizes; ///< Row lengths.
+  /// @brief Views every row of @p points.
+  /// @param points Borrowed rows.
+  explicit Rows(const std::vector<std::vector<double>>& points) {
+    data.reserve(points.size());sizes.reserve(points.size());
+    for(const auto& point:points) {data.push_back(point.data());sizes.push_back(point.size());}
   }
-  CanopyTrace out;out.point_count=n;out.dimension=dimension;out.loose_radius=t1;out.tight_radius=t2;
-  std::vector<char> removed(n,0);std::size_t remaining=n;
-  for(std::size_t i=0;i<n;++i) {
-    if(removed[i]) continue;
-    Canopy canopy;canopy.center=i;
-    CanopyStep step;
-    if constexpr(Record) {step.remaining_before=remaining;step.visit_begin=out.visits.size();step.newly_removed.push_back(i);}
-    removed[i]=1;--remaining;
-    for(std::size_t j=0;j<n;++j) {
-      if(budget && out.distance_evaluations>=budget) throw std::length_error("canopy: distance budget exceeded");
-      canopy_add(out.distance_evaluations,1);canopy_add(out.coordinate_differences,dimension);
-      const double distance=canopy_dist(points[i],points[j]);
-      const bool before=removed[j] && j!=i,member=distance<t1,tight=distance<t2;
-      const bool newly=!before && (j==i || tight);
-      if(member) {canopy.members.push_back(j);canopy_add(out.total_memberships,1);}
-      if(tight && !removed[j]) {
-        removed[j]=1;--remaining;
-        if constexpr(Record) step.newly_removed.push_back(j);
-      }
-      if constexpr(Record) out.visits.push_back({out.canopies.size(),j,distance,before,member,tight,newly});
-    }
-    if constexpr(Record) {step.remaining_after=remaining;step.visit_count=out.visits.size()-step.visit_begin;out.steps.push_back(std::move(step));}
-    out.canopies.push_back(std::move(canopy));
+};
+
+/// @brief Borrowed C views of C++ canopies (members are not modified by the C API).
+/// @param canopies Borrowed canopies.
+/// @return C canopies pointing into @p canopies.
+inline std::vector<datamunge_algorithms_Canopy> view(const std::vector<Canopy>& canopies) {
+  std::vector<datamunge_algorithms_Canopy> out;out.reserve(canopies.size());
+  for(const auto& c:canopies) out.push_back({c.center,const_cast<std::size_t*>(c.members.data()),c.members.size()});
+  return out;
+}
+
+/// @brief Copy the C canopies.
+/// @param t C trace.
+/// @return Owned canopies.
+inline std::vector<Canopy> canopies(const datamunge_algorithms_CanopyTrace& t) {
+  std::vector<Canopy> out;out.reserve(t.canopy_count);
+  for(std::size_t i=0;i<t.canopy_count;++i) {
+    const auto& c=t.canopies[i];
+    out.push_back({c.center,std::vector<std::size_t>(c.members,c.members+c.member_count)});
   }
   return out;
 }
-} // namespace detail
+} // namespace canopy_detail
 /// @brief Deterministic Euclidean canopies with separate membership and seed eligibility.
 /// Select the lowest eligible input index. Scan all original points, adding those
 /// with distance<t1; selecting the seed and distance<t2 make points ineligible for
@@ -203,7 +177,9 @@ inline CanopyTrace canopy_build(const std::vector<std::vector<double>>& points,d
 ///   https://doi.org/10.1145/347090.347123 (restricted deterministic Euclidean variant).
 /// @see canopy_clustering_trace(), canopy_coverage(), canopy_centers()
 inline std::vector<Canopy> canopy_clustering(const std::vector<std::vector<double>>& points,double t1,double t2) {
-  return detail::canopy_build<false>(points,t1,t2,0).canopies;
+  const canopy_detail::Rows rows(points);canopy_detail::TraceOwner owner;
+  base::check(datamunge_algorithms_canopy_clustering(rows.data.data(),rows.sizes.data(),points.size(),t1,t2,&owner.t));
+  return canopy_detail::canopies(owner.t);
 }
 /// @brief Construct Euclidean canopies once and retain actual distances and pool transitions.
 /// Same shared kernel and result as canopy_clustering(), without replay. A positive
@@ -229,7 +205,27 @@ inline std::vector<Canopy> canopy_clustering(const std::vector<std::vector<doubl
 /// @see canopy_clustering(), CanopyTrace
 inline CanopyTrace canopy_clustering_trace(const std::vector<std::vector<double>>& points,double t1,double t2,
     std::size_t max_distance_evaluations=0) {
-  return detail::canopy_build<true>(points,t1,t2,max_distance_evaluations);
+  const canopy_detail::Rows rows(points);canopy_detail::TraceOwner owner;
+  base::check(datamunge_algorithms_canopy_clustering_trace(rows.data.data(),rows.sizes.data(),points.size(),t1,t2,
+                                                           max_distance_evaluations,&owner.t));
+  const auto& t=owner.t;
+  CanopyTrace out;
+  out.canopies=canopy_detail::canopies(t);
+  out.steps.reserve(t.step_count);
+  for(std::size_t i=0;i<t.step_count;++i) {
+    const auto& c=t.steps[i];
+    out.steps.push_back({c.remaining_before,c.remaining_after,
+        std::vector<std::size_t>(c.newly_removed,c.newly_removed+c.newly_removed_count),c.visit_begin,c.visit_count});
+  }
+  out.visits.reserve(t.visit_count);
+  for(std::size_t i=0;i<t.visit_count;++i) {
+    const auto& v=t.visits[i];
+    out.visits.push_back({v.canopy,v.point,v.distance,v.already_removed,v.member,v.within_tight,v.newly_removed});
+  }
+  out.point_count=t.point_count;out.dimension=t.dimension;out.loose_radius=t.loose_radius;out.tight_radius=t.tight_radius;
+  out.distance_evaluations=t.distance_evaluations;out.coordinate_differences=t.coordinate_differences;
+  out.total_memberships=t.total_memberships;
+  return out;
 }
 /// @brief Copy selected centre coordinates, checking only centre indices.
 /// The helper does not compute distances or validate member lists, rectangularity or
@@ -249,11 +245,10 @@ inline CanopyTrace canopy_clustering_trace(const std::vector<std::vector<double>
 /// @see canopy_clustering(), Canopy
 inline std::vector<std::vector<double>> canopy_centers(const std::vector<std::vector<double>>& points,
     const std::vector<Canopy>& canopies) {
+  const auto c=canopy_detail::view(canopies);std::vector<std::size_t> indices(canopies.size());
+  base::check(datamunge_algorithms_canopy_centers(points.size(),c.data(),c.size(),indices.data()));
   std::vector<std::vector<double>> centres;centres.reserve(canopies.size());
-  for(const auto& c:canopies) {
-    if(c.center>=points.size()) throw std::out_of_range("canopy_centers: invalid centre index");
-    centres.push_back(points[c.center]);
-  }
+  for(const auto index:indices) centres.push_back(points[index]);
   return centres;
 }
 /// @brief Invert canopy memberships and enumerate unique unordered shared-canopy pairs.
@@ -281,26 +276,20 @@ inline std::vector<std::vector<double>> canopy_centers(const std::vector<std::ve
 /// @see CanopyCoverage, canopy_clustering()
 inline CanopyCoverage canopy_coverage(std::size_t point_count,const std::vector<Canopy>& canopies,
     std::size_t max_pair_visits=0) {
-  CanopyCoverage out;out.point_canopies.resize(point_count);
-  std::set<std::pair<std::size_t,std::size_t>> pairs;
-  for(std::size_t id=0;id<canopies.size();++id) {
-    const auto& canopy=canopies[id];
-    if(canopy.center>=point_count) throw std::invalid_argument("canopy_coverage: invalid centre");
-    auto members=canopy.members;std::sort(members.begin(),members.end());
-    if(std::adjacent_find(members.begin(),members.end())!=members.end()) throw std::invalid_argument("canopy_coverage: duplicate member");
-    for(auto point:members) if(point>=point_count) throw std::invalid_argument("canopy_coverage: invalid member");
-    detail::canopy_add(out.total_memberships,members.size());
-    for(auto point:members) out.point_canopies[point].push_back(id);
-    for(std::size_t i=0;i<members.size();++i) for(std::size_t j=i+1;j<members.size();++j) {
-      if(max_pair_visits && out.pair_visits>=max_pair_visits) throw std::length_error("canopy_coverage: pair budget exceeded");
-      detail::canopy_add(out.pair_visits,1);pairs.emplace(members[i],members[j]);
-    }
-  }
-  out.shared_pairs.assign(pairs.begin(),pairs.end());
-  for(const auto& ids:out.point_canopies) {
-    if(ids.empty()) ++out.uncovered_points;
-    else if(ids.size()>1) ++out.overlapping_points;
-  }
+  const auto c=canopy_detail::view(canopies);
+  struct Owner {
+    datamunge_algorithms_CanopyCoverage v{};
+    ~Owner() {datamunge_algorithms_CanopyCoverage_free(&v);}
+  } owner;
+  base::check(datamunge_algorithms_canopy_coverage(point_count,c.data(),c.size(),max_pair_visits,&owner.v));
+  const auto& v=owner.v;
+  CanopyCoverage out;out.point_canopies.resize(v.point_count);
+  for(std::size_t p=0;p<v.point_count;++p)
+    out.point_canopies[p].assign(v.point_canopies+v.point_canopy_offsets[p],v.point_canopies+v.point_canopy_offsets[p+1]);
+  out.shared_pairs.reserve(v.shared_pair_count);
+  for(std::size_t i=0;i<v.shared_pair_count;++i) out.shared_pairs.emplace_back(v.shared_pairs[2*i],v.shared_pairs[2*i+1]);
+  out.total_memberships=v.total_memberships;out.overlapping_points=v.overlapping_points;
+  out.uncovered_points=v.uncovered_points;out.pair_visits=v.pair_visits;
   return out;
 }
 } // namespace datamunge::algorithms

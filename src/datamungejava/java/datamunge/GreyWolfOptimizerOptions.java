@@ -25,7 +25,7 @@ public class GreyWolfOptimizerOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public GreyWolfOptimizerOptions() {
         super(RAW);
-        Rosetta.construct(this, GreyWolfOptimizerOptions.class, false, 1548);
+        Rosetta.construct(this, GreyWolfOptimizerOptions.class, false, 1856);
     }
 
     /**
@@ -34,7 +34,7 @@ public class GreyWolfOptimizerOptions extends NativeObject {
      * @return the value of the C++ field {@code population_size}
      */
     public long getPopulationSize() {
-        return Rosetta.asLong(Rosetta.call(1540, this));
+        return Rosetta.asLong(Rosetta.call(1848, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class GreyWolfOptimizerOptions extends NativeObject {
      * @param value the new value
      */
     public void setPopulationSize(long value) {
-        Rosetta.call(1541, this, value);
+        Rosetta.call(1849, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class GreyWolfOptimizerOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1542, this));
+        return Rosetta.asLong(Rosetta.call(1850, this));
     }
 
     /**
@@ -61,7 +61,7 @@ public class GreyWolfOptimizerOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1543, this, value);
+        Rosetta.call(1851, this, value);
     }
 
     /**
@@ -70,7 +70,7 @@ public class GreyWolfOptimizerOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1544, this));
+        return Rosetta.asDouble(Rosetta.call(1852, this));
     }
 
     /**
@@ -79,7 +79,7 @@ public class GreyWolfOptimizerOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1545, this, value);
+        Rosetta.call(1853, this, value);
     }
 
     /**
@@ -88,7 +88,7 @@ public class GreyWolfOptimizerOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1546, this));
+        return Rosetta.asLong(Rosetta.call(1854, this));
     }
 
     /**
@@ -97,6 +97,6 @@ public class GreyWolfOptimizerOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1547, this, value);
+        Rosetta.call(1855, this, value);
     }
 }

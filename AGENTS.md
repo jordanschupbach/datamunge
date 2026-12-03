@@ -7,6 +7,12 @@ languages are generated (mostly automatically) via SWIG, and each language
 should feel like a "real" native library in that ecosystem: standard layout,
 standard packaging, standard test runner, and standard developer workflow.
 
+The core is being ported to pure C, with the C++ API rebuilt on top of it
+([plans/c-port.md](plans/c-port.md), per-file checklists in `plans/c-port/`).
+For a ported unit, C (`<unit>.h` / `<unit>.c`) is canonical and the C++
+`<unit>.hpp` wraps it; fix and extend the C code first. Port a unit and rebuild
+its C++ wrapper in the same change, so no capability is lost in between.
+
 If you are working on this repo, optimize for:
 
 - repeatable local dev (`just …`, nix dev shells),
@@ -39,7 +45,7 @@ print SVG XML, data URIs or base64 image content into report result blocks.
 ## Repo Principles
 
 - C/C++ is canonical: add features/fixes in the core first, then regenerate and
-  update bindings.
+  update bindings. Where a unit has a C port, C is canonical and C++ wraps it.
 - Each language has its own toolchain and tests: avoid "one weird script"
   workflows; prefer that `just test-<lang>` runs the ecosystem's normal tests.
 - Generated code is OK when necessary, but keep it deterministic and produced

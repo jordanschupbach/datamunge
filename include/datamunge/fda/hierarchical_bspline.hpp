@@ -21,6 +21,8 @@
 #include <datamunge/linalg/dense_matrix.hpp>
 #include <datamunge/linalg/sparse_coo.hpp>
 
+#include <datamunge/fda/hierarchical_bspline.h>
+
 namespace datamunge::fda {
 
 /// @brief Linear-system method used by the spline least-squares fits.
@@ -541,9 +543,9 @@ public:
     HierarchicalBSpline(std::vector<double> domain_min, std::vector<double> domain_max);
 
     /// @brief Number of dimensions d. @return d.
-    std::size_t dimensions() const noexcept { return tree_.dimensions(); }
+    std::size_t dimensions() const noexcept { return datamunge_fda_HierarchicalBSpline_dimensions(state_.p); }
     /// @brief Number of cells created so far. @return Cell count.
-    int cell_count() const noexcept { return tree_.size(); }
+    int cell_count() const noexcept { return datamunge_fda_HierarchicalBSpline_cell_count(state_.p); }
     /// @brief Root cell id. @return Always 0.
     int root() const noexcept { return 0; }
     /// @brief Parent id. @param cell Cell id. @return Parent id, -1 for the root.
@@ -725,30 +727,25 @@ public:
     std::vector<double> evaluate_grid(const std::vector<std::vector<double>>& axes) const;
 
 private:
-    detail::OrthantCellTree                   tree_;    ///< Cell geometry and topology.
-    std::vector<std::optional<TensorBSpline>> patches_; ///< Per-cell optional patch.
+#ifndef SWIG
+    /// @brief Owning, deep-copying holder of the C hierarchy (cell tree and patch copies).
+    struct State {
+        datamunge_fda_HierarchicalBSpline* p{nullptr}; ///< The C object.
+        State() = default;
+        /// @brief Takes ownership of @p q. @param q C object.
+        explicit State(datamunge_fda_HierarchicalBSpline* q) noexcept : p(q) {}
+        State(const State& other);            ///< Deep copy (clone).
+        State& operator=(const State& other); ///< Deep copy (clone).
+        State(State&& other) noexcept : p(std::exchange(other.p, nullptr)) {} ///< Move.
+        State& operator=(State&& other) noexcept;                            ///< Move.
+        ~State();                                                            ///< Frees the C object.
+    };
+#endif
 
-    /// @brief Throws std::invalid_argument unless @p spline has dimensions() axes.
-    /// @param spline Patch to check.
-    void check_patch(const TensorBSpline& spline) const;
-    /// @brief Creates the child (if needed) and grows patches_. @param cell Parent. @param slot Slot.
-    /// @return Child id.
-    int make_child(int cell, int slot);
-    /// @brief Maps a global point into @p cell's local [0, 1]^d coordinates.
-    /// @param cell Cell id. @param point Global coordinates. @return Local coordinates.
-    std::vector<double> to_local(int cell, const std::vector<double>& point) const;
-    /// @brief Shared input validation and residual computation for fit_cell*.
-    /// @param cell Cell id. @param points Global points. @param values Raw values.
-    /// @param who Caller name for messages. @return (local points, residuals).
-    std::pair<std::vector<std::vector<double>>, std::vector<double>> prepare_fit(
-        int cell, const std::vector<std::vector<double>>& points, const std::vector<double>& values,
-        const char* who) const;
-    /// @brief Recursive refine_region() worker.
-    /// @param cell Current cell. @param lo Region lower corner. @param hi Region upper corner.
-    /// @param depth Target depth. @param factory Optional patch callback (may be null).
-    void refine_region_impl(int cell, const std::vector<double>& lo, const std::vector<double>& hi, int depth,
-                            const std::function<std::optional<TensorBSpline>(const std::vector<double>&,
-                                                                             const std::vector<double>&)>* factory);
+#ifndef SWIG
+    State                                     state_;   ///< Cell geometry, topology and patches (C).
+#endif
+    std::vector<std::optional<TensorBSpline>> patches_; ///< Per-cell optional patch (C++ copy returned by spline()).
 };
 
 /// @brief Truncated hierarchical B-spline (THB-spline) of Giannelli, Juttler and Speleers.
@@ -791,7 +788,7 @@ public:
     explicit TruncatedHierarchicalBSpline(TensorBSpline base);
 
     /// @brief Number of dimensions d. @return d.
-    std::size_t dimensions() const noexcept { return tree_.dimensions(); }
+    std::size_t dimensions() const noexcept { return datamunge_fda_TruncatedHierarchicalBSpline_dimensions(state_.p); }
     /// @brief Number of materialized levels (1 + deepest cell depth). @return Level count.
     int level_count() const noexcept { return static_cast<int>(levels_.size()); }
     /// @brief The level-@p l spline on the whole domain; it equals the hierarchy wherever
@@ -802,7 +799,7 @@ public:
     const TensorBSpline& level(int level) const;
 
     /// @brief Number of cells. @return Cell count.
-    int cell_count() const noexcept { return tree_.size(); }
+    int cell_count() const noexcept { return datamunge_fda_TruncatedHierarchicalBSpline_cell_count(state_.p); }
     /// @brief Root cell id. @return Always 0.
     int root() const noexcept { return 0; }
     /// @brief Parent id. @param cell Cell id. @return Parent id, -1 for the root.
@@ -1044,56 +1041,33 @@ public:
     std::vector<double> evaluate_grid(const std::vector<std::vector<double>>& axes) const;
 
 private:
-    /// @brief Sparse level-indexed vector: flat row-major index to value.
-    using SparseLevelVector = std::unordered_map<std::size_t, double>;
+#ifndef SWIG
+    /// @brief Owning, deep-copying holder of the C structure (cell tree, level bases,
+    ///        refinement operators, truncation memo).
+    struct State {
+        datamunge_fda_TruncatedHierarchicalBSpline* p{nullptr}; ///< The C object.
+        State() = default;
+        /// @brief Takes ownership of @p q. @param q C object.
+        explicit State(datamunge_fda_TruncatedHierarchicalBSpline* q) noexcept : p(q) {}
+        State(const State& other);            ///< Deep copy (clone).
+        State& operator=(const State& other); ///< Deep copy (clone).
+        State(State&& other) noexcept : p(std::exchange(other.p, nullptr)) {} ///< Move.
+        State& operator=(State&& other) noexcept;                            ///< Move.
+        ~State();                                                            ///< Frees the C object.
+    };
+#endif
 
-    detail::OrthantCellTree                     tree_;       ///< Nested-domain cell tree.
-    std::vector<TensorBSpline>                  levels_;     ///< Per-level coefficient nets.
-    std::vector<std::vector<detail::AxisRefinement>> refine_ops_; ///< refine_ops_[l][k]: axis-k op l -> l+1.
-    mutable std::vector<std::unordered_map<std::size_t, bool>> inside_cache_; ///< Memoized Omega^l support tests.
+#ifndef SWIG
+    State                      state_;  ///< Nested-domain cell tree, level bases, operators, memo (C).
+#endif
+    std::vector<TensorBSpline> levels_; ///< Per-level coefficient nets (owned here, passed to C).
 
-    /// @brief Throws std::out_of_range for an invalid level. @param level Level.
-    void check_level(int level) const;
-    /// @brief Validated flat index of @p index at @p level.
-    /// @param level Level. @param index Multi-index. @return Flat offset.
-    std::size_t flat(int level, const std::vector<int>& index) const;
-    /// @brief Multi-index of flat offset @p f at @p level. @param level Level. @param f Offset.
-    /// @return Multi-index.
-    std::vector<int> unflat(int level, std::size_t f) const;
-    /// @brief Whether the support of (level, flat index) lies in Omega^level (memoized).
-    /// @param level Level. @param f Flat index. @return Flag.
-    bool inside(int level, std::size_t f) const;
-    /// @brief Active test on a flat index. @param level Level. @param f Flat index. @return Flag.
-    bool active_flat(int level, std::size_t f) const;
-    /// @brief Active flat indices at @p level, ascending. @param level Level. @return Indices.
-    std::vector<std::size_t> active_flat_indices(int level) const;
-    /// @brief Materializes levels up to @p level (inclusive) by dyadic refinement.
-    /// @param level Required level.
-    void ensure_level(int level);
-    /// @brief Clears memoized activity tests (after the tree changes).
-    void invalidate();
-    /// @brief Pushes a coefficient change at @p level down to every finer level with truncation.
-    /// @param level Level of the change. @param delta Sparse change of that level's coefficients.
-    void propagate(int level, const SparseLevelVector& delta);
-    /// @brief Truncated basis values at @p point grouped by level: entry l maps level-l flat
-    ///        indices (active or not) to their truncated weight.
-    /// @param point Point inside the domain. @param min_level Coarsest level to report.
-    /// @return One sparse vector per level from @p min_level to the point's depth.
-    std::vector<SparseLevelVector> truncated_rows(const std::vector<double>& point, int min_level) const;
-    /// @brief Shared worker for fit_level() and fit_level_penalized().
-    /// @param level Level. @param points Points. @param values Raw values.
-    /// @param lambdas Penalty weights (empty for none). @param order Difference order.
-    /// @param options Solver settings.
-    void fit_level_impl(int level, const std::vector<std::vector<double>>& points, const std::vector<double>& values,
-                        const std::vector<double>* lambdas, int order, const SplineSolveOptions& options);
-    /// @brief Shared worker for fit() and fit_penalized().
-    /// @param points Points. @param values Values. @param lambdas Penalty weights or null.
-    /// @param order Difference order. @param options Solver settings.
-    void fit_all_impl(const std::vector<std::vector<double>>& points, const std::vector<double>& values,
-                      const std::vector<double>* lambdas, int order, const SplineSolveOptions& options);
-    /// @brief Recomputes every level's non-own coefficients from the coarser level (after a
-    ///        bulk coefficient change at all levels).
-    void repropagate_all();
+    /// @brief Appends the levels the C structure gained, refining the coarser nets.
+    void sync_levels();
+    /// @brief Mutable per-level coefficient pointers for the C calls. @return One pointer per level.
+    std::vector<double*> nets();
+    /// @brief Read-only per-level coefficient pointers for the C calls. @return One pointer per level.
+    std::vector<const double*> nets() const;
 };
 
 } // namespace datamunge::fda

@@ -31,7 +31,7 @@ public class KNNRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public KNNRegressor(DataFrame data, String formula) {
         super(RAW);
-        Rosetta.construct(this, KNNRegressor.class, false, 2472, data, formula);
+        Rosetta.construct(this, KNNRegressor.class, false, 2898, data, formula);
     }
 
     /**
@@ -48,7 +48,7 @@ public class KNNRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public KNNRegressor(DataFrame data, String formula, long k) {
         super(RAW);
-        Rosetta.construct(this, KNNRegressor.class, false, 2472, data, formula, k);
+        Rosetta.construct(this, KNNRegressor.class, false, 2898, data, formula, k);
     }
 
     /**
@@ -66,7 +66,7 @@ public class KNNRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public KNNRegressor(DataFrame data, String formula, long k, String metric) {
         super(RAW);
-        Rosetta.construct(this, KNNRegressor.class, false, 2472, data, formula, k, metric);
+        Rosetta.construct(this, KNNRegressor.class, false, 2898, data, formula, k, metric);
     }
 
     /**
@@ -85,7 +85,7 @@ public class KNNRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public KNNRegressor(DataFrame data, String formula, long k, String metric, boolean weighted) {
         super(RAW);
-        Rosetta.construct(this, KNNRegressor.class, false, 2472, data, formula, k, metric, weighted);
+        Rosetta.construct(this, KNNRegressor.class, false, 2898, data, formula, k, metric, weighted);
     }
 
     /**
@@ -103,7 +103,7 @@ public class KNNRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public KNNRegressor(DataFrame data, String formula, long k, String metric, boolean weighted, boolean standardize) {
         super(RAW);
-        Rosetta.construct(this, KNNRegressor.class, false, 2472, data, formula, k, metric, weighted, standardize);
+        Rosetta.construct(this, KNNRegressor.class, false, 2898, data, formula, k, metric, weighted, standardize);
     }
 
     /**
@@ -114,7 +114,7 @@ public class KNNRegressor extends NativeObject {
      * @return the result
      */
     public List<String> predictorNames() {
-        return Rosetta.asList(Rosetta.call(2461, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2885, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -125,7 +125,7 @@ public class KNNRegressor extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2462, this));
+        return Rosetta.asLong(Rosetta.call(2886, this));
     }
 
     /**
@@ -136,7 +136,7 @@ public class KNNRegressor extends NativeObject {
      * @return the result
      */
     public long k() {
-        return Rosetta.asLong(Rosetta.call(2463, this));
+        return Rosetta.asLong(Rosetta.call(2887, this));
     }
 
     /**
@@ -147,7 +147,7 @@ public class KNNRegressor extends NativeObject {
      * @return the result
      */
     public double[] fittedValues() {
-        return Rosetta.asDoubles(Rosetta.call(2464, this));
+        return Rosetta.asDoubles(Rosetta.call(2888, this));
     }
 
     /**
@@ -158,7 +158,7 @@ public class KNNRegressor extends NativeObject {
      * @return the result
      */
     public double rSquared() {
-        return Rosetta.asDouble(Rosetta.call(2465, this));
+        return Rosetta.asDouble(Rosetta.call(2889, this));
     }
 
     /**
@@ -169,7 +169,7 @@ public class KNNRegressor extends NativeObject {
      * @return the result
      */
     public double rmse() {
-        return Rosetta.asDouble(Rosetta.call(2466, this));
+        return Rosetta.asDouble(Rosetta.call(2890, this));
     }
 
     /**
@@ -180,7 +180,7 @@ public class KNNRegressor extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2467, this));
+        return Rosetta.asString(Rosetta.call(2891, this));
     }
 
     /**
@@ -189,7 +189,7 @@ public class KNNRegressor extends NativeObject {
      * <p>C++: {@code void datamunge::KNNRegressor::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2468, this);
+        Rosetta.call(2892, this);
     }
 
     /**
@@ -201,7 +201,7 @@ public class KNNRegressor extends NativeObject {
      * @return the result
      */
     public double[] predict(DataFrame newdata) {
-        return Rosetta.asDoubles(Rosetta.call(2469, this, newdata));
+        return Rosetta.asDoubles(Rosetta.call(2893, this, newdata));
     }
 
     /**
@@ -212,7 +212,7 @@ public class KNNRegressor extends NativeObject {
      * @return the result
      */
     public RPlot plotPredictedVsActual() {
-        return Rosetta.asObject(Rosetta.call(2470, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2894, this), RPlot.class);
     }
 
     /**
@@ -223,6 +223,28 @@ public class KNNRegressor extends NativeObject {
      * @return the result
      */
     public RPlot plotResidualsVsFitted() {
-        return Rosetta.asObject(Rosetta.call(2471, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2895, this), RPlot.class);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::KNNRegressor::plot_residuals() const}
+     *
+     * @return The plot.
+     */
+    public RPlot plotResiduals() {
+        return Rosetta.asObject(Rosetta.call(2896, this), RPlot.class);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * <p>C++: {@code datamunge::graphics::RLayout datamunge::KNNRegressor::plot_diagnostics() const}
+     *
+     * @return The layout of the standard figures.
+     */
+    public RLayout plotDiagnostics() {
+        return Rosetta.asObject(Rosetta.call(2897, this), RLayout.class);
     }
 }

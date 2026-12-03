@@ -52,7 +52,7 @@ classdef KMeans < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2483, false, varargin{:});
+      __datamunge__(-2, obj, 2909, false, varargin{:});
     end
     function r = feature_names (obj)
       % feature_names  C++ datamunge::KMeans::feature_names.
@@ -63,7 +63,7 @@ classdef KMeans < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::KMeans::feature_names() const
-      r = __datamunge__(2473, obj);
+      r = __datamunge__(2899, obj);
     end
     function r = n_clusters (obj)
       % n_clusters  C++ datamunge::KMeans::n_clusters.
@@ -74,7 +74,7 @@ classdef KMeans < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::KMeans::n_clusters() const
-      r = __datamunge__(2474, obj);
+      r = __datamunge__(2900, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::KMeans::observations.
@@ -85,7 +85,7 @@ classdef KMeans < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::KMeans::observations() const
-      r = __datamunge__(2475, obj);
+      r = __datamunge__(2901, obj);
     end
     function r = iterations_used (obj)
       % iterations_used  C++ datamunge::KMeans::iterations_used.
@@ -96,7 +96,7 @@ classdef KMeans < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::KMeans::iterations_used() const
-      r = __datamunge__(2476, obj);
+      r = __datamunge__(2902, obj);
     end
     function r = labels (obj)
       % labels  C++ datamunge::KMeans::labels.
@@ -107,7 +107,7 @@ classdef KMeans < datamunge.NativeObject
       %     r  integer vector
       %
       %   C++: std::vector<std::size_t> datamunge::KMeans::labels() const
-      r = __datamunge__(2477, obj);
+      r = __datamunge__(2903, obj);
     end
     function r = inertia (obj)
       % inertia  C++ datamunge::KMeans::inertia.
@@ -118,7 +118,7 @@ classdef KMeans < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::KMeans::inertia() const
-      r = __datamunge__(2478, obj);
+      r = __datamunge__(2904, obj);
     end
     function r = cluster_center (obj, cluster_index)
       % cluster_center  The feature vector of cluster `cluster_index's` center.
@@ -132,7 +132,7 @@ classdef KMeans < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::KMeans::cluster_center(std::size_t cluster_index) const
-      r = __datamunge__(2479, obj, cluster_index);
+      r = __datamunge__(2905, obj, cluster_index);
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::KMeans::predict.
@@ -146,7 +146,7 @@ classdef KMeans < datamunge.NativeObject
       %     r  integer vector
       %
       %   C++: std::vector<std::size_t> datamunge::KMeans::predict(const DataFrame & newdata) const
-      r = __datamunge__(2480, obj, newdata);
+      r = __datamunge__(2906, obj, newdata);
     end
     function r = summary (obj)
       % summary  C++ datamunge::KMeans::summary.
@@ -157,7 +157,7 @@ classdef KMeans < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::KMeans::summary() const
-      r = __datamunge__(2481, obj);
+      r = __datamunge__(2907, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::KMeans::print_summary.
@@ -165,7 +165,7 @@ classdef KMeans < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::KMeans::print_summary() const
-      __datamunge__(2482, obj);
+      __datamunge__(2908, obj);
     end
   end
 end

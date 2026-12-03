@@ -2,7 +2,11 @@
 /// @file automaton_operations.hpp
 /// @brief Validated reversal, completion, reachability and exact DFA language comparison.
 #include <datamunge/algorithms/automaton.hpp>
+#include <datamunge/algorithms/automaton_operations.h>
+#include <datamunge/base/alloc.h>
+#include <datamunge/base/bridge.hpp>
 #include <algorithm>
+#include <cstddef>
 #include <limits>
 #include <map>
 #include <utility>
@@ -29,16 +33,16 @@ namespace datamunge::algorithms {
 ///   definite events, Mathematical Theory of Automata (1963), 529-561, Theorem 13.
 /// @see complete_dfa(), powerset_construction(), brzozowski_minimize()
 inline NFA reverse_dfa(const DFA& d) {
-    validate_dfa(d);
-    NFA reversed;reversed.num_states=d.num_states;reversed.num_symbols=d.num_symbols;
-    reversed.delta.assign(d.num_states,std::vector<std::vector<int>>(d.num_symbols));
-    for (int state=0;state<d.num_states;++state) for (int symbol=0;symbol<d.num_symbols;++symbol) {
-        const auto target=d.delta[state][symbol];
-        if (target>=0) reversed.delta[target][symbol].push_back(state);
-    }
-    for (int state=0;state<d.num_states;++state) if (d.accept[state]) reversed.start_states.push_back(state);
-    reversed.accept.assign(d.num_states,0);
-    if (d.start>=0) reversed.accept[d.start]=1;
+    const detail::DfaView view(d);datamunge_algorithms_ReversedDfa r{};
+    base::check(datamunge_algorithms_reverse_dfa(&view.c,&r));
+    struct Guard{datamunge_algorithms_ReversedDfa* r;~Guard(){datamunge_algorithms_ReversedDfa_free(r);}}guard{&r};
+    NFA reversed;reversed.num_states=r.num_states;reversed.num_symbols=r.num_symbols;
+    const auto n=static_cast<std::size_t>(r.num_states),k=static_cast<std::size_t>(r.num_symbols);
+    reversed.delta.assign(n,std::vector<std::vector<int>>(k));
+    for (std::size_t s=0;s<n;++s) for (std::size_t a=0;a<k;++a)
+        reversed.delta[s][a].assign(r.sources+r.list_offsets[s*k+a],r.sources+r.list_offsets[s*k+a+1]);
+    reversed.start_states.assign(r.start_states,r.start_states+r.start_count);
+    reversed.accept.assign(r.accept,r.accept+n);
     return reversed;
 }
 
@@ -60,16 +64,15 @@ inline NFA reverse_dfa(const DFA& d) {
 /// @endcode
 /// @see reverse_dfa(), validate_dfa()
 inline DFA complete_dfa(const DFA& d) {
-    validate_dfa(d);
-    bool needed=d.start<0;
-    for (const auto& row:d.delta) for (int target:row) needed=needed || target<0;
-    if (!needed) return d;
-    if (d.num_states==std::numeric_limits<int>::max()) throw std::overflow_error("DFA sink exceeds int state count");
-    DFA complete=d;
-    const int dead=complete.num_states++;
-    for (auto& row:complete.delta) for (int& target:row) if (target<0) target=dead;
-    complete.delta.emplace_back(complete.num_symbols,dead);complete.accept.push_back(0);
-    if (complete.start<0) complete.start=dead;
+    const detail::DfaView view(d);datamunge_algorithms_CompleteDfa r{};
+    base::check(datamunge_algorithms_complete_dfa(&view.c,&r));
+    struct Guard{datamunge_algorithms_CompleteDfa* r;~Guard(){datamunge_algorithms_CompleteDfa_free(r);}}guard{&r};
+    if (!r.added_sink) return d;
+    DFA complete;complete.num_states=r.num_states;complete.num_symbols=r.num_symbols;complete.start=r.start;
+    const auto n=static_cast<std::size_t>(r.num_states),k=static_cast<std::size_t>(r.num_symbols);
+    complete.delta.resize(n);
+    for (std::size_t s=0;s<n;++s) complete.delta[s].assign(r.targets+s*k,r.targets+(s+1)*k);
+    complete.accept.assign(r.accept,r.accept+n);
     return complete;
 }
 
@@ -87,13 +90,9 @@ inline DFA complete_dfa(const DFA& d) {
 /// @endcode
 /// @see validate_dfa(), brzozowski_minimize_trace()
 inline std::vector<int> dfa_reachable_states(const DFA& d) {
-    validate_dfa(d);
-    if (d.start<0) return {};
-    std::vector<char> seen(d.num_states,0);
-    std::vector<int> order{d.start};seen[d.start]=1;
-    for (std::size_t head=0;head<order.size();++head) for (int target:d.delta[order[head]])
-        if (target>=0 && !seen[target]) {seen[target]=1;order.push_back(target);}
-    return order;
+    const detail::DfaView view(d);int* order=nullptr;std::size_t count=0;
+    base::check(datamunge_algorithms_dfa_reachable_states(&view.c,&order,&count));
+    std::vector<int> out(order,order+count);datamunge_free(order);return out;
 }
 
 /// @brief Exact whole-language comparison result, optionally with a shortest counterexample.
@@ -115,31 +114,6 @@ struct DFAEquivalenceResult {
     std::size_t pairs_examined{0}; ///< Product pairs dequeued, including a distinguishing pair if found.
     std::size_t pairs_reached{0}; ///< Distinct product pairs discovered before returning.
 };
-
-/// @brief Private sparse product-state bookkeeping.
-namespace automaton_operations_detail {
-/// @brief One owned reachable pair and the predecessor that first discovered it.
-struct ProductNode {
-    int left{0}; ///< Left explicit state or its num_states sink sentinel.
-    int right{0}; ///< Right explicit state or its num_states sink sentinel.
-    std::size_t parent{0}; ///< Predecessor node index; root points to itself.
-    int symbol{-1}; ///< Discovering symbol, or -1 at the root.
-};
-/// @brief Read acceptance, with the implicit sink rejecting.
-/// @param d Borrowed validated DFA.
-/// @param state Explicit state or num_states sentinel.
-/// @return Nonzero explicit acceptance, or false at the sink.
-inline bool accepts(const DFA& d,int state) {return state<d.num_states && d.accept[state]!=0;}
-/// @brief Follow one symbol while retaining the virtual rejecting sink.
-/// @param d Borrowed validated DFA.
-/// @param state Explicit state or num_states sentinel.
-/// @param symbol Valid symbol index.
-/// @return Explicit target or num_states sentinel for a missing/sink move.
-inline int next(const DFA& d,int state,int symbol) {
-    if (state==d.num_states) return state;
-    const int target=d.delta[state][symbol];return target<0?d.num_states:target;
-}
-} // namespace automaton_operations_detail
 
 /// @brief Decide exact DFA language equivalence with sparse BFS over reachable state pairs.
 /// Requires the same indexed alphabet size. Each missing move/start behaves as
@@ -170,28 +144,10 @@ inline int next(const DFA& d,int state,int symbol) {
 ///   explores the reachable product by BFS and retains a shortest witness.
 /// @see DFAEquivalenceResult, dfa_accepts()
 inline DFAEquivalenceResult dfa_equivalence(const DFA& left,const DFA& right,std::size_t max_pairs=0) {
-    validate_dfa(left);validate_dfa(right);
-    if (left.num_symbols!=right.num_symbols) throw std::invalid_argument("DFA comparison: unequal alphabet sizes");
-    using automaton_operations_detail::ProductNode;
-    std::vector<ProductNode> nodes{{left.start<0?left.num_states:left.start,right.start<0?right.num_states:right.start,0,-1}};
-    std::map<std::pair<int,int>,std::size_t> index{{{nodes[0].left,nodes[0].right},0}};
-    DFAEquivalenceResult result;
-    for (std::size_t head=0;head<nodes.size();++head) {
-        const auto current=nodes[head];++result.pairs_examined;
-        if (automaton_operations_detail::accepts(left,current.left)!=automaton_operations_detail::accepts(right,current.right)) {
-            result.equivalent=false;
-            for (auto at=head;nodes[at].symbol>=0;at=nodes[at].parent) result.witness.push_back(nodes[at].symbol);
-            std::reverse(result.witness.begin(),result.witness.end());result.pairs_reached=nodes.size();return result;
-        }
-        for (int symbol=0;symbol<left.num_symbols;++symbol) {
-            const auto target=std::make_pair(automaton_operations_detail::next(left,current.left,symbol),
-                                             automaton_operations_detail::next(right,current.right,symbol));
-            if (index.find(target)!=index.end()) continue;
-            if (max_pairs && nodes.size()>=max_pairs) throw std::runtime_error("DFA comparison pair budget exhausted");
-            if (nodes.size()==std::numeric_limits<std::size_t>::max()) throw std::overflow_error("DFA product index exceeds size_t");
-            const auto id=nodes.size();index.emplace(target,id);nodes.push_back({target.first,target.second,head,symbol});
-        }
-    }
-    result.pairs_reached=nodes.size();return result;
+    const detail::DfaView l(left),r(right);datamunge_algorithms_DfaEquivalence c{};
+    base::check(datamunge_algorithms_dfa_equivalence(&l.c,&r.c,max_pairs,&c));
+    DFAEquivalenceResult result;result.equivalent=c.equivalent;result.witness.assign(c.witness,c.witness+c.witness_count);
+    result.pairs_examined=c.pairs_examined;result.pairs_reached=c.pairs_reached;
+    datamunge_algorithms_DfaEquivalence_free(&c);return result;
 }
 } // namespace datamunge::algorithms

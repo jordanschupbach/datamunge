@@ -25,7 +25,7 @@ public class ParallelTemperingOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public ParallelTemperingOptions() {
         super(RAW);
-        Rosetta.construct(this, ParallelTemperingOptions.class, false, 1680);
+        Rosetta.construct(this, ParallelTemperingOptions.class, false, 2035);
     }
 
     /**
@@ -34,7 +34,7 @@ public class ParallelTemperingOptions extends NativeObject {
      * @return the value of the C++ field {@code num_replicas}
      */
     public long getNumReplicas() {
-        return Rosetta.asLong(Rosetta.call(1666, this));
+        return Rosetta.asLong(Rosetta.call(2021, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class ParallelTemperingOptions extends NativeObject {
      * @param value the new value
      */
     public void setNumReplicas(long value) {
-        Rosetta.call(1667, this, value);
+        Rosetta.call(2022, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class ParallelTemperingOptions extends NativeObject {
      * @return the value of the C++ field {@code initial_temperature}
      */
     public double getInitialTemperature() {
-        return Rosetta.asDouble(Rosetta.call(1668, this));
+        return Rosetta.asDouble(Rosetta.call(2023, this));
     }
 
     /**
@@ -61,7 +61,7 @@ public class ParallelTemperingOptions extends NativeObject {
      * @param value the new value
      */
     public void setInitialTemperature(double value) {
-        Rosetta.call(1669, this, value);
+        Rosetta.call(2024, this, value);
     }
 
     /**
@@ -70,7 +70,7 @@ public class ParallelTemperingOptions extends NativeObject {
      * @return the value of the C++ field {@code final_temperature}
      */
     public double getFinalTemperature() {
-        return Rosetta.asDouble(Rosetta.call(1670, this));
+        return Rosetta.asDouble(Rosetta.call(2025, this));
     }
 
     /**
@@ -79,7 +79,7 @@ public class ParallelTemperingOptions extends NativeObject {
      * @param value the new value
      */
     public void setFinalTemperature(double value) {
-        Rosetta.call(1671, this, value);
+        Rosetta.call(2026, this, value);
     }
 
     /**
@@ -89,7 +89,7 @@ public class ParallelTemperingOptions extends NativeObject {
      * @return the value of the C++ field {@code step_std_dev}
      */
     public double getStepStdDev() {
-        return Rosetta.asDouble(Rosetta.call(1672, this));
+        return Rosetta.asDouble(Rosetta.call(2027, this));
     }
 
     /**
@@ -99,7 +99,7 @@ public class ParallelTemperingOptions extends NativeObject {
      * @param value the new value
      */
     public void setStepStdDev(double value) {
-        Rosetta.call(1673, this, value);
+        Rosetta.call(2028, this, value);
     }
 
     /**
@@ -108,7 +108,7 @@ public class ParallelTemperingOptions extends NativeObject {
      * @return the value of the C++ field {@code swap_interval}
      */
     public long getSwapInterval() {
-        return Rosetta.asLong(Rosetta.call(1674, this));
+        return Rosetta.asLong(Rosetta.call(2029, this));
     }
 
     /**
@@ -117,7 +117,7 @@ public class ParallelTemperingOptions extends NativeObject {
      * @param value the new value
      */
     public void setSwapInterval(long value) {
-        Rosetta.call(1675, this, value);
+        Rosetta.call(2030, this, value);
     }
 
     /**
@@ -126,7 +126,7 @@ public class ParallelTemperingOptions extends NativeObject {
      * @return the value of the C++ field {@code max_sweeps}
      */
     public long getMaxSweeps() {
-        return Rosetta.asLong(Rosetta.call(1676, this));
+        return Rosetta.asLong(Rosetta.call(2031, this));
     }
 
     /**
@@ -135,7 +135,7 @@ public class ParallelTemperingOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxSweeps(long value) {
-        Rosetta.call(1677, this, value);
+        Rosetta.call(2032, this, value);
     }
 
     /**
@@ -144,7 +144,7 @@ public class ParallelTemperingOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1678, this));
+        return Rosetta.asLong(Rosetta.call(2033, this));
     }
 
     /**
@@ -153,6 +153,6 @@ public class ParallelTemperingOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1679, this, value);
+        Rosetta.call(2034, this, value);
     }
 }

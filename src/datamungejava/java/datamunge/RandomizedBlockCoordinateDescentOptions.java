@@ -36,7 +36,7 @@ public class RandomizedBlockCoordinateDescentOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public RandomizedBlockCoordinateDescentOptions() {
         super(RAW);
-        Rosetta.construct(this, RandomizedBlockCoordinateDescentOptions.class, false, 1736);
+        Rosetta.construct(this, RandomizedBlockCoordinateDescentOptions.class, false, 2113);
     }
 
     /**
@@ -45,7 +45,7 @@ public class RandomizedBlockCoordinateDescentOptions extends NativeObject {
      * @return the value of the C++ field {@code block_size}
      */
     public long getBlockSize() {
-        return Rosetta.asLong(Rosetta.call(1720, this));
+        return Rosetta.asLong(Rosetta.call(2097, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class RandomizedBlockCoordinateDescentOptions extends NativeObject {
      * @param value the new value
      */
     public void setBlockSize(long value) {
-        Rosetta.call(1721, this, value);
+        Rosetta.call(2098, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class RandomizedBlockCoordinateDescentOptions extends NativeObject {
      * @return the value of the C++ field {@code step_size}
      */
     public double getStepSize() {
-        return Rosetta.asDouble(Rosetta.call(1722, this));
+        return Rosetta.asDouble(Rosetta.call(2099, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class RandomizedBlockCoordinateDescentOptions extends NativeObject {
      * @param value the new value
      */
     public void setStepSize(double value) {
-        Rosetta.call(1723, this, value);
+        Rosetta.call(2100, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class RandomizedBlockCoordinateDescentOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1724, this));
+        return Rosetta.asLong(Rosetta.call(2101, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class RandomizedBlockCoordinateDescentOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1725, this, value);
+        Rosetta.call(2102, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class RandomizedBlockCoordinateDescentOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1726, this));
+        return Rosetta.asDouble(Rosetta.call(2103, this));
     }
 
     /**
@@ -108,7 +108,7 @@ public class RandomizedBlockCoordinateDescentOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1727, this, value);
+        Rosetta.call(2104, this, value);
     }
 
     /**
@@ -117,7 +117,7 @@ public class RandomizedBlockCoordinateDescentOptions extends NativeObject {
      * @return the value of the C++ field {@code armijo_c1}
      */
     public double getArmijoC1() {
-        return Rosetta.asDouble(Rosetta.call(1728, this));
+        return Rosetta.asDouble(Rosetta.call(2105, this));
     }
 
     /**
@@ -126,7 +126,7 @@ public class RandomizedBlockCoordinateDescentOptions extends NativeObject {
      * @param value the new value
      */
     public void setArmijoC1(double value) {
-        Rosetta.call(1729, this, value);
+        Rosetta.call(2106, this, value);
     }
 
     /**
@@ -135,7 +135,7 @@ public class RandomizedBlockCoordinateDescentOptions extends NativeObject {
      * @return the value of the C++ field {@code backtracking_factor}
      */
     public double getBacktrackingFactor() {
-        return Rosetta.asDouble(Rosetta.call(1730, this));
+        return Rosetta.asDouble(Rosetta.call(2107, this));
     }
 
     /**
@@ -144,7 +144,7 @@ public class RandomizedBlockCoordinateDescentOptions extends NativeObject {
      * @param value the new value
      */
     public void setBacktrackingFactor(double value) {
-        Rosetta.call(1731, this, value);
+        Rosetta.call(2108, this, value);
     }
 
     /**
@@ -153,7 +153,7 @@ public class RandomizedBlockCoordinateDescentOptions extends NativeObject {
      * @return the value of the C++ field {@code max_line_search_trials}
      */
     public long getMaxLineSearchTrials() {
-        return Rosetta.asLong(Rosetta.call(1732, this));
+        return Rosetta.asLong(Rosetta.call(2109, this));
     }
 
     /**
@@ -162,7 +162,7 @@ public class RandomizedBlockCoordinateDescentOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxLineSearchTrials(long value) {
-        Rosetta.call(1733, this, value);
+        Rosetta.call(2110, this, value);
     }
 
     /**
@@ -171,7 +171,7 @@ public class RandomizedBlockCoordinateDescentOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1734, this));
+        return Rosetta.asLong(Rosetta.call(2111, this));
     }
 
     /**
@@ -180,6 +180,6 @@ public class RandomizedBlockCoordinateDescentOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1735, this, value);
+        Rosetta.call(2112, this, value);
     }
 }

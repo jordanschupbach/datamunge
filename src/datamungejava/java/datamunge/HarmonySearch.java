@@ -30,7 +30,7 @@ public class HarmonySearch extends NativeObject {
     @SuppressWarnings("this-escape")
     public HarmonySearch() {
         super(RAW);
-        Rosetta.construct(this, HarmonySearch.class, false, 1569);
+        Rosetta.construct(this, HarmonySearch.class, false, 1877);
     }
 
     /**
@@ -43,7 +43,7 @@ public class HarmonySearch extends NativeObject {
     @SuppressWarnings("this-escape")
     public HarmonySearch(HarmonySearchOptions options) {
         super(RAW);
-        Rosetta.construct(this, HarmonySearch.class, false, 1569, options);
+        Rosetta.construct(this, HarmonySearch.class, false, 1877, options);
     }
 
     /**
@@ -60,7 +60,7 @@ public class HarmonySearch extends NativeObject {
      * @return the result
      */
     public double optimize(ArbitraryFunction function, Ref<double[]> coordinates, double[] lowerBound, double[] upperBound) {
-        final Object rosettaResult = Rosetta.call(1567, this, function, coordinates, lowerBound, upperBound);
+        final Object rosettaResult = Rosetta.call(1875, this, function, coordinates, lowerBound, upperBound);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -73,6 +73,6 @@ public class HarmonySearch extends NativeObject {
      * @return The stored options.
      */
     public HarmonySearchOptions options() {
-        return Rosetta.asObject(Rosetta.call(1568, this), HarmonySearchOptions.class);
+        return Rosetta.asObject(Rosetta.call(1876, this), HarmonySearchOptions.class);
     }
 }

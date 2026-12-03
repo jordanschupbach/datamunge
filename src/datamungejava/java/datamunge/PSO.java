@@ -58,7 +58,7 @@ public class PSO extends NativeObject {
     @SuppressWarnings("this-escape")
     public PSO() {
         super(RAW);
-        Rosetta.construct(this, PSO.class, false, 1709);
+        Rosetta.construct(this, PSO.class, false, 2086);
     }
 
     /**
@@ -79,7 +79,7 @@ public class PSO extends NativeObject {
     @SuppressWarnings("this-escape")
     public PSO(PSOOptions options) {
         super(RAW);
-        Rosetta.construct(this, PSO.class, false, 1709, options);
+        Rosetta.construct(this, PSO.class, false, 2086, options);
     }
 
     /**
@@ -109,7 +109,7 @@ public class PSO extends NativeObject {
      * @see PSOOptions
      */
     public double optimize(ArbitraryFunction function, Ref<double[]> coordinates, double[] lowerBound, double[] upperBound) {
-        final Object rosettaResult = Rosetta.call(1707, this, function, coordinates, lowerBound, upperBound);
+        final Object rosettaResult = Rosetta.call(2084, this, function, coordinates, lowerBound, upperBound);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -122,6 +122,6 @@ public class PSO extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public PSOOptions options() {
-        return Rosetta.asObject(Rosetta.call(1708, this), PSOOptions.class);
+        return Rosetta.asObject(Rosetta.call(2085, this), PSOOptions.class);
     }
 }

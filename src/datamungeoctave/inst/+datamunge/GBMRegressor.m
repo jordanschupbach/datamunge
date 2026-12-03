@@ -25,6 +25,9 @@ classdef GBMRegressor < datamunge.NativeObject
   %     plot_predicted_vs_actual  C++ datamunge::GBMRegressor::plot_predicted_vs_actual.
   %     plot_residuals_vs_fitted  C++ datamunge::GBMRegressor::plot_residuals_vs_fitted.
   %     plot_training_deviance  C++ datamunge::GBMRegressor::plot_training_deviance.
+  %     plot_residuals  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  %     plot_diagnostics  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+  %     plot_importance  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
   %
   %   C++: class datamunge::GBMRegressor
   methods
@@ -56,7 +59,7 @@ classdef GBMRegressor < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2663, false, varargin{:});
+      __datamunge__(-2, obj, 3094, false, varargin{:});
     end
     function r = predictor_names (obj)
       % predictor_names  C++ datamunge::GBMRegressor::predictor_names.
@@ -67,7 +70,7 @@ classdef GBMRegressor < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::GBMRegressor::predictor_names() const
-      r = __datamunge__(2649, obj);
+      r = __datamunge__(3077, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::GBMRegressor::observations.
@@ -78,7 +81,7 @@ classdef GBMRegressor < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::GBMRegressor::observations() const
-      r = __datamunge__(2650, obj);
+      r = __datamunge__(3078, obj);
     end
     function r = n_trees (obj)
       % n_trees  C++ datamunge::GBMRegressor::n_trees.
@@ -89,7 +92,7 @@ classdef GBMRegressor < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::GBMRegressor::n_trees() const
-      r = __datamunge__(2651, obj);
+      r = __datamunge__(3079, obj);
     end
     function r = feature_importance (obj)
       % feature_importance  C++ datamunge::GBMRegressor::feature_importance.
@@ -100,7 +103,7 @@ classdef GBMRegressor < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::GBMRegressor::feature_importance() const
-      r = __datamunge__(2652, obj);
+      r = __datamunge__(3080, obj);
     end
     function r = fitted_values (obj)
       % fitted_values  C++ datamunge::GBMRegressor::fitted_values.
@@ -111,7 +114,7 @@ classdef GBMRegressor < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::GBMRegressor::fitted_values() const
-      r = __datamunge__(2653, obj);
+      r = __datamunge__(3081, obj);
     end
     function r = r_squared (obj)
       % r_squared  C++ datamunge::GBMRegressor::r_squared.
@@ -122,7 +125,7 @@ classdef GBMRegressor < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::GBMRegressor::r_squared() const
-      r = __datamunge__(2654, obj);
+      r = __datamunge__(3082, obj);
     end
     function r = rmse (obj)
       % rmse  C++ datamunge::GBMRegressor::rmse.
@@ -133,7 +136,7 @@ classdef GBMRegressor < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::GBMRegressor::rmse() const
-      r = __datamunge__(2655, obj);
+      r = __datamunge__(3083, obj);
     end
     function r = training_deviance (obj)
       % training_deviance  Mean squared error on the training set after each boosting round (length n_trees()).
@@ -144,7 +147,7 @@ classdef GBMRegressor < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::GBMRegressor::training_deviance() const
-      r = __datamunge__(2656, obj);
+      r = __datamunge__(3084, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::GBMRegressor::summary.
@@ -155,7 +158,7 @@ classdef GBMRegressor < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::GBMRegressor::summary() const
-      r = __datamunge__(2657, obj);
+      r = __datamunge__(3085, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::GBMRegressor::print_summary.
@@ -163,7 +166,7 @@ classdef GBMRegressor < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::GBMRegressor::print_summary() const
-      __datamunge__(2658, obj);
+      __datamunge__(3086, obj);
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::GBMRegressor::predict.
@@ -177,7 +180,7 @@ classdef GBMRegressor < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::GBMRegressor::predict(const DataFrame & newdata) const
-      r = __datamunge__(2659, obj, newdata);
+      r = __datamunge__(3087, obj, newdata);
     end
     function r = plot_predicted_vs_actual (obj)
       % plot_predicted_vs_actual  C++ datamunge::GBMRegressor::plot_predicted_vs_actual.
@@ -188,7 +191,7 @@ classdef GBMRegressor < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::GBMRegressor::plot_predicted_vs_actual() const
-      r = __datamunge__(2660, obj);
+      r = __datamunge__(3088, obj);
     end
     function r = plot_residuals_vs_fitted (obj)
       % plot_residuals_vs_fitted  C++ datamunge::GBMRegressor::plot_residuals_vs_fitted.
@@ -199,7 +202,7 @@ classdef GBMRegressor < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::GBMRegressor::plot_residuals_vs_fitted() const
-      r = __datamunge__(2661, obj);
+      r = __datamunge__(3089, obj);
     end
     function r = plot_training_deviance (obj)
       % plot_training_deviance  C++ datamunge::GBMRegressor::plot_training_deviance.
@@ -210,7 +213,44 @@ classdef GBMRegressor < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::GBMRegressor::plot_training_deviance() const
-      r = __datamunge__(2662, obj);
+      r = __datamunge__(3090, obj);
+    end
+    function r = plot_residuals (obj)
+      % plot_residuals  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+      %
+      %   r = obj.plot_residuals ()
+      %
+      %   Output:
+      %     r  datamunge.RPlot: The plot.
+      %
+      %   C++: datamunge::graphics::RPlot datamunge::GBMRegressor::plot_residuals() const
+      r = __datamunge__(3091, obj);
+    end
+    function r = plot_diagnostics (obj)
+      % plot_diagnostics  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+      %
+      %   r = obj.plot_diagnostics ()
+      %
+      %   Output:
+      %     r  datamunge.RLayout: The layout of the standard figures.
+      %
+      %   C++: datamunge::graphics::RLayout datamunge::GBMRegressor::plot_diagnostics() const
+      r = __datamunge__(3092, obj);
+    end
+    function r = plot_importance (obj, varargin)
+      % plot_importance  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+      %
+      %   r = obj.plot_importance ()
+      %   r = obj.plot_importance (top)
+      %
+      %   Inputs:
+      %     top  integer, default 0: Draw only the `top` most important predictors; 0 draws all.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: The plot.
+      %
+      %   C++: datamunge::graphics::RPlot datamunge::GBMRegressor::plot_importance(std::size_t top = 0) const
+      r = __datamunge__(3093, obj, varargin{:});
     end
   end
 end

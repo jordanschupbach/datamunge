@@ -1,6 +1,7 @@
 #pragma once
 /// @file inla_integration_strategy.hpp
 /// @brief Bindable enum selecting finite-grid or mode-only hyperparameter treatment.
+#include <datamunge/bayes/inla_integration_strategy.h>
 namespace datamunge::bayes {
 /// @brief Treatment of hyperparameter uncertainty in Gaussian-strategy INLA.
 /// The finite grid is a numerical approximation; EB omits hyperparameter mixing.
@@ -18,4 +19,7 @@ enum class INLAIntegrationStrategy {
   Grid,          ///< Integrate the bounded approximate hyperposterior on a rotated tensor grid.
   EmpiricalBayes ///< Use only the selected mode; no integrated evidence is computed.
 };
+static_assert(static_cast<int>(INLAIntegrationStrategy::Grid) == DATAMUNGE_BAYES_INLA_GRID &&
+              static_cast<int>(INLAIntegrationStrategy::EmpiricalBayes) ==
+                  DATAMUNGE_BAYES_INLA_EMPIRICAL_BAYES);
 } // namespace datamunge::bayes

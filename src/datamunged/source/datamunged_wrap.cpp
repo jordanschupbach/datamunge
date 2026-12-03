@@ -7679,6 +7679,30 @@ SWIGEXPORT void * D_LM_plot_residuals_vs_leverage(void * jarg1) {
 }
 
 
+SWIGEXPORT void * D_LM_plot_residuals(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::LM *arg1 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::LM *)jarg1;
+  result = ((datamunge::LM const *)arg1)->plot_residuals();
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_LM_plot_diagnostics(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::LM *arg1 = 0 ;
+  datamunge::graphics::RLayout result;
+  
+  arg1 = (datamunge::LM *)jarg1;
+  result = ((datamunge::LM const *)arg1)->plot_diagnostics();
+  jresult = new datamunge::graphics::RLayout(result); 
+  return jresult;
+}
+
+
 SWIGEXPORT void D_LM_save_diagnostic_plots(void * jarg1, char * jarg2) {
   datamunge::LM *arg1 = 0 ;
   std::string *arg2 = 0 ;
@@ -10471,6 +10495,44 @@ SWIGEXPORT void * D_DecisionTreeClassifier_plot_decision_regions__SWIG_1(void * 
 }
 
 
+SWIGEXPORT void * D_DecisionTreeClassifier_plot_diagnostics(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::DecisionTreeClassifier *arg1 = 0 ;
+  datamunge::graphics::RLayout result;
+  
+  arg1 = (datamunge::DecisionTreeClassifier *)jarg1;
+  result = ((datamunge::DecisionTreeClassifier const *)arg1)->plot_diagnostics();
+  jresult = new datamunge::graphics::RLayout(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_DecisionTreeClassifier_plot_importance__SWIG_0(void * jarg1, size_t jarg2) {
+  void * jresult = 0 ;
+  datamunge::DecisionTreeClassifier *arg1 = 0 ;
+  std::size_t arg2 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::DecisionTreeClassifier *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  result = ((datamunge::DecisionTreeClassifier const *)arg1)->plot_importance(SWIG_STD_MOVE(*(&arg2)));
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_DecisionTreeClassifier_plot_importance__SWIG_1(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::DecisionTreeClassifier *arg1 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::DecisionTreeClassifier *)jarg1;
+  result = ((datamunge::DecisionTreeClassifier const *)arg1)->plot_importance();
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
 SWIGEXPORT void D_delete_DecisionTreeClassifier(void * jarg1) {
   datamunge::DecisionTreeClassifier *arg1 = 0 ;
   
@@ -10748,6 +10810,56 @@ SWIGEXPORT void * D_DecisionTreeRegressor_plot_residuals_vs_fitted(void * jarg1)
   
   arg1 = (datamunge::DecisionTreeRegressor *)jarg1;
   result = ((datamunge::DecisionTreeRegressor const *)arg1)->plot_residuals_vs_fitted();
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_DecisionTreeRegressor_plot_residuals(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::DecisionTreeRegressor *arg1 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::DecisionTreeRegressor *)jarg1;
+  result = ((datamunge::DecisionTreeRegressor const *)arg1)->plot_residuals();
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_DecisionTreeRegressor_plot_diagnostics(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::DecisionTreeRegressor *arg1 = 0 ;
+  datamunge::graphics::RLayout result;
+  
+  arg1 = (datamunge::DecisionTreeRegressor *)jarg1;
+  result = ((datamunge::DecisionTreeRegressor const *)arg1)->plot_diagnostics();
+  jresult = new datamunge::graphics::RLayout(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_DecisionTreeRegressor_plot_importance__SWIG_0(void * jarg1, size_t jarg2) {
+  void * jresult = 0 ;
+  datamunge::DecisionTreeRegressor *arg1 = 0 ;
+  std::size_t arg2 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::DecisionTreeRegressor *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  result = ((datamunge::DecisionTreeRegressor const *)arg1)->plot_importance(SWIG_STD_MOVE(*(&arg2)));
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_DecisionTreeRegressor_plot_importance__SWIG_1(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::DecisionTreeRegressor *arg1 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::DecisionTreeRegressor *)jarg1;
+  result = ((datamunge::DecisionTreeRegressor const *)arg1)->plot_importance();
   jresult = new datamunge::graphics::RPlot(result); 
   return jresult;
 }
@@ -11351,6 +11463,44 @@ SWIGEXPORT void * D_RandomForestClassifier_plot_decision_regions__SWIG_1(void * 
 }
 
 
+SWIGEXPORT void * D_RandomForestClassifier_plot_diagnostics(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::RandomForestClassifier *arg1 = 0 ;
+  datamunge::graphics::RLayout result;
+  
+  arg1 = (datamunge::RandomForestClassifier *)jarg1;
+  result = ((datamunge::RandomForestClassifier const *)arg1)->plot_diagnostics();
+  jresult = new datamunge::graphics::RLayout(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RandomForestClassifier_plot_importance__SWIG_0(void * jarg1, size_t jarg2) {
+  void * jresult = 0 ;
+  datamunge::RandomForestClassifier *arg1 = 0 ;
+  std::size_t arg2 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::RandomForestClassifier *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  result = ((datamunge::RandomForestClassifier const *)arg1)->plot_importance(SWIG_STD_MOVE(*(&arg2)));
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RandomForestClassifier_plot_importance__SWIG_1(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::RandomForestClassifier *arg1 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::RandomForestClassifier *)jarg1;
+  result = ((datamunge::RandomForestClassifier const *)arg1)->plot_importance();
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
 SWIGEXPORT void D_delete_RandomForestClassifier(void * jarg1) {
   datamunge::RandomForestClassifier *arg1 = 0 ;
   
@@ -11815,6 +11965,56 @@ SWIGEXPORT void * D_RandomForestRegressor_plot_residuals_vs_fitted(void * jarg1)
   
   arg1 = (datamunge::RandomForestRegressor *)jarg1;
   result = ((datamunge::RandomForestRegressor const *)arg1)->plot_residuals_vs_fitted();
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RandomForestRegressor_plot_residuals(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::RandomForestRegressor *arg1 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::RandomForestRegressor *)jarg1;
+  result = ((datamunge::RandomForestRegressor const *)arg1)->plot_residuals();
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RandomForestRegressor_plot_diagnostics(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::RandomForestRegressor *arg1 = 0 ;
+  datamunge::graphics::RLayout result;
+  
+  arg1 = (datamunge::RandomForestRegressor *)jarg1;
+  result = ((datamunge::RandomForestRegressor const *)arg1)->plot_diagnostics();
+  jresult = new datamunge::graphics::RLayout(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RandomForestRegressor_plot_importance__SWIG_0(void * jarg1, size_t jarg2) {
+  void * jresult = 0 ;
+  datamunge::RandomForestRegressor *arg1 = 0 ;
+  std::size_t arg2 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::RandomForestRegressor *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  result = ((datamunge::RandomForestRegressor const *)arg1)->plot_importance(SWIG_STD_MOVE(*(&arg2)));
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RandomForestRegressor_plot_importance__SWIG_1(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::RandomForestRegressor *arg1 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::RandomForestRegressor *)jarg1;
+  result = ((datamunge::RandomForestRegressor const *)arg1)->plot_importance();
   jresult = new datamunge::graphics::RPlot(result); 
   return jresult;
 }
@@ -12309,6 +12509,30 @@ SWIGEXPORT void * D_ElasticNet_plot_residuals_vs_fitted(void * jarg1) {
 }
 
 
+SWIGEXPORT void * D_ElasticNet_plot_residuals(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::ElasticNet *arg1 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::ElasticNet *)jarg1;
+  result = ((datamunge::ElasticNet const *)arg1)->plot_residuals();
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_ElasticNet_plot_diagnostics(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::ElasticNet *arg1 = 0 ;
+  datamunge::graphics::RLayout result;
+  
+  arg1 = (datamunge::ElasticNet *)jarg1;
+  result = ((datamunge::ElasticNet const *)arg1)->plot_diagnostics();
+  jresult = new datamunge::graphics::RLayout(result); 
+  return jresult;
+}
+
+
 SWIGEXPORT void D_delete_ElasticNet(void * jarg1) {
   datamunge::ElasticNet *arg1 = 0 ;
   
@@ -12735,6 +12959,30 @@ SWIGEXPORT void * D_Ridge_plot_residuals_vs_fitted(void * jarg1) {
   arg1 = (datamunge::Ridge *)jarg1;
   result = ((datamunge::Ridge const *)arg1)->plot_residuals_vs_fitted();
   jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_Ridge_plot_residuals(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::Ridge *arg1 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::Ridge *)jarg1;
+  result = ((datamunge::Ridge const *)arg1)->plot_residuals();
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_Ridge_plot_diagnostics(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::Ridge *arg1 = 0 ;
+  datamunge::graphics::RLayout result;
+  
+  arg1 = (datamunge::Ridge *)jarg1;
+  result = ((datamunge::Ridge const *)arg1)->plot_diagnostics();
+  jresult = new datamunge::graphics::RLayout(result); 
   return jresult;
 }
 
@@ -13181,6 +13429,30 @@ SWIGEXPORT void * D_Lasso_plot_residuals_vs_fitted(void * jarg1) {
 }
 
 
+SWIGEXPORT void * D_Lasso_plot_residuals(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::Lasso *arg1 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::Lasso *)jarg1;
+  result = ((datamunge::Lasso const *)arg1)->plot_residuals();
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_Lasso_plot_diagnostics(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::Lasso *arg1 = 0 ;
+  datamunge::graphics::RLayout result;
+  
+  arg1 = (datamunge::Lasso *)jarg1;
+  result = ((datamunge::Lasso const *)arg1)->plot_diagnostics();
+  jresult = new datamunge::graphics::RLayout(result); 
+  return jresult;
+}
+
+
 SWIGEXPORT void D_delete_Lasso(void * jarg1) {
   datamunge::Lasso *arg1 = 0 ;
   
@@ -13553,6 +13825,18 @@ SWIGEXPORT void * D_KNNClassifier_plot_decision_regions__SWIG_1(void * jarg1, ch
 }
 
 
+SWIGEXPORT void * D_KNNClassifier_plot_diagnostics(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::KNNClassifier *arg1 = 0 ;
+  datamunge::graphics::RLayout result;
+  
+  arg1 = (datamunge::KNNClassifier *)jarg1;
+  result = ((datamunge::KNNClassifier const *)arg1)->plot_diagnostics();
+  jresult = new datamunge::graphics::RLayout(result); 
+  return jresult;
+}
+
+
 SWIGEXPORT void D_delete_KNNClassifier(void * jarg1) {
   datamunge::KNNClassifier *arg1 = 0 ;
   
@@ -13841,6 +14125,30 @@ SWIGEXPORT void * D_KNNRegressor_plot_residuals_vs_fitted(void * jarg1) {
   arg1 = (datamunge::KNNRegressor *)jarg1;
   result = ((datamunge::KNNRegressor const *)arg1)->plot_residuals_vs_fitted();
   jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_KNNRegressor_plot_residuals(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::KNNRegressor *arg1 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::KNNRegressor *)jarg1;
+  result = ((datamunge::KNNRegressor const *)arg1)->plot_residuals();
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_KNNRegressor_plot_diagnostics(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::KNNRegressor *arg1 = 0 ;
+  datamunge::graphics::RLayout result;
+  
+  arg1 = (datamunge::KNNRegressor *)jarg1;
+  result = ((datamunge::KNNRegressor const *)arg1)->plot_diagnostics();
+  jresult = new datamunge::graphics::RLayout(result); 
   return jresult;
 }
 
@@ -21207,6 +21515,44 @@ SWIGEXPORT void * D_GBMClassifier_plot_training_deviance(void * jarg1) {
 }
 
 
+SWIGEXPORT void * D_GBMClassifier_plot_diagnostics(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::GBMClassifier *arg1 = 0 ;
+  datamunge::graphics::RLayout result;
+  
+  arg1 = (datamunge::GBMClassifier *)jarg1;
+  result = ((datamunge::GBMClassifier const *)arg1)->plot_diagnostics();
+  jresult = new datamunge::graphics::RLayout(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_GBMClassifier_plot_importance__SWIG_0(void * jarg1, size_t jarg2) {
+  void * jresult = 0 ;
+  datamunge::GBMClassifier *arg1 = 0 ;
+  std::size_t arg2 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::GBMClassifier *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  result = ((datamunge::GBMClassifier const *)arg1)->plot_importance(SWIG_STD_MOVE(*(&arg2)));
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_GBMClassifier_plot_importance__SWIG_1(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::GBMClassifier *arg1 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::GBMClassifier *)jarg1;
+  result = ((datamunge::GBMClassifier const *)arg1)->plot_importance();
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
 SWIGEXPORT void D_delete_GBMClassifier(void * jarg1) {
   datamunge::GBMClassifier *arg1 = 0 ;
   
@@ -21620,6 +21966,56 @@ SWIGEXPORT void * D_GBMRegressor_plot_training_deviance(void * jarg1) {
   
   arg1 = (datamunge::GBMRegressor *)jarg1;
   result = ((datamunge::GBMRegressor const *)arg1)->plot_training_deviance();
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_GBMRegressor_plot_residuals(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::GBMRegressor *arg1 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::GBMRegressor *)jarg1;
+  result = ((datamunge::GBMRegressor const *)arg1)->plot_residuals();
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_GBMRegressor_plot_diagnostics(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::GBMRegressor *arg1 = 0 ;
+  datamunge::graphics::RLayout result;
+  
+  arg1 = (datamunge::GBMRegressor *)jarg1;
+  result = ((datamunge::GBMRegressor const *)arg1)->plot_diagnostics();
+  jresult = new datamunge::graphics::RLayout(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_GBMRegressor_plot_importance__SWIG_0(void * jarg1, size_t jarg2) {
+  void * jresult = 0 ;
+  datamunge::GBMRegressor *arg1 = 0 ;
+  std::size_t arg2 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::GBMRegressor *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  result = ((datamunge::GBMRegressor const *)arg1)->plot_importance(SWIG_STD_MOVE(*(&arg2)));
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_GBMRegressor_plot_importance__SWIG_1(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::GBMRegressor *arg1 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::GBMRegressor *)jarg1;
+  result = ((datamunge::GBMRegressor const *)arg1)->plot_importance();
   jresult = new datamunge::graphics::RPlot(result); 
   return jresult;
 }
@@ -22291,6 +22687,44 @@ SWIGEXPORT void * D_XGBoostClassifier_plot_training_deviance(void * jarg1) {
 }
 
 
+SWIGEXPORT void * D_XGBoostClassifier_plot_diagnostics(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::XGBoostClassifier *arg1 = 0 ;
+  datamunge::graphics::RLayout result;
+  
+  arg1 = (datamunge::XGBoostClassifier *)jarg1;
+  result = ((datamunge::XGBoostClassifier const *)arg1)->plot_diagnostics();
+  jresult = new datamunge::graphics::RLayout(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_XGBoostClassifier_plot_importance__SWIG_0(void * jarg1, size_t jarg2) {
+  void * jresult = 0 ;
+  datamunge::XGBoostClassifier *arg1 = 0 ;
+  std::size_t arg2 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::XGBoostClassifier *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  result = ((datamunge::XGBoostClassifier const *)arg1)->plot_importance(SWIG_STD_MOVE(*(&arg2)));
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_XGBoostClassifier_plot_importance__SWIG_1(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::XGBoostClassifier *arg1 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::XGBoostClassifier *)jarg1;
+  result = ((datamunge::XGBoostClassifier const *)arg1)->plot_importance();
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
 SWIGEXPORT void D_delete_XGBoostClassifier(void * jarg1) {
   datamunge::XGBoostClassifier *arg1 = 0 ;
   
@@ -22877,6 +23311,56 @@ SWIGEXPORT void * D_XGBoostRegressor_plot_training_deviance(void * jarg1) {
 }
 
 
+SWIGEXPORT void * D_XGBoostRegressor_plot_residuals(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::XGBoostRegressor *arg1 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::XGBoostRegressor *)jarg1;
+  result = ((datamunge::XGBoostRegressor const *)arg1)->plot_residuals();
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_XGBoostRegressor_plot_diagnostics(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::XGBoostRegressor *arg1 = 0 ;
+  datamunge::graphics::RLayout result;
+  
+  arg1 = (datamunge::XGBoostRegressor *)jarg1;
+  result = ((datamunge::XGBoostRegressor const *)arg1)->plot_diagnostics();
+  jresult = new datamunge::graphics::RLayout(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_XGBoostRegressor_plot_importance__SWIG_0(void * jarg1, size_t jarg2) {
+  void * jresult = 0 ;
+  datamunge::XGBoostRegressor *arg1 = 0 ;
+  std::size_t arg2 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::XGBoostRegressor *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  result = ((datamunge::XGBoostRegressor const *)arg1)->plot_importance(SWIG_STD_MOVE(*(&arg2)));
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_XGBoostRegressor_plot_importance__SWIG_1(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::XGBoostRegressor *arg1 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::XGBoostRegressor *)jarg1;
+  result = ((datamunge::XGBoostRegressor const *)arg1)->plot_importance();
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
 SWIGEXPORT void D_delete_XGBoostRegressor(void * jarg1) {
   datamunge::XGBoostRegressor *arg1 = 0 ;
   
@@ -23256,6 +23740,30 @@ SWIGEXPORT void * D_KernelRegression_plot_cv_curve(void * jarg1) {
   arg1 = (datamunge::KernelRegression *)jarg1;
   result = ((datamunge::KernelRegression const *)arg1)->plot_cv_curve();
   jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_KernelRegression_plot_residuals(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::KernelRegression *arg1 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::KernelRegression *)jarg1;
+  result = ((datamunge::KernelRegression const *)arg1)->plot_residuals();
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_KernelRegression_plot_diagnostics(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::KernelRegression *arg1 = 0 ;
+  datamunge::graphics::RLayout result;
+  
+  arg1 = (datamunge::KernelRegression *)jarg1;
+  result = ((datamunge::KernelRegression const *)arg1)->plot_diagnostics();
+  jresult = new datamunge::graphics::RLayout(result); 
   return jresult;
 }
 
@@ -23796,6 +24304,30 @@ SWIGEXPORT void * D_GaussianProcessRegression_plot_length_scale_profile(void * j
 }
 
 
+SWIGEXPORT void * D_GaussianProcessRegression_plot_residuals(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::GaussianProcessRegression *arg1 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::GaussianProcessRegression *)jarg1;
+  result = ((datamunge::GaussianProcessRegression const *)arg1)->plot_residuals();
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_GaussianProcessRegression_plot_diagnostics(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::GaussianProcessRegression *arg1 = 0 ;
+  datamunge::graphics::RLayout result;
+  
+  arg1 = (datamunge::GaussianProcessRegression *)jarg1;
+  result = ((datamunge::GaussianProcessRegression const *)arg1)->plot_diagnostics();
+  jresult = new datamunge::graphics::RLayout(result); 
+  return jresult;
+}
+
+
 SWIGEXPORT void D_delete_GaussianProcessRegression(void * jarg1) {
   datamunge::GaussianProcessRegression *arg1 = 0 ;
   
@@ -24089,6 +24621,18 @@ SWIGEXPORT void * D_NaiveBayesClassifier_plot_decision_regions__SWIG_1(void * ja
   arg3 = &arg3_str; 
   result = ((datamunge::NaiveBayesClassifier const *)arg1)->plot_decision_regions((std::string const &)*arg2,(std::string const &)*arg3);
   jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_NaiveBayesClassifier_plot_diagnostics(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::NaiveBayesClassifier *arg1 = 0 ;
+  datamunge::graphics::RLayout result;
+  
+  arg1 = (datamunge::NaiveBayesClassifier *)jarg1;
+  result = ((datamunge::NaiveBayesClassifier const *)arg1)->plot_diagnostics();
+  jresult = new datamunge::graphics::RLayout(result); 
   return jresult;
 }
 
@@ -24727,6 +25271,30 @@ SWIGEXPORT void * D_GLM_plot_residuals_vs_leverage(void * jarg1) {
   arg1 = (datamunge::GLM *)jarg1;
   result = ((datamunge::GLM const *)arg1)->plot_residuals_vs_leverage();
   jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_GLM_plot_residuals(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::GLM *arg1 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::GLM *)jarg1;
+  result = ((datamunge::GLM const *)arg1)->plot_residuals();
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_GLM_plot_diagnostics(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::GLM *arg1 = 0 ;
+  datamunge::graphics::RLayout result;
+  
+  arg1 = (datamunge::GLM *)jarg1;
+  result = ((datamunge::GLM const *)arg1)->plot_diagnostics();
+  jresult = new datamunge::graphics::RLayout(result); 
   return jresult;
 }
 
@@ -28144,6 +28712,28 @@ SWIGEXPORT unsigned int D_DataSeries_filled_get(void * jarg1) {
 }
 
 
+SWIGEXPORT void D_DataSeries_text_hjust_set(void * jarg1, double jarg2) {
+  datamunge::graphics::DataSeries *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::graphics::DataSeries *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->text_hjust = arg2;
+}
+
+
+SWIGEXPORT double D_DataSeries_text_hjust_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::graphics::DataSeries *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::graphics::DataSeries *)jarg1;
+  result = (double) ((arg1)->text_hjust);
+  jresult = result;
+  return jresult;
+}
+
+
 SWIGEXPORT void D_DataSeries_point_colors_set(void * jarg1, void * jarg2) {
   datamunge::graphics::DataSeries *arg1 = 0 ;
   std::vector< datamunge::graphics::RGBA > *arg2 = 0 ;
@@ -28162,6 +28752,28 @@ SWIGEXPORT void * D_DataSeries_point_colors_get(void * jarg1) {
   arg1 = (datamunge::graphics::DataSeries *)jarg1;
   result = (std::vector< datamunge::graphics::RGBA > *)& ((arg1)->point_colors);
   jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_DataSeries_marker_shape_set(void * jarg1, int jarg2) {
+  datamunge::graphics::DataSeries *arg1 = 0 ;
+  datamunge::graphics::MarkerShape arg2 ;
+  
+  arg1 = (datamunge::graphics::DataSeries *)jarg1;
+  arg2 = (datamunge::graphics::MarkerShape)jarg2; 
+  if (arg1) (arg1)->marker_shape = arg2;
+}
+
+
+SWIGEXPORT int D_DataSeries_marker_shape_get(void * jarg1) {
+  int jresult = 0 ;
+  datamunge::graphics::DataSeries *arg1 = 0 ;
+  datamunge::graphics::MarkerShape result;
+  
+  arg1 = (datamunge::graphics::DataSeries *)jarg1;
+  result = (datamunge::graphics::MarkerShape) ((arg1)->marker_shape);
+  jresult = (int)result; 
   return jresult;
 }
 
@@ -28589,6 +29201,32 @@ SWIGEXPORT void * D_Plot_y_limits(void * jarg1, double jarg2, double jarg3) {
   arg3 = (double)jarg3;
   result = (datamunge::graphics::Plot *) &(arg1)->y_limits(arg2,arg3);
   jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_Plot_aspect(void * jarg1, double jarg2) {
+  void * jresult = 0 ;
+  datamunge::graphics::Plot *arg1 = 0 ;
+  double arg2 ;
+  datamunge::graphics::Plot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::Plot *)jarg1;
+  arg2 = (double)jarg2;
+  result = (datamunge::graphics::Plot *) &(arg1)->aspect(arg2);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT double D_Plot_aspect_ratio(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::graphics::Plot *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::graphics::Plot *)jarg1;
+  result = (double)((datamunge::graphics::Plot const *)arg1)->aspect_ratio();
+  jresult = result;
   return jresult;
 }
 
@@ -29681,6 +30319,20 @@ SWIGEXPORT void * D_RPlot_x_limits(void * jarg1, double jarg2, double jarg3) {
 }
 
 
+SWIGEXPORT void * D_RPlot_aspect(void * jarg1, double jarg2) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  double arg2 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (double)jarg2;
+  result = (datamunge::graphics::RPlot *) &(arg1)->aspect(arg2);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
 SWIGEXPORT void * D_RPlot_y_limits(void * jarg1, double jarg2, double jarg3) {
   void * jresult = 0 ;
   datamunge::graphics::RPlot *arg1 = 0 ;
@@ -30345,7 +30997,75 @@ SWIGEXPORT void * D_RPlot_boxplot__SWIG_2(void * jarg1) {
 }
 
 
-SWIGEXPORT void * D_RPlot_boxplot__SWIG_3(void * jarg1, void * jarg2, void * jarg3) {
+SWIGEXPORT void * D_RPlot_boxplot__SWIG_3(void * jarg1, char * jarg2, char * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::dstruct::DataFrame *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  std::string *arg3 = 0 ;
+  datamunge::graphics::RGBA arg4 ;
+  datamunge::graphics::RGBA *argp4 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::dstruct::DataFrame *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "datamunge::dstruct::DataFrame const & is null");
+    return 0;
+  } 
+  if (!jarg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  std::string arg2_str(jarg2);
+  arg2 = &arg2_str; 
+  if (!jarg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  std::string arg3_str(jarg3);
+  arg3 = &arg3_str; 
+  argp4 = (datamunge::graphics::RGBA *)jarg4;
+  if (!argp4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg4 = *argp4; 
+  result = datamunge::graphics::RPlot::boxplot((datamunge::dstruct::DataFrame const &)*arg1,(std::string const &)*arg2,(std::string const &)*arg3,SWIG_STD_MOVE(*(&arg4)));
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_boxplot__SWIG_4(void * jarg1, char * jarg2, char * jarg3) {
+  void * jresult = 0 ;
+  datamunge::dstruct::DataFrame *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  std::string *arg3 = 0 ;
+  datamunge::graphics::RPlot result;
+  
+  arg1 = (datamunge::dstruct::DataFrame *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "datamunge::dstruct::DataFrame const & is null");
+    return 0;
+  } 
+  if (!jarg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  std::string arg2_str(jarg2);
+  arg2 = &arg2_str; 
+  if (!jarg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  std::string arg3_str(jarg3);
+  arg3 = &arg3_str; 
+  result = datamunge::graphics::RPlot::boxplot((datamunge::dstruct::DataFrame const &)*arg1,(std::string const &)*arg2,(std::string const &)*arg3);
+  jresult = new datamunge::graphics::RPlot(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_boxplot__SWIG_5(void * jarg1, void * jarg2, void * jarg3) {
   void * jresult = 0 ;
   std::vector< std::vector< double > > arg1 ;
   std::vector< std::string > arg2 ;
@@ -31229,6 +31949,20 @@ SWIGEXPORT void * D_RPlot_points__SWIG_5(void * jarg1, void * jarg2, void * jarg
 }
 
 
+SWIGEXPORT void * D_RPlot_marker(void * jarg1, int jarg2) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  datamunge::graphics::MarkerShape arg2 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (datamunge::graphics::MarkerShape)jarg2; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->marker(arg2);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
 SWIGEXPORT void * D_RPlot_lines__SWIG_4(void * jarg1, void * jarg2, void * jarg3, void * jarg4, double jarg5) {
   void * jresult = 0 ;
   datamunge::graphics::RPlot *arg1 = 0 ;
@@ -31881,7 +32615,41 @@ SWIGEXPORT void * D_RPlot_legend(void * jarg1, void * jarg2, void * jarg3) {
 }
 
 
-SWIGEXPORT void * D_RPlot_text__SWIG_0(void * jarg1, double jarg2, double jarg3, char * jarg4, void * jarg5, double jarg6) {
+SWIGEXPORT void * D_RPlot_text__SWIG_0(void * jarg1, double jarg2, double jarg3, char * jarg4, void * jarg5, double jarg6, double jarg7) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  double arg2 ;
+  double arg3 ;
+  std::string arg4 ;
+  datamunge::graphics::RGBA arg5 ;
+  double arg6 ;
+  double arg7 ;
+  datamunge::graphics::RGBA *argp5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (double)jarg2;
+  arg3 = (double)jarg3;
+  if (!jarg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg4)->assign(jarg4); 
+  argp5 = (datamunge::graphics::RGBA *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg5 = *argp5; 
+  arg6 = (double)jarg6;
+  arg7 = (double)jarg7;
+  result = (datamunge::graphics::RPlot *) &(arg1)->text(arg2,arg3,SWIG_STD_MOVE(*(&arg4)),SWIG_STD_MOVE(*(&arg5)),arg6,arg7);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_text__SWIG_1(void * jarg1, double jarg2, double jarg3, char * jarg4, void * jarg5, double jarg6) {
   void * jresult = 0 ;
   datamunge::graphics::RPlot *arg1 = 0 ;
   double arg2 ;
@@ -31913,7 +32681,7 @@ SWIGEXPORT void * D_RPlot_text__SWIG_0(void * jarg1, double jarg2, double jarg3,
 }
 
 
-SWIGEXPORT void * D_RPlot_text__SWIG_1(void * jarg1, double jarg2, double jarg3, char * jarg4, void * jarg5) {
+SWIGEXPORT void * D_RPlot_text__SWIG_2(void * jarg1, double jarg2, double jarg3, char * jarg4, void * jarg5) {
   void * jresult = 0 ;
   datamunge::graphics::RPlot *arg1 = 0 ;
   double arg2 ;
@@ -31943,7 +32711,7 @@ SWIGEXPORT void * D_RPlot_text__SWIG_1(void * jarg1, double jarg2, double jarg3,
 }
 
 
-SWIGEXPORT void * D_RPlot_text__SWIG_2(void * jarg1, double jarg2, double jarg3, char * jarg4) {
+SWIGEXPORT void * D_RPlot_text__SWIG_3(void * jarg1, double jarg2, double jarg3, char * jarg4) {
   void * jresult = 0 ;
   datamunge::graphics::RPlot *arg1 = 0 ;
   double arg2 ;
@@ -32362,6 +33130,3764 @@ SWIGEXPORT void * D_RPlot_segments__SWIG_2(void * jarg1, void * jarg2, void * ja
   }
   arg5 = *argp5; 
   result = (datamunge::graphics::RPlot *) &(arg1)->segments(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)),SWIG_STD_MOVE(*(&arg4)),SWIG_STD_MOVE(*(&arg5)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_steps__SWIG_0(void * jarg1, void * jarg2, void * jarg3, char * jarg4, void * jarg5, double jarg6) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::string arg4 ;
+  datamunge::graphics::RGBA arg5 ;
+  double arg6 ;
+  datamunge::graphics::RGBA *argp5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  if (!jarg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg4)->assign(jarg4); 
+  argp5 = (datamunge::graphics::RGBA *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg5 = *argp5; 
+  arg6 = (double)jarg6;
+  result = (datamunge::graphics::RPlot *) &(arg1)->steps((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,SWIG_STD_MOVE(*(&arg4)),SWIG_STD_MOVE(*(&arg5)),arg6);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_steps__SWIG_1(void * jarg1, void * jarg2, void * jarg3, char * jarg4, void * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::string arg4 ;
+  datamunge::graphics::RGBA arg5 ;
+  datamunge::graphics::RGBA *argp5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  if (!jarg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg4)->assign(jarg4); 
+  argp5 = (datamunge::graphics::RGBA *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg5 = *argp5; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->steps((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,SWIG_STD_MOVE(*(&arg4)),SWIG_STD_MOVE(*(&arg5)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_steps__SWIG_2(void * jarg1, void * jarg2, void * jarg3, char * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::string arg4 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  if (!jarg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg4)->assign(jarg4); 
+  result = (datamunge::graphics::RPlot *) &(arg1)->steps((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,SWIG_STD_MOVE(*(&arg4)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_steps__SWIG_3(void * jarg1, void * jarg2, void * jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->steps((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_stems__SWIG_0(void * jarg1, void * jarg2, void * jarg3, double jarg4, void * jarg5, double jarg6) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  double arg4 ;
+  datamunge::graphics::RGBA arg5 ;
+  double arg6 ;
+  datamunge::graphics::RGBA *argp5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (double)jarg4;
+  argp5 = (datamunge::graphics::RGBA *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg5 = *argp5; 
+  arg6 = (double)jarg6;
+  result = (datamunge::graphics::RPlot *) &(arg1)->stems((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,arg4,SWIG_STD_MOVE(*(&arg5)),arg6);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_stems__SWIG_1(void * jarg1, void * jarg2, void * jarg3, double jarg4, void * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  double arg4 ;
+  datamunge::graphics::RGBA arg5 ;
+  datamunge::graphics::RGBA *argp5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (double)jarg4;
+  argp5 = (datamunge::graphics::RGBA *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg5 = *argp5; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->stems((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,arg4,SWIG_STD_MOVE(*(&arg5)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_stems__SWIG_2(void * jarg1, void * jarg2, void * jarg3, double jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  double arg4 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (double)jarg4;
+  result = (datamunge::graphics::RPlot *) &(arg1)->stems((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,arg4);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_stems__SWIG_3(void * jarg1, void * jarg2, void * jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->stems((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_lollipop__SWIG_0(void * jarg1, void * jarg2, void * jarg3, double jarg4, void * jarg5, double jarg6) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  double arg4 ;
+  datamunge::graphics::RGBA arg5 ;
+  double arg6 ;
+  datamunge::graphics::RGBA *argp5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (double)jarg4;
+  argp5 = (datamunge::graphics::RGBA *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg5 = *argp5; 
+  arg6 = (double)jarg6;
+  result = (datamunge::graphics::RPlot *) &(arg1)->lollipop((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,arg4,SWIG_STD_MOVE(*(&arg5)),arg6);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_lollipop__SWIG_1(void * jarg1, void * jarg2, void * jarg3, double jarg4, void * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  double arg4 ;
+  datamunge::graphics::RGBA arg5 ;
+  datamunge::graphics::RGBA *argp5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (double)jarg4;
+  argp5 = (datamunge::graphics::RGBA *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg5 = *argp5; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->lollipop((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,arg4,SWIG_STD_MOVE(*(&arg5)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_lollipop__SWIG_2(void * jarg1, void * jarg2, void * jarg3, double jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  double arg4 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (double)jarg4;
+  result = (datamunge::graphics::RPlot *) &(arg1)->lollipop((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,arg4);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_lollipop__SWIG_3(void * jarg1, void * jarg2, void * jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->lollipop((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_area__SWIG_0(void * jarg1, void * jarg2, void * jarg3, double jarg4, void * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  double arg4 ;
+  datamunge::graphics::RGBA arg5 ;
+  datamunge::graphics::RGBA *argp5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (double)jarg4;
+  argp5 = (datamunge::graphics::RGBA *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg5 = *argp5; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->area((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,arg4,SWIG_STD_MOVE(*(&arg5)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_area__SWIG_1(void * jarg1, void * jarg2, void * jarg3, double jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  double arg4 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (double)jarg4;
+  result = (datamunge::graphics::RPlot *) &(arg1)->area((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,arg4);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_area__SWIG_2(void * jarg1, void * jarg2, void * jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->area((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_ribbon__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  datamunge::graphics::RGBA arg5 ;
+  datamunge::graphics::RGBA *argp5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  argp5 = (datamunge::graphics::RGBA *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg5 = *argp5; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->ribbon((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,SWIG_STD_MOVE(*(&arg5)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_ribbon__SWIG_1(void * jarg1, void * jarg2, void * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->ribbon((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_error_bars__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4, double jarg5, void * jarg6, double jarg7) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  double arg5 ;
+  datamunge::graphics::RGBA arg6 ;
+  double arg7 ;
+  datamunge::graphics::RGBA *argp6 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (double)jarg5;
+  argp6 = (datamunge::graphics::RGBA *)jarg6;
+  if (!argp6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg6 = *argp6; 
+  arg7 = (double)jarg7;
+  result = (datamunge::graphics::RPlot *) &(arg1)->error_bars((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,arg5,SWIG_STD_MOVE(*(&arg6)),arg7);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_error_bars__SWIG_1(void * jarg1, void * jarg2, void * jarg3, void * jarg4, double jarg5, void * jarg6) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  double arg5 ;
+  datamunge::graphics::RGBA arg6 ;
+  datamunge::graphics::RGBA *argp6 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (double)jarg5;
+  argp6 = (datamunge::graphics::RGBA *)jarg6;
+  if (!argp6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg6 = *argp6; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->error_bars((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,arg5,SWIG_STD_MOVE(*(&arg6)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_error_bars__SWIG_2(void * jarg1, void * jarg2, void * jarg3, void * jarg4, double jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  double arg5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (double)jarg5;
+  result = (datamunge::graphics::RPlot *) &(arg1)->error_bars((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,arg5);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_error_bars__SWIG_3(void * jarg1, void * jarg2, void * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->error_bars((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_rectangles__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5, char * jarg6, void * jarg7) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::vector< double > *arg5 = 0 ;
+  std::string arg6 ;
+  datamunge::graphics::RGBA arg7 ;
+  datamunge::graphics::RGBA *argp7 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< double > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  if (!jarg6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg6)->assign(jarg6); 
+  argp7 = (datamunge::graphics::RGBA *)jarg7;
+  if (!argp7) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg7 = *argp7; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->rectangles((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,(std::vector< double > const &)*arg5,SWIG_STD_MOVE(*(&arg6)),SWIG_STD_MOVE(*(&arg7)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_rectangles__SWIG_1(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5, char * jarg6) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::vector< double > *arg5 = 0 ;
+  std::string arg6 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< double > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  if (!jarg6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg6)->assign(jarg6); 
+  result = (datamunge::graphics::RPlot *) &(arg1)->rectangles((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,(std::vector< double > const &)*arg5,SWIG_STD_MOVE(*(&arg6)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_rectangles__SWIG_2(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::vector< double > *arg5 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< double > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->rectangles((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,(std::vector< double > const &)*arg5);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_horizontal_bars__SWIG_0(void * jarg1, void * jarg2, void * jarg3, char * jarg4, void * jarg5, double jarg6) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::string arg4 ;
+  datamunge::graphics::RGBA arg5 ;
+  double arg6 ;
+  datamunge::graphics::RGBA *argp5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  if (!jarg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg4)->assign(jarg4); 
+  argp5 = (datamunge::graphics::RGBA *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg5 = *argp5; 
+  arg6 = (double)jarg6;
+  result = (datamunge::graphics::RPlot *) &(arg1)->horizontal_bars((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,SWIG_STD_MOVE(*(&arg4)),SWIG_STD_MOVE(*(&arg5)),arg6);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_horizontal_bars__SWIG_1(void * jarg1, void * jarg2, void * jarg3, char * jarg4, void * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::string arg4 ;
+  datamunge::graphics::RGBA arg5 ;
+  datamunge::graphics::RGBA *argp5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  if (!jarg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg4)->assign(jarg4); 
+  argp5 = (datamunge::graphics::RGBA *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg5 = *argp5; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->horizontal_bars((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,SWIG_STD_MOVE(*(&arg4)),SWIG_STD_MOVE(*(&arg5)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_horizontal_bars__SWIG_2(void * jarg1, void * jarg2, void * jarg3, char * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::string arg4 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  if (!jarg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg4)->assign(jarg4); 
+  result = (datamunge::graphics::RPlot *) &(arg1)->horizontal_bars((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,SWIG_STD_MOVE(*(&arg4)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_horizontal_bars__SWIG_3(void * jarg1, void * jarg2, void * jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->horizontal_bars((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_grouped_bars__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5, double jarg6) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< std::vector< double > > *arg3 = 0 ;
+  std::vector< std::string > *arg4 = 0 ;
+  std::vector< datamunge::graphics::RGBA > *arg5 = 0 ;
+  double arg6 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::vector< double > > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< std::string > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::string > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< datamunge::graphics::RGBA > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< datamunge::graphics::RGBA > const & is null");
+    return 0;
+  } 
+  arg6 = (double)jarg6;
+  result = (datamunge::graphics::RPlot *) &(arg1)->grouped_bars((std::vector< double > const &)*arg2,(std::vector< std::vector< double > > const &)*arg3,(std::vector< std::string > const &)*arg4,(std::vector< datamunge::graphics::RGBA > const &)*arg5,arg6);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_grouped_bars__SWIG_1(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< std::vector< double > > *arg3 = 0 ;
+  std::vector< std::string > *arg4 = 0 ;
+  std::vector< datamunge::graphics::RGBA > *arg5 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::vector< double > > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< std::string > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::string > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< datamunge::graphics::RGBA > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< datamunge::graphics::RGBA > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->grouped_bars((std::vector< double > const &)*arg2,(std::vector< std::vector< double > > const &)*arg3,(std::vector< std::string > const &)*arg4,(std::vector< datamunge::graphics::RGBA > const &)*arg5);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_grouped_bars__SWIG_2(void * jarg1, void * jarg2, void * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< std::vector< double > > *arg3 = 0 ;
+  std::vector< std::string > *arg4 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::vector< double > > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< std::string > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::string > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->grouped_bars((std::vector< double > const &)*arg2,(std::vector< std::vector< double > > const &)*arg3,(std::vector< std::string > const &)*arg4);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_grouped_bars__SWIG_3(void * jarg1, void * jarg2, void * jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< std::vector< double > > *arg3 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::vector< double > > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->grouped_bars((std::vector< double > const &)*arg2,(std::vector< std::vector< double > > const &)*arg3);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_stacked_bars__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5, double jarg6) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< std::vector< double > > *arg3 = 0 ;
+  std::vector< std::string > *arg4 = 0 ;
+  std::vector< datamunge::graphics::RGBA > *arg5 = 0 ;
+  double arg6 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::vector< double > > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< std::string > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::string > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< datamunge::graphics::RGBA > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< datamunge::graphics::RGBA > const & is null");
+    return 0;
+  } 
+  arg6 = (double)jarg6;
+  result = (datamunge::graphics::RPlot *) &(arg1)->stacked_bars((std::vector< double > const &)*arg2,(std::vector< std::vector< double > > const &)*arg3,(std::vector< std::string > const &)*arg4,(std::vector< datamunge::graphics::RGBA > const &)*arg5,arg6);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_stacked_bars__SWIG_1(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< std::vector< double > > *arg3 = 0 ;
+  std::vector< std::string > *arg4 = 0 ;
+  std::vector< datamunge::graphics::RGBA > *arg5 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::vector< double > > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< std::string > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::string > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< datamunge::graphics::RGBA > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< datamunge::graphics::RGBA > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->stacked_bars((std::vector< double > const &)*arg2,(std::vector< std::vector< double > > const &)*arg3,(std::vector< std::string > const &)*arg4,(std::vector< datamunge::graphics::RGBA > const &)*arg5);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_stacked_bars__SWIG_2(void * jarg1, void * jarg2, void * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< std::vector< double > > *arg3 = 0 ;
+  std::vector< std::string > *arg4 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::vector< double > > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< std::string > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::string > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->stacked_bars((std::vector< double > const &)*arg2,(std::vector< std::vector< double > > const &)*arg3,(std::vector< std::string > const &)*arg4);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_stacked_bars__SWIG_3(void * jarg1, void * jarg2, void * jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< std::vector< double > > *arg3 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::vector< double > > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->stacked_bars((std::vector< double > const &)*arg2,(std::vector< std::vector< double > > const &)*arg3);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_waterfall__SWIG_0(void * jarg1, void * jarg2, void * jarg3, double jarg4, void * jarg5, void * jarg6) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  double arg4 ;
+  datamunge::graphics::RGBA arg5 ;
+  datamunge::graphics::RGBA arg6 ;
+  datamunge::graphics::RGBA *argp5 ;
+  datamunge::graphics::RGBA *argp6 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (double)jarg4;
+  argp5 = (datamunge::graphics::RGBA *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg5 = *argp5; 
+  argp6 = (datamunge::graphics::RGBA *)jarg6;
+  if (!argp6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg6 = *argp6; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->waterfall((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,arg4,SWIG_STD_MOVE(*(&arg5)),SWIG_STD_MOVE(*(&arg6)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_waterfall__SWIG_1(void * jarg1, void * jarg2, void * jarg3, double jarg4, void * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  double arg4 ;
+  datamunge::graphics::RGBA arg5 ;
+  datamunge::graphics::RGBA *argp5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (double)jarg4;
+  argp5 = (datamunge::graphics::RGBA *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg5 = *argp5; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->waterfall((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,arg4,SWIG_STD_MOVE(*(&arg5)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_waterfall__SWIG_2(void * jarg1, void * jarg2, void * jarg3, double jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  double arg4 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (double)jarg4;
+  result = (datamunge::graphics::RPlot *) &(arg1)->waterfall((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,arg4);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_waterfall__SWIG_3(void * jarg1, void * jarg2, void * jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->waterfall((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_ecdf__SWIG_0(void * jarg1, void * jarg2, char * jarg3, void * jarg4, double jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > arg2 ;
+  std::string arg3 ;
+  datamunge::graphics::RGBA arg4 ;
+  double arg5 ;
+  std::vector< double > *argp2 ;
+  datamunge::graphics::RGBA *argp4 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  argp2 = (std::vector< double > *)jarg2;
+  if (!argp2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null std::vector< double >");
+    return 0;
+  }
+  arg2 = *argp2; 
+  if (!jarg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg3)->assign(jarg3); 
+  argp4 = (datamunge::graphics::RGBA *)jarg4;
+  if (!argp4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg4 = *argp4; 
+  arg5 = (double)jarg5;
+  result = (datamunge::graphics::RPlot *) &(arg1)->ecdf(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)),SWIG_STD_MOVE(*(&arg4)),arg5);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_ecdf__SWIG_1(void * jarg1, void * jarg2, char * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > arg2 ;
+  std::string arg3 ;
+  datamunge::graphics::RGBA arg4 ;
+  std::vector< double > *argp2 ;
+  datamunge::graphics::RGBA *argp4 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  argp2 = (std::vector< double > *)jarg2;
+  if (!argp2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null std::vector< double >");
+    return 0;
+  }
+  arg2 = *argp2; 
+  if (!jarg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg3)->assign(jarg3); 
+  argp4 = (datamunge::graphics::RGBA *)jarg4;
+  if (!argp4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg4 = *argp4; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->ecdf(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)),SWIG_STD_MOVE(*(&arg4)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_ecdf__SWIG_2(void * jarg1, void * jarg2, char * jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > arg2 ;
+  std::string arg3 ;
+  std::vector< double > *argp2 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  argp2 = (std::vector< double > *)jarg2;
+  if (!argp2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null std::vector< double >");
+    return 0;
+  }
+  arg2 = *argp2; 
+  if (!jarg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg3)->assign(jarg3); 
+  result = (datamunge::graphics::RPlot *) &(arg1)->ecdf(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_ecdf__SWIG_3(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > arg2 ;
+  std::vector< double > *argp2 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  argp2 = (std::vector< double > *)jarg2;
+  if (!argp2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null std::vector< double >");
+    return 0;
+  }
+  arg2 = *argp2; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->ecdf(SWIG_STD_MOVE(*(&arg2)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_rug__SWIG_0(void * jarg1, void * jarg2, double jarg3, double jarg4, void * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  double arg3 ;
+  double arg4 ;
+  datamunge::graphics::RGBA arg5 ;
+  datamunge::graphics::RGBA *argp5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (double)jarg3;
+  arg4 = (double)jarg4;
+  argp5 = (datamunge::graphics::RGBA *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg5 = *argp5; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->rug((std::vector< double > const &)*arg2,arg3,arg4,SWIG_STD_MOVE(*(&arg5)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_rug__SWIG_1(void * jarg1, void * jarg2, double jarg3, double jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  double arg3 ;
+  double arg4 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (double)jarg3;
+  arg4 = (double)jarg4;
+  result = (datamunge::graphics::RPlot *) &(arg1)->rug((std::vector< double > const &)*arg2,arg3,arg4);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_rug__SWIG_2(void * jarg1, void * jarg2, double jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  double arg3 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (double)jarg3;
+  result = (datamunge::graphics::RPlot *) &(arg1)->rug((std::vector< double > const &)*arg2,arg3);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_rug__SWIG_3(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->rug((std::vector< double > const &)*arg2);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_density__SWIG_0(void * jarg1, void * jarg2, char * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::string arg3 ;
+  datamunge::graphics::RGBA arg4 ;
+  datamunge::graphics::RGBA *argp4 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  if (!jarg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg3)->assign(jarg3); 
+  argp4 = (datamunge::graphics::RGBA *)jarg4;
+  if (!argp4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg4 = *argp4; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->density((std::vector< double > const &)*arg2,SWIG_STD_MOVE(*(&arg3)),SWIG_STD_MOVE(*(&arg4)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_density__SWIG_1(void * jarg1, void * jarg2, char * jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::string arg3 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  if (!jarg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg3)->assign(jarg3); 
+  result = (datamunge::graphics::RPlot *) &(arg1)->density((std::vector< double > const &)*arg2,SWIG_STD_MOVE(*(&arg3)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_density__SWIG_2(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->density((std::vector< double > const &)*arg2);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_violin__SWIG_0(void * jarg1, double jarg2, void * jarg3, double jarg4, void * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  double arg2 ;
+  std::vector< double > *arg3 = 0 ;
+  double arg4 ;
+  datamunge::graphics::RGBA arg5 ;
+  datamunge::graphics::RGBA *argp5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (double)jarg2;
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (double)jarg4;
+  argp5 = (datamunge::graphics::RGBA *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg5 = *argp5; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->violin(arg2,(std::vector< double > const &)*arg3,arg4,SWIG_STD_MOVE(*(&arg5)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_violin__SWIG_1(void * jarg1, double jarg2, void * jarg3, double jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  double arg2 ;
+  std::vector< double > *arg3 = 0 ;
+  double arg4 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (double)jarg2;
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (double)jarg4;
+  result = (datamunge::graphics::RPlot *) &(arg1)->violin(arg2,(std::vector< double > const &)*arg3,arg4);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_violin__SWIG_2(void * jarg1, double jarg2, void * jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  double arg2 ;
+  std::vector< double > *arg3 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (double)jarg2;
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->violin(arg2,(std::vector< double > const &)*arg3);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_bubbles__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4, char * jarg5, void * jarg6) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::string arg5 ;
+  datamunge::graphics::RGBA arg6 ;
+  datamunge::graphics::RGBA *argp6 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  if (!jarg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg5)->assign(jarg5); 
+  argp6 = (datamunge::graphics::RGBA *)jarg6;
+  if (!argp6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg6 = *argp6; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->bubbles((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,SWIG_STD_MOVE(*(&arg5)),SWIG_STD_MOVE(*(&arg6)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_bubbles__SWIG_1(void * jarg1, void * jarg2, void * jarg3, void * jarg4, char * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::string arg5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  if (!jarg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg5)->assign(jarg5); 
+  result = (datamunge::graphics::RPlot *) &(arg1)->bubbles((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,SWIG_STD_MOVE(*(&arg5)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_bubbles__SWIG_2(void * jarg1, void * jarg2, void * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->bubbles((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_arrows__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5, double jarg6, void * jarg7, double jarg8) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::vector< double > *arg5 = 0 ;
+  double arg6 ;
+  datamunge::graphics::RGBA arg7 ;
+  double arg8 ;
+  datamunge::graphics::RGBA *argp7 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< double > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg6 = (double)jarg6;
+  argp7 = (datamunge::graphics::RGBA *)jarg7;
+  if (!argp7) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg7 = *argp7; 
+  arg8 = (double)jarg8;
+  result = (datamunge::graphics::RPlot *) &(arg1)->arrows((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,(std::vector< double > const &)*arg5,arg6,SWIG_STD_MOVE(*(&arg7)),arg8);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_arrows__SWIG_1(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5, double jarg6, void * jarg7) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::vector< double > *arg5 = 0 ;
+  double arg6 ;
+  datamunge::graphics::RGBA arg7 ;
+  datamunge::graphics::RGBA *argp7 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< double > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg6 = (double)jarg6;
+  argp7 = (datamunge::graphics::RGBA *)jarg7;
+  if (!argp7) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg7 = *argp7; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->arrows((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,(std::vector< double > const &)*arg5,arg6,SWIG_STD_MOVE(*(&arg7)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_arrows__SWIG_2(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5, double jarg6) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::vector< double > *arg5 = 0 ;
+  double arg6 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< double > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg6 = (double)jarg6;
+  result = (datamunge::graphics::RPlot *) &(arg1)->arrows((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,(std::vector< double > const &)*arg5,arg6);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_arrows__SWIG_3(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::vector< double > *arg5 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< double > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->arrows((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,(std::vector< double > const &)*arg5);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_contour__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4, double jarg5, void * jarg6, double jarg7) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< std::vector< double > > *arg4 = 0 ;
+  double arg5 ;
+  datamunge::graphics::RGBA arg6 ;
+  double arg7 ;
+  datamunge::graphics::RGBA *argp6 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< std::vector< double > > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  arg5 = (double)jarg5;
+  argp6 = (datamunge::graphics::RGBA *)jarg6;
+  if (!argp6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg6 = *argp6; 
+  arg7 = (double)jarg7;
+  result = (datamunge::graphics::RPlot *) &(arg1)->contour((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< std::vector< double > > const &)*arg4,arg5,SWIG_STD_MOVE(*(&arg6)),arg7);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_contour__SWIG_1(void * jarg1, void * jarg2, void * jarg3, void * jarg4, double jarg5, void * jarg6) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< std::vector< double > > *arg4 = 0 ;
+  double arg5 ;
+  datamunge::graphics::RGBA arg6 ;
+  datamunge::graphics::RGBA *argp6 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< std::vector< double > > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  arg5 = (double)jarg5;
+  argp6 = (datamunge::graphics::RGBA *)jarg6;
+  if (!argp6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg6 = *argp6; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->contour((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< std::vector< double > > const &)*arg4,arg5,SWIG_STD_MOVE(*(&arg6)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_contour__SWIG_2(void * jarg1, void * jarg2, void * jarg3, void * jarg4, double jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< std::vector< double > > *arg4 = 0 ;
+  double arg5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< std::vector< double > > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  arg5 = (double)jarg5;
+  result = (datamunge::graphics::RPlot *) &(arg1)->contour((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< std::vector< double > > const &)*arg4,arg5);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_candlesticks__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5, void * jarg6, double jarg7, void * jarg8, void * jarg9) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::vector< double > *arg5 = 0 ;
+  std::vector< double > *arg6 = 0 ;
+  double arg7 ;
+  datamunge::graphics::RGBA arg8 ;
+  datamunge::graphics::RGBA arg9 ;
+  datamunge::graphics::RGBA *argp8 ;
+  datamunge::graphics::RGBA *argp9 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< double > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg6 = (std::vector< double > *)jarg6;
+  if (!arg6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg7 = (double)jarg7;
+  argp8 = (datamunge::graphics::RGBA *)jarg8;
+  if (!argp8) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg8 = *argp8; 
+  argp9 = (datamunge::graphics::RGBA *)jarg9;
+  if (!argp9) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg9 = *argp9; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->candlesticks((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,(std::vector< double > const &)*arg5,(std::vector< double > const &)*arg6,arg7,SWIG_STD_MOVE(*(&arg8)),SWIG_STD_MOVE(*(&arg9)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_candlesticks__SWIG_1(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5, void * jarg6, double jarg7, void * jarg8) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::vector< double > *arg5 = 0 ;
+  std::vector< double > *arg6 = 0 ;
+  double arg7 ;
+  datamunge::graphics::RGBA arg8 ;
+  datamunge::graphics::RGBA *argp8 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< double > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg6 = (std::vector< double > *)jarg6;
+  if (!arg6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg7 = (double)jarg7;
+  argp8 = (datamunge::graphics::RGBA *)jarg8;
+  if (!argp8) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg8 = *argp8; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->candlesticks((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,(std::vector< double > const &)*arg5,(std::vector< double > const &)*arg6,arg7,SWIG_STD_MOVE(*(&arg8)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_candlesticks__SWIG_2(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5, void * jarg6, double jarg7) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::vector< double > *arg5 = 0 ;
+  std::vector< double > *arg6 = 0 ;
+  double arg7 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< double > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg6 = (std::vector< double > *)jarg6;
+  if (!arg6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg7 = (double)jarg7;
+  result = (datamunge::graphics::RPlot *) &(arg1)->candlesticks((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,(std::vector< double > const &)*arg5,(std::vector< double > const &)*arg6,arg7);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_candlesticks__SWIG_3(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5, void * jarg6) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::vector< double > *arg5 = 0 ;
+  std::vector< double > *arg6 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< double > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg6 = (std::vector< double > *)jarg6;
+  if (!arg6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->candlesticks((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,(std::vector< double > const &)*arg5,(std::vector< double > const &)*arg6);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_ohlc__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5, void * jarg6, double jarg7, void * jarg8, void * jarg9) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::vector< double > *arg5 = 0 ;
+  std::vector< double > *arg6 = 0 ;
+  double arg7 ;
+  datamunge::graphics::RGBA arg8 ;
+  datamunge::graphics::RGBA arg9 ;
+  datamunge::graphics::RGBA *argp8 ;
+  datamunge::graphics::RGBA *argp9 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< double > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg6 = (std::vector< double > *)jarg6;
+  if (!arg6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg7 = (double)jarg7;
+  argp8 = (datamunge::graphics::RGBA *)jarg8;
+  if (!argp8) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg8 = *argp8; 
+  argp9 = (datamunge::graphics::RGBA *)jarg9;
+  if (!argp9) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg9 = *argp9; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->ohlc((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,(std::vector< double > const &)*arg5,(std::vector< double > const &)*arg6,arg7,SWIG_STD_MOVE(*(&arg8)),SWIG_STD_MOVE(*(&arg9)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_ohlc__SWIG_1(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5, void * jarg6, double jarg7, void * jarg8) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::vector< double > *arg5 = 0 ;
+  std::vector< double > *arg6 = 0 ;
+  double arg7 ;
+  datamunge::graphics::RGBA arg8 ;
+  datamunge::graphics::RGBA *argp8 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< double > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg6 = (std::vector< double > *)jarg6;
+  if (!arg6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg7 = (double)jarg7;
+  argp8 = (datamunge::graphics::RGBA *)jarg8;
+  if (!argp8) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg8 = *argp8; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->ohlc((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,(std::vector< double > const &)*arg5,(std::vector< double > const &)*arg6,arg7,SWIG_STD_MOVE(*(&arg8)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_ohlc__SWIG_2(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5, void * jarg6, double jarg7) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::vector< double > *arg5 = 0 ;
+  std::vector< double > *arg6 = 0 ;
+  double arg7 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< double > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg6 = (std::vector< double > *)jarg6;
+  if (!arg6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg7 = (double)jarg7;
+  result = (datamunge::graphics::RPlot *) &(arg1)->ohlc((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,(std::vector< double > const &)*arg5,(std::vector< double > const &)*arg6,arg7);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_ohlc__SWIG_3(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5, void * jarg6) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::vector< double > *arg5 = 0 ;
+  std::vector< double > *arg6 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< double > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg6 = (std::vector< double > *)jarg6;
+  if (!arg6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->ohlc((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,(std::vector< double > const &)*arg5,(std::vector< double > const &)*arg6);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_dumbbell__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5, void * jarg6) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  datamunge::graphics::RGBA arg5 ;
+  datamunge::graphics::RGBA arg6 ;
+  datamunge::graphics::RGBA *argp5 ;
+  datamunge::graphics::RGBA *argp6 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  argp5 = (datamunge::graphics::RGBA *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg5 = *argp5; 
+  argp6 = (datamunge::graphics::RGBA *)jarg6;
+  if (!argp6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg6 = *argp6; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->dumbbell((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,SWIG_STD_MOVE(*(&arg5)),SWIG_STD_MOVE(*(&arg6)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_dumbbell__SWIG_1(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  datamunge::graphics::RGBA arg5 ;
+  datamunge::graphics::RGBA *argp5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  argp5 = (datamunge::graphics::RGBA *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg5 = *argp5; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->dumbbell((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,SWIG_STD_MOVE(*(&arg5)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_dumbbell__SWIG_2(void * jarg1, void * jarg2, void * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->dumbbell((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_dot_stack__SWIG_0(void * jarg1, void * jarg2, void * jarg3, double jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > arg2 ;
+  datamunge::graphics::RGBA arg3 ;
+  double arg4 ;
+  std::vector< double > *argp2 ;
+  datamunge::graphics::RGBA *argp3 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  argp2 = (std::vector< double > *)jarg2;
+  if (!argp2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null std::vector< double >");
+    return 0;
+  }
+  arg2 = *argp2; 
+  argp3 = (datamunge::graphics::RGBA *)jarg3;
+  if (!argp3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg3 = *argp3; 
+  arg4 = (double)jarg4;
+  result = (datamunge::graphics::RPlot *) &(arg1)->dot_stack(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)),arg4);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_dot_stack__SWIG_1(void * jarg1, void * jarg2, void * jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > arg2 ;
+  datamunge::graphics::RGBA arg3 ;
+  std::vector< double > *argp2 ;
+  datamunge::graphics::RGBA *argp3 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  argp2 = (std::vector< double > *)jarg2;
+  if (!argp2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null std::vector< double >");
+    return 0;
+  }
+  arg2 = *argp2; 
+  argp3 = (datamunge::graphics::RGBA *)jarg3;
+  if (!argp3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg3 = *argp3; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->dot_stack(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_dot_stack__SWIG_2(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > arg2 ;
+  std::vector< double > *argp2 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  argp2 = (std::vector< double > *)jarg2;
+  if (!argp2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null std::vector< double >");
+    return 0;
+  }
+  arg2 = *argp2; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->dot_stack(SWIG_STD_MOVE(*(&arg2)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_population_pyramid__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4, char * jarg5, char * jarg6, double jarg7) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::string arg5 ;
+  std::string arg6 ;
+  double arg7 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  if (!jarg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg5)->assign(jarg5); 
+  if (!jarg6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg6)->assign(jarg6); 
+  arg7 = (double)jarg7;
+  result = (datamunge::graphics::RPlot *) &(arg1)->population_pyramid((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,SWIG_STD_MOVE(*(&arg5)),SWIG_STD_MOVE(*(&arg6)),arg7);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_population_pyramid__SWIG_1(void * jarg1, void * jarg2, void * jarg3, void * jarg4, char * jarg5, char * jarg6) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::string arg5 ;
+  std::string arg6 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  if (!jarg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg5)->assign(jarg5); 
+  if (!jarg6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg6)->assign(jarg6); 
+  result = (datamunge::graphics::RPlot *) &(arg1)->population_pyramid((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,SWIG_STD_MOVE(*(&arg5)),SWIG_STD_MOVE(*(&arg6)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_population_pyramid__SWIG_2(void * jarg1, void * jarg2, void * jarg3, void * jarg4, char * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::string arg5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  if (!jarg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  (&arg5)->assign(jarg5); 
+  result = (datamunge::graphics::RPlot *) &(arg1)->population_pyramid((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,SWIG_STD_MOVE(*(&arg5)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_population_pyramid__SWIG_3(void * jarg1, void * jarg2, void * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->population_pyramid((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_frequency_polygon__SWIG_0(void * jarg1, void * jarg2, size_t jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::size_t arg3 ;
+  datamunge::graphics::RGBA arg4 ;
+  datamunge::graphics::RGBA *argp4 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::size_t)jarg3;
+  argp4 = (datamunge::graphics::RGBA *)jarg4;
+  if (!argp4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg4 = *argp4; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->frequency_polygon((std::vector< double > const &)*arg2,SWIG_STD_MOVE(*(&arg3)),SWIG_STD_MOVE(*(&arg4)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_frequency_polygon__SWIG_1(void * jarg1, void * jarg2, size_t jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::size_t arg3 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::size_t)jarg3;
+  result = (datamunge::graphics::RPlot *) &(arg1)->frequency_polygon((std::vector< double > const &)*arg2,SWIG_STD_MOVE(*(&arg3)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_frequency_polygon__SWIG_2(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->frequency_polygon((std::vector< double > const &)*arg2);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_qqplot__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > arg2 ;
+  std::vector< double > arg3 ;
+  datamunge::graphics::RGBA arg4 ;
+  std::vector< double > *argp2 ;
+  std::vector< double > *argp3 ;
+  datamunge::graphics::RGBA *argp4 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  argp2 = (std::vector< double > *)jarg2;
+  if (!argp2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null std::vector< double >");
+    return 0;
+  }
+  arg2 = *argp2; 
+  argp3 = (std::vector< double > *)jarg3;
+  if (!argp3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null std::vector< double >");
+    return 0;
+  }
+  arg3 = *argp3; 
+  argp4 = (datamunge::graphics::RGBA *)jarg4;
+  if (!argp4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg4 = *argp4; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->qqplot(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)),SWIG_STD_MOVE(*(&arg4)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_qqplot__SWIG_1(void * jarg1, void * jarg2, void * jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > arg2 ;
+  std::vector< double > arg3 ;
+  std::vector< double > *argp2 ;
+  std::vector< double > *argp3 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  argp2 = (std::vector< double > *)jarg2;
+  if (!argp2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null std::vector< double >");
+    return 0;
+  }
+  arg2 = *argp2; 
+  argp3 = (std::vector< double > *)jarg3;
+  if (!argp3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null std::vector< double >");
+    return 0;
+  }
+  arg3 = *argp3; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->qqplot(SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_bland_altman__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  datamunge::graphics::RGBA arg4 ;
+  datamunge::graphics::RGBA *argp4 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  argp4 = (datamunge::graphics::RGBA *)jarg4;
+  if (!argp4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg4 = *argp4; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->bland_altman((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,SWIG_STD_MOVE(*(&arg4)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_bland_altman__SWIG_1(void * jarg1, void * jarg2, void * jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->bland_altman((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_autocorrelation__SWIG_0(void * jarg1, void * jarg2, size_t jarg3, unsigned int jarg4, void * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::size_t arg3 ;
+  bool arg4 ;
+  datamunge::graphics::RGBA arg5 ;
+  datamunge::graphics::RGBA *argp5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::size_t)jarg3;
+  arg4 = jarg4 ? true : false;
+  argp5 = (datamunge::graphics::RGBA *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg5 = *argp5; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->autocorrelation((std::vector< double > const &)*arg2,SWIG_STD_MOVE(*(&arg3)),arg4,SWIG_STD_MOVE(*(&arg5)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_autocorrelation__SWIG_1(void * jarg1, void * jarg2, size_t jarg3, unsigned int jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::size_t arg3 ;
+  bool arg4 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::size_t)jarg3;
+  arg4 = jarg4 ? true : false;
+  result = (datamunge::graphics::RPlot *) &(arg1)->autocorrelation((std::vector< double > const &)*arg2,SWIG_STD_MOVE(*(&arg3)),arg4);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_autocorrelation__SWIG_2(void * jarg1, void * jarg2, size_t jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::size_t arg3 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::size_t)jarg3;
+  result = (datamunge::graphics::RPlot *) &(arg1)->autocorrelation((std::vector< double > const &)*arg2,SWIG_STD_MOVE(*(&arg3)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_forest__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5, void * jarg6) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::vector< double > *arg5 = 0 ;
+  datamunge::graphics::RGBA arg6 ;
+  datamunge::graphics::RGBA *argp6 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< double > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  argp6 = (datamunge::graphics::RGBA *)jarg6;
+  if (!argp6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg6 = *argp6; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->forest((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,(std::vector< double > const &)*arg5,SWIG_STD_MOVE(*(&arg6)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_forest__SWIG_1(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  std::vector< double > *arg5 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (std::vector< double > *)jarg5;
+  if (!arg5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->forest((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,(std::vector< double > const &)*arg5);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_pareto__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< std::string > *arg3 = 0 ;
+  datamunge::graphics::RGBA arg4 ;
+  datamunge::graphics::RGBA *argp4 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::string > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::string > const & is null");
+    return 0;
+  } 
+  argp4 = (datamunge::graphics::RGBA *)jarg4;
+  if (!argp4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg4 = *argp4; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->pareto((std::vector< double > const &)*arg2,(std::vector< std::string > const &)*arg3,SWIG_STD_MOVE(*(&arg4)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_pareto__SWIG_1(void * jarg1, void * jarg2, void * jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< std::string > *arg3 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::string > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::string > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->pareto((std::vector< double > const &)*arg2,(std::vector< std::string > const &)*arg3);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_pareto__SWIG_2(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->pareto((std::vector< double > const &)*arg2);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_stacked_area__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< std::vector< double > > *arg3 = 0 ;
+  std::vector< datamunge::graphics::RGBA > *arg4 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::vector< double > > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< datamunge::graphics::RGBA > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< datamunge::graphics::RGBA > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->stacked_area((std::vector< double > const &)*arg2,(std::vector< std::vector< double > > const &)*arg3,(std::vector< datamunge::graphics::RGBA > const &)*arg4);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_stacked_area__SWIG_1(void * jarg1, void * jarg2, void * jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< std::vector< double > > *arg3 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::vector< double > > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->stacked_area((std::vector< double > const &)*arg2,(std::vector< std::vector< double > > const &)*arg3);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_parallel_coordinates__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< std::vector< double > > *arg2 = 0 ;
+  std::vector< std::string > *arg3 = 0 ;
+  datamunge::graphics::RGBA arg4 ;
+  datamunge::graphics::RGBA *argp4 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< std::vector< double > > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::string > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::string > const & is null");
+    return 0;
+  } 
+  argp4 = (datamunge::graphics::RGBA *)jarg4;
+  if (!argp4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg4 = *argp4; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->parallel_coordinates((std::vector< std::vector< double > > const &)*arg2,(std::vector< std::string > const &)*arg3,SWIG_STD_MOVE(*(&arg4)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_parallel_coordinates__SWIG_1(void * jarg1, void * jarg2, void * jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< std::vector< double > > *arg2 = 0 ;
+  std::vector< std::string > *arg3 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< std::vector< double > > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::string > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::string > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->parallel_coordinates((std::vector< std::vector< double > > const &)*arg2,(std::vector< std::string > const &)*arg3);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_parallel_coordinates__SWIG_2(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< std::vector< double > > *arg2 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< std::vector< double > > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->parallel_coordinates((std::vector< std::vector< double > > const &)*arg2);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_ternary__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< std::vector< double > > *arg2 = 0 ;
+  std::vector< std::string > *arg3 = 0 ;
+  datamunge::graphics::RGBA arg4 ;
+  datamunge::graphics::RGBA *argp4 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< std::vector< double > > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::string > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::string > const & is null");
+    return 0;
+  } 
+  argp4 = (datamunge::graphics::RGBA *)jarg4;
+  if (!argp4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg4 = *argp4; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->ternary((std::vector< std::vector< double > > const &)*arg2,(std::vector< std::string > const &)*arg3,SWIG_STD_MOVE(*(&arg4)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_ternary__SWIG_1(void * jarg1, void * jarg2, void * jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< std::vector< double > > *arg2 = 0 ;
+  std::vector< std::string > *arg3 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< std::vector< double > > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::string > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::string > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->ternary((std::vector< std::vector< double > > const &)*arg2,(std::vector< std::string > const &)*arg3);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_ternary__SWIG_2(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< std::vector< double > > *arg2 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< std::vector< double > > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->ternary((std::vector< std::vector< double > > const &)*arg2);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_wireframe__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< std::vector< double > > *arg4 = 0 ;
+  datamunge::graphics::RGBA arg5 ;
+  datamunge::graphics::RGBA *argp5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< std::vector< double > > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  argp5 = (datamunge::graphics::RGBA *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg5 = *argp5; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->wireframe((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< std::vector< double > > const &)*arg4,SWIG_STD_MOVE(*(&arg5)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_wireframe__SWIG_1(void * jarg1, void * jarg2, void * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< std::vector< double > > *arg4 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< std::vector< double > > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->wireframe((std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< std::vector< double > > const &)*arg4);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_treemap__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< std::string > *arg3 = 0 ;
+  std::vector< datamunge::graphics::RGBA > *arg4 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::string > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::string > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< datamunge::graphics::RGBA > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< datamunge::graphics::RGBA > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->treemap((std::vector< double > const &)*arg2,(std::vector< std::string > const &)*arg3,(std::vector< datamunge::graphics::RGBA > const &)*arg4);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_treemap__SWIG_1(void * jarg1, void * jarg2, void * jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< std::string > *arg3 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::string > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::string > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->treemap((std::vector< double > const &)*arg2,(std::vector< std::string > const &)*arg3);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_treemap__SWIG_2(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->treemap((std::vector< double > const &)*arg2);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_arc_diagram__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< std::size_t > *arg3 = 0 ;
+  std::vector< std::size_t > *arg4 = 0 ;
+  datamunge::graphics::RGBA arg5 ;
+  datamunge::graphics::RGBA *argp5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::size_t > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::size_t > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< std::size_t > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::size_t > const & is null");
+    return 0;
+  } 
+  argp5 = (datamunge::graphics::RGBA *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg5 = *argp5; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->arc_diagram((std::vector< double > const &)*arg2,(std::vector< std::size_t > const &)*arg3,(std::vector< std::size_t > const &)*arg4,SWIG_STD_MOVE(*(&arg5)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_arc_diagram__SWIG_1(void * jarg1, void * jarg2, void * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< std::size_t > *arg3 = 0 ;
+  std::vector< std::size_t > *arg4 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::size_t > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::size_t > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< std::size_t > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::size_t > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->arc_diagram((std::vector< double > const &)*arg2,(std::vector< std::size_t > const &)*arg3,(std::vector< std::size_t > const &)*arg4);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_choropleth__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4, void * jarg5) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< std::vector< double > > *arg2 = 0 ;
+  std::vector< std::vector< double > > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  SwigValueWrapper< std::vector< datamunge::graphics::RGB > > arg5 ;
+  std::vector< datamunge::graphics::RGBA > *argp5 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< std::vector< double > > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::vector< double > > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  argp5 = (std::vector< datamunge::graphics::RGBA > *)jarg5;
+  if (!argp5) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null std::vector< datamunge::graphics::RGBA >");
+    return 0;
+  }
+  arg5 = *argp5; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->choropleth((std::vector< std::vector< double > > const &)*arg2,(std::vector< std::vector< double > > const &)*arg3,(std::vector< double > const &)*arg4,SWIG_STD_MOVE(*(&arg5)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_choropleth__SWIG_1(void * jarg1, void * jarg2, void * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< std::vector< double > > *arg2 = 0 ;
+  std::vector< std::vector< double > > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< std::vector< double > > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::vector< double > > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->choropleth((std::vector< std::vector< double > > const &)*arg2,(std::vector< std::vector< double > > const &)*arg3,(std::vector< double > const &)*arg4);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_radar__SWIG_0(void * jarg1, void * jarg2, void * jarg3, void * jarg4) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< std::string > *arg3 = 0 ;
+  datamunge::graphics::RGBA arg4 ;
+  datamunge::graphics::RGBA *argp4 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::string > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::string > const & is null");
+    return 0;
+  } 
+  argp4 = (datamunge::graphics::RGBA *)jarg4;
+  if (!argp4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::graphics::RGBA");
+    return 0;
+  }
+  arg4 = *argp4; 
+  result = (datamunge::graphics::RPlot *) &(arg1)->radar((std::vector< double > const &)*arg2,(std::vector< std::string > const &)*arg3,SWIG_STD_MOVE(*(&arg4)));
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_radar__SWIG_1(void * jarg1, void * jarg2, void * jarg3) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< std::string > *arg3 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< std::string > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::string > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->radar((std::vector< double > const &)*arg2,(std::vector< std::string > const &)*arg3);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_RPlot_radar__SWIG_2(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  datamunge::graphics::RPlot *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  datamunge::graphics::RPlot *result = 0 ;
+  
+  arg1 = (datamunge::graphics::RPlot *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = (datamunge::graphics::RPlot *) &(arg1)->radar((std::vector< double > const &)*arg2);
   jresult = (void *)result;
   return jresult;
 }
@@ -34331,6 +38857,90 @@ SWIGEXPORT void D_delete_ExponentialSmoothingOptions(void * jarg1) {
 }
 
 
+SWIGEXPORT void D_ExponentialSmoothingComponents_level_set(void * jarg1, void * jarg2) {
+  datamunge::stats::ExponentialSmoothingComponents *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  
+  arg1 = (datamunge::stats::ExponentialSmoothingComponents *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (arg1) (arg1)->level = *arg2;
+}
+
+
+SWIGEXPORT void * D_ExponentialSmoothingComponents_level_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::stats::ExponentialSmoothingComponents *arg1 = 0 ;
+  std::vector< double > *result = 0 ;
+  
+  arg1 = (datamunge::stats::ExponentialSmoothingComponents *)jarg1;
+  result = (std::vector< double > *)& ((arg1)->level);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ExponentialSmoothingComponents_trend_set(void * jarg1, void * jarg2) {
+  datamunge::stats::ExponentialSmoothingComponents *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  
+  arg1 = (datamunge::stats::ExponentialSmoothingComponents *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (arg1) (arg1)->trend = *arg2;
+}
+
+
+SWIGEXPORT void * D_ExponentialSmoothingComponents_trend_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::stats::ExponentialSmoothingComponents *arg1 = 0 ;
+  std::vector< double > *result = 0 ;
+  
+  arg1 = (datamunge::stats::ExponentialSmoothingComponents *)jarg1;
+  result = (std::vector< double > *)& ((arg1)->trend);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ExponentialSmoothingComponents_season_set(void * jarg1, void * jarg2) {
+  datamunge::stats::ExponentialSmoothingComponents *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  
+  arg1 = (datamunge::stats::ExponentialSmoothingComponents *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (arg1) (arg1)->season = *arg2;
+}
+
+
+SWIGEXPORT void * D_ExponentialSmoothingComponents_season_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::stats::ExponentialSmoothingComponents *arg1 = 0 ;
+  std::vector< double > *result = 0 ;
+  
+  arg1 = (datamunge::stats::ExponentialSmoothingComponents *)jarg1;
+  result = (std::vector< double > *)& ((arg1)->season);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_new_ExponentialSmoothingComponents() {
+  void * jresult = 0 ;
+  datamunge::stats::ExponentialSmoothingComponents *result = 0 ;
+  
+  result = (datamunge::stats::ExponentialSmoothingComponents *)new datamunge::stats::ExponentialSmoothingComponents();
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_delete_ExponentialSmoothingComponents(void * jarg1) {
+  datamunge::stats::ExponentialSmoothingComponents *arg1 = 0 ;
+  
+  arg1 = (datamunge::stats::ExponentialSmoothingComponents *)jarg1;
+  delete arg1;
+}
+
+
 SWIGEXPORT void * D_new_ExponentialSmoothing__SWIG_0(void * jarg1, void * jarg2) {
   void * jresult = 0 ;
   std::vector< double > *arg1 = 0 ;
@@ -34536,6 +39146,32 @@ SWIGEXPORT void * D_ExponentialSmoothing_forecast(void * jarg1, size_t jarg2) {
   arg1 = (datamunge::stats::ExponentialSmoothing *)jarg1;
   arg2 = (std::size_t)jarg2;
   result = ((datamunge::stats::ExponentialSmoothing const *)arg1)->forecast(SWIG_STD_MOVE(*(&arg2)));
+  jresult = new std::vector< double >(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_ExponentialSmoothing_components(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::stats::ExponentialSmoothing *arg1 = 0 ;
+  datamunge::stats::ExponentialSmoothingComponents *result = 0 ;
+  
+  arg1 = (datamunge::stats::ExponentialSmoothing *)jarg1;
+  result = (datamunge::stats::ExponentialSmoothingComponents *) &((datamunge::stats::ExponentialSmoothing const *)arg1)->components();
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_ExponentialSmoothing_forecast_standard_errors(void * jarg1, size_t jarg2) {
+  void * jresult = 0 ;
+  datamunge::stats::ExponentialSmoothing *arg1 = 0 ;
+  std::size_t arg2 ;
+  std::vector< double > result;
+  
+  arg1 = (datamunge::stats::ExponentialSmoothing *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  result = ((datamunge::stats::ExponentialSmoothing const *)arg1)->forecast_standard_errors(SWIG_STD_MOVE(*(&arg2)));
   jresult = new std::vector< double >(result); 
   return jresult;
 }
@@ -35162,6 +39798,52 @@ SWIGEXPORT void * D_wilcoxon_rank_sum_test__SWIG_1(void * jarg1, void * jarg2) {
 }
 
 
+SWIGEXPORT void * D_ks_test_one_sample__SWIG_0(void * jarg1, void * jarg2, int jarg3) {
+  void * jresult = 0 ;
+  std::vector< double > *arg1 = 0 ;
+  std::function< double (double) > *arg2 = 0 ;
+  datamunge::stats::Alternative arg3 ;
+  datamunge::stats::HypothesisTestResult result;
+  
+  arg1 = (std::vector< double > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg2 = (std::function< double (double) > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::function< double (double) > const & is null");
+    return 0;
+  } 
+  arg3 = (datamunge::stats::Alternative)jarg3; 
+  result = datamunge::stats::ks_test_one_sample((std::vector< double > const &)*arg1,(std::function< double (double) > const &)*arg2,arg3);
+  jresult = new datamunge::stats::HypothesisTestResult(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_ks_test_one_sample__SWIG_1(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  std::vector< double > *arg1 = 0 ;
+  std::function< double (double) > *arg2 = 0 ;
+  datamunge::stats::HypothesisTestResult result;
+  
+  arg1 = (std::vector< double > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg2 = (std::function< double (double) > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::function< double (double) > const & is null");
+    return 0;
+  } 
+  result = datamunge::stats::ks_test_one_sample((std::vector< double > const &)*arg1,(std::function< double (double) > const &)*arg2);
+  jresult = new datamunge::stats::HypothesisTestResult(result); 
+  return jresult;
+}
+
+
 SWIGEXPORT void * D_ks_test_one_sample_normal__SWIG_0(void * jarg1, double jarg2, double jarg3, int jarg4) {
   void * jresult = 0 ;
   std::vector< double > *arg1 = 0 ;
@@ -35398,6 +40080,94 @@ SWIGEXPORT void * D_chi_squared_goodness_of_fit__SWIG_1(void * jarg1) {
 }
 
 
+SWIGEXPORT void * D_power_divergence_test__SWIG_0(void * jarg1, void * jarg2, double jarg3, size_t jarg4) {
+  void * jresult = 0 ;
+  std::vector< double > *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  double arg3 ;
+  std::size_t arg4 ;
+  datamunge::stats::HypothesisTestResult result;
+  
+  arg1 = (std::vector< double > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (double)jarg3;
+  arg4 = (std::size_t)jarg4;
+  result = datamunge::stats::power_divergence_test((std::vector< double > const &)*arg1,(std::vector< double > const &)*arg2,arg3,SWIG_STD_MOVE(*(&arg4)));
+  jresult = new datamunge::stats::HypothesisTestResult(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_power_divergence_test__SWIG_1(void * jarg1, void * jarg2, double jarg3) {
+  void * jresult = 0 ;
+  std::vector< double > *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  double arg3 ;
+  datamunge::stats::HypothesisTestResult result;
+  
+  arg1 = (std::vector< double > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (double)jarg3;
+  result = datamunge::stats::power_divergence_test((std::vector< double > const &)*arg1,(std::vector< double > const &)*arg2,arg3);
+  jresult = new datamunge::stats::HypothesisTestResult(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_power_divergence_test__SWIG_2(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  std::vector< double > *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  datamunge::stats::HypothesisTestResult result;
+  
+  arg1 = (std::vector< double > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = datamunge::stats::power_divergence_test((std::vector< double > const &)*arg1,(std::vector< double > const &)*arg2);
+  jresult = new datamunge::stats::HypothesisTestResult(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_power_divergence_test__SWIG_3(void * jarg1) {
+  void * jresult = 0 ;
+  std::vector< double > *arg1 = 0 ;
+  datamunge::stats::HypothesisTestResult result;
+  
+  arg1 = (std::vector< double > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = datamunge::stats::power_divergence_test((std::vector< double > const &)*arg1);
+  jresult = new datamunge::stats::HypothesisTestResult(result); 
+  return jresult;
+}
+
+
 SWIGEXPORT void * D_chi_squared_test_independence__SWIG_0(void * jarg1, size_t jarg2, size_t jarg3, unsigned int jarg4) {
   void * jresult = 0 ;
   std::vector< double > *arg1 = 0 ;
@@ -35440,6 +40210,126 @@ SWIGEXPORT void * D_chi_squared_test_independence__SWIG_1(void * jarg1, size_t j
 }
 
 
+SWIGEXPORT void * D_p_adjust__SWIG_0(void * jarg1, int jarg2) {
+  void * jresult = 0 ;
+  std::vector< double > *arg1 = 0 ;
+  datamunge::stats::PAdjustMethod arg2 ;
+  std::vector< double > result;
+  
+  arg1 = (std::vector< double > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg2 = (datamunge::stats::PAdjustMethod)jarg2; 
+  result = datamunge::stats::p_adjust((std::vector< double > const &)*arg1,arg2);
+  jresult = new std::vector< double >(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_p_adjust__SWIG_1(void * jarg1) {
+  void * jresult = 0 ;
+  std::vector< double > *arg1 = 0 ;
+  std::vector< double > result;
+  
+  arg1 = (std::vector< double > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = datamunge::stats::p_adjust((std::vector< double > const &)*arg1);
+  jresult = new std::vector< double >(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT int D_p_adjust_method(void * jarg1) {
+  int jresult = 0 ;
+  std::string_view arg1 ;
+  std::string_view *argp1 ;
+  datamunge::stats::PAdjustMethod result;
+  
+  argp1 = (std::string_view *)jarg1;
+  if (!argp1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null std::string_view");
+    return 0;
+  }
+  arg1 = *argp1; 
+  result = (datamunge::stats::PAdjustMethod)datamunge::stats::p_adjust_method(SWIG_STD_MOVE(*(&arg1)));
+  jresult = (int)result; 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_p_adjust__SWIG_2(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  std::vector< double > *arg1 = 0 ;
+  std::string_view arg2 ;
+  std::string_view *argp2 ;
+  std::vector< double > result;
+  
+  arg1 = (std::vector< double > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  argp2 = (std::string_view *)jarg2;
+  if (!argp2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null std::string_view");
+    return 0;
+  }
+  arg2 = *argp2; 
+  result = datamunge::stats::p_adjust((std::vector< double > const &)*arg1,SWIG_STD_MOVE(*(&arg2)));
+  jresult = new std::vector< double >(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_westfall_young_adjust(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  std::vector< std::vector< double > > *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > result;
+  
+  arg1 = (std::vector< std::vector< double > > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = datamunge::stats::westfall_young_adjust((std::vector< std::vector< double > > const &)*arg1,(std::vector< double > const &)*arg2);
+  jresult = new std::vector< double >(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_romano_wolf_adjust(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  std::vector< std::vector< double > > *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > result;
+  
+  arg1 = (std::vector< std::vector< double > > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
+    return 0;
+  } 
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = datamunge::stats::romano_wolf_adjust((std::vector< std::vector< double > > const &)*arg1,(std::vector< double > const &)*arg2);
+  jresult = new std::vector< double >(result); 
+  return jresult;
+}
+
+
 SWIGEXPORT void * D_one_way_anova(void * jarg1, void * jarg2) {
   void * jresult = 0 ;
   std::vector< double > *arg1 = 0 ;
@@ -35457,6 +40347,336 @@ SWIGEXPORT void * D_one_way_anova(void * jarg1, void * jarg2) {
     return 0;
   } 
   result = datamunge::stats::one_way_anova((std::vector< double > const &)*arg1,(std::vector< std::size_t > const &)*arg2);
+  jresult = new datamunge::stats::HypothesisTestResult(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_welch_anova(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  std::vector< double > *arg1 = 0 ;
+  std::vector< std::size_t > *arg2 = 0 ;
+  datamunge::stats::HypothesisTestResult result;
+  
+  arg1 = (std::vector< double > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg2 = (std::vector< std::size_t > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::size_t > const & is null");
+    return 0;
+  } 
+  result = datamunge::stats::welch_anova((std::vector< double > const &)*arg1,(std::vector< std::size_t > const &)*arg2);
+  jresult = new datamunge::stats::HypothesisTestResult(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void D_GamesHowellComparison_group1_set(void * jarg1, size_t jarg2) {
+  datamunge::stats::GamesHowellComparison *arg1 = 0 ;
+  std::size_t arg2 ;
+  
+  arg1 = (datamunge::stats::GamesHowellComparison *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  if (arg1) (arg1)->group1 = arg2;
+}
+
+
+SWIGEXPORT size_t D_GamesHowellComparison_group1_get(void * jarg1) {
+  size_t jresult = 0 ;
+  datamunge::stats::GamesHowellComparison *arg1 = 0 ;
+  std::size_t result;
+  
+  arg1 = (datamunge::stats::GamesHowellComparison *)jarg1;
+  result =  ((arg1)->group1);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_GamesHowellComparison_group2_set(void * jarg1, size_t jarg2) {
+  datamunge::stats::GamesHowellComparison *arg1 = 0 ;
+  std::size_t arg2 ;
+  
+  arg1 = (datamunge::stats::GamesHowellComparison *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  if (arg1) (arg1)->group2 = arg2;
+}
+
+
+SWIGEXPORT size_t D_GamesHowellComparison_group2_get(void * jarg1) {
+  size_t jresult = 0 ;
+  datamunge::stats::GamesHowellComparison *arg1 = 0 ;
+  std::size_t result;
+  
+  arg1 = (datamunge::stats::GamesHowellComparison *)jarg1;
+  result =  ((arg1)->group2);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_GamesHowellComparison_difference_set(void * jarg1, double jarg2) {
+  datamunge::stats::GamesHowellComparison *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::stats::GamesHowellComparison *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->difference = arg2;
+}
+
+
+SWIGEXPORT double D_GamesHowellComparison_difference_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::stats::GamesHowellComparison *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::stats::GamesHowellComparison *)jarg1;
+  result = (double) ((arg1)->difference);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_GamesHowellComparison_degrees_of_freedom_set(void * jarg1, double jarg2) {
+  datamunge::stats::GamesHowellComparison *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::stats::GamesHowellComparison *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->degrees_of_freedom = arg2;
+}
+
+
+SWIGEXPORT double D_GamesHowellComparison_degrees_of_freedom_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::stats::GamesHowellComparison *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::stats::GamesHowellComparison *)jarg1;
+  result = (double) ((arg1)->degrees_of_freedom);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_GamesHowellComparison_lower_set(void * jarg1, double jarg2) {
+  datamunge::stats::GamesHowellComparison *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::stats::GamesHowellComparison *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->lower = arg2;
+}
+
+
+SWIGEXPORT double D_GamesHowellComparison_lower_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::stats::GamesHowellComparison *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::stats::GamesHowellComparison *)jarg1;
+  result = (double) ((arg1)->lower);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_GamesHowellComparison_upper_set(void * jarg1, double jarg2) {
+  datamunge::stats::GamesHowellComparison *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::stats::GamesHowellComparison *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->upper = arg2;
+}
+
+
+SWIGEXPORT double D_GamesHowellComparison_upper_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::stats::GamesHowellComparison *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::stats::GamesHowellComparison *)jarg1;
+  result = (double) ((arg1)->upper);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_GamesHowellComparison_p_adjusted_set(void * jarg1, double jarg2) {
+  datamunge::stats::GamesHowellComparison *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::stats::GamesHowellComparison *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->p_adjusted = arg2;
+}
+
+
+SWIGEXPORT double D_GamesHowellComparison_p_adjusted_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::stats::GamesHowellComparison *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::stats::GamesHowellComparison *)jarg1;
+  result = (double) ((arg1)->p_adjusted);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_new_GamesHowellComparison() {
+  void * jresult = 0 ;
+  datamunge::stats::GamesHowellComparison *result = 0 ;
+  
+  result = (datamunge::stats::GamesHowellComparison *)new datamunge::stats::GamesHowellComparison();
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_delete_GamesHowellComparison(void * jarg1) {
+  datamunge::stats::GamesHowellComparison *arg1 = 0 ;
+  
+  arg1 = (datamunge::stats::GamesHowellComparison *)jarg1;
+  delete arg1;
+}
+
+
+SWIGEXPORT void * D_games_howell__SWIG_0(void * jarg1, void * jarg2, double jarg3) {
+  void * jresult = 0 ;
+  std::vector< double > *arg1 = 0 ;
+  std::vector< std::size_t > *arg2 = 0 ;
+  double arg3 ;
+  SwigValueWrapper< std::vector< datamunge::stats::GamesHowellComparison > > result;
+  
+  arg1 = (std::vector< double > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg2 = (std::vector< std::size_t > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::size_t > const & is null");
+    return 0;
+  } 
+  arg3 = (double)jarg3;
+  result = datamunge::stats::games_howell((std::vector< double > const &)*arg1,(std::vector< std::size_t > const &)*arg2,arg3);
+  jresult = new std::vector< datamunge::stats::GamesHowellComparison >(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_games_howell__SWIG_1(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  std::vector< double > *arg1 = 0 ;
+  std::vector< std::size_t > *arg2 = 0 ;
+  SwigValueWrapper< std::vector< datamunge::stats::GamesHowellComparison > > result;
+  
+  arg1 = (std::vector< double > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg2 = (std::vector< std::size_t > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::size_t > const & is null");
+    return 0;
+  } 
+  result = datamunge::stats::games_howell((std::vector< double > const &)*arg1,(std::vector< std::size_t > const &)*arg2);
+  jresult = new std::vector< datamunge::stats::GamesHowellComparison >(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_levene_test__SWIG_0(void * jarg1, void * jarg2, unsigned int jarg3) {
+  void * jresult = 0 ;
+  std::vector< double > *arg1 = 0 ;
+  std::vector< std::size_t > *arg2 = 0 ;
+  bool arg3 ;
+  datamunge::stats::HypothesisTestResult result;
+  
+  arg1 = (std::vector< double > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg2 = (std::vector< std::size_t > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::size_t > const & is null");
+    return 0;
+  } 
+  arg3 = jarg3 ? true : false;
+  result = datamunge::stats::levene_test((std::vector< double > const &)*arg1,(std::vector< std::size_t > const &)*arg2,arg3);
+  jresult = new datamunge::stats::HypothesisTestResult(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_levene_test__SWIG_1(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  std::vector< double > *arg1 = 0 ;
+  std::vector< std::size_t > *arg2 = 0 ;
+  datamunge::stats::HypothesisTestResult result;
+  
+  arg1 = (std::vector< double > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg2 = (std::vector< std::size_t > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::size_t > const & is null");
+    return 0;
+  } 
+  result = datamunge::stats::levene_test((std::vector< double > const &)*arg1,(std::vector< std::size_t > const &)*arg2);
+  jresult = new datamunge::stats::HypothesisTestResult(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_bartlett_test(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  std::vector< double > *arg1 = 0 ;
+  std::vector< std::size_t > *arg2 = 0 ;
+  datamunge::stats::HypothesisTestResult result;
+  
+  arg1 = (std::vector< double > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg2 = (std::vector< std::size_t > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::size_t > const & is null");
+    return 0;
+  } 
+  result = datamunge::stats::bartlett_test((std::vector< double > const &)*arg1,(std::vector< std::size_t > const &)*arg2);
+  jresult = new datamunge::stats::HypothesisTestResult(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_fligner_killeen_test(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  std::vector< double > *arg1 = 0 ;
+  std::vector< std::size_t > *arg2 = 0 ;
+  datamunge::stats::HypothesisTestResult result;
+  
+  arg1 = (std::vector< double > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg2 = (std::vector< std::size_t > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::size_t > const & is null");
+    return 0;
+  } 
+  result = datamunge::stats::fligner_killeen_test((std::vector< double > const &)*arg1,(std::vector< std::size_t > const &)*arg2);
   jresult = new datamunge::stats::HypothesisTestResult(result); 
   return jresult;
 }
@@ -35480,6 +40700,202 @@ SWIGEXPORT void * D_kruskal_wallis_test(void * jarg1, void * jarg2) {
   } 
   result = datamunge::stats::kruskal_wallis_test((std::vector< double > const &)*arg1,(std::vector< std::size_t > const &)*arg2);
   jresult = new datamunge::stats::HypothesisTestResult(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void D_DunnComparison_group1_set(void * jarg1, size_t jarg2) {
+  datamunge::stats::DunnComparison *arg1 = 0 ;
+  std::size_t arg2 ;
+  
+  arg1 = (datamunge::stats::DunnComparison *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  if (arg1) (arg1)->group1 = arg2;
+}
+
+
+SWIGEXPORT size_t D_DunnComparison_group1_get(void * jarg1) {
+  size_t jresult = 0 ;
+  datamunge::stats::DunnComparison *arg1 = 0 ;
+  std::size_t result;
+  
+  arg1 = (datamunge::stats::DunnComparison *)jarg1;
+  result =  ((arg1)->group1);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_DunnComparison_group2_set(void * jarg1, size_t jarg2) {
+  datamunge::stats::DunnComparison *arg1 = 0 ;
+  std::size_t arg2 ;
+  
+  arg1 = (datamunge::stats::DunnComparison *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  if (arg1) (arg1)->group2 = arg2;
+}
+
+
+SWIGEXPORT size_t D_DunnComparison_group2_get(void * jarg1) {
+  size_t jresult = 0 ;
+  datamunge::stats::DunnComparison *arg1 = 0 ;
+  std::size_t result;
+  
+  arg1 = (datamunge::stats::DunnComparison *)jarg1;
+  result =  ((arg1)->group2);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_DunnComparison_rank_difference_set(void * jarg1, double jarg2) {
+  datamunge::stats::DunnComparison *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::stats::DunnComparison *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->rank_difference = arg2;
+}
+
+
+SWIGEXPORT double D_DunnComparison_rank_difference_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::stats::DunnComparison *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::stats::DunnComparison *)jarg1;
+  result = (double) ((arg1)->rank_difference);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_DunnComparison_statistic_set(void * jarg1, double jarg2) {
+  datamunge::stats::DunnComparison *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::stats::DunnComparison *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->statistic = arg2;
+}
+
+
+SWIGEXPORT double D_DunnComparison_statistic_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::stats::DunnComparison *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::stats::DunnComparison *)jarg1;
+  result = (double) ((arg1)->statistic);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_DunnComparison_p_value_set(void * jarg1, double jarg2) {
+  datamunge::stats::DunnComparison *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::stats::DunnComparison *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->p_value = arg2;
+}
+
+
+SWIGEXPORT double D_DunnComparison_p_value_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::stats::DunnComparison *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::stats::DunnComparison *)jarg1;
+  result = (double) ((arg1)->p_value);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_DunnComparison_p_adjusted_set(void * jarg1, double jarg2) {
+  datamunge::stats::DunnComparison *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::stats::DunnComparison *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->p_adjusted = arg2;
+}
+
+
+SWIGEXPORT double D_DunnComparison_p_adjusted_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::stats::DunnComparison *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::stats::DunnComparison *)jarg1;
+  result = (double) ((arg1)->p_adjusted);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_new_DunnComparison() {
+  void * jresult = 0 ;
+  datamunge::stats::DunnComparison *result = 0 ;
+  
+  result = (datamunge::stats::DunnComparison *)new datamunge::stats::DunnComparison();
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_delete_DunnComparison(void * jarg1) {
+  datamunge::stats::DunnComparison *arg1 = 0 ;
+  
+  arg1 = (datamunge::stats::DunnComparison *)jarg1;
+  delete arg1;
+}
+
+
+SWIGEXPORT void * D_dunn_test__SWIG_0(void * jarg1, void * jarg2, int jarg3) {
+  void * jresult = 0 ;
+  std::vector< double > *arg1 = 0 ;
+  std::vector< std::size_t > *arg2 = 0 ;
+  datamunge::stats::PAdjustMethod arg3 ;
+  SwigValueWrapper< std::vector< datamunge::stats::DunnComparison > > result;
+  
+  arg1 = (std::vector< double > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg2 = (std::vector< std::size_t > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::size_t > const & is null");
+    return 0;
+  } 
+  arg3 = (datamunge::stats::PAdjustMethod)jarg3; 
+  result = datamunge::stats::dunn_test((std::vector< double > const &)*arg1,(std::vector< std::size_t > const &)*arg2,arg3);
+  jresult = new std::vector< datamunge::stats::DunnComparison >(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_dunn_test__SWIG_1(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  std::vector< double > *arg1 = 0 ;
+  std::vector< std::size_t > *arg2 = 0 ;
+  SwigValueWrapper< std::vector< datamunge::stats::DunnComparison > > result;
+  
+  arg1 = (std::vector< double > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg2 = (std::vector< std::size_t > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::size_t > const & is null");
+    return 0;
+  } 
+  result = datamunge::stats::dunn_test((std::vector< double > const &)*arg1,(std::vector< std::size_t > const &)*arg2);
+  jresult = new std::vector< datamunge::stats::DunnComparison >(result); 
   return jresult;
 }
 
@@ -36110,6 +41526,494 @@ SWIGEXPORT void * D_binomial_test__SWIG_3(size_t jarg1, size_t jarg2) {
 }
 
 
+SWIGEXPORT void D_ProportionDifferenceInterval_difference_set(void * jarg1, double jarg2) {
+  datamunge::stats::ProportionDifferenceInterval *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::stats::ProportionDifferenceInterval *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->difference = arg2;
+}
+
+
+SWIGEXPORT double D_ProportionDifferenceInterval_difference_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::stats::ProportionDifferenceInterval *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::stats::ProportionDifferenceInterval *)jarg1;
+  result = (double) ((arg1)->difference);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ProportionDifferenceInterval_lower_set(void * jarg1, double jarg2) {
+  datamunge::stats::ProportionDifferenceInterval *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::stats::ProportionDifferenceInterval *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->lower = arg2;
+}
+
+
+SWIGEXPORT double D_ProportionDifferenceInterval_lower_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::stats::ProportionDifferenceInterval *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::stats::ProportionDifferenceInterval *)jarg1;
+  result = (double) ((arg1)->lower);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ProportionDifferenceInterval_upper_set(void * jarg1, double jarg2) {
+  datamunge::stats::ProportionDifferenceInterval *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::stats::ProportionDifferenceInterval *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->upper = arg2;
+}
+
+
+SWIGEXPORT double D_ProportionDifferenceInterval_upper_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::stats::ProportionDifferenceInterval *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::stats::ProportionDifferenceInterval *)jarg1;
+  result = (double) ((arg1)->upper);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_new_ProportionDifferenceInterval() {
+  void * jresult = 0 ;
+  datamunge::stats::ProportionDifferenceInterval *result = 0 ;
+  
+  result = (datamunge::stats::ProportionDifferenceInterval *)new datamunge::stats::ProportionDifferenceInterval();
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_delete_ProportionDifferenceInterval(void * jarg1) {
+  datamunge::stats::ProportionDifferenceInterval *arg1 = 0 ;
+  
+  arg1 = (datamunge::stats::ProportionDifferenceInterval *)jarg1;
+  delete arg1;
+}
+
+
+SWIGEXPORT void * D_newcombe_difference_interval__SWIG_0(size_t jarg1, size_t jarg2, size_t jarg3, size_t jarg4, double jarg5) {
+  void * jresult = 0 ;
+  std::size_t arg1 ;
+  std::size_t arg2 ;
+  std::size_t arg3 ;
+  std::size_t arg4 ;
+  double arg5 ;
+  datamunge::stats::ProportionDifferenceInterval result;
+  
+  arg1 = (std::size_t)jarg1;
+  arg2 = (std::size_t)jarg2;
+  arg3 = (std::size_t)jarg3;
+  arg4 = (std::size_t)jarg4;
+  arg5 = (double)jarg5;
+  result = datamunge::stats::newcombe_difference_interval(SWIG_STD_MOVE(*(&arg1)),SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)),SWIG_STD_MOVE(*(&arg4)),arg5);
+  jresult = new datamunge::stats::ProportionDifferenceInterval(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_newcombe_difference_interval__SWIG_1(size_t jarg1, size_t jarg2, size_t jarg3, size_t jarg4) {
+  void * jresult = 0 ;
+  std::size_t arg1 ;
+  std::size_t arg2 ;
+  std::size_t arg3 ;
+  std::size_t arg4 ;
+  datamunge::stats::ProportionDifferenceInterval result;
+  
+  arg1 = (std::size_t)jarg1;
+  arg2 = (std::size_t)jarg2;
+  arg3 = (std::size_t)jarg3;
+  arg4 = (std::size_t)jarg4;
+  result = datamunge::stats::newcombe_difference_interval(SWIG_STD_MOVE(*(&arg1)),SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)),SWIG_STD_MOVE(*(&arg4)));
+  jresult = new datamunge::stats::ProportionDifferenceInterval(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void D_RiskRatioInterval_estimate_set(void * jarg1, void * jarg2) {
+  datamunge::stats::RiskRatioInterval *arg1 = 0 ;
+  std::optional< double > arg2 ;
+  std::optional< double > *argp2 ;
+  
+  arg1 = (datamunge::stats::RiskRatioInterval *)jarg1;
+  argp2 = (std::optional< double > *)jarg2;
+  if (!argp2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null std::optional< double >");
+    return ;
+  }
+  arg2 = *argp2; 
+  if (arg1) (arg1)->estimate = arg2;
+}
+
+
+SWIGEXPORT void * D_RiskRatioInterval_estimate_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::stats::RiskRatioInterval *arg1 = 0 ;
+  std::optional< double > result;
+  
+  arg1 = (datamunge::stats::RiskRatioInterval *)jarg1;
+  result =  ((arg1)->estimate);
+  jresult = new std::optional< double >(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void D_RiskRatioInterval_lower_set(void * jarg1, double jarg2) {
+  datamunge::stats::RiskRatioInterval *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::stats::RiskRatioInterval *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->lower = arg2;
+}
+
+
+SWIGEXPORT double D_RiskRatioInterval_lower_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::stats::RiskRatioInterval *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::stats::RiskRatioInterval *)jarg1;
+  result = (double) ((arg1)->lower);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_RiskRatioInterval_upper_set(void * jarg1, double jarg2) {
+  datamunge::stats::RiskRatioInterval *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::stats::RiskRatioInterval *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->upper = arg2;
+}
+
+
+SWIGEXPORT double D_RiskRatioInterval_upper_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::stats::RiskRatioInterval *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::stats::RiskRatioInterval *)jarg1;
+  result = (double) ((arg1)->upper);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_new_RiskRatioInterval() {
+  void * jresult = 0 ;
+  datamunge::stats::RiskRatioInterval *result = 0 ;
+  
+  result = (datamunge::stats::RiskRatioInterval *)new datamunge::stats::RiskRatioInterval();
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_delete_RiskRatioInterval(void * jarg1) {
+  datamunge::stats::RiskRatioInterval *arg1 = 0 ;
+  
+  arg1 = (datamunge::stats::RiskRatioInterval *)jarg1;
+  delete arg1;
+}
+
+
+SWIGEXPORT void * D_risk_ratio_score_interval__SWIG_0(size_t jarg1, size_t jarg2, size_t jarg3, size_t jarg4, double jarg5) {
+  void * jresult = 0 ;
+  std::size_t arg1 ;
+  std::size_t arg2 ;
+  std::size_t arg3 ;
+  std::size_t arg4 ;
+  double arg5 ;
+  datamunge::stats::RiskRatioInterval result;
+  
+  arg1 = (std::size_t)jarg1;
+  arg2 = (std::size_t)jarg2;
+  arg3 = (std::size_t)jarg3;
+  arg4 = (std::size_t)jarg4;
+  arg5 = (double)jarg5;
+  result = datamunge::stats::risk_ratio_score_interval(SWIG_STD_MOVE(*(&arg1)),SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)),SWIG_STD_MOVE(*(&arg4)),arg5);
+  jresult = new datamunge::stats::RiskRatioInterval(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_risk_ratio_score_interval__SWIG_1(size_t jarg1, size_t jarg2, size_t jarg3, size_t jarg4) {
+  void * jresult = 0 ;
+  std::size_t arg1 ;
+  std::size_t arg2 ;
+  std::size_t arg3 ;
+  std::size_t arg4 ;
+  datamunge::stats::RiskRatioInterval result;
+  
+  arg1 = (std::size_t)jarg1;
+  arg2 = (std::size_t)jarg2;
+  arg3 = (std::size_t)jarg3;
+  arg4 = (std::size_t)jarg4;
+  result = datamunge::stats::risk_ratio_score_interval(SWIG_STD_MOVE(*(&arg1)),SWIG_STD_MOVE(*(&arg2)),SWIG_STD_MOVE(*(&arg3)),SWIG_STD_MOVE(*(&arg4)));
+  jresult = new datamunge::stats::RiskRatioInterval(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void D_PoissonRateInterval_estimate_set(void * jarg1, void * jarg2) {
+  datamunge::stats::PoissonRateInterval *arg1 = 0 ;
+  std::optional< double > arg2 ;
+  std::optional< double > *argp2 ;
+  
+  arg1 = (datamunge::stats::PoissonRateInterval *)jarg1;
+  argp2 = (std::optional< double > *)jarg2;
+  if (!argp2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null std::optional< double >");
+    return ;
+  }
+  arg2 = *argp2; 
+  if (arg1) (arg1)->estimate = arg2;
+}
+
+
+SWIGEXPORT void * D_PoissonRateInterval_estimate_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::stats::PoissonRateInterval *arg1 = 0 ;
+  std::optional< double > result;
+  
+  arg1 = (datamunge::stats::PoissonRateInterval *)jarg1;
+  result =  ((arg1)->estimate);
+  jresult = new std::optional< double >(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void D_PoissonRateInterval_lower_set(void * jarg1, double jarg2) {
+  datamunge::stats::PoissonRateInterval *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::stats::PoissonRateInterval *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->lower = arg2;
+}
+
+
+SWIGEXPORT double D_PoissonRateInterval_lower_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::stats::PoissonRateInterval *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::stats::PoissonRateInterval *)jarg1;
+  result = (double) ((arg1)->lower);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_PoissonRateInterval_upper_set(void * jarg1, double jarg2) {
+  datamunge::stats::PoissonRateInterval *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::stats::PoissonRateInterval *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->upper = arg2;
+}
+
+
+SWIGEXPORT double D_PoissonRateInterval_upper_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::stats::PoissonRateInterval *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::stats::PoissonRateInterval *)jarg1;
+  result = (double) ((arg1)->upper);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_new_PoissonRateInterval() {
+  void * jresult = 0 ;
+  datamunge::stats::PoissonRateInterval *result = 0 ;
+  
+  result = (datamunge::stats::PoissonRateInterval *)new datamunge::stats::PoissonRateInterval();
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_delete_PoissonRateInterval(void * jarg1) {
+  datamunge::stats::PoissonRateInterval *arg1 = 0 ;
+  
+  arg1 = (datamunge::stats::PoissonRateInterval *)jarg1;
+  delete arg1;
+}
+
+
+SWIGEXPORT void * D_poisson_rate_interval__SWIG_0(size_t jarg1, double jarg2, double jarg3) {
+  void * jresult = 0 ;
+  std::size_t arg1 ;
+  double arg2 ;
+  double arg3 ;
+  datamunge::stats::PoissonRateInterval result;
+  
+  arg1 = (std::size_t)jarg1;
+  arg2 = (double)jarg2;
+  arg3 = (double)jarg3;
+  result = datamunge::stats::poisson_rate_interval(SWIG_STD_MOVE(*(&arg1)),arg2,arg3);
+  jresult = new datamunge::stats::PoissonRateInterval(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_poisson_rate_interval__SWIG_1(size_t jarg1, double jarg2) {
+  void * jresult = 0 ;
+  std::size_t arg1 ;
+  double arg2 ;
+  datamunge::stats::PoissonRateInterval result;
+  
+  arg1 = (std::size_t)jarg1;
+  arg2 = (double)jarg2;
+  result = datamunge::stats::poisson_rate_interval(SWIG_STD_MOVE(*(&arg1)),arg2);
+  jresult = new datamunge::stats::PoissonRateInterval(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_poisson_rate_ratio_interval__SWIG_0(size_t jarg1, double jarg2, size_t jarg3, double jarg4, double jarg5) {
+  void * jresult = 0 ;
+  std::size_t arg1 ;
+  double arg2 ;
+  std::size_t arg3 ;
+  double arg4 ;
+  double arg5 ;
+  datamunge::stats::PoissonRateInterval result;
+  
+  arg1 = (std::size_t)jarg1;
+  arg2 = (double)jarg2;
+  arg3 = (std::size_t)jarg3;
+  arg4 = (double)jarg4;
+  arg5 = (double)jarg5;
+  result = datamunge::stats::poisson_rate_ratio_interval(SWIG_STD_MOVE(*(&arg1)),arg2,SWIG_STD_MOVE(*(&arg3)),arg4,arg5);
+  jresult = new datamunge::stats::PoissonRateInterval(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_poisson_rate_ratio_interval__SWIG_1(size_t jarg1, double jarg2, size_t jarg3, double jarg4) {
+  void * jresult = 0 ;
+  std::size_t arg1 ;
+  double arg2 ;
+  std::size_t arg3 ;
+  double arg4 ;
+  datamunge::stats::PoissonRateInterval result;
+  
+  arg1 = (std::size_t)jarg1;
+  arg2 = (double)jarg2;
+  arg3 = (std::size_t)jarg3;
+  arg4 = (double)jarg4;
+  result = datamunge::stats::poisson_rate_ratio_interval(SWIG_STD_MOVE(*(&arg1)),arg2,SWIG_STD_MOVE(*(&arg3)),arg4);
+  jresult = new datamunge::stats::PoissonRateInterval(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_cochran_armitage_test__SWIG_0(void * jarg1, void * jarg2, void * jarg3, int jarg4) {
+  void * jresult = 0 ;
+  std::vector< std::size_t > *arg1 = 0 ;
+  std::vector< std::size_t > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  datamunge::stats::Alternative arg4 ;
+  datamunge::stats::HypothesisTestResult result;
+  
+  arg1 = (std::vector< std::size_t > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::size_t > const & is null");
+    return 0;
+  } 
+  arg2 = (std::vector< std::size_t > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::size_t > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (datamunge::stats::Alternative)jarg4; 
+  result = datamunge::stats::cochran_armitage_test((std::vector< std::size_t > const &)*arg1,(std::vector< std::size_t > const &)*arg2,(std::vector< double > const &)*arg3,arg4);
+  jresult = new datamunge::stats::HypothesisTestResult(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_cochran_armitage_test__SWIG_1(void * jarg1, void * jarg2, void * jarg3) {
+  void * jresult = 0 ;
+  std::vector< std::size_t > *arg1 = 0 ;
+  std::vector< std::size_t > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  datamunge::stats::HypothesisTestResult result;
+  
+  arg1 = (std::vector< std::size_t > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::size_t > const & is null");
+    return 0;
+  } 
+  arg2 = (std::vector< std::size_t > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::size_t > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  result = datamunge::stats::cochran_armitage_test((std::vector< std::size_t > const &)*arg1,(std::vector< std::size_t > const &)*arg2,(std::vector< double > const &)*arg3);
+  jresult = new datamunge::stats::HypothesisTestResult(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_cochran_armitage_test__SWIG_2(void * jarg1, void * jarg2) {
+  void * jresult = 0 ;
+  std::vector< std::size_t > *arg1 = 0 ;
+  std::vector< std::size_t > *arg2 = 0 ;
+  datamunge::stats::HypothesisTestResult result;
+  
+  arg1 = (std::vector< std::size_t > *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::size_t > const & is null");
+    return 0;
+  } 
+  arg2 = (std::vector< std::size_t > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::size_t > const & is null");
+    return 0;
+  } 
+  result = datamunge::stats::cochran_armitage_test((std::vector< std::size_t > const &)*arg1,(std::vector< std::size_t > const &)*arg2);
+  jresult = new datamunge::stats::HypothesisTestResult(result); 
+  return jresult;
+}
+
+
 SWIGEXPORT void * D_fisher_exact_test_2x2__SWIG_0(size_t jarg1, size_t jarg2, size_t jarg3, size_t jarg4, int jarg5) {
   void * jresult = 0 ;
   std::size_t arg1 ;
@@ -36160,84 +42064,6 @@ SWIGEXPORT void * D_shapiro_francia_test(void * jarg1) {
   } 
   result = datamunge::stats::shapiro_francia_test((std::vector< double > const &)*arg1);
   jresult = new datamunge::stats::HypothesisTestResult(result); 
-  return jresult;
-}
-
-
-SWIGEXPORT void * D_p_adjust__SWIG_0(void * jarg1, int jarg2) {
-  void * jresult = 0 ;
-  std::vector< double > *arg1 = 0 ;
-  datamunge::stats::PAdjustMethod arg2 ;
-  std::vector< double > result;
-  
-  arg1 = (std::vector< double > *)jarg1;
-  if (!arg1) {
-    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
-    return 0;
-  } 
-  arg2 = (datamunge::stats::PAdjustMethod)jarg2; 
-  result = datamunge::stats::p_adjust((std::vector< double > const &)*arg1,arg2);
-  jresult = new std::vector< double >(result); 
-  return jresult;
-}
-
-
-SWIGEXPORT void * D_p_adjust__SWIG_1(void * jarg1) {
-  void * jresult = 0 ;
-  std::vector< double > *arg1 = 0 ;
-  std::vector< double > result;
-  
-  arg1 = (std::vector< double > *)jarg1;
-  if (!arg1) {
-    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
-    return 0;
-  } 
-  result = datamunge::stats::p_adjust((std::vector< double > const &)*arg1);
-  jresult = new std::vector< double >(result); 
-  return jresult;
-}
-
-
-SWIGEXPORT void * D_westfall_young_adjust(void * jarg1, void * jarg2) {
-  void * jresult = 0 ;
-  std::vector< std::vector< double > > *arg1 = 0 ;
-  std::vector< double > *arg2 = 0 ;
-  std::vector< double > result;
-  
-  arg1 = (std::vector< std::vector< double > > *)jarg1;
-  if (!arg1) {
-    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
-    return 0;
-  } 
-  arg2 = (std::vector< double > *)jarg2;
-  if (!arg2) {
-    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
-    return 0;
-  } 
-  result = datamunge::stats::westfall_young_adjust((std::vector< std::vector< double > > const &)*arg1,(std::vector< double > const &)*arg2);
-  jresult = new std::vector< double >(result); 
-  return jresult;
-}
-
-
-SWIGEXPORT void * D_romano_wolf_adjust(void * jarg1, void * jarg2) {
-  void * jresult = 0 ;
-  std::vector< std::vector< double > > *arg1 = 0 ;
-  std::vector< double > *arg2 = 0 ;
-  std::vector< double > result;
-  
-  arg1 = (std::vector< std::vector< double > > *)jarg1;
-  if (!arg1) {
-    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< std::vector< double > > const & is null");
-    return 0;
-  } 
-  arg2 = (std::vector< double > *)jarg2;
-  if (!arg2) {
-    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
-    return 0;
-  } 
-  result = datamunge::stats::romano_wolf_adjust((std::vector< std::vector< double > > const &)*arg1,(std::vector< double > const &)*arg2);
-  jresult = new std::vector< double >(result); 
   return jresult;
 }
 
@@ -40501,6 +46327,134 @@ SWIGEXPORT void D_delete_SimulatedAnnealingOptions(void * jarg1) {
 }
 
 
+SWIGEXPORT void D_AnnealingHistory_temperature_set(void * jarg1, void * jarg2) {
+  datamunge::optim::AnnealingHistory *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  
+  arg1 = (datamunge::optim::AnnealingHistory *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (arg1) (arg1)->temperature = *arg2;
+}
+
+
+SWIGEXPORT void * D_AnnealingHistory_temperature_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::optim::AnnealingHistory *arg1 = 0 ;
+  std::vector< double > *result = 0 ;
+  
+  arg1 = (datamunge::optim::AnnealingHistory *)jarg1;
+  result = (std::vector< double > *)& ((arg1)->temperature);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_AnnealingHistory_proposal_value_set(void * jarg1, void * jarg2) {
+  datamunge::optim::AnnealingHistory *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  
+  arg1 = (datamunge::optim::AnnealingHistory *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (arg1) (arg1)->proposal_value = *arg2;
+}
+
+
+SWIGEXPORT void * D_AnnealingHistory_proposal_value_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::optim::AnnealingHistory *arg1 = 0 ;
+  std::vector< double > *result = 0 ;
+  
+  arg1 = (datamunge::optim::AnnealingHistory *)jarg1;
+  result = (std::vector< double > *)& ((arg1)->proposal_value);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_AnnealingHistory_current_value_set(void * jarg1, void * jarg2) {
+  datamunge::optim::AnnealingHistory *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  
+  arg1 = (datamunge::optim::AnnealingHistory *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (arg1) (arg1)->current_value = *arg2;
+}
+
+
+SWIGEXPORT void * D_AnnealingHistory_current_value_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::optim::AnnealingHistory *arg1 = 0 ;
+  std::vector< double > *result = 0 ;
+  
+  arg1 = (datamunge::optim::AnnealingHistory *)jarg1;
+  result = (std::vector< double > *)& ((arg1)->current_value);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_AnnealingHistory_best_value_set(void * jarg1, void * jarg2) {
+  datamunge::optim::AnnealingHistory *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  
+  arg1 = (datamunge::optim::AnnealingHistory *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (arg1) (arg1)->best_value = *arg2;
+}
+
+
+SWIGEXPORT void * D_AnnealingHistory_best_value_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::optim::AnnealingHistory *arg1 = 0 ;
+  std::vector< double > *result = 0 ;
+  
+  arg1 = (datamunge::optim::AnnealingHistory *)jarg1;
+  result = (std::vector< double > *)& ((arg1)->best_value);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_AnnealingHistory_accepted_set(void * jarg1, void * jarg2) {
+  datamunge::optim::AnnealingHistory *arg1 = 0 ;
+  std::vector< char > *arg2 = 0 ;
+  
+  arg1 = (datamunge::optim::AnnealingHistory *)jarg1;
+  arg2 = (std::vector< char > *)jarg2;
+  if (arg1) (arg1)->accepted = *arg2;
+}
+
+
+SWIGEXPORT void * D_AnnealingHistory_accepted_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::optim::AnnealingHistory *arg1 = 0 ;
+  std::vector< char > *result = 0 ;
+  
+  arg1 = (datamunge::optim::AnnealingHistory *)jarg1;
+  result = (std::vector< char > *)& ((arg1)->accepted);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_new_AnnealingHistory() {
+  void * jresult = 0 ;
+  datamunge::optim::AnnealingHistory *result = 0 ;
+  
+  result = (datamunge::optim::AnnealingHistory *)new datamunge::optim::AnnealingHistory();
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_delete_AnnealingHistory(void * jarg1) {
+  datamunge::optim::AnnealingHistory *arg1 = 0 ;
+  
+  arg1 = (datamunge::optim::AnnealingHistory *)jarg1;
+  delete arg1;
+}
+
+
 SWIGEXPORT void * D_new_SimulatedAnnealing__SWIG_0(void * jarg1) {
   void * jresult = 0 ;
   datamunge::optim::SimulatedAnnealingOptions arg1 ;
@@ -40529,7 +46483,7 @@ SWIGEXPORT void * D_new_SimulatedAnnealing__SWIG_1() {
 }
 
 
-SWIGEXPORT double D_SimulatedAnnealing_optimize(void * jarg1, void * jarg2, void * jarg3) {
+SWIGEXPORT double D_SimulatedAnnealing_optimize__SWIG_0(void * jarg1, void * jarg2, void * jarg3) {
   double jresult = 0 ;
   datamunge::optim::SimulatedAnnealing *arg1 = 0 ;
   datamunge::optim::ArbitraryFunction *arg2 = 0 ;
@@ -40548,6 +46502,36 @@ SWIGEXPORT double D_SimulatedAnnealing_optimize(void * jarg1, void * jarg2, void
     return 0;
   } 
   result = (double)((datamunge::optim::SimulatedAnnealing const *)arg1)->optimize(*arg2,*arg3);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT double D_SimulatedAnnealing_optimize__SWIG_1(void * jarg1, void * jarg2, void * jarg3, void * jarg4) {
+  double jresult = 0 ;
+  datamunge::optim::SimulatedAnnealing *arg1 = 0 ;
+  datamunge::optim::ArbitraryFunction *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  datamunge::optim::AnnealingHistory *arg4 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::optim::SimulatedAnnealing *)jarg1;
+  arg2 = (datamunge::optim::ArbitraryFunction *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "datamunge::optim::ArbitraryFunction & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > & is null");
+    return 0;
+  } 
+  arg4 = (datamunge::optim::AnnealingHistory *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "datamunge::optim::AnnealingHistory & is null");
+    return 0;
+  } 
+  result = (double)((datamunge::optim::SimulatedAnnealing const *)arg1)->optimize(*arg2,*arg3,*arg4);
   jresult = result;
   return jresult;
 }
@@ -44006,6 +49990,262 @@ SWIGEXPORT void D_delete_ParallelTemperingOptions(void * jarg1) {
 }
 
 
+SWIGEXPORT void D_SwapAttempt_sweep_set(void * jarg1, size_t jarg2) {
+  datamunge::optim::SwapAttempt *arg1 = 0 ;
+  std::size_t arg2 ;
+  
+  arg1 = (datamunge::optim::SwapAttempt *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  if (arg1) (arg1)->sweep = arg2;
+}
+
+
+SWIGEXPORT size_t D_SwapAttempt_sweep_get(void * jarg1) {
+  size_t jresult = 0 ;
+  datamunge::optim::SwapAttempt *arg1 = 0 ;
+  std::size_t result;
+  
+  arg1 = (datamunge::optim::SwapAttempt *)jarg1;
+  result =  ((arg1)->sweep);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_SwapAttempt_slot_set(void * jarg1, size_t jarg2) {
+  datamunge::optim::SwapAttempt *arg1 = 0 ;
+  std::size_t arg2 ;
+  
+  arg1 = (datamunge::optim::SwapAttempt *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  if (arg1) (arg1)->slot = arg2;
+}
+
+
+SWIGEXPORT size_t D_SwapAttempt_slot_get(void * jarg1) {
+  size_t jresult = 0 ;
+  datamunge::optim::SwapAttempt *arg1 = 0 ;
+  std::size_t result;
+  
+  arg1 = (datamunge::optim::SwapAttempt *)jarg1;
+  result =  ((arg1)->slot);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_SwapAttempt_probability_set(void * jarg1, double jarg2) {
+  datamunge::optim::SwapAttempt *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::optim::SwapAttempt *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->probability = arg2;
+}
+
+
+SWIGEXPORT double D_SwapAttempt_probability_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::optim::SwapAttempt *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::optim::SwapAttempt *)jarg1;
+  result = (double) ((arg1)->probability);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_SwapAttempt_accepted_set(void * jarg1, unsigned int jarg2) {
+  datamunge::optim::SwapAttempt *arg1 = 0 ;
+  bool arg2 ;
+  
+  arg1 = (datamunge::optim::SwapAttempt *)jarg1;
+  arg2 = jarg2 ? true : false;
+  if (arg1) (arg1)->accepted = arg2;
+}
+
+
+SWIGEXPORT unsigned int D_SwapAttempt_accepted_get(void * jarg1) {
+  unsigned int jresult = 0 ;
+  datamunge::optim::SwapAttempt *arg1 = 0 ;
+  bool result;
+  
+  arg1 = (datamunge::optim::SwapAttempt *)jarg1;
+  result = (bool) ((arg1)->accepted);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_new_SwapAttempt() {
+  void * jresult = 0 ;
+  datamunge::optim::SwapAttempt *result = 0 ;
+  
+  result = (datamunge::optim::SwapAttempt *)new datamunge::optim::SwapAttempt();
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_delete_SwapAttempt(void * jarg1) {
+  datamunge::optim::SwapAttempt *arg1 = 0 ;
+  
+  arg1 = (datamunge::optim::SwapAttempt *)jarg1;
+  delete arg1;
+}
+
+
+SWIGEXPORT void D_TemperingHistory_temperatures_set(void * jarg1, void * jarg2) {
+  datamunge::optim::TemperingHistory *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  
+  arg1 = (datamunge::optim::TemperingHistory *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (arg1) (arg1)->temperatures = *arg2;
+}
+
+
+SWIGEXPORT void * D_TemperingHistory_temperatures_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::optim::TemperingHistory *arg1 = 0 ;
+  std::vector< double > *result = 0 ;
+  
+  arg1 = (datamunge::optim::TemperingHistory *)jarg1;
+  result = (std::vector< double > *)& ((arg1)->temperatures);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_TemperingHistory_accepted_set(void * jarg1, void * jarg2) {
+  datamunge::optim::TemperingHistory *arg1 = 0 ;
+  std::vector< std::vector< char > > *arg2 = 0 ;
+  
+  arg1 = (datamunge::optim::TemperingHistory *)jarg1;
+  arg2 = (std::vector< std::vector< char > > *)jarg2;
+  if (arg1) (arg1)->accepted = *arg2;
+}
+
+
+SWIGEXPORT void * D_TemperingHistory_accepted_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::optim::TemperingHistory *arg1 = 0 ;
+  std::vector< std::vector< char > > *result = 0 ;
+  
+  arg1 = (datamunge::optim::TemperingHistory *)jarg1;
+  result = (std::vector< std::vector< char > > *)& ((arg1)->accepted);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_TemperingHistory_value_set(void * jarg1, void * jarg2) {
+  datamunge::optim::TemperingHistory *arg1 = 0 ;
+  std::vector< std::vector< double > > *arg2 = 0 ;
+  
+  arg1 = (datamunge::optim::TemperingHistory *)jarg1;
+  arg2 = (std::vector< std::vector< double > > *)jarg2;
+  if (arg1) (arg1)->value = *arg2;
+}
+
+
+SWIGEXPORT void * D_TemperingHistory_value_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::optim::TemperingHistory *arg1 = 0 ;
+  std::vector< std::vector< double > > *result = 0 ;
+  
+  arg1 = (datamunge::optim::TemperingHistory *)jarg1;
+  result = (std::vector< std::vector< double > > *)& ((arg1)->value);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_TemperingHistory_replica_set(void * jarg1, void * jarg2) {
+  datamunge::optim::TemperingHistory *arg1 = 0 ;
+  std::vector< std::vector< std::size_t > > *arg2 = 0 ;
+  
+  arg1 = (datamunge::optim::TemperingHistory *)jarg1;
+  arg2 = (std::vector< std::vector< std::size_t > > *)jarg2;
+  if (arg1) (arg1)->replica = *arg2;
+}
+
+
+SWIGEXPORT void * D_TemperingHistory_replica_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::optim::TemperingHistory *arg1 = 0 ;
+  std::vector< std::vector< std::size_t > > *result = 0 ;
+  
+  arg1 = (datamunge::optim::TemperingHistory *)jarg1;
+  result = (std::vector< std::vector< std::size_t > > *)& ((arg1)->replica);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_TemperingHistory_swaps_set(void * jarg1, void * jarg2) {
+  datamunge::optim::TemperingHistory *arg1 = 0 ;
+  std::vector< datamunge::optim::SwapAttempt > *arg2 = 0 ;
+  
+  arg1 = (datamunge::optim::TemperingHistory *)jarg1;
+  arg2 = (std::vector< datamunge::optim::SwapAttempt > *)jarg2;
+  if (arg1) (arg1)->swaps = *arg2;
+}
+
+
+SWIGEXPORT void * D_TemperingHistory_swaps_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::optim::TemperingHistory *arg1 = 0 ;
+  std::vector< datamunge::optim::SwapAttempt > *result = 0 ;
+  
+  arg1 = (datamunge::optim::TemperingHistory *)jarg1;
+  result = (std::vector< datamunge::optim::SwapAttempt > *)& ((arg1)->swaps);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_TemperingHistory_best_value_set(void * jarg1, void * jarg2) {
+  datamunge::optim::TemperingHistory *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  
+  arg1 = (datamunge::optim::TemperingHistory *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (arg1) (arg1)->best_value = *arg2;
+}
+
+
+SWIGEXPORT void * D_TemperingHistory_best_value_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::optim::TemperingHistory *arg1 = 0 ;
+  std::vector< double > *result = 0 ;
+  
+  arg1 = (datamunge::optim::TemperingHistory *)jarg1;
+  result = (std::vector< double > *)& ((arg1)->best_value);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_new_TemperingHistory() {
+  void * jresult = 0 ;
+  datamunge::optim::TemperingHistory *result = 0 ;
+  
+  result = (datamunge::optim::TemperingHistory *)new datamunge::optim::TemperingHistory();
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_delete_TemperingHistory(void * jarg1) {
+  datamunge::optim::TemperingHistory *arg1 = 0 ;
+  
+  arg1 = (datamunge::optim::TemperingHistory *)jarg1;
+  delete arg1;
+}
+
+
 SWIGEXPORT void * D_new_ParallelTempering__SWIG_0(void * jarg1) {
   void * jresult = 0 ;
   datamunge::optim::ParallelTemperingOptions arg1 ;
@@ -44034,7 +50274,7 @@ SWIGEXPORT void * D_new_ParallelTempering__SWIG_1() {
 }
 
 
-SWIGEXPORT double D_ParallelTempering_optimize(void * jarg1, void * jarg2, void * jarg3) {
+SWIGEXPORT double D_ParallelTempering_optimize__SWIG_0(void * jarg1, void * jarg2, void * jarg3) {
   double jresult = 0 ;
   datamunge::optim::ParallelTempering *arg1 = 0 ;
   datamunge::optim::ArbitraryFunction *arg2 = 0 ;
@@ -44053,6 +50293,36 @@ SWIGEXPORT double D_ParallelTempering_optimize(void * jarg1, void * jarg2, void 
     return 0;
   } 
   result = (double)((datamunge::optim::ParallelTempering const *)arg1)->optimize(*arg2,*arg3);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT double D_ParallelTempering_optimize__SWIG_1(void * jarg1, void * jarg2, void * jarg3, void * jarg4) {
+  double jresult = 0 ;
+  datamunge::optim::ParallelTempering *arg1 = 0 ;
+  datamunge::optim::ArbitraryFunction *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  datamunge::optim::TemperingHistory *arg4 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::optim::ParallelTempering *)jarg1;
+  arg2 = (datamunge::optim::ArbitraryFunction *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "datamunge::optim::ArbitraryFunction & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > & is null");
+    return 0;
+  } 
+  arg4 = (datamunge::optim::TemperingHistory *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "datamunge::optim::TemperingHistory & is null");
+    return 0;
+  } 
+  result = (double)((datamunge::optim::ParallelTempering const *)arg1)->optimize(*arg2,*arg3,*arg4);
   jresult = result;
   return jresult;
 }
@@ -46929,6 +53199,122 @@ SWIGEXPORT void D_delete_HMC(void * jarg1) {
 }
 
 
+SWIGEXPORT void D_HMCProposal_position_set(void * jarg1, void * jarg2) {
+  datamunge::bayes::HMCProposal *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  
+  arg1 = (datamunge::bayes::HMCProposal *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (arg1) (arg1)->position = *arg2;
+}
+
+
+SWIGEXPORT void * D_HMCProposal_position_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::bayes::HMCProposal *arg1 = 0 ;
+  std::vector< double > *result = 0 ;
+  
+  arg1 = (datamunge::bayes::HMCProposal *)jarg1;
+  result = (std::vector< double > *)& ((arg1)->position);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_HMCProposal_momentum_set(void * jarg1, void * jarg2) {
+  datamunge::bayes::HMCProposal *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  
+  arg1 = (datamunge::bayes::HMCProposal *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (arg1) (arg1)->momentum = *arg2;
+}
+
+
+SWIGEXPORT void * D_HMCProposal_momentum_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::bayes::HMCProposal *arg1 = 0 ;
+  std::vector< double > *result = 0 ;
+  
+  arg1 = (datamunge::bayes::HMCProposal *)jarg1;
+  result = (std::vector< double > *)& ((arg1)->momentum);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_HMCProposal_energy_change_set(void * jarg1, double jarg2) {
+  datamunge::bayes::HMCProposal *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::bayes::HMCProposal *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->energy_change = arg2;
+}
+
+
+SWIGEXPORT double D_HMCProposal_energy_change_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::bayes::HMCProposal *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::bayes::HMCProposal *)jarg1;
+  result = (double) ((arg1)->energy_change);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_new_HMCProposal() {
+  void * jresult = 0 ;
+  datamunge::bayes::HMCProposal *result = 0 ;
+  
+  result = (datamunge::bayes::HMCProposal *)new datamunge::bayes::HMCProposal();
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_delete_HMCProposal(void * jarg1) {
+  datamunge::bayes::HMCProposal *arg1 = 0 ;
+  
+  arg1 = (datamunge::bayes::HMCProposal *)jarg1;
+  delete arg1;
+}
+
+
+SWIGEXPORT void * D_hmc_proposal(void * jarg1, void * jarg2, void * jarg3, double jarg4, size_t jarg5) {
+  void * jresult = 0 ;
+  datamunge::optim::DifferentiableFunction *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  double arg4 ;
+  std::size_t arg5 ;
+  datamunge::bayes::HMCProposal result;
+  
+  arg1 = (datamunge::optim::DifferentiableFunction *)jarg1;
+  if (!arg1) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "datamunge::optim::DifferentiableFunction & is null");
+    return 0;
+  } 
+  arg2 = (std::vector< double > *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (double)jarg4;
+  arg5 = (std::size_t)jarg5;
+  result = datamunge::bayes::hmc_proposal(*arg1,(std::vector< double > const &)*arg2,(std::vector< double > const &)*arg3,arg4,SWIG_STD_MOVE(*(&arg5)));
+  jresult = new datamunge::bayes::HMCProposal(result); 
+  return jresult;
+}
+
+
 SWIGEXPORT double D_leapfrog_gaussian_acceptance__SWIG_0(double jarg1, size_t jarg2, double jarg3, size_t jarg4) {
   double jresult = 0 ;
   double arg1 ;
@@ -47306,6 +53692,116 @@ SWIGEXPORT void * D_NUTSResult_energy_get(void * jarg1) {
   
   arg1 = (datamunge::bayes::NUTSResult *)jarg1;
   result = (std::vector< double > *)& ((arg1)->energy);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_NUTSResult_accept_stat_set(void * jarg1, void * jarg2) {
+  datamunge::bayes::NUTSResult *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  
+  arg1 = (datamunge::bayes::NUTSResult *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (arg1) (arg1)->accept_stat = *arg2;
+}
+
+
+SWIGEXPORT void * D_NUTSResult_accept_stat_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::bayes::NUTSResult *arg1 = 0 ;
+  std::vector< double > *result = 0 ;
+  
+  arg1 = (datamunge::bayes::NUTSResult *)jarg1;
+  result = (std::vector< double > *)& ((arg1)->accept_stat);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_NUTSResult_warmup_samples_set(void * jarg1, void * jarg2) {
+  datamunge::bayes::NUTSResult *arg1 = 0 ;
+  std::vector< std::vector< double > > *arg2 = 0 ;
+  
+  arg1 = (datamunge::bayes::NUTSResult *)jarg1;
+  arg2 = (std::vector< std::vector< double > > *)jarg2;
+  if (arg1) (arg1)->warmup_samples = *arg2;
+}
+
+
+SWIGEXPORT void * D_NUTSResult_warmup_samples_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::bayes::NUTSResult *arg1 = 0 ;
+  std::vector< std::vector< double > > *result = 0 ;
+  
+  arg1 = (datamunge::bayes::NUTSResult *)jarg1;
+  result = (std::vector< std::vector< double > > *)& ((arg1)->warmup_samples);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_NUTSResult_warmup_step_size_set(void * jarg1, void * jarg2) {
+  datamunge::bayes::NUTSResult *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  
+  arg1 = (datamunge::bayes::NUTSResult *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (arg1) (arg1)->warmup_step_size = *arg2;
+}
+
+
+SWIGEXPORT void * D_NUTSResult_warmup_step_size_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::bayes::NUTSResult *arg1 = 0 ;
+  std::vector< double > *result = 0 ;
+  
+  arg1 = (datamunge::bayes::NUTSResult *)jarg1;
+  result = (std::vector< double > *)& ((arg1)->warmup_step_size);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_NUTSResult_warmup_accept_stat_set(void * jarg1, void * jarg2) {
+  datamunge::bayes::NUTSResult *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  
+  arg1 = (datamunge::bayes::NUTSResult *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (arg1) (arg1)->warmup_accept_stat = *arg2;
+}
+
+
+SWIGEXPORT void * D_NUTSResult_warmup_accept_stat_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::bayes::NUTSResult *arg1 = 0 ;
+  std::vector< double > *result = 0 ;
+  
+  arg1 = (datamunge::bayes::NUTSResult *)jarg1;
+  result = (std::vector< double > *)& ((arg1)->warmup_accept_stat);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_NUTSResult_warmup_tree_depth_set(void * jarg1, void * jarg2) {
+  datamunge::bayes::NUTSResult *arg1 = 0 ;
+  std::vector< int > *arg2 = 0 ;
+  
+  arg1 = (datamunge::bayes::NUTSResult *)jarg1;
+  arg2 = (std::vector< int > *)jarg2;
+  if (arg1) (arg1)->warmup_tree_depth = *arg2;
+}
+
+
+SWIGEXPORT void * D_NUTSResult_warmup_tree_depth_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::bayes::NUTSResult *arg1 = 0 ;
+  std::vector< int > *result = 0 ;
+  
+  arg1 = (datamunge::bayes::NUTSResult *)jarg1;
+  result = (std::vector< int > *)& ((arg1)->warmup_tree_depth);
   jresult = (void *)result;
   return jresult;
 }
@@ -48451,6 +54947,112 @@ SWIGEXPORT void D_delete_ODEOptions(void * jarg1) {
 }
 
 
+SWIGEXPORT void D_ODEExecutionLimits_max_attempts_set(void * jarg1, size_t jarg2) {
+  datamunge::ode::ODEExecutionLimits *arg1 = 0 ;
+  std::size_t arg2 ;
+  
+  arg1 = (datamunge::ode::ODEExecutionLimits *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  if (arg1) (arg1)->max_attempts = arg2;
+}
+
+
+SWIGEXPORT size_t D_ODEExecutionLimits_max_attempts_get(void * jarg1) {
+  size_t jresult = 0 ;
+  datamunge::ode::ODEExecutionLimits *arg1 = 0 ;
+  std::size_t result;
+  
+  arg1 = (datamunge::ode::ODEExecutionLimits *)jarg1;
+  result =  ((arg1)->max_attempts);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODEExecutionLimits_max_evaluations_set(void * jarg1, size_t jarg2) {
+  datamunge::ode::ODEExecutionLimits *arg1 = 0 ;
+  std::size_t arg2 ;
+  
+  arg1 = (datamunge::ode::ODEExecutionLimits *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  if (arg1) (arg1)->max_evaluations = arg2;
+}
+
+
+SWIGEXPORT size_t D_ODEExecutionLimits_max_evaluations_get(void * jarg1) {
+  size_t jresult = 0 ;
+  datamunge::ode::ODEExecutionLimits *arg1 = 0 ;
+  std::size_t result;
+  
+  arg1 = (datamunge::ode::ODEExecutionLimits *)jarg1;
+  result =  ((arg1)->max_evaluations);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODEExecutionLimits_max_solution_entries_set(void * jarg1, size_t jarg2) {
+  datamunge::ode::ODEExecutionLimits *arg1 = 0 ;
+  std::size_t arg2 ;
+  
+  arg1 = (datamunge::ode::ODEExecutionLimits *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  if (arg1) (arg1)->max_solution_entries = arg2;
+}
+
+
+SWIGEXPORT size_t D_ODEExecutionLimits_max_solution_entries_get(void * jarg1) {
+  size_t jresult = 0 ;
+  datamunge::ode::ODEExecutionLimits *arg1 = 0 ;
+  std::size_t result;
+  
+  arg1 = (datamunge::ode::ODEExecutionLimits *)jarg1;
+  result =  ((arg1)->max_solution_entries);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODEExecutionLimits_max_trace_entries_set(void * jarg1, size_t jarg2) {
+  datamunge::ode::ODEExecutionLimits *arg1 = 0 ;
+  std::size_t arg2 ;
+  
+  arg1 = (datamunge::ode::ODEExecutionLimits *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  if (arg1) (arg1)->max_trace_entries = arg2;
+}
+
+
+SWIGEXPORT size_t D_ODEExecutionLimits_max_trace_entries_get(void * jarg1) {
+  size_t jresult = 0 ;
+  datamunge::ode::ODEExecutionLimits *arg1 = 0 ;
+  std::size_t result;
+  
+  arg1 = (datamunge::ode::ODEExecutionLimits *)jarg1;
+  result =  ((arg1)->max_trace_entries);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_new_ODEExecutionLimits() {
+  void * jresult = 0 ;
+  datamunge::ode::ODEExecutionLimits *result = 0 ;
+  
+  result = (datamunge::ode::ODEExecutionLimits *)new datamunge::ode::ODEExecutionLimits();
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_delete_ODEExecutionLimits(void * jarg1) {
+  datamunge::ode::ODEExecutionLimits *arg1 = 0 ;
+  
+  arg1 = (datamunge::ode::ODEExecutionLimits *)jarg1;
+  delete arg1;
+}
+
+
 SWIGEXPORT void D_ODESolution_steps_taken_set(void * jarg1, size_t jarg2) {
   datamunge::ode::ODESolution *arg1 = 0 ;
   std::size_t arg2 ;
@@ -48553,6 +55155,566 @@ SWIGEXPORT void D_delete_ODESolution(void * jarg1) {
 }
 
 
+SWIGEXPORT void D_ODEEvaluation_time_set(void * jarg1, double jarg2) {
+  datamunge::ode::ODEEvaluation *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::ode::ODEEvaluation *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->time = arg2;
+}
+
+
+SWIGEXPORT double D_ODEEvaluation_time_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::ode::ODEEvaluation *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::ode::ODEEvaluation *)jarg1;
+  result = (double) ((arg1)->time);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODEEvaluation_state_set(void * jarg1, void * jarg2) {
+  datamunge::ode::ODEEvaluation *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  
+  arg1 = (datamunge::ode::ODEEvaluation *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (arg1) (arg1)->state = *arg2;
+}
+
+
+SWIGEXPORT void * D_ODEEvaluation_state_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::ode::ODEEvaluation *arg1 = 0 ;
+  std::vector< double > *result = 0 ;
+  
+  arg1 = (datamunge::ode::ODEEvaluation *)jarg1;
+  result = (std::vector< double > *)& ((arg1)->state);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODEEvaluation_derivative_set(void * jarg1, void * jarg2) {
+  datamunge::ode::ODEEvaluation *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  
+  arg1 = (datamunge::ode::ODEEvaluation *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (arg1) (arg1)->derivative = *arg2;
+}
+
+
+SWIGEXPORT void * D_ODEEvaluation_derivative_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::ode::ODEEvaluation *arg1 = 0 ;
+  std::vector< double > *result = 0 ;
+  
+  arg1 = (datamunge::ode::ODEEvaluation *)jarg1;
+  result = (std::vector< double > *)& ((arg1)->derivative);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_new_ODEEvaluation() {
+  void * jresult = 0 ;
+  datamunge::ode::ODEEvaluation *result = 0 ;
+  
+  result = (datamunge::ode::ODEEvaluation *)new datamunge::ode::ODEEvaluation();
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_delete_ODEEvaluation(void * jarg1) {
+  datamunge::ode::ODEEvaluation *arg1 = 0 ;
+  
+  arg1 = (datamunge::ode::ODEEvaluation *)jarg1;
+  delete arg1;
+}
+
+
+SWIGEXPORT void D_ODEAttempt_kind_set(void * jarg1, int jarg2) {
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  datamunge::ode::ODEAttemptKind arg2 ;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  arg2 = (datamunge::ode::ODEAttemptKind)jarg2; 
+  if (arg1) (arg1)->kind = arg2;
+}
+
+
+SWIGEXPORT int D_ODEAttempt_kind_get(void * jarg1) {
+  int jresult = 0 ;
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  datamunge::ode::ODEAttemptKind result;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  result = (datamunge::ode::ODEAttemptKind) ((arg1)->kind);
+  jresult = (int)result; 
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODEAttempt_time_before_set(void * jarg1, double jarg2) {
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->time_before = arg2;
+}
+
+
+SWIGEXPORT double D_ODEAttempt_time_before_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  result = (double) ((arg1)->time_before);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODEAttempt_step_set(void * jarg1, double jarg2) {
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->step = arg2;
+}
+
+
+SWIGEXPORT double D_ODEAttempt_step_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  result = (double) ((arg1)->step);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODEAttempt_before_set(void * jarg1, void * jarg2) {
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (arg1) (arg1)->before = *arg2;
+}
+
+
+SWIGEXPORT void * D_ODEAttempt_before_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  std::vector< double > *result = 0 ;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  result = (std::vector< double > *)& ((arg1)->before);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODEAttempt_proposed_set(void * jarg1, void * jarg2) {
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (arg1) (arg1)->proposed = *arg2;
+}
+
+
+SWIGEXPORT void * D_ODEAttempt_proposed_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  std::vector< double > *result = 0 ;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  result = (std::vector< double > *)& ((arg1)->proposed);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODEAttempt_time_after_set(void * jarg1, double jarg2) {
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->time_after = arg2;
+}
+
+
+SWIGEXPORT double D_ODEAttempt_time_after_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  result = (double) ((arg1)->time_after);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODEAttempt_error_norm_set(void * jarg1, double jarg2) {
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->error_norm = arg2;
+}
+
+
+SWIGEXPORT double D_ODEAttempt_error_norm_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  result = (double) ((arg1)->error_norm);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODEAttempt_error_widened_set(void * jarg1, unsigned int jarg2) {
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  bool arg2 ;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  arg2 = jarg2 ? true : false;
+  if (arg1) (arg1)->error_widened = arg2;
+}
+
+
+SWIGEXPORT unsigned int D_ODEAttempt_error_widened_get(void * jarg1) {
+  unsigned int jresult = 0 ;
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  bool result;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  result = (bool) ((arg1)->error_widened);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODEAttempt_accepted_set(void * jarg1, unsigned int jarg2) {
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  bool arg2 ;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  arg2 = jarg2 ? true : false;
+  if (arg1) (arg1)->accepted = arg2;
+}
+
+
+SWIGEXPORT unsigned int D_ODEAttempt_accepted_get(void * jarg1) {
+  unsigned int jresult = 0 ;
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  bool result;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  result = (bool) ((arg1)->accepted);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODEAttempt_evaluation_begin_set(void * jarg1, size_t jarg2) {
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  std::size_t arg2 ;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  if (arg1) (arg1)->evaluation_begin = arg2;
+}
+
+
+SWIGEXPORT size_t D_ODEAttempt_evaluation_begin_get(void * jarg1) {
+  size_t jresult = 0 ;
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  std::size_t result;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  result =  ((arg1)->evaluation_begin);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODEAttempt_evaluation_end_set(void * jarg1, size_t jarg2) {
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  std::size_t arg2 ;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  if (arg1) (arg1)->evaluation_end = arg2;
+}
+
+
+SWIGEXPORT size_t D_ODEAttempt_evaluation_end_get(void * jarg1) {
+  size_t jresult = 0 ;
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  std::size_t result;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  result =  ((arg1)->evaluation_end);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_new_ODEAttempt() {
+  void * jresult = 0 ;
+  datamunge::ode::ODEAttempt *result = 0 ;
+  
+  result = (datamunge::ode::ODEAttempt *)new datamunge::ode::ODEAttempt();
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_delete_ODEAttempt(void * jarg1) {
+  datamunge::ode::ODEAttempt *arg1 = 0 ;
+  
+  arg1 = (datamunge::ode::ODEAttempt *)jarg1;
+  delete arg1;
+}
+
+
+SWIGEXPORT void D_ODETrace_options_set(void * jarg1, void * jarg2) {
+  datamunge::ode::ODETrace *arg1 = 0 ;
+  datamunge::ode::ODEOptions *arg2 = 0 ;
+  
+  arg1 = (datamunge::ode::ODETrace *)jarg1;
+  arg2 = (datamunge::ode::ODEOptions *)jarg2;
+  if (arg1) (arg1)->options = *arg2;
+}
+
+
+SWIGEXPORT void * D_ODETrace_options_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::ode::ODETrace *arg1 = 0 ;
+  datamunge::ode::ODEOptions *result = 0 ;
+  
+  arg1 = (datamunge::ode::ODETrace *)jarg1;
+  result = (datamunge::ode::ODEOptions *)& ((arg1)->options);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODETrace_limits_set(void * jarg1, void * jarg2) {
+  datamunge::ode::ODETrace *arg1 = 0 ;
+  datamunge::ode::ODEExecutionLimits *arg2 = 0 ;
+  
+  arg1 = (datamunge::ode::ODETrace *)jarg1;
+  arg2 = (datamunge::ode::ODEExecutionLimits *)jarg2;
+  if (arg1) (arg1)->limits = *arg2;
+}
+
+
+SWIGEXPORT void * D_ODETrace_limits_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::ode::ODETrace *arg1 = 0 ;
+  datamunge::ode::ODEExecutionLimits *result = 0 ;
+  
+  arg1 = (datamunge::ode::ODETrace *)jarg1;
+  result = (datamunge::ode::ODEExecutionLimits *)& ((arg1)->limits);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODETrace_initial_state_set(void * jarg1, void * jarg2) {
+  datamunge::ode::ODETrace *arg1 = 0 ;
+  std::vector< double > *arg2 = 0 ;
+  
+  arg1 = (datamunge::ode::ODETrace *)jarg1;
+  arg2 = (std::vector< double > *)jarg2;
+  if (arg1) (arg1)->initial_state = *arg2;
+}
+
+
+SWIGEXPORT void * D_ODETrace_initial_state_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::ode::ODETrace *arg1 = 0 ;
+  std::vector< double > *result = 0 ;
+  
+  arg1 = (datamunge::ode::ODETrace *)jarg1;
+  result = (std::vector< double > *)& ((arg1)->initial_state);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODETrace_start_set(void * jarg1, double jarg2) {
+  datamunge::ode::ODETrace *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::ode::ODETrace *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->start = arg2;
+}
+
+
+SWIGEXPORT double D_ODETrace_start_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::ode::ODETrace *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::ode::ODETrace *)jarg1;
+  result = (double) ((arg1)->start);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODETrace_end_set(void * jarg1, double jarg2) {
+  datamunge::ode::ODETrace *arg1 = 0 ;
+  double arg2 ;
+  
+  arg1 = (datamunge::ode::ODETrace *)jarg1;
+  arg2 = (double)jarg2;
+  if (arg1) (arg1)->end = arg2;
+}
+
+
+SWIGEXPORT double D_ODETrace_end_get(void * jarg1) {
+  double jresult = 0 ;
+  datamunge::ode::ODETrace *arg1 = 0 ;
+  double result;
+  
+  arg1 = (datamunge::ode::ODETrace *)jarg1;
+  result = (double) ((arg1)->end);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODETrace_solution_set(void * jarg1, void * jarg2) {
+  datamunge::ode::ODETrace *arg1 = 0 ;
+  datamunge::ode::ODESolution *arg2 = 0 ;
+  
+  arg1 = (datamunge::ode::ODETrace *)jarg1;
+  arg2 = (datamunge::ode::ODESolution *)jarg2;
+  if (arg1) (arg1)->solution = *arg2;
+}
+
+
+SWIGEXPORT void * D_ODETrace_solution_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::ode::ODETrace *arg1 = 0 ;
+  datamunge::ode::ODESolution *result = 0 ;
+  
+  arg1 = (datamunge::ode::ODETrace *)jarg1;
+  result = (datamunge::ode::ODESolution *)& ((arg1)->solution);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODETrace_evaluations_set(void * jarg1, void * jarg2) {
+  datamunge::ode::ODETrace *arg1 = 0 ;
+  std::vector< datamunge::ode::ODEEvaluation > *arg2 = 0 ;
+  
+  arg1 = (datamunge::ode::ODETrace *)jarg1;
+  arg2 = (std::vector< datamunge::ode::ODEEvaluation > *)jarg2;
+  if (arg1) (arg1)->evaluations = *arg2;
+}
+
+
+SWIGEXPORT void * D_ODETrace_evaluations_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::ode::ODETrace *arg1 = 0 ;
+  std::vector< datamunge::ode::ODEEvaluation > *result = 0 ;
+  
+  arg1 = (datamunge::ode::ODETrace *)jarg1;
+  result = (std::vector< datamunge::ode::ODEEvaluation > *)& ((arg1)->evaluations);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODETrace_attempts_set(void * jarg1, void * jarg2) {
+  datamunge::ode::ODETrace *arg1 = 0 ;
+  std::vector< datamunge::ode::ODEAttempt > *arg2 = 0 ;
+  
+  arg1 = (datamunge::ode::ODETrace *)jarg1;
+  arg2 = (std::vector< datamunge::ode::ODEAttempt > *)jarg2;
+  if (arg1) (arg1)->attempts = *arg2;
+}
+
+
+SWIGEXPORT void * D_ODETrace_attempts_get(void * jarg1) {
+  void * jresult = 0 ;
+  datamunge::ode::ODETrace *arg1 = 0 ;
+  std::vector< datamunge::ode::ODEAttempt > *result = 0 ;
+  
+  arg1 = (datamunge::ode::ODETrace *)jarg1;
+  result = (std::vector< datamunge::ode::ODEAttempt > *)& ((arg1)->attempts);
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_ODETrace_captured_entries_set(void * jarg1, size_t jarg2) {
+  datamunge::ode::ODETrace *arg1 = 0 ;
+  std::size_t arg2 ;
+  
+  arg1 = (datamunge::ode::ODETrace *)jarg1;
+  arg2 = (std::size_t)jarg2;
+  if (arg1) (arg1)->captured_entries = arg2;
+}
+
+
+SWIGEXPORT size_t D_ODETrace_captured_entries_get(void * jarg1) {
+  size_t jresult = 0 ;
+  datamunge::ode::ODETrace *arg1 = 0 ;
+  std::size_t result;
+  
+  arg1 = (datamunge::ode::ODETrace *)jarg1;
+  result =  ((arg1)->captured_entries);
+  jresult = result;
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_new_ODETrace() {
+  void * jresult = 0 ;
+  datamunge::ode::ODETrace *result = 0 ;
+  
+  result = (datamunge::ode::ODETrace *)new datamunge::ode::ODETrace();
+  jresult = (void *)result;
+  return jresult;
+}
+
+
+SWIGEXPORT void D_delete_ODETrace(void * jarg1) {
+  datamunge::ode::ODETrace *arg1 = 0 ;
+  
+  arg1 = (datamunge::ode::ODETrace *)jarg1;
+  delete arg1;
+}
+
+
 SWIGEXPORT void * D_new_ODESolver__SWIG_0(void * jarg1) {
   void * jresult = 0 ;
   datamunge::ode::ODEOptions arg1 ;
@@ -48609,6 +55771,134 @@ SWIGEXPORT void * D_ODESolver_solve(void * jarg1, void * jarg2, void * jarg3, do
 }
 
 
+SWIGEXPORT void * D_ODESolver_solve_with_limits__SWIG_0(void * jarg1, void * jarg2, void * jarg3, double jarg4, double jarg5, void * jarg6) {
+  void * jresult = 0 ;
+  datamunge::ode::ODESolver *arg1 = 0 ;
+  datamunge::ode::RHS *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  double arg4 ;
+  double arg5 ;
+  datamunge::ode::ODEExecutionLimits arg6 ;
+  datamunge::ode::ODEExecutionLimits *argp6 ;
+  datamunge::ode::ODESolution result;
+  
+  arg1 = (datamunge::ode::ODESolver *)jarg1;
+  arg2 = (datamunge::ode::RHS *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "datamunge::ode::RHS & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (double)jarg4;
+  arg5 = (double)jarg5;
+  argp6 = (datamunge::ode::ODEExecutionLimits *)jarg6;
+  if (!argp6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::ode::ODEExecutionLimits");
+    return 0;
+  }
+  arg6 = *argp6; 
+  result = ((datamunge::ode::ODESolver const *)arg1)->solve_with_limits(*arg2,(std::vector< double > const &)*arg3,arg4,arg5,SWIG_STD_MOVE(*(&arg6)));
+  jresult = new datamunge::ode::ODESolution(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_ODESolver_solve_with_limits__SWIG_1(void * jarg1, void * jarg2, void * jarg3, double jarg4, double jarg5) {
+  void * jresult = 0 ;
+  datamunge::ode::ODESolver *arg1 = 0 ;
+  datamunge::ode::RHS *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  double arg4 ;
+  double arg5 ;
+  datamunge::ode::ODESolution result;
+  
+  arg1 = (datamunge::ode::ODESolver *)jarg1;
+  arg2 = (datamunge::ode::RHS *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "datamunge::ode::RHS & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (double)jarg4;
+  arg5 = (double)jarg5;
+  result = ((datamunge::ode::ODESolver const *)arg1)->solve_with_limits(*arg2,(std::vector< double > const &)*arg3,arg4,arg5);
+  jresult = new datamunge::ode::ODESolution(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_ODESolver_trace__SWIG_0(void * jarg1, void * jarg2, void * jarg3, double jarg4, double jarg5, void * jarg6) {
+  void * jresult = 0 ;
+  datamunge::ode::ODESolver *arg1 = 0 ;
+  datamunge::ode::RHS *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  double arg4 ;
+  double arg5 ;
+  datamunge::ode::ODEExecutionLimits arg6 ;
+  datamunge::ode::ODEExecutionLimits *argp6 ;
+  datamunge::ode::ODETrace result;
+  
+  arg1 = (datamunge::ode::ODESolver *)jarg1;
+  arg2 = (datamunge::ode::RHS *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "datamunge::ode::RHS & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (double)jarg4;
+  arg5 = (double)jarg5;
+  argp6 = (datamunge::ode::ODEExecutionLimits *)jarg6;
+  if (!argp6) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::ode::ODEExecutionLimits");
+    return 0;
+  }
+  arg6 = *argp6; 
+  result = ((datamunge::ode::ODESolver const *)arg1)->trace(*arg2,(std::vector< double > const &)*arg3,arg4,arg5,SWIG_STD_MOVE(*(&arg6)));
+  jresult = new datamunge::ode::ODETrace(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_ODESolver_trace__SWIG_1(void * jarg1, void * jarg2, void * jarg3, double jarg4, double jarg5) {
+  void * jresult = 0 ;
+  datamunge::ode::ODESolver *arg1 = 0 ;
+  datamunge::ode::RHS *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  double arg4 ;
+  double arg5 ;
+  datamunge::ode::ODETrace result;
+  
+  arg1 = (datamunge::ode::ODESolver *)jarg1;
+  arg2 = (datamunge::ode::RHS *)jarg2;
+  if (!arg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "datamunge::ode::RHS & is null");
+    return 0;
+  } 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (double)jarg4;
+  arg5 = (double)jarg5;
+  result = ((datamunge::ode::ODESolver const *)arg1)->trace(*arg2,(std::vector< double > const &)*arg3,arg4,arg5);
+  jresult = new datamunge::ode::ODETrace(result); 
+  return jresult;
+}
+
+
 SWIGEXPORT void * D_ODESolver_solve_builtin(void * jarg1, char * jarg2, void * jarg3, void * jarg4, double jarg5, double jarg6) {
   void * jresult = 0 ;
   datamunge::ode::ODESolver *arg1 = 0 ;
@@ -48640,6 +55930,162 @@ SWIGEXPORT void * D_ODESolver_solve_builtin(void * jarg1, char * jarg2, void * j
   arg6 = (double)jarg6;
   result = ((datamunge::ode::ODESolver const *)arg1)->solve_builtin((std::string const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,arg5,arg6);
   jresult = new datamunge::ode::ODESolution(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_ODESolver_solve_builtin_with_limits__SWIG_0(void * jarg1, char * jarg2, void * jarg3, void * jarg4, double jarg5, double jarg6, void * jarg7) {
+  void * jresult = 0 ;
+  datamunge::ode::ODESolver *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  double arg5 ;
+  double arg6 ;
+  datamunge::ode::ODEExecutionLimits arg7 ;
+  datamunge::ode::ODEExecutionLimits *argp7 ;
+  datamunge::ode::ODESolution result;
+  
+  arg1 = (datamunge::ode::ODESolver *)jarg1;
+  if (!jarg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  std::string arg2_str(jarg2);
+  arg2 = &arg2_str; 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (double)jarg5;
+  arg6 = (double)jarg6;
+  argp7 = (datamunge::ode::ODEExecutionLimits *)jarg7;
+  if (!argp7) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::ode::ODEExecutionLimits");
+    return 0;
+  }
+  arg7 = *argp7; 
+  result = ((datamunge::ode::ODESolver const *)arg1)->solve_builtin_with_limits((std::string const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,arg5,arg6,SWIG_STD_MOVE(*(&arg7)));
+  jresult = new datamunge::ode::ODESolution(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_ODESolver_solve_builtin_with_limits__SWIG_1(void * jarg1, char * jarg2, void * jarg3, void * jarg4, double jarg5, double jarg6) {
+  void * jresult = 0 ;
+  datamunge::ode::ODESolver *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  double arg5 ;
+  double arg6 ;
+  datamunge::ode::ODESolution result;
+  
+  arg1 = (datamunge::ode::ODESolver *)jarg1;
+  if (!jarg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  std::string arg2_str(jarg2);
+  arg2 = &arg2_str; 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (double)jarg5;
+  arg6 = (double)jarg6;
+  result = ((datamunge::ode::ODESolver const *)arg1)->solve_builtin_with_limits((std::string const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,arg5,arg6);
+  jresult = new datamunge::ode::ODESolution(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_ODESolver_trace_builtin__SWIG_0(void * jarg1, char * jarg2, void * jarg3, void * jarg4, double jarg5, double jarg6, void * jarg7) {
+  void * jresult = 0 ;
+  datamunge::ode::ODESolver *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  double arg5 ;
+  double arg6 ;
+  datamunge::ode::ODEExecutionLimits arg7 ;
+  datamunge::ode::ODEExecutionLimits *argp7 ;
+  datamunge::ode::ODETrace result;
+  
+  arg1 = (datamunge::ode::ODESolver *)jarg1;
+  if (!jarg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  std::string arg2_str(jarg2);
+  arg2 = &arg2_str; 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (double)jarg5;
+  arg6 = (double)jarg6;
+  argp7 = (datamunge::ode::ODEExecutionLimits *)jarg7;
+  if (!argp7) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "Attempt to dereference null datamunge::ode::ODEExecutionLimits");
+    return 0;
+  }
+  arg7 = *argp7; 
+  result = ((datamunge::ode::ODESolver const *)arg1)->trace_builtin((std::string const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,arg5,arg6,SWIG_STD_MOVE(*(&arg7)));
+  jresult = new datamunge::ode::ODETrace(result); 
+  return jresult;
+}
+
+
+SWIGEXPORT void * D_ODESolver_trace_builtin__SWIG_1(void * jarg1, char * jarg2, void * jarg3, void * jarg4, double jarg5, double jarg6) {
+  void * jresult = 0 ;
+  datamunge::ode::ODESolver *arg1 = 0 ;
+  std::string *arg2 = 0 ;
+  std::vector< double > *arg3 = 0 ;
+  std::vector< double > *arg4 = 0 ;
+  double arg5 ;
+  double arg6 ;
+  datamunge::ode::ODETrace result;
+  
+  arg1 = (datamunge::ode::ODESolver *)jarg1;
+  if (!jarg2) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "null string");
+    return 0;
+  }
+  std::string arg2_str(jarg2);
+  arg2 = &arg2_str; 
+  arg3 = (std::vector< double > *)jarg3;
+  if (!arg3) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg4 = (std::vector< double > *)jarg4;
+  if (!arg4) {
+    SWIG_DSetPendingException(SWIG_DNullReferenceException, "std::vector< double > const & is null");
+    return 0;
+  } 
+  arg5 = (double)jarg5;
+  arg6 = (double)jarg6;
+  result = ((datamunge::ode::ODESolver const *)arg1)->trace_builtin((std::string const &)*arg2,(std::vector< double > const &)*arg3,(std::vector< double > const &)*arg4,arg5,arg6);
+  jresult = new datamunge::ode::ODETrace(result); 
   return jresult;
 }
 

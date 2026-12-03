@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Stage the R package inputs without copying other languages' build trees."""
 
+import argparse
 import shutil
 import subprocess
 from pathlib import Path
@@ -9,7 +10,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    stage = ROOT / "build/r/source/datamunger"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stage", type=Path, default=ROOT / "build/r/source/datamunger",
+                        help="staging directory (replaced)")
+    parser.add_argument("--output", type=Path, default=ROOT / "dist",
+                        help="directory receiving datamunger_<version>.tar.gz")
+    args = parser.parse_args()
+    stage = args.stage.resolve()
     if stage.exists():
         shutil.rmtree(stage)
     stage.mkdir(parents=True)
@@ -19,16 +26,16 @@ def main():
         "R",
         "man",
         "inst",
-        "include",
-        "lib_sources.txt",
         "src/Makevars",
         "src/Makevars.win",
         "src/datamunge",
-        "src/datamunge_r_wrap.cpp",
+        # The wrapper parts include datamunger/rosetta/bindings.hpp relative to src/.
+        "src/datamunger/rosetta",
         "tests/testthat",
         "tests/testthat.R",
     ]
-    inputs += [p.name for p in ROOT.glob("LICENSE*") if p.is_file()]
+    # Rosetta splits the wrapper into parts (scripts/prebuild_bindings.py r); ship all of them.
+    inputs += sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "src").glob("datamunge_r_wrap*.cpp"))
     for name in inputs:
         source, target = ROOT / name, stage / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -42,8 +49,14 @@ def main():
             )
         else:
             shutil.copy2(source, target)
-    output = ROOT / "dist"
-    output.mkdir(exist_ok=True)
+    # Headers go under src/ (Makevars: -Iinclude), a standard package directory that R does not install.
+    shutil.copytree(ROOT / "include", stage / "src/include")
+    # CRAN's form of "MIT + file LICENSE": the year and holder only; the full text is in the repository.
+    holder = next(line for line in (ROOT / "LICENSE").read_text().splitlines() if line.startswith("Copyright"))
+    year, _, owner = holder.removeprefix("Copyright (c)").strip().partition(" ")
+    (stage / "LICENSE").write_text(f"YEAR: {year}\nCOPYRIGHT HOLDER: {owner}\n")
+    output = args.output.resolve()
+    output.mkdir(parents=True, exist_ok=True)
     subprocess.run(
         ["R", "CMD", "build", "--no-manual", "--no-build-vignettes", str(stage)],
         cwd=output,

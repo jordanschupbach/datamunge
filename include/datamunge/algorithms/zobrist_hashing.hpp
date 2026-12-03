@@ -14,6 +14,8 @@
 /// It is the standard hashing scheme in chess/Go engines and, more broadly, for hashing
 /// sets under incremental element insertion/removal.
 
+#include <datamunge/algorithms/zobrist_hashing.h>
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/dstruct/dataframe.hpp>
 
 #include <cstddef>
@@ -71,15 +73,14 @@ struct ZobristTable {
 /// - A. L. Zobrist (1970), Wisconsin TR88, https://research.cs.wisc.edu/techreports/1970/TR88.pdf
 /// @see ZobristTable, zobrist_update()
 inline ZobristTable zobrist_init(std::size_t num_cells, std::size_t num_pieces, std::uint64_t seed = 0) {
-    if (num_pieces == 0) throw std::invalid_argument("zobrist_init: no categories");
-    ZobristTable                             t;
+    datamunge_random_MersenneTwister64 rng;
+    base::check(datamunge_algorithms_zobrist_seed(&rng, num_pieces, seed));
+    ZobristTable                       t;
     t.num_cells  = num_cells;
     t.num_pieces = num_pieces;
-    std::mt19937_64                          rng(seed);
-    std::uniform_int_distribution<std::uint64_t> dist;
     t.keys.assign(num_cells, std::vector<std::uint64_t>(num_pieces, 0));
     for (std::size_t c = 0; c < num_cells; ++c)
-        for (std::size_t p = 0; p < num_pieces; ++p) t.keys[c][p] = (p == 0) ? 0ULL : dist(rng);
+        datamunge_algorithms_zobrist_fill_row(&rng, num_pieces, t.keys[c].data());
     return t;
 }
 

@@ -87,6 +87,15 @@ namespace eval ::datamunge {
     variable BCType
     array set BCType {Dirichlet 0 Neumann 1 Robin 2}
 
+    # CaliperEventKind -- Kind of one actual antipodal support decision.
+    #
+    #   Values are the enumerator names; arguments also take the integer value.
+    #   Enumerators: AreaAdvance (0), AreaStop (1), PairTest (2).
+    #   The array datamunge::CaliperEventKind maps each name to its value.
+    #
+    variable CaliperEventKind
+    array set CaliperEventKind {AreaAdvance 0 AreaStop 1 PairTest 2}
+
     # DTWPredecessor -- Selected predecessor of an actual positive DTW cell. advance_a changes the first coordinate, advance_b the second. Finite ties prefer diagonal, then advance_a, then advance_b. Unrepresentable accumulated costs have no finite predecessor witness; successful traceback never uses them.
     #
     #   Values are the enumerator names; arguments also take the integer value.
@@ -114,7 +123,16 @@ namespace eval ::datamunge {
     variable HullPass
     array set HullPass {lower 0 upper 1}
 
-    # Orientation -- The C++ enumeration datamunge::geometry::Orientation.
+    # KDProbeAction -- Actual nearest-query phase: visited point or post-near-subtree far-plane decision.
+    #
+    #   Values are the enumerator names; arguments also take the integer value.
+    #   Enumerators: Visit (0), FarPlane (1).
+    #   The array datamunge::KDProbeAction maps each name to its value.
+    #
+    variable KDProbeAction
+    array set KDProbeAction {Visit 0 FarPlane 1}
+
+    # Orientation -- Exact orientation of three stored finite binary64 points.
     #
     #   Values are the enumerator names; arguments also take the integer value.
     #   Enumerators: Collinear (0), Clockwise (1), CounterClockwise (2).
@@ -122,6 +140,24 @@ namespace eval ::datamunge {
     #
     variable Orientation
     array set Orientation {Collinear 0 Clockwise 1 CounterClockwise 2}
+
+    # SegmentContact -- Exact intersection-set type for two closed finite segments.
+    #
+    #   Values are the enumerator names; arguments also take the integer value.
+    #   Enumerators: None (0), Point (1), Overlap (2).
+    #   The array datamunge::SegmentContact maps each name to its value.
+    #
+    variable SegmentContact
+    array set SegmentContact {None 0 Point 1 Overlap 2}
+
+    # MarkerShape -- One drawn layer of a plot (points, a line, bars, a box, a polygon, a label, or segments), as stored by RPlot's layer verbs and read back through Plot::series(). Marker drawn at each point of a scatter layer. Shapes give a second, colour-free cue for groups (redundant encoding), so figures stay readable in greyscale and for colour-blind readers.
+    #
+    #   Values are the enumerator names; arguments also take the integer value.
+    #   Enumerators: Circle (0), Square (1), Triangle (2), Diamond (3), Cross (4).
+    #   The array datamunge::MarkerShape maps each name to its value.
+    #
+    variable MarkerShape
+    array set MarkerShape {Circle 0 Square 1 Triangle 2 Diamond 3 Cross 4}
 
     # ImageMode -- The number of stored bytes per pixel doubles as the mode's own value (1/2/3/4), so `channels()` never needs a separate lookup table.
     #
@@ -141,7 +177,16 @@ namespace eval ::datamunge {
     variable ResampleFilter
     array set ResampleFilter {Nearest 0 Bilinear 1}
 
-    # StepMethod -- The C++ enumeration datamunge::ode::StepMethod.
+    # ODEAttemptKind -- Actual selected step kernel, distinguishing startup/shortened Adams tails.
+    #
+    #   Values are the enumerator names; arguments also take the integer value.
+    #   Enumerators: fixed_step (0), rk45_trial (1), rk4_startup (2), adams_bashforth (3), adams_pece (4), rk4_tail (5).
+    #   The array datamunge::ODEAttemptKind maps each name to its value.
+    #
+    variable ODEAttemptKind
+    array set ODEAttemptKind {fixed_step 0 rk45_trial 1 rk4_startup 2 adams_bashforth 3 adams_pece 4 rk4_tail 5}
+
+    # StepMethod -- Original native explicit/adaptive/PECE method selectors.
     #
     #   Values are the enumerator names; arguments also take the integer value.
     #   Enumerators: Euler (0), Midpoint (1), RK4 (2), RK45 (3), AdamsBashforth (4), AdamsMoulton (5).
@@ -821,6 +866,101 @@ namespace eval ::datamunge {
     #
     proc discriminant {p} {}
 
+    # terrain_colors -- `n` colours from green through yellow and brown to near-white, as R's `terrain.colors(n)`.
+    #
+    #   usage: datamunge::terrain_colors n
+    #   args:
+    #     n - unsigned int: Number of colours (at least 1).
+    #   result: list of RGB - The palette, low to high.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If `n` is 0.
+    #
+    proc terrain_colors {n} {}
+
+    # diverging_colors -- `n` colours from dark blue through white to dark red, a diverging palette for signed values such as correlations (ColorBrewer's RdBu, reversed so that low is blue).
+    #
+    #   Interpolates linearly between the seven RdBu anchor colours; an odd `n` puts pure
+    #   near-white (247, 247, 247) in the middle, so with `z_min = -z_max` in RPlot::image() zero
+    #   maps to white.
+    #
+    #   References:
+    #   - C. Brewer, ColorBrewer 2.0 (RdBu scheme): https://colorbrewer2.org
+    #
+    #   usage: datamunge::diverging_colors n
+    #   args:
+    #     n - unsigned int: Number of colours (at least 1; 1 gives the white midpoint).
+    #   result: list of RGB - The palette, low (blue) to high (red).
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If `n` is 0.
+    #   see: terrain_colors(), RPlot::image()
+    #   example:
+    #     const auto pal = dm::graphics::diverging_colors(3);
+    #     std::print("{} {} {}\n", pal[0].r, pal[1].g, pal[2].r);  // 33 247 178
+    #
+    proc diverging_colors {n} {}
+
+    # viridis_colors -- `n` colours of the viridis scale, from dark purple through blue and green to yellow, matching R's `viridisLite::viridis(n)` at n = 10.
+    #
+    #   Viridis is perceptually uniform, so equal steps in value look like equal steps in colour,
+    #   and it stays readable in greyscale and for the common forms of colour blindness. Colours are
+    #   interpolated linearly between viridis(10)'s ten anchors.
+    #
+    #   References:
+    #   - S. van der Walt and N. Smith (2015). "mpl colourmaps" (viridis): https://bids.github.io/colormap/
+    #   - viridisLite: https://sjmgarnier.github.io/viridisLite/
+    #
+    #   usage: datamunge::viridis_colors n
+    #   args:
+    #     n - unsigned int: Number of colours (at least 1).
+    #   result: list of RGB - The palette, low (purple) to high (yellow).
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If `n` is 0.
+    #   see: value_colors(), terrain_colors()
+    #   example:
+    #     const auto pal = dm::graphics::viridis_colors(10);
+    #     std::print("{} {} {}\n", pal[0].r, pal[5].g, pal[9].b);  // 68 158 37
+    #
+    proc viridis_colors {n} {}
+
+    # value_colors -- One colour per value on a continuous scale, for colouring scatter points by a numeric variable (ggplot2's `scale_colour_viridis_c()`).
+    #
+    #   Each value is mapped linearly from [`z_min`, `z_max`] to the palette and rounded to the
+    #   nearest entry; values outside are clamped, NaN values get grey (190, 190, 190), and a zero
+    #   range maps everything to the middle colour. Pass the result to RPlot::points_colored().
+    #
+    #   usage: datamunge::value_colors values ?palette? ?z_min? ?z_max?
+    #   args:
+    #     values - list of double: Values to colour.
+    #     palette - list of RGB, optional (C++ default value): Colours from low to high (default viridis_colors(256)).
+    #     z_min - double, optional (C++ default value): Value of the first colour; NaN (the default) uses the smallest value.
+    #     z_max - double, optional (C++ default value): Value of the last colour; NaN (the default) uses the largest value.
+    #   result: list of RGB - One colour per value.
+    #   see: viridis_colors(), RPlot::points_colored()
+    #   example:
+    #     const auto cols = dm::graphics::value_colors({0.0, 0.5, 1.0}, dm::graphics::viridis_colors(3));
+    #     std::print("{} {} {}\n", cols[0].r, cols[1].r, cols[2].r);  // 68 35 253
+    #
+    proc value_colors {values {palette {}} {z_min {}} {z_max {}}} {}
+
+    # hmc_proposal -- Integrate one HMC proposal with fixed step size and caller-provided momentum. The mass matrix is the identity. The caller can apply the Metropolis correction by accepting when log(uniform) is less than -energy_change.
+    #
+    #   dm::bayes::AutodiffModel density([](auto&, const auto& q) { return -.5 * q[0] * q[0]; });
+    #       auto proposal = dm::bayes::hmc_proposal(density, {1.0}, {0.0}, .1, 10);
+    #
+    #   usage: datamunge::hmc_proposal log_posterior position momentum step_size num_steps
+    #   args:
+    #     log_posterior - DifferentiableFunction: Differentiable log density, up to an additive constant.
+    #     position - list of double: Finite initial position on the unconstrained scale.
+    #     momentum - list of double: Finite initial momentum with the same dimension.
+    #     step_size - double: Positive finite leapfrog step size.
+    #     num_steps - unsigned int: Positive number of leapfrog steps.
+    #   result: HMCProposal - Proposed position and momentum and their signed energy change. Nonfinite proposed energy is reported as computed for divergence diagnostics.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Invalid dimensions, inputs or step size.
+    #   see: HMC, leapfrog_gaussian_acceptance()
+    #
+    proc hmc_proposal {log_posterior position momentum step_size num_steps} {}
+
     # leapfrog_gaussian_acceptance -- Exact expected Metropolis acceptance of one HMC proposal (fixed step size and number of leapfrog steps, unit mass) on a one-dimensional
     #
     #   `N(m,s^2)` target, started
@@ -1402,10 +1542,12 @@ namespace eval ::datamunge {
     #
     proc data_home {} {}
 
-    # downloadable -- The names fetch() accepts, sorted: "california_housing", "cifar10", "cifar100", "diamonds", "fashion_mnist", "karate_club", "mnist", "rebot_devarm", "sudoku".
+    # downloadable -- Sorted canonical names accepted by fetch(), including audited UCI tables.
+    #
+    #   UCI aliases are listed by datasets::uci_catalog().
     #
     #   usage: datamunge::downloadable
-    #   result: list of string
+    #   result: list of string - An owned list of names, with no network or filesystem access.
     #   example:
     #     for (const auto& name : dm::datasets::downloadable()) std::print("{}\n", name);
     #
@@ -1413,7 +1555,9 @@ namespace eval ::datamunge {
 
     # fetch -- Makes sure a downloadable dataset is on disk and returns where it is.
     #
-    #   For the tabular datasets ("diamonds", "california_housing") this is the CSV file. For the
+    #   For tabular datasets this is the CSV file. UCI names such as "uci_53"
+    #   and "uci_iris" point to the same cache. UCI verifies size and SHA-256 on
+    #   every access and stages complete bytes before publishing them. For the
     #   image datasets it is a directory: "mnist" and "fashion_mnist" hold the four uncompressed
     #   IDX files (`train-images-idx3-ubyte`, ...); "cifar10" holds `data_batch_1..5.bin` and
     #   `test_batch.bin`; "cifar100" holds `train.bin` and `test.bin` (the binary versions);
@@ -1437,8 +1581,8 @@ namespace eval ::datamunge {
     #
     #   usage: datamunge::fetch name ?directory?
     #   args:
-    #     name - string: One of downloadable().
-    #     directory - string, default {}: Where the files live; empty means `data_home() + "/" + name`. Files already present there are used as they are, except DevArm and karate_club's verified files.
+    #     name - string: One of downloadable() or a registered UCI alias.
+    #     directory - string, default {}: Where the files live; empty means `data_home() + "/" + name`. Files already present there are used as they are, except UCI, DevArm and karate_club's verified files.
     #   result: string - The local path of the CSV file or the dataset directory.
     #   errors:
     #     {DATAMUNGE invalid_argument} for an unknown name.
@@ -1740,82 +1884,6 @@ namespace eval ::datamunge {
     #
     proc sample_gaussian_points {{count 40} {seed 20240728} {max_points 1000000}} {}
 
-    # terrain_colors -- `n` colours from green through yellow and brown to near-white, as R's `terrain.colors(n)`.
-    #
-    #   usage: datamunge::terrain_colors n
-    #   args:
-    #     n - unsigned int: Number of colours (at least 1).
-    #   result: list of RGB - The palette, low to high.
-    #   errors:
-    #     {DATAMUNGE invalid_argument} If `n` is 0.
-    #
-    proc terrain_colors {n} {}
-
-    # diverging_colors -- `n` colours from dark blue through white to dark red, a diverging palette for signed values such as correlations (ColorBrewer's RdBu, reversed so that low is blue).
-    #
-    #   Interpolates linearly between the seven RdBu anchor colours; an odd `n` puts pure
-    #   near-white (247, 247, 247) in the middle, so with `z_min = -z_max` in RPlot::image() zero
-    #   maps to white.
-    #
-    #   References:
-    #   - C. Brewer, ColorBrewer 2.0 (RdBu scheme): https://colorbrewer2.org
-    #
-    #   usage: datamunge::diverging_colors n
-    #   args:
-    #     n - unsigned int: Number of colours (at least 1; 1 gives the white midpoint).
-    #   result: list of RGB - The palette, low (blue) to high (red).
-    #   errors:
-    #     {DATAMUNGE invalid_argument} If `n` is 0.
-    #   see: terrain_colors(), RPlot::image()
-    #   example:
-    #     const auto pal = dm::graphics::diverging_colors(3);
-    #     std::print("{} {} {}\n", pal[0].r, pal[1].g, pal[2].r);  // 33 247 178
-    #
-    proc diverging_colors {n} {}
-
-    # viridis_colors -- `n` colours of the viridis scale, from dark purple through blue and green to yellow, matching R's `viridisLite::viridis(n)` at n = 10.
-    #
-    #   Viridis is perceptually uniform, so equal steps in value look like equal steps in colour,
-    #   and it stays readable in greyscale and for the common forms of colour blindness. Colours are
-    #   interpolated linearly between viridis(10)'s ten anchors.
-    #
-    #   References:
-    #   - S. van der Walt and N. Smith (2015). "mpl colourmaps" (viridis): https://bids.github.io/colormap/
-    #   - viridisLite: https://sjmgarnier.github.io/viridisLite/
-    #
-    #   usage: datamunge::viridis_colors n
-    #   args:
-    #     n - unsigned int: Number of colours (at least 1).
-    #   result: list of RGB - The palette, low (purple) to high (yellow).
-    #   errors:
-    #     {DATAMUNGE invalid_argument} If `n` is 0.
-    #   see: value_colors(), terrain_colors()
-    #   example:
-    #     const auto pal = dm::graphics::viridis_colors(10);
-    #     std::print("{} {} {}\n", pal[0].r, pal[5].g, pal[9].b);  // 68 158 37
-    #
-    proc viridis_colors {n} {}
-
-    # value_colors -- One colour per value on a continuous scale, for colouring scatter points by a numeric variable (ggplot2's `scale_colour_viridis_c()`).
-    #
-    #   Each value is mapped linearly from [`z_min`, `z_max`] to the palette and rounded to the
-    #   nearest entry; values outside are clamped, NaN values get grey (190, 190, 190), and a zero
-    #   range maps everything to the middle colour. Pass the result to RPlot::points_colored().
-    #
-    #   usage: datamunge::value_colors values ?palette? ?z_min? ?z_max?
-    #   args:
-    #     values - list of double: Values to colour.
-    #     palette - list of RGB, optional (C++ default value): Colours from low to high (default viridis_colors(256)).
-    #     z_min - double, optional (C++ default value): Value of the first colour; NaN (the default) uses the smallest value.
-    #     z_max - double, optional (C++ default value): Value of the last colour; NaN (the default) uses the largest value.
-    #   result: list of RGB - One colour per value.
-    #   see: viridis_colors(), RPlot::points_colored()
-    #   example:
-    #     const auto cols = dm::graphics::value_colors({0.0, 0.5, 1.0}, dm::graphics::viridis_colors(3));
-    #     std::print("{} {} {}\n", cols[0].r, cols[1].r, cols[2].r);  // 68 35 253
-    #
-    proc value_colors {values {palette {}} {z_min {}} {z_max {}}} {}
-
     # dtw_trace_entries -- Compute the complete logical capture size without allocating a DTW matrix. Checks positive lengths, int path-index representability and size_t geometry. A representable count does not promise that the corresponding buffers fit memory.
     #
     #   usage: datamunge::dtw_trace_entries n m
@@ -1951,82 +2019,148 @@ namespace eval ::datamunge {
     #
     proc discrete_frechet_distance {p q} {}
 
-    # circle_from_one_point -- Calls C++ datamunge::geometry::detail::circle_from_one_point.
+    # min_enclosing_circle -- Compute a seeded incremental enclosing circle using three nested loops. Fixed MT19937-64 seed42 and std::shuffle preserve ordinary processing order on the same standard library. One/two/three-point boundary rebuilds use translated long-double geometry, exact orientation for collinearity, and overflow checks. Collinear triples use the farthest-pair diameter. Containment tolerance is1e-9*max(1,radius), so the returned circle is a numerical approximation, not an exact enclosure/minimality certificate. O(n^3) worst-case tests, O(n) copied driver storage. No expected-linear guarantee for this particular loop implementation or timing claim.
     #
-    #   usage: datamunge::circle_from_one_point p
-    #   args:
-    #     p - Point2D
-    #   result: Circle
-    #
-    proc circle_from_one_point {p} {}
-
-    # circle_from_two_points -- Calls C++ datamunge::geometry::detail::circle_from_two_points.
-    #
-    #   usage: datamunge::circle_from_two_points a b
-    #   args:
-    #     a - Point2D
-    #     b - Point2D
-    #   result: Circle
-    #
-    proc circle_from_two_points {a b} {}
-
-    # circle_from_three_points -- Calls C++ datamunge::geometry::detail::circle_from_three_points.
-    #
-    #   usage: datamunge::circle_from_three_points a b c
-    #   args:
-    #     a - Point2D
-    #     b - Point2D
-    #     c - Point2D
-    #   result: Circle
-    #
-    proc circle_from_three_points {a b c} {}
-
-    # circle_contains -- Calls C++ datamunge::geometry::detail::circle_contains.
-    #
-    #   usage: datamunge::circle_contains circle p
-    #   args:
-    #     circle - Circle
-    #     p - Point2D
-    #   result: bool
-    #
-    proc circle_contains {circle p} {}
-
-    # min_enclosing_circle -- The smallest circle enclosing every point in `points` (Welzl's algorithm, the classical "incremental with boundary point sets" formulation: a point violating the current circle must lie on the boundary of the true minimal circle, so it's fixed in place and the problem re-solved for the remaining points). Points are shuffled first (fixed seed, for determinism) since the algorithm's expected running time depends on processing order; this implementation skips the further "move-to-front" optimization real Welzl uses for guaranteed expected-linear time; O(n^3) worst case here is still polynomial and far simpler to get right, matching this module's usual complexity/simplicity tradeoff. Throws std::invalid_argument for an empty input.
+    #   References:
+    #   - E. Welzl (1991), Smallest enclosing disks (balls and ellipsoids), LNCS555,359–370, doi:10.1007/BFb0038202 (boundary-set framework; explicit nested-loop variant here).
     #
     #   usage: datamunge::min_enclosing_circle points
     #   args:
-    #     points - list of Point2D
-    #   result: Circle
+    #     points - list of Point2D: Nonempty finite points; duplicates and collinearity allowed.
+    #   result: Circle - Owned finite center/radius.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If input is empty or nonfinite.
+    #     {DATAMUNGE overflow_error} If rebuilt center/radius is unrepresentable.
+    #   see: min_enclosing_circle_trace(), enclosing_circle_check()
+    #   example:
+    #     auto c=dm::geometry::min_enclosing_circle({{0,0},{2,0},{1,0}});
+    #     std::print("{} {}\n",c.center.x,c.radius); // 1 1
     #
     proc min_enclosing_circle {points} {}
 
-    # point_in_polygon -- True if `point` lies strictly inside the simple polygon `vertices` (given in either winding order), via the standard even-odd ray-casting rule (Franklin's PNPOLY). Behavior for a point exactly on an edge is unspecified (as it is for every ray-casting implementation) -- it may be reported as inside or outside depending on which edge and floating-point rounding.
+    # min_enclosing_circle_trace -- Capture actual containment/rebuild events of the ordinary producer. No replay. Three copies/identity units per input are pre-admitted, then one per actual test. No partial trace escapes a quota failure. History storage is proportional to admitted entries; zero disables the optional cap.
     #
-    #   usage: datamunge::point_in_polygon point vertices
+    #   usage: datamunge::min_enclosing_circle_trace points ?max_entries?
     #   args:
-    #     point - Point2D
-    #     vertices - list of Point2D
-    #   result: bool
+    #     points - list of Point2D: Nonempty finite points, retained by value in original order.
+    #     max_entries - unsigned int, default 1000000: Capture cap, default1000000; zero disables.
+    #   result: EnclosingCircleTrace - Owned actual order, events and final circle.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If input is empty or nonfinite.
+    #     {DATAMUNGE overflow_error} If circle geometry is unrepresentable.
+    #     {DATAMUNGE length_error} If quota/count geometry exceeds its limit.
+    #     {DATAMUNGE bad_alloc} If allocation fails.
+    #   see: EnclosingCircleTrace
+    #   example:
+    #     auto t=dm::geometry::min_enclosing_circle_trace({{0,0},{2,0}});
+    #     std::print("{}\n",t.captured_entries); // 8
     #
-    proc point_in_polygon {point vertices} {}
+    proc min_enclosing_circle_trace {points {max_entries 1000000}} {}
 
-    # signed_polygon_area -- The polygon's signed area via the shoelace formula: positive for counterclockwise-ordered vertices, negative for clockwise.
+    # enclosing_circle_check -- Check supplied points using the producer's radial containment tolerance. O(n) work/storage. No mutation, fitting or exact support/minimality assertion.
     #
-    #   usage: datamunge::signed_polygon_area vertices
+    #   usage: datamunge::enclosing_circle_check circle points
     #   args:
-    #     vertices - list of Point2D
-    #   result: double
+    #     circle - Circle: Finite center and finite nonnegative radius.
+    #     points - list of Point2D: Finite points, empty allowed.
+    #   result: EnclosingCircleCheck - Owned original-order residuals and tolerance-aware counts.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If any geometry is invalid/nonfinite.
+    #     {DATAMUNGE overflow_error} If a residual cannot be represented as double.
+    #   see: min_enclosing_circle()
+    #   example:
+    #     std::print("{}\n",dm::geometry::enclosing_circle_check({{1,0},1},{{0,0},{2,0}}).outside); // 0
     #
-    proc signed_polygon_area {vertices} {}
+    proc enclosing_circle_check {circle points} {}
 
-    # polygon_area -- The polygon's (unsigned) area, regardless of vertex winding order.
+    # enclosing_circle_demo -- Generate the original eighty-point normal cloud. Uses std::mt19937 seed2718281 and normal_distribution(0,2), drawing x then y. Distribution implementation can differ across standard libraries.
     #
-    #   usage: datamunge::polygon_area vertices
+    #   usage: datamunge::enclosing_circle_demo
+    #   result: list of Point2D - Owned original80 finite coordinates.
+    #   see: min_enclosing_circle()
+    #   example:
+    #     std::print("{}\n",dm::geometry::enclosing_circle_demo().size()); // 80
+    #
+    proc enclosing_circle_demo {} {}
+
+    # circle_boundary -- Sample a supplied circle's boundary for plotting, with a closing duplicate.
+    #
+    #   usage: datamunge::circle_boundary circle ?segments?
     #   args:
-    #     vertices - list of Point2D
-    #   result: double
+    #     circle - Circle: Finite center/nonnegative finite radius.
+    #     segments - unsigned int, default 100: Positive segment count, default100, at most1000000.
+    #   result: list of Point2D - Owned segments+1 points, last equal to first.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If circle is invalid or segment count is zero.
+    #     {DATAMUNGE length_error} If segment count exceeds1000000.
+    #     {DATAMUNGE overflow_error} If a boundary coordinate is unrepresentable.
+    #   see: Circle
+    #   example:
+    #     std::print("{}\n",dm::geometry::circle_boundary({{0,0},1},4).size()); // 5
     #
-    proc polygon_area {vertices} {}
+    proc circle_boundary {circle {segments 100}} {}
+
+    # circle_from_one_point -- Construct a singleton zero-radius circle with finite-point validation.
+    #
+    #   usage: datamunge::circle_from_one_point p
+    #   args:
+    #     p - Point2D: Finite point.
+    #   result: Circle - Owned singleton circle.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If p is nonfinite.
+    #   see: min_enclosing_circle()
+    #   example:
+    #     std::print("{}\n",dm::geometry::detail::circle_from_one_point({1,2}).radius); // 0
+    #
+    proc circle_from_one_point {p} {}
+
+    # circle_from_two_points -- Construct a two-point diameter circle using checked wide midpoint arithmetic.
+    #
+    #   usage: datamunge::circle_from_two_points a b
+    #   args:
+    #     a - Point2D: First finite endpoint.
+    #     b - Point2D: Second finite endpoint.
+    #   result: Circle - Owned midpoint circle; duplicates give zero radius.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If a coordinate is nonfinite.
+    #     {DATAMUNGE overflow_error} If radius/center is unrepresentable.
+    #   see: min_enclosing_circle()
+    #   example:
+    #     std::print("{}\n",dm::geometry::detail::circle_from_two_points({0,0},{2,0}).radius); // 1
+    #
+    proc circle_from_two_points {a b} {}
+
+    # circle_from_three_points -- Construct a translated circumcircle or a farthest-pair collinear diameter.
+    #
+    #   usage: datamunge::circle_from_three_points a b c
+    #   args:
+    #     a - Point2D: First finite boundary point.
+    #     b - Point2D: Second finite boundary point.
+    #     c - Point2D: Third finite boundary point.
+    #   result: Circle - Owned checked circle through noncollinear boundary points, or collinear diameter.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If a coordinate is nonfinite.
+    #     {DATAMUNGE overflow_error} If circle arithmetic is unrepresentable.
+    #   see: min_enclosing_circle()
+    #   example:
+    #     std::print("{}\n",dm::geometry::detail::circle_from_three_points({0,0},{4,0},{0,3}).radius); // 2.5
+    #
+    proc circle_from_three_points {a b c} {}
+
+    # circle_contains -- Test a point with the same tolerance used by the incremental producer.
+    #
+    #   usage: datamunge::circle_contains circle p
+    #   args:
+    #     circle - Circle: Finite center and finite nonnegative radius.
+    #     p - Point2D: Finite query point.
+    #   result: bool - Distance<=radius+1e-9*max(1,radius).
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If circle or point is invalid.
+    #   see: enclosing_circle_check()
+    #   example:
+    #     std::print("{}\n",dm::geometry::detail::circle_contains({{0,0},1},{1,0})); // true
+    #
+    proc circle_contains {circle p} {}
 
     # polygon_centroid -- The centroid (center of mass, assuming uniform density) of the polygon's ENCLOSED AREA -- not the average of its vertex coordinates, which is a different point for any non-regular polygon. Throws std::invalid_argument for a degenerate (zero-area, e.g. collinear or fewer-than-3-vertex) polygon, since the formula divides by the signed area.
     #
@@ -2046,63 +2180,132 @@ namespace eval ::datamunge {
     #
     proc is_convex_polygon {vertices} {}
 
-    # orientation -- Calls C++ datamunge::geometry::orientation.
+    # orientation -- Return the exact orientation enum of three stored finite binary64 points. Delegates to the canonical bounded dyadic integer predicate, without epsilon or overflow-prone floating products. Constant bounded work/storage; inputs unchanged.
+    #
+    #   References:
+    #   - Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.
     #
     #   usage: datamunge::orientation a b c
     #   args:
-    #     a - Point2D
-    #     b - Point2D
-    #     c - Point2D
-    #   result: Orientation
+    #     a - Point2D: First finite point.
+    #     b - Point2D: Second finite point.
+    #     c - Point2D: Third finite point.
+    #   result: Orientation - Exact collinear, clockwise or counterclockwise enum.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Nonfinite coordinate.
+    #   see: orientation_sign()
+    #   example:
+    #     std::print("{}\n",int(dm::geometry::orientation({0,0},{1,0},{0,1}))); // 2
     #
     proc orientation {a b c} {}
 
-    # on_segment -- Calls C++ datamunge::geometry::detail::on_segment.
+    # segment_intersection_run -- Classify exact closed-segment contact and construct its unique point or overlap bounds. Evaluates four canonical exact orientation signs. Opposite nonzero signs on both baselines identify a proper crossing; zero signs use closed coordinate bounds. Collinear endpoint/point-segment cases return Point; nonzero interval overlaps return Overlap with lexicographically ordered endpoint bounds. Proper crossing coordinates use a widened quotient of exactly accumulated determinants, then convex interpolation and final double narrowing. The contact decision is exact for represented finite coordinates; a constructed interior point is approximate, not a correctly rounded rational certificate. Trace and run use the same fixed-size producing record, with no replay or dynamic history. Constant bounded work/storage, no shared state; borrowed inputs unchanged.
     #
-    #   usage: datamunge::on_segment p q r
+    #   References:
+    #   - Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.
+    #
+    #   usage: datamunge::segment_intersection_run p q r s
     #   args:
-    #     p - Point2D
-    #     q - Point2D
-    #     r - Point2D
-    #   result: bool
+    #     p - Point2D: First segment start.
+    #     q - Point2D: First segment end.
+    #     r - Point2D: Second segment start.
+    #     s - Point2D: Second segment end.
+    #   result: SegmentIntersectionRun - Owned exact contact, actual predicates, and approximate point/exact overlap endpoint coordinates.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Nonfinite coordinate.
+    #     {DATAMUNGE overflow_error} A nonzero construction quotient or final point is outside the finite represented range.
+    #   see: segments_intersect(), cross_difference_ratio()
+    #   example:
+    #     auto t=dm::geometry::segment_intersection_run({0,0},{2,2},{0,2},{2,0});
+    #     std::print("{} {} {}\n",int(t.contact),t.first.x,t.first.y); // 1 1 1
     #
-    proc on_segment {p q r} {}
+    proc segment_intersection_run {p q r s} {}
 
-    # segments_intersect -- True if segments p1-q1 and p2-q2 intersect (including touching at an endpoint, or overlapping collinear segments) -- the standard CLRS-style orientation-based test.
+    # segment_intersection_trace -- Classify exact closed-segment contact and construct its unique point or overlap bounds. Evaluates four canonical exact orientation signs. Opposite nonzero signs on both baselines identify a proper crossing; zero signs use closed coordinate bounds. Collinear endpoint/point-segment cases return Point; nonzero interval overlaps return Overlap with lexicographically ordered endpoint bounds. Proper crossing coordinates use a widened quotient of exactly accumulated determinants, then convex interpolation and final double narrowing. The contact decision is exact for represented finite coordinates; a constructed interior point is approximate, not a correctly rounded rational certificate. Trace and run use the same fixed-size producing record, with no replay or dynamic history. Constant bounded work/storage, no shared state; borrowed inputs unchanged.
+    #
+    #   References:
+    #   - Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.
+    #
+    #   usage: datamunge::segment_intersection_trace p q r s
+    #   args:
+    #     p - Point2D: First segment start.
+    #     q - Point2D: First segment end.
+    #     r - Point2D: Second segment start.
+    #     s - Point2D: Second segment end.
+    #   result: SegmentIntersectionRun - Owned exact contact, actual predicates, and approximate point/exact overlap endpoint coordinates.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Nonfinite coordinate.
+    #     {DATAMUNGE overflow_error} A nonzero construction quotient or final point is outside the finite represented range.
+    #   see: segments_intersect(), cross_difference_ratio()
+    #   example:
+    #     auto t=dm::geometry::segment_intersection_trace({0,0},{2,2},{0,2},{2,0});
+    #     std::print("{} {} {}\n",int(t.contact),t.first.x,t.first.y); // 1 1 1
+    #
+    proc segment_intersection_trace {p q r s} {}
+
+    # segments_intersect -- Decide exact nonempty closed-segment contact through the preserved signature. Uses the same four-sign classifier without constructing any approximate coordinates; endpoint touching, collinear overlap and zero-length-segment contact are included. Constant bounded work/storage; no epsilon.
+    #
+    #   References:
+    #   - Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.
     #
     #   usage: datamunge::segments_intersect p1 q1 p2 q2
     #   args:
-    #     p1 - Point2D
-    #     q1 - Point2D
-    #     p2 - Point2D
-    #     q2 - Point2D
-    #   result: bool
+    #     p1 - Point2D: First segment start.
+    #     q1 - Point2D: First segment end.
+    #     p2 - Point2D: Second segment start.
+    #     q2 - Point2D: Second segment end.
+    #   result: bool - True exactly when the represented closed segments have nonempty intersection.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Any nonfinite coordinate.
+    #   see: segment_intersection_run()
+    #   example:
+    #     std::print("{}\n",dm::geometry::segments_intersect({0,0},{2,0},{2,0},{3,0})); // true
     #
     proc segments_intersect {p1 q1 p2 q2} {}
 
-    # line_intersection_point -- The intersection point of INFINITE lines through (p1, p2) and through (p3, p4), if one exists (writes it to `out` and returns true) -- false for parallel or (exactly) coincident lines. Unlike segments_intersect(), this treats both inputs as unbounded lines, not segments.
+    # line_intersection_point -- Construct the approximate unique intersection of two infinite supporting lines. Uses exact determinant parallelism and a widened exact-determinant quotient before final coordinate construction. Returns false for parallel, coincident or degenerate supporting lines, even when finite segments overlap. Does not restrict line parameters to [0,1]. On false/error leaves out unchanged. Constructed coordinates are approximate and must be finite doubles; classification is exact for represented inputs. Constant bounded work/storage.
+    #
+    #   References:
+    #   - Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.
     #
     #   usage: datamunge::line_intersection_point p1 p2 p3 p4 out
     #   args:
-    #     p1 - Point2D
-    #     p2 - Point2D
-    #     p3 - Point2D
-    #     p4 - Point2D
-    #     out - Point2D
-    #   result: bool
+    #     p1 - Point2D: First line first point.
+    #     p2 - Point2D: First line second point.
+    #     p3 - Point2D: Second line first point.
+    #     p4 - Point2D: Second line second point.
+    #     out - Point2D: Borrowed output, assigned only on successful construction.
+    #   result: bool - True when a finite approximate unique intersection was constructed.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Nonfinite coordinate.
+    #     {DATAMUNGE overflow_error} Nonzero quotient or final coordinate exceeds finite represented range.
+    #   see: segment_intersection_point()
+    #   example:
+    #     dm::geometry::Point2D out;bool ok=dm::geometry::line_intersection_point({0,0},{2,2},{0,2},{2,0},out);
+    #     std::print("{} {}\n",ok,out.x); // true 1
     #
     proc line_intersection_point {p1 p2 p3 p4 out} {}
 
-    # segment_intersection_point -- The (single) intersection point of segments p1-q1 and p2-q2, if one exists (writes it to `out` and returns true). Returns false whenever segments_intersect() would (non-intersecting segments) AND for the collinear-overlapping case that segments_intersect() reports as true -- there, infinitely many points satisfy the intersection, so no single Point2D can represent it.
+    # segment_intersection_point -- Construct the unique point of closed-segment contact through the preserved signature. Returns false for disjoint or nonzero-overlap intersections and leaves out unchanged. Correctly returns true for a single collinear endpoint or zero-length contact, fixing the historical determinant-zero shortcut. Proper crossing construction is approximate after exact classification. Constant bounded work/storage.
+    #
+    #   References:
+    #   - Exact determinant motivation: Shewchuk (1997), https://www.cs.cmu.edu/~quake/robust.html ; standard closed-segment orientation and collinear bounding-box test.
     #
     #   usage: datamunge::segment_intersection_point p1 q1 p2 q2 out
     #   args:
-    #     p1 - Point2D
-    #     q1 - Point2D
-    #     p2 - Point2D
-    #     q2 - Point2D
-    #     out - Point2D
-    #   result: bool
+    #     p1 - Point2D: First segment start.
+    #     q1 - Point2D: First segment end.
+    #     p2 - Point2D: Second segment start.
+    #     q2 - Point2D: Second segment end.
+    #     out - Point2D: Borrowed output, assigned only for unique-point success.
+    #   result: bool - True exactly for a successfully constructed unique-point contact.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Nonfinite coordinate.
+    #     {DATAMUNGE overflow_error} Construction quotient or final point outside finite represented range.
+    #   see: segment_intersection_run()
+    #   example:
+    #     dm::geometry::Point2D out;bool ok=dm::geometry::segment_intersection_point({0,0},{2,0},{2,0},{3,0},out);
+    #     std::print("{} {}\n",ok,out.x); // true 2
     #
     proc segment_intersection_point {p1 q1 p2 q2 out} {}
 
@@ -2127,44 +2330,141 @@ namespace eval ::datamunge {
     #
     proc clip_polygon {subject clip} {}
 
-    # point_in_triangle -- Calls C++ datamunge::geometry::detail::point_in_triangle.
+    # point_in_triangle -- Legacy unvalidated double-sign triangle containment primitive; robust triangulation uses exact signs.
     #
     #   usage: datamunge::point_in_triangle p a b c
     #   args:
-    #     p - Point2D
-    #     a - Point2D
-    #     b - Point2D
-    #     c - Point2D
-    #   result: bool
+    #     p - Point2D: Query point.
+    #     a - Point2D: First triangle vertex.
+    #     b - Point2D: Second triangle vertex.
+    #     c - Point2D: Third triangle vertex.
+    #   result: bool - Original rounded-sign closed-triangle test, without finite or degeneracy guarantees.
     #
     proc point_in_triangle {p a b c} {}
 
-    # triangulate_polygon -- Triangulates a SIMPLE polygon (convex or not, but not self-intersecting) by ear clipping: repeatedly finds a "ear" -- a convex vertex whose neighbor-triangle contains no other polygon vertex -- clips it off as one output triangle, and repeats on the remaining (n-1)-vertex polygon. O(n^3) worst case (each of the O(n) clipped ears requires an O(n) scan to verify, each vertex check O(1)) -- unlike delaunay_triangulation() (which only sees an unordered point SET), this respects the polygon's actual boundary, so it correctly handles concave (non-convex) shapes. Every triangle's vertices are indices into `polygon`. Works for any winding order (detects and internally corrects clockwise input). Returns empty for fewer than 3 vertices; a triangle input returns itself unchanged.
+    # triangulate_polygon -- Triangulate a finite simple polygon using exact orientation-based ear decisions. Rejects duplicate vertices, zero area, overlapping adjacent edges and every nonadjacent edge intersection/touch. A repeated closing vertex is a duplicate. Collinear forward boundary vertices are allowed. Uses the exact turn at the lexicographically least vertex for simple-polygon winding, avoiding area cancellation. O(n^2) validation and O(n^3) worst-case ear search, O(n) working storage. n<3 returns empty after finite validation. For n=3 the historical vertex order is retained; larger clockwise rings are reversed internally. Input is borrowed unchanged; no references or mutable global state survive.
+    #
+    #   References:
+    #   - D. Eberly, Triangulation by Ear Clipping, https://www.geometrictools.com/Documentation/TriangulationByEarClipping.pdf .
+    #     This implementation uses exact finite-binary64 orientation predicates.
     #
     #   usage: datamunge::triangulate_polygon polygon
     #   args:
-    #     polygon - list of Point2D
-    #   result: list of Triangle
+    #     polygon - list of Point2D: Finite simple boundary in either winding, without duplicate closing vertex.
+    #   result: list of Triangle - Owned original-index triangles; valid n>=3 produces exactly n-2.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If coordinates or polygon geometry are invalid.
+    #     {DATAMUNGE length_error} If default predicate policy or representable storage is exceeded.
+    #     {DATAMUNGE runtime_error} If exact ear search cannot finish a validated polygon.
+    #   example:
+    #     std::print("{}\n",dm::geometry::triangulate_polygon({{0,0},{2,0},{2,2},{0,2}}).size()); // 2
     #
     proc triangulate_polygon {polygon} {}
 
-    # polygon_diameter -- The diameter of a point set: the farthest pair of points, by Euclidean distance. The farthest pair is always a pair of convex hull vertices, so this computes the hull first (convex_hull()) and then searches only among its (typically far fewer) vertices -- brute-force O(h^2) over the hull rather than the classical O(h) two-pointer rotating-calipers walk, the same "correct and simple over asymptotically optimal" tradeoff this module already makes for closest_pair(). Throws std::invalid_argument for fewer than 2 distinct points.
+    # triangulate_polygon_run -- Execute checked ear clipping and return selected actual operation counts.
+    #
+    #   usage: datamunge::triangulate_polygon_run polygon ?options?
+    #   args:
+    #     polygon - list of Point2D: Complete finite simple boundary, unchanged.
+    #     options - PolygonTriangulationOptions, optional (C++ default value): Predicate/history policies; history cap is unused without capture.
+    #   result: PolygonTriangulationRun - Owned triangles and actual predicate/candidate counts.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If coordinates or geometry are invalid.
+    #     {DATAMUNGE length_error} If predicate policy or storage is exceeded.
+    #     {DATAMUNGE runtime_error} If validated ear search cannot finish.
+    #   example:
+    #     std::print("{}\n",dm::geometry::triangulate_polygon_run({{0,0},{1,0},{0,1}}).triangles.size()); // 1
+    #
+    proc triangulate_polygon_run {polygon {options {}}} {}
+
+    # triangulate_polygon_trace -- Observe actual ear tests and post-erasure rings from the shared producer. History can grow quadratically in candidate records plus ring copies; limits count logical records/ids, not allocator overhead or peak bytes.
+    #
+    #   usage: datamunge::triangulate_polygon_trace polygon ?options?
+    #   args:
+    #     polygon - list of Point2D: Complete finite simple boundary, unchanged.
+    #     options - PolygonTriangulationOptions, optional (C++ default value): Predicate and retained-entry policies, checked at actual call/copy sites.
+    #   result: PolygonTriangulationTrace - Owned output, actual candidates and actual post-clip rings.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If coordinates or geometry are invalid.
+    #     {DATAMUNGE length_error} If predicate/history policy or storage is exceeded.
+    #     {DATAMUNGE runtime_error} If validated ear search cannot finish.
+    #   example:
+    #     std::print("{}\n",dm::geometry::triangulate_polygon_trace({{0,0},{2,0},{2,2},{0,2}}).clips.size()); // 1
+    #
+    proc triangulate_polygon_trace {polygon {options {}}} {}
+
+    # polygon_diameter_run -- Find the farthest hull pair using actual rotating antipodes. Computes the canonical exact-orientation convex hull first, then advances a CCW antipodal pointer while the next point has strictly greater baseline area, using cross_difference_sign() without rounded cross-product subtraction. Tests both edge endpoints against the current antipode; equal areas also test the next antipode. Two-point/collinear hulls need one pair test. Distance uses widened hypot and narrows only the final finite scalar. Ties retain the first encountered represented distance, so an equally far pair can differ from the historical exhaustive scan. Hull O(N log N), caliper walk O(H) area/pair tests plus the exact predicate constant; working/output O(N+H), optional O(H) events. Complete finite inputs required; at least two distinct points. Inputs unchanged and results owned. Counters exclude hull construction/validation and predicate internal arithmetic.
+    #
+    #   References:
+    #   - Toussaint (1983), Solving geometric problems with the rotating calipers, https://www-cgrl.cs.mcgill.ca/~godfried/publications/calipers.pdf.
+    #
+    #   usage: datamunge::polygon_diameter_run points ?options?
+    #   args:
+    #     points - list of Point2D: Complete finite planar points; duplicate/interior points allowed.
+    #     options - DiameterOptions, optional (C++ default value): Input, actual-event and retained-event bounds.
+    #   result: DiameterRun - Owned canonical hull, actual farthest pair and selected pointer work.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Nonfinite or fewer than two distinct points.
+    #     {DATAMUNGE length_error} Input, actual event, history or capacity policy exceeded.
+    #     {DATAMUNGE overflow_error} Farthest distance cannot be represented as finite double.
+    #   see: polygon_diameter(), cross_difference_sign()
+    #   example:
+    #     auto r=dm::geometry::polygon_diameter_run({{0,0},{3,0},{3,4},{0,4}});
+    #     std::print("{}\n",r.result.distance); // 5
+    #
+    proc polygon_diameter_run {points {options {}}} {}
+
+    # polygon_diameter_trace -- Find the farthest hull pair using actual rotating antipodes and retain their events. Computes the canonical exact-orientation convex hull first, then advances a CCW antipodal pointer while the next point has strictly greater baseline area, using cross_difference_sign() without rounded cross-product subtraction. Tests both edge endpoints against the current antipode; equal areas also test the next antipode. Two-point/collinear hulls need one pair test. Distance uses widened hypot and narrows only the final finite scalar. Ties retain the first encountered represented distance, so an equally far pair can differ from the historical exhaustive scan. Hull O(N log N), caliper walk O(H) area/pair tests plus the exact predicate constant; working/output O(N+H), optional O(H) events. Complete finite inputs required; at least two distinct points. Inputs unchanged and results owned. Counters exclude hull construction/validation and predicate internal arithmetic.
+    #
+    #   References:
+    #   - Toussaint (1983), Solving geometric problems with the rotating calipers, https://www-cgrl.cs.mcgill.ca/~godfried/publications/calipers.pdf.
+    #
+    #   usage: datamunge::polygon_diameter_trace points ?options?
+    #   args:
+    #     points - list of Point2D: Complete finite planar points; duplicate/interior points allowed.
+    #     options - DiameterOptions, optional (C++ default value): Input, actual-event and retained-event bounds.
+    #   result: DiameterRun - Owned canonical hull, actual farthest pair and selected pointer work.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Nonfinite or fewer than two distinct points.
+    #     {DATAMUNGE length_error} Input, actual event, history or capacity policy exceeded.
+    #     {DATAMUNGE overflow_error} Farthest distance cannot be represented as finite double.
+    #   see: polygon_diameter(), cross_difference_sign()
+    #   example:
+    #     auto r=dm::geometry::polygon_diameter_trace({{0,0},{3,0},{3,4},{0,4}});
+    #     std::print("{}\n",r.result.distance); // 5
+    #
+    proc polygon_diameter_trace {points {options {}}} {}
+
+    # polygon_diameter -- Return the actual farthest pair through the preserved diameter signature. Uses the shared checked O(H) rotating antipodes instead of the former O(H^2) exhaustive pair scan. Retains any valid farthest pair; default execution policies apply.
+    #
+    #   References:
+    #   - Toussaint (1983), Solving geometric problems with the rotating calipers, https://www-cgrl.cs.mcgill.ca/~godfried/publications/calipers.pdf.
     #
     #   usage: datamunge::polygon_diameter points
     #   args:
-    #     points - list of Point2D
-    #   result: DiameterResult
+    #     points - list of Point2D: Complete finite points with at least two distinct locations.
+    #   result: DiameterResult - Owned endpoints and finite Euclidean diameter.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Invalid/degenerate input.
+    #     {DATAMUNGE length_error} Default policy exceeded.
+    #     {DATAMUNGE overflow_error} Unrepresentable distance.
+    #   see: polygon_diameter_run()
+    #   example:
+    #     std::print("{}\n",dm::geometry::polygon_diameter({{0,0},{3,4}}).distance); // 5
     #
     proc polygon_diameter {points} {}
 
-    # minimum_bounding_rectangle -- The minimum-AREA bounding rectangle of a point set (not necessarily axis-aligned). By a classical theorem, the optimal rectangle always has one side collinear with a convex hull edge -- so this computes the hull, then for each hull edge, measures the bounding rectangle aligned with that edge's direction (projecting every hull point onto the edge direction and its perpendicular), keeping the smallest-area result. O(h^2) (h = hull size): the classical rotating-calipers formulation does this in O(h) via incrementally-advanced support points, but re-projecting from scratch for every edge is far simpler to get right and, again, this module's established complexity/simplicity tradeoff. Throws std::invalid_argument if the hull has fewer than 3 vertices (no well-defined minimum-area rectangle for a degenerate point set).
+    # diameter_example_cloud -- Generate the original fifty-point Gaussian diameter fixture in the canonical library. Uses mt19937(seed31337), one standard-normal distribution, then x=3*next and y=2*next in original order. Distribution realization follows the C++ standard-library implementation; it is a controlled synthetic input, not a real-data sample.
     #
-    #   usage: datamunge::minimum_bounding_rectangle points
+    #   usage: datamunge::diameter_example_cloud ?seed?
     #   args:
-    #     points - list of Point2D
-    #   result: MinimumBoundingRectangle
+    #     seed - unsigned int, default 31337: MT seed, default31337.
+    #   result: list of Point2D - Owned original50 planar observations.
+    #   see: polygon_diameter_trace()
+    #   example:
+    #     std::print("{}\n",dm::geometry::diameter_example_cloud().size()); // 50
     #
-    proc minimum_bounding_rectangle {points} {}
+    proc diameter_example_cloud {{seed 31337}} {}
 
     # point_to_line_distance -- Calls C++ datamunge::geometry::detail::point_to_line_distance.
     #
@@ -2416,6 +2716,109 @@ namespace eval ::datamunge {
     #
     proc probability_of_improvement {mean sd incumbent {exploration 0.0}} {}
 
+    # p_adjust -- Adjust a vector of p-values for multiple comparisons, matching R's p.adjust().
+    #
+    #   - Bonferroni: p[i] * n, capped at 1 -- simplest and most conservative FWER control.
+    #   - Holm: step-down Bonferroni (Holm-Bonferroni) -- uniformly more powerful than
+    #     plain Bonferroni while still controlling FWER, no extra assumptions.
+    #   - Hochberg: step-up FWER control -- more powerful than Holm, but assumes the test
+    #     statistics are independent (or positively dependent).
+    #   - Hommel: step-up FWER control, uniformly more powerful than Hochberg under the
+    #     same independence assumption; the most expensive to compute (O(n^2)). For n == 2
+    #     this degenerates to (and is computed as) Hochberg, matching R.
+    #   - BH (Benjamini-Hochberg, aka "fdr" in R): controls the false discovery rate under
+    #     independence or positive regression dependence -- the standard choice for large-
+    #     scale testing (e.g. genomics, many simultaneous hypothesis tests).
+    #   - BY (Benjamini-Yekutieli): controls the FDR under arbitrary dependence; more
+    #     conservative than BH.
+    #   - None: returns the input p-values unchanged.
+    #
+    #   As in R, a single p-value (n <= 1) is always returned unchanged regardless of
+    #   `method`.
+    #
+    #   p_adjust() with the method given by name, like R's `p.adjust(p, method = "holm")`.
+    #
+    #   Equivalent to `p_adjust(p, p_adjust_method(method))`; see p_adjust_method() for the accepted
+    #   names. The input is unchanged and the result keeps its order.
+    #
+    #   References:
+    #   - https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html
+    #
+    #   usage:
+    #     datamunge::p_adjust p:list of double ?method:PAdjustMethod? -> list of double
+    #     datamunge::p_adjust p:list of double method:string -> list of double
+    #   errors:
+    #     {DATAMUNGE invalid_argument} An unknown method name.
+    #   see: p_adjust(const std::vector<double>&, PAdjustMethod), p_adjust_method()
+    #   example:
+    #     const auto adj = dm::stats::p_adjust({0.01, 0.02, 0.04}, "bonferroni");
+    #     std::print("{:.2f} {:.2f} {:.2f}\n", adj[0], adj[1], adj[2]);   // 0.03 0.06 0.12
+    #
+    proc p_adjust args {}
+
+    # p_adjust_method -- Parses an adjustment method name, like R's p.adjust.methods.
+    #
+    #   Case-insensitive. Accepts R's names "holm", "hochberg", "hommel", "bonferroni", "BH", "BY",
+    #   "fdr" (an alias of BH, as in R) and "none". Tukey's HSD is not a p-value adjustment (it
+    #   needs the group means, sizes and pooled variance), so it is not accepted here.
+    #
+    #   References:
+    #   - https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html
+    #
+    #   usage: datamunge::p_adjust_method name
+    #   args:
+    #     name - string: Method name.
+    #   result: PAdjustMethod - The matching PAdjustMethod.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} An unknown name; the message lists the accepted names.
+    #   see: p_adjust()
+    #   example:
+    #     const bool holm = dm::stats::p_adjust_method("Holm") == dm::stats::PAdjustMethod::Holm;
+    #     std::print("{}\n", holm);   // true
+    #
+    proc p_adjust_method {name} {}
+
+    # westfall_young_adjust -- Westfall-Young single-step minP adjustment (Westfall & Young, 1993) -- a resampling- based FWER correction that accounts for the actual dependence structure between tests (unlike the analytic methods above, which either assume independence or make no assumption at all).
+    #
+    #   `resampled_p` is a B x m matrix: row b holds the m p-values recomputed on the
+    #   b-th permutation or bootstrap resample (generated by the caller -- this function is
+    #   purely the combinatorial engine, not the resampling scheme itself). `sorted_p` is
+    #   the m original p-values sorted ascending, and column k of every row in `resampled_p`
+    #   must correspond to the same hypothesis as sorted_p[k] (i.e. the caller sorts once and
+    #   reorders both consistently before calling).
+    #
+    #   Single-step: every hypothesis is compared against the same reference distribution --
+    #   the per-resample minimum p-value taken over *all* m hypotheses -- so adjusted p[k] =
+    #   (fraction of resamples whose overall minimum p-value <= sorted_p[k]). This is
+    #   automatically monotonic in sorted_p and valid under subset pivotality, but less
+    #   powerful than the step-down refinement below since it never narrows the comparison
+    #   set as hypotheses are resolved.
+    #
+    #   Returned in the same (ascending sorted_p) order as the input; the caller is
+    #   responsible for mapping back to original hypothesis order if needed.
+    #
+    #   usage: datamunge::westfall_young_adjust resampled_p sorted_p
+    #   args:
+    #     resampled_p - list of list of double
+    #     sorted_p - list of double
+    #   result: list of double
+    #
+    proc westfall_young_adjust {resampled_p sorted_p} {}
+
+    # romano_wolf_adjust -- Romano-Wolf step-down resampling adjustment (Romano & Wolf, 2005) -- like westfall_young_adjust, but more powerful: at each step k (in ascending sorted_p order), the reference distribution is the per-resample minimum p-value taken only over the *remaining* hypotheses k..m-1, narrowing by one hypothesis at each step rather than always using all m. This is the step-down generalization that controls FWER without requiring subset pivotality. Monotonicity (adjusted p[k] >= adjusted p[k-1]) is enforced explicitly, since narrowing the comparison set at each step means it isn't automatic the way it is for the single-step procedure above.
+    #
+    #   Same input/output conventions as westfall_young_adjust: `resampled_p` is a B x m
+    #   matrix with column k aligned to sorted_p[k], and the result is returned in the same
+    #   sorted order.
+    #
+    #   usage: datamunge::romano_wolf_adjust resampled_p sorted_p
+    #   args:
+    #     resampled_p - list of list of double
+    #     sorted_p - list of double
+    #   result: list of double
+    #
+    proc romano_wolf_adjust {resampled_p sorted_p} {}
+
     # one_way_anova -- Classical equal-variance one-way ANOVA, like R oneway.test(var.equal=TRUE).
     #
     #   Tests equality of group means with between/within mean-square ratio. Independent normal
@@ -2439,6 +2842,121 @@ namespace eval ::datamunge {
     #     std::print("{:.0f}\n",a.statistic); // 27
     #
     proc one_way_anova {values group_sizes} {}
+
+    # welch_anova -- Welch's one-way test of equal means in independent normal groups with unequal variances.
+    #
+    #   Weights means by inverse estimated sampling variances and uses an approximate F reference.
+    #   Inputs are unchanged. Work is linear in observations with O(k) storage for k groups.
+    #
+    #   References:
+    #   - Welch (1951), On the Comparison of Several Mean Values, doi:10.2307/2332579.
+    #
+    #   usage: datamunge::welch_anova values group_sizes
+    #   args:
+    #     values - list of double: Finite observations concatenated by group.
+    #     group_sizes - list of unsigned int: At least two groups of size two or larger, each with positive variance.
+    #   result: HypothesisTestResult - F statistic, numerator and denominator degrees of freedom, and upper-tail p-value.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Invalid sizes, nonfinite observations, zero variance or overflow.
+    #   see: one_way_anova(), games_howell()
+    #   example:
+    #     const auto fit = dm::stats::welch_anova({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+    #     std::print("{:.4f}\n", fit.statistic); // 4.1238
+    #
+    proc welch_anova {values group_sizes} {}
+
+    # games_howell -- Compares all independent normal group means using Games–Howell intervals and p-values.
+    #
+    #   Allows unequal group sizes and variances. Uses a pair-specific variance and degrees of freedom
+    #   with a studentized range over all groups. Inputs are unchanged.
+    #
+    #   References:
+    #   - Games and Howell (1976), Pairwise Multiple Comparison Procedures with Unequal N's and/or
+    #     Variances, doi:10.3102/10769986001002113.
+    #
+    #   usage: datamunge::games_howell values group_sizes ?confidence_level?
+    #   args:
+    #     values - list of double: Finite observations concatenated by group.
+    #     group_sizes - list of unsigned int: At least two groups of size two or larger, each with positive variance.
+    #     confidence_level - double, default 0.94999999999999996: Desired simultaneous coverage in (0,1), default 0.95.
+    #   result: list of GamesHowellComparison - Owned comparisons in order (1,0), (2,0), (2,1), and so on.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Invalid inputs, numerical overflow or an unresolved critical value.
+    #   see: welch_anova(), studentized_range_cdf()
+    #   example:
+    #     const auto rows = dm::stats::games_howell({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+    #     std::print("{:.5f}\n", rows.front().p_adjusted); // 0.07077
+    #
+    proc games_howell {values group_sizes {confidence_level 0.94999999999999996}} {}
+
+    # levene_test -- Tests group scale with Levene's mean or Brown–Forsythe's median centering.
+    #
+    #   Runs one-way ANOVA on absolute within-group deviations. Independent observations
+    #   and comparable group distribution shapes support interpreting the result as a scale test.
+    #
+    #   References:
+    #   - Brown and Forsythe (1974), Robust Tests for the Equality of Variances,
+    #     doi:10.1080/01621459.1974.10482955.
+    #   - https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.levene.html
+    #
+    #   usage: datamunge::levene_test values group_sizes ?median_center?
+    #   args:
+    #     values - list of double: Finite observations concatenated by group.
+    #     group_sizes - list of unsigned int: At least two groups of size two or larger partitioning values.
+    #     median_center - bool, default true: Use group medians when true (default), or group means when false.
+    #   result: HypothesisTestResult - F statistic, two degrees of freedom and an approximate upper-tail p-value.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Invalid inputs, zero residual deviation variance or overflow.
+    #   see: bartlett_test(), fligner_killeen_test()
+    #   example:
+    #     const auto fit = dm::stats::levene_test({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+    #     std::print("{:.3f}\n", fit.statistic); // 3.550
+    #
+    proc levene_test {values group_sizes {median_center true}} {}
+
+    # bartlett_test -- Bartlett's test of equal variances for independent normal groups.
+    #
+    #   Compares the pooled log variance with the weighted group log variances and
+    #   applies Bartlett's finite-sample correction. Inputs are unchanged.
+    #
+    #   References:
+    #   - https://stat.ethz.ch/R-manual/R-devel/library/stats/html/bartlett.test.html
+    #
+    #   usage: datamunge::bartlett_test values group_sizes
+    #   args:
+    #     values - list of double: Finite observations concatenated by group.
+    #     group_sizes - list of unsigned int: At least two groups of size two or larger, each with positive variance.
+    #   result: HypothesisTestResult - K-squared statistic, k-1 degrees of freedom and approximate chi-square upper tail.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Invalid inputs, zero group variance or overflow.
+    #   see: levene_test(), fligner_killeen_test()
+    #   example:
+    #     const auto fit = dm::stats::bartlett_test({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+    #     std::print("{:.3f}\n", fit.statistic); // 6.496
+    #
+    proc bartlett_test {values group_sizes} {}
+
+    # fligner_killeen_test -- Fligner–Killeen scale test using normal scores of median-centered absolute deviations.
+    #
+    #   Ranks the pooled deviations with midranks for ties. The chi-square reference
+    #   assumes independent groups and is asymptotic.
+    #
+    #   References:
+    #   - https://stat.ethz.ch/R-manual/R-devel/library/stats/html/fligner.test.html
+    #
+    #   usage: datamunge::fligner_killeen_test values group_sizes
+    #   args:
+    #     values - list of double: Finite observations concatenated by group.
+    #     group_sizes - list of unsigned int: At least two groups of size two or larger partitioning values.
+    #   result: HypothesisTestResult - Chi-square statistic, k-1 degrees of freedom and the approximate upper-tail p-value.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Invalid inputs, zero variation in scores or overflow.
+    #   see: levene_test(), bartlett_test()
+    #   example:
+    #     const auto fit = dm::stats::fligner_killeen_test({1, 2, 4, 3, 6, 9, 12, 15, 3, 4, 5, 5}, {3, 5, 4});
+    #     std::print("{:.3f}\n", fit.statistic); // 4.128
+    #
+    proc fligner_killeen_test {values group_sizes} {}
 
     # kruskal_wallis_test -- Tie-corrected Kruskal-Wallis rank test, like R kruskal.test().
     #
@@ -2465,6 +2983,31 @@ namespace eval ::datamunge {
     #
     proc kruskal_wallis_test {values group_sizes} {}
 
+    # dunn_test -- Performs Dunn pairwise comparisons on ranks pooled across all groups.
+    #
+    #   Tied observations get average ranks, and their reduced pooled rank variance
+    #   enters the normal approximation. The standard interpretation assumes
+    #   independent groups. A location interpretation uses a common-shape shift model.
+    #
+    #   References:
+    #   - Dunn (1964), Multiple Comparisons Using Rank Sums, doi:10.2307/1266041.
+    #   - https://cran.r-project.org/web/packages/dunn.test/index.html
+    #
+    #   usage: datamunge::dunn_test values group_sizes ?adjustment?
+    #   args:
+    #     values - list of double: Finite observations, concatenated by group.
+    #     group_sizes - list of unsigned int: At least two positive counts that partition values.
+    #     adjustment - PAdjustMethod, default Holm; one of Bonferroni, Holm, Hochberg, Hommel, BH, BY, None: Multiplicity method for the whole pairwise family, Holm by default.
+    #   result: list of DunnComparison - Owned comparisons in order (1,0), (2,0), (2,1), and so on.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Invalid groups or zero pooled rank variation.
+    #   see: kruskal_wallis_test(), p_adjust()
+    #   example:
+    #     const auto rows = dm::stats::dunn_test({1, 2, 4, 5, 7, 8}, {2, 2, 2});
+    #     std::print("{}\n", rows.size()); // 3
+    #
+    proc dunn_test {values group_sizes {adjustment Holm}} {}
+
     # chi_squared_goodness_of_fit -- Pearson chi-square test of specified category probabilities, like R chisq.test().
     #
     #   Uses sum((observed-expected)^2/expected) and chi-square(k-1); the probabilities are fixed, not
@@ -2488,6 +3031,32 @@ namespace eval ::datamunge {
     #     std::print("{:.0f}\n",q.statistic); // 0
     #
     proc chi_squared_goodness_of_fit {observed {expected_probabilities {}}} {}
+
+    # power_divergence_test -- Cressie–Read power-divergence goodness-of-fit test for specified probabilities.
+    #
+    #   Power 1 gives Pearson's statistic, 0 the likelihood-ratio G statistic,
+    #   and -1 its reverse. A zero observed count is treated by continuity and
+    #   yields an infinite divergence when power is at most -1.
+    #   Uses an asymptotic chi-square reference.
+    #
+    #   References:
+    #   - https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.power_divergence.html
+    #
+    #   usage: datamunge::power_divergence_test observed ?expected_probabilities? ?power? ?estimated_parameters?
+    #   args:
+    #     observed - list of double: At least two finite nonnegative counts with positive finite total.
+    #     expected_probabilities - list of double, optional (C++ default value): Positive finite probabilities summing to one, or empty for uniform.
+    #     power - double, default 0.0: Finite divergence power, default 0.
+    #     estimated_parameters - unsigned int, default 0: Degrees of freedom to subtract from k-1, default zero.
+    #   result: HypothesisTestResult - Divergence statistic, degrees of freedom and upper-tail p-value.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Invalid counts, probabilities, power or degrees of freedom.
+    #   see: chi_squared_goodness_of_fit()
+    #   example:
+    #     const auto fit = dm::stats::power_divergence_test({25, 15}, {.5, .5}, 1);
+    #     std::print("{:.1f}\n", fit.statistic); // 2.5
+    #
+    proc power_divergence_test {observed {expected_probabilities {}} {power 0.0} {estimated_parameters 0}} {}
 
     # chi_squared_test_independence -- Pearson chi-square test for a contingency table, like R chisq.test().
     #
@@ -2617,6 +3186,30 @@ namespace eval ::datamunge {
     #
     proc fisher_exact_test_2x2 {a b c d {alternative TwoSided}} {}
 
+    # ks_test_one_sample -- One-sample Kolmogorov–Smirnov test against a supplied continuous CDF.
+    #
+    #   Uses the same asymptotic reference as the normal and uniform convenience tests.
+    #   The CDF must be fully specified independently of the observations. Values are
+    #   checked for range and monotonicity only at the sorted sample points.
+    #
+    #   References:
+    #   - https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ks.test.html
+    #
+    #   usage: datamunge::ks_test_one_sample sample cdf ?alternative?
+    #   args:
+    #     sample - list of double: At least two finite observations.
+    #     cdf - command prefix (called with double, returns double): Nonempty continuous-null CDF callable, returning values in [0,1].
+    #     alternative - Alternative, default TwoSided; one of TwoSided, Less, Greater: TwoSided (default), Less if the empirical CDF is below the reference, or Greater if above.
+    #   result: HypothesisTestResult - KS discrepancy, sample size in parameter1, and approximate p-value. Exceptions from the CDF propagate.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If inputs violate the stated constraints.
+    #     {DATAMUNGE bad_alloc} If allocation fails.
+    #   see: ks_test_one_sample_normal(), ks_test_two_sample()
+    #   example:
+    #     const auto d = dm::stats::ks_test_one_sample({0.2, 0.6}, [](double x) { return x; });
+    #
+    proc ks_test_one_sample {sample cdf {alternative TwoSided}} {}
+
     # ks_test_one_sample_normal -- One-sample KS test against a fully specified continuous normal CDF.
     #
     #   Two-sided p-values use the Stephens corrected asymptotic Kolmogorov reference; one-sided
@@ -2716,75 +3309,6 @@ namespace eval ::datamunge {
     #
     proc shapiro_francia_test {x} {}
 
-    # p_adjust -- Adjust a vector of p-values for multiple comparisons, matching R's p.adjust().
-    #
-    #   - Bonferroni: p[i] * n, capped at 1 -- simplest and most conservative FWER control.
-    #   - Holm: step-down Bonferroni (Holm-Bonferroni) -- uniformly more powerful than
-    #     plain Bonferroni while still controlling FWER, no extra assumptions.
-    #   - Hochberg: step-up FWER control -- more powerful than Holm, but assumes the test
-    #     statistics are independent (or positively dependent).
-    #   - Hommel: step-up FWER control, uniformly more powerful than Hochberg under the
-    #     same independence assumption; the most expensive to compute (O(n^2)). For n == 2
-    #     this degenerates to (and is computed as) Hochberg, matching R.
-    #   - BH (Benjamini-Hochberg, aka "fdr" in R): controls the false discovery rate under
-    #     independence or positive regression dependence -- the standard choice for large-
-    #     scale testing (e.g. genomics, many simultaneous hypothesis tests).
-    #   - BY (Benjamini-Yekutieli): controls the FDR under arbitrary dependence; more
-    #     conservative than BH.
-    #   - None: returns the input p-values unchanged.
-    #
-    #   As in R, a single p-value (n <= 1) is always returned unchanged regardless of
-    #   `method`.
-    #
-    #   usage: datamunge::p_adjust p ?method?
-    #   args:
-    #     p - list of double
-    #     method - PAdjustMethod, default BH; one of Bonferroni, Holm, Hochberg, Hommel, BH, BY, None
-    #   result: list of double
-    #
-    proc p_adjust {p {method BH}} {}
-
-    # westfall_young_adjust -- Westfall-Young single-step minP adjustment (Westfall & Young, 1993) -- a resampling- based FWER correction that accounts for the actual dependence structure between tests (unlike the analytic methods above, which either assume independence or make no assumption at all).
-    #
-    #   `resampled_p` is a B x m matrix: row b holds the m p-values recomputed on the
-    #   b-th permutation or bootstrap resample (generated by the caller -- this function is
-    #   purely the combinatorial engine, not the resampling scheme itself). `sorted_p` is
-    #   the m original p-values sorted ascending, and column k of every row in `resampled_p`
-    #   must correspond to the same hypothesis as sorted_p[k] (i.e. the caller sorts once and
-    #   reorders both consistently before calling).
-    #
-    #   Single-step: every hypothesis is compared against the same reference distribution --
-    #   the per-resample minimum p-value taken over *all* m hypotheses -- so adjusted p[k] =
-    #   (fraction of resamples whose overall minimum p-value <= sorted_p[k]). This is
-    #   automatically monotonic in sorted_p and valid under subset pivotality, but less
-    #   powerful than the step-down refinement below since it never narrows the comparison
-    #   set as hypotheses are resolved.
-    #
-    #   Returned in the same (ascending sorted_p) order as the input; the caller is
-    #   responsible for mapping back to original hypothesis order if needed.
-    #
-    #   usage: datamunge::westfall_young_adjust resampled_p sorted_p
-    #   args:
-    #     resampled_p - list of list of double
-    #     sorted_p - list of double
-    #   result: list of double
-    #
-    proc westfall_young_adjust {resampled_p sorted_p} {}
-
-    # romano_wolf_adjust -- Romano-Wolf step-down resampling adjustment (Romano & Wolf, 2005) -- like westfall_young_adjust, but more powerful: at each step k (in ascending sorted_p order), the reference distribution is the per-resample minimum p-value taken only over the *remaining* hypotheses k..m-1, narrowing by one hypothesis at each step rather than always using all m. This is the step-down generalization that controls FWER without requiring subset pivotality. Monotonicity (adjusted p[k] >= adjusted p[k-1]) is enforced explicitly, since narrowing the comparison set at each step means it isn't automatic the way it is for the single-step procedure above.
-    #
-    #   Same input/output conventions as westfall_young_adjust: `resampled_p` is a B x m
-    #   matrix with column k aligned to sorted_p[k], and the result is returned in the same
-    #   sorted order.
-    #
-    #   usage: datamunge::romano_wolf_adjust resampled_p sorted_p
-    #   args:
-    #     resampled_p - list of list of double
-    #     sorted_p - list of double
-    #   result: list of double
-    #
-    proc romano_wolf_adjust {resampled_p sorted_p} {}
-
     # proportion_test_one_sample -- One-proportion score test with an uncorrected Wilson confidence interval.
     #
     #   Tests a fixed Bernoulli success probability using the signed null-standard-error z statistic;
@@ -2870,6 +3394,128 @@ namespace eval ::datamunge {
     #     std::print("{:.6f}\n",b.p_value); // 0.021484
     #
     proc binomial_test {successes n {p 0.5} {alternative TwoSided} {conf_level 0.94999999999999996}} {}
+
+    # newcombe_difference_interval -- Combines separate Wilson score intervals to estimate a difference in proportions.
+    #
+    #   Implements Newcombe's uncorrected method 10 for two independent binomial samples.
+    #
+    #   References:
+    #   - Newcombe (1998), Interval estimation for the difference between independent proportions,
+    #     https://pubmed.ncbi.nlm.nih.gov/9595617/.
+    #
+    #   usage: datamunge::newcombe_difference_interval successes1 n1 successes2 n2 ?confidence_level?
+    #   args:
+    #     successes1 - unsigned int: Successes in the first sample, from zero to n1.
+    #     n1 - unsigned int: Positive size of the first sample.
+    #     successes2 - unsigned int: Successes in the second sample, from zero to n2.
+    #     n2 - unsigned int: Positive size of the second sample.
+    #     confidence_level - double, default 0.94999999999999996: Two-sided nominal confidence level in (0,1), default .95.
+    #   result: ProportionDifferenceInterval - Difference and bounds on the probability scale.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Invalid counts or confidence level.
+    #   see: proportion_test_two_sample()
+    #   example:
+    #     const auto ci = dm::stats::newcombe_difference_interval(0, 10, 0, 10);
+    #     std::print("{:.4f} {:.4f}\n", ci.lower, ci.upper); // -0.2775 0.2775
+    #
+    proc newcombe_difference_interval {successes1 n1 successes2 n2 {confidence_level 0.94999999999999996}} {}
+
+    # risk_ratio_score_interval -- Inverts the uncorrected Koopman two-binomial score test for a risk ratio.
+    #
+    #   At each candidate ratio, the binomial likelihood is maximized subject
+    #   to that ratio. The fitted risks determine the score variance. This is a
+    #   two-sided, asymptotic interval. The estimate is positive infinity when
+    #   only the denominator risk is zero. When both counts are zero, the
+    #   estimate is absent and the interval is [0, +infinity].
+    #
+    #   References:
+    #   - P. A. R. Koopman (1984), https://doi.org/10.2307/2531405
+    #
+    #   usage: datamunge::risk_ratio_score_interval successes1 n1 successes2 n2 ?confidence_level?
+    #   args:
+    #     successes1 - unsigned int: Successes in the first sample, from zero to n1.
+    #     n1 - unsigned int: Positive first sample size.
+    #     successes2 - unsigned int: Successes in the second sample, from zero to n2.
+    #     n2 - unsigned int: Positive second sample size.
+    #     confidence_level - double, default 0.94999999999999996: Two-sided nominal confidence level in (0,1), default .95.
+    #   result: RiskRatioInterval - Risk ratio estimate and lower and upper score bounds.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Invalid counts or confidence level.
+    #   see: newcombe_difference_interval(), RiskRatioInterval
+    #   example:
+    #     const auto ci = dm::stats::risk_ratio_score_interval(0, 20, 4, 20);
+    #     std::print("{} {:.3f}\n", ci.lower, ci.upper); // 0 0.870
+    #
+    proc risk_ratio_score_interval {successes1 n1 successes2 n2 {confidence_level 0.94999999999999996}} {}
+
+    # poisson_rate_interval -- Inverts Poisson count tails for a Garwood interval on one event rate.
+    #
+    #   References:
+    #   - https://stat.ethz.ch/R-manual/R-devel/library/stats/html/poisson.test.html
+    #
+    #   usage: datamunge::poisson_rate_interval events exposure ?confidence_level?
+    #   args:
+    #     events - unsigned int: Number of observed events, including zero.
+    #     exposure - double: Positive finite exposure in caller-selected units.
+    #     confidence_level - double, default 0.94999999999999996: Two-sided nominal coverage in (0,1), default .95.
+    #   result: PoissonRateInterval - Observed rate and interval in events per unit of exposure.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Invalid exposure or confidence level.
+    #   see: poisson_rate_ratio_interval()
+    #   example:
+    #     const auto ci = dm::stats::poisson_rate_interval(0, 5);
+    #     std::print("{:.3f}\n", ci.upper); // 0.738
+    #
+    proc poisson_rate_interval {events exposure {confidence_level 0.94999999999999996}} {}
+
+    # poisson_rate_ratio_interval -- Computes an exact conditional interval for a ratio of two independent Poisson rates.
+    #
+    #   Conditional on the combined count, the first count is binomial. Transforms
+    #   its Clopper–Pearson bounds to a rate ratio using the two exposures.
+    #
+    #   References:
+    #   - https://stat.ethz.ch/R-manual/R-devel/library/stats/html/poisson.test.html
+    #
+    #   usage: datamunge::poisson_rate_ratio_interval events1 exposure1 events2 exposure2 ?confidence_level?
+    #   args:
+    #     events1 - unsigned int: Number of events from the first exposure.
+    #     exposure1 - double: Positive finite first exposure.
+    #     events2 - unsigned int: Number of events from the second exposure.
+    #     exposure2 - double: Positive finite second exposure, in the same units.
+    #     confidence_level - double, default 0.94999999999999996: Two-sided nominal coverage in (0,1), default .95.
+    #   result: PoissonRateInterval - First rate divided by the second and its interval. Zero events in both exposures give an absent estimate and the interval [0,+infinity].
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Invalid exposure or confidence level.
+    #   see: poisson_rate_interval()
+    #   example:
+    #     const auto ci = dm::stats::poisson_rate_ratio_interval(10, 20, 5, 20);
+    #     std::print("{:.0f}\n", *ci.estimate); // 2
+    #
+    proc poisson_rate_ratio_interval {events1 exposure1 events2 exposure2 {confidence_level 0.94999999999999996}} {}
+
+    # cochran_armitage_test -- Cochran–Armitage score test for a linear trend in independent binomial proportions.
+    #
+    #   A positive statistic indicates that success is associated with larger
+    #   category scores. The standard normal null reference is asymptotic.
+    #
+    #   References:
+    #   - https://stat.ethz.ch/R-manual/R-devel/library/stats/html/prop.trend.test.html
+    #
+    #   usage: datamunge::cochran_armitage_test successes trials ?scores? ?alternative?
+    #   args:
+    #     successes - list of unsigned int: One success count per category, at most the corresponding trial count.
+    #     trials - list of unsigned int: Positive trial counts for at least two categories.
+    #     scores - list of double, optional (C++ default value): Finite numeric category scores, or empty to use 1, 2, ... in input order.
+    #     alternative - Alternative, default TwoSided; one of TwoSided, Less, Greater: Tail of the signed statistic, two-sided by default.
+    #   result: HypothesisTestResult - Signed z statistic and approximate p-value.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} Invalid input, constant scores, or a constant outcome.
+    #   see: proportion_test_two_sample()
+    #   example:
+    #     const auto fit = dm::stats::cochran_armitage_test({2, 5, 8}, {10, 10, 10});
+    #     std::print("{:.3f}\n", fit.statistic); // 2.683
+    #
+    proc cochran_armitage_test {successes trials {scores {}} {alternative TwoSided}} {}
 
     # t_test_one_sample -- One-sample Student t-test of a population mean, like R t.test().
     #
@@ -4378,6 +5024,3403 @@ namespace eval ::datamunge {
         method jacobian {coordinates} {}
     }
 
+    # NUTSOptions -- Settings for NUTS.
+    #
+    #   Create with `set obj [datamunge::NUTSOptions new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -num_samples - unsigned int: Number of post-warmup draws.
+    #     -num_warmup - unsigned int: Number of warmup iterations (step-size adaptation).
+    #     -max_tree_depth - unsigned int: Caps the recursive trajectory-doubling at 2^max_tree_depth leapfrog steps per iteration.
+    #     -initial_step_size - double: Leapfrog step size at the start of warmup.
+    #     -target_accept_rate - double: Mean acceptance statistic the dual-averaging adaptation aims for.
+    #     -max_delta_error - double: A trajectory is flagged as diverging once the Hamiltonian drifts by more than this from its initial value (Stan's default of 1000).
+    #     -seed - unsigned int: Random seed (chain k of sample_chains() uses seed + k).
+    #
+    oo::class create NUTSOptions {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::bayes::NUTSOptions::NUTSOptions).
+        #
+        #   usage: datamunge::NUTSOptions new
+        #
+        constructor {} {}
+        # num_samples -- Number of post-warmup draws.
+        #
+        #   usage: $obj num_samples ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method num_samples {{value {}}} {}
+        # num_warmup -- Number of warmup iterations (step-size adaptation).
+        #
+        #   usage: $obj num_warmup ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method num_warmup {{value {}}} {}
+        # max_tree_depth -- Caps the recursive trajectory-doubling at 2^max_tree_depth leapfrog steps per iteration.
+        #
+        #   usage: $obj max_tree_depth ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method max_tree_depth {{value {}}} {}
+        # initial_step_size -- Leapfrog step size at the start of warmup.
+        #
+        #   usage: $obj initial_step_size ?value?
+        #   result: double (nothing when setting)
+        #
+        method initial_step_size {{value {}}} {}
+        # target_accept_rate -- Mean acceptance statistic the dual-averaging adaptation aims for.
+        #
+        #   usage: $obj target_accept_rate ?value?
+        #   result: double (nothing when setting)
+        #
+        method target_accept_rate {{value {}}} {}
+        # max_delta_error -- A trajectory is flagged as diverging once the Hamiltonian drifts by more than this from its initial value (Stan's default of 1000).
+        #
+        #   usage: $obj max_delta_error ?value?
+        #   result: double (nothing when setting)
+        #
+        method max_delta_error {{value {}}} {}
+        # seed -- Random seed (chain k of sample_chains() uses seed + k).
+        #
+        #   usage: $obj seed ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method seed {{value {}}} {}
+    }
+
+    # NUTSResult -- Output of NUTS::sample().
+    #
+    #   Create with `set obj [datamunge::NUTSResult new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -samples - list of list of double: Post-warmup draws, one vector<double> per sample.
+    #     -accept_rate - double: Mean Metropolis acceptance statistic across all iterations (the same quantity the step-size adaptation targets).
+    #     -final_step_size - double: Step size used after warmup.
+    #     -num_divergences - unsigned int: Number of iterations, warmup included, whose trajectory diverged.
+    #     -divergent - list of int: Per post-warmup draw: 1 if that iteration's trajectory diverged, else 0.
+    #     -tree_depth - list of int: Per post-warmup draw: number of trajectory doublings performed (tree depth).
+    #     -n_leapfrog - list of int: Per post-warmup draw: number of leapfrog steps (gradient evaluations) used.
+    #     -energy - list of double: Per post-warmup draw: the Hamiltonian
+    #     -accept_stat - list of double: Per post-warmup draw: the acceptance statistic (mean Metropolis acceptance probability over the trajectory's leaves), the quantity step-size adaptation targets.
+    #     -warmup_samples - list of list of double: Warmup draws, one per warmup iteration (for trace plots with warmup shown).
+    #     -warmup_step_size - list of double: Step size used in each warmup iteration (the dual-averaging path).
+    #     -warmup_accept_stat - list of double: Acceptance statistic of each warmup iteration.
+    #     -warmup_tree_depth - list of int: Tree depth of each warmup iteration.
+    #
+    oo::class create NUTSResult {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::bayes::NUTSResult::NUTSResult).
+        #
+        #   usage: datamunge::NUTSResult new
+        #
+        constructor {} {}
+        # samples -- Post-warmup draws, one vector<double> per sample.
+        #
+        #   usage: $obj samples ?value?
+        #   result: list of list of double (nothing when setting)
+        #
+        method samples {{value {}}} {}
+        # accept_rate -- Mean Metropolis acceptance statistic across all iterations (the same quantity the step-size adaptation targets).
+        #
+        #   usage: $obj accept_rate ?value?
+        #   result: double (nothing when setting)
+        #
+        method accept_rate {{value {}}} {}
+        # final_step_size -- Step size used after warmup.
+        #
+        #   usage: $obj final_step_size ?value?
+        #   result: double (nothing when setting)
+        #
+        method final_step_size {{value {}}} {}
+        # num_divergences -- Number of iterations, warmup included, whose trajectory diverged.
+        #
+        #   usage: $obj num_divergences ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method num_divergences {{value {}}} {}
+        # divergent -- Per post-warmup draw: 1 if that iteration's trajectory diverged, else 0.
+        #
+        #   usage: $obj divergent ?value?
+        #   result: list of int (nothing when setting)
+        #
+        method divergent {{value {}}} {}
+        # tree_depth -- Per post-warmup draw: number of trajectory doublings performed (tree depth).
+        #
+        #   usage: $obj tree_depth ?value?
+        #   result: list of int (nothing when setting)
+        #
+        method tree_depth {{value {}}} {}
+        # n_leapfrog -- Per post-warmup draw: number of leapfrog steps (gradient evaluations) used.
+        #
+        #   usage: $obj n_leapfrog ?value?
+        #   result: list of int (nothing when setting)
+        #
+        method n_leapfrog {{value {}}} {}
+        # energy -- Per post-warmup draw: the Hamiltonian
+        #
+        #   usage: $obj energy ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method energy {{value {}}} {}
+        # accept_stat -- Per post-warmup draw: the acceptance statistic (mean Metropolis acceptance probability over the trajectory's leaves), the quantity step-size adaptation targets.
+        #
+        #   usage: $obj accept_stat ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method accept_stat {{value {}}} {}
+        # warmup_samples -- Warmup draws, one per warmup iteration (for trace plots with warmup shown).
+        #
+        #   usage: $obj warmup_samples ?value?
+        #   result: list of list of double (nothing when setting)
+        #
+        method warmup_samples {{value {}}} {}
+        # warmup_step_size -- Step size used in each warmup iteration (the dual-averaging path).
+        #
+        #   usage: $obj warmup_step_size ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method warmup_step_size {{value {}}} {}
+        # warmup_accept_stat -- Acceptance statistic of each warmup iteration.
+        #
+        #   usage: $obj warmup_accept_stat ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method warmup_accept_stat {{value {}}} {}
+        # warmup_tree_depth -- Tree depth of each warmup iteration.
+        #
+        #   usage: $obj warmup_tree_depth ?value?
+        #   result: list of int (nothing when setting)
+        #
+        method warmup_tree_depth {{value {}}} {}
+    }
+
+    # NUTS -- The No-U-Turn Sampler (Hoffman & Gelman 2014, the efficient slice-sampling variant, Algorithm 3): Hamiltonian Monte Carlo with an automatically chosen trajectory length -- the leapfrog trajectory is grown by repeated doubling until it would start turning back on itself (a "U-turn"), removing the need to hand-tune a fixed number of leapfrog steps. Step size is still adapted via the same dual-averaging scheme as HMC. Uses an identity mass matrix.
+    #
+    #   Create with `set obj [datamunge::NUTS new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #
+    oo::class create NUTS {
+        superclass ::datamunge::NativeObject
+        # constructor -- Stores the sampler settings.
+        #
+        #   usage: datamunge::NUTS new ?options?
+        #   args:
+        #     options - NUTSOptions, optional (C++ default value): Sampler settings.
+        #
+        constructor {{options {}}} {}
+        # sample -- Runs one chain: warmup with step-size adaptation, then num_samples draws.
+        #
+        #   usage: $obj sample log_posterior initial_params
+        #   args:
+        #     log_posterior - DifferentiableFunction: Log density (up to a constant) and its gradient.
+        #     initial_params - list of double: Starting point on the unconstrained scale.
+        #   result: NUTSResult - Draws plus acceptance, step size and per-draw diagnostics.
+        #
+        method sample {log_posterior initial_params} {}
+        # options -- The options this NUTS was configured with.
+        #
+        #   usage: $obj options
+        #   result: NUTSOptions - The stored options.
+        #
+        method options {} {}
+    }
+
+    # Callback -- Base class for user-defined callbacks invoked by datamunge functions.
+    #
+    #   Derive from this class and override `call()` to supply custom behavior
+    #   wherever a `Callback*` is accepted.
+    #
+    #   Create with `set obj [datamunge::Callback new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   Subclass it in Tcl (oo::class create X {superclass ::datamunge::Callback; ...}) and override
+    #   call: C++ calls the Tcl methods, and `next` runs the C++ implementation.
+    #   A subclass constructor must call `next` (with the constructor's arguments).
+    #
+    oo::class create Callback {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::Callback::Callback).
+        #
+        #   usage: datamunge::Callback new
+        #
+        constructor {} {}
+        # call -- Applies the callback to a single value.
+        #
+        #   usage: $obj call x
+        #   args:
+        #     x - double: Input value.
+        #   result: double - Transformed value; the default implementation returns `x` unchanged.
+        #
+        method call {x} {}
+    }
+
+    # RGB -- A plotting color: 8-bit red, green, and blue channels plus an alpha opacity, the C++ counterpart of R's `rgb(r, g, b, alpha, maxColorValue = 255)`.
+    #
+    #   Brace-initialize numeric channels: `dm::RGB{255, 0, 0}` is opaque red and
+    #   `dm::RGB{255, 0, 0, 0.5}` is half-transparent red. A default-constructed RGB is the
+    #   library's dark-slate ink `{31, 41, 55}`, fully opaque. Channels are not validated: keep
+    #   them in [0, 255] (both the raster and SVG renderers clamp out-of-range channels), and
+    #   keep alpha in [0, 1] (both renderers clamp it). Every plotting API takes RGBA (the same type as RGB) by value,
+    #   and `dm::c(...)` of several RGBs builds a palette usable with `select()` and set_col().
+    #   Color strings convert implicitly: names are case-insensitive black, white, red, green,
+    #   blue, yellow, cyan, magenta, gray/grey and transparent; hex accepts #RRGGBB and
+    #   #RRGGBBAA, with alpha last and scaled to [0, 1]. Malformed text throws before a
+    #   plot is changed. RGB and RGBA remain the same type, preserving existing palettes
+    #   and the binary layout of numeric colors. Parsing owns no reference to the string.
+    #
+    #       const auto gold = dm::RGB{255, 215, 0};
+    #       const auto glass = dm::RGBA{37, 99, 235, 0.3};  // translucent blue
+    #       const dm::RGB ink;                              // {31, 41, 55}, opaque
+    #       std::print("{} {} {}\n", gold.r, glass.alpha, ink.r);  // 255 0.3 31
+    #       const auto palette = dm::c(gold, glass);       // a dm::Vector<dm::RGB>
+    #
+    #   Create with `set obj [datamunge::RGB new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -r - int: Red channel, 0-255 (default 31).
+    #     -g - int: Green channel, 0-255 (default 41).
+    #     -b - int: Blue channel, 0-255 (default 55).
+    #     -alpha - double: Opacity in [0, 1]; 1 (the default) is opaque, 0 is invisible.
+    #
+    oo::class create RGB {
+        superclass ::datamunge::NativeObject
+        # constructor -- Construct the default opaque dark-slate ink color.
+        #
+        #   See the RGB class example.
+        #
+        #   Construct numeric RGB channels and an optional normalized alpha.
+        #   Channels and alpha are retained; renderers clamp them when drawing.
+        #
+        #   See the RGB class example; RGB{255, 0, 0} and RGBA{255, 0, 0, 0.5} mix freely.
+        #
+        #   Preserve direct initialization with a red channel and default remaining channels.
+        #   Explicit so a number cannot accidentally become a color argument.
+        #
+        #   See the numeric constructor; RGB{255} keeps the other default channels.
+        #
+        #   Preserve direct initialization with red/green and default blue/alpha.
+        #
+        #   See the numeric constructor; RGB{255, 0} keeps the other default channels.
+        #
+        #   Implicitly parse a color name, #RRGGBB or #RRGGBBAA string.
+        #   Names and hexadecimal digits are case-insensitive. Hex alpha is the final
+        #   byte divided by 255; omitted alpha is 1. Whitespace is not stripped. Named
+        #   green is (0, 128, 0); transparent is black with alpha zero. The input is copied
+        #   while parsing and is never borrowed by a plot or palette.
+        #
+        #   Accept a string literal with the same parsing rules as the string constructor.
+        #
+        #   See the string constructor, whose plot call accepts a literal directly.
+        #
+        #   usage:
+        #     datamunge::RGB new
+        #     datamunge::RGB new red:int green:int blue:int ?opacity:double?
+        #     datamunge::RGB new red:int
+        #     datamunge::RGB new red:int green:int
+        #     datamunge::RGB new color:string
+        #     datamunge::RGB new color:string
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For empty text, unknown names or malformed hex.
+        #     {DATAMUNGE invalid_argument} For null, empty or malformed text.
+        #   example:
+        #     const dm::RGBA glass = std::string("#ff44ff55");
+        #     const auto plt = dm::plot(dm::c(0, 1), dm::c(1, 2), "data", "#ff44ff55");
+        #     std::print("{} {}\n", glass.r, dm::round(glass.alpha, 3)); // 255 0.333
+        #
+        constructor args {}
+        # r -- Red channel, 0-255 (default 31).
+        #
+        #   usage: $obj r ?value?
+        #   result: int (nothing when setting)
+        #
+        method r {{value {}}} {}
+        # g -- Green channel, 0-255 (default 41).
+        #
+        #   usage: $obj g ?value?
+        #   result: int (nothing when setting)
+        #
+        method g {{value {}}} {}
+        # b -- Blue channel, 0-255 (default 55).
+        #
+        #   usage: $obj b ?value?
+        #   result: int (nothing when setting)
+        #
+        method b {{value {}}} {}
+        # alpha -- Opacity in [0, 1]; 1 (the default) is opaque, 0 is invisible.
+        #
+        #   usage: $obj alpha ?value?
+        #   result: double (nothing when setting)
+        #
+        method alpha {{value {}}} {}
+    }
+
+    # DataSeries -- The C++ class datamunge::graphics::DataSeries.
+    #
+    #   Create with `set obj [datamunge::DataSeries new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -kind - DataSeries::Kind: How the layer is drawn (default Line).
+    #     -x - list of double: Horizontal data coordinates; meaning depends on kind.
+    #     -y - list of double: Vertical data coordinates; meaning depends on kind.
+    #     -label - string: Legend text (or the drawn text for Kind::Text); empty omits it.
+    #     -color - RGB: Layer color, including alpha (default RGBA{}, dark slate).
+    #     -stroke_width - double: Line, Segment, and outline-Polygon width in pixels (default 2).
+    #     -marker_size - double: Scatter marker radius, or Text font size, in pixels (default 4).
+    #     -bar_width - double: Bar or Box width in data units (default 0.8).
+    #     -filled - bool: Polygon only: true fills it, false draws its outline (default false).
+    #     -text_hjust - double: Text only: 0 starts the text at x, 0.5 centres it, 1 ends it at x (R's `adj`).
+    #     -point_colors - list of RGB: Optional scatter palette, recycled in input order; empty uses color for every point.
+    #     -marker_shape - MarkerShape: Scatter only: the marker drawn at each point.
+    #
+    oo::class create DataSeries {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::graphics::DataSeries::DataSeries).
+        #
+        #   usage: datamunge::DataSeries new
+        #
+        constructor {} {}
+        # kind -- How the layer is drawn (default Line).
+        #
+        #   usage: $obj kind ?value?
+        #   result: DataSeries::Kind (nothing when setting)
+        #
+        method kind {{value {}}} {}
+        # x -- Horizontal data coordinates; meaning depends on kind.
+        #
+        #   usage: $obj x ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method x {{value {}}} {}
+        # y -- Vertical data coordinates; meaning depends on kind.
+        #
+        #   usage: $obj y ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method y {{value {}}} {}
+        # label -- Legend text (or the drawn text for Kind::Text); empty omits it.
+        #
+        #   usage: $obj label ?value?
+        #   result: string (nothing when setting)
+        #
+        method label {{value {}}} {}
+        # color -- Layer color, including alpha (default RGBA{}, dark slate).
+        #
+        #   usage: $obj color ?value?
+        #   result: RGB (nothing when setting)
+        #
+        method color {{value {}}} {}
+        # stroke_width -- Line, Segment, and outline-Polygon width in pixels (default 2).
+        #
+        #   usage: $obj stroke_width ?value?
+        #   result: double (nothing when setting)
+        #
+        method stroke_width {{value {}}} {}
+        # marker_size -- Scatter marker radius, or Text font size, in pixels (default 4).
+        #
+        #   usage: $obj marker_size ?value?
+        #   result: double (nothing when setting)
+        #
+        method marker_size {{value {}}} {}
+        # bar_width -- Bar or Box width in data units (default 0.8).
+        #
+        #   usage: $obj bar_width ?value?
+        #   result: double (nothing when setting)
+        #
+        method bar_width {{value {}}} {}
+        # filled -- Polygon only: true fills it, false draws its outline (default false).
+        #
+        #   usage: $obj filled ?value?
+        #   result: bool (nothing when setting)
+        #
+        method filled {{value {}}} {}
+        # text_hjust -- Text only: 0 starts the text at x, 0.5 centres it, 1 ends it at x (R's `adj`).
+        #
+        #   usage: $obj text_hjust ?value?
+        #   result: double (nothing when setting)
+        #
+        method text_hjust {{value {}}} {}
+        # point_colors -- Optional scatter palette, recycled in input order; empty uses color for every point.
+        #
+        #   usage: $obj point_colors ?value?
+        #   result: list of RGB (nothing when setting)
+        #
+        method point_colors {{value {}}} {}
+        # marker_shape -- Scatter only: the marker drawn at each point.
+        #
+        #   usage: $obj marker_shape ?value?
+        #   result: MarkerShape (nothing when setting)
+        #
+        method marker_shape {{value {}}} {}
+    }
+    namespace eval DataSeries {
+        # Kind -- How a DataSeries is drawn and how its coordinate vectors are read.
+        #
+        #   Values are the enumerator names; arguments also take the integer value.
+        #   Enumerators: Scatter (0), Line (1), Bar (2), Box (3), Polygon (4), Text (5), Segment (6).
+        #   The array datamunge::DataSeries::Kind maps each name to its value.
+        #
+        variable Kind
+        array set Kind {Scatter 0 Line 1 Bar 2 Box 3 Polygon 4 Text 5 Segment 6}
+    }
+
+    # ABLine -- A straight reference line across the whole plotting area, as drawn by R's `abline(a, b)`, `abline(h =)` and `abline(v =)`.
+    #
+    #   A sloped or horizontal line is y = value + slope * x evaluated at both ends of the visible
+    #   x range; a vertical line sits at x = value and ignores slope. Reference lines are drawn
+    #   beneath every DataSeries. Vertical lines widen the automatic x range to include them;
+    #   sloped and horizontal lines never change the axis ranges. Created by RPlot::abline(),
+    #   abline_h(), abline_v(), and qqline(); read back through Plot::reference_lines().
+    #
+    #       auto plt = dm::Plot(dm::c(0.0, 1.0), dm::c(0.0, 2.0)).abline(0.5, 2.0).abline_v(0.25);
+    #       const auto& lines = plt.reference_lines();
+    #       std::print("{} {} {}\n", lines[0].slope, lines[1].vertical, lines[1].value);  // 2 true 0.25
+    #
+    #   - R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html
+    #
+    #   Create with `set obj [datamunge::ABLine new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -vertical - bool: True for a vertical line at x = value (default false).
+    #     -value - double: y-intercept for a sloped/horizontal line; x-position for a vertical line
+    #     -slope - double: Change in y per unit x; ignored when vertical (default 0).
+    #     -color - RGB: Line color (default opaque black).
+    #     -stroke_width - double: Line width in pixels (default 1).
+    #
+    oo::class create ABLine {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::graphics::ABLine::ABLine).
+        #
+        #   usage: datamunge::ABLine new
+        #
+        constructor {} {}
+        # vertical -- True for a vertical line at x = value (default false).
+        #
+        #   usage: $obj vertical ?value?
+        #   result: bool (nothing when setting)
+        #
+        method vertical {{value {}}} {}
+        # value -- y-intercept for a sloped/horizontal line; x-position for a vertical line
+        #
+        #   usage: $obj value ?value?
+        #   result: double (nothing when setting)
+        #
+        method value {{value {}}} {}
+        # slope -- Change in y per unit x; ignored when vertical (default 0).
+        #
+        #   usage: $obj slope ?value?
+        #   result: double (nothing when setting)
+        #
+        method slope {{value {}}} {}
+        # color -- Line color (default opaque black).
+        #
+        #   usage: $obj color ?value?
+        #   result: RGB (nothing when setting)
+        #
+        method color {{value {}}} {}
+        # stroke_width -- Line width in pixels (default 1).
+        #
+        #   usage: $obj stroke_width ?value?
+        #   result: double (nothing when setting)
+        #
+        method stroke_width {{value {}}} {}
+    }
+
+    # LegendEntry -- One manually specified legend row, as drawn by R's `legend()`.
+    #
+    #   When a plot has any manual entries, they replace the default auto-generated
+    #   (one-row-per-labeled-series) legend. Each row is a color swatch followed by the label,
+    #   stacked from the top-right corner of the plotting area in insertion order.
+    #
+    #       auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).legend({"data"}, {dm::RGB{0, 0, 255}});
+    #       std::print("{} {}\n", plt.legend_entries()[0].label, plt.legend_entries()[0].color.b);  // data 255
+    #
+    #   - R `legend()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/legend.html
+    #
+    #   Create with `set obj [datamunge::LegendEntry new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -label - string: Row text.
+    #     -color - RGB: Swatch color, including alpha (default opaque black).
+    #
+    oo::class create LegendEntry {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::graphics::LegendEntry::LegendEntry).
+        #
+        #   usage: datamunge::LegendEntry new
+        #
+        constructor {} {}
+        # label -- Row text.
+        #
+        #   usage: $obj label ?value?
+        #   result: string (nothing when setting)
+        #
+        method label {{value {}}} {}
+        # color -- Swatch color, including alpha (default opaque black).
+        #
+        #   usage: $obj color ?value?
+        #   result: RGB (nothing when setting)
+        #
+        method color {{value {}}} {}
+    }
+
+    # Plot -- Renderer-facing state shared by every 2-D plot: canvas, labels, axes, and series.
+    #
+    #   User code works with the derived RPlot (spelled `dm::Plot`), whose setters return `RPlot&`;
+    #   this base holds the data, the read-only accessors, and the output functions to_svg(),
+    #   save(), and show(). The base-class setters below return `Plot&` and are what RPlot's
+    #   same-named setters forward to; call the RPlot forms in user code so chains keep the RPlot
+    #   type. A `const Plot&` is also what RLayout::add() accepts and RLayout::panel() returns.
+    #
+    #   Every output function renders from the stored state, so it throws std::runtime_error for a
+    #   plot with no data series (reference lines and legend rows alone are not enough) or a canvas
+    #   too small for its margins. Plots are copyable values with no shared state; distinct plots may
+    #   be used from different threads, but one plot must not be mutated while it is rendered.
+    #
+    #       const dm::graphics::Plot& base = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 4.0)).set_title("Base");
+    #       std::print("{} {}x{}\n", base.title_text(), base.width(), base.height());  // Base 960x640
+    #
+    #   Create with `set obj [datamunge::Plot new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #
+    oo::class create Plot {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::graphics::Plot::Plot).
+        #
+        #   usage: datamunge::Plot new
+        #
+        constructor {} {}
+        # size -- Base-class form of RPlot::size(): sets the canvas size in pixels (default 960x640).
+        #
+        #   usage: $obj size width height
+        #   args:
+        #     width - unsigned int: Canvas width in pixels.
+        #     height - unsigned int: Canvas height in pixels.
+        #   result: Plot - This plot, for chaining.
+        #   see: RPlot::size()
+        #
+        method size {width height} {}
+        # dpi -- Sets the resolution PNG and PDF output is rasterized at, like R's `png(res = )` and ggsave()'s `dpi =` (default 96).
+        #
+        #   The layout, text and line widths keep their size relative to the plot; only the pixel
+        #   count changes: a plot of width(units::inch{8}) saves as a 768-pixel-wide PNG at 96 dpi
+        #   and a 2400-pixel-wide one at 300 dpi. A PNG records the resolution (its pHYs chunk) so
+        #   other programs show it at its physical size; a PDF keeps its page size and gains detail.
+        #   SVG output is vector and is unaffected.
+        #
+        #   References:
+        #   - R png() `res` argument: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/png.html
+        #   - ggplot2 ggsave() `dpi` argument: https://ggplot2.tidyverse.org/reference/ggsave.html
+        #
+        #   The resolution PNG and PDF output is rasterized at (default 96).
+        #
+        #   usage:
+        #     $obj dpi value:double -> Plot
+        #     $obj dpi -> double
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If `value` is not finite and positive.
+        #   see: width(units::Length), height(units::Length), save()
+        #   example:
+        #     auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).width(dm::units::inch{2}).dpi(300);
+        #     std::print("{} {}\n", plt.width(), plt.dpi());   // 192 300
+        #
+        method dpi args {}
+        # title -- Base-class form of RPlot::title(): sets the main heading; empty removes it.
+        #
+        #   usage: $obj title value
+        #   args:
+        #     value - string: Heading text (moved into the plot).
+        #   result: Plot - This plot, for chaining.
+        #   see: RPlot::set_title()
+        #
+        method title {value} {}
+        # subtitle -- Sets an optional subtitle displayed beneath the title; owns the supplied text.
+        #
+        #   usage: $obj subtitle value
+        #   args:
+        #     value - string: Subtitle text; empty removes it.
+        #   result: Plot - This plot, for chaining.
+        #   see: RPlot::set_subtitle()
+        #
+        method subtitle {value} {}
+        # x_label -- Base-class form of RPlot::x_label(): sets the horizontal-axis label.
+        #
+        #   usage: $obj x_label value
+        #   args:
+        #     value - string: Label text (moved into the plot).
+        #   result: Plot - This plot, for chaining.
+        #   see: RPlot::set_xlab()
+        #
+        method x_label {value} {}
+        # y_label -- Base-class form of RPlot::y_label(): sets the vertical-axis label.
+        #
+        #   usage: $obj y_label value
+        #   args:
+        #     value - string: Label text (moved into the plot).
+        #   result: Plot - This plot, for chaining.
+        #   see: RPlot::set_ylab()
+        #
+        method y_label {value} {}
+        # background -- Base-class form of RPlot::background(): sets the canvas fill color.
+        #
+        #   usage: $obj background color
+        #   args:
+        #     color - RGB: Fill for the whole canvas (default white).
+        #   result: Plot - This plot, for chaining.
+        #   see: RPlot::background()
+        #
+        method background {color} {}
+        # axis_color -- Base-class form of RPlot::axis_color(): sets the axis-line and text color.
+        #
+        #   usage: $obj axis_color color
+        #   args:
+        #     color - RGB: Color for axis lines, ticks, axis labels, title, and subtitle.
+        #   result: Plot - This plot, for chaining.
+        #   see: RPlot::axis_color()
+        #
+        method axis_color {color} {}
+        # grid_color -- Base-class form of RPlot::grid_color(): sets the grid-line color.
+        #
+        #   usage: $obj grid_color color
+        #   args:
+        #     color - RGB: Grid-line color (default light gray `{229, 231, 235}`).
+        #   result: Plot - This plot, for chaining.
+        #   see: RPlot::grid_color()
+        #
+        method grid_color {color} {}
+        # show_grid -- Base-class form of RPlot::show_grid(): turns the background grid on or off.
+        #
+        #   usage: $obj show_grid ?enabled?
+        #   args:
+        #     enabled - bool, default true: True (the default) draws the grid.
+        #   result: Plot - This plot, for chaining.
+        #   see: RPlot::show_grid()
+        #
+        method show_grid {{enabled true}} {}
+        # x_limits -- Base-class form of RPlot::x_limits(): fixes the visible x range.
+        #
+        #   usage: $obj x_limits min_x max_x
+        #   args:
+        #     min_x - double: Left edge of the plotting area, in data units.
+        #     max_x - double: Right edge; must be greater than `min_x`.
+        #   result: Plot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} Unless `max_x > min_x` (NaN fails); the plot is unchanged.
+        #   see: RPlot::x_limits()
+        #
+        method x_limits {min_x max_x} {}
+        # y_limits -- Base-class form of RPlot::y_limits(): fixes the visible y range.
+        #
+        #   usage: $obj y_limits min_y max_y
+        #   args:
+        #     min_y - double: Bottom edge of the plotting area, in data units.
+        #     max_y - double: Top edge; must be greater than `min_y`.
+        #   result: Plot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} Unless `max_y > min_y` (NaN fails); the plot is unchanged.
+        #   see: RPlot::y_limits()
+        #
+        method y_limits {min_y max_y} {}
+        # aspect -- Base-class form of RPlot::aspect(): fixes the ratio of the length of one y unit to one x unit.
+        #
+        #   usage: $obj aspect ratio
+        #   args:
+        #     ratio - double: Positive ratio, or zero to fill the plotting area (the default).
+        #   result: Plot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If `ratio` is negative or not finite; the plot is unchanged.
+        #   see: RPlot::aspect()
+        #
+        method aspect {ratio} {}
+        # aspect_ratio -- Returns the ratio set by aspect(), or zero when the axes are scaled independently.
+        #
+        #   usage: $obj aspect_ratio
+        #   result: double - The stored ratio.
+        #
+        method aspect_ratio {} {}
+        # hide_axes -- Base-class form of RPlot::hide_axes(): hides or restores axes, ticks, grid, and axis labels.
+        #
+        #   usage: $obj hide_axes ?enabled?
+        #   args:
+        #     enabled - bool, default true: True (the default) hides them.
+        #   result: Plot - This plot, for chaining.
+        #   see: RPlot::hide_axes()
+        #
+        method hide_axes {{enabled true}} {}
+        # x_tick_labels -- Base-class form of RPlot::x_tick_labels(): labels the x axis at 0, 1, 2, ...
+        #
+        #   usage: $obj x_tick_labels labels
+        #   args:
+        #     labels - list of string: Tick texts; empty restores the numeric ticks.
+        #   result: Plot - This plot, for chaining.
+        #   see: RPlot::x_tick_labels()
+        #
+        method x_tick_labels {labels} {}
+        # x_ticks -- Replaces the numeric x ticks with `labels` drawn at data positions `positions`.
+        #
+        #   usage: $obj x_ticks positions labels
+        #   args:
+        #     positions - list of double: x data coordinates of the ticks.
+        #     labels - list of string: Tick texts, one per position.
+        #   result: Plot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If the two vectors differ in length.
+        #   see: RPlot::x_ticks()
+        #
+        method x_ticks {positions labels} {}
+        # y_tick_labels -- Replaces the numeric y ticks with `labels` drawn at y = 0, 1, 2, ...
+        #
+        #   usage: $obj y_tick_labels labels
+        #   args:
+        #     labels - list of string: Tick texts; empty restores the numeric ticks.
+        #   result: Plot - This plot, for chaining.
+        #   see: RPlot::y_tick_labels()
+        #
+        method y_tick_labels {labels} {}
+        # y_ticks -- Replaces the numeric y ticks with `labels` drawn at data positions `positions`.
+        #
+        #   usage: $obj y_ticks positions labels
+        #   args:
+        #     positions - list of double: y data coordinates of the ticks.
+        #     labels - list of string: Tick texts, one per position.
+        #   result: Plot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If the two vectors differ in length.
+        #   see: RPlot::y_ticks()
+        #
+        method y_ticks {positions labels} {}
+        # margins -- Overrides the automatic outer margins (in pixels) around the plotting area, e.g. for small multi-panel tiles. The defaults leave room for a title, axis labels, and ticks; tight margins suit panels whose title and axis labels are empty.
+        #
+        #   usage: $obj margins left right top bottom
+        #   args:
+        #     left - double: Left margin in pixels (default 90).
+        #     right - double: Right margin in pixels (default 24).
+        #     top - double: Top margin in pixels (default 72, plus 24 when a subtitle is set).
+        #     bottom - double: Bottom margin in pixels (default 84).
+        #   result: Plot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If any margin is negative or non-finite.
+        #   see: RPlot::margins()
+        #
+        method margins {left right top bottom} {}
+        # tick_font_size -- Sets the tick-label font size in pixels (default 12); the raster viewer draws ticks at half-size glyphs when this is below 12.
+        #
+        #   usage: $obj tick_font_size pixels
+        #   args:
+        #     pixels - double: Font size in pixels.
+        #   result: Plot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If `pixels` is not positive and finite.
+        #   see: RPlot::tick_font_size()
+        #
+        method tick_font_size {pixels} {}
+        # pretty_ticks -- Places numeric ticks at round values (steps of 1, 2 or 5 times a power of ten, like R's `pretty()`) instead of six evenly spaced ticks across the range (default on).
+        #
+        #   usage: $obj pretty_ticks ?enabled?
+        #   args:
+        #     enabled - bool, default true: True turns round ticks on; false restores six even ticks.
+        #   result: Plot - This plot, for chaining.
+        #   see: RPlot::pretty_ticks()
+        #
+        method pretty_ticks {{enabled true}} {}
+        # width -- Returns the canvas width in pixels (default 960).
+        #
+        #   usage: $obj width
+        #   result: unsigned int - Width set by size().
+        #
+        method width {} {}
+        # height -- Returns the canvas height in pixels (default 640).
+        #
+        #   usage: $obj height
+        #   result: unsigned int - Height set by size().
+        #
+        method height {} {}
+        # title_text -- Borrows the main heading ("datamunge plot" until set) for the lifetime of this plot.
+        #
+        #   usage: $obj title_text
+        #   result: string - The current title; empty when the heading was cleared.
+        #
+        method title_text {} {}
+        # subtitle_text -- Borrows the subtitle for the lifetime of this plot.
+        #
+        #   usage: $obj subtitle_text
+        #   result: string - The current subtitle; empty (the default) when none is drawn.
+        #
+        method subtitle_text {} {}
+        # x_label_text -- Borrows the horizontal-axis label ("x" until set) for the lifetime of this plot.
+        #
+        #   usage: $obj x_label_text
+        #   result: string - The current x-axis label.
+        #
+        method x_label_text {} {}
+        # y_label_text -- Borrows the vertical-axis label ("y" until set) for the lifetime of this plot.
+        #
+        #   usage: $obj y_label_text
+        #   result: string - The current y-axis label.
+        #
+        method y_label_text {} {}
+        # series -- Borrows the drawn layers (points, lines, bars, ...) in the order they were added.
+        #
+        #   usage: $obj series
+        #   result: list of DataSeries - The series list; references are invalidated by adding another layer.
+        #
+        method series {} {}
+        # background_color -- Returns the canvas fill color set by background().
+        #
+        #   usage: $obj background_color
+        #   result: RGB - The background color (default white `{255, 255, 255}`).
+        #
+        method background_color {} {}
+        # axes_color -- Returns the axis and text color set by axis_color().
+        #
+        #   usage: $obj axes_color
+        #   result: RGB - The axis color (default gray `{55, 65, 81}`).
+        #
+        method axes_color {} {}
+        # major_grid_color -- Returns the grid-line color set by grid_color().
+        #
+        #   usage: $obj major_grid_color
+        #   result: RGB - The grid color (default light gray `{229, 231, 235}`).
+        #
+        method major_grid_color {} {}
+        # grid_visible -- Reports whether the background grid is drawn (see show_grid()).
+        #
+        #   usage: $obj grid_visible
+        #   result: bool - True (the default) when the grid is drawn.
+        #
+        method grid_visible {} {}
+        # has_x_limits -- Reports whether x_limits() fixed the x range.
+        #
+        #   usage: $obj has_x_limits
+        #   result: bool - False (the default) while the x range is fitted to the data.
+        #
+        method has_x_limits {} {}
+        # has_y_limits -- Reports whether y_limits() fixed the y range.
+        #
+        #   usage: $obj has_y_limits
+        #   result: bool - False (the default) while the y range is fitted to the data.
+        #
+        method has_y_limits {} {}
+        # x_min -- Returns the fixed left x limit; meaningful only when has_x_limits() is true.
+        #
+        #   usage: $obj x_min
+        #   result: double - The stored lower x limit (0 until x_limits() is called).
+        #
+        method x_min {} {}
+        # x_max -- Returns the fixed right x limit; meaningful only when has_x_limits() is true.
+        #
+        #   usage: $obj x_max
+        #   result: double - The stored upper x limit (1 until x_limits() is called).
+        #
+        method x_max {} {}
+        # y_min -- Returns the fixed bottom y limit; meaningful only when has_y_limits() is true.
+        #
+        #   usage: $obj y_min
+        #   result: double - The stored lower y limit (0 until y_limits() is called).
+        #
+        method y_min {} {}
+        # y_max -- Returns the fixed top y limit; meaningful only when has_y_limits() is true.
+        #
+        #   usage: $obj y_max
+        #   result: double - The stored upper y limit (1 until y_limits() is called).
+        #
+        method y_max {} {}
+        # axes_hidden -- Reports whether hide_axes() suppressed axes, ticks, grid, and axis labels.
+        #
+        #   usage: $obj axes_hidden
+        #   result: bool - False (the default) when axes are drawn.
+        #
+        method axes_hidden {} {}
+        # x_tick_label_list -- Borrows the custom x tick texts; empty means numeric ticks.
+        #
+        #   usage: $obj x_tick_label_list
+        #   result: list of string - Labels set by x_tick_labels() or x_ticks().
+        #
+        method x_tick_label_list {} {}
+        # x_tick_position_list -- Data positions of x_tick_label_list(); empty means 0, 1, 2, ...
+        #
+        #   usage: $obj x_tick_position_list
+        #   result: list of double - Positions set by x_ticks(); cleared by x_tick_labels().
+        #
+        method x_tick_position_list {} {}
+        # y_tick_label_list -- Borrows the custom y tick texts; empty means numeric ticks.
+        #
+        #   usage: $obj y_tick_label_list
+        #   result: list of string - Labels set by y_tick_labels() or y_ticks().
+        #
+        method y_tick_label_list {} {}
+        # y_tick_position_list -- Data positions of y_tick_label_list(); empty means 0, 1, 2, ...
+        #
+        #   usage: $obj y_tick_position_list
+        #   result: list of double - Positions set by y_ticks(); cleared by y_tick_labels().
+        #
+        method y_tick_position_list {} {}
+        # reference_lines -- Borrows the reference lines added by abline(), abline_h(), abline_v(), and qqline().
+        #
+        #   usage: $obj reference_lines
+        #   result: list of ABLine - Lines in insertion order; references are invalidated by adding another line.
+        #
+        method reference_lines {} {}
+        # legend_entries -- Borrows the manual legend rows added by legend(); empty means an automatic legend.
+        #
+        #   usage: $obj legend_entries
+        #   result: list of LegendEntry - Manual entries in insertion order.
+        #
+        method legend_entries {} {}
+        # has_custom_margins -- True once margins() has been called; the renderer then uses the explicit margins.
+        #
+        #   usage: $obj has_custom_margins
+        #   result: bool - False (the default) while the automatic margins apply.
+        #
+        method has_custom_margins {} {}
+        # margin_left -- Returns the left margin in pixels; used only when has_custom_margins() is true.
+        #
+        #   usage: $obj margin_left
+        #   result: double - The stored left margin (default 90).
+        #
+        method margin_left {} {}
+        # margin_right -- Returns the right margin in pixels; used only when has_custom_margins() is true.
+        #
+        #   usage: $obj margin_right
+        #   result: double - The stored right margin (default 24).
+        #
+        method margin_right {} {}
+        # margin_top -- Returns the top margin in pixels; used only when has_custom_margins() is true.
+        #
+        #   usage: $obj margin_top
+        #   result: double - The stored top margin (default 72).
+        #
+        method margin_top {} {}
+        # margin_bottom -- Returns the bottom margin in pixels; used only when has_custom_margins() is true.
+        #
+        #   usage: $obj margin_bottom
+        #   result: double - The stored bottom margin (default 84).
+        #
+        method margin_bottom {} {}
+        # tick_font_px -- Returns the tick-label font size set by tick_font_size().
+        #
+        #   usage: $obj tick_font_px
+        #   result: double - Font size in pixels (default 12).
+        #
+        method tick_font_px {} {}
+        # pretty_ticks_enabled -- Reports whether pretty_ticks() is on.
+        #
+        #   usage: $obj pretty_ticks_enabled
+        #   result: bool - False (the default) for six evenly spaced numeric ticks.
+        #
+        method pretty_ticks_enabled {} {}
+        # to_svg -- Renders the plot as a standalone SVG document and returns it as a string.
+        #
+        #   The document starts with an XML declaration and draws text as embedded Computer Modern
+        #   glyph outlines, so it displays identically in any SVG viewer, with or without web fonts. The plot is not modified, and no file or display is used.
+        #
+        #   usage: $obj to_svg
+        #   result: string - The complete SVG text.
+        #   errors:
+        #     {DATAMUNGE runtime_error} If the plot has no data series, or the canvas is smaller than its margins.
+        #   see: save(), show()
+        #   example:
+        #     const auto svg = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)).set_title("Tiny").to_svg();
+        #     std::print("{}\n", svg.starts_with("<?xml"));  // true
+        #     std::print("{}\n", svg.contains("Tiny"));      // true
+        #
+        method to_svg {} {}
+        # save -- Writes the plot to `path`, choosing the format from the file extension (R's `svg()`/`png()`/`pdf()` devices followed by `dev.off()`, in one call).
+        #
+        #   `.svg` or no extension writes the same text as to_svg(); `.png` writes the raster image
+        #   the X11 viewer displays; `.pdf` wraps that raster in a single-page PDF. The extension is
+        #   case-sensitive. An existing file is overwritten. Needs no display.
+        #
+        #   usage: $obj save path
+        #   args:
+        #     path - string: Destination file; relative paths resolve against the working directory.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For any other extension (e.g. `.jpg`).
+        #     {DATAMUNGE runtime_error} If the file cannot be opened for writing, the plot has no data series, or the canvas is smaller than its margins.
+        #   see: save_svg(), to_svg(), show()
+        #   example:
+        #     auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0)).set_title("Squares");
+        #     plt.save("squares.svg");  // vector
+        #     plt.save("squares.png");  // raster
+        #     plt.save("squares.pdf");  // raster in a one-page PDF
+        #
+        method save {path} {}
+        # save_svg -- Writes to_svg() to `path` regardless of its extension.
+        #
+        #   usage: $obj save_svg path
+        #   args:
+        #     path - string: Destination file; an existing file is overwritten.
+        #   errors:
+        #     {DATAMUNGE runtime_error} If the file cannot be opened for writing, or rendering fails as described for to_svg().
+        #   see: save()
+        #   example:
+        #     dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).save_svg("diagonal.txt");  // SVG text
+        #
+        method save_svg {path} {}
+        # to_png -- Renders the plot as PNG image bytes (the same raster save() writes for `.png`).
+        #
+        #   usage: $obj to_png
+        #   result: list of unsigned int - The complete PNG file contents.
+        #   errors:
+        #     {DATAMUNGE runtime_error} If rendering fails as described for to_svg().
+        #   see: save_png(), to_pdf(), to_svg()
+        #   example:
+        #     const auto png = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)).to_png();
+        #     std::print("{}\n", png[1] == 'P');  // true: PNG signature
+        #
+        method to_png {} {}
+        # to_pdf -- Renders the plot as a one-page PDF holding the raster image.
+        #
+        #   usage: $obj to_pdf
+        #   result: list of unsigned int - The complete PDF file contents.
+        #   errors:
+        #     {DATAMUNGE runtime_error} If rendering fails as described for to_svg().
+        #   see: save_pdf(), to_png()
+        #
+        method to_pdf {} {}
+        # save_png -- Writes to_png() to `path` regardless of its extension.
+        #
+        #   usage: $obj save_png path
+        #   args:
+        #     path - string: Destination file; an existing file is overwritten.
+        #   errors:
+        #     {DATAMUNGE runtime_error} If the file cannot be written or rendering fails.
+        #   see: save(), to_png()
+        #
+        method save_png {path} {}
+        # save_pdf -- Writes to_pdf() to `path` regardless of its extension.
+        #
+        #   usage: $obj save_pdf path
+        #   args:
+        #     path - string: Destination file; an existing file is overwritten.
+        #   errors:
+        #     {DATAMUNGE runtime_error} If the file cannot be written or rendering fails.
+        #   see: save(), to_pdf()
+        #
+        method save_pdf {path} {}
+        # view -- Same as show(); kept as an alias for older code.
+        #
+        #   usage: $obj view ?title_hint?
+        #   args:
+        #     title_hint - string, default {}: Window title; empty uses the plot's title.
+        #   errors:
+        #     {DATAMUNGE runtime_error} As for show().
+        #   see: show()
+        #
+        method view {{title_hint {}}} {}
+        # show -- Opens the plot in an interactive X11 window and blocks until it is closed (like printing a plot in an interactive R session).
+        #
+        #   The window has toolbar and keyboard zoom/pan (it re-renders from data bounds) and closes
+        #   on q or Escape; the function returns only then. The window title is `title_hint`, or
+        #   the plot's title (title_text()) when the hint is empty. Requires a build with X11 support and a reachable `DISPLAY`; use save()
+        #   in headless code such as tests and CI.
+        #
+        #   usage: $obj show ?title_hint?
+        #   args:
+        #     title_hint - string, default {}: Window title; empty (the default) uses the plot's title.
+        #   errors:
+        #     {DATAMUNGE runtime_error} If X11 support was not compiled in, the display cannot be opened, its visual is unsupported, or the plot has no data series.
+        #   see: save(), to_svg()
+        #   example:
+        #     const auto x = dm::runif(0, 1, 1000);
+        #     const auto y = dm::sin(20 / (x + 0.25)) + dm::rnorm(0, 0.2, 1000);
+        #     dm::Plot(x, y).set_title("Doppler").set_col("blue").show("Doppler signal");
+        #
+        method show {{title_hint {}}} {}
+    }
+
+    # RPlot -- A single R-base-graphics-style plot, spelled `dm::Plot` in user code.
+    #
+    #   Covers R's high-level plotting calls (`plot()`, `hist()`, `barplot()`, `boxplot()`, `pie()`,
+    #   `curve()`, `qqnorm()`, ...) as constructors and static factories, plus the "add to the
+    #   current plot" verbs R exposes as separate functions (`points()`, `lines()`, `abline()`,
+    #   `legend()`, `text()`, ...) as chainable member functions. A plot is an ordinary value: it
+    #   owns copies of its data, copies cheaply enough to pass around, and draws nothing until it
+    #   is rendered with to_svg(), save(), or show().
+    #
+    #   Two composition styles mix freely. Setters such as set_title() and verbs such as points()
+    #   mutate the plot and return `RPlot&` for chaining; the pipe `plot | dm::points(...)` (see
+    #   compose.hpp) appends a reusable layer to a copy. A fresh plot has the title
+    #   "datamunge plot", axis labels "x" and "y", a 960x640 canvas, and a light grid.
+    #
+    #       const auto x = dm::seql(-2.0, 2.0, 9);
+    #       auto plt = dm::Plot(x, x * x)
+    #                      .set_title("Parabola")
+    #                      .set_xlab("x")
+    #                      .set_ylab("x squared");
+    #       plt.lines(x, x * x, dm::RGB{220, 38, 38}).abline_h(0.0);
+    #       plt.save("parabola.svg");
+    #
+    #   Create with `set obj [datamunge::RPlot new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #
+    oo::class create RPlot {
+        superclass ::datamunge::Plot
+        # constructor -- Constructs an empty plot with default labels and styling, ready for layers.
+        #
+        #   Constructs a scatter plot of `y` against `x`, like R's `plot(x, y)`.
+        #
+        #   Equivalent to `RPlot::plot(x, y)`: one unlabeled scatter series drawn in blue
+        #   `{37, 99, 235}` with 4-pixel markers; axis ranges fit the data. The coordinates are
+        #   copied (or moved from rvalues); `dm::Vector<double>` converts implicitly. Restyle the
+        #   points afterwards with set_col().
+        #
+        #   usage:
+        #     datamunge::RPlot new
+        #     datamunge::RPlot new x:list of double y:list of double
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If the coordinates are empty or have different lengths.
+        #   see: points(), set_col(), plot()
+        #   example:
+        #     auto plt = dm::Plot();
+        #     std::print("{} | {} | {}\n", plt.title_text(), plt.x_label_text(), plt.y_label_text());
+        #     // datamunge plot | x | y
+        #   example:
+        #     const auto iris = dm::datasets::iris();
+        #     auto plt = dm::Plot(iris.get_column("Petal.Length").values(),
+        #                         iris.get_column("Petal.Width").values())
+        #                    .set_col("blue");
+        #     plt.save("petals.svg");
+        #
+        constructor args {}
+        # size -- Sets the canvas size in pixels (default 960 by 640), like the `width`/`height` of R's `png()` or `svg()` device.
+        #
+        #   Not validated here: rendering throws std::runtime_error when the canvas leaves no room
+        #   inside the margins (by default the canvas must exceed 114 by 156 pixels).
+        #
+        #   usage: $obj size width height
+        #   args:
+        #     width - unsigned int: Canvas width in pixels.
+        #     height - unsigned int: Canvas height in pixels.
+        #   result: RPlot - This plot, for chaining.
+        #   see: margins()
+        #   example:
+        #     auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).size(400, 300);
+        #     std::print("{}x{}\n", plt.width(), plt.height());  // 400x300
+        #
+        method size {width height} {}
+        # dpi -- Sets the resolution PNG and PDF output is rasterized at, like R's `png(res = )` and ggsave()'s `dpi =` (default 96).
+        #
+        #   The layout, text and line widths keep their size relative to the plot; only the pixel
+        #   count changes: a plot of width(units::inch{8}) saves as a 768-pixel-wide PNG at 96 dpi
+        #   and a 2400-pixel-wide one at 300 dpi. A PNG records the resolution (its pHYs chunk) so
+        #   other programs show it at its physical size; a PDF keeps its page size and gains detail.
+        #   SVG output is vector and is unaffected.
+        #
+        #   References:
+        #   - R png() `res` argument: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/png.html
+        #   - ggplot2 ggsave() `dpi` argument: https://ggplot2.tidyverse.org/reference/ggsave.html
+        #
+        #   usage: $obj dpi value
+        #   args:
+        #     value - double: Dots per inch; finite and positive.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If `value` is not finite and positive.
+        #   see: width(units::Length), height(units::Length), save()
+        #   example:
+        #     auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).width(dm::units::inch{2}).dpi(300);
+        #     std::print("{} {}\n", plt.width(), plt.dpi());   // 192 300
+        #
+        method dpi {value} {}
+        # title -- Sets the main heading, like R's `main =`; an empty string removes it.
+        #
+        #   usage: $obj title value
+        #   args:
+        #     value - string: Heading text (copied).
+        #   result: RPlot - This plot, for chaining.
+        #   see: set_title()
+        #
+        method title {value} {}
+        # subtitle -- Sets the subtitle and returns this plot for chaining RPlot verbs; same as set_subtitle().
+        #
+        #   usage: $obj subtitle value
+        #   args:
+        #     value - string: Subtitle text drawn under the title; empty removes it.
+        #   result: RPlot - This plot, for chaining.
+        #   see: set_subtitle()
+        #
+        method subtitle {value} {}
+        # x_label -- Sets the horizontal-axis label; same as xlab() and set_xlab().
+        #
+        #   usage: $obj x_label value
+        #   args:
+        #     value - string: Label text (copied).
+        #   result: RPlot - This plot, for chaining.
+        #   see: set_xlab()
+        #
+        method x_label {value} {}
+        # y_label -- Sets the vertical-axis label; same as ylab() and set_ylab().
+        #
+        #   usage: $obj y_label value
+        #   args:
+        #     value - string: Label text (copied).
+        #   result: RPlot - This plot, for chaining.
+        #   see: set_ylab()
+        #
+        method y_label {value} {}
+        # xlab -- R-style alias for x_label(), like R's `xlab =`.
+        #
+        #   usage: $obj xlab value
+        #   args:
+        #     value - string: Label text (copied).
+        #   result: RPlot - This plot, for chaining.
+        #   see: set_xlab()
+        #
+        method xlab {value} {}
+        # ylab -- R-style alias for y_label(), like R's `ylab =`.
+        #
+        #   usage: $obj ylab value
+        #   args:
+        #     value - string: Label text (copied).
+        #   result: RPlot - This plot, for chaining.
+        #   see: set_ylab()
+        #
+        method ylab {value} {}
+        # set_title -- Sets the main heading drawn above the plotting area (R's `main =`).
+        #
+        #   The plot owns a copy of the text. An empty string clears the heading; a fresh plot
+        #   shows "datamunge plot" until this is called. Same as title().
+        #
+        #   usage: $obj set_title value
+        #   args:
+        #     value - string: Heading text.
+        #   result: RPlot - This plot, for chaining.
+        #   see: set_subtitle(), set_xlab(), set_ylab(), dm::title()
+        #   example:
+        #     auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(2.0, 4.0, 8.0))
+        #                    .set_title("Growth")
+        #                    .set_subtitle("Doubling every step")
+        #                    .set_xlab("Step")
+        #                    .set_ylab("Count");
+        #     std::print("{} / {}\n", plt.title_text(), plt.subtitle_text());
+        #     // Growth / Doubling every step
+        #
+        method set_title {value} {}
+        # set_subtitle -- Sets the smaller second heading drawn beneath the title (unlike R's `sub =`, which sits below the x axis).
+        #
+        #   The plot owns a copy of the text. Empty (the default) draws no subtitle and reserves no
+        #   extra top margin. Same as subtitle().
+        #
+        #   usage: $obj set_subtitle value
+        #   args:
+        #     value - string: Subtitle text.
+        #   result: RPlot - This plot, for chaining.
+        #   see: set_title(), dm::subtitle()
+        #   example:
+        #     auto plt = dm::Plot().set_title("Iris Dataset").set_subtitle("Sepal Width vs Length");
+        #     plt.set_subtitle("");  // remove it again
+        #
+        method set_subtitle {value} {}
+        # set_xlab -- Sets the horizontal-axis label (R's `xlab =`).
+        #
+        #   The plot owns a copy of the text; the default is "x" and an empty string hides the
+        #   label. Same as xlab() and x_label().
+        #
+        #   usage: $obj set_xlab value
+        #   args:
+        #     value - string: Axis label text.
+        #   result: RPlot - This plot, for chaining.
+        #   see: set_ylab(), dm::xlab()
+        #   example:
+        #     auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(3.0, 4.0)).set_xlab("Sepal Width");
+        #     std::print("{}\n", plt.x_label_text());  // Sepal Width
+        #
+        method set_xlab {value} {}
+        # set_ylab -- Sets the vertical-axis label (R's `ylab =`).
+        #
+        #   The plot owns a copy of the text; the default is "y" and an empty string hides the
+        #   label. Same as ylab() and y_label().
+        #
+        #   usage: $obj set_ylab value
+        #   args:
+        #     value - string: Axis label text.
+        #   result: RPlot - This plot, for chaining.
+        #   see: set_xlab(), dm::ylab()
+        #   example:
+        #     auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(3.0, 4.0)).set_ylab("Sepal Length");
+        #     std::print("{}\n", plt.y_label_text());  // Sepal Length
+        #
+        method set_ylab {value} {}
+        # set_col -- Recolors every data series already on the plot (R's `col =` applied after the fact).
+        #
+        #   Every existing series (points, lines, bars, ...) takes `color`, and per-point palettes
+        #   from dm::points(...).set_col() or points_colored() are cleared, so the whole plot becomes
+        #   one color. Only layers present now are affected: points added later keep their own
+        #   colors. Reference lines (abline) and manual legend entries keep their explicit colors.
+        #
+        #   Same as set_col(RGB) but takes a color name or hex string, like R's `col = "blue"`.
+        #
+        #   Matching is case-insensitive. Names are black, white, red, green, blue, yellow, cyan,
+        #   magenta, gray/grey, and transparent (a much smaller set than R's `colors()`). Green is
+        #   RGB(0,128,0) as in CSS, and transparent is black with zero alpha. Hex strings are
+        #   `#RRGGBB` or `#RRGGBBAA`, where AA is an alpha byte (`80` is about 0.5).
+        #
+        #   Parse a literal color without ambiguity between the string and RGBA overloads.
+        #
+        #   See set_col(std::string), which accepts literals with this overload.
+        #
+        #   usage:
+        #     $obj set_col color:RGB -> RPlot
+        #     $obj set_col color:string -> RPlot
+        #     $obj set_col color:string -> RPlot
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For unknown names or malformed hex; the plot is unchanged.
+        #     {DATAMUNGE invalid_argument} For null, empty or malformed color text; leaves the plot unchanged.
+        #   see: set_col(std::string), dm::points(), set_col(RGB)
+        #   example:
+        #     auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(3.0, 1.0, 2.0))
+        #                    .set_col(dm::RGB{220, 100, 255});
+        #     std::print("{}\n", plt.series()[0].color.r);  // 220
+        #   example:
+        #     const auto x = dm::runif(0, 1, 100);
+        #     auto plt = dm::Plot(x, dm::rnorm(0, 1, 100)).set_col("blue");
+        #     plt.set_col("#FF000080");  // half-transparent red
+        #     const auto& col = plt.series()[0].color;
+        #     std::print("{} {:.2f}\n", col.r, col.alpha);  // 255 0.50
+        #
+        method set_col args {}
+        # background -- Sets the fill color of the whole canvas, like R's `par(bg =)`.
+        #
+        #   The default is white `{255, 255, 255}`. The color fills the margins as well as the
+        #   plotting area. Its alpha is ignored: the background is always drawn opaque.
+        #
+        #   References:
+        #   - R `par()` (`bg`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
+        #
+        #   usage: $obj background color
+        #   args:
+        #     color - RGB: Canvas fill color.
+        #   result: RPlot - This plot, for chaining.
+        #   see: axis_color(), grid_color()
+        #   example:
+        #     auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0))
+        #                    .background(dm::RGB{17, 24, 39})
+        #                    .axis_color(dm::RGB{229, 231, 235})
+        #                    .grid_color(dm::RGB{55, 65, 81});  // a dark theme
+        #     std::print("{} {}\n", plt.background_color().r, plt.axes_color().r);  // 17 229
+        #
+        method background {color} {}
+        # axis_color -- Sets the color of the axis lines and of all plot-level text: tick labels, axis labels, title, and subtitle (R's `col.axis`, `col.lab`, and `col.main` in one).
+        #
+        #   The default is slate gray `{55, 65, 81}`. Legend text follows it too; text() labels and
+        #   data layers keep their own colors.
+        #
+        #   See background(), which builds a dark theme with all three color setters.
+        #
+        #   References:
+        #   - R `par()` (`col.axis`, `col.lab`, `col.main`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
+        #
+        #   usage: $obj axis_color color
+        #   args:
+        #     color - RGB: Axis and text color.
+        #   result: RPlot - This plot, for chaining.
+        #   see: background(), grid_color()
+        #
+        method axis_color {color} {}
+        # grid_color -- Sets the color of the background grid lines (default light gray `{229, 231, 235}`).
+        #
+        #   Has no visible effect while the grid is off (show_grid(false)) or the axes are hidden.
+        #
+        #   See background(), which builds a dark theme with all three color setters.
+        #
+        #   usage: $obj grid_color color
+        #   args:
+        #     color - RGB: Grid-line color.
+        #   result: RPlot - This plot, for chaining.
+        #   see: show_grid(), background()
+        #
+        method grid_color {color} {}
+        # show_grid -- Turns the light background grid on or off (on by default), like adding or omitting R's `grid()`.
+        #
+        #   One vertical line per x tick and one horizontal line per y tick, so the grid always lines
+        #   up with the tick labels (round values, evenly spaced ticks, or custom tick positions).
+        #   Hidden axes hide the grid too.
+        #
+        #   References:
+        #   - R `grid()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/grid.html
+        #
+        #   usage: $obj show_grid ?enabled?
+        #   args:
+        #     enabled - bool, default true: True (the default) draws the grid; false omits it.
+        #   result: RPlot - This plot, for chaining.
+        #   see: grid_color(), hide_axes()
+        #   example:
+        #     auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).show_grid(false);
+        #     std::print("{}\n", plt.grid_visible());  // false
+        #
+        method show_grid {{enabled true}} {}
+        # x_limits -- Fixes the visible x range, like R's `xlim = c(min_x, max_x)`.
+        #
+        #   Without limits the x range is fitted to every layer (and vertical reference line), plus
+        #   5% padding on each side. With limits, the plotting area spans exactly [`min_x`, `max_x`]
+        #   with no padding (R pads `xlim` by 4% unless `xaxs = "i"`). Data outside the range is not
+        #   clipped and may be drawn over the margins.
+        #
+        #   References:
+        #   - R `plot.default()` (`xlim`, `ylim`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html
+        #
+        #   usage: $obj x_limits min_x max_x
+        #   args:
+        #     min_x - double: Left edge of the plotting area, in data units.
+        #     max_x - double: Right edge; must be greater than `min_x`.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} Unless `max_x > min_x` (NaN fails); the plot is unchanged.
+        #   see: y_limits()
+        #   example:
+        #     auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0))
+        #                    .x_limits(0.0, 4.0)
+        #                    .y_limits(0.0, 10.0);
+        #     std::print("{} {} {}\n", plt.has_x_limits(), plt.x_max(), plt.y_max());  // true 4 10
+        #
+        method x_limits {min_x max_x} {}
+        # aspect -- Fixes the ratio of the length of one y unit to one x unit, like R's `asp`.
+        #
+        #   When the plot is drawn, the axis whose units would be too long is widened symmetrically
+        #   about the centre of its range (including any limits set with x_limits() or y_limits()), so
+        #   the requested ratio holds for the final plotting area. `aspect(1)` makes circles round.
+        #
+        #   References:
+        #   - R `plot.window()` (`asp`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.window.html
+        #
+        #   usage: $obj aspect ratio
+        #   args:
+        #     ratio - double: Positive ratio, or zero to scale the axes independently (the default).
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If `ratio` is negative or not finite; the plot is unchanged.
+        #   see: x_limits(), y_limits()
+        #   example:
+        #     auto plt = dm::Plot(dm::c(-1.0, 1.0), dm::c(-1.0, 1.0)).aspect(1.0);
+        #     std::print("{}\n", plt.aspect_ratio());  // 1
+        #
+        method aspect {ratio} {}
+        # y_limits -- Fixes the visible y range, like R's `ylim = c(min_y, max_y)`.
+        #
+        #   Without limits the y range is fitted to every layer, plus 10% padding at each end (bar
+        #   layers also include y = 0). With limits, the plotting area spans exactly
+        #   [`min_y`, `max_y`]. Data outside the range is not clipped.
+        #
+        #   See x_limits(), which sets both ranges.
+        #
+        #   References:
+        #   - R `plot.default()` (`xlim`, `ylim`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html
+        #
+        #   usage: $obj y_limits min_y max_y
+        #   args:
+        #     min_y - double: Bottom edge of the plotting area, in data units.
+        #     max_y - double: Top edge; must be greater than `min_y`.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} Unless `max_y > min_y` (NaN fails); the plot is unchanged.
+        #   see: x_limits()
+        #
+        method y_limits {min_y max_y} {}
+        # xlim -- Short spelling of x_limits(), matching R's xlim plot argument. Fixes the horizontal plotting range without automatic padding. Data outside the range follows x_limits() rendering behavior; this does not filter layers.
+        #
+        #   usage: $obj xlim min_x max_x
+        #   args:
+        #     min_x - double: Left edge in data units.
+        #     max_x - double: Right edge; must be greater than min_x.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} Unless max_x > min_x (NaN fails); the plot is unchanged.
+        #   see: x_limits(), ylim()
+        #   example:
+        #     auto plt = dm::plot().points(dm::c(0, 1), dm::c(1, 2)).xlim(0, 1).ylim(-4, 4);
+        #     std::print("{} {}\n", plt.x_max(), plt.y_min()); // 1 -4
+        #
+        method xlim {min_x max_x} {}
+        # ylim -- Short spelling of y_limits(), matching R's ylim plot argument. Fixes the vertical plotting range without automatic padding; layers are retained.
+        #
+        #   See xlim(), whose example uses both aliases.
+        #
+        #   usage: $obj ylim min_y max_y
+        #   args:
+        #     min_y - double: Bottom edge in data units.
+        #     max_y - double: Top edge; must be greater than min_y.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} Unless max_y > min_y (NaN fails); the plot is unchanged.
+        #   see: y_limits(), xlim()
+        #
+        method ylim {min_y max_y} {}
+        # hide_axes -- Hides the axis lines, tick labels, grid, and axis labels, like R's `axes = FALSE, ann = FALSE` (the title and subtitle are still drawn).
+        #
+        #   pie() turns this on. Margins are unchanged, so call margins() as well to let the data use
+        #   the freed space.
+        #
+        #   References:
+        #   - R `plot.default()` (`axes`, `ann`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html
+        #
+        #   usage: $obj hide_axes ?enabled?
+        #   args:
+        #     enabled - bool, default true: True (the default) hides them; false shows them again.
+        #   result: RPlot - This plot, for chaining.
+        #   see: show_grid(), margins()
+        #   example:
+        #     auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).hide_axes();
+        #     std::print("{}\n", plt.axes_hidden());  // true
+        #
+        method hide_axes {{enabled true}} {}
+        # x_tick_labels -- Replaces the numeric x ticks with `labels` at x = 0, 1, 2, ..., like R's `axis(1, at = 0:(n - 1), labels = labels)`.
+        #
+        #   Matches the bar positions of barplot() and boxplot(). Clears any positions set by
+        #   x_ticks(); an empty vector restores the numeric ticks.
+        #
+        #   References:
+        #   - R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html
+        #
+        #   usage: $obj x_tick_labels labels
+        #   args:
+        #     labels - list of string: Tick texts, in order.
+        #   result: RPlot - This plot, for chaining.
+        #   see: x_ticks(), y_tick_labels()
+        #   example:
+        #     auto plt = dm::Plot(dm::c(0.0, 1.0, 2.0), dm::c(5.0, 3.0, 4.0))
+        #                    .x_tick_labels({"low", "mid", "high"});
+        #     std::print("{}\n", plt.x_tick_label_list()[2]);  // high
+        #
+        method x_tick_labels {labels} {}
+        # x_ticks -- Replaces the numeric x ticks with `labels` drawn at data positions `positions`, like R's `axis(1, at = positions, labels = labels)`.
+        #
+        #   Positions need not be sorted or inside the visible range. Two empty vectors restore the
+        #   numeric ticks.
+        #
+        #   References:
+        #   - R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html
+        #
+        #   usage: $obj x_ticks positions labels
+        #   args:
+        #     positions - list of double: x data coordinates of the ticks.
+        #     labels - list of string: Tick texts, one per position.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If the two vectors differ in length; the plot is unchanged.
+        #   see: x_tick_labels(), y_ticks()
+        #   example:
+        #     const auto x = dm::seql(0.0, 6.283, 50);
+        #     auto plt = dm::Plot(x, dm::sin(x))
+        #                    .x_ticks({0.0, 3.1416, 6.2832}, {"0", "pi", "2 pi"})
+        #                    .y_ticks({-1.0, 0.0, 1.0}, {"min", "0", "max"});
+        #     std::print("{}\n", plt.x_tick_position_list()[1]);  // 3.1416
+        #
+        method x_ticks {positions labels} {}
+        # y_tick_labels -- Replaces the numeric y ticks with `labels` at y = 0, 1, 2, ..., like R's `axis(2, at = 0:(n - 1), labels = labels)`.
+        #
+        #   Clears any positions set by y_ticks(); an empty vector restores the numeric ticks.
+        #
+        #   References:
+        #   - R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html
+        #
+        #   usage: $obj y_tick_labels labels
+        #   args:
+        #     labels - list of string: Tick texts, in order.
+        #   result: RPlot - This plot, for chaining.
+        #   see: y_ticks(), x_tick_labels()
+        #   example:
+        #     auto plt = dm::Plot(dm::c(3.0, 5.0), dm::c(0.0, 1.0)).y_tick_labels({"no", "yes"});
+        #     std::print("{}\n", plt.y_tick_label_list().size());  // 2
+        #
+        method y_tick_labels {labels} {}
+        # y_ticks -- Replaces the numeric y ticks with `labels` drawn at data positions `positions`, like R's `axis(2, at = positions, labels = labels)`.
+        #
+        #   Two empty vectors restore the numeric ticks.
+        #
+        #   See x_ticks(), which sets both axes.
+        #
+        #   References:
+        #   - R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html
+        #
+        #   usage: $obj y_ticks positions labels
+        #   args:
+        #     positions - list of double: y data coordinates of the ticks.
+        #     labels - list of string: Tick texts, one per position.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If the two vectors differ in length; the plot is unchanged.
+        #   see: y_tick_labels(), x_ticks()
+        #
+        method y_ticks {positions labels} {}
+        # margins -- Overrides the automatic outer margins around the plotting area, in pixels, like R's `par(mai =)` (which uses inches and orders bottom, left, top, right).
+        #
+        #   The automatic margins are left 90, right 24, top 72 (96 when a subtitle is set), and
+        #   bottom 84; they leave room for the title, axis labels, and ticks. Explicit margins are used
+        #   as given, with no extra room for a subtitle. Tight margins suit small multi-panel tiles
+        #   whose title and axis labels are empty. Rendering throws std::runtime_error if the margins
+        #   leave no plotting area.
+        #
+        #   References:
+        #   - R `par()` (`mai`, `mar`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
+        #
+        #   usage: $obj margins left right top bottom
+        #   args:
+        #     left - double: Left margin in pixels.
+        #     right - double: Right margin in pixels.
+        #     top - double: Top margin in pixels.
+        #     bottom - double: Bottom margin in pixels.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If any margin is negative or non-finite; the plot is unchanged.
+        #   see: size(), tick_font_size(), RLayout
+        #   example:
+        #     auto tile = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0))
+        #                     .set_title("").set_xlab("").set_ylab("")
+        #                     .margins(30, 10, 10, 20)
+        #                     .tick_font_size(9);
+        #     std::print("{} {}\n", tile.has_custom_margins(), tile.margin_left());  // true 30
+        #
+        method margins {left right top bottom} {}
+        # tick_font_size -- Sets the tick-label font size in pixels (default 12), like R's `cex.axis`.
+        #
+        #   In SVG output the size is used as given. The raster outputs (PNG, PDF, show()) draw tick
+        #   labels with half-size glyphs when the size is below 12.
+        #
+        #   See margins(), which shrinks the ticks for a small tile.
+        #
+        #   References:
+        #   - R `par()` (`cex.axis`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
+        #
+        #   usage: $obj tick_font_size pixels
+        #   args:
+        #     pixels - double: Font size in pixels.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If `pixels` is not positive and finite; the plot is unchanged.
+        #   see: margins()
+        #
+        method tick_font_size {pixels} {}
+        # pretty_ticks -- Places numeric ticks at round values (default on) instead of six evenly spaced ticks across the range, in the spirit of R's `pretty()`.
+        #
+        #   The step is 1, 2, or 5 times a power of ten, chosen as the "nice number" nearest a fifth
+        #   of the visible range (Heckbert's rule), and ticks are its multiples inside the range.
+        #   That gives about four to seven ticks, close to R's `pretty()`: a padded range of -0.365
+        #   to 7.665 gets ticks at 0, 2, 4 and 6. Custom tick labels take precedence. The background
+        #   grid follows the ticks.
+        #
+        #   References:
+        #   - R `pretty()`: https://stat.ethz.ch/R-manual/R-devel/library/base/html/pretty.html
+        #   - P. S. Heckbert (1990). "Nice Numbers for Graph Labels". In Graphics Gems, 61-63.
+        #     Academic Press. doi:10.1016/B978-0-08-050753-8.50020-8
+        #
+        #   usage: $obj pretty_ticks ?enabled?
+        #   args:
+        #     enabled - bool, default true: True turns round ticks on; false restores six even ticks.
+        #   result: RPlot - This plot, for chaining.
+        #   see: x_ticks(), show_grid()
+        #   example:
+        #     auto plt = dm::Plot(dm::c(0.0, 100.0), dm::c(0.0, 1.0)).pretty_ticks();
+        #     std::print("{}\n", plt.to_svg().contains(">40</text>"));  // true: ticks 0, 20, ..., 100
+        #
+        method pretty_ticks {{enabled true}} {}
+        # points -- Adds a scatter series to this plot, like R's `points(x, y, col = color)`.
+        #
+        #   The coordinates are copied (or moved from rvalues) into a new series drawn above the
+        #   existing ones; axis ranges grow to include it. A nonempty `label` adds a row to the
+        #   automatic legend (shown only while no manual legend() entries exist).
+        #
+        #   References:
+        #   - R `points()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/points.html
+        #
+        #   Same as points(x, y, label, color, marker_size) with an empty label, so the
+        #   series stays out of the automatic legend.
+        #
+        #   Preserve a three-argument literal label when colors also accept string literals.
+        #
+        #   usage:
+        #     $obj points x:list of double y:list of double ?label:string? ?color:RGB? ?marker_size:double? -> RPlot
+        #     $obj points x:list of double y:list of double color:RGB ?marker_size:double? -> RPlot
+        #     $obj points x:list of double y:list of double label:string -> RPlot
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If the coordinates are empty or have different lengths.
+        #     {DATAMUNGE invalid_argument} For empty or mismatched coordinate vectors.
+        #   see: points_colored(), dm::points(), set_col(), points()
+        #   example:
+        #     const auto x = dm::seql(0.0, 6.0, 13);
+        #     auto plt = dm::Plot().set_title("sin and cos");
+        #     plt.points(x, dm::sin(x), "sin", dm::RGB{37, 99, 235})
+        #        .points(x, dm::cos(x), "cos", dm::RGB{220, 38, 38}, 6.0);
+        #     plt.save("trig.svg");  // automatic legend lists "sin" and "cos"
+        #   example:
+        #     auto plt = dm::Plot();
+        #     plt.points(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0), dm::RGB{22, 163, 74}, 3.0);
+        #   example:
+        #     auto plt = dm::Plot().points(dm::c(0, 1), dm::c(1, 2), "red");
+        #     std::print("{}\n", plt.series()[0].label); // red
+        #
+        method points args {}
+        # points_colored -- Appends scatter points with a recycled per-point RGB(A) palette. Coordinates must have equal nonzero lengths; colors must not be empty. A partial palette cycle is allowed without a warning. Colors retain their own alpha. The series is unlabeled, so it never appears in the automatic legend.
+        #
+        #   References:
+        #   - R `points()` (vector `col`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/points.html
+        #
+        #   usage: $obj points_colored x y colors ?marker_size?
+        #   args:
+        #     x - list of double: Horizontal coordinates.
+        #     y - list of double: Vertical coordinates, paired with `x`.
+        #     colors - list of RGB: Palette; point i uses `colors[i % colors.size()]`.
+        #     marker_size - double, default 4.0: Marker radius in pixels (default 4).
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If the coordinate lengths or palette are invalid.
+        #   see: dm::points() and Points::set_col(), the pipe-friendly form of this call.
+        #   example:
+        #     const auto palette = dm::c(dm::RGB{255, 0, 0}, dm::RGB{0, 0, 255});
+        #     auto plt = dm::Plot().points_colored(dm::c(1.0, 2.0, 3.0), dm::c(3.0, 2.0, 1.0), palette);
+        #     std::print("{}\n", plt.series()[0].point_colors.size());  // 2 (red, blue, red)
+        #
+        method points_colored {x y colors {marker_size 4.0}} {}
+        # line -- Adds a line joining the points in input order, like R's `lines(x, y, col = color, lwd = stroke_width)`; same as lines().
+        #
+        #   The points are not sorted, so unsorted x draws a zigzag. The coordinates are copied (or
+        #   moved from rvalues) into a new Line series drawn above existing layers; axis ranges grow
+        #   to include it. A nonempty `label` adds a row to the automatic legend.
+        #
+        #   See lines().
+        #
+        #   References:
+        #   - R `lines()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/lines.html
+        #
+        #   usage: $obj line x y ?label? ?color? ?stroke_width?
+        #   args:
+        #     x - list of double: Horizontal coordinates, one per vertex.
+        #     y - list of double: Vertical coordinates, paired with `x` by position.
+        #     label - string, default {}: Legend text; empty (the default) keeps it out of the legend.
+        #     color - RGB, optional (C++ default value): Line color (default red `{220, 38, 38}`).
+        #     stroke_width - double, default 2.0: Line width in pixels (default 2).
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If the coordinates are empty or have different lengths.
+        #   see: lines(), plot()
+        #
+        method line {x y {label {}} {color {}} {stroke_width 2.0}} {}
+        # lines -- Adds a line joining the points in input order, like R's `lines(x, y, col = color, lwd = stroke_width)`.
+        #
+        #   Same as line(). The points are not sorted, so unsorted x draws a zigzag. The coordinates
+        #   are copied (or moved from rvalues) into a new Line series drawn above existing layers;
+        #   axis ranges grow to include it. A nonempty `label` adds a row to the automatic legend.
+        #
+        #   References:
+        #   - R `lines()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/lines.html
+        #
+        #   Unlabeled line shorthand: `lines(x, y, {r, g, b}, width)`.
+        #
+        #   Preserve a three-argument literal label when colors also accept string literals.
+        #
+        #   usage:
+        #     $obj lines x:list of double y:list of double ?label:string? ?color:RGB? ?stroke_width:double? -> RPlot
+        #     $obj lines x:list of double y:list of double color:RGB ?stroke_width:double? -> RPlot
+        #     $obj lines x:list of double y:list of double label:string -> RPlot
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If the coordinates are empty or have different lengths.
+        #     {DATAMUNGE invalid_argument} For empty or mismatched coordinate vectors.
+        #   see: line(), lines(std::vector<double>, std::vector<double>, RGB, double), plot(), lines()
+        #   example:
+        #     const auto x = dm::seql(0.0, 6.0, 25);
+        #     auto plt = dm::Plot(x, dm::sin(x) + dm::rnorm(0, 0.1, 25));
+        #     plt.lines(x, dm::sin(x), "sin(x)", dm::RGB{220, 38, 38}, 3.0);
+        #     std::print("{}\n", plt.series()[1].stroke_width);  // 3
+        #   example:
+        #     auto plt = dm::Plot().lines(dm::c(0.0, 1.0, 2.0), dm::c(0.0, 1.0, 0.0), dm::RGB{0, 0, 0}, 1.0);
+        #     std::print("{}\n", plt.series()[0].label.empty());  // true
+        #   example:
+        #     auto plt = dm::Plot().lines(dm::c(0, 1), dm::c(1, 2), "red");
+        #     std::print("{}\n", plt.series()[0].label); // red
+        #
+        method lines args {}
+        # marker -- Sets the marker shape of the most recently added scatter layer.
+        #
+        #   See MarkerShape.
+        #
+        #   usage: $obj marker shape
+        #   args:
+        #     shape - MarkerShape; one of Circle, Square, Triangle, Diamond, Cross: The shape to draw.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE logic_error} If the last layer is not a scatter layer.
+        #   see: MarkerShape, graphics::class_marker()
+        #
+        method marker {shape} {}
+        # bars -- Adds vertical bars centered at arbitrary x positions, the low-level form behind barplot() and hist() (R's `rect()` from 0 to each height).
+        #
+        #   Bar i spans x[i] +/- bar_width / 2 and rises from 0 to y[i] (negative heights point
+        #   down); the y range always includes 0. Bars are drawn 85% opaque in SVG output. A nonempty
+        #   `label` adds a row to the automatic legend.
+        #
+        #   References:
+        #   - R `rect()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rect.html
+        #
+        #   usage: $obj bars x y ?label? ?color? ?bar_width?
+        #   args:
+        #     x - list of double: Bar centers, in data units.
+        #     y - list of double: Bar heights, paired with `x` by position.
+        #     label - string, default {}: Legend text; empty (the default) keeps it out of the legend.
+        #     color - RGB, optional (C++ default value): Bar color (default green `{22, 163, 74}`).
+        #     bar_width - double, default 0.80000000000000004: Bar width in data units (default 0.8).
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If the coordinates are empty or have different lengths.
+        #   see: barplot(), hist()
+        #   example:
+        #     auto plt = dm::Plot().bars(dm::c(1.0, 2.5, 4.0), dm::c(3.0, -1.0, 2.0), "net",
+        #                                dm::RGB{22, 163, 74}, 1.0);
+        #     std::print("{}\n", plt.series()[0].bar_width);  // 1
+        #
+        method bars {x y {label {}} {color {}} {bar_width 0.80000000000000004}} {}
+        # box -- Adds one box-and-whisker from precomputed statistics at an arbitrary x position, the low-level form behind boxplot() (R's `bxp()`).
+        #
+        #   Draws a box from `q1` to `q3` with a thicker line at `median`, whiskers out to
+        #   `whisker_lo` and `whisker_hi` with end caps, and one dot per outlier. The values are
+        #   not checked for order or finiteness. In SVG the box is filled at 35% opacity.
+        #
+        #   References:
+        #   - J. W. Tukey (1977). Exploratory Data Analysis. Addison-Wesley.
+        #   - R `bxp()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/bxp.html
+        #
+        #   usage: $obj box position whisker_lo q1 median q3 whisker_hi ?outliers? ?color? ?width?
+        #   args:
+        #     position - double: Box center, in x data units.
+        #     whisker_lo - double: Lower whisker end.
+        #     q1 - double: Lower box edge (first quartile).
+        #     median - double: Median line.
+        #     q3 - double: Upper box edge (third quartile).
+        #     whisker_hi - double: Upper whisker end.
+        #     outliers - list of double, optional (C++ default value): Values drawn as individual points (default none).
+        #     color - RGB, optional (C++ default value): Box, whisker, and outlier color (default light blue `{96, 165, 250}`).
+        #     width - double, default 0.59999999999999998: Box width in data units (default 0.6).
+        #   result: RPlot - This plot, for chaining.
+        #   see: boxplot()
+        #   example:
+        #     auto plt = dm::Plot().box(0.0, 1.0, 2.0, 3.0, 4.0, 5.0, {8.0}).box(1.0, 2.0, 3.0, 3.5, 4.0, 6.0);
+        #     std::print("{} {}\n", plt.series().size(), plt.series()[0].y.size());  // 2 6
+        #
+        method box {position whisker_lo q1 median q3 whisker_hi {outliers {}} {color {}} {width 0.59999999999999998}} {}
+        # abline -- Adds the reference line y = intercept + slope * x across the plotting area, like R's `abline(a = intercept, b = slope)`.
+        #
+        #   The line runs between the left and right edges of the visible x range and is drawn
+        #   beneath every data layer. It does not change the axis ranges, and it is not clipped to the
+        #   plotting area, so a steep line can extend into the margins. Stored as an ABLine.
+        #
+        #   References:
+        #   - R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html
+        #
+        #   usage: $obj abline intercept slope ?color? ?stroke_width?
+        #   args:
+        #     intercept - double: y value at x = 0.
+        #     slope - double: Change in y per unit x.
+        #     color - RGB, optional (C++ default value): Line color (default opaque black).
+        #     stroke_width - double, default 1.0: Line width in pixels (default 1).
+        #   result: RPlot - This plot, for chaining.
+        #   warning: Only to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`, `.pdf`, and show()) currently omit them.
+        #   see: abline_h(), abline_v(), qqline(), ABLine
+        #   example:
+        #     const auto x = dm::c(1.0, 2.0, 3.0, 4.0);
+        #     auto plt = dm::Plot(x, dm::c(2.1, 3.9, 6.2, 7.8))
+        #                    .abline(0.0, 2.0, dm::RGB{220, 38, 38})  // y = 2x
+        #                    .abline_h(5.0)
+        #                    .abline_v(2.5, dm::RGB{37, 99, 235}, 2.0);
+        #     std::print("{}\n", plt.reference_lines().size());  // 3
+        #     plt.save("ablines.svg");
+        #
+        method abline {intercept slope {color {}} {stroke_width 1.0}} {}
+        # abline_h -- Adds a horizontal reference line at y = `y_value`, like R's `abline(h = y_value)`.
+        #
+        #   Same as `abline(y_value, 0.0, color, stroke_width)`: drawn beneath the data and not
+        #   included in the axis ranges, so a value outside the visible y range is off the plot.
+        #
+        #   See abline().
+        #
+        #   References:
+        #   - R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html
+        #
+        #   usage: $obj abline_h y_value ?color? ?stroke_width?
+        #   args:
+        #     y_value - double: Height of the line, in data units.
+        #     color - RGB, optional (C++ default value): Line color (default opaque black).
+        #     stroke_width - double, default 1.0: Line width in pixels (default 1).
+        #   result: RPlot - This plot, for chaining.
+        #   warning: Only to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`, `.pdf`, and show()) currently omit them.
+        #   see: abline(), abline_v()
+        #
+        method abline_h {y_value {color {}} {stroke_width 1.0}} {}
+        # abline_v -- Adds a vertical reference line at x = `x_value`, like R's `abline(v = x_value)`.
+        #
+        #   Spans the full height of the plotting area beneath the data. Unlike horizontal and
+        #   sloped lines, it widens the automatic x range to include `x_value`.
+        #
+        #   See abline().
+        #
+        #   References:
+        #   - R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html
+        #
+        #   usage: $obj abline_v x_value ?color? ?stroke_width?
+        #   args:
+        #     x_value - double: Horizontal position of the line, in data units.
+        #     color - RGB, optional (C++ default value): Line color (default opaque black).
+        #     stroke_width - double, default 1.0: Line width in pixels (default 1).
+        #   result: RPlot - This plot, for chaining.
+        #   warning: Only to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`, `.pdf`, and show()) currently omit them.
+        #   see: abline(), abline_h()
+        #
+        method abline_v {x_value {color {}} {stroke_width 1.0}} {}
+        # qqline -- Adds the reference line of a normal Q-Q plot, like R's `qqline(y)`: the line through the first and third quartiles of `data` and of the standard normal.
+        #
+        #   Pass the same data given to qqnorm(). The sample quartiles are R's default "type 7"
+        #   quantiles, as in R's `qqline()` defaults (`probs = c(0.25, 0.75)`, `qtype = 7`). The
+        #   slope is the sample IQR divided by the normal IQR (about 1.349), so for normal data it
+        #   estimates the standard deviation and the intercept estimates the mean. Added through
+        #   abline().
+        #
+        #   References:
+        #   - R `qqline()`: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html
+        #   - R. J. Hyndman, Y. Fan (1996). "Sample Quantiles in Statistical Packages". The American
+        #     Statistician 50(4), 361-365. doi:10.1080/00031305.1996.10473566
+        #
+        #   usage: $obj qqline data ?color? ?stroke_width?
+        #   args:
+        #     data - list of double: The sample; at least two values. Taken by value, so the caller's data is unchanged.
+        #     color - RGB, optional (C++ default value): Line color (default red `{220, 38, 38}`).
+        #     stroke_width - double, default 1.5: Line width in pixels (default 1.5).
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If `data` has fewer than two values.
+        #   warning: Only to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`, `.pdf`, and show()) currently omit them.
+        #   see: qqnorm(), abline()
+        #   example:
+        #     const std::vector<double> sample{3.0, 1.0, 2.0, 5.0, 4.0};
+        #     auto plt = dm::Plot::qqnorm(sample).qqline(sample);
+        #     const auto& line = plt.reference_lines()[0];
+        #     std::print("{:.4f} {:.4f}\n", line.value, line.slope);  // 3.0000 1.4826
+        #
+        method qqline {data {color {}} {stroke_width 1.5}} {}
+        # legend -- Adds manual legend rows, like R's `legend(legend = labels, col = colors)`.
+        #
+        #   Each label is paired with the color at the same position and drawn as a swatch row in
+        #   the legend box. Once any manual row exists, it replaces the automatic legend built from
+        #   labeled series. Calling again appends more rows. Unlike dm::legend(), colors are not
+        #   recycled here: the vectors must match in length. Empty vectors add nothing.
+        #
+        #   References:
+        #   - R `legend()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/legend.html
+        #
+        #   usage: $obj legend labels colors
+        #   args:
+        #     labels - list of string: Row texts, in display order.
+        #     colors - list of RGB: Swatch colors, one per label.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If `labels` and `colors` differ in length.
+        #   see: dm::legend() for the recycling, pipe-friendly layer.
+        #   example:
+        #     const auto up = dm::RGB{37, 99, 235};
+        #     const auto down = dm::RGB{220, 38, 38};
+        #     auto plt = dm::Plot();
+        #     plt.points(dm::c(1.0, 2.0), dm::c(1.0, 2.0), up)
+        #        .points(dm::c(1.0, 2.0), dm::c(2.0, 1.0), down)
+        #        .legend({"rising", "falling"}, {up, down});
+        #     std::print("{}\n", plt.legend_entries().size());  // 2
+        #
+        method legend {labels colors} {}
+        # text -- Draws `label` centered on the data point (`x`, `y`), like R's `text(x, y, labels = label)`.
+        #
+        #   The text is centered vertically on the point and, by default, horizontally too, like R's
+        #   default `adj`; `hjust` 0 starts the text at the point and 1 ends it there (values in
+        #   between round to the nearest of the three). The point counts toward the automatic axis
+        #   ranges, but the text's extent does not,
+        #   so long labels near the edge can overflow. Text layers never appear in the legend, and
+        #   set_col() recolors them along with the data.
+        #
+        #   References:
+        #   - R `text()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/text.html
+        #
+        #   usage: $obj text x y label ?color? ?font_size? ?hjust?
+        #   args:
+        #     x - double: Horizontal position, in data units.
+        #     y - double: Vertical position, in data units.
+        #     label - string: The text to draw (XML-escaped in SVG output).
+        #     color - RGB, optional (C++ default value): Text color (default near-black `{17, 24, 39}`).
+        #     font_size - double, default 14.0: Font size in pixels (default 14).
+        #     hjust - double, default 0.5: Horizontal justification: 0 left, 0.5 centred (default), 1 right.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If `hjust` is outside [0, 1].
+        #   see: pie(), legend()
+        #   example:
+        #     auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 2.0))
+        #                    .text(2.0, 4.4, "peak", dm::RGB{220, 38, 38}, 16.0);
+        #     std::print("{} {}\n", plt.series()[1].label, plt.series()[1].marker_size);  // peak 16
+        #
+        method text {x y label {color {}} {font_size 14.0} {hjust 0.5}} {}
+        # polygon -- Draws the closed polygon through the vertices (x[i], y[i]), like R's `polygon(x, y, col = color)`.
+        #
+        #   The last vertex joins the first automatically. Filled polygons (the default) are painted
+        #   with `color` (plus a 1-pixel outline in SVG; the raster fill uses the even-odd rule);
+        #   unfilled ones draw a 2-pixel outline only (R's default is unfilled). Translucent colors work well
+        #   for shaded regions such as confidence bands. Vertices count toward the axis ranges.
+        #
+        #   References:
+        #   - R `polygon()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/polygon.html
+        #
+        #   usage: $obj polygon x y ?color? ?filled?
+        #   args:
+        #     x - list of double: Vertex x coordinates, in order around the polygon.
+        #     y - list of double: Vertex y coordinates, paired with `x`.
+        #     color - RGB, optional (C++ default value): Fill (and outline) color (default blue `{37, 99, 235}`).
+        #     filled - bool, default true: True (the default) fills; false draws the outline only.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If the coordinates are empty or have different lengths.
+        #   see: pie(), segments()
+        #   example:
+        #     auto plt = dm::Plot()
+        #                    .polygon({0.0, 1.0, 0.5}, {0.0, 0.0, 1.0}, dm::RGBA{37, 99, 235, 0.4})
+        #                    .polygon({0.2, 0.8, 0.8, 0.2}, {0.1, 0.1, 0.4, 0.4}, dm::RGB{0, 0, 0}, false);
+        #     std::print("{}\n", plt.series()[1].filled);  // false
+        #
+        method polygon {x y {color {}} {filled true}} {}
+        # image -- Draws a grid of coloured rectangles, one per value of `z`, like R's `image(x, y, z)`.
+        #
+        #   Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
+        #   beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
+        #   scale from `z_min` to `z_max`; NaN cells are left empty. Each run of vertically adjacent
+        #   cells with the same palette colour in one column is added as a single filled polygon, so a
+        #   short palette keeps large grids (e.g. spectrograms) small.
+        #
+        #   References:
+        #   - R `image()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/image.html
+        #
+        #   usage: $obj image x y z ?palette? ?z_min? ?z_max?
+        #   args:
+        #     x - list of double: Cell centres along x, increasing (at least 2).
+        #     y - list of double: Cell centres along y, increasing (at least 2).
+        #     z - list of list of double: Values, z[i][j] at (x[i], y[j]); z.size() == x.size() and each row has y.size() entries.
+        #     palette - list of RGB, optional (C++ default value): Colours from low to high (default terrain_colors(12)).
+        #     z_min - double, optional (C++ default value): Value mapped to the first colour; NaN (the default) uses the smallest z.
+        #     z_max - double, optional (C++ default value): Value mapped to the last colour; NaN (the default) uses the largest z.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If the sizes do not match, x or y is not increasing, or the palette is empty.
+        #   see: terrain_colors(), polygon()
+        #   example:
+        #     auto plt = dm::graphics::RPlot::create().image({0.0, 1.0}, {0.0, 1.0, 2.0}, {{1, 2, 3}, {4, 5, 6}});
+        #     std::print("{}\n", plt.series().size());  // 6
+        #
+        method image {x y z {palette {}} {z_min {}} {z_max {}}} {}
+        # segments -- Draws one straight segment from (x0[i], y0[i]) to (x1[i], y1[i]) for each i, like R's `segments(x0, y0, x1, y1)`.
+        #
+        #   All segments share `color` and `stroke_width` and form one Segment layer; their end
+        #   points count toward the axis ranges. Useful for error bars, residual sticks, and
+        #   dendrograms.
+        #
+        #   References:
+        #   - R `segments()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/segments.html
+        #
+        #   usage: $obj segments x0 y0 x1 y1 ?color? ?stroke_width?
+        #   args:
+        #     x0 - list of double: Start x coordinates.
+        #     y0 - list of double: Start y coordinates.
+        #     x1 - list of double: End x coordinates.
+        #     y1 - list of double: End y coordinates.
+        #     color - RGB, optional (C++ default value): Segment color (default opaque black).
+        #     stroke_width - double, default 1.0: Segment width in pixels (default 1).
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If the four vectors differ in length or are empty.
+        #   see: abline(), polygon()
+        #   example:
+        #     const auto x = dm::c(1.0, 2.0, 3.0);
+        #     const auto y = dm::c(2.0, 3.5, 3.0);
+        #     auto plt = dm::Plot(x, y).segments(x, y - 0.5, x, y + 0.5);  // +/- 0.5 error bars
+        #     std::print("{}\n", plt.series()[1].x.size());  // 6 (start, end, start, end, ...)
+        #
+        method segments {x0 y0 x1 y1 {color {}} {stroke_width 1.0}} {}
+        # steps -- Adds a right-continuous step line.
+        #
+        #   Each interval holds its left value until the next x. Requires strictly increasing x.
+        #
+        #   References:
+        #   - https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html
+        #
+        #   usage: $obj steps x y ?label? ?color? ?stroke_width?
+        #   args:
+        #     x - list of double: Horizontal coordinates.
+        #     y - list of double: Vertical coordinates.
+        #     label - string, default {}: Optional legend label.
+        #     color - RGB, optional (C++ default value): Mark color.
+        #     stroke_width - double, default 2.0: Stroke width in pixels.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For empty, nonfinite, mismatched or invalid inputs.
+        #   example:
+        #     auto plot = dm::Plot().steps({0, 1}, {2, 4});
+        #     std::print("{}\n", plot.series().size());  // 1
+        #
+        method steps {x y {label {}} {color {}} {stroke_width 2.0}} {}
+        # stems -- Adds vertical sticks from a baseline.
+        #
+        #   One stick per (x, y) pair. Negative excursions are drawn below the baseline.
+        #
+        #   usage: $obj stems x y ?baseline? ?color? ?stroke_width?
+        #   args:
+        #     x - list of double: Horizontal coordinates.
+        #     y - list of double: Vertical coordinates.
+        #     baseline - double, default 0.0: Baseline in y data units.
+        #     color - RGB, optional (C++ default value): Mark color.
+        #     stroke_width - double, default 2.0: Stroke width in pixels.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For empty, nonfinite, mismatched or invalid inputs.
+        #   example:
+        #     auto plot = dm::Plot().stems({0, 1}, {-2, 4});
+        #     std::print("{}\n", plot.series().size());  // 1
+        #
+        method stems {x y {baseline 0.0} {color {}} {stroke_width 2.0}} {}
+        # lollipop -- Adds a stem and marker per observation.
+        #
+        #   Markers sit at the observations and share the stem color.
+        #
+        #   usage: $obj lollipop x y ?baseline? ?color? ?marker_size?
+        #   args:
+        #     x - list of double: Horizontal coordinates.
+        #     y - list of double: Vertical coordinates.
+        #     baseline - double, default 0.0: Baseline in y data units.
+        #     color - RGB, optional (C++ default value): Mark color.
+        #     marker_size - double, default 4.0: Marker radius in pixels.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For empty, nonfinite, mismatched or invalid inputs.
+        #   example:
+        #     auto plot = dm::Plot().lollipop({0, 1}, {2, 4});
+        #     std::print("{}\n", plot.series().size());  // 2
+        #
+        method lollipop {x y {baseline 0.0} {color {}} {marker_size 4.0}} {}
+        # area -- Fills the area between a curve and a baseline.
+        #
+        #   Requires strictly increasing x and at least two samples. Supports excursions above and below the baseline.
+        #
+        #   References:
+        #   - https://ggplot2.tidyverse.org/reference/geom_ribbon.html
+        #
+        #   usage: $obj area x y ?baseline? ?color?
+        #   args:
+        #     x - list of double: Horizontal coordinates.
+        #     y - list of double: Vertical coordinates.
+        #     baseline - double, default 0.0: Baseline in y data units.
+        #     color - RGB, optional (C++ default value): Fill color, including opacity.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For empty, nonfinite, mismatched or invalid inputs.
+        #   example:
+        #     auto plot = dm::Plot().area({0, 1}, {2, 4});
+        #     std::print("{}\n", plot.series().size());  // 1
+        #
+        method area {x y {baseline 0.0} {color {}}} {}
+        # ribbon -- Fills the band between lower and upper curves.
+        #
+        #   Requires at least two strictly increasing x coordinates and lower <= upper at each x.
+        #
+        #   References:
+        #   - https://ggplot2.tidyverse.org/reference/geom_ribbon.html
+        #
+        #   usage: $obj ribbon x lower upper ?color?
+        #   args:
+        #     x - list of double: Horizontal coordinates.
+        #     lower - list of double: Lower endpoint at each x.
+        #     upper - list of double: Upper endpoint at each x.
+        #     color - RGB, optional (C++ default value): Fill color, including opacity.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For empty, nonfinite, mismatched or invalid inputs.
+        #   example:
+        #     auto plot = dm::Plot().ribbon({0, 1}, {1, 2}, {3, 4});
+        #     std::print("{}\n", plot.series().size());  // 1
+        #
+        method ribbon {x lower upper {color {}}} {}
+        # error_bars -- Adds vertical intervals with horizontal end caps.
+        #
+        #   A zero cap width draws plain intervals. Lower endpoints must be <= upper endpoints.
+        #
+        #   References:
+        #   - https://ggplot2.tidyverse.org/reference/geom_linerange.html
+        #
+        #   usage: $obj error_bars x lower upper ?cap_width? ?color? ?stroke_width?
+        #   args:
+        #     x - list of double: Horizontal coordinates.
+        #     lower - list of double: Lower endpoint at each x.
+        #     upper - list of double: Upper endpoint at each x.
+        #     cap_width - double, default 0.12: Full cap width in x data units.
+        #     color - RGB, optional (C++ default value): Mark color.
+        #     stroke_width - double, default 2.0: Stroke width in pixels.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For empty, nonfinite, mismatched or invalid inputs.
+        #   example:
+        #     auto plot = dm::Plot().error_bars({1}, {2}, {4});
+        #     std::print("{}\n", plot.series().size());  // 1
+        #
+        method error_bars {x lower upper {cap_width 0.12} {color {}} {stroke_width 2.0}} {}
+        # rectangles -- Adds filled rectangles defined by data-space bounds.
+        #
+        #   One rectangle per matched row. Lower bounds must be <= corresponding upper bounds.
+        #
+        #   References:
+        #   - https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rect.html
+        #
+        #   usage: $obj rectangles left bottom right top ?label? ?color?
+        #   args:
+        #     left - list of double: Left x bounds.
+        #     bottom - list of double: Lower y bounds.
+        #     right - list of double: Right x bounds.
+        #     top - list of double: Upper y bounds.
+        #     label - string, default {}: Optional legend label.
+        #     color - RGB, optional (C++ default value): Fill color, including opacity.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For empty, nonfinite, mismatched or invalid inputs.
+        #   example:
+        #     auto plot = dm::Plot().rectangles({0}, {1}, {2}, {3});
+        #     std::print("{}\n", plot.series().size());  // 1
+        #
+        method rectangles {left bottom right top {label {}} {color {}}} {}
+        # horizontal_bars -- Adds horizontal bars anchored at x = 0.
+        #
+        #   Positions are y centers. Negative values extend left of zero.
+        #
+        #   usage: $obj horizontal_bars positions values ?label? ?color? ?bar_height?
+        #   args:
+        #     positions - list of double: Bar centers along y.
+        #     values - list of double: Bar ends along x.
+        #     label - string, default {}: Optional legend label.
+        #     color - RGB, optional (C++ default value): Mark color.
+        #     bar_height - double, default 0.80000000000000004: Bar height in y data units.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For empty, nonfinite, mismatched or invalid inputs.
+        #   example:
+        #     auto plot = dm::Plot().horizontal_bars({0, 1}, {2, -4});
+        #     std::print("{}\n", plot.series().size());  // 2
+        #
+        method horizontal_bars {positions values {label {}} {color {}} {bar_height 0.80000000000000004}} {}
+        # grouped_bars -- Adds adjacent bars for multiple series at each category.
+        #
+        #   Uses equal subdivisions of the group width. All rows must match the category count.
+        #   Labels, if supplied, must match the series count. An empty palette uses default colors.
+        #
+        #   References:
+        #   - https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html
+        #
+        #   usage: $obj grouped_bars x values ?labels? ?colors? ?group_width?
+        #   args:
+        #     x - list of double: Horizontal coordinates.
+        #     values - list of list of double: One row per series, one column per category.
+        #     labels - list of string, optional (C++ default value): Optional series labels.
+        #     colors - list of RGB, optional (C++ default value): Optional palette, recycled across series.
+        #     group_width - double, default 0.80000000000000004: Total group width in x data units.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For empty, nonfinite, mismatched or invalid inputs.
+        #   example:
+        #     auto plot = dm::Plot().grouped_bars({0, 1}, {{1, 2}, {3, 4}});
+        #     std::print("{}\n", plot.series().size());  // 2
+        #
+        method grouped_bars {x values {labels {}} {colors {}} {group_width 0.80000000000000004}} {}
+        # stacked_bars -- Stacks positive and negative values separately from zero.
+        #
+        #   All rows must match the category count. Labels, if supplied, must match the series count.
+        #   An empty palette uses default colors.
+        #
+        #   References:
+        #   - https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html
+        #
+        #   usage: $obj stacked_bars x values ?labels? ?colors? ?bar_width?
+        #   args:
+        #     x - list of double: Horizontal coordinates.
+        #     values - list of list of double: One row per series, one column per category.
+        #     labels - list of string, optional (C++ default value): Optional series labels.
+        #     colors - list of RGB, optional (C++ default value): Optional palette, recycled across series.
+        #     bar_width - double, default 0.80000000000000004: Stack width in x data units.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For empty, nonfinite, mismatched or invalid inputs.
+        #   example:
+        #     auto plot = dm::Plot().stacked_bars({0}, {{2}, {-1}});
+        #     std::print("{}\n", plot.series().size());  // 2
+        #
+        method stacked_bars {x values {labels {}} {colors {}} {bar_width 0.80000000000000004}} {}
+        # waterfall -- Adds floating bars for cumulative changes.
+        #
+        #   Bars span the previous and next total in input order, starting at zero.
+        #   Requires strictly increasing x.
+        #
+        #   usage: $obj waterfall x changes ?bar_width? ?increase? ?decrease?
+        #   args:
+        #     x - list of double: Horizontal coordinates.
+        #     changes - list of double: Signed increments, in order.
+        #     bar_width - double, default 0.80000000000000004: Bar width in x data units.
+        #     increase - RGB, optional (C++ default value): Fill for nonnegative changes.
+        #     decrease - RGB, optional (C++ default value): Fill for negative changes.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For empty, nonfinite, mismatched or invalid inputs.
+        #   example:
+        #     auto plot = dm::Plot().waterfall({0, 1}, {4, -2});
+        #     std::print("{}\n", plot.series().size());  // 2
+        #
+        method waterfall {x changes {bar_width 0.80000000000000004} {increase {}} {decrease {}}} {}
+        # ecdf -- Adds an empirical cumulative distribution step line.
+        #
+        #   Sorts the sample and combines ties into one jump. The curve spans the sample extrema.
+        #   Its value after each jump is the fraction of observations at or below that sample value.
+        #
+        #   References:
+        #   - https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ecdf.html
+        #
+        #   usage: $obj ecdf sample ?label? ?color? ?stroke_width?
+        #   args:
+        #     sample - list of double: Finite observations, in any order.
+        #     label - string, default {}: Optional legend label.
+        #     color - RGB, optional (C++ default value): Mark color.
+        #     stroke_width - double, default 2.0: Stroke width in pixels.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For empty, nonfinite, mismatched or invalid inputs.
+        #   example:
+        #     auto plot = dm::Plot().ecdf({1, 1, 2});
+        #     std::print("{}\n", plot.series().size());  // 1
+        #
+        method ecdf {sample {label {}} {color {}} {stroke_width 2.0}} {}
+        # rug -- Adds short vertical ticks at observed x values.
+        #
+        #   Tick endpoints are in data coordinates and contribute to automatic limits.
+        #
+        #   References:
+        #   - https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rug.html
+        #
+        #   usage: $obj rug x ?bottom? ?top? ?color?
+        #   args:
+        #     x - list of double: Horizontal coordinates.
+        #     bottom - double, default 0.0: Starting y coordinate.
+        #     top - double, default 0.050000000000000003: Ending y coordinate, which must differ from bottom.
+        #     color - RGB, optional (C++ default value): Mark color.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For empty, nonfinite, mismatched or invalid inputs.
+        #   example:
+        #     auto plot = dm::Plot().rug({1, 2});
+        #     std::print("{}\n", plot.series().size());  // 1
+        #
+        method rug {x {bottom 0.0} {top 0.050000000000000003} {color {}}} {}
+        # density -- Adds a Gaussian kernel density estimate.
+        #
+        #   Uses the GGPlot density bandwidth rule and 200 equally spaced evaluation points.
+        #   Requires at least two observations.
+        #
+        #   References:
+        #   - https://stat.ethz.ch/R-manual/R-devel/library/stats/html/density.html
+        #
+        #   usage: $obj density sample ?label? ?color?
+        #   args:
+        #     sample - list of double: Finite observations, in any order.
+        #     label - string, default {}: Optional legend label.
+        #     color - RGB, optional (C++ default value): Mark color.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For empty, nonfinite, mismatched or invalid inputs.
+        #   example:
+        #     auto plot = dm::Plot().density({1, 2, 3});
+        #     std::print("{}\n", plot.series().size());  // 1
+        #
+        method density {sample {label {}} {color {}}} {}
+        # violin -- Adds a vertical mirrored kernel density for one sample.
+        #
+        #   Uses the same estimator as density(). Each violin is scaled to its own peak.
+        #   Requires at least two observations.
+        #
+        #   References:
+        #   - https://ggplot2.tidyverse.org/reference/geom_violin.html
+        #
+        #   usage: $obj violin position sample ?width? ?color?
+        #   args:
+        #     position - double: Center in x data units.
+        #     sample - list of double: Finite observations, in any order.
+        #     width - double, default 0.80000000000000004: Full width at peak density, in x data units.
+        #     color - RGB, optional (C++ default value): Fill color, including opacity.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For empty, nonfinite, mismatched or invalid inputs.
+        #   example:
+        #     auto plot = dm::Plot().violin(0, {1, 2, 3});
+        #     std::print("{}\n", plot.series().size());  // 1
+        #
+        method violin {position sample {width 0.80000000000000004} {color {}}} {}
+        # bubbles -- Adds markers with independently specified radii.
+        #
+        #   Marker areas grow with radius squared. A radius of zero omits the observation.
+        #
+        #   usage: $obj bubbles x y radii ?label? ?color?
+        #   args:
+        #     x - list of double: Horizontal coordinates.
+        #     y - list of double: Vertical coordinates.
+        #     radii - list of double: Nonnegative marker radii in pixels.
+        #     label - string, default {}: Optional legend label.
+        #     color - RGB, optional (C++ default value): Fill color, including opacity.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For empty, nonfinite, mismatched or invalid inputs.
+        #   example:
+        #     auto plot = dm::Plot().bubbles({1, 2}, {3, 4}, {5, 9});
+        #     std::print("{}\n", plot.series().size());  // 2
+        #
+        method bubbles {x y radii {label {}} {color {}}} {}
+        # arrows -- Adds one arrow for each data-space displacement vector.
+        #
+        #   The two head strokes are computed in data coordinates, so axis scaling affects their
+        #   displayed angles. Zero-length arrows are omitted.
+        #
+        #   References:
+        #   - https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/arrows.html
+        #
+        #   usage: $obj arrows x y dx dy ?head_fraction? ?color? ?stroke_width?
+        #   args:
+        #     x - list of double: Horizontal coordinates.
+        #     y - list of double: Vertical coordinates.
+        #     dx - list of double: Horizontal displacements.
+        #     dy - list of double: Vertical displacements.
+        #     head_fraction - double, default 0.22: Backward head length as a fraction of the shaft, in [0, 1].
+        #     color - RGB, optional (C++ default value): Mark color.
+        #     stroke_width - double, default 2.0: Stroke width in pixels.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For empty, nonfinite, mismatched or invalid inputs.
+        #   example:
+        #     auto plot = dm::Plot().arrows({0}, {0}, {1}, {2});
+        #     std::print("{}\n", plot.series().size());  // 1
+        #
+        method arrows {x y dx dy {head_fraction 0.22} {color {}} {stroke_width 2.0}} {}
+        # contour -- Adds the contour of a sampled scalar field at a given level.
+        #
+        #   Uses marching squares, mapping tile intersections to the supplied coordinates.
+        #   A level with no intersections adds no marks. Requires two increasing coordinates per axis.
+        #
+        #   References:
+        #   - https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/contour.html
+        #
+        #   usage: $obj contour x y z level ?color? ?stroke_width?
+        #   args:
+        #     x - list of double: Horizontal coordinates.
+        #     y - list of double: Vertical coordinates.
+        #     z - list of list of double: Finite grid indexed as z[y index][x index].
+        #     level - double: Scalar contour level.
+        #     color - RGB, optional (C++ default value): Mark color.
+        #     stroke_width - double, default 2.0: Stroke width in pixels.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For empty, nonfinite, mismatched or invalid inputs.
+        #     {DATAMUNGE length_error} If the grid geometry is unrepresentable.
+        #   example:
+        #     auto plot = dm::Plot().contour({0, 1}, {0, 1}, {{0, 1}, {0, 1}}, 0.5);
+        #     std::print("{}\n", plot.series().size());  // 1
+        #
+        method contour {x y z level {color {}} {stroke_width 2.0}} {}
+        # candlesticks -- Draws open-to-close bodies with low-to-high wicks.
+        #
+        #   Positions must strictly increase. If open equals close, draws a horizontal doji mark.
+        #
+        #   References:
+        #   - https://plotly.com/python/candlestick-charts/
+        #
+        #   usage: $obj candlesticks x open high low close ?width? ?rising? ?falling?
+        #   args:
+        #     x - list of double: Positions in x data units.
+        #     open - list of double: Opening values.
+        #     high - list of double: Upper endpoints.
+        #     low - list of double: Lower endpoints.
+        #     close - list of double: Closing values.
+        #     width - double, default 0.59999999999999998: Full body or tick span in x data units.
+        #     rising - RGB, optional (C++ default value): Color when close is at or above open.
+        #     falling - RGB, optional (C++ default value): Color when close is below open.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If data or geometry is empty, mismatched, nonfinite or invalid.
+        #   example:
+        #     auto plot = dm::Plot().candlesticks({0}, {2}, {4}, {1}, {3});
+        #     std::print("{}\n", plot.series().size());  // 2
+        #
+        method candlesticks {x open high low close {width 0.59999999999999998} {rising {}} {falling {}}} {}
+        # ohlc -- Draws low-to-high bars with a left opening tick and a right closing tick.
+        #
+        #   Positions must strictly increase.
+        #
+        #   References:
+        #   - https://plotly.com/python/ohlc-charts/
+        #
+        #   usage: $obj ohlc x open high low close ?width? ?rising? ?falling?
+        #   args:
+        #     x - list of double: Positions in x data units.
+        #     open - list of double: Opening values.
+        #     high - list of double: Upper endpoints.
+        #     low - list of double: Lower endpoints.
+        #     close - list of double: Closing values.
+        #     width - double, default 0.59999999999999998: Full body or tick span in x data units.
+        #     rising - RGB, optional (C++ default value): Color when close is at or above open.
+        #     falling - RGB, optional (C++ default value): Color when close is below open.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If data or geometry is empty, mismatched, nonfinite or invalid.
+        #   example:
+        #     auto plot = dm::Plot().ohlc({0}, {2}, {4}, {1}, {3});
+        #     std::print("{}\n", plot.series().size());  // 1
+        #
+        method ohlc {x open high low close {width 0.59999999999999998} {rising {}} {falling {}}} {}
+        # dumbbell -- Connects two observations along each horizontal category row.
+        #
+        #   Start and end may appear in either order. Both endpoints are retained when they coincide.
+        #
+        #   usage: $obj dumbbell positions start end ?first? ?second?
+        #   args:
+        #     positions - list of double: Category centers on y.
+        #     start - list of double: First observations on x.
+        #     end - list of double: Second observations on x.
+        #     first - RGB, optional (C++ default value): First marker color.
+        #     second - RGB, optional (C++ default value): Second marker color.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If data or geometry is empty, mismatched, nonfinite or invalid.
+        #   example:
+        #     auto plot = dm::Plot().dumbbell({0}, {2}, {4});
+        #     std::print("{}\n", plot.series().size());  // 3
+        #
+        method dumbbell {positions start end {first {}} {second {}}} {}
+        # dot_stack -- Stacks one dot per observation at each distinct sample value.
+        #
+        #   Exact ties stack vertically at integer heights starting at one. The sample is sorted internally.
+        #
+        #   usage: $obj dot_stack sample ?color? ?marker_size?
+        #   args:
+        #     sample - list of double: Finite observations.
+        #     color - RGB, optional (C++ default value): Marker color.
+        #     marker_size - double, default 4.0: Marker radius in pixels.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If data or geometry is empty, mismatched, nonfinite or invalid.
+        #   example:
+        #     auto plot = dm::Plot().dot_stack({1, 1, 2});
+        #     std::print("{}\n", plot.series().size());  // 1
+        #
+        method dot_stack {sample {color {}} {marker_size 4.0}} {}
+        # population_pyramid -- Draws two nonnegative populations on opposite sides of zero.
+        #
+        #   The first group extends left and the second group extends right. Set y tick labels for age bands.
+        #
+        #   usage: $obj population_pyramid positions left right ?left_label? ?right_label? ?bar_height?
+        #   args:
+        #     positions - list of double: Category centers on y.
+        #     left - list of double: Nonnegative first group magnitudes.
+        #     right - list of double: Nonnegative second group magnitudes.
+        #     left_label - string, default {}: Optional first group legend label.
+        #     right_label - string, default {}: Optional second group legend label.
+        #     bar_height - double, default 0.80000000000000004: Bar height in y data units.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If data or geometry is empty, mismatched, nonfinite or invalid.
+        #   example:
+        #     auto plot = dm::Plot().population_pyramid({0}, {3}, {4});
+        #     std::print("{}\n", plot.series().size());  // 2
+        #
+        method population_pyramid {positions left right {left_label {}} {right_label {}} {bar_height 0.80000000000000004}} {}
+        # frequency_polygon -- Connects the centers of equal-width histogram bins.
+        #
+        #   Uses the same counts and boundary convention as hist(). Adds zero-count endpoints one bin outside the first and last centers.
+        #
+        #   References:
+        #   - https://ggplot2.tidyverse.org/reference/geom_histogram.html
+        #
+        #   usage: $obj frequency_polygon sample ?bins? ?color?
+        #   args:
+        #     sample - list of double: Finite sample.
+        #     bins - unsigned int, default 10: Positive bin count.
+        #     color - RGB, optional (C++ default value): Layer color.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On empty, mismatched, nonfinite or invalid input.
+        #   example:
+        #     auto plot = dm::Plot().frequency_polygon({0, 1, 2}, 2);
+        #     std::print("{}\n", plot.series().size());  // 1
+        #
+        method frequency_polygon {sample {bins 10} {color {}}} {}
+        # qqplot -- Plots the empirical quantiles of two samples.
+        #
+        #   Uses the shorter sample size as the number of equally spaced probabilities including 0 and 1. Interpolates between ordered values. Each sample must have at least two observations.
+        #
+        #   References:
+        #   - https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html
+        #
+        #   usage: $obj qqplot x y ?color?
+        #   args:
+        #     x - list of double: Sample for the horizontal axis.
+        #     y - list of double: Sample for the vertical axis.
+        #     color - RGB, optional (C++ default value): Layer color.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On empty, mismatched, nonfinite or invalid input.
+        #   example:
+        #     auto plot = dm::Plot().qqplot({1, 2, 3}, {2, 4});
+        #     std::print("{}\n", plot.series().size());  // 1
+        #
+        method qqplot {x y {color {}}} {}
+        # bland_altman -- Plots paired differences against paired means.
+        #
+        #   Adds the mean difference and limits at mean difference ± 1.96 sample standard deviations. Requires two or more pairs.
+        #
+        #   References:
+        #   - https://doi.org/10.1016/S0140-6736(86)90837-8
+        #
+        #   usage: $obj bland_altman first second ?color?
+        #   args:
+        #     first - list of double: First measurements.
+        #     second - list of double: Second measurements, subtracted from the first.
+        #     color - RGB, optional (C++ default value): Layer color.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On empty, mismatched, nonfinite or invalid input.
+        #   example:
+        #     auto plot = dm::Plot().bland_altman({1, 2}, {1, 3});
+        #     std::print("{}\n", plot.series().size());  // 1
+        #
+        method bland_altman {first second {color {}}} {}
+        # autocorrelation -- Plots sample autocorrelations as vertical stems.
+        #
+        #   Full autocorrelation starts at lag zero. Partial autocorrelation starts at lag one. Uses the core time-series estimators.
+        #
+        #   References:
+        #   - https://stat.ethz.ch/R-manual/R-devel/library/stats/html/acf.html
+        #
+        #   usage: $obj autocorrelation sample max_lag ?partial? ?color?
+        #   args:
+        #     sample - list of double: Finite, nonconstant series with at least two samples.
+        #     max_lag - unsigned int: Largest lag, less than the series length.
+        #     partial - bool, default false: Draw the partial autocorrelation when true.
+        #     color - RGB, optional (C++ default value): Layer color.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On empty, mismatched, nonfinite or invalid input.
+        #   example:
+        #     auto plot = dm::Plot().autocorrelation({1, 4, 2, 1}, 2);
+        #     std::print("{}\n", plot.series().size());  // 1
+        #
+        method autocorrelation {sample max_lag {partial false} {color {}}} {}
+        # forest -- Plots point estimates with horizontal intervals.
+        #
+        #   Requires lower <= estimate <= upper for each row. Labels can be added with y_ticks() and a reference value with abline_v().
+        #
+        #   usage: $obj forest positions estimate lower upper ?color?
+        #   args:
+        #     positions - list of double: Row positions along y.
+        #     estimate - list of double: Point estimates.
+        #     lower - list of double: Lower interval ends.
+        #     upper - list of double: Upper interval ends.
+        #     color - RGB, optional (C++ default value): Layer color.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On empty, mismatched, nonfinite or invalid input.
+        #   example:
+        #     auto plot = dm::Plot().forest({0}, {1}, {0.5}, {2});
+        #     std::print("{}\n", plot.series().size());  // 2
+        #
+        method forest {positions estimate lower upper {color {}}} {}
+        # pareto -- Draws descending category shares and their cumulative share.
+        #
+        #   Bars and cumulative line share a 0–100 percent scale. Stable sorting preserves input order among ties.
+        #
+        #   usage: $obj pareto counts ?labels? ?color?
+        #   args:
+        #     counts - list of double: Nonnegative finite weights, with a positive finite total.
+        #     labels - list of string, optional (C++ default value): Optional category labels in input order.
+        #     color - RGB, optional (C++ default value): Layer color.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On empty, mismatched, nonfinite or invalid input.
+        #   example:
+        #     auto plot = dm::Plot().pareto({1, 2, 3});
+        #     std::print("{}\n", plot.series().size());  // 2
+        #
+        method pareto {counts {labels {}} {color {}}} {}
+        # stacked_area -- Fills cumulative bands above a common zero baseline.
+        #
+        #   Rows are series, and corresponding columns share x positions. Requires at least two strictly increasing x values and finite nonnegative heights.
+        #
+        #   References:
+        #   - https://ggplot2.tidyverse.org/reference/geom_ribbon.html
+        #
+        #   usage: $obj stacked_area x values ?colors?
+        #   args:
+        #     x - list of double: Ordered horizontal coordinates.
+        #     values - list of list of double: One row of heights per series.
+        #     colors - list of RGB, optional (C++ default value): Optional palette, recycled. An empty palette uses built-in categorical colors.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On empty, mismatched, nonfinite or invalid input.
+        #   example:
+        #     auto plot = dm::Plot().stacked_area({0, 1}, {{1, 2}, {3, 4}});
+        #     std::print("{}\n", plot.series().size());  // 2
+        #
+        method stacked_area {x values {colors {}}} {}
+        # parallel_coordinates -- Connects one normalized observation across parallel axes.
+        #
+        #   Draws a [0, 1] vertical scale for each column. Caller chooses the normalization (for example per-column min–max).
+        #
+        #   usage: $obj parallel_coordinates rows ?labels? ?color?
+        #   args:
+        #     rows - list of list of double: Observation rows, each with the same two or more values in [0, 1].
+        #     labels - list of string, optional (C++ default value): Optional axis labels, one per column.
+        #     color - RGB, optional (C++ default value): Observation-line color.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On empty, mismatched, nonfinite or invalid input.
+        #   example:
+        #     auto plot = dm::Plot().parallel_coordinates({{0.1, 0.8}, {0.4, 0.9}});
+        #     std::print("{}\n", plot.series().size());  // 3
+        #
+        method parallel_coordinates {rows {labels {}} {color {}}} {}
+        # ternary -- Plots nonnegative triples using barycentric coordinates.
+        #
+        #   Each row is divided by its positive total. Components map to the left, right and top vertex in that order. Uses Cartesian axes hidden by the caller for a clean diagram.
+        #
+        #   usage: $obj ternary values ?labels? ?color?
+        #   args:
+        #     values - list of list of double: One triple of finite nonnegative values per point.
+        #     labels - list of string, optional (C++ default value): Optional labels for the three vertices.
+        #     color - RGB, optional (C++ default value): Layer color.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On empty, mismatched, nonfinite or invalid input.
+        #   example:
+        #     auto plot = dm::Plot().ternary({{1, 2, 3}});
+        #     std::print("{}\n", plot.series().size());  // 2
+        #
+        method ternary {values {labels {}} {color {}}} {}
+        # wireframe -- Projects the rows and columns of a sampled height field.
+        #
+        #   Uses an oblique projection (x − 0.5 y, z + 0.5 y). Draws all edges without hidden-line removal. Requires at least two strictly increasing coordinates per axis.
+        #
+        #   usage: $obj wireframe x y z ?color?
+        #   args:
+        #     x - list of double: Column coordinates.
+        #     y - list of double: Row coordinates.
+        #     z - list of list of double: Finite grid indexed as z[row][column].
+        #     color - RGB, optional (C++ default value): Layer color.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On empty, mismatched, nonfinite or invalid input.
+        #   example:
+        #     auto plot = dm::Plot().wireframe({0, 1}, {0, 1}, {{0, 1}, {1, 0}});
+        #     std::print("{}\n", plot.series().size());  // 1
+        #
+        method wireframe {x y z {color {}}} {}
+        # treemap -- Partitions a rectangle into area-proportional tiles.
+        #
+        #   Recursively splits the longer side, keeping input order and choosing the split nearest half the weight. Tiles occupy [0, 1] on both axes.
+        #
+        #   usage: $obj treemap weights ?labels? ?colors?
+        #   args:
+        #     weights - list of double: Strictly positive finite weights, with a finite sum.
+        #     labels - list of string, optional (C++ default value): Optional centered labels in input order.
+        #     colors - list of RGB, optional (C++ default value): Optional palette, recycled. An empty palette uses built-in categorical colors.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On empty, mismatched, nonfinite or invalid input.
+        #   example:
+        #     auto plot = dm::Plot().treemap({1, 3});
+        #     std::print("{}\n", plot.series().size());  // 2
+        #
+        method treemap {weights {labels {}} {colors {}}} {}
+        # arc_diagram -- Connects nodes on a single horizontal baseline with semicircular arcs.
+        #
+        #   Positions must strictly increase. Edges are pairs of zero-based indices. Self-loops are invalid.
+        #
+        #   usage: $obj arc_diagram positions from to ?color?
+        #   args:
+        #     positions - list of double: Node positions.
+        #     from - list of unsigned int: First endpoint index per edge.
+        #     to - list of unsigned int: Second endpoint index per edge.
+        #     color - RGB, optional (C++ default value): Layer color.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On empty, mismatched, nonfinite or invalid input.
+        #   example:
+        #     auto plot = dm::Plot().arc_diagram({0, 1}, {0}, {1});
+        #     std::print("{}\n", plot.series().size());  // 2
+        #
+        method arc_diagram {positions from to {color {}}} {}
+        # choropleth -- Colors region polygons on one shared numeric scale.
+        #
+        #   Coordinates are supplied in the desired projection. Each polygon is an outer ring. Provide separate rings with the same value for disconnected parts of a region.
+        #
+        #   usage: $obj choropleth x y values ?palette?
+        #   args:
+        #     x - list of list of double: One horizontal coordinate vector per ring.
+        #     y - list of list of double: One vertical coordinate vector per ring.
+        #     values - list of double: One finite numeric value per ring.
+        #     palette - list of RGB, optional (C++ default value): Optional low-to-high palette; empty uses viridis.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On empty, mismatched, nonfinite or invalid input.
+        #   example:
+        #     auto plot = dm::Plot().choropleth({{0, 1, 0}}, {{0, 0, 1}}, {2});
+        #     std::print("{}\n", plot.series().size());  // 1
+        #
+        method choropleth {x y values {palette {}}} {}
+        # radar -- Connects normalized values on evenly spaced radial spokes.
+        #
+        #   The first spoke points up and the remaining spokes proceed clockwise. Draws a unit frame and quarter-scale guides. Values must be in [0, 1].
+        #
+        #   usage: $obj radar values ?labels? ?color?
+        #   args:
+        #     values - list of double: At least three normalized values.
+        #     labels - list of string, optional (C++ default value): Optional labels, one per spoke.
+        #     color - RGB, optional (C++ default value): Layer color.
+        #   result: RPlot - This plot, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On empty, mismatched, nonfinite or invalid input.
+        #   example:
+        #     auto plot = dm::Plot().radar({0.2, 0.5, 0.8});
+        #     std::print("{}\n", plot.series().size());  // 6
+        #
+        method radar {values {labels {}} {color {}}} {}
+    }
+    # create_ -- Returns a fresh empty plot; same as the default constructor `dm::Plot()`.
+    #
+    #   Kept for language bindings, where a named factory reads better than a constructor.
+    #
+    #   usage: datamunge::RPlot create_
+    #   result: RPlot - An empty plot with default labels and styling.
+    #   see: RPlot()
+    #   example:
+    #     auto plt = dm::Plot::create();
+    #     std::print("{}\n", plt.series().size());  // 0
+    #
+    oo::objdefine RPlot method create_ {} {}
+    # plot -- Builds a scatter, line, or line-plus-points plot of `y` against `x`, like R's `plot(x, y, type = "p" | "l" | "b")`.
+    #
+    #   `"p"` (the default) adds one scatter series with 4-pixel markers; `"l"` adds one 2-pixel
+    #   line joining the points in input order; `"b"` adds the line and then unlabeled points on
+    #   top (R's `"b"` leaves gaps in the line around each point; this draws it through them). The
+    #   title and axis labels keep their defaults. `RPlot(x, y)` is `plot(x, y)`.
+    #
+    #   References:
+    #   - R `plot.default()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html
+    #
+    #   usage: datamunge::RPlot plot x y ?type? ?label? ?color?
+    #   args:
+    #     x - list of double: Horizontal coordinates, one per point.
+    #     y - list of double: Vertical coordinates, paired with `x` by position.
+    #     type - string, default p: `"p"` (default), `"l"`, or `"b"`; case-sensitive.
+    #     label - string, default {}: Legend text; empty (the default) keeps the plot out of the automatic legend. With `"b"` only the line carries it.
+    #     color - RGB, optional (C++ default value): Color of the points and line (default blue `{37, 99, 235}`).
+    #   result: RPlot - A new plot holding the series.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If the coordinates are empty or differ in length, or `type` is not one of the three codes.
+    #   see: RPlot(std::vector<double>, std::vector<double>), points(), lines()
+    #   example:
+    #     const auto x = dm::seql(0.0, 4.0, 5);
+    #     auto plt = dm::Plot::plot(x, x * x, "b", "x squared");
+    #     std::print("{} series\n", plt.series().size());  // 2 series
+    #
+    oo::objdefine RPlot method plot {x y {type p} {label {}} {color {}}} {}
+    # hist -- Builds a frequency histogram of `data` with `bins` equal-width bins, like R's `hist(x, breaks = bins)`.
+    #
+    #   The bins split [min, max] of the data into equal widths (R instead treats `breaks` as a
+    #   suggestion and uses `pretty()` boundaries). Bins include their left edge and exclude their
+    #   right edge, except that the maximum goes in the final bin; R's default (`right = TRUE`) is
+    #   the opposite, so a value on an inner boundary is counted one bin higher here. Constant
+    #   data uses the range [value, value + 1]. Each bin is one bar of height equal to its count,
+    #   centered on the bin with width equal to the bin width. The title is "Histogram", the x
+    #   label "x", and the y label "Frequency". The data is consumed; the plot keeps only counts.
+    #
+    #   References:
+    #   - R `hist()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/hist.html
+    #
+    #   usage: datamunge::RPlot hist data ?bins? ?label? ?color?
+    #   args:
+    #     data - list of double: Observations; all must be finite.
+    #     bins - unsigned int, default 10: Number of bins (default 10).
+    #     label - string, default {}: Legend text; empty (the default) shows no legend.
+    #     color - RGB, optional (C++ default value): Bar color (default light blue `{96, 165, 250}`).
+    #   result: RPlot - A new plot holding one Bar series.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} For empty/non-finite data, zero bins, or a range/bin width that cannot be represented as a finite positive double.
+    #   see: dm::Histogram, bars()
+    #   example:
+    #     auto plt = dm::Plot::hist({1.0, 2.0, 2.0, 3.0, 3.0, 3.0, 4.0}, 3);
+    #     const auto& bars = plt.series()[0];  // bins [1,2) [2,3) [3,4]
+    #     std::print("{} {} {}\n", bars.y[0], bars.y[1], bars.y[2]);  // 1 2 4
+    #
+    oo::objdefine RPlot method hist {data {bins 10} {label {}} {color {}}} {}
+    # barplot -- Builds a bar chart with one bar per height, like R's `barplot(heights, names.arg = names)`.
+    #
+    #   Bar i is centered at x = i (0, 1, 2, ...) and is 0.8 units wide (R puts default bars at
+    #   0.7, 1.9, 3.1, ...). Bars rise from 0, so negative heights point down, and the y range
+    #   always includes 0. Nonempty `names` become x tick labels under the bars. The title and
+    #   axis labels keep their defaults.
+    #
+    #   References:
+    #   - R `barplot()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html
+    #
+    #   usage: datamunge::RPlot barplot heights ?names? ?label? ?color?
+    #   args:
+    #     heights - list of double: Bar heights, in display order.
+    #     names - list of string, optional (C++ default value): Tick labels, one per bar; empty (the default) keeps numeric ticks.
+    #     label - string, default {}: Legend text; empty (the default) shows no legend.
+    #     color - RGB, optional (C++ default value): Bar color (default green `{22, 163, 74}`).
+    #   result: RPlot - A new plot holding one Bar series.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If `heights` is empty or `names` is nonempty with a different length.
+    #   see: bars(), x_tick_labels()
+    #   example:
+    #     auto plt = dm::Plot::barplot({3.0, 5.0, 2.0}, {"a", "b", "c"}).set_title("Counts");
+    #     std::print("{} {}\n", plt.series()[0].x[2], plt.x_tick_label_list()[2]);  // 2 c
+    #
+    oo::objdefine RPlot method barplot {heights {names {}} {label {}} {color {}}} {}
+    # boxplot -- Builds side-by-side box-and-whisker plots, one per group, like R's `boxplot(list(...), names = names)`.
+    #
+    #   Group g is drawn at x = g (0, 1, 2, ...) as a 0.6-unit-wide box from the first to the
+    #   third quartile with a line at the median. Quartiles are R's default "type 7" sample
+    #   quantiles. Whiskers reach the most extreme values within 1.5 IQR of the box (Tukey's
+    #   rule), and values beyond are drawn as outlier points. R's `boxplot()` instead uses
+    #   Tukey's hinges (`fivenum()`), so for some sample sizes the box edges and the fences differ
+    #   slightly from R: for 1, ..., 9, 40 this gives quartiles 3.25 and 7.75 where R draws
+    #   hinges at 3 and 8. All boxes share `color`; the title and axis labels keep their defaults.
+    #
+    #   References:
+    #   - J. W. Tukey (1977). Exploratory Data Analysis. Addison-Wesley. (Box plot and the 1.5 IQR fences.)
+    #   - R. McGill, J. W. Tukey, W. A. Larsen (1978). "Variations of Box Plots". The American
+    #     Statistician 32(1), 12-16. doi:10.1080/00031305.1978.10479236
+    #   - R. J. Hyndman, Y. Fan (1996). "Sample Quantiles in Statistical Packages". The American
+    #     Statistician 50(4), 361-365. doi:10.1080/00031305.1996.10473566 (quantile type 7.)
+    #   - R `boxplot()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/boxplot.html
+    #   - R `boxplot.stats()`: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/boxplot.stats.html
+    #
+    #   boxplot() with one color per box, like R's `boxplot(..., col = colors)`.
+    #
+    #   usage:
+    #     datamunge::RPlot boxplot groups:list of list of double ?names:list of string? ?color:RGB? -> RPlot
+    #     datamunge::RPlot boxplot groups:list of list of double names:list of string colors:list of RGB -> RPlot
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If `groups` or any group is empty, or `names` is nonempty with a different length.
+    #     {DATAMUNGE invalid_argument} As boxplot(), or if `colors` is empty.
+    #   see: box(), x_tick_labels(), boxplot(std::vector<std::vector<double>>, std::vector<std::string>, RGB)
+    #   example:
+    #     auto plt = dm::Plot::boxplot({{1, 2, 3, 4, 5, 6, 7, 8, 9, 40}, {2, 4, 6}}, {"a", "b"});
+    #     const auto& y = plt.series()[0].y;  // whisker_lo, q1, median, q3, whisker_hi, outliers...
+    #     std::print("{} {} {} {} {} | {}\n", y[0], y[1], y[2], y[3], y[4], y[5]);
+    #     // 1 3.25 5.5 7.75 9 | 40
+    #     plt.save("boxes.svg");
+    #   example:
+    #     auto plt = dm::graphics::RPlot::boxplot({{1, 2, 3}, {2, 4, 6}}, {"a", "b"},
+    #                                         std::vector<dm::RGB>{{78, 121, 167}, {242, 142, 43}});
+    #
+    oo::objdefine RPlot method boxplot args {}
+    # pie -- Builds a pie chart with one wedge per value, like R's `pie(x, labels = names, col = colors, clockwise = TRUE)`.
+    #
+    #   Wedge i spans the fraction values[i] / sum(values) of the circle. Wedges start at 12
+    #   o'clock and run clockwise (R's default starts at 3 o'clock and runs counter-clockwise).
+    #   Each wedge is a filled unit-radius polygon with 24 arc segments. Names, when given, are
+    #   drawn at radius 1.15 beside the middle of each wedge's arc and also label the wedges, so the
+    #   automatic legend lists them. Colors are recycled; empty uses an 8-color built-in palette
+    #   starting blue, red, green. The axes and grid are hidden and both ranges are fixed at
+    #   [-1.4, 1.4]. The pie is drawn in data units, so it is round only when the plotting area is
+    #   square, e.g. `.size(598, 640)` with the default margins; the default 960x640 canvas draws an
+    #   ellipse.
+    #
+    #   References:
+    #   - R `pie()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/pie.html
+    #
+    #   usage: datamunge::RPlot pie values ?names? ?colors?
+    #   args:
+    #     values - list of double: Wedge sizes; nonnegative, with a positive sum.
+    #     names - list of string, optional (C++ default value): Wedge labels; empty (the default) draws none.
+    #     colors - list of RGB, optional (C++ default value): Wedge colors, recycled; empty (the default) uses the built-in palette.
+    #   result: RPlot - A new plot holding one Polygon series per wedge plus one Text series per name.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If `values` is empty, has a negative entry, or sums to 0, or `names` is nonempty with a different length.
+    #   see: polygon(), text()
+    #   example:
+    #     auto plt = dm::Plot::pie({3.0, 2.0, 1.0}, {"rent", "food", "fun"}).size(598, 640);
+    #     std::print("{}\n", plt.series().size());  // 6
+    #     plt.save("budget.svg");
+    #
+    oo::objdefine RPlot method pie {values {names {}} {colors {}}} {}
+    # curve -- Plots a function over [`from`, `to`] as a line, like R's `curve(expr, from, to, n)`.
+    #
+    #   Evaluates `f.call(x)` at `n` evenly spaced points including both ends, in increasing
+    #   order, and joins them with a 2-pixel line. `f` is used only during this call and is not
+    #   retained. Non-finite results are stored as-is. Exceptions thrown by `f.call()` propagate.
+    #
+    #   References:
+    #   - R `curve()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/curve.html
+    #
+    #   usage: datamunge::RPlot curve f from to ?n? ?label? ?color?
+    #   args:
+    #     f - Callback: The function to draw: a dm::Callback subclass overriding `call(double)`.
+    #     from - double: Left end of the range.
+    #     to - double: Right end; must be greater than `from`.
+    #     n - unsigned int, default 101: Number of sample points, at least 2 (default 101, as in R).
+    #     label - string, default {}: Legend text; empty (the default) shows no legend.
+    #     color - RGB, optional (C++ default value): Line color (default red `{220, 38, 38}`).
+    #   result: RPlot - A new plot holding one Line series.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If `n` is below 2 or `to` is not greater than `from`.
+    #   see: lines()
+    #   example:
+    #     struct Square : dm::Callback \{
+    #       double call(double x) override { return x * x; }
+    #     \};
+    #     Square square;
+    #     auto plt = dm::Plot::curve(square, -1.0, 1.0, 5);
+    #     std::print("{}\n", plt.series()[0].y);  // [1, 0.25, 0, 0.25, 1]
+    #
+    oo::objdefine RPlot method curve {f from to {n 101} {label {}} {color {}}} {}
+    # qqnorm -- Builds a normal Q-Q plot: the sorted `data` against standard-normal quantiles, like R's `qqnorm(y)`.
+    #
+    #   The i-th smallest value (i = 1..n) is plotted against the normal quantile of the plotting
+    #   position (i - 0.5) / n. R's `ppoints()` uses that rule only for n > 10 and
+    #   (i - 3/8) / (n + 1/4) for n <= 10, so the x coordinates differ from R for small samples.
+    #   Points that fall on a straight line indicate normally distributed data; add the reference
+    #   line with qqline(). The title is "Normal Q-Q", the axis labels "Theoretical Quantiles"
+    #   and "Sample Quantiles".
+    #
+    #   References:
+    #   - M. B. Wilk, R. Gnanadesikan (1968). "Probability plotting methods for the analysis of
+    #     data". Biometrika 55(1), 1-17. doi:10.1093/biomet/55.1.1
+    #   - R `qqnorm()`: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html
+    #   - R `ppoints()`: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ppoints.html
+    #
+    #   usage: datamunge::RPlot qqnorm data ?label? ?color?
+    #   args:
+    #     data - list of double: The sample; at least two values. Consumed (sorted in place).
+    #     label - string, default sample: Legend text (default "sample", so the automatic legend shows one row; pass "" to hide it).
+    #     color - RGB, optional (C++ default value): Point color (default blue `{37, 99, 235}`).
+    #   result: RPlot - A new plot holding one Scatter series.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If `data` has fewer than two values.
+    #   see: qqline()
+    #   example:
+    #     const std::vector<double> sample{3.0, 1.0, 2.0, 5.0, 4.0};
+    #     auto plt = dm::Plot::qqnorm(sample).qqline(sample);
+    #     std::print("{:.4f}\n", plt.series()[0].x[0]);  // -1.2816
+    #
+    oo::objdefine RPlot method qqnorm {data {label sample} {color {}}} {}
+
+    # RLayout -- Tiles independently built plots into one multi-panel figure, like R's `par(mfrow = c(rows, cols))` followed by one plot per panel.
+    #
+    #   Create it with create(rows, cols), then add() up to rows * cols panels; they fill the grid
+    #   row by row. Each panel is copied (and its SVG rendered) at add() time, so later changes to
+    #   the original plot do not show and panels need not outlive the layout. Each cell is
+    #   `width / cols` by `(height - band) / rows` pixels, where band is title_band_px when a
+    #   figure title is set and 0 otherwise; every panel is scaled from its own canvas size into its
+    #   cell. The figure background is white. Unused cells stay empty.
+    #
+    #       const auto x = dm::seql(0.0, 6.0, 30);
+    #       auto fig = dm::graphics::RLayout::create(1, 2)
+    #                      .size(1200, 500)
+    #                      .title("Two views")
+    #                      .add(dm::Plot(x, dm::sin(x)).set_title("sin"))
+    #                      .add(dm::Plot(x, dm::cos(x)).set_title("cos"));
+    #       std::print("{} panels in {}x{}\n", fig.panel_count(), fig.rows(), fig.cols());
+    #       // 2 panels in 1x2
+    #       fig.save("two_views.svg");
+    #
+    #   - R `par()` (`mfrow`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
+    #
+    #   Create with `set obj [datamunge::RLayout new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #
+    oo::class create RLayout {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::graphics::RLayout::RLayout).
+        #
+        #   usage: datamunge::RLayout new
+        #
+        constructor {} {}
+        # add -- Copies `panel` into the next free cell, filling rows left to right, top to bottom.
+        #
+        #   The panel's SVG is rendered immediately and stored with the copy, so rendering errors
+        #   surface here and later edits to the original plot have no effect on the layout.
+        #
+        #   usage: $obj add panel
+        #   args:
+        #     panel - Plot: The plot to add; any RPlot (or other Plot) converts.
+        #   result: RLayout - This layout, for chaining.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If all rows * cols cells are already filled.
+        #     {DATAMUNGE runtime_error} If `panel` has no data series or its canvas is smaller than its margins.
+        #   see: panel(), panel_count()
+        #   example:
+        #     auto fig = dm::graphics::RLayout::create(1, 1).add(dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)));
+        #     try \{
+        #       fig.add(dm::Plot(dm::c(1.0), dm::c(1.0)));
+        #     \} catch (const std::invalid_argument& e) \{
+        #       std::print("{}\n", e.what());  // RLayout::add: layout is already full
+        #     \}
+        #
+        method add {panel} {}
+        # size -- Sets the size of the whole figure in pixels (default 960 by 640).
+        #
+        #   Panels keep their own canvas sizes and are scaled into their cells, so text in a panel
+        #   shrinks or grows with it; give panels a size close to their cell for readable labels.
+        #
+        #   See RLayout.
+        #
+        #   usage: $obj size width height
+        #   args:
+        #     width - unsigned int: Figure width in pixels.
+        #     height - unsigned int: Figure height in pixels, including the title band.
+        #   result: RLayout - This layout, for chaining.
+        #   see: title()
+        #
+        method size {width height} {}
+        # dpi -- Sets the resolution PNG and PDF output is rasterized at, like R's `png(res = )` and ggsave()'s `dpi =` (default 96).
+        #
+        #   The layout, text and line widths keep their size relative to the layout; only the pixel
+        #   count changes: a layout of width(units::inch{8}) saves as a 768-pixel-wide PNG at 96 dpi
+        #   and a 2400-pixel-wide one at 300 dpi. A PNG records the resolution (its pHYs chunk) so
+        #   other programs show it at its physical size; a PDF keeps its page size and gains detail.
+        #   SVG output is vector and is unaffected.
+        #
+        #   References:
+        #   - R png() `res` argument: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/png.html
+        #   - ggplot2 ggsave() `dpi` argument: https://ggplot2.tidyverse.org/reference/ggsave.html
+        #
+        #   The resolution PNG and PDF output is rasterized at (default 96).
+        #
+        #   usage:
+        #     $obj dpi value:double -> RLayout
+        #     $obj dpi -> double
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If `value` is not finite and positive.
+        #   see: width(units::Length), height(units::Length), save()
+        #   example:
+        #     auto grid = dm::graphics::RLayout::create(1, 2).width(dm::units::inch{6}).dpi(300);
+        #     std::print("{} {}\n", grid.width(), grid.dpi());   // 576 300
+        #
+        method dpi args {}
+        # title -- Sets an optional figure-level heading drawn in a band above the panels, like R's `mtext(main, outer = TRUE)`; an empty string (the default) reserves no band.
+        #
+        #   See RLayout.
+        #
+        #   References:
+        #   - R `mtext()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/mtext.html
+        #
+        #   usage: $obj title value
+        #   args:
+        #     value - string: Heading text; the band is title_band_px pixels tall.
+        #   result: RLayout - This layout, for chaining.
+        #   see: title_text()
+        #
+        method title {value} {}
+        # rows -- Returns the number of panel rows given to create().
+        #
+        #   usage: $obj rows
+        #   result: unsigned int - Row count (at least 1).
+        #
+        method rows {} {}
+        # cols -- Returns the number of panel columns given to create().
+        #
+        #   usage: $obj cols
+        #   result: unsigned int - Column count (at least 1).
+        #
+        method cols {} {}
+        # width -- Returns the figure width in pixels.
+        #
+        #   usage: $obj width
+        #   result: unsigned int - Width set by size() (default 960).
+        #
+        method width {} {}
+        # height -- Returns the figure height in pixels.
+        #
+        #   usage: $obj height
+        #   result: unsigned int - Height set by size() (default 640).
+        #
+        method height {} {}
+        # panel_count -- Returns how many panels have been added.
+        #
+        #   usage: $obj panel_count
+        #   result: unsigned int - Panel count, at most rows() * cols().
+        #
+        method panel_count {} {}
+        # title_text -- Borrows the figure-level heading for the lifetime of this layout.
+        #
+        #   usage: $obj title_text
+        #   result: string - The title; empty (the default) when none is drawn.
+        #
+        method title_text {} {}
+        # panel -- Borrows the copy of the `index-th` added panel.
+        #
+        #   usage: $obj panel index
+        #   args:
+        #     index - unsigned int: Zero-based panel index, in the order panels were added.
+        #   result: Plot - The stored copy, valid until the next add() or the layout's destruction.
+        #   errors:
+        #     {DATAMUNGE out_of_range} If `index` is not below panel_count().
+        #   example:
+        #     auto fig = dm::graphics::RLayout::create(1, 2).add(dm::Plot(dm::c(1.0), dm::c(1.0)).set_title("A"));
+        #     std::print("{}\n", fig.panel(0).title_text());  // A
+        #
+        method panel {index} {}
+        # to_svg -- Renders the multi-panel figure as a standalone SVG document and returns it as a string.
+        #
+        #   Each panel becomes a nested `<svg>` scaled into its cell. A layout with no panels renders
+        #   as an empty white figure. The layout is not modified.
+        #
+        #   usage: $obj to_svg
+        #   result: string - The complete SVG text.
+        #   see: save()
+        #   example:
+        #     auto fig = dm::graphics::RLayout::create(2, 1).add(dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)));
+        #     std::print("{}\n", fig.to_svg().starts_with("<?xml"));  // true
+        #
+        method to_svg {} {}
+        # save -- Saves the figure, choosing the format from the extension: `.svg` (or none) writes SVG, `.png` / `.pdf` write the same tiled raster the X11 viewer shows.
+        #
+        #   The extension is case-sensitive and an existing file is overwritten. Raster panels are
+        #   re-rendered from the stored copies and scaled into their cells.
+        #
+        #   See RLayout.
+        #
+        #   usage: $obj save path
+        #   args:
+        #     path - string: Destination file.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For any other extension.
+        #     {DATAMUNGE runtime_error} If the file cannot be written.
+        #   see: save_svg(), to_svg(), show()
+        #
+        method save {path} {}
+        # save_svg -- Writes to_svg() to `path` regardless of its extension.
+        #
+        #   usage: $obj save_svg path
+        #   args:
+        #     path - string: Destination file; an existing file is overwritten.
+        #   errors:
+        #     {DATAMUNGE runtime_error} If the file cannot be opened for writing.
+        #   see: save()
+        #
+        method save_svg {path} {}
+        # to_png -- Renders the tiled figure as PNG image bytes (the raster save() writes for `.png`).
+        #
+        #   usage: $obj to_png
+        #   result: list of unsigned int - The complete PNG file contents.
+        #   errors:
+        #     {DATAMUNGE runtime_error} If a panel cannot be rendered.
+        #   see: save_png(), to_svg()
+        #
+        method to_png {} {}
+        # to_pdf -- Renders the tiled figure as a one-page PDF holding the raster image.
+        #
+        #   usage: $obj to_pdf
+        #   result: list of unsigned int - The complete PDF file contents.
+        #   errors:
+        #     {DATAMUNGE runtime_error} If a panel cannot be rendered.
+        #   see: save_pdf(), to_png()
+        #
+        method to_pdf {} {}
+        # save_png -- Writes to_png() to `path` regardless of its extension.
+        #
+        #   usage: $obj save_png path
+        #   args:
+        #     path - string: Destination file; an existing file is overwritten.
+        #   errors:
+        #     {DATAMUNGE runtime_error} If the file cannot be written or a panel cannot be rendered.
+        #
+        method save_png {path} {}
+        # save_pdf -- Writes to_pdf() to `path` regardless of its extension.
+        #
+        #   usage: $obj save_pdf path
+        #   args:
+        #     path - string: Destination file; an existing file is overwritten.
+        #   errors:
+        #     {DATAMUNGE runtime_error} If the file cannot be written or a panel cannot be rendered.
+        #
+        method save_pdf {path} {}
+        # fit_panels -- Resizes every stored panel's canvas to its cell, so text keeps its pixel size instead of being scaled with the panel.
+        #
+        #   Call it after size() and title() (the title band changes the cell height). Panels added
+        #   later keep their own size until fit_panels() is called again. A cell whose shorter side is
+        #   under min_panel_px gets a canvas scaled up to that side (same aspect ratio), so its text is
+        #   drawn proportionally smaller instead of the margins overflowing the panel.
+        #
+        #   usage: $obj fit_panels
+        #   result: RLayout - This layout, for chaining.
+        #   see: size()
+        #   example:
+        #     auto fig = dm::graphics::RLayout::create(1, 2)
+        #                    .add(dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)))
+        #                    .add(dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)))
+        #                    .size(1000, 400)
+        #                    .fit_panels();
+        #     std::print("{}x{}\n", fig.panel(0).width(), fig.panel(0).height());  // 500x400
+        #
+        method fit_panels {} {}
+        # show -- Opens the tiled figure in the interactive X11 viewer; the toolbar zoom/pan buttons act on every panel's data bounds at once, keyboard zoom/pan scales the whole image.
+        #
+        #   Blocks until the window is closed (q or Escape). Use save() in headless code.
+        #
+        #   usage: $obj show ?title_hint?
+        #   args:
+        #     title_hint - string, default {}: Window title; empty (the default) uses title_text().
+        #   errors:
+        #     {DATAMUNGE runtime_error} If X11 support was not enabled at build time or no display is available.
+        #     {DATAMUNGE invalid_argument} If no panel was added.
+        #   see: save(), Plot::show()
+        #   example:
+        #     const auto x = dm::seql(0.0, 6.0, 30);
+        #     dm::graphics::RLayout::create(1, 2)
+        #         .add(dm::Plot(x, dm::sin(x)))
+        #         .add(dm::Plot(x, dm::cos(x)))
+        #         .show("Trig");
+        #
+        method show {{title_hint {}}} {}
+        # view -- Same as show(); kept as an alias for older code.
+        #
+        #   usage: $obj view ?title_hint?
+        #   args:
+        #     title_hint - string, default {}: Window title; empty (the default) uses title_text().
+        #   errors:
+        #     {DATAMUNGE runtime_error} As for show().
+        #     {DATAMUNGE invalid_argument} If no panel was added.
+        #   see: show()
+        #
+        method view {{title_hint {}}} {}
+    }
+    # create_ -- Creates an empty layout with `rows` by `cols` cells, like R's `par(mfrow = c(rows, cols))`.
+    #
+    #   The figure starts at 960 by 640 pixels with no title.
+    #
+    #   See RLayout.
+    #
+    #   References:
+    #   - R `par()` (`mfrow`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
+    #
+    #   usage: datamunge::RLayout create_ rows cols
+    #   args:
+    #     rows - unsigned int: Number of panel rows; must be positive.
+    #     cols - unsigned int: Number of panel columns; must be positive.
+    #   result: RLayout - The empty layout.
+    #   errors:
+    #     {DATAMUNGE invalid_argument} If `rows` or `cols` is 0.
+    #   see: add()
+    #
+    oo::objdefine RLayout method create_ {rows cols} {}
+    # title_band_px -- Height in pixels of the heading band reserved above the panels when a title is set.
+    #
+    #   value: unsigned int (read-only variable datamunge::RLayout::title_band_px)
+    #
+    variable RLayout::title_band_px
+    # min_panel_px -- Smallest canvas side fit_panels() gives a panel; smaller cells get a larger canvas with the cell's aspect ratio, scaled down when drawn, so the margins still fit.
+    #
+    #   value: unsigned int (read-only variable datamunge::RLayout::min_panel_px)
+    #
+    variable RLayout::min_panel_px
+
     # GibbsOptions -- Settings for GibbsSampler.
     #
     #   Create with `set obj [datamunge::GibbsOptions new ...]`; `$obj destroy` (or `rename $obj {}`)
@@ -4619,6 +8662,42 @@ namespace eval ::datamunge {
         method options {} {}
     }
 
+    # HMCProposal -- A fixed HMC proposal and its log acceptance diagnostic.
+    #
+    #   Create with `set obj [datamunge::HMCProposal new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -position - list of double: End of the leapfrog trajectory.
+    #     -momentum - list of double: Momentum at the end of the trajectory, before any flip.
+    #     -energy_change - double: Final minus initial Hamiltonian energy.
+    #
+    oo::class create HMCProposal {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::bayes::HMCProposal::HMCProposal).
+        #
+        #   usage: datamunge::HMCProposal new
+        #
+        constructor {} {}
+        # position -- End of the leapfrog trajectory.
+        #
+        #   usage: $obj position ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method position {{value {}}} {}
+        # momentum -- Momentum at the end of the trajectory, before any flip.
+        #
+        #   usage: $obj momentum ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method momentum {{value {}}} {}
+        # energy_change -- Final minus initial Hamiltonian energy.
+        #
+        #   usage: $obj energy_change ?value?
+        #   result: double (nothing when setting)
+        #
+        method energy_change {{value {}}} {}
+    }
+
     # ImportanceSamplingOptions -- Settings for ImportanceSampling.
     #
     #   Create with `set obj [datamunge::ImportanceSamplingOptions new ...]`; `$obj destroy` (or `rename $obj {}`)
@@ -4786,172 +8865,6 @@ namespace eval ::datamunge {
         #
         #   usage: $obj options
         #   result: MAPOptions - The stored options.
-        #
-        method options {} {}
-    }
-
-    # NUTSOptions -- Settings for NUTS.
-    #
-    #   Create with `set obj [datamunge::NUTSOptions new ...]`; `$obj destroy` (or `rename $obj {}`)
-    #   destroys the C++ object.
-    #   fields (`$obj cget -name`, `$obj configure -name value`):
-    #     -num_samples - unsigned int: Number of post-warmup draws.
-    #     -num_warmup - unsigned int: Number of warmup iterations (step-size adaptation).
-    #     -max_tree_depth - unsigned int: Caps the recursive trajectory-doubling at 2^max_tree_depth leapfrog steps per iteration.
-    #     -initial_step_size - double: Leapfrog step size at the start of warmup.
-    #     -target_accept_rate - double: Mean acceptance statistic the dual-averaging adaptation aims for.
-    #     -max_delta_error - double: A trajectory is flagged as diverging once the Hamiltonian drifts by more than this from its initial value (Stan's default of 1000).
-    #     -seed - unsigned int: Random seed (chain k of sample_chains() uses seed + k).
-    #
-    oo::class create NUTSOptions {
-        superclass ::datamunge::NativeObject
-        # constructor -- Creates the C++ object (datamunge::bayes::NUTSOptions::NUTSOptions).
-        #
-        #   usage: datamunge::NUTSOptions new
-        #
-        constructor {} {}
-        # num_samples -- Number of post-warmup draws.
-        #
-        #   usage: $obj num_samples ?value?
-        #   result: unsigned int (nothing when setting)
-        #
-        method num_samples {{value {}}} {}
-        # num_warmup -- Number of warmup iterations (step-size adaptation).
-        #
-        #   usage: $obj num_warmup ?value?
-        #   result: unsigned int (nothing when setting)
-        #
-        method num_warmup {{value {}}} {}
-        # max_tree_depth -- Caps the recursive trajectory-doubling at 2^max_tree_depth leapfrog steps per iteration.
-        #
-        #   usage: $obj max_tree_depth ?value?
-        #   result: unsigned int (nothing when setting)
-        #
-        method max_tree_depth {{value {}}} {}
-        # initial_step_size -- Leapfrog step size at the start of warmup.
-        #
-        #   usage: $obj initial_step_size ?value?
-        #   result: double (nothing when setting)
-        #
-        method initial_step_size {{value {}}} {}
-        # target_accept_rate -- Mean acceptance statistic the dual-averaging adaptation aims for.
-        #
-        #   usage: $obj target_accept_rate ?value?
-        #   result: double (nothing when setting)
-        #
-        method target_accept_rate {{value {}}} {}
-        # max_delta_error -- A trajectory is flagged as diverging once the Hamiltonian drifts by more than this from its initial value (Stan's default of 1000).
-        #
-        #   usage: $obj max_delta_error ?value?
-        #   result: double (nothing when setting)
-        #
-        method max_delta_error {{value {}}} {}
-        # seed -- Random seed (chain k of sample_chains() uses seed + k).
-        #
-        #   usage: $obj seed ?value?
-        #   result: unsigned int (nothing when setting)
-        #
-        method seed {{value {}}} {}
-    }
-
-    # NUTSResult -- Output of NUTS::sample().
-    #
-    #   Create with `set obj [datamunge::NUTSResult new ...]`; `$obj destroy` (or `rename $obj {}`)
-    #   destroys the C++ object.
-    #   fields (`$obj cget -name`, `$obj configure -name value`):
-    #     -samples - list of list of double: Post-warmup draws, one vector<double> per sample.
-    #     -accept_rate - double: Mean Metropolis acceptance statistic across all iterations (the same quantity the step-size adaptation targets).
-    #     -final_step_size - double: Step size used after warmup.
-    #     -num_divergences - unsigned int: Number of iterations, warmup included, whose trajectory diverged.
-    #     -divergent - list of int: Per post-warmup draw: 1 if that iteration's trajectory diverged, else 0.
-    #     -tree_depth - list of int: Per post-warmup draw: number of trajectory doublings performed (tree depth).
-    #     -n_leapfrog - list of int: Per post-warmup draw: number of leapfrog steps (gradient evaluations) used.
-    #     -energy - list of double: Per post-warmup draw: the Hamiltonian
-    #
-    oo::class create NUTSResult {
-        superclass ::datamunge::NativeObject
-        # constructor -- Creates the C++ object (datamunge::bayes::NUTSResult::NUTSResult).
-        #
-        #   usage: datamunge::NUTSResult new
-        #
-        constructor {} {}
-        # samples -- Post-warmup draws, one vector<double> per sample.
-        #
-        #   usage: $obj samples ?value?
-        #   result: list of list of double (nothing when setting)
-        #
-        method samples {{value {}}} {}
-        # accept_rate -- Mean Metropolis acceptance statistic across all iterations (the same quantity the step-size adaptation targets).
-        #
-        #   usage: $obj accept_rate ?value?
-        #   result: double (nothing when setting)
-        #
-        method accept_rate {{value {}}} {}
-        # final_step_size -- Step size used after warmup.
-        #
-        #   usage: $obj final_step_size ?value?
-        #   result: double (nothing when setting)
-        #
-        method final_step_size {{value {}}} {}
-        # num_divergences -- Number of iterations, warmup included, whose trajectory diverged.
-        #
-        #   usage: $obj num_divergences ?value?
-        #   result: unsigned int (nothing when setting)
-        #
-        method num_divergences {{value {}}} {}
-        # divergent -- Per post-warmup draw: 1 if that iteration's trajectory diverged, else 0.
-        #
-        #   usage: $obj divergent ?value?
-        #   result: list of int (nothing when setting)
-        #
-        method divergent {{value {}}} {}
-        # tree_depth -- Per post-warmup draw: number of trajectory doublings performed (tree depth).
-        #
-        #   usage: $obj tree_depth ?value?
-        #   result: list of int (nothing when setting)
-        #
-        method tree_depth {{value {}}} {}
-        # n_leapfrog -- Per post-warmup draw: number of leapfrog steps (gradient evaluations) used.
-        #
-        #   usage: $obj n_leapfrog ?value?
-        #   result: list of int (nothing when setting)
-        #
-        method n_leapfrog {{value {}}} {}
-        # energy -- Per post-warmup draw: the Hamiltonian
-        #
-        #   usage: $obj energy ?value?
-        #   result: list of double (nothing when setting)
-        #
-        method energy {{value {}}} {}
-    }
-
-    # NUTS -- The No-U-Turn Sampler (Hoffman & Gelman 2014, the efficient slice-sampling variant, Algorithm 3): Hamiltonian Monte Carlo with an automatically chosen trajectory length -- the leapfrog trajectory is grown by repeated doubling until it would start turning back on itself (a "U-turn"), removing the need to hand-tune a fixed number of leapfrog steps. Step size is still adapted via the same dual-averaging scheme as HMC. Uses an identity mass matrix.
-    #
-    #   Create with `set obj [datamunge::NUTS new ...]`; `$obj destroy` (or `rename $obj {}`)
-    #   destroys the C++ object.
-    #
-    oo::class create NUTS {
-        superclass ::datamunge::NativeObject
-        # constructor -- Stores the sampler settings.
-        #
-        #   usage: datamunge::NUTS new ?options?
-        #   args:
-        #     options - NUTSOptions, optional (C++ default value): Sampler settings.
-        #
-        constructor {{options {}}} {}
-        # sample -- Runs one chain: warmup with step-size adaptation, then num_samples draws.
-        #
-        #   usage: $obj sample log_posterior initial_params
-        #   args:
-        #     log_posterior - DifferentiableFunction: Log density (up to a constant) and its gradient.
-        #     initial_params - list of double: Starting point on the unconstrained scale.
-        #   result: NUTSResult - Draws plus acceptance, step size and per-draw diagnostics.
-        #
-        method sample {log_posterior initial_params} {}
-        # options -- The options this NUTS was configured with.
-        #
-        #   usage: $obj options
-        #   result: NUTSOptions - The stored options.
         #
         method options {} {}
     }
@@ -6919,13 +10832,15 @@ namespace eval ::datamunge {
         method filter {measurements} {}
     }
 
-    # KalmanState -- One state estimate + its covariance -- the common return shape for every "give me the state at every timestep" result in this module (filtered sequences, smoothed sequences, ensemble-filter output, ...).
+    # KalmanState -- Owned state mean and covariance, shared by the native filter-family outputs. Units follow the model; covariance is state-unit products. No input references. Public edits are unchecked and do not mutate the producing filter.
+    #
+    #       const dm::filter::KalmanState s{{1},{{2}}};std::print("{} {}\n",s.x[0],s.P[0][0]); // 1 2
     #
     #   Create with `set obj [datamunge::KalmanState new ...]`; `$obj destroy` (or `rename $obj {}`)
     #   destroys the C++ object.
     #   fields (`$obj cget -name`, `$obj configure -name value`):
-    #     -x - list of double
-    #     -P - list of list of double
+    #     -x - list of double: Owned state mean, length n.
+    #     -P - list of list of double: Owned n-by-n covariance, no exact PSD certificate under rounding.
     #
     oo::class create KalmanState {
         superclass ::datamunge::NativeObject
@@ -6934,13 +10849,13 @@ namespace eval ::datamunge {
         #   usage: datamunge::KalmanState new
         #
         constructor {} {}
-        # x -- The field x.
+        # x -- Owned state mean, length n.
         #
         #   usage: $obj x ?value?
         #   result: list of double (nothing when setting)
         #
         method x {{value {}}} {}
-        # P -- The field P.
+        # P -- Owned n-by-n covariance, no exact PSD certificate under rounding.
         #
         #   usage: $obj P ?value?
         #   result: list of list of double (nothing when setting)
@@ -6948,13 +10863,16 @@ namespace eval ::datamunge {
         method P {{value {}}} {}
     }
 
-    # SmoothResult -- The result of KalmanFilter::smooth(): the forward-pass (filtered, causal) estimates alongside the RTS backward-pass (smoothed, uses the whole sequence) estimates. smoothed.back() always exactly equals filtered.back() (the smoother has no future data at the final step); every earlier smoothed covariance is <= the corresponding filtered covariance (in the positive-semidefinite order) since it incorporates more information.
+    # SmoothResult -- Owned actual forward-filter and RTS backward-smoothed trajectories. Equal lengths follow the input sequence. Final smoothed state/covariance equal final filtered values because no future data remain. In an exact valid linear Gaussian model, smoothing reduces conditional covariance; it need not reduce realized error at every time or on every observed sequence. Rounding can impair symmetry/PSD. No retained input views or prefix replay.
+    #
+    #       dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{1}},{0},{{1}});
+    #       std::print("{}\n",k.smooth({{1},{2}}).smoothed.size()); // 2
     #
     #   Create with `set obj [datamunge::SmoothResult new ...]`; `$obj destroy` (or `rename $obj {}`)
     #   destroys the C++ object.
     #   fields (`$obj cget -name`, `$obj configure -name value`):
-    #     -filtered - list of KalmanState
-    #     -smoothed - list of KalmanState
+    #     -filtered - list of KalmanState: Actual causal posterior states from the forward pass.
+    #     -smoothed - list of KalmanState: Actual RTS states using the complete sequence.
     #
     oo::class create SmoothResult {
         superclass ::datamunge::NativeObject
@@ -6963,13 +10881,13 @@ namespace eval ::datamunge {
         #   usage: datamunge::SmoothResult new
         #
         constructor {} {}
-        # filtered -- The field filtered.
+        # filtered -- Actual causal posterior states from the forward pass.
         #
         #   usage: $obj filtered ?value?
         #   result: list of KalmanState (nothing when setting)
         #
         method filtered {{value {}}} {}
-        # smoothed -- The field smoothed.
+        # smoothed -- Actual RTS states using the complete sequence.
         #
         #   usage: $obj smoothed ?value?
         #   result: list of KalmanState (nothing when setting)
@@ -6977,63 +10895,114 @@ namespace eval ::datamunge {
         method smoothed {{value {}}} {}
     }
 
-    # KalmanFilter -- The standard discrete-time linear Kalman filter: x_k = F x_{k-1} + w_k, z_k = H x_k + v_k, w_k ~ N(0, Q), v_k ~ N(0, R) -- the minimum-mean-squared-error linear estimator for exactly this model. Stateful: holds the current (x, P) estimate, mutated in place by predict()/update(); F, H, Q, R are fixed for the filter's lifetime (construct a new filter if they change over time).
+    # KalmanFilter -- Owned fixed-model linear covariance Kalman filter with optional full RTS smoothing. Models x_k=F*x_(k-1)+w and z_k=H*x_k+v with caller-supplied Q/R covariance. Inputs are copied; predict/update mutate this instance, independent copies evolve separately. Concurrent mutation requires synchronization. Shape checks do not establish finite values, covariance PSD, noise independence or valid probability assumptions: those remain caller preconditions. Uses explicit LU inverses and simplified covariance updates, not a Joseph/square-root method. Under a valid linear Gaussian model the mean is conditional MMSE; floating output is approximate. No universal realized-error or numerical PSD guarantee.
+    #
+    #       dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{3}},{0},{{4}});
+    #       k.predict();k.update({2});std::print("{}\n",k.state()[0]); // 1.25
+    #
+    #   - Kalman(1960), A New Approach to Linear Filtering and Prediction Problems,
+    #     https://doi.org/10.1115/1.3662552.
+    #   - Rauch,Tung,Striebel(1965), Maximum likelihood estimates of linear dynamic
+    #     systems, https://doi.org/10.2514/3.3166.
     #
     #   Create with `set obj [datamunge::KalmanFilter new ...]`; `$obj destroy` (or `rename $obj {}`)
     #   destroys the C++ object.
     #
     oo::class create KalmanFilter {
         superclass ::datamunge::NativeObject
-        # constructor -- Creates the C++ object (datamunge::filter::KalmanFilter::KalmanFilter).
+        # constructor -- Copy a fixed linear model and initial state, validating matrix dimensions. No finite/covariance-definiteness checks are added; the caller supplies statistically valid finite matrices and invertible required innovation/prediction covariances. O(n*n+m*n+m*m) copied model/state storage for n state and m observation dimensions.
         #
         #   usage: datamunge::KalmanFilter new F H Q R x0 P0
         #   args:
-        #     F - list of list of double
-        #     H - list of list of double
-        #     Q - list of list of double
-        #     R - list of list of double
-        #     x0 - list of double
-        #     P0 - list of list of double
+        #     F - list of list of double: Owned n-by-n transition matrix.
+        #     H - list of list of double: Owned m-by-n observation matrix.
+        #     Q - list of list of double: Owned n-by-n process covariance.
+        #     R - list of list of double: Owned m-by-m observation covariance.
+        #     x0 - list of double: Owned initial length-n state mean.
+        #     P0 - list of list of double: Owned initial n-by-n state covariance.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On ragged/incompatible matrix shapes.
+        #     {DATAMUNGE bad_alloc} On model/state allocation failure.
+        #   example:
+        #     const dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{1}},{0},{{2}});
+        #     std::print("{}\n",k.covariance()[0][0]); // 2
         #
         constructor {F H Q R x0 P0} {}
-        # predict -- The time-update (prediction) step: x = F x, P = F P F^T + Q.
+        # predict -- Predict x=F*x and P=F*P*F^T+Q once, mutating the current state. Matrix arithmetic is ordinary floating point; nonfinite results propagate. O(n^3) dense work/O(n^2) temporaries; no rollback guarantee on exceptions.
         #
         #   usage: $obj predict
+        #   errors:
+        #     {DATAMUNGE bad_alloc} On temporary allocation failure.
+        #   see: update()
+        #   example:
+        #     dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{1}},{2},{{4}});k.predict();
+        #     std::print("{}\n",k.covariance()[0][0]); // 5
         #
         method predict {} {}
-        # update -- The measurement-update (correction) step given observation `z`: the standard innovation-covariance / Kalman-gain form (S = H P H^T + R, K = P H^T S^-1, x += K(z - Hx), P = (I - KH) P) -- not the numerically-hardened Joseph form, matching this codebase's general preference for the textbook formula over a more robust but more complex alternative.
+        # update -- Correct from z using innovation covariance, LU gain and simplified posterior covariance. Computes y=z-H*x,S=H*P*H^T+R,K=P*H^T*S^-1, then x+=K*y and P=(I-K*H)*P. Requires finite statistically valid inputs/invertible S; shape validation alone does not ensure those properties. Rounding may lose symmetry/PSD; not Joseph form. Mutates state without rollback guarantee.
         #
         #   usage: $obj update z
         #   args:
-        #     z - list of double
+        #     z - list of double: Borrowed length-m observation, unchanged by this call.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On observation dimension mismatch.
+        #     {DATAMUNGE runtime_error} On LU failure under its implementation contract.
+        #     {DATAMUNGE bad_alloc} On temporary allocation failure.
+        #   see: predict()
+        #   example:
+        #     dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{3}},{0},{{5}});k.update({2});
+        #     std::print("{}\n",k.state()[0]); // 1.25
         #
         method update {z} {}
-        # state -- Calls C++ datamunge::filter::KalmanFilter::state.
+        # state -- Copy the current state mean without another filter update.
         #
         #   usage: $obj state
-        #   result: list of double
+        #   result: list of double - Owned length-n current mean.
+        #   errors:
+        #     {DATAMUNGE bad_alloc} On copy allocation failure.
         #
         method state {} {}
-        # covariance -- Calls C++ datamunge::filter::KalmanFilter::covariance.
+        # covariance -- Copy the current covariance without recomputing a filter update.
         #
         #   usage: $obj covariance
-        #   result: list of list of double
+        #   result: list of list of double - Owned n-by-n current covariance.
+        #   errors:
+        #     {DATAMUNGE bad_alloc} On copy allocation failure.
         #
         method covariance {} {}
-        # filter -- Runs predict() then update(z) for every z in `measurements`, in order, mutating this filter's running state -- the ordinary causal (online) filtered estimate at every timestep.
+        # filter -- Predict then correct every observation in order, owning actual posterior states. Empty input returns empty and leaves state unchanged. Ends at the final posterior, so repeated calls continue this instance rather than restarting. O(T) dense filter steps plus O(T*n^2) owned output; input remains unchanged. A later invalid measurement can follow already committed predictions/updates; failure does not roll the whole sequence back.
         #
         #   usage: $obj filter measurements
         #   args:
-        #     measurements - list of list of double
-        #   result: list of KalmanState
+        #     measurements - list of list of double: Borrowed ordered length-m observations.
+        #   result: list of KalmanState - Owned actual causal mean/covariance at every completed step.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On a measurement dimension mismatch.
+        #     {DATAMUNGE runtime_error} On underlying LU failure.
+        #     {DATAMUNGE bad_alloc} On temporary/output allocation failure.
+        #   see: smooth()
+        #   example:
+        #     dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{1}},{0},{{1}});
+        #     std::print("{}\n",k.filter({{1},{2}}).size()); // 2
         #
         method filter {measurements} {}
-        # smooth -- filter() followed by an RTS (Rauch-Tung-Striebel) backward smoothing pass, which uses the ENTIRE sequence (not just data up to each point) to refine every estimate -- always at least as accurate as the filtered estimate, at the cost of needing the full sequence in advance (not usable online). Leaves this filter's running (x, P) at its post-filter state, same as filter() would.
+        # smooth -- Execute one actual forward pass and an RTS backward pass on the full sequence. Owns actual prediction/posterior arrays during execution, then returns causal and smoothed means/covariances. No repeated-prefix runs. Leaves this filter at its final forward posterior. Empty input returns empty unchanged. Exact-model conditional covariance reduces; realized error need not decrease on every sequence. Ordinary matrix arithmetic can lose symmetry/PSD. O(T) dense steps/backward solves, O(T*n^2) intermediate/output storage.
+        #
+        #   References:
+        #   - Rauch,Tung,Striebel(1965), https://doi.org/10.2514/3.3166.
         #
         #   usage: $obj smooth measurements
         #   args:
-        #     measurements - list of list of double
-        #   result: SmoothResult
+        #     measurements - list of list of double: Borrowed full ordered length-m sequence.
+        #   result: SmoothResult - Owned actual forward and full-sequence smoothed trajectories.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On measurement dimension mismatch.
+        #     {DATAMUNGE runtime_error} On underlying innovation/prediction LU failure.
+        #     {DATAMUNGE bad_alloc} On intermediate/output allocation failure.
+        #   see: filter(), SmoothResult
+        #   example:
+        #     dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{1}},{0},{{1}});
+        #     const auto r=k.smooth({{1},{2}});std::print("{}\n",r.filtered.back().x==r.smoothed.back().x); // true
         #
         method smooth {measurements} {}
     }
@@ -7258,6 +11227,49 @@ namespace eval ::datamunge {
         #     z - list of double
         #
         method update {z} {}
+        # particles -- The current particles (after the last resampling, or the initial draw).
+        #
+        #   usage: $obj particles
+        #   result: list of list of double - One state vector per particle.
+        #   see: weights(), weighted_particles()
+        #   example:
+        #     struct Id : dm::filter::VectorFunction { std::vector<double> evaluate(const std::vector<double>& x) override { return x; } } f, h;
+        #     dm::filter::ParticleFilter pf(f, h, {{1}}, {{1}}, {0}, {{1}}, 50);
+        #     pf.predict(); pf.update({0.5});
+        #     std::println("{} {}", pf.particles().size(), pf.effective_sample_size() <= 50); // 50 true
+        #
+        method particles {} {}
+        # weights -- The current normalized weights (uniform after resampling).
+        #
+        #   usage: $obj weights
+        #   result: list of double - One weight per particle.
+        #   see: particles()
+        #
+        method weights {} {}
+        # weighted_particles -- The particles of the last update() as they were weighted, before resampling. Empty before the first update().
+        #
+        #   usage: $obj weighted_particles
+        #   result: list of list of double - One state vector per particle.
+        #   see: weighted_weights(), effective_sample_size()
+        #
+        method weighted_particles {} {}
+        # weighted_weights -- The normalized weights of the last update() before resampling. Empty before the first update().
+        #
+        #   usage: $obj weighted_weights
+        #   result: list of double - One weight per particle, summing to 1.
+        #   see: weighted_particles(), effective_sample_size()
+        #
+        method weighted_weights {} {}
+        # effective_sample_size -- Effective sample size 1 / Σ wᵢ² of the last update's weights (the particle count before the first update).
+        #
+        #   References:
+        #   - A. Kong, J. S. Liu and W. H. Wong (1994). Sequential imputations and Bayesian missing data problems. JASA 89, 278–288.
+        #
+        #   usage: $obj effective_sample_size
+        #   result: double - A value between 1 and the particle count.
+        #   see: weighted_weights()
+        #
+        method effective_sample_size {} {}
         # state -- Calls C++ datamunge::filter::ParticleFilter::state.
         #
         #   usage: $obj state
@@ -7708,2316 +11720,6 @@ namespace eval ::datamunge {
         method upper {{value {}}} {}
     }
 
-    # Callback -- Base class for user-defined callbacks invoked by datamunge functions.
-    #
-    #   Derive from this class and override `call()` to supply custom behavior
-    #   wherever a `Callback*` is accepted.
-    #
-    #   Create with `set obj [datamunge::Callback new ...]`; `$obj destroy` (or `rename $obj {}`)
-    #   destroys the C++ object.
-    #   Subclass it in Tcl (oo::class create X {superclass ::datamunge::Callback; ...}) and override
-    #   call: C++ calls the Tcl methods, and `next` runs the C++ implementation.
-    #   A subclass constructor must call `next` (with the constructor's arguments).
-    #
-    oo::class create Callback {
-        superclass ::datamunge::NativeObject
-        # constructor -- Creates the C++ object (datamunge::Callback::Callback).
-        #
-        #   usage: datamunge::Callback new
-        #
-        constructor {} {}
-        # call -- Applies the callback to a single value.
-        #
-        #   usage: $obj call x
-        #   args:
-        #     x - double: Input value.
-        #   result: double - Transformed value; the default implementation returns `x` unchanged.
-        #
-        method call {x} {}
-    }
-
-    # RGB -- A plotting color: 8-bit red, green, and blue channels plus an alpha opacity, the C++ counterpart of R's `rgb(r, g, b, alpha, maxColorValue = 255)`.
-    #
-    #   Brace-initialize numeric channels: `dm::RGB{255, 0, 0}` is opaque red and
-    #   `dm::RGB{255, 0, 0, 0.5}` is half-transparent red. A default-constructed RGB is the
-    #   library's dark-slate ink `{31, 41, 55}`, fully opaque. Channels are not validated: keep
-    #   them in [0, 255] (both the raster and SVG renderers clamp out-of-range channels), and
-    #   keep alpha in [0, 1] (both renderers clamp it). Every plotting API takes RGBA (the same type as RGB) by value,
-    #   and `dm::c(...)` of several RGBs builds a palette usable with `select()` and set_col().
-    #   Color strings convert implicitly: names are case-insensitive black, white, red, green,
-    #   blue, yellow, cyan, magenta, gray/grey and transparent; hex accepts #RRGGBB and
-    #   #RRGGBBAA, with alpha last and scaled to [0, 1]. Malformed text throws before a
-    #   plot is changed. RGB and RGBA remain the same type, preserving existing palettes
-    #   and the binary layout of numeric colors. Parsing owns no reference to the string.
-    #
-    #       const auto gold = dm::RGB{255, 215, 0};
-    #       const auto glass = dm::RGBA{37, 99, 235, 0.3};  // translucent blue
-    #       const dm::RGB ink;                              // {31, 41, 55}, opaque
-    #       std::print("{} {} {}\n", gold.r, glass.alpha, ink.r);  // 255 0.3 31
-    #       const auto palette = dm::c(gold, glass);       // a dm::Vector<dm::RGB>
-    #
-    #   Create with `set obj [datamunge::RGB new ...]`; `$obj destroy` (or `rename $obj {}`)
-    #   destroys the C++ object.
-    #   fields (`$obj cget -name`, `$obj configure -name value`):
-    #     -r - int: Red channel, 0-255 (default 31).
-    #     -g - int: Green channel, 0-255 (default 41).
-    #     -b - int: Blue channel, 0-255 (default 55).
-    #     -alpha - double: Opacity in [0, 1]; 1 (the default) is opaque, 0 is invisible.
-    #
-    oo::class create RGB {
-        superclass ::datamunge::NativeObject
-        # constructor -- Construct the default opaque dark-slate ink color.
-        #
-        #   See the RGB class example.
-        #
-        #   Construct numeric RGB channels and an optional normalized alpha.
-        #   Channels and alpha are retained; renderers clamp them when drawing.
-        #
-        #   See the RGB class example; RGB{255, 0, 0} and RGBA{255, 0, 0, 0.5} mix freely.
-        #
-        #   Preserve direct initialization with a red channel and default remaining channels.
-        #   Explicit so a number cannot accidentally become a color argument.
-        #
-        #   See the numeric constructor; RGB{255} keeps the other default channels.
-        #
-        #   Preserve direct initialization with red/green and default blue/alpha.
-        #
-        #   See the numeric constructor; RGB{255, 0} keeps the other default channels.
-        #
-        #   Implicitly parse a color name, #RRGGBB or #RRGGBBAA string.
-        #   Names and hexadecimal digits are case-insensitive. Hex alpha is the final
-        #   byte divided by 255; omitted alpha is 1. Whitespace is not stripped. Named
-        #   green is (0, 128, 0); transparent is black with alpha zero. The input is copied
-        #   while parsing and is never borrowed by a plot or palette.
-        #
-        #   Accept a string literal with the same parsing rules as the string constructor.
-        #
-        #   See the string constructor, whose plot call accepts a literal directly.
-        #
-        #   usage:
-        #     datamunge::RGB new
-        #     datamunge::RGB new red:int green:int blue:int ?opacity:double?
-        #     datamunge::RGB new red:int
-        #     datamunge::RGB new red:int green:int
-        #     datamunge::RGB new color:string
-        #     datamunge::RGB new color:string
-        #   errors:
-        #     {DATAMUNGE invalid_argument} For empty text, unknown names or malformed hex.
-        #     {DATAMUNGE invalid_argument} For null, empty or malformed text.
-        #   example:
-        #     const dm::RGBA glass = std::string("#ff44ff55");
-        #     const auto plt = dm::plot(dm::c(0, 1), dm::c(1, 2), "data", "#ff44ff55");
-        #     std::print("{} {}\n", glass.r, dm::round(glass.alpha, 3)); // 255 0.333
-        #
-        constructor args {}
-        # r -- Red channel, 0-255 (default 31).
-        #
-        #   usage: $obj r ?value?
-        #   result: int (nothing when setting)
-        #
-        method r {{value {}}} {}
-        # g -- Green channel, 0-255 (default 41).
-        #
-        #   usage: $obj g ?value?
-        #   result: int (nothing when setting)
-        #
-        method g {{value {}}} {}
-        # b -- Blue channel, 0-255 (default 55).
-        #
-        #   usage: $obj b ?value?
-        #   result: int (nothing when setting)
-        #
-        method b {{value {}}} {}
-        # alpha -- Opacity in [0, 1]; 1 (the default) is opaque, 0 is invisible.
-        #
-        #   usage: $obj alpha ?value?
-        #   result: double (nothing when setting)
-        #
-        method alpha {{value {}}} {}
-    }
-
-    # DataSeries -- One drawn layer of a plot (points, a line, bars, a box, a polygon, a label, or segments), as stored by RPlot's layer verbs and read back through Plot::series().
-    #
-    #   A plain aggregate holding data coordinates and styling. Which fields matter depends on
-    #   kind; each Kind value documents how it reads x, y, and the other fields. Layers are drawn
-    #   in insertion order, after the reference lines, and every layer's coordinates widen the
-    #   automatic axis ranges (bars also pull the y range down or up to 0). A nonempty label puts
-    #   the layer in the automatic legend unless it is a Text layer. User code normally creates
-    #   layers through RPlot verbs (points(), lines(), bars(), ...) and only reads this struct.
-    #
-    #       auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0), "pts");
-    #       const dm::graphics::DataSeries& s = plt.series()[0];
-    #       std::print("{} {} {} {}\n", s.kind == dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
-    #                  s.label, s.marker_size);  // true 2 pts 4
-    #
-    #   Create with `set obj [datamunge::DataSeries new ...]`; `$obj destroy` (or `rename $obj {}`)
-    #   destroys the C++ object.
-    #   fields (`$obj cget -name`, `$obj configure -name value`):
-    #     -kind - DataSeries::Kind: How the layer is drawn (default Line).
-    #     -x - list of double: Horizontal data coordinates; meaning depends on kind.
-    #     -y - list of double: Vertical data coordinates; meaning depends on kind.
-    #     -label - string: Legend text (or the drawn text for Kind::Text); empty omits it.
-    #     -color - RGB: Layer color, including alpha (default RGBA{}, dark slate).
-    #     -stroke_width - double: Line, Segment, and outline-Polygon width in pixels (default 2).
-    #     -marker_size - double: Scatter marker radius, or Text font size, in pixels (default 4).
-    #     -bar_width - double: Bar or Box width in data units (default 0.8).
-    #     -filled - bool: Polygon only: true fills it, false draws its outline (default false).
-    #     -point_colors - list of RGB: Optional scatter palette, recycled in input order; empty uses color for every point.
-    #
-    oo::class create DataSeries {
-        superclass ::datamunge::NativeObject
-        # constructor -- Creates the C++ object (datamunge::graphics::DataSeries::DataSeries).
-        #
-        #   usage: datamunge::DataSeries new
-        #
-        constructor {} {}
-        # kind -- How the layer is drawn (default Line).
-        #
-        #   usage: $obj kind ?value?
-        #   result: DataSeries::Kind (nothing when setting)
-        #
-        method kind {{value {}}} {}
-        # x -- Horizontal data coordinates; meaning depends on kind.
-        #
-        #   usage: $obj x ?value?
-        #   result: list of double (nothing when setting)
-        #
-        method x {{value {}}} {}
-        # y -- Vertical data coordinates; meaning depends on kind.
-        #
-        #   usage: $obj y ?value?
-        #   result: list of double (nothing when setting)
-        #
-        method y {{value {}}} {}
-        # label -- Legend text (or the drawn text for Kind::Text); empty omits it.
-        #
-        #   usage: $obj label ?value?
-        #   result: string (nothing when setting)
-        #
-        method label {{value {}}} {}
-        # color -- Layer color, including alpha (default RGBA{}, dark slate).
-        #
-        #   usage: $obj color ?value?
-        #   result: RGB (nothing when setting)
-        #
-        method color {{value {}}} {}
-        # stroke_width -- Line, Segment, and outline-Polygon width in pixels (default 2).
-        #
-        #   usage: $obj stroke_width ?value?
-        #   result: double (nothing when setting)
-        #
-        method stroke_width {{value {}}} {}
-        # marker_size -- Scatter marker radius, or Text font size, in pixels (default 4).
-        #
-        #   usage: $obj marker_size ?value?
-        #   result: double (nothing when setting)
-        #
-        method marker_size {{value {}}} {}
-        # bar_width -- Bar or Box width in data units (default 0.8).
-        #
-        #   usage: $obj bar_width ?value?
-        #   result: double (nothing when setting)
-        #
-        method bar_width {{value {}}} {}
-        # filled -- Polygon only: true fills it, false draws its outline (default false).
-        #
-        #   usage: $obj filled ?value?
-        #   result: bool (nothing when setting)
-        #
-        method filled {{value {}}} {}
-        # point_colors -- Optional scatter palette, recycled in input order; empty uses color for every point.
-        #
-        #   usage: $obj point_colors ?value?
-        #   result: list of RGB (nothing when setting)
-        #
-        method point_colors {{value {}}} {}
-    }
-    namespace eval DataSeries {
-        # Kind -- How a DataSeries is drawn and how its coordinate vectors are read.
-        #
-        #   Values are the enumerator names; arguments also take the integer value.
-        #   Enumerators: Scatter (0), Line (1), Bar (2), Box (3), Polygon (4), Text (5), Segment (6).
-        #   The array datamunge::DataSeries::Kind maps each name to its value.
-        #
-        variable Kind
-        array set Kind {Scatter 0 Line 1 Bar 2 Box 3 Polygon 4 Text 5 Segment 6}
-    }
-
-    # ABLine -- A straight reference line across the whole plotting area, as drawn by R's `abline(a, b)`, `abline(h =)` and `abline(v =)`.
-    #
-    #   A sloped or horizontal line is y = value + slope * x evaluated at both ends of the visible
-    #   x range; a vertical line sits at x = value and ignores slope. Reference lines are drawn
-    #   beneath every DataSeries. Vertical lines widen the automatic x range to include them;
-    #   sloped and horizontal lines never change the axis ranges. Created by RPlot::abline(),
-    #   abline_h(), abline_v(), and qqline(); read back through Plot::reference_lines().
-    #
-    #       auto plt = dm::Plot(dm::c(0.0, 1.0), dm::c(0.0, 2.0)).abline(0.5, 2.0).abline_v(0.25);
-    #       const auto& lines = plt.reference_lines();
-    #       std::print("{} {} {}\n", lines[0].slope, lines[1].vertical, lines[1].value);  // 2 true 0.25
-    #
-    #   - R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html
-    #
-    #   Create with `set obj [datamunge::ABLine new ...]`; `$obj destroy` (or `rename $obj {}`)
-    #   destroys the C++ object.
-    #   fields (`$obj cget -name`, `$obj configure -name value`):
-    #     -vertical - bool: True for a vertical line at x = value (default false).
-    #     -value - double: y-intercept for a sloped/horizontal line; x-position for a vertical line
-    #     -slope - double: Change in y per unit x; ignored when vertical (default 0).
-    #     -color - RGB: Line color (default opaque black).
-    #     -stroke_width - double: Line width in pixels (default 1).
-    #
-    oo::class create ABLine {
-        superclass ::datamunge::NativeObject
-        # constructor -- Creates the C++ object (datamunge::graphics::ABLine::ABLine).
-        #
-        #   usage: datamunge::ABLine new
-        #
-        constructor {} {}
-        # vertical -- True for a vertical line at x = value (default false).
-        #
-        #   usage: $obj vertical ?value?
-        #   result: bool (nothing when setting)
-        #
-        method vertical {{value {}}} {}
-        # value -- y-intercept for a sloped/horizontal line; x-position for a vertical line
-        #
-        #   usage: $obj value ?value?
-        #   result: double (nothing when setting)
-        #
-        method value {{value {}}} {}
-        # slope -- Change in y per unit x; ignored when vertical (default 0).
-        #
-        #   usage: $obj slope ?value?
-        #   result: double (nothing when setting)
-        #
-        method slope {{value {}}} {}
-        # color -- Line color (default opaque black).
-        #
-        #   usage: $obj color ?value?
-        #   result: RGB (nothing when setting)
-        #
-        method color {{value {}}} {}
-        # stroke_width -- Line width in pixels (default 1).
-        #
-        #   usage: $obj stroke_width ?value?
-        #   result: double (nothing when setting)
-        #
-        method stroke_width {{value {}}} {}
-    }
-
-    # LegendEntry -- One manually specified legend row, as drawn by R's `legend()`.
-    #
-    #   When a plot has any manual entries, they replace the default auto-generated
-    #   (one-row-per-labeled-series) legend. Each row is a color swatch followed by the label,
-    #   stacked from the top-right corner of the plotting area in insertion order.
-    #
-    #       auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).legend({"data"}, {dm::RGB{0, 0, 255}});
-    #       std::print("{} {}\n", plt.legend_entries()[0].label, plt.legend_entries()[0].color.b);  // data 255
-    #
-    #   - R `legend()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/legend.html
-    #
-    #   Create with `set obj [datamunge::LegendEntry new ...]`; `$obj destroy` (or `rename $obj {}`)
-    #   destroys the C++ object.
-    #   fields (`$obj cget -name`, `$obj configure -name value`):
-    #     -label - string: Row text.
-    #     -color - RGB: Swatch color, including alpha (default opaque black).
-    #
-    oo::class create LegendEntry {
-        superclass ::datamunge::NativeObject
-        # constructor -- Creates the C++ object (datamunge::graphics::LegendEntry::LegendEntry).
-        #
-        #   usage: datamunge::LegendEntry new
-        #
-        constructor {} {}
-        # label -- Row text.
-        #
-        #   usage: $obj label ?value?
-        #   result: string (nothing when setting)
-        #
-        method label {{value {}}} {}
-        # color -- Swatch color, including alpha (default opaque black).
-        #
-        #   usage: $obj color ?value?
-        #   result: RGB (nothing when setting)
-        #
-        method color {{value {}}} {}
-    }
-
-    # Plot -- Renderer-facing state shared by every 2-D plot: canvas, labels, axes, and series.
-    #
-    #   User code works with the derived RPlot (spelled `dm::Plot`), whose setters return `RPlot&`;
-    #   this base holds the data, the read-only accessors, and the output functions to_svg(),
-    #   save(), and show(). The base-class setters below return `Plot&` and are what RPlot's
-    #   same-named setters forward to; call the RPlot forms in user code so chains keep the RPlot
-    #   type. A `const Plot&` is also what RLayout::add() accepts and RLayout::panel() returns.
-    #
-    #   Every output function renders from the stored state, so it throws std::runtime_error for a
-    #   plot with no data series (reference lines and legend rows alone are not enough) or a canvas
-    #   too small for its margins. Plots are copyable values with no shared state; distinct plots may
-    #   be used from different threads, but one plot must not be mutated while it is rendered.
-    #
-    #       const dm::graphics::Plot& base = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 4.0)).set_title("Base");
-    #       std::print("{} {}x{}\n", base.title_text(), base.width(), base.height());  // Base 960x640
-    #
-    #   Create with `set obj [datamunge::Plot new ...]`; `$obj destroy` (or `rename $obj {}`)
-    #   destroys the C++ object.
-    #
-    oo::class create Plot {
-        superclass ::datamunge::NativeObject
-        # constructor -- Creates the C++ object (datamunge::graphics::Plot::Plot).
-        #
-        #   usage: datamunge::Plot new
-        #
-        constructor {} {}
-        # size -- Base-class form of RPlot::size(): sets the canvas size in pixels (default 960x640).
-        #
-        #   usage: $obj size width height
-        #   args:
-        #     width - unsigned int: Canvas width in pixels.
-        #     height - unsigned int: Canvas height in pixels.
-        #   result: Plot - This plot, for chaining.
-        #   see: RPlot::size()
-        #
-        method size {width height} {}
-        # title -- Base-class form of RPlot::title(): sets the main heading; empty removes it.
-        #
-        #   usage: $obj title value
-        #   args:
-        #     value - string: Heading text (moved into the plot).
-        #   result: Plot - This plot, for chaining.
-        #   see: RPlot::set_title()
-        #
-        method title {value} {}
-        # subtitle -- Sets an optional subtitle displayed beneath the title; owns the supplied text.
-        #
-        #   usage: $obj subtitle value
-        #   args:
-        #     value - string: Subtitle text; empty removes it.
-        #   result: Plot - This plot, for chaining.
-        #   see: RPlot::set_subtitle()
-        #
-        method subtitle {value} {}
-        # x_label -- Base-class form of RPlot::x_label(): sets the horizontal-axis label.
-        #
-        #   usage: $obj x_label value
-        #   args:
-        #     value - string: Label text (moved into the plot).
-        #   result: Plot - This plot, for chaining.
-        #   see: RPlot::set_xlab()
-        #
-        method x_label {value} {}
-        # y_label -- Base-class form of RPlot::y_label(): sets the vertical-axis label.
-        #
-        #   usage: $obj y_label value
-        #   args:
-        #     value - string: Label text (moved into the plot).
-        #   result: Plot - This plot, for chaining.
-        #   see: RPlot::set_ylab()
-        #
-        method y_label {value} {}
-        # background -- Base-class form of RPlot::background(): sets the canvas fill color.
-        #
-        #   usage: $obj background color
-        #   args:
-        #     color - RGB: Fill for the whole canvas (default white).
-        #   result: Plot - This plot, for chaining.
-        #   see: RPlot::background()
-        #
-        method background {color} {}
-        # axis_color -- Base-class form of RPlot::axis_color(): sets the axis-line and text color.
-        #
-        #   usage: $obj axis_color color
-        #   args:
-        #     color - RGB: Color for axis lines, ticks, axis labels, title, and subtitle.
-        #   result: Plot - This plot, for chaining.
-        #   see: RPlot::axis_color()
-        #
-        method axis_color {color} {}
-        # grid_color -- Base-class form of RPlot::grid_color(): sets the grid-line color.
-        #
-        #   usage: $obj grid_color color
-        #   args:
-        #     color - RGB: Grid-line color (default light gray `{229, 231, 235}`).
-        #   result: Plot - This plot, for chaining.
-        #   see: RPlot::grid_color()
-        #
-        method grid_color {color} {}
-        # show_grid -- Base-class form of RPlot::show_grid(): turns the background grid on or off.
-        #
-        #   usage: $obj show_grid ?enabled?
-        #   args:
-        #     enabled - bool, default true: True (the default) draws the grid.
-        #   result: Plot - This plot, for chaining.
-        #   see: RPlot::show_grid()
-        #
-        method show_grid {{enabled true}} {}
-        # x_limits -- Base-class form of RPlot::x_limits(): fixes the visible x range.
-        #
-        #   usage: $obj x_limits min_x max_x
-        #   args:
-        #     min_x - double: Left edge of the plotting area, in data units.
-        #     max_x - double: Right edge; must be greater than `min_x`.
-        #   result: Plot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} Unless `max_x > min_x` (NaN fails); the plot is unchanged.
-        #   see: RPlot::x_limits()
-        #
-        method x_limits {min_x max_x} {}
-        # y_limits -- Base-class form of RPlot::y_limits(): fixes the visible y range.
-        #
-        #   usage: $obj y_limits min_y max_y
-        #   args:
-        #     min_y - double: Bottom edge of the plotting area, in data units.
-        #     max_y - double: Top edge; must be greater than `min_y`.
-        #   result: Plot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} Unless `max_y > min_y` (NaN fails); the plot is unchanged.
-        #   see: RPlot::y_limits()
-        #
-        method y_limits {min_y max_y} {}
-        # hide_axes -- Base-class form of RPlot::hide_axes(): hides or restores axes, ticks, grid, and axis labels.
-        #
-        #   usage: $obj hide_axes ?enabled?
-        #   args:
-        #     enabled - bool, default true: True (the default) hides them.
-        #   result: Plot - This plot, for chaining.
-        #   see: RPlot::hide_axes()
-        #
-        method hide_axes {{enabled true}} {}
-        # x_tick_labels -- Base-class form of RPlot::x_tick_labels(): labels the x axis at 0, 1, 2, ...
-        #
-        #   usage: $obj x_tick_labels labels
-        #   args:
-        #     labels - list of string: Tick texts; empty restores the numeric ticks.
-        #   result: Plot - This plot, for chaining.
-        #   see: RPlot::x_tick_labels()
-        #
-        method x_tick_labels {labels} {}
-        # x_ticks -- Replaces the numeric x ticks with `labels` drawn at data positions `positions`.
-        #
-        #   usage: $obj x_ticks positions labels
-        #   args:
-        #     positions - list of double: x data coordinates of the ticks.
-        #     labels - list of string: Tick texts, one per position.
-        #   result: Plot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If the two vectors differ in length.
-        #   see: RPlot::x_ticks()
-        #
-        method x_ticks {positions labels} {}
-        # y_tick_labels -- Replaces the numeric y ticks with `labels` drawn at y = 0, 1, 2, ...
-        #
-        #   usage: $obj y_tick_labels labels
-        #   args:
-        #     labels - list of string: Tick texts; empty restores the numeric ticks.
-        #   result: Plot - This plot, for chaining.
-        #   see: RPlot::y_tick_labels()
-        #
-        method y_tick_labels {labels} {}
-        # y_ticks -- Replaces the numeric y ticks with `labels` drawn at data positions `positions`.
-        #
-        #   usage: $obj y_ticks positions labels
-        #   args:
-        #     positions - list of double: y data coordinates of the ticks.
-        #     labels - list of string: Tick texts, one per position.
-        #   result: Plot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If the two vectors differ in length.
-        #   see: RPlot::y_ticks()
-        #
-        method y_ticks {positions labels} {}
-        # margins -- Overrides the automatic outer margins (in pixels) around the plotting area, e.g. for small multi-panel tiles. The defaults leave room for a title, axis labels, and ticks; tight margins suit panels whose title and axis labels are empty.
-        #
-        #   usage: $obj margins left right top bottom
-        #   args:
-        #     left - double: Left margin in pixels (default 90).
-        #     right - double: Right margin in pixels (default 24).
-        #     top - double: Top margin in pixels (default 72, plus 24 when a subtitle is set).
-        #     bottom - double: Bottom margin in pixels (default 84).
-        #   result: Plot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If any margin is negative or non-finite.
-        #   see: RPlot::margins()
-        #
-        method margins {left right top bottom} {}
-        # tick_font_size -- Sets the tick-label font size in pixels (default 12); the raster viewer draws ticks at half-size glyphs when this is below 12.
-        #
-        #   usage: $obj tick_font_size pixels
-        #   args:
-        #     pixels - double: Font size in pixels.
-        #   result: Plot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If `pixels` is not positive and finite.
-        #   see: RPlot::tick_font_size()
-        #
-        method tick_font_size {pixels} {}
-        # pretty_ticks -- Places numeric ticks at round values (steps of 1, 2 or 5 times a power of ten, like R's `pretty()`) instead of six evenly spaced ticks across the range (default on).
-        #
-        #   usage: $obj pretty_ticks ?enabled?
-        #   args:
-        #     enabled - bool, default true: True turns round ticks on; false restores six even ticks.
-        #   result: Plot - This plot, for chaining.
-        #   see: RPlot::pretty_ticks()
-        #
-        method pretty_ticks {{enabled true}} {}
-        # width -- Returns the canvas width in pixels (default 960).
-        #
-        #   usage: $obj width
-        #   result: unsigned int - Width set by size().
-        #
-        method width {} {}
-        # height -- Returns the canvas height in pixels (default 640).
-        #
-        #   usage: $obj height
-        #   result: unsigned int - Height set by size().
-        #
-        method height {} {}
-        # title_text -- Borrows the main heading ("datamunge plot" until set) for the lifetime of this plot.
-        #
-        #   usage: $obj title_text
-        #   result: string - The current title; empty when the heading was cleared.
-        #
-        method title_text {} {}
-        # subtitle_text -- Borrows the subtitle for the lifetime of this plot.
-        #
-        #   usage: $obj subtitle_text
-        #   result: string - The current subtitle; empty (the default) when none is drawn.
-        #
-        method subtitle_text {} {}
-        # x_label_text -- Borrows the horizontal-axis label ("x" until set) for the lifetime of this plot.
-        #
-        #   usage: $obj x_label_text
-        #   result: string - The current x-axis label.
-        #
-        method x_label_text {} {}
-        # y_label_text -- Borrows the vertical-axis label ("y" until set) for the lifetime of this plot.
-        #
-        #   usage: $obj y_label_text
-        #   result: string - The current y-axis label.
-        #
-        method y_label_text {} {}
-        # series -- Borrows the drawn layers (points, lines, bars, ...) in the order they were added.
-        #
-        #   usage: $obj series
-        #   result: list of DataSeries - The series list; references are invalidated by adding another layer.
-        #
-        method series {} {}
-        # background_color -- Returns the canvas fill color set by background().
-        #
-        #   usage: $obj background_color
-        #   result: RGB - The background color (default white `{255, 255, 255}`).
-        #
-        method background_color {} {}
-        # axes_color -- Returns the axis and text color set by axis_color().
-        #
-        #   usage: $obj axes_color
-        #   result: RGB - The axis color (default gray `{55, 65, 81}`).
-        #
-        method axes_color {} {}
-        # major_grid_color -- Returns the grid-line color set by grid_color().
-        #
-        #   usage: $obj major_grid_color
-        #   result: RGB - The grid color (default light gray `{229, 231, 235}`).
-        #
-        method major_grid_color {} {}
-        # grid_visible -- Reports whether the background grid is drawn (see show_grid()).
-        #
-        #   usage: $obj grid_visible
-        #   result: bool - True (the default) when the grid is drawn.
-        #
-        method grid_visible {} {}
-        # has_x_limits -- Reports whether x_limits() fixed the x range.
-        #
-        #   usage: $obj has_x_limits
-        #   result: bool - False (the default) while the x range is fitted to the data.
-        #
-        method has_x_limits {} {}
-        # has_y_limits -- Reports whether y_limits() fixed the y range.
-        #
-        #   usage: $obj has_y_limits
-        #   result: bool - False (the default) while the y range is fitted to the data.
-        #
-        method has_y_limits {} {}
-        # x_min -- Returns the fixed left x limit; meaningful only when has_x_limits() is true.
-        #
-        #   usage: $obj x_min
-        #   result: double - The stored lower x limit (0 until x_limits() is called).
-        #
-        method x_min {} {}
-        # x_max -- Returns the fixed right x limit; meaningful only when has_x_limits() is true.
-        #
-        #   usage: $obj x_max
-        #   result: double - The stored upper x limit (1 until x_limits() is called).
-        #
-        method x_max {} {}
-        # y_min -- Returns the fixed bottom y limit; meaningful only when has_y_limits() is true.
-        #
-        #   usage: $obj y_min
-        #   result: double - The stored lower y limit (0 until y_limits() is called).
-        #
-        method y_min {} {}
-        # y_max -- Returns the fixed top y limit; meaningful only when has_y_limits() is true.
-        #
-        #   usage: $obj y_max
-        #   result: double - The stored upper y limit (1 until y_limits() is called).
-        #
-        method y_max {} {}
-        # axes_hidden -- Reports whether hide_axes() suppressed axes, ticks, grid, and axis labels.
-        #
-        #   usage: $obj axes_hidden
-        #   result: bool - False (the default) when axes are drawn.
-        #
-        method axes_hidden {} {}
-        # x_tick_label_list -- Borrows the custom x tick texts; empty means numeric ticks.
-        #
-        #   usage: $obj x_tick_label_list
-        #   result: list of string - Labels set by x_tick_labels() or x_ticks().
-        #
-        method x_tick_label_list {} {}
-        # x_tick_position_list -- Data positions of x_tick_label_list(); empty means 0, 1, 2, ...
-        #
-        #   usage: $obj x_tick_position_list
-        #   result: list of double - Positions set by x_ticks(); cleared by x_tick_labels().
-        #
-        method x_tick_position_list {} {}
-        # y_tick_label_list -- Borrows the custom y tick texts; empty means numeric ticks.
-        #
-        #   usage: $obj y_tick_label_list
-        #   result: list of string - Labels set by y_tick_labels() or y_ticks().
-        #
-        method y_tick_label_list {} {}
-        # y_tick_position_list -- Data positions of y_tick_label_list(); empty means 0, 1, 2, ...
-        #
-        #   usage: $obj y_tick_position_list
-        #   result: list of double - Positions set by y_ticks(); cleared by y_tick_labels().
-        #
-        method y_tick_position_list {} {}
-        # reference_lines -- Borrows the reference lines added by abline(), abline_h(), abline_v(), and qqline().
-        #
-        #   usage: $obj reference_lines
-        #   result: list of ABLine - Lines in insertion order; references are invalidated by adding another line.
-        #
-        method reference_lines {} {}
-        # legend_entries -- Borrows the manual legend rows added by legend(); empty means an automatic legend.
-        #
-        #   usage: $obj legend_entries
-        #   result: list of LegendEntry - Manual entries in insertion order.
-        #
-        method legend_entries {} {}
-        # has_custom_margins -- True once margins() has been called; the renderer then uses the explicit margins.
-        #
-        #   usage: $obj has_custom_margins
-        #   result: bool - False (the default) while the automatic margins apply.
-        #
-        method has_custom_margins {} {}
-        # margin_left -- Returns the left margin in pixels; used only when has_custom_margins() is true.
-        #
-        #   usage: $obj margin_left
-        #   result: double - The stored left margin (default 90).
-        #
-        method margin_left {} {}
-        # margin_right -- Returns the right margin in pixels; used only when has_custom_margins() is true.
-        #
-        #   usage: $obj margin_right
-        #   result: double - The stored right margin (default 24).
-        #
-        method margin_right {} {}
-        # margin_top -- Returns the top margin in pixels; used only when has_custom_margins() is true.
-        #
-        #   usage: $obj margin_top
-        #   result: double - The stored top margin (default 72).
-        #
-        method margin_top {} {}
-        # margin_bottom -- Returns the bottom margin in pixels; used only when has_custom_margins() is true.
-        #
-        #   usage: $obj margin_bottom
-        #   result: double - The stored bottom margin (default 84).
-        #
-        method margin_bottom {} {}
-        # tick_font_px -- Returns the tick-label font size set by tick_font_size().
-        #
-        #   usage: $obj tick_font_px
-        #   result: double - Font size in pixels (default 12).
-        #
-        method tick_font_px {} {}
-        # pretty_ticks_enabled -- Reports whether pretty_ticks() is on.
-        #
-        #   usage: $obj pretty_ticks_enabled
-        #   result: bool - False (the default) for six evenly spaced numeric ticks.
-        #
-        method pretty_ticks_enabled {} {}
-        # to_svg -- Renders the plot as a standalone SVG document and returns it as a string.
-        #
-        #   The document starts with an XML declaration and draws text as embedded Computer Modern
-        #   glyph outlines, so it displays identically in any SVG viewer, with or without web fonts. The plot is not modified, and no file or display is used.
-        #
-        #   usage: $obj to_svg
-        #   result: string - The complete SVG text.
-        #   errors:
-        #     {DATAMUNGE runtime_error} If the plot has no data series, or the canvas is smaller than its margins.
-        #   see: save(), show()
-        #   example:
-        #     const auto svg = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)).set_title("Tiny").to_svg();
-        #     std::print("{}\n", svg.starts_with("<?xml"));  // true
-        #     std::print("{}\n", svg.contains("Tiny"));      // true
-        #
-        method to_svg {} {}
-        # save -- Writes the plot to `path`, choosing the format from the file extension (R's `svg()`/`png()`/`pdf()` devices followed by `dev.off()`, in one call).
-        #
-        #   `.svg` or no extension writes the same text as to_svg(); `.png` writes the raster image
-        #   the X11 viewer displays; `.pdf` wraps that raster in a single-page PDF. The extension is
-        #   case-sensitive. An existing file is overwritten. Needs no display.
-        #
-        #   usage: $obj save path
-        #   args:
-        #     path - string: Destination file; relative paths resolve against the working directory.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} For any other extension (e.g. `.jpg`).
-        #     {DATAMUNGE runtime_error} If the file cannot be opened for writing, the plot has no data series, or the canvas is smaller than its margins.
-        #   see: save_svg(), to_svg(), show()
-        #   example:
-        #     auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0)).set_title("Squares");
-        #     plt.save("squares.svg");  // vector
-        #     plt.save("squares.png");  // raster
-        #     plt.save("squares.pdf");  // raster in a one-page PDF
-        #
-        method save {path} {}
-        # save_svg -- Writes to_svg() to `path` regardless of its extension.
-        #
-        #   usage: $obj save_svg path
-        #   args:
-        #     path - string: Destination file; an existing file is overwritten.
-        #   errors:
-        #     {DATAMUNGE runtime_error} If the file cannot be opened for writing, or rendering fails as described for to_svg().
-        #   see: save()
-        #   example:
-        #     dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).save_svg("diagonal.txt");  // SVG text
-        #
-        method save_svg {path} {}
-        # to_png -- Renders the plot as PNG image bytes (the same raster save() writes for `.png`).
-        #
-        #   usage: $obj to_png
-        #   result: list of unsigned int - The complete PNG file contents.
-        #   errors:
-        #     {DATAMUNGE runtime_error} If rendering fails as described for to_svg().
-        #   see: save_png(), to_pdf(), to_svg()
-        #   example:
-        #     const auto png = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)).to_png();
-        #     std::print("{}\n", png[1] == 'P');  // true: PNG signature
-        #
-        method to_png {} {}
-        # to_pdf -- Renders the plot as a one-page PDF holding the raster image.
-        #
-        #   usage: $obj to_pdf
-        #   result: list of unsigned int - The complete PDF file contents.
-        #   errors:
-        #     {DATAMUNGE runtime_error} If rendering fails as described for to_svg().
-        #   see: save_pdf(), to_png()
-        #
-        method to_pdf {} {}
-        # save_png -- Writes to_png() to `path` regardless of its extension.
-        #
-        #   usage: $obj save_png path
-        #   args:
-        #     path - string: Destination file; an existing file is overwritten.
-        #   errors:
-        #     {DATAMUNGE runtime_error} If the file cannot be written or rendering fails.
-        #   see: save(), to_png()
-        #
-        method save_png {path} {}
-        # save_pdf -- Writes to_pdf() to `path` regardless of its extension.
-        #
-        #   usage: $obj save_pdf path
-        #   args:
-        #     path - string: Destination file; an existing file is overwritten.
-        #   errors:
-        #     {DATAMUNGE runtime_error} If the file cannot be written or rendering fails.
-        #   see: save(), to_pdf()
-        #
-        method save_pdf {path} {}
-        # view -- Same as show(); kept as an alias for older code.
-        #
-        #   usage: $obj view ?title_hint?
-        #   args:
-        #     title_hint - string, default {}: Window title; empty uses the plot's title.
-        #   errors:
-        #     {DATAMUNGE runtime_error} As for show().
-        #   see: show()
-        #
-        method view {{title_hint {}}} {}
-        # show -- Opens the plot in an interactive X11 window and blocks until it is closed (like printing a plot in an interactive R session).
-        #
-        #   The window has toolbar and keyboard zoom/pan (it re-renders from data bounds) and closes
-        #   on q or Escape; the function returns only then. The window title is `title_hint`, or
-        #   the plot's title (title_text()) when the hint is empty. Requires a build with X11 support and a reachable `DISPLAY`; use save()
-        #   in headless code such as tests and CI.
-        #
-        #   usage: $obj show ?title_hint?
-        #   args:
-        #     title_hint - string, default {}: Window title; empty (the default) uses the plot's title.
-        #   errors:
-        #     {DATAMUNGE runtime_error} If X11 support was not compiled in, the display cannot be opened, its visual is unsupported, or the plot has no data series.
-        #   see: save(), to_svg()
-        #   example:
-        #     const auto x = dm::runif(0, 1, 1000);
-        #     const auto y = dm::sin(20 / (x + 0.25)) + dm::rnorm(0, 0.2, 1000);
-        #     dm::Plot(x, y).set_title("Doppler").set_col("blue").show("Doppler signal");
-        #
-        method show {{title_hint {}}} {}
-    }
-
-    # RPlot -- A single R-base-graphics-style plot, spelled `dm::Plot` in user code.
-    #
-    #   Covers R's high-level plotting calls (`plot()`, `hist()`, `barplot()`, `boxplot()`, `pie()`,
-    #   `curve()`, `qqnorm()`, ...) as constructors and static factories, plus the "add to the
-    #   current plot" verbs R exposes as separate functions (`points()`, `lines()`, `abline()`,
-    #   `legend()`, `text()`, ...) as chainable member functions. A plot is an ordinary value: it
-    #   owns copies of its data, copies cheaply enough to pass around, and draws nothing until it
-    #   is rendered with to_svg(), save(), or show().
-    #
-    #   Two composition styles mix freely. Setters such as set_title() and verbs such as points()
-    #   mutate the plot and return `RPlot&` for chaining; the pipe `plot | dm::points(...)` (see
-    #   compose.hpp) appends a reusable layer to a copy. A fresh plot has the title
-    #   "datamunge plot", axis labels "x" and "y", a 960x640 canvas, and a light grid.
-    #
-    #       const auto x = dm::seql(-2.0, 2.0, 9);
-    #       auto plt = dm::Plot(x, x * x)
-    #                      .set_title("Parabola")
-    #                      .set_xlab("x")
-    #                      .set_ylab("x squared");
-    #       plt.lines(x, x * x, dm::RGB{220, 38, 38}).abline_h(0.0);
-    #       plt.save("parabola.svg");
-    #
-    #   Create with `set obj [datamunge::RPlot new ...]`; `$obj destroy` (or `rename $obj {}`)
-    #   destroys the C++ object.
-    #
-    oo::class create RPlot {
-        superclass ::datamunge::Plot
-        # constructor -- Constructs an empty plot with default labels and styling, ready for layers.
-        #
-        #   Constructs a scatter plot of `y` against `x`, like R's `plot(x, y)`.
-        #
-        #   Equivalent to `RPlot::plot(x, y)`: one unlabeled scatter series drawn in blue
-        #   `{37, 99, 235}` with 4-pixel markers; axis ranges fit the data. The coordinates are
-        #   copied (or moved from rvalues); `dm::Vector<double>` converts implicitly. Restyle the
-        #   points afterwards with set_col().
-        #
-        #   usage:
-        #     datamunge::RPlot new
-        #     datamunge::RPlot new x:list of double y:list of double
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If the coordinates are empty or have different lengths.
-        #   see: points(), set_col(), plot()
-        #   example:
-        #     auto plt = dm::Plot();
-        #     std::print("{} | {} | {}\n", plt.title_text(), plt.x_label_text(), plt.y_label_text());
-        #     // datamunge plot | x | y
-        #   example:
-        #     const auto iris = dm::datasets::iris();
-        #     auto plt = dm::Plot(iris.get_column("Petal.Length").values(),
-        #                         iris.get_column("Petal.Width").values())
-        #                    .set_col("blue");
-        #     plt.save("petals.svg");
-        #
-        constructor args {}
-        # size -- Sets the canvas size in pixels (default 960 by 640), like the `width`/`height` of R's `png()` or `svg()` device.
-        #
-        #   Not validated here: rendering throws std::runtime_error when the canvas leaves no room
-        #   inside the margins (by default the canvas must exceed 114 by 156 pixels).
-        #
-        #   usage: $obj size width height
-        #   args:
-        #     width - unsigned int: Canvas width in pixels.
-        #     height - unsigned int: Canvas height in pixels.
-        #   result: RPlot - This plot, for chaining.
-        #   see: margins()
-        #   example:
-        #     auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).size(400, 300);
-        #     std::print("{}x{}\n", plt.width(), plt.height());  // 400x300
-        #
-        method size {width height} {}
-        # title -- Sets the main heading, like R's `main =`; an empty string removes it.
-        #
-        #   usage: $obj title value
-        #   args:
-        #     value - string: Heading text (copied).
-        #   result: RPlot - This plot, for chaining.
-        #   see: set_title()
-        #
-        method title {value} {}
-        # subtitle -- Sets the subtitle and returns this plot for chaining RPlot verbs; same as set_subtitle().
-        #
-        #   usage: $obj subtitle value
-        #   args:
-        #     value - string: Subtitle text drawn under the title; empty removes it.
-        #   result: RPlot - This plot, for chaining.
-        #   see: set_subtitle()
-        #
-        method subtitle {value} {}
-        # x_label -- Sets the horizontal-axis label; same as xlab() and set_xlab().
-        #
-        #   usage: $obj x_label value
-        #   args:
-        #     value - string: Label text (copied).
-        #   result: RPlot - This plot, for chaining.
-        #   see: set_xlab()
-        #
-        method x_label {value} {}
-        # y_label -- Sets the vertical-axis label; same as ylab() and set_ylab().
-        #
-        #   usage: $obj y_label value
-        #   args:
-        #     value - string: Label text (copied).
-        #   result: RPlot - This plot, for chaining.
-        #   see: set_ylab()
-        #
-        method y_label {value} {}
-        # xlab -- R-style alias for x_label(), like R's `xlab =`.
-        #
-        #   usage: $obj xlab value
-        #   args:
-        #     value - string: Label text (copied).
-        #   result: RPlot - This plot, for chaining.
-        #   see: set_xlab()
-        #
-        method xlab {value} {}
-        # ylab -- R-style alias for y_label(), like R's `ylab =`.
-        #
-        #   usage: $obj ylab value
-        #   args:
-        #     value - string: Label text (copied).
-        #   result: RPlot - This plot, for chaining.
-        #   see: set_ylab()
-        #
-        method ylab {value} {}
-        # set_title -- Sets the main heading drawn above the plotting area (R's `main =`).
-        #
-        #   The plot owns a copy of the text. An empty string clears the heading; a fresh plot
-        #   shows "datamunge plot" until this is called. Same as title().
-        #
-        #   usage: $obj set_title value
-        #   args:
-        #     value - string: Heading text.
-        #   result: RPlot - This plot, for chaining.
-        #   see: set_subtitle(), set_xlab(), set_ylab(), dm::title()
-        #   example:
-        #     auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(2.0, 4.0, 8.0))
-        #                    .set_title("Growth")
-        #                    .set_subtitle("Doubling every step")
-        #                    .set_xlab("Step")
-        #                    .set_ylab("Count");
-        #     std::print("{} / {}\n", plt.title_text(), plt.subtitle_text());
-        #     // Growth / Doubling every step
-        #
-        method set_title {value} {}
-        # set_subtitle -- Sets the smaller second heading drawn beneath the title (unlike R's `sub =`, which sits below the x axis).
-        #
-        #   The plot owns a copy of the text. Empty (the default) draws no subtitle and reserves no
-        #   extra top margin. Same as subtitle().
-        #
-        #   usage: $obj set_subtitle value
-        #   args:
-        #     value - string: Subtitle text.
-        #   result: RPlot - This plot, for chaining.
-        #   see: set_title(), dm::subtitle()
-        #   example:
-        #     auto plt = dm::Plot().set_title("Iris Dataset").set_subtitle("Sepal Width vs Length");
-        #     plt.set_subtitle("");  // remove it again
-        #
-        method set_subtitle {value} {}
-        # set_xlab -- Sets the horizontal-axis label (R's `xlab =`).
-        #
-        #   The plot owns a copy of the text; the default is "x" and an empty string hides the
-        #   label. Same as xlab() and x_label().
-        #
-        #   usage: $obj set_xlab value
-        #   args:
-        #     value - string: Axis label text.
-        #   result: RPlot - This plot, for chaining.
-        #   see: set_ylab(), dm::xlab()
-        #   example:
-        #     auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(3.0, 4.0)).set_xlab("Sepal Width");
-        #     std::print("{}\n", plt.x_label_text());  // Sepal Width
-        #
-        method set_xlab {value} {}
-        # set_ylab -- Sets the vertical-axis label (R's `ylab =`).
-        #
-        #   The plot owns a copy of the text; the default is "y" and an empty string hides the
-        #   label. Same as ylab() and y_label().
-        #
-        #   usage: $obj set_ylab value
-        #   args:
-        #     value - string: Axis label text.
-        #   result: RPlot - This plot, for chaining.
-        #   see: set_xlab(), dm::ylab()
-        #   example:
-        #     auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(3.0, 4.0)).set_ylab("Sepal Length");
-        #     std::print("{}\n", plt.y_label_text());  // Sepal Length
-        #
-        method set_ylab {value} {}
-        # set_col -- Recolors every data series already on the plot (R's `col =` applied after the fact).
-        #
-        #   Every existing series (points, lines, bars, ...) takes `color`, and per-point palettes
-        #   from dm::points(...).set_col() or points_colored() are cleared, so the whole plot becomes
-        #   one color. Only layers present now are affected: points added later keep their own
-        #   colors. Reference lines (abline) and manual legend entries keep their explicit colors.
-        #
-        #   Same as set_col(RGB) but takes a color name or hex string, like R's `col = "blue"`.
-        #
-        #   Matching is case-insensitive. Names are black, white, red, green, blue, yellow, cyan,
-        #   magenta, gray/grey, and transparent (a much smaller set than R's `colors()`). Green is
-        #   RGB(0,128,0) as in CSS, and transparent is black with zero alpha. Hex strings are
-        #   `#RRGGBB` or `#RRGGBBAA`, where AA is an alpha byte (`80` is about 0.5).
-        #
-        #   Parse a literal color without ambiguity between the string and RGBA overloads.
-        #
-        #   See set_col(std::string), which accepts literals with this overload.
-        #
-        #   usage:
-        #     $obj set_col color:RGB -> RPlot
-        #     $obj set_col color:string -> RPlot
-        #     $obj set_col color:string -> RPlot
-        #   errors:
-        #     {DATAMUNGE invalid_argument} For unknown names or malformed hex; the plot is unchanged.
-        #     {DATAMUNGE invalid_argument} For null, empty or malformed color text; leaves the plot unchanged.
-        #   see: set_col(std::string), dm::points(), set_col(RGB)
-        #   example:
-        #     auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(3.0, 1.0, 2.0))
-        #                    .set_col(dm::RGB{220, 100, 255});
-        #     std::print("{}\n", plt.series()[0].color.r);  // 220
-        #   example:
-        #     const auto x = dm::runif(0, 1, 100);
-        #     auto plt = dm::Plot(x, dm::rnorm(0, 1, 100)).set_col("blue");
-        #     plt.set_col("#FF000080");  // half-transparent red
-        #     const auto& col = plt.series()[0].color;
-        #     std::print("{} {:.2f}\n", col.r, col.alpha);  // 255 0.50
-        #
-        method set_col args {}
-        # background -- Sets the fill color of the whole canvas, like R's `par(bg =)`.
-        #
-        #   The default is white `{255, 255, 255}`. The color fills the margins as well as the
-        #   plotting area. Its alpha is ignored: the background is always drawn opaque.
-        #
-        #   References:
-        #   - R `par()` (`bg`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
-        #
-        #   usage: $obj background color
-        #   args:
-        #     color - RGB: Canvas fill color.
-        #   result: RPlot - This plot, for chaining.
-        #   see: axis_color(), grid_color()
-        #   example:
-        #     auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0))
-        #                    .background(dm::RGB{17, 24, 39})
-        #                    .axis_color(dm::RGB{229, 231, 235})
-        #                    .grid_color(dm::RGB{55, 65, 81});  // a dark theme
-        #     std::print("{} {}\n", plt.background_color().r, plt.axes_color().r);  // 17 229
-        #
-        method background {color} {}
-        # axis_color -- Sets the color of the axis lines and of all plot-level text: tick labels, axis labels, title, and subtitle (R's `col.axis`, `col.lab`, and `col.main` in one).
-        #
-        #   The default is slate gray `{55, 65, 81}`. Legend text follows it too; text() labels and
-        #   data layers keep their own colors.
-        #
-        #   See background(), which builds a dark theme with all three color setters.
-        #
-        #   References:
-        #   - R `par()` (`col.axis`, `col.lab`, `col.main`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
-        #
-        #   usage: $obj axis_color color
-        #   args:
-        #     color - RGB: Axis and text color.
-        #   result: RPlot - This plot, for chaining.
-        #   see: background(), grid_color()
-        #
-        method axis_color {color} {}
-        # grid_color -- Sets the color of the background grid lines (default light gray `{229, 231, 235}`).
-        #
-        #   Has no visible effect while the grid is off (show_grid(false)) or the axes are hidden.
-        #
-        #   See background(), which builds a dark theme with all three color setters.
-        #
-        #   usage: $obj grid_color color
-        #   args:
-        #     color - RGB: Grid-line color.
-        #   result: RPlot - This plot, for chaining.
-        #   see: show_grid(), background()
-        #
-        method grid_color {color} {}
-        # show_grid -- Turns the light background grid on or off (on by default), like adding or omitting R's `grid()`.
-        #
-        #   One vertical line per x tick and one horizontal line per y tick, so the grid always lines
-        #   up with the tick labels (round values, evenly spaced ticks, or custom tick positions).
-        #   Hidden axes hide the grid too.
-        #
-        #   References:
-        #   - R `grid()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/grid.html
-        #
-        #   usage: $obj show_grid ?enabled?
-        #   args:
-        #     enabled - bool, default true: True (the default) draws the grid; false omits it.
-        #   result: RPlot - This plot, for chaining.
-        #   see: grid_color(), hide_axes()
-        #   example:
-        #     auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).show_grid(false);
-        #     std::print("{}\n", plt.grid_visible());  // false
-        #
-        method show_grid {{enabled true}} {}
-        # x_limits -- Fixes the visible x range, like R's `xlim = c(min_x, max_x)`.
-        #
-        #   Without limits the x range is fitted to every layer (and vertical reference line), plus
-        #   5% padding on each side. With limits, the plotting area spans exactly [`min_x`, `max_x`]
-        #   with no padding (R pads `xlim` by 4% unless `xaxs = "i"`). Data outside the range is not
-        #   clipped and may be drawn over the margins.
-        #
-        #   References:
-        #   - R `plot.default()` (`xlim`, `ylim`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html
-        #
-        #   usage: $obj x_limits min_x max_x
-        #   args:
-        #     min_x - double: Left edge of the plotting area, in data units.
-        #     max_x - double: Right edge; must be greater than `min_x`.
-        #   result: RPlot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} Unless `max_x > min_x` (NaN fails); the plot is unchanged.
-        #   see: y_limits()
-        #   example:
-        #     auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0))
-        #                    .x_limits(0.0, 4.0)
-        #                    .y_limits(0.0, 10.0);
-        #     std::print("{} {} {}\n", plt.has_x_limits(), plt.x_max(), plt.y_max());  // true 4 10
-        #
-        method x_limits {min_x max_x} {}
-        # y_limits -- Fixes the visible y range, like R's `ylim = c(min_y, max_y)`.
-        #
-        #   Without limits the y range is fitted to every layer, plus 10% padding at each end (bar
-        #   layers also include y = 0). With limits, the plotting area spans exactly
-        #   [`min_y`, `max_y`]. Data outside the range is not clipped.
-        #
-        #   See x_limits(), which sets both ranges.
-        #
-        #   References:
-        #   - R `plot.default()` (`xlim`, `ylim`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html
-        #
-        #   usage: $obj y_limits min_y max_y
-        #   args:
-        #     min_y - double: Bottom edge of the plotting area, in data units.
-        #     max_y - double: Top edge; must be greater than `min_y`.
-        #   result: RPlot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} Unless `max_y > min_y` (NaN fails); the plot is unchanged.
-        #   see: x_limits()
-        #
-        method y_limits {min_y max_y} {}
-        # xlim -- Short spelling of x_limits(), matching R's xlim plot argument. Fixes the horizontal plotting range without automatic padding. Data outside the range follows x_limits() rendering behavior; this does not filter layers.
-        #
-        #   usage: $obj xlim min_x max_x
-        #   args:
-        #     min_x - double: Left edge in data units.
-        #     max_x - double: Right edge; must be greater than min_x.
-        #   result: RPlot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} Unless max_x > min_x (NaN fails); the plot is unchanged.
-        #   see: x_limits(), ylim()
-        #   example:
-        #     auto plt = dm::plot().points(dm::c(0, 1), dm::c(1, 2)).xlim(0, 1).ylim(-4, 4);
-        #     std::print("{} {}\n", plt.x_max(), plt.y_min()); // 1 -4
-        #
-        method xlim {min_x max_x} {}
-        # ylim -- Short spelling of y_limits(), matching R's ylim plot argument. Fixes the vertical plotting range without automatic padding; layers are retained.
-        #
-        #   See xlim(), whose example uses both aliases.
-        #
-        #   usage: $obj ylim min_y max_y
-        #   args:
-        #     min_y - double: Bottom edge in data units.
-        #     max_y - double: Top edge; must be greater than min_y.
-        #   result: RPlot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} Unless max_y > min_y (NaN fails); the plot is unchanged.
-        #   see: y_limits(), xlim()
-        #
-        method ylim {min_y max_y} {}
-        # hide_axes -- Hides the axis lines, tick labels, grid, and axis labels, like R's `axes = FALSE, ann = FALSE` (the title and subtitle are still drawn).
-        #
-        #   pie() turns this on. Margins are unchanged, so call margins() as well to let the data use
-        #   the freed space.
-        #
-        #   References:
-        #   - R `plot.default()` (`axes`, `ann`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html
-        #
-        #   usage: $obj hide_axes ?enabled?
-        #   args:
-        #     enabled - bool, default true: True (the default) hides them; false shows them again.
-        #   result: RPlot - This plot, for chaining.
-        #   see: show_grid(), margins()
-        #   example:
-        #     auto plt = dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)).hide_axes();
-        #     std::print("{}\n", plt.axes_hidden());  // true
-        #
-        method hide_axes {{enabled true}} {}
-        # x_tick_labels -- Replaces the numeric x ticks with `labels` at x = 0, 1, 2, ..., like R's `axis(1, at = 0:(n - 1), labels = labels)`.
-        #
-        #   Matches the bar positions of barplot() and boxplot(). Clears any positions set by
-        #   x_ticks(); an empty vector restores the numeric ticks.
-        #
-        #   References:
-        #   - R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html
-        #
-        #   usage: $obj x_tick_labels labels
-        #   args:
-        #     labels - list of string: Tick texts, in order.
-        #   result: RPlot - This plot, for chaining.
-        #   see: x_ticks(), y_tick_labels()
-        #   example:
-        #     auto plt = dm::Plot(dm::c(0.0, 1.0, 2.0), dm::c(5.0, 3.0, 4.0))
-        #                    .x_tick_labels({"low", "mid", "high"});
-        #     std::print("{}\n", plt.x_tick_label_list()[2]);  // high
-        #
-        method x_tick_labels {labels} {}
-        # x_ticks -- Replaces the numeric x ticks with `labels` drawn at data positions `positions`, like R's `axis(1, at = positions, labels = labels)`.
-        #
-        #   Positions need not be sorted or inside the visible range. Two empty vectors restore the
-        #   numeric ticks.
-        #
-        #   References:
-        #   - R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html
-        #
-        #   usage: $obj x_ticks positions labels
-        #   args:
-        #     positions - list of double: x data coordinates of the ticks.
-        #     labels - list of string: Tick texts, one per position.
-        #   result: RPlot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If the two vectors differ in length; the plot is unchanged.
-        #   see: x_tick_labels(), y_ticks()
-        #   example:
-        #     const auto x = dm::seql(0.0, 6.283, 50);
-        #     auto plt = dm::Plot(x, dm::sin(x))
-        #                    .x_ticks({0.0, 3.1416, 6.2832}, {"0", "pi", "2 pi"})
-        #                    .y_ticks({-1.0, 0.0, 1.0}, {"min", "0", "max"});
-        #     std::print("{}\n", plt.x_tick_position_list()[1]);  // 3.1416
-        #
-        method x_ticks {positions labels} {}
-        # y_tick_labels -- Replaces the numeric y ticks with `labels` at y = 0, 1, 2, ..., like R's `axis(2, at = 0:(n - 1), labels = labels)`.
-        #
-        #   Clears any positions set by y_ticks(); an empty vector restores the numeric ticks.
-        #
-        #   References:
-        #   - R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html
-        #
-        #   usage: $obj y_tick_labels labels
-        #   args:
-        #     labels - list of string: Tick texts, in order.
-        #   result: RPlot - This plot, for chaining.
-        #   see: y_ticks(), x_tick_labels()
-        #   example:
-        #     auto plt = dm::Plot(dm::c(3.0, 5.0), dm::c(0.0, 1.0)).y_tick_labels({"no", "yes"});
-        #     std::print("{}\n", plt.y_tick_label_list().size());  // 2
-        #
-        method y_tick_labels {labels} {}
-        # y_ticks -- Replaces the numeric y ticks with `labels` drawn at data positions `positions`, like R's `axis(2, at = positions, labels = labels)`.
-        #
-        #   Two empty vectors restore the numeric ticks.
-        #
-        #   See x_ticks(), which sets both axes.
-        #
-        #   References:
-        #   - R `axis()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/axis.html
-        #
-        #   usage: $obj y_ticks positions labels
-        #   args:
-        #     positions - list of double: y data coordinates of the ticks.
-        #     labels - list of string: Tick texts, one per position.
-        #   result: RPlot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If the two vectors differ in length; the plot is unchanged.
-        #   see: y_tick_labels(), x_ticks()
-        #
-        method y_ticks {positions labels} {}
-        # margins -- Overrides the automatic outer margins around the plotting area, in pixels, like R's `par(mai =)` (which uses inches and orders bottom, left, top, right).
-        #
-        #   The automatic margins are left 90, right 24, top 72 (96 when a subtitle is set), and
-        #   bottom 84; they leave room for the title, axis labels, and ticks. Explicit margins are used
-        #   as given, with no extra room for a subtitle. Tight margins suit small multi-panel tiles
-        #   whose title and axis labels are empty. Rendering throws std::runtime_error if the margins
-        #   leave no plotting area.
-        #
-        #   References:
-        #   - R `par()` (`mai`, `mar`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
-        #
-        #   usage: $obj margins left right top bottom
-        #   args:
-        #     left - double: Left margin in pixels.
-        #     right - double: Right margin in pixels.
-        #     top - double: Top margin in pixels.
-        #     bottom - double: Bottom margin in pixels.
-        #   result: RPlot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If any margin is negative or non-finite; the plot is unchanged.
-        #   see: size(), tick_font_size(), RLayout
-        #   example:
-        #     auto tile = dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0))
-        #                     .set_title("").set_xlab("").set_ylab("")
-        #                     .margins(30, 10, 10, 20)
-        #                     .tick_font_size(9);
-        #     std::print("{} {}\n", tile.has_custom_margins(), tile.margin_left());  // true 30
-        #
-        method margins {left right top bottom} {}
-        # tick_font_size -- Sets the tick-label font size in pixels (default 12), like R's `cex.axis`.
-        #
-        #   In SVG output the size is used as given. The raster outputs (PNG, PDF, show()) draw tick
-        #   labels with half-size glyphs when the size is below 12.
-        #
-        #   See margins(), which shrinks the ticks for a small tile.
-        #
-        #   References:
-        #   - R `par()` (`cex.axis`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
-        #
-        #   usage: $obj tick_font_size pixels
-        #   args:
-        #     pixels - double: Font size in pixels.
-        #   result: RPlot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If `pixels` is not positive and finite; the plot is unchanged.
-        #   see: margins()
-        #
-        method tick_font_size {pixels} {}
-        # pretty_ticks -- Places numeric ticks at round values (default on) instead of six evenly spaced ticks across the range, in the spirit of R's `pretty()`.
-        #
-        #   The step is 1, 2, or 5 times a power of ten, chosen as the "nice number" nearest a fifth
-        #   of the visible range (Heckbert's rule), and ticks are its multiples inside the range.
-        #   That gives about four to seven ticks, close to R's `pretty()`: a padded range of -0.365
-        #   to 7.665 gets ticks at 0, 2, 4 and 6. Custom tick labels take precedence. The background
-        #   grid follows the ticks.
-        #
-        #   References:
-        #   - R `pretty()`: https://stat.ethz.ch/R-manual/R-devel/library/base/html/pretty.html
-        #   - P. S. Heckbert (1990). "Nice Numbers for Graph Labels". In Graphics Gems, 61-63.
-        #     Academic Press. doi:10.1016/B978-0-08-050753-8.50020-8
-        #
-        #   usage: $obj pretty_ticks ?enabled?
-        #   args:
-        #     enabled - bool, default true: True turns round ticks on; false restores six even ticks.
-        #   result: RPlot - This plot, for chaining.
-        #   see: x_ticks(), show_grid()
-        #   example:
-        #     auto plt = dm::Plot(dm::c(0.0, 100.0), dm::c(0.0, 1.0)).pretty_ticks();
-        #     std::print("{}\n", plt.to_svg().contains(">40</text>"));  // true: ticks 0, 20, ..., 100
-        #
-        method pretty_ticks {{enabled true}} {}
-        # points -- Adds a scatter series to this plot, like R's `points(x, y, col = color)`.
-        #
-        #   The coordinates are copied (or moved from rvalues) into a new series drawn above the
-        #   existing ones; axis ranges grow to include it. A nonempty `label` adds a row to the
-        #   automatic legend (shown only while no manual legend() entries exist).
-        #
-        #   References:
-        #   - R `points()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/points.html
-        #
-        #   Same as points(x, y, label, color, marker_size) with an empty label, so the
-        #   series stays out of the automatic legend.
-        #
-        #   Preserve a three-argument literal label when colors also accept string literals.
-        #
-        #   usage:
-        #     $obj points x:list of double y:list of double ?label:string? ?color:RGB? ?marker_size:double? -> RPlot
-        #     $obj points x:list of double y:list of double color:RGB ?marker_size:double? -> RPlot
-        #     $obj points x:list of double y:list of double label:string -> RPlot
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If the coordinates are empty or have different lengths.
-        #     {DATAMUNGE invalid_argument} For empty or mismatched coordinate vectors.
-        #   see: points_colored(), dm::points(), set_col(), points()
-        #   example:
-        #     const auto x = dm::seql(0.0, 6.0, 13);
-        #     auto plt = dm::Plot().set_title("sin and cos");
-        #     plt.points(x, dm::sin(x), "sin", dm::RGB{37, 99, 235})
-        #        .points(x, dm::cos(x), "cos", dm::RGB{220, 38, 38}, 6.0);
-        #     plt.save("trig.svg");  // automatic legend lists "sin" and "cos"
-        #   example:
-        #     auto plt = dm::Plot();
-        #     plt.points(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 9.0), dm::RGB{22, 163, 74}, 3.0);
-        #   example:
-        #     auto plt = dm::Plot().points(dm::c(0, 1), dm::c(1, 2), "red");
-        #     std::print("{}\n", plt.series()[0].label); // red
-        #
-        method points args {}
-        # points_colored -- Appends scatter points with a recycled per-point RGB(A) palette. Coordinates must have equal nonzero lengths; colors must not be empty. A partial palette cycle is allowed without a warning. Colors retain their own alpha. The series is unlabeled, so it never appears in the automatic legend.
-        #
-        #   References:
-        #   - R `points()` (vector `col`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/points.html
-        #
-        #   usage: $obj points_colored x y colors ?marker_size?
-        #   args:
-        #     x - list of double: Horizontal coordinates.
-        #     y - list of double: Vertical coordinates, paired with `x`.
-        #     colors - list of RGB: Palette; point i uses `colors[i % colors.size()]`.
-        #     marker_size - double, default 4.0: Marker radius in pixels (default 4).
-        #   result: RPlot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If the coordinate lengths or palette are invalid.
-        #   see: dm::points() and Points::set_col(), the pipe-friendly form of this call.
-        #   example:
-        #     const auto palette = dm::c(dm::RGB{255, 0, 0}, dm::RGB{0, 0, 255});
-        #     auto plt = dm::Plot().points_colored(dm::c(1.0, 2.0, 3.0), dm::c(3.0, 2.0, 1.0), palette);
-        #     std::print("{}\n", plt.series()[0].point_colors.size());  // 2 (red, blue, red)
-        #
-        method points_colored {x y colors {marker_size 4.0}} {}
-        # line -- Adds a line joining the points in input order, like R's `lines(x, y, col = color, lwd = stroke_width)`; same as lines().
-        #
-        #   The points are not sorted, so unsorted x draws a zigzag. The coordinates are copied (or
-        #   moved from rvalues) into a new Line series drawn above existing layers; axis ranges grow
-        #   to include it. A nonempty `label` adds a row to the automatic legend.
-        #
-        #   See lines().
-        #
-        #   References:
-        #   - R `lines()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/lines.html
-        #
-        #   usage: $obj line x y ?label? ?color? ?stroke_width?
-        #   args:
-        #     x - list of double: Horizontal coordinates, one per vertex.
-        #     y - list of double: Vertical coordinates, paired with `x` by position.
-        #     label - string, default {}: Legend text; empty (the default) keeps it out of the legend.
-        #     color - RGB, optional (C++ default value): Line color (default red `{220, 38, 38}`).
-        #     stroke_width - double, default 2.0: Line width in pixels (default 2).
-        #   result: RPlot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If the coordinates are empty or have different lengths.
-        #   see: lines(), plot()
-        #
-        method line {x y {label {}} {color {}} {stroke_width 2.0}} {}
-        # lines -- Adds a line joining the points in input order, like R's `lines(x, y, col = color, lwd = stroke_width)`.
-        #
-        #   Same as line(). The points are not sorted, so unsorted x draws a zigzag. The coordinates
-        #   are copied (or moved from rvalues) into a new Line series drawn above existing layers;
-        #   axis ranges grow to include it. A nonempty `label` adds a row to the automatic legend.
-        #
-        #   References:
-        #   - R `lines()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/lines.html
-        #
-        #   Unlabeled line shorthand: `lines(x, y, {r, g, b}, width)`.
-        #
-        #   Preserve a three-argument literal label when colors also accept string literals.
-        #
-        #   usage:
-        #     $obj lines x:list of double y:list of double ?label:string? ?color:RGB? ?stroke_width:double? -> RPlot
-        #     $obj lines x:list of double y:list of double color:RGB ?stroke_width:double? -> RPlot
-        #     $obj lines x:list of double y:list of double label:string -> RPlot
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If the coordinates are empty or have different lengths.
-        #     {DATAMUNGE invalid_argument} For empty or mismatched coordinate vectors.
-        #   see: line(), lines(std::vector<double>, std::vector<double>, RGB, double), plot(), lines()
-        #   example:
-        #     const auto x = dm::seql(0.0, 6.0, 25);
-        #     auto plt = dm::Plot(x, dm::sin(x) + dm::rnorm(0, 0.1, 25));
-        #     plt.lines(x, dm::sin(x), "sin(x)", dm::RGB{220, 38, 38}, 3.0);
-        #     std::print("{}\n", plt.series()[1].stroke_width);  // 3
-        #   example:
-        #     auto plt = dm::Plot().lines(dm::c(0.0, 1.0, 2.0), dm::c(0.0, 1.0, 0.0), dm::RGB{0, 0, 0}, 1.0);
-        #     std::print("{}\n", plt.series()[0].label.empty());  // true
-        #   example:
-        #     auto plt = dm::Plot().lines(dm::c(0, 1), dm::c(1, 2), "red");
-        #     std::print("{}\n", plt.series()[0].label); // red
-        #
-        method lines args {}
-        # bars -- Adds vertical bars centered at arbitrary x positions, the low-level form behind barplot() and hist() (R's `rect()` from 0 to each height).
-        #
-        #   Bar i spans x[i] +/- bar_width / 2 and rises from 0 to y[i] (negative heights point
-        #   down); the y range always includes 0. Bars are drawn 85% opaque in SVG output. A nonempty
-        #   `label` adds a row to the automatic legend.
-        #
-        #   References:
-        #   - R `rect()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/rect.html
-        #
-        #   usage: $obj bars x y ?label? ?color? ?bar_width?
-        #   args:
-        #     x - list of double: Bar centers, in data units.
-        #     y - list of double: Bar heights, paired with `x` by position.
-        #     label - string, default {}: Legend text; empty (the default) keeps it out of the legend.
-        #     color - RGB, optional (C++ default value): Bar color (default green `{22, 163, 74}`).
-        #     bar_width - double, default 0.80000000000000004: Bar width in data units (default 0.8).
-        #   result: RPlot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If the coordinates are empty or have different lengths.
-        #   see: barplot(), hist()
-        #   example:
-        #     auto plt = dm::Plot().bars(dm::c(1.0, 2.5, 4.0), dm::c(3.0, -1.0, 2.0), "net",
-        #                                dm::RGB{22, 163, 74}, 1.0);
-        #     std::print("{}\n", plt.series()[0].bar_width);  // 1
-        #
-        method bars {x y {label {}} {color {}} {bar_width 0.80000000000000004}} {}
-        # box -- Adds one box-and-whisker from precomputed statistics at an arbitrary x position, the low-level form behind boxplot() (R's `bxp()`).
-        #
-        #   Draws a box from `q1` to `q3` with a thicker line at `median`, whiskers out to
-        #   `whisker_lo` and `whisker_hi` with end caps, and one dot per outlier. The values are
-        #   not checked for order or finiteness. In SVG the box is filled at 35% opacity.
-        #
-        #   References:
-        #   - J. W. Tukey (1977). Exploratory Data Analysis. Addison-Wesley.
-        #   - R `bxp()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/bxp.html
-        #
-        #   usage: $obj box position whisker_lo q1 median q3 whisker_hi ?outliers? ?color? ?width?
-        #   args:
-        #     position - double: Box center, in x data units.
-        #     whisker_lo - double: Lower whisker end.
-        #     q1 - double: Lower box edge (first quartile).
-        #     median - double: Median line.
-        #     q3 - double: Upper box edge (third quartile).
-        #     whisker_hi - double: Upper whisker end.
-        #     outliers - list of double, optional (C++ default value): Values drawn as individual points (default none).
-        #     color - RGB, optional (C++ default value): Box, whisker, and outlier color (default light blue `{96, 165, 250}`).
-        #     width - double, default 0.59999999999999998: Box width in data units (default 0.6).
-        #   result: RPlot - This plot, for chaining.
-        #   see: boxplot()
-        #   example:
-        #     auto plt = dm::Plot().box(0.0, 1.0, 2.0, 3.0, 4.0, 5.0, {8.0}).box(1.0, 2.0, 3.0, 3.5, 4.0, 6.0);
-        #     std::print("{} {}\n", plt.series().size(), plt.series()[0].y.size());  // 2 6
-        #
-        method box {position whisker_lo q1 median q3 whisker_hi {outliers {}} {color {}} {width 0.59999999999999998}} {}
-        # abline -- Adds the reference line y = intercept + slope * x across the plotting area, like R's `abline(a = intercept, b = slope)`.
-        #
-        #   The line runs between the left and right edges of the visible x range and is drawn
-        #   beneath every data layer. It does not change the axis ranges, and it is not clipped to the
-        #   plotting area, so a steep line can extend into the margins. Stored as an ABLine.
-        #
-        #   References:
-        #   - R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html
-        #
-        #   usage: $obj abline intercept slope ?color? ?stroke_width?
-        #   args:
-        #     intercept - double: y value at x = 0.
-        #     slope - double: Change in y per unit x.
-        #     color - RGB, optional (C++ default value): Line color (default opaque black).
-        #     stroke_width - double, default 1.0: Line width in pixels (default 1).
-        #   result: RPlot - This plot, for chaining.
-        #   warning: Only to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`, `.pdf`, and show()) currently omit them.
-        #   see: abline_h(), abline_v(), qqline(), ABLine
-        #   example:
-        #     const auto x = dm::c(1.0, 2.0, 3.0, 4.0);
-        #     auto plt = dm::Plot(x, dm::c(2.1, 3.9, 6.2, 7.8))
-        #                    .abline(0.0, 2.0, dm::RGB{220, 38, 38})  // y = 2x
-        #                    .abline_h(5.0)
-        #                    .abline_v(2.5, dm::RGB{37, 99, 235}, 2.0);
-        #     std::print("{}\n", plt.reference_lines().size());  // 3
-        #     plt.save("ablines.svg");
-        #
-        method abline {intercept slope {color {}} {stroke_width 1.0}} {}
-        # abline_h -- Adds a horizontal reference line at y = `y_value`, like R's `abline(h = y_value)`.
-        #
-        #   Same as `abline(y_value, 0.0, color, stroke_width)`: drawn beneath the data and not
-        #   included in the axis ranges, so a value outside the visible y range is off the plot.
-        #
-        #   See abline().
-        #
-        #   References:
-        #   - R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html
-        #
-        #   usage: $obj abline_h y_value ?color? ?stroke_width?
-        #   args:
-        #     y_value - double: Height of the line, in data units.
-        #     color - RGB, optional (C++ default value): Line color (default opaque black).
-        #     stroke_width - double, default 1.0: Line width in pixels (default 1).
-        #   result: RPlot - This plot, for chaining.
-        #   warning: Only to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`, `.pdf`, and show()) currently omit them.
-        #   see: abline(), abline_v()
-        #
-        method abline_h {y_value {color {}} {stroke_width 1.0}} {}
-        # abline_v -- Adds a vertical reference line at x = `x_value`, like R's `abline(v = x_value)`.
-        #
-        #   Spans the full height of the plotting area beneath the data. Unlike horizontal and
-        #   sloped lines, it widens the automatic x range to include `x_value`.
-        #
-        #   See abline().
-        #
-        #   References:
-        #   - R `abline()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/abline.html
-        #
-        #   usage: $obj abline_v x_value ?color? ?stroke_width?
-        #   args:
-        #     x_value - double: Horizontal position of the line, in data units.
-        #     color - RGB, optional (C++ default value): Line color (default opaque black).
-        #     stroke_width - double, default 1.0: Line width in pixels (default 1).
-        #   result: RPlot - This plot, for chaining.
-        #   warning: Only to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`, `.pdf`, and show()) currently omit them.
-        #   see: abline(), abline_h()
-        #
-        method abline_v {x_value {color {}} {stroke_width 1.0}} {}
-        # qqline -- Adds the reference line of a normal Q-Q plot, like R's `qqline(y)`: the line through the first and third quartiles of `data` and of the standard normal.
-        #
-        #   Pass the same data given to qqnorm(). The sample quartiles are R's default "type 7"
-        #   quantiles, as in R's `qqline()` defaults (`probs = c(0.25, 0.75)`, `qtype = 7`). The
-        #   slope is the sample IQR divided by the normal IQR (about 1.349), so for normal data it
-        #   estimates the standard deviation and the intercept estimates the mean. Added through
-        #   abline().
-        #
-        #   References:
-        #   - R `qqline()`: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html
-        #   - R. J. Hyndman, Y. Fan (1996). "Sample Quantiles in Statistical Packages". The American
-        #     Statistician 50(4), 361-365. doi:10.1080/00031305.1996.10473566
-        #
-        #   usage: $obj qqline data ?color? ?stroke_width?
-        #   args:
-        #     data - list of double: The sample; at least two values. Taken by value, so the caller's data is unchanged.
-        #     color - RGB, optional (C++ default value): Line color (default red `{220, 38, 38}`).
-        #     stroke_width - double, default 1.5: Line width in pixels (default 1.5).
-        #   result: RPlot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If `data` has fewer than two values.
-        #   warning: Only to_svg() and `.svg` saves draw reference lines. The raster outputs (`.png`, `.pdf`, and show()) currently omit them.
-        #   see: qqnorm(), abline()
-        #   example:
-        #     const std::vector<double> sample{3.0, 1.0, 2.0, 5.0, 4.0};
-        #     auto plt = dm::Plot::qqnorm(sample).qqline(sample);
-        #     const auto& line = plt.reference_lines()[0];
-        #     std::print("{:.4f} {:.4f}\n", line.value, line.slope);  // 3.0000 1.4826
-        #
-        method qqline {data {color {}} {stroke_width 1.5}} {}
-        # legend -- Adds manual legend rows, like R's `legend(legend = labels, col = colors)`.
-        #
-        #   Each label is paired with the color at the same position and drawn as a swatch row in
-        #   the legend box. Once any manual row exists, it replaces the automatic legend built from
-        #   labeled series. Calling again appends more rows. Unlike dm::legend(), colors are not
-        #   recycled here: the vectors must match in length. Empty vectors add nothing.
-        #
-        #   References:
-        #   - R `legend()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/legend.html
-        #
-        #   usage: $obj legend labels colors
-        #   args:
-        #     labels - list of string: Row texts, in display order.
-        #     colors - list of RGB: Swatch colors, one per label.
-        #   result: RPlot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If `labels` and `colors` differ in length.
-        #   see: dm::legend() for the recycling, pipe-friendly layer.
-        #   example:
-        #     const auto up = dm::RGB{37, 99, 235};
-        #     const auto down = dm::RGB{220, 38, 38};
-        #     auto plt = dm::Plot();
-        #     plt.points(dm::c(1.0, 2.0), dm::c(1.0, 2.0), up)
-        #        .points(dm::c(1.0, 2.0), dm::c(2.0, 1.0), down)
-        #        .legend({"rising", "falling"}, {up, down});
-        #     std::print("{}\n", plt.legend_entries().size());  // 2
-        #
-        method legend {labels colors} {}
-        # text -- Draws `label` centered on the data point (`x`, `y`), like R's `text(x, y, labels = label)`.
-        #
-        #   The text is centered both horizontally and vertically on the point, like R's default
-        #   `adj`. The point counts toward the automatic axis ranges, but the text's extent does not,
-        #   so long labels near the edge can overflow. Text layers never appear in the legend, and
-        #   set_col() recolors them along with the data.
-        #
-        #   References:
-        #   - R `text()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/text.html
-        #
-        #   usage: $obj text x y label ?color? ?font_size?
-        #   args:
-        #     x - double: Horizontal position, in data units.
-        #     y - double: Vertical position, in data units.
-        #     label - string: The text to draw (XML-escaped in SVG output).
-        #     color - RGB, optional (C++ default value): Text color (default near-black `{17, 24, 39}`).
-        #     font_size - double, default 14.0: Font size in pixels (default 14).
-        #   result: RPlot - This plot, for chaining.
-        #   see: pie(), legend()
-        #   example:
-        #     auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 2.0))
-        #                    .text(2.0, 4.4, "peak", dm::RGB{220, 38, 38}, 16.0);
-        #     std::print("{} {}\n", plt.series()[1].label, plt.series()[1].marker_size);  // peak 16
-        #
-        method text {x y label {color {}} {font_size 14.0}} {}
-        # polygon -- Draws the closed polygon through the vertices (x[i], y[i]), like R's `polygon(x, y, col = color)`.
-        #
-        #   The last vertex joins the first automatically. Filled polygons (the default) are painted
-        #   with `color` (plus a 1-pixel outline in SVG; the raster fill uses the even-odd rule);
-        #   unfilled ones draw a 2-pixel outline only (R's default is unfilled). Translucent colors work well
-        #   for shaded regions such as confidence bands. Vertices count toward the axis ranges.
-        #
-        #   References:
-        #   - R `polygon()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/polygon.html
-        #
-        #   usage: $obj polygon x y ?color? ?filled?
-        #   args:
-        #     x - list of double: Vertex x coordinates, in order around the polygon.
-        #     y - list of double: Vertex y coordinates, paired with `x`.
-        #     color - RGB, optional (C++ default value): Fill (and outline) color (default blue `{37, 99, 235}`).
-        #     filled - bool, default true: True (the default) fills; false draws the outline only.
-        #   result: RPlot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If the coordinates are empty or have different lengths.
-        #   see: pie(), segments()
-        #   example:
-        #     auto plt = dm::Plot()
-        #                    .polygon({0.0, 1.0, 0.5}, {0.0, 0.0, 1.0}, dm::RGBA{37, 99, 235, 0.4})
-        #                    .polygon({0.2, 0.8, 0.8, 0.2}, {0.1, 0.1, 0.4, 0.4}, dm::RGB{0, 0, 0}, false);
-        #     std::print("{}\n", plt.series()[1].filled);  // false
-        #
-        method polygon {x y {color {}} {filled true}} {}
-        # image -- Draws a grid of coloured rectangles, one per value of `z`, like R's `image(x, y, z)`.
-        #
-        #   Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
-        #   beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
-        #   scale from `z_min` to `z_max`; NaN cells are left empty. Each cell is added as a filled
-        #   polygon, so the grid should have at most tens of thousands of cells.
-        #
-        #   References:
-        #   - R `image()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/image.html
-        #
-        #   usage: $obj image x y z ?palette? ?z_min? ?z_max?
-        #   args:
-        #     x - list of double: Cell centres along x, increasing (at least 2).
-        #     y - list of double: Cell centres along y, increasing (at least 2).
-        #     z - list of list of double: Values, z[i][j] at (x[i], y[j]); z.size() == x.size() and each row has y.size() entries.
-        #     palette - list of RGB, optional (C++ default value): Colours from low to high (default terrain_colors(12)).
-        #     z_min - double, optional (C++ default value): Value mapped to the first colour; NaN (the default) uses the smallest z.
-        #     z_max - double, optional (C++ default value): Value mapped to the last colour; NaN (the default) uses the largest z.
-        #   result: RPlot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If the sizes do not match, x or y is not increasing, or the palette is empty.
-        #   see: terrain_colors(), polygon()
-        #   example:
-        #     auto plt = dm::graphics::RPlot::create().image({0.0, 1.0}, {0.0, 1.0, 2.0}, {{1, 2, 3}, {4, 5, 6}});
-        #     std::print("{}\n", plt.series().size());  // 6
-        #
-        method image {x y z {palette {}} {z_min {}} {z_max {}}} {}
-        # segments -- Draws one straight segment from (x0[i], y0[i]) to (x1[i], y1[i]) for each i, like R's `segments(x0, y0, x1, y1)`.
-        #
-        #   All segments share `color` and `stroke_width` and form one Segment layer; their end
-        #   points count toward the axis ranges. Useful for error bars, residual sticks, and
-        #   dendrograms.
-        #
-        #   References:
-        #   - R `segments()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/segments.html
-        #
-        #   usage: $obj segments x0 y0 x1 y1 ?color? ?stroke_width?
-        #   args:
-        #     x0 - list of double: Start x coordinates.
-        #     y0 - list of double: Start y coordinates.
-        #     x1 - list of double: End x coordinates.
-        #     y1 - list of double: End y coordinates.
-        #     color - RGB, optional (C++ default value): Segment color (default opaque black).
-        #     stroke_width - double, default 1.0: Segment width in pixels (default 1).
-        #   result: RPlot - This plot, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If the four vectors differ in length or are empty.
-        #   see: abline(), polygon()
-        #   example:
-        #     const auto x = dm::c(1.0, 2.0, 3.0);
-        #     const auto y = dm::c(2.0, 3.5, 3.0);
-        #     auto plt = dm::Plot(x, y).segments(x, y - 0.5, x, y + 0.5);  // +/- 0.5 error bars
-        #     std::print("{}\n", plt.series()[1].x.size());  // 6 (start, end, start, end, ...)
-        #
-        method segments {x0 y0 x1 y1 {color {}} {stroke_width 1.0}} {}
-    }
-    # create_ -- Returns a fresh empty plot; same as the default constructor `dm::Plot()`.
-    #
-    #   Kept for language bindings, where a named factory reads better than a constructor.
-    #
-    #   usage: datamunge::RPlot create_
-    #   result: RPlot - An empty plot with default labels and styling.
-    #   see: RPlot()
-    #   example:
-    #     auto plt = dm::Plot::create();
-    #     std::print("{}\n", plt.series().size());  // 0
-    #
-    oo::objdefine RPlot method create_ {} {}
-    # plot -- Builds a scatter, line, or line-plus-points plot of `y` against `x`, like R's `plot(x, y, type = "p" | "l" | "b")`.
-    #
-    #   `"p"` (the default) adds one scatter series with 4-pixel markers; `"l"` adds one 2-pixel
-    #   line joining the points in input order; `"b"` adds the line and then unlabeled points on
-    #   top (R's `"b"` leaves gaps in the line around each point; this draws it through them). The
-    #   title and axis labels keep their defaults. `RPlot(x, y)` is `plot(x, y)`.
-    #
-    #   References:
-    #   - R `plot.default()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.default.html
-    #
-    #   usage: datamunge::RPlot plot x y ?type? ?label? ?color?
-    #   args:
-    #     x - list of double: Horizontal coordinates, one per point.
-    #     y - list of double: Vertical coordinates, paired with `x` by position.
-    #     type - string, default p: `"p"` (default), `"l"`, or `"b"`; case-sensitive.
-    #     label - string, default {}: Legend text; empty (the default) keeps the plot out of the automatic legend. With `"b"` only the line carries it.
-    #     color - RGB, optional (C++ default value): Color of the points and line (default blue `{37, 99, 235}`).
-    #   result: RPlot - A new plot holding the series.
-    #   errors:
-    #     {DATAMUNGE invalid_argument} If the coordinates are empty or differ in length, or `type` is not one of the three codes.
-    #   see: RPlot(std::vector<double>, std::vector<double>), points(), lines()
-    #   example:
-    #     const auto x = dm::seql(0.0, 4.0, 5);
-    #     auto plt = dm::Plot::plot(x, x * x, "b", "x squared");
-    #     std::print("{} series\n", plt.series().size());  // 2 series
-    #
-    oo::objdefine RPlot method plot {x y {type p} {label {}} {color {}}} {}
-    # hist -- Builds a frequency histogram of `data` with `bins` equal-width bins, like R's `hist(x, breaks = bins)`.
-    #
-    #   The bins split [min, max] of the data into equal widths (R instead treats `breaks` as a
-    #   suggestion and uses `pretty()` boundaries). Bins include their left edge and exclude their
-    #   right edge, except that the maximum goes in the final bin; R's default (`right = TRUE`) is
-    #   the opposite, so a value on an inner boundary is counted one bin higher here. Constant
-    #   data uses the range [value, value + 1]. Each bin is one bar of height equal to its count,
-    #   centered on the bin with width equal to the bin width. The title is "Histogram", the x
-    #   label "x", and the y label "Frequency". The data is consumed; the plot keeps only counts.
-    #
-    #   References:
-    #   - R `hist()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/hist.html
-    #
-    #   usage: datamunge::RPlot hist data ?bins? ?label? ?color?
-    #   args:
-    #     data - list of double: Observations; all must be finite.
-    #     bins - unsigned int, default 10: Number of bins (default 10).
-    #     label - string, default {}: Legend text; empty (the default) shows no legend.
-    #     color - RGB, optional (C++ default value): Bar color (default light blue `{96, 165, 250}`).
-    #   result: RPlot - A new plot holding one Bar series.
-    #   errors:
-    #     {DATAMUNGE invalid_argument} For empty/non-finite data, zero bins, or a range/bin width that cannot be represented as a finite positive double.
-    #   see: dm::Histogram, bars()
-    #   example:
-    #     auto plt = dm::Plot::hist({1.0, 2.0, 2.0, 3.0, 3.0, 3.0, 4.0}, 3);
-    #     const auto& bars = plt.series()[0];  // bins [1,2) [2,3) [3,4]
-    #     std::print("{} {} {}\n", bars.y[0], bars.y[1], bars.y[2]);  // 1 2 4
-    #
-    oo::objdefine RPlot method hist {data {bins 10} {label {}} {color {}}} {}
-    # barplot -- Builds a bar chart with one bar per height, like R's `barplot(heights, names.arg = names)`.
-    #
-    #   Bar i is centered at x = i (0, 1, 2, ...) and is 0.8 units wide (R puts default bars at
-    #   0.7, 1.9, 3.1, ...). Bars rise from 0, so negative heights point down, and the y range
-    #   always includes 0. Nonempty `names` become x tick labels under the bars. The title and
-    #   axis labels keep their defaults.
-    #
-    #   References:
-    #   - R `barplot()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/barplot.html
-    #
-    #   usage: datamunge::RPlot barplot heights ?names? ?label? ?color?
-    #   args:
-    #     heights - list of double: Bar heights, in display order.
-    #     names - list of string, optional (C++ default value): Tick labels, one per bar; empty (the default) keeps numeric ticks.
-    #     label - string, default {}: Legend text; empty (the default) shows no legend.
-    #     color - RGB, optional (C++ default value): Bar color (default green `{22, 163, 74}`).
-    #   result: RPlot - A new plot holding one Bar series.
-    #   errors:
-    #     {DATAMUNGE invalid_argument} If `heights` is empty or `names` is nonempty with a different length.
-    #   see: bars(), x_tick_labels()
-    #   example:
-    #     auto plt = dm::Plot::barplot({3.0, 5.0, 2.0}, {"a", "b", "c"}).set_title("Counts");
-    #     std::print("{} {}\n", plt.series()[0].x[2], plt.x_tick_label_list()[2]);  // 2 c
-    #
-    oo::objdefine RPlot method barplot {heights {names {}} {label {}} {color {}}} {}
-    # boxplot -- Builds side-by-side box-and-whisker plots, one per group, like R's `boxplot(list(...), names = names)`.
-    #
-    #   Group g is drawn at x = g (0, 1, 2, ...) as a 0.6-unit-wide box from the first to the
-    #   third quartile with a line at the median. Quartiles are R's default "type 7" sample
-    #   quantiles. Whiskers reach the most extreme values within 1.5 IQR of the box (Tukey's
-    #   rule), and values beyond are drawn as outlier points. R's `boxplot()` instead uses
-    #   Tukey's hinges (`fivenum()`), so for some sample sizes the box edges and the fences differ
-    #   slightly from R: for 1, ..., 9, 40 this gives quartiles 3.25 and 7.75 where R draws
-    #   hinges at 3 and 8. All boxes share `color`; the title and axis labels keep their defaults.
-    #
-    #   References:
-    #   - J. W. Tukey (1977). Exploratory Data Analysis. Addison-Wesley. (Box plot and the 1.5 IQR fences.)
-    #   - R. McGill, J. W. Tukey, W. A. Larsen (1978). "Variations of Box Plots". The American
-    #     Statistician 32(1), 12-16. doi:10.1080/00031305.1978.10479236
-    #   - R. J. Hyndman, Y. Fan (1996). "Sample Quantiles in Statistical Packages". The American
-    #     Statistician 50(4), 361-365. doi:10.1080/00031305.1996.10473566 (quantile type 7.)
-    #   - R `boxplot()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/boxplot.html
-    #   - R `boxplot.stats()`: https://stat.ethz.ch/R-manual/R-devel/library/grDevices/html/boxplot.stats.html
-    #
-    #   boxplot() with one color per box, like R's `boxplot(..., col = colors)`.
-    #
-    #   usage:
-    #     datamunge::RPlot boxplot groups:list of list of double ?names:list of string? ?color:RGB? -> RPlot
-    #     datamunge::RPlot boxplot groups:list of list of double names:list of string colors:list of RGB -> RPlot
-    #   errors:
-    #     {DATAMUNGE invalid_argument} If `groups` or any group is empty, or `names` is nonempty with a different length.
-    #     {DATAMUNGE invalid_argument} As boxplot(), or if `colors` is empty.
-    #   see: box(), x_tick_labels(), boxplot(std::vector<std::vector<double>>, std::vector<std::string>, RGB)
-    #   example:
-    #     auto plt = dm::Plot::boxplot({{1, 2, 3, 4, 5, 6, 7, 8, 9, 40}, {2, 4, 6}}, {"a", "b"});
-    #     const auto& y = plt.series()[0].y;  // whisker_lo, q1, median, q3, whisker_hi, outliers...
-    #     std::print("{} {} {} {} {} | {}\n", y[0], y[1], y[2], y[3], y[4], y[5]);
-    #     // 1 3.25 5.5 7.75 9 | 40
-    #     plt.save("boxes.svg");
-    #   example:
-    #     auto plt = dm::graphics::RPlot::boxplot({{1, 2, 3}, {2, 4, 6}}, {"a", "b"},
-    #                                         std::vector<dm::RGB>{{78, 121, 167}, {242, 142, 43}});
-    #
-    oo::objdefine RPlot method boxplot args {}
-    # pie -- Builds a pie chart with one wedge per value, like R's `pie(x, labels = names, col = colors, clockwise = TRUE)`.
-    #
-    #   Wedge i spans the fraction values[i] / sum(values) of the circle. Wedges start at 12
-    #   o'clock and run clockwise (R's default starts at 3 o'clock and runs counter-clockwise).
-    #   Each wedge is a filled unit-radius polygon with 24 arc segments. Names, when given, are
-    #   drawn at radius 1.15 beside the middle of each wedge's arc and also label the wedges, so the
-    #   automatic legend lists them. Colors are recycled; empty uses an 8-color built-in palette
-    #   starting blue, red, green. The axes and grid are hidden and both ranges are fixed at
-    #   [-1.4, 1.4]. The pie is drawn in data units, so it is round only when the plotting area is
-    #   square, e.g. `.size(598, 640)` with the default margins; the default 960x640 canvas draws an
-    #   ellipse.
-    #
-    #   References:
-    #   - R `pie()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/pie.html
-    #
-    #   usage: datamunge::RPlot pie values ?names? ?colors?
-    #   args:
-    #     values - list of double: Wedge sizes; nonnegative, with a positive sum.
-    #     names - list of string, optional (C++ default value): Wedge labels; empty (the default) draws none.
-    #     colors - list of RGB, optional (C++ default value): Wedge colors, recycled; empty (the default) uses the built-in palette.
-    #   result: RPlot - A new plot holding one Polygon series per wedge plus one Text series per name.
-    #   errors:
-    #     {DATAMUNGE invalid_argument} If `values` is empty, has a negative entry, or sums to 0, or `names` is nonempty with a different length.
-    #   see: polygon(), text()
-    #   example:
-    #     auto plt = dm::Plot::pie({3.0, 2.0, 1.0}, {"rent", "food", "fun"}).size(598, 640);
-    #     std::print("{}\n", plt.series().size());  // 6
-    #     plt.save("budget.svg");
-    #
-    oo::objdefine RPlot method pie {values {names {}} {colors {}}} {}
-    # curve -- Plots a function over [`from`, `to`] as a line, like R's `curve(expr, from, to, n)`.
-    #
-    #   Evaluates `f.call(x)` at `n` evenly spaced points including both ends, in increasing
-    #   order, and joins them with a 2-pixel line. `f` is used only during this call and is not
-    #   retained. Non-finite results are stored as-is. Exceptions thrown by `f.call()` propagate.
-    #
-    #   References:
-    #   - R `curve()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/curve.html
-    #
-    #   usage: datamunge::RPlot curve f from to ?n? ?label? ?color?
-    #   args:
-    #     f - Callback: The function to draw: a dm::Callback subclass overriding `call(double)`.
-    #     from - double: Left end of the range.
-    #     to - double: Right end; must be greater than `from`.
-    #     n - unsigned int, default 101: Number of sample points, at least 2 (default 101, as in R).
-    #     label - string, default {}: Legend text; empty (the default) shows no legend.
-    #     color - RGB, optional (C++ default value): Line color (default red `{220, 38, 38}`).
-    #   result: RPlot - A new plot holding one Line series.
-    #   errors:
-    #     {DATAMUNGE invalid_argument} If `n` is below 2 or `to` is not greater than `from`.
-    #   see: lines()
-    #   example:
-    #     struct Square : dm::Callback \{
-    #       double call(double x) override { return x * x; }
-    #     \};
-    #     Square square;
-    #     auto plt = dm::Plot::curve(square, -1.0, 1.0, 5);
-    #     std::print("{}\n", plt.series()[0].y);  // [1, 0.25, 0, 0.25, 1]
-    #
-    oo::objdefine RPlot method curve {f from to {n 101} {label {}} {color {}}} {}
-    # qqnorm -- Builds a normal Q-Q plot: the sorted `data` against standard-normal quantiles, like R's `qqnorm(y)`.
-    #
-    #   The i-th smallest value (i = 1..n) is plotted against the normal quantile of the plotting
-    #   position (i - 0.5) / n. R's `ppoints()` uses that rule only for n > 10 and
-    #   (i - 3/8) / (n + 1/4) for n <= 10, so the x coordinates differ from R for small samples.
-    #   Points that fall on a straight line indicate normally distributed data; add the reference
-    #   line with qqline(). The title is "Normal Q-Q", the axis labels "Theoretical Quantiles"
-    #   and "Sample Quantiles".
-    #
-    #   References:
-    #   - M. B. Wilk, R. Gnanadesikan (1968). "Probability plotting methods for the analysis of
-    #     data". Biometrika 55(1), 1-17. doi:10.1093/biomet/55.1.1
-    #   - R `qqnorm()`: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/qqnorm.html
-    #   - R `ppoints()`: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ppoints.html
-    #
-    #   usage: datamunge::RPlot qqnorm data ?label? ?color?
-    #   args:
-    #     data - list of double: The sample; at least two values. Consumed (sorted in place).
-    #     label - string, default sample: Legend text (default "sample", so the automatic legend shows one row; pass "" to hide it).
-    #     color - RGB, optional (C++ default value): Point color (default blue `{37, 99, 235}`).
-    #   result: RPlot - A new plot holding one Scatter series.
-    #   errors:
-    #     {DATAMUNGE invalid_argument} If `data` has fewer than two values.
-    #   see: qqline()
-    #   example:
-    #     const std::vector<double> sample{3.0, 1.0, 2.0, 5.0, 4.0};
-    #     auto plt = dm::Plot::qqnorm(sample).qqline(sample);
-    #     std::print("{:.4f}\n", plt.series()[0].x[0]);  // -1.2816
-    #
-    oo::objdefine RPlot method qqnorm {data {label sample} {color {}}} {}
-
-    # RLayout -- Tiles independently built plots into one multi-panel figure, like R's `par(mfrow = c(rows, cols))` followed by one plot per panel.
-    #
-    #   Create it with create(rows, cols), then add() up to rows * cols panels; they fill the grid
-    #   row by row. Each panel is copied (and its SVG rendered) at add() time, so later changes to
-    #   the original plot do not show and panels need not outlive the layout. Each cell is
-    #   `width / cols` by `(height - band) / rows` pixels, where band is title_band_px when a
-    #   figure title is set and 0 otherwise; every panel is scaled from its own canvas size into its
-    #   cell. The figure background is white. Unused cells stay empty.
-    #
-    #       const auto x = dm::seql(0.0, 6.0, 30);
-    #       auto fig = dm::graphics::RLayout::create(1, 2)
-    #                      .size(1200, 500)
-    #                      .title("Two views")
-    #                      .add(dm::Plot(x, dm::sin(x)).set_title("sin"))
-    #                      .add(dm::Plot(x, dm::cos(x)).set_title("cos"));
-    #       std::print("{} panels in {}x{}\n", fig.panel_count(), fig.rows(), fig.cols());
-    #       // 2 panels in 1x2
-    #       fig.save("two_views.svg");
-    #
-    #   - R `par()` (`mfrow`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
-    #
-    #   Create with `set obj [datamunge::RLayout new ...]`; `$obj destroy` (or `rename $obj {}`)
-    #   destroys the C++ object.
-    #
-    oo::class create RLayout {
-        superclass ::datamunge::NativeObject
-        # constructor -- Creates the C++ object (datamunge::graphics::RLayout::RLayout).
-        #
-        #   usage: datamunge::RLayout new
-        #
-        constructor {} {}
-        # add -- Copies `panel` into the next free cell, filling rows left to right, top to bottom.
-        #
-        #   The panel's SVG is rendered immediately and stored with the copy, so rendering errors
-        #   surface here and later edits to the original plot have no effect on the layout.
-        #
-        #   usage: $obj add panel
-        #   args:
-        #     panel - Plot: The plot to add; any RPlot (or other Plot) converts.
-        #   result: RLayout - This layout, for chaining.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If all rows * cols cells are already filled.
-        #     {DATAMUNGE runtime_error} If `panel` has no data series or its canvas is smaller than its margins.
-        #   see: panel(), panel_count()
-        #   example:
-        #     auto fig = dm::graphics::RLayout::create(1, 1).add(dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)));
-        #     try \{
-        #       fig.add(dm::Plot(dm::c(1.0), dm::c(1.0)));
-        #     \} catch (const std::invalid_argument& e) \{
-        #       std::print("{}\n", e.what());  // RLayout::add: layout is already full
-        #     \}
-        #
-        method add {panel} {}
-        # size -- Sets the size of the whole figure in pixels (default 960 by 640).
-        #
-        #   Panels keep their own canvas sizes and are scaled into their cells, so text in a panel
-        #   shrinks or grows with it; give panels a size close to their cell for readable labels.
-        #
-        #   See RLayout.
-        #
-        #   usage: $obj size width height
-        #   args:
-        #     width - unsigned int: Figure width in pixels.
-        #     height - unsigned int: Figure height in pixels, including the title band.
-        #   result: RLayout - This layout, for chaining.
-        #   see: title()
-        #
-        method size {width height} {}
-        # title -- Sets an optional figure-level heading drawn in a band above the panels, like R's `mtext(main, outer = TRUE)`; an empty string (the default) reserves no band.
-        #
-        #   See RLayout.
-        #
-        #   References:
-        #   - R `mtext()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/mtext.html
-        #
-        #   usage: $obj title value
-        #   args:
-        #     value - string: Heading text; the band is title_band_px pixels tall.
-        #   result: RLayout - This layout, for chaining.
-        #   see: title_text()
-        #
-        method title {value} {}
-        # rows -- Returns the number of panel rows given to create().
-        #
-        #   usage: $obj rows
-        #   result: unsigned int - Row count (at least 1).
-        #
-        method rows {} {}
-        # cols -- Returns the number of panel columns given to create().
-        #
-        #   usage: $obj cols
-        #   result: unsigned int - Column count (at least 1).
-        #
-        method cols {} {}
-        # width -- Returns the figure width in pixels.
-        #
-        #   usage: $obj width
-        #   result: unsigned int - Width set by size() (default 960).
-        #
-        method width {} {}
-        # height -- Returns the figure height in pixels.
-        #
-        #   usage: $obj height
-        #   result: unsigned int - Height set by size() (default 640).
-        #
-        method height {} {}
-        # panel_count -- Returns how many panels have been added.
-        #
-        #   usage: $obj panel_count
-        #   result: unsigned int - Panel count, at most rows() * cols().
-        #
-        method panel_count {} {}
-        # title_text -- Borrows the figure-level heading for the lifetime of this layout.
-        #
-        #   usage: $obj title_text
-        #   result: string - The title; empty (the default) when none is drawn.
-        #
-        method title_text {} {}
-        # panel -- Borrows the copy of the `index-th` added panel.
-        #
-        #   usage: $obj panel index
-        #   args:
-        #     index - unsigned int: Zero-based panel index, in the order panels were added.
-        #   result: Plot - The stored copy, valid until the next add() or the layout's destruction.
-        #   errors:
-        #     {DATAMUNGE out_of_range} If `index` is not below panel_count().
-        #   example:
-        #     auto fig = dm::graphics::RLayout::create(1, 2).add(dm::Plot(dm::c(1.0), dm::c(1.0)).set_title("A"));
-        #     std::print("{}\n", fig.panel(0).title_text());  // A
-        #
-        method panel {index} {}
-        # to_svg -- Renders the multi-panel figure as a standalone SVG document and returns it as a string.
-        #
-        #   Each panel becomes a nested `<svg>` scaled into its cell. A layout with no panels renders
-        #   as an empty white figure. The layout is not modified.
-        #
-        #   usage: $obj to_svg
-        #   result: string - The complete SVG text.
-        #   see: save()
-        #   example:
-        #     auto fig = dm::graphics::RLayout::create(2, 1).add(dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)));
-        #     std::print("{}\n", fig.to_svg().starts_with("<?xml"));  // true
-        #
-        method to_svg {} {}
-        # save -- Saves the figure, choosing the format from the extension: `.svg` (or none) writes SVG, `.png` / `.pdf` write the same tiled raster the X11 viewer shows.
-        #
-        #   The extension is case-sensitive and an existing file is overwritten. Raster panels are
-        #   re-rendered from the stored copies and scaled into their cells.
-        #
-        #   See RLayout.
-        #
-        #   usage: $obj save path
-        #   args:
-        #     path - string: Destination file.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} For any other extension.
-        #     {DATAMUNGE runtime_error} If the file cannot be written.
-        #   see: save_svg(), to_svg(), show()
-        #
-        method save {path} {}
-        # save_svg -- Writes to_svg() to `path` regardless of its extension.
-        #
-        #   usage: $obj save_svg path
-        #   args:
-        #     path - string: Destination file; an existing file is overwritten.
-        #   errors:
-        #     {DATAMUNGE runtime_error} If the file cannot be opened for writing.
-        #   see: save()
-        #
-        method save_svg {path} {}
-        # to_png -- Renders the tiled figure as PNG image bytes (the raster save() writes for `.png`).
-        #
-        #   usage: $obj to_png
-        #   result: list of unsigned int - The complete PNG file contents.
-        #   errors:
-        #     {DATAMUNGE runtime_error} If a panel cannot be rendered.
-        #   see: save_png(), to_svg()
-        #
-        method to_png {} {}
-        # to_pdf -- Renders the tiled figure as a one-page PDF holding the raster image.
-        #
-        #   usage: $obj to_pdf
-        #   result: list of unsigned int - The complete PDF file contents.
-        #   errors:
-        #     {DATAMUNGE runtime_error} If a panel cannot be rendered.
-        #   see: save_pdf(), to_png()
-        #
-        method to_pdf {} {}
-        # save_png -- Writes to_png() to `path` regardless of its extension.
-        #
-        #   usage: $obj save_png path
-        #   args:
-        #     path - string: Destination file; an existing file is overwritten.
-        #   errors:
-        #     {DATAMUNGE runtime_error} If the file cannot be written or a panel cannot be rendered.
-        #
-        method save_png {path} {}
-        # save_pdf -- Writes to_pdf() to `path` regardless of its extension.
-        #
-        #   usage: $obj save_pdf path
-        #   args:
-        #     path - string: Destination file; an existing file is overwritten.
-        #   errors:
-        #     {DATAMUNGE runtime_error} If the file cannot be written or a panel cannot be rendered.
-        #
-        method save_pdf {path} {}
-        # fit_panels -- Resizes every stored panel's canvas to its cell, so text keeps its pixel size instead of being scaled with the panel.
-        #
-        #   Call it after size() and title() (the title band changes the cell height). Panels added
-        #   later keep their own size until fit_panels() is called again. A cell whose shorter side is
-        #   under min_panel_px gets a canvas scaled up to that side (same aspect ratio), so its text is
-        #   drawn proportionally smaller instead of the margins overflowing the panel.
-        #
-        #   usage: $obj fit_panels
-        #   result: RLayout - This layout, for chaining.
-        #   see: size()
-        #   example:
-        #     auto fig = dm::graphics::RLayout::create(1, 2)
-        #                    .add(dm::Plot(dm::c(1.0, 2.0), dm::c(2.0, 1.0)))
-        #                    .add(dm::Plot(dm::c(1.0, 2.0), dm::c(1.0, 2.0)))
-        #                    .size(1000, 400)
-        #                    .fit_panels();
-        #     std::print("{}x{}\n", fig.panel(0).width(), fig.panel(0).height());  // 500x400
-        #
-        method fit_panels {} {}
-        # show -- Opens the tiled figure in the interactive X11 viewer; the toolbar zoom/pan buttons act on every panel's data bounds at once, keyboard zoom/pan scales the whole image.
-        #
-        #   Blocks until the window is closed (q or Escape). Use save() in headless code.
-        #
-        #   usage: $obj show ?title_hint?
-        #   args:
-        #     title_hint - string, default {}: Window title; empty (the default) uses title_text().
-        #   errors:
-        #     {DATAMUNGE runtime_error} If X11 support was not enabled at build time or no display is available.
-        #     {DATAMUNGE invalid_argument} If no panel was added.
-        #   see: save(), Plot::show()
-        #   example:
-        #     const auto x = dm::seql(0.0, 6.0, 30);
-        #     dm::graphics::RLayout::create(1, 2)
-        #         .add(dm::Plot(x, dm::sin(x)))
-        #         .add(dm::Plot(x, dm::cos(x)))
-        #         .show("Trig");
-        #
-        method show {{title_hint {}}} {}
-        # view -- Same as show(); kept as an alias for older code.
-        #
-        #   usage: $obj view ?title_hint?
-        #   args:
-        #     title_hint - string, default {}: Window title; empty (the default) uses title_text().
-        #   errors:
-        #     {DATAMUNGE runtime_error} As for show().
-        #     {DATAMUNGE invalid_argument} If no panel was added.
-        #   see: show()
-        #
-        method view {{title_hint {}}} {}
-    }
-    # create_ -- Creates an empty layout with `rows` by `cols` cells, like R's `par(mfrow = c(rows, cols))`.
-    #
-    #   The figure starts at 960 by 640 pixels with no title.
-    #
-    #   See RLayout.
-    #
-    #   References:
-    #   - R `par()` (`mfrow`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/par.html
-    #
-    #   usage: datamunge::RLayout create_ rows cols
-    #   args:
-    #     rows - unsigned int: Number of panel rows; must be positive.
-    #     cols - unsigned int: Number of panel columns; must be positive.
-    #   result: RLayout - The empty layout.
-    #   errors:
-    #     {DATAMUNGE invalid_argument} If `rows` or `cols` is 0.
-    #   see: add()
-    #
-    oo::objdefine RLayout method create_ {rows cols} {}
-    # title_band_px -- Height in pixels of the heading band reserved above the panels when a title is set.
-    #
-    #   value: unsigned int (read-only variable datamunge::RLayout::title_band_px)
-    #
-    variable RLayout::title_band_px
-    # min_panel_px -- Smallest canvas side fit_panels() gives a panel; smaller cells get a larger canvas with the cell's aspect ratio, scaled down when drawn, so the margins still fit.
-    #
-    #   value: unsigned int (read-only variable datamunge::RLayout::min_panel_px)
-    #
-    variable RLayout::min_panel_px
-
     # DTWResult -- Owned unrestricted scalar DTW result, preserving the original three-field layout. Distance is the unnormalized sum of absolute differences along the returned inclusive path. Default construction is an uncomputed placeholder. Copies own independent buffers. Positive lengths fit int; steps advance a, b or both by one.
     #
     #       const auto r=dm::geometry::dynamic_time_warping({1,2,3},{1,1,2,3});
@@ -10195,67 +11897,286 @@ namespace eval ::datamunge {
         method captured_entries {{value {}}} {}
     }
 
-    # KDTree2D -- A 2D k-d tree for nearest-neighbor / range queries over a fixed point set, built once (via a median-splitting, alternating-axis partition) at construction -- doesn't support incremental insertion/removal after that.
+    # KDNearestProbe -- Owned actual point or branch decision from the producing nearest traversal. Visit.measure is point distance; FarPlane.measure is absolute split-coordinate difference. Only FarPlane has a meaningful child index/explore_far flag. best indices use size_t max before any candidate; best distance initially infinity.
+    #
+    #       const auto t=dm::geometry::KDTree2D({{0,0}}).nearest_trace({1,0});
+    #       std::print("{} {}\n",t.probes[0].original_index,t.probes[0].best_index_after); // 0 0
+    #
+    #   Create with `set obj [datamunge::KDNearestProbe new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -action - KDProbeAction: Actual operation kind.
+    #     -original_index - unsigned int: Current node's original input identity.
+    #     -child_index - unsigned int: Actual far-child input identity, size_t max on Visit.
+    #     -axis - int: Actual split axis0:x,1:y.
+    #     -best_index_before - unsigned int
+    #     -best_index_after - unsigned int: Actual incumbent id after operation.
+    #     -explore_far - bool: Actual nonnull far-child traversal decision, false on Visit.
+    #
+    oo::class create KDNearestProbe {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::geometry::KDNearestProbe::KDNearestProbe).
+        #
+        #   usage: datamunge::KDNearestProbe new
+        #
+        constructor {} {}
+        # action -- Actual operation kind.
+        #
+        #   usage: $obj action ?value?
+        #   result: KDProbeAction (nothing when setting)
+        #
+        method action {{value {}}} {}
+        # original_index -- Current node's original input identity.
+        #
+        #   usage: $obj original_index ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method original_index {{value {}}} {}
+        # child_index -- Actual far-child input identity, size_t max on Visit.
+        #
+        #   usage: $obj child_index ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method child_index {{value {}}} {}
+        # axis -- Actual split axis0:x,1:y.
+        #
+        #   usage: $obj axis ?value?
+        #   result: int (nothing when setting)
+        #
+        method axis {{value {}}} {}
+        # best_index_before -- The field best_index_before.
+        #
+        #   usage: $obj best_index_before ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method best_index_before {{value {}}} {}
+        # best_index_after -- Actual incumbent id after operation.
+        #
+        #   usage: $obj best_index_after ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method best_index_after {{value {}}} {}
+        # explore_far -- Actual nonnull far-child traversal decision, false on Visit.
+        #
+        #   usage: $obj explore_far ?value?
+        #   result: bool (nothing when setting)
+        #
+        method explore_far {{value {}}} {}
+    }
+
+    # KDSearchWork -- Selected actual nearest-query work, not input copying, comparisons or elapsed time. One point-distance computation per visited node; plane tests only for nonnull far children. Pruned subtrees need not contain only one point.
+    #
+    #       std::print("{}\n",dm::geometry::KDTree2D({{0,0}}).nearest_trace({1,0}).work.visited_nodes); // 1
+    #
+    #   Create with `set obj [datamunge::KDSearchWork new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -visited_nodes - unsigned int: Actual entered nodes/point-distance computations.
+    #     -plane_tests - unsigned int: Actual nonnull far-child lower-bound decisions.
+    #     -pruned_subtrees - unsigned int: Actual nonnull far children excluded by plane bound.
+    #
+    oo::class create KDSearchWork {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::geometry::KDSearchWork::KDSearchWork).
+        #
+        #   usage: datamunge::KDSearchWork new
+        #
+        constructor {} {}
+        # visited_nodes -- Actual entered nodes/point-distance computations.
+        #
+        #   usage: $obj visited_nodes ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method visited_nodes {{value {}}} {}
+        # plane_tests -- Actual nonnull far-child lower-bound decisions.
+        #
+        #   usage: $obj plane_tests ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method plane_tests {{value {}}} {}
+        # pruned_subtrees -- Actual nonnull far children excluded by plane bound.
+        #
+        #   usage: $obj pruned_subtrees ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method pruned_subtrees {{value {}}} {}
+    }
+
+    # KDNearestTrace -- Owned original points, actual answer and chronological nearest-query operations. Trace copies original points in input order and captures actual visits/far decisions, without replay. Adds O(n+records) copy/storage beyond query work; no tree/input references survive. Long-double distances are rounded metrics, not exact-real nearest oracles for arbitrarily close inputs.
+    #
+    #       const auto t=dm::geometry::KDTree2D({{0,0},{3,4}}).nearest_trace({1,0});
+    #       std::print("{} {}\n",t.original_index,t.distance); // 0 1
+    #
+    #   Create with `set obj [datamunge::KDNearestTrace new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -query - Point2D: Owned finite query.
+    #     -point - Point2D: Owned actual selected stored point.
+    #     -original_index - unsigned int: Actual selected original identity, including duplicate points.
+    #     -points - list of Point2D: Owned complete original points, input order.
+    #     -work - KDSearchWork: Actual selected query work, excluding copies/validation.
+    #     -probes - list of KDNearestProbe: Actual chronological point/plane decisions.
+    #
+    oo::class create KDNearestTrace {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::geometry::KDNearestTrace::KDNearestTrace).
+        #
+        #   usage: datamunge::KDNearestTrace new
+        #
+        constructor {} {}
+        # query -- Owned finite query.
+        #
+        #   usage: $obj query ?value?
+        #   result: Point2D (nothing when setting)
+        #
+        method query {{value {}}} {}
+        # point -- Owned actual selected stored point.
+        #
+        #   usage: $obj point ?value?
+        #   result: Point2D (nothing when setting)
+        #
+        method point {{value {}}} {}
+        # original_index -- Actual selected original identity, including duplicate points.
+        #
+        #   usage: $obj original_index ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method original_index {{value {}}} {}
+        # points -- Owned complete original points, input order.
+        #
+        #   usage: $obj points ?value?
+        #   result: list of Point2D (nothing when setting)
+        #
+        method points {{value {}}} {}
+        # work -- Actual selected query work, excluding copies/validation.
+        #
+        #   usage: $obj work ?value?
+        #   result: KDSearchWork (nothing when setting)
+        #
+        method work {{value {}}} {}
+        # probes -- Actual chronological point/plane decisions.
+        #
+        #   usage: $obj probes ?value?
+        #   result: list of KDNearestProbe (nothing when setting)
+        #
+        method probes {{value {}}} {}
+    }
+
+    # KDTree2D -- Own a balanced alternating-axis median tree for planar nearest/k/radius queries. Finite points required. Stable deterministic build ties use other coordinate, then original input index; each node retains original identity. Nearest and k-nearest equal computed distances prefer earliest input index, including duplicates. Distances use widened coordinate subtraction and hypot, avoiding the old double square overflow/underflow; they remain rounded machine values. Construction expected O(n log(n+1)) work/O(n) owned storage; tree height O(log n). Queries can visit every node: no universal average O(log n) guarantee without distribution assumptions. No insertion/removal. Const queries use local state and share no mutable state; original caller data are not retained.
+    #
+    #       const dm::geometry::KDTree2D tree({{0,0},{3,4}});
+    #       std::print("{}\n",tree.nearest({1,0}).x); // 0
+    #
+    #   - Bentley(1975), Multidimensional binary search trees used for associative searching, https://doi.org/10.1145/361002.361007.
     #
     #   Create with `set obj [datamunge::KDTree2D new ...]`; `$obj destroy` (or `rename $obj {}`)
     #   destroys the C++ object.
     #
     oo::class create KDTree2D {
         superclass ::datamunge::NativeObject
-        # constructor -- Creates the C++ object (datamunge::geometry::KDTree2D::KDTree2D).
+        # constructor -- Validate/admit points and build the owned balanced median tree. The legacy by-value parameter copy occurs before validation; finite/input admission precedes internal indexed-record/node allocation. Complete point cap counts records, excluding call-boundary copy/capacity/byte/RAM overhead.
         #
-        #   usage: datamunge::KDTree2D new points
+        #   usage: datamunge::KDTree2D new points ?max_points?
         #   args:
-        #     points - list of Point2D
+        #     points - list of Point2D: Owned value argument, possibly empty; duplicates allowed.
+        #     max_points - unsigned int, default 1000000: Complete optional point ceiling, default million, zero off.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On a nonfinite coordinate.
+        #     {DATAMUNGE length_error} On signed-length/container/optional point limits.
+        #     {DATAMUNGE bad_alloc} On allocation failure.
+        #   example:
+        #     std::print("{}\n",dm::geometry::KDTree2D({{0,0}},1).size()); // 1
         #
-        constructor {points} {}
-        # empty -- Calls C++ datamunge::geometry::KDTree2D::empty.
+        constructor {points {max_points 1000000}} {}
+        # empty -- Report whether the original point set is empty.
         #
         #   usage: $obj empty
-        #   result: bool
+        #   result: bool - True exactly for zero stored points.
         #
         method empty {} {}
-        # size -- Calls C++ datamunge::geometry::KDTree2D::size.
+        # size -- Count stored points, including distinct identities at equal coordinates.
         #
         #   usage: $obj size
-        #   result: unsigned int
+        #   result: unsigned int - Original owned point count.
         #
         method size {} {}
-        # nearest -- The closest point to `query`. Throws std::logic_error if the tree is empty.
+        # nearest -- Return a nearest stored point under widened rounded hypot distance. Equal computed distances prefer the earliest original input. O(n) worst visited work/O(log n) recursion storage; no allocation/history/input copying.
         #
         #   usage: $obj nearest query
         #   args:
-        #     query - Point2D
-        #   result: Point2D
+        #     query - Point2D: Borrowed finite query, unchanged.
+        #   result: Point2D - Owned selected original coordinate, not a reference.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On nonfinite query, even for an empty tree.
+        #     {DATAMUNGE logic_error} On empty tree.
+        #     {DATAMUNGE overflow_error} If widened distance is nonfinite on this platform.
+        #   see: nearest_trace()
+        #   example:
+        #     std::print("{}\n",dm::geometry::KDTree2D({{0,0},{2,0}}).nearest({1,0}).x); // 0
         #
         method nearest {query} {}
-        # k_nearest -- The `k` closest points to `query`, nearest first. Returns fewer than `k` points if the tree itself has fewer than `k`.
+        # k_nearest -- Return up to k closest coordinates, ordered by widened distance then original id. Duplicate coordinates retain multiplicity. k=0/empty returns empty after finite query validation. O(n log(min(k,n)+1)) worst work, O(k+log n) working storage.
         #
         #   usage: $obj k_nearest query k
         #   args:
-        #     query - Point2D
-        #     k - unsigned int
-        #   result: list of Point2D
+        #     query - Point2D: Borrowed finite query.
+        #     k - unsigned int: Requested result count, clamped to tree size before heap use.
+        #   result: list of Point2D - Owned nearest-first coordinates, possibly fewer than k.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On nonfinite query.
+        #     {DATAMUNGE overflow_error} On nonfinite widened distance.
+        #     {DATAMUNGE bad_alloc} On heap/result allocation failure.
+        #   see: nearest(), points_in_radius()
+        #   example:
+        #     std::print("{}\n",dm::geometry::KDTree2D({{0,0},{2,0}}).k_nearest({1,0},5).size()); // 2
         #
         method k_nearest {query k} {}
-        # points_in_radius -- All points within `radius` (inclusive) of `query`, in no particular order.
+        # points_in_radius -- Return all stored coordinates with widened distance<=radius, in tree traversal order. Inclusive boundary, duplicate multiplicity. Negative/NaN radius rejects; positive infinity includes every point without requiring a finite norm. O(n) worst work, O(log n) recursion plus O(results) owned output.
         #
         #   usage: $obj points_in_radius query radius
         #   args:
-        #     query - Point2D
-        #     radius - double
-        #   result: list of Point2D
+        #     query - Point2D: Borrowed finite query, validated even for empty tree.
+        #     radius - double: Nonnegative radius in coordinate units, positive infinity allowed.
+        #   result: list of Point2D - Owned matching coordinates, no guaranteed distance sorting.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On nonfinite query or negative/NaN radius.
+        #     {DATAMUNGE overflow_error} On nonfinite widened distance for a finite-radius query.
+        #     {DATAMUNGE bad_alloc} On result allocation failure.
+        #   see: k_nearest()
+        #   example:
+        #     std::print("{}\n",dm::geometry::KDTree2D({{0,0},{2,0}}).points_in_radius({1,0},1).size()); // 2
         #
         method points_in_radius {query radius} {}
+        # nearest_trace -- Own the original cloud and record actual nearest traversal operations once. Same answer/arithmetic/ties as nearest(). Complete point copies add O(n); each point/plane record is admitted before its distance/decision. Default million-record cap, zero off; excludes vector capacity/byte/RAM overhead. Failed call exposes no partial trace and never mutates the tree.
+        #
+        #   usage: $obj nearest_trace query ?max_entries?
+        #   args:
+        #     query - Point2D: Borrowed finite query.
+        #     max_entries - unsigned int, default 1000000: Actual point/plane record ceiling, default million, zero off.
+        #   result: KDNearestTrace - Owned original cloud, actual nearest answer/work/chronology.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} On nonfinite query.
+        #     {DATAMUNGE logic_error} On empty tree.
+        #     {DATAMUNGE length_error} On enabled history ceiling/container/work overflow.
+        #     {DATAMUNGE overflow_error} On nonfinite widened distance.
+        #     {DATAMUNGE bad_alloc} On capture allocation failure.
+        #   see: KDNearestProbe
+        #   example:
+        #     std::print("{}\n",dm::geometry::KDTree2D({{0,0}}).nearest_trace({1,0}).work.visited_nodes); // 1
+        #
+        method nearest_trace {query {max_entries 1000000}} {}
     }
 
-    # Circle -- The C++ class datamunge::geometry::Circle.
+    # Circle -- Owned planar center and nonnegative radius in coordinate units. Storage alone does not validate geometry; checked producers require finiteness.
+    #
+    #       auto c=dm::geometry::min_enclosing_circle({{0,0},{2,0}});
+    #       std::print("{} {}\n",c.center.x,c.radius); // 1 1
     #
     #   Create with `set obj [datamunge::Circle new ...]`; `$obj destroy` (or `rename $obj {}`)
     #   destroys the C++ object.
     #   fields (`$obj cget -name`, `$obj configure -name value`):
-    #     -center - Point2D
-    #     -radius - double
+    #     -center - Point2D: Owned circle center.
+    #     -radius - double: Nonnegative radius for valid native results.
     #
     oo::class create Circle {
         superclass ::datamunge::NativeObject
@@ -10264,13 +12185,13 @@ namespace eval ::datamunge {
         #   usage: datamunge::Circle new
         #
         constructor {} {}
-        # center -- The field center.
+        # center -- Owned circle center.
         #
         #   usage: $obj center ?value?
         #   result: Point2D (nothing when setting)
         #
         method center {{value {}}} {}
-        # radius -- The field radius.
+        # radius -- Nonnegative radius for valid native results.
         #
         #   usage: $obj radius ?value?
         #   result: double (nothing when setting)
@@ -10278,14 +12199,468 @@ namespace eval ::datamunge {
         method radius {{value {}}} {}
     }
 
-    # DiameterResult -- The C++ class datamunge::geometry::DiameterResult.
+    # EnclosingCircleEvent -- Actual containment test and optional immediate boundary rebuild. Depth0 tests the next outer point,1 tests a preceding point under one fixed boundary point,2 tests under two. A failed test immediately rebuilds from one/two/three points respectively. Later nested events can rebuild again.
+    #
+    #       auto t=dm::geometry::min_enclosing_circle_trace({{0,0},{2,0}});
+    #       std::print("{}\n",t.events.size()); // 2
+    #
+    #   Create with `set obj [datamunge::EnclosingCircleEvent new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -depth - unsigned int: Actual nested-loop depth,0 through2.
+    #     -input_index - unsigned int: Original identity of the tested point.
+    #     -contained - bool: Actual tolerance-aware containment result.
+    #     -before - Circle: Actual circle before this test.
+    #     -after - Circle: Circle immediately after this test/rebuild.
+    #
+    oo::class create EnclosingCircleEvent {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::geometry::EnclosingCircleEvent::EnclosingCircleEvent).
+        #
+        #   usage: datamunge::EnclosingCircleEvent new
+        #
+        constructor {} {}
+        # depth -- Actual nested-loop depth,0 through2.
+        #
+        #   usage: $obj depth ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method depth {{value {}}} {}
+        # input_index -- Original identity of the tested point.
+        #
+        #   usage: $obj input_index ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method input_index {{value {}}} {}
+        # contained -- Actual tolerance-aware containment result.
+        #
+        #   usage: $obj contained ?value?
+        #   result: bool (nothing when setting)
+        #
+        method contained {{value {}}} {}
+        # before -- Actual circle before this test.
+        #
+        #   usage: $obj before ?value?
+        #   result: Circle (nothing when setting)
+        #
+        method before {{value {}}} {}
+        # after -- Circle immediately after this test/rebuild.
+        #
+        #   usage: $obj after ?value?
+        #   result: Circle (nothing when setting)
+        #
+        method after {{value {}}} {}
+    }
+
+    # EnclosingCircleTrace -- Owned original/order data and actual seeded incremental history. Capture units count original points, shuffled point copies, permutation IDs and event records. Scalar final/initial circle fields are not additional units.
+    #
+    #       auto t=dm::geometry::min_enclosing_circle_trace({{0,0},{2,0}});
+    #       std::print("{}\n",t.result.radius); // 1
+    #
+    #   Create with `set obj [datamunge::EnclosingCircleTrace new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -input - list of Point2D: Owned original finite coordinates.
+    #     -shuffled - list of Point2D: Actual MT19937-64 seed42 processing order.
+    #     -permutation - list of unsigned int: Original identity at every shuffled position.
+    #     -initial - Circle: Singleton circle at the first shuffled point.
+    #     -result - Circle: Actual final tolerance-aware enclosing circle.
+    #     -events - list of EnclosingCircleEvent: Actual tests and immediate rebuilds.
+    #     -captured_entries - unsigned int: Actual admitted capture units.
+    #
+    oo::class create EnclosingCircleTrace {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::geometry::EnclosingCircleTrace::EnclosingCircleTrace).
+        #
+        #   usage: datamunge::EnclosingCircleTrace new
+        #
+        constructor {} {}
+        # input -- Owned original finite coordinates.
+        #
+        #   usage: $obj input ?value?
+        #   result: list of Point2D (nothing when setting)
+        #
+        method input {{value {}}} {}
+        # shuffled -- Actual MT19937-64 seed42 processing order.
+        #
+        #   usage: $obj shuffled ?value?
+        #   result: list of Point2D (nothing when setting)
+        #
+        method shuffled {{value {}}} {}
+        # permutation -- Original identity at every shuffled position.
+        #
+        #   usage: $obj permutation ?value?
+        #   result: list of unsigned int (nothing when setting)
+        #
+        method permutation {{value {}}} {}
+        # initial -- Singleton circle at the first shuffled point.
+        #
+        #   usage: $obj initial ?value?
+        #   result: Circle (nothing when setting)
+        #
+        method initial {{value {}}} {}
+        # result -- Actual final tolerance-aware enclosing circle.
+        #
+        #   usage: $obj result ?value?
+        #   result: Circle (nothing when setting)
+        #
+        method result {{value {}}} {}
+        # events -- Actual tests and immediate rebuilds.
+        #
+        #   usage: $obj events ?value?
+        #   result: list of EnclosingCircleEvent (nothing when setting)
+        #
+        method events {{value {}}} {}
+        # captured_entries -- Actual admitted capture units.
+        #
+        #   usage: $obj captured_entries ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method captured_entries {{value {}}} {}
+    }
+
+    # EnclosingCircleCheck -- Tolerance-aware distances and containment diagnostics for a supplied circle. Residual is hypot(point-center)-radius. A point passes when residual is at most1e-9*max(1,radius). Counts describe tolerance, not exact support identities.
+    #
+    #       auto a=dm::geometry::enclosing_circle_check({{1,0},1},{{0,0},{2,0}});
+    #       std::print("{} {}\n",a.outside,a.near_boundary); // 0 2
+    #
+    #   Create with `set obj [datamunge::EnclosingCircleCheck new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -residuals - list of double: Owned signed radial residuals, original input order.
+    #     -outside - unsigned int: Residuals greater than the same containment tolerance.
+    #     -near_boundary - unsigned int
+    #
+    oo::class create EnclosingCircleCheck {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::geometry::EnclosingCircleCheck::EnclosingCircleCheck).
+        #
+        #   usage: datamunge::EnclosingCircleCheck new
+        #
+        constructor {} {}
+        # residuals -- Owned signed radial residuals, original input order.
+        #
+        #   usage: $obj residuals ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method residuals {{value {}}} {}
+        # outside -- Residuals greater than the same containment tolerance.
+        #
+        #   usage: $obj outside ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method outside {{value {}}} {}
+        # near_boundary -- The field near_boundary.
+        #
+        #   usage: $obj near_boundary ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method near_boundary {{value {}}} {}
+    }
+
+    # SegmentIntersectionRun -- Owned actual exact predicates and optional approximate unique point.
+    #
+    #       const dm::geometry::SegmentIntersectionRun value{};
+    #       std::print("{}\n",value.orientation_tests); // 0
+    #
+    #   Create with `set obj [datamunge::SegmentIntersectionRun new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -contact - SegmentContact
+    #     -orientations - list of int: Actual exact signs for p-q-r, p-q-s, r-s-p, r-s-q.
+    #     -orientation_tests - unsigned int: Actual sign calls, exactly four.
+    #     -bounding_tests - unsigned int: Actual closed bounding-box checks for zero-orientation candidates.
+    #     -first - Point2D: Point or lexicographically lower overlap endpoint; zero sentinel for None/unconstructed proper contact.
+    #     -second - Point2D: Same unique point or lexicographically upper overlap endpoint.
+    #     -point_constructed - bool: Actual point/overlap coordinates populated.
+    #
+    oo::class create SegmentIntersectionRun {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::geometry::SegmentIntersectionRun::SegmentIntersectionRun).
+        #
+        #   usage: datamunge::SegmentIntersectionRun new
+        #
+        constructor {} {}
+        # contact -- The field contact.
+        #
+        #   usage: $obj contact ?value?
+        #   result: SegmentContact (nothing when setting)
+        #
+        method contact {{value {}}} {}
+        # orientations -- Actual exact signs for p-q-r, p-q-s, r-s-p, r-s-q.
+        #
+        #   usage: $obj orientations ?value?
+        #   result: list of int (nothing when setting)
+        #
+        method orientations {{value {}}} {}
+        # orientation_tests -- Actual sign calls, exactly four.
+        #
+        #   usage: $obj orientation_tests ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method orientation_tests {{value {}}} {}
+        # bounding_tests -- Actual closed bounding-box checks for zero-orientation candidates.
+        #
+        #   usage: $obj bounding_tests ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method bounding_tests {{value {}}} {}
+        # first -- Point or lexicographically lower overlap endpoint; zero sentinel for None/unconstructed proper contact.
+        #
+        #   usage: $obj first ?value?
+        #   result: Point2D (nothing when setting)
+        #
+        method first {{value {}}} {}
+        # second -- Same unique point or lexicographically upper overlap endpoint.
+        #
+        #   usage: $obj second ?value?
+        #   result: Point2D (nothing when setting)
+        #
+        method second {{value {}}} {}
+        # point_constructed -- Actual point/overlap coordinates populated.
+        #
+        #   usage: $obj point_constructed ?value?
+        #   result: bool (nothing when setting)
+        #
+        method point_constructed {{value {}}} {}
+    }
+
+    # PolygonEarCandidate -- Actual candidate-ear decision at one stage of the remaining ring.
+    #
+    #       std::print("{}\n",dm::geometry::triangulate_polygon_trace({{0,0},{2,0},{2,2},{0,2}}).candidates[0].clipped); // true
+    #
+    #   Create with `set obj [datamunge::PolygonEarCandidate new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -ring_size - unsigned int: Remaining vertices before this candidate.
+    #     -triangle - Triangle: Original previous/current/next vertex ids.
+    #     -orientation - int: Exact local orientation in normalized CCW ring.
+    #     -containment_tests - unsigned int: Actual other-vertex containment queries before the first blocker.
+    #     -has_blocker - bool: True when another remaining vertex lies on or inside the candidate triangle.
+    #     -blocker - unsigned int: First actual blocking original id, meaningful only when has_blocker.
+    #     -clipped - bool: True when this actual candidate is removed and emitted.
+    #
+    oo::class create PolygonEarCandidate {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::geometry::PolygonEarCandidate::PolygonEarCandidate).
+        #
+        #   usage: datamunge::PolygonEarCandidate new
+        #
+        constructor {} {}
+        # ring_size -- Remaining vertices before this candidate.
+        #
+        #   usage: $obj ring_size ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method ring_size {{value {}}} {}
+        # triangle -- Original previous/current/next vertex ids.
+        #
+        #   usage: $obj triangle ?value?
+        #   result: Triangle (nothing when setting)
+        #
+        method triangle {{value {}}} {}
+        # orientation -- Exact local orientation in normalized CCW ring.
+        #
+        #   usage: $obj orientation ?value?
+        #   result: int (nothing when setting)
+        #
+        method orientation {{value {}}} {}
+        # containment_tests -- Actual other-vertex containment queries before the first blocker.
+        #
+        #   usage: $obj containment_tests ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method containment_tests {{value {}}} {}
+        # has_blocker -- True when another remaining vertex lies on or inside the candidate triangle.
+        #
+        #   usage: $obj has_blocker ?value?
+        #   result: bool (nothing when setting)
+        #
+        method has_blocker {{value {}}} {}
+        # blocker -- First actual blocking original id, meaningful only when has_blocker.
+        #
+        #   usage: $obj blocker ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method blocker {{value {}}} {}
+        # clipped -- True when this actual candidate is removed and emitted.
+        #
+        #   usage: $obj clipped ?value?
+        #   result: bool (nothing when setting)
+        #
+        method clipped {{value {}}} {}
+    }
+
+    # PolygonEarClip -- One actual emitted ear and its resulting remaining original ids.
+    #
+    #       std::print("{}\n",dm::geometry::triangulate_polygon_trace({{0,0},{2,0},{2,2},{0,2}}).clips[0].remaining.size()); // 3
+    #
+    #   Create with `set obj [datamunge::PolygonEarClip new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -triangle - Triangle: Actual emitted original-index triangle.
+    #     -remaining - list of unsigned int: Actual ring after erasing that ear's center vertex.
+    #
+    oo::class create PolygonEarClip {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::geometry::PolygonEarClip::PolygonEarClip).
+        #
+        #   usage: datamunge::PolygonEarClip new
+        #
+        constructor {} {}
+        # triangle -- Actual emitted original-index triangle.
+        #
+        #   usage: $obj triangle ?value?
+        #   result: Triangle (nothing when setting)
+        #
+        method triangle {{value {}}} {}
+        # remaining -- Actual ring after erasing that ear's center vertex.
+        #
+        #   usage: $obj remaining ?value?
+        #   result: list of unsigned int (nothing when setting)
+        #
+        method remaining {{value {}}} {}
+    }
+
+    # PolygonTriangulationOptions -- Predicate-work and retained-history policies, independently disabled by zero.
+    #
+    #       const dm::geometry::PolygonTriangulationOptions o;std::print("{}\n",o.max_predicates); // 1000000
+    #
+    #   Create with `set obj [datamunge::PolygonTriangulationOptions new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -max_predicates - unsigned int
+    #     -max_trace_entries - unsigned int
+    #
+    oo::class create PolygonTriangulationOptions {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::geometry::PolygonTriangulationOptions::PolygonTriangulationOptions).
+        #
+        #   usage: datamunge::PolygonTriangulationOptions new
+        #
+        constructor {} {}
+        # max_predicates -- The field max_predicates.
+        #
+        #   usage: $obj max_predicates ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method max_predicates {{value {}}} {}
+        # max_trace_entries -- The field max_trace_entries.
+        #
+        #   usage: $obj max_trace_entries ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method max_trace_entries {{value {}}} {}
+    }
+
+    # PolygonTriangulationRun -- Owned triangulation and selected actual predicate/candidate counts.
+    #
+    #       std::print("{}\n",dm::geometry::triangulate_polygon_run({{0,0},{2,0},{2,2},{0,2}}).triangles.size()); // 2
+    #
+    #   Create with `set obj [datamunge::PolygonTriangulationRun new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -triangles - list of Triangle: Original vertex ids; n-2 nondegenerate triangles for valid n>=3.
+    #     -reversed - bool: True if an n>3 clockwise ring was actually reversed.
+    #     -orientations - unsigned int: Actual exact orientation calls, including input validation.
+    #     -candidates - unsigned int: Actual candidate centers inspected during clipping.
+    #     -containment_tests - unsigned int: Actual other-point closed-triangle queries.
+    #
+    oo::class create PolygonTriangulationRun {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::geometry::PolygonTriangulationRun::PolygonTriangulationRun).
+        #
+        #   usage: datamunge::PolygonTriangulationRun new
+        #
+        constructor {} {}
+        # triangles -- Original vertex ids; n-2 nondegenerate triangles for valid n>=3.
+        #
+        #   usage: $obj triangles ?value?
+        #   result: list of Triangle (nothing when setting)
+        #
+        method triangles {{value {}}} {}
+        # reversed -- True if an n>3 clockwise ring was actually reversed.
+        #
+        #   usage: $obj reversed ?value?
+        #   result: bool (nothing when setting)
+        #
+        method reversed {{value {}}} {}
+        # orientations -- Actual exact orientation calls, including input validation.
+        #
+        #   usage: $obj orientations ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method orientations {{value {}}} {}
+        # candidates -- Actual candidate centers inspected during clipping.
+        #
+        #   usage: $obj candidates ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method candidates {{value {}}} {}
+        # containment_tests -- Actual other-point closed-triangle queries.
+        #
+        #   usage: $obj containment_tests ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method containment_tests {{value {}}} {}
+    }
+
+    # PolygonTriangulationTrace -- Owned actual ear decisions and post-erasure ring histories.
+    #
+    #       std::print("{}\n",dm::geometry::triangulate_polygon_trace({{0,0},{2,0},{2,2},{0,2}}).initial_ring.size()); // 4
+    #
+    #   Create with `set obj [datamunge::PolygonTriangulationTrace new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -run - PolygonTriangulationRun: Output and counts from the producing run.
+    #     -initial_ring - list of unsigned int: Actual initial original-index ring after optional reversal.
+    #     -candidates - list of PolygonEarCandidate: Actual tests, including rejected reflex/blocked vertices.
+    #     -clips - list of PolygonEarClip: Actual emitted ears and post-erasure rings; final triangle is in run.triangles.
+    #
+    oo::class create PolygonTriangulationTrace {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::geometry::PolygonTriangulationTrace::PolygonTriangulationTrace).
+        #
+        #   usage: datamunge::PolygonTriangulationTrace new
+        #
+        constructor {} {}
+        # run -- Output and counts from the producing run.
+        #
+        #   usage: $obj run ?value?
+        #   result: PolygonTriangulationRun (nothing when setting)
+        #
+        method run {{value {}}} {}
+        # initial_ring -- Actual initial original-index ring after optional reversal.
+        #
+        #   usage: $obj initial_ring ?value?
+        #   result: list of unsigned int (nothing when setting)
+        #
+        method initial_ring {{value {}}} {}
+        # candidates -- Actual tests, including rejected reflex/blocked vertices.
+        #
+        #   usage: $obj candidates ?value?
+        #   result: list of PolygonEarCandidate (nothing when setting)
+        #
+        method candidates {{value {}}} {}
+        # clips -- Actual emitted ears and post-erasure rings; final triangle is in run.triangles.
+        #
+        #   usage: $obj clips ?value?
+        #   result: list of PolygonEarClip (nothing when setting)
+        #
+        method clips {{value {}}} {}
+    }
+
+    # DiameterResult -- Owned actual farthest endpoints and finite Euclidean separation.
+    #
+    #       const dm::geometry::DiameterResult value{};
+    #       std::print("{}\n",value.distance); // 0
     #
     #   Create with `set obj [datamunge::DiameterResult new ...]`; `$obj destroy` (or `rename $obj {}`)
     #   destroys the C++ object.
     #   fields (`$obj cget -name`, `$obj configure -name value`):
-    #     -a - Point2D
-    #     -b - Point2D
-    #     -distance - double
+    #     -a - Point2D: First actual canonical hull endpoint.
+    #     -b - Point2D: Second actual canonical hull endpoint.
+    #     -distance - double: Finite Euclidean separation in coordinate units.
     #
     oo::class create DiameterResult {
         superclass ::datamunge::NativeObject
@@ -10294,19 +12669,19 @@ namespace eval ::datamunge {
         #   usage: datamunge::DiameterResult new
         #
         constructor {} {}
-        # a -- The field a.
+        # a -- First actual canonical hull endpoint.
         #
         #   usage: $obj a ?value?
         #   result: Point2D (nothing when setting)
         #
         method a {{value {}}} {}
-        # b -- The field b.
+        # b -- Second actual canonical hull endpoint.
         #
         #   usage: $obj b ?value?
         #   result: Point2D (nothing when setting)
         #
         method b {{value {}}} {}
-        # distance -- The field distance.
+        # distance -- Finite Euclidean separation in coordinate units.
         #
         #   usage: $obj distance ?value?
         #   result: double (nothing when setting)
@@ -10314,47 +12689,170 @@ namespace eval ::datamunge {
         method distance {{value {}}} {}
     }
 
-    # MinimumBoundingRectangle -- The C++ class datamunge::geometry::MinimumBoundingRectangle.
+    # DiameterOptions -- Complete input, actual-event and retained-event policies; zero disables a cap.
     #
-    #   Create with `set obj [datamunge::MinimumBoundingRectangle new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #       const dm::geometry::DiameterOptions value{};
+    #       std::print("{}\n",value.max_points); // 1000000
+    #
+    #   Create with `set obj [datamunge::DiameterOptions new ...]`; `$obj destroy` (or `rename $obj {}`)
     #   destroys the C++ object.
     #   fields (`$obj cget -name`, `$obj configure -name value`):
-    #     -corners - list of Point2D: The four corners, in order (so consecutive corners are adjacent, matching this module's polygon convention elsewhere).
-    #     -width - double
-    #     -height - double
-    #     -area - double
+    #     -max_points - unsigned int: Complete original point count.
+    #     -max_events - unsigned int: Actual area comparisons plus farthest-pair tests.
+    #     -max_trace_entries - unsigned int: Actual retained area/pair events.
     #
-    oo::class create MinimumBoundingRectangle {
+    oo::class create DiameterOptions {
         superclass ::datamunge::NativeObject
-        # constructor -- Creates the C++ object (datamunge::geometry::MinimumBoundingRectangle::MinimumBoundingRectangle).
+        # constructor -- Creates the C++ object (datamunge::geometry::DiameterOptions::DiameterOptions).
         #
-        #   usage: datamunge::MinimumBoundingRectangle new
+        #   usage: datamunge::DiameterOptions new
         #
         constructor {} {}
-        # corners -- The four corners, in order (so consecutive corners are adjacent, matching this module's polygon convention elsewhere).
+        # max_points -- Complete original point count.
         #
-        #   usage: $obj corners ?value?
+        #   usage: $obj max_points ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method max_points {{value {}}} {}
+        # max_events -- Actual area comparisons plus farthest-pair tests.
+        #
+        #   usage: $obj max_events ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method max_events {{value {}}} {}
+        # max_trace_entries -- Actual retained area/pair events.
+        #
+        #   usage: $obj max_trace_entries ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method max_trace_entries {{value {}}} {}
+    }
+
+    # CaliperEvent -- One actual support-pointer decision or farthest-pair test.
+    #
+    #       const dm::geometry::CaliperEvent value{};
+    #       std::print("{}\n",value.area_sign); // 0
+    #
+    #   Create with `set obj [datamunge::CaliperEvent new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -kind - CaliperEventKind: Actual producing branch.
+    #     -first - unsigned int: Edge start for area tests, first candidate endpoint for pair tests.
+    #     -second - unsigned int: Current antipode or second actual candidate endpoint.
+    #     -next - unsigned int: Next proposed antipode; zero outside area tests.
+    #     -area_sign - int: Exact sign of next minus current baseline area; zero for pair tests.
+    #     -distance - double: Actual tested pair distance; zero outside pair tests.
+    #     -improved - bool: Whether this actual candidate became the strictly larger best distance.
+    #
+    oo::class create CaliperEvent {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::geometry::CaliperEvent::CaliperEvent).
+        #
+        #   usage: datamunge::CaliperEvent new
+        #
+        constructor {} {}
+        # kind -- Actual producing branch.
+        #
+        #   usage: $obj kind ?value?
+        #   result: CaliperEventKind (nothing when setting)
+        #
+        method kind {{value {}}} {}
+        # first -- Edge start for area tests, first candidate endpoint for pair tests.
+        #
+        #   usage: $obj first ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method first {{value {}}} {}
+        # second -- Current antipode or second actual candidate endpoint.
+        #
+        #   usage: $obj second ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method second {{value {}}} {}
+        # next -- Next proposed antipode; zero outside area tests.
+        #
+        #   usage: $obj next ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method next {{value {}}} {}
+        # area_sign -- Exact sign of next minus current baseline area; zero for pair tests.
+        #
+        #   usage: $obj area_sign ?value?
+        #   result: int (nothing when setting)
+        #
+        method area_sign {{value {}}} {}
+        # distance -- Actual tested pair distance; zero outside pair tests.
+        #
+        #   usage: $obj distance ?value?
+        #   result: double (nothing when setting)
+        #
+        method distance {{value {}}} {}
+        # improved -- Whether this actual candidate became the strictly larger best distance.
+        #
+        #   usage: $obj improved ?value?
+        #   result: bool (nothing when setting)
+        #
+        method improved {{value {}}} {}
+    }
+
+    # DiameterRun -- Owned actual hull/diameter and selected rotating-pointer work.
+    #
+    #       const dm::geometry::DiameterRun value{};
+    #       std::print("{}\n",value.pointer_advances); // 0
+    #
+    #   Create with `set obj [datamunge::DiameterRun new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -result - DiameterResult: Actual winning pair, first encountered wins equal represented distances.
+    #     -hull - list of Point2D: Owned canonical CCW hull used by this execution.
+    #     -area_tests - unsigned int: Actual exact baseline-area comparisons.
+    #     -pair_tests - unsigned int: Actual widened Euclidean candidate tests.
+    #     -pointer_advances - unsigned int: Actual committed forward antipode changes.
+    #     -events - list of CaliperEvent: Actual optional chronological support/pair events.
+    #
+    oo::class create DiameterRun {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::geometry::DiameterRun::DiameterRun).
+        #
+        #   usage: datamunge::DiameterRun new
+        #
+        constructor {} {}
+        # result -- Actual winning pair, first encountered wins equal represented distances.
+        #
+        #   usage: $obj result ?value?
+        #   result: DiameterResult (nothing when setting)
+        #
+        method result {{value {}}} {}
+        # hull -- Owned canonical CCW hull used by this execution.
+        #
+        #   usage: $obj hull ?value?
         #   result: list of Point2D (nothing when setting)
         #
-        method corners {{value {}}} {}
-        # width -- The field width.
+        method hull {{value {}}} {}
+        # area_tests -- Actual exact baseline-area comparisons.
         #
-        #   usage: $obj width ?value?
-        #   result: double (nothing when setting)
+        #   usage: $obj area_tests ?value?
+        #   result: unsigned int (nothing when setting)
         #
-        method width {{value {}}} {}
-        # height -- The field height.
+        method area_tests {{value {}}} {}
+        # pair_tests -- Actual widened Euclidean candidate tests.
         #
-        #   usage: $obj height ?value?
-        #   result: double (nothing when setting)
+        #   usage: $obj pair_tests ?value?
+        #   result: unsigned int (nothing when setting)
         #
-        method height {{value {}}} {}
-        # area -- The field area.
+        method pair_tests {{value {}}} {}
+        # pointer_advances -- Actual committed forward antipode changes.
         #
-        #   usage: $obj area ?value?
-        #   result: double (nothing when setting)
+        #   usage: $obj pointer_advances ?value?
+        #   result: unsigned int (nothing when setting)
         #
-        method area {{value {}}} {}
+        method pointer_advances {{value {}}} {}
+        # events -- Actual optional chronological support/pair events.
+        #
+        #   usage: $obj events ?value?
+        #   result: list of CaliperEvent (nothing when setting)
+        #
+        method events {{value {}}} {}
     }
 
     # VoronoiDiagram -- The C++ class datamunge::geometry::VoronoiDiagram.
@@ -10519,7 +13017,9 @@ namespace eval ::datamunge {
         method text {} {}
     }
 
-    # RHS -- Right-hand side of a first-order ODE system dy/dt = f(t, y): R x R^n -> R^n. Director-enabled only in the Python binding, matching datamunge::filter::VectorFunction (the closest existing precedent -- a vector<double>-returning pure-virtual director): every other SWIG backend either has no director support at all, or -- confirmed by a real compile failure while wiring this class up in R -- cannot generate a working director wrapper for a virtual method that returns std::vector<double>. Every other binding can only use ODESolver::solve_builtin()'s fixed set of named systems, since a live user-supplied RHS requires exactly that subclassing.
+    # RHS -- Caller-defined derivative callback dy/dt=f(t,y), without retained solver-owned references. The solver requires finite matching-dimensional returns and guards stages/call budgets before invoking it. User callback exceptions/effects propagate and are not rolled back. Thread safety belongs to the callback implementation. Configured SWIG director support is backend-specific; named builtin systems remain available independently of subclassing support. No all-binding claim.
+    #
+    #       struct F:dm::ode::RHS{std::vector<double>evaluate(double,const std::vector<double>&y)override{return {-y[0]};}};F f;std::print("{}\n",f.evaluate(0,{1})[0]); // -1
     #
     #   Abstract: `datamunge::RHS new` works only through a Tcl subclass that implements
     #   the pure virtual methods.
@@ -10534,28 +13034,33 @@ namespace eval ::datamunge {
         #   usage: datamunge::RHS new
         #
         constructor {} {}
-        # evaluate -- Calls C++ datamunge::ode::RHS::evaluate.
+        # evaluate -- Evaluate a complete derivative vector at one actual time/state.
         #
         #   usage: $obj evaluate t y
         #   args:
-        #     t - double
-        #     y - list of double
-        #   result: list of double
+        #     t - double: Actual finite stage time supplied by solver.
+        #     y - list of double: Actual finite fixed-dimensional stage,borrowed only for this call.
+        #   result: list of double - Owned finite derivative vector with the same dimension as y.
+        #   see: ODESolver::solve()
+        #   example:
+        #     struct F:dm::ode::RHS{std::vector<double>evaluate(double,const std::vector<double>&y)override{return {-y[0]};}};F f;std::print("{}\n",f.evaluate(0,{2})[0]); // -2
         #
         method evaluate {t y} {}
     }
 
-    # ODEOptions -- The C++ class datamunge::ode::ODEOptions.
+    # ODEOptions -- Original-order numerical controls for all native forward methods.
+    #
+    #       dm::ode::ODEOptions o;std::print("{}\n",o.step_size); // 0.01
     #
     #   Create with `set obj [datamunge::ODEOptions new ...]`; `$obj destroy` (or `rename $obj {}`)
     #   destroys the C++ object.
     #   fields (`$obj cget -name`, `$obj configure -name value`):
-    #     -method - StepMethod
-    #     -multistep_order - unsigned int: Order (2-4) for AdamsBashforth/AdamsMoulton; ignored by every other method.
-    #     -step_size - double: Fixed step size for every method except RK45, where it is only the *initial* step (subsequent steps are chosen adaptively).
-    #     -abs_tol - double: RK45-only: local error tolerances driving adaptive step-size control.
+    #     -method - StepMethod: Original selected known method.
+    #     -multistep_order - unsigned int: Adams order clamped to2..4, ignored by one-step methods.
+    #     -step_size - double: Finite positive fixed step or initial RK45 trial step.
+    #     -abs_tol - double
     #     -rel_tol - double
-    #     -max_step - double: RK45-only: hard cap on step size; 0 means unbounded (capped only by t_end - t_start).
+    #     -max_step - double
     #
     oo::class create ODEOptions {
         superclass ::datamunge::NativeObject
@@ -10564,25 +13069,25 @@ namespace eval ::datamunge {
         #   usage: datamunge::ODEOptions new
         #
         constructor {} {}
-        # method -- The field method.
+        # method -- Original selected known method.
         #
         #   usage: $obj method ?value?
         #   result: StepMethod (nothing when setting)
         #
         method method {{value {}}} {}
-        # multistep_order -- Order (2-4) for AdamsBashforth/AdamsMoulton; ignored by every other method.
+        # multistep_order -- Adams order clamped to2..4, ignored by one-step methods.
         #
         #   usage: $obj multistep_order ?value?
         #   result: unsigned int (nothing when setting)
         #
         method multistep_order {{value {}}} {}
-        # step_size -- Fixed step size for every method except RK45, where it is only the *initial* step (subsequent steps are chosen adaptively).
+        # step_size -- Finite positive fixed step or initial RK45 trial step.
         #
         #   usage: $obj step_size ?value?
         #   result: double (nothing when setting)
         #
         method step_size {{value {}}} {}
-        # abs_tol -- RK45-only: local error tolerances driving adaptive step-size control.
+        # abs_tol -- The field abs_tol.
         #
         #   usage: $obj abs_tol ?value?
         #   result: double (nothing when setting)
@@ -10594,7 +13099,7 @@ namespace eval ::datamunge {
         #   result: double (nothing when setting)
         #
         method rel_tol {{value {}}} {}
-        # max_step -- RK45-only: hard cap on step size; 0 means unbounded (capped only by t_end - t_start).
+        # max_step -- The field max_step.
         #
         #   usage: $obj max_step ?value?
         #   result: double (nothing when setting)
@@ -10602,12 +13107,59 @@ namespace eval ::datamunge {
         method max_step {{value {}}} {}
     }
 
-    # ODESolution -- One numerically integrated trajectory: t[i] paired with y[i] (the full state vector at that time), in increasing-time order, always including both endpoints. `t` and `y` are public fields for direct C++ use, but are not exposed to language bindings (a container-typed struct *field getter* -- even a plain vector<double>, not just a nested vector<vector<double>> -- hits a swig-jse R-backend codegen bug that a same-shaped plain *method* return does not) -- time_at()/state_at()/size() are the cross-language-safe way to read it.
+    # ODEExecutionLimits -- Optional actual work, retained solution and trace policies, all0values disable their quota.
+    #
+    #       dm::ode::ODEExecutionLimits l;std::print("{}\n",l.max_attempts); // 1000000
+    #
+    #   Create with `set obj [datamunge::ODEExecutionLimits new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -max_attempts - unsigned int
+    #     -max_evaluations - unsigned int
+    #     -max_solution_entries - unsigned int
+    #     -max_trace_entries - unsigned int
+    #
+    oo::class create ODEExecutionLimits {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::ode::ODEExecutionLimits::ODEExecutionLimits).
+        #
+        #   usage: datamunge::ODEExecutionLimits new
+        #
+        constructor {} {}
+        # max_attempts -- The field max_attempts.
+        #
+        #   usage: $obj max_attempts ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method max_attempts {{value {}}} {}
+        # max_evaluations -- The field max_evaluations.
+        #
+        #   usage: $obj max_evaluations ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method max_evaluations {{value {}}} {}
+        # max_solution_entries -- The field max_solution_entries.
+        #
+        #   usage: $obj max_solution_entries ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method max_solution_entries {{value {}}} {}
+        # max_trace_entries -- The field max_trace_entries.
+        #
+        #   usage: $obj max_trace_entries ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method max_trace_entries {{value {}}} {}
+    }
+
+    # ODESolution -- Owned actual forward trajectory including initial and exact requested final time. Public vectors are mutable by C++ callers; accessors retain the original cross-language-friendly shape without promising every binding installation.
+    #
+    #       dm::ode::ODESolution s;std::print("{}\n",s.size()); // 0
     #
     #   Create with `set obj [datamunge::ODESolution new ...]`; `$obj destroy` (or `rename $obj {}`)
     #   destroys the C++ object.
     #   fields (`$obj cget -name`, `$obj configure -name value`):
-    #     -steps_taken - unsigned int
+    #     -steps_taken - unsigned int: Actual accepted complete updates, excluding rejected RK45 trials.
     #     -function_evaluations - unsigned int
     #
     oo::class create ODESolution {
@@ -10617,7 +13169,7 @@ namespace eval ::datamunge {
         #   usage: datamunge::ODESolution new
         #
         constructor {} {}
-        # steps_taken -- The field steps_taken.
+        # steps_taken -- Actual accepted complete updates, excluding rejected RK45 trials.
         #
         #   usage: $obj steps_taken ?value?
         #   result: unsigned int (nothing when setting)
@@ -10629,71 +13181,435 @@ namespace eval ::datamunge {
         #   result: unsigned int (nothing when setting)
         #
         method function_evaluations {{value {}}} {}
-        # size -- Calls C++ datamunge::ode::ODESolution::size.
+        # size -- Read actual retained time/state sample count.
         #
         #   usage: $obj size
-        #   result: unsigned int
+        #   result: unsigned int - t.size(), without mutation.
+        #   see: time_at(), state_at()
+        #   example:
+        #     dm::ode::ODESolution s;std::print("{}\n",s.size()); // 0
         #
         method size {} {}
-        # time_at -- Calls C++ datamunge::ode::ODESolution::time_at.
+        # time_at -- Copy one actual retained sample time, checking its index.
         #
         #   usage: $obj time_at index
         #   args:
-        #     index - unsigned int
-        #   result: double
+        #     index - unsigned int: Original retained sample position.
+        #   result: double - Actual time value, without mutation.
+        #   errors:
+        #     {DATAMUNGE out_of_range} If index is outside t.
+        #   see: state_at()
+        #   example:
+        #     dm::ode::ODESolution s;s.t={0};std::print("{}\n",s.time_at(0)); // 0
         #
         method time_at {index} {}
-        # state_at -- The full state vector at t[index].
+        # state_at -- Borrow one actual retained full state, checking its index.
         #
         #   usage: $obj state_at index
         #   args:
-        #     index - unsigned int
-        #   result: list of double
+        #     index - unsigned int: Original retained sample position.
+        #   result: list of double - Read-only state reference, valid until this solution is mutated/destroyed.
+        #   errors:
+        #     {DATAMUNGE out_of_range} If index is outside y.
+        #   see: time_at()
+        #   example:
+        #     dm::ode::ODESolution s;s.y={{1}};std::print("{}\n",s.state_at(0)); // [1]
         #
         method state_at {index} {}
     }
 
-    # ODESolver -- Numerically integrates dy/dt = f(t, y) forward from t_start to t_end (t_end must be greater than t_start; this project's "basic" ODE support does not handle backward integration) given an initial state y0, via one of: explicit Euler, the explicit midpoint rule (RK2), classical Runge-Kutta (RK4), adaptive Dormand-Prince Runge-Kutta 4(5) (RK45), explicit Adams-Bashforth (order 2-4), or Adams-Bashforth-Moulton predictor-corrector (order 2-4 -- the "implicit" linear multistep option; this project uses a PECE predictor-corrector rather than a full Newton-iteration implicit solve, avoiding the need for a Jacobian). Every multistep method self-starts using classical RK4 for its first few steps.
+    # ODEEvaluation -- Actual finite RHS input state/time and returned derivative, copied from the executing callback.
+    #
+    #       dm::ode::ODEEvaluation e;std::print("{}\n",e.time); // 0
+    #
+    #   Create with `set obj [datamunge::ODEEvaluation new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -time - double: Actual finite callback evaluation time.
+    #     -state - list of double: Owned actual finite input state.
+    #     -derivative - list of double: Owned actual returned finite matching-dimensional derivative.
+    #
+    oo::class create ODEEvaluation {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::ode::ODEEvaluation::ODEEvaluation).
+        #
+        #   usage: datamunge::ODEEvaluation new
+        #
+        constructor {} {}
+        # time -- Actual finite callback evaluation time.
+        #
+        #   usage: $obj time ?value?
+        #   result: double (nothing when setting)
+        #
+        method time {{value {}}} {}
+        # state -- Owned actual finite input state.
+        #
+        #   usage: $obj state ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method state {{value {}}} {}
+        # derivative -- Owned actual returned finite matching-dimensional derivative.
+        #
+        #   usage: $obj derivative ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method derivative {{value {}}} {}
+    }
+
+    # ODEAttempt -- Actual step proposal, acceptance and callback range, not a replay.
+    #
+    #       dm::ode::ODEAttempt a;std::print("{}\n",a.accepted); // false
+    #
+    #   Create with `set obj [datamunge::ODEAttempt new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -kind - ODEAttemptKind: Actual kernel used for this trial.
+    #     -time_before - double: Actual accepted time before the attempt.
+    #     -step - double: Actual finite positive selected step.
+    #     -before - list of double: Owned actual unchanged old state.
+    #     -proposed - list of double: Owned actual finite proposed new state, including rejected RK45 proposals.
+    #     -time_after - double: Actual committed time when accepted, old time when rejected.
+    #     -error_norm - double
+    #     -error_widened - bool: Actual widened error normalization fallback.
+    #     -accepted - bool
+    #     -evaluation_begin - unsigned int: Inclusive actual callback index before the attempt.
+    #     -evaluation_end - unsigned int
+    #
+    oo::class create ODEAttempt {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::ode::ODEAttempt::ODEAttempt).
+        #
+        #   usage: datamunge::ODEAttempt new
+        #
+        constructor {} {}
+        # kind -- Actual kernel used for this trial.
+        #
+        #   usage: $obj kind ?value?
+        #   result: ODEAttemptKind (nothing when setting)
+        #
+        method kind {{value {}}} {}
+        # time_before -- Actual accepted time before the attempt.
+        #
+        #   usage: $obj time_before ?value?
+        #   result: double (nothing when setting)
+        #
+        method time_before {{value {}}} {}
+        # step -- Actual finite positive selected step.
+        #
+        #   usage: $obj step ?value?
+        #   result: double (nothing when setting)
+        #
+        method step {{value {}}} {}
+        # before -- Owned actual unchanged old state.
+        #
+        #   usage: $obj before ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method before {{value {}}} {}
+        # proposed -- Owned actual finite proposed new state, including rejected RK45 proposals.
+        #
+        #   usage: $obj proposed ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method proposed {{value {}}} {}
+        # time_after -- Actual committed time when accepted, old time when rejected.
+        #
+        #   usage: $obj time_after ?value?
+        #   result: double (nothing when setting)
+        #
+        method time_after {{value {}}} {}
+        # error_norm -- The field error_norm.
+        #
+        #   usage: $obj error_norm ?value?
+        #   result: double (nothing when setting)
+        #
+        method error_norm {{value {}}} {}
+        # error_widened -- Actual widened error normalization fallback.
+        #
+        #   usage: $obj error_widened ?value?
+        #   result: bool (nothing when setting)
+        #
+        method error_widened {{value {}}} {}
+        # accepted -- The field accepted.
+        #
+        #   usage: $obj accepted ?value?
+        #   result: bool (nothing when setting)
+        #
+        method accepted {{value {}}} {}
+        # evaluation_begin -- Inclusive actual callback index before the attempt.
+        #
+        #   usage: $obj evaluation_begin ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method evaluation_begin {{value {}}} {}
+        # evaluation_end -- The field evaluation_end.
+        #
+        #   usage: $obj evaluation_end ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method evaluation_end {{value {}}} {}
+    }
+
+    # ODETrace -- Owned original controls/state and actual callback/attempt/accepted-solution histories.
+    #
+    #       dm::ode::ODETrace t;std::print("{}\n",t.evaluations.size()); // 0
+    #
+    #   Create with `set obj [datamunge::ODETrace new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -options - ODEOptions: Original numerical controls.
+    #     -limits - ODEExecutionLimits: Original selected policies, excluded from logical scalar quota.
+    #     -initial_state - list of double: Owned original finite initial state.
+    #     -start - double: Original finite start time.
+    #     -end - double: Original finite strictly later end time.
+    #     -solution - ODESolution: Actual complete accepted trajectory.
+    #     -evaluations - list of ODEEvaluation: Every actual successful finite callback, including rejected trials/history initialization.
+    #     -attempts - list of ODEAttempt: Every actual fixed/startup/Adams/adaptive proposal and decision.
+    #     -captured_entries - unsigned int
+    #
+    oo::class create ODETrace {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::ode::ODETrace::ODETrace).
+        #
+        #   usage: datamunge::ODETrace new
+        #
+        constructor {} {}
+        # options -- Original numerical controls.
+        #
+        #   usage: $obj options ?value?
+        #   result: ODEOptions (nothing when setting)
+        #
+        method options {{value {}}} {}
+        # limits -- Original selected policies, excluded from logical scalar quota.
+        #
+        #   usage: $obj limits ?value?
+        #   result: ODEExecutionLimits (nothing when setting)
+        #
+        method limits {{value {}}} {}
+        # initial_state -- Owned original finite initial state.
+        #
+        #   usage: $obj initial_state ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method initial_state {{value {}}} {}
+        # start -- Original finite start time.
+        #
+        #   usage: $obj start ?value?
+        #   result: double (nothing when setting)
+        #
+        method start {{value {}}} {}
+        # end -- Original finite strictly later end time.
+        #
+        #   usage: $obj end ?value?
+        #   result: double (nothing when setting)
+        #
+        method end {{value {}}} {}
+        # solution -- Actual complete accepted trajectory.
+        #
+        #   usage: $obj solution ?value?
+        #   result: ODESolution (nothing when setting)
+        #
+        method solution {{value {}}} {}
+        # evaluations -- Every actual successful finite callback, including rejected trials/history initialization.
+        #
+        #   usage: $obj evaluations ?value?
+        #   result: list of ODEEvaluation (nothing when setting)
+        #
+        method evaluations {{value {}}} {}
+        # attempts -- Every actual fixed/startup/Adams/adaptive proposal and decision.
+        #
+        #   usage: $obj attempts ?value?
+        #   result: list of ODEAttempt (nothing when setting)
+        #
+        method attempts {{value {}}} {}
+        # captured_entries -- The field captured_entries.
+        #
+        #   usage: $obj captured_entries ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method captured_entries {{value {}}} {}
+    }
+
+    # ODESolver -- Owned-options forward solver with canonical one-step/adaptive/PECE paths. Different solver objects own their options; concurrency also depends on the caller's RHS thread safety. Methods use local work buffers and no global state.
+    #
+    #       dm::ode::ODESolver s;auto r=s.solve_builtin("exponential_decay",{1.},{1.},0.,.01);std::print("{}\n",r.t.back()); // 0.01
+    #
+    #   - NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.
+    #   - J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.
     #
     #   Create with `set obj [datamunge::ODESolver new ...]`; `$obj destroy` (or `rename $obj {}`)
     #   destroys the C++ object.
     #
     oo::class create ODESolver {
         superclass ::datamunge::NativeObject
-        # constructor -- Creates the C++ object (datamunge::ode::ODESolver::ODESolver).
+        # constructor -- Own and validate the complete original numerical options.
+        #
+        #   References:
+        #   - NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.
+        #   - J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.
         #
         #   usage: datamunge::ODESolver new ?options?
         #   args:
-        #     options - ODEOptions, optional (C++ default value)
+        #     options - ODEOptions, optional (C++ default value): Known method and finite admissible controls, defaults RK4/h.01.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If any complete method/numerical control fails.
+        #   see: options()
+        #   example:
+        #     dm::ode::ODESolver s;std::print("{}\n",s.options().step_size); // 0.01
         #
         constructor {{options {}}} {}
-        # solve -- Calls C++ datamunge::ode::ODESolver::solve.
+        # solve -- Integrate one complete checked forward initial-value problem. Complete finite nonempty y0 and finite forward span t_end>t_start with representable difference are checked before callbacks. Known method, finite positive step/abs_tol, finite rel_tol>=0 and max_step>=0 are validated, including inactive numeric controls. Each callback receives a finite fixed-dimensional stage and must return finite matching dimension; exceptions propagate. Steps must advance representable time; tiny/nonadvancing steps throw rather than loop. No absolute1e-14 endpoint skip; successful output reaches t_end. Adams uses original RK4 startup and clamped order2..4; a shortened final step uses RK4 instead of applying constant-grid coefficients to unequal spacing. RK45 does not reuse FSAL and accepts only scaled error<=1, not a tiny-step bypass. Local error control is not a certified global error, stability or energy bound. State/control/input references are not retained. Callback effects before a later error/quota failure persist; no partial solution/trace is returned. Default work policies:1000000 attempts,7000000 RHS calls,1000000 retained solution scalar entries; limits overloads allow0 to disable each policy.
+        #
+        #   References:
+        #   - NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.
+        #   - J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.
         #
         #   usage: $obj solve rhs y0 t_start t_end
         #   args:
-        #     rhs - RHS
-        #     y0 - list of double
-        #     t_start - double
-        #     t_end - double
-        #   result: ODESolution
+        #     rhs - RHS: Live derivative callback, finite matching-dimensional outputs required.
+        #     y0 - list of double: Original finite nonempty fixed-dimensional state.
+        #     t_start - double: Original finite initial time.
+        #     t_end - double: Original finite strictly later terminal time.
+        #   result: ODESolution - Owned actual ODESolution, including both requested endpoint times on success.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If complete controls/state/builtin or callback dimension fails.
+        #     {DATAMUNGE length_error} If complete/actual count geometry or selected policies fail.
+        #     {DATAMUNGE overflow_error} If a stage/derivative/proposal or advancing time is not representable.
+        #     {DATAMUNGE bad_alloc} If owned storage allocation fails.
+        #   see: ODEAttempt, ODEEvaluation
+        #   example:
+        #     struct F:dm::ode::RHS{std::vector<double>evaluate(double,const std::vector<double>&y)override{return {-y[0]};}};F f;dm::ode::ODESolver s({dm::ode::StepMethod::Euler,4,.25});std::print("{}\n",s.solve(f,{1.},0.,.25).y.back()[0]); // 0.75
         #
         method solve {rhs y0 t_start t_end} {}
-        # solve_builtin -- Same as solve(), but the RHS is one of a fixed set of named systems instead of a live user-supplied one -- the only way every language binding (not just the ones with SWIG director support) can use this solver. `params` is interpreted positionally per system (missing entries fall back to the defaults below): - "exponential_decay": dy/dt = -k y. params = {k=1}, y0 size 1. - "logistic_growth": dy/dt = r y (1 - y/K). params = {r=1, K=1}, y0 size 1. - "harmonic_oscillator": (x,v), dx/dt=v, dv/dt=-omega^2 x. params = {omega=1}, y0 size 2. - "van_der_pol": (x,v), dx/dt=v, dv/dt=mu(1-x^2)v-x. params = {mu=1}, y0 size 2. - "lorenz": (x,y,z), the classic chaotic system. params = {sigma=10, rho=28, beta=8/3}, y0 size 3. Throws std::invalid_argument for an unknown system name.
+        # solve_with_limits -- Integrate one complete checked forward initial-value problem. Complete finite nonempty y0 and finite forward span t_end>t_start with representable difference are checked before callbacks. Known method, finite positive step/abs_tol, finite rel_tol>=0 and max_step>=0 are validated, including inactive numeric controls. Each callback receives a finite fixed-dimensional stage and must return finite matching dimension; exceptions propagate. Steps must advance representable time; tiny/nonadvancing steps throw rather than loop. No absolute1e-14 endpoint skip; successful output reaches t_end. Adams uses original RK4 startup and clamped order2..4; a shortened final step uses RK4 instead of applying constant-grid coefficients to unequal spacing. RK45 does not reuse FSAL and accepts only scaled error<=1, not a tiny-step bypass. Local error control is not a certified global error, stability or energy bound. State/control/input references are not retained. Callback effects before a later error/quota failure persist; no partial solution/trace is returned. Default work policies:1000000 attempts,7000000 RHS calls,1000000 retained solution scalar entries; limits overloads allow0 to disable each policy.
+        #
+        #   References:
+        #   - NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.
+        #   - J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.
+        #
+        #   usage: $obj solve_with_limits rhs y0 t_start t_end ?limits?
+        #   args:
+        #     rhs - RHS: Live derivative callback, finite matching-dimensional outputs required.
+        #     y0 - list of double: Original finite nonempty fixed-dimensional state.
+        #     t_start - double: Original finite initial time.
+        #     t_end - double: Original finite strictly later terminal time.
+        #     limits - ODEExecutionLimits, optional (C++ default value): Actual work/output/history policies, defaults documented above;0 disables each.
+        #   result: ODESolution - Owned actual ODESolution, including both requested endpoint times on success.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If complete controls/state/builtin or callback dimension fails.
+        #     {DATAMUNGE length_error} If complete/actual count geometry or selected policies fail.
+        #     {DATAMUNGE overflow_error} If a stage/derivative/proposal or advancing time is not representable.
+        #     {DATAMUNGE bad_alloc} If owned storage allocation fails.
+        #   see: ODEAttempt, ODEEvaluation
+        #   example:
+        #     struct F:dm::ode::RHS{std::vector<double>evaluate(double,const std::vector<double>&y)override{return {-y[0]};}};F f;dm::ode::ODESolver s;std::print("{}\n",s.solve_with_limits(f,{1.},0.,.01,{}).t.back()); // 0.01
+        #
+        method solve_with_limits {rhs y0 t_start t_end {limits {}}} {}
+        # trace -- Capture actual canonical forward ODE callback and step histories. Complete finite nonempty y0 and finite forward span t_end>t_start with representable difference are checked before callbacks. Known method, finite positive step/abs_tol, finite rel_tol>=0 and max_step>=0 are validated, including inactive numeric controls. Each callback receives a finite fixed-dimensional stage and must return finite matching dimension; exceptions propagate. Steps must advance representable time; tiny/nonadvancing steps throw rather than loop. No absolute1e-14 endpoint skip; successful output reaches t_end. Adams uses original RK4 startup and clamped order2..4; a shortened final step uses RK4 instead of applying constant-grid coefficients to unequal spacing. RK45 does not reuse FSAL and accepts only scaled error<=1, not a tiny-step bypass. Local error control is not a certified global error, stability or energy bound. State/control/input references are not retained. Callback effects before a later error/quota failure persist; no partial solution/trace is returned. Default work policies:1000000 attempts,7000000 RHS calls,1000000 retained solution scalar entries; limits overloads allow0 to disable each policy. Trace units root8+D(options6,times2,initialD), each accepted solution sample1+D, each callback2+2D, each actual attempt1+2D. Default1000000, 0 disables; admission precedes each retained copy/append. This is not RAM.
+        #
+        #   References:
+        #   - NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.
+        #   - J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.
+        #
+        #   usage: $obj trace rhs y0 t_start t_end ?limits?
+        #   args:
+        #     rhs - RHS: Live derivative callback, finite matching-dimensional outputs required.
+        #     y0 - list of double: Original finite nonempty fixed-dimensional state.
+        #     t_start - double: Original finite initial time.
+        #     t_end - double: Original finite strictly later terminal time.
+        #     limits - ODEExecutionLimits, optional (C++ default value): Actual work/output/history policies, defaults documented above;0 disables each.
+        #   result: ODETrace - Owned actual ODETrace, including both requested endpoint times on success.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If complete controls/state/builtin or callback dimension fails.
+        #     {DATAMUNGE length_error} If complete/actual count geometry or selected policies fail.
+        #     {DATAMUNGE overflow_error} If a stage/derivative/proposal or advancing time is not representable.
+        #     {DATAMUNGE bad_alloc} If owned storage allocation fails.
+        #   see: ODEAttempt, ODEEvaluation
+        #   example:
+        #     struct F:dm::ode::RHS{std::vector<double>evaluate(double,const std::vector<double>&y)override{return {-y[0]};}};F f;dm::ode::ODESolver s;std::print("{}\n",s.trace(f,{1.},0.,.01).evaluations.size()); // 4
+        #
+        method trace {rhs y0 t_start t_end {limits {}}} {}
+        # solve_builtin -- Integrate one complete checked forward initial-value problem. Complete finite nonempty y0 and finite forward span t_end>t_start with representable difference are checked before callbacks. Known method, finite positive step/abs_tol, finite rel_tol>=0 and max_step>=0 are validated, including inactive numeric controls. Each callback receives a finite fixed-dimensional stage and must return finite matching dimension; exceptions propagate. Steps must advance representable time; tiny/nonadvancing steps throw rather than loop. No absolute1e-14 endpoint skip; successful output reaches t_end. Adams uses original RK4 startup and clamped order2..4; a shortened final step uses RK4 instead of applying constant-grid coefficients to unequal spacing. RK45 does not reuse FSAL and accepts only scaled error<=1, not a tiny-step bypass. Local error control is not a certified global error, stability or energy bound. State/control/input references are not retained. Callback effects before a later error/quota failure persist; no partial solution/trace is returned. Builtins:exponential_decay(k=1,dim1),logistic_growth(r=1,K=1,dim1), harmonic_oscillator(omega=1,dim2),van_der_pol(mu=1,dim2), lorenz(sigma=10,rho=28,beta=8/3,dim3).Missing parameters use defaults; finite extras ignored. All supplied parameters finite, logistic K>0, finite omega squared required. Exact state dimension is checked before integration. Default work policies:1000000 attempts,7000000 RHS calls,1000000 retained solution scalar entries; limits overloads allow0 to disable each policy.
+        #
+        #   References:
+        #   - NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.
+        #   - J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.
         #
         #   usage: $obj solve_builtin system params y0 t_start t_end
         #   args:
-        #     system - string
-        #     params - list of double
-        #     y0 - list of double
-        #     t_start - double
-        #     t_end - double
-        #   result: ODESolution
+        #     system - string: Existing builtin identifier, exact spellings above.
+        #     params - list of double: Complete finite positional parameters, missing entries defaulted.
+        #     y0 - list of double: Original finite nonempty fixed-dimensional state.
+        #     t_start - double: Original finite initial time.
+        #     t_end - double: Original finite strictly later terminal time.
+        #   result: ODESolution - Owned actual ODESolution, including both requested endpoint times on success.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If complete controls/state/builtin or callback dimension fails.
+        #     {DATAMUNGE length_error} If complete/actual count geometry or selected policies fail.
+        #     {DATAMUNGE overflow_error} If a stage/derivative/proposal or advancing time is not representable.
+        #     {DATAMUNGE bad_alloc} If owned storage allocation fails.
+        #   see: ODEAttempt, ODEEvaluation
+        #   example:
+        #     dm::ode::ODESolver s;std::print("{}\n",s.solve_builtin("exponential_decay",{1.},{1.},0.,.01).function_evaluations); // 4
         #
         method solve_builtin {system params y0 t_start t_end} {}
-        # options -- The options this ODESolver was configured with.
+        # solve_builtin_with_limits -- Integrate one complete checked forward initial-value problem. Complete finite nonempty y0 and finite forward span t_end>t_start with representable difference are checked before callbacks. Known method, finite positive step/abs_tol, finite rel_tol>=0 and max_step>=0 are validated, including inactive numeric controls. Each callback receives a finite fixed-dimensional stage and must return finite matching dimension; exceptions propagate. Steps must advance representable time; tiny/nonadvancing steps throw rather than loop. No absolute1e-14 endpoint skip; successful output reaches t_end. Adams uses original RK4 startup and clamped order2..4; a shortened final step uses RK4 instead of applying constant-grid coefficients to unequal spacing. RK45 does not reuse FSAL and accepts only scaled error<=1, not a tiny-step bypass. Local error control is not a certified global error, stability or energy bound. State/control/input references are not retained. Callback effects before a later error/quota failure persist; no partial solution/trace is returned. Builtins:exponential_decay(k=1,dim1),logistic_growth(r=1,K=1,dim1), harmonic_oscillator(omega=1,dim2),van_der_pol(mu=1,dim2), lorenz(sigma=10,rho=28,beta=8/3,dim3).Missing parameters use defaults; finite extras ignored. All supplied parameters finite, logistic K>0, finite omega squared required. Exact state dimension is checked before integration. Default work policies:1000000 attempts,7000000 RHS calls,1000000 retained solution scalar entries; limits overloads allow0 to disable each policy.
+        #
+        #   References:
+        #   - NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.
+        #   - J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.
+        #
+        #   usage: $obj solve_builtin_with_limits system params y0 t_start t_end ?limits?
+        #   args:
+        #     system - string: Existing builtin identifier, exact spellings above.
+        #     params - list of double: Complete finite positional parameters, missing entries defaulted.
+        #     y0 - list of double: Original finite nonempty fixed-dimensional state.
+        #     t_start - double: Original finite initial time.
+        #     t_end - double: Original finite strictly later terminal time.
+        #     limits - ODEExecutionLimits, optional (C++ default value): Actual work/output/history policies, defaults documented above;0 disables each.
+        #   result: ODESolution - Owned actual ODESolution, including both requested endpoint times on success.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If complete controls/state/builtin or callback dimension fails.
+        #     {DATAMUNGE length_error} If complete/actual count geometry or selected policies fail.
+        #     {DATAMUNGE overflow_error} If a stage/derivative/proposal or advancing time is not representable.
+        #     {DATAMUNGE bad_alloc} If owned storage allocation fails.
+        #   see: ODEAttempt, ODEEvaluation
+        #   example:
+        #     dm::ode::ODESolver s;std::print("{}\n",s.solve_builtin_with_limits("exponential_decay",{1.},{1.},0.,.01,{}).size()); // 2
+        #
+        method solve_builtin_with_limits {system params y0 t_start t_end {limits {}}} {}
+        # trace_builtin -- Capture actual canonical forward ODE callback and step histories. Complete finite nonempty y0 and finite forward span t_end>t_start with representable difference are checked before callbacks. Known method, finite positive step/abs_tol, finite rel_tol>=0 and max_step>=0 are validated, including inactive numeric controls. Each callback receives a finite fixed-dimensional stage and must return finite matching dimension; exceptions propagate. Steps must advance representable time; tiny/nonadvancing steps throw rather than loop. No absolute1e-14 endpoint skip; successful output reaches t_end. Adams uses original RK4 startup and clamped order2..4; a shortened final step uses RK4 instead of applying constant-grid coefficients to unequal spacing. RK45 does not reuse FSAL and accepts only scaled error<=1, not a tiny-step bypass. Local error control is not a certified global error, stability or energy bound. State/control/input references are not retained. Callback effects before a later error/quota failure persist; no partial solution/trace is returned. Builtins:exponential_decay(k=1,dim1),logistic_growth(r=1,K=1,dim1), harmonic_oscillator(omega=1,dim2),van_der_pol(mu=1,dim2), lorenz(sigma=10,rho=28,beta=8/3,dim3).Missing parameters use defaults; finite extras ignored. All supplied parameters finite, logistic K>0, finite omega squared required. Exact state dimension is checked before integration. Default work policies:1000000 attempts,7000000 RHS calls,1000000 retained solution scalar entries; limits overloads allow0 to disable each policy. Trace units root8+D(options6,times2,initialD), each accepted solution sample1+D, each callback2+2D, each actual attempt1+2D. Default1000000, 0 disables; admission precedes each retained copy/append. This is not RAM.
+        #
+        #   References:
+        #   - NIST DLMF3.7(v), Runge-Kutta Method, https://dlmf.nist.gov/3.7.v.
+        #   - J. R. Dormand and P. J. Prince(1980), A family of embedded Runge-Kutta formulae, doi:10.1016/0771-050X(80)90013-3. Native controller does not reuse FSAL and rejects nonconforming tiny trials.
+        #
+        #   usage: $obj trace_builtin system params y0 t_start t_end ?limits?
+        #   args:
+        #     system - string: Existing builtin identifier, exact spellings above.
+        #     params - list of double: Complete finite positional parameters, missing entries defaulted.
+        #     y0 - list of double: Original finite nonempty fixed-dimensional state.
+        #     t_start - double: Original finite initial time.
+        #     t_end - double: Original finite strictly later terminal time.
+        #     limits - ODEExecutionLimits, optional (C++ default value): Actual work/output/history policies, defaults documented above;0 disables each.
+        #   result: ODETrace - Owned actual ODETrace, including both requested endpoint times on success.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If complete controls/state/builtin or callback dimension fails.
+        #     {DATAMUNGE length_error} If complete/actual count geometry or selected policies fail.
+        #     {DATAMUNGE overflow_error} If a stage/derivative/proposal or advancing time is not representable.
+        #     {DATAMUNGE bad_alloc} If owned storage allocation fails.
+        #   see: ODEAttempt, ODEEvaluation
+        #   example:
+        #     dm::ode::ODESolver s;std::print("{}\n",s.trace_builtin("exponential_decay",{1.},{1.},0.,.01).attempts.size()); // 1
+        #
+        method trace_builtin {system params y0 t_start t_end {limits {}}} {}
+        # options -- Borrow the owned validated numerical options without mutation.
         #
         #   usage: $obj options
-        #   result: ODEOptions - The stored options.
+        #   result: ODEOptions - Read-only reference valid until this solver is destroyed.
+        #   see: ODEOptions
+        #   example:
+        #     dm::ode::ODESolver s;std::print("{}\n",s.options().multistep_order); // 4
         #
         method options {} {}
     }
@@ -12743,7 +15659,7 @@ namespace eval ::datamunge {
         method seed {{value {}}} {}
     }
 
-    # GeneticAlgorithm -- GeneticAlgorithm on the ArbitraryFunction callback interface. Real-valued box-constrained selection, crossover, Gaussian mutation and optional elitism. Initial coordinates seed a clamped population member. Returns the best visited point and can stop after more than twenty small-best-improvement generations. O(population_size*p) storage; strategy/rate choices affect results, with no global certificate. The caller supplies finite, dimensionally consistent callbacks. Inputs are borrowed; coordinates mutate in place and can retain a partial state if a callback throws. Calls use local optimizer state and propagate callback exceptions; sharing a mutable objective across threads requires external synchronisation. Normal return alone is not a uniform convergence certificate.
+    # GeneticAlgorithm -- GeneticAlgorithm on the ArbitraryFunction callback interface. Real-valued box-constrained selection, crossover, Gaussian mutation and optional elitism. Initial coordinates seed a clamped population member. Returns the best member of the final population. Retaining at least one elite ensures that this member ties the best visited loss. The solver can stop after more than twenty small-best-improvement generations. O(population_size*p) storage; strategy/rate choices affect results, with no global certificate. The caller supplies finite, dimensionally consistent callbacks. Inputs are borrowed; coordinates mutate in place and can retain a partial state if a callback throws. Calls use local optimizer state and propagate callback exceptions; sharing a mutable objective across threads requires external synchronisation. Normal return alone is not a uniform convergence certificate.
     #
     #       const dm::optim::GeneticAlgorithm optimizer;
     #       std::print("{}\n",optimizer.options().max_generations); // 500
@@ -12766,7 +15682,7 @@ namespace eval ::datamunge {
         #     std::print("{}\n",optimizer.options().max_generations); // 500
         #
         constructor {{options {}}} {}
-        # optimize -- Run GeneticAlgorithm from the supplied point using the configured finite budget. Real-valued box-constrained selection, crossover, Gaussian mutation and optional elitism. Initial coordinates seed a clamped population member. Returns the best visited point and can stop after more than twenty small-best-improvement generations. O(population_size*p) storage; strategy/rate choices affect results, with no global certificate.
+        # optimize -- Run GeneticAlgorithm from the supplied point using the configured finite budget. Real-valued box-constrained selection, crossover, Gaussian mutation and optional elitism. Initial coordinates seed a clamped population member. Returns the best member of the final population. Retaining at least one elite ensures that this member ties the best visited loss. The solver can stop after more than twenty small-best-improvement generations. O(population_size*p) storage; strategy/rate choices affect results, with no global certificate.
         #
         #   usage: $obj optimize function coordinates lower_bound upper_bound
         #   args:
@@ -13165,6 +16081,328 @@ namespace eval ::datamunge {
         #   result: InteriorPointOptions - Const option reference, valid during this object's lifetime; no mutation.
         #
         method options {} {}
+    }
+
+    # SurrogatePrediction -- The Gaussian-process posterior of the objective at one point.
+    #
+    #   Create with `set obj [datamunge::SurrogatePrediction new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -mean - double: Posterior mean, in the units of the objective.
+    #     -sd - double: Posterior standard deviation of the noise-free objective.
+    #
+    oo::class create SurrogatePrediction {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::optim::SurrogatePrediction::SurrogatePrediction).
+        #
+        #   usage: datamunge::SurrogatePrediction new
+        #
+        constructor {} {}
+        # mean -- Posterior mean, in the units of the objective.
+        #
+        #   usage: $obj mean ?value?
+        #   result: double (nothing when setting)
+        #
+        method mean {{value {}}} {}
+        # sd -- Posterior standard deviation of the noise-free objective.
+        #
+        #   usage: $obj sd ?value?
+        #   result: double (nothing when setting)
+        #
+        method sd {{value {}}} {}
+    }
+
+    # GaussianJointPosterior -- Joint noise-free Gaussian process posterior for an ordered set of queries.
+    #
+    #       const dm::optim::GaussianJointPosterior posterior;
+    #       std::print("{}\n", posterior.mean.size()); // 0
+    #
+    #   Create with `set obj [datamunge::GaussianJointPosterior new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -mean - list of double: Latent means in objective units, in query order.
+    #     -covariance - list of double: Row-major latent covariance in squared objective units.
+    #
+    oo::class create GaussianJointPosterior {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::optim::GaussianJointPosterior::GaussianJointPosterior).
+        #
+        #   usage: datamunge::GaussianJointPosterior new
+        #
+        constructor {} {}
+        # mean -- Latent means in objective units, in query order.
+        #
+        #   usage: $obj mean ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method mean {{value {}}} {}
+        # covariance -- Row-major latent covariance in squared objective units.
+        #
+        #   usage: $obj covariance ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method covariance {{value {}}} {}
+    }
+
+    # GaussianProcessSurrogateOptions -- Settings of an RBFGaussianProcessSurrogate built from options.
+    #
+    #   With `normalize_values`, the values are centred at their mean (the prior mean) and divided
+    #   by their standard deviation before fitting, so the kernel hyperparameters are on a fixed
+    #   scale whatever the objective's units. With `fit_hyperparameters`, the length scale (and the
+    #   signal variance, in closed form) maximise the marginal likelihood at every fit().
+    #
+    #   Create with `set obj [datamunge::GaussianProcessSurrogateOptions new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -length_scale - double: Kernel length scale
+    #     -signal_variance - double: Prior variance
+    #     -noise - double: Observation-noise variance added to the kernel diagonal. When fitting, the ratio noise / signal_variance (the nugget) is what stays fixed.
+    #     -normalize_values - bool: Centre and scale the values before fitting.
+    #     -fit_hyperparameters - bool: Maximise the marginal likelihood over
+    #     -fit_noise - bool: Also maximise over the nugget ratio, from
+    #     -min_length_scale - double: Smallest length scale searched; 0 means 0.01 times the widest coordinate range of the data.
+    #     -max_length_scale - double: Largest length scale searched; 0 means 10 times the widest coordinate range of the data.
+    #     -acquisition - Acquisition: Acquisition function.
+    #     -exploration - double: Margin
+    #     -kappa - double: Width
+    #
+    oo::class create GaussianProcessSurrogateOptions {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::optim::GaussianProcessSurrogateOptions::GaussianProcessSurrogateOptions).
+        #
+        #   usage: datamunge::GaussianProcessSurrogateOptions new
+        #
+        constructor {} {}
+        # length_scale -- Kernel length scale
+        #
+        #   usage: $obj length_scale ?value?
+        #   result: double (nothing when setting)
+        #
+        method length_scale {{value {}}} {}
+        # signal_variance -- Prior variance
+        #
+        #   usage: $obj signal_variance ?value?
+        #   result: double (nothing when setting)
+        #
+        method signal_variance {{value {}}} {}
+        # noise -- Observation-noise variance added to the kernel diagonal. When fitting, the ratio noise / signal_variance (the nugget) is what stays fixed.
+        #
+        #   usage: $obj noise ?value?
+        #   result: double (nothing when setting)
+        #
+        method noise {{value {}}} {}
+        # normalize_values -- Centre and scale the values before fitting.
+        #
+        #   usage: $obj normalize_values ?value?
+        #   result: bool (nothing when setting)
+        #
+        method normalize_values {{value {}}} {}
+        # fit_hyperparameters -- Maximise the marginal likelihood over
+        #
+        #   usage: $obj fit_hyperparameters ?value?
+        #   result: bool (nothing when setting)
+        #
+        method fit_hyperparameters {{value {}}} {}
+        # fit_noise -- Also maximise over the nugget ratio, from
+        #
+        #   usage: $obj fit_noise ?value?
+        #   result: bool (nothing when setting)
+        #
+        method fit_noise {{value {}}} {}
+        # min_length_scale -- Smallest length scale searched; 0 means 0.01 times the widest coordinate range of the data.
+        #
+        #   usage: $obj min_length_scale ?value?
+        #   result: double (nothing when setting)
+        #
+        method min_length_scale {{value {}}} {}
+        # max_length_scale -- Largest length scale searched; 0 means 10 times the widest coordinate range of the data.
+        #
+        #   usage: $obj max_length_scale ?value?
+        #   result: double (nothing when setting)
+        #
+        method max_length_scale {{value {}}} {}
+        # acquisition -- Acquisition function.
+        #
+        #   usage: $obj acquisition ?value?
+        #   result: Acquisition (nothing when setting)
+        #
+        method acquisition {{value {}}} {}
+        # exploration -- Margin
+        #
+        #   usage: $obj exploration ?value?
+        #   result: double (nothing when setting)
+        #
+        method exploration {{value {}}} {}
+        # kappa -- Width
+        #
+        #   usage: $obj kappa ?value?
+        #   result: double (nothing when setting)
+        #
+        method kappa {{value {}}} {}
+    }
+
+    # RBFGaussianProcessSurrogate -- Exact Gaussian-process regression surrogate with the squared-exponential kernel
+    #
+    #   `s\exp(-\lVert x-x'\rVert^2/2\ell^2)`.
+    #
+    #   fit() Cholesky-factors `K+\sigma_n^2I=LL^\top` once and solves for
+    #   `\alpha=(K+\sigma_n^2I)^{-1}(y-m)`; predict() then needs one forward substitution per point:
+    #   mean `m+k_*^\top\alpha` and variance `s-\lVert L^{-1}k_*\rVert^2`.
+    #
+    #   The two-argument constructor keeps the original fixed setup: zero prior mean, unit signal
+    #   variance, no normalisation or fitting, expected improvement. The options constructor adds
+    #   value normalisation, marginal-likelihood fitting of the hyperparameters and other acquisitions.
+    #   The kernel is isotropic, so the inputs should be on comparable scales.
+    #
+    #       dm::optim::RBFGaussianProcessSurrogate gp(1.0, 0.0);
+    #       gp.fit({{0.0}, {2.0}}, {1.0, -1.0});
+    #       const auto p = gp.predict({1.0});
+    #       std::print("{:.4f} {:.4f}\n", p.mean, p.sd);  // 0.0000 0.5933
+    #
+    #   - C. E. Rasmussen and C. K. I. Williams (2006). *Gaussian Processes for Machine Learning*,
+    #     chapters 2 and 5. MIT Press.
+    #
+    #   Create with `set obj [datamunge::RBFGaussianProcessSurrogate new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   Subclass it in Tcl (oo::class create X {superclass ::datamunge::RBFGaussianProcessSurrogate; ...}) and override
+    #   fit, acquisition: C++ calls the Tcl methods, and `next` runs the C++ implementation.
+    #   A subclass constructor must call `next` (with the constructor's arguments).
+    #
+    oo::class create RBFGaussianProcessSurrogate {
+        superclass ::datamunge::BayesianSurrogate
+        # constructor -- Fixed-hyperparameter surrogate with expected improvement.
+        #
+        #   `\ell>0`.
+        #
+        #   `\ge0`).
+        #
+        #   Surrogate configured by options.
+        #
+        #   usage:
+        #     datamunge::RBFGaussianProcessSurrogate new ?length_scale:double? ?noise:double?
+        #     datamunge::RBFGaussianProcessSurrogate new options:GaussianProcessSurrogateOptions
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If `length_scale` is not positive or `noise` is negative.
+        #     {DATAMUNGE invalid_argument} If a hyperparameter or length-scale bound is out of range.
+        #
+        constructor args {}
+        # options -- The options this surrogate was built with.
+        #
+        #   usage: $obj options
+        #   result: GaussianProcessSurrogateOptions - The stored options.
+        #
+        method options {} {}
+        # fit -- Fits the GP to the observations (refitting hyperparameters when configured).
+        #
+        #   usage: $obj fit points values
+        #   args:
+        #     points - list of list of double: Training points, all of one dimension.
+        #     values - list of double: Objective values.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If the data are empty, mismatched or of mixed dimension.
+        #
+        method fit {points values} {}
+        # acquisition -- The configured acquisition at `point`.
+        #
+        #   usage: $obj acquisition point incumbent
+        #   args:
+        #     point - list of double: Candidate point.
+        #     incumbent - double: Smallest observed value.
+        #   result: double - The acquisition value (0 before fitting).
+        #   errors:
+        #     {DATAMUNGE invalid_argument} If `point` has the wrong dimension.
+        #
+        method acquisition {point incumbent} {}
+        # predict -- Posterior mean and standard deviation at `point`.
+        #
+        #   usage: $obj predict point
+        #   args:
+        #     point - list of double: Query point.
+        #   result: SurrogatePrediction - The prediction, in the objective's units.
+        #   errors:
+        #     {DATAMUNGE logic_error} Before fit().
+        #     {DATAMUNGE invalid_argument} If `point` has the wrong dimension.
+        #
+        method predict {point} {}
+        # joint_posterior -- Return the joint noise-free posterior over ordered query points. Observation noise conditions the training fit and is excluded from query covariance. Identical queries have the same latent variable. An empty query list after fitting gives an empty posterior.
+        #
+        #   usage: $obj joint_posterior queries
+        #   args:
+        #     queries - list of list of double: Finite coordinates matching the training dimension.
+        #   result: GaussianJointPosterior - Owned means and square row-major covariance.
+        #   errors:
+        #     {DATAMUNGE logic_error} The model has yet to be fitted.
+        #     {DATAMUNGE invalid_argument} A query has nonfinite coordinates or the wrong shape.
+        #     {DATAMUNGE length_error} Posterior matrix size exceeds representable range.
+        #   see: predict(), joint_bayesian_search()
+        #   example:
+        #     dm::optim::RBFGaussianProcessSurrogate gp(1.0, 0.1);
+        #     gp.fit({{0.0}}, {1.0});
+        #     const auto joint = gp.joint_posterior({{0.2}, {0.4}});
+        #     std::print("{}\n", joint.covariance.size()); // 4
+        #
+        method joint_posterior {queries} {}
+        # log_marginal_likelihood -- Log marginal likelihood of the values at the hyperparameters in use.
+        #
+        #   The density of the raw values under the GP with the prior mean (and scale, when
+        #   normalising) treated as known, so it includes the `-n\log(\text{scale})` Jacobian.
+        #
+        #   `\log p(y)`; 0 before fit().
+        #
+        #   usage: $obj log_marginal_likelihood
+        #   result: double
+        #
+        method log_marginal_likelihood {} {}
+        # length_scale -- The length scale in use (fitted, after fit(), when fitting is on).
+        #
+        #   `\ell`.
+        #
+        #   usage: $obj length_scale
+        #   result: double
+        #
+        method length_scale {} {}
+        # noise -- The noise variance in use, in normalised units when normalising.
+        #
+        #   `\sigma_n^2`.
+        #
+        #   usage: $obj noise
+        #   result: double
+        #
+        method noise {} {}
+        # signal_variance -- The signal variance in use, in normalised units when normalising.
+        #
+        #   `s`.
+        #
+        #   usage: $obj signal_variance
+        #   result: double
+        #
+        method signal_variance {} {}
+        # prior_mean -- The prior mean: the mean of the values when normalising, else 0.
+        #
+        #   `m`.
+        #
+        #   usage: $obj prior_mean
+        #   result: double
+        #
+        method prior_mean {} {}
+        # value_scale -- The value scale: the standard deviation of the values when normalising, else 1.
+        #
+        #   usage: $obj value_scale
+        #   result: double - The scale.
+        #
+        method value_scale {} {}
+        # points -- The training points from the last fit() (empty before fitting).
+        #
+        #   usage: $obj points
+        #   result: list of list of double - The stored training points.
+        #
+        method points {} {}
+        # values -- The training values from the last fit() (empty before fitting).
+        #
+        #   usage: $obj values
+        #   result: list of double - The stored training values.
+        #
+        method values {} {}
     }
 
     # LBFGSOptions -- Configuration for LBFGS; fields retain their documented native defaults. Supply finite values in the supported ranges. Controls are copied at construction; validation, stopping and loss scaling belong to optimize().
@@ -13841,6 +17079,112 @@ namespace eval ::datamunge {
         method seed {{value {}}} {}
     }
 
+    # SwapAttempt -- One attempted exchange between adjacent ladder slots in a ParallelTempering run.
+    #
+    #       dm::optim::SwapAttempt s{.sweep = 9, .slot = 0, .probability = 0.5, .accepted = true};
+    #       std::print("{}\n", s.slot); // 0
+    #
+    #   Create with `set obj [datamunge::SwapAttempt new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -sweep - unsigned int: Zero-based sweep after which the exchange was attempted.
+    #     -slot - unsigned int: Lower slot of the pair (slots slot and slot + 1; slot 0 is the hottest).
+    #     -probability - double: Metropolis acceptance probability of the exchange.
+    #     -accepted - bool: Whether the states were exchanged.
+    #
+    oo::class create SwapAttempt {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::optim::SwapAttempt::SwapAttempt).
+        #
+        #   usage: datamunge::SwapAttempt new
+        #
+        constructor {} {}
+        # sweep -- Zero-based sweep after which the exchange was attempted.
+        #
+        #   usage: $obj sweep ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method sweep {{value {}}} {}
+        # slot -- Lower slot of the pair (slots slot and slot + 1; slot 0 is the hottest).
+        #
+        #   usage: $obj slot ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method slot {{value {}}} {}
+        # probability -- Metropolis acceptance probability of the exchange.
+        #
+        #   usage: $obj probability ?value?
+        #   result: double (nothing when setting)
+        #
+        method probability {{value {}}} {}
+        # accepted -- Whether the states were exchanged.
+        #
+        #   usage: $obj accepted ?value?
+        #   result: bool (nothing when setting)
+        #
+        method accepted {{value {}}} {}
+    }
+
+    # TemperingHistory -- Sweep-by-sweep record of a ParallelTempering run (see the recording optimize()).
+    #
+    #       dm::optim::TemperingHistory h;
+    #       std::print("{}\n", h.swaps.size()); // 0
+    #
+    #   Create with `set obj [datamunge::TemperingHistory new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -temperatures - list of double: Ladder, slot 0 hottest.
+    #     -accepted - list of list of char: accepted[sweep][slot]: 1 when that slot's proposal was accepted.
+    #     -value - list of list of double: value[sweep][slot]: objective of the slot's state after the sweep (and any exchange).
+    #     -replica - list of list of unsigned int: replica[sweep][slot]: identity of the walker in the slot (walkers start in slot = identity).
+    #     -swaps - list of SwapAttempt: Every attempted exchange, in order.
+    #     -best_value - list of double: Best objective seen after each sweep.
+    #
+    oo::class create TemperingHistory {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::optim::TemperingHistory::TemperingHistory).
+        #
+        #   usage: datamunge::TemperingHistory new
+        #
+        constructor {} {}
+        # temperatures -- Ladder, slot 0 hottest.
+        #
+        #   usage: $obj temperatures ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method temperatures {{value {}}} {}
+        # accepted -- accepted[sweep][slot]: 1 when that slot's proposal was accepted.
+        #
+        #   usage: $obj accepted ?value?
+        #   result: list of list of char (nothing when setting)
+        #
+        method accepted {{value {}}} {}
+        # value -- value[sweep][slot]: objective of the slot's state after the sweep (and any exchange).
+        #
+        #   usage: $obj value ?value?
+        #   result: list of list of double (nothing when setting)
+        #
+        method value {{value {}}} {}
+        # replica -- replica[sweep][slot]: identity of the walker in the slot (walkers start in slot = identity).
+        #
+        #   usage: $obj replica ?value?
+        #   result: list of list of unsigned int (nothing when setting)
+        #
+        method replica {{value {}}} {}
+        # swaps -- Every attempted exchange, in order.
+        #
+        #   usage: $obj swaps ?value?
+        #   result: list of SwapAttempt (nothing when setting)
+        #
+        method swaps {{value {}}} {}
+        # best_value -- Best objective seen after each sweep.
+        #
+        #   usage: $obj best_value ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method best_value {{value {}}} {}
+    }
+
     # ParallelTempering -- Parallel tempering (replica exchange Monte Carlo): the population-based generalization of SimulatedAnnealing. Runs num_replicas Metropolis chains simultaneously, each held at its own fixed temperature on a geometric ladder, and periodically proposes swapping adjacent-temperature replicas' states so hot chains help cold chains escape local minima. Derivative-free, unconstrained, suitable for non-differentiable/black-box objectives -- like SimulatedAnnealing, requires nothing beyond evaluate().
     #
     #   Create with `set obj [datamunge::ParallelTempering new ...]`; `$obj destroy` (or `rename $obj {}`)
@@ -13855,15 +17199,22 @@ namespace eval ::datamunge {
         #     options - ParallelTemperingOptions, optional (C++ default value)
         #
         constructor {{options {}}} {}
-        # optimize -- Calls C++ datamunge::optim::ParallelTempering::optimize.
+        # optimize -- optimize() that also records every sweep and exchange. The run is identical to optimize() with the same options.
         #
-        #   usage: $obj optimize function coordinates
-        #   args:
-        #     function - ArbitraryFunction
-        #     coordinates - varName of list of double
-        #   result: double
+        #   usage:
+        #     $obj optimize function:ArbitraryFunction coordinates:varName of list of double -> double
+        #     $obj optimize function:ArbitraryFunction coordinates:varName of list of double history:TemperingHistory -> double
+        #   errors:
+        #     {DATAMUNGE invalid_argument} As optimize().
+        #   see: TemperingHistory, plot_tempering()
+        #   example:
+        #     dm::optim::QuadraticObjective f({1},{0});
+        #     dm::optim::ParallelTemperingOptions o; o.num_replicas = 3; o.max_sweeps = 20; o.swap_interval = 5;
+        #     std::vector<double> x{1}; dm::optim::TemperingHistory h;
+        #     (void)dm::optim::ParallelTempering(o).optimize(f, x, h);
+        #     std::print("{} {}\n", h.accepted.size(), h.swaps.size()); // 20 8
         #
-        method optimize {function coordinates} {}
+        method optimize args {}
         # options -- The options this ParallelTempering was configured with.
         #
         #   usage: $obj options
@@ -14335,278 +17686,6 @@ namespace eval ::datamunge {
         method options {} {}
     }
 
-    # SurrogatePrediction -- The Gaussian-process posterior of the objective at one point.
-    #
-    #   Create with `set obj [datamunge::SurrogatePrediction new ...]`; `$obj destroy` (or `rename $obj {}`)
-    #   destroys the C++ object.
-    #   fields (`$obj cget -name`, `$obj configure -name value`):
-    #     -mean - double: Posterior mean, in the units of the objective.
-    #     -sd - double: Posterior standard deviation of the noise-free objective.
-    #
-    oo::class create SurrogatePrediction {
-        superclass ::datamunge::NativeObject
-        # constructor -- Creates the C++ object (datamunge::optim::SurrogatePrediction::SurrogatePrediction).
-        #
-        #   usage: datamunge::SurrogatePrediction new
-        #
-        constructor {} {}
-        # mean -- Posterior mean, in the units of the objective.
-        #
-        #   usage: $obj mean ?value?
-        #   result: double (nothing when setting)
-        #
-        method mean {{value {}}} {}
-        # sd -- Posterior standard deviation of the noise-free objective.
-        #
-        #   usage: $obj sd ?value?
-        #   result: double (nothing when setting)
-        #
-        method sd {{value {}}} {}
-    }
-
-    # GaussianProcessSurrogateOptions -- Settings of an RBFGaussianProcessSurrogate built from options.
-    #
-    #   With `normalize_values`, the values are centred at their mean (the prior mean) and divided
-    #   by their standard deviation before fitting, so the kernel hyperparameters are on a fixed
-    #   scale whatever the objective's units. With `fit_hyperparameters`, the length scale (and the
-    #   signal variance, in closed form) maximise the marginal likelihood at every fit().
-    #
-    #   Create with `set obj [datamunge::GaussianProcessSurrogateOptions new ...]`; `$obj destroy` (or `rename $obj {}`)
-    #   destroys the C++ object.
-    #   fields (`$obj cget -name`, `$obj configure -name value`):
-    #     -length_scale - double: Kernel length scale
-    #     -signal_variance - double: Prior variance
-    #     -noise - double: Observation-noise variance added to the kernel diagonal. When fitting, the ratio noise / signal_variance (the nugget) is what stays fixed.
-    #     -normalize_values - bool: Centre and scale the values before fitting.
-    #     -fit_hyperparameters - bool: Maximise the marginal likelihood over
-    #     -fit_noise - bool: Also maximise over the nugget ratio, from
-    #     -min_length_scale - double: Smallest length scale searched; 0 means 0.01 times the widest coordinate range of the data.
-    #     -max_length_scale - double: Largest length scale searched; 0 means 10 times the widest coordinate range of the data.
-    #     -acquisition - Acquisition: Acquisition function.
-    #     -exploration - double: Margin
-    #     -kappa - double: Width
-    #
-    oo::class create GaussianProcessSurrogateOptions {
-        superclass ::datamunge::NativeObject
-        # constructor -- Creates the C++ object (datamunge::optim::GaussianProcessSurrogateOptions::GaussianProcessSurrogateOptions).
-        #
-        #   usage: datamunge::GaussianProcessSurrogateOptions new
-        #
-        constructor {} {}
-        # length_scale -- Kernel length scale
-        #
-        #   usage: $obj length_scale ?value?
-        #   result: double (nothing when setting)
-        #
-        method length_scale {{value {}}} {}
-        # signal_variance -- Prior variance
-        #
-        #   usage: $obj signal_variance ?value?
-        #   result: double (nothing when setting)
-        #
-        method signal_variance {{value {}}} {}
-        # noise -- Observation-noise variance added to the kernel diagonal. When fitting, the ratio noise / signal_variance (the nugget) is what stays fixed.
-        #
-        #   usage: $obj noise ?value?
-        #   result: double (nothing when setting)
-        #
-        method noise {{value {}}} {}
-        # normalize_values -- Centre and scale the values before fitting.
-        #
-        #   usage: $obj normalize_values ?value?
-        #   result: bool (nothing when setting)
-        #
-        method normalize_values {{value {}}} {}
-        # fit_hyperparameters -- Maximise the marginal likelihood over
-        #
-        #   usage: $obj fit_hyperparameters ?value?
-        #   result: bool (nothing when setting)
-        #
-        method fit_hyperparameters {{value {}}} {}
-        # fit_noise -- Also maximise over the nugget ratio, from
-        #
-        #   usage: $obj fit_noise ?value?
-        #   result: bool (nothing when setting)
-        #
-        method fit_noise {{value {}}} {}
-        # min_length_scale -- Smallest length scale searched; 0 means 0.01 times the widest coordinate range of the data.
-        #
-        #   usage: $obj min_length_scale ?value?
-        #   result: double (nothing when setting)
-        #
-        method min_length_scale {{value {}}} {}
-        # max_length_scale -- Largest length scale searched; 0 means 10 times the widest coordinate range of the data.
-        #
-        #   usage: $obj max_length_scale ?value?
-        #   result: double (nothing when setting)
-        #
-        method max_length_scale {{value {}}} {}
-        # acquisition -- Acquisition function.
-        #
-        #   usage: $obj acquisition ?value?
-        #   result: Acquisition (nothing when setting)
-        #
-        method acquisition {{value {}}} {}
-        # exploration -- Margin
-        #
-        #   usage: $obj exploration ?value?
-        #   result: double (nothing when setting)
-        #
-        method exploration {{value {}}} {}
-        # kappa -- Width
-        #
-        #   usage: $obj kappa ?value?
-        #   result: double (nothing when setting)
-        #
-        method kappa {{value {}}} {}
-    }
-
-    # RBFGaussianProcessSurrogate -- Exact Gaussian-process regression surrogate with the squared-exponential kernel
-    #
-    #   `s\exp(-\lVert x-x'\rVert^2/2\ell^2)`.
-    #
-    #   fit() Cholesky-factors `K+\sigma_n^2I=LL^\top` once and solves for
-    #   `\alpha=(K+\sigma_n^2I)^{-1}(y-m)`; predict() then needs one forward substitution per point:
-    #   mean `m+k_*^\top\alpha` and variance `s-\lVert L^{-1}k_*\rVert^2`.
-    #
-    #   The two-argument constructor keeps the original fixed setup: zero prior mean, unit signal
-    #   variance, no normalisation or fitting, expected improvement. The options constructor adds
-    #   value normalisation, marginal-likelihood fitting of the hyperparameters and other acquisitions.
-    #   The kernel is isotropic, so the inputs should be on comparable scales.
-    #
-    #       dm::optim::RBFGaussianProcessSurrogate gp(1.0, 0.0);
-    #       gp.fit({{0.0}, {2.0}}, {1.0, -1.0});
-    #       const auto p = gp.predict({1.0});
-    #       std::print("{:.4f} {:.4f}\n", p.mean, p.sd);  // 0.0000 0.5933
-    #
-    #   - C. E. Rasmussen and C. K. I. Williams (2006). *Gaussian Processes for Machine Learning*,
-    #     chapters 2 and 5. MIT Press.
-    #
-    #   Create with `set obj [datamunge::RBFGaussianProcessSurrogate new ...]`; `$obj destroy` (or `rename $obj {}`)
-    #   destroys the C++ object.
-    #   Subclass it in Tcl (oo::class create X {superclass ::datamunge::RBFGaussianProcessSurrogate; ...}) and override
-    #   fit, acquisition: C++ calls the Tcl methods, and `next` runs the C++ implementation.
-    #   A subclass constructor must call `next` (with the constructor's arguments).
-    #
-    oo::class create RBFGaussianProcessSurrogate {
-        superclass ::datamunge::BayesianSurrogate
-        # constructor -- Fixed-hyperparameter surrogate with expected improvement.
-        #
-        #   `\ell>0`.
-        #
-        #   `\ge0`).
-        #
-        #   Surrogate configured by options.
-        #
-        #   usage:
-        #     datamunge::RBFGaussianProcessSurrogate new ?length_scale:double? ?noise:double?
-        #     datamunge::RBFGaussianProcessSurrogate new options:GaussianProcessSurrogateOptions
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If `length_scale` is not positive or `noise` is negative.
-        #     {DATAMUNGE invalid_argument} If a hyperparameter or length-scale bound is out of range.
-        #
-        constructor args {}
-        # options -- The options this surrogate was built with.
-        #
-        #   usage: $obj options
-        #   result: GaussianProcessSurrogateOptions - The stored options.
-        #
-        method options {} {}
-        # fit -- Fits the GP to the observations (refitting hyperparameters when configured).
-        #
-        #   usage: $obj fit points values
-        #   args:
-        #     points - list of list of double: Training points, all of one dimension.
-        #     values - list of double: Objective values.
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If the data are empty, mismatched or of mixed dimension.
-        #
-        method fit {points values} {}
-        # acquisition -- The configured acquisition at `point`.
-        #
-        #   usage: $obj acquisition point incumbent
-        #   args:
-        #     point - list of double: Candidate point.
-        #     incumbent - double: Smallest observed value.
-        #   result: double - The acquisition value (0 before fitting).
-        #   errors:
-        #     {DATAMUNGE invalid_argument} If `point` has the wrong dimension.
-        #
-        method acquisition {point incumbent} {}
-        # predict -- Posterior mean and standard deviation at `point`.
-        #
-        #   usage: $obj predict point
-        #   args:
-        #     point - list of double: Query point.
-        #   result: SurrogatePrediction - The prediction, in the objective's units.
-        #   errors:
-        #     {DATAMUNGE logic_error} Before fit().
-        #     {DATAMUNGE invalid_argument} If `point` has the wrong dimension.
-        #
-        method predict {point} {}
-        # log_marginal_likelihood -- Log marginal likelihood of the values at the hyperparameters in use.
-        #
-        #   The density of the raw values under the GP with the prior mean (and scale, when
-        #   normalising) treated as known, so it includes the `-n\log(\text{scale})` Jacobian.
-        #
-        #   `\log p(y)`; 0 before fit().
-        #
-        #   usage: $obj log_marginal_likelihood
-        #   result: double
-        #
-        method log_marginal_likelihood {} {}
-        # length_scale -- The length scale in use (fitted, after fit(), when fitting is on).
-        #
-        #   `\ell`.
-        #
-        #   usage: $obj length_scale
-        #   result: double
-        #
-        method length_scale {} {}
-        # noise -- The noise variance in use, in normalised units when normalising.
-        #
-        #   `\sigma_n^2`.
-        #
-        #   usage: $obj noise
-        #   result: double
-        #
-        method noise {} {}
-        # signal_variance -- The signal variance in use, in normalised units when normalising.
-        #
-        #   `s`.
-        #
-        #   usage: $obj signal_variance
-        #   result: double
-        #
-        method signal_variance {} {}
-        # prior_mean -- The prior mean: the mean of the values when normalising, else 0.
-        #
-        #   `m`.
-        #
-        #   usage: $obj prior_mean
-        #   result: double
-        #
-        method prior_mean {} {}
-        # value_scale -- The value scale: the standard deviation of the values when normalising, else 1.
-        #
-        #   usage: $obj value_scale
-        #   result: double - The scale.
-        #
-        method value_scale {} {}
-        # points -- The training points from the last fit() (empty before fitting).
-        #
-        #   usage: $obj points
-        #   result: list of list of double - The stored training points.
-        #
-        method points {} {}
-        # values -- The training values from the last fit() (empty before fitting).
-        #
-        #   usage: $obj values
-        #   result: list of double - The stored training values.
-        #
-        method values {} {}
-    }
-
     # SGDOptions -- Configuration for SGD; fields retain their documented native defaults. Supply finite values in the supported ranges. Controls are copied at construction; validation, stopping and loss scaling belong to optimize().
     #
     #       dm::optim::SGDOptions o;
@@ -14770,6 +17849,59 @@ namespace eval ::datamunge {
         method seed {{value {}}} {}
     }
 
+    # AnnealingHistory -- Iteration-by-iteration record of a SimulatedAnnealing run (see the recording optimize()).
+    #
+    #       dm::optim::AnnealingHistory h;
+    #       std::print("{}\n",h.temperature.size()); // 0
+    #
+    #   Create with `set obj [datamunge::AnnealingHistory new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -temperature - list of double: Temperature used for each proposal.
+    #     -proposal_value - list of double: Objective at each proposal.
+    #     -current_value - list of double: Objective of the current state after each iteration.
+    #     -best_value - list of double: Best objective seen after each iteration.
+    #     -accepted - list of char: 1 when the proposal was accepted.
+    #
+    oo::class create AnnealingHistory {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::optim::AnnealingHistory::AnnealingHistory).
+        #
+        #   usage: datamunge::AnnealingHistory new
+        #
+        constructor {} {}
+        # temperature -- Temperature used for each proposal.
+        #
+        #   usage: $obj temperature ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method temperature {{value {}}} {}
+        # proposal_value -- Objective at each proposal.
+        #
+        #   usage: $obj proposal_value ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method proposal_value {{value {}}} {}
+        # current_value -- Objective of the current state after each iteration.
+        #
+        #   usage: $obj current_value ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method current_value {{value {}}} {}
+        # best_value -- Best objective seen after each iteration.
+        #
+        #   usage: $obj best_value ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method best_value {{value {}}} {}
+        # accepted -- 1 when the proposal was accepted.
+        #
+        #   usage: $obj accepted ?value?
+        #   result: list of char (nothing when setting)
+        #
+        method accepted {{value {}}} {}
+    }
+
     # SimulatedAnnealing -- SimulatedAnnealing on the ArbitraryFunction callback interface. Gaussian random-walk proposals with geometrically decaying temperature and Metropolis acceptance of worse values. Returns the best visited point, not the last accepted state. A finite cooling schedule does not certify a global optimum; O(p) storage. The caller supplies finite, dimensionally consistent callbacks. Inputs are borrowed; coordinates mutate in place and can retain a partial state if a callback throws. Calls use local optimizer state and propagate callback exceptions; sharing a mutable objective across threads requires external synchronisation. Normal return alone is not a uniform convergence certificate.
     #
     #       const dm::optim::SimulatedAnnealing optimizer;
@@ -14795,22 +17927,30 @@ namespace eval ::datamunge {
         constructor {{options {}}} {}
         # optimize -- Run SimulatedAnnealing from the supplied point using the configured finite budget. Gaussian random-walk proposals with geometrically decaying temperature and Metropolis acceptance of worse values. Returns the best visited point, not the last accepted state. A finite cooling schedule does not certify a global optimum; O(p) storage.
         #
-        #   usage: $obj optimize function coordinates
-        #   args:
-        #     function - ArbitraryFunction: Borrowed ArbitraryFunction with matching finite output shapes.
-        #     coordinates - varName of list of double: Owned-by-caller finite start; overwritten with the native returned point.
-        #   result: double - Objective at the native returned coordinates; not a stop-status code.
+        #   optimize() that also records every iteration. The run is identical to optimize()
+        #   with the same options (same proposals, decisions and result).
+        #
+        #   usage:
+        #     $obj optimize function:ArbitraryFunction coordinates:varName of list of double -> double
+        #     $obj optimize function:ArbitraryFunction coordinates:varName of list of double history:AnnealingHistory -> double
         #   errors:
         #     {DATAMUNGE exception} Exceptions from supplied callbacks propagate. Raw solvers do not uniformly reject nonfinite inputs.
-        #   see: trace_optimize(), SimulatedAnnealingOptions
+        #     {DATAMUNGE exception} Exceptions from supplied callbacks propagate.
+        #   see: trace_optimize(), SimulatedAnnealingOptions, AnnealingHistory, plot_annealing()
         #   example:
         #     dm::optim::QuadraticObjective f({2,8},{1,-2});
         #     dm::optim::SimulatedAnnealingOptions controls;controls.max_iterations=5;
         #     std::vector<double> x{0,0};
         #     const auto value=dm::optim::SimulatedAnnealing(controls).optimize(f,x);
         #     std::print("{}\n",std::isfinite(value)); // true
+        #   example:
+        #     dm::optim::QuadraticObjective f({1},{0});
+        #     dm::optim::SimulatedAnnealingOptions controls;controls.max_iterations=5;
+        #     std::vector<double> x{1};dm::optim::AnnealingHistory h;
+        #     (void)dm::optim::SimulatedAnnealing(controls).optimize(f,x,h);
+        #     std::print("{}\n",h.accepted.size()); // 5
         #
-        method optimize {function coordinates} {}
+        method optimize args {}
         # options -- Borrow this optimizer's stored configuration.
         #
         #   usage: $obj options
@@ -15292,63 +18432,6 @@ namespace eval ::datamunge {
         method options {} {}
     }
 
-    # BSplineBasis -- The C++ class datamunge::fda::BSplineBasis.
-    #
-    #   Create with `set obj [datamunge::BSplineBasis new ...]`; `$obj destroy` (or `rename $obj {}`)
-    #   destroys the C++ object.
-    #
-    oo::class create BSplineBasis {
-        superclass ::datamunge::NativeObject
-        # constructor -- Degree-0 basis with knots {0, 1}: one constant function on [0, 1].
-        #
-        #   Exists so containers (and binding-generated vectors) of bases can be default
-        #   constructed; assign a real basis before use.
-        #
-        #   usage:
-        #     datamunge::BSplineBasis new
-        #     datamunge::BSplineBasis new degree:unsigned int knots:list of double
-        #   example:
-        #     dm::fda::BSplineBasis b;
-        #     std::print("{} {}\n", b.degree(), b.basis_size()); // 0 1
-        #
-        constructor args {}
-        # degree -- Calls C++ datamunge::fda::BSplineBasis::degree.
-        #
-        #   usage: $obj degree
-        #   result: unsigned int
-        #
-        method degree {} {}
-        # basis_size -- Calls C++ datamunge::fda::BSplineBasis::basis_size.
-        #
-        #   usage: $obj basis_size
-        #   result: unsigned int
-        #
-        method basis_size {} {}
-        # knots -- Calls C++ datamunge::fda::BSplineBasis::knots.
-        #
-        #   usage: $obj knots
-        #   result: list of double
-        #
-        method knots {} {}
-        # domain -- Calls C++ datamunge::fda::BSplineBasis::domain.
-        #
-        #   usage: $obj domain
-        #   result: list {double double}
-        #
-        method domain {} {}
-    }
-    # open_uniform -- Calls C++ datamunge::fda::BSplineBasis::open_uniform.
-    #
-    #   usage: datamunge::BSplineBasis open_uniform degree basis_size ?min_x? ?max_x?
-    #   args:
-    #     degree - unsigned int
-    #     basis_size - unsigned int
-    #     min_x - double, default 0.0
-    #     max_x - double, default 1.0
-    #   result: BSplineBasis
-    #
-    oo::objdefine BSplineBasis method open_uniform {degree basis_size {min_x 0.0} {max_x 1.0}} {}
-
     # HypothesisTestResult -- Owned hypothesis-test result, analogous to R's htest list. Each test documents which fields it populates and what its interval estimates. Unused numeric fields retain zero; this default is storage, not a claim of zero effect. Read bounds only when has_conf_int is true; one-sided intervals may be unbounded. p_value is a null-model tail probability, not a posterior probability of the null. Objects own their method string and contain no borrowed references or shared state.
     #
     #       const auto t=dm::stats::t_test_one_sample({1,2,3,4});
@@ -15444,6 +18527,190 @@ namespace eval ::datamunge {
         #   result: string (nothing when setting)
         #
         method method {{value {}}} {}
+    }
+
+    # BSplineBasis -- The C++ class datamunge::fda::BSplineBasis.
+    #
+    #   Create with `set obj [datamunge::BSplineBasis new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #
+    oo::class create BSplineBasis {
+        superclass ::datamunge::NativeObject
+        # constructor -- Degree-0 basis with knots {0, 1}: one constant function on [0, 1].
+        #
+        #   Exists so containers (and binding-generated vectors) of bases can be default
+        #   constructed; assign a real basis before use.
+        #
+        #   usage:
+        #     datamunge::BSplineBasis new
+        #     datamunge::BSplineBasis new degree:unsigned int knots:list of double
+        #   example:
+        #     dm::fda::BSplineBasis b;
+        #     std::print("{} {}\n", b.degree(), b.basis_size()); // 0 1
+        #
+        constructor args {}
+        # degree -- Calls C++ datamunge::fda::BSplineBasis::degree.
+        #
+        #   usage: $obj degree
+        #   result: unsigned int
+        #
+        method degree {} {}
+        # basis_size -- Calls C++ datamunge::fda::BSplineBasis::basis_size.
+        #
+        #   usage: $obj basis_size
+        #   result: unsigned int
+        #
+        method basis_size {} {}
+        # knots -- Calls C++ datamunge::fda::BSplineBasis::knots.
+        #
+        #   usage: $obj knots
+        #   result: list of double
+        #
+        method knots {} {}
+        # domain -- Calls C++ datamunge::fda::BSplineBasis::domain.
+        #
+        #   usage: $obj domain
+        #   result: list {double double}
+        #
+        method domain {} {}
+    }
+    # open_uniform -- Calls C++ datamunge::fda::BSplineBasis::open_uniform.
+    #
+    #   usage: datamunge::BSplineBasis open_uniform degree basis_size ?min_x? ?max_x?
+    #   args:
+    #     degree - unsigned int
+    #     basis_size - unsigned int
+    #     min_x - double, default 0.0
+    #     max_x - double, default 1.0
+    #   result: BSplineBasis
+    #
+    oo::objdefine BSplineBasis method open_uniform {degree basis_size {min_x 0.0} {max_x 1.0}} {}
+
+    # GamesHowellComparison -- One Games–Howell contrast between two independent groups.
+    #
+    #       const auto row = dm::stats::games_howell({1, 2, 3, 4}, {2, 2}).front();
+    #       std::print("{:.0f}\n", row.difference); // 2
+    #
+    #   Create with `set obj [datamunge::GamesHowellComparison new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -group1 - unsigned int: Zero-based index of the later group in the input.
+    #     -group2 - unsigned int: Zero-based index of the earlier group in the input.
+    #     -difference - double: Mean of group1 minus mean of group2, in observation units.
+    #     -degrees_of_freedom - double: Pair-specific Welch–Satterthwaite degrees of freedom.
+    #     -lower - double: Lower approximate simultaneous confidence bound.
+    #     -upper - double: Upper approximate simultaneous confidence bound.
+    #     -p_adjusted - double: Studentized-range upper tail for the pair within the whole family.
+    #
+    oo::class create GamesHowellComparison {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::stats::GamesHowellComparison::GamesHowellComparison).
+        #
+        #   usage: datamunge::GamesHowellComparison new
+        #
+        constructor {} {}
+        # group1 -- Zero-based index of the later group in the input.
+        #
+        #   usage: $obj group1 ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method group1 {{value {}}} {}
+        # group2 -- Zero-based index of the earlier group in the input.
+        #
+        #   usage: $obj group2 ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method group2 {{value {}}} {}
+        # difference -- Mean of group1 minus mean of group2, in observation units.
+        #
+        #   usage: $obj difference ?value?
+        #   result: double (nothing when setting)
+        #
+        method difference {{value {}}} {}
+        # degrees_of_freedom -- Pair-specific Welch–Satterthwaite degrees of freedom.
+        #
+        #   usage: $obj degrees_of_freedom ?value?
+        #   result: double (nothing when setting)
+        #
+        method degrees_of_freedom {{value {}}} {}
+        # lower -- Lower approximate simultaneous confidence bound.
+        #
+        #   usage: $obj lower ?value?
+        #   result: double (nothing when setting)
+        #
+        method lower {{value {}}} {}
+        # upper -- Upper approximate simultaneous confidence bound.
+        #
+        #   usage: $obj upper ?value?
+        #   result: double (nothing when setting)
+        #
+        method upper {{value {}}} {}
+        # p_adjusted -- Studentized-range upper tail for the pair within the whole family.
+        #
+        #   usage: $obj p_adjusted ?value?
+        #   result: double (nothing when setting)
+        #
+        method p_adjusted {{value {}}} {}
+    }
+
+    # DunnComparison -- One pair in Dunn's multiple comparisons of pooled mean ranks.
+    #
+    #       const auto row = dm::stats::dunn_test({1, 2, 4, 5}, {2, 2}).front();
+    #       std::print("{:.0f}\n", row.rank_difference); // 2
+    #
+    #   Create with `set obj [datamunge::DunnComparison new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -group1 - unsigned int: Zero-based index of the later group in the input.
+    #     -group2 - unsigned int: Zero-based index of the earlier group in the input.
+    #     -rank_difference - double: Pooled mean rank of group1 minus that of group2.
+    #     -statistic - double: Signed normal z statistic.
+    #     -p_value - double: Two-sided asymptotic p-value without adjustment.
+    #     -p_adjusted - double: p-value adjusted over the returned comparisons.
+    #
+    oo::class create DunnComparison {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::stats::DunnComparison::DunnComparison).
+        #
+        #   usage: datamunge::DunnComparison new
+        #
+        constructor {} {}
+        # group1 -- Zero-based index of the later group in the input.
+        #
+        #   usage: $obj group1 ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method group1 {{value {}}} {}
+        # group2 -- Zero-based index of the earlier group in the input.
+        #
+        #   usage: $obj group2 ?value?
+        #   result: unsigned int (nothing when setting)
+        #
+        method group2 {{value {}}} {}
+        # rank_difference -- Pooled mean rank of group1 minus that of group2.
+        #
+        #   usage: $obj rank_difference ?value?
+        #   result: double (nothing when setting)
+        #
+        method rank_difference {{value {}}} {}
+        # statistic -- Signed normal z statistic.
+        #
+        #   usage: $obj statistic ?value?
+        #   result: double (nothing when setting)
+        #
+        method statistic {{value {}}} {}
+        # p_value -- Two-sided asymptotic p-value without adjustment.
+        #
+        #   usage: $obj p_value ?value?
+        #   result: double (nothing when setting)
+        #
+        method p_value {{value {}}} {}
+        # p_adjusted -- p-value adjusted over the returned comparisons.
+        #
+        #   usage: $obj p_adjusted ?value?
+        #   result: double (nothing when setting)
+        #
+        method p_adjusted {{value {}}} {}
     }
 
     # ARIMAOptions -- Model orders and optimizer settings for an ARIMA fit.
@@ -15888,12 +19155,56 @@ namespace eval ::datamunge {
         method seed {{value {}}} {}
     }
 
-    # ExponentialSmoothing -- Exponential smoothing (Holt-Winters family): simple exponential smoothing (no trend, no seasonality), Holt linear trend (with optional damping), and seasonal Holt-Winters (additive or multiplicative), unified under one class the way R's HoltWinters() and statsmodels' ExponentialSmoothing() are -- which components are active is controlled entirely by ExponentialSmoothingOptions::trend/seasonal.
+    # ExponentialSmoothingComponents -- Exponential smoothing (Holt-Winters family): simple exponential smoothing (no trend, no seasonality), Holt linear trend (with optional damping), and seasonal Holt-Winters (additive or multiplicative), unified under one class the way R's HoltWinters() and statsmodels' ExponentialSmoothing() are -- which components are active is controlled entirely by ExponentialSmoothingOptions::trend/seasonal. Smoothed states of an exponential smoothing fit after each observation.
     #
     #   Initial level/trend/seasonal-index states are set once from a simple classical
     #   decomposition of the first one or two seasonal cycles and then held fixed; only
     #   the smoothing parameters (alpha, beta, gamma, phi) are fit, by minimizing
     #   one-step-ahead sum of squared errors with DifferentialEvolution.
+    #
+    #   Entry t holds the state after observation t has been used: the level `\ell_t`, the trend
+    #   `b_t` (0 without a trend) and the seasonal term `s_t` updated at t, for the season of
+    #   observation t (0 without seasonality; a ratio for multiplicative seasonality). Entries in
+    #   the warm-up prefix that sets the initial states are NaN.
+    #
+    #       const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6}, {.alpha = 0.5});
+    #       std::println("{:.4f}", fit.components().level.back()); // 5.0312
+    #
+    #   Create with `set obj [datamunge::ExponentialSmoothingComponents new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -level - list of double: `\ell_t`
+    #     -trend - list of double: `b_t`
+    #     -season - list of double: `s_t`
+    #
+    oo::class create ExponentialSmoothingComponents {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::stats::ExponentialSmoothingComponents::ExponentialSmoothingComponents).
+        #
+        #   usage: datamunge::ExponentialSmoothingComponents new
+        #
+        constructor {} {}
+        # level -- `\ell_t`
+        #
+        #   usage: $obj level ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method level {{value {}}} {}
+        # trend -- `b_t`
+        #
+        #   usage: $obj trend ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method trend {{value {}}} {}
+        # season -- `s_t`
+        #
+        #   usage: $obj season ?value?
+        #   result: list of double (nothing when setting)
+        #
+        method season {{value {}}} {}
+    }
+
+    # ExponentialSmoothing -- The C++ class datamunge::stats::ExponentialSmoothing.
     #
     #   Create with `set obj [datamunge::ExponentialSmoothing new ...]`; `$obj destroy` (or `rename $obj {}`)
     #   destroys the C++ object.
@@ -15994,6 +19305,160 @@ namespace eval ::datamunge {
         #   result: list of double
         #
         method forecast {horizon} {}
+        # components -- Smoothed level, trend and seasonal states after each observation.
+        #
+        #   usage: $obj components
+        #   result: ExponentialSmoothingComponents - The states, aligned to the input series.
+        #   example:
+        #     const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6}, {.alpha = 0.5});
+        #     std::println("{}", fit.components().level.size()); // 6
+        #
+        method components {} {}
+        # forecast_standard_errors -- Standard errors of the point forecasts for an additive model.
+        #
+        #   Written in innovations state-space form, an additive model (no multiplicative season)
+        #   has h-step forecast variance `\sigma^2\{1+\sum_{j=1}^{h-1}c_j^2\}` with
+        #   `c_j=\alpha+\beta^*\phi_j+\gamma^*d_{j}`, where `\beta^*=\alpha\beta` and
+        #   `\gamma^*=\gamma(1-\alpha)` convert this class's error-correction parameters,
+        #   `\phi_j=\sum_{i=1}^j\phi^i` (j without damping, 0 without a trend), and `d_j` is 1
+        #   when j is a multiple of the period (Hyndman et al. 2008, table 6.1, class 1).
+        #
+        #   References:
+        #   - R. J. Hyndman, A. B. Koehler, J. K. Ord and R. D. Snyder (2008). *Forecasting with
+        #     Exponential Smoothing: The State Space Approach*, chapter 6. Springer.
+        #     doi:10.1007/978-3-540-71918-2
+        #
+        #   usage: $obj forecast_standard_errors horizon
+        #   args:
+        #     horizon - unsigned int: Number of steps.
+        #   result: list of double - One standard error per step.
+        #   errors:
+        #     {DATAMUNGE invalid_argument} For multiplicative seasonality, which has no closed form.
+        #   example:
+        #     const dm::stats::ExponentialSmoothing fit({1, 3, 2, 4, 3, 5}, {.alpha = 0.5});
+        #     const auto se = fit.forecast_standard_errors(2);
+        #     std::println("{:.4f}", se[1] * se[1] / (se[0] * se[0])); // 1.2500
+        #
+        method forecast_standard_errors {horizon} {}
+    }
+
+    # ProportionDifferenceInterval -- Confidence bounds for a difference of two independent binomial proportions.
+    #
+    #       const auto ci = dm::stats::newcombe_difference_interval(3, 10, 1, 10);
+    #       std::print("{:.1f}\n", ci.difference); // 0.2
+    #
+    #   Create with `set obj [datamunge::ProportionDifferenceInterval new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -difference - double: Observed first proportion minus second proportion.
+    #     -lower - double: Lower Newcombe confidence bound.
+    #     -upper - double: Upper Newcombe confidence bound.
+    #
+    oo::class create ProportionDifferenceInterval {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::stats::ProportionDifferenceInterval::ProportionDifferenceInterval).
+        #
+        #   usage: datamunge::ProportionDifferenceInterval new
+        #
+        constructor {} {}
+        # difference -- Observed first proportion minus second proportion.
+        #
+        #   usage: $obj difference ?value?
+        #   result: double (nothing when setting)
+        #
+        method difference {{value {}}} {}
+        # lower -- Lower Newcombe confidence bound.
+        #
+        #   usage: $obj lower ?value?
+        #   result: double (nothing when setting)
+        #
+        method lower {{value {}}} {}
+        # upper -- Upper Newcombe confidence bound.
+        #
+        #   usage: $obj upper ?value?
+        #   result: double (nothing when setting)
+        #
+        method upper {{value {}}} {}
+    }
+
+    # RiskRatioInterval -- Confidence bounds on the ratio of two independent binomial risks.
+    #
+    #       const auto ci = dm::stats::risk_ratio_score_interval(10, 20, 5, 20);
+    #       std::print("{}\n", *ci.estimate); // 2
+    #
+    #   - P. A. R. Koopman (1984), https://doi.org/10.2307/2531405
+    #
+    #   Create with `set obj [datamunge::RiskRatioInterval new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -estimate - double or {}: First observed proportion divided by the second, absent for two zero counts.
+    #     -lower - double: Lower score bound, zero when the first count is zero.
+    #     -upper - double: Upper score bound, positive infinity when the second count is zero.
+    #
+    oo::class create RiskRatioInterval {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::stats::RiskRatioInterval::RiskRatioInterval).
+        #
+        #   usage: datamunge::RiskRatioInterval new
+        #
+        constructor {} {}
+        # estimate -- First observed proportion divided by the second, absent for two zero counts.
+        #
+        #   usage: $obj estimate ?value?
+        #   result: double or {} (nothing when setting)
+        #
+        method estimate {{value {}}} {}
+        # lower -- Lower score bound, zero when the first count is zero.
+        #
+        #   usage: $obj lower ?value?
+        #   result: double (nothing when setting)
+        #
+        method lower {{value {}}} {}
+        # upper -- Upper score bound, positive infinity when the second count is zero.
+        #
+        #   usage: $obj upper ?value?
+        #   result: double (nothing when setting)
+        #
+        method upper {{value {}}} {}
+    }
+
+    # PoissonRateInterval -- Exact Poisson rate or rate-ratio interval and its observed estimate.
+    #
+    #       const auto ci = dm::stats::poisson_rate_interval(5, 2);
+    #       std::print("{:.1f}\n", *ci.estimate); // 2.5
+    #
+    #   Create with `set obj [datamunge::PoissonRateInterval new ...]`; `$obj destroy` (or `rename $obj {}`)
+    #   destroys the C++ object.
+    #   fields (`$obj cget -name`, `$obj configure -name value`):
+    #     -estimate - double or {}: Observed rate or ratio, absent for a ratio of two zero rates.
+    #     -lower - double: Lower exact confidence bound.
+    #     -upper - double: Upper exact confidence bound, possibly positive infinity.
+    #
+    oo::class create PoissonRateInterval {
+        superclass ::datamunge::NativeObject
+        # constructor -- Creates the C++ object (datamunge::stats::PoissonRateInterval::PoissonRateInterval).
+        #
+        #   usage: datamunge::PoissonRateInterval new
+        #
+        constructor {} {}
+        # estimate -- Observed rate or ratio, absent for a ratio of two zero rates.
+        #
+        #   usage: $obj estimate ?value?
+        #   result: double or {} (nothing when setting)
+        #
+        method estimate {{value {}}} {}
+        # lower -- Lower exact confidence bound.
+        #
+        #   usage: $obj lower ?value?
+        #   result: double (nothing when setting)
+        #
+        method lower {{value {}}} {}
+        # upper -- Upper exact confidence bound, possibly positive infinity.
+        #
+        #   usage: $obj upper ?value?
+        #   result: double (nothing when setting)
+        #
+        method upper {{value {}}} {}
     }
 
     # Bspline -- B-spline design factory, analogous to R's splines::bs(). Owns a clamped basis on fixed boundaries, reused for training and prediction. By default the first basis column is omitted, so a formula's intercept does not duplicate the partition of unity. No fitting or smoothing is performed. Const evaluations are independent and safe to run concurrently.
@@ -17234,7 +20699,7 @@ namespace eval ::datamunge {
     #   - numeric vs numeric above the diagonal: the points with a local linear smooth of the mean and
     #     a 95% prediction band, one per group; point colors follow set_col() or group_by();
     #   - numeric vs numeric below the diagonal: bivariate kernel density contours, one set per group;
-    #   - string vs numeric: one violin per level with the median and interquartile range marked;
+    #   - string vs numeric: one raincloud per level (half violin, box plot, and jittered points);
     #   - string vs string: a mosaic shaded by chi-squared Pearson residuals, with its p-value.
     #
     #   Values are copied at construction, so the frame need not outlive the matrix. Rows with a
@@ -17328,7 +20793,7 @@ namespace eval ::datamunge {
         #   frame. Groups are its sorted distinct non-missing values, and group k takes
         #   `palette[k % palette.size()]`. Each group gets its own points, diagonal density, smooth
         #   and prediction band, and density contours; rows with a missing group are left out of
-        #   those panels. When the column is also a panel variable its violins, bars, and mosaic axis
+        #   those panels. When the column is also a panel variable its rainclouds, bars, and mosaic axis
         #   share the colors. Pass "" to clear the grouping. Clears point_colors().
         #
         #   usage: $obj group_by column ?palette?
@@ -17358,7 +20823,7 @@ namespace eval ::datamunge {
         #                      .point_colors({dm::RGB{0, 0, 0}, dm::RGB{255, 0, 0}});  // alternate rows
         #
         method point_colors {colors} {}
-        # level_palette -- Sets the fills cycled over categorical levels in violins and stacked bars.
+        # level_palette -- Sets the fills cycled over categorical levels in rainclouds and stacked bars.
         #
         #   An empty vector restores the default palette. group_by() and the factor form of
         #   set_col() override it for their own column. Scatter points are unaffected.
@@ -17433,7 +20898,7 @@ namespace eval ::datamunge {
         #     {DATAMUNGE invalid_argument} If `value` is zero.
         #
         method bins {value} {}
-        # show_grid -- Toggles the light background grid of the scatter and violin panels (default on).
+        # show_grid -- Toggles the light background grid of the scatter and raincloud panels (default on).
         #
         #   usage: $obj show_grid ?enabled?
         #   args:
@@ -17762,6 +21227,18 @@ namespace eval ::datamunge {
         #   result: RPlot
         #
         method plot_residuals_vs_leverage {} {}
+        # plot_residuals -- The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+        #
+        #   usage: $obj plot_residuals
+        #   result: RPlot - The plot.
+        #
+        method plot_residuals {} {}
+        # plot_diagnostics -- The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+        #
+        #   usage: $obj plot_diagnostics
+        #   result: RLayout - The layout of the standard figures.
+        #
+        method plot_diagnostics {} {}
         # save_diagnostic_plots -- Saves all four diagnostic plots as "<path_prefix>_<name>.svg".
         #
         #   usage: $obj save_diagnostic_plots path_prefix
@@ -18625,6 +22102,20 @@ namespace eval ::datamunge {
         #   result: RPlot
         #
         method plot_decision_regions {x_feature y_feature {grid_resolution 60}} {}
+        # plot_diagnostics -- The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+        #
+        #   usage: $obj plot_diagnostics
+        #   result: RLayout - The layout.
+        #
+        method plot_diagnostics {} {}
+        # plot_importance -- Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+        #
+        #   usage: $obj plot_importance ?top?
+        #   args:
+        #     top - unsigned int, default 0: Draw only the `top` most important predictors; 0 draws all.
+        #   result: RPlot - The plot.
+        #
+        method plot_importance {{top 0}} {}
     }
 
     # DecisionTreeRegressor -- SWIG-friendly facade for datamunge::stats::DecisionTreeRegressor — a CART-style regression tree.
@@ -18730,6 +22221,26 @@ namespace eval ::datamunge {
         #   result: RPlot
         #
         method plot_residuals_vs_fitted {} {}
+        # plot_residuals -- The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+        #
+        #   usage: $obj plot_residuals
+        #   result: RPlot - The plot.
+        #
+        method plot_residuals {} {}
+        # plot_diagnostics -- The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+        #
+        #   usage: $obj plot_diagnostics
+        #   result: RLayout - The layout of the standard figures.
+        #
+        method plot_diagnostics {} {}
+        # plot_importance -- Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+        #
+        #   usage: $obj plot_importance ?top?
+        #   args:
+        #     top - unsigned int, default 0: Draw only the `top` most important predictors; 0 draws all.
+        #   result: RPlot - The plot.
+        #
+        method plot_importance {{top 0}} {}
     }
 
     # RandomForestClassifier -- SWIG-friendly facade for datamunge::stats::RandomForestClassifier — a bagged ensemble of CART trees, each fit on a bootstrap sample with a random subset of predictors considered at every split.
@@ -18857,6 +22368,20 @@ namespace eval ::datamunge {
         #   result: RPlot
         #
         method plot_decision_regions {x_feature y_feature {grid_resolution 60}} {}
+        # plot_diagnostics -- The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+        #
+        #   usage: $obj plot_diagnostics
+        #   result: RLayout - The layout.
+        #
+        method plot_diagnostics {} {}
+        # plot_importance -- Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+        #
+        #   usage: $obj plot_importance ?top?
+        #   args:
+        #     top - unsigned int, default 0: Draw only the `top` most important predictors; 0 draws all.
+        #   result: RPlot - The plot.
+        #
+        method plot_importance {{top 0}} {}
     }
 
     # RandomForestRegressor -- SWIG-friendly facade for datamunge::stats::RandomForestRegressor — a bagged ensemble of CART regression trees, each fit on a bootstrap sample with a random subset of predictors considered at every split.
@@ -18973,6 +22498,26 @@ namespace eval ::datamunge {
         #   result: RPlot
         #
         method plot_residuals_vs_fitted {} {}
+        # plot_residuals -- The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+        #
+        #   usage: $obj plot_residuals
+        #   result: RPlot - The plot.
+        #
+        method plot_residuals {} {}
+        # plot_diagnostics -- The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+        #
+        #   usage: $obj plot_diagnostics
+        #   result: RLayout - The layout of the standard figures.
+        #
+        method plot_diagnostics {} {}
+        # plot_importance -- Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+        #
+        #   usage: $obj plot_importance ?top?
+        #   args:
+        #     top - unsigned int, default 0: Draw only the `top` most important predictors; 0 draws all.
+        #   result: RPlot - The plot.
+        #
+        method plot_importance {{top 0}} {}
     }
 
     # ElasticNet -- SWIG-friendly facade for datamunge::stats::ElasticNet — regularized linear regression fit by coordinate descent (alpha=0 is ridge, alpha=1 is lasso); see also the Ridge and Lasso convenience facades below.
@@ -19135,6 +22680,18 @@ namespace eval ::datamunge {
         #   result: RPlot
         #
         method plot_residuals_vs_fitted {} {}
+        # plot_residuals -- The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+        #
+        #   usage: $obj plot_residuals
+        #   result: RPlot - The plot.
+        #
+        method plot_residuals {} {}
+        # plot_diagnostics -- The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+        #
+        #   usage: $obj plot_diagnostics
+        #   result: RLayout - The layout of the standard figures.
+        #
+        method plot_diagnostics {} {}
     }
 
     # Ridge -- SWIG-friendly facade for datamunge::stats::Ridge — pure L2-penalized ("ridge") regression, a special case of ElasticNet with alpha fixed to 0. Shrinks coefficients toward zero without ever zeroing them.
@@ -19284,6 +22841,18 @@ namespace eval ::datamunge {
         #   result: RPlot
         #
         method plot_residuals_vs_fitted {} {}
+        # plot_residuals -- The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+        #
+        #   usage: $obj plot_residuals
+        #   result: RPlot - The plot.
+        #
+        method plot_residuals {} {}
+        # plot_diagnostics -- The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+        #
+        #   usage: $obj plot_diagnostics
+        #   result: RLayout - The layout of the standard figures.
+        #
+        method plot_diagnostics {} {}
     }
 
     # Lasso -- SWIG-friendly facade for datamunge::stats::Lasso — pure L1-penalized ("lasso") regression, a special case of ElasticNet with alpha fixed to 1. Can shrink coefficients exactly to zero, performing variable selection.
@@ -19439,6 +23008,18 @@ namespace eval ::datamunge {
         #   result: RPlot
         #
         method plot_residuals_vs_fitted {} {}
+        # plot_residuals -- The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+        #
+        #   usage: $obj plot_residuals
+        #   result: RPlot - The plot.
+        #
+        method plot_residuals {} {}
+        # plot_diagnostics -- The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+        #
+        #   usage: $obj plot_diagnostics
+        #   result: RLayout - The layout of the standard figures.
+        #
+        method plot_diagnostics {} {}
     }
 
     # KNNClassifier -- SWIG-friendly facade for datamunge::stats::KNNClassifier — k-nearest-neighbors classification. Since a training point's nearest neighbor is always itself, training_accuracy()/confusion_matrix() report leave-one-out performance rather than a trivial resubstitution fit.
@@ -19543,6 +23124,12 @@ namespace eval ::datamunge {
         #   result: RPlot
         #
         method plot_decision_regions {x_feature y_feature {grid_resolution 60}} {}
+        # plot_diagnostics -- The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+        #
+        #   usage: $obj plot_diagnostics
+        #   result: RLayout - The layout.
+        #
+        method plot_diagnostics {} {}
     }
 
     # KNNRegressor -- SWIG-friendly facade for datamunge::stats::KNNRegressor — k-nearest-neighbors regression. As with KNNClassifier, fitted_values()/r_squared()/rmse() report leave-one-out performance.
@@ -19631,6 +23218,18 @@ namespace eval ::datamunge {
         #   result: RPlot
         #
         method plot_residuals_vs_fitted {} {}
+        # plot_residuals -- The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+        #
+        #   usage: $obj plot_residuals
+        #   result: RPlot - The plot.
+        #
+        method plot_residuals {} {}
+        # plot_diagnostics -- The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+        #
+        #   usage: $obj plot_diagnostics
+        #   result: RLayout - The layout of the standard figures.
+        #
+        method plot_diagnostics {} {}
     }
 
     # KMeans -- SWIG-friendly facade for datamunge::stats::KMeans — k-means clustering (Lloyd's algorithm with k-means++ initialization) fit from a DataFrame and a list of numeric feature columns.
@@ -20941,6 +24540,20 @@ namespace eval ::datamunge {
         #   result: RPlot
         #
         method plot_training_deviance {} {}
+        # plot_diagnostics -- The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+        #
+        #   usage: $obj plot_diagnostics
+        #   result: RLayout - The layout.
+        #
+        method plot_diagnostics {} {}
+        # plot_importance -- Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+        #
+        #   usage: $obj plot_importance ?top?
+        #   args:
+        #     top - unsigned int, default 0: Draw only the `top` most important predictors; 0 draws all.
+        #   result: RPlot - The plot.
+        #
+        method plot_importance {{top 0}} {}
     }
 
     # GBMRegressor -- SWIG-friendly facade for datamunge::stats::GBMRegressor — a sequence of shallow regression trees, each fit to the residuals of the current ensemble (gradient boosting on squared error).
@@ -21050,6 +24663,26 @@ namespace eval ::datamunge {
         #   result: RPlot
         #
         method plot_training_deviance {} {}
+        # plot_residuals -- The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+        #
+        #   usage: $obj plot_residuals
+        #   result: RPlot - The plot.
+        #
+        method plot_residuals {} {}
+        # plot_diagnostics -- The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+        #
+        #   usage: $obj plot_diagnostics
+        #   result: RLayout - The layout of the standard figures.
+        #
+        method plot_diagnostics {} {}
+        # plot_importance -- Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+        #
+        #   usage: $obj plot_importance ?top?
+        #   args:
+        #     top - unsigned int, default 0: Draw only the `top` most important predictors; 0 draws all.
+        #   result: RPlot - The plot.
+        #
+        method plot_importance {{top 0}} {}
     }
 
     # XGBoostClassifier -- SWIG-friendly facade for datamunge::stats::XGBoostClassifier — regularized, second-order (gradient + Hessian) multiclass gradient boosting, using the same regularized-gain tree-growing objective as the XGBoost algorithm (L1/L2 leaf regularization plus a per-split complexity penalty).
@@ -21179,6 +24812,20 @@ namespace eval ::datamunge {
         #   result: RPlot
         #
         method plot_training_deviance {} {}
+        # plot_diagnostics -- The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+        #
+        #   usage: $obj plot_diagnostics
+        #   result: RLayout - The layout.
+        #
+        method plot_diagnostics {} {}
+        # plot_importance -- Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+        #
+        #   usage: $obj plot_importance ?top?
+        #   args:
+        #     top - unsigned int, default 0: Draw only the `top` most important predictors; 0 draws all.
+        #   result: RPlot - The plot.
+        #
+        method plot_importance {{top 0}} {}
     }
 
     # XGBoostRegressor -- SWIG-friendly facade for datamunge::stats::XGBoostRegressor — regularized, second-order gradient boosting regression with the same tree-growing objective as the XGBoost algorithm.
@@ -21292,6 +24939,26 @@ namespace eval ::datamunge {
         #   result: RPlot
         #
         method plot_training_deviance {} {}
+        # plot_residuals -- The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+        #
+        #   usage: $obj plot_residuals
+        #   result: RPlot - The plot.
+        #
+        method plot_residuals {} {}
+        # plot_diagnostics -- The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+        #
+        #   usage: $obj plot_diagnostics
+        #   result: RLayout - The layout of the standard figures.
+        #
+        method plot_diagnostics {} {}
+        # plot_importance -- Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+        #
+        #   usage: $obj plot_importance ?top?
+        #   args:
+        #     top - unsigned int, default 0: Draw only the `top` most important predictors; 0 draws all.
+        #   result: RPlot - The plot.
+        #
+        method plot_importance {{top 0}} {}
     }
 
     # KernelRegression -- SWIG-friendly facade for datamunge::stats::KernelRegression — Nadaraya-Watson kernel regression, a nonparametric fit where each prediction is a kernel-weighted average of training responses.
@@ -21413,6 +25080,18 @@ namespace eval ::datamunge {
         #   result: RPlot
         #
         method plot_cv_curve {} {}
+        # plot_residuals -- The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+        #
+        #   usage: $obj plot_residuals
+        #   result: RPlot - The plot.
+        #
+        method plot_residuals {} {}
+        # plot_diagnostics -- The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+        #
+        #   usage: $obj plot_diagnostics
+        #   result: RLayout - The layout of the standard figures.
+        #
+        method plot_diagnostics {} {}
     }
 
     # GaussianProcessRegression -- SWIG-friendly facade for datamunge::stats::GaussianProcessRegression — exact Gaussian process regression with an RBF kernel, fit via Cholesky decomposition. Unlike every other regressor here, predictions come with a principled posterior confidence interval; see predict_frame().
@@ -21570,6 +25249,18 @@ namespace eval ::datamunge {
         #   result: RPlot
         #
         method plot_length_scale_profile {} {}
+        # plot_residuals -- The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+        #
+        #   usage: $obj plot_residuals
+        #   result: RPlot - The plot.
+        #
+        method plot_residuals {} {}
+        # plot_diagnostics -- The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+        #
+        #   usage: $obj plot_diagnostics
+        #   result: RLayout - The layout of the standard figures.
+        #
+        method plot_diagnostics {} {}
     }
 
     # NaiveBayesClassifier -- SWIG-friendly facade for datamunge::stats::NaiveBayesClassifier — a Naive Bayes classifier that models numeric predictors with per-class Gaussians and categorical predictors with per-class frequency tables (each categorical predictor's levels modeled jointly as one variable, not as separate independent dummy features).
@@ -21672,6 +25363,12 @@ namespace eval ::datamunge {
         #   result: RPlot
         #
         method plot_decision_regions {x_feature y_feature {grid_resolution 60}} {}
+        # plot_diagnostics -- The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+        #
+        #   usage: $obj plot_diagnostics
+        #   result: RLayout - The layout.
+        #
+        method plot_diagnostics {} {}
     }
 
     # GLM -- SWIG-friendly facade for datamunge::stats::GLM — a generalized linear model (gaussian, binomial, poisson, or Gamma family with its canonical link, matching R's glm() defaults) fit by iteratively reweighted least squares.
@@ -21888,6 +25585,18 @@ namespace eval ::datamunge {
         #   result: RPlot
         #
         method plot_residuals_vs_leverage {} {}
+        # plot_residuals -- The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+        #
+        #   usage: $obj plot_residuals
+        #   result: RPlot - The plot.
+        #
+        method plot_residuals {} {}
+        # plot_diagnostics -- The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+        #
+        #   usage: $obj plot_diagnostics
+        #   result: RLayout - The layout of the standard figures.
+        #
+        method plot_diagnostics {} {}
         # save_diagnostic_plots -- Calls C++ datamunge::GLM::save_diagnostic_plots.
         #
         #   usage: $obj save_diagnostic_plots path_prefix

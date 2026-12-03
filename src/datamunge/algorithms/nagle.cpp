@@ -1,156 +1,87 @@
 /// @file nagle.cpp
-/// @brief Shared checked sender event producer with actual state capture.
-#include <algorithm>
+/// @brief C++ wrappers over the C sender producer (datamunge/algorithms/nagle.h).
+#include <datamunge/algorithms/nagle.h>
 #include <datamunge/algorithms/nagle.hpp>
-#include <limits>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Private complete validation and actual event producer.
 namespace {
-/// @brief Validate every event and MSS before simulation or capture.
-/// @param events Complete application/ACK requests.
-/// @param mss Positive maximum payload size.
-/// @throws std::invalid_argument If any type/byte count or mss is invalid.
-void validate(const std::vector<NagleEvent>& events, int mss) {
-  if (mss <= 0)
-    throw std::invalid_argument("Nagle: positive MSS required");
+/// @brief C copies of the events.
+std::vector<datamunge_algorithms_NagleEvent> c_events(const std::vector<NagleEvent>& events) {
+  std::vector<datamunge_algorithms_NagleEvent> c;
+  c.reserve(events.size());
   for (auto e : events)
-    if ((e.type != NagleEvent::Write && e.type != NagleEvent::Ack) || e.bytes < 0)
-      throw std::invalid_argument("Nagle: invalid event");
+    c.push_back({static_cast<int>(e.type), e.bytes});
+  return c;
 }
-/// @brief Checked addition of actual cumulative bytes.
-/// @param value Counter to update.
-/// @param amount Nonnegative actual byte increment.
-/// @throws std::overflow_error If uint64 addition is unrepresentable.
-void add(std::uint64_t& value, std::uint64_t amount) {
-  if (amount > std::numeric_limits<std::uint64_t>::max() - value)
-    throw std::overflow_error("Nagle: byte count overflow");
-  value += amount;
-}
-/// @brief Shared ordinary/trace sender state transitions.
-/// @param events Complete validated events.
-/// @param mss Positive segment size.
-/// @param enabled True coalesces; false sends writes immediately.
-/// @param out Optional actual-state sink.
-/// @param cap Optional quota, zero disables.
-/// @return Actual packets and terminal accounting.
-/// @throws std::overflow_error If byte counters overflow.
-/// @throws std::length_error If actual packet capture admission exceeds quota.
-NagleAnalysis run(
-    const std::vector<NagleEvent>& events,
-    int                            mss,
-    bool                           enabled,
-    NagleTrace*                    out,
-    std::size_t                    cap) {
+/// @brief Converts a C analysis (not released here).
+NagleAnalysis convert(const datamunge_algorithms_NagleAnalysis& c) {
   NagleAnalysis a;
-  for (std::size_t i = 0; i < events.size(); ++i) {
-    const auto e = events[i];
-    NagleStep  step;
-    step.buffer_before  = a.buffered;
-    step.unacked_before = a.unacked;
-    step.first_packet   = a.packets.size();
-    /// @brief Emit one actual payload and record its immediate scheduling cause.
-    auto emit = [&](int bytes, unsigned reason) {
-      if (out) {
-        if (out->captured_entries > std::numeric_limits<std::size_t>::max() - 2 ||
-            (cap && (out->captured_entries > cap || 2 > cap - out->captured_entries)))
-          throw std::length_error("Nagle: packet capture quota exceeded");
-        out->captured_entries += 2;
-        out->emissions.push_back({i, bytes, reason});
-      }
-      add(a.sent, bytes);
-      add(a.unacked, bytes);
-      a.packets.push_back(bytes);
-      if (bytes == mss)
-        ++a.full_packets;
-      else
-        ++a.partial_packets;
-    };
-    if (e.type == NagleEvent::Write) {
-      add(a.written, e.bytes);
-      add(a.buffered, e.bytes);
-      if (!enabled) {
-        while (a.buffered) {
-          auto bytes = static_cast<int>(std::min(a.buffered, std::uint64_t(mss)));
-          emit(bytes, 3);
-          a.buffered -= bytes;
-        }
-      } else {
-        while (a.buffered >= std::uint64_t(mss)) {
-          emit(mss, 0);
-          a.buffered -= mss;
-        }
-        if (a.buffered && a.unacked == 0) {
-          auto bytes = static_cast<int>(a.buffered);
-          emit(bytes, 1);
-          a.buffered = 0;
-        }
-      }
-    } else {
-      step.ack_applied = std::min(a.unacked, std::uint64_t(e.bytes));
-      a.unacked -= step.ack_applied;
-      add(a.acknowledged, step.ack_applied);
-      if (enabled && a.unacked == 0 && a.buffered) {
-        auto bytes = static_cast<int>(a.buffered);
-        emit(bytes, 2);
-        a.buffered = 0;
-      }
-    }
-    step.buffer_after  = a.buffered;
-    step.unacked_after = a.unacked;
-    step.packet_count  = a.packets.size() - step.first_packet;
-    if (out)
-      out->steps.push_back(step);
-  }
+  if (c.packet_count)
+    a.packets.assign(c.packets, c.packets + c.packet_count);
+  a.written         = c.written;
+  a.sent            = c.sent;
+  a.buffered        = c.buffered;
+  a.unacked         = c.unacked;
+  a.acknowledged    = c.acknowledged;
+  a.full_packets    = c.full_packets;
+  a.partial_packets = c.partial_packets;
   return a;
 }
 } // namespace
 std::vector<int> nagle_simulate(const std::vector<NagleEvent>& events, int mss) {
-  validate(events, mss);
-  return run(events, mss, true, nullptr, 0).packets;
+  return nagle_analyze(events, mss, true).packets;
 }
 std::vector<int> no_nagle_simulate(const std::vector<NagleEvent>& events, int mss) {
-  validate(events, mss);
-  return run(events, mss, false, nullptr, 0).packets;
+  return nagle_analyze(events, mss, false).packets;
 }
 NagleAnalysis nagle_analyze(const std::vector<NagleEvent>& events, int mss, bool enabled) {
-  validate(events, mss);
-  return run(events, mss, enabled, nullptr, 0);
+  const auto                         e = c_events(events);
+  datamunge_algorithms_NagleAnalysis c{};
+  base::check(datamunge_algorithms_nagle_analyze(e.data(), e.size(), mss, enabled, &c));
+  struct Owner {
+    datamunge_algorithms_NagleAnalysis* p;
+    ~Owner() { datamunge_algorithms_NagleAnalysis_free(p); }
+  } owner{&c};
+  return convert(c);
 }
 NagleTrace
 nagle_trace(const std::vector<NagleEvent>& events, int mss, bool enabled, std::size_t cap) {
-  validate(events, mss);
-  if (events.size() > (std::numeric_limits<std::size_t>::max() - 2) / 2)
-    throw std::length_error("Nagle: capture geometry overflow");
+  const auto                      e = c_events(events);
+  datamunge_algorithms_NagleTrace c{};
+  base::check(datamunge_algorithms_nagle_trace(e.data(), e.size(), mss, enabled, cap, &c));
+  struct Owner {
+    datamunge_algorithms_NagleTrace* p;
+    ~Owner() { datamunge_algorithms_NagleTrace_free(p); }
+  } owner{&c};
   NagleTrace t;
-  t.captured_entries = 2 + 2 * events.size();
-  if (cap && t.captured_entries > cap)
-    throw std::length_error("Nagle: capture quota exceeded");
   t.mss     = mss;
   t.enabled = enabled;
   t.events  = events;
-  t.steps.reserve(events.size());
-  t.result = run(events, mss, enabled, &t, cap);
+  t.steps.reserve(c.step_count);
+  for (std::size_t i = 0; i < c.step_count; ++i) {
+    const auto& s = c.steps[i];
+    t.steps.push_back(
+        {s.buffer_before, s.unacked_before, s.buffer_after, s.unacked_after, s.ack_applied, s.first_packet, s.packet_count});
+  }
+  t.emissions.reserve(c.result.packet_count);
+  for (std::size_t i = 0; i < c.result.packet_count; ++i)
+    t.emissions.push_back({c.emissions[i].event, c.emissions[i].bytes, c.emissions[i].reason});
+  t.result           = convert(c.result);
+  t.captured_entries = c.captured_entries;
   return t;
 }
 std::vector<NagleEvent> nagle_demo_events(bool drain) {
-  std::vector<NagleEvent> e{
-      {NagleEvent::Write, 100},
-      {NagleEvent::Write, 100},
-      {NagleEvent::Write, 100},
-      {NagleEvent::Write, 100},
-      {NagleEvent::Ack, 100},
-      {NagleEvent::Write, 100},
-      {NagleEvent::Write, 100}};
-  if (drain) {
-    e.push_back({NagleEvent::Ack, 300});
-    e.push_back({NagleEvent::Ack, 200});
-  }
+  datamunge_algorithms_NagleEvent c[9];
+  const auto                      n = datamunge_algorithms_nagle_demo_events(drain, c);
+  std::vector<NagleEvent>         e;
+  e.reserve(n);
+  for (std::size_t i = 0; i < n; ++i)
+    e.push_back({static_cast<NagleEvent::Type>(c[i].type), c[i].bytes});
   return e;
 }
 std::uint64_t nagle_header_bytes(const NagleAnalysis& a, std::uint64_t bytes) {
-  if (bytes && a.packets.size() > std::numeric_limits<std::uint64_t>::max() / bytes)
-    throw std::overflow_error("nagle_header_bytes: product overflow");
-  return a.packets.size() * bytes;
+  std::uint64_t v = 0;
+  base::check(datamunge_algorithms_nagle_header_bytes(a.packets.size(), bytes, &v));
+  return v;
 }
 } // namespace datamunge::algorithms

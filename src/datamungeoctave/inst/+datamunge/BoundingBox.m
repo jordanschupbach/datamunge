@@ -23,19 +23,19 @@ classdef BoundingBox < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 841, false, varargin{:});
+      __datamunge__(-2, obj, 1116, false, varargin{:});
     end
     function v = get.min (obj)
-      v = __datamunge__(837, obj);
+      v = __datamunge__(1112, obj);
     end
     function set.min (obj, v)
-      __datamunge__(838, obj, v);
+      __datamunge__(1113, obj, v);
     end
     function v = get.max (obj)
-      v = __datamunge__(839, obj);
+      v = __datamunge__(1114, obj);
     end
     function set.max (obj, v)
-      __datamunge__(840, obj, v);
+      __datamunge__(1115, obj, v);
     end
   end
 end

@@ -39,7 +39,7 @@ classdef RMSProp < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1753, false, varargin{:});
+      __datamunge__(-2, obj, 2130, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run RMSProp from the supplied point using the configured finite budget. Uses an exponential squared-gradient average with decay_rate, dividing by sqrt(average)+epsilon. Tests the pre-update gradient norm after updating. Fixed rates can oscillate. O(p) local state, reset on every call.
@@ -67,7 +67,7 @@ classdef RMSProp < datamunge.NativeObject
       %   C++: double datamunge::optim::RMSProp::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.RMSPropOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1751, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(2128, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -78,7 +78,7 @@ classdef RMSProp < datamunge.NativeObject
       %     r  datamunge.RMSPropOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const RMSPropOptions & datamunge::optim::RMSProp::options() const
-      r = __datamunge__(1752, obj);
+      r = __datamunge__(2129, obj);
     end
   end
 end

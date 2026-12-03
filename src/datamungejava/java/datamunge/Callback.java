@@ -30,7 +30,7 @@ public class Callback extends NativeObject {
     @SuppressWarnings("this-escape")
     public Callback() {
         super(RAW);
-        Rosetta.construct(this, Callback.class, true, 912);
+        Rosetta.construct(this, Callback.class, true, 447);
     }
 
     /**
@@ -42,6 +42,6 @@ public class Callback extends NativeObject {
      * @return Transformed value; the default implementation returns {@code x} unchanged.
      */
     public double call(double x) {
-        return Rosetta.asDouble(Rosetta.call(911, this, x));
+        return Rosetta.asDouble(Rosetta.call(446, this, x));
     }
 }

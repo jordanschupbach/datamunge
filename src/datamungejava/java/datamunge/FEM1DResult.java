@@ -39,7 +39,7 @@ public class FEM1DResult extends NativeObject {
     @SuppressWarnings("this-escape")
     public FEM1DResult() {
         super(RAW);
-        Rosetta.construct(this, FEM1DResult.class, false, 658);
+        Rosetta.construct(this, FEM1DResult.class, false, 928);
     }
 
     /**
@@ -50,7 +50,7 @@ public class FEM1DResult extends NativeObject {
      * @return Actual u.size(); no allocation or shared mutation.
      */
     public long size() {
-        return Rosetta.asLong(Rosetta.call(655, this));
+        return Rosetta.asLong(Rosetta.call(925, this));
     }
 
     /**
@@ -63,7 +63,7 @@ public class FEM1DResult extends NativeObject {
      * @throws NativeError.OutOfRange If index is outside nodes. (C++ {@code std::out_of_range})
      */
     public double nodeAt(long index) {
-        return Rosetta.asDouble(Rosetta.call(656, this, index));
+        return Rosetta.asDouble(Rosetta.call(926, this, index));
     }
 
     /**
@@ -76,6 +76,6 @@ public class FEM1DResult extends NativeObject {
      * @throws NativeError.OutOfRange If index is outside u. (C++ {@code std::out_of_range})
      */
     public double valueAt(long index) {
-        return Rosetta.asDouble(Rosetta.call(657, this, index));
+        return Rosetta.asDouble(Rosetta.call(927, this, index));
     }
 }

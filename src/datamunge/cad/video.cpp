@@ -1,14 +1,22 @@
 /// @file video.cpp
-/// @brief Native process-owned, bounded and shell-free RGBA-to-H.264 streaming.
+/// @brief Native process-owned, bounded and shell-free RGBA-to-H.264 streaming, plus a built-in
+///        animated PNG encoder that needs no external program.
 #include <datamunge/cad/video.hpp>
 #include <algorithm>
+#include <cctype>
 #include <cerrno>
+#include <cstdint>
+#include <cstring>
+#include <fstream>
 #include <condition_variable>
 #include <filesystem>
 #include <mutex>
 #include <stdexcept>
 #include <thread>
 #include <vector>
+
+#include "detail/deflate.hpp"
+#include "detail/png_codec.hpp"
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -25,6 +33,16 @@
 extern char** environ;
 #endif
 namespace datamunge::cad {
+namespace {
+/// @brief Append a big-endian 32-bit value (PNG byte order).
+void put32(std::string& out,std::uint32_t v){for(int s=24;s>=0;s-=8)out.push_back(char((v>>s)&255U));}
+/// @brief Append a big-endian 16-bit value (PNG byte order).
+void put16(std::string& out,std::uint16_t v){out.push_back(char(v>>8));out.push_back(char(v&255U));}
+/// @brief CRC-32 of a PNG chunk's type and data.
+std::uint32_t chunk_crc(const std::string& type_and_data){
+  return detail::deflate::Crc32(0,reinterpret_cast<const unsigned char*>(type_and_data.data()),type_and_data.size());
+}
+} // namespace
 /// @brief Encoder state; construction cleanup and destruction both preserve an old destination.
 struct VideoWriter::Impl {
   std::filesystem::path destination; ///< Final path, replaced only after successful encoding.
@@ -37,6 +55,63 @@ struct VideoWriter::Impl {
   bool published{false}; ///< Whether finish() successfully replaced the destination.
   bool closed{false}; ///< Whether input has closed and the child was reaped.
   int exit_status{-1}; ///< Cached child exit status after closing input.
+  bool apng{false}; ///< Built-in animated PNG encoder instead of the ffmpeg child.
+  std::ofstream png; ///< Temporary APNG output, written frame by frame.
+  std::vector<unsigned char> previous; ///< Previous frame's RGB, for changed-region APNG frames.
+  std::uint32_t sequence{0}; ///< APNG fcTL/fdAT sequence number.
+
+  /// @brief Write one PNG chunk (length, type, data, CRC-32).
+  /// @param type Four-character chunk type.
+  /// @param data Chunk payload.
+  /// @throws std::runtime_error On a write failure.
+  void png_chunk(const char* type,const std::string& data){
+    std::string body(type,4);body+=data;std::string head,tail;put32(head,std::uint32_t(data.size()));put32(tail,chunk_crc(body));
+    png.write(head.data(),std::streamsize(head.size()));png.write(body.data(),std::streamsize(body.size()));png.write(tail.data(),4);
+    if(!png)throw std::runtime_error("Cannot write animated PNG");
+  }
+  /// @brief Start the APNG: signature, 8-bit RGB IHDR and an acTL whose frame count finish_png() patches.
+  void open_png(){
+    png.open(temporary,std::ios::binary|std::ios::trunc);if(!png)throw std::runtime_error("Cannot open animated PNG temporary file");
+    static const char signature[8]={'\x89','P','N','G','\r','\n','\x1a','\n'};png.write(signature,8);
+    std::string ihdr;put32(ihdr,std::uint32_t(width));put32(ihdr,std::uint32_t(height));ihdr+=std::string("\x08\x02\x00\x00\x00",5);png_chunk("IHDR",ihdr);
+    std::string actl;put32(actl,0);put32(actl,0);png_chunk("acTL",actl);  // frames patched later; 0 plays = loop
+  }
+  /// @brief Encode one frame: the full image first (IDAT, shown by non-animated viewers), then only the
+  ///        rectangle that changed since the previous frame (fdAT over the retained canvas).
+  /// @param rgba Exact width*height*4 bytes; alpha is discarded as in the H.264 path.
+  void png_frame(const unsigned char* rgba){
+    const std::size_t pixels=std::size_t(width)*std::size_t(height);
+    std::vector<unsigned char> rgb(pixels*3);
+    for(std::size_t i=0;i<pixels;++i){rgb[3*i]=rgba[4*i];rgb[3*i+1]=rgba[4*i+1];rgb[3*i+2]=rgba[4*i+2];}
+    int x0=0,y0=0,x1=width-1,y1=height-1;
+    if(!previous.empty()){
+      x0=width;y0=height;x1=-1;y1=-1;
+      for(int y=0;y<height;++y){
+        const auto row=std::size_t(y)*std::size_t(width)*3;
+        if(std::memcmp(&rgb[row],&previous[row],std::size_t(width)*3)==0)continue;
+        y0=std::min(y0,y);y1=y;
+        for(int x=0;x<width;++x)if(std::memcmp(&rgb[row+3*std::size_t(x)],&previous[row+3*std::size_t(x)],3)){x0=std::min(x0,x);x1=std::max(x1,x);}
+      }
+      if(x1<0){x0=y0=x1=y1=0;}  // unchanged frame: a 1x1 region repainting the same pixel keeps the timing
+    }
+    const int w=x1-x0+1,h=y1-y0+1;
+    std::string fctl;put32(fctl,sequence++);put32(fctl,std::uint32_t(w));put32(fctl,std::uint32_t(h));put32(fctl,std::uint32_t(x0));put32(fctl,std::uint32_t(y0));
+    put16(fctl,1);put16(fctl,std::uint16_t(fps));fctl.push_back(0);fctl.push_back(0);  // delay 1/fps s, dispose NONE, blend SOURCE
+    png_chunk("fcTL",fctl);
+    const auto data=detail::png::EncodeImageData(w,h,3,rgb.data()+(std::size_t(y0)*std::size_t(width)+std::size_t(x0))*3,width*3);
+    if(data.empty())throw std::runtime_error("Animated PNG frame encoding failed");
+    if(previous.empty())png_chunk("IDAT",data);
+    else{std::string fdat;put32(fdat,sequence++);fdat+=data;png_chunk("fdAT",fdat);}
+    previous=std::move(rgb);
+  }
+  /// @brief End the APNG and patch the acTL frame count (it sits right after the 8-byte signature and IHDR).
+  /// @throws std::runtime_error On a write failure.
+  void finish_png(){
+    png_chunk("IEND","");
+    std::string actl;put32(actl,std::uint32_t(count));put32(actl,0);std::string crc;put32(crc,chunk_crc("acTL"+actl));
+    png.seekp(8+25+8);png.write(actl.data(),8);png.write(crc.data(),4);png.close();
+    if(!png)throw std::runtime_error("Cannot finalize animated PNG");
+  }
 #ifdef _WIN32
   HANDLE input{nullptr}; ///< Owned parent pipe writer.
   HANDLE process{nullptr}; ///< Owned encoder process.
@@ -91,7 +166,7 @@ struct VideoWriter::Impl {
   /// @param h Checked even height.
   /// @param rate Checked positive integer rate.
   /// @throws std::runtime_error Temporary-file, pipe or child-start failure.
-  Impl(const std::string& path,int w,int h,int rate):destination(std::filesystem::absolute(path)),width(w),height(h),fps(rate){
+  Impl(const std::string& path,int w,int h,int rate,bool animated_png):destination(std::filesystem::absolute(path)),width(w),height(h),fps(rate),apng(animated_png){
     try{
 #ifdef _WIN32
       wchar_t file[MAX_PATH];
@@ -103,6 +178,7 @@ struct VideoWriter::Impl {
       if(descriptor<0)throw std::runtime_error("Cannot create video temporary file");
       close(descriptor);temporary=file.data();
 #endif
+      if(apng){open_png();return;}
       std::vector<std::string> args={"ffmpeg","-hide_banner","-loglevel","error","-y","-nostdin","-f","rawvideo","-pixel_format","rgba","-video_size",std::to_string(width)+"x"+std::to_string(height),"-framerate",std::to_string(fps),"-i","pipe:0","-an","-c:v","libx264","-profile:v","baseline"};
       auto macroblocks=((width+15)/16)*((height+15)/16);
       if(macroblocks<=3600&&macroblocks*fps<=108000){args.push_back("-level");args.push_back("3.1");}
@@ -115,7 +191,7 @@ struct VideoWriter::Impl {
       for(const auto& arg:args){if(!command.empty())command+=L' ';command+=quote(std::filesystem::path(arg).wstring());}
       STARTUPINFOW startup{};startup.cb=sizeof(startup);startup.dwFlags=STARTF_USESTDHANDLES;startup.hStdInput=reader;startup.hStdOutput=GetStdHandle(STD_OUTPUT_HANDLE);startup.hStdError=GetStdHandle(STD_ERROR_HANDLE);
       PROCESS_INFORMATION child{};BOOL ok=CreateProcessW(nullptr,command.data(),nullptr,nullptr,TRUE,CREATE_NO_WINDOW,nullptr,nullptr,&startup,&child);CloseHandle(reader);
-      if(!ok)throw std::runtime_error("Cannot start ffmpeg; install ffmpeg with libx264 on PATH");
+      if(!ok)throw std::runtime_error("Cannot start ffmpeg; install ffmpeg with libx264 on PATH, or write a .png/.apng destination to use the built-in animated PNG encoder");
       process=child.hProcess;CloseHandle(child.hThread);
 #else
       int descriptors[2];if(pipe(descriptors)!=0)throw std::runtime_error("Cannot create video input pipe");
@@ -133,7 +209,7 @@ struct VideoWriter::Impl {
       std::vector<char*> argv;for(auto& arg:args)argv.push_back(arg.data());argv.push_back(nullptr);
       pid_t pid=-1;if(!error)error=posix_spawnp(&pid,"ffmpeg",&actions,nullptr,argv.data(),environ);
       posix_spawn_file_actions_destroy(&actions);close(reader);
-      if(error)throw std::runtime_error("Cannot start ffmpeg; install ffmpeg with libx264 on PATH");
+      if(error)throw std::runtime_error("Cannot start ffmpeg; install ffmpeg with libx264 on PATH, or write a .png/.apng destination to use the built-in animated PNG encoder");
       process=pid;
       feeder=std::thread([this]{feed();});
       std::unique_lock lock(mutex);changed.wait(lock,[&]{return ready;});
@@ -143,7 +219,9 @@ struct VideoWriter::Impl {
   }
   /// @brief Close bounded input and reap only this writer's child; safe during failure cleanup.
   void close_wait()noexcept{
-    if(closed)return;closed=true;
+    if(closed)return;
+    closed=true;
+    if(apng){if(png.is_open())png.close();return;}
 #ifdef _WIN32
     if(input){CloseHandle(input);input=nullptr;}
     if(process){DWORD code=1;if(WaitForSingleObject(process,INFINITE)==WAIT_OBJECT_0&&GetExitCodeProcess(process,&code))exit_status=int(code);CloseHandle(process);process=nullptr;}
@@ -160,13 +238,17 @@ struct VideoWriter::Impl {
 };
 VideoWriter::VideoWriter(const std::string& path,int width,int height,int fps){
   if(path.empty()||path.find('\0')!=std::string::npos||width<2||height<2||width>8192||height>8192||width%2||height%2||fps<1||fps>240)throw std::invalid_argument("Video needs a valid path, even dimensions 2..8192 and fps 1..240");
-  impl_=std::make_unique<Impl>(path,width,height,fps);
+  // .png/.apng select the built-in lossless animated PNG encoder; everything else is H.264 MP4 via ffmpeg.
+  auto extension=std::filesystem::path(path).extension().string();
+  for(auto& c:extension)c=char(std::tolower(static_cast<unsigned char>(c)));
+  impl_=std::make_unique<Impl>(path,width,height,fps,extension==".png"||extension==".apng");
 }
 VideoWriter::~VideoWriter()=default;
 void VideoWriter::append(const RenderResult& frame){
   auto& p=*impl_;if(p.closed)throw std::logic_error("Video encoder is closed");
   if(p.failed)throw std::runtime_error("Video encoder previously failed");
   if(frame.width!=p.width||frame.height!=p.height||frame.rgba.size()!=std::size_t(p.width)*p.height*4)throw std::invalid_argument("Video frame dimensions or RGBA bytes mismatch");
+  if(p.apng){try{p.png_frame(frame.rgba.data());}catch(...){p.failed=true;throw;}++p.count;return;}
 #ifdef _WIN32
   std::size_t sent=0;
   while(sent<frame.rgba.size()){
@@ -179,7 +261,10 @@ void VideoWriter::append(const RenderResult& frame){
 }
 void VideoWriter::finish(){
   auto& p=*impl_;if(p.published)return;if(!p.count)throw std::logic_error("Video has no complete frames");
-  p.close_wait();if(p.failed||p.exit_status!=0)throw std::runtime_error("Video encoding failed (exit "+std::to_string(p.exit_status)+")");
+  if(p.apng){
+    if(!p.closed&&!p.failed){p.closed=true;try{p.finish_png();p.exit_status=0;}catch(...){p.failed=true;if(p.png.is_open())p.png.close();throw;}}
+  }else p.close_wait();
+  if(p.failed||p.exit_status!=0)throw std::runtime_error("Video encoding failed (exit "+std::to_string(p.exit_status)+")");
 #ifdef _WIN32
   if(!MoveFileExW(p.temporary.c_str(),p.destination.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH))throw std::runtime_error("Cannot publish completed video");
 #else

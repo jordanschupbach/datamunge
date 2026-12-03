@@ -32,7 +32,7 @@ public class KMeans extends NativeObject {
     @SuppressWarnings("this-escape")
     public KMeans(DataFrame data, List<String> featureColumns) {
         super(RAW);
-        Rosetta.construct(this, KMeans.class, false, 2483, data, featureColumns);
+        Rosetta.construct(this, KMeans.class, false, 2909, data, featureColumns);
     }
 
     /**
@@ -49,7 +49,7 @@ public class KMeans extends NativeObject {
     @SuppressWarnings("this-escape")
     public KMeans(DataFrame data, List<String> featureColumns, long nClusters) {
         super(RAW);
-        Rosetta.construct(this, KMeans.class, false, 2483, data, featureColumns, nClusters);
+        Rosetta.construct(this, KMeans.class, false, 2909, data, featureColumns, nClusters);
     }
 
     /**
@@ -67,7 +67,7 @@ public class KMeans extends NativeObject {
     @SuppressWarnings("this-escape")
     public KMeans(DataFrame data, List<String> featureColumns, long nClusters, long maxIterations) {
         super(RAW);
-        Rosetta.construct(this, KMeans.class, false, 2483, data, featureColumns, nClusters, maxIterations);
+        Rosetta.construct(this, KMeans.class, false, 2909, data, featureColumns, nClusters, maxIterations);
     }
 
     /**
@@ -86,7 +86,7 @@ public class KMeans extends NativeObject {
     @SuppressWarnings("this-escape")
     public KMeans(DataFrame data, List<String> featureColumns, long nClusters, long maxIterations, long nInit) {
         super(RAW);
-        Rosetta.construct(this, KMeans.class, false, 2483, data, featureColumns, nClusters, maxIterations, nInit);
+        Rosetta.construct(this, KMeans.class, false, 2909, data, featureColumns, nClusters, maxIterations, nInit);
     }
 
     /**
@@ -106,7 +106,7 @@ public class KMeans extends NativeObject {
     @SuppressWarnings("this-escape")
     public KMeans(DataFrame data, List<String> featureColumns, long nClusters, long maxIterations, long nInit, double tolerance) {
         super(RAW);
-        Rosetta.construct(this, KMeans.class, false, 2483, data, featureColumns, nClusters, maxIterations, nInit, tolerance);
+        Rosetta.construct(this, KMeans.class, false, 2909, data, featureColumns, nClusters, maxIterations, nInit, tolerance);
     }
 
     /**
@@ -125,7 +125,7 @@ public class KMeans extends NativeObject {
     @SuppressWarnings("this-escape")
     public KMeans(DataFrame data, List<String> featureColumns, long nClusters, long maxIterations, long nInit, double tolerance, long seed) {
         super(RAW);
-        Rosetta.construct(this, KMeans.class, false, 2483, data, featureColumns, nClusters, maxIterations, nInit, tolerance, seed);
+        Rosetta.construct(this, KMeans.class, false, 2909, data, featureColumns, nClusters, maxIterations, nInit, tolerance, seed);
     }
 
     /**
@@ -144,7 +144,7 @@ public class KMeans extends NativeObject {
     @SuppressWarnings("this-escape")
     public KMeans(DataFrame data, String encodedFeatureColumns) {
         super(RAW);
-        Rosetta.construct(this, KMeans.class, false, 2483, data, encodedFeatureColumns);
+        Rosetta.construct(this, KMeans.class, false, 2909, data, encodedFeatureColumns);
     }
 
     /**
@@ -164,7 +164,7 @@ public class KMeans extends NativeObject {
     @SuppressWarnings("this-escape")
     public KMeans(DataFrame data, String encodedFeatureColumns, long nClusters) {
         super(RAW);
-        Rosetta.construct(this, KMeans.class, false, 2483, data, encodedFeatureColumns, nClusters);
+        Rosetta.construct(this, KMeans.class, false, 2909, data, encodedFeatureColumns, nClusters);
     }
 
     /**
@@ -185,7 +185,7 @@ public class KMeans extends NativeObject {
     @SuppressWarnings("this-escape")
     public KMeans(DataFrame data, String encodedFeatureColumns, long nClusters, long maxIterations) {
         super(RAW);
-        Rosetta.construct(this, KMeans.class, false, 2483, data, encodedFeatureColumns, nClusters, maxIterations);
+        Rosetta.construct(this, KMeans.class, false, 2909, data, encodedFeatureColumns, nClusters, maxIterations);
     }
 
     /**
@@ -207,7 +207,7 @@ public class KMeans extends NativeObject {
     @SuppressWarnings("this-escape")
     public KMeans(DataFrame data, String encodedFeatureColumns, long nClusters, long maxIterations, long nInit) {
         super(RAW);
-        Rosetta.construct(this, KMeans.class, false, 2483, data, encodedFeatureColumns, nClusters, maxIterations, nInit);
+        Rosetta.construct(this, KMeans.class, false, 2909, data, encodedFeatureColumns, nClusters, maxIterations, nInit);
     }
 
     /**
@@ -230,7 +230,7 @@ public class KMeans extends NativeObject {
     @SuppressWarnings("this-escape")
     public KMeans(DataFrame data, String encodedFeatureColumns, long nClusters, long maxIterations, long nInit, double tolerance) {
         super(RAW);
-        Rosetta.construct(this, KMeans.class, false, 2483, data, encodedFeatureColumns, nClusters, maxIterations, nInit, tolerance);
+        Rosetta.construct(this, KMeans.class, false, 2909, data, encodedFeatureColumns, nClusters, maxIterations, nInit, tolerance);
     }
 
     /**
@@ -252,7 +252,7 @@ public class KMeans extends NativeObject {
     @SuppressWarnings("this-escape")
     public KMeans(DataFrame data, String encodedFeatureColumns, long nClusters, long maxIterations, long nInit, double tolerance, long seed) {
         super(RAW);
-        Rosetta.construct(this, KMeans.class, false, 2483, data, encodedFeatureColumns, nClusters, maxIterations, nInit, tolerance, seed);
+        Rosetta.construct(this, KMeans.class, false, 2909, data, encodedFeatureColumns, nClusters, maxIterations, nInit, tolerance, seed);
     }
 
     /**
@@ -263,7 +263,7 @@ public class KMeans extends NativeObject {
      * @return the result
      */
     public List<String> featureNames() {
-        return Rosetta.asList(Rosetta.call(2473, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2899, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -274,7 +274,7 @@ public class KMeans extends NativeObject {
      * @return the result
      */
     public long nClusters() {
-        return Rosetta.asLong(Rosetta.call(2474, this));
+        return Rosetta.asLong(Rosetta.call(2900, this));
     }
 
     /**
@@ -285,7 +285,7 @@ public class KMeans extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2475, this));
+        return Rosetta.asLong(Rosetta.call(2901, this));
     }
 
     /**
@@ -296,7 +296,7 @@ public class KMeans extends NativeObject {
      * @return the result
      */
     public long iterationsUsed() {
-        return Rosetta.asLong(Rosetta.call(2476, this));
+        return Rosetta.asLong(Rosetta.call(2902, this));
     }
 
     /**
@@ -307,7 +307,7 @@ public class KMeans extends NativeObject {
      * @return the result
      */
     public long[] labels() {
-        return Rosetta.asLongs(Rosetta.call(2477, this));
+        return Rosetta.asLongs(Rosetta.call(2903, this));
     }
 
     /**
@@ -318,7 +318,7 @@ public class KMeans extends NativeObject {
      * @return the result
      */
     public double inertia() {
-        return Rosetta.asDouble(Rosetta.call(2478, this));
+        return Rosetta.asDouble(Rosetta.call(2904, this));
     }
 
     /**
@@ -330,7 +330,7 @@ public class KMeans extends NativeObject {
      * @return the result
      */
     public double[] clusterCenter(long clusterIndex) {
-        return Rosetta.asDoubles(Rosetta.call(2479, this, clusterIndex));
+        return Rosetta.asDoubles(Rosetta.call(2905, this, clusterIndex));
     }
 
     /**
@@ -342,7 +342,7 @@ public class KMeans extends NativeObject {
      * @return the result
      */
     public long[] predict(DataFrame newdata) {
-        return Rosetta.asLongs(Rosetta.call(2480, this, newdata));
+        return Rosetta.asLongs(Rosetta.call(2906, this, newdata));
     }
 
     /**
@@ -353,7 +353,7 @@ public class KMeans extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2481, this));
+        return Rosetta.asString(Rosetta.call(2907, this));
     }
 
     /**
@@ -362,6 +362,6 @@ public class KMeans extends NativeObject {
      * <p>C++: {@code void datamunge::KMeans::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2482, this);
+        Rosetta.call(2908, this);
     }
 }

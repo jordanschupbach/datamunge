@@ -35,7 +35,7 @@ public class AlphaBetaGammaFilter extends NativeObject {
     @SuppressWarnings("this-escape")
     public AlphaBetaGammaFilter(double alpha, double beta, double gamma, double dt) {
         super(RAW);
-        Rosetta.construct(this, AlphaBetaGammaFilter.class, false, 787, alpha, beta, gamma, dt);
+        Rosetta.construct(this, AlphaBetaGammaFilter.class, false, 1057, alpha, beta, gamma, dt);
     }
 
     /**
@@ -54,7 +54,7 @@ public class AlphaBetaGammaFilter extends NativeObject {
     @SuppressWarnings("this-escape")
     public AlphaBetaGammaFilter(double alpha, double beta, double gamma, double dt, double x0) {
         super(RAW);
-        Rosetta.construct(this, AlphaBetaGammaFilter.class, false, 787, alpha, beta, gamma, dt, x0);
+        Rosetta.construct(this, AlphaBetaGammaFilter.class, false, 1057, alpha, beta, gamma, dt, x0);
     }
 
     /**
@@ -74,7 +74,7 @@ public class AlphaBetaGammaFilter extends NativeObject {
     @SuppressWarnings("this-escape")
     public AlphaBetaGammaFilter(double alpha, double beta, double gamma, double dt, double x0, double v0) {
         super(RAW);
-        Rosetta.construct(this, AlphaBetaGammaFilter.class, false, 787, alpha, beta, gamma, dt, x0, v0);
+        Rosetta.construct(this, AlphaBetaGammaFilter.class, false, 1057, alpha, beta, gamma, dt, x0, v0);
     }
 
     /**
@@ -93,7 +93,7 @@ public class AlphaBetaGammaFilter extends NativeObject {
     @SuppressWarnings("this-escape")
     public AlphaBetaGammaFilter(double alpha, double beta, double gamma, double dt, double x0, double v0, double a0) {
         super(RAW);
-        Rosetta.construct(this, AlphaBetaGammaFilter.class, false, 787, alpha, beta, gamma, dt, x0, v0, a0);
+        Rosetta.construct(this, AlphaBetaGammaFilter.class, false, 1057, alpha, beta, gamma, dt, x0, v0, a0);
     }
 
     /**
@@ -104,7 +104,7 @@ public class AlphaBetaGammaFilter extends NativeObject {
      * @param z the C++ argument {@code z}
      */
     public void update(double z) {
-        Rosetta.call(778, this, z);
+        Rosetta.call(1048, this, z);
     }
 
     /**
@@ -115,7 +115,7 @@ public class AlphaBetaGammaFilter extends NativeObject {
      * @return the result
      */
     public double position() {
-        return Rosetta.asDouble(Rosetta.call(779, this));
+        return Rosetta.asDouble(Rosetta.call(1049, this));
     }
 
     /**
@@ -126,7 +126,7 @@ public class AlphaBetaGammaFilter extends NativeObject {
      * @return the result
      */
     public double velocity() {
-        return Rosetta.asDouble(Rosetta.call(780, this));
+        return Rosetta.asDouble(Rosetta.call(1050, this));
     }
 
     /**
@@ -137,7 +137,7 @@ public class AlphaBetaGammaFilter extends NativeObject {
      * @return the result
      */
     public double acceleration() {
-        return Rosetta.asDouble(Rosetta.call(781, this));
+        return Rosetta.asDouble(Rosetta.call(1051, this));
     }
 
     /**
@@ -148,7 +148,7 @@ public class AlphaBetaGammaFilter extends NativeObject {
      * @return The value passed to the constructor.
      */
     public double alpha() {
-        return Rosetta.asDouble(Rosetta.call(782, this));
+        return Rosetta.asDouble(Rosetta.call(1052, this));
     }
 
     /**
@@ -159,7 +159,7 @@ public class AlphaBetaGammaFilter extends NativeObject {
      * @return The value passed to the constructor.
      */
     public double beta() {
-        return Rosetta.asDouble(Rosetta.call(783, this));
+        return Rosetta.asDouble(Rosetta.call(1053, this));
     }
 
     /**
@@ -170,7 +170,7 @@ public class AlphaBetaGammaFilter extends NativeObject {
      * @return The value passed to the constructor.
      */
     public double gamma() {
-        return Rosetta.asDouble(Rosetta.call(784, this));
+        return Rosetta.asDouble(Rosetta.call(1054, this));
     }
 
     /**
@@ -181,7 +181,7 @@ public class AlphaBetaGammaFilter extends NativeObject {
      * @return The value passed to the constructor.
      */
     public double dt() {
-        return Rosetta.asDouble(Rosetta.call(785, this));
+        return Rosetta.asDouble(Rosetta.call(1055, this));
     }
 
     /**
@@ -193,6 +193,6 @@ public class AlphaBetaGammaFilter extends NativeObject {
      * @return the result
      */
     public List<AlphaBetaGammaState> filter(double[] measurements) {
-        return Rosetta.asList(Rosetta.call(786, this, measurements), rosettaV0 -> Rosetta.asObject(rosettaV0, AlphaBetaGammaState.class));
+        return Rosetta.asList(Rosetta.call(1056, this, measurements), rosettaV0 -> Rosetta.asObject(rosettaV0, AlphaBetaGammaState.class));
     }
 }

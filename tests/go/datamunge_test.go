@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"datamunge"
-	"datamunge/data"
+	"github.com/jordanschupbach/datamunge/src/datamungego/go/datamunge"
+	"github.com/jordanschupbach/datamunge/src/datamungego/go/datamunge/data"
 )
 
 // doubler overrides the C++ Callback's virtual call() (a director).

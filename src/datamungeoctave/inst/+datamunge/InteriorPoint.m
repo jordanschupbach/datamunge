@@ -39,7 +39,7 @@ classdef InteriorPoint < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1583, false, varargin{:});
+      __datamunge__(-2, obj, 1891, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run InteriorPoint from the supplied point using the configured finite budget. Gradient steps on f-mu*sum(log(-c)) with c<0. Backtracks only for strict feasibility, not barrier-objective decrease, then decays mu after each fixed inner budget. Requires a strictly feasible start and can fail later when feasible steps underflow. No KKT or barrier-stationarity stop test; no phase-I feasibility search.
@@ -68,7 +68,7 @@ classdef InteriorPoint < datamunge.NativeObject
       %   C++: double datamunge::optim::InteriorPoint::optimize(InequalityConstrainedFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.InteriorPointOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1581, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(1889, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -79,7 +79,7 @@ classdef InteriorPoint < datamunge.NativeObject
       %     r  datamunge.InteriorPointOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const InteriorPointOptions & datamunge::optim::InteriorPoint::options() const
-      r = __datamunge__(1582, obj);
+      r = __datamunge__(1890, obj);
     end
   end
 end

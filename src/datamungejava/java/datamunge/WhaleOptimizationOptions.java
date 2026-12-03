@@ -25,7 +25,7 @@ public class WhaleOptimizationOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public WhaleOptimizationOptions() {
         super(RAW);
-        Rosetta.construct(this, WhaleOptimizationOptions.class, false, 1885);
+        Rosetta.construct(this, WhaleOptimizationOptions.class, false, 2232);
     }
 
     /**
@@ -34,7 +34,7 @@ public class WhaleOptimizationOptions extends NativeObject {
      * @return the value of the C++ field {@code population_size}
      */
     public long getPopulationSize() {
-        return Rosetta.asLong(Rosetta.call(1875, this));
+        return Rosetta.asLong(Rosetta.call(2222, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class WhaleOptimizationOptions extends NativeObject {
      * @param value the new value
      */
     public void setPopulationSize(long value) {
-        Rosetta.call(1876, this, value);
+        Rosetta.call(2223, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class WhaleOptimizationOptions extends NativeObject {
      * @return the value of the C++ field {@code spiral_constant}
      */
     public double getSpiralConstant() {
-        return Rosetta.asDouble(Rosetta.call(1877, this));
+        return Rosetta.asDouble(Rosetta.call(2224, this));
     }
 
     /**
@@ -61,7 +61,7 @@ public class WhaleOptimizationOptions extends NativeObject {
      * @param value the new value
      */
     public void setSpiralConstant(double value) {
-        Rosetta.call(1878, this, value);
+        Rosetta.call(2225, this, value);
     }
 
     /**
@@ -70,7 +70,7 @@ public class WhaleOptimizationOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1879, this));
+        return Rosetta.asLong(Rosetta.call(2226, this));
     }
 
     /**
@@ -79,7 +79,7 @@ public class WhaleOptimizationOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1880, this, value);
+        Rosetta.call(2227, this, value);
     }
 
     /**
@@ -88,7 +88,7 @@ public class WhaleOptimizationOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1881, this));
+        return Rosetta.asDouble(Rosetta.call(2228, this));
     }
 
     /**
@@ -97,7 +97,7 @@ public class WhaleOptimizationOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1882, this, value);
+        Rosetta.call(2229, this, value);
     }
 
     /**
@@ -106,7 +106,7 @@ public class WhaleOptimizationOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1883, this));
+        return Rosetta.asLong(Rosetta.call(2230, this));
     }
 
     /**
@@ -115,6 +115,6 @@ public class WhaleOptimizationOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1884, this, value);
+        Rosetta.call(2231, this, value);
     }
 }

@@ -39,7 +39,7 @@ public class DelaunayWork extends NativeObject {
     @SuppressWarnings("this-escape")
     public DelaunayWork() {
         super(RAW);
-        Rosetta.construct(this, DelaunayWork.class, false, 698);
+        Rosetta.construct(this, DelaunayWork.class, false, 968);
     }
 
     /**
@@ -48,7 +48,7 @@ public class DelaunayWork extends NativeObject {
      * @return the value of the C++ field {@code seed_orientation_tests}
      */
     public long getSeedOrientationTests() {
-        return Rosetta.asLong(Rosetta.call(684, this));
+        return Rosetta.asLong(Rosetta.call(954, this));
     }
 
     /**
@@ -57,7 +57,7 @@ public class DelaunayWork extends NativeObject {
      * @param value the new value
      */
     public void setSeedOrientationTests(long value) {
-        Rosetta.call(685, this, value);
+        Rosetta.call(955, this, value);
     }
 
     /**
@@ -66,7 +66,7 @@ public class DelaunayWork extends NativeObject {
      * @return the value of the C++ field {@code insertions}
      */
     public long getInsertions() {
-        return Rosetta.asLong(Rosetta.call(686, this));
+        return Rosetta.asLong(Rosetta.call(956, this));
     }
 
     /**
@@ -75,7 +75,7 @@ public class DelaunayWork extends NativeObject {
      * @param value the new value
      */
     public void setInsertions(long value) {
-        Rosetta.call(687, this, value);
+        Rosetta.call(957, this, value);
     }
 
     /**
@@ -84,7 +84,7 @@ public class DelaunayWork extends NativeObject {
      * @return the value of the C++ field {@code incircle_tests}
      */
     public long getIncircleTests() {
-        return Rosetta.asLong(Rosetta.call(688, this));
+        return Rosetta.asLong(Rosetta.call(958, this));
     }
 
     /**
@@ -93,7 +93,7 @@ public class DelaunayWork extends NativeObject {
      * @param value the new value
      */
     public void setIncircleTests(long value) {
-        Rosetta.call(689, this, value);
+        Rosetta.call(959, this, value);
     }
 
     /**
@@ -102,7 +102,7 @@ public class DelaunayWork extends NativeObject {
      * @return the value of the C++ field {@code hull_side_tests}
      */
     public long getHullSideTests() {
-        return Rosetta.asLong(Rosetta.call(690, this));
+        return Rosetta.asLong(Rosetta.call(960, this));
     }
 
     /**
@@ -111,7 +111,7 @@ public class DelaunayWork extends NativeObject {
      * @param value the new value
      */
     public void setHullSideTests(long value) {
-        Rosetta.call(691, this, value);
+        Rosetta.call(961, this, value);
     }
 
     /**
@@ -120,7 +120,7 @@ public class DelaunayWork extends NativeObject {
      * @return the value of the C++ field {@code removed_faces}
      */
     public long getRemovedFaces() {
-        return Rosetta.asLong(Rosetta.call(692, this));
+        return Rosetta.asLong(Rosetta.call(962, this));
     }
 
     /**
@@ -129,7 +129,7 @@ public class DelaunayWork extends NativeObject {
      * @param value the new value
      */
     public void setRemovedFaces(long value) {
-        Rosetta.call(693, this, value);
+        Rosetta.call(963, this, value);
     }
 
     /**
@@ -138,7 +138,7 @@ public class DelaunayWork extends NativeObject {
      * @return the value of the C++ field {@code boundary_edges}
      */
     public long getBoundaryEdges() {
-        return Rosetta.asLong(Rosetta.call(694, this));
+        return Rosetta.asLong(Rosetta.call(964, this));
     }
 
     /**
@@ -147,7 +147,7 @@ public class DelaunayWork extends NativeObject {
      * @param value the new value
      */
     public void setBoundaryEdges(long value) {
-        Rosetta.call(695, this, value);
+        Rosetta.call(965, this, value);
     }
 
     /**
@@ -156,7 +156,7 @@ public class DelaunayWork extends NativeObject {
      * @return the value of the C++ field {@code created_faces}
      */
     public long getCreatedFaces() {
-        return Rosetta.asLong(Rosetta.call(696, this));
+        return Rosetta.asLong(Rosetta.call(966, this));
     }
 
     /**
@@ -165,6 +165,6 @@ public class DelaunayWork extends NativeObject {
      * @param value the new value
      */
     public void setCreatedFaces(long value) {
-        Rosetta.call(697, this, value);
+        Rosetta.call(967, this, value);
     }
 }

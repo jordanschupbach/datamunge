@@ -39,7 +39,7 @@ classdef GradientDescent < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1539, false, varargin{:});
+      __datamunge__(-2, obj, 1847, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run GradientDescent from the supplied point using the configured finite budget. Velocity is momentum*velocity-step_size*gradient. Updates before testing the gradient just used or absolute objective change. Equal objective values can stop an oscillation away from stationarity. O(p) reset velocity state; no line search.
@@ -66,7 +66,7 @@ classdef GradientDescent < datamunge.NativeObject
       %   C++: double datamunge::optim::GradientDescent::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.GradientDescentOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1537, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(1845, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -77,7 +77,7 @@ classdef GradientDescent < datamunge.NativeObject
       %     r  datamunge.GradientDescentOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const GradientDescentOptions & datamunge::optim::GradientDescent::options() const
-      r = __datamunge__(1538, obj);
+      r = __datamunge__(1846, obj);
     end
   end
 end

@@ -63,7 +63,7 @@ classdef INLAMixedModel < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2285, false, varargin{:});
+      __datamunge__(-2, obj, 2692, false, varargin{:});
     end
     function r = formula_text (obj)
       % formula_text  C++ datamunge::INLAMixedModel::formula_text.
@@ -74,7 +74,7 @@ classdef INLAMixedModel < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::INLAMixedModel::formula_text() const
-      r = __datamunge__(2267, obj);
+      r = __datamunge__(2674, obj);
     end
     function r = family (obj)
       % family  C++ datamunge::INLAMixedModel::family.
@@ -85,7 +85,7 @@ classdef INLAMixedModel < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::INLAMixedModel::family() const
-      r = __datamunge__(2268, obj);
+      r = __datamunge__(2675, obj);
     end
     function r = group_variable (obj)
       % group_variable  C++ datamunge::INLAMixedModel::group_variable.
@@ -96,7 +96,7 @@ classdef INLAMixedModel < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::INLAMixedModel::group_variable() const
-      r = __datamunge__(2269, obj);
+      r = __datamunge__(2676, obj);
     end
     function r = random_effect_names (obj)
       % random_effect_names  C++ datamunge::INLAMixedModel::random_effect_names.
@@ -107,7 +107,7 @@ classdef INLAMixedModel < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::INLAMixedModel::random_effect_names() const
-      r = __datamunge__(2270, obj);
+      r = __datamunge__(2677, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::INLAMixedModel::observations.
@@ -118,7 +118,7 @@ classdef INLAMixedModel < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::INLAMixedModel::observations() const
-      r = __datamunge__(2271, obj);
+      r = __datamunge__(2678, obj);
     end
     function r = num_groups (obj)
       % num_groups  C++ datamunge::INLAMixedModel::num_groups.
@@ -129,7 +129,7 @@ classdef INLAMixedModel < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::INLAMixedModel::num_groups() const
-      r = __datamunge__(2272, obj);
+      r = __datamunge__(2679, obj);
     end
     function r = fixed_effects_mean (obj)
       % fixed_effects_mean  C++ datamunge::INLAMixedModel::fixed_effects_mean.
@@ -140,7 +140,7 @@ classdef INLAMixedModel < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::INLAMixedModel::fixed_effects_mean() const
-      r = __datamunge__(2273, obj);
+      r = __datamunge__(2680, obj);
     end
     function r = fixed_effects_sd (obj)
       % fixed_effects_sd  C++ datamunge::INLAMixedModel::fixed_effects_sd.
@@ -151,7 +151,7 @@ classdef INLAMixedModel < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::INLAMixedModel::fixed_effects_sd() const
-      r = __datamunge__(2274, obj);
+      r = __datamunge__(2681, obj);
     end
     function r = coefficient_names (obj)
       % coefficient_names  C++ datamunge::INLAMixedModel::coefficient_names.
@@ -162,7 +162,7 @@ classdef INLAMixedModel < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::INLAMixedModel::coefficient_names() const
-      r = __datamunge__(2275, obj);
+      r = __datamunge__(2682, obj);
     end
     function r = random_effect_std_devs (obj)
       % random_effect_std_devs  C++ datamunge::INLAMixedModel::random_effect_std_devs.
@@ -173,7 +173,7 @@ classdef INLAMixedModel < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::INLAMixedModel::random_effect_std_devs() const
-      r = __datamunge__(2276, obj);
+      r = __datamunge__(2683, obj);
     end
     function r = residual_std_dev (obj)
       % residual_std_dev  Gaussian family only; throws for binomial/poisson (dispersion fixed at 1).
@@ -184,7 +184,7 @@ classdef INLAMixedModel < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::INLAMixedModel::residual_std_dev() const
-      r = __datamunge__(2277, obj);
+      r = __datamunge__(2684, obj);
     end
     function r = group_labels (obj)
       % group_labels  C++ datamunge::INLAMixedModel::group_labels.
@@ -195,7 +195,7 @@ classdef INLAMixedModel < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::INLAMixedModel::group_labels() const
-      r = __datamunge__(2278, obj);
+      r = __datamunge__(2685, obj);
     end
     function r = random_effects_mean_for_group (obj, group_index)
       % random_effects_mean_for_group  The posterior-mean/sd BLUP-like random-effect vector for the group at `group_index` (see group_labels()), in random_effect_names() order.
@@ -209,7 +209,7 @@ classdef INLAMixedModel < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::INLAMixedModel::random_effects_mean_for_group(std::size_t group_index) const
-      r = __datamunge__(2279, obj, group_index);
+      r = __datamunge__(2686, obj, group_index);
     end
     function r = random_effects_sd_for_group (obj, group_index)
       % random_effects_sd_for_group  C++ datamunge::INLAMixedModel::random_effects_sd_for_group.
@@ -223,7 +223,7 @@ classdef INLAMixedModel < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::INLAMixedModel::random_effects_sd_for_group(std::size_t group_index) const
-      r = __datamunge__(2280, obj, group_index);
+      r = __datamunge__(2687, obj, group_index);
     end
     function r = log_marginal_likelihood (obj)
       % log_marginal_likelihood  log p(y), approximated by the same INLA machinery used to fit the model.
@@ -234,7 +234,7 @@ classdef INLAMixedModel < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::INLAMixedModel::log_marginal_likelihood() const
-      r = __datamunge__(2281, obj);
+      r = __datamunge__(2688, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::INLAMixedModel::summary.
@@ -245,7 +245,7 @@ classdef INLAMixedModel < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::INLAMixedModel::summary() const
-      r = __datamunge__(2282, obj);
+      r = __datamunge__(2689, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::INLAMixedModel::print_summary.
@@ -253,7 +253,7 @@ classdef INLAMixedModel < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::INLAMixedModel::print_summary() const
-      __datamunge__(2283, obj);
+      __datamunge__(2690, obj);
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::INLAMixedModel::predict.
@@ -267,7 +267,7 @@ classdef INLAMixedModel < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::INLAMixedModel::predict(const DataFrame & newdata) const
-      r = __datamunge__(2284, obj, newdata);
+      r = __datamunge__(2691, obj, newdata);
     end
   end
 end

@@ -10,19 +10,29 @@
 
 namespace datamunge::dstruct {
 
+/// @brief d-ary max-heap over the C heap kernels (datamunge_dstruct_heap_push / _pop).
 template <typename T, std::size_t Arity, typename Compare = std::less<T>>
 class DaryHeap {
   static_assert(Arity >= 2, "DaryHeap requires arity of at least two");
  public:
   bool empty() const noexcept { return values_.empty(); }
   std::size_t size() const noexcept { return values_.size(); }
+  /// @throws std::out_of_range "DaryHeap is empty".
   const T& top() const { if (empty()) throw std::out_of_range("DaryHeap is empty"); return values_[0]; }
-  void push(T value) { values_.push_back(std::move(value)); sift_up(values_.size() - 1); }
-  std::optional<T> pop() { if (empty()) return std::nullopt; T result = std::move(values_[0]); auto last = values_.pop_back(); if (!values_.empty()) { values_[0] = std::move(*last); sift_down(0); } return result; }
+  void push(T value) {
+    auto* a = values_.c_handle();
+    detail::relocate_in<T>([a](void* v) { return datamunge_dstruct_heap_push(a, Arity, &detail::less<T, Compare>, nullptr, v); }, std::move(value));
+  }
+  std::optional<T> pop() {
+    if (empty()) return std::nullopt;
+    auto* a = values_.c_handle();
+    datamunge_status status = DATAMUNGE_OK;
+    auto result = detail::relocate_out<T>([&](void* out) { int popped = 0; status = datamunge_dstruct_heap_pop(a, Arity, &detail::less<T, Compare>, nullptr, out, &popped); return popped; });
+    base::check(status);
+    return result;
+  }
  private:
-  void sift_up(std::size_t index) { while (index > 0) { const auto parent = (index - 1) / Arity; if (!compare_(values_[parent], values_[index])) return; std::swap(values_[parent], values_[index]); index = parent; } }
-  void sift_down(std::size_t index) { for (;;) { auto best = index; const auto first = index * Arity + 1; for (std::size_t child = first; child < first + Arity && child < values_.size(); ++child) if (compare_(values_[best], values_[child])) best = child; if (best == index) return; std::swap(values_[index], values_[best]); index = best; } }
-  DynamicArray<T> values_; Compare compare_{};
+  DynamicArray<T> values_;
 };
 
 template <typename T, typename Compare = std::less<T>>

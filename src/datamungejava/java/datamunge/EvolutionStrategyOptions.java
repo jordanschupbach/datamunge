@@ -25,7 +25,7 @@ public class EvolutionStrategyOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public EvolutionStrategyOptions() {
         super(RAW);
-        Rosetta.construct(this, EvolutionStrategyOptions.class, false, 1464);
+        Rosetta.construct(this, EvolutionStrategyOptions.class, false, 1772);
     }
 
     /**
@@ -34,7 +34,7 @@ public class EvolutionStrategyOptions extends NativeObject {
      * @return the value of the C++ field {@code mu}
      */
     public long getMu() {
-        return Rosetta.asLong(Rosetta.call(1450, this));
+        return Rosetta.asLong(Rosetta.call(1758, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class EvolutionStrategyOptions extends NativeObject {
      * @param value the new value
      */
     public void setMu(long value) {
-        Rosetta.call(1451, this, value);
+        Rosetta.call(1759, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class EvolutionStrategyOptions extends NativeObject {
      * @return the value of the C++ field {@code offspring_size}
      */
     public long getOffspringSize() {
-        return Rosetta.asLong(Rosetta.call(1452, this));
+        return Rosetta.asLong(Rosetta.call(1760, this));
     }
 
     /**
@@ -61,7 +61,7 @@ public class EvolutionStrategyOptions extends NativeObject {
      * @param value the new value
      */
     public void setOffspringSize(long value) {
-        Rosetta.call(1453, this, value);
+        Rosetta.call(1761, this, value);
     }
 
     /**
@@ -73,7 +73,7 @@ public class EvolutionStrategyOptions extends NativeObject {
      * @return the value of the C++ field {@code strategy}
      */
     public String getStrategy() {
-        return Rosetta.asString(Rosetta.call(1454, this));
+        return Rosetta.asString(Rosetta.call(1762, this));
     }
 
     /**
@@ -85,7 +85,7 @@ public class EvolutionStrategyOptions extends NativeObject {
      * @param value the new value
      */
     public void setStrategy(String value) {
-        Rosetta.call(1455, this, value);
+        Rosetta.call(1763, this, value);
     }
 
     /**
@@ -94,7 +94,7 @@ public class EvolutionStrategyOptions extends NativeObject {
      * @return the value of the C++ field {@code initial_step_size}
      */
     public double getInitialStepSize() {
-        return Rosetta.asDouble(Rosetta.call(1456, this));
+        return Rosetta.asDouble(Rosetta.call(1764, this));
     }
 
     /**
@@ -103,7 +103,7 @@ public class EvolutionStrategyOptions extends NativeObject {
      * @param value the new value
      */
     public void setInitialStepSize(double value) {
-        Rosetta.call(1457, this, value);
+        Rosetta.call(1765, this, value);
     }
 
     /**
@@ -112,7 +112,7 @@ public class EvolutionStrategyOptions extends NativeObject {
      * @return the value of the C++ field {@code max_generations}
      */
     public long getMaxGenerations() {
-        return Rosetta.asLong(Rosetta.call(1458, this));
+        return Rosetta.asLong(Rosetta.call(1766, this));
     }
 
     /**
@@ -121,7 +121,7 @@ public class EvolutionStrategyOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxGenerations(long value) {
-        Rosetta.call(1459, this, value);
+        Rosetta.call(1767, this, value);
     }
 
     /**
@@ -130,7 +130,7 @@ public class EvolutionStrategyOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1460, this));
+        return Rosetta.asDouble(Rosetta.call(1768, this));
     }
 
     /**
@@ -139,7 +139,7 @@ public class EvolutionStrategyOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1461, this, value);
+        Rosetta.call(1769, this, value);
     }
 
     /**
@@ -148,7 +148,7 @@ public class EvolutionStrategyOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1462, this));
+        return Rosetta.asLong(Rosetta.call(1770, this));
     }
 
     /**
@@ -157,6 +157,6 @@ public class EvolutionStrategyOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1463, this, value);
+        Rosetta.call(1771, this, value);
     }
 }

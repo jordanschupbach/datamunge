@@ -38,4 +38,9 @@ unsigned char *Decode(const unsigned char *data, size_t len, int *width, int *he
 // (width/height <= 0).
 std::string Encode(int width, int height, int comp, const unsigned char *pixels, int stride_bytes);
 
+// The zlib-compressed, filtered scanline data of the same image -- the payload
+// Encode() puts in IDAT. Animated PNG frames reuse it for IDAT/fdAT chunks.
+// Empty string on failure.
+std::string EncodeImageData(int width, int height, int comp, const unsigned char *pixels, int stride_bytes);
+
 }  // namespace png

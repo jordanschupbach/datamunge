@@ -51,7 +51,7 @@ public class FEM1D extends NativeObject {
     @SuppressWarnings("this-escape")
     public FEM1D() {
         super(RAW);
-        Rosetta.construct(this, FEM1D.class, false, 669);
+        Rosetta.construct(this, FEM1D.class, false, 939);
     }
 
     /**
@@ -91,7 +91,7 @@ public class FEM1D extends NativeObject {
      * @see "solve_transient"
      */
     public static FEM1DResult solve(Mesh1D mesh, double[] p, double[] q, ScalarField1D f, BoundaryCondition1D left, BoundaryCondition1D right) {
-        return Rosetta.asObject(Rosetta.call(665, mesh, p, q, f, left, right), FEM1DResult.class);
+        return Rosetta.asObject(Rosetta.call(935, mesh, p, q, f, left, right), FEM1DResult.class);
     }
 
     /**
@@ -131,7 +131,7 @@ public class FEM1D extends NativeObject {
      * @see "solve_transient_builtin"
      */
     public static FEM1DResult solveBuiltin(Mesh1D mesh, double[] p, double[] q, String source, double[] sourceParams, BoundaryCondition1D left, BoundaryCondition1D right) {
-        return Rosetta.asObject(Rosetta.call(666, mesh, p, q, source, sourceParams, left, right), FEM1DResult.class);
+        return Rosetta.asObject(Rosetta.call(936, mesh, p, q, source, sourceParams, left, right), FEM1DResult.class);
     }
 
     /**
@@ -185,7 +185,7 @@ public class FEM1D extends NativeObject {
      * @see FEM1DTimeSeries
      */
     public static FEM1DTimeSeries solveTransient(Mesh1D mesh, double[] p, double[] q, ScalarField1D f, BoundaryCondition1D left, BoundaryCondition1D right, double[] u0, double tEnd, double dt) {
-        return Rosetta.asObject(Rosetta.call(667, mesh, p, q, f, left, right, u0, tEnd, dt), FEM1DTimeSeries.class);
+        return Rosetta.asObject(Rosetta.call(937, mesh, p, q, f, left, right, u0, tEnd, dt), FEM1DTimeSeries.class);
     }
 
     /**
@@ -233,6 +233,6 @@ public class FEM1D extends NativeObject {
      * @see "solve_transient"
      */
     public static FEM1DTimeSeries solveTransientBuiltin(Mesh1D mesh, double[] p, double[] q, String source, double[] sourceParams, BoundaryCondition1D left, BoundaryCondition1D right, double[] u0, double tEnd, double dt) {
-        return Rosetta.asObject(Rosetta.call(668, mesh, p, q, source, sourceParams, left, right, u0, tEnd, dt), FEM1DTimeSeries.class);
+        return Rosetta.asObject(Rosetta.call(938, mesh, p, q, source, sourceParams, left, right, u0, tEnd, dt), FEM1DTimeSeries.class);
     }
 }

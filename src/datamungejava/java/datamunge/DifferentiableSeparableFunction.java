@@ -30,7 +30,7 @@ public class DifferentiableSeparableFunction extends DifferentiableFunction {
     @SuppressWarnings("this-escape")
     protected DifferentiableSeparableFunction() {
         super(RAW);
-        Rosetta.construct(this, DifferentiableSeparableFunction.class, true, 366);
+        Rosetta.construct(this, DifferentiableSeparableFunction.class, true, 387);
     }
 
     /**
@@ -41,7 +41,7 @@ public class DifferentiableSeparableFunction extends DifferentiableFunction {
      * @return the result
      */
     public long numFunctions() {
-        return Rosetta.asLong(Rosetta.call(361, this));
+        return Rosetta.asLong(Rosetta.call(382, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class DifferentiableSeparableFunction extends DifferentiableFunction {
      * @return the result
      */
     public double evaluateTerm(double[] coordinates, long i) {
-        return Rosetta.asDouble(Rosetta.call(362, this, coordinates, i));
+        return Rosetta.asDouble(Rosetta.call(383, this, coordinates, i));
     }
 
     /**
@@ -67,7 +67,7 @@ public class DifferentiableSeparableFunction extends DifferentiableFunction {
      * @return the result
      */
     public double[] gradientTerm(double[] coordinates, long i) {
-        return Rosetta.asDoubles(Rosetta.call(363, this, coordinates, i));
+        return Rosetta.asDoubles(Rosetta.call(384, this, coordinates, i));
     }
 
     /**
@@ -80,7 +80,7 @@ public class DifferentiableSeparableFunction extends DifferentiableFunction {
      */
     @Override
     public double evaluate(double[] coordinates) {
-        return Rosetta.asDouble(Rosetta.call(364, this, coordinates));
+        return Rosetta.asDouble(Rosetta.call(385, this, coordinates));
     }
 
     /**
@@ -93,6 +93,6 @@ public class DifferentiableSeparableFunction extends DifferentiableFunction {
      */
     @Override
     public double[] gradient(double[] coordinates) {
-        return Rosetta.asDoubles(Rosetta.call(365, this, coordinates));
+        return Rosetta.asDoubles(Rosetta.call(386, this, coordinates));
     }
 }

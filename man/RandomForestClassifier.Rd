@@ -54,6 +54,20 @@ points overlaid in a distinct marker.
 
 Background grid of majority-vote predicted class regions plus training points; requires exactly 2
 predictors.
+\item \verb{$plot_diagnostics()} -> \code{RLayout}
+
+The model's standard diagnostic panel: the training confusion matrix and the
+model's other standard figures (see the core model's plot_diagnostics()).
+\itemize{
+\item Returns: The layout.
+}
+\item \verb{$plot_importance(top = 0)} -> \code{RPlot}
+
+Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+\itemize{
+\item \code{top}: Draw only the \code{top} most important predictors; 0 draws all.
+\item Returns: The plot.
+}
 }
 }
 

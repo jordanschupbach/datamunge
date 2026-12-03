@@ -4,6 +4,7 @@
 /// @brief Budgeted discrete tabu search with aspiration by best observed loss.
 
 #include <datamunge/optim/neighborhood_search.hpp>
+#include <datamunge/optim/tabu_search.h>
 
 #include <deque>
 #include <ranges>
@@ -27,86 +28,76 @@ struct TabuOptions {
 
 namespace detail {
 
-/// @brief Run a common tabu scan with a fixed or history-driven tenure strategy.
-/// @tparam State Copyable feasible state.
-/// @tparam Score Loss callback.
-/// @tparam Enumerate Ordered neighborhood generator.
-/// @tparam Apply Typed move applicator.
-/// @tparam Keys Callback for forward and inverse tabu keys.
-/// @tparam React Callback returning current tenure and an escape flag.
-/// @param initial Feasible start, taken by value.
-/// @param score Objective to minimize.
-/// @param enumerate Ordered move generator.
-/// @param apply Feasible move applicator.
-/// @param keys Forward and inverse identifiers.
-/// @param react Policy called once before each scan.
-/// @param history_limit Maximum retained inverse keys.
-/// @param options Budget and seed.
-/// @return Global incumbent and objective-call counts.
-template <class State, class Score, class Enumerate, class Apply, class Keys, class React>
-NeighborhoodResult<State> tabu_loop(State initial, Score& score, Enumerate& enumerate,
-                                    Apply& apply, Keys& keys, React& react, std::size_t history_limit,
-                                    const TabuOptions& options) {
-  if (options.evaluations == 0) throw std::invalid_argument("Tabu search budget must be positive");
-  using Moves = std::invoke_result_t<Enumerate&, const State&, std::mt19937_64&>; ///< Enumerated range.
-  using Move = std::ranges::range_value_t<Moves>; ///< Typed neighborhood move.
-  using Key = std::tuple_element_t<1, std::invoke_result_t<Keys&, const State&, const Move&>>; ///< Tabu identifier.
-  /// Evaluate a feasible state or propagate a numerical error.
-  const auto evaluate = [&](const State& state) {
-    const double loss = std::invoke(score, state);
-    if (!std::isfinite(loss)) throw std::domain_error("Tabu search loss must be finite");
-    return loss;
-  };
-
-  struct Trial {
-    State state; ///< Proposed feasible state.
-    double value; ///< Objective evaluated at state.
-    Key inverse; ///< Key to remember if the trial is selected.
-  };
-
-  NeighborhoodResult<State> result{initial, evaluate(initial), 1, 0, NeighborhoodStop::budget};
-  State current = std::move(initial);
-  std::deque<Key> tabu;
-  std::mt19937_64 rng(options.seed);
-  while (result.evaluations < options.evaluations) {
-    const auto [tenure, escape] = std::invoke(react, std::as_const(current), result.accepted);
-    const auto timed_out = std::max(tabu.size(), tenure) - tenure;
-    const auto first = tabu.begin() + static_cast<typename std::deque<Key>::difference_type>(timed_out);
-    const auto record = result.value;
-    std::size_t eligible = 0;
-    std::optional<Trial> selected;
-    for (const auto& move : std::invoke(enumerate, std::as_const(current), rng)) {
-      if (result.evaluations == options.evaluations) break;
-      auto [key, inverse] = std::invoke(keys, std::as_const(current), move);
-      State candidate = current;
-      std::invoke(apply, candidate, move);
-      const auto value = evaluate(candidate);
-      ++result.evaluations;
-      if (value < result.value) {
-        result.best = candidate;
-        result.value = value;
-      }
-      if (!escape && value >= record && std::find(first, tabu.end(), key) != tabu.end()) continue;
-      ++eligible;
-      if (!selected || (escape
-              ? std::uniform_int_distribution<std::size_t>(1, eligible)(rng) == 1
-              : value < selected->value)) {
-        selected.emplace(Trial{std::move(candidate), value, std::move(inverse)});
-      }
-    }
-    if (!selected) {
-      if (result.evaluations < options.evaluations) result.stop = NeighborhoodStop::no_move;
-      break;
-    }
-    current = std::move(selected->state);
-    if (history_limit != 0) {
-      if (tabu.size() == history_limit) tabu.pop_front();
-      tabu.push_back(std::move(selected->inverse));
-    }
-    ++result.accepted;
-  }
-  return result;
+/// @brief The C controls of @p options.
+inline datamunge_optim_TabuOptions tabu_options(const TabuOptions& options) {
+  return {options.evaluations, options.seed, options.tenure};
 }
+
+/// @brief C tabu keys over a typed key callable (borrowed).
+/// @tparam State Copyable feasible state.
+/// @tparam Move Scanned move type.
+/// @tparam Keys Callable returning a pair of forward and inverse keys.
+template <class State, class Move, class Keys>
+struct TabuKeysBridge {
+  using Pair = std::remove_cvref_t<std::invoke_result_t<Keys&, const State&, const Move&>>; ///< Key pair.
+  using Forward = std::remove_cvref_t<std::tuple_element_t<0, Pair>>; ///< Forward key.
+  using Inverse = std::remove_cvref_t<std::tuple_element_t<1, Pair>>; ///< Remembered inverse key.
+  Keys& keys; ///< Key callable.
+
+  /// @brief Constructs both keys of a move in C storage.
+  static datamunge_status keys_of(void* user, const void* state, const void* move, void* forward, void* inverse) {
+    auto& b = *static_cast<TabuKeysBridge*>(user);
+    return base::guard([&] {
+      auto pair = std::invoke(b.keys, *static_cast<const State*>(state), *static_cast<const Move*>(move));
+      auto* key = ::new (forward) Forward(std::get<0>(std::move(pair)));
+      try {
+        ::new (inverse) Inverse(std::get<1>(std::move(pair)));
+      } catch (...) {
+        key->~Forward();
+        throw;
+      }
+    });
+  }
+  /// @brief Compares a remembered inverse key with a forward key.
+  static datamunge_status equal(void*, const void* remembered, const void* forward, int* out) {
+    return base::guard([&] {
+      *out = *static_cast<const Inverse*>(remembered) == *static_cast<const Forward*>(forward) ? 1 : 0;
+    });
+  }
+  /// @brief The C keys over this bridge.
+  datamunge_optim_TabuKeys c() {
+    return {neighborhood_type<Forward>(), neighborhood_type<Inverse>(), &keys_of, &equal, this};
+  }
+};
+
+/// @brief C state identity over a typed identifier callable (borrowed), hashed by std::hash.
+/// @tparam State Copyable feasible state.
+/// @tparam StateKey Callable returning a hashable, equality-comparable identifier.
+template <class State, class StateKey>
+struct TabuStateKeyBridge {
+  using Identifier = std::remove_cvref_t<std::invoke_result_t<StateKey&, const State&>>; ///< State identity.
+  StateKey& state_key; ///< Identifier callable.
+
+  /// @brief Constructs the identifier of a state in C storage.
+  static datamunge_status key(void* user, const void* state, void* id) {
+    auto& b = *static_cast<TabuStateKeyBridge*>(user);
+    return base::guard([&] { ::new (id) Identifier(std::invoke(b.state_key, *static_cast<const State*>(state))); });
+  }
+  /// @brief Hashes an identifier.
+  static datamunge_status hash(void*, const void* id, std::uint64_t* out) {
+    return base::guard([&] {
+      *out = static_cast<std::uint64_t>(std::hash<Identifier>{}(*static_cast<const Identifier*>(id)));
+    });
+  }
+  /// @brief Compares two identifiers.
+  static datamunge_status equal(void*, const void* x, const void* y, int* out) {
+    return base::guard([&] {
+      *out = std::equal_to<Identifier>{}(*static_cast<const Identifier*>(x), *static_cast<const Identifier*>(y)) ? 1 : 0;
+    });
+  }
+  /// @brief The C identity over this bridge.
+  datamunge_optim_TabuStateKey c() { return {neighborhood_type<Identifier>(), &key, &hash, &equal, this}; }
+};
 
 } // namespace detail
 
@@ -148,9 +139,22 @@ NeighborhoodResult<State> tabu_loop(State initial, Score& score, Enumerate& enum
 template <class State, class Score, class Enumerate, class Apply, class Keys>
 NeighborhoodResult<State> tabu_search(State initial, Score&& score, Enumerate&& enumerate,
                                       Apply&& apply, Keys&& keys, const TabuOptions& options = {}) {
-  /// Keep a fixed tabu tenure with greedy admissible selection.
-  const auto fixed = [&](const State&, std::size_t) { return std::pair{options.tenure, false}; };
-  return detail::tabu_loop(std::move(initial), score, enumerate, apply, keys, fixed, options.tenure, options);
+  using Scan = detail::NeighborhoodScanBridge<State, std::remove_reference_t<Enumerate>,
+                                              std::remove_reference_t<Apply>, false>; ///< Moves.
+  using KeyBridge = detail::TabuKeysBridge<State, typename Scan::Move, std::remove_reference_t<Keys>>; ///< Keys.
+  std::mt19937_64 rng(options.seed);
+  Scan scan{enumerate, apply, rng};
+  KeyBridge key_bridge{keys};
+  const auto type = detail::neighborhood_type<State>();
+  const auto objective = detail::NeighborhoodObjectiveBridge<State, std::remove_reference_t<Score>>::make(score);
+  const auto c_scan = scan.c();
+  const auto c_keys = key_bridge.c();
+  const auto c_options = detail::tabu_options(options);
+  datamunge_random_Source source = datamunge_random_source(&detail::neighborhood_engine_next, &rng);
+  datamunge_optim_NeighborhoodResult c{};
+  const detail::NeighborhoodGuard<datamunge_optim_NeighborhoodResult, &datamunge_optim_NeighborhoodResult_free> guard{&c};
+  base::check(datamunge_optim_tabu_search(&type, &initial, &objective, &c_scan, &c_keys, &c_options, &source, &c));
+  return detail::neighborhood_take<State>(c);
 }
 
 /// @brief Reactive tabu tenure bounds and recurrence settings.
@@ -211,43 +215,28 @@ template <class State, class Score, class Enumerate, class Apply, class Keys, cl
 NeighborhoodResult<State> reactive_tabu_search(
     State initial, Score&& score, Enumerate&& enumerate, Apply&& apply, Keys&& keys, StateKey&& state_key,
     const ReactiveTabuOptions& options = {}) {
-  if (options.minimum_tenure > options.tabu.tenure || options.tabu.tenure > options.maximum_tenure ||
-      options.quiet_period == 0 || options.repeats_before_escape == 0) {
-    throw std::invalid_argument("Invalid reactive tabu controls");
-  }
-  using Identifier = std::remove_cvref_t<std::invoke_result_t<StateKey&, const State&>>; ///< State identity.
-  struct Visit {
-    std::size_t last; ///< Previous accepted-move index.
-    std::size_t repeats; ///< Repetitions since the last escape at this state.
-  };
-  std::unordered_map<Identifier, Visit> visits;
-  std::size_t tenure = options.tabu.tenure, last_increase = 0, walk = 0;
-  long double cycle_length = 1;
-  /// Observe recurrence, learn a tabu tenure, and request an escape if needed.
-  auto react = [&](const State& current, std::size_t turn) {
-    const auto [iterator, inserted] = visits.try_emplace(std::invoke(state_key, current), Visit{turn, 0});
-    auto& visit = iterator->second;
-    if (!inserted) {
-      cycle_length = std::lerp(cycle_length, static_cast<long double>(turn - visit.last), 0.1L);
-      visit.last = turn;
-      if (tenure < options.maximum_tenure) tenure += std::min(options.maximum_tenure - tenure,
-                                                             std::max(std::size_t{1}, tenure / 10));
-      last_increase = turn;
-      if (++visit.repeats >= options.repeats_before_escape) {
-        const auto length = std::min(std::round(cycle_length), static_cast<long double>(options.tabu.evaluations));
-        walk = std::max(walk, static_cast<std::size_t>(length));
-        visit.repeats = 0;
-      }
-    } else if (turn - last_increase >= options.quiet_period && tenure > options.minimum_tenure) {
-      --tenure;
-      last_increase = turn;
-    }
-    const bool escaping = walk != 0;
-    if (escaping) --walk;
-    return std::pair{tenure, escaping};
-  };
-  return detail::tabu_loop(std::move(initial), score, enumerate, apply, keys, react,
-                           options.maximum_tenure, options.tabu);
+  using Scan = detail::NeighborhoodScanBridge<State, std::remove_reference_t<Enumerate>,
+                                              std::remove_reference_t<Apply>, false>; ///< Moves.
+  using KeyBridge = detail::TabuKeysBridge<State, typename Scan::Move, std::remove_reference_t<Keys>>; ///< Keys.
+  using IdBridge = detail::TabuStateKeyBridge<State, std::remove_reference_t<StateKey>>; ///< State identity.
+  std::mt19937_64 rng(options.tabu.seed);
+  Scan scan{enumerate, apply, rng};
+  KeyBridge key_bridge{keys};
+  IdBridge id_bridge{state_key};
+  const auto type = detail::neighborhood_type<State>();
+  const auto objective = detail::NeighborhoodObjectiveBridge<State, std::remove_reference_t<Score>>::make(score);
+  const auto c_scan = scan.c();
+  const auto c_keys = key_bridge.c();
+  const auto c_ids = id_bridge.c();
+  const datamunge_optim_ReactiveTabuOptions c_options{detail::tabu_options(options.tabu), options.minimum_tenure,
+                                                     options.maximum_tenure, options.quiet_period,
+                                                     options.repeats_before_escape};
+  datamunge_random_Source source = datamunge_random_source(&detail::neighborhood_engine_next, &rng);
+  datamunge_optim_NeighborhoodResult c{};
+  const detail::NeighborhoodGuard<datamunge_optim_NeighborhoodResult, &datamunge_optim_NeighborhoodResult_free> guard{&c};
+  base::check(datamunge_optim_reactive_tabu_search(&type, &initial, &objective, &c_scan, &c_keys, &c_ids, &c_options,
+                                                   &source, &c));
+  return detail::neighborhood_take<State>(c);
 }
 
 } // namespace datamunge::optim

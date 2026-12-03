@@ -27,31 +27,31 @@ classdef RWMResult < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 507, false, varargin{:});
+      __datamunge__(-2, obj, 777, false, varargin{:});
     end
     function v = get.samples (obj)
-      v = __datamunge__(499, obj);
+      v = __datamunge__(769, obj);
     end
     function set.samples (obj, v)
-      __datamunge__(500, obj, v);
+      __datamunge__(770, obj, v);
     end
     function v = get.accept_rate (obj)
-      v = __datamunge__(501, obj);
+      v = __datamunge__(771, obj);
     end
     function set.accept_rate (obj, v)
-      __datamunge__(502, obj, v);
+      __datamunge__(772, obj, v);
     end
     function v = get.final_step_size (obj)
-      v = __datamunge__(503, obj);
+      v = __datamunge__(773, obj);
     end
     function set.final_step_size (obj, v)
-      __datamunge__(504, obj, v);
+      __datamunge__(774, obj, v);
     end
     function v = get.proposal_covariance (obj)
-      v = __datamunge__(505, obj);
+      v = __datamunge__(775, obj);
     end
     function set.proposal_covariance (obj, v)
-      __datamunge__(506, obj, v);
+      __datamunge__(776, obj, v);
     end
   end
 end

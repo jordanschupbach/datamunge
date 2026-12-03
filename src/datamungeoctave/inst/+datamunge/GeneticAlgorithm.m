@@ -1,5 +1,5 @@
 classdef GeneticAlgorithm < datamunge.NativeObject
-  % GeneticAlgorithm  GeneticAlgorithm on the ArbitraryFunction callback interface. Real-valued box-constrained selection, crossover, Gaussian mutation and optional elitism. Initial coordinates seed a clamped population member. Returns the best visited point and can stop after more than twenty small-best-improvement generations. O(population_size*p) storage; strategy/rate choices affect results, with no global certificate. The caller supplies finite, dimensionally consistent callbacks. Inputs are borrowed; coordinates mutate in place and can retain a partial state if a callback throws. Calls use local optimizer state and propagate callback exceptions; sharing a mutable objective across threads requires external synchronisation. Normal return alone is not a uniform convergence certificate.
+  % GeneticAlgorithm  GeneticAlgorithm on the ArbitraryFunction callback interface. Real-valued box-constrained selection, crossover, Gaussian mutation and optional elitism. Initial coordinates seed a clamped population member. Returns the best member of the final population. Retaining at least one elite ensures that this member ties the best visited loss. The solver can stop after more than twenty small-best-improvement generations. O(population_size*p) storage; strategy/rate choices affect results, with no global certificate. The caller supplies finite, dimensionally consistent callbacks. Inputs are borrowed; coordinates mutate in place and can retain a partial state if a callback throws. Calls use local optimizer state and propagate callback exceptions; sharing a mutable objective across threads requires external synchronisation. Normal return alone is not a uniform convergence certificate.
   %
   %   obj = datamunge.GeneticAlgorithm ()
   %   obj = datamunge.GeneticAlgorithm (options)
@@ -12,7 +12,7 @@ classdef GeneticAlgorithm < datamunge.NativeObject
   %   - J. H. Holland (1992 reprint), Adaptation in Natural and Artificial Systems, MIT Press, https://mitpress.mit.edu/9780262581110/adaptation-in-natural-and-artificial-systems/. This implementation uses real-valued operators, as specified above, rather than binary chromosomes.
   %
   %   Methods:
-  %     optimize  Run GeneticAlgorithm from the supplied point using the configured finite budget. Real-valued box-constrained selection, crossover, Gaussian mutation and optional elitism. Initial coordinates seed a clamped population member. Returns the best visited point and can stop after more than twenty small-best-improvement generations. O(population_size*p) storage; strategy/rate choices affect results, with no global certificate.
+  %     optimize  Run GeneticAlgorithm from the supplied point using the configured finite budget. Real-valued box-constrained selection, crossover, Gaussian mutation and optional elitism. Initial coordinates seed a clamped population member. Returns the best member of the final population. Retaining at least one elite ensures that this member ties the best visited loss. The solver can stop after more than twenty small-best-improvement generations. O(population_size*p) storage; strategy/rate choices affect results, with no global certificate.
   %     options  Borrow this optimizer's stored configuration.
   %
   %   C++: class datamunge::optim::GeneticAlgorithm
@@ -39,10 +39,10 @@ classdef GeneticAlgorithm < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1527, false, varargin{:});
+      __datamunge__(-2, obj, 1835, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
-      % optimize  Run GeneticAlgorithm from the supplied point using the configured finite budget. Real-valued box-constrained selection, crossover, Gaussian mutation and optional elitism. Initial coordinates seed a clamped population member. Returns the best visited point and can stop after more than twenty small-best-improvement generations. O(population_size*p) storage; strategy/rate choices affect results, with no global certificate.
+      % optimize  Run GeneticAlgorithm from the supplied point using the configured finite budget. Real-valued box-constrained selection, crossover, Gaussian mutation and optional elitism. Initial coordinates seed a clamped population member. Returns the best member of the final population. Retaining at least one elite ensures that this member ties the best visited loss. The solver can stop after more than twenty small-best-improvement generations. O(population_size*p) storage; strategy/rate choices affect results, with no global certificate.
       %
       %   [r, coordinates] = obj.optimize (function_, coordinates, lower_bound, upper_bound)
       %
@@ -69,7 +69,7 @@ classdef GeneticAlgorithm < datamunge.NativeObject
       %   C++: double datamunge::optim::GeneticAlgorithm::optimize(ArbitraryFunction & function, std::vector<double> & coordinates, const std::vector<double> & lower_bound, const std::vector<double> & upper_bound) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.GAOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1525, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(1833, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -80,7 +80,7 @@ classdef GeneticAlgorithm < datamunge.NativeObject
       %     r  datamunge.GAOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const GAOptions & datamunge::optim::GeneticAlgorithm::options() const
-      r = __datamunge__(1526, obj);
+      r = __datamunge__(1834, obj);
     end
   end
 end

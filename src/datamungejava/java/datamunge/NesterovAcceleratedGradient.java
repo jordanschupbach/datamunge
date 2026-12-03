@@ -58,7 +58,7 @@ public class NesterovAcceleratedGradient extends NativeObject {
     @SuppressWarnings("this-escape")
     public NesterovAcceleratedGradient() {
         super(RAW);
-        Rosetta.construct(this, NesterovAcceleratedGradient.class, false, 1639);
+        Rosetta.construct(this, NesterovAcceleratedGradient.class, false, 1994);
     }
 
     /**
@@ -79,7 +79,7 @@ public class NesterovAcceleratedGradient extends NativeObject {
     @SuppressWarnings("this-escape")
     public NesterovAcceleratedGradient(NesterovAcceleratedGradientOptions options) {
         super(RAW);
-        Rosetta.construct(this, NesterovAcceleratedGradient.class, false, 1639, options);
+        Rosetta.construct(this, NesterovAcceleratedGradient.class, false, 1994, options);
     }
 
     /**
@@ -107,7 +107,7 @@ public class NesterovAcceleratedGradient extends NativeObject {
      * @see NesterovAcceleratedGradientOptions
      */
     public double optimize(DifferentiableFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1637, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(1992, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -120,6 +120,6 @@ public class NesterovAcceleratedGradient extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public NesterovAcceleratedGradientOptions options() {
-        return Rosetta.asObject(Rosetta.call(1638, this), NesterovAcceleratedGradientOptions.class);
+        return Rosetta.asObject(Rosetta.call(1993, this), NesterovAcceleratedGradientOptions.class);
     }
 }

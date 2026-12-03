@@ -1,85 +1,49 @@
 /// @file run_length_encoding.cpp
-/// @brief Shared actual raw-byte run scanners and checked append producer.
+/// @brief C++ wrappers over the C raw-byte run scanners and append producer (run_length_encoding.h).
+#include <datamunge/algorithms/run_length_encoding.h>
 #include <datamunge/algorithms/run_length_encoding.hpp>
-#include <limits>
-#include <stdexcept>
-#include <utility>
+#include <datamunge/base/bridge.hpp>
 /// @brief Canonical raw-byte compression implementation.
 namespace datamunge::algorithms {
-/// @brief Private run producers and capture admission.
 namespace {
-/// @brief Admit one actual optional span before its allocation or append.
-/// @param r Actual current run.
-/// @param o Capture policy.
-/// @param capture Whether history is requested.
-void admit(const RLERun& r, const RLEOptions& o, bool capture) {
-  if (capture && (r.steps.size() == r.steps.max_size() ||
-                  (o.max_trace_entries && r.steps.size() >= o.max_trace_entries)))
-    throw std::length_error("RLE: history policy");
+/// @brief Convert and release a C result.
+RLERun take(datamunge_algorithms_RLERun& c) {
+  struct Free {
+    datamunge_algorithms_RLERun* r;
+    ~Free() { datamunge_algorithms_RLERun_free(r); }
+  } guard{&c};
+  RLERun out;
+  out.text.assign(c.text, c.text_size);
+  out.runs.reserve(c.runs_size);
+  for (std::size_t i = 0; i < c.runs_size; ++i)
+    out.runs.push_back({c.runs[i].symbol, c.runs[i].count});
+  out.decoding      = c.decoding;
+  out.comparisons   = c.comparisons;
+  out.emitted_bytes = c.emitted_bytes;
+  out.steps.reserve(c.steps_size);
+  for (std::size_t i = 0; i < c.steps_size; ++i) {
+    const auto& s = c.steps[i];
+    out.steps.push_back({s.run_index, s.begin, s.end, s.symbol, s.comparisons});
+  }
+  return out;
 }
-/// @brief Scan actual maximal byte runs, counting real equality decisions.
-/// @param text Borrowed complete bytes.
-/// @param o Policies.
-/// @param capture Retain actual spans.
-/// @return Owned produced records.
+/// @brief Encode through C.
 RLERun encode(const std::string& text, const RLEOptions& o, bool capture) {
-  if (o.max_bytes && text.size() > o.max_bytes)
-    throw std::length_error("RLE: source policy");
-  RLERun out;
-  out.text = text;
-  for (std::size_t i = 0; i < text.size();) {
-    if (o.max_runs && out.runs.size() >= o.max_runs)
-      throw std::length_error("RLE: run policy");
-    admit(out, o, capture);
-    std::size_t j = i, tests = 0;
-    while (j < text.size()) {
-      if (out.comparisons == std::numeric_limits<std::size_t>::max())
-        throw std::length_error("RLE: comparison capacity");
-      ++out.comparisons;
-      ++tests;
-      if (text[j] != text[i])
-        break;
-      ++j;
-    }
-    const auto id = out.runs.size();
-    out.runs.push_back({text[i], j - i});
-    if (capture)
-      out.steps.push_back({id, i, j, text[i], tests});
-    i = j;
-  }
-  return out;
+  datamunge_algorithms_RLERun c{};
+  base::check(datamunge_algorithms_rle_encode_run(
+      base::text(text), {o.max_bytes, o.max_runs, o.max_trace_entries}, capture ? 1 : 0, &c));
+  return take(c);
 }
-/// @brief Validate complete decoder geometry before actual appends.
-/// @param runs Borrowed records.
-/// @param o Policies.
-/// @param capture Retain append spans.
-/// @return Owned actual decoded bytes.
+/// @brief Decode through C.
 RLERun decode(const std::vector<Run>& runs, const RLEOptions& o, bool capture) {
-  if (o.max_runs && runs.size() > o.max_runs)
-    throw std::length_error("RLE: input run policy");
-  if (capture && o.max_trace_entries && runs.size() > o.max_trace_entries)
-    throw std::length_error("RLE: history policy");
-  std::size_t total = 0;
-  for (const auto& r : runs) {
-    if (r.count > std::numeric_limits<std::size_t>::max() - total)
-      throw std::length_error("RLE: decoded count capacity");
-    total += r.count;
-    if ((o.max_bytes && total > o.max_bytes) || total > std::string{}.max_size())
-      throw std::length_error("RLE: decoded byte policy");
-  }
-  RLERun out;
-  out.decoding = true;
-  out.runs     = runs;
-  out.text.reserve(total);
-  for (std::size_t i = 0; i < runs.size(); ++i) {
-    admit(out, o, capture);
-    const auto begin = out.text.size();
-    out.text.append(runs[i].count, runs[i].symbol);
-    out.emitted_bytes += runs[i].count;
-    if (capture)
-      out.steps.push_back({i, begin, out.text.size(), runs[i].symbol, 0});
-  }
-  return out;
+  std::vector<datamunge_algorithms_Run> in;
+  in.reserve(runs.size());
+  for (const auto& r : runs)
+    in.push_back({r.symbol, r.count});
+  datamunge_algorithms_RLERun c{};
+  base::check(datamunge_algorithms_rle_decode_run(
+      in.data(), in.size(), {o.max_bytes, o.max_runs, o.max_trace_entries}, capture ? 1 : 0, &c));
+  return take(c);
 }
 } // namespace
 RLERun rle_encode_run(const std::string& t, const RLEOptions& o) {
@@ -105,11 +69,9 @@ std::size_t rle_encoded_cells(const std::vector<Run>& r) {
 }
 std::string rle_example_pattern(std::size_t size, bool alternating, std::size_t max_bytes) {
   if ((max_bytes && size > max_bytes) || size > std::string{}.max_size())
-    throw std::length_error("RLE: fixture policy");
-  std::string out(size, 'A');
-  if (alternating)
-    for (std::size_t i = 1; i < size; i += 2)
-      out[i] = 'B';
+    base::check(datamunge_algorithms_rle_example_pattern(size, alternating ? 1 : 0, max_bytes, nullptr));
+  std::string out(size, '\0');
+  base::check(datamunge_algorithms_rle_example_pattern(size, alternating ? 1 : 0, max_bytes, out.data()));
   return out;
 }
 } // namespace datamunge::algorithms

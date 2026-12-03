@@ -43,6 +43,13 @@ points overlaid in a distinct marker.
 \item \verb{$plot_decision_regions(x_feature, y_feature, grid_resolution = 60)} -> \code{RPlot}
 
 Background grid of predicted class regions plus training points; requires exactly 2 predictors.
+\item \verb{$plot_diagnostics()} -> \code{RLayout}
+
+The model's standard diagnostic panel: the training confusion matrix and the
+model's other standard figures (see the core model's plot_diagnostics()).
+\itemize{
+\item Returns: The layout.
+}
 }
 }
 

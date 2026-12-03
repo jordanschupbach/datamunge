@@ -1,20 +1,25 @@
 classdef ODESolution < datamunge.NativeObject
-  % ODESolution  One numerically integrated trajectory: t[i] paired with y[i] (the full state vector at that time), in increasing-time order, always including both endpoints. `t` and `y` are public fields for direct C++ use, but are not exposed to language bindings (a container-typed struct *field getter* -- even a plain vector<double>, not just a nested vector<vector<double>> -- hits a swig-jse R-backend codegen bug that a same-shaped plain *method* return does not) -- time_at()/state_at()/size() are the cross-language-safe way to read it.
+  % ODESolution  Owned actual forward trajectory including initial and exact requested final time. Public vectors are mutable by C++ callers; accessors retain the original cross-language-friendly shape without promising every binding installation.
   %
   %   obj = datamunge.ODESolution ()
   %
+  %   Example:
+  %     dm::ode::ODESolution s;std::print("{}\n",s.size()); // 0
+  %
   %   Properties:
-  %     steps_taken  integer
+  %     steps_taken  integer: Actual accepted complete updates, excluding rejected RK45 trials.
   %     function_evaluations  integer
   %
   %   Methods:
-  %     size_  C++ datamunge::ode::ODESolution::size.
-  %     time_at  C++ datamunge::ode::ODESolution::time_at.
-  %     state_at  The full state vector at t[index].
+  %     size_  Read actual retained time/state sample count.
+  %     time_at  Copy one actual retained sample time, checking its index.
+  %     state_at  Borrow one actual retained full state, checking its index.
   %
   %   C++: class datamunge::ode::ODESolution
+  %
+  %   See also: datamunge.ODESolver
   properties (Dependent)
-    steps_taken  % integer (C++ steps_taken)
+    steps_taken  % Actual accepted complete updates, excluding rejected RK45 trials.
     function_evaluations  % integer (C++ function_evaluations)
   end
   methods
@@ -28,58 +33,79 @@ classdef ODESolution < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1194, false, varargin{:});
+      __datamunge__(-2, obj, 1449, false, varargin{:});
     end
     function v = get.steps_taken (obj)
-      v = __datamunge__(1190, obj);
+      v = __datamunge__(1445, obj);
     end
     function set.steps_taken (obj, v)
-      __datamunge__(1191, obj, v);
+      __datamunge__(1446, obj, v);
     end
     function v = get.function_evaluations (obj)
-      v = __datamunge__(1192, obj);
+      v = __datamunge__(1447, obj);
     end
     function set.function_evaluations (obj, v)
-      __datamunge__(1193, obj, v);
+      __datamunge__(1448, obj, v);
     end
     function r = size_ (obj)
-      % size_  C++ datamunge::ode::ODESolution::size.
+      % size_  Read actual retained time/state sample count.
       %
       %   r = obj.size_ ()
       %
+      %   Example:
+      %     dm::ode::ODESolution s;std::print("{}\n",s.size()); // 0
+      %
       %   Output:
-      %     r  integer
+      %     r  integer: t.size(), without mutation.
       %
       %   C++: std::size_t datamunge::ode::ODESolution::size() const
-      r = __datamunge__(1187, obj);
+      %
+      %   See also: datamunge.time_at(), datamunge.state_at()
+      r = __datamunge__(1442, obj);
     end
     function r = time_at (obj, index)
-      % time_at  C++ datamunge::ode::ODESolution::time_at.
+      % time_at  Copy one actual retained sample time, checking its index.
       %
       %   r = obj.time_at (index)
       %
+      %   Example:
+      %     dm::ode::ODESolution s;s.t={0};std::print("{}\n",s.time_at(0)); // 0
+      %
       %   Inputs:
-      %     index  integer
+      %     index  integer: Original retained sample position.
       %
       %   Output:
-      %     r  double
+      %     r  double: Actual time value, without mutation.
+      %
+      %   Errors:
+      %     datamunge:out_of_range  If index is outside t. (C++ std::out_of_range)
       %
       %   C++: double datamunge::ode::ODESolution::time_at(std::size_t index) const
-      r = __datamunge__(1188, obj, index);
+      %
+      %   See also: datamunge.state_at()
+      r = __datamunge__(1443, obj, index);
     end
     function r = state_at (obj, index)
-      % state_at  The full state vector at t[index].
+      % state_at  Borrow one actual retained full state, checking its index.
       %
       %   r = obj.state_at (index)
       %
+      %   Example:
+      %     dm::ode::ODESolution s;s.y={{1}};std::print("{}\n",s.state_at(0)); // [1]
+      %
       %   Inputs:
-      %     index  integer
+      %     index  integer: Original retained sample position.
       %
       %   Output:
-      %     r  double vector
+      %     r  double vector: Read-only state reference, valid until this solution is mutated/destroyed.
+      %
+      %   Errors:
+      %     datamunge:out_of_range  If index is outside y. (C++ std::out_of_range)
       %
       %   C++: const std::vector<double> & datamunge::ode::ODESolution::state_at(std::size_t index) const
-      r = __datamunge__(1189, obj, index);
+      %
+      %   See also: datamunge.time_at()
+      r = __datamunge__(1444, obj, index);
     end
   end
 end

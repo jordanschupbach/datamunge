@@ -37,43 +37,43 @@ classdef LBFGSOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1596, false, varargin{:});
+      __datamunge__(-2, obj, 1951, false, varargin{:});
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1584, obj);
+      v = __datamunge__(1939, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1585, obj, v);
+      __datamunge__(1940, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1586, obj);
+      v = __datamunge__(1941, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1587, obj, v);
+      __datamunge__(1942, obj, v);
     end
     function v = get.history_size (obj)
-      v = __datamunge__(1588, obj);
+      v = __datamunge__(1943, obj);
     end
     function set.history_size (obj, v)
-      __datamunge__(1589, obj, v);
+      __datamunge__(1944, obj, v);
     end
     function v = get.armijo_c1 (obj)
-      v = __datamunge__(1590, obj);
+      v = __datamunge__(1945, obj);
     end
     function set.armijo_c1 (obj, v)
-      __datamunge__(1591, obj, v);
+      __datamunge__(1946, obj, v);
     end
     function v = get.wolfe_c2 (obj)
-      v = __datamunge__(1592, obj);
+      v = __datamunge__(1947, obj);
     end
     function set.wolfe_c2 (obj, v)
-      __datamunge__(1593, obj, v);
+      __datamunge__(1948, obj, v);
     end
     function v = get.max_line_search_trials (obj)
-      v = __datamunge__(1594, obj);
+      v = __datamunge__(1949, obj);
     end
     function set.max_line_search_trials (obj, v)
-      __datamunge__(1595, obj, v);
+      __datamunge__(1950, obj, v);
     end
   end
 end

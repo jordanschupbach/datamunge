@@ -32,7 +32,7 @@ public class KernelPCA extends NativeObject {
     @SuppressWarnings("this-escape")
     public KernelPCA(DataFrame data, List<String> featureColumns) {
         super(RAW);
-        Rosetta.construct(this, KernelPCA.class, false, 2586, data, featureColumns);
+        Rosetta.construct(this, KernelPCA.class, false, 3012, data, featureColumns);
     }
 
     /**
@@ -49,7 +49,7 @@ public class KernelPCA extends NativeObject {
     @SuppressWarnings("this-escape")
     public KernelPCA(DataFrame data, List<String> featureColumns, long nComponents) {
         super(RAW);
-        Rosetta.construct(this, KernelPCA.class, false, 2586, data, featureColumns, nComponents);
+        Rosetta.construct(this, KernelPCA.class, false, 3012, data, featureColumns, nComponents);
     }
 
     /**
@@ -67,7 +67,7 @@ public class KernelPCA extends NativeObject {
     @SuppressWarnings("this-escape")
     public KernelPCA(DataFrame data, List<String> featureColumns, long nComponents, String kernel) {
         super(RAW);
-        Rosetta.construct(this, KernelPCA.class, false, 2586, data, featureColumns, nComponents, kernel);
+        Rosetta.construct(this, KernelPCA.class, false, 3012, data, featureColumns, nComponents, kernel);
     }
 
     /**
@@ -86,7 +86,7 @@ public class KernelPCA extends NativeObject {
     @SuppressWarnings("this-escape")
     public KernelPCA(DataFrame data, List<String> featureColumns, long nComponents, String kernel, double gamma) {
         super(RAW);
-        Rosetta.construct(this, KernelPCA.class, false, 2586, data, featureColumns, nComponents, kernel, gamma);
+        Rosetta.construct(this, KernelPCA.class, false, 3012, data, featureColumns, nComponents, kernel, gamma);
     }
 
     /**
@@ -106,7 +106,7 @@ public class KernelPCA extends NativeObject {
     @SuppressWarnings("this-escape")
     public KernelPCA(DataFrame data, List<String> featureColumns, long nComponents, String kernel, double gamma, double degree) {
         super(RAW);
-        Rosetta.construct(this, KernelPCA.class, false, 2586, data, featureColumns, nComponents, kernel, gamma, degree);
+        Rosetta.construct(this, KernelPCA.class, false, 3012, data, featureColumns, nComponents, kernel, gamma, degree);
     }
 
     /**
@@ -125,7 +125,7 @@ public class KernelPCA extends NativeObject {
     @SuppressWarnings("this-escape")
     public KernelPCA(DataFrame data, List<String> featureColumns, long nComponents, String kernel, double gamma, double degree, double coef0) {
         super(RAW);
-        Rosetta.construct(this, KernelPCA.class, false, 2586, data, featureColumns, nComponents, kernel, gamma, degree, coef0);
+        Rosetta.construct(this, KernelPCA.class, false, 3012, data, featureColumns, nComponents, kernel, gamma, degree, coef0);
     }
 
     /**
@@ -142,7 +142,7 @@ public class KernelPCA extends NativeObject {
     @SuppressWarnings("this-escape")
     public KernelPCA(DataFrame data, String encodedFeatureColumns) {
         super(RAW);
-        Rosetta.construct(this, KernelPCA.class, false, 2586, data, encodedFeatureColumns);
+        Rosetta.construct(this, KernelPCA.class, false, 3012, data, encodedFeatureColumns);
     }
 
     /**
@@ -160,7 +160,7 @@ public class KernelPCA extends NativeObject {
     @SuppressWarnings("this-escape")
     public KernelPCA(DataFrame data, String encodedFeatureColumns, long nComponents) {
         super(RAW);
-        Rosetta.construct(this, KernelPCA.class, false, 2586, data, encodedFeatureColumns, nComponents);
+        Rosetta.construct(this, KernelPCA.class, false, 3012, data, encodedFeatureColumns, nComponents);
     }
 
     /**
@@ -179,7 +179,7 @@ public class KernelPCA extends NativeObject {
     @SuppressWarnings("this-escape")
     public KernelPCA(DataFrame data, String encodedFeatureColumns, long nComponents, String kernel) {
         super(RAW);
-        Rosetta.construct(this, KernelPCA.class, false, 2586, data, encodedFeatureColumns, nComponents, kernel);
+        Rosetta.construct(this, KernelPCA.class, false, 3012, data, encodedFeatureColumns, nComponents, kernel);
     }
 
     /**
@@ -199,7 +199,7 @@ public class KernelPCA extends NativeObject {
     @SuppressWarnings("this-escape")
     public KernelPCA(DataFrame data, String encodedFeatureColumns, long nComponents, String kernel, double gamma) {
         super(RAW);
-        Rosetta.construct(this, KernelPCA.class, false, 2586, data, encodedFeatureColumns, nComponents, kernel, gamma);
+        Rosetta.construct(this, KernelPCA.class, false, 3012, data, encodedFeatureColumns, nComponents, kernel, gamma);
     }
 
     /**
@@ -220,7 +220,7 @@ public class KernelPCA extends NativeObject {
     @SuppressWarnings("this-escape")
     public KernelPCA(DataFrame data, String encodedFeatureColumns, long nComponents, String kernel, double gamma, double degree) {
         super(RAW);
-        Rosetta.construct(this, KernelPCA.class, false, 2586, data, encodedFeatureColumns, nComponents, kernel, gamma, degree);
+        Rosetta.construct(this, KernelPCA.class, false, 3012, data, encodedFeatureColumns, nComponents, kernel, gamma, degree);
     }
 
     /**
@@ -240,7 +240,7 @@ public class KernelPCA extends NativeObject {
     @SuppressWarnings("this-escape")
     public KernelPCA(DataFrame data, String encodedFeatureColumns, long nComponents, String kernel, double gamma, double degree, double coef0) {
         super(RAW);
-        Rosetta.construct(this, KernelPCA.class, false, 2586, data, encodedFeatureColumns, nComponents, kernel, gamma, degree, coef0);
+        Rosetta.construct(this, KernelPCA.class, false, 3012, data, encodedFeatureColumns, nComponents, kernel, gamma, degree, coef0);
     }
 
     /**
@@ -251,7 +251,7 @@ public class KernelPCA extends NativeObject {
      * @return the result
      */
     public List<String> featureNames() {
-        return Rosetta.asList(Rosetta.call(2575, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(3001, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -262,7 +262,7 @@ public class KernelPCA extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2576, this));
+        return Rosetta.asLong(Rosetta.call(3002, this));
     }
 
     /**
@@ -273,7 +273,7 @@ public class KernelPCA extends NativeObject {
      * @return the result
      */
     public long nComponents() {
-        return Rosetta.asLong(Rosetta.call(2577, this));
+        return Rosetta.asLong(Rosetta.call(3003, this));
     }
 
     /**
@@ -284,7 +284,7 @@ public class KernelPCA extends NativeObject {
      * @return the result
      */
     public long[] keptRowIndices() {
-        return Rosetta.asLongs(Rosetta.call(2578, this));
+        return Rosetta.asLongs(Rosetta.call(3004, this));
     }
 
     /**
@@ -295,7 +295,7 @@ public class KernelPCA extends NativeObject {
      * @return the result
      */
     public double[] eigenvalues() {
-        return Rosetta.asDoubles(Rosetta.call(2579, this));
+        return Rosetta.asDoubles(Rosetta.call(3005, this));
     }
 
     /**
@@ -307,7 +307,7 @@ public class KernelPCA extends NativeObject {
      * @return the result
      */
     public double[] dimension(long index) {
-        return Rosetta.asDoubles(Rosetta.call(2580, this, index));
+        return Rosetta.asDoubles(Rosetta.call(3006, this, index));
     }
 
     /**
@@ -318,7 +318,7 @@ public class KernelPCA extends NativeObject {
      * @return the result
      */
     public DataFrame embeddingFrame() {
-        return Rosetta.asObject(Rosetta.call(2581, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(3007, this), DataFrame.class);
     }
 
     /**
@@ -329,7 +329,7 @@ public class KernelPCA extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2582, this));
+        return Rosetta.asString(Rosetta.call(3008, this));
     }
 
     /**
@@ -338,7 +338,7 @@ public class KernelPCA extends NativeObject {
      * <p>C++: {@code void datamunge::KernelPCA::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2583, this);
+        Rosetta.call(3009, this);
     }
 
     /**
@@ -351,7 +351,7 @@ public class KernelPCA extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding() {
-        return Rosetta.asObject(Rosetta.call(2584, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3010, this), RPlot.class);
     }
 
     /**
@@ -365,7 +365,7 @@ public class KernelPCA extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding(long dimensionX) {
-        return Rosetta.asObject(Rosetta.call(2584, this, dimensionX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3010, this, dimensionX), RPlot.class);
     }
 
     /**
@@ -378,7 +378,7 @@ public class KernelPCA extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding(long dimensionX, long dimensionY) {
-        return Rosetta.asObject(Rosetta.call(2584, this, dimensionX, dimensionY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3010, this, dimensionX, dimensionY), RPlot.class);
     }
 
     /**
@@ -392,7 +392,7 @@ public class KernelPCA extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels) {
-        return Rosetta.asObject(Rosetta.call(2585, this, groupLabels), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3011, this, groupLabels), RPlot.class);
     }
 
     /**
@@ -407,7 +407,7 @@ public class KernelPCA extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels, long dimensionX) {
-        return Rosetta.asObject(Rosetta.call(2585, this, groupLabels, dimensionX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3011, this, groupLabels, dimensionX), RPlot.class);
     }
 
     /**
@@ -421,6 +421,6 @@ public class KernelPCA extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels, long dimensionX, long dimensionY) {
-        return Rosetta.asObject(Rosetta.call(2585, this, groupLabels, dimensionX, dimensionY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3011, this, groupLabels, dimensionX, dimensionY), RPlot.class);
     }
 }

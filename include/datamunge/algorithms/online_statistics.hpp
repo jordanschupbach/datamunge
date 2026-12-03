@@ -192,6 +192,7 @@ class OnlineVariance {
   OnlineVarianceMerge merge_observed(const OnlineVariance& other);
 
  private:
+  friend class OnlineCovariance; ///< Commits its marginal states from the C accumulator.
   std::size_t count_{0}; ///< Actual committed accepted observation count.
   double      mean_{0};  ///< Actual committed finite mean,0 empty.
   double      m2_{0};    ///< Actual committed finite nonnegative M2.

@@ -1,39 +1,24 @@
 /// @file log_axis.cpp
-/// @brief Decade ticks for log-transformed axes.
+/// @brief Decade ticks for log-transformed axes: wrapper over datamunge_plot_log10_ticks().
 
 #include <datamunge/plot/log_axis.hpp>
 
-#include <cmath>
-#include <format>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/plot/log_axis.h>
 
 namespace datamunge::graphics {
 
-namespace {
-std::string decade_label(double v, int k) {
-  if (k >= -3 && k <= 4) {
-    std::string s = std::format("{:.{}f}", v, k < 0 ? -k : 0);
-    return s;
-  }
-  const double mant = v / std::pow(10.0, k);
-  return std::abs(mant - 1) < 1e-9 ? std::format("1e{}", k) : std::format("{}e{}", static_cast<int>(std::lround(mant)), k);
-}
-} // namespace
-
 AxisTicks log10_ticks(double lo, double hi) {
-  if (!(lo > 0) || !(hi >= lo) || !std::isfinite(hi)) throw std::invalid_argument("log10_ticks: need 0 < min <= max, finite");
-  const double a = std::log10(lo), b = std::log10(hi);
-  const int k0 = static_cast<int>(std::ceil(a - 1e-9)), k1 = static_cast<int>(std::floor(b + 1e-9));
-  const bool fine = k1 - k0 < 2;
+  datamunge_plot_AxisTicks c{};
+  base::check(datamunge_plot_log10_ticks(lo, hi, &c));
+  struct Release {
+    datamunge_plot_AxisTicks* t;
+    ~Release() { datamunge_plot_AxisTicks_free(t); }
+  } release{&c};
   AxisTicks t;
-  for (int k = static_cast<int>(std::floor(a)); k <= k1; ++k)
-    for (double m : fine ? std::vector<double>{1, 2, 5} : std::vector<double>{1}) {
-      const double v = m * std::pow(10.0, k), p = std::log10(v);
-      if (p < a - 1e-9 || p > b + 1e-9) continue;
-      t.positions.push_back(p);
-      // Label multiples with the decade's number of decimals.
-      t.labels.push_back(m == 1 ? decade_label(v, k) : (k >= -3 && k <= 4 ? std::format("{:.{}f}", v, k < 0 ? -k : 0) : std::format("{}e{}", static_cast<int>(m), k)));
-    }
+  t.positions.assign(c.positions, c.positions + c.n);
+  t.labels.reserve(c.n);
+  for (std::size_t i = 0; i < c.n; ++i) t.labels.emplace_back(c.labels[i]);
   return t;
 }
 

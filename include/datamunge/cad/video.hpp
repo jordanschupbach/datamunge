@@ -1,15 +1,23 @@
 #pragma once
 /// @file video.hpp
-/// @brief Bounded raw-RGBA streaming to an independently owned ffmpeg encoder process.
+/// @brief Bounded raw-RGBA video output: H.264 MP4 through ffmpeg, or a built-in animated PNG.
 #include <datamunge/cad/render.hpp>
 #include <memory>
 #include <string>
 namespace datamunge::cad {
-/// @brief Stream rendered frames directly into a silent H.264 MP4 without intermediate PNGs.
-/// Requires ffmpeg with libx264 on PATH. Uses a bounded OS stream with synchronous
-/// backpressure; there is no unbounded queue or shell command interpolation.
-/// Encoding uses baseline/yuv420p, CRF19, fast, no B frames and a two-second GOP.
-/// Input alpha is discarded by the encoder. One writer is single-threaded;
+/// @brief Stream rendered frames into a silent video file without intermediate PNGs.
+///
+/// The destination's extension picks the encoder:
+/// - `.png` or `.apng`: the built-in lossless animated PNG (APNG) encoder. It needs no
+///   external program, so it works on any host. The first frame is a complete image (what
+///   viewers without animation support show); later frames store only the rectangle that
+///   changed. It loops forever and plays in current web browsers.
+/// - anything else (normally `.mp4`): H.264 through ffmpeg with libx264 on PATH, using a
+///   bounded OS stream with synchronous backpressure; there is no unbounded queue or shell
+///   command interpolation. Encoding uses baseline/yuv420p, CRF19, fast, no B frames and a
+///   two-second GOP. If ffmpeg cannot be started the constructor throws and suggests `.png`.
+///
+/// Input alpha is discarded by both encoders. One writer is single-threaded;
 /// independent writers may coexist. Call finish() to publish the completed file;
 /// destruction closes the child and discards unfinalized temporary output.
 /// Existing destinations are retained until successful finalization.
@@ -21,18 +29,21 @@ namespace datamunge::cad {
 /// video.append(frame);video.append(frame);video.finish();
 /// @endcode
 /// @par References
+/// - Animated PNG (APNG) chunks acTL/fcTL/fdAT, PNG Specification (Third Edition),
+///   https://www.w3.org/TR/png-3/
 /// - FFmpeg's rawvideo input options and explicit pixel format/dimensions/frame rate:
 ///   https://github.com/FFmpeg/FFmpeg/blob/master/doc/demuxers.texi
 /// @see RenderResult, render()
 class VideoWriter {
  public:
-  /// @brief Start a raw RGBA encoder, writing a temporary file beside the destination.
-  /// @param path Destination MP4 filename; its parent directory must exist.
+  /// @brief Start an encoder, writing a temporary file beside the destination.
+  /// @param path Destination filename; its parent directory must exist. `.png`/`.apng`
+  ///        selects the built-in animated PNG encoder, any other extension H.264 MP4 via ffmpeg.
   /// @param width Even image width, 2..8192 pixels.
   /// @param height Even image height, 2..8192 pixels.
   /// @param fps Integer frame rate, 1..240; default 15.
   /// @throws std::invalid_argument Empty/NUL-containing filename or invalid dimensions/rate.
-  /// @throws std::runtime_error Temporary-file or child-process startup failure.
+  /// @throws std::runtime_error Temporary-file failure, or (MP4) ffmpeg could not be started.
   /// @par Example
   /// See the class example.
   VideoWriter(const std::string& path,int width,int height,int fps=15);
@@ -54,7 +65,7 @@ class VideoWriter {
   /// @par Example
   /// See the class example.
   void append(const RenderResult& frame);
-  /// @brief Close input, wait for successful encoding, and publish the completed MP4.
+  /// @brief Close input, wait for successful encoding, and publish the completed video.
   /// Repeated successful calls are harmless. Failure preserves an existing target.
   /// @throws std::logic_error No complete frames have been appended.
   /// @throws std::runtime_error Encoder failure or inability to publish the temporary file.

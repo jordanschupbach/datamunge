@@ -36,7 +36,7 @@ public class LBFGSOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public LBFGSOptions() {
         super(RAW);
-        Rosetta.construct(this, LBFGSOptions.class, false, 1596);
+        Rosetta.construct(this, LBFGSOptions.class, false, 1951);
     }
 
     /**
@@ -45,7 +45,7 @@ public class LBFGSOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1584, this));
+        return Rosetta.asLong(Rosetta.call(1939, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class LBFGSOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1585, this, value);
+        Rosetta.call(1940, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class LBFGSOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1586, this));
+        return Rosetta.asDouble(Rosetta.call(1941, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class LBFGSOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1587, this, value);
+        Rosetta.call(1942, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class LBFGSOptions extends NativeObject {
      * @return the value of the C++ field {@code history_size}
      */
     public long getHistorySize() {
-        return Rosetta.asLong(Rosetta.call(1588, this));
+        return Rosetta.asLong(Rosetta.call(1943, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class LBFGSOptions extends NativeObject {
      * @param value the new value
      */
     public void setHistorySize(long value) {
-        Rosetta.call(1589, this, value);
+        Rosetta.call(1944, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class LBFGSOptions extends NativeObject {
      * @return the value of the C++ field {@code armijo_c1}
      */
     public double getArmijoC1() {
-        return Rosetta.asDouble(Rosetta.call(1590, this));
+        return Rosetta.asDouble(Rosetta.call(1945, this));
     }
 
     /**
@@ -108,7 +108,7 @@ public class LBFGSOptions extends NativeObject {
      * @param value the new value
      */
     public void setArmijoC1(double value) {
-        Rosetta.call(1591, this, value);
+        Rosetta.call(1946, this, value);
     }
 
     /**
@@ -117,7 +117,7 @@ public class LBFGSOptions extends NativeObject {
      * @return the value of the C++ field {@code wolfe_c2}
      */
     public double getWolfeC2() {
-        return Rosetta.asDouble(Rosetta.call(1592, this));
+        return Rosetta.asDouble(Rosetta.call(1947, this));
     }
 
     /**
@@ -126,7 +126,7 @@ public class LBFGSOptions extends NativeObject {
      * @param value the new value
      */
     public void setWolfeC2(double value) {
-        Rosetta.call(1593, this, value);
+        Rosetta.call(1948, this, value);
     }
 
     /**
@@ -135,7 +135,7 @@ public class LBFGSOptions extends NativeObject {
      * @return the value of the C++ field {@code max_line_search_trials}
      */
     public long getMaxLineSearchTrials() {
-        return Rosetta.asLong(Rosetta.call(1594, this));
+        return Rosetta.asLong(Rosetta.call(1949, this));
     }
 
     /**
@@ -144,6 +144,6 @@ public class LBFGSOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxLineSearchTrials(long value) {
-        Rosetta.call(1595, this, value);
+        Rosetta.call(1950, this, value);
     }
 }

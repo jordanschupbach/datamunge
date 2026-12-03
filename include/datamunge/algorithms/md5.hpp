@@ -6,6 +6,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <iosfwd>
 #include <datamunge/algorithms/hex_encoding.hpp>
 #include <string>
 #include <utility>
@@ -164,6 +165,25 @@ MD5Digest md5(const std::string& message);
 /// @par Reference
 /// Rivest (1992), RFC1321, The MD5 Message-Digest Algorithm; RFC6151 explains its collision-security limitations.
 std::string md5_hex(const std::string& message);
+
+/// @brief Hash a fixed byte range from a stream with constant working storage.
+///
+/// Reads bytes from the current position, leaving the stream just past the range. Produces
+/// the same digest as md5_hex() on the same bytes without holding them in memory, so it suits
+/// checksumming large downloaded files.
+/// @param stream Open input stream, advanced by the read.
+/// @param bytes Exact number of bytes to hash.
+/// @return Owned 32 lowercase hexadecimal characters.
+/// @throws std::runtime_error If the stream cannot provide the requested bytes.
+/// @par Example
+/// @code
+/// std::istringstream input("abc");
+/// const auto checksum = dm::algorithms::md5_stream_hex(input, 3); // 900150983cd24fb0d6963f7d28e17f72
+/// @endcode
+/// @see md5_hex()
+/// @par Reference
+/// Rivest (1992), RFC1321, The MD5 Message-Digest Algorithm; RFC6151 explains its collision-security limitations.
+std::string md5_stream_hex(std::istream& stream, std::size_t bytes);
 
 /// @brief Return the actual digest and same-run padding/block/step accounting.
 /// @details Counts come from canonical compression, without rerunning a reference hash.

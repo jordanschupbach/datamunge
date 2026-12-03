@@ -39,7 +39,7 @@ classdef NelderMead < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1627, false, varargin{:});
+      __datamunge__(-2, obj, 1982, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run NelderMead from the supplied point using the configured finite budget. Local simplex reflection, expansion, contraction and shrink search. Starts with per-coordinate displacements initial_simplex_scale and stops when simplex diameter and value spread are small. Those conditions do not prove stationarity or a global minimum. O(p^2) simplex storage.
@@ -67,7 +67,7 @@ classdef NelderMead < datamunge.NativeObject
       %   C++: double datamunge::optim::NelderMead::optimize(ArbitraryFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.NelderMeadOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1625, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(1980, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -78,7 +78,7 @@ classdef NelderMead < datamunge.NativeObject
       %     r  datamunge.NelderMeadOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const NelderMeadOptions & datamunge::optim::NelderMead::options() const
-      r = __datamunge__(1626, obj);
+      r = __datamunge__(1981, obj);
     end
   end
 end

@@ -25,25 +25,25 @@ classdef PolyExtendedGcdResult < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 288, false, varargin{:});
+      __datamunge__(-2, obj, 309, false, varargin{:});
     end
     function v = get.gcd (obj)
-      v = __datamunge__(282, obj);
+      v = __datamunge__(303, obj);
     end
     function set.gcd (obj, v)
-      __datamunge__(283, obj, v);
+      __datamunge__(304, obj, v);
     end
     function v = get.s (obj)
-      v = __datamunge__(284, obj);
+      v = __datamunge__(305, obj);
     end
     function set.s (obj, v)
-      __datamunge__(285, obj, v);
+      __datamunge__(306, obj, v);
     end
     function v = get.t (obj)
-      v = __datamunge__(286, obj);
+      v = __datamunge__(307, obj);
     end
     function set.t (obj, v)
-      __datamunge__(287, obj, v);
+      __datamunge__(308, obj, v);
     end
   end
 end

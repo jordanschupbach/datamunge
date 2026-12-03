@@ -1,103 +1,86 @@
 /// @file conformal.cpp
-/// @brief Split conformal quantile and coverage law, LAC/APS classification sets (marginal or
-///        class-conditional) with p-values, and band-and-scale regression intervals.
+/// @brief Split conformal wrappers over the C implementation (conformal.h).
 
+#include <datamunge/stats/conformal.h>
+
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/stats/conformal.hpp>
 
 #include <algorithm>
-#include <cmath>
-#include <limits>
 #include <stdexcept>
 
 namespace datamunge::stats {
 
-/// @brief Input checks shared by the conformal classes.
+/// @brief Conversions shared by the conformal classes.
 namespace {
-
-/// @brief Throws unless @p alpha is in (0, 1).
-/// @param alpha  Level.
-/// @param who    Caller name for the message.
-void require_level(double alpha, const char* who) {
-    if (!(alpha > 0.0 && alpha < 1.0)) throw std::invalid_argument(std::string(who) + ": alpha must be in (0, 1)");
+/// @brief Converts a C coverage law.
+/// @param c C value.
+/// @return C++ value.
+ConformalCoverage convert(const datamunge_stats_ConformalCoverage& c) {
+    return {c.rank, c.mean, c.beta_a, c.beta_b, c.sd};
 }
-
-/// @brief The conformal rank \f$\lceil(n+1)(1-\alpha)\rceil\f$, guarded against rounding just above an integer.
-/// @param n      Calibration size.
-/// @param alpha  Level.
-/// @return The rank.
-std::size_t conformal_rank(std::size_t n, double alpha) {
-    const double r = (static_cast<double>(n) + 1.0) * (1.0 - alpha);
-    return static_cast<std::size_t>(std::max(1.0, std::ceil(r - 1e-9)));
+/// @brief Score kind of a validated score name.
+/// @param score "lac" or "aps".
+/// @return The C score.
+datamunge_stats_ConformalScore score_kind(const std::string& score) {
+    return score == "aps" ? DATAMUNGE_STATS_CONFORMAL_APS : DATAMUNGE_STATS_CONFORMAL_LAC;
 }
-
 } // namespace
 
 double conformal_quantile(std::vector<double> scores, double alpha) {
-    require_level(alpha, "conformal_quantile");
-    const std::size_t n = scores.size();
-    if (n == 0) throw std::invalid_argument("conformal: empty calibration set");
-    const std::size_t k = conformal_rank(n, alpha);
-    if (k > n) return std::numeric_limits<double>::infinity();
-    std::nth_element(scores.begin(), scores.begin() + static_cast<std::ptrdiff_t>(k - 1), scores.end());
-    return scores[k - 1];
+    double out = 0;
+    base::check(datamunge_stats_conformal_quantile(scores.data(), scores.size(), alpha, &out));
+    return out;
 }
 
 ConformalCoverage conformal_coverage(std::size_t n, double alpha) {
-    require_level(alpha, "conformal_coverage");
-    if (n == 0) throw std::invalid_argument("conformal_coverage: n must be at least 1");
-    ConformalCoverage c;
-    c.rank = conformal_rank(n, alpha);
-    if (c.rank > n) return c;
-    const double a = static_cast<double>(c.rank), b = static_cast<double>(n + 1 - c.rank);
-    c.mean = a / (a + b), c.beta_a = a, c.beta_b = b;
-    c.sd   = std::sqrt(a * b / ((a + b) * (a + b) * (a + b + 1.0)));
-    return c;
+    datamunge_stats_ConformalCoverage c{};
+    base::check(datamunge_stats_conformal_coverage(n, alpha, &c));
+    return convert(c);
 }
 
 // --- classification -------------------------------------------------------------------------
 
+/// @brief The C description of a calibrated classifier.
+/// @param o Options.
+/// @param K Class count.
+/// @param n Calibration size.
+/// @param class_quantiles Per-class thresholds.
+/// @param scores Calibration scores.
+/// @param labels Calibration labels.
+/// @return Borrowing view.
+static datamunge_stats_ConformalClassifier classifier_view(const ConformalClassifierOptions& o, std::size_t K,
+                                                           std::size_t n, const std::vector<double>& class_quantiles,
+                                                           const std::vector<double>& scores,
+                                                           const std::vector<std::size_t>& labels) {
+    return {o.alpha, score_kind(o.score), o.class_conditional ? 1 : 0, o.nonempty ? 1 : 0, K, n,
+            class_quantiles.data(), scores.data(), labels.data()};
+}
+
 double SplitConformalClassifier::nonconformity(const std::vector<double>& probabilities, std::size_t k) const {
-    if (k >= probabilities.size()) throw std::invalid_argument("SplitConformalClassifier: class index out of range");
-    if (options_.score == "aps") {
-        // Total probability of every class at least as likely as class k (ties included).
-        double       sum = 0.0;
-        const double pk  = probabilities[k];
-        for (const double p : probabilities)
-            if (p >= pk) sum += p;
-        return sum;
-    }
-    return 1.0 - probabilities[k];
+    double out = 0;
+    base::check(datamunge_stats_conformal_nonconformity(score_kind(options_.score), probabilities.data(),
+                                                        probabilities.size(), k, &out));
+    return out;
 }
 
 void SplitConformalClassifier::calibrate(const std::vector<std::vector<double>>& rows, const std::vector<std::size_t>& labels) {
-    require_level(options_.alpha, "SplitConformalClassifier");
-    if (options_.score != "lac" && options_.score != "aps")
-        throw std::invalid_argument("SplitConformalClassifier: score must be 'lac' or 'aps'");
-    const std::size_t K = classes_.size();
-    if (K < 2) throw std::invalid_argument("SplitConformalClassifier: need at least 2 classes");
-    if (labels.size() != rows.size())
-        throw std::invalid_argument("SplitConformalClassifier: labels must match the number of calibration rows");
-    n_cal_ = rows.size();
-    scores_.assign(n_cal_, 0.0);
-    labels_ = labels;
-    for (std::size_t i = 0; i < n_cal_; ++i) {
-        if (rows[i].size() != K)
-            throw std::invalid_argument("SplitConformalClassifier: probability columns must match the number of classes");
-        if (labels[i] >= K) throw std::invalid_argument("SplitConformalClassifier: label out of range");
-        scores_[i] = nonconformity(rows[i], labels[i]);
-    }
-    quantile_ = conformal_quantile(scores_, options_.alpha);
-    class_quantiles_.assign(K, quantile_);
-    if (options_.class_conditional) {
-        for (std::size_t k = 0; k < K; ++k) {
-            std::vector<double> sk;
-            for (std::size_t i = 0; i < n_cal_; ++i)
-                if (labels_[i] == k) sk.push_back(scores_[i]);
-            if (sk.empty())
-                throw std::invalid_argument("SplitConformalClassifier: class '" + classes_[k] + "' has no calibration rows");
-            class_quantiles_[k] = conformal_quantile(std::move(sk), options_.alpha);
-        }
-    }
+    std::vector<datamunge_text> names(classes_.size());
+    for (std::size_t k = 0; k < names.size(); ++k) names[k] = base::text(classes_[k]);
+    std::vector<const double*> data(rows.size());
+    std::vector<std::size_t>   sizes(rows.size());
+    for (std::size_t i = 0; i < rows.size(); ++i) data[i] = rows[i].data(), sizes[i] = rows[i].size();
+    std::vector<double> scores(rows.size()), class_quantiles(classes_.size());
+    double              quantile = 0;
+    base::check(datamunge_stats_conformal_classifier_calibrate(
+        options_.alpha, base::text(options_.score), options_.class_conditional ? 1 : 0, names.data(), names.size(),
+        data.data(), sizes.data(), rows.size(), labels.data(), labels.size(), scores.data(), class_quantiles.data(),
+        &quantile));
+    n_cal_           = rows.size();
+    scores_          = std::move(scores);
+    labels_          = labels;
+    quantile_        = quantile;
+    class_quantiles_ = std::move(class_quantiles);
 }
 
 SplitConformalClassifier::SplitConformalClassifier(const linalg::DenseMatrix<double>& calibration_probabilities,
@@ -129,16 +112,9 @@ std::size_t SplitConformalClassifier::class_index(const std::string& label) cons
 ConformalCoverage SplitConformalClassifier::coverage() const { return conformal_coverage(n_cal_, options_.alpha); }
 
 std::vector<char> SplitConformalClassifier::membership(const std::vector<double>& probabilities) const {
-    const std::size_t K = classes_.size();
-    if (probabilities.size() != K) throw std::invalid_argument("SplitConformalClassifier: wrong number of probabilities");
-    std::vector<char> in(K, 0);
-    bool any = false;
-    for (std::size_t k = 0; k < K; ++k) {
-        in[k] = nonconformity(probabilities, k) <= class_quantiles_[k] ? 1 : 0;
-        any   = any || in[k];
-    }
-    if (!any && options_.nonempty)
-        in[static_cast<std::size_t>(std::max_element(probabilities.begin(), probabilities.end()) - probabilities.begin())] = 1;
+    const auto c = classifier_view(options_, classes_.size(), n_cal_, class_quantiles_, scores_, labels_);
+    std::vector<char> in(classes_.size(), 0);
+    base::check(datamunge_stats_ConformalClassifier_membership(&c, probabilities.data(), probabilities.size(), in.data()));
     return in;
 }
 
@@ -158,53 +134,29 @@ std::vector<std::vector<std::string>> SplitConformalClassifier::predict_sets(con
 }
 
 std::vector<double> SplitConformalClassifier::p_values(const std::vector<double>& probabilities) const {
-    const std::size_t K = classes_.size();
-    if (probabilities.size() != K) throw std::invalid_argument("SplitConformalClassifier: wrong number of probabilities");
-    std::vector<double> p(K);
-    for (std::size_t k = 0; k < K; ++k) {
-        const double s   = nonconformity(probabilities, k);
-        double       ge  = 0.0, n = 0.0;
-        for (std::size_t i = 0; i < n_cal_; ++i) {
-            if (options_.class_conditional && labels_[i] != k) continue;
-            n += 1.0;
-            ge += scores_[i] >= s ? 1.0 : 0.0;
-        }
-        p[k] = (1.0 + ge) / (n + 1.0);
-    }
+    const auto c = classifier_view(options_, classes_.size(), n_cal_, class_quantiles_, scores_, labels_);
+    std::vector<double> p(classes_.size());
+    base::check(datamunge_stats_ConformalClassifier_p_values(&c, probabilities.data(), probabilities.size(), p.data()));
     return p;
 }
 
 SplitConformalClassifier::Evaluation SplitConformalClassifier::evaluate(const linalg::DenseMatrix<double>& test_probabilities,
                                                                         const std::vector<std::size_t>& test_labels) const {
-    const std::size_t m = test_probabilities.rows(), K = classes_.size();
-    if (test_labels.size() != m) throw std::invalid_argument("SplitConformalClassifier::evaluate: labels must match test rows");
+    const std::size_t K = classes_.size();
+    const auto c = classifier_view(options_, K, n_cal_, class_quantiles_, scores_, labels_);
     Evaluation ev;
-    ev.set_sizes.resize(m, 0);
+    ev.set_sizes.resize(test_probabilities.rows(), 0);
     ev.size_counts.assign(K + 1, 0);
-    std::vector<double> class_n(K, 0.0), class_hit(K, 0.0);
-    std::size_t         covered = 0, total = 0, empty = 0;
-    for (std::size_t i = 0; i < m; ++i) {
-        std::vector<double> row(K);
-        for (std::size_t k = 0; k < K; ++k) row[k] = test_probabilities(i, k);
-        const auto  in = membership(row);
-        std::size_t sz = 0;
-        for (std::size_t k = 0; k < K; ++k) sz += static_cast<std::size_t>(in[k]);
-        ev.set_sizes[i] = sz;
-        ++ev.size_counts[sz];
-        total += sz;
-        if (sz == 0) ++empty;
-        if (test_labels[i] < K) {
-            class_n[test_labels[i]] += 1.0;
-            if (in[test_labels[i]]) ++covered, class_hit[test_labels[i]] += 1.0;
-        }
-    }
-    const double md     = static_cast<double>(m);
-    ev.coverage         = m ? static_cast<double>(covered) / md : 0.0;
-    ev.average_set_size = m ? static_cast<double>(total) / md : 0.0;
-    ev.empty_rate       = m ? static_cast<double>(empty) / md : 0.0;
     ev.class_coverage.resize(K);
-    for (std::size_t k = 0; k < K; ++k)
-        ev.class_coverage[k] = class_n[k] > 0.0 ? class_hit[k] / class_n[k] : std::numeric_limits<double>::quiet_NaN();
+    datamunge_stats_ConformalClassifierEvaluation e{};
+    base::check(datamunge_stats_ConformalClassifier_evaluate(
+        &c,
+        datamunge_cmat_f64_of(test_probabilities.data().data(), test_probabilities.rows(), test_probabilities.cols()),
+        test_labels.data(), test_labels.size(), &e, ev.set_sizes.data(), ev.class_coverage.data(),
+        ev.size_counts.data()));
+    ev.coverage         = e.coverage;
+    ev.average_set_size = e.average_set_size;
+    ev.empty_rate       = e.empty_rate;
     return ev;
 }
 
@@ -234,16 +186,12 @@ SplitConformalRegressor::SplitConformalRegressor(const std::vector<double>& lowe
                                                  const std::vector<double>& scale, const std::vector<double>& truth,
                                                  ConformalRegressorOptions options)
     : options_(options) {
-    require_level(options_.alpha, "SplitConformalRegressor");
-    n_cal_ = truth.size();
-    if (lower.size() != n_cal_ || upper.size() != n_cal_ || scale.size() != n_cal_)
-        throw std::invalid_argument("SplitConformalRegressor: predictions and truth must have equal length");
-    scores_.resize(n_cal_);
-    for (std::size_t i = 0; i < n_cal_; ++i) {
-        if (!(scale[i] > 0.0)) throw std::invalid_argument("SplitConformalRegressor: scales must be positive");
-        scores_[i] = std::max(lower[i] - truth[i], truth[i] - upper[i]) / scale[i];
-    }
-    quantile_ = conformal_quantile(scores_, options_.alpha);
+    std::vector<double> scores(truth.size());
+    base::check(datamunge_stats_conformal_regressor_calibrate(options_.alpha, lower.data(), lower.size(), upper.data(),
+                                                              upper.size(), scale.data(), scale.size(), truth.data(),
+                                                              truth.size(), scores.data(), &quantile_));
+    n_cal_  = truth.size();
+    scores_ = std::move(scores);
 }
 
 SplitConformalRegressor SplitConformalRegressor::normalized(const std::vector<double>& predictions, const std::vector<double>& scale,
@@ -263,9 +211,9 @@ std::pair<double, double> SplitConformalRegressor::predict_interval(double predi
 }
 
 std::pair<double, double> SplitConformalRegressor::predict_interval(double lower, double upper, double scale) const {
-    if (std::isinf(quantile_))
-        return {-std::numeric_limits<double>::infinity(), std::numeric_limits<double>::infinity()};
-    return {lower - quantile_ * scale, upper + quantile_ * scale};
+    double out[2];
+    datamunge_stats_conformal_interval(quantile_, lower, upper, scale, out);
+    return {out[0], out[1]};
 }
 
 SplitConformalRegressor::Evaluation SplitConformalRegressor::evaluate(const std::vector<double>& test_predictions,
@@ -276,20 +224,14 @@ SplitConformalRegressor::Evaluation SplitConformalRegressor::evaluate(const std:
 SplitConformalRegressor::Evaluation SplitConformalRegressor::evaluate(const std::vector<double>& lower, const std::vector<double>& upper,
                                                                       const std::vector<double>& scale,
                                                                       const std::vector<double>& truth) const {
-    const std::size_t m = truth.size();
-    if (lower.size() != m || upper.size() != m || scale.size() != m)
-        throw std::invalid_argument("SplitConformalRegressor::evaluate: predictions and truth must have equal length");
     Evaluation ev;
-    ev.covered.resize(m), ev.widths.resize(m);
-    double hits = 0.0, width = 0.0;
-    for (std::size_t i = 0; i < m; ++i) {
-        const auto [lo, hi] = predict_interval(lower[i], upper[i], scale[i]);
-        ev.covered[i]       = truth[i] >= lo && truth[i] <= hi ? 1 : 0;
-        ev.widths[i]        = hi - lo;
-        hits += ev.covered[i], width += hi - lo;
-    }
-    ev.coverage      = m ? hits / static_cast<double>(m) : 0.0;
-    ev.average_width = m ? width / static_cast<double>(m) : 0.0;
+    ev.covered.resize(truth.size()), ev.widths.resize(truth.size());
+    datamunge_stats_ConformalRegressorEvaluation e{};
+    base::check(datamunge_stats_conformal_regressor_evaluate(quantile_, lower.data(), lower.size(), upper.data(),
+                                                             upper.size(), scale.data(), scale.size(), truth.data(),
+                                                             truth.size(), &e, ev.covered.data(), ev.widths.data()));
+    ev.coverage      = e.coverage;
+    ev.average_width = e.average_width;
     return ev;
 }
 

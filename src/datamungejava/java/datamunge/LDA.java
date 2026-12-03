@@ -30,7 +30,7 @@ public class LDA extends NativeObject {
     @SuppressWarnings("this-escape")
     public LDA(DataFrame data, String formula) {
         super(RAW);
-        Rosetta.construct(this, LDA.class, false, 2304, data, formula);
+        Rosetta.construct(this, LDA.class, false, 2711, data, formula);
     }
 
     /**
@@ -45,7 +45,7 @@ public class LDA extends NativeObject {
     @SuppressWarnings("this-escape")
     public LDA(DataFrame data, String formula, double[] priors) {
         super(RAW);
-        Rosetta.construct(this, LDA.class, false, 2304, data, formula, priors);
+        Rosetta.construct(this, LDA.class, false, 2711, data, formula, priors);
     }
 
     /**
@@ -56,7 +56,7 @@ public class LDA extends NativeObject {
      * @return the result
      */
     public List<String> classes() {
-        return Rosetta.asList(Rosetta.call(2286, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2693, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -67,7 +67,7 @@ public class LDA extends NativeObject {
      * @return the result
      */
     public List<String> predictorNames() {
-        return Rosetta.asList(Rosetta.call(2287, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2694, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -78,7 +78,7 @@ public class LDA extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2288, this));
+        return Rosetta.asLong(Rosetta.call(2695, this));
     }
 
     /**
@@ -89,7 +89,7 @@ public class LDA extends NativeObject {
      * @return the result
      */
     public long numDiscriminants() {
-        return Rosetta.asLong(Rosetta.call(2289, this));
+        return Rosetta.asLong(Rosetta.call(2696, this));
     }
 
     /**
@@ -100,7 +100,7 @@ public class LDA extends NativeObject {
      * @return the result
      */
     public double[] priors() {
-        return Rosetta.asDoubles(Rosetta.call(2290, this));
+        return Rosetta.asDoubles(Rosetta.call(2697, this));
     }
 
     /**
@@ -111,7 +111,7 @@ public class LDA extends NativeObject {
      * @return the result
      */
     public DataFrame groupMeans() {
-        return Rosetta.asObject(Rosetta.call(2291, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2698, this), DataFrame.class);
     }
 
     /**
@@ -122,7 +122,7 @@ public class LDA extends NativeObject {
      * @return the result
      */
     public DataFrame scaling() {
-        return Rosetta.asObject(Rosetta.call(2292, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2699, this), DataFrame.class);
     }
 
     /**
@@ -133,7 +133,7 @@ public class LDA extends NativeObject {
      * @return the result
      */
     public double[] proportionOfTrace() {
-        return Rosetta.asDoubles(Rosetta.call(2293, this));
+        return Rosetta.asDoubles(Rosetta.call(2700, this));
     }
 
     /**
@@ -144,7 +144,7 @@ public class LDA extends NativeObject {
      * @return the result
      */
     public double trainingAccuracy() {
-        return Rosetta.asDouble(Rosetta.call(2294, this));
+        return Rosetta.asDouble(Rosetta.call(2701, this));
     }
 
     /**
@@ -155,7 +155,7 @@ public class LDA extends NativeObject {
      * @return the result
      */
     public DataFrame confusionMatrix() {
-        return Rosetta.asObject(Rosetta.call(2295, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2702, this), DataFrame.class);
     }
 
     /**
@@ -166,7 +166,7 @@ public class LDA extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2296, this));
+        return Rosetta.asString(Rosetta.call(2703, this));
     }
 
     /**
@@ -175,7 +175,7 @@ public class LDA extends NativeObject {
      * <p>C++: {@code void datamunge::LDA::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2297, this);
+        Rosetta.call(2704, this);
     }
 
     /**
@@ -188,7 +188,7 @@ public class LDA extends NativeObject {
      * @return the result
      */
     public String toMd() {
-        return Rosetta.asString(Rosetta.call(2298, this));
+        return Rosetta.asString(Rosetta.call(2705, this));
     }
 
     /**
@@ -200,7 +200,7 @@ public class LDA extends NativeObject {
      * @return the result
      */
     public String toMd(int digits) {
-        return Rosetta.asString(Rosetta.call(2298, this, digits));
+        return Rosetta.asString(Rosetta.call(2705, this, digits));
     }
 
     /**
@@ -212,7 +212,7 @@ public class LDA extends NativeObject {
      * @return the result
      */
     public List<String> predict(DataFrame newdata) {
-        return Rosetta.asList(Rosetta.call(2299, this, newdata), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2706, this, newdata), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -224,7 +224,7 @@ public class LDA extends NativeObject {
      * @return the result
      */
     public DataFrame predictFrame(DataFrame newdata) {
-        return Rosetta.asObject(Rosetta.call(2300, this, newdata), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2707, this, newdata), DataFrame.class);
     }
 
     /**
@@ -237,7 +237,7 @@ public class LDA extends NativeObject {
      * @return the result
      */
     public RPlot plotDiscriminants() {
-        return Rosetta.asObject(Rosetta.call(2301, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2708, this), RPlot.class);
     }
 
     /**
@@ -249,7 +249,7 @@ public class LDA extends NativeObject {
      * @return the result
      */
     public RPlot plotDiscriminants(boolean decisionRegions) {
-        return Rosetta.asObject(Rosetta.call(2301, this, decisionRegions), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2708, this, decisionRegions), RPlot.class);
     }
 
     /**
@@ -260,7 +260,7 @@ public class LDA extends NativeObject {
      * @param path the C++ argument {@code path}
      */
     public void saveDiscriminantPlot(String path) {
-        Rosetta.call(2302, this, path);
+        Rosetta.call(2709, this, path);
     }
 
     /**
@@ -271,6 +271,6 @@ public class LDA extends NativeObject {
      * @return the result
      */
     public RPlot plotDecisionRegions() {
-        return Rosetta.asObject(Rosetta.call(2303, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2710, this), RPlot.class);
     }
 }

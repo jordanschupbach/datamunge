@@ -5,7 +5,14 @@ import java.util.*;
 import java.util.function.*;
 
 /**
- * C++ class {@code datamunge::geometry::DiameterResult}.
+ * Owned actual farthest endpoints and finite Euclidean separation.
+ *
+ * <p><b>Example</b>
+ *
+ * <pre>{@code
+ * const dm::geometry::DiameterResult value{};
+ * std::print("{}\n",value.distance); // 0
+ * }</pre>
  *
  * <p>C++: {@code datamunge::geometry::DiameterResult}
  */
@@ -25,60 +32,60 @@ public class DiameterResult extends NativeObject {
     @SuppressWarnings("this-escape")
     public DiameterResult() {
         super(RAW);
-        Rosetta.construct(this, DiameterResult.class, false, 1146);
+        Rosetta.construct(this, DiameterResult.class, false, 1366);
     }
 
     /**
-     * C++ field {@code datamunge::geometry::DiameterResult::a}.
+     * First actual canonical hull endpoint.
      *
      * @return the value of the C++ field {@code a}
      */
     public Point2D getA() {
-        return Rosetta.asObject(Rosetta.call(1140, this), Point2D.class);
+        return Rosetta.asObject(Rosetta.call(1360, this), Point2D.class);
     }
 
     /**
-     * Sets: C++ field {@code datamunge::geometry::DiameterResult::a}.
+     * Sets: First actual canonical hull endpoint.
      *
      * @param value the new value
      */
     public void setA(Point2D value) {
-        Rosetta.call(1141, this, value);
+        Rosetta.call(1361, this, value);
     }
 
     /**
-     * C++ field {@code datamunge::geometry::DiameterResult::b}.
+     * Second actual canonical hull endpoint.
      *
      * @return the value of the C++ field {@code b}
      */
     public Point2D getB() {
-        return Rosetta.asObject(Rosetta.call(1142, this), Point2D.class);
+        return Rosetta.asObject(Rosetta.call(1362, this), Point2D.class);
     }
 
     /**
-     * Sets: C++ field {@code datamunge::geometry::DiameterResult::b}.
+     * Sets: Second actual canonical hull endpoint.
      *
      * @param value the new value
      */
     public void setB(Point2D value) {
-        Rosetta.call(1143, this, value);
+        Rosetta.call(1363, this, value);
     }
 
     /**
-     * C++ field {@code datamunge::geometry::DiameterResult::distance}.
+     * Finite Euclidean separation in coordinate units.
      *
      * @return the value of the C++ field {@code distance}
      */
     public double getDistance() {
-        return Rosetta.asDouble(Rosetta.call(1144, this));
+        return Rosetta.asDouble(Rosetta.call(1364, this));
     }
 
     /**
-     * Sets: C++ field {@code datamunge::geometry::DiameterResult::distance}.
+     * Sets: Finite Euclidean separation in coordinate units.
      *
      * @param value the new value
      */
     public void setDistance(double value) {
-        Rosetta.call(1145, this, value);
+        Rosetta.call(1365, this, value);
     }
 }

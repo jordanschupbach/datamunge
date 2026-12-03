@@ -39,7 +39,7 @@ classdef SQP < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1862, false, varargin{:});
+      __datamunge__(-2, obj, 2209, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run SQP from the supplied point using the configured finite budget. Restricted projection-like implementation, not a general SQP QP solver: takes an objective-gradient step, then sequential linearised row corrections using squared Jacobian-row norms plus regularization. Its stopping condition compares constraint norm and the constant absolute step_size to tolerance, not the actual displacement or Lagrangian gradient.
@@ -66,7 +66,7 @@ classdef SQP < datamunge.NativeObject
       %   C++: double datamunge::optim::SQP::optimize(EqualityConstrainedFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.SQPOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1860, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(2207, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -77,7 +77,7 @@ classdef SQP < datamunge.NativeObject
       %     r  datamunge.SQPOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const SQPOptions & datamunge::optim::SQP::options() const
-      r = __datamunge__(1861, obj);
+      r = __datamunge__(2208, obj);
     end
   end
 end

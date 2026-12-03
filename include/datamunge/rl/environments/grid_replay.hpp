@@ -20,7 +20,8 @@ namespace datamunge::rl::environments {
 /// cliff cells. An orange token represents each visited state in sequence.
 /// A jump back to the start is visible on the very next frame. The environment
 /// is read without mutation. The first and last frames receive a one-second
-/// hold. This CPU renderer needs ffmpeg with libx264 on PATH.
+/// hold. MP4 output needs ffmpeg with libx264 on PATH; a .png/.apng destination uses the
+/// built-in animated PNG encoder instead (see cad::VideoWriter).
 /// @param env Board geometry. The environment need not be reset.
 /// @param states Nonempty episode states in chronological order, including the reset state.
 /// @param destination MP4 path with an existing parent directory.

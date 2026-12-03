@@ -25,7 +25,7 @@ public class ACOROptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public ACOROptions() {
         super(RAW);
-        Rosetta.construct(this, ACOROptions.class, false, 1213);
+        Rosetta.construct(this, ACOROptions.class, false, 1521);
     }
 
     /**
@@ -34,7 +34,7 @@ public class ACOROptions extends NativeObject {
      * @return the value of the C++ field {@code archive_size}
      */
     public long getArchiveSize() {
-        return Rosetta.asLong(Rosetta.call(1199, this));
+        return Rosetta.asLong(Rosetta.call(1507, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class ACOROptions extends NativeObject {
      * @param value the new value
      */
     public void setArchiveSize(long value) {
-        Rosetta.call(1200, this, value);
+        Rosetta.call(1508, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class ACOROptions extends NativeObject {
      * @return the value of the C++ field {@code samples_per_iteration}
      */
     public long getSamplesPerIteration() {
-        return Rosetta.asLong(Rosetta.call(1201, this));
+        return Rosetta.asLong(Rosetta.call(1509, this));
     }
 
     /**
@@ -61,7 +61,7 @@ public class ACOROptions extends NativeObject {
      * @param value the new value
      */
     public void setSamplesPerIteration(long value) {
-        Rosetta.call(1202, this, value);
+        Rosetta.call(1510, this, value);
     }
 
     /**
@@ -71,7 +71,7 @@ public class ACOROptions extends NativeObject {
      * @return the value of the C++ field {@code locality}
      */
     public double getLocality() {
-        return Rosetta.asDouble(Rosetta.call(1203, this));
+        return Rosetta.asDouble(Rosetta.call(1511, this));
     }
 
     /**
@@ -81,7 +81,7 @@ public class ACOROptions extends NativeObject {
      * @param value the new value
      */
     public void setLocality(double value) {
-        Rosetta.call(1204, this, value);
+        Rosetta.call(1512, this, value);
     }
 
     /**
@@ -91,7 +91,7 @@ public class ACOROptions extends NativeObject {
      * @return the value of the C++ field {@code convergence_speed}
      */
     public double getConvergenceSpeed() {
-        return Rosetta.asDouble(Rosetta.call(1205, this));
+        return Rosetta.asDouble(Rosetta.call(1513, this));
     }
 
     /**
@@ -101,7 +101,7 @@ public class ACOROptions extends NativeObject {
      * @param value the new value
      */
     public void setConvergenceSpeed(double value) {
-        Rosetta.call(1206, this, value);
+        Rosetta.call(1514, this, value);
     }
 
     /**
@@ -110,7 +110,7 @@ public class ACOROptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1207, this));
+        return Rosetta.asLong(Rosetta.call(1515, this));
     }
 
     /**
@@ -119,7 +119,7 @@ public class ACOROptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1208, this, value);
+        Rosetta.call(1516, this, value);
     }
 
     /**
@@ -129,7 +129,7 @@ public class ACOROptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1209, this));
+        return Rosetta.asDouble(Rosetta.call(1517, this));
     }
 
     /**
@@ -139,7 +139,7 @@ public class ACOROptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1210, this, value);
+        Rosetta.call(1518, this, value);
     }
 
     /**
@@ -148,7 +148,7 @@ public class ACOROptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1211, this));
+        return Rosetta.asLong(Rosetta.call(1519, this));
     }
 
     /**
@@ -157,6 +157,6 @@ public class ACOROptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1212, this, value);
+        Rosetta.call(1520, this, value);
     }
 }

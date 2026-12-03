@@ -33,7 +33,7 @@ public class MDS extends NativeObject {
     @SuppressWarnings("this-escape")
     public MDS(DataFrame data, List<String> featureColumns) {
         super(RAW);
-        Rosetta.construct(this, MDS.class, false, 2513, data, featureColumns);
+        Rosetta.construct(this, MDS.class, false, 2939, data, featureColumns);
     }
 
     /**
@@ -50,7 +50,7 @@ public class MDS extends NativeObject {
     @SuppressWarnings("this-escape")
     public MDS(DataFrame data, List<String> featureColumns, long nComponents) {
         super(RAW);
-        Rosetta.construct(this, MDS.class, false, 2513, data, featureColumns, nComponents);
+        Rosetta.construct(this, MDS.class, false, 2939, data, featureColumns, nComponents);
     }
 
     /**
@@ -66,7 +66,7 @@ public class MDS extends NativeObject {
     @SuppressWarnings("this-escape")
     public MDS(DataFrame data, List<String> featureColumns, long nComponents, String metric) {
         super(RAW);
-        Rosetta.construct(this, MDS.class, false, 2513, data, featureColumns, nComponents, metric);
+        Rosetta.construct(this, MDS.class, false, 2939, data, featureColumns, nComponents, metric);
     }
 
     /**
@@ -83,7 +83,7 @@ public class MDS extends NativeObject {
     @SuppressWarnings("this-escape")
     public MDS(DataFrame data, String encodedFeatureColumns) {
         super(RAW);
-        Rosetta.construct(this, MDS.class, false, 2513, data, encodedFeatureColumns);
+        Rosetta.construct(this, MDS.class, false, 2939, data, encodedFeatureColumns);
     }
 
     /**
@@ -101,7 +101,7 @@ public class MDS extends NativeObject {
     @SuppressWarnings("this-escape")
     public MDS(DataFrame data, String encodedFeatureColumns, long nComponents) {
         super(RAW);
-        Rosetta.construct(this, MDS.class, false, 2513, data, encodedFeatureColumns, nComponents);
+        Rosetta.construct(this, MDS.class, false, 2939, data, encodedFeatureColumns, nComponents);
     }
 
     /**
@@ -118,7 +118,7 @@ public class MDS extends NativeObject {
     @SuppressWarnings("this-escape")
     public MDS(DataFrame data, String encodedFeatureColumns, long nComponents, String metric) {
         super(RAW);
-        Rosetta.construct(this, MDS.class, false, 2513, data, encodedFeatureColumns, nComponents, metric);
+        Rosetta.construct(this, MDS.class, false, 2939, data, encodedFeatureColumns, nComponents, metric);
     }
 
     /**
@@ -129,7 +129,7 @@ public class MDS extends NativeObject {
      * @return the result
      */
     public List<String> featureNames() {
-        return Rosetta.asList(Rosetta.call(2501, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2927, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -140,7 +140,7 @@ public class MDS extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2502, this));
+        return Rosetta.asLong(Rosetta.call(2928, this));
     }
 
     /**
@@ -151,7 +151,7 @@ public class MDS extends NativeObject {
      * @return the result
      */
     public long nComponents() {
-        return Rosetta.asLong(Rosetta.call(2503, this));
+        return Rosetta.asLong(Rosetta.call(2929, this));
     }
 
     /**
@@ -164,7 +164,7 @@ public class MDS extends NativeObject {
      * @return the result
      */
     public long[] keptRowIndices() {
-        return Rosetta.asLongs(Rosetta.call(2504, this));
+        return Rosetta.asLongs(Rosetta.call(2930, this));
     }
 
     /**
@@ -175,7 +175,7 @@ public class MDS extends NativeObject {
      * @return the result
      */
     public double[] eigenvalues() {
-        return Rosetta.asDoubles(Rosetta.call(2505, this));
+        return Rosetta.asDoubles(Rosetta.call(2931, this));
     }
 
     /**
@@ -186,7 +186,7 @@ public class MDS extends NativeObject {
      * @return the result
      */
     public double goodnessOfFit() {
-        return Rosetta.asDouble(Rosetta.call(2506, this));
+        return Rosetta.asDouble(Rosetta.call(2932, this));
     }
 
     /**
@@ -198,7 +198,7 @@ public class MDS extends NativeObject {
      * @return the result
      */
     public double[] dimension(long index) {
-        return Rosetta.asDoubles(Rosetta.call(2507, this, index));
+        return Rosetta.asDoubles(Rosetta.call(2933, this, index));
     }
 
     /**
@@ -210,7 +210,7 @@ public class MDS extends NativeObject {
      * @return the result
      */
     public DataFrame embeddingFrame() {
-        return Rosetta.asObject(Rosetta.call(2508, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2934, this), DataFrame.class);
     }
 
     /**
@@ -221,7 +221,7 @@ public class MDS extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2509, this));
+        return Rosetta.asString(Rosetta.call(2935, this));
     }
 
     /**
@@ -230,7 +230,7 @@ public class MDS extends NativeObject {
      * <p>C++: {@code void datamunge::MDS::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2510, this);
+        Rosetta.call(2936, this);
     }
 
     /**
@@ -243,7 +243,7 @@ public class MDS extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding() {
-        return Rosetta.asObject(Rosetta.call(2511, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2937, this), RPlot.class);
     }
 
     /**
@@ -257,7 +257,7 @@ public class MDS extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding(long dimensionX) {
-        return Rosetta.asObject(Rosetta.call(2511, this, dimensionX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2937, this, dimensionX), RPlot.class);
     }
 
     /**
@@ -270,7 +270,7 @@ public class MDS extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding(long dimensionX, long dimensionY) {
-        return Rosetta.asObject(Rosetta.call(2511, this, dimensionX, dimensionY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2937, this, dimensionX, dimensionY), RPlot.class);
     }
 
     /**
@@ -285,7 +285,7 @@ public class MDS extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels) {
-        return Rosetta.asObject(Rosetta.call(2512, this, groupLabels), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2938, this, groupLabels), RPlot.class);
     }
 
     /**
@@ -301,7 +301,7 @@ public class MDS extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels, long dimensionX) {
-        return Rosetta.asObject(Rosetta.call(2512, this, groupLabels, dimensionX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2938, this, groupLabels, dimensionX), RPlot.class);
     }
 
     /**
@@ -316,6 +316,6 @@ public class MDS extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels, long dimensionX, long dimensionY) {
-        return Rosetta.asObject(Rosetta.call(2512, this, groupLabels, dimensionX, dimensionY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(2938, this, groupLabels, dimensionX, dimensionY), RPlot.class);
     }
 }

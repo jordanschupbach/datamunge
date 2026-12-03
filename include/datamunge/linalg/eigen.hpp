@@ -5,6 +5,7 @@
 ///        small matrices, and Householder tridiagonalisation with implicit QL for larger ones.
 
 #include <datamunge/linalg/dense_matrix.hpp>
+#include <datamunge/linalg/decompositions_detail.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -51,6 +52,14 @@ struct SymmetricEigenResult {
 template <typename T = double>
 SymmetricEigenResult<T> jacobi_eigen(DenseMatrix<T> A, T tol = static_cast<T>(1e-12),
                                      std::size_t max_sweeps = 100) {
+    if constexpr (decomp_detail::has_c<T>) {
+        using K = decomp_detail::C<T>;
+        SymmetricEigenResult<T> result;
+        result.eigenvalues.resize(A.rows());
+        result.eigenvectors = DenseMatrix<T>(A.rows(), A.rows());
+        base::check(K::jacobi_eigen(decomp_detail::cview(A), tol, max_sweeps, result.eigenvalues.data(), decomp_detail::view(result.eigenvectors)));
+        return result;
+    }
     if (A.rows() != A.cols())
         throw std::invalid_argument("jacobi_eigen: matrix must be square");
     const std::size_t n = A.rows();
@@ -164,6 +173,15 @@ SymmetricEigenResult<T> jacobi_eigen(DenseMatrix<T> A, T tol = static_cast<T>(1e
 /// @see jacobi_eigen(), svd()
 template <typename T = double>
 SymmetricEigenResult<T> symmetric_eigen(const DenseMatrix<T>& A) {
+    if constexpr (decomp_detail::has_c<T>) {
+        using K = decomp_detail::C<T>;
+        SymmetricEigenResult<T> result;
+        if (A.rows() == 0 && A.cols() == 0) return result;
+        result.eigenvalues.resize(A.rows());
+        result.eigenvectors = DenseMatrix<T>(A.rows(), A.rows());
+        base::check(K::symmetric_eigen(decomp_detail::cview(A), result.eigenvalues.data(), decomp_detail::view(result.eigenvectors)));
+        return result;
+    }
     if (A.rows() != A.cols())
         throw std::invalid_argument("symmetric_eigen: matrix must be square");
     const std::ptrdiff_t n = static_cast<std::ptrdiff_t>(A.rows());

@@ -4,6 +4,7 @@
 /// @brief Arithmetic entry points, retaining the historical Goldschmidt include location.
 
 #include <cstdint>
+#include <datamunge/algorithms/arithmetic_extra.h>
 #include <datamunge/algorithms/cipolla.hpp>
 #include <datamunge/algorithms/goldschmidt_division.hpp>
 #include <datamunge/algorithms/montgomery.hpp>

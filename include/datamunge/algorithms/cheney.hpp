@@ -1,7 +1,9 @@
 #pragma once
 /// @file cheney.hpp
 /// @brief Checked breadth-first object evacuation, rewritten references and actual scan/free traces.
+#include <datamunge/algorithms/cheney.h>
 #include <datamunge/algorithms/object_graph.hpp>
+#include <datamunge/base/bridge.hpp>
 #include <cstddef>
 #include <limits>
 #include <stdexcept>
@@ -118,15 +120,8 @@ struct CheneyTrace {
   CheneyCopy copy; ///< Completed actual heap, relocation, packed offsets and work counts.
   std::vector<CheneyEvent> events; ///< Actual chronological root/field/scan records.
 };
-/// @brief Private shared allocation-free counters and ordinary/traced evacuation kernel.
+/// @brief Private C++ adapter over the C evacuation kernel (cheney.h).
 namespace cheney_detail {
-/// @brief Increment one size_t work counter, rejecting overflow before mutation.
-/// @param value Counter to increment.
-/// @throws std::length_error If the counter is already SIZE_MAX.
-inline void increment(std::size_t& value) {
-  if(value==std::numeric_limits<std::size_t>::max())throw std::length_error("cheney: work counter overflow");
-  ++value;
-}
 /// @brief Validate and execute one append-only object-slot evacuation.
 /// @param graph Input old-id graph, unchanged.
 /// @param materialize Whether to validate sizes and construct a rewritten heap/offsets.
@@ -139,54 +134,37 @@ inline void increment(std::size_t& value) {
 /// @throws std::bad_alloc If local result allocation fails.
 inline CheneyCopy run(const ObjectGraph& graph,bool materialize,std::size_t capacity,
                       std::vector<CheneyEvent>* events,std::size_t max_events) {
-  CheneyCopy result;result.work.validation=validate_object_graph(graph,materialize);
-  result.relocation.forwarding.assign(static_cast<std::size_t>(graph.num_objects),-1);
-  auto& to=result.relocation.to_space_order;
-  /// @brief Reject the next event before its action when the explicit retained-record cap is full.
-  /// @throws std::length_error If the next retained event would exceed the explicit cap.
-  const auto check_event=[&] {
-    if(events && max_events && events->size()==max_events)throw std::length_error("cheney: event budget exhausted");
-  };
-  /// @brief Forward one actual root/field, appending only on its first discovery.
-  /// All references to growing output vectors are reacquired after possible reallocations.
-  /// @param old Valid old target id.
-  /// @param phase Root or Reference request kind.
-  /// @param source Old scanned source id, or -1 for roots.
-  /// @param field Ordered field/root-slot index.
-  /// @param scan Current to-space scan head.
-  /// @return Actual forwarding destination slot.
-  /// @throws std::length_error If capacity or an event/vector/counter limit is reached.
-  /// @throws std::bad_alloc If local metadata/event allocation fails.
-  const auto forward=[&](int old,CheneyPhase phase,int source,std::size_t field,std::size_t scan) {
-    check_event();
-    const auto before=to.size(),units_before=result.used_units;
-    int destination=result.relocation.forwarding[old];const bool fresh=destination<0;
-    if(fresh) {
-      const auto size=materialize?static_cast<std::size_t>(object_size(graph,old)):std::size_t{1};
-      if(size>capacity-result.used_units)throw std::length_error("cheney: survivor size exceeds to-space capacity");
-      destination=static_cast<int>(to.size());to.push_back(old);
-      if(materialize) {
-        result.heap.refs.emplace_back();result.heap.sizes.push_back(static_cast<int>(size));
-        result.offsets.push_back(result.used_units);++result.heap.num_objects;
-      }
-      result.used_units+=size;result.relocation.forwarding[old]=destination;increment(result.work.copies);
-    } else increment(result.work.reuses);
-    if(phase==CheneyPhase::Root)increment(result.work.root_probes);else increment(result.work.reference_probes);
-    if(events)events->push_back({phase,source,field,old,destination,fresh,scan,before,to.size(),units_before,result.used_units});
-    return destination;
-  };
-  for(std::size_t field=0;field<graph.roots.size();++field) {
-    const auto destination=forward(graph.roots[field],CheneyPhase::Root,-1,field,0);
-    if(materialize)result.heap.roots.push_back(destination);
+  std::vector<datamunge_algorithms_ObjectGraphRow> rows;rows.reserve(graph.refs.size());
+  for(const auto& row:graph.refs)rows.push_back({row.data(),row.size()});
+  const datamunge_algorithms_ObjectGraph view{graph.num_objects,rows.data(),rows.size(),graph.roots.data(),graph.roots.size(),
+                                              graph.sizes.data(),graph.sizes.size()};
+  datamunge_algorithms_CheneyCopy c{};datamunge_algorithms_CheneyEvent* ev=nullptr;std::size_t event_count=0;
+  base::check(datamunge_algorithms_cheney_run(&view,materialize,capacity,events?&ev:nullptr,events?&event_count:nullptr,max_events,&c));
+  struct Guard {
+    datamunge_algorithms_CheneyCopy* c;datamunge_algorithms_CheneyEvent* e;
+    ~Guard(){datamunge_algorithms_CheneyCopy_free(c);datamunge_free(e);}
+  } guard{&c,ev};
+  CheneyCopy result;
+  result.relocation.to_space_order.assign(c.to_space_order,c.to_space_order+c.copy_count);
+  result.relocation.forwarding.assign(c.forwarding,c.forwarding+c.forwarding_count);
+  if(materialize) {
+    const auto n=static_cast<std::size_t>(c.heap_num_objects);
+    result.heap.num_objects=c.heap_num_objects;result.heap.refs.resize(n);
+    for(std::size_t i=0;i<n;++i)result.heap.refs[i].assign(c.heap_refs+c.heap_ref_offsets[i],c.heap_refs+c.heap_ref_offsets[i+1]);
+    result.heap.roots.assign(c.heap_roots,c.heap_roots+c.heap_root_count);
+    result.heap.sizes.assign(c.heap_sizes,c.heap_sizes+n);
+    result.offsets.assign(c.offsets,c.offsets+n);
   }
-  for(std::size_t scan=0;scan<to.size();++scan) {
-    const int old=to[scan];const auto free_before=to.size(),units_before=result.used_units;
-    for(std::size_t field=0;field<graph.refs[old].size();++field) {
-      const auto destination=forward(graph.refs[old][field],CheneyPhase::Reference,old,field,scan);
-      if(materialize)result.heap.refs[scan].push_back(destination);
-    }
-    check_event();increment(result.work.scans);
-    if(events)events->push_back({CheneyPhase::Scan,old,0,old,static_cast<int>(scan),false,scan,free_before,to.size(),units_before,result.used_units});
+  result.used_units=c.used_units;
+  const auto& w=c.work;
+  result.work.validation={w.validation.rows,w.validation.references,w.validation.roots,w.validation.sizes};
+  result.work.root_probes=w.root_probes;result.work.reference_probes=w.reference_probes;result.work.scans=w.scans;
+  result.work.copies=w.copies;result.work.reuses=w.reuses;
+  if(events) {
+    events->reserve(event_count);
+    for(std::size_t i=0;i<event_count;++i){const auto& e=ev[i];
+      events->push_back({static_cast<CheneyPhase>(e.phase),e.source,e.field,e.target,e.destination,e.copied,e.scan,
+                         e.free_before,e.free_after,e.used_before,e.used_after});}
   }
   return result;
 }

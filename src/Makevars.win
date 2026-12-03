@@ -1,5 +1,17 @@
 CXX_STD = CXX23
-SOURCES = $(sort $(shell find datamunge -name '*.cpp')) $(wildcard datamunge_r_wrap*.cpp)
-OBJECTS = $(SOURCES:.cpp=.o)
+SOURCES = $(sort $(shell find datamunge -name '*.cpp' -not -path '*/datasets/preparation/*')) $(wildcard datamunge_r_wrap*.cpp)
+# The C core (plans/c-port.md), compiled with R's C compiler and flags. Its objects are
+# named x_c.o: a ported unit has both x.c and x.cpp, which R's default rules would both
+# compile to x.o.
+C_SOURCES = $(sort $(shell find datamunge -name '*.c'))
+OBJECTS = $(SOURCES:.cpp=.o) $(C_SOURCES:.c=_c.o)
 $(filter datamunge/cad/%.o,$(OBJECTS)): PKG_CXXFLAGS += -ffp-contract=off
-PKG_CPPFLAGS = -I../include
+PKG_CPPFLAGS = -Iinclude -I../include
+# advapi32: the C core's OS entropy (RtlGenRandom).
+PKG_LIBS = -ladvapi32
+
+# Explicit rules: make's implicit .c rule would otherwise also match x.o when x.c exists.
+$(SOURCES:.cpp=.o): %.o: %.cpp
+	$(CXX) $(ALL_CPPFLAGS) $(ALL_CXXFLAGS) -c $< -o $@
+%_c.o: %.c
+	$(CC) $(ALL_CPPFLAGS) $(ALL_CFLAGS) -c $< -o $@

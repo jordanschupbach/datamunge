@@ -1,7 +1,24 @@
 /// @file velocity_verlet.cpp
-/// @brief Checked producing velocity-Verlet drift/kick with actual acceleration snapshots.
+/// @brief C++ wrapper over the C velocity-Verlet integrator (velocity_verlet.h).
+#include <datamunge/algorithms/velocity_verlet.h>
 #include <datamunge/algorithms/velocity_verlet.hpp>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
+/// @brief Private callback trampoline.
+namespace {
+/// @brief The borrowed acceleration callback type.
+using Accel = std::function<std::vector<double>(const std::vector<double>&)>;
+/// @brief Calls the C++ callback from C and checks the result shape.
+datamunge_status trampoline(void* user, const double* x, std::size_t dim, double* out) {
+  return base::guard([&]() -> datamunge_status {
+    auto a = (*static_cast<const Accel*>(user))(std::vector<double>(x, x + dim));
+    if (a.size() != dim)
+      return datamunge_error(DATAMUNGE_INVALID_ARGUMENT, "Verlet acceleration shape");
+    std::copy(a.begin(), a.end(), out);
+    return DATAMUNGE_OK;
+  });
+}
+} // namespace
 /// @brief Implement the checked drift/kick producer and capture the same executed operands.
 VerletWork velocity_verlet_work(
     const std::function<std::vector<double>(const std::vector<double>&)>& accel,
@@ -11,68 +28,33 @@ VerletWork velocity_verlet_work(
     double                                                                t1,
     int                                                                   count,
     std::size_t                                                           max_records) {
-  if (!accel || x.empty() || x.size() != v.size() || count <= 0 || count > 1000000 ||
-      !std::isfinite(t0) || !std::isfinite(t1))
-    throw std::invalid_argument("Verlet inputs");
-  if (x.size() > 2000000 / (2 * (std::size_t(count) + 1)) || max_records > 1000000 / (6 * x.size()))
-    throw std::length_error("Verlet scalar budget");
-  for (double q : x)
-    if (!std::isfinite(q))
-      throw std::invalid_argument("Verlet position");
-  for (double q : v)
-    if (!std::isfinite(q))
-      throw std::invalid_argument("Verlet velocity");
+  const std::size_t               dim = x.size() == v.size() ? x.size() : 0;
+  datamunge_algorithms_VerletWork c{};
+  base::check(datamunge_algorithms_velocity_verlet_work(
+      accel ? trampoline : nullptr, const_cast<void*>(static_cast<const void*>(&accel)), x.data(),
+      v.data(), dim, t0, t1, count, max_records, &c));
+  struct Free {
+    datamunge_algorithms_VerletWork* p;
+    ~Free() { datamunge_algorithms_VerletWork_free(p); }
+  } guard{&c};
   VerletWork r;
-  r.step_size = (t1 - t0) / count;
-  double h    = r.step_size;
-  if (!std::isfinite(h) || (h == 0 && t1 != t0))
-    throw std::overflow_error("Verlet step");
-  r.solution.t.push_back(t0);
-  r.solution.x.push_back(x);
-  r.solution.v.push_back(v);
-  // Validate each actual callback result before any indexed acceleration read.
-  auto acceleration = [&](const std::vector<double>& at) {
-    ++r.acceleration_calls;
-    auto a = accel(at);
-    if (a.size() != x.size())
-      throw std::invalid_argument("Verlet acceleration shape");
-    for (double q : a)
-      if (!std::isfinite(q))
-        throw std::invalid_argument("Verlet acceleration nonfinite");
-    return a;
-  };
-  std::vector<double> a(x.size());
-  if (h != 0)
-    a = acceleration(x);
-  for (int n = 0; n < count; ++n) {
-    VerletStep record;
-    if (r.steps.size() < max_records) {
-      record.before_x         = x;
-      record.before_v         = v;
-      record.old_acceleration = a;
-    }
-    for (std::size_t i = 0; i < x.size(); ++i) {
-      x[i] += v[i] * h + .5 * a[i] * h * h;
-      if (!std::isfinite(x[i]))
-        throw std::overflow_error("Verlet drift");
-    }
-    auto next = h == 0 ? a : acceleration(x);
-    for (std::size_t i = 0; i < v.size(); ++i) {
-      v[i] += .5 * (a[i] + next[i]) * h;
-      if (!std::isfinite(v[i]))
-        throw std::overflow_error("Verlet kick");
-    }
-    if (r.steps.size() < max_records) {
-      record.new_acceleration = next;
-      record.after_x          = x;
-      record.after_v          = v;
-      r.steps.push_back(std::move(record));
-    }
-    a = std::move(next);
-    r.solution.t.push_back(n == count - 1 ? t1 : t0 + (n + 1) * h);
-    r.solution.x.push_back(x);
-    r.solution.v.push_back(v);
+  r.solution.t.assign(c.t, c.t + c.points);
+  r.solution.x.reserve(c.points);
+  r.solution.v.reserve(c.points);
+  for (std::size_t i = 0; i < c.points; ++i) {
+    r.solution.x.emplace_back(c.x + i * dim, c.x + (i + 1) * dim);
+    r.solution.v.emplace_back(c.v + i * dim, c.v + (i + 1) * dim);
   }
+  r.steps.reserve(c.step_count);
+  for (std::size_t i = 0; i < c.step_count; ++i) {
+    const auto& s    = c.steps[i];
+    auto        copy = [dim](const double* p) { return std::vector<double>(p, p + dim); };
+    r.steps.push_back(
+        {copy(s.before_x), copy(s.before_v), copy(s.old_acceleration), copy(s.new_acceleration),
+         copy(s.after_x), copy(s.after_v)});
+  }
+  r.acceleration_calls = c.acceleration_calls;
+  r.step_size          = c.step_size;
   return r;
 }
 /// @brief Delegate the legacy trajectory API to the same checked producing kernel.

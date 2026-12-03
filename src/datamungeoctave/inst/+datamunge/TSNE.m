@@ -75,7 +75,7 @@ classdef TSNE < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2550, false, varargin{:});
+      __datamunge__(-2, obj, 2976, false, varargin{:});
     end
     function r = feature_names (obj)
       % feature_names  C++ datamunge::TSNE::feature_names.
@@ -86,7 +86,7 @@ classdef TSNE < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::TSNE::feature_names() const
-      r = __datamunge__(2539, obj);
+      r = __datamunge__(2965, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::TSNE::observations.
@@ -97,7 +97,7 @@ classdef TSNE < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::TSNE::observations() const
-      r = __datamunge__(2540, obj);
+      r = __datamunge__(2966, obj);
     end
     function r = n_components (obj)
       % n_components  C++ datamunge::TSNE::n_components.
@@ -108,7 +108,7 @@ classdef TSNE < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::TSNE::n_components() const
-      r = __datamunge__(2541, obj);
+      r = __datamunge__(2967, obj);
     end
     function r = kept_row_indices (obj)
       % kept_row_indices  C++ datamunge::TSNE::kept_row_indices.
@@ -119,7 +119,7 @@ classdef TSNE < datamunge.NativeObject
       %     r  integer vector
       %
       %   C++: std::vector<std::size_t> datamunge::TSNE::kept_row_indices() const
-      r = __datamunge__(2542, obj);
+      r = __datamunge__(2968, obj);
     end
     function r = achieved_perplexity (obj)
       % achieved_perplexity  The achieved perplexity for each fitted point after the per-point binary search -- should be close to the constructor's perplexity argument if calibration converged.
@@ -130,7 +130,7 @@ classdef TSNE < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::TSNE::achieved_perplexity() const
-      r = __datamunge__(2543, obj);
+      r = __datamunge__(2969, obj);
     end
     function r = dimension (obj, index)
       % dimension  C++ datamunge::TSNE::dimension.
@@ -144,7 +144,7 @@ classdef TSNE < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::TSNE::dimension(std::size_t index) const
-      r = __datamunge__(2544, obj, index);
+      r = __datamunge__(2970, obj, index);
     end
     function r = embedding_frame (obj)
       % embedding_frame  C++ datamunge::TSNE::embedding_frame.
@@ -155,7 +155,7 @@ classdef TSNE < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::TSNE::embedding_frame() const
-      r = __datamunge__(2545, obj);
+      r = __datamunge__(2971, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::TSNE::summary.
@@ -166,7 +166,7 @@ classdef TSNE < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::TSNE::summary() const
-      r = __datamunge__(2546, obj);
+      r = __datamunge__(2972, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::TSNE::print_summary.
@@ -174,7 +174,7 @@ classdef TSNE < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::TSNE::print_summary() const
-      __datamunge__(2547, obj);
+      __datamunge__(2973, obj);
     end
     function r = plot_embedding (obj, varargin)
       % plot_embedding  C++ datamunge::TSNE::plot_embedding.
@@ -191,7 +191,7 @@ classdef TSNE < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::TSNE::plot_embedding(std::size_t dimension_x = 0, std::size_t dimension_y = 1) const
-      r = __datamunge__(2548, obj, varargin{:});
+      r = __datamunge__(2974, obj, varargin{:});
     end
     function r = plot_embedding_grouped (obj, varargin)
       % plot_embedding_grouped  C++ datamunge::TSNE::plot_embedding_grouped.
@@ -209,7 +209,7 @@ classdef TSNE < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::TSNE::plot_embedding_grouped(const std::vector<std::string> & group_labels, std::size_t dimension_x = 0, std::size_t dimension_y = 1) const
-      r = __datamunge__(2549, obj, varargin{:});
+      r = __datamunge__(2975, obj, varargin{:});
     end
   end
 end

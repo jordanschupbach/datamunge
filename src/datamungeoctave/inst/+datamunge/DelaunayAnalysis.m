@@ -42,55 +42,55 @@ classdef DelaunayAnalysis < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 745, false, varargin{:});
+      __datamunge__(-2, obj, 1015, false, varargin{:});
     end
     function v = get.distinct_points (obj)
-      v = __datamunge__(729, obj);
+      v = __datamunge__(999, obj);
     end
     function set.distinct_points (obj, v)
-      __datamunge__(730, obj, v);
+      __datamunge__(1000, obj, v);
     end
     function v = get.used_points (obj)
-      v = __datamunge__(731, obj);
+      v = __datamunge__(1001, obj);
     end
     function set.used_points (obj, v)
-      __datamunge__(732, obj, v);
+      __datamunge__(1002, obj, v);
     end
     function v = get.triangles (obj)
-      v = __datamunge__(733, obj);
+      v = __datamunge__(1003, obj);
     end
     function set.triangles (obj, v)
-      __datamunge__(734, obj, v);
+      __datamunge__(1004, obj, v);
     end
     function v = get.edges (obj)
-      v = __datamunge__(735, obj);
+      v = __datamunge__(1005, obj);
     end
     function set.edges (obj, v)
-      __datamunge__(736, obj, v);
+      __datamunge__(1006, obj, v);
     end
     function v = get.boundary_edges (obj)
-      v = __datamunge__(737, obj);
+      v = __datamunge__(1007, obj);
     end
     function set.boundary_edges (obj, v)
-      __datamunge__(738, obj, v);
+      __datamunge__(1008, obj, v);
     end
     function v = get.circle_tests (obj)
-      v = __datamunge__(739, obj);
+      v = __datamunge__(1009, obj);
     end
     function set.circle_tests (obj, v)
-      __datamunge__(740, obj, v);
+      __datamunge__(1010, obj, v);
     end
     function v = get.interior_violations (obj)
-      v = __datamunge__(741, obj);
+      v = __datamunge__(1011, obj);
     end
     function set.interior_violations (obj, v)
-      __datamunge__(742, obj, v);
+      __datamunge__(1012, obj, v);
     end
     function v = get.minimum_angle_degrees (obj)
-      v = __datamunge__(743, obj);
+      v = __datamunge__(1013, obj);
     end
     function set.minimum_angle_degrees (obj, v)
-      __datamunge__(744, obj, v);
+      __datamunge__(1014, obj, v);
     end
   end
 end

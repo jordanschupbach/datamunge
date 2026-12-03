@@ -1,49 +1,47 @@
 /// @file karn.cpp
-/// @brief Atomic checked actual ACK and timeout transitions for the educational Karn estimator.
-#include <cmath>
+/// @brief C++ API over the C Karn estimator (datamunge/algorithms/karn.h).
+#include <datamunge/algorithms/karn.h>
 #include <datamunge/algorithms/karn.hpp>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
+namespace {
+/// @brief Converts a C++ state.
+/// @param s The C++ state.
+/// @return The C estimator.
+datamunge_algorithms_KarnEstimator to_c(const KarnState& s) {
+  return {{s.srtt, s.rttvar, s.rto, s.initialized}};
+}
+/// @brief Converts a C state.
+/// @param s The C state.
+/// @return The C++ state.
+KarnState from_c(const datamunge_algorithms_KarnState& s) {
+  return {s.srtt, s.rttvar, s.rto, s.initialized};
+}
+/// @brief Converts a C event.
+/// @param e The C event.
+/// @return The C++ event.
+KarnEvent from_c(const datamunge_algorithms_KarnEvent& e) {
+  return {static_cast<KarnAction>(e.action), e.sample, from_c(e.before), from_c(e.after)};
+}
+} // namespace
 KarnEstimator::KarnEstimator(double initial) {
-  if (!std::isfinite(initial) || initial <= 0)
-    throw std::invalid_argument("Karn positive finite initial RTO");
-  state_.rto = initial;
+  datamunge_algorithms_KarnEstimator c{};
+  base::check(datamunge_algorithms_KarnEstimator_init(&c, initial));
+  state_ = from_c(c.state);
 }
 KarnEvent KarnEstimator::ack(double sample, bool retransmitted) {
-  KarnEvent e;
-  e.sample = sample;
-  e.before = state_;
-  e.after  = state_;
-  if (retransmitted)
-    return e;
-  if (!std::isfinite(sample) || sample < 0)
-    throw std::invalid_argument("Karn clean sample");
-  if (!state_.initialized) {
-    e.action            = KarnAction::FirstSample;
-    e.after.srtt        = sample;
-    e.after.rttvar      = sample / 2.;
-    e.after.initialized = true;
-  } else {
-    e.action       = KarnAction::CleanSample;
-    e.after.rttvar = .75 * state_.rttvar + .25 * std::fabs(state_.srtt - sample);
-    e.after.srtt   = .875 * state_.srtt + .125 * sample;
-  }
-  e.after.rto = e.after.srtt + 4. * e.after.rttvar;
-  if (!std::isfinite(e.after.srtt) || !std::isfinite(e.after.rttvar) || !std::isfinite(e.after.rto))
-    throw std::overflow_error("Karn estimate overflow");
-  state_ = e.after;
-  return e;
+  auto                           c = to_c(state_);
+  datamunge_algorithms_KarnEvent e{};
+  base::check(datamunge_algorithms_KarnEstimator_ack(&c, sample, retransmitted, &e));
+  state_ = from_c(c.state);
+  return from_c(e);
 }
 KarnEvent KarnEstimator::timeout() {
-  KarnEvent e;
-  e.action = KarnAction::Timeout;
-  e.before = state_;
-  e.after  = state_;
-  e.after.rto *= 2.;
-  if (!std::isfinite(e.after.rto))
-    throw std::overflow_error("Karn timeout overflow");
-  state_ = e.after;
-  return e;
+  auto                           c = to_c(state_);
+  datamunge_algorithms_KarnEvent e{};
+  base::check(datamunge_algorithms_KarnEstimator_timeout(&c, &e));
+  state_ = from_c(c.state);
+  return from_c(e);
 }
 void KarnEstimator::on_ack(double sample, bool retransmitted) {
   (void)ack(sample, retransmitted);

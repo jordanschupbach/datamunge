@@ -4,6 +4,8 @@
 #include <bit>
 #include <cmath>
 #include <datamunge/algorithms/hamming_code.hpp>
+#include <datamunge/algorithms/hamming_code_analysis.h>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
 /// @brief Fixed exhaustive codebook and decoder outcomes grouped by actual channel error weight.
 /// Totals include all16 transmitted codewords and128 masks (2048 decodings).
@@ -37,35 +39,18 @@ struct Hamming74Audit {
 /// - R. W. Hamming (1950), https://doi.org/10.1002/j.1538-7305.1950.tb00463.x .
 /// @see Hamming74Audit, hamming74_decode_trace()
 inline Hamming74Audit hamming74_audit() {
+  datamunge_algorithms_Hamming74Audit c;
+  base::check(datamunge_algorithms_hamming74_audit(&c));
   Hamming74Audit a;
-  for (int id = 0; id < 16; ++id) {
-    std::array<int, 4> data{(id >> 3) & 1, (id >> 2) & 1, (id >> 1) & 1, id & 1};
-    a.codewords[id] = hamming74_encode(data);
-    int w           = 0;
-    for (int bit : a.codewords[id])
-      w += bit;
-    ++a.codeword_weights[w];
+  for (std::size_t id = 0; id < 16; ++id)
+    for (std::size_t k = 0; k < 7; ++k) a.codewords[id][k] = c.codewords[id][k];
+  for (std::size_t w = 0; w < 8; ++w) {
+    a.codeword_weights[w]  = c.codeword_weights[w];
+    a.patterns[w]          = c.patterns[w];
+    a.nonzero_syndromes[w] = c.nonzero_syndromes[w];
+    a.recovered[w]         = c.recovered[w];
   }
-  for (int i = 0; i < 16; ++i)
-    for (int j = i + 1; j < 16; ++j) {
-      int d = 0;
-      for (int k = 0; k < 7; ++k)
-        d += a.codewords[i][k] != a.codewords[j][k];
-      if (d < a.minimum_distance)
-        a.minimum_distance = d;
-    }
-  for (int id = 0; id < 16; ++id)
-    for (unsigned mask = 0; mask < 128; ++mask) {
-      auto c = a.codewords[id];
-      for (int k = 0; k < 7; ++k)
-        c[k] ^= (mask >> k) & 1;
-      const auto t = hamming74_decode_trace(c);
-      const auto w = std::popcount(mask);
-      ++a.patterns[w];
-      a.nonzero_syndromes[w] += t.syndrome != 0;
-      a.recovered[w] +=
-          t.decoded.data == std::array<int, 4>{(id >> 3) & 1, (id >> 2) & 1, (id >> 1) & 1, id & 1};
-    }
+  a.minimum_distance = c.minimum_distance;
   return a;
 }
 /// @brief Evaluate exact-model block recovery probability on an independent binary symmetric channel.
@@ -82,8 +67,8 @@ inline Hamming74Audit hamming74_audit() {
 /// @endcode
 /// @see hamming74_audit()
 inline double hamming74_bsc_recovery(double p) {
-  if (!std::isfinite(p) || p < 0 || p > 1)
-    throw std::invalid_argument("BSC probability outside [0,1]");
-  return std::pow(1 - p, 7) + 7 * p * std::pow(1 - p, 6);
+  double out = 0.0;
+  base::check(datamunge_algorithms_hamming74_bsc_recovery(p, &out));
+  return out;
 }
 } // namespace datamunge::algorithms

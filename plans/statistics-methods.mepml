@@ -19,7 +19,7 @@ Welch one-way ANOVA and Games–Howell comparisons share the same group summarie
 
 >> Descriptive and robust estimation
 
-Type 7 quantiles already appear in plots and bootstrap summaries. Quantile regression has a weighted order-statistic helper. These give direct comparison cases for a sample-summary API. [Plot implementation|../src/datamunge/plot.cpp] · [Quantile regression implementation|../src/datamunge/stats/quantile_regression.cpp]
+Type 7 quantiles already appear in plots and bootstrap summaries. Quantile regression has a weighted order-statistic helper. These give direct comparison cases for a sample-summary API. [Plot implementation|../src/datamunge/plot/plot.cpp] · [Quantile regression implementation|../src/datamunge/stats/quantile_regression.cpp]
 
 - [x] Hyndman–Fan sample quantiles — support types 1 through 9, including their distinct conventions at jumps and endpoints. [Worked example|../docs/mepml/stats/inference/robust_summaries.mepml]
 - [x] Weighted empirical quantiles — invert cumulative weight at requested probabilities, with defined handling of ties and zero weights. [Worked example|../docs/mepml/stats/inference/robust_summaries.mepml]

@@ -27,7 +27,7 @@ public class RealFactorization extends NativeObject {
     @SuppressWarnings("this-escape")
     public RealFactorization() {
         super(RAW);
-        Rosetta.construct(this, RealFactorization.class, false, 321);
+        Rosetta.construct(this, RealFactorization.class, false, 342);
     }
 
     /**
@@ -38,7 +38,7 @@ public class RealFactorization extends NativeObject {
      * @return the result
      */
     public long numFactors() {
-        return Rosetta.asLong(Rosetta.call(317, this));
+        return Rosetta.asLong(Rosetta.call(338, this));
     }
 
     /**
@@ -50,7 +50,7 @@ public class RealFactorization extends NativeObject {
      * @return the result
      */
     public RealFactor factorAt(long index) {
-        return Rosetta.asObject(Rosetta.call(318, this, index), RealFactor.class);
+        return Rosetta.asObject(Rosetta.call(339, this, index), RealFactor.class);
     }
 
     /**
@@ -59,7 +59,7 @@ public class RealFactorization extends NativeObject {
      * @return the value of the C++ field {@code leading_coefficient}
      */
     public double getLeadingCoefficient() {
-        return Rosetta.asDouble(Rosetta.call(319, this));
+        return Rosetta.asDouble(Rosetta.call(340, this));
     }
 
     /**
@@ -68,6 +68,6 @@ public class RealFactorization extends NativeObject {
      * @param value the new value
      */
     public void setLeadingCoefficient(double value) {
-        Rosetta.call(320, this, value);
+        Rosetta.call(341, this, value);
     }
 }

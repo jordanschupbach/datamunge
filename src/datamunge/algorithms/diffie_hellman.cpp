@@ -1,22 +1,36 @@
 /// @file diffie_hellman.cpp
-/// @brief Toy arithmetic exchange composition and bounded exact prime-field power cycles.
+/// @brief C++ wrappers over the C Diffie-Hellman API (diffie_hellman.h).
+#include <datamunge/algorithms/diffie_hellman.h>
 #include <datamunge/algorithms/diffie_hellman.hpp>
-#include <datamunge/algorithms/miller_rabin.hpp>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-std::uint64_t dh_public_key(std::uint64_t g,std::uint64_t secret,std::uint64_t p){return mod_pow(g,secret,p);}
-std::uint64_t dh_shared_secret(std::uint64_t peer_public,std::uint64_t secret,std::uint64_t p){return mod_pow(peer_public,secret,p);}
-DhExchange dh_exchange(std::uint64_t g,std::uint64_t a,std::uint64_t b,std::uint64_t p) {
- const auto A=dh_public_key(g,a,p),B=dh_public_key(g,b,p);
- return {g,p,A,B,dh_shared_secret(B,a,p),dh_shared_secret(A,b,p)};
+std::uint64_t dh_public_key(std::uint64_t g, std::uint64_t secret, std::uint64_t p) {
+  std::uint64_t out;
+  base::check(datamunge_algorithms_dh_public_key(g, secret, p, &out));
+  return out;
 }
-DhPowerCycle dh_power_cycle(std::uint64_t g,std::uint64_t p,std::size_t max_order) {
- if(!is_probable_prime(p) || g==0 || g>=p)throw std::invalid_argument("dh_power_cycle: prime p and 1<=g<p required");
- DhPowerCycle cycle;cycle.modulus=p;cycle.generator=g;std::uint64_t value=1;
- do {
-  if((max_order && cycle.values.size()>=max_order) || cycle.values.size()==cycle.values.max_size())throw std::length_error("dh_power_cycle: actual order cap or capacity");
-  cycle.values.push_back(value);value=mul_mod(value,g,p);
- }while(value!=1);
- cycle.order=cycle.values.size();return cycle;
+std::uint64_t dh_shared_secret(std::uint64_t peer_public, std::uint64_t secret, std::uint64_t p) {
+  std::uint64_t out;
+  base::check(datamunge_algorithms_dh_shared_secret(peer_public, secret, p, &out));
+  return out;
+}
+DhExchange dh_exchange(std::uint64_t g, std::uint64_t a, std::uint64_t b, std::uint64_t p) {
+  datamunge_algorithms_DhExchange x;
+  base::check(datamunge_algorithms_dh_exchange(g, a, b, p, &x));
+  return {x.generator, x.modulus, x.alice_public, x.bob_public, x.alice_shared, x.bob_shared};
+}
+DhPowerCycle dh_power_cycle(std::uint64_t g, std::uint64_t p, std::size_t max_order) {
+  datamunge_algorithms_DhPowerCycle c{};
+  base::check(datamunge_algorithms_dh_power_cycle(g, p, max_order, &c));
+  struct Release {
+    datamunge_algorithms_DhPowerCycle* c;
+    ~Release() { datamunge_algorithms_DhPowerCycle_free(c); }
+  } release{&c};
+  DhPowerCycle cycle;
+  cycle.modulus   = c.modulus;
+  cycle.generator = c.generator;
+  cycle.order     = c.order;
+  cycle.values.assign(c.values, c.values + c.value_count);
+  return cycle;
 }
 } // namespace datamunge::algorithms

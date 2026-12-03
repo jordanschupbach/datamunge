@@ -1,31 +1,17 @@
 /// @file trial_division.cpp
-/// @brief Canonical producing kernels and native report diagnostics.
+/// @brief C++ wrapper over the C trial division (trial_division.h).
+#include <datamunge/algorithms/trial_division.h>
 #include <datamunge/algorithms/trial_division.hpp>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
 /// @brief Implement the checked canonical trial_division_work producer; contracts are declared in the matching header.
 TrialDivisionWork trial_division_work(std::uint64_t n, std::size_t cap) {
-  if (!n)
-    throw std::invalid_argument("trial division: zero");
+  datamunge_algorithms_TrialDivisionWork c;
+  base::check(datamunge_algorithms_trial_division_work(n, cap, &c));
   TrialDivisionWork r;
-  auto              divides = [&](std::uint64_t d) {
-    if (r.tests == cap)
-      throw std::length_error("trial division: work limit");
-    ++r.tests;
-    return n % d == 0;
-  };
-  while (n > 1 && divides(2)) {
-    r.factors.push_back(2);
-    n /= 2;
-  }
-  for (std::uint64_t d = 3; d <= n / d; d += 2) {
-    ++r.odd_candidates;
-    while (divides(d)) {
-      r.factors.push_back(d);
-      n /= d;
-    }
-  }
-  if (n > 1)
-    r.factors.push_back(n);
+  r.factors.assign(c.factors, c.factors + c.factor_count);
+  r.tests          = c.tests;
+  r.odd_candidates = c.odd_candidates;
   return r;
 }
 /// @brief Implement the checked canonical trial_division_factorize producer; contracts are declared in the matching header.

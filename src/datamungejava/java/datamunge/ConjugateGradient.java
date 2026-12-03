@@ -58,7 +58,7 @@ public class ConjugateGradient extends NativeObject {
     @SuppressWarnings("this-escape")
     public ConjugateGradient() {
         super(RAW);
-        Rosetta.construct(this, ConjugateGradient.class, false, 1345);
+        Rosetta.construct(this, ConjugateGradient.class, false, 1653);
     }
 
     /**
@@ -79,7 +79,7 @@ public class ConjugateGradient extends NativeObject {
     @SuppressWarnings("this-escape")
     public ConjugateGradient(ConjugateGradientOptions options) {
         super(RAW);
-        Rosetta.construct(this, ConjugateGradient.class, false, 1345, options);
+        Rosetta.construct(this, ConjugateGradient.class, false, 1653, options);
     }
 
     /**
@@ -107,7 +107,7 @@ public class ConjugateGradient extends NativeObject {
      * @see ConjugateGradientOptions
      */
     public double optimize(DifferentiableFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1343, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(1651, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -120,6 +120,6 @@ public class ConjugateGradient extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public ConjugateGradientOptions options() {
-        return Rosetta.asObject(Rosetta.call(1344, this), ConjugateGradientOptions.class);
+        return Rosetta.asObject(Rosetta.call(1652, this), ConjugateGradientOptions.class);
     }
 }

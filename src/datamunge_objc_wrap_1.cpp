@@ -1670,6 +1670,8 @@ inline int run(const Function* table, std::size_t size, unsigned index, const un
         writer.node(text_node(tag_symbol, "unknown"));
         writer.node(text_node(tag_string, "unknown C++ exception"));
     }
+    // What C++ printed before it threw comes before the caller's later output too.
+    if (status != 0) flush_output();
     --depth();
     converting() = outer_label;
     *out_size = writer.out.size();
@@ -1895,6 +1897,8 @@ template<> struct Bound<datamunge::optim::Nadam> : std::true_type {};
 template<> struct Bound<datamunge::optim::NewtonOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::Newton> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTemperingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::SwapAttempt> : std::true_type {};
+template<> struct Bound<datamunge::optim::TemperingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTempering> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSOOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSO> : std::true_type {};
@@ -1907,6 +1911,7 @@ template<> struct Bound<datamunge::optim::RMSProp> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGDOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGD> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::AnnealingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealing> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGAOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGA> : std::true_type {};
@@ -1926,6 +1931,7 @@ template<> struct Bound<datamunge::stats::ARIMAOptions> : std::true_type {};
 template<> struct Bound<datamunge::stats::ARIMA> : std::true_type {};
 template<> struct Bound<datamunge::stats::KendallTau> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothingOptions> : std::true_type {};
+template<> struct Bound<datamunge::stats::ExponentialSmoothingComponents> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothing> : std::true_type {};
 template<> struct Bound<datamunge::stats::ProportionDifferenceInterval> : std::true_type {};
 template<> struct Bound<datamunge::stats::RiskRatioInterval> : std::true_type {};
@@ -2005,73 +2011,126 @@ template<> struct Value<datamunge::Vector<double>> {
 };
 } }
 namespace ROSETTA_LISP_MODULE {
-void rosetta_objc_67(rosetta_lisp::Call& c) {
+void rosetta_objc_57(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
                 const std::size_t n = c.args.size() - 0;
                 if (c.args.size() >= 0 && n >= 1 && n <= 1) {
                     if (n == 1) {
-                        rosetta_lisp::converting() = "argument 'hsv'";
-                        rosetta_lisp::Param<const datamunge::image::HSV &> p0(c.args[0]);
+                        rosetta_lisp::converting() = "argument 'p'";
+                        rosetta_lisp::Param<const datamunge::algebra::Polynomial &> p0(c.args[0]);
                         rosetta_lisp::converting() = nullptr;
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::image::hsv_to_rgb(p0.get()); }, -1, rosetta_lisp::Return::automatic);
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::algebra::discriminant(p0.get()); }, -1, rosetta_lisp::Return::automatic);
                         return;
                     }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "hsv_to_rgb(...)", "    hsv_to_rgb(DMHsv *hsv) -> DMPixel *\n", 0);
+    rosetta_lisp::no_overload(c, "discriminant(...)", "    discriminant(DMPolynomial *p) -> double\n", 0);
 }
-void rosetta_objc_114(rosetta_lisp::Call& c) {
-    for (int pass = 1; pass < 2; ++pass) {
-        const bool strict = pass == 0; (void)strict;
-            {
-                const std::size_t n = c.args.size() - 0;
-                if (c.args.size() >= 0 && n >= 0 && n <= 0) {
-                    if (n == 0) {
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::datasets::downloadable(); }, -1, rosetta_lisp::Return::automatic);
-                        return;
-                    }
-                }
-            }
-    }
-    rosetta_lisp::no_overload(c, "downloadable(...)", "    downloadable() -> NSArray<NSString *> *\n", 0);
-}
-void rosetta_objc_234(rosetta_lisp::Call& c) {
+void rosetta_objc_60(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
                 const std::size_t n = c.args.size() - 0;
                 if (c.args.size() >= 0 && n >= 1 && n <= 1) {
                     if (n == 1) {
-                        rosetta_lisp::converting() = "argument 'values'";
+                        rosetta_lisp::converting() = "argument 'n'";
+                        rosetta_lisp::Param<unsigned long> p0(c.args[0]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::graphics::viridis_colors(p0.get()); }, -1, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "viridis_colors(...)", "    viridis_colors(size_t n) -> NSArray<DMRgb *> *\n", 0);
+}
+void rosetta_objc_92(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 0;
+                if (c.args.size() >= 0 && n >= 2 && n <= 2) {
+                    if (n == 2) {
+                        rosetta_lisp::converting() = "argument 'src'";
+                        rosetta_lisp::Param<const datamunge::image::Image &> p0(c.args[0]);
+                        rosetta_lisp::converting() = "argument 'radius'";
+                        rosetta_lisp::Param<int> p1(c.args[1]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::image::box_blur(p0.get(), p1.get()); }, -1, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "box_blur(...)", "    box_blur(DMImage *src, int radius) -> DMImage *\n", 0);
+}
+void rosetta_objc_213(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 0;
+                if (c.args.size() >= 0 && n >= 1 && n <= 1) {
+                    if (n == 1) {
+                        rosetta_lisp::converting() = "argument 'x'";
                         rosetta_lisp::Param<const std::vector<double> &> p0(c.args[0]);
                         rosetta_lisp::converting() = nullptr;
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::sum_dvector(p0.get()); }, -1, rosetta_lisp::Return::automatic);
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::stats::shapiro_francia_test(p0.get()); }, -1, rosetta_lisp::Return::automatic);
                         return;
                     }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "sum_dvector(...)", "    sum_dvector(NSArray<NSNumber *> *values) -> double\n", 0);
+    rosetta_lisp::no_overload(c, "shapiro_francia_test(...)", "    shapiro_francia_test(NSArray<NSNumber *> *x) -> DMHypothesisTestResult *\n", 0);
 }
-void rosetta_objc_257(rosetta_lisp::Call& c) {
+void rosetta_objc_230(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
                 const std::size_t n = c.args.size() - 0;
                 if (c.args.size() >= 0 && n >= 0 && n <= 0) {
                     if (n == 0) {
-                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::data::faithful(); }, -1, rosetta_lisp::Return::automatic);
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::hello(); }, -1, rosetta_lisp::Return::automatic);
                         return;
                     }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "faithful(...)", "    faithful() -> DMDataFrame * _Nullable\n", 0);
+    rosetta_lisp::no_overload(c, "hello(...)", "    hello()\n", 0);
 }
-void rosetta_objc_545(rosetta_lisp::Call& c) {
+void rosetta_objc_242(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 0;
+                if (c.args.size() >= 0 && n >= 0 && n <= 0) {
+                    if (n == 0) {
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::nn::nn_get_num_threads(); }, -1, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "nn_get_num_threads(...)", "    nn_get_num_threads() -> int\n", 0);
+}
+void rosetta_objc_254(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 0;
+                if (c.args.size() >= 0 && n >= 0 && n <= 0) {
+                    if (n == 0) {
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return ::datamunge::data::eight_schools(); }, -1, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "eight_schools(...)", "    eight_schools() -> DMDataFrame * _Nullable\n", 0);
+}
+void rosetta_objc_561(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2086,7 +2145,7 @@ void rosetta_objc_545(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "create(...)", "    create() -> DMRPlot *\n", 0);
 }
-void rosetta_objc_546(rosetta_lisp::Call& c) {
+void rosetta_objc_562(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2107,7 +2166,7 @@ void rosetta_objc_546(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "size(...)", "    size(size_t width, size_t height) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_547(rosetta_lisp::Call& c) {
+void rosetta_objc_563(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2126,7 +2185,7 @@ void rosetta_objc_547(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "dpi(...)", "    dpi(double value) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_548(rosetta_lisp::Call& c) {
+void rosetta_objc_564(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2145,7 +2204,7 @@ void rosetta_objc_548(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "title(...)", "    title(NSString *value) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_549(rosetta_lisp::Call& c) {
+void rosetta_objc_565(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2164,7 +2223,7 @@ void rosetta_objc_549(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "subtitle(...)", "    subtitle(NSString *value) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_550(rosetta_lisp::Call& c) {
+void rosetta_objc_566(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2183,7 +2242,7 @@ void rosetta_objc_550(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "x_label(...)", "    x_label(NSString *value) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_551(rosetta_lisp::Call& c) {
+void rosetta_objc_567(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2202,7 +2261,7 @@ void rosetta_objc_551(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "y_label(...)", "    y_label(NSString *value) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_552(rosetta_lisp::Call& c) {
+void rosetta_objc_568(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2221,7 +2280,7 @@ void rosetta_objc_552(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "xlab(...)", "    xlab(NSString *value) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_553(rosetta_lisp::Call& c) {
+void rosetta_objc_569(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2240,7 +2299,7 @@ void rosetta_objc_553(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ylab(...)", "    ylab(NSString *value) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_554(rosetta_lisp::Call& c) {
+void rosetta_objc_570(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2259,7 +2318,7 @@ void rosetta_objc_554(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_title(...)", "    set_title(NSString *value) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_555(rosetta_lisp::Call& c) {
+void rosetta_objc_571(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2278,7 +2337,7 @@ void rosetta_objc_555(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_subtitle(...)", "    set_subtitle(NSString *value) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_556(rosetta_lisp::Call& c) {
+void rosetta_objc_572(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2297,7 +2356,7 @@ void rosetta_objc_556(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_xlab(...)", "    set_xlab(NSString *value) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_557(rosetta_lisp::Call& c) {
+void rosetta_objc_573(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2316,7 +2375,7 @@ void rosetta_objc_557(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_ylab(...)", "    set_ylab(NSString *value) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_558(rosetta_lisp::Call& c) {
+void rosetta_objc_574(rosetta_lisp::Call& c) {
     for (int pass = 0; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2367,7 +2426,7 @@ void rosetta_objc_558(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "set_col(...)", "    set_col(DMRgb *color) -> DMRPlot *\n    set_col(NSString *color) -> DMRPlot *\n    set_col(NSString *color) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_559(rosetta_lisp::Call& c) {
+void rosetta_objc_575(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2386,7 +2445,7 @@ void rosetta_objc_559(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "background(...)", "    background(DMRgb *color) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_560(rosetta_lisp::Call& c) {
+void rosetta_objc_576(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2405,7 +2464,7 @@ void rosetta_objc_560(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "axis_color(...)", "    axis_color(DMRgb *color) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_561(rosetta_lisp::Call& c) {
+void rosetta_objc_577(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2424,7 +2483,7 @@ void rosetta_objc_561(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "grid_color(...)", "    grid_color(DMRgb *color) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_562(rosetta_lisp::Call& c) {
+void rosetta_objc_578(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2447,7 +2506,7 @@ void rosetta_objc_562(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "show_grid(...)", "    show_grid(BOOL enabled = YES) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_563(rosetta_lisp::Call& c) {
+void rosetta_objc_579(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2468,7 +2527,26 @@ void rosetta_objc_563(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "x_limits(...)", "    x_limits(double minX, double maxX) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_564(rosetta_lisp::Call& c) {
+void rosetta_objc_580(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 1;
+                if (c.args.size() >= 1 && n >= 1 && n <= 1) {
+                    auto* native = rosetta_lisp::native<datamunge::graphics::RPlot>(c.args[0]);
+                    if (n == 1) {
+                        rosetta_lisp::converting() = "argument 'ratio'";
+                        rosetta_lisp::Param<double> p0(c.args[1]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return native->aspect(p0.get()); }, 0, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "aspect(...)", "    aspect(double ratio) -> DMRPlot *\n", 1);
+}
+void rosetta_objc_581(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2489,7 +2567,7 @@ void rosetta_objc_564(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "y_limits(...)", "    y_limits(double minY, double maxY) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_565(rosetta_lisp::Call& c) {
+void rosetta_objc_582(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2510,7 +2588,7 @@ void rosetta_objc_565(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "xlim(...)", "    xlim(double minX, double maxX) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_566(rosetta_lisp::Call& c) {
+void rosetta_objc_583(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2531,7 +2609,7 @@ void rosetta_objc_566(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ylim(...)", "    ylim(double minY, double maxY) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_567(rosetta_lisp::Call& c) {
+void rosetta_objc_584(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2554,7 +2632,7 @@ void rosetta_objc_567(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "hide_axes(...)", "    hide_axes(BOOL enabled = YES) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_568(rosetta_lisp::Call& c) {
+void rosetta_objc_585(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2573,7 +2651,7 @@ void rosetta_objc_568(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "x_tick_labels(...)", "    x_tick_labels(NSArray<NSString *> *labels) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_569(rosetta_lisp::Call& c) {
+void rosetta_objc_586(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2594,7 +2672,7 @@ void rosetta_objc_569(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "x_ticks(...)", "    x_ticks(NSArray<NSNumber *> *positions, NSArray<NSString *> *labels) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_570(rosetta_lisp::Call& c) {
+void rosetta_objc_587(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2613,7 +2691,7 @@ void rosetta_objc_570(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "y_tick_labels(...)", "    y_tick_labels(NSArray<NSString *> *labels) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_571(rosetta_lisp::Call& c) {
+void rosetta_objc_588(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2634,7 +2712,7 @@ void rosetta_objc_571(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "y_ticks(...)", "    y_ticks(NSArray<NSNumber *> *positions, NSArray<NSString *> *labels) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_572(rosetta_lisp::Call& c) {
+void rosetta_objc_589(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2659,7 +2737,7 @@ void rosetta_objc_572(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "margins(...)", "    margins(double left, double right, double top, double bottom) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_573(rosetta_lisp::Call& c) {
+void rosetta_objc_590(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2678,7 +2756,7 @@ void rosetta_objc_573(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "tick_font_size(...)", "    tick_font_size(double pixels) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_574(rosetta_lisp::Call& c) {
+void rosetta_objc_591(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2701,7 +2779,7 @@ void rosetta_objc_574(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "pretty_ticks(...)", "    pretty_ticks(BOOL enabled = YES) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_575(rosetta_lisp::Call& c) {
+void rosetta_objc_592(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2760,7 +2838,7 @@ void rosetta_objc_575(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "plot(...)", "    plot(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, NSString *type = @\"p\", NSString *label = @\"\", DMRgb *color = <C++ default>) -> DMRPlot *\n", 0);
 }
-void rosetta_objc_576(rosetta_lisp::Call& c) {
+void rosetta_objc_593(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2811,7 +2889,7 @@ void rosetta_objc_576(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "hist(...)", "    hist(NSArray<NSNumber *> *data, size_t bins = 10, NSString *label = @\"\", DMRgb *color = <C++ default>) -> DMRPlot *\n", 0);
 }
-void rosetta_objc_577(rosetta_lisp::Call& c) {
+void rosetta_objc_594(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2862,7 +2940,7 @@ void rosetta_objc_577(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "barplot(...)", "    barplot(NSArray<NSNumber *> *heights, NSArray<NSString *> *names = <C++ default>, NSString *label = @\"\", DMRgb *color = <C++ default>) -> DMRPlot *\n", 0);
 }
-void rosetta_objc_578(rosetta_lisp::Call& c) {
+void rosetta_objc_595(rosetta_lisp::Call& c) {
     for (int pass = 0; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2922,7 +3000,7 @@ void rosetta_objc_578(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "boxplot(...)", "    boxplot(NSArray<NSArray<NSNumber *> *> *groups, NSArray<NSString *> *names = <C++ default>, DMRgb *color = <C++ default>) -> DMRPlot *\n    boxplot(NSArray<NSArray<NSNumber *> *> *groups, NSArray<NSString *> *names, NSArray<DMRgb *> *colors) -> DMRPlot *\n", 0);
 }
-void rosetta_objc_579(rosetta_lisp::Call& c) {
+void rosetta_objc_596(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -2960,7 +3038,7 @@ void rosetta_objc_579(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "pie(...)", "    pie(NSArray<NSNumber *> *values, NSArray<NSString *> *names = <C++ default>, NSArray<DMRgb *> *colors = <C++ default>) -> DMRPlot *\n", 0);
 }
-void rosetta_objc_580(rosetta_lisp::Call& c) {
+void rosetta_objc_597(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3027,7 +3105,7 @@ void rosetta_objc_580(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "curve(...)", "    curve(DMCallback *f, double from, double to, size_t n = 101, NSString *label = @\"\", DMRgb *color = <C++ default>) -> DMRPlot *\n", 0);
 }
-void rosetta_objc_581(rosetta_lisp::Call& c) {
+void rosetta_objc_598(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3065,7 +3143,7 @@ void rosetta_objc_581(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "qqnorm(...)", "    qqnorm(NSArray<NSNumber *> *data, NSString *label = @\"sample\", DMRgb *color = <C++ default>) -> DMRPlot *\n", 0);
 }
-void rosetta_objc_582(rosetta_lisp::Call& c) {
+void rosetta_objc_599(rosetta_lisp::Call& c) {
     for (int pass = 0; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3187,7 +3265,7 @@ void rosetta_objc_582(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "points(...)", "    points(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, NSString *label = @\"\", DMRgb *color = <C++ default>, double markerSize = 4.0) -> DMRPlot *\n    points(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, DMRgb *color, double markerSize = 4.0) -> DMRPlot *\n    points(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, NSString *label) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_583(rosetta_lisp::Call& c) {
+void rosetta_objc_600(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3223,7 +3301,7 @@ void rosetta_objc_583(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "points_colored(...)", "    points_colored(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, NSArray<DMRgb *> *colors, double markerSize = 4.0) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_584(rosetta_lisp::Call& c) {
+void rosetta_objc_601(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3283,7 +3361,7 @@ void rosetta_objc_584(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "line(...)", "    line(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, NSString *label = @\"\", DMRgb *color = <C++ default>, double strokeWidth = 2.0) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_585(rosetta_lisp::Call& c) {
+void rosetta_objc_602(rosetta_lisp::Call& c) {
     for (int pass = 0; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3405,7 +3483,26 @@ void rosetta_objc_585(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "lines(...)", "    lines(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, NSString *label = @\"\", DMRgb *color = <C++ default>, double strokeWidth = 2.0) -> DMRPlot *\n    lines(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, DMRgb *color, double strokeWidth = 2.0) -> DMRPlot *\n    lines(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, NSString *label) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_586(rosetta_lisp::Call& c) {
+void rosetta_objc_603(rosetta_lisp::Call& c) {
+    for (int pass = 1; pass < 2; ++pass) {
+        const bool strict = pass == 0; (void)strict;
+            {
+                const std::size_t n = c.args.size() - 1;
+                if (c.args.size() >= 1 && n >= 1 && n <= 1) {
+                    auto* native = rosetta_lisp::native<datamunge::graphics::RPlot>(c.args[0]);
+                    if (n == 1) {
+                        rosetta_lisp::converting() = "argument 'shape'";
+                        rosetta_lisp::Param<datamunge::graphics::MarkerShape> p0(c.args[1]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return native->marker(p0.get()); }, 0, rosetta_lisp::Return::automatic);
+                        return;
+                    }
+                }
+            }
+    }
+    rosetta_lisp::no_overload(c, "marker(...)", "    marker(DMMarkerShape shape) -> DMRPlot *\n", 1);
+}
+void rosetta_objc_604(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3465,7 +3562,7 @@ void rosetta_objc_586(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "bars(...)", "    bars(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, NSString *label = @\"\", DMRgb *color = <C++ default>, double barWidth = 0.8) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_587(rosetta_lisp::Call& c) {
+void rosetta_objc_605(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3557,7 +3654,7 @@ void rosetta_objc_587(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "box(...)", "    box(double position, double whiskerLo, double q1, double median, double q3, double whiskerHi, NSArray<NSNumber *> *outliers = <C++ default>, DMRgb *color = <C++ default>, double width = 0.6) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_588(rosetta_lisp::Call& c) {
+void rosetta_objc_606(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3602,7 +3699,7 @@ void rosetta_objc_588(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "abline(...)", "    abline(double intercept, double slope, DMRgb *color = <C++ default>, double strokeWidth = 1.0) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_589(rosetta_lisp::Call& c) {
+void rosetta_objc_607(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3641,7 +3738,7 @@ void rosetta_objc_589(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "abline_h(...)", "    abline_h(double yValue, DMRgb *color = <C++ default>, double strokeWidth = 1.0) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_590(rosetta_lisp::Call& c) {
+void rosetta_objc_608(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3680,7 +3777,7 @@ void rosetta_objc_590(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "abline_v(...)", "    abline_v(double xValue, DMRgb *color = <C++ default>, double strokeWidth = 1.0) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_591(rosetta_lisp::Call& c) {
+void rosetta_objc_609(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3719,7 +3816,7 @@ void rosetta_objc_591(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "qqline(...)", "    qqline(NSArray<NSNumber *> *data, DMRgb *color = <C++ default>, double strokeWidth = 1.5) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_592(rosetta_lisp::Call& c) {
+void rosetta_objc_610(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3740,12 +3837,12 @@ void rosetta_objc_592(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "legend(...)", "    legend(NSArray<NSString *> *labels, NSArray<DMRgb *> *colors) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_593(rosetta_lisp::Call& c) {
+void rosetta_objc_611(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
                 const std::size_t n = c.args.size() - 1;
-                if (c.args.size() >= 1 && n >= 3 && n <= 5) {
+                if (c.args.size() >= 1 && n >= 3 && n <= 6) {
                     auto* native = rosetta_lisp::native<datamunge::graphics::RPlot>(c.args[0]);
                     if (n == 3) {
                         rosetta_lisp::converting() = "argument 'x'";
@@ -3786,12 +3883,29 @@ void rosetta_objc_593(rosetta_lisp::Call& c) {
                         rosetta_lisp::call(c, [&]() -> decltype(auto) { return native->text(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, 0, rosetta_lisp::Return::automatic);
                         return;
                     }
+                    if (n == 6) {
+                        rosetta_lisp::converting() = "argument 'x'";
+                        rosetta_lisp::Param<double> p0(c.args[1]);
+                        rosetta_lisp::converting() = "argument 'y'";
+                        rosetta_lisp::Param<double> p1(c.args[2]);
+                        rosetta_lisp::converting() = "argument 'label'";
+                        rosetta_lisp::Param<std::__cxx11::basic_string<char>> p2(c.args[3]);
+                        rosetta_lisp::converting() = "argument 'color'";
+                        rosetta_lisp::Param<datamunge::graphics::RGB> p3(c.args[4]);
+                        rosetta_lisp::converting() = "argument 'fontSize'";
+                        rosetta_lisp::Param<double> p4(c.args[5]);
+                        rosetta_lisp::converting() = "argument 'hjust'";
+                        rosetta_lisp::Param<double> p5(c.args[6]);
+                        rosetta_lisp::converting() = nullptr;
+                        rosetta_lisp::call(c, [&]() -> decltype(auto) { return native->text(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, 0, rosetta_lisp::Return::automatic);
+                        return;
+                    }
                 }
             }
     }
-    rosetta_lisp::no_overload(c, "text(...)", "    text(double x, double y, NSString *label, DMRgb *color = <C++ default>, double fontSize = 14.0) -> DMRPlot *\n", 1);
+    rosetta_lisp::no_overload(c, "text(...)", "    text(double x, double y, NSString *label, DMRgb *color = <C++ default>, double fontSize = 14.0, double hjust = 0.5) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_594(rosetta_lisp::Call& c) {
+void rosetta_objc_612(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3836,7 +3950,7 @@ void rosetta_objc_594(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "polygon(...)", "    polygon(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, DMRgb *color = <C++ default>, BOOL filled = YES) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_595(rosetta_lisp::Call& c) {
+void rosetta_objc_613(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3904,7 +4018,7 @@ void rosetta_objc_595(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "image(...)", "    image(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, NSArray<NSArray<NSNumber *> *> *z, NSArray<DMRgb *> *palette = <C++ default>, double zMin = <C++ default>, double zMax = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_596(rosetta_lisp::Call& c) {
+void rosetta_objc_614(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -3961,7 +4075,7 @@ void rosetta_objc_596(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "segments(...)", "    segments(NSArray<NSNumber *> *x0, NSArray<NSNumber *> *y0, NSArray<NSNumber *> *x1, NSArray<NSNumber *> *y1, DMRgb *color = <C++ default>, double strokeWidth = 1.0) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_597(rosetta_lisp::Call& c) {
+void rosetta_objc_615(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4021,7 +4135,7 @@ void rosetta_objc_597(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "steps(...)", "    steps(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, NSString *label = @\"\", DMRgb *color = <C++ default>, double strokeWidth = 2.0) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_598(rosetta_lisp::Call& c) {
+void rosetta_objc_616(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4081,7 +4195,7 @@ void rosetta_objc_598(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "stems(...)", "    stems(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, double baseline = 0.0, DMRgb *color = <C++ default>, double strokeWidth = 2.0) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_599(rosetta_lisp::Call& c) {
+void rosetta_objc_617(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4141,7 +4255,7 @@ void rosetta_objc_599(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "lollipop(...)", "    lollipop(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, double baseline = 0.0, DMRgb *color = <C++ default>, double markerSize = 4.0) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_600(rosetta_lisp::Call& c) {
+void rosetta_objc_618(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4186,7 +4300,7 @@ void rosetta_objc_600(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "area(...)", "    area(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, double baseline = 0.0, DMRgb *color = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_601(rosetta_lisp::Call& c) {
+void rosetta_objc_619(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4222,7 +4336,7 @@ void rosetta_objc_601(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ribbon(...)", "    ribbon(NSArray<NSNumber *> *x, NSArray<NSNumber *> *lower, NSArray<NSNumber *> *upper, DMRgb *color = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_602(rosetta_lisp::Call& c) {
+void rosetta_objc_620(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4290,7 +4404,7 @@ void rosetta_objc_602(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "error_bars(...)", "    error_bars(NSArray<NSNumber *> *x, NSArray<NSNumber *> *lower, NSArray<NSNumber *> *upper, double capWidth = 0.12, DMRgb *color = <C++ default>, double strokeWidth = 2.0) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_603(rosetta_lisp::Call& c) {
+void rosetta_objc_621(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4347,7 +4461,7 @@ void rosetta_objc_603(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "rectangles(...)", "    rectangles(NSArray<NSNumber *> *left, NSArray<NSNumber *> *bottom, NSArray<NSNumber *> *right, NSArray<NSNumber *> *top, NSString *label = @\"\", DMRgb *color = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_604(rosetta_lisp::Call& c) {
+void rosetta_objc_622(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4407,7 +4521,7 @@ void rosetta_objc_604(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "horizontal_bars(...)", "    horizontal_bars(NSArray<NSNumber *> *positions, NSArray<NSNumber *> *values, NSString *label = @\"\", DMRgb *color = <C++ default>, double barHeight = 0.8) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_605(rosetta_lisp::Call& c) {
+void rosetta_objc_623(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4467,7 +4581,7 @@ void rosetta_objc_605(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "grouped_bars(...)", "    grouped_bars(NSArray<NSNumber *> *x, NSArray<NSArray<NSNumber *> *> *values, NSArray<NSString *> *labels = <C++ default>, NSArray<DMRgb *> *colors = <C++ default>, double groupWidth = 0.8) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_606(rosetta_lisp::Call& c) {
+void rosetta_objc_624(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4527,7 +4641,7 @@ void rosetta_objc_606(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "stacked_bars(...)", "    stacked_bars(NSArray<NSNumber *> *x, NSArray<NSArray<NSNumber *> *> *values, NSArray<NSString *> *labels = <C++ default>, NSArray<DMRgb *> *colors = <C++ default>, double barWidth = 0.8) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_607(rosetta_lisp::Call& c) {
+void rosetta_objc_625(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4587,7 +4701,7 @@ void rosetta_objc_607(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "waterfall(...)", "    waterfall(NSArray<NSNumber *> *x, NSArray<NSNumber *> *changes, double barWidth = 0.8, DMRgb *increase = <C++ default>, DMRgb *decrease = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_608(rosetta_lisp::Call& c) {
+void rosetta_objc_626(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4639,7 +4753,7 @@ void rosetta_objc_608(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ecdf(...)", "    ecdf(NSArray<NSNumber *> *sample, NSString *label = @\"\", DMRgb *color = <C++ default>, double strokeWidth = 2.0) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_609(rosetta_lisp::Call& c) {
+void rosetta_objc_627(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4691,7 +4805,7 @@ void rosetta_objc_609(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "rug(...)", "    rug(NSArray<NSNumber *> *x, double bottom = 0.0, double top = 0.05, DMRgb *color = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_610(rosetta_lisp::Call& c) {
+void rosetta_objc_628(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4730,7 +4844,7 @@ void rosetta_objc_610(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "density(...)", "    density(NSArray<NSNumber *> *sample, NSString *label = @\"\", DMRgb *color = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_611(rosetta_lisp::Call& c) {
+void rosetta_objc_629(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4775,7 +4889,7 @@ void rosetta_objc_611(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "violin(...)", "    violin(double position, NSArray<NSNumber *> *sample, double width = 0.8, DMRgb *color = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_612(rosetta_lisp::Call& c) {
+void rosetta_objc_630(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4826,7 +4940,7 @@ void rosetta_objc_612(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "bubbles(...)", "    bubbles(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, NSArray<NSNumber *> *radii, NSString *label = @\"\", DMRgb *color = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_613(rosetta_lisp::Call& c) {
+void rosetta_objc_631(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4902,7 +5016,7 @@ void rosetta_objc_613(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "arrows(...)", "    arrows(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, NSArray<NSNumber *> *dx, NSArray<NSNumber *> *dy, double headFraction = 0.22, DMRgb *color = <C++ default>, double strokeWidth = 2.0) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_614(rosetta_lisp::Call& c) {
+void rosetta_objc_632(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -4959,7 +5073,7 @@ void rosetta_objc_614(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "contour(...)", "    contour(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, NSArray<NSArray<NSNumber *> *> *z, double level, DMRgb *color = <C++ default>, double strokeWidth = 2.0) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_615(rosetta_lisp::Call& c) {
+void rosetta_objc_633(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5043,7 +5157,7 @@ void rosetta_objc_615(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "candlesticks(...)", "    candlesticks(NSArray<NSNumber *> *x, NSArray<NSNumber *> *open, NSArray<NSNumber *> *high, NSArray<NSNumber *> *low, NSArray<NSNumber *> *close_, double width = 0.6, DMRgb *rising = <C++ default>, DMRgb *falling = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_616(rosetta_lisp::Call& c) {
+void rosetta_objc_634(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5127,7 +5241,7 @@ void rosetta_objc_616(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ohlc(...)", "    ohlc(NSArray<NSNumber *> *x, NSArray<NSNumber *> *open, NSArray<NSNumber *> *high, NSArray<NSNumber *> *low, NSArray<NSNumber *> *close_, double width = 0.6, DMRgb *rising = <C++ default>, DMRgb *falling = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_617(rosetta_lisp::Call& c) {
+void rosetta_objc_635(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5178,7 +5292,7 @@ void rosetta_objc_617(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "dumbbell(...)", "    dumbbell(NSArray<NSNumber *> *positions, NSArray<NSNumber *> *start, NSArray<NSNumber *> *end, DMRgb *first = <C++ default>, DMRgb *second = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_618(rosetta_lisp::Call& c) {
+void rosetta_objc_636(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5217,7 +5331,7 @@ void rosetta_objc_618(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "dot_stack(...)", "    dot_stack(NSArray<NSNumber *> *sample, DMRgb *color = <C++ default>, double markerSize = 4.0) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_619(rosetta_lisp::Call& c) {
+void rosetta_objc_637(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5285,7 +5399,7 @@ void rosetta_objc_619(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "population_pyramid(...)", "    population_pyramid(NSArray<NSNumber *> *positions, NSArray<NSNumber *> *left, NSArray<NSNumber *> *right, NSString *leftLabel = @\"\", NSString *rightLabel = @\"\", double barHeight = 0.8) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_620(rosetta_lisp::Call& c) {
+void rosetta_objc_638(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5324,7 +5438,7 @@ void rosetta_objc_620(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "frequency_polygon(...)", "    frequency_polygon(NSArray<NSNumber *> *sample, size_t bins = 10, DMRgb *color = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_621(rosetta_lisp::Call& c) {
+void rosetta_objc_639(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5356,7 +5470,7 @@ void rosetta_objc_621(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "qqplot(...)", "    qqplot(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, DMRgb *color = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_622(rosetta_lisp::Call& c) {
+void rosetta_objc_640(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5388,7 +5502,7 @@ void rosetta_objc_622(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "bland_altman(...)", "    bland_altman(NSArray<NSNumber *> *first, NSArray<NSNumber *> *second, DMRgb *color = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_623(rosetta_lisp::Call& c) {
+void rosetta_objc_641(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5433,7 +5547,7 @@ void rosetta_objc_623(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "autocorrelation(...)", "    autocorrelation(NSArray<NSNumber *> *sample, size_t maxLag, BOOL partial = NO, DMRgb *color = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_624(rosetta_lisp::Call& c) {
+void rosetta_objc_642(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5473,7 +5587,7 @@ void rosetta_objc_624(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "forest(...)", "    forest(NSArray<NSNumber *> *positions, NSArray<NSNumber *> *estimate, NSArray<NSNumber *> *lower, NSArray<NSNumber *> *upper, DMRgb *color = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_625(rosetta_lisp::Call& c) {
+void rosetta_objc_643(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5512,7 +5626,7 @@ void rosetta_objc_625(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "pareto(...)", "    pareto(NSArray<NSNumber *> *counts, NSArray<NSString *> *labels = <C++ default>, DMRgb *color = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_626(rosetta_lisp::Call& c) {
+void rosetta_objc_644(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5544,7 +5658,7 @@ void rosetta_objc_626(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "stacked_area(...)", "    stacked_area(NSArray<NSNumber *> *x, NSArray<NSArray<NSNumber *> *> *values, NSArray<DMRgb *> *colors = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_627(rosetta_lisp::Call& c) {
+void rosetta_objc_645(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5583,7 +5697,7 @@ void rosetta_objc_627(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "parallel_coordinates(...)", "    parallel_coordinates(NSArray<NSArray<NSNumber *> *> *rows, NSArray<NSString *> *labels = <C++ default>, DMRgb *color = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_628(rosetta_lisp::Call& c) {
+void rosetta_objc_646(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5622,7 +5736,7 @@ void rosetta_objc_628(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "ternary(...)", "    ternary(NSArray<NSArray<NSNumber *> *> *values, NSArray<NSString *> *labels = <C++ default>, DMRgb *color = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_629(rosetta_lisp::Call& c) {
+void rosetta_objc_647(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5658,7 +5772,7 @@ void rosetta_objc_629(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "wireframe(...)", "    wireframe(NSArray<NSNumber *> *x, NSArray<NSNumber *> *y, NSArray<NSArray<NSNumber *> *> *z, DMRgb *color = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_630(rosetta_lisp::Call& c) {
+void rosetta_objc_648(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5697,7 +5811,7 @@ void rosetta_objc_630(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "treemap(...)", "    treemap(NSArray<NSNumber *> *weights, NSArray<NSString *> *labels = <C++ default>, NSArray<DMRgb *> *colors = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_631(rosetta_lisp::Call& c) {
+void rosetta_objc_649(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5733,7 +5847,7 @@ void rosetta_objc_631(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "arc_diagram(...)", "    arc_diagram(NSArray<NSNumber *> *positions, NSArray<NSNumber *> *from, NSArray<NSNumber *> *to, DMRgb *color = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_632(rosetta_lisp::Call& c) {
+void rosetta_objc_650(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5769,7 +5883,7 @@ void rosetta_objc_632(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "choropleth(...)", "    choropleth(NSArray<NSArray<NSNumber *> *> *x, NSArray<NSArray<NSNumber *> *> *y, NSArray<NSNumber *> *values, NSArray<DMRgb *> *palette = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_633(rosetta_lisp::Call& c) {
+void rosetta_objc_651(rosetta_lisp::Call& c) {
     for (int pass = 1; pass < 2; ++pass) {
         const bool strict = pass == 0; (void)strict;
             {
@@ -5808,7 +5922,7 @@ void rosetta_objc_633(rosetta_lisp::Call& c) {
     }
     rosetta_lisp::no_overload(c, "radar(...)", "    radar(NSArray<NSNumber *> *values, NSArray<NSString *> *labels = <C++ default>, DMRgb *color = <C++ default>) -> DMRPlot *\n", 1);
 }
-void rosetta_objc_634(rosetta_lisp::Call& c) {
+void rosetta_objc_652(rosetta_lisp::Call& c) {
     const unsigned long long subclass = c.args.empty() || c.args[0].kind != rosetta_lisp::tag_int ? 0 : static_cast<unsigned long long>(c.args[0].integer);
     (void)subclass;
     for (int pass = 0; pass < 2; ++pass) {

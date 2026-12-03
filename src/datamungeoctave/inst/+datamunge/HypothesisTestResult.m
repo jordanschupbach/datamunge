@@ -50,73 +50,73 @@ classdef HypothesisTestResult < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1917, false, varargin{:});
+      __datamunge__(-2, obj, 2258, false, varargin{:});
     end
     function v = get.statistic (obj)
-      v = __datamunge__(1895, obj);
+      v = __datamunge__(2236, obj);
     end
     function set.statistic (obj, v)
-      __datamunge__(1896, obj, v);
+      __datamunge__(2237, obj, v);
     end
     function v = get.parameter1 (obj)
-      v = __datamunge__(1897, obj);
+      v = __datamunge__(2238, obj);
     end
     function set.parameter1 (obj, v)
-      __datamunge__(1898, obj, v);
+      __datamunge__(2239, obj, v);
     end
     function v = get.parameter2 (obj)
-      v = __datamunge__(1899, obj);
+      v = __datamunge__(2240, obj);
     end
     function set.parameter2 (obj, v)
-      __datamunge__(1900, obj, v);
+      __datamunge__(2241, obj, v);
     end
     function v = get.p_value (obj)
-      v = __datamunge__(1901, obj);
+      v = __datamunge__(2242, obj);
     end
     function set.p_value (obj, v)
-      __datamunge__(1902, obj, v);
+      __datamunge__(2243, obj, v);
     end
     function v = get.estimate1 (obj)
-      v = __datamunge__(1903, obj);
+      v = __datamunge__(2244, obj);
     end
     function set.estimate1 (obj, v)
-      __datamunge__(1904, obj, v);
+      __datamunge__(2245, obj, v);
     end
     function v = get.estimate2 (obj)
-      v = __datamunge__(1905, obj);
+      v = __datamunge__(2246, obj);
     end
     function set.estimate2 (obj, v)
-      __datamunge__(1906, obj, v);
+      __datamunge__(2247, obj, v);
     end
     function v = get.conf_int_lower (obj)
-      v = __datamunge__(1907, obj);
+      v = __datamunge__(2248, obj);
     end
     function set.conf_int_lower (obj, v)
-      __datamunge__(1908, obj, v);
+      __datamunge__(2249, obj, v);
     end
     function v = get.conf_int_upper (obj)
-      v = __datamunge__(1909, obj);
+      v = __datamunge__(2250, obj);
     end
     function set.conf_int_upper (obj, v)
-      __datamunge__(1910, obj, v);
+      __datamunge__(2251, obj, v);
     end
     function v = get.has_conf_int (obj)
-      v = __datamunge__(1911, obj);
+      v = __datamunge__(2252, obj);
     end
     function set.has_conf_int (obj, v)
-      __datamunge__(1912, obj, v);
+      __datamunge__(2253, obj, v);
     end
     function v = get.alternative (obj)
-      v = __datamunge__(1913, obj);
+      v = __datamunge__(2254, obj);
     end
     function set.alternative (obj, v)
-      __datamunge__(1914, obj, v);
+      __datamunge__(2255, obj, v);
     end
     function v = get.method (obj)
-      v = __datamunge__(1915, obj);
+      v = __datamunge__(2256, obj);
     end
     function set.method (obj, v)
-      __datamunge__(1916, obj, v);
+      __datamunge__(2257, obj, v);
     end
   end
 end

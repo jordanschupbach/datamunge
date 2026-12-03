@@ -26,7 +26,7 @@ classdef ArbitraryFunction < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 354, ~strcmp (class (obj), 'datamunge.ArbitraryFunction'), varargin{:});
+      __datamunge__(-2, obj, 375, ~strcmp (class (obj), 'datamunge.ArbitraryFunction'), varargin{:});
     end
     function r = evaluate (obj, coordinates)
       % evaluate  Evaluates the objective at `coordinates`.
@@ -40,7 +40,7 @@ classdef ArbitraryFunction < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::optim::ArbitraryFunction::evaluate(const std::vector<double> & coordinates)
-      r = __datamunge__(353, obj, coordinates);
+      r = __datamunge__(374, obj, coordinates);
     end
   end
 end

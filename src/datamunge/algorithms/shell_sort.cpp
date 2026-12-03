@@ -1,58 +1,31 @@
 /// @file shell_sort.cpp
-/// @brief Same-execution Shell and insertion work with bounded histories.
-#include <algorithm>
+/// @brief C++ wrappers over the C Shell and insertion sort work producer (shell_sort.h).
+#include <datamunge/algorithms/shell_sort.h>
 #include <datamunge/algorithms/shell_sort.hpp>
-#include <limits>
-#include <numeric>
-#include <random>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
+
 #include <utility>
 /// @brief Canonical checked native producers and owned algorithm values.
 namespace datamunge::algorithms {
-/// @brief Private invocation-local checked helpers.
 namespace {
-/// @brief Run actual gapped insertion, optionally recording completed passes.
-/// @param a Owned keys.
-/// @param o Policy.
-/// @param trace Capture passes.
-/// @param insertion Use only gap one.
-/// @return Actual sorted result.
+/// @brief Sort through C and convert the owned result.
 ShellSortRun run(std::vector<int> a, const ShellSortOptions& o, bool trace, bool insertion) {
-  if (o.max_keys && a.size() > o.max_keys)
-    throw std::length_error("shell: keys");
+  datamunge_algorithms_ShellSortRun c{};
+  base::check(datamunge_algorithms_shell_sort_run(
+      a.data(), a.size(), {o.max_keys, o.max_comparisons, o.max_history_values}, trace ? 1 : 0, insertion ? 1 : 0, &c));
+  struct Free {
+    datamunge_algorithms_ShellSortRun* r;
+    ~Free() { datamunge_algorithms_ShellSortRun_free(r); }
+  } guard{&c};
   ShellSortRun r;
-  r.values             = std::move(a);
-  const auto  n        = r.values.size();
-  std::size_t retained = 0;
-  for (std::size_t gap = insertion ? (n > 1 ? 1 : 0) : n / 2; gap; gap = insertion ? 0 : gap / 2) {
-    const auto before = r.comparisons, shifted = r.shifts;
-    for (std::size_t i = gap; i < n; ++i) {
-      const int key = r.values[i];
-      auto      j   = i;
-      while (j >= gap) {
-        if (r.comparisons == std::numeric_limits<std::size_t>::max() ||
-            (o.max_comparisons && r.comparisons >= o.max_comparisons))
-          throw std::length_error("shell: comparisons");
-        ++r.comparisons;
-        if (r.values[j - gap] <= key)
-          break;
-        r.values[j] = r.values[j - gap];
-        j -= gap;
-        if (r.shifts == std::numeric_limits<std::size_t>::max())
-          throw std::length_error("shell: shifts");
-        ++r.shifts;
-      }
-      r.values[j] = key;
-    }
-    if (trace) {
-      if (n == std::numeric_limits<std::size_t>::max() ||
-          retained > std::numeric_limits<std::size_t>::max() - n - 1)
-        throw std::length_error("shell: history capacity");
-      retained += n + 1;
-      if (o.max_history_values && retained > o.max_history_values)
-        throw std::length_error("shell: history");
-      r.passes.push_back({gap, r.comparisons - before, r.shifts - shifted, r.values});
-    }
+  r.values      = std::move(a);
+  r.comparisons = c.comparisons;
+  r.shifts      = c.shifts;
+  r.passes.reserve(c.passes_size);
+  for (std::size_t i = 0; i < c.passes_size; ++i) {
+    const int* after = c.afters + i * c.size;
+    r.passes.push_back(
+        {c.passes[i].gap, c.passes[i].comparisons, c.passes[i].shifts, std::vector<int>(after, after + c.size)});
   }
   return r;
 }
@@ -70,13 +43,13 @@ std::vector<int> shell_sort(std::vector<int> a) {
   return shell_sort_run(std::move(a)).values;
 }
 std::vector<std::vector<int>> shell_sort_example_arrays() {
-  std::mt19937                  rng(3);
+  std::vector<int> flat(DATAMUNGE_ALGORITHMS_SHELL_SORT_EXAMPLE_TOTAL);
+  datamunge_algorithms_shell_sort_example_arrays(flat.data());
   std::vector<std::vector<int>> out;
+  std::size_t                   offset = 0;
   for (int n = 10; n <= 400; n += 10) {
-    std::vector<int> v(n);
-    std::iota(v.begin(), v.end(), 0);
-    std::shuffle(v.begin(), v.end(), rng);
-    out.push_back(std::move(v));
+    out.emplace_back(flat.begin() + offset, flat.begin() + offset + n);
+    offset += n;
   }
   return out;
 }

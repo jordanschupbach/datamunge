@@ -58,7 +58,7 @@ public class SAGA extends NativeObject {
     @SuppressWarnings("this-escape")
     public SAGA() {
         super(RAW);
-        Rosetta.construct(this, SAGA.class, false, 1836);
+        Rosetta.construct(this, SAGA.class, false, 2183);
     }
 
     /**
@@ -79,7 +79,7 @@ public class SAGA extends NativeObject {
     @SuppressWarnings("this-escape")
     public SAGA(SAGAOptions options) {
         super(RAW);
-        Rosetta.construct(this, SAGA.class, false, 1836, options);
+        Rosetta.construct(this, SAGA.class, false, 2183, options);
     }
 
     /**
@@ -107,7 +107,7 @@ public class SAGA extends NativeObject {
      * @see SAGAOptions
      */
     public double optimize(DifferentiableSeparableFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1834, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(2181, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -120,6 +120,6 @@ public class SAGA extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public SAGAOptions options() {
-        return Rosetta.asObject(Rosetta.call(1835, this), SAGAOptions.class);
+        return Rosetta.asObject(Rosetta.call(2182, this), SAGAOptions.class);
     }
 }

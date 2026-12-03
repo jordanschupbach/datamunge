@@ -67,6 +67,12 @@ struct LeastSquaresResult {
 /// @endcode
 template <typename T>
 DenseMatrix<T> gram(const DenseMatrix<T>& X) {
+    if constexpr (decomp_detail::has_c<T>) {
+        using K = decomp_detail::C<T>;
+        DenseMatrix<T> G(X.cols(), X.cols());
+        base::check(K::gram(decomp_detail::cview(X), decomp_detail::view(G)));
+        return G;
+    }
     const std::size_t n = X.rows(), p = X.cols();
     DenseMatrix<T>    G(p, p, T{});
     for (std::size_t i = 0; i < n; ++i)
@@ -107,6 +113,18 @@ DenseMatrix<T> gram(const DenseMatrix<T>& X) {
 template <typename T>
 LeastSquaresResult<T> least_squares(const DenseMatrix<T>& X, const std::vector<T>& y,
                                     LeastSquaresMethod method = LeastSquaresMethod::HouseholderQR) {
+    if constexpr (decomp_detail::has_c<T>) {
+        using K = decomp_detail::C<T>;
+        LeastSquaresResult<T> r;
+        r.method = method;
+        r.coefficients.resize(X.cols());
+        r.residuals.resize(X.rows());
+        std::size_t rank = 0;
+        base::check(K::least_squares(decomp_detail::cview(X), decomp_detail::cview(y), static_cast<datamunge_linalg_LeastSquaresMethod>(method),
+                                     r.coefficients.data(), r.residuals.data(), &r.residual_norm, &rank));
+        r.rank = rank;
+        return r;
+    }
     const std::size_t n = X.rows(), p = X.cols();
     if (y.size() != n) throw std::invalid_argument("least_squares: y.size() != X.rows()");
     if (n < p) throw std::invalid_argument("least_squares: X has fewer rows than columns");
@@ -160,6 +178,12 @@ LeastSquaresResult<T> least_squares(const DenseMatrix<T>& X, const std::vector<T
 /// @endcode
 template <typename T>
 T relative_error(const std::vector<T>& x, const std::vector<T>& reference) {
+    if constexpr (decomp_detail::has_c<T>) {
+        using K = decomp_detail::C<T>;
+        T e{};
+        base::check(K::relative_error(x.data(), x.size(), reference.data(), reference.size(), &e));
+        return e;
+    }
     if (x.size() != reference.size()) throw std::invalid_argument("relative_error: length mismatch");
     T num = T{}, den = T{};
     for (std::size_t i = 0; i < x.size(); ++i) {
@@ -191,6 +215,12 @@ T relative_error(const std::vector<T>& x, const std::vector<T>& reference) {
 /// @endcode
 template <typename T>
 T backward_error(const DenseMatrix<T>& A, const std::vector<T>& x, const std::vector<T>& b) {
+    if constexpr (decomp_detail::has_c<T>) {
+        using K = decomp_detail::C<T>;
+        T e{};
+        base::check(K::backward_error(decomp_detail::cview(A), x.data(), x.size(), b.data(), b.size(), &e));
+        return e;
+    }
     const auto Ax = A * x;
     T          r = T{}, nx = T{}, nb = T{};
     for (std::size_t i = 0; i < b.size(); ++i) {
@@ -236,6 +266,12 @@ DenseMatrix<U> matrix_cast(const DenseMatrix<T>& A) {
 /// @endcode
 template <typename T>
 DenseMatrix<T> vandermonde(const std::vector<T>& x, std::size_t degree) {
+    if constexpr (decomp_detail::has_c<T>) {
+        using K = decomp_detail::C<T>;
+        DenseMatrix<T> V(x.size(), degree + 1);
+        base::check(K::vandermonde(x.data(), x.size(), degree, decomp_detail::view(V)));
+        return V;
+    }
     DenseMatrix<T> V(x.size(), degree + 1, T{1});
     for (std::size_t i = 0; i < x.size(); ++i)
         for (std::size_t j = 1; j <= degree; ++j) V(i, j) = V(i, j - 1) * x[i];
@@ -259,6 +295,11 @@ DenseMatrix<T> vandermonde(const std::vector<T>& x, std::size_t degree) {
 /// @endcode
 template <typename T>
 DenseMatrix<T> equilibrate_columns(DenseMatrix<T> X) {
+    if constexpr (decomp_detail::has_c<T>) {
+        using K = decomp_detail::C<T>;
+        K::equilibrate_columns(decomp_detail::view(X));
+        return X;
+    }
     for (std::size_t j = 0; j < X.cols(); ++j) {
         T norm = T{};
         for (std::size_t i = 0; i < X.rows(); ++i) norm += X(i, j) * X(i, j);
@@ -282,6 +323,11 @@ DenseMatrix<T> equilibrate_columns(DenseMatrix<T> X) {
 /// @endcode
 template <typename T>
 DenseMatrix<T> standardize_columns(DenseMatrix<T> X) {
+    if constexpr (decomp_detail::has_c<T>) {
+        using K = decomp_detail::C<T>;
+        K::standardize_columns(decomp_detail::view(X));
+        return X;
+    }
     const std::size_t n = X.rows();
     for (std::size_t j = 0; j < X.cols(); ++j) {
         T mean = T{};
@@ -307,6 +353,12 @@ DenseMatrix<T> standardize_columns(DenseMatrix<T> X) {
 /// @endcode
 template <typename T>
 DenseMatrix<T> correlation_matrix(const DenseMatrix<T>& X) {
+    if constexpr (decomp_detail::has_c<T>) {
+        using K = decomp_detail::C<T>;
+        DenseMatrix<T> R(X.cols(), X.cols());
+        base::check(K::correlation_matrix(decomp_detail::cview(X), decomp_detail::view(R)));
+        return R;
+    }
     auto R = gram(standardize_columns(X));
     R *= T{1} / static_cast<T>(X.rows() - 1);
     return R;
@@ -346,28 +398,16 @@ struct LeastSquaresAccuracy {
 /// @see least_squares(), svd()
 inline LeastSquaresAccuracy least_squares_accuracy(const DenseMatrix<double>& X, const std::vector<double>& y) {
     LeastSquaresAccuracy a;
-    const auto           XL  = matrix_cast<long double>(X);
-    const auto           ref = svd(XL).solve(std::vector<long double>(y.begin(), y.end()), 1e-30L);
-    a.reference.assign(ref.begin(), ref.end());
-    const auto  fitted = XL * ref;
-    long double rr = 0, ff = 0;
-    for (std::size_t i = 0; i < y.size(); ++i) {
-        rr += (y[i] - fitted[i]) * (y[i] - fitted[i]);
-        ff += fitted[i] * fitted[i];
-    }
-    a.tan_theta        = static_cast<double>(std::sqrt(rr / ff));
-    a.condition_number = svd(X).condition_number();
-    a.equilibrated_condition_number = svd(equilibrate_columns(X)).condition_number();
-    const auto error = [&](LeastSquaresMethod m) {
-        try {
-            return relative_error(least_squares(X, y, m).coefficients, a.reference);
-        } catch (const std::runtime_error&) {
-            return std::numeric_limits<double>::quiet_NaN();
-        }
-    };
-    a.normal_equations_error = error(LeastSquaresMethod::NormalEquations);
-    a.qr_error               = error(LeastSquaresMethod::HouseholderQR);
-    a.svd_error              = error(LeastSquaresMethod::SVD);
+    a.reference.resize(X.cols());
+    datamunge_linalg_LeastSquaresAccuracy c{};
+    base::check(datamunge_linalg_least_squares_accuracy(decomp_detail::cview(X), y.data(), y.size(),
+                                                        a.reference.data(), &c));
+    a.condition_number              = c.condition_number;
+    a.equilibrated_condition_number = c.equilibrated_condition_number;
+    a.tan_theta                     = c.tan_theta;
+    a.normal_equations_error        = c.normal_equations_error;
+    a.qr_error                      = c.qr_error;
+    a.svd_error                     = c.svd_error;
     return a;
 }
 

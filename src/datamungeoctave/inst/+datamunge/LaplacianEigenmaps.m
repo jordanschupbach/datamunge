@@ -45,7 +45,7 @@ classdef LaplacianEigenmaps < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2562, false, varargin{:});
+      __datamunge__(-2, obj, 2988, false, varargin{:});
     end
     function r = feature_names (obj)
       % feature_names  C++ datamunge::LaplacianEigenmaps::feature_names.
@@ -56,7 +56,7 @@ classdef LaplacianEigenmaps < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::LaplacianEigenmaps::feature_names() const
-      r = __datamunge__(2551, obj);
+      r = __datamunge__(2977, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::LaplacianEigenmaps::observations.
@@ -67,7 +67,7 @@ classdef LaplacianEigenmaps < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::LaplacianEigenmaps::observations() const
-      r = __datamunge__(2552, obj);
+      r = __datamunge__(2978, obj);
     end
     function r = n_components (obj)
       % n_components  C++ datamunge::LaplacianEigenmaps::n_components.
@@ -78,7 +78,7 @@ classdef LaplacianEigenmaps < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::LaplacianEigenmaps::n_components() const
-      r = __datamunge__(2553, obj);
+      r = __datamunge__(2979, obj);
     end
     function r = kept_row_indices (obj)
       % kept_row_indices  C++ datamunge::LaplacianEigenmaps::kept_row_indices.
@@ -89,7 +89,7 @@ classdef LaplacianEigenmaps < datamunge.NativeObject
       %     r  integer vector
       %
       %   C++: std::vector<std::size_t> datamunge::LaplacianEigenmaps::kept_row_indices() const
-      r = __datamunge__(2554, obj);
+      r = __datamunge__(2980, obj);
     end
     function r = eigenvalues (obj)
       % eigenvalues  C++ datamunge::LaplacianEigenmaps::eigenvalues.
@@ -100,7 +100,7 @@ classdef LaplacianEigenmaps < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LaplacianEigenmaps::eigenvalues() const
-      r = __datamunge__(2555, obj);
+      r = __datamunge__(2981, obj);
     end
     function r = dimension (obj, index)
       % dimension  C++ datamunge::LaplacianEigenmaps::dimension.
@@ -114,7 +114,7 @@ classdef LaplacianEigenmaps < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LaplacianEigenmaps::dimension(std::size_t index) const
-      r = __datamunge__(2556, obj, index);
+      r = __datamunge__(2982, obj, index);
     end
     function r = embedding_frame (obj)
       % embedding_frame  C++ datamunge::LaplacianEigenmaps::embedding_frame.
@@ -125,7 +125,7 @@ classdef LaplacianEigenmaps < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::LaplacianEigenmaps::embedding_frame() const
-      r = __datamunge__(2557, obj);
+      r = __datamunge__(2983, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::LaplacianEigenmaps::summary.
@@ -136,7 +136,7 @@ classdef LaplacianEigenmaps < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::LaplacianEigenmaps::summary() const
-      r = __datamunge__(2558, obj);
+      r = __datamunge__(2984, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::LaplacianEigenmaps::print_summary.
@@ -144,7 +144,7 @@ classdef LaplacianEigenmaps < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::LaplacianEigenmaps::print_summary() const
-      __datamunge__(2559, obj);
+      __datamunge__(2985, obj);
     end
     function r = plot_embedding (obj, varargin)
       % plot_embedding  C++ datamunge::LaplacianEigenmaps::plot_embedding.
@@ -161,7 +161,7 @@ classdef LaplacianEigenmaps < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::LaplacianEigenmaps::plot_embedding(std::size_t dimension_x = 0, std::size_t dimension_y = 1) const
-      r = __datamunge__(2560, obj, varargin{:});
+      r = __datamunge__(2986, obj, varargin{:});
     end
     function r = plot_embedding_grouped (obj, varargin)
       % plot_embedding_grouped  C++ datamunge::LaplacianEigenmaps::plot_embedding_grouped.
@@ -179,7 +179,7 @@ classdef LaplacianEigenmaps < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::LaplacianEigenmaps::plot_embedding_grouped(const std::vector<std::string> & group_labels, std::size_t dimension_x = 0, std::size_t dimension_y = 1) const
-      r = __datamunge__(2561, obj, varargin{:});
+      r = __datamunge__(2987, obj, varargin{:});
     end
   end
 end

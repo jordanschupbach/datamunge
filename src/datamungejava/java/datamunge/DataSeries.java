@@ -5,24 +5,7 @@ import java.util.*;
 import java.util.function.*;
 
 /**
- * One drawn layer of a plot (points, a line, bars, a box, a polygon, a label, or
- * segments), as stored by RPlot's layer verbs and read back through Plot::series().
- *
- * <p>A plain aggregate holding data coordinates and styling. Which fields matter depends on
- * kind; each Kind value documents how it reads x, y, and the other fields. Layers are drawn
- * in insertion order, after the reference lines, and every layer's coordinates widen the
- * automatic axis ranges (bars also pull the y range down or up to 0). A nonempty label puts
- * the layer in the automatic legend unless it is a Text layer. User code normally creates
- * layers through RPlot verbs (points(), lines(), bars(), ...) and only reads this struct.
- *
- * <p><b>Example</b>
- *
- * <pre>{@code
- * auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0), "pts");
- * const dm::graphics::DataSeries& s = plt.series()[0];
- * std::print("{} {} {} {}\n", s.kind == dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
- *            s.label, s.marker_size);  // true 2 pts 4
- * }</pre>
+ * C++ class {@code datamunge::graphics::DataSeries}.
  *
  * <p>C++: {@code datamunge::graphics::DataSeries}
  *
@@ -46,7 +29,7 @@ public class DataSeries extends NativeObject {
     @SuppressWarnings("this-escape")
     public DataSeries() {
         super(RAW);
-        Rosetta.construct(this, DataSeries.class, false, 942);
+        Rosetta.construct(this, DataSeries.class, false, 481);
     }
 
     /**
@@ -55,7 +38,7 @@ public class DataSeries extends NativeObject {
      * @return the value of the C++ field {@code kind}
      */
     public DataSeries_Kind getKind() {
-        return Rosetta.asEnum(Rosetta.call(922, this), DataSeries_Kind.class);
+        return Rosetta.asEnum(Rosetta.call(457, this), DataSeries_Kind.class);
     }
 
     /**
@@ -64,7 +47,7 @@ public class DataSeries extends NativeObject {
      * @param value the new value
      */
     public void setKind(DataSeries_Kind value) {
-        Rosetta.call(923, this, value);
+        Rosetta.call(458, this, value);
     }
 
     /**
@@ -73,7 +56,7 @@ public class DataSeries extends NativeObject {
      * @return the value of the C++ field {@code x}
      */
     public double[] getX() {
-        return Rosetta.asDoubles(Rosetta.call(924, this));
+        return Rosetta.asDoubles(Rosetta.call(459, this));
     }
 
     /**
@@ -82,7 +65,7 @@ public class DataSeries extends NativeObject {
      * @param value the new value
      */
     public void setX(double[] value) {
-        Rosetta.call(925, this, value);
+        Rosetta.call(460, this, value);
     }
 
     /**
@@ -91,7 +74,7 @@ public class DataSeries extends NativeObject {
      * @return the value of the C++ field {@code y}
      */
     public double[] getY() {
-        return Rosetta.asDoubles(Rosetta.call(926, this));
+        return Rosetta.asDoubles(Rosetta.call(461, this));
     }
 
     /**
@@ -100,7 +83,7 @@ public class DataSeries extends NativeObject {
      * @param value the new value
      */
     public void setY(double[] value) {
-        Rosetta.call(927, this, value);
+        Rosetta.call(462, this, value);
     }
 
     /**
@@ -109,7 +92,7 @@ public class DataSeries extends NativeObject {
      * @return the value of the C++ field {@code label}
      */
     public String getLabel() {
-        return Rosetta.asString(Rosetta.call(928, this));
+        return Rosetta.asString(Rosetta.call(463, this));
     }
 
     /**
@@ -118,7 +101,7 @@ public class DataSeries extends NativeObject {
      * @param value the new value
      */
     public void setLabel(String value) {
-        Rosetta.call(929, this, value);
+        Rosetta.call(464, this, value);
     }
 
     /**
@@ -127,7 +110,7 @@ public class DataSeries extends NativeObject {
      * @return the value of the C++ field {@code color}
      */
     public RGB getColor() {
-        return Rosetta.asObject(Rosetta.call(930, this), RGB.class);
+        return Rosetta.asObject(Rosetta.call(465, this), RGB.class);
     }
 
     /**
@@ -136,7 +119,7 @@ public class DataSeries extends NativeObject {
      * @param value the new value
      */
     public void setColor(RGB value) {
-        Rosetta.call(931, this, value);
+        Rosetta.call(466, this, value);
     }
 
     /**
@@ -145,7 +128,7 @@ public class DataSeries extends NativeObject {
      * @return the value of the C++ field {@code stroke_width}
      */
     public double getStrokeWidth() {
-        return Rosetta.asDouble(Rosetta.call(932, this));
+        return Rosetta.asDouble(Rosetta.call(467, this));
     }
 
     /**
@@ -154,7 +137,7 @@ public class DataSeries extends NativeObject {
      * @param value the new value
      */
     public void setStrokeWidth(double value) {
-        Rosetta.call(933, this, value);
+        Rosetta.call(468, this, value);
     }
 
     /**
@@ -163,7 +146,7 @@ public class DataSeries extends NativeObject {
      * @return the value of the C++ field {@code marker_size}
      */
     public double getMarkerSize() {
-        return Rosetta.asDouble(Rosetta.call(934, this));
+        return Rosetta.asDouble(Rosetta.call(469, this));
     }
 
     /**
@@ -172,7 +155,7 @@ public class DataSeries extends NativeObject {
      * @param value the new value
      */
     public void setMarkerSize(double value) {
-        Rosetta.call(935, this, value);
+        Rosetta.call(470, this, value);
     }
 
     /**
@@ -181,7 +164,7 @@ public class DataSeries extends NativeObject {
      * @return the value of the C++ field {@code bar_width}
      */
     public double getBarWidth() {
-        return Rosetta.asDouble(Rosetta.call(936, this));
+        return Rosetta.asDouble(Rosetta.call(471, this));
     }
 
     /**
@@ -190,7 +173,7 @@ public class DataSeries extends NativeObject {
      * @param value the new value
      */
     public void setBarWidth(double value) {
-        Rosetta.call(937, this, value);
+        Rosetta.call(472, this, value);
     }
 
     /**
@@ -199,7 +182,7 @@ public class DataSeries extends NativeObject {
      * @return the value of the C++ field {@code filled}
      */
     public boolean getFilled() {
-        return Rosetta.asBoolean(Rosetta.call(938, this));
+        return Rosetta.asBoolean(Rosetta.call(473, this));
     }
 
     /**
@@ -208,7 +191,25 @@ public class DataSeries extends NativeObject {
      * @param value the new value
      */
     public void setFilled(boolean value) {
-        Rosetta.call(939, this, value);
+        Rosetta.call(474, this, value);
+    }
+
+    /**
+     * Text only: 0 starts the text at x, 0.5 centres it, 1 ends it at x (R's {@code adj}).
+     *
+     * @return the value of the C++ field {@code text_hjust}
+     */
+    public double getTextHjust() {
+        return Rosetta.asDouble(Rosetta.call(475, this));
+    }
+
+    /**
+     * Sets: Text only: 0 starts the text at x, 0.5 centres it, 1 ends it at x (R's {@code adj}).
+     *
+     * @param value the new value
+     */
+    public void setTextHjust(double value) {
+        Rosetta.call(476, this, value);
     }
 
     /**
@@ -217,7 +218,7 @@ public class DataSeries extends NativeObject {
      * @return the value of the C++ field {@code point_colors}
      */
     public List<RGB> getPointColors() {
-        return Rosetta.asList(Rosetta.call(940, this), rosettaV0 -> Rosetta.asObject(rosettaV0, RGB.class));
+        return Rosetta.asList(Rosetta.call(477, this), rosettaV0 -> Rosetta.asObject(rosettaV0, RGB.class));
     }
 
     /**
@@ -226,6 +227,24 @@ public class DataSeries extends NativeObject {
      * @param value the new value
      */
     public void setPointColors(List<? extends RGB> value) {
-        Rosetta.call(941, this, value);
+        Rosetta.call(478, this, value);
+    }
+
+    /**
+     * Scatter only: the marker drawn at each point.
+     *
+     * @return the value of the C++ field {@code marker_shape}
+     */
+    public MarkerShape getMarkerShape() {
+        return Rosetta.asEnum(Rosetta.call(479, this), MarkerShape.class);
+    }
+
+    /**
+     * Sets: Scatter only: the marker drawn at each point.
+     *
+     * @param value the new value
+     */
+    public void setMarkerShape(MarkerShape value) {
+        Rosetta.call(480, this, value);
     }
 }

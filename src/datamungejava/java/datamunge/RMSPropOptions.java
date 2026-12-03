@@ -36,7 +36,7 @@ public class RMSPropOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public RMSPropOptions() {
         super(RAW);
-        Rosetta.construct(this, RMSPropOptions.class, false, 1750);
+        Rosetta.construct(this, RMSPropOptions.class, false, 2127);
     }
 
     /**
@@ -45,7 +45,7 @@ public class RMSPropOptions extends NativeObject {
      * @return the value of the C++ field {@code step_size}
      */
     public double getStepSize() {
-        return Rosetta.asDouble(Rosetta.call(1740, this));
+        return Rosetta.asDouble(Rosetta.call(2117, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class RMSPropOptions extends NativeObject {
      * @param value the new value
      */
     public void setStepSize(double value) {
-        Rosetta.call(1741, this, value);
+        Rosetta.call(2118, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class RMSPropOptions extends NativeObject {
      * @return the value of the C++ field {@code decay_rate}
      */
     public double getDecayRate() {
-        return Rosetta.asDouble(Rosetta.call(1742, this));
+        return Rosetta.asDouble(Rosetta.call(2119, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class RMSPropOptions extends NativeObject {
      * @param value the new value
      */
     public void setDecayRate(double value) {
-        Rosetta.call(1743, this, value);
+        Rosetta.call(2120, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class RMSPropOptions extends NativeObject {
      * @return the value of the C++ field {@code epsilon}
      */
     public double getEpsilon() {
-        return Rosetta.asDouble(Rosetta.call(1744, this));
+        return Rosetta.asDouble(Rosetta.call(2121, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class RMSPropOptions extends NativeObject {
      * @param value the new value
      */
     public void setEpsilon(double value) {
-        Rosetta.call(1745, this, value);
+        Rosetta.call(2122, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class RMSPropOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1746, this));
+        return Rosetta.asLong(Rosetta.call(2123, this));
     }
 
     /**
@@ -108,7 +108,7 @@ public class RMSPropOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1747, this, value);
+        Rosetta.call(2124, this, value);
     }
 
     /**
@@ -117,7 +117,7 @@ public class RMSPropOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1748, this));
+        return Rosetta.asDouble(Rosetta.call(2125, this));
     }
 
     /**
@@ -126,6 +126,6 @@ public class RMSPropOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1749, this, value);
+        Rosetta.call(2126, this, value);
     }
 }

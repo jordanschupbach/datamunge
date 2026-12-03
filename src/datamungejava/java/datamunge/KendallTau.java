@@ -31,7 +31,7 @@ public class KendallTau extends NativeObject {
     @SuppressWarnings("this-escape")
     public KendallTau() {
         super(RAW);
-        Rosetta.construct(this, KendallTau.class, false, 1977);
+        Rosetta.construct(this, KendallTau.class, false, 2352);
     }
 
     /**
@@ -40,7 +40,7 @@ public class KendallTau extends NativeObject {
      * @return the value of the C++ field {@code concordant}
      */
     public long getConcordant() {
-        return Rosetta.asLong(Rosetta.call(1963, this));
+        return Rosetta.asLong(Rosetta.call(2338, this));
     }
 
     /**
@@ -49,7 +49,7 @@ public class KendallTau extends NativeObject {
      * @param value the new value
      */
     public void setConcordant(long value) {
-        Rosetta.call(1964, this, value);
+        Rosetta.call(2339, this, value);
     }
 
     /**
@@ -58,7 +58,7 @@ public class KendallTau extends NativeObject {
      * @return the value of the C++ field {@code discordant}
      */
     public long getDiscordant() {
-        return Rosetta.asLong(Rosetta.call(1965, this));
+        return Rosetta.asLong(Rosetta.call(2340, this));
     }
 
     /**
@@ -67,7 +67,7 @@ public class KendallTau extends NativeObject {
      * @param value the new value
      */
     public void setDiscordant(long value) {
-        Rosetta.call(1966, this, value);
+        Rosetta.call(2341, this, value);
     }
 
     /**
@@ -76,7 +76,7 @@ public class KendallTau extends NativeObject {
      * @return the value of the C++ field {@code ties_x}
      */
     public long getTiesX() {
-        return Rosetta.asLong(Rosetta.call(1967, this));
+        return Rosetta.asLong(Rosetta.call(2342, this));
     }
 
     /**
@@ -85,7 +85,7 @@ public class KendallTau extends NativeObject {
      * @param value the new value
      */
     public void setTiesX(long value) {
-        Rosetta.call(1968, this, value);
+        Rosetta.call(2343, this, value);
     }
 
     /**
@@ -94,7 +94,7 @@ public class KendallTau extends NativeObject {
      * @return the value of the C++ field {@code ties_y}
      */
     public long getTiesY() {
-        return Rosetta.asLong(Rosetta.call(1969, this));
+        return Rosetta.asLong(Rosetta.call(2344, this));
     }
 
     /**
@@ -103,7 +103,7 @@ public class KendallTau extends NativeObject {
      * @param value the new value
      */
     public void setTiesY(long value) {
-        Rosetta.call(1970, this, value);
+        Rosetta.call(2345, this, value);
     }
 
     /**
@@ -112,7 +112,7 @@ public class KendallTau extends NativeObject {
      * @return the value of the C++ field {@code ties_xy}
      */
     public long getTiesXy() {
-        return Rosetta.asLong(Rosetta.call(1971, this));
+        return Rosetta.asLong(Rosetta.call(2346, this));
     }
 
     /**
@@ -121,7 +121,7 @@ public class KendallTau extends NativeObject {
      * @param value the new value
      */
     public void setTiesXy(long value) {
-        Rosetta.call(1972, this, value);
+        Rosetta.call(2347, this, value);
     }
 
     /**
@@ -132,7 +132,7 @@ public class KendallTau extends NativeObject {
      * @return the value of the C++ field {@code tau_a}
      */
     public double getTauA() {
-        return Rosetta.asDouble(Rosetta.call(1973, this));
+        return Rosetta.asDouble(Rosetta.call(2348, this));
     }
 
     /**
@@ -143,7 +143,7 @@ public class KendallTau extends NativeObject {
      * @param value the new value
      */
     public void setTauA(double value) {
-        Rosetta.call(1974, this, value);
+        Rosetta.call(2349, this, value);
     }
 
     /**
@@ -152,7 +152,7 @@ public class KendallTau extends NativeObject {
      * @return the value of the C++ field {@code tau_b}
      */
     public double getTauB() {
-        return Rosetta.asDouble(Rosetta.call(1975, this));
+        return Rosetta.asDouble(Rosetta.call(2350, this));
     }
 
     /**
@@ -161,6 +161,6 @@ public class KendallTau extends NativeObject {
      * @param value the new value
      */
     public void setTauB(double value) {
-        Rosetta.call(1976, this, value);
+        Rosetta.call(2351, this, value);
     }
 }

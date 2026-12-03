@@ -1,10 +1,12 @@
 #pragma once
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/linalg/tensor.h>
+
 #include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <string>
-#include <variant>
 #include <vector>
 
 namespace datamunge::linalg {
@@ -23,6 +25,30 @@ enum class TensorDType { Float64, Bool, String };
 class Tensor {
 public:
     Tensor();
+
+    /// @brief Deep copy.
+    /// @param other The source.
+    Tensor(const Tensor& other);
+    /// @brief Replaces this tensor with a deep copy of @p other.
+    /// @param other The source.
+    /// @return This tensor.
+    Tensor& operator=(const Tensor& other);
+    /// @brief Takes over @p other's storage; @p other becomes a 0-d float64 zero.
+    /// @param other The source.
+    Tensor(Tensor&& other) noexcept;
+    /// @brief Swaps storage with @p other; @p other ends up holding this tensor's old value.
+    /// @param other The source.
+    /// @return This tensor.
+    Tensor& operator=(Tensor&& other) noexcept;
+    /// @brief Releases the storage.
+    ~Tensor();
+
+    /// @brief Wraps a C tensor, taking ownership.
+    /// @param handle The C tensor (non-null).
+    explicit Tensor(datamunge_linalg_Tensor* handle);
+    /// @brief The underlying C tensor, owned by this object.
+    /// @return The handle.
+    [[nodiscard]] const datamunge_linalg_Tensor* c_handle() const noexcept { return handle_; }
     explicit Tensor(std::vector<std::size_t> shape, TensorDType dtype = TensorDType::Float64);
 
     static Tensor zeros(std::vector<std::size_t> shape);
@@ -124,12 +150,8 @@ public:
     [[nodiscard]] std::string to_string(std::size_t max_elements = 100) const;
 
 private:
-    std::vector<std::size_t> shape_;
-    std::vector<std::size_t> strides_;
-    std::variant<std::vector<double>, std::vector<std::uint8_t>, std::vector<std::string>> data_;
-
-    void compute_strides();
-    [[nodiscard]] std::size_t flat_index(const std::vector<std::size_t>& index) const;
+    datamunge_linalg_Tensor* handle_{nullptr}; ///< Owned C tensor (never null).
+    std::vector<std::size_t> shape_;           ///< Copy of the C tensor's shape, for shape().
 };
 
 } // namespace datamunge::linalg

@@ -4,7 +4,7 @@
 \alias{newcombe_difference_interval}
 \title{Combines separate Wilson score intervals to estimate a difference in proportions.}
 \usage{
-newcombe_difference_interval(successes1, n1, successes2, n2, confidence_level = 0.94999999999999996)
+newcombe_difference_interval(successes1, n1, successes2, n2, confidence_level = 0.95)
 }
 \arguments{
 \item{successes1}{\code{integer}. Successes in the first sample, from zero to n1.}

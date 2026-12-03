@@ -25,7 +25,7 @@ public class DataFrame extends NativeObject {
     @SuppressWarnings("this-escape")
     public DataFrame() {
         super(RAW);
-        Rosetta.construct(this, DataFrame.class, false, 2098);
+        Rosetta.construct(this, DataFrame.class, false, 2503);
     }
 
     /**
@@ -47,7 +47,7 @@ public class DataFrame extends NativeObject {
     @SuppressWarnings("this-escape")
     public DataFrame(double[] values, List<String> names) {
         super(RAW);
-        Rosetta.construct(this, DataFrame.class, false, 2098, values, names);
+        Rosetta.construct(this, DataFrame.class, false, 2503, values, names);
     }
 
     /**
@@ -60,7 +60,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public static DataFrame empty() {
-        return Rosetta.asObject(Rosetta.call(2040), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2445), DataFrame.class);
     }
 
     /**
@@ -71,7 +71,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public long nrows() {
-        return Rosetta.asLong(Rosetta.call(2041, this));
+        return Rosetta.asLong(Rosetta.call(2446, this));
     }
 
     /**
@@ -82,7 +82,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public long ncols() {
-        return Rosetta.asLong(Rosetta.call(2042, this));
+        return Rosetta.asLong(Rosetta.call(2447, this));
     }
 
     /**
@@ -93,7 +93,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public long[] shape() {
-        return Rosetta.asLongs(Rosetta.call(2043, this));
+        return Rosetta.asLongs(Rosetta.call(2448, this));
     }
 
     /**
@@ -104,7 +104,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public List<String> columns() {
-        return Rosetta.asList(Rosetta.call(2044, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2449, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -118,7 +118,7 @@ public class DataFrame extends NativeObject {
      * @param values the C++ argument {@code values}
      */
     public void addNumericColumn(String columnName, double[] values) {
-        Rosetta.call(2045, this, columnName, values);
+        Rosetta.call(2450, this, columnName, values);
     }
 
     /**
@@ -131,7 +131,7 @@ public class DataFrame extends NativeObject {
      * @param validMask the C++ argument {@code valid_mask}
      */
     public void addNumericColumn(String columnName, double[] values, int[] validMask) {
-        Rosetta.call(2045, this, columnName, values, validMask);
+        Rosetta.call(2450, this, columnName, values, validMask);
     }
 
     /**
@@ -145,7 +145,7 @@ public class DataFrame extends NativeObject {
      * @param values the C++ argument {@code values}
      */
     public void addStringColumn(String columnName, List<String> values) {
-        Rosetta.call(2046, this, columnName, values);
+        Rosetta.call(2451, this, columnName, values);
     }
 
     /**
@@ -158,7 +158,7 @@ public class DataFrame extends NativeObject {
      * @param validMask the C++ argument {@code valid_mask}
      */
     public void addStringColumn(String columnName, List<String> values, int[] validMask) {
-        Rosetta.call(2046, this, columnName, values, validMask);
+        Rosetta.call(2451, this, columnName, values, validMask);
     }
 
     /**
@@ -172,7 +172,7 @@ public class DataFrame extends NativeObject {
      * @param encodedValues the C++ argument {@code encoded_values}
      */
     public void addStringColumnEncoded(String columnName, String encodedValues) {
-        Rosetta.call(2047, this, columnName, encodedValues);
+        Rosetta.call(2452, this, columnName, encodedValues);
     }
 
     /**
@@ -185,7 +185,7 @@ public class DataFrame extends NativeObject {
      * @param validMask the C++ argument {@code valid_mask}
      */
     public void addStringColumnEncoded(String columnName, String encodedValues, int[] validMask) {
-        Rosetta.call(2047, this, columnName, encodedValues, validMask);
+        Rosetta.call(2452, this, columnName, encodedValues, validMask);
     }
 
     /**
@@ -197,7 +197,7 @@ public class DataFrame extends NativeObject {
      * @param value the C++ argument {@code value}
      */
     public void fillNullNumeric(String columnName, double value) {
-        Rosetta.call(2048, this, columnName, value);
+        Rosetta.call(2453, this, columnName, value);
     }
 
     /**
@@ -209,7 +209,7 @@ public class DataFrame extends NativeObject {
      * @param value the C++ argument {@code value}
      */
     public void fillNullString(String columnName, String value) {
-        Rosetta.call(2049, this, columnName, value);
+        Rosetta.call(2454, this, columnName, value);
     }
 
     /**
@@ -225,7 +225,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame mutateNumeric(String columnName, double[] values) {
-        return Rosetta.asObject(Rosetta.call(2050, this, columnName, values), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2455, this, columnName, values), DataFrame.class);
     }
 
     /**
@@ -240,7 +240,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame mutateNumeric(String columnName, double[] values, int[] validMask) {
-        return Rosetta.asObject(Rosetta.call(2050, this, columnName, values, validMask), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2455, this, columnName, values, validMask), DataFrame.class);
     }
 
     /**
@@ -255,7 +255,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame mutateString(String columnName, List<String> values) {
-        return Rosetta.asObject(Rosetta.call(2051, this, columnName, values), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2456, this, columnName, values), DataFrame.class);
     }
 
     /**
@@ -269,7 +269,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame mutateString(String columnName, List<String> values, int[] validMask) {
-        return Rosetta.asObject(Rosetta.call(2051, this, columnName, values, validMask), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2456, this, columnName, values, validMask), DataFrame.class);
     }
 
     /**
@@ -284,7 +284,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame mutateStringEncoded(String columnName, String encodedValues) {
-        return Rosetta.asObject(Rosetta.call(2052, this, columnName, encodedValues), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2457, this, columnName, encodedValues), DataFrame.class);
     }
 
     /**
@@ -298,7 +298,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame mutateStringEncoded(String columnName, String encodedValues, int[] validMask) {
-        return Rosetta.asObject(Rosetta.call(2052, this, columnName, encodedValues, validMask), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2457, this, columnName, encodedValues, validMask), DataFrame.class);
     }
 
     /**
@@ -311,7 +311,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame rename(String oldName, String newName) {
-        return Rosetta.asObject(Rosetta.call(2053, this, oldName, newName), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2458, this, oldName, newName), DataFrame.class);
     }
 
     /**
@@ -323,7 +323,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame select(List<String> selectedColumns) {
-        return Rosetta.asObject(Rosetta.call(2054, this, selectedColumns), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2459, this, selectedColumns), DataFrame.class);
     }
 
     /**
@@ -335,7 +335,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame selectEncoded(String encodedColumns) {
-        return Rosetta.asObject(Rosetta.call(2055, this, encodedColumns), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2460, this, encodedColumns), DataFrame.class);
     }
 
     /**
@@ -350,7 +350,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame relocate(List<String> columns) {
-        return Rosetta.asObject(Rosetta.call(2056, this, columns), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2461, this, columns), DataFrame.class);
     }
 
     /**
@@ -364,7 +364,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame relocate(List<String> columns, String after) {
-        return Rosetta.asObject(Rosetta.call(2056, this, columns, after), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2461, this, columns, after), DataFrame.class);
     }
 
     /**
@@ -378,7 +378,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame relocateEncoded(String encodedColumns) {
-        return Rosetta.asObject(Rosetta.call(2057, this, encodedColumns), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2462, this, encodedColumns), DataFrame.class);
     }
 
     /**
@@ -391,7 +391,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame relocateEncoded(String encodedColumns, String after) {
-        return Rosetta.asObject(Rosetta.call(2057, this, encodedColumns, after), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2462, this, encodedColumns, after), DataFrame.class);
     }
 
     /**
@@ -405,7 +405,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame sortBy(String columnName) {
-        return Rosetta.asObject(Rosetta.call(2058, this, columnName), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2463, this, columnName), DataFrame.class);
     }
 
     /**
@@ -418,7 +418,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame sortBy(String columnName, boolean ascending) {
-        return Rosetta.asObject(Rosetta.call(2058, this, columnName, ascending), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2463, this, columnName, ascending), DataFrame.class);
     }
 
     /**
@@ -433,7 +433,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame arrange(List<String> columns) {
-        return Rosetta.asObject(Rosetta.call(2059, this, columns), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2464, this, columns), DataFrame.class);
     }
 
     /**
@@ -447,7 +447,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame arrange(List<String> columns, int[] ascending) {
-        return Rosetta.asObject(Rosetta.call(2059, this, columns, ascending), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2464, this, columns, ascending), DataFrame.class);
     }
 
     /**
@@ -461,7 +461,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame arrangeEncoded(String encodedColumns) {
-        return Rosetta.asObject(Rosetta.call(2060, this, encodedColumns), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2465, this, encodedColumns), DataFrame.class);
     }
 
     /**
@@ -474,7 +474,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame arrangeEncoded(String encodedColumns, int[] ascending) {
-        return Rosetta.asObject(Rosetta.call(2060, this, encodedColumns, ascending), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2465, this, encodedColumns, ascending), DataFrame.class);
     }
 
     /**
@@ -487,7 +487,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame dropDuplicates() {
-        return Rosetta.asObject(Rosetta.call(2061, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2466, this), DataFrame.class);
     }
 
     /**
@@ -499,7 +499,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame dropDuplicates(List<String> subset) {
-        return Rosetta.asObject(Rosetta.call(2061, this, subset), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2466, this, subset), DataFrame.class);
     }
 
     /**
@@ -511,7 +511,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame dropDuplicatesEncoded(String encodedSubset) {
-        return Rosetta.asObject(Rosetta.call(2062, this, encodedSubset), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2467, this, encodedSubset), DataFrame.class);
     }
 
     /**
@@ -524,7 +524,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame distinct() {
-        return Rosetta.asObject(Rosetta.call(2063, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2468, this), DataFrame.class);
     }
 
     /**
@@ -536,7 +536,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame distinct(List<String> subset) {
-        return Rosetta.asObject(Rosetta.call(2063, this, subset), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2468, this, subset), DataFrame.class);
     }
 
     /**
@@ -548,7 +548,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame distinctEncoded(String encodedSubset) {
-        return Rosetta.asObject(Rosetta.call(2064, this, encodedSubset), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2469, this, encodedSubset), DataFrame.class);
     }
 
     /**
@@ -562,7 +562,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public double[] pullNumeric(String columnName) {
-        return Rosetta.asDoubles(Rosetta.call(2065, this, columnName));
+        return Rosetta.asDoubles(Rosetta.call(2470, this, columnName));
     }
 
     /**
@@ -574,7 +574,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public int[] pullNumericValid(String columnName) {
-        return Rosetta.asInts(Rosetta.call(2066, this, columnName));
+        return Rosetta.asInts(Rosetta.call(2471, this, columnName));
     }
 
     /**
@@ -586,7 +586,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public List<String> pullString(String columnName) {
-        return Rosetta.asList(Rosetta.call(2067, this, columnName), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2472, this, columnName), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -598,7 +598,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public int[] pullStringValid(String columnName) {
-        return Rosetta.asInts(Rosetta.call(2068, this, columnName));
+        return Rosetta.asInts(Rosetta.call(2473, this, columnName));
     }
 
     /**
@@ -611,7 +611,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public long nDistinct(String columnName) {
-        return Rosetta.asLong(Rosetta.call(2069, this, columnName));
+        return Rosetta.asLong(Rosetta.call(2474, this, columnName));
     }
 
     /**
@@ -624,7 +624,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame groupBySum(List<String> keyColumns, List<String> valueColumns) {
-        return Rosetta.asObject(Rosetta.call(2070, this, keyColumns, valueColumns), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2475, this, keyColumns, valueColumns), DataFrame.class);
     }
 
     /**
@@ -637,7 +637,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame groupBySumEncoded(String encodedKeyColumns, String encodedValueColumns) {
-        return Rosetta.asObject(Rosetta.call(2071, this, encodedKeyColumns, encodedValueColumns), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2476, this, encodedKeyColumns, encodedValueColumns), DataFrame.class);
     }
 
     /**
@@ -651,7 +651,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame count(List<String> keyColumns) {
-        return Rosetta.asObject(Rosetta.call(2072, this, keyColumns), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2477, this, keyColumns), DataFrame.class);
     }
 
     /**
@@ -664,7 +664,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame count(List<String> keyColumns, String countColumnName) {
-        return Rosetta.asObject(Rosetta.call(2072, this, keyColumns, countColumnName), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2477, this, keyColumns, countColumnName), DataFrame.class);
     }
 
     /**
@@ -678,7 +678,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame countEncoded(String encodedKeyColumns) {
-        return Rosetta.asObject(Rosetta.call(2073, this, encodedKeyColumns), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2478, this, encodedKeyColumns), DataFrame.class);
     }
 
     /**
@@ -691,7 +691,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame countEncoded(String encodedKeyColumns, String countColumnName) {
-        return Rosetta.asObject(Rosetta.call(2073, this, encodedKeyColumns, countColumnName), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2478, this, encodedKeyColumns, countColumnName), DataFrame.class);
     }
 
     /**
@@ -711,7 +711,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame summarise(List<String> keyColumns, List<String> aggColumns, List<String> aggFuncs, List<String> resultNames) {
-        return Rosetta.asObject(Rosetta.call(2074, this, keyColumns, aggColumns, aggFuncs, resultNames), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2479, this, keyColumns, aggColumns, aggFuncs, resultNames), DataFrame.class);
     }
 
     /**
@@ -726,7 +726,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame summariseEncoded(String encodedKeyColumns, String encodedAggColumns, String encodedAggFuncs, String encodedResultNames) {
-        return Rosetta.asObject(Rosetta.call(2075, this, encodedKeyColumns, encodedAggColumns, encodedAggFuncs, encodedResultNames), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2480, this, encodedKeyColumns, encodedAggColumns, encodedAggFuncs, encodedResultNames), DataFrame.class);
     }
 
     /**
@@ -741,7 +741,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame pivotLonger(List<String> valueColumns) {
-        return Rosetta.asObject(Rosetta.call(2076, this, valueColumns), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2481, this, valueColumns), DataFrame.class);
     }
 
     /**
@@ -757,7 +757,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame pivotLonger(List<String> valueColumns, String namesTo) {
-        return Rosetta.asObject(Rosetta.call(2076, this, valueColumns, namesTo), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2481, this, valueColumns, namesTo), DataFrame.class);
     }
 
     /**
@@ -772,7 +772,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame pivotLonger(List<String> valueColumns, String namesTo, String valuesTo) {
-        return Rosetta.asObject(Rosetta.call(2076, this, valueColumns, namesTo, valuesTo), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2481, this, valueColumns, namesTo, valuesTo), DataFrame.class);
     }
 
     /**
@@ -786,7 +786,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame pivotLongerEncoded(String encodedValueColumns) {
-        return Rosetta.asObject(Rosetta.call(2077, this, encodedValueColumns), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2482, this, encodedValueColumns), DataFrame.class);
     }
 
     /**
@@ -801,7 +801,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame pivotLongerEncoded(String encodedValueColumns, String namesTo) {
-        return Rosetta.asObject(Rosetta.call(2077, this, encodedValueColumns, namesTo), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2482, this, encodedValueColumns, namesTo), DataFrame.class);
     }
 
     /**
@@ -815,7 +815,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame pivotLongerEncoded(String encodedValueColumns, String namesTo, String valuesTo) {
-        return Rosetta.asObject(Rosetta.call(2077, this, encodedValueColumns, namesTo, valuesTo), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2482, this, encodedValueColumns, namesTo, valuesTo), DataFrame.class);
     }
 
     /**
@@ -832,7 +832,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame pivotWider(String namesFrom, String valuesFrom) {
-        return Rosetta.asObject(Rosetta.call(2078, this, namesFrom, valuesFrom), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2483, this, namesFrom, valuesFrom), DataFrame.class);
     }
 
     /**
@@ -848,7 +848,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame pivotWider(String namesFrom, String valuesFrom, List<String> idColumns) {
-        return Rosetta.asObject(Rosetta.call(2078, this, namesFrom, valuesFrom, idColumns), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2483, this, namesFrom, valuesFrom, idColumns), DataFrame.class);
     }
 
     /**
@@ -862,7 +862,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame pivotWiderEncoded(String namesFrom, String valuesFrom, String encodedIdColumns) {
-        return Rosetta.asObject(Rosetta.call(2079, this, namesFrom, valuesFrom, encodedIdColumns), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2484, this, namesFrom, valuesFrom, encodedIdColumns), DataFrame.class);
     }
 
     /**
@@ -875,7 +875,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame bindRows(DataFrame other) {
-        return Rosetta.asObject(Rosetta.call(2080, this, other), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2485, this, other), DataFrame.class);
     }
 
     /**
@@ -888,7 +888,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame bindCols(DataFrame other) {
-        return Rosetta.asObject(Rosetta.call(2081, this, other), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2486, this, other), DataFrame.class);
     }
 
     /**
@@ -904,7 +904,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame join(DataFrame right, String leftKey, String rightKey) {
-        return Rosetta.asObject(Rosetta.call(2082, this, right, leftKey, rightKey), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2487, this, right, leftKey, rightKey), DataFrame.class);
     }
 
     /**
@@ -921,7 +921,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame join(DataFrame right, String leftKey, String rightKey, String joinType) {
-        return Rosetta.asObject(Rosetta.call(2082, this, right, leftKey, rightKey, joinType), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2487, this, right, leftKey, rightKey, joinType), DataFrame.class);
     }
 
     /**
@@ -939,7 +939,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame join(DataFrame right, String leftKey, String rightKey, String joinType, String leftSuffix) {
-        return Rosetta.asObject(Rosetta.call(2082, this, right, leftKey, rightKey, joinType, leftSuffix), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2487, this, right, leftKey, rightKey, joinType, leftSuffix), DataFrame.class);
     }
 
     /**
@@ -956,7 +956,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public DataFrame join(DataFrame right, String leftKey, String rightKey, String joinType, String leftSuffix, String rightSuffix) {
-        return Rosetta.asObject(Rosetta.call(2082, this, right, leftKey, rightKey, joinType, leftSuffix, rightSuffix), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2487, this, right, leftKey, rightKey, joinType, leftSuffix, rightSuffix), DataFrame.class);
     }
 
     /**
@@ -968,7 +968,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public long numericCount(String columnName) {
-        return Rosetta.asLong(Rosetta.call(2083, this, columnName));
+        return Rosetta.asLong(Rosetta.call(2488, this, columnName));
     }
 
     /**
@@ -980,7 +980,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public long numericNullCount(String columnName) {
-        return Rosetta.asLong(Rosetta.call(2084, this, columnName));
+        return Rosetta.asLong(Rosetta.call(2489, this, columnName));
     }
 
     /**
@@ -992,7 +992,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public double numericSum(String columnName) {
-        return Rosetta.asDouble(Rosetta.call(2085, this, columnName));
+        return Rosetta.asDouble(Rosetta.call(2490, this, columnName));
     }
 
     /**
@@ -1004,7 +1004,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public double numericMean(String columnName) {
-        return Rosetta.asDouble(Rosetta.call(2086, this, columnName));
+        return Rosetta.asDouble(Rosetta.call(2491, this, columnName));
     }
 
     /**
@@ -1016,7 +1016,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public double numericMin(String columnName) {
-        return Rosetta.asDouble(Rosetta.call(2087, this, columnName));
+        return Rosetta.asDouble(Rosetta.call(2492, this, columnName));
     }
 
     /**
@@ -1028,7 +1028,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public double numericMax(String columnName) {
-        return Rosetta.asDouble(Rosetta.call(2088, this, columnName));
+        return Rosetta.asDouble(Rosetta.call(2493, this, columnName));
     }
 
     /**
@@ -1042,7 +1042,7 @@ public class DataFrame extends NativeObject {
      */
     @Override
     public String toString() {
-        return Rosetta.asString(Rosetta.call(2089, this));
+        return Rosetta.asString(Rosetta.call(2494, this));
     }
 
     /**
@@ -1054,7 +1054,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public String toString(long maxRows) {
-        return Rosetta.asString(Rosetta.call(2089, this, maxRows));
+        return Rosetta.asString(Rosetta.call(2494, this, maxRows));
     }
 
     /**
@@ -1068,7 +1068,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public String toMd() {
-        return Rosetta.asString(Rosetta.call(2090, this));
+        return Rosetta.asString(Rosetta.call(2495, this));
     }
 
     /**
@@ -1081,7 +1081,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public String toMd(int digits) {
-        return Rosetta.asString(Rosetta.call(2090, this, digits));
+        return Rosetta.asString(Rosetta.call(2495, this, digits));
     }
 
     /**
@@ -1093,7 +1093,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public boolean isNumericColumn(String columnName) {
-        return Rosetta.asBoolean(Rosetta.call(2091, this, columnName));
+        return Rosetta.asBoolean(Rosetta.call(2496, this, columnName));
     }
 
     /**
@@ -1106,7 +1106,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public boolean isNull(String columnName, long rowIndex) {
-        return Rosetta.asBoolean(Rosetta.call(2092, this, columnName, rowIndex));
+        return Rosetta.asBoolean(Rosetta.call(2497, this, columnName, rowIndex));
     }
 
     /**
@@ -1119,7 +1119,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public double numericAt(String columnName, long rowIndex) {
-        return Rosetta.asDouble(Rosetta.call(2093, this, columnName, rowIndex));
+        return Rosetta.asDouble(Rosetta.call(2498, this, columnName, rowIndex));
     }
 
     /**
@@ -1132,7 +1132,7 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public String stringAt(String columnName, long rowIndex) {
-        return Rosetta.asString(Rosetta.call(2094, this, columnName, rowIndex));
+        return Rosetta.asString(Rosetta.call(2499, this, columnName, rowIndex));
     }
 
     /**
@@ -1147,7 +1147,7 @@ public class DataFrame extends NativeObject {
      * @throws NativeException if the file cannot be read or is malformed. (C++ {@code std::runtime_error})
      */
     public static DataFrame readCsv(String path) {
-        return Rosetta.asObject(Rosetta.call(2095, path), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2500, path), DataFrame.class);
     }
 
     /**
@@ -1161,7 +1161,7 @@ public class DataFrame extends NativeObject {
      * @throws NativeException if the file cannot be read or is malformed. (C++ {@code std::runtime_error})
      */
     public static DataFrame readCsv(String path, char delimiter) {
-        return Rosetta.asObject(Rosetta.call(2095, path, delimiter), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2500, path, delimiter), DataFrame.class);
     }
 
     /**
@@ -1176,7 +1176,7 @@ public class DataFrame extends NativeObject {
      * @throws NativeException if the text is malformed. (C++ {@code std::runtime_error})
      */
     public static DataFrame parseCsv(String text) {
-        return Rosetta.asObject(Rosetta.call(2096, text), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2501, text), DataFrame.class);
     }
 
     /**
@@ -1190,7 +1190,7 @@ public class DataFrame extends NativeObject {
      * @throws NativeException if the text is malformed. (C++ {@code std::runtime_error})
      */
     public static DataFrame parseCsv(String text, char delimiter) {
-        return Rosetta.asObject(Rosetta.call(2096, text, delimiter), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2501, text, delimiter), DataFrame.class);
     }
 
     /**
@@ -1203,6 +1203,6 @@ public class DataFrame extends NativeObject {
      * @return the result
      */
     public static DataFrame fromImageBatch(ImageBatch batch) {
-        return Rosetta.asObject(Rosetta.call(2097, batch), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(2502, batch), DataFrame.class);
     }
 }

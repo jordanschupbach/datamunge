@@ -1,253 +1,113 @@
 /// @file marching_squares.cpp
-/// @brief Shared checked crossed-edge contour producer, explicit saddle pairing and actual radial observations.
-#include <algorithm>
-#include <cmath>
+/// @brief C++ wrapper over the C marching squares producer (datamunge/algorithms/marching_squares.h).
+#include <datamunge/algorithms/marching_squares.h>
 #include <datamunge/algorithms/marching_squares.hpp>
-#include <limits>
+#include <datamunge/base/bridge.hpp>
 #include <stdexcept>
 namespace datamunge::algorithms {
-/// @brief Private complete geometry, interpolation and actual-record helpers.
 namespace {
-/// @brief Check a logical product before allocation/counting.
-/// @param a First count.
-/// @param b Second count.
-/// @return Exact representable product.
-std::size_t product(std::size_t a, std::size_t b) {
-  if (a && b > std::numeric_limits<std::size_t>::max() / a)
-    throw std::length_error("Marching squares: count overflow");
-  return a * b;
-}
-/// @brief Admit actual logical input/record slots before copying them.
-/// @param trace Optional owned actual history.
-/// @param count Actual new logical slots.
-/// @param quota Optional capture cap.
-void admit(MarchingSquaresTrace* trace, std::size_t count, std::size_t quota) {
-  if (!trace)
-    return;
-  if (count > std::numeric_limits<std::size_t>::max() - trace->captured_entries)
-    throw std::length_error("Marching squares: capture overflow");
-  trace->captured_entries += count;
-  if (quota && trace->captured_entries > quota)
-    throw std::length_error("Marching squares: capture quota");
-}
-/// @brief Validate complete grid/level/rule geometry, including rows that would otherwise be skipped.
-/// @param grid Complete original samples.
-/// @param iso Requested finite level.
-/// @param rule Explicit saddle pairing rule.
-/// @return Checked row/column counts.
-std::array<std::size_t, 2> validate(
-    const std::vector<std::vector<double>>& grid,
-    double                                  iso,
-    MarchingSaddleConnectivity              rule) {
-  if (!std::isfinite(iso) || (rule != MarchingSaddleConnectivity::AboveDisconnected &&
-                              rule != MarchingSaddleConnectivity::AboveConnected))
-    throw std::invalid_argument("Marching squares: invalid level or saddle rule");
-  const std::size_t rows = grid.size(), cols = rows ? grid.front().size() : 0;
-  for (const auto& row : grid) {
-    if (row.size() != cols)
+/// @brief Row-major copy of a rectangular grid.
+struct Flat {
+  std::vector<double> data;    ///< Values.
+  std::size_t         rows{0}; ///< Rows.
+  std::size_t         cols{0}; ///< Columns.
+};
+/// @brief Flattens @p grid, reproducing the original row-by-row validation order for ragged grids.
+Flat flatten(const std::vector<std::vector<double>>& grid, double iso, MarchingSaddleConnectivity rule) {
+  Flat f;
+  f.rows = grid.size();
+  f.cols = f.rows ? grid.front().size() : 0;
+  for (std::size_t r = 0; r < f.rows; ++r) {
+    if (grid[r].size() != f.cols) {
+      base::check(datamunge_algorithms_marching_squares_validate(f.data.data(), r, f.cols, iso, static_cast<int>(rule)));
       throw std::invalid_argument("Marching squares: ragged grid");
-    for (double value : row)
-      if (!std::isfinite(value))
-        throw std::invalid_argument("Marching squares: nonfinite sample");
-  }
-  if ((rows && rows - 1 > 9007199254740992ULL) || (cols && cols - 1 > 9007199254740992ULL))
-    throw std::length_error(
-        "Marching squares: grid index exceeds exact double integer coordinates");
-  product(rows, cols);
-  const auto cells = product(rows ? rows - 1 : 0, cols ? cols - 1 : 0);
-  product(cells, 4);
-  if (product(cells, 2) > std::vector<ContourSegment>().max_size())
-    throw std::length_error("Marching squares: segment geometry");
-  return {rows, cols};
-}
-/// @brief Evaluate the same finite ordinary edge fraction, with common positive scaling on overflow.
-/// @param fa First finite crossing-edge sample.
-/// @param fb Second finite crossing-edge sample with a different threshold classification.
-/// @param iso Finite between-samples threshold.
-/// @param scaled Output flag for nonfinite raw-difference fallback.
-/// @return Finite interpolation fraction in[0,1].
-double fraction(double fa, double fb, double iso, bool& scaled) {
-  const double numerator = iso - fa, denominator = fb - fa;
-  double       t = numerator / denominator;
-  scaled         = false;
-  if (!std::isfinite(numerator) || !std::isfinite(denominator) || !std::isfinite(t)) {
-    scaled             = true;
-    const double scale = std::max({std::abs(fa), std::abs(fb), std::abs(iso)});
-    t                  = (iso / scale - fa / scale) / (fb / scale - fa / scale);
-  }
-  if (!std::isfinite(t))
-    throw std::overflow_error("Marching squares: nonfinite crossing fraction");
-  return std::clamp(t, 0., 1.);
-}
-/// @brief Classify and emit actual contour cells once, with optional exact producing observations.
-/// @param grid Complete original samples.
-/// @param iso Finite requested level.
-/// @param rule Explicit saddle connectivity.
-/// @param trace Optional actual owned history.
-/// @param quota Optional actual logical capture cap.
-/// @return Actual row-major segments and selected same-run work.
-MarchingSquaresAnalysis produce(
-    const std::vector<std::vector<double>>& grid,
-    double                                  iso,
-    MarchingSaddleConnectivity              rule,
-    MarchingSquaresTrace*                   trace,
-    std::size_t                             quota) {
-  const auto shape = validate(grid, iso, rule);
-  const auto rows = shape[0], cols = shape[1];
-  if (trace) {
-    admit(trace, product(rows, cols), quota);
-    trace->grid         = grid;
-    trace->iso          = iso;
-    trace->connectivity = rule;
-  }
-  MarchingSquaresAnalysis out;
-  for (std::size_t r = 0; r + 1 < rows; ++r)
-    for (std::size_t c = 0; c + 1 < cols; ++c) {
-      MarchingCell cell{
-          r,
-          c,
-          {grid[r][c], grid[r][c + 1], grid[r + 1][c + 1], grid[r + 1][c]},
-          0,
-          {},
-          {},
-          out.segments.size(),
-          out.segments.size()};
-      std::array<bool, 4> above{};
-      for (unsigned k = 0; k < 4; ++k) {
-        above[k] = cell.values[k] >= iso;
-        if (above[k])
-          cell.case_index |= 1u << k;
-        ++out.work.classifications;
-      }
-      ++out.work.cells;
-      const std::array<std::array<unsigned, 2>, 4> ends{{{0, 1}, {1, 2}, {3, 2}, {0, 3}}};
-      const double                                 x = double(c), y = double(r);
-      const std::array<std::array<double, 2>, 4>   corners{
-            {{x, y}, {x + 1, y}, {x + 1, y + 1}, {x, y + 1}}};
-      for (unsigned edge = 0; edge < 4; ++edge) {
-        auto a = ends[edge][0], b = ends[edge][1];
-        cell.crossed[edge] = above[a] != above[b];
-        if (!cell.crossed[edge])
-          continue;
-        bool         scaled;
-        const double t    = fraction(cell.values[a], cell.values[b], iso, scaled);
-        cell.points[edge] = {
-            corners[a][0] + t * (corners[b][0] - corners[a][0]),
-            corners[a][1] + t * (corners[b][1] - corners[a][1])};
-        ++out.work.interpolations;
-        if (trace) {
-          admit(trace, 1, quota);
-          trace->crossings.push_back(
-              {r, c, edge, cell.values[a], cell.values[b], t, cell.points[edge], scaled});
-        }
-      }
-      auto segment = [&](unsigned a, unsigned b) {
-        if (!cell.crossed[a] || !cell.crossed[b])
-          throw std::logic_error("Marching squares: case selected noncrossing edge");
-        admit(trace, 1, quota);
-        out.segments.push_back(
-            {cell.points[a][0], cell.points[a][1], cell.points[b][0], cell.points[b][1]});
-        ++out.work.segments;
-      };
-      switch (cell.case_index) {
-        case 0:
-        case 15:
-          break;
-        case 1:
-        case 14:
-          segment(3, 0);
-          break;
-        case 2:
-        case 13:
-          segment(0, 1);
-          break;
-        case 3:
-        case 12:
-          segment(3, 1);
-          break;
-        case 4:
-        case 11:
-          segment(1, 2);
-          break;
-        case 6:
-        case 9:
-          segment(0, 2);
-          break;
-        case 7:
-        case 8:
-          segment(3, 2);
-          break;
-        case 5:
-        case 10: {
-          ++out.work.saddle_cells;
-          const bool first      = cell.case_index == 5;
-          const bool disconnect = rule == MarchingSaddleConnectivity::AboveDisconnected;
-          if (first == disconnect) {
-            segment(3, 0);
-            segment(1, 2);
-          } else {
-            segment(0, 1);
-            segment(3, 2);
-          }
-          break;
-        }
-        default:
-          throw std::logic_error("Marching squares: invalid case mask");
-      }
-      cell.segment_end = out.segments.size();
-      if (trace) {
-        admit(trace, 1, quota);
-        trace->cells.push_back(cell);
-      }
     }
+    f.data.insert(f.data.end(), grid[r].begin(), grid[r].end());
+  }
+  return f;
+}
+/// @brief Copies a C analysis.
+MarchingSquaresAnalysis from_c(const datamunge_algorithms_MarchingSquaresAnalysis& a) {
+  MarchingSquaresAnalysis out;
+  out.segments.reserve(a.segment_count);
+  for (std::size_t k = 0; k < a.segment_count; ++k)
+    out.segments.push_back({a.segments[k].v[0], a.segments[k].v[1], a.segments[k].v[2], a.segments[k].v[3]});
+  out.work = {a.work.cells, a.work.classifications, a.work.interpolations, a.work.saddle_cells, a.work.segments};
+  return out;
+}
+/// @brief Rebuilds a nested grid.
+std::vector<std::vector<double>> unflatten(const double* p, std::size_t rows, std::size_t cols) {
+  std::vector<std::vector<double>> out(rows);
+  for (std::size_t r = 0; r < rows; ++r)
+    out[r].assign(p + r * cols, p + (r + 1) * cols);
   return out;
 }
 } // namespace
 std::vector<ContourSegment> marching_squares(
     const std::vector<std::vector<double>>& grid,
     double                                  iso) {
-  return produce(grid, iso, MarchingSaddleConnectivity::AboveDisconnected, nullptr, 0).segments;
+  return marching_squares_analyze(grid, iso, MarchingSaddleConnectivity::AboveDisconnected).segments;
 }
 MarchingSquaresAnalysis marching_squares_analyze(
     const std::vector<std::vector<double>>& grid,
     double                                  iso,
     MarchingSaddleConnectivity              connectivity) {
-  return produce(grid, iso, connectivity, nullptr, 0);
+  const auto f = flatten(grid, iso, connectivity);
+  struct Owner {
+    datamunge_algorithms_MarchingSquaresAnalysis a{};
+    ~Owner() { datamunge_algorithms_MarchingSquaresAnalysis_free(&a); }
+  } o;
+  base::check(datamunge_algorithms_marching_squares_analyze(
+      f.data.data(), f.rows, f.cols, iso, static_cast<int>(connectivity), &o.a));
+  return from_c(o.a);
 }
 MarchingSquaresTrace marching_squares_trace(
     const std::vector<std::vector<double>>& grid,
     double                                  iso,
     MarchingSaddleConnectivity              connectivity,
     std::size_t                             max_entries) {
+  const auto f = flatten(grid, iso, connectivity);
+  struct Owner {
+    datamunge_algorithms_MarchingSquaresTrace t{};
+    ~Owner() { datamunge_algorithms_MarchingSquaresTrace_free(&t); }
+  } o;
+  base::check(datamunge_algorithms_marching_squares_trace(
+      f.data.data(), f.rows, f.cols, iso, static_cast<int>(connectivity), max_entries, &o.t));
   MarchingSquaresTrace t;
-  t.analysis = produce(grid, iso, connectivity, &t, max_entries);
+  t.grid         = unflatten(o.t.grid, f.rows, f.rows ? f.cols : 0);
+  t.iso          = o.t.iso;
+  t.connectivity = static_cast<MarchingSaddleConnectivity>(o.t.connectivity);
+  t.cells.reserve(o.t.cell_count);
+  for (std::size_t k = 0; k < o.t.cell_count; ++k) {
+    const auto&  c = o.t.cells[k];
+    MarchingCell cell{c.row, c.column, {c.values[0], c.values[1], c.values[2], c.values[3]}, c.case_index,
+                      {c.crossed[0], c.crossed[1], c.crossed[2], c.crossed[3]}, {}, c.segment_begin, c.segment_end};
+    for (unsigned e = 0; e < 4; ++e)
+      cell.points[e] = {c.points[e][0], c.points[e][1]};
+    t.cells.push_back(cell);
+  }
+  t.crossings.reserve(o.t.crossing_count);
+  for (std::size_t k = 0; k < o.t.crossing_count; ++k) {
+    const auto& x = o.t.crossings[k];
+    t.crossings.push_back({x.row, x.column, x.edge, x.first_value, x.second_value, x.fraction,
+                           {x.point[0], x.point[1]}, x.scaled});
+  }
+  t.analysis         = from_c(o.t.analysis);
+  t.captured_entries = o.t.captured_entries;
   return t;
 }
 MarchingRadialStudy marching_radial_study(std::size_t size, double radius) {
-  if (!std::isfinite(radius) || radius < 0)
-    throw std::invalid_argument("Marching squares: invalid radial level");
-  product(size, size);
-  if (size > std::vector<double>().max_size() ||
-      size > std::vector<std::vector<double>>().max_size())
-    throw std::length_error("Marching squares: radial allocation geometry");
+  struct Owner {
+    datamunge_algorithms_MarchingRadialStudy s{};
+    ~Owner() { datamunge_algorithms_MarchingRadialStudy_free(&s); }
+  } o;
+  base::check(datamunge_algorithms_marching_radial_study(size, radius, &o.s));
   MarchingRadialStudy out;
-  out.grid.assign(size, std::vector<double>(size));
-  const double center = (double(size) - 1) * .5;
-  for (std::size_t r = 0; r < size; ++r)
-    for (std::size_t c = 0; c < size; ++c) {
-      const double dx = double(c) - center, dy = double(r) - center;
-      out.grid[r][c] = std::sqrt(dx * dx + dy * dy);
-    }
-  out.contour = marching_squares_analyze(out.grid, radius);
-  for (const auto& s : out.contour.segments) {
-    const double dx = .5 * (s[0] + s[2]) - center, dy = .5 * (s[1] + s[3]) - center;
-    const double error = std::abs(std::sqrt(dx * dx + dy * dy) - radius);
-    out.midpoint_errors.push_back(error);
-    out.mean_midpoint_error += error;
-    out.maximum_midpoint_error = std::max(out.maximum_midpoint_error, error);
-  }
-  if (!out.midpoint_errors.empty())
-    out.mean_midpoint_error /= out.midpoint_errors.size();
+  out.grid    = unflatten(o.s.grid, o.s.size, o.s.size);
+  out.contour = from_c(o.s.contour);
+  out.midpoint_errors.assign(o.s.midpoint_errors, o.s.midpoint_errors + o.s.contour.segment_count);
+  out.mean_midpoint_error    = o.s.mean_midpoint_error;
+  out.maximum_midpoint_error = o.s.maximum_midpoint_error;
   return out;
 }
 } // namespace datamunge::algorithms

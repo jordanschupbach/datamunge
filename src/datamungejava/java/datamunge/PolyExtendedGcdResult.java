@@ -26,7 +26,7 @@ public class PolyExtendedGcdResult extends NativeObject {
     @SuppressWarnings("this-escape")
     public PolyExtendedGcdResult() {
         super(RAW);
-        Rosetta.construct(this, PolyExtendedGcdResult.class, false, 288);
+        Rosetta.construct(this, PolyExtendedGcdResult.class, false, 309);
     }
 
     /**
@@ -35,7 +35,7 @@ public class PolyExtendedGcdResult extends NativeObject {
      * @return the value of the C++ field {@code gcd}
      */
     public Polynomial getGcd() {
-        return Rosetta.asObject(Rosetta.call(282, this), Polynomial.class);
+        return Rosetta.asObject(Rosetta.call(303, this), Polynomial.class);
     }
 
     /**
@@ -44,7 +44,7 @@ public class PolyExtendedGcdResult extends NativeObject {
      * @param value the new value
      */
     public void setGcd(Polynomial value) {
-        Rosetta.call(283, this, value);
+        Rosetta.call(304, this, value);
     }
 
     /**
@@ -53,7 +53,7 @@ public class PolyExtendedGcdResult extends NativeObject {
      * @return the value of the C++ field {@code s}
      */
     public Polynomial getS() {
-        return Rosetta.asObject(Rosetta.call(284, this), Polynomial.class);
+        return Rosetta.asObject(Rosetta.call(305, this), Polynomial.class);
     }
 
     /**
@@ -62,7 +62,7 @@ public class PolyExtendedGcdResult extends NativeObject {
      * @param value the new value
      */
     public void setS(Polynomial value) {
-        Rosetta.call(285, this, value);
+        Rosetta.call(306, this, value);
     }
 
     /**
@@ -71,7 +71,7 @@ public class PolyExtendedGcdResult extends NativeObject {
      * @return the value of the C++ field {@code t}
      */
     public Polynomial getT() {
-        return Rosetta.asObject(Rosetta.call(286, this), Polynomial.class);
+        return Rosetta.asObject(Rosetta.call(307, this), Polynomial.class);
     }
 
     /**
@@ -80,6 +80,6 @@ public class PolyExtendedGcdResult extends NativeObject {
      * @param value the new value
      */
     public void setT(Polynomial value) {
-        Rosetta.call(287, this, value);
+        Rosetta.call(308, this, value);
     }
 }

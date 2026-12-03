@@ -25,7 +25,7 @@ public class MAPOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public MAPOptions() {
         super(RAW);
-        Rosetta.construct(this, MAPOptions.class, false, 447);
+        Rosetta.construct(this, MAPOptions.class, false, 752);
     }
 
     /**
@@ -34,7 +34,7 @@ public class MAPOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(441, this));
+        return Rosetta.asLong(Rosetta.call(746, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class MAPOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(442, this, value);
+        Rosetta.call(747, this, value);
     }
 
     /**
@@ -52,7 +52,7 @@ public class MAPOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(443, this));
+        return Rosetta.asDouble(Rosetta.call(748, this));
     }
 
     /**
@@ -61,7 +61,7 @@ public class MAPOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(444, this, value);
+        Rosetta.call(749, this, value);
     }
 
     /**
@@ -70,7 +70,7 @@ public class MAPOptions extends NativeObject {
      * @return the value of the C++ field {@code history_size}
      */
     public long getHistorySize() {
-        return Rosetta.asLong(Rosetta.call(445, this));
+        return Rosetta.asLong(Rosetta.call(750, this));
     }
 
     /**
@@ -79,6 +79,6 @@ public class MAPOptions extends NativeObject {
      * @param value the new value
      */
     public void setHistorySize(long value) {
-        Rosetta.call(446, this, value);
+        Rosetta.call(751, this, value);
     }
 }

@@ -31,7 +31,9 @@ enum class LinkageReplay {
 ///
 /// Writes one frame per sample, without mutating an environment. CartPole
 /// angles are measured clockwise from upright, Pendulum angles from upright,
-/// and Acrobot angles from hanging down. Requires ffmpeg with libx264 on PATH.
+/// and Acrobot angles from hanging down.
+/// MP4 output needs ffmpeg with libx264 on PATH; a .png/.apng destination uses the
+/// built-in animated PNG encoder instead (see cad::VideoWriter).
 /// @param mechanism Mechanism and observation convention.
 /// @param samples Nonempty chronological finite triples. CartPole uses
 /// [cart_x,theta,0], Pendulum [0,theta,0], and Acrobot [0,theta1,theta2] where

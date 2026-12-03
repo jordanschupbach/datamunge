@@ -1,7 +1,10 @@
 classdef RHS < datamunge.NativeObject
-  % RHS  Right-hand side of a first-order ODE system dy/dt = f(t, y): R x R^n -> R^n. Director-enabled only in the Python binding, matching datamunge::filter::VectorFunction (the closest existing precedent -- a vector<double>-returning pure-virtual director): every other SWIG backend either has no director support at all, or -- confirmed by a real compile failure while wiring this class up in R -- cannot generate a working director wrapper for a virtual method that returns std::vector<double>. Every other binding can only use ODESolver::solve_builtin()'s fixed set of named systems, since a live user-supplied RHS requires exactly that subclassing.
+  % RHS  Caller-defined derivative callback dy/dt=f(t,y), without retained solver-owned references. The solver requires finite matching-dimensional returns and guards stages/call budgets before invoking it. User callback exceptions/effects propagate and are not rolled back. Thread safety belongs to the callback implementation. Configured SWIG director support is backend-specific; named builtin systems remain available independently of subclassing support. No all-binding claim.
   %
   %   obj = datamunge.RHS ()
+  %
+  %   Example:
+  %     struct F:dm::ode::RHS{std::vector<double>evaluate(double,const std::vector<double>&y)override{return {-y[0]};}};F f;std::print("{}\n",f.evaluate(0,{1})[0]); // -1
   %
   %   Abstract in C++: derive an Octave classdef from it and implement its abstract methods.
   %
@@ -9,9 +12,11 @@ classdef RHS < datamunge.NativeObject
   %   methods, also when C++ calls them: evaluate (abstract).
   %
   %   Methods:
-  %     evaluate  C++ datamunge::ode::RHS::evaluate.
+  %     evaluate  Evaluate a complete derivative vector at one actual time/state.
   %
   %   C++: abstract class datamunge::ode::RHS
+  %
+  %   See also: datamunge.ODESolver
   methods
     function obj = RHS (varargin)
       % RHS  Construct a C++ datamunge::ode::RHS.
@@ -23,22 +28,27 @@ classdef RHS < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1173, ~strcmp (class (obj), 'datamunge.RHS'), varargin{:});
+      __datamunge__(-2, obj, 1419, ~strcmp (class (obj), 'datamunge.RHS'), varargin{:});
     end
     function r = evaluate (obj, t, y)
-      % evaluate  C++ datamunge::ode::RHS::evaluate.
+      % evaluate  Evaluate a complete derivative vector at one actual time/state.
       %
       %   r = obj.evaluate (t, y)
       %
+      %   Example:
+      %     struct F:dm::ode::RHS{std::vector<double>evaluate(double,const std::vector<double>&y)override{return {-y[0]};}};F f;std::print("{}\n",f.evaluate(0,{2})[0]); // -2
+      %
       %   Inputs:
-      %     t  double
-      %     y  double vector
+      %     t  double: Actual finite stage time supplied by solver.
+      %     y  double vector: Actual finite fixed-dimensional stage,borrowed only for this call.
       %
       %   Output:
-      %     r  double vector
+      %     r  double vector: Owned finite derivative vector with the same dimension as y.
       %
       %   C++: std::vector<double> datamunge::ode::RHS::evaluate(double t, const std::vector<double> & y)
-      r = __datamunge__(1172, obj, t, y);
+      %
+      %   See also: datamunge.solve()
+      r = __datamunge__(1418, obj, t, y);
     end
   end
 end

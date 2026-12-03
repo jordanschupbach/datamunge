@@ -33,31 +33,31 @@ classdef NesterovAcceleratedGradientOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1636, false, varargin{:});
+      __datamunge__(-2, obj, 1991, false, varargin{:});
     end
     function v = get.step_size (obj)
-      v = __datamunge__(1628, obj);
+      v = __datamunge__(1983, obj);
     end
     function set.step_size (obj, v)
-      __datamunge__(1629, obj, v);
+      __datamunge__(1984, obj, v);
     end
     function v = get.momentum (obj)
-      v = __datamunge__(1630, obj);
+      v = __datamunge__(1985, obj);
     end
     function set.momentum (obj, v)
-      __datamunge__(1631, obj, v);
+      __datamunge__(1986, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1632, obj);
+      v = __datamunge__(1987, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1633, obj, v);
+      __datamunge__(1988, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1634, obj);
+      v = __datamunge__(1989, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1635, obj, v);
+      __datamunge__(1990, obj, v);
     end
   end
 end

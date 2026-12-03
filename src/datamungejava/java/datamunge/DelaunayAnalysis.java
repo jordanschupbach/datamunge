@@ -42,7 +42,7 @@ public class DelaunayAnalysis extends NativeObject {
     @SuppressWarnings("this-escape")
     public DelaunayAnalysis() {
         super(RAW);
-        Rosetta.construct(this, DelaunayAnalysis.class, false, 745);
+        Rosetta.construct(this, DelaunayAnalysis.class, false, 1015);
     }
 
     /**
@@ -51,7 +51,7 @@ public class DelaunayAnalysis extends NativeObject {
      * @return the value of the C++ field {@code distinct_points}
      */
     public long getDistinctPoints() {
-        return Rosetta.asLong(Rosetta.call(729, this));
+        return Rosetta.asLong(Rosetta.call(999, this));
     }
 
     /**
@@ -60,7 +60,7 @@ public class DelaunayAnalysis extends NativeObject {
      * @param value the new value
      */
     public void setDistinctPoints(long value) {
-        Rosetta.call(730, this, value);
+        Rosetta.call(1000, this, value);
     }
 
     /**
@@ -69,7 +69,7 @@ public class DelaunayAnalysis extends NativeObject {
      * @return the value of the C++ field {@code used_points}
      */
     public long getUsedPoints() {
-        return Rosetta.asLong(Rosetta.call(731, this));
+        return Rosetta.asLong(Rosetta.call(1001, this));
     }
 
     /**
@@ -78,7 +78,7 @@ public class DelaunayAnalysis extends NativeObject {
      * @param value the new value
      */
     public void setUsedPoints(long value) {
-        Rosetta.call(732, this, value);
+        Rosetta.call(1002, this, value);
     }
 
     /**
@@ -87,7 +87,7 @@ public class DelaunayAnalysis extends NativeObject {
      * @return the value of the C++ field {@code triangles}
      */
     public long getTriangles() {
-        return Rosetta.asLong(Rosetta.call(733, this));
+        return Rosetta.asLong(Rosetta.call(1003, this));
     }
 
     /**
@@ -96,7 +96,7 @@ public class DelaunayAnalysis extends NativeObject {
      * @param value the new value
      */
     public void setTriangles(long value) {
-        Rosetta.call(734, this, value);
+        Rosetta.call(1004, this, value);
     }
 
     /**
@@ -105,7 +105,7 @@ public class DelaunayAnalysis extends NativeObject {
      * @return the value of the C++ field {@code edges}
      */
     public long getEdges() {
-        return Rosetta.asLong(Rosetta.call(735, this));
+        return Rosetta.asLong(Rosetta.call(1005, this));
     }
 
     /**
@@ -114,7 +114,7 @@ public class DelaunayAnalysis extends NativeObject {
      * @param value the new value
      */
     public void setEdges(long value) {
-        Rosetta.call(736, this, value);
+        Rosetta.call(1006, this, value);
     }
 
     /**
@@ -123,7 +123,7 @@ public class DelaunayAnalysis extends NativeObject {
      * @return the value of the C++ field {@code boundary_edges}
      */
     public long getBoundaryEdges() {
-        return Rosetta.asLong(Rosetta.call(737, this));
+        return Rosetta.asLong(Rosetta.call(1007, this));
     }
 
     /**
@@ -132,7 +132,7 @@ public class DelaunayAnalysis extends NativeObject {
      * @param value the new value
      */
     public void setBoundaryEdges(long value) {
-        Rosetta.call(738, this, value);
+        Rosetta.call(1008, this, value);
     }
 
     /**
@@ -141,7 +141,7 @@ public class DelaunayAnalysis extends NativeObject {
      * @return the value of the C++ field {@code circle_tests}
      */
     public long getCircleTests() {
-        return Rosetta.asLong(Rosetta.call(739, this));
+        return Rosetta.asLong(Rosetta.call(1009, this));
     }
 
     /**
@@ -150,7 +150,7 @@ public class DelaunayAnalysis extends NativeObject {
      * @param value the new value
      */
     public void setCircleTests(long value) {
-        Rosetta.call(740, this, value);
+        Rosetta.call(1010, this, value);
     }
 
     /**
@@ -159,7 +159,7 @@ public class DelaunayAnalysis extends NativeObject {
      * @return the value of the C++ field {@code interior_violations}
      */
     public long getInteriorViolations() {
-        return Rosetta.asLong(Rosetta.call(741, this));
+        return Rosetta.asLong(Rosetta.call(1011, this));
     }
 
     /**
@@ -168,7 +168,7 @@ public class DelaunayAnalysis extends NativeObject {
      * @param value the new value
      */
     public void setInteriorViolations(long value) {
-        Rosetta.call(742, this, value);
+        Rosetta.call(1012, this, value);
     }
 
     /**
@@ -177,7 +177,7 @@ public class DelaunayAnalysis extends NativeObject {
      * @return the value of the C++ field {@code minimum_angle_degrees}
      */
     public double getMinimumAngleDegrees() {
-        return Rosetta.asDouble(Rosetta.call(743, this));
+        return Rosetta.asDouble(Rosetta.call(1013, this));
     }
 
     /**
@@ -186,6 +186,6 @@ public class DelaunayAnalysis extends NativeObject {
      * @param value the new value
      */
     public void setMinimumAngleDegrees(double value) {
-        Rosetta.call(744, this, value);
+        Rosetta.call(1014, this, value);
     }
 }

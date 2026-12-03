@@ -25,7 +25,7 @@ public class EstimationOfDistributionOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public EstimationOfDistributionOptions() {
         super(RAW);
-        Rosetta.construct(this, EstimationOfDistributionOptions.class, false, 1446);
+        Rosetta.construct(this, EstimationOfDistributionOptions.class, false, 1754);
     }
 
     /**
@@ -34,7 +34,7 @@ public class EstimationOfDistributionOptions extends NativeObject {
      * @return the value of the C++ field {@code population_size}
      */
     public long getPopulationSize() {
-        return Rosetta.asLong(Rosetta.call(1432, this));
+        return Rosetta.asLong(Rosetta.call(1740, this));
     }
 
     /**
@@ -43,7 +43,7 @@ public class EstimationOfDistributionOptions extends NativeObject {
      * @param value the new value
      */
     public void setPopulationSize(long value) {
-        Rosetta.call(1433, this, value);
+        Rosetta.call(1741, this, value);
     }
 
     /**
@@ -53,7 +53,7 @@ public class EstimationOfDistributionOptions extends NativeObject {
      * @return the value of the C++ field {@code selection_ratio}
      */
     public double getSelectionRatio() {
-        return Rosetta.asDouble(Rosetta.call(1434, this));
+        return Rosetta.asDouble(Rosetta.call(1742, this));
     }
 
     /**
@@ -63,7 +63,7 @@ public class EstimationOfDistributionOptions extends NativeObject {
      * @param value the new value
      */
     public void setSelectionRatio(double value) {
-        Rosetta.call(1435, this, value);
+        Rosetta.call(1743, this, value);
     }
 
     /**
@@ -72,7 +72,7 @@ public class EstimationOfDistributionOptions extends NativeObject {
      * @return the value of the C++ field {@code initial_std_dev}
      */
     public double getInitialStdDev() {
-        return Rosetta.asDouble(Rosetta.call(1436, this));
+        return Rosetta.asDouble(Rosetta.call(1744, this));
     }
 
     /**
@@ -81,7 +81,7 @@ public class EstimationOfDistributionOptions extends NativeObject {
      * @param value the new value
      */
     public void setInitialStdDev(double value) {
-        Rosetta.call(1437, this, value);
+        Rosetta.call(1745, this, value);
     }
 
     /**
@@ -92,7 +92,7 @@ public class EstimationOfDistributionOptions extends NativeObject {
      * @return the value of the C++ field {@code covariance_regularization}
      */
     public double getCovarianceRegularization() {
-        return Rosetta.asDouble(Rosetta.call(1438, this));
+        return Rosetta.asDouble(Rosetta.call(1746, this));
     }
 
     /**
@@ -103,7 +103,7 @@ public class EstimationOfDistributionOptions extends NativeObject {
      * @param value the new value
      */
     public void setCovarianceRegularization(double value) {
-        Rosetta.call(1439, this, value);
+        Rosetta.call(1747, this, value);
     }
 
     /**
@@ -112,7 +112,7 @@ public class EstimationOfDistributionOptions extends NativeObject {
      * @return the value of the C++ field {@code max_generations}
      */
     public long getMaxGenerations() {
-        return Rosetta.asLong(Rosetta.call(1440, this));
+        return Rosetta.asLong(Rosetta.call(1748, this));
     }
 
     /**
@@ -121,7 +121,7 @@ public class EstimationOfDistributionOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxGenerations(long value) {
-        Rosetta.call(1441, this, value);
+        Rosetta.call(1749, this, value);
     }
 
     /**
@@ -131,7 +131,7 @@ public class EstimationOfDistributionOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1442, this));
+        return Rosetta.asDouble(Rosetta.call(1750, this));
     }
 
     /**
@@ -141,7 +141,7 @@ public class EstimationOfDistributionOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1443, this, value);
+        Rosetta.call(1751, this, value);
     }
 
     /**
@@ -150,7 +150,7 @@ public class EstimationOfDistributionOptions extends NativeObject {
      * @return the value of the C++ field {@code seed}
      */
     public long getSeed() {
-        return Rosetta.asLong(Rosetta.call(1444, this));
+        return Rosetta.asLong(Rosetta.call(1752, this));
     }
 
     /**
@@ -159,6 +159,6 @@ public class EstimationOfDistributionOptions extends NativeObject {
      * @param value the new value
      */
     public void setSeed(long value) {
-        Rosetta.call(1445, this, value);
+        Rosetta.call(1753, this, value);
     }
 }

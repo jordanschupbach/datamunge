@@ -99,6 +99,13 @@ std::size_t comb_sort_next_gap(std::size_t gap) noexcept;
 /// @see comb_sort(), comb_sort_trace(), comb_sort_next_gap()
 ExchangeSortWork comb_sort_work(std::vector<int> a);
 
+/// @brief Sort integers with comb sort (shrink factor 1.3) and return only the sorted values.
+/// @param a Owned integer input, allowing the full signed range.
+/// @return The values in nondecreasing order.
+/// @throws std::bad_alloc If storage cannot be allocated.
+/// @see comb_sort_work(), comb_sort_trace()
+std::vector<int> comb_sort(std::vector<int> a);
+
 /// @brief Record actual comb-sort passes and carried original identities without replay.
 /// Same sorting/counter semantics as comb_sort_work(). The positive online pass
 /// cap is checked before each pass, including the final zero-swap pass. Exceeding

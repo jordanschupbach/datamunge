@@ -20,6 +20,7 @@ classdef KNNClassifier < datamunge.NativeObject
   %     predict_frame  "class" column plus one numeric vote-share column per class (votes_<class>).
   %     plot_classification  Scatter of `data` in the (x_feature, y_feature) plane, colored by true class, with misclassified points overlaid in a distinct marker.
   %     plot_decision_regions  Background grid of predicted class regions plus training points; requires exactly 2 predictors.
+  %     plot_diagnostics  The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
   %
   %   C++: class datamunge::KNNClassifier
   methods
@@ -45,7 +46,7 @@ classdef KNNClassifier < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2460, false, varargin{:});
+      __datamunge__(-2, obj, 2884, false, varargin{:});
     end
     function r = classes (obj)
       % classes  C++ datamunge::KNNClassifier::classes.
@@ -56,7 +57,7 @@ classdef KNNClassifier < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::KNNClassifier::classes() const
-      r = __datamunge__(2448, obj);
+      r = __datamunge__(2871, obj);
     end
     function r = predictor_names (obj)
       % predictor_names  C++ datamunge::KNNClassifier::predictor_names.
@@ -67,7 +68,7 @@ classdef KNNClassifier < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::KNNClassifier::predictor_names() const
-      r = __datamunge__(2449, obj);
+      r = __datamunge__(2872, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::KNNClassifier::observations.
@@ -78,7 +79,7 @@ classdef KNNClassifier < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::KNNClassifier::observations() const
-      r = __datamunge__(2450, obj);
+      r = __datamunge__(2873, obj);
     end
     function r = k (obj)
       % k  C++ datamunge::KNNClassifier::k.
@@ -89,7 +90,7 @@ classdef KNNClassifier < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::KNNClassifier::k() const
-      r = __datamunge__(2451, obj);
+      r = __datamunge__(2874, obj);
     end
     function r = training_accuracy (obj)
       % training_accuracy  C++ datamunge::KNNClassifier::training_accuracy.
@@ -100,7 +101,7 @@ classdef KNNClassifier < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::KNNClassifier::training_accuracy() const
-      r = __datamunge__(2452, obj);
+      r = __datamunge__(2875, obj);
     end
     function r = confusion_matrix (obj)
       % confusion_matrix  "actual" column plus one numeric column per class (counts), both ordered as classes(); leave-one-out.
@@ -111,7 +112,7 @@ classdef KNNClassifier < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::KNNClassifier::confusion_matrix() const
-      r = __datamunge__(2453, obj);
+      r = __datamunge__(2876, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::KNNClassifier::summary.
@@ -122,7 +123,7 @@ classdef KNNClassifier < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::KNNClassifier::summary() const
-      r = __datamunge__(2454, obj);
+      r = __datamunge__(2877, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::KNNClassifier::print_summary.
@@ -130,7 +131,7 @@ classdef KNNClassifier < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::KNNClassifier::print_summary() const
-      __datamunge__(2455, obj);
+      __datamunge__(2878, obj);
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::KNNClassifier::predict.
@@ -144,7 +145,7 @@ classdef KNNClassifier < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::KNNClassifier::predict(const DataFrame & newdata) const
-      r = __datamunge__(2456, obj, newdata);
+      r = __datamunge__(2879, obj, newdata);
     end
     function r = predict_frame (obj, newdata)
       % predict_frame  "class" column plus one numeric vote-share column per class (votes_<class>).
@@ -158,7 +159,7 @@ classdef KNNClassifier < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::KNNClassifier::predict_frame(const DataFrame & newdata) const
-      r = __datamunge__(2457, obj, newdata);
+      r = __datamunge__(2880, obj, newdata);
     end
     function r = plot_classification (obj, data, x_feature, y_feature)
       % plot_classification  Scatter of `data` in the (x_feature, y_feature) plane, colored by true class, with misclassified points overlaid in a distinct marker.
@@ -174,7 +175,7 @@ classdef KNNClassifier < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::KNNClassifier::plot_classification(const DataFrame & data, const std::string & x_feature, const std::string & y_feature) const
-      r = __datamunge__(2458, obj, data, x_feature, y_feature);
+      r = __datamunge__(2881, obj, data, x_feature, y_feature);
     end
     function r = plot_decision_regions (obj, varargin)
       % plot_decision_regions  Background grid of predicted class regions plus training points; requires exactly 2 predictors.
@@ -191,7 +192,18 @@ classdef KNNClassifier < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::KNNClassifier::plot_decision_regions(const std::string & x_feature, const std::string & y_feature, std::size_t grid_resolution = 60) const
-      r = __datamunge__(2459, obj, varargin{:});
+      r = __datamunge__(2882, obj, varargin{:});
+    end
+    function r = plot_diagnostics (obj)
+      % plot_diagnostics  The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+      %
+      %   r = obj.plot_diagnostics ()
+      %
+      %   Output:
+      %     r  datamunge.RLayout: The layout.
+      %
+      %   C++: datamunge::graphics::RLayout datamunge::KNNClassifier::plot_diagnostics() const
+      r = __datamunge__(2883, obj);
     end
   end
 end

@@ -1,152 +1,70 @@
 /// @file string_search_extra.cpp
-/// @brief Compiled digram matching, instrumented scans and record-wise corpus comparisons.
+/// @brief C++ wrappers over the C search API (datamunge/algorithms/string_search_extra.h);
+///        DataFrame assembly stays here.
+#include <datamunge/algorithms/string_search_extra.h>
 #include <datamunge/algorithms/string_search_extra.hpp>
+#include <datamunge/base/bridge.hpp>
 
-#include <algorithm>
 #include <array>
 #include <cstddef>
-#include <limits>
-#include <stdexcept>
-#include <utility>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace datamunge::algorithms {
-
-std::array<std::size_t,256> horspool_shifts(const std::string& pattern) {
-    std::array<std::size_t,256> shift;shift.fill(pattern.size());
-    for (std::size_t i=0;i+1<pattern.size();++i)
-        shift[static_cast<unsigned char>(pattern[i])]=pattern.size()-1-i;
-    return shift;
-}
-
-/// @brief Private byte tables and search-work baselines.
 namespace {
-
-/// @brief Number of possible unsigned-byte values.
-constexpr int kAlphabet = 256;
-
-/// @brief Interpret a character as a non-negative byte-table index.
-/// @param c Any byte, including high-bit values.
-/// @return Its unsigned value.
-inline unsigned char uc(char c) { return static_cast<unsigned char>(c); }
-
-/// @brief Build strong good-suffix shifts in linear time via suffix borders.
-/// @param x Nonempty pattern of at most INT_MAX bytes.
-/// @param bmGs Output shift per mismatch index; index zero is also the full-match shift.
-void compute_good_suffix(const std::string& x, std::vector<int>& bmGs) {
-    const int        m = static_cast<int>(x.size());
-    std::vector<int> suff(m);
-    suff[m - 1] = m;
-    int f = 0, g = m - 1;
-    for (int i = m - 2; i >= 0; --i) {
-        if (i > g && suff[i + m - 1 - f] < i - g) {
-            suff[i] = suff[i + m - 1 - f];
-        } else {
-            if (i < g) g = i;
-            f = i;
-            while (g >= 0 && x[g] == x[g + m - 1 - f]) --g;
-            suff[i] = f - g;
-        }
-    }
-    bmGs.assign(m, m);
-    int j = 0;
-    for (int i = m - 1; i >= 0; --i)
-        if (suff[i] == i + 1)
-            for (; j < m - 1 - i; ++j)
-                if (bmGs[j] == m) bmGs[j] = m - 1 - i;
-    for (int i = 0; i <= m - 2; ++i) bmGs[m - 1 - suff[i]] = m - 1 - i;
-}
-
-/// @brief Count naive left-to-right comparisons and collect overlapping matches.
-/// @param text Borrowed text bytes.
-/// @param pattern Borrowed pattern; empty matches nowhere.
-/// @return Positions and scan work excluding loop/size checks.
-StringSearchScan naive_scan(const std::string& text, const std::string& pattern) {
+/// @brief Frees a C scan on scope exit.
+struct ScanGuard {
+    datamunge_algorithms_StringSearchScan s{}; ///< The C scan.
+    ~ScanGuard() { datamunge_algorithms_StringSearchScan_free(&s); }
+};
+/// @brief Converts a C scan into the C++ struct.
+StringSearchScan convert(const datamunge_algorithms_StringSearchScan& s) {
     StringSearchScan out;
-    const auto n = text.size(), m = pattern.size();
-    if (m == 0 || m > n) return out;
-    for (std::size_t s = 0; s <= n - m; ++s) {
-        ++out.alignments;
-        std::size_t i = 0;
-        while (i < m) { ++out.comparisons; if (text[s+i] != pattern[i]) break; ++i; }
-        if (i == m) out.positions.push_back(s);
-    }
+    out.positions.assign(s.positions, s.positions + s.count);
+    out.comparisons = s.comparisons;
+    out.alignments  = s.alignments;
     return out;
 }
-/// @brief Run an instrumented Horspool scan with precomputed shifts.
-/// @param text Borrowed text bytes.
-/// @param pattern Borrowed pattern; empty matches nowhere.
-/// @param shift Table constructed for this pattern by horspool_shifts().
-/// @param trace Optional actual-alignment output; nullptr (default) omits record allocation.
-/// @return Positions and scan work, including failed equality checks.
-/// @throws std::overflow_error If the search comparison counter would wrap.
-StringSearchScan horspool_scan(const std::string& text, const std::string& pattern,
-                              const std::array<std::size_t, kAlphabet>& shift,
-                              std::vector<HorspoolAlignment>* trace=nullptr) {
-    StringSearchScan out;
-    const auto n = text.size(), m = pattern.size();
-    if (m == 0 || m > n) return out;
-    std::size_t s = 0;
-    while (s <= n - m) {
-        ++out.alignments;
-        const auto start_comparisons=out.comparisons;
-        std::size_t i = m;
-        while (i > 0) {
-            if (out.comparisons==std::numeric_limits<std::size_t>::max())
-                throw std::overflow_error("Horspool: comparison counter overflow");
-            ++out.comparisons;if (text[s+i-1] != pattern[i-1]) break;--i;
-        }
-        if (i == 0) out.positions.push_back(s);
-        const auto ending_byte=uc(text[s+m-1]);const auto advance=shift[ending_byte];
-        if (trace) trace->push_back({s,m-i,i?i-1:m,out.comparisons-start_comparisons,ending_byte,advance,i==0});
-        if (advance > n - m - s) break;
-        s += advance;
-    }
-    return out;
+/// @brief Column-major numeric block @p k of @p rows rows.
+std::vector<double> block(const std::vector<double>& buf, std::size_t k, std::size_t rows) {
+    return std::vector<double>(buf.begin() + static_cast<std::ptrdiff_t>(k * rows),
+                               buf.begin() + static_cast<std::ptrdiff_t>((k + 1) * rows));
 }
 } // namespace
 
+std::array<std::size_t,256> horspool_shifts(const std::string& pattern) {
+    std::array<std::size_t,256> shift;
+    datamunge_algorithms_horspool_shifts(base::text(pattern), shift.data());
+    return shift;
+}
+
 ZhuTakaoka::ZhuTakaoka(std::string pattern) : pattern_(std::move(pattern)) {
-    if (pattern_.size() > static_cast<std::size_t>(std::numeric_limits<int>::max()))
-        throw std::length_error("ZhuTakaoka: pattern exceeds shift-table index range");
-    const int m = static_cast<int>(pattern_.size());
-    if (m < 2) return;
-    digram_.assign(kAlphabet * kAlphabet, m);
-    for (int a = 0; a < kAlphabet; ++a) digram_[a * kAlphabet + uc(pattern_[0])] = m - 1;
-    for (int i = 1; i < m - 1; ++i)
-        digram_[uc(pattern_[i-1]) * kAlphabet + uc(pattern_[i])] = m - 1 - i;
-    compute_good_suffix(pattern_, suffix_);
+    base::check(datamunge_algorithms_zhu_takaoka_tables(base::text(pattern_), nullptr, nullptr)); // length check
+    if (pattern_.size() < 2) return;
+    digram_.assign(DATAMUNGE_ALGORITHMS_ZT_DIGRAM_SIZE, 0);
+    suffix_.assign(pattern_.size(), 0);
+    base::check(datamunge_algorithms_zhu_takaoka_tables(base::text(pattern_), digram_.data(), suffix_.data()));
 }
 
 StringSearchScan ZhuTakaoka::scan_impl(const std::string& text, dstruct::DataFrame* trace) const {
-    StringSearchScan out;
-    std::vector<double> offsets, matched, comparisons, matches, digrams, suffixes, advances;
-    const auto n = text.size(), m = pattern_.size();
-    if (m > 0 && m <= n) {
-        std::size_t s = 0;
-        while (s <= n - m) {
-            ++out.alignments;
-            const auto start_comparisons = out.comparisons;
-            std::size_t i = m;
-            while (i > 0) { ++out.comparisons; if (pattern_[i-1] != text[s+i-1]) break; --i; }
-            const bool found = i == 0;
-            if (found) out.positions.push_back(s);
-            const auto good = m == 1 ? std::size_t{1} : static_cast<std::size_t>(suffix_[found ? 0 : i-1]);
-            const auto bad = m == 1 || found ? std::size_t{0} : static_cast<std::size_t>(
-                digram_[uc(text[s+m-2]) * kAlphabet + uc(text[s+m-1])]);
-            const auto advance = std::max(good, bad);
-            if (trace) {
-                offsets.push_back(static_cast<double>(s)); matched.push_back(static_cast<double>(m-i));
-                comparisons.push_back(static_cast<double>(out.comparisons-start_comparisons));
-                matches.push_back(found ? 1 : 0); digrams.push_back(static_cast<double>(bad));
-                suffixes.push_back(static_cast<double>(good)); advances.push_back(static_cast<double>(advance));
-            }
-            if (advance > n - m - s) break;
-            s += advance;
-        }
-    }
+    const datamunge_algorithms_ZhuTakaoka zt{base::text(pattern_), digram_.empty() ? nullptr : digram_.data(),
+                                             suffix_.empty() ? nullptr : suffix_.data()};
+    ScanGuard                             g;
+    datamunge_algorithms_ZhuTakaokaStep*  raw   = nullptr;
+    std::size_t                           count = 0;
+    base::check(datamunge_algorithms_ZhuTakaoka_scan(&zt, base::text(text), &g.s, trace ? &raw : nullptr, &count));
+    const base::CBuffer<datamunge_algorithms_ZhuTakaokaStep> steps(raw);
+    auto out = convert(g.s);
     if (trace) {
+        std::vector<double> offsets, matched, comparisons, matches, digrams, suffixes, advances;
+        for (std::size_t i = 0; i < count; ++i) {
+            const auto& r = raw[i];
+            offsets.push_back(static_cast<double>(r.offset)); matched.push_back(static_cast<double>(r.matched_suffix));
+            comparisons.push_back(static_cast<double>(r.comparisons));
+            matches.push_back(r.match ? 1 : 0); digrams.push_back(static_cast<double>(r.digram_shift));
+            suffixes.push_back(static_cast<double>(r.suffix_shift)); advances.push_back(static_cast<double>(r.advance));
+        }
         trace->add_column("offset", offsets); trace->add_column("matched_suffix", matched);
         trace->add_column("comparisons", comparisons); trace->add_column("match", matches);
         trace->add_column("digram_shift", digrams); trace->add_column("suffix_shift", suffixes);
@@ -162,22 +80,40 @@ dstruct::DataFrame ZhuTakaoka::trace(const std::string& text) const {
     return out;
 }
 dstruct::DataFrame ZhuTakaoka::digram_table(const std::string& alphabet) const {
-    if (pattern_.size() < 2) throw std::invalid_argument("digram_table: pattern must have at least two bytes");
-    std::vector<double> first, last, shifts;
-    for (unsigned char a : alphabet) for (unsigned char b : alphabet) {
-        first.push_back(a); last.push_back(b); shifts.push_back(digram_[a*kAlphabet+b]);
-    }
+    const datamunge_algorithms_ZhuTakaoka zt{base::text(pattern_), digram_.empty() ? nullptr : digram_.data(),
+                                             suffix_.empty() ? nullptr : suffix_.data()};
+    const std::size_t   rows = alphabet.size() * alphabet.size();
+    std::vector<double> buf(3 * rows);
+    base::check(datamunge_algorithms_ZhuTakaoka_digram_table(&zt, base::text(alphabet), buf.data()));
     dstruct::DataFrame out;
-    out.add_column("first_byte", first); out.add_column("last_byte", last); out.add_column("shift", shifts);
+    out.add_column("first_byte", block(buf, 0, rows)); out.add_column("last_byte", block(buf, 1, rows));
+    out.add_column("shift", block(buf, 2, rows));
     return out;
 }
 std::vector<std::size_t> boyer_moore_horspool_search(const std::string& text, const std::string& pattern) {
     if (pattern.empty() || pattern.size() > text.size()) return {};
-    return horspool_scan(text, pattern, horspool_shifts(pattern)).positions;
+    const auto shifts = horspool_shifts(pattern);
+    ScanGuard  g;
+    base::check(datamunge_algorithms_horspool_scan(base::text(text), base::text(pattern), shifts.data(), &g.s,
+                                                   nullptr, nullptr));
+    return convert(g.s).positions;
 }
 HorspoolTrace boyer_moore_horspool_trace(const std::string& text,const std::string& pattern) {
     HorspoolTrace out;out.text_size=text.size();out.pattern_size=pattern.size();out.shifts=horspool_shifts(pattern);
-    out.scan=horspool_scan(text,pattern,out.shifts,&out.alignments);return out;
+    ScanGuard                               g;
+    datamunge_algorithms_HorspoolAlignment* raw   = nullptr;
+    std::size_t                             count = 0;
+    base::check(datamunge_algorithms_horspool_scan(base::text(text), base::text(pattern), out.shifts.data(), &g.s,
+                                                   &raw, &count));
+    const base::CBuffer<datamunge_algorithms_HorspoolAlignment> alignments(raw);
+    out.scan = convert(g.s);
+    out.alignments.reserve(count);
+    for (std::size_t i = 0; i < count; ++i) {
+        const auto& a = raw[i];
+        out.alignments.push_back({a.position, a.matched_suffix_length, a.mismatch_index, a.comparisons,
+                                  a.ending_byte, a.shift, a.matched != 0});
+    }
+    return out;
 }
 std::vector<std::size_t> zhu_takaoka_search(const std::string& text, const std::string& pattern) {
     if (pattern.empty() || pattern.size() > text.size()) return {};
@@ -186,35 +122,24 @@ std::vector<std::size_t> zhu_takaoka_search(const std::string& text, const std::
 
 dstruct::DataFrame string_search_comparison(const dstruct::DataFrame& frame, const std::string& column,
                                             const std::vector<std::string>& patterns) {
-    const auto& texts = frame.get_column<std::string>(column);
+    const auto&                 texts = frame.get_column<std::string>(column);
+    const std::size_t           nrows = frame.nrows(), np = patterns.size(), rows = 3 * np;
+    std::vector<datamunge_text> ctexts(nrows), cpatterns(np);
+    for (std::size_t r = 0; r < nrows; ++r) ctexts[r] = base::text(texts.values()[r]);
+    for (std::size_t p = 0; p < np; ++p) cpatterns[p] = base::text(patterns[p]);
+    std::vector<double> buf(DATAMUNGE_ALGORITHMS_SEARCH_COMPARISON_COLUMNS * rows);
+    base::check(datamunge_algorithms_string_search_comparison(ctexts.data(), texts.validity().data(), nrows,
+                                                              cpatterns.data(), np, buf.data()));
     std::vector<std::string> labels, methods;
-    std::vector<double> records, bytes, matches, alignments, comparisons, agrees;
-    for (const auto& pattern : patterns) {
-        const ZhuTakaoka zt(pattern);
-        const auto hp_table = horspool_shifts(pattern);
-        std::array<std::size_t, 3> nmatch{}, nalign{}, ncompare{};
-        std::array<bool, 3> ok{true, true, true};
-        std::size_t nbytes = 0;
-        for (std::size_t r = 0; r < frame.nrows(); ++r) {
-            const auto& text = texts.at(r);
-            nbytes += text.size();
-            const std::array<StringSearchScan, 3> work{naive_scan(text, pattern), horspool_scan(text, pattern, hp_table), zt.scan(text)};
-            for (std::size_t k = 0; k < 3; ++k) {
-                nmatch[k] += work[k].positions.size(); nalign[k] += work[k].alignments; ncompare[k] += work[k].comparisons;
-                ok[k] = ok[k] && work[k].positions == work[0].positions;
-            }
+    for (const auto& pattern : patterns)
+        for (const char* method : {"naive", "Horspool", "Zhu-Takaoka"}) {
+            labels.push_back(pattern); methods.push_back(method);
         }
-        for (std::size_t k = 0; k < 3; ++k) {
-            labels.push_back(pattern); methods.push_back(k == 0 ? "naive" : k == 1 ? "Horspool" : "Zhu-Takaoka");
-            records.push_back(static_cast<double>(frame.nrows())); bytes.push_back(static_cast<double>(nbytes));
-            matches.push_back(static_cast<double>(nmatch[k])); alignments.push_back(static_cast<double>(nalign[k]));
-            comparisons.push_back(static_cast<double>(ncompare[k])); agrees.push_back(ok[k] ? 1 : 0);
-        }
-    }
     dstruct::DataFrame out;
-    out.add_column("pattern", labels); out.add_column("method", methods); out.add_column("records", records);
-    out.add_column("bytes", bytes); out.add_column("matches", matches); out.add_column("alignments", alignments);
-    out.add_column("comparisons", comparisons); out.add_column("agrees_with_naive", agrees);
+    out.add_column("pattern", labels); out.add_column("method", methods); out.add_column("records", block(buf, 0, rows));
+    out.add_column("bytes", block(buf, 1, rows)); out.add_column("matches", block(buf, 2, rows));
+    out.add_column("alignments", block(buf, 3, rows)); out.add_column("comparisons", block(buf, 4, rows));
+    out.add_column("agrees_with_naive", block(buf, 5, rows));
     return out;
 }
 } // namespace datamunge::algorithms

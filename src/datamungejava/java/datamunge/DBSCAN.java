@@ -31,7 +31,7 @@ public class DBSCAN extends NativeObject {
     @SuppressWarnings("this-escape")
     public DBSCAN(DataFrame data, List<String> featureColumns) {
         super(RAW);
-        Rosetta.construct(this, DBSCAN.class, false, 2632, data, featureColumns);
+        Rosetta.construct(this, DBSCAN.class, false, 3058, data, featureColumns);
     }
 
     /**
@@ -48,7 +48,7 @@ public class DBSCAN extends NativeObject {
     @SuppressWarnings("this-escape")
     public DBSCAN(DataFrame data, List<String> featureColumns, double eps) {
         super(RAW);
-        Rosetta.construct(this, DBSCAN.class, false, 2632, data, featureColumns, eps);
+        Rosetta.construct(this, DBSCAN.class, false, 3058, data, featureColumns, eps);
     }
 
     /**
@@ -66,7 +66,7 @@ public class DBSCAN extends NativeObject {
     @SuppressWarnings("this-escape")
     public DBSCAN(DataFrame data, List<String> featureColumns, double eps, long minSamples) {
         super(RAW);
-        Rosetta.construct(this, DBSCAN.class, false, 2632, data, featureColumns, eps, minSamples);
+        Rosetta.construct(this, DBSCAN.class, false, 3058, data, featureColumns, eps, minSamples);
     }
 
     /**
@@ -83,7 +83,7 @@ public class DBSCAN extends NativeObject {
     @SuppressWarnings("this-escape")
     public DBSCAN(DataFrame data, List<String> featureColumns, double eps, long minSamples, String metric) {
         super(RAW);
-        Rosetta.construct(this, DBSCAN.class, false, 2632, data, featureColumns, eps, minSamples, metric);
+        Rosetta.construct(this, DBSCAN.class, false, 3058, data, featureColumns, eps, minSamples, metric);
     }
 
     /**
@@ -100,7 +100,7 @@ public class DBSCAN extends NativeObject {
     @SuppressWarnings("this-escape")
     public DBSCAN(DataFrame data, String encodedFeatureColumns) {
         super(RAW);
-        Rosetta.construct(this, DBSCAN.class, false, 2632, data, encodedFeatureColumns);
+        Rosetta.construct(this, DBSCAN.class, false, 3058, data, encodedFeatureColumns);
     }
 
     /**
@@ -118,7 +118,7 @@ public class DBSCAN extends NativeObject {
     @SuppressWarnings("this-escape")
     public DBSCAN(DataFrame data, String encodedFeatureColumns, double eps) {
         super(RAW);
-        Rosetta.construct(this, DBSCAN.class, false, 2632, data, encodedFeatureColumns, eps);
+        Rosetta.construct(this, DBSCAN.class, false, 3058, data, encodedFeatureColumns, eps);
     }
 
     /**
@@ -137,7 +137,7 @@ public class DBSCAN extends NativeObject {
     @SuppressWarnings("this-escape")
     public DBSCAN(DataFrame data, String encodedFeatureColumns, double eps, long minSamples) {
         super(RAW);
-        Rosetta.construct(this, DBSCAN.class, false, 2632, data, encodedFeatureColumns, eps, minSamples);
+        Rosetta.construct(this, DBSCAN.class, false, 3058, data, encodedFeatureColumns, eps, minSamples);
     }
 
     /**
@@ -155,7 +155,7 @@ public class DBSCAN extends NativeObject {
     @SuppressWarnings("this-escape")
     public DBSCAN(DataFrame data, String encodedFeatureColumns, double eps, long minSamples, String metric) {
         super(RAW);
-        Rosetta.construct(this, DBSCAN.class, false, 2632, data, encodedFeatureColumns, eps, minSamples, metric);
+        Rosetta.construct(this, DBSCAN.class, false, 3058, data, encodedFeatureColumns, eps, minSamples, metric);
     }
 
     /**
@@ -166,7 +166,7 @@ public class DBSCAN extends NativeObject {
      * @return the result
      */
     public List<String> featureNames() {
-        return Rosetta.asList(Rosetta.call(2625, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(3051, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -177,7 +177,7 @@ public class DBSCAN extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2626, this));
+        return Rosetta.asLong(Rosetta.call(3052, this));
     }
 
     /**
@@ -188,7 +188,7 @@ public class DBSCAN extends NativeObject {
      * @return the result
      */
     public long nClusters() {
-        return Rosetta.asLong(Rosetta.call(2627, this));
+        return Rosetta.asLong(Rosetta.call(3053, this));
     }
 
     /**
@@ -199,7 +199,7 @@ public class DBSCAN extends NativeObject {
      * @return the result
      */
     public long nNoise() {
-        return Rosetta.asLong(Rosetta.call(2628, this));
+        return Rosetta.asLong(Rosetta.call(3054, this));
     }
 
     /**
@@ -210,7 +210,7 @@ public class DBSCAN extends NativeObject {
      * @return the result
      */
     public int[] labels() {
-        return Rosetta.asInts(Rosetta.call(2629, this));
+        return Rosetta.asInts(Rosetta.call(3055, this));
     }
 
     /**
@@ -221,7 +221,7 @@ public class DBSCAN extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2630, this));
+        return Rosetta.asString(Rosetta.call(3056, this));
     }
 
     /**
@@ -230,6 +230,6 @@ public class DBSCAN extends NativeObject {
      * <p>C++: {@code void datamunge::DBSCAN::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2631, this);
+        Rosetta.call(3057, this);
     }
 }

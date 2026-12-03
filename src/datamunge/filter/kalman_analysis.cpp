@@ -1,83 +1,86 @@
 /// @file kalman_analysis.cpp
-/// @brief Original full-family simulation through native filters and actual boundary-state capture.
-#include <algorithm>
-#include <cmath>
+/// @brief Kalman-family study wrappers over the C implementation (kalman_analysis.h).
+#include <datamunge/filter/kalman_analysis.h>
+
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/filter/kalman_analysis.hpp>
-#include <limits>
-#include <random>
-#include <stdexcept>
+
 namespace datamunge::filter {
-/// @brief Fixed study model callbacks, complete validation and native-output observation helpers.
+/// @brief Views of the C++ study data and conversions of the C outputs.
 namespace study_detail {
-/// @brief Owned rectangular linear callback, retaining the original report's matvec operation order.
-class LinearFunction final : public VectorFunction {
-  std::vector<std::vector<double>> matrix_; ///< Owned fixed callback coefficients.
- public:
-  /// @brief Own a known complete rectangular fixed study matrix.
-  /// @param matrix Actual fixed transition/observation coefficients.
-  explicit LinearFunction(std::vector<std::vector<double>> matrix) : matrix_(std::move(matrix)) {}
-  /// @brief Evaluate the actual original matrix-vector model callback.
-  /// @param x Compatible native state vector, two coordinates in this study.
-  /// @return Owned linear model output, with original row/column summation order.
-  /// @throws std::invalid_argument On incompatible input shape.
-  std::vector<double> evaluate(const std::vector<double>& x) override {
-    std::vector<double> out(matrix_.size(), 0);
-    for (std::size_t i = 0; i < matrix_.size(); ++i) {
-      if (matrix_[i].size() != x.size())
-        throw std::invalid_argument("study callback shape");
-      for (std::size_t j = 0; j < x.size(); ++j)
-        out[i] += matrix_[i][j] * x[j];
+
+/// @brief Row pointers and lengths of nested measurements.
+struct Rows {
+  std::vector<const double*> data;  ///< Row pointers.
+  std::vector<std::size_t>   sizes; ///< Row lengths.
+  /// @brief Views @p rows (borrowed).
+  explicit Rows(const std::vector<std::vector<double>>& rows) {
+    data.reserve(rows.size());
+    sizes.reserve(rows.size());
+    for (const auto& r : rows) {
+      data.push_back(r.data());
+      sizes.push_back(r.size());
     }
-    return out;
   }
 };
-/// @brief Original monotonic nonlinear scalar sensor2*position+sin(position).
-class MonotonicSensor final : public VectorFunction {
- public:
-  /// @brief Evaluate the original sensor using position coordinate0.
-  /// @param x Compatible two-coordinate native state.
-  /// @return Owned single sensor observation.
-  /// @throws std::invalid_argument On wrong state dimension.
-  std::vector<double> evaluate(const std::vector<double>& x) override {
-    if (x.size() != 2)
-      throw std::invalid_argument("study sensor shape");
-    return {2 * x[0] + std::sin(x[0])};
+
+/// @brief A C view of study data with the row arrays it borrows.
+struct DataView {
+  Rows                                 linear;    ///< Linear measurement rows.
+  Rows                                 nonlinear; ///< Nonlinear measurement rows.
+  datamunge_filter_KalmanStudyDataView view{};    ///< The view.
+  /// @brief Views @p d (borrowed).
+  explicit DataView(const KalmanStudyData& d) : linear(d.linear_measurements), nonlinear(d.nonlinear_measurements) {
+    view.linear_measurements            = linear.data.data();
+    view.linear_measurement_sizes       = linear.sizes.data();
+    view.linear_measurement_count       = linear.data.size();
+    view.linear_truth                   = d.linear_truth.data();
+    view.linear_truth_count             = d.linear_truth.size();
+    view.nonlinear_measurements         = nonlinear.data.data();
+    view.nonlinear_measurement_sizes    = nonlinear.sizes.data();
+    view.nonlinear_measurement_count    = nonlinear.data.size();
+    view.nonlinear_truth                = d.nonlinear_truth.data();
+    view.nonlinear_truth_count          = d.nonlinear_truth.size();
+    view.acceleration_measurements      = d.acceleration_measurements.data();
+    view.acceleration_measurement_count = d.acceleration_measurements.size();
+    view.acceleration_truth             = d.acceleration_truth.data();
+    view.acceleration_truth_count       = d.acceleration_truth.size();
   }
 };
-/// @brief Validate a complete nonempty matched finite scalar observation/truth sequence.
-/// @param z Borrowed nested scalar observations.
-/// @param truth Borrowed matched true positions.
-/// @throws std::invalid_argument On shape/finite violations.
-void validate(const std::vector<std::vector<double>>& z, const std::vector<double>& truth) {
-  if (z.empty() || z.size() != truth.size())
-    throw std::invalid_argument("study sequence shape");
-  for (std::size_t i = 0; i < z.size(); ++i)
-    if (z[i].size() != 1 || !std::isfinite(z[i][0]) || !std::isfinite(truth[i]))
-      throw std::invalid_argument("study finite scalar sequence");
-}
-/// @brief Validate the actual native sigma scale using the same two-state floating formula.
-/// @param alpha Actual UKF alpha.
-/// @throws std::invalid_argument On nonpositive/nonfinite alpha or nonpositive/nonfinite2+lambda.
-void sigma(double alpha) {
-  const double lambda = alpha * alpha * 2 - 2, scale = 2 + lambda;
-  if (!std::isfinite(alpha) || alpha <= 0 || !std::isfinite(scale) || scale <= 0)
-    throw std::invalid_argument("study representable sigma scale");
-}
-/// @brief Observe all actual captured states/covariances for finite output, without rerunning a filter.
-/// @param states Borrowed producing trajectory.
-/// @throws std::overflow_error On any nonfinite actual state/covariance coordinate.
-void finite(const std::vector<KalmanState>& states) {
-  for (const auto& s : states) {
-    for (auto x : s.x)
-      if (!std::isfinite(x))
-        throw std::overflow_error("study nonfinite state");
-    for (const auto& row : s.P)
-      for (auto x : row)
-        if (!std::isfinite(x))
-          throw std::overflow_error("study nonfinite covariance");
+
+/// @brief The posteriors of a C trajectory.
+std::vector<KalmanState> states(const datamunge_filter_KalmanTrajectory& t) {
+  std::vector<KalmanState> out;
+  out.reserve(t.count);
+  const std::size_t n = t.n;
+  for (std::size_t k = 0; k < t.count; ++k) {
+    KalmanState s;
+    s.x.assign(t.x + k * n, t.x + (k + 1) * n);
+    s.P.assign(n, std::vector<double>(n));
+    for (std::size_t i = 0; i < n; ++i)
+      for (std::size_t j = 0; j < n; ++j) s.P[i][j] = t.P[(k * n + i) * n + j];
+    out.push_back(std::move(s));
   }
+  return out;
 }
+
+/// @brief State vector pointers and lengths of posteriors.
+struct StateRows {
+  std::vector<const double*> data;  ///< State pointers.
+  std::vector<std::size_t>   sizes; ///< State lengths.
+  /// @brief Views @p states (borrowed).
+  explicit StateRows(const std::vector<KalmanState>& states) {
+    data.reserve(states.size());
+    sizes.reserve(states.size());
+    for (const auto& s : states) {
+      data.push_back(s.x.data());
+      sizes.push_back(s.x.size());
+    }
+  }
+};
+
 } // namespace study_detail
+
 KalmanStage kalman_capture_step(KalmanFilter& k, const std::vector<double>& z) {
   KalmanStage out;
   out.prior = {k.state(), k.covariance()};
@@ -87,154 +90,98 @@ KalmanStage kalman_capture_step(KalmanFilter& k, const std::vector<double>& z) {
   out.filtered = {k.state(), k.covariance()};
   return out;
 }
+
 KalmanStage kalman_tiny_step() {
-  KalmanFilter k({{1}}, {{1}}, {{1}}, {{3}}, {0}, {{4}});
-  return kalman_capture_step(k, {2});
-}
-KalmanStudyData kalman_demo_data() {
-  KalmanStudyData                  d;
-  std::mt19937                     rng(42);
-  std::normal_distribution<double> noise(0, 2);
-  double                           position = 0;
-  for (int i = 0; i < 50; ++i) {
-    position += 2;
-    d.linear_truth.push_back(position);
-    d.linear_measurements.push_back({position + noise(rng)});
-  }
-  std::normal_distribution<double> small(0, .5);
-  position = 0;
-  for (int i = 0; i < 50; ++i) {
-    position += 2;
-    d.nonlinear_truth.push_back(position);
-    d.nonlinear_measurements.push_back({2 * position + std::sin(position) + small(rng)});
-  }
-  double velocity = 0;
-  position        = 0;
-  for (int i = 0; i < 40; ++i) {
-    position += velocity + .5 * .5;
-    velocity += .5;
-    d.acceleration_truth.push_back(position);
-    d.acceleration_measurements.push_back(position);
-  }
-  return d;
-}
-std::vector<KalmanState> kalman_demo_ukf(const KalmanStudyData& d, double alpha, std::size_t cap) {
-  study_detail::validate(d.nonlinear_measurements, d.nonlinear_truth);
-  study_detail::sigma(alpha);
-  if (cap && d.nonlinear_measurements.size() > cap)
-    throw std::length_error("study complete UKF steps");
-  study_detail::LinearFunction  f({{1, 1}, {0, 1}});
-  study_detail::MonotonicSensor h;
-  UnscentedKalmanFilter         ukf(
-      f, h, {{.01, 0}, {0, .01}}, {{.25}}, {0, 0}, {{100, 0}, {0, 100}}, alpha);
-  auto states = ukf.filter(d.nonlinear_measurements);
-  study_detail::finite(states);
-  return states;
-}
-KalmanFamilyStudy kalman_family_study(const KalmanStudyData& d, KalmanStudyOptions o) {
-  study_detail::validate(d.linear_measurements, d.linear_truth);
-  study_detail::validate(d.nonlinear_measurements, d.nonlinear_truth);
-  if (d.acceleration_measurements.empty() ||
-      d.acceleration_measurements.size() != d.acceleration_truth.size())
-    throw std::invalid_argument("study acceleration shape");
-  for (std::size_t i = 0; i < d.acceleration_truth.size(); ++i)
-    if (!std::isfinite(d.acceleration_measurements[i]) || !std::isfinite(d.acceleration_truth[i]))
-      throw std::invalid_argument("study acceleration finite");
-  study_detail::sigma(o.ukf_alpha);
-  if (o.ensemble_size < 2 || o.particle_count < 2)
-    throw std::invalid_argument("study populations");
-  const auto max = std::numeric_limits<std::size_t>::max();
-  if (d.nonlinear_truth.size() > max - d.linear_truth.size() ||
-      d.acceleration_truth.size() > max - d.linear_truth.size() - d.nonlinear_truth.size())
-    throw std::length_error("study complete step overflow");
-  const auto steps = d.linear_truth.size() + d.nonlinear_truth.size() + d.acceleration_truth.size();
-  const auto population = std::size_t(o.ensemble_size) + std::size_t(o.particle_count);
-  if ((o.max_input_steps && steps > o.max_input_steps) ||
-      (o.max_population && population > o.max_population))
-    throw std::length_error("study complete admission");
-  KalmanFamilyStudy out;
-  out.data                                 = d;
-  const std::vector<std::vector<double>> F = {{1, 1}, {0, 1}}, H = {{1, 0}},
-                                         Q = {{.01, 0}, {0, .01}}, R = {{4}}, Rn = {{.25}},
-                                         P0 = {{100, 0}, {0, 100}};
-  const std::vector<double> x0              = {0, 0};
-  KalmanFilter              k(F, H, Q, R, x0, P0);
-  out.linear = k.smooth(d.linear_measurements);
-  study_detail::LinearFunction  f(F);
-  study_detail::MonotonicSensor h;
-  ExtendedKalmanFilter          ekf(f, h, Q, Rn, x0, P0);
-  out.ekf = ekf.filter(d.nonlinear_measurements);
-  out.ukf = kalman_demo_ukf(d, o.ukf_alpha, o.max_input_steps);
-  InformationFilter information(F, H, Q, R, x0, P0);
-  out.information = information.filter(d.linear_measurements);
-  EnsembleKalmanFilter ensemble(f, h, Q, Rn, x0, P0, o.ensemble_size, 7);
-  out.ensemble = ensemble.filter(d.nonlinear_measurements);
-  ParticleFilter particle(f, h, Q, Rn, x0, P0, o.particle_count, 7);
-  out.particle = particle.filter(d.nonlinear_measurements);
-  std::vector<double> measurements;
-  for (const auto& z : d.linear_measurements)
-    measurements.push_back(z[0]);
-  AlphaBetaFilter ab(.5, .3, 1);
-  out.alpha_beta = ab.filter(measurements);
-  AlphaBetaGammaFilter abg(.5, .1, .01, 1);
-  out.alpha_beta_gamma = abg.filter(d.acceleration_measurements);
-  for (const auto* states :
-       {&out.linear.filtered,
-        &out.linear.smoothed,
-        &out.ekf,
-        &out.ukf,
-        &out.information,
-        &out.ensemble,
-        &out.particle})
-    study_detail::finite(*states);
-  for (const auto& s : out.alpha_beta)
-    if (!std::isfinite(s.position) || !std::isfinite(s.velocity))
-      throw std::overflow_error("study alpha-beta output");
-  for (const auto& s : out.alpha_beta_gamma)
-    if (!std::isfinite(s.position) || !std::isfinite(s.velocity) || !std::isfinite(s.acceleration))
-      throw std::overflow_error("study alpha-beta-gamma output");
+  datamunge_filter_KalmanScalarStage s{};
+  base::check(datamunge_filter_kalman_tiny_step(&s));
+  KalmanStage out;
+  out.prior     = {{s.prior_x}, {{s.prior_P}}};
+  out.predicted = {{s.predicted_x}, {{s.predicted_P}}};
+  out.filtered  = {{s.filtered_x}, {{s.filtered_P}}};
   return out;
 }
+
+KalmanStudyData kalman_demo_data() {
+  constexpr std::size_t n = DATAMUNGE_FILTER_KALMAN_DEMO_STEPS, a = DATAMUNGE_FILTER_KALMAN_DEMO_ACCELERATION_STEPS;
+  std::vector<double>   lz(n), lt(n), nz(n), nt(n);
+  KalmanStudyData       d;
+  d.acceleration_measurements.resize(a);
+  d.acceleration_truth.resize(a);
+  base::check(datamunge_filter_kalman_demo_data(lz.data(), lt.data(), nz.data(), nt.data(),
+                                                d.acceleration_measurements.data(), d.acceleration_truth.data()));
+  for (std::size_t i = 0; i < n; ++i) {
+    d.linear_measurements.push_back({lz[i]});
+    d.nonlinear_measurements.push_back({nz[i]});
+  }
+  d.linear_truth    = std::move(lt);
+  d.nonlinear_truth = std::move(nt);
+  return d;
+}
+
+std::vector<KalmanState> kalman_demo_ukf(const KalmanStudyData& d, double alpha, std::size_t cap) {
+  const study_detail::DataView      view(d);
+  datamunge_filter_KalmanTrajectory t{};
+  struct Release {
+    datamunge_filter_KalmanTrajectory* p; ///< Owned trajectory.
+    ~Release() { datamunge_filter_KalmanTrajectory_free(p); }
+  } release{&t};
+  base::check(datamunge_filter_kalman_demo_ukf(&view.view, alpha, cap, &t));
+  return study_detail::states(t);
+}
+
+KalmanFamilyStudy kalman_family_study(const KalmanStudyData& d, KalmanStudyOptions o) {
+  const study_detail::DataView              view(d);
+  const datamunge_filter_KalmanStudyOptions c{o.ensemble_size, o.particle_count, o.ukf_alpha, o.max_input_steps,
+                                              o.max_population};
+  datamunge_filter_KalmanFamilyStudy        s{};
+  struct Release {
+    datamunge_filter_KalmanFamilyStudy* p; ///< Owned outputs.
+    ~Release() { datamunge_filter_KalmanFamilyStudy_free(p); }
+  } release{&s};
+  base::check(datamunge_filter_kalman_family_study(&view.view, &c, &s));
+  KalmanFamilyStudy out;
+  out.data            = d;
+  out.linear.filtered = study_detail::states(s.filtered);
+  out.linear.smoothed = study_detail::states(s.smoothed);
+  out.ekf             = study_detail::states(s.ekf);
+  out.ukf             = study_detail::states(s.ukf);
+  out.information     = study_detail::states(s.information);
+  out.ensemble        = study_detail::states(s.ensemble);
+  out.particle        = study_detail::states(s.particle);
+  out.alpha_beta.reserve(s.alpha_beta_count);
+  for (std::size_t i = 0; i < s.alpha_beta_count; ++i)
+    out.alpha_beta.push_back(AlphaBetaState{s.alpha_beta[i].position, s.alpha_beta[i].velocity});
+  out.alpha_beta_gamma.reserve(s.alpha_beta_gamma_count);
+  for (std::size_t i = 0; i < s.alpha_beta_gamma_count; ++i)
+    out.alpha_beta_gamma.push_back(AlphaBetaGammaState{
+        s.alpha_beta_gamma[i].position, s.alpha_beta_gamma[i].velocity, s.alpha_beta_gamma[i].acceleration});
+  return out;
+}
+
 std::vector<double> kalman_state_column(
     const std::vector<KalmanState>& states,
     std::size_t                     coordinate) {
-  std::vector<double> out;
-  out.reserve(states.size());
-  for (const auto& s : states) {
-    if (coordinate >= s.x.size() || !std::isfinite(s.x[coordinate]))
-      throw std::invalid_argument("study state coordinate");
-    out.push_back(s.x[coordinate]);
-  }
+  const study_detail::StateRows rows(states);
+  std::vector<double>           out(states.size());
+  base::check(datamunge_filter_kalman_state_column(rows.data.data(), rows.sizes.data(), states.size(), coordinate,
+                                                   out.data()));
   return out;
 }
+
 long double kalman_position_mse(
     const std::vector<KalmanState>& states,
     const std::vector<double>&      truth) {
-  if (states.empty() || states.size() != truth.size())
-    throw std::invalid_argument("study MSE shape");
-  long double sum = 0;
-  for (std::size_t i = 0; i < states.size(); ++i) {
-    if (states[i].x.empty() || !std::isfinite(states[i].x[0]) || !std::isfinite(truth[i]))
-      throw std::invalid_argument("study MSE finite");
-    const long double e = static_cast<long double>(states[i].x[0]) - truth[i];
-    sum += e * e;
-  }
-  const auto mse = sum / states.size();
-  if (!std::isfinite(mse))
-    throw std::overflow_error("study MSE overflow");
+  const study_detail::StateRows rows(states);
+  long double                   mse = 0;
+  base::check(datamunge_filter_kalman_position_mse(rows.data.data(), rows.sizes.data(), states.size(), truth.data(),
+                                                   truth.size(), &mse));
   return mse;
 }
+
 long double kalman_min_eigenvalue2(const std::vector<std::vector<double>>& m) {
-  if (m.size() != 2 || m[0].size() != 2 || m[1].size() != 2)
-    throw std::invalid_argument("study two-state covariance shape");
-  for (const auto& r : m)
-    for (auto x : r)
-      if (!std::isfinite(x))
-        throw std::invalid_argument("study covariance finite");
-  const long double a = m[0][0], c = m[1][1], b = (static_cast<long double>(m[0][1]) + m[1][0]) / 2;
-  const auto        result = (a + c - std::hypot(a - c, 2 * b)) / 2;
-  if (!std::isfinite(result))
-    throw std::overflow_error("study covariance diagnostic");
+  const study_detail::Rows rows(m);
+  long double              result = 0;
+  base::check(datamunge_filter_kalman_min_eigenvalue2(rows.data.data(), rows.sizes.data(), m.size(), &result));
   return result;
 }
 } // namespace datamunge::filter

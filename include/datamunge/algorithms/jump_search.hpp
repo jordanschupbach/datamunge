@@ -3,6 +3,7 @@
 /// @brief Checked integer block-search schedules and actual read/branch histories.
 #include <cstddef>
 #include <datamunge/algorithms/search_result.hpp>
+#include <datamunge/algorithms/jump_search.h>
 #include <vector>
 namespace datamunge::algorithms {
 /// @brief Exact integer schedule for a possible sorted-array length, without allocation or reads.

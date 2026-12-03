@@ -3,6 +3,9 @@
 /// @file
 /// @brief Generic synchronous resource-budgeted population-based training.
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/optim/population_based_training.h>
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -13,6 +16,7 @@
 #include <random>
 #include <span>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -28,16 +32,13 @@ namespace detail {
 /// @throws std::invalid_argument Empty/nonfinite losses or invalid replacement count.
 template <class Index>
 std::vector<Index> population_sources(std::span<const double> losses, std::size_t replacements) {
-  if (losses.empty() || replacements > losses.size() / 2 ||
-      !std::ranges::all_of(losses, [](double loss) { return std::isfinite(loss); })) {
-    throw std::invalid_argument("Invalid population losses or replacement count");
+  std::vector<std::size_t> sources(losses.size());
+  base::check(datamunge_optim_population_sources(losses.data(), losses.size(), replacements, sources.data()));
+  if constexpr (std::is_same_v<Index, std::size_t>) {
+    return sources;
+  } else {
+    return std::vector<Index>(sources.begin(), sources.end());
   }
-  std::vector<Index> order(losses.size());
-  std::iota(order.begin(), order.end(), Index{0});
-  auto sources = order;
-  std::stable_sort(order.begin(), order.end(), [&](Index a, Index b) { return losses[a] < losses[b]; });
-  for (std::size_t i = 0; i < replacements; ++i) sources[order[order.size() - replacements + i]] = order[i];
-  return sources;
 }
 
 } // namespace detail

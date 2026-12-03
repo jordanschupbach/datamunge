@@ -33,49 +33,49 @@ classdef HarmonySearchOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1566, false, varargin{:});
+      __datamunge__(-2, obj, 1874, false, varargin{:});
     end
     function v = get.population_size (obj)
-      v = __datamunge__(1552, obj);
+      v = __datamunge__(1860, obj);
     end
     function set.population_size (obj, v)
-      __datamunge__(1553, obj, v);
+      __datamunge__(1861, obj, v);
     end
     function v = get.memory_consideration_rate (obj)
-      v = __datamunge__(1554, obj);
+      v = __datamunge__(1862, obj);
     end
     function set.memory_consideration_rate (obj, v)
-      __datamunge__(1555, obj, v);
+      __datamunge__(1863, obj, v);
     end
     function v = get.pitch_adjustment_rate (obj)
-      v = __datamunge__(1556, obj);
+      v = __datamunge__(1864, obj);
     end
     function set.pitch_adjustment_rate (obj, v)
-      __datamunge__(1557, obj, v);
+      __datamunge__(1865, obj, v);
     end
     function v = get.bandwidth_fraction (obj)
-      v = __datamunge__(1558, obj);
+      v = __datamunge__(1866, obj);
     end
     function set.bandwidth_fraction (obj, v)
-      __datamunge__(1559, obj, v);
+      __datamunge__(1867, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1560, obj);
+      v = __datamunge__(1868, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1561, obj, v);
+      __datamunge__(1869, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1562, obj);
+      v = __datamunge__(1870, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1563, obj, v);
+      __datamunge__(1871, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1564, obj);
+      v = __datamunge__(1872, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1565, obj, v);
+      __datamunge__(1873, obj, v);
     end
   end
 end

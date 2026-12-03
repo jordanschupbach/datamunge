@@ -4,6 +4,7 @@
 /// @brief Shading a plane by the class a two-predictor classifier predicts, as merged
 ///        rectangles, for the classifiers' plot_decision_regions() methods.
 
+#include <datamunge/plot/class_regions.h>
 #include <datamunge/plot/plot.hpp>
 
 #include <algorithm>
@@ -21,8 +22,8 @@ namespace datamunge::graphics {
 /// @param fraction  Share of white, in \f$[0,1]\f$ (0.8 gives a pale tint).
 /// @return The tint.
 inline RGB tint(RGB color, double fraction) {
-    auto mix = [&](std::uint8_t c) { return static_cast<std::uint8_t>(c + (255 - c) * fraction + 0.5); };
-    return RGB{mix(color.r), mix(color.g), mix(color.b)};
+    const datamunge_plot_RGB t = datamunge_plot_tint(datamunge_plot_RGB{color.r, color.g, color.b, color.alpha}, fraction);
+    return RGB{t.r, t.g, t.b};
 }
 
 /// @brief Shades the box @p box = {x_min, x_max, y_min, y_max} by the class @p classify returns
@@ -46,31 +47,7 @@ inline RGB tint(RGB color, double fraction) {
 ///                                 {0.0, 1.0, 0.0, 1.0}, 100, {dm::RGB{219, 234, 254}, dm::RGB{254, 226, 226}});
 /// plt.save_svg("halves.svg");
 /// @endcode
-inline void add_class_regions(RPlot& plot, const std::function<std::size_t(double, double)>& classify,
-                              const std::array<double, 4>& box, std::size_t resolution, const std::vector<RGB>& fills) {
-    const double x_lo = box[0], x_hi = box[1], y_lo = box[2], y_hi = box[3];
-    if (!(x_hi > x_lo && y_hi > y_lo)) throw std::invalid_argument("add_class_regions: box must be increasing");
-    resolution      = std::max<std::size_t>(resolution, 2);
-    const double dx = (x_hi - x_lo) / static_cast<double>(resolution);
-    const double dy = (y_hi - y_lo) / static_cast<double>(resolution);
-    for (std::size_t gy = 0; gy < resolution; ++gy) {
-        const double y         = y_lo + (static_cast<double>(gy) + 0.5) * dy;
-        std::size_t  run_start = 0, run_class = SIZE_MAX;
-        for (std::size_t gx = 0; gx <= resolution; ++gx) {
-            const std::size_t cls = gx < resolution ? classify(x_lo + (static_cast<double>(gx) + 0.5) * dx, y) : SIZE_MAX;
-            if (cls == run_class) continue;
-            if (run_class < fills.size()) {
-                const double left   = x_lo + static_cast<double>(run_start) * dx;
-                const double right  = std::min(x_hi, x_lo + (static_cast<double>(gx) + 0.25) * dx);
-                const double bottom = y_lo + static_cast<double>(gy) * dy;
-                const double top    = std::min(y_hi, bottom + 1.25 * dy);
-                plot.polygon({left, right, right, left}, {bottom, bottom, top, top}, fills[run_class], true);
-            }
-            run_start = gx;
-            run_class = cls;
-        }
-    }
-    plot.x_limits(x_lo, x_hi).y_limits(y_lo, y_hi);
-}
+void add_class_regions(RPlot& plot, const std::function<std::size_t(double, double)>& classify,
+                       const std::array<double, 4>& box, std::size_t resolution, const std::vector<RGB>& fills);
 
 } // namespace datamunge::graphics

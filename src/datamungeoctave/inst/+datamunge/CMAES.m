@@ -39,7 +39,7 @@ classdef CMAES < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1359, false, varargin{:});
+      __datamunge__(-2, obj, 1667, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run CMAES from the supplied point using the configured finite budget. Unbounded covariance-adaptation evolution strategy with weighted elites, evolution paths and global step-size adaptation. Default offspring count is 4+floor(3*log(p)). Covariance eigensolve is dense with numerical eigenvalue floors. Stops on search-scale/axis tolerance or generation budget; stochastic results depend on seed and population, not a global certificate.
@@ -67,7 +67,7 @@ classdef CMAES < datamunge.NativeObject
       %   C++: double datamunge::optim::CMAES::optimize(ArbitraryFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.CMAESOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1357, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(1665, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -78,7 +78,7 @@ classdef CMAES < datamunge.NativeObject
       %     r  datamunge.CMAESOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const CMAESOptions & datamunge::optim::CMAES::options() const
-      r = __datamunge__(1358, obj);
+      r = __datamunge__(1666, obj);
     end
   end
 end

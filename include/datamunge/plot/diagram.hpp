@@ -3,6 +3,7 @@
 /// @file diagram.hpp
 /// @brief Native vector diagrams: labelled nodes, boundary-anchored arrows and geometric paths.
 
+#include <datamunge/plot/diagram.h>
 #include <datamunge/plot/plot.hpp>
 #include <string>
 #include <vector>
@@ -332,34 +333,48 @@ class Diagram {
   void save_svg(const std::string& path) const;
 
  private:
-  /// @brief Share actual node-boundary clipping for directed and undirected connections.
-  /// @param from Existing first node id.
-  /// @param to Existing second node id, with noncoincident/nonoverlapping geometry.
-  /// @param label Owned optional UTF-8 connection label.
-  /// @param stroke Valid line styling; its arrow flag is overridden by arrow.
-  /// @param arrow Whether the shared path receives an arrowhead.
-  /// @return This diagram after path and optional label insertion.
-  /// @throws std::invalid_argument Invalid stroke, node ids or connected geometry.
-  Diagram& connect(const std::string& from, const std::string& to,
-                   std::string label, DiagramStroke stroke, bool arrow);
-  /// @brief One owned drawing operation; all coordinates and extents are in pixels.
-  struct Item {
-    std::string               kind;     ///< node, text, path, polygon, ellipse or raster.
-    std::string               id;       ///< Node identifier, or empty.
-    DiagramPoint              centre;   ///< Centre of a box, ellipse or label in pixel coordinates.
-    std::vector<DiagramPoint> points;   ///< Polyline/polygon vertices in pixel coordinates.
-    std::vector<std::string>  lines;    ///< Wrapped UTF-8 label lines.
-    double                    width{0}; ///< Pixel width of box, ellipse or label.
-    double                    height{0}; ///< Pixel height of box, ellipse or label.
-    DiagramNodeStyle          style;     ///< Font, padding, colours and circle setting.
-    DiagramStroke             stroke;    ///< Path/outline style.
-    RGB                       fill{255, 255, 255, 0}; ///< Shape fill; transparent by default.
-    std::vector<RGB>          cells;     ///< Raster colours, row-major.
-    std::size_t               columns{0}; ///< Raster cells per row.
+  friend struct DiagramAccess; ///< Private bridge (src/datamunge/plot/detail/diagram.hpp).
+  /// @brief Owns the C diagram (diagram.h) and deep-copies it when copied. A moved-from
+  ///        holder is empty but keeps the scales, so it behaves as a new empty diagram.
+  class Holder {
+   public:
+    /// @brief Creates an empty C diagram.
+    /// @param unit_pixels Pixels per diagram unit.
+    /// @param max_width Maximum exported width in pixels.
+    /// @throws std::invalid_argument If a size is not positive and finite.
+    Holder(double unit_pixels, double max_width);
+    /// @brief Takes ownership of a C diagram.
+    /// @param diagram The diagram (not null).
+    explicit Holder(datamunge_plot_Diagram* diagram) noexcept;
+    /// @brief Deep copy.
+    /// @param other Source.
+    Holder(const Holder& other);
+    /// @brief Moves the diagram out of @p other, which becomes empty.
+    /// @param other Source.
+    Holder(Holder&& other) noexcept;
+    /// @brief Deep copy assignment.
+    /// @param other Source.
+    /// @return This holder.
+    Holder& operator=(const Holder& other);
+    /// @brief Move assignment.
+    /// @param other Source, left empty.
+    /// @return This holder.
+    Holder& operator=(Holder&& other) noexcept;
+    /// @brief Frees the diagram.
+    ~Holder();
+    /// @brief The C diagram, created first if this holder was moved from.
+    /// @return The diagram.
+    datamunge_plot_Diagram* get();
+    /// @brief The C diagram, or null after a move.
+    /// @return The diagram or null.
+    const datamunge_plot_Diagram* peek() const noexcept { return p_; }
+
+   private:
+    datamunge_plot_Diagram* p_ = nullptr; ///< Owned diagram, or null after a move.
+    double unit_{64};                     ///< Pixels per diagram unit.
+    double max_width_{1100};              ///< Maximum output width in pixels.
   };
-  double            unit_;      ///< Pixels per diagram coordinate unit.
-  double            max_width_; ///< Maximum output width in pixels.
-  std::vector<Item> items_;     ///< Drawing operations in insertion order; copied by value.
+  Holder h_; ///< Drawing items, in insertion order (C storage); copied by value.
 };
 
 } // namespace datamunge::graphics

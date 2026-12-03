@@ -41,55 +41,55 @@ classdef HullEvent < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 892, false, varargin{:});
+      __datamunge__(-2, obj, 1167, false, varargin{:});
     end
     function v = get.pass (obj)
-      v = __datamunge__(876, obj);
+      v = __datamunge__(1151, obj);
     end
     function set.pass (obj, v)
-      __datamunge__(877, obj, v);
+      __datamunge__(1152, obj, v);
     end
     function v = get.action (obj)
-      v = __datamunge__(878, obj);
+      v = __datamunge__(1153, obj);
     end
     function set.action (obj, v)
-      __datamunge__(879, obj, v);
+      __datamunge__(1154, obj, v);
     end
     function v = get.candidate (obj)
-      v = __datamunge__(880, obj);
+      v = __datamunge__(1155, obj);
     end
     function set.candidate (obj, v)
-      __datamunge__(881, obj, v);
+      __datamunge__(1156, obj, v);
     end
     function v = get.point (obj)
-      v = __datamunge__(882, obj);
+      v = __datamunge__(1157, obj);
     end
     function set.point (obj, v)
-      __datamunge__(883, obj, v);
+      __datamunge__(1158, obj, v);
     end
     function v = get.a (obj)
-      v = __datamunge__(884, obj);
+      v = __datamunge__(1159, obj);
     end
     function set.a (obj, v)
-      __datamunge__(885, obj, v);
+      __datamunge__(1160, obj, v);
     end
     function v = get.b (obj)
-      v = __datamunge__(886, obj);
+      v = __datamunge__(1161, obj);
     end
     function set.b (obj, v)
-      __datamunge__(887, obj, v);
+      __datamunge__(1162, obj, v);
     end
     function v = get.turn (obj)
-      v = __datamunge__(888, obj);
+      v = __datamunge__(1163, obj);
     end
     function set.turn (obj, v)
-      __datamunge__(889, obj, v);
+      __datamunge__(1164, obj, v);
     end
     function v = get.stack_size (obj)
-      v = __datamunge__(890, obj);
+      v = __datamunge__(1165, obj);
     end
     function set.stack_size (obj, v)
-      __datamunge__(891, obj, v);
+      __datamunge__(1166, obj, v);
     end
   end
 end

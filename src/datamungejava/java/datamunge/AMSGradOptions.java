@@ -36,7 +36,7 @@ public class AMSGradOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public AMSGradOptions() {
         super(RAW);
-        Rosetta.construct(this, AMSGradOptions.class, false, 1269);
+        Rosetta.construct(this, AMSGradOptions.class, false, 1577);
     }
 
     /**
@@ -45,7 +45,7 @@ public class AMSGradOptions extends NativeObject {
      * @return the value of the C++ field {@code step_size}
      */
     public double getStepSize() {
-        return Rosetta.asDouble(Rosetta.call(1257, this));
+        return Rosetta.asDouble(Rosetta.call(1565, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class AMSGradOptions extends NativeObject {
      * @param value the new value
      */
     public void setStepSize(double value) {
-        Rosetta.call(1258, this, value);
+        Rosetta.call(1566, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class AMSGradOptions extends NativeObject {
      * @return the value of the C++ field {@code beta1}
      */
     public double getBeta1() {
-        return Rosetta.asDouble(Rosetta.call(1259, this));
+        return Rosetta.asDouble(Rosetta.call(1567, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class AMSGradOptions extends NativeObject {
      * @param value the new value
      */
     public void setBeta1(double value) {
-        Rosetta.call(1260, this, value);
+        Rosetta.call(1568, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class AMSGradOptions extends NativeObject {
      * @return the value of the C++ field {@code beta2}
      */
     public double getBeta2() {
-        return Rosetta.asDouble(Rosetta.call(1261, this));
+        return Rosetta.asDouble(Rosetta.call(1569, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class AMSGradOptions extends NativeObject {
      * @param value the new value
      */
     public void setBeta2(double value) {
-        Rosetta.call(1262, this, value);
+        Rosetta.call(1570, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class AMSGradOptions extends NativeObject {
      * @return the value of the C++ field {@code epsilon}
      */
     public double getEpsilon() {
-        return Rosetta.asDouble(Rosetta.call(1263, this));
+        return Rosetta.asDouble(Rosetta.call(1571, this));
     }
 
     /**
@@ -108,7 +108,7 @@ public class AMSGradOptions extends NativeObject {
      * @param value the new value
      */
     public void setEpsilon(double value) {
-        Rosetta.call(1264, this, value);
+        Rosetta.call(1572, this, value);
     }
 
     /**
@@ -117,7 +117,7 @@ public class AMSGradOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1265, this));
+        return Rosetta.asLong(Rosetta.call(1573, this));
     }
 
     /**
@@ -126,7 +126,7 @@ public class AMSGradOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1266, this, value);
+        Rosetta.call(1574, this, value);
     }
 
     /**
@@ -135,7 +135,7 @@ public class AMSGradOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1267, this));
+        return Rosetta.asDouble(Rosetta.call(1575, this));
     }
 
     /**
@@ -144,6 +144,6 @@ public class AMSGradOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1268, this, value);
+        Rosetta.call(1576, this, value);
     }
 }

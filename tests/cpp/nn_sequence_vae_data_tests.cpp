@@ -14,6 +14,9 @@ class SentenceGrammarData : public testing::Test {
   fs::path        root;
   n::NamedTensors original;
   void            SetUp() override {
+#ifndef DATAMUNGE_ENABLE_DATA_ASSETS
+    GTEST_SKIP() << "needs prepared datasets (build with DATAMUNGE_ENABLE_DATA_ASSETS=ON)";
+#endif
     static std::atomic<unsigned> serial{0};
     root = fs::temp_directory_path() /
            ("dm-sequence-grammar-" +
@@ -24,8 +27,11 @@ class SentenceGrammarData : public testing::Test {
     original = n::load_npz((root / "sentences.npz").string());
   }
   void TearDown() override {
+    // Only the per-test directory: if SetUp stopped before `root /= "sequence_vae"`, the parent
+    // would be the system temp directory itself.
     std::error_code ec;
-    fs::remove_all(root.parent_path(), ec);
+    if (root.filename() == "sequence_vae") fs::remove_all(root.parent_path(), ec);
+    else if (!root.empty()) fs::remove_all(root, ec);
   }
   void save(const n::NamedTensors& records) {
     n::save_npz((root / "sentences.npz").string(), records);

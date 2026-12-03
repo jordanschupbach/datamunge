@@ -39,7 +39,7 @@ public class DelaunayInsertion extends NativeObject {
     @SuppressWarnings("this-escape")
     public DelaunayInsertion() {
         super(RAW);
-        Rosetta.construct(this, DelaunayInsertion.class, false, 711);
+        Rosetta.construct(this, DelaunayInsertion.class, false, 981);
     }
 
     /**
@@ -48,7 +48,7 @@ public class DelaunayInsertion extends NativeObject {
      * @return the value of the C++ field {@code input_index}
      */
     public long getInputIndex() {
-        return Rosetta.asLong(Rosetta.call(699, this));
+        return Rosetta.asLong(Rosetta.call(969, this));
     }
 
     /**
@@ -57,7 +57,7 @@ public class DelaunayInsertion extends NativeObject {
      * @param value the new value
      */
     public void setInputIndex(long value) {
-        Rosetta.call(700, this, value);
+        Rosetta.call(970, this, value);
     }
 
     /**
@@ -66,7 +66,7 @@ public class DelaunayInsertion extends NativeObject {
      * @return the value of the C++ field {@code faces_before}
      */
     public long getFacesBefore() {
-        return Rosetta.asLong(Rosetta.call(701, this));
+        return Rosetta.asLong(Rosetta.call(971, this));
     }
 
     /**
@@ -75,7 +75,7 @@ public class DelaunayInsertion extends NativeObject {
      * @param value the new value
      */
     public void setFacesBefore(long value) {
-        Rosetta.call(702, this, value);
+        Rosetta.call(972, this, value);
     }
 
     /**
@@ -84,7 +84,7 @@ public class DelaunayInsertion extends NativeObject {
      * @return the value of the C++ field {@code faces_after}
      */
     public long getFacesAfter() {
-        return Rosetta.asLong(Rosetta.call(703, this));
+        return Rosetta.asLong(Rosetta.call(973, this));
     }
 
     /**
@@ -93,7 +93,7 @@ public class DelaunayInsertion extends NativeObject {
      * @param value the new value
      */
     public void setFacesAfter(long value) {
-        Rosetta.call(704, this, value);
+        Rosetta.call(974, this, value);
     }
 
     /**
@@ -102,7 +102,7 @@ public class DelaunayInsertion extends NativeObject {
      * @return the value of the C++ field {@code removed}
      */
     public List<Triangle> getRemoved() {
-        return Rosetta.asList(Rosetta.call(705, this), rosettaV0 -> Rosetta.asObject(rosettaV0, Triangle.class));
+        return Rosetta.asList(Rosetta.call(975, this), rosettaV0 -> Rosetta.asObject(rosettaV0, Triangle.class));
     }
 
     /**
@@ -111,7 +111,7 @@ public class DelaunayInsertion extends NativeObject {
      * @param value the new value
      */
     public void setRemoved(List<? extends Triangle> value) {
-        Rosetta.call(706, this, value);
+        Rosetta.call(976, this, value);
     }
 
     /**
@@ -120,7 +120,7 @@ public class DelaunayInsertion extends NativeObject {
      * @return the value of the C++ field {@code boundary}
      */
     public List<Pair<Long, Long>> getBoundary() {
-        return Rosetta.asList(Rosetta.call(707, this), rosettaV0 -> Rosetta.tuple(rosettaV0, 2, rosettaT1 -> new Pair<Long, Long>(Rosetta.asLong(rosettaT1.get(0)), Rosetta.asLong(rosettaT1.get(1)))));
+        return Rosetta.asList(Rosetta.call(977, this), rosettaV0 -> Rosetta.tuple(rosettaV0, 2, rosettaT1 -> new Pair<Long, Long>(Rosetta.asLong(rosettaT1.get(0)), Rosetta.asLong(rosettaT1.get(1)))));
     }
 
     /**
@@ -129,7 +129,7 @@ public class DelaunayInsertion extends NativeObject {
      * @param value the new value
      */
     public void setBoundary(List<Pair<Long, Long>> value) {
-        Rosetta.call(708, this, value);
+        Rosetta.call(978, this, value);
     }
 
     /**
@@ -138,7 +138,7 @@ public class DelaunayInsertion extends NativeObject {
      * @return the value of the C++ field {@code added}
      */
     public List<Triangle> getAdded() {
-        return Rosetta.asList(Rosetta.call(709, this), rosettaV0 -> Rosetta.asObject(rosettaV0, Triangle.class));
+        return Rosetta.asList(Rosetta.call(979, this), rosettaV0 -> Rosetta.asObject(rosettaV0, Triangle.class));
     }
 
     /**
@@ -147,6 +147,6 @@ public class DelaunayInsertion extends NativeObject {
      * @param value the new value
      */
     public void setAdded(List<? extends Triangle> value) {
-        Rosetta.call(710, this, value);
+        Rosetta.call(980, this, value);
     }
 }

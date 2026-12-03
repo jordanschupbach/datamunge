@@ -25,7 +25,7 @@ public class VoronoiDiagram extends NativeObject {
     @SuppressWarnings("this-escape")
     public VoronoiDiagram() {
         super(RAW);
-        Rosetta.construct(this, VoronoiDiagram.class, false, 1160);
+        Rosetta.construct(this, VoronoiDiagram.class, false, 1406);
     }
 
     /**
@@ -37,7 +37,7 @@ public class VoronoiDiagram extends NativeObject {
      * @return the value of the C++ field {@code vertices}
      */
     public List<Point2D> getVertices() {
-        return Rosetta.asList(Rosetta.call(1156, this), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
+        return Rosetta.asList(Rosetta.call(1402, this), rosettaV0 -> Rosetta.asObject(rosettaV0, Point2D.class));
     }
 
     /**
@@ -49,7 +49,7 @@ public class VoronoiDiagram extends NativeObject {
      * @param value the new value
      */
     public void setVertices(List<? extends Point2D> value) {
-        Rosetta.call(1157, this, value);
+        Rosetta.call(1403, this, value);
     }
 
     /**
@@ -65,7 +65,7 @@ public class VoronoiDiagram extends NativeObject {
      * @return the value of the C++ field {@code cells}
      */
     public List<List<Point2D>> getCells() {
-        return Rosetta.asList(Rosetta.call(1158, this), rosettaV0 -> Rosetta.asList(rosettaV0, rosettaV1 -> Rosetta.asObject(rosettaV1, Point2D.class)));
+        return Rosetta.asList(Rosetta.call(1404, this), rosettaV0 -> Rosetta.asList(rosettaV0, rosettaV1 -> Rosetta.asObject(rosettaV1, Point2D.class)));
     }
 
     /**
@@ -81,6 +81,6 @@ public class VoronoiDiagram extends NativeObject {
      * @param value the new value
      */
     public void setCells(List<List<Point2D>> value) {
-        Rosetta.call(1159, this, value);
+        Rosetta.call(1405, this, value);
     }
 }

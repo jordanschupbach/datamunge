@@ -4,6 +4,7 @@
 /// @brief LU factorization with partial pivoting, \f$PA=LU\f$, for square dense systems.
 
 #include <datamunge/linalg/dense_matrix.hpp>
+#include <datamunge/linalg/decompositions_detail.hpp>
 
 #include <cmath>
 #include <stdexcept>
@@ -36,6 +37,12 @@ struct LUDecomposition {
     /// @throws std::runtime_error     If the matrix was found singular.
     /// @throws std::invalid_argument  If `b.size() != n`.
     std::vector<T> solve(const std::vector<T>& b) const {
+        if constexpr (decomp_detail::has_c<T>) {
+            using K = decomp_detail::C<T>;
+            std::vector<T> x(LU.rows());
+            base::check(K::lu_solve(decomp_detail::cview(LU), piv.data(), singular, decomp_detail::cview(b), decomp_detail::view(x)));
+            return x;
+        }
         if (singular)
             throw std::runtime_error("LUDecomposition::solve: matrix is singular");
         const std::size_t n = LU.rows();
@@ -67,6 +74,12 @@ struct LUDecomposition {
     /// @return The n x r solution.
     /// @throws std::invalid_argument  If `B.rows() != n`.
     DenseMatrix<T> solve(const DenseMatrix<T>& B) const {
+        if constexpr (decomp_detail::has_c<T>) {
+            using K = decomp_detail::C<T>;
+            DenseMatrix<T> X(LU.rows(), B.cols());
+            base::check(K::lu_solve_matrix(decomp_detail::cview(LU), piv.data(), singular, decomp_detail::cview(B), decomp_detail::view(X)));
+            return X;
+        }
         const std::size_t n   = LU.rows();
         const std::size_t rhs = B.cols();
         if (B.rows() != n)
@@ -85,6 +98,12 @@ struct LUDecomposition {
     /// @return det(A) (0 if singular). The product can overflow for large n; sum
     ///         \f$\log|U_{ii}|\f$ yourself for a log-determinant.
     T det() const {
+        if constexpr (decomp_detail::has_c<T>) {
+            using K = decomp_detail::C<T>;
+            T d{};
+            base::check(K::lu_det(decomp_detail::cview(LU), piv.data(), &d));
+            return d;
+        }
         const std::size_t n = LU.rows();
         T d = T{1};
         for (std::size_t i = 0; i < n; ++i)
@@ -117,6 +136,12 @@ struct LUDecomposition {
     /// @return The n x n inverse.
     /// @throws std::runtime_error  If the matrix was found singular.
     DenseMatrix<T> inverse() const {
+        if constexpr (decomp_detail::has_c<T>) {
+            using K = decomp_detail::C<T>;
+            DenseMatrix<T> X(LU.rows(), LU.rows());
+            base::check(K::lu_inverse(decomp_detail::cview(LU), piv.data(), singular, decomp_detail::view(X)));
+            return X;
+        }
         const std::size_t n = LU.rows();
         return solve(DenseMatrix<T>::identity(n));
     }
@@ -144,6 +169,16 @@ struct LUDecomposition {
 /// @see LUDecomposition
 template <typename T>
 LUDecomposition<T> lu(DenseMatrix<T> A) {
+    if constexpr (decomp_detail::has_c<T>) {
+        using K = decomp_detail::C<T>;
+        LUDecomposition<T> dec;
+        dec.piv.resize(A.rows());
+        dec.LU       = std::move(A);
+        int singular = 0;
+        base::check(K::lu(decomp_detail::view(dec.LU), dec.piv.data(), &singular));
+        dec.singular = singular != 0;
+        return dec;
+    }
     const std::size_t n = A.rows();
     if (A.cols() != n)
         throw std::invalid_argument("lu: matrix must be square");

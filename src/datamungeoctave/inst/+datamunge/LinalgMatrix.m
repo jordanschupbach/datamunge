@@ -51,7 +51,7 @@ classdef LinalgMatrix < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1171, false, varargin{:});
+      __datamunge__(-2, obj, 1417, false, varargin{:});
     end
     function r = rows (obj)
       % rows  Read the deferred result's row count without evaluating.
@@ -62,7 +62,7 @@ classdef LinalgMatrix < datamunge.NativeObject
       %     r  integer: Number of rows.
       %
       %   C++: std::size_t datamunge::LinalgMatrix::rows() const
-      r = __datamunge__(1161, obj);
+      r = __datamunge__(1407, obj);
     end
     function r = cols (obj)
       % cols  Read the deferred result's column count without evaluating.
@@ -73,7 +73,7 @@ classdef LinalgMatrix < datamunge.NativeObject
       %     r  integer: Number of columns.
       %
       %   C++: std::size_t datamunge::LinalgMatrix::cols() const
-      r = __datamunge__(1162, obj);
+      r = __datamunge__(1408, obj);
     end
     function r = is_sparse (obj)
       % is_sparse  Inspect the deferred result's storage policy without evaluating.
@@ -84,7 +84,7 @@ classdef LinalgMatrix < datamunge.NativeObject
       %     r  logical: True for CSR results; inverse actions and solves return dense results.
       %
       %   C++: bool datamunge::LinalgMatrix::is_sparse() const
-      r = __datamunge__(1163, obj);
+      r = __datamunge__(1409, obj);
     end
     function r = transpose_ (obj)
       % transpose_  Form a lazy transpose, retaining shared ownership of this operand.
@@ -99,7 +99,7 @@ classdef LinalgMatrix < datamunge.NativeObject
       %     r  datamunge.LinalgMatrix: Deferred transpose handle.
       %
       %   C++: LinalgMatrix datamunge::LinalgMatrix::transpose() const
-      r = __datamunge__(1164, obj);
+      r = __datamunge__(1410, obj);
     end
     function r = multiply (obj, other)
       % multiply  Form a lazy matrix product, fusing preceding inverse actions into a solve. An expression solve(A) * B * C evaluates B * C before one native solve.
@@ -120,7 +120,7 @@ classdef LinalgMatrix < datamunge.NativeObject
       %     datamunge:invalid_argument  If inner dimensions differ. (C++ std::invalid_argument)
       %
       %   C++: LinalgMatrix datamunge::LinalgMatrix::multiply(const LinalgMatrix & other) const
-      r = __datamunge__(1165, obj, other);
+      r = __datamunge__(1411, obj, other);
     end
     function r = inverse_action (obj)
       % inverse_action  Form a deferred square inverse action, without factorisation or inversion. Multiplication turns this into a solve; evaluating it alone forms an explicit inverse.
@@ -138,7 +138,7 @@ classdef LinalgMatrix < datamunge.NativeObject
       %     datamunge:invalid_argument  If this matrix is not square. (C++ std::invalid_argument)
       %
       %   C++: LinalgMatrix datamunge::LinalgMatrix::inverse_action() const
-      r = __datamunge__(1166, obj);
+      r = __datamunge__(1412, obj);
     end
     function r = solve (obj, rhs)
       % solve  Evaluate a square system with LU or a tall least-squares system with QR.
@@ -160,7 +160,7 @@ classdef LinalgMatrix < datamunge.NativeObject
       %     datamunge:native  For singular or rank-deficient systems. (C++ std::runtime_error)
       %
       %   C++: LinalgMatrix datamunge::LinalgMatrix::solve(const LinalgMatrix & rhs) const
-      r = __datamunge__(1167, obj, rhs);
+      r = __datamunge__(1413, obj, rhs);
     end
     function r = eval (obj)
       % eval  Evaluate once into an owned snapshot with no deferred operands.
@@ -180,7 +180,7 @@ classdef LinalgMatrix < datamunge.NativeObject
       %     datamunge:native  For singular or rank-deficient systems. (C++ std::runtime_error)
       %
       %   C++: LinalgMatrix datamunge::LinalgMatrix::eval() const
-      r = __datamunge__(1168, obj);
+      r = __datamunge__(1414, obj);
     end
     function r = values (obj)
       % values  Evaluate and copy all coefficients in row-major order.
@@ -199,7 +199,7 @@ classdef LinalgMatrix < datamunge.NativeObject
       %     datamunge:native  For singular or rank-deficient systems. (C++ std::runtime_error)
       %
       %   C++: std::vector<double> datamunge::LinalgMatrix::values() const
-      r = __datamunge__(1169, obj);
+      r = __datamunge__(1415, obj);
     end
     function r = text (obj)
       % text  Evaluate once and produce the native capped Mat/SpMat preview.
@@ -221,7 +221,7 @@ classdef LinalgMatrix < datamunge.NativeObject
       %     datamunge:native  For singular or rank-deficient systems. (C++ std::runtime_error)
       %
       %   C++: std::string datamunge::LinalgMatrix::text() const
-      r = __datamunge__(1170, obj);
+      r = __datamunge__(1416, obj);
     end
   end
 end

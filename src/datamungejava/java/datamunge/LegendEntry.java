@@ -46,7 +46,7 @@ public class LegendEntry extends NativeObject {
     @SuppressWarnings("this-escape")
     public LegendEntry() {
         super(RAW);
-        Rosetta.construct(this, LegendEntry.class, false, 958);
+        Rosetta.construct(this, LegendEntry.class, false, 497);
     }
 
     /**
@@ -55,7 +55,7 @@ public class LegendEntry extends NativeObject {
      * @return the value of the C++ field {@code label}
      */
     public String getLabel() {
-        return Rosetta.asString(Rosetta.call(954, this));
+        return Rosetta.asString(Rosetta.call(493, this));
     }
 
     /**
@@ -64,7 +64,7 @@ public class LegendEntry extends NativeObject {
      * @param value the new value
      */
     public void setLabel(String value) {
-        Rosetta.call(955, this, value);
+        Rosetta.call(494, this, value);
     }
 
     /**
@@ -73,7 +73,7 @@ public class LegendEntry extends NativeObject {
      * @return the value of the C++ field {@code color}
      */
     public RGB getColor() {
-        return Rosetta.asObject(Rosetta.call(956, this), RGB.class);
+        return Rosetta.asObject(Rosetta.call(495, this), RGB.class);
     }
 
     /**
@@ -82,6 +82,6 @@ public class LegendEntry extends NativeObject {
      * @param value the new value
      */
     public void setColor(RGB value) {
-        Rosetta.call(957, this, value);
+        Rosetta.call(496, this, value);
     }
 }

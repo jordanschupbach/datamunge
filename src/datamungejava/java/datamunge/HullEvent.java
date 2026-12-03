@@ -40,7 +40,7 @@ public class HullEvent extends NativeObject {
     @SuppressWarnings("this-escape")
     public HullEvent() {
         super(RAW);
-        Rosetta.construct(this, HullEvent.class, false, 892);
+        Rosetta.construct(this, HullEvent.class, false, 1167);
     }
 
     /**
@@ -49,7 +49,7 @@ public class HullEvent extends NativeObject {
      * @return the value of the C++ field {@code pass}
      */
     public HullPass getPass() {
-        return Rosetta.asEnum(Rosetta.call(876, this), HullPass.class);
+        return Rosetta.asEnum(Rosetta.call(1151, this), HullPass.class);
     }
 
     /**
@@ -58,7 +58,7 @@ public class HullEvent extends NativeObject {
      * @param value the new value
      */
     public void setPass(HullPass value) {
-        Rosetta.call(877, this, value);
+        Rosetta.call(1152, this, value);
     }
 
     /**
@@ -67,7 +67,7 @@ public class HullEvent extends NativeObject {
      * @return the value of the C++ field {@code action}
      */
     public HullAction getAction() {
-        return Rosetta.asEnum(Rosetta.call(878, this), HullAction.class);
+        return Rosetta.asEnum(Rosetta.call(1153, this), HullAction.class);
     }
 
     /**
@@ -76,7 +76,7 @@ public class HullEvent extends NativeObject {
      * @param value the new value
      */
     public void setAction(HullAction value) {
-        Rosetta.call(879, this, value);
+        Rosetta.call(1154, this, value);
     }
 
     /**
@@ -85,7 +85,7 @@ public class HullEvent extends NativeObject {
      * @return the value of the C++ field {@code candidate}
      */
     public long getCandidate() {
-        return Rosetta.asLong(Rosetta.call(880, this));
+        return Rosetta.asLong(Rosetta.call(1155, this));
     }
 
     /**
@@ -94,7 +94,7 @@ public class HullEvent extends NativeObject {
      * @param value the new value
      */
     public void setCandidate(long value) {
-        Rosetta.call(881, this, value);
+        Rosetta.call(1156, this, value);
     }
 
     /**
@@ -103,7 +103,7 @@ public class HullEvent extends NativeObject {
      * @return the value of the C++ field {@code point}
      */
     public long getPoint() {
-        return Rosetta.asLong(Rosetta.call(882, this));
+        return Rosetta.asLong(Rosetta.call(1157, this));
     }
 
     /**
@@ -112,7 +112,7 @@ public class HullEvent extends NativeObject {
      * @param value the new value
      */
     public void setPoint(long value) {
-        Rosetta.call(883, this, value);
+        Rosetta.call(1158, this, value);
     }
 
     /**
@@ -121,7 +121,7 @@ public class HullEvent extends NativeObject {
      * @return the value of the C++ field {@code a}
      */
     public long getA() {
-        return Rosetta.asLong(Rosetta.call(884, this));
+        return Rosetta.asLong(Rosetta.call(1159, this));
     }
 
     /**
@@ -130,7 +130,7 @@ public class HullEvent extends NativeObject {
      * @param value the new value
      */
     public void setA(long value) {
-        Rosetta.call(885, this, value);
+        Rosetta.call(1160, this, value);
     }
 
     /**
@@ -139,7 +139,7 @@ public class HullEvent extends NativeObject {
      * @return the value of the C++ field {@code b}
      */
     public long getB() {
-        return Rosetta.asLong(Rosetta.call(886, this));
+        return Rosetta.asLong(Rosetta.call(1161, this));
     }
 
     /**
@@ -148,7 +148,7 @@ public class HullEvent extends NativeObject {
      * @param value the new value
      */
     public void setB(long value) {
-        Rosetta.call(887, this, value);
+        Rosetta.call(1162, this, value);
     }
 
     /**
@@ -157,7 +157,7 @@ public class HullEvent extends NativeObject {
      * @return the value of the C++ field {@code turn}
      */
     public int getTurn() {
-        return Rosetta.asInt(Rosetta.call(888, this));
+        return Rosetta.asInt(Rosetta.call(1163, this));
     }
 
     /**
@@ -166,7 +166,7 @@ public class HullEvent extends NativeObject {
      * @param value the new value
      */
     public void setTurn(int value) {
-        Rosetta.call(889, this, value);
+        Rosetta.call(1164, this, value);
     }
 
     /**
@@ -175,7 +175,7 @@ public class HullEvent extends NativeObject {
      * @return the value of the C++ field {@code stack_size}
      */
     public long getStackSize() {
-        return Rosetta.asLong(Rosetta.call(890, this));
+        return Rosetta.asLong(Rosetta.call(1165, this));
     }
 
     /**
@@ -184,6 +184,6 @@ public class HullEvent extends NativeObject {
      * @param value the new value
      */
     public void setStackSize(long value) {
-        Rosetta.call(891, this, value);
+        Rosetta.call(1166, this, value);
     }
 }

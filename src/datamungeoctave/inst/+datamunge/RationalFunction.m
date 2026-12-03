@@ -29,7 +29,7 @@ classdef RationalFunction < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 352, false, varargin{:});
+      __datamunge__(-2, obj, 373, false, varargin{:});
     end
     function r = numerator (obj)
       % numerator  C++ datamunge::algebra::RationalFunction::numerator.
@@ -40,7 +40,7 @@ classdef RationalFunction < datamunge.NativeObject
       %     r  datamunge.Polynomial
       %
       %   C++: const Polynomial & datamunge::algebra::RationalFunction::numerator() const
-      r = __datamunge__(343, obj);
+      r = __datamunge__(364, obj);
     end
     function r = denominator (obj)
       % denominator  C++ datamunge::algebra::RationalFunction::denominator.
@@ -51,7 +51,7 @@ classdef RationalFunction < datamunge.NativeObject
       %     r  datamunge.Polynomial
       %
       %   C++: const Polynomial & datamunge::algebra::RationalFunction::denominator() const
-      r = __datamunge__(344, obj);
+      r = __datamunge__(365, obj);
     end
     function r = evaluate (obj, x)
       % evaluate  C++ datamunge::algebra::RationalFunction::evaluate.
@@ -68,7 +68,7 @@ classdef RationalFunction < datamunge.NativeObject
       %     datamunge:domain_error  if x is a pole (denominator evaluates to zero at x). (C++ std::domain_error)
       %
       %   C++: double datamunge::algebra::RationalFunction::evaluate(double x) const
-      r = __datamunge__(345, obj, x);
+      r = __datamunge__(366, obj, x);
     end
     function r = add (obj, other)
       % add  C++ datamunge::algebra::RationalFunction::add.
@@ -82,7 +82,7 @@ classdef RationalFunction < datamunge.NativeObject
       %     r  datamunge.RationalFunction
       %
       %   C++: RationalFunction datamunge::algebra::RationalFunction::add(const RationalFunction & other) const
-      r = __datamunge__(346, obj, other);
+      r = __datamunge__(367, obj, other);
     end
     function r = subtract (obj, other)
       % subtract  C++ datamunge::algebra::RationalFunction::subtract.
@@ -96,7 +96,7 @@ classdef RationalFunction < datamunge.NativeObject
       %     r  datamunge.RationalFunction
       %
       %   C++: RationalFunction datamunge::algebra::RationalFunction::subtract(const RationalFunction & other) const
-      r = __datamunge__(347, obj, other);
+      r = __datamunge__(368, obj, other);
     end
     function r = multiply (obj, other)
       % multiply  C++ datamunge::algebra::RationalFunction::multiply.
@@ -110,7 +110,7 @@ classdef RationalFunction < datamunge.NativeObject
       %     r  datamunge.RationalFunction
       %
       %   C++: RationalFunction datamunge::algebra::RationalFunction::multiply(const RationalFunction & other) const
-      r = __datamunge__(348, obj, other);
+      r = __datamunge__(369, obj, other);
     end
     function r = divide (obj, other)
       % divide  C++ datamunge::algebra::RationalFunction::divide.
@@ -127,7 +127,7 @@ classdef RationalFunction < datamunge.NativeObject
       %     datamunge:invalid_argument  if other is the zero rational function. (C++ std::invalid_argument)
       %
       %   C++: RationalFunction datamunge::algebra::RationalFunction::divide(const RationalFunction & other) const
-      r = __datamunge__(349, obj, other);
+      r = __datamunge__(370, obj, other);
     end
     function r = to_string (obj)
       % to_string  C++ datamunge::algebra::RationalFunction::to_string.
@@ -138,7 +138,7 @@ classdef RationalFunction < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::algebra::RationalFunction::to_string() const
-      r = __datamunge__(350, obj);
+      r = __datamunge__(371, obj);
     end
     function r = to_tex (obj, varargin)
       % to_tex  Render the native reduced rational function as raw TeX, omitting a unit denominator.
@@ -155,7 +155,7 @@ classdef RationalFunction < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::octave_bindings::rational_function_to_tex(const datamunge::algebra::RationalFunction & self, const std::string & variable = "x", int precision = 7)
-      r = __datamunge__(351, obj, varargin{:});
+      r = __datamunge__(372, obj, varargin{:});
     end
   end
 end

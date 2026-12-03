@@ -37,7 +37,7 @@ public class ConvexHullOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public ConvexHullOptions() {
         super(RAW);
-        Rosetta.construct(this, ConvexHullOptions.class, false, 853);
+        Rosetta.construct(this, ConvexHullOptions.class, false, 1128);
     }
 
     /**
@@ -46,7 +46,7 @@ public class ConvexHullOptions extends NativeObject {
      * @return the value of the C++ field {@code max_points}
      */
     public long getMaxPoints() {
-        return Rosetta.asLong(Rosetta.call(849, this));
+        return Rosetta.asLong(Rosetta.call(1124, this));
     }
 
     /**
@@ -55,7 +55,7 @@ public class ConvexHullOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxPoints(long value) {
-        Rosetta.call(850, this, value);
+        Rosetta.call(1125, this, value);
     }
 
     /**
@@ -64,7 +64,7 @@ public class ConvexHullOptions extends NativeObject {
      * @return the value of the C++ field {@code max_events}
      */
     public long getMaxEvents() {
-        return Rosetta.asLong(Rosetta.call(851, this));
+        return Rosetta.asLong(Rosetta.call(1126, this));
     }
 
     /**
@@ -73,6 +73,6 @@ public class ConvexHullOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxEvents(long value) {
-        Rosetta.call(852, this, value);
+        Rosetta.call(1127, this, value);
     }
 }

@@ -36,7 +36,7 @@ public class AdaDeltaOptions extends NativeObject {
     @SuppressWarnings("this-escape")
     public AdaDeltaOptions() {
         super(RAW);
-        Rosetta.construct(this, AdaDeltaOptions.class, false, 1253);
+        Rosetta.construct(this, AdaDeltaOptions.class, false, 1561);
     }
 
     /**
@@ -45,7 +45,7 @@ public class AdaDeltaOptions extends NativeObject {
      * @return the value of the C++ field {@code decay_rate}
      */
     public double getDecayRate() {
-        return Rosetta.asDouble(Rosetta.call(1245, this));
+        return Rosetta.asDouble(Rosetta.call(1553, this));
     }
 
     /**
@@ -54,7 +54,7 @@ public class AdaDeltaOptions extends NativeObject {
      * @param value the new value
      */
     public void setDecayRate(double value) {
-        Rosetta.call(1246, this, value);
+        Rosetta.call(1554, this, value);
     }
 
     /**
@@ -63,7 +63,7 @@ public class AdaDeltaOptions extends NativeObject {
      * @return the value of the C++ field {@code epsilon}
      */
     public double getEpsilon() {
-        return Rosetta.asDouble(Rosetta.call(1247, this));
+        return Rosetta.asDouble(Rosetta.call(1555, this));
     }
 
     /**
@@ -72,7 +72,7 @@ public class AdaDeltaOptions extends NativeObject {
      * @param value the new value
      */
     public void setEpsilon(double value) {
-        Rosetta.call(1248, this, value);
+        Rosetta.call(1556, this, value);
     }
 
     /**
@@ -81,7 +81,7 @@ public class AdaDeltaOptions extends NativeObject {
      * @return the value of the C++ field {@code max_iterations}
      */
     public long getMaxIterations() {
-        return Rosetta.asLong(Rosetta.call(1249, this));
+        return Rosetta.asLong(Rosetta.call(1557, this));
     }
 
     /**
@@ -90,7 +90,7 @@ public class AdaDeltaOptions extends NativeObject {
      * @param value the new value
      */
     public void setMaxIterations(long value) {
-        Rosetta.call(1250, this, value);
+        Rosetta.call(1558, this, value);
     }
 
     /**
@@ -99,7 +99,7 @@ public class AdaDeltaOptions extends NativeObject {
      * @return the value of the C++ field {@code tolerance}
      */
     public double getTolerance() {
-        return Rosetta.asDouble(Rosetta.call(1251, this));
+        return Rosetta.asDouble(Rosetta.call(1559, this));
     }
 
     /**
@@ -108,6 +108,6 @@ public class AdaDeltaOptions extends NativeObject {
      * @param value the new value
      */
     public void setTolerance(double value) {
-        Rosetta.call(1252, this, value);
+        Rosetta.call(1560, this, value);
     }
 }

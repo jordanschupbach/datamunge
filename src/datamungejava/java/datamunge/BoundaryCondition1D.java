@@ -40,7 +40,7 @@ public class BoundaryCondition1D extends NativeObject {
     @SuppressWarnings("this-escape")
     public BoundaryCondition1D() {
         super(RAW);
-        Rosetta.construct(this, BoundaryCondition1D.class, false, 654);
+        Rosetta.construct(this, BoundaryCondition1D.class, false, 924);
     }
 
     /**
@@ -49,7 +49,7 @@ public class BoundaryCondition1D extends NativeObject {
      * @return the value of the C++ field {@code type}
      */
     public BCType getType() {
-        return Rosetta.asEnum(Rosetta.call(648, this), BCType.class);
+        return Rosetta.asEnum(Rosetta.call(918, this), BCType.class);
     }
 
     /**
@@ -58,7 +58,7 @@ public class BoundaryCondition1D extends NativeObject {
      * @param value the new value
      */
     public void setType(BCType value) {
-        Rosetta.call(649, this, value);
+        Rosetta.call(919, this, value);
     }
 
     /**
@@ -67,7 +67,7 @@ public class BoundaryCondition1D extends NativeObject {
      * @return the value of the C++ field {@code value}
      */
     public double getValue() {
-        return Rosetta.asDouble(Rosetta.call(650, this));
+        return Rosetta.asDouble(Rosetta.call(920, this));
     }
 
     /**
@@ -76,7 +76,7 @@ public class BoundaryCondition1D extends NativeObject {
      * @param value the new value
      */
     public void setValue(double value) {
-        Rosetta.call(651, this, value);
+        Rosetta.call(921, this, value);
     }
 
     /**
@@ -85,7 +85,7 @@ public class BoundaryCondition1D extends NativeObject {
      * @return the value of the C++ field {@code robin_coefficient}
      */
     public double getRobinCoefficient() {
-        return Rosetta.asDouble(Rosetta.call(652, this));
+        return Rosetta.asDouble(Rosetta.call(922, this));
     }
 
     /**
@@ -94,6 +94,6 @@ public class BoundaryCondition1D extends NativeObject {
      * @param value the new value
      */
     public void setRobinCoefficient(double value) {
-        Rosetta.call(653, this, value);
+        Rosetta.call(923, this, value);
     }
 }

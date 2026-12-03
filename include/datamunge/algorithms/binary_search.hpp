@@ -2,6 +2,7 @@
 /// @file binary_search.hpp
 /// @brief Instrumented binary search on ascending integer vectors.
 #include <datamunge/algorithms/search_result.hpp>
+#include <datamunge/algorithms/binary_search.h>
 #include <vector>
 
 namespace datamunge::algorithms {

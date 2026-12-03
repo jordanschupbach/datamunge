@@ -25,25 +25,25 @@ classdef HoughLine < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 566, false, varargin{:});
+      __datamunge__(-2, obj, 836, false, varargin{:});
     end
     function v = get.rho (obj)
-      v = __datamunge__(560, obj);
+      v = __datamunge__(830, obj);
     end
     function set.rho (obj, v)
-      __datamunge__(561, obj, v);
+      __datamunge__(831, obj, v);
     end
     function v = get.theta (obj)
-      v = __datamunge__(562, obj);
+      v = __datamunge__(832, obj);
     end
     function set.theta (obj, v)
-      __datamunge__(563, obj, v);
+      __datamunge__(833, obj, v);
     end
     function v = get.votes (obj)
-      v = __datamunge__(564, obj);
+      v = __datamunge__(834, obj);
     end
     function set.votes (obj, v)
-      __datamunge__(565, obj, v);
+      __datamunge__(835, obj, v);
     end
   end
 end

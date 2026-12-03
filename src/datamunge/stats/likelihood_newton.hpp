@@ -3,13 +3,14 @@
 /// @file likelihood_newton.hpp
 /// @brief Shared safeguarded Newton and Fisher-scoring maximization.
 
+#include <datamunge/base/bridge.hpp>
 #include <datamunge/linalg/cholesky.hpp>
 
+#include "likelihood_newton.h"
+
 #include <algorithm>
-#include <cmath>
-#include <limits>
-#include <numeric>
 #include <optional>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -46,89 +47,71 @@ struct LikelihoodFit {
 template <typename Status, typename Evaluate, typename Effect>
 std::optional<LikelihoodFit<Status>> maximize_likelihood(std::vector<long double> beta, std::size_t max_iterations,
     double tolerance, const Evaluate& evaluate, const Effect& step_effect) {
-    const auto finite = [](long double x) { return std::isfinite(x); };
-    const auto dimension = beta.size();
-    auto state = evaluate(beta);
-    if (!std::isfinite(state.value) || state.info.rows() != dimension || state.info.cols() != dimension ||
-        state.score.size() != dimension)
+    using State = std::decay_t<decltype(evaluate(beta))>;
+    struct Context {
+        const Evaluate& evaluate;
+        const Effect& step_effect;
+        std::optional<State> slots[2];
+        std::vector<long double> point;
+    } context{evaluate, step_effect, {}, {}};
+    datamunge_stats_NewtonObjective objective{};
+    objective.evaluate = [](void* user, const long double* x, std::size_t d, int slot, long double* value,
+                            const long double** score, std::size_t* score_size, datamunge_cmat_ld* info) {
+        return base::guard([&] {
+            auto& c = *static_cast<Context*>(user);
+            c.point.assign(x, x + d);
+            auto& s = c.slots[slot];
+            s.reset();
+            s.emplace(c.evaluate(c.point));
+            *value = s->value;
+            *score = s->score.data();
+            *score_size = s->score.size();
+            *info = datamunge_cmat_ld_of(s->info.data().data(), s->info.rows(), s->info.cols());
+        });
+    };
+    objective.accept = [](void* user) {
+        return base::guard([&] {
+            auto& c = *static_cast<Context*>(user);
+            std::swap(c.slots[0], c.slots[1]);
+        });
+    };
+    objective.step_effect = [](void* user, const long double* step, std::size_t n, long double* maximum,
+                               int* separates) {
+        return base::guard([&] {
+            auto& c = *static_cast<Context*>(user);
+            c.point.assign(step, step + n);
+            const LikelihoodStep effect = c.step_effect(c.point);
+            *maximum = effect.maximum;
+            *separates = effect.separates ? 1 : 0;
+        });
+    };
+    objective.user = &context;
+    constexpr int allow_separated = requires { Status::Separated; } ? 1 : 0;
+    datamunge_stats_NewtonFit fit{};
+    base::check(datamunge_stats_maximize_likelihood_newton(beta.data(), beta.size(), max_iterations, tolerance,
+                                                          allow_separated, &objective, &fit));
+    struct Release {
+        datamunge_stats_NewtonFit* p;
+        ~Release() { datamunge_stats_NewtonFit_clear(p); }
+    } release{&fit};
+    if (!fit.found)
         return std::nullopt;
-    const auto null_value = state.value;
-    auto factor = linalg::cholesky(state.info);
-    long double largest = 0, smallest = std::numeric_limits<long double>::infinity();
-    for (std::size_t j = 0; j < dimension; ++j) {
-        largest = std::max(largest, factor.L(j, j));
-        smallest = std::min(smallest, factor.L(j, j));
-    }
-    if (!factor.ok || smallest <= largest * std::sqrt(64 * std::numeric_limits<long double>::epsilon()))
-        return std::nullopt;
-
-    auto status = Status::IterationLimit;
-    std::size_t iterations = 0;
-    for (;;) {
-        if (!factor.ok) {
-            status = Status::NumericalFailure;
-            break;
-        }
-        const auto step = factor.solve(state.score);
-        if (!std::ranges::all_of(step, finite)) {
-            status = Status::NumericalFailure;
-            break;
-        }
-        const auto effect = step_effect(step);
-        if (!std::isfinite(effect.maximum)) {
-            status = Status::NumericalFailure;
-            break;
-        }
-        if (effect.maximum <= tolerance) {
-            status = Status::Converged;
-            break;
-        }
-        if constexpr (requires { Status::Separated; }) {
-            if (effect.separates) {
+    Status status = Status::IterationLimit;
+    switch (fit.status) {
+        case DATAMUNGE_STATS_NEWTON_CONVERGED: status = Status::Converged; break;
+        case DATAMUNGE_STATS_NEWTON_ITERATION_LIMIT: status = Status::IterationLimit; break;
+        case DATAMUNGE_STATS_NEWTON_NUMERICAL_FAILURE: status = Status::NumericalFailure; break;
+        case DATAMUNGE_STATS_NEWTON_SEPARATED:
+            if constexpr (requires { Status::Separated; })
                 status = Status::Separated;
-                break;
-            }
-        }
-        if (iterations == max_iterations)
             break;
-        const auto predicted = std::inner_product(step.begin(), step.end(), state.score.begin(), 0.0L);
-        auto scale = effect.maximum > 5 ? 5 / effect.maximum : 1.0L;
-        const auto rounding = 64 * std::numeric_limits<long double>::epsilon() * std::max(1.0L, std::abs(state.value));
-        bool accepted = false;
-        for (int trial = 0; trial < 64 && predicted > 0 && std::isfinite(predicted); ++trial, scale /= 2) {
-            auto candidate = beta;
-            for (std::size_t j = 0; j < dimension; ++j)
-                candidate[j] += scale * step[j];
-            if (candidate == beta)
-                break;
-            if (!std::ranges::all_of(candidate, finite))
-                continue;
-            auto next = evaluate(candidate);
-            const auto required_gain = 1e-4L * scale * predicted;
-            if (!(next.value - state.value >= required_gain - rounding))
-                continue;
-            auto next_factor = linalg::cholesky(next.info);
-            if (scale * predicted <= rounding && next_factor.ok) {
-                // Near roundoff, compare the local information-weighted
-                // score norms to avoid accepting a cycle of trial steps.
-                const auto next_step = next_factor.solve(next.score);
-                const auto next_norm = std::inner_product(next_step.begin(), next_step.end(), next.score.begin(), 0.0L);
-                if (!(next_norm < predicted))
-                    continue;
-            }
-            beta = std::move(candidate);
-            state = std::move(next);
-            factor = std::move(next_factor);
-            ++iterations;
-            accepted = true;
-            break;
-        }
-        if (!accepted) {
-            status = Status::NumericalFailure;
-            break;
-        }
     }
-    return LikelihoodFit<Status>{std::move(beta), state.value, null_value, std::move(factor), iterations, status};
+    const std::size_t k = fit.factor_size;
+    linalg::CholeskyDecomposition<long double> factor;
+    factor.L = linalg::DenseMatrix<long double>(k, k, std::vector<long double>(fit.factor, fit.factor + k * k));
+    factor.ok = fit.factor_ok != 0;
+    return LikelihoodFit<Status>{std::move(beta), fit.value, fit.null_value, std::move(factor), fit.iterations,
+                                 status};
 }
 
 /// @brief Uses a zero start for a likelihood defined at zero coefficients.

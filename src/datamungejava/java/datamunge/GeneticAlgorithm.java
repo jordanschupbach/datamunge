@@ -6,7 +6,7 @@ import java.util.function.*;
 
 /**
  * GeneticAlgorithm on the ArbitraryFunction callback interface.
- * Real-valued box-constrained selection, crossover, Gaussian mutation and optional elitism. Initial coordinates seed a clamped population member. Returns the best visited point and can stop after more than twenty small-best-improvement generations. O(population_size*p) storage; strategy/rate choices affect results, with no global certificate.
+ * Real-valued box-constrained selection, crossover, Gaussian mutation and optional elitism. Initial coordinates seed a clamped population member. Returns the best member of the final population. Retaining at least one elite ensures that this member ties the best visited loss. The solver can stop after more than twenty small-best-improvement generations. O(population_size*p) storage; strategy/rate choices affect results, with no global certificate.
  * The caller supplies finite, dimensionally consistent callbacks. Inputs are borrowed;
  * coordinates mutate in place and can retain a partial state if a callback throws.
  * Calls use local optimizer state and propagate callback exceptions; sharing a mutable
@@ -58,7 +58,7 @@ public class GeneticAlgorithm extends NativeObject {
     @SuppressWarnings("this-escape")
     public GeneticAlgorithm() {
         super(RAW);
-        Rosetta.construct(this, GeneticAlgorithm.class, false, 1527);
+        Rosetta.construct(this, GeneticAlgorithm.class, false, 1835);
     }
 
     /**
@@ -79,12 +79,12 @@ public class GeneticAlgorithm extends NativeObject {
     @SuppressWarnings("this-escape")
     public GeneticAlgorithm(GAOptions options) {
         super(RAW);
-        Rosetta.construct(this, GeneticAlgorithm.class, false, 1527, options);
+        Rosetta.construct(this, GeneticAlgorithm.class, false, 1835, options);
     }
 
     /**
      * Run GeneticAlgorithm from the supplied point using the configured finite budget.
-     * Real-valued box-constrained selection, crossover, Gaussian mutation and optional elitism. Initial coordinates seed a clamped population member. Returns the best visited point and can stop after more than twenty small-best-improvement generations. O(population_size*p) storage; strategy/rate choices affect results, with no global certificate.
+     * Real-valued box-constrained selection, crossover, Gaussian mutation and optional elitism. Initial coordinates seed a clamped population member. Returns the best member of the final population. Retaining at least one elite ensures that this member ties the best visited loss. The solver can stop after more than twenty small-best-improvement generations. O(population_size*p) storage; strategy/rate choices affect results, with no global certificate.
      *
      * <p><b>Example</b>
      *
@@ -109,7 +109,7 @@ public class GeneticAlgorithm extends NativeObject {
      * @see GAOptions
      */
     public double optimize(ArbitraryFunction function, Ref<double[]> coordinates, double[] lowerBound, double[] upperBound) {
-        final Object rosettaResult = Rosetta.call(1525, this, function, coordinates, lowerBound, upperBound);
+        final Object rosettaResult = Rosetta.call(1833, this, function, coordinates, lowerBound, upperBound);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -122,6 +122,6 @@ public class GeneticAlgorithm extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public GAOptions options() {
-        return Rosetta.asObject(Rosetta.call(1526, this), GAOptions.class);
+        return Rosetta.asObject(Rosetta.call(1834, this), GAOptions.class);
     }
 }

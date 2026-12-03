@@ -1,0 +1,32 @@
+#!/usr/bin/env php
+<?php
+// Builds the package's native library libdatamunge_php (the Rosetta-generated C++ parts in native/,
+// or the repository's src/ in a checkout) with CMake and places it in php/lib/, where
+// php/datamunge.php loads it from. Composer runs no build steps for dependencies, so run this once
+// after `composer install` (vendor/bin/datamunge-build-native), or from the root package's
+// post-install-cmd. The datamunge core is the installed one (pkg-config) unless
+// DATAMUNGE_USE_SYSTEM_LIB=0, which builds it from source (DATAMUNGE_SOURCE_DIR) and links it in.
+$root = \dirname(__DIR__);
+$build = $root . '/build/native';
+$cmake = \getenv('CMAKE') ?: 'cmake';
+$system = \getenv('DATAMUNGE_USE_SYSTEM_LIB') === '0' ? 'OFF' : 'ON';
+$run = static function (array $command): void {
+    \fwrite(\STDERR, '+ ' . \implode(' ', $command) . "\n");
+    \passthru(\implode(' ', \array_map('escapeshellarg', $command)), $status);
+    if ($status !== 0) {
+        \fwrite(\STDERR, "datamunge-build-native: command failed ($status)\n");
+        exit(1);
+    }
+};
+$run([$cmake, '-S', $root, '-B', $build, '-DCMAKE_BUILD_TYPE=Release', "-DDATAMUNGE_USE_SYSTEM_LIB=$system"]);
+$run([$cmake, '--build', $build, '--parallel']);
+$libraries = \glob($build . '/{,*/}{lib,}datamunge_php.{so,dylib,dll}', \GLOB_BRACE) ?: [];
+if (!$libraries) {
+    \fwrite(\STDERR, "datamunge-build-native: no libdatamunge_php in $build\n");
+    exit(1);
+}
+@\mkdir($root . '/php/lib', 0777, true);
+foreach ($libraries as $library) {
+    \copy($library, $root . '/php/lib/' . \basename($library)) || exit(1);
+    \fwrite(\STDERR, 'datamunge-build-native: ' . $root . '/php/lib/' . \basename($library) . "\n");
+}

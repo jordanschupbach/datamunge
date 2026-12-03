@@ -39,7 +39,7 @@ classdef Nadam < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1655, false, varargin{:});
+      __datamunge__(-2, obj, 2010, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run Nadam from the supplied point using the configured finite budget. Fixed-beta Nadam variant: direction beta1*m/(1-beta1^t)+(1-beta1)*g/(1-beta1^t), divided by sqrt(v/(1-beta2^t))+epsilon. Does not implement scheduled momentum products. Tests the gradient used after updating; O(p) reset state.
@@ -67,7 +67,7 @@ classdef Nadam < datamunge.NativeObject
       %   C++: double datamunge::optim::Nadam::optimize(DifferentiableFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.NadamOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1653, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(2008, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -78,7 +78,7 @@ classdef Nadam < datamunge.NativeObject
       %     r  datamunge.NadamOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const NadamOptions & datamunge::optim::Nadam::options() const
-      r = __datamunge__(1654, obj);
+      r = __datamunge__(2009, obj);
     end
   end
 end

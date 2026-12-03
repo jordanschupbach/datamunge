@@ -51,7 +51,7 @@ public class ImageLoader extends NativeObject {
     @SuppressWarnings("this-escape")
     public ImageLoader(String dataset) {
         super(RAW);
-        Rosetta.construct(this, ImageLoader.class, false, 638, dataset);
+        Rosetta.construct(this, ImageLoader.class, false, 908, dataset);
     }
 
     /**
@@ -69,7 +69,7 @@ public class ImageLoader extends NativeObject {
     @SuppressWarnings("this-escape")
     public ImageLoader(String dataset, String split) {
         super(RAW);
-        Rosetta.construct(this, ImageLoader.class, false, 638, dataset, split);
+        Rosetta.construct(this, ImageLoader.class, false, 908, dataset, split);
     }
 
     /**
@@ -86,7 +86,7 @@ public class ImageLoader extends NativeObject {
     @SuppressWarnings("this-escape")
     public ImageLoader(String dataset, String split, String directory) {
         super(RAW);
-        Rosetta.construct(this, ImageLoader.class, false, 638, dataset, split, directory);
+        Rosetta.construct(this, ImageLoader.class, false, 908, dataset, split, directory);
     }
 
     /**
@@ -99,7 +99,7 @@ public class ImageLoader extends NativeObject {
      * @throws NativeError.InvalidArgument if {@code size} is not positive. (C++ {@code std::invalid_argument})
      */
     public ImageLoader setBatchSize(int size) {
-        return Rosetta.asObject(Rosetta.call(604, this, size), ImageLoader.class);
+        return Rosetta.asObject(Rosetta.call(874, this, size), ImageLoader.class);
     }
 
     /**
@@ -112,7 +112,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public ImageLoader setShuffle(boolean shuffle) {
-        return Rosetta.asObject(Rosetta.call(605, this, shuffle), ImageLoader.class);
+        return Rosetta.asObject(Rosetta.call(875, this, shuffle), ImageLoader.class);
     }
 
     /**
@@ -124,7 +124,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public ImageLoader setSeed(int seed) {
-        return Rosetta.asObject(Rosetta.call(606, this, seed), ImageLoader.class);
+        return Rosetta.asObject(Rosetta.call(876, this, seed), ImageLoader.class);
     }
 
     /**
@@ -136,7 +136,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public ImageLoader setDropLast(boolean dropLast) {
-        return Rosetta.asObject(Rosetta.call(607, this, dropLast), ImageLoader.class);
+        return Rosetta.asObject(Rosetta.call(877, this, dropLast), ImageLoader.class);
     }
 
     /**
@@ -148,7 +148,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public ImageLoader setNormalize(boolean normalize) {
-        return Rosetta.asObject(Rosetta.call(608, this, normalize), ImageLoader.class);
+        return Rosetta.asObject(Rosetta.call(878, this, normalize), ImageLoader.class);
     }
 
     /**
@@ -161,7 +161,7 @@ public class ImageLoader extends NativeObject {
      * @throws NativeError.InvalidArgument for any other value. (C++ {@code std::invalid_argument})
      */
     public ImageLoader setLayout(String layout) {
-        return Rosetta.asObject(Rosetta.call(609, this, layout), ImageLoader.class);
+        return Rosetta.asObject(Rosetta.call(879, this, layout), ImageLoader.class);
     }
 
     /**
@@ -175,7 +175,7 @@ public class ImageLoader extends NativeObject {
      * @throws NativeError.InvalidArgument if {@code count} is negative. (C++ {@code std::invalid_argument})
      */
     public ImageLoader setLimit(int count) {
-        return Rosetta.asObject(Rosetta.call(610, this, count), ImageLoader.class);
+        return Rosetta.asObject(Rosetta.call(880, this, count), ImageLoader.class);
     }
 
     /**
@@ -188,7 +188,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public ImageLoader setCoarseLabels(boolean coarse) {
-        return Rosetta.asObject(Rosetta.call(611, this, coarse), ImageLoader.class);
+        return Rosetta.asObject(Rosetta.call(881, this, coarse), ImageLoader.class);
     }
 
     /**
@@ -199,7 +199,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public String dataset() {
-        return Rosetta.asString(Rosetta.call(612, this));
+        return Rosetta.asString(Rosetta.call(882, this));
     }
 
     /**
@@ -210,7 +210,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public String split() {
-        return Rosetta.asString(Rosetta.call(613, this));
+        return Rosetta.asString(Rosetta.call(883, this));
     }
 
     /**
@@ -221,7 +221,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public String directory() {
-        return Rosetta.asString(Rosetta.call(614, this));
+        return Rosetta.asString(Rosetta.call(884, this));
     }
 
     /**
@@ -232,7 +232,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public int batchSize() {
-        return Rosetta.asInt(Rosetta.call(615, this));
+        return Rosetta.asInt(Rosetta.call(885, this));
     }
 
     /**
@@ -243,7 +243,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public boolean shuffle() {
-        return Rosetta.asBoolean(Rosetta.call(616, this));
+        return Rosetta.asBoolean(Rosetta.call(886, this));
     }
 
     /**
@@ -254,7 +254,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public int seed() {
-        return Rosetta.asInt(Rosetta.call(617, this));
+        return Rosetta.asInt(Rosetta.call(887, this));
     }
 
     /**
@@ -265,7 +265,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public boolean dropLast() {
-        return Rosetta.asBoolean(Rosetta.call(618, this));
+        return Rosetta.asBoolean(Rosetta.call(888, this));
     }
 
     /**
@@ -276,7 +276,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public boolean normalize() {
-        return Rosetta.asBoolean(Rosetta.call(619, this));
+        return Rosetta.asBoolean(Rosetta.call(889, this));
     }
 
     /**
@@ -287,7 +287,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public String layout() {
-        return Rosetta.asString(Rosetta.call(620, this));
+        return Rosetta.asString(Rosetta.call(890, this));
     }
 
     /**
@@ -298,7 +298,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public boolean coarseLabels() {
-        return Rosetta.asBoolean(Rosetta.call(621, this));
+        return Rosetta.asBoolean(Rosetta.call(891, this));
     }
 
     /**
@@ -309,7 +309,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public int size() {
-        return Rosetta.asInt(Rosetta.call(622, this));
+        return Rosetta.asInt(Rosetta.call(892, this));
     }
 
     /**
@@ -320,7 +320,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public int splitSize() {
-        return Rosetta.asInt(Rosetta.call(623, this));
+        return Rosetta.asInt(Rosetta.call(893, this));
     }
 
     /**
@@ -331,7 +331,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public int numBatches() {
-        return Rosetta.asInt(Rosetta.call(624, this));
+        return Rosetta.asInt(Rosetta.call(894, this));
     }
 
     /**
@@ -342,7 +342,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public int height() {
-        return Rosetta.asInt(Rosetta.call(625, this));
+        return Rosetta.asInt(Rosetta.call(895, this));
     }
 
     /**
@@ -353,7 +353,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public int width() {
-        return Rosetta.asInt(Rosetta.call(626, this));
+        return Rosetta.asInt(Rosetta.call(896, this));
     }
 
     /**
@@ -364,7 +364,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public int channels() {
-        return Rosetta.asInt(Rosetta.call(627, this));
+        return Rosetta.asInt(Rosetta.call(897, this));
     }
 
     /**
@@ -375,7 +375,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public int numClasses() {
-        return Rosetta.asInt(Rosetta.call(628, this));
+        return Rosetta.asInt(Rosetta.call(898, this));
     }
 
     /**
@@ -386,7 +386,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public List<String> classNames() {
-        return Rosetta.asList(Rosetta.call(629, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(899, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -397,7 +397,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public int epoch() {
-        return Rosetta.asInt(Rosetta.call(630, this));
+        return Rosetta.asInt(Rosetta.call(900, this));
     }
 
     /**
@@ -408,7 +408,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public int position() {
-        return Rosetta.asInt(Rosetta.call(631, this));
+        return Rosetta.asInt(Rosetta.call(901, this));
     }
 
     /**
@@ -419,7 +419,7 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public boolean hasNext() {
-        return Rosetta.asBoolean(Rosetta.call(632, this));
+        return Rosetta.asBoolean(Rosetta.call(902, this));
     }
 
     /**
@@ -431,7 +431,7 @@ public class ImageLoader extends NativeObject {
      * @throws NativeError.OutOfRange when the epoch is finished (call reset() for the next one). (C++ {@code std::out_of_range})
      */
     public ImageBatch next() {
-        return Rosetta.asObject(Rosetta.call(633, this), ImageBatch.class);
+        return Rosetta.asObject(Rosetta.call(903, this), ImageBatch.class);
     }
 
     /**
@@ -441,7 +441,7 @@ public class ImageLoader extends NativeObject {
      * <p>C++: {@code void datamunge::datasets::ImageLoader::reset()}
      */
     public void reset() {
-        Rosetta.call(634, this);
+        Rosetta.call(904, this);
     }
 
     /**
@@ -454,7 +454,7 @@ public class ImageLoader extends NativeObject {
      * @throws NativeError.OutOfRange if {@code index} is not in [0, num_batches()). (C++ {@code std::out_of_range})
      */
     public ImageBatch batch(int index) {
-        return Rosetta.asObject(Rosetta.call(635, this, index), ImageBatch.class);
+        return Rosetta.asObject(Rosetta.call(905, this, index), ImageBatch.class);
     }
 
     /**
@@ -467,7 +467,7 @@ public class ImageLoader extends NativeObject {
      * @throws NativeError.OutOfRange if an index is not in [0, size()). (C++ {@code std::out_of_range})
      */
     public ImageBatch take(int[] indices) {
-        return Rosetta.asObject(Rosetta.call(636, this, indices), ImageBatch.class);
+        return Rosetta.asObject(Rosetta.call(906, this, indices), ImageBatch.class);
     }
 
     /**
@@ -479,6 +479,6 @@ public class ImageLoader extends NativeObject {
      * @return the result
      */
     public ImageBatch loadAll() {
-        return Rosetta.asObject(Rosetta.call(637, this), ImageBatch.class);
+        return Rosetta.asObject(Rosetta.call(907, this), ImageBatch.class);
     }
 }

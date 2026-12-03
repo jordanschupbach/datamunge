@@ -1,28 +1,28 @@
 /// @file powerset_examples.cpp
-/// @brief Original binary suffix-position NFA generator with checked complete geometry.
+/// @brief C++ wrapper over the C suffix-position NFA generator (powerset_examples.h).
+#include <datamunge/algorithms/powerset_examples.h>
 #include <datamunge/algorithms/powerset_examples.hpp>
-#include <limits>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
 NFA nth_from_end_nfa(int n, std::size_t max_states) {
-  if (n < 1 || n == std::numeric_limits<int>::max())
-    throw std::invalid_argument("suffix NFA positive representable n");
-  auto count = std::size_t(n) + 1;
-  if (max_states && count > max_states)
-    throw std::length_error("suffix NFA state cap");
-  NFA a;
-  a.num_states  = n + 1;
-  a.num_symbols = 2;
-  a.delta.assign(count, std::vector<std::vector<int>>(2));
-  a.delta[0][0] = {0};
-  a.delta[0][1] = {0, 1};
-  for (int i = 1; i < n; ++i) {
-    a.delta[i][0] = {i + 1};
-    a.delta[i][1] = {i + 1};
+  datamunge_algorithms_OwnedNFA c{};
+  base::check(datamunge_algorithms_nth_from_end_nfa(n, max_states, &c));
+  base::Handle<datamunge_algorithms_OwnedNFA, datamunge_algorithms_OwnedNFA_free> owned(&c);
+  const auto& v = c.nfa;
+  NFA         a;
+  a.num_states  = v.num_states;
+  a.num_symbols = v.num_symbols;
+  a.delta.resize(v.row_count);
+  std::size_t list = 0, target = 0;
+  for (std::size_t r = 0; r < v.row_count; ++r) {
+    a.delta[r].resize(v.row_widths[r]);
+    for (auto& dest : a.delta[r]) {
+      dest.assign(v.targets + target, v.targets + target + v.list_sizes[list]);
+      target += v.list_sizes[list++];
+    }
   }
-  a.start_states = {0};
-  a.accept.assign(count, 0);
-  a.accept[n] = 1;
+  a.start_states.assign(v.start_states, v.start_states + v.start_count);
+  a.accept.assign(v.accept, v.accept + v.accept_size);
   return a;
 }
 } // namespace datamunge::algorithms

@@ -32,7 +32,7 @@ public class FEM2D extends NativeObject {
     @SuppressWarnings("this-escape")
     public FEM2D() {
         super(RAW);
-        Rosetta.construct(this, FEM2D.class, false, 757);
+        Rosetta.construct(this, FEM2D.class, false, 1027);
     }
 
     /**
@@ -53,7 +53,7 @@ public class FEM2D extends NativeObject {
      * @return the result
      */
     public static FEM2DResult solve(Mesh2D mesh, double k, ScalarField2D f, int[] dirichletNodes, double[] dirichletValues) {
-        return Rosetta.asObject(Rosetta.call(755, mesh, k, f, dirichletNodes, dirichletValues), FEM2DResult.class);
+        return Rosetta.asObject(Rosetta.call(1025, mesh, k, f, dirichletNodes, dirichletValues), FEM2DResult.class);
     }
 
     /**
@@ -76,6 +76,6 @@ public class FEM2D extends NativeObject {
      * @return the result
      */
     public static FEM2DResult solveBuiltin(Mesh2D mesh, double k, String source, double[] sourceParams, int[] dirichletNodes, double[] dirichletValues) {
-        return Rosetta.asObject(Rosetta.call(756, mesh, k, source, sourceParams, dirichletNodes, dirichletValues), FEM2DResult.class);
+        return Rosetta.asObject(Rosetta.call(1026, mesh, k, source, sourceParams, dirichletNodes, dirichletValues), FEM2DResult.class);
     }
 }

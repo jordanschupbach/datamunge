@@ -6,8 +6,11 @@
 #include <fstream>
 #include <limits>
 #include <map>
-#include <nlohmann/json.hpp>
 #include <set>
+
+// The core's private bounded RFC 8259 reader (duplicate keys rejected, 16 MiB cap), so the decoder
+// needs no third-party JSON library.
+#include "../game/json.hpp"
 namespace datamunge::nn {
 NamedTensors load_safetensors(const std::string& path) {
   std::ifstream in(path, std::ios::binary | std::ios::ate);
@@ -26,51 +29,51 @@ NamedTensors load_safetensors(const std::string& path) {
     throw std::invalid_argument("invalid SafeTensors header size");
   std::string header(length, ' ');
   in.read(header.data(), length);
-  nlohmann::json meta;
+  using datamunge::game::detail::Json;
+  Json meta;
   try {
-    std::map<int, std::set<std::string>> keys;
-    meta = nlohmann::json::parse(
-        header, [&](int depth, nlohmann::json::parse_event_t event, nlohmann::json& value) {
-          if (event == nlohmann::json::parse_event_t::object_start)
-            keys[depth + 1].clear();
-          if (event == nlohmann::json::parse_event_t::key &&
-              !keys[depth].insert(value.get<std::string>()).second)
-            throw std::invalid_argument("duplicate SafeTensors JSON key");
-          return true;
-        });
-  } catch (const std::exception&) {
+    meta = datamunge::game::detail::JsonParser(header).parse();
+  } catch (const std::exception& error) {
+    if (std::string_view(error.what()).find("duplicate") != std::string_view::npos)
+      throw std::invalid_argument("duplicate SafeTensors JSON key");
     throw std::invalid_argument("invalid SafeTensors JSON");
   }
-  if (!meta.is_object())
+  if (meta.kind != Json::Kind::Object)
     throw std::invalid_argument("SafeTensors header must be an object");
+  // An exact nonnegative integer token (no sign, fraction or exponent).
+  auto natural = [](const Json& value, const char* message) {
+    if (value.kind != Json::Kind::Number)
+      throw std::invalid_argument(message);
+    try {
+      return value.integer();
+    } catch (const std::exception&) {
+      throw std::invalid_argument(message);
+    }
+  };
   NamedTensors                                         out;
   std::vector<std::pair<std::uint64_t, std::uint64_t>> ranges;
   const std::uint64_t                                  payload = std::uint64_t(size) - 8 - length;
-  for (auto it = meta.begin(); it != meta.end(); ++it) {
-    if (it.key() == "__metadata__")
+  for (const auto& [name, entry] : meta.object) {
+    if (name == "__metadata__")
       continue;
-    const auto& entry = it.value();
-    if (!entry.is_object() || !entry.contains("dtype") || !entry["dtype"].is_string() ||
-        entry["dtype"] != "F32" || !entry.contains("shape") || !entry["shape"].is_array() ||
-        !entry.contains("data_offsets") || !entry["data_offsets"].is_array() ||
-        entry["data_offsets"].size() != 2)
+    const Json* dtype   = entry.kind == Json::Kind::Object ? entry.find("dtype") : nullptr;
+    const Json* shapes  = entry.kind == Json::Kind::Object ? entry.find("shape") : nullptr;
+    const Json* offsets = entry.kind == Json::Kind::Object ? entry.find("data_offsets") : nullptr;
+    if (!dtype || dtype->kind != Json::Kind::String || dtype->text != "F32" || !shapes ||
+        shapes->kind != Json::Kind::Array || !offsets || offsets->kind != Json::Kind::Array ||
+        offsets->array.size() != 2)
       throw std::invalid_argument("unsupported SafeTensors entry");
     Shape         shape;
     std::uint64_t count = 1;
-    for (const auto& d : entry["shape"]) {
-      if (!d.is_number_integer() || d.get<std::int64_t>() < 0)
-        throw std::invalid_argument("invalid SafeTensors shape");
-      auto n = d.get<std::uint64_t>();
+    for (const auto& d : shapes->array) {
+      auto n = natural(d, "invalid SafeTensors shape");
       if (n && count > payload / 4 / n)
         throw std::invalid_argument("SafeTensors element count overflow");
       count *= n;
       shape.push_back(n);
     }
-    auto offsets = entry["data_offsets"];
-    for (auto& v : offsets)
-      if (!v.is_number_integer() || v.get<std::int64_t>() < 0)
-        throw std::invalid_argument("invalid SafeTensors offset");
-    auto begin = offsets[0].get<std::uint64_t>(), end = offsets[1].get<std::uint64_t>();
+    auto begin = natural(offsets->array[0], "invalid SafeTensors offset");
+    auto end   = natural(offsets->array[1], "invalid SafeTensors offset");
     if (begin > end || end > payload || end - begin != count * 4)
       throw std::invalid_argument("SafeTensors data range mismatch");
     ranges.emplace_back(begin, end);
@@ -82,7 +85,7 @@ NamedTensors load_safetensors(const std::string& path) {
     if constexpr (std::endian::native != std::endian::little)
       for (auto& v : values)
         v = std::bit_cast<float>(std::byteswap(std::bit_cast<std::uint32_t>(v)));
-    out.emplace_back(it.key(), from_vector(values, shape));
+    out.emplace_back(name, from_vector(values, shape));
   }
   std::sort(ranges.begin(), ranges.end());
   std::uint64_t end = 0;

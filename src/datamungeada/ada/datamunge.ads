@@ -228,6 +228,34 @@ package Datamunge is
    --  The C++ enumeration datamunge::graphics::DataSeries::Kind.
    for Data_Series_Kind use (Scatter => 0, Line => 1, Bar => 2, Box => 3, Polygon => 4, Text => 5, Segment => 6);
 
+   type Marker_Shape is (Circle_Marker_Shape, Square, Triangle_Marker_Shape, Diamond, Cross);
+   --  One drawn layer of a plot (points, a line, bars, a box, a polygon, a label, or segments), as stored by RPlot's layer verbs and read back through Plot::series(). Marker drawn at each point of a scatter layer. Shapes give a second, colour-free cue for groups (redundant encoding), so figures stay readable in greyscale and for colour-blind readers.
+   --
+   --  The C++ enumeration datamunge::graphics::MarkerShape.
+   --
+   --  A plain aggregate holding data coordinates and styling. Which fields matter depends on
+   --  kind; each Kind value documents how it reads x, y, and the other fields. Layers are drawn
+   --  in insertion order, after the reference lines, and every layer's coordinates widen the
+   --  automatic axis ranges (bars also pull the y range down or up to 0). A nonempty label puts
+   --  the layer in the automatic legend unless it is a Text layer. User code normally creates
+   --  layers through RPlot verbs (points(), lines(), bars(), ...) and only reads this struct.
+   --
+   --  Example:
+   --
+   --     auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0), "pts");
+   --     const dm::graphics::DataSeries& s = plt.series()[0];
+   --     std::print("{} {} {} {}\n", s.kind == dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
+   --                s.label, s.marker_size);  // true 2 pts 4
+   --
+   --  Example:
+   --
+   --     auto p = dm::graphics::RPlot::create();
+   --     p.points({1, 2}, {1, 2}, "a").marker(dm::graphics::MarkerShape::Triangle);
+   --     std::println("{}", p.to_svg().find("<polygon") != std::string::npos); // true
+   --
+   --  See also: RPlot::marker(), class_marker().
+   for Marker_Shape use (Circle_Marker_Shape => 0, Square => 1, Triangle_Marker_Shape => 2, Diamond => 3, Cross => 4);
+
    type Image_Mode is (Grayscale, Grayscale_Alpha, Rgb_Image_Mode, Rgba);
    --  The number of stored bytes per pixel doubles as the mode's own value (1/2/3/4), so `channels()` never needs a separate lookup table.
    --
@@ -893,6 +921,12 @@ package Datamunge is
    type Parallel_Tempering_Options_Record is tagged;
    type Parallel_Tempering_Options is access all Parallel_Tempering_Options_Record'Class;
    --  An object of the C++ class datamunge::optim::ParallelTemperingOptions.
+   type Swap_Attempt_Record is tagged;
+   type Swap_Attempt is access all Swap_Attempt_Record'Class;
+   --  An object of the C++ class datamunge::optim::SwapAttempt.
+   type Tempering_History_Record is tagged;
+   type Tempering_History is access all Tempering_History_Record'Class;
+   --  An object of the C++ class datamunge::optim::TemperingHistory.
    type Parallel_Tempering_Record is tagged;
    type Parallel_Tempering is access all Parallel_Tempering_Record'Class;
    --  An object of the C++ class datamunge::optim::ParallelTempering.
@@ -929,6 +963,9 @@ package Datamunge is
    type Simulated_Annealing_Options_Record is tagged;
    type Simulated_Annealing_Options is access all Simulated_Annealing_Options_Record'Class;
    --  An object of the C++ class datamunge::optim::SimulatedAnnealingOptions.
+   type Annealing_History_Record is tagged;
+   type Annealing_History is access all Annealing_History_Record'Class;
+   --  An object of the C++ class datamunge::optim::AnnealingHistory.
    type Simulated_Annealing_Record is tagged;
    type Simulated_Annealing is access all Simulated_Annealing_Record'Class;
    --  An object of the C++ class datamunge::optim::SimulatedAnnealing.
@@ -986,6 +1023,9 @@ package Datamunge is
    type Exponential_Smoothing_Options_Record is tagged;
    type Exponential_Smoothing_Options is access all Exponential_Smoothing_Options_Record'Class;
    --  An object of the C++ class datamunge::stats::ExponentialSmoothingOptions.
+   type Exponential_Smoothing_Components_Record is tagged;
+   type Exponential_Smoothing_Components is access all Exponential_Smoothing_Components_Record'Class;
+   --  An object of the C++ class datamunge::stats::ExponentialSmoothingComponents.
    type Exponential_Smoothing_Record is tagged;
    type Exponential_Smoothing is access all Exponential_Smoothing_Record'Class;
    --  An object of the C++ class datamunge::stats::ExponentialSmoothing.
@@ -1430,6 +1470,22 @@ package Datamunge is
    package Ode_Attempt_Vectors is new Ada.Containers.Vectors (Positive, Ode_Attempt);
    subtype Ode_Attempt_Vector is Ode_Attempt_Vectors.Vector;
    --  A C++ sequence of Ode_Attempt.
+
+   package Character_Vectors is new Ada.Containers.Vectors (Positive, Character);
+   subtype Character_Vector is Character_Vectors.Vector;
+   --  A C++ sequence of Character.
+
+   package Character_Vector_Vectors is new Ada.Containers.Vectors (Positive, Character_Vector, "=" => Character_Vectors."=");
+   subtype Character_Vector_Vector is Character_Vector_Vectors.Vector;
+   --  A C++ sequence of Character_Vector.
+
+   package Unsigned_64_Vector_Vectors is new Ada.Containers.Vectors (Positive, Unsigned_64_Vector, "=" => Unsigned_64_Vectors."=");
+   subtype Unsigned_64_Vector_Vector is Unsigned_64_Vector_Vectors.Vector;
+   --  A C++ sequence of Unsigned_64_Vector.
+
+   package Swap_Attempt_Vectors is new Ada.Containers.Vectors (Positive, Swap_Attempt);
+   subtype Swap_Attempt_Vector is Swap_Attempt_Vectors.Vector;
+   --  A C++ sequence of Swap_Attempt.
 
    type Optional_Long_Float (Has_Value : Boolean := False) is record
       case Has_Value is
@@ -2362,6 +2418,36 @@ package Datamunge is
    procedure Set_Energy (Self : in out Nuts_Result_Record; Value : Long_Float_Vector);
    --  Sets Energy.
 
+   function Accept_Stat (Self : Nuts_Result_Record) return Long_Float_Vector;
+   --  Per post-warmup draw: the acceptance statistic (mean Metropolis acceptance probability over the trajectory's leaves), the quantity step-size adaptation targets..
+
+   procedure Set_Accept_Stat (Self : in out Nuts_Result_Record; Value : Long_Float_Vector);
+   --  Sets Accept_Stat.
+
+   function Warmup_Samples (Self : Nuts_Result_Record) return Long_Float_Vector_Vector;
+   --  Warmup draws, one per warmup iteration (for trace plots with warmup shown)..
+
+   procedure Set_Warmup_Samples (Self : in out Nuts_Result_Record; Value : Long_Float_Vector_Vector);
+   --  Sets Warmup_Samples.
+
+   function Warmup_Step_Size (Self : Nuts_Result_Record) return Long_Float_Vector;
+   --  Step size used in each warmup iteration (the dual-averaging path)..
+
+   procedure Set_Warmup_Step_Size (Self : in out Nuts_Result_Record; Value : Long_Float_Vector);
+   --  Sets Warmup_Step_Size.
+
+   function Warmup_Accept_Stat (Self : Nuts_Result_Record) return Long_Float_Vector;
+   --  Acceptance statistic of each warmup iteration..
+
+   procedure Set_Warmup_Accept_Stat (Self : in out Nuts_Result_Record; Value : Long_Float_Vector);
+   --  Sets Warmup_Accept_Stat.
+
+   function Warmup_Tree_Depth (Self : Nuts_Result_Record) return Integer_Vector;
+   --  Tree depth of each warmup iteration..
+
+   procedure Set_Warmup_Tree_Depth (Self : in out Nuts_Result_Record; Value : Integer_Vector);
+   --  Sets Warmup_Tree_Depth.
+
    type Nuts_Record is new Native_Object_Record with private;
    --  The No-U-Turn Sampler (Hoffman & Gelman 2014, the efficient slice-sampling variant, Algorithm 3): Hamiltonian Monte Carlo with an automatically chosen trajectory length -- the leapfrog trajectory is grown by repeated doubling until it would start turning back on itself (a "U-turn"), removing the need to hand-tune a fixed number of leapfrog steps. Step size is still adapted via the same dual-averaging scheme as HMC. Uses an identity mass matrix.
    --
@@ -2583,23 +2669,7 @@ package Datamunge is
    --  Sets Alpha.
 
    type Data_Series_Record is new Native_Object_Record with private;
-   --  One drawn layer of a plot (points, a line, bars, a box, a polygon, a label, or segments), as stored by RPlot's layer verbs and read back through Plot::series().
-   --
    --  Wraps the C++ class datamunge::graphics::DataSeries.
-   --
-   --  A plain aggregate holding data coordinates and styling. Which fields matter depends on
-   --  kind; each Kind value documents how it reads x, y, and the other fields. Layers are drawn
-   --  in insertion order, after the reference lines, and every layer's coordinates widen the
-   --  automatic axis ranges (bars also pull the y range down or up to 0). A nonempty label puts
-   --  the layer in the automatic legend unless it is a Text layer. User code normally creates
-   --  layers through RPlot verbs (points(), lines(), bars(), ...) and only reads this struct.
-   --
-   --  Example:
-   --
-   --     auto plt = dm::Plot().points(dm::c(1.0, 2.0), dm::c(3.0, 4.0), "pts");
-   --     const dm::graphics::DataSeries& s = plt.series()[0];
-   --     std::print("{} {} {} {}\n", s.kind == dm::graphics::DataSeries::Kind::Scatter, s.x.size(),
-   --                s.label, s.marker_size);  // true 2 pts 4
    --
    --  See also: Plot::series(), RPlot::points(), RPlot::lines().
 
@@ -2666,11 +2736,23 @@ package Datamunge is
    procedure Set_Filled (Self : in out Data_Series_Record; Value : Boolean);
    --  Sets Filled.
 
+   function Text_Hjust (Self : Data_Series_Record) return Long_Float;
+   --  Text only: 0 starts the text at x, 0.5 centres it, 1 ends it at x (R's `adj`)..
+
+   procedure Set_Text_Hjust (Self : in out Data_Series_Record; Value : Long_Float);
+   --  Sets Text_Hjust.
+
    function Point_Colors (Self : Data_Series_Record) return Rgb_Vector;
    --  Optional scatter palette, recycled in input order; empty uses color for every point..
 
    procedure Set_Point_Colors (Self : in out Data_Series_Record; Value : Rgb_Vector);
    --  Sets Point_Colors.
+
+   function Marker_Shape_2 (Self : Data_Series_Record) return Marker_Shape;
+   --  Scatter only: the marker drawn at each point..
+
+   procedure Set_Marker_Shape_2 (Self : in out Data_Series_Record; Value : Marker_Shape);
+   --  Sets Marker_Shape_2.
 
    type Ab_Line_Record is new Native_Object_Record with private;
    --  A straight reference line across the whole plotting area, as drawn by R's `abline(a, b)`, `abline(h =)` and `abline(v =)`.
@@ -2966,6 +3048,24 @@ package Datamunge is
    --  @param Max_Y Top edge; must be greater than `min_y`.
    --  @return This plot, for chaining.
    --  @exception Invalid_Argument_Error (C++ std::invalid_argument) Unless `max_y > min_y` (NaN fails); the plot is unchanged.
+
+   function Aspect (Self : in out Plot_Record; Ratio : Long_Float) return Plot;
+   --  Base-class form of RPlot::aspect(): fixes the ratio of the length of one y unit to one x unit.
+   --
+   --  Calls the C++ method datamunge::graphics::Plot::aspect.
+   --
+   --  See also: RPlot::aspect().
+   --
+   --  @param Ratio Positive ratio, or zero to fill the plotting area (the default).
+   --  @return This plot, for chaining.
+   --  @exception Invalid_Argument_Error (C++ std::invalid_argument) If `ratio` is negative or not finite; the plot is unchanged.
+
+   function Aspect_Ratio (Self : Plot_Record) return Long_Float;
+   --  Returns the ratio set by aspect(), or zero when the axes are scaled independently.
+   --
+   --  Calls the C++ method datamunge::graphics::Plot::aspect_ratio.
+   --
+   --  @return The stored ratio.
 
    function Hide_Axes (Self : in out Plot_Record) return Plot;
    --  Base-class form of RPlot::hide_axes(): hides or restores axes, ticks, grid, and axis labels.
@@ -3912,6 +4012,30 @@ package Datamunge is
    --  @param Max_X Right edge; must be greater than `min_x`.
    --  @return This plot, for chaining.
    --  @exception Invalid_Argument_Error (C++ std::invalid_argument) Unless `max_x > min_x` (NaN fails); the plot is unchanged.
+
+   function Aspect_2 (Self : in out R_Plot_Record; Ratio : Long_Float) return R_Plot;
+   --  Fixes the ratio of the length of one y unit to one x unit, like R's `asp`.
+   --
+   --  Calls the C++ method datamunge::graphics::RPlot::aspect.
+   --
+   --  When the plot is drawn, the axis whose units would be too long is widened symmetrically
+   --  about the centre of its range (including any limits set with x_limits() or y_limits()), so
+   --  the requested ratio holds for the final plotting area. `aspect(1)` makes circles round.
+   --
+   --  Example:
+   --
+   --     auto plt = dm::Plot(dm::c(-1.0, 1.0), dm::c(-1.0, 1.0)).aspect(1.0);
+   --     std::print("{}\n", plt.aspect_ratio());  // 1
+   --
+   --  References:
+   --
+   --  - R `plot.window()` (`asp`): https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/plot.window.html
+   --
+   --  See also: x_limits(), y_limits().
+   --
+   --  @param Ratio Positive ratio, or zero to scale the axes independently (the default).
+   --  @return This plot, for chaining.
+   --  @exception Invalid_Argument_Error (C++ std::invalid_argument) If `ratio` is negative or not finite; the plot is unchanged.
 
    function Y_Limits_2 (Self : in out R_Plot_Record; Min_Y : Long_Float; Max_Y : Long_Float) return R_Plot;
    --  Fixes the visible y range, like R's `ylim = c(min_y, max_y)`.
@@ -5524,6 +5648,21 @@ package Datamunge is
    --  @return This plot, for chaining.
    --  @exception Invalid_Argument_Error (C++ std::invalid_argument) If the coordinates are empty or have different lengths.
 
+   function Marker (Self : in out R_Plot_Record; Shape : Marker_Shape) return R_Plot;
+   --  Sets the marker shape of the most recently added scatter layer.
+   --
+   --  Calls the C++ method datamunge::graphics::RPlot::marker.
+   --
+   --  Example:
+   --
+   --  See MarkerShape.
+   --
+   --  See also: MarkerShape, graphics::class_marker().
+   --
+   --  @param Shape The shape to draw.
+   --  @return This plot, for chaining.
+   --  @exception Native_Error (C++ std::logic_error) If the last layer is not a scatter layer.
+
    function Bars (Self : in out R_Plot_Record; X : Long_Float_Vector; Y : Long_Float_Vector) return R_Plot;
    --  Adds vertical bars centered at arbitrary x positions, the low-level form behind barplot() and hist() (R's `rect()` from 0 to each height).
    --
@@ -6159,8 +6298,10 @@ package Datamunge is
    --
    --  Calls the C++ method datamunge::graphics::RPlot::text.
    --
-   --  The text is centered both horizontally and vertically on the point, like R's default
-   --  `adj`. The point counts toward the automatic axis ranges, but the text's extent does not,
+   --  The text is centered vertically on the point and, by default, horizontally too, like R's
+   --  default `adj`; `hjust` 0 starts the text at the point and 1 ends it there (values in
+   --  between round to the nearest of the three). The point counts toward the automatic axis
+   --  ranges, but the text's extent does not,
    --  so long labels near the edge can overflow. Text layers never appear in the legend, and
    --  set_col() recolors them along with the data.
    --
@@ -6176,20 +6317,23 @@ package Datamunge is
    --
    --  See also: pie(), legend().
    --
-   --  Leaves out the C++ default arguments Color := C++ default, Font_Size := 14.0 (other overloads pass them).
+   --  Leaves out the C++ default arguments Color := C++ default, Font_Size := 14.0, Hjust := 0.5 (other overloads pass them).
    --
    --  @param X Horizontal position, in data units.
    --  @param Y Vertical position, in data units.
    --  @param Label The text to draw (XML-escaped in SVG output).
    --  @return This plot, for chaining.
+   --  @exception Invalid_Argument_Error (C++ std::invalid_argument) If `hjust` is outside [0, 1].
 
    function Text (Self : in out R_Plot_Record; X : Long_Float; Y : Long_Float; Label : String; Color : not null access Rgb_Record'Class) return R_Plot;
    --  Draws `label` centered on the data point (`x`, `y`), like R's `text(x, y, labels = label)`.
    --
    --  Calls the C++ method datamunge::graphics::RPlot::text.
    --
-   --  The text is centered both horizontally and vertically on the point, like R's default
-   --  `adj`. The point counts toward the automatic axis ranges, but the text's extent does not,
+   --  The text is centered vertically on the point and, by default, horizontally too, like R's
+   --  default `adj`; `hjust` 0 starts the text at the point and 1 ends it there (values in
+   --  between round to the nearest of the three). The point counts toward the automatic axis
+   --  ranges, but the text's extent does not,
    --  so long labels near the edge can overflow. Text layers never appear in the legend, and
    --  set_col() recolors them along with the data.
    --
@@ -6205,21 +6349,58 @@ package Datamunge is
    --
    --  See also: pie(), legend().
    --
-   --  Leaves out the C++ default arguments Font_Size := 14.0 (other overloads pass them).
+   --  Leaves out the C++ default arguments Font_Size := 14.0, Hjust := 0.5 (other overloads pass them).
    --
    --  @param X Horizontal position, in data units.
    --  @param Y Vertical position, in data units.
    --  @param Label The text to draw (XML-escaped in SVG output).
    --  @param Color Text color (default near-black `{17, 24, 39}`).
    --  @return This plot, for chaining.
+   --  @exception Invalid_Argument_Error (C++ std::invalid_argument) If `hjust` is outside [0, 1].
 
    function Text (Self : in out R_Plot_Record; X : Long_Float; Y : Long_Float; Label : String; Color : not null access Rgb_Record'Class; Font_Size : Long_Float) return R_Plot;
    --  Draws `label` centered on the data point (`x`, `y`), like R's `text(x, y, labels = label)`.
    --
    --  Calls the C++ method datamunge::graphics::RPlot::text.
    --
-   --  The text is centered both horizontally and vertically on the point, like R's default
-   --  `adj`. The point counts toward the automatic axis ranges, but the text's extent does not,
+   --  The text is centered vertically on the point and, by default, horizontally too, like R's
+   --  default `adj`; `hjust` 0 starts the text at the point and 1 ends it there (values in
+   --  between round to the nearest of the three). The point counts toward the automatic axis
+   --  ranges, but the text's extent does not,
+   --  so long labels near the edge can overflow. Text layers never appear in the legend, and
+   --  set_col() recolors them along with the data.
+   --
+   --  Example:
+   --
+   --     auto plt = dm::Plot(dm::c(1.0, 2.0, 3.0), dm::c(1.0, 4.0, 2.0))
+   --                    .text(2.0, 4.4, "peak", dm::RGB{220, 38, 38}, 16.0);
+   --     std::print("{} {}\n", plt.series()[1].label, plt.series()[1].marker_size);  // peak 16
+   --
+   --  References:
+   --
+   --  - R `text()`: https://stat.ethz.ch/R-manual/R-devel/library/graphics/html/text.html
+   --
+   --  See also: pie(), legend().
+   --
+   --  Leaves out the C++ default arguments Hjust := 0.5 (other overloads pass them).
+   --
+   --  @param X Horizontal position, in data units.
+   --  @param Y Vertical position, in data units.
+   --  @param Label The text to draw (XML-escaped in SVG output).
+   --  @param Color Text color (default near-black `{17, 24, 39}`).
+   --  @param Font_Size Font size in pixels (default 14).
+   --  @return This plot, for chaining.
+   --  @exception Invalid_Argument_Error (C++ std::invalid_argument) If `hjust` is outside [0, 1].
+
+   function Text (Self : in out R_Plot_Record; X : Long_Float; Y : Long_Float; Label : String; Color : not null access Rgb_Record'Class; Font_Size : Long_Float; Hjust : Long_Float) return R_Plot;
+   --  Draws `label` centered on the data point (`x`, `y`), like R's `text(x, y, labels = label)`.
+   --
+   --  Calls the C++ method datamunge::graphics::RPlot::text.
+   --
+   --  The text is centered vertically on the point and, by default, horizontally too, like R's
+   --  default `adj`; `hjust` 0 starts the text at the point and 1 ends it there (values in
+   --  between round to the nearest of the three). The point counts toward the automatic axis
+   --  ranges, but the text's extent does not,
    --  so long labels near the edge can overflow. Text layers never appear in the legend, and
    --  set_col() recolors them along with the data.
    --
@@ -6240,7 +6421,9 @@ package Datamunge is
    --  @param Label The text to draw (XML-escaped in SVG output).
    --  @param Color Text color (default near-black `{17, 24, 39}`).
    --  @param Font_Size Font size in pixels (default 14).
+   --  @param Hjust Horizontal justification: 0 left, 0.5 centred (default), 1 right.
    --  @return This plot, for chaining.
+   --  @exception Invalid_Argument_Error (C++ std::invalid_argument) If `hjust` is outside [0, 1].
 
    function Polygon (Self : in out R_Plot_Record; X : Long_Float_Vector; Y : Long_Float_Vector) return R_Plot;
    --  Draws the closed polygon through the vertices (x[i], y[i]), like R's `polygon(x, y, col = color)`.
@@ -6340,8 +6523,9 @@ package Datamunge is
    --
    --  Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
    --  beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
-   --  scale from `z_min` to `z_max`; NaN cells are left empty. Each cell is added as a filled
-   --  polygon, so the grid should have at most tens of thousands of cells.
+   --  scale from `z_min` to `z_max`; NaN cells are left empty. Each run of vertically adjacent
+   --  cells with the same palette colour in one column is added as a single filled polygon, so a
+   --  short palette keeps large grids (e.g. spectrograms) small.
    --
    --  Example:
    --
@@ -6369,8 +6553,9 @@ package Datamunge is
    --
    --  Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
    --  beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
-   --  scale from `z_min` to `z_max`; NaN cells are left empty. Each cell is added as a filled
-   --  polygon, so the grid should have at most tens of thousands of cells.
+   --  scale from `z_min` to `z_max`; NaN cells are left empty. Each run of vertically adjacent
+   --  cells with the same palette colour in one column is added as a single filled polygon, so a
+   --  short palette keeps large grids (e.g. spectrograms) small.
    --
    --  Example:
    --
@@ -6399,8 +6584,9 @@ package Datamunge is
    --
    --  Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
    --  beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
-   --  scale from `z_min` to `z_max`; NaN cells are left empty. Each cell is added as a filled
-   --  polygon, so the grid should have at most tens of thousands of cells.
+   --  scale from `z_min` to `z_max`; NaN cells are left empty. Each run of vertically adjacent
+   --  cells with the same palette colour in one column is added as a single filled polygon, so a
+   --  short palette keeps large grids (e.g. spectrograms) small.
    --
    --  Example:
    --
@@ -6430,8 +6616,9 @@ package Datamunge is
    --
    --  Cell (i, j) is centred on (x[i], y[j]) and reaches halfway to its neighbours (a half step
    --  beyond the outermost centres). Its colour is the palette entry for z[i][j] on a linear
-   --  scale from `z_min` to `z_max`; NaN cells are left empty. Each cell is added as a filled
-   --  polygon, so the grid should have at most tens of thousands of cells.
+   --  scale from `z_min` to `z_max`; NaN cells are left empty. Each run of vertically adjacent
+   --  cells with the same palette colour in one column is added as a single filled polygon, so a
+   --  short palette keeps large grids (e.g. spectrograms) small.
    --
    --  Example:
    --
@@ -12179,6 +12366,62 @@ package Datamunge is
    --  Reweights every particle by its Gaussian (N(h(x), R)) observation likelihood given `z`, normalizes the weights, then resamples the whole swarm from the resulting weighted distribution (multinomial resampling, done unconditionally every step -- simpler than the adaptive "resample only when the effective sample size drops" scheme real-time systems often use, at the cost of extra Monte Carlo noise from resampling more often than strictly necessary).
    --
    --  Calls the C++ method datamunge::filter::ParticleFilter::update.
+
+   function Particles (Self : Particle_Filter_Record) return Long_Float_Vector_Vector;
+   --  The current particles (after the last resampling, or the initial draw).
+   --
+   --  Calls the C++ method datamunge::filter::ParticleFilter::particles.
+   --
+   --  Example:
+   --
+   --     struct Id : dm::filter::VectorFunction { std::vector<double> evaluate(const std::vector<double>& x) override { return x; } } f, h;
+   --     dm::filter::ParticleFilter pf(f, h, {{1}}, {{1}}, {0}, {{1}}, 50);
+   --     pf.predict(); pf.update({0.5});
+   --     std::println("{} {}", pf.particles().size(), pf.effective_sample_size() <= 50); // 50 true
+   --
+   --  See also: weights(), weighted_particles().
+   --
+   --  @return One state vector per particle.
+
+   function Weights (Self : Particle_Filter_Record) return Long_Float_Vector;
+   --  The current normalized weights (uniform after resampling).
+   --
+   --  Calls the C++ method datamunge::filter::ParticleFilter::weights.
+   --
+   --  See also: particles().
+   --
+   --  @return One weight per particle.
+
+   function Weighted_Particles (Self : Particle_Filter_Record) return Long_Float_Vector_Vector;
+   --  The particles of the last update() as they were weighted, before resampling. Empty before the first update().
+   --
+   --  Calls the C++ method datamunge::filter::ParticleFilter::weighted_particles.
+   --
+   --  See also: weighted_weights(), effective_sample_size().
+   --
+   --  @return One state vector per particle.
+
+   function Weighted_Weights (Self : Particle_Filter_Record) return Long_Float_Vector;
+   --  The normalized weights of the last update() before resampling. Empty before the first update().
+   --
+   --  Calls the C++ method datamunge::filter::ParticleFilter::weighted_weights.
+   --
+   --  See also: weighted_particles(), effective_sample_size().
+   --
+   --  @return One weight per particle, summing to 1.
+
+   function Effective_Sample_Size (Self : Particle_Filter_Record) return Long_Float;
+   --  Effective sample size 1 / Σ wᵢ² of the last update's weights (the particle count before the first update).
+   --
+   --  Calls the C++ method datamunge::filter::ParticleFilter::effective_sample_size.
+   --
+   --  References:
+   --
+   --  - A. Kong, J. S. Liu and W. H. Wong (1994). Sequential imputations and Bayesian missing data problems. JASA 89, 278–288.
+   --
+   --  See also: weighted_weights().
+   --
+   --  @return A value between 1 and the particle count.
 
    function State (Self : Particle_Filter_Record) return Long_Float_Vector;
    --  Calls the C++ method datamunge::filter::ParticleFilter::state.
@@ -18680,6 +18923,104 @@ package Datamunge is
    procedure Set_Seed (Self : in out Parallel_Tempering_Options_Record; Value : Interfaces.Unsigned_64);
    --  Sets Seed.
 
+   type Swap_Attempt_Record is new Native_Object_Record with private;
+   --  One attempted exchange between adjacent ladder slots in a ParallelTempering run.
+   --
+   --  Wraps the C++ class datamunge::optim::SwapAttempt.
+   --
+   --  Example:
+   --
+   --     dm::optim::SwapAttempt s{.sweep = 9, .slot = 0, .probability = 0.5, .accepted = true};
+   --     std::print("{}\n", s.slot); // 0
+
+   function New_Swap_Attempt return Swap_Attempt;
+   --  Calls the C++ constructor of datamunge::optim::SwapAttempt.
+
+   procedure Construct_Swap_Attempt (Self : in out Swap_Attempt_Record'Class);
+   --  Constructs the C++ object of Self (an object of Swap_Attempt_Record or of an Ada type extension of it, whose virtual methods C++ then calls); New_Swap_Attempt allocates and constructs.
+
+   procedure Free (Object : in out Swap_Attempt);
+   --  Frees the object (deleting the C++ object if it owns it), and sets Object to null.
+
+   function Sweep (Self : Swap_Attempt_Record) return Long_Long_Integer;
+   --  Zero-based sweep after which the exchange was attempted..
+
+   procedure Set_Sweep (Self : in out Swap_Attempt_Record; Value : Long_Long_Integer);
+   --  Sets Sweep.
+
+   function Slot (Self : Swap_Attempt_Record) return Long_Long_Integer;
+   --  Lower slot of the pair (slots slot and slot + 1; slot 0 is the hottest)..
+
+   procedure Set_Slot (Self : in out Swap_Attempt_Record; Value : Long_Long_Integer);
+   --  Sets Slot.
+
+   function Probability (Self : Swap_Attempt_Record) return Long_Float;
+   --  Metropolis acceptance probability of the exchange..
+
+   procedure Set_Probability (Self : in out Swap_Attempt_Record; Value : Long_Float);
+   --  Sets Probability.
+
+   function Accepted (Self : Swap_Attempt_Record) return Boolean;
+   --  Whether the states were exchanged..
+
+   procedure Set_Accepted (Self : in out Swap_Attempt_Record; Value : Boolean);
+   --  Sets Accepted.
+
+   type Tempering_History_Record is new Native_Object_Record with private;
+   --  Sweep-by-sweep record of a ParallelTempering run (see the recording optimize()).
+   --
+   --  Wraps the C++ class datamunge::optim::TemperingHistory.
+   --
+   --  Example:
+   --
+   --     dm::optim::TemperingHistory h;
+   --     std::print("{}\n", h.swaps.size()); // 0
+
+   function New_Tempering_History return Tempering_History;
+   --  Calls the C++ constructor of datamunge::optim::TemperingHistory.
+
+   procedure Construct_Tempering_History (Self : in out Tempering_History_Record'Class);
+   --  Constructs the C++ object of Self (an object of Tempering_History_Record or of an Ada type extension of it, whose virtual methods C++ then calls); New_Tempering_History allocates and constructs.
+
+   procedure Free (Object : in out Tempering_History);
+   --  Frees the object (deleting the C++ object if it owns it), and sets Object to null.
+
+   function Temperatures (Self : Tempering_History_Record) return Long_Float_Vector;
+   --  Ladder, slot 0 hottest..
+
+   procedure Set_Temperatures (Self : in out Tempering_History_Record; Value : Long_Float_Vector);
+   --  Sets Temperatures.
+
+   function Accepted (Self : Tempering_History_Record) return Character_Vector_Vector;
+   --  accepted[sweep][slot]: 1 when that slot's proposal was accepted..
+
+   procedure Set_Accepted (Self : in out Tempering_History_Record; Value : Character_Vector_Vector);
+   --  Sets Accepted.
+
+   function Value (Self : Tempering_History_Record) return Long_Float_Vector_Vector;
+   --  value[sweep][slot]: objective of the slot's state after the sweep (and any exchange)..
+
+   procedure Set_Value (Self : in out Tempering_History_Record; Value : Long_Float_Vector_Vector);
+   --  Sets Value.
+
+   function Replica (Self : Tempering_History_Record) return Unsigned_64_Vector_Vector;
+   --  replica[sweep][slot]: identity of the walker in the slot (walkers start in slot = identity)..
+
+   procedure Set_Replica (Self : in out Tempering_History_Record; Value : Unsigned_64_Vector_Vector);
+   --  Sets Replica.
+
+   function Swaps (Self : Tempering_History_Record) return Swap_Attempt_Vector;
+   --  Every attempted exchange, in order..
+
+   procedure Set_Swaps (Self : in out Tempering_History_Record; Value : Swap_Attempt_Vector);
+   --  Sets Swaps.
+
+   function Best_Value (Self : Tempering_History_Record) return Long_Float_Vector;
+   --  Best objective seen after each sweep..
+
+   procedure Set_Best_Value (Self : in out Tempering_History_Record; Value : Long_Float_Vector);
+   --  Sets Best_Value.
+
    type Parallel_Tempering_Record is new Native_Object_Record with private;
    --  Parallel tempering (replica exchange Monte Carlo): the population-based generalization of SimulatedAnnealing. Runs num_replicas Metropolis chains simultaneously, each held at its own fixed temperature on a geometric ladder, and periodically proposes swapping adjacent-temperature replicas' states so hot chains help cold chains escape local minima. Derivative-free, unconstrained, suitable for non-differentiable/black-box objectives -- like SimulatedAnnealing, requires nothing beyond evaluate().
    --
@@ -18706,6 +19047,27 @@ package Datamunge is
    --  Calls the C++ method datamunge::optim::ParallelTempering::optimize.
    --
    --  @param Coordinates (C++ writes it back)
+
+   function Optimize (Self : Parallel_Tempering_Record; The_Function : not null access Arbitrary_Function_Record'Class; Coordinates : in out Long_Float_Vector; History : not null access Tempering_History_Record'Class) return Long_Float;
+   --  optimize() that also records every sweep and exchange. The run is identical to optimize() with the same options.
+   --
+   --  Calls the C++ method datamunge::optim::ParallelTempering::optimize.
+   --
+   --  Example:
+   --
+   --     dm::optim::QuadraticObjective f({1},{0});
+   --     dm::optim::ParallelTemperingOptions o; o.num_replicas = 3; o.max_sweeps = 20; o.swap_interval = 5;
+   --     std::vector<double> x{1}; dm::optim::TemperingHistory h;
+   --     (void)dm::optim::ParallelTempering(o).optimize(f, x, h);
+   --     std::print("{} {}\n", h.accepted.size(), h.swaps.size()); // 20 8
+   --
+   --  See also: TemperingHistory, plot_tempering().
+   --
+   --  @param The_Function Objective.
+   --  @param Coordinates Start for every replica; overwritten with the best visited point. (C++ writes it back)
+   --  @param History Cleared, then filled.
+   --  @return The best objective.
+   --  @exception Invalid_Argument_Error (C++ std::invalid_argument) As optimize().
 
    function Options (Self : Parallel_Tempering_Record) return Parallel_Tempering_Options;
    --  The options this ParallelTempering was configured with.
@@ -19475,6 +19837,55 @@ package Datamunge is
    procedure Set_Seed (Self : in out Simulated_Annealing_Options_Record; Value : Interfaces.Unsigned_64);
    --  Sets Seed.
 
+   type Annealing_History_Record is new Native_Object_Record with private;
+   --  Iteration-by-iteration record of a SimulatedAnnealing run (see the recording optimize()).
+   --
+   --  Wraps the C++ class datamunge::optim::AnnealingHistory.
+   --
+   --  Example:
+   --
+   --     dm::optim::AnnealingHistory h;
+   --     std::print("{}\n",h.temperature.size()); // 0
+
+   function New_Annealing_History return Annealing_History;
+   --  Calls the C++ constructor of datamunge::optim::AnnealingHistory.
+
+   procedure Construct_Annealing_History (Self : in out Annealing_History_Record'Class);
+   --  Constructs the C++ object of Self (an object of Annealing_History_Record or of an Ada type extension of it, whose virtual methods C++ then calls); New_Annealing_History allocates and constructs.
+
+   procedure Free (Object : in out Annealing_History);
+   --  Frees the object (deleting the C++ object if it owns it), and sets Object to null.
+
+   function Temperature (Self : Annealing_History_Record) return Long_Float_Vector;
+   --  Temperature used for each proposal..
+
+   procedure Set_Temperature (Self : in out Annealing_History_Record; Value : Long_Float_Vector);
+   --  Sets Temperature.
+
+   function Proposal_Value (Self : Annealing_History_Record) return Long_Float_Vector;
+   --  Objective at each proposal..
+
+   procedure Set_Proposal_Value (Self : in out Annealing_History_Record; Value : Long_Float_Vector);
+   --  Sets Proposal_Value.
+
+   function Current_Value (Self : Annealing_History_Record) return Long_Float_Vector;
+   --  Objective of the current state after each iteration..
+
+   procedure Set_Current_Value (Self : in out Annealing_History_Record; Value : Long_Float_Vector);
+   --  Sets Current_Value.
+
+   function Best_Value (Self : Annealing_History_Record) return Long_Float_Vector;
+   --  Best objective seen after each iteration..
+
+   procedure Set_Best_Value (Self : in out Annealing_History_Record; Value : Long_Float_Vector);
+   --  Sets Best_Value.
+
+   function Accepted (Self : Annealing_History_Record) return Character_Vector;
+   --  1 when the proposal was accepted..
+
+   procedure Set_Accepted (Self : in out Annealing_History_Record; Value : Character_Vector);
+   --  Sets Accepted.
+
    type Simulated_Annealing_Record is new Native_Object_Record with private;
    --  SimulatedAnnealing on the ArbitraryFunction callback interface. Gaussian random-walk proposals with geometrically decaying temperature and Metropolis acceptance of worse values. Returns the best visited point, not the last accepted state. A finite cooling schedule does not certify a global optimum; O(p) storage. The caller supplies finite, dimensionally consistent callbacks. Inputs are borrowed; coordinates mutate in place and can retain a partial state if a callback throws. Calls use local optimizer state and propagate callback exceptions; sharing a mutable objective across threads requires external synchronisation. Normal return alone is not a uniform convergence certificate.
    --
@@ -19547,6 +19958,27 @@ package Datamunge is
    --  @param Coordinates Owned-by-caller finite start; overwritten with the native returned point. (C++ writes it back)
    --  @return Objective at the native returned coordinates; not a stop-status code.
    --  @exception Native_Error (C++ std::exception) Exceptions from supplied callbacks propagate. Raw solvers do not uniformly reject nonfinite inputs.
+
+   function Optimize (Self : Simulated_Annealing_Record; The_Function : not null access Arbitrary_Function_Record'Class; Coordinates : in out Long_Float_Vector; History : not null access Annealing_History_Record'Class) return Long_Float;
+   --  optimize() that also records every iteration. The run is identical to optimize() with the same options (same proposals, decisions and result).
+   --
+   --  Calls the C++ method datamunge::optim::SimulatedAnnealing::optimize.
+   --
+   --  Example:
+   --
+   --     dm::optim::QuadraticObjective f({1},{0});
+   --     dm::optim::SimulatedAnnealingOptions controls;controls.max_iterations=5;
+   --     std::vector<double> x{1};dm::optim::AnnealingHistory h;
+   --     (void)dm::optim::SimulatedAnnealing(controls).optimize(f,x,h);
+   --     std::print("{}\n",h.accepted.size()); // 5
+   --
+   --  See also: AnnealingHistory, plot_annealing().
+   --
+   --  @param The_Function Borrowed ArbitraryFunction with matching finite output shapes.
+   --  @param Coordinates Finite start; overwritten with the best visited point. (C++ writes it back)
+   --  @param History Cleared, then filled with one entry per iteration.
+   --  @return Objective at the returned coordinates.
+   --  @exception Native_Error (C++ std::exception) Exceptions from supplied callbacks propagate.
 
    function Options (Self : Simulated_Annealing_Record) return Simulated_Annealing_Options;
    --  Borrow this optimizer's stored configuration.
@@ -20837,15 +21269,55 @@ package Datamunge is
    procedure Set_Seed (Self : in out Exponential_Smoothing_Options_Record; Value : Interfaces.Unsigned_64);
    --  Sets Seed.
 
-   type Exponential_Smoothing_Record is new Native_Object_Record with private;
-   --  Exponential smoothing (Holt-Winters family): simple exponential smoothing (no trend, no seasonality), Holt linear trend (with optional damping), and seasonal Holt-Winters (additive or multiplicative), unified under one class the way R's HoltWinters() and statsmodels' ExponentialSmoothing() are -- which components are active is controlled entirely by ExponentialSmoothingOptions::trend/seasonal.
+   type Exponential_Smoothing_Components_Record is new Native_Object_Record with private;
+   --  Exponential smoothing (Holt-Winters family): simple exponential smoothing (no trend, no seasonality), Holt linear trend (with optional damping), and seasonal Holt-Winters (additive or multiplicative), unified under one class the way R's HoltWinters() and statsmodels' ExponentialSmoothing() are -- which components are active is controlled entirely by ExponentialSmoothingOptions::trend/seasonal. Smoothed states of an exponential smoothing fit after each observation.
    --
-   --  Wraps the C++ class datamunge::stats::ExponentialSmoothing.
+   --  Wraps the C++ class datamunge::stats::ExponentialSmoothingComponents.
    --
    --  Initial level/trend/seasonal-index states are set once from a simple classical
    --  decomposition of the first one or two seasonal cycles and then held fixed; only
    --  the smoothing parameters (alpha, beta, gamma, phi) are fit, by minimizing
    --  one-step-ahead sum of squared errors with DifferentialEvolution.
+   --
+   --  Entry t holds the state after observation t has been used: the level `\ell_t`, the trend
+   --  `b_t` (0 without a trend) and the seasonal term `s_t` updated at t, for the season of
+   --  observation t (0 without seasonality; a ratio for multiplicative seasonality). Entries in
+   --  the warm-up prefix that sets the initial states are NaN.
+   --
+   --  Example:
+   --
+   --     const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6}, {.alpha = 0.5});
+   --     std::println("{:.4f}", fit.components().level.back()); // 5.0312
+
+   function New_Exponential_Smoothing_Components return Exponential_Smoothing_Components;
+   --  Calls the C++ constructor of datamunge::stats::ExponentialSmoothingComponents.
+
+   procedure Construct_Exponential_Smoothing_Components (Self : in out Exponential_Smoothing_Components_Record'Class);
+   --  Constructs the C++ object of Self (an object of Exponential_Smoothing_Components_Record or of an Ada type extension of it, whose virtual methods C++ then calls); New_Exponential_Smoothing_Components allocates and constructs.
+
+   procedure Free (Object : in out Exponential_Smoothing_Components);
+   --  Frees the object (deleting the C++ object if it owns it), and sets Object to null.
+
+   function Level (Self : Exponential_Smoothing_Components_Record) return Long_Float_Vector;
+   --  `\ell_t`.
+
+   procedure Set_Level (Self : in out Exponential_Smoothing_Components_Record; Value : Long_Float_Vector);
+   --  Sets Level.
+
+   function Trend (Self : Exponential_Smoothing_Components_Record) return Long_Float_Vector;
+   --  `b_t`.
+
+   procedure Set_Trend (Self : in out Exponential_Smoothing_Components_Record; Value : Long_Float_Vector);
+   --  Sets Trend.
+
+   function Season (Self : Exponential_Smoothing_Components_Record) return Long_Float_Vector;
+   --  `s_t`.
+
+   procedure Set_Season (Self : in out Exponential_Smoothing_Components_Record; Value : Long_Float_Vector);
+   --  Sets Season.
+
+   type Exponential_Smoothing_Record is new Native_Object_Record with private;
+   --  Wraps the C++ class datamunge::stats::ExponentialSmoothing.
 
    function New_Exponential_Smoothing (Y : Long_Float_Vector) return Exponential_Smoothing;
    --  Calls the C++ constructor of datamunge::stats::ExponentialSmoothing.
@@ -20909,6 +21381,46 @@ package Datamunge is
    --  Point forecasts for the next `horizon` periods.
    --
    --  Calls the C++ method datamunge::stats::ExponentialSmoothing::forecast.
+
+   function Components (Self : Exponential_Smoothing_Record) return Exponential_Smoothing_Components;
+   --  Smoothed level, trend and seasonal states after each observation.
+   --
+   --  Calls the C++ method datamunge::stats::ExponentialSmoothing::components.
+   --
+   --  Example:
+   --
+   --     const dm::stats::ExponentialSmoothing fit({1, 2, 3, 4, 5, 6}, {.alpha = 0.5});
+   --     std::println("{}", fit.components().level.size()); // 6
+   --
+   --  @return The states, aligned to the input series.
+
+   function Forecast_Standard_Errors (Self : Exponential_Smoothing_Record; Horizon : Long_Long_Integer) return Long_Float_Vector;
+   --  Standard errors of the point forecasts for an additive model.
+   --
+   --  Calls the C++ method datamunge::stats::ExponentialSmoothing::forecast_standard_errors.
+   --
+   --  Written in innovations state-space form, an additive model (no multiplicative season)
+   --  has h-step forecast variance `\sigma^2\{1+\sum_{j=1}^{h-1}c_j^2\}` with
+   --  `c_j=\alpha+\beta^*\phi_j+\gamma^*d_{j}`, where `\beta^*=\alpha\beta` and
+   --  `\gamma^*=\gamma(1-\alpha)` convert this class's error-correction parameters,
+   --  `\phi_j=\sum_{i=1}^j\phi^i` (j without damping, 0 without a trend), and `d_j` is 1
+   --  when j is a multiple of the period (Hyndman et al. 2008, table 6.1, class 1).
+   --
+   --  Example:
+   --
+   --     const dm::stats::ExponentialSmoothing fit({1, 3, 2, 4, 3, 5}, {.alpha = 0.5});
+   --     const auto se = fit.forecast_standard_errors(2);
+   --     std::println("{:.4f}", se[1] * se[1] / (se[0] * se[0])); // 1.2500
+   --
+   --  References:
+   --
+   --  - R. J. Hyndman, A. B. Koehler, J. K. Ord and R. D. Snyder (2008). *Forecasting with
+   --    Exponential Smoothing: The State Space Approach*, chapter 6. Springer.
+   --    doi:10.1007/978-3-540-71918-2
+   --
+   --  @param Horizon Number of steps.
+   --  @return One standard error per step.
+   --  @exception Invalid_Argument_Error (C++ std::invalid_argument) For multiplicative seasonality, which has no closed form.
 
    type Proportion_Difference_Interval_Record is new Native_Object_Record with private;
    --  Confidence bounds for a difference of two independent binomial proportions.
@@ -22985,6 +23497,20 @@ package Datamunge is
    function Plot_Residuals_Vs_Leverage (Self : Lm_Record) return R_Plot;
    --  Calls the C++ method datamunge::LM::plot_residuals_vs_leverage.
 
+   function Plot_Residuals (Self : Lm_Record) return R_Plot;
+   --  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+   --
+   --  Calls the C++ method datamunge::LM::plot_residuals.
+   --
+   --  @return The plot.
+
+   function Plot_Diagnostics (Self : Lm_Record) return R_Layout;
+   --  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+   --
+   --  Calls the C++ method datamunge::LM::plot_diagnostics.
+   --
+   --  @return The layout of the standard figures.
+
    procedure Save_Diagnostic_Plots (Self : Lm_Record; Path_Prefix : String);
    --  Saves all four diagnostic plots as "<path_prefix>_<name>.svg".
    --
@@ -23790,6 +24316,30 @@ package Datamunge is
    --
    --  Calls the C++ method datamunge::DecisionTreeClassifier::plot_decision_regions.
 
+   function Plot_Diagnostics (Self : Decision_Tree_Classifier_Record) return R_Layout;
+   --  The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+   --
+   --  Calls the C++ method datamunge::DecisionTreeClassifier::plot_diagnostics.
+   --
+   --  @return The layout.
+
+   function Plot_Importance (Self : Decision_Tree_Classifier_Record) return R_Plot;
+   --  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+   --
+   --  Calls the C++ method datamunge::DecisionTreeClassifier::plot_importance.
+   --
+   --  Leaves out the C++ default arguments Top := 0 (other overloads pass them).
+   --
+   --  @return The plot.
+
+   function Plot_Importance (Self : Decision_Tree_Classifier_Record; Top : Long_Long_Integer) return R_Plot;
+   --  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+   --
+   --  Calls the C++ method datamunge::DecisionTreeClassifier::plot_importance.
+   --
+   --  @param Top Draw only the `top` most important predictors; 0 draws all.
+   --  @return The plot.
+
    type Decision_Tree_Regressor_Record is new Native_Object_Record with private;
    --  SWIG-friendly facade for datamunge::stats::DecisionTreeRegressor — a CART-style regression tree.
    --
@@ -23869,6 +24419,37 @@ package Datamunge is
 
    function Plot_Residuals_Vs_Fitted (Self : Decision_Tree_Regressor_Record) return R_Plot;
    --  Calls the C++ method datamunge::DecisionTreeRegressor::plot_residuals_vs_fitted.
+
+   function Plot_Residuals (Self : Decision_Tree_Regressor_Record) return R_Plot;
+   --  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+   --
+   --  Calls the C++ method datamunge::DecisionTreeRegressor::plot_residuals.
+   --
+   --  @return The plot.
+
+   function Plot_Diagnostics (Self : Decision_Tree_Regressor_Record) return R_Layout;
+   --  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+   --
+   --  Calls the C++ method datamunge::DecisionTreeRegressor::plot_diagnostics.
+   --
+   --  @return The layout of the standard figures.
+
+   function Plot_Importance (Self : Decision_Tree_Regressor_Record) return R_Plot;
+   --  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+   --
+   --  Calls the C++ method datamunge::DecisionTreeRegressor::plot_importance.
+   --
+   --  Leaves out the C++ default arguments Top := 0 (other overloads pass them).
+   --
+   --  @return The plot.
+
+   function Plot_Importance (Self : Decision_Tree_Regressor_Record; Top : Long_Long_Integer) return R_Plot;
+   --  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+   --
+   --  Calls the C++ method datamunge::DecisionTreeRegressor::plot_importance.
+   --
+   --  @param Top Draw only the `top` most important predictors; 0 draws all.
+   --  @return The plot.
 
    type Random_Forest_Classifier_Record is new Native_Object_Record with private;
    --  SWIG-friendly facade for datamunge::stats::RandomForestClassifier — a bagged ensemble of CART trees, each fit on a bootstrap sample with a random subset of predictors considered at every split.
@@ -24032,6 +24613,30 @@ package Datamunge is
    --
    --  Calls the C++ method datamunge::RandomForestClassifier::plot_decision_regions.
 
+   function Plot_Diagnostics (Self : Random_Forest_Classifier_Record) return R_Layout;
+   --  The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+   --
+   --  Calls the C++ method datamunge::RandomForestClassifier::plot_diagnostics.
+   --
+   --  @return The layout.
+
+   function Plot_Importance (Self : Random_Forest_Classifier_Record) return R_Plot;
+   --  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+   --
+   --  Calls the C++ method datamunge::RandomForestClassifier::plot_importance.
+   --
+   --  Leaves out the C++ default arguments Top := 0 (other overloads pass them).
+   --
+   --  @return The plot.
+
+   function Plot_Importance (Self : Random_Forest_Classifier_Record; Top : Long_Long_Integer) return R_Plot;
+   --  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+   --
+   --  Calls the C++ method datamunge::RandomForestClassifier::plot_importance.
+   --
+   --  @param Top Draw only the `top` most important predictors; 0 draws all.
+   --  @return The plot.
+
    type Random_Forest_Regressor_Record is new Native_Object_Record with private;
    --  SWIG-friendly facade for datamunge::stats::RandomForestRegressor — a bagged ensemble of CART regression trees, each fit on a bootstrap sample with a random subset of predictors considered at every split.
    --
@@ -24162,6 +24767,37 @@ package Datamunge is
 
    function Plot_Residuals_Vs_Fitted (Self : Random_Forest_Regressor_Record) return R_Plot;
    --  Calls the C++ method datamunge::RandomForestRegressor::plot_residuals_vs_fitted.
+
+   function Plot_Residuals (Self : Random_Forest_Regressor_Record) return R_Plot;
+   --  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+   --
+   --  Calls the C++ method datamunge::RandomForestRegressor::plot_residuals.
+   --
+   --  @return The plot.
+
+   function Plot_Diagnostics (Self : Random_Forest_Regressor_Record) return R_Layout;
+   --  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+   --
+   --  Calls the C++ method datamunge::RandomForestRegressor::plot_diagnostics.
+   --
+   --  @return The layout of the standard figures.
+
+   function Plot_Importance (Self : Random_Forest_Regressor_Record) return R_Plot;
+   --  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+   --
+   --  Calls the C++ method datamunge::RandomForestRegressor::plot_importance.
+   --
+   --  Leaves out the C++ default arguments Top := 0 (other overloads pass them).
+   --
+   --  @return The plot.
+
+   function Plot_Importance (Self : Random_Forest_Regressor_Record; Top : Long_Long_Integer) return R_Plot;
+   --  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+   --
+   --  Calls the C++ method datamunge::RandomForestRegressor::plot_importance.
+   --
+   --  @param Top Draw only the `top` most important predictors; 0 draws all.
+   --  @return The plot.
 
    type Elastic_Net_Record is new Native_Object_Record with private;
    --  SWIG-friendly facade for datamunge::stats::ElasticNet — regularized linear regression fit by coordinate descent (alpha=0 is ridge, alpha=1 is lasso); see also the Ridge and Lasso convenience facades below.
@@ -24317,6 +24953,20 @@ package Datamunge is
    function Plot_Residuals_Vs_Fitted (Self : Elastic_Net_Record) return R_Plot;
    --  Calls the C++ method datamunge::ElasticNet::plot_residuals_vs_fitted.
 
+   function Plot_Residuals (Self : Elastic_Net_Record) return R_Plot;
+   --  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+   --
+   --  Calls the C++ method datamunge::ElasticNet::plot_residuals.
+   --
+   --  @return The plot.
+
+   function Plot_Diagnostics (Self : Elastic_Net_Record) return R_Layout;
+   --  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+   --
+   --  Calls the C++ method datamunge::ElasticNet::plot_diagnostics.
+   --
+   --  @return The layout of the standard figures.
+
    type Ridge_Record is new Native_Object_Record with private;
    --  SWIG-friendly facade for datamunge::stats::Ridge — pure L2-penalized ("ridge") regression, a special case of ElasticNet with alpha fixed to 0. Shrinks coefficients toward zero without ever zeroing them.
    --
@@ -24433,6 +25083,20 @@ package Datamunge is
 
    function Plot_Residuals_Vs_Fitted (Self : Ridge_Record) return R_Plot;
    --  Calls the C++ method datamunge::Ridge::plot_residuals_vs_fitted.
+
+   function Plot_Residuals (Self : Ridge_Record) return R_Plot;
+   --  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+   --
+   --  Calls the C++ method datamunge::Ridge::plot_residuals.
+   --
+   --  @return The plot.
+
+   function Plot_Diagnostics (Self : Ridge_Record) return R_Layout;
+   --  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+   --
+   --  Calls the C++ method datamunge::Ridge::plot_diagnostics.
+   --
+   --  @return The layout of the standard figures.
 
    type Lasso_Record is new Native_Object_Record with private;
    --  SWIG-friendly facade for datamunge::stats::Lasso — pure L1-penalized ("lasso") regression, a special case of ElasticNet with alpha fixed to 1. Can shrink coefficients exactly to zero, performing variable selection.
@@ -24554,6 +25218,20 @@ package Datamunge is
    function Plot_Residuals_Vs_Fitted (Self : Lasso_Record) return R_Plot;
    --  Calls the C++ method datamunge::Lasso::plot_residuals_vs_fitted.
 
+   function Plot_Residuals (Self : Lasso_Record) return R_Plot;
+   --  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+   --
+   --  Calls the C++ method datamunge::Lasso::plot_residuals.
+   --
+   --  @return The plot.
+
+   function Plot_Diagnostics (Self : Lasso_Record) return R_Layout;
+   --  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+   --
+   --  Calls the C++ method datamunge::Lasso::plot_diagnostics.
+   --
+   --  @return The layout of the standard figures.
+
    type Knn_Classifier_Record is new Native_Object_Record with private;
    --  SWIG-friendly facade for datamunge::stats::KNNClassifier — k-nearest-neighbors classification. Since a training point's nearest neighbor is always itself, training_accuracy()/confusion_matrix() report leave-one-out performance rather than a trivial resubstitution fit.
    --
@@ -24657,6 +25335,13 @@ package Datamunge is
    --
    --  Calls the C++ method datamunge::KNNClassifier::plot_decision_regions.
 
+   function Plot_Diagnostics (Self : Knn_Classifier_Record) return R_Layout;
+   --  The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+   --
+   --  Calls the C++ method datamunge::KNNClassifier::plot_diagnostics.
+   --
+   --  @return The layout.
+
    type Knn_Regressor_Record is new Native_Object_Record with private;
    --  SWIG-friendly facade for datamunge::stats::KNNRegressor — k-nearest-neighbors regression. As with KNNClassifier, fitted_values()/r_squared()/rmse() report leave-one-out performance.
    --
@@ -24741,6 +25426,20 @@ package Datamunge is
 
    function Plot_Residuals_Vs_Fitted (Self : Knn_Regressor_Record) return R_Plot;
    --  Calls the C++ method datamunge::KNNRegressor::plot_residuals_vs_fitted.
+
+   function Plot_Residuals (Self : Knn_Regressor_Record) return R_Plot;
+   --  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+   --
+   --  Calls the C++ method datamunge::KNNRegressor::plot_residuals.
+   --
+   --  @return The plot.
+
+   function Plot_Diagnostics (Self : Knn_Regressor_Record) return R_Layout;
+   --  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+   --
+   --  Calls the C++ method datamunge::KNNRegressor::plot_diagnostics.
+   --
+   --  @return The layout of the standard figures.
 
    type K_Means_Record is new Native_Object_Record with private;
    --  SWIG-friendly facade for datamunge::stats::KMeans — k-means clustering (Lloyd's algorithm with k-means++ initialization) fit from a DataFrame and a list of numeric feature columns.
@@ -26945,6 +27644,30 @@ package Datamunge is
    function Plot_Training_Deviance (Self : Gbm_Classifier_Record) return R_Plot;
    --  Calls the C++ method datamunge::GBMClassifier::plot_training_deviance.
 
+   function Plot_Diagnostics (Self : Gbm_Classifier_Record) return R_Layout;
+   --  The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+   --
+   --  Calls the C++ method datamunge::GBMClassifier::plot_diagnostics.
+   --
+   --  @return The layout.
+
+   function Plot_Importance (Self : Gbm_Classifier_Record) return R_Plot;
+   --  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+   --
+   --  Calls the C++ method datamunge::GBMClassifier::plot_importance.
+   --
+   --  Leaves out the C++ default arguments Top := 0 (other overloads pass them).
+   --
+   --  @return The plot.
+
+   function Plot_Importance (Self : Gbm_Classifier_Record; Top : Long_Long_Integer) return R_Plot;
+   --  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+   --
+   --  Calls the C++ method datamunge::GBMClassifier::plot_importance.
+   --
+   --  @param Top Draw only the `top` most important predictors; 0 draws all.
+   --  @return The plot.
+
    type Gbm_Regressor_Record is new Native_Object_Record with private;
    --  SWIG-friendly facade for datamunge::stats::GBMRegressor — a sequence of shallow regression trees, each fit to the residuals of the current ensemble (gradient boosting on squared error).
    --
@@ -27058,6 +27781,37 @@ package Datamunge is
 
    function Plot_Training_Deviance (Self : Gbm_Regressor_Record) return R_Plot;
    --  Calls the C++ method datamunge::GBMRegressor::plot_training_deviance.
+
+   function Plot_Residuals (Self : Gbm_Regressor_Record) return R_Plot;
+   --  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+   --
+   --  Calls the C++ method datamunge::GBMRegressor::plot_residuals.
+   --
+   --  @return The plot.
+
+   function Plot_Diagnostics (Self : Gbm_Regressor_Record) return R_Layout;
+   --  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+   --
+   --  Calls the C++ method datamunge::GBMRegressor::plot_diagnostics.
+   --
+   --  @return The layout of the standard figures.
+
+   function Plot_Importance (Self : Gbm_Regressor_Record) return R_Plot;
+   --  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+   --
+   --  Calls the C++ method datamunge::GBMRegressor::plot_importance.
+   --
+   --  Leaves out the C++ default arguments Top := 0 (other overloads pass them).
+   --
+   --  @return The plot.
+
+   function Plot_Importance (Self : Gbm_Regressor_Record; Top : Long_Long_Integer) return R_Plot;
+   --  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+   --
+   --  Calls the C++ method datamunge::GBMRegressor::plot_importance.
+   --
+   --  @param Top Draw only the `top` most important predictors; 0 draws all.
+   --  @return The plot.
 
    type Xg_Boost_Classifier_Record is new Native_Object_Record with private;
    --  SWIG-friendly facade for datamunge::stats::XGBoostClassifier — regularized, second-order (gradient + Hessian) multiclass gradient boosting, using the same regularized-gain tree-growing objective as the XGBoost algorithm (L1/L2 leaf regularization plus a per-split complexity penalty).
@@ -27219,6 +27973,30 @@ package Datamunge is
    function Plot_Training_Deviance (Self : Xg_Boost_Classifier_Record) return R_Plot;
    --  Calls the C++ method datamunge::XGBoostClassifier::plot_training_deviance.
 
+   function Plot_Diagnostics (Self : Xg_Boost_Classifier_Record) return R_Layout;
+   --  The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+   --
+   --  Calls the C++ method datamunge::XGBoostClassifier::plot_diagnostics.
+   --
+   --  @return The layout.
+
+   function Plot_Importance (Self : Xg_Boost_Classifier_Record) return R_Plot;
+   --  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+   --
+   --  Calls the C++ method datamunge::XGBoostClassifier::plot_importance.
+   --
+   --  Leaves out the C++ default arguments Top := 0 (other overloads pass them).
+   --
+   --  @return The plot.
+
+   function Plot_Importance (Self : Xg_Boost_Classifier_Record; Top : Long_Long_Integer) return R_Plot;
+   --  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+   --
+   --  Calls the C++ method datamunge::XGBoostClassifier::plot_importance.
+   --
+   --  @param Top Draw only the `top` most important predictors; 0 draws all.
+   --  @return The plot.
+
    type Xg_Boost_Regressor_Record is new Native_Object_Record with private;
    --  SWIG-friendly facade for datamunge::stats::XGBoostRegressor — regularized, second-order gradient boosting regression with the same tree-growing objective as the XGBoost algorithm.
    --
@@ -27363,6 +28141,37 @@ package Datamunge is
    function Plot_Training_Deviance (Self : Xg_Boost_Regressor_Record) return R_Plot;
    --  Calls the C++ method datamunge::XGBoostRegressor::plot_training_deviance.
 
+   function Plot_Residuals (Self : Xg_Boost_Regressor_Record) return R_Plot;
+   --  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+   --
+   --  Calls the C++ method datamunge::XGBoostRegressor::plot_residuals.
+   --
+   --  @return The plot.
+
+   function Plot_Diagnostics (Self : Xg_Boost_Regressor_Record) return R_Layout;
+   --  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+   --
+   --  Calls the C++ method datamunge::XGBoostRegressor::plot_diagnostics.
+   --
+   --  @return The layout of the standard figures.
+
+   function Plot_Importance (Self : Xg_Boost_Regressor_Record) return R_Plot;
+   --  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+   --
+   --  Calls the C++ method datamunge::XGBoostRegressor::plot_importance.
+   --
+   --  Leaves out the C++ default arguments Top := 0 (other overloads pass them).
+   --
+   --  @return The plot.
+
+   function Plot_Importance (Self : Xg_Boost_Regressor_Record; Top : Long_Long_Integer) return R_Plot;
+   --  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+   --
+   --  Calls the C++ method datamunge::XGBoostRegressor::plot_importance.
+   --
+   --  @param Top Draw only the `top` most important predictors; 0 draws all.
+   --  @return The plot.
+
    type Kernel_Regression_Record is new Native_Object_Record with private;
    --  SWIG-friendly facade for datamunge::stats::KernelRegression — Nadaraya-Watson kernel regression, a nonparametric fit where each prediction is a kernel-weighted average of training responses.
    --
@@ -27478,6 +28287,20 @@ package Datamunge is
 
    function Plot_Cv_Curve (Self : Kernel_Regression_Record) return R_Plot;
    --  Calls the C++ method datamunge::KernelRegression::plot_cv_curve.
+
+   function Plot_Residuals (Self : Kernel_Regression_Record) return R_Plot;
+   --  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+   --
+   --  Calls the C++ method datamunge::KernelRegression::plot_residuals.
+   --
+   --  @return The plot.
+
+   function Plot_Diagnostics (Self : Kernel_Regression_Record) return R_Layout;
+   --  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+   --
+   --  Calls the C++ method datamunge::KernelRegression::plot_diagnostics.
+   --
+   --  @return The layout of the standard figures.
 
    type Gaussian_Process_Regression_Record is new Native_Object_Record with private;
    --  SWIG-friendly facade for datamunge::stats::GaussianProcessRegression — exact Gaussian process regression with an RBF kernel, fit via Cholesky decomposition. Unlike every other regressor here, predictions come with a principled posterior confidence interval; see predict_frame().
@@ -27634,6 +28457,20 @@ package Datamunge is
    function Plot_Length_Scale_Profile (Self : Gaussian_Process_Regression_Record) return R_Plot;
    --  Calls the C++ method datamunge::GaussianProcessRegression::plot_length_scale_profile.
 
+   function Plot_Residuals (Self : Gaussian_Process_Regression_Record) return R_Plot;
+   --  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+   --
+   --  Calls the C++ method datamunge::GaussianProcessRegression::plot_residuals.
+   --
+   --  @return The plot.
+
+   function Plot_Diagnostics (Self : Gaussian_Process_Regression_Record) return R_Layout;
+   --  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+   --
+   --  Calls the C++ method datamunge::GaussianProcessRegression::plot_diagnostics.
+   --
+   --  @return The layout of the standard figures.
+
    type Naive_Bayes_Classifier_Record is new Native_Object_Record with private;
    --  SWIG-friendly facade for datamunge::stats::NaiveBayesClassifier — a Naive Bayes classifier that models numeric predictors with per-class Gaussians and categorical predictors with per-class frequency tables (each categorical predictor's levels modeled jointly as one variable, not as separate independent dummy features).
    --
@@ -27712,6 +28549,13 @@ package Datamunge is
    --  Background grid of predicted class regions; requires exactly two predictors, both numeric.
    --
    --  Calls the C++ method datamunge::NaiveBayesClassifier::plot_decision_regions.
+
+   function Plot_Diagnostics (Self : Naive_Bayes_Classifier_Record) return R_Layout;
+   --  The model's standard diagnostic panel: the training confusion matrix and the model's other standard figures (see the core model's plot_diagnostics()).
+   --
+   --  Calls the C++ method datamunge::NaiveBayesClassifier::plot_diagnostics.
+   --
+   --  @return The layout.
 
    type Glm_Record is new Native_Object_Record with private;
    --  SWIG-friendly facade for datamunge::stats::GLM — a generalized linear model (gaussian, binomial, poisson, or Gamma family with its canonical link, matching R's glm() defaults) fit by iteratively reweighted least squares.
@@ -27888,6 +28732,20 @@ package Datamunge is
 
    function Plot_Residuals_Vs_Leverage (Self : Glm_Record) return R_Plot;
    --  Calls the C++ method datamunge::GLM::plot_residuals_vs_leverage.
+
+   function Plot_Residuals (Self : Glm_Record) return R_Plot;
+   --  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+   --
+   --  Calls the C++ method datamunge::GLM::plot_residuals.
+   --
+   --  @return The plot.
+
+   function Plot_Diagnostics (Self : Glm_Record) return R_Layout;
+   --  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+   --
+   --  Calls the C++ method datamunge::GLM::plot_diagnostics.
+   --
+   --  @return The layout of the standard figures.
 
    procedure Save_Diagnostic_Plots (Self : Glm_Record; Path_Prefix : String);
    --  Calls the C++ method datamunge::GLM::save_diagnostic_plots.
@@ -38583,6 +39441,8 @@ private
    type Newton_Options_Record is new Native_Object_Record with null record;
    type Newton_Record is new Native_Object_Record with null record;
    type Parallel_Tempering_Options_Record is new Native_Object_Record with null record;
+   type Swap_Attempt_Record is new Native_Object_Record with null record;
+   type Tempering_History_Record is new Native_Object_Record with null record;
    type Parallel_Tempering_Record is new Native_Object_Record with null record;
    type Pso_Options_Record is new Native_Object_Record with null record;
    type Pso_Record is new Native_Object_Record with null record;
@@ -38595,6 +39455,7 @@ private
    type Sgd_Options_Record is new Native_Object_Record with null record;
    type Sgd_Record is new Native_Object_Record with null record;
    type Simulated_Annealing_Options_Record is new Native_Object_Record with null record;
+   type Annealing_History_Record is new Native_Object_Record with null record;
    type Simulated_Annealing_Record is new Native_Object_Record with null record;
    type Saga_Options_Record is new Native_Object_Record with null record;
    type Saga_Record is new Native_Object_Record with null record;
@@ -38614,6 +39475,7 @@ private
    type Arima_Record is new Native_Object_Record with null record;
    type Kendall_Tau_Record is new Native_Object_Record with null record;
    type Exponential_Smoothing_Options_Record is new Native_Object_Record with null record;
+   type Exponential_Smoothing_Components_Record is new Native_Object_Record with null record;
    type Exponential_Smoothing_Record is new Native_Object_Record with null record;
    type Proportion_Difference_Interval_Record is new Native_Object_Record with null record;
    type Risk_Ratio_Interval_Record is new Native_Object_Record with null record;

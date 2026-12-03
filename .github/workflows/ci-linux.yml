@@ -55,37 +55,44 @@ jobs:
       - name: Run flake checks
         run: nix flake check -L
 
-  cmake-tests:
-    name: CMake + CTest (no Nix)
+  bare-host:
+    # Guards plans/dependencies.md: the default build must configure, build and pass `just test`
+    # on a host with only a C++ compiler and CMake (plus make, just and GTest to run the tests).
+    # No curl, ffmpeg, X11, OpenSSL, libarchive, HDF5, Arrow, JSON library, Python or network use.
+    name: Bare host (compiler + CMake only)
     runs-on: ubuntu-latest
-    env:
-      CPM_SOURCE_CACHE: ${{ github.workspace }}/.cpm-cache
+    container: debian:trixie-slim
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install system deps
+      - uses: actions/checkout@v4
+      - name: Install the compiler, CMake and test runner only
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            cmake ninja-build g++ pkg-config
-
-      - name: Cache CPM sources
-        uses: actions/cache@v4
-        with:
-          path: .cpm-cache
-          key: cpm-${{ runner.os }}-${{ hashFiles('cmake/CPM.cmake', 'tests/CMakeLists.txt') }}
-          restore-keys: |
-            cpm-${{ runner.os }}-
-
-      - name: Configure
-        run: cmake -S tests -B build/tests -G Ninja -DCMAKE_BUILD_TYPE=Release
-
-      - name: Build
-        run: cmake --build build/tests --config Release
-
-      - name: Test
-        run: ctest --test-dir build/tests --output-on-failure
+          apt-get update
+          apt-get install -y --no-install-recommends g++ cmake make just libgtest-dev
+      - name: just test
+        run: just JOBS=4 test
+      - name: Only the C/C++ runtime is linked
+        run: |
+          set -eu
+          apt-get install -y --no-install-recommends binutils
+          status=0
+          for f in $(find build/debug/tests -type f \( -name 'libdatamunge*.so*' -o -name run_tests \)); do
+            echo "== $f"
+            extra=$(readelf -d "$f" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' \
+              | grep -vE '^(libstdc\+\+|libm|libgcc_s|libc|ld-linux[^ ]*|libpthread|libdl|libgtest[^ ]*|libgmock[^ ]*)\.so' || true)
+            if [ -n "$extra" ]; then echo "unexpected runtime dependencies: $extra"; status=1; fi
+          done
+          exit $status
+      - name: The C library links no C++ runtime
+        run: |
+          set -eu
+          libs=$(find build/debug/tests -type f -name 'libdatamunge_c.so*')
+          [ -n "$libs" ] || { echo "libdatamunge_c not built"; exit 1; }
+          for f in $libs; do
+            echo "== $f"; readelf -d "$f" | grep NEEDED
+            if readelf -d "$f" | grep -qE 'NEEDED.*(libstdc\+\+|libc\+\+|libgcc_s)'; then
+              echo "libdatamunge_c must not need the C++ runtime"; exit 1
+            fi
+          done
 
   backend-benchmark-smoke:
     name: Backend benchmark build and smoke

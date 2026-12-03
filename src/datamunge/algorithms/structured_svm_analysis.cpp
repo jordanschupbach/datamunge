@@ -1,22 +1,20 @@
 /// @file structured_svm_analysis.cpp
-/// @brief Original local Gaussian cohort and actual two-feature region predictions.
-#include <cmath>
+/// @brief C++ API over the C cohort and decision-grid helpers (structured_svm_analysis.h).
+#include <datamunge/algorithms/structured_svm_analysis.h>
 #include <datamunge/algorithms/structured_svm_analysis.hpp>
-#include <random>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
 StructuredSVMCohort structured_svm_example_cohort(std::size_t per_class, std::uint64_t seed) {
-  if (per_class > 100000)
-    throw std::length_error("SVM cohort count");
-  StructuredSVMCohort              r;
-  std::mt19937_64                  rng(seed);
-  std::normal_distribution<double> jitter(0, .5);
-  const double                     centers[3][2] = {{0, 0}, {6, 0}, {3, 6}};
-  for (int c = 0; c < 3; ++c)
-    for (std::size_t i = 0; i < per_class; ++i) {
-      r.features.push_back({centers[c][0] + jitter(rng), centers[c][1] + jitter(rng)});
-      r.labels.push_back(c);
-    }
+  datamunge_algorithms_StructuredSVMCohort c{};
+  base::check(datamunge_algorithms_structured_svm_example_cohort(per_class, seed, &c));
+  struct Owner {
+    datamunge_algorithms_StructuredSVMCohort* p;
+    ~Owner() { datamunge_algorithms_StructuredSVMCohort_free(p); }
+  } owner{&c};
+  StructuredSVMCohort r;
+  r.features.reserve(c.rows);
+  for (std::size_t i = 0; i < c.rows; ++i) r.features.push_back({c.features[2 * i], c.features[2 * i + 1]});
+  r.labels.assign(c.labels, c.labels + c.rows);
   return r;
 }
 StructuredSVMRegions structured_svm_regions(
@@ -24,21 +22,31 @@ StructuredSVMRegions structured_svm_regions(
     double                    low,
     double                    high,
     std::size_t               points) {
-  if (model.dim != 2 || !std::isfinite(low) || !std::isfinite(high) || !(low < high) ||
-      points < 2 || points > 1000)
-    throw std::invalid_argument("SVM two-dimensional grid");
-  structured_svm_predict(model, {low, low});
+  std::vector<const double*> rows;
+  std::vector<std::size_t>   sizes;
+  rows.reserve(model.weights.size());
+  sizes.reserve(model.weights.size());
+  for (const auto& w : model.weights) {
+    rows.push_back(w.data());
+    sizes.push_back(w.size());
+  }
+  const datamunge_algorithms_StructuredSVMModelView view{
+      {rows.data(), sizes.data(), rows.size()}, model.num_classes, model.dim};
+  datamunge_algorithms_StructuredSVMRegions c{};
+  base::check(datamunge_algorithms_structured_svm_regions(&view, low, high, points, &c));
+  struct Owner {
+    datamunge_algorithms_StructuredSVMRegions* p;
+    ~Owner() { datamunge_algorithms_StructuredSVMRegions_free(p); }
+  } owner{&c};
   StructuredSVMRegions r;
-  r.x.resize(model.num_classes);
-  r.y.resize(model.num_classes);
-  for (std::size_t i = 0; i < points; ++i)
-    for (std::size_t j = 0; j < points; ++j) {
-      double x = std::lerp(low, high, double(i) / double(points - 1)),
-             y = std::lerp(low, high, double(j) / double(points - 1));
-      auto c   = structured_svm_predict(model, {x, y});
-      r.x[c].push_back(x);
-      r.y[c].push_back(y);
-    }
+  r.x.resize(c.num_classes);
+  r.y.resize(c.num_classes);
+  std::size_t at = 0;
+  for (std::size_t k = 0; k < c.num_classes; ++k) {
+    r.x[k].assign(c.x + at, c.x + at + c.counts[k]);
+    r.y[k].assign(c.y + at, c.y + at + c.counts[k]);
+    at += c.counts[k];
+  }
   return r;
 }
 } // namespace datamunge::algorithms

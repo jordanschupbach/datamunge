@@ -1,11 +1,15 @@
 #pragma once
 /// @file hmac.hpp
 /// @brief HMAC-SHA-256 with checked call-boundary work and actual owned intermediate bytes.
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <datamunge/algorithms/hex_encoding.hpp>
+#include <datamunge/algorithms/hmac.h>
 #include <datamunge/algorithms/sha256.hpp>
+#include <datamunge/base/bridge.hpp>
+#include <iterator>
 #include <limits>
 #include <stdexcept>
 #include <string>
@@ -82,22 +86,18 @@ namespace hmac_detail {
 /// @return Exact sum.
 /// @throws std::length_error If the sum cannot be represented.
 inline std::size_t add(std::size_t a, std::size_t b) {
-  if (b > std::numeric_limits<std::size_t>::max() - a)
-    throw std::length_error("HMAC count overflow");
-  return a + b;
+  std::size_t out;
+  base::check(datamunge_algorithms_hmac_add(a, b, &out));
+  return out;
 }
 /// @brief Check SHA-256 bit length and padded string representability before allocation.
 /// @param bytes Complete unpadded input length.
 /// @return Complete padded 64-byte block count.
 /// @throws std::length_error If the bit length or padded string cannot be represented.
 inline std::size_t blocks(std::size_t bytes) {
-  if (bytes > std::numeric_limits<std::uint64_t>::max() / 8)
-    throw std::length_error("HMAC SHA bit length");
-  const auto extra  = 64 - (add(bytes, 8) % 64);
-  const auto padded = add(add(bytes, 8), extra);
-  if (padded > std::string{}.max_size())
-    throw std::length_error("HMAC padded string size");
-  return padded / 64;
+  std::size_t out;
+  base::check(datamunge_algorithms_hmac_blocks(bytes, &out));
+  return out;
 }
 /// @brief Validate complete combined input and all required SHA input sizes.
 /// @param key_bytes Complete borrowed key length.
@@ -105,14 +105,7 @@ inline std::size_t blocks(std::size_t bytes) {
 /// @param options Combined input cap.
 /// @throws std::length_error On cap, count or SHA padded-length failure.
 inline void validate(std::size_t key_bytes, std::size_t message_bytes, HmacOptions options) {
-  const auto total = add(key_bytes, message_bytes);
-  if (options.max_input_bytes && total > options.max_input_bytes)
-    throw std::length_error("HMAC input cap");
-  if (key_bytes > 64)
-    (void)blocks(key_bytes);
-  (void)blocks(add(64, message_bytes));
-  (void)blocks(96);
-  (void)add(add(160, message_bytes), key_bytes > 64 ? key_bytes : 0);
+  base::check(datamunge_algorithms_hmac_validate(key_bytes, message_bytes, options.max_input_bytes));
 }
 /// @brief Invoke the existing SHA implementation once and record its call-boundary work.
 /// @param input Complete unpadded owned SHA input.
@@ -121,10 +114,12 @@ inline void validate(std::size_t key_bytes, std::size_t message_bytes, HmacOptio
 /// @throws std::length_error On count or padded-size failure.
 /// @throws std::bad_alloc On allocation failure in SHA.
 inline HmacTag hash(const std::string& input, HmacWork& work) {
-  work.sha_calls     = add(work.sha_calls, 1);
-  work.bytes_hashed  = add(work.bytes_hashed, input.size());
-  work.padded_blocks = add(work.padded_blocks, blocks(input.size()));
-  return sha256(input);
+  datamunge_algorithms_HmacWork w{work.sha_calls, work.bytes_hashed, work.padded_blocks};
+  HmacTag tag{};
+  const auto status = datamunge_algorithms_hmac_hash(input.data(), input.size(), &w, tag.data());
+  work = {w.sha_calls, w.bytes_hashed, w.padded_blocks};
+  base::check(status);
+  return tag;
 }
 /// @brief Execute one shared HMAC, optionally retaining actual pads and digests.
 /// @param key Borrowed arbitrary key bytes, including zeros/high bytes.
@@ -136,36 +131,23 @@ inline HmacTag hash(const std::string& input, HmacWork& work) {
 /// @throws std::bad_alloc On allocation failure.
 inline HmacRun
 execute(const std::string& key, const std::string& message, HmacOptions options, HmacTrace* trace) {
-  validate(key.size(), message.size(), options);
+  datamunge_algorithms_HmacRun c;
+  datamunge_algorithms_HmacTrace ct;
+  base::check(datamunge_algorithms_hmac_sha256_run(key.data(), key.size(), message.data(), message.size(),
+                                                   options.max_input_bytes, &c, trace ? &ct : nullptr));
   HmacRun run;
-  run.key_bytes     = key.size();
-  run.message_bytes = message.size();
-  run.key_hashed    = key.size() > 64;
-  std::string normalized;
-  if (run.key_hashed) {
-    const auto digest = hash(key, run.work);
-    normalized.assign(reinterpret_cast<const char*>(digest.data()), digest.size());
-    if (trace)
-      trace->key_digest = digest;
-  } else
-    normalized = key;
-  normalized.resize(64, '\0');
-  std::string inner_pad(64, '\0'), outer_pad(64, '\0');
-  for (std::size_t i = 0; i < 64; ++i) {
-    const auto byte = static_cast<std::uint8_t>(normalized[i]);
-    inner_pad[i]    = static_cast<char>(byte ^ 0x36);
-    outer_pad[i]    = static_cast<char>(byte ^ 0x5c);
-    if (trace) {
-      trace->key_block[i] = byte;
-      trace->inner_pad[i] = static_cast<std::uint8_t>(inner_pad[i]);
-      trace->outer_pad[i] = static_cast<std::uint8_t>(outer_pad[i]);
-    }
+  std::copy(std::begin(c.tag), std::end(c.tag), run.tag.begin());
+  run.key_hashed    = c.key_hashed;
+  run.key_bytes     = c.key_bytes;
+  run.message_bytes = c.message_bytes;
+  run.work          = {c.work.sha_calls, c.work.bytes_hashed, c.work.padded_blocks};
+  if (trace) {
+    std::copy(std::begin(ct.key_block), std::end(ct.key_block), trace->key_block.begin());
+    std::copy(std::begin(ct.inner_pad), std::end(ct.inner_pad), trace->inner_pad.begin());
+    std::copy(std::begin(ct.outer_pad), std::end(ct.outer_pad), trace->outer_pad.begin());
+    std::copy(std::begin(ct.key_digest), std::end(ct.key_digest), trace->key_digest.begin());
+    std::copy(std::begin(ct.inner_digest), std::end(ct.inner_digest), trace->inner_digest.begin());
   }
-  const auto inner = hash(inner_pad + message, run.work);
-  if (trace)
-    trace->inner_digest = inner;
-  const std::string inner_bytes(reinterpret_cast<const char*>(inner.data()), inner.size());
-  run.tag = hash(outer_pad + inner_bytes, run.work);
   return run;
 }
 } // namespace hmac_detail

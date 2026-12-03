@@ -7,11 +7,14 @@
 
 namespace datamunge::datasets {
 /// @brief Compute a file's SHA-256 or MD5 using bounded streaming memory.
+///
+/// Uses the library's own SHA-256 and MD5 implementations; no external crypto library is
+/// needed, so this works in every build.
 /// @param path Readable regular file, including an empty file.
 /// @param algorithm "sha256" (default) or "md5"; other algorithms are rejected.
 /// @return Lowercase hexadecimal digest, with no mutation of the source.
 /// @throws std::invalid_argument For an unsupported algorithm.
-/// @throws std::runtime_error For unavailable native adapters or read/hash errors.
+/// @throws std::runtime_error If the file is not a readable regular file.
 /// @par Example
 /// @code
 /// #include <dm/dm.hpp>
@@ -20,12 +23,15 @@ namespace datamunge::datasets {
 /// const auto digest = dm::datasets::file_digest("build/empty.bin");
 /// @endcode
 /// @par References
-/// - OpenSSL EVP streaming digests, https://docs.openssl.org/3.0/man3/EVP_DigestInit/
+/// - NIST FIPS 180-4 (SHA-256), https://csrc.nist.gov/pubs/fips/180-4/upd1/final
+/// - Rivest (1992), RFC 1321, The MD5 Message-Digest Algorithm.
+/// @see dm::algorithms::sha256_stream_hex(), dm::algorithms::md5_stream_hex()
 std::string file_digest(const std::string& path, const std::string& algorithm = "sha256");
 
 /// @brief Fetch a source file atomically and verify existing and newly downloaded bytes.
 ///
-/// Uses curl without a shell. Honors DATAMUNGE_DATA_OFFLINE=1 and, when
+/// `file://` URLs (including a `file://` mirror) are copied in-process; other URLs run curl
+/// without a shell. Honors DATAMUNGE_DATA_OFFLINE=1 and, when
 /// dataset is provided, `DATAMUNGE_DATA_MIRROR/<dataset>/<destination basename>`.
 /// A corrupt existing file throws; callers may remove it and retry explicitly.
 /// Parallel callers publish only complete verified files; no partial file is reused.
@@ -54,6 +60,11 @@ void fetch_file(
 
 /// @brief Extract selected regular ZIP or tar members, including gzip-compressed tar.
 ///
+/// Uses the library's own streaming reader (no libarchive): ZIP with stored or DEFLATE
+/// members (including ZIP64), POSIX ustar/pax and GNU tar, optionally gzip-compressed.
+/// ZIP CRC-32 and gzip CRC-32/size are verified; memory use is bounded regardless of
+/// archive size. bzip2, xz, zstd, 7-Zip, RAR and encrypted ZIP members are rejected with a
+/// std::runtime_error naming the format.
 /// Rejects absolute paths, traversal, symlinks, hardlinks and special
 /// files, including traversal after ZIP path separator normalization. Existing
 /// destination symlinks are rejected. Members are streamed into
@@ -73,7 +84,9 @@ void fetch_file(
 /// dm::datasets::extract_archive("build/source.npz", "build/source", {"values.npy"});
 /// @endcode
 /// @par References
-/// - libarchive streaming readers, https://www.libarchive.org/
+/// - RFC 1951 (DEFLATE) and RFC 1952 (gzip).
+/// - PKWARE APPNOTE.TXT 6.3, .ZIP File Format Specification.
+/// - POSIX.1-2017 pax interchange format (ustar and extended headers).
 void extract_archive(
     const std::string&              archive,
     const std::string&              directory,

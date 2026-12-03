@@ -80,66 +80,10 @@ struct HopfieldExperiment {
 /// std::print("{} {} {}\n",e.network.size(),e.trials.size(),e.summaries.size()); // 100 11 11
 /// @endcode
 /// @see hopfield_train_checked(), hopfield_recall_trace(), HopfieldExperiment
-inline HopfieldExperiment hopfield_original_experiment(
+HopfieldExperiment hopfield_original_experiment(
     std::size_t   trials_per_level = 30,
     std::uint64_t data_seed        = 20240730,
-    std::size_t   max_trials       = 10000) {
-  if (trials_per_level == 0)
-    throw std::invalid_argument("Hopfield study requires positive repeats");
-  if (trials_per_level > std::numeric_limits<std::size_t>::max() / 11)
-    throw std::length_error("Hopfield study count overflow");
-  const auto total = 11 * trials_per_level;
-  if ((max_trials && total > max_trials) || total > std::vector<HopfieldNoiseTrial>{}.max_size())
-    throw std::length_error("Hopfield study complete trial cap");
-  HopfieldExperiment          e;
-  std::mt19937_64             rng(data_seed);
-  std::bernoulli_distribution bit(.5);
-  e.memories.assign(3, std::vector<int>(100));
-  for (auto& p : e.memories)
-    for (auto& v : p)
-      v = bit(rng) ? 1 : -1;
-  e.network = hopfield_train_checked(e.memories);
-  e.random_states.assign(3, std::vector<int>(100));
-  for (auto& p : e.random_states)
-    for (auto& v : p)
-      v = bit(rng) ? 1 : -1;
-  std::uniform_int_distribution<std::size_t> position(0, 99);
-  e.probe = e.memories[0];
-  for (unsigned i = 0; i < 10; ++i)
-    e.probe[position(rng)] *= -1;
-  e.probe_trace = hopfield_recall_trace(e.network, e.probe, 100, 1);
-  e.trials.reserve(total);
-  e.summaries.reserve(11);
-  for (int pct = 0; pct <= 50; pct += 5) {
-    HopfieldNoiseSummary summary;
-    summary.noise_percent = pct;
-    summary.trials        = trials_per_level;
-    double correct = 0, initial_sum = 0;
-    for (std::size_t t = 0; t < trials_per_level; ++t) {
-      HopfieldNoiseTrial trial;
-      trial.noise_percent = pct;
-      trial.recall_seed   = static_cast<std::uint64_t>(t + 1);
-      trial.probe         = e.memories[0];
-      for (std::size_t i = 0; i < 100; ++i)
-        if (static_cast<int>(position(rng) % 100) < pct)
-          trial.probe[i] *= -1;
-      trial.initial_distance = hopfield_hamming(trial.probe, e.memories[0]);
-      trial.recall           = hopfield_recall_run(e.network, trial.probe, 100, trial.recall_seed);
-      trial.final_distance   = hopfield_hamming(trial.recall.state, e.memories[0]);
-      initial_sum += static_cast<double>(trial.initial_distance);
-      correct += static_cast<double>(100 - trial.final_distance) / 100.;
-      summary.exact_recoveries += trial.final_distance == 0;
-      summary.no_change_stops += trial.recall.stop == HopfieldStop::NoChange;
-      e.trials.push_back(std::move(trial));
-    }
-    summary.mean_initial_distance = initial_sum / static_cast<double>(trials_per_level);
-    summary.bit_agreement         = correct / static_cast<double>(trials_per_level);
-    summary.exact_recovery_fraction =
-        static_cast<double>(summary.exact_recoveries) / static_cast<double>(trials_per_level);
-    e.summaries.push_back(summary);
-  }
-  return e;
-}
+    std::size_t   max_trials       = 10000);
 /// @brief View complete bipolar rows as native fixed-palette cells, first row at the top.
 /// Dark grey denotes-1, blue denotes+1; no independent autoscaling. Requires at
 /// least two rows and two columns, complete rectangular bipolar validation before
@@ -158,31 +102,8 @@ inline HopfieldExperiment hopfield_original_experiment(
 /// std::print("{}\n",p.series().size()); // 4
 /// @endcode
 /// @see graphics::RPlot::image(), hopfield_original_experiment()
-inline graphics::RPlot hopfield_states_plot(
+graphics::RPlot hopfield_states_plot(
     const std::vector<std::vector<int>>& states,
     std::string                          title,
-    std::size_t                          max_cells = 16384) {
-  const auto rows = states.size(), cols = rows ? states[0].size() : 0;
-  for (const auto& row : states) {
-    if (row.size() != cols)
-      throw std::invalid_argument("Hopfield state view row lengths");
-    hopfield_detail::signs(row);
-  }
-  if (rows < 2 || cols < 2)
-    throw std::invalid_argument("Hopfield state view needs at least2x2");
-  if (cols > std::numeric_limits<std::size_t>::max() / rows)
-    throw std::length_error("Hopfield state view count overflow");
-  if (max_cells && rows * cols > max_cells)
-    throw std::length_error("Hopfield state view complete cap");
-  std::vector<double> x(cols), y(rows);
-  std::iota(x.begin(), x.end(), 0.);
-  std::iota(y.begin(), y.end(), 0.);
-  std::vector<std::vector<double>> z(cols, std::vector<double>(rows));
-  for (std::size_t i = 0; i < rows; ++i)
-    for (std::size_t j = 0; j < cols; ++j)
-      z[j][rows - 1 - i] = states[i][j];
-  auto p = graphics::RPlot::create();
-  p.image(x, y, z, {{51, 65, 85}, {37, 99, 235}}, -1, 1).title(std::move(title)).hide_axes(true);
-  return p;
-}
+    std::size_t                          max_cells = 16384);
 } // namespace datamunge::algorithms

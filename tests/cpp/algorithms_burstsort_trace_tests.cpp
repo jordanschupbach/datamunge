@@ -17,6 +17,20 @@ bool byte_less(const std::string& a,const std::string& b) {
   return std::lexicographical_compare(a.begin(),a.end(),b.begin(),b.end(),[](unsigned char x,unsigned char y){return x<y;});
 }
 bool begins(const std::string& text,const std::string& prefix) {return text.size()>=prefix.size() && text.compare(0,prefix.size(),prefix)==0;}
+/// Top-down merge sort matching the C burstsort leaf kernel (split at lo+(hi-lo)/2; right taken only when strictly smaller).
+template<class Less> void merge_sort(std::vector<std::size_t>& a,Less less) {
+  std::vector<std::size_t> tmp(a.size());
+  std::function<void(std::size_t,std::size_t)> rec=[&](std::size_t lo,std::size_t hi) {
+    if (hi-lo<2) return;
+    const auto mid=lo+(hi-lo)/2;rec(lo,mid);rec(mid,hi);
+    std::size_t i=lo,j=mid,k=lo;
+    while (i<mid&&j<hi) tmp[k++]=less(a[j],a[i])?a[j++]:a[i++];
+    while (i<mid) tmp[k++]=a[i++];
+    while (j<hi) tmp[k++]=a[j++];
+    std::copy(tmp.begin()+lo,tmp.begin()+hi,a.begin()+lo);
+  };
+  rec(0,a.size());
+}
 struct ByteLess {bool operator()(const std::string& a,const std::string& b) const {return byte_less(a,b);}};
 struct ReferenceNode {std::string prefix;std::vector<std::size_t> items,terminal;};
 
@@ -78,7 +92,8 @@ void check_input(const std::vector<std::string>& input,std::size_t capacity) {
         EXPECT_TRUE(got.input_indices.empty());EXPECT_TRUE(got.sorted_indices.empty());EXPECT_EQ(got.sort_comparisons,0);
       } else {
         EXPECT_EQ(got.child,0);EXPECT_EQ(got.input_indices,ids);auto sorted=ids;std::size_t calls=0;
-        std::sort(sorted.begin(),sorted.end(),[&](std::size_t a,std::size_t b){++calls;if (input[a]==input[b]) return a<b;return byte_less(input[a],input[b]);});
+        // The C kernel sorts leaves with a top-down merge sort; replay its comparison schedule.
+        merge_sort(sorted,[&](std::size_t a,std::size_t b){++calls;if (input[a]==input[b]) return a<b;return byte_less(input[a],input[b]);});
         EXPECT_EQ(got.sorted_indices,sorted);EXPECT_EQ(got.sort_comparisons,calls);comparisons+=calls;
         EXPECT_LE(got.strings,capacity);
       }

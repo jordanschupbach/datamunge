@@ -1,6 +1,8 @@
 #pragma once
 
 #include <datamunge/filter/detail/matrix_convert.hpp>
+#include <datamunge/filter/detail/vector_function_c.hpp>
+#include <datamunge/filter/ensemble_kalman_filter.h>
 #include <datamunge/filter/kalman_filter.hpp>
 #include <datamunge/filter/vector_function.hpp>
 #include <datamunge/linalg/cholesky.hpp>
@@ -28,112 +30,47 @@ class EnsembleKalmanFilter {
   public:
     EnsembleKalmanFilter(VectorFunction& f, VectorFunction& h, std::vector<std::vector<double>> Q, std::vector<std::vector<double>> R,
                           std::vector<double> x0, std::vector<std::vector<double>> P0, int ensemble_size = 100, unsigned seed = 42)
-        : f_(&f), h_(&h), Q_(detail::to_dense(Q)), R_(detail::to_dense(R)), rng_(seed) {
-        if (ensemble_size < 2) throw std::invalid_argument("EnsembleKalmanFilter: ensemble_size must be at least 2");
-        const std::size_t n = x0.size();
-        const auto P0_dense = detail::to_dense(P0);
-        if (Q_.rows() != n || Q_.cols() != n) throw std::invalid_argument("EnsembleKalmanFilter: Q must be n x n where n = x0.size()");
-        if (P0_dense.rows() != n || P0_dense.cols() != n) throw std::invalid_argument("EnsembleKalmanFilter: P0 must be n x n");
-
-        const linalg::DenseMatrix<double> L0 = linalg::cholesky(P0_dense).L;
-        std::normal_distribution<double> std_normal(0.0, 1.0);
-        ensemble_.assign(static_cast<std::size_t>(ensemble_size), x0);
-        for (auto& member : ensemble_) {
-            std::vector<double> z(n);
-            for (double& zi : z) zi = std_normal(rng_);
-            const std::vector<double> noise = matvec(L0, z);
-            for (std::size_t i = 0; i < n; ++i) member[i] += noise[i];
-        }
+    {
+        const auto Qd = detail::to_dense(Q), Rd = detail::to_dense(R);
+        if (ensemble_size < 2)  // reported before P0 is converted, as before
+            base::check(datamunge_filter_EnsembleKalmanFilter_init(detail::c_function(f), detail::c_function(h), nullptr,
+                                                                   0, 0, nullptr, 0, 0, nullptr, 0, nullptr, 0, 0,
+                                                                   ensemble_size, seed, &c_));
+        const auto P0d = detail::to_dense(P0);
+        base::check(datamunge_filter_EnsembleKalmanFilter_init(
+            detail::c_function(f), detail::c_function(h), Qd.data().data(), Qd.rows(), Qd.cols(), Rd.data().data(),
+            Rd.rows(), Rd.cols(), x0.data(), x0.size(), P0d.data().data(), P0d.rows(), P0d.cols(), ensemble_size, seed,
+            &c_));
     }
-
-    /// @brief Propagates every ensemble member through the nonlinear f, each perturbed by an
-    ///        independently-sampled draw from N(0, Q).
-    void predict() {
-        const linalg::DenseMatrix<double> L = linalg::cholesky(Q_).L;
-        std::normal_distribution<double> std_normal(0.0, 1.0);
-        for (auto& member : ensemble_) {
-            member = f_->evaluate(member);
-            std::vector<double> z(member.size());
-            for (double& zi : z) zi = std_normal(rng_);
-            const std::vector<double> noise = matvec(L, z);
-            for (std::size_t i = 0; i < member.size(); ++i) member[i] += noise[i];
-        }
+    EnsembleKalmanFilter(const EnsembleKalmanFilter& other) {
+        base::check(datamunge_filter_EnsembleKalmanFilter_clone(&other.c_, &c_));
     }
+    EnsembleKalmanFilter(EnsembleKalmanFilter&& other) noexcept : c_(other.c_) { other.c_ = {}; }
+    EnsembleKalmanFilter& operator=(EnsembleKalmanFilter other) noexcept {
+        std::swap(c_, other.c_);
+        return *this;
+    }
+    ~EnsembleKalmanFilter() { datamunge_filter_EnsembleKalmanFilter_free(&c_); }
 
-    /// @brief The stochastic EnKF update (Evensen/Burgers): estimates the state-observation
-    ///        cross-covariance and innovation covariance from the ensemble's own sample
-    ///        statistics, then updates each member with an INDEPENDENTLY perturbed copy of @p
-    ///        z (adding a fresh N(0, R) draw to each member's correction) -- perturbing the
-    ///        observation per member, rather than applying one shared correction to all of
-    ///        them, is what keeps the ensemble's spread statistically consistent after the
-    ///        update instead of collapsing it.
+    void predict() { base::check(datamunge_filter_EnsembleKalmanFilter_predict(&c_)); }
+
     void update(const std::vector<double>& z) {
-        const std::size_t n_ens = ensemble_.size();
-        const std::size_t n = ensemble_.front().size();
-        std::vector<std::vector<double>> observed(n_ens);
-        for (std::size_t i = 0; i < n_ens; ++i) observed[i] = h_->evaluate(ensemble_[i]);
-        const std::size_t m = observed.front().size();
-        if (z.size() != m) throw std::invalid_argument("EnsembleKalmanFilter::update: z size must match h(x)'s output size");
-
-        std::vector<double> x_mean(n, 0.0), y_mean(m, 0.0);
-        for (std::size_t i = 0; i < n_ens; ++i) {
-            for (std::size_t d = 0; d < n; ++d) x_mean[d] += ensemble_[i][d];
-            for (std::size_t d = 0; d < m; ++d) y_mean[d] += observed[i][d];
-        }
-        for (double& v : x_mean) v /= static_cast<double>(n_ens);
-        for (double& v : y_mean) v /= static_cast<double>(n_ens);
-
-        linalg::DenseMatrix<double> P_xy(n, m, 0.0), P_yy(m, m, 0.0);
-        for (std::size_t i = 0; i < n_ens; ++i) {
-            for (std::size_t r = 0; r < n; ++r) {
-                const double dx = ensemble_[i][r] - x_mean[r];
-                for (std::size_t c = 0; c < m; ++c) P_xy(r, c) += dx * (observed[i][c] - y_mean[c]);
-            }
-            for (std::size_t r = 0; r < m; ++r) {
-                const double dyr = observed[i][r] - y_mean[r];
-                for (std::size_t c = 0; c < m; ++c) P_yy(r, c) += dyr * (observed[i][c] - y_mean[c]);
-            }
-        }
-        const double denom = static_cast<double>(n_ens - 1);
-        P_xy *= 1.0 / denom;
-        P_yy *= 1.0 / denom;
-        P_yy = P_yy + R_;
-
-        const linalg::DenseMatrix<double> K = P_xy * linalg::lu(P_yy).inverse();
-        const linalg::DenseMatrix<double> L_r = linalg::cholesky(R_).L;
-        std::normal_distribution<double> std_normal(0.0, 1.0);
-        for (std::size_t i = 0; i < n_ens; ++i) {
-            std::vector<double> obs_noise(m);
-            for (double& v : obs_noise) v = std_normal(rng_);
-            const std::vector<double> perturbation = matvec(L_r, obs_noise);
-            std::vector<double> innovation(m);
-            for (std::size_t d = 0; d < m; ++d) innovation[d] = (z[d] + perturbation[d]) - observed[i][d];
-            const std::vector<double> correction = matvec(K, innovation);
-            for (std::size_t d = 0; d < n; ++d) ensemble_[i][d] += correction[d];
-        }
+        base::check(datamunge_filter_EnsembleKalmanFilter_update(&c_, z.data(), z.size()));
     }
 
     [[nodiscard]] std::vector<double> state() const {
-        const std::size_t n = ensemble_.front().size();
-        std::vector<double> mean(n, 0.0);
-        for (const auto& member : ensemble_)
-            for (std::size_t d = 0; d < n; ++d) mean[d] += member[d];
-        for (double& v : mean) v /= static_cast<double>(ensemble_.size());
+        std::vector<double> mean(c_.member_sizes[0]);
+        base::check(datamunge_filter_EnsembleKalmanFilter_state(&c_, mean.data()));
         return mean;
     }
 
     [[nodiscard]] std::vector<std::vector<double>> covariance() const {
-        const std::vector<double> mean = state();
-        const std::size_t n = mean.size();
-        linalg::DenseMatrix<double> P(n, n, 0.0);
-        for (const auto& member : ensemble_) {
-            for (std::size_t r = 0; r < n; ++r) {
-                const double dr = member[r] - mean[r];
-                for (std::size_t c = 0; c < n; ++c) P(r, c) += dr * (member[c] - mean[c]);
-            }
-        }
-        P *= 1.0 / static_cast<double>(ensemble_.size() - 1);
-        return detail::to_vector2d(P);
+        const std::size_t n = c_.member_sizes[0];
+        std::vector<double> P(n * n);
+        base::check(datamunge_filter_EnsembleKalmanFilter_covariance(&c_, P.data()));
+        std::vector<std::vector<double>> out(n, std::vector<double>(n));
+        for (std::size_t i = 0; i < n; ++i) std::copy(P.begin() + i * n, P.begin() + (i + 1) * n, out[i].begin());
+        return out;
     }
 
     [[nodiscard]] std::vector<KalmanState> filter(const std::vector<std::vector<double>>& measurements) {
@@ -148,15 +85,7 @@ class EnsembleKalmanFilter {
     }
 
   private:
-    static std::vector<double> matvec(const linalg::DenseMatrix<double>& m, const std::vector<double>& v) {
-        return detail::to_vector(m * detail::to_column(v));
-    }
-
-    VectorFunction* f_;
-    VectorFunction* h_;
-    linalg::DenseMatrix<double> Q_, R_;
-    std::vector<std::vector<double>> ensemble_;
-    std::mt19937 rng_;
+    datamunge_filter_EnsembleKalmanFilter c_{};
 };
 
 } // namespace datamunge::filter

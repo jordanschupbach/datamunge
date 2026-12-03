@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
@@ -21,6 +22,7 @@
 #include <set>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <system_error>
 #include <vector>
 
@@ -134,11 +136,54 @@ void require_online(const fs::path& missing) {
                              " is missing and downloads are disabled by DATAMUNGE_DATA_OFFLINE=1");
 }
 
-/// @brief Runs curl with an argument vector (never a shell) to save @p url as @p file.
+/// @brief Local path named by a `file://` URL (`file:///p`, `file://localhost/p`), percent-decoded.
+/// @param url URL to inspect.
+/// @return The path, or empty when @p url is not a local `file://` URL.
+fs::path file_url_path(const std::string& url) {
+  constexpr std::string_view scheme = "file://";
+  if (url.size() < scheme.size() ||
+      !std::equal(scheme.begin(), scheme.end(), url.begin(), [](char a, char b) { return a == std::tolower(b); }))
+    return {};
+  std::string rest = url.substr(scheme.size());
+  if (rest.rfind("localhost/", 0) == 0) rest.erase(0, 9);
+  if (rest.empty() || rest[0] != '/')
+    throw std::runtime_error("unsupported file URL (only local file:///path is allowed): " + url);
+  std::string path;
+  for (std::size_t i = 0; i < rest.size(); ++i) {
+    if (rest[i] == '%' && i + 2 < rest.size() && std::isxdigit(static_cast<unsigned char>(rest[i + 1])) &&
+        std::isxdigit(static_cast<unsigned char>(rest[i + 2]))) {
+      path += static_cast<char>(std::stoi(rest.substr(i + 1, 2), nullptr, 16));
+      i += 2;
+    } else if (rest[i] == '?' || rest[i] == '#') {
+      break;
+    } else {
+      path += rest[i];
+    }
+  }
+#ifdef _WIN32
+  if (path.size() >= 3 && path[0] == '/' && path[2] == ':') path.erase(0, 1);  // file:///C:/x
+#endif
+  return fs::path(path);
+}
+
+/// @brief Saves @p url as @p file: `file://` URLs are copied in-process (no curl needed, so
+///        offline mirrors work on a bare host); anything else runs curl with an argument vector
+///        (never a shell).
 /// @param url Source URL.
 /// @param file Staged local output.
 /// @param max_bytes Optional transfer limit, zero for the existing unrestricted callers.
 void curl(const std::string& url, const fs::path& file, std::size_t max_bytes = 0) {
+  if (const auto local = file_url_path(url); !local.empty()) {
+    std::error_code ec;
+    if (!fs::is_regular_file(local, ec))
+      throw std::runtime_error("dataset download failed: " + url + " is not a readable local file");
+    if (max_bytes && fs::file_size(local) > max_bytes)
+      throw std::runtime_error("dataset download failed: " + url + " is larger than " + std::to_string(max_bytes) +
+                               " bytes");
+    if (!fs::copy_file(local, file, fs::copy_options::overwrite_existing, ec) || ec)
+      throw std::runtime_error("dataset download failed: cannot copy " + url + ": " + ec.message());
+    return;
+  }
   std::vector<std::string> args{"curl", "--fail", "--location", "--silent", "--show-error", "--retry", "2",
                                 "--connect-timeout", "20", "--max-time", "1800", "--proto", "=https,http,file",
                                 "--proto-redir", "=https,http", "--output", file.string(), "--url", url};

@@ -321,58 +321,12 @@ public:
   std::size_t queued() const noexcept {return heap_.size();}
 
 private:
-  /// @brief Convert a validated coordinate to a row-major id.
-  /// @param cell In-bounds coordinate.
-  /// @return Flattened id.
-  std::size_t index(std::pair<int,int> cell) const;
-  /// @brief List in-bounds four-neighbors in down/up/right/left order.
-  /// @param vertex Valid id.
-  /// @param count Receives neighbor count0..4.
-  /// @return Fixed array, with only first count entries valid.
-  std::array<std::size_t,4> neighbors(std::size_t vertex,std::size_t& count) const;
-  /// @brief Compute current exact lexicographic key for one vertex.
-  /// @param vertex Valid id.
-  /// @return Finite checked-headroom key, or the infinity pair.
-  DStarKey key(std::size_t vertex) const;
-  /// @brief Compare stored heap keys, breaking mathematical ties by vertex id.
-  /// @param a First id.
-  /// @param b Second id.
-  /// @return Whether a precedes b.
-  bool before(std::size_t a,std::size_t b) const;
-  /// @brief Swap two heap positions and maintain their inverse indices.
-  /// @param a Valid heap position.
-  /// @param b Valid heap position.
-  void swap_heap(std::size_t a,std::size_t b);
-  /// @brief Restore upward heap order from one valid position.
-  /// @param position Valid heap index.
-  void sift_up(std::size_t position);
-  /// @brief Restore downward heap order from one valid position.
-  /// @param position Valid heap index.
-  void sift_down(std::size_t position);
-  /// @brief Remove a vertex if queued, updating inverse positions and logical removal work.
-  /// @param vertex Valid id.
-  void erase(std::size_t vertex);
-  /// @brief Insert an absent vertex with a stored key, using preallocated capacity.
-  /// @param vertex Absent id.
-  /// @param priority Stored key.
-  void insert(std::size_t vertex,DStarKey priority);
-  /// @brief Recompute one Bellman rhs and its exact queue membership.
-  /// @param vertex Valid id, including goal/blocked cells.
-  void update_vertex(std::size_t vertex);
-  /// @brief Reserve conservative logical counter headroom before a mutating operation.
-  /// @param units Cell count for repair, edit count for updates or1 for movement.
-  /// @throws std::length_error Before mutation if multiplication/counter headroom cannot fit.
-  void work_room(std::size_t units) const;
   /// @brief Shared repair loop; trace optionally receives actual pre/post operands and fields.
   /// @param trace Null for ordinary repair, otherwise output accumulator.
   /// @param limit Optional logical cap.
   /// @return Route and accumulated interval work; resets pending work after output succeeds.
   /// @throws std::length_error On budget/work bounds; allocation/output invariants can also fail.
   DStarRepair run(DStarTrace* trace,std::size_t limit);
-  /// @brief Extract a strict g-descent route with smallest-id ties.
-  /// @return Owned valid route, or empty failure for blocked/unreachable endpoints.
-  /// @throws std::logic_error If a finite start cannot yield a valid descending route.
-  GridPathResult route() const;
 
   int rows_=0; ///< Validated positive row count.
   int columns_=0; ///< Validated positive column count.

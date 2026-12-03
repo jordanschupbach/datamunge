@@ -62,7 +62,7 @@ public class Bspline extends NativeObject {
     @SuppressWarnings("this-escape")
     public Bspline(double lower, double upper, double[] knots) {
         super(RAW);
-        Rosetta.construct(this, Bspline.class, false, 2014, lower, upper, knots);
+        Rosetta.construct(this, Bspline.class, false, 2419, lower, upper, knots);
     }
 
     /**
@@ -88,7 +88,7 @@ public class Bspline extends NativeObject {
     @SuppressWarnings("this-escape")
     public Bspline(double lower, double upper, double[] knots, long degree) {
         super(RAW);
-        Rosetta.construct(this, Bspline.class, false, 2014, lower, upper, knots, degree);
+        Rosetta.construct(this, Bspline.class, false, 2419, lower, upper, knots, degree);
     }
 
     /**
@@ -113,6 +113,6 @@ public class Bspline extends NativeObject {
     @SuppressWarnings("this-escape")
     public Bspline(double lower, double upper, double[] knots, long degree, boolean intercept) {
         super(RAW);
-        Rosetta.construct(this, Bspline.class, false, 2014, lower, upper, knots, degree, intercept);
+        Rosetta.construct(this, Bspline.class, false, 2419, lower, upper, knots, degree, intercept);
     }
 }

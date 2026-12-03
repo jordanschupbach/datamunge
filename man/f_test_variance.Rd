@@ -4,7 +4,7 @@
 \alias{f_test_variance}
 \title{F-test and interval for a ratio of variances, like R var.test().}
 \usage{
-f_test_variance(x, y, alternative = "TwoSided", conf_level = 0.94999999999999996)
+f_test_variance(x, y, alternative = "TwoSided", conf_level = 0.95)
 }
 \arguments{
 \item{x}{\verb{numeric vector}. At least two finite first-sample values with positive finite sample variance.}

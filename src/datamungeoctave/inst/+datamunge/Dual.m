@@ -52,7 +52,7 @@ classdef Dual < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2880, false, varargin{:});
+      __datamunge__(-2, obj, 3323, false, varargin{:});
     end
     function r = value (obj)
       % value  The real part: the function value.
@@ -63,7 +63,7 @@ classdef Dual < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::Dual::value() const
-      r = __datamunge__(2860, obj);
+      r = __datamunge__(3303, obj);
     end
     function r = derivative (obj)
       % derivative  The dual part: the exact derivative with respect to the seed.
@@ -74,7 +74,7 @@ classdef Dual < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::Dual::derivative() const
-      r = __datamunge__(2861, obj);
+      r = __datamunge__(3304, obj);
     end
     function r = add (obj, other)
       % add  Sum: this + `other`, with derivative a' + b'.
@@ -88,7 +88,7 @@ classdef Dual < datamunge.NativeObject
       %     r  datamunge.Dual: A new Dual; neither operand changes.
       %
       %   C++: Dual datamunge::Dual::add(const Dual & other) const
-      r = __datamunge__(2862, obj, other);
+      r = __datamunge__(3305, obj, other);
     end
     function r = subtract (obj, other)
       % subtract  Difference: this - `other`, with derivative a' - b'.
@@ -102,7 +102,7 @@ classdef Dual < datamunge.NativeObject
       %     r  datamunge.Dual: A new Dual; neither operand changes.
       %
       %   C++: Dual datamunge::Dual::subtract(const Dual & other) const
-      r = __datamunge__(2863, obj, other);
+      r = __datamunge__(3306, obj, other);
     end
     function r = multiply (obj, other)
       % multiply  Product: this * `other`, with derivative a'b + ab' (product rule).
@@ -116,7 +116,7 @@ classdef Dual < datamunge.NativeObject
       %     r  datamunge.Dual: A new Dual; neither operand changes.
       %
       %   C++: Dual datamunge::Dual::multiply(const Dual & other) const
-      r = __datamunge__(2864, obj, other);
+      r = __datamunge__(3307, obj, other);
     end
     function r = divide (obj, other)
       % divide  Quotient: this / `other`, with derivative (a'b - ab')/b² (IEEE inf/NaN when other is 0).
@@ -130,7 +130,7 @@ classdef Dual < datamunge.NativeObject
       %     r  datamunge.Dual: A new Dual; neither operand changes.
       %
       %   C++: Dual datamunge::Dual::divide(const Dual & other) const
-      r = __datamunge__(2865, obj, other);
+      r = __datamunge__(3308, obj, other);
     end
     function r = negate (obj)
       % negate  Negation -x, with its exact chain-rule derivative.
@@ -141,7 +141,7 @@ classdef Dual < datamunge.NativeObject
       %     r  datamunge.Dual: A new Dual.
       %
       %   C++: Dual datamunge::Dual::negate() const
-      r = __datamunge__(2866, obj);
+      r = __datamunge__(3309, obj);
     end
     function r = add_scalar (obj, scalar)
       % add_scalar  Adds a constant `scalar`, derivative unchanged.
@@ -155,7 +155,7 @@ classdef Dual < datamunge.NativeObject
       %     r  datamunge.Dual: A new Dual.
       %
       %   C++: Dual datamunge::Dual::add_scalar(double scalar) const
-      r = __datamunge__(2867, obj, scalar);
+      r = __datamunge__(3310, obj, scalar);
     end
     function r = subtract_scalar (obj, scalar)
       % subtract_scalar  Subtracts a constant `scalar`, derivative unchanged.
@@ -169,7 +169,7 @@ classdef Dual < datamunge.NativeObject
       %     r  datamunge.Dual: A new Dual.
       %
       %   C++: Dual datamunge::Dual::subtract_scalar(double scalar) const
-      r = __datamunge__(2868, obj, scalar);
+      r = __datamunge__(3311, obj, scalar);
     end
     function r = multiply_scalar (obj, scalar)
       % multiply_scalar  Multiplies by a constant `scalar`, derivative scaled by it.
@@ -183,7 +183,7 @@ classdef Dual < datamunge.NativeObject
       %     r  datamunge.Dual: A new Dual.
       %
       %   C++: Dual datamunge::Dual::multiply_scalar(double scalar) const
-      r = __datamunge__(2869, obj, scalar);
+      r = __datamunge__(3312, obj, scalar);
     end
     function r = divide_scalar (obj, scalar)
       % divide_scalar  Divides by a constant `scalar`, derivative divided by it.
@@ -197,7 +197,7 @@ classdef Dual < datamunge.NativeObject
       %     r  datamunge.Dual: A new Dual.
       %
       %   C++: Dual datamunge::Dual::divide_scalar(double scalar) const
-      r = __datamunge__(2870, obj, scalar);
+      r = __datamunge__(3313, obj, scalar);
     end
     function r = pow (obj, exponent)
       % pow  Power x^p for a constant exponent, with derivative p·x^(p-1).
@@ -211,7 +211,7 @@ classdef Dual < datamunge.NativeObject
       %     r  datamunge.Dual: A new Dual.
       %
       %   C++: Dual datamunge::Dual::pow(double exponent) const
-      r = __datamunge__(2871, obj, exponent);
+      r = __datamunge__(3314, obj, exponent);
     end
     function r = exp (obj)
       % exp  Exponential e^x, with its exact chain-rule derivative.
@@ -222,7 +222,7 @@ classdef Dual < datamunge.NativeObject
       %     r  datamunge.Dual: A new Dual.
       %
       %   C++: Dual datamunge::Dual::exp() const
-      r = __datamunge__(2872, obj);
+      r = __datamunge__(3315, obj);
     end
     function r = log (obj)
       % log  Natural logarithm ln x (NaN for x < 0, -inf at 0), with its exact chain-rule derivative.
@@ -233,7 +233,7 @@ classdef Dual < datamunge.NativeObject
       %     r  datamunge.Dual: A new Dual.
       %
       %   C++: Dual datamunge::Dual::log() const
-      r = __datamunge__(2873, obj);
+      r = __datamunge__(3316, obj);
     end
     function r = sqrt (obj)
       % sqrt  Square root √x (NaN for x < 0; infinite derivative at 0), with its exact chain-rule derivative.
@@ -244,7 +244,7 @@ classdef Dual < datamunge.NativeObject
       %     r  datamunge.Dual: A new Dual.
       %
       %   C++: Dual datamunge::Dual::sqrt() const
-      r = __datamunge__(2874, obj);
+      r = __datamunge__(3317, obj);
     end
     function r = sin (obj)
       % sin  Sine (radians), with its exact chain-rule derivative.
@@ -255,7 +255,7 @@ classdef Dual < datamunge.NativeObject
       %     r  datamunge.Dual: A new Dual.
       %
       %   C++: Dual datamunge::Dual::sin() const
-      r = __datamunge__(2875, obj);
+      r = __datamunge__(3318, obj);
     end
     function r = cos (obj)
       % cos  Cosine (radians), with its exact chain-rule derivative.
@@ -266,7 +266,7 @@ classdef Dual < datamunge.NativeObject
       %     r  datamunge.Dual: A new Dual.
       %
       %   C++: Dual datamunge::Dual::cos() const
-      r = __datamunge__(2876, obj);
+      r = __datamunge__(3319, obj);
     end
     function r = tan (obj)
       % tan  Tangent (radians), with its exact chain-rule derivative.
@@ -277,7 +277,7 @@ classdef Dual < datamunge.NativeObject
       %     r  datamunge.Dual: A new Dual.
       %
       %   C++: Dual datamunge::Dual::tan() const
-      r = __datamunge__(2877, obj);
+      r = __datamunge__(3320, obj);
     end
     function r = tanh (obj)
       % tanh  Hyperbolic tangent, with its exact chain-rule derivative.
@@ -288,7 +288,7 @@ classdef Dual < datamunge.NativeObject
       %     r  datamunge.Dual: A new Dual.
       %
       %   C++: Dual datamunge::Dual::tanh() const
-      r = __datamunge__(2878, obj);
+      r = __datamunge__(3321, obj);
     end
     function r = abs (obj)
       % abs  Absolute value |x| (the derivative at 0 uses the x ≥ 0 branch), with its exact chain-rule derivative.
@@ -299,7 +299,7 @@ classdef Dual < datamunge.NativeObject
       %     r  datamunge.Dual: A new Dual.
       %
       %   C++: Dual datamunge::Dual::abs() const
-      r = __datamunge__(2879, obj);
+      r = __datamunge__(3322, obj);
     end
   end
 end

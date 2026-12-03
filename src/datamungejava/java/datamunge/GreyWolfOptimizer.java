@@ -31,7 +31,7 @@ public class GreyWolfOptimizer extends NativeObject {
     @SuppressWarnings("this-escape")
     public GreyWolfOptimizer() {
         super(RAW);
-        Rosetta.construct(this, GreyWolfOptimizer.class, false, 1551);
+        Rosetta.construct(this, GreyWolfOptimizer.class, false, 1859);
     }
 
     /**
@@ -44,7 +44,7 @@ public class GreyWolfOptimizer extends NativeObject {
     @SuppressWarnings("this-escape")
     public GreyWolfOptimizer(GreyWolfOptimizerOptions options) {
         super(RAW);
-        Rosetta.construct(this, GreyWolfOptimizer.class, false, 1551, options);
+        Rosetta.construct(this, GreyWolfOptimizer.class, false, 1859, options);
     }
 
     /**
@@ -61,7 +61,7 @@ public class GreyWolfOptimizer extends NativeObject {
      * @return the result
      */
     public double optimize(ArbitraryFunction function, Ref<double[]> coordinates, double[] lowerBound, double[] upperBound) {
-        final Object rosettaResult = Rosetta.call(1549, this, function, coordinates, lowerBound, upperBound);
+        final Object rosettaResult = Rosetta.call(1857, this, function, coordinates, lowerBound, upperBound);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -74,6 +74,6 @@ public class GreyWolfOptimizer extends NativeObject {
      * @return The stored options.
      */
     public GreyWolfOptimizerOptions options() {
-        return Rosetta.asObject(Rosetta.call(1550, this), GreyWolfOptimizerOptions.class);
+        return Rosetta.asObject(Rosetta.call(1858, this), GreyWolfOptimizerOptions.class);
     }
 }

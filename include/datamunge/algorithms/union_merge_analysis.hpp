@@ -5,6 +5,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <datamunge/algorithms/merge.hpp>
+#include <datamunge/algorithms/union_merge_analysis.h>
+#include <datamunge/base/bridge.hpp>
 #include <stdexcept>
 #include <vector>
 namespace datamunge::algorithms {
@@ -29,18 +31,15 @@ inline std::vector<std::vector<int>> union_overlap_lists(
     std::size_t   rows   = 5,
     std::size_t   length = 100,
     std::uint32_t seed   = 1) {
-  if (range <= 0)
-    throw std::invalid_argument("overlap range");
-  if (rows > 10000 || (rows && length > 1000000 / rows))
-    throw std::length_error("overlap budget");
-  std::vector<std::vector<int>> out(rows);
-  for (auto& row : out) {
-    for (std::size_t j = 0; j < length; ++j) {
-      seed = (seed * UINT32_C(1103515245) + 12345) & UINT32_C(0x7fffffff);
-      row.push_back(seed % range);
-    }
-    std::sort(row.begin(), row.end());
-  }
+  std::vector<int> flat;
+  if (range > 0 && rows <= 10000 && !(rows && length > 1000000 / rows))
+    flat.resize(rows * length);
+  base::check(datamunge_algorithms_union_overlap_lists(range, rows, length, seed, flat.data()));
+  std::vector<std::vector<int>> out;
+  out.reserve(rows);
+  for (std::size_t r = 0; r < rows; ++r)
+    out.emplace_back(flat.begin() + static_cast<std::ptrdiff_t>(r * length),
+                     flat.begin() + static_cast<std::ptrdiff_t>((r + 1) * length));
   return out;
 }
 

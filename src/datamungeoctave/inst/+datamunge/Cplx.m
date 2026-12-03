@@ -23,19 +23,19 @@ classdef Cplx < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 306, false, varargin{:});
+      __datamunge__(-2, obj, 327, false, varargin{:});
     end
     function v = get.re (obj)
-      v = __datamunge__(302, obj);
+      v = __datamunge__(323, obj);
     end
     function set.re (obj, v)
-      __datamunge__(303, obj, v);
+      __datamunge__(324, obj, v);
     end
     function v = get.im (obj)
-      v = __datamunge__(304, obj);
+      v = __datamunge__(325, obj);
     end
     function set.im (obj, v)
-      __datamunge__(305, obj, v);
+      __datamunge__(326, obj, v);
     end
   end
 end

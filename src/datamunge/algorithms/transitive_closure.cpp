@@ -1,55 +1,50 @@
 /// @file transitive_closure.cpp
-/// @brief Actual checked Warshall row gating, path updates and phase capture.
+/// @brief C++ wrapper over the C Warshall closure (transitive_closure.h).
+#include <datamunge/algorithms/transitive_closure.h>
 #include <datamunge/algorithms/transitive_closure.hpp>
-#include <limits>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Private per-call reachability producer.
+/// @brief Private conversion helpers.
 namespace {
-/// @brief Validate complete geometry and execute the actual gated inner updates.
+/// @brief Expand a row-major 0/1 matrix to nested bit vectors.
+std::vector<std::vector<bool>> to_matrix(const unsigned char* m, std::size_t n) {
+  std::vector<std::vector<bool>> out(n, std::vector<bool>(n));
+  for (std::size_t i = 0; i < n; ++i)
+    for (std::size_t j = 0; j < n; ++j)
+      out[i][j] = m[i * n + j] != 0;
+  return out;
+}
+/// @brief Run the C kernel and convert its result.
 ClosureRun execute(
     std::size_t                                             n,
     const std::vector<std::pair<std::size_t, std::size_t>>& edges,
     bool                                                    reflexive,
     const ClosureOptions&                                   o,
     bool                                                    capture) {
-  for (auto [u, v] : edges)
-    if (u >= n || v >= n)
-      throw std::invalid_argument("closure endpoint");
-  auto cap = std::numeric_limits<std::size_t>::max();
-  if (n && n > cap / n)
-    throw std::length_error("closure square capacity");
-  auto cells = n * n;
-  if (o.max_cells && cells > o.max_cells)
-    throw std::length_error("closure matrix");
-  if (capture && (cells == cap || (n && cells + 1 > cap / n) ||
-                  (o.max_history_values && n * (cells + 1) > o.max_history_values)))
-    throw std::length_error("closure complete phase history");
-  ClosureRun r;
-  r.reachable.assign(n, std::vector<bool>(n));
+  std::vector<std::size_t> flat;
+  flat.reserve(edges.size() * 2);
   for (auto [u, v] : edges) {
-    r.reachable[u][v] = true;
-    ++r.seeded_edges;
+    flat.push_back(u);
+    flat.push_back(v);
   }
-  if (reflexive)
-    for (std::size_t i = 0; i < n; ++i)
-      r.reachable[i][i] = true;
-  for (std::size_t k = 0; k < n; ++k) {
-    for (std::size_t i = 0; i < n; ++i) {
-      ++r.row_tests;
-      if (r.reachable[i][k])
-        for (std::size_t j = 0; j < n; ++j) {
-          if (r.candidate_updates == cap || (o.max_updates && r.candidate_updates >= o.max_updates))
-            throw std::length_error("closure actual updates");
-          ++r.candidate_updates;
-          bool before       = r.reachable[i][j];
-          r.reachable[i][j] = before || r.reachable[k][j];
-          if (!before && r.reachable[i][j])
-            ++r.new_paths;
-        }
-    }
-    if (capture)
-      r.phases.push_back({k, r.candidate_updates, r.new_paths, r.reachable});
+  datamunge_algorithms_ClosureRun c{};
+  base::check(datamunge_algorithms_transitive_closure_run(
+      n, flat.data(), edges.size(), reflexive ? 1 : 0,
+      {o.max_cells, o.max_updates, o.max_history_values}, capture ? 1 : 0, &c));
+  struct Free {
+    datamunge_algorithms_ClosureRun* p;
+    ~Free() { datamunge_algorithms_ClosureRun_free(p); }
+  } guard{&c};
+  ClosureRun r;
+  r.reachable         = to_matrix(c.reachable, n);
+  r.seeded_edges      = c.seeded_edges;
+  r.row_tests         = c.row_tests;
+  r.candidate_updates = c.candidate_updates;
+  r.new_paths         = c.new_paths;
+  r.phases.reserve(c.phase_count);
+  for (std::size_t i = 0; i < c.phase_count; ++i) {
+    const auto& p = c.phases[i];
+    r.phases.push_back({p.intermediate, p.candidate_updates, p.new_paths, to_matrix(p.after, n)});
   }
   return r;
 }

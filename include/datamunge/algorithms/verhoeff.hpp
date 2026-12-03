@@ -3,6 +3,8 @@
 /// @brief Checked native verhoeff and actual producing diagnostics.
 #include <array>
 #include <cstddef>
+#include <datamunge/algorithms/verhoeff.h>
+#include <datamunge/base/bridge.hpp>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -92,23 +94,21 @@ struct VerhoeffWork {
 /// - The accompanying report derives the implemented recurrence.
 /// @see Other operations in this header.
 inline VerhoeffWork verhoeff_trace(const std::string& text, bool validation = false) {
-  if (text.size() > 1000000)
-    throw std::length_error("Verhoeff size");
-  for (char c : text)
-    if (c < '0' || c > '9')
-      throw std::invalid_argument("Verhoeff decimal text");
+  datamunge_algorithms_VerhoeffWork c{};
+  base::check(datamunge_algorithms_verhoeff_trace(base::text(text), validation ? 1 : 0, &c));
+  struct Free {
+    datamunge_algorithms_VerhoeffWork* p;
+    ~Free() { datamunge_algorithms_VerhoeffWork_free(p); }
+  } guard{&c};
   VerhoeffWork r;
-  int          c = 0;
-  for (std::size_t i = 0; i < text.size(); ++i) {
-    int digit    = text[text.size() - 1 - i] - '0';
-    int permuted = detail::verhoeff_p()[(i + (validation ? 0 : 1)) % 8][digit];
-    int next     = detail::verhoeff_d()[c][permuted];
-    r.steps.push_back({i, digit, permuted, c, next});
-    c = next;
+  r.steps.reserve(c.step_count);
+  for (std::size_t i = 0; i < c.step_count; ++i) {
+    const auto& s = c.steps[i];
+    r.steps.push_back({s.position, s.digit, s.permuted, s.before, s.after});
   }
-  r.residue     = c;
-  r.check_digit = detail::verhoeff_inv()[c];
-  r.valid       = validation && !text.empty() && c == 0;
+  r.residue     = c.residue;
+  r.check_digit = c.check_digit;
+  r.valid       = c.valid != 0;
   return r;
 }
 /// @brief Generate the ASCII decimal payload check digit.
@@ -124,7 +124,9 @@ inline VerhoeffWork verhoeff_trace(const std::string& text, bool validation = fa
 /// - The accompanying report derives the implemented recurrence.
 /// @see Other operations in this header.
 inline int verhoeff_check_digit(const std::string& payload) {
-  return verhoeff_trace(payload).check_digit;
+  int out = 0;
+  base::check(datamunge_algorithms_verhoeff_check_digit(base::text(payload), &out));
+  return out;
 }
 /// @brief Validate a complete ASCII decimal Verhoeff number.
 /// @param full Full number including final check digit.
@@ -138,12 +140,9 @@ inline int verhoeff_check_digit(const std::string& payload) {
 /// - The accompanying report derives the implemented recurrence.
 /// @see Other operations in this header.
 inline bool verhoeff_validate(const std::string& full) {
-  if (full.empty())
-    return false;
-  for (char c : full)
-    if (c < '0' || c > '9')
-      return false;
-  return verhoeff_trace(full, true).valid;
+  int out = 0;
+  base::check(datamunge_algorithms_verhoeff_validate(base::text(full), &out));
+  return out != 0;
 }
 /// @brief Actual exhaustive single-substitution and adjacent-swap detection.
 /// @par Example
@@ -174,27 +173,18 @@ struct VerhoeffDetection {
 /// - The accompanying report derives the implemented recurrence.
 /// @see Other operations in this header.
 inline VerhoeffDetection verhoeff_detection(const std::string& payload) {
-  if (payload.size() > 10000)
-    throw std::length_error("detection cohort");
+  datamunge_algorithms_VerhoeffDetection c{};
+  base::check(datamunge_algorithms_verhoeff_detection(base::text(payload), &c));
+  struct Free {
+    datamunge_algorithms_VerhoeffDetection* p;
+    ~Free() { datamunge_algorithms_VerhoeffDetection_free(p); }
+  } guard{&c};
   VerhoeffDetection r;
-  r.full = payload + char('0' + verhoeff_check_digit(payload));
-  for (std::size_t i = 0; i < r.full.size(); ++i) {
-    for (char c = '0'; c <= '9'; ++c)
-      if (c != r.full[i]) {
-        auto changed = r.full;
-        changed[i]   = c;
-        ++r.substitutions;
-        if (!verhoeff_validate(changed))
-          ++r.substitutions_caught;
-      }
-    if (i + 1 < r.full.size() && r.full[i] != r.full[i + 1]) {
-      auto changed = r.full;
-      std::swap(changed[i], changed[i + 1]);
-      ++r.transpositions;
-      if (!verhoeff_validate(changed))
-        ++r.transpositions_caught;
-    }
-  }
+  r.full.assign(c.full, c.full_size);
+  r.substitutions         = c.substitutions;
+  r.substitutions_caught  = c.substitutions_caught;
+  r.transpositions        = c.transpositions;
+  r.transpositions_caught = c.transpositions_caught;
   return r;
 }
 

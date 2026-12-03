@@ -1,0 +1,17 @@
+--  The Alire crate's project (alire.toml): the generated package Datamunge in ada/, linked against the
+--  C++ part libdatamunge_ada that the crate's pre-build actions build into build/native.
+project Datamunge is
+   for Source_Dirs use ("ada");
+   for Object_Dir use "build/obj";
+   for Languages use ("Ada");
+
+   Native_Dir := Datamunge'Project_Dir & "build/native";
+
+   package Compiler is
+      for Default_Switches ("Ada") use ("-gnat2022", "-O1");
+   end Compiler;
+
+   package Linker is
+      for Linker_Options use ("-L" & Native_Dir, "-ldatamunge_ada", "-Wl,-rpath," & Native_Dir);
+   end Linker;
+end Datamunge;

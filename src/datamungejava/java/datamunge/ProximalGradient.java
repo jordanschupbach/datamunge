@@ -58,7 +58,7 @@ public class ProximalGradient extends NativeObject {
     @SuppressWarnings("this-escape")
     public ProximalGradient() {
         super(RAW);
-        Rosetta.construct(this, ProximalGradient.class, false, 1719);
+        Rosetta.construct(this, ProximalGradient.class, false, 2096);
     }
 
     /**
@@ -79,7 +79,7 @@ public class ProximalGradient extends NativeObject {
     @SuppressWarnings("this-escape")
     public ProximalGradient(ProximalGradientOptions options) {
         super(RAW);
-        Rosetta.construct(this, ProximalGradient.class, false, 1719, options);
+        Rosetta.construct(this, ProximalGradient.class, false, 2096, options);
     }
 
     /**
@@ -107,7 +107,7 @@ public class ProximalGradient extends NativeObject {
      * @see ProximalGradientOptions
      */
     public double optimize(ProximalFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1717, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(2094, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -120,6 +120,6 @@ public class ProximalGradient extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public ProximalGradientOptions options() {
-        return Rosetta.asObject(Rosetta.call(1718, this), ProximalGradientOptions.class);
+        return Rosetta.asObject(Rosetta.call(2095, this), ProximalGradientOptions.class);
     }
 }

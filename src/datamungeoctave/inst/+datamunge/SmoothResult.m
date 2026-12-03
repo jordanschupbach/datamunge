@@ -1,16 +1,22 @@
 classdef SmoothResult < datamunge.NativeObject
-  % SmoothResult  The result of KalmanFilter::smooth(): the forward-pass (filtered, causal) estimates alongside the RTS backward-pass (smoothed, uses the whole sequence) estimates. smoothed.back() always exactly equals filtered.back() (the smoother has no future data at the final step); every earlier smoothed covariance is <= the corresponding filtered covariance (in the positive-semidefinite order) since it incorporates more information.
+  % SmoothResult  Owned actual forward-filter and RTS backward-smoothed trajectories. Equal lengths follow the input sequence. Final smoothed state/covariance equal final filtered values because no future data remain. In an exact valid linear Gaussian model, smoothing reduces conditional covariance; it need not reduce realized error at every time or on every observed sequence. Rounding can impair symmetry/PSD. No retained input views or prefix replay.
   %
   %   obj = datamunge.SmoothResult ()
   %
+  %   Example:
+  %     dm::filter::KalmanFilter k({{1}},{{1}},{{1}},{{1}},{0},{{1}});
+  %     std::print("{}\n",k.smooth({{1},{2}}).smoothed.size()); // 2
+  %
   %   Properties:
-  %     filtered  cell array of datamunge.KalmanState
-  %     smoothed  cell array of datamunge.KalmanState
+  %     filtered  cell array of datamunge.KalmanState: Actual causal posterior states from the forward pass.
+  %     smoothed  cell array of datamunge.KalmanState: Actual RTS states using the complete sequence.
   %
   %   C++: class datamunge::filter::SmoothResult
+  %
+  %   See also: datamunge.smooth()
   properties (Dependent)
-    filtered  % cell array of datamunge.KalmanState (C++ filtered)
-    smoothed  % cell array of datamunge.KalmanState (C++ smoothed)
+    filtered  % Actual causal posterior states from the forward pass.
+    smoothed  % Actual RTS states using the complete sequence.
   end
   methods
     function obj = SmoothResult (varargin)
@@ -23,19 +29,19 @@ classdef SmoothResult < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 797, false, varargin{:});
+      __datamunge__(-2, obj, 1067, false, varargin{:});
     end
     function v = get.filtered (obj)
-      v = __datamunge__(793, obj);
+      v = __datamunge__(1063, obj);
     end
     function set.filtered (obj, v)
-      __datamunge__(794, obj, v);
+      __datamunge__(1064, obj, v);
     end
     function v = get.smoothed (obj)
-      v = __datamunge__(795, obj);
+      v = __datamunge__(1065, obj);
     end
     function set.smoothed (obj, v)
-      __datamunge__(796, obj, v);
+      __datamunge__(1066, obj, v);
     end
   end
 end

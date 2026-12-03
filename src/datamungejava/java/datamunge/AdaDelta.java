@@ -58,7 +58,7 @@ public class AdaDelta extends NativeObject {
     @SuppressWarnings("this-escape")
     public AdaDelta() {
         super(RAW);
-        Rosetta.construct(this, AdaDelta.class, false, 1256);
+        Rosetta.construct(this, AdaDelta.class, false, 1564);
     }
 
     /**
@@ -79,7 +79,7 @@ public class AdaDelta extends NativeObject {
     @SuppressWarnings("this-escape")
     public AdaDelta(AdaDeltaOptions options) {
         super(RAW);
-        Rosetta.construct(this, AdaDelta.class, false, 1256, options);
+        Rosetta.construct(this, AdaDelta.class, false, 1564, options);
     }
 
     /**
@@ -107,7 +107,7 @@ public class AdaDelta extends NativeObject {
      * @see AdaDeltaOptions
      */
     public double optimize(DifferentiableFunction function, Ref<double[]> coordinates) {
-        final Object rosettaResult = Rosetta.call(1254, this, function, coordinates);
+        final Object rosettaResult = Rosetta.call(1562, this, function, coordinates);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -120,6 +120,6 @@ public class AdaDelta extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public AdaDeltaOptions options() {
-        return Rosetta.asObject(Rosetta.call(1255, this), AdaDeltaOptions.class);
+        return Rosetta.asObject(Rosetta.call(1563, this), AdaDeltaOptions.class);
     }
 }

@@ -31,7 +31,7 @@ public class XGBoostRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostRegressor(DataFrame data, String formula) {
         super(RAW);
-        Rosetta.construct(this, XGBoostRegressor.class, false, 2694, data, formula);
+        Rosetta.construct(this, XGBoostRegressor.class, false, 3130, data, formula);
     }
 
     /**
@@ -48,7 +48,7 @@ public class XGBoostRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostRegressor(DataFrame data, String formula, long nTrees) {
         super(RAW);
-        Rosetta.construct(this, XGBoostRegressor.class, false, 2694, data, formula, nTrees);
+        Rosetta.construct(this, XGBoostRegressor.class, false, 3130, data, formula, nTrees);
     }
 
     /**
@@ -66,7 +66,7 @@ public class XGBoostRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostRegressor(DataFrame data, String formula, long nTrees, double learningRate) {
         super(RAW);
-        Rosetta.construct(this, XGBoostRegressor.class, false, 2694, data, formula, nTrees, learningRate);
+        Rosetta.construct(this, XGBoostRegressor.class, false, 3130, data, formula, nTrees, learningRate);
     }
 
     /**
@@ -85,7 +85,7 @@ public class XGBoostRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostRegressor(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth) {
         super(RAW);
-        Rosetta.construct(this, XGBoostRegressor.class, false, 2694, data, formula, nTrees, learningRate, maxDepth);
+        Rosetta.construct(this, XGBoostRegressor.class, false, 3130, data, formula, nTrees, learningRate, maxDepth);
     }
 
     /**
@@ -105,7 +105,7 @@ public class XGBoostRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostRegressor(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, double lambda) {
         super(RAW);
-        Rosetta.construct(this, XGBoostRegressor.class, false, 2694, data, formula, nTrees, learningRate, maxDepth, lambda);
+        Rosetta.construct(this, XGBoostRegressor.class, false, 3130, data, formula, nTrees, learningRate, maxDepth, lambda);
     }
 
     /**
@@ -126,7 +126,7 @@ public class XGBoostRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostRegressor(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, double lambda, double alpha) {
         super(RAW);
-        Rosetta.construct(this, XGBoostRegressor.class, false, 2694, data, formula, nTrees, learningRate, maxDepth, lambda, alpha);
+        Rosetta.construct(this, XGBoostRegressor.class, false, 3130, data, formula, nTrees, learningRate, maxDepth, lambda, alpha);
     }
 
     /**
@@ -148,7 +148,7 @@ public class XGBoostRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostRegressor(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, double lambda, double alpha, double gamma) {
         super(RAW);
-        Rosetta.construct(this, XGBoostRegressor.class, false, 2694, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma);
+        Rosetta.construct(this, XGBoostRegressor.class, false, 3130, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma);
     }
 
     /**
@@ -171,7 +171,7 @@ public class XGBoostRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostRegressor(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, double lambda, double alpha, double gamma, double minChildWeight) {
         super(RAW);
-        Rosetta.construct(this, XGBoostRegressor.class, false, 2694, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma, minChildWeight);
+        Rosetta.construct(this, XGBoostRegressor.class, false, 3130, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma, minChildWeight);
     }
 
     /**
@@ -195,7 +195,7 @@ public class XGBoostRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostRegressor(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, double lambda, double alpha, double gamma, double minChildWeight, long minSamplesLeaf) {
         super(RAW);
-        Rosetta.construct(this, XGBoostRegressor.class, false, 2694, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma, minChildWeight, minSamplesLeaf);
+        Rosetta.construct(this, XGBoostRegressor.class, false, 3130, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma, minChildWeight, minSamplesLeaf);
     }
 
     /**
@@ -220,7 +220,7 @@ public class XGBoostRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostRegressor(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, double lambda, double alpha, double gamma, double minChildWeight, long minSamplesLeaf, double subsample) {
         super(RAW);
-        Rosetta.construct(this, XGBoostRegressor.class, false, 2694, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma, minChildWeight, minSamplesLeaf, subsample);
+        Rosetta.construct(this, XGBoostRegressor.class, false, 3130, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma, minChildWeight, minSamplesLeaf, subsample);
     }
 
     /**
@@ -246,7 +246,7 @@ public class XGBoostRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostRegressor(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, double lambda, double alpha, double gamma, double minChildWeight, long minSamplesLeaf, double subsample, double colsampleBytree) {
         super(RAW);
-        Rosetta.construct(this, XGBoostRegressor.class, false, 2694, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma, minChildWeight, minSamplesLeaf, subsample, colsampleBytree);
+        Rosetta.construct(this, XGBoostRegressor.class, false, 3130, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma, minChildWeight, minSamplesLeaf, subsample, colsampleBytree);
     }
 
     /**
@@ -271,7 +271,7 @@ public class XGBoostRegressor extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostRegressor(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, double lambda, double alpha, double gamma, double minChildWeight, long minSamplesLeaf, double subsample, double colsampleBytree, long seed) {
         super(RAW);
-        Rosetta.construct(this, XGBoostRegressor.class, false, 2694, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma, minChildWeight, minSamplesLeaf, subsample, colsampleBytree, seed);
+        Rosetta.construct(this, XGBoostRegressor.class, false, 3130, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma, minChildWeight, minSamplesLeaf, subsample, colsampleBytree, seed);
     }
 
     /**
@@ -282,7 +282,7 @@ public class XGBoostRegressor extends NativeObject {
      * @return the result
      */
     public List<String> predictorNames() {
-        return Rosetta.asList(Rosetta.call(2680, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(3113, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -293,7 +293,7 @@ public class XGBoostRegressor extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2681, this));
+        return Rosetta.asLong(Rosetta.call(3114, this));
     }
 
     /**
@@ -304,7 +304,7 @@ public class XGBoostRegressor extends NativeObject {
      * @return the result
      */
     public long nTrees() {
-        return Rosetta.asLong(Rosetta.call(2682, this));
+        return Rosetta.asLong(Rosetta.call(3115, this));
     }
 
     /**
@@ -315,7 +315,7 @@ public class XGBoostRegressor extends NativeObject {
      * @return the result
      */
     public double[] featureImportance() {
-        return Rosetta.asDoubles(Rosetta.call(2683, this));
+        return Rosetta.asDoubles(Rosetta.call(3116, this));
     }
 
     /**
@@ -326,7 +326,7 @@ public class XGBoostRegressor extends NativeObject {
      * @return the result
      */
     public double[] fittedValues() {
-        return Rosetta.asDoubles(Rosetta.call(2684, this));
+        return Rosetta.asDoubles(Rosetta.call(3117, this));
     }
 
     /**
@@ -337,7 +337,7 @@ public class XGBoostRegressor extends NativeObject {
      * @return the result
      */
     public double rSquared() {
-        return Rosetta.asDouble(Rosetta.call(2685, this));
+        return Rosetta.asDouble(Rosetta.call(3118, this));
     }
 
     /**
@@ -348,7 +348,7 @@ public class XGBoostRegressor extends NativeObject {
      * @return the result
      */
     public double rmse() {
-        return Rosetta.asDouble(Rosetta.call(2686, this));
+        return Rosetta.asDouble(Rosetta.call(3119, this));
     }
 
     /**
@@ -359,7 +359,7 @@ public class XGBoostRegressor extends NativeObject {
      * @return the result
      */
     public double[] trainingDeviance() {
-        return Rosetta.asDoubles(Rosetta.call(2687, this));
+        return Rosetta.asDoubles(Rosetta.call(3120, this));
     }
 
     /**
@@ -370,7 +370,7 @@ public class XGBoostRegressor extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2688, this));
+        return Rosetta.asString(Rosetta.call(3121, this));
     }
 
     /**
@@ -379,7 +379,7 @@ public class XGBoostRegressor extends NativeObject {
      * <p>C++: {@code void datamunge::XGBoostRegressor::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2689, this);
+        Rosetta.call(3122, this);
     }
 
     /**
@@ -391,7 +391,7 @@ public class XGBoostRegressor extends NativeObject {
      * @return the result
      */
     public double[] predict(DataFrame newdata) {
-        return Rosetta.asDoubles(Rosetta.call(2690, this, newdata));
+        return Rosetta.asDoubles(Rosetta.call(3123, this, newdata));
     }
 
     /**
@@ -402,7 +402,7 @@ public class XGBoostRegressor extends NativeObject {
      * @return the result
      */
     public RPlot plotPredictedVsActual() {
-        return Rosetta.asObject(Rosetta.call(2691, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3124, this), RPlot.class);
     }
 
     /**
@@ -413,7 +413,7 @@ public class XGBoostRegressor extends NativeObject {
      * @return the result
      */
     public RPlot plotResidualsVsFitted() {
-        return Rosetta.asObject(Rosetta.call(2692, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3125, this), RPlot.class);
     }
 
     /**
@@ -424,6 +424,53 @@ public class XGBoostRegressor extends NativeObject {
      * @return the result
      */
     public RPlot plotTrainingDeviance() {
-        return Rosetta.asObject(Rosetta.call(2693, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3126, this), RPlot.class);
+    }
+
+    /**
+     * The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::XGBoostRegressor::plot_residuals() const}
+     *
+     * @return The plot.
+     */
+    public RPlot plotResiduals() {
+        return Rosetta.asObject(Rosetta.call(3127, this), RPlot.class);
+    }
+
+    /**
+     * The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+     *
+     * <p>C++: {@code datamunge::graphics::RLayout datamunge::XGBoostRegressor::plot_diagnostics() const}
+     *
+     * @return The layout of the standard figures.
+     */
+    public RLayout plotDiagnostics() {
+        return Rosetta.asObject(Rosetta.call(3128, this), RLayout.class);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * <p>Uses the C++ default for {@code top = 0}.
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::XGBoostRegressor::plot_importance(std::size_t top = 0) const}
+     *
+     * @return The plot.
+     */
+    public RPlot plotImportance() {
+        return Rosetta.asObject(Rosetta.call(3129, this), RPlot.class);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::XGBoostRegressor::plot_importance(std::size_t top = 0) const}
+     *
+     * @param top Draw only the {@code top} most important predictors; 0 draws all.
+     * @return The plot.
+     */
+    public RPlot plotImportance(long top) {
+        return Rosetta.asObject(Rosetta.call(3129, this, top), RPlot.class);
     }
 }

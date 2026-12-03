@@ -1,23 +1,13 @@
 /// @file sor.cpp
-/// @brief One checked forward relaxed producer with independently recomputed residuals.
-#include <cmath>
+/// @brief C++ API over the C implementation (datamunge/algorithms/sor.h).
+#include <datamunge/algorithms/sor.h>
 #include <datamunge/algorithms/sor.hpp>
-#include <limits>
-#include <stdexcept>
-#include <utility>
+#include <datamunge/base/bridge.hpp>
 /// @brief Canonical checked native producers and owned values.
 namespace datamunge::algorithms {
-/// @brief Private invocation-local checked producing helpers.
+/// @brief Private invocation-local wrapper helpers.
 namespace {
-/// @brief Convert actual finite widened arithmetic to a representable double.
-/// @param x Actual widened value.
-/// @return Representable double.
-double narrow(long double x) {
-  if (!std::isfinite(x) || std::abs(x) > std::numeric_limits<double>::max())
-    throw std::overflow_error("SOR: arithmetic range");
-  return static_cast<double>(x);
-}
-/// @brief Execute actual coordinate updates and post-sweep residuals.
+/// @brief Runs the C producer and converts (and releases) its result.
 /// @param A Complete matrix.
 /// @param b Complete RHS.
 /// @param o Controls/policies.
@@ -28,80 +18,38 @@ SORRun run(
     const std::vector<double>&              b,
     const SOROptions&                       o,
     bool                                    capture) {
-  const auto n = A.size(), limit = std::numeric_limits<std::size_t>::max();
-  if (b.size() != n || !std::isfinite(o.omega) || o.omega <= 0 || o.omega >= 2 ||
-      o.max_iterations < 0 || !std::isfinite(o.tolerance) || o.tolerance < 0)
-    throw std::invalid_argument("SOR: shape/controls");
-  if (n && n > limit / n)
-    throw std::length_error("SOR: cells capacity");
-  if (o.max_cells && n * n > o.max_cells)
-    throw std::length_error("SOR: matrix policy");
-  for (std::size_t i = 0; i < n; ++i) {
-    if (A[i].size() != n || !std::isfinite(b[i]))
-      throw std::invalid_argument("SOR: shape/RHS");
-    for (double v : A[i])
-      if (!std::isfinite(v))
-        throw std::invalid_argument("SOR: finite matrix");
-    if (A[i][i] == 0)
-      throw std::invalid_argument("SOR: diagonal");
+  std::vector<const double*> rows;
+  std::vector<std::size_t>   widths;
+  rows.reserve(A.size());
+  widths.reserve(A.size());
+  for (const auto& row : A) {
+    rows.push_back(row.data());
+    widths.push_back(row.size());
   }
-  SORRun r;
-  r.solution.x.assign(n, 0);
-  std::size_t visits = 0, retained = 0;
-  /// @brief Count one actual coefficient visit before overflow.
-  /// @param counter Actual selected visit accumulator.
-  auto visit = [&](std::size_t& counter) {
-    if (visits == limit || counter == limit ||
-        (o.max_coefficient_visits && visits >= o.max_coefficient_visits))
-      throw std::length_error("SOR: coefficient visits");
-    ++visits;
-    ++counter;
-  };
-  /// @brief Recompute the actual widened Euclidean residual from the current iterate.
-  /// @return Finite representable actual residual.
-  auto residual = [&]() {
-    long double norm = 0;
-    for (std::size_t i = 0; i < n; ++i) {
-      long double value = -static_cast<long double>(b[i]);
-      for (std::size_t j = 0; j < n; ++j) {
-        visit(r.residual_products);
-        value += static_cast<long double>(A[i][j]) * r.solution.x[j];
-      }
-      norm = std::hypot(norm, value);
-    }
-    return narrow(norm);
-  };
-  r.solution.residual  = residual();
-  r.initial_residual   = r.solution.residual;
-  r.solution.converged = r.solution.residual <= o.tolerance;
-  for (int it = 0; it < o.max_iterations && !r.solution.converged; ++it) {
-    for (std::size_t i = 0; i < n; ++i) {
-      long double value = b[i];
-      for (std::size_t j = 0; j < n; ++j)
-        if (j != i) {
-          visit(r.off_diagonal_visits);
-          value -= static_cast<long double>(A[i][j]) * r.solution.x[j];
-        }
-      const long double candidate = value / A[i][i];
-      r.solution.x[i]             = narrow(
-          (1 - static_cast<long double>(o.omega)) * r.solution.x[i] +
-          static_cast<long double>(o.omega) * candidate);
-      if (r.coordinate_updates == limit)
-        throw std::length_error("SOR: update capacity");
-      ++r.coordinate_updates;
-    }
-    r.solution.iterations = it + 1;
-    r.solution.residual   = residual();
-    r.solution.converged  = r.solution.residual <= o.tolerance;
-    if (capture) {
-      if (n == limit || retained > limit - n - 1)
-        throw std::length_error("SOR: history capacity");
-      retained += n + 1;
-      if (o.max_history_values && retained > o.max_history_values)
-        throw std::length_error("SOR: history");
-      r.sweeps.push_back({r.solution.iterations, r.solution.x, r.solution.residual});
-    }
-  }
+  const datamunge_algorithms_SOROptions c_options{
+      o.omega, o.max_iterations, o.tolerance, o.max_cells, o.max_coefficient_visits, o.max_history_values};
+  struct Owner {
+    datamunge_algorithms_SORRun c{};
+    ~Owner() { datamunge_algorithms_SORRun_free(&c); }
+  } owner;
+  base::check(datamunge_algorithms_sor_run(
+      rows.data(), widths.data(), A.size(), b.data(), b.size(), &c_options, capture, &owner.c));
+  const auto& c = owner.c;
+  SORRun      r;
+  r.solution.converged  = c.converged;
+  r.solution.x.assign(c.x, c.x + c.n);
+  r.solution.iterations = c.iterations;
+  r.solution.residual   = c.residual;
+  r.initial_residual    = c.initial_residual;
+  r.coordinate_updates  = c.coordinate_updates;
+  r.off_diagonal_visits = c.off_diagonal_visits;
+  r.residual_products   = c.residual_products;
+  r.sweeps.reserve(c.sweep_count);
+  for (std::size_t k = 0; k < c.sweep_count; ++k)
+    r.sweeps.push_back(
+        {c.sweep_iterations[k],
+         std::vector<double>(c.sweep_x + k * c.n, c.sweep_x + (k + 1) * c.n),
+         c.sweep_residuals[k]});
   return r;
 }
 } // namespace

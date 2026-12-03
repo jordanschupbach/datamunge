@@ -39,7 +39,7 @@ classdef Newton < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1665, false, varargin{:});
+      __datamunge__(-2, obj, 2020, false, varargin{:});
     end
     function varargout = optimize (obj, varargin)
       % optimize  Run Newton from the supplied point using the configured finite budget. Adds fixed damping to the supplied Hessian diagonal, solves with partial-pivot Gaussian elimination, and takes a full step. This is not a globalised line-search method; indefinite or nearly singular Hessians can increase the loss or produce huge steps. Stops on gradient norm. Dense O(p^3) solve/O(p^2) storage.
@@ -67,7 +67,7 @@ classdef Newton < datamunge.NativeObject
       %   C++: double datamunge::optim::Newton::optimize(HessianFunction & function, std::vector<double> & coordinates) const
       %
       %   See also: datamunge.trace_optimize(), datamunge.NewtonOptions
-      [varargout{1:max(nargout, 1)}] = __datamunge__(1663, obj, varargin{:});
+      [varargout{1:max(nargout, 1)}] = __datamunge__(2018, obj, varargin{:});
     end
     function r = options (obj)
       % options  Borrow this optimizer's stored configuration.
@@ -78,7 +78,7 @@ classdef Newton < datamunge.NativeObject
       %     r  datamunge.NewtonOptions: Const option reference, valid during this object's lifetime; no mutation.
       %
       %   C++: const NewtonOptions & datamunge::optim::Newton::options() const
-      r = __datamunge__(1664, obj);
+      r = __datamunge__(2019, obj);
     end
   end
 end

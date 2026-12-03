@@ -25,7 +25,7 @@ classdef ProximalFunction < datamunge.DifferentiableFunction
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 368, ~strcmp (class (obj), 'datamunge.ProximalFunction'), varargin{:});
+      __datamunge__(-2, obj, 389, ~strcmp (class (obj), 'datamunge.ProximalFunction'), varargin{:});
     end
     function r = proximal (obj, point, step)
       % proximal  C++ datamunge::optim::ProximalFunction::proximal.
@@ -40,7 +40,7 @@ classdef ProximalFunction < datamunge.DifferentiableFunction
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::optim::ProximalFunction::proximal(const std::vector<double> & point, double step)
-      r = __datamunge__(367, obj, point, step);
+      r = __datamunge__(388, obj, point, step);
     end
   end
 end

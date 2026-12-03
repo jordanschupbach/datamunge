@@ -37,6 +37,12 @@ struct SparseCSC {
 
     // y = A * x  (scatter-accumulate over columns)
     void spmv(const std::vector<T>& x, std::vector<T>& y) const {
+        if constexpr (sparse_detail::has_c<T>) {
+            if (y.size() == nrows && &x != &y && &values != &y) {
+                sparse_detail::spmv(c_view(), x.data(), y.data());
+                return;
+            }
+        }
         std::fill(y.begin(), y.end(), T{0});
         for (std::size_t j = 0; j < ncols; ++j)
             for (std::size_t k = col_ptr[j]; k < col_ptr[j + 1]; ++k)
@@ -47,6 +53,11 @@ struct SparseCSC {
         std::vector<T> y(nrows, T{0});
         spmv(x, y);
         return y;
+    }
+    /// @brief C view (double and float only).
+    /// @return The view; valid while the vectors are unchanged.
+    auto c_view() const {
+        return typename sparse_detail::views<T>::csc{nrows, ncols, values.size(), col_ptr.data(), row_idx.data(), values.data()};
     }
 };
 
@@ -60,6 +71,16 @@ template <typename T>
 SparseCSC<T> to_csc(const SparseCOO<T>& coo) {
     assert(coo.is_compressed() && "to_csc: call compress() first");
     const std::size_t n = coo.nnz();
+    if constexpr (sparse_detail::has_c<T>) {
+        SparseCSC<T> out;
+        out.nrows = coo.rows();
+        out.ncols = coo.cols();
+        out.row_idx.resize(n);
+        out.values.resize(n);
+        out.col_ptr.assign(coo.cols() + 1, 0);
+        base::check(sparse_detail::to_csc(coo.c_view(), out.col_ptr.data(), out.row_idx.data(), out.values.data()));
+        return out;
+    }
 
     // Permutation that sorts entries by (col, row)
     std::vector<std::size_t> order(n);
@@ -92,6 +113,14 @@ SparseCSC<T> to_csc(const SparseCOO<T>& coo) {
 template <typename T>
 SparseCOO<T> to_coo(const SparseCSC<T>& csc) {
     SparseCOO<T> out(csc.nrows, csc.ncols, csc.nnz());
+    if constexpr (sparse_detail::has_c<T>) {
+        std::vector<std::size_t> r(csc.nnz()), c(csc.nnz());
+        std::vector<T> v(csc.nnz());
+        sparse_detail::to_coo(csc.c_view(), r.data(), c.data(), v.data());
+        out.set_batch(r, c, v);
+        out.compress();
+        return out;
+    }
     for (std::size_t j = 0; j < csc.ncols; ++j)
         for (std::size_t k = csc.col_ptr[j]; k < csc.col_ptr[j + 1]; ++k)
             out.set(csc.row_idx[k], j, csc.values[k]);

@@ -2,6 +2,7 @@
 /// @file prim.hpp
 /// @brief Validated lazy-heap Prim with actual frontier events and selected work.
 #include <datamunge/algorithms/mst_result.hpp>
+#include <datamunge/algorithms/prim.h>
 #include <cstddef>
 #include <vector>
 namespace datamunge::algorithms {

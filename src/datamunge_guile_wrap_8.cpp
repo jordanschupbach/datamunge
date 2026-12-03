@@ -1417,20 +1417,29 @@ template<> struct Bound<datamunge::optim::InequalityConstrainedFunction> : std::
 template<> struct Copyable<datamunge::optim::InequalityConstrainedFunction> : std::false_type {};
 template<> struct Bound<datamunge::optim::ResidualFunction> : std::true_type {};
 template<> struct Copyable<datamunge::optim::ResidualFunction> : std::false_type {};
+template<> struct Bound<datamunge::bayes::NUTSOptions> : std::true_type {};
+template<> struct Bound<datamunge::bayes::NUTSResult> : std::true_type {};
+template<> struct Bound<datamunge::bayes::NUTS> : std::true_type {};
+template<> struct Bound<datamunge::Callback> : std::true_type {};
+template<> struct Bound<datamunge::graphics::RGB> : std::true_type {};
+template<> struct Bound<datamunge::graphics::DataSeries> : std::true_type {};
+template<> struct Bound<datamunge::graphics::ABLine> : std::true_type {};
+template<> struct Bound<datamunge::graphics::LegendEntry> : std::true_type {};
+template<> struct Bound<datamunge::graphics::Plot> : std::true_type {};
+template<> struct Bound<datamunge::graphics::RPlot> : std::true_type {};
+template<> struct Bound<datamunge::graphics::RLayout> : std::true_type {};
 template<> struct Bound<datamunge::bayes::GibbsOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::GibbsResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::GibbsSampler> : std::true_type {};
 template<> struct Bound<datamunge::bayes::HMCOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::HMCResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::HMC> : std::true_type {};
+template<> struct Bound<datamunge::bayes::HMCProposal> : std::true_type {};
 template<> struct Bound<datamunge::bayes::ImportanceSamplingOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::ImportanceSamplingResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::ImportanceSampling> : std::true_type {};
 template<> struct Bound<datamunge::bayes::MAPOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::MAP> : std::true_type {};
-template<> struct Bound<datamunge::bayes::NUTSOptions> : std::true_type {};
-template<> struct Bound<datamunge::bayes::NUTSResult> : std::true_type {};
-template<> struct Bound<datamunge::bayes::NUTS> : std::true_type {};
 template<> struct Bound<datamunge::bayes::RWMOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::RWMResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::RandomWalkMetropolis> : std::true_type {};
@@ -1486,29 +1495,39 @@ template<> struct Bound<datamunge::geometry::ConvexHullWork> : std::true_type {}
 template<> struct Bound<datamunge::geometry::HullEvent> : std::true_type {};
 template<> struct Bound<datamunge::geometry::ConvexHullAnalysis> : std::true_type {};
 template<> struct Bound<datamunge::geometry::ConvexHullTrace> : std::true_type {};
-template<> struct Bound<datamunge::Callback> : std::true_type {};
-template<> struct Bound<datamunge::graphics::RGB> : std::true_type {};
-template<> struct Bound<datamunge::graphics::DataSeries> : std::true_type {};
-template<> struct Bound<datamunge::graphics::ABLine> : std::true_type {};
-template<> struct Bound<datamunge::graphics::LegendEntry> : std::true_type {};
-template<> struct Bound<datamunge::graphics::Plot> : std::true_type {};
-template<> struct Bound<datamunge::graphics::RPlot> : std::true_type {};
-template<> struct Bound<datamunge::graphics::RLayout> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWResult> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWWork> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWComputation> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWTrace> : std::true_type {};
+template<> struct Bound<datamunge::geometry::KDNearestProbe> : std::true_type {};
+template<> struct Bound<datamunge::geometry::KDSearchWork> : std::true_type {};
+template<> struct Bound<datamunge::geometry::KDNearestTrace> : std::true_type {};
 template<> struct Bound<datamunge::geometry::KDTree2D> : std::true_type {};
 template<> struct Copyable<datamunge::geometry::KDTree2D> : std::false_type {};
 template<> struct Bound<datamunge::geometry::Circle> : std::true_type {};
+template<> struct Bound<datamunge::geometry::EnclosingCircleEvent> : std::true_type {};
+template<> struct Bound<datamunge::geometry::EnclosingCircleTrace> : std::true_type {};
+template<> struct Bound<datamunge::geometry::EnclosingCircleCheck> : std::true_type {};
+template<> struct Bound<datamunge::geometry::SegmentIntersectionRun> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonEarCandidate> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonEarClip> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonTriangulationOptions> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonTriangulationRun> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonTriangulationTrace> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DiameterResult> : std::true_type {};
-template<> struct Bound<datamunge::geometry::MinimumBoundingRectangle> : std::true_type {};
+template<> struct Bound<datamunge::geometry::DiameterOptions> : std::true_type {};
+template<> struct Bound<datamunge::geometry::CaliperEvent> : std::true_type {};
+template<> struct Bound<datamunge::geometry::DiameterRun> : std::true_type {};
 template<> struct Bound<datamunge::geometry::VoronoiDiagram> : std::true_type {};
 template<> struct Bound<datamunge::LinalgMatrix> : std::true_type {};
 template<> struct Bound<datamunge::ode::RHS> : std::true_type {};
 template<> struct Copyable<datamunge::ode::RHS> : std::false_type {};
 template<> struct Bound<datamunge::ode::ODEOptions> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODEExecutionLimits> : std::true_type {};
 template<> struct Bound<datamunge::ode::ODESolution> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODEEvaluation> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODEAttempt> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODETrace> : std::true_type {};
 template<> struct Bound<datamunge::ode::ODESolver> : std::true_type {};
 template<> struct Bound<datamunge::optim::ACOROptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::ACOR> : std::true_type {};
@@ -1559,6 +1578,10 @@ template<> struct Bound<datamunge::optim::HarmonySearchOptions> : std::true_type
 template<> struct Bound<datamunge::optim::HarmonySearch> : std::true_type {};
 template<> struct Bound<datamunge::optim::InteriorPointOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::InteriorPoint> : std::true_type {};
+template<> struct Bound<datamunge::optim::SurrogatePrediction> : std::true_type {};
+template<> struct Bound<datamunge::optim::GaussianJointPosterior> : std::true_type {};
+template<> struct Bound<datamunge::optim::GaussianProcessSurrogateOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::RBFGaussianProcessSurrogate> : std::true_type {};
 template<> struct Bound<datamunge::optim::LBFGSOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::LBFGS> : std::true_type {};
 template<> struct Bound<datamunge::optim::LevenbergMarquardtOptions> : std::true_type {};
@@ -1572,6 +1595,8 @@ template<> struct Bound<datamunge::optim::Nadam> : std::true_type {};
 template<> struct Bound<datamunge::optim::NewtonOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::Newton> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTemperingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::SwapAttempt> : std::true_type {};
+template<> struct Bound<datamunge::optim::TemperingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTempering> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSOOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSO> : std::true_type {};
@@ -1581,12 +1606,10 @@ template<> struct Bound<datamunge::optim::RandomizedBlockCoordinateDescentOption
 template<> struct Bound<datamunge::optim::RandomizedBlockCoordinateDescent> : std::true_type {};
 template<> struct Bound<datamunge::optim::RMSPropOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::RMSProp> : std::true_type {};
-template<> struct Bound<datamunge::optim::SurrogatePrediction> : std::true_type {};
-template<> struct Bound<datamunge::optim::GaussianProcessSurrogateOptions> : std::true_type {};
-template<> struct Bound<datamunge::optim::RBFGaussianProcessSurrogate> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGDOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGD> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::AnnealingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealing> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGAOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGA> : std::true_type {};
@@ -1598,13 +1621,19 @@ template<> struct Bound<datamunge::optim::TrustRegionNewtonOptions> : std::true_
 template<> struct Bound<datamunge::optim::TrustRegionNewton> : std::true_type {};
 template<> struct Bound<datamunge::optim::WhaleOptimizationOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::WhaleOptimization> : std::true_type {};
-template<> struct Bound<datamunge::fda::BSplineBasis> : std::true_type {};
 template<> struct Bound<datamunge::stats::HypothesisTestResult> : std::true_type {};
+template<> struct Bound<datamunge::fda::BSplineBasis> : std::true_type {};
+template<> struct Bound<datamunge::stats::GamesHowellComparison> : std::true_type {};
+template<> struct Bound<datamunge::stats::DunnComparison> : std::true_type {};
 template<> struct Bound<datamunge::stats::ARIMAOptions> : std::true_type {};
 template<> struct Bound<datamunge::stats::ARIMA> : std::true_type {};
 template<> struct Bound<datamunge::stats::KendallTau> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothingOptions> : std::true_type {};
+template<> struct Bound<datamunge::stats::ExponentialSmoothingComponents> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothing> : std::true_type {};
+template<> struct Bound<datamunge::stats::ProportionDifferenceInterval> : std::true_type {};
+template<> struct Bound<datamunge::stats::RiskRatioInterval> : std::true_type {};
+template<> struct Bound<datamunge::stats::PoissonRateInterval> : std::true_type {};
 template<> struct Bound<datamunge::Bspline> : std::true_type {};
 template<> struct Bound<datamunge::BSplineRegression> : std::true_type {};
 template<> struct Bound<datamunge::PSplineRegression> : std::true_type {};
@@ -1896,38 +1925,8 @@ struct rosetta_class_20_director final : datamunge::optim::ResidualFunction, ros
         rosetta_gg::pure_virtual("datamunge::optim::ResidualFunction::jacobian");
     }
 };
-struct rosetta_class_51_director final : datamunge::fem::ScalarField1D, rosetta_gg::Director {
-    template<class... A> explicit rosetta_class_51_director(A&&... arguments) : datamunge::fem::ScalarField1D(std::forward<A>(arguments)...) {}
-    double evaluate(double a0) override {
-        if (!scm_is_false(rosetta_self)) {
-            static SCM procedure = SCM_BOOL_F;
-            return rosetta_gg::invoke_method<double, double>(&procedure, "evaluate", rosetta_self, std::move(a0));
-        }
-        rosetta_gg::pure_virtual("datamunge::fem::ScalarField1D::evaluate");
-    }
-};
-struct rosetta_class_52_director final : datamunge::fem::ScalarField2D, rosetta_gg::Director {
-    template<class... A> explicit rosetta_class_52_director(A&&... arguments) : datamunge::fem::ScalarField2D(std::forward<A>(arguments)...) {}
-    double evaluate(double a0, double a1) override {
-        if (!scm_is_false(rosetta_self)) {
-            static SCM procedure = SCM_BOOL_F;
-            return rosetta_gg::invoke_method<double, double, double>(&procedure, "evaluate", rosetta_self, std::move(a0), std::move(a1));
-        }
-        rosetta_gg::pure_virtual("datamunge::fem::ScalarField2D::evaluate");
-    }
-};
-struct rosetta_class_73_director final : datamunge::filter::VectorFunction, rosetta_gg::Director {
-    template<class... A> explicit rosetta_class_73_director(A&&... arguments) : datamunge::filter::VectorFunction(std::forward<A>(arguments)...) {}
-    std::vector<double> evaluate(const std::vector<double> & a0) override {
-        if (!scm_is_false(rosetta_self)) {
-            static SCM procedure = SCM_BOOL_F;
-            return rosetta_gg::invoke_method<std::vector<double>, const std::vector<double> &>(&procedure, "evaluate", rosetta_self, a0);
-        }
-        rosetta_gg::pure_virtual("datamunge::filter::VectorFunction::evaluate");
-    }
-};
-struct rosetta_class_87_director final : datamunge::Callback, rosetta_gg::Director {
-    template<class... A> explicit rosetta_class_87_director(A&&... arguments) : datamunge::Callback(std::forward<A>(arguments)...) {}
+struct rosetta_class_24_director final : datamunge::Callback, rosetta_gg::Director {
+    template<class... A> explicit rosetta_class_24_director(A&&... arguments) : datamunge::Callback(std::forward<A>(arguments)...) {}
     double call(double a0) override {
         if (!scm_is_false(rosetta_self)) {
             static SCM procedure = SCM_BOOL_F;
@@ -1936,8 +1935,38 @@ struct rosetta_class_87_director final : datamunge::Callback, rosetta_gg::Direct
         return datamunge::Callback::call(std::move(a0));
     }
 };
-struct rosetta_class_105_director final : datamunge::ode::RHS, rosetta_gg::Director {
-    template<class... A> explicit rosetta_class_105_director(A&&... arguments) : datamunge::ode::RHS(std::forward<A>(arguments)...) {}
+struct rosetta_class_60_director final : datamunge::fem::ScalarField1D, rosetta_gg::Director {
+    template<class... A> explicit rosetta_class_60_director(A&&... arguments) : datamunge::fem::ScalarField1D(std::forward<A>(arguments)...) {}
+    double evaluate(double a0) override {
+        if (!scm_is_false(rosetta_self)) {
+            static SCM procedure = SCM_BOOL_F;
+            return rosetta_gg::invoke_method<double, double>(&procedure, "evaluate", rosetta_self, std::move(a0));
+        }
+        rosetta_gg::pure_virtual("datamunge::fem::ScalarField1D::evaluate");
+    }
+};
+struct rosetta_class_61_director final : datamunge::fem::ScalarField2D, rosetta_gg::Director {
+    template<class... A> explicit rosetta_class_61_director(A&&... arguments) : datamunge::fem::ScalarField2D(std::forward<A>(arguments)...) {}
+    double evaluate(double a0, double a1) override {
+        if (!scm_is_false(rosetta_self)) {
+            static SCM procedure = SCM_BOOL_F;
+            return rosetta_gg::invoke_method<double, double, double>(&procedure, "evaluate", rosetta_self, std::move(a0), std::move(a1));
+        }
+        rosetta_gg::pure_virtual("datamunge::fem::ScalarField2D::evaluate");
+    }
+};
+struct rosetta_class_82_director final : datamunge::filter::VectorFunction, rosetta_gg::Director {
+    template<class... A> explicit rosetta_class_82_director(A&&... arguments) : datamunge::filter::VectorFunction(std::forward<A>(arguments)...) {}
+    std::vector<double> evaluate(const std::vector<double> & a0) override {
+        if (!scm_is_false(rosetta_self)) {
+            static SCM procedure = SCM_BOOL_F;
+            return rosetta_gg::invoke_method<std::vector<double>, const std::vector<double> &>(&procedure, "evaluate", rosetta_self, a0);
+        }
+        rosetta_gg::pure_virtual("datamunge::filter::VectorFunction::evaluate");
+    }
+};
+struct rosetta_class_120_director final : datamunge::ode::RHS, rosetta_gg::Director {
+    template<class... A> explicit rosetta_class_120_director(A&&... arguments) : datamunge::ode::RHS(std::forward<A>(arguments)...) {}
     std::vector<double> evaluate(double a0, const std::vector<double> & a1) override {
         if (!scm_is_false(rosetta_self)) {
             static SCM procedure = SCM_BOOL_F;
@@ -1946,8 +1975,8 @@ struct rosetta_class_105_director final : datamunge::ode::RHS, rosetta_gg::Direc
         rosetta_gg::pure_virtual("datamunge::ode::RHS::evaluate");
     }
 };
-struct rosetta_class_123_director final : datamunge::optim::BayesianSurrogate, rosetta_gg::Director {
-    template<class... A> explicit rosetta_class_123_director(A&&... arguments) : datamunge::optim::BayesianSurrogate(std::forward<A>(arguments)...) {}
+struct rosetta_class_142_director final : datamunge::optim::BayesianSurrogate, rosetta_gg::Director {
+    template<class... A> explicit rosetta_class_142_director(A&&... arguments) : datamunge::optim::BayesianSurrogate(std::forward<A>(arguments)...) {}
     void fit(const std::vector<std::vector<double>> & a0, const std::vector<double> & a1) override {
         if (!scm_is_false(rosetta_self)) {
             static SCM procedure = SCM_BOOL_F;
@@ -1963,8 +1992,8 @@ struct rosetta_class_123_director final : datamunge::optim::BayesianSurrogate, r
         rosetta_gg::pure_virtual("datamunge::optim::BayesianSurrogate::acquisition");
     }
 };
-struct rosetta_class_181_director final : datamunge::optim::RBFGaussianProcessSurrogate, rosetta_gg::Director {
-    template<class... A> explicit rosetta_class_181_director(A&&... arguments) : datamunge::optim::RBFGaussianProcessSurrogate(std::forward<A>(arguments)...) {}
+struct rosetta_class_179_director final : datamunge::optim::RBFGaussianProcessSurrogate, rosetta_gg::Director {
+    template<class... A> explicit rosetta_class_179_director(A&&... arguments) : datamunge::optim::RBFGaussianProcessSurrogate(std::forward<A>(arguments)...) {}
     void fit(const std::vector<std::vector<double>> & a0, const std::vector<double> & a1) override {
         if (!scm_is_false(rosetta_self)) {
             static SCM procedure = SCM_BOOL_F;
@@ -1982,135 +2011,110 @@ struct rosetta_class_181_director final : datamunge::optim::RBFGaussianProcessSu
 };
 }
 namespace ROSETTA_GG_MODULE {
-SCM rosetta_function_813(SCM rest) {
-    return rosetta_gg::guard("poly-remainder", [&]() -> SCM {
+SCM rosetta_function_1016(SCM rest) {
+    return rosetta_gg::guard("complex-roots", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const bool fillable[] = {false, false};
-                SCM a[2]; long n = 0;
-                if (args.collect(2, 2, fillable, a, &n)
+                static const bool fillable[] = {false, true, true};
+                SCM a[3]; long n = 0;
+                if (args.collect(3, 1, fillable, a, &n)
                     && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const datamunge::algebra::Polynomial &>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<const datamunge::algebra::Polynomial &>::check(a[1], strict))) {
-                    if (n == 2) {
-                        rosetta_gg::Param<const datamunge::algebra::Polynomial &> p0(a[0]);
-                        rosetta_gg::Param<const datamunge::algebra::Polynomial &> p1(a[1]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::algebra::poly_remainder(p0.get(), p1.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("poly-remainder", "    (poly-remainder a:<polynomial> b:<polynomial>) -> <polynomial>\n", args, nullptr);
-    });
-}
-SCM rosetta_function_816(SCM rest) {
-    return rosetta_gg::guard("definite-integral", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false, false, false, false, true, true};
-                SCM a[6]; long n = 0;
-                if (args.collect(6, 4, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const datamunge::algebra::Expr &>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[1], strict))
-                    && (n <= 2 || SCM_UNBNDP(a[2]) || rosetta_gg::Param<double>::check(a[2], strict))
-                    && (n <= 3 || SCM_UNBNDP(a[3]) || rosetta_gg::Param<double>::check(a[3], strict))
-                    && (n <= 4 || SCM_UNBNDP(a[4]) || rosetta_gg::Param<double>::check(a[4], strict))
-                    && (n <= 5 || SCM_UNBNDP(a[5]) || rosetta_gg::Param<int>::check(a[5], strict))) {
-                    if (n == 4) {
-                        rosetta_gg::Param<const datamunge::algebra::Expr &> p0(a[0]);
-                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                        rosetta_gg::Param<double> p2(a[2]);
-                        rosetta_gg::Param<double> p3(a[3]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::algebra::definite_integral(p0.get(), p1.get(), p2.get(), p3.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                    if (n == 5) {
-                        rosetta_gg::Param<const datamunge::algebra::Expr &> p0(a[0]);
-                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                        rosetta_gg::Param<double> p2(a[2]);
-                        rosetta_gg::Param<double> p3(a[3]);
-                        auto p4 = SCM_UNBNDP(a[4]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1.0000000000000001E-9) : rosetta_gg::Param<double>(a[4]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::algebra::definite_integral(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                    if (n == 6) {
-                        rosetta_gg::Param<const datamunge::algebra::Expr &> p0(a[0]);
-                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
-                        rosetta_gg::Param<double> p2(a[2]);
-                        rosetta_gg::Param<double> p3(a[3]);
-                        auto p4 = SCM_UNBNDP(a[4]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1.0000000000000001E-9) : rosetta_gg::Param<double>(a[4]);
-                        auto p5 = SCM_UNBNDP(a[5]) ? rosetta_gg::Param<int>(rosetta_gg::fill, 50) : rosetta_gg::Param<int>(a[5]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::algebra::definite_integral(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("definite-integral", "    (definite-integral f:<expr> var:string a:real b:real tolerance\?:real max-depth\?:exact integer) -> real\n", args, nullptr);
-    });
-}
-SCM rosetta_function_823(SCM rest) {
-    return rosetta_gg::guard("poly-extended-gcd", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false, false};
-                SCM a[2]; long n = 0;
-                if (args.collect(2, 2, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const datamunge::algebra::Polynomial &>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<const datamunge::algebra::Polynomial &>::check(a[1], strict))) {
-                    if (n == 2) {
-                        rosetta_gg::Param<const datamunge::algebra::Polynomial &> p0(a[0]);
-                        rosetta_gg::Param<const datamunge::algebra::Polynomial &> p1(a[1]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::algebra::poly_extended_gcd(p0.get(), p1.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("poly-extended-gcd", "    (poly-extended-gcd a:<polynomial> b:<polynomial>) -> <poly-extended-gcd-result>\n", args, nullptr);
-    });
-}
-SCM rosetta_function_869(SCM rest) {
-    return rosetta_gg::guard("leapfrog-gaussian-acceptance", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false, false, false, true};
-                SCM a[4]; long n = 0;
-                if (args.collect(4, 3, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<double>::check(a[0], strict))
                     && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<unsigned long>::check(a[1], strict))
-                    && (n <= 2 || SCM_UNBNDP(a[2]) || rosetta_gg::Param<double>::check(a[2], strict))
-                    && (n <= 3 || SCM_UNBNDP(a[3]) || rosetta_gg::Param<unsigned long>::check(a[3], strict))) {
-                    if (n == 3) {
-                        rosetta_gg::Param<double> p0(a[0]);
-                        rosetta_gg::Param<unsigned long> p1(a[1]);
-                        rosetta_gg::Param<double> p2(a[2]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::bayes::leapfrog_gaussian_acceptance(p0.get(), p1.get(), p2.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
+                    && (n <= 2 || SCM_UNBNDP(a[2]) || rosetta_gg::Param<double>::check(a[2], strict))) {
+                    if (n == 1) {
+                        rosetta_gg::Param<const datamunge::algebra::Polynomial &> p0(a[0]);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::algebra::complex_roots(p0.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
                         return result;
                     }
-                    if (n == 4) {
-                        rosetta_gg::Param<double> p0(a[0]);
-                        rosetta_gg::Param<unsigned long> p1(a[1]);
-                        rosetta_gg::Param<double> p2(a[2]);
-                        auto p3 = SCM_UNBNDP(a[3]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 4096) : rosetta_gg::Param<unsigned long>(a[3]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::bayes::leapfrog_gaussian_acceptance(p0.get(), p1.get(), p2.get(), p3.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
+                    if (n == 2) {
+                        rosetta_gg::Param<const datamunge::algebra::Polynomial &> p0(a[0]);
+                        auto p1 = SCM_UNBNDP(a[1]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 200) : rosetta_gg::Param<unsigned long>(a[1]);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::algebra::complex_roots(p0.get(), p1.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_gg::Param<const datamunge::algebra::Polynomial &> p0(a[0]);
+                        auto p1 = SCM_UNBNDP(a[1]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 200) : rosetta_gg::Param<unsigned long>(a[1]);
+                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 9.9999999999999998E-13) : rosetta_gg::Param<double>(a[2]);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::algebra::complex_roots(p0.get(), p1.get(), p2.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("leapfrog-gaussian-acceptance", "    (leapfrog-gaussian-acceptance step-size:real num-steps:exact integer sd:real angles\?:exact integer) -> real\n", args, nullptr);
+        rosetta_gg::no_overload("complex-roots", "    (complex-roots p:<polynomial> max-iterations\?:exact integer tolerance\?:real) -> list of <complex_>\n", args, nullptr);
     });
 }
-SCM rosetta_function_870(SCM rest) {
+SCM rosetta_function_1030(SCM rest) {
+    return rosetta_gg::guard("to-integer", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(1, 1, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<double>::check(a[0], strict))) {
+                    if (n == 1) {
+                        rosetta_gg::Param<double> p0(a[0]);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::algebra::detail::to_integer(p0.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("to-integer", "    (to-integer v:real) -> exact integer\n", args, nullptr);
+    });
+}
+SCM rosetta_function_1032(SCM rest) {
+    return rosetta_gg::guard("mod-inverse", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false, false};
+                SCM a[2]; long n = 0;
+                if (args.collect(2, 2, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<double>::check(a[0], strict))
+                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<double>::check(a[1], strict))) {
+                    if (n == 2) {
+                        rosetta_gg::Param<double> p0(a[0]);
+                        rosetta_gg::Param<double> p1(a[1]);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::algebra::mod_inverse(p0.get(), p1.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("mod-inverse", "    (mod-inverse a:real m:real) -> real\n", args, nullptr);
+    });
+}
+SCM rosetta_function_1035(SCM rest) {
+    return rosetta_gg::guard("gf-derivative", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false, false};
+                SCM a[2]; long n = 0;
+                if (args.collect(2, 2, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::vector<long long> &>::check(a[0], strict))
+                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<long long>::check(a[1], strict))) {
+                    if (n == 2) {
+                        rosetta_gg::Param<const std::vector<long long> &> p0(a[0]);
+                        rosetta_gg::Param<long long> p1(a[1]);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::algebra::detail::gf_derivative(p0.get(), p1.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("gf-derivative", "    (gf-derivative a:list of exact integer p:exact integer) -> list of exact integer\n", args, nullptr);
+    });
+}
+SCM rosetta_function_1053(SCM rest) {
     return rosetta_gg::guard("gaussian-importance-efficiency", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -2133,53 +2137,8 @@ SCM rosetta_function_870(SCM rest) {
         rosetta_gg::no_overload("gaussian-importance-efficiency", "    (gaussian-importance-efficiency scale:real dimension:exact integer) -> real\n", args, nullptr);
     });
 }
-SCM rosetta_function_883(SCM rest) {
-    return rosetta_gg::guard("shi-tomasi-corners", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false, true, true, true};
-                SCM a[4]; long n = 0;
-                if (args.collect(4, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const datamunge::image::Image &>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<double>::check(a[1], strict))
-                    && (n <= 2 || SCM_UNBNDP(a[2]) || rosetta_gg::Param<double>::check(a[2], strict))
-                    && (n <= 3 || SCM_UNBNDP(a[3]) || rosetta_gg::Param<int>::check(a[3], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const datamunge::image::Image &> p0(a[0]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::cv::shi_tomasi_corners(p0.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                    if (n == 2) {
-                        rosetta_gg::Param<const datamunge::image::Image &> p0(a[0]);
-                        auto p1 = SCM_UNBNDP(a[1]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1.0) : rosetta_gg::Param<double>(a[1]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::cv::shi_tomasi_corners(p0.get(), p1.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                    if (n == 3) {
-                        rosetta_gg::Param<const datamunge::image::Image &> p0(a[0]);
-                        auto p1 = SCM_UNBNDP(a[1]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1.0) : rosetta_gg::Param<double>(a[1]);
-                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 0.01) : rosetta_gg::Param<double>(a[2]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::cv::shi_tomasi_corners(p0.get(), p1.get(), p2.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                    if (n == 4) {
-                        rosetta_gg::Param<const datamunge::image::Image &> p0(a[0]);
-                        auto p1 = SCM_UNBNDP(a[1]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1.0) : rosetta_gg::Param<double>(a[1]);
-                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 0.01) : rosetta_gg::Param<double>(a[2]);
-                        auto p3 = SCM_UNBNDP(a[3]) ? rosetta_gg::Param<int>(rosetta_gg::fill, 3) : rosetta_gg::Param<int>(a[3]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::cv::shi_tomasi_corners(p0.get(), p1.get(), p2.get(), p3.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("shi-tomasi-corners", "    (shi-tomasi-corners img:<image> sigma\?:real threshold-ratio\?:real nms-radius\?:exact integer) -> list of <corner>\n", args, nullptr);
-    });
-}
-SCM rosetta_function_896(SCM rest) {
-    return rosetta_gg::guard("gaussian-kernel", [&]() -> SCM {
+SCM rosetta_function_1057(SCM rest) {
+    return rosetta_gg::guard("to-grayscale", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2187,20 +2146,20 @@ SCM rosetta_function_896(SCM rest) {
                 static const bool fillable[] = {false};
                 SCM a[1]; long n = 0;
                 if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<double>::check(a[0], strict))) {
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const datamunge::image::Image &>::check(a[0], strict))) {
                     if (n == 1) {
-                        rosetta_gg::Param<double> p0(a[0]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::image::gaussian_kernel(p0.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
+                        rosetta_gg::Param<const datamunge::image::Image &> p0(a[0]);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::image::to_grayscale(p0.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("gaussian-kernel", "    (gaussian-kernel sigma:real) -> list of real\n", args, nullptr);
+        rosetta_gg::no_overload("to-grayscale", "    (to-grayscale src:<image>) -> <image>\n", args, nullptr);
     });
 }
-SCM rosetta_function_908(SCM rest) {
-    return rosetta_gg::guard("crop", [&]() -> SCM {
+SCM rosetta_function_1064(SCM rest) {
+    return rosetta_gg::guard("extract-local-maxima", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2208,27 +2167,27 @@ SCM rosetta_function_908(SCM rest) {
                 static const bool fillable[] = {false, false, false, false, false};
                 SCM a[5]; long n = 0;
                 if (args.collect(5, 5, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const datamunge::image::Image &>::check(a[0], strict))
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::vector<double> &>::check(a[0], strict))
                     && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<int>::check(a[1], strict))
                     && (n <= 2 || SCM_UNBNDP(a[2]) || rosetta_gg::Param<int>::check(a[2], strict))
-                    && (n <= 3 || SCM_UNBNDP(a[3]) || rosetta_gg::Param<int>::check(a[3], strict))
+                    && (n <= 3 || SCM_UNBNDP(a[3]) || rosetta_gg::Param<double>::check(a[3], strict))
                     && (n <= 4 || SCM_UNBNDP(a[4]) || rosetta_gg::Param<int>::check(a[4], strict))) {
                     if (n == 5) {
-                        rosetta_gg::Param<const datamunge::image::Image &> p0(a[0]);
+                        rosetta_gg::Param<const std::vector<double> &> p0(a[0]);
                         rosetta_gg::Param<int> p1(a[1]);
                         rosetta_gg::Param<int> p2(a[2]);
-                        rosetta_gg::Param<int> p3(a[3]);
+                        rosetta_gg::Param<double> p3(a[3]);
                         rosetta_gg::Param<int> p4(a[4]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::image::crop(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::cv::detail::extract_local_maxima(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("crop", "    (crop src:<image> x:exact integer y:exact integer width:exact integer height:exact integer) -> <image>\n", args, nullptr);
+        rosetta_gg::no_overload("extract-local-maxima", "    (extract-local-maxima response:list of real width:exact integer height:exact integer threshold:real nms-radius:exact integer) -> list of <corner>\n", args, nullptr);
     });
 }
-SCM rosetta_function_933(SCM rest) {
+SCM rosetta_function_1116(SCM rest) {
     return rosetta_gg::guard("boundary-nodes", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -2249,8 +2208,8 @@ SCM rosetta_function_933(SCM rest) {
         rosetta_gg::no_overload("boundary-nodes", "    (boundary-nodes mesh:<mesh2-d>) -> list of exact integer\n", args, nullptr);
     });
 }
-SCM rosetta_function_946(SCM rest) {
-    return rosetta_gg::guard("dynamic-time-warping", [&]() -> SCM {
+SCM rosetta_function_1136(SCM rest) {
+    return rosetta_gg::guard("circle-from-two-points", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2258,21 +2217,21 @@ SCM rosetta_function_946(SCM rest) {
                 static const bool fillable[] = {false, false};
                 SCM a[2]; long n = 0;
                 if (args.collect(2, 2, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::vector<double> &>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<const std::vector<double> &>::check(a[1], strict))) {
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const datamunge::geometry::Point2D &>::check(a[0], strict))
+                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<const datamunge::geometry::Point2D &>::check(a[1], strict))) {
                     if (n == 2) {
-                        rosetta_gg::Param<const std::vector<double> &> p0(a[0]);
-                        rosetta_gg::Param<const std::vector<double> &> p1(a[1]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::geometry::dynamic_time_warping(p0.get(), p1.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
+                        rosetta_gg::Param<const datamunge::geometry::Point2D &> p0(a[0]);
+                        rosetta_gg::Param<const datamunge::geometry::Point2D &> p1(a[1]);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::geometry::detail::circle_from_two_points(p0.get(), p1.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("dynamic-time-warping", "    (dynamic-time-warping a:list of real b:list of real) -> <dtw-result>\n", args, nullptr);
+        rosetta_gg::no_overload("circle-from-two-points", "    (circle-from-two-points a:<point2-d> b:<point2-d>) -> <circle>\n", args, nullptr);
     });
 }
-SCM rosetta_function_960(SCM rest) {
+SCM rosetta_function_1140(SCM rest) {
     return rosetta_gg::guard("convex-polygon\?", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -2293,8 +2252,8 @@ SCM rosetta_function_960(SCM rest) {
         rosetta_gg::no_overload("convex-polygon\?", "    (convex-polygon\? vertices:list of <point2-d>) -> boolean\n", args, nullptr);
     });
 }
-SCM rosetta_function_961(SCM rest) {
-    return rosetta_gg::guard("orientation", [&]() -> SCM {
+SCM rosetta_function_1147(SCM rest) {
+    return rosetta_gg::guard("inside-clip-edge\?", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2309,90 +2268,106 @@ SCM rosetta_function_961(SCM rest) {
                         rosetta_gg::Param<const datamunge::geometry::Point2D &> p0(a[0]);
                         rosetta_gg::Param<const datamunge::geometry::Point2D &> p1(a[1]);
                         rosetta_gg::Param<const datamunge::geometry::Point2D &> p2(a[2]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::geometry::orientation(p0.get(), p1.get(), p2.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::geometry::detail::inside_clip_edge(p0.get(), p1.get(), p2.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("orientation", "    (orientation a:<point2-d> b:<point2-d> c:<point2-d>) -> symbol (one of collinear, clockwise, counter-clockwise)\n", args, nullptr);
+        rosetta_gg::no_overload("inside-clip-edge\?", "    (inside-clip-edge\? p:<point2-d> edge-a:<point2-d> edge-b:<point2-d>) -> boolean\n", args, nullptr);
     });
 }
-SCM rosetta_function_1003(SCM rest) {
-    return rosetta_gg::guard("ks-test-one-sample-uniform", [&]() -> SCM {
+SCM rosetta_function_1152(SCM rest) {
+    return rosetta_gg::guard("triangulate-polygon-trace", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const bool fillable[] = {false, true, true, true};
-                SCM a[4]; long n = 0;
-                if (args.collect(4, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::vector<double> &>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<double>::check(a[1], strict))
-                    && (n <= 2 || SCM_UNBNDP(a[2]) || rosetta_gg::Param<double>::check(a[2], strict))
-                    && (n <= 3 || SCM_UNBNDP(a[3]) || rosetta_gg::Param<datamunge::stats::Alternative>::check(a[3], strict))) {
+                static const bool fillable[] = {false, false};
+                SCM a[2]; long n = 0;
+                if (args.collect(2, 1, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::vector<datamunge::geometry::Point2D> &>::check(a[0], strict))
+                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<datamunge::geometry::PolygonTriangulationOptions>::check(a[1], strict))) {
                     if (n == 1) {
-                        rosetta_gg::Param<const std::vector<double> &> p0(a[0]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::stats::ks_test_one_sample_uniform(p0.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
+                        rosetta_gg::Param<const std::vector<datamunge::geometry::Point2D> &> p0(a[0]);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::geometry::triangulate_polygon_trace(p0.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
                         return result;
                     }
                     if (n == 2) {
-                        rosetta_gg::Param<const std::vector<double> &> p0(a[0]);
-                        auto p1 = SCM_UNBNDP(a[1]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 0.0) : rosetta_gg::Param<double>(a[1]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::stats::ks_test_one_sample_uniform(p0.get(), p1.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
+                        rosetta_gg::Param<const std::vector<datamunge::geometry::Point2D> &> p0(a[0]);
+                        rosetta_gg::Param<datamunge::geometry::PolygonTriangulationOptions> p1(a[1]);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::geometry::triangulate_polygon_trace(p0.get(), p1.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
                         return result;
                     }
+                }
+            }
+        }
+        rosetta_gg::no_overload("triangulate-polygon-trace", "    (triangulate-polygon-trace polygon:list of <point2-d> options\?:<polygon-triangulation-options>) -> <polygon-triangulation-trace>\n", args, nullptr);
+    });
+}
+SCM rosetta_function_1163(SCM rest) {
+    return rosetta_gg::guard("set-pixel-clipped!", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false, false, false, false};
+                SCM a[4]; long n = 0;
+                if (args.collect(4, 4, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<datamunge::image::Image &>::check(a[0], strict))
+                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<int>::check(a[1], strict))
+                    && (n <= 2 || SCM_UNBNDP(a[2]) || rosetta_gg::Param<int>::check(a[2], strict))
+                    && (n <= 3 || SCM_UNBNDP(a[3]) || rosetta_gg::Param<const datamunge::image::Pixel &>::check(a[3], strict))) {
+                    if (n == 4) {
+                        rosetta_gg::Param<datamunge::image::Image &> p0(a[0]);
+                        rosetta_gg::Param<int> p1(a[1]);
+                        rosetta_gg::Param<int> p2(a[2]);
+                        rosetta_gg::Param<const datamunge::image::Pixel &> p3(a[3]);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::image::detail::set_pixel_clipped(p0.get(), p1.get(), p2.get(), p3.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("set-pixel-clipped!", "    (set-pixel-clipped! img:<image> x:exact integer y:exact integer color:<pixel>)\n", args, nullptr);
+    });
+}
+SCM rosetta_function_1178(SCM rest) {
+    return rosetta_gg::guard("probability-of-improvement", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false, false, false, true};
+                SCM a[4]; long n = 0;
+                if (args.collect(4, 3, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<double>::check(a[0], strict))
+                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<double>::check(a[1], strict))
+                    && (n <= 2 || SCM_UNBNDP(a[2]) || rosetta_gg::Param<double>::check(a[2], strict))
+                    && (n <= 3 || SCM_UNBNDP(a[3]) || rosetta_gg::Param<double>::check(a[3], strict))) {
                     if (n == 3) {
-                        rosetta_gg::Param<const std::vector<double> &> p0(a[0]);
-                        auto p1 = SCM_UNBNDP(a[1]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 0.0) : rosetta_gg::Param<double>(a[1]);
-                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1.0) : rosetta_gg::Param<double>(a[2]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::stats::ks_test_one_sample_uniform(p0.get(), p1.get(), p2.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
+                        rosetta_gg::Param<double> p0(a[0]);
+                        rosetta_gg::Param<double> p1(a[1]);
+                        rosetta_gg::Param<double> p2(a[2]);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::optim::probability_of_improvement(p0.get(), p1.get(), p2.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
                         return result;
                     }
                     if (n == 4) {
-                        rosetta_gg::Param<const std::vector<double> &> p0(a[0]);
-                        auto p1 = SCM_UNBNDP(a[1]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 0.0) : rosetta_gg::Param<double>(a[1]);
-                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1.0) : rosetta_gg::Param<double>(a[2]);
-                        auto p3 = SCM_UNBNDP(a[3]) ? rosetta_gg::Param<datamunge::stats::Alternative>(rosetta_gg::fill, ::datamunge::stats::Alternative::TwoSided) : rosetta_gg::Param<datamunge::stats::Alternative>(a[3]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::stats::ks_test_one_sample_uniform(p0.get(), p1.get(), p2.get(), p3.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
+                        rosetta_gg::Param<double> p0(a[0]);
+                        rosetta_gg::Param<double> p1(a[1]);
+                        rosetta_gg::Param<double> p2(a[2]);
+                        auto p3 = SCM_UNBNDP(a[3]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 0.0) : rosetta_gg::Param<double>(a[3]);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::optim::probability_of_improvement(p0.get(), p1.get(), p2.get(), p3.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("ks-test-one-sample-uniform", "    (ks-test-one-sample-uniform x:list of real lower\?:real upper\?:real alternative\?:symbol (one of two-sided, less, greater)) -> <hypothesis-test-result>\n", args, nullptr);
+        rosetta_gg::no_overload("probability-of-improvement", "    (probability-of-improvement mean:real sd:real incumbent:real exploration\?:real) -> real\n", args, nullptr);
     });
 }
-SCM rosetta_function_1006(SCM rest) {
-    return rosetta_gg::guard("p-adjust", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false, true};
-                SCM a[2]; long n = 0;
-                if (args.collect(2, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::vector<double> &>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<datamunge::stats::PAdjustMethod>::check(a[1], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const std::vector<double> &> p0(a[0]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::stats::p_adjust(p0.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                    if (n == 2) {
-                        rosetta_gg::Param<const std::vector<double> &> p0(a[0]);
-                        auto p1 = SCM_UNBNDP(a[1]) ? rosetta_gg::Param<datamunge::stats::PAdjustMethod>(rosetta_gg::fill, ::datamunge::stats::PAdjustMethod::BH) : rosetta_gg::Param<datamunge::stats::PAdjustMethod>(a[1]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::stats::p_adjust(p0.get(), p1.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("p-adjust", "    (p-adjust p:list of real method_\?:symbol (one of bonferroni, holm, hochberg, hommel, bh, by, none)) -> list of real\n", args, nullptr);
-    });
-}
-SCM rosetta_function_1020(SCM rest) {
-    return rosetta_gg::guard("hello", [&]() -> SCM {
+SCM rosetta_function_1226(SCM rest) {
+    return rosetta_gg::guard("iris", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2401,17 +2376,17 @@ SCM rosetta_function_1020(SCM rest) {
                 SCM a[1]; long n = 0;
                 if (args.collect(0, 0, fillable, a, &n)) {
                     if (n == 0) {
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::hello(); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::data::iris(); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("hello", "    (hello)\n", args, nullptr);
+        rosetta_gg::no_overload("iris", "    (iris) -> <data-frame> or #f\n", args, nullptr);
     });
 }
-SCM rosetta_function_1025(SCM rest) {
-    return rosetta_gg::guard("make-dpair", [&]() -> SCM {
+SCM rosetta_function_1244(SCM rest) {
+    return rosetta_gg::guard("refine-basis", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2419,42 +2394,21 @@ SCM rosetta_function_1025(SCM rest) {
                 static const bool fillable[] = {false, false};
                 SCM a[2]; long n = 0;
                 if (args.collect(2, 2, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<double>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<double>::check(a[1], strict))) {
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const datamunge::fda::BSplineBasis &>::check(a[0], strict))
+                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<const std::vector<double> &>::check(a[1], strict))) {
                     if (n == 2) {
-                        rosetta_gg::Param<double> p0(a[0]);
-                        rosetta_gg::Param<double> p1(a[1]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::make_dpair(p0.get(), p1.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
+                        rosetta_gg::Param<const datamunge::fda::BSplineBasis &> p0(a[0]);
+                        rosetta_gg::Param<const std::vector<double> &> p1(a[1]);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::fda::refine_basis(p0.get(), p1.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("make-dpair", "    (make-dpair a:real b:real) -> pair (real . real)\n", args, nullptr);
+        rosetta_gg::no_overload("refine-basis", "    (refine-basis basis:<b-spline-basis> inserted-knots:list of real) -> <b-spline-refinement>\n", args, nullptr);
     });
 }
-SCM rosetta_function_1026(SCM rest) {
-    return rosetta_gg::guard("sum-dpair", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::pair<double, double> &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const std::pair<double, double> &> p0(a[0]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::sum_dpair(p0.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("sum-dpair", "    (sum-dpair values:pair (real . real)) -> real\n", args, nullptr);
-    });
-}
-SCM rosetta_function_1107(SCM self, SCM rest) {
+SCM rosetta_function_1306(SCM self, SCM rest) {
     return rosetta_gg::guard("numerator", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -2474,7 +2428,7 @@ SCM rosetta_function_1107(SCM self, SCM rest) {
         rosetta_gg::no_overload("numerator", "    (numerator self) -> <polynomial>\n", args, &self);
     });
 }
-SCM rosetta_function_1108(SCM self, SCM rest) {
+SCM rosetta_function_1307(SCM self, SCM rest) {
     return rosetta_gg::guard("denominator", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -2494,7 +2448,7 @@ SCM rosetta_function_1108(SCM self, SCM rest) {
         rosetta_gg::no_overload("denominator", "    (denominator self) -> <polynomial>\n", args, &self);
     });
 }
-SCM rosetta_function_1109(SCM self, SCM rest) {
+SCM rosetta_function_1308(SCM self, SCM rest) {
     return rosetta_gg::guard("evaluate", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -2516,7 +2470,7 @@ SCM rosetta_function_1109(SCM self, SCM rest) {
         rosetta_gg::no_overload("evaluate", "    (evaluate self x:real) -> real\n", args, &self);
     });
 }
-SCM rosetta_function_1110(SCM self, SCM rest) {
+SCM rosetta_function_1309(SCM self, SCM rest) {
     return rosetta_gg::guard("add", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -2538,7 +2492,7 @@ SCM rosetta_function_1110(SCM self, SCM rest) {
         rosetta_gg::no_overload("add", "    (add self other:<rational-function>) -> <rational-function>\n", args, &self);
     });
 }
-SCM rosetta_function_1111(SCM self, SCM rest) {
+SCM rosetta_function_1310(SCM self, SCM rest) {
     return rosetta_gg::guard("subtract", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -2560,7 +2514,7 @@ SCM rosetta_function_1111(SCM self, SCM rest) {
         rosetta_gg::no_overload("subtract", "    (subtract self other:<rational-function>) -> <rational-function>\n", args, &self);
     });
 }
-SCM rosetta_function_1112(SCM self, SCM rest) {
+SCM rosetta_function_1311(SCM self, SCM rest) {
     return rosetta_gg::guard("multiply", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -2582,7 +2536,7 @@ SCM rosetta_function_1112(SCM self, SCM rest) {
         rosetta_gg::no_overload("multiply", "    (multiply self other:<rational-function>) -> <rational-function>\n", args, &self);
     });
 }
-SCM rosetta_function_1113(SCM self, SCM rest) {
+SCM rosetta_function_1312(SCM self, SCM rest) {
     return rosetta_gg::guard("divide", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -2604,7 +2558,7 @@ SCM rosetta_function_1113(SCM self, SCM rest) {
         rosetta_gg::no_overload("divide", "    (divide self other:<rational-function>) -> <rational-function>\n", args, &self);
     });
 }
-SCM rosetta_function_1114(SCM self, SCM rest) {
+SCM rosetta_function_1313(SCM self, SCM rest) {
     return rosetta_gg::guard("to-string", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -2624,7 +2578,7 @@ SCM rosetta_function_1114(SCM self, SCM rest) {
         rosetta_gg::no_overload("to-string", "    (to-string self) -> string\n", args, &self);
     });
 }
-SCM rosetta_function_1115(SCM self, SCM rest) {
+SCM rosetta_function_1314(SCM self, SCM rest) {
     return rosetta_gg::guard("to-tex", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -2699,36 +2653,34 @@ SCM rosetta_class_11_construct(SCM self, SCM rest) {
         }
         rosetta_gg::no_overload("make <rational-function>", "    (make <rational-function>)\n    (make <rational-function> numerator:<polynomial> denominator:<polynomial>)\n", args, nullptr);
 }
-SCM rosetta_function_1126(SCM self, SCM rest) {
-    return rosetta_gg::guard("proximal", [&]() -> SCM {
+SCM rosetta_function_1315(SCM self, SCM rest) {
+    return rosetta_gg::guard("evaluate", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const bool fillable[] = {false, false};
-                SCM a[2]; long n = 0;
-                if (args.collect(2, 2, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::vector<double> &>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<double>::check(a[1], strict))) {
-                    if (n == 2) {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(1, 1, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::vector<double> &>::check(a[0], strict))) {
+                    if (n == 1) {
                         rosetta_gg::Param<const std::vector<double> &> p0(a[0]);
-                        rosetta_gg::Param<double> p1(a[1]);
-                        auto* native = rosetta_gg::native<datamunge::optim::ProximalFunction>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { if (rosetta_gg::is_director(self)) rosetta_gg::pure_virtual("datamunge::optim::ProximalFunction::proximal"); return native->proximal(p0.get(), p1.get()); }, self, rosetta_gg::Return::automatic);
+                        auto* native = rosetta_gg::native<datamunge::optim::ArbitraryFunction>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { if (rosetta_gg::is_director(self)) rosetta_gg::pure_virtual("datamunge::optim::ArbitraryFunction::evaluate"); return native->evaluate(p0.get()); }, self, rosetta_gg::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("proximal", "    (proximal self point:list of real step:real) -> list of real\n", args, &self);
+        rosetta_gg::no_overload("evaluate", "    (evaluate self coordinates:list of real) -> real\n", args, &self);
     });
 }
-SCM rosetta_class_16_construct(SCM self, SCM rest) {
+SCM rosetta_class_12_construct(SCM self, SCM rest) {
         rosetta_gg::Args args(rest);
         auto* object = rosetta_gg::instance(self);
         if (!object) object = rosetta_gg::attach(self);
         if (object->ptr) rosetta_gg::fail(rosetta_gg::Kind::runtime, "native object already initialized");
-        const bool director = !scm_is_eq(scm_class_of(self), rosetta_gg::Info<datamunge::optim::ProximalFunction>::value.klass);
+        const bool director = !scm_is_eq(scm_class_of(self), rosetta_gg::Info<datamunge::optim::ArbitraryFunction>::value.klass);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
@@ -2736,26 +2688,277 @@ SCM rosetta_class_16_construct(SCM self, SCM rest) {
                 SCM a[1]; long n = 0;
                 if (args.collect(0, 0, fillable, a, &n)) {
                     if (n == 0) {
-                        datamunge::optim::ProximalFunction* created = nullptr;
-                        if (director) created = new rosetta_class_16_director();
-                        else rosetta_gg::fail(rosetta_gg::Kind::type, "<proximal-function> is abstract; subclass it with define-class and implement its pure virtual methods");
-                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::optim::ProximalFunction>::value;
+                        datamunge::optim::ArbitraryFunction* created = nullptr;
+                        if (director) created = new rosetta_class_12_director();
+                        else rosetta_gg::fail(rosetta_gg::Kind::type, "<arbitrary-function> is abstract; subclass it with define-class and implement its pure virtual methods");
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::optim::ArbitraryFunction>::value;
                         object->owned = true; object->director = director;
-                        if (director) static_cast<rosetta_gg::Director*>(static_cast<rosetta_class_16_director*>(created))->rosetta_self = self;
+                        if (director) static_cast<rosetta_gg::Director*>(static_cast<rosetta_class_12_director*>(created))->rosetta_self = self;
                         return SCM_UNSPECIFIED;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("make <proximal-function>", "    (make <proximal-function>)\n", args, nullptr);
+        rosetta_gg::no_overload("make <arbitrary-function>", "    (make <arbitrary-function>)\n", args, nullptr);
 }
-SCM rosetta_field_401_get(SCM self) {
+SCM rosetta_field_397_get(SCM self) {
+    return rosetta_gg::guard("r", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::image::Pixel>(self);
+        return rosetta_gg::result<decltype((native->r))>(native->r, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_397_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-r!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::image::Pixel>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::image::Pixel&>().r)>>&> converted(value);
+        rosetta_gg::assign_field(native->r, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_398_get(SCM self) {
+    return rosetta_gg::guard("g", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::image::Pixel>(self);
+        return rosetta_gg::result<decltype((native->g))>(native->g, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_398_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-g!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::image::Pixel>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::image::Pixel&>().g)>>&> converted(value);
+        rosetta_gg::assign_field(native->g, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_399_get(SCM self) {
+    return rosetta_gg::guard("b", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::image::Pixel>(self);
+        return rosetta_gg::result<decltype((native->b))>(native->b, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_399_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-b!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::image::Pixel>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::image::Pixel&>().b)>>&> converted(value);
+        rosetta_gg::assign_field(native->b, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_400_get(SCM self) {
+    return rosetta_gg::guard("a", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::image::Pixel>(self);
+        return rosetta_gg::result<decltype((native->a))>(native->a, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_400_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-a!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::image::Pixel>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::image::Pixel&>().a)>>&> converted(value);
+        rosetta_gg::assign_field(native->a, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_class_47_construct(SCM self, SCM rest) {
+        rosetta_gg::Args args(rest);
+        auto* object = rosetta_gg::instance(self);
+        if (!object) object = rosetta_gg::attach(self);
+        if (object->ptr) rosetta_gg::fail(rosetta_gg::Kind::runtime, "native object already initialized");
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        datamunge::image::Pixel* created = nullptr;
+                        created = new datamunge::image::Pixel();
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::image::Pixel>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("make <pixel>", "    (make <pixel>)\n", args, nullptr);
+}
+SCM rosetta_field_437_get(SCM self) {
+    return rosetta_gg::guard("a", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::Triangle>(self);
+        return rosetta_gg::result<decltype((native->a))>(native->a, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_437_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-a!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::Triangle>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::Triangle&>().a)>>&> converted(value);
+        rosetta_gg::assign_field(native->a, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_438_get(SCM self) {
+    return rosetta_gg::guard("b", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::Triangle>(self);
+        return rosetta_gg::result<decltype((native->b))>(native->b, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_438_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-b!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::Triangle>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::Triangle&>().b)>>&> converted(value);
+        rosetta_gg::assign_field(native->b, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_439_get(SCM self) {
+    return rosetta_gg::guard("c", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::Triangle>(self);
+        return rosetta_gg::result<decltype((native->c))>(native->c, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_439_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-c!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::Triangle>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::Triangle&>().c)>>&> converted(value);
+        rosetta_gg::assign_field(native->c, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_class_67_construct(SCM self, SCM rest) {
+        rosetta_gg::Args args(rest);
+        auto* object = rosetta_gg::instance(self);
+        if (!object) object = rosetta_gg::attach(self);
+        if (object->ptr) rosetta_gg::fail(rosetta_gg::Kind::runtime, "native object already initialized");
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        datamunge::geometry::Triangle* created = nullptr;
+                        created = new datamunge::geometry::Triangle();
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::geometry::Triangle>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("make <triangle>", "    (make <triangle>)\n", args, nullptr);
+}
+SCM rosetta_field_447_get(SCM self) {
+    return rosetta_gg::guard("input-index", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::DelaunayInsertion>(self);
+        return rosetta_gg::result<decltype((native->input_index))>(native->input_index, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_447_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-input-index!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::DelaunayInsertion>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DelaunayInsertion&>().input_index)>>&> converted(value);
+        rosetta_gg::assign_field(native->input_index, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_448_get(SCM self) {
+    return rosetta_gg::guard("faces-before", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::DelaunayInsertion>(self);
+        return rosetta_gg::result<decltype((native->faces_before))>(native->faces_before, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_448_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-faces-before!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::DelaunayInsertion>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DelaunayInsertion&>().faces_before)>>&> converted(value);
+        rosetta_gg::assign_field(native->faces_before, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_449_get(SCM self) {
+    return rosetta_gg::guard("faces-after", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::DelaunayInsertion>(self);
+        return rosetta_gg::result<decltype((native->faces_after))>(native->faces_after, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_449_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-faces-after!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::DelaunayInsertion>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DelaunayInsertion&>().faces_after)>>&> converted(value);
+        rosetta_gg::assign_field(native->faces_after, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_450_get(SCM self) {
+    return rosetta_gg::guard("removed", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::DelaunayInsertion>(self);
+        return rosetta_gg::result<decltype((native->removed))>(native->removed, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_450_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-removed!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::DelaunayInsertion>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DelaunayInsertion&>().removed)>>&> converted(value);
+        rosetta_gg::assign_field(native->removed, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_451_get(SCM self) {
+    return rosetta_gg::guard("boundary", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::DelaunayInsertion>(self);
+        return rosetta_gg::result<decltype((native->boundary))>(native->boundary, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_451_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-boundary!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::DelaunayInsertion>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DelaunayInsertion&>().boundary)>>&> converted(value);
+        rosetta_gg::assign_field(native->boundary, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_452_get(SCM self) {
+    return rosetta_gg::guard("added", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::DelaunayInsertion>(self);
+        return rosetta_gg::result<decltype((native->added))>(native->added, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_452_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-added!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::DelaunayInsertion>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DelaunayInsertion&>().added)>>&> converted(value);
+        rosetta_gg::assign_field(native->added, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_class_69_construct(SCM self, SCM rest) {
+        rosetta_gg::Args args(rest);
+        auto* object = rosetta_gg::instance(self);
+        if (!object) object = rosetta_gg::attach(self);
+        if (object->ptr) rosetta_gg::fail(rosetta_gg::Kind::runtime, "native object already initialized");
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        datamunge::geometry::DelaunayInsertion* created = nullptr;
+                        created = new datamunge::geometry::DelaunayInsertion();
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::geometry::DelaunayInsertion>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("make <delaunay-insertion>", "    (make <delaunay-insertion>)\n", args, nullptr);
+}
+SCM rosetta_field_461_get(SCM self) {
     return rosetta_gg::guard("distinct-points", [&]() -> SCM {
         auto* native = rosetta_gg::native<datamunge::geometry::DelaunayAnalysis>(self);
         return rosetta_gg::result<decltype((native->distinct_points))>(native->distinct_points, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_401_set(SCM self, SCM value) {
+SCM rosetta_field_461_set(SCM self, SCM value) {
     return rosetta_gg::guard("set-distinct-points!", [&]() -> SCM {
         auto* native = rosetta_gg::native<datamunge::geometry::DelaunayAnalysis>(self);
         rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DelaunayAnalysis&>().distinct_points)>>&> converted(value);
@@ -2763,13 +2966,13 @@ SCM rosetta_field_401_set(SCM self, SCM value) {
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_field_402_get(SCM self) {
+SCM rosetta_field_462_get(SCM self) {
     return rosetta_gg::guard("used-points", [&]() -> SCM {
         auto* native = rosetta_gg::native<datamunge::geometry::DelaunayAnalysis>(self);
         return rosetta_gg::result<decltype((native->used_points))>(native->used_points, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_402_set(SCM self, SCM value) {
+SCM rosetta_field_462_set(SCM self, SCM value) {
     return rosetta_gg::guard("set-used-points!", [&]() -> SCM {
         auto* native = rosetta_gg::native<datamunge::geometry::DelaunayAnalysis>(self);
         rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DelaunayAnalysis&>().used_points)>>&> converted(value);
@@ -2777,13 +2980,13 @@ SCM rosetta_field_402_set(SCM self, SCM value) {
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_field_403_get(SCM self) {
+SCM rosetta_field_463_get(SCM self) {
     return rosetta_gg::guard("triangles", [&]() -> SCM {
         auto* native = rosetta_gg::native<datamunge::geometry::DelaunayAnalysis>(self);
         return rosetta_gg::result<decltype((native->triangles))>(native->triangles, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_403_set(SCM self, SCM value) {
+SCM rosetta_field_463_set(SCM self, SCM value) {
     return rosetta_gg::guard("set-triangles!", [&]() -> SCM {
         auto* native = rosetta_gg::native<datamunge::geometry::DelaunayAnalysis>(self);
         rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DelaunayAnalysis&>().triangles)>>&> converted(value);
@@ -2791,13 +2994,13 @@ SCM rosetta_field_403_set(SCM self, SCM value) {
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_field_404_get(SCM self) {
+SCM rosetta_field_464_get(SCM self) {
     return rosetta_gg::guard("edges", [&]() -> SCM {
         auto* native = rosetta_gg::native<datamunge::geometry::DelaunayAnalysis>(self);
         return rosetta_gg::result<decltype((native->edges))>(native->edges, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_404_set(SCM self, SCM value) {
+SCM rosetta_field_464_set(SCM self, SCM value) {
     return rosetta_gg::guard("set-edges!", [&]() -> SCM {
         auto* native = rosetta_gg::native<datamunge::geometry::DelaunayAnalysis>(self);
         rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DelaunayAnalysis&>().edges)>>&> converted(value);
@@ -2805,13 +3008,13 @@ SCM rosetta_field_404_set(SCM self, SCM value) {
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_field_405_get(SCM self) {
+SCM rosetta_field_465_get(SCM self) {
     return rosetta_gg::guard("boundary-edges", [&]() -> SCM {
         auto* native = rosetta_gg::native<datamunge::geometry::DelaunayAnalysis>(self);
         return rosetta_gg::result<decltype((native->boundary_edges))>(native->boundary_edges, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_405_set(SCM self, SCM value) {
+SCM rosetta_field_465_set(SCM self, SCM value) {
     return rosetta_gg::guard("set-boundary-edges!", [&]() -> SCM {
         auto* native = rosetta_gg::native<datamunge::geometry::DelaunayAnalysis>(self);
         rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DelaunayAnalysis&>().boundary_edges)>>&> converted(value);
@@ -2819,13 +3022,13 @@ SCM rosetta_field_405_set(SCM self, SCM value) {
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_field_406_get(SCM self) {
+SCM rosetta_field_466_get(SCM self) {
     return rosetta_gg::guard("circle-tests", [&]() -> SCM {
         auto* native = rosetta_gg::native<datamunge::geometry::DelaunayAnalysis>(self);
         return rosetta_gg::result<decltype((native->circle_tests))>(native->circle_tests, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_406_set(SCM self, SCM value) {
+SCM rosetta_field_466_set(SCM self, SCM value) {
     return rosetta_gg::guard("set-circle-tests!", [&]() -> SCM {
         auto* native = rosetta_gg::native<datamunge::geometry::DelaunayAnalysis>(self);
         rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DelaunayAnalysis&>().circle_tests)>>&> converted(value);
@@ -2833,13 +3036,13 @@ SCM rosetta_field_406_set(SCM self, SCM value) {
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_field_407_get(SCM self) {
+SCM rosetta_field_467_get(SCM self) {
     return rosetta_gg::guard("interior-violations", [&]() -> SCM {
         auto* native = rosetta_gg::native<datamunge::geometry::DelaunayAnalysis>(self);
         return rosetta_gg::result<decltype((native->interior_violations))>(native->interior_violations, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_407_set(SCM self, SCM value) {
+SCM rosetta_field_467_set(SCM self, SCM value) {
     return rosetta_gg::guard("set-interior-violations!", [&]() -> SCM {
         auto* native = rosetta_gg::native<datamunge::geometry::DelaunayAnalysis>(self);
         rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DelaunayAnalysis&>().interior_violations)>>&> converted(value);
@@ -2847,13 +3050,13 @@ SCM rosetta_field_407_set(SCM self, SCM value) {
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_field_408_get(SCM self) {
+SCM rosetta_field_468_get(SCM self) {
     return rosetta_gg::guard("minimum-angle-degrees", [&]() -> SCM {
         auto* native = rosetta_gg::native<datamunge::geometry::DelaunayAnalysis>(self);
         return rosetta_gg::result<decltype((native->minimum_angle_degrees))>(native->minimum_angle_degrees, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_408_set(SCM self, SCM value) {
+SCM rosetta_field_468_set(SCM self, SCM value) {
     return rosetta_gg::guard("set-minimum-angle-degrees!", [&]() -> SCM {
         auto* native = rosetta_gg::native<datamunge::geometry::DelaunayAnalysis>(self);
         rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DelaunayAnalysis&>().minimum_angle_degrees)>>&> converted(value);
@@ -2861,7 +3064,7 @@ SCM rosetta_field_408_set(SCM self, SCM value) {
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_class_62_construct(SCM self, SCM rest) {
+SCM rosetta_class_71_construct(SCM self, SCM rest) {
         rosetta_gg::Args args(rest);
         auto* object = rosetta_gg::instance(self);
         if (!object) object = rosetta_gg::attach(self);
@@ -2884,8 +3087,73 @@ SCM rosetta_class_62_construct(SCM self, SCM rest) {
         }
         rosetta_gg::no_overload("make <delaunay-analysis>", "    (make <delaunay-analysis>)\n", args, nullptr);
 }
-SCM rosetta_function_1268(SCM self, SCM rest) {
-    return rosetta_gg::guard("call", [&]() -> SCM {
+SCM rosetta_field_471_get(SCM self) {
+    return rosetta_gg::guard("position", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::filter::AlphaBetaGammaState>(self);
+        return rosetta_gg::result<decltype((native->position))>(native->position, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_471_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-position!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::filter::AlphaBetaGammaState>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::filter::AlphaBetaGammaState&>().position)>>&> converted(value);
+        rosetta_gg::assign_field(native->position, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_472_get(SCM self) {
+    return rosetta_gg::guard("velocity", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::filter::AlphaBetaGammaState>(self);
+        return rosetta_gg::result<decltype((native->velocity))>(native->velocity, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_472_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-velocity!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::filter::AlphaBetaGammaState>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::filter::AlphaBetaGammaState&>().velocity)>>&> converted(value);
+        rosetta_gg::assign_field(native->velocity, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_473_get(SCM self) {
+    return rosetta_gg::guard("acceleration", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::filter::AlphaBetaGammaState>(self);
+        return rosetta_gg::result<decltype((native->acceleration))>(native->acceleration, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_473_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-acceleration!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::filter::AlphaBetaGammaState>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::filter::AlphaBetaGammaState&>().acceleration)>>&> converted(value);
+        rosetta_gg::assign_field(native->acceleration, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_class_77_construct(SCM self, SCM rest) {
+        rosetta_gg::Args args(rest);
+        auto* object = rosetta_gg::instance(self);
+        if (!object) object = rosetta_gg::attach(self);
+        if (object->ptr) rosetta_gg::fail(rosetta_gg::Kind::runtime, "native object already initialized");
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        datamunge::filter::AlphaBetaGammaState* created = nullptr;
+                        created = new datamunge::filter::AlphaBetaGammaState();
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::filter::AlphaBetaGammaState>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("make <alpha-beta-gamma-state>", "    (make <alpha-beta-gamma-state>)\n", args, nullptr);
+}
+SCM rosetta_function_1617(SCM self, SCM rest) {
+    return rosetta_gg::guard("evaluate", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -2893,25 +3161,25 @@ SCM rosetta_function_1268(SCM self, SCM rest) {
                 static const bool fillable[] = {false};
                 SCM a[1]; long n = 0;
                 if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<double>::check(a[0], strict))) {
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::vector<double> &>::check(a[0], strict))) {
                     if (n == 1) {
-                        rosetta_gg::Param<double> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::Callback>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { if (rosetta_gg::is_director(self)) return native->datamunge::Callback::call(p0.get()); return native->call(p0.get()); }, self, rosetta_gg::Return::automatic);
+                        rosetta_gg::Param<const std::vector<double> &> p0(a[0]);
+                        auto* native = rosetta_gg::native<datamunge::filter::VectorFunction>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { if (rosetta_gg::is_director(self)) rosetta_gg::pure_virtual("datamunge::filter::VectorFunction::evaluate"); return native->evaluate(p0.get()); }, self, rosetta_gg::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("call", "    (call self x:real) -> real\n", args, &self);
+        rosetta_gg::no_overload("evaluate", "    (evaluate self x:list of real) -> list of real\n", args, &self);
     });
 }
-SCM rosetta_class_87_construct(SCM self, SCM rest) {
+SCM rosetta_class_82_construct(SCM self, SCM rest) {
         rosetta_gg::Args args(rest);
         auto* object = rosetta_gg::instance(self);
         if (!object) object = rosetta_gg::attach(self);
         if (object->ptr) rosetta_gg::fail(rosetta_gg::Kind::runtime, "native object already initialized");
-        const bool director = !scm_is_eq(scm_class_of(self), rosetta_gg::Info<datamunge::Callback>::value.klass);
+        const bool director = !scm_is_eq(scm_class_of(self), rosetta_gg::Info<datamunge::filter::VectorFunction>::value.klass);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
@@ -2919,48 +3187,169 @@ SCM rosetta_class_87_construct(SCM self, SCM rest) {
                 SCM a[1]; long n = 0;
                 if (args.collect(0, 0, fillable, a, &n)) {
                     if (n == 0) {
-                        datamunge::Callback* created = nullptr;
-                        if (director) created = new rosetta_class_87_director();
-                        else created = new datamunge::Callback();
-                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::Callback>::value;
+                        datamunge::filter::VectorFunction* created = nullptr;
+                        if (director) created = new rosetta_class_82_director();
+                        else rosetta_gg::fail(rosetta_gg::Kind::type, "<vector-function> is abstract; subclass it with define-class and implement its pure virtual methods");
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::filter::VectorFunction>::value;
                         object->owned = true; object->director = director;
-                        if (director) static_cast<rosetta_gg::Director*>(static_cast<rosetta_class_87_director*>(created))->rosetta_self = self;
+                        if (director) static_cast<rosetta_gg::Director*>(static_cast<rosetta_class_82_director*>(created))->rosetta_self = self;
                         return SCM_UNSPECIFIED;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("make <callback>", "    (make <callback>)\n", args, nullptr);
+        rosetta_gg::no_overload("make <vector-function>", "    (make <vector-function>)\n", args, nullptr);
 }
-SCM rosetta_field_478_get(SCM self) {
+SCM rosetta_field_542_get(SCM self) {
+    return rosetta_gg::guard("center", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::Circle>(self);
+        return rosetta_gg::result<decltype((native->center))>(native->center, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_542_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-center!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::Circle>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::Circle&>().center)>>&> converted(value);
+        rosetta_gg::assign_field(native->center, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_543_get(SCM self) {
+    return rosetta_gg::guard("radius", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::Circle>(self);
+        return rosetta_gg::result<decltype((native->radius))>(native->radius, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_543_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-radius!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::Circle>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::Circle&>().radius)>>&> converted(value);
+        rosetta_gg::assign_field(native->radius, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_class_104_construct(SCM self, SCM rest) {
+        rosetta_gg::Args args(rest);
+        auto* object = rosetta_gg::instance(self);
+        if (!object) object = rosetta_gg::attach(self);
+        if (object->ptr) rosetta_gg::fail(rosetta_gg::Kind::runtime, "native object already initialized");
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        datamunge::geometry::Circle* created = nullptr;
+                        created = new datamunge::geometry::Circle();
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::geometry::Circle>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("make <circle>", "    (make <circle>)\n", args, nullptr);
+}
+SCM rosetta_field_549_get(SCM self) {
+    return rosetta_gg::guard("input", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::EnclosingCircleTrace>(self);
+        return rosetta_gg::result<decltype((native->input))>(native->input, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_549_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-input!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::EnclosingCircleTrace>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::EnclosingCircleTrace&>().input)>>&> converted(value);
+        rosetta_gg::assign_field(native->input, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_550_get(SCM self) {
+    return rosetta_gg::guard("shuffled", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::EnclosingCircleTrace>(self);
+        return rosetta_gg::result<decltype((native->shuffled))>(native->shuffled, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_550_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-shuffled!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::EnclosingCircleTrace>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::EnclosingCircleTrace&>().shuffled)>>&> converted(value);
+        rosetta_gg::assign_field(native->shuffled, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_551_get(SCM self) {
+    return rosetta_gg::guard("permutation", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::EnclosingCircleTrace>(self);
+        return rosetta_gg::result<decltype((native->permutation))>(native->permutation, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_551_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-permutation!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::EnclosingCircleTrace>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::EnclosingCircleTrace&>().permutation)>>&> converted(value);
+        rosetta_gg::assign_field(native->permutation, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_552_get(SCM self) {
+    return rosetta_gg::guard("initial", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::EnclosingCircleTrace>(self);
+        return rosetta_gg::result<decltype((native->initial))>(native->initial, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_552_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-initial!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::EnclosingCircleTrace>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::EnclosingCircleTrace&>().initial)>>&> converted(value);
+        rosetta_gg::assign_field(native->initial, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_553_get(SCM self) {
     return rosetta_gg::guard("result", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::geometry::DTWComputation>(self);
+        auto* native = rosetta_gg::native<datamunge::geometry::EnclosingCircleTrace>(self);
         return rosetta_gg::result<decltype((native->result))>(native->result, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_478_set(SCM self, SCM value) {
+SCM rosetta_field_553_set(SCM self, SCM value) {
     return rosetta_gg::guard("set-result!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::geometry::DTWComputation>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DTWComputation&>().result)>>&> converted(value);
+        auto* native = rosetta_gg::native<datamunge::geometry::EnclosingCircleTrace>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::EnclosingCircleTrace&>().result)>>&> converted(value);
         rosetta_gg::assign_field(native->result, converted.get());
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_field_479_get(SCM self) {
-    return rosetta_gg::guard("work", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::geometry::DTWComputation>(self);
-        return rosetta_gg::result<decltype((native->work))>(native->work, self, rosetta_gg::Return::automatic);
+SCM rosetta_field_554_get(SCM self) {
+    return rosetta_gg::guard("events", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::EnclosingCircleTrace>(self);
+        return rosetta_gg::result<decltype((native->events))>(native->events, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_479_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-work!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::geometry::DTWComputation>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::DTWComputation&>().work)>>&> converted(value);
-        rosetta_gg::assign_field(native->work, converted.get());
+SCM rosetta_field_554_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-events!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::EnclosingCircleTrace>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::EnclosingCircleTrace&>().events)>>&> converted(value);
+        rosetta_gg::assign_field(native->events, converted.get());
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_class_97_construct(SCM self, SCM rest) {
+SCM rosetta_field_555_get(SCM self) {
+    return rosetta_gg::guard("captured-entries", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::EnclosingCircleTrace>(self);
+        return rosetta_gg::result<decltype((native->captured_entries))>(native->captured_entries, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_555_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-captured-entries!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::geometry::EnclosingCircleTrace>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::geometry::EnclosingCircleTrace&>().captured_entries)>>&> converted(value);
+        rosetta_gg::assign_field(native->captured_entries, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_class_106_construct(SCM self, SCM rest) {
         rosetta_gg::Args args(rest);
         auto* object = rosetta_gg::instance(self);
         if (!object) object = rosetta_gg::attach(self);
@@ -2972,240 +3361,181 @@ SCM rosetta_class_97_construct(SCM self, SCM rest) {
                 SCM a[1]; long n = 0;
                 if (args.collect(0, 0, fillable, a, &n)) {
                     if (n == 0) {
-                        datamunge::geometry::DTWComputation* created = nullptr;
-                        created = new datamunge::geometry::DTWComputation();
-                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::geometry::DTWComputation>::value;
+                        datamunge::geometry::EnclosingCircleTrace* created = nullptr;
+                        created = new datamunge::geometry::EnclosingCircleTrace();
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::geometry::EnclosingCircleTrace>::value;
                         object->owned = true; object->director = false;
                         return SCM_UNSPECIFIED;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("make <dtw-computation>", "    (make <dtw-computation>)\n", args, nullptr);
+        rosetta_gg::no_overload("make <enclosing-circle-trace>", "    (make <enclosing-circle-trace>)\n", args, nullptr);
 }
-SCM rosetta_function_1419(SCM self, SCM rest) {
-    return rosetta_gg::guard("solve", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false, false, false, false};
-                SCM a[4]; long n = 0;
-                if (args.collect(4, 4, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<datamunge::ode::RHS &>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<const std::vector<double> &>::check(a[1], strict))
-                    && (n <= 2 || SCM_UNBNDP(a[2]) || rosetta_gg::Param<double>::check(a[2], strict))
-                    && (n <= 3 || SCM_UNBNDP(a[3]) || rosetta_gg::Param<double>::check(a[3], strict))) {
-                    if (n == 4) {
-                        rosetta_gg::Param<datamunge::ode::RHS &> p0(a[0]);
-                        rosetta_gg::Param<const std::vector<double> &> p1(a[1]);
-                        rosetta_gg::Param<double> p2(a[2]);
-                        rosetta_gg::Param<double> p3(a[3]);
-                        auto* native = rosetta_gg::native<datamunge::ode::ODESolver>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->solve(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("solve", "    (solve self rhs:<rhs> y0:list of real t-start:real t-end:real) -> <ode-solution>\n", args, &self);
+SCM rosetta_field_663_get(SCM self) {
+    return rosetta_gg::guard("step-size", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::AMSGradOptions>(self);
+        return rosetta_gg::result<decltype((native->step_size))>(native->step_size, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_function_1420(SCM self, SCM rest) {
-    return rosetta_gg::guard("solve-builtin", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false, false, false, false, false};
-                SCM a[5]; long n = 0;
-                if (args.collect(5, 5, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<const std::vector<double> &>::check(a[1], strict))
-                    && (n <= 2 || SCM_UNBNDP(a[2]) || rosetta_gg::Param<const std::vector<double> &>::check(a[2], strict))
-                    && (n <= 3 || SCM_UNBNDP(a[3]) || rosetta_gg::Param<double>::check(a[3], strict))
-                    && (n <= 4 || SCM_UNBNDP(a[4]) || rosetta_gg::Param<double>::check(a[4], strict))) {
-                    if (n == 5) {
-                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                        rosetta_gg::Param<const std::vector<double> &> p1(a[1]);
-                        rosetta_gg::Param<const std::vector<double> &> p2(a[2]);
-                        rosetta_gg::Param<double> p3(a[3]);
-                        rosetta_gg::Param<double> p4(a[4]);
-                        auto* native = rosetta_gg::native<datamunge::ode::ODESolver>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->solve_builtin(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("solve-builtin", "    (solve-builtin self system:string params:list of real y0:list of real t-start:real t-end:real) -> <ode-solution>\n", args, &self);
-    });
-}
-SCM rosetta_function_1421(SCM self, SCM rest) {
-    return rosetta_gg::guard("options", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::ode::ODESolver>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->options(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("options", "    (options self) -> <ode-options>\n", args, &self);
-    });
-}
-SCM rosetta_class_108_construct(SCM self, SCM rest) {
-        rosetta_gg::Args args(rest);
-        auto* object = rosetta_gg::instance(self);
-        if (!object) object = rosetta_gg::attach(self);
-        if (object->ptr) rosetta_gg::fail(rosetta_gg::Kind::runtime, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 0, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<datamunge::ode::ODEOptions>::check(a[0], strict))) {
-                    if (n == 0) {
-                        datamunge::ode::ODESolver* created = nullptr;
-                        created = new datamunge::ode::ODESolver();
-                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::ode::ODESolver>::value;
-                        object->owned = true; object->director = false;
-                        return SCM_UNSPECIFIED;
-                    }
-                    if (n == 1) {
-                        rosetta_gg::Param<datamunge::ode::ODEOptions> p0(a[0]);
-                        datamunge::ode::ODESolver* created = nullptr;
-                        created = new datamunge::ode::ODESolver(p0.get());
-                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::ode::ODESolver>::value;
-                        object->owned = true; object->director = false;
-                        return SCM_UNSPECIFIED;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("make <ode-solver>", "    (make <ode-solver> options\?:<ode-options>)\n", args, nullptr);
-}
-SCM rosetta_field_584_get(SCM self) {
-    return rosetta_gg::guard("population-size", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::DEOptions>(self);
-        return rosetta_gg::result<decltype((native->population_size))>(native->population_size, self, rosetta_gg::Return::automatic);
-    });
-}
-SCM rosetta_field_584_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-population-size!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::DEOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().population_size)>>&> converted(value);
-        rosetta_gg::assign_field(native->population_size, converted.get());
+SCM rosetta_field_663_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-step-size!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::AMSGradOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AMSGradOptions&>().step_size)>>&> converted(value);
+        rosetta_gg::assign_field(native->step_size, converted.get());
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_field_585_get(SCM self) {
-    return rosetta_gg::guard("max-generations", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::DEOptions>(self);
-        return rosetta_gg::result<decltype((native->max_generations))>(native->max_generations, self, rosetta_gg::Return::automatic);
+SCM rosetta_field_664_get(SCM self) {
+    return rosetta_gg::guard("beta1", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::AMSGradOptions>(self);
+        return rosetta_gg::result<decltype((native->beta1))>(native->beta1, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_585_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-max-generations!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::DEOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().max_generations)>>&> converted(value);
-        rosetta_gg::assign_field(native->max_generations, converted.get());
+SCM rosetta_field_664_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-beta1!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::AMSGradOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AMSGradOptions&>().beta1)>>&> converted(value);
+        rosetta_gg::assign_field(native->beta1, converted.get());
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_field_586_get(SCM self) {
-    return rosetta_gg::guard("differential-weight", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::DEOptions>(self);
-        return rosetta_gg::result<decltype((native->differential_weight))>(native->differential_weight, self, rosetta_gg::Return::automatic);
+SCM rosetta_field_665_get(SCM self) {
+    return rosetta_gg::guard("beta2", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::AMSGradOptions>(self);
+        return rosetta_gg::result<decltype((native->beta2))>(native->beta2, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_586_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-differential-weight!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::DEOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().differential_weight)>>&> converted(value);
-        rosetta_gg::assign_field(native->differential_weight, converted.get());
+SCM rosetta_field_665_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-beta2!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::AMSGradOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AMSGradOptions&>().beta2)>>&> converted(value);
+        rosetta_gg::assign_field(native->beta2, converted.get());
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_field_587_get(SCM self) {
-    return rosetta_gg::guard("crossover-rate", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::DEOptions>(self);
-        return rosetta_gg::result<decltype((native->crossover_rate))>(native->crossover_rate, self, rosetta_gg::Return::automatic);
+SCM rosetta_field_666_get(SCM self) {
+    return rosetta_gg::guard("epsilon", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::AMSGradOptions>(self);
+        return rosetta_gg::result<decltype((native->epsilon))>(native->epsilon, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_587_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-crossover-rate!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::DEOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().crossover_rate)>>&> converted(value);
-        rosetta_gg::assign_field(native->crossover_rate, converted.get());
+SCM rosetta_field_666_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-epsilon!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::AMSGradOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AMSGradOptions&>().epsilon)>>&> converted(value);
+        rosetta_gg::assign_field(native->epsilon, converted.get());
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_field_588_get(SCM self) {
-    return rosetta_gg::guard("mutation-strategy", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::DEOptions>(self);
-        return rosetta_gg::result<decltype((native->mutation_strategy))>(native->mutation_strategy, self, rosetta_gg::Return::automatic);
+SCM rosetta_field_667_get(SCM self) {
+    return rosetta_gg::guard("max-iterations", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::AMSGradOptions>(self);
+        return rosetta_gg::result<decltype((native->max_iterations))>(native->max_iterations, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_588_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-mutation-strategy!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::DEOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().mutation_strategy)>>&> converted(value);
-        rosetta_gg::assign_field(native->mutation_strategy, converted.get());
+SCM rosetta_field_667_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-max-iterations!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::AMSGradOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AMSGradOptions&>().max_iterations)>>&> converted(value);
+        rosetta_gg::assign_field(native->max_iterations, converted.get());
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_field_589_get(SCM self) {
-    return rosetta_gg::guard("crossover-strategy", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::DEOptions>(self);
-        return rosetta_gg::result<decltype((native->crossover_strategy))>(native->crossover_strategy, self, rosetta_gg::Return::automatic);
-    });
-}
-SCM rosetta_field_589_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-crossover-strategy!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::DEOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().crossover_strategy)>>&> converted(value);
-        rosetta_gg::assign_field(native->crossover_strategy, converted.get());
-        return SCM_UNSPECIFIED;
-    });
-}
-SCM rosetta_field_590_get(SCM self) {
+SCM rosetta_field_668_get(SCM self) {
     return rosetta_gg::guard("tolerance", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::DEOptions>(self);
+        auto* native = rosetta_gg::native<datamunge::optim::AMSGradOptions>(self);
         return rosetta_gg::result<decltype((native->tolerance))>(native->tolerance, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_590_set(SCM self, SCM value) {
+SCM rosetta_field_668_set(SCM self, SCM value) {
     return rosetta_gg::guard("set-tolerance!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::DEOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().tolerance)>>&> converted(value);
+        auto* native = rosetta_gg::native<datamunge::optim::AMSGradOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AMSGradOptions&>().tolerance)>>&> converted(value);
         rosetta_gg::assign_field(native->tolerance, converted.get());
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_field_591_get(SCM self) {
-    return rosetta_gg::guard("seed", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::DEOptions>(self);
-        return rosetta_gg::result<decltype((native->seed))>(native->seed, self, rosetta_gg::Return::automatic);
+SCM rosetta_class_136_construct(SCM self, SCM rest) {
+        rosetta_gg::Args args(rest);
+        auto* object = rosetta_gg::instance(self);
+        if (!object) object = rosetta_gg::attach(self);
+        if (object->ptr) rosetta_gg::fail(rosetta_gg::Kind::runtime, "native object already initialized");
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        datamunge::optim::AMSGradOptions* created = nullptr;
+                        created = new datamunge::optim::AMSGradOptions();
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::optim::AMSGradOptions>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("make <ams-grad-options>", "    (make <ams-grad-options>)\n", args, nullptr);
+}
+SCM rosetta_field_766_get(SCM self) {
+    return rosetta_gg::guard("step-size", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::GradientDescentOptions>(self);
+        return rosetta_gg::result<decltype((native->step_size))>(native->step_size, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_591_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-seed!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::DEOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::DEOptions&>().seed)>>&> converted(value);
-        rosetta_gg::assign_field(native->seed, converted.get());
+SCM rosetta_field_766_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-step-size!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::GradientDescentOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GradientDescentOptions&>().step_size)>>&> converted(value);
+        rosetta_gg::assign_field(native->step_size, converted.get());
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_class_137_construct(SCM self, SCM rest) {
+SCM rosetta_field_767_get(SCM self) {
+    return rosetta_gg::guard("momentum", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::GradientDescentOptions>(self);
+        return rosetta_gg::result<decltype((native->momentum))>(native->momentum, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_767_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-momentum!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::GradientDescentOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GradientDescentOptions&>().momentum)>>&> converted(value);
+        rosetta_gg::assign_field(native->momentum, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_768_get(SCM self) {
+    return rosetta_gg::guard("max-iterations", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::GradientDescentOptions>(self);
+        return rosetta_gg::result<decltype((native->max_iterations))>(native->max_iterations, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_768_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-max-iterations!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::GradientDescentOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GradientDescentOptions&>().max_iterations)>>&> converted(value);
+        rosetta_gg::assign_field(native->max_iterations, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_769_get(SCM self) {
+    return rosetta_gg::guard("tolerance", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::GradientDescentOptions>(self);
+        return rosetta_gg::result<decltype((native->tolerance))>(native->tolerance, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_769_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-tolerance!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::GradientDescentOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::GradientDescentOptions&>().tolerance)>>&> converted(value);
+        rosetta_gg::assign_field(native->tolerance, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_class_168_construct(SCM self, SCM rest) {
         rosetta_gg::Args args(rest);
         auto* object = rosetta_gg::instance(self);
         if (!object) object = rosetta_gg::attach(self);
@@ -3217,99 +3547,18 @@ SCM rosetta_class_137_construct(SCM self, SCM rest) {
                 SCM a[1]; long n = 0;
                 if (args.collect(0, 0, fillable, a, &n)) {
                     if (n == 0) {
-                        datamunge::optim::DEOptions* created = nullptr;
-                        created = new datamunge::optim::DEOptions();
-                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::optim::DEOptions>::value;
+                        datamunge::optim::GradientDescentOptions* created = nullptr;
+                        created = new datamunge::optim::GradientDescentOptions();
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::optim::GradientDescentOptions>::value;
                         object->owned = true; object->director = false;
                         return SCM_UNSPECIFIED;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("make <de-options>", "    (make <de-options>)\n", args, nullptr);
+        rosetta_gg::no_overload("make <gradient-descent-options>", "    (make <gradient-descent-options>)\n", args, nullptr);
 }
-SCM rosetta_function_1451(SCM self, SCM rest) {
-    return rosetta_gg::guard("optimize", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false, false, false, false};
-                SCM a[4]; long n = 0;
-                if (args.collect(4, 4, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<datamunge::optim::ArbitraryFunction &>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<std::vector<double> &>::check(a[1], strict))
-                    && (n <= 2 || SCM_UNBNDP(a[2]) || rosetta_gg::Param<const std::vector<double> &>::check(a[2], strict))
-                    && (n <= 3 || SCM_UNBNDP(a[3]) || rosetta_gg::Param<const std::vector<double> &>::check(a[3], strict))) {
-                    if (n == 4) {
-                        rosetta_gg::Param<datamunge::optim::ArbitraryFunction &> p0(a[0]);
-                        rosetta_gg::Param<std::vector<double> &> p1(a[1]);
-                        rosetta_gg::Param<const std::vector<double> &> p2(a[2]);
-                        rosetta_gg::Param<const std::vector<double> &> p3(a[3]);
-                        auto* native = rosetta_gg::native<datamunge::optim::DifferentialEvolution>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->optimize(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_gg::Return::automatic);
-                        if (!SCM_UNBNDP(a[1])) p1.writeback(a[1]);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("optimize", "    (optimize self function:<arbitrary-function> coordinates:list of real lower-bound:list of real upper-bound:list of real) -> real\n", args, &self);
-    });
-}
-SCM rosetta_function_1452(SCM self, SCM rest) {
-    return rosetta_gg::guard("options", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::optim::DifferentialEvolution>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->options(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("options", "    (options self) -> <de-options>\n", args, &self);
-    });
-}
-SCM rosetta_class_138_construct(SCM self, SCM rest) {
-        rosetta_gg::Args args(rest);
-        auto* object = rosetta_gg::instance(self);
-        if (!object) object = rosetta_gg::attach(self);
-        if (object->ptr) rosetta_gg::fail(rosetta_gg::Kind::runtime, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 0, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<datamunge::optim::DEOptions>::check(a[0], strict))) {
-                    if (n == 0) {
-                        datamunge::optim::DifferentialEvolution* created = nullptr;
-                        created = new datamunge::optim::DifferentialEvolution();
-                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::optim::DifferentialEvolution>::value;
-                        object->owned = true; object->director = false;
-                        return SCM_UNSPECIFIED;
-                    }
-                    if (n == 1) {
-                        rosetta_gg::Param<datamunge::optim::DEOptions> p0(a[0]);
-                        datamunge::optim::DifferentialEvolution* created = nullptr;
-                        created = new datamunge::optim::DifferentialEvolution(p0.get());
-                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::optim::DifferentialEvolution>::value;
-                        object->owned = true; object->director = false;
-                        return SCM_UNSPECIFIED;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("make <differential-evolution>", "    (make <differential-evolution> options\?:<de-options>)\n", args, nullptr);
-}
-SCM rosetta_function_1459(SCM self, SCM rest) {
+SCM rosetta_function_1722(SCM self, SCM rest) {
     return rosetta_gg::guard("optimize", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -3318,12 +3567,12 @@ SCM rosetta_function_1459(SCM self, SCM rest) {
                 static const bool fillable[] = {false, false};
                 SCM a[2]; long n = 0;
                 if (args.collect(2, 2, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<datamunge::optim::ProximalFunction &>::check(a[0], strict))
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<datamunge::optim::InequalityConstrainedFunction &>::check(a[0], strict))
                     && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<std::vector<double> &>::check(a[1], strict))) {
                     if (n == 2) {
-                        rosetta_gg::Param<datamunge::optim::ProximalFunction &> p0(a[0]);
+                        rosetta_gg::Param<datamunge::optim::InequalityConstrainedFunction &> p0(a[0]);
                         rosetta_gg::Param<std::vector<double> &> p1(a[1]);
-                        auto* native = rosetta_gg::native<datamunge::optim::FISTA>(self);
+                        auto* native = rosetta_gg::native<datamunge::optim::InteriorPoint>(self);
                         SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->optimize(p0.get(), p1.get()); }, self, rosetta_gg::Return::automatic);
                         if (!SCM_UNBNDP(a[1])) p1.writeback(a[1]);
                         return result;
@@ -3331,10 +3580,10 @@ SCM rosetta_function_1459(SCM self, SCM rest) {
                 }
             }
         }
-        rosetta_gg::no_overload("optimize", "    (optimize self function:<proximal-function> coordinates:list of real) -> real\n", args, &self);
+        rosetta_gg::no_overload("optimize", "    (optimize self function:<inequality-constrained-function> coordinates:list of real) -> real\n", args, &self);
     });
 }
-SCM rosetta_function_1460(SCM self, SCM rest) {
+SCM rosetta_function_1723(SCM self, SCM rest) {
     return rosetta_gg::guard("options", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -3344,17 +3593,17 @@ SCM rosetta_function_1460(SCM self, SCM rest) {
                 SCM a[1]; long n = 0;
                 if (args.collect(0, 0, fillable, a, &n)) {
                     if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::optim::FISTA>(self);
+                        auto* native = rosetta_gg::native<datamunge::optim::InteriorPoint>(self);
                         SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->options(); }, self, rosetta_gg::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("options", "    (options self) -> <fista-options>\n", args, &self);
+        rosetta_gg::no_overload("options", "    (options self) -> <interior-point-options>\n", args, &self);
     });
 }
-SCM rosetta_class_146_construct(SCM self, SCM rest) {
+SCM rosetta_class_175_construct(SCM self, SCM rest) {
         rosetta_gg::Args args(rest);
         auto* object = rosetta_gg::instance(self);
         if (!object) object = rosetta_gg::attach(self);
@@ -3365,98 +3614,182 @@ SCM rosetta_class_146_construct(SCM self, SCM rest) {
                 static const bool fillable[] = {false};
                 SCM a[1]; long n = 0;
                 if (args.collect(1, 0, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<datamunge::optim::FISTAOptions>::check(a[0], strict))) {
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<datamunge::optim::InteriorPointOptions>::check(a[0], strict))) {
                     if (n == 0) {
-                        datamunge::optim::FISTA* created = nullptr;
-                        created = new datamunge::optim::FISTA();
-                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::optim::FISTA>::value;
+                        datamunge::optim::InteriorPoint* created = nullptr;
+                        created = new datamunge::optim::InteriorPoint();
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::optim::InteriorPoint>::value;
                         object->owned = true; object->director = false;
                         return SCM_UNSPECIFIED;
                     }
                     if (n == 1) {
-                        rosetta_gg::Param<datamunge::optim::FISTAOptions> p0(a[0]);
-                        datamunge::optim::FISTA* created = nullptr;
-                        created = new datamunge::optim::FISTA(p0.get());
-                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::optim::FISTA>::value;
+                        rosetta_gg::Param<datamunge::optim::InteriorPointOptions> p0(a[0]);
+                        datamunge::optim::InteriorPoint* created = nullptr;
+                        created = new datamunge::optim::InteriorPoint(p0.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::optim::InteriorPoint>::value;
                         object->owned = true; object->director = false;
                         return SCM_UNSPECIFIED;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("make <fista>", "    (make <fista> options\?:<fista-options>)\n", args, nullptr);
+        rosetta_gg::no_overload("make <interior-point>", "    (make <interior-point> options\?:<interior-point-options>)\n", args, nullptr);
 }
-SCM rosetta_field_732_get(SCM self) {
-    return rosetta_gg::guard("initial-temperature", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::SimulatedAnnealingOptions>(self);
-        return rosetta_gg::result<decltype((native->initial_temperature))>(native->initial_temperature, self, rosetta_gg::Return::automatic);
+SCM rosetta_field_847_get(SCM self) {
+    return rosetta_gg::guard("population-size", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
+        return rosetta_gg::result<decltype((native->population_size))>(native->population_size, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_732_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-initial-temperature!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::SimulatedAnnealingOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::SimulatedAnnealingOptions&>().initial_temperature)>>&> converted(value);
-        rosetta_gg::assign_field(native->initial_temperature, converted.get());
+SCM rosetta_field_847_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-population-size!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::PSOOptions&>().population_size)>>&> converted(value);
+        rosetta_gg::assign_field(native->population_size, converted.get());
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_field_733_get(SCM self) {
-    return rosetta_gg::guard("cooling-rate", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::SimulatedAnnealingOptions>(self);
-        return rosetta_gg::result<decltype((native->cooling_rate))>(native->cooling_rate, self, rosetta_gg::Return::automatic);
-    });
-}
-SCM rosetta_field_733_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-cooling-rate!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::SimulatedAnnealingOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::SimulatedAnnealingOptions&>().cooling_rate)>>&> converted(value);
-        rosetta_gg::assign_field(native->cooling_rate, converted.get());
-        return SCM_UNSPECIFIED;
-    });
-}
-SCM rosetta_field_734_get(SCM self) {
+SCM rosetta_field_848_get(SCM self) {
     return rosetta_gg::guard("max-iterations", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::SimulatedAnnealingOptions>(self);
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
         return rosetta_gg::result<decltype((native->max_iterations))>(native->max_iterations, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_734_set(SCM self, SCM value) {
+SCM rosetta_field_848_set(SCM self, SCM value) {
     return rosetta_gg::guard("set-max-iterations!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::SimulatedAnnealingOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::SimulatedAnnealingOptions&>().max_iterations)>>&> converted(value);
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::PSOOptions&>().max_iterations)>>&> converted(value);
         rosetta_gg::assign_field(native->max_iterations, converted.get());
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_field_735_get(SCM self) {
-    return rosetta_gg::guard("step-std-dev", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::SimulatedAnnealingOptions>(self);
-        return rosetta_gg::result<decltype((native->step_std_dev))>(native->step_std_dev, self, rosetta_gg::Return::automatic);
+SCM rosetta_field_849_get(SCM self) {
+    return rosetta_gg::guard("inertia-weight", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
+        return rosetta_gg::result<decltype((native->inertia_weight))>(native->inertia_weight, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_735_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-step-std-dev!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::SimulatedAnnealingOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::SimulatedAnnealingOptions&>().step_std_dev)>>&> converted(value);
-        rosetta_gg::assign_field(native->step_std_dev, converted.get());
+SCM rosetta_field_849_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-inertia-weight!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::PSOOptions&>().inertia_weight)>>&> converted(value);
+        rosetta_gg::assign_field(native->inertia_weight, converted.get());
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_field_736_get(SCM self) {
+SCM rosetta_field_850_get(SCM self) {
+    return rosetta_gg::guard("cognitive-coefficient", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
+        return rosetta_gg::result<decltype((native->cognitive_coefficient))>(native->cognitive_coefficient, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_850_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-cognitive-coefficient!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::PSOOptions&>().cognitive_coefficient)>>&> converted(value);
+        rosetta_gg::assign_field(native->cognitive_coefficient, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_851_get(SCM self) {
+    return rosetta_gg::guard("social-coefficient", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
+        return rosetta_gg::result<decltype((native->social_coefficient))>(native->social_coefficient, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_851_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-social-coefficient!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::PSOOptions&>().social_coefficient)>>&> converted(value);
+        rosetta_gg::assign_field(native->social_coefficient, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_852_get(SCM self) {
+    return rosetta_gg::guard("topology", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
+        return rosetta_gg::result<decltype((native->topology))>(native->topology, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_852_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-topology!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::PSOOptions&>().topology)>>&> converted(value);
+        rosetta_gg::assign_field(native->topology, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_853_get(SCM self) {
+    return rosetta_gg::guard("ring-neighbors", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
+        return rosetta_gg::result<decltype((native->ring_neighbors))>(native->ring_neighbors, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_853_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-ring-neighbors!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::PSOOptions&>().ring_neighbors)>>&> converted(value);
+        rosetta_gg::assign_field(native->ring_neighbors, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_854_get(SCM self) {
+    return rosetta_gg::guard("inertia-strategy", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
+        return rosetta_gg::result<decltype((native->inertia_strategy))>(native->inertia_strategy, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_854_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-inertia-strategy!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::PSOOptions&>().inertia_strategy)>>&> converted(value);
+        rosetta_gg::assign_field(native->inertia_strategy, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_855_get(SCM self) {
+    return rosetta_gg::guard("final-inertia-weight", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
+        return rosetta_gg::result<decltype((native->final_inertia_weight))>(native->final_inertia_weight, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_855_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-final-inertia-weight!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::PSOOptions&>().final_inertia_weight)>>&> converted(value);
+        rosetta_gg::assign_field(native->final_inertia_weight, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_856_get(SCM self) {
+    return rosetta_gg::guard("tolerance", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
+        return rosetta_gg::result<decltype((native->tolerance))>(native->tolerance, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_856_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-tolerance!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::PSOOptions&>().tolerance)>>&> converted(value);
+        rosetta_gg::assign_field(native->tolerance, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_857_get(SCM self) {
     return rosetta_gg::guard("seed", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::SimulatedAnnealingOptions>(self);
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
         return rosetta_gg::result<decltype((native->seed))>(native->seed, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_736_set(SCM self, SCM value) {
+SCM rosetta_field_857_set(SCM self, SCM value) {
     return rosetta_gg::guard("set-seed!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::SimulatedAnnealingOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::SimulatedAnnealingOptions&>().seed)>>&> converted(value);
+        auto* native = rosetta_gg::native<datamunge::optim::PSOOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::PSOOptions&>().seed)>>&> converted(value);
         rosetta_gg::assign_field(native->seed, converted.get());
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_class_184_construct(SCM self, SCM rest) {
+SCM rosetta_class_196_construct(SCM self, SCM rest) {
         rosetta_gg::Args args(rest);
         auto* object = rosetta_gg::instance(self);
         if (!object) object = rosetta_gg::attach(self);
@@ -3468,74 +3801,88 @@ SCM rosetta_class_184_construct(SCM self, SCM rest) {
                 SCM a[1]; long n = 0;
                 if (args.collect(0, 0, fillable, a, &n)) {
                     if (n == 0) {
-                        datamunge::optim::SimulatedAnnealingOptions* created = nullptr;
-                        created = new datamunge::optim::SimulatedAnnealingOptions();
-                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::optim::SimulatedAnnealingOptions>::value;
+                        datamunge::optim::PSOOptions* created = nullptr;
+                        created = new datamunge::optim::PSOOptions();
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::optim::PSOOptions>::value;
                         object->owned = true; object->director = false;
                         return SCM_UNSPECIFIED;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("make <simulated-annealing-options>", "    (make <simulated-annealing-options>)\n", args, nullptr);
+        rosetta_gg::no_overload("make <pso-options>", "    (make <pso-options>)\n", args, nullptr);
 }
-SCM rosetta_field_746_get(SCM self) {
-    return rosetta_gg::guard("step-size", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::SQPOptions>(self);
-        return rosetta_gg::result<decltype((native->step_size))>(native->step_size, self, rosetta_gg::Return::automatic);
+SCM rosetta_field_885_get(SCM self) {
+    return rosetta_gg::guard("temperature", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::AnnealingHistory>(self);
+        return rosetta_gg::result<decltype((native->temperature))>(native->temperature, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_746_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-step-size!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::SQPOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::SQPOptions&>().step_size)>>&> converted(value);
-        rosetta_gg::assign_field(native->step_size, converted.get());
+SCM rosetta_field_885_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-temperature!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::AnnealingHistory>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AnnealingHistory&>().temperature)>>&> converted(value);
+        rosetta_gg::assign_field(native->temperature, converted.get());
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_field_747_get(SCM self) {
-    return rosetta_gg::guard("regularization", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::SQPOptions>(self);
-        return rosetta_gg::result<decltype((native->regularization))>(native->regularization, self, rosetta_gg::Return::automatic);
+SCM rosetta_field_886_get(SCM self) {
+    return rosetta_gg::guard("proposal-value", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::AnnealingHistory>(self);
+        return rosetta_gg::result<decltype((native->proposal_value))>(native->proposal_value, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_747_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-regularization!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::SQPOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::SQPOptions&>().regularization)>>&> converted(value);
-        rosetta_gg::assign_field(native->regularization, converted.get());
+SCM rosetta_field_886_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-proposal-value!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::AnnealingHistory>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AnnealingHistory&>().proposal_value)>>&> converted(value);
+        rosetta_gg::assign_field(native->proposal_value, converted.get());
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_field_748_get(SCM self) {
-    return rosetta_gg::guard("max-iterations", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::SQPOptions>(self);
-        return rosetta_gg::result<decltype((native->max_iterations))>(native->max_iterations, self, rosetta_gg::Return::automatic);
+SCM rosetta_field_887_get(SCM self) {
+    return rosetta_gg::guard("current-value", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::AnnealingHistory>(self);
+        return rosetta_gg::result<decltype((native->current_value))>(native->current_value, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_748_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-max-iterations!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::SQPOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::SQPOptions&>().max_iterations)>>&> converted(value);
-        rosetta_gg::assign_field(native->max_iterations, converted.get());
+SCM rosetta_field_887_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-current-value!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::AnnealingHistory>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AnnealingHistory&>().current_value)>>&> converted(value);
+        rosetta_gg::assign_field(native->current_value, converted.get());
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_field_749_get(SCM self) {
-    return rosetta_gg::guard("tolerance", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::SQPOptions>(self);
-        return rosetta_gg::result<decltype((native->tolerance))>(native->tolerance, self, rosetta_gg::Return::automatic);
+SCM rosetta_field_888_get(SCM self) {
+    return rosetta_gg::guard("best-value", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::AnnealingHistory>(self);
+        return rosetta_gg::result<decltype((native->best_value))>(native->best_value, self, rosetta_gg::Return::automatic);
     });
 }
-SCM rosetta_field_749_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-tolerance!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::SQPOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::SQPOptions&>().tolerance)>>&> converted(value);
-        rosetta_gg::assign_field(native->tolerance, converted.get());
+SCM rosetta_field_888_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-best-value!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::AnnealingHistory>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AnnealingHistory&>().best_value)>>&> converted(value);
+        rosetta_gg::assign_field(native->best_value, converted.get());
         return SCM_UNSPECIFIED;
     });
 }
-SCM rosetta_class_190_construct(SCM self, SCM rest) {
+SCM rosetta_field_889_get(SCM self) {
+    return rosetta_gg::guard("accepted", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::AnnealingHistory>(self);
+        return rosetta_gg::result<decltype((native->accepted))>(native->accepted, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_889_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-accepted!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::AnnealingHistory>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::AnnealingHistory&>().accepted)>>&> converted(value);
+        rosetta_gg::assign_field(native->accepted, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_class_207_construct(SCM self, SCM rest) {
         rosetta_gg::Args args(rest);
         auto* object = rosetta_gg::instance(self);
         if (!object) object = rosetta_gg::attach(self);
@@ -3547,164 +3894,19 @@ SCM rosetta_class_190_construct(SCM self, SCM rest) {
                 SCM a[1]; long n = 0;
                 if (args.collect(0, 0, fillable, a, &n)) {
                     if (n == 0) {
-                        datamunge::optim::SQPOptions* created = nullptr;
-                        created = new datamunge::optim::SQPOptions();
-                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::optim::SQPOptions>::value;
+                        datamunge::optim::AnnealingHistory* created = nullptr;
+                        created = new datamunge::optim::AnnealingHistory();
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::optim::AnnealingHistory>::value;
                         object->owned = true; object->director = false;
                         return SCM_UNSPECIFIED;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("make <sqp-options>", "    (make <sqp-options>)\n", args, nullptr);
+        rosetta_gg::no_overload("make <annealing-history>", "    (make <annealing-history>)\n", args, nullptr);
 }
-SCM rosetta_field_750_get(SCM self) {
-    return rosetta_gg::guard("initial-radius", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::TrustRegionNewtonOptions>(self);
-        return rosetta_gg::result<decltype((native->initial_radius))>(native->initial_radius, self, rosetta_gg::Return::automatic);
-    });
-}
-SCM rosetta_field_750_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-initial-radius!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::TrustRegionNewtonOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::TrustRegionNewtonOptions&>().initial_radius)>>&> converted(value);
-        rosetta_gg::assign_field(native->initial_radius, converted.get());
-        return SCM_UNSPECIFIED;
-    });
-}
-SCM rosetta_field_751_get(SCM self) {
-    return rosetta_gg::guard("max-radius", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::TrustRegionNewtonOptions>(self);
-        return rosetta_gg::result<decltype((native->max_radius))>(native->max_radius, self, rosetta_gg::Return::automatic);
-    });
-}
-SCM rosetta_field_751_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-max-radius!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::TrustRegionNewtonOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::TrustRegionNewtonOptions&>().max_radius)>>&> converted(value);
-        rosetta_gg::assign_field(native->max_radius, converted.get());
-        return SCM_UNSPECIFIED;
-    });
-}
-SCM rosetta_field_752_get(SCM self) {
-    return rosetta_gg::guard("max-iterations", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::TrustRegionNewtonOptions>(self);
-        return rosetta_gg::result<decltype((native->max_iterations))>(native->max_iterations, self, rosetta_gg::Return::automatic);
-    });
-}
-SCM rosetta_field_752_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-max-iterations!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::TrustRegionNewtonOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::TrustRegionNewtonOptions&>().max_iterations)>>&> converted(value);
-        rosetta_gg::assign_field(native->max_iterations, converted.get());
-        return SCM_UNSPECIFIED;
-    });
-}
-SCM rosetta_field_753_get(SCM self) {
-    return rosetta_gg::guard("tolerance", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::TrustRegionNewtonOptions>(self);
-        return rosetta_gg::result<decltype((native->tolerance))>(native->tolerance, self, rosetta_gg::Return::automatic);
-    });
-}
-SCM rosetta_field_753_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-tolerance!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::optim::TrustRegionNewtonOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::TrustRegionNewtonOptions&>().tolerance)>>&> converted(value);
-        rosetta_gg::assign_field(native->tolerance, converted.get());
-        return SCM_UNSPECIFIED;
-    });
-}
-SCM rosetta_class_192_construct(SCM self, SCM rest) {
-        rosetta_gg::Args args(rest);
-        auto* object = rosetta_gg::instance(self);
-        if (!object) object = rosetta_gg::attach(self);
-        if (object->ptr) rosetta_gg::fail(rosetta_gg::Kind::runtime, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        datamunge::optim::TrustRegionNewtonOptions* created = nullptr;
-                        created = new datamunge::optim::TrustRegionNewtonOptions();
-                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::optim::TrustRegionNewtonOptions>::value;
-                        object->owned = true; object->director = false;
-                        return SCM_UNSPECIFIED;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("make <trust-region-newton-options>", "    (make <trust-region-newton-options>)\n", args, nullptr);
-}
-SCM rosetta_function_1688(SCM self, SCM rest) {
-    return rosetta_gg::guard("set-col!", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<datamunge::graphics::RGB>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<datamunge::graphics::RGB> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->set_col(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("set-col!", "    (set-col! self color:<rgb>) -> <splom>\n", args, &self);
-    });
-}
-SCM rosetta_function_1689(SCM self, SCM rest) {
-    return rosetta_gg::guard("set-title!", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->set_title(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("set-title!", "    (set-title! self value:string) -> <splom>\n", args, &self);
-    });
-}
-SCM rosetta_function_1690(SCM self, SCM rest) {
-    return rosetta_gg::guard("title", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->title(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("title", "    (title self value:string) -> <splom>\n", args, &self);
-    });
-}
-SCM rosetta_function_1691(SCM self, SCM rest) {
-    return rosetta_gg::guard("size", [&]() -> SCM {
+SCM rosetta_function_1763(SCM self, SCM rest) {
+    return rosetta_gg::guard("optimize", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3712,141 +3914,24 @@ SCM rosetta_function_1691(SCM self, SCM rest) {
                 static const bool fillable[] = {false, false};
                 SCM a[2]; long n = 0;
                 if (args.collect(2, 2, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<unsigned long>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<unsigned long>::check(a[1], strict))) {
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<datamunge::optim::DifferentiableSeparableFunction &>::check(a[0], strict))
+                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<std::vector<double> &>::check(a[1], strict))) {
                     if (n == 2) {
-                        rosetta_gg::Param<unsigned long> p0(a[0]);
-                        rosetta_gg::Param<unsigned long> p1(a[1]);
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->size(p0.get(), p1.get()); }, self, rosetta_gg::Return::automatic);
+                        rosetta_gg::Param<datamunge::optim::DifferentiableSeparableFunction &> p0(a[0]);
+                        rosetta_gg::Param<std::vector<double> &> p1(a[1]);
+                        auto* native = rosetta_gg::native<datamunge::optim::SAGA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->optimize(p0.get(), p1.get()); }, self, rosetta_gg::Return::automatic);
+                        if (!SCM_UNBNDP(a[1])) p1.writeback(a[1]);
                         return result;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("size", "    (size self width:exact integer height:exact integer) -> <splom>\n", args, &self);
+        rosetta_gg::no_overload("optimize", "    (optimize self function:<differentiable-separable-function> coordinates:list of real) -> real\n", args, &self);
     });
 }
-SCM rosetta_function_1692(SCM self, SCM rest) {
-    return rosetta_gg::guard("color", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<datamunge::graphics::RGB>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<datamunge::graphics::RGB> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->color(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("color", "    (color self value:<rgb>) -> <splom>\n", args, &self);
-    });
-}
-SCM rosetta_function_1693(SCM self, SCM rest) {
-    return rosetta_gg::guard("group-by", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false, true};
-                SCM a[2]; long n = 0;
-                if (args.collect(2, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<const std::vector<datamunge::graphics::RGB> &>::check(a[1], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->group_by(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                    if (n == 2) {
-                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                        auto p1 = SCM_UNBNDP(a[1]) ? rosetta_gg::Param<const std::vector<datamunge::graphics::RGB> &>(rosetta_gg::fill_default) : rosetta_gg::Param<const std::vector<datamunge::graphics::RGB> &>(a[1]);
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->group_by(p0.get(), p1.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("group-by", "    (group-by self column:string palette\?:list of <rgb>) -> <splom>\n", args, &self);
-    });
-}
-SCM rosetta_function_1694(SCM self, SCM rest) {
-    return rosetta_gg::guard("point-colors", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::vector<datamunge::graphics::RGB> &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const std::vector<datamunge::graphics::RGB> &> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->point_colors(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("point-colors", "    (point-colors self colors:list of <rgb>) -> <splom>\n", args, &self);
-    });
-}
-SCM rosetta_function_1695(SCM self, SCM rest) {
-    return rosetta_gg::guard("level-palette", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::vector<datamunge::graphics::RGB> &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const std::vector<datamunge::graphics::RGB> &> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->level_palette(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("level-palette", "    (level-palette self colors:list of <rgb>) -> <splom>\n", args, &self);
-    });
-}
-SCM rosetta_function_1696(SCM self, SCM rest) {
-    return rosetta_gg::guard("marker-size", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<double>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<double> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->marker_size(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("marker-size", "    (marker-size self value:real) -> <splom>\n", args, &self);
-    });
-}
-SCM rosetta_function_1697(SCM self, SCM rest) {
-    return rosetta_gg::guard("diagonal-names", [&]() -> SCM {
+SCM rosetta_function_1764(SCM self, SCM rest) {
+    return rosetta_gg::guard("options", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
@@ -3855,362 +3940,14 @@ SCM rosetta_function_1697(SCM self, SCM rest) {
                 SCM a[1]; long n = 0;
                 if (args.collect(0, 0, fillable, a, &n)) {
                     if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->diagonal_names(); }, self, rosetta_gg::Return::automatic);
+                        auto* native = rosetta_gg::native<datamunge::optim::SAGA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->options(); }, self, rosetta_gg::Return::automatic);
                         return result;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("diagonal-names", "    (diagonal-names self) -> <splom>\n", args, &self);
-    });
-}
-SCM rosetta_function_1698(SCM self, SCM rest) {
-    return rosetta_gg::guard("diagonal-density", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->diagonal_density(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("diagonal-density", "    (diagonal-density self) -> <splom>\n", args, &self);
-    });
-}
-SCM rosetta_function_1699(SCM self, SCM rest) {
-    return rosetta_gg::guard("diagonal-histogram", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->diagonal_histogram(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("diagonal-histogram", "    (diagonal-histogram self) -> <splom>\n", args, &self);
-    });
-}
-SCM rosetta_function_1700(SCM self, SCM rest) {
-    return rosetta_gg::guard("span", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<double>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<double> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->span(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("span", "    (span self value:real) -> <splom>\n", args, &self);
-    });
-}
-SCM rosetta_function_1701(SCM self, SCM rest) {
-    return rosetta_gg::guard("prediction-level", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<double>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<double> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->prediction_level(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("prediction-level", "    (prediction-level self value:real) -> <splom>\n", args, &self);
-    });
-}
-SCM rosetta_function_1702(SCM self, SCM rest) {
-    return rosetta_gg::guard("bins", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<unsigned long>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<unsigned long> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->bins(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("bins", "    (bins self value:exact integer) -> <splom>\n", args, &self);
-    });
-}
-SCM rosetta_function_1703(SCM self, SCM rest) {
-    return rosetta_gg::guard("show-grid", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {true};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 0, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<bool>::check(a[0], strict))) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->show_grid(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                    if (n == 1) {
-                        auto p0 = SCM_UNBNDP(a[0]) ? rosetta_gg::Param<bool>(rosetta_gg::fill, true) : rosetta_gg::Param<bool>(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->show_grid(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("show-grid", "    (show-grid self enabled\?:boolean) -> <splom>\n", args, &self);
-    });
-}
-SCM rosetta_function_1704(SCM self, SCM rest) {
-    return rosetta_gg::guard("variables", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->variables(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("variables", "    (variables self) -> list of string\n", args, &self);
-    });
-}
-SCM rosetta_function_1705(SCM self, SCM rest) {
-    return rosetta_gg::guard("groups", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->groups(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("groups", "    (groups self) -> list of string\n", args, &self);
-    });
-}
-SCM rosetta_function_1706(SCM self, SCM rest) {
-    return rosetta_gg::guard("title-text", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->title_text(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("title-text", "    (title-text self) -> string\n", args, &self);
-    });
-}
-SCM rosetta_function_1707(SCM self, SCM rest) {
-    return rosetta_gg::guard("width", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->width(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("width", "    (width self) -> exact integer\n", args, &self);
-    });
-}
-SCM rosetta_function_1708(SCM self, SCM rest) {
-    return rosetta_gg::guard("height", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->height(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("height", "    (height self) -> exact integer\n", args, &self);
-    });
-}
-SCM rosetta_function_1709(SCM self, SCM rest) {
-    return rosetta_gg::guard("panel", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false, false};
-                SCM a[2]; long n = 0;
-                if (args.collect(2, 2, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<unsigned long>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<unsigned long>::check(a[1], strict))) {
-                    if (n == 2) {
-                        rosetta_gg::Param<unsigned long> p0(a[0]);
-                        rosetta_gg::Param<unsigned long> p1(a[1]);
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->panel(p0.get(), p1.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("panel", "    (panel self row:exact integer col:exact integer) -> <r-plot>\n", args, &self);
-    });
-}
-SCM rosetta_function_1710(SCM self, SCM rest) {
-    return rosetta_gg::guard("to-svg", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->to_svg(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("to-svg", "    (to-svg self) -> string\n", args, &self);
-    });
-}
-SCM rosetta_function_1711(SCM self, SCM rest) {
-    return rosetta_gg::guard("save", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->save(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("save", "    (save self path:string)\n", args, &self);
-    });
-}
-SCM rosetta_function_1712(SCM self, SCM rest) {
-    return rosetta_gg::guard("save-svg", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->save_svg(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("save-svg", "    (save-svg self path:string)\n", args, &self);
-    });
-}
-SCM rosetta_function_1713(SCM self, SCM rest) {
-    return rosetta_gg::guard("show", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {true};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 0, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->show(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                    if (n == 1) {
-                        auto p0 = SCM_UNBNDP(a[0]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::Splom>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->show(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("show", "    (show self title-hint\?:string)\n", args, &self);
+        rosetta_gg::no_overload("options", "    (options self) -> <saga-options>\n", args, &self);
     });
 }
 SCM rosetta_class_210_construct(SCM self, SCM rest) {
@@ -4221,34 +3958,1603 @@ SCM rosetta_class_210_construct(SCM self, SCM rest) {
         for (int pass = 1; pass < 2; ++pass) {
             const bool strict = pass == 0; (void)strict;
             {
-                static const bool fillable[] = {false, true};
-                SCM a[2]; long n = 0;
-                if (args.collect(2, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const datamunge::DataFrame &>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<const std::vector<std::__cxx11::basic_string<char>> &>::check(a[1], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
-                        datamunge::Splom* created = nullptr;
-                        created = new datamunge::Splom(p0.get());
-                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::Splom>::value;
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(1, 0, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<datamunge::optim::SAGAOptions>::check(a[0], strict))) {
+                    if (n == 0) {
+                        datamunge::optim::SAGA* created = nullptr;
+                        created = new datamunge::optim::SAGA();
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::optim::SAGA>::value;
                         object->owned = true; object->director = false;
                         return SCM_UNSPECIFIED;
                     }
-                    if (n == 2) {
-                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
-                        auto p1 = SCM_UNBNDP(a[1]) ? rosetta_gg::Param<const std::vector<std::__cxx11::basic_string<char>> &>(rosetta_gg::fill_default) : rosetta_gg::Param<const std::vector<std::__cxx11::basic_string<char>> &>(a[1]);
-                        datamunge::Splom* created = nullptr;
-                        created = new datamunge::Splom(p0.get(), p1.get());
-                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::Splom>::value;
+                    if (n == 1) {
+                        rosetta_gg::Param<datamunge::optim::SAGAOptions> p0(a[0]);
+                        datamunge::optim::SAGA* created = nullptr;
+                        created = new datamunge::optim::SAGA(p0.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::optim::SAGA>::value;
                         object->owned = true; object->director = false;
                         return SCM_UNSPECIFIED;
                     }
                 }
             }
         }
-        rosetta_gg::no_overload("make <splom>", "    (make <splom> data:<data-frame> columns\?:list of string)\n", args, nullptr);
+        rosetta_gg::no_overload("make <saga>", "    (make <saga> options\?:<saga-options>)\n", args, nullptr);
 }
-SCM rosetta_function_2433(SCM rest) {
+SCM rosetta_field_894_get(SCM self) {
+    return rosetta_gg::guard("step-size", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::SVRGOptions>(self);
+        return rosetta_gg::result<decltype((native->step_size))>(native->step_size, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_894_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-step-size!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::SVRGOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::SVRGOptions&>().step_size)>>&> converted(value);
+        rosetta_gg::assign_field(native->step_size, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_895_get(SCM self) {
+    return rosetta_gg::guard("max-epochs", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::SVRGOptions>(self);
+        return rosetta_gg::result<decltype((native->max_epochs))>(native->max_epochs, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_895_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-max-epochs!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::SVRGOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::SVRGOptions&>().max_epochs)>>&> converted(value);
+        rosetta_gg::assign_field(native->max_epochs, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_896_get(SCM self) {
+    return rosetta_gg::guard("inner-iterations", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::SVRGOptions>(self);
+        return rosetta_gg::result<decltype((native->inner_iterations))>(native->inner_iterations, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_896_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-inner-iterations!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::SVRGOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::SVRGOptions&>().inner_iterations)>>&> converted(value);
+        rosetta_gg::assign_field(native->inner_iterations, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_897_get(SCM self) {
+    return rosetta_gg::guard("tolerance", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::SVRGOptions>(self);
+        return rosetta_gg::result<decltype((native->tolerance))>(native->tolerance, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_897_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-tolerance!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::SVRGOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::SVRGOptions&>().tolerance)>>&> converted(value);
+        rosetta_gg::assign_field(native->tolerance, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_898_get(SCM self) {
+    return rosetta_gg::guard("seed", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::SVRGOptions>(self);
+        return rosetta_gg::result<decltype((native->seed))>(native->seed, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_898_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-seed!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::optim::SVRGOptions>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::optim::SVRGOptions&>().seed)>>&> converted(value);
+        rosetta_gg::assign_field(native->seed, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_class_211_construct(SCM self, SCM rest) {
+        rosetta_gg::Args args(rest);
+        auto* object = rosetta_gg::instance(self);
+        if (!object) object = rosetta_gg::attach(self);
+        if (object->ptr) rosetta_gg::fail(rosetta_gg::Kind::runtime, "native object already initialized");
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        datamunge::optim::SVRGOptions* created = nullptr;
+                        created = new datamunge::optim::SVRGOptions();
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::optim::SVRGOptions>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("make <svrg-options>", "    (make <svrg-options>)\n", args, nullptr);
+}
+SCM rosetta_field_971_get(SCM self) {
+    return rosetta_gg::guard("estimate", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::stats::RiskRatioInterval>(self);
+        return rosetta_gg::result<decltype((native->estimate))>(native->estimate, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_971_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-estimate!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::stats::RiskRatioInterval>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::RiskRatioInterval&>().estimate)>>&> converted(value);
+        rosetta_gg::assign_field(native->estimate, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_972_get(SCM self) {
+    return rosetta_gg::guard("lower", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::stats::RiskRatioInterval>(self);
+        return rosetta_gg::result<decltype((native->lower))>(native->lower, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_972_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-lower!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::stats::RiskRatioInterval>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::RiskRatioInterval&>().lower)>>&> converted(value);
+        rosetta_gg::assign_field(native->lower, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_field_973_get(SCM self) {
+    return rosetta_gg::guard("upper", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::stats::RiskRatioInterval>(self);
+        return rosetta_gg::result<decltype((native->upper))>(native->upper, self, rosetta_gg::Return::automatic);
+    });
+}
+SCM rosetta_field_973_set(SCM self, SCM value) {
+    return rosetta_gg::guard("set-upper!", [&]() -> SCM {
+        auto* native = rosetta_gg::native<datamunge::stats::RiskRatioInterval>(self);
+        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::stats::RiskRatioInterval&>().upper)>>&> converted(value);
+        rosetta_gg::assign_field(native->upper, converted.get());
+        return SCM_UNSPECIFIED;
+    });
+}
+SCM rosetta_class_230_construct(SCM self, SCM rest) {
+        rosetta_gg::Args args(rest);
+        auto* object = rosetta_gg::instance(self);
+        if (!object) object = rosetta_gg::attach(self);
+        if (object->ptr) rosetta_gg::fail(rosetta_gg::Kind::runtime, "native object already initialized");
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        datamunge::stats::RiskRatioInterval* created = nullptr;
+                        created = new datamunge::stats::RiskRatioInterval();
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::stats::RiskRatioInterval>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("make <risk-ratio-interval>", "    (make <risk-ratio-interval>)\n", args, nullptr);
+}
+SCM rosetta_function_2058(SCM self, SCM rest) {
+    return rosetta_gg::guard("formula-text", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::INLAMixedModel>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->formula_text(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("formula-text", "    (formula-text self) -> string\n", args, &self);
+    });
+}
+SCM rosetta_function_2059(SCM self, SCM rest) {
+    return rosetta_gg::guard("family", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::INLAMixedModel>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->family(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("family", "    (family self) -> string\n", args, &self);
+    });
+}
+SCM rosetta_function_2060(SCM self, SCM rest) {
+    return rosetta_gg::guard("group-variable", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::INLAMixedModel>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->group_variable(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("group-variable", "    (group-variable self) -> string\n", args, &self);
+    });
+}
+SCM rosetta_function_2061(SCM self, SCM rest) {
+    return rosetta_gg::guard("random-effect-names", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::INLAMixedModel>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->random_effect_names(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("random-effect-names", "    (random-effect-names self) -> list of string\n", args, &self);
+    });
+}
+SCM rosetta_function_2062(SCM self, SCM rest) {
+    return rosetta_gg::guard("observations", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::INLAMixedModel>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->observations(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("observations", "    (observations self) -> exact integer\n", args, &self);
+    });
+}
+SCM rosetta_function_2063(SCM self, SCM rest) {
+    return rosetta_gg::guard("num-groups", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::INLAMixedModel>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->num_groups(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("num-groups", "    (num-groups self) -> exact integer\n", args, &self);
+    });
+}
+SCM rosetta_function_2064(SCM self, SCM rest) {
+    return rosetta_gg::guard("fixed-effects-mean", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::INLAMixedModel>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->fixed_effects_mean(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("fixed-effects-mean", "    (fixed-effects-mean self) -> list of real\n", args, &self);
+    });
+}
+SCM rosetta_function_2065(SCM self, SCM rest) {
+    return rosetta_gg::guard("fixed-effects-sd", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::INLAMixedModel>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->fixed_effects_sd(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("fixed-effects-sd", "    (fixed-effects-sd self) -> list of real\n", args, &self);
+    });
+}
+SCM rosetta_function_2066(SCM self, SCM rest) {
+    return rosetta_gg::guard("coefficient-names", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::INLAMixedModel>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->coefficient_names(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("coefficient-names", "    (coefficient-names self) -> list of string\n", args, &self);
+    });
+}
+SCM rosetta_function_2067(SCM self, SCM rest) {
+    return rosetta_gg::guard("random-effect-std-devs", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::INLAMixedModel>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->random_effect_std_devs(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("random-effect-std-devs", "    (random-effect-std-devs self) -> list of real\n", args, &self);
+    });
+}
+SCM rosetta_function_2068(SCM self, SCM rest) {
+    return rosetta_gg::guard("residual-std-dev", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::INLAMixedModel>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->residual_std_dev(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("residual-std-dev", "    (residual-std-dev self) -> real\n", args, &self);
+    });
+}
+SCM rosetta_function_2069(SCM self, SCM rest) {
+    return rosetta_gg::guard("group-labels", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::INLAMixedModel>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->group_labels(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("group-labels", "    (group-labels self) -> list of string\n", args, &self);
+    });
+}
+SCM rosetta_function_2070(SCM self, SCM rest) {
+    return rosetta_gg::guard("random-effects-mean-for-group", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(1, 1, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<unsigned long>::check(a[0], strict))) {
+                    if (n == 1) {
+                        rosetta_gg::Param<unsigned long> p0(a[0]);
+                        auto* native = rosetta_gg::native<datamunge::INLAMixedModel>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->random_effects_mean_for_group(p0.get()); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("random-effects-mean-for-group", "    (random-effects-mean-for-group self group-index:exact integer) -> list of real\n", args, &self);
+    });
+}
+SCM rosetta_function_2071(SCM self, SCM rest) {
+    return rosetta_gg::guard("random-effects-sd-for-group", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(1, 1, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<unsigned long>::check(a[0], strict))) {
+                    if (n == 1) {
+                        rosetta_gg::Param<unsigned long> p0(a[0]);
+                        auto* native = rosetta_gg::native<datamunge::INLAMixedModel>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->random_effects_sd_for_group(p0.get()); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("random-effects-sd-for-group", "    (random-effects-sd-for-group self group-index:exact integer) -> list of real\n", args, &self);
+    });
+}
+SCM rosetta_function_2072(SCM self, SCM rest) {
+    return rosetta_gg::guard("log-marginal-likelihood", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::INLAMixedModel>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->log_marginal_likelihood(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("log-marginal-likelihood", "    (log-marginal-likelihood self) -> real\n", args, &self);
+    });
+}
+SCM rosetta_function_2073(SCM self, SCM rest) {
+    return rosetta_gg::guard("summary", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::INLAMixedModel>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->summary(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("summary", "    (summary self) -> string\n", args, &self);
+    });
+}
+SCM rosetta_function_2074(SCM self, SCM rest) {
+    return rosetta_gg::guard("print-summary", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::INLAMixedModel>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->print_summary(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("print-summary", "    (print-summary self)\n", args, &self);
+    });
+}
+SCM rosetta_function_2075(SCM self, SCM rest) {
+    return rosetta_gg::guard("predict", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(1, 1, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const datamunge::DataFrame &>::check(a[0], strict))) {
+                    if (n == 1) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        auto* native = rosetta_gg::native<datamunge::INLAMixedModel>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->predict(p0.get()); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("predict", "    (predict self newdata:<data-frame>) -> list of real\n", args, &self);
+    });
+}
+SCM rosetta_class_243_construct(SCM self, SCM rest) {
+        rosetta_gg::Args args(rest);
+        auto* object = rosetta_gg::instance(self);
+        if (!object) object = rosetta_gg::attach(self);
+        if (object->ptr) rosetta_gg::fail(rosetta_gg::Kind::runtime, "native object already initialized");
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false, false, true, true, true, true, true, true, true, true};
+                SCM a[10]; long n = 0;
+                if (args.collect(10, 2, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const datamunge::DataFrame &>::check(a[0], strict))
+                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[1], strict))
+                    && (n <= 2 || SCM_UNBNDP(a[2]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[2], strict))
+                    && (n <= 3 || SCM_UNBNDP(a[3]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[3], strict))
+                    && (n <= 4 || SCM_UNBNDP(a[4]) || rosetta_gg::Param<double>::check(a[4], strict))
+                    && (n <= 5 || SCM_UNBNDP(a[5]) || rosetta_gg::Param<unsigned long>::check(a[5], strict))
+                    && (n <= 6 || SCM_UNBNDP(a[6]) || rosetta_gg::Param<double>::check(a[6], strict))
+                    && (n <= 7 || SCM_UNBNDP(a[7]) || rosetta_gg::Param<unsigned long>::check(a[7], strict))
+                    && (n <= 8 || SCM_UNBNDP(a[8]) || rosetta_gg::Param<unsigned long>::check(a[8], strict))
+                    && (n <= 9 || SCM_UNBNDP(a[9]) || rosetta_gg::Param<unsigned long>::check(a[9], strict))) {
+                    if (n == 2) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        datamunge::INLAMixedModel* created = nullptr;
+                        created = new datamunge::INLAMixedModel(p0.get(), p1.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::INLAMixedModel>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                    if (n == 3) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "gaussian") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[2]);
+                        datamunge::INLAMixedModel* created = nullptr;
+                        created = new datamunge::INLAMixedModel(p0.get(), p1.get(), p2.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::INLAMixedModel>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                    if (n == 4) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "gaussian") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[2]);
+                        auto p3 = SCM_UNBNDP(a[3]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "grid") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[3]);
+                        datamunge::INLAMixedModel* created = nullptr;
+                        created = new datamunge::INLAMixedModel(p0.get(), p1.get(), p2.get(), p3.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::INLAMixedModel>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                    if (n == 5) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "gaussian") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[2]);
+                        auto p3 = SCM_UNBNDP(a[3]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "grid") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[3]);
+                        auto p4 = SCM_UNBNDP(a[4]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1000.0) : rosetta_gg::Param<double>(a[4]);
+                        datamunge::INLAMixedModel* created = nullptr;
+                        created = new datamunge::INLAMixedModel(p0.get(), p1.get(), p2.get(), p3.get(), p4.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::INLAMixedModel>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                    if (n == 6) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "gaussian") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[2]);
+                        auto p3 = SCM_UNBNDP(a[3]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "grid") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[3]);
+                        auto p4 = SCM_UNBNDP(a[4]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1000.0) : rosetta_gg::Param<double>(a[4]);
+                        auto p5 = SCM_UNBNDP(a[5]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 7) : rosetta_gg::Param<unsigned long>(a[5]);
+                        datamunge::INLAMixedModel* created = nullptr;
+                        created = new datamunge::INLAMixedModel(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::INLAMixedModel>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                    if (n == 7) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "gaussian") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[2]);
+                        auto p3 = SCM_UNBNDP(a[3]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "grid") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[3]);
+                        auto p4 = SCM_UNBNDP(a[4]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1000.0) : rosetta_gg::Param<double>(a[4]);
+                        auto p5 = SCM_UNBNDP(a[5]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 7) : rosetta_gg::Param<unsigned long>(a[5]);
+                        auto p6 = SCM_UNBNDP(a[6]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 4.0) : rosetta_gg::Param<double>(a[6]);
+                        datamunge::INLAMixedModel* created = nullptr;
+                        created = new datamunge::INLAMixedModel(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::INLAMixedModel>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                    if (n == 8) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "gaussian") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[2]);
+                        auto p3 = SCM_UNBNDP(a[3]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "grid") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[3]);
+                        auto p4 = SCM_UNBNDP(a[4]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1000.0) : rosetta_gg::Param<double>(a[4]);
+                        auto p5 = SCM_UNBNDP(a[5]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 7) : rosetta_gg::Param<unsigned long>(a[5]);
+                        auto p6 = SCM_UNBNDP(a[6]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 4.0) : rosetta_gg::Param<double>(a[6]);
+                        auto p7 = SCM_UNBNDP(a[7]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 40) : rosetta_gg::Param<unsigned long>(a[7]);
+                        datamunge::INLAMixedModel* created = nullptr;
+                        created = new datamunge::INLAMixedModel(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::INLAMixedModel>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                    if (n == 9) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "gaussian") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[2]);
+                        auto p3 = SCM_UNBNDP(a[3]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "grid") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[3]);
+                        auto p4 = SCM_UNBNDP(a[4]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1000.0) : rosetta_gg::Param<double>(a[4]);
+                        auto p5 = SCM_UNBNDP(a[5]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 7) : rosetta_gg::Param<unsigned long>(a[5]);
+                        auto p6 = SCM_UNBNDP(a[6]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 4.0) : rosetta_gg::Param<double>(a[6]);
+                        auto p7 = SCM_UNBNDP(a[7]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 40) : rosetta_gg::Param<unsigned long>(a[7]);
+                        auto p8 = SCM_UNBNDP(a[8]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 200) : rosetta_gg::Param<unsigned long>(a[8]);
+                        datamunge::INLAMixedModel* created = nullptr;
+                        created = new datamunge::INLAMixedModel(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get(), p8.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::INLAMixedModel>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                    if (n == 10) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "gaussian") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[2]);
+                        auto p3 = SCM_UNBNDP(a[3]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "grid") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[3]);
+                        auto p4 = SCM_UNBNDP(a[4]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1000.0) : rosetta_gg::Param<double>(a[4]);
+                        auto p5 = SCM_UNBNDP(a[5]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 7) : rosetta_gg::Param<unsigned long>(a[5]);
+                        auto p6 = SCM_UNBNDP(a[6]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 4.0) : rosetta_gg::Param<double>(a[6]);
+                        auto p7 = SCM_UNBNDP(a[7]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 40) : rosetta_gg::Param<unsigned long>(a[7]);
+                        auto p8 = SCM_UNBNDP(a[8]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 200) : rosetta_gg::Param<unsigned long>(a[8]);
+                        auto p9 = SCM_UNBNDP(a[9]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 42) : rosetta_gg::Param<unsigned long>(a[9]);
+                        datamunge::INLAMixedModel* created = nullptr;
+                        created = new datamunge::INLAMixedModel(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get(), p6.get(), p7.get(), p8.get(), p9.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::INLAMixedModel>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("make <inla-mixed-model>", "    (make <inla-mixed-model> data:<data-frame> formula:string family\?:string strategy\?:string fixed-effect-prior-sd\?:real grid-points-per-dim\?:exact integer grid-span\?:real mode-population-size\?:exact integer mode-max-generations\?:exact integer seed\?:exact integer)\n", args, nullptr);
+}
+SCM rosetta_function_2076(SCM self, SCM rest) {
+    return rosetta_gg::guard("classes", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::LDA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->classes(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("classes", "    (classes self) -> list of string\n", args, &self);
+    });
+}
+SCM rosetta_function_2077(SCM self, SCM rest) {
+    return rosetta_gg::guard("predictor-names", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::LDA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->predictor_names(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("predictor-names", "    (predictor-names self) -> list of string\n", args, &self);
+    });
+}
+SCM rosetta_function_2078(SCM self, SCM rest) {
+    return rosetta_gg::guard("observations", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::LDA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->observations(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("observations", "    (observations self) -> exact integer\n", args, &self);
+    });
+}
+SCM rosetta_function_2079(SCM self, SCM rest) {
+    return rosetta_gg::guard("num-discriminants", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::LDA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->num_discriminants(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("num-discriminants", "    (num-discriminants self) -> exact integer\n", args, &self);
+    });
+}
+SCM rosetta_function_2080(SCM self, SCM rest) {
+    return rosetta_gg::guard("priors", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::LDA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->priors(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("priors", "    (priors self) -> list of real\n", args, &self);
+    });
+}
+SCM rosetta_function_2081(SCM self, SCM rest) {
+    return rosetta_gg::guard("group-means", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::LDA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->group_means(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("group-means", "    (group-means self) -> <data-frame> or #f\n", args, &self);
+    });
+}
+SCM rosetta_function_2082(SCM self, SCM rest) {
+    return rosetta_gg::guard("scaling", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::LDA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->scaling(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("scaling", "    (scaling self) -> <data-frame> or #f\n", args, &self);
+    });
+}
+SCM rosetta_function_2083(SCM self, SCM rest) {
+    return rosetta_gg::guard("proportion-of-trace", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::LDA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->proportion_of_trace(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("proportion-of-trace", "    (proportion-of-trace self) -> list of real\n", args, &self);
+    });
+}
+SCM rosetta_function_2084(SCM self, SCM rest) {
+    return rosetta_gg::guard("training-accuracy", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::LDA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->training_accuracy(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("training-accuracy", "    (training-accuracy self) -> real\n", args, &self);
+    });
+}
+SCM rosetta_function_2085(SCM self, SCM rest) {
+    return rosetta_gg::guard("confusion-matrix", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::LDA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->confusion_matrix(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("confusion-matrix", "    (confusion-matrix self) -> <data-frame> or #f\n", args, &self);
+    });
+}
+SCM rosetta_function_2086(SCM self, SCM rest) {
+    return rosetta_gg::guard("summary", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::LDA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->summary(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("summary", "    (summary self) -> string\n", args, &self);
+    });
+}
+SCM rosetta_function_2087(SCM self, SCM rest) {
+    return rosetta_gg::guard("print-summary", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::LDA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->print_summary(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("print-summary", "    (print-summary self)\n", args, &self);
+    });
+}
+SCM rosetta_function_2088(SCM self, SCM rest) {
+    return rosetta_gg::guard("to-md", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {true};
+                SCM a[1]; long n = 0;
+                if (args.collect(1, 0, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<int>::check(a[0], strict))) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::LDA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->to_md(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                    if (n == 1) {
+                        auto p0 = SCM_UNBNDP(a[0]) ? rosetta_gg::Param<int>(rosetta_gg::fill, 4) : rosetta_gg::Param<int>(a[0]);
+                        auto* native = rosetta_gg::native<datamunge::LDA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->to_md(p0.get()); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("to-md", "    (to-md self digits\?:exact integer) -> string\n", args, &self);
+    });
+}
+SCM rosetta_function_2089(SCM self, SCM rest) {
+    return rosetta_gg::guard("predict", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(1, 1, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const datamunge::DataFrame &>::check(a[0], strict))) {
+                    if (n == 1) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        auto* native = rosetta_gg::native<datamunge::LDA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->predict(p0.get()); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("predict", "    (predict self newdata:<data-frame>) -> list of string\n", args, &self);
+    });
+}
+SCM rosetta_function_2090(SCM self, SCM rest) {
+    return rosetta_gg::guard("predict-frame", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(1, 1, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const datamunge::DataFrame &>::check(a[0], strict))) {
+                    if (n == 1) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        auto* native = rosetta_gg::native<datamunge::LDA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->predict_frame(p0.get()); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("predict-frame", "    (predict-frame self newdata:<data-frame>) -> <data-frame> or #f\n", args, &self);
+    });
+}
+SCM rosetta_function_2091(SCM self, SCM rest) {
+    return rosetta_gg::guard("plot-discriminants", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {true};
+                SCM a[1]; long n = 0;
+                if (args.collect(1, 0, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<bool>::check(a[0], strict))) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::LDA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->plot_discriminants(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                    if (n == 1) {
+                        auto p0 = SCM_UNBNDP(a[0]) ? rosetta_gg::Param<bool>(rosetta_gg::fill, true) : rosetta_gg::Param<bool>(a[0]);
+                        auto* native = rosetta_gg::native<datamunge::LDA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->plot_discriminants(p0.get()); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("plot-discriminants", "    (plot-discriminants self decision-regions\?:boolean) -> <r-plot>\n", args, &self);
+    });
+}
+SCM rosetta_function_2092(SCM self, SCM rest) {
+    return rosetta_gg::guard("save-discriminant-plot", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(1, 1, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))) {
+                    if (n == 1) {
+                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
+                        auto* native = rosetta_gg::native<datamunge::LDA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->save_discriminant_plot(p0.get()); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("save-discriminant-plot", "    (save-discriminant-plot self path:string)\n", args, &self);
+    });
+}
+SCM rosetta_function_2093(SCM self, SCM rest) {
+    return rosetta_gg::guard("plot-decision-regions", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::LDA>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->plot_decision_regions(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("plot-decision-regions", "    (plot-decision-regions self) -> <r-plot>\n", args, &self);
+    });
+}
+SCM rosetta_class_244_construct(SCM self, SCM rest) {
+        rosetta_gg::Args args(rest);
+        auto* object = rosetta_gg::instance(self);
+        if (!object) object = rosetta_gg::attach(self);
+        if (object->ptr) rosetta_gg::fail(rosetta_gg::Kind::runtime, "native object already initialized");
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false, false, true};
+                SCM a[3]; long n = 0;
+                if (args.collect(3, 2, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const datamunge::DataFrame &>::check(a[0], strict))
+                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[1], strict))
+                    && (n <= 2 || SCM_UNBNDP(a[2]) || rosetta_gg::Param<const std::vector<double> &>::check(a[2], strict))) {
+                    if (n == 2) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        datamunge::LDA* created = nullptr;
+                        created = new datamunge::LDA(p0.get(), p1.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::LDA>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                    if (n == 3) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<const std::vector<double> &>(rosetta_gg::fill_default) : rosetta_gg::Param<const std::vector<double> &>(a[2]);
+                        datamunge::LDA* created = nullptr;
+                        created = new datamunge::LDA(p0.get(), p1.get(), p2.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::LDA>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("make <lda>", "    (make <lda> data:<data-frame> formula:string priors\?:list of real)\n", args, nullptr);
+}
+SCM rosetta_function_2354(SCM self, SCM rest) {
+    return rosetta_gg::guard("feature-names", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::DiffusionMaps>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->feature_names(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("feature-names", "    (feature-names self) -> list of string\n", args, &self);
+    });
+}
+SCM rosetta_function_2355(SCM self, SCM rest) {
+    return rosetta_gg::guard("observations", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::DiffusionMaps>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->observations(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("observations", "    (observations self) -> exact integer\n", args, &self);
+    });
+}
+SCM rosetta_function_2356(SCM self, SCM rest) {
+    return rosetta_gg::guard("n-components", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::DiffusionMaps>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->n_components(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("n-components", "    (n-components self) -> exact integer\n", args, &self);
+    });
+}
+SCM rosetta_function_2357(SCM self, SCM rest) {
+    return rosetta_gg::guard("kept-row-indices", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::DiffusionMaps>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->kept_row_indices(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("kept-row-indices", "    (kept-row-indices self) -> list of exact integer\n", args, &self);
+    });
+}
+SCM rosetta_function_2358(SCM self, SCM rest) {
+    return rosetta_gg::guard("eigenvalues", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::DiffusionMaps>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->eigenvalues(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("eigenvalues", "    (eigenvalues self) -> list of real\n", args, &self);
+    });
+}
+SCM rosetta_function_2359(SCM self, SCM rest) {
+    return rosetta_gg::guard("dimension", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(1, 1, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<unsigned long>::check(a[0], strict))) {
+                    if (n == 1) {
+                        rosetta_gg::Param<unsigned long> p0(a[0]);
+                        auto* native = rosetta_gg::native<datamunge::DiffusionMaps>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->dimension(p0.get()); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("dimension", "    (dimension self index:exact integer) -> list of real\n", args, &self);
+    });
+}
+SCM rosetta_function_2360(SCM self, SCM rest) {
+    return rosetta_gg::guard("embedding-frame", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::DiffusionMaps>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->embedding_frame(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("embedding-frame", "    (embedding-frame self) -> <data-frame> or #f\n", args, &self);
+    });
+}
+SCM rosetta_function_2361(SCM self, SCM rest) {
+    return rosetta_gg::guard("summary", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::DiffusionMaps>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->summary(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("summary", "    (summary self) -> string\n", args, &self);
+    });
+}
+SCM rosetta_function_2362(SCM self, SCM rest) {
+    return rosetta_gg::guard("print-summary", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::DiffusionMaps>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->print_summary(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("print-summary", "    (print-summary self)\n", args, &self);
+    });
+}
+SCM rosetta_function_2363(SCM self, SCM rest) {
+    return rosetta_gg::guard("plot-embedding", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {true, true};
+                SCM a[2]; long n = 0;
+                if (args.collect(2, 0, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<unsigned long>::check(a[0], strict))
+                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<unsigned long>::check(a[1], strict))) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::DiffusionMaps>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->plot_embedding(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                    if (n == 1) {
+                        auto p0 = SCM_UNBNDP(a[0]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 0) : rosetta_gg::Param<unsigned long>(a[0]);
+                        auto* native = rosetta_gg::native<datamunge::DiffusionMaps>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->plot_embedding(p0.get()); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                    if (n == 2) {
+                        auto p0 = SCM_UNBNDP(a[0]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 0) : rosetta_gg::Param<unsigned long>(a[0]);
+                        auto p1 = SCM_UNBNDP(a[1]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 1) : rosetta_gg::Param<unsigned long>(a[1]);
+                        auto* native = rosetta_gg::native<datamunge::DiffusionMaps>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->plot_embedding(p0.get(), p1.get()); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("plot-embedding", "    (plot-embedding self dimension-x\?:exact integer dimension-y\?:exact integer) -> <r-plot>\n", args, &self);
+    });
+}
+SCM rosetta_function_2364(SCM self, SCM rest) {
+    return rosetta_gg::guard("plot-embedding-grouped", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false, true, true};
+                SCM a[3]; long n = 0;
+                if (args.collect(3, 1, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::vector<std::__cxx11::basic_string<char>> &>::check(a[0], strict))
+                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<unsigned long>::check(a[1], strict))
+                    && (n <= 2 || SCM_UNBNDP(a[2]) || rosetta_gg::Param<unsigned long>::check(a[2], strict))) {
+                    if (n == 1) {
+                        rosetta_gg::Param<const std::vector<std::__cxx11::basic_string<char>> &> p0(a[0]);
+                        auto* native = rosetta_gg::native<datamunge::DiffusionMaps>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->plot_embedding_grouped(p0.get()); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                    if (n == 2) {
+                        rosetta_gg::Param<const std::vector<std::__cxx11::basic_string<char>> &> p0(a[0]);
+                        auto p1 = SCM_UNBNDP(a[1]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 0) : rosetta_gg::Param<unsigned long>(a[1]);
+                        auto* native = rosetta_gg::native<datamunge::DiffusionMaps>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->plot_embedding_grouped(p0.get(), p1.get()); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                    if (n == 3) {
+                        rosetta_gg::Param<const std::vector<std::__cxx11::basic_string<char>> &> p0(a[0]);
+                        auto p1 = SCM_UNBNDP(a[1]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 0) : rosetta_gg::Param<unsigned long>(a[1]);
+                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 1) : rosetta_gg::Param<unsigned long>(a[2]);
+                        auto* native = rosetta_gg::native<datamunge::DiffusionMaps>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->plot_embedding_grouped(p0.get(), p1.get(), p2.get()); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("plot-embedding-grouped", "    (plot-embedding-grouped self group-labels:list of string dimension-x\?:exact integer dimension-y\?:exact integer) -> <r-plot>\n", args, &self);
+    });
+}
+SCM rosetta_class_262_construct(SCM self, SCM rest) {
+        rosetta_gg::Args args(rest);
+        auto* object = rosetta_gg::instance(self);
+        if (!object) object = rosetta_gg::attach(self);
+        if (object->ptr) rosetta_gg::fail(rosetta_gg::Kind::runtime, "native object already initialized");
+        for (int pass = 0; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false, false, true, true, true, true};
+                SCM a[6]; long n = 0;
+                if (args.collect(6, 2, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const datamunge::DataFrame &>::check(a[0], strict))
+                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<const std::vector<std::__cxx11::basic_string<char>> &>::check(a[1], strict))
+                    && (n <= 2 || SCM_UNBNDP(a[2]) || rosetta_gg::Param<unsigned long>::check(a[2], strict))
+                    && (n <= 3 || SCM_UNBNDP(a[3]) || rosetta_gg::Param<double>::check(a[3], strict))
+                    && (n <= 4 || SCM_UNBNDP(a[4]) || rosetta_gg::Param<double>::check(a[4], strict))
+                    && (n <= 5 || SCM_UNBNDP(a[5]) || rosetta_gg::Param<double>::check(a[5], strict))) {
+                    if (n == 2) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
+                        datamunge::DiffusionMaps* created = nullptr;
+                        created = new datamunge::DiffusionMaps(p0.get(), p1.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::DiffusionMaps>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                    if (n == 3) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
+                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 2) : rosetta_gg::Param<unsigned long>(a[2]);
+                        datamunge::DiffusionMaps* created = nullptr;
+                        created = new datamunge::DiffusionMaps(p0.get(), p1.get(), p2.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::DiffusionMaps>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                    if (n == 4) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
+                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 2) : rosetta_gg::Param<unsigned long>(a[2]);
+                        auto p3 = SCM_UNBNDP(a[3]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1.0) : rosetta_gg::Param<double>(a[3]);
+                        datamunge::DiffusionMaps* created = nullptr;
+                        created = new datamunge::DiffusionMaps(p0.get(), p1.get(), p2.get(), p3.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::DiffusionMaps>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                    if (n == 5) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
+                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 2) : rosetta_gg::Param<unsigned long>(a[2]);
+                        auto p3 = SCM_UNBNDP(a[3]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1.0) : rosetta_gg::Param<double>(a[3]);
+                        auto p4 = SCM_UNBNDP(a[4]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 0.5) : rosetta_gg::Param<double>(a[4]);
+                        datamunge::DiffusionMaps* created = nullptr;
+                        created = new datamunge::DiffusionMaps(p0.get(), p1.get(), p2.get(), p3.get(), p4.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::DiffusionMaps>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                    if (n == 6) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::vector<std::__cxx11::basic_string<char>> &> p1(a[1]);
+                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 2) : rosetta_gg::Param<unsigned long>(a[2]);
+                        auto p3 = SCM_UNBNDP(a[3]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1.0) : rosetta_gg::Param<double>(a[3]);
+                        auto p4 = SCM_UNBNDP(a[4]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 0.5) : rosetta_gg::Param<double>(a[4]);
+                        auto p5 = SCM_UNBNDP(a[5]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1.0) : rosetta_gg::Param<double>(a[5]);
+                        datamunge::DiffusionMaps* created = nullptr;
+                        created = new datamunge::DiffusionMaps(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::DiffusionMaps>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                }
+            }
+            {
+                static const bool fillable[] = {false, false, true, true, true, true};
+                SCM a[6]; long n = 0;
+                if (args.collect(6, 2, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const datamunge::DataFrame &>::check(a[0], strict))
+                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[1], strict))
+                    && (n <= 2 || SCM_UNBNDP(a[2]) || rosetta_gg::Param<unsigned long>::check(a[2], strict))
+                    && (n <= 3 || SCM_UNBNDP(a[3]) || rosetta_gg::Param<double>::check(a[3], strict))
+                    && (n <= 4 || SCM_UNBNDP(a[4]) || rosetta_gg::Param<double>::check(a[4], strict))
+                    && (n <= 5 || SCM_UNBNDP(a[5]) || rosetta_gg::Param<double>::check(a[5], strict))) {
+                    if (n == 2) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        datamunge::DiffusionMaps* created = nullptr;
+                        created = new datamunge::DiffusionMaps(p0.get(), p1.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::DiffusionMaps>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                    if (n == 3) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 2) : rosetta_gg::Param<unsigned long>(a[2]);
+                        datamunge::DiffusionMaps* created = nullptr;
+                        created = new datamunge::DiffusionMaps(p0.get(), p1.get(), p2.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::DiffusionMaps>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                    if (n == 4) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 2) : rosetta_gg::Param<unsigned long>(a[2]);
+                        auto p3 = SCM_UNBNDP(a[3]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1.0) : rosetta_gg::Param<double>(a[3]);
+                        datamunge::DiffusionMaps* created = nullptr;
+                        created = new datamunge::DiffusionMaps(p0.get(), p1.get(), p2.get(), p3.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::DiffusionMaps>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                    if (n == 5) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 2) : rosetta_gg::Param<unsigned long>(a[2]);
+                        auto p3 = SCM_UNBNDP(a[3]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1.0) : rosetta_gg::Param<double>(a[3]);
+                        auto p4 = SCM_UNBNDP(a[4]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 0.5) : rosetta_gg::Param<double>(a[4]);
+                        datamunge::DiffusionMaps* created = nullptr;
+                        created = new datamunge::DiffusionMaps(p0.get(), p1.get(), p2.get(), p3.get(), p4.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::DiffusionMaps>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                    if (n == 6) {
+                        rosetta_gg::Param<const datamunge::DataFrame &> p0(a[0]);
+                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p1(a[1]);
+                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<unsigned long>(rosetta_gg::fill, 2) : rosetta_gg::Param<unsigned long>(a[2]);
+                        auto p3 = SCM_UNBNDP(a[3]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1.0) : rosetta_gg::Param<double>(a[3]);
+                        auto p4 = SCM_UNBNDP(a[4]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 0.5) : rosetta_gg::Param<double>(a[4]);
+                        auto p5 = SCM_UNBNDP(a[5]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1.0) : rosetta_gg::Param<double>(a[5]);
+                        datamunge::DiffusionMaps* created = nullptr;
+                        created = new datamunge::DiffusionMaps(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get());
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::DiffusionMaps>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("make <diffusion-maps>", "    (make <diffusion-maps> data:<data-frame> feature-columns:list of string n-components\?:exact integer heat-kernel-epsilon\?:real alpha\?:real diffusion-time\?:real)\n    (make <diffusion-maps> data:<data-frame> encoded-feature-columns:string n-components\?:exact integer heat-kernel-epsilon\?:real alpha\?:real diffusion-time\?:real)\n", args, nullptr);
+}
+SCM rosetta_function_2714(SCM self, SCM rest) {
+    return rosetta_gg::guard("size", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        auto* native = rosetta_gg::native<datamunge::Tape>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->size(); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("size", "    (size self) -> exact integer\n", args, &self);
+    });
+}
+SCM rosetta_function_2715(SCM self, SCM rest) {
+    return rosetta_gg::guard("value-at", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(1, 1, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<unsigned long>::check(a[0], strict))) {
+                    if (n == 1) {
+                        rosetta_gg::Param<unsigned long> p0(a[0]);
+                        auto* native = rosetta_gg::native<datamunge::Tape>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->value_at(p0.get()); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("value-at", "    (value-at self index:exact integer) -> real\n", args, &self);
+    });
+}
+SCM rosetta_function_2716(SCM self, SCM rest) {
+    return rosetta_gg::guard("backward", [&]() -> SCM {
+        rosetta_gg::Args args(rest);
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(1, 1, fillable, a, &n)
+                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const datamunge::Var &>::check(a[0], strict))) {
+                    if (n == 1) {
+                        rosetta_gg::Param<const datamunge::Var &> p0(a[0]);
+                        auto* native = rosetta_gg::native<datamunge::Tape>(self);
+                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->backward(p0.get()); }, self, rosetta_gg::Return::automatic);
+                        return result;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("backward", "    (backward self output:<var>) -> list of real\n", args, &self);
+    });
+}
+SCM rosetta_class_280_construct(SCM self, SCM rest) {
+        rosetta_gg::Args args(rest);
+        auto* object = rosetta_gg::instance(self);
+        if (!object) object = rosetta_gg::attach(self);
+        if (object->ptr) rosetta_gg::fail(rosetta_gg::Kind::runtime, "native object already initialized");
+        for (int pass = 1; pass < 2; ++pass) {
+            const bool strict = pass == 0; (void)strict;
+            {
+                static const bool fillable[] = {false};
+                SCM a[1]; long n = 0;
+                if (args.collect(0, 0, fillable, a, &n)) {
+                    if (n == 0) {
+                        datamunge::Tape* created = nullptr;
+                        created = new datamunge::Tape();
+                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::Tape>::value;
+                        object->owned = true; object->director = false;
+                        return SCM_UNSPECIFIED;
+                    }
+                }
+            }
+        }
+        rosetta_gg::no_overload("make <tape>", "    (make <tape>)\n", args, nullptr);
+}
+SCM rosetta_function_2727(SCM rest) {
     return rosetta_gg::guard("CadSolid-box", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4273,7 +5579,7 @@ SCM rosetta_function_2433(SCM rest) {
         rosetta_gg::no_overload("CadSolid-box", "    (CadSolid-box width:real depth:real height:real) -> <CadSolid>\n", args, nullptr);
     });
 }
-SCM rosetta_function_2434(SCM rest) {
+SCM rosetta_function_2728(SCM rest) {
     return rosetta_gg::guard("CadSolid-cylinder", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4296,7 +5602,7 @@ SCM rosetta_function_2434(SCM rest) {
         rosetta_gg::no_overload("CadSolid-cylinder", "    (CadSolid-cylinder radius:real height:real) -> <CadSolid>\n", args, nullptr);
     });
 }
-SCM rosetta_function_2435(SCM rest) {
+SCM rosetta_function_2729(SCM rest) {
     return rosetta_gg::guard("CadSolid-sphere", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4317,7 +5623,7 @@ SCM rosetta_function_2435(SCM rest) {
         rosetta_gg::no_overload("CadSolid-sphere", "    (CadSolid-sphere radius:real) -> <CadSolid>\n", args, nullptr);
     });
 }
-SCM rosetta_function_2436(SCM rest) {
+SCM rosetta_function_2730(SCM rest) {
     return rosetta_gg::guard("CadSolid-torus", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4340,7 +5646,7 @@ SCM rosetta_function_2436(SCM rest) {
         rosetta_gg::no_overload("CadSolid-torus", "    (CadSolid-torus major-radius:real minor-radius:real) -> <CadSolid>\n", args, nullptr);
     });
 }
-SCM rosetta_function_2437(SCM self, SCM rest) {
+SCM rosetta_function_2731(SCM self, SCM rest) {
     return rosetta_gg::guard("united", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4362,7 +5668,7 @@ SCM rosetta_function_2437(SCM self, SCM rest) {
         rosetta_gg::no_overload("united", "    (united self other:<CadSolid>) -> <CadSolid>\n", args, &self);
     });
 }
-SCM rosetta_function_2438(SCM self, SCM rest) {
+SCM rosetta_function_2732(SCM self, SCM rest) {
     return rosetta_gg::guard("subtracted", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4384,7 +5690,7 @@ SCM rosetta_function_2438(SCM self, SCM rest) {
         rosetta_gg::no_overload("subtracted", "    (subtracted self other:<CadSolid>) -> <CadSolid>\n", args, &self);
     });
 }
-SCM rosetta_function_2439(SCM self, SCM rest) {
+SCM rosetta_function_2733(SCM self, SCM rest) {
     return rosetta_gg::guard("intersected", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4406,7 +5712,7 @@ SCM rosetta_function_2439(SCM self, SCM rest) {
         rosetta_gg::no_overload("intersected", "    (intersected self other:<CadSolid>) -> <CadSolid>\n", args, &self);
     });
 }
-SCM rosetta_function_2440(SCM self, SCM rest) {
+SCM rosetta_function_2734(SCM self, SCM rest) {
     return rosetta_gg::guard("translated", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4432,7 +5738,7 @@ SCM rosetta_function_2440(SCM self, SCM rest) {
         rosetta_gg::no_overload("translated", "    (translated self x:real y:real z:real) -> <CadSolid>\n", args, &self);
     });
 }
-SCM rosetta_function_2441(SCM self, SCM rest) {
+SCM rosetta_function_2735(SCM self, SCM rest) {
     return rosetta_gg::guard("rotated", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4460,7 +5766,7 @@ SCM rosetta_function_2441(SCM self, SCM rest) {
         rosetta_gg::no_overload("rotated", "    (rotated self x:real y:real z:real radians:real) -> <CadSolid>\n", args, &self);
     });
 }
-SCM rosetta_function_2442(SCM self, SCM rest) {
+SCM rosetta_function_2736(SCM self, SCM rest) {
     return rosetta_gg::guard("filleted", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4484,7 +5790,7 @@ SCM rosetta_function_2442(SCM self, SCM rest) {
         rosetta_gg::no_overload("filleted", "    (filleted self edges:list of exact integer radius:real) -> <CadSolid>\n", args, &self);
     });
 }
-SCM rosetta_function_2443(SCM self, SCM rest) {
+SCM rosetta_function_2737(SCM self, SCM rest) {
     return rosetta_gg::guard("chamfered", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4508,7 +5814,7 @@ SCM rosetta_function_2443(SCM self, SCM rest) {
         rosetta_gg::no_overload("chamfered", "    (chamfered self edges:list of exact integer setback:real) -> <CadSolid>\n", args, &self);
     });
 }
-SCM rosetta_function_2444(SCM self, SCM rest) {
+SCM rosetta_function_2738(SCM self, SCM rest) {
     return rosetta_gg::guard("shelled", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4538,7 +5844,7 @@ SCM rosetta_function_2444(SCM self, SCM rest) {
         rosetta_gg::no_overload("shelled", "    (shelled self thickness:real open-faces\?:list of exact integer) -> <CadSolid>\n", args, &self);
     });
 }
-SCM rosetta_function_2445(SCM self, SCM rest) {
+SCM rosetta_function_2739(SCM self, SCM rest) {
     return rosetta_gg::guard("volume", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4565,7 +5871,7 @@ SCM rosetta_function_2445(SCM self, SCM rest) {
         rosetta_gg::no_overload("volume", "    (volume self chord\?:real) -> real\n", args, &self);
     });
 }
-SCM rosetta_function_2446(SCM self, SCM rest) {
+SCM rosetta_function_2740(SCM self, SCM rest) {
     return rosetta_gg::guard("valid\?", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4585,7 +5891,7 @@ SCM rosetta_function_2446(SCM self, SCM rest) {
         rosetta_gg::no_overload("valid\?", "    (valid\? self) -> boolean\n", args, &self);
     });
 }
-SCM rosetta_function_2447(SCM self, SCM rest) {
+SCM rosetta_function_2741(SCM self, SCM rest) {
     return rosetta_gg::guard("edges", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4605,7 +5911,7 @@ SCM rosetta_function_2447(SCM self, SCM rest) {
         rosetta_gg::no_overload("edges", "    (edges self) -> list of exact integer\n", args, &self);
     });
 }
-SCM rosetta_function_2448(SCM self, SCM rest) {
+SCM rosetta_function_2742(SCM self, SCM rest) {
     return rosetta_gg::guard("faces", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4625,7 +5931,7 @@ SCM rosetta_function_2448(SCM self, SCM rest) {
         rosetta_gg::no_overload("faces", "    (faces self) -> list of exact integer\n", args, &self);
     });
 }
-SCM rosetta_function_2449(SCM self, SCM rest) {
+SCM rosetta_function_2743(SCM self, SCM rest) {
     return rosetta_gg::guard("save", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -4655,882 +5961,7 @@ SCM rosetta_function_2449(SCM self, SCM rest) {
         rosetta_gg::no_overload("save", "    (save self path:string chord\?:real)\n", args, &self);
     });
 }
-SCM rosetta_function_2450(SCM rest) {
-    return rosetta_gg::guard("CadScene-from-file", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::cad::View::from_file(p0.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("CadScene-from-file", "    (CadScene-from-file path:string) -> <CadScene>\n", args, nullptr);
-    });
-}
-SCM rosetta_function_2451(SCM rest) {
-    return rosetta_gg::guard("CadScene-from-urdf", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return ::datamunge::cad::View::from_urdf(p0.get()); }, SCM_BOOL_F, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("CadScene-from-urdf", "    (CadScene-from-urdf path:string) -> <CadScene>\n", args, nullptr);
-    });
-}
-SCM rosetta_function_2452(SCM self, SCM rest) {
-    return rosetta_gg::guard("set-joint!", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false, false};
-                SCM a[2]; long n = 0;
-                if (args.collect(2, 2, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<double>::check(a[1], strict))) {
-                    if (n == 2) {
-                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                        rosetta_gg::Param<double> p1(a[1]);
-                        auto* native = rosetta_gg::native<datamunge::cad::View>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->set_joint(p0.get(), p1.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("set-joint!", "    (set-joint! self name:string value:real)\n", args, &self);
-    });
-}
-SCM rosetta_function_2453(SCM self, SCM rest) {
-    return rosetta_gg::guard("joint-names", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::cad::View>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->joint_names(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("joint-names", "    (joint-names self) -> list of string\n", args, &self);
-    });
-}
-SCM rosetta_function_2454(SCM self, SCM rest) {
-    return rosetta_gg::guard("add", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false, true, true};
-                SCM a[3]; long n = 0;
-                if (args.collect(3, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const datamunge::cad::Solid &>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[1], strict))
-                    && (n <= 2 || SCM_UNBNDP(a[2]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[2], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const datamunge::cad::Solid &> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::cad::View>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->add(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                    if (n == 2) {
-                        rosetta_gg::Param<const datamunge::cad::Solid &> p0(a[0]);
-                        auto p1 = SCM_UNBNDP(a[1]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "#4080d9") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[1]);
-                        auto* native = rosetta_gg::native<datamunge::cad::View>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->add(p0.get(), p1.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                    if (n == 3) {
-                        rosetta_gg::Param<const datamunge::cad::Solid &> p0(a[0]);
-                        auto p1 = SCM_UNBNDP(a[1]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "#4080d9") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[1]);
-                        auto p2 = SCM_UNBNDP(a[2]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "Solid") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[2]);
-                        auto* native = rosetta_gg::native<datamunge::cad::View>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->add(p0.get(), p1.get(), p2.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("add", "    (add self solid:<CadSolid> color\?:string name\?:string) -> exact integer\n", args, &self);
-    });
-}
-SCM rosetta_function_2455(SCM self, SCM rest) {
-    return rosetta_gg::guard("primitive", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::cad::View>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->primitive(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("primitive", "    (primitive self kind:string) -> exact integer\n", args, &self);
-    });
-}
-SCM rosetta_function_2456(SCM self, SCM rest) {
-    return rosetta_gg::guard("size", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false, false};
-                SCM a[2]; long n = 0;
-                if (args.collect(2, 2, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<int>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<int>::check(a[1], strict))) {
-                    if (n == 2) {
-                        rosetta_gg::Param<int> p0(a[0]);
-                        rosetta_gg::Param<int> p1(a[1]);
-                        auto* native = rosetta_gg::native<datamunge::cad::View>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->size(p0.get(), p1.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("size", "    (size self width:exact integer height:exact integer)\n", args, &self);
-    });
-}
-SCM rosetta_function_2457(SCM self, SCM rest) {
-    return rosetta_gg::guard("samples", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<int>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<int> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::cad::View>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->samples(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("samples", "    (samples self count:exact integer)\n", args, &self);
-    });
-}
-SCM rosetta_function_2458(SCM self, SCM rest) {
-    return rosetta_gg::guard("style", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::cad::View>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->style(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("style", "    (style self name:string)\n", args, &self);
-    });
-}
-SCM rosetta_function_2459(SCM self, SCM rest) {
-    return rosetta_gg::guard("shadows", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<bool>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<bool> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::cad::View>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->shadows(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("shadows", "    (shadows self enabled:boolean)\n", args, &self);
-    });
-}
-SCM rosetta_function_2460(SCM self, SCM rest) {
-    return rosetta_gg::guard("camera", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false, false, false, false, false, false};
-                SCM a[6]; long n = 0;
-                if (args.collect(6, 6, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<double>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<double>::check(a[1], strict))
-                    && (n <= 2 || SCM_UNBNDP(a[2]) || rosetta_gg::Param<double>::check(a[2], strict))
-                    && (n <= 3 || SCM_UNBNDP(a[3]) || rosetta_gg::Param<double>::check(a[3], strict))
-                    && (n <= 4 || SCM_UNBNDP(a[4]) || rosetta_gg::Param<double>::check(a[4], strict))
-                    && (n <= 5 || SCM_UNBNDP(a[5]) || rosetta_gg::Param<double>::check(a[5], strict))) {
-                    if (n == 6) {
-                        rosetta_gg::Param<double> p0(a[0]);
-                        rosetta_gg::Param<double> p1(a[1]);
-                        rosetta_gg::Param<double> p2(a[2]);
-                        rosetta_gg::Param<double> p3(a[3]);
-                        rosetta_gg::Param<double> p4(a[4]);
-                        rosetta_gg::Param<double> p5(a[5]);
-                        auto* native = rosetta_gg::native<datamunge::cad::View>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->camera(p0.get(), p1.get(), p2.get(), p3.get(), p4.get(), p5.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("camera", "    (camera self x:real y:real z:real target-x:real target-y:real target-z:real)\n", args, &self);
-    });
-}
-SCM rosetta_function_2461(SCM self, SCM rest) {
-    return rosetta_gg::guard("fit", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::cad::View>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->fit(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("fit", "    (fit self)\n", args, &self);
-    });
-}
-SCM rosetta_function_2462(SCM self, SCM rest) {
-    return rosetta_gg::guard("light", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false, false, false, true, true};
-                SCM a[5]; long n = 0;
-                if (args.collect(5, 3, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<double>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<double>::check(a[1], strict))
-                    && (n <= 2 || SCM_UNBNDP(a[2]) || rosetta_gg::Param<double>::check(a[2], strict))
-                    && (n <= 3 || SCM_UNBNDP(a[3]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[3], strict))
-                    && (n <= 4 || SCM_UNBNDP(a[4]) || rosetta_gg::Param<double>::check(a[4], strict))) {
-                    if (n == 3) {
-                        rosetta_gg::Param<double> p0(a[0]);
-                        rosetta_gg::Param<double> p1(a[1]);
-                        rosetta_gg::Param<double> p2(a[2]);
-                        auto* native = rosetta_gg::native<datamunge::cad::View>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->light(p0.get(), p1.get(), p2.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                    if (n == 4) {
-                        rosetta_gg::Param<double> p0(a[0]);
-                        rosetta_gg::Param<double> p1(a[1]);
-                        rosetta_gg::Param<double> p2(a[2]);
-                        auto p3 = SCM_UNBNDP(a[3]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "#ffffff") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[3]);
-                        auto* native = rosetta_gg::native<datamunge::cad::View>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->light(p0.get(), p1.get(), p2.get(), p3.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                    if (n == 5) {
-                        rosetta_gg::Param<double> p0(a[0]);
-                        rosetta_gg::Param<double> p1(a[1]);
-                        rosetta_gg::Param<double> p2(a[2]);
-                        auto p3 = SCM_UNBNDP(a[3]) ? rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(rosetta_gg::fill, "#ffffff") : rosetta_gg::Param<const std::__cxx11::basic_string<char> &>(a[3]);
-                        auto p4 = SCM_UNBNDP(a[4]) ? rosetta_gg::Param<double>(rosetta_gg::fill, 1.0) : rosetta_gg::Param<double>(a[4]);
-                        auto* native = rosetta_gg::native<datamunge::cad::View>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->light(p0.get(), p1.get(), p2.get(), p3.get(), p4.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("light", "    (light self x:real y:real z:real color\?:string intensity\?:real) -> exact integer\n", args, &self);
-    });
-}
-SCM rosetta_function_2463(SCM self, SCM rest) {
-    return rosetta_gg::guard("render", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::cad::View>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->render(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("render", "    (render self path:string)\n", args, &self);
-    });
-}
-SCM rosetta_function_2464(SCM self, SCM rest) {
-    return rosetta_gg::guard("save-gltf", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::__cxx11::basic_string<char> &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const std::__cxx11::basic_string<char> &> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::cad::View>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->save_gltf(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("save-gltf", "    (save-gltf self path:string)\n", args, &self);
-    });
-}
-SCM rosetta_function_2465(SCM self, SCM rest) {
-    return rosetta_gg::guard("pick-object", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false, false};
-                SCM a[2]; long n = 0;
-                if (args.collect(2, 2, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<double>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<double>::check(a[1], strict))) {
-                    if (n == 2) {
-                        rosetta_gg::Param<double> p0(a[0]);
-                        rosetta_gg::Param<double> p1(a[1]);
-                        auto* native = rosetta_gg::native<datamunge::cad::View>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->pick_object(p0.get(), p1.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("pick-object", "    (pick-object self x:real y:real) -> exact integer\n", args, &self);
-    });
-}
-SCM rosetta_function_2466(SCM self, SCM rest) {
-    return rosetta_gg::guard("object-count", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::cad::View>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->object_count(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("object-count", "    (object-count self) -> exact integer\n", args, &self);
-    });
-}
-SCM rosetta_function_2467(SCM self, SCM rest) {
-    return rosetta_gg::guard("triangle-count", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::cad::View>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->triangle_count(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("triangle-count", "    (triangle-count self) -> exact integer\n", args, &self);
-    });
-}
-SCM rosetta_class_254_construct(SCM self, SCM rest) {
-        rosetta_gg::Args args(rest);
-        auto* object = rosetta_gg::instance(self);
-        if (!object) object = rosetta_gg::attach(self);
-        if (object->ptr) rosetta_gg::fail(rosetta_gg::Kind::runtime, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        datamunge::cad::View* created = nullptr;
-                        created = new datamunge::cad::View();
-                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::cad::View>::value;
-                        object->owned = true; object->director = false;
-                        return SCM_UNSPECIFIED;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("make <CadScene>", "    (make <CadScene>)\n", args, nullptr);
-}
-SCM rosetta_field_799_get(SCM self) {
-    return rosetta_gg::guard("method_", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::fda::SplineSolveOptions>(self);
-        return rosetta_gg::result<decltype((native->method))>(native->method, self, rosetta_gg::Return::automatic);
-    });
-}
-SCM rosetta_field_799_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-method!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::fda::SplineSolveOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::fda::SplineSolveOptions&>().method)>>&> converted(value);
-        rosetta_gg::assign_field(native->method, converted.get());
-        return SCM_UNSPECIFIED;
-    });
-}
-SCM rosetta_field_800_get(SCM self) {
-    return rosetta_gg::guard("direct-limit", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::fda::SplineSolveOptions>(self);
-        return rosetta_gg::result<decltype((native->direct_limit))>(native->direct_limit, self, rosetta_gg::Return::automatic);
-    });
-}
-SCM rosetta_field_800_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-direct-limit!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::fda::SplineSolveOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::fda::SplineSolveOptions&>().direct_limit)>>&> converted(value);
-        rosetta_gg::assign_field(native->direct_limit, converted.get());
-        return SCM_UNSPECIFIED;
-    });
-}
-SCM rosetta_field_801_get(SCM self) {
-    return rosetta_gg::guard("tolerance", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::fda::SplineSolveOptions>(self);
-        return rosetta_gg::result<decltype((native->tolerance))>(native->tolerance, self, rosetta_gg::Return::automatic);
-    });
-}
-SCM rosetta_field_801_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-tolerance!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::fda::SplineSolveOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::fda::SplineSolveOptions&>().tolerance)>>&> converted(value);
-        rosetta_gg::assign_field(native->tolerance, converted.get());
-        return SCM_UNSPECIFIED;
-    });
-}
-SCM rosetta_field_802_get(SCM self) {
-    return rosetta_gg::guard("max-iterations", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::fda::SplineSolveOptions>(self);
-        return rosetta_gg::result<decltype((native->max_iterations))>(native->max_iterations, self, rosetta_gg::Return::automatic);
-    });
-}
-SCM rosetta_field_802_set(SCM self, SCM value) {
-    return rosetta_gg::guard("set-max-iterations!", [&]() -> SCM {
-        auto* native = rosetta_gg::native<datamunge::fda::SplineSolveOptions>(self);
-        rosetta_gg::Param<const std::remove_cv_t<std::remove_reference_t<decltype(std::declval<datamunge::fda::SplineSolveOptions&>().max_iterations)>>&> converted(value);
-        rosetta_gg::assign_field(native->max_iterations, converted.get());
-        return SCM_UNSPECIFIED;
-    });
-}
-SCM rosetta_class_255_construct(SCM self, SCM rest) {
-        rosetta_gg::Args args(rest);
-        auto* object = rosetta_gg::instance(self);
-        if (!object) object = rosetta_gg::attach(self);
-        if (object->ptr) rosetta_gg::fail(rosetta_gg::Kind::runtime, "native object already initialized");
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        datamunge::fda::SplineSolveOptions* created = nullptr;
-                        created = new datamunge::fda::SplineSolveOptions();
-                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::fda::SplineSolveOptions>::value;
-                        object->owned = true; object->director = false;
-                        return SCM_UNSPECIFIED;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("make <spline-solve-options>", "    (make <spline-solve-options>)\n", args, nullptr);
-}
-SCM rosetta_function_2469(SCM self, SCM rest) {
-    return rosetta_gg::guard("dimensions", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::fda::TensorBSpline>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->dimensions(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("dimensions", "    (dimensions self) -> exact integer\n", args, &self);
-    });
-}
-SCM rosetta_function_2470(SCM self, SCM rest) {
-    return rosetta_gg::guard("bases", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::fda::TensorBSpline>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->bases(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("bases", "    (bases self) -> list of <b-spline-basis>\n", args, &self);
-    });
-}
-SCM rosetta_function_2471(SCM self, SCM rest) {
-    return rosetta_gg::guard("shape", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::fda::TensorBSpline>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->shape(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("shape", "    (shape self) -> list of exact integer\n", args, &self);
-    });
-}
-SCM rosetta_function_2472(SCM self, SCM rest) {
-    return rosetta_gg::guard("coefficient-count", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::fda::TensorBSpline>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->coefficient_count(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("coefficient-count", "    (coefficient-count self) -> exact integer\n", args, &self);
-    });
-}
-SCM rosetta_function_2473(SCM self, SCM rest) {
-    return rosetta_gg::guard("coefficients", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::fda::TensorBSpline>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->coefficients(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("coefficients", "    (coefficients self) -> list of real\n", args, &self);
-    });
-}
-SCM rosetta_function_2474(SCM self, SCM rest) {
-    return rosetta_gg::guard("domain-min", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::fda::TensorBSpline>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->domain_min(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("domain-min", "    (domain-min self) -> list of real\n", args, &self);
-    });
-}
-SCM rosetta_function_2475(SCM self, SCM rest) {
-    return rosetta_gg::guard("domain-max", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::fda::TensorBSpline>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->domain_max(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("domain-max", "    (domain-max self) -> list of real\n", args, &self);
-    });
-}
-SCM rosetta_function_2476(SCM self, SCM rest) {
-    return rosetta_gg::guard("coefficient", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::vector<int> &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const std::vector<int> &> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::fda::TensorBSpline>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->coefficient(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("coefficient", "    (coefficient self index:list of exact integer) -> real\n", args, &self);
-    });
-}
-SCM rosetta_function_2477(SCM self, SCM rest) {
-    return rosetta_gg::guard("set-coefficient!", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false, false};
-                SCM a[2]; long n = 0;
-                if (args.collect(2, 2, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::vector<int> &>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<double>::check(a[1], strict))) {
-                    if (n == 2) {
-                        rosetta_gg::Param<const std::vector<int> &> p0(a[0]);
-                        rosetta_gg::Param<double> p1(a[1]);
-                        auto* native = rosetta_gg::native<datamunge::fda::TensorBSpline>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->set_coefficient(p0.get(), p1.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("set-coefficient!", "    (set-coefficient! self index:list of exact integer value:real)\n", args, &self);
-    });
-}
-SCM rosetta_function_2478(SCM self, SCM rest) {
-    return rosetta_gg::guard("evaluate", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 0; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<double>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<double> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::fda::TensorBSpline>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->evaluate(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::vector<double> &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const std::vector<double> &> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::fda::TensorBSpline>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->evaluate(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("evaluate", "    (evaluate self x:real) -> real\n    (evaluate self point:list of real) -> real\n", args, &self);
-    });
-}
-SCM rosetta_function_2479(SCM self, SCM rest) {
-    return rosetta_gg::guard("evaluate-points", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::vector<std::vector<double>> &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const std::vector<std::vector<double>> &> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::fda::TensorBSpline>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->evaluate_points(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("evaluate-points", "    (evaluate-points self points:list of list of real) -> list of real\n", args, &self);
-    });
-}
-SCM rosetta_function_2480(SCM self, SCM rest) {
-    return rosetta_gg::guard("evaluate-grid", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(1, 1, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<const std::vector<std::vector<double>> &>::check(a[0], strict))) {
-                    if (n == 1) {
-                        rosetta_gg::Param<const std::vector<std::vector<double>> &> p0(a[0]);
-                        auto* native = rosetta_gg::native<datamunge::fda::TensorBSpline>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->evaluate_grid(p0.get()); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("evaluate-grid", "    (evaluate-grid self axes:list of list of real) -> list of real\n", args, &self);
-    });
-}
-SCM rosetta_function_2481(SCM self, SCM rest) {
-    return rosetta_gg::guard("dyadic-refine", [&]() -> SCM {
-        rosetta_gg::Args args(rest);
-        for (int pass = 1; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false};
-                SCM a[1]; long n = 0;
-                if (args.collect(0, 0, fillable, a, &n)) {
-                    if (n == 0) {
-                        auto* native = rosetta_gg::native<datamunge::fda::TensorBSpline>(self);
-                        SCM result = rosetta_gg::call([&]() -> decltype(auto) { return native->dyadic_refine(); }, self, rosetta_gg::Return::automatic);
-                        return result;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("dyadic-refine", "    (dyadic-refine self) -> <tensor-b-spline>\n", args, &self);
-    });
-}
-SCM rosetta_class_257_construct(SCM self, SCM rest) {
-        rosetta_gg::Args args(rest);
-        auto* object = rosetta_gg::instance(self);
-        if (!object) object = rosetta_gg::attach(self);
-        if (object->ptr) rosetta_gg::fail(rosetta_gg::Kind::runtime, "native object already initialized");
-        for (int pass = 0; pass < 2; ++pass) {
-            const bool strict = pass == 0; (void)strict;
-            {
-                static const bool fillable[] = {false, false};
-                SCM a[2]; long n = 0;
-                if (args.collect(2, 2, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<datamunge::fda::BSplineBasis>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<std::vector<double>>::check(a[1], strict))) {
-                    if (n == 2) {
-                        rosetta_gg::Param<datamunge::fda::BSplineBasis> p0(a[0]);
-                        rosetta_gg::Param<std::vector<double>> p1(a[1]);
-                        datamunge::fda::TensorBSpline* created = nullptr;
-                        created = new datamunge::fda::TensorBSpline(p0.get(), p1.get());
-                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::fda::TensorBSpline>::value;
-                        object->owned = true; object->director = false;
-                        return SCM_UNSPECIFIED;
-                    }
-                }
-            }
-            {
-                static const bool fillable[] = {false, false};
-                SCM a[2]; long n = 0;
-                if (args.collect(2, 2, fillable, a, &n)
-                    && (n <= 0 || SCM_UNBNDP(a[0]) || rosetta_gg::Param<std::vector<datamunge::fda::BSplineBasis>>::check(a[0], strict))
-                    && (n <= 1 || SCM_UNBNDP(a[1]) || rosetta_gg::Param<std::vector<double>>::check(a[1], strict))) {
-                    if (n == 2) {
-                        rosetta_gg::Param<std::vector<datamunge::fda::BSplineBasis>> p0(a[0]);
-                        rosetta_gg::Param<std::vector<double>> p1(a[1]);
-                        datamunge::fda::TensorBSpline* created = nullptr;
-                        created = new datamunge::fda::TensorBSpline(p0.get(), p1.get());
-                        object->ptr = created; object->info = &rosetta_gg::Info<datamunge::fda::TensorBSpline>::value;
-                        object->owned = true; object->director = false;
-                        return SCM_UNSPECIFIED;
-                    }
-                }
-            }
-        }
-        rosetta_gg::no_overload("make <tensor-b-spline>", "    (make <tensor-b-spline> basis:<b-spline-basis> coefficients:list of real)\n    (make <tensor-b-spline> bases:list of <b-spline-basis> coefficients:list of real)\n", args, nullptr);
-}
-SCM rosetta_function_2606(SCM self, SCM rest) {
+SCM rosetta_function_2900(SCM self, SCM rest) {
     return rosetta_gg::guard("add-dense", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -5560,7 +5991,7 @@ SCM rosetta_function_2606(SCM self, SCM rest) {
         rosetta_gg::no_overload("add-dense", "    (add-dense self units:exact integer activation\?:string)\n", args, &self);
     });
 }
-SCM rosetta_function_2607(SCM self, SCM rest) {
+SCM rosetta_function_2901(SCM self, SCM rest) {
     return rosetta_gg::guard("add-conv2d", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -5614,7 +6045,7 @@ SCM rosetta_function_2607(SCM self, SCM rest) {
         rosetta_gg::no_overload("add-conv2d", "    (add-conv2d self filters:exact integer kernel:exact integer stride\?:exact integer padding\?:string activation\?:string)\n", args, &self);
     });
 }
-SCM rosetta_function_2608(SCM self, SCM rest) {
+SCM rosetta_function_2902(SCM self, SCM rest) {
     return rosetta_gg::guard("add-max-pool2d", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -5647,7 +6078,7 @@ SCM rosetta_function_2608(SCM self, SCM rest) {
         rosetta_gg::no_overload("add-max-pool2d", "    (add-max-pool2d self window:exact integer stride:exact integer padding\?:string)\n", args, &self);
     });
 }
-SCM rosetta_function_2609(SCM self, SCM rest) {
+SCM rosetta_function_2903(SCM self, SCM rest) {
     return rosetta_gg::guard("add-avg-pool2d", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -5680,7 +6111,7 @@ SCM rosetta_function_2609(SCM self, SCM rest) {
         rosetta_gg::no_overload("add-avg-pool2d", "    (add-avg-pool2d self window:exact integer stride:exact integer padding\?:string)\n", args, &self);
     });
 }
-SCM rosetta_function_2610(SCM self, SCM rest) {
+SCM rosetta_function_2904(SCM self, SCM rest) {
     return rosetta_gg::guard("add-global-avg-pool2d", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -5700,7 +6131,7 @@ SCM rosetta_function_2610(SCM self, SCM rest) {
         rosetta_gg::no_overload("add-global-avg-pool2d", "    (add-global-avg-pool2d self)\n", args, &self);
     });
 }
-SCM rosetta_function_2611(SCM self, SCM rest) {
+SCM rosetta_function_2905(SCM self, SCM rest) {
     return rosetta_gg::guard("add-batch-norm", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -5735,7 +6166,7 @@ SCM rosetta_function_2611(SCM self, SCM rest) {
         rosetta_gg::no_overload("add-batch-norm", "    (add-batch-norm self momentum\?:real eps\?:real)\n", args, &self);
     });
 }
-SCM rosetta_function_2612(SCM self, SCM rest) {
+SCM rosetta_function_2906(SCM self, SCM rest) {
     return rosetta_gg::guard("add-layer-norm", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -5762,7 +6193,7 @@ SCM rosetta_function_2612(SCM self, SCM rest) {
         rosetta_gg::no_overload("add-layer-norm", "    (add-layer-norm self eps\?:real)\n", args, &self);
     });
 }
-SCM rosetta_function_2613(SCM self, SCM rest) {
+SCM rosetta_function_2907(SCM self, SCM rest) {
     return rosetta_gg::guard("add-dropout", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -5784,7 +6215,7 @@ SCM rosetta_function_2613(SCM self, SCM rest) {
         rosetta_gg::no_overload("add-dropout", "    (add-dropout self rate:real)\n", args, &self);
     });
 }
-SCM rosetta_function_2614(SCM self, SCM rest) {
+SCM rosetta_function_2908(SCM self, SCM rest) {
     return rosetta_gg::guard("add-activation", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -5806,7 +6237,7 @@ SCM rosetta_function_2614(SCM self, SCM rest) {
         rosetta_gg::no_overload("add-activation", "    (add-activation self activation:string)\n", args, &self);
     });
 }
-SCM rosetta_function_2615(SCM self, SCM rest) {
+SCM rosetta_function_2909(SCM self, SCM rest) {
     return rosetta_gg::guard("add-flatten", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -5826,7 +6257,7 @@ SCM rosetta_function_2615(SCM self, SCM rest) {
         rosetta_gg::no_overload("add-flatten", "    (add-flatten self)\n", args, &self);
     });
 }
-SCM rosetta_function_2616(SCM self, SCM rest) {
+SCM rosetta_function_2910(SCM self, SCM rest) {
     return rosetta_gg::guard("add-reshape", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -5848,7 +6279,7 @@ SCM rosetta_function_2616(SCM self, SCM rest) {
         rosetta_gg::no_overload("add-reshape", "    (add-reshape self shape:list of exact integer)\n", args, &self);
     });
 }
-SCM rosetta_function_2617(SCM self, SCM rest) {
+SCM rosetta_function_2911(SCM self, SCM rest) {
     return rosetta_gg::guard("num-layers", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -5868,7 +6299,7 @@ SCM rosetta_function_2617(SCM self, SCM rest) {
         rosetta_gg::no_overload("num-layers", "    (num-layers self) -> exact integer\n", args, &self);
     });
 }
-SCM rosetta_function_2618(SCM self, SCM rest) {
+SCM rosetta_function_2912(SCM self, SCM rest) {
     return rosetta_gg::guard("summary", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -5888,7 +6319,7 @@ SCM rosetta_function_2618(SCM self, SCM rest) {
         rosetta_gg::no_overload("summary", "    (summary self) -> string\n", args, &self);
     });
 }
-SCM rosetta_function_2619(SCM self, SCM rest) {
+SCM rosetta_function_2913(SCM self, SCM rest) {
     return rosetta_gg::guard("forward", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -5918,7 +6349,7 @@ SCM rosetta_function_2619(SCM self, SCM rest) {
         rosetta_gg::no_overload("forward", "    (forward self x:<nn-tensor> training\?:boolean) -> <nn-tensor>\n", args, &self);
     });
 }
-SCM rosetta_function_2620(SCM self, SCM rest) {
+SCM rosetta_function_2914(SCM self, SCM rest) {
     return rosetta_gg::guard("predict", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -5940,7 +6371,7 @@ SCM rosetta_function_2620(SCM self, SCM rest) {
         rosetta_gg::no_overload("predict", "    (predict self x:<nn-tensor>) -> <nn-tensor>\n", args, &self);
     });
 }
-SCM rosetta_function_2621(SCM self, SCM rest) {
+SCM rosetta_function_2915(SCM self, SCM rest) {
     return rosetta_gg::guard("loss", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -5983,7 +6414,7 @@ SCM rosetta_function_2621(SCM self, SCM rest) {
         rosetta_gg::no_overload("loss", "    (loss self x:<nn-tensor> y:<nn-tensor> loss\?:string training\?:boolean) -> real\n", args, &self);
     });
 }
-SCM rosetta_function_2622(SCM self, SCM rest) {
+SCM rosetta_function_2916(SCM self, SCM rest) {
     return rosetta_gg::guard("compute-gradients", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -6016,7 +6447,7 @@ SCM rosetta_function_2622(SCM self, SCM rest) {
         rosetta_gg::no_overload("compute-gradients", "    (compute-gradients self x:<nn-tensor> y:<nn-tensor> loss\?:string) -> real\n", args, &self);
     });
 }
-SCM rosetta_function_2623(SCM self, SCM rest) {
+SCM rosetta_function_2917(SCM self, SCM rest) {
     return rosetta_gg::guard("gradient", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -6038,7 +6469,7 @@ SCM rosetta_function_2623(SCM self, SCM rest) {
         rosetta_gg::no_overload("gradient", "    (gradient self name:string) -> <nn-tensor>\n", args, &self);
     });
 }
-SCM rosetta_function_2624(SCM self, SCM rest) {
+SCM rosetta_function_2918(SCM self, SCM rest) {
     return rosetta_gg::guard("set-optimizer!", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -6073,7 +6504,7 @@ SCM rosetta_function_2624(SCM self, SCM rest) {
         rosetta_gg::no_overload("set-optimizer!", "    (set-optimizer! self kind\?:string learning-rate\?:real)\n", args, &self);
     });
 }
-SCM rosetta_function_2625(SCM self, SCM rest) {
+SCM rosetta_function_2919(SCM self, SCM rest) {
     return rosetta_gg::guard("train-step", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -6106,7 +6537,7 @@ SCM rosetta_function_2625(SCM self, SCM rest) {
         rosetta_gg::no_overload("train-step", "    (train-step self x:<nn-tensor> y:<nn-tensor> loss\?:string) -> real\n", args, &self);
     });
 }
-SCM rosetta_function_2626(SCM self, SCM rest) {
+SCM rosetta_function_2920(SCM self, SCM rest) {
     return rosetta_gg::guard("parameter-names", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -6126,7 +6557,7 @@ SCM rosetta_function_2626(SCM self, SCM rest) {
         rosetta_gg::no_overload("parameter-names", "    (parameter-names self) -> list of string\n", args, &self);
     });
 }
-SCM rosetta_function_2627(SCM self, SCM rest) {
+SCM rosetta_function_2921(SCM self, SCM rest) {
     return rosetta_gg::guard("parameter", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -6148,7 +6579,7 @@ SCM rosetta_function_2627(SCM self, SCM rest) {
         rosetta_gg::no_overload("parameter", "    (parameter self name:string) -> <nn-tensor>\n", args, &self);
     });
 }
-SCM rosetta_function_2628(SCM self, SCM rest) {
+SCM rosetta_function_2922(SCM self, SCM rest) {
     return rosetta_gg::guard("set-parameter!", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -6172,7 +6603,7 @@ SCM rosetta_function_2628(SCM self, SCM rest) {
         rosetta_gg::no_overload("set-parameter!", "    (set-parameter! self name:string value:<nn-tensor>)\n", args, &self);
     });
 }
-SCM rosetta_function_2629(SCM self, SCM rest) {
+SCM rosetta_function_2923(SCM self, SCM rest) {
     return rosetta_gg::guard("parameter-count", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -6192,7 +6623,7 @@ SCM rosetta_function_2629(SCM self, SCM rest) {
         rosetta_gg::no_overload("parameter-count", "    (parameter-count self) -> exact integer\n", args, &self);
     });
 }
-SCM rosetta_function_2630(SCM self, SCM rest) {
+SCM rosetta_function_2924(SCM self, SCM rest) {
     return rosetta_gg::guard("save", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -6214,7 +6645,7 @@ SCM rosetta_function_2630(SCM self, SCM rest) {
         rosetta_gg::no_overload("save", "    (save self path:string)\n", args, &self);
     });
 }
-SCM rosetta_function_2631(SCM self, SCM rest) {
+SCM rosetta_function_2925(SCM self, SCM rest) {
     return rosetta_gg::guard("load_", [&]() -> SCM {
         rosetta_gg::Args args(rest);
         for (int pass = 1; pass < 2; ++pass) {
@@ -6236,7 +6667,7 @@ SCM rosetta_function_2631(SCM self, SCM rest) {
         rosetta_gg::no_overload("load_", "    (load_ self path:string)\n", args, &self);
     });
 }
-SCM rosetta_class_263_construct(SCM self, SCM rest) {
+SCM rosetta_class_292_construct(SCM self, SCM rest) {
         rosetta_gg::Args args(rest);
         auto* object = rosetta_gg::instance(self);
         if (!object) object = rosetta_gg::attach(self);

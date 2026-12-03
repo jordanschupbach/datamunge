@@ -23,6 +23,12 @@ the step-size adaptation targets).
 \item \verb{$tree_depth} (\verb{integer vector}): Per post-warmup draw: number of trajectory doublings performed (tree depth).
 \item \verb{$n_leapfrog} (\verb{integer vector}): Per post-warmup draw: number of leapfrog steps (gradient evaluations) used.
 \item \verb{$energy} (\verb{numeric vector}): Per post-warmup draw: the Hamiltonian
+\item \verb{$accept_stat} (\verb{numeric vector}): Per post-warmup draw: the acceptance statistic (mean Metropolis acceptance
+probability over the trajectory's leaves), the quantity step-size adaptation targets.
+\item \verb{$warmup_samples} (\verb{list of numeric vector}): Warmup draws, one per warmup iteration (for trace plots with warmup shown).
+\item \verb{$warmup_step_size} (\verb{numeric vector}): Step size used in each warmup iteration (the dual-averaging path).
+\item \verb{$warmup_accept_stat} (\verb{numeric vector}): Acceptance statistic of each warmup iteration.
+\item \verb{$warmup_tree_depth} (\verb{integer vector}): Tree depth of each warmup iteration.
 }
 }
 

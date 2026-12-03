@@ -1,0 +1,6 @@
+// The datamunge C++ library as a link dependency: its flags come from pkg-config (Package.swift).
+module CDatamungeCore [system] {
+    header "shim.h"
+    link "datamunge"
+    export *
+}

@@ -1,8 +1,11 @@
 #pragma once
 /// @file bitonic_sort.hpp
 /// @brief One canonical arbitrary-length bitonic network for sorting, inspection and tracing.
+#include <datamunge/algorithms/bitonic_sort.h>
+
 #include <algorithm>
 #include <cstddef>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -157,7 +160,13 @@ std::size_t bitonic_apply(std::vector<T>& values,Observe observe) {
 /// @see bitonic_network(), bitonic_sort_trace()
 template<class T>
 void bitonic_sort(std::vector<T>& values) {
-  detail::bitonic_apply(values,[](BitonicComparator,bool,const T&,const T&){});
+  if constexpr (std::is_same_v<T,int>) {
+    datamunge_algorithms_bitonic_sort_int(values.data(),values.size());
+  } else if constexpr (std::is_same_v<T,double>) {
+    datamunge_algorithms_bitonic_sort_double(values.data(),values.size());
+  } else {
+    detail::bitonic_apply(values,[](BitonicComparator,bool,const T&,const T&){});
+  }
 }
 
 /// @brief Materialise the canonical value-independent bitonic comparator schedule.

@@ -1,6 +1,9 @@
 #pragma once
 /// @file bron_kerbosch.hpp
 /// @brief Deterministic maximal-clique enumeration, actual pivot frames and multipartite fixtures.
+#include <datamunge/algorithms/bron_kerbosch.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <algorithm>
 #include <cstddef>
 #include <limits>
@@ -62,100 +65,39 @@ struct BronKerboschTrace {
     std::size_t max_depth{0}; ///< Greatest actual r size, with root depth zero.
 };
 
-/// @brief Private validated graph normalisation and one shared deterministic search.
+/// @brief Private conversions between C++ adjacency/results and the C search.
 namespace bron_kerbosch_detail {
-/// @brief Increment an actual logical counter without wrapping size_t.
-/// @param value Counter to update.
-/// @throws std::overflow_error If another increment is unrepresentable.
-inline void increment(std::size_t& value) {
-    if (value==std::numeric_limits<std::size_t>::max()) throw std::overflow_error("Bron-Kerbosch counter exceeds size_t");
-    ++value;
+/// @brief Owns a C trace until it has been copied.
+struct Owner {
+    datamunge_algorithms_BronKerboschTrace t{}; ///< The C trace.
+    ~Owner() {datamunge_algorithms_BronKerboschTrace_free(&t);}
+};
+
+/// @brief Flatten the rows the C search reads (the first min(rows,max(n,0))) into CSR form.
+/// @param n Requested vertex count.
+/// @param adjacency Borrowed adjacency rows.
+/// @param offsets Receives row offsets (rows+1 entries).
+/// @param entries Receives the concatenated rows.
+/// @return Number of rows passed to C; fewer than n only when too few rows were supplied.
+inline std::size_t flatten(int n,const std::vector<std::vector<int>>& adjacency,
+                           std::vector<std::size_t>& offsets,std::vector<int>& entries) {
+    const std::size_t rows=std::min(adjacency.size(),static_cast<std::size_t>(std::max(n,0)));
+    offsets.assign(1,0);offsets.reserve(rows+1);
+    for (std::size_t u=0;u<rows;++u) {
+        entries.insert(entries.end(),adjacency[u].begin(),adjacency[u].end());
+        offsets.push_back(entries.size());
+    }
+    return rows;
 }
 
-/// @brief Execute one actual pivoted frame, preserving original scan and branch order.
-/// @tparam Record Whether to copy diagnostic frames and update the size histogram.
-/// @param r Owned current clique in search order.
-/// @param p Owned current candidate set.
-/// @param x Owned current excluded set.
-/// @param matrix Borrowed normalised symmetric non-loop adjacency matrix.
-/// @param trace Owned result and logical counters being populated.
-/// @param parent Parent id, zero for the root.
-/// @param via_vertex Parent's selected vertex, -1 for the root.
-/// @param max_calls Optional maximum complete search calls, zero meaning unlimited.
-/// @throws std::runtime_error Before exceeding a positive call budget.
-/// @throws std::overflow_error Before counter wrap; allocation failures propagate.
-template<bool Record>
-inline void visit(std::vector<int> r,std::vector<int> p,std::vector<int> x,
-                  const std::vector<std::vector<unsigned char>>& matrix,
-                  BronKerboschTrace& trace,std::size_t parent,int via_vertex,std::size_t max_calls) {
-    if (max_calls && trace.recursive_calls>=max_calls) throw std::runtime_error("Bron-Kerbosch call budget exhausted");
-    const auto id=trace.recursive_calls;
-    increment(trace.recursive_calls);
-    trace.max_depth=std::max(trace.max_depth,r.size());
-    if (p.empty() && x.empty()) {
-        if constexpr (Record) {
-            trace.nodes.push_back({id,parent,via_vertex,r,p,x,-1,0,{},true});
-            increment(trace.clique_size_counts[r.size()]);
-        }
-        trace.cliques.push_back(std::move(r));
-        return;
-    }
-    int pivot=-1,best=-1;
-    for (int u:p) {
-        increment(trace.pivot_candidates);
-        int degree=0;
-        for (int v:p) {increment(trace.pivot_tests);if (matrix[u][v]) ++degree;}
-        if (degree>best) {best=degree;pivot=u;}
-    }
-    for (int u:x) {
-        increment(trace.pivot_candidates);
-        int degree=0;
-        for (int v:p) {increment(trace.pivot_tests);if (matrix[u][v]) ++degree;}
-        if (degree>best) {best=degree;pivot=u;}
-    }
-    std::vector<int> candidates;
-    for (int v:p) {increment(trace.branch_tests);if (!matrix[pivot][v]) candidates.push_back(v);}
-    if constexpr (Record) trace.nodes.push_back({id,parent,via_vertex,r,p,x,pivot,best,candidates,false});
-    for (int v:candidates) {
-        auto next_r=r;next_r.push_back(v);
-        std::vector<int> next_p,next_x;
-        for (int w:p) {increment(trace.intersection_tests);if (matrix[v][w]) next_p.push_back(w);}
-        for (int w:x) {increment(trace.intersection_tests);if (matrix[v][w]) next_x.push_back(w);}
-        increment(trace.branches);
-        visit<Record>(std::move(next_r),std::move(next_p),std::move(next_x),matrix,trace,id,v,max_calls);
-        p.erase(std::remove(p.begin(),p.end(),v),p.end());
-        x.push_back(v);
-    }
-}
-
-/// @brief Validate all used endpoints before allocation, symmetrise by union and enumerate.
-/// @tparam Record Whether to retain actual frames and size counts.
-/// @param n Nonnegative vertex count.
-/// @param adjacency At least n rows; extra rows ignored as historically.
-/// @param max_calls Optional complete-call budget, zero meaning unlimited.
-/// @return Owned output and actual counters, with records only when requested.
-/// @throws std::invalid_argument If n is negative or fewer than n rows are supplied.
-/// @throws std::out_of_range If a used row contains an endpoint outside [0,n).
-/// @throws std::runtime_error If the positive call budget is exhausted.
-/// @throws std::overflow_error Before counter wrap; allocation failures propagate.
-template<bool Record>
-inline BronKerboschTrace enumerate(int n,const std::vector<std::vector<int>>& adjacency,std::size_t max_calls) {
-    if (n<0 || adjacency.size()<static_cast<std::size_t>(n))
-        throw std::invalid_argument("Bron-Kerbosch requires nonnegative n and at least n adjacency rows");
-    for (int u=0;u<n;++u) for (int v:adjacency[u])
-        if (v<0 || v>=n) throw std::out_of_range("Bron-Kerbosch endpoint outside [0,n)");
-    BronKerboschTrace trace;trace.vertex_count=n;
-    std::vector<std::vector<unsigned char>> matrix(n,std::vector<unsigned char>(n,0));
-    for (int u=0;u<n;++u) for (int v:adjacency[u]) {
-        increment(trace.input_adjacency_entries);
-        if (u!=v && !matrix[u][v]) {matrix[u][v]=matrix[v][u]=1;increment(trace.edge_count);}
-    }
-    if constexpr (Record) trace.clique_size_counts.assign(static_cast<std::size_t>(n)+1,0);
-    std::vector<int> p(n);
-    for (int v=0;v<n;++v) p[v]=v;
-    visit<Record>({},std::move(p),{},matrix,trace,0,-1,max_calls);
-    for (auto& clique:trace.cliques) std::sort(clique.begin(),clique.end());
-    return trace;
+/// @brief Copy the C cliques.
+/// @param t C trace.
+/// @return Owned cliques in discovery order.
+inline std::vector<std::vector<int>> cliques(const datamunge_algorithms_BronKerboschTrace& t) {
+    std::vector<std::vector<int>> out;out.reserve(t.clique_count);
+    for (std::size_t k=0;k<t.clique_count;++k)
+        out.emplace_back(t.clique_members+t.clique_offsets[k],t.clique_members+t.clique_offsets[k+1]);
+    return out;
 }
 } // namespace bron_kerbosch_detail
 
@@ -187,7 +129,11 @@ inline BronKerboschTrace enumerate(int n,const std::vector<std::vector<int>>& ad
 ///   This vector/matrix implementation uses maximum-neighbours-in-p pivoting.
 /// @see bron_kerbosch_trace(), complete_multipartite_graph()
 inline std::vector<std::vector<int>> bron_kerbosch(int n,const std::vector<std::vector<int>>& adjacency) {
-    return bron_kerbosch_detail::enumerate<false>(n,adjacency,0).cliques;
+    std::vector<std::size_t> offsets;std::vector<int> entries;
+    const auto rows=bron_kerbosch_detail::flatten(n,adjacency,offsets,entries);
+    bron_kerbosch_detail::Owner owner;
+    base::check(datamunge_algorithms_bron_kerbosch(n,offsets.data(),entries.data(),rows,&owner.t));
+    return bron_kerbosch_detail::cliques(owner.t);
 }
 
 /// @brief Record actual recursion-entry sets, pivot branches and maximal-clique counts.
@@ -216,7 +162,26 @@ inline std::vector<std::vector<int>> bron_kerbosch(int n,const std::vector<std::
 ///   pivoted search records, not a separately reconstructed recursion tree.
 /// @see bron_kerbosch(), BronKerboschNode, BronKerboschTrace
 inline BronKerboschTrace bron_kerbosch_trace(int n,const std::vector<std::vector<int>>& adjacency,std::size_t max_calls=0) {
-    return bron_kerbosch_detail::enumerate<true>(n,adjacency,max_calls);
+    std::vector<std::size_t> offsets;std::vector<int> entries;
+    const auto rows=bron_kerbosch_detail::flatten(n,adjacency,offsets,entries);
+    bron_kerbosch_detail::Owner owner;
+    base::check(datamunge_algorithms_bron_kerbosch_trace(n,offsets.data(),entries.data(),rows,max_calls,&owner.t));
+    const auto& t=owner.t;
+    BronKerboschTrace trace;
+    trace.cliques=bron_kerbosch_detail::cliques(t);
+    trace.nodes.reserve(t.node_count);
+    for (std::size_t i=0;i<t.node_count;++i) {
+        const auto& c=t.nodes[i];
+        trace.nodes.push_back({c.id,c.parent,c.via_vertex,std::vector<int>(c.r,c.r+c.r_count),
+            std::vector<int>(c.p,c.p+c.p_count),std::vector<int>(c.x,c.x+c.x_count),c.pivot,c.pivot_degree,
+            std::vector<int>(c.branch_vertices,c.branch_vertices+c.branch_count),c.reported});
+    }
+    trace.clique_size_counts.assign(t.clique_size_counts,t.clique_size_counts+t.clique_size_count_count);
+    trace.vertex_count=t.vertex_count;trace.edge_count=t.edge_count;
+    trace.input_adjacency_entries=t.input_adjacency_entries;trace.recursive_calls=t.recursive_calls;
+    trace.branches=t.branches;trace.pivot_candidates=t.pivot_candidates;trace.pivot_tests=t.pivot_tests;
+    trace.branch_tests=t.branch_tests;trace.intersection_tests=t.intersection_tests;trace.max_depth=t.max_depth;
+    return trace;
 }
 
 /// @brief Build a complete multipartite undirected graph with consecutive vertex groups.
@@ -236,19 +201,11 @@ inline BronKerboschTrace bron_kerbosch_trace(int n,const std::vector<std::vector
 /// @endcode
 /// @see bron_kerbosch_trace()
 inline std::vector<std::vector<int>> complete_multipartite_graph(const std::vector<int>& part_sizes) {
-    int n=0;
-    for (int size:part_sizes) {
-        if (size<=0) throw std::invalid_argument("multipartite part sizes must be positive");
-        if (size>std::numeric_limits<int>::max()-n) throw std::overflow_error("multipartite vertex count exceeds int");
-        n+=size;
-    }
-    std::vector<int> group(n);
-    int vertex=0,id=0;
-    for (int size:part_sizes) {for (int k=0;k<size;++k) group[vertex++]=id;++id;}
-    std::vector<std::vector<int>> adjacency(n);
-    for (int u=0;u<n;++u) for (int v=u+1;v<n;++v) if (group[u]!=group[v]) {
-        adjacency[u].push_back(v);adjacency[v].push_back(u);
-    }
+    std::size_t* offsets=nullptr;int* entries=nullptr;int n=0;
+    base::check(datamunge_algorithms_complete_multipartite_graph(part_sizes.data(),part_sizes.size(),&offsets,&entries,&n));
+    base::CBuffer<std::size_t> owned_offsets(offsets);base::CBuffer<int> owned_entries(entries);
+    std::vector<std::vector<int>> adjacency(static_cast<std::size_t>(n));
+    for (int u=0;u<n;++u) adjacency[u].assign(entries+offsets[u],entries+offsets[u+1]);
     return adjacency;
 }
 } // namespace datamunge::algorithms

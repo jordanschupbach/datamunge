@@ -30,7 +30,7 @@ struct ICAOptions {
   std::size_t   max_iter{200}; ///< Positive maximum fixed-point updates per deflated component.
   double        tol{1e-6};     ///< Finite angle criterion in (0,1): 1-abs(new dot old) < tol.
   std::uint64_t seed{
-      42}; ///< mt19937_64/normal_distribution initialization; repeatable within the same STL.
+      42}; ///< MT19937-64 + library normal sampler initialization; same on every platform.
 };
 /// @brief Owned raw projected FastICA update, normalized direction and sign-invariant angle change.
 /// raw_update is E[z*g(z dot w)]-E[g']*w after projection off previous rows.
@@ -96,8 +96,8 @@ struct ICAFixedPointStep {
 /// when a finite iteration budget is exhausted. Final signs make the first largest-
 /// absolute training value positive; component order is extraction order, not variance.
 /// Owns means, retained rows, PCA whitening, rotation, training arrays and diagnostics.
-/// Inputs remain unchanged; const inference has no shared mutable caches. Same seed/STL
-/// reproduces initialization, but normal_distribution is not bit-identical across STLs.
+/// Inputs remain unchanged; const inference has no shared mutable caches. The same seed
+/// reproduces initialization on every platform (library MT19937-64 and normal sampler).
 /// Fit work O(n*p^2+p^3+sum(iterations)*n*k+sum(iterations)*k^2); retained storage
 /// O(n*(p+k)+p^2+k^2+k*sum(iterations)). Jacobi eigensolver uses at most 100 sweeps.
 /// @par Example

@@ -33,31 +33,31 @@ classdef AdaDeltaOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1253, false, varargin{:});
+      __datamunge__(-2, obj, 1561, false, varargin{:});
     end
     function v = get.decay_rate (obj)
-      v = __datamunge__(1245, obj);
+      v = __datamunge__(1553, obj);
     end
     function set.decay_rate (obj, v)
-      __datamunge__(1246, obj, v);
+      __datamunge__(1554, obj, v);
     end
     function v = get.epsilon (obj)
-      v = __datamunge__(1247, obj);
+      v = __datamunge__(1555, obj);
     end
     function set.epsilon (obj, v)
-      __datamunge__(1248, obj, v);
+      __datamunge__(1556, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1249, obj);
+      v = __datamunge__(1557, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1250, obj, v);
+      __datamunge__(1558, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1251, obj);
+      v = __datamunge__(1559, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1252, obj, v);
+      __datamunge__(1560, obj, v);
     end
   end
 end

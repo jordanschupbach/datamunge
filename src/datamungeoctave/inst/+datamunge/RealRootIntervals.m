@@ -23,19 +23,19 @@ classdef RealRootIntervals < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 293, false, varargin{:});
+      __datamunge__(-2, obj, 314, false, varargin{:});
     end
     function v = get.lower (obj)
-      v = __datamunge__(289, obj);
+      v = __datamunge__(310, obj);
     end
     function set.lower (obj, v)
-      __datamunge__(290, obj, v);
+      __datamunge__(311, obj, v);
     end
     function v = get.upper (obj)
-      v = __datamunge__(291, obj);
+      v = __datamunge__(312, obj);
     end
     function set.upper (obj, v)
-      __datamunge__(292, obj, v);
+      __datamunge__(313, obj, v);
     end
   end
 end

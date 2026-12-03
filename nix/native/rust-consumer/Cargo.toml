@@ -1,0 +1,10 @@
+# checks.install-rust (nix/native/default.nix): a binary crate depending on the staged datamunge crate,
+# built by rustPlatform.buildRustPackage. Refresh Cargo.lock with `just nix-lock-rust`.
+[package]
+name = "datamunge-consumer"
+version = "0.0.1"
+edition = "2021"
+publish = false
+
+[dependencies]
+datamunge = { path = "datamunge" }

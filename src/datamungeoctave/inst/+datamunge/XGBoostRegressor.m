@@ -29,6 +29,9 @@ classdef XGBoostRegressor < datamunge.NativeObject
   %     plot_predicted_vs_actual  C++ datamunge::XGBoostRegressor::plot_predicted_vs_actual.
   %     plot_residuals_vs_fitted  C++ datamunge::XGBoostRegressor::plot_residuals_vs_fitted.
   %     plot_training_deviance  C++ datamunge::XGBoostRegressor::plot_training_deviance.
+  %     plot_residuals  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  %     plot_diagnostics  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+  %     plot_importance  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
   %
   %   C++: class datamunge::XGBoostRegressor
   methods
@@ -68,7 +71,7 @@ classdef XGBoostRegressor < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2694, false, varargin{:});
+      __datamunge__(-2, obj, 3130, false, varargin{:});
     end
     function r = predictor_names (obj)
       % predictor_names  C++ datamunge::XGBoostRegressor::predictor_names.
@@ -79,7 +82,7 @@ classdef XGBoostRegressor < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::XGBoostRegressor::predictor_names() const
-      r = __datamunge__(2680, obj);
+      r = __datamunge__(3113, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::XGBoostRegressor::observations.
@@ -90,7 +93,7 @@ classdef XGBoostRegressor < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::XGBoostRegressor::observations() const
-      r = __datamunge__(2681, obj);
+      r = __datamunge__(3114, obj);
     end
     function r = n_trees (obj)
       % n_trees  C++ datamunge::XGBoostRegressor::n_trees.
@@ -101,7 +104,7 @@ classdef XGBoostRegressor < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::XGBoostRegressor::n_trees() const
-      r = __datamunge__(2682, obj);
+      r = __datamunge__(3115, obj);
     end
     function r = feature_importance (obj)
       % feature_importance  C++ datamunge::XGBoostRegressor::feature_importance.
@@ -112,7 +115,7 @@ classdef XGBoostRegressor < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::XGBoostRegressor::feature_importance() const
-      r = __datamunge__(2683, obj);
+      r = __datamunge__(3116, obj);
     end
     function r = fitted_values (obj)
       % fitted_values  C++ datamunge::XGBoostRegressor::fitted_values.
@@ -123,7 +126,7 @@ classdef XGBoostRegressor < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::XGBoostRegressor::fitted_values() const
-      r = __datamunge__(2684, obj);
+      r = __datamunge__(3117, obj);
     end
     function r = r_squared (obj)
       % r_squared  C++ datamunge::XGBoostRegressor::r_squared.
@@ -134,7 +137,7 @@ classdef XGBoostRegressor < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::XGBoostRegressor::r_squared() const
-      r = __datamunge__(2685, obj);
+      r = __datamunge__(3118, obj);
     end
     function r = rmse (obj)
       % rmse  C++ datamunge::XGBoostRegressor::rmse.
@@ -145,7 +148,7 @@ classdef XGBoostRegressor < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::XGBoostRegressor::rmse() const
-      r = __datamunge__(2686, obj);
+      r = __datamunge__(3119, obj);
     end
     function r = training_deviance (obj)
       % training_deviance  C++ datamunge::XGBoostRegressor::training_deviance.
@@ -156,7 +159,7 @@ classdef XGBoostRegressor < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::XGBoostRegressor::training_deviance() const
-      r = __datamunge__(2687, obj);
+      r = __datamunge__(3120, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::XGBoostRegressor::summary.
@@ -167,7 +170,7 @@ classdef XGBoostRegressor < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::XGBoostRegressor::summary() const
-      r = __datamunge__(2688, obj);
+      r = __datamunge__(3121, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::XGBoostRegressor::print_summary.
@@ -175,7 +178,7 @@ classdef XGBoostRegressor < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::XGBoostRegressor::print_summary() const
-      __datamunge__(2689, obj);
+      __datamunge__(3122, obj);
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::XGBoostRegressor::predict.
@@ -189,7 +192,7 @@ classdef XGBoostRegressor < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::XGBoostRegressor::predict(const DataFrame & newdata) const
-      r = __datamunge__(2690, obj, newdata);
+      r = __datamunge__(3123, obj, newdata);
     end
     function r = plot_predicted_vs_actual (obj)
       % plot_predicted_vs_actual  C++ datamunge::XGBoostRegressor::plot_predicted_vs_actual.
@@ -200,7 +203,7 @@ classdef XGBoostRegressor < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::XGBoostRegressor::plot_predicted_vs_actual() const
-      r = __datamunge__(2691, obj);
+      r = __datamunge__(3124, obj);
     end
     function r = plot_residuals_vs_fitted (obj)
       % plot_residuals_vs_fitted  C++ datamunge::XGBoostRegressor::plot_residuals_vs_fitted.
@@ -211,7 +214,7 @@ classdef XGBoostRegressor < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::XGBoostRegressor::plot_residuals_vs_fitted() const
-      r = __datamunge__(2692, obj);
+      r = __datamunge__(3125, obj);
     end
     function r = plot_training_deviance (obj)
       % plot_training_deviance  C++ datamunge::XGBoostRegressor::plot_training_deviance.
@@ -222,7 +225,44 @@ classdef XGBoostRegressor < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::XGBoostRegressor::plot_training_deviance() const
-      r = __datamunge__(2693, obj);
+      r = __datamunge__(3126, obj);
+    end
+    function r = plot_residuals (obj)
+      % plot_residuals  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+      %
+      %   r = obj.plot_residuals ()
+      %
+      %   Output:
+      %     r  datamunge.RPlot: The plot.
+      %
+      %   C++: datamunge::graphics::RPlot datamunge::XGBoostRegressor::plot_residuals() const
+      r = __datamunge__(3127, obj);
+    end
+    function r = plot_diagnostics (obj)
+      % plot_diagnostics  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+      %
+      %   r = obj.plot_diagnostics ()
+      %
+      %   Output:
+      %     r  datamunge.RLayout: The layout of the standard figures.
+      %
+      %   C++: datamunge::graphics::RLayout datamunge::XGBoostRegressor::plot_diagnostics() const
+      r = __datamunge__(3128, obj);
+    end
+    function r = plot_importance (obj, varargin)
+      % plot_importance  Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+      %
+      %   r = obj.plot_importance ()
+      %   r = obj.plot_importance (top)
+      %
+      %   Inputs:
+      %     top  integer, default 0: Draw only the `top` most important predictors; 0 draws all.
+      %
+      %   Output:
+      %     r  datamunge.RPlot: The plot.
+      %
+      %   C++: datamunge::graphics::RPlot datamunge::XGBoostRegressor::plot_importance(std::size_t top = 0) const
+      r = __datamunge__(3129, obj, varargin{:});
     end
   end
 end

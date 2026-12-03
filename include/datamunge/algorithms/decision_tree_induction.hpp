@@ -24,7 +24,9 @@
 /// Both use a flat node array so the returned tree is copyable and
 /// self-contained.
 
-#include <algorithm>
+#include <datamunge/algorithms/decision_tree_induction.h>
+#include <datamunge/base/bridge.hpp>
+#include <algorithm> // kept for includers that rely on these transitively
 #include <cmath>
 #include <cstddef>
 #include <functional>
@@ -70,6 +72,62 @@ struct DecisionTree {
   std::vector<DecisionTreeNode> nodes; ///< Root-first nodes; children hold array indices.
 };
 
+/// @brief Private conversions between the C++ tree types and the C views.
+namespace dti_detail {
+/// @brief Compressed-row copy of a nested feature matrix.
+/// @tparam T Element type.
+template<class T> struct Matrix {
+  std::vector<std::size_t> offsets; ///< Row offsets.
+  std::vector<T> values; ///< Values.
+  datamunge_algorithms_TreeFeatures layout{}; ///< The C layout.
+  /// @brief Copies @p f.
+  /// @param f The rows.
+  explicit Matrix(const std::vector<std::vector<T>>& f) {
+    offsets.reserve(f.size()+1);offsets.push_back(0);
+    for(const auto& r:f) {values.insert(values.end(),r.begin(),r.end());offsets.push_back(values.size());}
+    layout.rows=f.size();layout.offsets=offsets.data();
+  }
+};
+/// @brief C view of a C++ tree.
+struct TreeView {
+  std::vector<datamunge_algorithms_DecisionTreeNode> nodes; ///< Nodes.
+  std::vector<int> values; ///< Branch values.
+  std::vector<int> children; ///< Branch nodes.
+  datamunge_algorithms_DecisionTree c{}; ///< The view.
+  /// @brief Views @p t.
+  /// @param t The tree.
+  explicit TreeView(const DecisionTree& t) {
+    nodes.reserve(t.nodes.size());
+    for(const auto& n:t.nodes) {
+      nodes.push_back({n.leaf,n.prediction,n.feature,n.threshold,values.size(),n.children.size(),n.left,n.right});
+      for(const auto& [v,id]:n.children) {values.push_back(v);children.push_back(id);}
+    }
+    c.nodes=nodes.data();c.node_count=nodes.size();c.child_values=values.data();c.child_nodes=children.data();
+    c.child_total=values.size();
+  }
+};
+/// @brief Converts a library-built C tree (not released).
+/// @param t The C tree.
+/// @return The C++ tree.
+inline DecisionTree convert(const datamunge_algorithms_DecisionTree& t) {
+  DecisionTree out;out.nodes.reserve(t.node_count);
+  for(std::size_t i=0;i<t.node_count;++i) {
+    const auto& n=t.nodes[i];DecisionTreeNode d;
+    d.leaf=n.leaf;d.prediction=n.prediction;d.feature=n.feature;d.threshold=n.threshold;d.left=n.left;d.right=n.right;
+    for(std::size_t k=0;k<n.child_count;++k) d.children.emplace_hint(d.children.end(),t.child_values[n.child_begin+k],t.child_nodes[n.child_begin+k]);
+    out.nodes.push_back(std::move(d));
+  }
+  return out;
+}
+/// @brief Converts and releases a library-built C tree.
+/// @param t The C tree.
+/// @return The C++ tree.
+inline DecisionTree take(datamunge_algorithms_DecisionTree& t) {
+  struct Owner {datamunge_algorithms_DecisionTree* p;~Owner(){datamunge_algorithms_DecisionTree_free(p);}} owner{&t};
+  return convert(t);
+}
+} // namespace dti_detail
+
 /// @brief Shared entropy and majority primitives for tree induction.
 namespace detail {
 
@@ -80,15 +138,8 @@ namespace detail {
 /// @par References
 /// - J. R. Quinlan (1986), Induction of decision trees. https://doi.org/10.1007/BF00116251
 inline double class_entropy(const std::vector<int>& labels, const std::vector<std::size_t>& rows) {
-  std::map<int, std::size_t> counts;
-  for (std::size_t i : rows)
-    ++counts[labels[i]];
-  double       h = 0.0;
-  const double n = static_cast<double>(rows.size());
-  for (const auto& [cls, c] : counts) {
-    const double p = c / n;
-    h -= p * std::log2(p);
-  }
+  double h=0.0;
+  base::check(datamunge_algorithms_tree_class_entropy(labels.data(),rows.data(),rows.size(),&h));
   return h;
 }
 
@@ -97,16 +148,8 @@ inline double class_entropy(const std::vector<int>& labels, const std::vector<st
 /// @param rows Valid indices; empty rows give the default label zero.
 /// @return Majority class or zero for no rows.
 inline int majority_class(const std::vector<int>& labels, const std::vector<std::size_t>& rows) {
-  std::map<int, std::size_t> counts;
-  for (std::size_t i : rows)
-    ++counts[labels[i]];
-  int         best = 0;
-  std::size_t bc   = 0;
-  for (const auto& [cls, c] : counts)
-    if (c > bc) {
-      bc   = c;
-      best = cls;
-    }
+  int best=0;
+  base::check(datamunge_algorithms_tree_majority_class(labels.data(),rows.data(),rows.size(),&best));
   return best;
 }
 
@@ -115,10 +158,7 @@ inline int majority_class(const std::vector<int>& labels, const std::vector<std:
 /// @param rows Valid indices into labels.
 /// @return True for a homogeneous or empty selection.
 inline bool pure(const std::vector<int>& labels, const std::vector<std::size_t>& rows) {
-  for (std::size_t i = 1; i < rows.size(); ++i)
-    if (labels[rows[i]] != labels[rows[0]])
-      return false;
-  return true;
+  return datamunge_algorithms_tree_pure(labels.data(),rows.data(),rows.size());
 }
 
 } // namespace detail
@@ -152,76 +192,10 @@ inline DecisionTree id3_train(
     const std::vector<std::vector<int>>& features,
     const std::vector<int>&              labels,
     std::size_t                          max_depth = 0) {
-  if (features.size() != labels.size())
-    throw std::invalid_argument("id3_train: label count mismatch");
-  const std::size_t dim = features.empty() ? 0 : features.front().size();
-  for (const auto& row : features)
-    if (row.size() != dim)
-      throw std::invalid_argument("id3_train: ragged features");
-  DecisionTree tree;
-
-  // Recursive builder owns its row selection and used-feature set; indices, rather
-  // than node references, remain valid when child construction reallocates nodes.
-  std::function<int(const std::vector<std::size_t>&, std::set<std::size_t>, std::size_t)> build =
-      [&](const std::vector<std::size_t>& rows,
-          std::set<std::size_t>           used,
-          std::size_t                     depth) -> int {
-    if (tree.nodes.size() >= static_cast<std::size_t>(std::numeric_limits<int>::max()))
-      throw std::length_error("id3_train: too many nodes");
-    const int idx = static_cast<int>(tree.nodes.size());
-    tree.nodes.push_back({});
-    tree.nodes[idx].prediction = detail::majority_class(labels, rows);
-
-    if (detail::pure(labels, rows) || used.size() == dim || (max_depth && depth >= max_depth)) {
-      tree.nodes[idx].leaf = true;
-      return idx;
-    }
-
-    // Choose the attribute of maximum information gain.
-    const double                            base_h    = detail::class_entropy(labels, rows);
-    double                                  best_gain = -1.0;
-    std::size_t                             best_feat = 0;
-    std::map<int, std::vector<std::size_t>> best_partition;
-    for (std::size_t f = 0; f < dim; ++f) {
-      if (used.count(f))
-        continue;
-      std::map<int, std::vector<std::size_t>> part;
-      for (std::size_t i : rows)
-        part[features[i][f]].push_back(i);
-      double cond_h = 0.0;
-      for (const auto& [val, sub] : part)
-        cond_h +=
-            (static_cast<double>(sub.size()) / rows.size()) * detail::class_entropy(labels, sub);
-      const double gain = base_h - cond_h;
-      if (gain > best_gain) {
-        best_gain      = gain;
-        best_feat      = f;
-        best_partition = part;
-      }
-    }
-
-    if (best_gain <= 0.0 || best_partition.size() < 2) { // no useful split
-      tree.nodes[idx].leaf = true;
-      return idx;
-    }
-
-    tree.nodes[idx].leaf        = false;
-    tree.nodes[idx].feature     = best_feat;
-    std::set<std::size_t> used2 = used;
-    used2.insert(best_feat);
-    for (const auto& [val, sub] : best_partition) {
-      const int child               = build(sub, used2, depth + 1);
-      tree.nodes[idx].children[val] = child;
-    }
-    return idx;
-  };
-
-  std::vector<std::size_t> all(features.size());
-  for (std::size_t i = 0; i < features.size(); ++i)
-    all[i] = i;
-  if (!all.empty())
-    build(all, {}, 0);
-  return tree;
+  const dti_detail::Matrix<int> m(features);
+  datamunge_algorithms_DecisionTree t{};
+  base::check(datamunge_algorithms_id3_train(&m.layout,m.values.data(),labels.data(),labels.size(),max_depth,&t));
+  return dti_detail::take(t);
 }
 
 /// @brief Predict a class by categorical traversal, falling back on an unseen value.
@@ -240,21 +214,9 @@ inline DecisionTree id3_train(
 /// @endcode
 /// @see id3_train(), DecisionTree
 inline int id3_predict(const DecisionTree& tree, const std::vector<int>& x) {
-  int idx = 0;
-  for (std::size_t steps = 0; steps < tree.nodes.size(); ++steps) {
-    if (idx < 0 || static_cast<std::size_t>(idx) >= tree.nodes.size())
-      throw std::invalid_argument("id3_predict: invalid node index");
-    const auto& node = tree.nodes[idx];
-    if (node.leaf)
-      return node.prediction;
-    if (node.feature >= x.size())
-      throw std::invalid_argument("id3_predict: short query");
-    const auto it = node.children.find(x[node.feature]);
-    if (it == node.children.end())
-      return node.prediction;
-    idx = it->second;
-  }
-  throw std::invalid_argument("id3_predict: empty tree or cycle");
+  dti_detail::TreeView v(tree);int out=0;
+  base::check(datamunge_algorithms_id3_predict(&v.c,x.data(),x.size(),&out));
+  return out;
 }
 
 /// @brief Growth controls for the restricted continuous gain-ratio learner.
@@ -360,126 +322,38 @@ struct C45Trace {
   std::size_t candidate_row_tests=0; ///< Actual row/threshold tests during candidate evaluation only.
 };
 
-/// @brief Private continuous-tree implementation using explicit pending partitions.
-namespace c45_detail {
-
-/// @brief One pending child partition, with owned rows and stable parent index.
-struct Work {
-  std::vector<std::size_t> rows; ///< Selected original rows, in input order.
-  std::size_t depth=0; ///< Root-zero depth.
-  int parent=-1; ///< Parent index, or -1 for root.
-  bool left=false; ///< Whether this is the parent's left child.
-};
-
-/// @brief Checked addition for actual continuous-training work counters.
-/// @param value Counter to update, unchanged on overflow.
-/// @param amount Nonnegative increment.
-/// @throws std::overflow_error Sum exceeds size_t.
-inline void add_work(std::size_t& value,std::size_t amount) {
-  if (amount>std::numeric_limits<std::size_t>::max()-value)
-    throw std::overflow_error("c45_train: work count overflow");
-  value+=amount;
-}
-
-/// @brief Build the legacy maximum-ratio variant, optionally retaining actual records.
-/// No full C4.5 average-gain filter, MDL penalty, categorical tests, pruning or missing
-/// values are implemented. Flat model ownership and a DFS work stack avoid recursive
-/// construction/destruction. Both modes use identical split selection and numbering.
-/// @tparam Record Whether to retain node rows and candidate records.
-/// @param features Borrowed rectangular finite numeric matrix.
-/// @param labels Borrowed aligned arbitrary integer labels.
-/// @param options Growth controls and whole-call candidate budget.
-/// @return Owned model and counters; provenance vectors are empty in ordinary mode.
-/// @throws std::invalid_argument Ragged/nonfinite features or mismatched label count.
-/// @throws std::length_error Candidate budget exceeded or node index exceeds int.
-/// @throws std::overflow_error Actual work counters exceed size_t.
-template<bool Record>
-inline C45Trace train(const std::vector<std::vector<double>>& features,
-                      const std::vector<int>& labels,C45Options options) {
-  if (features.size()!=labels.size()) throw std::invalid_argument("c45_train: label count mismatch");
-  const std::size_t dim=features.empty()?0:features.front().size();
-  for (const auto& row:features) {
-    if (row.size()!=dim) throw std::invalid_argument("c45_train: ragged features");
-    for (double value:row) if (!std::isfinite(value))
-      throw std::invalid_argument("c45_train: nonfinite feature");
+/// @brief Private C4.5 conversion.
+namespace dti_detail {
+/// @brief Runs the C4.5 kernel.
+/// @param features Rows.
+/// @param labels Labels.
+/// @param options Controls.
+/// @param record Whether to record provenance.
+/// @return The trace.
+inline C45Trace c45(const std::vector<std::vector<double>>& features,const std::vector<int>& labels,C45Options options,bool record) {
+  const Matrix<double> m(features);datamunge_algorithms_C45Trace t{};
+  base::check(datamunge_algorithms_c45_train_trace(&m.layout,m.values.data(),labels.data(),labels.size(),
+      {options.max_depth,options.min_samples,options.max_candidates},record,&t));
+  struct Owner {datamunge_algorithms_C45Trace* p;~Owner(){datamunge_algorithms_C45Trace_free(p);}} owner{&t};
+  C45Trace out;out.tree=convert(t.tree);
+  out.options={t.options.max_depth,t.options.min_samples,t.options.max_candidates};
+  out.nodes.reserve(t.node_count);
+  for(std::size_t i=0;i<t.node_count;++i) {
+    const auto& n=t.nodes[i];C45NodeTrace d;
+    d.depth=n.depth;d.rows.assign(t.rows+n.row_begin,t.rows+n.row_begin+n.row_count);d.entropy=n.entropy;
+    d.reason=static_cast<C45StopReason>(n.reason);d.candidate_begin=n.candidate_begin;d.candidate_count=n.candidate_count;
+    out.nodes.push_back(std::move(d));
   }
-  C45Trace out;out.options=options;
-  if (features.empty()) return out;
-  std::vector<std::size_t> all(features.size());
-  std::iota(all.begin(),all.end(),std::size_t{0});
-  std::vector<Work> pending;pending.push_back({std::move(all),0,-1,false});
-  while (!pending.empty()) {
-    Work work=std::move(pending.back());pending.pop_back();
-    const auto& rows=work.rows;
-    if (out.tree.nodes.size()>=static_cast<std::size_t>(std::numeric_limits<int>::max()))
-      throw std::length_error("c45_train: too many nodes");
-    const int id=static_cast<int>(out.tree.nodes.size());
-    out.tree.nodes.push_back({});
-    out.tree.nodes[id].prediction=detail::majority_class(labels,rows);
-    if (work.parent>=0) {
-      if (work.left) out.tree.nodes[work.parent].left=id;
-      else out.tree.nodes[work.parent].right=id;
-    }
-    C45NodeTrace provenance;provenance.depth=work.depth;
-    if constexpr(Record) {
-      provenance.rows=rows;provenance.entropy=detail::class_entropy(labels,rows);
-      provenance.candidate_begin=out.candidates.size();
-    }
-    if (detail::pure(labels,rows)) provenance.reason=C45StopReason::pure;
-    else if (rows.size()<options.min_samples) provenance.reason=C45StopReason::too_small;
-    else if (options.max_depth && work.depth>=options.max_depth) provenance.reason=C45StopReason::depth_limit;
-    else {
-      const double base_h=detail::class_entropy(labels,rows);
-      double best_ratio=0,best_threshold=0;
-      std::size_t best_feature=0,best_candidate=0;
-      bool found=false;
-      for (std::size_t f=0;f<dim;++f) {
-        std::vector<double> values;values.reserve(rows.size());
-        for (auto row:rows) values.push_back(features[row][f]);
-        std::sort(values.begin(),values.end());
-        values.erase(std::unique(values.begin(),values.end()),values.end());
-        for (std::size_t k=0;k+1<values.size();++k) {
-          if (options.max_candidates && out.candidate_count>=options.max_candidates)
-            throw std::length_error("c45_train: candidate budget exceeded");
-          add_work(out.candidate_count,1);add_work(out.candidate_row_tests,rows.size());
-          double threshold=std::midpoint(values[k],values[k+1]);
-          if (threshold>=values[k+1]) threshold=values[k];
-          std::vector<std::size_t> lo,hi;
-          for (auto row:rows) (features[row][f]<=threshold?lo:hi).push_back(row);
-          const double pl=static_cast<double>(lo.size())/rows.size();
-          const double ph=static_cast<double>(hi.size())/rows.size();
-          const double conditional=pl*detail::class_entropy(labels,lo)+ph*detail::class_entropy(labels,hi);
-          const double gain=base_h-conditional;
-          const double split=-pl*std::log2(pl)-ph*std::log2(ph);
-          const double ratio=gain/split;
-          const auto candidate=out.candidates.size();
-          if constexpr(Record) out.candidates.push_back({static_cast<std::size_t>(id),f,values[k],values[k+1],threshold,
-              lo.size(),hi.size(),conditional,gain,split,ratio,false});
-          if (ratio>best_ratio) {
-            best_ratio=ratio;best_threshold=threshold;best_feature=f;best_candidate=candidate;found=true;
-          }
-        }
-      }
-      if (!found) provenance.reason=C45StopReason::no_positive_gain;
-      else {
-        provenance.reason=C45StopReason::split;
-        if constexpr(Record) out.candidates[best_candidate].selected=true;
-        std::vector<std::size_t> lo,hi;
-        for (auto row:rows) (features[row][best_feature]<=best_threshold?lo:hi).push_back(row);
-        out.tree.nodes[id].leaf=false;
-        out.tree.nodes[id].feature=best_feature;out.tree.nodes[id].threshold=best_threshold;
-        pending.push_back({std::move(hi),work.depth+1,id,false});
-        pending.push_back({std::move(lo),work.depth+1,id,true});
-      }
-    }
-    if constexpr(Record) {
-      provenance.candidate_count=out.candidates.size()-provenance.candidate_begin;
-      out.nodes.push_back(std::move(provenance));
-    }
+  out.candidates.reserve(t.candidates_size);
+  for(std::size_t i=0;i<t.candidates_size;++i) {
+    const auto& c=t.candidates[i];
+    out.candidates.push_back({c.node,c.feature,c.lower,c.upper,c.threshold,c.left_count,c.right_count,
+                              c.conditional_entropy,c.gain,c.split_info,c.ratio,c.selected});
   }
+  out.candidate_count=t.candidate_count;out.candidate_row_tests=t.candidate_row_tests;
   return out;
 }
-} // namespace c45_detail
+} // namespace dti_detail
 
 /// @brief Continuous binary tree using maximum information-gain ratio, inspired by C4.5.
 /// Restricted unpruned threshold variant: no average-gain filter, MDL penalty,
@@ -514,7 +388,7 @@ inline C45Trace train(const std::vector<std::vector<double>>& features,
 inline DecisionTree c45_train(
     const std::vector<std::vector<double>>& features,const std::vector<int>& labels,
     std::size_t max_depth=0,std::size_t min_samples=2) {
-  return c45_detail::train<false>(features,labels,{max_depth,min_samples,0}).tree;
+  return dti_detail::c45(features,labels,{max_depth,min_samples,0},false).tree;
 }
 
 /// @brief Train the restricted gain-ratio variant and retain actual candidates and rows.
@@ -543,7 +417,7 @@ inline DecisionTree c45_train(
 /// @see c45_train(), C45Trace, C45Options
 inline C45Trace c45_train_trace(
     const std::vector<std::vector<double>>& features,const std::vector<int>& labels,C45Options options={}) {
-  return c45_detail::train<true>(features,labels,options);
+  return dti_detail::c45(features,labels,options,true);
 }
 
 /// @brief Follow checked continuous threshold tests to a leaf without mutating inputs.
@@ -562,17 +436,9 @@ inline C45Trace c45_train_trace(
 /// @endcode
 /// @see c45_train(), c45_train_trace()
 inline int c45_predict(const DecisionTree& tree,const std::vector<double>& x) {
-  int id=0;
-  for (std::size_t steps=0;steps<tree.nodes.size();++steps) {
-    if (id<0 || static_cast<std::size_t>(id)>=tree.nodes.size())
-      throw std::invalid_argument("c45_predict: invalid node index");
-    const auto& node=tree.nodes[id];
-    if (node.leaf) return node.prediction;
-    if (node.feature>=x.size() || !std::isfinite(x[node.feature]) || !std::isfinite(node.threshold) || !node.children.empty())
-      throw std::invalid_argument("c45_predict: invalid continuous test/query");
-    id=x[node.feature]<=node.threshold?node.left:node.right;
-  }
-  throw std::invalid_argument("c45_predict: empty tree or cycle");
+  dti_detail::TreeView v(tree);int out=0;
+  base::check(datamunge_algorithms_c45_predict(&v.c,x.data(),x.size(),&out));
+  return out;
 }
 
 } // namespace datamunge::algorithms

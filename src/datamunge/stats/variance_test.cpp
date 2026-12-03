@@ -1,46 +1,43 @@
 /// @file variance_test.cpp
-/// @brief Classical variance test statistics, domain checks and stable probabilities.
-#include <algorithm>
-#include <datamunge/random/distributions.hpp>
-#include <datamunge/stats/detail/test_common.hpp>
+/// @brief C++ wrappers over the C API in variance_test.h.
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/stats/variance_test.h>
 #include <datamunge/stats/variance_test.hpp>
-#include <limits>
-#include <stdexcept>
 
 namespace datamunge::stats {
 
-/// @brief Checked sample variance calculation.
+/// @brief Conversion of C results.
 namespace {
 
-/// @brief Computes a positive finite sample variance.
-/// @param x At least two finite observations.
-/// @return Variance with n-1 denominator.
-double sample_variance(const std::vector<double>& x) {
-  const double v = static_cast<double>(detail::test_moments(x).variance);
-  if (!(v > 0) || !std::isfinite(v))
-    throw std::invalid_argument("f_test_variance: positive finite variances required");
-  return v;
+/// @brief Runs @p call on a fresh C record and returns the owned C++ result.
+template <class F>
+HypothesisTestResult run_c(F&& call) {
+  datamunge_stats_HypothesisTestResult r = datamunge_stats_HypothesisTestResult_init();
+  base::check(call(&r));
+  HypothesisTestResult out;
+  try {
+    out.statistic      = r.statistic;
+    out.parameter1     = r.parameter1;
+    out.parameter2     = r.parameter2;
+    out.p_value        = r.p_value;
+    out.estimate1      = r.estimate1;
+    out.estimate2      = r.estimate2;
+    out.conf_int_lower = r.conf_int_lower;
+    out.conf_int_upper = r.conf_int_upper;
+    out.has_conf_int   = r.has_conf_int != 0;
+    out.alternative    = static_cast<Alternative>(r.alternative);
+    out.method         = r.method ? r.method : "";
+  } catch (...) {
+    datamunge_stats_HypothesisTestResult_clear(&r);
+    throw;
+  }
+  datamunge_stats_HypothesisTestResult_clear(&r);
+  return out;
 }
 
-/// @brief Inverts a lower F tail with a zero lower bracket, including very small probabilities.
-/// @param p Lower-tail probability in (0,1).
-/// @param df1 Positive numerator degrees of freedom.
-/// @param df2 Positive denominator degrees of freedom.
-/// @return Positive F quantile; bisection stops when the floating bracket no longer changes.
-double lower_f_quantile(double p, double df1, double df2) {
-  double lo = 0, hi = 1;
-  while (random::f_cdf(hi, df1, df2) < p)
-    hi *= 2;
-  for (int i = 0; i < 200; ++i) {
-    const double mid = lo + (hi - lo) / 2;
-    if (mid == lo || mid == hi)
-      break;
-    if (random::f_cdf(mid, df1, df2) < p)
-      lo = mid;
-    else
-      hi = mid;
-  }
-  return lo + (hi - lo) / 2;
+/// @brief The C alternative.
+datamunge_stats_Alternative c_alt(Alternative a) {
+  return static_cast<datamunge_stats_Alternative>(a);
 }
 
 } // namespace
@@ -50,49 +47,9 @@ HypothesisTestResult f_test_variance(
     const std::vector<double>& y,
     Alternative                alternative,
     double                     conf_level) {
-  detail::check_alternative(alternative);
-  detail::check_confidence(conf_level);
-  if (x.size() < 2 || y.size() < 2)
-    throw std::invalid_argument("f_test_variance: each sample needs at least 2 observations");
-
-  const double df1      = static_cast<double>(x.size() - 1);
-  const double df2      = static_cast<double>(y.size() - 1);
-  const double estimate = sample_variance(x) / sample_variance(y);
-
-  HypothesisTestResult result;
-  result.statistic   = estimate;
-  result.parameter1  = df1;
-  result.parameter2  = df2;
-  result.estimate1   = estimate;
-  result.alternative = alternative;
-  result.method      = "F test to compare two variances";
-
-  const double upper  = detail::f_test_survival(estimate, df1, df2);
-  const double lower  = detail::f_test_survival(1 / estimate, df2, df1);
-  const double alpha  = 1.0 - conf_level;
-  const double inf    = std::numeric_limits<double>::infinity();
-  result.has_conf_int = true;
-  switch (alternative) {
-    case Alternative::Less:
-      result.p_value        = lower;
-      result.conf_int_lower = 0.0;
-      result.conf_int_upper = estimate / lower_f_quantile(alpha, df1, df2);
-      break;
-    case Alternative::Greater:
-      result.p_value        = upper;
-      result.conf_int_lower = estimate * lower_f_quantile(alpha, df2, df1);
-      result.conf_int_upper = inf;
-      break;
-    case Alternative::TwoSided:
-    default:
-      result.p_value        = 2.0 * std::min(lower, upper);
-      result.conf_int_lower = estimate * lower_f_quantile(.5 * alpha, df2, df1);
-      result.conf_int_upper = estimate / lower_f_quantile(.5 * alpha, df1, df2);
-      break;
-  }
-  if (result.p_value > 1.0)
-    result.p_value = 1.0;
-  return result;
+  return run_c([&](datamunge_stats_HypothesisTestResult* r) {
+    return datamunge_stats_f_test_variance(x.data(), x.size(), y.data(), y.size(), c_alt(alternative), conf_level, r);
+  });
 }
 
 } // namespace datamunge::stats

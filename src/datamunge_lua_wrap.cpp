@@ -1250,20 +1250,29 @@ template<> struct Bound<datamunge::optim::InequalityConstrainedFunction> : std::
 template<> struct Copyable<datamunge::optim::InequalityConstrainedFunction> : std::false_type {};
 template<> struct Bound<datamunge::optim::ResidualFunction> : std::true_type {};
 template<> struct Copyable<datamunge::optim::ResidualFunction> : std::false_type {};
+template<> struct Bound<datamunge::bayes::NUTSOptions> : std::true_type {};
+template<> struct Bound<datamunge::bayes::NUTSResult> : std::true_type {};
+template<> struct Bound<datamunge::bayes::NUTS> : std::true_type {};
+template<> struct Bound<datamunge::Callback> : std::true_type {};
+template<> struct Bound<datamunge::graphics::RGB> : std::true_type {};
+template<> struct Bound<datamunge::graphics::DataSeries> : std::true_type {};
+template<> struct Bound<datamunge::graphics::ABLine> : std::true_type {};
+template<> struct Bound<datamunge::graphics::LegendEntry> : std::true_type {};
+template<> struct Bound<datamunge::graphics::Plot> : std::true_type {};
+template<> struct Bound<datamunge::graphics::RPlot> : std::true_type {};
+template<> struct Bound<datamunge::graphics::RLayout> : std::true_type {};
 template<> struct Bound<datamunge::bayes::GibbsOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::GibbsResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::GibbsSampler> : std::true_type {};
 template<> struct Bound<datamunge::bayes::HMCOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::HMCResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::HMC> : std::true_type {};
+template<> struct Bound<datamunge::bayes::HMCProposal> : std::true_type {};
 template<> struct Bound<datamunge::bayes::ImportanceSamplingOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::ImportanceSamplingResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::ImportanceSampling> : std::true_type {};
 template<> struct Bound<datamunge::bayes::MAPOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::MAP> : std::true_type {};
-template<> struct Bound<datamunge::bayes::NUTSOptions> : std::true_type {};
-template<> struct Bound<datamunge::bayes::NUTSResult> : std::true_type {};
-template<> struct Bound<datamunge::bayes::NUTS> : std::true_type {};
 template<> struct Bound<datamunge::bayes::RWMOptions> : std::true_type {};
 template<> struct Bound<datamunge::bayes::RWMResult> : std::true_type {};
 template<> struct Bound<datamunge::bayes::RandomWalkMetropolis> : std::true_type {};
@@ -1319,29 +1328,39 @@ template<> struct Bound<datamunge::geometry::ConvexHullWork> : std::true_type {}
 template<> struct Bound<datamunge::geometry::HullEvent> : std::true_type {};
 template<> struct Bound<datamunge::geometry::ConvexHullAnalysis> : std::true_type {};
 template<> struct Bound<datamunge::geometry::ConvexHullTrace> : std::true_type {};
-template<> struct Bound<datamunge::Callback> : std::true_type {};
-template<> struct Bound<datamunge::graphics::RGB> : std::true_type {};
-template<> struct Bound<datamunge::graphics::DataSeries> : std::true_type {};
-template<> struct Bound<datamunge::graphics::ABLine> : std::true_type {};
-template<> struct Bound<datamunge::graphics::LegendEntry> : std::true_type {};
-template<> struct Bound<datamunge::graphics::Plot> : std::true_type {};
-template<> struct Bound<datamunge::graphics::RPlot> : std::true_type {};
-template<> struct Bound<datamunge::graphics::RLayout> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWResult> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWWork> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWComputation> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DTWTrace> : std::true_type {};
+template<> struct Bound<datamunge::geometry::KDNearestProbe> : std::true_type {};
+template<> struct Bound<datamunge::geometry::KDSearchWork> : std::true_type {};
+template<> struct Bound<datamunge::geometry::KDNearestTrace> : std::true_type {};
 template<> struct Bound<datamunge::geometry::KDTree2D> : std::true_type {};
 template<> struct Copyable<datamunge::geometry::KDTree2D> : std::false_type {};
 template<> struct Bound<datamunge::geometry::Circle> : std::true_type {};
+template<> struct Bound<datamunge::geometry::EnclosingCircleEvent> : std::true_type {};
+template<> struct Bound<datamunge::geometry::EnclosingCircleTrace> : std::true_type {};
+template<> struct Bound<datamunge::geometry::EnclosingCircleCheck> : std::true_type {};
+template<> struct Bound<datamunge::geometry::SegmentIntersectionRun> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonEarCandidate> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonEarClip> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonTriangulationOptions> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonTriangulationRun> : std::true_type {};
+template<> struct Bound<datamunge::geometry::PolygonTriangulationTrace> : std::true_type {};
 template<> struct Bound<datamunge::geometry::DiameterResult> : std::true_type {};
-template<> struct Bound<datamunge::geometry::MinimumBoundingRectangle> : std::true_type {};
+template<> struct Bound<datamunge::geometry::DiameterOptions> : std::true_type {};
+template<> struct Bound<datamunge::geometry::CaliperEvent> : std::true_type {};
+template<> struct Bound<datamunge::geometry::DiameterRun> : std::true_type {};
 template<> struct Bound<datamunge::geometry::VoronoiDiagram> : std::true_type {};
 template<> struct Bound<datamunge::LinalgMatrix> : std::true_type {};
 template<> struct Bound<datamunge::ode::RHS> : std::true_type {};
 template<> struct Copyable<datamunge::ode::RHS> : std::false_type {};
 template<> struct Bound<datamunge::ode::ODEOptions> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODEExecutionLimits> : std::true_type {};
 template<> struct Bound<datamunge::ode::ODESolution> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODEEvaluation> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODEAttempt> : std::true_type {};
+template<> struct Bound<datamunge::ode::ODETrace> : std::true_type {};
 template<> struct Bound<datamunge::ode::ODESolver> : std::true_type {};
 template<> struct Bound<datamunge::optim::ACOROptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::ACOR> : std::true_type {};
@@ -1392,6 +1411,10 @@ template<> struct Bound<datamunge::optim::HarmonySearchOptions> : std::true_type
 template<> struct Bound<datamunge::optim::HarmonySearch> : std::true_type {};
 template<> struct Bound<datamunge::optim::InteriorPointOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::InteriorPoint> : std::true_type {};
+template<> struct Bound<datamunge::optim::SurrogatePrediction> : std::true_type {};
+template<> struct Bound<datamunge::optim::GaussianJointPosterior> : std::true_type {};
+template<> struct Bound<datamunge::optim::GaussianProcessSurrogateOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::RBFGaussianProcessSurrogate> : std::true_type {};
 template<> struct Bound<datamunge::optim::LBFGSOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::LBFGS> : std::true_type {};
 template<> struct Bound<datamunge::optim::LevenbergMarquardtOptions> : std::true_type {};
@@ -1405,6 +1428,8 @@ template<> struct Bound<datamunge::optim::Nadam> : std::true_type {};
 template<> struct Bound<datamunge::optim::NewtonOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::Newton> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTemperingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::SwapAttempt> : std::true_type {};
+template<> struct Bound<datamunge::optim::TemperingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::ParallelTempering> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSOOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::PSO> : std::true_type {};
@@ -1414,12 +1439,10 @@ template<> struct Bound<datamunge::optim::RandomizedBlockCoordinateDescentOption
 template<> struct Bound<datamunge::optim::RandomizedBlockCoordinateDescent> : std::true_type {};
 template<> struct Bound<datamunge::optim::RMSPropOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::RMSProp> : std::true_type {};
-template<> struct Bound<datamunge::optim::SurrogatePrediction> : std::true_type {};
-template<> struct Bound<datamunge::optim::GaussianProcessSurrogateOptions> : std::true_type {};
-template<> struct Bound<datamunge::optim::RBFGaussianProcessSurrogate> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGDOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SGD> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealingOptions> : std::true_type {};
+template<> struct Bound<datamunge::optim::AnnealingHistory> : std::true_type {};
 template<> struct Bound<datamunge::optim::SimulatedAnnealing> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGAOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::SAGA> : std::true_type {};
@@ -1431,13 +1454,19 @@ template<> struct Bound<datamunge::optim::TrustRegionNewtonOptions> : std::true_
 template<> struct Bound<datamunge::optim::TrustRegionNewton> : std::true_type {};
 template<> struct Bound<datamunge::optim::WhaleOptimizationOptions> : std::true_type {};
 template<> struct Bound<datamunge::optim::WhaleOptimization> : std::true_type {};
-template<> struct Bound<datamunge::fda::BSplineBasis> : std::true_type {};
 template<> struct Bound<datamunge::stats::HypothesisTestResult> : std::true_type {};
+template<> struct Bound<datamunge::fda::BSplineBasis> : std::true_type {};
+template<> struct Bound<datamunge::stats::GamesHowellComparison> : std::true_type {};
+template<> struct Bound<datamunge::stats::DunnComparison> : std::true_type {};
 template<> struct Bound<datamunge::stats::ARIMAOptions> : std::true_type {};
 template<> struct Bound<datamunge::stats::ARIMA> : std::true_type {};
 template<> struct Bound<datamunge::stats::KendallTau> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothingOptions> : std::true_type {};
+template<> struct Bound<datamunge::stats::ExponentialSmoothingComponents> : std::true_type {};
 template<> struct Bound<datamunge::stats::ExponentialSmoothing> : std::true_type {};
+template<> struct Bound<datamunge::stats::ProportionDifferenceInterval> : std::true_type {};
+template<> struct Bound<datamunge::stats::RiskRatioInterval> : std::true_type {};
+template<> struct Bound<datamunge::stats::PoissonRateInterval> : std::true_type {};
 template<> struct Bound<datamunge::Bspline> : std::true_type {};
 template<> struct Bound<datamunge::BSplineRegression> : std::true_type {};
 template<> struct Bound<datamunge::PSplineRegression> : std::true_type {};
@@ -4752,6 +4781,449 @@ int rosetta_lua_3235(lua_State*);
 int rosetta_lua_3236(lua_State*);
 int rosetta_lua_3237(lua_State*);
 int rosetta_lua_3238(lua_State*);
+int rosetta_lua_3239(lua_State*);
+int rosetta_lua_3240(lua_State*);
+int rosetta_lua_3241(lua_State*);
+int rosetta_lua_3242(lua_State*);
+int rosetta_lua_3243(lua_State*);
+int rosetta_lua_3244(lua_State*);
+int rosetta_lua_3245(lua_State*);
+int rosetta_lua_3246(lua_State*);
+int rosetta_lua_3247(lua_State*);
+int rosetta_lua_3248(lua_State*);
+int rosetta_lua_3249(lua_State*);
+int rosetta_lua_3250(lua_State*);
+int rosetta_lua_3251(lua_State*);
+int rosetta_lua_3252(lua_State*);
+int rosetta_lua_3253(lua_State*);
+int rosetta_lua_3254(lua_State*);
+int rosetta_lua_3255(lua_State*);
+int rosetta_lua_3256(lua_State*);
+int rosetta_lua_3257(lua_State*);
+int rosetta_lua_3258(lua_State*);
+int rosetta_lua_3259(lua_State*);
+int rosetta_lua_3260(lua_State*);
+int rosetta_lua_3261(lua_State*);
+int rosetta_lua_3262(lua_State*);
+int rosetta_lua_3263(lua_State*);
+int rosetta_lua_3264(lua_State*);
+int rosetta_lua_3265(lua_State*);
+int rosetta_lua_3266(lua_State*);
+int rosetta_lua_3267(lua_State*);
+int rosetta_lua_3268(lua_State*);
+int rosetta_lua_3269(lua_State*);
+int rosetta_lua_3270(lua_State*);
+int rosetta_lua_3271(lua_State*);
+int rosetta_lua_3272(lua_State*);
+int rosetta_lua_3273(lua_State*);
+int rosetta_lua_3274(lua_State*);
+int rosetta_lua_3275(lua_State*);
+int rosetta_lua_3276(lua_State*);
+int rosetta_lua_3277(lua_State*);
+int rosetta_lua_3278(lua_State*);
+int rosetta_lua_3279(lua_State*);
+int rosetta_lua_3280(lua_State*);
+int rosetta_lua_3281(lua_State*);
+int rosetta_lua_3282(lua_State*);
+int rosetta_lua_3283(lua_State*);
+int rosetta_lua_3284(lua_State*);
+int rosetta_lua_3285(lua_State*);
+int rosetta_lua_3286(lua_State*);
+int rosetta_lua_3287(lua_State*);
+int rosetta_lua_3288(lua_State*);
+int rosetta_lua_3289(lua_State*);
+int rosetta_lua_3290(lua_State*);
+int rosetta_lua_3291(lua_State*);
+int rosetta_lua_3292(lua_State*);
+int rosetta_lua_3293(lua_State*);
+int rosetta_lua_3294(lua_State*);
+int rosetta_lua_3295(lua_State*);
+int rosetta_lua_3296(lua_State*);
+int rosetta_lua_3297(lua_State*);
+int rosetta_lua_3298(lua_State*);
+int rosetta_lua_3299(lua_State*);
+int rosetta_lua_3300(lua_State*);
+int rosetta_lua_3301(lua_State*);
+int rosetta_lua_3302(lua_State*);
+int rosetta_lua_3303(lua_State*);
+int rosetta_lua_3304(lua_State*);
+int rosetta_lua_3305(lua_State*);
+int rosetta_lua_3306(lua_State*);
+int rosetta_lua_3307(lua_State*);
+int rosetta_lua_3308(lua_State*);
+int rosetta_lua_3309(lua_State*);
+int rosetta_lua_3310(lua_State*);
+int rosetta_lua_3311(lua_State*);
+int rosetta_lua_3312(lua_State*);
+int rosetta_lua_3313(lua_State*);
+int rosetta_lua_3314(lua_State*);
+int rosetta_lua_3315(lua_State*);
+int rosetta_lua_3316(lua_State*);
+int rosetta_lua_3317(lua_State*);
+int rosetta_lua_3318(lua_State*);
+int rosetta_lua_3319(lua_State*);
+int rosetta_lua_3320(lua_State*);
+int rosetta_lua_3321(lua_State*);
+int rosetta_lua_3322(lua_State*);
+int rosetta_lua_3323(lua_State*);
+int rosetta_lua_3324(lua_State*);
+int rosetta_lua_3325(lua_State*);
+int rosetta_lua_3326(lua_State*);
+int rosetta_lua_3327(lua_State*);
+int rosetta_lua_3328(lua_State*);
+int rosetta_lua_3329(lua_State*);
+int rosetta_lua_3330(lua_State*);
+int rosetta_lua_3331(lua_State*);
+int rosetta_lua_3332(lua_State*);
+int rosetta_lua_3333(lua_State*);
+int rosetta_lua_3334(lua_State*);
+int rosetta_lua_3335(lua_State*);
+int rosetta_lua_3336(lua_State*);
+int rosetta_lua_3337(lua_State*);
+int rosetta_lua_3338(lua_State*);
+int rosetta_lua_3339(lua_State*);
+int rosetta_lua_3340(lua_State*);
+int rosetta_lua_3341(lua_State*);
+int rosetta_lua_3342(lua_State*);
+int rosetta_lua_3343(lua_State*);
+int rosetta_lua_3344(lua_State*);
+int rosetta_lua_3345(lua_State*);
+int rosetta_lua_3346(lua_State*);
+int rosetta_lua_3347(lua_State*);
+int rosetta_lua_3348(lua_State*);
+int rosetta_lua_3349(lua_State*);
+int rosetta_lua_3350(lua_State*);
+int rosetta_lua_3351(lua_State*);
+int rosetta_lua_3352(lua_State*);
+int rosetta_lua_3353(lua_State*);
+int rosetta_lua_3354(lua_State*);
+int rosetta_lua_3355(lua_State*);
+int rosetta_lua_3356(lua_State*);
+int rosetta_lua_3357(lua_State*);
+int rosetta_lua_3358(lua_State*);
+int rosetta_lua_3359(lua_State*);
+int rosetta_lua_3360(lua_State*);
+int rosetta_lua_3361(lua_State*);
+int rosetta_lua_3362(lua_State*);
+int rosetta_lua_3363(lua_State*);
+int rosetta_lua_3364(lua_State*);
+int rosetta_lua_3365(lua_State*);
+int rosetta_lua_3366(lua_State*);
+int rosetta_lua_3367(lua_State*);
+int rosetta_lua_3368(lua_State*);
+int rosetta_lua_3369(lua_State*);
+int rosetta_lua_3370(lua_State*);
+int rosetta_lua_3371(lua_State*);
+int rosetta_lua_3372(lua_State*);
+int rosetta_lua_3373(lua_State*);
+int rosetta_lua_3374(lua_State*);
+int rosetta_lua_3375(lua_State*);
+int rosetta_lua_3376(lua_State*);
+int rosetta_lua_3377(lua_State*);
+int rosetta_lua_3378(lua_State*);
+int rosetta_lua_3379(lua_State*);
+int rosetta_lua_3380(lua_State*);
+int rosetta_lua_3381(lua_State*);
+int rosetta_lua_3382(lua_State*);
+int rosetta_lua_3383(lua_State*);
+int rosetta_lua_3384(lua_State*);
+int rosetta_lua_3385(lua_State*);
+int rosetta_lua_3386(lua_State*);
+int rosetta_lua_3387(lua_State*);
+int rosetta_lua_3388(lua_State*);
+int rosetta_lua_3389(lua_State*);
+int rosetta_lua_3390(lua_State*);
+int rosetta_lua_3391(lua_State*);
+int rosetta_lua_3392(lua_State*);
+int rosetta_lua_3393(lua_State*);
+int rosetta_lua_3394(lua_State*);
+int rosetta_lua_3395(lua_State*);
+int rosetta_lua_3396(lua_State*);
+int rosetta_lua_3397(lua_State*);
+int rosetta_lua_3398(lua_State*);
+int rosetta_lua_3399(lua_State*);
+int rosetta_lua_3400(lua_State*);
+int rosetta_lua_3401(lua_State*);
+int rosetta_lua_3402(lua_State*);
+int rosetta_lua_3403(lua_State*);
+int rosetta_lua_3404(lua_State*);
+int rosetta_lua_3405(lua_State*);
+int rosetta_lua_3406(lua_State*);
+int rosetta_lua_3407(lua_State*);
+int rosetta_lua_3408(lua_State*);
+int rosetta_lua_3409(lua_State*);
+int rosetta_lua_3410(lua_State*);
+int rosetta_lua_3411(lua_State*);
+int rosetta_lua_3412(lua_State*);
+int rosetta_lua_3413(lua_State*);
+int rosetta_lua_3414(lua_State*);
+int rosetta_lua_3415(lua_State*);
+int rosetta_lua_3416(lua_State*);
+int rosetta_lua_3417(lua_State*);
+int rosetta_lua_3418(lua_State*);
+int rosetta_lua_3419(lua_State*);
+int rosetta_lua_3420(lua_State*);
+int rosetta_lua_3421(lua_State*);
+int rosetta_lua_3422(lua_State*);
+int rosetta_lua_3423(lua_State*);
+int rosetta_lua_3424(lua_State*);
+int rosetta_lua_3425(lua_State*);
+int rosetta_lua_3426(lua_State*);
+int rosetta_lua_3427(lua_State*);
+int rosetta_lua_3428(lua_State*);
+int rosetta_lua_3429(lua_State*);
+int rosetta_lua_3430(lua_State*);
+int rosetta_lua_3431(lua_State*);
+int rosetta_lua_3432(lua_State*);
+int rosetta_lua_3433(lua_State*);
+int rosetta_lua_3434(lua_State*);
+int rosetta_lua_3435(lua_State*);
+int rosetta_lua_3436(lua_State*);
+int rosetta_lua_3437(lua_State*);
+int rosetta_lua_3438(lua_State*);
+int rosetta_lua_3439(lua_State*);
+int rosetta_lua_3440(lua_State*);
+int rosetta_lua_3441(lua_State*);
+int rosetta_lua_3442(lua_State*);
+int rosetta_lua_3443(lua_State*);
+int rosetta_lua_3444(lua_State*);
+int rosetta_lua_3445(lua_State*);
+int rosetta_lua_3446(lua_State*);
+int rosetta_lua_3447(lua_State*);
+int rosetta_lua_3448(lua_State*);
+int rosetta_lua_3449(lua_State*);
+int rosetta_lua_3450(lua_State*);
+int rosetta_lua_3451(lua_State*);
+int rosetta_lua_3452(lua_State*);
+int rosetta_lua_3453(lua_State*);
+int rosetta_lua_3454(lua_State*);
+int rosetta_lua_3455(lua_State*);
+int rosetta_lua_3456(lua_State*);
+int rosetta_lua_3457(lua_State*);
+int rosetta_lua_3458(lua_State*);
+int rosetta_lua_3459(lua_State*);
+int rosetta_lua_3460(lua_State*);
+int rosetta_lua_3461(lua_State*);
+int rosetta_lua_3462(lua_State*);
+int rosetta_lua_3463(lua_State*);
+int rosetta_lua_3464(lua_State*);
+int rosetta_lua_3465(lua_State*);
+int rosetta_lua_3466(lua_State*);
+int rosetta_lua_3467(lua_State*);
+int rosetta_lua_3468(lua_State*);
+int rosetta_lua_3469(lua_State*);
+int rosetta_lua_3470(lua_State*);
+int rosetta_lua_3471(lua_State*);
+int rosetta_lua_3472(lua_State*);
+int rosetta_lua_3473(lua_State*);
+int rosetta_lua_3474(lua_State*);
+int rosetta_lua_3475(lua_State*);
+int rosetta_lua_3476(lua_State*);
+int rosetta_lua_3477(lua_State*);
+int rosetta_lua_3478(lua_State*);
+int rosetta_lua_3479(lua_State*);
+int rosetta_lua_3480(lua_State*);
+int rosetta_lua_3481(lua_State*);
+int rosetta_lua_3482(lua_State*);
+int rosetta_lua_3483(lua_State*);
+int rosetta_lua_3484(lua_State*);
+int rosetta_lua_3485(lua_State*);
+int rosetta_lua_3486(lua_State*);
+int rosetta_lua_3487(lua_State*);
+int rosetta_lua_3488(lua_State*);
+int rosetta_lua_3489(lua_State*);
+int rosetta_lua_3490(lua_State*);
+int rosetta_lua_3491(lua_State*);
+int rosetta_lua_3492(lua_State*);
+int rosetta_lua_3493(lua_State*);
+int rosetta_lua_3494(lua_State*);
+int rosetta_lua_3495(lua_State*);
+int rosetta_lua_3496(lua_State*);
+int rosetta_lua_3497(lua_State*);
+int rosetta_lua_3498(lua_State*);
+int rosetta_lua_3499(lua_State*);
+int rosetta_lua_3500(lua_State*);
+int rosetta_lua_3501(lua_State*);
+int rosetta_lua_3502(lua_State*);
+int rosetta_lua_3503(lua_State*);
+int rosetta_lua_3504(lua_State*);
+int rosetta_lua_3505(lua_State*);
+int rosetta_lua_3506(lua_State*);
+int rosetta_lua_3507(lua_State*);
+int rosetta_lua_3508(lua_State*);
+int rosetta_lua_3509(lua_State*);
+int rosetta_lua_3510(lua_State*);
+int rosetta_lua_3511(lua_State*);
+int rosetta_lua_3512(lua_State*);
+int rosetta_lua_3513(lua_State*);
+int rosetta_lua_3514(lua_State*);
+int rosetta_lua_3515(lua_State*);
+int rosetta_lua_3516(lua_State*);
+int rosetta_lua_3517(lua_State*);
+int rosetta_lua_3518(lua_State*);
+int rosetta_lua_3519(lua_State*);
+int rosetta_lua_3520(lua_State*);
+int rosetta_lua_3521(lua_State*);
+int rosetta_lua_3522(lua_State*);
+int rosetta_lua_3523(lua_State*);
+int rosetta_lua_3524(lua_State*);
+int rosetta_lua_3525(lua_State*);
+int rosetta_lua_3526(lua_State*);
+int rosetta_lua_3527(lua_State*);
+int rosetta_lua_3528(lua_State*);
+int rosetta_lua_3529(lua_State*);
+int rosetta_lua_3530(lua_State*);
+int rosetta_lua_3531(lua_State*);
+int rosetta_lua_3532(lua_State*);
+int rosetta_lua_3533(lua_State*);
+int rosetta_lua_3534(lua_State*);
+int rosetta_lua_3535(lua_State*);
+int rosetta_lua_3536(lua_State*);
+int rosetta_lua_3537(lua_State*);
+int rosetta_lua_3538(lua_State*);
+int rosetta_lua_3539(lua_State*);
+int rosetta_lua_3540(lua_State*);
+int rosetta_lua_3541(lua_State*);
+int rosetta_lua_3542(lua_State*);
+int rosetta_lua_3543(lua_State*);
+int rosetta_lua_3544(lua_State*);
+int rosetta_lua_3545(lua_State*);
+int rosetta_lua_3546(lua_State*);
+int rosetta_lua_3547(lua_State*);
+int rosetta_lua_3548(lua_State*);
+int rosetta_lua_3549(lua_State*);
+int rosetta_lua_3550(lua_State*);
+int rosetta_lua_3551(lua_State*);
+int rosetta_lua_3552(lua_State*);
+int rosetta_lua_3553(lua_State*);
+int rosetta_lua_3554(lua_State*);
+int rosetta_lua_3555(lua_State*);
+int rosetta_lua_3556(lua_State*);
+int rosetta_lua_3557(lua_State*);
+int rosetta_lua_3558(lua_State*);
+int rosetta_lua_3559(lua_State*);
+int rosetta_lua_3560(lua_State*);
+int rosetta_lua_3561(lua_State*);
+int rosetta_lua_3562(lua_State*);
+int rosetta_lua_3563(lua_State*);
+int rosetta_lua_3564(lua_State*);
+int rosetta_lua_3565(lua_State*);
+int rosetta_lua_3566(lua_State*);
+int rosetta_lua_3567(lua_State*);
+int rosetta_lua_3568(lua_State*);
+int rosetta_lua_3569(lua_State*);
+int rosetta_lua_3570(lua_State*);
+int rosetta_lua_3571(lua_State*);
+int rosetta_lua_3572(lua_State*);
+int rosetta_lua_3573(lua_State*);
+int rosetta_lua_3574(lua_State*);
+int rosetta_lua_3575(lua_State*);
+int rosetta_lua_3576(lua_State*);
+int rosetta_lua_3577(lua_State*);
+int rosetta_lua_3578(lua_State*);
+int rosetta_lua_3579(lua_State*);
+int rosetta_lua_3580(lua_State*);
+int rosetta_lua_3581(lua_State*);
+int rosetta_lua_3582(lua_State*);
+int rosetta_lua_3583(lua_State*);
+int rosetta_lua_3584(lua_State*);
+int rosetta_lua_3585(lua_State*);
+int rosetta_lua_3586(lua_State*);
+int rosetta_lua_3587(lua_State*);
+int rosetta_lua_3588(lua_State*);
+int rosetta_lua_3589(lua_State*);
+int rosetta_lua_3590(lua_State*);
+int rosetta_lua_3591(lua_State*);
+int rosetta_lua_3592(lua_State*);
+int rosetta_lua_3593(lua_State*);
+int rosetta_lua_3594(lua_State*);
+int rosetta_lua_3595(lua_State*);
+int rosetta_lua_3596(lua_State*);
+int rosetta_lua_3597(lua_State*);
+int rosetta_lua_3598(lua_State*);
+int rosetta_lua_3599(lua_State*);
+int rosetta_lua_3600(lua_State*);
+int rosetta_lua_3601(lua_State*);
+int rosetta_lua_3602(lua_State*);
+int rosetta_lua_3603(lua_State*);
+int rosetta_lua_3604(lua_State*);
+int rosetta_lua_3605(lua_State*);
+int rosetta_lua_3606(lua_State*);
+int rosetta_lua_3607(lua_State*);
+int rosetta_lua_3608(lua_State*);
+int rosetta_lua_3609(lua_State*);
+int rosetta_lua_3610(lua_State*);
+int rosetta_lua_3611(lua_State*);
+int rosetta_lua_3612(lua_State*);
+int rosetta_lua_3613(lua_State*);
+int rosetta_lua_3614(lua_State*);
+int rosetta_lua_3615(lua_State*);
+int rosetta_lua_3616(lua_State*);
+int rosetta_lua_3617(lua_State*);
+int rosetta_lua_3618(lua_State*);
+int rosetta_lua_3619(lua_State*);
+int rosetta_lua_3620(lua_State*);
+int rosetta_lua_3621(lua_State*);
+int rosetta_lua_3622(lua_State*);
+int rosetta_lua_3623(lua_State*);
+int rosetta_lua_3624(lua_State*);
+int rosetta_lua_3625(lua_State*);
+int rosetta_lua_3626(lua_State*);
+int rosetta_lua_3627(lua_State*);
+int rosetta_lua_3628(lua_State*);
+int rosetta_lua_3629(lua_State*);
+int rosetta_lua_3630(lua_State*);
+int rosetta_lua_3631(lua_State*);
+int rosetta_lua_3632(lua_State*);
+int rosetta_lua_3633(lua_State*);
+int rosetta_lua_3634(lua_State*);
+int rosetta_lua_3635(lua_State*);
+int rosetta_lua_3636(lua_State*);
+int rosetta_lua_3637(lua_State*);
+int rosetta_lua_3638(lua_State*);
+int rosetta_lua_3639(lua_State*);
+int rosetta_lua_3640(lua_State*);
+int rosetta_lua_3641(lua_State*);
+int rosetta_lua_3642(lua_State*);
+int rosetta_lua_3643(lua_State*);
+int rosetta_lua_3644(lua_State*);
+int rosetta_lua_3645(lua_State*);
+int rosetta_lua_3646(lua_State*);
+int rosetta_lua_3647(lua_State*);
+int rosetta_lua_3648(lua_State*);
+int rosetta_lua_3649(lua_State*);
+int rosetta_lua_3650(lua_State*);
+int rosetta_lua_3651(lua_State*);
+int rosetta_lua_3652(lua_State*);
+int rosetta_lua_3653(lua_State*);
+int rosetta_lua_3654(lua_State*);
+int rosetta_lua_3655(lua_State*);
+int rosetta_lua_3656(lua_State*);
+int rosetta_lua_3657(lua_State*);
+int rosetta_lua_3658(lua_State*);
+int rosetta_lua_3659(lua_State*);
+int rosetta_lua_3660(lua_State*);
+int rosetta_lua_3661(lua_State*);
+int rosetta_lua_3662(lua_State*);
+int rosetta_lua_3663(lua_State*);
+int rosetta_lua_3664(lua_State*);
+int rosetta_lua_3665(lua_State*);
+int rosetta_lua_3666(lua_State*);
+int rosetta_lua_3667(lua_State*);
+int rosetta_lua_3668(lua_State*);
+int rosetta_lua_3669(lua_State*);
+int rosetta_lua_3670(lua_State*);
+int rosetta_lua_3671(lua_State*);
+int rosetta_lua_3672(lua_State*);
+int rosetta_lua_3673(lua_State*);
+int rosetta_lua_3674(lua_State*);
+int rosetta_lua_3675(lua_State*);
+int rosetta_lua_3676(lua_State*);
+int rosetta_lua_3677(lua_State*);
+int rosetta_lua_3678(lua_State*);
+int rosetta_lua_3679(lua_State*);
+int rosetta_lua_3680(lua_State*);
+int rosetta_lua_3681(lua_State*);
 int rosetta_lua_open(lua_State* L) {
     return rosetta_lua::boundary(L, [&]() -> int {
         static const bool registered = [] {
@@ -4783,20 +5255,30 @@ int rosetta_lua_open(lua_State* L) {
         rosetta_lua::register_type<datamunge::optim::InequalityConstrainedFunction>("InequalityConstrainedFunction");
         rosetta_lua::add_base<datamunge::optim::InequalityConstrainedFunction, datamunge::optim::DifferentiableFunction>();
         rosetta_lua::register_type<datamunge::optim::ResidualFunction>("ResidualFunction");
+        rosetta_lua::register_type<datamunge::bayes::NUTSOptions>("NUTSOptions");
+        rosetta_lua::register_type<datamunge::bayes::NUTSResult>("NUTSResult");
+        rosetta_lua::register_type<datamunge::bayes::NUTS>("NUTS");
+        rosetta_lua::register_type<datamunge::Callback>("Callback");
+        rosetta_lua::register_type<datamunge::graphics::RGB>("RGB");
+        rosetta_lua::register_type<datamunge::graphics::DataSeries>("DataSeries");
+        rosetta_lua::register_type<datamunge::graphics::ABLine>("ABLine");
+        rosetta_lua::register_type<datamunge::graphics::LegendEntry>("LegendEntry");
+        rosetta_lua::register_type<datamunge::graphics::Plot>("Plot");
+        rosetta_lua::register_type<datamunge::graphics::RPlot>("RPlot");
+        rosetta_lua::add_base<datamunge::graphics::RPlot, datamunge::graphics::Plot>();
+        rosetta_lua::register_type<datamunge::graphics::RLayout>("RLayout");
         rosetta_lua::register_type<datamunge::bayes::GibbsOptions>("GibbsOptions");
         rosetta_lua::register_type<datamunge::bayes::GibbsResult>("GibbsResult");
         rosetta_lua::register_type<datamunge::bayes::GibbsSampler>("GibbsSampler");
         rosetta_lua::register_type<datamunge::bayes::HMCOptions>("HMCOptions");
         rosetta_lua::register_type<datamunge::bayes::HMCResult>("HMCResult");
         rosetta_lua::register_type<datamunge::bayes::HMC>("HMC");
+        rosetta_lua::register_type<datamunge::bayes::HMCProposal>("HMCProposal");
         rosetta_lua::register_type<datamunge::bayes::ImportanceSamplingOptions>("ImportanceSamplingOptions");
         rosetta_lua::register_type<datamunge::bayes::ImportanceSamplingResult>("ImportanceSamplingResult");
         rosetta_lua::register_type<datamunge::bayes::ImportanceSampling>("ImportanceSampling");
         rosetta_lua::register_type<datamunge::bayes::MAPOptions>("MAPOptions");
         rosetta_lua::register_type<datamunge::bayes::MAP>("MAP");
-        rosetta_lua::register_type<datamunge::bayes::NUTSOptions>("NUTSOptions");
-        rosetta_lua::register_type<datamunge::bayes::NUTSResult>("NUTSResult");
-        rosetta_lua::register_type<datamunge::bayes::NUTS>("NUTS");
         rosetta_lua::register_type<datamunge::bayes::RWMOptions>("RWMOptions");
         rosetta_lua::register_type<datamunge::bayes::RWMResult>("RWMResult");
         rosetta_lua::register_type<datamunge::bayes::RandomWalkMetropolis>("RandomWalkMetropolis");
@@ -4849,28 +5331,37 @@ int rosetta_lua_open(lua_State* L) {
         rosetta_lua::register_type<datamunge::geometry::HullEvent>("HullEvent");
         rosetta_lua::register_type<datamunge::geometry::ConvexHullAnalysis>("ConvexHullAnalysis");
         rosetta_lua::register_type<datamunge::geometry::ConvexHullTrace>("ConvexHullTrace");
-        rosetta_lua::register_type<datamunge::Callback>("Callback");
-        rosetta_lua::register_type<datamunge::graphics::RGB>("RGB");
-        rosetta_lua::register_type<datamunge::graphics::DataSeries>("DataSeries");
-        rosetta_lua::register_type<datamunge::graphics::ABLine>("ABLine");
-        rosetta_lua::register_type<datamunge::graphics::LegendEntry>("LegendEntry");
-        rosetta_lua::register_type<datamunge::graphics::Plot>("Plot");
-        rosetta_lua::register_type<datamunge::graphics::RPlot>("RPlot");
-        rosetta_lua::add_base<datamunge::graphics::RPlot, datamunge::graphics::Plot>();
-        rosetta_lua::register_type<datamunge::graphics::RLayout>("RLayout");
         rosetta_lua::register_type<datamunge::geometry::DTWResult>("DTWResult");
         rosetta_lua::register_type<datamunge::geometry::DTWWork>("DTWWork");
         rosetta_lua::register_type<datamunge::geometry::DTWComputation>("DTWComputation");
         rosetta_lua::register_type<datamunge::geometry::DTWTrace>("DTWTrace");
+        rosetta_lua::register_type<datamunge::geometry::KDNearestProbe>("KDNearestProbe");
+        rosetta_lua::register_type<datamunge::geometry::KDSearchWork>("KDSearchWork");
+        rosetta_lua::register_type<datamunge::geometry::KDNearestTrace>("KDNearestTrace");
         rosetta_lua::register_type<datamunge::geometry::KDTree2D>("KDTree2D");
         rosetta_lua::register_type<datamunge::geometry::Circle>("Circle");
+        rosetta_lua::register_type<datamunge::geometry::EnclosingCircleEvent>("EnclosingCircleEvent");
+        rosetta_lua::register_type<datamunge::geometry::EnclosingCircleTrace>("EnclosingCircleTrace");
+        rosetta_lua::register_type<datamunge::geometry::EnclosingCircleCheck>("EnclosingCircleCheck");
+        rosetta_lua::register_type<datamunge::geometry::SegmentIntersectionRun>("SegmentIntersectionRun");
+        rosetta_lua::register_type<datamunge::geometry::PolygonEarCandidate>("PolygonEarCandidate");
+        rosetta_lua::register_type<datamunge::geometry::PolygonEarClip>("PolygonEarClip");
+        rosetta_lua::register_type<datamunge::geometry::PolygonTriangulationOptions>("PolygonTriangulationOptions");
+        rosetta_lua::register_type<datamunge::geometry::PolygonTriangulationRun>("PolygonTriangulationRun");
+        rosetta_lua::register_type<datamunge::geometry::PolygonTriangulationTrace>("PolygonTriangulationTrace");
         rosetta_lua::register_type<datamunge::geometry::DiameterResult>("DiameterResult");
-        rosetta_lua::register_type<datamunge::geometry::MinimumBoundingRectangle>("MinimumBoundingRectangle");
+        rosetta_lua::register_type<datamunge::geometry::DiameterOptions>("DiameterOptions");
+        rosetta_lua::register_type<datamunge::geometry::CaliperEvent>("CaliperEvent");
+        rosetta_lua::register_type<datamunge::geometry::DiameterRun>("DiameterRun");
         rosetta_lua::register_type<datamunge::geometry::VoronoiDiagram>("VoronoiDiagram");
         rosetta_lua::register_type<datamunge::LinalgMatrix>("LinalgMatrix");
         rosetta_lua::register_type<datamunge::ode::RHS>("RHS");
         rosetta_lua::register_type<datamunge::ode::ODEOptions>("ODEOptions");
+        rosetta_lua::register_type<datamunge::ode::ODEExecutionLimits>("ODEExecutionLimits");
         rosetta_lua::register_type<datamunge::ode::ODESolution>("ODESolution");
+        rosetta_lua::register_type<datamunge::ode::ODEEvaluation>("ODEEvaluation");
+        rosetta_lua::register_type<datamunge::ode::ODEAttempt>("ODEAttempt");
+        rosetta_lua::register_type<datamunge::ode::ODETrace>("ODETrace");
         rosetta_lua::register_type<datamunge::ode::ODESolver>("ODESolver");
         rosetta_lua::register_type<datamunge::optim::ACOROptions>("ACOROptions");
         rosetta_lua::register_type<datamunge::optim::ACOR>("ACOR");
@@ -4920,6 +5411,11 @@ int rosetta_lua_open(lua_State* L) {
         rosetta_lua::register_type<datamunge::optim::HarmonySearch>("HarmonySearch");
         rosetta_lua::register_type<datamunge::optim::InteriorPointOptions>("InteriorPointOptions");
         rosetta_lua::register_type<datamunge::optim::InteriorPoint>("InteriorPoint");
+        rosetta_lua::register_type<datamunge::optim::SurrogatePrediction>("SurrogatePrediction");
+        rosetta_lua::register_type<datamunge::optim::GaussianJointPosterior>("GaussianJointPosterior");
+        rosetta_lua::register_type<datamunge::optim::GaussianProcessSurrogateOptions>("GaussianProcessSurrogateOptions");
+        rosetta_lua::register_type<datamunge::optim::RBFGaussianProcessSurrogate>("RBFGaussianProcessSurrogate");
+        rosetta_lua::add_base<datamunge::optim::RBFGaussianProcessSurrogate, datamunge::optim::BayesianSurrogate>();
         rosetta_lua::register_type<datamunge::optim::LBFGSOptions>("LBFGSOptions");
         rosetta_lua::register_type<datamunge::optim::LBFGS>("LBFGS");
         rosetta_lua::register_type<datamunge::optim::LevenbergMarquardtOptions>("LevenbergMarquardtOptions");
@@ -4933,6 +5429,8 @@ int rosetta_lua_open(lua_State* L) {
         rosetta_lua::register_type<datamunge::optim::NewtonOptions>("NewtonOptions");
         rosetta_lua::register_type<datamunge::optim::Newton>("Newton");
         rosetta_lua::register_type<datamunge::optim::ParallelTemperingOptions>("ParallelTemperingOptions");
+        rosetta_lua::register_type<datamunge::optim::SwapAttempt>("SwapAttempt");
+        rosetta_lua::register_type<datamunge::optim::TemperingHistory>("TemperingHistory");
         rosetta_lua::register_type<datamunge::optim::ParallelTempering>("ParallelTempering");
         rosetta_lua::register_type<datamunge::optim::PSOOptions>("PSOOptions");
         rosetta_lua::register_type<datamunge::optim::PSO>("PSO");
@@ -4942,13 +5440,10 @@ int rosetta_lua_open(lua_State* L) {
         rosetta_lua::register_type<datamunge::optim::RandomizedBlockCoordinateDescent>("RandomizedBlockCoordinateDescent");
         rosetta_lua::register_type<datamunge::optim::RMSPropOptions>("RMSPropOptions");
         rosetta_lua::register_type<datamunge::optim::RMSProp>("RMSProp");
-        rosetta_lua::register_type<datamunge::optim::SurrogatePrediction>("SurrogatePrediction");
-        rosetta_lua::register_type<datamunge::optim::GaussianProcessSurrogateOptions>("GaussianProcessSurrogateOptions");
-        rosetta_lua::register_type<datamunge::optim::RBFGaussianProcessSurrogate>("RBFGaussianProcessSurrogate");
-        rosetta_lua::add_base<datamunge::optim::RBFGaussianProcessSurrogate, datamunge::optim::BayesianSurrogate>();
         rosetta_lua::register_type<datamunge::optim::SGDOptions>("SGDOptions");
         rosetta_lua::register_type<datamunge::optim::SGD>("SGD");
         rosetta_lua::register_type<datamunge::optim::SimulatedAnnealingOptions>("SimulatedAnnealingOptions");
+        rosetta_lua::register_type<datamunge::optim::AnnealingHistory>("AnnealingHistory");
         rosetta_lua::register_type<datamunge::optim::SimulatedAnnealing>("SimulatedAnnealing");
         rosetta_lua::register_type<datamunge::optim::SAGAOptions>("SAGAOptions");
         rosetta_lua::register_type<datamunge::optim::SAGA>("SAGA");
@@ -4960,13 +5455,19 @@ int rosetta_lua_open(lua_State* L) {
         rosetta_lua::register_type<datamunge::optim::TrustRegionNewton>("TrustRegionNewton");
         rosetta_lua::register_type<datamunge::optim::WhaleOptimizationOptions>("WhaleOptimizationOptions");
         rosetta_lua::register_type<datamunge::optim::WhaleOptimization>("WhaleOptimization");
-        rosetta_lua::register_type<datamunge::fda::BSplineBasis>("BSplineBasis");
         rosetta_lua::register_type<datamunge::stats::HypothesisTestResult>("HypothesisTestResult");
+        rosetta_lua::register_type<datamunge::fda::BSplineBasis>("BSplineBasis");
+        rosetta_lua::register_type<datamunge::stats::GamesHowellComparison>("GamesHowellComparison");
+        rosetta_lua::register_type<datamunge::stats::DunnComparison>("DunnComparison");
         rosetta_lua::register_type<datamunge::stats::ARIMAOptions>("ARIMAOptions");
         rosetta_lua::register_type<datamunge::stats::ARIMA>("ARIMA");
         rosetta_lua::register_type<datamunge::stats::KendallTau>("KendallTau");
         rosetta_lua::register_type<datamunge::stats::ExponentialSmoothingOptions>("ExponentialSmoothingOptions");
+        rosetta_lua::register_type<datamunge::stats::ExponentialSmoothingComponents>("ExponentialSmoothingComponents");
         rosetta_lua::register_type<datamunge::stats::ExponentialSmoothing>("ExponentialSmoothing");
+        rosetta_lua::register_type<datamunge::stats::ProportionDifferenceInterval>("ProportionDifferenceInterval");
+        rosetta_lua::register_type<datamunge::stats::RiskRatioInterval>("RiskRatioInterval");
+        rosetta_lua::register_type<datamunge::stats::PoissonRateInterval>("PoissonRateInterval");
         rosetta_lua::register_type<datamunge::Bspline>("Bspline");
         rosetta_lua::register_type<datamunge::BSplineRegression>("BSplineRegression");
         rosetta_lua::register_type<datamunge::PSplineRegression>("PSplineRegression");
@@ -5037,13 +5538,18 @@ int rosetta_lua_open(lua_State* L) {
         rosetta_lua::EnumTable<datamunge::cv::StructuringElement>::entries = {{"Square", 0LL}, {"Cross", 1LL}, };
         rosetta_lua::EnumTable<datamunge::fda::SplineSolver>::entries = {{"Automatic", 0LL}, {"Cholesky", 1LL}, {"ConjugateGradient", 2LL}, };
         rosetta_lua::EnumTable<datamunge::fem::BCType>::entries = {{"Dirichlet", 0LL}, {"Neumann", 1LL}, {"Robin", 2LL}, };
+        rosetta_lua::EnumTable<datamunge::geometry::CaliperEventKind>::entries = {{"AreaAdvance", 0LL}, {"AreaStop", 1LL}, {"PairTest", 2LL}, };
         rosetta_lua::EnumTable<datamunge::geometry::DTWPredecessor>::entries = {{"origin", 0LL}, {"diagonal", 1LL}, {"advance_a", 2LL}, {"advance_b", 3LL}, {"unrepresentable", 4LL}, };
         rosetta_lua::EnumTable<datamunge::geometry::HullAction>::entries = {{"test", 0LL}, {"pop", 1LL}, {"push", 2LL}, };
         rosetta_lua::EnumTable<datamunge::geometry::HullPass>::entries = {{"lower", 0LL}, {"upper", 1LL}, };
+        rosetta_lua::EnumTable<datamunge::geometry::KDProbeAction>::entries = {{"Visit", 0LL}, {"FarPlane", 1LL}, };
         rosetta_lua::EnumTable<datamunge::geometry::Orientation>::entries = {{"Collinear", 0LL}, {"Clockwise", 1LL}, {"CounterClockwise", 2LL}, };
+        rosetta_lua::EnumTable<datamunge::geometry::SegmentContact>::entries = {{"None", 0LL}, {"Point", 1LL}, {"Overlap", 2LL}, };
         rosetta_lua::EnumTable<datamunge::graphics::DataSeries::Kind>::entries = {{"Scatter", 0LL}, {"Line", 1LL}, {"Bar", 2LL}, {"Box", 3LL}, {"Polygon", 4LL}, {"Text", 5LL}, {"Segment", 6LL}, };
+        rosetta_lua::EnumTable<datamunge::graphics::MarkerShape>::entries = {{"Circle", 0LL}, {"Square", 1LL}, {"Triangle", 2LL}, {"Diamond", 3LL}, {"Cross", 4LL}, };
         rosetta_lua::EnumTable<datamunge::image::ImageMode>::entries = {{"Grayscale", 1LL}, {"GrayscaleAlpha", 2LL}, {"RGB", 3LL}, {"RGBA", 4LL}, };
         rosetta_lua::EnumTable<datamunge::image::ResampleFilter>::entries = {{"Nearest", 0LL}, {"Bilinear", 1LL}, };
+        rosetta_lua::EnumTable<datamunge::ode::ODEAttemptKind>::entries = {{"fixed_step", 0LL}, {"rk45_trial", 1LL}, {"rk4_startup", 2LL}, {"adams_bashforth", 3LL}, {"adams_pece", 4LL}, {"rk4_tail", 5LL}, };
         rosetta_lua::EnumTable<datamunge::ode::StepMethod>::entries = {{"Euler", 0LL}, {"Midpoint", 1LL}, {"RK4", 2LL}, {"RK45", 3LL}, {"AdamsBashforth", 4LL}, {"AdamsMoulton", 5LL}, };
         rosetta_lua::EnumTable<datamunge::optim::Acquisition>::entries = {{"ExpectedImprovement", 0LL}, {"ProbabilityOfImprovement", 1LL}, {"LowerConfidenceBound", 2LL}, };
         rosetta_lua::EnumTable<datamunge::sim::Task>::entries = {{"InvertedPendulum", 0LL}, {"Hopper", 1LL}, };
@@ -5066,7 +5572,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"constant", rosetta_lua_245}, {"variable", rosetta_lua_246}, {"add", rosetta_lua_247}, {"subtract", rosetta_lua_248}, {"multiply", rosetta_lua_249}, {"divide", rosetta_lua_250}, {"power", rosetta_lua_251}, {"negate", rosetta_lua_252}, {"sin", rosetta_lua_253}, {"cos", rosetta_lua_254}, {"exp", rosetta_lua_255}, {"log", rosetta_lua_256}, {"differentiate", rosetta_lua_257}, {"integrate", rosetta_lua_258}, {"simplify", rosetta_lua_259}, {"evaluate", rosetta_lua_260}, {"to_string", rosetta_lua_261}, {"to_tex", rosetta_lua_262}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"constant", rosetta_lua_266}, {"variable", rosetta_lua_267}, {"add", rosetta_lua_268}, {"subtract", rosetta_lua_269}, {"multiply", rosetta_lua_270}, {"divide", rosetta_lua_271}, {"power", rosetta_lua_272}, {"negate", rosetta_lua_273}, {"sin", rosetta_lua_274}, {"cos", rosetta_lua_275}, {"exp", rosetta_lua_276}, {"log", rosetta_lua_277}, {"differentiate", rosetta_lua_278}, {"integrate", rosetta_lua_279}, {"simplify", rosetta_lua_280}, {"evaluate", rosetta_lua_281}, {"to_string", rosetta_lua_282}, {"to_tex", rosetta_lua_283}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -5092,11 +5598,11 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__close");
             lua_pushcfunction(L, rosetta_lua::object_eq);
             lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua_261);
+            lua_pushcfunction(L, rosetta_lua_282);
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::algebra::Expr>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_263);
+            lua_pushcfunction(L, rosetta_lua_284);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "Expr");
             lua_setfield(L, -2, "__name");
@@ -5111,7 +5617,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"degree", rosetta_lua_264}, {"is_zero", rosetta_lua_265}, {"coefficient", rosetta_lua_266}, {"coefficients", rosetta_lua_267}, {"evaluate", rosetta_lua_268}, {"derivative", rosetta_lua_269}, {"antiderivative", rosetta_lua_270}, {"add", rosetta_lua_271}, {"subtract", rosetta_lua_272}, {"multiply", rosetta_lua_273}, {"scale", rosetta_lua_274}, {"negate", rosetta_lua_275}, {"to_string", rosetta_lua_276}, {"to_tex", rosetta_lua_277}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"degree", rosetta_lua_285}, {"is_zero", rosetta_lua_286}, {"coefficient", rosetta_lua_287}, {"coefficients", rosetta_lua_288}, {"evaluate", rosetta_lua_289}, {"derivative", rosetta_lua_290}, {"antiderivative", rosetta_lua_291}, {"add", rosetta_lua_292}, {"subtract", rosetta_lua_293}, {"multiply", rosetta_lua_294}, {"scale", rosetta_lua_295}, {"negate", rosetta_lua_296}, {"to_string", rosetta_lua_297}, {"to_tex", rosetta_lua_298}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -5135,13 +5641,13 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__gc");
             lua_pushcfunction(L, rosetta_lua::object_gc);
             lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua_278);
+            lua_pushcfunction(L, rosetta_lua_299);
             lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua_276);
+            lua_pushcfunction(L, rosetta_lua_297);
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::algebra::Polynomial>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_279);
+            lua_pushcfunction(L, rosetta_lua_300);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "Polynomial");
             lua_setfield(L, -2, "__name");
@@ -5166,7 +5672,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"gcd", rosetta_lua_280}, {"s", rosetta_lua_282}, {"t", rosetta_lua_284}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"gcd", rosetta_lua_301}, {"s", rosetta_lua_303}, {"t", rosetta_lua_305}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -5174,7 +5680,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"gcd", rosetta_lua_281}, {"s", rosetta_lua_283}, {"t", rosetta_lua_285}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"gcd", rosetta_lua_302}, {"s", rosetta_lua_304}, {"t", rosetta_lua_306}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "PolyExtendedGcdResult");
@@ -5190,7 +5696,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::algebra::PolyExtendedGcdResult>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_286);
+            lua_pushcfunction(L, rosetta_lua_307);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "PolyExtendedGcdResult");
             lua_setfield(L, -2, "__name");
@@ -5215,7 +5721,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"lower", rosetta_lua_287}, {"upper", rosetta_lua_289}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"lower", rosetta_lua_308}, {"upper", rosetta_lua_310}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -5223,7 +5729,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"lower", rosetta_lua_288}, {"upper", rosetta_lua_290}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"lower", rosetta_lua_309}, {"upper", rosetta_lua_311}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "RealRootIntervals");
@@ -5239,7 +5745,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::algebra::RealRootIntervals>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_291);
+            lua_pushcfunction(L, rosetta_lua_312);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "RealRootIntervals");
             lua_setfield(L, -2, "__name");
@@ -5254,7 +5760,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"modulus", rosetta_lua_292}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"modulus", rosetta_lua_313}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -5268,7 +5774,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"re", rosetta_lua_294}, {"im", rosetta_lua_296}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"re", rosetta_lua_315}, {"im", rosetta_lua_317}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -5276,7 +5782,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"re", rosetta_lua_295}, {"im", rosetta_lua_297}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"re", rosetta_lua_316}, {"im", rosetta_lua_318}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "Complex");
@@ -5286,13 +5792,13 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__gc");
             lua_pushcfunction(L, rosetta_lua::object_gc);
             lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua_293);
+            lua_pushcfunction(L, rosetta_lua_314);
             lua_setfield(L, meta, "__eq");
             lua_pushcfunction(L, rosetta_lua::object_tostring);
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::algebra::Complex>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_298);
+            lua_pushcfunction(L, rosetta_lua_319);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "Complex");
             lua_setfield(L, -2, "__name");
@@ -5317,7 +5823,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"re", rosetta_lua_299}, {"im", rosetta_lua_301}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"re", rosetta_lua_320}, {"im", rosetta_lua_322}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -5325,7 +5831,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"re", rosetta_lua_300}, {"im", rosetta_lua_302}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"re", rosetta_lua_321}, {"im", rosetta_lua_323}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "Cplx");
@@ -5341,7 +5847,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::algebra::detail::Cplx>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_303);
+            lua_pushcfunction(L, rosetta_lua_324);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "Cplx");
             lua_setfield(L, -2, "__name");
@@ -5366,7 +5872,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"factor", rosetta_lua_304}, {"multiplicity", rosetta_lua_306}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"factor", rosetta_lua_325}, {"multiplicity", rosetta_lua_327}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -5374,7 +5880,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"factor", rosetta_lua_305}, {"multiplicity", rosetta_lua_307}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"factor", rosetta_lua_326}, {"multiplicity", rosetta_lua_328}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "SquareFreeFactor");
@@ -5390,7 +5896,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::algebra::SquareFreeFactor>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_308);
+            lua_pushcfunction(L, rosetta_lua_329);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "SquareFreeFactor");
             lua_setfield(L, -2, "__name");
@@ -5415,7 +5921,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"factor", rosetta_lua_309}, {"multiplicity", rosetta_lua_311}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"factor", rosetta_lua_330}, {"multiplicity", rosetta_lua_332}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -5423,7 +5929,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"factor", rosetta_lua_310}, {"multiplicity", rosetta_lua_312}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"factor", rosetta_lua_331}, {"multiplicity", rosetta_lua_333}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "RealFactor");
@@ -5439,7 +5945,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::algebra::RealFactor>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_313);
+            lua_pushcfunction(L, rosetta_lua_334);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "RealFactor");
             lua_setfield(L, -2, "__name");
@@ -5454,7 +5960,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"num_factors", rosetta_lua_314}, {"factor_at", rosetta_lua_315}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"num_factors", rosetta_lua_335}, {"factor_at", rosetta_lua_336}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -5468,7 +5974,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"leading_coefficient", rosetta_lua_316}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"leading_coefficient", rosetta_lua_337}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -5476,7 +5982,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"leading_coefficient", rosetta_lua_317}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"leading_coefficient", rosetta_lua_338}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "RealFactorization");
@@ -5492,7 +5998,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::algebra::RealFactorization>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_318);
+            lua_pushcfunction(L, rosetta_lua_339);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "RealFactorization");
             lua_setfield(L, -2, "__name");
@@ -5507,7 +6013,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"num_variables", rosetta_lua_319}, {"num_terms", rosetta_lua_320}, {"is_zero", rosetta_lua_321}, {"exponents", rosetta_lua_322}, {"coefficients", rosetta_lua_323}, {"evaluate", rosetta_lua_324}, {"add", rosetta_lua_325}, {"subtract", rosetta_lua_326}, {"multiply", rosetta_lua_327}, {"scale", rosetta_lua_328}, {"leading_exponent", rosetta_lua_329}, {"leading_coefficient", rosetta_lua_330}, {"to_string", rosetta_lua_331}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"num_variables", rosetta_lua_340}, {"num_terms", rosetta_lua_341}, {"is_zero", rosetta_lua_342}, {"exponents", rosetta_lua_343}, {"coefficients", rosetta_lua_344}, {"evaluate", rosetta_lua_345}, {"add", rosetta_lua_346}, {"subtract", rosetta_lua_347}, {"multiply", rosetta_lua_348}, {"scale", rosetta_lua_349}, {"leading_exponent", rosetta_lua_350}, {"leading_coefficient", rosetta_lua_351}, {"to_string", rosetta_lua_352}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -5533,11 +6039,11 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__close");
             lua_pushcfunction(L, rosetta_lua::object_eq);
             lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua_331);
+            lua_pushcfunction(L, rosetta_lua_352);
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::algebra::MultivariatePolynomial>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_332);
+            lua_pushcfunction(L, rosetta_lua_353);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "MultivariatePolynomial");
             lua_setfield(L, -2, "__name");
@@ -5562,7 +6068,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"leading", rosetta_lua_333}, {"factors", rosetta_lua_335}, {"multiplicities", rosetta_lua_337}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"leading", rosetta_lua_354}, {"factors", rosetta_lua_356}, {"multiplicities", rosetta_lua_358}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -5570,7 +6076,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"leading", rosetta_lua_334}, {"factors", rosetta_lua_336}, {"multiplicities", rosetta_lua_338}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"leading", rosetta_lua_355}, {"factors", rosetta_lua_357}, {"multiplicities", rosetta_lua_359}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "GfFactorization");
@@ -5586,7 +6092,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::algebra::GfFactorization>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_339);
+            lua_pushcfunction(L, rosetta_lua_360);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "GfFactorization");
             lua_setfield(L, -2, "__name");
@@ -5601,7 +6107,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"numerator", rosetta_lua_340}, {"denominator", rosetta_lua_341}, {"evaluate", rosetta_lua_342}, {"add", rosetta_lua_343}, {"subtract", rosetta_lua_344}, {"multiply", rosetta_lua_345}, {"divide", rosetta_lua_346}, {"to_string", rosetta_lua_347}, {"to_tex", rosetta_lua_348}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"numerator", rosetta_lua_361}, {"denominator", rosetta_lua_362}, {"evaluate", rosetta_lua_363}, {"add", rosetta_lua_364}, {"subtract", rosetta_lua_365}, {"multiply", rosetta_lua_366}, {"divide", rosetta_lua_367}, {"to_string", rosetta_lua_368}, {"to_tex", rosetta_lua_369}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -5627,11 +6133,11 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__close");
             lua_pushcfunction(L, rosetta_lua::object_eq);
             lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua_347);
+            lua_pushcfunction(L, rosetta_lua_368);
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::algebra::RationalFunction>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_349);
+            lua_pushcfunction(L, rosetta_lua_370);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "RationalFunction");
             lua_setfield(L, -2, "__name");
@@ -5646,7 +6152,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"evaluate", rosetta_lua_350}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"evaluate", rosetta_lua_371}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -5676,7 +6182,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::ArbitraryFunction>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_351);
+            lua_pushcfunction(L, rosetta_lua_372);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "ArbitraryFunction");
             lua_setfield(L, -2, "__name");
@@ -5691,7 +6197,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"gradient", rosetta_lua_352}, {"evaluate", rosetta_lua_350}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"gradient", rosetta_lua_373}, {"evaluate", rosetta_lua_371}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -5721,7 +6227,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::DifferentiableFunction>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_353);
+            lua_pushcfunction(L, rosetta_lua_374);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "DifferentiableFunction");
             lua_setfield(L, -2, "__name");
@@ -5736,7 +6242,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"num_functions", rosetta_lua_354}, {"evaluate_term", rosetta_lua_355}, {"evaluate", rosetta_lua_356}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"num_functions", rosetta_lua_375}, {"evaluate_term", rosetta_lua_376}, {"evaluate", rosetta_lua_377}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -5766,7 +6272,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::SeparableFunction>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_357);
+            lua_pushcfunction(L, rosetta_lua_378);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "SeparableFunction");
             lua_setfield(L, -2, "__name");
@@ -5781,7 +6287,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"num_functions", rosetta_lua_358}, {"evaluate_term", rosetta_lua_359}, {"gradient_term", rosetta_lua_360}, {"evaluate", rosetta_lua_361}, {"gradient", rosetta_lua_362}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"num_functions", rosetta_lua_379}, {"evaluate_term", rosetta_lua_380}, {"gradient_term", rosetta_lua_381}, {"evaluate", rosetta_lua_382}, {"gradient", rosetta_lua_383}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -5811,7 +6317,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::DifferentiableSeparableFunction>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_363);
+            lua_pushcfunction(L, rosetta_lua_384);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "DifferentiableSeparableFunction");
             lua_setfield(L, -2, "__name");
@@ -5826,7 +6332,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"proximal", rosetta_lua_364}, {"gradient", rosetta_lua_352}, {"evaluate", rosetta_lua_350}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"proximal", rosetta_lua_385}, {"gradient", rosetta_lua_373}, {"evaluate", rosetta_lua_371}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -5856,7 +6362,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::ProximalFunction>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_365);
+            lua_pushcfunction(L, rosetta_lua_386);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "ProximalFunction");
             lua_setfield(L, -2, "__name");
@@ -5871,7 +6377,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"hessian", rosetta_lua_366}, {"gradient", rosetta_lua_352}, {"evaluate", rosetta_lua_350}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"hessian", rosetta_lua_387}, {"gradient", rosetta_lua_373}, {"evaluate", rosetta_lua_371}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -5901,7 +6407,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::HessianFunction>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_367);
+            lua_pushcfunction(L, rosetta_lua_388);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "HessianFunction");
             lua_setfield(L, -2, "__name");
@@ -5916,7 +6422,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"constraints", rosetta_lua_368}, {"constraint_jacobian", rosetta_lua_369}, {"gradient", rosetta_lua_352}, {"evaluate", rosetta_lua_350}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"constraints", rosetta_lua_389}, {"constraint_jacobian", rosetta_lua_390}, {"gradient", rosetta_lua_373}, {"evaluate", rosetta_lua_371}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -5946,7 +6452,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::EqualityConstrainedFunction>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_370);
+            lua_pushcfunction(L, rosetta_lua_391);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "EqualityConstrainedFunction");
             lua_setfield(L, -2, "__name");
@@ -5961,7 +6467,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"inequalities", rosetta_lua_371}, {"inequality_jacobian", rosetta_lua_372}, {"gradient", rosetta_lua_352}, {"evaluate", rosetta_lua_350}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"inequalities", rosetta_lua_392}, {"inequality_jacobian", rosetta_lua_393}, {"gradient", rosetta_lua_373}, {"evaluate", rosetta_lua_371}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -5991,7 +6497,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::InequalityConstrainedFunction>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_373);
+            lua_pushcfunction(L, rosetta_lua_394);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "InequalityConstrainedFunction");
             lua_setfield(L, -2, "__name");
@@ -6006,7 +6512,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"residuals", rosetta_lua_374}, {"jacobian", rosetta_lua_375}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"residuals", rosetta_lua_395}, {"jacobian", rosetta_lua_396}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -6036,536 +6542,13 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::ResidualFunction>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_376);
+            lua_pushcfunction(L, rosetta_lua_397);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "ResidualFunction");
             lua_setfield(L, -2, "__name");
             lua_setmetatable(L, cls);
             lua_pushvalue(L, cls);
             lua_setfield(L, module, "ResidualFunction");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::bayes::GibbsOptions
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "GibbsOptions");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"num_samples", rosetta_lua_377}, {"num_warmup", rosetta_lua_379}, {"initial_step_sizes", rosetta_lua_381}, {"target_accept_rate", rosetta_lua_383}, {"seed", rosetta_lua_385}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"num_samples", rosetta_lua_378}, {"num_warmup", rosetta_lua_380}, {"initial_step_sizes", rosetta_lua_382}, {"target_accept_rate", rosetta_lua_384}, {"seed", rosetta_lua_386}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "GibbsOptions");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::GibbsOptions>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_387);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "GibbsOptions");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "GibbsOptions");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::bayes::GibbsResult
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "GibbsResult");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"samples", rosetta_lua_388}, {"accept_rates", rosetta_lua_390}, {"final_step_sizes", rosetta_lua_392}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"samples", rosetta_lua_389}, {"accept_rates", rosetta_lua_391}, {"final_step_sizes", rosetta_lua_393}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "GibbsResult");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::GibbsResult>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_394);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "GibbsResult");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "GibbsResult");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::bayes::GibbsSampler
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"sample", rosetta_lua_395}, {"options", rosetta_lua_396}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "GibbsSampler");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "GibbsSampler");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::GibbsSampler>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_397);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "GibbsSampler");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "GibbsSampler");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::bayes::HMCOptions
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "HMCOptions");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"num_samples", rosetta_lua_398}, {"num_warmup", rosetta_lua_400}, {"num_leapfrog_steps", rosetta_lua_402}, {"initial_step_size", rosetta_lua_404}, {"target_accept_rate", rosetta_lua_406}, {"seed", rosetta_lua_408}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"num_samples", rosetta_lua_399}, {"num_warmup", rosetta_lua_401}, {"num_leapfrog_steps", rosetta_lua_403}, {"initial_step_size", rosetta_lua_405}, {"target_accept_rate", rosetta_lua_407}, {"seed", rosetta_lua_409}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "HMCOptions");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::HMCOptions>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_410);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "HMCOptions");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "HMCOptions");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::bayes::HMCResult
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "HMCResult");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"samples", rosetta_lua_411}, {"accept_rate", rosetta_lua_413}, {"final_step_size", rosetta_lua_415}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"samples", rosetta_lua_412}, {"accept_rate", rosetta_lua_414}, {"final_step_size", rosetta_lua_416}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "HMCResult");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::HMCResult>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_417);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "HMCResult");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "HMCResult");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::bayes::HMC
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"sample", rosetta_lua_418}, {"options", rosetta_lua_419}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "HMC");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "HMC");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::HMC>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_420);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "HMC");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "HMC");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::bayes::ImportanceSamplingOptions
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "ImportanceSamplingOptions");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"num_samples", rosetta_lua_421}, {"seed", rosetta_lua_423}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"num_samples", rosetta_lua_422}, {"seed", rosetta_lua_424}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "ImportanceSamplingOptions");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::ImportanceSamplingOptions>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_425);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "ImportanceSamplingOptions");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "ImportanceSamplingOptions");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::bayes::ImportanceSamplingResult
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "ImportanceSamplingResult");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"samples", rosetta_lua_426}, {"normalized_weights", rosetta_lua_428}, {"effective_sample_size", rosetta_lua_430}, {"log_evidence", rosetta_lua_432}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"samples", rosetta_lua_427}, {"normalized_weights", rosetta_lua_429}, {"effective_sample_size", rosetta_lua_431}, {"log_evidence", rosetta_lua_433}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "ImportanceSamplingResult");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::ImportanceSamplingResult>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_434);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "ImportanceSamplingResult");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "ImportanceSamplingResult");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::bayes::ImportanceSampling
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"sample", rosetta_lua_435}, {"options", rosetta_lua_436}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "ImportanceSampling");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "ImportanceSampling");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::ImportanceSampling>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_437);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "ImportanceSampling");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "ImportanceSampling");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::bayes::MAPOptions
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "MAPOptions");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"max_iterations", rosetta_lua_438}, {"tolerance", rosetta_lua_440}, {"history_size", rosetta_lua_442}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"max_iterations", rosetta_lua_439}, {"tolerance", rosetta_lua_441}, {"history_size", rosetta_lua_443}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "MAPOptions");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::MAPOptions>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_444);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "MAPOptions");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "MAPOptions");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::bayes::MAP
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_445}, {"options", rosetta_lua_446}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "MAP");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "MAP");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::MAP>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_447);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "MAP");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "MAP");
             lua_settop(L, cls - 1);
         }
         { // datamunge::bayes::NUTSOptions
@@ -6584,7 +6567,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"num_samples", rosetta_lua_448}, {"num_warmup", rosetta_lua_450}, {"max_tree_depth", rosetta_lua_452}, {"initial_step_size", rosetta_lua_454}, {"target_accept_rate", rosetta_lua_456}, {"max_delta_error", rosetta_lua_458}, {"seed", rosetta_lua_460}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"num_samples", rosetta_lua_398}, {"num_warmup", rosetta_lua_400}, {"max_tree_depth", rosetta_lua_402}, {"initial_step_size", rosetta_lua_404}, {"target_accept_rate", rosetta_lua_406}, {"max_delta_error", rosetta_lua_408}, {"seed", rosetta_lua_410}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -6592,7 +6575,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"num_samples", rosetta_lua_449}, {"num_warmup", rosetta_lua_451}, {"max_tree_depth", rosetta_lua_453}, {"initial_step_size", rosetta_lua_455}, {"target_accept_rate", rosetta_lua_457}, {"max_delta_error", rosetta_lua_459}, {"seed", rosetta_lua_461}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"num_samples", rosetta_lua_399}, {"num_warmup", rosetta_lua_401}, {"max_tree_depth", rosetta_lua_403}, {"initial_step_size", rosetta_lua_405}, {"target_accept_rate", rosetta_lua_407}, {"max_delta_error", rosetta_lua_409}, {"seed", rosetta_lua_411}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "NUTSOptions");
@@ -6608,7 +6591,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::NUTSOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_462);
+            lua_pushcfunction(L, rosetta_lua_412);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "NUTSOptions");
             lua_setfield(L, -2, "__name");
@@ -6633,7 +6616,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"samples", rosetta_lua_463}, {"accept_rate", rosetta_lua_465}, {"final_step_size", rosetta_lua_467}, {"num_divergences", rosetta_lua_469}, {"divergent", rosetta_lua_471}, {"tree_depth", rosetta_lua_473}, {"n_leapfrog", rosetta_lua_475}, {"energy", rosetta_lua_477}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"samples", rosetta_lua_413}, {"accept_rate", rosetta_lua_415}, {"final_step_size", rosetta_lua_417}, {"num_divergences", rosetta_lua_419}, {"divergent", rosetta_lua_421}, {"tree_depth", rosetta_lua_423}, {"n_leapfrog", rosetta_lua_425}, {"energy", rosetta_lua_427}, {"accept_stat", rosetta_lua_429}, {"warmup_samples", rosetta_lua_431}, {"warmup_step_size", rosetta_lua_433}, {"warmup_accept_stat", rosetta_lua_435}, {"warmup_tree_depth", rosetta_lua_437}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -6641,7 +6624,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"samples", rosetta_lua_464}, {"accept_rate", rosetta_lua_466}, {"final_step_size", rosetta_lua_468}, {"num_divergences", rosetta_lua_470}, {"divergent", rosetta_lua_472}, {"tree_depth", rosetta_lua_474}, {"n_leapfrog", rosetta_lua_476}, {"energy", rosetta_lua_478}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"samples", rosetta_lua_414}, {"accept_rate", rosetta_lua_416}, {"final_step_size", rosetta_lua_418}, {"num_divergences", rosetta_lua_420}, {"divergent", rosetta_lua_422}, {"tree_depth", rosetta_lua_424}, {"n_leapfrog", rosetta_lua_426}, {"energy", rosetta_lua_428}, {"accept_stat", rosetta_lua_430}, {"warmup_samples", rosetta_lua_432}, {"warmup_step_size", rosetta_lua_434}, {"warmup_accept_stat", rosetta_lua_436}, {"warmup_tree_depth", rosetta_lua_438}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "NUTSResult");
@@ -6657,7 +6640,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::NUTSResult>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_479);
+            lua_pushcfunction(L, rosetta_lua_439);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "NUTSResult");
             lua_setfield(L, -2, "__name");
@@ -6672,7 +6655,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"sample", rosetta_lua_480}, {"options", rosetta_lua_481}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"sample", rosetta_lua_440}, {"options", rosetta_lua_441}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -6702,7 +6685,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::NUTS>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_482);
+            lua_pushcfunction(L, rosetta_lua_442);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "NUTS");
             lua_setfield(L, -2, "__name");
@@ -6711,2493 +6694,13 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, module, "NUTS");
             lua_settop(L, cls - 1);
         }
-        { // datamunge::bayes::RWMOptions
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "RWMOptions");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"num_samples", rosetta_lua_483}, {"num_warmup", rosetta_lua_485}, {"initial_step_size", rosetta_lua_487}, {"target_accept_rate", rosetta_lua_489}, {"seed", rosetta_lua_491}, {"adapt_covariance", rosetta_lua_493}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"num_samples", rosetta_lua_484}, {"num_warmup", rosetta_lua_486}, {"initial_step_size", rosetta_lua_488}, {"target_accept_rate", rosetta_lua_490}, {"seed", rosetta_lua_492}, {"adapt_covariance", rosetta_lua_494}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "RWMOptions");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::RWMOptions>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_495);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "RWMOptions");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "RWMOptions");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::bayes::RWMResult
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "RWMResult");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"samples", rosetta_lua_496}, {"accept_rate", rosetta_lua_498}, {"final_step_size", rosetta_lua_500}, {"proposal_covariance", rosetta_lua_502}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"samples", rosetta_lua_497}, {"accept_rate", rosetta_lua_499}, {"final_step_size", rosetta_lua_501}, {"proposal_covariance", rosetta_lua_503}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "RWMResult");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::RWMResult>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_504);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "RWMResult");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "RWMResult");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::bayes::RandomWalkMetropolis
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"sample", rosetta_lua_505}, {"options", rosetta_lua_506}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "RandomWalkMetropolis");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "RandomWalkMetropolis");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::RandomWalkMetropolis>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_507);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "RandomWalkMetropolis");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "RandomWalkMetropolis");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::image::Pixel
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "Pixel");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"r", rosetta_lua_508}, {"g", rosetta_lua_510}, {"b", rosetta_lua_512}, {"a", rosetta_lua_514}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"r", rosetta_lua_509}, {"g", rosetta_lua_511}, {"b", rosetta_lua_513}, {"a", rosetta_lua_515}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "Pixel");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::image::Pixel>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_516);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "Pixel");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "Pixel");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::image::Image
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"width", rosetta_lua_517}, {"height", rosetta_lua_518}, {"mode", rosetta_lua_519}, {"channels", rosetta_lua_520}, {"data", rosetta_lua_521}, {"get_pixel", rosetta_lua_522}, {"set_pixel", rosetta_lua_523}, {"fill", rosetta_lua_524}, {"channel_count", rosetta_lua_525}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "Image");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "Image");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::image::Image>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_526);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "Image");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "Image");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::image::HSV
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "HSV");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"h", rosetta_lua_527}, {"s", rosetta_lua_529}, {"v", rosetta_lua_531}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"h", rosetta_lua_528}, {"s", rosetta_lua_530}, {"v", rosetta_lua_532}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "HSV");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::image::HSV>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_533);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "HSV");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "HSV");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::cv::KeyPoint
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "KeyPoint");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"x", rosetta_lua_534}, {"y", rosetta_lua_536}, {"scale", rosetta_lua_538}, {"response", rosetta_lua_540}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"x", rosetta_lua_535}, {"y", rosetta_lua_537}, {"scale", rosetta_lua_539}, {"response", rosetta_lua_541}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "KeyPoint");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::cv::KeyPoint>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_542);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "KeyPoint");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "KeyPoint");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::cv::Corner
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "Corner");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"x", rosetta_lua_543}, {"y", rosetta_lua_545}, {"response", rosetta_lua_547}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"x", rosetta_lua_544}, {"y", rosetta_lua_546}, {"response", rosetta_lua_548}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "Corner");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::cv::Corner>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_549);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "Corner");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "Corner");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::cv::detail::StructureTensorField
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "StructureTensorField");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"sxx", rosetta_lua_550}, {"syy", rosetta_lua_552}, {"sxy", rosetta_lua_554}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"sxx", rosetta_lua_551}, {"syy", rosetta_lua_553}, {"sxy", rosetta_lua_555}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "StructureTensorField");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::cv::detail::StructureTensorField>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_556);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "StructureTensorField");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "StructureTensorField");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::cv::HoughLine
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "HoughLine");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"rho", rosetta_lua_557}, {"theta", rosetta_lua_559}, {"votes", rosetta_lua_561}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"rho", rosetta_lua_558}, {"theta", rosetta_lua_560}, {"votes", rosetta_lua_562}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "HoughLine");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::cv::HoughLine>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_563);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "HoughLine");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "HoughLine");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::cv::HoughCircle
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "HoughCircle");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"cx", rosetta_lua_564}, {"cy", rosetta_lua_566}, {"radius", rosetta_lua_568}, {"votes", rosetta_lua_570}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"cx", rosetta_lua_565}, {"cy", rosetta_lua_567}, {"radius", rosetta_lua_569}, {"votes", rosetta_lua_571}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "HoughCircle");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::cv::HoughCircle>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_572);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "HoughCircle");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "HoughCircle");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::cv::FlowVector
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "FlowVector");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"dx", rosetta_lua_573}, {"dy", rosetta_lua_575}, {"valid", rosetta_lua_577}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"dx", rosetta_lua_574}, {"dy", rosetta_lua_576}, {"valid", rosetta_lua_578}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "FlowVector");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::cv::FlowVector>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_579);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "FlowVector");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "FlowVector");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::cv::LabelMap
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "LabelMap");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"labels", rosetta_lua_580}, {"width", rosetta_lua_582}, {"height", rosetta_lua_584}, {"count", rosetta_lua_586}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"labels", rosetta_lua_581}, {"width", rosetta_lua_583}, {"height", rosetta_lua_585}, {"count", rosetta_lua_587}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "LabelMap");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::cv::LabelMap>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_588);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "LabelMap");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "LabelMap");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::datasets::ImageBatch
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"size", rosetta_lua_589}, {"features", rosetta_lua_590}, {"image", rosetta_lua_591}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "ImageBatch");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"pixels", rosetta_lua_592}, {"labels", rosetta_lua_594}, {"indices", rosetta_lua_596}, {"shape", rosetta_lua_598}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"pixels", rosetta_lua_593}, {"labels", rosetta_lua_595}, {"indices", rosetta_lua_597}, {"shape", rosetta_lua_599}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "ImageBatch");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_pushcfunction(L, rosetta_lua_589);
-            lua_pushcclosure(L, rosetta_lua::unary, 1);
-            lua_setfield(L, meta, "__len");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::datasets::ImageBatch>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_600);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "ImageBatch");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "ImageBatch");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::datasets::ImageLoader
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"set_batch_size", rosetta_lua_601}, {"set_shuffle", rosetta_lua_602}, {"set_seed", rosetta_lua_603}, {"set_drop_last", rosetta_lua_604}, {"set_normalize", rosetta_lua_605}, {"set_layout", rosetta_lua_606}, {"set_limit", rosetta_lua_607}, {"set_coarse_labels", rosetta_lua_608}, {"dataset", rosetta_lua_609}, {"split", rosetta_lua_610}, {"directory", rosetta_lua_611}, {"batch_size", rosetta_lua_612}, {"shuffle", rosetta_lua_613}, {"seed", rosetta_lua_614}, {"drop_last", rosetta_lua_615}, {"normalize", rosetta_lua_616}, {"layout", rosetta_lua_617}, {"coarse_labels", rosetta_lua_618}, {"size", rosetta_lua_619}, {"split_size", rosetta_lua_620}, {"num_batches", rosetta_lua_621}, {"height", rosetta_lua_622}, {"width", rosetta_lua_623}, {"channels", rosetta_lua_624}, {"num_classes", rosetta_lua_625}, {"class_names", rosetta_lua_626}, {"epoch", rosetta_lua_627}, {"position", rosetta_lua_628}, {"has_next", rosetta_lua_629}, {"next", rosetta_lua_630}, {"reset", rosetta_lua_631}, {"batch", rosetta_lua_632}, {"take", rosetta_lua_633}, {"load_all", rosetta_lua_634}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "ImageLoader");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "ImageLoader");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_pushcfunction(L, rosetta_lua_619);
-            lua_pushcclosure(L, rosetta_lua::unary, 1);
-            lua_setfield(L, meta, "__len");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::datasets::ImageLoader>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_635);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "ImageLoader");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "ImageLoader");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::fem::Mesh1D
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"num_nodes", rosetta_lua_636}, {"num_elements", rosetta_lua_637}, {"node_at", rosetta_lua_638}, {"element_length", rosetta_lua_639}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "Mesh1D");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "Mesh1D");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fem::Mesh1D>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_640);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "Mesh1D");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "Mesh1D");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::fem::ScalarField1D
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"evaluate", rosetta_lua_641}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "ScalarField1D");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "ScalarField1D");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fem::ScalarField1D>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_642);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "ScalarField1D");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "ScalarField1D");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::fem::ScalarField2D
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"evaluate", rosetta_lua_643}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "ScalarField2D");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "ScalarField2D");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fem::ScalarField2D>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_644);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "ScalarField2D");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "ScalarField2D");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::fem::BoundaryCondition1D
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "BoundaryCondition1D");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"type", rosetta_lua_645}, {"value", rosetta_lua_647}, {"robin_coefficient", rosetta_lua_649}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"type", rosetta_lua_646}, {"value", rosetta_lua_648}, {"robin_coefficient", rosetta_lua_650}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "BoundaryCondition1D");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fem::BoundaryCondition1D>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_651);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "BoundaryCondition1D");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "BoundaryCondition1D");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::fem::FEM1DResult
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"size", rosetta_lua_652}, {"node_at", rosetta_lua_653}, {"value_at", rosetta_lua_654}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "FEM1DResult");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "FEM1DResult");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_pushcfunction(L, rosetta_lua_652);
-            lua_pushcclosure(L, rosetta_lua::unary, 1);
-            lua_setfield(L, meta, "__len");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fem::FEM1DResult>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_655);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "FEM1DResult");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "FEM1DResult");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::fem::FEM1DTimeSeries
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"num_steps", rosetta_lua_656}, {"num_nodes", rosetta_lua_657}, {"node_at", rosetta_lua_658}, {"time_at", rosetta_lua_659}, {"value_at", rosetta_lua_660}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "FEM1DTimeSeries");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "FEM1DTimeSeries");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fem::FEM1DTimeSeries>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_661);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "FEM1DTimeSeries");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "FEM1DTimeSeries");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::fem::FEM1D
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"solve", rosetta_lua_662}, {"solve_builtin", rosetta_lua_663}, {"solve_transient", rosetta_lua_664}, {"solve_transient_builtin", rosetta_lua_665}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "FEM1D");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "FEM1D");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fem::FEM1D>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_666);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "FEM1D");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "FEM1D");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::geometry::Point2D
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "Point2D");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"x", rosetta_lua_668}, {"y", rosetta_lua_670}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"x", rosetta_lua_669}, {"y", rosetta_lua_671}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "Point2D");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua_667);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::Point2D>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_672);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "Point2D");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "Point2D");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::geometry::Triangle
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "Triangle");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"a", rosetta_lua_673}, {"b", rosetta_lua_675}, {"c", rosetta_lua_677}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"a", rosetta_lua_674}, {"b", rosetta_lua_676}, {"c", rosetta_lua_678}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "Triangle");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::Triangle>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_679);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "Triangle");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "Triangle");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::geometry::DelaunayWork
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "DelaunayWork");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"seed_orientation_tests", rosetta_lua_680}, {"insertions", rosetta_lua_682}, {"incircle_tests", rosetta_lua_684}, {"hull_side_tests", rosetta_lua_686}, {"removed_faces", rosetta_lua_688}, {"boundary_edges", rosetta_lua_690}, {"created_faces", rosetta_lua_692}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"seed_orientation_tests", rosetta_lua_681}, {"insertions", rosetta_lua_683}, {"incircle_tests", rosetta_lua_685}, {"hull_side_tests", rosetta_lua_687}, {"removed_faces", rosetta_lua_689}, {"boundary_edges", rosetta_lua_691}, {"created_faces", rosetta_lua_693}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "DelaunayWork");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::DelaunayWork>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_694);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "DelaunayWork");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "DelaunayWork");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::geometry::DelaunayInsertion
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "DelaunayInsertion");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"input_index", rosetta_lua_695}, {"faces_before", rosetta_lua_697}, {"faces_after", rosetta_lua_699}, {"removed", rosetta_lua_701}, {"boundary", rosetta_lua_703}, {"added", rosetta_lua_705}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"input_index", rosetta_lua_696}, {"faces_before", rosetta_lua_698}, {"faces_after", rosetta_lua_700}, {"removed", rosetta_lua_702}, {"boundary", rosetta_lua_704}, {"added", rosetta_lua_706}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "DelaunayInsertion");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::DelaunayInsertion>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_707);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "DelaunayInsertion");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "DelaunayInsertion");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::geometry::DelaunayTrace
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "DelaunayTrace");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"points", rosetta_lua_708}, {"representatives", rosetta_lua_710}, {"representative_for_input", rosetta_lua_712}, {"has_seed", rosetta_lua_714}, {"seed", rosetta_lua_716}, {"triangles", rosetta_lua_718}, {"steps", rosetta_lua_720}, {"work", rosetta_lua_722}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"points", rosetta_lua_709}, {"representatives", rosetta_lua_711}, {"representative_for_input", rosetta_lua_713}, {"has_seed", rosetta_lua_715}, {"seed", rosetta_lua_717}, {"triangles", rosetta_lua_719}, {"steps", rosetta_lua_721}, {"work", rosetta_lua_723}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "DelaunayTrace");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::DelaunayTrace>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_724);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "DelaunayTrace");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "DelaunayTrace");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::geometry::DelaunayAnalysis
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "DelaunayAnalysis");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"distinct_points", rosetta_lua_725}, {"used_points", rosetta_lua_727}, {"triangles", rosetta_lua_729}, {"edges", rosetta_lua_731}, {"boundary_edges", rosetta_lua_733}, {"circle_tests", rosetta_lua_735}, {"interior_violations", rosetta_lua_737}, {"minimum_angle_degrees", rosetta_lua_739}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"distinct_points", rosetta_lua_726}, {"used_points", rosetta_lua_728}, {"triangles", rosetta_lua_730}, {"edges", rosetta_lua_732}, {"boundary_edges", rosetta_lua_734}, {"circle_tests", rosetta_lua_736}, {"interior_violations", rosetta_lua_738}, {"minimum_angle_degrees", rosetta_lua_740}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "DelaunayAnalysis");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::DelaunayAnalysis>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_741);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "DelaunayAnalysis");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "DelaunayAnalysis");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::fem::Mesh2D
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"num_nodes", rosetta_lua_742}, {"num_triangles", rosetta_lua_743}, {"node_at", rosetta_lua_744}, {"triangle_at", rosetta_lua_745}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "Mesh2D");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "Mesh2D");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fem::Mesh2D>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_746);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "Mesh2D");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "Mesh2D");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::fem::FEM2DResult
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"size", rosetta_lua_747}, {"node_at", rosetta_lua_748}, {"value_at", rosetta_lua_749}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "FEM2DResult");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "FEM2DResult");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_pushcfunction(L, rosetta_lua_747);
-            lua_pushcclosure(L, rosetta_lua::unary, 1);
-            lua_setfield(L, meta, "__len");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fem::FEM2DResult>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_750);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "FEM2DResult");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "FEM2DResult");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::fem::FEM2D
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"solve", rosetta_lua_751}, {"solve_builtin", rosetta_lua_752}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "FEM2D");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "FEM2D");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fem::FEM2D>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_753);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "FEM2D");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "FEM2D");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::filter::AlphaBetaState
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "AlphaBetaState");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"position", rosetta_lua_754}, {"velocity", rosetta_lua_756}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"position", rosetta_lua_755}, {"velocity", rosetta_lua_757}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "AlphaBetaState");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::AlphaBetaState>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_758);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "AlphaBetaState");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "AlphaBetaState");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::filter::AlphaBetaFilter
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"update", rosetta_lua_759}, {"position", rosetta_lua_760}, {"velocity", rosetta_lua_761}, {"alpha", rosetta_lua_762}, {"beta", rosetta_lua_763}, {"dt", rosetta_lua_764}, {"filter", rosetta_lua_765}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "AlphaBetaFilter");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "AlphaBetaFilter");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::AlphaBetaFilter>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_766);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "AlphaBetaFilter");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "AlphaBetaFilter");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::filter::AlphaBetaGammaState
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "AlphaBetaGammaState");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"position", rosetta_lua_767}, {"velocity", rosetta_lua_769}, {"acceleration", rosetta_lua_771}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"position", rosetta_lua_768}, {"velocity", rosetta_lua_770}, {"acceleration", rosetta_lua_772}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "AlphaBetaGammaState");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::AlphaBetaGammaState>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_773);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "AlphaBetaGammaState");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "AlphaBetaGammaState");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::filter::AlphaBetaGammaFilter
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"update", rosetta_lua_774}, {"position", rosetta_lua_775}, {"velocity", rosetta_lua_776}, {"acceleration", rosetta_lua_777}, {"alpha", rosetta_lua_778}, {"beta", rosetta_lua_779}, {"gamma", rosetta_lua_780}, {"dt", rosetta_lua_781}, {"filter", rosetta_lua_782}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "AlphaBetaGammaFilter");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "AlphaBetaGammaFilter");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::AlphaBetaGammaFilter>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_783);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "AlphaBetaGammaFilter");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "AlphaBetaGammaFilter");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::filter::KalmanState
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "KalmanState");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"x", rosetta_lua_784}, {"P", rosetta_lua_786}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"x", rosetta_lua_785}, {"P", rosetta_lua_787}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "KalmanState");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::KalmanState>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_788);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "KalmanState");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "KalmanState");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::filter::SmoothResult
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "SmoothResult");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"filtered", rosetta_lua_789}, {"smoothed", rosetta_lua_791}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"filtered", rosetta_lua_790}, {"smoothed", rosetta_lua_792}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "SmoothResult");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::SmoothResult>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_793);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "SmoothResult");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "SmoothResult");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::filter::KalmanFilter
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"predict", rosetta_lua_794}, {"update", rosetta_lua_795}, {"state", rosetta_lua_796}, {"covariance", rosetta_lua_797}, {"filter", rosetta_lua_798}, {"smooth", rosetta_lua_799}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "KalmanFilter");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "KalmanFilter");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::KalmanFilter>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_800);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "KalmanFilter");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "KalmanFilter");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::filter::VectorFunction
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"evaluate", rosetta_lua_801}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "VectorFunction");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "VectorFunction");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::VectorFunction>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_802);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "VectorFunction");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "VectorFunction");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::filter::EnsembleKalmanFilter
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"predict", rosetta_lua_803}, {"update", rosetta_lua_804}, {"state", rosetta_lua_805}, {"covariance", rosetta_lua_806}, {"filter", rosetta_lua_807}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "EnsembleKalmanFilter");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "EnsembleKalmanFilter");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::EnsembleKalmanFilter>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_808);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "EnsembleKalmanFilter");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "EnsembleKalmanFilter");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::filter::ExtendedKalmanFilter
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"predict", rosetta_lua_809}, {"update", rosetta_lua_810}, {"state", rosetta_lua_811}, {"covariance", rosetta_lua_812}, {"filter", rosetta_lua_813}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "ExtendedKalmanFilter");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "ExtendedKalmanFilter");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::ExtendedKalmanFilter>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_814);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "ExtendedKalmanFilter");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "ExtendedKalmanFilter");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::filter::InformationFilter
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"predict", rosetta_lua_815}, {"update", rosetta_lua_816}, {"state", rosetta_lua_817}, {"covariance", rosetta_lua_818}, {"filter", rosetta_lua_819}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "InformationFilter");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "InformationFilter");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::InformationFilter>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_820);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "InformationFilter");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "InformationFilter");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::filter::ParticleFilter
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"predict", rosetta_lua_821}, {"update", rosetta_lua_822}, {"state", rosetta_lua_823}, {"covariance", rosetta_lua_824}, {"filter", rosetta_lua_825}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "ParticleFilter");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "ParticleFilter");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::ParticleFilter>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_826);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "ParticleFilter");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "ParticleFilter");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::filter::UnscentedKalmanFilter
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"predict", rosetta_lua_827}, {"update", rosetta_lua_828}, {"state", rosetta_lua_829}, {"covariance", rosetta_lua_830}, {"filter", rosetta_lua_831}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "UnscentedKalmanFilter");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "UnscentedKalmanFilter");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::UnscentedKalmanFilter>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_832);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "UnscentedKalmanFilter");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "UnscentedKalmanFilter");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::geometry::BoundingBox
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "BoundingBox");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"min", rosetta_lua_833}, {"max", rosetta_lua_835}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"min", rosetta_lua_834}, {"max", rosetta_lua_836}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "BoundingBox");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::BoundingBox>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_837);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "BoundingBox");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "BoundingBox");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::geometry::ClosestPairResult
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "ClosestPairResult");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"a", rosetta_lua_838}, {"b", rosetta_lua_840}, {"distance", rosetta_lua_842}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"a", rosetta_lua_839}, {"b", rosetta_lua_841}, {"distance", rosetta_lua_843}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "ClosestPairResult");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::ClosestPairResult>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_844);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "ClosestPairResult");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "ClosestPairResult");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::geometry::ConvexHullOptions
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "ConvexHullOptions");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"max_points", rosetta_lua_845}, {"max_events", rosetta_lua_847}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"max_points", rosetta_lua_846}, {"max_events", rosetta_lua_848}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "ConvexHullOptions");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::ConvexHullOptions>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_849);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "ConvexHullOptions");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "ConvexHullOptions");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::geometry::HullIndexedPoint
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "HullIndexedPoint");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"point", rosetta_lua_850}, {"input_index", rosetta_lua_852}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"point", rosetta_lua_851}, {"input_index", rosetta_lua_853}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "HullIndexedPoint");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::HullIndexedPoint>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_854);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "HullIndexedPoint");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "HullIndexedPoint");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::geometry::ConvexHullWork
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "ConvexHullWork");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"input_points", rosetta_lua_855}, {"distinct_points", rosetta_lua_857}, {"sort_comparisons", rosetta_lua_859}, {"duplicate_comparisons", rosetta_lua_861}, {"orientation_tests", rosetta_lua_863}, {"pushes", rosetta_lua_865}, {"pops", rosetta_lua_867}, {"max_stack", rosetta_lua_869}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"input_points", rosetta_lua_856}, {"distinct_points", rosetta_lua_858}, {"sort_comparisons", rosetta_lua_860}, {"duplicate_comparisons", rosetta_lua_862}, {"orientation_tests", rosetta_lua_864}, {"pushes", rosetta_lua_866}, {"pops", rosetta_lua_868}, {"max_stack", rosetta_lua_870}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "ConvexHullWork");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::ConvexHullWork>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_871);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "ConvexHullWork");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "ConvexHullWork");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::geometry::HullEvent
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "HullEvent");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"pass", rosetta_lua_872}, {"action", rosetta_lua_874}, {"candidate", rosetta_lua_876}, {"point", rosetta_lua_878}, {"a", rosetta_lua_880}, {"b", rosetta_lua_882}, {"turn", rosetta_lua_884}, {"stack_size", rosetta_lua_886}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"pass", rosetta_lua_873}, {"action", rosetta_lua_875}, {"candidate", rosetta_lua_877}, {"point", rosetta_lua_879}, {"a", rosetta_lua_881}, {"b", rosetta_lua_883}, {"turn", rosetta_lua_885}, {"stack_size", rosetta_lua_887}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "HullEvent");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::HullEvent>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_888);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "HullEvent");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "HullEvent");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::geometry::ConvexHullAnalysis
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "ConvexHullAnalysis");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"hull", rosetta_lua_889}, {"input_indices", rosetta_lua_891}, {"work", rosetta_lua_893}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"hull", rosetta_lua_890}, {"input_indices", rosetta_lua_892}, {"work", rosetta_lua_894}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "ConvexHullAnalysis");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::ConvexHullAnalysis>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_895);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "ConvexHullAnalysis");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "ConvexHullAnalysis");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::geometry::ConvexHullTrace
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "ConvexHullTrace");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"analysis", rosetta_lua_896}, {"sorted", rosetta_lua_898}, {"events", rosetta_lua_900}, {"lower", rosetta_lua_902}, {"upper", rosetta_lua_904}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"analysis", rosetta_lua_897}, {"sorted", rosetta_lua_899}, {"events", rosetta_lua_901}, {"lower", rosetta_lua_903}, {"upper", rosetta_lua_905}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "ConvexHullTrace");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::ConvexHullTrace>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_906);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "ConvexHullTrace");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "ConvexHullTrace");
-            lua_settop(L, cls - 1);
-        }
         { // datamunge::Callback
             lua_newtable(L);
             const int cls = lua_gettop(L);
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"call", rosetta_lua_907}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"call", rosetta_lua_443}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -9227,7 +6730,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::Callback>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_908);
+            lua_pushcfunction(L, rosetta_lua_444);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "Callback");
             lua_setfield(L, -2, "__name");
@@ -9252,7 +6755,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"r", rosetta_lua_909}, {"g", rosetta_lua_911}, {"b", rosetta_lua_913}, {"alpha", rosetta_lua_915}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"r", rosetta_lua_445}, {"g", rosetta_lua_447}, {"b", rosetta_lua_449}, {"alpha", rosetta_lua_451}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -9260,7 +6763,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"r", rosetta_lua_910}, {"g", rosetta_lua_912}, {"b", rosetta_lua_914}, {"alpha", rosetta_lua_916}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"r", rosetta_lua_446}, {"g", rosetta_lua_448}, {"b", rosetta_lua_450}, {"alpha", rosetta_lua_452}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "RGB");
@@ -9276,7 +6779,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::graphics::RGB>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_917);
+            lua_pushcfunction(L, rosetta_lua_453);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "RGB");
             lua_setfield(L, -2, "__name");
@@ -9301,7 +6804,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"kind", rosetta_lua_918}, {"x", rosetta_lua_920}, {"y", rosetta_lua_922}, {"label", rosetta_lua_924}, {"color", rosetta_lua_926}, {"stroke_width", rosetta_lua_928}, {"marker_size", rosetta_lua_930}, {"bar_width", rosetta_lua_932}, {"filled", rosetta_lua_934}, {"point_colors", rosetta_lua_936}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"kind", rosetta_lua_454}, {"x", rosetta_lua_456}, {"y", rosetta_lua_458}, {"label", rosetta_lua_460}, {"color", rosetta_lua_462}, {"stroke_width", rosetta_lua_464}, {"marker_size", rosetta_lua_466}, {"bar_width", rosetta_lua_468}, {"filled", rosetta_lua_470}, {"text_hjust", rosetta_lua_472}, {"point_colors", rosetta_lua_474}, {"marker_shape", rosetta_lua_476}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -9309,7 +6812,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"kind", rosetta_lua_919}, {"x", rosetta_lua_921}, {"y", rosetta_lua_923}, {"label", rosetta_lua_925}, {"color", rosetta_lua_927}, {"stroke_width", rosetta_lua_929}, {"marker_size", rosetta_lua_931}, {"bar_width", rosetta_lua_933}, {"filled", rosetta_lua_935}, {"point_colors", rosetta_lua_937}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"kind", rosetta_lua_455}, {"x", rosetta_lua_457}, {"y", rosetta_lua_459}, {"label", rosetta_lua_461}, {"color", rosetta_lua_463}, {"stroke_width", rosetta_lua_465}, {"marker_size", rosetta_lua_467}, {"bar_width", rosetta_lua_469}, {"filled", rosetta_lua_471}, {"text_hjust", rosetta_lua_473}, {"point_colors", rosetta_lua_475}, {"marker_shape", rosetta_lua_477}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "DataSeries");
@@ -9325,7 +6828,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::graphics::DataSeries>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_938);
+            lua_pushcfunction(L, rosetta_lua_478);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "DataSeries");
             lua_setfield(L, -2, "__name");
@@ -9350,7 +6853,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"vertical", rosetta_lua_939}, {"value", rosetta_lua_941}, {"slope", rosetta_lua_943}, {"color", rosetta_lua_945}, {"stroke_width", rosetta_lua_947}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"vertical", rosetta_lua_479}, {"value", rosetta_lua_481}, {"slope", rosetta_lua_483}, {"color", rosetta_lua_485}, {"stroke_width", rosetta_lua_487}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -9358,7 +6861,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"vertical", rosetta_lua_940}, {"value", rosetta_lua_942}, {"slope", rosetta_lua_944}, {"color", rosetta_lua_946}, {"stroke_width", rosetta_lua_948}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"vertical", rosetta_lua_480}, {"value", rosetta_lua_482}, {"slope", rosetta_lua_484}, {"color", rosetta_lua_486}, {"stroke_width", rosetta_lua_488}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "ABLine");
@@ -9374,7 +6877,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::graphics::ABLine>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_949);
+            lua_pushcfunction(L, rosetta_lua_489);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "ABLine");
             lua_setfield(L, -2, "__name");
@@ -9399,7 +6902,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"label", rosetta_lua_950}, {"color", rosetta_lua_952}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"label", rosetta_lua_490}, {"color", rosetta_lua_492}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -9407,7 +6910,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"label", rosetta_lua_951}, {"color", rosetta_lua_953}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"label", rosetta_lua_491}, {"color", rosetta_lua_493}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "LegendEntry");
@@ -9423,7 +6926,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::graphics::LegendEntry>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_954);
+            lua_pushcfunction(L, rosetta_lua_494);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "LegendEntry");
             lua_setfield(L, -2, "__name");
@@ -9438,7 +6941,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"size", rosetta_lua_955}, {"title", rosetta_lua_956}, {"subtitle", rosetta_lua_957}, {"x_label", rosetta_lua_958}, {"y_label", rosetta_lua_959}, {"background", rosetta_lua_960}, {"axis_color", rosetta_lua_961}, {"grid_color", rosetta_lua_962}, {"show_grid", rosetta_lua_963}, {"x_limits", rosetta_lua_964}, {"y_limits", rosetta_lua_965}, {"hide_axes", rosetta_lua_966}, {"x_tick_labels", rosetta_lua_967}, {"x_ticks", rosetta_lua_968}, {"y_tick_labels", rosetta_lua_969}, {"y_ticks", rosetta_lua_970}, {"margins", rosetta_lua_971}, {"tick_font_size", rosetta_lua_972}, {"pretty_ticks", rosetta_lua_973}, {"width", rosetta_lua_974}, {"height", rosetta_lua_975}, {"title_text", rosetta_lua_976}, {"subtitle_text", rosetta_lua_977}, {"x_label_text", rosetta_lua_978}, {"y_label_text", rosetta_lua_979}, {"series", rosetta_lua_980}, {"background_color", rosetta_lua_981}, {"axes_color", rosetta_lua_982}, {"major_grid_color", rosetta_lua_983}, {"grid_visible", rosetta_lua_984}, {"has_x_limits", rosetta_lua_985}, {"has_y_limits", rosetta_lua_986}, {"x_min", rosetta_lua_987}, {"x_max", rosetta_lua_988}, {"y_min", rosetta_lua_989}, {"y_max", rosetta_lua_990}, {"axes_hidden", rosetta_lua_991}, {"x_tick_label_list", rosetta_lua_992}, {"x_tick_position_list", rosetta_lua_993}, {"y_tick_label_list", rosetta_lua_994}, {"y_tick_position_list", rosetta_lua_995}, {"reference_lines", rosetta_lua_996}, {"legend_entries", rosetta_lua_997}, {"has_custom_margins", rosetta_lua_998}, {"margin_left", rosetta_lua_999}, {"margin_right", rosetta_lua_1000}, {"margin_top", rosetta_lua_1001}, {"margin_bottom", rosetta_lua_1002}, {"tick_font_px", rosetta_lua_1003}, {"pretty_ticks_enabled", rosetta_lua_1004}, {"to_svg", rosetta_lua_1005}, {"save", rosetta_lua_1006}, {"save_svg", rosetta_lua_1007}, {"to_png", rosetta_lua_1008}, {"to_pdf", rosetta_lua_1009}, {"save_png", rosetta_lua_1010}, {"save_pdf", rosetta_lua_1011}, {"view", rosetta_lua_1012}, {"show", rosetta_lua_1013}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"size", rosetta_lua_495}, {"dpi", rosetta_lua_496}, {"title", rosetta_lua_497}, {"subtitle", rosetta_lua_498}, {"x_label", rosetta_lua_499}, {"y_label", rosetta_lua_500}, {"background", rosetta_lua_501}, {"axis_color", rosetta_lua_502}, {"grid_color", rosetta_lua_503}, {"show_grid", rosetta_lua_504}, {"x_limits", rosetta_lua_505}, {"y_limits", rosetta_lua_506}, {"aspect", rosetta_lua_507}, {"aspect_ratio", rosetta_lua_508}, {"hide_axes", rosetta_lua_509}, {"x_tick_labels", rosetta_lua_510}, {"x_ticks", rosetta_lua_511}, {"y_tick_labels", rosetta_lua_512}, {"y_ticks", rosetta_lua_513}, {"margins", rosetta_lua_514}, {"tick_font_size", rosetta_lua_515}, {"pretty_ticks", rosetta_lua_516}, {"width", rosetta_lua_517}, {"height", rosetta_lua_518}, {"title_text", rosetta_lua_519}, {"subtitle_text", rosetta_lua_520}, {"x_label_text", rosetta_lua_521}, {"y_label_text", rosetta_lua_522}, {"series", rosetta_lua_523}, {"background_color", rosetta_lua_524}, {"axes_color", rosetta_lua_525}, {"major_grid_color", rosetta_lua_526}, {"grid_visible", rosetta_lua_527}, {"has_x_limits", rosetta_lua_528}, {"has_y_limits", rosetta_lua_529}, {"x_min", rosetta_lua_530}, {"x_max", rosetta_lua_531}, {"y_min", rosetta_lua_532}, {"y_max", rosetta_lua_533}, {"axes_hidden", rosetta_lua_534}, {"x_tick_label_list", rosetta_lua_535}, {"x_tick_position_list", rosetta_lua_536}, {"y_tick_label_list", rosetta_lua_537}, {"y_tick_position_list", rosetta_lua_538}, {"reference_lines", rosetta_lua_539}, {"legend_entries", rosetta_lua_540}, {"has_custom_margins", rosetta_lua_541}, {"margin_left", rosetta_lua_542}, {"margin_right", rosetta_lua_543}, {"margin_top", rosetta_lua_544}, {"margin_bottom", rosetta_lua_545}, {"tick_font_px", rosetta_lua_546}, {"pretty_ticks_enabled", rosetta_lua_547}, {"to_svg", rosetta_lua_548}, {"save", rosetta_lua_549}, {"save_svg", rosetta_lua_550}, {"to_png", rosetta_lua_551}, {"to_pdf", rosetta_lua_552}, {"save_png", rosetta_lua_553}, {"save_pdf", rosetta_lua_554}, {"view", rosetta_lua_555}, {"show", rosetta_lua_556}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -9468,7 +6971,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::graphics::Plot>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1014);
+            lua_pushcfunction(L, rosetta_lua_557);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "Plot");
             lua_setfield(L, -2, "__name");
@@ -9483,7 +6986,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"create", rosetta_lua_1015}, {"size", rosetta_lua_1016}, {"title", rosetta_lua_1017}, {"subtitle", rosetta_lua_1018}, {"x_label", rosetta_lua_1019}, {"y_label", rosetta_lua_1020}, {"xlab", rosetta_lua_1021}, {"ylab", rosetta_lua_1022}, {"set_title", rosetta_lua_1023}, {"set_subtitle", rosetta_lua_1024}, {"set_xlab", rosetta_lua_1025}, {"set_ylab", rosetta_lua_1026}, {"set_col", rosetta_lua_1027}, {"background", rosetta_lua_1028}, {"axis_color", rosetta_lua_1029}, {"grid_color", rosetta_lua_1030}, {"show_grid", rosetta_lua_1031}, {"x_limits", rosetta_lua_1032}, {"y_limits", rosetta_lua_1033}, {"xlim", rosetta_lua_1034}, {"ylim", rosetta_lua_1035}, {"hide_axes", rosetta_lua_1036}, {"x_tick_labels", rosetta_lua_1037}, {"x_ticks", rosetta_lua_1038}, {"y_tick_labels", rosetta_lua_1039}, {"y_ticks", rosetta_lua_1040}, {"margins", rosetta_lua_1041}, {"tick_font_size", rosetta_lua_1042}, {"pretty_ticks", rosetta_lua_1043}, {"plot", rosetta_lua_1044}, {"hist", rosetta_lua_1045}, {"barplot", rosetta_lua_1046}, {"boxplot", rosetta_lua_1047}, {"pie", rosetta_lua_1048}, {"curve", rosetta_lua_1049}, {"qqnorm", rosetta_lua_1050}, {"points", rosetta_lua_1051}, {"points_colored", rosetta_lua_1052}, {"line", rosetta_lua_1053}, {"lines", rosetta_lua_1054}, {"bars", rosetta_lua_1055}, {"box", rosetta_lua_1056}, {"abline", rosetta_lua_1057}, {"abline_h", rosetta_lua_1058}, {"abline_v", rosetta_lua_1059}, {"qqline", rosetta_lua_1060}, {"legend", rosetta_lua_1061}, {"text", rosetta_lua_1062}, {"polygon", rosetta_lua_1063}, {"image", rosetta_lua_1064}, {"segments", rosetta_lua_1065}, {"width", rosetta_lua_974}, {"height", rosetta_lua_975}, {"title_text", rosetta_lua_976}, {"subtitle_text", rosetta_lua_977}, {"x_label_text", rosetta_lua_978}, {"y_label_text", rosetta_lua_979}, {"series", rosetta_lua_980}, {"background_color", rosetta_lua_981}, {"axes_color", rosetta_lua_982}, {"major_grid_color", rosetta_lua_983}, {"grid_visible", rosetta_lua_984}, {"has_x_limits", rosetta_lua_985}, {"has_y_limits", rosetta_lua_986}, {"x_min", rosetta_lua_987}, {"x_max", rosetta_lua_988}, {"y_min", rosetta_lua_989}, {"y_max", rosetta_lua_990}, {"axes_hidden", rosetta_lua_991}, {"x_tick_label_list", rosetta_lua_992}, {"x_tick_position_list", rosetta_lua_993}, {"y_tick_label_list", rosetta_lua_994}, {"y_tick_position_list", rosetta_lua_995}, {"reference_lines", rosetta_lua_996}, {"legend_entries", rosetta_lua_997}, {"has_custom_margins", rosetta_lua_998}, {"margin_left", rosetta_lua_999}, {"margin_right", rosetta_lua_1000}, {"margin_top", rosetta_lua_1001}, {"margin_bottom", rosetta_lua_1002}, {"tick_font_px", rosetta_lua_1003}, {"pretty_ticks_enabled", rosetta_lua_1004}, {"to_svg", rosetta_lua_1005}, {"save", rosetta_lua_1006}, {"save_svg", rosetta_lua_1007}, {"to_png", rosetta_lua_1008}, {"to_pdf", rosetta_lua_1009}, {"save_png", rosetta_lua_1010}, {"save_pdf", rosetta_lua_1011}, {"view", rosetta_lua_1012}, {"show", rosetta_lua_1013}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"create", rosetta_lua_558}, {"size", rosetta_lua_559}, {"dpi", rosetta_lua_560}, {"title", rosetta_lua_561}, {"subtitle", rosetta_lua_562}, {"x_label", rosetta_lua_563}, {"y_label", rosetta_lua_564}, {"xlab", rosetta_lua_565}, {"ylab", rosetta_lua_566}, {"set_title", rosetta_lua_567}, {"set_subtitle", rosetta_lua_568}, {"set_xlab", rosetta_lua_569}, {"set_ylab", rosetta_lua_570}, {"set_col", rosetta_lua_571}, {"background", rosetta_lua_572}, {"axis_color", rosetta_lua_573}, {"grid_color", rosetta_lua_574}, {"show_grid", rosetta_lua_575}, {"x_limits", rosetta_lua_576}, {"aspect", rosetta_lua_577}, {"y_limits", rosetta_lua_578}, {"xlim", rosetta_lua_579}, {"ylim", rosetta_lua_580}, {"hide_axes", rosetta_lua_581}, {"x_tick_labels", rosetta_lua_582}, {"x_ticks", rosetta_lua_583}, {"y_tick_labels", rosetta_lua_584}, {"y_ticks", rosetta_lua_585}, {"margins", rosetta_lua_586}, {"tick_font_size", rosetta_lua_587}, {"pretty_ticks", rosetta_lua_588}, {"plot", rosetta_lua_589}, {"hist", rosetta_lua_590}, {"barplot", rosetta_lua_591}, {"boxplot", rosetta_lua_592}, {"pie", rosetta_lua_593}, {"curve", rosetta_lua_594}, {"qqnorm", rosetta_lua_595}, {"points", rosetta_lua_596}, {"points_colored", rosetta_lua_597}, {"line", rosetta_lua_598}, {"lines", rosetta_lua_599}, {"marker", rosetta_lua_600}, {"bars", rosetta_lua_601}, {"box", rosetta_lua_602}, {"abline", rosetta_lua_603}, {"abline_h", rosetta_lua_604}, {"abline_v", rosetta_lua_605}, {"qqline", rosetta_lua_606}, {"legend", rosetta_lua_607}, {"text", rosetta_lua_608}, {"polygon", rosetta_lua_609}, {"image", rosetta_lua_610}, {"segments", rosetta_lua_611}, {"steps", rosetta_lua_612}, {"stems", rosetta_lua_613}, {"lollipop", rosetta_lua_614}, {"area", rosetta_lua_615}, {"ribbon", rosetta_lua_616}, {"error_bars", rosetta_lua_617}, {"rectangles", rosetta_lua_618}, {"horizontal_bars", rosetta_lua_619}, {"grouped_bars", rosetta_lua_620}, {"stacked_bars", rosetta_lua_621}, {"waterfall", rosetta_lua_622}, {"ecdf", rosetta_lua_623}, {"rug", rosetta_lua_624}, {"density", rosetta_lua_625}, {"violin", rosetta_lua_626}, {"bubbles", rosetta_lua_627}, {"arrows", rosetta_lua_628}, {"contour", rosetta_lua_629}, {"candlesticks", rosetta_lua_630}, {"ohlc", rosetta_lua_631}, {"dumbbell", rosetta_lua_632}, {"dot_stack", rosetta_lua_633}, {"population_pyramid", rosetta_lua_634}, {"frequency_polygon", rosetta_lua_635}, {"qqplot", rosetta_lua_636}, {"bland_altman", rosetta_lua_637}, {"autocorrelation", rosetta_lua_638}, {"forest", rosetta_lua_639}, {"pareto", rosetta_lua_640}, {"stacked_area", rosetta_lua_641}, {"parallel_coordinates", rosetta_lua_642}, {"ternary", rosetta_lua_643}, {"wireframe", rosetta_lua_644}, {"treemap", rosetta_lua_645}, {"arc_diagram", rosetta_lua_646}, {"choropleth", rosetta_lua_647}, {"radar", rosetta_lua_648}, {"aspect_ratio", rosetta_lua_508}, {"width", rosetta_lua_517}, {"height", rosetta_lua_518}, {"title_text", rosetta_lua_519}, {"subtitle_text", rosetta_lua_520}, {"x_label_text", rosetta_lua_521}, {"y_label_text", rosetta_lua_522}, {"series", rosetta_lua_523}, {"background_color", rosetta_lua_524}, {"axes_color", rosetta_lua_525}, {"major_grid_color", rosetta_lua_526}, {"grid_visible", rosetta_lua_527}, {"has_x_limits", rosetta_lua_528}, {"has_y_limits", rosetta_lua_529}, {"x_min", rosetta_lua_530}, {"x_max", rosetta_lua_531}, {"y_min", rosetta_lua_532}, {"y_max", rosetta_lua_533}, {"axes_hidden", rosetta_lua_534}, {"x_tick_label_list", rosetta_lua_535}, {"x_tick_position_list", rosetta_lua_536}, {"y_tick_label_list", rosetta_lua_537}, {"y_tick_position_list", rosetta_lua_538}, {"reference_lines", rosetta_lua_539}, {"legend_entries", rosetta_lua_540}, {"has_custom_margins", rosetta_lua_541}, {"margin_left", rosetta_lua_542}, {"margin_right", rosetta_lua_543}, {"margin_top", rosetta_lua_544}, {"margin_bottom", rosetta_lua_545}, {"tick_font_px", rosetta_lua_546}, {"pretty_ticks_enabled", rosetta_lua_547}, {"to_svg", rosetta_lua_548}, {"save", rosetta_lua_549}, {"save_svg", rosetta_lua_550}, {"to_png", rosetta_lua_551}, {"to_pdf", rosetta_lua_552}, {"save_png", rosetta_lua_553}, {"save_pdf", rosetta_lua_554}, {"view", rosetta_lua_555}, {"show", rosetta_lua_556}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -9513,7 +7016,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::graphics::RPlot>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1066);
+            lua_pushcfunction(L, rosetta_lua_649);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "RPlot");
             lua_setfield(L, -2, "__name");
@@ -9528,7 +7031,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"create", rosetta_lua_1067}, {"add", rosetta_lua_1068}, {"size", rosetta_lua_1069}, {"title", rosetta_lua_1070}, {"rows", rosetta_lua_1071}, {"cols", rosetta_lua_1072}, {"width", rosetta_lua_1073}, {"height", rosetta_lua_1074}, {"panel_count", rosetta_lua_1075}, {"title_text", rosetta_lua_1076}, {"panel", rosetta_lua_1077}, {"to_svg", rosetta_lua_1078}, {"save", rosetta_lua_1079}, {"save_svg", rosetta_lua_1080}, {"to_png", rosetta_lua_1081}, {"to_pdf", rosetta_lua_1082}, {"save_png", rosetta_lua_1083}, {"save_pdf", rosetta_lua_1084}, {"fit_panels", rosetta_lua_1085}, {"show", rosetta_lua_1086}, {"view", rosetta_lua_1087}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"create", rosetta_lua_650}, {"add", rosetta_lua_651}, {"size", rosetta_lua_652}, {"dpi", rosetta_lua_653}, {"title", rosetta_lua_654}, {"rows", rosetta_lua_655}, {"cols", rosetta_lua_656}, {"width", rosetta_lua_657}, {"height", rosetta_lua_658}, {"panel_count", rosetta_lua_659}, {"title_text", rosetta_lua_660}, {"panel", rosetta_lua_661}, {"to_svg", rosetta_lua_662}, {"save", rosetta_lua_663}, {"save_svg", rosetta_lua_664}, {"to_png", rosetta_lua_665}, {"to_pdf", rosetta_lua_666}, {"save_png", rosetta_lua_667}, {"save_pdf", rosetta_lua_668}, {"fit_panels", rosetta_lua_669}, {"show", rosetta_lua_670}, {"view", rosetta_lua_671}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -9562,13 +7065,3065 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::graphics::RLayout>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1088);
+            lua_pushcfunction(L, rosetta_lua_672);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "RLayout");
             lua_setfield(L, -2, "__name");
             lua_setmetatable(L, cls);
             lua_pushvalue(L, cls);
             lua_setfield(L, module, "RLayout");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::bayes::GibbsOptions
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "GibbsOptions");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"num_samples", rosetta_lua_673}, {"num_warmup", rosetta_lua_675}, {"initial_step_sizes", rosetta_lua_677}, {"target_accept_rate", rosetta_lua_679}, {"seed", rosetta_lua_681}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"num_samples", rosetta_lua_674}, {"num_warmup", rosetta_lua_676}, {"initial_step_sizes", rosetta_lua_678}, {"target_accept_rate", rosetta_lua_680}, {"seed", rosetta_lua_682}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "GibbsOptions");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::GibbsOptions>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_683);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "GibbsOptions");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "GibbsOptions");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::bayes::GibbsResult
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "GibbsResult");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"samples", rosetta_lua_684}, {"accept_rates", rosetta_lua_686}, {"final_step_sizes", rosetta_lua_688}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"samples", rosetta_lua_685}, {"accept_rates", rosetta_lua_687}, {"final_step_sizes", rosetta_lua_689}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "GibbsResult");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::GibbsResult>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_690);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "GibbsResult");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "GibbsResult");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::bayes::GibbsSampler
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"sample", rosetta_lua_691}, {"options", rosetta_lua_692}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "GibbsSampler");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "GibbsSampler");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::GibbsSampler>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_693);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "GibbsSampler");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "GibbsSampler");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::bayes::HMCOptions
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "HMCOptions");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"num_samples", rosetta_lua_694}, {"num_warmup", rosetta_lua_696}, {"num_leapfrog_steps", rosetta_lua_698}, {"initial_step_size", rosetta_lua_700}, {"target_accept_rate", rosetta_lua_702}, {"seed", rosetta_lua_704}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"num_samples", rosetta_lua_695}, {"num_warmup", rosetta_lua_697}, {"num_leapfrog_steps", rosetta_lua_699}, {"initial_step_size", rosetta_lua_701}, {"target_accept_rate", rosetta_lua_703}, {"seed", rosetta_lua_705}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "HMCOptions");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::HMCOptions>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_706);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "HMCOptions");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "HMCOptions");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::bayes::HMCResult
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "HMCResult");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"samples", rosetta_lua_707}, {"accept_rate", rosetta_lua_709}, {"final_step_size", rosetta_lua_711}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"samples", rosetta_lua_708}, {"accept_rate", rosetta_lua_710}, {"final_step_size", rosetta_lua_712}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "HMCResult");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::HMCResult>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_713);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "HMCResult");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "HMCResult");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::bayes::HMC
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"sample", rosetta_lua_714}, {"options", rosetta_lua_715}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "HMC");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "HMC");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::HMC>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_716);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "HMC");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "HMC");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::bayes::HMCProposal
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "HMCProposal");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"position", rosetta_lua_717}, {"momentum", rosetta_lua_719}, {"energy_change", rosetta_lua_721}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"position", rosetta_lua_718}, {"momentum", rosetta_lua_720}, {"energy_change", rosetta_lua_722}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "HMCProposal");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::HMCProposal>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_723);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "HMCProposal");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "HMCProposal");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::bayes::ImportanceSamplingOptions
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ImportanceSamplingOptions");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"num_samples", rosetta_lua_724}, {"seed", rosetta_lua_726}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"num_samples", rosetta_lua_725}, {"seed", rosetta_lua_727}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "ImportanceSamplingOptions");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::ImportanceSamplingOptions>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_728);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ImportanceSamplingOptions");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ImportanceSamplingOptions");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::bayes::ImportanceSamplingResult
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ImportanceSamplingResult");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"samples", rosetta_lua_729}, {"normalized_weights", rosetta_lua_731}, {"effective_sample_size", rosetta_lua_733}, {"log_evidence", rosetta_lua_735}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"samples", rosetta_lua_730}, {"normalized_weights", rosetta_lua_732}, {"effective_sample_size", rosetta_lua_734}, {"log_evidence", rosetta_lua_736}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "ImportanceSamplingResult");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::ImportanceSamplingResult>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_737);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ImportanceSamplingResult");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ImportanceSamplingResult");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::bayes::ImportanceSampling
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"sample", rosetta_lua_738}, {"options", rosetta_lua_739}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ImportanceSampling");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "ImportanceSampling");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::ImportanceSampling>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_740);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ImportanceSampling");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ImportanceSampling");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::bayes::MAPOptions
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "MAPOptions");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"max_iterations", rosetta_lua_741}, {"tolerance", rosetta_lua_743}, {"history_size", rosetta_lua_745}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"max_iterations", rosetta_lua_742}, {"tolerance", rosetta_lua_744}, {"history_size", rosetta_lua_746}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "MAPOptions");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::MAPOptions>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_747);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "MAPOptions");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "MAPOptions");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::bayes::MAP
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_748}, {"options", rosetta_lua_749}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "MAP");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "MAP");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::MAP>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_750);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "MAP");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "MAP");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::bayes::RWMOptions
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "RWMOptions");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"num_samples", rosetta_lua_751}, {"num_warmup", rosetta_lua_753}, {"initial_step_size", rosetta_lua_755}, {"target_accept_rate", rosetta_lua_757}, {"seed", rosetta_lua_759}, {"adapt_covariance", rosetta_lua_761}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"num_samples", rosetta_lua_752}, {"num_warmup", rosetta_lua_754}, {"initial_step_size", rosetta_lua_756}, {"target_accept_rate", rosetta_lua_758}, {"seed", rosetta_lua_760}, {"adapt_covariance", rosetta_lua_762}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "RWMOptions");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::RWMOptions>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_763);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "RWMOptions");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "RWMOptions");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::bayes::RWMResult
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "RWMResult");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"samples", rosetta_lua_764}, {"accept_rate", rosetta_lua_766}, {"final_step_size", rosetta_lua_768}, {"proposal_covariance", rosetta_lua_770}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"samples", rosetta_lua_765}, {"accept_rate", rosetta_lua_767}, {"final_step_size", rosetta_lua_769}, {"proposal_covariance", rosetta_lua_771}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "RWMResult");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::RWMResult>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_772);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "RWMResult");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "RWMResult");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::bayes::RandomWalkMetropolis
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"sample", rosetta_lua_773}, {"options", rosetta_lua_774}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "RandomWalkMetropolis");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "RandomWalkMetropolis");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::bayes::RandomWalkMetropolis>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_775);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "RandomWalkMetropolis");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "RandomWalkMetropolis");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::image::Pixel
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "Pixel");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"r", rosetta_lua_776}, {"g", rosetta_lua_778}, {"b", rosetta_lua_780}, {"a", rosetta_lua_782}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"r", rosetta_lua_777}, {"g", rosetta_lua_779}, {"b", rosetta_lua_781}, {"a", rosetta_lua_783}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "Pixel");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::image::Pixel>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_784);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "Pixel");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "Pixel");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::image::Image
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"width", rosetta_lua_785}, {"height", rosetta_lua_786}, {"mode", rosetta_lua_787}, {"channels", rosetta_lua_788}, {"data", rosetta_lua_789}, {"get_pixel", rosetta_lua_790}, {"set_pixel", rosetta_lua_791}, {"fill", rosetta_lua_792}, {"channel_count", rosetta_lua_793}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "Image");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "Image");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::image::Image>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_794);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "Image");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "Image");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::image::HSV
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "HSV");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"h", rosetta_lua_795}, {"s", rosetta_lua_797}, {"v", rosetta_lua_799}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"h", rosetta_lua_796}, {"s", rosetta_lua_798}, {"v", rosetta_lua_800}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "HSV");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::image::HSV>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_801);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "HSV");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "HSV");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::cv::KeyPoint
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "KeyPoint");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"x", rosetta_lua_802}, {"y", rosetta_lua_804}, {"scale", rosetta_lua_806}, {"response", rosetta_lua_808}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"x", rosetta_lua_803}, {"y", rosetta_lua_805}, {"scale", rosetta_lua_807}, {"response", rosetta_lua_809}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "KeyPoint");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::cv::KeyPoint>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_810);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "KeyPoint");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "KeyPoint");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::cv::Corner
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "Corner");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"x", rosetta_lua_811}, {"y", rosetta_lua_813}, {"response", rosetta_lua_815}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"x", rosetta_lua_812}, {"y", rosetta_lua_814}, {"response", rosetta_lua_816}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "Corner");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::cv::Corner>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_817);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "Corner");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "Corner");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::cv::detail::StructureTensorField
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "StructureTensorField");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"sxx", rosetta_lua_818}, {"syy", rosetta_lua_820}, {"sxy", rosetta_lua_822}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"sxx", rosetta_lua_819}, {"syy", rosetta_lua_821}, {"sxy", rosetta_lua_823}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "StructureTensorField");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::cv::detail::StructureTensorField>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_824);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "StructureTensorField");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "StructureTensorField");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::cv::HoughLine
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "HoughLine");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"rho", rosetta_lua_825}, {"theta", rosetta_lua_827}, {"votes", rosetta_lua_829}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"rho", rosetta_lua_826}, {"theta", rosetta_lua_828}, {"votes", rosetta_lua_830}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "HoughLine");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::cv::HoughLine>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_831);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "HoughLine");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "HoughLine");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::cv::HoughCircle
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "HoughCircle");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"cx", rosetta_lua_832}, {"cy", rosetta_lua_834}, {"radius", rosetta_lua_836}, {"votes", rosetta_lua_838}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"cx", rosetta_lua_833}, {"cy", rosetta_lua_835}, {"radius", rosetta_lua_837}, {"votes", rosetta_lua_839}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "HoughCircle");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::cv::HoughCircle>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_840);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "HoughCircle");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "HoughCircle");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::cv::FlowVector
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "FlowVector");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"dx", rosetta_lua_841}, {"dy", rosetta_lua_843}, {"valid", rosetta_lua_845}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"dx", rosetta_lua_842}, {"dy", rosetta_lua_844}, {"valid", rosetta_lua_846}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "FlowVector");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::cv::FlowVector>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_847);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "FlowVector");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "FlowVector");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::cv::LabelMap
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "LabelMap");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"labels", rosetta_lua_848}, {"width", rosetta_lua_850}, {"height", rosetta_lua_852}, {"count", rosetta_lua_854}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"labels", rosetta_lua_849}, {"width", rosetta_lua_851}, {"height", rosetta_lua_853}, {"count", rosetta_lua_855}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "LabelMap");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::cv::LabelMap>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_856);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "LabelMap");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "LabelMap");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::datasets::ImageBatch
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"size", rosetta_lua_857}, {"features", rosetta_lua_858}, {"image", rosetta_lua_859}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ImageBatch");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"pixels", rosetta_lua_860}, {"labels", rosetta_lua_862}, {"indices", rosetta_lua_864}, {"shape", rosetta_lua_866}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"pixels", rosetta_lua_861}, {"labels", rosetta_lua_863}, {"indices", rosetta_lua_865}, {"shape", rosetta_lua_867}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "ImageBatch");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_pushcfunction(L, rosetta_lua_857);
+            lua_pushcclosure(L, rosetta_lua::unary, 1);
+            lua_setfield(L, meta, "__len");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::datasets::ImageBatch>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_868);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ImageBatch");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ImageBatch");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::datasets::ImageLoader
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"set_batch_size", rosetta_lua_869}, {"set_shuffle", rosetta_lua_870}, {"set_seed", rosetta_lua_871}, {"set_drop_last", rosetta_lua_872}, {"set_normalize", rosetta_lua_873}, {"set_layout", rosetta_lua_874}, {"set_limit", rosetta_lua_875}, {"set_coarse_labels", rosetta_lua_876}, {"dataset", rosetta_lua_877}, {"split", rosetta_lua_878}, {"directory", rosetta_lua_879}, {"batch_size", rosetta_lua_880}, {"shuffle", rosetta_lua_881}, {"seed", rosetta_lua_882}, {"drop_last", rosetta_lua_883}, {"normalize", rosetta_lua_884}, {"layout", rosetta_lua_885}, {"coarse_labels", rosetta_lua_886}, {"size", rosetta_lua_887}, {"split_size", rosetta_lua_888}, {"num_batches", rosetta_lua_889}, {"height", rosetta_lua_890}, {"width", rosetta_lua_891}, {"channels", rosetta_lua_892}, {"num_classes", rosetta_lua_893}, {"class_names", rosetta_lua_894}, {"epoch", rosetta_lua_895}, {"position", rosetta_lua_896}, {"has_next", rosetta_lua_897}, {"next", rosetta_lua_898}, {"reset", rosetta_lua_899}, {"batch", rosetta_lua_900}, {"take", rosetta_lua_901}, {"load_all", rosetta_lua_902}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ImageLoader");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "ImageLoader");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_pushcfunction(L, rosetta_lua_887);
+            lua_pushcclosure(L, rosetta_lua::unary, 1);
+            lua_setfield(L, meta, "__len");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::datasets::ImageLoader>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_903);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ImageLoader");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ImageLoader");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::fem::Mesh1D
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"num_nodes", rosetta_lua_904}, {"num_elements", rosetta_lua_905}, {"node_at", rosetta_lua_906}, {"element_length", rosetta_lua_907}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "Mesh1D");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "Mesh1D");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fem::Mesh1D>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_908);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "Mesh1D");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "Mesh1D");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::fem::ScalarField1D
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"evaluate", rosetta_lua_909}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ScalarField1D");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "ScalarField1D");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fem::ScalarField1D>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_910);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ScalarField1D");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ScalarField1D");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::fem::ScalarField2D
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"evaluate", rosetta_lua_911}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ScalarField2D");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "ScalarField2D");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fem::ScalarField2D>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_912);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ScalarField2D");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ScalarField2D");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::fem::BoundaryCondition1D
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "BoundaryCondition1D");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"type", rosetta_lua_913}, {"value", rosetta_lua_915}, {"robin_coefficient", rosetta_lua_917}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"type", rosetta_lua_914}, {"value", rosetta_lua_916}, {"robin_coefficient", rosetta_lua_918}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "BoundaryCondition1D");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fem::BoundaryCondition1D>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_919);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "BoundaryCondition1D");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "BoundaryCondition1D");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::fem::FEM1DResult
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"size", rosetta_lua_920}, {"node_at", rosetta_lua_921}, {"value_at", rosetta_lua_922}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "FEM1DResult");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "FEM1DResult");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_pushcfunction(L, rosetta_lua_920);
+            lua_pushcclosure(L, rosetta_lua::unary, 1);
+            lua_setfield(L, meta, "__len");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fem::FEM1DResult>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_923);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "FEM1DResult");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "FEM1DResult");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::fem::FEM1DTimeSeries
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"num_steps", rosetta_lua_924}, {"num_nodes", rosetta_lua_925}, {"node_at", rosetta_lua_926}, {"time_at", rosetta_lua_927}, {"value_at", rosetta_lua_928}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "FEM1DTimeSeries");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "FEM1DTimeSeries");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fem::FEM1DTimeSeries>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_929);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "FEM1DTimeSeries");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "FEM1DTimeSeries");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::fem::FEM1D
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"solve", rosetta_lua_930}, {"solve_builtin", rosetta_lua_931}, {"solve_transient", rosetta_lua_932}, {"solve_transient_builtin", rosetta_lua_933}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "FEM1D");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "FEM1D");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fem::FEM1D>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_934);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "FEM1D");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "FEM1D");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::Point2D
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "Point2D");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"x", rosetta_lua_936}, {"y", rosetta_lua_938}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"x", rosetta_lua_937}, {"y", rosetta_lua_939}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "Point2D");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua_935);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::Point2D>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_940);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "Point2D");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "Point2D");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::Triangle
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "Triangle");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"a", rosetta_lua_941}, {"b", rosetta_lua_943}, {"c", rosetta_lua_945}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"a", rosetta_lua_942}, {"b", rosetta_lua_944}, {"c", rosetta_lua_946}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "Triangle");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::Triangle>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_947);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "Triangle");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "Triangle");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::DelaunayWork
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "DelaunayWork");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"seed_orientation_tests", rosetta_lua_948}, {"insertions", rosetta_lua_950}, {"incircle_tests", rosetta_lua_952}, {"hull_side_tests", rosetta_lua_954}, {"removed_faces", rosetta_lua_956}, {"boundary_edges", rosetta_lua_958}, {"created_faces", rosetta_lua_960}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"seed_orientation_tests", rosetta_lua_949}, {"insertions", rosetta_lua_951}, {"incircle_tests", rosetta_lua_953}, {"hull_side_tests", rosetta_lua_955}, {"removed_faces", rosetta_lua_957}, {"boundary_edges", rosetta_lua_959}, {"created_faces", rosetta_lua_961}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "DelaunayWork");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::DelaunayWork>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_962);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "DelaunayWork");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "DelaunayWork");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::DelaunayInsertion
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "DelaunayInsertion");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"input_index", rosetta_lua_963}, {"faces_before", rosetta_lua_965}, {"faces_after", rosetta_lua_967}, {"removed", rosetta_lua_969}, {"boundary", rosetta_lua_971}, {"added", rosetta_lua_973}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"input_index", rosetta_lua_964}, {"faces_before", rosetta_lua_966}, {"faces_after", rosetta_lua_968}, {"removed", rosetta_lua_970}, {"boundary", rosetta_lua_972}, {"added", rosetta_lua_974}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "DelaunayInsertion");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::DelaunayInsertion>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_975);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "DelaunayInsertion");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "DelaunayInsertion");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::DelaunayTrace
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "DelaunayTrace");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"points", rosetta_lua_976}, {"representatives", rosetta_lua_978}, {"representative_for_input", rosetta_lua_980}, {"has_seed", rosetta_lua_982}, {"seed", rosetta_lua_984}, {"triangles", rosetta_lua_986}, {"steps", rosetta_lua_988}, {"work", rosetta_lua_990}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"points", rosetta_lua_977}, {"representatives", rosetta_lua_979}, {"representative_for_input", rosetta_lua_981}, {"has_seed", rosetta_lua_983}, {"seed", rosetta_lua_985}, {"triangles", rosetta_lua_987}, {"steps", rosetta_lua_989}, {"work", rosetta_lua_991}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "DelaunayTrace");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::DelaunayTrace>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_992);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "DelaunayTrace");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "DelaunayTrace");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::DelaunayAnalysis
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "DelaunayAnalysis");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"distinct_points", rosetta_lua_993}, {"used_points", rosetta_lua_995}, {"triangles", rosetta_lua_997}, {"edges", rosetta_lua_999}, {"boundary_edges", rosetta_lua_1001}, {"circle_tests", rosetta_lua_1003}, {"interior_violations", rosetta_lua_1005}, {"minimum_angle_degrees", rosetta_lua_1007}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"distinct_points", rosetta_lua_994}, {"used_points", rosetta_lua_996}, {"triangles", rosetta_lua_998}, {"edges", rosetta_lua_1000}, {"boundary_edges", rosetta_lua_1002}, {"circle_tests", rosetta_lua_1004}, {"interior_violations", rosetta_lua_1006}, {"minimum_angle_degrees", rosetta_lua_1008}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "DelaunayAnalysis");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::DelaunayAnalysis>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1009);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "DelaunayAnalysis");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "DelaunayAnalysis");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::fem::Mesh2D
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"num_nodes", rosetta_lua_1010}, {"num_triangles", rosetta_lua_1011}, {"node_at", rosetta_lua_1012}, {"triangle_at", rosetta_lua_1013}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "Mesh2D");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "Mesh2D");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fem::Mesh2D>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1014);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "Mesh2D");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "Mesh2D");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::fem::FEM2DResult
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"size", rosetta_lua_1015}, {"node_at", rosetta_lua_1016}, {"value_at", rosetta_lua_1017}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "FEM2DResult");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "FEM2DResult");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_pushcfunction(L, rosetta_lua_1015);
+            lua_pushcclosure(L, rosetta_lua::unary, 1);
+            lua_setfield(L, meta, "__len");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fem::FEM2DResult>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1018);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "FEM2DResult");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "FEM2DResult");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::fem::FEM2D
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"solve", rosetta_lua_1019}, {"solve_builtin", rosetta_lua_1020}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "FEM2D");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "FEM2D");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fem::FEM2D>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1021);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "FEM2D");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "FEM2D");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::filter::AlphaBetaState
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "AlphaBetaState");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"position", rosetta_lua_1022}, {"velocity", rosetta_lua_1024}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"position", rosetta_lua_1023}, {"velocity", rosetta_lua_1025}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "AlphaBetaState");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::AlphaBetaState>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1026);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "AlphaBetaState");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "AlphaBetaState");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::filter::AlphaBetaFilter
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"update", rosetta_lua_1027}, {"position", rosetta_lua_1028}, {"velocity", rosetta_lua_1029}, {"alpha", rosetta_lua_1030}, {"beta", rosetta_lua_1031}, {"dt", rosetta_lua_1032}, {"filter", rosetta_lua_1033}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "AlphaBetaFilter");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "AlphaBetaFilter");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::AlphaBetaFilter>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1034);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "AlphaBetaFilter");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "AlphaBetaFilter");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::filter::AlphaBetaGammaState
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "AlphaBetaGammaState");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"position", rosetta_lua_1035}, {"velocity", rosetta_lua_1037}, {"acceleration", rosetta_lua_1039}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"position", rosetta_lua_1036}, {"velocity", rosetta_lua_1038}, {"acceleration", rosetta_lua_1040}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "AlphaBetaGammaState");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::AlphaBetaGammaState>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1041);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "AlphaBetaGammaState");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "AlphaBetaGammaState");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::filter::AlphaBetaGammaFilter
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"update", rosetta_lua_1042}, {"position", rosetta_lua_1043}, {"velocity", rosetta_lua_1044}, {"acceleration", rosetta_lua_1045}, {"alpha", rosetta_lua_1046}, {"beta", rosetta_lua_1047}, {"gamma", rosetta_lua_1048}, {"dt", rosetta_lua_1049}, {"filter", rosetta_lua_1050}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "AlphaBetaGammaFilter");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "AlphaBetaGammaFilter");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::AlphaBetaGammaFilter>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1051);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "AlphaBetaGammaFilter");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "AlphaBetaGammaFilter");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::filter::KalmanState
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "KalmanState");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"x", rosetta_lua_1052}, {"P", rosetta_lua_1054}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"x", rosetta_lua_1053}, {"P", rosetta_lua_1055}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "KalmanState");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::KalmanState>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1056);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "KalmanState");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "KalmanState");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::filter::SmoothResult
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "SmoothResult");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"filtered", rosetta_lua_1057}, {"smoothed", rosetta_lua_1059}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"filtered", rosetta_lua_1058}, {"smoothed", rosetta_lua_1060}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "SmoothResult");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::SmoothResult>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1061);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "SmoothResult");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "SmoothResult");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::filter::KalmanFilter
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"predict", rosetta_lua_1062}, {"update", rosetta_lua_1063}, {"state", rosetta_lua_1064}, {"covariance", rosetta_lua_1065}, {"filter", rosetta_lua_1066}, {"smooth", rosetta_lua_1067}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "KalmanFilter");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "KalmanFilter");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::KalmanFilter>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1068);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "KalmanFilter");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "KalmanFilter");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::filter::VectorFunction
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"evaluate", rosetta_lua_1069}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "VectorFunction");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "VectorFunction");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::VectorFunction>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1070);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "VectorFunction");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "VectorFunction");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::filter::EnsembleKalmanFilter
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"predict", rosetta_lua_1071}, {"update", rosetta_lua_1072}, {"state", rosetta_lua_1073}, {"covariance", rosetta_lua_1074}, {"filter", rosetta_lua_1075}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "EnsembleKalmanFilter");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "EnsembleKalmanFilter");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::EnsembleKalmanFilter>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1076);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "EnsembleKalmanFilter");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "EnsembleKalmanFilter");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::filter::ExtendedKalmanFilter
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"predict", rosetta_lua_1077}, {"update", rosetta_lua_1078}, {"state", rosetta_lua_1079}, {"covariance", rosetta_lua_1080}, {"filter", rosetta_lua_1081}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ExtendedKalmanFilter");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "ExtendedKalmanFilter");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::ExtendedKalmanFilter>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1082);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ExtendedKalmanFilter");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ExtendedKalmanFilter");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::filter::InformationFilter
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"predict", rosetta_lua_1083}, {"update", rosetta_lua_1084}, {"state", rosetta_lua_1085}, {"covariance", rosetta_lua_1086}, {"filter", rosetta_lua_1087}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "InformationFilter");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "InformationFilter");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::InformationFilter>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1088);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "InformationFilter");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "InformationFilter");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::filter::ParticleFilter
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"predict", rosetta_lua_1089}, {"update", rosetta_lua_1090}, {"particles", rosetta_lua_1091}, {"weights", rosetta_lua_1092}, {"weighted_particles", rosetta_lua_1093}, {"weighted_weights", rosetta_lua_1094}, {"effective_sample_size", rosetta_lua_1095}, {"state", rosetta_lua_1096}, {"covariance", rosetta_lua_1097}, {"filter", rosetta_lua_1098}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ParticleFilter");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "ParticleFilter");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::ParticleFilter>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1099);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ParticleFilter");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ParticleFilter");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::filter::UnscentedKalmanFilter
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"predict", rosetta_lua_1100}, {"update", rosetta_lua_1101}, {"state", rosetta_lua_1102}, {"covariance", rosetta_lua_1103}, {"filter", rosetta_lua_1104}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "UnscentedKalmanFilter");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "UnscentedKalmanFilter");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::filter::UnscentedKalmanFilter>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1105);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "UnscentedKalmanFilter");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "UnscentedKalmanFilter");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::BoundingBox
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "BoundingBox");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"min", rosetta_lua_1106}, {"max", rosetta_lua_1108}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"min", rosetta_lua_1107}, {"max", rosetta_lua_1109}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "BoundingBox");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::BoundingBox>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1110);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "BoundingBox");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "BoundingBox");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::ClosestPairResult
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ClosestPairResult");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"a", rosetta_lua_1111}, {"b", rosetta_lua_1113}, {"distance", rosetta_lua_1115}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"a", rosetta_lua_1112}, {"b", rosetta_lua_1114}, {"distance", rosetta_lua_1116}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "ClosestPairResult");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::ClosestPairResult>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1117);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ClosestPairResult");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ClosestPairResult");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::ConvexHullOptions
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ConvexHullOptions");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"max_points", rosetta_lua_1118}, {"max_events", rosetta_lua_1120}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"max_points", rosetta_lua_1119}, {"max_events", rosetta_lua_1121}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "ConvexHullOptions");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::ConvexHullOptions>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1122);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ConvexHullOptions");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ConvexHullOptions");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::HullIndexedPoint
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "HullIndexedPoint");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"point", rosetta_lua_1123}, {"input_index", rosetta_lua_1125}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"point", rosetta_lua_1124}, {"input_index", rosetta_lua_1126}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "HullIndexedPoint");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::HullIndexedPoint>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1127);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "HullIndexedPoint");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "HullIndexedPoint");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::ConvexHullWork
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ConvexHullWork");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"input_points", rosetta_lua_1128}, {"distinct_points", rosetta_lua_1130}, {"sort_comparisons", rosetta_lua_1132}, {"duplicate_comparisons", rosetta_lua_1134}, {"orientation_tests", rosetta_lua_1136}, {"pushes", rosetta_lua_1138}, {"pops", rosetta_lua_1140}, {"max_stack", rosetta_lua_1142}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"input_points", rosetta_lua_1129}, {"distinct_points", rosetta_lua_1131}, {"sort_comparisons", rosetta_lua_1133}, {"duplicate_comparisons", rosetta_lua_1135}, {"orientation_tests", rosetta_lua_1137}, {"pushes", rosetta_lua_1139}, {"pops", rosetta_lua_1141}, {"max_stack", rosetta_lua_1143}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "ConvexHullWork");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::ConvexHullWork>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1144);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ConvexHullWork");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ConvexHullWork");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::HullEvent
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "HullEvent");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"pass", rosetta_lua_1145}, {"action", rosetta_lua_1147}, {"candidate", rosetta_lua_1149}, {"point", rosetta_lua_1151}, {"a", rosetta_lua_1153}, {"b", rosetta_lua_1155}, {"turn", rosetta_lua_1157}, {"stack_size", rosetta_lua_1159}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"pass", rosetta_lua_1146}, {"action", rosetta_lua_1148}, {"candidate", rosetta_lua_1150}, {"point", rosetta_lua_1152}, {"a", rosetta_lua_1154}, {"b", rosetta_lua_1156}, {"turn", rosetta_lua_1158}, {"stack_size", rosetta_lua_1160}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "HullEvent");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::HullEvent>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1161);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "HullEvent");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "HullEvent");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::ConvexHullAnalysis
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ConvexHullAnalysis");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"hull", rosetta_lua_1162}, {"input_indices", rosetta_lua_1164}, {"work", rosetta_lua_1166}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"hull", rosetta_lua_1163}, {"input_indices", rosetta_lua_1165}, {"work", rosetta_lua_1167}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "ConvexHullAnalysis");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::ConvexHullAnalysis>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1168);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ConvexHullAnalysis");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ConvexHullAnalysis");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::ConvexHullTrace
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ConvexHullTrace");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"analysis", rosetta_lua_1169}, {"sorted", rosetta_lua_1171}, {"events", rosetta_lua_1173}, {"lower", rosetta_lua_1175}, {"upper", rosetta_lua_1177}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"analysis", rosetta_lua_1170}, {"sorted", rosetta_lua_1172}, {"events", rosetta_lua_1174}, {"lower", rosetta_lua_1176}, {"upper", rosetta_lua_1178}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "ConvexHullTrace");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::ConvexHullTrace>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1179);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ConvexHullTrace");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ConvexHullTrace");
             lua_settop(L, cls - 1);
         }
         { // datamunge::geometry::DTWResult
@@ -9587,7 +10142,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"distance", rosetta_lua_1089}, {"path_a", rosetta_lua_1091}, {"path_b", rosetta_lua_1093}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"distance", rosetta_lua_1180}, {"path_a", rosetta_lua_1182}, {"path_b", rosetta_lua_1184}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -9595,7 +10150,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"distance", rosetta_lua_1090}, {"path_a", rosetta_lua_1092}, {"path_b", rosetta_lua_1094}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"distance", rosetta_lua_1181}, {"path_a", rosetta_lua_1183}, {"path_b", rosetta_lua_1185}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "DTWResult");
@@ -9611,7 +10166,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::DTWResult>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1095);
+            lua_pushcfunction(L, rosetta_lua_1186);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "DTWResult");
             lua_setfield(L, -2, "__name");
@@ -9636,7 +10191,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"cells", rosetta_lua_1096}, {"predecessor_reads", rosetta_lua_1098}, {"traceback_steps", rosetta_lua_1100}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"cells", rosetta_lua_1187}, {"predecessor_reads", rosetta_lua_1189}, {"traceback_steps", rosetta_lua_1191}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -9644,7 +10199,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"cells", rosetta_lua_1097}, {"predecessor_reads", rosetta_lua_1099}, {"traceback_steps", rosetta_lua_1101}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"cells", rosetta_lua_1188}, {"predecessor_reads", rosetta_lua_1190}, {"traceback_steps", rosetta_lua_1192}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "DTWWork");
@@ -9660,7 +10215,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::DTWWork>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1102);
+            lua_pushcfunction(L, rosetta_lua_1193);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "DTWWork");
             lua_setfield(L, -2, "__name");
@@ -9685,7 +10240,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"result", rosetta_lua_1103}, {"work", rosetta_lua_1105}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"result", rosetta_lua_1194}, {"work", rosetta_lua_1196}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -9693,7 +10248,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"result", rosetta_lua_1104}, {"work", rosetta_lua_1106}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"result", rosetta_lua_1195}, {"work", rosetta_lua_1197}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "DTWComputation");
@@ -9709,7 +10264,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::DTWComputation>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1107);
+            lua_pushcfunction(L, rosetta_lua_1198);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "DTWComputation");
             lua_setfield(L, -2, "__name");
@@ -9734,7 +10289,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"a", rosetta_lua_1108}, {"b", rosetta_lua_1110}, {"cumulative", rosetta_lua_1112}, {"predecessors", rosetta_lua_1114}, {"result", rosetta_lua_1116}, {"work", rosetta_lua_1118}, {"captured_entries", rosetta_lua_1120}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"a", rosetta_lua_1199}, {"b", rosetta_lua_1201}, {"cumulative", rosetta_lua_1203}, {"predecessors", rosetta_lua_1205}, {"result", rosetta_lua_1207}, {"work", rosetta_lua_1209}, {"captured_entries", rosetta_lua_1211}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -9742,7 +10297,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"a", rosetta_lua_1109}, {"b", rosetta_lua_1111}, {"cumulative", rosetta_lua_1113}, {"predecessors", rosetta_lua_1115}, {"result", rosetta_lua_1117}, {"work", rosetta_lua_1119}, {"captured_entries", rosetta_lua_1121}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"a", rosetta_lua_1200}, {"b", rosetta_lua_1202}, {"cumulative", rosetta_lua_1204}, {"predecessors", rosetta_lua_1206}, {"result", rosetta_lua_1208}, {"work", rosetta_lua_1210}, {"captured_entries", rosetta_lua_1212}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "DTWTrace");
@@ -9758,7 +10313,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::DTWTrace>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1122);
+            lua_pushcfunction(L, rosetta_lua_1213);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "DTWTrace");
             lua_setfield(L, -2, "__name");
@@ -9767,13 +10322,160 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, module, "DTWTrace");
             lua_settop(L, cls - 1);
         }
+        { // datamunge::geometry::KDNearestProbe
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "KDNearestProbe");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"action", rosetta_lua_1214}, {"original_index", rosetta_lua_1216}, {"child_index", rosetta_lua_1218}, {"axis", rosetta_lua_1220}, {"best_index_before", rosetta_lua_1222}, {"best_index_after", rosetta_lua_1224}, {"explore_far", rosetta_lua_1226}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"action", rosetta_lua_1215}, {"original_index", rosetta_lua_1217}, {"child_index", rosetta_lua_1219}, {"axis", rosetta_lua_1221}, {"best_index_before", rosetta_lua_1223}, {"best_index_after", rosetta_lua_1225}, {"explore_far", rosetta_lua_1227}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "KDNearestProbe");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::KDNearestProbe>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1228);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "KDNearestProbe");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "KDNearestProbe");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::KDSearchWork
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "KDSearchWork");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"visited_nodes", rosetta_lua_1229}, {"plane_tests", rosetta_lua_1231}, {"pruned_subtrees", rosetta_lua_1233}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"visited_nodes", rosetta_lua_1230}, {"plane_tests", rosetta_lua_1232}, {"pruned_subtrees", rosetta_lua_1234}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "KDSearchWork");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::KDSearchWork>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1235);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "KDSearchWork");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "KDSearchWork");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::KDNearestTrace
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "KDNearestTrace");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"query", rosetta_lua_1236}, {"point", rosetta_lua_1238}, {"original_index", rosetta_lua_1240}, {"points", rosetta_lua_1242}, {"work", rosetta_lua_1244}, {"probes", rosetta_lua_1246}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"query", rosetta_lua_1237}, {"point", rosetta_lua_1239}, {"original_index", rosetta_lua_1241}, {"points", rosetta_lua_1243}, {"work", rosetta_lua_1245}, {"probes", rosetta_lua_1247}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "KDNearestTrace");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::KDNearestTrace>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1248);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "KDNearestTrace");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "KDNearestTrace");
+            lua_settop(L, cls - 1);
+        }
         { // datamunge::geometry::KDTree2D
             lua_newtable(L);
             const int cls = lua_gettop(L);
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"empty", rosetta_lua_1123}, {"size", rosetta_lua_1124}, {"nearest", rosetta_lua_1125}, {"k_nearest", rosetta_lua_1126}, {"points_in_radius", rosetta_lua_1127}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"empty", rosetta_lua_1249}, {"size", rosetta_lua_1250}, {"nearest", rosetta_lua_1251}, {"k_nearest", rosetta_lua_1252}, {"points_in_radius", rosetta_lua_1253}, {"nearest_trace", rosetta_lua_1254}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -9801,12 +10503,12 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__eq");
             lua_pushcfunction(L, rosetta_lua::object_tostring);
             lua_setfield(L, meta, "__tostring");
-            lua_pushcfunction(L, rosetta_lua_1124);
+            lua_pushcfunction(L, rosetta_lua_1250);
             lua_pushcclosure(L, rosetta_lua::unary, 1);
             lua_setfield(L, meta, "__len");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::KDTree2D>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1128);
+            lua_pushcfunction(L, rosetta_lua_1255);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "KDTree2D");
             lua_setfield(L, -2, "__name");
@@ -9831,7 +10533,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"center", rosetta_lua_1129}, {"radius", rosetta_lua_1131}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"center", rosetta_lua_1256}, {"radius", rosetta_lua_1258}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -9839,7 +10541,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"center", rosetta_lua_1130}, {"radius", rosetta_lua_1132}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"center", rosetta_lua_1257}, {"radius", rosetta_lua_1259}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "Circle");
@@ -9855,13 +10557,454 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::Circle>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1133);
+            lua_pushcfunction(L, rosetta_lua_1260);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "Circle");
             lua_setfield(L, -2, "__name");
             lua_setmetatable(L, cls);
             lua_pushvalue(L, cls);
             lua_setfield(L, module, "Circle");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::EnclosingCircleEvent
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "EnclosingCircleEvent");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"depth", rosetta_lua_1261}, {"input_index", rosetta_lua_1263}, {"contained", rosetta_lua_1265}, {"before", rosetta_lua_1267}, {"after", rosetta_lua_1269}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"depth", rosetta_lua_1262}, {"input_index", rosetta_lua_1264}, {"contained", rosetta_lua_1266}, {"before", rosetta_lua_1268}, {"after", rosetta_lua_1270}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "EnclosingCircleEvent");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::EnclosingCircleEvent>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1271);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "EnclosingCircleEvent");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "EnclosingCircleEvent");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::EnclosingCircleTrace
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "EnclosingCircleTrace");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"input", rosetta_lua_1272}, {"shuffled", rosetta_lua_1274}, {"permutation", rosetta_lua_1276}, {"initial", rosetta_lua_1278}, {"result", rosetta_lua_1280}, {"events", rosetta_lua_1282}, {"captured_entries", rosetta_lua_1284}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"input", rosetta_lua_1273}, {"shuffled", rosetta_lua_1275}, {"permutation", rosetta_lua_1277}, {"initial", rosetta_lua_1279}, {"result", rosetta_lua_1281}, {"events", rosetta_lua_1283}, {"captured_entries", rosetta_lua_1285}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "EnclosingCircleTrace");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::EnclosingCircleTrace>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1286);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "EnclosingCircleTrace");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "EnclosingCircleTrace");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::EnclosingCircleCheck
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "EnclosingCircleCheck");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"residuals", rosetta_lua_1287}, {"outside", rosetta_lua_1289}, {"near_boundary", rosetta_lua_1291}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"residuals", rosetta_lua_1288}, {"outside", rosetta_lua_1290}, {"near_boundary", rosetta_lua_1292}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "EnclosingCircleCheck");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::EnclosingCircleCheck>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1293);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "EnclosingCircleCheck");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "EnclosingCircleCheck");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::SegmentIntersectionRun
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "SegmentIntersectionRun");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"contact", rosetta_lua_1294}, {"orientations", rosetta_lua_1296}, {"orientation_tests", rosetta_lua_1298}, {"bounding_tests", rosetta_lua_1300}, {"first", rosetta_lua_1302}, {"second", rosetta_lua_1304}, {"point_constructed", rosetta_lua_1306}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"contact", rosetta_lua_1295}, {"orientations", rosetta_lua_1297}, {"orientation_tests", rosetta_lua_1299}, {"bounding_tests", rosetta_lua_1301}, {"first", rosetta_lua_1303}, {"second", rosetta_lua_1305}, {"point_constructed", rosetta_lua_1307}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "SegmentIntersectionRun");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::SegmentIntersectionRun>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1308);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "SegmentIntersectionRun");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "SegmentIntersectionRun");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::PolygonEarCandidate
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "PolygonEarCandidate");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"ring_size", rosetta_lua_1309}, {"triangle", rosetta_lua_1311}, {"orientation", rosetta_lua_1313}, {"containment_tests", rosetta_lua_1315}, {"has_blocker", rosetta_lua_1317}, {"blocker", rosetta_lua_1319}, {"clipped", rosetta_lua_1321}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"ring_size", rosetta_lua_1310}, {"triangle", rosetta_lua_1312}, {"orientation", rosetta_lua_1314}, {"containment_tests", rosetta_lua_1316}, {"has_blocker", rosetta_lua_1318}, {"blocker", rosetta_lua_1320}, {"clipped", rosetta_lua_1322}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "PolygonEarCandidate");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::PolygonEarCandidate>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1323);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "PolygonEarCandidate");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "PolygonEarCandidate");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::PolygonEarClip
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "PolygonEarClip");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"triangle", rosetta_lua_1324}, {"remaining", rosetta_lua_1326}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"triangle", rosetta_lua_1325}, {"remaining", rosetta_lua_1327}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "PolygonEarClip");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::PolygonEarClip>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1328);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "PolygonEarClip");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "PolygonEarClip");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::PolygonTriangulationOptions
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "PolygonTriangulationOptions");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"max_predicates", rosetta_lua_1329}, {"max_trace_entries", rosetta_lua_1331}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"max_predicates", rosetta_lua_1330}, {"max_trace_entries", rosetta_lua_1332}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "PolygonTriangulationOptions");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::PolygonTriangulationOptions>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1333);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "PolygonTriangulationOptions");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "PolygonTriangulationOptions");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::PolygonTriangulationRun
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "PolygonTriangulationRun");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"triangles", rosetta_lua_1334}, {"reversed", rosetta_lua_1336}, {"orientations", rosetta_lua_1338}, {"candidates", rosetta_lua_1340}, {"containment_tests", rosetta_lua_1342}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"triangles", rosetta_lua_1335}, {"reversed", rosetta_lua_1337}, {"orientations", rosetta_lua_1339}, {"candidates", rosetta_lua_1341}, {"containment_tests", rosetta_lua_1343}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "PolygonTriangulationRun");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::PolygonTriangulationRun>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1344);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "PolygonTriangulationRun");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "PolygonTriangulationRun");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::PolygonTriangulationTrace
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "PolygonTriangulationTrace");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"run", rosetta_lua_1345}, {"initial_ring", rosetta_lua_1347}, {"candidates", rosetta_lua_1349}, {"clips", rosetta_lua_1351}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"run", rosetta_lua_1346}, {"initial_ring", rosetta_lua_1348}, {"candidates", rosetta_lua_1350}, {"clips", rosetta_lua_1352}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "PolygonTriangulationTrace");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::PolygonTriangulationTrace>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1353);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "PolygonTriangulationTrace");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "PolygonTriangulationTrace");
             lua_settop(L, cls - 1);
         }
         { // datamunge::geometry::DiameterResult
@@ -9880,7 +11023,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"a", rosetta_lua_1134}, {"b", rosetta_lua_1136}, {"distance", rosetta_lua_1138}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"a", rosetta_lua_1354}, {"b", rosetta_lua_1356}, {"distance", rosetta_lua_1358}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -9888,7 +11031,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"a", rosetta_lua_1135}, {"b", rosetta_lua_1137}, {"distance", rosetta_lua_1139}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"a", rosetta_lua_1355}, {"b", rosetta_lua_1357}, {"distance", rosetta_lua_1359}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "DiameterResult");
@@ -9904,7 +11047,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::DiameterResult>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1140);
+            lua_pushcfunction(L, rosetta_lua_1360);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "DiameterResult");
             lua_setfield(L, -2, "__name");
@@ -9913,7 +11056,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, module, "DiameterResult");
             lua_settop(L, cls - 1);
         }
-        { // datamunge::geometry::MinimumBoundingRectangle
+        { // datamunge::geometry::DiameterOptions
             lua_newtable(L);
             const int cls = lua_gettop(L);
             lua_pushboolean(L, 1);
@@ -9924,12 +11067,12 @@ int rosetta_lua_open(lua_State* L) {
             const int meta = lua_gettop(L);
             lua_pushboolean(L, 1);
             lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "MinimumBoundingRectangle");
+            lua_pushliteral(L, "DiameterOptions");
             lua_setfield(L, meta, "__name");
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"corners", rosetta_lua_1141}, {"width", rosetta_lua_1143}, {"height", rosetta_lua_1145}, {"area", rosetta_lua_1147}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"max_points", rosetta_lua_1361}, {"max_events", rosetta_lua_1363}, {"max_trace_entries", rosetta_lua_1365}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -9937,10 +11080,10 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"corners", rosetta_lua_1142}, {"width", rosetta_lua_1144}, {"height", rosetta_lua_1146}, {"area", rosetta_lua_1148}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"max_points", rosetta_lua_1362}, {"max_events", rosetta_lua_1364}, {"max_trace_entries", rosetta_lua_1366}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
-            lua_pushliteral(L, "MinimumBoundingRectangle");
+            lua_pushliteral(L, "DiameterOptions");
             lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
             lua_setfield(L, meta, "__newindex");
             lua_pushcfunction(L, rosetta_lua::object_gc);
@@ -9951,15 +11094,113 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__eq");
             lua_pushcfunction(L, rosetta_lua::object_tostring);
             lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::MinimumBoundingRectangle>::value);
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::DiameterOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1149);
+            lua_pushcfunction(L, rosetta_lua_1367);
             lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "MinimumBoundingRectangle");
+            lua_pushliteral(L, "DiameterOptions");
             lua_setfield(L, -2, "__name");
             lua_setmetatable(L, cls);
             lua_pushvalue(L, cls);
-            lua_setfield(L, module, "MinimumBoundingRectangle");
+            lua_setfield(L, module, "DiameterOptions");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::CaliperEvent
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "CaliperEvent");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"kind", rosetta_lua_1368}, {"first", rosetta_lua_1370}, {"second", rosetta_lua_1372}, {"next", rosetta_lua_1374}, {"area_sign", rosetta_lua_1376}, {"distance", rosetta_lua_1378}, {"improved", rosetta_lua_1380}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"kind", rosetta_lua_1369}, {"first", rosetta_lua_1371}, {"second", rosetta_lua_1373}, {"next", rosetta_lua_1375}, {"area_sign", rosetta_lua_1377}, {"distance", rosetta_lua_1379}, {"improved", rosetta_lua_1381}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "CaliperEvent");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::CaliperEvent>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1382);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "CaliperEvent");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "CaliperEvent");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::geometry::DiameterRun
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "DiameterRun");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"result", rosetta_lua_1383}, {"hull", rosetta_lua_1385}, {"area_tests", rosetta_lua_1387}, {"pair_tests", rosetta_lua_1389}, {"pointer_advances", rosetta_lua_1391}, {"events", rosetta_lua_1393}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"result", rosetta_lua_1384}, {"hull", rosetta_lua_1386}, {"area_tests", rosetta_lua_1388}, {"pair_tests", rosetta_lua_1390}, {"pointer_advances", rosetta_lua_1392}, {"events", rosetta_lua_1394}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "DiameterRun");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::DiameterRun>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1395);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "DiameterRun");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "DiameterRun");
             lua_settop(L, cls - 1);
         }
         { // datamunge::geometry::VoronoiDiagram
@@ -9978,7 +11219,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"vertices", rosetta_lua_1150}, {"cells", rosetta_lua_1152}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"vertices", rosetta_lua_1396}, {"cells", rosetta_lua_1398}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -9986,7 +11227,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"vertices", rosetta_lua_1151}, {"cells", rosetta_lua_1153}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"vertices", rosetta_lua_1397}, {"cells", rosetta_lua_1399}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "VoronoiDiagram");
@@ -10002,7 +11243,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::geometry::VoronoiDiagram>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1154);
+            lua_pushcfunction(L, rosetta_lua_1400);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "VoronoiDiagram");
             lua_setfield(L, -2, "__name");
@@ -10017,7 +11258,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"rows", rosetta_lua_1155}, {"cols", rosetta_lua_1156}, {"is_sparse", rosetta_lua_1157}, {"transpose", rosetta_lua_1158}, {"multiply", rosetta_lua_1159}, {"inverse_action", rosetta_lua_1160}, {"solve", rosetta_lua_1161}, {"eval", rosetta_lua_1162}, {"values", rosetta_lua_1163}, {"text", rosetta_lua_1164}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"rows", rosetta_lua_1401}, {"cols", rosetta_lua_1402}, {"is_sparse", rosetta_lua_1403}, {"transpose", rosetta_lua_1404}, {"multiply", rosetta_lua_1405}, {"inverse_action", rosetta_lua_1406}, {"solve", rosetta_lua_1407}, {"eval", rosetta_lua_1408}, {"values", rosetta_lua_1409}, {"text", rosetta_lua_1410}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -10047,7 +11288,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::LinalgMatrix>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1165);
+            lua_pushcfunction(L, rosetta_lua_1411);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "LinalgMatrix");
             lua_setfield(L, -2, "__name");
@@ -10062,7 +11303,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"evaluate", rosetta_lua_1166}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"evaluate", rosetta_lua_1412}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -10092,7 +11333,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::ode::RHS>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1167);
+            lua_pushcfunction(L, rosetta_lua_1413);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "RHS");
             lua_setfield(L, -2, "__name");
@@ -10117,7 +11358,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"method", rosetta_lua_1168}, {"multistep_order", rosetta_lua_1170}, {"step_size", rosetta_lua_1172}, {"abs_tol", rosetta_lua_1174}, {"rel_tol", rosetta_lua_1176}, {"max_step", rosetta_lua_1178}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"method", rosetta_lua_1414}, {"multistep_order", rosetta_lua_1416}, {"step_size", rosetta_lua_1418}, {"abs_tol", rosetta_lua_1420}, {"rel_tol", rosetta_lua_1422}, {"max_step", rosetta_lua_1424}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -10125,7 +11366,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"method", rosetta_lua_1169}, {"multistep_order", rosetta_lua_1171}, {"step_size", rosetta_lua_1173}, {"abs_tol", rosetta_lua_1175}, {"rel_tol", rosetta_lua_1177}, {"max_step", rosetta_lua_1179}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"method", rosetta_lua_1415}, {"multistep_order", rosetta_lua_1417}, {"step_size", rosetta_lua_1419}, {"abs_tol", rosetta_lua_1421}, {"rel_tol", rosetta_lua_1423}, {"max_step", rosetta_lua_1425}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "ODEOptions");
@@ -10141,7 +11382,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::ode::ODEOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1180);
+            lua_pushcfunction(L, rosetta_lua_1426);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "ODEOptions");
             lua_setfield(L, -2, "__name");
@@ -10150,13 +11391,62 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, module, "ODEOptions");
             lua_settop(L, cls - 1);
         }
+        { // datamunge::ode::ODEExecutionLimits
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ODEExecutionLimits");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"max_attempts", rosetta_lua_1427}, {"max_evaluations", rosetta_lua_1429}, {"max_solution_entries", rosetta_lua_1431}, {"max_trace_entries", rosetta_lua_1433}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"max_attempts", rosetta_lua_1428}, {"max_evaluations", rosetta_lua_1430}, {"max_solution_entries", rosetta_lua_1432}, {"max_trace_entries", rosetta_lua_1434}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "ODEExecutionLimits");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::ode::ODEExecutionLimits>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1435);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ODEExecutionLimits");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ODEExecutionLimits");
+            lua_settop(L, cls - 1);
+        }
         { // datamunge::ode::ODESolution
             lua_newtable(L);
             const int cls = lua_gettop(L);
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"size", rosetta_lua_1181}, {"time_at", rosetta_lua_1182}, {"state_at", rosetta_lua_1183}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"size", rosetta_lua_1436}, {"time_at", rosetta_lua_1437}, {"state_at", rosetta_lua_1438}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -10170,7 +11460,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"steps_taken", rosetta_lua_1184}, {"function_evaluations", rosetta_lua_1186}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"steps_taken", rosetta_lua_1439}, {"function_evaluations", rosetta_lua_1441}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -10178,7 +11468,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"steps_taken", rosetta_lua_1185}, {"function_evaluations", rosetta_lua_1187}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"steps_taken", rosetta_lua_1440}, {"function_evaluations", rosetta_lua_1442}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "ODESolution");
@@ -10192,12 +11482,12 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__eq");
             lua_pushcfunction(L, rosetta_lua::object_tostring);
             lua_setfield(L, meta, "__tostring");
-            lua_pushcfunction(L, rosetta_lua_1181);
+            lua_pushcfunction(L, rosetta_lua_1436);
             lua_pushcclosure(L, rosetta_lua::unary, 1);
             lua_setfield(L, meta, "__len");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::ode::ODESolution>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1188);
+            lua_pushcfunction(L, rosetta_lua_1443);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "ODESolution");
             lua_setfield(L, -2, "__name");
@@ -10206,13 +11496,160 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, module, "ODESolution");
             lua_settop(L, cls - 1);
         }
+        { // datamunge::ode::ODEEvaluation
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ODEEvaluation");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"time", rosetta_lua_1444}, {"state", rosetta_lua_1446}, {"derivative", rosetta_lua_1448}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"time", rosetta_lua_1445}, {"state", rosetta_lua_1447}, {"derivative", rosetta_lua_1449}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "ODEEvaluation");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::ode::ODEEvaluation>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1450);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ODEEvaluation");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ODEEvaluation");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::ode::ODEAttempt
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ODEAttempt");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"kind", rosetta_lua_1451}, {"time_before", rosetta_lua_1453}, {"step", rosetta_lua_1455}, {"before", rosetta_lua_1457}, {"proposed", rosetta_lua_1459}, {"time_after", rosetta_lua_1461}, {"error_norm", rosetta_lua_1463}, {"error_widened", rosetta_lua_1465}, {"accepted", rosetta_lua_1467}, {"evaluation_begin", rosetta_lua_1469}, {"evaluation_end", rosetta_lua_1471}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"kind", rosetta_lua_1452}, {"time_before", rosetta_lua_1454}, {"step", rosetta_lua_1456}, {"before", rosetta_lua_1458}, {"proposed", rosetta_lua_1460}, {"time_after", rosetta_lua_1462}, {"error_norm", rosetta_lua_1464}, {"error_widened", rosetta_lua_1466}, {"accepted", rosetta_lua_1468}, {"evaluation_begin", rosetta_lua_1470}, {"evaluation_end", rosetta_lua_1472}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "ODEAttempt");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::ode::ODEAttempt>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1473);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ODEAttempt");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ODEAttempt");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::ode::ODETrace
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ODETrace");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"options", rosetta_lua_1474}, {"limits", rosetta_lua_1476}, {"initial_state", rosetta_lua_1478}, {"start", rosetta_lua_1480}, {"end_", rosetta_lua_1482}, {"solution", rosetta_lua_1484}, {"evaluations", rosetta_lua_1486}, {"attempts", rosetta_lua_1488}, {"captured_entries", rosetta_lua_1490}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"options", rosetta_lua_1475}, {"limits", rosetta_lua_1477}, {"initial_state", rosetta_lua_1479}, {"start", rosetta_lua_1481}, {"end_", rosetta_lua_1483}, {"solution", rosetta_lua_1485}, {"evaluations", rosetta_lua_1487}, {"attempts", rosetta_lua_1489}, {"captured_entries", rosetta_lua_1491}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "ODETrace");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::ode::ODETrace>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1492);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ODETrace");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ODETrace");
+            lua_settop(L, cls - 1);
+        }
         { // datamunge::ode::ODESolver
             lua_newtable(L);
             const int cls = lua_gettop(L);
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"solve", rosetta_lua_1189}, {"solve_builtin", rosetta_lua_1190}, {"options", rosetta_lua_1191}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"solve", rosetta_lua_1493}, {"solve_with_limits", rosetta_lua_1494}, {"trace", rosetta_lua_1495}, {"solve_builtin", rosetta_lua_1496}, {"solve_builtin_with_limits", rosetta_lua_1497}, {"trace_builtin", rosetta_lua_1498}, {"options", rosetta_lua_1499}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -10242,7 +11679,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::ode::ODESolver>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1192);
+            lua_pushcfunction(L, rosetta_lua_1500);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "ODESolver");
             lua_setfield(L, -2, "__name");
@@ -10267,7 +11704,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"archive_size", rosetta_lua_1193}, {"samples_per_iteration", rosetta_lua_1195}, {"locality", rosetta_lua_1197}, {"convergence_speed", rosetta_lua_1199}, {"max_iterations", rosetta_lua_1201}, {"tolerance", rosetta_lua_1203}, {"seed", rosetta_lua_1205}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"archive_size", rosetta_lua_1501}, {"samples_per_iteration", rosetta_lua_1503}, {"locality", rosetta_lua_1505}, {"convergence_speed", rosetta_lua_1507}, {"max_iterations", rosetta_lua_1509}, {"tolerance", rosetta_lua_1511}, {"seed", rosetta_lua_1513}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -10275,7 +11712,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"archive_size", rosetta_lua_1194}, {"samples_per_iteration", rosetta_lua_1196}, {"locality", rosetta_lua_1198}, {"convergence_speed", rosetta_lua_1200}, {"max_iterations", rosetta_lua_1202}, {"tolerance", rosetta_lua_1204}, {"seed", rosetta_lua_1206}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"archive_size", rosetta_lua_1502}, {"samples_per_iteration", rosetta_lua_1504}, {"locality", rosetta_lua_1506}, {"convergence_speed", rosetta_lua_1508}, {"max_iterations", rosetta_lua_1510}, {"tolerance", rosetta_lua_1512}, {"seed", rosetta_lua_1514}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "ACOROptions");
@@ -10291,7 +11728,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::ACOROptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1207);
+            lua_pushcfunction(L, rosetta_lua_1515);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "ACOROptions");
             lua_setfield(L, -2, "__name");
@@ -10306,7 +11743,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1208}, {"options", rosetta_lua_1209}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1516}, {"options", rosetta_lua_1517}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -10336,7 +11773,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::ACOR>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1210);
+            lua_pushcfunction(L, rosetta_lua_1518);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "ACOR");
             lua_setfield(L, -2, "__name");
@@ -10361,7 +11798,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1211}, {"beta1", rosetta_lua_1213}, {"beta2", rosetta_lua_1215}, {"epsilon", rosetta_lua_1217}, {"max_iterations", rosetta_lua_1219}, {"tolerance", rosetta_lua_1221}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1519}, {"beta1", rosetta_lua_1521}, {"beta2", rosetta_lua_1523}, {"epsilon", rosetta_lua_1525}, {"max_iterations", rosetta_lua_1527}, {"tolerance", rosetta_lua_1529}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -10369,7 +11806,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1212}, {"beta1", rosetta_lua_1214}, {"beta2", rosetta_lua_1216}, {"epsilon", rosetta_lua_1218}, {"max_iterations", rosetta_lua_1220}, {"tolerance", rosetta_lua_1222}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1520}, {"beta1", rosetta_lua_1522}, {"beta2", rosetta_lua_1524}, {"epsilon", rosetta_lua_1526}, {"max_iterations", rosetta_lua_1528}, {"tolerance", rosetta_lua_1530}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "AdamOptions");
@@ -10385,7 +11822,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::AdamOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1223);
+            lua_pushcfunction(L, rosetta_lua_1531);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "AdamOptions");
             lua_setfield(L, -2, "__name");
@@ -10400,7 +11837,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1224}, {"options", rosetta_lua_1225}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1532}, {"options", rosetta_lua_1533}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -10430,7 +11867,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::Adam>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1226);
+            lua_pushcfunction(L, rosetta_lua_1534);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "Adam");
             lua_setfield(L, -2, "__name");
@@ -10455,7 +11892,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1227}, {"epsilon", rosetta_lua_1229}, {"max_iterations", rosetta_lua_1231}, {"tolerance", rosetta_lua_1233}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1535}, {"epsilon", rosetta_lua_1537}, {"max_iterations", rosetta_lua_1539}, {"tolerance", rosetta_lua_1541}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -10463,7 +11900,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1228}, {"epsilon", rosetta_lua_1230}, {"max_iterations", rosetta_lua_1232}, {"tolerance", rosetta_lua_1234}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1536}, {"epsilon", rosetta_lua_1538}, {"max_iterations", rosetta_lua_1540}, {"tolerance", rosetta_lua_1542}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "AdaGradOptions");
@@ -10479,7 +11916,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::AdaGradOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1235);
+            lua_pushcfunction(L, rosetta_lua_1543);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "AdaGradOptions");
             lua_setfield(L, -2, "__name");
@@ -10494,7 +11931,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1236}, {"options", rosetta_lua_1237}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1544}, {"options", rosetta_lua_1545}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -10524,7 +11961,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::AdaGrad>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1238);
+            lua_pushcfunction(L, rosetta_lua_1546);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "AdaGrad");
             lua_setfield(L, -2, "__name");
@@ -10549,7 +11986,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"decay_rate", rosetta_lua_1239}, {"epsilon", rosetta_lua_1241}, {"max_iterations", rosetta_lua_1243}, {"tolerance", rosetta_lua_1245}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"decay_rate", rosetta_lua_1547}, {"epsilon", rosetta_lua_1549}, {"max_iterations", rosetta_lua_1551}, {"tolerance", rosetta_lua_1553}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -10557,7 +11994,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"decay_rate", rosetta_lua_1240}, {"epsilon", rosetta_lua_1242}, {"max_iterations", rosetta_lua_1244}, {"tolerance", rosetta_lua_1246}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"decay_rate", rosetta_lua_1548}, {"epsilon", rosetta_lua_1550}, {"max_iterations", rosetta_lua_1552}, {"tolerance", rosetta_lua_1554}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "AdaDeltaOptions");
@@ -10573,7 +12010,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::AdaDeltaOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1247);
+            lua_pushcfunction(L, rosetta_lua_1555);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "AdaDeltaOptions");
             lua_setfield(L, -2, "__name");
@@ -10588,7 +12025,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1248}, {"options", rosetta_lua_1249}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1556}, {"options", rosetta_lua_1557}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -10618,7 +12055,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::AdaDelta>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1250);
+            lua_pushcfunction(L, rosetta_lua_1558);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "AdaDelta");
             lua_setfield(L, -2, "__name");
@@ -10643,7 +12080,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1251}, {"beta1", rosetta_lua_1253}, {"beta2", rosetta_lua_1255}, {"epsilon", rosetta_lua_1257}, {"max_iterations", rosetta_lua_1259}, {"tolerance", rosetta_lua_1261}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1559}, {"beta1", rosetta_lua_1561}, {"beta2", rosetta_lua_1563}, {"epsilon", rosetta_lua_1565}, {"max_iterations", rosetta_lua_1567}, {"tolerance", rosetta_lua_1569}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -10651,7 +12088,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1252}, {"beta1", rosetta_lua_1254}, {"beta2", rosetta_lua_1256}, {"epsilon", rosetta_lua_1258}, {"max_iterations", rosetta_lua_1260}, {"tolerance", rosetta_lua_1262}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1560}, {"beta1", rosetta_lua_1562}, {"beta2", rosetta_lua_1564}, {"epsilon", rosetta_lua_1566}, {"max_iterations", rosetta_lua_1568}, {"tolerance", rosetta_lua_1570}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "AMSGradOptions");
@@ -10667,7 +12104,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::AMSGradOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1263);
+            lua_pushcfunction(L, rosetta_lua_1571);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "AMSGradOptions");
             lua_setfield(L, -2, "__name");
@@ -10682,7 +12119,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1264}, {"options", rosetta_lua_1265}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1572}, {"options", rosetta_lua_1573}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -10712,7 +12149,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::AMSGrad>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1266);
+            lua_pushcfunction(L, rosetta_lua_1574);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "AMSGrad");
             lua_setfield(L, -2, "__name");
@@ -10737,7 +12174,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1267}, {"abandonment_limit", rosetta_lua_1269}, {"max_generations", rosetta_lua_1271}, {"tolerance", rosetta_lua_1273}, {"seed", rosetta_lua_1275}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1575}, {"abandonment_limit", rosetta_lua_1577}, {"max_generations", rosetta_lua_1579}, {"tolerance", rosetta_lua_1581}, {"seed", rosetta_lua_1583}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -10745,7 +12182,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1268}, {"abandonment_limit", rosetta_lua_1270}, {"max_generations", rosetta_lua_1272}, {"tolerance", rosetta_lua_1274}, {"seed", rosetta_lua_1276}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1576}, {"abandonment_limit", rosetta_lua_1578}, {"max_generations", rosetta_lua_1580}, {"tolerance", rosetta_lua_1582}, {"seed", rosetta_lua_1584}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "ArtificialBeeColonyOptions");
@@ -10761,7 +12198,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::ArtificialBeeColonyOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1277);
+            lua_pushcfunction(L, rosetta_lua_1585);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "ArtificialBeeColonyOptions");
             lua_setfield(L, -2, "__name");
@@ -10776,7 +12213,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1278}, {"options", rosetta_lua_1279}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1586}, {"options", rosetta_lua_1587}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -10806,7 +12243,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::ArtificialBeeColony>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1280);
+            lua_pushcfunction(L, rosetta_lua_1588);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "ArtificialBeeColony");
             lua_setfield(L, -2, "__name");
@@ -10831,7 +12268,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1281}, {"initial_penalty", rosetta_lua_1283}, {"max_outer_iterations", rosetta_lua_1285}, {"inner_iterations", rosetta_lua_1287}, {"tolerance", rosetta_lua_1289}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1589}, {"initial_penalty", rosetta_lua_1591}, {"max_outer_iterations", rosetta_lua_1593}, {"inner_iterations", rosetta_lua_1595}, {"tolerance", rosetta_lua_1597}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -10839,7 +12276,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1282}, {"initial_penalty", rosetta_lua_1284}, {"max_outer_iterations", rosetta_lua_1286}, {"inner_iterations", rosetta_lua_1288}, {"tolerance", rosetta_lua_1290}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1590}, {"initial_penalty", rosetta_lua_1592}, {"max_outer_iterations", rosetta_lua_1594}, {"inner_iterations", rosetta_lua_1596}, {"tolerance", rosetta_lua_1598}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "AugmentedLagrangianOptions");
@@ -10855,7 +12292,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::AugmentedLagrangianOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1291);
+            lua_pushcfunction(L, rosetta_lua_1599);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "AugmentedLagrangianOptions");
             lua_setfield(L, -2, "__name");
@@ -10870,7 +12307,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1292}, {"options", rosetta_lua_1293}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1600}, {"options", rosetta_lua_1601}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -10900,7 +12337,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::AugmentedLagrangian>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1294);
+            lua_pushcfunction(L, rosetta_lua_1602);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "AugmentedLagrangian");
             lua_setfield(L, -2, "__name");
@@ -10915,7 +12352,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"fit", rosetta_lua_1295}, {"acquisition", rosetta_lua_1296}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"fit", rosetta_lua_1603}, {"acquisition", rosetta_lua_1604}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -10945,7 +12382,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::BayesianSurrogate>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1297);
+            lua_pushcfunction(L, rosetta_lua_1605);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "BayesianSurrogate");
             lua_setfield(L, -2, "__name");
@@ -10970,7 +12407,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"initial_samples", rosetta_lua_1298}, {"max_iterations", rosetta_lua_1300}, {"seed", rosetta_lua_1302}, {"candidates", rosetta_lua_1304}, {"refine_iterations", rosetta_lua_1306}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"initial_samples", rosetta_lua_1606}, {"max_iterations", rosetta_lua_1608}, {"seed", rosetta_lua_1610}, {"candidates", rosetta_lua_1612}, {"refine_iterations", rosetta_lua_1614}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -10978,7 +12415,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"initial_samples", rosetta_lua_1299}, {"max_iterations", rosetta_lua_1301}, {"seed", rosetta_lua_1303}, {"candidates", rosetta_lua_1305}, {"refine_iterations", rosetta_lua_1307}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"initial_samples", rosetta_lua_1607}, {"max_iterations", rosetta_lua_1609}, {"seed", rosetta_lua_1611}, {"candidates", rosetta_lua_1613}, {"refine_iterations", rosetta_lua_1615}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "BayesianOptimizationOptions");
@@ -10994,7 +12431,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::BayesianOptimizationOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1308);
+            lua_pushcfunction(L, rosetta_lua_1616);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "BayesianOptimizationOptions");
             lua_setfield(L, -2, "__name");
@@ -11019,7 +12456,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"best_point", rosetta_lua_1309}, {"best_value", rosetta_lua_1311}, {"points", rosetta_lua_1313}, {"values", rosetta_lua_1315}, {"best_values", rosetta_lua_1317}, {"acquisition_values", rosetta_lua_1319}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"best_point", rosetta_lua_1617}, {"best_value", rosetta_lua_1619}, {"points", rosetta_lua_1621}, {"values", rosetta_lua_1623}, {"best_values", rosetta_lua_1625}, {"acquisition_values", rosetta_lua_1627}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -11027,7 +12464,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"best_point", rosetta_lua_1310}, {"best_value", rosetta_lua_1312}, {"points", rosetta_lua_1314}, {"values", rosetta_lua_1316}, {"best_values", rosetta_lua_1318}, {"acquisition_values", rosetta_lua_1320}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"best_point", rosetta_lua_1618}, {"best_value", rosetta_lua_1620}, {"points", rosetta_lua_1622}, {"values", rosetta_lua_1624}, {"best_values", rosetta_lua_1626}, {"acquisition_values", rosetta_lua_1628}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "BayesianOptimizationResult");
@@ -11043,7 +12480,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::BayesianOptimizationResult>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1321);
+            lua_pushcfunction(L, rosetta_lua_1629);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "BayesianOptimizationResult");
             lua_setfield(L, -2, "__name");
@@ -11058,7 +12495,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"run", rosetta_lua_1322}, {"optimize", rosetta_lua_1323}, {"options", rosetta_lua_1324}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"run", rosetta_lua_1630}, {"optimize", rosetta_lua_1631}, {"options", rosetta_lua_1632}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -11088,7 +12525,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::BayesianOptimization>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1325);
+            lua_pushcfunction(L, rosetta_lua_1633);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "BayesianOptimization");
             lua_setfield(L, -2, "__name");
@@ -11113,7 +12550,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"max_iterations", rosetta_lua_1326}, {"tolerance", rosetta_lua_1328}, {"armijo_c1", rosetta_lua_1330}, {"backtracking_factor", rosetta_lua_1332}, {"max_line_search_trials", rosetta_lua_1334}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"max_iterations", rosetta_lua_1634}, {"tolerance", rosetta_lua_1636}, {"armijo_c1", rosetta_lua_1638}, {"backtracking_factor", rosetta_lua_1640}, {"max_line_search_trials", rosetta_lua_1642}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -11121,7 +12558,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"max_iterations", rosetta_lua_1327}, {"tolerance", rosetta_lua_1329}, {"armijo_c1", rosetta_lua_1331}, {"backtracking_factor", rosetta_lua_1333}, {"max_line_search_trials", rosetta_lua_1335}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"max_iterations", rosetta_lua_1635}, {"tolerance", rosetta_lua_1637}, {"armijo_c1", rosetta_lua_1639}, {"backtracking_factor", rosetta_lua_1641}, {"max_line_search_trials", rosetta_lua_1643}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "ConjugateGradientOptions");
@@ -11137,7 +12574,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::ConjugateGradientOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1336);
+            lua_pushcfunction(L, rosetta_lua_1644);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "ConjugateGradientOptions");
             lua_setfield(L, -2, "__name");
@@ -11152,7 +12589,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1337}, {"options", rosetta_lua_1338}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1645}, {"options", rosetta_lua_1646}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -11182,7 +12619,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::ConjugateGradient>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1339);
+            lua_pushcfunction(L, rosetta_lua_1647);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "ConjugateGradient");
             lua_setfield(L, -2, "__name");
@@ -11207,7 +12644,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1340}, {"initial_step_size", rosetta_lua_1342}, {"max_generations", rosetta_lua_1344}, {"tolerance", rosetta_lua_1346}, {"seed", rosetta_lua_1348}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1648}, {"initial_step_size", rosetta_lua_1650}, {"max_generations", rosetta_lua_1652}, {"tolerance", rosetta_lua_1654}, {"seed", rosetta_lua_1656}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -11215,7 +12652,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1341}, {"initial_step_size", rosetta_lua_1343}, {"max_generations", rosetta_lua_1345}, {"tolerance", rosetta_lua_1347}, {"seed", rosetta_lua_1349}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1649}, {"initial_step_size", rosetta_lua_1651}, {"max_generations", rosetta_lua_1653}, {"tolerance", rosetta_lua_1655}, {"seed", rosetta_lua_1657}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "CMAESOptions");
@@ -11231,7 +12668,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::CMAESOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1350);
+            lua_pushcfunction(L, rosetta_lua_1658);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "CMAESOptions");
             lua_setfield(L, -2, "__name");
@@ -11246,7 +12683,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1351}, {"options", rosetta_lua_1352}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1659}, {"options", rosetta_lua_1660}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -11276,7 +12713,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::CMAES>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1353);
+            lua_pushcfunction(L, rosetta_lua_1661);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "CMAES");
             lua_setfield(L, -2, "__name");
@@ -11301,7 +12738,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1354}, {"max_iterations", rosetta_lua_1356}, {"tolerance", rosetta_lua_1358}, {"armijo_c1", rosetta_lua_1360}, {"backtracking_factor", rosetta_lua_1362}, {"max_line_search_trials", rosetta_lua_1364}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1662}, {"max_iterations", rosetta_lua_1664}, {"tolerance", rosetta_lua_1666}, {"armijo_c1", rosetta_lua_1668}, {"backtracking_factor", rosetta_lua_1670}, {"max_line_search_trials", rosetta_lua_1672}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -11309,7 +12746,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1355}, {"max_iterations", rosetta_lua_1357}, {"tolerance", rosetta_lua_1359}, {"armijo_c1", rosetta_lua_1361}, {"backtracking_factor", rosetta_lua_1363}, {"max_line_search_trials", rosetta_lua_1365}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1663}, {"max_iterations", rosetta_lua_1665}, {"tolerance", rosetta_lua_1667}, {"armijo_c1", rosetta_lua_1669}, {"backtracking_factor", rosetta_lua_1671}, {"max_line_search_trials", rosetta_lua_1673}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "CoordinateDescentOptions");
@@ -11325,7 +12762,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::CoordinateDescentOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1366);
+            lua_pushcfunction(L, rosetta_lua_1674);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "CoordinateDescentOptions");
             lua_setfield(L, -2, "__name");
@@ -11340,7 +12777,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1367}, {"options", rosetta_lua_1368}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1675}, {"options", rosetta_lua_1676}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -11370,7 +12807,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::CoordinateDescent>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1369);
+            lua_pushcfunction(L, rosetta_lua_1677);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "CoordinateDescent");
             lua_setfield(L, -2, "__name");
@@ -11395,7 +12832,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1370}, {"elite_ratio", rosetta_lua_1372}, {"initial_std_dev", rosetta_lua_1374}, {"smoothing", rosetta_lua_1376}, {"max_iterations", rosetta_lua_1378}, {"tolerance", rosetta_lua_1380}, {"seed", rosetta_lua_1382}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1678}, {"elite_ratio", rosetta_lua_1680}, {"initial_std_dev", rosetta_lua_1682}, {"smoothing", rosetta_lua_1684}, {"max_iterations", rosetta_lua_1686}, {"tolerance", rosetta_lua_1688}, {"seed", rosetta_lua_1690}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -11403,7 +12840,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1371}, {"elite_ratio", rosetta_lua_1373}, {"initial_std_dev", rosetta_lua_1375}, {"smoothing", rosetta_lua_1377}, {"max_iterations", rosetta_lua_1379}, {"tolerance", rosetta_lua_1381}, {"seed", rosetta_lua_1383}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1679}, {"elite_ratio", rosetta_lua_1681}, {"initial_std_dev", rosetta_lua_1683}, {"smoothing", rosetta_lua_1685}, {"max_iterations", rosetta_lua_1687}, {"tolerance", rosetta_lua_1689}, {"seed", rosetta_lua_1691}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "CrossEntropyMethodOptions");
@@ -11419,7 +12856,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::CrossEntropyMethodOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1384);
+            lua_pushcfunction(L, rosetta_lua_1692);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "CrossEntropyMethodOptions");
             lua_setfield(L, -2, "__name");
@@ -11434,7 +12871,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1385}, {"options", rosetta_lua_1386}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1693}, {"options", rosetta_lua_1694}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -11464,7 +12901,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::CrossEntropyMethod>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1387);
+            lua_pushcfunction(L, rosetta_lua_1695);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "CrossEntropyMethod");
             lua_setfield(L, -2, "__name");
@@ -11489,7 +12926,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1388}, {"discovery_rate", rosetta_lua_1390}, {"levy_beta", rosetta_lua_1392}, {"step_scale", rosetta_lua_1394}, {"max_iterations", rosetta_lua_1396}, {"tolerance", rosetta_lua_1398}, {"seed", rosetta_lua_1400}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1696}, {"discovery_rate", rosetta_lua_1698}, {"levy_beta", rosetta_lua_1700}, {"step_scale", rosetta_lua_1702}, {"max_iterations", rosetta_lua_1704}, {"tolerance", rosetta_lua_1706}, {"seed", rosetta_lua_1708}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -11497,7 +12934,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1389}, {"discovery_rate", rosetta_lua_1391}, {"levy_beta", rosetta_lua_1393}, {"step_scale", rosetta_lua_1395}, {"max_iterations", rosetta_lua_1397}, {"tolerance", rosetta_lua_1399}, {"seed", rosetta_lua_1401}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1697}, {"discovery_rate", rosetta_lua_1699}, {"levy_beta", rosetta_lua_1701}, {"step_scale", rosetta_lua_1703}, {"max_iterations", rosetta_lua_1705}, {"tolerance", rosetta_lua_1707}, {"seed", rosetta_lua_1709}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "CuckooSearchOptions");
@@ -11513,7 +12950,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::CuckooSearchOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1402);
+            lua_pushcfunction(L, rosetta_lua_1710);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "CuckooSearchOptions");
             lua_setfield(L, -2, "__name");
@@ -11528,7 +12965,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1403}, {"options", rosetta_lua_1404}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1711}, {"options", rosetta_lua_1712}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -11558,7 +12995,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::CuckooSearch>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1405);
+            lua_pushcfunction(L, rosetta_lua_1713);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "CuckooSearch");
             lua_setfield(L, -2, "__name");
@@ -11583,7 +13020,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1406}, {"max_generations", rosetta_lua_1408}, {"differential_weight", rosetta_lua_1410}, {"crossover_rate", rosetta_lua_1412}, {"mutation_strategy", rosetta_lua_1414}, {"crossover_strategy", rosetta_lua_1416}, {"tolerance", rosetta_lua_1418}, {"seed", rosetta_lua_1420}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1714}, {"max_generations", rosetta_lua_1716}, {"differential_weight", rosetta_lua_1718}, {"crossover_rate", rosetta_lua_1720}, {"mutation_strategy", rosetta_lua_1722}, {"crossover_strategy", rosetta_lua_1724}, {"tolerance", rosetta_lua_1726}, {"seed", rosetta_lua_1728}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -11591,7 +13028,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1407}, {"max_generations", rosetta_lua_1409}, {"differential_weight", rosetta_lua_1411}, {"crossover_rate", rosetta_lua_1413}, {"mutation_strategy", rosetta_lua_1415}, {"crossover_strategy", rosetta_lua_1417}, {"tolerance", rosetta_lua_1419}, {"seed", rosetta_lua_1421}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1715}, {"max_generations", rosetta_lua_1717}, {"differential_weight", rosetta_lua_1719}, {"crossover_rate", rosetta_lua_1721}, {"mutation_strategy", rosetta_lua_1723}, {"crossover_strategy", rosetta_lua_1725}, {"tolerance", rosetta_lua_1727}, {"seed", rosetta_lua_1729}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "DEOptions");
@@ -11607,7 +13044,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::DEOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1422);
+            lua_pushcfunction(L, rosetta_lua_1730);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "DEOptions");
             lua_setfield(L, -2, "__name");
@@ -11622,7 +13059,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1423}, {"options", rosetta_lua_1424}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1731}, {"options", rosetta_lua_1732}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -11652,7 +13089,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::DifferentialEvolution>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1425);
+            lua_pushcfunction(L, rosetta_lua_1733);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "DifferentialEvolution");
             lua_setfield(L, -2, "__name");
@@ -11677,7 +13114,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1426}, {"selection_ratio", rosetta_lua_1428}, {"initial_std_dev", rosetta_lua_1430}, {"covariance_regularization", rosetta_lua_1432}, {"max_generations", rosetta_lua_1434}, {"tolerance", rosetta_lua_1436}, {"seed", rosetta_lua_1438}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1734}, {"selection_ratio", rosetta_lua_1736}, {"initial_std_dev", rosetta_lua_1738}, {"covariance_regularization", rosetta_lua_1740}, {"max_generations", rosetta_lua_1742}, {"tolerance", rosetta_lua_1744}, {"seed", rosetta_lua_1746}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -11685,7 +13122,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1427}, {"selection_ratio", rosetta_lua_1429}, {"initial_std_dev", rosetta_lua_1431}, {"covariance_regularization", rosetta_lua_1433}, {"max_generations", rosetta_lua_1435}, {"tolerance", rosetta_lua_1437}, {"seed", rosetta_lua_1439}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1735}, {"selection_ratio", rosetta_lua_1737}, {"initial_std_dev", rosetta_lua_1739}, {"covariance_regularization", rosetta_lua_1741}, {"max_generations", rosetta_lua_1743}, {"tolerance", rosetta_lua_1745}, {"seed", rosetta_lua_1747}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "EstimationOfDistributionOptions");
@@ -11701,7 +13138,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::EstimationOfDistributionOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1440);
+            lua_pushcfunction(L, rosetta_lua_1748);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "EstimationOfDistributionOptions");
             lua_setfield(L, -2, "__name");
@@ -11716,7 +13153,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1441}, {"options", rosetta_lua_1442}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1749}, {"options", rosetta_lua_1750}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -11746,7 +13183,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::EstimationOfDistribution>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1443);
+            lua_pushcfunction(L, rosetta_lua_1751);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "EstimationOfDistribution");
             lua_setfield(L, -2, "__name");
@@ -11771,7 +13208,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"mu", rosetta_lua_1444}, {"offspring_size", rosetta_lua_1446}, {"strategy", rosetta_lua_1448}, {"initial_step_size", rosetta_lua_1450}, {"max_generations", rosetta_lua_1452}, {"tolerance", rosetta_lua_1454}, {"seed", rosetta_lua_1456}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"mu", rosetta_lua_1752}, {"offspring_size", rosetta_lua_1754}, {"strategy", rosetta_lua_1756}, {"initial_step_size", rosetta_lua_1758}, {"max_generations", rosetta_lua_1760}, {"tolerance", rosetta_lua_1762}, {"seed", rosetta_lua_1764}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -11779,7 +13216,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"mu", rosetta_lua_1445}, {"offspring_size", rosetta_lua_1447}, {"strategy", rosetta_lua_1449}, {"initial_step_size", rosetta_lua_1451}, {"max_generations", rosetta_lua_1453}, {"tolerance", rosetta_lua_1455}, {"seed", rosetta_lua_1457}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"mu", rosetta_lua_1753}, {"offspring_size", rosetta_lua_1755}, {"strategy", rosetta_lua_1757}, {"initial_step_size", rosetta_lua_1759}, {"max_generations", rosetta_lua_1761}, {"tolerance", rosetta_lua_1763}, {"seed", rosetta_lua_1765}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "EvolutionStrategyOptions");
@@ -11795,7 +13232,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::EvolutionStrategyOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1458);
+            lua_pushcfunction(L, rosetta_lua_1766);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "EvolutionStrategyOptions");
             lua_setfield(L, -2, "__name");
@@ -11810,7 +13247,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1459}, {"options", rosetta_lua_1460}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1767}, {"options", rosetta_lua_1768}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -11840,7 +13277,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::EvolutionStrategy>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1461);
+            lua_pushcfunction(L, rosetta_lua_1769);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "EvolutionStrategy");
             lua_setfield(L, -2, "__name");
@@ -11865,7 +13302,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1462}, {"attractiveness_at_zero", rosetta_lua_1464}, {"light_absorption", rosetta_lua_1466}, {"randomization_step", rosetta_lua_1468}, {"randomization_decay", rosetta_lua_1470}, {"max_iterations", rosetta_lua_1472}, {"tolerance", rosetta_lua_1474}, {"seed", rosetta_lua_1476}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1770}, {"attractiveness_at_zero", rosetta_lua_1772}, {"light_absorption", rosetta_lua_1774}, {"randomization_step", rosetta_lua_1776}, {"randomization_decay", rosetta_lua_1778}, {"max_iterations", rosetta_lua_1780}, {"tolerance", rosetta_lua_1782}, {"seed", rosetta_lua_1784}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -11873,7 +13310,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1463}, {"attractiveness_at_zero", rosetta_lua_1465}, {"light_absorption", rosetta_lua_1467}, {"randomization_step", rosetta_lua_1469}, {"randomization_decay", rosetta_lua_1471}, {"max_iterations", rosetta_lua_1473}, {"tolerance", rosetta_lua_1475}, {"seed", rosetta_lua_1477}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1771}, {"attractiveness_at_zero", rosetta_lua_1773}, {"light_absorption", rosetta_lua_1775}, {"randomization_step", rosetta_lua_1777}, {"randomization_decay", rosetta_lua_1779}, {"max_iterations", rosetta_lua_1781}, {"tolerance", rosetta_lua_1783}, {"seed", rosetta_lua_1785}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "FireflyAlgorithmOptions");
@@ -11889,7 +13326,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::FireflyAlgorithmOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1478);
+            lua_pushcfunction(L, rosetta_lua_1786);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "FireflyAlgorithmOptions");
             lua_setfield(L, -2, "__name");
@@ -11904,7 +13341,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1479}, {"options", rosetta_lua_1480}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1787}, {"options", rosetta_lua_1788}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -11934,7 +13371,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::FireflyAlgorithm>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1481);
+            lua_pushcfunction(L, rosetta_lua_1789);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "FireflyAlgorithm");
             lua_setfield(L, -2, "__name");
@@ -11959,7 +13396,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1482}, {"max_iterations", rosetta_lua_1484}, {"tolerance", rosetta_lua_1486}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1790}, {"max_iterations", rosetta_lua_1792}, {"tolerance", rosetta_lua_1794}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -11967,7 +13404,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1483}, {"max_iterations", rosetta_lua_1485}, {"tolerance", rosetta_lua_1487}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1791}, {"max_iterations", rosetta_lua_1793}, {"tolerance", rosetta_lua_1795}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "FISTAOptions");
@@ -11983,7 +13420,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::FISTAOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1488);
+            lua_pushcfunction(L, rosetta_lua_1796);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "FISTAOptions");
             lua_setfield(L, -2, "__name");
@@ -11998,7 +13435,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1489}, {"options", rosetta_lua_1490}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1797}, {"options", rosetta_lua_1798}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -12028,7 +13465,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::FISTA>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1491);
+            lua_pushcfunction(L, rosetta_lua_1799);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "FISTA");
             lua_setfield(L, -2, "__name");
@@ -12053,7 +13490,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1492}, {"max_generations", rosetta_lua_1494}, {"crossover_rate", rosetta_lua_1496}, {"mutation_rate", rosetta_lua_1498}, {"mutation_std_dev", rosetta_lua_1500}, {"selection_strategy", rosetta_lua_1502}, {"tournament_size", rosetta_lua_1504}, {"crossover_strategy", rosetta_lua_1506}, {"blend_alpha", rosetta_lua_1508}, {"elitism", rosetta_lua_1510}, {"elite_count", rosetta_lua_1512}, {"tolerance", rosetta_lua_1514}, {"seed", rosetta_lua_1516}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1800}, {"max_generations", rosetta_lua_1802}, {"crossover_rate", rosetta_lua_1804}, {"mutation_rate", rosetta_lua_1806}, {"mutation_std_dev", rosetta_lua_1808}, {"selection_strategy", rosetta_lua_1810}, {"tournament_size", rosetta_lua_1812}, {"crossover_strategy", rosetta_lua_1814}, {"blend_alpha", rosetta_lua_1816}, {"elitism", rosetta_lua_1818}, {"elite_count", rosetta_lua_1820}, {"tolerance", rosetta_lua_1822}, {"seed", rosetta_lua_1824}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -12061,7 +13498,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1493}, {"max_generations", rosetta_lua_1495}, {"crossover_rate", rosetta_lua_1497}, {"mutation_rate", rosetta_lua_1499}, {"mutation_std_dev", rosetta_lua_1501}, {"selection_strategy", rosetta_lua_1503}, {"tournament_size", rosetta_lua_1505}, {"crossover_strategy", rosetta_lua_1507}, {"blend_alpha", rosetta_lua_1509}, {"elitism", rosetta_lua_1511}, {"elite_count", rosetta_lua_1513}, {"tolerance", rosetta_lua_1515}, {"seed", rosetta_lua_1517}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1801}, {"max_generations", rosetta_lua_1803}, {"crossover_rate", rosetta_lua_1805}, {"mutation_rate", rosetta_lua_1807}, {"mutation_std_dev", rosetta_lua_1809}, {"selection_strategy", rosetta_lua_1811}, {"tournament_size", rosetta_lua_1813}, {"crossover_strategy", rosetta_lua_1815}, {"blend_alpha", rosetta_lua_1817}, {"elitism", rosetta_lua_1819}, {"elite_count", rosetta_lua_1821}, {"tolerance", rosetta_lua_1823}, {"seed", rosetta_lua_1825}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "GAOptions");
@@ -12077,7 +13514,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::GAOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1518);
+            lua_pushcfunction(L, rosetta_lua_1826);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "GAOptions");
             lua_setfield(L, -2, "__name");
@@ -12092,7 +13529,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1519}, {"options", rosetta_lua_1520}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1827}, {"options", rosetta_lua_1828}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -12122,7 +13559,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::GeneticAlgorithm>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1521);
+            lua_pushcfunction(L, rosetta_lua_1829);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "GeneticAlgorithm");
             lua_setfield(L, -2, "__name");
@@ -12147,7 +13584,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1522}, {"momentum", rosetta_lua_1524}, {"max_iterations", rosetta_lua_1526}, {"tolerance", rosetta_lua_1528}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1830}, {"momentum", rosetta_lua_1832}, {"max_iterations", rosetta_lua_1834}, {"tolerance", rosetta_lua_1836}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -12155,7 +13592,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1523}, {"momentum", rosetta_lua_1525}, {"max_iterations", rosetta_lua_1527}, {"tolerance", rosetta_lua_1529}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1831}, {"momentum", rosetta_lua_1833}, {"max_iterations", rosetta_lua_1835}, {"tolerance", rosetta_lua_1837}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "GradientDescentOptions");
@@ -12171,7 +13608,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::GradientDescentOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1530);
+            lua_pushcfunction(L, rosetta_lua_1838);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "GradientDescentOptions");
             lua_setfield(L, -2, "__name");
@@ -12186,7 +13623,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1531}, {"options", rosetta_lua_1532}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1839}, {"options", rosetta_lua_1840}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -12216,7 +13653,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::GradientDescent>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1533);
+            lua_pushcfunction(L, rosetta_lua_1841);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "GradientDescent");
             lua_setfield(L, -2, "__name");
@@ -12241,7 +13678,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1534}, {"max_iterations", rosetta_lua_1536}, {"tolerance", rosetta_lua_1538}, {"seed", rosetta_lua_1540}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1842}, {"max_iterations", rosetta_lua_1844}, {"tolerance", rosetta_lua_1846}, {"seed", rosetta_lua_1848}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -12249,7 +13686,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1535}, {"max_iterations", rosetta_lua_1537}, {"tolerance", rosetta_lua_1539}, {"seed", rosetta_lua_1541}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1843}, {"max_iterations", rosetta_lua_1845}, {"tolerance", rosetta_lua_1847}, {"seed", rosetta_lua_1849}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "GreyWolfOptimizerOptions");
@@ -12265,7 +13702,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::GreyWolfOptimizerOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1542);
+            lua_pushcfunction(L, rosetta_lua_1850);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "GreyWolfOptimizerOptions");
             lua_setfield(L, -2, "__name");
@@ -12280,7 +13717,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1543}, {"options", rosetta_lua_1544}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1851}, {"options", rosetta_lua_1852}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -12310,7 +13747,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::GreyWolfOptimizer>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1545);
+            lua_pushcfunction(L, rosetta_lua_1853);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "GreyWolfOptimizer");
             lua_setfield(L, -2, "__name");
@@ -12335,7 +13772,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1546}, {"memory_consideration_rate", rosetta_lua_1548}, {"pitch_adjustment_rate", rosetta_lua_1550}, {"bandwidth_fraction", rosetta_lua_1552}, {"max_iterations", rosetta_lua_1554}, {"tolerance", rosetta_lua_1556}, {"seed", rosetta_lua_1558}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1854}, {"memory_consideration_rate", rosetta_lua_1856}, {"pitch_adjustment_rate", rosetta_lua_1858}, {"bandwidth_fraction", rosetta_lua_1860}, {"max_iterations", rosetta_lua_1862}, {"tolerance", rosetta_lua_1864}, {"seed", rosetta_lua_1866}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -12343,7 +13780,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1547}, {"memory_consideration_rate", rosetta_lua_1549}, {"pitch_adjustment_rate", rosetta_lua_1551}, {"bandwidth_fraction", rosetta_lua_1553}, {"max_iterations", rosetta_lua_1555}, {"tolerance", rosetta_lua_1557}, {"seed", rosetta_lua_1559}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1855}, {"memory_consideration_rate", rosetta_lua_1857}, {"pitch_adjustment_rate", rosetta_lua_1859}, {"bandwidth_fraction", rosetta_lua_1861}, {"max_iterations", rosetta_lua_1863}, {"tolerance", rosetta_lua_1865}, {"seed", rosetta_lua_1867}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "HarmonySearchOptions");
@@ -12359,7 +13796,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::HarmonySearchOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1560);
+            lua_pushcfunction(L, rosetta_lua_1868);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "HarmonySearchOptions");
             lua_setfield(L, -2, "__name");
@@ -12374,7 +13811,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1561}, {"options", rosetta_lua_1562}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1869}, {"options", rosetta_lua_1870}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -12404,7 +13841,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::HarmonySearch>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1563);
+            lua_pushcfunction(L, rosetta_lua_1871);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "HarmonySearch");
             lua_setfield(L, -2, "__name");
@@ -12429,7 +13866,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1564}, {"initial_barrier", rosetta_lua_1566}, {"barrier_decay", rosetta_lua_1568}, {"max_outer_iterations", rosetta_lua_1570}, {"inner_iterations", rosetta_lua_1572}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1872}, {"initial_barrier", rosetta_lua_1874}, {"barrier_decay", rosetta_lua_1876}, {"max_outer_iterations", rosetta_lua_1878}, {"inner_iterations", rosetta_lua_1880}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -12437,7 +13874,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1565}, {"initial_barrier", rosetta_lua_1567}, {"barrier_decay", rosetta_lua_1569}, {"max_outer_iterations", rosetta_lua_1571}, {"inner_iterations", rosetta_lua_1573}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1873}, {"initial_barrier", rosetta_lua_1875}, {"barrier_decay", rosetta_lua_1877}, {"max_outer_iterations", rosetta_lua_1879}, {"inner_iterations", rosetta_lua_1881}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "InteriorPointOptions");
@@ -12453,7 +13890,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::InteriorPointOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1574);
+            lua_pushcfunction(L, rosetta_lua_1882);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "InteriorPointOptions");
             lua_setfield(L, -2, "__name");
@@ -12468,7 +13905,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1575}, {"options", rosetta_lua_1576}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1883}, {"options", rosetta_lua_1884}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -12498,1047 +13935,13 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::InteriorPoint>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1577);
+            lua_pushcfunction(L, rosetta_lua_1885);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "InteriorPoint");
             lua_setfield(L, -2, "__name");
             lua_setmetatable(L, cls);
             lua_pushvalue(L, cls);
             lua_setfield(L, module, "InteriorPoint");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::LBFGSOptions
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "LBFGSOptions");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"max_iterations", rosetta_lua_1578}, {"tolerance", rosetta_lua_1580}, {"history_size", rosetta_lua_1582}, {"armijo_c1", rosetta_lua_1584}, {"wolfe_c2", rosetta_lua_1586}, {"max_line_search_trials", rosetta_lua_1588}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"max_iterations", rosetta_lua_1579}, {"tolerance", rosetta_lua_1581}, {"history_size", rosetta_lua_1583}, {"armijo_c1", rosetta_lua_1585}, {"wolfe_c2", rosetta_lua_1587}, {"max_line_search_trials", rosetta_lua_1589}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "LBFGSOptions");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::LBFGSOptions>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1590);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "LBFGSOptions");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "LBFGSOptions");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::LBFGS
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1591}, {"options", rosetta_lua_1592}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "LBFGS");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "LBFGS");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::LBFGS>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1593);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "LBFGS");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "LBFGS");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::LevenbergMarquardtOptions
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "LevenbergMarquardtOptions");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"initial_damping", rosetta_lua_1594}, {"max_iterations", rosetta_lua_1596}, {"tolerance", rosetta_lua_1598}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"initial_damping", rosetta_lua_1595}, {"max_iterations", rosetta_lua_1597}, {"tolerance", rosetta_lua_1599}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "LevenbergMarquardtOptions");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::LevenbergMarquardtOptions>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1600);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "LevenbergMarquardtOptions");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "LevenbergMarquardtOptions");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::LevenbergMarquardt
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1601}, {"options", rosetta_lua_1602}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "LevenbergMarquardt");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "LevenbergMarquardt");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::LevenbergMarquardt>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1603);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "LevenbergMarquardt");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "LevenbergMarquardt");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::NelderMeadOptions
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "NelderMeadOptions");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"initial_simplex_scale", rosetta_lua_1604}, {"reflection", rosetta_lua_1606}, {"expansion", rosetta_lua_1608}, {"contraction", rosetta_lua_1610}, {"shrink", rosetta_lua_1612}, {"max_iterations", rosetta_lua_1614}, {"tolerance", rosetta_lua_1616}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"initial_simplex_scale", rosetta_lua_1605}, {"reflection", rosetta_lua_1607}, {"expansion", rosetta_lua_1609}, {"contraction", rosetta_lua_1611}, {"shrink", rosetta_lua_1613}, {"max_iterations", rosetta_lua_1615}, {"tolerance", rosetta_lua_1617}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "NelderMeadOptions");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::NelderMeadOptions>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1618);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "NelderMeadOptions");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "NelderMeadOptions");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::NelderMead
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1619}, {"options", rosetta_lua_1620}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "NelderMead");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "NelderMead");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::NelderMead>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1621);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "NelderMead");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "NelderMead");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::NesterovAcceleratedGradientOptions
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "NesterovAcceleratedGradientOptions");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1622}, {"momentum", rosetta_lua_1624}, {"max_iterations", rosetta_lua_1626}, {"tolerance", rosetta_lua_1628}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1623}, {"momentum", rosetta_lua_1625}, {"max_iterations", rosetta_lua_1627}, {"tolerance", rosetta_lua_1629}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "NesterovAcceleratedGradientOptions");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::NesterovAcceleratedGradientOptions>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1630);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "NesterovAcceleratedGradientOptions");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "NesterovAcceleratedGradientOptions");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::NesterovAcceleratedGradient
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1631}, {"options", rosetta_lua_1632}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "NesterovAcceleratedGradient");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "NesterovAcceleratedGradient");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::NesterovAcceleratedGradient>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1633);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "NesterovAcceleratedGradient");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "NesterovAcceleratedGradient");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::NadamOptions
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "NadamOptions");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1634}, {"beta1", rosetta_lua_1636}, {"beta2", rosetta_lua_1638}, {"epsilon", rosetta_lua_1640}, {"max_iterations", rosetta_lua_1642}, {"tolerance", rosetta_lua_1644}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1635}, {"beta1", rosetta_lua_1637}, {"beta2", rosetta_lua_1639}, {"epsilon", rosetta_lua_1641}, {"max_iterations", rosetta_lua_1643}, {"tolerance", rosetta_lua_1645}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "NadamOptions");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::NadamOptions>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1646);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "NadamOptions");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "NadamOptions");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::Nadam
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1647}, {"options", rosetta_lua_1648}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "Nadam");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "Nadam");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::Nadam>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1649);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "Nadam");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "Nadam");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::NewtonOptions
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "NewtonOptions");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"max_iterations", rosetta_lua_1650}, {"tolerance", rosetta_lua_1652}, {"damping", rosetta_lua_1654}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"max_iterations", rosetta_lua_1651}, {"tolerance", rosetta_lua_1653}, {"damping", rosetta_lua_1655}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "NewtonOptions");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::NewtonOptions>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1656);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "NewtonOptions");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "NewtonOptions");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::Newton
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1657}, {"options", rosetta_lua_1658}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "Newton");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "Newton");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::Newton>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1659);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "Newton");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "Newton");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::ParallelTemperingOptions
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "ParallelTemperingOptions");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"num_replicas", rosetta_lua_1660}, {"initial_temperature", rosetta_lua_1662}, {"final_temperature", rosetta_lua_1664}, {"step_std_dev", rosetta_lua_1666}, {"swap_interval", rosetta_lua_1668}, {"max_sweeps", rosetta_lua_1670}, {"seed", rosetta_lua_1672}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"num_replicas", rosetta_lua_1661}, {"initial_temperature", rosetta_lua_1663}, {"final_temperature", rosetta_lua_1665}, {"step_std_dev", rosetta_lua_1667}, {"swap_interval", rosetta_lua_1669}, {"max_sweeps", rosetta_lua_1671}, {"seed", rosetta_lua_1673}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "ParallelTemperingOptions");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::ParallelTemperingOptions>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1674);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "ParallelTemperingOptions");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "ParallelTemperingOptions");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::ParallelTempering
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1675}, {"options", rosetta_lua_1676}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "ParallelTempering");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "ParallelTempering");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::ParallelTempering>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1677);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "ParallelTempering");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "ParallelTempering");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::PSOOptions
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "PSOOptions");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1678}, {"max_iterations", rosetta_lua_1680}, {"inertia_weight", rosetta_lua_1682}, {"cognitive_coefficient", rosetta_lua_1684}, {"social_coefficient", rosetta_lua_1686}, {"topology", rosetta_lua_1688}, {"ring_neighbors", rosetta_lua_1690}, {"inertia_strategy", rosetta_lua_1692}, {"final_inertia_weight", rosetta_lua_1694}, {"tolerance", rosetta_lua_1696}, {"seed", rosetta_lua_1698}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1679}, {"max_iterations", rosetta_lua_1681}, {"inertia_weight", rosetta_lua_1683}, {"cognitive_coefficient", rosetta_lua_1685}, {"social_coefficient", rosetta_lua_1687}, {"topology", rosetta_lua_1689}, {"ring_neighbors", rosetta_lua_1691}, {"inertia_strategy", rosetta_lua_1693}, {"final_inertia_weight", rosetta_lua_1695}, {"tolerance", rosetta_lua_1697}, {"seed", rosetta_lua_1699}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "PSOOptions");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::PSOOptions>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1700);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "PSOOptions");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "PSOOptions");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::PSO
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1701}, {"options", rosetta_lua_1702}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "PSO");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "PSO");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::PSO>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1703);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "PSO");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "PSO");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::ProximalGradientOptions
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "ProximalGradientOptions");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1704}, {"max_iterations", rosetta_lua_1706}, {"tolerance", rosetta_lua_1708}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1705}, {"max_iterations", rosetta_lua_1707}, {"tolerance", rosetta_lua_1709}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "ProximalGradientOptions");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::ProximalGradientOptions>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1710);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "ProximalGradientOptions");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "ProximalGradientOptions");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::ProximalGradient
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1711}, {"options", rosetta_lua_1712}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "ProximalGradient");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "ProximalGradient");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::ProximalGradient>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1713);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "ProximalGradient");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "ProximalGradient");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::RandomizedBlockCoordinateDescentOptions
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "RandomizedBlockCoordinateDescentOptions");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"block_size", rosetta_lua_1714}, {"step_size", rosetta_lua_1716}, {"max_iterations", rosetta_lua_1718}, {"tolerance", rosetta_lua_1720}, {"armijo_c1", rosetta_lua_1722}, {"backtracking_factor", rosetta_lua_1724}, {"max_line_search_trials", rosetta_lua_1726}, {"seed", rosetta_lua_1728}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"block_size", rosetta_lua_1715}, {"step_size", rosetta_lua_1717}, {"max_iterations", rosetta_lua_1719}, {"tolerance", rosetta_lua_1721}, {"armijo_c1", rosetta_lua_1723}, {"backtracking_factor", rosetta_lua_1725}, {"max_line_search_trials", rosetta_lua_1727}, {"seed", rosetta_lua_1729}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "RandomizedBlockCoordinateDescentOptions");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::RandomizedBlockCoordinateDescentOptions>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1730);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "RandomizedBlockCoordinateDescentOptions");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "RandomizedBlockCoordinateDescentOptions");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::RandomizedBlockCoordinateDescent
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1731}, {"options", rosetta_lua_1732}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "RandomizedBlockCoordinateDescent");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "RandomizedBlockCoordinateDescent");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::RandomizedBlockCoordinateDescent>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1733);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "RandomizedBlockCoordinateDescent");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "RandomizedBlockCoordinateDescent");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::RMSPropOptions
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "RMSPropOptions");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1734}, {"decay_rate", rosetta_lua_1736}, {"epsilon", rosetta_lua_1738}, {"max_iterations", rosetta_lua_1740}, {"tolerance", rosetta_lua_1742}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1735}, {"decay_rate", rosetta_lua_1737}, {"epsilon", rosetta_lua_1739}, {"max_iterations", rosetta_lua_1741}, {"tolerance", rosetta_lua_1743}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushliteral(L, "RMSPropOptions");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::RMSPropOptions>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1744);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "RMSPropOptions");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "RMSPropOptions");
-            lua_settop(L, cls - 1);
-        }
-        { // datamunge::optim::RMSProp
-            lua_newtable(L);
-            const int cls = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, cls, &rosetta_lua::native_key());
-            {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1745}, {"options", rosetta_lua_1746}, {nullptr, nullptr}};
-                luaL_setfuncs(L, members, 0);
-            }
-            lua_pushcfunction(L, rosetta_lua::class_extend);
-            lua_setfield(L, cls, "extend");
-            lua_newtable(L);
-            const int meta = lua_gettop(L);
-            lua_pushboolean(L, 1);
-            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "RMSProp");
-            lua_setfield(L, meta, "__name");
-            lua_pushvalue(L, cls);
-            lua_newtable(L);
-            lua_pushnil(L);
-            lua_pushcclosure(L, rosetta_lua::object_index, 3);
-            lua_setfield(L, meta, "__index");
-            lua_newtable(L);
-            lua_pushliteral(L, "RMSProp");
-            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
-            lua_setfield(L, meta, "__newindex");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__gc");
-            lua_pushcfunction(L, rosetta_lua::object_gc);
-            lua_setfield(L, meta, "__close");
-            lua_pushcfunction(L, rosetta_lua::object_eq);
-            lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua::object_tostring);
-            lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::RMSProp>::value);
-            lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1747);
-            lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "RMSProp");
-            lua_setfield(L, -2, "__name");
-            lua_setmetatable(L, cls);
-            lua_pushvalue(L, cls);
-            lua_setfield(L, module, "RMSProp");
             lua_settop(L, cls - 1);
         }
         { // datamunge::optim::SurrogatePrediction
@@ -13557,7 +13960,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"mean", rosetta_lua_1748}, {"sd", rosetta_lua_1750}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"mean", rosetta_lua_1886}, {"sd", rosetta_lua_1888}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -13565,7 +13968,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"mean", rosetta_lua_1749}, {"sd", rosetta_lua_1751}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"mean", rosetta_lua_1887}, {"sd", rosetta_lua_1889}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "SurrogatePrediction");
@@ -13581,13 +13984,62 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::SurrogatePrediction>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1752);
+            lua_pushcfunction(L, rosetta_lua_1890);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "SurrogatePrediction");
             lua_setfield(L, -2, "__name");
             lua_setmetatable(L, cls);
             lua_pushvalue(L, cls);
             lua_setfield(L, module, "SurrogatePrediction");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::GaussianJointPosterior
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "GaussianJointPosterior");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"mean", rosetta_lua_1891}, {"covariance", rosetta_lua_1893}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"mean", rosetta_lua_1892}, {"covariance", rosetta_lua_1894}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "GaussianJointPosterior");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::GaussianJointPosterior>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1895);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "GaussianJointPosterior");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "GaussianJointPosterior");
             lua_settop(L, cls - 1);
         }
         { // datamunge::optim::GaussianProcessSurrogateOptions
@@ -13606,7 +14058,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"length_scale", rosetta_lua_1753}, {"signal_variance", rosetta_lua_1755}, {"noise", rosetta_lua_1757}, {"normalize_values", rosetta_lua_1759}, {"fit_hyperparameters", rosetta_lua_1761}, {"fit_noise", rosetta_lua_1763}, {"min_length_scale", rosetta_lua_1765}, {"max_length_scale", rosetta_lua_1767}, {"acquisition", rosetta_lua_1769}, {"exploration", rosetta_lua_1771}, {"kappa", rosetta_lua_1773}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"length_scale", rosetta_lua_1896}, {"signal_variance", rosetta_lua_1898}, {"noise", rosetta_lua_1900}, {"normalize_values", rosetta_lua_1902}, {"fit_hyperparameters", rosetta_lua_1904}, {"fit_noise", rosetta_lua_1906}, {"min_length_scale", rosetta_lua_1908}, {"max_length_scale", rosetta_lua_1910}, {"acquisition", rosetta_lua_1912}, {"exploration", rosetta_lua_1914}, {"kappa", rosetta_lua_1916}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -13614,7 +14066,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"length_scale", rosetta_lua_1754}, {"signal_variance", rosetta_lua_1756}, {"noise", rosetta_lua_1758}, {"normalize_values", rosetta_lua_1760}, {"fit_hyperparameters", rosetta_lua_1762}, {"fit_noise", rosetta_lua_1764}, {"min_length_scale", rosetta_lua_1766}, {"max_length_scale", rosetta_lua_1768}, {"acquisition", rosetta_lua_1770}, {"exploration", rosetta_lua_1772}, {"kappa", rosetta_lua_1774}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"length_scale", rosetta_lua_1897}, {"signal_variance", rosetta_lua_1899}, {"noise", rosetta_lua_1901}, {"normalize_values", rosetta_lua_1903}, {"fit_hyperparameters", rosetta_lua_1905}, {"fit_noise", rosetta_lua_1907}, {"min_length_scale", rosetta_lua_1909}, {"max_length_scale", rosetta_lua_1911}, {"acquisition", rosetta_lua_1913}, {"exploration", rosetta_lua_1915}, {"kappa", rosetta_lua_1917}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "GaussianProcessSurrogateOptions");
@@ -13630,7 +14082,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::GaussianProcessSurrogateOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1775);
+            lua_pushcfunction(L, rosetta_lua_1918);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "GaussianProcessSurrogateOptions");
             lua_setfield(L, -2, "__name");
@@ -13645,7 +14097,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"options", rosetta_lua_1776}, {"fit", rosetta_lua_1777}, {"acquisition", rosetta_lua_1778}, {"predict", rosetta_lua_1779}, {"log_marginal_likelihood", rosetta_lua_1780}, {"length_scale", rosetta_lua_1781}, {"noise", rosetta_lua_1782}, {"signal_variance", rosetta_lua_1783}, {"prior_mean", rosetta_lua_1784}, {"value_scale", rosetta_lua_1785}, {"points", rosetta_lua_1786}, {"values", rosetta_lua_1787}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"options", rosetta_lua_1919}, {"fit", rosetta_lua_1920}, {"acquisition", rosetta_lua_1921}, {"predict", rosetta_lua_1922}, {"joint_posterior", rosetta_lua_1923}, {"log_marginal_likelihood", rosetta_lua_1924}, {"length_scale", rosetta_lua_1925}, {"noise", rosetta_lua_1926}, {"signal_variance", rosetta_lua_1927}, {"prior_mean", rosetta_lua_1928}, {"value_scale", rosetta_lua_1929}, {"points", rosetta_lua_1930}, {"values", rosetta_lua_1931}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -13675,13 +14127,1145 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::RBFGaussianProcessSurrogate>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1788);
+            lua_pushcfunction(L, rosetta_lua_1932);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "RBFGaussianProcessSurrogate");
             lua_setfield(L, -2, "__name");
             lua_setmetatable(L, cls);
             lua_pushvalue(L, cls);
             lua_setfield(L, module, "RBFGaussianProcessSurrogate");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::LBFGSOptions
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "LBFGSOptions");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"max_iterations", rosetta_lua_1933}, {"tolerance", rosetta_lua_1935}, {"history_size", rosetta_lua_1937}, {"armijo_c1", rosetta_lua_1939}, {"wolfe_c2", rosetta_lua_1941}, {"max_line_search_trials", rosetta_lua_1943}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"max_iterations", rosetta_lua_1934}, {"tolerance", rosetta_lua_1936}, {"history_size", rosetta_lua_1938}, {"armijo_c1", rosetta_lua_1940}, {"wolfe_c2", rosetta_lua_1942}, {"max_line_search_trials", rosetta_lua_1944}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "LBFGSOptions");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::LBFGSOptions>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1945);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "LBFGSOptions");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "LBFGSOptions");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::LBFGS
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1946}, {"options", rosetta_lua_1947}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "LBFGS");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "LBFGS");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::LBFGS>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1948);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "LBFGS");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "LBFGS");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::LevenbergMarquardtOptions
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "LevenbergMarquardtOptions");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"initial_damping", rosetta_lua_1949}, {"max_iterations", rosetta_lua_1951}, {"tolerance", rosetta_lua_1953}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"initial_damping", rosetta_lua_1950}, {"max_iterations", rosetta_lua_1952}, {"tolerance", rosetta_lua_1954}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "LevenbergMarquardtOptions");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::LevenbergMarquardtOptions>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1955);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "LevenbergMarquardtOptions");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "LevenbergMarquardtOptions");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::LevenbergMarquardt
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1956}, {"options", rosetta_lua_1957}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "LevenbergMarquardt");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "LevenbergMarquardt");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::LevenbergMarquardt>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1958);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "LevenbergMarquardt");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "LevenbergMarquardt");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::NelderMeadOptions
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "NelderMeadOptions");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"initial_simplex_scale", rosetta_lua_1959}, {"reflection", rosetta_lua_1961}, {"expansion", rosetta_lua_1963}, {"contraction", rosetta_lua_1965}, {"shrink", rosetta_lua_1967}, {"max_iterations", rosetta_lua_1969}, {"tolerance", rosetta_lua_1971}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"initial_simplex_scale", rosetta_lua_1960}, {"reflection", rosetta_lua_1962}, {"expansion", rosetta_lua_1964}, {"contraction", rosetta_lua_1966}, {"shrink", rosetta_lua_1968}, {"max_iterations", rosetta_lua_1970}, {"tolerance", rosetta_lua_1972}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "NelderMeadOptions");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::NelderMeadOptions>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1973);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "NelderMeadOptions");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "NelderMeadOptions");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::NelderMead
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1974}, {"options", rosetta_lua_1975}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "NelderMead");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "NelderMead");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::NelderMead>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1976);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "NelderMead");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "NelderMead");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::NesterovAcceleratedGradientOptions
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "NesterovAcceleratedGradientOptions");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1977}, {"momentum", rosetta_lua_1979}, {"max_iterations", rosetta_lua_1981}, {"tolerance", rosetta_lua_1983}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1978}, {"momentum", rosetta_lua_1980}, {"max_iterations", rosetta_lua_1982}, {"tolerance", rosetta_lua_1984}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "NesterovAcceleratedGradientOptions");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::NesterovAcceleratedGradientOptions>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1985);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "NesterovAcceleratedGradientOptions");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "NesterovAcceleratedGradientOptions");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::NesterovAcceleratedGradient
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1986}, {"options", rosetta_lua_1987}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "NesterovAcceleratedGradient");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "NesterovAcceleratedGradient");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::NesterovAcceleratedGradient>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_1988);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "NesterovAcceleratedGradient");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "NesterovAcceleratedGradient");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::NadamOptions
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "NadamOptions");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1989}, {"beta1", rosetta_lua_1991}, {"beta2", rosetta_lua_1993}, {"epsilon", rosetta_lua_1995}, {"max_iterations", rosetta_lua_1997}, {"tolerance", rosetta_lua_1999}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1990}, {"beta1", rosetta_lua_1992}, {"beta2", rosetta_lua_1994}, {"epsilon", rosetta_lua_1996}, {"max_iterations", rosetta_lua_1998}, {"tolerance", rosetta_lua_2000}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "NadamOptions");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::NadamOptions>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2001);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "NadamOptions");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "NadamOptions");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::Nadam
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_2002}, {"options", rosetta_lua_2003}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "Nadam");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "Nadam");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::Nadam>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2004);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "Nadam");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "Nadam");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::NewtonOptions
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "NewtonOptions");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"max_iterations", rosetta_lua_2005}, {"tolerance", rosetta_lua_2007}, {"damping", rosetta_lua_2009}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"max_iterations", rosetta_lua_2006}, {"tolerance", rosetta_lua_2008}, {"damping", rosetta_lua_2010}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "NewtonOptions");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::NewtonOptions>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2011);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "NewtonOptions");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "NewtonOptions");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::Newton
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_2012}, {"options", rosetta_lua_2013}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "Newton");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "Newton");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::Newton>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2014);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "Newton");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "Newton");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::ParallelTemperingOptions
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ParallelTemperingOptions");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"num_replicas", rosetta_lua_2015}, {"initial_temperature", rosetta_lua_2017}, {"final_temperature", rosetta_lua_2019}, {"step_std_dev", rosetta_lua_2021}, {"swap_interval", rosetta_lua_2023}, {"max_sweeps", rosetta_lua_2025}, {"seed", rosetta_lua_2027}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"num_replicas", rosetta_lua_2016}, {"initial_temperature", rosetta_lua_2018}, {"final_temperature", rosetta_lua_2020}, {"step_std_dev", rosetta_lua_2022}, {"swap_interval", rosetta_lua_2024}, {"max_sweeps", rosetta_lua_2026}, {"seed", rosetta_lua_2028}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "ParallelTemperingOptions");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::ParallelTemperingOptions>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2029);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ParallelTemperingOptions");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ParallelTemperingOptions");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::SwapAttempt
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "SwapAttempt");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"sweep", rosetta_lua_2030}, {"slot", rosetta_lua_2032}, {"probability", rosetta_lua_2034}, {"accepted", rosetta_lua_2036}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"sweep", rosetta_lua_2031}, {"slot", rosetta_lua_2033}, {"probability", rosetta_lua_2035}, {"accepted", rosetta_lua_2037}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "SwapAttempt");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::SwapAttempt>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2038);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "SwapAttempt");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "SwapAttempt");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::TemperingHistory
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "TemperingHistory");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"temperatures", rosetta_lua_2039}, {"accepted", rosetta_lua_2041}, {"value", rosetta_lua_2043}, {"replica", rosetta_lua_2045}, {"swaps", rosetta_lua_2047}, {"best_value", rosetta_lua_2049}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"temperatures", rosetta_lua_2040}, {"accepted", rosetta_lua_2042}, {"value", rosetta_lua_2044}, {"replica", rosetta_lua_2046}, {"swaps", rosetta_lua_2048}, {"best_value", rosetta_lua_2050}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "TemperingHistory");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::TemperingHistory>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2051);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "TemperingHistory");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "TemperingHistory");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::ParallelTempering
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_2052}, {"options", rosetta_lua_2053}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ParallelTempering");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "ParallelTempering");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::ParallelTempering>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2054);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ParallelTempering");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ParallelTempering");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::PSOOptions
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "PSOOptions");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_2055}, {"max_iterations", rosetta_lua_2057}, {"inertia_weight", rosetta_lua_2059}, {"cognitive_coefficient", rosetta_lua_2061}, {"social_coefficient", rosetta_lua_2063}, {"topology", rosetta_lua_2065}, {"ring_neighbors", rosetta_lua_2067}, {"inertia_strategy", rosetta_lua_2069}, {"final_inertia_weight", rosetta_lua_2071}, {"tolerance", rosetta_lua_2073}, {"seed", rosetta_lua_2075}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_2056}, {"max_iterations", rosetta_lua_2058}, {"inertia_weight", rosetta_lua_2060}, {"cognitive_coefficient", rosetta_lua_2062}, {"social_coefficient", rosetta_lua_2064}, {"topology", rosetta_lua_2066}, {"ring_neighbors", rosetta_lua_2068}, {"inertia_strategy", rosetta_lua_2070}, {"final_inertia_weight", rosetta_lua_2072}, {"tolerance", rosetta_lua_2074}, {"seed", rosetta_lua_2076}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "PSOOptions");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::PSOOptions>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2077);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "PSOOptions");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "PSOOptions");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::PSO
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_2078}, {"options", rosetta_lua_2079}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "PSO");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "PSO");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::PSO>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2080);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "PSO");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "PSO");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::ProximalGradientOptions
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ProximalGradientOptions");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_2081}, {"max_iterations", rosetta_lua_2083}, {"tolerance", rosetta_lua_2085}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_2082}, {"max_iterations", rosetta_lua_2084}, {"tolerance", rosetta_lua_2086}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "ProximalGradientOptions");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::ProximalGradientOptions>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2087);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ProximalGradientOptions");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ProximalGradientOptions");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::ProximalGradient
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_2088}, {"options", rosetta_lua_2089}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ProximalGradient");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "ProximalGradient");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::ProximalGradient>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2090);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ProximalGradient");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ProximalGradient");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::RandomizedBlockCoordinateDescentOptions
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "RandomizedBlockCoordinateDescentOptions");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"block_size", rosetta_lua_2091}, {"step_size", rosetta_lua_2093}, {"max_iterations", rosetta_lua_2095}, {"tolerance", rosetta_lua_2097}, {"armijo_c1", rosetta_lua_2099}, {"backtracking_factor", rosetta_lua_2101}, {"max_line_search_trials", rosetta_lua_2103}, {"seed", rosetta_lua_2105}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"block_size", rosetta_lua_2092}, {"step_size", rosetta_lua_2094}, {"max_iterations", rosetta_lua_2096}, {"tolerance", rosetta_lua_2098}, {"armijo_c1", rosetta_lua_2100}, {"backtracking_factor", rosetta_lua_2102}, {"max_line_search_trials", rosetta_lua_2104}, {"seed", rosetta_lua_2106}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "RandomizedBlockCoordinateDescentOptions");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::RandomizedBlockCoordinateDescentOptions>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2107);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "RandomizedBlockCoordinateDescentOptions");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "RandomizedBlockCoordinateDescentOptions");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::RandomizedBlockCoordinateDescent
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_2108}, {"options", rosetta_lua_2109}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "RandomizedBlockCoordinateDescent");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "RandomizedBlockCoordinateDescent");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::RandomizedBlockCoordinateDescent>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2110);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "RandomizedBlockCoordinateDescent");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "RandomizedBlockCoordinateDescent");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::RMSPropOptions
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "RMSPropOptions");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_2111}, {"decay_rate", rosetta_lua_2113}, {"epsilon", rosetta_lua_2115}, {"max_iterations", rosetta_lua_2117}, {"tolerance", rosetta_lua_2119}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_2112}, {"decay_rate", rosetta_lua_2114}, {"epsilon", rosetta_lua_2116}, {"max_iterations", rosetta_lua_2118}, {"tolerance", rosetta_lua_2120}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "RMSPropOptions");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::RMSPropOptions>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2121);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "RMSPropOptions");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "RMSPropOptions");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::optim::RMSProp
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            {
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_2122}, {"options", rosetta_lua_2123}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "RMSProp");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            lua_pushliteral(L, "RMSProp");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::RMSProp>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2124);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "RMSProp");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "RMSProp");
             lua_settop(L, cls - 1);
         }
         { // datamunge::optim::SGDOptions
@@ -13700,7 +15284,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1789}, {"max_epochs", rosetta_lua_1791}, {"batch_size", rosetta_lua_1793}, {"tolerance", rosetta_lua_1795}, {"shuffle", rosetta_lua_1797}, {"seed", rosetta_lua_1799}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_2125}, {"max_epochs", rosetta_lua_2127}, {"batch_size", rosetta_lua_2129}, {"tolerance", rosetta_lua_2131}, {"shuffle", rosetta_lua_2133}, {"seed", rosetta_lua_2135}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -13708,7 +15292,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1790}, {"max_epochs", rosetta_lua_1792}, {"batch_size", rosetta_lua_1794}, {"tolerance", rosetta_lua_1796}, {"shuffle", rosetta_lua_1798}, {"seed", rosetta_lua_1800}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_2126}, {"max_epochs", rosetta_lua_2128}, {"batch_size", rosetta_lua_2130}, {"tolerance", rosetta_lua_2132}, {"shuffle", rosetta_lua_2134}, {"seed", rosetta_lua_2136}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "SGDOptions");
@@ -13724,7 +15308,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::SGDOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1801);
+            lua_pushcfunction(L, rosetta_lua_2137);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "SGDOptions");
             lua_setfield(L, -2, "__name");
@@ -13739,7 +15323,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1802}, {"options", rosetta_lua_1803}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_2138}, {"options", rosetta_lua_2139}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -13769,7 +15353,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::SGD>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1804);
+            lua_pushcfunction(L, rosetta_lua_2140);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "SGD");
             lua_setfield(L, -2, "__name");
@@ -13794,7 +15378,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"initial_temperature", rosetta_lua_1805}, {"cooling_rate", rosetta_lua_1807}, {"max_iterations", rosetta_lua_1809}, {"step_std_dev", rosetta_lua_1811}, {"seed", rosetta_lua_1813}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"initial_temperature", rosetta_lua_2141}, {"cooling_rate", rosetta_lua_2143}, {"max_iterations", rosetta_lua_2145}, {"step_std_dev", rosetta_lua_2147}, {"seed", rosetta_lua_2149}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -13802,7 +15386,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"initial_temperature", rosetta_lua_1806}, {"cooling_rate", rosetta_lua_1808}, {"max_iterations", rosetta_lua_1810}, {"step_std_dev", rosetta_lua_1812}, {"seed", rosetta_lua_1814}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"initial_temperature", rosetta_lua_2142}, {"cooling_rate", rosetta_lua_2144}, {"max_iterations", rosetta_lua_2146}, {"step_std_dev", rosetta_lua_2148}, {"seed", rosetta_lua_2150}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "SimulatedAnnealingOptions");
@@ -13818,7 +15402,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::SimulatedAnnealingOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1815);
+            lua_pushcfunction(L, rosetta_lua_2151);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "SimulatedAnnealingOptions");
             lua_setfield(L, -2, "__name");
@@ -13827,13 +15411,62 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, module, "SimulatedAnnealingOptions");
             lua_settop(L, cls - 1);
         }
+        { // datamunge::optim::AnnealingHistory
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "AnnealingHistory");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"temperature", rosetta_lua_2152}, {"proposal_value", rosetta_lua_2154}, {"current_value", rosetta_lua_2156}, {"best_value", rosetta_lua_2158}, {"accepted", rosetta_lua_2160}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"temperature", rosetta_lua_2153}, {"proposal_value", rosetta_lua_2155}, {"current_value", rosetta_lua_2157}, {"best_value", rosetta_lua_2159}, {"accepted", rosetta_lua_2161}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "AnnealingHistory");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::AnnealingHistory>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2162);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "AnnealingHistory");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "AnnealingHistory");
+            lua_settop(L, cls - 1);
+        }
         { // datamunge::optim::SimulatedAnnealing
             lua_newtable(L);
             const int cls = lua_gettop(L);
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1816}, {"options", rosetta_lua_1817}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_2163}, {"options", rosetta_lua_2164}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -13863,7 +15496,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::SimulatedAnnealing>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1818);
+            lua_pushcfunction(L, rosetta_lua_2165);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "SimulatedAnnealing");
             lua_setfield(L, -2, "__name");
@@ -13888,7 +15521,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1819}, {"max_iterations", rosetta_lua_1821}, {"tolerance", rosetta_lua_1823}, {"seed", rosetta_lua_1825}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_2166}, {"max_iterations", rosetta_lua_2168}, {"tolerance", rosetta_lua_2170}, {"seed", rosetta_lua_2172}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -13896,7 +15529,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1820}, {"max_iterations", rosetta_lua_1822}, {"tolerance", rosetta_lua_1824}, {"seed", rosetta_lua_1826}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_2167}, {"max_iterations", rosetta_lua_2169}, {"tolerance", rosetta_lua_2171}, {"seed", rosetta_lua_2173}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "SAGAOptions");
@@ -13912,7 +15545,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::SAGAOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1827);
+            lua_pushcfunction(L, rosetta_lua_2174);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "SAGAOptions");
             lua_setfield(L, -2, "__name");
@@ -13927,7 +15560,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1828}, {"options", rosetta_lua_1829}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_2175}, {"options", rosetta_lua_2176}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -13957,7 +15590,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::SAGA>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1830);
+            lua_pushcfunction(L, rosetta_lua_2177);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "SAGA");
             lua_setfield(L, -2, "__name");
@@ -13982,7 +15615,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1831}, {"max_epochs", rosetta_lua_1833}, {"inner_iterations", rosetta_lua_1835}, {"tolerance", rosetta_lua_1837}, {"seed", rosetta_lua_1839}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_2178}, {"max_epochs", rosetta_lua_2180}, {"inner_iterations", rosetta_lua_2182}, {"tolerance", rosetta_lua_2184}, {"seed", rosetta_lua_2186}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -13990,7 +15623,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1832}, {"max_epochs", rosetta_lua_1834}, {"inner_iterations", rosetta_lua_1836}, {"tolerance", rosetta_lua_1838}, {"seed", rosetta_lua_1840}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_2179}, {"max_epochs", rosetta_lua_2181}, {"inner_iterations", rosetta_lua_2183}, {"tolerance", rosetta_lua_2185}, {"seed", rosetta_lua_2187}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "SVRGOptions");
@@ -14006,7 +15639,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::SVRGOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1841);
+            lua_pushcfunction(L, rosetta_lua_2188);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "SVRGOptions");
             lua_setfield(L, -2, "__name");
@@ -14021,7 +15654,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1842}, {"options", rosetta_lua_1843}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_2189}, {"options", rosetta_lua_2190}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -14051,7 +15684,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::SVRG>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1844);
+            lua_pushcfunction(L, rosetta_lua_2191);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "SVRG");
             lua_setfield(L, -2, "__name");
@@ -14076,7 +15709,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1845}, {"regularization", rosetta_lua_1847}, {"max_iterations", rosetta_lua_1849}, {"tolerance", rosetta_lua_1851}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_2192}, {"regularization", rosetta_lua_2194}, {"max_iterations", rosetta_lua_2196}, {"tolerance", rosetta_lua_2198}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -14084,7 +15717,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"step_size", rosetta_lua_1846}, {"regularization", rosetta_lua_1848}, {"max_iterations", rosetta_lua_1850}, {"tolerance", rosetta_lua_1852}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"step_size", rosetta_lua_2193}, {"regularization", rosetta_lua_2195}, {"max_iterations", rosetta_lua_2197}, {"tolerance", rosetta_lua_2199}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "SQPOptions");
@@ -14100,7 +15733,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::SQPOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1853);
+            lua_pushcfunction(L, rosetta_lua_2200);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "SQPOptions");
             lua_setfield(L, -2, "__name");
@@ -14115,7 +15748,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1854}, {"options", rosetta_lua_1855}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_2201}, {"options", rosetta_lua_2202}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -14145,7 +15778,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::SQP>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1856);
+            lua_pushcfunction(L, rosetta_lua_2203);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "SQP");
             lua_setfield(L, -2, "__name");
@@ -14170,7 +15803,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"initial_radius", rosetta_lua_1857}, {"max_radius", rosetta_lua_1859}, {"max_iterations", rosetta_lua_1861}, {"tolerance", rosetta_lua_1863}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"initial_radius", rosetta_lua_2204}, {"max_radius", rosetta_lua_2206}, {"max_iterations", rosetta_lua_2208}, {"tolerance", rosetta_lua_2210}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -14178,7 +15811,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"initial_radius", rosetta_lua_1858}, {"max_radius", rosetta_lua_1860}, {"max_iterations", rosetta_lua_1862}, {"tolerance", rosetta_lua_1864}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"initial_radius", rosetta_lua_2205}, {"max_radius", rosetta_lua_2207}, {"max_iterations", rosetta_lua_2209}, {"tolerance", rosetta_lua_2211}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "TrustRegionNewtonOptions");
@@ -14194,7 +15827,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::TrustRegionNewtonOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1865);
+            lua_pushcfunction(L, rosetta_lua_2212);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "TrustRegionNewtonOptions");
             lua_setfield(L, -2, "__name");
@@ -14209,7 +15842,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1866}, {"options", rosetta_lua_1867}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_2213}, {"options", rosetta_lua_2214}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -14239,7 +15872,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::TrustRegionNewton>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1868);
+            lua_pushcfunction(L, rosetta_lua_2215);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "TrustRegionNewton");
             lua_setfield(L, -2, "__name");
@@ -14264,7 +15897,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1869}, {"spiral_constant", rosetta_lua_1871}, {"max_iterations", rosetta_lua_1873}, {"tolerance", rosetta_lua_1875}, {"seed", rosetta_lua_1877}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_2216}, {"spiral_constant", rosetta_lua_2218}, {"max_iterations", rosetta_lua_2220}, {"tolerance", rosetta_lua_2222}, {"seed", rosetta_lua_2224}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -14272,7 +15905,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"population_size", rosetta_lua_1870}, {"spiral_constant", rosetta_lua_1872}, {"max_iterations", rosetta_lua_1874}, {"tolerance", rosetta_lua_1876}, {"seed", rosetta_lua_1878}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"population_size", rosetta_lua_2217}, {"spiral_constant", rosetta_lua_2219}, {"max_iterations", rosetta_lua_2221}, {"tolerance", rosetta_lua_2223}, {"seed", rosetta_lua_2225}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "WhaleOptimizationOptions");
@@ -14288,7 +15921,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::WhaleOptimizationOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1879);
+            lua_pushcfunction(L, rosetta_lua_2226);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "WhaleOptimizationOptions");
             lua_setfield(L, -2, "__name");
@@ -14303,7 +15936,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"optimize", rosetta_lua_1880}, {"options", rosetta_lua_1881}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"optimize", rosetta_lua_2227}, {"options", rosetta_lua_2228}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -14333,7 +15966,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::optim::WhaleOptimization>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1882);
+            lua_pushcfunction(L, rosetta_lua_2229);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "WhaleOptimization");
             lua_setfield(L, -2, "__name");
@@ -14342,13 +15975,62 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, module, "WhaleOptimization");
             lua_settop(L, cls - 1);
         }
+        { // datamunge::stats::HypothesisTestResult
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "HypothesisTestResult");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"statistic", rosetta_lua_2230}, {"parameter1", rosetta_lua_2232}, {"parameter2", rosetta_lua_2234}, {"p_value", rosetta_lua_2236}, {"estimate1", rosetta_lua_2238}, {"estimate2", rosetta_lua_2240}, {"conf_int_lower", rosetta_lua_2242}, {"conf_int_upper", rosetta_lua_2244}, {"has_conf_int", rosetta_lua_2246}, {"alternative", rosetta_lua_2248}, {"method", rosetta_lua_2250}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"statistic", rosetta_lua_2231}, {"parameter1", rosetta_lua_2233}, {"parameter2", rosetta_lua_2235}, {"p_value", rosetta_lua_2237}, {"estimate1", rosetta_lua_2239}, {"estimate2", rosetta_lua_2241}, {"conf_int_lower", rosetta_lua_2243}, {"conf_int_upper", rosetta_lua_2245}, {"has_conf_int", rosetta_lua_2247}, {"alternative", rosetta_lua_2249}, {"method", rosetta_lua_2251}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "HypothesisTestResult");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::stats::HypothesisTestResult>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2252);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "HypothesisTestResult");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "HypothesisTestResult");
+            lua_settop(L, cls - 1);
+        }
         { // datamunge::fda::BSplineBasis
             lua_newtable(L);
             const int cls = lua_gettop(L);
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"open_uniform", rosetta_lua_1883}, {"degree", rosetta_lua_1884}, {"basis_size", rosetta_lua_1885}, {"knots", rosetta_lua_1886}, {"domain", rosetta_lua_1887}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"open_uniform", rosetta_lua_2253}, {"degree", rosetta_lua_2254}, {"basis_size", rosetta_lua_2255}, {"knots", rosetta_lua_2256}, {"domain", rosetta_lua_2257}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -14378,7 +16060,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fda::BSplineBasis>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1888);
+            lua_pushcfunction(L, rosetta_lua_2258);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "BSplineBasis");
             lua_setfield(L, -2, "__name");
@@ -14387,7 +16069,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, module, "BSplineBasis");
             lua_settop(L, cls - 1);
         }
-        { // datamunge::stats::HypothesisTestResult
+        { // datamunge::stats::GamesHowellComparison
             lua_newtable(L);
             const int cls = lua_gettop(L);
             lua_pushboolean(L, 1);
@@ -14398,12 +16080,12 @@ int rosetta_lua_open(lua_State* L) {
             const int meta = lua_gettop(L);
             lua_pushboolean(L, 1);
             lua_rawsetp(L, meta, &rosetta_lua::tag_key());
-            lua_pushliteral(L, "HypothesisTestResult");
+            lua_pushliteral(L, "GamesHowellComparison");
             lua_setfield(L, meta, "__name");
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"statistic", rosetta_lua_1889}, {"parameter1", rosetta_lua_1891}, {"parameter2", rosetta_lua_1893}, {"p_value", rosetta_lua_1895}, {"estimate1", rosetta_lua_1897}, {"estimate2", rosetta_lua_1899}, {"conf_int_lower", rosetta_lua_1901}, {"conf_int_upper", rosetta_lua_1903}, {"has_conf_int", rosetta_lua_1905}, {"alternative", rosetta_lua_1907}, {"method", rosetta_lua_1909}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"group1", rosetta_lua_2259}, {"group2", rosetta_lua_2261}, {"difference", rosetta_lua_2263}, {"degrees_of_freedom", rosetta_lua_2265}, {"lower", rosetta_lua_2267}, {"upper", rosetta_lua_2269}, {"p_adjusted", rosetta_lua_2271}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -14411,10 +16093,10 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"statistic", rosetta_lua_1890}, {"parameter1", rosetta_lua_1892}, {"parameter2", rosetta_lua_1894}, {"p_value", rosetta_lua_1896}, {"estimate1", rosetta_lua_1898}, {"estimate2", rosetta_lua_1900}, {"conf_int_lower", rosetta_lua_1902}, {"conf_int_upper", rosetta_lua_1904}, {"has_conf_int", rosetta_lua_1906}, {"alternative", rosetta_lua_1908}, {"method", rosetta_lua_1910}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"group1", rosetta_lua_2260}, {"group2", rosetta_lua_2262}, {"difference", rosetta_lua_2264}, {"degrees_of_freedom", rosetta_lua_2266}, {"lower", rosetta_lua_2268}, {"upper", rosetta_lua_2270}, {"p_adjusted", rosetta_lua_2272}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
-            lua_pushliteral(L, "HypothesisTestResult");
+            lua_pushliteral(L, "GamesHowellComparison");
             lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
             lua_setfield(L, meta, "__newindex");
             lua_pushcfunction(L, rosetta_lua::object_gc);
@@ -14425,15 +16107,64 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__eq");
             lua_pushcfunction(L, rosetta_lua::object_tostring);
             lua_setfield(L, meta, "__tostring");
-            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::stats::HypothesisTestResult>::value);
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::stats::GamesHowellComparison>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1911);
+            lua_pushcfunction(L, rosetta_lua_2273);
             lua_setfield(L, -2, "__call");
-            lua_pushliteral(L, "HypothesisTestResult");
+            lua_pushliteral(L, "GamesHowellComparison");
             lua_setfield(L, -2, "__name");
             lua_setmetatable(L, cls);
             lua_pushvalue(L, cls);
-            lua_setfield(L, module, "HypothesisTestResult");
+            lua_setfield(L, module, "GamesHowellComparison");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::stats::DunnComparison
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "DunnComparison");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"group1", rosetta_lua_2274}, {"group2", rosetta_lua_2276}, {"rank_difference", rosetta_lua_2278}, {"statistic", rosetta_lua_2280}, {"p_value", rosetta_lua_2282}, {"p_adjusted", rosetta_lua_2284}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"group1", rosetta_lua_2275}, {"group2", rosetta_lua_2277}, {"rank_difference", rosetta_lua_2279}, {"statistic", rosetta_lua_2281}, {"p_value", rosetta_lua_2283}, {"p_adjusted", rosetta_lua_2285}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "DunnComparison");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::stats::DunnComparison>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2286);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "DunnComparison");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "DunnComparison");
             lua_settop(L, cls - 1);
         }
         { // datamunge::stats::ARIMAOptions
@@ -14452,7 +16183,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"p", rosetta_lua_1912}, {"d", rosetta_lua_1914}, {"q", rosetta_lua_1916}, {"seasonal_p", rosetta_lua_1918}, {"seasonal_d", rosetta_lua_1920}, {"seasonal_q", rosetta_lua_1922}, {"seasonal_period", rosetta_lua_1924}, {"include_mean", rosetta_lua_1926}, {"de_population_size", rosetta_lua_1928}, {"de_max_generations", rosetta_lua_1930}, {"coefficient_bound", rosetta_lua_1932}, {"seed", rosetta_lua_1934}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"p", rosetta_lua_2287}, {"d", rosetta_lua_2289}, {"q", rosetta_lua_2291}, {"seasonal_p", rosetta_lua_2293}, {"seasonal_d", rosetta_lua_2295}, {"seasonal_q", rosetta_lua_2297}, {"seasonal_period", rosetta_lua_2299}, {"include_mean", rosetta_lua_2301}, {"de_population_size", rosetta_lua_2303}, {"de_max_generations", rosetta_lua_2305}, {"coefficient_bound", rosetta_lua_2307}, {"seed", rosetta_lua_2309}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -14460,7 +16191,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"p", rosetta_lua_1913}, {"d", rosetta_lua_1915}, {"q", rosetta_lua_1917}, {"seasonal_p", rosetta_lua_1919}, {"seasonal_d", rosetta_lua_1921}, {"seasonal_q", rosetta_lua_1923}, {"seasonal_period", rosetta_lua_1925}, {"include_mean", rosetta_lua_1927}, {"de_population_size", rosetta_lua_1929}, {"de_max_generations", rosetta_lua_1931}, {"coefficient_bound", rosetta_lua_1933}, {"seed", rosetta_lua_1935}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"p", rosetta_lua_2288}, {"d", rosetta_lua_2290}, {"q", rosetta_lua_2292}, {"seasonal_p", rosetta_lua_2294}, {"seasonal_d", rosetta_lua_2296}, {"seasonal_q", rosetta_lua_2298}, {"seasonal_period", rosetta_lua_2300}, {"include_mean", rosetta_lua_2302}, {"de_population_size", rosetta_lua_2304}, {"de_max_generations", rosetta_lua_2306}, {"coefficient_bound", rosetta_lua_2308}, {"seed", rosetta_lua_2310}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "ARIMAOptions");
@@ -14476,7 +16207,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::stats::ARIMAOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1936);
+            lua_pushcfunction(L, rosetta_lua_2311);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "ARIMAOptions");
             lua_setfield(L, -2, "__name");
@@ -14491,7 +16222,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"options", rosetta_lua_1937}, {"ar_coefficients", rosetta_lua_1938}, {"ma_coefficients", rosetta_lua_1939}, {"seasonal_ar_coefficients", rosetta_lua_1940}, {"seasonal_ma_coefficients", rosetta_lua_1941}, {"mean", rosetta_lua_1942}, {"observations", rosetta_lua_1943}, {"n_used", rosetta_lua_1944}, {"sigma2", rosetta_lua_1945}, {"log_likelihood", rosetta_lua_1946}, {"aic", rosetta_lua_1947}, {"bic", rosetta_lua_1948}, {"fitted_values", rosetta_lua_1949}, {"residuals", rosetta_lua_1950}, {"forecast", rosetta_lua_1951}, {"expanded_ar_coefficients", rosetta_lua_1952}, {"expanded_ma_coefficients", rosetta_lua_1953}, {"psi_weights", rosetta_lua_1954}, {"forecast_with_intervals", rosetta_lua_1955}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"options", rosetta_lua_2312}, {"ar_coefficients", rosetta_lua_2313}, {"ma_coefficients", rosetta_lua_2314}, {"seasonal_ar_coefficients", rosetta_lua_2315}, {"seasonal_ma_coefficients", rosetta_lua_2316}, {"mean", rosetta_lua_2317}, {"observations", rosetta_lua_2318}, {"n_used", rosetta_lua_2319}, {"sigma2", rosetta_lua_2320}, {"log_likelihood", rosetta_lua_2321}, {"aic", rosetta_lua_2322}, {"bic", rosetta_lua_2323}, {"fitted_values", rosetta_lua_2324}, {"residuals", rosetta_lua_2325}, {"forecast", rosetta_lua_2326}, {"expanded_ar_coefficients", rosetta_lua_2327}, {"expanded_ma_coefficients", rosetta_lua_2328}, {"psi_weights", rosetta_lua_2329}, {"forecast_with_intervals", rosetta_lua_2330}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -14521,7 +16252,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::stats::ARIMA>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1956);
+            lua_pushcfunction(L, rosetta_lua_2331);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "ARIMA");
             lua_setfield(L, -2, "__name");
@@ -14546,7 +16277,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"concordant", rosetta_lua_1957}, {"discordant", rosetta_lua_1959}, {"ties_x", rosetta_lua_1961}, {"ties_y", rosetta_lua_1963}, {"ties_xy", rosetta_lua_1965}, {"tau_a", rosetta_lua_1967}, {"tau_b", rosetta_lua_1969}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"concordant", rosetta_lua_2332}, {"discordant", rosetta_lua_2334}, {"ties_x", rosetta_lua_2336}, {"ties_y", rosetta_lua_2338}, {"ties_xy", rosetta_lua_2340}, {"tau_a", rosetta_lua_2342}, {"tau_b", rosetta_lua_2344}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -14554,7 +16285,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"concordant", rosetta_lua_1958}, {"discordant", rosetta_lua_1960}, {"ties_x", rosetta_lua_1962}, {"ties_y", rosetta_lua_1964}, {"ties_xy", rosetta_lua_1966}, {"tau_a", rosetta_lua_1968}, {"tau_b", rosetta_lua_1970}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"concordant", rosetta_lua_2333}, {"discordant", rosetta_lua_2335}, {"ties_x", rosetta_lua_2337}, {"ties_y", rosetta_lua_2339}, {"ties_xy", rosetta_lua_2341}, {"tau_a", rosetta_lua_2343}, {"tau_b", rosetta_lua_2345}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "KendallTau");
@@ -14570,7 +16301,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::stats::KendallTau>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1971);
+            lua_pushcfunction(L, rosetta_lua_2346);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "KendallTau");
             lua_setfield(L, -2, "__name");
@@ -14595,7 +16326,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"trend", rosetta_lua_1972}, {"seasonal", rosetta_lua_1974}, {"seasonal_period", rosetta_lua_1976}, {"alpha", rosetta_lua_1978}, {"beta", rosetta_lua_1980}, {"gamma", rosetta_lua_1982}, {"phi", rosetta_lua_1984}, {"de_population_size", rosetta_lua_1986}, {"de_max_generations", rosetta_lua_1988}, {"seed", rosetta_lua_1990}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"trend", rosetta_lua_2347}, {"seasonal", rosetta_lua_2349}, {"seasonal_period", rosetta_lua_2351}, {"alpha", rosetta_lua_2353}, {"beta", rosetta_lua_2355}, {"gamma", rosetta_lua_2357}, {"phi", rosetta_lua_2359}, {"de_population_size", rosetta_lua_2361}, {"de_max_generations", rosetta_lua_2363}, {"seed", rosetta_lua_2365}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -14603,7 +16334,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"trend", rosetta_lua_1973}, {"seasonal", rosetta_lua_1975}, {"seasonal_period", rosetta_lua_1977}, {"alpha", rosetta_lua_1979}, {"beta", rosetta_lua_1981}, {"gamma", rosetta_lua_1983}, {"phi", rosetta_lua_1985}, {"de_population_size", rosetta_lua_1987}, {"de_max_generations", rosetta_lua_1989}, {"seed", rosetta_lua_1991}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"trend", rosetta_lua_2348}, {"seasonal", rosetta_lua_2350}, {"seasonal_period", rosetta_lua_2352}, {"alpha", rosetta_lua_2354}, {"beta", rosetta_lua_2356}, {"gamma", rosetta_lua_2358}, {"phi", rosetta_lua_2360}, {"de_population_size", rosetta_lua_2362}, {"de_max_generations", rosetta_lua_2364}, {"seed", rosetta_lua_2366}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "ExponentialSmoothingOptions");
@@ -14619,7 +16350,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::stats::ExponentialSmoothingOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_1992);
+            lua_pushcfunction(L, rosetta_lua_2367);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "ExponentialSmoothingOptions");
             lua_setfield(L, -2, "__name");
@@ -14628,13 +16359,62 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, module, "ExponentialSmoothingOptions");
             lua_settop(L, cls - 1);
         }
+        { // datamunge::stats::ExponentialSmoothingComponents
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ExponentialSmoothingComponents");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"level", rosetta_lua_2368}, {"trend", rosetta_lua_2370}, {"season", rosetta_lua_2372}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"level", rosetta_lua_2369}, {"trend", rosetta_lua_2371}, {"season", rosetta_lua_2373}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "ExponentialSmoothingComponents");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::stats::ExponentialSmoothingComponents>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2374);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ExponentialSmoothingComponents");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ExponentialSmoothingComponents");
+            lua_settop(L, cls - 1);
+        }
         { // datamunge::stats::ExponentialSmoothing
             lua_newtable(L);
             const int cls = lua_gettop(L);
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"options", rosetta_lua_1993}, {"alpha", rosetta_lua_1994}, {"beta", rosetta_lua_1995}, {"gamma", rosetta_lua_1996}, {"phi", rosetta_lua_1997}, {"observations", rosetta_lua_1998}, {"sse", rosetta_lua_1999}, {"sigma2", rosetta_lua_2000}, {"log_likelihood", rosetta_lua_2001}, {"aic", rosetta_lua_2002}, {"bic", rosetta_lua_2003}, {"fitted_values", rosetta_lua_2004}, {"residuals", rosetta_lua_2005}, {"forecast", rosetta_lua_2006}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"options", rosetta_lua_2375}, {"alpha", rosetta_lua_2376}, {"beta", rosetta_lua_2377}, {"gamma", rosetta_lua_2378}, {"phi", rosetta_lua_2379}, {"observations", rosetta_lua_2380}, {"sse", rosetta_lua_2381}, {"sigma2", rosetta_lua_2382}, {"log_likelihood", rosetta_lua_2383}, {"aic", rosetta_lua_2384}, {"bic", rosetta_lua_2385}, {"fitted_values", rosetta_lua_2386}, {"residuals", rosetta_lua_2387}, {"forecast", rosetta_lua_2388}, {"components", rosetta_lua_2389}, {"forecast_standard_errors", rosetta_lua_2390}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -14664,13 +16444,160 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::stats::ExponentialSmoothing>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2007);
+            lua_pushcfunction(L, rosetta_lua_2391);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "ExponentialSmoothing");
             lua_setfield(L, -2, "__name");
             lua_setmetatable(L, cls);
             lua_pushvalue(L, cls);
             lua_setfield(L, module, "ExponentialSmoothing");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::stats::ProportionDifferenceInterval
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "ProportionDifferenceInterval");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"difference", rosetta_lua_2392}, {"lower", rosetta_lua_2394}, {"upper", rosetta_lua_2396}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"difference", rosetta_lua_2393}, {"lower", rosetta_lua_2395}, {"upper", rosetta_lua_2397}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "ProportionDifferenceInterval");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::stats::ProportionDifferenceInterval>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2398);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "ProportionDifferenceInterval");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "ProportionDifferenceInterval");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::stats::RiskRatioInterval
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "RiskRatioInterval");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"estimate", rosetta_lua_2399}, {"lower", rosetta_lua_2401}, {"upper", rosetta_lua_2403}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"estimate", rosetta_lua_2400}, {"lower", rosetta_lua_2402}, {"upper", rosetta_lua_2404}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "RiskRatioInterval");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::stats::RiskRatioInterval>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2405);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "RiskRatioInterval");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "RiskRatioInterval");
+            lua_settop(L, cls - 1);
+        }
+        { // datamunge::stats::PoissonRateInterval
+            lua_newtable(L);
+            const int cls = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, cls, &rosetta_lua::native_key());
+            lua_pushcfunction(L, rosetta_lua::class_extend);
+            lua_setfield(L, cls, "extend");
+            lua_newtable(L);
+            const int meta = lua_gettop(L);
+            lua_pushboolean(L, 1);
+            lua_rawsetp(L, meta, &rosetta_lua::tag_key());
+            lua_pushliteral(L, "PoissonRateInterval");
+            lua_setfield(L, meta, "__name");
+            lua_pushvalue(L, cls);
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"estimate", rosetta_lua_2406}, {"lower", rosetta_lua_2408}, {"upper", rosetta_lua_2410}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushnil(L);
+            lua_pushcclosure(L, rosetta_lua::object_index, 3);
+            lua_setfield(L, meta, "__index");
+            lua_newtable(L);
+            {
+                static const luaL_Reg members[] = {{"estimate", rosetta_lua_2407}, {"lower", rosetta_lua_2409}, {"upper", rosetta_lua_2411}, {nullptr, nullptr}};
+                luaL_setfuncs(L, members, 0);
+            }
+            lua_pushliteral(L, "PoissonRateInterval");
+            lua_pushcclosure(L, rosetta_lua::object_newindex, 2);
+            lua_setfield(L, meta, "__newindex");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__gc");
+            lua_pushcfunction(L, rosetta_lua::object_gc);
+            lua_setfield(L, meta, "__close");
+            lua_pushcfunction(L, rosetta_lua::object_eq);
+            lua_setfield(L, meta, "__eq");
+            lua_pushcfunction(L, rosetta_lua::object_tostring);
+            lua_setfield(L, meta, "__tostring");
+            lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::stats::PoissonRateInterval>::value);
+            lua_createtable(L, 0, 2);
+            lua_pushcfunction(L, rosetta_lua_2412);
+            lua_setfield(L, -2, "__call");
+            lua_pushliteral(L, "PoissonRateInterval");
+            lua_setfield(L, -2, "__name");
+            lua_setmetatable(L, cls);
+            lua_pushvalue(L, cls);
+            lua_setfield(L, module, "PoissonRateInterval");
             lua_settop(L, cls - 1);
         }
         { // datamunge::Bspline
@@ -14705,7 +16632,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::Bspline>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2008);
+            lua_pushcfunction(L, rosetta_lua_2413);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "Bspline");
             lua_setfield(L, -2, "__name");
@@ -14720,7 +16647,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"predict", rosetta_lua_2009}, {"coefficients", rosetta_lua_2010}, {"fitted", rosetta_lua_2011}, {"residuals", rosetta_lua_2012}, {"r_squared", rosetta_lua_2013}, {"basis_size", rosetta_lua_2014}, {"degree", rosetta_lua_2015}, {"knots", rosetta_lua_2016}, {"domain", rosetta_lua_2017}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"predict", rosetta_lua_2414}, {"coefficients", rosetta_lua_2415}, {"fitted", rosetta_lua_2416}, {"residuals", rosetta_lua_2417}, {"r_squared", rosetta_lua_2418}, {"basis_size", rosetta_lua_2419}, {"degree", rosetta_lua_2420}, {"knots", rosetta_lua_2421}, {"domain", rosetta_lua_2422}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -14750,7 +16677,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::BSplineRegression>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2018);
+            lua_pushcfunction(L, rosetta_lua_2423);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "BSplineRegression");
             lua_setfield(L, -2, "__name");
@@ -14765,7 +16692,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"predict", rosetta_lua_2019}, {"coefficients", rosetta_lua_2020}, {"fitted", rosetta_lua_2021}, {"residuals", rosetta_lua_2022}, {"r_squared", rosetta_lua_2023}, {"lambda", rosetta_lua_2024}, {"penalty_order", rosetta_lua_2025}, {"effective_df", rosetta_lua_2026}, {"gcv", rosetta_lua_2027}, {"basis_size", rosetta_lua_2028}, {"degree", rosetta_lua_2029}, {"knots", rosetta_lua_2030}, {"domain", rosetta_lua_2031}, {"coefficient_differences", rosetta_lua_2032}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"predict", rosetta_lua_2424}, {"coefficients", rosetta_lua_2425}, {"fitted", rosetta_lua_2426}, {"residuals", rosetta_lua_2427}, {"r_squared", rosetta_lua_2428}, {"lambda", rosetta_lua_2429}, {"penalty_order", rosetta_lua_2430}, {"effective_df", rosetta_lua_2431}, {"gcv", rosetta_lua_2432}, {"basis_size", rosetta_lua_2433}, {"degree", rosetta_lua_2434}, {"knots", rosetta_lua_2435}, {"domain", rosetta_lua_2436}, {"coefficient_differences", rosetta_lua_2437}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -14795,7 +16722,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::PSplineRegression>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2033);
+            lua_pushcfunction(L, rosetta_lua_2438);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "PSplineRegression");
             lua_setfield(L, -2, "__name");
@@ -14810,7 +16737,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"empty", rosetta_lua_2034}, {"nrows", rosetta_lua_2035}, {"ncols", rosetta_lua_2036}, {"shape", rosetta_lua_2037}, {"columns", rosetta_lua_2038}, {"add_numeric_column", rosetta_lua_2039}, {"add_string_column", rosetta_lua_2040}, {"add_string_column_encoded", rosetta_lua_2041}, {"fill_null_numeric", rosetta_lua_2042}, {"fill_null_string", rosetta_lua_2043}, {"mutate_numeric", rosetta_lua_2044}, {"mutate_string", rosetta_lua_2045}, {"mutate_string_encoded", rosetta_lua_2046}, {"rename", rosetta_lua_2047}, {"select", rosetta_lua_2048}, {"select_encoded", rosetta_lua_2049}, {"relocate", rosetta_lua_2050}, {"relocate_encoded", rosetta_lua_2051}, {"sort_by", rosetta_lua_2052}, {"arrange", rosetta_lua_2053}, {"arrange_encoded", rosetta_lua_2054}, {"drop_duplicates", rosetta_lua_2055}, {"drop_duplicates_encoded", rosetta_lua_2056}, {"distinct", rosetta_lua_2057}, {"distinct_encoded", rosetta_lua_2058}, {"pull_numeric", rosetta_lua_2059}, {"pull_numeric_valid", rosetta_lua_2060}, {"pull_string", rosetta_lua_2061}, {"pull_string_valid", rosetta_lua_2062}, {"n_distinct", rosetta_lua_2063}, {"group_by_sum", rosetta_lua_2064}, {"group_by_sum_encoded", rosetta_lua_2065}, {"count", rosetta_lua_2066}, {"count_encoded", rosetta_lua_2067}, {"summarise", rosetta_lua_2068}, {"summarise_encoded", rosetta_lua_2069}, {"pivot_longer", rosetta_lua_2070}, {"pivot_longer_encoded", rosetta_lua_2071}, {"pivot_wider", rosetta_lua_2072}, {"pivot_wider_encoded", rosetta_lua_2073}, {"bind_rows", rosetta_lua_2074}, {"bind_cols", rosetta_lua_2075}, {"join", rosetta_lua_2076}, {"numeric_count", rosetta_lua_2077}, {"numeric_null_count", rosetta_lua_2078}, {"numeric_sum", rosetta_lua_2079}, {"numeric_mean", rosetta_lua_2080}, {"numeric_min", rosetta_lua_2081}, {"numeric_max", rosetta_lua_2082}, {"to_string", rosetta_lua_2083}, {"to_md", rosetta_lua_2084}, {"is_numeric_column", rosetta_lua_2085}, {"is_null", rosetta_lua_2086}, {"numeric_at", rosetta_lua_2087}, {"string_at", rosetta_lua_2088}, {"read_csv", rosetta_lua_2089}, {"parse_csv", rosetta_lua_2090}, {"from_image_batch", rosetta_lua_2091}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"empty", rosetta_lua_2439}, {"nrows", rosetta_lua_2440}, {"ncols", rosetta_lua_2441}, {"shape", rosetta_lua_2442}, {"columns", rosetta_lua_2443}, {"add_numeric_column", rosetta_lua_2444}, {"add_string_column", rosetta_lua_2445}, {"add_string_column_encoded", rosetta_lua_2446}, {"fill_null_numeric", rosetta_lua_2447}, {"fill_null_string", rosetta_lua_2448}, {"mutate_numeric", rosetta_lua_2449}, {"mutate_string", rosetta_lua_2450}, {"mutate_string_encoded", rosetta_lua_2451}, {"rename", rosetta_lua_2452}, {"select", rosetta_lua_2453}, {"select_encoded", rosetta_lua_2454}, {"relocate", rosetta_lua_2455}, {"relocate_encoded", rosetta_lua_2456}, {"sort_by", rosetta_lua_2457}, {"arrange", rosetta_lua_2458}, {"arrange_encoded", rosetta_lua_2459}, {"drop_duplicates", rosetta_lua_2460}, {"drop_duplicates_encoded", rosetta_lua_2461}, {"distinct", rosetta_lua_2462}, {"distinct_encoded", rosetta_lua_2463}, {"pull_numeric", rosetta_lua_2464}, {"pull_numeric_valid", rosetta_lua_2465}, {"pull_string", rosetta_lua_2466}, {"pull_string_valid", rosetta_lua_2467}, {"n_distinct", rosetta_lua_2468}, {"group_by_sum", rosetta_lua_2469}, {"group_by_sum_encoded", rosetta_lua_2470}, {"count", rosetta_lua_2471}, {"count_encoded", rosetta_lua_2472}, {"summarise", rosetta_lua_2473}, {"summarise_encoded", rosetta_lua_2474}, {"pivot_longer", rosetta_lua_2475}, {"pivot_longer_encoded", rosetta_lua_2476}, {"pivot_wider", rosetta_lua_2477}, {"pivot_wider_encoded", rosetta_lua_2478}, {"bind_rows", rosetta_lua_2479}, {"bind_cols", rosetta_lua_2480}, {"join", rosetta_lua_2481}, {"numeric_count", rosetta_lua_2482}, {"numeric_null_count", rosetta_lua_2483}, {"numeric_sum", rosetta_lua_2484}, {"numeric_mean", rosetta_lua_2485}, {"numeric_min", rosetta_lua_2486}, {"numeric_max", rosetta_lua_2487}, {"to_string", rosetta_lua_2488}, {"to_md", rosetta_lua_2489}, {"is_numeric_column", rosetta_lua_2490}, {"is_null", rosetta_lua_2491}, {"numeric_at", rosetta_lua_2492}, {"string_at", rosetta_lua_2493}, {"read_csv", rosetta_lua_2494}, {"parse_csv", rosetta_lua_2495}, {"from_image_batch", rosetta_lua_2496}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -14836,11 +16763,11 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__close");
             lua_pushcfunction(L, rosetta_lua::object_eq);
             lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua_2083);
+            lua_pushcfunction(L, rosetta_lua_2488);
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::DataFrame>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2092);
+            lua_pushcfunction(L, rosetta_lua_2497);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "DataFrame");
             lua_setfield(L, -2, "__name");
@@ -14855,7 +16782,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"has_next", rosetta_lua_2093}, {"next", rosetta_lua_2094}, {"reset", rosetta_lua_2095}, {"batch_size", rosetta_lua_2096}, {"set_batch_size", rosetta_lua_2097}, {"column_names", rosetta_lua_2098}, {"rows_read", rosetta_lua_2099}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"has_next", rosetta_lua_2498}, {"next", rosetta_lua_2499}, {"reset", rosetta_lua_2500}, {"batch_size", rosetta_lua_2501}, {"set_batch_size", rosetta_lua_2502}, {"column_names", rosetta_lua_2503}, {"rows_read", rosetta_lua_2504}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -14885,7 +16812,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::CsvReader>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2100);
+            lua_pushcfunction(L, rosetta_lua_2505);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "CsvReader");
             lua_setfield(L, -2, "__name");
@@ -14900,7 +16827,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"read", rosetta_lua_2101}, {"size", rosetta_lua_2102}, {"shape_type", rosetta_lua_2103}, {"bounds", rosetta_lua_2104}, {"attributes", rosetta_lua_2105}, {"shape_kind", rosetta_lua_2106}, {"num_parts", rosetta_lua_2107}, {"part_x", rosetta_lua_2108}, {"part_y", rosetta_lua_2109}, {"point_x", rosetta_lua_2110}, {"point_y", rosetta_lua_2111}, {"plot", rosetta_lua_2112}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"read", rosetta_lua_2506}, {"size", rosetta_lua_2507}, {"shape_type", rosetta_lua_2508}, {"bounds", rosetta_lua_2509}, {"attributes", rosetta_lua_2510}, {"shape_kind", rosetta_lua_2511}, {"num_parts", rosetta_lua_2512}, {"part_x", rosetta_lua_2513}, {"part_y", rosetta_lua_2514}, {"point_x", rosetta_lua_2515}, {"point_y", rosetta_lua_2516}, {"plot", rosetta_lua_2517}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -14928,7 +16855,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__eq");
             lua_pushcfunction(L, rosetta_lua::object_tostring);
             lua_setfield(L, meta, "__tostring");
-            lua_pushcfunction(L, rosetta_lua_2102);
+            lua_pushcfunction(L, rosetta_lua_2507);
             lua_pushcclosure(L, rosetta_lua::unary, 1);
             lua_setfield(L, meta, "__len");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::ShapeLayer>::value);
@@ -14949,7 +16876,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"geom_point", rosetta_lua_2113}, {"geom_line", rosetta_lua_2114}, {"geom_bar", rosetta_lua_2115}, {"geom_col", rosetta_lua_2116}, {"geom_histogram", rosetta_lua_2117}, {"geom_boxplot", rosetta_lua_2118}, {"geom_smooth", rosetta_lua_2119}, {"geom_area", rosetta_lua_2120}, {"geom_ribbon", rosetta_lua_2121}, {"geom_density", rosetta_lua_2122}, {"facet_wrap", rosetta_lua_2123}, {"theme_minimal", rosetta_lua_2124}, {"theme_bw", rosetta_lua_2125}, {"theme_classic", rosetta_lua_2126}, {"scale_color_manual", rosetta_lua_2127}, {"labs", rosetta_lua_2128}, {"to_svg", rosetta_lua_2129}, {"save", rosetta_lua_2130}, {"save_svg", rosetta_lua_2131}, {"show", rosetta_lua_2132}, {"rows", rosetta_lua_2133}, {"x_column", rosetta_lua_2134}, {"y_column", rosetta_lua_2135}, {"color_column", rosetta_lua_2136}, {"layer_count", rosetta_lua_2137}, {"layer_kinds", rosetta_lua_2138}, {"theme_name", rosetta_lua_2139}, {"facet_column", rosetta_lua_2140}, {"title_text", rosetta_lua_2141}, {"x_label", rosetta_lua_2142}, {"y_label", rosetta_lua_2143}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"geom_point", rosetta_lua_2518}, {"geom_line", rosetta_lua_2519}, {"geom_bar", rosetta_lua_2520}, {"geom_col", rosetta_lua_2521}, {"geom_histogram", rosetta_lua_2522}, {"geom_boxplot", rosetta_lua_2523}, {"geom_smooth", rosetta_lua_2524}, {"geom_area", rosetta_lua_2525}, {"geom_ribbon", rosetta_lua_2526}, {"geom_density", rosetta_lua_2527}, {"facet_wrap", rosetta_lua_2528}, {"theme_minimal", rosetta_lua_2529}, {"theme_bw", rosetta_lua_2530}, {"theme_classic", rosetta_lua_2531}, {"scale_color_manual", rosetta_lua_2532}, {"labs", rosetta_lua_2533}, {"to_svg", rosetta_lua_2534}, {"save", rosetta_lua_2535}, {"save_svg", rosetta_lua_2536}, {"show", rosetta_lua_2537}, {"rows", rosetta_lua_2538}, {"x_column", rosetta_lua_2539}, {"y_column", rosetta_lua_2540}, {"color_column", rosetta_lua_2541}, {"layer_count", rosetta_lua_2542}, {"layer_kinds", rosetta_lua_2543}, {"theme_name", rosetta_lua_2544}, {"facet_column", rosetta_lua_2545}, {"title_text", rosetta_lua_2546}, {"x_label", rosetta_lua_2547}, {"y_label", rosetta_lua_2548}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -14979,7 +16906,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::GGPlot>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2144);
+            lua_pushcfunction(L, rosetta_lua_2549);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "GGPlot");
             lua_setfield(L, -2, "__name");
@@ -14994,7 +16921,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"set_col", rosetta_lua_2145}, {"set_title", rosetta_lua_2146}, {"title", rosetta_lua_2147}, {"size", rosetta_lua_2148}, {"color", rosetta_lua_2149}, {"group_by", rosetta_lua_2150}, {"point_colors", rosetta_lua_2151}, {"level_palette", rosetta_lua_2152}, {"marker_size", rosetta_lua_2153}, {"diagonal_names", rosetta_lua_2154}, {"diagonal_density", rosetta_lua_2155}, {"diagonal_histogram", rosetta_lua_2156}, {"span", rosetta_lua_2157}, {"prediction_level", rosetta_lua_2158}, {"bins", rosetta_lua_2159}, {"show_grid", rosetta_lua_2160}, {"variables", rosetta_lua_2161}, {"groups", rosetta_lua_2162}, {"title_text", rosetta_lua_2163}, {"width", rosetta_lua_2164}, {"height", rosetta_lua_2165}, {"panel", rosetta_lua_2166}, {"to_svg", rosetta_lua_2167}, {"save", rosetta_lua_2168}, {"save_svg", rosetta_lua_2169}, {"show", rosetta_lua_2170}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"set_col", rosetta_lua_2550}, {"set_title", rosetta_lua_2551}, {"title", rosetta_lua_2552}, {"size", rosetta_lua_2553}, {"color", rosetta_lua_2554}, {"group_by", rosetta_lua_2555}, {"point_colors", rosetta_lua_2556}, {"level_palette", rosetta_lua_2557}, {"marker_size", rosetta_lua_2558}, {"diagonal_names", rosetta_lua_2559}, {"diagonal_density", rosetta_lua_2560}, {"diagonal_histogram", rosetta_lua_2561}, {"span", rosetta_lua_2562}, {"prediction_level", rosetta_lua_2563}, {"bins", rosetta_lua_2564}, {"show_grid", rosetta_lua_2565}, {"variables", rosetta_lua_2566}, {"groups", rosetta_lua_2567}, {"title_text", rosetta_lua_2568}, {"width", rosetta_lua_2569}, {"height", rosetta_lua_2570}, {"panel", rosetta_lua_2571}, {"to_svg", rosetta_lua_2572}, {"save", rosetta_lua_2573}, {"save_svg", rosetta_lua_2574}, {"show", rosetta_lua_2575}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15024,7 +16951,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::Splom>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2171);
+            lua_pushcfunction(L, rosetta_lua_2576);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "Splom");
             lua_setfield(L, -2, "__name");
@@ -15039,7 +16966,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"formula_text", rosetta_lua_2172}, {"has_intercept", rosetta_lua_2173}, {"observations", rosetta_lua_2174}, {"rank", rosetta_lua_2175}, {"degrees_of_freedom", rosetta_lua_2176}, {"coefficients", rosetta_lua_2177}, {"coefficient_names", rosetta_lua_2178}, {"fitted_values", rosetta_lua_2179}, {"residuals", rosetta_lua_2180}, {"standard_errors", rosetta_lua_2181}, {"t_values", rosetta_lua_2182}, {"p_values", rosetta_lua_2183}, {"r_squared", rosetta_lua_2184}, {"adjusted_r_squared", rosetta_lua_2185}, {"sigma", rosetta_lua_2186}, {"f_statistic", rosetta_lua_2187}, {"f_p_value", rosetta_lua_2188}, {"confidence_interval_lower", rosetta_lua_2189}, {"confidence_interval_upper", rosetta_lua_2190}, {"leverage", rosetta_lua_2191}, {"standardized_residuals", rosetta_lua_2192}, {"studentized_residuals", rosetta_lua_2193}, {"cooks_distance", rosetta_lua_2194}, {"summary", rosetta_lua_2195}, {"print_summary", rosetta_lua_2196}, {"predict", rosetta_lua_2197}, {"predict_frame", rosetta_lua_2198}, {"anova", rosetta_lua_2199}, {"plot_residuals_vs_fitted", rosetta_lua_2200}, {"plot_normal_qq", rosetta_lua_2201}, {"plot_scale_location", rosetta_lua_2202}, {"plot_residuals_vs_leverage", rosetta_lua_2203}, {"save_diagnostic_plots", rosetta_lua_2204}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"formula_text", rosetta_lua_2577}, {"has_intercept", rosetta_lua_2578}, {"observations", rosetta_lua_2579}, {"rank", rosetta_lua_2580}, {"degrees_of_freedom", rosetta_lua_2581}, {"coefficients", rosetta_lua_2582}, {"coefficient_names", rosetta_lua_2583}, {"fitted_values", rosetta_lua_2584}, {"residuals", rosetta_lua_2585}, {"standard_errors", rosetta_lua_2586}, {"t_values", rosetta_lua_2587}, {"p_values", rosetta_lua_2588}, {"r_squared", rosetta_lua_2589}, {"adjusted_r_squared", rosetta_lua_2590}, {"sigma", rosetta_lua_2591}, {"f_statistic", rosetta_lua_2592}, {"f_p_value", rosetta_lua_2593}, {"confidence_interval_lower", rosetta_lua_2594}, {"confidence_interval_upper", rosetta_lua_2595}, {"leverage", rosetta_lua_2596}, {"standardized_residuals", rosetta_lua_2597}, {"studentized_residuals", rosetta_lua_2598}, {"cooks_distance", rosetta_lua_2599}, {"summary", rosetta_lua_2600}, {"print_summary", rosetta_lua_2601}, {"predict", rosetta_lua_2602}, {"predict_frame", rosetta_lua_2603}, {"anova", rosetta_lua_2604}, {"plot_residuals_vs_fitted", rosetta_lua_2605}, {"plot_normal_qq", rosetta_lua_2606}, {"plot_scale_location", rosetta_lua_2607}, {"plot_residuals_vs_leverage", rosetta_lua_2608}, {"plot_residuals", rosetta_lua_2609}, {"plot_diagnostics", rosetta_lua_2610}, {"save_diagnostic_plots", rosetta_lua_2611}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15069,7 +16996,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::LM>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2205);
+            lua_pushcfunction(L, rosetta_lua_2612);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "LM");
             lua_setfield(L, -2, "__name");
@@ -15084,7 +17011,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"formula_text", rosetta_lua_2206}, {"group_variable", rosetta_lua_2207}, {"has_random_intercept", rosetta_lua_2208}, {"random_effect_names", rosetta_lua_2209}, {"is_reml", rosetta_lua_2210}, {"observations", rosetta_lua_2211}, {"num_groups", rosetta_lua_2212}, {"rank", rosetta_lua_2213}, {"coefficients", rosetta_lua_2214}, {"coefficient_names", rosetta_lua_2215}, {"standard_errors", rosetta_lua_2216}, {"z_values", rosetta_lua_2217}, {"p_values", rosetta_lua_2218}, {"fitted_values", rosetta_lua_2219}, {"residuals", rosetta_lua_2220}, {"residual_variance", rosetta_lua_2221}, {"residual_std_dev", rosetta_lua_2222}, {"random_effect_std_devs", rosetta_lua_2223}, {"random_effect_correlation", rosetta_lua_2224}, {"group_labels", rosetta_lua_2225}, {"random_effects_for_group", rosetta_lua_2226}, {"log_likelihood", rosetta_lua_2227}, {"deviance", rosetta_lua_2228}, {"aic", rosetta_lua_2229}, {"bic", rosetta_lua_2230}, {"summary", rosetta_lua_2231}, {"print_summary", rosetta_lua_2232}, {"predict", rosetta_lua_2233}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"formula_text", rosetta_lua_2613}, {"group_variable", rosetta_lua_2614}, {"has_random_intercept", rosetta_lua_2615}, {"random_effect_names", rosetta_lua_2616}, {"is_reml", rosetta_lua_2617}, {"observations", rosetta_lua_2618}, {"num_groups", rosetta_lua_2619}, {"rank", rosetta_lua_2620}, {"coefficients", rosetta_lua_2621}, {"coefficient_names", rosetta_lua_2622}, {"standard_errors", rosetta_lua_2623}, {"z_values", rosetta_lua_2624}, {"p_values", rosetta_lua_2625}, {"fitted_values", rosetta_lua_2626}, {"residuals", rosetta_lua_2627}, {"residual_variance", rosetta_lua_2628}, {"residual_std_dev", rosetta_lua_2629}, {"random_effect_std_devs", rosetta_lua_2630}, {"random_effect_correlation", rosetta_lua_2631}, {"group_labels", rosetta_lua_2632}, {"random_effects_for_group", rosetta_lua_2633}, {"log_likelihood", rosetta_lua_2634}, {"deviance", rosetta_lua_2635}, {"aic", rosetta_lua_2636}, {"bic", rosetta_lua_2637}, {"summary", rosetta_lua_2638}, {"print_summary", rosetta_lua_2639}, {"predict", rosetta_lua_2640}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15114,7 +17041,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::LMM>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2234);
+            lua_pushcfunction(L, rosetta_lua_2641);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "LMM");
             lua_setfield(L, -2, "__name");
@@ -15129,7 +17056,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"formula_text", rosetta_lua_2235}, {"family", rosetta_lua_2236}, {"group_variable", rosetta_lua_2237}, {"has_random_intercept", rosetta_lua_2238}, {"random_effect_names", rosetta_lua_2239}, {"observations", rosetta_lua_2240}, {"num_groups", rosetta_lua_2241}, {"rank", rosetta_lua_2242}, {"iterations", rosetta_lua_2243}, {"coefficients", rosetta_lua_2244}, {"coefficient_names", rosetta_lua_2245}, {"standard_errors", rosetta_lua_2246}, {"z_values", rosetta_lua_2247}, {"p_values", rosetta_lua_2248}, {"fitted_values", rosetta_lua_2249}, {"random_effect_std_devs", rosetta_lua_2250}, {"random_effect_correlation", rosetta_lua_2251}, {"group_labels", rosetta_lua_2252}, {"random_effects_for_group", rosetta_lua_2253}, {"deviance", rosetta_lua_2254}, {"aic", rosetta_lua_2255}, {"bic", rosetta_lua_2256}, {"summary", rosetta_lua_2257}, {"print_summary", rosetta_lua_2258}, {"predict", rosetta_lua_2259}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"formula_text", rosetta_lua_2642}, {"family", rosetta_lua_2643}, {"group_variable", rosetta_lua_2644}, {"has_random_intercept", rosetta_lua_2645}, {"random_effect_names", rosetta_lua_2646}, {"observations", rosetta_lua_2647}, {"num_groups", rosetta_lua_2648}, {"rank", rosetta_lua_2649}, {"iterations", rosetta_lua_2650}, {"coefficients", rosetta_lua_2651}, {"coefficient_names", rosetta_lua_2652}, {"standard_errors", rosetta_lua_2653}, {"z_values", rosetta_lua_2654}, {"p_values", rosetta_lua_2655}, {"fitted_values", rosetta_lua_2656}, {"random_effect_std_devs", rosetta_lua_2657}, {"random_effect_correlation", rosetta_lua_2658}, {"group_labels", rosetta_lua_2659}, {"random_effects_for_group", rosetta_lua_2660}, {"deviance", rosetta_lua_2661}, {"aic", rosetta_lua_2662}, {"bic", rosetta_lua_2663}, {"summary", rosetta_lua_2664}, {"print_summary", rosetta_lua_2665}, {"predict", rosetta_lua_2666}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15159,7 +17086,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::GLMM>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2260);
+            lua_pushcfunction(L, rosetta_lua_2667);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "GLMM");
             lua_setfield(L, -2, "__name");
@@ -15174,7 +17101,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"formula_text", rosetta_lua_2261}, {"family", rosetta_lua_2262}, {"group_variable", rosetta_lua_2263}, {"random_effect_names", rosetta_lua_2264}, {"observations", rosetta_lua_2265}, {"num_groups", rosetta_lua_2266}, {"fixed_effects_mean", rosetta_lua_2267}, {"fixed_effects_sd", rosetta_lua_2268}, {"coefficient_names", rosetta_lua_2269}, {"random_effect_std_devs", rosetta_lua_2270}, {"residual_std_dev", rosetta_lua_2271}, {"group_labels", rosetta_lua_2272}, {"random_effects_mean_for_group", rosetta_lua_2273}, {"random_effects_sd_for_group", rosetta_lua_2274}, {"log_marginal_likelihood", rosetta_lua_2275}, {"summary", rosetta_lua_2276}, {"print_summary", rosetta_lua_2277}, {"predict", rosetta_lua_2278}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"formula_text", rosetta_lua_2668}, {"family", rosetta_lua_2669}, {"group_variable", rosetta_lua_2670}, {"random_effect_names", rosetta_lua_2671}, {"observations", rosetta_lua_2672}, {"num_groups", rosetta_lua_2673}, {"fixed_effects_mean", rosetta_lua_2674}, {"fixed_effects_sd", rosetta_lua_2675}, {"coefficient_names", rosetta_lua_2676}, {"random_effect_std_devs", rosetta_lua_2677}, {"residual_std_dev", rosetta_lua_2678}, {"group_labels", rosetta_lua_2679}, {"random_effects_mean_for_group", rosetta_lua_2680}, {"random_effects_sd_for_group", rosetta_lua_2681}, {"log_marginal_likelihood", rosetta_lua_2682}, {"summary", rosetta_lua_2683}, {"print_summary", rosetta_lua_2684}, {"predict", rosetta_lua_2685}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15204,7 +17131,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::INLAMixedModel>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2279);
+            lua_pushcfunction(L, rosetta_lua_2686);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "INLAMixedModel");
             lua_setfield(L, -2, "__name");
@@ -15219,7 +17146,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"classes", rosetta_lua_2280}, {"predictor_names", rosetta_lua_2281}, {"observations", rosetta_lua_2282}, {"num_discriminants", rosetta_lua_2283}, {"priors", rosetta_lua_2284}, {"group_means", rosetta_lua_2285}, {"scaling", rosetta_lua_2286}, {"proportion_of_trace", rosetta_lua_2287}, {"training_accuracy", rosetta_lua_2288}, {"confusion_matrix", rosetta_lua_2289}, {"summary", rosetta_lua_2290}, {"print_summary", rosetta_lua_2291}, {"to_md", rosetta_lua_2292}, {"predict", rosetta_lua_2293}, {"predict_frame", rosetta_lua_2294}, {"plot_discriminants", rosetta_lua_2295}, {"save_discriminant_plot", rosetta_lua_2296}, {"plot_decision_regions", rosetta_lua_2297}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"classes", rosetta_lua_2687}, {"predictor_names", rosetta_lua_2688}, {"observations", rosetta_lua_2689}, {"num_discriminants", rosetta_lua_2690}, {"priors", rosetta_lua_2691}, {"group_means", rosetta_lua_2692}, {"scaling", rosetta_lua_2693}, {"proportion_of_trace", rosetta_lua_2694}, {"training_accuracy", rosetta_lua_2695}, {"confusion_matrix", rosetta_lua_2696}, {"summary", rosetta_lua_2697}, {"print_summary", rosetta_lua_2698}, {"to_md", rosetta_lua_2699}, {"predict", rosetta_lua_2700}, {"predict_frame", rosetta_lua_2701}, {"plot_discriminants", rosetta_lua_2702}, {"save_discriminant_plot", rosetta_lua_2703}, {"plot_decision_regions", rosetta_lua_2704}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15249,7 +17176,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::LDA>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2298);
+            lua_pushcfunction(L, rosetta_lua_2705);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "LDA");
             lua_setfield(L, -2, "__name");
@@ -15264,7 +17191,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"classes", rosetta_lua_2299}, {"predictor_names", rosetta_lua_2300}, {"observations", rosetta_lua_2301}, {"num_support_vectors", rosetta_lua_2302}, {"training_accuracy", rosetta_lua_2303}, {"confusion_matrix", rosetta_lua_2304}, {"summary", rosetta_lua_2305}, {"print_summary", rosetta_lua_2306}, {"predict", rosetta_lua_2307}, {"predict_frame", rosetta_lua_2308}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"classes", rosetta_lua_2706}, {"predictor_names", rosetta_lua_2707}, {"observations", rosetta_lua_2708}, {"num_support_vectors", rosetta_lua_2709}, {"training_accuracy", rosetta_lua_2710}, {"confusion_matrix", rosetta_lua_2711}, {"summary", rosetta_lua_2712}, {"print_summary", rosetta_lua_2713}, {"predict", rosetta_lua_2714}, {"predict_frame", rosetta_lua_2715}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15294,7 +17221,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::SVM>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2309);
+            lua_pushcfunction(L, rosetta_lua_2716);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "SVM");
             lua_setfield(L, -2, "__name");
@@ -15309,7 +17236,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"classes", rosetta_lua_2310}, {"predictor_names", rosetta_lua_2311}, {"observations", rosetta_lua_2312}, {"node_count", rosetta_lua_2313}, {"leaf_count", rosetta_lua_2314}, {"depth", rosetta_lua_2315}, {"feature_importance", rosetta_lua_2316}, {"training_accuracy", rosetta_lua_2317}, {"confusion_matrix", rosetta_lua_2318}, {"summary", rosetta_lua_2319}, {"print_summary", rosetta_lua_2320}, {"predict", rosetta_lua_2321}, {"predict_frame", rosetta_lua_2322}, {"plot_classification", rosetta_lua_2323}, {"plot_decision_regions", rosetta_lua_2324}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"classes", rosetta_lua_2717}, {"predictor_names", rosetta_lua_2718}, {"observations", rosetta_lua_2719}, {"node_count", rosetta_lua_2720}, {"leaf_count", rosetta_lua_2721}, {"depth", rosetta_lua_2722}, {"feature_importance", rosetta_lua_2723}, {"training_accuracy", rosetta_lua_2724}, {"confusion_matrix", rosetta_lua_2725}, {"summary", rosetta_lua_2726}, {"print_summary", rosetta_lua_2727}, {"predict", rosetta_lua_2728}, {"predict_frame", rosetta_lua_2729}, {"plot_classification", rosetta_lua_2730}, {"plot_decision_regions", rosetta_lua_2731}, {"plot_diagnostics", rosetta_lua_2732}, {"plot_importance", rosetta_lua_2733}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15339,7 +17266,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::DecisionTreeClassifier>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2325);
+            lua_pushcfunction(L, rosetta_lua_2734);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "DecisionTreeClassifier");
             lua_setfield(L, -2, "__name");
@@ -15354,7 +17281,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"predictor_names", rosetta_lua_2326}, {"observations", rosetta_lua_2327}, {"node_count", rosetta_lua_2328}, {"leaf_count", rosetta_lua_2329}, {"depth", rosetta_lua_2330}, {"feature_importance", rosetta_lua_2331}, {"fitted_values", rosetta_lua_2332}, {"r_squared", rosetta_lua_2333}, {"rmse", rosetta_lua_2334}, {"summary", rosetta_lua_2335}, {"print_summary", rosetta_lua_2336}, {"predict", rosetta_lua_2337}, {"plot_predicted_vs_actual", rosetta_lua_2338}, {"plot_residuals_vs_fitted", rosetta_lua_2339}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"predictor_names", rosetta_lua_2735}, {"observations", rosetta_lua_2736}, {"node_count", rosetta_lua_2737}, {"leaf_count", rosetta_lua_2738}, {"depth", rosetta_lua_2739}, {"feature_importance", rosetta_lua_2740}, {"fitted_values", rosetta_lua_2741}, {"r_squared", rosetta_lua_2742}, {"rmse", rosetta_lua_2743}, {"summary", rosetta_lua_2744}, {"print_summary", rosetta_lua_2745}, {"predict", rosetta_lua_2746}, {"plot_predicted_vs_actual", rosetta_lua_2747}, {"plot_residuals_vs_fitted", rosetta_lua_2748}, {"plot_residuals", rosetta_lua_2749}, {"plot_diagnostics", rosetta_lua_2750}, {"plot_importance", rosetta_lua_2751}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15384,7 +17311,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::DecisionTreeRegressor>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2340);
+            lua_pushcfunction(L, rosetta_lua_2752);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "DecisionTreeRegressor");
             lua_setfield(L, -2, "__name");
@@ -15399,7 +17326,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"classes", rosetta_lua_2341}, {"predictor_names", rosetta_lua_2342}, {"observations", rosetta_lua_2343}, {"n_trees", rosetta_lua_2344}, {"max_features_used", rosetta_lua_2345}, {"feature_importance", rosetta_lua_2346}, {"training_accuracy", rosetta_lua_2347}, {"oob_accuracy", rosetta_lua_2348}, {"confusion_matrix", rosetta_lua_2349}, {"summary", rosetta_lua_2350}, {"print_summary", rosetta_lua_2351}, {"predict", rosetta_lua_2352}, {"predict_frame", rosetta_lua_2353}, {"plot_classification", rosetta_lua_2354}, {"plot_decision_regions", rosetta_lua_2355}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"classes", rosetta_lua_2753}, {"predictor_names", rosetta_lua_2754}, {"observations", rosetta_lua_2755}, {"n_trees", rosetta_lua_2756}, {"max_features_used", rosetta_lua_2757}, {"feature_importance", rosetta_lua_2758}, {"training_accuracy", rosetta_lua_2759}, {"oob_accuracy", rosetta_lua_2760}, {"confusion_matrix", rosetta_lua_2761}, {"summary", rosetta_lua_2762}, {"print_summary", rosetta_lua_2763}, {"predict", rosetta_lua_2764}, {"predict_frame", rosetta_lua_2765}, {"plot_classification", rosetta_lua_2766}, {"plot_decision_regions", rosetta_lua_2767}, {"plot_diagnostics", rosetta_lua_2768}, {"plot_importance", rosetta_lua_2769}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15429,7 +17356,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::RandomForestClassifier>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2356);
+            lua_pushcfunction(L, rosetta_lua_2770);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "RandomForestClassifier");
             lua_setfield(L, -2, "__name");
@@ -15444,7 +17371,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"predictor_names", rosetta_lua_2357}, {"observations", rosetta_lua_2358}, {"n_trees", rosetta_lua_2359}, {"max_features_used", rosetta_lua_2360}, {"feature_importance", rosetta_lua_2361}, {"fitted_values", rosetta_lua_2362}, {"r_squared", rosetta_lua_2363}, {"rmse", rosetta_lua_2364}, {"oob_r_squared", rosetta_lua_2365}, {"oob_rmse", rosetta_lua_2366}, {"summary", rosetta_lua_2367}, {"print_summary", rosetta_lua_2368}, {"predict", rosetta_lua_2369}, {"plot_predicted_vs_actual", rosetta_lua_2370}, {"plot_residuals_vs_fitted", rosetta_lua_2371}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"predictor_names", rosetta_lua_2771}, {"observations", rosetta_lua_2772}, {"n_trees", rosetta_lua_2773}, {"max_features_used", rosetta_lua_2774}, {"feature_importance", rosetta_lua_2775}, {"fitted_values", rosetta_lua_2776}, {"r_squared", rosetta_lua_2777}, {"rmse", rosetta_lua_2778}, {"oob_r_squared", rosetta_lua_2779}, {"oob_rmse", rosetta_lua_2780}, {"summary", rosetta_lua_2781}, {"print_summary", rosetta_lua_2782}, {"predict", rosetta_lua_2783}, {"plot_predicted_vs_actual", rosetta_lua_2784}, {"plot_residuals_vs_fitted", rosetta_lua_2785}, {"plot_residuals", rosetta_lua_2786}, {"plot_diagnostics", rosetta_lua_2787}, {"plot_importance", rosetta_lua_2788}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15474,7 +17401,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::RandomForestRegressor>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2372);
+            lua_pushcfunction(L, rosetta_lua_2789);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "RandomForestRegressor");
             lua_setfield(L, -2, "__name");
@@ -15489,7 +17416,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"formula_text", rosetta_lua_2373}, {"has_intercept", rosetta_lua_2374}, {"predictor_names", rosetta_lua_2375}, {"observations", rosetta_lua_2376}, {"alpha", rosetta_lua_2377}, {"lambda", rosetta_lua_2378}, {"lambda_was_selected", rosetta_lua_2379}, {"lambda_path", rosetta_lua_2380}, {"cv_mean_squared_error", rosetta_lua_2381}, {"coefficients", rosetta_lua_2382}, {"intercept", rosetta_lua_2383}, {"non_zero_coefficients", rosetta_lua_2384}, {"fitted_values", rosetta_lua_2385}, {"residuals", rosetta_lua_2386}, {"r_squared", rosetta_lua_2387}, {"rmse", rosetta_lua_2388}, {"summary", rosetta_lua_2389}, {"print_summary", rosetta_lua_2390}, {"predict", rosetta_lua_2391}, {"plot_coefficient_path", rosetta_lua_2392}, {"plot_cv_curve", rosetta_lua_2393}, {"plot_predicted_vs_actual", rosetta_lua_2394}, {"plot_residuals_vs_fitted", rosetta_lua_2395}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"formula_text", rosetta_lua_2790}, {"has_intercept", rosetta_lua_2791}, {"predictor_names", rosetta_lua_2792}, {"observations", rosetta_lua_2793}, {"alpha", rosetta_lua_2794}, {"lambda", rosetta_lua_2795}, {"lambda_was_selected", rosetta_lua_2796}, {"lambda_path", rosetta_lua_2797}, {"cv_mean_squared_error", rosetta_lua_2798}, {"coefficients", rosetta_lua_2799}, {"intercept", rosetta_lua_2800}, {"non_zero_coefficients", rosetta_lua_2801}, {"fitted_values", rosetta_lua_2802}, {"residuals", rosetta_lua_2803}, {"r_squared", rosetta_lua_2804}, {"rmse", rosetta_lua_2805}, {"summary", rosetta_lua_2806}, {"print_summary", rosetta_lua_2807}, {"predict", rosetta_lua_2808}, {"plot_coefficient_path", rosetta_lua_2809}, {"plot_cv_curve", rosetta_lua_2810}, {"plot_predicted_vs_actual", rosetta_lua_2811}, {"plot_residuals_vs_fitted", rosetta_lua_2812}, {"plot_residuals", rosetta_lua_2813}, {"plot_diagnostics", rosetta_lua_2814}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15519,7 +17446,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::ElasticNet>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2396);
+            lua_pushcfunction(L, rosetta_lua_2815);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "ElasticNet");
             lua_setfield(L, -2, "__name");
@@ -15534,7 +17461,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"formula_text", rosetta_lua_2397}, {"has_intercept", rosetta_lua_2398}, {"predictor_names", rosetta_lua_2399}, {"observations", rosetta_lua_2400}, {"lambda", rosetta_lua_2401}, {"lambda_was_selected", rosetta_lua_2402}, {"lambda_path", rosetta_lua_2403}, {"cv_mean_squared_error", rosetta_lua_2404}, {"coefficients", rosetta_lua_2405}, {"intercept", rosetta_lua_2406}, {"fitted_values", rosetta_lua_2407}, {"residuals", rosetta_lua_2408}, {"r_squared", rosetta_lua_2409}, {"rmse", rosetta_lua_2410}, {"summary", rosetta_lua_2411}, {"print_summary", rosetta_lua_2412}, {"predict", rosetta_lua_2413}, {"plot_coefficient_path", rosetta_lua_2414}, {"plot_cv_curve", rosetta_lua_2415}, {"plot_predicted_vs_actual", rosetta_lua_2416}, {"plot_residuals_vs_fitted", rosetta_lua_2417}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"formula_text", rosetta_lua_2816}, {"has_intercept", rosetta_lua_2817}, {"predictor_names", rosetta_lua_2818}, {"observations", rosetta_lua_2819}, {"lambda", rosetta_lua_2820}, {"lambda_was_selected", rosetta_lua_2821}, {"lambda_path", rosetta_lua_2822}, {"cv_mean_squared_error", rosetta_lua_2823}, {"coefficients", rosetta_lua_2824}, {"intercept", rosetta_lua_2825}, {"fitted_values", rosetta_lua_2826}, {"residuals", rosetta_lua_2827}, {"r_squared", rosetta_lua_2828}, {"rmse", rosetta_lua_2829}, {"summary", rosetta_lua_2830}, {"print_summary", rosetta_lua_2831}, {"predict", rosetta_lua_2832}, {"plot_coefficient_path", rosetta_lua_2833}, {"plot_cv_curve", rosetta_lua_2834}, {"plot_predicted_vs_actual", rosetta_lua_2835}, {"plot_residuals_vs_fitted", rosetta_lua_2836}, {"plot_residuals", rosetta_lua_2837}, {"plot_diagnostics", rosetta_lua_2838}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15564,7 +17491,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::Ridge>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2418);
+            lua_pushcfunction(L, rosetta_lua_2839);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "Ridge");
             lua_setfield(L, -2, "__name");
@@ -15579,7 +17506,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"formula_text", rosetta_lua_2419}, {"has_intercept", rosetta_lua_2420}, {"predictor_names", rosetta_lua_2421}, {"observations", rosetta_lua_2422}, {"lambda", rosetta_lua_2423}, {"lambda_was_selected", rosetta_lua_2424}, {"lambda_path", rosetta_lua_2425}, {"cv_mean_squared_error", rosetta_lua_2426}, {"coefficients", rosetta_lua_2427}, {"intercept", rosetta_lua_2428}, {"non_zero_coefficients", rosetta_lua_2429}, {"fitted_values", rosetta_lua_2430}, {"residuals", rosetta_lua_2431}, {"r_squared", rosetta_lua_2432}, {"rmse", rosetta_lua_2433}, {"summary", rosetta_lua_2434}, {"print_summary", rosetta_lua_2435}, {"predict", rosetta_lua_2436}, {"plot_coefficient_path", rosetta_lua_2437}, {"plot_cv_curve", rosetta_lua_2438}, {"plot_predicted_vs_actual", rosetta_lua_2439}, {"plot_residuals_vs_fitted", rosetta_lua_2440}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"formula_text", rosetta_lua_2840}, {"has_intercept", rosetta_lua_2841}, {"predictor_names", rosetta_lua_2842}, {"observations", rosetta_lua_2843}, {"lambda", rosetta_lua_2844}, {"lambda_was_selected", rosetta_lua_2845}, {"lambda_path", rosetta_lua_2846}, {"cv_mean_squared_error", rosetta_lua_2847}, {"coefficients", rosetta_lua_2848}, {"intercept", rosetta_lua_2849}, {"non_zero_coefficients", rosetta_lua_2850}, {"fitted_values", rosetta_lua_2851}, {"residuals", rosetta_lua_2852}, {"r_squared", rosetta_lua_2853}, {"rmse", rosetta_lua_2854}, {"summary", rosetta_lua_2855}, {"print_summary", rosetta_lua_2856}, {"predict", rosetta_lua_2857}, {"plot_coefficient_path", rosetta_lua_2858}, {"plot_cv_curve", rosetta_lua_2859}, {"plot_predicted_vs_actual", rosetta_lua_2860}, {"plot_residuals_vs_fitted", rosetta_lua_2861}, {"plot_residuals", rosetta_lua_2862}, {"plot_diagnostics", rosetta_lua_2863}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15609,7 +17536,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::Lasso>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2441);
+            lua_pushcfunction(L, rosetta_lua_2864);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "Lasso");
             lua_setfield(L, -2, "__name");
@@ -15624,7 +17551,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"classes", rosetta_lua_2442}, {"predictor_names", rosetta_lua_2443}, {"observations", rosetta_lua_2444}, {"k", rosetta_lua_2445}, {"training_accuracy", rosetta_lua_2446}, {"confusion_matrix", rosetta_lua_2447}, {"summary", rosetta_lua_2448}, {"print_summary", rosetta_lua_2449}, {"predict", rosetta_lua_2450}, {"predict_frame", rosetta_lua_2451}, {"plot_classification", rosetta_lua_2452}, {"plot_decision_regions", rosetta_lua_2453}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"classes", rosetta_lua_2865}, {"predictor_names", rosetta_lua_2866}, {"observations", rosetta_lua_2867}, {"k", rosetta_lua_2868}, {"training_accuracy", rosetta_lua_2869}, {"confusion_matrix", rosetta_lua_2870}, {"summary", rosetta_lua_2871}, {"print_summary", rosetta_lua_2872}, {"predict", rosetta_lua_2873}, {"predict_frame", rosetta_lua_2874}, {"plot_classification", rosetta_lua_2875}, {"plot_decision_regions", rosetta_lua_2876}, {"plot_diagnostics", rosetta_lua_2877}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15654,7 +17581,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::KNNClassifier>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2454);
+            lua_pushcfunction(L, rosetta_lua_2878);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "KNNClassifier");
             lua_setfield(L, -2, "__name");
@@ -15669,7 +17596,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"predictor_names", rosetta_lua_2455}, {"observations", rosetta_lua_2456}, {"k", rosetta_lua_2457}, {"fitted_values", rosetta_lua_2458}, {"r_squared", rosetta_lua_2459}, {"rmse", rosetta_lua_2460}, {"summary", rosetta_lua_2461}, {"print_summary", rosetta_lua_2462}, {"predict", rosetta_lua_2463}, {"plot_predicted_vs_actual", rosetta_lua_2464}, {"plot_residuals_vs_fitted", rosetta_lua_2465}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"predictor_names", rosetta_lua_2879}, {"observations", rosetta_lua_2880}, {"k", rosetta_lua_2881}, {"fitted_values", rosetta_lua_2882}, {"r_squared", rosetta_lua_2883}, {"rmse", rosetta_lua_2884}, {"summary", rosetta_lua_2885}, {"print_summary", rosetta_lua_2886}, {"predict", rosetta_lua_2887}, {"plot_predicted_vs_actual", rosetta_lua_2888}, {"plot_residuals_vs_fitted", rosetta_lua_2889}, {"plot_residuals", rosetta_lua_2890}, {"plot_diagnostics", rosetta_lua_2891}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15699,7 +17626,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::KNNRegressor>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2466);
+            lua_pushcfunction(L, rosetta_lua_2892);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "KNNRegressor");
             lua_setfield(L, -2, "__name");
@@ -15714,7 +17641,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2467}, {"n_clusters", rosetta_lua_2468}, {"observations", rosetta_lua_2469}, {"iterations_used", rosetta_lua_2470}, {"labels", rosetta_lua_2471}, {"inertia", rosetta_lua_2472}, {"cluster_center", rosetta_lua_2473}, {"predict", rosetta_lua_2474}, {"summary", rosetta_lua_2475}, {"print_summary", rosetta_lua_2476}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2893}, {"n_clusters", rosetta_lua_2894}, {"observations", rosetta_lua_2895}, {"iterations_used", rosetta_lua_2896}, {"labels", rosetta_lua_2897}, {"inertia", rosetta_lua_2898}, {"cluster_center", rosetta_lua_2899}, {"predict", rosetta_lua_2900}, {"summary", rosetta_lua_2901}, {"print_summary", rosetta_lua_2902}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15744,7 +17671,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::KMeans>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2477);
+            lua_pushcfunction(L, rosetta_lua_2903);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "KMeans");
             lua_setfield(L, -2, "__name");
@@ -15759,7 +17686,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2478}, {"observations", rosetta_lua_2479}, {"num_components", rosetta_lua_2480}, {"kept_row_indices", rosetta_lua_2481}, {"explained_variance", rosetta_lua_2482}, {"explained_variance_ratio", rosetta_lua_2483}, {"cumulative_explained_variance_ratio", rosetta_lua_2484}, {"component_loadings", rosetta_lua_2485}, {"component_scores", rosetta_lua_2486}, {"scores_frame", rosetta_lua_2487}, {"transform", rosetta_lua_2488}, {"summary", rosetta_lua_2489}, {"print_summary", rosetta_lua_2490}, {"plot_scores", rosetta_lua_2491}, {"plot_scores_grouped", rosetta_lua_2492}, {"plot_scree", rosetta_lua_2493}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2904}, {"observations", rosetta_lua_2905}, {"num_components", rosetta_lua_2906}, {"kept_row_indices", rosetta_lua_2907}, {"explained_variance", rosetta_lua_2908}, {"explained_variance_ratio", rosetta_lua_2909}, {"cumulative_explained_variance_ratio", rosetta_lua_2910}, {"component_loadings", rosetta_lua_2911}, {"component_scores", rosetta_lua_2912}, {"scores_frame", rosetta_lua_2913}, {"transform", rosetta_lua_2914}, {"summary", rosetta_lua_2915}, {"print_summary", rosetta_lua_2916}, {"plot_scores", rosetta_lua_2917}, {"plot_scores_grouped", rosetta_lua_2918}, {"plot_scree", rosetta_lua_2919}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15789,7 +17716,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::PCA>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2494);
+            lua_pushcfunction(L, rosetta_lua_2920);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "PCA");
             lua_setfield(L, -2, "__name");
@@ -15804,7 +17731,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2495}, {"observations", rosetta_lua_2496}, {"n_components", rosetta_lua_2497}, {"kept_row_indices", rosetta_lua_2498}, {"eigenvalues", rosetta_lua_2499}, {"goodness_of_fit", rosetta_lua_2500}, {"dimension", rosetta_lua_2501}, {"embedding_frame", rosetta_lua_2502}, {"summary", rosetta_lua_2503}, {"print_summary", rosetta_lua_2504}, {"plot_embedding", rosetta_lua_2505}, {"plot_embedding_grouped", rosetta_lua_2506}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2921}, {"observations", rosetta_lua_2922}, {"n_components", rosetta_lua_2923}, {"kept_row_indices", rosetta_lua_2924}, {"eigenvalues", rosetta_lua_2925}, {"goodness_of_fit", rosetta_lua_2926}, {"dimension", rosetta_lua_2927}, {"embedding_frame", rosetta_lua_2928}, {"summary", rosetta_lua_2929}, {"print_summary", rosetta_lua_2930}, {"plot_embedding", rosetta_lua_2931}, {"plot_embedding_grouped", rosetta_lua_2932}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15834,7 +17761,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::MDS>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2507);
+            lua_pushcfunction(L, rosetta_lua_2933);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "MDS");
             lua_setfield(L, -2, "__name");
@@ -15849,7 +17776,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2508}, {"observations", rosetta_lua_2509}, {"n_components", rosetta_lua_2510}, {"kept_row_indices", rosetta_lua_2511}, {"eigenvalues", rosetta_lua_2512}, {"goodness_of_fit", rosetta_lua_2513}, {"dimension", rosetta_lua_2514}, {"embedding_frame", rosetta_lua_2515}, {"summary", rosetta_lua_2516}, {"print_summary", rosetta_lua_2517}, {"plot_embedding", rosetta_lua_2518}, {"plot_embedding_grouped", rosetta_lua_2519}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2934}, {"observations", rosetta_lua_2935}, {"n_components", rosetta_lua_2936}, {"kept_row_indices", rosetta_lua_2937}, {"eigenvalues", rosetta_lua_2938}, {"goodness_of_fit", rosetta_lua_2939}, {"dimension", rosetta_lua_2940}, {"embedding_frame", rosetta_lua_2941}, {"summary", rosetta_lua_2942}, {"print_summary", rosetta_lua_2943}, {"plot_embedding", rosetta_lua_2944}, {"plot_embedding_grouped", rosetta_lua_2945}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15879,7 +17806,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::Isomap>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2520);
+            lua_pushcfunction(L, rosetta_lua_2946);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "Isomap");
             lua_setfield(L, -2, "__name");
@@ -15894,7 +17821,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2521}, {"observations", rosetta_lua_2522}, {"n_components", rosetta_lua_2523}, {"kept_row_indices", rosetta_lua_2524}, {"eigenvalues", rosetta_lua_2525}, {"dimension", rosetta_lua_2526}, {"embedding_frame", rosetta_lua_2527}, {"summary", rosetta_lua_2528}, {"print_summary", rosetta_lua_2529}, {"plot_embedding", rosetta_lua_2530}, {"plot_embedding_grouped", rosetta_lua_2531}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2947}, {"observations", rosetta_lua_2948}, {"n_components", rosetta_lua_2949}, {"kept_row_indices", rosetta_lua_2950}, {"eigenvalues", rosetta_lua_2951}, {"dimension", rosetta_lua_2952}, {"embedding_frame", rosetta_lua_2953}, {"summary", rosetta_lua_2954}, {"print_summary", rosetta_lua_2955}, {"plot_embedding", rosetta_lua_2956}, {"plot_embedding_grouped", rosetta_lua_2957}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15924,7 +17851,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::LLE>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2532);
+            lua_pushcfunction(L, rosetta_lua_2958);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "LLE");
             lua_setfield(L, -2, "__name");
@@ -15939,7 +17866,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2533}, {"observations", rosetta_lua_2534}, {"n_components", rosetta_lua_2535}, {"kept_row_indices", rosetta_lua_2536}, {"achieved_perplexity", rosetta_lua_2537}, {"dimension", rosetta_lua_2538}, {"embedding_frame", rosetta_lua_2539}, {"summary", rosetta_lua_2540}, {"print_summary", rosetta_lua_2541}, {"plot_embedding", rosetta_lua_2542}, {"plot_embedding_grouped", rosetta_lua_2543}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2959}, {"observations", rosetta_lua_2960}, {"n_components", rosetta_lua_2961}, {"kept_row_indices", rosetta_lua_2962}, {"achieved_perplexity", rosetta_lua_2963}, {"dimension", rosetta_lua_2964}, {"embedding_frame", rosetta_lua_2965}, {"summary", rosetta_lua_2966}, {"print_summary", rosetta_lua_2967}, {"plot_embedding", rosetta_lua_2968}, {"plot_embedding_grouped", rosetta_lua_2969}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -15969,7 +17896,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::TSNE>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2544);
+            lua_pushcfunction(L, rosetta_lua_2970);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "TSNE");
             lua_setfield(L, -2, "__name");
@@ -15984,7 +17911,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2545}, {"observations", rosetta_lua_2546}, {"n_components", rosetta_lua_2547}, {"kept_row_indices", rosetta_lua_2548}, {"eigenvalues", rosetta_lua_2549}, {"dimension", rosetta_lua_2550}, {"embedding_frame", rosetta_lua_2551}, {"summary", rosetta_lua_2552}, {"print_summary", rosetta_lua_2553}, {"plot_embedding", rosetta_lua_2554}, {"plot_embedding_grouped", rosetta_lua_2555}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2971}, {"observations", rosetta_lua_2972}, {"n_components", rosetta_lua_2973}, {"kept_row_indices", rosetta_lua_2974}, {"eigenvalues", rosetta_lua_2975}, {"dimension", rosetta_lua_2976}, {"embedding_frame", rosetta_lua_2977}, {"summary", rosetta_lua_2978}, {"print_summary", rosetta_lua_2979}, {"plot_embedding", rosetta_lua_2980}, {"plot_embedding_grouped", rosetta_lua_2981}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16014,7 +17941,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::LaplacianEigenmaps>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2556);
+            lua_pushcfunction(L, rosetta_lua_2982);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "LaplacianEigenmaps");
             lua_setfield(L, -2, "__name");
@@ -16029,7 +17956,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2557}, {"observations", rosetta_lua_2558}, {"n_components", rosetta_lua_2559}, {"kept_row_indices", rosetta_lua_2560}, {"eigenvalues", rosetta_lua_2561}, {"dimension", rosetta_lua_2562}, {"embedding_frame", rosetta_lua_2563}, {"summary", rosetta_lua_2564}, {"print_summary", rosetta_lua_2565}, {"plot_embedding", rosetta_lua_2566}, {"plot_embedding_grouped", rosetta_lua_2567}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2983}, {"observations", rosetta_lua_2984}, {"n_components", rosetta_lua_2985}, {"kept_row_indices", rosetta_lua_2986}, {"eigenvalues", rosetta_lua_2987}, {"dimension", rosetta_lua_2988}, {"embedding_frame", rosetta_lua_2989}, {"summary", rosetta_lua_2990}, {"print_summary", rosetta_lua_2991}, {"plot_embedding", rosetta_lua_2992}, {"plot_embedding_grouped", rosetta_lua_2993}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16059,7 +17986,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::DiffusionMaps>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2568);
+            lua_pushcfunction(L, rosetta_lua_2994);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "DiffusionMaps");
             lua_setfield(L, -2, "__name");
@@ -16074,7 +18001,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2569}, {"observations", rosetta_lua_2570}, {"n_components", rosetta_lua_2571}, {"kept_row_indices", rosetta_lua_2572}, {"eigenvalues", rosetta_lua_2573}, {"dimension", rosetta_lua_2574}, {"embedding_frame", rosetta_lua_2575}, {"summary", rosetta_lua_2576}, {"print_summary", rosetta_lua_2577}, {"plot_embedding", rosetta_lua_2578}, {"plot_embedding_grouped", rosetta_lua_2579}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2995}, {"observations", rosetta_lua_2996}, {"n_components", rosetta_lua_2997}, {"kept_row_indices", rosetta_lua_2998}, {"eigenvalues", rosetta_lua_2999}, {"dimension", rosetta_lua_3000}, {"embedding_frame", rosetta_lua_3001}, {"summary", rosetta_lua_3002}, {"print_summary", rosetta_lua_3003}, {"plot_embedding", rosetta_lua_3004}, {"plot_embedding_grouped", rosetta_lua_3005}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16104,7 +18031,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::KernelPCA>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2580);
+            lua_pushcfunction(L, rosetta_lua_3006);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "KernelPCA");
             lua_setfield(L, -2, "__name");
@@ -16119,7 +18046,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2581}, {"observations", rosetta_lua_2582}, {"n_components", rosetta_lua_2583}, {"kept_row_indices", rosetta_lua_2584}, {"dimension", rosetta_lua_2585}, {"embedding_frame", rosetta_lua_2586}, {"stress", rosetta_lua_2587}, {"iterations_run", rosetta_lua_2588}, {"summary", rosetta_lua_2589}, {"print_summary", rosetta_lua_2590}, {"plot_embedding", rosetta_lua_2591}, {"plot_embedding_grouped", rosetta_lua_2592}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_3007}, {"observations", rosetta_lua_3008}, {"n_components", rosetta_lua_3009}, {"kept_row_indices", rosetta_lua_3010}, {"dimension", rosetta_lua_3011}, {"embedding_frame", rosetta_lua_3012}, {"stress", rosetta_lua_3013}, {"iterations_run", rosetta_lua_3014}, {"summary", rosetta_lua_3015}, {"print_summary", rosetta_lua_3016}, {"plot_embedding", rosetta_lua_3017}, {"plot_embedding_grouped", rosetta_lua_3018}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16149,7 +18076,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::SammonMapping>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2593);
+            lua_pushcfunction(L, rosetta_lua_3019);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "SammonMapping");
             lua_setfield(L, -2, "__name");
@@ -16164,7 +18091,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2594}, {"observations", rosetta_lua_2595}, {"n_components", rosetta_lua_2596}, {"kept_row_indices", rosetta_lua_2597}, {"dimension", rosetta_lua_2598}, {"embedding_frame", rosetta_lua_2599}, {"sigmas", rosetta_lua_2600}, {"rhos", rosetta_lua_2601}, {"summary", rosetta_lua_2602}, {"print_summary", rosetta_lua_2603}, {"plot_embedding", rosetta_lua_2604}, {"plot_embedding_grouped", rosetta_lua_2605}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_3020}, {"observations", rosetta_lua_3021}, {"n_components", rosetta_lua_3022}, {"kept_row_indices", rosetta_lua_3023}, {"dimension", rosetta_lua_3024}, {"embedding_frame", rosetta_lua_3025}, {"sigmas", rosetta_lua_3026}, {"rhos", rosetta_lua_3027}, {"summary", rosetta_lua_3028}, {"print_summary", rosetta_lua_3029}, {"plot_embedding", rosetta_lua_3030}, {"plot_embedding_grouped", rosetta_lua_3031}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16194,7 +18121,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::UMAP>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2606);
+            lua_pushcfunction(L, rosetta_lua_3032);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "UMAP");
             lua_setfield(L, -2, "__name");
@@ -16209,7 +18136,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2607}, {"observations", rosetta_lua_2608}, {"labels", rosetta_lua_2609}, {"cut", rosetta_lua_2610}, {"num_merges", rosetta_lua_2611}, {"merge_cluster_a", rosetta_lua_2612}, {"merge_cluster_b", rosetta_lua_2613}, {"merge_distance", rosetta_lua_2614}, {"merge_size", rosetta_lua_2615}, {"summary", rosetta_lua_2616}, {"print_summary", rosetta_lua_2617}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_3033}, {"observations", rosetta_lua_3034}, {"labels", rosetta_lua_3035}, {"cut", rosetta_lua_3036}, {"num_merges", rosetta_lua_3037}, {"merge_cluster_a", rosetta_lua_3038}, {"merge_cluster_b", rosetta_lua_3039}, {"merge_distance", rosetta_lua_3040}, {"merge_size", rosetta_lua_3041}, {"summary", rosetta_lua_3042}, {"print_summary", rosetta_lua_3043}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16239,7 +18166,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::AgglomerativeClustering>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2618);
+            lua_pushcfunction(L, rosetta_lua_3044);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "AgglomerativeClustering");
             lua_setfield(L, -2, "__name");
@@ -16254,7 +18181,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_2619}, {"observations", rosetta_lua_2620}, {"n_clusters", rosetta_lua_2621}, {"n_noise", rosetta_lua_2622}, {"labels", rosetta_lua_2623}, {"summary", rosetta_lua_2624}, {"print_summary", rosetta_lua_2625}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"feature_names", rosetta_lua_3045}, {"observations", rosetta_lua_3046}, {"n_clusters", rosetta_lua_3047}, {"n_noise", rosetta_lua_3048}, {"labels", rosetta_lua_3049}, {"summary", rosetta_lua_3050}, {"print_summary", rosetta_lua_3051}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16284,7 +18211,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::DBSCAN>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2626);
+            lua_pushcfunction(L, rosetta_lua_3052);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "DBSCAN");
             lua_setfield(L, -2, "__name");
@@ -16299,7 +18226,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"classes", rosetta_lua_2627}, {"predictor_names", rosetta_lua_2628}, {"observations", rosetta_lua_2629}, {"n_trees", rosetta_lua_2630}, {"feature_importance", rosetta_lua_2631}, {"training_accuracy", rosetta_lua_2632}, {"confusion_matrix", rosetta_lua_2633}, {"training_deviance", rosetta_lua_2634}, {"summary", rosetta_lua_2635}, {"print_summary", rosetta_lua_2636}, {"predict", rosetta_lua_2637}, {"predict_frame", rosetta_lua_2638}, {"plot_classification", rosetta_lua_2639}, {"plot_decision_regions", rosetta_lua_2640}, {"plot_training_deviance", rosetta_lua_2641}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"classes", rosetta_lua_3053}, {"predictor_names", rosetta_lua_3054}, {"observations", rosetta_lua_3055}, {"n_trees", rosetta_lua_3056}, {"feature_importance", rosetta_lua_3057}, {"training_accuracy", rosetta_lua_3058}, {"confusion_matrix", rosetta_lua_3059}, {"training_deviance", rosetta_lua_3060}, {"summary", rosetta_lua_3061}, {"print_summary", rosetta_lua_3062}, {"predict", rosetta_lua_3063}, {"predict_frame", rosetta_lua_3064}, {"plot_classification", rosetta_lua_3065}, {"plot_decision_regions", rosetta_lua_3066}, {"plot_training_deviance", rosetta_lua_3067}, {"plot_diagnostics", rosetta_lua_3068}, {"plot_importance", rosetta_lua_3069}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16329,7 +18256,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::GBMClassifier>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2642);
+            lua_pushcfunction(L, rosetta_lua_3070);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "GBMClassifier");
             lua_setfield(L, -2, "__name");
@@ -16344,7 +18271,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"predictor_names", rosetta_lua_2643}, {"observations", rosetta_lua_2644}, {"n_trees", rosetta_lua_2645}, {"feature_importance", rosetta_lua_2646}, {"fitted_values", rosetta_lua_2647}, {"r_squared", rosetta_lua_2648}, {"rmse", rosetta_lua_2649}, {"training_deviance", rosetta_lua_2650}, {"summary", rosetta_lua_2651}, {"print_summary", rosetta_lua_2652}, {"predict", rosetta_lua_2653}, {"plot_predicted_vs_actual", rosetta_lua_2654}, {"plot_residuals_vs_fitted", rosetta_lua_2655}, {"plot_training_deviance", rosetta_lua_2656}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"predictor_names", rosetta_lua_3071}, {"observations", rosetta_lua_3072}, {"n_trees", rosetta_lua_3073}, {"feature_importance", rosetta_lua_3074}, {"fitted_values", rosetta_lua_3075}, {"r_squared", rosetta_lua_3076}, {"rmse", rosetta_lua_3077}, {"training_deviance", rosetta_lua_3078}, {"summary", rosetta_lua_3079}, {"print_summary", rosetta_lua_3080}, {"predict", rosetta_lua_3081}, {"plot_predicted_vs_actual", rosetta_lua_3082}, {"plot_residuals_vs_fitted", rosetta_lua_3083}, {"plot_training_deviance", rosetta_lua_3084}, {"plot_residuals", rosetta_lua_3085}, {"plot_diagnostics", rosetta_lua_3086}, {"plot_importance", rosetta_lua_3087}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16374,7 +18301,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::GBMRegressor>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2657);
+            lua_pushcfunction(L, rosetta_lua_3088);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "GBMRegressor");
             lua_setfield(L, -2, "__name");
@@ -16389,7 +18316,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"classes", rosetta_lua_2658}, {"predictor_names", rosetta_lua_2659}, {"observations", rosetta_lua_2660}, {"n_trees", rosetta_lua_2661}, {"feature_importance", rosetta_lua_2662}, {"training_accuracy", rosetta_lua_2663}, {"confusion_matrix", rosetta_lua_2664}, {"training_deviance", rosetta_lua_2665}, {"summary", rosetta_lua_2666}, {"print_summary", rosetta_lua_2667}, {"predict", rosetta_lua_2668}, {"predict_frame", rosetta_lua_2669}, {"plot_classification", rosetta_lua_2670}, {"plot_decision_regions", rosetta_lua_2671}, {"plot_training_deviance", rosetta_lua_2672}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"classes", rosetta_lua_3089}, {"predictor_names", rosetta_lua_3090}, {"observations", rosetta_lua_3091}, {"n_trees", rosetta_lua_3092}, {"feature_importance", rosetta_lua_3093}, {"training_accuracy", rosetta_lua_3094}, {"confusion_matrix", rosetta_lua_3095}, {"training_deviance", rosetta_lua_3096}, {"summary", rosetta_lua_3097}, {"print_summary", rosetta_lua_3098}, {"predict", rosetta_lua_3099}, {"predict_frame", rosetta_lua_3100}, {"plot_classification", rosetta_lua_3101}, {"plot_decision_regions", rosetta_lua_3102}, {"plot_training_deviance", rosetta_lua_3103}, {"plot_diagnostics", rosetta_lua_3104}, {"plot_importance", rosetta_lua_3105}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16419,7 +18346,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::XGBoostClassifier>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2673);
+            lua_pushcfunction(L, rosetta_lua_3106);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "XGBoostClassifier");
             lua_setfield(L, -2, "__name");
@@ -16434,7 +18361,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"predictor_names", rosetta_lua_2674}, {"observations", rosetta_lua_2675}, {"n_trees", rosetta_lua_2676}, {"feature_importance", rosetta_lua_2677}, {"fitted_values", rosetta_lua_2678}, {"r_squared", rosetta_lua_2679}, {"rmse", rosetta_lua_2680}, {"training_deviance", rosetta_lua_2681}, {"summary", rosetta_lua_2682}, {"print_summary", rosetta_lua_2683}, {"predict", rosetta_lua_2684}, {"plot_predicted_vs_actual", rosetta_lua_2685}, {"plot_residuals_vs_fitted", rosetta_lua_2686}, {"plot_training_deviance", rosetta_lua_2687}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"predictor_names", rosetta_lua_3107}, {"observations", rosetta_lua_3108}, {"n_trees", rosetta_lua_3109}, {"feature_importance", rosetta_lua_3110}, {"fitted_values", rosetta_lua_3111}, {"r_squared", rosetta_lua_3112}, {"rmse", rosetta_lua_3113}, {"training_deviance", rosetta_lua_3114}, {"summary", rosetta_lua_3115}, {"print_summary", rosetta_lua_3116}, {"predict", rosetta_lua_3117}, {"plot_predicted_vs_actual", rosetta_lua_3118}, {"plot_residuals_vs_fitted", rosetta_lua_3119}, {"plot_training_deviance", rosetta_lua_3120}, {"plot_residuals", rosetta_lua_3121}, {"plot_diagnostics", rosetta_lua_3122}, {"plot_importance", rosetta_lua_3123}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16464,7 +18391,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::XGBoostRegressor>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2688);
+            lua_pushcfunction(L, rosetta_lua_3124);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "XGBoostRegressor");
             lua_setfield(L, -2, "__name");
@@ -16479,7 +18406,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"predictor_names", rosetta_lua_2689}, {"observations", rosetta_lua_2690}, {"bandwidth", rosetta_lua_2691}, {"bandwidth_was_selected", rosetta_lua_2692}, {"bandwidth_grid", rosetta_lua_2693}, {"cv_mean_squared_error", rosetta_lua_2694}, {"fitted_values", rosetta_lua_2695}, {"r_squared", rosetta_lua_2696}, {"rmse", rosetta_lua_2697}, {"summary", rosetta_lua_2698}, {"print_summary", rosetta_lua_2699}, {"predict", rosetta_lua_2700}, {"plot_fit", rosetta_lua_2701}, {"plot_predicted_vs_actual", rosetta_lua_2702}, {"plot_residuals_vs_fitted", rosetta_lua_2703}, {"plot_cv_curve", rosetta_lua_2704}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"predictor_names", rosetta_lua_3125}, {"observations", rosetta_lua_3126}, {"bandwidth", rosetta_lua_3127}, {"bandwidth_was_selected", rosetta_lua_3128}, {"bandwidth_grid", rosetta_lua_3129}, {"cv_mean_squared_error", rosetta_lua_3130}, {"fitted_values", rosetta_lua_3131}, {"r_squared", rosetta_lua_3132}, {"rmse", rosetta_lua_3133}, {"summary", rosetta_lua_3134}, {"print_summary", rosetta_lua_3135}, {"predict", rosetta_lua_3136}, {"plot_fit", rosetta_lua_3137}, {"plot_predicted_vs_actual", rosetta_lua_3138}, {"plot_residuals_vs_fitted", rosetta_lua_3139}, {"plot_cv_curve", rosetta_lua_3140}, {"plot_residuals", rosetta_lua_3141}, {"plot_diagnostics", rosetta_lua_3142}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16509,7 +18436,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::KernelRegression>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2705);
+            lua_pushcfunction(L, rosetta_lua_3143);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "KernelRegression");
             lua_setfield(L, -2, "__name");
@@ -16524,7 +18451,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"predictor_names", rosetta_lua_2706}, {"observations", rosetta_lua_2707}, {"length_scale", rosetta_lua_2708}, {"signal_variance", rosetta_lua_2709}, {"noise_variance", rosetta_lua_2710}, {"log_marginal_likelihood", rosetta_lua_2711}, {"length_scale_was_selected", rosetta_lua_2712}, {"noise_ratio_was_selected", rosetta_lua_2713}, {"length_scale_grid", rosetta_lua_2714}, {"length_scale_profile_log_likelihood", rosetta_lua_2715}, {"fitted_values", rosetta_lua_2716}, {"r_squared", rosetta_lua_2717}, {"rmse", rosetta_lua_2718}, {"summary", rosetta_lua_2719}, {"print_summary", rosetta_lua_2720}, {"predict", rosetta_lua_2721}, {"predict_frame", rosetta_lua_2722}, {"plot_fit", rosetta_lua_2723}, {"plot_predicted_vs_actual", rosetta_lua_2724}, {"plot_residuals_vs_fitted", rosetta_lua_2725}, {"plot_length_scale_profile", rosetta_lua_2726}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"predictor_names", rosetta_lua_3144}, {"observations", rosetta_lua_3145}, {"length_scale", rosetta_lua_3146}, {"signal_variance", rosetta_lua_3147}, {"noise_variance", rosetta_lua_3148}, {"log_marginal_likelihood", rosetta_lua_3149}, {"length_scale_was_selected", rosetta_lua_3150}, {"noise_ratio_was_selected", rosetta_lua_3151}, {"length_scale_grid", rosetta_lua_3152}, {"length_scale_profile_log_likelihood", rosetta_lua_3153}, {"fitted_values", rosetta_lua_3154}, {"r_squared", rosetta_lua_3155}, {"rmse", rosetta_lua_3156}, {"summary", rosetta_lua_3157}, {"print_summary", rosetta_lua_3158}, {"predict", rosetta_lua_3159}, {"predict_frame", rosetta_lua_3160}, {"plot_fit", rosetta_lua_3161}, {"plot_predicted_vs_actual", rosetta_lua_3162}, {"plot_residuals_vs_fitted", rosetta_lua_3163}, {"plot_length_scale_profile", rosetta_lua_3164}, {"plot_residuals", rosetta_lua_3165}, {"plot_diagnostics", rosetta_lua_3166}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16554,7 +18481,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::GaussianProcessRegression>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2727);
+            lua_pushcfunction(L, rosetta_lua_3167);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "GaussianProcessRegression");
             lua_setfield(L, -2, "__name");
@@ -16569,7 +18496,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"classes", rosetta_lua_2728}, {"predictor_names", rosetta_lua_2729}, {"observations", rosetta_lua_2730}, {"class_priors", rosetta_lua_2731}, {"training_accuracy", rosetta_lua_2732}, {"confusion_matrix", rosetta_lua_2733}, {"summary", rosetta_lua_2734}, {"print_summary", rosetta_lua_2735}, {"predict", rosetta_lua_2736}, {"predict_frame", rosetta_lua_2737}, {"plot_classification", rosetta_lua_2738}, {"plot_decision_regions", rosetta_lua_2739}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"classes", rosetta_lua_3168}, {"predictor_names", rosetta_lua_3169}, {"observations", rosetta_lua_3170}, {"class_priors", rosetta_lua_3171}, {"training_accuracy", rosetta_lua_3172}, {"confusion_matrix", rosetta_lua_3173}, {"summary", rosetta_lua_3174}, {"print_summary", rosetta_lua_3175}, {"predict", rosetta_lua_3176}, {"predict_frame", rosetta_lua_3177}, {"plot_classification", rosetta_lua_3178}, {"plot_decision_regions", rosetta_lua_3179}, {"plot_diagnostics", rosetta_lua_3180}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16599,7 +18526,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::NaiveBayesClassifier>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2740);
+            lua_pushcfunction(L, rosetta_lua_3181);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "NaiveBayesClassifier");
             lua_setfield(L, -2, "__name");
@@ -16614,7 +18541,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"formula_text", rosetta_lua_2741}, {"family", rosetta_lua_2742}, {"has_intercept", rosetta_lua_2743}, {"observations", rosetta_lua_2744}, {"rank", rosetta_lua_2745}, {"degrees_of_freedom", rosetta_lua_2746}, {"coefficients", rosetta_lua_2747}, {"coefficient_names", rosetta_lua_2748}, {"fitted_values", rosetta_lua_2749}, {"linear_predictors", rosetta_lua_2750}, {"residuals", rosetta_lua_2751}, {"pearson_residuals", rosetta_lua_2752}, {"standardized_residuals", rosetta_lua_2753}, {"leverage", rosetta_lua_2754}, {"standard_errors", rosetta_lua_2755}, {"test_statistics", rosetta_lua_2756}, {"p_values", rosetta_lua_2757}, {"deviance", rosetta_lua_2758}, {"null_deviance", rosetta_lua_2759}, {"dispersion", rosetta_lua_2760}, {"aic", rosetta_lua_2761}, {"confidence_interval_lower", rosetta_lua_2762}, {"confidence_interval_upper", rosetta_lua_2763}, {"summary", rosetta_lua_2764}, {"print_summary", rosetta_lua_2765}, {"predict", rosetta_lua_2766}, {"predict_frame", rosetta_lua_2767}, {"plot_residuals_vs_fitted", rosetta_lua_2768}, {"plot_normal_qq", rosetta_lua_2769}, {"plot_scale_location", rosetta_lua_2770}, {"plot_residuals_vs_leverage", rosetta_lua_2771}, {"save_diagnostic_plots", rosetta_lua_2772}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"formula_text", rosetta_lua_3182}, {"family", rosetta_lua_3183}, {"has_intercept", rosetta_lua_3184}, {"observations", rosetta_lua_3185}, {"rank", rosetta_lua_3186}, {"degrees_of_freedom", rosetta_lua_3187}, {"coefficients", rosetta_lua_3188}, {"coefficient_names", rosetta_lua_3189}, {"fitted_values", rosetta_lua_3190}, {"linear_predictors", rosetta_lua_3191}, {"residuals", rosetta_lua_3192}, {"pearson_residuals", rosetta_lua_3193}, {"standardized_residuals", rosetta_lua_3194}, {"leverage", rosetta_lua_3195}, {"standard_errors", rosetta_lua_3196}, {"test_statistics", rosetta_lua_3197}, {"p_values", rosetta_lua_3198}, {"deviance", rosetta_lua_3199}, {"null_deviance", rosetta_lua_3200}, {"dispersion", rosetta_lua_3201}, {"aic", rosetta_lua_3202}, {"confidence_interval_lower", rosetta_lua_3203}, {"confidence_interval_upper", rosetta_lua_3204}, {"summary", rosetta_lua_3205}, {"print_summary", rosetta_lua_3206}, {"predict", rosetta_lua_3207}, {"predict_frame", rosetta_lua_3208}, {"plot_residuals_vs_fitted", rosetta_lua_3209}, {"plot_normal_qq", rosetta_lua_3210}, {"plot_scale_location", rosetta_lua_3211}, {"plot_residuals_vs_leverage", rosetta_lua_3212}, {"plot_residuals", rosetta_lua_3213}, {"plot_diagnostics", rosetta_lua_3214}, {"save_diagnostic_plots", rosetta_lua_3215}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16644,7 +18571,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::GLM>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2773);
+            lua_pushcfunction(L, rosetta_lua_3216);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "GLM");
             lua_setfield(L, -2, "__name");
@@ -16659,7 +18586,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"zeros", rosetta_lua_2774}, {"ones", rosetta_lua_2775}, {"full", rosetta_lua_2776}, {"from_values", rosetta_lua_2777}, {"from_bool_values", rosetta_lua_2778}, {"from_string_values", rosetta_lua_2779}, {"arange", rosetta_lua_2780}, {"eye", rosetta_lua_2781}, {"ndim", rosetta_lua_2782}, {"shape", rosetta_lua_2783}, {"size", rosetta_lua_2784}, {"dtype_name", rosetta_lua_2785}, {"at", rosetta_lua_2786}, {"set", rosetta_lua_2787}, {"string_at", rosetta_lua_2788}, {"set_string", rosetta_lua_2789}, {"at_flat", rosetta_lua_2790}, {"set_flat", rosetta_lua_2791}, {"string_at_flat", rosetta_lua_2792}, {"set_string_flat", rosetta_lua_2793}, {"reshape", rosetta_lua_2794}, {"flatten", rosetta_lua_2795}, {"transpose", rosetta_lua_2796}, {"squeeze", rosetta_lua_2797}, {"squeeze_axis", rosetta_lua_2798}, {"expand_dims", rosetta_lua_2799}, {"slice", rosetta_lua_2800}, {"index_select", rosetta_lua_2801}, {"concatenate2", rosetta_lua_2802}, {"stack2", rosetta_lua_2803}, {"add", rosetta_lua_2804}, {"subtract", rosetta_lua_2805}, {"multiply", rosetta_lua_2806}, {"divide", rosetta_lua_2807}, {"power", rosetta_lua_2808}, {"add_scalar", rosetta_lua_2809}, {"subtract_scalar", rosetta_lua_2810}, {"multiply_scalar", rosetta_lua_2811}, {"divide_scalar", rosetta_lua_2812}, {"power_scalar", rosetta_lua_2813}, {"negate", rosetta_lua_2814}, {"abs", rosetta_lua_2815}, {"sqrt", rosetta_lua_2816}, {"exp", rosetta_lua_2817}, {"log", rosetta_lua_2818}, {"apply", rosetta_lua_2819}, {"equal", rosetta_lua_2820}, {"not_equal", rosetta_lua_2821}, {"less", rosetta_lua_2822}, {"less_equal", rosetta_lua_2823}, {"greater", rosetta_lua_2824}, {"greater_equal", rosetta_lua_2825}, {"sum", rosetta_lua_2826}, {"mean", rosetta_lua_2827}, {"max", rosetta_lua_2828}, {"min", rosetta_lua_2829}, {"prod", rosetta_lua_2830}, {"argmax", rosetta_lua_2831}, {"argmin", rosetta_lua_2832}, {"all", rosetta_lua_2833}, {"any", rosetta_lua_2834}, {"sum_axis", rosetta_lua_2835}, {"mean_axis", rosetta_lua_2836}, {"max_axis", rosetta_lua_2837}, {"min_axis", rosetta_lua_2838}, {"prod_axis", rosetta_lua_2839}, {"argmax_axis", rosetta_lua_2840}, {"argmin_axis", rosetta_lua_2841}, {"matmul", rosetta_lua_2842}, {"dot", rosetta_lua_2843}, {"outer", rosetta_lua_2844}, {"from_image", rosetta_lua_2845}, {"conv2d", rosetta_lua_2846}, {"max_pool2d", rosetta_lua_2847}, {"avg_pool2d", rosetta_lua_2848}, {"relu", rosetta_lua_2849}, {"sigmoid", rosetta_lua_2850}, {"softmax", rosetta_lua_2851}, {"to_string", rosetta_lua_2852}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"zeros", rosetta_lua_3217}, {"ones", rosetta_lua_3218}, {"full", rosetta_lua_3219}, {"from_values", rosetta_lua_3220}, {"from_bool_values", rosetta_lua_3221}, {"from_string_values", rosetta_lua_3222}, {"arange", rosetta_lua_3223}, {"eye", rosetta_lua_3224}, {"ndim", rosetta_lua_3225}, {"shape", rosetta_lua_3226}, {"size", rosetta_lua_3227}, {"dtype_name", rosetta_lua_3228}, {"at", rosetta_lua_3229}, {"set", rosetta_lua_3230}, {"string_at", rosetta_lua_3231}, {"set_string", rosetta_lua_3232}, {"at_flat", rosetta_lua_3233}, {"set_flat", rosetta_lua_3234}, {"string_at_flat", rosetta_lua_3235}, {"set_string_flat", rosetta_lua_3236}, {"reshape", rosetta_lua_3237}, {"flatten", rosetta_lua_3238}, {"transpose", rosetta_lua_3239}, {"squeeze", rosetta_lua_3240}, {"squeeze_axis", rosetta_lua_3241}, {"expand_dims", rosetta_lua_3242}, {"slice", rosetta_lua_3243}, {"index_select", rosetta_lua_3244}, {"concatenate2", rosetta_lua_3245}, {"stack2", rosetta_lua_3246}, {"add", rosetta_lua_3247}, {"subtract", rosetta_lua_3248}, {"multiply", rosetta_lua_3249}, {"divide", rosetta_lua_3250}, {"power", rosetta_lua_3251}, {"add_scalar", rosetta_lua_3252}, {"subtract_scalar", rosetta_lua_3253}, {"multiply_scalar", rosetta_lua_3254}, {"divide_scalar", rosetta_lua_3255}, {"power_scalar", rosetta_lua_3256}, {"negate", rosetta_lua_3257}, {"abs", rosetta_lua_3258}, {"sqrt", rosetta_lua_3259}, {"exp", rosetta_lua_3260}, {"log", rosetta_lua_3261}, {"apply", rosetta_lua_3262}, {"equal", rosetta_lua_3263}, {"not_equal", rosetta_lua_3264}, {"less", rosetta_lua_3265}, {"less_equal", rosetta_lua_3266}, {"greater", rosetta_lua_3267}, {"greater_equal", rosetta_lua_3268}, {"sum", rosetta_lua_3269}, {"mean", rosetta_lua_3270}, {"max", rosetta_lua_3271}, {"min", rosetta_lua_3272}, {"prod", rosetta_lua_3273}, {"argmax", rosetta_lua_3274}, {"argmin", rosetta_lua_3275}, {"all", rosetta_lua_3276}, {"any", rosetta_lua_3277}, {"sum_axis", rosetta_lua_3278}, {"mean_axis", rosetta_lua_3279}, {"max_axis", rosetta_lua_3280}, {"min_axis", rosetta_lua_3281}, {"prod_axis", rosetta_lua_3282}, {"argmax_axis", rosetta_lua_3283}, {"argmin_axis", rosetta_lua_3284}, {"matmul", rosetta_lua_3285}, {"dot", rosetta_lua_3286}, {"outer", rosetta_lua_3287}, {"from_image", rosetta_lua_3288}, {"conv2d", rosetta_lua_3289}, {"max_pool2d", rosetta_lua_3290}, {"avg_pool2d", rosetta_lua_3291}, {"relu", rosetta_lua_3292}, {"sigmoid", rosetta_lua_3293}, {"softmax", rosetta_lua_3294}, {"to_string", rosetta_lua_3295}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16685,14 +18612,14 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__close");
             lua_pushcfunction(L, rosetta_lua::object_eq);
             lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua_2852);
+            lua_pushcfunction(L, rosetta_lua_3295);
             lua_setfield(L, meta, "__tostring");
-            lua_pushcfunction(L, rosetta_lua_2784);
+            lua_pushcfunction(L, rosetta_lua_3227);
             lua_pushcclosure(L, rosetta_lua::unary, 1);
             lua_setfield(L, meta, "__len");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::Tensor>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2853);
+            lua_pushcfunction(L, rosetta_lua_3296);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "Tensor");
             lua_setfield(L, -2, "__name");
@@ -16707,7 +18634,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"value", rosetta_lua_2854}, {"derivative", rosetta_lua_2855}, {"add", rosetta_lua_2856}, {"subtract", rosetta_lua_2857}, {"multiply", rosetta_lua_2858}, {"divide", rosetta_lua_2859}, {"negate", rosetta_lua_2860}, {"add_scalar", rosetta_lua_2861}, {"subtract_scalar", rosetta_lua_2862}, {"multiply_scalar", rosetta_lua_2863}, {"divide_scalar", rosetta_lua_2864}, {"pow", rosetta_lua_2865}, {"exp", rosetta_lua_2866}, {"log", rosetta_lua_2867}, {"sqrt", rosetta_lua_2868}, {"sin", rosetta_lua_2869}, {"cos", rosetta_lua_2870}, {"tan", rosetta_lua_2871}, {"tanh", rosetta_lua_2872}, {"abs", rosetta_lua_2873}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"value", rosetta_lua_3297}, {"derivative", rosetta_lua_3298}, {"add", rosetta_lua_3299}, {"subtract", rosetta_lua_3300}, {"multiply", rosetta_lua_3301}, {"divide", rosetta_lua_3302}, {"negate", rosetta_lua_3303}, {"add_scalar", rosetta_lua_3304}, {"subtract_scalar", rosetta_lua_3305}, {"multiply_scalar", rosetta_lua_3306}, {"divide_scalar", rosetta_lua_3307}, {"pow", rosetta_lua_3308}, {"exp", rosetta_lua_3309}, {"log", rosetta_lua_3310}, {"sqrt", rosetta_lua_3311}, {"sin", rosetta_lua_3312}, {"cos", rosetta_lua_3313}, {"tan", rosetta_lua_3314}, {"tanh", rosetta_lua_3315}, {"abs", rosetta_lua_3316}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16737,7 +18664,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::Dual>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2874);
+            lua_pushcfunction(L, rosetta_lua_3317);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "Dual");
             lua_setfield(L, -2, "__name");
@@ -16752,7 +18679,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"value", rosetta_lua_2875}, {"eps1", rosetta_lua_2876}, {"eps2", rosetta_lua_2877}, {"eps1eps2", rosetta_lua_2878}, {"add", rosetta_lua_2879}, {"subtract", rosetta_lua_2880}, {"multiply", rosetta_lua_2881}, {"divide", rosetta_lua_2882}, {"negate", rosetta_lua_2883}, {"add_scalar", rosetta_lua_2884}, {"subtract_scalar", rosetta_lua_2885}, {"multiply_scalar", rosetta_lua_2886}, {"divide_scalar", rosetta_lua_2887}, {"pow", rosetta_lua_2888}, {"exp", rosetta_lua_2889}, {"log", rosetta_lua_2890}, {"sqrt", rosetta_lua_2891}, {"sin", rosetta_lua_2892}, {"cos", rosetta_lua_2893}, {"tan", rosetta_lua_2894}, {"tanh", rosetta_lua_2895}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"value", rosetta_lua_3318}, {"eps1", rosetta_lua_3319}, {"eps2", rosetta_lua_3320}, {"eps1eps2", rosetta_lua_3321}, {"add", rosetta_lua_3322}, {"subtract", rosetta_lua_3323}, {"multiply", rosetta_lua_3324}, {"divide", rosetta_lua_3325}, {"negate", rosetta_lua_3326}, {"add_scalar", rosetta_lua_3327}, {"subtract_scalar", rosetta_lua_3328}, {"multiply_scalar", rosetta_lua_3329}, {"divide_scalar", rosetta_lua_3330}, {"pow", rosetta_lua_3331}, {"exp", rosetta_lua_3332}, {"log", rosetta_lua_3333}, {"sqrt", rosetta_lua_3334}, {"sin", rosetta_lua_3335}, {"cos", rosetta_lua_3336}, {"tan", rosetta_lua_3337}, {"tanh", rosetta_lua_3338}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16782,7 +18709,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::HyperDual>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2896);
+            lua_pushcfunction(L, rosetta_lua_3339);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "HyperDual");
             lua_setfield(L, -2, "__name");
@@ -16797,7 +18724,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"value", rosetta_lua_2897}, {"index", rosetta_lua_2898}, {"add", rosetta_lua_2899}, {"subtract", rosetta_lua_2900}, {"multiply", rosetta_lua_2901}, {"divide", rosetta_lua_2902}, {"negate", rosetta_lua_2903}, {"add_scalar", rosetta_lua_2904}, {"subtract_scalar", rosetta_lua_2905}, {"multiply_scalar", rosetta_lua_2906}, {"divide_scalar", rosetta_lua_2907}, {"pow", rosetta_lua_2908}, {"exp", rosetta_lua_2909}, {"log", rosetta_lua_2910}, {"sqrt", rosetta_lua_2911}, {"sin", rosetta_lua_2912}, {"cos", rosetta_lua_2913}, {"tan", rosetta_lua_2914}, {"tanh", rosetta_lua_2915}, {"abs", rosetta_lua_2916}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"value", rosetta_lua_3340}, {"index", rosetta_lua_3341}, {"add", rosetta_lua_3342}, {"subtract", rosetta_lua_3343}, {"multiply", rosetta_lua_3344}, {"divide", rosetta_lua_3345}, {"negate", rosetta_lua_3346}, {"add_scalar", rosetta_lua_3347}, {"subtract_scalar", rosetta_lua_3348}, {"multiply_scalar", rosetta_lua_3349}, {"divide_scalar", rosetta_lua_3350}, {"pow", rosetta_lua_3351}, {"exp", rosetta_lua_3352}, {"log", rosetta_lua_3353}, {"sqrt", rosetta_lua_3354}, {"sin", rosetta_lua_3355}, {"cos", rosetta_lua_3356}, {"tan", rosetta_lua_3357}, {"tanh", rosetta_lua_3358}, {"abs", rosetta_lua_3359}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16827,7 +18754,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::Var>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2917);
+            lua_pushcfunction(L, rosetta_lua_3360);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "Var");
             lua_setfield(L, -2, "__name");
@@ -16842,7 +18769,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"size", rosetta_lua_2918}, {"value_at", rosetta_lua_2919}, {"backward", rosetta_lua_2920}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"size", rosetta_lua_3361}, {"value_at", rosetta_lua_3362}, {"backward", rosetta_lua_3363}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16870,12 +18797,12 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__eq");
             lua_pushcfunction(L, rosetta_lua::object_tostring);
             lua_setfield(L, meta, "__tostring");
-            lua_pushcfunction(L, rosetta_lua_2918);
+            lua_pushcfunction(L, rosetta_lua_3361);
             lua_pushcclosure(L, rosetta_lua::unary, 1);
             lua_setfield(L, meta, "__len");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::Tape>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2921);
+            lua_pushcfunction(L, rosetta_lua_3364);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "Tape");
             lua_setfield(L, -2, "__name");
@@ -16890,7 +18817,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"best_hidden_nodes", rosetta_lua_2922}, {"validation_log_loss", rosetta_lua_2923}, {"test_accuracy", rosetta_lua_2924}, {"training_rows", rosetta_lua_2925}, {"validation_rows", rosetta_lua_2926}, {"test_rows", rosetta_lua_2927}, {"summary", rosetta_lua_2928}, {"trials", rosetta_lua_2929}, {"predict", rosetta_lua_2930}, {"plot_decision_regions", rosetta_lua_2931}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"best_hidden_nodes", rosetta_lua_3365}, {"validation_log_loss", rosetta_lua_3366}, {"test_accuracy", rosetta_lua_3367}, {"training_rows", rosetta_lua_3368}, {"validation_rows", rosetta_lua_3369}, {"test_rows", rosetta_lua_3370}, {"summary", rosetta_lua_3371}, {"trials", rosetta_lua_3372}, {"predict", rosetta_lua_3373}, {"plot_decision_regions", rosetta_lua_3374}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16920,7 +18847,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::MLPClassifierSearch>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2932);
+            lua_pushcfunction(L, rosetta_lua_3375);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "MLPClassifierSearch");
             lua_setfield(L, -2, "__name");
@@ -16935,7 +18862,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"box", rosetta_lua_2933}, {"cylinder", rosetta_lua_2934}, {"sphere", rosetta_lua_2935}, {"torus", rosetta_lua_2936}, {"united", rosetta_lua_2937}, {"subtracted", rosetta_lua_2938}, {"intersected", rosetta_lua_2939}, {"translated", rosetta_lua_2940}, {"rotated", rosetta_lua_2941}, {"filleted", rosetta_lua_2942}, {"chamfered", rosetta_lua_2943}, {"shelled", rosetta_lua_2944}, {"volume", rosetta_lua_2945}, {"valid", rosetta_lua_2946}, {"edges", rosetta_lua_2947}, {"faces", rosetta_lua_2948}, {"save", rosetta_lua_2949}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"box", rosetta_lua_3376}, {"cylinder", rosetta_lua_3377}, {"sphere", rosetta_lua_3378}, {"torus", rosetta_lua_3379}, {"united", rosetta_lua_3380}, {"subtracted", rosetta_lua_3381}, {"intersected", rosetta_lua_3382}, {"translated", rosetta_lua_3383}, {"rotated", rosetta_lua_3384}, {"filleted", rosetta_lua_3385}, {"chamfered", rosetta_lua_3386}, {"shelled", rosetta_lua_3387}, {"volume", rosetta_lua_3388}, {"valid", rosetta_lua_3389}, {"edges", rosetta_lua_3390}, {"faces", rosetta_lua_3391}, {"save", rosetta_lua_3392}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -16981,7 +18908,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"from_file", rosetta_lua_2950}, {"from_urdf", rosetta_lua_2951}, {"set_joint", rosetta_lua_2952}, {"joint_names", rosetta_lua_2953}, {"add", rosetta_lua_2954}, {"primitive", rosetta_lua_2955}, {"size", rosetta_lua_2956}, {"samples", rosetta_lua_2957}, {"style", rosetta_lua_2958}, {"shadows", rosetta_lua_2959}, {"camera", rosetta_lua_2960}, {"fit", rosetta_lua_2961}, {"light", rosetta_lua_2962}, {"render", rosetta_lua_2963}, {"save_gltf", rosetta_lua_2964}, {"pick_object", rosetta_lua_2965}, {"object_count", rosetta_lua_2966}, {"triangle_count", rosetta_lua_2967}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"from_file", rosetta_lua_3393}, {"from_urdf", rosetta_lua_3394}, {"set_joint", rosetta_lua_3395}, {"joint_names", rosetta_lua_3396}, {"add", rosetta_lua_3397}, {"primitive", rosetta_lua_3398}, {"size", rosetta_lua_3399}, {"samples", rosetta_lua_3400}, {"style", rosetta_lua_3401}, {"shadows", rosetta_lua_3402}, {"camera", rosetta_lua_3403}, {"fit", rosetta_lua_3404}, {"light", rosetta_lua_3405}, {"render", rosetta_lua_3406}, {"save_gltf", rosetta_lua_3407}, {"pick_object", rosetta_lua_3408}, {"object_count", rosetta_lua_3409}, {"triangle_count", rosetta_lua_3410}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -17011,7 +18938,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::cad::View>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2968);
+            lua_pushcfunction(L, rosetta_lua_3411);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "CadScene");
             lua_setfield(L, -2, "__name");
@@ -17036,7 +18963,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"method", rosetta_lua_2969}, {"direct_limit", rosetta_lua_2971}, {"tolerance", rosetta_lua_2973}, {"max_iterations", rosetta_lua_2975}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"method", rosetta_lua_3412}, {"direct_limit", rosetta_lua_3414}, {"tolerance", rosetta_lua_3416}, {"max_iterations", rosetta_lua_3418}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -17044,7 +18971,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"method", rosetta_lua_2970}, {"direct_limit", rosetta_lua_2972}, {"tolerance", rosetta_lua_2974}, {"max_iterations", rosetta_lua_2976}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"method", rosetta_lua_3413}, {"direct_limit", rosetta_lua_3415}, {"tolerance", rosetta_lua_3417}, {"max_iterations", rosetta_lua_3419}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "SplineSolveOptions");
@@ -17060,7 +18987,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fda::SplineSolveOptions>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2977);
+            lua_pushcfunction(L, rosetta_lua_3420);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "SplineSolveOptions");
             lua_setfield(L, -2, "__name");
@@ -17075,7 +19002,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"apply", rosetta_lua_2978}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"apply", rosetta_lua_3421}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -17089,7 +19016,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"basis", rosetta_lua_2979}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"basis", rosetta_lua_3422}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -17097,7 +19024,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"basis", rosetta_lua_2980}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"basis", rosetta_lua_3423}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "BSplineRefinement");
@@ -17113,7 +19040,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fda::BSplineRefinement>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2981);
+            lua_pushcfunction(L, rosetta_lua_3424);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "BSplineRefinement");
             lua_setfield(L, -2, "__name");
@@ -17128,7 +19055,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"dimensions", rosetta_lua_2982}, {"bases", rosetta_lua_2983}, {"shape", rosetta_lua_2984}, {"coefficient_count", rosetta_lua_2985}, {"coefficients", rosetta_lua_2986}, {"domain_min", rosetta_lua_2987}, {"domain_max", rosetta_lua_2988}, {"coefficient", rosetta_lua_2989}, {"set_coefficient", rosetta_lua_2990}, {"evaluate", rosetta_lua_2991}, {"evaluate_points", rosetta_lua_2992}, {"evaluate_grid", rosetta_lua_2993}, {"dyadic_refine", rosetta_lua_2994}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"dimensions", rosetta_lua_3425}, {"bases", rosetta_lua_3426}, {"shape", rosetta_lua_3427}, {"coefficient_count", rosetta_lua_3428}, {"coefficients", rosetta_lua_3429}, {"domain_min", rosetta_lua_3430}, {"domain_max", rosetta_lua_3431}, {"coefficient", rosetta_lua_3432}, {"set_coefficient", rosetta_lua_3433}, {"evaluate", rosetta_lua_3434}, {"evaluate_points", rosetta_lua_3435}, {"evaluate_grid", rosetta_lua_3436}, {"dyadic_refine", rosetta_lua_3437}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -17158,7 +19085,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fda::TensorBSpline>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_2995);
+            lua_pushcfunction(L, rosetta_lua_3438);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "TensorBSpline");
             lua_setfield(L, -2, "__name");
@@ -17173,7 +19100,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"dimensions", rosetta_lua_2996}, {"arity", rosetta_lua_2997}, {"size", rosetta_lua_2998}, {"max_depth", rosetta_lua_2999}, {"check", rosetta_lua_3000}, {"check_slot", rosetta_lua_3001}, {"lo", rosetta_lua_3002}, {"hi", rosetta_lua_3003}, {"depth", rosetta_lua_3004}, {"parent", rosetta_lua_3005}, {"child", rosetta_lua_3006}, {"is_leaf", rosetta_lua_3007}, {"ensure_child", rosetta_lua_3008}, {"child_box", rosetta_lua_3009}, {"slot_for", rosetta_lua_3010}, {"contains", rosetta_lua_3011}, {"locate", rosetta_lua_3012}, {"cells_at_depth", rosetta_lua_3013}, {"overlaps", rosetta_lua_3014}, {"covered_to_depth", rosetta_lua_3015}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"dimensions", rosetta_lua_3439}, {"arity", rosetta_lua_3440}, {"size", rosetta_lua_3441}, {"max_depth", rosetta_lua_3442}, {"check", rosetta_lua_3443}, {"check_slot", rosetta_lua_3444}, {"lo", rosetta_lua_3445}, {"hi", rosetta_lua_3446}, {"depth", rosetta_lua_3447}, {"parent", rosetta_lua_3448}, {"child", rosetta_lua_3449}, {"is_leaf", rosetta_lua_3450}, {"ensure_child", rosetta_lua_3451}, {"child_box", rosetta_lua_3452}, {"slot_for", rosetta_lua_3453}, {"contains", rosetta_lua_3454}, {"locate", rosetta_lua_3455}, {"cells_at_depth", rosetta_lua_3456}, {"overlaps", rosetta_lua_3457}, {"covered_to_depth", rosetta_lua_3458}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -17201,12 +19128,12 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__eq");
             lua_pushcfunction(L, rosetta_lua::object_tostring);
             lua_setfield(L, meta, "__tostring");
-            lua_pushcfunction(L, rosetta_lua_2998);
+            lua_pushcfunction(L, rosetta_lua_3441);
             lua_pushcclosure(L, rosetta_lua::unary, 1);
             lua_setfield(L, meta, "__len");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fda::detail::OrthantCellTree>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_3016);
+            lua_pushcfunction(L, rosetta_lua_3459);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "OrthantCellTree");
             lua_setfield(L, -2, "__name");
@@ -17231,7 +19158,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"rows", rosetta_lua_3017}, {"cols", rosetta_lua_3019}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"rows", rosetta_lua_3460}, {"cols", rosetta_lua_3462}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -17239,7 +19166,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"rows", rosetta_lua_3018}, {"cols", rosetta_lua_3020}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"rows", rosetta_lua_3461}, {"cols", rosetta_lua_3463}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "AxisRefinement");
@@ -17255,7 +19182,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fda::detail::AxisRefinement>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_3021);
+            lua_pushcfunction(L, rosetta_lua_3464);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "AxisRefinement");
             lua_setfield(L, -2, "__name");
@@ -17270,7 +19197,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"dimensions", rosetta_lua_3022}, {"cell_count", rosetta_lua_3023}, {"root", rosetta_lua_3024}, {"parent", rosetta_lua_3025}, {"child", rosetta_lua_3026}, {"depth", rosetta_lua_3027}, {"cell_min", rosetta_lua_3028}, {"cell_max", rosetta_lua_3029}, {"locate", rosetta_lua_3030}, {"has_spline", rosetta_lua_3031}, {"spline", rosetta_lua_3032}, {"set_spline", rosetta_lua_3033}, {"clear_spline", rosetta_lua_3034}, {"subdivide", rosetta_lua_3035}, {"refine", rosetta_lua_3036}, {"refine_region", rosetta_lua_3037}, {"fit_cell", rosetta_lua_3038}, {"fit_cell_penalized", rosetta_lua_3039}, {"evaluate", rosetta_lua_3040}, {"evaluate_points", rosetta_lua_3041}, {"evaluate_grid", rosetta_lua_3042}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"dimensions", rosetta_lua_3465}, {"cell_count", rosetta_lua_3466}, {"root", rosetta_lua_3467}, {"parent", rosetta_lua_3468}, {"child", rosetta_lua_3469}, {"depth", rosetta_lua_3470}, {"cell_min", rosetta_lua_3471}, {"cell_max", rosetta_lua_3472}, {"locate", rosetta_lua_3473}, {"has_spline", rosetta_lua_3474}, {"spline", rosetta_lua_3475}, {"set_spline", rosetta_lua_3476}, {"clear_spline", rosetta_lua_3477}, {"subdivide", rosetta_lua_3478}, {"refine", rosetta_lua_3479}, {"refine_region", rosetta_lua_3480}, {"fit_cell", rosetta_lua_3481}, {"fit_cell_penalized", rosetta_lua_3482}, {"evaluate", rosetta_lua_3483}, {"evaluate_points", rosetta_lua_3484}, {"evaluate_grid", rosetta_lua_3485}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -17300,7 +19227,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fda::HierarchicalBSpline>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_3043);
+            lua_pushcfunction(L, rosetta_lua_3486);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "HierarchicalBSpline");
             lua_setfield(L, -2, "__name");
@@ -17315,7 +19242,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"dimensions", rosetta_lua_3044}, {"level_count", rosetta_lua_3045}, {"level", rosetta_lua_3046}, {"cell_count", rosetta_lua_3047}, {"root", rosetta_lua_3048}, {"parent", rosetta_lua_3049}, {"child", rosetta_lua_3050}, {"depth", rosetta_lua_3051}, {"cell_min", rosetta_lua_3052}, {"cell_max", rosetta_lua_3053}, {"locate", rosetta_lua_3054}, {"refine", rosetta_lua_3055}, {"subdivide", rosetta_lua_3056}, {"refine_region", rosetta_lua_3057}, {"support_min", rosetta_lua_3058}, {"support_max", rosetta_lua_3059}, {"is_active", rosetta_lua_3060}, {"active_indices", rosetta_lua_3061}, {"basis_size", rosetta_lua_3062}, {"coefficient", rosetta_lua_3063}, {"set_coefficient", rosetta_lua_3064}, {"truncated_basis", rosetta_lua_3065}, {"fit_level", rosetta_lua_3066}, {"fit_level_penalized", rosetta_lua_3067}, {"fit", rosetta_lua_3068}, {"fit_penalized", rosetta_lua_3069}, {"evaluate", rosetta_lua_3070}, {"evaluate_points", rosetta_lua_3071}, {"evaluate_grid", rosetta_lua_3072}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"dimensions", rosetta_lua_3487}, {"level_count", rosetta_lua_3488}, {"level", rosetta_lua_3489}, {"cell_count", rosetta_lua_3490}, {"root", rosetta_lua_3491}, {"parent", rosetta_lua_3492}, {"child", rosetta_lua_3493}, {"depth", rosetta_lua_3494}, {"cell_min", rosetta_lua_3495}, {"cell_max", rosetta_lua_3496}, {"locate", rosetta_lua_3497}, {"refine", rosetta_lua_3498}, {"subdivide", rosetta_lua_3499}, {"refine_region", rosetta_lua_3500}, {"support_min", rosetta_lua_3501}, {"support_max", rosetta_lua_3502}, {"is_active", rosetta_lua_3503}, {"active_indices", rosetta_lua_3504}, {"basis_size", rosetta_lua_3505}, {"coefficient", rosetta_lua_3506}, {"set_coefficient", rosetta_lua_3507}, {"truncated_basis", rosetta_lua_3508}, {"fit_level", rosetta_lua_3509}, {"fit_level_penalized", rosetta_lua_3510}, {"fit", rosetta_lua_3511}, {"fit_penalized", rosetta_lua_3512}, {"evaluate", rosetta_lua_3513}, {"evaluate_points", rosetta_lua_3514}, {"evaluate_grid", rosetta_lua_3515}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -17345,7 +19272,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::fda::TruncatedHierarchicalBSpline>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_3073);
+            lua_pushcfunction(L, rosetta_lua_3516);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "TruncatedHierarchicalBSpline");
             lua_setfield(L, -2, "__name");
@@ -17360,7 +19287,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"zeros", rosetta_lua_3074}, {"ones", rosetta_lua_3075}, {"full", rosetta_lua_3076}, {"arange", rosetta_lua_3077}, {"randn", rosetta_lua_3078}, {"uniform", rosetta_lua_3079}, {"load_npy", rosetta_lua_3080}, {"save_npy", rosetta_lua_3081}, {"defined", rosetta_lua_3082}, {"values", rosetta_lua_3083}, {"shape", rosetta_lua_3084}, {"dtype", rosetta_lua_3085}, {"ndim", rosetta_lua_3086}, {"numel", rosetta_lua_3087}, {"item", rosetta_lua_3088}, {"at", rosetta_lua_3089}, {"str", rosetta_lua_3090}, {"astype", rosetta_lua_3091}, {"reshape", rosetta_lua_3092}, {"transpose", rosetta_lua_3093}, {"slice", rosetta_lua_3094}, {"concat", rosetta_lua_3095}, {"add", rosetta_lua_3096}, {"sub", rosetta_lua_3097}, {"mul", rosetta_lua_3098}, {"div", rosetta_lua_3099}, {"add_scalar", rosetta_lua_3100}, {"mul_scalar", rosetta_lua_3101}, {"pow", rosetta_lua_3102}, {"neg", rosetta_lua_3103}, {"matmul", rosetta_lua_3104}, {"exp", rosetta_lua_3105}, {"log", rosetta_lua_3106}, {"sqrt", rosetta_lua_3107}, {"abs", rosetta_lua_3108}, {"square", rosetta_lua_3109}, {"tanh", rosetta_lua_3110}, {"sigmoid", rosetta_lua_3111}, {"relu", rosetta_lua_3112}, {"activate", rosetta_lua_3113}, {"softmax", rosetta_lua_3114}, {"log_softmax", rosetta_lua_3115}, {"sum", rosetta_lua_3116}, {"mean", rosetta_lua_3117}, {"max", rosetta_lua_3118}, {"min", rosetta_lua_3119}, {"argmax", rosetta_lua_3120}, {"set_requires_grad", rosetta_lua_3121}, {"requires_grad", rosetta_lua_3122}, {"backward", rosetta_lua_3123}, {"grad", rosetta_lua_3124}, {"zero_grad", rosetta_lua_3125}, {"detach", rosetta_lua_3126}, {"to_string", rosetta_lua_3127}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"zeros", rosetta_lua_3517}, {"ones", rosetta_lua_3518}, {"full", rosetta_lua_3519}, {"arange", rosetta_lua_3520}, {"randn", rosetta_lua_3521}, {"uniform", rosetta_lua_3522}, {"load_npy", rosetta_lua_3523}, {"save_npy", rosetta_lua_3524}, {"defined", rosetta_lua_3525}, {"values", rosetta_lua_3526}, {"shape", rosetta_lua_3527}, {"dtype", rosetta_lua_3528}, {"ndim", rosetta_lua_3529}, {"numel", rosetta_lua_3530}, {"item", rosetta_lua_3531}, {"at", rosetta_lua_3532}, {"str", rosetta_lua_3533}, {"astype", rosetta_lua_3534}, {"reshape", rosetta_lua_3535}, {"transpose", rosetta_lua_3536}, {"slice", rosetta_lua_3537}, {"concat", rosetta_lua_3538}, {"add", rosetta_lua_3539}, {"sub", rosetta_lua_3540}, {"mul", rosetta_lua_3541}, {"div", rosetta_lua_3542}, {"add_scalar", rosetta_lua_3543}, {"mul_scalar", rosetta_lua_3544}, {"pow", rosetta_lua_3545}, {"neg", rosetta_lua_3546}, {"matmul", rosetta_lua_3547}, {"exp", rosetta_lua_3548}, {"log", rosetta_lua_3549}, {"sqrt", rosetta_lua_3550}, {"abs", rosetta_lua_3551}, {"square", rosetta_lua_3552}, {"tanh", rosetta_lua_3553}, {"sigmoid", rosetta_lua_3554}, {"relu", rosetta_lua_3555}, {"activate", rosetta_lua_3556}, {"softmax", rosetta_lua_3557}, {"log_softmax", rosetta_lua_3558}, {"sum", rosetta_lua_3559}, {"mean", rosetta_lua_3560}, {"max", rosetta_lua_3561}, {"min", rosetta_lua_3562}, {"argmax", rosetta_lua_3563}, {"set_requires_grad", rosetta_lua_3564}, {"requires_grad", rosetta_lua_3565}, {"backward", rosetta_lua_3566}, {"grad", rosetta_lua_3567}, {"zero_grad", rosetta_lua_3568}, {"detach", rosetta_lua_3569}, {"to_string", rosetta_lua_3570}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -17386,11 +19313,11 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__close");
             lua_pushcfunction(L, rosetta_lua::object_eq);
             lua_setfield(L, meta, "__eq");
-            lua_pushcfunction(L, rosetta_lua_3127);
+            lua_pushcfunction(L, rosetta_lua_3570);
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::nn::NnTensor>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_3128);
+            lua_pushcfunction(L, rosetta_lua_3571);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "NnTensor");
             lua_setfield(L, -2, "__name");
@@ -17405,7 +19332,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"add_dense", rosetta_lua_3129}, {"add_conv2d", rosetta_lua_3130}, {"add_max_pool2d", rosetta_lua_3131}, {"add_avg_pool2d", rosetta_lua_3132}, {"add_global_avg_pool2d", rosetta_lua_3133}, {"add_batch_norm", rosetta_lua_3134}, {"add_layer_norm", rosetta_lua_3135}, {"add_dropout", rosetta_lua_3136}, {"add_activation", rosetta_lua_3137}, {"add_flatten", rosetta_lua_3138}, {"add_reshape", rosetta_lua_3139}, {"num_layers", rosetta_lua_3140}, {"summary", rosetta_lua_3141}, {"forward", rosetta_lua_3142}, {"predict", rosetta_lua_3143}, {"loss", rosetta_lua_3144}, {"compute_gradients", rosetta_lua_3145}, {"gradient", rosetta_lua_3146}, {"set_optimizer", rosetta_lua_3147}, {"train_step", rosetta_lua_3148}, {"parameter_names", rosetta_lua_3149}, {"parameter", rosetta_lua_3150}, {"set_parameter", rosetta_lua_3151}, {"parameter_count", rosetta_lua_3152}, {"save", rosetta_lua_3153}, {"load", rosetta_lua_3154}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"add_dense", rosetta_lua_3572}, {"add_conv2d", rosetta_lua_3573}, {"add_max_pool2d", rosetta_lua_3574}, {"add_avg_pool2d", rosetta_lua_3575}, {"add_global_avg_pool2d", rosetta_lua_3576}, {"add_batch_norm", rosetta_lua_3577}, {"add_layer_norm", rosetta_lua_3578}, {"add_dropout", rosetta_lua_3579}, {"add_activation", rosetta_lua_3580}, {"add_flatten", rosetta_lua_3581}, {"add_reshape", rosetta_lua_3582}, {"num_layers", rosetta_lua_3583}, {"summary", rosetta_lua_3584}, {"forward", rosetta_lua_3585}, {"predict", rosetta_lua_3586}, {"loss", rosetta_lua_3587}, {"compute_gradients", rosetta_lua_3588}, {"gradient", rosetta_lua_3589}, {"set_optimizer", rosetta_lua_3590}, {"train_step", rosetta_lua_3591}, {"parameter_names", rosetta_lua_3592}, {"parameter", rosetta_lua_3593}, {"set_parameter", rosetta_lua_3594}, {"parameter_count", rosetta_lua_3595}, {"save", rosetta_lua_3596}, {"load", rosetta_lua_3597}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -17435,7 +19362,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::nn::NnModel>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_3155);
+            lua_pushcfunction(L, rosetta_lua_3598);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "NnModel");
             lua_setfield(L, -2, "__name");
@@ -17460,7 +19387,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushvalue(L, cls);
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"observations", rosetta_lua_3156}, {"rewards", rosetta_lua_3158}, {"terminated", rosetta_lua_3160}, {"truncated", rosetta_lua_3162}, {"final_observations", rosetta_lua_3164}, {"final_valid", rosetta_lua_3166}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"observations", rosetta_lua_3599}, {"rewards", rosetta_lua_3601}, {"terminated", rosetta_lua_3603}, {"truncated", rosetta_lua_3605}, {"final_observations", rosetta_lua_3607}, {"final_valid", rosetta_lua_3609}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushnil(L);
@@ -17468,7 +19395,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__index");
             lua_newtable(L);
             {
-                static const luaL_Reg members[] = {{"observations", rosetta_lua_3157}, {"rewards", rosetta_lua_3159}, {"terminated", rosetta_lua_3161}, {"truncated", rosetta_lua_3163}, {"final_observations", rosetta_lua_3165}, {"final_valid", rosetta_lua_3167}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"observations", rosetta_lua_3600}, {"rewards", rosetta_lua_3602}, {"terminated", rosetta_lua_3604}, {"truncated", rosetta_lua_3606}, {"final_observations", rosetta_lua_3608}, {"final_valid", rosetta_lua_3610}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushliteral(L, "TaskOutput");
@@ -17484,7 +19411,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::sim::TaskOutput>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_3168);
+            lua_pushcfunction(L, rosetta_lua_3611);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "TaskOutput");
             lua_setfield(L, -2, "__name");
@@ -17499,7 +19426,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"size", rosetta_lua_3169}, {"observation_size", rosetta_lua_3170}, {"action_size", rosetta_lua_3171}, {"output", rosetta_lua_3172}, {"step", rosetta_lua_3173}, {"reset", rosetta_lua_3174}, {"seed", rosetta_lua_3175}, {"create", rosetta_lua_3176}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"size", rosetta_lua_3612}, {"observation_size", rosetta_lua_3613}, {"action_size", rosetta_lua_3614}, {"output", rosetta_lua_3615}, {"step", rosetta_lua_3616}, {"reset", rosetta_lua_3617}, {"seed", rosetta_lua_3618}, {"create", rosetta_lua_3619}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -17527,7 +19454,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__eq");
             lua_pushcfunction(L, rosetta_lua::object_tostring);
             lua_setfield(L, meta, "__tostring");
-            lua_pushcfunction(L, rosetta_lua_3169);
+            lua_pushcfunction(L, rosetta_lua_3612);
             lua_pushcclosure(L, rosetta_lua::unary, 1);
             lua_setfield(L, meta, "__len");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::sim::TaskBatch>::value);
@@ -17548,7 +19475,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"empty", rosetta_lua_3177}, {"vertex_count", rosetta_lua_3178}, {"edge_count", rosetta_lua_3179}, {"clear", rosetta_lua_3180}, {"add_vertex", rosetta_lua_3181}, {"remove_vertex", rosetta_lua_3182}, {"has_vertex", rosetta_lua_3183}, {"add_edge", rosetta_lua_3184}, {"remove_edge", rosetta_lua_3185}, {"has_edge", rosetta_lua_3186}, {"vertices", rosetta_lua_3187}, {"outgoing_neighbors", rosetta_lua_3188}, {"incoming_neighbors", rosetta_lua_3189}, {"out_degree", rosetta_lua_3190}, {"in_degree", rosetta_lua_3191}, {"bfs", rosetta_lua_3192}, {"dfs", rosetta_lua_3193}, {"contains_path", rosetta_lua_3194}, {"transpose", rosetta_lua_3195}, {"topological_sort", rosetta_lua_3196}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"empty", rosetta_lua_3620}, {"vertex_count", rosetta_lua_3621}, {"edge_count", rosetta_lua_3622}, {"clear", rosetta_lua_3623}, {"add_vertex", rosetta_lua_3624}, {"remove_vertex", rosetta_lua_3625}, {"has_vertex", rosetta_lua_3626}, {"add_edge", rosetta_lua_3627}, {"remove_edge", rosetta_lua_3628}, {"has_edge", rosetta_lua_3629}, {"vertices", rosetta_lua_3630}, {"outgoing_neighbors", rosetta_lua_3631}, {"incoming_neighbors", rosetta_lua_3632}, {"out_degree", rosetta_lua_3633}, {"in_degree", rosetta_lua_3634}, {"bfs", rosetta_lua_3635}, {"dfs", rosetta_lua_3636}, {"contains_path", rosetta_lua_3637}, {"transpose", rosetta_lua_3638}, {"topological_sort", rosetta_lua_3639}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -17578,7 +19505,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::dstruct::DirectedGraph<std::string>>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_3197);
+            lua_pushcfunction(L, rosetta_lua_3640);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "DirectedGraph");
             lua_setfield(L, -2, "__name");
@@ -17593,7 +19520,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"empty", rosetta_lua_3198}, {"vertex_count", rosetta_lua_3199}, {"edge_count", rosetta_lua_3200}, {"clear", rosetta_lua_3201}, {"add_vertex", rosetta_lua_3202}, {"remove_vertex", rosetta_lua_3203}, {"has_vertex", rosetta_lua_3204}, {"add_edge", rosetta_lua_3205}, {"remove_edge", rosetta_lua_3206}, {"has_edge", rosetta_lua_3207}, {"vertices", rosetta_lua_3208}, {"neighbors", rosetta_lua_3209}, {"degree", rosetta_lua_3210}, {"bfs", rosetta_lua_3211}, {"dfs", rosetta_lua_3212}, {"contains_path", rosetta_lua_3213}, {"connected_components", rosetta_lua_3214}, {"has_cycle", rosetta_lua_3215}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"empty", rosetta_lua_3641}, {"vertex_count", rosetta_lua_3642}, {"edge_count", rosetta_lua_3643}, {"clear", rosetta_lua_3644}, {"add_vertex", rosetta_lua_3645}, {"remove_vertex", rosetta_lua_3646}, {"has_vertex", rosetta_lua_3647}, {"add_edge", rosetta_lua_3648}, {"remove_edge", rosetta_lua_3649}, {"has_edge", rosetta_lua_3650}, {"vertices", rosetta_lua_3651}, {"neighbors", rosetta_lua_3652}, {"degree", rosetta_lua_3653}, {"bfs", rosetta_lua_3654}, {"dfs", rosetta_lua_3655}, {"contains_path", rosetta_lua_3656}, {"connected_components", rosetta_lua_3657}, {"has_cycle", rosetta_lua_3658}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -17623,7 +19550,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::dstruct::UndirectedGraph<std::string>>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_3216);
+            lua_pushcfunction(L, rosetta_lua_3659);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "UndirectedGraph");
             lua_setfield(L, -2, "__name");
@@ -17638,7 +19565,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_pushboolean(L, 1);
             lua_rawsetp(L, cls, &rosetta_lua::native_key());
             {
-                static const luaL_Reg members[] = {{"directed", rosetta_lua_3217}, {"empty", rosetta_lua_3218}, {"vertex_count", rosetta_lua_3219}, {"edge_count", rosetta_lua_3220}, {"clear", rosetta_lua_3221}, {"add_vertex", rosetta_lua_3222}, {"remove_vertex", rosetta_lua_3223}, {"has_vertex", rosetta_lua_3224}, {"add_edge", rosetta_lua_3225}, {"remove_edge", rosetta_lua_3226}, {"has_edge", rosetta_lua_3227}, {"edge_weight", rosetta_lua_3228}, {"vertices", rosetta_lua_3229}, {"neighbors", rosetta_lua_3230}, {"dijkstra_distances", rosetta_lua_3231}, {"bellman_ford_distances", rosetta_lua_3232}, {"bellman_ford_has_negative_cycle", rosetta_lua_3233}, {"minimum_spanning_tree", rosetta_lua_3234}, {"connected_components", rosetta_lua_3235}, {"strongly_connected_components", rosetta_lua_3236}, {"has_cycle", rosetta_lua_3237}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"directed", rosetta_lua_3660}, {"empty", rosetta_lua_3661}, {"vertex_count", rosetta_lua_3662}, {"edge_count", rosetta_lua_3663}, {"clear", rosetta_lua_3664}, {"add_vertex", rosetta_lua_3665}, {"remove_vertex", rosetta_lua_3666}, {"has_vertex", rosetta_lua_3667}, {"add_edge", rosetta_lua_3668}, {"remove_edge", rosetta_lua_3669}, {"has_edge", rosetta_lua_3670}, {"edge_weight", rosetta_lua_3671}, {"vertices", rosetta_lua_3672}, {"neighbors", rosetta_lua_3673}, {"dijkstra_distances", rosetta_lua_3674}, {"bellman_ford_distances", rosetta_lua_3675}, {"bellman_ford_has_negative_cycle", rosetta_lua_3676}, {"minimum_spanning_tree", rosetta_lua_3677}, {"connected_components", rosetta_lua_3678}, {"strongly_connected_components", rosetta_lua_3679}, {"has_cycle", rosetta_lua_3680}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             }
             lua_pushcfunction(L, rosetta_lua::class_extend);
@@ -17668,7 +19595,7 @@ int rosetta_lua_open(lua_State* L) {
             lua_setfield(L, meta, "__tostring");
             lua_rawsetp(L, LUA_REGISTRYINDEX, &rosetta_lua::Info<datamunge::dstruct::WeightedGraph<std::string, double>>::value);
             lua_createtable(L, 0, 2);
-            lua_pushcfunction(L, rosetta_lua_3238);
+            lua_pushcfunction(L, rosetta_lua_3681);
             lua_setfield(L, -2, "__call");
             lua_pushliteral(L, "WeightedGraph");
             lua_setfield(L, -2, "__name");
@@ -17678,12 +19605,12 @@ int rosetta_lua_open(lua_State* L) {
             lua_settop(L, cls - 1);
         }
         {
-                static const luaL_Reg members[] = {{"poly_quotient", rosetta_lua_0}, {"poly_remainder", rosetta_lua_1}, {"simpson_estimate", rosetta_lua_2}, {"adaptive_simpson_recurse", rosetta_lua_3}, {"definite_integral", rosetta_lua_4}, {"taylor_series", rosetta_lua_5}, {"descartes_sign_changes", rosetta_lua_6}, {"descartes_negative_root_bound", rosetta_lua_7}, {"monic", rosetta_lua_8}, {"is_negligible_remainder", rosetta_lua_9}, {"poly_gcd", rosetta_lua_10}, {"poly_extended_gcd", rosetta_lua_11}, {"poly_gcd_pseudo_remainder_sequence", rosetta_lua_12}, {"sturm_sequence", rosetta_lua_13}, {"sturm_sign_changes", rosetta_lua_14}, {"cauchy_root_bound", rosetta_lua_15}, {"sturm_root_count", rosetta_lua_16}, {"isolate_real_roots", rosetta_lua_17}, {"refine_root", rosetta_lua_18}, {"real_roots", rosetta_lua_19}, {"c_add", rosetta_lua_20}, {"c_sub", rosetta_lua_21}, {"c_mul", rosetta_lua_22}, {"c_div", rosetta_lua_23}, {"c_abs", rosetta_lua_24}, {"c_eval", rosetta_lua_25}, {"complex_roots", rosetta_lua_26}, {"rational_roots", rosetta_lua_27}, {"square_free_factorization", rosetta_lua_28}, {"factor_over_reals", rosetta_lua_29}, {"total_degree", rosetta_lua_30}, {"compare_monomials", rosetta_lua_31}, {"lcm_exponent", rosetta_lua_32}, {"monomial_divides", rosetta_lua_33}, {"s_polynomial", rosetta_lua_34}, {"reduce", rosetta_lua_35}, {"multivariate_reduce", rosetta_lua_36}, {"groebner_basis", rosetta_lua_37}, {"lagrange_interpolate", rosetta_lua_38}, {"newton_interpolate", rosetta_lua_39}, {"to_integer", rosetta_lua_40}, {"mod_pow", rosetta_lua_41}, {"mod_inverse", rosetta_lua_42}, {"crt", rosetta_lua_43}, {"gf_mul", rosetta_lua_44}, {"gf_derivative", rosetta_lua_45}, {"gf_square_free", rosetta_lua_46}, {"berlekamp_null_space", rosetta_lua_47}, {"berlekamp_factor_mod", rosetta_lua_48}, {"berlekamp_factor_count", rosetta_lua_49}, {"factor_gf_p", rosetta_lua_50}, {"count_monic_irreducibles", rosetta_lua_51}, {"expected_distinct_irreducible_factors", rosetta_lua_52}, {"sylvester_matrix", rosetta_lua_53}, {"determinant", rosetta_lua_54}, {"resultant", rosetta_lua_55}, {"discriminant", rosetta_lua_56}, {"leapfrog_gaussian_acceptance", rosetta_lua_57}, {"gaussian_importance_efficiency", rosetta_lua_58}, {"rgb_to_gray", rosetta_lua_59}, {"rgb_to_hsv", rosetta_lua_60}, {"hsv_to_rgb", rosetta_lua_61}, {"to_grayscale", rosetta_lua_62}, {"to_rgb", rosetta_lua_63}, {"to_rgba", rosetta_lua_64}, {"split_channels", rosetta_lua_65}, {"merge_channels", rosetta_lua_66}, {"dog_blobs", rosetta_lua_67}, {"structure_tensor", rosetta_lua_68}, {"extract_local_maxima", rosetta_lua_69}, {"harris_corners", rosetta_lua_70}, {"shi_tomasi_corners", rosetta_lua_71}, {"fast_corners", rosetta_lua_72}, {"line_endpoints", rosetta_lua_73}, {"hough_lines", rosetta_lua_74}, {"hough_circles", rosetta_lua_75}, {"in_structuring_element", rosetta_lua_76}, {"is_foreground", rosetta_lua_77}, {"erode", rosetta_lua_78}, {"dilate", rosetta_lua_79}, {"morphological_open", rosetta_lua_80}, {"morphological_close", rosetta_lua_81}, {"lucas_kanade_optical_flow", rosetta_lua_82}, {"box_kernel", rosetta_lua_83}, {"gaussian_kernel", rosetta_lua_84}, {"convolve", rosetta_lua_85}, {"box_blur", rosetta_lua_86}, {"gaussian_blur", rosetta_lua_87}, {"sharpen", rosetta_lua_88}, {"sobel_edges", rosetta_lua_89}, {"adjust_brightness", rosetta_lua_90}, {"adjust_contrast", rosetta_lua_91}, {"threshold", rosetta_lua_92}, {"lerp_byte", rosetta_lua_93}, {"bilinear_sample", rosetta_lua_94}, {"resize", rosetta_lua_95}, {"crop", rosetta_lua_96}, {"flip_horizontal", rosetta_lua_97}, {"flip_vertical", rosetta_lua_98}, {"rotate90", rosetta_lua_99}, {"rotate", rosetta_lua_100}, {"gaussian_pyramid", rosetta_lua_101}, {"signed_difference_image", rosetta_lua_102}, {"laplacian_pyramid", rosetta_lua_103}, {"connected_components", rosetta_lua_104}, {"otsu_threshold", rosetta_lua_105}, {"kmeans_segment", rosetta_lua_106}, {"data_home", rosetta_lua_107}, {"downloadable", rosetta_lua_108}, {"fetch", rosetta_lua_109}, {"download_file", rosetta_lua_110}, {"make_uniform_mesh1d", rosetta_lua_111}, {"squared_distance", rosetta_lua_112}, {"distance", rosetta_lua_113}, {"cross", rosetta_lua_114}, {"delaunay_triangulation", rosetta_lua_115}, {"delaunay_trace", rosetta_lua_116}, {"delaunay_analyze", rosetta_lua_117}, {"delaunay_uniform_cloud", rosetta_lua_118}, {"make_rectangular_mesh2d", rosetta_lua_119}, {"make_mesh2d_from_points", rosetta_lua_120}, {"boundary_nodes", rosetta_lua_121}, {"bounding_box", rosetta_lua_122}, {"closest_pair", rosetta_lua_123}, {"convex_hull", rosetta_lua_124}, {"convex_hull_analyze", rosetta_lua_125}, {"convex_hull_trace", rosetta_lua_126}, {"sample_gaussian_points", rosetta_lua_127}, {"terrain_colors", rosetta_lua_128}, {"diverging_colors", rosetta_lua_129}, {"viridis_colors", rosetta_lua_130}, {"value_colors", rosetta_lua_131}, {"dtw_trace_entries", rosetta_lua_132}, {"dynamic_time_warping_work", rosetta_lua_133}, {"dynamic_time_warping", rosetta_lua_134}, {"dynamic_time_warping_trace", rosetta_lua_135}, {"dtw_path_cost", rosetta_lua_136}, {"plot_dtw_alignment", rosetta_lua_137}, {"discrete_frechet_distance", rosetta_lua_138}, {"circle_from_one_point", rosetta_lua_139}, {"circle_from_two_points", rosetta_lua_140}, {"circle_from_three_points", rosetta_lua_141}, {"circle_contains", rosetta_lua_142}, {"min_enclosing_circle", rosetta_lua_143}, {"point_in_polygon", rosetta_lua_144}, {"signed_polygon_area", rosetta_lua_145}, {"polygon_area", rosetta_lua_146}, {"polygon_centroid", rosetta_lua_147}, {"is_convex_polygon", rosetta_lua_148}, {"orientation", rosetta_lua_149}, {"on_segment", rosetta_lua_150}, {"segments_intersect", rosetta_lua_151}, {"line_intersection_point", rosetta_lua_152}, {"segment_intersection_point", rosetta_lua_153}, {"inside_clip_edge", rosetta_lua_154}, {"clip_polygon", rosetta_lua_155}, {"point_in_triangle", rosetta_lua_156}, {"triangulate_polygon", rosetta_lua_157}, {"polygon_diameter", rosetta_lua_158}, {"minimum_bounding_rectangle", rosetta_lua_159}, {"point_to_line_distance", rosetta_lua_160}, {"simplify_polyline", rosetta_lua_161}, {"circumcenter", rosetta_lua_162}, {"voronoi_diagram", rosetta_lua_163}, {"read_bmp", rosetta_lua_164}, {"write_bmp", rosetta_lua_165}, {"set_pixel_clipped", rosetta_lua_166}, {"stamp", rosetta_lua_167}, {"draw_line", rosetta_lua_168}, {"draw_rectangle", rosetta_lua_169}, {"draw_circle", rosetta_lua_170}, {"draw_polygon", rosetta_lua_171}, {"read_ppm", rosetta_lua_172}, {"write_ppm", rosetta_lua_173}, {"read_pgm", rosetta_lua_174}, {"write_pgm", rosetta_lua_175}, {"read_pbm", rosetta_lua_176}, {"write_pbm", rosetta_lua_177}, {"read_png", rosetta_lua_178}, {"write_png", rosetta_lua_179}, {"expected_improvement", rosetta_lua_180}, {"probability_of_improvement", rosetta_lua_181}, {"one_way_anova", rosetta_lua_182}, {"kruskal_wallis_test", rosetta_lua_183}, {"chi_squared_goodness_of_fit", rosetta_lua_184}, {"chi_squared_test_independence", rosetta_lua_185}, {"pearson_correlation_test", rosetta_lua_186}, {"spearman_correlation_test", rosetta_lua_187}, {"kendall_tau", rosetta_lua_188}, {"fisher_exact_test_2x2", rosetta_lua_189}, {"ks_test_one_sample_normal", rosetta_lua_190}, {"ks_test_one_sample_uniform", rosetta_lua_191}, {"ks_test_two_sample", rosetta_lua_192}, {"shapiro_francia_test", rosetta_lua_193}, {"p_adjust", rosetta_lua_194}, {"westfall_young_adjust", rosetta_lua_195}, {"romano_wolf_adjust", rosetta_lua_196}, {"proportion_test_one_sample", rosetta_lua_197}, {"proportion_test_two_sample", rosetta_lua_198}, {"binomial_test", rosetta_lua_199}, {"t_test_one_sample", rosetta_lua_200}, {"t_test_two_sample", rosetta_lua_201}, {"t_test_paired", rosetta_lua_202}, {"f_test_variance", rosetta_lua_203}, {"wilcoxon_signed_rank_test", rosetta_lua_204}, {"wilcoxon_rank_sum_test", rosetta_lua_205}, {"bs", rosetta_lua_206}, {"mkdir", rosetta_lua_207}, {"hello", rosetta_lua_208}, {"call_with_callback", rosetta_lua_209}, {"map_dvector_with_callback", rosetta_lua_210}, {"make_dvector", rosetta_lua_211}, {"sum_dvector", rosetta_lua_212}, {"make_dpair", rosetta_lua_213}, {"sum_dpair", rosetta_lua_214}, {"refine_basis", rosetta_lua_233}, {"dyadic_refine", rosetta_lua_234}, {"fit_tensor_bspline", rosetta_lua_235}, {"fit_tensor_pspline", rosetta_lua_236}, {"nn_gemm_backend", rosetta_lua_237}, {"nn_get_num_threads", rosetta_lua_238}, {"nn_set_num_threads", rosetta_lua_239}, {"set_seed", rosetta_lua_240}, {"unif", rosetta_lua_241}, {"runif", rosetta_lua_242}, {"rnorm", rosetta_lua_243}, {"seql", rosetta_lua_244}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"poly_quotient", rosetta_lua_0}, {"poly_remainder", rosetta_lua_1}, {"simpson_estimate", rosetta_lua_2}, {"adaptive_simpson_recurse", rosetta_lua_3}, {"definite_integral", rosetta_lua_4}, {"taylor_series", rosetta_lua_5}, {"descartes_sign_changes", rosetta_lua_6}, {"descartes_negative_root_bound", rosetta_lua_7}, {"monic", rosetta_lua_8}, {"is_negligible_remainder", rosetta_lua_9}, {"poly_gcd", rosetta_lua_10}, {"poly_extended_gcd", rosetta_lua_11}, {"poly_gcd_pseudo_remainder_sequence", rosetta_lua_12}, {"sturm_sequence", rosetta_lua_13}, {"sturm_sign_changes", rosetta_lua_14}, {"cauchy_root_bound", rosetta_lua_15}, {"sturm_root_count", rosetta_lua_16}, {"isolate_real_roots", rosetta_lua_17}, {"refine_root", rosetta_lua_18}, {"real_roots", rosetta_lua_19}, {"c_add", rosetta_lua_20}, {"c_sub", rosetta_lua_21}, {"c_mul", rosetta_lua_22}, {"c_div", rosetta_lua_23}, {"c_abs", rosetta_lua_24}, {"c_eval", rosetta_lua_25}, {"complex_roots", rosetta_lua_26}, {"rational_roots", rosetta_lua_27}, {"square_free_factorization", rosetta_lua_28}, {"factor_over_reals", rosetta_lua_29}, {"total_degree", rosetta_lua_30}, {"compare_monomials", rosetta_lua_31}, {"lcm_exponent", rosetta_lua_32}, {"monomial_divides", rosetta_lua_33}, {"s_polynomial", rosetta_lua_34}, {"reduce", rosetta_lua_35}, {"multivariate_reduce", rosetta_lua_36}, {"groebner_basis", rosetta_lua_37}, {"lagrange_interpolate", rosetta_lua_38}, {"newton_interpolate", rosetta_lua_39}, {"to_integer", rosetta_lua_40}, {"mod_pow", rosetta_lua_41}, {"mod_inverse", rosetta_lua_42}, {"crt", rosetta_lua_43}, {"gf_mul", rosetta_lua_44}, {"gf_derivative", rosetta_lua_45}, {"gf_square_free", rosetta_lua_46}, {"berlekamp_null_space", rosetta_lua_47}, {"berlekamp_factor_mod", rosetta_lua_48}, {"berlekamp_factor_count", rosetta_lua_49}, {"factor_gf_p", rosetta_lua_50}, {"count_monic_irreducibles", rosetta_lua_51}, {"expected_distinct_irreducible_factors", rosetta_lua_52}, {"sylvester_matrix", rosetta_lua_53}, {"determinant", rosetta_lua_54}, {"resultant", rosetta_lua_55}, {"discriminant", rosetta_lua_56}, {"terrain_colors", rosetta_lua_57}, {"diverging_colors", rosetta_lua_58}, {"viridis_colors", rosetta_lua_59}, {"value_colors", rosetta_lua_60}, {"hmc_proposal", rosetta_lua_61}, {"leapfrog_gaussian_acceptance", rosetta_lua_62}, {"gaussian_importance_efficiency", rosetta_lua_63}, {"rgb_to_gray", rosetta_lua_64}, {"rgb_to_hsv", rosetta_lua_65}, {"hsv_to_rgb", rosetta_lua_66}, {"to_grayscale", rosetta_lua_67}, {"to_rgb", rosetta_lua_68}, {"to_rgba", rosetta_lua_69}, {"split_channels", rosetta_lua_70}, {"merge_channels", rosetta_lua_71}, {"dog_blobs", rosetta_lua_72}, {"structure_tensor", rosetta_lua_73}, {"extract_local_maxima", rosetta_lua_74}, {"harris_corners", rosetta_lua_75}, {"shi_tomasi_corners", rosetta_lua_76}, {"fast_corners", rosetta_lua_77}, {"line_endpoints", rosetta_lua_78}, {"hough_lines", rosetta_lua_79}, {"hough_circles", rosetta_lua_80}, {"in_structuring_element", rosetta_lua_81}, {"is_foreground", rosetta_lua_82}, {"erode", rosetta_lua_83}, {"dilate", rosetta_lua_84}, {"morphological_open", rosetta_lua_85}, {"morphological_close", rosetta_lua_86}, {"lucas_kanade_optical_flow", rosetta_lua_87}, {"box_kernel", rosetta_lua_88}, {"gaussian_kernel", rosetta_lua_89}, {"convolve", rosetta_lua_90}, {"box_blur", rosetta_lua_91}, {"gaussian_blur", rosetta_lua_92}, {"sharpen", rosetta_lua_93}, {"sobel_edges", rosetta_lua_94}, {"adjust_brightness", rosetta_lua_95}, {"adjust_contrast", rosetta_lua_96}, {"threshold", rosetta_lua_97}, {"lerp_byte", rosetta_lua_98}, {"bilinear_sample", rosetta_lua_99}, {"resize", rosetta_lua_100}, {"crop", rosetta_lua_101}, {"flip_horizontal", rosetta_lua_102}, {"flip_vertical", rosetta_lua_103}, {"rotate90", rosetta_lua_104}, {"rotate", rosetta_lua_105}, {"gaussian_pyramid", rosetta_lua_106}, {"signed_difference_image", rosetta_lua_107}, {"laplacian_pyramid", rosetta_lua_108}, {"connected_components", rosetta_lua_109}, {"otsu_threshold", rosetta_lua_110}, {"kmeans_segment", rosetta_lua_111}, {"data_home", rosetta_lua_112}, {"downloadable", rosetta_lua_113}, {"fetch", rosetta_lua_114}, {"download_file", rosetta_lua_115}, {"make_uniform_mesh1d", rosetta_lua_116}, {"squared_distance", rosetta_lua_117}, {"distance", rosetta_lua_118}, {"cross", rosetta_lua_119}, {"delaunay_triangulation", rosetta_lua_120}, {"delaunay_trace", rosetta_lua_121}, {"delaunay_analyze", rosetta_lua_122}, {"delaunay_uniform_cloud", rosetta_lua_123}, {"make_rectangular_mesh2d", rosetta_lua_124}, {"make_mesh2d_from_points", rosetta_lua_125}, {"boundary_nodes", rosetta_lua_126}, {"bounding_box", rosetta_lua_127}, {"closest_pair", rosetta_lua_128}, {"convex_hull", rosetta_lua_129}, {"convex_hull_analyze", rosetta_lua_130}, {"convex_hull_trace", rosetta_lua_131}, {"sample_gaussian_points", rosetta_lua_132}, {"dtw_trace_entries", rosetta_lua_133}, {"dynamic_time_warping_work", rosetta_lua_134}, {"dynamic_time_warping", rosetta_lua_135}, {"dynamic_time_warping_trace", rosetta_lua_136}, {"dtw_path_cost", rosetta_lua_137}, {"plot_dtw_alignment", rosetta_lua_138}, {"discrete_frechet_distance", rosetta_lua_139}, {"min_enclosing_circle", rosetta_lua_140}, {"min_enclosing_circle_trace", rosetta_lua_141}, {"enclosing_circle_check", rosetta_lua_142}, {"enclosing_circle_demo", rosetta_lua_143}, {"circle_boundary", rosetta_lua_144}, {"circle_from_one_point", rosetta_lua_145}, {"circle_from_two_points", rosetta_lua_146}, {"circle_from_three_points", rosetta_lua_147}, {"circle_contains", rosetta_lua_148}, {"polygon_centroid", rosetta_lua_149}, {"is_convex_polygon", rosetta_lua_150}, {"orientation", rosetta_lua_151}, {"segment_intersection_run", rosetta_lua_152}, {"segment_intersection_trace", rosetta_lua_153}, {"segments_intersect", rosetta_lua_154}, {"line_intersection_point", rosetta_lua_155}, {"segment_intersection_point", rosetta_lua_156}, {"inside_clip_edge", rosetta_lua_157}, {"clip_polygon", rosetta_lua_158}, {"point_in_triangle", rosetta_lua_159}, {"triangulate_polygon", rosetta_lua_160}, {"triangulate_polygon_run", rosetta_lua_161}, {"triangulate_polygon_trace", rosetta_lua_162}, {"polygon_diameter_run", rosetta_lua_163}, {"polygon_diameter_trace", rosetta_lua_164}, {"polygon_diameter", rosetta_lua_165}, {"diameter_example_cloud", rosetta_lua_166}, {"point_to_line_distance", rosetta_lua_167}, {"simplify_polyline", rosetta_lua_168}, {"circumcenter", rosetta_lua_169}, {"voronoi_diagram", rosetta_lua_170}, {"read_bmp", rosetta_lua_171}, {"write_bmp", rosetta_lua_172}, {"set_pixel_clipped", rosetta_lua_173}, {"stamp", rosetta_lua_174}, {"draw_line", rosetta_lua_175}, {"draw_rectangle", rosetta_lua_176}, {"draw_circle", rosetta_lua_177}, {"draw_polygon", rosetta_lua_178}, {"read_ppm", rosetta_lua_179}, {"write_ppm", rosetta_lua_180}, {"read_pgm", rosetta_lua_181}, {"write_pgm", rosetta_lua_182}, {"read_pbm", rosetta_lua_183}, {"write_pbm", rosetta_lua_184}, {"read_png", rosetta_lua_185}, {"write_png", rosetta_lua_186}, {"expected_improvement", rosetta_lua_187}, {"probability_of_improvement", rosetta_lua_188}, {"p_adjust", rosetta_lua_189}, {"p_adjust_method", rosetta_lua_190}, {"westfall_young_adjust", rosetta_lua_191}, {"romano_wolf_adjust", rosetta_lua_192}, {"one_way_anova", rosetta_lua_193}, {"welch_anova", rosetta_lua_194}, {"games_howell", rosetta_lua_195}, {"levene_test", rosetta_lua_196}, {"bartlett_test", rosetta_lua_197}, {"fligner_killeen_test", rosetta_lua_198}, {"kruskal_wallis_test", rosetta_lua_199}, {"dunn_test", rosetta_lua_200}, {"chi_squared_goodness_of_fit", rosetta_lua_201}, {"power_divergence_test", rosetta_lua_202}, {"chi_squared_test_independence", rosetta_lua_203}, {"pearson_correlation_test", rosetta_lua_204}, {"spearman_correlation_test", rosetta_lua_205}, {"kendall_tau", rosetta_lua_206}, {"fisher_exact_test_2x2", rosetta_lua_207}, {"ks_test_one_sample", rosetta_lua_208}, {"ks_test_one_sample_normal", rosetta_lua_209}, {"ks_test_one_sample_uniform", rosetta_lua_210}, {"ks_test_two_sample", rosetta_lua_211}, {"shapiro_francia_test", rosetta_lua_212}, {"proportion_test_one_sample", rosetta_lua_213}, {"proportion_test_two_sample", rosetta_lua_214}, {"binomial_test", rosetta_lua_215}, {"newcombe_difference_interval", rosetta_lua_216}, {"risk_ratio_score_interval", rosetta_lua_217}, {"poisson_rate_interval", rosetta_lua_218}, {"poisson_rate_ratio_interval", rosetta_lua_219}, {"cochran_armitage_test", rosetta_lua_220}, {"t_test_one_sample", rosetta_lua_221}, {"t_test_two_sample", rosetta_lua_222}, {"t_test_paired", rosetta_lua_223}, {"f_test_variance", rosetta_lua_224}, {"wilcoxon_signed_rank_test", rosetta_lua_225}, {"wilcoxon_rank_sum_test", rosetta_lua_226}, {"bs", rosetta_lua_227}, {"mkdir", rosetta_lua_228}, {"hello", rosetta_lua_229}, {"call_with_callback", rosetta_lua_230}, {"map_dvector_with_callback", rosetta_lua_231}, {"make_dvector", rosetta_lua_232}, {"sum_dvector", rosetta_lua_233}, {"make_dpair", rosetta_lua_234}, {"sum_dpair", rosetta_lua_235}, {"refine_basis", rosetta_lua_254}, {"dyadic_refine", rosetta_lua_255}, {"fit_tensor_bspline", rosetta_lua_256}, {"fit_tensor_pspline", rosetta_lua_257}, {"nn_gemm_backend", rosetta_lua_258}, {"nn_get_num_threads", rosetta_lua_259}, {"nn_set_num_threads", rosetta_lua_260}, {"set_seed", rosetta_lua_261}, {"unif", rosetta_lua_262}, {"runif", rosetta_lua_263}, {"rnorm", rosetta_lua_264}, {"seql", rosetta_lua_265}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
         }
         {
             lua_createtable(L, 0, 18);
-                static const luaL_Reg members[] = {{"iris", rosetta_lua_215}, {"penguins", rosetta_lua_216}, {"tooth_growth", rosetta_lua_217}, {"wine", rosetta_lua_218}, {"titanic", rosetta_lua_219}, {"eight_schools", rosetta_lua_220}, {"air_passengers", rosetta_lua_221}, {"volcano", rosetta_lua_222}, {"faithful", rosetta_lua_223}, {"mtcars", rosetta_lua_224}, {"airquality", rosetta_lua_225}, {"breast_cancer", rosetta_lua_226}, {"diabetes", rosetta_lua_227}, {"digits", rosetta_lua_228}, {"diamonds", rosetta_lua_229}, {"california_housing", rosetta_lua_230}, {"load", rosetta_lua_231}, {"catalog", rosetta_lua_232}, {nullptr, nullptr}};
+                static const luaL_Reg members[] = {{"iris", rosetta_lua_236}, {"penguins", rosetta_lua_237}, {"tooth_growth", rosetta_lua_238}, {"wine", rosetta_lua_239}, {"titanic", rosetta_lua_240}, {"eight_schools", rosetta_lua_241}, {"air_passengers", rosetta_lua_242}, {"volcano", rosetta_lua_243}, {"faithful", rosetta_lua_244}, {"mtcars", rosetta_lua_245}, {"airquality", rosetta_lua_246}, {"breast_cancer", rosetta_lua_247}, {"diabetes", rosetta_lua_248}, {"digits", rosetta_lua_249}, {"diamonds", rosetta_lua_250}, {"california_housing", rosetta_lua_251}, {"load", rosetta_lua_252}, {"catalog", rosetta_lua_253}, {nullptr, nullptr}};
                 luaL_setfuncs(L, members, 0);
             lua_setfield(L, module, "data");
         }
@@ -17717,6 +19644,14 @@ int rosetta_lua_open(lua_State* L) {
         rosetta_lua::Value<datamunge::fem::BCType>::push(L, datamunge::fem::BCType::Robin);
         lua_setfield(L, -2, "Robin");
         lua_setfield(L, module, "BCType");
+        lua_createtable(L, 0, 3);
+        rosetta_lua::Value<datamunge::geometry::CaliperEventKind>::push(L, datamunge::geometry::CaliperEventKind::AreaAdvance);
+        lua_setfield(L, -2, "AreaAdvance");
+        rosetta_lua::Value<datamunge::geometry::CaliperEventKind>::push(L, datamunge::geometry::CaliperEventKind::AreaStop);
+        lua_setfield(L, -2, "AreaStop");
+        rosetta_lua::Value<datamunge::geometry::CaliperEventKind>::push(L, datamunge::geometry::CaliperEventKind::PairTest);
+        lua_setfield(L, -2, "PairTest");
+        lua_setfield(L, module, "CaliperEventKind");
         lua_createtable(L, 0, 5);
         rosetta_lua::Value<datamunge::geometry::DTWPredecessor>::push(L, datamunge::geometry::DTWPredecessor::origin);
         lua_setfield(L, -2, "origin");
@@ -17743,6 +19678,12 @@ int rosetta_lua_open(lua_State* L) {
         rosetta_lua::Value<datamunge::geometry::HullPass>::push(L, datamunge::geometry::HullPass::upper);
         lua_setfield(L, -2, "upper");
         lua_setfield(L, module, "HullPass");
+        lua_createtable(L, 0, 2);
+        rosetta_lua::Value<datamunge::geometry::KDProbeAction>::push(L, datamunge::geometry::KDProbeAction::Visit);
+        lua_setfield(L, -2, "Visit");
+        rosetta_lua::Value<datamunge::geometry::KDProbeAction>::push(L, datamunge::geometry::KDProbeAction::FarPlane);
+        lua_setfield(L, -2, "FarPlane");
+        lua_setfield(L, module, "KDProbeAction");
         lua_createtable(L, 0, 3);
         rosetta_lua::Value<datamunge::geometry::Orientation>::push(L, datamunge::geometry::Orientation::Collinear);
         lua_setfield(L, -2, "Collinear");
@@ -17751,6 +19692,14 @@ int rosetta_lua_open(lua_State* L) {
         rosetta_lua::Value<datamunge::geometry::Orientation>::push(L, datamunge::geometry::Orientation::CounterClockwise);
         lua_setfield(L, -2, "CounterClockwise");
         lua_setfield(L, module, "Orientation");
+        lua_createtable(L, 0, 3);
+        rosetta_lua::Value<datamunge::geometry::SegmentContact>::push(L, datamunge::geometry::SegmentContact::None);
+        lua_setfield(L, -2, "None");
+        rosetta_lua::Value<datamunge::geometry::SegmentContact>::push(L, datamunge::geometry::SegmentContact::Point);
+        lua_setfield(L, -2, "Point");
+        rosetta_lua::Value<datamunge::geometry::SegmentContact>::push(L, datamunge::geometry::SegmentContact::Overlap);
+        lua_setfield(L, -2, "Overlap");
+        lua_setfield(L, module, "SegmentContact");
         lua_createtable(L, 0, 7);
         rosetta_lua::Value<datamunge::graphics::DataSeries::Kind>::push(L, datamunge::graphics::DataSeries::Kind::Scatter);
         lua_setfield(L, -2, "Scatter");
@@ -17771,6 +19720,18 @@ int rosetta_lua_open(lua_State* L) {
         lua_setfield(L, -2, "Kind");
         lua_pop(L, 1);
         lua_setfield(L, module, "DataSeries_Kind");
+        lua_createtable(L, 0, 5);
+        rosetta_lua::Value<datamunge::graphics::MarkerShape>::push(L, datamunge::graphics::MarkerShape::Circle);
+        lua_setfield(L, -2, "Circle");
+        rosetta_lua::Value<datamunge::graphics::MarkerShape>::push(L, datamunge::graphics::MarkerShape::Square);
+        lua_setfield(L, -2, "Square");
+        rosetta_lua::Value<datamunge::graphics::MarkerShape>::push(L, datamunge::graphics::MarkerShape::Triangle);
+        lua_setfield(L, -2, "Triangle");
+        rosetta_lua::Value<datamunge::graphics::MarkerShape>::push(L, datamunge::graphics::MarkerShape::Diamond);
+        lua_setfield(L, -2, "Diamond");
+        rosetta_lua::Value<datamunge::graphics::MarkerShape>::push(L, datamunge::graphics::MarkerShape::Cross);
+        lua_setfield(L, -2, "Cross");
+        lua_setfield(L, module, "MarkerShape");
         lua_createtable(L, 0, 4);
         rosetta_lua::Value<datamunge::image::ImageMode>::push(L, datamunge::image::ImageMode::Grayscale);
         lua_setfield(L, -2, "Grayscale");
@@ -17787,6 +19748,20 @@ int rosetta_lua_open(lua_State* L) {
         rosetta_lua::Value<datamunge::image::ResampleFilter>::push(L, datamunge::image::ResampleFilter::Bilinear);
         lua_setfield(L, -2, "Bilinear");
         lua_setfield(L, module, "ResampleFilter");
+        lua_createtable(L, 0, 6);
+        rosetta_lua::Value<datamunge::ode::ODEAttemptKind>::push(L, datamunge::ode::ODEAttemptKind::fixed_step);
+        lua_setfield(L, -2, "fixed_step");
+        rosetta_lua::Value<datamunge::ode::ODEAttemptKind>::push(L, datamunge::ode::ODEAttemptKind::rk45_trial);
+        lua_setfield(L, -2, "rk45_trial");
+        rosetta_lua::Value<datamunge::ode::ODEAttemptKind>::push(L, datamunge::ode::ODEAttemptKind::rk4_startup);
+        lua_setfield(L, -2, "rk4_startup");
+        rosetta_lua::Value<datamunge::ode::ODEAttemptKind>::push(L, datamunge::ode::ODEAttemptKind::adams_bashforth);
+        lua_setfield(L, -2, "adams_bashforth");
+        rosetta_lua::Value<datamunge::ode::ODEAttemptKind>::push(L, datamunge::ode::ODEAttemptKind::adams_pece);
+        lua_setfield(L, -2, "adams_pece");
+        rosetta_lua::Value<datamunge::ode::ODEAttemptKind>::push(L, datamunge::ode::ODEAttemptKind::rk4_tail);
+        lua_setfield(L, -2, "rk4_tail");
+        lua_setfield(L, module, "ODEAttemptKind");
         lua_createtable(L, 0, 6);
         rosetta_lua::Value<datamunge::ode::StepMethod>::push(L, datamunge::ode::StepMethod::Euler);
         lua_setfield(L, -2, "Euler");

@@ -4,7 +4,7 @@
 \alias{t_test_one_sample}
 \title{One-sample Student t-test of a population mean, like R t.test().}
 \usage{
-t_test_one_sample(x, mu = 0.0, alternative = "TwoSided", conf_level = 0.94999999999999996)
+t_test_one_sample(x, mu = 0.0, alternative = "TwoSided", conf_level = 0.95)
 }
 \arguments{
 \item{x}{\verb{numeric vector}. At least two finite observations with positive representable sample variance.}

@@ -32,7 +32,7 @@ public class XGBoostClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostClassifier(DataFrame data, String formula) {
         super(RAW);
-        Rosetta.construct(this, XGBoostClassifier.class, false, 2679, data, formula);
+        Rosetta.construct(this, XGBoostClassifier.class, false, 3112, data, formula);
     }
 
     /**
@@ -49,7 +49,7 @@ public class XGBoostClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostClassifier(DataFrame data, String formula, long nTrees) {
         super(RAW);
-        Rosetta.construct(this, XGBoostClassifier.class, false, 2679, data, formula, nTrees);
+        Rosetta.construct(this, XGBoostClassifier.class, false, 3112, data, formula, nTrees);
     }
 
     /**
@@ -67,7 +67,7 @@ public class XGBoostClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostClassifier(DataFrame data, String formula, long nTrees, double learningRate) {
         super(RAW);
-        Rosetta.construct(this, XGBoostClassifier.class, false, 2679, data, formula, nTrees, learningRate);
+        Rosetta.construct(this, XGBoostClassifier.class, false, 3112, data, formula, nTrees, learningRate);
     }
 
     /**
@@ -86,7 +86,7 @@ public class XGBoostClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostClassifier(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth) {
         super(RAW);
-        Rosetta.construct(this, XGBoostClassifier.class, false, 2679, data, formula, nTrees, learningRate, maxDepth);
+        Rosetta.construct(this, XGBoostClassifier.class, false, 3112, data, formula, nTrees, learningRate, maxDepth);
     }
 
     /**
@@ -106,7 +106,7 @@ public class XGBoostClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostClassifier(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, double lambda) {
         super(RAW);
-        Rosetta.construct(this, XGBoostClassifier.class, false, 2679, data, formula, nTrees, learningRate, maxDepth, lambda);
+        Rosetta.construct(this, XGBoostClassifier.class, false, 3112, data, formula, nTrees, learningRate, maxDepth, lambda);
     }
 
     /**
@@ -127,7 +127,7 @@ public class XGBoostClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostClassifier(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, double lambda, double alpha) {
         super(RAW);
-        Rosetta.construct(this, XGBoostClassifier.class, false, 2679, data, formula, nTrees, learningRate, maxDepth, lambda, alpha);
+        Rosetta.construct(this, XGBoostClassifier.class, false, 3112, data, formula, nTrees, learningRate, maxDepth, lambda, alpha);
     }
 
     /**
@@ -149,7 +149,7 @@ public class XGBoostClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostClassifier(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, double lambda, double alpha, double gamma) {
         super(RAW);
-        Rosetta.construct(this, XGBoostClassifier.class, false, 2679, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma);
+        Rosetta.construct(this, XGBoostClassifier.class, false, 3112, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma);
     }
 
     /**
@@ -172,7 +172,7 @@ public class XGBoostClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostClassifier(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, double lambda, double alpha, double gamma, double minChildWeight) {
         super(RAW);
-        Rosetta.construct(this, XGBoostClassifier.class, false, 2679, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma, minChildWeight);
+        Rosetta.construct(this, XGBoostClassifier.class, false, 3112, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma, minChildWeight);
     }
 
     /**
@@ -196,7 +196,7 @@ public class XGBoostClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostClassifier(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, double lambda, double alpha, double gamma, double minChildWeight, long minSamplesLeaf) {
         super(RAW);
-        Rosetta.construct(this, XGBoostClassifier.class, false, 2679, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma, minChildWeight, minSamplesLeaf);
+        Rosetta.construct(this, XGBoostClassifier.class, false, 3112, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma, minChildWeight, minSamplesLeaf);
     }
 
     /**
@@ -221,7 +221,7 @@ public class XGBoostClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostClassifier(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, double lambda, double alpha, double gamma, double minChildWeight, long minSamplesLeaf, double subsample) {
         super(RAW);
-        Rosetta.construct(this, XGBoostClassifier.class, false, 2679, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma, minChildWeight, minSamplesLeaf, subsample);
+        Rosetta.construct(this, XGBoostClassifier.class, false, 3112, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma, minChildWeight, minSamplesLeaf, subsample);
     }
 
     /**
@@ -247,7 +247,7 @@ public class XGBoostClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostClassifier(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, double lambda, double alpha, double gamma, double minChildWeight, long minSamplesLeaf, double subsample, double colsampleBytree) {
         super(RAW);
-        Rosetta.construct(this, XGBoostClassifier.class, false, 2679, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma, minChildWeight, minSamplesLeaf, subsample, colsampleBytree);
+        Rosetta.construct(this, XGBoostClassifier.class, false, 3112, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma, minChildWeight, minSamplesLeaf, subsample, colsampleBytree);
     }
 
     /**
@@ -272,7 +272,7 @@ public class XGBoostClassifier extends NativeObject {
     @SuppressWarnings("this-escape")
     public XGBoostClassifier(DataFrame data, String formula, long nTrees, double learningRate, long maxDepth, double lambda, double alpha, double gamma, double minChildWeight, long minSamplesLeaf, double subsample, double colsampleBytree, long seed) {
         super(RAW);
-        Rosetta.construct(this, XGBoostClassifier.class, false, 2679, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma, minChildWeight, minSamplesLeaf, subsample, colsampleBytree, seed);
+        Rosetta.construct(this, XGBoostClassifier.class, false, 3112, data, formula, nTrees, learningRate, maxDepth, lambda, alpha, gamma, minChildWeight, minSamplesLeaf, subsample, colsampleBytree, seed);
     }
 
     /**
@@ -283,7 +283,7 @@ public class XGBoostClassifier extends NativeObject {
      * @return the result
      */
     public List<String> classes() {
-        return Rosetta.asList(Rosetta.call(2664, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(3095, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -294,7 +294,7 @@ public class XGBoostClassifier extends NativeObject {
      * @return the result
      */
     public List<String> predictorNames() {
-        return Rosetta.asList(Rosetta.call(2665, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(3096, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -305,7 +305,7 @@ public class XGBoostClassifier extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2666, this));
+        return Rosetta.asLong(Rosetta.call(3097, this));
     }
 
     /**
@@ -316,7 +316,7 @@ public class XGBoostClassifier extends NativeObject {
      * @return the result
      */
     public long nTrees() {
-        return Rosetta.asLong(Rosetta.call(2667, this));
+        return Rosetta.asLong(Rosetta.call(3098, this));
     }
 
     /**
@@ -327,7 +327,7 @@ public class XGBoostClassifier extends NativeObject {
      * @return the result
      */
     public double[] featureImportance() {
-        return Rosetta.asDoubles(Rosetta.call(2668, this));
+        return Rosetta.asDoubles(Rosetta.call(3099, this));
     }
 
     /**
@@ -338,7 +338,7 @@ public class XGBoostClassifier extends NativeObject {
      * @return the result
      */
     public double trainingAccuracy() {
-        return Rosetta.asDouble(Rosetta.call(2669, this));
+        return Rosetta.asDouble(Rosetta.call(3100, this));
     }
 
     /**
@@ -349,7 +349,7 @@ public class XGBoostClassifier extends NativeObject {
      * @return the result
      */
     public DataFrame confusionMatrix() {
-        return Rosetta.asObject(Rosetta.call(2670, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(3101, this), DataFrame.class);
     }
 
     /**
@@ -360,7 +360,7 @@ public class XGBoostClassifier extends NativeObject {
      * @return the result
      */
     public double[] trainingDeviance() {
-        return Rosetta.asDoubles(Rosetta.call(2671, this));
+        return Rosetta.asDoubles(Rosetta.call(3102, this));
     }
 
     /**
@@ -371,7 +371,7 @@ public class XGBoostClassifier extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2672, this));
+        return Rosetta.asString(Rosetta.call(3103, this));
     }
 
     /**
@@ -380,7 +380,7 @@ public class XGBoostClassifier extends NativeObject {
      * <p>C++: {@code void datamunge::XGBoostClassifier::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2673, this);
+        Rosetta.call(3104, this);
     }
 
     /**
@@ -392,7 +392,7 @@ public class XGBoostClassifier extends NativeObject {
      * @return the result
      */
     public List<String> predict(DataFrame newdata) {
-        return Rosetta.asList(Rosetta.call(2674, this, newdata), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(3105, this, newdata), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -404,7 +404,7 @@ public class XGBoostClassifier extends NativeObject {
      * @return the result
      */
     public DataFrame predictFrame(DataFrame newdata) {
-        return Rosetta.asObject(Rosetta.call(2675, this, newdata), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(3106, this, newdata), DataFrame.class);
     }
 
     /**
@@ -418,7 +418,7 @@ public class XGBoostClassifier extends NativeObject {
      * @return the result
      */
     public RPlot plotClassification(DataFrame data, String xFeature, String yFeature) {
-        return Rosetta.asObject(Rosetta.call(2676, this, data, xFeature, yFeature), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3107, this, data, xFeature, yFeature), RPlot.class);
     }
 
     /**
@@ -433,7 +433,7 @@ public class XGBoostClassifier extends NativeObject {
      * @return the result
      */
     public RPlot plotDecisionRegions(String xFeature, String yFeature) {
-        return Rosetta.asObject(Rosetta.call(2677, this, xFeature, yFeature), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3108, this, xFeature, yFeature), RPlot.class);
     }
 
     /**
@@ -447,7 +447,7 @@ public class XGBoostClassifier extends NativeObject {
      * @return the result
      */
     public RPlot plotDecisionRegions(String xFeature, String yFeature, long gridResolution) {
-        return Rosetta.asObject(Rosetta.call(2677, this, xFeature, yFeature, gridResolution), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3108, this, xFeature, yFeature, gridResolution), RPlot.class);
     }
 
     /**
@@ -458,6 +458,43 @@ public class XGBoostClassifier extends NativeObject {
      * @return the result
      */
     public RPlot plotTrainingDeviance() {
-        return Rosetta.asObject(Rosetta.call(2678, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3109, this), RPlot.class);
+    }
+
+    /**
+     * The model's standard diagnostic panel: the training confusion matrix and the
+     * model's other standard figures (see the core model's plot_diagnostics()).
+     *
+     * <p>C++: {@code datamunge::graphics::RLayout datamunge::XGBoostClassifier::plot_diagnostics() const}
+     *
+     * @return The layout.
+     */
+    public RLayout plotDiagnostics() {
+        return Rosetta.asObject(Rosetta.call(3110, this), RLayout.class);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * <p>Uses the C++ default for {@code top = 0}.
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::XGBoostClassifier::plot_importance(std::size_t top = 0) const}
+     *
+     * @return The plot.
+     */
+    public RPlot plotImportance() {
+        return Rosetta.asObject(Rosetta.call(3111, this), RPlot.class);
+    }
+
+    /**
+     * Predictor importance as a bar chart (the uniform name for plot_feature_importance()).
+     *
+     * <p>C++: {@code datamunge::graphics::RPlot datamunge::XGBoostClassifier::plot_importance(std::size_t top = 0) const}
+     *
+     * @param top Draw only the {@code top} most important predictors; 0 draws all.
+     * @return The plot.
+     */
+    public RPlot plotImportance(long top) {
+        return Rosetta.asObject(Rosetta.call(3111, this, top), RPlot.class);
     }
 }

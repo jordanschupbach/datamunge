@@ -3,9 +3,12 @@
 /// @brief Checked named-rule-memoized byte PEG interpreter with actual rule/choice/expression histories.
 #include <cstddef>
 #include <map>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
+/// @brief Opaque validated C grammar (datamunge/algorithms/packrat_parser.h).
+struct datamunge_algorithms_PackratGrammar;
 namespace datamunge::algorithms {
 /// @brief Original ordered PEG node kinds; choices commit to first successful child.
 /// @par Example
@@ -334,58 +337,9 @@ class PackratParser {
   PackratRun last_run() const noexcept;
 
  private:
-  /// @brief Internal recognition result, avoiding signed-index narrowing/failure sentinels.
-  struct Match {
-    bool        matched{false}; ///< Actual success flag.
-    std::size_t end{0};         ///< Actual successful end,0 on failure.
-  };
-  /// @brief Actual rule memo state, active while its body is executing.
-  struct Memo {
-    bool  active{false}; ///< Detects unsupported same-key left recursion.
-    Match result;        ///< Actual completed result when active=false.
-  };
-  std::map<std::string, PegExpr> rules_;   ///< Owned completely validated original grammar.
-  std::string                    start_;   ///< Owned existing start-rule name.
-  PackratOptions                 options_; ///< Original complete optional policies.
-  std::string input_; ///< Owned complete last-attempt input, never a caller pointer.
-  std::map<std::pair<std::string, std::size_t>, Memo>
-              memo_;     ///< Actual current/last-attempt named-rule results.
-  PackratRun  last_;     ///< Actual complete/partial last-attempt status/counters.
-  std::size_t depth_{0}; ///< Current combined rule/expression frames, restored by scoped unwind.
-
-  /// @brief Execute one owned-input attempt with optional actual history sink.
-  /// @param input Complete original caller bytes.
-  /// @param history Optional actual event/memo sink.
-  /// @return Actual start match, with completed whole-input decision stored in last_.
-  /// @throws std::invalid_argument If active-key left recursion is encountered.
-  /// @throws std::length_error If complete/actual geometry or selected policies fail.
-  Match execute(const std::string& input, PackratTrace* history);
-  /// @brief Evaluate or reuse one actual named-rule result, guarding active keys.
-  /// @param name Existing validated named rule.
-  /// @param position Actual original byte position.
-  /// @param history Optional owned actual observation sink.
-  /// @return Actual completed match/end.
-  /// @throws std::invalid_argument If an active same-key recurrence is encountered.
-  /// @throws std::length_error If actual work/depth/history limits fail.
-  Match parse_rule(const std::string& name, std::size_t position, PackratTrace* history);
-  /// @brief Evaluate one actual structural PEG expression with checked byte positions.
-  /// @param expression Validated owned grammar node.
-  /// @param position Actual original byte position.
-  /// @param owner Actual containing named rule, used only for observations.
-  /// @param history Optional owned actual observation sink.
-  /// @return Actual child/ordered/predicate recognition result.
-  /// @throws std::invalid_argument If active-key left recursion is encountered.
-  /// @throws std::length_error If actual work/depth/history limits fail.
-  Match parse_expr(
-      const PegExpr&     expression,
-      std::size_t        position,
-      const std::string& owner,
-      PackratTrace*      history);
-  /// @brief Admit/copy one actual emitted event to optional owned history.
-  /// @param history Optional sink, null avoids capture.
-  /// @param event Actual complete fixed record with owned rule name.
-  /// @throws std::length_error If actual history quota/count geometry fails.
-  void emit(PackratTrace* history, PackratEvent event);
+  std::shared_ptr<const datamunge_algorithms_PackratGrammar>
+             grammar_; ///< Validated C grammar (rules, start, policies), shared by copies.
+  PackratRun last_;    ///< Actual complete/partial last-attempt status/counters.
 };
 /// @brief Return the original S <- 'a' S 'b' / 'a' 'b' grammar.
 /// Fresh owned fixed-size grammar trees, without caller aliases or parsing.

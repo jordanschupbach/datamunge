@@ -49,7 +49,7 @@ classdef SVM < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2315, false, varargin{:});
+      __datamunge__(-2, obj, 2722, false, varargin{:});
     end
     function r = classes (obj)
       % classes  C++ datamunge::SVM::classes.
@@ -60,7 +60,7 @@ classdef SVM < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::SVM::classes() const
-      r = __datamunge__(2305, obj);
+      r = __datamunge__(2712, obj);
     end
     function r = predictor_names (obj)
       % predictor_names  C++ datamunge::SVM::predictor_names.
@@ -71,7 +71,7 @@ classdef SVM < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::SVM::predictor_names() const
-      r = __datamunge__(2306, obj);
+      r = __datamunge__(2713, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::SVM::observations.
@@ -82,7 +82,7 @@ classdef SVM < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::SVM::observations() const
-      r = __datamunge__(2307, obj);
+      r = __datamunge__(2714, obj);
     end
     function r = num_support_vectors (obj)
       % num_support_vectors  C++ datamunge::SVM::num_support_vectors.
@@ -93,7 +93,7 @@ classdef SVM < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::SVM::num_support_vectors() const
-      r = __datamunge__(2308, obj);
+      r = __datamunge__(2715, obj);
     end
     function r = training_accuracy (obj)
       % training_accuracy  C++ datamunge::SVM::training_accuracy.
@@ -104,7 +104,7 @@ classdef SVM < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::SVM::training_accuracy() const
-      r = __datamunge__(2309, obj);
+      r = __datamunge__(2716, obj);
     end
     function r = confusion_matrix (obj)
       % confusion_matrix  "actual" column plus one numeric column per class (counts), both ordered as classes().
@@ -115,7 +115,7 @@ classdef SVM < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::SVM::confusion_matrix() const
-      r = __datamunge__(2310, obj);
+      r = __datamunge__(2717, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::SVM::summary.
@@ -126,7 +126,7 @@ classdef SVM < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::SVM::summary() const
-      r = __datamunge__(2311, obj);
+      r = __datamunge__(2718, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::SVM::print_summary.
@@ -134,7 +134,7 @@ classdef SVM < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::SVM::print_summary() const
-      __datamunge__(2312, obj);
+      __datamunge__(2719, obj);
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::SVM::predict.
@@ -148,7 +148,7 @@ classdef SVM < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::SVM::predict(const DataFrame & newdata) const
-      r = __datamunge__(2313, obj, newdata);
+      r = __datamunge__(2720, obj, newdata);
     end
     function r = predict_frame (obj, newdata)
       % predict_frame  "class" column plus one numeric vote-count column per class (votes_<class>).
@@ -162,7 +162,7 @@ classdef SVM < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::SVM::predict_frame(const DataFrame & newdata) const
-      r = __datamunge__(2314, obj, newdata);
+      r = __datamunge__(2721, obj, newdata);
     end
   end
 end

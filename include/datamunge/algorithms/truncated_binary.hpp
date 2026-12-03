@@ -4,6 +4,8 @@
 #include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <datamunge/algorithms/truncated_binary.h>
+#include <datamunge/base/bridge.hpp>
 #include <stdexcept>
 #include <vector>
 namespace datamunge::algorithms {
@@ -22,14 +24,11 @@ namespace datamunge::algorithms {
 /// @see Related legacy convenience overloads in this header.
 inline void
 truncated_binary_encode_value(std::uint64_t v, std::uint64_t n, std::vector<bool>& out) {
-  if (!n || v >= n)
-    throw std::invalid_argument("truncated binary: invalid symbol/alphabet");
-  int  k     = std::bit_width(n) - 1;
-  auto u     = static_cast<std::uint64_t>((static_cast<unsigned __int128>(1) << (k + 1)) - n);
-  auto x     = v < u ? v : v + u;
-  int  width = v < u ? k : k + 1;
-  for (int i = width - 1; i >= 0; --i)
-    out.push_back((x >> i) & 1);
+  unsigned char bits[DATAMUNGE_ALGORITHMS_TRUNCATED_BINARY_MAX_BITS];
+  std::size_t   width = 0;
+  base::check(datamunge_algorithms_truncated_binary_encode_value(v, n, bits, &width));
+  for (std::size_t i = 0; i < width; ++i)
+    out.push_back(bits[i] != 0);
 }
 /// @brief Encode an owned bit stream for known alphabet size.
 /// @param values Symbols, all below n.
@@ -46,11 +45,14 @@ truncated_binary_encode_value(std::uint64_t v, std::uint64_t n, std::vector<bool
 inline std::vector<bool> truncated_binary_encode(
     const std::vector<std::uint64_t>& values,
     std::uint64_t                     n) {
-  if (!n)
-    throw std::invalid_argument("zero alphabet");
-  std::vector<bool> out;
-  for (auto v : values)
-    truncated_binary_encode_value(v, n, out);
+  unsigned char* bits  = nullptr;
+  std::size_t    count = 0;
+  base::check(
+      datamunge_algorithms_truncated_binary_encode(values.data(), values.size(), n, &bits, &count));
+  base::CBuffer<unsigned char> owned(bits);
+  std::vector<bool>            out(count);
+  for (std::size_t i = 0; i < count; ++i)
+    out[i] = bits[i] != 0;
   return out;
 }
 /// @brief Decode exactly count symbols from a complete bit stream.
@@ -70,29 +72,9 @@ inline std::vector<bool> truncated_binary_encode(
 /// @see Related legacy convenience overloads in this header.
 inline std::vector<std::uint64_t>
 truncated_binary_decode(const std::vector<bool>& bits, std::uint64_t n, int count) {
-  if (!n || count < 0)
-    throw std::invalid_argument("invalid alphabet/count");
-  if (count > 1000000)
-    throw std::length_error("decode count limit");
-  int         k    = std::bit_width(n) - 1;
-  auto        u    = static_cast<std::uint64_t>((static_cast<unsigned __int128>(1) << (k + 1)) - n);
-  std::size_t pos  = 0;
-  auto        read = [&]() {
-    if (pos == bits.size())
-      throw std::invalid_argument("truncated stream");
-    return static_cast<std::uint64_t>(bits[pos++]);
-  };
-  std::vector<std::uint64_t> out;
-  for (int c = 0; c < count; ++c) {
-    std::uint64_t x = 0;
-    for (int j = 0; j < k; ++j)
-      x = (x << 1) | read();
-    if (x >= u)
-      x = ((x << 1) | read()) - u;
-    out.push_back(x);
-  }
-  if (pos != bits.size())
-    throw std::invalid_argument("trailing bits");
+  std::vector<unsigned char> raw(bits.begin(), bits.end());
+  std::vector<std::uint64_t> out(count > 0 && count <= 1000000 ? std::size_t(count) : 0);
+  base::check(datamunge_algorithms_truncated_binary_decode(raw.data(), raw.size(), n, count, out.data()));
   return out;
 }
 

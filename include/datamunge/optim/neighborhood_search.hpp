@@ -3,14 +3,21 @@
 /// @file
 /// @brief Typed, budgeted single-trajectory search over discrete neighborhoods.
 
+#include <datamunge/base/bridge.hpp>
+#include <datamunge/optim/neighborhood_search.h>
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <iterator>
+#include <memory>
+#include <new>
 #include <optional>
 #include <random>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -83,40 +90,221 @@ struct NeighborhoodResult {
 
 namespace detail {
 
+/// @brief The C controls of @p options.
+/// @param options Search configuration.
+/// @return The same controls for the C API.
+inline datamunge_optim_NeighborhoodSearchOptions neighborhood_options(const NeighborhoodSearchOptions& options) {
+  return {options.evaluations, options.seed,
+          static_cast<datamunge_optim_NeighborhoodAcceptance>(options.acceptance), options.initial_temperature,
+          options.cooling, options.tolerance, options.initial_level, options.target_level, options.rain_speed,
+          options.history_length};
+}
+
 /// @brief Validate the common budget and selected rule's controls.
 /// @param options Search configuration.
 /// @throws std::invalid_argument Invalid controls or unknown acceptance rule.
 inline void validate_neighborhood(const NeighborhoodSearchOptions& options) {
-  if (options.evaluations == 0) throw std::invalid_argument("Neighborhood budget must be positive");
-  const bool valid_cooling = options.cooling > 0 && options.cooling <= 1;
-  const bool valid_tolerance = std::isfinite(options.tolerance) && options.tolerance >= 0;
-  bool valid = false;
-  switch (options.acceptance) {
-    case NeighborhoodAcceptance::improving:
-      valid = true;
-      break;
-    case NeighborhoodAcceptance::annealing:
-      valid = valid_cooling && std::isfinite(options.initial_temperature) &&
-              options.initial_temperature > 0;
-      break;
-    case NeighborhoodAcceptance::threshold:
-      valid = valid_cooling && valid_tolerance;
-      break;
-    case NeighborhoodAcceptance::record:
-      valid = valid_tolerance;
-      break;
-    case NeighborhoodAcceptance::deluge:
-      valid = std::isfinite(options.initial_level) && std::isfinite(options.rain_speed) &&
-              options.rain_speed >= 0;
-      break;
-    case NeighborhoodAcceptance::extended_deluge:
-      valid = std::isfinite(options.target_level);
-      break;
-    case NeighborhoodAcceptance::late:
-      valid = options.history_length > 0;
-      break;
+  const auto c_options = neighborhood_options(options);
+  base::check(datamunge_optim_neighborhood_validate(&c_options));
+}
+
+/// @brief Raw words of a search's std::mt19937_64 for the C samplers (same engine, same stream).
+inline datamunge_status neighborhood_engine_next(void* engine, std::uint64_t* out) {
+  *out = (*static_cast<std::mt19937_64*>(engine))();
+  return DATAMUNGE_OK;
+}
+
+/// @brief Copy-constructs a T into raw C storage (exceptions cross via base::guard).
+template <class T>
+datamunge_status neighborhood_copy(void*, void* dst, const void* src) {
+  return base::guard([&] { ::new (dst) T(*static_cast<const T*>(src)); });
+}
+
+/// @brief Destroys a T in C storage.
+template <class T>
+void neighborhood_destroy(void*, void* object) {
+  static_cast<T*>(object)->~T();
+}
+
+/// @brief The C object type of T.
+template <class T>
+datamunge_optim_ObjectType neighborhood_type() {
+  return {sizeof(T), alignof(T), &neighborhood_copy<T>, &neighborhood_destroy<T>, nullptr};
+}
+
+/// @brief Releases a C result on scope exit.
+template <class R, void (*Free)(R*)>
+struct NeighborhoodGuard {
+  R* result; ///< The owned result.
+  ~NeighborhoodGuard() { Free(result); }
+};
+
+/// @brief The C objective over a typed loss callable (borrowed).
+template <class State, class Score>
+struct NeighborhoodObjectiveBridge {
+  /// @brief Scores a state.
+  static datamunge_status score_state(void* user, const void* state, double* loss) {
+    return base::guard([&] {
+      const double value = std::invoke(*static_cast<Score*>(user), *static_cast<const State*>(state));
+      *loss = value;
+    });
   }
-  if (!valid) throw std::invalid_argument("Invalid neighborhood acceptance controls");
+  /// @brief The C objective over @p fn.
+  static datamunge_optim_NeighborhoodObjective make(Score& fn) {
+    return {&score_state, const_cast<void*>(static_cast<const void*>(std::addressof(fn)))};
+  }
+};
+
+/// @brief Result type of a proposal callable, with or without a neighborhood index.
+template <class State, class Propose, bool Indexed>
+struct NeighborhoodProposed {
+  using type = std::invoke_result_t<Propose&, const State&, std::mt19937_64&>; ///< Optional-like move.
+};
+
+/// @brief Result type of an indexed proposal callable.
+template <class State, class Propose>
+struct NeighborhoodProposed<State, Propose, true> {
+  using type = std::invoke_result_t<Propose&, const State&, std::size_t, std::mt19937_64&>; ///< Optional-like move.
+};
+
+/// @brief C proposal over typed propose and apply callables (borrowing them and the engine).
+template <class State, class Propose, class Apply, bool Indexed>
+struct NeighborhoodProposalBridge {
+  using Proposed = typename NeighborhoodProposed<State, Propose, Indexed>::type; ///< Optional-like result.
+  using Move = std::remove_cvref_t<decltype(*std::declval<Proposed&>())>; ///< Typed move.
+  Propose& propose; ///< Proposal generator.
+  Apply& apply; ///< Move applicator.
+  std::mt19937_64& rng; ///< The search engine.
+
+  /// @brief Constructs the proposed move, if any, in C storage.
+  static datamunge_status propose_move(void* user, const void* state, std::size_t index, datamunge_random_Source*,
+                                       void* move, int* has_move) {
+    auto& b = *static_cast<NeighborhoodProposalBridge*>(user);
+    return base::guard([&] {
+      const State& s = *static_cast<const State*>(state);
+      auto proposed = [&]() -> Proposed {
+        if constexpr (Indexed) return std::invoke(b.propose, s, index, b.rng);
+        else return std::invoke(b.propose, s, b.rng);
+      }();
+      *has_move = 0;
+      if (proposed) {
+        ::new (move) Move(std::move(*proposed));
+        *has_move = 1;
+      }
+    });
+  }
+  /// @brief Applies a proposed move (owned by the search) to a state.
+  static datamunge_status apply_move(void* user, void* state, const void* move) {
+    auto& b = *static_cast<NeighborhoodProposalBridge*>(user);
+    return base::guard([&] { std::invoke(b.apply, *static_cast<State*>(state), *static_cast<Move*>(const_cast<void*>(move))); });
+  }
+  /// @brief The C proposal over this bridge.
+  datamunge_optim_NeighborhoodProposal c() {
+    return {neighborhood_type<Move>(), &propose_move, &apply_move, this};
+  }
+};
+
+/// @brief begin() of a range as a range-based for statement finds it.
+template <class R>
+auto neighborhood_begin(R& range) {
+  using std::begin;
+  return begin(range);
+}
+
+/// @brief end() of a range as a range-based for statement finds it.
+template <class R>
+auto neighborhood_end(R& range) {
+  using std::end;
+  return end(range);
+}
+
+/// @brief An open scan: the enumerated range, kept alive, and its position.
+template <class Range>
+struct NeighborhoodCursor {
+  Range range; ///< The enumerated range (or a reference to it).
+  decltype(neighborhood_begin(std::declval<std::remove_reference_t<Range>&>())) it; ///< Current position.
+  decltype(neighborhood_end(std::declval<std::remove_reference_t<Range>&>())) last; ///< End.
+  bool started{false}; ///< Whether the first element was reached.
+  using Reference = decltype(*it); ///< Dereferenced element.
+  using Move = std::remove_cvref_t<Reference>; ///< Typed move.
+  std::optional<Move> held; ///< The current element when dereferencing yields a temporary.
+
+  /// @brief Opens the range produced by @p make.
+  template <class F>
+  explicit NeighborhoodCursor(F&& make)
+      : range(std::forward<F>(make)()), it(neighborhood_begin(range)), last(neighborhood_end(range)) {}
+};
+
+/// @brief Result type of an enumeration callable, with or without a neighborhood index.
+template <class State, class Enumerate, bool Indexed>
+struct NeighborhoodEnumerated {
+  using type = std::invoke_result_t<Enumerate&, const State&, std::mt19937_64&>; ///< Move range.
+};
+
+/// @brief Result type of an indexed enumeration callable.
+template <class State, class Enumerate>
+struct NeighborhoodEnumerated<State, Enumerate, true> {
+  using type = std::invoke_result_t<Enumerate&, const State&, std::size_t, std::mt19937_64&>; ///< Move range.
+};
+
+/// @brief C scan over typed enumerate and apply callables (borrowing them and the engine).
+template <class State, class Enumerate, class Apply, bool Indexed>
+struct NeighborhoodScanBridge {
+  using Range = typename NeighborhoodEnumerated<State, Enumerate, Indexed>::type; ///< Enumerated range.
+  using Cursor = NeighborhoodCursor<Range>; ///< Open scan.
+  using Move = typename Cursor::Move; ///< Typed move.
+  Enumerate& enumerate; ///< Ordered move generator.
+  Apply& apply; ///< Move applicator.
+  std::mt19937_64& rng; ///< The search engine.
+
+  /// @brief Enumerates the moves of a state.
+  static datamunge_status open(void* user, const void* state, std::size_t index, datamunge_random_Source*,
+                               void** cursor) {
+    auto& b = *static_cast<NeighborhoodScanBridge*>(user);
+    *cursor = nullptr;
+    return base::guard([&] {
+      const State& s = *static_cast<const State*>(state);
+      *cursor = new Cursor([&]() -> Range {
+        if constexpr (Indexed) return std::invoke(b.enumerate, s, index, b.rng);
+        else return std::invoke(b.enumerate, s, b.rng);
+      });
+    });
+  }
+  /// @brief Advances like a range-based for statement and lends the current move.
+  static datamunge_status next(void*, void* cursor, const void** move) {
+    return base::guard([&] {
+      auto& c = *static_cast<Cursor*>(cursor);
+      if (c.started) ++c.it;
+      c.started = true;
+      if (!(c.it != c.last)) {
+        *move = nullptr;
+        return;
+      }
+      if constexpr (std::is_lvalue_reference_v<typename Cursor::Reference>) {
+        *move = std::addressof(*c.it);
+      } else {
+        c.held.reset();
+        c.held.emplace(*c.it);
+        *move = std::addressof(*c.held);
+      }
+    });
+  }
+  /// @brief Destroys an open scan.
+  static void close(void*, void* cursor) { delete static_cast<Cursor*>(cursor); }
+  /// @brief Applies a lent move to a state.
+  static datamunge_status apply_move(void* user, void* state, const void* move) {
+    auto& b = *static_cast<NeighborhoodScanBridge*>(user);
+    return base::guard([&] { std::invoke(b.apply, *static_cast<State*>(state), *static_cast<const Move*>(move)); });
+  }
+  /// @brief The C scan over this bridge.
+  datamunge_optim_NeighborhoodScan c() { return {&open, &next, &close, &apply_move, this}; }
+};
+
+/// @brief Moves the C result into a typed result.
+template <class State>
+NeighborhoodResult<State> neighborhood_take(datamunge_optim_NeighborhoodResult& c) {
+  return {std::move(*static_cast<State*>(c.best)), c.value, c.evaluations, c.accepted,
+          static_cast<NeighborhoodStop>(c.stop)};
 }
 
 } // namespace detail
@@ -160,86 +348,20 @@ template <class State, class Score, class Propose, class Apply>
 NeighborhoodResult<State> neighborhood_search(
     State initial, Score&& score, Propose&& propose, Apply&& apply,
     const NeighborhoodSearchOptions& options = {}) {
-  detail::validate_neighborhood(options);
-  /// Score a feasible const state, requiring a finite objective value.
-  const auto evaluate = [&](const State& state) {
-    const double value = std::invoke(score, state);
-    if (!std::isfinite(value)) throw std::domain_error("Neighborhood loss must be finite");
-    return value;
-  };
-
-  double current_value = evaluate(initial);
-  const double initial_value = current_value;
-  if (options.acceptance == NeighborhoodAcceptance::extended_deluge &&
-      options.target_level > initial_value) {
-    throw std::invalid_argument("Extended deluge target must not exceed the initial loss");
-  }
-  NeighborhoodResult<State> result{initial, current_value, 1, 0, NeighborhoodStop::budget};
-  State current = std::move(initial);
+  using ScoreT = std::remove_reference_t<Score>; ///< Borrowed objective.
+  using Bridge = detail::NeighborhoodProposalBridge<State, std::remove_reference_t<Propose>,
+                                                    std::remove_reference_t<Apply>, false>; ///< Moves.
   std::mt19937_64 rng(options.seed);
-  std::uniform_real_distribution<double> uniform;
-  double temperature = options.initial_temperature;
-  double threshold = options.tolerance;
-  double level = options.initial_level;
-  std::vector<double> history;
-  if (options.acceptance == NeighborhoodAcceptance::late) {
-    history.assign(std::min(options.history_length, options.evaluations - 1), current_value);
-  }
-
-  while (result.evaluations < options.evaluations) {
-    const auto move = std::invoke(propose, std::as_const(current), rng);
-    if (!move) {
-      result.stop = NeighborhoodStop::no_move;
-      break;
-    }
-    State candidate = current;
-    std::invoke(apply, candidate, *move);
-    const double value = evaluate(candidate);
-    ++result.evaluations;
-    bool accept = value < current_value;
-    switch (options.acceptance) {
-      case NeighborhoodAcceptance::improving:
-        break;
-      case NeighborhoodAcceptance::annealing:
-        accept = accept || value == current_value ||
-                 (temperature > 0 && uniform(rng) < std::exp((current_value - value) / temperature));
-        temperature *= options.cooling;
-        break;
-      case NeighborhoodAcceptance::threshold:
-        accept = accept || value - current_value <= threshold;
-        threshold *= options.cooling;
-        break;
-      case NeighborhoodAcceptance::record:
-        accept = accept || value - result.value <= options.tolerance;
-        break;
-      case NeighborhoodAcceptance::deluge:
-        accept = value <= level;
-        level -= options.rain_speed;
-        break;
-      case NeighborhoodAcceptance::extended_deluge: {
-        const double fraction = static_cast<double>(result.evaluations - 1) /
-                                static_cast<double>(options.evaluations - 1);
-        accept = accept || value <= std::lerp(initial_value, options.target_level, fraction);
-        break;
-      }
-      case NeighborhoodAcceptance::late: {
-        auto& past = history[(result.evaluations - 2) % history.size()];
-        accept = value <= current_value || value < past;
-        past = accept ? value : current_value;
-        break;
-      }
-    }
-    if (value < result.value) {
-      result.best = candidate;
-      result.value = value;
-    }
-    if (accept) {
-      current = std::move(candidate);
-      current_value = value;
-      ++result.accepted;
-    }
-  }
-  return result;
+  Bridge bridge{propose, apply, rng};
+  const auto type = detail::neighborhood_type<State>();
+  const auto objective = detail::NeighborhoodObjectiveBridge<State, ScoreT>::make(score);
+  const auto proposal = bridge.c();
+  const auto c_options = detail::neighborhood_options(options);
+  datamunge_random_Source source = datamunge_random_source(&detail::neighborhood_engine_next, &rng);
+  datamunge_optim_NeighborhoodResult c{};
+  const detail::NeighborhoodGuard<datamunge_optim_NeighborhoodResult, &datamunge_optim_NeighborhoodResult_free> guard{&c};
+  base::check(datamunge_optim_neighborhood_search(&type, &initial, &objective, &proposal, &c_options, &source, &c));
+  return detail::neighborhood_take<State>(c);
 }
 
 } // namespace datamunge::optim

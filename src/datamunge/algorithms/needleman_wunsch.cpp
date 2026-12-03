@@ -1,189 +1,109 @@
 /// @file needleman_wunsch.cpp
-/// @brief Checked canonical global alignment with actual fill and reverse-traceback records.
-#include <algorithm>
-#include <cstdint>
+/// @brief C++ API over the C implementation (datamunge/algorithms/needleman_wunsch.h).
+#include <datamunge/algorithms/needleman_wunsch.h>
 #include <datamunge/algorithms/needleman_wunsch.hpp>
-#include <limits>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-/// @brief Private complete admission and shared global-alignment producer.
+/// @brief Helpers for needleman_wunsch.cpp.
 namespace {
-/// @brief Add complete geometry/capture counts without wrapping.
-/// @param a First nonnegative count.
-/// @param b Second nonnegative count.
-/// @return Checked sum.
-/// @throws std::length_error If addition exceeds size_t.
-std::size_t add(std::size_t a, std::size_t b) {
-  if (b > std::numeric_limits<std::size_t>::max() - a)
-    throw std::length_error("Needleman-Wunsch: count overflow");
-  return a + b;
+/// @brief C scoring of @p s.
+/// @param s C++ scoring.
+/// @return Same values.
+datamunge_algorithms_AlignmentScoring cscoring(AlignmentScoring s) { return {s.match, s.mismatch, s.gap}; }
+/// @brief Converts a C alignment.
+/// @param c Borrowed C alignment.
+/// @return Owned C++ alignment.
+Alignment convert(const datamunge_algorithms_Alignment& c) {
+  Alignment out;
+  out.score = c.score;
+  out.a_aligned.assign(c.a_aligned, c.a_size);
+  out.b_aligned.assign(c.b_aligned, c.b_size);
+  return out;
 }
-/// @brief Multiply complete geometry counts without wrapping.
-/// @param a First count.
-/// @param b Second count.
-/// @return Checked product.
-/// @throws std::length_error If product exceeds size_t.
-std::size_t product(std::size_t a, std::size_t b) {
-  if (b && a > std::numeric_limits<std::size_t>::max() / b)
-    throw std::length_error("Needleman-Wunsch: geometry overflow");
-  return a * b;
-}
-/// @brief Magnitude of a scoring int without negating INT_MIN in int.
-/// @param value Arbitrary int score.
-/// @return Exact widened nonnegative magnitude.
-std::uint64_t magnitude(int value) {
-  return value < 0 ? std::uint64_t(-std::int64_t(value)) : std::uint64_t(value);
-}
-/// @brief Execute complete admitted DP and actual diagonal-priority traceback.
-/// @param a Original first bytes.
-/// @param b Original second bytes.
-/// @param scoring Complete linear score scheme.
-/// @param options Complete cell/capture caps, zero disables each.
-/// @param out Optional actual trace sink.
-/// @return Owned native alignment, score table and work.
-/// @throws std::invalid_argument If an input hyphen occurs.
-/// @throws std::overflow_error If score bounds exceed int.
-/// @throws std::length_error If geometry or capture/cell policies exceed limits.
-NeedlemanWunschRun run(
-    const std::string&     a,
-    const std::string&     b,
-    AlignmentScoring       scoring,
-    NeedlemanWunschOptions options,
-    NeedlemanWunschTrace*  out) {
-  if (a.find('-') != std::string::npos || b.find('-') != std::string::npos)
-    throw std::invalid_argument("Needleman-Wunsch: input '-' reserved for inserted gaps");
-  const auto n = a.size(), m = b.size(), length = add(n, m);
-  if (length > std::size_t(std::numeric_limits<int>::max()) || length > std::string{}.max_size())
-    throw std::length_error("Needleman-Wunsch: input/output length limit");
-  const auto largest =
-      std::max({magnitude(scoring.match), magnitude(scoring.mismatch), magnitude(scoring.gap)});
-  if (largest && length > std::uint64_t(std::numeric_limits<int>::max()) / largest)
-    throw std::overflow_error("Needleman-Wunsch: conservative int score domain");
-  const auto rows = add(n, 1), columns = add(m, 1), count = product(rows, columns),
-             interior = product(n, m);
-  if (count > std::numeric_limits<std::size_t>::max() / sizeof(int))
-    throw std::length_error("Needleman-Wunsch: table byte geometry overflow");
-  if (options.max_cells && count > options.max_cells)
-    throw std::length_error("Needleman-Wunsch: complete cell cap exceeded");
-  /// @brief Admit actual owned history units before copy/allocation/append.
-  auto admit = [&](std::size_t amount) {
-    if (!out)
-      return;
-    auto next = add(out->captured_entries, amount);
-    if (options.max_trace_entries && next > options.max_trace_entries)
-      throw std::length_error("Needleman-Wunsch: capture quota exceeded");
-    out->captured_entries = next;
-  };
-  if (out) {
-    admit(add(3, add(length, add(rows, add(count, interior)))));
-    out->a       = a;
-    out->b       = b;
-    out->scoring = scoring;
-    out->cells.reserve(interior);
-  }
-  NeedlemanWunschRun r;
-  r.cells = count;
-  r.scores.assign(rows, std::vector<int>(columns));
-  auto& h = r.scores;
-  for (std::size_t i = 0; i <= n; ++i) {
-    h[i][0] = int(i) * scoring.gap;
-    ++r.boundary_assignments;
-  }
-  for (std::size_t j = 0; j <= m; ++j) {
-    h[0][j] = int(j) * scoring.gap;
-    ++r.boundary_assignments;
-  }
-  for (std::size_t i = 1; i <= n; ++i)
-    for (std::size_t j = 1; j <= m; ++j) {
-      const int diagonal =
-                    h[i - 1][j - 1] + (a[i - 1] == b[j - 1] ? scoring.match : scoring.mismatch),
-                up = h[i - 1][j] + scoring.gap, left = h[i][j - 1] + scoring.gap;
-      int  best   = diagonal;
-      auto chosen = NeedlemanWunschMove::Diagonal;
-      if (up > best) {
-        best   = up;
-        chosen = NeedlemanWunschMove::Up;
-      }
-      if (left > best) {
-        best   = left;
-        chosen = NeedlemanWunschMove::Left;
-      }
-      h[i][j] = best;
-      ++r.interior_cells;
-      if (out)
-        out->cells.push_back({i, j, diagonal, up, left, best, chosen});
-    }
-  r.alignment.score = h[n][m];
-  r.alignment.a_aligned.reserve(length);
-  r.alignment.b_aligned.reserve(length);
-  std::size_t i = n, j = m;
-  while (i || j) {
-    NeedlemanWunschTraceback step;
-    step.i_before = i;
-    step.j_before = j;
-    if (i && j &&
-        h[i][j] == h[i - 1][j - 1] + (a[i - 1] == b[j - 1] ? scoring.match : scoring.mismatch)) {
-      step.move = NeedlemanWunschMove::Diagonal;
-      step.a    = a[--i];
-      step.b    = b[--j];
-      ++r.diagonal_steps;
-    } else if (i && h[i][j] == h[i - 1][j] + scoring.gap) {
-      step.move = NeedlemanWunschMove::Up;
-      step.a    = a[--i];
-      step.b    = '-';
-      ++r.up_steps;
-    } else {
-      step.move = NeedlemanWunschMove::Left;
-      step.a    = '-';
-      step.b    = b[--j];
-      ++r.left_steps;
-    }
-    step.i_after = i;
-    step.j_after = j;
-    if (out) {
-      admit(3);
-      out->traceback.push_back(step);
-    }
-    r.alignment.a_aligned.push_back(step.a);
-    r.alignment.b_aligned.push_back(step.b);
-    ++r.traceback_steps;
-  }
-  std::reverse(r.alignment.a_aligned.begin(), r.alignment.a_aligned.end());
-  std::reverse(r.alignment.b_aligned.begin(), r.alignment.b_aligned.end());
-  return r;
+/// @brief Converts a C run.
+/// @param c Borrowed C run.
+/// @return Owned C++ run.
+NeedlemanWunschRun convert(const datamunge_algorithms_NeedlemanWunschRun& c) {
+  NeedlemanWunschRun out;
+  out.alignment = convert(c.alignment);
+  out.scores.reserve(c.rows);
+  for (std::size_t i = 0; i < c.rows; ++i)
+    out.scores.emplace_back(c.scores + i * c.columns, c.scores + (i + 1) * c.columns);
+  out.cells                = c.cells;
+  out.boundary_assignments = c.boundary_assignments;
+  out.interior_cells       = c.interior_cells;
+  out.traceback_steps      = c.traceback_steps;
+  out.diagonal_steps       = c.diagonal_steps;
+  out.up_steps             = c.up_steps;
+  out.left_steps           = c.left_steps;
+  return out;
 }
 } // namespace
 std::string_view needleman_wunsch_move_name(NeedlemanWunschMove move) noexcept {
-  switch (move) {
-    case NeedlemanWunschMove::Diagonal:
-      return "diagonal";
-    case NeedlemanWunschMove::Up:
-      return "up";
-    case NeedlemanWunschMove::Left:
-      return "left";
-  }
-  return "unknown";
+  return datamunge_algorithms_needleman_wunsch_move_name(static_cast<int>(move));
 }
 Alignment needleman_wunsch(const std::string& a, const std::string& b, AlignmentScoring s) {
-  return run(a, b, s, {0, 0}, nullptr).alignment;
+  struct Owner {
+    datamunge_algorithms_Alignment c{};
+    ~Owner() { datamunge_algorithms_Alignment_free(&c); }
+  } owner;
+  base::check(
+      datamunge_algorithms_needleman_wunsch(a.data(), a.size(), b.data(), b.size(), cscoring(s), &owner.c));
+  return convert(owner.c);
 }
 NeedlemanWunschRun needleman_wunsch_run(
     const std::string&     a,
     const std::string&     b,
     AlignmentScoring       s,
     NeedlemanWunschOptions o) {
-  return run(a, b, s, o, nullptr);
+  struct Owner {
+    datamunge_algorithms_NeedlemanWunschRun c{};
+    ~Owner() { datamunge_algorithms_NeedlemanWunschRun_free(&c); }
+  } owner;
+  base::check(datamunge_algorithms_needleman_wunsch_run(
+      a.data(), a.size(), b.data(), b.size(), cscoring(s), {o.max_cells, o.max_trace_entries}, &owner.c));
+  return convert(owner.c);
 }
 NeedlemanWunschTrace needleman_wunsch_trace(
     const std::string&     a,
     const std::string&     b,
     AlignmentScoring       s,
     NeedlemanWunschOptions o) {
+  struct Owner {
+    datamunge_algorithms_NeedlemanWunschTrace c{};
+    ~Owner() { datamunge_algorithms_NeedlemanWunschTrace_free(&c); }
+  } owner;
+  base::check(datamunge_algorithms_needleman_wunsch_trace(
+      a.data(), a.size(), b.data(), b.size(), cscoring(s), {o.max_cells, o.max_trace_entries}, &owner.c));
+  const auto&          c = owner.c;
   NeedlemanWunschTrace t;
-  t.run = run(a, b, s, o, &t);
+  t.a.assign(c.a, c.a_size);
+  t.b.assign(c.b, c.b_size);
+  t.scoring = {c.scoring.match, c.scoring.mismatch, c.scoring.gap};
+  t.run     = convert(c.run);
+  t.cells.reserve(c.cell_count);
+  for (std::size_t k = 0; k < c.cell_count; ++k) {
+    const auto& e = c.cells[k];
+    t.cells.push_back(
+        {e.i, e.j, e.diagonal, e.up, e.left, e.score, static_cast<NeedlemanWunschMove>(e.chosen)});
+  }
+  t.traceback.reserve(c.traceback_count);
+  for (std::size_t k = 0; k < c.traceback_count; ++k) {
+    const auto& e = c.traceback[k];
+    t.traceback.push_back(
+        {e.i_before, e.j_before, e.i_after, e.j_after, static_cast<NeedlemanWunschMove>(e.move), e.a, e.b});
+  }
+  t.captured_entries = c.captured_entries;
   return t;
 }
 std::vector<std::pair<std::string, std::string>> needleman_wunsch_demo_pairs() {
-  return {{"GATTACA", "GCATGCU"}, {"HELLO", "HELP"}, {"ALIGN", "ALIGNMENT"}};
+  const char* const* first  = nullptr;
+  const char* const* second = nullptr;
+  const std::size_t  n      = datamunge_algorithms_needleman_wunsch_demo_pairs(&first, &second);
+  std::vector<std::pair<std::string, std::string>> out;
+  out.reserve(n);
+  for (std::size_t k = 0; k < n; ++k)
+    out.emplace_back(first[k], second[k]);
+  return out;
 }
 } // namespace datamunge::algorithms

@@ -31,25 +31,25 @@ classdef LevenbergMarquardtOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1606, false, varargin{:});
+      __datamunge__(-2, obj, 1961, false, varargin{:});
     end
     function v = get.initial_damping (obj)
-      v = __datamunge__(1600, obj);
+      v = __datamunge__(1955, obj);
     end
     function set.initial_damping (obj, v)
-      __datamunge__(1601, obj, v);
+      __datamunge__(1956, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1602, obj);
+      v = __datamunge__(1957, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1603, obj, v);
+      __datamunge__(1958, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1604, obj);
+      v = __datamunge__(1959, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1605, obj, v);
+      __datamunge__(1960, obj, v);
     end
   end
 end

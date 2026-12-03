@@ -32,7 +32,7 @@ public class SammonMapping extends NativeObject {
     @SuppressWarnings("this-escape")
     public SammonMapping(DataFrame data, List<String> featureColumns) {
         super(RAW);
-        Rosetta.construct(this, SammonMapping.class, false, 2599, data, featureColumns);
+        Rosetta.construct(this, SammonMapping.class, false, 3025, data, featureColumns);
     }
 
     /**
@@ -49,7 +49,7 @@ public class SammonMapping extends NativeObject {
     @SuppressWarnings("this-escape")
     public SammonMapping(DataFrame data, List<String> featureColumns, long nComponents) {
         super(RAW);
-        Rosetta.construct(this, SammonMapping.class, false, 2599, data, featureColumns, nComponents);
+        Rosetta.construct(this, SammonMapping.class, false, 3025, data, featureColumns, nComponents);
     }
 
     /**
@@ -67,7 +67,7 @@ public class SammonMapping extends NativeObject {
     @SuppressWarnings("this-escape")
     public SammonMapping(DataFrame data, List<String> featureColumns, long nComponents, double learningRate) {
         super(RAW);
-        Rosetta.construct(this, SammonMapping.class, false, 2599, data, featureColumns, nComponents, learningRate);
+        Rosetta.construct(this, SammonMapping.class, false, 3025, data, featureColumns, nComponents, learningRate);
     }
 
     /**
@@ -86,7 +86,7 @@ public class SammonMapping extends NativeObject {
     @SuppressWarnings("this-escape")
     public SammonMapping(DataFrame data, List<String> featureColumns, long nComponents, double learningRate, long maxIterations) {
         super(RAW);
-        Rosetta.construct(this, SammonMapping.class, false, 2599, data, featureColumns, nComponents, learningRate, maxIterations);
+        Rosetta.construct(this, SammonMapping.class, false, 3025, data, featureColumns, nComponents, learningRate, maxIterations);
     }
 
     /**
@@ -106,7 +106,7 @@ public class SammonMapping extends NativeObject {
     @SuppressWarnings("this-escape")
     public SammonMapping(DataFrame data, List<String> featureColumns, long nComponents, double learningRate, long maxIterations, double tolerance) {
         super(RAW);
-        Rosetta.construct(this, SammonMapping.class, false, 2599, data, featureColumns, nComponents, learningRate, maxIterations, tolerance);
+        Rosetta.construct(this, SammonMapping.class, false, 3025, data, featureColumns, nComponents, learningRate, maxIterations, tolerance);
     }
 
     /**
@@ -127,7 +127,7 @@ public class SammonMapping extends NativeObject {
     @SuppressWarnings("this-escape")
     public SammonMapping(DataFrame data, List<String> featureColumns, long nComponents, double learningRate, long maxIterations, double tolerance, String metric) {
         super(RAW);
-        Rosetta.construct(this, SammonMapping.class, false, 2599, data, featureColumns, nComponents, learningRate, maxIterations, tolerance, metric);
+        Rosetta.construct(this, SammonMapping.class, false, 3025, data, featureColumns, nComponents, learningRate, maxIterations, tolerance, metric);
     }
 
     /**
@@ -147,7 +147,7 @@ public class SammonMapping extends NativeObject {
     @SuppressWarnings("this-escape")
     public SammonMapping(DataFrame data, List<String> featureColumns, long nComponents, double learningRate, long maxIterations, double tolerance, String metric, long seed) {
         super(RAW);
-        Rosetta.construct(this, SammonMapping.class, false, 2599, data, featureColumns, nComponents, learningRate, maxIterations, tolerance, metric, seed);
+        Rosetta.construct(this, SammonMapping.class, false, 3025, data, featureColumns, nComponents, learningRate, maxIterations, tolerance, metric, seed);
     }
 
     /**
@@ -164,7 +164,7 @@ public class SammonMapping extends NativeObject {
     @SuppressWarnings("this-escape")
     public SammonMapping(DataFrame data, String encodedFeatureColumns) {
         super(RAW);
-        Rosetta.construct(this, SammonMapping.class, false, 2599, data, encodedFeatureColumns);
+        Rosetta.construct(this, SammonMapping.class, false, 3025, data, encodedFeatureColumns);
     }
 
     /**
@@ -182,7 +182,7 @@ public class SammonMapping extends NativeObject {
     @SuppressWarnings("this-escape")
     public SammonMapping(DataFrame data, String encodedFeatureColumns, long nComponents) {
         super(RAW);
-        Rosetta.construct(this, SammonMapping.class, false, 2599, data, encodedFeatureColumns, nComponents);
+        Rosetta.construct(this, SammonMapping.class, false, 3025, data, encodedFeatureColumns, nComponents);
     }
 
     /**
@@ -201,7 +201,7 @@ public class SammonMapping extends NativeObject {
     @SuppressWarnings("this-escape")
     public SammonMapping(DataFrame data, String encodedFeatureColumns, long nComponents, double learningRate) {
         super(RAW);
-        Rosetta.construct(this, SammonMapping.class, false, 2599, data, encodedFeatureColumns, nComponents, learningRate);
+        Rosetta.construct(this, SammonMapping.class, false, 3025, data, encodedFeatureColumns, nComponents, learningRate);
     }
 
     /**
@@ -221,7 +221,7 @@ public class SammonMapping extends NativeObject {
     @SuppressWarnings("this-escape")
     public SammonMapping(DataFrame data, String encodedFeatureColumns, long nComponents, double learningRate, long maxIterations) {
         super(RAW);
-        Rosetta.construct(this, SammonMapping.class, false, 2599, data, encodedFeatureColumns, nComponents, learningRate, maxIterations);
+        Rosetta.construct(this, SammonMapping.class, false, 3025, data, encodedFeatureColumns, nComponents, learningRate, maxIterations);
     }
 
     /**
@@ -242,7 +242,7 @@ public class SammonMapping extends NativeObject {
     @SuppressWarnings("this-escape")
     public SammonMapping(DataFrame data, String encodedFeatureColumns, long nComponents, double learningRate, long maxIterations, double tolerance) {
         super(RAW);
-        Rosetta.construct(this, SammonMapping.class, false, 2599, data, encodedFeatureColumns, nComponents, learningRate, maxIterations, tolerance);
+        Rosetta.construct(this, SammonMapping.class, false, 3025, data, encodedFeatureColumns, nComponents, learningRate, maxIterations, tolerance);
     }
 
     /**
@@ -264,7 +264,7 @@ public class SammonMapping extends NativeObject {
     @SuppressWarnings("this-escape")
     public SammonMapping(DataFrame data, String encodedFeatureColumns, long nComponents, double learningRate, long maxIterations, double tolerance, String metric) {
         super(RAW);
-        Rosetta.construct(this, SammonMapping.class, false, 2599, data, encodedFeatureColumns, nComponents, learningRate, maxIterations, tolerance, metric);
+        Rosetta.construct(this, SammonMapping.class, false, 3025, data, encodedFeatureColumns, nComponents, learningRate, maxIterations, tolerance, metric);
     }
 
     /**
@@ -285,7 +285,7 @@ public class SammonMapping extends NativeObject {
     @SuppressWarnings("this-escape")
     public SammonMapping(DataFrame data, String encodedFeatureColumns, long nComponents, double learningRate, long maxIterations, double tolerance, String metric, long seed) {
         super(RAW);
-        Rosetta.construct(this, SammonMapping.class, false, 2599, data, encodedFeatureColumns, nComponents, learningRate, maxIterations, tolerance, metric, seed);
+        Rosetta.construct(this, SammonMapping.class, false, 3025, data, encodedFeatureColumns, nComponents, learningRate, maxIterations, tolerance, metric, seed);
     }
 
     /**
@@ -296,7 +296,7 @@ public class SammonMapping extends NativeObject {
      * @return the result
      */
     public List<String> featureNames() {
-        return Rosetta.asList(Rosetta.call(2587, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(3013, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -307,7 +307,7 @@ public class SammonMapping extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2588, this));
+        return Rosetta.asLong(Rosetta.call(3014, this));
     }
 
     /**
@@ -318,7 +318,7 @@ public class SammonMapping extends NativeObject {
      * @return the result
      */
     public long nComponents() {
-        return Rosetta.asLong(Rosetta.call(2589, this));
+        return Rosetta.asLong(Rosetta.call(3015, this));
     }
 
     /**
@@ -329,7 +329,7 @@ public class SammonMapping extends NativeObject {
      * @return the result
      */
     public long[] keptRowIndices() {
-        return Rosetta.asLongs(Rosetta.call(2590, this));
+        return Rosetta.asLongs(Rosetta.call(3016, this));
     }
 
     /**
@@ -341,7 +341,7 @@ public class SammonMapping extends NativeObject {
      * @return the result
      */
     public double[] dimension(long index) {
-        return Rosetta.asDoubles(Rosetta.call(2591, this, index));
+        return Rosetta.asDoubles(Rosetta.call(3017, this, index));
     }
 
     /**
@@ -352,7 +352,7 @@ public class SammonMapping extends NativeObject {
      * @return the result
      */
     public DataFrame embeddingFrame() {
-        return Rosetta.asObject(Rosetta.call(2592, this), DataFrame.class);
+        return Rosetta.asObject(Rosetta.call(3018, this), DataFrame.class);
     }
 
     /**
@@ -363,7 +363,7 @@ public class SammonMapping extends NativeObject {
      * @return the result
      */
     public double stress() {
-        return Rosetta.asDouble(Rosetta.call(2593, this));
+        return Rosetta.asDouble(Rosetta.call(3019, this));
     }
 
     /**
@@ -374,7 +374,7 @@ public class SammonMapping extends NativeObject {
      * @return the result
      */
     public long iterationsRun() {
-        return Rosetta.asLong(Rosetta.call(2594, this));
+        return Rosetta.asLong(Rosetta.call(3020, this));
     }
 
     /**
@@ -385,7 +385,7 @@ public class SammonMapping extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2595, this));
+        return Rosetta.asString(Rosetta.call(3021, this));
     }
 
     /**
@@ -394,7 +394,7 @@ public class SammonMapping extends NativeObject {
      * <p>C++: {@code void datamunge::SammonMapping::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2596, this);
+        Rosetta.call(3022, this);
     }
 
     /**
@@ -407,7 +407,7 @@ public class SammonMapping extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding() {
-        return Rosetta.asObject(Rosetta.call(2597, this), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3023, this), RPlot.class);
     }
 
     /**
@@ -421,7 +421,7 @@ public class SammonMapping extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding(long dimensionX) {
-        return Rosetta.asObject(Rosetta.call(2597, this, dimensionX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3023, this, dimensionX), RPlot.class);
     }
 
     /**
@@ -434,7 +434,7 @@ public class SammonMapping extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbedding(long dimensionX, long dimensionY) {
-        return Rosetta.asObject(Rosetta.call(2597, this, dimensionX, dimensionY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3023, this, dimensionX, dimensionY), RPlot.class);
     }
 
     /**
@@ -448,7 +448,7 @@ public class SammonMapping extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels) {
-        return Rosetta.asObject(Rosetta.call(2598, this, groupLabels), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3024, this, groupLabels), RPlot.class);
     }
 
     /**
@@ -463,7 +463,7 @@ public class SammonMapping extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels, long dimensionX) {
-        return Rosetta.asObject(Rosetta.call(2598, this, groupLabels, dimensionX), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3024, this, groupLabels, dimensionX), RPlot.class);
     }
 
     /**
@@ -477,6 +477,6 @@ public class SammonMapping extends NativeObject {
      * @return the result
      */
     public RPlot plotEmbeddingGrouped(List<String> groupLabels, long dimensionX, long dimensionY) {
-        return Rosetta.asObject(Rosetta.call(2598, this, groupLabels, dimensionX, dimensionY), RPlot.class);
+        return Rosetta.asObject(Rosetta.call(3024, this, groupLabels, dimensionX, dimensionY), RPlot.class);
     }
 }

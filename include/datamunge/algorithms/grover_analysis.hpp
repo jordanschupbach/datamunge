@@ -3,6 +3,8 @@
 /// @brief Explicit single-marked-state theory and unnormalized native state-mass diagnostics.
 #include <cmath>
 #include <datamunge/algorithms/grover.hpp>
+#include <datamunge/algorithms/grover_analysis.h>
+#include <datamunge/base/bridge.hpp>
 #include <stdexcept>
 namespace datamunge::algorithms {
 /// @brief Evaluate the ideal single-marked-state rotation formula, separately from simulation.
@@ -23,16 +25,9 @@ namespace datamunge::algorithms {
 /// - L. K. Grover (1996), https://arxiv.org/abs/quant-ph/9605043 .
 /// @see grover_run(), grover_first_peak_iterations()
 inline double grover_ideal_probability(int n, int iterations) {
-  if (iterations < 0)
-    throw std::invalid_argument("Grover theory needs nonnegative steps");
-  (void)grover_first_peak_iterations(n);
-  if (n == 0)
-    return 1;
-  if (n == 1)
-    return .5;
-  const double theta = std::asin(1 / std::sqrt(std::ldexp(1., n)));
-  const double p     = std::sin((2. * iterations + 1) * theta);
-  return p * p;
+  double out = 0;
+  base::check(datamunge_algorithms_grover_ideal_probability(n, iterations, &out));
+  return out;
 }
 /// @brief Sum actual squared complex amplitudes without normalization or sampling.
 /// Sequential double sums expose ordinary roundoff, not certified bounds. Empty
@@ -48,14 +43,8 @@ inline double grover_ideal_probability(int n, int iterations) {
 /// @endcode
 /// @see GroverRun
 inline double grover_state_mass(const QuantumState& state) {
-  double mass = 0;
-  for (auto z : state) {
-    if (!std::isfinite(z.real()) || !std::isfinite(z.imag()))
-      throw std::invalid_argument("state mass needs finite input");
-    mass += std::norm(z);
-    if (!std::isfinite(mass))
-      throw std::overflow_error("state mass overflow");
-  }
-  return mass;
+  double out = 0;
+  base::check(datamunge_algorithms_grover_state_mass(quantum_detail::c(state), state.size(), &out));
+  return out;
 }
 } // namespace datamunge::algorithms

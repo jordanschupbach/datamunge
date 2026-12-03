@@ -1,4 +1,5 @@
 #include <datamunge/geometry/convex_hull.hpp>
+#include <datamunge/random/random.h>
 #include <gtest/gtest.h>
 #include <algorithm>
 #include <cmath>
@@ -161,8 +162,11 @@ TEST(HullTrace, ActualLinearScanIdentitiesForParabolasAndCollinearClouds){
     }
 }
 TEST(HullTrace, OriginalGaussianStreamAndFormerHullMatchExactly){
-    std::mt19937 rng(20240728);std::normal_distribution<double> normal(0,1);Points original;
-    for(int i=0;i<40;++i)original.push_back({normal(rng),normal(rng)});
+    // Draws come from the library sampler (C port: draws changed from std::normal_distribution).
+    datamunge_random_MersenneTwister32 rng;datamunge_random_MersenneTwister32_seed(&rng,20240728);
+    auto source=datamunge_random_MersenneTwister32_source(&rng);
+    const auto normal=[&]{double v=0;datamunge_random_normal(&source,&v);return v;};Points original;
+    for(int i=0;i<40;++i){const double x=normal(),y=normal();original.push_back({x,y});}
     const auto p=sample_gaussian_points();EXPECT_EQ(p,original);EXPECT_EQ(convex_hull(p),former_hull(original));
     // Normal-distribution coordinate mapping, and hence the realised hull size, is library-specific.
     EXPECT_GE(convex_hull(p).size(),3);EXPECT_LE(convex_hull(p).size(),p.size());

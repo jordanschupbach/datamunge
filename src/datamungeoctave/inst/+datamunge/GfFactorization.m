@@ -25,25 +25,25 @@ classdef GfFactorization < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 342, false, varargin{:});
+      __datamunge__(-2, obj, 363, false, varargin{:});
     end
     function v = get.leading (obj)
-      v = __datamunge__(336, obj);
+      v = __datamunge__(357, obj);
     end
     function set.leading (obj, v)
-      __datamunge__(337, obj, v);
+      __datamunge__(358, obj, v);
     end
     function v = get.factors (obj)
-      v = __datamunge__(338, obj);
+      v = __datamunge__(359, obj);
     end
     function set.factors (obj, v)
-      __datamunge__(339, obj, v);
+      __datamunge__(360, obj, v);
     end
     function v = get.multiplicities (obj)
-      v = __datamunge__(340, obj);
+      v = __datamunge__(361, obj);
     end
     function set.multiplicities (obj, v)
-      __datamunge__(341, obj, v);
+      __datamunge__(362, obj, v);
     end
   end
 end

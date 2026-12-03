@@ -41,55 +41,55 @@ classdef DelaunayTrace < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 728, false, varargin{:});
+      __datamunge__(-2, obj, 998, false, varargin{:});
     end
     function v = get.points (obj)
-      v = __datamunge__(712, obj);
+      v = __datamunge__(982, obj);
     end
     function set.points (obj, v)
-      __datamunge__(713, obj, v);
+      __datamunge__(983, obj, v);
     end
     function v = get.representatives (obj)
-      v = __datamunge__(714, obj);
+      v = __datamunge__(984, obj);
     end
     function set.representatives (obj, v)
-      __datamunge__(715, obj, v);
+      __datamunge__(985, obj, v);
     end
     function v = get.representative_for_input (obj)
-      v = __datamunge__(716, obj);
+      v = __datamunge__(986, obj);
     end
     function set.representative_for_input (obj, v)
-      __datamunge__(717, obj, v);
+      __datamunge__(987, obj, v);
     end
     function v = get.has_seed (obj)
-      v = __datamunge__(718, obj);
+      v = __datamunge__(988, obj);
     end
     function set.has_seed (obj, v)
-      __datamunge__(719, obj, v);
+      __datamunge__(989, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(720, obj);
+      v = __datamunge__(990, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(721, obj, v);
+      __datamunge__(991, obj, v);
     end
     function v = get.triangles (obj)
-      v = __datamunge__(722, obj);
+      v = __datamunge__(992, obj);
     end
     function set.triangles (obj, v)
-      __datamunge__(723, obj, v);
+      __datamunge__(993, obj, v);
     end
     function v = get.steps (obj)
-      v = __datamunge__(724, obj);
+      v = __datamunge__(994, obj);
     end
     function set.steps (obj, v)
-      __datamunge__(725, obj, v);
+      __datamunge__(995, obj, v);
     end
     function v = get.work (obj)
-      v = __datamunge__(726, obj);
+      v = __datamunge__(996, obj);
     end
     function set.work (obj, v)
-      __datamunge__(727, obj, v);
+      __datamunge__(997, obj, v);
     end
   end
 end

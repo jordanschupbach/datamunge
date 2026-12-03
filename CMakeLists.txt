@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.10)
 project(
   datamunge
   VERSION 0.0.1
-  LANGUAGES CXX
+  LANGUAGES C CXX
 )
 
 # An unspecified single-configuration build should be usable for production and
@@ -13,7 +13,13 @@ if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR AND NOT CMAKE_BUILD_TYPE AND NOT
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
 
-option(DATAMUNGE_ENABLE_DATA_ASSETS "Enable native report dataset acquisition and preparation" ON)
+# Off by default: the core must build and work on a host with only a C++23 compiler and CMake.
+# Report/docs builds turn it on. Its only other need is the header-only nlohmann_json, taken from
+# the system or fetched at configure time (build-only). Hashing, downloads and ZIP/tar extraction
+# are in-house and always available.
+option(DATAMUNGE_ENABLE_DATA_ASSETS "Enable native report dataset acquisition and preparation" OFF)
+# Only the NYU depth and Keras style-transfer adapters read HDF5; the others never need it.
+option(DATAMUNGE_ENABLE_HDF5 "Enable the HDF5-backed dataset adapters (depth, style; HDF5 C++ required)" OFF)
 
 option(DATAMUNGE_ENABLE_LITERT "Enable TensorFlow Lite inference with the LiteRT C SDK" OFF)
 option(DATAMUNGE_ENABLE_SAVED_MODEL_HTTP "Enable the loopback SavedModel HTTP adapter (Libevent required)" OFF)
@@ -21,7 +27,7 @@ option(DATAMUNGE_ENABLE_TENSORFLOW "Enable SavedModel serving with the TensorFlo
 
 option(DATAMUNGE_ENABLE_MUJOCO "Enable optional MuJoCo reference backend (native articulated physics is always available)" OFF)
 
-option(DATAMUNGE_ENABLE_ARROW "Enable Apache Arrow integration when available" ON)
+option(DATAMUNGE_ENABLE_ARROW "Enable Apache Arrow integration when available (changes public headers and adds a link dependency)" OFF)
 option(DATAMUNGE_USE_BLAS "Use an external CBLAS (Accelerate/OpenBLAS) for nn GEMM instead of the in-house kernels (comparison only)" OFF)
 option(DATAMUNGE_USE_LAPACK "Use an external LAPACK (Accelerate, OpenBLAS's or another) for large nn decompositions instead of the built-in kernels" OFF)
 option(DATAMUNGE_ENABLE_CUDA "Enable native CUDA Driver API compute (runtime NVIDIA driver required)" OFF)
@@ -66,10 +72,56 @@ file(GLOB_RECURSE cxx_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src
 # message(DEBUG "c_headers: ${c_headers}") message(DEBUG "c_sources: ${c_sources}") message(DEBUG
 # "cxx_headers: ${cxx_headers}") message(DEBUG "cxx_sources: ${cxx_sources}")
 
-# Add C shared library (TODO: add static library)
-add_library(${PROJECT_NAME} SHARED ${c_headers} ${c_sources} ${cxx_headers} ${cxx_sources})
+# The core library: shared by default. OFF builds a static, position-independent archive, which
+# language packages installed in self-contained mode link into their native part
+# (cmake/BuildBundledCore.cmake), so the installed binding needs no separate libdatamunge.
+option(DATAMUNGE_BUILD_SHARED "Build libdatamunge as a shared library (OFF: static, position-independent)" ON)
+if(DATAMUNGE_BUILD_SHARED)
+  set(DATAMUNGE_LIBRARY_TYPE SHARED)
+else()
+  set(DATAMUNGE_LIBRARY_TYPE STATIC)
+endif()
+# The C core (plans/c-port.md): pure C17, compiled once into an object library. Its objects go
+# both into libdatamunge (the C++ API wraps them; bindings and the CMake export are unchanged)
+# and into libdatamunge_c, which links no C++ runtime and is for C consumers.
+add_library(${PROJECT_NAME}_c_objects OBJECT ${c_sources})
+if(CMAKE_VERSION VERSION_LESS 3.21)
+  set_target_properties(${PROJECT_NAME}_c_objects PROPERTIES C_STANDARD 11)
+else()
+  set_target_properties(${PROJECT_NAME}_c_objects PROPERTIES C_STANDARD 17)
+endif()
+set_target_properties(${PROJECT_NAME}_c_objects PROPERTIES C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+                                                           POSITION_INDEPENDENT_CODE ON)
+target_include_directories(${PROJECT_NAME}_c_objects PRIVATE ${PROJECT_SOURCE_DIR}/include)
+target_compile_definitions(${PROJECT_NAME}_c_objects PRIVATE DATAMUNGE_C_BUILDING=1)
+target_compile_options(${PROJECT_NAME}_c_objects PRIVATE
+  "$<$<C_COMPILER_ID:GNU,Clang,AppleClang>:-Wall;-Wextra;-Wshadow;-Wstrict-prototypes;-Wmissing-prototypes>"
+  "$<$<C_COMPILER_ID:MSVC>:/W4;/experimental:c11atomics>")
+
+add_library(${PROJECT_NAME} ${DATAMUNGE_LIBRARY_TYPE} ${c_headers} ${cxx_headers} ${cxx_sources}
+                            $<TARGET_OBJECTS:${PROJECT_NAME}_c_objects>)
+target_compile_definitions(${PROJECT_NAME} PRIVATE DATAMUNGE_C_BUILDING=1)
+
+add_library(${PROJECT_NAME}_c ${DATAMUNGE_LIBRARY_TYPE} $<TARGET_OBJECTS:${PROJECT_NAME}_c_objects>)
+add_library(${PROJECT_NAME}::${PROJECT_NAME}_c ALIAS ${PROJECT_NAME}_c)
+set_target_properties(${PROJECT_NAME}_c PROPERTIES LINKER_LANGUAGE C POSITION_INDEPENDENT_CODE ON)
+target_include_directories(${PROJECT_NAME}_c PUBLIC $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
+                                                    $<INSTALL_INTERFACE:include/${PROJECT_NAME}-${PROJECT_VERSION}>)
+find_package(Threads REQUIRED)
+target_link_libraries(${PROJECT_NAME}_c PRIVATE Threads::Threads ${CMAKE_DL_LIBS})
+if(UNIX AND NOT APPLE)
+  target_link_libraries(${PROJECT_NAME}_c PRIVATE m)
+endif()
+if(WIN32)
+  # RtlGenRandom (platform entropy) lives in advapi32; libdatamunge embeds the same objects.
+  target_link_libraries(${PROJECT_NAME}_c PRIVATE advapi32)
+  target_link_libraries(${PROJECT_NAME} PRIVATE advapi32)
+endif()
+set_target_properties(${PROJECT_NAME} PROPERTIES POSITION_INDEPENDENT_CODE ON)
 set_target_properties(${PROJECT_NAME} PROPERTIES LINKER_LANGUAGE CXX)
 set_property(TARGET ${PROJECT_NAME} PROPERTY CXX_STANDARD 23)
+# The public C++ headers (base/bridge.hpp and the wrappers) need C++23: consumers inherit it.
+target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_23)
 if(DATAMUNGE_ENABLE_LITERT)
   find_path(LITERT_INCLUDE_DIR litert/c/litert_compiled_model.h)
   find_library(LITERT_LIBRARY LiteRt)
@@ -153,13 +205,27 @@ target_include_directories(
 # Native dataset adapters are optional for minimal library consumers. The docs
 # shell enables them explicitly; a disabled build keeps a diagnostic API stub.
 if(DATAMUNGE_ENABLE_DATA_ASSETS)
-  find_package(LibArchive REQUIRED)
-  find_package(OpenSSL REQUIRED COMPONENTS Crypto)
-  find_package(nlohmann_json 3.10 REQUIRED)
-  find_package(HDF5 REQUIRED COMPONENTS CXX)
+  # Header-only and compiled in privately: a build-time dependency, never a runtime one.
+  find_package(nlohmann_json 3.10 QUIET)
+  if(NOT nlohmann_json_FOUND AND NOT TARGET nlohmann_json::nlohmann_json)
+    CPMAddPackage(
+      NAME nlohmann_json
+      VERSION 3.11.3
+      URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+      URL_HASH SHA256=d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d
+      DOWNLOAD_ONLY YES)
+    add_library(nlohmann_json::nlohmann_json INTERFACE IMPORTED GLOBAL)
+    set_target_properties(nlohmann_json::nlohmann_json PROPERTIES INTERFACE_INCLUDE_DIRECTORIES
+                                                                  "${nlohmann_json_SOURCE_DIR}/include")
+  endif()
   target_compile_definitions(${PROJECT_NAME} PRIVATE DATAMUNGE_ENABLE_DATA_ASSETS=1)
-  target_link_libraries(${PROJECT_NAME} PRIVATE LibArchive::LibArchive OpenSSL::Crypto nlohmann_json::nlohmann_json ${HDF5_CXX_LIBRARIES})
-  target_include_directories(${PROJECT_NAME} PRIVATE ${HDF5_INCLUDE_DIRS})
+  target_link_libraries(${PROJECT_NAME} PRIVATE $<BUILD_INTERFACE:nlohmann_json::nlohmann_json>)
+  if(DATAMUNGE_ENABLE_HDF5)
+    find_package(HDF5 REQUIRED COMPONENTS CXX)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE DATAMUNGE_ENABLE_HDF5=1)
+    target_link_libraries(${PROJECT_NAME} PRIVATE ${HDF5_CXX_LIBRARIES})
+    target_include_directories(${PROJECT_NAME} PRIVATE ${HDF5_INCLUDE_DIRS})
+  endif()
 else()
   list(FILTER cxx_sources EXCLUDE REGEX "/datasets/preparation/")
   get_target_property(_dm_sources ${PROJECT_NAME} SOURCES)
@@ -210,11 +276,15 @@ if(DATAMUNGE_ENABLE_ARROW)
     message(STATUS "Apache Arrow not found; building without Arrow integration.")
   endif()
 endif()
-find_package(X11 QUIET)
-if(X11_FOUND)
-  target_include_directories(${PROJECT_NAME} PRIVATE ${X11_INCLUDE_DIR})
-  target_link_libraries(${PROJECT_NAME} PRIVATE ${X11_LIBRARIES})
-  target_compile_definitions(${PROJECT_NAME} PRIVATE DATAMUNGE_HAVE_X11=1)
+# The interactive plot viewer (Plot::show) loads libX11 with dlopen when it is called, so
+# neither X11 headers nor the library are needed to build, and hosts without X11 get a
+# runtime error from show() only. DATAMUNGE_X11_LIBRARY optionally names a library path to
+# try first (e.g. an absolute Nix store path); DATAMUNGE_X11_LIBRARY in the environment
+# overrides it at run time.
+set(DATAMUNGE_X11_LIBRARY "" CACHE STRING "libX11 path the plot viewer tries first at run time (empty: loader search)")
+if(DATAMUNGE_X11_LIBRARY)
+  set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/datamunge/plot/render.cpp" APPEND PROPERTY COMPILE_DEFINITIONS
+    "DATAMUNGE_X11_LIBRARY=\"${DATAMUNGE_X11_LIBRARY}\"")
 endif()
 
 # datamunge::nn kernels use a std::thread pool and the in-house BLAS above.
@@ -336,10 +406,44 @@ packageProject(
 
 set(PKG_CONFIG_VERSION "${PROJECT_VERSION}")
 set(PKG_CONFIG_LIBS "-l${PROJECT_NAME}")
+if(NOT DATAMUNGE_BUILD_SHARED)
+  # A static archive carries none of its own dependencies; a C linker (cgo, GHC, gnatlink) also
+  # needs the C++ runtime.
+  string(APPEND PKG_CONFIG_LIBS " -pthread")
+  foreach(_dm_lib IN LISTS CMAKE_DL_LIBS)
+    string(APPEND PKG_CONFIG_LIBS " -l${_dm_lib}")
+  endforeach()
+  if(APPLE)
+    string(APPEND PKG_CONFIG_LIBS " -lc++")
+  else()
+    string(APPEND PKG_CONFIG_LIBS " -lstdc++ -lm")
+  endif()
+endif()
 configure_file(
   "${CMAKE_CURRENT_SOURCE_DIR}/datamunge.pc.in" "${CMAKE_CURRENT_BINARY_DIR}/datamunge.pc" @ONLY
 )
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/datamunge.pc"
+        DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig"
+)
+# The pure C library, beside libdatamunge, with its own pkg-config file.
+install(TARGETS ${PROJECT_NAME}_c
+        LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}/${PROJECT_NAME}-${PROJECT_VERSION}"
+        ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}/${PROJECT_NAME}-${PROJECT_VERSION}"
+        RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+set(PKG_CONFIG_C_LIBS "-l${PROJECT_NAME}_c")
+if(NOT DATAMUNGE_BUILD_SHARED)
+  string(APPEND PKG_CONFIG_C_LIBS " -pthread")
+  foreach(_dm_lib IN LISTS CMAKE_DL_LIBS)
+    string(APPEND PKG_CONFIG_C_LIBS " -l${_dm_lib}")
+  endforeach()
+  if(UNIX AND NOT APPLE)
+    string(APPEND PKG_CONFIG_C_LIBS " -lm")
+  endif()
+endif()
+configure_file(
+  "${CMAKE_CURRENT_SOURCE_DIR}/datamunge-c.pc.in" "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}-c.pc" @ONLY
+)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}-c.pc"
         DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig"
 )
 install(FILES "${PROJECT_SOURCE_DIR}/third_party_licenses/mep-cad-LICENSE"

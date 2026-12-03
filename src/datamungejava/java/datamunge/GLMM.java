@@ -32,7 +32,7 @@ public class GLMM extends NativeObject {
     @SuppressWarnings("this-escape")
     public GLMM(DataFrame data, String formula) {
         super(RAW);
-        Rosetta.construct(this, GLMM.class, false, 2266, data, formula);
+        Rosetta.construct(this, GLMM.class, false, 2673, data, formula);
     }
 
     /**
@@ -49,7 +49,7 @@ public class GLMM extends NativeObject {
     @SuppressWarnings("this-escape")
     public GLMM(DataFrame data, String formula, String family) {
         super(RAW);
-        Rosetta.construct(this, GLMM.class, false, 2266, data, formula, family);
+        Rosetta.construct(this, GLMM.class, false, 2673, data, formula, family);
     }
 
     /**
@@ -67,7 +67,7 @@ public class GLMM extends NativeObject {
     @SuppressWarnings("this-escape")
     public GLMM(DataFrame data, String formula, String family, long maxIterations) {
         super(RAW);
-        Rosetta.construct(this, GLMM.class, false, 2266, data, formula, family, maxIterations);
+        Rosetta.construct(this, GLMM.class, false, 2673, data, formula, family, maxIterations);
     }
 
     /**
@@ -86,7 +86,7 @@ public class GLMM extends NativeObject {
     @SuppressWarnings("this-escape")
     public GLMM(DataFrame data, String formula, String family, long maxIterations, double tol) {
         super(RAW);
-        Rosetta.construct(this, GLMM.class, false, 2266, data, formula, family, maxIterations, tol);
+        Rosetta.construct(this, GLMM.class, false, 2673, data, formula, family, maxIterations, tol);
     }
 
     /**
@@ -106,7 +106,7 @@ public class GLMM extends NativeObject {
     @SuppressWarnings("this-escape")
     public GLMM(DataFrame data, String formula, String family, long maxIterations, double tol, long dePopulationSize) {
         super(RAW);
-        Rosetta.construct(this, GLMM.class, false, 2266, data, formula, family, maxIterations, tol, dePopulationSize);
+        Rosetta.construct(this, GLMM.class, false, 2673, data, formula, family, maxIterations, tol, dePopulationSize);
     }
 
     /**
@@ -127,7 +127,7 @@ public class GLMM extends NativeObject {
     @SuppressWarnings("this-escape")
     public GLMM(DataFrame data, String formula, String family, long maxIterations, double tol, long dePopulationSize, long deMaxGenerations) {
         super(RAW);
-        Rosetta.construct(this, GLMM.class, false, 2266, data, formula, family, maxIterations, tol, dePopulationSize, deMaxGenerations);
+        Rosetta.construct(this, GLMM.class, false, 2673, data, formula, family, maxIterations, tol, dePopulationSize, deMaxGenerations);
     }
 
     /**
@@ -149,7 +149,7 @@ public class GLMM extends NativeObject {
     @SuppressWarnings("this-escape")
     public GLMM(DataFrame data, String formula, String family, long maxIterations, double tol, long dePopulationSize, long deMaxGenerations, double thetaBound) {
         super(RAW);
-        Rosetta.construct(this, GLMM.class, false, 2266, data, formula, family, maxIterations, tol, dePopulationSize, deMaxGenerations, thetaBound);
+        Rosetta.construct(this, GLMM.class, false, 2673, data, formula, family, maxIterations, tol, dePopulationSize, deMaxGenerations, thetaBound);
     }
 
     /**
@@ -170,7 +170,7 @@ public class GLMM extends NativeObject {
     @SuppressWarnings("this-escape")
     public GLMM(DataFrame data, String formula, String family, long maxIterations, double tol, long dePopulationSize, long deMaxGenerations, double thetaBound, long seed) {
         super(RAW);
-        Rosetta.construct(this, GLMM.class, false, 2266, data, formula, family, maxIterations, tol, dePopulationSize, deMaxGenerations, thetaBound, seed);
+        Rosetta.construct(this, GLMM.class, false, 2673, data, formula, family, maxIterations, tol, dePopulationSize, deMaxGenerations, thetaBound, seed);
     }
 
     /**
@@ -181,7 +181,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public String formulaText() {
-        return Rosetta.asString(Rosetta.call(2241, this));
+        return Rosetta.asString(Rosetta.call(2648, this));
     }
 
     /**
@@ -192,7 +192,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public String family() {
-        return Rosetta.asString(Rosetta.call(2242, this));
+        return Rosetta.asString(Rosetta.call(2649, this));
     }
 
     /**
@@ -203,7 +203,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public String groupVariable() {
-        return Rosetta.asString(Rosetta.call(2243, this));
+        return Rosetta.asString(Rosetta.call(2650, this));
     }
 
     /**
@@ -214,7 +214,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public boolean hasRandomIntercept() {
-        return Rosetta.asBoolean(Rosetta.call(2244, this));
+        return Rosetta.asBoolean(Rosetta.call(2651, this));
     }
 
     /**
@@ -225,7 +225,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public List<String> randomEffectNames() {
-        return Rosetta.asList(Rosetta.call(2245, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2652, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -236,7 +236,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public long observations() {
-        return Rosetta.asLong(Rosetta.call(2246, this));
+        return Rosetta.asLong(Rosetta.call(2653, this));
     }
 
     /**
@@ -247,7 +247,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public long numGroups() {
-        return Rosetta.asLong(Rosetta.call(2247, this));
+        return Rosetta.asLong(Rosetta.call(2654, this));
     }
 
     /**
@@ -258,7 +258,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public long rank() {
-        return Rosetta.asLong(Rosetta.call(2248, this));
+        return Rosetta.asLong(Rosetta.call(2655, this));
     }
 
     /**
@@ -269,7 +269,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public long iterations() {
-        return Rosetta.asLong(Rosetta.call(2249, this));
+        return Rosetta.asLong(Rosetta.call(2656, this));
     }
 
     /**
@@ -280,7 +280,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public double[] coefficients() {
-        return Rosetta.asDoubles(Rosetta.call(2250, this));
+        return Rosetta.asDoubles(Rosetta.call(2657, this));
     }
 
     /**
@@ -291,7 +291,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public List<String> coefficientNames() {
-        return Rosetta.asList(Rosetta.call(2251, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2658, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -302,7 +302,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public double[] standardErrors() {
-        return Rosetta.asDoubles(Rosetta.call(2252, this));
+        return Rosetta.asDoubles(Rosetta.call(2659, this));
     }
 
     /**
@@ -313,7 +313,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public double[] zValues() {
-        return Rosetta.asDoubles(Rosetta.call(2253, this));
+        return Rosetta.asDoubles(Rosetta.call(2660, this));
     }
 
     /**
@@ -324,7 +324,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public double[] pValues() {
-        return Rosetta.asDoubles(Rosetta.call(2254, this));
+        return Rosetta.asDoubles(Rosetta.call(2661, this));
     }
 
     /**
@@ -335,7 +335,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public double[] fittedValues() {
-        return Rosetta.asDoubles(Rosetta.call(2255, this));
+        return Rosetta.asDoubles(Rosetta.call(2662, this));
     }
 
     /**
@@ -346,7 +346,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public double[] randomEffectStdDevs() {
-        return Rosetta.asDoubles(Rosetta.call(2256, this));
+        return Rosetta.asDoubles(Rosetta.call(2663, this));
     }
 
     /**
@@ -359,7 +359,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public double randomEffectCorrelation(long i, long j) {
-        return Rosetta.asDouble(Rosetta.call(2257, this, i, j));
+        return Rosetta.asDouble(Rosetta.call(2664, this, i, j));
     }
 
     /**
@@ -370,7 +370,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public List<String> groupLabels() {
-        return Rosetta.asList(Rosetta.call(2258, this), rosettaV0 -> Rosetta.asString(rosettaV0));
+        return Rosetta.asList(Rosetta.call(2665, this), rosettaV0 -> Rosetta.asString(rosettaV0));
     }
 
     /**
@@ -383,7 +383,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public double[] randomEffectsForGroup(long groupIndex) {
-        return Rosetta.asDoubles(Rosetta.call(2259, this, groupIndex));
+        return Rosetta.asDoubles(Rosetta.call(2666, this, groupIndex));
     }
 
     /**
@@ -394,7 +394,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public double deviance() {
-        return Rosetta.asDouble(Rosetta.call(2260, this));
+        return Rosetta.asDouble(Rosetta.call(2667, this));
     }
 
     /**
@@ -405,7 +405,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public double aic() {
-        return Rosetta.asDouble(Rosetta.call(2261, this));
+        return Rosetta.asDouble(Rosetta.call(2668, this));
     }
 
     /**
@@ -416,7 +416,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public double bic() {
-        return Rosetta.asDouble(Rosetta.call(2262, this));
+        return Rosetta.asDouble(Rosetta.call(2669, this));
     }
 
     /**
@@ -427,7 +427,7 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public String summary() {
-        return Rosetta.asString(Rosetta.call(2263, this));
+        return Rosetta.asString(Rosetta.call(2670, this));
     }
 
     /**
@@ -436,7 +436,7 @@ public class GLMM extends NativeObject {
      * <p>C++: {@code void datamunge::GLMM::print_summary() const}
      */
     public void printSummary() {
-        Rosetta.call(2264, this);
+        Rosetta.call(2671, this);
     }
 
     /**
@@ -448,6 +448,6 @@ public class GLMM extends NativeObject {
      * @return the result
      */
     public double[] predict(DataFrame newdata) {
-        return Rosetta.asDoubles(Rosetta.call(2265, this, newdata));
+        return Rosetta.asDoubles(Rosetta.call(2672, this, newdata));
     }
 }

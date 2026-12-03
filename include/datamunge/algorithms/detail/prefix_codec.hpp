@@ -2,7 +2,9 @@
 /// @file prefix_codec.hpp
 /// @brief Private shared checked trie and actual word-emission producers for static prefix codes.
 #include <array>
+#include <datamunge/algorithms/detail/prefix_codec.h>
 #include <datamunge/algorithms/prefix_code_types.hpp>
+#include <datamunge/base/bridge.hpp>
 #include <limits>
 #include <stdexcept>
 #include <vector>
@@ -20,8 +22,25 @@ struct Node {
 /// @param count Next units.
 /// @param cap Zero or bound.
 inline void admit(std::size_t used, std::size_t count, std::size_t cap) {
-  if (count > missing - used || (cap && (used > cap || count > cap - used)))
-    throw std::length_error("prefix codec: capacity/policy");
+  base::check(datamunge_algorithms_prefix_codec_admit(used, count, cap));
+}
+/// @brief Codebook flattened for the C kernels: concatenated 0/1 bits and symbol offsets.
+struct FlatBook {
+  std::vector<unsigned char> bits;    ///< Word bits in symbol order.
+  std::vector<std::size_t>   offsets; ///< words.size()+1 offsets into bits.
+};
+/// @brief Flatten borrowed codewords for the C kernels.
+/// @param words Borrowed codewords.
+/// @return Owned flattened codebook.
+inline FlatBook flatten(const std::vector<std::vector<bool>>& words) {
+  FlatBook book;
+  book.offsets.reserve(words.size() + 1);
+  book.offsets.push_back(0);
+  for (const auto& word : words) {
+    book.bits.insert(book.bits.end(), word.begin(), word.end());
+    book.offsets.push_back(book.bits.size());
+  }
+  return book;
 }
 /// @brief Validate all nonempty words as a prefix-free code and build its actual trie.
 /// @param words Borrowed codewords; empty means inactive symbol.
@@ -30,32 +49,15 @@ inline void admit(std::size_t used, std::size_t count, std::size_t cap) {
 /// @return Owned validated trie, root at zero even for an empty code.
 inline std::vector<Node>
 tree(const std::vector<std::vector<bool>>& words, std::size_t max_nodes, std::size_t max_bits) {
-  std::vector<Node> nodes(1);
-  admit(0, 1, max_nodes);
-  std::size_t bits = 0;
-  for (std::size_t symbol = 0; symbol < words.size(); ++symbol) {
-    if (words[symbol].empty())
-      continue;
-    admit(bits, words[symbol].size(), max_bits);
-    bits += words[symbol].size();
-    std::size_t node = 0;
-    for (bool bit : words[symbol]) {
-      if (nodes[node].symbol != missing)
-        throw std::invalid_argument("prefix codec: prefix conflict");
-      auto next = nodes[node].child[bit];
-      if (next == missing) {
-        admit(nodes.size(), 1, max_nodes);
-        next                   = nodes.size();
-        nodes[node].child[bit] = next;
-        nodes.emplace_back();
-      }
-      node = next;
-    }
-    if (nodes[node].symbol != missing || nodes[node].child[0] != missing ||
-        nodes[node].child[1] != missing)
-      throw std::invalid_argument("prefix codec: duplicate/prefix word");
-    nodes[node].symbol = symbol;
-  }
+  const auto                      book  = flatten(words);
+  datamunge_algorithms_PrefixNode* c     = nullptr;
+  std::size_t                     count = 0;
+  base::check(datamunge_algorithms_prefix_codec_tree(
+      book.bits.data(), book.offsets.data(), words.size(), max_nodes, max_bits, &c, &count));
+  base::CBuffer<datamunge_algorithms_PrefixNode> hold(c);
+  std::vector<Node> nodes(count);
+  for (std::size_t i = 0; i < count; ++i)
+    nodes[i] = {{c[i].child[0], c[i].child[1]}, c[i].symbol};
   return nodes;
 }
 /// @brief Owned actual payload and emitted-word records from one static codec pass.
@@ -66,6 +68,25 @@ struct Result {
   std::size_t                 bit_visits{}; ///< Actual copied or traversed bit count.
   std::size_t                 nodes{};      ///< Actual validated decoding trie size.
 };
+/// @brief Convert and release one C codec result.
+/// @param c Owned C result, released here.
+/// @return Owned C++ result.
+inline Result project(datamunge_algorithms_PrefixCodecResult& c) {
+  struct Guard {
+    datamunge_algorithms_PrefixCodecResult* p;
+    ~Guard() { datamunge_algorithms_PrefixCodecResult_free(p); }
+  } guard{&c};
+  Result out;
+  out.bits.assign(c.bits, c.bits + c.bit_count);
+  if (c.symbol_count)
+    out.symbols.assign(c.symbols, c.symbols + c.symbol_count);
+  out.spans.reserve(c.span_count);
+  for (std::size_t i = 0; i < c.span_count; ++i)
+    out.spans.push_back({c.spans[i].symbol, c.spans[i].begin, c.spans[i].end});
+  out.bit_visits = c.bit_visits;
+  out.nodes      = c.nodes;
+  return out;
+}
 /// @brief Validate complete geometry and encode actual source symbols once.
 /// @param words Borrowed prefix codewords.
 /// @param symbols Borrowed source ids.
@@ -83,30 +104,12 @@ inline Result encode(
     std::size_t                           max_nodes,
     bool                                  capture,
     std::size_t                           max_trace) {
-  admit(0, symbols.size(), max_symbols);
-  if (capture)
-    admit(0, symbols.size(), max_trace);
-  const auto  nodes = tree(words, max_nodes, max_bits);
-  std::size_t size  = 0;
-  for (int symbol : symbols) {
-    if (symbol < 0 || static_cast<std::size_t>(symbol) >= words.size() || words[symbol].empty())
-      throw std::invalid_argument("prefix codec: absent source symbol");
-    admit(size, words[symbol].size(), max_bits);
-    size += words[symbol].size();
-  }
-  Result out;
-  out.nodes = nodes.size();
-  out.bits.reserve(size);
-  for (int symbol : symbols) {
-    const auto begin = out.bits.size();
-    for (bool bit : words[symbol]) {
-      out.bits.push_back(bit);
-      ++out.bit_visits;
-    }
-    if (capture)
-      out.spans.push_back({static_cast<std::size_t>(symbol), begin, out.bits.size()});
-  }
-  return out;
+  const auto                             book = flatten(words);
+  datamunge_algorithms_PrefixCodecResult c{};
+  base::check(datamunge_algorithms_prefix_codec_encode(
+      book.bits.data(), book.offsets.data(), words.size(), symbols.data(), symbols.size(), max_bits,
+      max_symbols, max_nodes, capture ? 1 : 0, max_trace, &c));
+  return project(c);
 }
 /// @brief Traverse the complete actual bit stream and require exactly the requested number of complete words.
 /// @param words Borrowed prefix codewords.
@@ -127,34 +130,12 @@ inline Result decode(
     std::size_t                           max_nodes,
     bool                                  capture,
     std::size_t                           max_trace) {
-  admit(0, bits.size(), max_bits);
-  admit(0, count, max_symbols);
-  if (capture)
-    admit(0, count, max_trace);
-  const auto nodes = tree(words, max_nodes, max_bits);
-  Result     out;
-  out.nodes = nodes.size();
-  out.symbols.reserve(count);
-  std::size_t node = 0, begin = 0;
-  for (std::size_t i = 0; i < bits.size(); ++i) {
-    node = nodes[node].child[bits[i]];
-    ++out.bit_visits;
-    if (node == missing)
-      throw std::invalid_argument("prefix codec: absent branch");
-    if (nodes[node].symbol != missing) {
-      if (out.symbols.size() >= count)
-        throw std::invalid_argument("prefix codec: extra complete payload");
-      if (nodes[node].symbol > static_cast<std::size_t>(std::numeric_limits<int>::max()))
-        throw std::length_error("prefix codec: int symbol capacity");
-      out.symbols.push_back(static_cast<int>(nodes[node].symbol));
-      if (capture)
-        out.spans.push_back({nodes[node].symbol, begin, i + 1});
-      begin = i + 1;
-      node  = 0;
-    }
-  }
-  if (node || out.symbols.size() != count)
-    throw std::invalid_argument("prefix codec: truncated/wrong-count payload");
-  return out;
+  const auto                 book = flatten(words);
+  std::vector<unsigned char> payload(bits.begin(), bits.end());
+  datamunge_algorithms_PrefixCodecResult c{};
+  base::check(datamunge_algorithms_prefix_codec_decode(
+      book.bits.data(), book.offsets.data(), words.size(), payload.data(), payload.size(), count,
+      max_bits, max_symbols, max_nodes, capture ? 1 : 0, max_trace, &c));
+  return project(c);
 }
 } // namespace datamunge::algorithms::prefix_detail

@@ -29,7 +29,7 @@ public class Tape extends NativeObject {
     @SuppressWarnings("this-escape")
     public Tape() {
         super(RAW);
-        Rosetta.construct(this, Tape.class, false, 2927);
+        Rosetta.construct(this, Tape.class, false, 3370);
     }
 
     /**
@@ -40,7 +40,7 @@ public class Tape extends NativeObject {
      * @return the result
      */
     public long size() {
-        return Rosetta.asLong(Rosetta.call(2924, this));
+        return Rosetta.asLong(Rosetta.call(3367, this));
     }
 
     /**
@@ -53,7 +53,7 @@ public class Tape extends NativeObject {
      * @throws NativeError.OutOfRange When {@code index} &gt;= size(). (C++ {@code std::out_of_range})
      */
     public double valueAt(long index) {
-        return Rosetta.asDouble(Rosetta.call(2925, this, index));
+        return Rosetta.asDouble(Rosetta.call(3368, this, index));
     }
 
     /**
@@ -77,6 +77,6 @@ public class Tape extends NativeObject {
      * @throws NativeError.OutOfRange When {@code output} is not a node of this tape. (C++ {@code std::out_of_range})
      */
     public double[] backward(Var output) {
-        return Rosetta.asDoubles(Rosetta.call(2926, this, output));
+        return Rosetta.asDoubles(Rosetta.call(3369, this, output));
     }
 }

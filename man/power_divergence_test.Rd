@@ -4,7 +4,8 @@
 \alias{power_divergence_test}
 \title{Cressie–Read power-divergence goodness-of-fit test for specified probabilities.}
 \usage{
-power_divergence_test(observed, expected_probabilities = c(), power = 0.0, estimated_parameters = 0)
+power_divergence_test(observed, expected_probabilities = c(), power = 0.0,
+  estimated_parameters = 0)
 }
 \arguments{
 \item{observed}{\verb{numeric vector}. At least two finite nonnegative counts with positive finite total.}

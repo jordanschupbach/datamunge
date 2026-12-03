@@ -35,55 +35,55 @@ classdef FireflyAlgorithmOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1484, false, varargin{:});
+      __datamunge__(-2, obj, 1792, false, varargin{:});
     end
     function v = get.population_size (obj)
-      v = __datamunge__(1468, obj);
+      v = __datamunge__(1776, obj);
     end
     function set.population_size (obj, v)
-      __datamunge__(1469, obj, v);
+      __datamunge__(1777, obj, v);
     end
     function v = get.attractiveness_at_zero (obj)
-      v = __datamunge__(1470, obj);
+      v = __datamunge__(1778, obj);
     end
     function set.attractiveness_at_zero (obj, v)
-      __datamunge__(1471, obj, v);
+      __datamunge__(1779, obj, v);
     end
     function v = get.light_absorption (obj)
-      v = __datamunge__(1472, obj);
+      v = __datamunge__(1780, obj);
     end
     function set.light_absorption (obj, v)
-      __datamunge__(1473, obj, v);
+      __datamunge__(1781, obj, v);
     end
     function v = get.randomization_step (obj)
-      v = __datamunge__(1474, obj);
+      v = __datamunge__(1782, obj);
     end
     function set.randomization_step (obj, v)
-      __datamunge__(1475, obj, v);
+      __datamunge__(1783, obj, v);
     end
     function v = get.randomization_decay (obj)
-      v = __datamunge__(1476, obj);
+      v = __datamunge__(1784, obj);
     end
     function set.randomization_decay (obj, v)
-      __datamunge__(1477, obj, v);
+      __datamunge__(1785, obj, v);
     end
     function v = get.max_iterations (obj)
-      v = __datamunge__(1478, obj);
+      v = __datamunge__(1786, obj);
     end
     function set.max_iterations (obj, v)
-      __datamunge__(1479, obj, v);
+      __datamunge__(1787, obj, v);
     end
     function v = get.tolerance (obj)
-      v = __datamunge__(1480, obj);
+      v = __datamunge__(1788, obj);
     end
     function set.tolerance (obj, v)
-      __datamunge__(1481, obj, v);
+      __datamunge__(1789, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1482, obj);
+      v = __datamunge__(1790, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1483, obj, v);
+      __datamunge__(1791, obj, v);
     end
   end
 end

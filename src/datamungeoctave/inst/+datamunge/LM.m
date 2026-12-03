@@ -37,6 +37,8 @@ classdef LM < datamunge.NativeObject
   %     plot_normal_qq  C++ datamunge::LM::plot_normal_qq.
   %     plot_scale_location  C++ datamunge::LM::plot_scale_location.
   %     plot_residuals_vs_leverage  C++ datamunge::LM::plot_residuals_vs_leverage.
+  %     plot_residuals  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+  %     plot_diagnostics  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
   %     save_diagnostic_plots  Saves all four diagnostic plots as "<path_prefix>_<name>.svg".
   %
   %   C++: class datamunge::LM
@@ -57,7 +59,7 @@ classdef LM < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 2211, false, varargin{:});
+      __datamunge__(-2, obj, 2618, false, varargin{:});
     end
     function r = formula_text (obj)
       % formula_text  C++ datamunge::LM::formula_text.
@@ -68,7 +70,7 @@ classdef LM < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::LM::formula_text() const
-      r = __datamunge__(2178, obj);
+      r = __datamunge__(2583, obj);
     end
     function r = has_intercept (obj)
       % has_intercept  C++ datamunge::LM::has_intercept.
@@ -79,7 +81,7 @@ classdef LM < datamunge.NativeObject
       %     r  logical
       %
       %   C++: bool datamunge::LM::has_intercept() const
-      r = __datamunge__(2179, obj);
+      r = __datamunge__(2584, obj);
     end
     function r = observations (obj)
       % observations  C++ datamunge::LM::observations.
@@ -90,7 +92,7 @@ classdef LM < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::LM::observations() const
-      r = __datamunge__(2180, obj);
+      r = __datamunge__(2585, obj);
     end
     function r = rank (obj)
       % rank  C++ datamunge::LM::rank.
@@ -101,7 +103,7 @@ classdef LM < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::LM::rank() const
-      r = __datamunge__(2181, obj);
+      r = __datamunge__(2586, obj);
     end
     function r = degrees_of_freedom (obj)
       % degrees_of_freedom  C++ datamunge::LM::degrees_of_freedom.
@@ -112,7 +114,7 @@ classdef LM < datamunge.NativeObject
       %     r  integer
       %
       %   C++: std::size_t datamunge::LM::degrees_of_freedom() const
-      r = __datamunge__(2182, obj);
+      r = __datamunge__(2587, obj);
     end
     function r = coefficients (obj)
       % coefficients  C++ datamunge::LM::coefficients.
@@ -123,7 +125,7 @@ classdef LM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LM::coefficients() const
-      r = __datamunge__(2183, obj);
+      r = __datamunge__(2588, obj);
     end
     function r = coefficient_names (obj)
       % coefficient_names  C++ datamunge::LM::coefficient_names.
@@ -134,7 +136,7 @@ classdef LM < datamunge.NativeObject
       %     r  cell array of char
       %
       %   C++: std::vector<std::string> datamunge::LM::coefficient_names() const
-      r = __datamunge__(2184, obj);
+      r = __datamunge__(2589, obj);
     end
     function r = fitted_values (obj)
       % fitted_values  C++ datamunge::LM::fitted_values.
@@ -145,7 +147,7 @@ classdef LM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LM::fitted_values() const
-      r = __datamunge__(2185, obj);
+      r = __datamunge__(2590, obj);
     end
     function r = residuals (obj)
       % residuals  C++ datamunge::LM::residuals.
@@ -156,7 +158,7 @@ classdef LM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LM::residuals() const
-      r = __datamunge__(2186, obj);
+      r = __datamunge__(2591, obj);
     end
     function r = standard_errors (obj)
       % standard_errors  C++ datamunge::LM::standard_errors.
@@ -167,7 +169,7 @@ classdef LM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LM::standard_errors() const
-      r = __datamunge__(2187, obj);
+      r = __datamunge__(2592, obj);
     end
     function r = t_values (obj)
       % t_values  C++ datamunge::LM::t_values.
@@ -178,7 +180,7 @@ classdef LM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LM::t_values() const
-      r = __datamunge__(2188, obj);
+      r = __datamunge__(2593, obj);
     end
     function r = p_values (obj)
       % p_values  C++ datamunge::LM::p_values.
@@ -189,7 +191,7 @@ classdef LM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LM::p_values() const
-      r = __datamunge__(2189, obj);
+      r = __datamunge__(2594, obj);
     end
     function r = r_squared (obj)
       % r_squared  C++ datamunge::LM::r_squared.
@@ -200,7 +202,7 @@ classdef LM < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::LM::r_squared() const
-      r = __datamunge__(2190, obj);
+      r = __datamunge__(2595, obj);
     end
     function r = adjusted_r_squared (obj)
       % adjusted_r_squared  C++ datamunge::LM::adjusted_r_squared.
@@ -211,7 +213,7 @@ classdef LM < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::LM::adjusted_r_squared() const
-      r = __datamunge__(2191, obj);
+      r = __datamunge__(2596, obj);
     end
     function r = sigma (obj)
       % sigma  C++ datamunge::LM::sigma.
@@ -222,7 +224,7 @@ classdef LM < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::LM::sigma() const
-      r = __datamunge__(2192, obj);
+      r = __datamunge__(2597, obj);
     end
     function r = f_statistic (obj)
       % f_statistic  C++ datamunge::LM::f_statistic.
@@ -233,7 +235,7 @@ classdef LM < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::LM::f_statistic() const
-      r = __datamunge__(2193, obj);
+      r = __datamunge__(2598, obj);
     end
     function r = f_p_value (obj)
       % f_p_value  C++ datamunge::LM::f_p_value.
@@ -244,7 +246,7 @@ classdef LM < datamunge.NativeObject
       %     r  double
       %
       %   C++: double datamunge::LM::f_p_value() const
-      r = __datamunge__(2194, obj);
+      r = __datamunge__(2599, obj);
     end
     function r = confidence_interval_lower (obj, varargin)
       % confidence_interval_lower  C++ datamunge::LM::confidence_interval_lower.
@@ -259,7 +261,7 @@ classdef LM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LM::confidence_interval_lower(double level = 0.94999999999999996) const
-      r = __datamunge__(2195, obj, varargin{:});
+      r = __datamunge__(2600, obj, varargin{:});
     end
     function r = confidence_interval_upper (obj, varargin)
       % confidence_interval_upper  C++ datamunge::LM::confidence_interval_upper.
@@ -274,7 +276,7 @@ classdef LM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LM::confidence_interval_upper(double level = 0.94999999999999996) const
-      r = __datamunge__(2196, obj, varargin{:});
+      r = __datamunge__(2601, obj, varargin{:});
     end
     function r = leverage (obj)
       % leverage  C++ datamunge::LM::leverage.
@@ -285,7 +287,7 @@ classdef LM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LM::leverage() const
-      r = __datamunge__(2197, obj);
+      r = __datamunge__(2602, obj);
     end
     function r = standardized_residuals (obj)
       % standardized_residuals  C++ datamunge::LM::standardized_residuals.
@@ -296,7 +298,7 @@ classdef LM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LM::standardized_residuals() const
-      r = __datamunge__(2198, obj);
+      r = __datamunge__(2603, obj);
     end
     function r = studentized_residuals (obj)
       % studentized_residuals  C++ datamunge::LM::studentized_residuals.
@@ -307,7 +309,7 @@ classdef LM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LM::studentized_residuals() const
-      r = __datamunge__(2199, obj);
+      r = __datamunge__(2604, obj);
     end
     function r = cooks_distance (obj)
       % cooks_distance  C++ datamunge::LM::cooks_distance.
@@ -318,7 +320,7 @@ classdef LM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LM::cooks_distance() const
-      r = __datamunge__(2200, obj);
+      r = __datamunge__(2605, obj);
     end
     function r = summary (obj)
       % summary  C++ datamunge::LM::summary.
@@ -329,7 +331,7 @@ classdef LM < datamunge.NativeObject
       %     r  char row
       %
       %   C++: std::string datamunge::LM::summary() const
-      r = __datamunge__(2201, obj);
+      r = __datamunge__(2606, obj);
     end
     function print_summary (obj)
       % print_summary  C++ datamunge::LM::print_summary.
@@ -337,7 +339,7 @@ classdef LM < datamunge.NativeObject
       %   obj.print_summary ()
       %
       %   C++: void datamunge::LM::print_summary() const
-      __datamunge__(2202, obj);
+      __datamunge__(2607, obj);
     end
     function r = predict (obj, newdata)
       % predict  C++ datamunge::LM::predict.
@@ -351,7 +353,7 @@ classdef LM < datamunge.NativeObject
       %     r  double vector
       %
       %   C++: std::vector<double> datamunge::LM::predict(const DataFrame & newdata) const
-      r = __datamunge__(2203, obj, newdata);
+      r = __datamunge__(2608, obj, newdata);
     end
     function r = predict_frame (obj, varargin)
       % predict_frame  C++ datamunge::LM::predict_frame.
@@ -369,7 +371,7 @@ classdef LM < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::LM::predict_frame(const DataFrame & newdata, const std::string & interval_kind = "none", double level = 0.94999999999999996) const
-      r = __datamunge__(2204, obj, varargin{:});
+      r = __datamunge__(2609, obj, varargin{:});
     end
     function r = anova (obj)
       % anova  Sequential (Type I) analysis-of-variance table as a DataFrame with columns term/df/sum_sq/mean_sq/f_value/p_value.
@@ -380,7 +382,7 @@ classdef LM < datamunge.NativeObject
       %     r  datamunge.DataFrame or []
       %
       %   C++: DataFrame * datamunge::LM::anova() const
-      r = __datamunge__(2205, obj);
+      r = __datamunge__(2610, obj);
     end
     function r = plot_residuals_vs_fitted (obj)
       % plot_residuals_vs_fitted  C++ datamunge::LM::plot_residuals_vs_fitted.
@@ -391,7 +393,7 @@ classdef LM < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::LM::plot_residuals_vs_fitted() const
-      r = __datamunge__(2206, obj);
+      r = __datamunge__(2611, obj);
     end
     function r = plot_normal_qq (obj)
       % plot_normal_qq  C++ datamunge::LM::plot_normal_qq.
@@ -402,7 +404,7 @@ classdef LM < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::LM::plot_normal_qq() const
-      r = __datamunge__(2207, obj);
+      r = __datamunge__(2612, obj);
     end
     function r = plot_scale_location (obj)
       % plot_scale_location  C++ datamunge::LM::plot_scale_location.
@@ -413,7 +415,7 @@ classdef LM < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::LM::plot_scale_location() const
-      r = __datamunge__(2208, obj);
+      r = __datamunge__(2613, obj);
     end
     function r = plot_residuals_vs_leverage (obj)
       % plot_residuals_vs_leverage  C++ datamunge::LM::plot_residuals_vs_leverage.
@@ -424,7 +426,29 @@ classdef LM < datamunge.NativeObject
       %     r  datamunge.RPlot
       %
       %   C++: datamunge::graphics::RPlot datamunge::LM::plot_residuals_vs_leverage() const
-      r = __datamunge__(2209, obj);
+      r = __datamunge__(2614, obj);
+    end
+    function r = plot_residuals (obj)
+      % plot_residuals  The uniform name for plot_residuals_vs_fitted(): residuals against fitted values.
+      %
+      %   r = obj.plot_residuals ()
+      %
+      %   Output:
+      %     r  datamunge.RPlot: The plot.
+      %
+      %   C++: datamunge::graphics::RPlot datamunge::LM::plot_residuals() const
+      r = __datamunge__(2615, obj);
+    end
+    function r = plot_diagnostics (obj)
+      % plot_diagnostics  The model's standard diagnostic panel (see the core model's plot_diagnostics()).
+      %
+      %   r = obj.plot_diagnostics ()
+      %
+      %   Output:
+      %     r  datamunge.RLayout: The layout of the standard figures.
+      %
+      %   C++: datamunge::graphics::RLayout datamunge::LM::plot_diagnostics() const
+      r = __datamunge__(2616, obj);
     end
     function save_diagnostic_plots (obj, path_prefix)
       % save_diagnostic_plots  Saves all four diagnostic plots as "<path_prefix>_<name>.svg".
@@ -435,7 +459,7 @@ classdef LM < datamunge.NativeObject
       %     path_prefix  char row
       %
       %   C++: void datamunge::LM::save_diagnostic_plots(const std::string & path_prefix) const
-      __datamunge__(2210, obj, path_prefix);
+      __datamunge__(2617, obj, path_prefix);
     end
   end
 end

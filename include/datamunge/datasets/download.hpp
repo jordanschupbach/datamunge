@@ -6,7 +6,9 @@
 /// Files are stored under data_home() (one subdirectory per dataset) and downloaded at most
 /// once: later calls find them on disk. Each download is checked against a pinned MD5 or SHA-256
 /// checksum and moved into place only once complete, so an interrupted download never leaves
-/// a corrupt file behind. Downloads run the `curl` program, which must be on `PATH`.
+/// a corrupt file behind. Network downloads run the `curl` program, which must be on `PATH`;
+/// `file://` sources (for example a local `DATAMUNGE_DATA_MIRROR`) are copied in-process and
+/// need no external program.
 ///
 /// Environment variables (the same ones the NN examples use, so caches are shared):
 /// - `DATAMUNGE_DATA_DIR` -- the cache root (see data_home());
@@ -89,7 +91,10 @@ std::vector<std::string> downloadable();
 /// @see data_home(), downloadable(), download_file(), karate_club()
 std::string fetch(const std::string& name, const std::string& directory = "");
 
-/// @brief Downloads @p url to @p destination with curl, unless the destination already exists.
+/// @brief Downloads @p url to @p destination, unless the destination already exists.
+///
+/// `file:///path` and `file://localhost/path` URLs (percent-decoded) are copied in-process;
+/// other URLs are fetched with curl. Remote `file://host/...` URLs are rejected.
 ///
 /// The file is downloaded into a temporary directory next to @p destination, checked, and only
 /// then renamed into place. Parent directories are created as needed. `DATAMUNGE_DATA_OFFLINE`

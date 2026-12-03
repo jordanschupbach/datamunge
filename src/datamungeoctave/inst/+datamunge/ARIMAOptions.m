@@ -46,79 +46,79 @@ classdef ARIMAOptions < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 1942, false, varargin{:});
+      __datamunge__(-2, obj, 2317, false, varargin{:});
     end
     function v = get.p (obj)
-      v = __datamunge__(1918, obj);
+      v = __datamunge__(2293, obj);
     end
     function set.p (obj, v)
-      __datamunge__(1919, obj, v);
+      __datamunge__(2294, obj, v);
     end
     function v = get.d (obj)
-      v = __datamunge__(1920, obj);
+      v = __datamunge__(2295, obj);
     end
     function set.d (obj, v)
-      __datamunge__(1921, obj, v);
+      __datamunge__(2296, obj, v);
     end
     function v = get.q (obj)
-      v = __datamunge__(1922, obj);
+      v = __datamunge__(2297, obj);
     end
     function set.q (obj, v)
-      __datamunge__(1923, obj, v);
+      __datamunge__(2298, obj, v);
     end
     function v = get.seasonal_p (obj)
-      v = __datamunge__(1924, obj);
+      v = __datamunge__(2299, obj);
     end
     function set.seasonal_p (obj, v)
-      __datamunge__(1925, obj, v);
+      __datamunge__(2300, obj, v);
     end
     function v = get.seasonal_d (obj)
-      v = __datamunge__(1926, obj);
+      v = __datamunge__(2301, obj);
     end
     function set.seasonal_d (obj, v)
-      __datamunge__(1927, obj, v);
+      __datamunge__(2302, obj, v);
     end
     function v = get.seasonal_q (obj)
-      v = __datamunge__(1928, obj);
+      v = __datamunge__(2303, obj);
     end
     function set.seasonal_q (obj, v)
-      __datamunge__(1929, obj, v);
+      __datamunge__(2304, obj, v);
     end
     function v = get.seasonal_period (obj)
-      v = __datamunge__(1930, obj);
+      v = __datamunge__(2305, obj);
     end
     function set.seasonal_period (obj, v)
-      __datamunge__(1931, obj, v);
+      __datamunge__(2306, obj, v);
     end
     function v = get.include_mean (obj)
-      v = __datamunge__(1932, obj);
+      v = __datamunge__(2307, obj);
     end
     function set.include_mean (obj, v)
-      __datamunge__(1933, obj, v);
+      __datamunge__(2308, obj, v);
     end
     function v = get.de_population_size (obj)
-      v = __datamunge__(1934, obj);
+      v = __datamunge__(2309, obj);
     end
     function set.de_population_size (obj, v)
-      __datamunge__(1935, obj, v);
+      __datamunge__(2310, obj, v);
     end
     function v = get.de_max_generations (obj)
-      v = __datamunge__(1936, obj);
+      v = __datamunge__(2311, obj);
     end
     function set.de_max_generations (obj, v)
-      __datamunge__(1937, obj, v);
+      __datamunge__(2312, obj, v);
     end
     function v = get.coefficient_bound (obj)
-      v = __datamunge__(1938, obj);
+      v = __datamunge__(2313, obj);
     end
     function set.coefficient_bound (obj, v)
-      __datamunge__(1939, obj, v);
+      __datamunge__(2314, obj, v);
     end
     function v = get.seed (obj)
-      v = __datamunge__(1940, obj);
+      v = __datamunge__(2315, obj);
     end
     function set.seed (obj, v)
-      __datamunge__(1941, obj, v);
+      __datamunge__(2316, obj, v);
     end
   end
 end

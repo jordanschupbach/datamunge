@@ -33,7 +33,7 @@ public class ImageBatch extends NativeObject {
     @SuppressWarnings("this-escape")
     public ImageBatch() {
         super(RAW);
-        Rosetta.construct(this, ImageBatch.class, false, 603);
+        Rosetta.construct(this, ImageBatch.class, false, 873);
     }
 
     /**
@@ -44,7 +44,7 @@ public class ImageBatch extends NativeObject {
      * @return the result
      */
     public int size() {
-        return Rosetta.asInt(Rosetta.call(592, this));
+        return Rosetta.asInt(Rosetta.call(862, this));
     }
 
     /**
@@ -55,7 +55,7 @@ public class ImageBatch extends NativeObject {
      * @return the result
      */
     public int features() {
-        return Rosetta.asInt(Rosetta.call(593, this));
+        return Rosetta.asInt(Rosetta.call(863, this));
     }
 
     /**
@@ -68,7 +68,7 @@ public class ImageBatch extends NativeObject {
      * @throws NativeError.OutOfRange if {@code i} is not in [0, size()). (C++ {@code std::out_of_range})
      */
     public double[] image(int i) {
-        return Rosetta.asDoubles(Rosetta.call(594, this, i));
+        return Rosetta.asDoubles(Rosetta.call(864, this, i));
     }
 
     /**
@@ -77,7 +77,7 @@ public class ImageBatch extends NativeObject {
      * @return the value of the C++ field {@code pixels}
      */
     public double[] getPixels() {
-        return Rosetta.asDoubles(Rosetta.call(595, this));
+        return Rosetta.asDoubles(Rosetta.call(865, this));
     }
 
     /**
@@ -86,7 +86,7 @@ public class ImageBatch extends NativeObject {
      * @param value the new value
      */
     public void setPixels(double[] value) {
-        Rosetta.call(596, this, value);
+        Rosetta.call(866, this, value);
     }
 
     /**
@@ -95,7 +95,7 @@ public class ImageBatch extends NativeObject {
      * @return the value of the C++ field {@code labels}
      */
     public int[] getLabels() {
-        return Rosetta.asInts(Rosetta.call(597, this));
+        return Rosetta.asInts(Rosetta.call(867, this));
     }
 
     /**
@@ -104,7 +104,7 @@ public class ImageBatch extends NativeObject {
      * @param value the new value
      */
     public void setLabels(int[] value) {
-        Rosetta.call(598, this, value);
+        Rosetta.call(868, this, value);
     }
 
     /**
@@ -113,7 +113,7 @@ public class ImageBatch extends NativeObject {
      * @return the value of the C++ field {@code indices}
      */
     public int[] getIndices() {
-        return Rosetta.asInts(Rosetta.call(599, this));
+        return Rosetta.asInts(Rosetta.call(869, this));
     }
 
     /**
@@ -122,7 +122,7 @@ public class ImageBatch extends NativeObject {
      * @param value the new value
      */
     public void setIndices(int[] value) {
-        Rosetta.call(600, this, value);
+        Rosetta.call(870, this, value);
     }
 
     /**
@@ -131,7 +131,7 @@ public class ImageBatch extends NativeObject {
      * @return the value of the C++ field {@code shape}
      */
     public int[] getShape() {
-        return Rosetta.asInts(Rosetta.call(601, this));
+        return Rosetta.asInts(Rosetta.call(871, this));
     }
 
     /**
@@ -140,6 +140,6 @@ public class ImageBatch extends NativeObject {
      * @param value the new value
      */
     public void setShape(int[] value) {
-        Rosetta.call(602, this, value);
+        Rosetta.call(872, this, value);
     }
 }

@@ -8,7 +8,13 @@ project(
 
 include(GNUInstallDirs)
 
-find_package(datamunge CONFIG REQUIRED)
+# The datamunge core, installed (default) or built from source and linked statically
+# (DATAMUNGE_USE_SYSTEM_LIB=OFF); a staged package carries the module in cmake/.
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/cmake/DatamungeBindingCore.cmake")
+  include("${CMAKE_CURRENT_LIST_DIR}/cmake/DatamungeBindingCore.cmake")
+else()
+  include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/DatamungeBindingCore.cmake")
+endif()
 # swiftc: on PATH, or under DATAMUNGE_SWIFT_ROOT (the dev shells set it and keep the Swift toolchain,
 # which ships its own clang, off PATH).
 find_program(DATAMUNGE_SWIFTC swiftc HINTS "$ENV{DATAMUNGE_SWIFT_ROOT}/bin" REQUIRED)
@@ -17,7 +23,12 @@ find_program(DATAMUNGE_SWIFTC swiftc HINTS "$ENV{DATAMUNGE_SWIFT_ROOT}/bin" REQU
 # src/datamunge_swift_wrap*.cpp (the C ABI library) and the Swift package Datamunge/ beside this file
 # (Package.swift, Sources/Datamunge with the DocC documentation, the C module Sources/CDatamunge),
 # generated from rosetta/bindings.hpp and rosetta/policy.json.
-get_filename_component(DATAMUNGE_SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/.." REALPATH)
+# A staged package (scripts/stage_package.py) carries the generated parts in native/.
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/native")
+  set(DATAMUNGE_SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/native")
+else()
+  get_filename_component(DATAMUNGE_SRC_DIR "${CMAKE_CURRENT_LIST_DIR}/.." REALPATH)
+endif()
 file(GLOB GENERATED_SOURCES CONFIGURE_DEPENDS "${DATAMUNGE_SRC_DIR}/datamunge_swift_wrap*.cpp")
 if(NOT GENERATED_SOURCES)
   message(FATAL_ERROR "No generated Swift binding sources in ${DATAMUNGE_SRC_DIR}: run `just prebuild-swift`")

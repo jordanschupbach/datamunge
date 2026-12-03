@@ -58,7 +58,7 @@ public class DifferentialEvolution extends NativeObject {
     @SuppressWarnings("this-escape")
     public DifferentialEvolution() {
         super(RAW);
-        Rosetta.construct(this, DifferentialEvolution.class, false, 1431);
+        Rosetta.construct(this, DifferentialEvolution.class, false, 1739);
     }
 
     /**
@@ -79,7 +79,7 @@ public class DifferentialEvolution extends NativeObject {
     @SuppressWarnings("this-escape")
     public DifferentialEvolution(DEOptions options) {
         super(RAW);
-        Rosetta.construct(this, DifferentialEvolution.class, false, 1431, options);
+        Rosetta.construct(this, DifferentialEvolution.class, false, 1739, options);
     }
 
     /**
@@ -109,7 +109,7 @@ public class DifferentialEvolution extends NativeObject {
      * @see DEOptions
      */
     public double optimize(ArbitraryFunction function, Ref<double[]> coordinates, double[] lowerBound, double[] upperBound) {
-        final Object rosettaResult = Rosetta.call(1429, this, function, coordinates, lowerBound, upperBound);
+        final Object rosettaResult = Rosetta.call(1737, this, function, coordinates, lowerBound, upperBound);
         Rosetta.writeback(coordinates, rosettaV0 -> Rosetta.asDoubles(rosettaV0));
         return Rosetta.asDouble(rosettaResult);
     }
@@ -122,6 +122,6 @@ public class DifferentialEvolution extends NativeObject {
      * @return Const option reference, valid during this object's lifetime; no mutation.
      */
     public DEOptions options() {
-        return Rosetta.asObject(Rosetta.call(1430, this), DEOptions.class);
+        return Rosetta.asObject(Rosetta.call(1738, this), DEOptions.class);
     }
 }

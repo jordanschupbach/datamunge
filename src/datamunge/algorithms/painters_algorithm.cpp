@@ -1,59 +1,58 @@
 /// @file painters_algorithm.cpp
-/// @brief Canonical producing implementation and actual-site diagnostics; public contracts are in the paired header.
-#include <algorithm>
-#include <cmath>
+/// @brief C++ API over the C painter's algorithm (datamunge/algorithms/painters_algorithm.h).
+#include <datamunge/algorithms/painters_algorithm.h>
 #include <datamunge/algorithms/painters_algorithm.hpp>
-#include <limits>
-#include <numeric>
-#include <stdexcept>
+#include <datamunge/base/bridge.hpp>
 namespace datamunge::algorithms {
-std::vector<int> painter_order(const std::vector<double>& depths) {
-  if (depths.size() > static_cast<std::size_t>(std::numeric_limits<int>::max()))
-    throw std::length_error("painter index range");
-  for (double d : depths)
-    if (!std::isfinite(d))
-      throw std::invalid_argument("painter nonfinite depth");
-  std::vector<int> order(depths.size());
-  std::iota(order.begin(), order.end(), 0);
-  std::stable_sort(order.begin(), order.end(), [&](int a, int b) { return depths[a] > depths[b]; });
-  return order;
-}
-/// @brief File-local validated kernels shared by ordinary and observed entry points.
 namespace {
-/// @brief Shared validated renderer; optionally records each actual assignment.
-PainterTrace
-render(const std::vector<DepthRect>& rects, int width, int height, bool capture, std::size_t cap) {
-  if (width < 0 || height < 0)
-    throw std::invalid_argument("painter negative dimensions");
-  std::vector<double> depths;
-  depths.reserve(rects.size());
-  for (const auto& r : rects)
-    depths.push_back(r.depth);
-  PainterTrace t;
-  t.order = painter_order(depths);
-  if (width && static_cast<std::size_t>(height) >
-                   std::vector<int>().max_size() / static_cast<std::size_t>(width))
-    throw std::length_error("painter raster size");
-  t.raster.assign(height, std::vector<int>(width, 0));
-  for (int idx : t.order) {
-    const auto& r = rects[idx];
-    for (int y = std::max(0, r.y0); y <= std::min(height - 1, r.y1); ++y)
-      for (int x = std::max(0, r.x0); x <= std::min(width - 1, r.x1); ++x) {
-        if (capture) {
-          if (cap && t.writes.size() >= cap)
-            throw std::length_error("painter write history cap");
-          t.writes.push_back({static_cast<std::size_t>(idx), x, y, t.raster[y][x], r.color});
-        }
-        t.raster[y][x] = r.color;
-      }
+static_assert(sizeof(DepthRect) == sizeof(datamunge_algorithms_DepthRect));
+/// @brief Converts C++ rectangles to C rectangles.
+/// @param rects The rectangles.
+/// @return The C copies.
+std::vector<datamunge_algorithms_DepthRect> crects(const std::vector<DepthRect>& rects) {
+  std::vector<datamunge_algorithms_DepthRect> c;
+  c.reserve(rects.size());
+  for (const auto& r : rects) c.push_back({r.x0, r.y0, r.x1, r.y1, r.depth, r.color});
+  return c;
+}
+/// @brief Converts and releases a C trace.
+/// @param t The C trace (freed here).
+/// @return The C++ trace.
+PainterTrace take(datamunge_algorithms_PainterTrace& t) {
+  struct Owner {
+    datamunge_algorithms_PainterTrace* p;
+    ~Owner() { datamunge_algorithms_PainterTrace_free(p); }
+  } owner{&t};
+  PainterTrace r;
+  r.order.assign(t.order, t.order + t.order_size);
+  r.raster.reserve(static_cast<std::size_t>(t.height));
+  for (int y = 0; y < t.height; ++y) {
+    const int* row = t.raster + static_cast<std::size_t>(y) * static_cast<std::size_t>(t.width);
+    r.raster.emplace_back(row, row + t.width);
   }
-  return t;
+  r.writes.reserve(t.write_count);
+  for (std::size_t i = 0; i < t.write_count; ++i) {
+    const auto& w = t.writes[i];
+    r.writes.push_back({w.object, w.x, w.y, w.before, w.after});
+  }
+  return r;
 }
 } // namespace
+std::vector<int> painter_order(const std::vector<double>& depths) {
+  std::vector<int> order(depths.size());
+  base::check(datamunge_algorithms_painter_order(depths.data(), depths.size(), order.data()));
+  return order;
+}
 std::vector<std::vector<int>> painter_render(const std::vector<DepthRect>& r, int w, int h) {
-  return render(r, w, h, false, 0).raster;
+  const auto c = crects(r);
+  datamunge_algorithms_PainterTrace t{};
+  base::check(datamunge_algorithms_painter_render(c.data(), c.size(), w, h, &t));
+  return take(t).raster;
 }
 PainterTrace painter_trace(const std::vector<DepthRect>& r, int w, int h, std::size_t cap) {
-  return render(r, w, h, true, cap);
+  const auto c = crects(r);
+  datamunge_algorithms_PainterTrace t{};
+  base::check(datamunge_algorithms_painter_trace(c.data(), c.size(), w, h, cap, &t));
+  return take(t);
 }
 } // namespace datamunge::algorithms

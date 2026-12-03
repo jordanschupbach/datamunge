@@ -36,7 +36,7 @@ classdef Image < datamunge.NativeObject
       if nargin == 1 && isstruct (varargin{1}) && isfield (varargin{1}, 'rosetta_skip__')
         return;
       end
-      __datamunge__(-2, obj, 529, false, varargin{:});
+      __datamunge__(-2, obj, 799, false, varargin{:});
     end
     function r = width (obj)
       % width  C++ datamunge::image::Image::width.
@@ -47,7 +47,7 @@ classdef Image < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::image::Image::width() const
-      r = __datamunge__(520, obj);
+      r = __datamunge__(790, obj);
     end
     function r = height (obj)
       % height  C++ datamunge::image::Image::height.
@@ -58,7 +58,7 @@ classdef Image < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::image::Image::height() const
-      r = __datamunge__(521, obj);
+      r = __datamunge__(791, obj);
     end
     function r = mode (obj)
       % mode  C++ datamunge::image::Image::mode.
@@ -69,7 +69,7 @@ classdef Image < datamunge.NativeObject
       %     r  datamunge.ImageMode value
       %
       %   C++: ImageMode datamunge::image::Image::mode() const
-      r = __datamunge__(522, obj);
+      r = __datamunge__(792, obj);
     end
     function r = channels (obj)
       % channels  C++ datamunge::image::Image::channels.
@@ -80,7 +80,7 @@ classdef Image < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::image::Image::channels() const
-      r = __datamunge__(523, obj);
+      r = __datamunge__(793, obj);
     end
     function r = data (obj, varargin)
       % data  C++ datamunge::image::Image::data.
@@ -90,7 +90,7 @@ classdef Image < datamunge.NativeObject
       %   Overloads are chosen at run time from the argument types (C++):
       %   C++: const std::vector<std::uint8_t> & datamunge::image::Image::data() const
       %   C++: std::vector<std::uint8_t> & datamunge::image::Image::data()
-      r = __datamunge__(524, obj, varargin{:});
+      r = __datamunge__(794, obj, varargin{:});
     end
     function r = get_pixel (obj, x, y)
       % get_pixel  C++ datamunge::image::Image::get_pixel.
@@ -105,7 +105,7 @@ classdef Image < datamunge.NativeObject
       %     r  datamunge.Pixel
       %
       %   C++: Pixel datamunge::image::Image::get_pixel(int x, int y) const
-      r = __datamunge__(525, obj, x, y);
+      r = __datamunge__(795, obj, x, y);
     end
     function set_pixel (obj, x, y, p)
       % set_pixel  C++ datamunge::image::Image::set_pixel.
@@ -118,7 +118,7 @@ classdef Image < datamunge.NativeObject
       %     p  datamunge.Pixel
       %
       %   C++: void datamunge::image::Image::set_pixel(int x, int y, const Pixel & p)
-      __datamunge__(526, obj, x, y, p);
+      __datamunge__(796, obj, x, y, p);
     end
     function fill (obj, p)
       % fill  C++ datamunge::image::Image::fill.
@@ -129,7 +129,7 @@ classdef Image < datamunge.NativeObject
       %     p  datamunge.Pixel
       %
       %   C++: void datamunge::image::Image::fill(const Pixel & p)
-      __datamunge__(527, obj, p);
+      __datamunge__(797, obj, p);
     end
   end
   methods (Static)
@@ -145,7 +145,7 @@ classdef Image < datamunge.NativeObject
       %     r  integer
       %
       %   C++: int datamunge::image::Image::channel_count(ImageMode mode)
-      r = __datamunge__(528, mode);
+      r = __datamunge__(798, mode);
     end
   end
 end

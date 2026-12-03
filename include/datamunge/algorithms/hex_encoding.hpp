@@ -1,6 +1,9 @@
 #pragma once
 /// @file hex_encoding.hpp
 /// @brief Shared lowercase hexadecimal encoding for byte arrays and binary strings.
+#include <datamunge/algorithms/hex_encoding.h>
+#include <datamunge/base/bridge.hpp>
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -21,11 +24,11 @@ namespace datamunge::algorithms {
 /// @endcode
 /// @see byte_histogram()
 inline std::string to_hex(std::string_view bytes) {
-  /// @brief Fixed lowercase symbols used only for output formatting.
-  static constexpr char digits[]="0123456789abcdef";
-  std::string output;if(bytes.size()>output.max_size()/2)throw std::length_error("to_hex: encoded size exceeds string capacity");
-  output.reserve(bytes.size()*2);
-  for(unsigned char byte:bytes) {output.push_back(digits[byte>>4]);output.push_back(digits[byte&15]);}
+  std::string output;
+  if(bytes.size()>datamunge_algorithms_to_hex_max_bytes())
+    base::check(datamunge_algorithms_to_hex(base::text(bytes),nullptr));
+  output.resize(bytes.size()*2);
+  datamunge_algorithms_to_hex_into(base::text(bytes),output.data());
   return output;
 }
 /// @brief Encode a fixed-size byte digest with the original lowercase-hex array API.
